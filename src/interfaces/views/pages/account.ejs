@@ -122,6 +122,9 @@ function saveAccount() {
               //reload
               document.location.reload();
             },
+            error: function(xhr){
+              alert(xhr.responseText || "Unable to save account changes!");
+            },
           });
           //console.log(JSON.stringify(account));
       } else {

@@ -896,13 +896,33 @@ router.post(
     try {
       // Get POST data
       var user = req.body;
-      // Check requesting user matches req.params.user_id, or that user is SU
-      if (req.user.superuser === true || req.user.username == user.username) {
+      // Users may only update their own account, superusers any account
+      var isOwnAccount = String(req.user._id) === String(req.params.user_id);
+      if (req.user.superuser === true || isOwnAccount) {
+        if (typeof user.email !== 'string')
+          return res.status(400).send('Email address format incorrect!');
+        if (typeof user.country !== 'string')
+          return res.status(400).send('Please select a country!');
         const userCountry = await countries.findByCountryCode(
           user.country.toUpperCase()
         );
+        if (userCountry.statusCode != 200)
+          return res.status(400).send('Please select a country!');
         var region = userCountry.data[0].region;
         var account = await Account.findOne({ _id: req.params.user_id });
+        if (!account) return res.status(404).send('Account not found!');
+        // Email addresses identify accounts (login, password reset). Only a
+        // changed address is checked, so legacy addresses can still be saved.
+        if (account.email !== user.email) {
+          if (emailRegExp.test(user.email) == false)
+            return res.status(400).send('Email address format incorrect!');
+          var emailInUse = await Account.exists({
+            email: user.email,
+            _id: { $ne: account._id },
+          });
+          if (emailInUse)
+            return res.status(400).send('Unable to use this email address!');
+        }
         if (req.user.superuser === true) {
           logger.log(
             'info',
