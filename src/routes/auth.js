@@ -15,6 +15,9 @@ var passport = require('passport');
 var oauthServer = require('../services/oauth');
 var url = require('url');
 var logger = require('../loaders/logger');
+const isLocalPath = require('../services/web-utils').isLocalPath;
+// Failed sign-ins on the consent page return to the authorisation request
+const AUTH_START_PATH = '/auth/start';
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -161,9 +164,13 @@ router.post(
               'error',
               'Your email or password was incorrect. Please try again.'
             );
-            res.redirect(req.body['auth_url']);
+            var authUrl = req.body['auth_url'];
+            res.redirect(
+              isLocalPath(authUrl, AUTH_START_PATH) ? authUrl : '/login'
+            );
           } else {
             logger.log('error', '[Oauth2] Auth error: ' + error);
+            next(error);
           }
         }
       )(req, res, next);

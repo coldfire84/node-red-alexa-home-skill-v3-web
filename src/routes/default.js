@@ -164,8 +164,8 @@ router.post(
   }),
   function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
-    if (req.query.next) {
-      res.reconnect(req.query.next);
+    if (isLocalPath(req.query.next)) {
+      res.redirect(req.query.next);
     } else {
       if (req.user.username != mqtt_user) {
         res.redirect('/devices');
@@ -566,6 +566,22 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         '[Change Password] Logged in user request to change password for user account: ' +
           req.user.username
       );
+      // Confirm the user knows the current password
+      if (
+        typeof req.body.currentPassword !== 'string' ||
+        req.body.currentPassword.length == 0
+      )
+        return res.status(400).send('Please enter your current password!');
+      var currentPassword = await checkPassword(
+        req.user.username,
+        req.body.currentPassword
+      );
+      if (currentPassword.tooSoon)
+        return res
+          .status(429)
+          .send('Too many attempts, please wait a moment and try again!');
+      if (!currentPassword.valid)
+        return res.status(400).send('Current password is incorrect!');
       // Check password meets complexity requirements (for programmatic consumers)
       if (passwordRegExp.test(req.body.password) == false)
         return res
@@ -630,6 +646,10 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
             // ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
             return res.status(500).send('Error setting new password');
           }
+        } else {
+          return res
+            .status(400)
+            .send('Token not recognised, it may have expired or been used!');
         }
       } else {
         return res.status(400).send('Please ensure you fill-in token value!');
@@ -1221,6 +1241,25 @@ function ensureAuthenticated(req, res, next) {
     res.redirect('/login');
   }
 }
+
+// Check a user's current password. Failed attempts are throttled by
+// passport-local-mongoose (limitAttempts); tooSoon reports a throttled check.
+const checkPassword = (username, password) =>
+  new Promise((resolve) => {
+    Account.authenticate()(username, password, (err, user, info) => {
+      if (err) {
+        logger.log(
+          'error',
+          '[Change Password] Unable to check current password, error: ' + err
+        );
+        return resolve({ valid: false, tooSoon: false });
+      }
+      resolve({
+        valid: Boolean(user),
+        tooSoon: Boolean(info && info.name === 'AttemptTooSoonError'),
+      });
+    });
+  });
 
 // Async function for password reset
 const resetPassword = async (username, password) => {
