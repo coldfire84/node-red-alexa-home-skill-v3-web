@@ -19,6 +19,10 @@ var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
 var countries = require('countries-api');
 var logger = require('../loaders/logger');
+const {
+  publicAccount,
+  isLocalPath,
+} = require('../services/web-utils');
 // const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
@@ -353,14 +357,6 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       } else if (account.isVerified) {
         return res.status(400).send('Your account is already verified!');
       }
-      if (account)
-        logger.log(
-          'debug',
-          '[Verify] account hash: ' +
-            account.hash +
-            ', account salt: ' +
-            account.salt
-        );
       // Find pattern-based ACL
       // var aclPattern = await Topics.findOne({topics:	['command/%u/#','state/%u/#','response/%u/#','message/%u/#']});
       // Check for existing ACL
@@ -729,7 +725,7 @@ router.get(
       //outputSessionID(req, "/my-account");
       var user = await Account.findOne({ username: req.user.username });
       res.render('pages/account', {
-        user: user,
+        user: publicAccount(user),
         acc: true,
         brand: process.env.BRAND,
         title: 'My Account | ' + process.env.BRAND,
@@ -940,7 +936,7 @@ router.post(
         account.country = user.country.toUpperCase();
         account.region = region;
         await account.save();
-        res.status(201).send(account);
+        res.status(201).send(publicAccount(account));
       } else {
         // Access denied, send 401 status
         res.status(401).send();
@@ -1237,13 +1233,6 @@ const resetPassword = async (username, password) => {
     await account.save();
     // Get updated user object, returning hash/ salt for use in PBKDF2 MQTT password
     var account = await Account.findByUsername(username, true);
-    logger.log(
-      'debug',
-      '[Change Password] Account hash: ' +
-        account.hash +
-        ', account salt: ' +
-        account.salt
-    );
     if (
       !account.salt ||
       account.salt == undefined ||

@@ -272,8 +272,8 @@ router.post(
     if (req.body.directive.payload.grant.type == 'OAuth2.AuthorizationCode') {
       logger.log(
         'info',
-        '[AlexaAuth] Received authorisation request, body: ' +
-          JSON.stringify(req.body)
+        '[AlexaAuth] Received authorisation request, messageId: ' +
+          req.body.directive.header.messageId
       );
       var messageId = req.body.directive.header.messageId;
       var grantcode = req.body.directive.payload.grant.code;

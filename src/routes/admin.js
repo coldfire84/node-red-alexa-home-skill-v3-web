@@ -11,6 +11,8 @@ const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 const crypto = require('crypto');
+const PRIVATE_ACCOUNT_PROJECTION =
+  require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 ///////////////////////////////////////////////////////////////////////////W
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -74,6 +76,8 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
           $skip: offset,
         },
         { $limit: limit },
+        // Never send credential fields to the browser
+        { $project: PRIVATE_ACCOUNT_PROJECTION },
         {
           $lookup: {
             from: 'devices',

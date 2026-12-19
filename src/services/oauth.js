@@ -118,7 +118,7 @@ server.exchange(
                         );
                         logger.log(
                           'debug',
-                          '[OAuth Server] AccessToken:' + JSON.stringify(token)
+                          '[OAuth Server] AccessToken:' + token._id
                         );
                         done(
                           error,
@@ -145,7 +145,7 @@ server.exchange(
                         logger.log(
                           'debug',
                           '[OAuth Server] refreshToken:' +
-                            JSON.stringify(refreshToken)
+                            refreshToken._id
                         );
                         refreshToken.save(function (error) {
                           logger.log(
@@ -158,7 +158,7 @@ server.exchange(
                           logger.log(
                             'debug',
                             '[OAuth Server] AccessToken:' +
-                              JSON.stringify(token)
+                              token._id
                           );
                           done(
                             error,
@@ -229,7 +229,7 @@ server.exchange(
                     );
                     logger.log(
                       'debug',
-                      '[OAuth Server] AccessToken:' + JSON.stringify(newToken)
+                      '[OAuth Server] AccessToken:' + newToken._id
                     );
                     logger.log('debug', '[OAuth Server] AccessToken saved');
                     done(null, newToken.token, refresh.token, {

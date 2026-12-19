@@ -76,7 +76,7 @@ passport.use(
         if (!error && token) {
           logger.log(
             'debug',
-            '[OAuth] Returned OAuth Token: ' + JSON.stringify(token)
+            '[OAuth] Returned OAuth Token: ' + token._id
           );
           // Check token is active, has a grant, grant is active, has use and user is active
           if (
@@ -91,7 +91,7 @@ passport.use(
               '[OAuth] OAuth Token success for user: ' +
                 token.user.username +
                 ', token: ' +
-                JSON.stringify(token)
+                token._id
             );
             done(null, token.user, { scope: token.scope });
           }
@@ -100,7 +100,7 @@ passport.use(
             logger.log(
               'warn',
               '[OAuth] OAuth Token failure, token not active: ' +
-                JSON.stringify(token)
+                token._id
             );
             done(null, false);
           }
@@ -109,7 +109,7 @@ passport.use(
             logger.log(
               'warn',
               '[OAuth] OAuth Token failure, missing grant token: ' +
-                JSON.stringify(token)
+                token._id
             );
             done(null, false);
           }
@@ -118,7 +118,7 @@ passport.use(
             logger.log(
               'warn',
               '[OAuth] OAuth Token failure, grant token not active: ' +
-                JSON.stringify(token)
+                token._id
             );
             done(null, false);
           }
@@ -127,7 +127,7 @@ passport.use(
             logger.log(
               'warn',
               '[OAuth] OAuth Token failure, user population failed: ' +
-                JSON.stringify(token)
+                token._id
             );
             done(null, false);
           }

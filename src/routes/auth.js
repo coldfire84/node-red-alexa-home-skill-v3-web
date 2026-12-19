@@ -189,21 +189,20 @@ router.post(
       function (error, application) {
         if (application) {
           req.appl = application;
-          logger.log('debug', '[Oauth2] Exchange application:' + application);
+          logger.log(
+            'debug',
+            '[Oauth2] Exchange application: ' + application.title
+          );
           next();
         } else if (!error) {
           error = new Error(
             'ERROR: Could not find service definition associated with applicationID: ' +
-              appID +
-              ' or secret: ' +
-              appSecret
+              appID
           );
           logger.log(
             'debug',
             '[Oauth2] Could not find service definition associated with applicationID: ' +
-              appID +
-              ' or secret: ' +
-              appSecret
+              appID
           );
           next(error);
         } else {
