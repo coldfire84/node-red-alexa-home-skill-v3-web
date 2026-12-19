@@ -843,7 +843,11 @@ router.put(
     try {
       // Get PUT data
       var user = req.user.username;
-      var device = req.body;
+      var device = Object.assign({}, req.body);
+      // Server-assigned fields
+      delete device._id;
+      delete device.endpointId;
+      delete device.__v;
       // Set username on device to match req.user.username
       device.username = user;
 
@@ -1204,13 +1208,43 @@ router.post(
   async (req, res) => {
     var devices = req.body;
     if (typeof devices == 'object' && Array.isArray(devices)) {
-      for (var i = 0; i < devices.length; i++) {
-        var endpointId = devices[i].endpointId;
-        await Devices.updateOne(
-          { username: req.user, endpointId: endpointId },
-          devices[i],
-          { upsert: true }
+      // Updates existing devices only, each identified by a numeric endpointId
+      // the caller owns. New devices are created through the web UI.
+      var valid = devices.every(
+        (d) =>
+          d !== null &&
+          typeof d == 'object' &&
+          !Array.isArray(d) &&
+          /^[0-9]+$/.test(String(d.endpointId))
+      );
+      if (!valid) return res.status(400).send();
+      try {
+        var endpointIds = [
+          ...new Set(devices.map((d) => Number(d.endpointId))),
+        ];
+        var owned = await Devices.countDocuments({
+          username: req.user.username,
+          endpointId: { $in: endpointIds },
+        });
+        if (owned !== endpointIds.length) return res.status(400).send();
+        for (var i = 0; i < devices.length; i++) {
+          var endpointId = Number(devices[i].endpointId);
+          var update = Object.assign({}, devices[i], {
+            username: req.user.username,
+            endpointId: endpointId,
+          });
+          delete update._id;
+          await Devices.updateOne(
+            { username: req.user.username, endpointId: endpointId },
+            update
+          );
+        }
+      } catch (e) {
+        logger.log(
+          'warn',
+          '[Devices API] Unable to update devices, error: ' + e.message
         );
+        return res.status(400).send();
       }
       res.status(202).send();
       if (enableGoogleHomeSync == true) {
