@@ -15,6 +15,7 @@ const { SitemapStream, streamToPromise } = require('sitemap');
 const { createGzip } = require('zlib');
 const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
+const { safeJson } = require('../services/web-utils');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -75,6 +76,8 @@ function createApp({ sessionStore, cookieSecret }) {
   app.set('view engine', 'ejs');
   // Set EJS views template path
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
+  // Available to all views
+  app.locals.safeJson = safeJson;
   // Configure favicon
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging

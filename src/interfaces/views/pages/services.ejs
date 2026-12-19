@@ -149,7 +149,7 @@
   }
 
   var services = {};
-  <%- JSON.stringify(services) %>.forEach(function(service){
+  <%- safeJson(services) %>.forEach(function(service){
     services[service._id] = service;
   });
   </script>
