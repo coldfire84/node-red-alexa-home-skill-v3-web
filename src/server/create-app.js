@@ -9,6 +9,7 @@ const session = require('express-session');
 const favicon = require('serve-favicon');
 const flash = require('connect-flash');
 const morgan = require('morgan');
+const helmet = require('helmet');
 const bodyParser = require('body-parser');
 const robots = require('express-robots-txt');
 const { SitemapStream, streamToPromise } = require('sitemap');
@@ -20,8 +21,53 @@ const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 
+// Third-party origins the pages load scripts, styles, fonts and images from
+const CDN_ORIGINS = ['https://cdn.jsdelivr.net', 'https://cdn.rawgit.com'];
+const GOOGLE_TRANSLATE_ORIGINS = [
+  'https://translate.google.com',
+  'https://translate.googleapis.com',
+  'https://translate-pa.googleapis.com',
+  'https://www.gstatic.com',
+  'https://www.google.com',
+];
+
 // Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
 const API_PATHS = ['/api', '/auth/exchange'];
+
+function headers() {
+  return helmet({
+    // Report-only first: the pages still use inline scripts and handlers
+    contentSecurityPolicy: {
+      useDefaults: false,
+      reportOnly: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"].concat(
+          CDN_ORIGINS,
+          GOOGLE_TRANSLATE_ORIGINS
+        ),
+        styleSrc: ["'self'", "'unsafe-inline'"].concat(
+          CDN_ORIGINS,
+          GOOGLE_TRANSLATE_ORIGINS
+        ),
+        imgSrc: ["'self'", 'data:'].concat(GOOGLE_TRANSLATE_ORIGINS),
+        fontSrc: ["'self'", 'data:'].concat(CDN_ORIGINS),
+        connectSrc: ["'self'"].concat(GOOGLE_TRANSLATE_ORIGINS),
+        frameSrc: ["'self'"].concat(GOOGLE_TRANSLATE_ORIGINS),
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: false,
+    crossOriginResourcePolicy: false,
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    // HSTS is set by the reverse proxy
+    strictTransportSecurity: false,
+  });
+}
 
 function sitemapHandler() {
   let sitemap;
@@ -76,6 +122,7 @@ function sitemapHandler() {
 function createApp({ sessionStore, cookieSecret }) {
   const app = express();
   const production = app.get('env') === 'production';
+  app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   // Set EJS views template path
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
@@ -85,6 +132,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging
   app.use(morgan('combined', { stream: logger.stream }));
+  app.use(headers());
   // Enable req.flash support
   app.use(flash());
   if (production) {
@@ -132,6 +180,16 @@ function createApp({ sessionStore, cookieSecret }) {
     express.static('node_modules/@primer/octicons/build'),
     express.static('node_modules/@primer/octicons/build/svg')
   ); // Octicons router
+  app.use(
+    '/static/vendor/jquery',
+    express.static(path.dirname(require.resolve('jquery/dist/jquery.min.js')))
+  );
+  app.use(
+    '/static/vendor/darkmode-js',
+    express.static(
+      path.dirname(require.resolve('darkmode-js/lib/darkmode-js.min.js'))
+    )
+  );
   // Setup robots.txt
   app.use(
     robots({
