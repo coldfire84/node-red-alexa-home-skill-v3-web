@@ -1,0 +1,174 @@
+// Test runner.
+//
+// Boots the web app through its own src/app.js with external services
+// replaced: MongoDB runs in memory; the MQTT broker, Redis, mail and rate
+// limiters are stubbed. Nothing else is changed, so the same tests can run
+// against any revision of src/ (see test/compare-baseline.sh).
+//
+//   npm test                      run all suites against ./src
+//   SRC_DIR=/path/to/src npm test run against another checkout's src/
+//   SUITES=characterisation       run one suite (characterisation, guards, hardening)
+//
+// Suites:
+//   characterisation  existing behaviour users rely on; must pass on every revision
+//   guards            protections that also held before (by accident or another
+//                     route); must pass on every revision
+//   hardening         fixes; expected to fail on revisions before the fix
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const { EventEmitter } = require('events');
+const { test } = require('node:test');
+
+const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'));
+const SUITES = (process.env.SUITES || 'characterisation,guards,hardening').split(',');
+// Optional JSON file with one {name, ok} entry per test (used by compare-baseline.js)
+const RESULTS_FILE = process.env.RESULTS_FILE;
+const results = [];
+
+// Wrap a test context so each subtest's outcome is also recorded
+function recording(t, prefix) {
+  return {
+    test: async (name, fn) => {
+      let ok = false; // cancelled or failed tests stay false
+      await t.test(name, async (st) => {
+        await fn(st);
+        ok = true;
+      });
+      results.push({ name: prefix + ' / ' + name, ok });
+    },
+  };
+}
+
+Object.assign(process.env, {
+  NODE_ENV: 'test',
+  BRAND: 'Test Brand',
+  WEB_HOSTNAME: 'red.example.test',
+  MQTT_USER: 'service-account',
+  MQTT_PASSWORD: 'Service-Account-Password-1',
+  MQTT_PORT: '1883',
+  MONGO_USER: 'unused',
+  MONGO_PASSWORD: 'unused',
+  MONGO_HOST: 'unused',
+  MQTT_URL: 'mqtt://unused',
+});
+
+// Background timers in the app (MQTT command expiry, token refresh) must not
+// keep the test process alive
+const realSetInterval = global.setInterval;
+global.setInterval = (...args) => realSetInterval(...args).unref();
+
+// An unhandled rejection would end the Node process (as it does in
+// production); record it instead so the remaining tests still run
+const unhandledRejections = [];
+process.on('unhandledRejection', (error) => {
+  unhandledRejections.push(String(error && error.message).split('\n')[0]);
+  console.error('# UNHANDLED REJECTION (would crash the server): ' + unhandledRejections.at(-1));
+});
+
+const fromSrc = (id) => require.resolve(id, { paths: [SRC] });
+function stub(resolvedPath, exports) {
+  require.cache[resolvedPath] = {
+    id: resolvedPath,
+    filename: resolvedPath,
+    loaded: true,
+    exports,
+  };
+}
+const srcFile = (relative) => require.resolve(path.join(SRC, relative));
+
+// MQTT broker: records publishes; tests emit 'message' to simulate Node-RED
+const broker = new EventEmitter();
+broker.published = [];
+broker.publish = (topic, message) => broker.published.push({ topic, message: String(message) });
+broker.subscribe = () => {};
+stub(fromSrc('mqtt'), { connect: () => broker });
+// .env file, Redis, MongoDB connect (the runner connects), mail, rate limits
+stub(fromSrc('dotenv'), { config: () => ({ parsed: {} }) });
+const session = require(fromSrc('express-session'));
+stub(fromSrc('connect-redis'), () =>
+  class extends session.MemoryStore {
+    constructor() {
+      super();
+    }
+  }
+);
+stub(srcFile('loaders/redis-sessions'), {});
+stub(srcFile('loaders/redis-limiter'), {});
+stub(srcFile('loaders/db'), { connect() {} });
+const passThrough = (req, res, next) => next();
+stub(srcFile('loaders/limiter'), {
+  defaultLimiter: passThrough,
+  restrictiveLimiter: passThrough,
+  getStateLimiter: passThrough,
+});
+const mail = [];
+function FakeMailer() {}
+FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
+  mail.push({ to, subject, text });
+  cb(true);
+};
+FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });
+FakeMailer.prototype.buildLostPasswordBody = (token) => ({ text: token, html: token });
+stub(srcFile('services/sendemail'), FakeMailer);
+
+// Capture the Express app instead of listening on a port
+const APP_START_TIMEOUT_MS = 30000;
+function loadApp() {
+  const express = require(fromSrc('express'));
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('app did not start within ' + APP_START_TIMEOUT_MS + ' ms')),
+      APP_START_TIMEOUT_MS
+    );
+    express.application.listen = function () {
+      clearTimeout(timer);
+      resolve(this);
+      return {};
+    };
+    require(path.join(SRC, 'app.js'));
+  });
+}
+
+test('web app (' + SRC + ')', async (t) => {
+  const { MongoMemoryServer } = require('mongodb-memory-server');
+  const mongoose = require(fromSrc('mongoose'));
+  const mongo = await MongoMemoryServer.create({
+    binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
+  });
+  try {
+    await mongoose.connect(mongo.getUri('users'));
+    const app = await loadApp();
+    const fixtures = require('./fixtures')(SRC);
+    const ctx = { app, broker, mail, fixtures, SRC };
+    for (const suite of SUITES) {
+      const dir = path.join(__dirname, suite);
+      if (!fs.existsSync(dir)) continue;
+      const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.js')).sort();
+      await t.test(suite, async (st) => {
+        for (const file of files) {
+          await st.test(file, async (ft) => {
+            try {
+              await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
+            } catch (e) {
+              results.push({ name: suite + ' / ' + file + ' / (setup)', ok: false });
+              throw e;
+            }
+          });
+        }
+      });
+    }
+  } finally {
+    await mongoose.disconnect();
+    await mongo.stop();
+    results.push({
+      name: 'process / no unhandled promise rejections',
+      ok: unhandledRejections.length === 0,
+    });
+    if (RESULTS_FILE) fs.writeFileSync(RESULTS_FILE, JSON.stringify(results, null, 1));
+    if (unhandledRejections.length) process.exitCode = 1;
+    // Older revisions leave some requests unanswered; their sockets would keep
+    // the process alive. Exit once results have been written.
+    setTimeout(() => process.exit(), 5000).unref();
+  }
+});
