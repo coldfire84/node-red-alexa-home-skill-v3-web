@@ -15,10 +15,13 @@ const { SitemapStream, streamToPromise } = require('sitemap');
 const { createGzip } = require('zlib');
 const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
-const { safeJson } = require('../services/web-utils');
+const { safeJson, sameOriginRequests } = require('../services/web-utils');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
+
+// Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
+const API_PATHS = ['/api', '/auth/exchange'];
 
 function sitemapHandler() {
   let sitemap;
@@ -99,6 +102,8 @@ function createApp({ sessionStore, cookieSecret }) {
       resave: false,
       cookie: {
         secure: production,
+        httpOnly: true,
+        sameSite: 'lax',
         maxAge: SESSION_MAX_AGE_MS,
       },
     })
@@ -109,6 +114,13 @@ function createApp({ sessionStore, cookieSecret }) {
     }
     next(); // otherwise continue
   });
+  // Browser requests that change state must come from this site
+  app.use(
+    sameOriginRequests({
+      allowedHosts: process.env.WEB_HOSTNAME ? [process.env.WEB_HOSTNAME] : [],
+      exemptPaths: API_PATHS,
+    })
+  );
   app.use(bodyParser.json());
   app.use(bodyParser.urlencoded({ extended: false }));
   app.use(passport.initialize());
