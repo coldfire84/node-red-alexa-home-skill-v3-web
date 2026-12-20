@@ -13,8 +13,11 @@ var Account = new Schema({
   topics: { type: Number },
   created: {
     type: Date,
+    // Set on new accounts only. Mongoose also applies defaults to documents
+    // read without the field and would save them, so an old account would
+    // otherwise get today's date the next time it logs in or is saved.
     default: function () {
-      return new Date();
+      return this.isNew ? new Date() : undefined;
     },
   },
   activeServices: [],
