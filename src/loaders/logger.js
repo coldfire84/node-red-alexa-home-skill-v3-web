@@ -19,9 +19,13 @@ if (debug == 'true') {
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
-// Applied before every transport, so no credential reaches any log level
+// Applied before every transport, so no credential reaches any log level.
+// Every text field is redacted, including the stack trace that is logged
+// with uncaught exceptions.
 const redactCredentials = format((info) => {
-  info.message = redact(info.message);
+  for (const key of Object.keys(info)) {
+    if (typeof info[key] === 'string') info[key] = redact(info[key]);
+  }
   return info;
 });
 const logger = createLogger({

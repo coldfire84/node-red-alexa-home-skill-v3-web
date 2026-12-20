@@ -122,8 +122,7 @@ const requestToken2Async = async (keys) => {
       if (response.status == 200) {
         logger.log(
           'verbose',
-          '[Google Home Token Request] Successfully requested token, response: ' +
-            JSON.stringify(response.data.access_token)
+          '[Google Home Token Request] Successfully requested token'
         );
         return response.data.access_token;
       }

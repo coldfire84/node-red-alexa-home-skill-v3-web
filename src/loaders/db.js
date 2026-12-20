@@ -29,10 +29,13 @@ var mongoose_connection = mongoose.connection;
 mongoose_connection.on('connecting', function () {
   logger.log(
     'info',
-    `[Core] Connecting to MongoDB: ${mongo_url.replace(
-      mongo_password,
-      '*****'
-    )}`
+    '[Core] Connecting to MongoDB: mongodb://' +
+      mongo_user +
+      ':*****@' +
+      mongo_host +
+      ':' +
+      mongo_port +
+      '/users'
   );
 });
 mongoose_connection.on('error', function (error) {

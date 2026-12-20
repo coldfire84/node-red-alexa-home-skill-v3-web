@@ -74,6 +74,41 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal((text.match(/\[Test\] body/g) || []).length, 5, 'every level still logs the message');
     });
 
+    await t.test('credentials in other forms are redacted too', async () => {
+      const { redact } = require(path.join(SRC, 'services', 'log-redact'));
+      const cases = [
+        ['a database URL', 'mongodb://user:p%40ss%2Fw%3Ard@db:27017/users', 'p%40ss%2Fw%3Ard'],
+        ['a verification link', '"GET /verify/0f1e2d3c4b5a HTTP/1.1"', '0f1e2d3c4b5a'],
+        ['a password-reset link', '"GET /change-password/9a8b7c6d5e4f HTTP/1.1"', '9a8b7c6d5e4f'],
+        ['a Google access token', 'token: "ya29.a0AfBexampleexample"', 'ya29.a0AfBexampleexample'],
+        ['JSON encoded twice', JSON.stringify({ body: JSON.stringify({ access_token: 'Twice-Encoded-1' }) }), 'Twice-Encoded-1'],
+        ['JSON encoded twice, with a quote', JSON.stringify({ body: JSON.stringify({ password: 'Quote"Inside-2' }) }), 'Inside-2'],
+        ['an upper-case grant code', '{"code":"ABCDEFGHIJ0123456789"}', 'ABCDEFGHIJ0123456789'],
+      ];
+      for (const [name, text, secret] of cases) {
+        assert.ok(!redact(text).includes(secret), name + ' was not redacted');
+      }
+    });
+
+    await t.test('ordinary words and error codes stay readable', async () => {
+      const { redact } = require(path.join(SRC, 'services', 'log-redact'));
+      for (const text of [
+        '[Auth] Passport Basic Strategy, authentication called for user: someone',
+        'a bearer token was missing',
+        '{"code":"ENDPOINT_UNREACHABLE"}',
+      ]) {
+        assert.equal(redact(text), text);
+      }
+    });
+
+    await t.test('the stack trace of a logged error is redacted', async () => {
+      lines.length = 0;
+      logger.log({ level: 'error', message: 'uncaughtException: failed', stack: 'Error: failed with {"token":"Stack-Secret-3"}\n    at x (y.js:1:1)' });
+      const text = lines.join('\n');
+      assert.ok(/uncaughtException/.test(text), 'the error was logged');
+      assert.ok(!text.includes('Stack-Secret-3'), 'stack trace not redacted');
+    });
+
   } finally {
     logger.remove(capture);
   }
