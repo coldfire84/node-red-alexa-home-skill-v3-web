@@ -1,0 +1,167 @@
+///////////////////////////////////////////////////////////////////////////
+// Passport strategies (local, basic, OAuth bearer) and session serialisation
+///////////////////////////////////////////////////////////////////////////
+var passport = require('passport');
+var BasicStrategy = require('passport-http').BasicStrategy;
+var LocalStrategy = require('passport-local').Strategy;
+var PassportOAuthBearer = require('passport-http-bearer');
+var logger = require('./logger');
+var Account = require('../models/account');
+var oauthModels = require('../models/oauth');
+
+// Configure Passport Local Strategy, checking that account is enabled, with user feedback on account disabled
+const authenticate = Account.authenticate();
+passport.use(
+  new LocalStrategy((username, password, cb) => {
+    authenticate(username, password, (err, user, error) => {
+      logger.log(
+        'debug',
+        '[Auth] Passport Local Strategy, authentication called for user: ' +
+          username
+      );
+      // An error ocurred, do not authenticate
+      if (err) {
+        return cb(err);
+      }
+      // Check user is active, if not send customised error
+      //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
+
+      // Check user is active and verified, if not send customised error depending on scenario
+      if (user && (!user.active || !user.isVerifed)) {
+        if (!user.active)
+          return cb(null, false, new Error('User account disabled!'));
+        if (!user.isVerified)
+          return cb(null, false, new Error('User account not verified!'));
+      }
+      cb(null, user, error);
+    });
+  })
+);
+
+// Create Passport Basic Strategy, checking that account is enabled, with user feedback on account disabled
+passport.use(
+  new BasicStrategy((username, password, cb) => {
+    authenticate(username, password, (err, user, error) => {
+      logger.log(
+        'debug',
+        '[Auth] Passport Basic Strategy, authentication called for user: ' +
+          username
+      );
+      // An error ocurred, do not authenticate
+      if (err) {
+        return cb(err);
+      }
+      // Check user is active, if not send customised error
+      //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
+
+      // Check user is active and verified, if not send customised error depending on scenario
+      if (user && (!user.active || !user.isVerifed)) {
+        if (!user.active)
+          return cb(null, false, new Error('User account disabled!'));
+        if (!user.isVerified)
+          return cb(null, false, new Error('User account not verified!'));
+      }
+      cb(null, user, error);
+    });
+  })
+);
+
+// Create OAuth Bearer Strategy, checking that account is enabled
+passport.use(
+  new PassportOAuthBearer(function (token, done) {
+    oauthModels.AccessToken.findOne({ token: token })
+      .populate('user')
+      .populate('grant')
+      .exec(function (error, token) {
+        if (!error && token) {
+          logger.log(
+            'debug',
+            '[OAuth] Returned OAuth Token: ' + token._id
+          );
+          // Check token is active, has a grant, grant is active, has use and user is active
+          if (
+            token.active &&
+            token.grant &&
+            token.grant.active &&
+            token.user &&
+            token.user.active
+          ) {
+            logger.log(
+              'verbose',
+              '[OAuth] OAuth Token success for user: ' +
+                token.user.username +
+                ', token: ' +
+                token._id
+            );
+            done(null, token.user, { scope: token.scope });
+          }
+          // Found OAuth token, however token not active
+          else if (!token.active) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, token not active: ' +
+                token._id
+            );
+            done(null, false);
+          }
+          // Found OAuth token, however token has no grant
+          else if (!token.grant) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, missing grant token: ' +
+                token._id
+            );
+            done(null, false);
+          }
+          // Found OAuth token, however token grant not active
+          else if (!token.grant.active) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, grant token not active: ' +
+                token._id
+            );
+            done(null, false);
+          }
+          // Found OAuth token, however token user missing (should never get here!)
+          else if (!token.user) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, user population failed: ' +
+                token._id
+            );
+            done(null, false);
+          }
+          // Found OAuth token, however user is not active/ enabled
+          else if (token.user && token.user.active == false) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, user: ' +
+                token.user.username +
+                ', user.active is false'
+            );
+            done(null, false);
+          }
+        }
+        // No OAuth token found
+        else if (!token) {
+          logger.log(
+            'warn',
+            '[OAuth] OAuth Token failure, token not found for user!'
+          );
+          done(null, false);
+        }
+        // An Error occurred in trying to find OAuth token
+        else {
+          logger.log(
+            'error',
+            '[OAuth] OAuth Token lookup failed, error: ' + error
+          );
+          done(error);
+        }
+      });
+  })
+);
+passport.serializeUser(Account.serializeUser());
+passport.deserializeUser(Account.deserializeUser());
+
+module.exports = passport;

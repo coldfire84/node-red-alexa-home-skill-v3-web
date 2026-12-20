@@ -19,6 +19,10 @@ var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
 var countries = require('countries-api');
 var logger = require('../loaders/logger');
+const {
+  publicAccount,
+  isLocalPath,
+} = require('../services/web-utils');
 // const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
@@ -160,8 +164,8 @@ router.post(
   }),
   function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
-    if (req.query.next) {
-      res.reconnect(req.query.next);
+    if (isLocalPath(req.query.next)) {
+      res.redirect(req.query.next);
     } else {
       if (req.user.username != mqtt_user) {
         res.redirect('/devices');
@@ -353,14 +357,6 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       } else if (account.isVerified) {
         return res.status(400).send('Your account is already verified!');
       }
-      if (account)
-        logger.log(
-          'debug',
-          '[Verify] account hash: ' +
-            account.hash +
-            ', account salt: ' +
-            account.salt
-        );
       // Find pattern-based ACL
       // var aclPattern = await Topics.findOne({topics:	['command/%u/#','state/%u/#','response/%u/#','message/%u/#']});
       // Check for existing ACL
@@ -570,6 +566,22 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         '[Change Password] Logged in user request to change password for user account: ' +
           req.user.username
       );
+      // Confirm the user knows the current password
+      if (
+        typeof req.body.currentPassword !== 'string' ||
+        req.body.currentPassword.length == 0
+      )
+        return res.status(400).send('Please enter your current password!');
+      var currentPassword = await checkPassword(
+        req.user.username,
+        req.body.currentPassword
+      );
+      if (currentPassword.tooSoon)
+        return res
+          .status(429)
+          .send('Too many attempts, please wait a moment and try again!');
+      if (!currentPassword.valid)
+        return res.status(400).send('Current password is incorrect!');
       // Check password meets complexity requirements (for programmatic consumers)
       if (passwordRegExp.test(req.body.password) == false)
         return res
@@ -634,6 +646,10 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
             // ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
             return res.status(500).send('Error setting new password');
           }
+        } else {
+          return res
+            .status(400)
+            .send('Token not recognised, it may have expired or been used!');
         }
       } else {
         return res.status(400).send('Please ensure you fill-in token value!');
@@ -729,7 +745,7 @@ router.get(
       //outputSessionID(req, "/my-account");
       var user = await Account.findOne({ username: req.user.username });
       res.render('pages/account', {
-        user: user,
+        user: publicAccount(user),
         acc: true,
         brand: process.env.BRAND,
         title: 'My Account | ' + process.env.BRAND,
@@ -827,7 +843,11 @@ router.put(
     try {
       // Get PUT data
       var user = req.user.username;
-      var device = req.body;
+      var device = Object.assign({}, req.body);
+      // Server-assigned fields
+      delete device._id;
+      delete device.endpointId;
+      delete device.__v;
       // Set username on device to match req.user.username
       device.username = user;
 
@@ -896,13 +916,33 @@ router.post(
     try {
       // Get POST data
       var user = req.body;
-      // Check requesting user matches req.params.user_id, or that user is SU
-      if (req.user.superuser === true || req.user.username == user.username) {
+      // Users may only update their own account, superusers any account
+      var isOwnAccount = String(req.user._id) === String(req.params.user_id);
+      if (req.user.superuser === true || isOwnAccount) {
+        if (typeof user.email !== 'string')
+          return res.status(400).send('Email address format incorrect!');
+        if (typeof user.country !== 'string')
+          return res.status(400).send('Please select a country!');
         const userCountry = await countries.findByCountryCode(
           user.country.toUpperCase()
         );
+        if (userCountry.statusCode != 200)
+          return res.status(400).send('Please select a country!');
         var region = userCountry.data[0].region;
         var account = await Account.findOne({ _id: req.params.user_id });
+        if (!account) return res.status(404).send('Account not found!');
+        // Email addresses identify accounts (login, password reset). Only a
+        // changed address is checked, so legacy addresses can still be saved.
+        if (account.email !== user.email) {
+          if (emailRegExp.test(user.email) == false)
+            return res.status(400).send('Email address format incorrect!');
+          var emailInUse = await Account.exists({
+            email: user.email,
+            _id: { $ne: account._id },
+          });
+          if (emailInUse)
+            return res.status(400).send('Unable to use this email address!');
+        }
         if (req.user.superuser === true) {
           logger.log(
             'info',
@@ -920,7 +960,7 @@ router.post(
         account.country = user.country.toUpperCase();
         account.region = region;
         await account.save();
-        res.status(201).send(account);
+        res.status(201).send(publicAccount(account));
       } else {
         // Access denied, send 401 status
         res.status(401).send();
@@ -1168,13 +1208,43 @@ router.post(
   async (req, res) => {
     var devices = req.body;
     if (typeof devices == 'object' && Array.isArray(devices)) {
-      for (var i = 0; i < devices.length; i++) {
-        var endpointId = devices[i].endpointId;
-        await Devices.updateOne(
-          { username: req.user, endpointId: endpointId },
-          devices[i],
-          { upsert: true }
+      // Updates existing devices only, each identified by a numeric endpointId
+      // the caller owns. New devices are created through the web UI.
+      var valid = devices.every(
+        (d) =>
+          d !== null &&
+          typeof d == 'object' &&
+          !Array.isArray(d) &&
+          /^[0-9]+$/.test(String(d.endpointId))
+      );
+      if (!valid) return res.status(400).send();
+      try {
+        var endpointIds = [
+          ...new Set(devices.map((d) => Number(d.endpointId))),
+        ];
+        var owned = await Devices.countDocuments({
+          username: req.user.username,
+          endpointId: { $in: endpointIds },
+        });
+        if (owned !== endpointIds.length) return res.status(400).send();
+        for (var i = 0; i < devices.length; i++) {
+          var endpointId = Number(devices[i].endpointId);
+          var update = Object.assign({}, devices[i], {
+            username: req.user.username,
+            endpointId: endpointId,
+          });
+          delete update._id;
+          await Devices.updateOne(
+            { username: req.user.username, endpointId: endpointId },
+            update
+          );
+        }
+      } catch (e) {
+        logger.log(
+          'warn',
+          '[Devices API] Unable to update devices, error: ' + e.message
         );
+        return res.status(400).send();
       }
       res.status(202).send();
       if (enableGoogleHomeSync == true) {
@@ -1206,6 +1276,25 @@ function ensureAuthenticated(req, res, next) {
   }
 }
 
+// Check a user's current password. Failed attempts are throttled by
+// passport-local-mongoose (limitAttempts); tooSoon reports a throttled check.
+const checkPassword = (username, password) =>
+  new Promise((resolve) => {
+    Account.authenticate()(username, password, (err, user, info) => {
+      if (err) {
+        logger.log(
+          'error',
+          '[Change Password] Unable to check current password, error: ' + err
+        );
+        return resolve({ valid: false, tooSoon: false });
+      }
+      resolve({
+        valid: Boolean(user),
+        tooSoon: Boolean(info && info.name === 'AttemptTooSoonError'),
+      });
+    });
+  });
+
 // Async function for password reset
 const resetPassword = async (username, password) => {
   try {
@@ -1217,13 +1306,6 @@ const resetPassword = async (username, password) => {
     await account.save();
     // Get updated user object, returning hash/ salt for use in PBKDF2 MQTT password
     var account = await Account.findByUsername(username, true);
-    logger.log(
-      'debug',
-      '[Change Password] Account hash: ' +
-        account.hash +
-        ', account salt: ' +
-        account.salt
-    );
     if (
       !account.salt ||
       account.salt == undefined ||

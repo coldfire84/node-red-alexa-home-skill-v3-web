@@ -230,7 +230,7 @@
 
 	// Generate javascript object for use in JS code only
 	var users = {};
-	<%- JSON.stringify(users) %>.forEach(function(user){
+	<%- safeJson(users) %>.forEach(function(user){
 			//console.log("user: " + JSON.stringify(user));
 			var lastLogin = (user.last || 'Not Set');
 			var objUser = {

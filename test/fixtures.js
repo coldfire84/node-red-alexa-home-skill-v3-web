@@ -1,0 +1,122 @@
+'use strict';
+const path = require('path');
+const request = require('supertest');
+
+const PASSWORD = 'Correct-Horse-42';
+const SITE_ORIGIN = 'https://red.example.test';
+const OTHER_ORIGIN = 'https://other-site.example';
+
+module.exports = function fixtures(SRC) {
+  const model = (name) => require(path.join(SRC, 'models', name));
+  const Account = model('account');
+  const Devices = model('devices');
+  const oauthModels = model('oauth');
+  let counter = 0;
+
+  /** Create a verified, active account with a working MQTT password. */
+  async function createUser(overrides = {}) {
+    counter += 1;
+    const username =
+      overrides.username || 'user' + counter + Date.now().toString(36).slice(-4);
+    const account = await Account.register(
+      new Account(
+        Object.assign(
+          {
+            username,
+            email: username + '@example.test',
+            country: 'GB',
+            region: 'Europe',
+            active: true,
+            isVerified: true,
+          },
+          overrides
+        )
+      ),
+      overrides.passwordText || PASSWORD
+    );
+    const withHash = await Account.findByUsername(account.username, true);
+    const mqttPass = 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
+    await Account.updateOne(
+      { _id: account._id },
+      { $set: { mqttPass, password: mqttPass } }
+    );
+    return Account.findById(account._id);
+  }
+
+  /** Create a device for account. */
+  async function createDevice(account, overrides = {}) {
+    counter += 1;
+    return Devices.create(
+      Object.assign(
+        {
+          username: account.username,
+          friendlyName: 'Lamp ' + counter,
+          description: 'Test lamp',
+          capabilities: ['PowerController'],
+          displayCategories: ['LIGHT'],
+          reportState: true,
+          state: { power: 'OFF', time: new Date().toISOString() },
+          attributes: {},
+        },
+        overrides
+      )
+    );
+  }
+
+  /** A supertest agent with a logged-in browser session. */
+  async function login(app, account, password = PASSWORD) {
+    const agent = request.agent(app);
+    const res = await agent
+      .post('/login')
+      .set('Origin', SITE_ORIGIN)
+      .type('form')
+      .send({ username: account.username, password });
+    if (res.status !== 302 || res.headers.location === '/login')
+      throw new Error('login failed for ' + account.username);
+    return agent;
+  }
+
+  /** An OAuth application (Alexa/ Google skill) with a known secret. */
+  async function createApplication(domain = 'example.test') {
+    counter += 1;
+    return oauthModels.Application.create({
+      title: 'Test Skill ' + counter,
+      domains: [domain],
+    });
+  }
+
+  /** An access token for account, as issued after account linking. */
+  async function bearerToken(account) {
+    const application = await createApplication();
+    const grant = await oauthModels.GrantCode.create({
+      user: account._id,
+      application: application._id,
+      active: true,
+    });
+    const token = await oauthModels.AccessToken.create({
+      user: account._id,
+      application: application._id,
+      grant: grant._id,
+    });
+    return token.token;
+  }
+
+  const basicAuth = (account, password = PASSWORD) =>
+    'Basic ' + Buffer.from(account.username + ':' + password).toString('base64');
+
+  return {
+    PASSWORD,
+    SITE_ORIGIN,
+    OTHER_ORIGIN,
+    Account,
+    Devices,
+    oauthModels,
+    model,
+    createUser,
+    createDevice,
+    login,
+    createApplication,
+    bearerToken,
+    basicAuth,
+  };
+};

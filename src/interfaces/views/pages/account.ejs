@@ -13,7 +13,7 @@
         <label for="username" class="col-form-label">Username:</label>
       </div>
       <div class="col-sm-7">
-        <input type="text" id="username" name="username" pattern="^[a-z,A-Z,0-9,_]{5,15}$" class="form-control" placeholder="Username" required title="a-z, A-Z, 0-9 characters and be 5-15 chars." value= <%= user.username %> disabled>
+        <input type="text" id="username" name="username" pattern="^[a-z,A-Z,0-9,_]{5,15}$" class="form-control" placeholder="Username" required title="a-z, A-Z, 0-9 characters and be 5-15 chars." value="<%= user.username %>" disabled>
       </div>
     </div>
     <div class="p-2 form-group row">
@@ -21,7 +21,7 @@
         <label for="email" class="col-form-label">Email:</label>
       </div>
       <div class="col-sm-7">
-        <input type="email" class="form-control" id="email" value= <%= user.email %> required>
+        <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
       </div>
     </div>
     <div class="p-2 form-group row">
@@ -122,6 +122,9 @@ function saveAccount() {
               //reload
               document.location.reload();
             },
+            error: function(xhr){
+              alert(xhr.responseText || "Unable to save account changes!");
+            },
           });
           //console.log(JSON.stringify(account));
       } else {
@@ -163,7 +166,7 @@ function deleteAccount(id) {
 }
 
 var user = {};
-user = <%-JSON.stringify(user)%>;
+user = <%- safeJson(user) %>;
 
 </script>
 
