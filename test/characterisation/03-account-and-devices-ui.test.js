@@ -101,6 +101,17 @@ module.exports = async (t, { app, fixtures }) => {
     assert.equal((await Account.findById(legacy._id)).country, 'US');
   });
 
+  await t.test('changing only the letter case of your own email address works', async () => {
+    const owner = await fixtures.createUser();
+    const ownerAgent = await fixtures.login(app, owner);
+    const res = await ownerAgent
+      .post('/account/' + owner._id)
+      .set('Origin', SITE_ORIGIN)
+      .send({ username: owner.username, email: owner.email.toUpperCase(), country: 'GB' });
+    assert.equal(res.status, 201);
+    assert.equal((await Account.findById(owner._id)).email, owner.email.toUpperCase());
+  });
+
   await t.test('accounts that already share an email can still save their details', async () => {
     const shared = 'shared-' + Date.now() + '@example.test';
     const first = await fixtures.createUser({ email: shared });
