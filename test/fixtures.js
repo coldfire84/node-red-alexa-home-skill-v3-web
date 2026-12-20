@@ -101,6 +101,19 @@ module.exports = function fixtures(SRC) {
     return token.token;
   }
 
+  /** Give accounts the indexes production has: username_1 and email_1, neither unique. */
+  async function productionAccountIndexes() {
+    await Account.init();
+    const existing = await Account.collection.indexes();
+    for (const field of ['username', 'email']) {
+      const name = field + '_1';
+      const index = existing.find((i) => i.name === name);
+      if (index && !index.unique) continue;
+      if (index) await Account.collection.dropIndex(name);
+      await Account.collection.createIndex({ [field]: 1 }, { name });
+    }
+  }
+
   const basicAuth = (account, password = PASSWORD) =>
     'Basic ' + Buffer.from(account.username + ':' + password).toString('base64');
 
@@ -118,5 +131,6 @@ module.exports = function fixtures(SRC) {
     createApplication,
     bearerToken,
     basicAuth,
+    productionAccountIndexes,
   };
 };

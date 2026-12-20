@@ -23,6 +23,8 @@ let RedisStore = require('connect-redis')(session);
 const createACL = require('./services/func-services').createACL;
 const setupServiceAccount =
   require('./services/func-services').setupServiceAccount;
+const logAccountIndexStatus =
+  require('./services/account-indexes').logAccountIndexStatus;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -124,6 +126,9 @@ const createServer = async () => {
     );
     // Superuser setup failed, exit
     if (boolSetupServiceAccount == false) process.exit(1);
+    // Report whether the unique account indexes exist (read-only, never fails
+    // start-up; they are created by scripts/create-account-indexes.js)
+    logAccountIndexStatus(require('mongoose').connection.db, logger);
     // Create MQTT ACLs
     let arrayACLs = [
       'command/%u/#',

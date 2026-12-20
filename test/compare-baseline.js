@@ -5,7 +5,9 @@
 // working tree, then prints a matrix. Expectations:
 //   characterisation: passes on both (existing behaviour is unchanged)
 //   guards:           passes on both (protection already held, kept explicit)
-//   hardening:        fails on the baseline, passes now (each fix is effective)
+//   hardening:        fails on the baseline, passes now (each fix is effective),
+//                     except files the baseline already had: these pass on both
+//   process:          passes on both if the baseline already had this runner
 //
 // Usage: node test/compare-baseline.js [git-ref]
 'use strict';
@@ -18,8 +20,15 @@ const ROOT = path.join(__dirname, '..');
 const REF = process.argv[2] || '23f868f';
 const RUN_TIMEOUT_MS = 5 * 60 * 1000;
 
+// Test files in the baseline revision (none in 23f868f)
+const baselineFiles = new Set(
+  execFileSync('git', ['ls-tree', '-r', '--name-only', REF, 'test'], { cwd: ROOT })
+    .toString()
+    .split('\n')
+);
+
 function prepareBaseline() {
-  const dir = path.join(os.tmpdir(), 'web-baseline-' + REF);
+  const dir = path.join(os.tmpdir(), 'web-baseline-' + REF.replace(/[^\w.-]/g, '-'));
   if (!fs.existsSync(path.join(dir, 'node_modules'))) {
     if (fs.existsSync(dir)) execFileSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT });
     execFileSync('git', ['worktree', 'add', '--detach', dir, REF], { cwd: ROOT, stdio: 'ignore' });
@@ -48,9 +57,12 @@ let problems = 0;
 const rows = [];
 for (const [name, now] of current) {
   const before = baseline.get(name);
-  // The baseline is known to crash on one request (see report); everything
-  // else outside the hardening suite must behave the same
-  const expectBefore = !name.startsWith('hardening') && !name.startsWith('process');
+  // 23f868f is known to crash on one request (see report); everything else
+  // outside the hardening suite must behave the same
+  const file = 'test/' + name.split(' / ').slice(0, 2).join('/');
+  const expectBefore = name.startsWith('process')
+    ? baselineFiles.has('test/run.js')
+    : !name.startsWith('hardening') || baselineFiles.has(file);
   const ok = now === true && before === expectBefore;
   if (!ok) problems += 1;
   rows.push('| ' + name + ' | ' + mark(before) + ' | ' + mark(now) + ' | ' + (ok ? 'as expected' : '**UNEXPECTED**') + ' |');

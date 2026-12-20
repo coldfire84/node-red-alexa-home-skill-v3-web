@@ -33,6 +33,23 @@ module.exports = async (t, { app, mail, fixtures }) => {
     assert.equal(res.status, 409);
   });
 
+  await t.test('register rejects an existing username with the general failure reply', async () => {
+    const res = await request(app)
+      .post('/new-user')
+      .set('Origin', SITE_ORIGIN)
+      .type('form')
+      .send({ username, email: 'other-' + email, country: 'GB', password: PASSWORD });
+    assert.equal(res.status, 500);
+    assert.equal(res.text, 'New user creation failed!');
+    assert.equal(await Account.countDocuments({ username }), 1);
+  });
+
+  await t.test('a new account is stored with its creation date', async () => {
+    const stored = await Account.collection.findOne({ username });
+    assert.ok(stored.created instanceof Date);
+    assert.ok(Date.now() - stored.created.getTime() < 60 * 60 * 1000);
+  });
+
   await t.test('register rejects a weak password with 400', async () => {
     const res = await request(app)
       .post('/new-user')
