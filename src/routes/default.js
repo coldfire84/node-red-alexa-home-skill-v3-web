@@ -23,6 +23,10 @@ const {
   publicAccount,
   isLocalPath,
 } = require('../services/web-utils');
+const {
+  CASE_INSENSITIVE,
+  isDuplicateKeyError,
+} = require('../services/account-indexes');
 // const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
@@ -216,29 +220,45 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
       var userCountry = await countries.findByCountryCode(
         req.body.country.toUpperCase()
       );
-      // Check for any account that match given email address
-      var users = await Account.findOne({ email: req.body.email });
+      // Check for any account that match given email address, ignoring case
+      var users = await Account.findOne({ email: req.body.email }).collation(
+        CASE_INSENSITIVE
+      );
       // If no matching users and we have country information proceed to create account
       if (!users && userCountry.statusCode == 200) {
         // Lookup region from userCountry, used to route Alexa state reports
         var region = userCountry.data[0].region;
         // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
         var username = req.body.username.toLowerCase();
+        // Usernames are unique ignoring case (existing accounts may differ only by case)
+        if (await usernameTaken(username)) return usernameExists(res);
         // Generate random, temporary MQTT password
         var mqttPass = crypto.randomBytes(16).toString('hex');
         // Register new user, Passport will verify username is unique, MQTT password set to random in case of later failures
-        var account = await Account.register(
-          new Account({
-            username: username,
-            email: req.body.email,
-            country: req.body.country.toUpperCase(),
-            region: region,
-            password: mqttPass,
-            mqttPass: mqttPass,
-            active: true,
-          }),
-          req.body.password
-        );
+        try {
+          var account = await Account.register(
+            new Account({
+              username: username,
+              email: req.body.email,
+              country: req.body.country.toUpperCase(),
+              region: region,
+              password: mqttPass,
+              mqttPass: mqttPass,
+              active: true,
+            }),
+            req.body.password
+          );
+        } catch (e) {
+          if (!isDuplicateKeyError(e)) throw e;
+          // A simultaneous registration was saved first and the unique
+          // indexes refused this one: answer as the checks above now would
+          logger.log(
+            'warn',
+            '[New User] Registration refused by a unique account index'
+          );
+          if (await emailTaken(req.body.email)) return emailExists(res);
+          return usernameExists(res);
+        }
         //Generate Mail Verification Token
         var mailToken = new verifyEmail({
           user: account,
@@ -279,15 +299,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         );
       } else {
         // User exists with this email address, 409 Conflict
-        if (users) {
-          logger.log(
-            'error',
-            '[New User] Cannot create new user, user with email address already exists!'
-          );
-          return res
-            .status(409)
-            .send('User with this email address already exists!');
-        }
+        if (users) return emailExists(res);
         // Error occurred with userCountry, 500 Internal Service Error
         else {
           logger.log(
@@ -308,6 +320,29 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
     return res.status(500).send('New user creation failed!');
   }
 });
+// An account with this username or email address exists, ignoring case
+async function usernameTaken(username) {
+  return Account.exists({ username: username }).collation(CASE_INSENSITIVE);
+}
+async function emailTaken(email) {
+  return Account.exists({ email: email }).collation(CASE_INSENSITIVE);
+}
+function emailExists(res) {
+  logger.log(
+    'error',
+    '[New User] Cannot create new user, user with email address already exists!'
+  );
+  return res.status(409).send('User with this email address already exists!');
+}
+// Same reply as an existing username has always had (Passport's
+// UserExistsError, handled as a general failure)
+function usernameExists(res) {
+  logger.log(
+    'error',
+    '[New User] Cannot create new user, user with username already exists!'
+  );
+  return res.status(500).send('New user creation failed!');
+}
 ///////////////////////////////////////////////////////////////////////////
 // Verify GET
 ///////////////////////////////////////////////////////////////////////////
@@ -936,10 +971,12 @@ router.post(
         if (account.email !== user.email) {
           if (emailRegExp.test(user.email) == false)
             return res.status(400).send('Email address format incorrect!');
+          // Ignoring case, so another account's address can't be reused by
+          // changing its case; changing the case of your own still works
           var emailInUse = await Account.exists({
             email: user.email,
             _id: { $ne: account._id },
-          });
+          }).collation(CASE_INSENSITIVE);
           if (emailInUse)
             return res.status(400).send('Unable to use this email address!');
         }
@@ -959,7 +996,19 @@ router.post(
         account.email = user.email;
         account.country = user.country.toUpperCase();
         account.region = region;
-        await account.save();
+        try {
+          await account.save();
+        } catch (e) {
+          // A unique index refused the address (another account was given it
+          // at the same moment)
+          if (!isDuplicateKeyError(e)) throw e;
+          logger.log(
+            'warn',
+            '[Update User] Email change refused by a unique account index: ' +
+              req.params.user_id
+          );
+          return res.status(400).send('Unable to use this email address!');
+        }
         res.status(201).send(publicAccount(account));
       } else {
         // Access denied, send 401 status
