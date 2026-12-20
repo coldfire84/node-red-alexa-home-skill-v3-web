@@ -314,5 +314,44 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
+  await t.test('if building the indexes fails part-way, neither index is kept and a re-run works', async () => {
+    const raceDb = Account.db.client.db('index-race-' + suffix);
+    const accounts = raceDb.collection('accounts');
+    try {
+      const cutoff = new Date('2020-01-01T00:00:00Z');
+      const after = new Date('2021-01-01T00:00:00Z');
+      await accounts.insertOne({ username: 'raceone' + suffix, email: 'race-' + suffix + '@private.test', created: after });
+      // An account that clashes arrives after the check, just before the build
+      let arrived = false;
+      const db = {
+        collection: (name) => {
+          const real = raceDb.collection(name);
+          return new Proxy(real, {
+            get(target, prop) {
+              if ((prop === 'createIndexes' || prop === 'createIndex') && !arrived) {
+                return async (...args) => {
+                  arrived = true;
+                  await target.insertOne({ username: 'racetwo' + suffix, email: 'RACE-' + suffix + '@private.test', created: after });
+                  return target[prop](...args);
+                };
+              }
+              const value = target[prop];
+              return typeof value === 'function' ? value.bind(target) : value;
+            },
+          });
+        },
+      };
+      await assert.rejects(script().createAccountIndexes(db, { now: cutoff, log: () => {} }), /E11000/);
+      assert.deepEqual((await accounts.indexes()).map((i) => i.name), ['_id_']);
+      // Once the clash is resolved, running it again creates both
+      await accounts.deleteOne({ username: 'racetwo' + suffix });
+      const again = await script().createAccountIndexes(raceDb, { now: cutoff, log: () => {} });
+      assert.equal(again.status, 'created');
+      assert.equal((await accounts.indexes()).length, 3);
+    } finally {
+      await raceDb.dropDatabase();
+    }
+  });
+
   logger.log = realLog;
 };

@@ -8,7 +8,8 @@
 // start-up; the app only reports whether they exist.
 'use strict';
 
-// Compare strings ignoring letter case (and nothing else)
+// Compare strings ignoring letter case (and character width, so full-width
+// letters match their usual forms); accents still count
 const CASE_INSENSITIVE = { locale: 'en', strength: 2 };
 const COLLECTION = 'accounts';
 const INDEXES = [
@@ -181,20 +182,19 @@ async function createAccountIndexes(db, options = {}) {
     return { status: 'clash', cutoff, created: [], clashes };
   }
 
-  const created = [];
-  for (const spec of missing) {
-    await collection.createIndex(
-      { [spec.field]: 1 },
-      {
-        name: spec.name,
-        unique: true,
-        collation: CASE_INSENSITIVE,
-        partialFilterExpression: { created: { $gte: cutoff } },
-      }
-    );
-    created.push(spec.name);
-    log('Created ' + spec.name);
-  }
+  // One createIndexes command: MongoDB builds the indexes together, and if
+  // one fails (an account registered in the meantime clashes) none is kept.
+  await collection.createIndexes(
+    missing.map((spec) => ({
+      key: { [spec.field]: 1 },
+      name: spec.name,
+      unique: true,
+      collation: CASE_INSENSITIVE,
+      partialFilterExpression: { created: { $gte: cutoff } },
+    }))
+  );
+  const created = missing.map((spec) => spec.name);
+  for (const name of created) log('Created ' + name);
   return { status: 'created', cutoff, created, clashes };
 }
 
