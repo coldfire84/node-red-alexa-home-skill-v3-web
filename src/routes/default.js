@@ -22,6 +22,7 @@ var logger = require('../loaders/logger');
 const {
   publicAccount,
   isLocalPath,
+  isEmailAddress,
 } = require('../services/web-utils');
 const {
   CASE_INSENSITIVE,
@@ -54,7 +55,6 @@ if (!process.env.HOMEGRAPH_APIKEY) {
 // Regular Expressions, used for validating API POST requests
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
-let emailRegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let usernameRegExp = /^[a-z0-9]{5,15}$/;
 ///////////////////////////////////////////////////////////////////////////
 // Home
@@ -211,7 +211,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
           .status(400)
           .send('Password does not meet complexity requirements!');
       // Check email address format (for programmatic consumers)
-      if (emailRegExp.test(req.body.email) == false)
+      if (!isEmailAddress(req.body.email))
         return res.status(400).send('Email address format incorrect!');
       // Check username format (for programmatic consumers)
       if (usernameRegExp.test(req.body.username) == false)
@@ -479,7 +479,9 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
   try {
     if (req.body.email) {
       // Find related user
-      var account = await Account.findOne({ email: req.body.email });
+      var account = isEmailAddress(req.body.email)
+        ? await Account.findOne({ email: req.body.email })
+        : null;
       // Check account is not already verified
       if (!account) {
         return res
@@ -724,7 +726,9 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 router.post('/lost-password', defaultLimiter, async (req, res) => {
   try {
     var email = req.body.email;
-    var user = await Account.findOne({ email: email });
+    var user = isEmailAddress(email)
+      ? await Account.findOne({ email: email })
+      : null;
     if (!user)
       return res
         .status(400)
@@ -969,7 +973,7 @@ router.post(
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
-          if (emailRegExp.test(user.email) == false)
+          if (!isEmailAddress(user.email))
             return res.status(400).send('Email address format incorrect!');
           // Ignoring case, so another account's address can't be reused by
           // changing its case; changing the case of your own still works

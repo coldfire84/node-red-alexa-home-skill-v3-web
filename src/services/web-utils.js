@@ -89,6 +89,18 @@ function sameOriginRequests({ allowedHosts = [], exemptPaths = [] } = {}) {
   };
 }
 
+// An email address as text: user@domain.tld, at most 254 characters, with
+// none of the characters that have a special meaning in mail headers.
+const EMAIL_ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
+function isEmailAddress(value) {
+  return (
+    typeof value === 'string' &&
+    value.length <= 254 &&
+    !/[\x00-\x1f\x7f]/.test(value) &&
+    EMAIL_ADDRESS.test(value)
+  );
+}
+
 module.exports = {
   PRIVATE_ACCOUNT_FIELDS,
   PRIVATE_ACCOUNT_PROJECTION,
@@ -96,4 +108,5 @@ module.exports = {
   publicAccount,
   isLocalPath,
   sameOriginRequests,
+  isEmailAddress,
 };
