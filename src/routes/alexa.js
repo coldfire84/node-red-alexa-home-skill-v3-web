@@ -65,16 +65,14 @@ router.get(
           // Push to device capabilities
           dev.capabilities.push(alexaCapability);
         }
-        // Add specific RangeController interface
-        if (device.capabilities.indexOf('RangeController') > -1) {
-          dev.capabilities.push({
-            type: 'AlexaInterface',
-            interface: 'Alexa',
-            version: '3',
-          });
-        }
+        // Amazon requires the base Alexa interface on every endpoint; Alexa
+        // stopped adding new devices that lack it.
+        dev.capabilities.push({
+          type: 'AlexaInterface',
+          interface: 'Alexa',
+          version: '3',
+        });
         dev.cookie = device.cookie;
-        dev.version = '0.0.3';
         dev.manufacturerName = 'Node-RED';
         devs.push(dev);
       }
