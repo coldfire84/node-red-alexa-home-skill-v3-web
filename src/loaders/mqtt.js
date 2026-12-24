@@ -29,6 +29,10 @@ const mqttOptions = {
   keepAlive: 10,
   clean: true,
   resubscribe: true,
+  // Keep retrying when the broker refuses the connection (for example while
+  // the broker's auth backend, MongoDB, is restarting). mqtt 5.16+ no longer
+  // retries after a refused CONNACK by default; mqtt 4 always did.
+  reconnectOnConnackError: true,
   clientId: 'NRSmartHome_' + Math.random().toString(16).substr(2, 8),
   username: mqtt_user,
   password: mqtt_password,
