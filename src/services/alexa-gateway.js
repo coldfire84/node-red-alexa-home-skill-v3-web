@@ -16,13 +16,18 @@
 //   writes them.
 // - One writer: one web app process writes Alexa tokens; running two at
 //   once is not supported (the service runs as one web container, and a
-//   deploy stops the old one before starting the new one). The resend
-//   script sends with readOnly, which never refreshes, writes or deletes.
+//   deploy stops the old one before starting the new one). The account
+//   queue below (inTurn) is in this process only: a second web process
+//   writing at the same time is not coordinated with it. The resend script
+//   sends with readOnly, which never refreshes, writes or deletes.
 // - Everything that changes an account's link runs in that account's queue
 //   (inTurn), start to finish, one at a time: AcceptGrant (the replay check,
 //   the code exchange, the writes, marking Amazon active), refresh,
 //   revocation, unlink, marking Amazon active from a request, and clearing
-//   an orphan link.
+//   an orphan link, and settling a relink stopped part way. A read outside
+//   the queue (the usable access token, readOnly) reads the grant again
+//   after the tokens and is used only if the link is still the one it read
+//   first; otherwise it goes through the queue.
 // - AcceptGrant, first link: writes the refresh token, then the access
 //   token, then the grant code: a stored code means its link is complete,
 //   so the same code again is answered success without a second exchange.
@@ -32,11 +37,13 @@
 //   the account to them, then they are moved into place, the refresh token
 //   first. Until the switch the previous link's tokens stay in use; after
 //   it, only the new link's. A relink stopped part way is finished (switched)
-//   or undone (not switched) by the next lookup in turn (settleAsync) and at
-//   start-up. 0.54 reads only the token fields: the previous link's tokens
-//   until they are moved, then the new refresh token, then both new. A
-//   document the account did not have is created with the staged token as
-//   its token (there is nothing previous to keep) and removed if undone.
+//   or undone (not switched) by the next lookup in turn (settleAsync), by
+//   the next AcceptGrant before it exchanges anything, and at start-up.
+//   0.54 reads only the token fields: the previous link's tokens until
+//   they are moved, then the new refresh token, then both new. A document
+//   the account did not have is created with the staged token as its token
+//   (there is nothing previous to keep), marked staged.created, and removed
+//   if undone; a document that was there only loses its staged fields.
 // - Orphans: tokens without a grant (a first link stopped part way) are
 //   cleared, with Amazon marked inactive, by the next lookup.
 // - Cheap checks kept: a refresh stores its answer only if the refresh token
@@ -181,6 +188,12 @@ async function readLinkAsync(id) {
 const isStaged = (doc) => Boolean(doc && doc.staged && doc.staged.link);
 const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
+/** In turn: settleAsync if a relink left staged tokens, else the link as read. */
+const settledLinkAsync = (id, link) =>
+  isStaged(link.refresh) || isStaged(link.access)
+    ? settleAsync(id, link)
+    : link;
+
 /**
  * In turn: finish or undo a relink that stopped part way. A staged token
  * whose link the grant names (switched) is moved into place, the refresh
@@ -202,11 +215,11 @@ async function settleAsync(id, link) {
         set.grant = grant._id;
       }
       await Model.updateOne(filter, { $set: set, $unset: { staged: 1 } });
-    } else if (doc.token && doc.token !== doc.staged.token) {
-      await Model.updateOne(filter, { $unset: { staged: 1 } });
-    } else {
+    } else if (doc.staged.created) {
       // Created for the relink (see relinkAsync): nothing of the previous link
       await Model.deleteOne(filter);
+    } else {
+      await Model.updateOne(filter, { $unset: { staged: 1 } });
     }
   }
   return readLinkAsync(id);
@@ -430,8 +443,20 @@ async function accessAndCodeAsync(user, { rejected, readOnly = false } = {}) {
   try {
     const { grant, refresh, access } = await readLinkAsync(id);
     const staged = isStaged(refresh) || isStaged(access);
-    if (grant && !staged && usable(access, rejected))
-      return { access, code: grant.code };
+    if (grant && !staged && usable(access, rejected)) {
+      // Outside the queue: a relink may have switched and moved its tokens
+      // since the grant was read, so the grant is read again and the token
+      // is used only with the link it belongs to
+      const now = await Grant.findOne(byUser(id), { code: 1, link: 1 });
+      if (
+        now &&
+        now.code === grant.code &&
+        String(now.link) === String(grant.link)
+      )
+        return { access, code: grant.code };
+      if (readOnly) return undefined;
+      return await inTurn(id, () => currentOrRefreshAsync(id, creds, rejected));
+    }
     // readOnly: a relink stopped part way is settled by the web app first
     if (readOnly || !(grant || refresh || access)) return undefined;
     return await inTurn(id, () => currentOrRefreshAsync(id, creds, rejected));
@@ -446,9 +471,7 @@ async function accessAndCodeAsync(user, { rejected, readOnly = false } = {}) {
  * (a first link stopped part way): they are cleared.
  */
 async function currentOrRefreshAsync(id, creds, rejected) {
-  let link = await readLinkAsync(id);
-  if (isStaged(link.refresh) || isStaged(link.access))
-    link = await settleAsync(id, link);
+  const link = await settledLinkAsync(id, await readLinkAsync(id));
   const { grant, refresh, access } = link;
   if (!grant) {
     if (refresh || access) {
@@ -579,6 +602,9 @@ async function acceptGrantAsync(user, code, { region, timeoutMs } = {}) {
 }
 
 async function acceptInTurnAsync(id, creds, code, region, timeoutMs) {
+  // A relink stopped part way is finished or undone before anything else,
+  // so this AcceptGrant never stages over (or replays) another's tokens
+  await settledLinkAsync(id, await readLinkAsync(id));
   if (await Grant.exists({ user: id, code })) {
     await setAmazon(id, '$addToSet');
     return { ok: true, exchanged: true };
@@ -655,6 +681,26 @@ const regionUpdate = (set, region) => {
 };
 
 /**
+ * In turn: stage a token on the account's document of Model, or, if there
+ * is none (nothing previous to keep), create one holding it as its token
+ * too, marked created so that undoing it removes the document. Only this
+ * process writes (see the header), and the account's queue is held, so
+ * the read and the write cannot interleave with another relink.
+ */
+async function stageAsync(id, Model, staged, created) {
+  const doc = await Model.findOne(byUser(id), { _id: 1 });
+  if (doc) {
+    await Model.updateOne({ _id: doc._id }, { $set: { staged } });
+  } else {
+    await Model.create(
+      Object.assign({ user: id, token: staged.token }, created, {
+        staged: Object.assign({ created: true }, staged),
+      })
+    );
+  }
+}
+
+/**
  * In turn, after the exchange, when a grant is stored: stage the new tokens,
  * switch the grant to them in one write, then move them into place (see
  * the header). A failure before the switch leaves the previous link in use
@@ -674,23 +720,12 @@ async function relinkAsync(id, grantId, code, region, data) {
   }
   const link = new Types.ObjectId();
   const expires = expiresIn(data);
-  // A document that is missing (nothing to keep) is created holding the
-  // staged token as its token too; undone, it is removed
-  await Refresh.updateOne(
-    byUser(id),
-    {
-      $set: { staged: { token: data.refresh_token, link } },
-      $setOnInsert: { token: data.refresh_token },
-    },
-    { upsert: true }
-  );
-  await Access.updateOne(
-    byUser(id),
-    {
-      $set: { staged: { token: data.access_token, expires, link } },
-      $setOnInsert: { token: data.access_token, expires, grant: grantId },
-    },
-    { upsert: true }
+  await stageAsync(id, Refresh, { token: data.refresh_token, link }, {});
+  await stageAsync(
+    id,
+    Access,
+    { token: data.access_token, expires, link },
+    { expires, grant: grantId }
   );
   // The switch
   await Grant.updateOne(
@@ -979,6 +1014,7 @@ module.exports = {
   credentials,
   errorCategory,
   getAccessTokenAsync,
+  accessAndCodeAsync,
   acceptGrantAsync,
   markActiveIfLinkedAsync,
   unlinkAsync,

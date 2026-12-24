@@ -1256,6 +1256,109 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
   });
 
+  await t.test('relink: Amazon returns the refresh token already stored; undone, the stored one is kept', async () => {
+    await withFakes(async () => {
+      const user = await linkAmazon(await fixtures.createUser());
+      const same = fakes.lwaTokens();
+      same.data.refresh_token = 'Atzr|stored-' + user._id;
+      fakes.on(fakes.LWA, same);
+      // Stopped after staging both tokens, before the switch
+      const crash = crashAfter(2);
+      try {
+        await gateway.acceptGrantAsync(user, 'same-refresh-' + user._id).catch(() => undefined);
+      } finally {
+        crash.restore();
+      }
+      await gateway.tidyOnStartAsync();
+      const refresh = await AlexaAuth.AlexaAuthRefreshToken.findOne({ user: user._id });
+      assert.equal(refresh && refresh.token, 'Atzr|stored-' + user._id, 'the refresh token is kept');
+      assert.equal(refresh.staged && refresh.staged.link, undefined, 'nothing staged');
+      assert.deepEqual(await counts(user), { grants: 1, refresh: 1, access: 1 });
+      const found = await gateway.getAccessTokenAsync(user);
+      assert.equal(found && found.token, 'Atza|stored-' + user._id, 'the previous link is still in use');
+    });
+  });
+
+  await t.test('relink: a second AcceptGrant (or the same code again) settles an unfinished relink first', async () => {
+    await withFakes(async () => {
+      let fresh;
+      fakes.on(fakes.LWA, () => (fresh = fakes.lwaTokens()));
+      const link = async (user) => ({
+        code: (await AlexaAuth.AlexaAuthGrantCode.findOne({ user: user._id })).code,
+        refresh: (await AlexaAuth.AlexaAuthRefreshToken.findOne({ user: user._id })).token,
+        access: (await AlexaAuth.AlexaAuthAccessToken.findOne({ user: user._id })).token,
+      });
+      const staged = async (user) =>
+        (await AlexaAuth.AlexaAuthRefreshToken.countDocuments({ user: user._id, 'staged.link': { $exists: true } })) +
+        (await AlexaAuth.AlexaAuthAccessToken.countDocuments({ user: user._id, 'staged.link': { $exists: true } }));
+      // A relink stopped after the switch (staged both, switched the grant)
+      async function switchedNotMoved(user) {
+        const crash = crashAfter(3);
+        try {
+          await gateway.acceptGrantAsync(user, 'first-relink-' + user._id).catch(() => undefined);
+        } finally {
+          crash.restore();
+        }
+        return { code: 'first-relink-' + user._id, refresh: fresh.data.refresh_token, access: fresh.data.access_token };
+      }
+      // A second AcceptGrant that stops after one write
+      let user = await linkAmazon(await fixtures.createUser());
+      let first = await switchedNotMoved(user);
+      const crash = crashAfter(1);
+      try {
+        await gateway.acceptGrantAsync(user, 'second-relink-' + user._id).catch(() => undefined);
+      } finally {
+        crash.restore();
+      }
+      await gateway.getAccessTokenAsync(user);
+      assert.deepEqual(await link(user), first, 'the switched relink, never a mix');
+      assert.equal(await staged(user), 0);
+      // The same code again (Alexa repeating the AcceptGrant)
+      user = await linkAmazon(await fixtures.createUser());
+      first = await switchedNotMoved(user);
+      const again = await gateway.acceptGrantAsync(user, first.code);
+      assert.equal(again.ok, true);
+      assert.equal(await staged(user), 0, 'settled by the repeat');
+      assert.deepEqual(await link(user), first);
+    });
+  });
+
+  await t.test('relink: a read racing a relink returns an access token with its own grant code', async () => {
+    await withFakes(async () => {
+      let fresh;
+      fakes.on(fakes.LWA, () => (fresh = fakes.lwaTokens()));
+      const user = await linkAmazon(await fixtures.createUser());
+      // After the reader has read the grant, a whole relink runs before it
+      // reads the tokens
+      const Grant = AlexaAuth.AlexaAuthGrantCode;
+      const findOne = Grant.findOne;
+      let raced = false;
+      Grant.findOne = function () {
+        const query = findOne.apply(this, arguments);
+        if (raced) return query;
+        raced = true;
+        return query.then(async (grant) => {
+          await gateway.acceptGrantAsync(user, 'racing-' + user._id);
+          return grant;
+        });
+      };
+      let found;
+      try {
+        found = await gateway.accessAndCodeAsync(user);
+      } finally {
+        Grant.findOne = findOne;
+      }
+      assert.ok(raced);
+      const stored = await Grant.findOne({ user: user._id });
+      assert.equal(stored.code, 'racing-' + user._id, 'the relink completed');
+      assert.deepEqual(
+        { access: found && found.access.token, code: found && found.code },
+        { access: fresh.data.access_token, code: 'racing-' + user._id },
+        'the new token with the new code'
+      );
+    });
+  });
+
   await t.test('rollback: a refresh with rotation stopped after each write; 0.54 reads one document each and renews once the rotated refresh token is stored', async () => {
     await withFakes(async () => {
       let rotated;
