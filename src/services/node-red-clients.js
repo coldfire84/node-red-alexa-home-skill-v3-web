@@ -29,6 +29,7 @@ const MAX_CLIENTS = 20;
 
 function createNodeRedClients(options = {}) {
   const now = options.now || Date.now;
+  const maxAccounts = options.maxAccounts || MAX_ACCOUNTS;
   // Whether the web app subscribes to presence messages
   const presenceAvailable =
     options.presenceAvailable ||
@@ -80,13 +81,16 @@ function createNodeRedClients(options = {}) {
       if (!message) return;
       const username = message.user;
       if (message.kind === 'presence') {
-        if (!withPresence.has(username) && withPresence.size >= MAX_ACCOUNTS) {
+        if (!withPresence.has(username) && withPresence.size >= maxAccounts) {
           return;
         }
         handlePresence(username, message.clientId, message.payload);
       } else {
-        if (!traffic.has(username) && traffic.size >= MAX_ACCOUNTS) prune();
-        if (traffic.size < MAX_ACCOUNTS) traffic.set(username, now());
+        // An account already counted is always refreshed; a new one only
+        // while there is room (after dropping the ones gone quiet)
+        const known = traffic.has(username);
+        if (!known && traffic.size >= maxAccounts) prune();
+        if (known || traffic.size < maxAccounts) traffic.set(username, now());
       }
     } catch (e) {
       // Statistics never get in the way of messages

@@ -233,6 +233,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(capped.summary().clientsOnline, MAX_CLIENTS, 'c0 was the oldest and had been dropped');
   });
 
+  await t.test('Node-RED: at the account limit, accounts already counted keep being refreshed', async () => {
+    const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
+    const HOUR = 60 * 60 * 1000;
+    let at = Date.UTC(2026, 0, 1);
+    const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => at, maxAccounts: 3 });
+    const state = (user) => counter.handle('state/' + user + '/1', Buffer.from('{}'), {});
+    ['full1', 'full2', 'full3'].forEach(state);
+    at += 23 * HOUR;
+    state('full1'); // still active
+    state('full4'); // no room: the others are not 24 hours old yet
+    at += 2 * HOUR;
+    assert.equal(counter.summary().activeAccounts24h, 1, 'full1 refreshed, the others gone quiet');
+  });
+
   await t.test('Node-RED: malformed messages are not counted; client ID and version lengths are bounded', async () => {
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
     const counter = createNodeRedClients({ presenceAvailable: () => true });
