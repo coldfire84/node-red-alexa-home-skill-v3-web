@@ -51,9 +51,9 @@ module.exports = async (t, { app, fixtures }) => {
           /128 characters/,
         ],
         [
-          'punctuation in the name',
-          Object.assign(valid(), { friendlyName: "Kid's Lamp" }),
-          /letters, numbers and spaces/,
+          'punctuation other than apostrophes in the name',
+          Object.assign(valid(), { friendlyName: "Kid's Lamp #2" }),
+          /letters, numbers, spaces and apostrophes/,
         ],
         ['no type', Object.assign(valid(), { displayCategories: [] }), /type/],
         [
@@ -182,7 +182,7 @@ module.exports = async (t, { app, fixtures }) => {
     'a device saved before the checks can still be edited, but an edit may not add a problem',
     async () => {
       const legacy = await fixtures.createDevice(user, {
-        friendlyName: "Kid's Lamp",
+        friendlyName: 'Lamp #1',
         description: 'Lamp',
         displayCategories: ['THERMOSTAT'],
         capabilities: ['ThermostatController'],
@@ -203,13 +203,13 @@ module.exports = async (t, { app, fixtures }) => {
         201,
         'unchanged problems do not block an edit'
       );
-      const renamed = await edit({ friendlyName: "Bob's Lamp" });
+      const renamed = await edit({ friendlyName: 'Lamp #2' });
       assert.equal(renamed.status, 400, 'a new name is checked');
-      assert.equal((await edit({ friendlyName: 'Bobs Lamp' })).status, 201);
-      const worse = await edit({ friendlyName: 'Bobs Lamp', description: '' });
+      assert.equal((await edit({ friendlyName: "Bob's Lamp" })).status, 201);
+      const worse = await edit({ friendlyName: "Bob's Lamp", description: '' });
       assert.equal(worse.status, 400, 'a new problem is refused');
       const saved = await Devices.findById(legacy._id);
-      assert.equal(saved.friendlyName, 'Bobs Lamp');
+      assert.equal(saved.friendlyName, "Bob's Lamp");
       assert.equal(saved.description, 'Edited');
       assert.equal(saved.endpointId, legacy.endpointId);
     }

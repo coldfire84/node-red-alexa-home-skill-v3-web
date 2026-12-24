@@ -166,6 +166,12 @@ Start Node-RED::
 
 You now have Node-RED running in your environment, browse to http://<hostname_or_IP>:1880 in order to install Nodes and configure your flows.
 
+Device Names
+################
+A device's name is what you say to Alexa or Google, so it can contain letters and numbers (in any language), spaces and apostrophes, up to 128 characters. For example "Kid's Room Light" is fine, "Light #2" is not.
+
+.. note:: Amazon asks for names made of letters, numbers and spaces only, with no punctuation (see Amazon's `Alexa.Discovery objects <https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-discovery-objects.html>`_ page). This service allows apostrophes as an exception, both ' and ’, because possessive names have worked with Alexa for years. Google sets no character rules for device names, but truncates names longer than 60 characters (Unicode code points). Other punctuation is refused when you add a device or change its name; a device saved earlier with other punctuation keeps working, and the devices page suggests a new name.
+
 Install Node-RED Nodes
 ################
 Install the Node-RED Nodes by either:

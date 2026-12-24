@@ -227,7 +227,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     missingK: await make(gb, 'Bulb E', bulb(undefined)),
     punctuated: await make(
       gb,
-      "Kid's Heater",
+      'Heater #2',
       thermostat({ temperatureScale: 'CELSIUS' })
     ),
     fine: await make(gb, 'Heating L', thermostat(ok)),
@@ -440,7 +440,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       const punctuated = await stored('punctuated');
       assert.equal(
         punctuated.friendlyName,
-        "Kid's Heater",
+        'Heater #2',
         'names are never changed'
       );
       assert.deepEqual(codes(punctuated), ['friendlyName.characters']);
