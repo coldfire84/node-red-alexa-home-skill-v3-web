@@ -221,20 +221,40 @@ server.exchange(
         OAuth.RefreshToken.findOne({ token: token }),
         function (error, refresh) {
           if (refresh && refresh.application == application.id) {
-            // Add filter for application: application.id, as we have multiple grants per user
+            // The grant of the refresh token's own account for this
+            // application (the grant step keeps one per account and
+            // application), and only while it is active: another account's
+            // grant never decides this refresh or its scope
             withCallback(
-              OAuth.GrantCode.findOne({ application: application.id }),
+              OAuth.GrantCode.findOne({
+                application: application.id,
+                user: refresh.user,
+                active: true,
+              }),
               function (error, grant) {
                 if (
                   grant &&
                   grant.active &&
-                  grant.application == application.id
+                  grant.application == application.id &&
+                  String(grant.user) === String(refresh.user)
                 ) {
+                  // A requested scope may narrow the original one, never
+                  // widen it (RFC 6749 section 6); none requested keeps it
+                  var granted = grant.scope || [];
+                  var requested = Array.isArray(scope) && scope.length;
+                  if (requested && !scope.every((s) => granted.includes(s))) {
+                    return done(
+                      new oauth2orize.TokenError(
+                        'Requested scope exceeds the original grant',
+                        'invalid_scope'
+                      )
+                    );
+                  }
                   var newToken = new OAuth.AccessToken({
                     application: refresh.application,
                     user: refresh.user,
                     grant: grant,
-                    scope: grant.scope,
+                    scope: requested ? scope : granted,
                   });
                   withCallback(newToken.save(), function (error) {
                     var expires = Math.round(
