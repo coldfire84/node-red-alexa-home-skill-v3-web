@@ -22,6 +22,7 @@ const validateCommandAsync =
   require('../services/func-ghome').validateCommandAsync;
 const servicesFunc = require('../services/func-services');
 const { userRef } = require('../services/platform-http');
+const { seenBy } = require('../services/last-seen');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 //// const sendPageView = require('../services/ganalytics').sendPageView;
@@ -45,6 +46,7 @@ router.post(
   '/action',
   defaultLimiter,
   passport.authenticate('bearer', { session: false }),
+  seenBy('google'),
   asyncRoute(async (req, res) => {
     // Checked before any field is used: a malformed request gets a 400
     var problem = requestProblem(req.body);

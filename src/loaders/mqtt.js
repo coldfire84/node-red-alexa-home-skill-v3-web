@@ -2,6 +2,7 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 const mqtt = require('mqtt');
+const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
 ///////////////////////////////////////////////////////////////////////////
@@ -42,6 +43,12 @@ mqttClient.on('error', function (err) {
   logger.log('error', '[MQTT] MQTT connect error');
   console.log(err);
 });
+// The account's Node-RED is in use (at most one write a day). Its own
+// listener, so it sees every message, presence included, before or after
+// the handler below and whatever that handler does with it.
+mqttClient.on('message', function (topic, message, packet) {
+  noteBrokerMessage(topic, message, packet);
+});
 mqttClient.on('reconnect', function () {
   logger.log('warn', '[MQTT] MQTT reconnect event');
 });
@@ -57,11 +64,15 @@ mqttClient.on('connect', function () {
 // MQTT Message Handlers
 ///////////////////////////////////////////////////////////////////////////
 // Event handler for received MQTT messages - note subscribe near top of script.
-mqttClient.on('message', function (topic, message) {
-  const arrTopic = topic.split('/');
-  const username = arrTopic[1];
-  const endpointId = arrTopic[2];
-  var payload = JSON.parse(message.toString());
+// Topic shape, size and JSON are checked once for every listener
+// (services/mqtt-inbound.js); anything else is ignored here.
+const parseInbound = require('../services/mqtt-inbound').parse;
+mqttClient.on('message', function (topic, message, packet) {
+  const inbound = parseInbound(topic, message, packet);
+  if (!inbound || inbound.kind === 'presence') return;
+  const username = inbound.user;
+  const endpointId = inbound.endpointId;
+  var payload = inbound.payload;
   var commandSource = undefined;
 
   // The commands this acknowledgement answers: only those sent to this

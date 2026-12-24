@@ -23,6 +23,15 @@ var Account = new Schema({
   activeServices: [],
   active: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
+  // The day (UTC midnight) each source last used the account, to find
+  // accounts no longer in use; written by services/last-seen.js only.
+  // Accounts not seen since this was added have no lastSeen.
+  lastSeen: {
+    alexa: Date,
+    google: Date,
+    nodeRed: Date,
+    portal: Date,
+  },
 });
 
 var options = {

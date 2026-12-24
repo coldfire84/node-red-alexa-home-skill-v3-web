@@ -7,13 +7,15 @@
 //
 //   npm test                      run all suites against ./src
 //   SRC_DIR=/path/to/src npm test run against another checkout's src/
-//   SUITES=characterisation       run one suite (characterisation, guards, hardening)
+//   SUITES=characterisation       run one suite (characterisation, guards, hardening,
+//                                 features)
 //
 // Suites:
 //   characterisation  existing behaviour users rely on; must pass on every revision
 //   guards            protections that also held before (by accident or another
 //                     route); must pass on every revision
 //   hardening         fixes; expected to fail on revisions before the fix
+//   features          new behaviour; expected to fail on revisions before it
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -21,7 +23,7 @@ const { EventEmitter } = require('events');
 const { test } = require('node:test');
 
 const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'));
-const SUITES = (process.env.SUITES || 'characterisation,guards,hardening').split(',');
+const SUITES = (process.env.SUITES || 'characterisation,guards,hardening,features').split(',');
 // Optional JSON file with one {name, ok} entry per test (used by compare-baseline.js)
 const RESULTS_FILE = process.env.RESULTS_FILE;
 const results = [];

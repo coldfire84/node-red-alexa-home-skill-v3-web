@@ -1,0 +1,119 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Inbound MQTT messages, checked once
+///////////////////////////////////////////////////////////////////////////
+// Every listener on the web app's MQTT client reads messages through
+// parse(): the command and state handler (loaders/mqtt.js), Node-RED
+// presence, last-seen and the statistics counters. Topic shape, payload
+// size and JSON are checked here, and the result is kept per message
+// Buffer (a WeakMap, so it goes with the Buffer), so the several listeners
+// of one 'message' event parse it once. Listeners share the returned
+// payload object and must not change it.
+//
+// Accepted (anything else returns null):
+//   response/<username>/<endpointId>  a JSON object, at most MAX_BYTES
+//   state/<username>/<endpointId>     a JSON object, at most MAX_BYTES
+//   presence/<username>/<clientId>    a JSON object, at most
+//                                     MAX_PRESENCE_BYTES, or empty (the
+//                                     client went offline: payload null)
+// An empty state or response message (what clearing a retained message
+// sends) is ignored without being parsed. Other topics, topic levels over
+// MAX_LEVEL_LENGTH (MAX_CLIENT_ID_LENGTH for presence client IDs), payloads
+// over their limit and payloads that are not a JSON object are dropped
+// with one debug log line, without the username.
+///////////////////////////////////////////////////////////////////////////
+const logger = require('../loaders/logger');
+
+const KINDS = ['response', 'state', 'presence'];
+const MAX_BYTES = 64 * 1024;
+const MAX_PRESENCE_BYTES = 1024;
+const MAX_LEVEL_LENGTH = 256;
+const MAX_CLIENT_ID_LENGTH = 128;
+
+const checked = new WeakMap(); // message Buffer -> { topic, result }
+const stats = { dropped: 0 };
+
+function drop(kind, reason) {
+  stats.dropped += 1;
+  logger.log(
+    'debug',
+    '[MQTT] Ignored ' + (kind || 'unexpected') + ' message: ' + reason
+  );
+  return null;
+}
+
+function sizeOf(message) {
+  if (message === undefined || message === null) return 0;
+  if (Buffer.isBuffer(message)) return message.length;
+  return Buffer.byteLength(String(message));
+}
+
+function check(topic, message) {
+  if (typeof topic !== 'string') return drop(null, 'topic');
+  const levels = topic.split('/');
+  const kind = levels[0];
+  if (!KINDS.includes(kind)) return drop(null, 'topic');
+  if (levels.length !== 3 || !levels[1] || !levels[2]) {
+    return drop(kind, 'topic shape');
+  }
+  const maxId = kind === 'presence' ? MAX_CLIENT_ID_LENGTH : MAX_LEVEL_LENGTH;
+  if (levels[1].length > MAX_LEVEL_LENGTH || levels[2].length > maxId) {
+    return drop(kind, 'topic level too long');
+  }
+  const bytes = sizeOf(message);
+  const limit = kind === 'presence' ? MAX_PRESENCE_BYTES : MAX_BYTES;
+  if (bytes > limit) return drop(kind, 'payload over ' + limit + ' bytes');
+  const result = { kind, user: levels[1], bytes, payload: null };
+  if (kind === 'presence') result.clientId = levels[2];
+  else result.endpointId = levels[2];
+  if (bytes === 0) return kind === 'presence' ? result : null;
+  let payload;
+  try {
+    payload = JSON.parse(String(message));
+  } catch (e) {
+    return drop(kind, 'not JSON');
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return drop(kind, 'not a JSON object');
+  }
+  result.payload = payload;
+  return result;
+}
+
+/**
+ * One MQTT message (the arguments of the client's 'message' event): null,
+ * or { kind, user, endpointId | clientId, payload, retained, bytes }.
+ * Never throws.
+ */
+function parse(topic, message, packet) {
+  let result;
+  try {
+    const memo =
+      message !== null && typeof message === 'object'
+        ? checked.get(message)
+        : undefined;
+    if (memo && memo.topic === topic) {
+      result = memo.result;
+    } else {
+      result = check(topic, message);
+      if (message !== null && typeof message === 'object') {
+        checked.set(message, { topic, result });
+      }
+    }
+  } catch (e) {
+    return null;
+  }
+  if (!result) return null;
+  return Object.assign({}, result, {
+    retained: Boolean(packet && packet.retain),
+  });
+}
+
+module.exports = {
+  parse,
+  stats,
+  MAX_BYTES,
+  MAX_PRESENCE_BYTES,
+  MAX_LEVEL_LENGTH,
+  MAX_CLIENT_ID_LENGTH,
+};

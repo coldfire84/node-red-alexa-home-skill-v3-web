@@ -26,6 +26,10 @@
 // Google asks for one (SYNC) itself from time to time, and Alexa when the
 // person asks it to discover devices. Until then Alexa keeps a device
 // deleted meanwhile, and Google may keep it until its next SYNC.
+//
+// A Request Sync that Google accepts after the account owner changed
+// devices counts as the account being seen by Google (last-seen.js); one
+// that only follows an administrator's change does not.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
@@ -34,6 +38,7 @@ const { userRef } = require('./platform-http');
 const alexaDiscovery = require('./alexa-discovery');
 const alexaInventory = require('./alexa-inventory');
 const homegraph = require('./homegraph');
+const lastSeen = require('./last-seen');
 
 // A whole number of milliseconds from the environment, 0 included
 function debounceFromEnv(value, fallback) {
@@ -94,7 +99,7 @@ function entryFor(id) {
         inflight: null,
         failures: 0,
       },
-      google: { pending: false, inflight: null, failures: 0 },
+      google: { pending: false, byOwner: false, inflight: null, failures: 0 },
     };
     accounts.set(key, entry);
   }
@@ -124,7 +129,7 @@ function schedule(entry, delayMs) {
   if (entry.timer.unref) entry.timer.unref();
 }
 
-function record(user, endpointIds, isDelete) {
+function record(user, endpointIds, isDelete, opts) {
   if (!user || user._id === undefined) return;
   const entry = entryFor(user._id);
   const ids = (Array.isArray(endpointIds) ? endpointIds : [endpointIds])
@@ -143,13 +148,19 @@ function record(user, endpointIds, isDelete) {
     }
   }
   entry.google.pending = true;
+  if (!opts || opts.byOwner !== false) entry.google.byOwner = true;
   schedule(entry);
 }
 
-/** Devices were added or changed (endpointIds: one or a list). */
-const changed = (user, endpointIds) => record(user, endpointIds, false);
+/**
+ * Devices were added or changed (endpointIds: one or a list). opts.byOwner:
+ * false when someone other than the account owner made the change.
+ */
+const changed = (user, endpointIds, opts) =>
+  record(user, endpointIds, false, opts);
 /** Devices were deleted; pass the endpointIds read before the delete. */
-const deleted = (user, endpointIds) => record(user, endpointIds, true);
+const deleted = (user, endpointIds, opts) =>
+  record(user, endpointIds, true, opts);
 
 function flush(entry) {
   entry.timer = null;
@@ -166,13 +177,16 @@ function flush(entry) {
     );
   }
   if (!entry.google.inflight && entry.google.pending) {
+    const byOwner = entry.google.byOwner;
     entry.google.pending = false;
+    entry.google.byOwner = false;
     entry.google.inflight = run(
       entry,
       'google',
-      () => sendGoogle(entry.id),
+      () => sendGoogle(entry.id, byOwner),
       () => {
         entry.google.pending = true;
+        if (byOwner) entry.google.byOwner = true;
       },
       { requestSync: 1 }
     );
@@ -294,8 +308,13 @@ async function sendAlexa(id, work) {
   return result.ok ? 'sent' : 'failed';
 }
 
-async function sendGoogle(id) {
-  const account = await read(Account.findById(id, { activeServices: 1 }));
+async function sendGoogle(id, byOwner) {
+  const account = await read(
+    Account.findById(id, {
+      username: 1,
+      activeServices: 1,
+    })
+  );
   if (
     !account ||
     !(account.activeServices || []).includes('Google') ||
@@ -304,6 +323,7 @@ async function sendGoogle(id) {
     return 'skipped';
   }
   const result = await homegraph.requestSyncAsync(account);
+  if (result.ok && byOwner) lastSeen.touch(account, 'google');
   return result.ok ? 'sent' : 'failed';
 }
 
@@ -323,7 +343,7 @@ function deletedForOwner(username, endpointIds) {
           logger.log('verbose', '[Notify] Deleted device has no owner');
           return 'noOwner';
         }
-        deleted(owner, endpointIds);
+        deleted(owner, endpointIds, { byOwner: false });
         return 'recorded';
       } catch (e) {
         if (attempt >= options.retryAttempts) {

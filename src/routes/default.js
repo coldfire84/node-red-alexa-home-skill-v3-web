@@ -38,6 +38,7 @@ const removeUserServices =
 ///////////////////////////////////////////////////////////////////////////
 // Tells Alexa and Google about added, changed and deleted devices
 const notify = require('../services/notify');
+const lastSeen = require('../services/last-seen');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line
 const problemText = (found) => found.map((p) => p.message).join('\n');
@@ -165,6 +166,7 @@ router.post(
   }),
   function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
+    lastSeen.touch(req.user, 'portal');
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
     } else {

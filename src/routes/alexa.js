@@ -30,6 +30,10 @@ const buildCommandResponseAsync =
   require('../services/func-alexa').buildCommandResponseAsync;
 const inputKey = require('../services/device-rules').inputKey;
 const { userRef } = require('../services/platform-http');
+const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
+// AcceptGrant comes from the Alexa skill only
+const alexaWithBearer = (req) =>
+  alexaOrNodeRed(req) === 'alexa' ? 'alexa' : undefined;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
@@ -37,6 +41,7 @@ const { userRef } = require('../services/platform-http');
 router.get(
   '/devices',
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
       // ssendEventUid(req.path, "Discovery", "Running device discovery", req.ip, req.user.username, req.headers['user-agent']);
@@ -77,6 +82,7 @@ router.get(
   '/getstate/:dev_id',
   getStateLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
       var id = req.params.dev_id;
@@ -125,6 +131,7 @@ router.get(
 router.post(
   '/command2',
   passport.authenticate('bearer', { session: false }),
+  seenBy('alexa'),
   async (req, res) => {
     try {
       // ssendEventUid(req.path, "Command", "Execute Command, endpointId: " + req.body.directive.endpoint.endpointId, req.ip, req.user.username, req.headers['user-agent']);
@@ -269,6 +276,7 @@ router.post(
   '/authorization',
   defaultLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaWithBearer),
   async (req, res) => {
     var directive = getSafe(() => req.body.directive);
     var messageId = getSafe(() => directive.header.messageId);
