@@ -168,7 +168,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   });
 
-  await t.test('the resend only reads Alexa tokens: an account whose token needs refreshing, or whose event is refused, is skipped and counted', async () => {
+  await t.test('the resend only reads Alexa tokens: an account whose token needs refreshing, or whose event is refused, is outstanding: kept, counted and sent on resume', async () => {
     fakes.install();
     fakes.on(fakes.LWA, fakes.lwaTokens());
     try {
@@ -190,9 +190,31 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(result.state.alexa.accepted, 1);
       assert.equal(result.state.alexa.failed, 0);
       assert.equal(result.state.needsWebApp, 2);
-      assert.equal(result.complete, true, 'skipped accounts are not failures');
-      assert.match(lines.join('\n'), /2 Alexa accounts skipped: their token needs the web app to refresh it/);
+      assert.equal(result.complete, false, 'outstanding accounts leave the run incomplete');
+      assert.deepEqual(result.state.outstanding.sort(), [expired, refused].map((x) => String(x._id)).sort());
+      assert.deepEqual(result.state.failed, [], 'and are not failures');
+      assert.match(lines.join('\n'), /2 Alexa accounts outstanding: their token needs the web app to refresh it/);
       assert.ok((await Account.findById(refused._id)).activeServices.includes('Amazon'), 'not unlinked by the script');
+
+      // With a progress file they are kept, and sent (Alexa only) on resume
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resend-outstanding-'));
+      const progressFile = path.join(dir, 'progress.json');
+      try {
+        const kept = await resend.resendDeviceListsAsync({ apply: true, accounts: ids, progressFile, log: () => {} });
+        assert.equal(kept.complete, false);
+        assert.equal(JSON.parse(fs.readFileSync(progressFile, 'utf8')).outstanding.length, 2);
+        // The web app has refreshed the token, and Alexa accepts again
+        await AlexaAuth.AlexaAuthAccessToken.updateOne({ user: expired._id }, { $set: { expires: new Date(Date.now() + 3600000) } });
+        fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
+        fakes.calls.length = 0;
+        const resumed = await resend.resendDeviceListsAsync({ apply: true, resume: progressFile, log: () => {} });
+        assert.equal(resumed.complete, true);
+        assert.deepEqual(resumed.state.outstanding, []);
+        assert.equal(fakes.calls.filter((c) => c.url === fakes.GATEWAY.EU).length, 2, 'the two outstanding accounts only');
+        assert.equal(fs.existsSync(progressFile), false);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
     } finally {
       fakes.restore();
     }

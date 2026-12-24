@@ -30,6 +30,13 @@
 // reports it as not complete (the script exits with status 1). After
 // MAX_FAILED failed accounts the run stops, so an outage does not use up
 // the whole list.
+//
+// Outstanding: an Alexa account the script cannot send to because its
+// token needs the web app to refresh it, or Alexa refused the event
+// (needs-web-app; the script never refreshes or deletes tokens), is kept
+// in the progress file's outstanding list, sent again (Alexa only) first on
+// resume, and makes the run incomplete (exit status 1) too. It does not
+// count towards MAX_FAILED.
 ///////////////////////////////////////////////////////////////////////////
 const Account = require('../models/account');
 const Devices = require('../models/devices');
@@ -120,6 +127,15 @@ function checkState(s) {
     !(s.needsWebApp === undefined || isCount(s.needsWebApp))
   )
     bad('counts');
+  if (
+    !(
+      s.outstanding === undefined ||
+      (Array.isArray(s.outstanding) &&
+        s.outstanding.length <= MAX_ACCOUNTS &&
+        s.outstanding.every((id) => ID.test(id)))
+    )
+  )
+    bad('outstanding');
   if (
     !Array.isArray(s.failed) ||
     s.failed.length > MAX_FAILED ||
@@ -262,6 +278,7 @@ async function resendDeviceListsAsync(options = {}) {
 
   const ready = { alexa: alexaConfigured(), google: homegraph.isConfigured() };
   const retry = state.failed;
+  const retryOutstanding = state.outstanding || [];
   const rest = state.ids.slice(state.next);
 
   // Counts for the summary: the same checks as the send, without sending
@@ -274,7 +291,7 @@ async function resendDeviceListsAsync(options = {}) {
     leftOut: 0,
     amazonOnlyNothingToSend: 0,
   };
-  for (const id of retry.map((f) => f.id).concat(rest)) {
+  for (const id of retry.map((f) => f.id).concat(retryOutstanding, rest)) {
     const plan = await planAccountAsync(id, ready);
     if (!plan || !(plan.alexa || plan.google)) {
       if (plan && plan.amazon && ready.alexa && plan.devices.length > 0)
@@ -302,11 +319,11 @@ async function resendDeviceListsAsync(options = {}) {
         ? ' (resuming after ' +
           state.done +
           ' done, ' +
-          retry.length +
+          (retry.length + retryOutstanding.length) +
           ' to retry)'
         : '') +
       ': ' +
-      (retry.length + rest.length) +
+      (retry.length + retryOutstanding.length + rest.length) +
       ' accounts, ' +
       summary.accounts +
       ' to send (' +
@@ -336,7 +353,7 @@ async function resendDeviceListsAsync(options = {}) {
   const result = (complete) => ({
     apply,
     complete,
-    active: retry.length + rest.length,
+    active: retry.length + retryOutstanding.length + rest.length,
     toSend: summary.accounts,
     devices: summary.devices,
     endpoints: summary.endpoints,
@@ -354,7 +371,7 @@ async function resendDeviceListsAsync(options = {}) {
     if (plan && plan.alexa && platforms.alexa) {
       // Read-only: only the web app refreshes, writes or deletes Alexa
       // tokens (alexa-gateway.js). An account whose token needs refreshing,
-      // or whose event Alexa refuses, is skipped and counted
+      // or whose event Alexa refuses, is outstanding: kept and counted
       const sent = await alexaDiscovery.sendDiscoveryReportsAsync(
         plan.account,
         { devices: plan.alexaDevices, readOnly: true }
@@ -362,6 +379,7 @@ async function resendDeviceListsAsync(options = {}) {
       const last = sent.results[sent.results.length - 1];
       if (!sent.ok && last && last.outcome === 'needs-web-app') {
         state.needsWebApp = (state.needsWebApp || 0) + 1;
+        state.outstanding.push(String(id));
       } else {
         state.alexa[sent.ok ? 'accepted' : 'failed'] += 1;
         failed.alexa = !sent.ok;
@@ -376,16 +394,38 @@ async function resendDeviceListsAsync(options = {}) {
     const wait = interval - (http.now() - started);
     if (wait > 0) await http.sleep(wait);
   }
-  // Failures of the interrupted run not yet sent again stay owed
+  // Failures and outstanding accounts of the interrupted run not yet sent
+  // again stay owed
   let retryAt = 0;
+  let outstandingAt = 0;
   const owed = () => state.failed.concat(retry.slice(retryAt));
+  const owedOutstanding = () =>
+    state.outstanding.concat(retryOutstanding.slice(outstandingAt));
   const checkpoint = () => {
-    if (progress) progress.save(Object.assign({}, state, { failed: owed() }));
+    if (progress)
+      progress.save(
+        Object.assign({}, state, {
+          failed: owed(),
+          outstanding: owedOutstanding(),
+        })
+      );
   };
 
   state.failed = [];
+  state.outstanding = [];
   let sinceCheckpoint = 0;
   try {
+    for (; outstandingAt < retryOutstanding.length; ) {
+      await sendAsync(retryOutstanding[outstandingAt], {
+        alexa: true,
+        google: false,
+      });
+      outstandingAt += 1;
+      if (++sinceCheckpoint >= CHECKPOINT_EVERY) {
+        checkpoint();
+        sinceCheckpoint = 0;
+      }
+    }
     for (; retryAt < retry.length; ) {
       await sendAsync(retry[retryAt].id, retry[retryAt]);
       retryAt += 1;
@@ -420,17 +460,20 @@ async function resendDeviceListsAsync(options = {}) {
     throw e;
   }
   checkpoint();
-  const complete = state.failed.length === 0;
+  const complete = state.failed.length === 0 && state.outstanding.length === 0;
   log('Finished: ' + progressLine(state));
-  if (state.needsWebApp) {
+  if (state.outstanding.length) {
     log(
-      state.needsWebApp +
-        ' Alexa accounts skipped: their token needs the web app to refresh it, or Alexa refused the event; run again later (for example with --account) to send them'
+      state.outstanding.length +
+        ' Alexa accounts outstanding: their token needs the web app to refresh it, or Alexa refused the event' +
+        (progress
+          ? '; the progress file is kept: continue later with --apply --resume to send them'
+          : '; run the same command again later to send them')
     );
   }
   if (complete) {
     if (progress) progress.remove();
-  } else {
+  } else if (state.failed.length) {
     log(
       state.failed.length +
         ' accounts had a send fail' +
