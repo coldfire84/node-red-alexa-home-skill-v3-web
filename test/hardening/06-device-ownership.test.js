@@ -17,7 +17,7 @@ module.exports = async (t, { app, fixtures }) => {
       .post('/api/v1/devices')
       .set('Authorization', 'Bearer ' + token)
       .timeout(3000)
-      .send([{ endpointId: own.endpointId, friendlyName: 'Renamed', username: victim.username, capabilities: [] }]);
+      .send([{ endpointId: own.endpointId, friendlyName: 'Renamed', username: victim.username }]);
     assert.equal(res.status, 202);
     assert.equal(await Devices.countDocuments({ username: victim.username, friendlyName: 'Renamed' }), 0);
     const after = await Devices.findById(own._id);

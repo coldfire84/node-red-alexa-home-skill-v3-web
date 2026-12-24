@@ -17,7 +17,10 @@ module.exports = { createAccountIndexes };
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   // Same configuration and connection as the app
-  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+  require('dotenv').config({
+    path: path.join(__dirname, '..', '.env'),
+    quiet: true,
+  });
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
   db.connect();

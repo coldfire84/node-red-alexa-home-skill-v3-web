@@ -11,8 +11,33 @@ const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 const crypto = require('crypto');
+const adminStats = require('../services/admin-stats');
+const charts = require('../services/svg-charts');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
+const lastSeen = require('../services/last-seen');
+const LAST_SEEN_LABELS = {
+  alexa: 'Alexa',
+  google: 'Google',
+  nodeRed: 'Node-RED',
+  portal: 'Website sign-in',
+};
+const dayText = (value) =>
+  value && !isNaN(new Date(value))
+    ? new Date(value).toISOString().slice(0, 10)
+    : 'never';
+// The users page shows the latest day an account was seen, with each
+// source's day in a tooltip
+function lastSeenColumn(seen) {
+  const latest = lastSeen.latestOf(seen);
+  return {
+    lastSeenText: latest ? dayText(latest) : 'Not yet',
+    lastSeenTitle: lastSeen.SOURCES.map(
+      (source) =>
+        LAST_SEEN_LABELS[source] + ': ' + dayText(seen && seen[source])
+    ).join('\n'),
+  };
+}
 ///////////////////////////////////////////////////////////////////////////W
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -65,7 +90,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       // https://docs.mongodb.com/manual/reference/method/db.collection.find/#explicitly-excluded-fields
       const limit = 100;
       const page = req.query.page || 1;
-      const offset = parseInt((page -1) * limit);
+      const offset = parseInt((page - 1) * limit);
       const pages = Math.ceil(count / limit);
       const current = Math.ceil(page);
       let usersAndDevs = await Account.aggregate([
@@ -99,6 +124,9 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
           },
         },
       ]);
+      for (const account of usersAndDevs) {
+        Object.assign(account, lastSeenColumn(account.lastSeen));
+      }
       res.render('pages/users', {
         user: req.user,
         users: usersAndDevs,
@@ -115,6 +143,30 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     logger.log(
       'error',
       '[Admin Users] Error rendering page, error: ' + e.stack
+    );
+    res.status(500).send('Error rendering page!');
+  }
+});
+///////////////////////////////////////////////////////////////////////////
+// Statistics: counts only, cached for 10 minutes (services/admin-stats.js)
+///////////////////////////////////////////////////////////////////////////
+router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
+  if (req.user.superuser !== true) return res.redirect(403, '/');
+  try {
+    const stats = await adminStats.getAsync({
+      refresh: req.query.refresh === '1',
+    });
+    res.render('pages/admin-stats', {
+      user: req.user,
+      stats,
+      charts,
+      brand: process.env.BRAND,
+      title: 'Statistics | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log(
+      'error',
+      '[Admin Stats] Error rendering page, error: ' + e.stack
     );
     res.status(500).send('Error rendering page!');
   }
@@ -228,7 +280,7 @@ router.get(
         // sendPageViewUid(req.path, 'User Device Admin', req.ip, req.user.username, req.headers['user-agent']);
         const limit = 100;
         const page = req.query.page || 1;
-        const offset = parseInt((page -1) * limit);
+        const offset = parseInt((page - 1) * limit);
         const devices = await Devices.find().skip(offset).limit(limit);
         const count = await Devices.countDocuments();
         const pages = Math.ceil(count / limit);
@@ -321,7 +373,7 @@ router.delete(
   async (req, res) => {
     try {
       if (req.user.superuser == true) {
-        await oauthModels.Application.remove({ _id: req.params.id });
+        await oauthModels.Application.deleteOne({ _id: req.params.id });
         res.status(200).send();
       } else {
         res.redirect(403, '/');

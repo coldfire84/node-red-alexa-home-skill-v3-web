@@ -18,17 +18,23 @@ const getStateLimiter = require('../loaders/limiter').getStateLimiter;
 ///////////////////////////////////////////////////////////////////////////
 const updateUserServices =
   require('../services/func-services').updateUserServices;
+const markActiveIfLinkedAsync =
+  require('../services/alexa-gateway').markActiveIfLinkedAsync;
 const queryDeviceStateAsync =
   require('../services/func-alexa').queryDeviceStateAsync;
-const replaceCapability =
-  require('../services/func-alexa').replaceCapabilityAsync;
-const saveGrantAsync = require('../services/func-alexa').saveGrantAsync;
-const requestAccessTokenAsync =
-  require('../services/func-alexa').requestAccessTokenAsync;
+const buildEndpointsAsync =
+  require('../services/func-alexa').buildEndpointsAsync;
 const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
   require('../services/func-alexa').buildCommandResponseAsync;
+const inputKey = require('../services/device-rules').inputKey;
+const { userRef } = require('../services/platform-http');
+const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
+// AcceptGrant comes from the Alexa skill only
+const alexaWithBearer = (req) =>
+  alexaOrNodeRed(req) === 'alexa' ? 'alexa' : undefined;
+const usage = require('../services/usage');
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
@@ -36,53 +42,32 @@ const buildCommandResponseAsync =
 router.get(
   '/devices',
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
       // ssendEventUid(req.path, "Discovery", "Running device discovery", req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
-      var devices = await Devices.find({ username: user });
-      var devs = [];
-      for (let device of devices) {
-        var dev = {};
-        // Stringify endpointId
-        dev.endpointId = '' + device.endpointId;
-        dev.friendlyName = device.friendlyName;
-        dev.description = device.description;
-        dev.displayCategories = device.displayCategories;
-        //dev.reportState = device.reportState;
-        // Handle multiple capabilities, call replaceCapability to replace placeholder capabilities
-        dev.capabilities = [];
-        // Grab device attributes for use in building discovery response
-        var devAttributes = device.attributes || null;
-        for (let capability of device.capabilities) {
-          // Get Alexa-ified capability
-          let alexaCapability = await replaceCapability(
-            capability,
-            device.reportState,
-            devAttributes,
-            dev.displayCategories
-          );
-          // Push to device capabilities
-          dev.capabilities.push(alexaCapability);
-        }
-        // Amazon requires the base Alexa interface on every endpoint; Alexa
-        // stopped adding new devices that lack it.
-        dev.capabilities.push({
-          type: 'AlexaInterface',
-          interface: 'Alexa',
-          version: '3',
+      var devices = await Devices.find({ username: user }).sort({
+        endpointId: 1,
+      });
+      // Alexa (bearer) gets only endpoints its schema accepts, at most 300.
+      // The Node-RED add-in (basic) lists every device in its editor.
+      var basic = /^basic /i.test(req.headers.authorization || '');
+      var devs = await buildEndpointsAsync(devices, {
+        all: basic,
+        user: req.user,
+      });
+      if (!basic) {
+        usage.forUser(req.user).discovery('alexa', {
+          devices: devs.length,
+          leftOut: devices.length - devs.length,
         });
-        dev.cookie = device.cookie;
-        dev.manufacturerName = 'Node-RED';
-        devs.push(dev);
       }
-      logger.log(
-        'debug',
-        '[Alexa Discovery] Alexa Discovery response for user: ' +
-          req.user.username +
-          ', response: ' +
-          JSON.stringify(devs)
-      );
+      logger.log('debug', '[Alexa Discovery] Discovery response', {
+        user: userRef(req.user),
+        devices: devices.length,
+        endpoints: devs.length,
+      });
       res.send(devs);
     } catch (e) {
       logger.log(
@@ -104,17 +89,22 @@ router.get(
   '/getstate/:dev_id',
   getStateLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
       var id = req.params.dev_id;
       // ssendEventUid(req.path, "Get State", "GetState API Request, endpointId: " + id, req.ip, req.user.username, req.headers['user-agent']);
-      // As user has authenticated, assume activeService
+      // As user has authenticated, assume activeService (only while the
+      // account has an Alexa grant, so this cannot undo an unlink)
       if (
         !req.user.activeServices ||
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        updateUserServices(req.user.username, 'Amazon');
+        // In the background: it never rejects, and can wait behind a token
+        // refresh or region discovery for the account, which must not hold
+        // up the request
+        markActiveIfLinkedAsync(req.user);
       }
       // Fine Device using endpointId supplied in req.params.dev_id
       var device = await Devices.findOne({
@@ -151,24 +141,27 @@ router.get(
 router.post(
   '/command2',
   passport.authenticate('bearer', { session: false }),
+  seenBy('alexa'),
   async (req, res) => {
     try {
       // ssendEventUid(req.path, "Command", "Execute Command, endpointId: " + req.body.directive.endpoint.endpointId, req.ip, req.user.username, req.headers['user-agent']);
-      // User has generated a command, thus must have Alexa linked with their account, add 'Amazon' to active services
+      // User has generated a command, thus must have Alexa linked with their
+      // account: add 'Amazon' to active services (only while the account has
+      // an Alexa grant, so this cannot undo an unlink)
       if (
         !req.user.activeServices ||
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        updateUserServices(req.user.username, 'Amazon');
+        // In the background: it never rejects, and can wait behind a token
+        // refresh or region discovery for the account, which must not hold
+        // up the request
+        markActiveIfLinkedAsync(req.user);
       }
-      logger.log(
-        'debug',
-        '[Alexa API] Received command for user: ' +
-          req.user.username +
-          ', command: ' +
-          JSON.stringify(req.body)
-      );
+      // Anonymous daily totals; a retry of the same messageId counts once
+      var counts = usage.forUser(req.user);
+      var commandName = usage.alexaName(req.body.directive.header);
+      var commandKey = req.body.directive.header.messageId;
       // Find matching device
       var device = await Devices.findOne({
         username: req.user.username,
@@ -178,6 +171,14 @@ router.post(
       var validation = await validateCommandAsync(device, req);
       // Validation returned false, check response code and send relevant failure back
       if (validation.status == false) {
+        counts.command(
+          'alexa',
+          commandName,
+          validation.response == 416 || validation.response == 417
+            ? 'invalidValue'
+            : 'failed',
+          commandKey
+        );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
         else {
@@ -187,7 +188,10 @@ router.post(
       // Build capability/ device-specific JSON response
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status
-      if (response == undefined) return res.status(500).send();
+      if (response == undefined) {
+        counts.command('alexa', commandName, 'failed', commandKey);
+        return res.status(500).send();
+      }
       //logger.log('debug', "[Alexa API] Command response: " + response);
       // Generate MQTT topic
       var topic =
@@ -198,6 +202,17 @@ router.post(
       // Cleanup req.body prior to using as source for MQTT command message
       delete req.body.directive.header.correlationToken;
       delete req.body.directive.endpoint.scope.token;
+      // Inputs are declared with Amazon's names (HDMI 1); Node-RED flows
+      // know them by their key (HDMI1)
+      if (
+        req.body.directive.header.namespace == 'Alexa.InputController' &&
+        req.body.directive.payload &&
+        req.body.directive.payload.input
+      ) {
+        req.body.directive.payload.input = inputKey(
+          req.body.directive.payload.input
+        );
+      }
       // Generate MQTT command message
       var message = JSON.stringify(req.body);
       logger.log(
@@ -216,17 +231,22 @@ router.post(
           ' topic: ' +
           topic
       );
-      // Build 'command' object used to track acknowledgement
-      var command = {
+      // Track the command until Node-RED acknowledges it on
+      // response/<username>/<endpointId> with this messageId
+      // (services/command-tracker.js)
+      ongoingCommands.add({
+        platform: 'alexa',
         user: req.user.username,
         userId: req.user._id,
+        messageId: req.body.directive.header.messageId,
+        endpointId: req.body.directive.endpoint.endpointId,
         res: res,
         response: response,
         source: 'Alexa',
         timestamp: Date.now(),
-      };
-      // Add command object to ongoingCommands for tracking
-      ongoingCommands[req.body.directive.header.messageId] = command;
+        // Counted when it ends (anonymous daily totals)
+        usage: counts.tracker('alexa', commandName, commandKey),
+      });
       //client.hset(req.body.directive.header.messageId, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
     } catch (e) {
       logger.log(
@@ -236,6 +256,8 @@ router.post(
           ', error: ' +
           e.stack
       );
+      if (counts)
+        counts.command('alexa', commandName || 'other', 'failed', commandKey);
       res.status(404).send();
     }
   }
@@ -259,35 +281,39 @@ router.post(
 }); */
 
 ///////////////////////////////////////////////////////////////////////////
-// Alexa Authorization Handler (Under Development)
+// Alexa Authorization: AcceptGrant, forwarded by the Lambda
 ///////////////////////////////////////////////////////////////////////////
+// Request: the AcceptGrant directive as Alexa sent it, { directive: {...} },
+// authenticated with the linking access token (grantee.token). Optional:
+// a top-level "awsRegion" with the AWS region the Lambda runs in
+// (us-east-1, eu-west-1 or us-west-2), which records the customer's Alexa
+// region; other values are ignored.
+// Response: 200 with AcceptGrant.Response once the code has been exchanged
+// with Login with Amazon and the tokens are stored (or at once when the
+// service has no Login with Amazon credentials, as before 0.55); otherwise
+// 200 with an Alexa.Authorization ErrorResponse, type ACCEPT_GRANT_FAILED.
+const {
+  acceptGrantAsync,
+  errorCategory,
+} = require('../services/alexa-gateway');
+const regionFromLambdaRegion =
+  require('../services/alexa-region').regionFromLambdaRegion;
+// The Lambda waits 1.5 s for this route. The network hop from the Lambda,
+// the exchange and the writes after it must all fit, so the exchange gets
+// 800 ms by default; Login with Amazon usually answers in about 0.3 s.
+const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS =
+  Number(process.env.ALEXA_ACCEPT_GRANT_TIMEOUT_MS) || 800;
+
 router.post(
   '/authorization',
   defaultLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  seenBy(alexaWithBearer),
   async (req, res) => {
-    //const user = await User.findOne({email: req.body.email})
-    if (req.body.directive.payload.grant.type == 'OAuth2.AuthorizationCode') {
-      logger.log(
-        'info',
-        '[AlexaAuth] Received authorisation request, messageId: ' +
-          req.body.directive.header.messageId
-      );
-      var messageId = req.body.directive.header.messageId;
-      var grantcode = req.body.directive.payload.grant.code;
-      // Pre-build success and failure responses
-      var success = {
-        event: {
-          header: {
-            namespace: 'Alexa.Authorization',
-            name: 'AcceptGrant.Response',
-            messageId: messageId,
-            payloadVersion: '3',
-          },
-          payload: {},
-        },
-      };
-      var failure = {
+    var directive = getSafe(() => req.body.directive);
+    var messageId = getSafe(() => directive.header.messageId);
+    var failed = (because) =>
+      res.status(200).json({
         event: {
           header: {
             messageId: messageId,
@@ -297,39 +323,56 @@ router.post(
           },
           payload: {
             type: 'ACCEPT_GRANT_FAILED',
-            message: 'Failed to handle the AcceptGrant directive',
+            message:
+              'Failed to handle the AcceptGrant directive because ' + because,
           },
         },
-      };
-      // Save GrantCode
-      var grant = await saveGrantAsync(req.user, grantcode);
-      if (grant != undefined) {
-        // Send 200 response
-        res.status(200).json(success);
+      });
+    try {
+      var grant = getSafe(() => directive.payload.grant);
+      if (
+        !grant ||
+        grant.type !== 'OAuth2.AuthorizationCode' ||
+        typeof grant.code !== 'string' ||
+        grant.code === ''
+      ) {
         logger.log(
-          'debug',
-          '[AlexaAuth] Sent authorisation response for user :' +
-            req.user.username +
-            ',  body: ' +
-            JSON.stringify(success)
+          'warn',
+          '[AlexaAuth] Unsupported AcceptGrant, messageId: ' + messageId
         );
-        // Async, test Grant Code by requesting an Access Token for user
-        var accessToken = await requestAccessTokenAsync(req.user);
-        // Failure, return undefined
-        if (accessToken == undefined)
-          logger.log(
-            'error',
-            '[AlexaAuth] Failed to obtain AccessToken for user: ' +
-              req.user.username
-          );
-      } else {
-        logger.log(
-          'error',
-          '[AlexaAuth] General authorisation failure, sending: ' +
-            JSON.stringify(failure)
-        );
-        res.status(200).json(failure);
+        return failed('the grant type is not supported');
       }
+      logger.log(
+        'info',
+        '[AlexaAuth] Received authorisation request, messageId: ' + messageId
+      );
+      var result = await acceptGrantAsync(req.user, grant.code, {
+        region: regionFromLambdaRegion(req.body.awsRegion),
+        timeoutMs: ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS,
+      });
+      if (!result.ok) return failed(result.because);
+      // The customer has linked the skill: events may be sent from now on.
+      // After an exchange, acceptGrantAsync has already marked Amazon active.
+      if (!result.exchanged) {
+        await updateUserServices(req.user.username, 'Amazon');
+      }
+      res.status(200).json({
+        event: {
+          header: {
+            namespace: 'Alexa.Authorization',
+            name: 'AcceptGrant.Response',
+            messageId: messageId,
+            payloadVersion: '3',
+          },
+          payload: {},
+        },
+      });
+    } catch (e) {
+      logger.log(
+        'error',
+        '[AlexaAuth] AcceptGrant failed, error: ' + errorCategory(e)
+      );
+      failed('of an internal error');
     }
   }
 );

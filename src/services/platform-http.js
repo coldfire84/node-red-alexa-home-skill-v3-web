@@ -1,0 +1,48 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Outbound HTTP to Amazon and Google (Login with Amazon, the Alexa event
+// gateway, Google OAuth and Home Graph).
+//
+// post() resolves { status, data } for every HTTP answer, whatever the
+// status, so callers can follow each platform's error table. It rejects
+// only when there was no answer (network error or timeout).
+//
+// The functions live on one exported object so tests can replace them with
+// fakes; production code always calls them through this object.
+///////////////////////////////////////////////////////////////////////////
+const axios = require('axios');
+const crypto = require('crypto');
+
+const DEFAULT_TIMEOUT_MS = 10000;
+
+const http = {
+  async post(url, data, options = {}) {
+    const response = await axios({
+      method: 'post',
+      url,
+      data,
+      headers: options.headers || {},
+      timeout: options.timeout || DEFAULT_TIMEOUT_MS,
+      validateStatus: () => true,
+    });
+    return { status: response.status, data: response.data };
+  },
+  sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms).unref());
+  },
+  now() {
+    return Date.now();
+  },
+};
+
+// A short, stable reference to an account for log lines, so logs carry no
+// user names: the first 12 hex characters of a SHA-256 of the account id.
+function userRef(userOrId) {
+  const id = userOrId && userOrId._id !== undefined ? userOrId._id : userOrId;
+  return (
+    'u-' +
+    crypto.createHash('sha256').update(String(id)).digest('hex').slice(0, 12)
+  );
+}
+
+module.exports = { http, userRef };

@@ -7,6 +7,7 @@
 //   guards:           passes on both (protection already held, kept explicit)
 //   hardening:        fails on the baseline, passes now (each fix is effective),
 //                     except files the baseline already had: these pass on both
+//   features:         as hardening, for new behaviour
 //   process:          passes on both if the baseline already had this runner
 //
 // Usage: node test/compare-baseline.js [git-ref]
@@ -62,7 +63,7 @@ for (const [name, now] of current) {
   const file = 'test/' + name.split(' / ').slice(0, 2).join('/');
   const expectBefore = name.startsWith('process')
     ? baselineFiles.has('test/run.js')
-    : !name.startsWith('hardening') || baselineFiles.has(file);
+    : !(name.startsWith('hardening') || name.startsWith('features')) || baselineFiles.has(file);
   const ok = now === true && before === expectBefore;
   if (!ok) problems += 1;
   rows.push('| ' + name + ' | ' + mark(before) + ' | ' + mark(now) + ' | ' + (ok ? 'as expected' : '**UNEXPECTED**') + ' |');

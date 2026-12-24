@@ -11,7 +11,7 @@ var sendemail = require('../services/sendemail');
 var mailer = new sendemail();
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
-var alexaAuthModels = require('../models/alexa-auth');
+var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
 var Topics = require('../models/topics');
 var LostPassword = require('../models/lostPassword');
@@ -36,8 +36,37 @@ const removeUserServices =
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
-const gHomeFunc = require('../services/func-ghome');
-const gHomeSync = gHomeFunc.gHomeSyncAsync;
+// Tells Alexa and Google about added, changed and deleted devices
+const notify = require('../services/notify');
+const lastSeen = require('../services/last-seen');
+const { MAX_DEVICES, newProblems } = require('../services/device-rules');
+// The messages for a refused device save, one per line
+const problemText = (found) => found.map((p) => p.message).join('\n');
+// The fields the device rules read, as a filter matching a device only
+// while they still have the values read (a compare-and-set write)
+const RULE_FIELDS = [
+  'friendlyName',
+  'description',
+  'capabilities',
+  'displayCategories',
+  'reportState',
+  'attributes',
+  'cookie',
+];
+const asRead = (device) =>
+  Object.fromEntries(
+    RULE_FIELDS.map((field) => [
+      field,
+      device[field] === undefined ? { $exists: false } : device[field],
+    ])
+  );
+// Notices for devices saved before the checks, and unsafe field names
+const {
+  problems,
+  hint,
+  hasUnsafeFieldNames,
+} = require('../services/device-rules');
+const UNSAFE_FIELD_NAMES = 'Field names cannot start with $ or contain a dot.';
 // const sendPageView = require('../services/ganalytics').sendPageView;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -46,12 +75,6 @@ const gHomeSync = gHomeFunc.gHomeSyncAsync;
 ///////////////////////////////////////////////////////////////////////////
 //var debug = (process.env.ALEXA_DEBUG || false);
 var mqtt_user = process.env.MQTT_USER;
-// Google Home Sync =========================
-var enableGoogleHomeSync = true;
-// Warn on SYNC_API not being specified/ request SYNC will be disabled
-if (!process.env.HOMEGRAPH_APIKEY) {
-  enableGoogleHomeSync = false;
-}
 // Regular Expressions, used for validating API POST requests
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
@@ -168,6 +191,7 @@ router.post(
   }),
   function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
+    lastSeen.touch(req.user, 'portal');
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
     } else {
@@ -249,7 +273,10 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
             req.body.password
           );
         } catch (e) {
-          if (!isDuplicateKeyError(e)) throw e;
+          // passport-local-mongoose also refuses a username or email it finds
+          // in use (UserExistsError)
+          if (!isDuplicateKeyError(e) && !(e && e.name === 'UserExistsError'))
+            throw e;
           // A simultaneous registration was saved first and the unique
           // indexes refused this one: answer as the checks above now would
           logger.log(
@@ -666,7 +693,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
               .status(400)
               .send('Password does not meet complexity requirements!');
           // Remove one-time use token
-          lostPassword.remove();
+          await lostPassword.deleteOne();
           // Reset user password
           var result = await resetPassword(
             lostPassword.user.username,
@@ -811,7 +838,9 @@ router.get(
       // sendPageViewUid(req.path, 'My Devices', req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
       // Find user devices
-      var devices = await Devices.find({ username: user }).sort({ friendlyName: 1});
+      var devices = await Devices.find({ username: user }).sort({
+        friendlyName: 1,
+      });
       // Get Count of Devices
       var countDevs = await Devices.countDocuments({ username: user });
       // Get Count of Grant Codes (to show if account is linked or not)
@@ -849,10 +878,23 @@ router.get(
       } else {
         verified = true;
       }
+      // Problems devices saved before the save checks still have, with a
+      // suggestion, shown next to each in the list (device-rules.js)
+      var notices = {};
+      devices.forEach((device) => {
+        var found = problems(device.toJSON());
+        if (found.length > 0) {
+          notices[device._id] = found.map((p) => ({
+            message: p.message,
+            hint: hint(p.code),
+          }));
+        }
+      });
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
         devices: devices,
+        notices: notices,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
@@ -882,6 +924,11 @@ router.put(
     try {
       // Get PUT data
       var user = req.user.username;
+      // A dotted or $ field name would store something other than what the
+      // rules below check
+      if (hasUnsafeFieldNames(req.body)) {
+        return res.status(400).send(UNSAFE_FIELD_NAMES);
+      }
       var device = Object.assign({}, req.body);
       // Server-assigned fields
       delete device._id;
@@ -904,6 +951,21 @@ router.put(
           .status(500)
           .send('Please ensure your devices have unique names!');
       }
+      // Alexa's and Google's rules (device-rules.js), and Amazon's limit
+      // of 300 devices per account
+      var found = newProblems(device);
+      if (found.length > 0) {
+        return res.status(400).send(problemText(found));
+      }
+      if ((await Devices.countDocuments({ username: user })) >= MAX_DEVICES) {
+        return res
+          .status(400)
+          .send(
+            'You can have up to ' +
+              MAX_DEVICES +
+              ' devices, the most Alexa allows for one account.'
+          );
+      }
       // Require 2FA PIN on Google Home-enabled user Smart Lock
       if (
         req.user.activeServices.indexOf('Google') > -1 &&
@@ -925,15 +987,25 @@ router.put(
       var dev = new Devices(device);
       // Save device
       await dev.save();
+      // The count above and this insert are separate steps, so requests
+      // made at the same time can all pass it. Each one counts again after
+      // its insert and removes its own device if the account is over the
+      // limit: the last insert's count sees every device kept, so no more
+      // than MAX_DEVICES stay. Requests that overlap may all be refused.
+      if ((await Devices.countDocuments({ username: user })) > MAX_DEVICES) {
+        await Devices.deleteOne({ _id: dev._id });
+        return res
+          .status(400)
+          .send(
+            'You can have up to ' +
+              MAX_DEVICES +
+              ' devices, the most Alexa allows for one account.'
+          );
+      }
       // Success, send 201 status
       res.status(201).send(dev);
-      logger.log(
-        'debug',
-        '[Devices] New device created: ' + JSON.stringify(dev)
-      );
-      if (enableGoogleHomeSync == true) {
-        gHomeSync(req.user._id);
-      } // Sync changes with Google Home Graph API
+      logger.log('debug', '[Devices] New device created: ' + dev.endpointId);
+      notify.changed(req.user, dev.endpointId);
     } catch (e) {
       // General error, send 500 status
       logger.log(
@@ -1103,11 +1175,7 @@ router.delete(
         await oauthModels.AccessToken.deleteMany({ user: userId });
         await oauthModels.RefreshToken.deleteMany({ user: userId });
         // Delete Alexa Auth Token Data
-        await alexaAuthModels.AlexaAuthGrantCode.deleteMany({ user: userId });
-        await alexaAuthModels.AlexaAuthAccessToken.deleteMany({ user: userId });
-        await alexaAuthModels.AlexaAuthRefreshToken.deleteMany({
-          user: userId,
-        });
+        await alexaGateway.unlinkAsync(userAccount._id);
         // Remove active services
         removeUserServices(userAccount.username, 'Amazon');
         removeUserServices(userAccount.username, 'Google');
@@ -1157,6 +1225,36 @@ router.post(
           _id: device._id,
           username: device.username,
         });
+        if (!data) return res.status(404).send();
+        // A dotted or $ field name in what is written would store something
+        // other than what the rules below check
+        if (
+          hasUnsafeFieldNames({
+            capabilities: device.capabilities,
+            displayCategories: device.displayCategories,
+            attributes: device.attributes,
+            state: device.state,
+          })
+        ) {
+          return res.status(400).send(UNSAFE_FIELD_NAMES);
+        }
+        // Alexa's and Google's rules; an edit may not add a problem the
+        // device did not already have (device-rules.js newProblems)
+        var previous = data.toJSON();
+        var found = newProblems(
+          Object.assign({}, previous, {
+            friendlyName: device.friendlyName,
+            description: device.description,
+            capabilities: device.capabilities,
+            displayCategories: device.displayCategories,
+            reportState: device.reportState,
+            attributes: device.attributes,
+          }),
+          previous
+        );
+        if (found.length > 0) {
+          return res.status(400).send(problemText(found));
+        }
         // Update elements based upon user submission
         data.friendlyName = device.friendlyName;
         data.description = device.description;
@@ -1189,15 +1287,9 @@ router.post(
         res.status(201).send(data);
         logger.log(
           'debug',
-          '[Update Device] Updated device for user: ' +
-            req.user.username +
-            ', device: ' +
-            JSON.stringify(data)
+          '[Update Device] Updated device: ' + data.endpointId
         );
-        // Sync changes with Google Home Graph API
-        if (enableGoogleHomeSync == true) {
-          gHomeSync(req.user._id);
-        }
+        notify.changed(req.user, data.endpointId);
       } else {
         // Access denied, send 401 status
         res.status(401).send();
@@ -1225,21 +1317,29 @@ router.delete(
       var id = req.params.dev_id;
       // Route for non-SU user, allow user to delete their own devices
       if (req.user.superuser !== true) {
-        // Delete device, using req.user.username and _id
-        await Devices.deleteOne({ _id: id, username: user });
+        // Delete device, using req.user.username and _id; the deleted
+        // document gives the endpointId to remove from Alexa
+        var removed = await Devices.findOneAndDelete({
+          _id: id,
+          username: user,
+        });
         res.status(202).send();
-        // Sync changes with Google Home Graph API
-        if (enableGoogleHomeSync == true) {
-          gHomeSync(req.user._id);
-        }
+        if (removed) notify.deleted(req.user, removed.endpointId);
       }
       // User is SU, can delete any device
       else if (req.user.superuser === true) {
         // Delete device, using _id only, SU limited
-        await Devices.deleteOne({ _id: id });
+        var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
+        // Tell the platforms on behalf of the device's owner. The owner is
+        // looked up in the background, retried if the database fails
+        // (notify.js); a device with no owner account has no one to tell.
+        if (removedByAdmin) {
+          notify.deletedForOwner(
+            removedByAdmin.username,
+            removedByAdmin.endpointId
+          );
+        }
         res.status(202).send();
-        // Sync changes with Google Home Graph API, need to get user._id to do this
-        // if (enableGoogleHomeSync == true){gHomeSync(req.user._id)};
       }
     } catch (e) {
       // General error, send 500 status
@@ -1262,7 +1362,13 @@ router.post(
     var devices = req.body;
     if (typeof devices == 'object' && Array.isArray(devices)) {
       // Updates existing devices only, each identified by a numeric endpointId
-      // the caller owns. New devices are created through the web UI.
+      // the caller owns. New devices are created through the web UI. Field
+      // names that MongoDB would read as an update operator ($unset) or a
+      // path (attributes.temperatureScale) are refused: the update would
+      // store something other than what the rules check.
+      if (hasUnsafeFieldNames(devices)) {
+        return res.status(400).send(UNSAFE_FIELD_NAMES);
+      }
       var valid = devices.every(
         (d) =>
           d !== null &&
@@ -1271,38 +1377,104 @@ router.post(
           /^[0-9]+$/.test(String(d.endpointId))
       );
       if (!valid) return res.status(400).send();
+      var endpointIds = devices.map((d) => Number(d.endpointId));
+      // One update per device: two updates for the same device would each
+      // be checked against the stored device, not against the result
+      if (new Set(endpointIds).size !== endpointIds.length) {
+        return res
+          .status(400)
+          .send('Each device can appear only once in a request.');
+      }
+      var written = [];
       try {
-        var endpointIds = [
-          ...new Set(devices.map((d) => Number(d.endpointId))),
-        ];
-        var owned = await Devices.countDocuments({
+        var stored = await Devices.find({
           username: req.user.username,
           endpointId: { $in: endpointIds },
-        });
-        if (owned !== endpointIds.length) return res.status(400).send();
+        }).lean();
+        if (stored.length !== endpointIds.length) {
+          return res.status(400).send();
+        }
+        // Every device's final state (the stored device with the update
+        // applied) is checked before any is written. A problem the stored
+        // device already had is allowed only while its field is unchanged
+        // (device-rules.js newProblems).
+        var updates = [];
+        var finalNames = new Map(
+          (
+            await Devices.find(
+              { username: req.user.username },
+              { endpointId: 1, friendlyName: 1 }
+            ).lean()
+          ).map((d) => [d.endpointId, d.friendlyName])
+        );
         for (var i = 0; i < devices.length; i++) {
-          var endpointId = Number(devices[i].endpointId);
+          var endpointId = endpointIds[i];
           var update = Object.assign({}, devices[i], {
             username: req.user.username,
             endpointId: endpointId,
           });
           delete update._id;
-          await Devices.updateOne(
-            { username: req.user.username, endpointId: endpointId },
+          delete update.__v;
+          var current = stored.find((d) => d.endpointId === endpointId);
+          var next = Object.assign({}, current, update);
+          var found = newProblems(next, current);
+          if (found.length > 0) {
+            return res.status(400).send(problemText(found));
+          }
+          finalNames.set(endpointId, next.friendlyName);
+          updates.push({ update: update, current: current });
+        }
+        // A new name may not be one another of the account's devices has
+        // after this request (as when a device is created)
+        var names = [...finalNames.values()];
+        var duplicateName = updates.some(
+          ({ update, current }) =>
+            update.friendlyName !== undefined &&
+            update.friendlyName !== current.friendlyName &&
+            names.filter((n) => n === update.friendlyName).length > 1
+        );
+        if (duplicateName) {
+          return res
+            .status(400)
+            .send('Please ensure your devices have unique names!');
+        }
+        // Each write applies only if the fields the check read are still as
+        // read (another request may have changed the device meanwhile).
+        // MongoDB here has no multi-document transactions, so a conflict
+        // part-way leaves the devices before it written.
+        for (const { update, current } of updates) {
+          var result = await Devices.updateOne(
+            Object.assign(
+              { _id: current._id, username: req.user.username },
+              asRead(current)
+            ),
             update
           );
+          if (result.matchedCount !== 1) {
+            logger.log(
+              'warn',
+              '[Devices API] Device changed during an update: ' +
+                current.endpointId
+            );
+            if (written.length > 0) notify.changed(req.user, written);
+            return res
+              .status(409)
+              .send(
+                'A device changed while it was being updated, send the update again.'
+              );
+          }
+          written.push(current.endpointId);
         }
       } catch (e) {
         logger.log(
           'warn',
           '[Devices API] Unable to update devices, error: ' + e.message
         );
+        if (written.length > 0) notify.changed(req.user, written);
         return res.status(400).send();
       }
       res.status(202).send();
-      if (enableGoogleHomeSync == true) {
-        gHomeSync(req.user._id);
-      } // Sync changes with Google Home Graph API
+      notify.changed(req.user, endpointIds);
     } else {
       res.status(500).send();
     }

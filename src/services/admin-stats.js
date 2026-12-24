@@ -1,0 +1,565 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Admin statistics: aggregate counts for the superuser statistics page
+///////////////////////////////////////////////////////////////////////////
+// Counts only: no username, email address, device name or id leaves this
+// module (the users and devices pages list those). Accounts are counted in
+// one aggregation, devices in one pass over the collection, usage from the
+// daily totals (usage.js). Results are cached in memory for ten minutes.
+const deviceRules = require('./device-rules');
+const alexaInventory = require('./alexa-inventory');
+const usageModule = require('./usage');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CACHE_MS = 10 * 60 * 1000;
+const USAGE_DAYS = 30;
+const MONTHS_SHOWN = 24;
+const TOP_COMMANDS = 20;
+/** Where an account was last seen (accounts.lastSeen.<source>). */
+const SOURCES = ['alexa', 'google', 'nodeRed', 'portal'];
+const SEEN_BUCKETS = ['today', 'week', 'month', 'quarter', 'older', 'never'];
+const DEVICE_THRESHOLDS = [100, 200, 300];
+// Active accounts: seen on the current UTC day, or in the last 7 or 30 UTC
+// days including today
+const ACTIVE_WINDOWS = { day: 0, week: 6, month: 29 };
+// Sources that mean someone used the account (Alexa or Google asked for
+// something, or a sign-in to the portal); Node-RED messages are automatic
+const USER_SOURCES = ['alexa', 'google', 'portal'];
+const AUTOMATIC_SOURCES = ['nodeRed'];
+// Stored values outside the published lists are counted together, so text
+// typed by a user never reaches the page
+const KNOWN_CATEGORIES = new Set(deviceRules.DISPLAY_CATEGORIES);
+const KNOWN_CAPABILITIES = new Set(deviceRules.CAPABILITIES);
+const NONE = '(none)';
+const OTHER = '(other)';
+
+/** An aggregation expression: which last-seen bucket a date falls in. */
+function seenBucket(field, at) {
+  const today = new Date(
+    Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate())
+  );
+  // Whole UTC days, as last-seen dates are days (UTC midnight)
+  const since = (days) => new Date(today.getTime() - days * DAY_MS);
+  return {
+    $switch: {
+      branches: [
+        { case: { $ne: [{ $type: field }, 'date'] }, then: 'never' },
+        { case: { $gte: [field, today] }, then: 'today' },
+        { case: { $gte: [field, since(7)] }, then: 'week' },
+        { case: { $gte: [field, since(30)] }, then: 'month' },
+        { case: { $gte: [field, since(90)] }, then: 'quarter' },
+      ],
+      default: 'older',
+    },
+  };
+}
+
+const countIf = (condition) => ({ $sum: { $cond: [condition, 1, 0] } });
+const uses = (service) => ({
+  $in: [service, { $ifNull: ['$activeServices', []] }],
+});
+
+async function accountStatsAsync(Account, at) {
+  const lastSeen = (source) => '$lastSeen.' + source;
+  // "any": the latest of the sources
+  const fields = { any: { $max: SOURCES.map(lastSeen) } };
+  for (const source of SOURCES) fields[source] = lastSeen(source);
+  const seenProject = {};
+  const group = { _id: null };
+  for (const [key, expr] of Object.entries(fields)) {
+    seenProject[key] = seenBucket(expr, at);
+    for (const bucket of SEEN_BUCKETS) {
+      group[key + '_' + bucket] = countIf({ $eq: ['$seen.' + key, bucket] });
+    }
+  }
+  const startOfToday = Date.UTC(
+    at.getUTCFullYear(),
+    at.getUTCMonth(),
+    at.getUTCDate()
+  );
+  const enabled = { $ne: ['$active', false] };
+  const within = (field, days) => ({
+    $gte: [field, new Date(startOfToday - days * DAY_MS)],
+  });
+  const activeCounts = {};
+  for (const [window, days] of Object.entries(ACTIVE_WINDOWS)) {
+    const used = within('$usedSeen', days);
+    const automatic = within('$automaticSeen', days);
+    activeCounts['used_' + window] = countIf({ $and: [enabled, used] });
+    activeCounts['automatic_' + window] = countIf({
+      $and: [enabled, automatic],
+    });
+    activeCounts['automaticOnly_' + window] = countIf({
+      $and: [enabled, automatic, { $not: [used] }],
+    });
+    activeCounts['any_' + window] = countIf({
+      $and: [enabled, { $or: [used, automatic] }],
+    });
+  }
+  const [result] = await Account.aggregate([
+    // Admin accounts are not users of the service
+    { $match: { superuser: { $ne: true } } },
+    {
+      $project: {
+        _id: 0,
+        created: 1,
+        isVerified: 1,
+        active: 1,
+        activeServices: 1,
+        seen: seenProject,
+        usedSeen: { $max: USER_SOURCES.map(lastSeen) },
+        automaticSeen: { $max: AUTOMATIC_SOURCES.map(lastSeen) },
+      },
+    },
+    {
+      $facet: {
+        totals: [
+          {
+            $group: {
+              _id: null,
+              total: { $sum: 1 },
+              verified: countIf({ $eq: ['$isVerified', true] }),
+              disabled: countIf({ $eq: ['$active', false] }),
+              alexa: countIf({
+                $and: [uses('Amazon'), { $not: [uses('Google')] }],
+              }),
+              google: countIf({
+                $and: [uses('Google'), { $not: [uses('Amazon')] }],
+              }),
+              both: countIf({ $and: [uses('Amazon'), uses('Google')] }),
+              ...activeCounts,
+            },
+          },
+        ],
+        created: [
+          {
+            $group: {
+              _id: {
+                $cond: [
+                  { $eq: [{ $type: '$created' }, 'date'] },
+                  { $dateToString: { format: '%Y-%m', date: '$created' } },
+                  null,
+                ],
+              },
+              count: { $sum: 1 },
+            },
+          },
+        ],
+        seen: [{ $group: group }],
+      },
+    },
+  ]);
+  const totals = result.totals[0] || {
+    total: 0,
+    verified: 0,
+    disabled: 0,
+    alexa: 0,
+    google: 0,
+    both: 0,
+  };
+  const active = {};
+  for (const kind of ['used', 'automatic', 'automaticOnly', 'any']) {
+    active[kind] = {};
+    for (const window of Object.keys(ACTIVE_WINDOWS)) {
+      active[kind][window] = totals[kind + '_' + window] || 0;
+    }
+  }
+  const seenCounts = result.seen[0] || {};
+  const seen = {};
+  for (const key of Object.keys(fields)) {
+    seen[key] = {};
+    for (const bucket of SEEN_BUCKETS) {
+      seen[key][bucket] = seenCounts[key + '_' + bucket] || 0;
+    }
+  }
+  // The last MONTHS_SHOWN months, oldest first; older months summed
+  const monthOf = (back) =>
+    new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() - back, 1))
+      .toISOString()
+      .slice(0, 7);
+  const firstMonth = monthOf(MONTHS_SHOWN - 1);
+  const byMonth = new Map();
+  let earlier = 0;
+  let unknownCreated = 0;
+  for (const row of result.created) {
+    if (row._id === null) unknownCreated += row.count;
+    else if (row._id < firstMonth) earlier += row.count;
+    else byMonth.set(row._id, row.count);
+  }
+  const months = [];
+  for (let back = MONTHS_SHOWN - 1; back >= 0; back--) {
+    const month = monthOf(back);
+    months.push({ month, count: byMonth.get(month) || 0 });
+  }
+  return {
+    total: totals.total,
+    verified: totals.verified,
+    unverified: totals.total - totals.verified,
+    disabled: totals.disabled,
+    linked: {
+      alexaOnly: totals.alexa,
+      googleOnly: totals.google,
+      both: totals.both,
+      neither: totals.total - totals.alexa - totals.google - totals.both,
+    },
+    active,
+    createdByMonth: months,
+    createdEarlier: earlier,
+    createdUnknown: unknownCreated,
+    seen,
+  };
+}
+
+/** Nearest-rank percentile of an ascending list. */
+function percentile(sorted, p) {
+  if (sorted.length === 0) return 0;
+  const index = Math.min(
+    sorted.length - 1,
+    Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)
+  );
+  return sorted[index];
+}
+
+const increment = (map, key, n = 1) => map.set(key, (map.get(key) || 0) + n);
+const sortedEntries = (map) =>
+  [...map]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1));
+
+async function deviceStatsAsync(Devices) {
+  // account -> { devices, alexa: [{ endpointId, reasons, repaired }] }
+  const perAccount = new Map();
+  const categories = new Map();
+  const capabilities = new Map();
+  const problemCodes = new Map();
+  const reportState = { on: 0, off: 0 };
+  let total = 0;
+  let withProblems = 0;
+  const cursor = Devices.find({}, { state: 0, _id: 0, __v: 0 })
+    .lean()
+    .cursor({ batchSize: 2000 });
+  for await (const device of cursor) {
+    total += 1;
+    let account = perAccount.get(device.username);
+    if (!account) {
+      account = { devices: 0, alexa: [] };
+      perAccount.set(device.username, account);
+    }
+    account.devices += 1;
+    const shown = Array.isArray(device.displayCategories)
+      ? [...new Set(device.displayCategories)]
+      : [];
+    if (shown.length === 0) increment(categories, NONE);
+    for (const category of shown) {
+      increment(categories, KNOWN_CATEGORIES.has(category) ? category : OTHER);
+    }
+    const caps = Array.isArray(device.capabilities)
+      ? [...new Set(device.capabilities)]
+      : [];
+    if (caps.length === 0) increment(capabilities, NONE);
+    for (const capability of caps) {
+      increment(
+        capabilities,
+        KNOWN_CAPABILITIES.has(capability) ? capability : OTHER
+      );
+    }
+    if (device.reportState === true) reportState.on += 1;
+    else reportState.off += 1;
+    const codes = new Set(deviceRules.problems(device).map((p) => p.code));
+    if (codes.size > 0) withProblems += 1;
+    for (const code of codes) increment(problemCodes, code);
+    // What Alexa discovery would do with it, kept as a summary: the
+    // selection below is the one discovery uses (alexa-inventory.js)
+    const { fixes, reasons } = alexaInventory.alexaEligibility(device);
+    account.alexa.push({
+      endpointId: device.endpointId,
+      reasons,
+      repaired: fixes.repaired,
+    });
+  }
+  const sizes = [...perAccount.values()]
+    .map((a) => a.devices)
+    .sort((a, b) => a - b);
+  const alexa = {
+    sent: 0,
+    withDefaults: 0,
+    defaults: new Map(),
+    invalid: 0,
+    reasons: new Map(),
+    accountsWithInvalid: 0,
+    overLimit: 0,
+    accountsOverLimit: 0,
+  };
+  for (const account of perAccount.values()) {
+    const { sent, invalid, overLimit } = alexaInventory.selectInventory(
+      account.alexa
+    );
+    alexa.sent += sent.length;
+    for (const entry of sent) {
+      if (entry.repaired.length > 0) alexa.withDefaults += 1;
+      for (const code of entry.repaired) increment(alexa.defaults, code);
+    }
+    alexa.invalid += invalid.length;
+    if (invalid.length > 0) alexa.accountsWithInvalid += 1;
+    for (const entry of invalid) {
+      for (const code of entry.reasons) increment(alexa.reasons, code);
+    }
+    alexa.overLimit += overLimit.length;
+    if (overLimit.length > 0) alexa.accountsOverLimit += 1;
+  }
+  const over = {};
+  for (const threshold of DEVICE_THRESHOLDS) {
+    over[threshold] = sizes.filter((n) => n > threshold).length;
+  }
+  return {
+    total,
+    accountsWithDevices: sizes.length,
+    perAccount: {
+      median: percentile(sizes, 50),
+      p90: percentile(sizes, 90),
+      max: sizes.length ? sizes[sizes.length - 1] : 0,
+      over,
+    },
+    categories: sortedEntries(categories),
+    capabilities: sortedEntries(capabilities),
+    reportState,
+    withProblems,
+    problems: sortedEntries(problemCodes),
+    sentToAlexa: {
+      devices: alexa.sent,
+      withDefaults: alexa.withDefaults,
+      defaults: sortedEntries(alexa.defaults),
+    },
+    leftOutOfDiscovery: {
+      invalid: alexa.invalid,
+      accountsWithInvalid: alexa.accountsWithInvalid,
+      reasons: sortedEntries(alexa.reasons),
+      overLimit: alexa.overLimit,
+      accountsOverLimit: alexa.accountsOverLimit,
+      total: alexa.invalid + alexa.overLimit,
+    },
+  };
+}
+
+const read = (doc, path) =>
+  path
+    .split('.')
+    .reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), doc);
+// Sum of the numbers in an object, at any depth
+const sumOf = (object) =>
+  Object.values(object || {}).reduce(
+    (s, n) => s + (n && typeof n === 'object' ? sumOf(n) : Number(n) || 0),
+    0
+  );
+
+// Upper bound (ms) of each acknowledgement bucket; Infinity: over 2 s or
+// no answer
+const BUCKET_BOUNDS = [
+  ['lt250', 0, 250],
+  ['lt500', 250, 500],
+  ['lt1000', 500, 1000],
+  ['lt1500', 1000, 1500],
+  ['lt2000', 1500, 2000],
+  ['over2000', 2000, Infinity],
+  ['timeout', 2000, Infinity],
+];
+
+/**
+ * Approximate percentiles from the bucket counts, as Prometheus'
+ * histogram_quantile does: linear within the bucket the rank falls in.
+ * Every command sent counts, timeouts included. deadlineMs is how long
+ * the platform waits (Alexa 1.5 s): anything past it is one open bucket,
+ * because the person was already told the device did not respond.
+ * { ms }, or { over: deadline } when the rank falls past it; null with no
+ * counts.
+ */
+function approximatePercentile(latency, p, deadlineMs = 2000) {
+  const total = BUCKET_BOUNDS.reduce((s, b) => s + (latency[b[0]] || 0), 0);
+  if (!total) return null;
+  const rank = (p / 100) * total;
+  let below = 0;
+  for (const [field, low, high] of BUCKET_BOUNDS) {
+    const n = latency[field] || 0;
+    if (low >= deadlineMs) break;
+    if (n > 0 && below + n >= rank) {
+      if (high === Infinity) return { over: low };
+      const ms = Math.round(low + ((rank - below) / n) * (high - low));
+      return ms > deadlineMs ? { over: deadlineMs } : { ms };
+    }
+    below += n;
+  }
+  return { over: deadlineMs };
+}
+const SEPARATOR = '|';
+
+async function usageStatsAsync(UsageDay, at) {
+  const days = [];
+  for (let i = USAGE_DAYS - 1; i >= 0; i--) {
+    days.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
+  }
+  const docs = await UsageDay.find({
+    _id: { $gte: days[0], $lte: days[days.length - 1] },
+  }).lean();
+  const byDay = new Map(docs.map((d) => [String(d._id), d]));
+  const platforms = usageModule.PLATFORMS;
+  const blank = (fields) => Object.fromEntries(fields.map((f) => [f, 0]));
+  const out = {
+    days: [],
+    daysWithData: 0,
+    commands: blank(platforms),
+    outcomes: {},
+    latency: {},
+    latencyApprox: {},
+    deadlines: Object.assign({}, usageModule.DEADLINE_MS),
+    discovery: {},
+    notifications: {},
+    stateReports: 0,
+    top: [],
+  };
+  for (const platform of platforms) {
+    out.outcomes[platform] = blank(usageModule.OUTCOMES);
+    out.latency[platform] = blank(usageModule.LATENCY_FIELDS);
+    out.discovery[platform] = blank(['calls', 'devices', 'leftOut']);
+    out.notifications[platform] = blank(usageModule.NOTIFICATION_OUTCOMES);
+  }
+  const addAll = (target, source) => {
+    for (const key of Object.keys(target)) {
+      target[key] += Number(source && source[key]) || 0;
+    }
+  };
+  const top = new Map();
+  const acknowledged = new Map();
+  for (const day of days) {
+    const doc = byDay.get(day);
+    const row = { day };
+    for (const platform of platforms) {
+      row[platform] = sumOf(read(doc, 'commands.' + platform));
+    }
+    out.days.push(row);
+    if (!doc) continue;
+    out.daysWithData += 1;
+    out.stateReports += Number(read(doc, 'stateReports.received')) || 0;
+    for (const platform of platforms) {
+      out.commands[platform] += row[platform];
+      addAll(out.latency[platform], read(doc, 'latency.' + platform));
+      addAll(out.discovery[platform], read(doc, 'discovery.' + platform));
+      addAll(
+        out.notifications[platform],
+        read(doc, 'notifications.' + platform)
+      );
+      const names = read(doc, 'commands.' + platform) || {};
+      for (const [name, byOutcome] of Object.entries(names)) {
+        addAll(out.outcomes[platform], byOutcome);
+        increment(top, platform + SEPARATOR + name, sumOf(byOutcome));
+        increment(
+          acknowledged,
+          platform + SEPARATOR + name,
+          Number(byOutcome && byOutcome.success) || 0
+        );
+      }
+    }
+  }
+  out.top = sortedEntries(top)
+    .slice(0, TOP_COMMANDS)
+    .map(({ name, count }) => {
+      const at = name.indexOf(SEPARATOR);
+      return {
+        platform: name.slice(0, at),
+        name: usageModule.displayName(name.slice(at + 1)),
+        count,
+        acknowledged: acknowledged.get(name) || 0,
+      };
+    });
+  for (const platform of platforms) {
+    const deadline = usageModule.DEADLINE_MS[platform];
+    out.latencyApprox[platform] = {
+      p50: approximatePercentile(out.latency[platform], 50, deadline),
+      p95: approximatePercentile(out.latency[platform], 95, deadline),
+      p99: approximatePercentile(out.latency[platform], 99, deadline),
+    };
+  }
+  return out;
+}
+
+/**
+ * The statistics, cached. models(): { Account, Devices, UsageDay };
+ * nodeRedClients: node-red-clients.js (counted live, not cached); now():
+ * the clock, a Date.
+ */
+function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
+  const settings = {
+    now: now || (() => new Date()),
+    cacheMs: cacheMs === undefined ? CACHE_MS : cacheMs,
+  };
+  let cached = null;
+  let inflight = null;
+
+  async function computeAsync() {
+    const { Account, Devices, UsageDay } = models();
+    const at = settings.now();
+    const started = Date.now();
+    const [accounts, devices, usage] = await Promise.all([
+      accountStatsAsync(Account, at),
+      deviceStatsAsync(Devices),
+      usageStatsAsync(UsageDay, at),
+    ]);
+    return {
+      computedAt: at,
+      computeMs: Date.now() - started,
+      accounts,
+      devices,
+      usage,
+    };
+  }
+
+  /** The statistics; recomputed when older than cacheMs, or on refresh. */
+  async function getAsync({ refresh = false } = {}) {
+    const time = settings.now().getTime();
+    if (!refresh && cached && time - cached.at < settings.cacheMs) {
+      return withLive(cached.value, true);
+    }
+    if (!inflight) {
+      inflight = computeAsync()
+        .then((value) => {
+          cached = { at: time, value };
+          return value;
+        })
+        .finally(() => {
+          inflight = null;
+        });
+    }
+    return withLive(await inflight, false);
+  }
+
+  function withLive(value, fromCache) {
+    return Object.assign({}, value, {
+      fromCache,
+      nodeRed: nodeRedClients ? nodeRedClients.summary() : null,
+    });
+  }
+
+  function clearCache() {
+    cached = null;
+  }
+
+  return { settings, getAsync, clearCache, computeAsync };
+}
+
+const defaultStats = createAdminStats({
+  models: () => ({
+    Account: require('../models/account'),
+    Devices: require('../models/devices'),
+    UsageDay: require('../models/usage-day'),
+  }),
+  nodeRedClients: require('./node-red-clients'),
+});
+
+module.exports = Object.assign(defaultStats, {
+  createAdminStats,
+  SOURCES,
+  SEEN_BUCKETS,
+  DEVICE_THRESHOLDS,
+  ACTIVE_WINDOWS,
+  CACHE_MS,
+  approximatePercentile,
+});

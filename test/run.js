@@ -7,13 +7,15 @@
 //
 //   npm test                      run all suites against ./src
 //   SRC_DIR=/path/to/src npm test run against another checkout's src/
-//   SUITES=characterisation       run one suite (characterisation, guards, hardening)
+//   SUITES=characterisation       run one suite (characterisation, guards, hardening,
+//                                 features)
 //
 // Suites:
 //   characterisation  existing behaviour users rely on; must pass on every revision
 //   guards            protections that also held before (by accident or another
 //                     route); must pass on every revision
 //   hardening         fixes; expected to fail on revisions before the fix
+//   features          new behaviour; expected to fail on revisions before it
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -21,7 +23,7 @@ const { EventEmitter } = require('events');
 const { test } = require('node:test');
 
 const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'));
-const SUITES = (process.env.SUITES || 'characterisation,guards,hardening').split(',');
+const SUITES = (process.env.SUITES || 'characterisation,guards,hardening,features').split(',');
 // Optional JSON file with one {name, ok} entry per test (used by compare-baseline.js)
 const RESULTS_FILE = process.env.RESULTS_FILE;
 const results = [];
@@ -82,18 +84,34 @@ const broker = new EventEmitter();
 broker.published = [];
 broker.publish = (topic, message) => broker.published.push({ topic, message: String(message) });
 broker.subscribe = () => {};
-stub(fromSrc('mqtt'), { connect: () => broker });
+stub(fromSrc('mqtt'), {
+  connect: (url, options) => {
+    broker.connectOptions = options;
+    return broker;
+  },
+});
 // .env file, Redis, MongoDB connect (the runner connects), mail, rate limits
 stub(fromSrc('dotenv'), { config: () => ({ parsed: {} }) });
 const session = require(fromSrc('express-session'));
-stub(fromSrc('connect-redis'), () =>
-  class extends session.MemoryStore {
-    constructor() {
-      super();
-    }
+// connect-redis 6 exported a factory taking express-session; 7 and later
+// export { RedisStore }. The stub answers both, so older revisions still run.
+class FakeRedisStore extends session.MemoryStore {
+  constructor() {
+    super();
   }
-);
-stub(srcFile('loaders/redis-sessions'), {});
+}
+const fakeConnectRedis = () => FakeRedisStore;
+fakeConnectRedis.RedisStore = FakeRedisStore;
+// connect-redis 11 cannot be required (ES module only); the app imports it
+// in loaders/redis-sessions, stubbed below
+try {
+  stub(fromSrc('connect-redis'), fakeConnectRedis);
+} catch (e) {
+  if (e.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw e;
+}
+stub(srcFile('loaders/redis-sessions'), {
+  createStore: async () => new FakeRedisStore(),
+});
 stub(srcFile('loaders/redis-limiter'), {});
 stub(srcFile('loaders/db'), { connect() {} });
 const passThrough = (req, res, next) => next();
@@ -158,6 +176,12 @@ test('web app (' + SRC + ')', async (t) => {
         }
       });
     }
+  } catch (e) {
+    // A failure outside the suites (the app did not start): the forced exit
+    // below can come before the test runner reports it
+    console.error(e);
+    process.exitCode = 1;
+    throw e;
   } finally {
     await mongoose.disconnect();
     await mongo.stop();
@@ -166,7 +190,7 @@ test('web app (' + SRC + ')', async (t) => {
       ok: unhandledRejections.length === 0,
     });
     if (RESULTS_FILE) fs.writeFileSync(RESULTS_FILE, JSON.stringify(results, null, 1));
-    if (unhandledRejections.length) process.exitCode = 1;
+    if (unhandledRejections.length || results.some((r) => !r.ok)) process.exitCode = 1;
     // Older revisions leave some requests unanswered; their sockets would keep
     // the process alive. Exit once results have been written.
     setTimeout(() => process.exit(), 5000).unref();

@@ -1,0 +1,394 @@
+'use strict';
+// The superuser statistics page (/admin/stats, services/admin-stats.js):
+// counts only, each section checked against fixtures in a database of its
+// own, the ten-minute cache, access, and the time to count 40,000 accounts
+// and 160,000 devices.
+const assert = require('assert/strict');
+const path = require('path');
+const request = require('supertest');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+module.exports = async (t, { app, fixtures, SRC }) => {
+  const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+  const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
+  const usage = require(path.join(SRC, 'services', 'usage'));
+  const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+  const { Account } = fixtures;
+
+  // Models on a database of their own, so fixtures are exact
+  function isolatedModels(dbName) {
+    const conn = mongoose.connection.useDb(dbName);
+    const model = (name, collection, fields = {}) =>
+      conn.models[name] ||
+      conn.model(name, new mongoose.Schema(fields, { strict: false, collection, autoIndex: false }));
+    return {
+      conn,
+      models: {
+        Account: model('StatsAccount', 'accounts'),
+        Devices: model('StatsDevice', 'devices'),
+        UsageDay: model('StatsUsageDay', 'usagedays', { _id: String }),
+      },
+    };
+  }
+
+  const at = new Date('2026-06-15T12:00:00Z');
+  const ago = (ms) => new Date(at.getTime() - ms);
+  const fixture = isolatedModels('stats_fixtures');
+  await fixture.conn.dropDatabase();
+  const { models } = fixture;
+
+  await models.Account.collection.insertMany([
+    { username: 'a1', created: new Date('2026-06-01T10:00:00Z'), isVerified: true, active: true, activeServices: ['Amazon'], lastSeen: { alexa: ago(HOUR_MS) } },
+    { username: 'a2', created: new Date('2026-05-10T10:00:00Z'), isVerified: false, active: false, activeServices: ['Google'], lastSeen: { google: ago(3 * DAY_MS), portal: ago(40 * DAY_MS) } },
+    { username: 'a3', created: new Date('2026-05-20T10:00:00Z'), isVerified: true, active: true, activeServices: ['Amazon', 'Google'], lastSeen: { nodeRed: ago(20 * DAY_MS) } },
+    { username: 'a4', isVerified: true, active: true },
+    { username: 'a5', created: new Date('2020-01-01T10:00:00Z'), isVerified: false, active: true, activeServices: [], lastSeen: { alexa: ago(200 * DAY_MS) } },
+    { username: 'admin', superuser: true, created: new Date('2026-06-01T10:00:00Z'), isVerified: true, active: true },
+  ]);
+  const lamp = (username, i) => ({
+    username,
+    endpointId: i,
+    friendlyName: 'Lamp ' + i,
+    description: 'Lamp',
+    capabilities: ['PowerController'],
+    displayCategories: ['LIGHT'],
+    reportState: true,
+    attributes: {},
+  });
+  const many = [];
+  for (let i = 0; i < 302; i++) many.push(lamp('big', i));
+  await models.Devices.collection.insertMany(
+    many.concat([
+      Object.assign(lamp('small', 1000), { friendlyName: 'Lamp, kitchen!' }),
+      Object.assign(lamp('small', 1001), { displayCategories: ['NOT_A_CATEGORY'], capabilities: ['PowerController', 'MadeUpController'] }),
+      Object.assign(lamp('small', 1002), { displayCategories: ['SMARTPLUG'], reportState: false }),
+    ])
+  );
+  const day = (days) => usage.dayOf(ago(days * DAY_MS));
+  await models.UsageDay.collection.insertMany([
+    {
+      _id: day(0),
+      commands: {
+        alexa: { 'PowerController:TurnOn': { success: 4, timeout: 1 }, 'BrightnessController:SetBrightness': { success: 2 } },
+        google: { OnOff: { success: 2, nodeRedError: 1 } },
+      },
+      latency: { alexa: { lt250: 5, lt500: 1, timeout: 1 }, google: { lt1000: 3 } },
+      discovery: { alexa: { calls: 2, devices: 10, leftOut: 1 }, google: { calls: 1, devices: 5, leftOut: 0 } },
+      notifications: { alexa: { sent: 3, failed: 1 }, google: { sent: 2, skipped: 4 } },
+      stateReports: { received: 9 },
+    },
+    { _id: day(1), commands: { alexa: { 'PowerController:TurnOn': { success: 4 } } } },
+    // Outside the 30 days shown
+    { _id: day(40), commands: { alexa: { 'PowerController:TurnOff': { success: 100 } } } },
+  ]);
+
+  const nodeRed = createNodeRedClients({ now: () => at.getTime(), presenceAvailable: () => true });
+  let clock = at;
+  const stats = adminStats.createAdminStats({ models: () => models, nodeRedClients: nodeRed, now: () => clock });
+
+  await t.test('accounts: totals, verification, linking, months and last seen', async () => {
+    const { accounts: a } = await stats.computeAsync();
+    assert.equal(a.total, 5, 'admin accounts are not counted');
+    assert.equal(a.verified, 3);
+    assert.equal(a.unverified, 2);
+    assert.equal(a.disabled, 1);
+    assert.deepEqual(a.linked, { alexaOnly: 1, googleOnly: 1, both: 1, neither: 2 });
+    assert.equal(a.createdByMonth.length, 24);
+    assert.deepEqual(a.createdByMonth.slice(-2), [{ month: '2026-05', count: 2 }, { month: '2026-06', count: 1 }]);
+    assert.equal(a.createdByMonth[0].month, '2024-07');
+    assert.equal(a.createdEarlier, 1);
+    assert.equal(a.createdUnknown, 1);
+    assert.deepEqual(a.seen.any, { today: 1, week: 1, month: 1, quarter: 0, older: 1, never: 1 });
+    assert.deepEqual(a.seen.alexa, { today: 1, week: 0, month: 0, quarter: 0, older: 1, never: 3 });
+    assert.deepEqual(a.seen.google, { today: 0, week: 1, month: 0, quarter: 0, older: 0, never: 4 });
+    assert.deepEqual(a.seen.nodeRed, { today: 0, week: 0, month: 1, quarter: 0, older: 0, never: 4 });
+    assert.deepEqual(a.seen.portal, { today: 0, week: 0, month: 0, quarter: 1, older: 0, never: 4 });
+    // Unique enabled accounts; a2 (seen by Google 3 days ago) is disabled
+    assert.deepEqual(a.active, {
+      used: { day: 1, week: 1, month: 1 },
+      automatic: { day: 0, week: 0, month: 1 },
+      automaticOnly: { day: 0, week: 0, month: 1 },
+      any: { day: 1, week: 1, month: 2 },
+    });
+  });
+
+  await t.test('devices: per account, categories, capabilities, problems and discovery', async () => {
+    const { devices: d } = await stats.computeAsync();
+    assert.equal(d.total, 305);
+    assert.equal(d.accountsWithDevices, 2);
+    assert.deepEqual(d.perAccount, { median: 3, p90: 302, max: 302, over: { 100: 1, 200: 1, 300: 1 } });
+    assert.deepEqual(d.reportState, { on: 304, off: 1 });
+    assert.deepEqual(d.categories, [
+      { name: 'LIGHT', count: 303 },
+      { name: '(other)', count: 1 },
+      { name: 'SMARTPLUG', count: 1 },
+    ]);
+    assert.deepEqual(d.capabilities, [
+      { name: 'PowerController', count: 305 },
+      { name: '(other)', count: 1 },
+    ]);
+    assert.equal(d.withProblems, 2);
+    const codes = Object.fromEntries(d.problems.map((p) => [p.name, p.count]));
+    assert.equal(codes['friendlyName.characters'], 1);
+    assert.equal(codes['displayCategories.unknown'], 1);
+    // As discovery chooses (alexa-inventory.js): the unknown category gets
+    // the default OTHER and is sent; 'big' has 2 devices over the limit
+    assert.deepEqual(d.leftOutOfDiscovery, { invalid: 0, accountsWithInvalid: 0, reasons: [], overLimit: 2, accountsOverLimit: 1, total: 2 });
+    assert.deepEqual(d.sentToAlexa, { devices: 303, withDefaults: 1, defaults: [{ name: 'displayCategories.unknown', count: 1 }] });
+  });
+
+  await t.test('devices: 305 valid devices with empty descriptions are 300 sent with defaults and 5 over the limit', async () => {
+    const own = isolatedModels('stats_descriptions');
+    await own.conn.dropDatabase();
+    try {
+      await own.models.Devices.collection.insertMany(
+        Array.from({ length: 305 }, (_, i) => Object.assign(lamp('blank', 305 - i), { description: '' }))
+      );
+      const { devices: d } = await adminStats.createAdminStats({ models: () => own.models, now: () => at }).computeAsync();
+      assert.deepEqual(d.leftOutOfDiscovery, { invalid: 0, accountsWithInvalid: 0, reasons: [], overLimit: 5, accountsOverLimit: 1, total: 5 });
+      assert.deepEqual(d.sentToAlexa, { devices: 300, withDefaults: 300, defaults: [{ name: 'description.required', count: 300 }] });
+    } finally {
+      await own.conn.dropDatabase();
+    }
+  });
+
+  await t.test('usage: last 30 days from the daily totals', async () => {
+    const { usage: u } = await stats.computeAsync();
+    assert.equal(u.days.length, 30);
+    assert.equal(u.days[29].day, '2026-06-15');
+    assert.deepEqual(u.days[29], { day: '2026-06-15', alexa: 7, google: 3 });
+    assert.deepEqual(u.days[28], { day: '2026-06-14', alexa: 4, google: 0 });
+    assert.equal(u.daysWithData, 2);
+    assert.deepEqual(u.commands, { alexa: 11, google: 3 });
+    assert.deepEqual(u.top, [
+      { platform: 'alexa', name: 'PowerController.TurnOn', count: 9, acknowledged: 8 },
+      { platform: 'google', name: 'OnOff', count: 3, acknowledged: 2 },
+      { platform: 'alexa', name: 'BrightnessController.SetBrightness', count: 2, acknowledged: 2 },
+    ]);
+    assert.equal(u.outcomes.alexa.success, 10);
+    assert.equal(u.outcomes.google.success, 2);
+    assert.equal(u.outcomes.alexa.timeout, 1);
+    assert.equal(u.outcomes.google.nodeRedError, 1);
+    assert.equal(u.latency.alexa.lt250, 5);
+    assert.equal(u.latency.google.lt1000, 3);
+    assert.deepEqual(u.discovery.alexa, { calls: 2, devices: 10, leftOut: 1 });
+    assert.deepEqual(u.notifications.google, { sent: 2, failed: 0, skipped: 4 });
+    assert.equal(u.stateReports, 9);
+    // Approximate percentiles, interpolated within a bucket
+    // Alexa: past the Lambda's 1.5 s is one open bucket
+    assert.deepEqual(u.latencyApprox.alexa, { p50: { ms: 175 }, p95: { over: 1500 }, p99: { over: 1500 } });
+    assert.deepEqual(u.deadlines, { alexa: 1500, google: 2000 });
+    assert.deepEqual(u.latencyApprox.google, { p50: { ms: 750 }, p95: { ms: 975 }, p99: { ms: 995 } });
+    assert.equal(adminStats.approximatePercentile({}, 50), null);
+    assert.deepEqual(adminStats.approximatePercentile({ over2000: 1 }, 50), { over: 2000 });
+    assert.deepEqual(adminStats.approximatePercentile({ lt2000: 10 }, 50, 1500), { over: 1500 });
+    assert.deepEqual(adminStats.approximatePercentile({ lt2000: 10 }, 50, 2000), { ms: 1750 });
+    assert.deepEqual(adminStats.approximatePercentile({ lt1500: 10 }, 50, 1200), { over: 1200 }, 'clamped to the deadline');
+    assert.deepEqual(adminStats.approximatePercentile({ lt1500: 10 }, 10, 1200), { ms: 1050 });
+  });
+
+  await t.test('Node-RED: clients online, add-in versions and clients without presence', async () => {
+    const message = (topic, payload) => nodeRed.handle(topic, Buffer.from(payload));
+    message('presence/u1/nrash-0.5.0-aaaa', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('presence/u1/nrash-0.5.1-bbbb', JSON.stringify({ status: 'online' }));
+    message('presence/u2/client-c', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('presence/u3/client-d', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('presence/u3/client-d', '');
+    message('presence/u5/client-e', JSON.stringify({ status: 'online', version: '<script>' }));
+    message('presence/u6/client-f', 'not json');
+    message('response/u1/7', '{}');
+    message('state/u4/8', '{}');
+    const summary = nodeRed.summary();
+    assert.deepEqual(summary, {
+      presenceAvailable: true,
+      accountsOnline: 3,
+      clientsOnline: 4,
+      versions: [
+        { version: '0.5.0', clients: 2 },
+        { version: '0.5.1', clients: 1 },
+        { version: 'unknown', clients: 1 },
+      ],
+      activeAccounts24h: 2,
+      withoutPresence24h: 1,
+    });
+    // Retained messages come again after a reconnect
+    nodeRed.reset();
+    assert.equal(nodeRed.summary().clientsOnline, 0);
+    // The default counter: presence is available when this build subscribes
+    // to it (the presence change), whichever order the changes merged in
+    assert.equal(
+      require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable,
+      Boolean(require(path.join(SRC, 'loaders', 'mqtt')).presence)
+    );
+    // At most MAX_CLIENTS clients per account, the oldest dropped
+    const { createNodeRedClients, MAX_CLIENTS } = require(path.join(SRC, 'services', 'node-red-clients'));
+    const capped = createNodeRedClients({ presenceAvailable: () => true });
+    const online = Buffer.from(JSON.stringify({ status: 'online', version: '0.5.0' }));
+    for (let i = 0; i < MAX_CLIENTS + 5; i++) capped.handle('presence/flood/c' + i, online);
+    assert.equal(MAX_CLIENTS, 20);
+    assert.equal(capped.summary().clientsOnline, MAX_CLIENTS);
+    capped.handle('presence/flood/c0', Buffer.alloc(0));
+    assert.equal(capped.summary().clientsOnline, MAX_CLIENTS, 'c0 was the oldest and had been dropped');
+  });
+
+  await t.test('Node-RED: at the account limit, accounts already counted keep being refreshed', async () => {
+    const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
+    const HOUR = 60 * 60 * 1000;
+    let at = Date.UTC(2026, 0, 1);
+    const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => at, maxAccounts: 3 });
+    const state = (user) => counter.handle('state/' + user + '/1', Buffer.from('{}'), {});
+    ['full1', 'full2', 'full3'].forEach(state);
+    at += 23 * HOUR;
+    state('full1'); // still active
+    state('full4'); // no room: the others are not 24 hours old yet
+    at += 2 * HOUR;
+    assert.equal(counter.summary().activeAccounts24h, 1, 'full1 refreshed, the others gone quiet');
+  });
+
+  await t.test('Node-RED: malformed messages are not counted; client ID and version lengths are bounded', async () => {
+    const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
+    const counter = createNodeRedClients({ presenceAvailable: () => true });
+    const send = (topic, payload) => counter.handle(topic, Buffer.from(payload), {});
+    send('presence/m1/c1', 'not json');
+    send('presence/m1/c2', '[1]');
+    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(2000) }));
+    send('presence/m1/' + 'c'.repeat(200), JSON.stringify({ status: 'online', version: '0.5.0' }));
+    send('presence/m1', JSON.stringify({ status: 'online' }));
+    send('presence/m1/c4/x', JSON.stringify({ status: 'online' }));
+    send('state/m2/1', 'not json');
+    send('state/m2/1', '');
+    send('response/m2/1', '{"messageId":');
+    send('response/m2/1', JSON.stringify({ messageId: 'big', pad: 'x'.repeat(70 * 1024) }));
+    send('state/m2/1/extra', '{}');
+    assert.deepEqual(counter.summary(), {
+      presenceAvailable: true,
+      accountsOnline: 0,
+      clientsOnline: 0,
+      versions: [],
+      activeAccounts24h: 0,
+      withoutPresence24h: 0,
+    });
+    // A version read from the client ID is at most four digits a part
+    send('presence/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));
+    send('presence/m3/nrash-12345.0.0-x', JSON.stringify({ status: 'online' }));
+    send('presence/m3/nrash-1234.0.0-x', JSON.stringify({ status: 'online' }));
+    assert.deepEqual(counter.summary().versions, [
+      { version: '1234.0.0', clients: 1 },
+      { version: 'unknown', clients: 1 },
+    ]);
+  });
+
+  await t.test('results are cached for 10 minutes; refresh counts again', async () => {
+    let aggregations = 0;
+    const counted = Object.assign({}, models, {
+      Account: { aggregate: (...args) => { aggregations += 1; return models.Account.aggregate(...args); } },
+    });
+    clock = at;
+    const cachedStats = adminStats.createAdminStats({ models: () => counted, nodeRedClients: nodeRed, now: () => clock });
+    const [first, concurrent] = await Promise.all([cachedStats.getAsync(), cachedStats.getAsync()]);
+    assert.equal(aggregations, 1, 'concurrent requests share one count');
+    assert.equal(first.fromCache, false);
+    assert.equal(concurrent.accounts.total, 5);
+    clock = new Date(at.getTime() + adminStats.CACHE_MS - 1);
+    assert.equal((await cachedStats.getAsync()).fromCache, true);
+    assert.equal(aggregations, 1);
+    clock = new Date(at.getTime() + adminStats.CACHE_MS);
+    assert.equal((await cachedStats.getAsync()).fromCache, false);
+    assert.equal(aggregations, 2);
+    assert.equal((await cachedStats.getAsync({ refresh: true })).fromCache, false);
+    assert.equal(aggregations, 3);
+    clock = at;
+  });
+
+  const service = await Account.findOne({ username: process.env.MQTT_USER });
+  const member = await fixtures.createUser();
+  await fixtures.createDevice(member, { friendlyName: 'Statistics Lamp' });
+
+  await t.test('superuser sees the page; it lists no account or device', async () => {
+    adminStats.clearCache();
+    const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
+    const res = await admin.get('/admin/stats');
+    assert.equal(res.status, 200);
+    for (const heading of ['Accounts', 'Devices', 'Node-RED', 'Usage, last 30 days']) {
+      assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
+    }
+    assert.match(res.text, /<caption>Last seen<\/caption>/);
+    assert.match(res.text, /<caption>Active accounts/);
+    assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
+    assert.match(res.text, /All days and months are UTC/);
+    assert.match(res.text, /percentiles \(approximate/);
+    assert.match(res.text, /<svg class="stat-chart"[^>]*aria-hidden="true"/);
+    assert.match(res.text, /href="\/admin\/stats"/, 'linked from the Manage menu');
+    for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
+      assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
+    }
+    // Second load comes from the cache
+    assert.match((await admin.get('/admin/stats')).text, /from the 10 minute cache/);
+    assert.doesNotMatch((await admin.get('/admin/stats?refresh=1')).text, /from the 10 minute cache/);
+  });
+
+  await t.test('other users and visitors cannot open it', async () => {
+    const agent = await fixtures.login(app, member);
+    assert.equal((await agent.get('/admin/stats')).status, 403);
+    const visitor = await request(app).get('/admin/stats');
+    assert.equal(visitor.status, 302);
+    assert.equal(visitor.headers.location, '/login');
+  });
+
+  await t.test('40,000 accounts and 160,000 devices are counted in under 5 s', async () => {
+    const perf = isolatedModels('stats_performance');
+    await perf.conn.dropDatabase();
+    try {
+      const accounts = [];
+      const services = [[], ['Amazon'], ['Google'], ['Amazon', 'Google']];
+      for (let i = 0; i < 40000; i++) {
+        accounts.push({
+          username: 'perf' + i,
+          email: 'perf' + i + '@example.test',
+          created: ago((i % 2000) * DAY_MS),
+          isVerified: i % 5 !== 0,
+          active: i % 50 !== 0,
+          activeServices: services[i % 4],
+          lastSeen: i % 3 === 0 ? {} : { alexa: ago((i % 120) * DAY_MS), portal: ago((i % 400) * DAY_MS) },
+        });
+      }
+      await perf.models.Account.collection.insertMany(accounts, { ordered: false });
+      const categories = ['LIGHT', 'SMARTPLUG', 'SWITCH', 'THERMOSTAT', 'OTHER'];
+      let devices = [];
+      for (let i = 0; i < 160000; i++) {
+        // Most accounts have a few devices; account 0 has hundreds
+        const owner = i < 400 ? 0 : 1 + (i % 11999);
+        devices.push({
+          username: 'perf' + owner,
+          endpointId: i,
+          friendlyName: i % 40 === 0 ? 'Lamp #' + i : 'Lamp ' + i,
+          description: 'Generated device',
+          capabilities: i % 7 === 0 ? ['PowerController', 'BrightnessController', 'ColorController'] : ['PowerController'],
+          displayCategories: [categories[i % categories.length]],
+          reportState: i % 2 === 0,
+          attributes: i % 7 === 0 ? { colorModel: 'hsv' } : {},
+          state: { power: 'ON', brightness: 50, time: at.toISOString() },
+        });
+        if (devices.length === 10000) {
+          await perf.models.Devices.collection.insertMany(devices, { ordered: false });
+          devices = [];
+        }
+      }
+      const perfStats = adminStats.createAdminStats({ models: () => perf.models, now: () => at });
+      const started = Date.now();
+      const result = await perfStats.getAsync();
+      const elapsed = Date.now() - started;
+      console.log('# statistics for 40,000 accounts and 160,000 devices counted in ' + elapsed + ' ms');
+      assert.equal(result.accounts.total, 40000);
+      assert.equal(result.devices.total, 160000);
+      assert.equal(result.devices.perAccount.max, 400);
+      assert.ok(elapsed < 5000, 'counted in ' + elapsed + ' ms');
+    } finally {
+      await perf.conn.dropDatabase();
+    }
+  });
+
+  await fixture.conn.dropDatabase();
+};

@@ -1,265 +1,26 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-const axios = require('axios');
-const querystring = require('querystring');
 var logger = require('../loaders/logger');
-var AlexaAuth = require('../models/alexa-auth');
-const removeUserServices =
-  require('../services/func-services').removeUserServices;
-///////////////////////////////////////////////////////////////////////////
-// Variables
-///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
-var enableAlexaAuthorization = false;
-if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
-  logger.log(
-    'warn',
-    '[AlexaAuth] ALEXA_CLIENTID and ALEXA_CLIENTSECRET environment variables undefined, state reporting disabled!'
-  );
-} else {
-  var client_id = process.env.ALEXA_CLIENTID;
-  var client_secret = process.env.ALEXA_CLIENTSECRET;
-  enableAlexaAuthorization = true;
-}
+// Random (version 4) UUIDs from Node.js itself
+const { randomUUID: uuidv4 } = require('crypto');
+const gateway = require('./alexa-gateway');
+const stateReports = require('./state-report-queue');
+const {
+  ALEXA_THERMOSTAT_MODES,
+  INPUTS,
+  alexaInputName,
+  hasHeatOrCool,
+} = require('./device-rules');
+const { alexaInventory } = require('./alexa-inventory');
+const { userRef } = require('./platform-http');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
 
-// Save/ return valid Grant Code
-const saveGrantAsync = async (user, grantCode) => {
-  try {
-    logger.log(
-      'debug',
-      '[AlexaAuth] Purging existing Grant Code stored for user : ' +
-        user.username
-    );
-    // Delete existing grant/ refresh/ access tokens for given user
-    await AlexaAuth.AlexaAuthGrantCode.deleteMany({ user: user });
-    await AlexaAuth.AlexaAuthRefreshToken.deleteMany({ user: user });
-    await AlexaAuth.AlexaAuthAccessToken.deleteMany({ user: user });
-    // Store new Grant Code for user
-    var newGrant = new AlexaAuth.AlexaAuthGrantCode({
-      user: user,
-      code: grantCode,
-    });
-    // Save Grant Code
-    logger.log(
-      'debug',
-      '[AlexaAuth] Saving new Grant Code for user : ' + user.username
-    );
-    await newGrant.save();
-    logger.log(
-      'debug',
-      '[AlexaAuth] Grant Code stored for user : ' +
-        user.username +
-        ', grant: ' +
-        JSON.stringify(newGrant)
-    );
-    // Return Grant Code
-    return newGrant;
-  } catch (e) {
-    // Failure, return undefined
-    logger.log(
-      'error',
-      '[AlexaAuth] Grant Code save/ store/ test failed for user: ' +
-        user.username +
-        ', error:' +
-        e.stack
-    );
-    return undefined;
-  }
-};
-
-// Save/ return valid Access Token
-const requestAccessTokenAsync = async (user) => {
-  try {
-    if (enableAlexaAuthorization == true) {
-      // Create time comparator which is now, plus 5 seconds (to allow for request processing)
-      var now = new Date().getTime() + 1000 * 5;
-      // Get user Grant Code
-      var grant = await AlexaAuth.AlexaAuthGrantCode.findOne({ user: user });
-      // Get user Refresh Token
-      var refresh = await AlexaAuth.AlexaAuthRefreshToken.findOne({
-        user: user,
-      });
-      // Check for valid Access Token
-      var access = await AlexaAuth.AlexaAuthAccessToken.findOne({
-        user: user,
-        expires: { $gt: now },
-      });
-      // Validate responses, confirm what user has that is valid
-      var hasGrantCode = getSafe(() => grant.code);
-      var hasRefreshToken = getSafe(() => refresh.token);
-      var hasAccessToken = getSafe(() => access.token);
-      // Return existing, valid Access Token
-      if (
-        hasGrantCode != undefined &&
-        hasRefreshToken != undefined &&
-        hasAccessToken != undefined
-      ) {
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Returned existing Access Token for user: ' +
-            user.username
-        );
-        logger.log(
-          'debug',
-          '[AlexaAuth] Existing Access Token for user: ' +
-            user.username +
-            ', token: ' +
-            JSON.stringify(access)
-        );
-        return access;
-      }
-      // Use existing Grant Code and Refresh Token to request new Access Token
-      else if (
-        hasGrantCode != undefined &&
-        hasRefreshToken != undefined &&
-        hasAccessToken == undefined
-      ) {
-        // Build POST data
-        var formData = {
-          grant_type: 'refresh_token',
-          refresh_token: refresh.token,
-          client_id: client_id,
-          client_secret: client_secret,
-        };
-        // Use Amazon Auth service to request Access Token and await response
-        logger.log(
-          'debug',
-          '[AlexaAuth] Requesting new Access Token for user : ' + user.username
-        );
-        var response = await axios({
-          method: 'post',
-          url: 'https://api.amazon.com/auth/o2/token',
-          data: querystring.stringify(formData),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        });
-        // Successful POST
-        logger.log(
-          'debug',
-          '[AlexaAuth] Refresh Token status code: ' + response.status
-        );
-        // Build require variables
-        //var jsonBody = JSON.parse(response.data);
-        logger.log(
-          'debug',
-          '[AlexaAuth] Refresh Token response:' + JSON.stringify(response.data)
-        );
-        var today = new Date();
-        var expires = today.getTime() + response.data.expires_in * 1000;
-        // Create new Access Token
-        var accessToken = new AlexaAuth.AlexaAuthAccessToken({
-          token: response.data.access_token,
-          user: user,
-          grant: grant,
-          expires: expires,
-        });
-        // Save Access Token
-        await accessToken.save();
-        // Return Access Token
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Successfully requested Access Token for user: ' +
-            user.username
-        );
-        return accessToken;
-      }
-      // Use existing Grant Code to request new Refresh Token and Access Token
-      else if (
-        hasGrantCode != undefined &&
-        hasRefreshToken == undefined &&
-        hasAccessToken == undefined
-      ) {
-        // Build POST data
-        var formData = {
-          grant_type: 'authorization_code',
-          code: grant.code,
-          client_id: client_id,
-          client_secret: client_secret,
-        };
-        // Use Amazon Auth service to request Refresh Token and Access Token
-        logger.log(
-          'debug',
-          '[AlexaAuth] Requesting new Refresh Token and Access Token for user : ' +
-            user.username
-        );
-        var response = await axios({
-          method: 'post',
-          url: 'https://api.amazon.com/auth/o2/token',
-          data: querystring.stringify(formData),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        });
-        // Successful POST
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Grant Code status code: ' + response.status
-        );
-        // Build require variables
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Grant Code only response:' +
-            JSON.stringify(response.data)
-        );
-        var today = new Date();
-        var expires = today.getTime() + response.data.expires_in * 1000;
-        // Create new Refresh Token
-        var refreshToken = new AlexaAuth.AlexaAuthRefreshToken({
-          token: response.data.refresh_token,
-          user: user,
-        });
-        // Create new Access Token
-        var accessToken = new AlexaAuth.AlexaAuthAccessToken({
-          token: response.data.access_token,
-          user: user,
-          grant: grant,
-          expires: expires,
-        });
-        // Save Refresh Token
-        await refreshToken.save();
-        // Save Access Token
-        await accessToken.save();
-        // Return Access Token
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Successfully requested Refresh Token and Access Token for user: ' +
-            user.username
-        );
-        return accessToken;
-      }
-      // User needs to un-link/ re-link Amazon account, no grant code
-      else if (hasGrantCode == undefined) {
-        logger.log(
-          'error',
-          '[AlexaAuth] No Alexa Grant Code for user: ' + user.username
-        );
-        return undefined;
-      }
-    } else {
-      logger.log('warn', '[AlexaAuth] enableAlexaAuthorization is DISABLED');
-      return undefined;
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[AlexaAuth] Error requesting Access Token for user: ' +
-        user.username +
-        ', error: ' +
-        e.stack
-    );
-    if (e.response && e.response.data)
-      logger.log(
-        'error',
-        '[AlexaAuth] Error response: ' + JSON.stringify(e.response.data)
-      );
-    return undefined;
-  }
-};
+// Valid Login with Amazon access token document for the user, or undefined
+// (see alexa-gateway.js)
+const requestAccessTokenAsync = (user) => gateway.getAccessTokenAsync(user);
 
 // Provide Alexa-formatted State Properties
 const queryDeviceStateAsync = async (device) => {
@@ -276,7 +37,8 @@ const queryDeviceStateAsync = async (device) => {
       if (deviceJSON.hasOwnProperty('state')) {
         // Inspect state element and build response based upon device type /state contents
         var properties = [];
-        deviceJSON.capabilities.forEach(function (capability) {
+        // Each capability once (a property may appear only once)
+        [...new Set(deviceJSON.capabilities)].forEach(function (capability) {
           switch (capability) {
             case 'BrightnessController':
               // Return brightness percentage
@@ -349,14 +111,16 @@ const queryDeviceStateAsync = async (device) => {
               break;
             case 'InputController':
               // Return Input
+              // Node-RED reports the input by its key (HDMI1); Alexa knows
+              // it by Amazon's name (HDMI 1)
               if (
-                deviceJSON.state.hasOwnProperty('input') &&
+                alexaInputName(deviceJSON.state.input) &&
                 deviceJSON.state.hasOwnProperty('time')
               ) {
                 properties.push({
                   namespace: 'Alexa.InputController',
                   name: 'input',
-                  value: deviceJSON.state.input,
+                  value: alexaInputName(deviceJSON.state.input),
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
                 });
@@ -453,7 +217,7 @@ const queryDeviceStateAsync = async (device) => {
                 properties.push({
                   namespace: 'Alexa.RangeController',
                   instance: 'NodeRed.Fan.Speed',
-                  name: 'rangeValue ',
+                  name: 'rangeValue',
                   value: deviceJSON.state.rangeValue,
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
@@ -491,7 +255,7 @@ const queryDeviceStateAsync = async (device) => {
                   name: 'temperature',
                   value: {
                     value: deviceJSON.state.temperature,
-                    scale: deviceJSON.attributes.temperatureScale.toUpperCase(),
+                    scale: temperatureScaleOf(deviceJSON),
                   },
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
@@ -510,7 +274,7 @@ const queryDeviceStateAsync = async (device) => {
                   name: 'targetSetpoint',
                   value: {
                     value: deviceJSON.state.thermostatSetPoint,
-                    scale: deviceJSON.attributes.temperatureScale.toUpperCase(),
+                    scale: temperatureScaleOf(deviceJSON),
                   },
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
@@ -594,95 +358,157 @@ const queryDeviceStateAsync = async (device) => {
   }
 };
 
-// Set Out of Band State Report to Alexa
-const sendStateAsync = async (user, state) => {
-  try {
-    // Get user region/ check against list to assign URL variable and validate
-    var stateURI;
-    switch (user.region) {
-      case 'Europe': // Europe
-        stateURI = 'https://api.eu.amazonalexa.com/v3/events';
-        break;
-      case 'Americas': // North America
-        stateURI = 'https://api.amazonalexa.com/v3/events';
-        break;
-      case 'Asia': // Far East
-        stateURI = 'https://api.fe.amazonalexa.com/v3/events';
-        break;
-      case 'Oceania': // APAC
-        stateURI = 'https://api.fe.amazonalexa.com/v3/events';
-        break;
+// Alexa endpoint objects for devices, as used by discovery
+// (Discover.Response) and by AddOrUpdateReport. Every endpoint declares the
+// base Alexa interface and Alexa.EndpointHealth (connectivity), as Amazon
+// requires. The devices sent are the account's Alexa inventory
+// (alexa-inventory.js): in endpointId order, stored data Amazon's schema
+// would reject repaired where a safe default exists (the stored device is
+// not changed), devices still unsendable (no usable name) left out, and at
+// most 300 (Amazon's limit per customer). The counts are logged with an
+// account reference (options.user). { all: true } builds every device as
+// stored, in the order given, for the Node-RED add-in's device list.
+const buildEndpointsAsync = async (devices, options = {}) => {
+  var endpoints = [];
+  if (options.all) {
+    for (let device of devices) {
+      endpoints.push(await buildEndpointAsync(device));
     }
-    // Get valid Access Token for User
-    var accessToken = await requestAccessTokenAsync(user);
-    // If access token request failed, break
-    if (accessToken == undefined) return false;
-    // Add valid Access Token to State Response
-    state.event.endpoint.scope.token = accessToken.token;
-    // POST State Update to Alexa API
-    var response = await axios({
-      method: 'post',
-      url: stateURI,
-      data: state,
-      headers: {
-        Authorization: 'Bearer ' + accessToken.token,
-        'Content-Type': 'application/json',
-      },
-    });
-    // Log Status Code/ Response to Console
-    logger.log(
-      'verbose',
-      '[Alexa Send State] Send State Report response status code: ' +
-        response.status
-    );
-    // Assess response code
-    if (response.status == 202) {
-      // Successful response
-      logger.log(
-        'verbose',
-        '[Alexa Send State] Sent State report for user: ' + user.username
-      );
-    } else if (response.status == 403) {
-      // Skill has been unlinked from users account, clean-up user grants, refresh token and access tokens
-      logger.log(
-        'warn',
-        '[Alexa Send State] User: ' +
-          user.username +
-          ' no longer has linked account'
-      );
-    } else {
-      // Successful response
-      logger.log(
-        'warn',
-        '[Alexa Send State] Change report failed, response code:' +
-          response.status
-      );
-    }
-  } catch (e) {
-    // User no-longer has skill linked with Amazon account, see: https://developer.amazon.com/en-US/docs/alexa/smarthome/debug-your-smart-home-skill.html
-    if (e.response && e.response.data && e.response.status) {
-      logger.log(
-        'warn',
-        '[Alexa Send State] Failed to send change report for user: ' +
-          user.username +
-          ', error response: ' +
-          JSON.stringify(e.response.data)
-      );
-      // Remove 'Amazon' from users' active services
-      if (e.response.status == 403) removeUserServices(user.username, 'Amazon');
-    }
-    // Handle failures
-    else {
-      logger.log(
-        'error',
-        '[Alexa Send State] Failed to send change report for user: ' +
-          user.username +
-          ', to Alexa failed, error: ' +
-          e.stack
-      );
-    }
+    return endpoints;
   }
+  const { sent, invalid, overLimit } = alexaInventory(devices);
+  var repaired = 0;
+  for (let entry of sent) {
+    if (entry.fixes.repaired.length > 0) repaired += 1;
+    endpoints.push(await buildEndpointAsync(entry.device, entry.fixes));
+  }
+  if (invalid.length > 0 || overLimit.length > 0 || repaired > 0) {
+    var leftOut = invalid.length > 0 || overLimit.length > 0;
+    logger.log(
+      leftOut ? 'warn' : 'info',
+      leftOut
+        ? '[Alexa Discovery] Devices left out'
+        : '[Alexa Discovery] Devices sent with defaults',
+      {
+        user: options.user ? userRef(options.user) : undefined,
+        invalid: invalid.length,
+        overLimit: overLimit.length,
+        repaired,
+        sent: endpoints.length,
+      }
+    );
+  }
+  return endpoints;
 };
+
+// fixes: alexaDefaults(device), or undefined to build the device as stored
+const buildEndpointAsync = async (device, fixes) => {
+  var reportState = device.reportState === true;
+  var stored = fixes ? fixes.displayCategories : device.displayCategories;
+  var categories = Array.isArray(stored) ? [...stored] : [];
+  var attributes = device.attributes || null;
+  var capabilities = [];
+  var seen = new Set();
+  for (let capability of device.capabilities || []) {
+    if (seen.has(capability)) continue;
+    seen.add(capability);
+    var alexaInterface = await replaceCapabilityAsync(
+      capability,
+      reportState,
+      attributes,
+      categories
+    );
+    if (alexaInterface) capabilities.push(alexaInterface);
+  }
+  capabilities.push(
+    {
+      type: 'AlexaInterface',
+      interface: 'Alexa',
+      version: '3',
+    },
+    {
+      type: 'AlexaInterface',
+      interface: 'Alexa.EndpointHealth',
+      version: '3',
+      properties: {
+        supported: [{ name: 'connectivity' }],
+        proactivelyReported: true,
+        retrievable: true,
+      },
+    }
+  );
+  var endpoint = {
+    endpointId: '' + device.endpointId,
+    manufacturerName: 'Node-RED',
+    friendlyName: device.friendlyName,
+    description: fixes ? fixes.description : device.description,
+    displayCategories: categories,
+    capabilities: capabilities,
+    // Works with Alexa: "You must include manufacturer and model in the
+    // additionalAttributes object"
+    additionalAttributes: { manufacturer: 'Node-RED', model: 'Node-RED' },
+  };
+  var storedCookie = fixes ? fixes.cookie : device.cookie;
+  var cookie = storedCookie && JSON.parse(JSON.stringify(storedCookie));
+  if (cookie && typeof cookie === 'object' && !Array.isArray(cookie)) {
+    endpoint.cookie = cookie;
+  }
+  return endpoint;
+};
+
+// A ChangeReport for a device's changed properties (queryDeviceStateAsync)
+const buildChangeReport = (device, properties) => ({
+  event: {
+    header: {
+      namespace: 'Alexa',
+      name: 'ChangeReport',
+      payloadVersion: '3',
+      messageId: uuidv4(),
+    },
+    endpoint: {
+      scope: {
+        type: 'BearerToken',
+        token: 'placeholder',
+      },
+      endpointId: String(device.endpointId),
+    },
+    payload: {
+      change: {
+        cause: {
+          type: 'APP_INTERACTION',
+        },
+        properties: properties,
+      },
+    },
+  },
+});
+
+// Send an out-of-band state report (ChangeReport) to Alexa: queued, a few
+// at a time, the latest per endpoint (state-report-queue.js)
+const sendStateAsync = (user, state) =>
+  stateReports.enqueue(
+    String(user && user._id !== undefined ? user._id : user) +
+      '/' +
+      state.event.endpoint.endpointId,
+    () =>
+      gateway
+        .sendEventAsync(
+          user,
+          (token) => {
+            state.event.endpoint.scope.token = token;
+            return state;
+          },
+          { kind: 'ChangeReport' }
+        )
+        .catch((e) => {
+          // Callers do not wait for this; nothing may reject unhandled
+          logger.log(
+            'error',
+            '[Alexa Send State] Unable to send: ' + e.message
+          );
+          return { ok: false, outcome: 'error' };
+        })
+  );
 
 // Validate command where limits are in-place, i.e. min/ max thermostat temperature or bulb colour temperature
 const validateCommandAsync = async (device, req) => {
@@ -1418,507 +1244,255 @@ const buildCommandResponseAsync = async (device, req) => {
   }
 };
 
-// Replace Capability function, replaces 'placeholders' stored under device.capabilities in mongoDB with Amazon JSON
+// The Alexa interface for a stored capability name (the "placeholders" in
+// device.capabilities), or undefined for a name the portal does not offer.
+// reportState is a boolean: true sets retrievable and proactivelyReported
+// on the properties this service reports. Shapes follow Amazon's interface
+// pages and its Smart Home message schema (see device-rules.js).
 const replaceCapabilityAsync = async (
   capability,
   reportState,
   attributes,
   type
 ) => {
-  // BrightnessController
-  if (capability == 'BrightnessController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.BrightnessController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'brightness',
-          },
+  const reported = reportState === true;
+  const categories = Array.isArray(type) ? type : [];
+  const withProperties = (name, supported, flags) => ({
+    type: 'AlexaInterface',
+    interface: 'Alexa.' + name,
+    version: '3',
+    properties: Object.assign(
+      { supported: supported.map((p) => ({ name: p })) },
+      flags || { proactivelyReported: reported, retrievable: reported }
+    ),
+  });
+  switch (capability) {
+    case 'BrightnessController':
+      return withProperties('BrightnessController', ['brightness']);
+    case 'ChannelController':
+      return {
+        type: 'AlexaInterface',
+        interface: 'Alexa.ChannelController',
+        version: '3',
+      };
+    case 'ColorController':
+      return withProperties('ColorController', ['color']);
+    case 'ContactSensor':
+      return withProperties('ContactSensor', ['detectionState']);
+    case 'ColorTemperatureController':
+      return withProperties('ColorTemperatureController', [
+        'colorTemperatureInKelvin',
+      ]);
+    case 'InputController':
+      // Input names from Amazon's list; commands and state are translated
+      // to and from the names Node-RED flows use (device-rules.js INPUTS)
+      return {
+        type: 'AlexaInterface',
+        interface: 'Alexa.InputController',
+        version: '3',
+        inputs: INPUTS.map((input) => ({ name: input.alexa })),
+      };
+    case 'LockController':
+      return withProperties('LockController', ['lockState']);
+    case 'MotionSensor':
+      return withProperties('MotionSensor', ['detectionState']);
+    case 'PercentageController':
+      return withProperties('PercentageController', ['percentage']);
+    case 'PlaybackController':
+      return {
+        type: 'AlexaInterface',
+        interface: 'Alexa.PlaybackController',
+        version: '3',
+        supportedOperations: [
+          'Play',
+          'Pause',
+          'Stop',
+          'FastForward',
+          'StartOver',
+          'Previous',
+          'Rewind',
+          'Next',
         ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // ChannelController
-  if (capability == 'ChannelController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.ChannelController',
-      version: '3',
-    };
-  }
-  // ColorController
-  if (capability == 'ColorController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.ColorController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'color',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // ContactSensor
-  if (capability == 'ContactSensor') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.ContactSensor',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'detectionState',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // ColorTemperatureController
-  if (capability == 'ColorTemperatureController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.ColorTemperatureController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'colorTemperatureInKelvin',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // InputController, pre-defined 4x HDMI inputs and phono
-  if (capability == 'InputController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.InputController',
-      version: '3',
-      inputs: [
-        {
-          name: 'HDMI1',
-        },
-        {
-          name: 'HDMI2',
-        },
-        {
-          name: 'HDMI3',
-        },
-        {
-          name: 'HDMI4',
-        },
-        {
-          name: 'phono',
-        },
-        {
-          name: 'audio1',
-        },
-        {
-          name: 'audio2',
-        },
-        {
-          name: 'chromecast',
-        },
-      ],
-    };
-  }
-  // LockController
-  if (capability == 'LockController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.LockController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'lockState',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // MotionSensor
-  if (capability == 'MotionSensor') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.MotionSensor',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'detectionState',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // PercentageController
-  if (capability == 'PercentageController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.PercentageController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'percentage',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // PlaybackController
-  if (capability == 'PlaybackController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.PlaybackController',
-      version: '3',
-      supportedOperations: [
-        'Play',
-        'Pause',
-        'Stop',
-        'FastForward',
-        'StartOver',
-        'Previous',
-        'Rewind',
-        'Next',
-      ],
-    };
-  }
-  // PowerController
-  if (capability == 'PowerController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.PowerController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'powerState',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // RangeController | Interior and Exterior Blinds
-  if (
-    capability == 'RangeController' &&
-    (type.indexOf('INTERIOR_BLIND') > -1 || type.indexOf('EXTERIOR_BLIND') > -1)
-  ) {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.RangeController',
-      instance: 'Blind.Lift',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'rangeValue',
-          },
-        ],
-        proactivelyReported: true,
-        retrievable: true,
-      },
-      capabilityResources: {
-        friendlyNames: [
-          {
-            '@type': 'asset',
-            value: {
-              assetId: 'Alexa.Setting.Opening',
-            },
-          },
-        ],
-      },
-      configuration: {
-        supportedRange: {
-          minimumValue: 0,
-          maximumValue: 100,
-          precision: 1,
-        },
-        unitOfMeasure: 'Alexa.Unit.Percent',
-      },
-      semantics: {
-        actionMappings: [
-          {
-            '@type': 'ActionsToDirective',
-            actions: ['Alexa.Actions.Close'],
-            directive: {
-              name: 'SetRangeValue',
-              payload: {
-                rangeValue: 0,
-              },
-            },
-          },
-          {
-            '@type': 'ActionsToDirective',
-            actions: ['Alexa.Actions.Open'],
-            directive: {
-              name: 'SetRangeValue',
-              payload: {
-                rangeValue: 100,
-              },
-            },
-          },
-          {
-            '@type': 'ActionsToDirective',
-            actions: ['Alexa.Actions.Lower'],
-            directive: {
-              name: 'AdjustRangeValue',
-              payload: {
-                rangeValueDelta: -10,
-                rangeValueDeltaDefault: false,
-              },
-            },
-          },
-          {
-            '@type': 'ActionsToDirective',
-            actions: ['Alexa.Actions.Raise'],
-            directive: {
-              name: 'AdjustRangeValue',
-              payload: {
-                rangeValueDelta: 10,
-                rangeValueDeltaDefault: false,
-              },
-            },
-          },
-        ],
-        stateMappings: [
-          {
-            '@type': 'StatesToValue',
-            states: ['Alexa.States.Closed'],
-            value: 0,
-          },
-          {
-            '@type': 'StatesToRange',
-            states: ['Alexa.States.Open'],
-            range: {
-              minimumValue: 1,
-              maximumValue: 100,
-            },
-          },
-        ],
-      },
-    };
-  }
-  // RangeController
-  if (capability == 'RangeController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.RangeController',
-      version: '3',
-      instance: 'NodeRed.Fan.Speed',
-      capabilityResources: {
-        friendlyNames: [
-          {
-            '@type': 'text',
-            value: {
-              text: 'Fan Speed',
-              locale: 'en-US',
-            },
-          },
-          {
-            '@type': 'text',
-            value: {
-              text: 'Position',
-              locale: 'en-US',
-            },
-          },
-        ],
-      },
-      properties: {
-        supported: [
-          {
-            name: 'rangeValue',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-      configuration: {
-        supportedRange: {
-          minimumValue: 0,
-          maximumValue: 10,
-          precision: 1,
-        },
-        presets: [
-          {
-            rangeValue: 1,
-            presetResources: {
-              friendlyNames: [
-                {
-                  '@type': 'asset',
-                  value: {
-                    assetId: 'Alexa.Value.Low',
-                  },
-                },
-                {
-                  '@type': 'asset',
-                  value: {
-                    assetId: 'Alexa.Value.Minimum',
-                  },
-                },
-              ],
-            },
-          },
-          {
-            rangeValue: 5,
-            presetResources: {
-              friendlyNames: [
-                {
-                  '@type': 'asset',
-                  value: {
-                    assetId: 'Alexa.Value.Medium',
-                  },
-                },
-              ],
-            },
-          },
-          {
-            rangeValue: 10,
-            presetResources: {
-              friendlyNames: [
-                {
-                  '@type': 'asset',
-                  value: {
-                    assetId: 'Alexa.Value.Maximum',
-                  },
-                },
-                {
-                  '@type': 'asset',
-                  value: {
-                    assetId: 'Alexa.Value.High',
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    };
-  }
-  // Speaker
-  if (capability == 'Speaker') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.Speaker',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'volume',
-          },
-          {
-            name: 'muted',
-          },
-        ],
-      },
-    };
-  }
-  // SceneController
-  if (capability == 'SceneController') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.SceneController',
-      version: '3',
-      supportsDeactivation: false,
-    };
-  }
-  // StepSpeaker
-  if (capability == 'StepSpeaker') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.StepSpeaker',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'volume',
-          },
-          {
-            name: 'muted',
-          },
-        ],
-      },
-    };
-  }
-  // TemperatureSensor
-  if (capability == 'TemperatureSensor') {
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.TemperatureSensor',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'temperature',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-    };
-  }
-  // ThermostatController - SinglePoint
-  if (capability == 'ThermostatController') {
-    var supportedModes;
-    var hasModes = getSafe(() => attributes.thermostatModes);
-    if (attributes != null && hasModes != undefined) {
-      //supportedModes = attributes.thermostatModes;
-      supportedModes = attributes.thermostatModes.filter(function (
-        value,
-        index,
-        arr
+      };
+    case 'PowerController':
+      return withProperties('PowerController', ['powerState']);
+    case 'RangeController':
+      if (
+        categories.indexOf('INTERIOR_BLIND') > -1 ||
+        categories.indexOf('EXTERIOR_BLIND') > -1
       ) {
-        // Google Home filter, remove modes that are not Alexa Compliant
-        return value != 'ON';
+        return blindRange(reported);
+      }
+      return fanRange(reported);
+    case 'Speaker':
+      // This service does not report speaker state (queryDeviceStateAsync),
+      // so neither flag is set ("Set retrievable to true for the properties
+      // that you report", Alexa.Speaker)
+      return withProperties('Speaker', ['volume', 'muted'], {
+        proactivelyReported: false,
+        retrievable: false,
       });
-    } else {
-      supportedModes = ['HEAT', 'COOL', 'AUTO'];
+    case 'SceneController':
+      return {
+        type: 'AlexaInterface',
+        interface: 'Alexa.SceneController',
+        version: '3',
+        supportsDeactivation: false,
+      };
+    case 'StepSpeaker':
+      // "The Alexa.StepSpeaker interface doesn't define any reportable
+      // properties"
+      return {
+        type: 'AlexaInterface',
+        interface: 'Alexa.StepSpeaker',
+        version: '3',
+      };
+    case 'TemperatureSensor':
+      return withProperties('TemperatureSensor', ['temperature']);
+    case 'ThermostatController': {
+      // Single setpoint. supportedModes "must include at least one of HEAT
+      // or COOL" (Alexa.ThermostatController): stored modes in any case
+      // (as Google gets them, func-ghome.js), Alexa's modes only (ON is a
+      // Google mode), and HEAT when neither is stored
+      var modes = getSafe(() => attributes.thermostatModes);
+      var supportedModes = Array.isArray(modes)
+        ? modes
+            .map((m) => String(m).toUpperCase())
+            .filter((m, i, all) => {
+              return ALEXA_THERMOSTAT_MODES.includes(m) && all.indexOf(m) === i;
+            })
+        : ['HEAT', 'COOL', 'AUTO'];
+      if (!hasHeatOrCool(supportedModes)) supportedModes.unshift('HEAT');
+      return Object.assign(
+        withProperties('ThermostatController', [
+          'targetSetpoint',
+          'thermostatMode',
+        ]),
+        {
+          configuration: {
+            supportsScheduling: false,
+            supportedModes: supportedModes,
+          },
+        }
+      );
     }
-    return {
-      type: 'AlexaInterface',
-      interface: 'Alexa.ThermostatController',
-      version: '3',
-      properties: {
-        supported: [
-          {
-            name: 'targetSetpoint',
-          },
-          {
-            name: 'thermostatMode',
-          },
-        ],
-        proactivelyReported: reportState,
-        retrievable: reportState,
-      },
-      configuration: {
-        supportsScheduling: false,
-        supportedModes: supportedModes,
-      },
-    };
+    default:
+      return undefined;
   }
 };
+
+// Interior and exterior blinds: one range, 0 (closed) to 100 (open)
+function blindRange(reported) {
+  return {
+    type: 'AlexaInterface',
+    interface: 'Alexa.RangeController',
+    instance: 'Blind.Lift',
+    version: '3',
+    properties: {
+      supported: [{ name: 'rangeValue' }],
+      proactivelyReported: reported,
+      retrievable: reported,
+    },
+    capabilityResources: {
+      friendlyNames: [
+        { '@type': 'asset', value: { assetId: 'Alexa.Setting.Opening' } },
+      ],
+    },
+    configuration: {
+      supportedRange: { minimumValue: 0, maximumValue: 100, precision: 1 },
+      unitOfMeasure: 'Alexa.Unit.Percent',
+    },
+    semantics: {
+      actionMappings: [
+        {
+          '@type': 'ActionsToDirective',
+          actions: ['Alexa.Actions.Close'],
+          directive: { name: 'SetRangeValue', payload: { rangeValue: 0 } },
+        },
+        {
+          '@type': 'ActionsToDirective',
+          actions: ['Alexa.Actions.Open'],
+          directive: { name: 'SetRangeValue', payload: { rangeValue: 100 } },
+        },
+        {
+          '@type': 'ActionsToDirective',
+          actions: ['Alexa.Actions.Lower'],
+          directive: {
+            name: 'AdjustRangeValue',
+            payload: { rangeValueDelta: -10, rangeValueDeltaDefault: false },
+          },
+        },
+        {
+          '@type': 'ActionsToDirective',
+          actions: ['Alexa.Actions.Raise'],
+          directive: {
+            name: 'AdjustRangeValue',
+            payload: { rangeValueDelta: 10, rangeValueDeltaDefault: false },
+          },
+        },
+      ],
+      stateMappings: [
+        {
+          '@type': 'StatesToValue',
+          states: ['Alexa.States.Closed'],
+          value: 0,
+        },
+        {
+          '@type': 'StatesToRange',
+          states: ['Alexa.States.Open'],
+          range: { minimumValue: 1, maximumValue: 100 },
+        },
+      ],
+    },
+  };
+}
+
+// Fan speed, 0 to 10. The friendly name is Amazon's Alexa.Setting.FanSpeed
+// asset ("Fan Speed, Airflow speed, ..."), which Alexa localises for every
+// locale; a text name would only work in the locale it names
+// ("Resources and Assets", developer.amazon.com/en-US/docs/alexa/
+// device-apis/resources-and-assets.html).
+function fanRange(reported) {
+  const preset = (rangeValue, assets) => ({
+    rangeValue,
+    presetResources: {
+      friendlyNames: assets.map((assetId) => ({
+        '@type': 'asset',
+        value: { assetId },
+      })),
+    },
+  });
+  return {
+    type: 'AlexaInterface',
+    interface: 'Alexa.RangeController',
+    version: '3',
+    instance: 'NodeRed.Fan.Speed',
+    capabilityResources: {
+      friendlyNames: [
+        { '@type': 'asset', value: { assetId: 'Alexa.Setting.FanSpeed' } },
+      ],
+    },
+    properties: {
+      supported: [{ name: 'rangeValue' }],
+      proactivelyReported: reported,
+      retrievable: reported,
+    },
+    configuration: {
+      supportedRange: { minimumValue: 0, maximumValue: 10, precision: 1 },
+      presets: [
+        preset(1, ['Alexa.Value.Low', 'Alexa.Value.Minimum']),
+        preset(5, ['Alexa.Value.Medium']),
+        preset(10, ['Alexa.Value.Maximum', 'Alexa.Value.High']),
+      ],
+    },
+  };
+}
+
+// The device's temperature scale for Alexa; Celsius when none is stored
+function temperatureScaleOf(device) {
+  var scale = String(getSafe(() => device.attributes.temperatureScale) || '');
+  return scale.toUpperCase() === 'FAHRENHEIT' ? 'FAHRENHEIT' : 'CELSIUS';
+}
 
 // Nested attribute/ element tester
 function getSafe(fn) {
@@ -1932,7 +1506,8 @@ function getSafe(fn) {
 }
 
 module.exports = {
-  saveGrantAsync,
+  buildEndpointsAsync,
+  buildChangeReport,
   queryDeviceStateAsync,
   requestAccessTokenAsync,
   sendStateAsync,

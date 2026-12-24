@@ -4,7 +4,7 @@
 const { format, createLogger, transports } = require('winston');
 const fs = require('fs');
 const crypto = require('crypto');
-const { redact } = require('../services/log-redact');
+const { redactValue } = require('../services/log-redact');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -20,11 +20,12 @@ if (debug == 'true') {
 // Exports
 ///////////////////////////////////////////////////////////////////////////
 // Applied before every transport, so no credential reaches any log level.
-// Every text field is redacted, including the stack trace that is logged
-// with uncaught exceptions.
+// Every field is redacted: text (including the stack trace that is logged
+// with uncaught exceptions), and metadata objects, which are replaced by
+// redacted copies (services/log-redact.js).
 const redactCredentials = format((info) => {
   for (const key of Object.keys(info)) {
-    if (typeof info[key] === 'string') info[key] = redact(info[key]);
+    info[key] = redactValue(info[key], key == 'message' ? undefined : key);
   }
   return info;
 });

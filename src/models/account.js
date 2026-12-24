@@ -1,6 +1,8 @@
-var mongoose = require('mongoose');
+var mongoose = require('./mongoose');
 var Schema = mongoose.Schema;
-var passportLocalMongoose = require('passport-local-mongoose');
+// passport-local-mongoose 9 is an ES module compiled to CommonJS: the plugin is
+// its default export
+var passportLocalMongoose = require('passport-local-mongoose').default;
 
 var Account = new Schema({
   username: String,
@@ -21,8 +23,24 @@ var Account = new Schema({
     },
   },
   activeServices: [],
+  // Google link generation: incremented in the same write that activates
+  // Google (a successful code exchange with Google, or a Google request
+  // while Google is not listed). A Home Graph 404 removes Google only if
+  // this is still what it was before the request was sent
+  // (services/func-services.js). Unset until the first activation after
+  // 0.55.
+  googleLink: Number,
   active: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
+  // The day (UTC midnight) each source last used the account, to find
+  // accounts no longer in use; written by services/last-seen.js only.
+  // Accounts not seen since this was added have no lastSeen.
+  lastSeen: {
+    alexa: Date,
+    google: Date,
+    nodeRed: Date,
+    portal: Date,
+  },
 });
 
 var options = {

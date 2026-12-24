@@ -13,6 +13,7 @@ var passport = require('passport');
 // var LocalStrategy = require('passport-local').Strategy;
 // var PassportOAuthBearer = require('passport-http-bearer');
 var oauthServer = require('../services/oauth');
+var withCallback = require('../services/with-callback');
 var url = require('url');
 var logger = require('../loaders/logger');
 const isLocalPath = require('../services/web-utils').isLocalPath;
@@ -56,8 +57,8 @@ router.get(
     if (typeof applicationID == 'string') {
       applicationID = parseInt(applicationID);
     }
-    oauthModels.Application.findOne(
-      { oauth_id: applicationID },
+    withCallback(
+      oauthModels.Application.findOne({ oauth_id: applicationID }),
       function (error, application) {
         if (application) {
           logger.log(
@@ -191,8 +192,11 @@ router.post(
     var appID = req.body['client_id'];
     var appSecret = req.body['client_secret'];
 
-    oauthModels.Application.findOne(
-      { oauth_id: appID, oauth_secret: appSecret },
+    withCallback(
+      oauthModels.Application.findOne({
+        oauth_id: appID,
+        oauth_secret: appSecret,
+      }),
       function (error, application) {
         if (application) {
           req.appl = application;

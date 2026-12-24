@@ -51,6 +51,39 @@ const removeUserServices = async (username, applicationName) => {
     );
   }
 };
+// The OAuth application Google links with (its redirect domain)
+const GOOGLE_REDIRECT_DOMAIN = 'oauth-redirect.googleusercontent.com';
+const isGoogleApplication = (application) =>
+  Boolean(
+    application &&
+    Array.isArray(application.domains) &&
+    application.domains.includes(GOOGLE_REDIRECT_DOMAIN)
+  );
+// Activate Google for the account (filter: { _id } or { username }) and,
+// in the same write, start a new link generation (Account.googleLink): a
+// Home Graph 404 for a request sent before then no longer removes it
+const activateGoogleAsync = (filter) =>
+  Account.updateOne(filter, {
+    $addToSet: { activeServices: 'Google' },
+    $inc: { googleLink: 1 },
+  });
+/**
+ * Google told us the account is not linked (a Home Graph 404): remove
+ * Google, in one write, only if the account's link generation is still
+ * googleLink, read before the request was sent (undefined: none yet). A
+ * link since then keeps it. filter: { _id } or { username }. Resolves
+ * whether Google was removed (false also when it was not listed).
+ */
+const removeGoogleIfSameLinkAsync = async (filter, googleLink) => {
+  const result = await Account.updateOne(
+    Object.assign({}, filter, {
+      googleLink: googleLink === undefined ? null : googleLink,
+      activeServices: 'Google',
+    }),
+    { $pull: { activeServices: 'Google' } }
+  );
+  return result.modifiedCount === 1;
+};
 // Create a new MQTT ACL object for mosquitto-go-auth plugin
 const createACL = async (pattern) => {
   try {
@@ -172,6 +205,10 @@ const setupServiceAccount = async (username, password) => {
 module.exports = {
   updateUserServices,
   removeUserServices,
+  GOOGLE_REDIRECT_DOMAIN,
+  isGoogleApplication,
+  activateGoogleAsync,
+  removeGoogleIfSameLinkAsync,
   createACL,
   setupServiceAccount,
 };

@@ -1,0 +1,361 @@
+<%- include('../fragments/header'); -%>
+<%
+  const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+  const pct = (n, total) => total ? (Math.round((1000 * n) / total) / 10).toLocaleString('en-GB') + '%' : '0%';
+  const SEEN_LABELS = { today: 'Today', week: '1 to 7 days ago', month: '8 to 30 days ago', quarter: '31 to 90 days ago', older: 'More than 90 days ago', never: 'Never' };
+  const SOURCE_LABELS = { any: 'Any', alexa: 'Alexa', google: 'Google', nodeRed: 'Node-RED', portal: 'Portal' };
+  const PLATFORM_LABELS = { alexa: 'Alexa', google: 'Google' };
+  const OUTCOME_LABELS = { success: 'Acknowledged by Node-RED', nodeRedError: 'Node-RED reported an error', timeout: 'No answer within 2 s', late: 'Answered after Alexa stopped waiting', bridgeOffline: 'Node-RED offline', invalidValue: 'Value outside the device limits', challenge: 'PIN or confirmation requested', failed: 'Failed in the service' };
+  const OUTCOME_TONES = { success: 1, nodeRedError: 3, timeout: 2, late: 2, bridgeOffline: 5, invalidValue: 4, challenge: 0, failed: 6 };
+  const LATENCY_LABELS = { lt250: 'Under 250 ms', lt500: '250 to 500 ms', lt1000: '500 ms to 1 s', lt1500: '1 to 1.5 s', lt2000: '1.5 to 2 s (too late for Alexa)', over2000: '2 s or more (too late)', timeout: 'No answer within 2 s' };
+  const NOTIFY_LABELS = { sent: 'Accepted', failed: 'Failed', skipped: 'Skipped (platform not linked)' };
+  const a = stats.accounts, d = stats.devices, u = stats.usage, nr = stats.nodeRed;
+  const maxOf = (rows, key) => Math.max(0, ...rows.map((r) => Number(r[key]) || 0));
+  const seenNever = a.seen.any.never === a.total;
+  const approx = (q) => !q ? 'none yet' : q.over ? 'over ' + (q.over / 1000) + ' s' : '~' + fmt(q.ms) + ' ms';
+-%>
+<style>
+  .stat-chart { vertical-align: middle; }
+  .stat-wide .stat-chart { width: 100%; height: auto; }
+  .stat-chart .stat-track { fill: rgba(108, 117, 125, 0.15); }
+  .stat-chart .stat-fill, .stat-chart .stat-tone-0 { fill: #0d6efd; }
+  .stat-chart .stat-tone-1 { fill: #20c997; }
+  .stat-chart .stat-tone-2 { fill: #fd7e14; }
+  .stat-chart .stat-tone-3 { fill: #dc3545; }
+  .stat-chart .stat-tone-4 { fill: #6f42c1; }
+  .stat-chart .stat-tone-5 { fill: #adb5bd; }
+  .stat-chart .stat-tone-6 { fill: #0dcaf0; }
+  .stat-chart .stat-axis { stroke: rgba(108, 117, 125, 0.5); stroke-width: 1; }
+  .stat-key { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.3em; vertical-align: baseline; }
+  .stat-key-0 { background: #0d6efd; } .stat-key-1 { background: #20c997; } .stat-key-2 { background: #fd7e14; }
+  .stat-key-3 { background: #dc3545; } .stat-key-4 { background: #6f42c1; } .stat-key-5 { background: #adb5bd; }
+  .stat-key-6 { background: #0dcaf0; }
+  .stat-figures { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+  .stat-figures li { border: 1px solid rgba(108, 117, 125, 0.3); border-radius: 0.375rem; padding: 0.5rem 0.9rem; min-width: 9rem; }
+  .stat-figures .stat-value { display: block; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-figures .stat-label { font-size: 0.85rem; color: #6c757d; }
+  .stat-table td.num, .stat-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat-table caption { caption-side: top; color: inherit; font-weight: 600; }
+  .stat-section { margin-top: 2.5rem; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0 2rem; }
+</style>
+<div class="container main-content" id="admin-stats">
+  <h1>Statistics</h1>
+  <p class="text-muted">
+    Counts only: no account or device is listed here (the users and devices pages list them). All days and months are UTC.
+    Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toISOString().slice(0, 16).replace('T', ' ') %> UTC</time>
+    in <%= fmt(stats.computeMs) %> ms<%= stats.fromCache ? ', from the 10 minute cache' : '' %>.
+    <a href="/admin/stats?refresh=1">Count again</a>
+  </p>
+  <nav aria-label="Sections">
+    <a href="#accounts">Accounts</a> &middot; <a href="#devices">Devices</a> &middot;
+    <a href="#node-red">Node-RED</a> &middot; <a href="#usage">Usage</a>
+  </nav>
+
+  <section class="stat-section" id="accounts" aria-labelledby="accounts-heading">
+    <h2 id="accounts-heading">Accounts</h2>
+    <ul class="stat-figures">
+      <li><span class="stat-value"><%= fmt(a.total) %></span><span class="stat-label">Accounts</span></li>
+      <li><span class="stat-value"><%= fmt(a.verified) %></span><span class="stat-label">Verified</span></li>
+      <li><span class="stat-value"><%= fmt(a.unverified) %></span><span class="stat-label">Not verified</span></li>
+      <li><span class="stat-value"><%= fmt(a.disabled) %></span><span class="stat-label">Disabled</span></li>
+    </ul>
+    <table class="table table-sm stat-table">
+      <caption>Active accounts (unique, enabled accounts)</caption>
+      <thead><tr><th scope="col">Window (UTC days)</th><th scope="col" class="num">Used</th><th scope="col" class="num">Node-RED connected</th><th scope="col" class="num">Connected, not used</th><th scope="col" class="num">Either</th></tr></thead>
+      <tbody>
+        <% [['day', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].forEach(function (row) { %>
+          <tr><th scope="row"><%= row[1] %></th><td class="num"><%= fmt(a.active.used[row[0]]) %></td><td class="num"><%= fmt(a.active.automatic[row[0]]) %></td><td class="num"><%= fmt(a.active.automaticOnly[row[0]]) %></td><td class="num"><%= fmt(a.active.any[row[0]]) %></td></tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div class="stat-grid">
+      <div>
+        <table class="table table-sm stat-table">
+          <caption>Linked to</caption>
+          <thead><tr><th scope="col">Platforms</th><th scope="col" class="num">Accounts</th><th scope="col" class="num">Share</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+          <tbody>
+            <% [['alexaOnly', 'Alexa only'], ['googleOnly', 'Google only'], ['both', 'Alexa and Google'], ['neither', 'Neither']].forEach(function (row) { %>
+              <tr><th scope="row"><%= row[1] %></th><td class="num"><%= fmt(a.linked[row[0]]) %></td><td class="num"><%= pct(a.linked[row[0]], a.total) %></td><td><%- charts.bar(a.linked[row[0]], a.total) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table class="table table-sm stat-table">
+          <caption>Last seen</caption>
+          <thead>
+            <tr><th scope="col">When</th>
+              <% Object.keys(SOURCE_LABELS).forEach(function (source) { %><th scope="col" class="num"><%= SOURCE_LABELS[source] %></th><% }); %>
+              <th scope="col"><span class="visually-hidden">Chart (any)</span></th></tr>
+          </thead>
+          <tbody>
+            <% Object.keys(SEEN_LABELS).forEach(function (bucket) { %>
+              <tr><th scope="row"><%= SEEN_LABELS[bucket] %></th>
+                <% Object.keys(SOURCE_LABELS).forEach(function (source) { %><td class="num"><%= fmt(a.seen[source][bucket]) %></td><% }); %>
+                <td><%- charts.bar(a.seen.any[bucket], a.total, 100) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <% if (seenNever && a.total > 0) { %>
+          <p class="text-muted small">No last-seen dates are recorded yet, so every account counts as never seen.</p>
+        <% } %>
+      </div>
+    </div>
+    <table class="table table-sm stat-table">
+      <caption>Created per month (UTC)</caption>
+      <thead><tr><th scope="col">Month</th><th scope="col" class="num">Accounts</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+      <tbody>
+        <% const monthMax = maxOf(a.createdByMonth, 'count'); %>
+        <% a.createdByMonth.slice().reverse().forEach(function (row) { %>
+          <tr><th scope="row"><%= row.month %></th><td class="num"><%= fmt(row.count) %></td><td><%- charts.bar(row.count, monthMax, 240) %></td></tr>
+        <% }); %>
+        <tr><th scope="row">Earlier</th><td class="num"><%= fmt(a.createdEarlier) %></td><td></td></tr>
+        <tr><th scope="row">No creation date</th><td class="num"><%= fmt(a.createdUnknown) %></td><td></td></tr>
+      </tbody>
+    </table>
+    <details class="small text-muted mb-3">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Accounts: every account except the superuser. No account carries a test flag, so none is left out as a test account. Verified: the email address was confirmed. Disabled: switched off on the users page.</li>
+        <li>Active accounts count each account once, from the day it was last seen per source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out. Today: seen on the current UTC day. Last 7 and 30 days: seen on that many UTC days, today included.</li>
+        <li>Used: someone used the account. Alexa called the service (discovery, state, a command, account linking), Google called it (SYNC, QUERY, EXECUTE, unlink, or a Request Sync after the owner changed devices), or someone signed in to the portal. Node-RED connected: automatic traffic only (state and response messages, presence, the add-in's editor). Connected, not used: Node-RED was seen in the window but nobody used the account. Used slightly overcounts: it also includes the SYNC call Google makes after the service's own Request Sync when Node-RED changes devices through the devices API, and Alexa asking for a device's state (ReportState), which the Alexa app can do when someone only opens it.</li>
+        <li>Last seen: the latest day per source; Any is the latest of the four. Accounts with no date for a source count as Never for it.</li>
+        <li>Linked to: the platforms the account has used since linking (<code>activeServices</code>). Created per month: from the account's creation date.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="stat-section" id="devices" aria-labelledby="devices-heading">
+    <h2 id="devices-heading">Devices</h2>
+    <ul class="stat-figures">
+      <li><span class="stat-value"><%= fmt(d.total) %></span><span class="stat-label">Devices</span></li>
+      <li><span class="stat-value"><%= fmt(d.accountsWithDevices) %></span><span class="stat-label">Accounts with devices</span></li>
+      <li><span class="stat-value"><%= fmt(d.reportState.on) %></span><span class="stat-label">Report state on</span></li>
+      <li><span class="stat-value"><%= fmt(d.reportState.off) %></span><span class="stat-label">Report state off</span></li>
+      <li><span class="stat-value"><%= fmt(d.withProblems) %></span><span class="stat-label">With a problem</span></li>
+      <li><span class="stat-value"><%= fmt(d.leftOutOfDiscovery.total) %></span><span class="stat-label">Left out of Alexa discovery</span></li>
+    </ul>
+    <div class="stat-grid">
+      <div>
+        <table class="table table-sm stat-table">
+          <caption>Devices per account (accounts with devices)</caption>
+          <tbody>
+            <tr><th scope="row">Median</th><td class="num"><%= fmt(d.perAccount.median) %></td></tr>
+            <tr><th scope="row">90th percentile</th><td class="num"><%= fmt(d.perAccount.p90) %></td></tr>
+            <tr><th scope="row">Most</th><td class="num"><%= fmt(d.perAccount.max) %></td></tr>
+            <% Object.keys(d.perAccount.over).forEach(function (threshold) { %>
+              <tr><th scope="row">Accounts with more than <%= threshold %></th><td class="num"><%= fmt(d.perAccount.over[threshold]) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <table class="table table-sm stat-table">
+          <caption>Alexa discovery</caption>
+          <tbody>
+            <tr><th scope="row">Sent</th><td class="num"><%= fmt(d.sentToAlexa.devices) %></td></tr>
+            <tr><th scope="row">Sent with defaults applied</th><td class="num"><%= fmt(d.sentToAlexa.withDefaults) %></td></tr>
+            <% d.sentToAlexa.defaults.forEach(function (row) { %>
+              <tr><th scope="row" class="ps-4">Default for <code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
+            <% }); %>
+            <tr><th scope="row">Left out: invalid even with defaults</th><td class="num"><%= fmt(d.leftOutOfDiscovery.invalid) %></td></tr>
+            <% d.leftOutOfDiscovery.reasons.forEach(function (row) { %>
+              <tr><th scope="row" class="ps-4"><code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
+            <% }); %>
+            <tr><th scope="row">Accounts with invalid devices</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsWithInvalid) %></td></tr>
+            <tr><th scope="row">Left out: over the 300 device limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.overLimit) %></td></tr>
+            <tr><th scope="row">Accounts over the limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsOverLimit) %></td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm stat-table">
+          <caption>Devices with problems, by rule</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col" class="num">Devices</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+          <tbody>
+            <% const problemMax = maxOf(d.problems, 'count'); %>
+            <% d.problems.forEach(function (row) { %>
+              <tr><th scope="row"><code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td><td><%- charts.bar(row.count, problemMax, 120) %></td></tr>
+            <% }); %>
+            <% if (d.problems.length === 0) { %><tr><td colspan="3">None</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table class="table table-sm stat-table">
+          <caption>By display category</caption>
+          <thead><tr><th scope="col">Category</th><th scope="col" class="num">Devices</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+          <tbody>
+            <% const categoryMax = maxOf(d.categories, 'count'); %>
+            <% d.categories.forEach(function (row) { %>
+              <tr><th scope="row"><%= row.name %></th><td class="num"><%= fmt(row.count) %></td><td><%- charts.bar(row.count, categoryMax, 120) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <table class="table table-sm stat-table">
+          <caption>By capability</caption>
+          <thead><tr><th scope="col">Capability</th><th scope="col" class="num">Devices</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+          <tbody>
+            <% const capabilityMax = maxOf(d.capabilities, 'count'); %>
+            <% d.capabilities.forEach(function (row) { %>
+              <tr><th scope="row"><%= row.name %></th><td class="num"><%= fmt(row.count) %></td><td><%- charts.bar(row.count, capabilityMax, 120) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <details class="small text-muted mb-3">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Every stored device, counted in one pass. Per account figures cover accounts with at least one device; the 90th percentile uses the nearest rank.</li>
+        <li>Categories and capabilities count each device once per value. Values outside Amazon's published lists count as (other), so text typed by a user never shows here.</li>
+        <li>Problems: devices that break each rule in <code>device-rules.js</code>, the checks run when a device is saved. A device with several problems counts once per rule and once in the total.</li>
+        <li>Alexa discovery: each account's devices as discovery chooses them (<code>alexa-inventory.js</code>, the same function discovery, change notifications and the resend script use), for every account with devices, linked to Alexa or not. Devices are taken in endpointId order. Stored data Amazon's schema would reject is replaced by a safe default where one exists (a default or shortened description, the OTHER category, no cookie): those devices are sent, counted once in Sent with defaults applied and once per default. Invalid even with defaults: devices still left out (no usable name), once in the total and once per rule. Over the limit: devices that could be sent, past the first 300 of their account.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="stat-section" id="node-red" aria-labelledby="node-red-heading">
+    <h2 id="node-red-heading">Node-RED</h2>
+    <% if (!nr || !nr.presenceAvailable) { %>
+      <p>Connected clients are not counted yet: the web app does not subscribe to Node-RED presence messages (add-in 0.5 and later).</p>
+    <% } else { %>
+      <ul class="stat-figures">
+        <li><span class="stat-value"><%= fmt(nr.clientsOnline) %></span><span class="stat-label">Clients connected now</span></li>
+        <li><span class="stat-value"><%= fmt(nr.accountsOnline) %></span><span class="stat-label">Accounts connected now</span></li>
+      </ul>
+      <table class="table table-sm stat-table">
+        <caption>Add-in versions connected now</caption>
+        <thead><tr><th scope="col">Version</th><th scope="col" class="num">Clients</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+        <tbody>
+          <% const versionMax = maxOf(nr.versions, 'clients'); %>
+          <% nr.versions.forEach(function (row) { %>
+            <tr><th scope="row"><%= row.version %></th><td class="num"><%= fmt(row.clients) %></td><td><%- charts.bar(row.clients, versionMax, 120) %></td></tr>
+          <% }); %>
+          <% if (nr.versions.length === 0) { %><tr><td colspan="3">None connected</td></tr><% } %>
+        </tbody>
+      </table>
+    <% } %>
+    <% if (nr) { %>
+      <table class="table table-sm stat-table">
+        <caption>Since this web app started, last 24 hours</caption>
+        <tbody>
+          <tr><th scope="row">Accounts whose Node-RED answered or reported state</th><td class="num"><%= fmt(nr.activeAccounts24h) %></td></tr>
+          <tr><th scope="row">Of those, without presence (add-in before 0.5, no version)</th><td class="num"><%= fmt(nr.withoutPresence24h) %></td></tr>
+        </tbody>
+      </table>
+    <% } %>
+    <details class="small text-muted mb-3">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Connected now: add-in clients whose retained presence message on <code>presence/&lt;account&gt;/&lt;client&gt;</code> says online (add-in 0.5 and later). The version comes from the message, otherwise from the client ID (<code>nrash-&lt;version&gt;-…</code>). Counted live from this web process's memory, not cached.</li>
+        <li>Without presence: accounts whose Node-RED answered a command or reported state in the last 24 hours, since this process started, and sent no presence message. These are add-ins before 0.5, which have no version to report.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="stat-section" id="usage" aria-labelledby="usage-heading">
+    <h2 id="usage-heading">Usage, last 30 days</h2>
+    <p class="text-muted small">From anonymous daily totals, written once a minute. Google commands count once per device. Days with totals: <%= fmt(u.daysWithData) %> of 30.</p>
+    <ul class="stat-figures">
+      <li><span class="stat-value"><%= fmt(u.commands.alexa) %></span><span class="stat-label"><span class="stat-key stat-key-0" aria-hidden="true"></span>Alexa commands</span></li>
+      <li><span class="stat-value"><%= fmt(u.commands.google) %></span><span class="stat-label"><span class="stat-key stat-key-1" aria-hidden="true"></span>Google commands</span></li>
+      <li><span class="stat-value"><%= fmt(u.stateReports) %></span><span class="stat-label">State reports received</span></li>
+    </ul>
+    <figure>
+      <div class="stat-wide"><%- charts.columns(u.days.map(function (row) { return { values: [row.alexa, row.google] }; }), 900, 140) %></div>
+      <figcaption class="small text-muted">Commands per day (UTC), <%= u.days[0].day %> to <%= u.days[u.days.length - 1].day %>: Alexa <span class="stat-key stat-key-0" aria-hidden="true"></span> and Google <span class="stat-key stat-key-1" aria-hidden="true"></span>. Figures in the table below.</figcaption>
+    </figure>
+    <details>
+      <summary>Commands per day</summary>
+      <table class="table table-sm stat-table">
+        <caption>Commands per day (UTC)</caption>
+        <thead><tr><th scope="col">Day</th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
+        <tbody>
+          <% u.days.slice().reverse().forEach(function (row) { %>
+            <tr><th scope="row"><%= row.day %></th><td class="num"><%= fmt(row.alexa) %></td><td class="num"><%= fmt(row.google) %></td></tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </details>
+    <table class="table table-sm stat-table">
+      <caption>Top directives and commands</caption>
+      <thead><tr><th scope="col">Platform</th><th scope="col">Directive or command</th><th scope="col" class="num">Count</th><th scope="col" class="num">Acknowledged</th><th scope="col"><span class="visually-hidden">Chart</span></th></tr></thead>
+      <tbody>
+        <% const topMax = maxOf(u.top, 'count'); %>
+        <% u.top.forEach(function (row) { %>
+          <tr><td><%= PLATFORM_LABELS[row.platform] %></td><th scope="row"><code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td><td class="num"><%= pct(row.acknowledged, row.count) %></td><td><%- charts.bar(row.count, topMax, 100) %></td></tr>
+        <% }); %>
+        <% if (u.top.length === 0) { %><tr><td colspan="5">No commands counted yet</td></tr><% } %>
+      </tbody>
+    </table>
+    <div class="stat-grid">
+      <% Object.keys(PLATFORM_LABELS).forEach(function (platform) { %>
+        <div>
+          <% const outcomes = u.outcomes[platform]; const outcomeTotal = Object.values(outcomes).reduce(function (s, n) { return s + n; }, 0); %>
+          <table class="table table-sm stat-table">
+            <caption><%= PLATFORM_LABELS[platform] %> command outcomes</caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col" class="num">Commands</th><th scope="col" class="num">Share</th></tr></thead>
+            <tbody>
+              <% Object.keys(OUTCOME_LABELS).forEach(function (key) { %>
+                <tr><th scope="row"><span class="stat-key stat-key-<%= OUTCOME_TONES[key] %>" aria-hidden="true"></span><%= OUTCOME_LABELS[key] %></th><td class="num"><%= fmt(outcomes[key]) %></td><td class="num"><%= pct(outcomes[key], outcomeTotal) %></td></tr>
+              <% }); %>
+            </tbody>
+          </table>
+          <p><%- charts.stack(Object.keys(OUTCOME_LABELS).map(function (key) { return { value: outcomes[key], tone: OUTCOME_TONES[key] }; })) %></p>
+        </div>
+      <% }); %>
+    </div>
+    <table class="table table-sm stat-table">
+      <caption>Time to Node-RED's acknowledgement, as seen by the web app</caption>
+      <thead><tr><th scope="col">Time</th>
+        <% Object.keys(PLATFORM_LABELS).forEach(function (platform) { %><th scope="col" class="num"><%= PLATFORM_LABELS[platform] %></th><th scope="col"><span class="visually-hidden"><%= PLATFORM_LABELS[platform] %> chart</span></th><% }); %>
+      </tr></thead>
+      <tbody>
+        <% const latencyMax = Math.max(0, ...Object.keys(PLATFORM_LABELS).map(function (p) { return Math.max(0, ...Object.values(u.latency[p])); })); %>
+        <% Object.keys(LATENCY_LABELS).forEach(function (key) { %>
+          <tr><th scope="row"><%= LATENCY_LABELS[key] %></th>
+            <% Object.keys(PLATFORM_LABELS).forEach(function (platform) { %><td class="num"><%= fmt(u.latency[platform][key]) %></td><td><%- charts.bar(u.latency[platform][key], latencyMax, 120) %></td><% }); %>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <table class="table table-sm stat-table">
+      <caption>Acknowledgement time percentiles (approximate, from the buckets; every command sent, timeouts included)</caption>
+      <thead><tr><th scope="col">Percentile</th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
+      <tbody>
+        <% ['p50', 'p95', 'p99'].forEach(function (p) { %>
+          <tr><th scope="row"><%= p %></th><td class="num"><%= approx(u.latencyApprox.alexa[p]) %></td><td class="num"><%= approx(u.latencyApprox.google[p]) %></td></tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div class="stat-grid">
+      <table class="table table-sm stat-table">
+        <caption>Discovery (Alexa) and SYNC (Google)</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Requests</th><td class="num"><%= fmt(u.discovery.alexa.calls) %></td><td class="num"><%= fmt(u.discovery.google.calls) %></td></tr>
+          <tr><th scope="row">Devices sent</th><td class="num"><%= fmt(u.discovery.alexa.devices) %></td><td class="num"><%= fmt(u.discovery.google.devices) %></td></tr>
+          <tr><th scope="row">Devices left out</th><td class="num"><%= fmt(u.discovery.alexa.leftOut) %></td><td class="num"><%= fmt(u.discovery.google.leftOut) %></td></tr>
+        </tbody>
+      </table>
+      <table class="table table-sm stat-table">
+        <caption>Device change notifications</caption>
+        <thead><tr><th scope="col">Outcome</th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
+        <tbody>
+          <% Object.keys(NOTIFY_LABELS).forEach(function (key) { %>
+            <tr><th scope="row"><%= NOTIFY_LABELS[key] %></th><td class="num"><%= fmt(u.notifications.alexa[key]) %></td><td class="num"><%= fmt(u.notifications.google[key]) %></td></tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <details class="small text-muted mb-3">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>From the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process counts in memory and adds its counts once a minute, so the current minute is not shown yet and a crash can lose up to one minute.</li>
+        <li>Not counted: the superuser and disabled accounts. A retry of the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once per device.</li>
+        <li>Outcome: Acknowledged means Node-RED confirmed it. Node-RED error means Node-RED answered that it failed. No answer within 2 s is a timeout. Answered after Alexa stopped waiting: Node-RED acknowledged an Alexa command after <%= fmt(u.deadlines.alexa / 1000) %> s, when the Lambda had already answered that the device is not responding, so it is not counted as acknowledged. Google waits up to <%= fmt(u.deadlines.google / 1000) %> s. Value outside the device limits and PIN requested mean the command was refused before it was sent. Failed in the service covers an unknown device or an internal error. Node-RED offline means the command was answered at once, without sending it, because the account's Node-RED reported that it is offline (add-in 0.5 and later).</li>
+        <li>Acknowledgement time: from the web app publishing the command to it receiving Node-RED's answer, in fixed buckets. It is what the web app sees, not the time the person waits: the hop from Alexa or Google through the Lambda is not included. The percentiles are approximate: they are interpolated within a bucket, as Prometheus does, so they show which bucket a value is in, not the exact time. They cover every command sent, timeouts included; anything past the platform's wait (Alexa <%= fmt(u.deadlines.alexa / 1000) %> s, Google <%= fmt(u.deadlines.google / 1000) %> s) shows as "over".</li>
+        <li>Discovery: Alexa discovery and Google SYNC requests, the devices sent, and the devices left out. Notifications: device change reports sent to Alexa and Request Sync calls to Google after a change. Skipped means the platform is not linked.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+<%- include('../fragments/footer'); -%>

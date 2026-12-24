@@ -10,7 +10,6 @@ const { createClient } = require('redis');
 // Note: Sessions use DB #1
 const client = createClient({
   url: `redis://${redisHost}:6379/1`,
-  legacyMode: true,
 });
 client.on('connect', function () {
   logger.log('info', '[Redis:Session] Connecting to Redis server...');
@@ -28,4 +27,11 @@ client.on('error', function (err) {
 
 client.connect().catch(console.error);
 
-module.exports = client;
+// The session store. connect-redis 11 is an ES module only, so it is loaded
+// with import().
+async function createStore() {
+  const { RedisStore } = await import('connect-redis');
+  return new RedisStore({ client });
+}
+
+module.exports = { client, createStore };

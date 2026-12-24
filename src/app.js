@@ -1,8 +1,8 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-var dotenv = require('dotenv').config();
-const session = require('express-session');
+// quiet: dotenv 17 and later print a line on every load
+var dotenv = require('dotenv').config({ quiet: true });
 var logger = require('./loaders/logger');
 const createApp = require('./server/create-app');
 ///////////////////////////////////////////////////////////////////////////
@@ -12,8 +12,9 @@ var db = require('./loaders/db'); // Load DB module, note connect happens later
 var mqtt = require('./loaders/mqtt'); // Load MQTT client and connect
 var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
-const redisSessionClient = require('./loaders/redis-sessions'); // Load Limiter Session connection
-let RedisStore = require('connect-redis')(session);
+const usage = require('./services/usage'); // Anonymous daily totals
+const nodeRedClients = require('./services/node-red-clients');
+const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
 ///////////////////////////////////////////////////////////////////////////
@@ -101,13 +102,9 @@ if (
     '[Core] No MAIL_SERVER/ MAIL_USER/ MAIL_PASSWORD environment variable supplied. System generated emails will generate errors'
   );
 }
-// Warn on SYNC_API not being specified/ request SYNC will be disabled
-if (!process.env.HOMEGRAPH_APIKEY) {
-  logger.log(
-    'warn',
-    '[Core] No HOMEGRAPH_APIKEY environment variable supplied. New devices, removal or device changes will not show in users Google Home App without this'
-  );
-}
+// Warn once when Alexa events cannot be sent (no Login with Amazon
+// credentials); Alexa linking still succeeds
+require('./services/alexa-gateway').warnIfNotConfigured();
 ///////////////////////////////////////////////////////////////////////////
 // Passport Configuration
 ///////////////////////////////////////////////////////////////////////////
@@ -129,6 +126,18 @@ const createServer = async () => {
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);
+    // Collapse duplicate Alexa token documents to one per account, before
+    // the app takes requests. If it still fails after a few tries (logged,
+    // see alexa-gateway.js), stop: the container restarts rather than run
+    // with duplicates
+    try {
+      await require('./services/alexa-gateway').tidyOnStartAsync();
+    } catch (e) {
+      process.exit(1);
+    }
+    // Retention index for the anonymous daily usage totals (400 days);
+    // never fails start-up
+    usage.ensureIndexAsync();
     // Create MQTT ACLs
     let arrayACLs = [
       'command/%u/#',
@@ -145,7 +154,7 @@ const createServer = async () => {
     if (errACLs == true) process.exit(1);
     // Create Express instance
     const app = createApp({
-      sessionStore: new RedisStore({ client: redisSessionClient }),
+      sessionStore: await redisSessions.createStore(),
       cookieSecret: cookieSecret,
     });
 
@@ -180,5 +189,30 @@ const createServer = async () => {
     );
   }
 };
+
+///////////////////////////////////////////////////////////////////////////
+// Statistics: anonymous daily totals and Node-RED client counts
+///////////////////////////////////////////////////////////////////////////
+nodeRedClients.attach(mqtt.mqttClient);
+usage.start();
+
+///////////////////////////////////////////////////////////////////////////
+// Shutdown
+///////////////////////////////////////////////////////////////////////////
+// Send pending device change notifications and write the day's pending
+// totals before the process ends (at most 5 s; docker stop waits 10 s).
+// Not under the test runner, whose own exit code must stand.
+require('./loaders/shutdown').onSignals({
+  signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
+  tasks: [
+    // Then write what the sends added to the totals
+    () =>
+      require('./services/notify')
+        .drainAsync()
+        .then(() => usage.flushAsync()),
+    () => usage.stopAsync(),
+  ],
+  budgetMs: 5000,
+});
 
 createServer();

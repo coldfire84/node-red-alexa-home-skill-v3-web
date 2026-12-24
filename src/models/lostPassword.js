@@ -1,5 +1,5 @@
 var uid = require('uid2');
-var mongoose = require('mongoose');
+var mongoose = require('./mongoose');
 var Schema = mongoose.Schema;
 
 var LostPassword = new Schema({

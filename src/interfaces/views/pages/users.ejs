@@ -9,7 +9,7 @@
 				  <th scope="col">SU</th>
 				  <th scope="col">Email Address</th>
 				  <th scope="col">Verified</th>
-				  <th scope="col">Last Logon</th>
+				  <th scope="col">Last Seen</th>
 				  <th scope="col">Ctry.</th>
 				  <th scope="col">Region</th>
 				  <th scope="col">Devices</th>
@@ -26,7 +26,7 @@
 						<td><%= account.superuser %></td>
 						<td><%= account.email %></td>
 						<td><%= account.isVerified %></td>
-						<td><%= account.last %></td>
+						<td title="<%= account.lastSeenTitle %>"><%= account.lastSeenText %></td>
 						<td><%= account.country %></td>
 						<td><%= account.region %></td>
 						<td><%= account.countDevices %></td>
@@ -232,7 +232,6 @@
 	var users = {};
 	<%- safeJson(users) %>.forEach(function(user){
 			//console.log("user: " + JSON.stringify(user));
-			var lastLogin = (user.last || 'Not Set');
 			var objUser = {
 				"_id": user._id,
 				"superuser": user.superuser,
@@ -241,7 +240,7 @@
 				"country": user.country,
 				"region": user.region,
 				"countDevices": user.countDevices,
-				"lastLogin": lastLogin
+				"lastSeen": user.lastSeenText
 			};
 			//console.log("Constructed user: " + JSON.stringify(objUser));
 			users[objUser._id] = objUser; // Users now contained under _id element

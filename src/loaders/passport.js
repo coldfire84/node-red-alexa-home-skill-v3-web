@@ -8,6 +8,7 @@ var PassportOAuthBearer = require('passport-http-bearer');
 var logger = require('./logger');
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
+var withCallback = require('../services/with-callback');
 
 // Configure Passport Local Strategy, checking that account is enabled, with user feedback on account disabled
 const authenticate = Account.authenticate();
@@ -69,15 +70,13 @@ passport.use(
 // Create OAuth Bearer Strategy, checking that account is enabled
 passport.use(
   new PassportOAuthBearer(function (token, done) {
-    oauthModels.AccessToken.findOne({ token: token })
-      .populate('user')
-      .populate('grant')
-      .exec(function (error, token) {
+    withCallback(
+      oauthModels.AccessToken.findOne({ token: token })
+        .populate('user')
+        .populate('grant')
+        .exec(),
+      function (error, token) {
         if (!error && token) {
-          logger.log(
-            'debug',
-            '[OAuth] Returned OAuth Token: ' + token._id
-          );
           // Check token is active, has a grant, grant is active, has use and user is active
           if (
             token.active &&
@@ -99,8 +98,7 @@ passport.use(
           else if (!token.active) {
             logger.log(
               'warn',
-              '[OAuth] OAuth Token failure, token not active: ' +
-                token._id
+              '[OAuth] OAuth Token failure, token not active: ' + token._id
             );
             done(null, false);
           }
@@ -108,8 +106,7 @@ passport.use(
           else if (!token.grant) {
             logger.log(
               'warn',
-              '[OAuth] OAuth Token failure, missing grant token: ' +
-                token._id
+              '[OAuth] OAuth Token failure, missing grant token: ' + token._id
             );
             done(null, false);
           }
@@ -158,7 +155,8 @@ passport.use(
           );
           done(error);
         }
-      });
+      }
+    );
   })
 );
 passport.serializeUser(Account.serializeUser());

@@ -115,7 +115,10 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test('accounts that already share an email can still save their details', async () => {
     const shared = 'shared-' + Date.now() + '@example.test';
     const first = await fixtures.createUser({ email: shared });
-    await fixtures.createUser({ email: shared });
+    // Written directly: registration refuses an email that is already in use,
+    // but older accounts can share one
+    const second = await fixtures.createUser();
+    await Account.updateOne({ _id: second._id }, { $set: { email: shared } });
     const firstAgent = await fixtures.login(app, first);
     const res = await firstAgent
       .post('/account/' + first._id)

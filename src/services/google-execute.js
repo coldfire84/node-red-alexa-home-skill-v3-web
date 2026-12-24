@@ -1,0 +1,394 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Google EXECUTE: one request, one answer
+///////////////////////////////////////////////////////////////////////////
+// "A single EXECUTE intent can target multiple devices with multiple
+// commands" (developers.home.google.com/cloud-to-cloud/intents/execute).
+// A request is handled in three steps:
+//   1. plan: every device and every execution is checked (the device exists,
+//      validateCommandAsync's limits and PIN challenge) before anything is
+//      sent. A device that fails a check is not sent anything and gets its
+//      own ERROR result.
+//   2. dispatch: one MQTT message per device per execution, in the format
+//      Node-RED add-ins have always read: {requestId, id, execution: {
+//      devices: [this device], execution: [one execution]}}. Add-ins 0.4.x
+//      and the new add-in's legacy adapter read only execution[0], and 0.4.x
+//      takes the device from execution.devices[0], so each message carries
+//      one device and one execution. Its requestId is an id made for that
+//      message (command-tracker.js), not Google's: add-ins echo it unchanged
+//      as the messageId of their acknowledgement, so every execution is
+//      acknowledged on its own.
+//   3. answer: once every device sent something has a result, or the time
+//      limit passes, Google gets exactly one HTTP 200 answer with a result
+//      per device:
+//        SUCCESS, with states: online and the states its executions set,
+//          once Node-RED has acknowledged every one of its executions
+//        ERROR transientError: Node-RED answered that one failed, the
+//          message could not be published, or no acknowledgement came in
+//          time. Google's error list has no code for a timeout; it gives
+//          transientError for "a connection to a device or service being
+//          dropped", and keeps deviceOffline for a device that "isn't
+//          available right now", which only presence can tell
+//          (developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
+//        ERROR deviceNotFound, valueOutOfRange or challengeNeeded (with
+//          challengeNeeded.type): refused by the checks, nothing sent
+//      Devices with the same result share one entry of payload.commands
+//      ("These may not be grouped the same way as in the request").
+//      A duplicate acknowledgement counts once; one after the time limit
+//      counts as none.
+// A device listed more than once in a command is sent its executions once.
+// A request that would send more than MAX_EXECUTIONS messages (devices ×
+// executions, over all its commands) is refused as malformed before any
+// check or message (routes/ghome.js).
+// Waiting executions are entries of mqtt.js's command tracker, platform
+// 'google' (source 'Google', as before), so mqtt.js passes Node-RED's
+// answers and its timer here.
+const logger = require('../loaders/logger');
+const { newMessageId } = require('./command-tracker');
+
+// Node-RED's acknowledgement time limit, in milliseconds
+const TIME_LIMIT_MS = 2000;
+// Messages one EXECUTE may send (one per device per execution)
+const MAX_EXECUTIONS = 500;
+
+/** Each command's devices, without repeats (first one kept). */
+const uniqueDevices = (command) => {
+  const seen = new Set();
+  return command.devices.filter((target) => {
+    const id = String(target.id);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+};
+
+/** The number of messages commands would send (devices × executions). */
+const executionCount = (commands) =>
+  commands.reduce(
+    (total, command) =>
+      total + uniqueDevices(command).length * command.execution.length,
+    0
+  );
+const { statesAfterCommand } = require('./func-ghome');
+
+/**
+ * The result for a device whose check failed: Google's error for one
+ * device, without its ids. validateCommandAsync answers either a whole
+ * response for one device (challengeNeeded, kept as it is) or a
+ * request-level errorCode (valueOutOfRange), given here to the device.
+ */
+function refusal(response) {
+  const payload = response && response.payload;
+  const own =
+    payload && Array.isArray(payload.commands)
+      ? payload.commands[0]
+      : undefined;
+  if (own && typeof own.errorCode == 'string') {
+    const result = Object.assign({}, own);
+    delete result.ids;
+    return result;
+  }
+  if (payload && typeof payload.errorCode == 'string') {
+    return { status: 'ERROR', errorCode: payload.errorCode };
+  }
+  // The check itself failed (validateCommandAsync logged why)
+  return { status: 'ERROR', errorCode: 'transientError' };
+}
+
+/**
+ * Step 1. commands: the request's payload.commands; devices: the account's
+ * devices; validateAsync(command, commandDevice, dbDevice): as
+ * validateCommandAsync; syncDeviceAsync: buildSyncDeviceAsync. Returns one
+ * entry per device id, in request order: {id, sends: [{command, target,
+ * execution}], states} for a device to send to, {id, result} for one
+ * refused.
+ */
+async function planAsync({
+  commands,
+  devices,
+  validateAsync,
+  syncDeviceAsync,
+}) {
+  const plan = [];
+  const byId = new Map();
+  for (const command of commands) {
+    for (const target of uniqueDevices(command)) {
+      const id = String(target.id);
+      let entry = byId.get(id);
+      if (!entry) {
+        entry = {
+          id,
+          dbDevice: devices.find((d) => String(d.endpointId) == id),
+          sends: [],
+        };
+        byId.set(id, entry);
+        plan.push(entry);
+      }
+      if (entry.result) continue;
+      if (!entry.dbDevice) {
+        entry.result = { status: 'ERROR', errorCode: 'deviceNotFound' };
+        continue;
+      }
+      for (const execution of command.execution) {
+        // Checked one execution at a time: validateCommandAsync reads
+        // execution[0], and the challenge is part of each execution
+        const one = Object.assign({}, command, { execution: [execution] });
+        const validation = await validateAsync(one, target, entry.dbDevice);
+        if (!validation || validation.status == false) {
+          entry.result = refusal(validation && validation.response);
+          break;
+        }
+        entry.sends.push({ command, target, execution });
+      }
+    }
+  }
+  for (const entry of plan) {
+    if (entry.result) continue;
+    const syncDevice = await syncDeviceAsync(entry.dbDevice);
+    // The states after every execution, later ones last
+    entry.states = Object.assign(
+      { online: true },
+      ...entry.sends.map((send) =>
+        statesAfterCommand(send.execution, syncDevice)
+      )
+    );
+  }
+  return plan;
+}
+
+/** Step 3: the answer, when every device has a result; sent once. */
+function finishIfDone(tracker, request) {
+  if (request.answered) return;
+  if (request.plan.some((entry) => !entry.result)) return;
+  request.answered = true;
+  for (const waiting of request.waiting) tracker.remove(waiting);
+  clearTimeout(request.timer);
+  const groups = new Map();
+  for (const entry of request.plan) {
+    const same = JSON.stringify(entry.result);
+    if (!groups.has(same)) {
+      groups.set(same, Object.assign({ ids: [] }, entry.result));
+    }
+    groups.get(same).ids.push(entry.id);
+  }
+  const statuses = {};
+  for (const group of groups.values()) {
+    const name = group.errorCode || group.status;
+    statuses[name] = (statuses[name] || 0) + group.ids.length;
+  }
+  logger.log('verbose', '[GHome Exec API] EXECUTE answered', {
+    requestId: request.requestId,
+    devices: request.plan.length,
+    results: statuses,
+    timedOut: request.timedOut || 0,
+  });
+  try {
+    request.res.status(200).json({
+      requestId: request.requestId,
+      payload: { commands: Array.from(groups.values()) },
+    });
+  } catch (e) {
+    logger.log('warn', '[GHome Exec API] Could not send the answer', {
+      requestId: request.requestId,
+      error: e.message,
+    });
+  }
+}
+
+/**
+ * The device's result is known: count it once (settle, from dispatch's
+ * options: usage.settle with the device's first tracker entry, whose
+ * timestamp gives the time to the result).
+ */
+function settleDevice(request, entry, outcome) {
+  if (request.settle && entry.pending && entry.first) {
+    request.settle(entry.first, outcome);
+  }
+}
+
+/**
+ * A device failed: outcome 'nodeRedError' (Node-RED refused one of its
+ * executions), 'failed' (a message not published) or 'timeout'.
+ */
+function failDevice(tracker, request, entry, outcome) {
+  if (!entry.result) {
+    entry.result = { status: 'ERROR', errorCode: 'transientError' };
+    settleDevice(request, entry, outcome);
+  }
+  for (const waiting of entry.pending) tracker.remove(waiting);
+  entry.pending.clear();
+}
+
+/**
+ * Step 2. Tracks every execution to wait for, then publishes, and answers
+ * when every device has a result or after timeoutMs. publish(topic,
+ * message, callback) may throw or call back with an error: that device
+ * fails, the others go on, and there is still exactly one answer. Answers
+ * at once when nothing is sent (every device refused). entryFields(entry):
+ * more fields for a device's tracker entries (optional). settle(waiting,
+ * outcome): counts a device once when its result is known (optional).
+ */
+function dispatch(
+  plan,
+  {
+    requestId,
+    user,
+    res,
+    ongoingCommands: tracker,
+    publish,
+    entryFields,
+    settle,
+    timeoutMs = TIME_LIMIT_MS,
+    now = Date.now,
+  }
+) {
+  const timestamp = now();
+  const request = {
+    requestId,
+    res,
+    plan,
+    waiting: [],
+    answered: false,
+    deadline: timestamp + timeoutMs,
+    now,
+    settle,
+  };
+  const sending = plan.filter((entry) => !entry.result);
+  const messages = [];
+  for (const entry of sending) {
+    entry.pending = new Set();
+    entry.sends.forEach((send, index) => {
+      const waiting = tracker.add(
+        Object.assign(
+          {
+            platform: 'google',
+            source: 'Google',
+            user: user.username,
+            userId: user._id,
+            messageId: newMessageId(),
+            endpointId: entry.id,
+            requestId: requestId,
+            deviceId: entry.id,
+            execution: index,
+            timestamp: timestamp,
+            google: request,
+            device: entry,
+          },
+          entryFields ? entryFields(entry) : {}
+        )
+      );
+      entry.pending.add(waiting);
+      if (!entry.first) entry.first = waiting;
+      request.waiting.push(waiting);
+      messages.push({ entry, send, waiting });
+    });
+  }
+  // The time limit runs on its own; mqtt.js's timer is a fallback
+  if (sending.length > 0) {
+    request.timer = setTimeout(
+      () => expire(tracker, request, request.deadline),
+      timeoutMs
+    );
+    if (request.timer.unref) request.timer.unref();
+  }
+  let unpublished = 0;
+  for (const { entry, send, waiting } of messages) {
+    if (entry.result) continue; // an earlier message for it failed
+    const failed = () => {
+      unpublished += 1;
+      failDevice(tracker, request, entry, 'failed');
+      finishIfDone(tracker, request);
+    };
+    try {
+      publish(
+        'command/' + user.username + '/' + entry.id,
+        JSON.stringify({
+          requestId: waiting.messageId,
+          id: entry.id,
+          execution: Object.assign({}, send.command, {
+            devices: [send.target],
+            execution: [send.execution],
+          }),
+        }),
+        (err) => {
+          if (err && tracker.has(waiting)) failed();
+        }
+      );
+    } catch (e) {
+      failed();
+    }
+  }
+  if (unpublished > 0) {
+    logger.log('error', '[GHome Exec API] EXECUTE could not be published', {
+      requestId: requestId,
+      messages: unpublished,
+    });
+  }
+  logger.log('verbose', '[GHome Exec API] EXECUTE sent to Node-RED', {
+    requestId: requestId,
+    devices: sending.length,
+    messages: messages.length,
+    refused: plan.length - sending.length,
+    commands: Array.from(
+      new Set(
+        [].concat(
+          ...sending.map((entry) => entry.sends.map((s) => s.execution.command))
+        )
+      )
+    ),
+  });
+  finishIfDone(tracker, request);
+  return request;
+}
+
+/**
+ * Node-RED's acknowledgement of one execution (waiting: a tracker entry
+ * the MQTT handler matched). A duplicate finds its entry gone and counts
+ * once; one after the time limit counts as none.
+ */
+function acknowledge(tracker, waiting, success) {
+  const request = waiting && waiting.google;
+  if (!request || request.answered) return;
+  if (!tracker.remove(waiting)) return;
+  const entry = waiting.device;
+  if (request.now() > request.deadline) {
+    expire(tracker, request, request.now());
+    return;
+  }
+  if (!entry || entry.result || !entry.pending.delete(waiting)) return;
+  if (!success) {
+    failDevice(tracker, request, entry, 'nodeRedError');
+  } else if (entry.pending.size === 0) {
+    entry.result = { status: 'SUCCESS', states: entry.states };
+    settleDevice(request, entry, 'success');
+  }
+  finishIfDone(tracker, request);
+}
+
+/**
+ * At or after the time limit (the request's own timer, or mqtt.js's timer
+ * with a tracker entry's request): devices still waiting get
+ * transientError.
+ */
+function expire(tracker, request, at) {
+  if (!request || request.answered) return;
+  if ((at === undefined ? request.now() : at) < request.deadline) return;
+  for (const entry of request.plan) {
+    if (!entry.result) {
+      request.timedOut = (request.timedOut || 0) + 1;
+      failDevice(tracker, request, entry, 'timeout');
+    }
+  }
+  finishIfDone(tracker, request);
+}
+
+module.exports = {
+  planAsync,
+  dispatch,
+  acknowledge,
+  expire,
+  refusal,
+  executionCount,
+  TIME_LIMIT_MS,
+  MAX_EXECUTIONS,
+};

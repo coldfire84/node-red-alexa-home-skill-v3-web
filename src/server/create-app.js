@@ -11,12 +11,12 @@ const flash = require('connect-flash');
 const morgan = require('morgan');
 const helmet = require('helmet');
 const bodyParser = require('body-parser');
-const robots = require('express-robots-txt');
 const { SitemapStream, streamToPromise } = require('sitemap');
 const { createGzip } = require('zlib');
 const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
+const deviceRulesBrowser = require('../services/device-rules-browser');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -171,9 +171,20 @@ function createApp({ sessionStore, cookieSecret }) {
   );
   app.use(bodyParser.json());
   app.use(bodyParser.urlencoded({ extended: false }));
+  // body-parser 2 leaves req.body undefined when no parser read the request
+  // (no body, or another content type); the routes expect an object, as
+  // body-parser 1 always set
+  app.use(function (req, res, next) {
+    if (req.body === undefined) req.body = {};
+    next();
+  });
   app.use(passport.initialize());
   app.use(passport.session());
   // Configure static content
+  // The device rules the server applies, for the portal's device form
+  app.get(deviceRulesBrowser.PATH, (req, res) => {
+    res.type('application/javascript').send(deviceRulesBrowser.browserSource());
+  });
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
   app.use(
     '/static/octicons',
@@ -182,7 +193,8 @@ function createApp({ sessionStore, cookieSecret }) {
   ); // Octicons router
   app.use(
     '/static/vendor/jquery',
-    express.static(path.dirname(require.resolve('jquery/dist/jquery.min.js')))
+    // jQuery 4 exports only its entry points; they are in the same dist folder
+    express.static(path.dirname(require.resolve('jquery')))
   );
   app.use(
     '/static/vendor/darkmode-js',
@@ -190,15 +202,15 @@ function createApp({ sessionStore, cookieSecret }) {
       path.dirname(require.resolve('darkmode-js/lib/darkmode-js.min.js'))
     )
   );
-  // Setup robots.txt
-  app.use(
-    robots({
-      UserAgent: '*',
-      Allow: '/',
-      CrawlDelay: '5',
-      Sitemap: 'https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
-    })
-  );
+  // robots.txt: the same text the express-robots-txt package served
+  const robotsTxt = [
+    'User-agent: *',
+    'Crawl-delay: 5',
+    'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
+  ].join('\n');
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(robotsTxt);
+  });
   // Setup site map, based on example here: https://www.npmjs.com/package/sitemap#example-of-using-sitemapjs-with-express
   app.get('/sitemap.xml', sitemapHandler());
   ///////////////////////////////////////////////////////////////////////////
@@ -220,8 +232,13 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   // Error Handler
   app.use(function (err, req, res, next) {
+    // Already answered: Express ends the connection
+    if (res.headersSent) return next(err);
     if (err.status == 404) {
-      logger.log('warn', '[App] Not found: ' + err.status + ', path: ' + req.path);
+      logger.log(
+        'warn',
+        '[App] Not found: ' + err.status + ', path: ' + req.path
+      );
     } else {
       logger.log(
         'error',

@@ -2,152 +2,20 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 const axios = require('axios');
-const querystring = require('querystring');
-var Account = require('../models/account');
 var logger = require('../loaders/logger');
-const jwt = require('jsonwebtoken');
-const fs = require('fs');
-const util = require('util');
-const removeUserServices =
-  require('../services/func-services').removeUserServices;
-///////////////////////////////////////////////////////////////////////////
-// Variables
-///////////////////////////////////////////////////////////////////////////
-const ghomeJWT_file = 'ghomejwt.json';
-const readFile = util.promisify(fs.readFile);
-//var debug = (process.env.ALEXA_DEBUG || false);
-
-// Google JWT OAuth =========================
-var reportState = false;
-var keys; // variable used to store JWT for Out-of-Band State Reporting to Google Home Graph API
-
-const readFileAsync = async () => {
-  var data = await readFile(ghomeJWT_file, 'utf8');
-  return data;
-};
-
-readFileAsync()
-  .then((result) => {
-    // Read JSON file was successful, enable GHome HomeGraph state reporting
-    reportState = true;
-    keys = JSON.parse(result);
-  })
-  .catch((err) => {
-    logger.log(
-      'warn',
-      '[GHome API] Error reading GHome HomeGraph API JSON file, Report State disabled. Error message: ' +
-        err
-    );
-  });
-
-// Google Home Sync =========================
-var enableGoogleHomeSync = true;
-if (!process.env.HOMEGRAPH_APIKEY) {
-  logger.log(
-    'warn',
-    '[Core] No HOMEGRAPH_APIKEY environment variable supplied. New devices, removal or device changes will not show in users Google Home App without this'
-  );
-  enableGoogleHomeSync = false;
-} else {
-  var SYNC_API =
-    'https://homegraph.googleapis.com/v1/devices:requestSync?key=' +
-    process.env.HOMEGRAPH_APIKEY;
-}
+const { INPUTS, inputKey } = require('./device-rules');
+const { removeGoogleIfSameLinkAsync } = require('./func-services');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
+// The Home Graph token and Request Sync are in homegraph.js
 
-const gHomeSyncAsync = async (userId) => {
+// googleLink: the account's Google link generation (Account.googleLink),
+// read before the report is sent; a 404 removes Google only while it is
+// unchanged
+const sendStateAsync = async (token, response, username, googleLink) => {
   try {
-    var user = await Account.findOne({ _id: userId });
-    if (user.activeServices && user.activeServices.indexOf('Google') != -1) {
-      // POST SYNC Update to Google Home
-      var response = await axios({
-        method: 'post',
-        url: SYNC_API,
-        data: { agentUserId: user._id },
-        headers: {
-          'User-Agent': 'request',
-          Referer: 'https://' + process.env.WEB_HOSTNAME,
-        },
-      });
-      logger.log(
-        'verbose',
-        '[GHome Sync Devices] Success for user: ' +
-          user.username +
-          ', userId' +
-          user._id
-      );
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[GHome Sync Devices] Failure for user: ' +
-        user.username +
-        ', error: ' +
-        e.stack
-    );
-  }
-};
-
-const requestToken2Async = async (keys) => {
-  try {
-    if (reportState == true) {
-      // Build request
-      var payload = {
-        iss: keys.client_email,
-        scope: 'https://www.googleapis.com/auth/homegraph',
-        aud: 'https://accounts.google.com/o/oauth2/token',
-        iat: new Date().getTime() / 1000,
-        exp: new Date().getTime() / 1000 + 3600,
-      };
-      var privKey = keys.private_key;
-      // Use jsonwebtoken to sign token
-      var token = jwt.sign(payload, privKey, { algorithm: 'RS256' });
-      // Compose form data
-      var formData = {
-        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-        assertion: token,
-      };
-      // POST form data to request access token from Google Auth Service
-      var response = await axios({
-        method: 'post',
-        url: 'https://accounts.google.com/o/oauth2/token',
-        data: querystring.stringify(formData),
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      });
-      // Success, return token
-      if (response.status == 200) {
-        logger.log(
-          'verbose',
-          '[Google Home Token Request] Successfully requested token'
-        );
-        return response.data.access_token;
-      }
-      // Failure, return undefined
-      else {
-        logger.log(
-          'error',
-          '[Google Home Token Request] Failed to request token, response code: ' +
-            response.status
-        );
-        return undefined;
-      }
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[Google Home Token Request] Failed to request token, error: ' + e.stack
-    );
-    return undefined;
-  }
-};
-
-const sendStateAsync = async (token, response, username) => {
-  try {
-    if (reportState == true && token != undefined) {
+    if (token != undefined) {
       // POST state report to Home Graph API
       var response = await axios({
         method: 'post',
@@ -177,8 +45,17 @@ const sendStateAsync = async (token, response, username) => {
           ', error response: ' +
           JSON.stringify(e.response.data)
       );
-      // Remove 'Google' from users' active services
-      if (e.response.status == 404) removeUserServices(username, 'Google');
+      // Not linked with Google (any more): remove 'Google' from the
+      // account's active services, unless it was linked again since
+      if (e.response.status == 404)
+        await removeGoogleIfSameLinkAsync({ username }, googleLink).catch(
+          (error) =>
+            logger.log(
+              'error',
+              '[Google Report State] Removing Google failed, error: ' +
+                error.message
+            )
+        );
     } else {
       logger.log(
         'error',
@@ -197,11 +74,11 @@ const queryDeviceStateAsync = async (device) => {
     var dev = {};
     // Create initial JSON object for device
     dev.online = true;
-    // Convert Alexa Device Types to Google Home-compatible
-    var deviceType = await gHomeReplaceType(device.displayCategories);
-    // Add state response based upon device traits
-    for (let capability of device.capabilities) {
-      var trait = await gHomeReplaceCapability(capability, deviceType);
+    // States only for the traits SYNC declares: Google rejects a state
+    // "outside of these traits" (reportStateAndNotification)
+    var synced = await buildSyncDeviceAsync(device);
+    if (!synced) return undefined;
+    for (let trait of synced.traits) {
       // Limit supported traits, add new ones here once SYNC and gHomeReplaceCapability function updated
       if (trait == 'action.devices.traits.Brightness') {
         dev.brightness = device.state.brightness;
@@ -258,9 +135,17 @@ const queryDeviceStateAsync = async (device) => {
           dev.thermostatTemperatureAmbient = device.state.temperature;
         }
       }
-      if ((trait = 'action.devices.traits.Volume')) {
+      if (trait == 'action.devices.traits.Volume') {
         dev.currentVolume = device.state.volume;
-        dev.isMuted = device.state.mute;
+        // Required, as volumeCanMuteAndUnmute is true
+        dev.isMuted = device.state.mute === true;
+      }
+      if (
+        trait == 'action.devices.traits.InputSelector' &&
+        device.state.input !== undefined
+      ) {
+        // The input's key, as declared in SYNC (availableInputs)
+        dev.currentInput = inputKey(device.state.input);
       }
     }
     // Return device state
@@ -454,6 +339,190 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
   }
 };
 
+// Google SYNC: one device object, or undefined for a device Google gets
+// none of (a type or capabilities with no Google equivalent). Attributes
+// are built per trait from Google's trait reference
+// (developers.home.google.com/cloud-to-cloud/traits/<trait>), never copied
+// from storage, so nothing Google does not define (the lock PIN, the
+// thermostat's temperature range) is sent. Throws only on a bug; callers
+// skip that device.
+const SPEEDS = [
+  ['low', 'speed 1'],
+  ['speed 2'],
+  ['speed 3'],
+  ['speed 4'],
+  ['medium', 'speed 5'],
+  ['speed 6'],
+  ['speed 7'],
+  ['speed 8'],
+  ['speed 9'],
+  ['high', 'maximum', 'speed 10'],
+];
+const THERMOSTAT_MODES = {
+  AUTO: 'auto',
+  COOL: 'cool',
+  HEAT: 'heat',
+  ECO: 'eco',
+  ON: 'on',
+  OFF: 'off',
+};
+const buildSyncDeviceAsync = async (device) => {
+  var deviceJSON = JSON.parse(JSON.stringify(device));
+  var stored = deviceJSON.attributes || {};
+  var capabilities = Array.isArray(deviceJSON.capabilities)
+    ? deviceJSON.capabilities
+    : [];
+  var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
+  if (type == 'NA') return undefined;
+  var traits = [];
+  for (let capability of capabilities) {
+    var trait = await gHomeReplaceCapability(capability, type);
+    if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
+      traits.push(trait);
+    }
+  }
+  var attributes = {};
+  // ColorSetting: colorModel and/or colorTemperatureRange (integers)
+  if (traits.indexOf('action.devices.traits.ColorSetting') > -1) {
+    if (capabilities.indexOf('ColorController') > -1) {
+      attributes.colorModel = 'hsv';
+    }
+    if (capabilities.indexOf('ColorTemperatureController') > -1) {
+      var range = stored.colorTemperatureRange || {};
+      var minK = Number(range.temperatureMinK);
+      var maxK = Number(range.temperatureMaxK);
+      if (Number.isInteger(minK) && Number.isInteger(maxK) && minK < maxK) {
+        attributes.colorTemperatureRange = {
+          temperatureMinK: minK,
+          temperatureMaxK: maxK,
+        };
+      }
+    }
+    // Neither a colour model nor a usable range: the trait has nothing
+    if (!attributes.colorModel && !attributes.colorTemperatureRange) {
+      traits.splice(traits.indexOf('action.devices.traits.ColorSetting'), 1);
+    }
+  }
+  // FanSpeed: availableFanSpeeds { speeds, ordered }; reversible at the root.
+  // "At least one item with a lang value of en is required."
+  if (traits.indexOf('action.devices.traits.FanSpeed') > -1) {
+    attributes.availableFanSpeeds = {
+      speeds: SPEEDS.map((synonyms, i) => ({
+        speed_name: 'S' + (i + 1),
+        speed_values: [{ speed_synonym: synonyms, lang: 'en' }],
+      })),
+      ordered: true,
+    };
+    attributes.reversible = false;
+  }
+  // TemperatureSetting: availableThermostatModes (array; the string form is
+  // deprecated) and thermostatTemperatureUnit, both required
+  if (traits.indexOf('action.devices.traits.TemperatureSetting') > -1) {
+    var modes = Array.isArray(stored.thermostatModes)
+      ? stored.thermostatModes
+          .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
+          .filter((m, i, all) => m && all.indexOf(m) === i)
+      : [];
+    attributes.availableThermostatModes = modes.length ? modes : ['heat'];
+    attributes.thermostatTemperatureUnit =
+      String(stored.temperatureScale || '').toUpperCase() === 'FAHRENHEIT'
+        ? 'F'
+        : 'C';
+  }
+  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required
+  if (traits.indexOf('action.devices.traits.Volume') > -1) {
+    attributes.volumeMaxLevel = 100;
+    attributes.volumeCanMuteAndUnmute = true;
+  }
+  // InputSelector: availableInputs, keyed by the names Node-RED knows
+  if (traits.indexOf('action.devices.traits.InputSelector') > -1) {
+    attributes.availableInputs = INPUTS.map((input) => ({
+      key: input.key,
+      names: [{ lang: 'en', name_synonym: input.names }],
+    }));
+  }
+  // Channel: availableChannels is required. The portal stores no channel
+  // list, so it is empty and channels are changed by number
+  if (traits.indexOf('action.devices.traits.Channel') > -1) {
+    attributes.availableChannels = [];
+  }
+  if (traits.indexOf('action.devices.traits.Scene') > -1) {
+    attributes.sceneReversible = false;
+  }
+  if (traits.length == 0) return undefined;
+  var dev = {
+    id: '' + deviceJSON.endpointId,
+    type: type,
+    traits: traits,
+    name: { name: deviceJSON.friendlyName },
+    willReportState: deviceJSON.reportState === true,
+    attributes: attributes,
+    deviceInfo: {
+      manufacturer: 'Node-RED',
+      model: 'Node-RED',
+      hwVersion: '0.1',
+      swVersion: '0.1',
+    },
+  };
+  if (typeof stored.roomHint === 'string' && stored.roomHint.trim() != '') {
+    dev.roomHint = stored.roomHint;
+  }
+  return dev;
+};
+
+// EXECUTE: the states a command's parameters set, for the response's
+// "states" ("the states after execution, if available"), limited to state
+// fields of the device's traits. Parameters with no state are left out.
+const statesAfterCommand = (execution, syncDevice) => {
+  var params = (execution && execution.params) || {};
+  var states = {};
+  if (typeof params.on == 'boolean') states.on = params.on;
+  if (Number.isInteger(params.brightness))
+    states.brightness = params.brightness;
+  if (typeof params.lock == 'boolean') states.isLocked = params.lock;
+  if (typeof params.openPercent == 'number')
+    states.openPercent = params.openPercent;
+  if (typeof params.fanSpeed == 'string')
+    states.currentFanSpeedSetting = params.fanSpeed;
+  if (typeof params.thermostatTemperatureSetpoint == 'number')
+    states.thermostatTemperatureSetpoint = params.thermostatTemperatureSetpoint;
+  if (typeof params.thermostatMode == 'string')
+    states.thermostatMode = params.thermostatMode;
+  if (Number.isInteger(params.volumeLevel))
+    states.currentVolume = params.volumeLevel;
+  if (typeof params.mute == 'boolean') states.isMuted = params.mute;
+  if (typeof params.newInput == 'string') states.currentInput = params.newInput;
+  if (params.color && typeof params.color == 'object') {
+    if (Number.isInteger(params.color.temperature)) {
+      states.color = { temperatureK: params.color.temperature };
+    } else if (params.color.spectrumHSV) {
+      states.color = { spectrumHsv: params.color.spectrumHSV };
+    } else if (Number.isInteger(params.color.spectrumRGB)) {
+      states.color = { spectrumRgb: params.color.spectrumRGB };
+    }
+  }
+  var traits = (syncDevice && syncDevice.traits) || [];
+  var byTrait = {
+    'action.devices.traits.OnOff': ['on'],
+    'action.devices.traits.Brightness': ['brightness'],
+    'action.devices.traits.LockUnlock': ['isLocked'],
+    'action.devices.traits.OpenClose': ['openPercent'],
+    'action.devices.traits.FanSpeed': ['currentFanSpeedSetting'],
+    'action.devices.traits.TemperatureSetting': [
+      'thermostatTemperatureSetpoint',
+      'thermostatMode',
+    ],
+    'action.devices.traits.Volume': ['currentVolume', 'isMuted'],
+    'action.devices.traits.InputSelector': ['currentInput'],
+    'action.devices.traits.ColorSetting': ['color'],
+  };
+  var allowed = [].concat(...traits.map((t) => byTrait[t] || []));
+  for (let key of Object.keys(states)) {
+    if (allowed.indexOf(key) == -1) delete states[key];
+  }
+  return states;
+};
+
 // Convert Alexa Device Capabilities to Google Home-compatible
 const gHomeReplaceCapability = async (capability, type) => {
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
@@ -537,10 +606,10 @@ function getSafe(fn) {
 }
 
 module.exports = {
+  buildSyncDeviceAsync,
+  statesAfterCommand,
   queryDeviceStateAsync,
-  gHomeSyncAsync,
   sendStateAsync,
-  requestToken2Async,
   gHomeReplaceCapability,
   gHomeReplaceType,
   validateCommandAsync,
