@@ -512,7 +512,9 @@ const updateDeviceState = async (username, endpointId, payload) => {
         username: username,
         endpointId: endpointId,
       });
-      // Get device associated user
+      // Get device associated user: the whole account, read before any
+      // report is sent, so Report State has its Google link generation
+      // (googleLink) as it was then (func-ghome.js sendStateAsync)
       var user = await Account.findOne({ username: username });
       // Send Google Home State Update, if user is Google Home-enabled
       if (user.activeServices && user.activeServices.indexOf('Google') > -1) {

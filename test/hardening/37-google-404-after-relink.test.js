@@ -13,6 +13,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const request = require('supertest');
   const axios = require('axios');
   const funcGhome = require(path.join(SRC, 'services', 'func-ghome'));
+  const stateService = require(path.join(SRC, 'services', 'state'));
   const fakes = platformFakes(SRC);
   const homegraph = require(path.join(SRC, 'services', 'homegraph'));
   const { Account, oauthModels } = fixtures;
@@ -191,6 +192,49 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         oauthModels.AccessToken.findOne = findOne;
       }
       assert.deepEqual(await services(user), ['Google']);
+    });
+  });
+
+  // Report State as a device state update sends it (state.js reads the
+  // account, then reports), answered 404; meanwhile() runs before the answer
+  async function stateUpdateAnswered404(user, meanwhile) {
+    const device = await fixtures.createDevice(user, {
+      friendlyName: 'Lamp ' + user._id,
+      capabilities: ['PowerController'],
+      displayCategories: ['LIGHT'],
+      state: { power: 'OFF' },
+    });
+    const adapter = axios.defaults.adapter;
+    let reported;
+    const answered = new Promise((resolve) => (reported = resolve));
+    axios.defaults.adapter = async (config) => {
+      if (!String(config.url).includes('reportStateAndNotification')) return adapter(config);
+      await meanwhile();
+      reported();
+      throw Object.assign(new Error('Request failed with status code 404'), { response: { status: 404, data: NOT_FOUND.data } });
+    };
+    try {
+      assert.equal(await stateService.updateDeviceState(user.username, device.endpointId, { state: { power: 'ON' } }), true);
+      await answered;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    } finally {
+      axios.defaults.adapter = adapter;
+    }
+  }
+
+  await t.test('Report State from a state update: a 404 with no relink removes Google, one after a relink keeps it', async () => {
+    await withFakes(async () => {
+      const stale = await googleUser();
+      // Activated once already: a stored link generation
+      await Account.updateOne({ _id: stale._id }, { $set: { googleLink: 3 } });
+      await stateUpdateAnswered404(stale, async () => {});
+      assert.deepEqual(await services(stale), [], 'the stale activation is removed');
+
+      const relinked = await googleUser();
+      await Account.updateOne({ _id: relinked._id }, { $set: { googleLink: 3 } });
+      await alreadyLinked(relinked);
+      await stateUpdateAnswered404(relinked, () => googleLinks(relinked));
+      assert.deepEqual(await services(relinked), ['Google'], 'kept after the relink');
     });
   });
 };
