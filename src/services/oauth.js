@@ -19,14 +19,24 @@ server.grant(
           if (!error && grant) {
             done(null, grant.code); // Existing grant in-place
           } else if (!error) {
+            // A new grant (a first link, or a link again after the grant was
+            // removed): tokens left from an earlier grant for this account
+            // and application are removed first, so they are never handed
+            // out or refreshed under the new grant and its scope
             var grant = new OAuth.GrantCode({
               application: application,
               user: user,
               scope: ares.scope,
             });
-            withCallback(grant.save(), function (error) {
-              done(error, error ? null : grant.code);
-            });
+            var earlier = { application: application, user: user };
+            withCallback(
+              OAuth.RefreshToken.deleteMany(earlier)
+                .then(() => OAuth.AccessToken.deleteMany(earlier))
+                .then(() => grant.save()),
+              function (error) {
+                done(error, error ? null : grant.code);
+              }
+            );
           } else {
             done(error, null); // Grant error
           }

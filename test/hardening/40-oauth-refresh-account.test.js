@@ -62,4 +62,45 @@ module.exports = async (t, { app, fixtures }) => {
     const issued = await oauthModels.AccessToken.findOne({ token: narrower.body.access_token });
     assert.deepEqual([...issued.scope], ['read']);
   });
+
+  await t.test('a refresh token left from an earlier grant is refused once the account links again', async () => {
+    const { SITE_ORIGIN, PASSWORD } = fixtures;
+    const application = await fixtures.createApplication('relink.example.test');
+    const redirect = 'https://relink.example.test/callback';
+    const user = await fixtures.createUser();
+    // An earlier link whose grant was removed but whose tokens were left
+    // (an unlink stopped part way)
+    const old = await oauthModels.RefreshToken.create({ user: user._id, application: application._id });
+    await oauthModels.AccessToken.create({ user: user._id, application: application._id });
+    // The account links again, with a wider scope
+    const browser = request.agent(app);
+    const start = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=' + encodeURIComponent('read write') + '&state=s&redirect_uri=' + encodeURIComponent(redirect);
+    const consent = await browser.get(start);
+    assert.equal(consent.status, 200);
+    const transactionId = /name="transaction_id" value="([^"]+)"/.exec(consent.text)[1];
+    const finish = await browser.post('/auth/finish').set('Origin', SITE_ORIGIN).type('form').send({
+      transaction_id: transactionId,
+      response_type: 'code',
+      client_id: String(application.oauth_id),
+      auth_url: start,
+      scope: 'read write',
+      username: user.username,
+      password: PASSWORD,
+    });
+    assert.equal(finish.status, 302);
+    const code = new URL(finish.headers.location).searchParams.get('code');
+    const linked = await request(app).post('/auth/exchange').type('form').send({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirect,
+      client_id: String(application.oauth_id),
+      client_secret: application.oauth_secret,
+    });
+    assert.equal(linked.status, 200);
+    assert.notEqual(linked.body.refresh_token, old.token, 'a new refresh token, not the earlier one');
+    const refused = await refreshAs(application, old);
+    assert.equal(refused.status, 403, 'the earlier refresh token is refused');
+    const fresh = await refreshAs(application, { token: linked.body.refresh_token });
+    assert.equal(fresh.status, 200, 'the new one works');
+  });
 };
