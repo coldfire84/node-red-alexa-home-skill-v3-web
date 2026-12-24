@@ -3,6 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////
 const axios = require('axios');
 var logger = require('../loaders/logger');
+const { INPUTS, inputKey } = require('./device-rules');
 const removeUserServices =
   require('../services/func-services').removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
@@ -62,11 +63,11 @@ const queryDeviceStateAsync = async (device) => {
     var dev = {};
     // Create initial JSON object for device
     dev.online = true;
-    // Convert Alexa Device Types to Google Home-compatible
-    var deviceType = await gHomeReplaceType(device.displayCategories);
-    // Add state response based upon device traits
-    for (let capability of device.capabilities) {
-      var trait = await gHomeReplaceCapability(capability, deviceType);
+    // States only for the traits SYNC declares: Google rejects a state
+    // "outside of these traits" (reportStateAndNotification)
+    var synced = await buildSyncDeviceAsync(device);
+    if (!synced) return undefined;
+    for (let trait of synced.traits) {
       // Limit supported traits, add new ones here once SYNC and gHomeReplaceCapability function updated
       if (trait == 'action.devices.traits.Brightness') {
         dev.brightness = device.state.brightness;
@@ -123,9 +124,17 @@ const queryDeviceStateAsync = async (device) => {
           dev.thermostatTemperatureAmbient = device.state.temperature;
         }
       }
-      if ((trait = 'action.devices.traits.Volume')) {
+      if (trait == 'action.devices.traits.Volume') {
         dev.currentVolume = device.state.volume;
-        dev.isMuted = device.state.mute;
+        // Required, as volumeCanMuteAndUnmute is true
+        dev.isMuted = device.state.mute === true;
+      }
+      if (
+        trait == 'action.devices.traits.InputSelector' &&
+        device.state.input !== undefined
+      ) {
+        // The input's key, as declared in SYNC (availableInputs)
+        dev.currentInput = inputKey(device.state.input);
       }
     }
     // Return device state
@@ -319,6 +328,190 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
   }
 };
 
+// Google SYNC: one device object, or undefined for a device Google gets
+// none of (a type or capabilities with no Google equivalent). Attributes
+// are built per trait from Google's trait reference
+// (developers.home.google.com/cloud-to-cloud/traits/<trait>), never copied
+// from storage, so nothing Google does not define (the lock PIN, the
+// thermostat's temperature range) is sent. Throws only on a bug; callers
+// skip that device.
+const SPEEDS = [
+  ['low', 'speed 1'],
+  ['speed 2'],
+  ['speed 3'],
+  ['speed 4'],
+  ['medium', 'speed 5'],
+  ['speed 6'],
+  ['speed 7'],
+  ['speed 8'],
+  ['speed 9'],
+  ['high', 'maximum', 'speed 10'],
+];
+const THERMOSTAT_MODES = {
+  AUTO: 'auto',
+  COOL: 'cool',
+  HEAT: 'heat',
+  ECO: 'eco',
+  ON: 'on',
+  OFF: 'off',
+};
+const buildSyncDeviceAsync = async (device) => {
+  var deviceJSON = JSON.parse(JSON.stringify(device));
+  var stored = deviceJSON.attributes || {};
+  var capabilities = Array.isArray(deviceJSON.capabilities)
+    ? deviceJSON.capabilities
+    : [];
+  var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
+  if (type == 'NA') return undefined;
+  var traits = [];
+  for (let capability of capabilities) {
+    var trait = await gHomeReplaceCapability(capability, type);
+    if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
+      traits.push(trait);
+    }
+  }
+  var attributes = {};
+  // ColorSetting: colorModel and/or colorTemperatureRange (integers)
+  if (traits.indexOf('action.devices.traits.ColorSetting') > -1) {
+    if (capabilities.indexOf('ColorController') > -1) {
+      attributes.colorModel = 'hsv';
+    }
+    if (capabilities.indexOf('ColorTemperatureController') > -1) {
+      var range = stored.colorTemperatureRange || {};
+      var minK = Number(range.temperatureMinK);
+      var maxK = Number(range.temperatureMaxK);
+      if (Number.isInteger(minK) && Number.isInteger(maxK) && minK < maxK) {
+        attributes.colorTemperatureRange = {
+          temperatureMinK: minK,
+          temperatureMaxK: maxK,
+        };
+      }
+    }
+    // Neither a colour model nor a usable range: the trait has nothing
+    if (!attributes.colorModel && !attributes.colorTemperatureRange) {
+      traits.splice(traits.indexOf('action.devices.traits.ColorSetting'), 1);
+    }
+  }
+  // FanSpeed: availableFanSpeeds { speeds, ordered }; reversible at the root.
+  // "At least one item with a lang value of en is required."
+  if (traits.indexOf('action.devices.traits.FanSpeed') > -1) {
+    attributes.availableFanSpeeds = {
+      speeds: SPEEDS.map((synonyms, i) => ({
+        speed_name: 'S' + (i + 1),
+        speed_values: [{ speed_synonym: synonyms, lang: 'en' }],
+      })),
+      ordered: true,
+    };
+    attributes.reversible = false;
+  }
+  // TemperatureSetting: availableThermostatModes (array; the string form is
+  // deprecated) and thermostatTemperatureUnit, both required
+  if (traits.indexOf('action.devices.traits.TemperatureSetting') > -1) {
+    var modes = Array.isArray(stored.thermostatModes)
+      ? stored.thermostatModes
+          .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
+          .filter((m, i, all) => m && all.indexOf(m) === i)
+      : [];
+    attributes.availableThermostatModes = modes.length ? modes : ['heat'];
+    attributes.thermostatTemperatureUnit =
+      String(stored.temperatureScale || '').toUpperCase() === 'FAHRENHEIT'
+        ? 'F'
+        : 'C';
+  }
+  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required
+  if (traits.indexOf('action.devices.traits.Volume') > -1) {
+    attributes.volumeMaxLevel = 100;
+    attributes.volumeCanMuteAndUnmute = true;
+  }
+  // InputSelector: availableInputs, keyed by the names Node-RED knows
+  if (traits.indexOf('action.devices.traits.InputSelector') > -1) {
+    attributes.availableInputs = INPUTS.map((input) => ({
+      key: input.key,
+      names: [{ lang: 'en', name_synonym: input.names }],
+    }));
+  }
+  // Channel: availableChannels is required. The portal stores no channel
+  // list, so it is empty and channels are changed by number
+  if (traits.indexOf('action.devices.traits.Channel') > -1) {
+    attributes.availableChannels = [];
+  }
+  if (traits.indexOf('action.devices.traits.Scene') > -1) {
+    attributes.sceneReversible = false;
+  }
+  if (traits.length == 0) return undefined;
+  var dev = {
+    id: '' + deviceJSON.endpointId,
+    type: type,
+    traits: traits,
+    name: { name: deviceJSON.friendlyName },
+    willReportState: deviceJSON.reportState === true,
+    attributes: attributes,
+    deviceInfo: {
+      manufacturer: 'Node-RED',
+      model: 'Node-RED',
+      hwVersion: '0.1',
+      swVersion: '0.1',
+    },
+  };
+  if (typeof stored.roomHint === 'string' && stored.roomHint.trim() != '') {
+    dev.roomHint = stored.roomHint;
+  }
+  return dev;
+};
+
+// EXECUTE: the states a command's parameters set, for the response's
+// "states" ("the states after execution, if available"), limited to state
+// fields of the device's traits. Parameters with no state are left out.
+const statesAfterCommand = (execution, syncDevice) => {
+  var params = (execution && execution.params) || {};
+  var states = {};
+  if (typeof params.on == 'boolean') states.on = params.on;
+  if (Number.isInteger(params.brightness))
+    states.brightness = params.brightness;
+  if (typeof params.lock == 'boolean') states.isLocked = params.lock;
+  if (typeof params.openPercent == 'number')
+    states.openPercent = params.openPercent;
+  if (typeof params.fanSpeed == 'string')
+    states.currentFanSpeedSetting = params.fanSpeed;
+  if (typeof params.thermostatTemperatureSetpoint == 'number')
+    states.thermostatTemperatureSetpoint = params.thermostatTemperatureSetpoint;
+  if (typeof params.thermostatMode == 'string')
+    states.thermostatMode = params.thermostatMode;
+  if (Number.isInteger(params.volumeLevel))
+    states.currentVolume = params.volumeLevel;
+  if (typeof params.mute == 'boolean') states.isMuted = params.mute;
+  if (typeof params.newInput == 'string') states.currentInput = params.newInput;
+  if (params.color && typeof params.color == 'object') {
+    if (Number.isInteger(params.color.temperature)) {
+      states.color = { temperatureK: params.color.temperature };
+    } else if (params.color.spectrumHSV) {
+      states.color = { spectrumHsv: params.color.spectrumHSV };
+    } else if (Number.isInteger(params.color.spectrumRGB)) {
+      states.color = { spectrumRgb: params.color.spectrumRGB };
+    }
+  }
+  var traits = (syncDevice && syncDevice.traits) || [];
+  var byTrait = {
+    'action.devices.traits.OnOff': ['on'],
+    'action.devices.traits.Brightness': ['brightness'],
+    'action.devices.traits.LockUnlock': ['isLocked'],
+    'action.devices.traits.OpenClose': ['openPercent'],
+    'action.devices.traits.FanSpeed': ['currentFanSpeedSetting'],
+    'action.devices.traits.TemperatureSetting': [
+      'thermostatTemperatureSetpoint',
+      'thermostatMode',
+    ],
+    'action.devices.traits.Volume': ['currentVolume', 'isMuted'],
+    'action.devices.traits.InputSelector': ['currentInput'],
+    'action.devices.traits.ColorSetting': ['color'],
+  };
+  var allowed = [].concat(...traits.map((t) => byTrait[t] || []));
+  for (let key of Object.keys(states)) {
+    if (allowed.indexOf(key) == -1) delete states[key];
+  }
+  return states;
+};
+
 // Convert Alexa Device Capabilities to Google Home-compatible
 const gHomeReplaceCapability = async (capability, type) => {
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
@@ -402,6 +595,8 @@ function getSafe(fn) {
 }
 
 module.exports = {
+  buildSyncDeviceAsync,
+  statesAfterCommand,
   queryDeviceStateAsync,
   sendStateAsync,
   gHomeReplaceCapability,

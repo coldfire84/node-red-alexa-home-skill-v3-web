@@ -14,12 +14,14 @@ var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
 var logger = require('../loaders/logger');
 const gHomeFunc = require('../services/func-ghome');
-const gHomeReplaceCapability =
-  require('../services/func-ghome').gHomeReplaceCapability;
-const gHomeReplaceType = require('../services/func-ghome').gHomeReplaceType;
+const buildSyncDeviceAsync =
+  require('../services/func-ghome').buildSyncDeviceAsync;
+const googleExecute = require('../services/google-execute');
+const asyncRoute = require('../services/async-route');
 const validateCommandAsync =
   require('../services/func-ghome').validateCommandAsync;
 const servicesFunc = require('../services/func-services');
+const { userRef } = require('../services/platform-http');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 //// const sendPageView = require('../services/ganalytics').sendPageView;
@@ -43,10 +45,24 @@ router.post(
   '/action',
   defaultLimiter,
   passport.authenticate('bearer', { session: false }),
-  async (req, res) => {
-    logger.log('verbose', '[GHome API] Request:' + JSON.stringify(req.body));
+  asyncRoute(async (req, res) => {
+    // Checked before any field is used: a malformed request gets a 400
+    var problem = requestProblem(req.body);
+    if (problem) {
+      logger.log('warn', '[GHome API] Malformed request refused', {
+        user: userRef(req.user),
+        problem: problem,
+      });
+      return res.status(400).json({ message: problem });
+    }
     var intent = req.body.inputs[0].intent;
     var requestId = req.body.requestId;
+    // Metadata only: a request can carry a lock PIN (EXECUTE challenge)
+    logger.log('verbose', '[GHome API] Request', {
+      intent: intent,
+      requestId: requestId,
+      user: userRef(req.user),
+    });
     var serviceName = 'Google'; // As user has authenticated, assume activeService
     if (
       !req.user.activeServices ||
@@ -68,222 +84,37 @@ router.post(
               req.user.username
           );
           // ssendEventUid(req.path, "SYNC", "GHome SYNC Event", req.ip, req.user.username, req.headers['user-agent']);
-          // Find associated user for command
-          var user = await Account.find({ username: req.user.username });
-          // Find users devices
           var devices = await Devices.find({ username: req.user.username });
-          logger.log(
-            'debug',
-            '[GHome Sync API] User: ' + JSON.stringify(user[0])
-          );
-          // Build Device Array
+          // One device that cannot be built is left out (and counted),
+          // never the whole SYNC
           var devs = [];
-          // For each user device, create Google-ified SYNC data
+          var skipped = 0;
           for (let device of devices) {
-            var deviceJSON = JSON.parse(JSON.stringify(device));
-            //logger.log('debug','[GHome Sync API] Building device data for device:' + JSON.stringify(device))
-            var dev = {};
-            dev.id = '' + device.endpointId;
-            dev.type = await gHomeReplaceType(device.displayCategories);
-            dev.traits = [];
-            // Check supported device type
-            if (dev.type != 'NA') {
-              // Check supported capability/ trait
-              for (let capability of device.capabilities) {
-                var trait = await gHomeReplaceCapability(capability, dev.type);
-                // Add supported traits, don't add duplicates
-                if (
-                  trait != 'Not Supported' &&
-                  dev.traits.indexOf(trait) == -1
-                ) {
-                  dev.traits.push(trait);
-                }
-              }
-            }
-            dev.name = {
-              name: device.friendlyName,
-            };
-            dev.willReportState = device.reportState;
-            var hasAttributes = 'attributes' in deviceJSON;
-            if (hasAttributes == true) {
-              dev.attributes = device.attributes;
-            } else {
-              dev.attributes = {};
-            }
-            // Populate attributes, remap roomHint to device root
-            if (deviceJSON.hasOwnProperty('attributes')) {
-              if (deviceJSON.attributes.hasOwnProperty('roomHint')) {
-                delete dev.attributes.roomHint;
-                if (deviceJSON.attributes.roomHint != '') {
-                  dev.roomHint = deviceJSON.attributes.roomHint;
-                }
-              }
-            }
-            // Add colorModel attribute if color is supported interface/ trait
-            if (device.capabilities.indexOf('ColorController') > -1) {
-              dev.attributes.colorModel = 'hsv';
-              delete dev.attributes.commandOnlyColorSetting; // defaults to false anyway
-            }
-            // Pass min/ max values as float
-            if (
-              device.capabilities.indexOf('ColorTemperatureController') > -1
-            ) {
-              dev.attributes.colorTemperatureRange.temperatureMinK = parseInt(
-                dev.attributes.colorTemperatureRange.temperatureMinK
-              );
-              dev.attributes.colorTemperatureRange.temperatureMaxK = parseInt(
-                dev.attributes.colorTemperatureRange.temperatureMaxK
-              );
-            }
-            // FanSpeed, map 1:1 with RangeController 1-10
-            if (
-              device.capabilities.indexOf('RangeController') > -1 &&
-              (dev.type.indexOf('action.devices.types.FAN') > -1 ||
-                dev.type.indexOf('action.devices.types.THERMOSTAT') > -1)
-            ) {
-              //dev.supportsFanSpeedPercent = true;
-              dev.attributes.availableFanSpeeds = {
-                availableFanSpeeds: {
-                  speeds: [
-                    {
-                      speed_name: 'S1',
-                      speed_values: [
-                        {
-                          speed_synonym: ['low', 'speed 1'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S2',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 2'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S3',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 3'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S4',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 4'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S5',
-                      speed_values: [
-                        {
-                          speed_synonym: ['medium', 'speed 5'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S6',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 6'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S7',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 7'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S8',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 8'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S9',
-                      speed_values: [
-                        {
-                          speed_synonym: ['speed 9'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                    {
-                      speed_name: 'S10',
-                      speed_values: [
-                        {
-                          speed_synonym: ['high', 'maximum', 'speed 10'],
-                          lang: 'en',
-                        },
-                      ],
-                    },
-                  ],
-                  ordered: true,
-                },
-                reversible: false,
-              };
-            }
-            // action.devices.traits.TemperatureSetting, adjust dev.attributes to suit Google Home
-            if (
-              dev.traits.indexOf('action.devices.traits.TemperatureSetting') >
-              -1
-            ) {
-              // Is a HVAC unit, change device type accordingly
-              // if (dev.attributes.thermostatModes.indexOf('COOL') > -1 && dev.type == 'action.devices.types.THERMOSTAT') {
-              //  	dev.type = 'action.devices.types.AC_UNIT';
-              // }
-              dev.attributes.availableThermostatModes =
-                dev.attributes.thermostatModes.join().toLowerCase(); // Make string, not array
-              dev.attributes.thermostatTemperatureUnit =
-                dev.attributes.temperatureScale.substring(0, 1); // >> Need to make this upper F or C, so trim
-              delete dev.attributes.temperatureRange;
-              delete dev.attributes.temperatureScale;
-              delete dev.attributes.thermostatModes;
-            }
-            dev.deviceInfo = {
-              manufacturer: 'Node-RED',
-              model: 'Node-RED',
-              hwVersion: '0.1',
-              swVersion: '0.1',
-            };
-            // Limit supported traits, don't add other device types
-            if (dev.traits.length > 0 && dev.type != 'NA') {
-              devs.push(dev);
+            try {
+              var dev = await buildSyncDeviceAsync(device);
+              if (dev) devs.push(dev);
+            } catch (e) {
+              skipped += 1;
+              logger.log('error', '[GHome Sync API] Device left out', {
+                endpointId: device.endpointId,
+                error: e.message,
+              });
             }
           }
-          // Build Response
+          // agentUserId: the account id, as Request Sync and Report State
+          // send it ("unique (and immutable)")
           var response = {
             requestId: requestId,
             payload: {
-              agentUserId: user[0]._id,
+              agentUserId: String(req.user._id),
               devices: devs,
             },
           };
-          logger.log(
-            'verbose',
-            '[GHome Sync API] Discovery Response for user: ' +
-              req.user.username +
-              ', response: ' +
-              JSON.stringify(response)
-          );
+          logger.log('verbose', '[GHome Sync API] SYNC response', {
+            user: userRef(req.user),
+            devices: devs.length,
+            skipped: skipped,
+          });
           // Send Response
           res.status(200).json(response);
         } catch (e) {
@@ -301,10 +132,7 @@ router.post(
           var devices = await Devices.find({ username: req.user.username });
           logger.log(
             'verbose',
-            '[GHome Exec API] Execute command(s) for user: ' +
-              req.user.username +
-              ', command: ' +
-              JSON.stringify(req.body.inputs[0].payload.commands)
+            '[GHome Exec API] Execute command(s) for user: ' + userRef(req.user)
           );
           // Create array of commands
           var arrCommands = req.body.inputs[0].payload.commands;
@@ -312,119 +140,24 @@ router.post(
             'debug',
             '[GHome Exec API] # of commands in request: ' + arrCommands.length
           );
-          // Iterate through each command
-          for (let command of arrCommands) {
-            //logger.log('verbose', "[GHome Exec API] Command to execute: " +  JSON.stringify(command));
-            logger.log(
-              'debug',
-              '[GHome Exec API] # of endpoints in command request: ' +
-                command.devices.length
-            );
-            // Get command parameters, for use in Google Home response
-            var params = command.execution[0].params;
-            // Loop through each device in command, validate and send MQTT command
-            for (let commandDevice of command.devices) {
-              logger.log(
-                'debug',
-                '[GHome Exec API] Executing command for device id: ' +
-                  commandDevice.id
-              );
-              // Match command device with a device from user devices defined on this service
-              var dbDevice = devices.find(
-                (obj) => obj.endpointId == commandDevice.id
-              );
-              if (dbDevice == undefined) {
-                logger.log(
-                  'debug',
-                  '[GHome Exec API] Failed to match device against devicesJSON'
-                );
-              } else {
-                logger.log(
-                  'debug',
-                  '[GHome Exec API] Executing command against device:' +
-                    JSON.stringify(dbDevice)
-                );
-              }
-              // Validate command against any limits set on devices
-              var validation = await validateCommandAsync(
-                command,
-                commandDevice,
-                dbDevice,
-                req
-              );
-              // Validation returned false, check response code and send relevant failure back to Google
-              if (validation.status == false) {
-                if (validation.response != undefined)
-                  return res.status(200).json(validation.response);
-                else {
-                  return res.status(500).send();
-                }
-              }
-              logger.log(
-                'debug',
-                '[GHome Exec API] Command to be executed against endpointId:' +
-                  commandDevice.id
-              );
-              // Define MQTT Topic
-              var topic =
-                'command/' + req.user.username + '/' + commandDevice.id;
-              // Define MQTT Message
-              var message = JSON.stringify({
-                requestId: requestId,
-                id: commandDevice.id,
-                execution: command,
-              });
-              // Publish MQTT command to broker
-              mqttClient.publish(topic, message);
-              logger.log(
-                'verbose',
-                '[GHome Exec API] Published MQTT command for user: ' +
-                  req.user.username +
-                  ' topic: ' +
-                  topic
-              );
-              logger.log('debug', '[GHome Exec API] MQTT message:' + message);
-              // Build success response and include in redis-stored command
-              var response = {
-                requestId: requestId,
-                payload: {
-                  commands: [
-                    {
-                      ids: [commandDevice.id],
-                      status: 'SUCCESS',
-                      state: params,
-                    },
-                  ],
-                },
-              };
-              // Build command object used for correlation/ response tracking
-              var commandTracker = {
-                user: req.user.username,
-                userId: req.user._id,
-                requestId: requestId,
-                res: res,
-                response: response,
-                source: 'Google',
-                devices: [],
-                acknowledged: false,
-                timestamp: Date.now(),
-              };
-              // Add additional deviceIds to command.devices if multi-device command to enable correlation of responses
-              for (let device of command.devices) {
-                //logger.log('debug', "[GHome Exec API] Checking device.id: " + device.id + ", against commandDevice.id: " + commandDevice.id);
-                if (device.id != undefined && device.id != commandDevice.id) {
-                  commandTracker.devices.push(device.id);
-                  logger.log(
-                    'debug',
-                    '[GHome Exec API] Added endpointId to multi-device command'
-                  );
-                }
-              }
-              // Drop into shared ongoingCommands array, state API will monitor for response within timeout period
-              ongoingCommands[requestId + commandDevice.id] = commandTracker;
-              // client.hset(requestId + device.id, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
-            }
-          }
+          // Every device and execution is checked before anything is sent;
+          // one answer per request, with a result per device
+          // (services/google-execute.js)
+          var plan = await googleExecute.planAsync({
+            commands: arrCommands,
+            devices: devices,
+            validateAsync: (command, commandDevice, dbDevice) =>
+              validateCommandAsync(command, commandDevice, dbDevice, req),
+            syncDeviceAsync: buildSyncDeviceAsync,
+          });
+          googleExecute.dispatch(plan, {
+            requestId: requestId,
+            user: req.user,
+            res: res,
+            ongoingCommands: ongoingCommands,
+            publish: (topic, message, callback) =>
+              mqttClient.publish(topic, message, callback),
+          });
         } catch (e) {
           logger.log('error', '[GHome Exec API] error:' + e.stack);
           res.status(500).json({ message: 'An error occurred.' });
@@ -463,8 +196,16 @@ router.post(
               if (data) {
                 var state = await queryDeviceStateAsync(data);
                 if (state != undefined) {
-                  response.payload.devices[data.endpointId] = state;
+                  response.payload.devices[data.endpointId] = Object.assign(
+                    { status: 'SUCCESS' },
+                    state
+                  );
                 }
+              } else {
+                response.payload.devices[dev.id] = {
+                  status: 'ERROR',
+                  errorCode: 'deviceNotFound',
+                };
               }
             })
           );
@@ -516,16 +257,79 @@ router.post(
               ', error: ' +
               e.stack
           );
-          res.status(500).json({ error: err });
+          res.status(500).json({ message: 'An error occurred.' });
         }
         break;
     }
-  }
+  })
 );
 
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
+const INTENTS = [
+  'action.devices.SYNC',
+  'action.devices.QUERY',
+  'action.devices.EXECUTE',
+  'action.devices.DISCONNECT',
+];
+const isObject = (value) =>
+  value !== null && typeof value == 'object' && !Array.isArray(value);
+const isId = (value) => typeof value == 'string' && value.length > 0;
+const isDevice = (device) => isObject(device) && isId(device.id);
+const isExecution = (execution) =>
+  isObject(execution) &&
+  isId(execution.command) &&
+  (execution.params === undefined || isObject(execution.params));
+const isCommand = (command) =>
+  isObject(command) &&
+  Array.isArray(command.devices) &&
+  command.devices.length > 0 &&
+  command.devices.every(isDevice) &&
+  Array.isArray(command.execution) &&
+  command.execution.length > 0 &&
+  command.execution.every(isExecution);
+// What is wrong with a request's envelope, or undefined. The fields Google
+// sends (developers.home.google.com/cloud-to-cloud/intents/sync, query,
+// execute and disconnect): requestId, inputs[0].intent and, for QUERY and
+// EXECUTE, inputs[0].payload
+function requestProblem(body) {
+  if (!isObject(body)) return 'The request body must be a JSON object.';
+  if (!isId(body.requestId)) return 'requestId must be a string.';
+  if (
+    !Array.isArray(body.inputs) ||
+    body.inputs.length == 0 ||
+    !isObject(body.inputs[0])
+  ) {
+    return 'inputs must be a list of objects.';
+  }
+  var input = body.inputs[0];
+  if (INTENTS.indexOf(input.intent) == -1) return 'Unknown intent.';
+  var payload = input.payload;
+  if (
+    input.intent == 'action.devices.QUERY' &&
+    !(
+      isObject(payload) &&
+      Array.isArray(payload.devices) &&
+      payload.devices.every(isDevice)
+    )
+  ) {
+    return 'QUERY needs payload.devices, each with an id.';
+  }
+  if (
+    input.intent == 'action.devices.EXECUTE' &&
+    !(
+      isObject(payload) &&
+      Array.isArray(payload.commands) &&
+      payload.commands.length > 0 &&
+      payload.commands.every(isCommand)
+    )
+  ) {
+    return 'EXECUTE needs payload.commands, each with devices and executions.';
+  }
+  return undefined;
+}
+
 // Nested attribute/ element tester
 function getSafe(fn) {
   try {

@@ -26,7 +26,7 @@ module.exports = async (t, { app, fixtures }) => {
     const res = await agent
       .put('/devices')
       .set('Origin', SITE_ORIGIN)
-      .send({ friendlyName: 'Copycat', endpointId: victimDevice.endpointId, capabilities: ['PowerController'], displayCategories: ['SWITCH'] });
+      .send({ friendlyName: 'Copycat', description: 'Switch', endpointId: victimDevice.endpointId, capabilities: ['PowerController'], displayCategories: ['SWITCH'] });
     assert.equal(res.status, 201);
     assert.notEqual(res.body.endpointId, victimDevice.endpointId);
     assert.equal(await Devices.countDocuments({ endpointId: victimDevice.endpointId }), 1);

@@ -220,8 +220,13 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   // Error Handler
   app.use(function (err, req, res, next) {
+    // Already answered: Express ends the connection
+    if (res.headersSent) return next(err);
     if (err.status == 404) {
-      logger.log('warn', '[App] Not found: ' + err.status + ', path: ' + req.path);
+      logger.log(
+        'warn',
+        '[App] Not found: ' + err.status + ', path: ' + req.path
+      );
     } else {
       logger.log(
         'error',

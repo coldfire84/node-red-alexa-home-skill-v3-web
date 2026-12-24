@@ -4,15 +4,18 @@
 // DeleteReport), sent when a customer adds, changes or deletes devices.
 // The endpoints are built by the same code as the discovery response
 // (func-alexa.js buildEndpointsAsync). An event holds at most 300 endpoints
-// and 256 KB (Amazon's limits); larger sets are split.
+// and its payload at most 256 KB ("Alexa.Discovery": "Maximum payload size
+// for AddOrUpdateReport event – 256 kilobytes (KB)"); larger sets are split.
 ///////////////////////////////////////////////////////////////////////////
 const { v4: uuidv4 } = require('uuid');
 const gateway = require('./alexa-gateway');
 const { buildEndpointsAsync } = require('./func-alexa');
 
 const MAX_ENDPOINTS = 300;
-// Below Amazon's 256 KB, leaving room for the header and the token
-const MAX_PAYLOAD_BYTES = 250 * 1024;
+// 256 KB read as 256,000 bytes (the smaller reading), less 4 KB for the
+// header and the scope with its token: the budget for the endpoints array
+const MAX_EVENT_BYTES = 256 * 1000;
+const MAX_ENDPOINTS_BYTES = MAX_EVENT_BYTES - 4096;
 
 function discoveryEvent(name, endpoints) {
   return (token) => ({
@@ -31,23 +34,28 @@ function discoveryEvent(name, endpoints) {
   });
 }
 
-/** Split endpoints into lists within Amazon's count and size limits. */
+/**
+ * Split endpoints into lists within Amazon's count and size limits. The
+ * size counted is the serialised array, brackets and commas included.
+ */
 function batches(endpoints) {
   const out = [];
   let current = [];
-  let size = 0;
+  let size = 2; // []
   for (const endpoint of endpoints) {
     const bytes = Buffer.byteLength(JSON.stringify(endpoint));
+    const separator = current.length > 0 ? 1 : 0;
     if (
       current.length > 0 &&
-      (current.length >= MAX_ENDPOINTS || size + bytes > MAX_PAYLOAD_BYTES)
+      (current.length >= MAX_ENDPOINTS ||
+        size + separator + bytes > MAX_ENDPOINTS_BYTES)
     ) {
       out.push(current);
       current = [];
-      size = 0;
+      size = 2;
     }
+    size += (current.length > 0 ? 1 : 0) + bytes;
     current.push(endpoint);
-    size += bytes;
   }
   if (current.length > 0) out.push(current);
   return out;
@@ -71,7 +79,9 @@ async function sendDiscoveryReportsAsync(
   )) {
     events.push(['DeleteReport', ids]);
   }
-  for (const endpoints of batches(await buildEndpointsAsync(devices))) {
+  for (const endpoints of batches(
+    await buildEndpointsAsync(devices, { user })
+  )) {
     events.push(['AddOrUpdateReport', endpoints]);
   }
   for (const [name, endpoints] of events) {
@@ -88,4 +98,10 @@ async function sendDiscoveryReportsAsync(
   return { ok: true, results };
 }
 
-module.exports = { sendDiscoveryReportsAsync, batches, MAX_ENDPOINTS };
+module.exports = {
+  sendDiscoveryReportsAsync,
+  batches,
+  discoveryEvent,
+  MAX_ENDPOINTS,
+  MAX_EVENT_BYTES,
+};

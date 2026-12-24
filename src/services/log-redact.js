@@ -2,7 +2,8 @@
 ///////////////////////////////////////////////////////////////////////////
 // Removes credentials from log messages before they are written.
 // Log messages are mostly built by joining strings and JSON.stringify()
-// output, so redaction works on the final text.
+// output, so redaction works on the final text. redactValue() also walks
+// the objects passed to the logger as metadata.
 ///////////////////////////////////////////////////////////////////////////
 const REDACTED = '[redacted]';
 const SECRET_KEYS = [
@@ -20,25 +21,102 @@ const SECRET_KEYS = [
   'mqttPass',
   'hash',
   'salt',
+  // Lock PINs (Google two-factor challenge)
+  'pin',
 ];
-// "key": "value" pairs in JSON text, for the keys above
-const KEYS = '(?:' + SECRET_KEYS.join('|') + ')';
-const SECRET_JSON_VALUE = new RegExp(
-  '("' + KEYS + '"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"',
-  'g'
-);
-// The same in JSON that was encoded twice: \"key\":\"value\". Inside the
-// value, a quote is \\\", a backslash \\\\ and other escapes \\n.
-const SECRET_JSON_VALUE_TWICE = new RegExp(
-  String.raw`(\\"` +
+// "code" is an OAuth grant code, unless it is an error or status code,
+// which stays readable: upper-case words joined by _ (INVALID_VALUE),
+// Node.js system errors (ETIMEDOUT) or a short number (404)
+const CODE_KEY = 'code';
+const ERROR_CODE = /^(?:[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|E[A-Z]{2,}|\d{1,4})$/;
+const KEYS = '(?:' + SECRET_KEYS.concat(CODE_KEY).join('|') + ')';
+const lower = (key) => String(key).toLowerCase();
+const isSecretKey = (key) => SECRET_KEYS.some((k) => lower(k) == lower(key));
+const isCodeKey = (key) => lower(key) == CODE_KEY;
+const keepsValue = (key, value) =>
+  isCodeKey(key) &&
+  (typeof value == 'string' || typeof value == 'number') &&
+  ERROR_CODE.test(String(value));
+
+// "key": value pairs in JSON text, for the keys above (any case), at any
+// depth of encoding: JSON in a string in JSON reads \"key\": \"value\", one
+// level more \\\"key\\\": \\\"value\\\". The backslashes before the key's
+// quotes are captured, and must be the same after it.
+const JSON_KEY = new RegExp('(\\\\*)"(' + KEYS + ')\\1"\\s*:\\s*', 'gi');
+// A value that is not a string: a number, true, false or null
+const BARE_VALUE = /^-?[\w.+-]+/;
+
+// Where a JSON string value ends: its value starts at start, and its
+// opening quote had depth backslashes before it. A quote closes the value
+// when the run r of backslashes before it has r % (2 * depth + 2) == depth
+// (depth 0: an even run, as in plain JSON); other quotes are escaped ones
+// inside the value. Returns the index of the closing quote's first
+// backslash (or of the quote), -1 when the text ends first.
+function stringEnd(text, start, depth) {
+  for (let i = start; i < text.length; i++) {
+    if (text[i] != '"') continue;
+    let run = 0;
+    while (run < i - start && text[i - 1 - run] == '\\') run++;
+    if (run % (2 * depth + 2) == depth) return i - depth;
+  }
+  return -1;
+}
+
+// The JSON value after a key: [end index, the value's text]
+function jsonValue(text, start, opening, depth) {
+  if (text.startsWith(opening, start)) {
+    const end = stringEnd(text, start + opening.length, depth);
+    if (end < 0) return [text.length, text.slice(start + opening.length)];
+    return [end + opening.length, text.slice(start + opening.length, end)];
+  }
+  const bare = BARE_VALUE.exec(text.slice(start));
+  return bare ? [start + bare[0].length, bare[0]] : undefined;
+}
+
+function redactJsonPairs(text) {
+  let out = '';
+  let last = 0;
+  const pattern = new RegExp(JSON_KEY.source, JSON_KEY.flags);
+  let match;
+  while ((match = pattern.exec(text))) {
+    const opening = match[1] + '"';
+    const start = match.index + match[0].length;
+    const value = jsonValue(text, start, opening, match[1].length);
+    if (!value) continue;
+    pattern.lastIndex = value[0];
+    if (keepsValue(match[2], value[1])) continue;
+    out += text.slice(last, start) + opening + REDACTED + opening;
+    last = value[0];
+  }
+  return out + text.slice(last);
+}
+
+// key: 'value', key: "value", key: 123 and key=value outside JSON (objects
+// printed by util.inspect, MongoDB errors, query strings)
+const LOOSE_PAIR = new RegExp(
+  '(?<![\\w"\\\\])(' +
     KEYS +
-    String.raw`\\"\s*:\s*)\\"(?:[^"\\]|\\\\\\"|\\\\\\\\|\\\\[^"\\])*\\"`,
-  'g'
+    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*)' +
+    '|=([^\\s&"\',;)}\\]]+))',
+  'gi'
 );
-// "code": "value" is an OAuth grant code, unless it is an upper-case error
-// code such as INVALID_VALUE, which stays readable
-const CODE_JSON_VALUE = /("code"\s*:\s*)"((?:[^"\\]|\\.)*)"/g;
-const ERROR_CODE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/;
+function redactLoosePairs(text) {
+  return text.replace(LOOSE_PAIR, (match, key, colon, value, setting) => {
+    if (setting !== undefined) {
+      return keepsValue(key, setting) ? match : key + '=' + REDACTED;
+    }
+    const unquoted = value.replace(/^["']|["']$/g, '');
+    return keepsValue(key, unquoted)
+      ? match
+      : key + colon + "'" + REDACTED + "'";
+  });
+}
+
+// Values MongoDB repeats in its error messages: E11000 ... dup key: { ... }
+// and Cast to ... failed for value "..."
+const DUP_KEY = /(dup key: )\{[^}]*\}/g;
+const CAST_VALUE =
+  /(failed for value )("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)/g;
 // Authorization header values, as sent (case-sensitive, credential-length)
 const AUTH_HEADER_VALUE = /\b(Bearer|Basic) [A-Za-z0-9._~+/=-]{16,}/g;
 // Credentials in URLs: scheme://user:password@host
@@ -52,12 +130,9 @@ const AMAZON_TOKEN = /Atz[ar]\|[A-Za-z0-9._~+/=|-]+/g;
 
 function redact(text) {
   if (typeof text !== 'string') return text;
-  return text
-    .replace(SECRET_JSON_VALUE, '$1"' + REDACTED + '"')
-    .replace(SECRET_JSON_VALUE_TWICE, '$1\\"' + REDACTED + '\\"')
-    .replace(CODE_JSON_VALUE, (match, prefix, value) =>
-      ERROR_CODE.test(value) ? match : prefix + '"' + REDACTED + '"'
-    )
+  return redactLoosePairs(redactJsonPairs(text))
+    .replace(DUP_KEY, '$1{ ' + REDACTED + ' }')
+    .replace(CAST_VALUE, '$1' + REDACTED)
     .replace(AUTH_HEADER_VALUE, '$1 ' + REDACTED)
     .replace(URL_PASSWORD, '$1' + REDACTED + '@')
     .replace(PATH_TOKEN, '$1' + REDACTED)
@@ -65,4 +140,35 @@ function redact(text) {
     .replace(AMAZON_TOKEN, REDACTED);
 }
 
-module.exports = { redact, REDACTED };
+const MAX_DEPTH = 8;
+/**
+ * A redacted copy of a value logged as metadata: strings as in redact(),
+ * the values of the keys above replaced (numbers and objects too), objects,
+ * arrays and errors walked. The caller's objects are not changed.
+ */
+function redactValue(value, key, depth = 0, seen = new WeakSet()) {
+  if (key !== undefined && value !== undefined && value !== null) {
+    if (isSecretKey(key)) return REDACTED;
+    if (isCodeKey(key)) return keepsValue(key, value) ? value : REDACTED;
+  }
+  if (typeof value == 'string') return redact(value);
+  if (value === null || typeof value != 'object') return value;
+  if (value instanceof Date) return value;
+  if (depth >= MAX_DEPTH || seen.has(value)) return REDACTED;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => redactValue(item, undefined, depth + 1, seen));
+  }
+  const copy = {};
+  if (value instanceof Error) {
+    copy.name = value.name;
+    copy.message = redact(value.message);
+    if (value.stack) copy.stack = redact(value.stack);
+  }
+  for (const k of Object.keys(value)) {
+    copy[k] = redactValue(value[k], k, depth + 1, seen);
+  }
+  return copy;
+}
+
+module.exports = { redact, redactValue, REDACTED };

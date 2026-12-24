@@ -11,6 +11,7 @@ const logger = require('../loaders/logger');
 ///////////////////////////////////////////////////////////////////////////
 const gHomeFunc = require('./func-ghome');
 const alexaFunc = require('./func-alexa');
+const buildChangeReport = alexaFunc.buildChangeReport;
 const homegraph = require('./homegraph');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
@@ -672,32 +673,7 @@ const sendAlexaState = async (user, device) => {
     ) {
       var state = await alexaQueryDeviceState(device);
       if (state != undefined) {
-        var messageId = uuidv4(); // Generate messageId
-        var changeReport = {
-          event: {
-            header: {
-              namespace: 'Alexa',
-              name: 'ChangeReport',
-              payloadVersion: '3',
-              messageId: messageId,
-            },
-            endpoint: {
-              scope: {
-                type: 'BearerToken',
-                token: 'placeholder',
-              },
-              endpointId: device.endpointId,
-            },
-            payload: {
-              change: {
-                cause: {
-                  type: 'APP_INTERACTION',
-                },
-                properties: state,
-              },
-            },
-          },
-        };
+        var changeReport = buildChangeReport(device, state);
         alexaSendState(user, changeReport);
       }
     } else {

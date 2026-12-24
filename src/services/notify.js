@@ -32,6 +32,7 @@ const Account = require('../models/account');
 const Devices = require('../models/devices');
 const { userRef } = require('./platform-http');
 const alexaDiscovery = require('./alexa-discovery');
+const alexaInventory = require('./alexa-inventory');
 const homegraph = require('./homegraph');
 
 // A whole number of milliseconds from the environment, 0 included
@@ -264,15 +265,15 @@ async function sendAlexa(id, work) {
   }
   const deletedIds = [...work.deleted];
   const changedIds = [...work.changed].filter((e) => !work.deleted.has(e));
-  // Devices deleted meanwhile are left out; their delete is queued
-  const devices = changedIds.length
-    ? await read(
-        Devices.find({
-          username: account.username,
-          endpointId: { $in: changedIds },
-        })
-      )
-    : [];
+  // Only devices in the account's Alexa inventory (alexa-inventory.js),
+  // and those a delete moved into it. Devices deleted meanwhile are left
+  // out; their delete is queued.
+  const devices = alexaInventory.notifySelection(
+    await read(
+      Devices.find({ username: account.username }).sort({ endpointId: 1 })
+    ),
+    { changed: changedIds, deleted: deletedIds }
+  );
   if (devices.length === 0 && deletedIds.length === 0) return 'skipped';
   const result = await alexaDiscovery.sendDiscoveryReportsAsync(account, {
     devices,

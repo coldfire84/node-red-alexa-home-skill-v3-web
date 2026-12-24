@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/alexa/alexa-smarthome",
+  "path": "validation_schemas/alexa_smart_home_message_schema.json",
+  "commit": "d592bcfa2576eefe8dc3d29efc33142f276698ad",
+  "commitDate": "2025-07-03T21:39:21Z",
+  "url": "https://raw.githubusercontent.com/alexa/alexa-smarthome/d592bcfa2576eefe8dc3d29efc33142f276698ad/validation_schemas/alexa_smart_home_message_schema.json",
+  "sha256": "8a3794fdaff83a9687c564a11d2a273d7b32a8eb644f4eb4736f18e62c4fddda",
+  "license": "Amazon Software License 1.0, see LICENSE.txt",
+  "retrieved": "2026-12-19"
+}

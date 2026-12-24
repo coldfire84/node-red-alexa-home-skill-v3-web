@@ -115,8 +115,8 @@ $("#ThermostatController").change(function(e) {
 		if ($('#HEAT').prop('checked') == false && $('#COOL').prop('checked') == false
 			&& $('#AUTO').prop('checked') == false && $('#ECO').prop('checked') == false
 			&& $('#OFF').prop('checked') == false && $('#ON').prop('checked') == false){
-				// By default, enable AUTO
-				$('#AUTO').prop('checked', true);
+				// By default, enable HEAT (Alexa needs HEAT or COOL)
+				$('#HEAT').prop('checked', true);
 			}
 		// Catch re-enable capability after disabling, to ensure device type correct
 		if ($('#OTHER').prop('checked') ==  false){

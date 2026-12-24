@@ -74,10 +74,6 @@ passport.use(
       .populate('grant')
       .exec(function (error, token) {
         if (!error && token) {
-          logger.log(
-            'debug',
-            '[OAuth] Returned OAuth Token: ' + token._id
-          );
           // Check token is active, has a grant, grant is active, has use and user is active
           if (
             token.active &&

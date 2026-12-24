@@ -28,6 +28,8 @@ const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
   require('../services/func-alexa').buildCommandResponseAsync;
+const inputKey = require('../services/device-rules').inputKey;
+const { userRef } = require('../services/platform-http');
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
@@ -39,15 +41,21 @@ router.get(
     try {
       // ssendEventUid(req.path, "Discovery", "Running device discovery", req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
-      var devices = await Devices.find({ username: user });
-      var devs = await buildEndpointsAsync(devices);
-      logger.log(
-        'debug',
-        '[Alexa Discovery] Alexa Discovery response for user: ' +
-          req.user.username +
-          ', response: ' +
-          JSON.stringify(devs)
-      );
+      var devices = await Devices.find({ username: user }).sort({
+        endpointId: 1,
+      });
+      // Alexa (bearer) gets only endpoints its schema accepts, at most 300.
+      // The Node-RED add-in (basic) lists every device in its editor.
+      var basic = /^basic /i.test(req.headers.authorization || '');
+      var devs = await buildEndpointsAsync(devices, {
+        all: basic,
+        user: req.user,
+      });
+      logger.log('debug', '[Alexa Discovery] Discovery response', {
+        user: userRef(req.user),
+        devices: devices.length,
+        endpoints: devs.length,
+      });
       res.send(devs);
     } catch (e) {
       logger.log(
@@ -159,6 +167,17 @@ router.post(
       // Cleanup req.body prior to using as source for MQTT command message
       delete req.body.directive.header.correlationToken;
       delete req.body.directive.endpoint.scope.token;
+      // Inputs are declared with Amazon's names (HDMI 1); Node-RED flows
+      // know them by their key (HDMI1)
+      if (
+        req.body.directive.header.namespace == 'Alexa.InputController' &&
+        req.body.directive.payload &&
+        req.body.directive.payload.input
+      ) {
+        req.body.directive.payload.input = inputKey(
+          req.body.directive.payload.input
+        );
+      }
       // Generate MQTT command message
       var message = JSON.stringify(req.body);
       logger.log(
@@ -177,17 +196,20 @@ router.post(
           ' topic: ' +
           topic
       );
-      // Build 'command' object used to track acknowledgement
-      var command = {
+      // Track the command until Node-RED acknowledges it on
+      // response/<username>/<endpointId> with this messageId
+      // (services/command-tracker.js)
+      ongoingCommands.add({
+        platform: 'alexa',
         user: req.user.username,
         userId: req.user._id,
+        messageId: req.body.directive.header.messageId,
+        endpointId: req.body.directive.endpoint.endpointId,
         res: res,
         response: response,
         source: 'Alexa',
         timestamp: Date.now(),
-      };
-      // Add command object to ongoingCommands for tracking
-      ongoingCommands[req.body.directive.header.messageId] = command;
+      });
       //client.hset(req.body.directive.header.messageId, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
     } catch (e) {
       logger.log(

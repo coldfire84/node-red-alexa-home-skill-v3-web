@@ -38,6 +38,9 @@ const removeUserServices =
 ///////////////////////////////////////////////////////////////////////////
 // Tells Alexa and Google about added, changed and deleted devices
 const notify = require('../services/notify');
+const { MAX_DEVICES, newProblems } = require('../services/device-rules');
+// The messages for a refused device save, one per line
+const problemText = (found) => found.map((p) => p.message).join('\n');
 // const sendPageView = require('../services/ganalytics').sendPageView;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -900,6 +903,21 @@ router.put(
           .status(500)
           .send('Please ensure your devices have unique names!');
       }
+      // Alexa's and Google's rules (device-rules.js), and Amazon's limit
+      // of 300 devices per account
+      var found = newProblems(device);
+      if (found.length > 0) {
+        return res.status(400).send(problemText(found));
+      }
+      if ((await Devices.countDocuments({ username: user })) >= MAX_DEVICES) {
+        return res
+          .status(400)
+          .send(
+            'You can have up to ' +
+              MAX_DEVICES +
+              ' devices, the most Alexa allows for one account.'
+          );
+      }
       // Require 2FA PIN on Google Home-enabled user Smart Lock
       if (
         req.user.activeServices.indexOf('Google') > -1 &&
@@ -921,12 +939,24 @@ router.put(
       var dev = new Devices(device);
       // Save device
       await dev.save();
+      // The count above and this insert are separate steps, so requests
+      // made at the same time can all pass it. Each one counts again after
+      // its insert and removes its own device if the account is over the
+      // limit: the last insert's count sees every device kept, so no more
+      // than MAX_DEVICES stay. Requests that overlap may all be refused.
+      if ((await Devices.countDocuments({ username: user })) > MAX_DEVICES) {
+        await Devices.deleteOne({ _id: dev._id });
+        return res
+          .status(400)
+          .send(
+            'You can have up to ' +
+              MAX_DEVICES +
+              ' devices, the most Alexa allows for one account.'
+          );
+      }
       // Success, send 201 status
       res.status(201).send(dev);
-      logger.log(
-        'debug',
-        '[Devices] New device created: ' + JSON.stringify(dev)
-      );
+      logger.log('debug', '[Devices] New device created: ' + dev.endpointId);
       notify.changed(req.user, dev.endpointId);
     } catch (e) {
       // General error, send 500 status
@@ -1147,6 +1177,24 @@ router.post(
           _id: device._id,
           username: device.username,
         });
+        if (!data) return res.status(404).send();
+        // Alexa's and Google's rules; an edit may not add a problem the
+        // device did not already have (device-rules.js newProblems)
+        var previous = data.toJSON();
+        var found = newProblems(
+          Object.assign({}, previous, {
+            friendlyName: device.friendlyName,
+            description: device.description,
+            capabilities: device.capabilities,
+            displayCategories: device.displayCategories,
+            reportState: device.reportState,
+            attributes: device.attributes,
+          }),
+          previous
+        );
+        if (found.length > 0) {
+          return res.status(400).send(problemText(found));
+        }
         // Update elements based upon user submission
         data.friendlyName = device.friendlyName;
         data.description = device.description;
@@ -1179,10 +1227,7 @@ router.post(
         res.status(201).send(data);
         logger.log(
           'debug',
-          '[Update Device] Updated device for user: ' +
-            req.user.username +
-            ', device: ' +
-            JSON.stringify(data)
+          '[Update Device] Updated device: ' + data.endpointId
         );
         notify.changed(req.user, data.endpointId);
       } else {
@@ -1270,11 +1315,16 @@ router.post(
         var endpointIds = [
           ...new Set(devices.map((d) => Number(d.endpointId))),
         ];
-        var owned = await Devices.countDocuments({
+        var stored = await Devices.find({
           username: req.user.username,
           endpointId: { $in: endpointIds },
-        });
-        if (owned !== endpointIds.length) return res.status(400).send();
+        }).lean();
+        if (stored.length !== endpointIds.length) {
+          return res.status(400).send();
+        }
+        // Every update is checked before any is written. An update may not
+        // add a problem the device did not already have (device-rules.js).
+        var updates = [];
         for (var i = 0; i < devices.length; i++) {
           var endpointId = Number(devices[i].endpointId);
           var update = Object.assign({}, devices[i], {
@@ -1282,8 +1332,16 @@ router.post(
             endpointId: endpointId,
           });
           delete update._id;
+          var current = stored.find((d) => d.endpointId === endpointId);
+          var found = newProblems(Object.assign({}, current, update), current);
+          if (found.length > 0) {
+            return res.status(400).send(problemText(found));
+          }
+          updates.push(update);
+        }
+        for (const update of updates) {
           await Devices.updateOne(
-            { username: req.user.username, endpointId: endpointId },
+            { username: req.user.username, endpointId: update.endpointId },
             update
           );
         }

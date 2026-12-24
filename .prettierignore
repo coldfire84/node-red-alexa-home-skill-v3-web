@@ -3,3 +3,4 @@ build
 coverage
 *.ejs
 swagger.yaml
+test/specs/vendor

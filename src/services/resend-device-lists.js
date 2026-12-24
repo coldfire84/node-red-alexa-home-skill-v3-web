@@ -38,6 +38,7 @@ const gateway = require('./alexa-gateway');
 const { http } = require('./platform-http');
 const alexaDiscovery = require('./alexa-discovery');
 const { buildEndpointsAsync } = require('./func-alexa');
+const { alexaInventory } = require('./alexa-inventory');
 const homegraph = require('./homegraph');
 const { ProgressFile, ProgressFileError } = require('./progress-file');
 
@@ -165,13 +166,18 @@ async function planAccountAsync(id, ready) {
   const granted =
     services.includes('Amazon') && (await gateway.hasGrantAsync(account._id));
   let endpoints = 0;
+  // The account's Alexa inventory, as discovery selects it (sorted by
+  // endpointId, defaults applied, at most 300)
+  let alexaDevices = [];
   if (granted && ready.alexa && devices.length > 0) {
-    endpoints = (await buildEndpointsAsync(devices, { user: account._id }))
+    alexaDevices = alexaInventory(devices).sent.map((entry) => entry.device);
+    endpoints = (await buildEndpointsAsync(alexaDevices, { user: account._id }))
       .length;
   }
   return {
     account,
     devices,
+    alexaDevices,
     endpoints,
     amazon: granted,
     alexa: endpoints > 0,
@@ -351,7 +357,7 @@ async function resendDeviceListsAsync(options = {}) {
       // or whose event Alexa refuses, is skipped and counted
       const sent = await alexaDiscovery.sendDiscoveryReportsAsync(
         plan.account,
-        { devices: plan.devices, readOnly: true }
+        { devices: plan.alexaDevices, readOnly: true }
       );
       const last = sent.results[sent.results.length - 1];
       if (!sent.ok && last && last.outcome === 'needs-web-app') {

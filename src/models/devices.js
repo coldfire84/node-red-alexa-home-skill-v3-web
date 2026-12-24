@@ -26,6 +26,10 @@ var Devices = new Schema({
 });
 
 Devices.plugin(AutoIncrement, { inc_field: 'endpointId' });
+// Every account's devices are read by username (discovery, SYNC, the
+// 300-device limit). A database that already has this index (username_1,
+// ascending, not unique) is left as it is; one without it gets it.
+Devices.index({ username: 1 });
 
 module.exports = mongoose.model('Devices', Devices);
 
