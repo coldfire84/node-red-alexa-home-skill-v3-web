@@ -716,6 +716,83 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    'Fahrenheit from the account country is not written if a temperature was stored meanwhile',
+    async () => {
+      const owner = await fixtures.createUser({ country: 'US' });
+      for (const [field, value] of [
+        ['state.temperature', 68],
+        ['state.thermostatSetPoint', 70],
+        ['validRange.minimumValue', 50],
+        ['validRange.maximumValue', 90],
+      ]) {
+        const created = await make(owner, 'Late ' + field, thermostat({ thermostatModes: ['HEAT'] }, { state: { time: new Date().toISOString() } }));
+        const read = await Devices.collection.findOne({ _id: created._id });
+        const plan = await repair.planRepairAsync(read, async () => 'US');
+        assert.match(plan.actions['temperatureScale.required'], /set to FAHRENHEIT/, field);
+        // A state update (or an older client) stores a temperature now
+        await Devices.collection.updateOne({ _id: created._id }, { $set: { [field]: value } });
+        assert.equal(await repair.writeRepairAsync(read, plan), false, field + ': not written');
+        const after = await Devices.collection.findOne({ _id: created._id });
+        assert.equal(after.attributes.temperatureScale, undefined, field);
+      }
+      // Nothing stored meanwhile: written
+      const quiet = await make(owner, 'Quiet', thermostat({ thermostatModes: ['HEAT'] }, { state: { time: new Date().toISOString() } }));
+      const read = await Devices.collection.findOne({ _id: quiet._id });
+      const plan = await repair.planRepairAsync(read, async () => 'US');
+      assert.equal(await repair.writeRepairAsync(read, plan), true);
+      assert.equal((await Devices.collection.findOne({ _id: quiet._id })).attributes.temperatureScale, 'FAHRENHEIT');
+    }
+  );
+
+  await t.test(
+    'at the failure limit the run stops before keeping one more, and the progress file can be resumed',
+    async () => {
+      const owner = await fixtures.createUser({ country: 'GB' });
+      const LIMIT = 1000;
+      await Devices.collection.insertMany(
+        Array.from({ length: LIMIT + 5 }, (_, i) => ({
+          username: owner.username,
+          endpointId: 900000 + i,
+          friendlyName: 'Bulk plug ' + i,
+          description: '',
+          capabilities: ['PowerController'],
+          displayCategories: ['SMARTPLUG'],
+          reportState: false,
+          attributes: { roomHint: 'Hall' },
+        }))
+      );
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repair-limit-'));
+      const stateFile = path.join(dir, 'progress.json');
+      const db = Devices.collection.conn.db;
+      const refuse = (on) =>
+        db.command({
+          collMod: 'devices',
+          validator: on ? { description: { $ne: 'Device controlled by Node-RED' } } : {},
+          validationLevel: on ? 'strict' : 'off',
+        });
+      try {
+        await refuse(true);
+        await assert.rejects(
+          run({ apply: true, account: String(owner._id), progressFile: stateFile }),
+          /more than 1000 devices could not be written/
+        );
+        const kept = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+        assert.equal(kept.failed.length, LIMIT, 'no more than the limit kept');
+        assert.equal(kept.checked, LIMIT, 'the device that did not fit is checked again');
+        await refuse(false);
+        const resumed = await run({ apply: true, resume: stateFile });
+        assert.equal(resumed.result.complete, true);
+        assert.equal(resumed.result.outcome['tried again: changed'], LIMIT);
+        assert.equal(resumed.result.outcome.changed, 5);
+      } finally {
+        await refuse(false);
+        await Devices.collection.deleteMany({ username: owner.username });
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  );
+
   await t.test('an applying run needs an explicit scope', async () => {
     await assert.rejects(run({ apply: true }), /needs --account or --all/);
     await assert.rejects(

@@ -170,6 +170,7 @@ async function planRepairAsync(device, country) {
       : {};
   const actions = {};
   const fields = {};
+  let noTemperatures = false;
 
   if (
     todo.includes('displayCategories.required') ||
@@ -249,6 +250,8 @@ async function planRepairAsync(device, country) {
         attributes.temperatureScale = scale;
         actions['temperatureScale.required'] =
           'set to ' + scale + ' from the account country';
+        // Safe only while no temperature is stored: the write checks again
+        if (scale === 'FAHRENHEIT') noTemperatures = true;
       }
     }
   }
@@ -323,6 +326,7 @@ async function planRepairAsync(device, country) {
     fields,
     actions,
     write,
+    noTemperatures,
   };
 }
 
@@ -351,6 +355,16 @@ function updateFor(device, plan) {
   return update;
 }
 
+// The stored temperatures (besides attributes.temperatureRange) that would
+// change meaning with a scale set: null matches a field missing or null,
+// which storesTemperatures counts as not stored
+const NO_TEMPERATURES = {
+  'state.temperature': null,
+  'state.thermostatSetPoint': null,
+  'validRange.minimumValue': null,
+  'validRange.maximumValue': null,
+};
+
 /**
  * Write a planned repair: one updateOne, matched on the attributes,
  * description, types and capabilities read (the plan depends on all of
@@ -367,6 +381,9 @@ async function writeRepairAsync(device, plan) {
       description: asRead(device.description),
       displayCategories: asRead(device.displayCategories),
       capabilities: asRead(device.capabilities),
+      // Fahrenheit from the account country: still no temperature stored
+      // (attributes.temperatureRange is part of attributes above)
+      ...(plan.noTemperatures ? NO_TEMPERATURES : {}),
     },
     updateFor(device, plan)
   );
@@ -549,15 +566,18 @@ async function repairDevicesAsync(options = {}) {
   const checkpoint = () => {
     if (progress) progress.save(Object.assign({}, state, { failed: owed() }));
   };
+  // Checked before the device is added, so the progress file never holds
+  // more than MAX_FAILED; a device not added is checked again on resume
+  // (state.lastId is the one before it)
   const keep = (device) => {
-    state.failed.push(String(device._id));
-    if (state.failed.length + retry.length - retryAt > MAX_FAILED) {
+    if (state.failed.length + retry.length - retryAt >= MAX_FAILED) {
       throw new ProgressFileError(
         'more than ' +
           MAX_FAILED +
           ' devices could not be written; stopped. Check the database, then continue with --apply --resume'
       );
     }
+    state.failed.push(String(device._id));
   };
 
   state.failed = [];
