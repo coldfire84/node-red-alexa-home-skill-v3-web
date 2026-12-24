@@ -104,9 +104,13 @@ say "configuration: ${#CONFIG_PATHS[@]} path(s)"; printf '  %s\n' "${CONFIG_PATH
 say "TLS material (locations only):"; printf '  %s\n' "${TLS_PATHS[@]}"
 if [ "$DRY_RUN" = 1 ]; then say "dry run: nothing written"; exit 0; fi
 
-mkdir -p "$RUN"
+mkdir -p -- "$OUT"
+# Exclusive: a second run in the same second stops here and leaves the
+# first run's directory alone
+mkdir -- "$RUN" 2>/dev/null || die "$RUN already exists (another backup in the same second?); try again"
 DONE=0
-# A run that does not finish leaves nothing behind
+# A run that does not finish leaves nothing behind: only the directory this
+# run created
 trap '[ "$DONE" = 1 ] || rm -rf -- "$RUN"' EXIT
 need=$("$DOCKER" exec "$MONGO" sh -c 'du -sm /data/db 2>/dev/null | cut -f1' || echo 0)
 free=$(df -Pm "$RUN" | awk 'NR==2 {print $4}')

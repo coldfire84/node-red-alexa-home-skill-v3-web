@@ -10,6 +10,7 @@
 #     the counts mongodump reported when the backup was made
 #  5. lists the configuration files in the backup
 #  6. deletes the scratch container and its volume, whatever the outcome
+#     (only those this run created: a --name already in use is refused)
 #
 # Usage:
 #   scripts/backup/restore-test.sh --identity <age private key file> <backup dir>
@@ -41,10 +42,17 @@ done
 say "checksums"
 ( cd "$DIR" && sha256sum -c SHA256SUMS ) || die "checksum mismatch: do not use this backup"
 
+# Never reuse (and so never delete) a container or volume this run did not
+# create
+if "$DOCKER" container inspect "$NAME" >/dev/null 2>&1; then die "a container named $NAME already exists; choose another --name"; fi
+if "$DOCKER" volume inspect "$NAME" >/dev/null 2>&1; then die "a volume named $NAME already exists; choose another --name"; fi
+
 WORK=$(mktemp -d)
+MADE_CONTAINER=0
+MADE_VOLUME=0
 cleanup() {
-  "$DOCKER" rm -f -v "$NAME" >/dev/null 2>&1 || true
-  "$DOCKER" volume rm -f "$NAME" >/dev/null 2>&1 || true
+  if [ "$MADE_CONTAINER" = 1 ]; then "$DOCKER" rm -f -v "$NAME" >/dev/null 2>&1 || true; fi
+  if [ "$MADE_VOLUME" = 1 ]; then "$DOCKER" volume rm -f "$NAME" >/dev/null 2>&1 || true; fi
   rm -rf -- "$WORK"
 }
 trap cleanup EXIT
@@ -57,8 +65,11 @@ VERSION=$(sed -n 's/^mongodb server: db version v\([0-9.]*\).*/\1/p' "$WORK/MANI
 grep -E '^(created|docker|mongodb server):' "$WORK/MANIFEST.txt" | sed 's/^/  /'
 
 say "scratch MongoDB $VERSION ($NAME)"
-"$DOCKER" volume create "$NAME" >/dev/null
-"$DOCKER" run -d --name "$NAME" --network none -v "$NAME":/data/db "docker.io/library/mongo:$VERSION" >/dev/null
+"$DOCKER" volume create "$NAME" >/dev/null || die "could not create the volume $NAME"
+MADE_VOLUME=1
+"$DOCKER" run -d --name "$NAME" --network none -v "$NAME":/data/db "docker.io/library/mongo:$VERSION" >/dev/null \
+  || die "could not start the scratch MongoDB (if a container $NAME was left behind, remove it with: $DOCKER rm -f -v $NAME)"
+MADE_CONTAINER=1
 SHELL_BIN=$("$DOCKER" exec "$NAME" sh -c 'command -v mongosh || command -v mongo')
 for i in $(seq 60); do "$DOCKER" exec "$NAME" "$SHELL_BIN" --quiet --eval 'db.runCommand({ping:1}).ok' 2>/dev/null | grep -q 1 && break; sleep 1; done
 
