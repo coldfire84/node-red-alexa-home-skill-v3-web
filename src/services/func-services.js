@@ -59,9 +59,14 @@ const isGoogleApplication = (application) =>
     Array.isArray(application.domains) &&
     application.domains.includes(GOOGLE_REDIRECT_DOMAIN)
   );
-// A link (or relink) with Google: a new link generation (Account.googleLink)
-const countGoogleLinkAsync = (userId) =>
-  Account.updateOne({ _id: userId }, { $inc: { googleLink: 1 } });
+// Activate Google for the account (filter: { _id } or { username }) and,
+// in the same write, start a new link generation (Account.googleLink): a
+// Home Graph 404 for a request sent before then no longer removes it
+const activateGoogleAsync = (filter) =>
+  Account.updateOne(filter, {
+    $addToSet: { activeServices: 'Google' },
+    $inc: { googleLink: 1 },
+  });
 /**
  * Google told us the account is not linked (a Home Graph 404): remove
  * Google, in one write, only if the account's link generation is still
@@ -202,7 +207,7 @@ module.exports = {
   removeUserServices,
   GOOGLE_REDIRECT_DOMAIN,
   isGoogleApplication,
-  countGoogleLinkAsync,
+  activateGoogleAsync,
   removeGoogleIfSameLinkAsync,
   createACL,
   setupServiceAccount,

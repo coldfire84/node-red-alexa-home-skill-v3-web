@@ -158,4 +158,39 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await reportStateAnswered404(user, () => googleLinks(user));
     assert.deepEqual(await services(user), ['Google']);
   });
+
+  await t.test('a Request Sync sent while a code exchange is under way does not remove the activation it ends with', async () => {
+    await withFakes(async () => {
+      const user = await googleUser();
+      await alreadyLinked(user);
+      // The exchange is held after it has found the grant
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      let reached;
+      const reachedExchange = new Promise((resolve) => (reached = resolve));
+      const findOne = oauthModels.AccessToken.findOne;
+      oauthModels.AccessToken.findOne = function () {
+        const query = findOne.apply(this, arguments);
+        reached();
+        return held.then(() => query);
+      };
+      let linking;
+      try {
+        linking = googleLinks(user);
+        await reachedExchange;
+        const answer = fakes.held();
+        fakes.on(REQUEST_SYNC, answer.reply);
+        const syncing = homegraph.requestSyncAsync(user);
+        await answer.arrived;
+        release();
+        await linking;
+        answer.release(NOT_FOUND);
+        assert.equal((await syncing).outcome, 'relinked');
+      } finally {
+        release();
+        oauthModels.AccessToken.findOne = findOne;
+      }
+      assert.deepEqual(await services(user), ['Google']);
+    });
+  });
 };

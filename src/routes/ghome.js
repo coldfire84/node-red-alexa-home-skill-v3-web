@@ -33,7 +33,6 @@ const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 // Functions
 ///////////////////////////////////////////////////////////////////////////
 const queryDeviceStateAsync = gHomeFunc.queryDeviceStateAsync;
-const updateUserServices = servicesFunc.updateUserServices;
 const removeUserServices = servicesFunc.removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
@@ -72,7 +71,15 @@ router.post(
       (req.user.activeServices &&
         req.user.activeServices.indexOf(serviceName)) == -1
     ) {
-      updateUserServices(req.user.username, serviceName);
+      // A new link generation in the same write (func-services.js)
+      servicesFunc
+        .activateGoogleAsync({ username: req.user.username })
+        .catch((e) =>
+          logger.log('error', '[GHome API] Activating Google failed', {
+            user: userRef(req.user),
+            error: e.message,
+          })
+        );
     }
     // All Google Home actions come in on a single route, we switch them based upon req.body.inputs[0].intent
     switch (intent) {

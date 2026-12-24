@@ -1,7 +1,7 @@
 var oauth2orize = require('oauth2orize');
 var OAuth = require('../models/oauth');
 var withCallback = require('./with-callback');
-var { isGoogleApplication, countGoogleLinkAsync } = require('./func-services');
+var { isGoogleApplication, activateGoogleAsync } = require('./func-services');
 var logger = require('../loaders/logger'); // Moved to own module
 
 var server = oauth2orize.createServer();
@@ -42,21 +42,30 @@ server.exchange(
       userProperty: 'appl',
     },
     function (application, code, redirectURI, done) {
+      // Google linking (again): once the exchange has succeeded, Google is
+      // activated with a new link generation in one write, before the
+      // tokens are handed out, so a Home Graph 404 for a request sent
+      // before then is not taken as this link's
+      var linkedUser;
+      if (isGoogleApplication(application)) {
+        var answer = done;
+        done = function (error, accessToken) {
+          var args = arguments;
+          if (error || !accessToken) return answer.apply(null, args);
+          withCallback(
+            activateGoogleAsync({ _id: linkedUser }),
+            function (activateError) {
+              if (activateError) return answer(activateError);
+              answer.apply(null, args);
+            }
+          );
+        };
+      }
       withCallback(
-        OAuth.GrantCode.findOne({ code: code }).then(async (grant) => {
-          // Google linking (again): a new link generation, so that a Home
-          // Graph 404 for the link before is not taken as this one's
-          if (
-            grant &&
-            grant.active &&
-            grant.application == application.id &&
-            isGoogleApplication(application)
-          )
-            await countGoogleLinkAsync(grant.user);
-          return grant;
-        }),
+        OAuth.GrantCode.findOne({ code: code }),
         function (error, grant) {
           if (grant && grant.active && grant.application == application.id) {
+            linkedUser = grant.user;
             var now = new Date().getTime();
             withCallback(
               OAuth.AccessToken.findOne({

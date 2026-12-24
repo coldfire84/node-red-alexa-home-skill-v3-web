@@ -11,9 +11,9 @@
 //   responses" (requestSync reference), so an unlinked account would go
 //   unnoticed. A 404 means the account is not linked with Google: Google is
 //   marked inactive for that account only, and only if the account's Google
-//   link generation (Account.googleLink, counted at each link) is still the
-//   one read before the request was sent, in the same write, so a late 404
-//   from before a relink does not undo it. Synchronous mode allows one
+//   link generation (Account.googleLink, advanced in the write that
+//   activates Google) is still the one read before the request was sent,
+//   in the same write, so a late 404 from before a relink does not undo it. Synchronous mode allows one
 //   request in flight per agentUserId (a second gets 429); callers
 //   (notify.js) keep one per account. 429, 5xx and no answer are retried
 //   later, with backoff; a 401 gets a new token and one more try.

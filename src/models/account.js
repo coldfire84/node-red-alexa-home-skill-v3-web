@@ -23,10 +23,12 @@ var Account = new Schema({
     },
   },
   activeServices: [],
-  // Google link generation: incremented each time our OAuth server answers
-  // Google's code exchange (a link or relink). A Home Graph 404 removes
-  // Google only if this is still what it was before the request was sent
-  // (services/func-services.js). Unset until the first link after 0.55.
+  // Google link generation: incremented in the same write that activates
+  // Google (a successful code exchange with Google, or a Google request
+  // while Google is not listed). A Home Graph 404 removes Google only if
+  // this is still what it was before the request was sent
+  // (services/func-services.js). Unset until the first activation after
+  // 0.55.
   googleLink: Number,
   active: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
