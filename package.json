@@ -45,7 +45,7 @@
     "mongoose-sequence": "^5.3.1",
     "morgan": "^1.12.1",
     "mqtt": "^4.3.7",
-    "nodemailer": "^9.1.1",
+    "nodemailer": "^10.1.4",
     "oauth2orize": "^1.11.1",
     "passport": "^0.6.0",
     "passport-http": "^0.3.0",
@@ -60,7 +60,7 @@
     "serve-favicon": "^2.5.0",
     "sitemap": "^7.1.1",
     "uid2": "1.0.0",
-    "uuid": "^8.3.2",
+    "uuid": "^11.1.1",
     "winston": "^3.8.1"
   },
   "devDependencies": {
