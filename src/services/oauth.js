@@ -108,6 +108,16 @@ server.exchange(
                     scope: grant.scope,
                   });
                   withCallback(token.save(), function (error) {
+                    if (error) {
+                      logger.log(
+                        'error',
+                        '[OAuth Server] Error saving AccessToken for user: ' +
+                          grant.user +
+                          ', error: ' +
+                          error
+                      );
+                      return done(error);
+                    }
                     var expires = Math.round(
                       (token.expires - new Date().getTime()) / 1000
                     );
@@ -257,19 +267,26 @@ server.exchange(
                     }
                   });
                 } else {
+                  // A failed lookup or a missing grant refuses the refresh;
+                  // nothing below may read a grant that is not there
+                  if (error) {
+                    logger.log(
+                      'error',
+                      '[OAuth Server] Find GrantCode error:' + error
+                    );
+                    return done(error, false);
+                  }
                   if (!grant) {
                     logger.log(
                       'debug',
                       '[OAuth Server] Error, GrantCode not found'
                     );
-                  }
-                  if (!grant.active) {
+                  } else if (!grant.active) {
                     logger.log(
                       'debug',
                       '[OAuth Server] Error, grant not active'
                     );
-                  }
-                  if (grant.application != application.id) {
+                  } else if (grant.application != application.id) {
                     logger.log(
                       'debug',
                       '[OAuth Server] Error, grant.application: ' +
@@ -278,13 +295,7 @@ server.exchange(
                         application.id
                     );
                   }
-                  if (error) {
-                    logger.log(
-                      'error',
-                      '[OAuth Server] Find GrantCode error:' + error
-                    );
-                  }
-                  done(error, null);
+                  done(null, false);
                 }
               }
             );
