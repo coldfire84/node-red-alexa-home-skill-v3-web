@@ -23,6 +23,7 @@ const validateCommandAsync =
 const servicesFunc = require('../services/func-services');
 const { userRef } = require('../services/platform-http');
 const { seenBy } = require('../services/last-seen');
+const usage = require('../services/usage');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 //// const sendPageView = require('../services/ganalytics').sendPageView;
@@ -112,6 +113,13 @@ router.post(
               devices: devs,
             },
           };
+          usage
+            .forUser(req.user)
+            .discovery(
+              'google',
+              { devices: devs.length, leftOut: devices.length - devs.length },
+              requestId
+            );
           logger.log('verbose', '[GHome Sync API] SYNC response', {
             user: userRef(req.user),
             devices: devs.length,
@@ -152,6 +160,32 @@ router.post(
               validateCommandAsync(command, commandDevice, dbDevice, req),
             syncDeviceAsync: buildSyncDeviceAsync,
           });
+          // Counted once per device (anonymous daily totals): the name of
+          // the first command for it; refused devices now, the others when
+          // Node-RED answers or the time limit passes
+          var counts = usage.forUser(req.user);
+          var nameFor = (id) =>
+            usage.googleName(
+              getSafe(
+                () =>
+                  arrCommands.find((command) =>
+                    command.devices.some((device) => String(device.id) == id)
+                  ).execution[0].command
+              )
+            );
+          var refusals = {
+            challengeNeeded: 'challenge',
+            valueOutOfRange: 'invalidValue',
+          };
+          for (let entry of plan) {
+            if (!entry.result) continue;
+            counts.command(
+              'google',
+              nameFor(entry.id),
+              refusals[entry.result.errorCode] || 'failed',
+              requestId + ':' + entry.id
+            );
+          }
           googleExecute.dispatch(plan, {
             requestId: requestId,
             user: req.user,
@@ -159,6 +193,15 @@ router.post(
             ongoingCommands: ongoingCommands,
             publish: (topic, message, callback) =>
               mqttClient.publish(topic, message, callback),
+            entryFields: (entry) => ({
+              usage: counts.tracker(
+                'google',
+                nameFor(entry.id),
+                requestId + ':' + entry.id
+              ),
+            }),
+            // Counted once per device, when its result is known
+            settle: usage.settle,
           });
         } catch (e) {
           logger.log('error', '[GHome Exec API] error:' + e.stack);

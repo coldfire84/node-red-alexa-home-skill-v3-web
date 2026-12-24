@@ -12,6 +12,8 @@ var db = require('./loaders/db'); // Load DB module, note connect happens later
 var mqtt = require('./loaders/mqtt'); // Load MQTT client and connect
 var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
+const usage = require('./services/usage'); // Anonymous daily totals
+const nodeRedClients = require('./services/node-red-clients');
 const redisSessionClient = require('./loaders/redis-sessions'); // Load Limiter Session connection
 let RedisStore = require('connect-redis')(session);
 ///////////////////////////////////////////////////////////////////////////
@@ -134,6 +136,9 @@ const createServer = async () => {
     } catch (e) {
       process.exit(1);
     }
+    // Retention index for the anonymous daily usage totals (400 days);
+    // never fails start-up
+    usage.ensureIndexAsync();
     // Create MQTT ACLs
     let arrayACLs = [
       'command/%u/#',
@@ -187,14 +192,27 @@ const createServer = async () => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
+// Statistics: anonymous daily totals and Node-RED client counts
+///////////////////////////////////////////////////////////////////////////
+nodeRedClients.attach(mqtt.mqttClient);
+usage.start();
+
+///////////////////////////////////////////////////////////////////////////
 // Shutdown
 ///////////////////////////////////////////////////////////////////////////
-// Send pending device change notifications before the process ends (at
-// most 5 s; docker stop waits 10 s). Not under the test runner, whose own
-// exit code must stand.
+// Send pending device change notifications and write the day's pending
+// totals before the process ends (at most 5 s; docker stop waits 10 s).
+// Not under the test runner, whose own exit code must stand.
 require('./loaders/shutdown').onSignals({
   signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
-  tasks: [() => require('./services/notify').drainAsync()],
+  tasks: [
+    // Then write what the sends added to the totals
+    () =>
+      require('./services/notify')
+        .drainAsync()
+        .then(() => usage.flushAsync()),
+    () => usage.stopAsync(),
+  ],
   budgetMs: 5000,
 });
 

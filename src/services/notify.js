@@ -39,6 +39,7 @@ const alexaDiscovery = require('./alexa-discovery');
 const alexaInventory = require('./alexa-inventory');
 const homegraph = require('./homegraph');
 const lastSeen = require('./last-seen');
+const usage = require('./usage');
 
 // A whole number of milliseconds from the environment, 0 included
 function debounceFromEnv(value, fallback) {
@@ -212,6 +213,7 @@ function run(entry, platform, send, keep, size) {
     .then((outcome) => {
       entry[platform].failures = 0;
       stats[platform][outcome] += 1;
+      usage.notification(platform, outcome);
     })
     .catch((e) => {
       if (e instanceof DatabaseError) {
@@ -233,6 +235,7 @@ function run(entry, platform, send, keep, size) {
         entry[platform].failures = 0;
         stats.abandoned += 1;
         stats[platform].failed += 1;
+        usage.notification(platform, 'failed');
         logger.log('error', '[Notify] Gave up after database errors', {
           user: userRef(entry.id),
           platform,
@@ -245,6 +248,7 @@ function run(entry, platform, send, keep, size) {
       }
       entry[platform].failures = 0;
       stats[platform].failed += 1;
+      usage.notification(platform, 'failed');
       logger.log('error', '[Notify] Send failed', {
         user: userRef(entry.id),
         platform,

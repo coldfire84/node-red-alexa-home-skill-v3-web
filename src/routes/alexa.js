@@ -34,6 +34,7 @@ const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
 // AcceptGrant comes from the Alexa skill only
 const alexaWithBearer = (req) =>
   alexaOrNodeRed(req) === 'alexa' ? 'alexa' : undefined;
+const usage = require('../services/usage');
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
@@ -56,6 +57,12 @@ router.get(
         all: basic,
         user: req.user,
       });
+      if (!basic) {
+        usage.forUser(req.user).discovery('alexa', {
+          devices: devs.length,
+          leftOut: devices.length - devs.length,
+        });
+      }
       logger.log('debug', '[Alexa Discovery] Discovery response', {
         user: userRef(req.user),
         devices: devices.length,
@@ -145,6 +152,10 @@ router.post(
       ) {
         await markActiveIfLinkedAsync(req.user);
       }
+      // Anonymous daily totals; a retry of the same messageId counts once
+      var counts = usage.forUser(req.user);
+      var commandName = usage.alexaName(req.body.directive.header);
+      var commandKey = req.body.directive.header.messageId;
       // Find matching device
       var device = await Devices.findOne({
         username: req.user.username,
@@ -154,6 +165,14 @@ router.post(
       var validation = await validateCommandAsync(device, req);
       // Validation returned false, check response code and send relevant failure back
       if (validation.status == false) {
+        counts.command(
+          'alexa',
+          commandName,
+          validation.response == 416 || validation.response == 417
+            ? 'invalidValue'
+            : 'failed',
+          commandKey
+        );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
         else {
@@ -163,7 +182,10 @@ router.post(
       // Build capability/ device-specific JSON response
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status
-      if (response == undefined) return res.status(500).send();
+      if (response == undefined) {
+        counts.command('alexa', commandName, 'failed', commandKey);
+        return res.status(500).send();
+      }
       //logger.log('debug', "[Alexa API] Command response: " + response);
       // Generate MQTT topic
       var topic =
@@ -216,6 +238,8 @@ router.post(
         response: response,
         source: 'Alexa',
         timestamp: Date.now(),
+        // Counted when it ends (anonymous daily totals)
+        usage: counts.tracker('alexa', commandName, commandKey),
       });
       //client.hset(req.body.directive.header.messageId, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
     } catch (e) {
@@ -226,6 +250,8 @@ router.post(
           ', error: ' +
           e.stack
       );
+      if (counts)
+        counts.command('alexa', commandName || 'other', 'failed', commandKey);
       res.status(404).send();
     }
   }

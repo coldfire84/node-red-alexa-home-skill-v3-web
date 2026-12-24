@@ -170,10 +170,25 @@ function finishIfDone(tracker, request) {
   }
 }
 
-/** A device failed (a refusal from Node-RED, or a message not published). */
-function failDevice(tracker, request, entry) {
+/**
+ * The device's result is known: count it once (settle, from dispatch's
+ * options: usage.settle with the device's first tracker entry, whose
+ * timestamp gives the time to the result).
+ */
+function settleDevice(request, entry, outcome) {
+  if (request.settle && entry.pending && entry.first) {
+    request.settle(entry.first, outcome);
+  }
+}
+
+/**
+ * A device failed: outcome 'nodeRedError' (Node-RED refused one of its
+ * executions), 'failed' (a message not published) or 'timeout'.
+ */
+function failDevice(tracker, request, entry, outcome) {
   if (!entry.result) {
     entry.result = { status: 'ERROR', errorCode: 'transientError' };
+    settleDevice(request, entry, outcome);
   }
   for (const waiting of entry.pending) tracker.remove(waiting);
   entry.pending.clear();
@@ -185,7 +200,8 @@ function failDevice(tracker, request, entry) {
  * message, callback) may throw or call back with an error: that device
  * fails, the others go on, and there is still exactly one answer. Answers
  * at once when nothing is sent (every device refused). entryFields(entry):
- * more fields for a device's tracker entries (optional).
+ * more fields for a device's tracker entries (optional). settle(waiting,
+ * outcome): counts a device once when its result is known (optional).
  */
 function dispatch(
   plan,
@@ -196,6 +212,7 @@ function dispatch(
     ongoingCommands: tracker,
     publish,
     entryFields,
+    settle,
     timeoutMs = TIME_LIMIT_MS,
     now = Date.now,
   }
@@ -209,6 +226,7 @@ function dispatch(
     answered: false,
     deadline: timestamp + timeoutMs,
     now,
+    settle,
   };
   const sending = plan.filter((entry) => !entry.result);
   const messages = [];
@@ -235,6 +253,7 @@ function dispatch(
         )
       );
       entry.pending.add(waiting);
+      if (!entry.first) entry.first = waiting;
       request.waiting.push(waiting);
       messages.push({ entry, send, waiting });
     });
@@ -252,7 +271,7 @@ function dispatch(
     if (entry.result) continue; // an earlier message for it failed
     const failed = () => {
       unpublished += 1;
-      failDevice(tracker, request, entry);
+      failDevice(tracker, request, entry, 'failed');
       finishIfDone(tracker, request);
     };
     try {
@@ -313,9 +332,10 @@ function acknowledge(tracker, waiting, success) {
   }
   if (!entry || entry.result || !entry.pending.delete(waiting)) return;
   if (!success) {
-    failDevice(tracker, request, entry);
+    failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {
     entry.result = { status: 'SUCCESS', states: entry.states };
+    settleDevice(request, entry, 'success');
   }
   finishIfDone(tracker, request);
 }
@@ -331,7 +351,7 @@ function expire(tracker, request, at) {
   for (const entry of request.plan) {
     if (!entry.result) {
       request.timedOut = (request.timedOut || 0) + 1;
-      failDevice(tracker, request, entry);
+      failDevice(tracker, request, entry, 'timeout');
     }
   }
   finishIfDone(tracker, request);

@@ -3,6 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////
 const mqtt = require('mqtt');
 const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
+const usage = require('../services/usage');
 const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
 ///////////////////////////////////////////////////////////////////////////
@@ -88,6 +89,13 @@ mqttClient.on('message', function (topic, message, packet) {
   // Only a JSON true is success
   var acknowledged = payload.success === true;
 
+  // Anonymous daily totals: an Alexa command's outcome and acknowledgement
+  // time (a Google device is counted when its result is known, in
+  // services/google-execute.js)
+  for (const waiting of alexaWaiting) {
+    usage.settle(waiting, acknowledged ? 'success' : 'nodeRedError');
+  }
+
   if (googleWaiting.length > 0) {
     // One answer per Google request, once every execution of every device
     // has an answer or the time limit passes (services/google-execute.js)
@@ -134,6 +142,7 @@ mqttClient.on('message', function (topic, message, packet) {
   /// End Alexa Response
   /// Start State Handler
   else if (topic.startsWith('state/')) {
+    usage.stateReport(username);
     //logger.log('info', "[State API] Acknowledged MQTT state message topic: " + topic);
     logger.log(
       'info',
@@ -200,6 +209,8 @@ var timeout = setInterval(function () {
     if (waiting.platform == 'alexa') {
       if (now - waiting.timestamp > maxTime) {
         ongoingCommands.remove(waiting);
+        // Counted once as timed out (anonymous daily totals)
+        usage.settle(waiting, 'timeout');
         try {
           waiting.res.status(504).send('{"error": "timeout"}');
           logger.log(

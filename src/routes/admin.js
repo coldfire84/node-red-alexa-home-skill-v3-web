@@ -11,6 +11,8 @@ const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 const crypto = require('crypto');
+const adminStats = require('../services/admin-stats');
+const charts = require('../services/svg-charts');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
@@ -141,6 +143,30 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     logger.log(
       'error',
       '[Admin Users] Error rendering page, error: ' + e.stack
+    );
+    res.status(500).send('Error rendering page!');
+  }
+});
+///////////////////////////////////////////////////////////////////////////
+// Statistics: counts only, cached for 10 minutes (services/admin-stats.js)
+///////////////////////////////////////////////////////////////////////////
+router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
+  if (req.user.superuser !== true) return res.redirect(403, '/');
+  try {
+    const stats = await adminStats.getAsync({
+      refresh: req.query.refresh === '1',
+    });
+    res.render('pages/admin-stats', {
+      user: req.user,
+      stats,
+      charts,
+      brand: process.env.BRAND,
+      title: 'Statistics | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log(
+      'error',
+      '[Admin Stats] Error rendering page, error: ' + e.stack
     );
     res.status(500).send('Error rendering page!');
   }

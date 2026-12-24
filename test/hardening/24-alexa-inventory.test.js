@@ -1,7 +1,8 @@
 'use strict';
 // One Alexa inventory per account (services/alexa-inventory.js): discovery,
-// change notifications and the resend script send the same endpoints, in
-// endpointId order, with safe defaults applied and at most 300; a delete
+// change notifications and the resend script send the same endpoints, and
+// the statistics page counts them: in endpointId order, with safe defaults
+// applied and at most 300; a delete
 // that makes room sends the device that moved into the inventory; the 300
 // device limit holds when devices are created at the same time.
 // Amazon and Google are replaced by fakes (test/platform-fakes.js).
@@ -122,6 +123,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(ids(own.invalid), ids(invalid));
     assert.deepEqual(own.invalid.map((e) => e.reasons), [['friendlyName.required'], ['friendlyName.length']]);
     assert.deepEqual(ids(own.overLimit), ids(valid.slice(300)));
+
+    // The statistics page counts the same inventory: the account's devices
+    // copied to a database of their own
+    const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+    const conn = mongoose.connection.useDb('inventory_stats');
+    await conn.dropDatabase();
+    try {
+      const empty = (name, collection, fields = {}) => conn.models[name] || conn.model(name, new mongoose.Schema(fields, { strict: false, collection, autoIndex: false }));
+      const models = { Account: empty('InventoryAccount', 'accounts'), Devices: empty('InventoryDevice', 'devices'), UsageDay: empty('InventoryUsageDay', 'usagedays', { _id: String }) };
+      await models.Devices.collection.insertMany(await Devices.find({ username: user.username }, { _id: 0 }).lean());
+      const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+      const { devices: d } = await adminStats.createAdminStats({ models: () => models }).computeAsync();
+      assert.equal(d.sentToAlexa.devices, expected.length);
+      assert.equal(d.sentToAlexa.withDefaults, own.sent.filter((e) => e.fixes.repaired.length > 0).length);
+      assert.equal(d.leftOutOfDiscovery.invalid, own.invalid.length);
+      assert.deepEqual(d.leftOutOfDiscovery.reasons, [{ name: 'friendlyName.length', count: 1 }, { name: 'friendlyName.required', count: 1 }]);
+      assert.equal(d.leftOutOfDiscovery.overLimit, own.overLimit.length);
+      assert.equal(d.leftOutOfDiscovery.accountsOverLimit, 1);
+    } finally {
+      await conn.dropDatabase();
+    }
   });
 
   await t.test('305 valid devices with empty descriptions: discovery sends the first 300 with a default description', async () => {
