@@ -23,6 +23,11 @@ var Account = new Schema({
     },
   },
   activeServices: [],
+  // Google link generation: incremented each time our OAuth server answers
+  // Google's code exchange (a link or relink). A Home Graph 404 removes
+  // Google only if this is still what it was before the request was sent
+  // (services/func-services.js). Unset until the first link after 0.55.
+  googleLink: Number,
   active: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
   // The day (UTC midnight) each source last used the account, to find

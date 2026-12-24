@@ -1,6 +1,7 @@
 var oauth2orize = require('oauth2orize');
 var OAuth = require('../models/oauth');
 var withCallback = require('./with-callback');
+var { isGoogleApplication, countGoogleLinkAsync } = require('./func-services');
 var logger = require('../loaders/logger'); // Moved to own module
 
 var server = oauth2orize.createServer();
@@ -42,7 +43,18 @@ server.exchange(
     },
     function (application, code, redirectURI, done) {
       withCallback(
-        OAuth.GrantCode.findOne({ code: code }),
+        OAuth.GrantCode.findOne({ code: code }).then(async (grant) => {
+          // Google linking (again): a new link generation, so that a Home
+          // Graph 404 for the link before is not taken as this one's
+          if (
+            grant &&
+            grant.active &&
+            grant.application == application.id &&
+            isGoogleApplication(application)
+          )
+            await countGoogleLinkAsync(grant.user);
+          return grant;
+        }),
         function (error, grant) {
           if (grant && grant.active && grant.application == application.id) {
             var now = new Date().getTime();

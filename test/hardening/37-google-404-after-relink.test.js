@@ -1,14 +1,18 @@
 'use strict';
-// A Request Sync answered 404 marks Google inactive for the account, but not
-// when the account was linked with Google again while the request was under
-// way: our OAuth server issued Google a token since it started. The resend
-// script uses the same Request Sync (homegraph.requestSyncAsync).
+// A Request Sync or Report State answered 404 marks Google inactive for the
+// account, but not when the account was linked with Google again while the
+// request was under way: our OAuth server answered Google's code exchange
+// since it started (the account's Google link generation moved on). The
+// resend script uses the same Request Sync (homegraph.requestSyncAsync).
 const assert = require('assert/strict');
 const crypto = require('crypto');
 const path = require('path');
 const platformFakes = require('../platform-fakes');
 
-module.exports = async (t, { fixtures, SRC }) => {
+module.exports = async (t, { app, fixtures, SRC }) => {
+  const request = require('supertest');
+  const axios = require('axios');
+  const funcGhome = require(path.join(SRC, 'services', 'func-ghome'));
   const fakes = platformFakes(SRC);
   const homegraph = require(path.join(SRC, 'services', 'homegraph'));
   const { Account, oauthModels } = fixtures;
@@ -24,6 +28,34 @@ module.exports = async (t, { fixtures, SRC }) => {
     (await oauthModels.Application.findOne({ domains: 'oauth-redirect.googleusercontent.com' })) ||
     (await fixtures.createApplication('oauth-redirect.googleusercontent.com'));
   const alexa = await fixtures.createApplication('pitangui.amazon.com');
+
+  // Google links the account (again): the code exchange at our OAuth
+  // server, as Google makes it. The grant step keeps one grant per account
+  // and application, and with a token still valid our server hands the same
+  // one out again: nothing new is stored then.
+  async function googleLinks(user) {
+    const grant =
+      (await oauthModels.GrantCode.findOne({ user: user._id, application: google._id })) ||
+      (await oauthModels.GrantCode.create({ user: user._id, application: google._id, active: true }));
+    const res = await request(app).post('/auth/exchange').type('form').send({
+      grant_type: 'authorization_code',
+      code: grant.code,
+      redirect_uri: 'https://oauth-redirect.googleusercontent.com/r/test',
+      client_id: String(google.oauth_id),
+      client_secret: google.oauth_secret,
+    });
+    assert.equal(res.status, 200, 'linked');
+    return res.body;
+  }
+  // Linked a while ago (document ids carry their creation time)
+  const { ObjectId } = require('mongoose').Types;
+  const earlier = () =>
+    new ObjectId((Math.floor(Date.now() / 1000) - 600).toString(16).padStart(8, '0') + new ObjectId().toHexString().slice(8));
+  async function alreadyLinked(user) {
+    const grant = await oauthModels.GrantCode.create({ _id: earlier(), user: user._id, application: google._id, active: true });
+    await oauthModels.AccessToken.create({ _id: earlier(), user: user._id, application: google._id, grant: grant._id });
+    await oauthModels.RefreshToken.create({ _id: earlier(), user: user._id, application: google._id });
+  }
 
   async function googleUser() {
     const user = await fixtures.createUser();
@@ -60,9 +92,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       fakes.on(REQUEST_SYNC, answer.reply);
       const syncing = homegraph.requestSyncAsync(user);
       await answer.arrived;
-      // Google links the account again: our OAuth server issues it a token
-      const grant = await oauthModels.GrantCode.create({ user: user._id, application: google._id, active: true });
-      await oauthModels.AccessToken.create({ user: user._id, application: google._id, grant: grant._id });
+      await googleLinks(user);
       answer.release(NOT_FOUND);
       assert.equal((await syncing).outcome, 'relinked');
       assert.deepEqual(await services(user), ['Google']);
@@ -81,5 +111,51 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal((await syncing).outcome, 'unlinked');
       assert.deepEqual(await services(user), []);
     });
+  });
+
+  await t.test('a relink that hands out the token Google already holds also keeps Google active', async () => {
+    await withFakes(async () => {
+      const user = await googleUser();
+      await alreadyLinked(user);
+      const answer = fakes.held();
+      fakes.on(REQUEST_SYNC, answer.reply);
+      const syncing = homegraph.requestSyncAsync(user);
+      await answer.arrived;
+      await googleLinks(user);
+      answer.release(NOT_FOUND);
+      assert.equal((await syncing).outcome, 'relinked');
+      assert.deepEqual(await services(user), ['Google']);
+    });
+  });
+
+  // Report State (func-ghome.js) sends with axios; its answers are faked
+  // with an axios adapter
+  async function reportStateAnswered404(user, meanwhile) {
+    const adapter = axios.defaults.adapter;
+    axios.defaults.adapter = async () => {
+      await meanwhile();
+      throw Object.assign(new Error('Request failed with status code 404'), { response: { status: 404, data: NOT_FOUND.data } });
+    };
+    try {
+      const report = { requestId: 'r-1', agentUserId: String(user._id), payload: { devices: { states: {} } } };
+      await funcGhome.sendStateAsync('ya29.fake-home-graph', report, user.username, user.googleLink);
+      // The removal is not awaited by older code
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    } finally {
+      axios.defaults.adapter = adapter;
+    }
+  }
+
+  await t.test('Report State: a 404 marks Google inactive', async () => {
+    const user = await googleUser();
+    await reportStateAnswered404(user, async () => {});
+    assert.deepEqual(await services(user), []);
+  });
+
+  await t.test('Report State: a 404 that arrives after Google linked the account again keeps Google active', async () => {
+    const user = await googleUser();
+    await alreadyLinked(user);
+    await reportStateAnswered404(user, () => googleLinks(user));
+    assert.deepEqual(await services(user), ['Google']);
   });
 };

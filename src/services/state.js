@@ -609,7 +609,7 @@ const sendGoogleHomeState = async (user, device) => {
           );
           var gToken = await homegraph.getTokenAsync();
           if (gToken != undefined) {
-            gHomeSendState(gToken, stateReport, user.username);
+            gHomeSendState(gToken, stateReport, user.username, user.googleLink);
           } else {
             logger.log(
               'verbose',

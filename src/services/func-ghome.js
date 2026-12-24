@@ -4,14 +4,16 @@
 const axios = require('axios');
 var logger = require('../loaders/logger');
 const { INPUTS, inputKey } = require('./device-rules');
-const removeUserServices =
-  require('../services/func-services').removeUserServices;
+const { removeGoogleIfSameLinkAsync } = require('./func-services');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
 // The Home Graph token and Request Sync are in homegraph.js
 
-const sendStateAsync = async (token, response, username) => {
+// googleLink: the account's Google link generation (Account.googleLink),
+// read before the report is sent; a 404 removes Google only while it is
+// unchanged
+const sendStateAsync = async (token, response, username, googleLink) => {
   try {
     if (token != undefined) {
       // POST state report to Home Graph API
@@ -43,8 +45,17 @@ const sendStateAsync = async (token, response, username) => {
           ', error response: ' +
           JSON.stringify(e.response.data)
       );
-      // Remove 'Google' from users' active services
-      if (e.response.status == 404) removeUserServices(username, 'Google');
+      // Not linked with Google (any more): remove 'Google' from the
+      // account's active services, unless it was linked again since
+      if (e.response.status == 404)
+        await removeGoogleIfSameLinkAsync({ username }, googleLink).catch(
+          (error) =>
+            logger.log(
+              'error',
+              '[Google Report State] Removing Google failed, error: ' +
+                error.message
+            )
+        );
     } else {
       logger.log(
         'error',
