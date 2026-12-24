@@ -10,6 +10,7 @@ const platformFakes = require('../platform-fakes');
 module.exports = async (t, { fixtures, SRC }) => {
   const fakes = platformFakes(SRC);
   const funcAlexa = require(path.join(SRC, 'services', 'func-alexa'));
+  const queue = require(path.join(SRC, 'services', 'state-report-queue'));
   const AlexaAuth = fixtures.model('alexa-auth');
   const { Account } = fixtures;
   const HOUR = 60 * 60 * 1000;
@@ -112,5 +113,44 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(fakes.sleeps.length, 2, 'the next report waited too');
       assert.ok(fakes.sleeps[1] > 0 && fakes.sleeps[1] <= fakes.sleeps[0]);
     });
+  });
+
+  await t.test('a report for an endpoint waits while one for the same endpoint is being sent', async () => {
+    await withFakes(async () => {
+      const user = await linked();
+      const gateway = heldGateway();
+      const first = funcAlexa.sendStateAsync(user, report(5000, 'ON'));
+      for (let i = 0; i < 3; i++) await tick();
+      const second = funcAlexa.sendStateAsync(user, report(5000, 'OFF'));
+      for (let i = 0; i < 3; i++) await tick();
+      assert.equal(sent().length, 1, 'slots are free, but the endpoint is busy');
+      await gateway.releaseAll();
+      assert.deepEqual([(await first).outcome, (await second).outcome], ['accepted', 'accepted']);
+      assert.deepEqual(sent().map((c) => c.data.event.payload.change.properties[0].value), ['ON', 'OFF'], 'in order');
+      assert.ok(gateway.most() <= 1);
+    });
+  });
+
+  await t.test('reports waiting are capped: over the limit the oldest is dropped and counted', async () => {
+    const maxWaiting = queue.options.maxWaiting;
+    queue.options.maxWaiting = 3;
+    const dropped = queue.stats.dropped;
+    try {
+      await withFakes(async () => {
+        const user = await linked();
+        const gateway = heldGateway();
+        const busy = Array.from({ length: CONCURRENCY }, (_, i) => funcAlexa.sendStateAsync(user, report(6000 + i, 'ON')));
+        for (let i = 0; i < 3; i++) await tick();
+        const queued = Array.from({ length: 5 }, (_, i) => funcAlexa.sendStateAsync(user, report(7000 + i, 'ON')));
+        assert.equal(queue.pending().waiting, 3);
+        await gateway.releaseAll();
+        await Promise.all(busy);
+        assert.deepEqual((await Promise.all(queued)).map((r) => r.outcome), ['dropped', 'dropped', 'accepted', 'accepted', 'accepted']);
+        assert.equal(queue.stats.dropped - dropped, 2);
+        assert.equal(sent().length, CONCURRENCY + 3);
+      });
+    } finally {
+      queue.options.maxWaiting = maxWaiting;
+    }
   });
 };
