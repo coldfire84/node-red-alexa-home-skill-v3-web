@@ -10,7 +10,10 @@
 //   Google queues the request and "the caller will not receive any error
 //   responses" (requestSync reference), so an unlinked account would go
 //   unnoticed. A 404 means the account is not linked with Google: Google is
-//   marked inactive for that account only. Synchronous mode allows one
+//   marked inactive for that account only, unless Google was issued a token
+//   or grant for the account by our OAuth server since the request started
+//   (a relink, or a refresh: the link is in use), so a late 404 from before
+//   a relink does not undo it. Synchronous mode allows one
 //   request in flight per agentUserId (a second gets 429); callers
 //   (notify.js) keep one per account. 429, 5xx and no answer are retried
 //   later, with backoff; a 401 gets a new token and one more try.
@@ -20,6 +23,8 @@ const jwt = require('jsonwebtoken');
 const querystring = require('querystring');
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
+const OAuth = require('../models/oauth');
+const { Types } = require('../models/mongoose');
 const { http, userRef } = require('./platform-http');
 
 const KEY_FILE = 'ghomejwt.json';
@@ -27,6 +32,8 @@ const TOKEN_URL = 'https://accounts.google.com/o/oauth2/token';
 const SCOPE = 'https://www.googleapis.com/auth/homegraph';
 const REQUEST_SYNC_URL =
   'https://homegraph.googleapis.com/v1/devices:requestSync';
+// The OAuth application Google links with (as in routes/ghome.js)
+const GOOGLE_REDIRECT_DOMAIN = 'oauth-redirect.googleusercontent.com';
 // Refresh the token this long before it expires
 const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 
@@ -138,11 +145,34 @@ async function getTokenAsync({ force = false } = {}) {
 }
 
 /**
+ * Whether our OAuth server issued Google an access token or grant for the
+ * account at or after startedMs (document ids carry their creation second).
+ * Without a Google application, tokens for any application count.
+ */
+async function linkedSinceAsync(id, startedMs) {
+  const since = {
+    $gte: Types.ObjectId.createFromTime(Math.floor(startedMs / 1000)),
+  };
+  const filter = { user: id, _id: since };
+  const app = await OAuth.Application.findOne(
+    { domains: GOOGLE_REDIRECT_DOMAIN },
+    { _id: 1 }
+  );
+  if (app) filter.application = app._id;
+  return Boolean(
+    (await OAuth.AccessToken.exists(filter)) ||
+      (await OAuth.GrantCode.exists(filter))
+  );
+}
+
+/**
  * Ask Google to send a SYNC for the account. Resolves { ok, outcome,
  * status }; it never rejects for an answer from Google.
  */
 async function requestSyncAsync(user) {
   const ref = userRef(user);
+  // Real time: compared with database ids, not with the (test) clock
+  const startedMs = Date.now();
   let token = await getTokenAsync();
   if (!token) return { ok: false, outcome: 'not-configured' };
   let renewed = false;
@@ -179,7 +209,17 @@ async function requestSyncAsync(user) {
       continue;
     }
     if (status === 404) {
-      // The account is not linked with Google (any more)
+      // The account is not linked with Google (any more), unless it was
+      // linked again while the request was under way
+      if (await linkedSinceAsync(user._id, startedMs)) {
+        stats.requestSyncFailures += 1;
+        logger.log(
+          'info',
+          '[Home Graph] Not linked, but linked again since: Google kept active',
+          { user: ref }
+        );
+        return { ok: false, outcome: 'relinked', status };
+      }
       await Account.updateOne(
         { _id: user._id },
         { $pull: { activeServices: 'Google' } }
