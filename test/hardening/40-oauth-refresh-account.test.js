@@ -103,4 +103,72 @@ module.exports = async (t, { app, fixtures }) => {
     const fresh = await refreshAs(application, { token: linked.body.refresh_token });
     assert.equal(fresh.status, 200, 'the new one works');
   });
+
+  await t.test('two authorizations at once for one account and application end with one grant, and the link keeps its tokens', async () => {
+    const { SITE_ORIGIN, PASSWORD } = fixtures;
+    const application = await fixtures.createApplication('concurrent.example.test');
+    const redirect = 'https://concurrent.example.test/callback';
+    const user = await fixtures.createUser();
+    async function authorize() {
+      const browser = request.agent(app);
+      const start = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=read&state=s&redirect_uri=' + encodeURIComponent(redirect);
+      const consent = await browser.get(start);
+      const transactionId = /name="transaction_id" value="([^"]+)"/.exec(consent.text)[1];
+      return () =>
+        browser.post('/auth/finish').set('Origin', SITE_ORIGIN).type('form').send({
+          transaction_id: transactionId,
+          response_type: 'code',
+          client_id: String(application.oauth_id),
+          auth_url: start,
+          scope: 'read',
+          username: user.username,
+          password: PASSWORD,
+        });
+    }
+    const exchange = (code) =>
+      request(app).post('/auth/exchange').type('form').send({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirect,
+        client_id: String(application.oauth_id),
+        client_secret: application.oauth_secret,
+      });
+    const [first, second] = [await authorize(), await authorize()];
+    // The first grant lookup for this account waits until the second has
+    // looked too, as two requests arriving together would (or 300 ms, when
+    // the second waits its turn instead)
+    const findOne = oauthModels.GrantCode.findOne;
+    let release;
+    const bothLooked = new Promise((resolve) => (release = resolve));
+    let looks = 0;
+    oauthModels.GrantCode.findOne = function (filter) {
+      const query = findOne.apply(this, arguments);
+      if (!filter || String(filter.user && (filter.user._id || filter.user)) !== String(user._id)) return query;
+      looks += 1;
+      if (looks === 1) return bothLooked.then(() => query);
+      release();
+      return query;
+    };
+    let finishedFirst;
+    let linked;
+    let finishedSecond;
+    try {
+      const timer = setTimeout(release, 300);
+      [finishedFirst, finishedSecond] = await Promise.all([first(), second()]);
+      clearTimeout(timer);
+      linked = await exchange(new URL(finishedFirst.headers.location).searchParams.get('code'));
+    } finally {
+      release();
+      oauthModels.GrantCode.findOne = findOne;
+    }
+    assert.equal(finishedFirst.status, 302);
+    assert.equal(finishedSecond.status, 302);
+    assert.equal(linked.status, 200);
+    assert.equal(await oauthModels.GrantCode.countDocuments({ user: user._id, application: application._id }), 1, 'one grant');
+    const codes = [finishedFirst, finishedSecond].map((r) => new URL(r.headers.location).searchParams.get('code'));
+    assert.equal(codes[0], codes[1], 'the second authorization is given the same grant');
+    const refreshed = await refreshAs(application, { token: linked.body.refresh_token });
+    assert.equal(refreshed.status, 200, "the completed link's refresh token still works");
+    assert.ok(await oauthModels.AccessToken.exists({ token: linked.body.access_token }), 'and its access token is kept');
+  });
 };

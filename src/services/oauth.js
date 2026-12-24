@@ -6,40 +6,56 @@ var logger = require('../loaders/logger'); // Moved to own module
 
 var server = oauth2orize.createServer();
 
+// One grant step at a time per account and application (in this process:
+// one web process serves the site, see services/alexa-gateway.js), so two
+// authorizations at once never both find no grant, and the second never
+// removes the tokens the first link was just given
+const grantTurns = new Map();
+function inGrantTurn(key, fn) {
+  const run = (grantTurns.get(key) || Promise.resolve()).then(fn, fn);
+  const settled = run.then(
+    () => undefined,
+    () => undefined
+  );
+  grantTurns.set(key, settled);
+  settled.then(() => {
+    if (grantTurns.get(key) === settled) grantTurns.delete(key);
+  });
+  return run;
+}
+const idOf = (x) => String(x && x._id !== undefined ? x._id : x);
+
 server.grant(
   oauth2orize.grant.code(
     {
       scopeSeparator: [' ', ','],
     },
     function (application, redirectURI, user, ares, done) {
-      //logger.log("grant user: ", user);
+      var key = idOf(application) + '/' + idOf(user);
       withCallback(
-        OAuth.GrantCode.findOne({ application: application, user: user }),
-        function (error, grant) {
-          if (!error && grant) {
-            done(null, grant.code); // Existing grant in-place
-          } else if (!error) {
-            // A new grant (a first link, or a link again after the grant was
-            // removed): tokens left from an earlier grant for this account
-            // and application are removed first, so they are never handed
-            // out or refreshed under the new grant and its scope
-            var grant = new OAuth.GrantCode({
-              application: application,
-              user: user,
-              scope: ares.scope,
-            });
-            var earlier = { application: application, user: user };
-            withCallback(
-              OAuth.RefreshToken.deleteMany(earlier)
-                .then(() => OAuth.AccessToken.deleteMany(earlier))
-                .then(() => grant.save()),
-              function (error) {
-                done(error, error ? null : grant.code);
-              }
-            );
-          } else {
-            done(error, null); // Grant error
-          }
+        inGrantTurn(key, async function () {
+          var existing = await OAuth.GrantCode.findOne({
+            application: application,
+            user: user,
+          });
+          if (existing) return existing.code; // Existing grant in-place
+          // A new grant (a first link, or a link again after the grant was
+          // removed): tokens left from an earlier grant for this account
+          // and application are removed first, so they are never handed
+          // out or refreshed under the new grant and its scope
+          var grant = new OAuth.GrantCode({
+            application: application,
+            user: user,
+            scope: ares.scope,
+          });
+          var earlier = { application: application, user: user };
+          await OAuth.RefreshToken.deleteMany(earlier);
+          await OAuth.AccessToken.deleteMany(earlier);
+          await grant.save();
+          return grant.code;
+        }),
+        function (error, code) {
+          done(error || null, error ? null : code);
         }
       );
     }
