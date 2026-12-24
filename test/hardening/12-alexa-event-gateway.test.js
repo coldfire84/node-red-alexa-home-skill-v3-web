@@ -353,6 +353,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
       fakes.calls.length = 0;
       fakes.sleeps.length = 0;
+      // The pause the 429 set for other events (39-state-report-limits) is over
+      if (gateway.throttle) gateway.throttle.until = 0;
       fakes.on(fakes.GATEWAY.EU, [fakes.gatewayError(500, 'INTERNAL_SERVICE_EXCEPTION'), fakes.gatewayError(503, 'SERVICE_UNAVAILABLE_EXCEPTION')]);
       const result = await gateway.sendEventAsync(user, changeReport);
       assert.equal(result.ok, false);

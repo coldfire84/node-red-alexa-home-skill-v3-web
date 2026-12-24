@@ -26,6 +26,9 @@ module.exports = function platformFakes(SRC) {
   function install({ alexaCredentials = true } = {}) {
     calls.length = 0;
     sleeps.length = 0;
+    // A throttling pause one test set (alexa-gateway.js) ends with it
+    const { throttle } = require(path.join(SRC, 'services', 'alexa-gateway'));
+    if (throttle) throttle.until = 0;
     routes = [];
     for (const name of ['ALEXA_CLIENTID', 'ALEXA_CLIENTSECRET']) env[name] = process.env[name];
     if (alexaCredentials) {

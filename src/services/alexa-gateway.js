@@ -63,7 +63,9 @@
 //   another request has replaced it, otherwise refreshes once and resends;
 //   429, 500 and 503 (and no answer) are resent up to three times, at least
 //   a second apart, with backoff, each time with the stored token and its
-//   region (and nothing more is sent once the link is gone);
+//   region (and nothing more is sent once the link is gone); after a 429 or
+//   503 other events wait out the same delay before their first send
+//   (throttle);
 //   SKILL_DISABLED_EXCEPTION is a revocation; SKILL_NEVER_ENABLED_EXCEPTION
 //   (usually a wrong region) tries the other regions, and if none accepts
 //   is logged and counted, and nothing is unlinked.
@@ -99,6 +101,10 @@ const options = {
   // Event gateway request timeout
   timeoutMs: 10000,
 };
+
+// Shared by every event: after a 429 or 503 no event is sent for the first
+// time before the resend delay it set has passed (until: a time in ms)
+const throttle = { until: 0 };
 
 // In-process counters, logged by notify.js and readable by tests
 const stats = {
@@ -838,6 +844,9 @@ async function sendAsync(user, id, makeEvent, kind, readOnly) {
     region = await regionForAsync(user);
     return true;
   };
+  // Throttled (or the gateway unavailable) for another event: wait as it does
+  const pause = throttle.until - http.now();
+  if (pause > 0) await http.sleep(pause);
   for (;;) {
     const response = await postEvent(
       region,
@@ -867,9 +876,11 @@ async function sendAsync(user, id, makeEvent, kind, readOnly) {
     if (isRetryable(status) && resends < options.maxResends) {
       resends += 1;
       stats.resends += 1;
-      await http.sleep(
-        options.resendDelayMs * 2 ** (resends - 1) + Math.random() * 250
-      );
+      const delay =
+        options.resendDelayMs * 2 ** (resends - 1) + Math.random() * 250;
+      if (status === 429 || status === 503)
+        throttle.until = Math.max(throttle.until, http.now() + delay);
+      await http.sleep(delay);
       // Resend with the stored token; nothing more once the link is gone
       if (await reload({ readOnly })) continue;
       return fail(
@@ -961,6 +972,7 @@ function warnIfNotConfigured() {
 module.exports = {
   options,
   stats,
+  throttle,
   credentials,
   errorCategory,
   getAccessTokenAsync,

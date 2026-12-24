@@ -5,6 +5,7 @@ var logger = require('../loaders/logger');
 // Random (version 4) UUIDs from Node.js itself
 const { randomUUID: uuidv4 } = require('crypto');
 const gateway = require('./alexa-gateway');
+const stateReports = require('./state-report-queue');
 const {
   ALEXA_THERMOSTAT_MODES,
   INPUTS,
@@ -482,22 +483,32 @@ const buildChangeReport = (device, properties) => ({
   },
 });
 
-// Send an out-of-band state report (ChangeReport) to Alexa
+// Send an out-of-band state report (ChangeReport) to Alexa: queued, a few
+// at a time, the latest per endpoint (state-report-queue.js)
 const sendStateAsync = (user, state) =>
-  gateway
-    .sendEventAsync(
-      user,
-      (token) => {
-        state.event.endpoint.scope.token = token;
-        return state;
-      },
-      { kind: 'ChangeReport' }
-    )
-    .catch((e) => {
-      // Callers do not wait for this; nothing may reject unhandled
-      logger.log('error', '[Alexa Send State] Unable to send: ' + e.message);
-      return { ok: false, outcome: 'error' };
-    });
+  stateReports.enqueue(
+    String(user && user._id !== undefined ? user._id : user) +
+      '/' +
+      state.event.endpoint.endpointId,
+    () =>
+      gateway
+        .sendEventAsync(
+          user,
+          (token) => {
+            state.event.endpoint.scope.token = token;
+            return state;
+          },
+          { kind: 'ChangeReport' }
+        )
+        .catch((e) => {
+          // Callers do not wait for this; nothing may reject unhandled
+          logger.log(
+            'error',
+            '[Alexa Send State] Unable to send: ' + e.message
+          );
+          return { ok: false, outcome: 'error' };
+        })
+  );
 
 // Validate command where limits are in-place, i.e. min/ max thermostat temperature or bulb colour temperature
 const validateCommandAsync = async (device, req) => {
