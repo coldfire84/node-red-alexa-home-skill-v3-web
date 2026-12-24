@@ -37,7 +37,12 @@ async function nextValue(connection, field) {
       connection,
       counters
         .createIndex({ id: 1, reference_value: 1 }, { unique: true })
-        .catch(() => indexed.delete(connection))
+        .catch((error) => {
+          // Try again on the next allocation; do not hand out numbers
+          // without the unique index
+          indexed.delete(connection);
+          throw error;
+        })
     );
   }
   await indexed.get(connection);
