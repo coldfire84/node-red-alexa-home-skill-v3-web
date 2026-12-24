@@ -36,6 +36,10 @@
 //      ("These may not be grouped the same way as in the request").
 //      A duplicate acknowledgement counts once; one after the time limit
 //      counts as none.
+// A device listed more than once in a command is sent its executions once.
+// A request that would send more than MAX_EXECUTIONS messages (devices ×
+// executions, over all its commands) is refused as malformed before any
+// check or message (routes/ghome.js).
 // Waiting executions are entries of mqtt.js's command tracker, platform
 // 'google' (source 'Google', as before), so mqtt.js passes Node-RED's
 // answers and its timer here.
@@ -44,6 +48,27 @@ const { newMessageId } = require('./command-tracker');
 
 // Node-RED's acknowledgement time limit, in milliseconds
 const TIME_LIMIT_MS = 2000;
+// Messages one EXECUTE may send (one per device per execution)
+const MAX_EXECUTIONS = 500;
+
+/** Each command's devices, without repeats (first one kept). */
+const uniqueDevices = (command) => {
+  const seen = new Set();
+  return command.devices.filter((target) => {
+    const id = String(target.id);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+};
+
+/** The number of messages commands would send (devices × executions). */
+const executionCount = (commands) =>
+  commands.reduce(
+    (total, command) =>
+      total + uniqueDevices(command).length * command.execution.length,
+    0
+  );
 const { statesAfterCommand } = require('./func-ghome');
 
 /**
@@ -87,7 +112,7 @@ async function planAsync({
   const plan = [];
   const byId = new Map();
   for (const command of commands) {
-    for (const target of command.devices) {
+    for (const target of uniqueDevices(command)) {
       const id = String(target.id);
       let entry = byId.get(id);
       if (!entry) {
@@ -363,5 +388,7 @@ module.exports = {
   acknowledge,
   expire,
   refusal,
+  executionCount,
   TIME_LIMIT_MS,
+  MAX_EXECUTIONS,
 };

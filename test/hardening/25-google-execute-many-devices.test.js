@@ -374,6 +374,32 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       });
     }
 
+    await t.test('a device listed twice in one command is sent its execution once', async () => {
+      const req = execute('twice-1', [{ devices: [{ id: id(lamp1) }, { id: id(lamp1) }], execution: [brightness(40)] }]);
+      assert.equal((await waitForSent('twice-1', 1)).length, 1);
+      answer(lamp1, 'twice-1');
+      const res = await req.done;
+      assert.equal(res.status, 200);
+      assert.equal(resultFor(res.body, lamp1).status, 'SUCCESS');
+    });
+
+    await t.test('a request that would send more than 500 device commands is refused before anything is checked or sent', async () => {
+      const ids = (n) => Array.from({ length: n }, (_, i) => ({ id: 'bulk-' + i }));
+      const from = broker.published.length;
+      // 250 devices × 2 executions: allowed (none of them exists)
+      const allowed = await action({ requestId: 'bulk-500', inputs: [{ intent: 'action.devices.EXECUTE', payload: { commands: [{ devices: ids(250), execution: [on, brightness(5)] }] } }] });
+      assert.equal(allowed.status, 200);
+      assert.equal(allowed.body.payload.commands[0].errorCode, 'deviceNotFound');
+      const refused = await action({ requestId: 'bulk-502', inputs: [{ intent: 'action.devices.EXECUTE', payload: { commands: [{ devices: [...ids(251), { id: id(lamp1) }], execution: [on, brightness(5)] }] } }] });
+      assert.equal(refused.status, 400);
+      assert.equal(broker.published.length, from, 'nothing sent');
+      // Repeats count once: 300 entries for one device is one device command
+      const repeats = execute('bulk-repeats', [{ devices: Array.from({ length: 300 }, () => ({ id: id(lamp2) })), execution: [on] }]);
+      assert.equal((await waitForSent('bulk-repeats', 1)).length, 1);
+      answer(lamp2, 'bulk-repeats');
+      assert.equal((await repeats.done).status, 200);
+    });
+
     await t.test('nothing is left waiting after the answers', async () => {
       const left = ongoingCommands.values().filter((w) => String(w.requestId).startsWith('many-'));
       assert.deepEqual(left, []);

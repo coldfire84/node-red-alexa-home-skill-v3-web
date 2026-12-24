@@ -372,6 +372,17 @@ function requestProblem(body) {
   ) {
     return 'EXECUTE needs payload.commands, each with devices and executions.';
   }
+  if (
+    input.intent == 'action.devices.EXECUTE' &&
+    googleExecute.executionCount(payload.commands) >
+      googleExecute.MAX_EXECUTIONS
+  ) {
+    return (
+      'EXECUTE may send at most ' +
+      googleExecute.MAX_EXECUTIONS +
+      ' device commands (devices × executions).'
+    );
+  }
   return undefined;
 }
 
