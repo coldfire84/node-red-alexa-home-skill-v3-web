@@ -1131,7 +1131,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     return total;
   }
 
-  await t.test('rollback: AcceptGrant stopped after each write; 0.54 reads one document each and renews once the new refresh token is stored', async () => {
+  await t.test('rollback: AcceptGrant stopped after each write; 0.54 reads one document each and renews once the new refresh token is moved into place', async () => {
     await withFakes(async () => {
       // New tokens for each AcceptGrant (token values are unique); Amazon
       // then accepts only the new refresh token
@@ -1145,19 +1145,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           const label = 'relink, after ' + n + ' writes';
           const { now, renewed, stored } = await legacyReadsAndRenews(user, current, label);
           assert.ok(now, label + ': 0.54 finds a token');
-          if (n === 0) {
-            // Amazon issued tokens that were never stored: the AcceptGrant
-            // failed, Alexa told the customer, and the old link cannot renew
+          if (n < 4) {
+            // The new tokens are staged (fields 0.54 does not read) or the
+            // grant switched; the AcceptGrant failed, Alexa told the
+            // customer, and the old link cannot renew
             assert.equal(stored.token, 'Atzr|stored-' + user._id, label);
             assert.equal(renewed, undefined, label + ': the old refresh token is refused');
           } else {
-            assert.equal(stored.token, fresh.data.refresh_token, label + ': the refresh token is written first');
+            assert.equal(stored.token, fresh.data.refresh_token, label + ': the refresh token is moved first');
             assert.ok(renewed && renewed.token.startsWith('Atza|legacy-'), label + ': renewed');
           }
           if (n === total) assert.equal(now.token, fresh.data.access_token, label + ': complete, the new link is used');
         }
       );
-      assert.equal(relinkWrites, 4, 'refresh token, access token, grant, Amazon active');
+      assert.equal(relinkWrites, 6, 'stage refresh and access tokens, switch the grant, move refresh then access token, Amazon active');
       // First link: 0.54 finds tokens once the grant is written; before
       // that the AcceptGrant failed (Alexa told the customer) and 0.55
       // clears the tokens left
@@ -1177,6 +1178,65 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           }
         }
       );
+    });
+  });
+
+  await t.test('relink stopped after each write: 0.55 uses the previous link until the grant switches, then only the new one, and settles what is left', async () => {
+    await withFakes(async () => {
+      let fresh;
+      fakes.on(fakes.LWA, () => (fresh = fakes.lwaTokens()));
+      const staged = async (user) => {
+        const docs = [
+          ...(await AlexaAuth.AlexaAuthRefreshToken.find({ user: user._id })),
+          ...(await AlexaAuth.AlexaAuthAccessToken.find({ user: user._id })),
+        ];
+        return docs.filter((d) => d.staged && d.staged.link).length;
+      };
+      for (const settle of ['lookup', 'start-up']) {
+        const writes = await eachCrash(
+          async () => linkAmazon(await fixtures.createUser()),
+          (user, n) => gateway.acceptGrantAsync(user, 'staged-' + settle + '-' + n + '-' + user._id),
+          async (user, n) => {
+            const label = settle + ', relink after ' + n + ' writes';
+            const before = lwaCalls().length;
+            if (settle === 'lookup') {
+              const found = await gateway.getAccessTokenAsync(user);
+              const expected = n < 3 ? 'Atza|stored-' + user._id : fresh.data.access_token;
+              assert.equal(found && found.token, expected, label + ': access token');
+            } else {
+              await gateway.tidyOnStartAsync();
+            }
+            assert.equal(lwaCalls().length, before, label + ': no refresh needed');
+            const grant = await AlexaAuth.AlexaAuthGrantCode.findOne({ user: user._id });
+            const refresh = await AlexaAuth.AlexaAuthRefreshToken.findOne({ user: user._id });
+            const access = await AlexaAuth.AlexaAuthAccessToken.findOne({ user: user._id });
+            const want = n < 3
+              ? { code: 'grant-' + user._id, refresh: 'Atzr|stored-' + user._id, access: 'Atza|stored-' + user._id }
+              : { code: 'staged-' + settle + '-' + n + '-' + user._id, refresh: fresh.data.refresh_token, access: fresh.data.access_token };
+            assert.deepEqual(
+              { code: grant.code, refresh: refresh.token, access: access.token },
+              want,
+              label + ': one link, never a mix'
+            );
+            assert.equal(String(access.grant), String(grant._id), label + ': the access token refers to the grant');
+            assert.equal(await staged(user), 0, label + ': nothing staged is left');
+            assert.deepEqual(await counts(user), { grants: 1, refresh: 1, access: 1 }, label);
+          }
+        );
+        assert.equal(writes, 6);
+      }
+      // An account whose link had only a grant: the tokens created for a
+      // relink that did not switch are removed again
+      const user = await fixtures.createUser();
+      await AlexaAuth.AlexaAuthGrantCode.create({ user: user._id, code: 'grant-' + user._id });
+      const crash = crashAfter(2);
+      try {
+        await gateway.acceptGrantAsync(user, 'only-grant-' + user._id).catch(() => undefined);
+      } finally {
+        crash.restore();
+      }
+      await gateway.tidyOnStartAsync();
+      assert.deepEqual(await counts(user), { grants: 1, refresh: 0, access: 0 });
     });
   });
 

@@ -23,9 +23,20 @@
 //   the code exchange, the writes, marking Amazon active), refresh,
 //   revocation, unlink, marking Amazon active from a request, and clearing
 //   an orphan link.
-// - AcceptGrant writes the refresh token, then the access token, then the
-//   grant code: a stored code means its link is complete, so the same code
-//   again is answered success without a second exchange.
+// - AcceptGrant, first link: writes the refresh token, then the access
+//   token, then the grant code: a stored code means its link is complete,
+//   so the same code again is answered success without a second exchange.
+// - AcceptGrant, relink (a grant is stored): the new tokens are staged next
+//   to the current ones (the staged fields of the same two documents), then
+//   one write to the grant (the new code and the relink's link id) switches
+//   the account to them, then they are moved into place, the refresh token
+//   first. Until the switch the previous link's tokens stay in use; after
+//   it, only the new link's. A relink stopped part way is finished (switched)
+//   or undone (not switched) by the next lookup in turn (settleAsync) and at
+//   start-up. 0.54 reads only the token fields: the previous link's tokens
+//   until they are moved, then the new refresh token, then both new. A
+//   document the account did not have is created with the staged token as
+//   its token (there is nothing previous to keep) and removed if undone.
 // - Orphans: tokens without a grant (a first link stopped part way) are
 //   cleared, with Amazon marked inactive, by the next lookup.
 // - Cheap checks kept: a refresh stores its answer only if the refresh token
@@ -68,6 +79,7 @@ const Account = require('../models/account');
 const AlexaAuth = require('../models/alexa-auth');
 const { http, userRef } = require('./platform-http');
 const { REGIONS, regionForAccount, gatewayUrl } = require('./alexa-region');
+const { Types } = require('../models/mongoose');
 
 const {
   AlexaAuthGrantCode: Grant,
@@ -145,14 +157,67 @@ function sanitised(what, id) {
 // The account's record
 ///////////////////////////////////////////////////////////////////////////
 const byUser = (id) => ({ user: id });
-/** { grant, refresh, access }: the account's stored documents, if any. */
+/**
+ * { grant, refresh, access }: the account's stored documents, if any. The
+ * grant is read first: a relink switched after it was read has staged its
+ * tokens before, so they are seen as staged (and settled in turn).
+ */
 async function readLinkAsync(id) {
-  const [grant, refresh, access] = await Promise.all([
-    Grant.findOne(byUser(id)),
+  const grant = await Grant.findOne(byUser(id));
+  const [refresh, access] = await Promise.all([
     Refresh.findOne(byUser(id)),
     Access.findOne(byUser(id)),
   ]);
   return { grant, refresh, access };
+}
+
+/** Whether doc holds a relink's staged token. */
+const isStaged = (doc) => Boolean(doc && doc.staged && doc.staged.link);
+const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+
+/**
+ * In turn: finish or undo a relink that stopped part way. A staged token
+ * whose link the grant names (switched) is moved into place, the refresh
+ * token first; any other staged token is dropped (with its document, if it
+ * held nothing else). Resolves the documents as they are then.
+ */
+async function settleAsync(id, link) {
+  const { grant } = link;
+  for (const [Model, doc] of [
+    [Refresh, link.refresh],
+    [Access, link.access],
+  ]) {
+    if (!isStaged(doc)) continue;
+    const filter = { _id: doc._id, 'staged.link': doc.staged.link };
+    if (grant && sameId(grant.link, doc.staged.link)) {
+      const set = { token: doc.staged.token };
+      if (Model === Access) {
+        set.expires = doc.staged.expires;
+        set.grant = grant._id;
+      }
+      await Model.updateOne(filter, { $set: set, $unset: { staged: 1 } });
+    } else if (doc.token && doc.token !== doc.staged.token) {
+      await Model.updateOne(filter, { $unset: { staged: 1 } });
+    } else {
+      // Created for the relink (see relinkAsync): nothing of the previous link
+      await Model.deleteOne(filter);
+    }
+  }
+  return readLinkAsync(id);
+}
+
+/** At start-up: settle every account holding staged tokens. Resolves the count. */
+async function settleAllAsync() {
+  const users = new Set();
+  for (const Model of [Refresh, Access]) {
+    const staged = { 'staged.link': { $exists: true } };
+    for (const user of await Model.distinct('user', staged))
+      users.add(String(user));
+  }
+  for (const id of users) {
+    await inTurn(id, async () => settleAsync(id, await readLinkAsync(id)));
+  }
+  return users.size;
 }
 
 /** Whether access can be sent: not rejected, not about to expire. */
@@ -300,6 +365,11 @@ async function tidyOnStartAsync() {
     try {
       const counts = await tidyAsync();
       logger.log('info', '[Alexa Gateway] Duplicate tokens tidied', counts);
+      const settled = await settleAllAsync();
+      if (settled)
+        logger.log('info', '[Alexa Gateway] Relinks stopped part way settled', {
+          accounts: settled,
+        });
       return counts;
     } catch (e) {
       const category = errorCategory(e);
@@ -350,7 +420,10 @@ async function accessAndCodeAsync(user, { rejected, readOnly = false } = {}) {
   const id = userId(user);
   try {
     const { grant, refresh, access } = await readLinkAsync(id);
-    if (grant && usable(access, rejected)) return { access, code: grant.code };
+    const staged = isStaged(refresh) || isStaged(access);
+    if (grant && !staged && usable(access, rejected))
+      return { access, code: grant.code };
+    // readOnly: a relink stopped part way is settled by the web app first
     if (readOnly || !(grant || refresh || access)) return undefined;
     return await inTurn(id, () => currentOrRefreshAsync(id, creds, rejected));
   } catch (e) {
@@ -364,7 +437,10 @@ async function accessAndCodeAsync(user, { rejected, readOnly = false } = {}) {
  * (a first link stopped part way): they are cleared.
  */
 async function currentOrRefreshAsync(id, creds, rejected) {
-  const { grant, refresh, access } = await readLinkAsync(id);
+  let link = await readLinkAsync(id);
+  if (isStaged(link.refresh) || isStaged(link.access))
+    link = await settleAsync(id, link);
+  const { grant, refresh, access } = link;
   if (!grant) {
     if (refresh || access) {
       await removeLinkAsync(id);
@@ -528,7 +604,11 @@ async function acceptInTurnAsync(id, creds, code, region, timeoutMs) {
   // The grant keeps its _id (a new one gets it now), which the access token
   // refers to
   const existing = await Grant.findOne(byUser(id), { _id: 1 });
-  const grantId = existing ? existing._id : new Grant()._id;
+  if (existing) {
+    await relinkAsync(id, existing._id, code, region, data);
+    return { ok: true, exchanged: true };
+  }
+  const grantId = new Grant()._id;
   await Refresh.updateOne(
     byUser(id),
     { $set: { token: data.refresh_token } },
@@ -556,6 +636,65 @@ async function acceptInTurnAsync(id, creds, code, region, timeoutMs) {
     region: region || 'not reported',
   });
   return { ok: true, exchanged: true };
+}
+
+const regionUpdate = (set, region) => {
+  const update = { $set: set };
+  if (region) set.region = region;
+  else update.$unset = { region: 1 };
+  return update;
+};
+
+/**
+ * In turn, after the exchange, when a grant is stored: stage the new tokens,
+ * switch the grant to them in one write, then move them into place (see
+ * the header). A failure before the switch leaves the previous link in use
+ * (its staged tokens are dropped by settleAsync); after it, the new one.
+ */
+async function relinkAsync(id, grantId, code, region, data) {
+  // Unique token values: one stored for another account fails here, before
+  // anything is written (the same check the unique index makes)
+  const theirs = { user: { $ne: id } };
+  if (
+    (await Refresh.exists({ token: data.refresh_token, ...theirs })) ||
+    (await Access.exists({ token: data.access_token, ...theirs }))
+  ) {
+    throw Object.assign(new Error('token stored for another account'), {
+      name: 'DuplicateToken',
+    });
+  }
+  const link = new Types.ObjectId();
+  const expires = expiresIn(data);
+  // A document that is missing (nothing to keep) is created holding the
+  // staged token as its token too; undone, it is removed
+  await Refresh.updateOne(
+    byUser(id),
+    {
+      $set: { staged: { token: data.refresh_token, link } },
+      $setOnInsert: { token: data.refresh_token },
+    },
+    { upsert: true }
+  );
+  await Access.updateOne(
+    byUser(id),
+    {
+      $set: { staged: { token: data.access_token, expires, link } },
+      $setOnInsert: { token: data.access_token, expires, grant: grantId },
+    },
+    { upsert: true }
+  );
+  // The switch
+  await Grant.updateOne(
+    { _id: grantId },
+    regionUpdate({ code, active: true, link }, region)
+  );
+  await settleAsync(id, await readLinkAsync(id));
+  await setAmazon(id, '$addToSet');
+  logger.log('info', '[Alexa Gateway] AcceptGrant exchanged', {
+    user: userRef(id),
+    region: region || 'not reported',
+    relink: true,
+  });
 }
 
 ///////////////////////////////////////////////////////////////////////////
