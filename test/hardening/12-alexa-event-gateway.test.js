@@ -1014,6 +1014,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal((await AlexaAuth.AlexaAuthAccessToken.findOne({ user: user._id })).token, access.token);
       const again = await gateway.tidyAsync();
       assert.deepEqual(again, { grants: { accounts: 0, removed: 0 }, refreshTokens: { accounts: 0, removed: 0 }, accessTokens: { accounts: 0, removed: 0 } });
+      // Documents without an account are not duplicates of each other
+      const loose = await AlexaAuth.AlexaAuthRefreshToken.collection.insertMany([{ token: 'Atzr|loose-1-' + user._id }, { token: 'Atzr|loose-2-' + user._id }]);
+      await gateway.tidyAsync();
+      assert.equal(await AlexaAuth.AlexaAuthRefreshToken.countDocuments({ _id: { $in: Object.values(loose.insertedIds) } }), 2);
+      await AlexaAuth.AlexaAuthRefreshToken.deleteMany({ _id: { $in: Object.values(loose.insertedIds) } });
     });
   });
 

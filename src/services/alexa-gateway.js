@@ -343,6 +343,9 @@ async function tidyAsync({ apply = true } = {}) {
     ['accessTokens', Access],
   ]) {
     const groups = await Model.aggregate([
+      // Only documents of an account: ones without a user are not
+      // duplicates of each other
+      { $match: { user: { $type: 'objectId' } } },
       { $group: { _id: '$user', ids: { $push: '$_id' }, n: { $sum: 1 } } },
       { $match: { n: { $gt: 1 } } },
     ]).allowDiskUse(true);
