@@ -273,7 +273,10 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
             req.body.password
           );
         } catch (e) {
-          if (!isDuplicateKeyError(e)) throw e;
+          // passport-local-mongoose also refuses a username or email it finds
+          // in use (UserExistsError)
+          if (!isDuplicateKeyError(e) && !(e && e.name === 'UserExistsError'))
+            throw e;
           // A simultaneous registration was saved first and the unique
           // indexes refused this one: answer as the checks above now would
           logger.log(
@@ -690,7 +693,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
               .status(400)
               .send('Password does not meet complexity requirements!');
           // Remove one-time use token
-          lostPassword.remove();
+          await lostPassword.deleteOne();
           // Reset user password
           var result = await resetPassword(
             lostPassword.user.username,

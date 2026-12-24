@@ -3,8 +3,8 @@
 ///////////////////////////////////////////////////////////////////////////
 var Account = require('../models/account');
 var Devices = require('../models/devices');
-//const uuidv4 = require('uuid/v4');
-const { v4: uuidv4 } = require('uuid');
+// Random (version 4) UUIDs from Node.js itself
+const { randomUUID: uuidv4 } = require('crypto');
 const logger = require('../loaders/logger');
 ///////////////////////////////////////////////////////////////////////////
 // Functions

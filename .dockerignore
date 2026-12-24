@@ -1,0 +1,16 @@
+# Not part of the image: local secrets, dependencies (installed in the
+# image), history, tests and documentation
+.env
+.env.*
+!.env.template
+ghomejwt.json
+.ghomejwt*
+!.ghomejwt.example
+node_modules
+.git
+.github
+.vscode
+test
+docs
+*.md
+scripts/backup

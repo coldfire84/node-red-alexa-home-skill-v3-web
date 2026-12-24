@@ -1,8 +1,8 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-var dotenv = require('dotenv').config();
-const session = require('express-session');
+// quiet: dotenv 17 and later print a line on every load
+var dotenv = require('dotenv').config({ quiet: true });
 var logger = require('./loaders/logger');
 const createApp = require('./server/create-app');
 ///////////////////////////////////////////////////////////////////////////
@@ -14,8 +14,7 @@ var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
-const redisSessionClient = require('./loaders/redis-sessions'); // Load Limiter Session connection
-let RedisStore = require('connect-redis')(session);
+const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
 ///////////////////////////////////////////////////////////////////////////
@@ -155,7 +154,7 @@ const createServer = async () => {
     if (errACLs == true) process.exit(1);
     // Create Express instance
     const app = createApp({
-      sessionStore: new RedisStore({ client: redisSessionClient }),
+      sessionStore: await redisSessions.createStore(),
       cookieSecret: cookieSecret,
     });
 

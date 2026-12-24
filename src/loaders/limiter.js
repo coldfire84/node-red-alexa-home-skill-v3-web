@@ -5,12 +5,12 @@ const mqttClient = require('../loaders/mqtt').mqttClient;
 const logger = require('../loaders/logger');
 const client = require('../loaders/redis-limiter');
 const Devices = require('../models/devices');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 ///////////////////////////////////////////////////////////////////////////
 // Default Limiter, used on majority of routers ex. OAuth2-related and Command API
 module.exports.defaultLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 100, // 100 requests
+  limit: 100, // 100 requests
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
   handler: function (req, res, next, options) {
@@ -27,7 +27,7 @@ module.exports.defaultLimiter = rateLimit({
 // Restrictive Limiter, used to prevent abuse on NewUser, Login, 10 reqs/ hr
 module.exports.restrictiveLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 10, // 10 requests
+  limit: 10, // 10 requests
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
   handler: function (req, res, next, options) {
@@ -44,7 +44,7 @@ module.exports.restrictiveLimiter = rateLimit({
 // GetState Limiter, uses specific param, 100 reqs/ hr
 module.exports.getStateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 250, // 10 requests
+  limit: 250, // 10 requests
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
   keyGenerator: (req, res) => req.params['dev_id'],

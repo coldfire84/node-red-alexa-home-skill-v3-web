@@ -13,7 +13,10 @@ const path = require('path');
 
 async function main() {
   // Same configuration and connection as the app
-  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+  require('dotenv').config({
+    path: path.join(__dirname, '..', '.env'),
+    quiet: true,
+  });
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
   const { tidyAsync } = require('../src/services/alexa-gateway');

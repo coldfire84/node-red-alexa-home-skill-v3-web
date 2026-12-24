@@ -1,6 +1,8 @@
-var mongoose = require('mongoose');
+var mongoose = require('./mongoose');
 var Schema = mongoose.Schema;
-var passportLocalMongoose = require('passport-local-mongoose');
+// passport-local-mongoose 9 is an ES module compiled to CommonJS: the plugin is
+// its default export
+var passportLocalMongoose = require('passport-local-mongoose').default;
 
 var Account = new Schema({
   username: String,

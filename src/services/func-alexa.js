@@ -2,7 +2,8 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 var logger = require('../loaders/logger');
-const { v4: uuidv4 } = require('uuid');
+// Random (version 4) UUIDs from Node.js itself
+const { randomUUID: uuidv4 } = require('crypto');
 const gateway = require('./alexa-gateway');
 const {
   ALEXA_THERMOSTAT_MODES,

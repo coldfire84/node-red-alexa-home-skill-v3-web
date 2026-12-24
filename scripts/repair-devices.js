@@ -73,7 +73,10 @@ function parse(argv) {
 }
 
 async function main(o) {
-  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+  require('dotenv').config({
+    path: path.join(__dirname, '..', '.env'),
+    quiet: true,
+  });
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
   const { repairDevicesAsync } = require('../src/services/repair-devices');

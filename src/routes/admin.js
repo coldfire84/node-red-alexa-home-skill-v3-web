@@ -373,7 +373,7 @@ router.delete(
   async (req, res) => {
     try {
       if (req.user.superuser == true) {
-        await oauthModels.Application.remove({ _id: req.params.id });
+        await oauthModels.Application.deleteOne({ _id: req.params.id });
         res.status(200).send();
       } else {
         res.redirect(403, '/');

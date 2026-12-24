@@ -7,7 +7,8 @@
 // and its payload at most 256 KB ("Alexa.Discovery": "Maximum payload size
 // for AddOrUpdateReport event – 256 kilobytes (KB)"); larger sets are split.
 ///////////////////////////////////////////////////////////////////////////
-const { v4: uuidv4 } = require('uuid');
+// Random (version 4) UUIDs from Node.js itself
+const { randomUUID: uuidv4 } = require('crypto');
 const gateway = require('./alexa-gateway');
 const { buildEndpointsAsync } = require('./func-alexa');
 

@@ -1,7 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-var mongoose = require('mongoose');
+var mongoose = require('../models/mongoose');
 var logger = require('./logger'); // Moved to own module
 ///////////////////////////////////////////////////////////////////////////
 // Variables
@@ -21,7 +21,6 @@ var mongo_url =
   ':' +
   mongo_port +
   '/users';
-mongoose.Promise = global.Promise;
 var mongoose_connection = mongoose.connection;
 ///////////////////////////////////////////////////////////////////////////
 // Connect to Mongo Instance
@@ -55,37 +54,14 @@ mongoose_connection.on('disconnected', function () {
   logger.log('warn', '[Core] MongoDB disconnected!');
 });
 
-// Fix Mongoose Deprecation Warnings; https://mongoosejs.com/docs/deprecations.html
-// mongoose.set('useNewUrlParser', true);
-// mongoose.set('useCreateIndex', true);
-// mongoose.set('useFindAndModify', false);
-// Move back to useUnifiedTopology: false
-// mongoose.set('useUnifiedTopology', true);
-
 exports.connect = () => {
   mongoose
     .connect(mongo_url, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      // poolSize: 10,
+      // TCP keep-alive is always on in the current driver
       socketTimeoutMS: 30000,
-      keepAlive: true,
       keepAliveInitialDelay: 30000,
     })
     .catch((error) =>
       logger.log('error', '[Core] Error connecting to MongoDB: ' + error)
     );
 };
-
-// Move back to useUnifiedTopology: false
-// exports.connect = () => {
-// 	mongoose.connect(mongo_url, {
-// 		useNewUrlParser: true,
-// 		useUnifiedTopology: false,
-// 		autoReconnect: true,
-// 		reconnectTries: 30,
-// 		reconnectInterval: 1000,
-// 		poolSize: 15
-// 	}).
-// 		catch(error => logger.log('error', '[Core] Error connecting to MongoDB: ' + error));
-// }
