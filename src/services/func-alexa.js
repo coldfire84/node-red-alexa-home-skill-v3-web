@@ -1,265 +1,15 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-const axios = require('axios');
-const querystring = require('querystring');
 var logger = require('../loaders/logger');
-var AlexaAuth = require('../models/alexa-auth');
-const removeUserServices =
-  require('../services/func-services').removeUserServices;
-///////////////////////////////////////////////////////////////////////////
-// Variables
-///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
-var enableAlexaAuthorization = false;
-if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
-  logger.log(
-    'warn',
-    '[AlexaAuth] ALEXA_CLIENTID and ALEXA_CLIENTSECRET environment variables undefined, state reporting disabled!'
-  );
-} else {
-  var client_id = process.env.ALEXA_CLIENTID;
-  var client_secret = process.env.ALEXA_CLIENTSECRET;
-  enableAlexaAuthorization = true;
-}
+const gateway = require('./alexa-gateway');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
 
-// Save/ return valid Grant Code
-const saveGrantAsync = async (user, grantCode) => {
-  try {
-    logger.log(
-      'debug',
-      '[AlexaAuth] Purging existing Grant Code stored for user : ' +
-        user.username
-    );
-    // Delete existing grant/ refresh/ access tokens for given user
-    await AlexaAuth.AlexaAuthGrantCode.deleteMany({ user: user });
-    await AlexaAuth.AlexaAuthRefreshToken.deleteMany({ user: user });
-    await AlexaAuth.AlexaAuthAccessToken.deleteMany({ user: user });
-    // Store new Grant Code for user
-    var newGrant = new AlexaAuth.AlexaAuthGrantCode({
-      user: user,
-      code: grantCode,
-    });
-    // Save Grant Code
-    logger.log(
-      'debug',
-      '[AlexaAuth] Saving new Grant Code for user : ' + user.username
-    );
-    await newGrant.save();
-    logger.log(
-      'debug',
-      '[AlexaAuth] Grant Code stored for user : ' +
-        user.username +
-        ', grant: ' +
-        JSON.stringify(newGrant)
-    );
-    // Return Grant Code
-    return newGrant;
-  } catch (e) {
-    // Failure, return undefined
-    logger.log(
-      'error',
-      '[AlexaAuth] Grant Code save/ store/ test failed for user: ' +
-        user.username +
-        ', error:' +
-        e.stack
-    );
-    return undefined;
-  }
-};
-
-// Save/ return valid Access Token
-const requestAccessTokenAsync = async (user) => {
-  try {
-    if (enableAlexaAuthorization == true) {
-      // Create time comparator which is now, plus 5 seconds (to allow for request processing)
-      var now = new Date().getTime() + 1000 * 5;
-      // Get user Grant Code
-      var grant = await AlexaAuth.AlexaAuthGrantCode.findOne({ user: user });
-      // Get user Refresh Token
-      var refresh = await AlexaAuth.AlexaAuthRefreshToken.findOne({
-        user: user,
-      });
-      // Check for valid Access Token
-      var access = await AlexaAuth.AlexaAuthAccessToken.findOne({
-        user: user,
-        expires: { $gt: now },
-      });
-      // Validate responses, confirm what user has that is valid
-      var hasGrantCode = getSafe(() => grant.code);
-      var hasRefreshToken = getSafe(() => refresh.token);
-      var hasAccessToken = getSafe(() => access.token);
-      // Return existing, valid Access Token
-      if (
-        hasGrantCode != undefined &&
-        hasRefreshToken != undefined &&
-        hasAccessToken != undefined
-      ) {
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Returned existing Access Token for user: ' +
-            user.username
-        );
-        logger.log(
-          'debug',
-          '[AlexaAuth] Existing Access Token for user: ' +
-            user.username +
-            ', token: ' +
-            JSON.stringify(access)
-        );
-        return access;
-      }
-      // Use existing Grant Code and Refresh Token to request new Access Token
-      else if (
-        hasGrantCode != undefined &&
-        hasRefreshToken != undefined &&
-        hasAccessToken == undefined
-      ) {
-        // Build POST data
-        var formData = {
-          grant_type: 'refresh_token',
-          refresh_token: refresh.token,
-          client_id: client_id,
-          client_secret: client_secret,
-        };
-        // Use Amazon Auth service to request Access Token and await response
-        logger.log(
-          'debug',
-          '[AlexaAuth] Requesting new Access Token for user : ' + user.username
-        );
-        var response = await axios({
-          method: 'post',
-          url: 'https://api.amazon.com/auth/o2/token',
-          data: querystring.stringify(formData),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        });
-        // Successful POST
-        logger.log(
-          'debug',
-          '[AlexaAuth] Refresh Token status code: ' + response.status
-        );
-        // Build require variables
-        //var jsonBody = JSON.parse(response.data);
-        logger.log(
-          'debug',
-          '[AlexaAuth] Refresh Token response:' + JSON.stringify(response.data)
-        );
-        var today = new Date();
-        var expires = today.getTime() + response.data.expires_in * 1000;
-        // Create new Access Token
-        var accessToken = new AlexaAuth.AlexaAuthAccessToken({
-          token: response.data.access_token,
-          user: user,
-          grant: grant,
-          expires: expires,
-        });
-        // Save Access Token
-        await accessToken.save();
-        // Return Access Token
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Successfully requested Access Token for user: ' +
-            user.username
-        );
-        return accessToken;
-      }
-      // Use existing Grant Code to request new Refresh Token and Access Token
-      else if (
-        hasGrantCode != undefined &&
-        hasRefreshToken == undefined &&
-        hasAccessToken == undefined
-      ) {
-        // Build POST data
-        var formData = {
-          grant_type: 'authorization_code',
-          code: grant.code,
-          client_id: client_id,
-          client_secret: client_secret,
-        };
-        // Use Amazon Auth service to request Refresh Token and Access Token
-        logger.log(
-          'debug',
-          '[AlexaAuth] Requesting new Refresh Token and Access Token for user : ' +
-            user.username
-        );
-        var response = await axios({
-          method: 'post',
-          url: 'https://api.amazon.com/auth/o2/token',
-          data: querystring.stringify(formData),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        });
-        // Successful POST
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Grant Code status code: ' + response.status
-        );
-        // Build require variables
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Grant Code only response:' +
-            JSON.stringify(response.data)
-        );
-        var today = new Date();
-        var expires = today.getTime() + response.data.expires_in * 1000;
-        // Create new Refresh Token
-        var refreshToken = new AlexaAuth.AlexaAuthRefreshToken({
-          token: response.data.refresh_token,
-          user: user,
-        });
-        // Create new Access Token
-        var accessToken = new AlexaAuth.AlexaAuthAccessToken({
-          token: response.data.access_token,
-          user: user,
-          grant: grant,
-          expires: expires,
-        });
-        // Save Refresh Token
-        await refreshToken.save();
-        // Save Access Token
-        await accessToken.save();
-        // Return Access Token
-        logger.log(
-          'verbose',
-          '[AlexaAuth] Successfully requested Refresh Token and Access Token for user: ' +
-            user.username
-        );
-        return accessToken;
-      }
-      // User needs to un-link/ re-link Amazon account, no grant code
-      else if (hasGrantCode == undefined) {
-        logger.log(
-          'error',
-          '[AlexaAuth] No Alexa Grant Code for user: ' + user.username
-        );
-        return undefined;
-      }
-    } else {
-      logger.log('warn', '[AlexaAuth] enableAlexaAuthorization is DISABLED');
-      return undefined;
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[AlexaAuth] Error requesting Access Token for user: ' +
-        user.username +
-        ', error: ' +
-        e.stack
-    );
-    if (e.response && e.response.data)
-      logger.log(
-        'error',
-        '[AlexaAuth] Error response: ' + JSON.stringify(e.response.data)
-      );
-    return undefined;
-  }
-};
+// Valid Login with Amazon access token document for the user, or undefined
+// (see alexa-gateway.js)
+const requestAccessTokenAsync = (user) => gateway.getAccessTokenAsync(user);
 
 // Provide Alexa-formatted State Properties
 const queryDeviceStateAsync = async (device) => {
@@ -594,95 +344,22 @@ const queryDeviceStateAsync = async (device) => {
   }
 };
 
-// Set Out of Band State Report to Alexa
-const sendStateAsync = async (user, state) => {
-  try {
-    // Get user region/ check against list to assign URL variable and validate
-    var stateURI;
-    switch (user.region) {
-      case 'Europe': // Europe
-        stateURI = 'https://api.eu.amazonalexa.com/v3/events';
-        break;
-      case 'Americas': // North America
-        stateURI = 'https://api.amazonalexa.com/v3/events';
-        break;
-      case 'Asia': // Far East
-        stateURI = 'https://api.fe.amazonalexa.com/v3/events';
-        break;
-      case 'Oceania': // APAC
-        stateURI = 'https://api.fe.amazonalexa.com/v3/events';
-        break;
-    }
-    // Get valid Access Token for User
-    var accessToken = await requestAccessTokenAsync(user);
-    // If access token request failed, break
-    if (accessToken == undefined) return false;
-    // Add valid Access Token to State Response
-    state.event.endpoint.scope.token = accessToken.token;
-    // POST State Update to Alexa API
-    var response = await axios({
-      method: 'post',
-      url: stateURI,
-      data: state,
-      headers: {
-        Authorization: 'Bearer ' + accessToken.token,
-        'Content-Type': 'application/json',
+// Send an out-of-band state report (ChangeReport) to Alexa
+const sendStateAsync = (user, state) =>
+  gateway
+    .sendEventAsync(
+      user,
+      (token) => {
+        state.event.endpoint.scope.token = token;
+        return state;
       },
+      { kind: 'ChangeReport' }
+    )
+    .catch((e) => {
+      // Callers do not wait for this; nothing may reject unhandled
+      logger.log('error', '[Alexa Send State] Unable to send: ' + e.message);
+      return { ok: false, outcome: 'error' };
     });
-    // Log Status Code/ Response to Console
-    logger.log(
-      'verbose',
-      '[Alexa Send State] Send State Report response status code: ' +
-        response.status
-    );
-    // Assess response code
-    if (response.status == 202) {
-      // Successful response
-      logger.log(
-        'verbose',
-        '[Alexa Send State] Sent State report for user: ' + user.username
-      );
-    } else if (response.status == 403) {
-      // Skill has been unlinked from users account, clean-up user grants, refresh token and access tokens
-      logger.log(
-        'warn',
-        '[Alexa Send State] User: ' +
-          user.username +
-          ' no longer has linked account'
-      );
-    } else {
-      // Successful response
-      logger.log(
-        'warn',
-        '[Alexa Send State] Change report failed, response code:' +
-          response.status
-      );
-    }
-  } catch (e) {
-    // User no-longer has skill linked with Amazon account, see: https://developer.amazon.com/en-US/docs/alexa/smarthome/debug-your-smart-home-skill.html
-    if (e.response && e.response.data && e.response.status) {
-      logger.log(
-        'warn',
-        '[Alexa Send State] Failed to send change report for user: ' +
-          user.username +
-          ', error response: ' +
-          JSON.stringify(e.response.data)
-      );
-      // Remove 'Amazon' from users' active services
-      if (e.response.status == 403) removeUserServices(user.username, 'Amazon');
-    }
-    // Handle failures
-    else {
-      logger.log(
-        'error',
-        '[Alexa Send State] Failed to send change report for user: ' +
-          user.username +
-          ', to Alexa failed, error: ' +
-          e.stack
-      );
-    }
-  }
-};
 
 // Validate command where limits are in-place, i.e. min/ max thermostat temperature or bulb colour temperature
 const validateCommandAsync = async (device, req) => {
@@ -1932,7 +1609,6 @@ function getSafe(fn) {
 }
 
 module.exports = {
-  saveGrantAsync,
   queryDeviceStateAsync,
   requestAccessTokenAsync,
   sendStateAsync,

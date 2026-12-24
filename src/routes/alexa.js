@@ -18,13 +18,12 @@ const getStateLimiter = require('../loaders/limiter').getStateLimiter;
 ///////////////////////////////////////////////////////////////////////////
 const updateUserServices =
   require('../services/func-services').updateUserServices;
+const markActiveIfLinkedAsync =
+  require('../services/alexa-gateway').markActiveIfLinkedAsync;
 const queryDeviceStateAsync =
   require('../services/func-alexa').queryDeviceStateAsync;
 const replaceCapability =
   require('../services/func-alexa').replaceCapabilityAsync;
-const saveGrantAsync = require('../services/func-alexa').saveGrantAsync;
-const requestAccessTokenAsync =
-  require('../services/func-alexa').requestAccessTokenAsync;
 const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
@@ -108,13 +107,14 @@ router.get(
     try {
       var id = req.params.dev_id;
       // ssendEventUid(req.path, "Get State", "GetState API Request, endpointId: " + id, req.ip, req.user.username, req.headers['user-agent']);
-      // As user has authenticated, assume activeService
+      // As user has authenticated, assume activeService (only while the
+      // account has an Alexa grant, so this cannot undo an unlink)
       if (
         !req.user.activeServices ||
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        updateUserServices(req.user.username, 'Amazon');
+        await markActiveIfLinkedAsync(req.user);
       }
       // Fine Device using endpointId supplied in req.params.dev_id
       var device = await Devices.findOne({
@@ -154,21 +154,16 @@ router.post(
   async (req, res) => {
     try {
       // ssendEventUid(req.path, "Command", "Execute Command, endpointId: " + req.body.directive.endpoint.endpointId, req.ip, req.user.username, req.headers['user-agent']);
-      // User has generated a command, thus must have Alexa linked with their account, add 'Amazon' to active services
+      // User has generated a command, thus must have Alexa linked with their
+      // account: add 'Amazon' to active services (only while the account has
+      // an Alexa grant, so this cannot undo an unlink)
       if (
         !req.user.activeServices ||
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        updateUserServices(req.user.username, 'Amazon');
+        await markActiveIfLinkedAsync(req.user);
       }
-      logger.log(
-        'debug',
-        '[Alexa API] Received command for user: ' +
-          req.user.username +
-          ', command: ' +
-          JSON.stringify(req.body)
-      );
       // Find matching device
       var device = await Devices.findOne({
         username: req.user.username,
@@ -259,35 +254,38 @@ router.post(
 }); */
 
 ///////////////////////////////////////////////////////////////////////////
-// Alexa Authorization Handler (Under Development)
+// Alexa Authorization: AcceptGrant, forwarded by the Lambda
 ///////////////////////////////////////////////////////////////////////////
+// Request: the AcceptGrant directive as Alexa sent it, { directive: {...} },
+// authenticated with the linking access token (grantee.token). Optional:
+// a top-level "awsRegion" with the AWS region the Lambda runs in
+// (us-east-1, eu-west-1 or us-west-2), which records the customer's Alexa
+// region; other values are ignored.
+// Response: 200 with AcceptGrant.Response once the code has been exchanged
+// with Login with Amazon and the tokens are stored (or at once when the
+// service has no Login with Amazon credentials, as before 0.55); otherwise
+// 200 with an Alexa.Authorization ErrorResponse, type ACCEPT_GRANT_FAILED.
+const {
+  acceptGrantAsync,
+  errorCategory,
+} = require('../services/alexa-gateway');
+const regionFromLambdaRegion =
+  require('../services/alexa-region').regionFromLambdaRegion;
+// The Lambda waits 1.5 s for this route. The network hop from the Lambda,
+// the exchange and the writes after it must all fit, so the exchange gets
+// 800 ms by default; Login with Amazon usually answers in about 0.3 s.
+const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS =
+  Number(process.env.ALEXA_ACCEPT_GRANT_TIMEOUT_MS) || 800;
+
 router.post(
   '/authorization',
   defaultLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
   async (req, res) => {
-    //const user = await User.findOne({email: req.body.email})
-    if (req.body.directive.payload.grant.type == 'OAuth2.AuthorizationCode') {
-      logger.log(
-        'info',
-        '[AlexaAuth] Received authorisation request, messageId: ' +
-          req.body.directive.header.messageId
-      );
-      var messageId = req.body.directive.header.messageId;
-      var grantcode = req.body.directive.payload.grant.code;
-      // Pre-build success and failure responses
-      var success = {
-        event: {
-          header: {
-            namespace: 'Alexa.Authorization',
-            name: 'AcceptGrant.Response',
-            messageId: messageId,
-            payloadVersion: '3',
-          },
-          payload: {},
-        },
-      };
-      var failure = {
+    var directive = getSafe(() => req.body.directive);
+    var messageId = getSafe(() => directive.header.messageId);
+    var failed = (because) =>
+      res.status(200).json({
         event: {
           header: {
             messageId: messageId,
@@ -297,39 +295,56 @@ router.post(
           },
           payload: {
             type: 'ACCEPT_GRANT_FAILED',
-            message: 'Failed to handle the AcceptGrant directive',
+            message:
+              'Failed to handle the AcceptGrant directive because ' + because,
           },
         },
-      };
-      // Save GrantCode
-      var grant = await saveGrantAsync(req.user, grantcode);
-      if (grant != undefined) {
-        // Send 200 response
-        res.status(200).json(success);
+      });
+    try {
+      var grant = getSafe(() => directive.payload.grant);
+      if (
+        !grant ||
+        grant.type !== 'OAuth2.AuthorizationCode' ||
+        typeof grant.code !== 'string' ||
+        grant.code === ''
+      ) {
         logger.log(
-          'debug',
-          '[AlexaAuth] Sent authorisation response for user :' +
-            req.user.username +
-            ',  body: ' +
-            JSON.stringify(success)
+          'warn',
+          '[AlexaAuth] Unsupported AcceptGrant, messageId: ' + messageId
         );
-        // Async, test Grant Code by requesting an Access Token for user
-        var accessToken = await requestAccessTokenAsync(req.user);
-        // Failure, return undefined
-        if (accessToken == undefined)
-          logger.log(
-            'error',
-            '[AlexaAuth] Failed to obtain AccessToken for user: ' +
-              req.user.username
-          );
-      } else {
-        logger.log(
-          'error',
-          '[AlexaAuth] General authorisation failure, sending: ' +
-            JSON.stringify(failure)
-        );
-        res.status(200).json(failure);
+        return failed('the grant type is not supported');
       }
+      logger.log(
+        'info',
+        '[AlexaAuth] Received authorisation request, messageId: ' + messageId
+      );
+      var result = await acceptGrantAsync(req.user, grant.code, {
+        region: regionFromLambdaRegion(req.body.awsRegion),
+        timeoutMs: ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS,
+      });
+      if (!result.ok) return failed(result.because);
+      // The customer has linked the skill: events may be sent from now on.
+      // After an exchange, acceptGrantAsync has already marked Amazon active.
+      if (!result.exchanged) {
+        await updateUserServices(req.user.username, 'Amazon');
+      }
+      res.status(200).json({
+        event: {
+          header: {
+            namespace: 'Alexa.Authorization',
+            name: 'AcceptGrant.Response',
+            messageId: messageId,
+            payloadVersion: '3',
+          },
+          payload: {},
+        },
+      });
+    } catch (e) {
+      logger.log(
+        'error',
+        '[AlexaAuth] AcceptGrant failed, error: ' + errorCategory(e)
+      );
+      failed('of an internal error');
     }
   }
 );

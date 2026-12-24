@@ -5,6 +5,9 @@ var GrantCodeSchema = new Schema({
   code: { type: String, unique: true },
   user: { type: Schema.Types.ObjectId, ref: 'Account' },
   active: { type: Boolean, default: true },
+  // Alexa region of the customer (NA, EU or FE), as the Lambda reported it
+  // with AcceptGrant. Unset: derived from the account (alexa-region.js).
+  region: String,
 });
 
 var AccessTokenSchema = new Schema({

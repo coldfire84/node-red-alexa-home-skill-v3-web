@@ -11,7 +11,7 @@ var sendemail = require('../services/sendemail');
 var mailer = new sendemail();
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
-var alexaAuthModels = require('../models/alexa-auth');
+var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
 var Topics = require('../models/topics');
 var LostPassword = require('../models/lostPassword');
@@ -1103,11 +1103,7 @@ router.delete(
         await oauthModels.AccessToken.deleteMany({ user: userId });
         await oauthModels.RefreshToken.deleteMany({ user: userId });
         // Delete Alexa Auth Token Data
-        await alexaAuthModels.AlexaAuthGrantCode.deleteMany({ user: userId });
-        await alexaAuthModels.AlexaAuthAccessToken.deleteMany({ user: userId });
-        await alexaAuthModels.AlexaAuthRefreshToken.deleteMany({
-          user: userId,
-        });
+        await alexaGateway.unlinkAsync(userAccount._id);
         // Remove active services
         removeUserServices(userAccount.username, 'Amazon');
         removeUserServices(userAccount.username, 'Google');

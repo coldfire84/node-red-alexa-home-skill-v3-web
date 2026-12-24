@@ -101,6 +101,9 @@ if (
     '[Core] No MAIL_SERVER/ MAIL_USER/ MAIL_PASSWORD environment variable supplied. System generated emails will generate errors'
   );
 }
+// Warn once when Alexa events cannot be sent (no Login with Amazon
+// credentials); Alexa linking still succeeds
+require('./services/alexa-gateway').warnIfNotConfigured();
 // Warn on SYNC_API not being specified/ request SYNC will be disabled
 if (!process.env.HOMEGRAPH_APIKEY) {
   logger.log(
@@ -129,6 +132,15 @@ const createServer = async () => {
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);
+    // Collapse duplicate Alexa token documents to one per account, before
+    // the app takes requests. If it still fails after a few tries (logged,
+    // see alexa-gateway.js), stop: the container restarts rather than run
+    // with duplicates
+    try {
+      await require('./services/alexa-gateway').tidyOnStartAsync();
+    } catch (e) {
+      process.exit(1);
+    }
     // Create MQTT ACLs
     let arrayACLs = [
       'command/%u/#',
