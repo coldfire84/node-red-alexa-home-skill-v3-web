@@ -42,6 +42,31 @@ const lastSeen = require('../services/last-seen');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line
 const problemText = (found) => found.map((p) => p.message).join('\n');
+// The fields the device rules read, as a filter matching a device only
+// while they still have the values read (a compare-and-set write)
+const RULE_FIELDS = [
+  'friendlyName',
+  'description',
+  'capabilities',
+  'displayCategories',
+  'reportState',
+  'attributes',
+  'cookie',
+];
+const asRead = (device) =>
+  Object.fromEntries(
+    RULE_FIELDS.map((field) => [
+      field,
+      device[field] === undefined ? { $exists: false } : device[field],
+    ])
+  );
+// Notices for devices saved before the checks, and unsafe field names
+const {
+  problems,
+  hint,
+  hasUnsafeFieldNames,
+} = require('../services/device-rules');
+const UNSAFE_FIELD_NAMES = 'Field names cannot start with $ or contain a dot.';
 // const sendPageView = require('../services/ganalytics').sendPageView;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -850,10 +875,23 @@ router.get(
       } else {
         verified = true;
       }
+      // Problems devices saved before the save checks still have, with a
+      // suggestion, shown next to each in the list (device-rules.js)
+      var notices = {};
+      devices.forEach((device) => {
+        var found = problems(device.toJSON());
+        if (found.length > 0) {
+          notices[device._id] = found.map((p) => ({
+            message: p.message,
+            hint: hint(p.code),
+          }));
+        }
+      });
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
         devices: devices,
+        notices: notices,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
@@ -883,6 +921,11 @@ router.put(
     try {
       // Get PUT data
       var user = req.user.username;
+      // A dotted or $ field name would store something other than what the
+      // rules below check
+      if (hasUnsafeFieldNames(req.body)) {
+        return res.status(400).send(UNSAFE_FIELD_NAMES);
+      }
       var device = Object.assign({}, req.body);
       // Server-assigned fields
       delete device._id;
@@ -1180,6 +1223,18 @@ router.post(
           username: device.username,
         });
         if (!data) return res.status(404).send();
+        // A dotted or $ field name in what is written would store something
+        // other than what the rules below check
+        if (
+          hasUnsafeFieldNames({
+            capabilities: device.capabilities,
+            displayCategories: device.displayCategories,
+            attributes: device.attributes,
+            state: device.state,
+          })
+        ) {
+          return res.status(400).send(UNSAFE_FIELD_NAMES);
+        }
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
         var previous = data.toJSON();
@@ -1304,7 +1359,13 @@ router.post(
     var devices = req.body;
     if (typeof devices == 'object' && Array.isArray(devices)) {
       // Updates existing devices only, each identified by a numeric endpointId
-      // the caller owns. New devices are created through the web UI.
+      // the caller owns. New devices are created through the web UI. Field
+      // names that MongoDB would read as an update operator ($unset) or a
+      // path (attributes.temperatureScale) are refused: the update would
+      // store something other than what the rules check.
+      if (hasUnsafeFieldNames(devices)) {
+        return res.status(400).send(UNSAFE_FIELD_NAMES);
+      }
       var valid = devices.every(
         (d) =>
           d !== null &&
@@ -1313,10 +1374,16 @@ router.post(
           /^[0-9]+$/.test(String(d.endpointId))
       );
       if (!valid) return res.status(400).send();
+      var endpointIds = devices.map((d) => Number(d.endpointId));
+      // One update per device: two updates for the same device would each
+      // be checked against the stored device, not against the result
+      if (new Set(endpointIds).size !== endpointIds.length) {
+        return res
+          .status(400)
+          .send('Each device can appear only once in a request.');
+      }
+      var written = [];
       try {
-        var endpointIds = [
-          ...new Set(devices.map((d) => Number(d.endpointId))),
-        ];
         var stored = await Devices.find({
           username: req.user.username,
           endpointId: { $in: endpointIds },
@@ -1324,34 +1391,83 @@ router.post(
         if (stored.length !== endpointIds.length) {
           return res.status(400).send();
         }
-        // Every update is checked before any is written. An update may not
-        // add a problem the device did not already have (device-rules.js).
+        // Every device's final state (the stored device with the update
+        // applied) is checked before any is written. A problem the stored
+        // device already had is allowed only while its field is unchanged
+        // (device-rules.js newProblems).
         var updates = [];
+        var finalNames = new Map(
+          (
+            await Devices.find(
+              { username: req.user.username },
+              { endpointId: 1, friendlyName: 1 }
+            ).lean()
+          ).map((d) => [d.endpointId, d.friendlyName])
+        );
         for (var i = 0; i < devices.length; i++) {
-          var endpointId = Number(devices[i].endpointId);
+          var endpointId = endpointIds[i];
           var update = Object.assign({}, devices[i], {
             username: req.user.username,
             endpointId: endpointId,
           });
           delete update._id;
+          delete update.__v;
           var current = stored.find((d) => d.endpointId === endpointId);
-          var found = newProblems(Object.assign({}, current, update), current);
+          var next = Object.assign({}, current, update);
+          var found = newProblems(next, current);
           if (found.length > 0) {
             return res.status(400).send(problemText(found));
           }
-          updates.push(update);
+          finalNames.set(endpointId, next.friendlyName);
+          updates.push({ update: update, current: current });
         }
-        for (const update of updates) {
-          await Devices.updateOne(
-            { username: req.user.username, endpointId: update.endpointId },
+        // A new name may not be one another of the account's devices has
+        // after this request (as when a device is created)
+        var names = [...finalNames.values()];
+        var duplicateName = updates.some(
+          ({ update, current }) =>
+            update.friendlyName !== undefined &&
+            update.friendlyName !== current.friendlyName &&
+            names.filter((n) => n === update.friendlyName).length > 1
+        );
+        if (duplicateName) {
+          return res
+            .status(400)
+            .send('Please ensure your devices have unique names!');
+        }
+        // Each write applies only if the fields the check read are still as
+        // read (another request may have changed the device meanwhile).
+        // MongoDB here has no multi-document transactions, so a conflict
+        // part-way leaves the devices before it written.
+        for (const { update, current } of updates) {
+          var result = await Devices.updateOne(
+            Object.assign(
+              { _id: current._id, username: req.user.username },
+              asRead(current)
+            ),
             update
           );
+          if (result.matchedCount !== 1) {
+            logger.log(
+              'warn',
+              '[Devices API] Device changed during an update: ' +
+                current.endpointId
+            );
+            if (written.length > 0) notify.changed(req.user, written);
+            return res
+              .status(409)
+              .send(
+                'A device changed while it was being updated, send the update again.'
+              );
+          }
+          written.push(current.endpointId);
         }
       } catch (e) {
         logger.log(
           'warn',
           '[Devices API] Unable to update devices, error: ' + e.message
         );
+        if (written.length > 0) notify.changed(req.user, written);
         return res.status(400).send();
       }
       res.status(202).send();

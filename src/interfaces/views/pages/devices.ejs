@@ -34,7 +34,12 @@
 		<tbody>
 			<% devices.forEach(function(device){ %>
 				<tr>
-					<th scope="row"><%= device.friendlyName %></th>
+					<th scope="row">
+						<%= device.friendlyName %>
+						<% ((locals.notices && locals.notices[device._id]) || []).forEach(function(notice){ %>
+							<small class="d-block fw-normal text-muted device-notice"><%= notice.message %><% if (notice.hint) { %> <%= notice.hint %><% } %></small>
+						<% }); %>
+					</th>
 					<td><%= device.description %></td>
 					<td>
 						<% device.capabilities.forEach(function(action){ %>
@@ -59,15 +64,26 @@
 
 <%- include('../fragments/device-modal'); -%>
 
+<script src="/static/js/device-rules.js"></script>
+<script src="/static/js/device-form.js"></script>
 <script>
 
 $(document).ready(function () {
 	$('[data-toggle="tooltip"]').tooltip();
 });
 
+// The rules the server applies, checked as the form changes (device-form.js)
+var deviceForm = DeviceForm.attach($, {
+	read: formDevice,
+	previous: function () {
+		var id = $('#devID').val();
+		return id === "" ? undefined : devices[id];
+	},
+});
+
 $("#form-device").submit(function(e) {
 	e.preventDefault();
-	saveDevice()
+	saveDevice(this)
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -610,210 +626,128 @@ function checkType(type) {
 	}
 }
 
-function saveDevice() {
+// The device the form describes: a new one, or a copy of the stored one
+// being edited with the form's values (the stored copy is not changed)
+function formDevice() {
 	var devID = $('#devID').val();
-	// Add New Device
-	if ( devID === "") {
-		var device = {
-			attributes: {},
-			capabilities: [],
-			displayCategories: [],
-		};
-		device.friendlyName = $('#friendlyName').val();
-		device.description = $('#description').val();
-		// Google Home Room Hint
-		if ($('#roomHint').val() != "Optional") {
-			device.attributes.roomHint = $('#roomHint').val();
-		}
-		///////////////////////////////////////////////////////////////////////////
-		// Interface/ capability-specific device data-generation
-		///////////////////////////////////////////////////////////////////////////
-		// Get user-defined temperature scale
-		if ($('#ThermostatController').prop('checked') || $('#TemperatureSensor').prop('checked') || $('#ColorTemperatureController').prop('checked')) {
-			var scale;
-			$('input[name=radioScale]').each(function(index){
-				if (this.checked) {
-					scale = this.value;
-				}
-			});
-		}
-		if ($('#ThermostatController').prop('checked')) {
+	var device = devID === "" ? {} : Object.assign({}, devices[devID]);
+	device.attributes = {};
+	device.friendlyName = $('#friendlyName').val();
+	device.description = $('#description').val();
+	// Google Home Room Hint
+	if ($('#roomHint').val() != "Optional") {
+		device.attributes.roomHint = $('#roomHint').val();
+	}
+	///////////////////////////////////////////////////////////////////////////
+	// Interface/ capability-specific device data-generation
+	///////////////////////////////////////////////////////////////////////////
+	// Get user-defined temperature scale
+	if ($('#ThermostatController').prop('checked') || $('#TemperatureSensor').prop('checked')) {
+		var scale;
+		$('input[name=radioScale]').each(function(index){
+			if (this.checked) {
+				scale = this.value;
+			}
+		});
+	}
+	if ($('#ThermostatController').prop('checked')) {
+		// The range is optional: left out when both values are empty
+		if ($('#minimumValue').val() !== "" || $('#maximumValue').val() !== "") {
 			device.attributes.temperatureRange = {
 				temperatureMin: $('#minimumValue').val(),
 				temperatureMax: $('#maximumValue').val(),
 			}
-			device.attributes.temperatureScale = scale;
-			device.attributes.thermostatModes = [];
-			$('input[name=thermostatModes]').each(function(index){
-				if (this.checked) {
-					device.attributes.thermostatModes.push(this.value);
-				}
-			});
 		}
-		if ( $('#TemperatureSensor').prop('checked')) {
-			device.attributes.temperatureScale = scale;
-		}
-		if ($('#ColorController').prop('checked')) {
-			device.attributes.commandOnlyColorSetting = false;
-		}
-		if ($('#ColorTemperatureController').prop('checked')) {
-			device.attributes.colorTemperatureRange = {
-				temperatureMinK: $('#minimumValue').val(),
-				temperatureMaxK: $('#maximumValue').val()
-			}
-			device.attributes.commandOnlyColorSetting = false;
-		}
-		if ($('#SceneController').prop('checked')) {
-			device.attributes.sceneReversible = false;
-		}
-		if ($('#LockController').prop('checked'))  {
-			if ($('#RequirePIN').prop('checked') == true){
-				device.attributes.require2FA = true;
-				device.attributes.pin = $('#pin').val();
-				device.attributes.type2FA = "pin";
-			}
-			else {
-				device.attributes.require2FA = false;
-			}
-		}
-		$('input[name=capabilities]').each(function(index){
+		device.attributes.temperatureScale = scale;
+		device.attributes.thermostatModes = [];
+		$('input[name=thermostatModes]').each(function(index){
 			if (this.checked) {
-				device.capabilities.push(this.value);
+				device.attributes.thermostatModes.push(this.value);
 			}
 		});
-		$('input[name=appType]').each(function(index){
-			if (this.checked) {
-				device.displayCategories.push(this.value);
-			}
-		});
-		if ($('#ReportState').prop('checked')) {
-			device.reportState = true;
+	}
+	if ( $('#TemperatureSensor').prop('checked')) {
+		device.attributes.temperatureScale = scale;
+	}
+	if ($('#ColorController').prop('checked')) {
+		device.attributes.commandOnlyColorSetting = false;
+	}
+	if ($('#ColorTemperatureController').prop('checked')) {
+		device.attributes.colorTemperatureRange = {
+			temperatureMinK: $('#minimumValue').val(),
+			temperatureMaxK: $('#maximumValue').val()
 		}
-		else {device.reportState = false}
+		device.attributes.commandOnlyColorSetting = false;
+	}
+	if ($('#SceneController').prop('checked')) {
+		device.attributes.sceneReversible = false;
+	}
+	if ($('#LockController').prop('checked'))  {
+		if ($('#RequirePIN').prop('checked') == true){
+			device.attributes.require2FA = true;
+			device.attributes.pin = $('#pin').val();
+			device.attributes.type2FA = "pin";
+		}
+		else {
+			device.attributes.require2FA = false;
+		}
+	}
+	device.capabilities = [];
+	$('input[name=capabilities]').each(function(index){
+		if (this.checked) {
+			device.capabilities.push(this.value);
+		}
+	});
+	device.displayCategories = [];
+	$('input[name=appType]').each(function(index){
+		if (this.checked) {
+			device.displayCategories.push(this.value);
+		}
+	});
+	device.reportState = $('#ReportState').prop('checked') == true;
+	return device;
+}
+
+function saveDevice(form) {
+	// The rules the server applies: shows what is wrong next to each field
+	// and the Save button
+	if (!deviceForm.submit()) return;
+	// Then the browser's own checks on the form (the lock PIN's format)
+	if (form && !form.reportValidity()) return;
+	var devID = $('#devID').val();
+	var device = formDevice();
+	var failed = function(jqXHR) {
+		deviceForm.failed(jqXHR.responseText);
+	};
+	// Add New Device
+	if ( devID === "") {
 		// Generate/ save dummy state data for new device
 		// This will significantly reduce getstate API traffic and make usability far easier
 		device.state = generateState(null);
-		if (device.friendlyName && device.description && device.capabilities.length > 0) {
-			$.ajax({
-				url:"/devices",
-				type: 'PUT',
-				data: JSON.stringify(device),
-				dataType: 'json',
-				contentType: "application/json",
-				success: function(data){
-					//console.log(data);
-					//reload
-					document.location.reload();
-				}
-			}).fail(
-				function(jqXHR, textStatus, errorThrown) {
-					alert(jqXHR.responseText);
-				}
-			);
-		} else {
-			alert("Name or description can not be empty and at least one action is needed");
-		}
+		$.ajax({
+			url:"/devices",
+			type: 'PUT',
+			data: JSON.stringify(device),
+			dataType: 'json',
+			contentType: "application/json",
+			success: function(data){
+				document.location.reload();
+			}
+		}).fail(failed);
 	} else {
 		// Modify Existing Device
-		var device = devices[devID];
-		device.attributes = {};
-		device.friendlyName = $('#friendlyName').val();
-		device.description = $('#description').val();
-		// Google Home Room Hint
-		if ($('#roomHint').val() != "Optional") {
-			device.attributes.roomHint = $('#roomHint').val();
-		}
-		///////////////////////////////////////////////////////////////////////////
-		// Interface/ capability-specific device data-generation
-		///////////////////////////////////////////////////////////////////////////
-		if ($('#ThermostatController').prop('checked') || $('#TemperatureSensor').prop('checked')) {
-			var scale;
-			$('input[name=radioScale]').each(function(index){
-				if (this.checked) {
-					scale = this.value;
-				}
-			});
-		}
-		if ($('#ThermostatController').prop('checked')) {
-			device.attributes.temperatureRange = {
-				temperatureMin: $('#minimumValue').val(),
-				temperatureMax: $('#maximumValue').val(),
-			}
-			device.attributes.temperatureScale = scale;
-			device.attributes.thermostatModes = [];
-			$('input[name=thermostatModes]').each(function(index){
-				if (this.checked) {
-					device.attributes.thermostatModes.push(this.value);
-				}
-			});
-		}
-		if ( $('#TemperatureSensor').prop('checked')) {
-			device.attributes.temperatureScale = scale;
-		}
-		if ($('#ColorController').prop('checked')) {
-			device.attributes.commandOnlyColorSetting = false;
-		}
-		if ($('#ColorTemperatureController').prop('checked')) {
-			device.attributes.colorTemperatureRange = {
-				temperatureMinK: $('#minimumValue').val(),
-				temperatureMaxK: $('#maximumValue').val()
-			}
-			device.attributes.commandOnlyColorSetting = false;
-		}
-		if ($('#SceneController').prop('checked')) {
-			device.attributes.sceneReversible = false;
-		}
-		if ($('#LockController').prop('checked'))  {
-			if ($('#RequirePIN').prop('checked') == true){
-				device.attributes.require2FA = true;
-				device.attributes.pin = $('#pin').val();
-				device.attributes.type2FA = "pin";
-			}
-			else {
-				device.attributes.require2FA = false;
-			}
-		}
-		device.capabilities = [];
-		$('input[name=capabilities]').each(function(index){
-			if (this.checked) {
-				device.capabilities.push(this.value);
-			}
-		});
-		device.displayCategories = [];
-		$('input[name=appType]').each(function(index){
-			if (this.checked) {
-				device.displayCategories.push(this.value);
-			}
-		});
-		if ($('#ReportState').prop('checked')) {
-			device.reportState = true;
-		}
-		else {device.reportState = false}
 		// validate state data, create dummy state data in the event user added new capabilities
 		device.state = generateState(device.state);
-		if (device.friendlyName && device.description && device.capabilities.length > 0) {
-			//post update
-			$.ajax({
-				url: '/device/' + device._id,
-				type: 'POST',
-				data: JSON.stringify(device),
-				dataType: 'json',
-				contentType: "application/json",
-				success: function(data){
-					//console.log("post response");
-					//console.log(data);
-					//reload
-					document.location.reload();
-				},
-			}).fail(
-				function(jqXHR, textStatus, errorThrown) {
-					alert(jqXHR.responseText);
-				}
-			);
-			// console.log(JSON.stringify(device));
-		} else {
-			alert("Name or description can not be empty and at least one action is needed");
-		}
+		$.ajax({
+			url: '/device/' + device._id,
+			type: 'POST',
+			data: JSON.stringify(device),
+			dataType: 'json',
+			contentType: "application/json",
+			success: function(data){
+				document.location.reload();
+			},
+		}).fail(failed);
 	}
 }
 
@@ -872,6 +806,7 @@ function clearDevice() {
 	$("#minimumValue").prop('required',false);
 	$("#Celsius").prop('required',false);
 	$("#Farenheit").prop('required',false);
+	deviceForm.reset();
 }
 
 function edit(id) {
@@ -1018,6 +953,8 @@ function edit(id) {
 			}
 		}
 	}
+	// Problems the device was saved with, and the checks for this device
+	deviceForm.reset();
 }
 
 function deleteDevice(id) {

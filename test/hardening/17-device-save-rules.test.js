@@ -252,4 +252,234 @@ module.exports = async (t, { app, fixtures }) => {
       assert.equal((await Devices.findById(a._id)).friendlyName, 'Desk Lamp 2');
     }
   );
+
+  await t.test(
+    'the devices API checks each device once, as it will be stored: two updates for one device are refused and nothing is written',
+    async () => {
+      const token = await fixtures.bearerToken(user);
+      const post = (body) =>
+        request(app)
+          .post('/api/v1/devices')
+          .set('Authorization', 'Bearer ' + token)
+          .send(body);
+      // A light whose attributes hold valid thermostat settings
+      const light = await fixtures.createDevice(user, {
+        friendlyName: 'Landing Light',
+        attributes: {
+          temperatureScale: 'CELSIUS',
+          thermostatModes: ['HEAT'],
+        },
+      });
+      const twice = await post([
+        {
+          endpointId: light.endpointId,
+          capabilities: ['ThermostatController'],
+        },
+        { endpointId: light.endpointId, attributes: {} },
+      ]);
+      assert.equal(twice.status, 400);
+      assert.match(twice.text, /only once/);
+      const after = await Devices.findById(light._id).lean();
+      assert.deepEqual(after.capabilities, ['PowerController']);
+      assert.deepEqual(after.attributes, {
+        temperatureScale: 'CELSIUS',
+        thermostatModes: ['HEAT'],
+      });
+      // The same change in one update is checked as a whole
+      const combined = await post([
+        {
+          endpointId: light.endpointId,
+          capabilities: ['ThermostatController'],
+          attributes: {},
+        },
+      ]);
+      assert.equal(combined.status, 400);
+      assert.match(combined.text, /Celsius or Fahrenheit/);
+      assert.deepEqual(
+        (await Devices.findById(light._id).lean()).capabilities,
+        ['PowerController']
+      );
+    }
+  );
+
+  await t.test(
+    'a problem a stored device already has is allowed only while its field is unchanged',
+    async () => {
+      const token = await fixtures.bearerToken(user);
+      const post = (body) =>
+        request(app)
+          .post('/api/v1/devices')
+          .set('Authorization', 'Bearer ' + token)
+          .send(body);
+      const longName = 'N'.repeat(130);
+      const legacy = await fixtures.createDevice(user, {
+        friendlyName: longName,
+      });
+      const longer = await post([
+        { endpointId: legacy.endpointId, friendlyName: 'N'.repeat(140) },
+      ]);
+      assert.equal(longer.status, 400, 'a longer invalid name is refused');
+      assert.match(longer.text, /128 characters/);
+      assert.equal((await Devices.findById(legacy._id)).friendlyName, longName);
+      const kept = await post([
+        {
+          endpointId: legacy.endpointId,
+          friendlyName: longName,
+          description: 'Edited',
+        },
+      ]);
+      assert.equal(kept.status, 202, 'the unchanged invalid name is kept');
+      assert.equal((await Devices.findById(legacy._id)).description, 'Edited');
+      // The portal's form: the same rule, and a stored range written as
+      // numbers is unchanged when the form sends it back as text
+      const thermostat = await fixtures.createDevice(user, {
+        friendlyName: 'Old Heating',
+        capabilities: ['ThermostatController'],
+        displayCategories: ['THERMOSTAT'],
+        attributes: {
+          temperatureScale: 'CELSIUS',
+          thermostatModes: ['HEAT', 'OFF'],
+          temperatureRange: { temperatureMin: 30, temperatureMax: 10 },
+        },
+      });
+      const edit = async (changes) =>
+        agent
+          .post('/device/' + thermostat._id)
+          .set('Origin', SITE_ORIGIN)
+          .send(
+            Object.assign(
+              (await Devices.findById(thermostat._id)).toJSON(),
+              changes
+            )
+          );
+      assert.equal(
+        (
+          await edit({
+            description: 'Edited',
+            attributes: {
+              temperatureScale: 'CELSIUS',
+              thermostatModes: ['OFF', 'HEAT'],
+              temperatureRange: { temperatureMax: '10', temperatureMin: '30' },
+            },
+          })
+        ).status,
+        201
+      );
+      const other = await edit({
+        attributes: {
+          temperatureScale: 'CELSIUS',
+          thermostatModes: ['OFF', 'HEAT'],
+          temperatureRange: { temperatureMin: '40', temperatureMax: '10' },
+        },
+      });
+      assert.equal(other.status, 400, 'a different invalid range is refused');
+      assert.match(other.text, /minimum temperature/);
+    }
+  );
+
+  await t.test(
+    'one refused device in a batch of three: none is written',
+    async () => {
+      const token = await fixtures.bearerToken(user);
+      const [a, b, c] = await Promise.all(
+        ['Shelf Lamp', 'Porch Lamp', 'Attic Lamp'].map((friendlyName) =>
+          fixtures.createDevice(user, { friendlyName })
+        )
+      );
+      const res = await request(app)
+        .post('/api/v1/devices')
+        .set('Authorization', 'Bearer ' + token)
+        .send([
+          { endpointId: a.endpointId, description: 'Changed' },
+          { endpointId: b.endpointId, displayCategories: [] },
+          { endpointId: c.endpointId, description: 'Changed' },
+        ]);
+      assert.equal(res.status, 400);
+      for (const d of [a, b, c]) {
+        const after = await Devices.findById(d._id).lean();
+        assert.equal(after.description, 'Test lamp');
+        assert.deepEqual(after.displayCategories, ['LIGHT']);
+      }
+    }
+  );
+
+  await t.test(
+    'the devices API refuses a new name another device has',
+    async () => {
+      const token = await fixtures.bearerToken(user);
+      const post = (body) =>
+        request(app)
+          .post('/api/v1/devices')
+          .set('Authorization', 'Bearer ' + token)
+          .send(body);
+      const a = await fixtures.createDevice(user, { friendlyName: 'Den Lamp' });
+      const b = await fixtures.createDevice(user, { friendlyName: 'Den Fan' });
+      const taken = await post([
+        { endpointId: b.endpointId, friendlyName: 'Den Lamp' },
+      ]);
+      assert.equal(taken.status, 400);
+      assert.match(taken.text, /unique names/);
+      const swapped = await post([
+        { endpointId: a.endpointId, friendlyName: 'Den Light' },
+        { endpointId: b.endpointId, friendlyName: 'Den Light' },
+      ]);
+      assert.equal(swapped.status, 400, 'two devices given one name');
+      assert.equal((await Devices.findById(a._id)).friendlyName, 'Den Lamp');
+      const freed = await post([
+        { endpointId: a.endpointId, friendlyName: 'Den Light' },
+        { endpointId: b.endpointId, friendlyName: 'Den Lamp' },
+      ]);
+      assert.equal(freed.status, 202, 'a name freed in the same request');
+    }
+  );
+
+  await t.test(
+    'a device changed by another request after it was checked is not overwritten',
+    async () => {
+      const token = await fixtures.bearerToken(user);
+      const device = await fixtures.createDevice(user, {
+        friendlyName: 'Garage Lamp',
+        cookie: { extraDetail1: 'kept' },
+        attributes: { roomHint: 'Garage' },
+      });
+      // Another request changes the device just after this one reads it
+      const find = Devices.find;
+      let reads = 0;
+      Devices.find = function (...args) {
+        const query = find.apply(this, args);
+        const exec = query.exec.bind(query);
+        query.exec = async (...e) => {
+          const out = await exec(...e);
+          if (++reads === 1) {
+            await Devices.collection.updateOne(
+              { _id: device._id },
+              { $set: { capabilities: ['PowerController', 'Speaker'] } }
+            );
+          }
+          return out;
+        };
+        return query;
+      };
+      let res;
+      try {
+        res = await request(app)
+          .post('/api/v1/devices')
+          .set('Authorization', 'Bearer ' + token)
+          .send([{ endpointId: device.endpointId, description: 'Changed' }]);
+      } finally {
+        Devices.find = find;
+      }
+      assert.equal(res.status, 409);
+      const after = await Devices.findById(device._id).lean();
+      assert.equal(after.description, 'Test lamp');
+      assert.deepEqual(after.capabilities, ['PowerController', 'Speaker']);
+      // Without the concurrent change the same update is written
+      const again = await request(app)
+        .post('/api/v1/devices')
+        .set('Authorization', 'Bearer ' + token)
+        .send([{ endpointId: device.endpointId, description: 'Changed' }]);
+      assert.equal(again.status, 202);
+      assert.equal((await Devices.findById(device._id)).description, 'Changed');
+    }
+  );
 };

@@ -17,6 +17,7 @@ const { createGzip } = require('zlib');
 const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
+const deviceRulesBrowser = require('../services/device-rules-browser');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -174,6 +175,10 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(passport.initialize());
   app.use(passport.session());
   // Configure static content
+  // The device rules the server applies, for the portal's device form
+  app.get(deviceRulesBrowser.PATH, (req, res) => {
+    res.type('application/javascript').send(deviceRulesBrowser.browserSource());
+  });
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
   app.use(
     '/static/octicons',

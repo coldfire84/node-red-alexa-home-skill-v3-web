@@ -4,7 +4,9 @@
 // Used when a device is saved (problems(): the portal and the devices API
 // refuse a device that breaks one) and when endpoints are built for Alexa
 // (sendable(): a device that would make Amazon's schema reject the whole
-// message is left out of it).
+// message is left out of it). The portal's device form runs this same file
+// in the browser (served by src/server/create-app.js), so it must not use
+// Node.js modules or globals.
 //
 // Sources:
 // - Amazon's Alexa Smart Home message schema (alexa/alexa-smarthome,
@@ -108,6 +110,14 @@ const KELVIN_MAX = 10000;
 const NAME_CHARACTERS = /^[\p{L}\p{M}\p{N} ]+$/u;
 
 const length = (value) => [...value].length;
+// Bytes of a string in UTF-8 (what Amazon's cookie limit counts)
+const utf8Bytes = (value) =>
+  [...value].reduce((total, c) => {
+    const code = c.codePointAt(0);
+    return (
+      total + (code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4)
+    );
+  }, 0);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 const asNumber = (value) =>
   typeof value === 'number' || (typeof value === 'string' && value.trim())
@@ -300,7 +310,7 @@ function problems(device) {
       Object.values(cookie).some(
         (v) => v !== undefined && typeof v !== 'string'
       ) ||
-      Buffer.byteLength(JSON.stringify(cookie)) > COOKIE_MAX_BYTES
+      utf8Bytes(JSON.stringify(cookie)) > COOKIE_MAX_BYTES
     ) {
       add('cookie', 'cookie.invalid', 'The cookie is not valid.');
     }
@@ -308,22 +318,101 @@ function problems(device) {
   return out;
 }
 
+// The stored values each problem's field depends on
+const FIELD_VALUES = {
+  friendlyName: (d) => d.friendlyName,
+  description: (d) => d.description,
+  displayCategories: (d) => d.displayCategories,
+  capabilities: (d) => d.capabilities,
+  reportState: (d) => d.reportState,
+  temperatureScale: (d) => attributesOf(d).temperatureScale,
+  thermostatModes: (d) => attributesOf(d).thermostatModes,
+  temperatureRange: (d) => attributesOf(d).temperatureRange,
+  colorTemperatureRange: (d) => attributesOf(d).colorTemperatureRange,
+  cookie: (d) => d.cookie,
+};
+
+// A value written so that what the portal's form sends back for an
+// unchanged field compares equal to what is stored: numbers as text (form
+// inputs are text), array order and object key order ignored, and an
+// empty value ('', null or missing) the same as any other empty value.
+function comparable(value) {
+  if (value === undefined || value === null || value === '') return '-';
+  if (typeof value === 'number') return 's' + JSON.stringify(String(value));
+  if (typeof value === 'string') return 's' + JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(comparable).sort() + ']';
+  if (typeof value === 'object') {
+    return (
+      '{' +
+      Object.keys(value)
+        .sort()
+        .map((k) => JSON.stringify(k) + ':' + comparable(value[k]))
+        .join(',') +
+      '}'
+    );
+  }
+  return String(value);
+}
+
+/** Whether a problem's field has the same value in both devices. */
+const unchanged = (field, device, previous) => {
+  const value = FIELD_VALUES[field];
+  return (
+    value !== undefined &&
+    comparable(value(device)) === comparable(value(previous))
+  );
+};
+
 /**
- * The problems a save may not introduce. On create, all of them; on update,
- * only problems the stored device did not already have, so a device saved
- * before these rules can still be edited. The name's characters are
- * checked whenever the name changes.
+ * The problems a save may not introduce. On create, all of them. On update,
+ * a problem the stored device already had is allowed only while the field
+ * it is about keeps its stored value, so a device saved before these rules
+ * can still be edited, but a field that is changed must meet the rules (an
+ * over-long name may not be replaced by another over-long name).
  */
 function newProblems(device, previous) {
   const found = problems(device);
   if (!previous) return found;
   const before = new Set(problems(previous).map((p) => p.code));
-  return found.filter((p) =>
-    p.code === 'friendlyName.characters'
-      ? device.friendlyName !== previous.friendlyName
-      : !before.has(p.code)
+  return found.filter(
+    (p) => !(before.has(p.code) && unchanged(p.field, device, previous))
   );
 }
+
+/**
+ * Whether a request body has a field name MongoDB or Mongoose would read as
+ * an instruction rather than data: one starting with $ (an update operator
+ * such as $unset) or containing a dot (a path such as
+ * "attributes.temperatureScale"), at any depth. Such a body could store
+ * something other than what problems() checked, so it is refused.
+ */
+function hasUnsafeFieldNames(value) {
+  if (!value || typeof value !== 'object') return false;
+  return Object.keys(value).some(
+    (key) =>
+      key.charAt(0) === '$' ||
+      key.indexOf('.') > -1 ||
+      hasUnsafeFieldNames(value[key])
+  );
+}
+
+// More about a problem a stored device already has, shown after its
+// message when the device is edited and next to it in the device list.
+// Problems not listed here are shown with their message only.
+const HINTS = {
+  'friendlyName.characters':
+    'The device still works. If Alexa has trouble with it, rename it; after a rename, use the new name with Alexa and update any routines.',
+  'thermostatModes.heatOrCool':
+    'Until then Alexa is told this thermostat has Heat.',
+  'temperatureScale.required': 'Until then Alexa and Google are told Celsius.',
+  'colorTemperatureRange.invalid':
+    "Alexa's shades of white run from 2200 (warm white) to 7000 (cool white).",
+  'temperatureRange.invalid':
+    'Alexa and Google use this range to refuse settings outside it.',
+};
+
+/** The suggestion for a problem's code, or undefined. */
+const hint = (code) => HINTS[code];
 
 // Problems that make Amazon's schema reject a message with this endpoint.
 // The builder repairs the rest (unknown capabilities are left out, a
@@ -417,4 +506,6 @@ module.exports = {
   DEFAULT_DESCRIPTION,
   DEFAULT_CATEGORY,
   DESCRIPTION_MAX,
+  hasUnsafeFieldNames,
+  hint,
 };
