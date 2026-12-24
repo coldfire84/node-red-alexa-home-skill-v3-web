@@ -6,27 +6,19 @@ var Devices = require('../models/devices');
 //const uuidv4 = require('uuid/v4');
 const { v4: uuidv4 } = require('uuid');
 const logger = require('../loaders/logger');
-const fs = require('fs');
-const util = require('util');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
 const gHomeFunc = require('./func-ghome');
 const alexaFunc = require('./func-alexa');
-const ghomeJWT_file = './ghomejwt.json';
+const homegraph = require('./homegraph');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
 const alexaSendState = alexaFunc.sendStateAsync;
 const alexaQueryDeviceState = alexaFunc.queryDeviceStateAsync;
-const requestToken2Async = gHomeFunc.requestToken2Async;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-const readFile = util.promisify(fs.readFile);
-// Google Auth JSON Web Token ================
-var gToken = undefined; // Store Report State OAuth Token
-var gHomeReportState = false;
-var keys; // variable used to store JWT for Out-of-Band State Reporting to Google Home Graph API
 // Alexa State Reporting
 var alexaReportState = false;
 if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
@@ -40,29 +32,8 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 ///////////////////////////////////////////////////////////////////////////
 // Main
 ///////////////////////////////////////////////////////////////////////////
-const setupHomeGraph = async () => {
-  try {
-    var data = await readFile(ghomeJWT_file, 'utf8');
-    gHomeReportState = true;
-    keys = JSON.parse(data);
-    // Request Token
-    gToken = await requestToken2Async(keys);
-    logger.log('info', '[State API] Obtained GHome HomeGraph OAuth token');
-    //logger.log('debug', "[State API] GHome HomeGraph OAuth token:" + gToken);
-  } catch (e) {
-    logger.log(
-      'error',
-      '[State API] Report state setup failed, error: ' + e.stack
-    );
-  }
-};
+// The Home Graph token is fetched when needed (homegraph.js)
 
-setupHomeGraph();
-
-// Create timer job to re-request access token before expiration
-var refreshToken = setInterval(function () {
-  setupHomeGraph();
-}, 3540000);
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -609,7 +580,7 @@ const sendGoogleHomeState = async (user, device) => {
 
     // If user is Google Home user/ Report State is Enable, send state update to Home Graph API
     if (
-      gHomeReportState == true &&
+      homegraph.isConfigured() &&
       sendGoogleStateUpdate == true &&
       enableDevTypeStateReport == true
     ) {
@@ -635,8 +606,8 @@ const sendGoogleHomeState = async (user, device) => {
               ', report: ' +
               JSON.stringify(stateReport)
           );
+          var gToken = await homegraph.getTokenAsync();
           if (gToken != undefined) {
-            //logger.log('verbose', '[State API] Calling Send State with gToken:' + JSON.stringify(gToken));
             gHomeSendState(gToken, stateReport, user.username);
           } else {
             logger.log(
@@ -647,7 +618,7 @@ const sendGoogleHomeState = async (user, device) => {
         }
       }
     } else {
-      if (gHomeReportState == false) {
+      if (!homegraph.isConfigured()) {
         logger.log('debug', '[State API] GHome state reporting DISABLED');
       }
     }

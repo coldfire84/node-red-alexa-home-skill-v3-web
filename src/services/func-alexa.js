@@ -344,6 +344,56 @@ const queryDeviceStateAsync = async (device) => {
   }
 };
 
+// Alexa endpoint objects for devices, as used by discovery
+// (Discover.Response) and by AddOrUpdateReport. Every endpoint declares the
+// base Alexa interface and Alexa.EndpointHealth (connectivity), as Amazon
+// requires.
+const buildEndpointsAsync = async (devices) => {
+  var endpoints = [];
+  for (let device of devices) {
+    var endpoint = {};
+    // Stringify endpointId
+    endpoint.endpointId = '' + device.endpointId;
+    endpoint.friendlyName = device.friendlyName;
+    endpoint.description = device.description;
+    endpoint.displayCategories = device.displayCategories;
+    // Replace placeholder capabilities with Alexa interfaces
+    endpoint.capabilities = [];
+    var attributes = device.attributes || null;
+    for (let capability of device.capabilities || []) {
+      endpoint.capabilities.push(
+        await replaceCapabilityAsync(
+          capability,
+          device.reportState,
+          attributes,
+          endpoint.displayCategories
+        )
+      );
+    }
+    endpoint.capabilities.push(
+      {
+        type: 'AlexaInterface',
+        interface: 'Alexa',
+        version: '3',
+      },
+      {
+        type: 'AlexaInterface',
+        interface: 'Alexa.EndpointHealth',
+        version: '3',
+        properties: {
+          supported: [{ name: 'connectivity' }],
+          proactivelyReported: true,
+          retrievable: true,
+        },
+      }
+    );
+    endpoint.cookie = device.cookie;
+    endpoint.manufacturerName = 'Node-RED';
+    endpoints.push(endpoint);
+  }
+  return endpoints;
+};
+
 // Send an out-of-band state report (ChangeReport) to Alexa
 const sendStateAsync = (user, state) =>
   gateway
@@ -1609,6 +1659,7 @@ function getSafe(fn) {
 }
 
 module.exports = {
+  buildEndpointsAsync,
   queryDeviceStateAsync,
   requestAccessTokenAsync,
   sendStateAsync,

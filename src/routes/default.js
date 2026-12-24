@@ -36,8 +36,8 @@ const removeUserServices =
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
-const gHomeFunc = require('../services/func-ghome');
-const gHomeSync = gHomeFunc.gHomeSyncAsync;
+// Tells Alexa and Google about added, changed and deleted devices
+const notify = require('../services/notify');
 // const sendPageView = require('../services/ganalytics').sendPageView;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -46,12 +46,6 @@ const gHomeSync = gHomeFunc.gHomeSyncAsync;
 ///////////////////////////////////////////////////////////////////////////
 //var debug = (process.env.ALEXA_DEBUG || false);
 var mqtt_user = process.env.MQTT_USER;
-// Google Home Sync =========================
-var enableGoogleHomeSync = true;
-// Warn on SYNC_API not being specified/ request SYNC will be disabled
-if (!process.env.HOMEGRAPH_APIKEY) {
-  enableGoogleHomeSync = false;
-}
 // Regular Expressions, used for validating API POST requests
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
@@ -811,7 +805,9 @@ router.get(
       // sendPageViewUid(req.path, 'My Devices', req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
       // Find user devices
-      var devices = await Devices.find({ username: user }).sort({ friendlyName: 1});
+      var devices = await Devices.find({ username: user }).sort({
+        friendlyName: 1,
+      });
       // Get Count of Devices
       var countDevs = await Devices.countDocuments({ username: user });
       // Get Count of Grant Codes (to show if account is linked or not)
@@ -931,9 +927,7 @@ router.put(
         'debug',
         '[Devices] New device created: ' + JSON.stringify(dev)
       );
-      if (enableGoogleHomeSync == true) {
-        gHomeSync(req.user._id);
-      } // Sync changes with Google Home Graph API
+      notify.changed(req.user, dev.endpointId);
     } catch (e) {
       // General error, send 500 status
       logger.log(
@@ -1190,10 +1184,7 @@ router.post(
             ', device: ' +
             JSON.stringify(data)
         );
-        // Sync changes with Google Home Graph API
-        if (enableGoogleHomeSync == true) {
-          gHomeSync(req.user._id);
-        }
+        notify.changed(req.user, data.endpointId);
       } else {
         // Access denied, send 401 status
         res.status(401).send();
@@ -1221,21 +1212,29 @@ router.delete(
       var id = req.params.dev_id;
       // Route for non-SU user, allow user to delete their own devices
       if (req.user.superuser !== true) {
-        // Delete device, using req.user.username and _id
-        await Devices.deleteOne({ _id: id, username: user });
+        // Delete device, using req.user.username and _id; the deleted
+        // document gives the endpointId to remove from Alexa
+        var removed = await Devices.findOneAndDelete({
+          _id: id,
+          username: user,
+        });
         res.status(202).send();
-        // Sync changes with Google Home Graph API
-        if (enableGoogleHomeSync == true) {
-          gHomeSync(req.user._id);
-        }
+        if (removed) notify.deleted(req.user, removed.endpointId);
       }
       // User is SU, can delete any device
       else if (req.user.superuser === true) {
         // Delete device, using _id only, SU limited
-        await Devices.deleteOne({ _id: id });
+        var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
+        // Tell the platforms on behalf of the device's owner. The owner is
+        // looked up in the background, retried if the database fails
+        // (notify.js); a device with no owner account has no one to tell.
+        if (removedByAdmin) {
+          notify.deletedForOwner(
+            removedByAdmin.username,
+            removedByAdmin.endpointId
+          );
+        }
         res.status(202).send();
-        // Sync changes with Google Home Graph API, need to get user._id to do this
-        // if (enableGoogleHomeSync == true){gHomeSync(req.user._id)};
       }
     } catch (e) {
       // General error, send 500 status
@@ -1296,9 +1295,7 @@ router.post(
         return res.status(400).send();
       }
       res.status(202).send();
-      if (enableGoogleHomeSync == true) {
-        gHomeSync(req.user._id);
-      } // Sync changes with Google Home Graph API
+      notify.changed(req.user, endpointIds);
     } else {
       res.status(500).send();
     }

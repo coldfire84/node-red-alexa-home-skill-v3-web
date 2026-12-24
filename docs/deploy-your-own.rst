@@ -222,7 +222,7 @@ Now it's time to build/ deploy the Web API itself.
 
 Create Google Home Graph JWT
 ---------------
-If you planning on using Google Home integration you need to setup an account and obtain the associated JWT to send state reports to the Home Graph API::
+If you planning on using Google Home integration you need to setup an account and obtain the associated JWT to send state reports and Request Sync to the Home Graph API (an API key is no longer used)::
 
     sudo mkdir -p /var/docker/red
     sudo vi /var/docker/red/.ghomejwt

@@ -104,13 +104,6 @@ if (
 // Warn once when Alexa events cannot be sent (no Login with Amazon
 // credentials); Alexa linking still succeeds
 require('./services/alexa-gateway').warnIfNotConfigured();
-// Warn on SYNC_API not being specified/ request SYNC will be disabled
-if (!process.env.HOMEGRAPH_APIKEY) {
-  logger.log(
-    'warn',
-    '[Core] No HOMEGRAPH_APIKEY environment variable supplied. New devices, removal or device changes will not show in users Google Home App without this'
-  );
-}
 ///////////////////////////////////////////////////////////////////////////
 // Passport Configuration
 ///////////////////////////////////////////////////////////////////////////
@@ -192,5 +185,17 @@ const createServer = async () => {
     );
   }
 };
+
+///////////////////////////////////////////////////////////////////////////
+// Shutdown
+///////////////////////////////////////////////////////////////////////////
+// Send pending device change notifications before the process ends (at
+// most 5 s; docker stop waits 10 s). Not under the test runner, whose own
+// exit code must stand.
+require('./loaders/shutdown').onSignals({
+  signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
+  tasks: [() => require('./services/notify').drainAsync()],
+  budgetMs: 5000,
+});
 
 createServer();

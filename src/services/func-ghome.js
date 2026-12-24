@@ -2,152 +2,17 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 const axios = require('axios');
-const querystring = require('querystring');
-var Account = require('../models/account');
 var logger = require('../loaders/logger');
-const jwt = require('jsonwebtoken');
-const fs = require('fs');
-const util = require('util');
 const removeUserServices =
   require('../services/func-services').removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
-// Variables
-///////////////////////////////////////////////////////////////////////////
-const ghomeJWT_file = 'ghomejwt.json';
-const readFile = util.promisify(fs.readFile);
-//var debug = (process.env.ALEXA_DEBUG || false);
-
-// Google JWT OAuth =========================
-var reportState = false;
-var keys; // variable used to store JWT for Out-of-Band State Reporting to Google Home Graph API
-
-const readFileAsync = async () => {
-  var data = await readFile(ghomeJWT_file, 'utf8');
-  return data;
-};
-
-readFileAsync()
-  .then((result) => {
-    // Read JSON file was successful, enable GHome HomeGraph state reporting
-    reportState = true;
-    keys = JSON.parse(result);
-  })
-  .catch((err) => {
-    logger.log(
-      'warn',
-      '[GHome API] Error reading GHome HomeGraph API JSON file, Report State disabled. Error message: ' +
-        err
-    );
-  });
-
-// Google Home Sync =========================
-var enableGoogleHomeSync = true;
-if (!process.env.HOMEGRAPH_APIKEY) {
-  logger.log(
-    'warn',
-    '[Core] No HOMEGRAPH_APIKEY environment variable supplied. New devices, removal or device changes will not show in users Google Home App without this'
-  );
-  enableGoogleHomeSync = false;
-} else {
-  var SYNC_API =
-    'https://homegraph.googleapis.com/v1/devices:requestSync?key=' +
-    process.env.HOMEGRAPH_APIKEY;
-}
-///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
-
-const gHomeSyncAsync = async (userId) => {
-  try {
-    var user = await Account.findOne({ _id: userId });
-    if (user.activeServices && user.activeServices.indexOf('Google') != -1) {
-      // POST SYNC Update to Google Home
-      var response = await axios({
-        method: 'post',
-        url: SYNC_API,
-        data: { agentUserId: user._id },
-        headers: {
-          'User-Agent': 'request',
-          Referer: 'https://' + process.env.WEB_HOSTNAME,
-        },
-      });
-      logger.log(
-        'verbose',
-        '[GHome Sync Devices] Success for user: ' +
-          user.username +
-          ', userId' +
-          user._id
-      );
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[GHome Sync Devices] Failure for user: ' +
-        user.username +
-        ', error: ' +
-        e.stack
-    );
-  }
-};
-
-const requestToken2Async = async (keys) => {
-  try {
-    if (reportState == true) {
-      // Build request
-      var payload = {
-        iss: keys.client_email,
-        scope: 'https://www.googleapis.com/auth/homegraph',
-        aud: 'https://accounts.google.com/o/oauth2/token',
-        iat: new Date().getTime() / 1000,
-        exp: new Date().getTime() / 1000 + 3600,
-      };
-      var privKey = keys.private_key;
-      // Use jsonwebtoken to sign token
-      var token = jwt.sign(payload, privKey, { algorithm: 'RS256' });
-      // Compose form data
-      var formData = {
-        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-        assertion: token,
-      };
-      // POST form data to request access token from Google Auth Service
-      var response = await axios({
-        method: 'post',
-        url: 'https://accounts.google.com/o/oauth2/token',
-        data: querystring.stringify(formData),
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      });
-      // Success, return token
-      if (response.status == 200) {
-        logger.log(
-          'verbose',
-          '[Google Home Token Request] Successfully requested token'
-        );
-        return response.data.access_token;
-      }
-      // Failure, return undefined
-      else {
-        logger.log(
-          'error',
-          '[Google Home Token Request] Failed to request token, response code: ' +
-            response.status
-        );
-        return undefined;
-      }
-    }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[Google Home Token Request] Failed to request token, error: ' + e.stack
-    );
-    return undefined;
-  }
-};
+// The Home Graph token and Request Sync are in homegraph.js
 
 const sendStateAsync = async (token, response, username) => {
   try {
-    if (reportState == true && token != undefined) {
+    if (token != undefined) {
       // POST state report to Home Graph API
       var response = await axios({
         method: 'post',
@@ -538,9 +403,7 @@ function getSafe(fn) {
 
 module.exports = {
   queryDeviceStateAsync,
-  gHomeSyncAsync,
   sendStateAsync,
-  requestToken2Async,
   gHomeReplaceCapability,
   gHomeReplaceType,
   validateCommandAsync,

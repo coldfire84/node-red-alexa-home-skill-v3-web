@@ -22,8 +22,8 @@ const markActiveIfLinkedAsync =
   require('../services/alexa-gateway').markActiveIfLinkedAsync;
 const queryDeviceStateAsync =
   require('../services/func-alexa').queryDeviceStateAsync;
-const replaceCapability =
-  require('../services/func-alexa').replaceCapabilityAsync;
+const buildEndpointsAsync =
+  require('../services/func-alexa').buildEndpointsAsync;
 const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
@@ -40,41 +40,7 @@ router.get(
       // ssendEventUid(req.path, "Discovery", "Running device discovery", req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
       var devices = await Devices.find({ username: user });
-      var devs = [];
-      for (let device of devices) {
-        var dev = {};
-        // Stringify endpointId
-        dev.endpointId = '' + device.endpointId;
-        dev.friendlyName = device.friendlyName;
-        dev.description = device.description;
-        dev.displayCategories = device.displayCategories;
-        //dev.reportState = device.reportState;
-        // Handle multiple capabilities, call replaceCapability to replace placeholder capabilities
-        dev.capabilities = [];
-        // Grab device attributes for use in building discovery response
-        var devAttributes = device.attributes || null;
-        for (let capability of device.capabilities) {
-          // Get Alexa-ified capability
-          let alexaCapability = await replaceCapability(
-            capability,
-            device.reportState,
-            devAttributes,
-            dev.displayCategories
-          );
-          // Push to device capabilities
-          dev.capabilities.push(alexaCapability);
-        }
-        // Amazon requires the base Alexa interface on every endpoint; Alexa
-        // stopped adding new devices that lack it.
-        dev.capabilities.push({
-          type: 'AlexaInterface',
-          interface: 'Alexa',
-          version: '3',
-        });
-        dev.cookie = device.cookie;
-        dev.manufacturerName = 'Node-RED';
-        devs.push(dev);
-      }
+      var devs = await buildEndpointsAsync(devices);
       logger.log(
         'debug',
         '[Alexa Discovery] Alexa Discovery response for user: ' +
