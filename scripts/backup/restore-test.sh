@@ -10,7 +10,8 @@
 #     the counts mongodump reported when the backup was made
 #  5. lists the configuration files in the backup
 #  6. deletes the scratch container and its volume, whatever the outcome
-#     (only those this run created: a --name already in use is refused)
+#     (only those this run created: both get a generated name and this
+#     run's label, and only resources with that label are removed)
 #
 # Usage:
 #   scripts/backup/restore-test.sh --identity <age private key file> <backup dir>
@@ -24,14 +25,16 @@ AGE="${AGE:-age}"
 IDENTITY=
 SHOW=0
 DIR=
-NAME="restore-test-$$"
+# This run's id: the scratch container's and volume's name and label
+RUN_ID=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+NAME="restore-test-$RUN_ID"
+LABEL="restore-test.run=$RUN_ID"
 die() { echo "restore-test: $*" >&2; exit 1; }
 say() { echo "[$(date -u +%H:%M:%SZ)] $*"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --identity) IDENTITY="$2"; shift 2 ;;
     --show-counts) SHOW=1; shift ;;
-    --name) NAME="$2"; shift 2 ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) DIR="$1"; shift ;;
   esac
@@ -42,17 +45,12 @@ done
 say "checksums"
 ( cd "$DIR" && sha256sum -c SHA256SUMS ) || die "checksum mismatch: do not use this backup"
 
-# Never reuse (and so never delete) a container or volume this run did not
-# create
-if "$DOCKER" container inspect "$NAME" >/dev/null 2>&1; then die "a container named $NAME already exists; choose another --name"; fi
-if "$DOCKER" volume inspect "$NAME" >/dev/null 2>&1; then die "a volume named $NAME already exists; choose another --name"; fi
-
 WORK=$(mktemp -d)
-MADE_CONTAINER=0
-MADE_VOLUME=0
+# Removes only what carries this run's label: never a container or volume
+# another process made, even one with the same name
 cleanup() {
-  if [ "$MADE_CONTAINER" = 1 ]; then "$DOCKER" rm -f -v "$NAME" >/dev/null 2>&1 || true; fi
-  if [ "$MADE_VOLUME" = 1 ]; then "$DOCKER" volume rm -f "$NAME" >/dev/null 2>&1 || true; fi
+  for c in $("$DOCKER" ps -aq --filter "label=$LABEL" 2>/dev/null); do "$DOCKER" rm -f -v "$c" >/dev/null 2>&1 || true; done
+  for v in $("$DOCKER" volume ls -q --filter "label=$LABEL" 2>/dev/null); do "$DOCKER" volume rm -f "$v" >/dev/null 2>&1 || true; done
   rm -rf -- "$WORK"
 }
 trap cleanup EXIT
@@ -65,11 +63,13 @@ VERSION=$(sed -n 's/^mongodb server: db version v\([0-9.]*\).*/\1/p' "$WORK/MANI
 grep -E '^(created|docker|mongodb server):' "$WORK/MANIFEST.txt" | sed 's/^/  /'
 
 say "scratch MongoDB $VERSION ($NAME)"
-"$DOCKER" volume create "$NAME" >/dev/null || die "could not create the volume $NAME"
-MADE_VOLUME=1
-"$DOCKER" run -d --name "$NAME" --network none -v "$NAME":/data/db "docker.io/library/mongo:$VERSION" >/dev/null \
-  || die "could not start the scratch MongoDB (if a container $NAME was left behind, remove it with: $DOCKER rm -f -v $NAME)"
-MADE_CONTAINER=1
+"$DOCKER" volume create --label "$LABEL" "$NAME" >/dev/null || die "could not create the volume $NAME"
+# Docker hands back an existing volume of that name: use it only if it is
+# this run's
+[ "$("$DOCKER" volume inspect --format '{{index .Labels "restore-test.run"}}' "$NAME" 2>/dev/null)" = "$RUN_ID" ] \
+  || die "the volume $NAME is not this run's; it was left as it is"
+"$DOCKER" run -d --name "$NAME" --label "$LABEL" --network none -v "$NAME":/data/db "docker.io/library/mongo:$VERSION" >/dev/null \
+  || die "could not start the scratch MongoDB"
 SHELL_BIN=$("$DOCKER" exec "$NAME" sh -c 'command -v mongosh || command -v mongo')
 for i in $(seq 60); do "$DOCKER" exec "$NAME" "$SHELL_BIN" --quiet --eval 'db.runCommand({ping:1}).ok' 2>/dev/null | grep -q 1 && break; sleep 1; done
 
