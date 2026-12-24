@@ -41,6 +41,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     access: await AlexaAuth.AlexaAuthAccessToken.countDocuments({ user: user._id }),
   });
   const services = async (user) => (await Account.findById(user._id)).activeServices;
+  /** Wait (up to 2 s) until check() resolves true. */
+  async function eventually(check) {
+    for (let i = 0; i < 100; i++) {
+      if (await check()) return;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.fail('not reached in time');
+  }
   const changeReport = (token) => ({
     event: {
       header: { namespace: 'Alexa', name: 'ChangeReport', payloadVersion: '3', messageId: 'm-1' },
@@ -613,7 +621,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const linked = await linkAmazon(await fixtures.createUser());
       await Account.updateOne({ _id: linked._id }, { $pull: { activeServices: 'Amazon' } });
       await request(app).get('/api/v1/getstate/1').set('Authorization', 'Bearer ' + (await fixtures.bearerToken(linked)));
-      assert.ok((await services(linked)).includes('Amazon'));
+      // In the background (see 38-commands-do-not-wait-for-alexa-tokens)
+      await eventually(async () => (await services(linked)).includes('Amazon'));
     });
   });
 
@@ -646,7 +655,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       async () => {
         const user = await fixtures.createUser();
         await request(app).get('/api/v1/getstate/1').set('Authorization', 'Bearer ' + (await fixtures.bearerToken(user)));
-        assert.ok((await services(user)).includes('Amazon'));
+        await eventually(async () => (await services(user)).includes('Amazon'));
       },
       { alexaCredentials: false }
     );

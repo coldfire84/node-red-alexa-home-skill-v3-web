@@ -101,7 +101,10 @@ router.get(
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        await markActiveIfLinkedAsync(req.user);
+        // In the background: it never rejects, and can wait behind a token
+        // refresh or region discovery for the account, which must not hold
+        // up the request
+        markActiveIfLinkedAsync(req.user);
       }
       // Fine Device using endpointId supplied in req.params.dev_id
       var device = await Devices.findOne({
@@ -150,7 +153,10 @@ router.post(
         (req.user.activeServices &&
           req.user.activeServices.indexOf('Amazon')) == -1
       ) {
-        await markActiveIfLinkedAsync(req.user);
+        // In the background: it never rejects, and can wait behind a token
+        // refresh or region discovery for the account, which must not hold
+        // up the request
+        markActiveIfLinkedAsync(req.user);
       }
       // Anonymous daily totals; a retry of the same messageId counts once
       var counts = usage.forUser(req.user);
