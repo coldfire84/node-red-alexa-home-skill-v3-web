@@ -220,6 +220,49 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   });
 
+  await t.test('resumed with failures at the limit and an outstanding account that now fails: the progress file can still be resumed', async () => {
+    fakes.install();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resend-budget-'));
+    const progressFile = path.join(dir, 'progress.json');
+    try {
+      const user = await account(['Amazon'], { devices: 1 });
+      await AlexaAuth.AlexaAuthAccessToken.updateOne({ user: user._id }, { $set: { expires: new Date(Date.now() - 1000) } });
+      fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
+      await resend.resendDeviceListsAsync({ apply: true, accounts: [user._id], progressFile, log: () => {} });
+      const kept = JSON.parse(fs.readFileSync(progressFile, 'utf8'));
+      assert.deepEqual(kept.outstanding, [String(user._id)]);
+      // The limit of failures still to send again (accounts gone since)
+      kept.failed = Array.from({ length: 500 }, () => ({ id: crypto.randomBytes(12).toString('hex'), alexa: true, google: false }));
+      fs.writeFileSync(progressFile, JSON.stringify(kept));
+      const gone = new Set(kept.failed.map((f) => f.id));
+      // The token is usable again, but Alexa now refuses the event outright
+      await AlexaAuth.AlexaAuthAccessToken.updateOne({ user: user._id }, { $set: { expires: new Date(Date.now() + 3600000) } });
+      fakes.on(fakes.GATEWAY.EU, fakes.gatewayError(400, 'INVALID_REQUEST_EXCEPTION'));
+      // Interrupted at the first failure it sends again (after the
+      // summary, which looks at every account first)
+      const findById = Account.findById;
+      let summarised = false;
+      Account.findById = function (id) {
+        if (String(id) === String(user._id)) summarised = true;
+        else if (summarised && gone.has(String(id))) throw new Error('interrupted');
+        return findById.apply(this, arguments);
+      };
+      try {
+        await assert.rejects(resend.resendDeviceListsAsync({ apply: true, resume: progressFile, log: () => {} }), /interrupted|failed; stopped/);
+      } finally {
+        Account.findById = findById;
+      }
+      const saved = JSON.parse(fs.readFileSync(progressFile, 'utf8'));
+      assert.ok(saved.failed.length <= 500, 'at most the limit: ' + saved.failed.length);
+      const resumed = await resend.resendDeviceListsAsync({ apply: true, resume: progressFile, log: () => {} });
+      assert.equal(resumed.complete, false, 'the account that failed is left');
+      assert.deepEqual(resumed.state.failed.map((f) => f.id), [String(user._id)]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+      fakes.restore();
+    }
+  });
+
   await t.test('an applying run needs an explicit scope', async () => {
     await assert.rejects(resend.resendDeviceListsAsync({ apply: true, log: () => {} }), /needs --account or --all/);
     await assert.rejects(resend.resendDeviceListsAsync({ accounts: ['nope'], log: () => {} }), /not valid/);

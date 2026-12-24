@@ -28,15 +28,17 @@
 // (with the platforms that failed) and sent again first when the run is
 // resumed. The file stays while any failure is left, and the run then
 // reports it as not complete (the script exits with status 1). After
-// MAX_FAILED failed accounts the run stops, so an outage does not use up
-// the whole list.
+// MAX_FAILED failed accounts (new ones and ones still to send again) the
+// run stops before the next send, so an outage does not use up the whole
+// list and the progress file never holds more than it can resume.
 //
 // Outstanding: an Alexa account the script cannot send to because its
 // token needs the web app to refresh it, or Alexa refused the event
 // (needs-web-app; the script never refreshes or deletes tokens), is kept
-// in the progress file's outstanding list, sent again (Alexa only) first on
-// resume, and makes the run incomplete (exit status 1) too. It does not
-// count towards MAX_FAILED.
+// in the progress file's outstanding list, sent again (Alexa only) on
+// resume after the failures, and makes the run incomplete (exit status 1)
+// too. Staying outstanding does not count towards MAX_FAILED; failing
+// when sent again does.
 ///////////////////////////////////////////////////////////////////////////
 const Account = require('../models/account');
 const Devices = require('../models/devices');
@@ -411,11 +413,34 @@ async function resendDeviceListsAsync(options = {}) {
       );
   };
 
+  // A send adds at most one failure: none is started while the failures
+  // owed (new and still to send again) are at the limit, so a checkpoint
+  // always holds at most MAX_FAILED and can be resumed
+  const stopAtLimit = () => {
+    if (owed().length >= MAX_FAILED) {
+      throw new ProgressFileError(
+        MAX_FAILED +
+          ' accounts failed; stopped. Check Alexa and Google, then continue with --apply --resume'
+      );
+    }
+  };
+
   state.failed = [];
   state.outstanding = [];
   let sinceCheckpoint = 0;
   try {
+    // Failures first: each one sent again replaces itself at most, so the
+    // failures owed never grow here
+    for (; retryAt < retry.length; ) {
+      await sendAsync(retry[retryAt].id, retry[retryAt]);
+      retryAt += 1;
+      if (++sinceCheckpoint >= CHECKPOINT_EVERY) {
+        checkpoint();
+        sinceCheckpoint = 0;
+      }
+    }
     for (; outstandingAt < retryOutstanding.length; ) {
+      stopAtLimit();
       await sendAsync(retryOutstanding[outstandingAt], {
         alexa: true,
         google: false,
@@ -426,21 +451,8 @@ async function resendDeviceListsAsync(options = {}) {
         sinceCheckpoint = 0;
       }
     }
-    for (; retryAt < retry.length; ) {
-      await sendAsync(retry[retryAt].id, retry[retryAt]);
-      retryAt += 1;
-      if (++sinceCheckpoint >= CHECKPOINT_EVERY) {
-        checkpoint();
-        sinceCheckpoint = 0;
-      }
-    }
     for (; state.next < state.ids.length; ) {
-      if (state.failed.length >= MAX_FAILED) {
-        throw new ProgressFileError(
-          MAX_FAILED +
-            ' accounts failed; stopped. Check Alexa and Google, then continue with --apply --resume'
-        );
-      }
+      stopAtLimit();
       await sendAsync(state.ids[state.next], { alexa: true, google: true });
       state.next += 1;
       state.done += 1;
