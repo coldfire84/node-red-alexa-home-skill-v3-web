@@ -17,6 +17,7 @@ const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
+const { sameAddressCheck } = require('../services/proxy-check');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -215,6 +216,15 @@ function createApp({ sessionStore, cookieSecret }) {
       '[App] Trusting proxies: ' + JSON.stringify(trustProxy.value)
     );
     app.set('trust proxy', trustProxy.value);
+  }
+  // A warning if every client address is the same private one (a proxy the
+  // app does not trust, or Docker's userland proxy): counts only
+  if (production) {
+    app.use(
+      sameAddressCheck({
+        warn: (text) => logger.log('warn', '[App] ' + text),
+      })
+    );
   }
   app.use(
     session({
