@@ -25,7 +25,12 @@ const { userRef } = require('../services/platform-http');
 const { seenBy } = require('../services/last-seen');
 const usage = require('../services/usage');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
-const defaultLimiter = require('../loaders/limiter').defaultLimiter;
+// Google's servers send for many customers: limited per account once
+// authenticated, and by address only for requests that fail authentication
+const {
+  assistantAddressLimiter,
+  googleAccountLimiter,
+} = require('../loaders/limiter');
 //// const sendPageView = require('../services/ganalytics').sendPageView;
 //// const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -44,8 +49,9 @@ const removeUserServices = servicesFunc.removeUserServices;
 // Removed basic auth, original line: passport.authenticate(['bearer', 'basic'], { session: false }),
 router.post(
   '/action',
-  defaultLimiter,
+  assistantAddressLimiter,
   passport.authenticate('bearer', { session: false }),
+  googleAccountLimiter,
   seenBy('google'),
   asyncRoute(async (req, res) => {
     // Checked before any field is used: a malformed request gets a 400

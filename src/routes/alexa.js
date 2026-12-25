@@ -11,8 +11,14 @@ var passport = require('passport');
 var logger = require('../loaders/logger');
 var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
-const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const getStateLimiter = require('../loaders/limiter').getStateLimiter;
+// AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
+// many customers: limited per account once authenticated, and by address
+// only for requests that fail authentication
+const {
+  assistantAddressLimiter,
+  alexaGrantAccountLimiter,
+} = require('../loaders/limiter');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -306,8 +312,9 @@ const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS =
 
 router.post(
   '/authorization',
-  defaultLimiter,
+  assistantAddressLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  alexaGrantAccountLimiter,
   seenBy(alexaWithBearer),
   async (req, res) => {
     var directive = getSafe(() => req.body.directive);
