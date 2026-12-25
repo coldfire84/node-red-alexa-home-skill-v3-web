@@ -244,6 +244,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const english = await request(app).get(page + '?lang=en').set('Accept-Language', 'it');
       assert.deepEqual(htmlLang(english.text), ['en', 'ltr']);
       assert.doesNotMatch(english.text, /legal-translation/, 'no notice on the English version');
+      assert.match(english.text, new RegExp('name="next" value="' + page + '"'), 'a language change from there shows the new choice');
     }
   });
 

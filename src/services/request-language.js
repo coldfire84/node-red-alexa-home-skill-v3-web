@@ -41,6 +41,20 @@ function cookieOptions(production) {
 }
 
 /**
+ * The address to come back to after a language change, without ?lang= (the
+ * English version of a policy), so the new choice shows.
+ */
+function withoutPageLanguage(url) {
+  const index = url.indexOf('?');
+  if (index < 0) return url;
+  const query = new URLSearchParams(url.slice(index + 1));
+  if (!query.has('lang')) return url;
+  query.delete('lang');
+  const rest = query.toString();
+  return url.slice(0, index) + (rest ? '?' + rest : '');
+}
+
+/**
  * Pick the request's language and give it to the views (once). only: a
  * language for this response alone (the English version of a policy).
  */
@@ -61,7 +75,7 @@ function applyLanguage(req, res, only) {
   req.t = text.t;
   const next =
     req.method === 'GET' && req.originalUrl.length <= MAX_NEXT_LENGTH
-      ? req.originalUrl
+      ? withoutPageLanguage(req.originalUrl)
       : '/';
   Object.assign(res.locals, {
     locale,
@@ -96,10 +110,6 @@ function requestLanguage({ serverPaths = [] } = {}) {
 }
 
 /**
- * Middleware for pages kept in English (the admin pages): the whole page,
- * header included, is English, so its lang attribute is right.
- */
-/**
  * Show this response in the language named by ?lang= (the policies link to
  * their English version this way); the choice in the menus is not changed.
  */
@@ -108,6 +118,10 @@ function pageLanguage(req, res) {
   if (code) applyLanguage(req, res, code);
 }
 
+/**
+ * Middleware for pages kept in English (the admin pages): the whole page,
+ * header included, is English, so its lang attribute is right.
+ */
 function englishOnly() {
   const text = i18n.translator(i18n.FALLBACK);
   return function (req, res, next) {
