@@ -135,7 +135,7 @@
   },
   "register": {
     "username": "Nome de utilizador",
-    "usernameHelp": "Apenas letras minúsculas, de 5 a 15 caracteres, incluindo a-z e 0-9.",
+    "usernameHelp": "Deve ter de 5 a 15 caracteres, utilizando apenas letras minúsculas a-z e números 0-9.",
     "emailHelp": "Terá de verificar o seu endereço de e-mail.",
     "password": "Palavra-passe",
     "passwordHelp": "Mínimo de 12 caracteres, incluindo maiúsculas, minúsculas e números/símbolos."
@@ -170,7 +170,8 @@
     "tokensIntro": "Reponha os seus tokens OAuth do Google e da Amazon com o botão abaixo (nota: terá de associar novamente a(s) sua(s) conta(s) para voltar a utilizar este serviço!).",
     "deleteTokens": "Eliminar tokens",
     "deleteIntro": "Decidiu remover a sua conta? Clique no botão abaixo para eliminar a sua conta e todos os dados associados.",
-    "deleteAccount": "Eliminar conta"
+    "deleteAccount": "Eliminar conta",
+    "usernameTitle": "O seu nome de utilizador não pode ser alterado."
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -293,7 +294,7 @@
     "username": "Nome de utilizador",
     "usernameHelp": "Nota: o nome de utilizador distingue maiúsculas de minúsculas.",
     "password": "Palavra-passe",
-    "signInFailed": "O e-mail ou a palavra-passe estão incorretos. Tente novamente."
+    "signInFailed": "O nome de utilizador ou a palavra-passe estão incorretos. Tente novamente."
   },
   "errors": {
     "myDevices": "Os meus dispositivos",

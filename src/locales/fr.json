@@ -215,8 +215,8 @@
   "register": {
     "heading": "Créer un compte",
     "username": "Nom d'utilisateur",
-    "usernameTitle": "Caractères a-z et 0-9, entre 5 et 15 caractères.",
-    "usernameHelp": "En minuscules, entre 5 et 15 caractères, parmi a-z et 0-9.",
+    "usernameTitle": "De 5 à 15 caractères : uniquement des lettres minuscules a-z et des chiffres 0-9.",
+    "usernameHelp": "Doit comporter de 5 à 15 caractères, uniquement des lettres minuscules a-z et des chiffres 0-9.",
     "email": "E-mail",
     "emailTitle": "Adresse e-mail.",
     "emailHelp": "Vous devrez vérifier votre adresse e-mail.",
@@ -262,7 +262,7 @@
     "heading": "Mon compte",
     "intro": "Utilisez ce formulaire pour modifier votre adresse e-mail et votre pays de résidence. Vous pouvez aussi accéder d'ici au formulaire de réinitialisation du mot de passe.",
     "username": "Nom d'utilisateur :",
-    "usernameTitle": "Caractères a-z, A-Z et 0-9, entre 5 et 15 caractères.",
+    "usernameTitle": "Votre nom d'utilisateur ne peut pas être modifié.",
     "email": "E-mail :",
     "country": "Pays :",
     "cancel": "Annuler",
@@ -524,7 +524,7 @@
     "usernameHelp": "Le nom d'utilisateur est sensible à la casse.",
     "password": "Mot de passe",
     "submit": "Autoriser",
-    "signInFailed": "L'adresse e-mail ou le mot de passe est incorrect. Veuillez réessayer."
+    "signInFailed": "Le nom d'utilisateur ou le mot de passe est incorrect. Veuillez réessayer."
   },
   "errors": {
     "code": "Erreur {{status}}",

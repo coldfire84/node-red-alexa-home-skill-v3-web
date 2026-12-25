@@ -187,7 +187,7 @@
     "disclaimer": "Twórcy i współtwórcy tej usługi i/lub strony internetowej nie ponoszą odpowiedzialności za jakiekolwiek problemy wynikające z jej używania, w tym utratę lub uszkodzenie sprzętu lub mienia, a także obrażenia ciała lub utratę życia. Korzystasz z tej usługi na własne ryzyko.",
     "privacyHeading": "Polityka prywatności",
     "privacyLink": "Kliknij, aby zobaczyć <a href=\"/privacy\">Politykę prywatności</a> tej usługi.",
-    "privacySummary": "W praktyce przechowywany jest ograniczony zakres danych, a mianowicie Twój adres e-mail, nazwa użytkownika, kraj zamieszkania oraz informacje wprowadzone dla konkretnych urządzeń, którymi chcesz sterować. Adresy IP są również przechowywane w logach odwrotnego serwera proxy oraz w Google Analytics, aby ułatwić rozwiązywanie problemów z usługą.",
+    "privacySummary": "W praktyce przechowywany jest ograniczony zakres danych osobowych, a mianowicie Twój adres e-mail, nazwa użytkownika, kraj zamieszkania oraz informacje wprowadzone dla konkretnych urządzeń, którymi chcesz sterować. Adresy IP są również przechowywane w logach odwrotnego serwera proxy oraz w Google Analytics, aby ułatwić rozwiązywanie problemów z usługą.",
     "cookiesSummary": "Pliki cookie służą do utrzymywania sesji przeglądarki i śledzenia wydajności usługi za pomocą platform Google Analytics. Dane te umożliwiają przyszłe ulepszenia/ rozwój usługi w celu rozwiązania problemów z wydajnością."
   },
   "login": {
@@ -215,8 +215,8 @@
   "register": {
     "heading": "Załóż konto",
     "username": "Nazwa użytkownika",
-    "usernameTitle": "Znaki a–z, 0–9, długość 5–15 znaków.",
-    "usernameHelp": "Tylko małe litery, 5–15 znaków spośród a–z i 0–9.",
+    "usernameTitle": "5–15 znaków: tylko małe litery a–z i cyfry 0–9.",
+    "usernameHelp": "Musi mieć 5–15 znaków i zawierać tylko małe litery a–z oraz cyfry 0–9.",
     "email": "E-mail",
     "emailTitle": "Adres e-mail.",
     "emailHelp": "Konieczne będzie zweryfikowanie adresu e-mail.",
@@ -262,7 +262,7 @@
     "heading": "Moje konto",
     "intro": "Za pomocą tego formularza możesz zmienić adres e-mail i kraj zamieszkania, a także przejść do formularza resetowania hasła.",
     "username": "Nazwa użytkownika:",
-    "usernameTitle": "Znaki a–z, A–Z, 0–9, długość 5–15 znaków.",
+    "usernameTitle": "Nazwy użytkownika nie można zmienić.",
     "email": "E-mail:",
     "country": "Kraj:",
     "cancel": "Anuluj",
@@ -526,7 +526,7 @@
     "usernameHelp": "Uwaga: w nazwie użytkownika rozróżniane są wielkie i małe litery.",
     "password": "Hasło",
     "submit": "Autoryzuj",
-    "signInFailed": "Nieprawidłowy e-mail lub hasło. Spróbuj ponownie."
+    "signInFailed": "Nieprawidłowa nazwa użytkownika lub hasło. Spróbuj ponownie."
   },
   "errors": {
     "code": "Błąd {{status}}",

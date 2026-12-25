@@ -215,8 +215,8 @@
   "register": {
     "heading": "Rekisteröidy käyttäjäksi",
     "username": "Käyttäjätunnus",
-    "usernameTitle": "Merkit a–z ja 0–9, pituus 5–15 merkkiä.",
-    "usernameHelp": "Vain pienet kirjaimet, 5–15 merkkiä: a–z ja 0–9.",
+    "usernameTitle": "5–15 merkkiä: vain pienet kirjaimet a–z ja numerot 0–9.",
+    "usernameHelp": "Pituuden on oltava 5–15 merkkiä, ja vain pienet kirjaimet a–z ja numerot 0–9 ovat sallittuja.",
     "email": "Sähköposti",
     "emailTitle": "Sähköpostiosoite.",
     "emailHelp": "Sinun on vahvistettava sähköpostiosoitteesi.",
@@ -262,7 +262,7 @@
     "heading": "Oma tili",
     "intro": "Tällä lomakkeella voit päivittää sähköpostiosoitteesi ja asuinmaasi. Täältä pääset myös salasanan nollauslomakkeeseen.",
     "username": "Käyttäjätunnus:",
-    "usernameTitle": "Merkit a–z, A–Z ja 0–9, pituus 5–15 merkkiä.",
+    "usernameTitle": "Käyttäjätunnusta ei voi muuttaa.",
     "email": "Sähköposti:",
     "country": "Maa:",
     "cancel": "Peruuta",
@@ -522,7 +522,7 @@
     "usernameHelp": "Huomaa, että käyttäjätunnuksen kirjainkoolla on merkitystä.",
     "password": "Salasana",
     "submit": "Valtuuta",
-    "signInFailed": "Sähköpostiosoite tai salasana oli väärin. Yritä uudelleen."
+    "signInFailed": "Käyttäjätunnus tai salasana oli väärin. Yritä uudelleen."
   },
   "errors": {
     "code": "Virhe {{status}}",

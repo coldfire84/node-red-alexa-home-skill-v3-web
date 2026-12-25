@@ -215,8 +215,8 @@
   "register": {
     "heading": "Paskyros registracija",
     "username": "Naudotojo vardas",
-    "usernameTitle": "Tik mažosios raidės a–z ir skaitmenys 0–9; ilgis – 5–15 simbolių.",
-    "usernameHelp": "Turi būti mažosios raidės ir skaitmenys 0–9; iš viso 5–15 simbolių.",
+    "usernameTitle": "5–15 simbolių: tik mažosios raidės a–z ir skaitmenys 0–9.",
+    "usernameHelp": "Turi būti 5–15 simbolių: tik mažosios raidės a–z ir skaitmenys 0–9.",
     "email": "El. paštas",
     "emailTitle": "El. pašto adresas.",
     "emailHelp": "Turėsite patvirtinti savo el. pašto adresą.",
@@ -262,7 +262,7 @@
     "heading": "Mano paskyra",
     "intro": "Naudokite šią formą, kad atnaujintumėte savo el. pašto adresą ir gyvenamąją šalį; iš čia taip pat galite pereiti į slaptažodžio keitimo formą.",
     "username": "Naudotojo vardas:",
-    "usernameTitle": "Simboliai a–z, A–Z, 0–9, ilgis 5–15 simbolių.",
+    "usernameTitle": "Naudotojo vardo pakeisti negalima.",
     "email": "El. paštas:",
     "country": "Šalis:",
     "cancel": "Atšaukti",
@@ -526,7 +526,7 @@
     "usernameHelp": "Atminkite, kad naudotojo varde skiriamos didžiosios ir mažosios raidės.",
     "password": "Slaptažodis",
     "submit": "Suteikti prieigą",
-    "signInFailed": "Neteisingi el. pašto adresas arba slaptažodis. Bandykite dar kartą."
+    "signInFailed": "Neteisingas naudotojo vardas arba slaptažodis. Bandykite dar kartą."
   },
   "errors": {
     "code": "Klaida {{status}}",

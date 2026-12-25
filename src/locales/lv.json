@@ -215,8 +215,8 @@
   "register": {
     "heading": "Konta reģistrācija",
     "username": "Lietotājvārds",
-    "usernameTitle": "Atļauti burti a–z un cipari 0–9; garums — 5–15 rakstzīmes.",
-    "usernameHelp": "Jāraksta ar mazajiem burtiem, 5–15 rakstzīmes, atļauti a–z un 0–9.",
+    "usernameTitle": "5–15 rakstzīmes: tikai mazie burti a–z un cipari 0–9.",
+    "usernameHelp": "Jābūt 5–15 rakstzīmēm, izmantojot tikai mazos burtus a–z un ciparus 0–9.",
     "email": "E-pasts",
     "emailTitle": "E-pasta adrese.",
     "emailHelp": "Jums būs jāverificē sava e-pasta adrese.",
@@ -262,7 +262,7 @@
     "heading": "Mans konts",
     "intro": "Izmantojiet šo veidlapu, lai atjauninātu savu e-pasta adresi un dzīvesvietas valsti; šeit varat arī pāriet uz paroles atiestatīšanas veidlapu.",
     "username": "Lietotājvārds:",
-    "usernameTitle": "Atļauti burti a–z un A–Z, kā arī cipari 0–9; garums — 5–15 rakstzīmes.",
+    "usernameTitle": "Lietotājvārdu nevar mainīt.",
     "email": "E-pasts:",
     "country": "Valsts:",
     "cancel": "Atcelt",
@@ -524,7 +524,7 @@
     "usernameHelp": "Ņemiet vērā, ka lietotājvārdā tiek nošķirti lielie un mazie burti.",
     "password": "Parole",
     "submit": "Autorizēt",
-    "signInFailed": "Jūsu e-pasta adrese vai parole bija nepareiza. Lūdzu, mēģiniet vēlreiz."
+    "signInFailed": "Jūsu lietotājvārds vai parole bija nepareiza. Lūdzu, mēģiniet vēlreiz."
   },
   "errors": {
     "code": "Kļūda {{status}}",

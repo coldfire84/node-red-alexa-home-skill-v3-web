@@ -215,8 +215,8 @@
   "register": {
     "heading": "Crear una cuenta",
     "username": "Nombre de usuario",
-    "usernameTitle": "Caracteres a-z y 0-9, de 5 a 15 caracteres.",
-    "usernameHelp": "En minúsculas, de 5 a 15 caracteres, con a-z y 0-9.",
+    "usernameTitle": "De 5 a 15 caracteres: solo letras minúsculas a-z y números 0-9.",
+    "usernameHelp": "Debe tener de 5 a 15 caracteres y usar solo letras minúsculas a-z y números 0-9.",
     "email": "Correo electrónico",
     "emailTitle": "Dirección de correo electrónico.",
     "emailHelp": "Tendrás que verificar tu dirección de correo electrónico.",
@@ -262,7 +262,7 @@
     "heading": "Mi cuenta",
     "intro": "Usa este formulario para actualizar tu dirección de correo electrónico y tu país de residencia; desde aquí también puedes ir al formulario para restablecer la contraseña.",
     "username": "Nombre de usuario:",
-    "usernameTitle": "Caracteres a-z, A-Z y 0-9, de 5 a 15 caracteres.",
+    "usernameTitle": "Tu nombre de usuario no se puede cambiar.",
     "email": "Correo electrónico:",
     "country": "País:",
     "cancel": "Cancelar",
@@ -524,7 +524,7 @@
     "usernameHelp": "El nombre de usuario distingue entre mayúsculas y minúsculas.",
     "password": "Contraseña",
     "submit": "Autorizar",
-    "signInFailed": "Tu correo electrónico o contraseña no son correctos. Vuelve a intentarlo."
+    "signInFailed": "Tu nombre de usuario o contraseña no son correctos. Vuelve a intentarlo."
   },
   "errors": {
     "code": "Error {{status}}",

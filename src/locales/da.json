@@ -215,8 +215,8 @@
   "register": {
     "heading": "Opret en konto",
     "username": "Brugernavn",
-    "usernameTitle": "Skal bestå af tegnene a-z og 0-9 og være på 5-15 tegn.",
-    "usernameHelp": "Skal være med små bogstaver, være på 5-15 tegn og indeholde a-z og 0-9.",
+    "usernameTitle": "5-15 tegn: kun små bogstaver a-z og tal 0-9.",
+    "usernameHelp": "Skal være på 5-15 tegn og må kun indeholde små bogstaver a-z og tal 0-9.",
     "email": "E-mail",
     "emailTitle": "E-mailadresse.",
     "emailHelp": "Du skal bekræfte din e-mailadresse.",
@@ -262,7 +262,7 @@
     "heading": "Min konto",
     "intro": "Brug denne formular til at opdatere din e-mailadresse og dit bopælsland. Herfra kan du også gå videre til formularen til nulstilling af adgangskoden.",
     "username": "Brugernavn:",
-    "usernameTitle": "Tegnene a-z, A-Z, 0-9 og 5-15 tegn.",
+    "usernameTitle": "Dit brugernavn kan ikke ændres.",
     "email": "E-mail:",
     "country": "Land:",
     "cancel": "Annuller",
@@ -522,7 +522,7 @@
     "usernameHelp": "Bemærk, at der skelnes mellem store og små bogstaver i brugernavnet.",
     "password": "Adgangskode",
     "submit": "Godkend",
-    "signInFailed": "Din e-mail eller adgangskode var forkert. Prøv igen."
+    "signInFailed": "Dit brugernavn eller din adgangskode var forkert. Prøv igen."
   },
   "errors": {
     "code": "Fejl {{status}}",

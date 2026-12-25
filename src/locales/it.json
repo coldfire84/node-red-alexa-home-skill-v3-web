@@ -215,8 +215,8 @@
   "register": {
     "heading": "Crea un account",
     "username": "Nome utente",
-    "usernameTitle": "Caratteri a-z, 0-9, da 5 a 15 caratteri.",
-    "usernameHelp": "Solo minuscole, da 5 a 15 caratteri tra a-z e 0-9.",
+    "usernameTitle": "Da 5 a 15 caratteri: solo lettere minuscole a-z e numeri 0-9.",
+    "usernameHelp": "Deve contenere da 5 a 15 caratteri, solo lettere minuscole a-z e numeri 0-9.",
     "email": "Email",
     "emailTitle": "Indirizzo email.",
     "emailHelp": "Dovrai verificare il tuo indirizzo email.",
@@ -262,7 +262,7 @@
     "heading": "Il mio account",
     "intro": "Usa questo modulo per aggiornare il tuo indirizzo email e il paese di residenza; da qui puoi anche raggiungere il modulo per reimpostare la password.",
     "username": "Nome utente:",
-    "usernameTitle": "Caratteri a-z, A-Z, 0-9, da 5 a 15 caratteri.",
+    "usernameTitle": "Il nome utente non può essere modificato.",
     "email": "Email:",
     "country": "Paese:",
     "cancel": "Annulla",
@@ -524,7 +524,7 @@
     "usernameHelp": "Il nome utente distingue tra maiuscole e minuscole.",
     "password": "Password",
     "submit": "Autorizza",
-    "signInFailed": "Email o password errate. Riprova."
+    "signInFailed": "Nome utente o password errati. Riprova."
   },
   "errors": {
     "code": "Errore {{status}}",

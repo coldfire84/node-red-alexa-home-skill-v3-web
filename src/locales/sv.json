@@ -215,8 +215,8 @@
   "register": {
     "heading": "Skapa ett konto",
     "username": "Användarnamn",
-    "usernameTitle": "5–15 tecken, endast a–z och 0–9.",
-    "usernameHelp": "Endast gemener, 5–15 tecken med a–z och 0–9.",
+    "usernameTitle": "5–15 tecken: endast gemener a–z och siffror 0–9.",
+    "usernameHelp": "Måste vara 5–15 tecken och får bara innehålla gemener a–z och siffror 0–9.",
     "email": "E-post",
     "emailTitle": "E-postadress.",
     "emailHelp": "Du kommer att behöva verifiera din e-postadress.",
@@ -262,7 +262,7 @@
     "heading": "Mitt konto",
     "intro": "Använd formuläret för att uppdatera din e-postadress och ditt bosättningsland. Härifrån kan du också gå vidare till formuläret för att återställa lösenordet.",
     "username": "Användarnamn:",
-    "usernameTitle": "Tecknen a–z, A–Z och 0–9, 5–15 tecken.",
+    "usernameTitle": "Användarnamnet kan inte ändras.",
     "email": "E-post:",
     "country": "Land:",
     "cancel": "Avbryt",
@@ -522,7 +522,7 @@
     "usernameHelp": "Observera att användarnamnet är skiftlägeskänsligt.",
     "password": "Lösenord",
     "submit": "Godkänn",
-    "signInFailed": "Fel e-postadress eller lösenord. Försök igen."
+    "signInFailed": "Fel användarnamn eller lösenord. Försök igen."
   },
   "errors": {
     "code": "Fel {{status}}",

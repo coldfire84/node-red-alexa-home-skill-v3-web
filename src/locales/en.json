@@ -155,7 +155,7 @@
       }
     },
     "footnote": "*See market/ region specific restrictions above table.",
-    "disclaimer": "<b>Disclaimer</b>: I/ the creators of this service and website are not responsible for any issues arising from it's use, including loss or damaged equipment, property, injury or life. You consume this service at your own risk."
+    "disclaimer": "<b>Disclaimer</b>: I/ the creators of this service and website are not responsible for any issues arising from its use, including loss or damaged equipment, property, injury or life. You consume this service at your own risk."
   },
   "interfaces": {
     "BrightnessController": "Brightness Control",
@@ -184,10 +184,10 @@
     "stuck": "Still stuck? Read the <a href=\"{{docs}}\">documentation</a>, or raise questions, bugs and feature requests in the <a href=\"{{issues}}\">GitHub repository for this project</a>.",
     "slack": "There is also a new <a href=\"{{url}}\">Slack channel</a> where you can engage in the discussion!",
     "disclaimerHeading": "Disclaimer",
-    "disclaimer": "I/ the creators and contributors of this service and/ or website are not responsible for any issues arising from it's use, including loss or damage relating to equipment, property, injury or life. You consume this service at your own risk.",
+    "disclaimer": "I/ the creators and contributors of this service and/ or website are not responsible for any issues arising from its use, including loss or damage relating to equipment, property, injury or life. You consume this service at your own risk.",
     "privacyHeading": "Privacy Policy",
     "privacyLink": "Click to view the <a href=\"/privacy\">Privacy Policy</a> associated with this service.",
-    "privacySummary": "In effect, limited persona data is stored, namely your email address, username, country of residence and information you enter for specific devices that you wish to control. IP addresses are also stored within reverse proxy logs and Google Analytics to assist with troubleshooting service issues.",
+    "privacySummary": "In effect, limited personal data is stored, namely your email address, username, country of residence and information you enter for specific devices that you wish to control. IP addresses are also stored within reverse proxy logs and Google Analytics to assist with troubleshooting service issues.",
     "cookiesSummary": "Cookies are used to maintain browser sessions and track service performance through the Google Analytics platforms. This data enables future service enhancements/ development to address performance issues."
   },
   "login": {
@@ -215,8 +215,8 @@
   "register": {
     "heading": "Register for an Account",
     "username": "Username",
-    "usernameTitle": "a-z, 0-9 characters and be 5-15 chars.",
-    "usernameHelp": "Must be lower case, 5-15 chars including a-z and 0-9.",
+    "usernameTitle": "5-15 characters: lower-case letters a-z and numbers 0-9 only.",
+    "usernameHelp": "Must be 5-15 characters, using only lower-case letters a-z and numbers 0-9.",
     "email": "Email",
     "emailTitle": "Email address.",
     "emailHelp": "You will be required to verify your email address.",
@@ -262,7 +262,7 @@
     "heading": "My Account",
     "intro": "Use this form to update your email address and country of residence, you can also link through to the password reset form from here.",
     "username": "Username:",
-    "usernameTitle": "a-z, A-Z, 0-9 characters and be 5-15 chars.",
+    "usernameTitle": "Your username cannot be changed.",
     "email": "Email:",
     "country": "Country:",
     "cancel": "Cancel",
@@ -522,7 +522,7 @@
     "usernameHelp": "Note username is case sensitive.",
     "password": "Password",
     "submit": "Authorise",
-    "signInFailed": "Your email or password was incorrect. Please try again."
+    "signInFailed": "Your username or password was incorrect. Please try again."
   },
   "errors": {
     "code": "Error {{status}}",
@@ -628,11 +628,11 @@
     "personalCountry": "Country of residence",
     "personalCookies": "Cookies and Usage Data",
     "usageHeading": "Usage Data",
-    "usage": "We may also collect information how the Service is accessed and used (\"Usage Data\"). This Usage Data may include information such as your computer's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that you visit, the time and date of your visit, the time spent on those pages, unique device identifiers and other diagnostic data.",
+    "usage": "We may also collect information on how the Service is accessed and used (\"Usage Data\"). This Usage Data may include information such as your computer's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that you visit, the time and date of your visit, the time spent on those pages, unique device identifiers and other diagnostic data.",
     "lastUsed": "For each account we also record the day (the date only, not the time) it was last used from each of: Alexa, Google, Node-RED and a sign-in to this website. Each new day replaces the one before; no history, IP address, browser or device details are kept with it. We use it to find accounts that are no longer used.",
     "trackingHeading": "Tracking & Cookies Data",
     "tracking": "We use cookies and similar tracking technologies to track the activity on our Service and hold certain information.",
-    "cookiesAre": "Cookies are files with small amount of data which may include an anonymous unique identifier. Cookies are sent to your browser from a website and stored on your device. Tracking technologies also used are beacons, tags, and scripts to collect and track information and to improve and analyze our Service.",
+    "cookiesAre": "Cookies are files with a small amount of data which may include an anonymous unique identifier. Cookies are sent to your browser from a website and stored on your device. Tracking technologies also used are beacons, tags, and scripts to collect and track information and to improve and analyze our Service.",
     "refuse": "You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you do not accept cookies, you may not be able to use some portions of our Service.",
     "examples": "Examples of Cookies we use:",
     "sessionCookies": "<strong>Session Cookies.</strong> We use Session Cookies to operate our Service.",
@@ -648,8 +648,8 @@
     "useMonitor": "To monitor the usage of the Service",
     "useIssues": "To detect, prevent and address technical issues",
     "transferHeading": "Transfer Of Data",
-    "transfer": "Your information, including Personal Data, may be transferred to — and maintained on — computers located outside of your state, province, country or other governmental jurisdiction where the data protection laws may differ than those from your jurisdiction.",
-    "transferUs": "If you are located outside United Kingdom and choose to provide information to us, please note that we transfer the data, including Personal Data, to United States and process it there.",
+    "transfer": "Your information, including Personal Data, may be transferred to — and maintained on — computers located outside of your state, province, country or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction.",
+    "transferUs": "If you are located outside the United Kingdom and choose to provide information to us, please note that we transfer the data, including Personal Data, to the United States and process it there.",
     "transferConsent": "Your consent to this Privacy Policy followed by your submission of such information represents your agreement to that transfer.",
     "transferSteps": "{{brand}} will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy and no transfer of your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of your data and other personal information.",
     "disclosureHeading": "Disclosure Of Data",
@@ -675,7 +675,7 @@
     "linksControl": "We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.",
     "childrenHeading": "Children's Privacy",
     "children": "Our Service does not address anyone under the age of 18 (\"Children\").",
-    "childrenData": "We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your Children has provided us with Personal Data, please contact us. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.",
+    "childrenData": "We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your Children have provided us with Personal Data, please contact us. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.",
     "changesHeading": "Changes To This Privacy Policy",
     "changes": "We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.",
     "changesNotice": "We will let you know via email and/or a prominent notice on our Service, prior to the change becoming effective and update the \"effective date\" at the top of this Privacy Policy.",
@@ -698,12 +698,12 @@
     "limitationsHeading": "4. Limitations",
     "limitations": "In no event shall CB-Net or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on CB-Net's website, even if CB-Net or a CB-Net authorized representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you.",
     "accuracyHeading": "5. Accuracy of materials",
-    "accuracy": "The materials appearing on CB-Net's website could include technical, typographical, or photographic errors. CB-Net does not warrant that any of the materials on its website are accurate, complete or current. CB-Net may make changes to the materials contained on its website at any time without notice. However CB-Net does not make any commitment to update the materials.",
+    "accuracy": "The materials appearing on CB-Net's website could include technical, typographical, or photographic errors. CB-Net does not warrant that any of the materials on its website are accurate, complete or current. CB-Net may make changes to the materials contained on its website at any time without notice. However, CB-Net does not make any commitment to update the materials.",
     "linksHeading": "6. Links",
     "links": "CB-Net has not reviewed all of the sites linked to its website and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by CB-Net of the site. Use of any such linked website is at the user's own risk.",
     "modificationsHeading": "7. Modifications",
     "modifications": "CB-Net may revise these terms of service for its website at any time without notice. By using this website you are agreeing to be bound by the then current version of these terms of service.",
     "lawHeading": "8. Governing Law",
-    "law": "These terms and conditions are governed by and construed in accordance with the laws of United Kingdom and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location."
+    "law": "These terms and conditions are governed by and construed in accordance with the laws of the United Kingdom and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location."
   }
 }

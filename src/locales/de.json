@@ -215,8 +215,8 @@
   "register": {
     "heading": "Konto registrieren",
     "username": "Benutzername",
-    "usernameTitle": "Zeichen aus a–z und 0–9, 5–15 Zeichen.",
-    "usernameHelp": "Nur Kleinbuchstaben, 5–15 Zeichen aus a–z und 0–9.",
+    "usernameTitle": "5–15 Zeichen: nur Kleinbuchstaben a–z und Ziffern 0–9.",
+    "usernameHelp": "Muss 5–15 Zeichen lang sein und darf nur Kleinbuchstaben a–z und Ziffern 0–9 enthalten.",
     "email": "E-Mail",
     "emailTitle": "E-Mail-Adresse.",
     "emailHelp": "Sie müssen Ihre E-Mail-Adresse bestätigen.",
@@ -262,7 +262,7 @@
     "heading": "Mein Konto",
     "intro": "Mit diesem Formular können Sie Ihre E-Mail-Adresse und Ihr Wohnsitzland ändern. Von hier aus gelangen Sie auch zum Formular zum Zurücksetzen des Passworts.",
     "username": "Benutzername:",
-    "usernameTitle": "a–z, A–Z, 0–9, 5–15 Zeichen.",
+    "usernameTitle": "Ihr Benutzername kann nicht geändert werden.",
     "email": "E-Mail:",
     "country": "Land:",
     "cancel": "Abbrechen",
@@ -522,7 +522,7 @@
     "usernameHelp": "Beim Benutzernamen wird zwischen Groß- und Kleinschreibung unterschieden.",
     "password": "Passwort",
     "submit": "Autorisieren",
-    "signInFailed": "Ihre E-Mail-Adresse oder Ihr Passwort war falsch. Bitte versuchen Sie es erneut."
+    "signInFailed": "Ihr Benutzername oder Ihr Passwort war falsch. Bitte versuchen Sie es erneut."
   },
   "errors": {
     "code": "Fehler {{status}}",
