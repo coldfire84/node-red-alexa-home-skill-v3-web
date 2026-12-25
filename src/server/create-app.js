@@ -4,6 +4,7 @@
 // the HTTP layer can be exercised in tests.
 ///////////////////////////////////////////////////////////////////////////
 const path = require('path');
+const http = require('http');
 const express = require('express');
 const session = require('express-session');
 const favicon = require('serve-favicon');
@@ -313,11 +314,13 @@ function createApp({ sessionStore, cookieSecret }) {
     err.status = 404;
     next(err);
   });
-  // Error Handler
+  // Error Handler: a page in the site's layout for browsers, a short text
+  // for API callers; never the error's details or stack
   app.use(function (err, req, res, next) {
     // Already answered: Express ends the connection
     if (res.headersSent) return next(err);
-    if (err.status == 404) {
+    const status = errorStatus(err);
+    if (status == 404) {
       logger.log(
         'warn',
         '[App] Not found: ' + err.status + ', path: ' + req.path
@@ -332,9 +335,70 @@ function createApp({ sessionStore, cookieSecret }) {
       );
       logger.log('error', '[App] Fall-back error handler: ' + err);
     }
-    res.status(err.status || 500).send(err.message);
+    // A 4xx error made to be shown (body-parser's, for example) keeps its
+    // message; anything else gets the status's standard text
+    const text =
+      status < 500 && err.expose && typeof err.message === 'string'
+        ? err.message
+        : http.STATUS_CODES[status];
+    const plain = () => res.status(status).type('text/plain').send(text);
+    const api = API_PATHS.some(
+      (p) => req.path === p || req.path.startsWith(p + '/')
+    );
+    if (api || req.accepts(['html', 'json', 'text']) !== 'html') return plain();
+    res.status(status);
+    res.render(
+      'pages/error',
+      Object.assign(
+        {
+          user: req.user,
+          brand: process.env.BRAND,
+          status,
+        },
+        errorPage(status)
+      ),
+      (renderError, html) => {
+        if (!renderError) return res.send(html);
+        logger.log('error', '[App] Error page failed to render', {
+          error: renderError.name,
+        });
+        plain();
+      }
+    );
   });
   return app;
+}
+
+// The status to answer with: the error's own 4xx or 5xx, otherwise 500
+function errorStatus(err) {
+  const status = Number(err && (err.status || err.statusCode));
+  return Number.isInteger(status) && status >= 400 && status <= 599
+    ? status
+    : 500;
+}
+
+// What the error page says, in plain words
+function errorPage(status) {
+  const brand = process.env.BRAND;
+  if (status === 404) {
+    return {
+      title: 'Page not found | ' + brand,
+      heading: 'Page not found',
+      text: 'There is no page at this address. It may have moved, or the link may be mistyped.',
+    };
+  }
+  if (status >= 500) {
+    return {
+      title: 'Something went wrong | ' + brand,
+      heading: 'Something went wrong',
+      text: 'The page could not be shown because of a problem on our side. Please try again in a few minutes.',
+    };
+  }
+  return {
+    title: http.STATUS_CODES[status] + ' | ' + brand,
+    heading: 'This request could not be handled',
+    text: http.STATUS_CODES[status] + '. Please go back and try again.',
+  };
 }
 
 module.exports = createApp;
