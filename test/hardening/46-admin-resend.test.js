@@ -751,6 +751,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       async () => {
         fakes.install();
         try {
+          homegraph.setServiceAccount({
+            client_email: 'sa@test.iam.gserviceaccount.test',
+            private_key: privateKey,
+          });
+          fakes.on(GOOGLE_TOKEN, {
+            status: 200,
+            data: { access_token: 'ya29.t', expires_in: 3600 },
+          });
+          fakes.on(REQUEST_SYNC, { status: 200, data: {} });
           const a = await account(['Amazon']);
           const later = await account([]);
           population([a, later]);
@@ -760,10 +769,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           });
           const p = dry.body.status.preview;
           assert.equal(p.figures.toSend, 1);
-          // Linked to Alexa after the dry run
+          assert.equal(p.figures.google, 0);
+          // Linked to Alexa, and the counted account to Google, after the dry run
           await Account.updateOne(
             { _id: later._id },
             { $set: { activeServices: ['Amazon'] } }
+          );
+          await Account.updateOne(
+            { _id: a._id },
+            { $set: { activeServices: ['Amazon', 'Google'] } }
           );
           const grant = await Grant.create({
             user: later._id,
@@ -797,7 +811,69 @@ module.exports = async (t, { app, fixtures, SRC }) => {
             sent.every((tok) => tok.endsWith(String(a._id))),
             'only the counted account'
           );
+          assert.equal(run.counts.googleSent, 0);
+          assert.equal(
+            fakes.calls.filter((c) => c.url === REQUEST_SYNC).length,
+            0,
+            'only the counted platform'
+          );
         } finally {
+          homegraph.setServiceAccount(null);
+          await clean();
+          fakes.restore();
+        }
+      }
+    );
+
+    await t.test(
+      'status reads while a run starts and sends never interrupt it',
+      async () => {
+        fakes.install();
+        let release;
+        const held = new Promise((r) => (release = r));
+        try {
+          const xs = [await account(['Amazon']), await account(['Amazon'])];
+          population(xs);
+          let arrived;
+          const atFirst = new Promise((r) => (arrived = r));
+          fakes.on(fakes.GATEWAY.EU, () => {
+            arrived();
+            return held;
+          });
+          const dry = await post(adminAgent, '/admin/resend/dry-run', {
+            kind: 'all',
+          });
+          const p = dry.body.status.preview;
+          // Status reads at the same moment as the start, and during the send
+          const [started, ...reads] = await Promise.all([
+            post(adminAgent, '/admin/resend/start', {
+              previewId: p.id,
+              toSend: p.figures.toSend,
+            }),
+            ...Array.from({ length: 5 }, () => resend.statusAsync()),
+          ]);
+          assert.equal(started.status, 200);
+          await atFirst;
+          for (let i = 0; i < 5; i++) await resend.statusAsync();
+          assert.equal(
+            (await ResendRun.findById('device-lists').lean()).state,
+            'running'
+          );
+          assert.ok(
+            reads.every((r) => !r.run || r.run.state !== 'interrupted')
+          );
+          // A resume now has nothing to take over
+          assert.equal(
+            (await post(adminAgent, '/admin/resend/resume', {})).status,
+            409
+          );
+          release({ status: 202, data: '' });
+          await resend.whenDone();
+          const done = await resend.statusAsync();
+          assert.equal(done.run.state, 'finished');
+          assert.equal(done.run.counts.alexaSent, 2);
+        } finally {
+          release({ status: 202, data: '' });
           await clean();
           fakes.restore();
         }

@@ -27,7 +27,8 @@
 //   run.js) and a start only takes it when it is not running, in one
 //   write, so a second start (another tab, a double click) is refused.
 // - Restart: a run left running by a stopped app is marked interrupted
-//   when the app starts again (its owner is another process). It can be
+//   when the app starts again (its owner is not one this process is
+//   sending). It can be
 //   resumed from its last save (every 25 accounts, so up to 25 accounts are
 //   sent again; sending a list twice is harmless), or replaced by a new dry
 //   run and start. A graceful stop saves the run and marks it interrupted.
@@ -56,7 +57,7 @@ const RUN = 'device-lists';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ALEXA = 1;
 const GOOGLE = 2;
-// This process; a run whose owner is another was left by a stopped app
+// This process; a run's owner is this and an id for its start or resume
 const INSTANCE = crypto.randomBytes(8).toString('hex');
 
 const options = {
@@ -71,7 +72,10 @@ const options = {
 let preview; // { id, kind, ids, platforms, since, figures, expires }
 let loop; // the running loop's promise, in this process
 let stopping = false;
-let looping = false; // a loop is sending in this process
+// The owners (one per start or resume) of the runs this process is
+// sending; an owner is added before the run is written, so a status read
+// never takes a run being started here for one left behind
+const live = new Set();
 let progress; // the running loop's counts, failed and next, in this process
 
 class ResendError extends Error {}
@@ -93,35 +97,48 @@ const ready = () => ({
 
 /**
  * A run left running by another process, or by this one with no loop
- * sending it, is interrupted.
+ * sending it, is interrupted. Only that run: the write names its owner, so
+ * a run started or resumed meanwhile (a new owner) is left alone.
  */
 async function settleStaleAsync() {
+  const run = await ResendRun.findOne(
+    { _id: RUN, state: 'running' },
+    { owner: 1 }
+  ).lean();
+  if (!run || live.has(run.owner)) return;
   await ResendRun.updateOne(
-    looping
-      ? { _id: RUN, state: 'running', owner: { $ne: INSTANCE } }
-      : { _id: RUN, state: 'running' },
+    { _id: RUN, state: 'running', owner: run.owner },
     { $set: { state: 'interrupted', updatedAt: new Date(http.now()) } }
   );
 }
+
+/** A new owner for a start or resume: this process and the acquisition. */
+const newOwner = () => INSTANCE + ':' + crypto.randomBytes(8).toString('hex');
 
 /** The run as the page shows it: counts and state only. */
 async function statusAsync() {
   await settleStaleAsync();
   const run = await ResendRun.findById(RUN, { ids: 0, platforms: 0 }).lean();
   // A run this process is sending: its progress since the last checkpoint
-  if (run && run.state === 'running' && run.owner === INSTANCE && progress) {
+  if (
+    run &&
+    run.state === 'running' &&
+    progress &&
+    progress.owner === run.owner &&
+    live.has(run.owner)
+  ) {
     run.counts = progress.counts;
     run.failed = progress.failed;
     run.next = progress.next;
   }
-  const live = preview && preview.expires > http.now() ? preview : undefined;
+  const shown = preview && preview.expires > http.now() ? preview : undefined;
   return {
     ready: ready(),
-    preview: live && {
-      id: live.id,
-      kind: live.kind,
-      since: live.since,
-      figures: live.figures,
+    preview: shown && {
+      id: shown.id,
+      kind: shown.kind,
+      since: shown.since,
+      figures: shown.figures,
     },
     run: run && {
       state: run.state,
@@ -229,10 +246,11 @@ async function startAsync({ previewId, toSend }) {
     throw new ResendError('the count to send does not match the dry run');
   await settleStaleAsync();
   const now = new Date(http.now());
+  const owner = newOwner();
   const run = {
     state: 'running',
     kind: p.kind,
-    owner: INSTANCE,
+    owner,
     startedAt: now,
     updatedAt: now,
     since: p.since,
@@ -243,6 +261,7 @@ async function startAsync({ previewId, toSend }) {
     counts: newCounts(),
     failed: [],
   };
+  live.add(owner);
   try {
     // Takes the run only when it is not running; when it is, the upsert
     // inserts a second document with the same id, which is refused
@@ -252,12 +271,13 @@ async function startAsync({ previewId, toSend }) {
       { upsert: true }
     );
   } catch (e) {
+    live.delete(owner);
     if (e && e.code === 11000)
       throw new ResendError('a run is already running');
     throw e;
   }
   preview = undefined;
-  begin();
+  begin(owner);
   logger.log('info', '[Admin Resend] Run started', {
     kind: run.kind,
     accounts: run.total,
@@ -269,33 +289,38 @@ async function startAsync({ previewId, toSend }) {
 /** Resume an interrupted or stopped run from the account it was sending. */
 async function resumeAsync() {
   await settleStaleAsync();
-  const done = await ResendRun.updateOne(
-    { _id: RUN, state: { $in: ['interrupted', 'stopped'] } },
-    {
-      $set: {
-        state: 'running',
-        owner: INSTANCE,
-        updatedAt: new Date(http.now()),
-      },
-      $unset: { reason: 1 },
-    }
-  );
-  if (done.modifiedCount !== 1)
+  const owner = newOwner();
+  live.add(owner);
+  let done;
+  try {
+    done = await ResendRun.updateOne(
+      { _id: RUN, state: { $in: ['interrupted', 'stopped'] } },
+      {
+        $set: { state: 'running', owner, updatedAt: new Date(http.now()) },
+        $unset: { reason: 1 },
+      }
+    );
+  } catch (e) {
+    live.delete(owner);
+    throw e;
+  }
+  if (done.modifiedCount !== 1) {
+    live.delete(owner);
     throw new ResendError('there is no interrupted run to resume');
-  begin();
+  }
+  begin(owner);
   logger.log('info', '[Admin Resend] Run resumed');
   return statusAsync();
 }
 
-function begin() {
+function begin(owner) {
   stopping = false;
-  looping = true;
-  loop = runAndClearAsync().catch((e) => {
+  loop = runAndClearAsync(owner).catch((e) => {
     logger.log('error', '[Admin Resend] Run stopped by an error', {
       error: gateway.errorCategory(e),
     });
     return ResendRun.updateOne(
-      { _id: RUN, owner: INSTANCE, state: 'running' },
+      { _id: RUN, owner, state: 'running' },
       {
         $set: {
           state: 'interrupted',
@@ -355,10 +380,10 @@ async function sendOneAsync(id, want, counts) {
   return undefined;
 }
 
-async function runAsync() {
+async function runAsync(owner) {
   const run = await ResendRun.findOne({
     _id: RUN,
-    owner: INSTANCE,
+    owner,
     state: 'running',
   }).lean();
   if (!run) return;
@@ -371,6 +396,7 @@ async function runAsync() {
   let since = 0;
   // The status page reads this between checkpoints
   progress = {
+    owner,
     counts,
     failed,
     get next() {
@@ -381,7 +407,7 @@ async function runAsync() {
   // Saves progress; false when the run is no longer this process's
   const checkpoint = async (set = {}) => {
     const saved = await ResendRun.updateOne(
-      { _id: RUN, owner: INSTANCE, state: 'running' },
+      { _id: RUN, owner, state: 'running' },
       {
         $set: Object.assign(
           { next, counts, failed, updatedAt: new Date(http.now()) },
@@ -406,7 +432,7 @@ async function runAsync() {
     const started = http.now();
     const result = await sendOneAsync(
       run.ids[next],
-      run.platforms[next] || ALEXA | GOOGLE,
+      run.platforms[next] ?? ALEXA | GOOGLE,
       counts
     );
     if (result) failed.push(result);
@@ -423,12 +449,12 @@ async function runAsync() {
 }
 
 /** runAsync with its live progress cleared when it ends. */
-async function runAndClearAsync() {
+async function runAndClearAsync(owner) {
   try {
-    await runAsync();
+    await runAsync(owner);
   } finally {
-    progress = undefined;
-    looping = false;
+    if (progress && progress.owner === owner) progress = undefined;
+    live.delete(owner);
   }
 }
 
@@ -444,7 +470,7 @@ const whenDone = () => loop || Promise.resolve();
 /** For tests: forget the preview and act as a new process. */
 function resetForTests() {
   preview = undefined;
-  looping = false;
+  live.clear();
   progress = undefined;
   loop = undefined;
   stopping = false;
