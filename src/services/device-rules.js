@@ -332,6 +332,20 @@ function problems(device) {
   return out;
 }
 
+// Each problem's field as the portal's device form names it
+const FIELD_LABELS = {
+  friendlyName: 'Name',
+  description: 'Description',
+  displayCategories: 'Device type',
+  capabilities: 'Interfaces',
+  reportState: 'State reporting',
+  temperatureScale: 'Temperature scale',
+  thermostatModes: 'Thermostat modes',
+  temperatureRange: 'Temperature range',
+  colorTemperatureRange: 'Colour temperature range',
+  cookie: 'Cookie',
+};
+
 // The stored values each problem's field depends on
 const FIELD_VALUES = {
   friendlyName: (d) => d.friendlyName,
@@ -415,7 +429,7 @@ function hasUnsafeFieldNames(value) {
 // Problems not listed here are shown with their message only.
 const HINTS = {
   'friendlyName.characters':
-    'The device still works. If Alexa has trouble with it, rename it; after a rename, use the new name with Alexa and update any routines.',
+    'If Alexa has trouble with it, rename it, then use the new name with Alexa and update any routines.',
   'thermostatModes.heatOrCool':
     'Until then Alexa is told this thermostat has Heat.',
   'temperatureScale.required': 'Until then Alexa and Google are told Celsius.',
@@ -522,4 +536,5 @@ module.exports = {
   DESCRIPTION_MAX,
   hasUnsafeFieldNames,
   hint,
+  FIELD_LABELS,
 };

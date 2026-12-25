@@ -63,8 +63,8 @@ const asRead = (device) =>
 // Notices for devices saved before the checks, and unsafe field names
 const {
   problems,
-  hint,
   hasUnsafeFieldNames,
+  FIELD_LABELS,
 } = require('../services/device-rules');
 const UNSAFE_FIELD_NAMES = 'Field names cannot start with $ or contain a dot.';
 // const sendPageView = require('../services/ganalytics').sendPageView;
@@ -878,23 +878,24 @@ router.get(
       } else {
         verified = true;
       }
-      // Problems devices saved before the save checks still have, with a
-      // suggestion, shown next to each in the list (device-rules.js)
-      var notices = {};
+      // Devices saved before the save checks that still have problems
+      // (device-rules.js): the list marks each with a "Needs review" chip
+      // naming the fields; the Edit form lists the problems themselves
+      var reviews = {};
       devices.forEach((device) => {
         var found = problems(device.toJSON());
         if (found.length > 0) {
-          notices[device._id] = found.map((p) => ({
-            message: p.message,
-            hint: hint(p.code),
-          }));
+          reviews[device._id] = {
+            count: found.length,
+            fields: [...new Set(found.map((p) => FIELD_LABELS[p.field]))],
+          };
         }
       });
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
         devices: devices,
-        notices: notices,
+        reviews: reviews,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,

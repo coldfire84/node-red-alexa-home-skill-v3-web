@@ -100,6 +100,44 @@
     return { errors: errors, notices: notices };
   }
 
+  var LABELS = rules.FIELD_LABELS || {};
+
+  /**
+   * What the form lists at the top: blocking, the errors to show (those
+   * shown() accepts: the person has changed the field or tried to save),
+   * and review, the problems the stored device already has. Each is
+   * { field, label, message, hint }, in form order.
+   */
+  function issues(result, shown) {
+    var order = FIELDS.map(function (f) {
+      return f.field;
+    });
+    var item = function (p) {
+      return {
+        field: p.field,
+        label: LABELS[p.field] || p.field,
+        message: p.message,
+        hint: p.hint || rules.hint(p.code),
+      };
+    };
+    var byField = function (a, b) {
+      return order.indexOf(a.field) - order.indexOf(b.field);
+    };
+    return {
+      blocking: result.errors
+        .filter(shown || Boolean)
+        .map(function (p) {
+          return {
+            field: p.field,
+            label: LABELS[p.field] || p.field,
+            message: p.message,
+          };
+        })
+        .sort(byField),
+      review: result.notices.map(item).sort(byField),
+    };
+  }
+
   /** The field the form control belongs to, or undefined. */
   function fieldsOf($, element) {
     return FIELDS.filter(function (f) {
@@ -123,69 +161,130 @@
       return submitted || touched[problem.field];
     }
 
+    // The control a field's link in the issues list moves to
+    function target(field) {
+      var f = FIELDS.filter(function (x) {
+        return x.field === field && x.inputs;
+      })[0];
+      return f ? form.find(f.inputs).filter(':visible:enabled').first() : $();
+    }
+
+    function list(box, heading, lead, items, withHints) {
+      box.empty();
+      if (items.length === 0) {
+        box.attr('hidden', true);
+        return;
+      }
+      $('<h6 class="device-issues-heading">').text(heading).appendTo(box);
+      if (lead) $('<p class="device-issues-lead">').text(lead).appendTo(box);
+      var ul = $('<ul class="device-issues-list">').appendTo(box);
+      items.forEach(function (i) {
+        var li = $('<li>').appendTo(ul);
+        if (target(i.field).length > 0) {
+          $('<button type="button" class="btn btn-link device-issue-field">')
+            .attr('data-field', i.field)
+            .text(i.label)
+            .appendTo(li);
+        } else {
+          $('<strong class="device-issue-field">').text(i.label).appendTo(li);
+        }
+        $('<span>')
+          .text(': ' + i.message + (withHints && i.hint ? ' ' + i.hint : ''))
+          .appendTo(li);
+      });
+      box.removeAttr('hidden');
+    }
+
     function render(result) {
-      var visible = result.errors.filter(shown);
+      var view = issues(result, shown);
       // Fields: messages, aria-invalid, and aria-describedby kept pointing
-      // at the field's messages
+      // at the field's messages. Errors are marked invalid; problems the
+      // stored device already has are marked for review (saving is allowed)
       FEEDBACK_IDS.forEach(function (id) {
         $('#' + id)
           .attr('hidden', true)
+          .removeClass('device-review-text')
+          .addClass('text-danger')
           .empty();
       });
       form.find('.is-invalid').removeClass('is-invalid');
+      form.find('.needs-review').removeClass('needs-review');
       form.find('[aria-invalid]').removeAttr('aria-invalid');
       FIELDS.forEach(function (f) {
         if (!f.inputs) return;
-        var mine = visible.filter(function (p) {
+        var errors = view.blocking.filter(function (p) {
           return p.field === f.field;
         });
-        if (mine.length === 0) return;
-        form.find(f.inputs).addClass('is-invalid').attr('aria-invalid', 'true');
-        if (f.feedback) {
-          var box = $('#' + f.feedback).removeAttr('hidden');
-          mine.forEach(function (p) {
+        var review = view.review.filter(function (p) {
+          return p.field === f.field;
+        });
+        if (errors.length === 0 && review.length === 0) return;
+        var inputs = form.find(f.inputs);
+        var box = f.feedback ? $('#' + f.feedback) : $();
+        if (errors.length > 0) {
+          inputs.addClass('is-invalid').attr('aria-invalid', 'true');
+          box.removeAttr('hidden');
+          errors.forEach(function (p) {
             $('<div>').text(p.message).appendTo(box);
+          });
+        } else {
+          inputs.addClass('needs-review');
+          box
+            .removeAttr('hidden')
+            .removeClass('text-danger')
+            .addClass('device-review-text');
+          review.forEach(function (p) {
+            $('<div>')
+              .text('Needs review: ' + p.message)
+              .appendTo(box);
           });
         }
       });
-      // Problems the stored device already has
-      var notices = $('#deviceFormNotices').empty();
-      if (result.notices.length > 0) {
-        $('<p class="mb-1">')
-          .text(
-            'This device was saved before some checks were added. You can save other changes and fix these when you are ready:'
-          )
-          .appendTo(notices);
-        var list = $('<ul class="mb-0">').appendTo(notices);
-        result.notices.forEach(function (n) {
-          $('<li>')
-            .text(n.message + (n.hint ? ' ' + n.hint : ''))
-            .appendTo(list);
-        });
-        notices.removeAttr('hidden');
-      } else {
-        notices.attr('hidden', true);
-      }
+      // The list at the top: what stops the save, then what to review
+      list(
+        $('#deviceFormErrors'),
+        'Fix before saving',
+        null,
+        view.blocking,
+        false
+      );
+      list(
+        $('#deviceFormNotices'),
+        'Needs review',
+        'This device was saved before these checks were added. You can save other changes now and fix these when you are ready.',
+        view.review,
+        true
+      );
+      var panel = $('#deviceIssues');
+      if (view.blocking.length + view.review.length > 0)
+        panel.removeAttr('hidden');
+      else panel.attr('hidden', true);
       // Next to Save: what stops the save, once the person has tried or
       // changed the fields concerned
       var summary = $('#deviceFormSummary').empty();
-      if (visible.length > 0) {
-        $('<span>').text('To save, fix: ').appendTo(summary);
-        $('<span>')
+      if (view.blocking.length > 0) {
+        summary
           .text(
-            visible
-              .map(function (p) {
-                return p.message;
-              })
-              .join(' ')
+            view.blocking.length === 1
+              ? 'To save, fix the issue listed above.'
+              : 'To save, fix the ' +
+                  view.blocking.length +
+                  ' issues listed above.'
           )
-          .appendTo(summary);
-        summary.removeAttr('hidden');
+          .removeAttr('hidden');
       } else {
         summary.attr('hidden', true);
       }
       return result;
     }
+
+    // Fields are only visible once the form's dialog is shown: list the
+    // issues again then, so each link has a field to move to
+    form.closest('.modal').on('shown.bs.modal', update);
+
+    form.on('click', '.device-issue-field[data-field]', function () {
+      target($(this).attr('data-field')).trigger('focus');
+    });
 
     function update() {
       return render(check(options.read(), options.previous()));
@@ -238,5 +337,5 @@
     };
   }
 
-  return { FIELDS: FIELDS, check: check, attach: attach };
+  return { FIELDS: FIELDS, check: check, issues: issues, attach: attach };
 });

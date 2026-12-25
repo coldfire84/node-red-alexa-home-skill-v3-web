@@ -242,9 +242,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         page.text,
         /<script src="\/static\/js\/device-form.js"><\/script>/
       );
-      const notices = page.text.match(/class="[^"]*device-notice[^"]*"/g) || [];
-      assert.equal(notices.length, 1, 'one device has a notice');
-      assert.match(page.text, /If Alexa has trouble with it, rename it/);
+      const chips = page.text.match(/class="[^"]*device-review[^"]*"/g) || [];
+      assert.equal(chips.length, 1, 'one device is marked for review');
+      assert.match(page.text, /aria-label="Needs review: Lamp #1, 1 issue"/);
       const script = await request(app).get('/static/js/device-form.js');
       assert.equal(script.status, 200);
     }

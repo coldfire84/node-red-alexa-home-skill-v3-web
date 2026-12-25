@@ -135,6 +135,108 @@
   position: static !important;
 }
 
+/* My Devices: a device saved before the checks gets one compact chip next
+   to its name; the problems themselves are listed in the Edit form */
+.device-table .device-name-text {
+  overflow-wrap: anywhere;
+}
+.device-table .device-name {
+  min-width: 8rem;
+  /* a name and the chip on two lines stay within a one-line row */
+  line-height: 1.25;
+}
+.device-review {
+  /* a button styled as a Bootstrap badge, on the name's line */
+  border: 1px solid #9a6c00;
+  background-color: #fff3cd;
+  color: #664d03;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.1;
+  padding: 0.2em 0.55em;
+  vertical-align: 0.1em;
+  margin-left: 0.25rem;
+  cursor: pointer;
+}
+.device-review:hover {
+  background-color: #ffe69c;
+}
+.device-review:focus-visible {
+  outline: 2px solid #664d03;
+  outline-offset: 2px;
+}
+.device-table .device-manage {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* Edit form: the issues list and the fields it names */
+.device-issues:focus {
+  outline: 2px solid #664d03;
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+.device-issues-group {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+.device-issues-heading {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.device-issues-lead {
+  margin-bottom: 0.25rem;
+}
+.device-issues-list {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+.device-issues-list li + li {
+  margin-top: 0.125rem;
+}
+.device-issue-field.btn-link {
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: 600;
+  vertical-align: baseline;
+  color: inherit;
+  text-decoration: underline;
+}
+.form-control.needs-review,
+.form-check-input.needs-review {
+  border-color: #9a6c00;
+}
+.form-control.needs-review {
+  box-shadow: inset 3px 0 0 #9a6c00;
+}
+/* Keep a visible focus ring on fields marked for review */
+.form-control.needs-review:focus {
+  border-color: #9a6c00;
+  box-shadow:
+    inset 3px 0 0 #9a6c00,
+    0 0 0 0.25rem rgba(154, 108, 0, 0.45);
+}
+.form-check-input.needs-review:focus {
+  border-color: #9a6c00;
+  box-shadow: 0 0 0 0.25rem rgba(154, 108, 0, 0.45);
+}
+@media (forced-colors: active) {
+  .form-control.needs-review:focus,
+  .form-check-input.needs-review:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.device-review-text {
+  color: #664d03;
+}
+/* The form's columns are justified (device-modal.ejs); messages are not */
+#form-device [id$='-feedback'] {
+  text-align: left;
+}
+
 .darkmode--activated .modal-content {
   background-color: #dedad6 !important;
 }
