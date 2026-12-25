@@ -14,9 +14,8 @@ var passport = require('passport');
 // var PassportOAuthBearer = require('passport-http-bearer');
 var oauthServer = require('../services/oauth');
 var withCallback = require('../services/with-callback');
-var url = require('url');
 var logger = require('../loaders/logger');
-const isLocalPath = require('../services/web-utils').isLocalPath;
+const { isLocalPath, redirectMatchesDomains } = require('../services/web-utils');
 // Failed sign-ins on the consent page return to the authorisation request
 const AUTH_START_PATH = '/auth/start';
 ///////////////////////////////////////////////////////////////////////////
@@ -65,20 +64,14 @@ router.get(
             'debug',
             '[Oauth2] Starting Auth for application:' + application.title
           );
-          var match = false,
-            uri = url.parse(redirectURI || '');
+          var match = false;
           for (var i = 0; i < application.domains.length; i++) {
             logger.log(
               'info',
               '[Oauth2] Checking OAuth redirectURI against defined service domain: ' +
                 application.domains[i]
             );
-            if (
-              uri.host == application.domains[i] ||
-              (uri.protocol == application.domains[i] &&
-                uri.protocol != 'http' &&
-                uri.protocol != 'https')
-            ) {
+            if (redirectMatchesDomains(redirectURI || '', [application.domains[i]])) {
               match = true;
               logger.log(
                 'info',
