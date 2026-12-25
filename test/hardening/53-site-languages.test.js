@@ -78,6 +78,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ['de;q, fr;q=0.9', 'fr'],
       ['de;broken, fr;q=0.9', 'fr'],
       ['de;q=0;q=1, fr;q=0.9', 'fr'],
+      ['de;q = 1, fr;q=0.9', 'fr'],
     ];
     for (const [header, expected] of cases) assert.equal(i18n.negotiate(header), expected, header);
   });
@@ -397,11 +398,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('the English version of a policy: the menu goes back to the page without ?lang', async () => {
-    const res = await request(app).get('/privacy/?lang=en').set('Accept-Language', 'de');
-    assert.equal(res.status, 200);
-    assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
-    const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(res.text)[1]);
-    assert.equal(next, '/privacy/');
+    for (const page of ['/privacy/', '/tos/']) {
+      const res = await request(app).get(page + '?lang=en').set('Accept-Language', 'de');
+      assert.equal(res.status, 200, page);
+      assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
+      const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(res.text)[1]);
+      assert.equal(next, page);
+    }
   });
 
   await t.test('a language change with repeated fields does not break', async () => {

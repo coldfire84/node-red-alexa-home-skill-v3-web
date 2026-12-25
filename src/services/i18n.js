@@ -163,7 +163,7 @@ function negotiate(header) {
       let q = 1;
       let valid = params.length <= 1;
       if (params.length === 1) {
-        const m = /^\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)\s*$/i.exec(params[0]);
+        const m = /^\s*q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)\s*$/i.exec(params[0]);
         if (m) q = Number(m[1]);
         else valid = false;
       }
