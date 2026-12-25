@@ -338,14 +338,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
               visited: 7,
               alexaSent: 1,
               googleSent: 1,
-              alexaUnlinked: 4,
+              alexaUnlinked: 3,
               googleUnlinked: 1,
-              failed: 1,
+              failed: 2,
               skipped: 0,
             }
           );
           // The app's own handling: a refused refresh and SKILL_DISABLED remove
-          // the link; a 401 again and SKILL_NEVER_ENABLED leave it
+          // the link; a 401 again (a failure, to retry) and SKILL_NEVER_ENABLED
+          // (unlinked for events) leave it
           assert.equal((await record(refused._id)).grant, null);
           assert.deepEqual((await record(refused._id)).services, []);
           assert.equal((await record(disabled._id)).grant, null);
@@ -377,21 +378,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
             'no ids in the status'
           );
 
-          // Retry failed: only the failed account, only its failed platforms
-          assert.equal(status.run.failedAccounts, 1);
+          // Retry failed: only the failed accounts, only their failed platforms
+          assert.equal(status.run.failedAccounts, 2);
           for (const url of Object.values(fakes.GATEWAY))
             fakes.on(url, { status: 202, data: '' });
           fakes.on(REQUEST_SYNC, { status: 200, data: {} });
           fakes.calls.length = 0;
           const retried = await runAll(adminAgent, 'retry');
           assert.equal(retried.run.kind, 'retry');
-          assert.equal(retried.run.counts.alexaSent, 1);
+          assert.equal(retried.run.counts.visited, 2);
+          assert.equal(retried.run.counts.alexaSent, 2);
           assert.equal(retried.run.counts.googleSent, 1);
           assert.equal(retried.run.counts.failed, 0);
+          const others = [ok, refused, disabled, never, googleGone].map((x) =>
+            String(x._id)
+          );
           assert.ok(
             fakes.calls
               .filter((x) => x.url.includes('amazonalexa'))
-              .every((x) => bearer(x).endsWith(String(down._id)))
+              .every((x) => !others.some((id) => bearer(x).endsWith(id)))
           );
           assert.deepEqual(
             fakes.calls
@@ -742,6 +747,92 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     );
 
     await t.test(
+      'the run sends to the accounts and platforms the dry run counted, no others',
+      async () => {
+        fakes.install();
+        try {
+          const a = await account(['Amazon']);
+          const later = await account([]);
+          population([a, later]);
+          fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
+          const dry = await post(adminAgent, '/admin/resend/dry-run', {
+            kind: 'all',
+          });
+          const p = dry.body.status.preview;
+          assert.equal(p.figures.toSend, 1);
+          // Linked to Alexa after the dry run
+          await Account.updateOne(
+            { _id: later._id },
+            { $set: { activeServices: ['Amazon'] } }
+          );
+          const grant = await Grant.create({
+            user: later._id,
+            code: 'g-' + later._id,
+            region: 'EU',
+          });
+          await Refresh.create({
+            user: later._id,
+            token: 'Atzr|r-' + later._id,
+          });
+          await Access.create({
+            user: later._id,
+            grant: grant._id,
+            token: 'Atza|a-' + later._id,
+            expires: new Date(Date.now() + HOUR),
+          });
+          await post(adminAgent, '/admin/resend/start', {
+            previewId: p.id,
+            toSend: 1,
+          });
+          await resend.whenDone();
+          const run = (await resend.statusAsync()).run;
+          assert.equal(run.total, 1);
+          assert.equal(run.counts.visited, 1);
+          assert.equal(run.counts.alexaSent, 1);
+          const sent = fakes.calls
+            .filter((c) => c.url === fakes.GATEWAY.EU)
+            .map(bearer);
+          assert.ok(sent.length > 0);
+          assert.ok(
+            sent.every((tok) => tok.endsWith(String(a._id))),
+            'only the counted account'
+          );
+        } finally {
+          await clean();
+          fakes.restore();
+        }
+      }
+    );
+
+    await t.test(
+      'a run marked running with no loop sending it in this app is interrupted',
+      async () => {
+        fakes.install();
+        try {
+          const a = await account(['Amazon']);
+          population([a]);
+          fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
+          await runAll();
+          // As after an error the run could not save: still running, owned here
+          await ResendRun.updateOne(
+            { _id: 'device-lists' },
+            { $set: { state: 'running' } }
+          );
+          assert.equal((await resend.statusAsync()).run.state, 'interrupted');
+          assert.equal(
+            (await post(adminAgent, '/admin/resend/resume', {})).status,
+            200
+          );
+          await resend.whenDone();
+          assert.equal((await resend.statusAsync()).run.state, 'finished');
+        } finally {
+          await clean();
+          fakes.restore();
+        }
+      }
+    );
+
+    await t.test(
       'too many failures stop the run; it can be resumed',
       async () => {
         fakes.install();
@@ -759,6 +850,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           assert.equal(status.run.state, 'stopped');
           assert.equal(status.run.counts.failed, 2);
           assert.equal(status.run.next, 2);
+          // A retry would replace the accounts still to visit: resume first
+          const early = await post(adminAgent, '/admin/resend/dry-run', {
+            kind: 'retry',
+          });
+          assert.equal(early.status, 409);
+          assert.match(early.body.error, /resume/);
           fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
           assert.equal(
             (await post(adminAgent, '/admin/resend/resume', {})).status,

@@ -131,7 +131,11 @@
     }
     show($('resend-count'), !running && !p);
     var retry = $('resend-retry');
-    show(retry, Boolean(run) && !running && run.failedAccounts > 0);
+    // A retry replaces the run, so only once it has finished
+    show(
+      retry,
+      Boolean(run) && run.state === 'finished' && run.failedAccounts > 0
+    );
     if (run)
       retry.textContent = 'Retry failed (' + fmt(run.failedAccounts) + ')';
     show(

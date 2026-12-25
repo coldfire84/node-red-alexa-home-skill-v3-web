@@ -10,28 +10,35 @@
 //   turn in the account's queue, with the app's state and change reports.
 //   An account that has unlinked or disabled the skill is handled as the
 //   app handles it anywhere else (a refused refresh or SKILL_DISABLED
-//   removes the link) and counted as unlinked; so is a 401 after a new
-//   token and SKILL_NEVER_ENABLED from every region, which the app leaves
-//   linked. Google: Request Sync (homegraph.js); a 404 marks Google
+//   removes the link) and counted as unlinked; so is SKILL_NEVER_ENABLED
+//   from every region (the skill was never allowed to send events), which
+//   the app leaves linked. A 401 after a new token is a failure, sent again
+//   by Retry failed. Google: Request Sync (homegraph.js); a 404 marks Google
 //   inactive for the account, as anywhere else.
 // - Which accounts and what is counted: as scripts/archive/resend-device-
 //   lists.js (services/resend-device-lists.js): accounts active in the
 //   last 7 days, at 5 accounts a second.
 // - Dry run first: previewAsync counts what would be sent and keeps the
 //   accounts (in memory, 15 minutes); startAsync needs that preview and its
-//   count of accounts to send, so a run sends what was confirmed.
+//   count of accounts to send. The run is the accounts and platforms the
+//   dry run counted, no others: one that has since unlinked is skipped,
+//   one that has since linked waits for the next dry run.
 // - One run at a time: the run is one database document (models/resend-
 //   run.js) and a start only takes it when it is not running, in one
 //   write, so a second start (another tab, a double click) is refused.
 // - Restart: a run left running by a stopped app is marked interrupted
 //   when the app starts again (its owner is another process). It can be
-//   resumed, which sends again from the account that was being sent
-//   (sending a list twice is harmless), or replaced by a new dry run and
-//   start. A graceful stop checkpoints the run and marks it interrupted.
+//   resumed from its last save (every 25 accounts, so up to 25 accounts are
+//   sent again; sending a list twice is harmless), or replaced by a new dry
+//   run and start. A graceful stop saves the run and marks it interrupted.
+//   A run this process owns whose loop has ended (an error it could not
+//   save) is marked interrupted too.
 // - Failures (no answer, 429, 5xx, anything else that is not an unlink)
 //   are kept, with the platform that failed, and can be sent again with
-//   Retry failed (a new dry run over them). After MAX_FAILED the run stops
-//   so an outage does not use up the list; it can be resumed.
+//   Retry failed (a new dry run over them) once the run has finished, so a
+//   retry never replaces a run with accounts still to visit. After
+//   maxFailed the run stops so an outage does not use up the list; it can
+//   be resumed.
 // - Counts only: the page and the logs never hold user names, ids or
 //   tokens.
 ///////////////////////////////////////////////////////////////////////////
@@ -64,6 +71,7 @@ const options = {
 let preview; // { id, kind, ids, platforms, since, figures, expires }
 let loop; // the running loop's promise, in this process
 let stopping = false;
+let looping = false; // a loop is sending in this process
 let progress; // the running loop's counts, failed and next, in this process
 
 class ResendError extends Error {}
@@ -83,10 +91,15 @@ const ready = () => ({
   google: homegraph.isConfigured(),
 });
 
-/** A run left running by another process is interrupted. */
+/**
+ * A run left running by another process, or by this one with no loop
+ * sending it, is interrupted.
+ */
 async function settleStaleAsync() {
   await ResendRun.updateOne(
-    { _id: RUN, state: 'running', owner: { $ne: INSTANCE } },
+    looping
+      ? { _id: RUN, state: 'running', owner: { $ne: INSTANCE } }
+      : { _id: RUN, state: 'running' },
     { $set: { state: 'interrupted', updatedAt: new Date(http.now()) } }
   );
 }
@@ -145,7 +158,9 @@ async function previewAsync(kind) {
   } else {
     await settleStaleAsync();
     const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
-    if (!run || run.state === 'running' || !(run.failed || []).length)
+    if (run && run.state !== 'finished' && (run.failed || []).length)
+      throw new ResendError('resume the run before retrying its failures');
+    if (!run || !(run.failed || []).length)
       throw new ResendError('no failed accounts to retry');
     ids = run.failed.map((f) => f.id);
     platforms = run.failed.map(
@@ -165,6 +180,9 @@ async function previewAsync(kind) {
     alexaReady: can.alexa,
     googleReady: can.google,
   };
+  // The run: the accounts and platforms counted here
+  const runIds = [];
+  const runPlatforms = [];
   for (let i = 0; i < ids.length; i++) {
     const plan = await lists.planAccountAsync(ids[i], can);
     const alexa = plan && plan.alexa && platforms[i] & ALEXA;
@@ -173,6 +191,8 @@ async function previewAsync(kind) {
       figures.nothingToSend += 1;
       continue;
     }
+    runIds.push(ids[i]);
+    runPlatforms.push((alexa ? ALEXA : 0) | (google ? GOOGLE : 0));
     figures.toSend += 1;
     if (alexa) {
       figures.alexa += 1;
@@ -187,8 +207,8 @@ async function previewAsync(kind) {
     // Not shaped like an account id
     id: crypto.randomBytes(16).toString('base64url'),
     kind,
-    ids,
-    platforms,
+    ids: runIds,
+    platforms: runPlatforms,
     since,
     figures,
     expires: http.now() + options.previewTtlMs,
@@ -269,6 +289,7 @@ async function resumeAsync() {
 
 function begin() {
   stopping = false;
+  looping = true;
   loop = runAndClearAsync().catch((e) => {
     logger.log('error', '[Admin Resend] Run stopped by an error', {
       error: gateway.errorCategory(e),
@@ -289,10 +310,8 @@ function begin() {
 /** What a refused Alexa send means: 'unlinked' or 'failed'. */
 async function alexaEndingAsync(id, last) {
   if (!last) return 'failed';
-  const { outcome, status } = last;
+  const { outcome } = last;
   if (outcome === 'unlinked' || outcome === 'never-enabled') return 'unlinked';
-  // A 401 again after the token was refreshed for the first one
-  if (outcome === 'refused' && status === 401) return 'unlinked';
   // No usable token: unlinked when the app removed the link (Login with
   // Amazon refused the refresh token), failed when the link is kept (the
   // refresh got no answer, or another error)
@@ -409,6 +428,7 @@ async function runAndClearAsync() {
     await runAsync();
   } finally {
     progress = undefined;
+    looping = false;
   }
 }
 
@@ -424,6 +444,7 @@ const whenDone = () => loop || Promise.resolve();
 /** For tests: forget the preview and act as a new process. */
 function resetForTests() {
   preview = undefined;
+  looping = false;
   progress = undefined;
   loop = undefined;
   stopping = false;
