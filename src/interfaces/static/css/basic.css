@@ -278,8 +278,16 @@
    the black line icons are drawn light */
 [data-bs-theme='dark'] img.action,
 [data-bs-theme='dark'] img.octicon,
-[data-bs-theme='dark'] .octicon {
+[data-bs-theme='dark'] .octicon:not(svg) {
   filter: invert(1);
+}
+
+/* Outline grey buttons in dark mode: Bootstrap's grey text on the dark
+   background is below WCAG AA contrast; a lighter grey is not */
+[data-bs-theme='dark'] .btn-outline-secondary {
+  --bs-btn-color: #adb5bd;
+  --bs-btn-border-color: #6c757d;
+  --bs-btn-disabled-color: #8c959f;
 }
 
 /* The Google Translate bar in dark mode: its "Powered by" line and the

@@ -5,3 +5,184 @@ body {
 .navbar {
   margin-bottom: 20px;
 }
+
+/* The header (header.ejs): brand, the site's pages, the language slot, the
+   account or Manage menu. Collapsed below 1200 px
+   (navbar-expand-xl), the width the menu needs with the language list; the menu button stays on the bar */
+.site-nav {
+  --site-nav-gap: 0.25rem;
+}
+.site-nav .navbar-brand {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-right: 1rem;
+}
+.site-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+/* The account and Manage menus' buttons look like the other links */
+.site-nav .btn.nav-link {
+  border: 0;
+  border-radius: 0;
+  padding: var(--bs-nav-link-padding-y) var(--bs-navbar-nav-link-padding-x);
+  font-size: inherit;
+}
+/* The current page: a bar under its link (a left bar in the collapsed menu) */
+.site-nav .nav-link.active {
+  box-shadow: inset 0 -2px 0 var(--bs-navbar-active-color);
+}
+.site-nav .site-nav-external svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.7;
+  margin-left: 0.25rem;
+  vertical-align: -1px;
+}
+.site-nav-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--site-nav-gap);
+  margin-left: auto;
+}
+.site-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-navbar-color);
+}
+.site-nav-icon:hover,
+.site-nav-icon:focus-visible,
+.site-nav-icon[aria-expanded='true'] {
+  color: var(--bs-navbar-hover-color);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.site-nav-icon:focus-visible,
+.site-nav .navbar-toggler:focus-visible {
+  outline: 2px solid var(--bs-navbar-active-color);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.site-nav .navbar-toggler {
+  border: 0;
+  padding: 0.5rem;
+}
+.site-nav .navbar-toggler:focus {
+  box-shadow: none;
+}
+.site-nav-signed-in {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+.site-nav .dropdown-menu .site-nav-signed-in {
+  display: block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Language (Google Translate) */
+.site-translate {
+  display: flex;
+  align-items: center;
+}
+.site-translate:empty {
+  display: none;
+}
+.site-translate .goog-te-gadget {
+  color: var(--bs-navbar-color) !important;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+.site-translate .goog-te-combo {
+  max-width: 11rem;
+  margin: 0 0 2px !important;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--bs-border-radius-sm);
+  border: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  color-scheme: dark;
+}
+@media (max-width: 575.98px) {
+  .site-nav .navbar-brand {
+    font-size: 1rem;
+    margin-right: 0.5rem;
+    /* a very narrow screen shortens the name rather than wrapping the bar */
+    max-width: calc(100% - 6rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-nav-tools {
+    flex-shrink: 0;
+  }
+  .site-nav-icon {
+    width: 2.25rem;
+  }
+  .site-nav .navbar-toggler {
+    padding: 0.375rem;
+  }
+}
+@media (min-width: 1200px) {
+  .site-nav .navbar-collapse {
+    align-items: center;
+  }
+  .site-translate {
+    margin: 0 0.5rem;
+  }
+  .site-nav .navbar-collapse {
+    gap: var(--site-nav-gap);
+  }
+  .site-nav-tools {
+    margin-left: 0.25rem;
+  }
+  .site-nav .site-nav-account .dropdown-toggle svg {
+    margin-right: 0.125rem;
+  }
+}
+@media (max-width: 1199.98px) {
+  .site-nav .navbar-collapse {
+    margin: 0.5rem -0.25rem 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .site-nav .nav-link {
+    display: flex;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--bs-border-radius);
+  }
+  .site-nav .nav-link.active {
+    box-shadow: inset 3px 0 0 var(--bs-navbar-active-color);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+  .site-translate {
+    padding: 0.5rem 0.75rem;
+  }
+  .site-nav-group {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .site-nav-heading {
+    display: block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+  }
+  .site-nav-heading .site-nav-signed-in {
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: normal;
+  }
+}

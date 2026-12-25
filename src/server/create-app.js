@@ -18,6 +18,7 @@ const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
+const octiconSvgs = require('@primer/octicons');
 const { sameAddressCheck } = require('../services/proxy-check');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -191,6 +192,10 @@ function createApp({ sessionStore, cookieSecret }) {
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
   // Available to all views
   app.locals.safeJson = safeJson;
+  // An Octicon drawn inline (it takes the text colour), hidden from screen
+  // readers: the text next to it names it
+  app.locals.icon = (name) =>
+    octiconSvgs[name].toSVG({ 'aria-hidden': 'true', focusable: 'false' });
   // Configure favicon
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging
@@ -297,6 +302,11 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   // Setup site map, based on example here: https://www.npmjs.com/package/sitemap#example-of-using-sitemapjs-with-express
   app.get('/sitemap.xml', sitemapHandler());
+  // The page's path, for the header to mark the current page
+  app.use(function (req, res, next) {
+    res.locals.navPath = req.path;
+    next();
+  });
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
