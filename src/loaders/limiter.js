@@ -37,8 +37,8 @@ module.exports.defaultLimiter = rateLimit({
 const HOUR_MS = 60 * 60 * 1000;
 const ASSISTANT_LIMITS = {
   // Failed authentications from one address in an hour: the old default
-  // limit, which counted every request, so no caller is refused sooner
-  // than before
+  // limit's figure, which counted every request; now only answered failed
+  // authentications count (the account limits apply after authentication)
   failedAuthPerAddress: 100,
   // Google requests for one account in an hour. Google publishes no rate
   // for fulfilment; a QUERY covers all the devices asked about, opening the

@@ -186,6 +186,7 @@
   }
   // How long an answer may take (a dry run reads every active account)
   var TIMEOUT_MS = 60000;
+  var INCOMPLETE = 'the server sent an incomplete answer; reload the page';
   function request(method, url, body) {
     var abort = window.AbortController ? new AbortController() : null;
     var timer = abort
@@ -193,49 +194,56 @@
           abort.abort();
         }, TIMEOUT_MS)
       : null;
-    var done = function () {
-      if (timer) clearTimeout(timer);
-    };
     return fetch(url, {
       method: method,
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
       signal: abort ? abort.signal : undefined,
-    }).then(
-      function (r) {
-        // A session that has ended is sent to the login page
-        if (r.redirected && /\/login/.test(r.url))
-          throw new Error('your session has ended; log in again');
-        return r.json().then(
-          function (data) {
-            done();
-            if (!r.ok)
-              throw new Error((data && data.error) || problem(r.status));
-            if (!data || !data.status) throw new Error(problem(r.status));
-            return data.status;
-          },
-          function () {
-            done();
-            throw new Error(problem(r.status));
-          }
-        );
-      },
-      function (e) {
-        done();
-        throw new Error(
-          e && e.name === 'AbortError'
-            ? 'the server did not answer in time; reload the page to see where things stand'
-            : 'the server could not be reached; check the connection and try again'
-        );
-      }
-    );
+    })
+      .then(
+        function (r) {
+          // A session that has ended is sent to the login page
+          if (r.redirected && /\/login/.test(r.url))
+            throw new Error('your session has ended; log in again');
+          return r.json().then(
+            function (data) {
+              if (!r.ok)
+                throw new Error((data && data.error) || problem(r.status));
+              if (!data || !data.status) throw new Error(INCOMPLETE);
+              return data.status;
+            },
+            function (e) {
+              if (e && e.name === 'AbortError') throw e;
+              throw new Error(r.ok ? INCOMPLETE : problem(r.status));
+            }
+          );
+        },
+        function (e) {
+          if (e && e.name === 'AbortError') throw e;
+          throw new Error(
+            'the server could not be reached; check the connection and try again'
+          );
+        }
+      )
+      .catch(function (e) {
+        if (e && e.name === 'AbortError')
+          throw new Error(
+            'the server did not answer in time; reload the page to see where things stand'
+          );
+        throw e;
+      })
+      .finally(function () {
+        if (timer) clearTimeout(timer);
+      });
   }
   // An action: the button shows it is working at once, and a failure is
   // said plainly
   function act(url, body, button, busyText, failText) {
     busy = true;
     pending = { button: button, label: busyText };
+    version += 1;
+    pollWarning = false;
     message('');
     $('resend-live').textContent = busyText;
     render();
@@ -254,28 +262,45 @@
         render();
       });
   }
-  // Progress reads that fail: said after a few in a row (the run goes on
-  // in the app either way)
+  // Progress reads: one at a time, and an answer is used only if no action
+  // has started since it was asked for. Failures are said after a few in a
+  // row (the run goes on in the app either way).
+  var version = 0;
+  var reading = false;
   var refreshFailures = 0;
+  var pollWarning = false;
   function refresh() {
-    request('GET', '/admin/resend/status').then(
-      function (next) {
-        if (refreshFailures >= 3) message('');
-        refreshFailures = 0;
-        status = next;
-        render();
-      },
-      function (e) {
-        refreshFailures += 1;
-        if (refreshFailures === 3)
-          message(
-            'The progress could not be read: ' +
-              e.message +
-              '. Sending goes on in the app; reload the page to check.',
-            'warning'
-          );
-      }
-    );
+    if (reading) return;
+    reading = true;
+    var asked = version;
+    request('GET', '/admin/resend/status')
+      .then(
+        function (next) {
+          refreshFailures = 0;
+          if (pollWarning) {
+            pollWarning = false;
+            message('');
+          }
+          if (asked !== version || busy) return;
+          status = next;
+          render();
+        },
+        function (e) {
+          refreshFailures += 1;
+          if (refreshFailures === 3 && !busy) {
+            pollWarning = true;
+            message(
+              'The progress could not be read: ' +
+                e.message +
+                '. Sending goes on in the app; reload the page to check.',
+              'warning'
+            );
+          }
+        }
+      )
+      .then(function () {
+        reading = false;
+      });
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');

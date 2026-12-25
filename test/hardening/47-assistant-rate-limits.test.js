@@ -107,6 +107,8 @@ module.exports = async (t, { SRC, fixtures }) => {
       assert.ok(over.headers['ratelimit-limit'], 'says the limit');
       // Another account through the same server is not affected
       assert.equal((await google(app, other, server)).status, 400);
+      // The busy account stays refused from another server too
+      assert.equal((await google(app, busy, newAddress())).status, 429);
     }
   );
 
@@ -226,13 +228,15 @@ module.exports = async (t, { SRC, fixtures }) => {
           require.cache[files[0]] = saved;
         }
       })();
-      const WINDOW_MS = 400;
+      const WINDOW_MS = 600;
       const app = express();
       app.set('trust proxy', 1);
       app.post(
         '/x',
         real.failedAuthLimiter(3, WINDOW_MS),
         (req, res, next) => {
+          if (req.get('Authorization') === 'slow-bad')
+            return setTimeout(() => res.sendStatus(401), 150);
           if (req.get('Authorization') !== 'good') return res.sendStatus(401);
           res.locals.assistantAuthenticated = true;
           next();
@@ -261,7 +265,17 @@ module.exports = async (t, { SRC, fixtures }) => {
           401
         );
       assert.equal((await send('good', '203.0.113.9')).status, 200);
-      // Three failures: the address is refused, even with good credentials, until the window ends
+      // A caller that gives up before its failed authentication is answered
+      // does not count
+      for (let i = 0; i < 4; i++)
+        await send('slow-bad', '203.0.113.11')
+          .timeout(40)
+          .catch(() => {});
+      await new Promise((r) => setTimeout(r, 250));
+      assert.equal((await send('good', '203.0.113.11')).status, 200);
+      // Three failures: the address is refused, even with good credentials,
+      // until the window that the first failure started ends
+      const started = Date.now();
       for (let i = 0; i < 3; i++)
         assert.equal((await send('bad', '203.0.113.10')).status, 401);
       const refused = await send('good', '203.0.113.10');
@@ -270,10 +284,13 @@ module.exports = async (t, { SRC, fixtures }) => {
         Number(refused.headers['retry-after']) >= 1,
         'says when to retry'
       );
-      // Refused requests do not extend the count
+      // Refused requests half way through the window do not extend it
+      await new Promise((r) => setTimeout(r, WINDOW_MS / 2));
       for (let i = 0; i < 5; i++)
         assert.equal((await send('bad', '203.0.113.10')).status, 429);
-      await new Promise((r) => setTimeout(r, WINDOW_MS + 50));
+      await new Promise((r) =>
+        setTimeout(r, started + WINDOW_MS + 60 - Date.now())
+      );
       assert.equal((await send('good', '203.0.113.10')).status, 200);
       // IPv6: one /56 is one address for the count
       for (let i = 0; i < 3; i++)
