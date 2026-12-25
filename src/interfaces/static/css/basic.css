@@ -206,6 +206,13 @@
   width: 1%;
   white-space: nowrap;
 }
+/* Narrow phones: Edit above Delete, so longer words in other languages
+   still fit beside the device names */
+@media (max-width: 420px) {
+  .device-table .device-manage > .d-flex {
+    flex-direction: column;
+  }
+}
 
 /* Edit form: the issues list and the fields it names */
 .device-issues:focus {
