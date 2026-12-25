@@ -60,7 +60,7 @@ function sameAddressCheck({ after = CHECK_AFTER_REQUESTS, warn }) {
             after +
             ' requests all came from one private address, so every visitor shares one rate-limit count. ' +
             "The app is probably seeing a proxy's address rather than the visitors' (an untrusted reverse proxy, " +
-            "or Docker's userland proxy on a published port): see TRUST_PROXY in .env.template"
+            "or Docker's userland proxy on a published port): check the TRUST_PROXY setting"
         );
       }
     }

@@ -2,10 +2,8 @@
 # image), history, tests and documentation
 .env
 .env.*
-!.env.template
 ghomejwt.json
 .ghomejwt*
-!.ghomejwt.example
 node_modules
 .git
 .github
