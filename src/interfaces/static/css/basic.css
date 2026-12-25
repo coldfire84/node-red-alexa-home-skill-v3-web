@@ -2,7 +2,7 @@
   padding: 5px;
   margin: 1px;
   border-style: solid;
-  border-color: black;
+  border-color: var(--bs-border-color, black);
   border: 1px solid;
   border-radius: 5px;
 }
@@ -145,11 +145,23 @@
   /* a name and the chip on two lines stay within a one-line row */
   line-height: 1.25;
 }
+/* The review colours: Bootstrap's warning colours, light and dark */
+:root,
+[data-bs-theme='light'] {
+  --review-accent: #9a6c00;
+  --review-accent-ring: rgba(154, 108, 0, 0.45);
+  --review-hover-bg: #ffe69c;
+}
+[data-bs-theme='dark'] {
+  --review-accent: #ffc107;
+  --review-accent-ring: rgba(255, 193, 7, 0.45);
+  --review-hover-bg: #4d3a02;
+}
 .device-review {
   /* a button styled as a Bootstrap badge, on the name's line */
-  border: 1px solid #9a6c00;
-  background-color: #fff3cd;
-  color: #664d03;
+  border: 1px solid var(--review-accent);
+  background-color: var(--bs-warning-bg-subtle, #fff3cd);
+  color: var(--bs-warning-text-emphasis, #664d03);
   font-weight: 600;
   white-space: nowrap;
   line-height: 1.1;
@@ -159,10 +171,10 @@
   cursor: pointer;
 }
 .device-review:hover {
-  background-color: #ffe69c;
+  background-color: var(--review-hover-bg);
 }
 .device-review:focus-visible {
-  outline: 2px solid #664d03;
+  outline: 2px solid var(--bs-warning-text-emphasis, #664d03);
   outline-offset: 2px;
 }
 .device-table .device-manage {
@@ -172,7 +184,7 @@
 
 /* Edit form: the issues list and the fields it names */
 .device-issues:focus {
-  outline: 2px solid #664d03;
+  outline: 2px solid var(--bs-warning-text-emphasis, #664d03);
   outline-offset: 2px;
   border-radius: 0.375rem;
 }
@@ -206,21 +218,21 @@
 }
 .form-control.needs-review,
 .form-check-input.needs-review {
-  border-color: #9a6c00;
+  border-color: var(--review-accent);
 }
 .form-control.needs-review {
-  box-shadow: inset 3px 0 0 #9a6c00;
+  box-shadow: inset 3px 0 0 var(--review-accent);
 }
 /* Keep a visible focus ring on fields marked for review */
 .form-control.needs-review:focus {
-  border-color: #9a6c00;
+  border-color: var(--review-accent);
   box-shadow:
-    inset 3px 0 0 #9a6c00,
-    0 0 0 0.25rem rgba(154, 108, 0, 0.45);
+    inset 3px 0 0 var(--review-accent),
+    0 0 0 0.25rem var(--review-accent-ring);
 }
 .form-check-input.needs-review:focus {
-  border-color: #9a6c00;
-  box-shadow: 0 0 0 0.25rem rgba(154, 108, 0, 0.45);
+  border-color: var(--review-accent);
+  box-shadow: 0 0 0 0.25rem var(--review-accent-ring);
 }
 @media (forced-colors: active) {
   .form-control.needs-review:focus,
@@ -230,23 +242,31 @@
   }
 }
 .device-review-text {
-  color: #664d03;
+  color: var(--bs-warning-text-emphasis, #664d03);
 }
 /* The form's columns are justified (device-modal.ejs); messages are not */
 #form-device [id$='-feedback'] {
   text-align: left;
 }
 
-.darkmode--activated .modal-content {
-  background-color: #dedad6 !important;
+/* Dark mode (data-bs-theme, set from the device's setting in header.ejs):
+   the black line icons are drawn light */
+[data-bs-theme='dark'] img.action,
+[data-bs-theme='dark'] img.octicon,
+[data-bs-theme='dark'] .octicon {
+  filter: invert(1);
 }
 
-.darkmode--activated .octicon {
-  filter: invert(100%);
+/* The Google Translate bar in dark mode: its "Powered by" line and the
+   language list in the page's colours */
+[data-bs-theme='dark'] .goog-te-gadget {
+  color: var(--bs-secondary-color) !important;
 }
-
-.darkmode--activated .action {
-  filter: invert(100%);
+[data-bs-theme='dark'] .goog-te-combo {
+  color-scheme: dark;
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
 }
 
 /* Admin: resend device lists */

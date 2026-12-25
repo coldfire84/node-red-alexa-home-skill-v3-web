@@ -275,12 +275,6 @@ function createApp({ sessionStore, cookieSecret }) {
     // jQuery 4 exports only its entry points; they are in the same dist folder
     express.static(path.dirname(require.resolve('jquery')))
   );
-  app.use(
-    '/static/vendor/darkmode-js',
-    express.static(
-      path.dirname(require.resolve('darkmode-js/lib/darkmode-js.min.js'))
-    )
-  );
   // robots.txt: the same text the express-robots-txt package served
   const robotsTxt = [
     'User-agent: *',
