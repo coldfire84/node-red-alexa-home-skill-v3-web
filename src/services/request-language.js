@@ -119,6 +119,8 @@ function applyLanguage(req, res, only) {
 // language); every other page is personal or part of a sign-in or linking
 // flow
 const PUBLIC_PAGES = ['/', '/about', '/docs', '/privacy', '/tos'];
+// The help pages read the same for everyone signed out too
+const PUBLIC_PREFIX = '/help';
 
 /**
  * Cache-Control for a page in the visitor's language. Public pages, signed
@@ -128,7 +130,8 @@ const PUBLIC_PAGES = ['/', '/about', '/docs', '/privacy', '/tos'];
 function cacheControl(req) {
   const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
   const reading = req.method === 'GET' || req.method === 'HEAD';
-  return reading && !req.user && PUBLIC_PAGES.includes(path) ? 'private, no-cache' : 'private, no-store';
+  const isPublic = PUBLIC_PAGES.includes(path) || path === PUBLIC_PREFIX || path.startsWith(PUBLIC_PREFIX + '/');
+  return reading && !req.user && isPublic ? 'private, no-cache' : 'private, no-store';
 }
 
 /** Middleware; paths in serverPaths stay in English. */

@@ -1,0 +1,69 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Articles by "section/slug", in the page's language
+  var bySlug = {};
+  helpSections.forEach(function (s) { s.articles.forEach(function (a) { bySlug[s.id + '/' + a.slug] = a; }); });
+  var badge = function (a) { return a.fallback ? ' <span class="help-en" lang="en" title="' + t('help.englishBadgeLabel') + '">EN</span><span class="visually-hidden"> (' + t('help.englishBadgeLabel') + ')</span>' : ''; };
+  var ways = [
+    { id: 'firstTime', icon: 'rocket', tone: 'blue', links: ['start/how-it-works', 'start/account', 'start/first-device', 'start/install-nodes', 'start/connect-alexa', 'start/connect-google', 'start/first-flow'] },
+    { id: 'devices', icon: 'plus-circle', tone: 'green', links: ['devices/types', 'recipes/lights', 'state/report-state', 'devices/needs-review', 'devices/naming'] },
+    { id: 'problem', icon: 'tools', tone: 'amber', links: ['troubleshoot/not-responding', 'troubleshoot/missing-device', 'troubleshoot/wrong-state', 'troubleshoot/linking-fails', 'troubleshoot/limits'] }
+  ];
+%>
+<div class="container-xxl help help-home">
+  <header class="help-hero">
+    <p class="help-eyebrow"><%= t('help.title') %></p>
+    <h1><%= t('help.home.heading') %></h1>
+    <p class="help-lead"><%= t('help.intro') %></p>
+    <%- include('../fragments/help-search-box', { searchId: 'help-q-home', large: true }) %>
+  </header>
+
+  <% if (locals.setup) { %>
+  <section class="help-setup" aria-labelledby="help-setup-heading">
+    <h2 id="help-setup-heading" class="help-setup-heading"><%= t('help.setup.heading') %></h2>
+    <ul class="help-setup-list">
+      <li class="<%= setup.verified ? 'done' : (setup.next === 'verify' ? 'next' : '') %>"><a href="<%= setup.verified ? '/help/start/account' : '/verify-resend' %>"><%- icon(setup.verified ? 'check-circle-fill' : 'arrow-right') %><span><%= setup.verified ? t('help.setup.verified') : t('help.setup.notVerified') %></span></a></li>
+      <li class="<%= setup.devices ? 'done' : (setup.next === 'device' ? 'next' : '') %>"><a href="/devices"><%- icon(setup.devices ? 'check-circle-fill' : 'arrow-right') %><span><%= setup.devices ? t('help.setup.devices', { count: setup.devices }) : t('help.setup.noDevices') %></span></a></li>
+      <li class="<%= setup.alexa ? 'done' : (setup.next === 'link' ? 'next' : '') %>"><a href="/help/start/connect-alexa"><%- icon(setup.alexa ? 'check-circle-fill' : 'arrow-right') %><span><%= setup.alexa ? t('help.setup.alexa') : t('help.setup.connectAlexa') %></span></a></li>
+      <li class="<%= setup.google ? 'done' : (setup.next === 'link' && !setup.alexa ? 'next' : '') %>"><a href="/help/start/connect-google"><%- icon(setup.google ? 'check-circle-fill' : 'arrow-right') %><span><%= setup.google ? t('help.setup.google') : t('help.setup.connectGoogle') %></span></a></li>
+      <% if (setup.review) { %>
+      <li class="warn<%= setup.next === 'review' ? ' next' : '' %>"><a href="/help/devices/needs-review"><%- icon('alert') %><span><%= t('help.setup.review', { count: setup.review }) %></span></a></li>
+      <% } %>
+    </ul>
+  </section>
+  <% } %>
+
+  <section class="help-ways" aria-label="<%= t('help.home.waysLabel') %>">
+    <% ways.forEach(function (w) { %>
+    <div class="help-way help-way-<%= w.tone %>">
+      <span class="help-way-icon"><%- icon(w.icon) %></span>
+      <h2 class="help-way-title"><%= t('help.home.' + w.id + '.title') %></h2>
+      <p class="help-way-text"><%= t('help.home.' + w.id + '.text') %></p>
+      <ul class="help-way-links">
+        <% w.links.forEach(function (key) { var a = bySlug[key]; if (!a) return; %>
+        <li><a href="<%= a.url %>"><% if (w.id === 'firstTime' && a.step) { %><span class="help-step-num" aria-hidden="true"><%= a.step %></span><% } %><span><%= a.title %></span><%- badge(a) %></a></li>
+        <% }) %>
+      </ul>
+    </div>
+    <% }) %>
+  </section>
+
+  <section class="help-topics" aria-labelledby="help-topics-heading">
+    <h2 id="help-topics-heading"><%= t('help.home.allTopics') %></h2>
+    <div class="help-topics-grid">
+      <% helpSections.forEach(function (s) { %>
+      <div class="help-topic">
+        <h3><a href="/help/<%= s.id %>"><%- icon(s.icon) %><span><%= t('help.sections.' + s.id + '.title') %></span></a><% if (s.id === 'start') { %> <span class="help-pill"><%= t('help.allLanguages') %></span><% } %></h3>
+        <ul>
+          <% s.articles.forEach(function (a) { %><li><a href="<%= a.url %>"><%= a.title %></a><%- badge(a) %></li><% }) %>
+        </ul>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <p class="help-home-foot"><%= t('help.home.languages', { number: languageCount }) %></p>
+</div>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

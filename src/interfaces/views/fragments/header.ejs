@@ -51,14 +51,12 @@
   </script>
   <!-- Bootstrap -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Docs TOC Sidebar CSS -->
-  <% if (locals.docs) {%>
-    <link rel="stylesheet" href="https://cdn.rawgit.com/afeld/bootstrap-toc/v1.0.1/dist/bootstrap-toc.min.css" />
-  <% } %>
   <!-- Site-specific Code -->
   <link href="/static/css/navbar.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/basic.css">
   <link rel="stylesheet" href="/static/css/countrySelect.css">
+  <% if (locals.help) { %><link rel="stylesheet" href="/static/css/help.css"><% } %>
+  <% if (locals.home) { %><link rel="stylesheet" href="/static/css/landing.css"><% } %>
   <!-- Octicons Code -->
   <link rel="stylesheet" href="/static/octicons/build.css">
   <!-- Call JQuery as used in forms too early to be in footer-->
@@ -73,11 +71,7 @@
 
 </head>
 
-<% if (locals.docs) {%>
-<body data-spy="scroll" data-target="#toc">
-<% } else { %>
-<body>
-<% } %>
+<body<%- locals.home ? ' class="page-home"' : '' %>>
   <%
     // The page's path (create-app.js) marks the current page in the menu
     var here = locals.navPath || '';
@@ -91,8 +85,6 @@
     var themeChoices = [['system', t('theme.system'), 'device-desktop'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
     var accountLinks = [['/devices', t('nav.myDevices')], ['/my-account', t('nav.myAccount')]];
-    // The documentation is in English
-    var englishPage = locale === 'en';
   %>
   <nav class="navbar navbar-expand-xl bg-dark site-nav" data-bs-theme="dark" aria-label="<%= t('nav.main') %>">
     <div class="container-xxl">
@@ -121,7 +113,7 @@
       <div class="collapse navbar-collapse" id="navbar">
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a <%- here === '/' ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"' %> href="/"><%= t('nav.home') %></a></li>
-          <li class="nav-item"><a class="nav-link" href="https://docs.cb-net.co.uk" target="_blank" rel="noopener"<%- englishPage ? '' : ' hreflang="en"' %>><%= t('nav.documentation') %><% if (!englishPage) { %><span class="site-nav-lang" aria-hidden="true">EN</span><span class="visually-hidden"> (<%= t('nav.inEnglish') %>)</span><% } %><span class="site-nav-external"><%- icon('link-external') %></span><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></li>
+          <li class="nav-item"><a <%- current('/help', 'nav-link') %> href="/help"><%= t('nav.help') %></a></li>
           <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about"><%= t('nav.about') %></a></li>
           <li class="nav-item"><a <%- current('/privacy', 'nav-link') %> href="/privacy"><%= t('nav.privacy') %></a></li>
         </ul>

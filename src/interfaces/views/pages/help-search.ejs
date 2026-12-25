@@ -1,0 +1,32 @@
+<%- include('../fragments/header'); -%>
+<div class="container-xxl help">
+  <div class="help-layout help-layout-wide">
+    <aside class="help-sidebar">
+      <%- include('../fragments/help-sidebar') %>
+    </aside>
+    <main class="help-main" id="help-article" tabindex="-1">
+      <nav aria-label="<%= t('help.nav.breadcrumb') %>">
+        <ol class="breadcrumb help-breadcrumb">
+          <li class="breadcrumb-item"><a href="/help"><%= t('help.title') %></a></li>
+        </ol>
+      </nav>
+      <h1><%= t('help.search.title') %></h1>
+      <%- include('../fragments/help-search-box', { searchId: 'help-q-page', large: true }) %>
+      <% if (q) { %>
+      <p class="help-search-count" role="status"><%= results.length ? t('help.search.resultCount', { count: results.length }) : t('help.search.none', { q: q }) %></p>
+      <ol class="help-results">
+        <% results.forEach(function (r) { %>
+        <li>
+          <a href="<%= r.entry.u %>" class="help-result-title"><%= r.entry.t %></a><% if (r.entry.l === 'en' && locale !== 'en') { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><% } %>
+          <span class="help-result-section"><%= r.entry.c %></span>
+          <p class="help-result-snippet"<%- r.entry.l !== locale ? ' lang="' + r.entry.l + '"' : '' %>><%= r.snippet %></p>
+        </li>
+        <% }) %>
+      </ol>
+      <% } %>
+    </main>
+  </div>
+</div>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

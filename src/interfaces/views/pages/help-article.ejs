@@ -1,0 +1,67 @@
+<%- include('../fragments/header'); -%>
+<%
+  var langName = function (code) { var l = languages.filter(function (x) { return x.code === code; })[0]; return l ? l.name : code; };
+%>
+<a class="visually-hidden-focusable help-skip" href="#help-article"><%= t('help.skip') %></a>
+<div class="container-xxl help">
+  <div class="help-layout">
+    <aside class="help-sidebar">
+      <%- include('../fragments/help-search-box', { searchId: 'help-q' }) %>
+      <%- include('../fragments/help-sidebar') %>
+    </aside>
+    <main class="help-main" id="help-article" tabindex="-1">
+      <nav aria-label="<%= t('help.nav.breadcrumb') %>">
+        <ol class="breadcrumb help-breadcrumb">
+          <li class="breadcrumb-item"><a href="/help"><%= t('help.title') %></a></li>
+          <li class="breadcrumb-item"><a href="/help/<%= section.id %>"><%= t('help.sections.' + section.id + '.title') %></a></li>
+          <% if (article.step) { %><li class="breadcrumb-item active" aria-current="page"><%= t('help.nav.step', { number: article.step }) %></li><% } %>
+        </ol>
+      </nav>
+      <article class="help-article"<%- article.lang !== locale ? ' lang="' + (article.lang === 'en' ? 'en' : article.lang) + '"' : '' %>>
+        <header class="help-article-head">
+          <h1><%= article.title %></h1>
+          <% if (article.summary) { %><p class="help-lead"><%= article.summary %></p><% } %>
+        </header>
+        <% if (fallback) { %>
+        <div class="help-notice" lang="<%= htmlLang %>" role="note">
+          <%- icon('globe') %>
+          <p><%= t('help.inEnglish') %> <a href="/help/start"><%= t('help.sections.start.title') %></a></p>
+        </div>
+        <% } else if (outdated) { %>
+        <div class="help-notice" lang="<%= htmlLang %>" role="note">
+          <%- icon('history') %>
+          <p><%= t('help.outdated') %> <a href="<%= article.url %>?lang=en" hreflang="en"><%= t('help.readEnglish') %></a></p>
+        </div>
+        <% } %>
+        <div class="help-body">
+          <% parts.forEach(function (p) { %><% if (p.flow) { %><%- include('../fragments/help-flow', { flow: p.flow }) %><% } else { %><%- p.html %><% } %><% }) %>
+        </div>
+      </article>
+      <% if (related.length) { %>
+      <section class="help-related" aria-labelledby="help-related-heading">
+        <h2 id="help-related-heading" class="h6"><%= t('help.nav.related') %></h2>
+        <ul>
+          <% related.forEach(function (r) { %><li><a href="<%= r.url %>"><%= r.title %></a></li><% }) %>
+        </ul>
+      </section>
+      <% } %>
+      <nav class="help-pager" aria-label="<%= t('help.nav.pager') %>">
+        <% if (previous) { %><a class="btn btn-outline-secondary help-pager-prev" href="<%= previous.url %>" rel="prev"><%- icon('arrow-left') %><span><span class="visually-hidden"><%= t('help.nav.previous') %>: </span><%= previous.title %></span></a><% } else { %><span></span><% } %>
+        <% if (next) { %><a class="btn btn-primary help-pager-next" href="<%= next.url %>" rel="next"><span><span class="visually-hidden"><%= t('help.nav.next') %>: </span><%= next.title %></span><%- icon('arrow-right') %></a><% } %>
+      </nav>
+    </main>
+    <aside class="help-toc" aria-labelledby="help-toc-heading">
+      <% if (article.toc.length > 1) { %>
+      <p class="help-toc-heading" id="help-toc-heading"><%= t('help.nav.onThisPage') %></p>
+      <ul class="help-toc-list">
+        <% article.toc.forEach(function (h) { %><li><a href="#<%= h.id %>"><%= h.text %></a></li><% }) %>
+      </ul>
+      <% } %>
+      <p class="help-toc-lang"><%- icon('globe') %><span><%= fallback ? t('help.englishOnly') : t('help.inYourLanguage') %></span></p>
+      <button type="button" class="btn btn-link btn-sm help-print" data-help-print hidden><%- icon('file') %><span><%= t('help.print') %></span></button>
+    </aside>
+  </div>
+</div>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

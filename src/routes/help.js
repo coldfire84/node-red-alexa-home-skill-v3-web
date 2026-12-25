@@ -1,0 +1,232 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Help (/help): articles from src/content/help (services/help.js) in the
+// site's layout, language and theme. Public pages; a signed-in person also
+// sees their own username and device names in the examples, and flows set
+// up for their devices (rendered for that request only, escaped, never
+// cached or indexed).
+///////////////////////////////////////////////////////////////////////////
+const express = require('express');
+const router = express.Router();
+const help = require('../services/help');
+const { picture } = require('../services/flow-picture');
+const helpSearch = require('../interfaces/static/js/help-search');
+const Devices = require('../models/devices');
+const { problems } = require('../services/device-rules');
+const { pageLanguage } = require('../services/request-language');
+const { LANGUAGES } = require('../services/i18n');
+const logger = require('../loaders/logger');
+const defaultLimiter = require('../loaders/limiter').defaultLimiter;
+
+const MAX_QUERY = 200;
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
+const ALEXA_NODES = new Set(['alexa-smart-home-v3', 'alexa-smart-home-v3-state']);
+
+// The signed-in person's devices whose names Alexa and Google accept as
+// they are (no review issue on the name), by name
+async function ownDevices(req) {
+  if (!req.user) return [];
+  try {
+    const devices = await Devices.find({ username: req.user.username })
+      .select('endpointId friendlyName capabilities displayCategories description reportState attributes cookie')
+      .lean();
+    return devices
+      .filter((d) => d.friendlyName && !problems(d).some((p) => p.field === 'friendlyName'))
+      .sort((a, b) => String(a.friendlyName).localeCompare(String(b.friendlyName)));
+  } catch (e) {
+    logger.log('warn', '[Help] Could not read devices for examples: ' + e.name);
+    return [];
+  }
+}
+
+// Devices with one of the interfaces a flow is for (all, when it names none)
+function matching(devices, match) {
+  if (!match || !match.length) return devices;
+  return devices.filter((d) => (d.capabilities || []).some((c) => match.includes(c)));
+}
+
+// A flow's nodes with the device filled in (a copy)
+function withDevice(nodes, device) {
+  return nodes.map((n) => {
+    if (!device || !ALEXA_NODES.has(n.type)) return n;
+    return Object.assign({}, n, { device: String(device.endpointId), name: n.type === 'alexa-smart-home-v3-state' ? device.friendlyName + ' (state)' : device.friendlyName });
+  });
+}
+
+function flowView(id, devices, t) {
+  const flow = help.flow(id);
+  if (!flow) return undefined;
+  const choices = flow.personal ? matching(devices, flow.match) : [];
+  const selected = choices[0];
+  return {
+    id,
+    name: flow.name,
+    file: id + '.json',
+    picture: picture(withDevice(flow.nodes, selected), { id, title: t('help.flow.pictureTitle', { name: flow.name }) }),
+    json: JSON.stringify(withDevice(flow.nodes, selected), null, 2),
+    template: JSON.stringify(flow.nodes),
+    devices: choices.map((d) => ({ id: String(d.endpointId), name: d.friendlyName })),
+    selected: selected ? String(selected.endpointId) : '',
+    personal: flow.personal,
+  };
+}
+
+// The article's HTML with personal text filled in, split around its flows
+function parts(article, user, device, flows) {
+  let html = article.html.replace(
+    /<span class="help-you" data-you="username"><\/span>/g,
+    user ? '<strong class="help-you" translate="no">' + escapeHtml(user.username) + '</strong>' : ''
+  );
+  if (device) {
+    html = html.replace(
+      /<span class="help-you" data-you="device">[^<]*<\/span>/g,
+      '<span class="help-you" translate="no">' + escapeHtml(device.friendlyName) + '</span>'
+    );
+  }
+  const out = [];
+  const re = /<div class="help-flow" data-flow="([a-z0-9-]+)"><\/div>/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(html))) {
+    out.push({ html: html.slice(last, m.index) });
+    if (flows[m[1]]) out.push({ flow: flows[m[1]] });
+    last = re.lastIndex;
+  }
+  out.push({ html: html.slice(last) });
+  return out;
+}
+
+function render(req, res, view, data) {
+  const brand = process.env.BRAND;
+  res.render(
+    view,
+    Object.assign(
+      {
+        user: req.user,
+        brand,
+        help: true,
+        helpSections: help.sections(res.locals.locale),
+        languageCount: LANGUAGES.length,
+      },
+      data,
+      { title: (data.title ? data.title + ' | ' : '') + req.t('help.title') + ' | ' + brand }
+    )
+  );
+}
+
+// What the signed-in person has set up, for the help home page
+async function setup(req, devices) {
+  if (!req.user) return undefined;
+  let all = [];
+  try {
+    all = await Devices.find({ username: req.user.username }).lean();
+  } catch (e) {
+    all = devices;
+  }
+  const services = req.user.activeServices || [];
+  const state = {
+    verified: req.user.isVerified === true,
+    devices: all.length,
+    review: all.filter((d) => problems(d).length > 0).length,
+    alexa: services.includes('Amazon'),
+    google: services.includes('Google'),
+  };
+  // The first thing still to do
+  if (!state.verified) state.next = 'verify';
+  else if (!state.devices) state.next = 'device';
+  else if (!state.alexa && !state.google) state.next = 'link';
+  else if (state.review) state.next = 'review';
+  return state;
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Help home
+///////////////////////////////////////////////////////////////////////////
+router.get('/', defaultLimiter, async (req, res) => {
+  const devices = await ownDevices(req);
+  render(req, res, 'pages/help-home', {
+    title: '',
+    setup: await setup(req, devices),
+  });
+});
+
+///////////////////////////////////////////////////////////////////////////
+// Search: results without JavaScript, and the index for as-you-type results
+///////////////////////////////////////////////////////////////////////////
+router.get('/search', defaultLimiter, (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.slice(0, MAX_QUERY) : '';
+  const results = q ? helpSearch.search(help.searchIndex(res.locals.locale), q, 30) : [];
+  render(req, res, 'pages/help-search', {
+    title: req.t('help.search.title'),
+    q,
+    results,
+  });
+});
+
+router.get('/search-index.json', defaultLimiter, (req, res) => {
+  res.json(help.searchIndex(res.locals.locale));
+});
+
+///////////////////////////////////////////////////////////////////////////
+// A flow as a file to import (set up for one of the person's devices when
+// signed in and ?device= names one of theirs)
+///////////////////////////////////////////////////////////////////////////
+router.get('/flows/:file', defaultLimiter, async (req, res, next) => {
+  const m = /^([a-z0-9-]+)\.json$/.exec(req.params.file);
+  const flow = m && help.flow(m[1]);
+  if (!flow) return next();
+  const devices = flow.personal ? matching(await ownDevices(req), flow.match) : [];
+  const device = devices.find((d) => String(d.endpointId) === String(req.query.device)) || devices[0];
+  res.attachment(m[1] + '.json');
+  res.type('application/json').send(JSON.stringify(withDevice(flow.nodes, device), null, 2) + '\n');
+});
+
+///////////////////////////////////////////////////////////////////////////
+// A section: its articles
+///////////////////////////////////////////////////////////////////////////
+router.get('/:section', defaultLimiter, (req, res, next) => {
+  const section = help.sections(res.locals.locale).find((s) => s.id === req.params.section);
+  if (!section || !section.articles.length) return next();
+  render(req, res, 'pages/help-section', {
+    title: req.t('help.sections.' + section.id + '.title'),
+    section,
+  });
+});
+
+///////////////////////////////////////////////////////////////////////////
+// An article (?lang=en: the English version, as for the policies)
+///////////////////////////////////////////////////////////////////////////
+router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
+  pageLanguage(req, res);
+  const found = help.article(res.locals.locale, req.params.section, req.params.slug);
+  if (!found) return next();
+  const { article, english, fallback } = found;
+  const devices = await ownDevices(req);
+  const flows = {};
+  for (const id of article.flows) flows[id] = flowView(id, devices, req.t);
+  // The device named in examples: one the article's first flow is for
+  const firstFlow = article.flows.length ? help.flow(article.flows[0]) : undefined;
+  const device = firstFlow && !firstFlow.personal ? undefined : matching(devices, firstFlow && firstFlow.match)[0];
+  const section = help.sections(res.locals.locale).find((s) => s.id === article.section);
+  const index = section.articles.findIndex((a) => a.slug === article.slug);
+  const related = article.related
+    .map((key) => key.split('/'))
+    .map(([s, slug]) => help.article(res.locals.locale, s, slug))
+    .filter(Boolean)
+    .map((r) => Object.assign({}, r.article, { fallback: r.fallback }));
+  render(req, res, 'pages/help-article', {
+    title: article.title,
+    article,
+    fallback,
+    // A translation made from an older English text
+    outdated: article.lang !== english.lang && (article.source || 0) < (english.revision || 1),
+    section,
+    parts: parts(article, req.user, device, flows),
+    previous: section.articles[index - 1],
+    next: section.articles[index + 1],
+    related,
+  });
+});
+
+module.exports = router;

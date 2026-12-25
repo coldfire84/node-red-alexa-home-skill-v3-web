@@ -18,6 +18,7 @@ const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
+const help = require('../services/help');
 const octiconSvgs = require('@primer/octicons');
 const { sameAddressCheck } = require('../services/proxy-check');
 const {
@@ -29,10 +30,8 @@ const {
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 
-// Third-party origins the pages load scripts, styles, fonts and images from
-// (Bootstrap is served by the app, so sign-in and account linking pages load
-// nothing from other sites)
-const CDN_ORIGINS = ['https://cdn.rawgit.com'];
+// The pages load scripts, styles, fonts and images from this site only
+// (Bootstrap is served by the app, and the help has no third-party script)
 
 // Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
 const API_PATHS = ['/api', '/auth/exchange'];
@@ -106,10 +105,10 @@ function headers() {
       reportOnly: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
-        styleSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:'],
-        fontSrc: ["'self'", 'data:'].concat(CDN_ORIGINS),
+        fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         frameSrc: ["'self'"],
         objectSrc: ["'none'"],
@@ -144,7 +143,14 @@ function sitemapHandler() {
       const pipeline = smStream.pipe(createGzip());
       smStream.write({ url: '/', changefreq: 'weekly', priority: 0.5 });
       smStream.write({ url: '/about/', changefreq: 'weekly', priority: 0.5 });
-      smStream.write({ url: '/docs', changefreq: 'weekly', priority: 0.5 });
+      // The help: its home, sections and articles
+      smStream.write({ url: '/help', changefreq: 'weekly', priority: 0.6 });
+      for (const section of help.sections('en')) {
+        smStream.write({ url: '/help/' + section.id, changefreq: 'weekly', priority: 0.5 });
+        for (const article of section.articles) {
+          smStream.write({ url: article.url, changefreq: 'monthly', priority: 0.5 });
+        }
+      }
       smStream.write({ url: '/login/', changefreq: 'monthly', priority: 0.3 });
       smStream.write({
         url: '/new-user/',
@@ -316,6 +322,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use('/admin', englishOnly(), require('../routes/admin')); // Admin Interface (English)
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
   app.use('/language', require('../routes/language')); // Language menus
+  app.use('/help', require('../routes/help')); // Help articles
   app.use('/api/ghome', require('../routes/ghome')); // Google Home API
   app.use('/api/v1', require('../routes/alexa')); // Alexa API
   app.use('/', require('../routes/default'));

@@ -1,0 +1,36 @@
+<%- include('../fragments/header'); -%>
+<div class="container-xxl help">
+  <div class="help-layout help-layout-wide">
+    <aside class="help-sidebar">
+      <%- include('../fragments/help-search-box', { searchId: 'help-q' }) %>
+      <%- include('../fragments/help-sidebar') %>
+    </aside>
+    <main class="help-main" id="help-article" tabindex="-1">
+      <nav aria-label="<%= t('help.nav.breadcrumb') %>">
+        <ol class="breadcrumb help-breadcrumb">
+          <li class="breadcrumb-item"><a href="/help"><%= t('help.title') %></a></li>
+        </ol>
+      </nav>
+      <header class="help-article-head">
+        <h1><span class="help-section-icon"><%- icon(section.icon) %></span><%= t('help.sections.' + section.id + '.title') %></h1>
+        <p class="help-lead"><%= t('help.sections.' + section.id + '.summary') %></p>
+      </header>
+      <ol class="help-cards<%= section.id === 'start' ? ' help-cards-steps' : '' %>">
+        <% section.articles.forEach(function (a, i) { %>
+        <li class="help-card">
+          <a href="<%= a.url %>" class="help-card-link">
+            <% if (section.id === 'start') { %><span class="help-step-num" aria-hidden="true"><%= a.step || (i + 1) %></span><% } %>
+            <span class="help-card-text">
+              <span class="help-card-title"><%= a.title %><% if (a.fallback) { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><span class="visually-hidden"> (<%= t('help.englishBadgeLabel') %>)</span><% } %></span>
+              <span class="help-card-summary"<%- a.lang !== locale && a.fallback ? ' lang="en"' : '' %>><%= a.summary %></span>
+            </span>
+          </a>
+        </li>
+        <% }) %>
+      </ol>
+    </main>
+  </div>
+</div>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

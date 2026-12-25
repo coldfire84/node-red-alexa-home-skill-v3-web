@@ -109,10 +109,12 @@ module.exports = async (t, { app, fixtures }) => {
       ),
       ['/']
     );
-    // The documentation opens in a new tab, and says so
-    assert.match(
-      html,
-      /href="https:\/\/docs\.cb-net\.co\.uk" target="_blank" rel="noopener">Documentation.*\(opens in a new tab\)/
+    // Help is a page of this site, marked when open
+    assert.match(html, /<a class="nav-link" href="\/help">Help<\/a>/);
+    const help = await page(request(app), '/help/start/first-device');
+    assert.deepEqual(
+      [...help.matchAll(/aria-current="page" href="([^"]+)"/g)].map((m) => m[1]),
+      ['/help']
     );
   });
 

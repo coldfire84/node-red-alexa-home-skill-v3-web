@@ -12,11 +12,10 @@ module.exports = async (t, { app }) => {
       assert.match(res.text, /Test Brand/);
     });
   }
-  await t.test('GET /docs redirects to the documentation site', async () => {
+  await t.test('GET /docs moves to the help pages', async () => {
     const res = await request(app).get('/docs');
-    // The route asks for 301 but res.redirect() sends 302; recorded as-is
-    assert.equal(res.status, 302);
-    assert.equal(res.headers.location, 'https://docs.cb-net.co.uk');
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.location, '/help');
   });
   await t.test('GET /robots.txt and /sitemap.xml are served', async () => {
     assert.equal((await request(app).get('/robots.txt')).status, 200);

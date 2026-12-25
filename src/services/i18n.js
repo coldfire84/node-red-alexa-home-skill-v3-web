@@ -264,7 +264,7 @@ function translator(locale) {
 }
 
 // Message groups the browser's scripts use (static/js/site-text.js)
-const CLIENT_GROUPS = ['client', 'rules', 'rulesHint', 'fields', 'theme'];
+const CLIENT_GROUPS = ['client', 'rules', 'rulesHint', 'fields', 'theme', 'helpClient'];
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 function merge(base, over) {
   const out = Object.assign({}, base);
