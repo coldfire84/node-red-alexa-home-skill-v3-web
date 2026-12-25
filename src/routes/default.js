@@ -20,7 +20,11 @@ var passport = require('passport');
 var countries = require('countries-api');
 var logger = require('../loaders/logger');
 const { translator, supported } = require('../services/i18n');
-const { COOKIE, cookieOptions } = require('../services/request-language');
+const {
+  COOKIE,
+  cookieOptions,
+  pageLanguage,
+} = require('../services/request-language');
 const {
   publicAccount,
   isLocalPath,
@@ -130,6 +134,8 @@ router.get('/about', defaultLimiter, async (req, res) => {
 // Privacy
 ///////////////////////////////////////////////////////////////////////////
 router.get('/privacy', defaultLimiter, async (req, res) => {
+  // ?lang=en: the English version, which prevails over the translations
+  pageLanguage(req, res);
   // sendPageView(req.path, 'Privacy', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/privacy");
   res.render('pages/privacy', {
@@ -144,6 +150,7 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
 // TOS
 ///////////////////////////////////////////////////////////////////////////
 router.get('/tos', defaultLimiter, async (req, res) => {
+  pageLanguage(req, res);
   // sendPageView(req.path, 'Terms of Service', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/tos");
   res.render('pages/tos', {

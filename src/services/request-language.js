@@ -99,6 +99,15 @@ function requestLanguage({ serverPaths = [] } = {}) {
  * Middleware for pages kept in English (the admin pages): the whole page,
  * header included, is English, so its lang attribute is right.
  */
+/**
+ * Show this response in the language named by ?lang= (the policies link to
+ * their English version this way); the choice in the menus is not changed.
+ */
+function pageLanguage(req, res) {
+  const code = i18n.supported(req.query.lang);
+  if (code) applyLanguage(req, res, code);
+}
+
 function englishOnly() {
   const text = i18n.translator(i18n.FALLBACK);
   return function (req, res, next) {
@@ -124,5 +133,6 @@ module.exports = {
   cookieOptions,
   applyLanguage,
   requestLanguage,
+  pageLanguage,
   englishOnly,
 };
