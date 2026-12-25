@@ -46,13 +46,13 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     }
   });
 
-  await t.test('a request error (bad JSON) keeps its 400 and short message', async () => {
+  await t.test('a request error (bad JSON) keeps its 400, with the standard text only', async () => {
     const res = await request(app)
       .post('/api/v1/command2')
       .set('Content-Type', 'application/json')
       .send('{"broken":');
     assert.equal(res.status, 400);
-    assert.doesNotMatch(res.text, /\bat .*\.js:\d+/, 'no stack');
+    assert.equal(res.text, 'Bad Request', 'no parser message or stack');
   });
 
   await t.test('500: a page in the site layout, without the error or its stack', async () => {

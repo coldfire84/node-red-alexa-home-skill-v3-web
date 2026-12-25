@@ -345,12 +345,9 @@ function createApp({ sessionStore, cookieSecret }) {
       );
       logger.log('error', '[App] Fall-back error handler: ' + err);
     }
-    // A 4xx error made to be shown (body-parser's, for example) keeps its
-    // message; anything else gets the status's standard text
-    const text =
-      status < 500 && err.expose && typeof err.message === 'string'
-        ? err.message
-        : http.STATUS_CODES[status];
+    // The status's standard text only: an error's own message can carry
+    // details or parts of the request
+    const text = http.STATUS_CODES[status] || 'Error';
     const plain = () => res.status(status).type('text/plain').send(text);
     const api = API_PATHS.some(
       (p) => req.path === p || req.path.startsWith(p + '/')
@@ -405,9 +402,11 @@ function errorPage(status) {
     };
   }
   return {
-    title: http.STATUS_CODES[status] + ' | ' + brand,
+    title: (http.STATUS_CODES[status] || 'Error') + ' | ' + brand,
     heading: 'This request could not be handled',
-    text: http.STATUS_CODES[status] + '. Please go back and try again.',
+    text:
+      (http.STATUS_CODES[status] || 'Error') +
+      '. Please go back and try again.',
   };
 }
 
