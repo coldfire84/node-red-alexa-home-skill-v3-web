@@ -29,7 +29,7 @@ const SAME_WORDS = new Set(
     'Copyright Links Link Login Logout Online Status System Send Info Start ' +
     'Stop Play Pause Smart Skill Skills Action Actions Tablet App Apps Web ' +
     'Browser Server Feedback Name Hotel Radio TV Ok Optional 2FA Thermostat ' +
-    'Multimedia Documentation Description Interfaces Interface Limitations ' +
+    'Thermostats Multimedia Documentation Description Interfaces Interface Limitations ' +
     'Modifications Type Message Experimental Color Error Total Normal Manual N/A'
   ).split(' ')
 );
@@ -108,8 +108,7 @@ function check(code) {
       const words = (value.replace(/{{[^}]+}}|<[^>]+>|https?:\/\/\S+/g, ' ').match(/[A-Za-z0-9][A-Za-z0-9'-]*/g) || []).filter((w) => /[A-Za-z]/.test(w));
       const english = words.filter((w) => !SAME_WORDS.has(w) && !SAME_WORDS.has(w.replace(/'s$/, '')));
       // What people say to Alexa: some languages keep the English words
-      const commands = /^home\.rows\.\w+\.(commands|controls)$/.test(key);
-      if (english.length && !commands) problems.push(name + ': ' + key + ' is still in English: ' + value);
+      if (english.length) problems.push(name + ': ' + key + ' is still in English: ' + value);
     }
   }
   return problems;

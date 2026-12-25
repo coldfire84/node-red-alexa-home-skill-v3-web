@@ -18,8 +18,6 @@
     "main": "メイン",
     "menu": "メニュー",
     "home": "ホーム",
-    "documentation": "ドキュメント",
-    "inEnglish": "英語版",
     "opensNewTab": "（新しいタブで開きます）",
     "about": "概要",
     "privacy": "プライバシーポリシー",
@@ -29,7 +27,8 @@
     "signedInAs": "<strong translate=\"no\">{{user}}</strong>でログイン中",
     "myDevices": "マイデバイス",
     "myAccount": "マイアカウント",
-    "logout": "ログアウト"
+    "logout": "ログアウト",
+    "help": "ヘルプ"
   },
   "theme": {
     "label": "テーマ",
@@ -51,111 +50,55 @@
     "close": "閉じる"
   },
   "home": {
-    "welcome": "{{brand}}の登録ページへようこそ。このサービスはAmazon AlexaとGoogle Assistant/Google Homeの両方に対応しています。",
-    "availability": "このWebサービスは、12のAmazon Alexa市場と、Google Home/Google Assistantの英語およびドイツ語で利用できます（対応市場は今後さらに拡大予定です！）。Node-REDのフローをすばやく音声で操作できます。",
-    "outOfBand": "このサービスは「アウトオブバンド」の状態更新（物理的な操作やほかの自動化によるデバイスの変化）に対応しており、スマートアシスタントの各アプリでデバイスの状態をリアルタイムに確認できます。",
     "support": "このサービスの継続的な開発とホスティング費用は、PayPal（{{paypalButton}}）または<a href=\"{{sponsors}}\">GitHub Sponsorsプログラム</a>でご支援いただけます。",
     "donate": "PayPalで寄付",
-    "screenshotAlt": "AlexaアプリとGoogle Homeアプリのスクリーンショットを組み合わせた画像",
-    "capabilitiesHeading": "機能",
-    "capabilitiesIntro": "{{brand}}はさまざまな機能に対応しています。概要は下の表のとおりです。一部の機能は地域によって異なります。詳しくは（Alexa向け）<a href=\"{{url}}\">機能インターフェースと対応ロケールの一覧</a>をご覧ください。現在このサービスに影響する地域ごとの制限:",
-    "lockLimit": "<strong>ロック制御:</strong> イタリアとメキシコのユーザーは利用できません",
-    "colAlexa": "Alexaインターフェース",
-    "colGoogle": "Googleトレイト",
-    "colControls": "対応する操作",
-    "colUsage": "使用例",
-    "colCommands": "コマンド例",
-    "experimental": "試験運用",
-    "experimentalNumber": "試験運用（番号のみ）",
-    "experimentalNote": "試験運用*",
-    "none": "なし",
-    "openCloseBlinds": "OpenClose（ブラインド/オーニングのみ対応）",
-    "noCommands": "*コマンドなし*",
-    "notApplicable": "該当なし",
-    "rows": {
-      "brightness": {
-        "controls": "0〜100%、明るくする、暗くする",
-        "usage": "MQTT対応のスマート電球/照明",
-        "commands": "「Alexa、リビングの照明を50%にして」、「Alexa、リビングの照明を（明るくして | 下げて | 暗くして）」、\"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "チャンネル番号や名前など",
-        "usage": "HTTP Outノード",
-        "commands": "「Alexa、リビングのテレビのチャンネルを（101 | NHK）にして」、\"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "赤、緑、青など",
-        "usage": "MQTT対応のスマート電球/照明",
-        "commands": "「Alexa、リビングの照明を（緑 | 赤 | 黄色 | など）にして」、\"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "暖色、ウォームホワイト、電球色、ソフトホワイト、白、昼光色、デイライトホワイト、クール、クールホワイト",
-        "usage": "MQTT対応のスマート電球/照明",
-        "commands": "「Alexa、リビングの照明をウォームホワイトにして」、\"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "「Alexa、キッチンの窓は開いてる？」このインターフェースはトリガーとしても使えます。"
-      },
-      "input": {
-        "controls": "HDMI1、HDMI2、HDMI3、HDMI4、phono、audio1、audio2、\"chromecast\"",
-        "usage": "Yamaha MusicCastアンプ",
-        "commands": "「Alexa、AVレシーバーの入力をHDMI1に切り替えて」"
-      },
-      "lock": {
-        "controls": "施錠/解錠",
-        "usage": "MQTT接続のスマートロック",
-        "commands": "「Alexa、玄関の鍵をかけて」、\"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Alexaでこのインターフェースをトリガーとして使えます"
-      },
-      "playback": {
-        "controls": "再生、一時停止、停止、早送り、巻き戻し、次へ、前へ、最初から",
-        "usage": "Kodi RPC（Plexアドオンの操作を含む）",
-        "commands": "「Alexa、キッチンのテレビを（一時停止 | 再生 | 停止）して」、\"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "%単位で上げる、%単位で下げる、指定した%に設定",
-        "usage": "MQTT対応のファン",
-        "commands": "「Alexa、寝室の扇風機を50%にして」"
-      },
-      "power": {
-        "controls": "オン/オフ",
-        "usage": "MQTT対応のスマートスイッチ/プラグ、KODI RPC（HDMI CEC使用）",
-        "commands": "「Alexa、キッチンの照明を（つけて | 消して）」、「Alexa、キッチンのテレビを（つけて | 消して）」、\"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "0〜100（ブラインド）、0〜10（その他のデバイス）",
-        "usage": "MQTT対応のスマートブラインド",
-        "commands": "「Alexa、キッチンのブラインドを（上げて | 下げて）」、「Alexa、キッチンのブラインドを100にして」、\"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "オン/オフ",
-        "usage": "MQTT対応のスマートスイッチ",
-        "commands": "「Alexa、映画タイムを開始して」、\"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "音量を指定値に設定、音量を上げる/下げる、ミュート、ミュート解除",
-        "usage": "アンプ、AVR、音量を指定値に設定できるデバイス",
-        "commands": "「Alexa、AVレシーバーの音量を（上げて | 下げて | ミュートにして）」、「Alexa、AVレシーバーの音量を50にして」、\"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "音量を上げる/下げる、ミュート、ミュート解除",
-        "usage": "音量を指定値に設定できず、上げ下げとミュートだけができるデバイス",
-        "commands": "「Alexa、AVレシーバーの音量を（上げて | 下げて | ミュートにして）」"
-      },
-      "temperature": {
-        "commands": "「Alexa、リビングの温度は？」"
-      },
-      "thermostat": {
-        "name": "サーモスタット制御（単一設定値）",
-        "controls": "自動、エコ、暖房、冷房、温度指定",
-        "usage": "Node-REDの任意のサーモスタットエンドポイント",
-        "commands": "「Alexa、サーモスタットを22度にして」、\"Hey Google, set Thermostat to 22 degrees\""
-      }
+    "disclaimer": "<b>免責事項</b>: 私／本サービスおよびWebサイトの作成者は、その利用から生じるいかなる問題（機器や財産の損失・損傷、人身傷害または死亡を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
+    "eyebrow": "Node-RED を音声で操作",
+    "heading": "話しかけるだけ。あとは Node-RED のフローにおまかせ。",
+    "lead": "いま使っているフローに Alexa と Google Home をつなぎましょう。デバイスもノードもルールも、すべてあなたのものです。",
+    "ctaRegister": "無料アカウントを作成",
+    "ctaStart": "しくみを見る",
+    "ctaDevices": "マイデバイスへ",
+    "ctaHelp": "ヘルプを開く",
+    "factAssistants": "Alexa と Google Home",
+    "factFree": "無料のオープンソース",
+    "factLanguages": "{{number}} 言語に対応",
+    "stepsHeading": "3 つの手順ですぐに使えます",
+    "step1Title": "デバイスを登録する",
+    "step1Text": "デバイスごとに名前を付け、できることを指定します：オン/オフ、明るさ、色、温度など。",
+    "step2Title": "Alexa または Google をリンクする",
+    "step2Text": "Alexa アプリでスキルを有効にするか、Google Home でサービスをリンクします。数秒でデバイスが表示されます。",
+    "step3Title": "フローを作る",
+    "step3Text": "Node-RED にノードを追加します。音声コマンドはそれぞれメッセージとして届き、フローで処理できます。",
+    "stepsMore": "「はじめに」を読む",
+    "flowHeading": "あなたの Node-RED、あなたのルール",
+    "flowText": "コマンドはシンプルなメッセージとして届き、Alexa からでも Google からでも同じ形です。MQTT、HTTP、Zigbee、自作のコードなど、フローですでに使っているどのノードにでも渡せます。",
+    "flowAlt": "暗い色の机の上に置かれた Raspberry Pi のボード",
+    "flowExample": "メッセージの例：msg.command が SetBrightness、msg.payload が 40",
+    "devicesHeading": "照明、プラグ、サーモスタット、ブラインドなど",
+    "devicesText": "スマートプラグ 1 つから、モード付きのサーモスタットまで。デバイスの種類とできることを選べば、Alexa と Google が何を提供すればよいかを理解します。",
+    "devicesAlt": "2 つの小さなセンサーの横でピンク色に光るスマート電球",
+    "devicesMore": "デバイスの種類と各アシスタントの対応状況",
+    "stateHeading": "アプリの表示もいつも最新",
+    "stateText": "ランプのスイッチを押すと、Alexa アプリと Google アプリにも反映されます。フローから状態を報告し、センサーで Alexa の定型アクションを開始できます。",
+    "stateAlt": "薄暗い部屋で温かく灯る木製のペンダントランプ",
+    "stateMore": "状態の報告方法",
+    "recipesHeading": "用意されたフローから始めましょう",
+    "recipesText": "フローをコピーして Node-RED に貼り付け、デバイスを選ぶだけです。各レシピでは、話しかける言葉とフローに届く内容を紹介しています。",
+    "recipesAll": "フローのレシピ一覧",
+    "recipes": {
+      "lights": "照明と調光器",
+      "plugs": "プラグとスイッチ",
+      "thermostats": "サーモスタット",
+      "blinds": "ブラインドとファン",
+      "sensors": "センサー",
+      "media": "ロック、シーン、メディア"
     },
-    "footnote": "*表の上にあるマーケット/地域ごとの制限をご覧ください。",
-    "disclaimer": "<b>免責事項</b>: 私／本サービスおよびWebサイトの作成者は、その利用から生じるいかなる問題（機器や財産の損失・損傷、人身傷害または死亡を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。"
+    "supportHeading": "無料で使えます。運営は寄付に支えられています",
+    "supportText": "このサービスが役に立ったら、ホスティング費用の支援をお願いします。",
+    "sponsors": "GitHub Sponsors",
+    "source": "GitHub のソースコード",
+    "credits": "写真のクレジット"
   },
   "interfaces": {
     "BrightnessController": "明るさ制御",
@@ -180,15 +123,19 @@
     "heading": "このサービスについて",
     "origins": "このサービスの成り立ちについては<a href=\"{{url}}\">こちら</a>をご覧ください",
     "helpHeading": "お困りですか？",
-    "help": "<a href=\"/docs\">詳しいドキュメント</a>をご用意しています。",
-    "stuck": "それでも解決しない場合は、<a href=\"{{docs}}\">ドキュメント</a>をお読みいただくか、<a href=\"{{issues}}\">このプロジェクトのGitHubリポジトリ</a>で質問、バグ報告、機能のリクエストをお寄せください。",
+    "help": "まずは<a href=\"/help\">ヘルプ</a>をご覧ください。手順ごとのガイド、用意されたフロー、よくある問題への答えがあります。",
+    "stuck": "それでも解決しない場合は、<a href=\"{{issues}}\">このプロジェクトの GitHub リポジトリ</a>で質問、バグ報告、機能のリクエストをお送りください。",
     "slack": "新しい<a href=\"{{url}}\">Slackチャンネル</a>もあります。ぜひディスカッションにご参加ください！",
     "disclaimerHeading": "免責事項",
     "disclaimer": "私／本サービスおよび/またはWebサイトの作成者と貢献者は、その利用から生じるいかなる問題（機器、財産、負傷または生命に関する損失または損害を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
     "privacyHeading": "プライバシーポリシー",
     "privacyLink": "本サービスの<a href=\"/privacy\">プライバシーポリシー</a>はこちらからご覧いただけます。",
     "privacySummary": "実際に保存される個人データは限られており、メールアドレス、ユーザー名、居住国、および操作したい特定のデバイスについて入力した情報です。サービスの問題のトラブルシューティングに役立てるため、IPアドレスもリバースプロキシのログとGoogle アナリティクスに保存されます。",
-    "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスのプラットフォームを通じてサービスのパフォーマンスを追跡するために使用されます。このデータは、パフォーマンスの問題に対処するための今後のサービスの改善/開発に役立てられます。"
+    "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスのプラットフォームを通じてサービスのパフォーマンスを追跡するために使用されます。このデータは、パフォーマンスの問題に対処するための今後のサービスの改善/開発に役立てられます。",
+    "intro": "{{brand}} は、Amazon Alexa と Google Home をあなたの Node-RED フローにつなぎます。無料で使えるオープンソースです。",
+    "creditsHeading": "写真のクレジット",
+    "creditsIntro": "ホームページの写真は Unsplash のもので、<a href=\"{{license}}\">Unsplash ライセンス</a>に基づいて使用しています。",
+    "creditsItem": "写真：<a href=\"{{profile}}\">{{name}}</a>（<a href=\"{{page}}\">Unsplash</a>）"
   },
   "login": {
     "heading": "ログインしてください",
@@ -272,12 +219,13 @@
     "tokensIntro": "下のボタンでGoogleとAmazonのOAuthトークンをリセットできます（このサービスを再び使うには、アカウントをリンクし直す必要があります！）。",
     "deleteTokens": "トークンを削除",
     "deleteIntro": "アカウントを削除しますか？下のボタンをクリックすると、アカウントと関連するすべてのデータが削除されます。",
-    "deleteAccount": "アカウントを削除"
+    "deleteAccount": "アカウントを削除",
+    "tokensHelp": "これは何をするものですか"
   },
   "devices": {
     "warning": "警告！",
     "verifyWarning": "<strong>警告！</strong> アカウントの確認が必要です！<a href=\"{{url}}\">{{url}}</a>にアクセスしてメール確認用のトークンを発行し、手続きを完了してください。",
-    "linkWarning": "<strong>警告！</strong> このサービスを使うには、Amazon/Googleアカウントのリンクが必要です！詳しくは<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">こちら</a>をご覧ください。",
+    "linkWarning": "<strong>注意：</strong>このサービスを使うには、Alexa または Google Home をリンクする必要があります。<a href=\"/help/start/connect-alexa\">Alexa を接続する</a>方法、または<a href=\"/help/start/connect-google\">Google Home を接続する</a>方法をご覧ください。",
     "support": "このサービスの継続的な運営は、<a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a>または<a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>でご支援いただけます。",
     "heading": "ユーザー「{{user}}」のデバイス",
     "total": "合計: {{total}}",
@@ -294,7 +242,8 @@
     "delete": "削除",
     "deleteLabel": "{{name}}を削除",
     "add": "デバイスを追加",
-    "changesSent": "デバイスへの変更は、リンク済みのAlexaアカウントとGoogle Homeアカウントに自動で送信されます。通常は数秒以内です。Alexaスキルをリンクまたはリンクし直したときにも、デバイスがAlexaに送信されます。"
+    "changesSent": "デバイスへの変更は、リンク済みのAlexaアカウントとGoogle Homeアカウントに自動で送信されます。通常は数秒以内です。Alexaスキルをリンクまたはリンクし直したときにも、デバイスがAlexaに送信されます。",
+    "helpLink": "デバイスについてのヘルプ"
   },
   "deviceForm": {
     "title": "デバイスの設定",
@@ -419,7 +368,9 @@
     "reportState": "状態を報告",
     "reportStateTip": "Alexaの状態リクエストは、デバイスごとに1時間あたり250回までに制限されています",
     "reportStateHelp": "詳しくは「状態の報告」のヘルプをご覧ください",
-    "save": "保存"
+    "save": "保存",
+    "namingHelp": "名前の付け方のヒント",
+    "typesHelp": "どの種類を選べばよいですか？"
   },
   "client": {
     "fixBeforeSaving": "保存する前に修正してください",
@@ -436,7 +387,8 @@
     "confirmDeleteTokens": "OAuthトークンを削除してもよろしいですか？このサービスを再び使うには、Amazon/Googleアカウントをリンクし直す必要があります！",
     "confirmDeleteAccount": "アカウントと関連するすべてのデータを削除してもよろしいですか？この操作は元に戻せません！",
     "registerFailed": "ユーザーアカウントを作成できませんでした。応答: {{response}}",
-    "passwordsDontMatch": "パスワードが一致しません"
+    "passwordsDontMatch": "パスワードが一致しません",
+    "reviewHelp": "各問題の意味"
   },
   "rules": {
     "friendlyName": {
@@ -509,8 +461,8 @@
     "needTo": "このサービスを使うには、次の手順が必要です:",
     "stepAccount": "<a href=\"/new-user\">アカウント</a>を作成する。",
     "stepDevices": "<a href=\"/devices\">デバイス</a>を1つ以上定義する。",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">対応する<span translate=\"no\">Node-RED</span>ノードをインストールする。</a>",
-    "stepFlows": "デバイスを使った<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\"><span translate=\"no\">Node-RED</span>フローを設定する</a>。",
+    "stepNodes": "<a href=\"/help/start/install-nodes\">対応する<span translate=\"no\">Node-RED</span>ノードをインストールする。</a>",
+    "stepFlows": "デバイスを使った<a href=\"/help/recipes\"><span translate=\"no\">Node-RED</span>フローを設定する</a>。",
     "authorise": "<em>許可</em>をクリックして、{{client}}にデバイスを操作する権限を与えます。",
     "signInWith": "<a href=\"/\"><span translate=\"no\">{{brand}}</span></a>アカウントでログインしてください。",
     "permission": "アカウントをリンクすると、{{client}}にデバイスを操作する権限を与えることになります。",
@@ -527,7 +479,7 @@
     "home": "ホームページへ",
     "myDevices": "マイデバイス",
     "login": "ログイン",
-    "help": "お困りですか？<a href=\"{{docs}}\">ドキュメント</a>をご覧ください。",
+    "help": "お困りですか？ <a href=\"/help\">ヘルプページ</a>をご覧ください。",
     "notFound": {
       "heading": "ページが見つかりません",
       "text": "このアドレスにはページがありません。移動したか、リンクが間違っている可能性があります。"
@@ -703,5 +655,125 @@
     "modifications": "CB-Netは、予告なくいつでも、そのWebサイトの本利用規約を改訂することがあります。本Webサイトを利用することにより、お客様はその時点で最新の本利用規約に拘束されることに同意するものとします。",
     "lawHeading": "8. 準拠法",
     "law": "本規約は英国の法律に準拠し、同法に従って解釈されるものとし、お客様はその国または地域の裁判所の専属的管轄権に取消不能な形で服するものとします。"
+  },
+  "help": {
+    "title": "ヘルプ",
+    "intro": "Alexa と Google Home で Node-RED のフローを操作しましょう。ガイドから始めるか、知りたいことを検索してください。",
+    "skip": "記事へスキップ",
+    "print": "このページを印刷",
+    "exampleDevice": "リビングのランプ",
+    "allLanguages": "すべての言語",
+    "englishBadgeLabel": "英語",
+    "inEnglish": "この記事は英語です。「はじめに」はあなたの言語で読めます：",
+    "englishOnly": "この記事は英語です。",
+    "inYourLanguage": "この記事はあなたの言語で書かれています。",
+    "outdated": "この翻訳は英語版より古い可能性があります。",
+    "readEnglish": "英語で読む",
+    "home": {
+      "heading": "どのようなことでお困りですか？",
+      "waysLabel": "目的から探す",
+      "firstTime": {
+        "title": "はじめて設定する",
+        "text": "アカウント作成から最初の音声コマンドまでの短い手順です。試すだけならスマートデバイスは不要です。"
+      },
+      "devices": {
+        "title": "デバイスを追加・変更する",
+        "text": "適切な種類を選び、それに合った用意済みのフローをコピーします。"
+      },
+      "problem": {
+        "title": "問題を解決する",
+        "text": "目の前の症状から始めましょう。各ページで、確認する項目を順番に案内します。"
+      },
+      "allTopics": "すべてのトピック",
+      "languages": "「はじめに」は、このサイトの全 {{number}} 言語で読めます。そのほかの記事は今のところ英語で、記事の冒頭にその旨を表示しています。"
+    },
+    "setup": {
+      "heading": "あなたの設定状況",
+      "verified": "アカウント確認済み",
+      "notVerified": "アカウントを確認してください",
+      "devices_other": "{{count}} 台のデバイス",
+      "noDevices": "最初のデバイスを追加しましょう",
+      "alexa": "Alexa 接続済み",
+      "connectAlexa": "Alexa を接続する",
+      "google": "Google Home 接続済み",
+      "connectGoogle": "Google Home を接続する",
+      "review_other": "{{count}} 台のデバイスの確認が必要です"
+    },
+    "sections": {
+      "start": {
+        "title": "はじめに",
+        "summary": "新しいアカウントから最初の音声コマンドまで、手順を追って説明します。"
+      },
+      "devices": {
+        "title": "デバイス",
+        "summary": "デバイスの種類、名前、各アシスタントの対応状況。"
+      },
+      "recipes": {
+        "title": "フローのレシピ",
+        "summary": "Node-RED にコピーして使える用意済みのフロー。デバイスの種類ごとに 1 つずつあります。"
+      },
+      "state": {
+        "title": "状態の報告",
+        "summary": "デバイスの状態を Alexa アプリと Google アプリに表示します。"
+      },
+      "troubleshoot": {
+        "title": "トラブルシューティング",
+        "summary": "目の前の症状から始めて、確認する項目を順番に進めます。"
+      },
+      "reference": {
+        "title": "リファレンス",
+        "summary": "メッセージ、状態、ノードの設定。慣れた方向けです。"
+      },
+      "account": {
+        "title": "アカウントと設定",
+        "summary": "言語、テーマ、パスワード、アカウントのリンク解除と削除。"
+      },
+      "guides": {
+        "title": "オプションのガイド",
+        "summary": "基本の手順以外の内容：MQTT デバイスや、他のサービスからの移行など。"
+      }
+    },
+    "nav": {
+      "label": "ヘルプのトピック",
+      "otherSections": "その他のヘルプ",
+      "onThisPage": "このページの内容",
+      "breadcrumb": "現在の位置",
+      "pager": "前後の記事",
+      "previous": "前へ",
+      "next": "次へ",
+      "related": "関連記事",
+      "step": "手順 {{number}}"
+    },
+    "search": {
+      "label": "ヘルプを検索",
+      "placeholder": "ヘルプを検索（例：「応答しません」「サーモスタット」）",
+      "button": "検索",
+      "title": "ヘルプを検索",
+      "resultCount_other": "{{count}} 件の記事が見つかりました",
+      "none": "「{{q}}」に一致する記事はありません。別の言葉で試すか、トピックから探してください。"
+    },
+    "callout": {
+      "note": "メモ",
+      "tip": "ヒント",
+      "warning": "重要",
+      "check": "うまくいったか確認する"
+    },
+    "flow": {
+      "pictureTitle": "フロー「{{name}}」",
+      "useDevice": "自分のデバイスを使う",
+      "useDeviceHelp": "コピーしたフローは、このデバイス用に設定されています。",
+      "noDevice": "これらのインターフェースを持つデバイスを追加すると、このフローがそのデバイス用に設定されます。",
+      "download": "ダウンロード",
+      "copy": "フローをコピー",
+      "json": "コピーするフロー"
+    }
+  },
+  "helpClient": {
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
+    "noResults": "一致する記事はありません。別の言葉で試してください。",
+    "allResults": "すべての結果を見る",
+    "resultsFound_other": "{{count}} 件の記事が見つかりました"
   }
 }

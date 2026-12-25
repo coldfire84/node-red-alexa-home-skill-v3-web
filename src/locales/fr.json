@@ -18,8 +18,6 @@
     "main": "Principal",
     "menu": "Menu",
     "home": "Accueil",
-    "documentation": "Documentation",
-    "inEnglish": "en anglais",
     "opensNewTab": "(s'ouvre dans un nouvel onglet)",
     "about": "À propos",
     "privacy": "Politique de confidentialité",
@@ -29,7 +27,8 @@
     "signedInAs": "Connecté en tant que <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Mes appareils",
     "myAccount": "Mon compte",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "help": "Aide"
   },
   "theme": {
     "label": "Thème",
@@ -51,111 +50,55 @@
     "close": "Fermer"
   },
   "home": {
-    "welcome": "Bienvenue sur le point d'inscription de {{brand}}. Ce service fonctionne avec Amazon Alexa et avec Google Assistant / Google Home.",
-    "availability": "Disponible dans 12 pays pour Amazon Alexa, ainsi qu'en anglais et en allemand pour Google Home / Google Assistant (d'autres marchés suivront !), ce service web vous permet d'ajouter rapidement la commande vocale à vos flux Node-RED.",
-    "outOfBand": "Le service prend en charge les mises à jour d'état « hors bande » (issues d'interactions physiques avec l'appareil ou d'autres interactions automatisées), tout en affichant l'état des appareils en temps réel dans les applications d'assistants intelligents.",
     "support": "Vous pouvez participer aux frais de développement et d'hébergement de ce service via PayPal : {{paypalButton}} ou bien via <a href=\"{{sponsors}}\">le programme GitHub Sponsors.</a>",
     "donate": "Faire un don avec PayPal",
-    "screenshotAlt": "Captures d'écran des applications Alexa et Google Home",
-    "capabilitiesHeading": "Fonctionnalités",
-    "capabilitiesIntro": "{{brand}} prend en charge de nombreuses fonctionnalités, présentées dans le tableau ci-dessous. Certaines fonctionnalités dépendent de la région ; pour en savoir plus (spécifique à Alexa), consultez la <a href=\"{{url}}\">liste des interfaces de fonctionnalités et des langues prises en charge.</a> Limitations régionales actuelles concernant ce service :",
-    "lockLimit": "<strong>Lock Controller :</strong> indisponible pour les utilisateurs situés en Italie et au Mexique",
-    "colAlexa": "Interface Alexa",
-    "colGoogle": "Trait Google",
-    "colControls": "Commandes prises en charge",
-    "colUsage": "Exemple d'utilisation",
-    "colCommands": "Exemples de commandes",
-    "experimental": "Expérimental",
-    "experimentalNumber": "Expérimental (valeurs numériques uniquement)",
-    "experimentalNote": "Expérimental*",
-    "none": "Aucun",
-    "openCloseBlinds": "OpenClose (stores et auvents uniquement)",
-    "noCommands": "*Aucune commande*",
-    "notApplicable": "S.O.",
-    "rows": {
-      "brightness": {
-        "controls": "0-100 %, augmenter, diminuer",
-        "usage": "Ampoule ou lampe connectée compatible MQTT",
-        "commands": "« Alexa, règle la lumière du salon sur 50 % », « Alexa, (augmente | baisse | tamise) la lumière du salon », \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "Numéro ou nom de chaîne, etc.",
-        "usage": "Nœud HTTP Out",
-        "commands": "« Alexa, règle la chaîne de la télé du salon sur (101 | TF1) », \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "Rouge, vert, bleu, etc.",
-        "usage": "Ampoule ou lampe connectée compatible MQTT",
-        "commands": "« Alexa, mets la lumière du salon sur (vert | rouge | jaune | etc.) », \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "Chaud, blanc chaud, incandescent, blanc tamisé, blanc, lumière du jour, blanc lumière du jour, froid, blanc froid",
-        "usage": "Ampoule ou lampe connectée compatible MQTT",
-        "commands": "« Alexa, mets la lumière du salon en blanc chaud », \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "« Alexa, est-ce que la fenêtre de la cuisine est ouverte ? » Vous pouvez aussi utiliser cette interface comme déclencheur."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 et « chromecast »",
-        "usage": "Amplificateur Yamaha MusicCast",
-        "commands": "« Alexa, sélectionne l'entrée HDMI1 de l’ampli AV »"
-      },
-      "lock": {
-        "controls": "Verrouiller / Déverrouiller",
-        "usage": "Serrure connectée via MQTT",
-        "commands": "« Alexa, verrouille la porte d'entrée », \"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Vous pouvez utiliser cette interface comme déclencheur avec Alexa"
-      },
-      "playback": {
-        "controls": "Lecture, pause, arrêt, avance rapide, retour rapide, suivant, précédent, reprendre au début",
-        "usage": "Kodi RPC (y compris le contrôle de l'extension Plex)",
-        "commands": "« Alexa, (mets en pause | lance la lecture sur | arrête) la télé de la cuisine », \"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "Augmenter de %, diminuer de %, régler sur un pourcentage précis",
-        "usage": "Tout ventilateur compatible MQTT",
-        "commands": "« Alexa, règle le ventilateur de la chambre sur 50 % »"
-      },
-      "power": {
-        "controls": "Marche / Arrêt",
-        "usage": "Tout interrupteur ou toute prise connectée compatible MQTT, Kodi RPC (avec HDMI CEC)",
-        "commands": "« Alexa, (allume | éteins) la lumière de la cuisine », « Alexa, (allume | éteins) la télé de la cuisine », \"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "De 0 à 100 (stores), de 0 à 10 (tout autre appareil)",
-        "usage": "Tout store connecté compatible MQTT.",
-        "commands": "« Alexa, (monte | baisse) le store de la cuisine », « Alexa, règle le store de la cuisine sur 100 », \"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "Marche / Arrêt",
-        "usage": "Tout interrupteur connecté compatible MQTT",
-        "commands": "« Alexa, allume Soirée cinéma », \"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "Régler le volume sur un nombre, monter / baisser le volume, couper le son, réactiver le son",
-        "usage": "Amplificateur, AVR, tout appareil dont le volume peut être réglé sur une valeur précise",
-        "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV », « Alexa, règle le volume de l'ampli AV sur 50 », \"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "Monter / baisser le volume, couper le son, réactiver le son",
-        "usage": "Appareil dont le volume ne peut pas être réglé sur une valeur précise, mais seulement augmenté, diminué ou coupé",
-        "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV »"
-      },
-      "temperature": {
-        "commands": "« Alexa, quelle est la température dans le salon ? »"
-      },
-      "thermostat": {
-        "name": "Contrôle du thermostat (point unique)",
-        "controls": "Automatique, Éco, chauffage, climatisation, température précise",
-        "usage": "Tout thermostat dans Node-RED",
-        "commands": "« Alexa, règle le thermostat sur 22 degrés », \"Hey Google, set Thermostat to 22 degrees\""
-      }
+    "disclaimer": "<b>Avertissement</b> : moi-même / les créateurs de ce service et de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques.",
+    "eyebrow": "Commande vocale pour Node-RED",
+    "heading": "Vous le dites. Votre flux Node-RED le fait.",
+    "lead": "Reliez Alexa et Google Home aux flux que vous utilisez déjà. Vos appareils, vos nœuds, vos règles.",
+    "ctaRegister": "Créer un compte gratuit",
+    "ctaStart": "Voir comment ça marche",
+    "ctaDevices": "Aller à Mes appareils",
+    "ctaHelp": "Ouvrir l'aide",
+    "factAssistants": "Alexa et Google Home",
+    "factFree": "Gratuit et open source",
+    "factLanguages": "En {{number}} langues",
+    "stepsHeading": "Prêt en trois étapes",
+    "step1Title": "Décrivez vos appareils",
+    "step1Text": "Donnez un nom à chaque appareil et indiquez ce qu'il sait faire : allumer et éteindre, luminosité, couleur, température.",
+    "step2Title": "Associez Alexa ou Google",
+    "step2Text": "Activez la skill dans l'application Alexa ou associez le service dans Google Home. Vos appareils apparaissent en quelques secondes.",
+    "step3Title": "Créez le flux",
+    "step3Text": "Ajoutez les nœuds à Node-RED. Chaque commande vocale arrive sous forme de message auquel votre flux peut réagir.",
+    "stepsMore": "Lire Premiers pas",
+    "flowHeading": "Votre Node-RED, vos règles",
+    "flowText": "Les commandes arrivent sous forme de messages simples, identiques pour Alexa et Google. Transmettez-les avec n'importe quel nœud de votre flux : MQTT, HTTP, Zigbee ou votre propre code.",
+    "flowAlt": "Une carte Raspberry Pi sur un bureau sombre",
+    "flowExample": "Un exemple de message : msg.command vaut SetBrightness et msg.payload vaut 40",
+    "devicesHeading": "Lumières, prises, thermostats, stores et plus encore",
+    "devicesText": "D'une simple prise connectée à un thermostat avec plusieurs modes : choisissez un type d'appareil et ce qu'il sait faire, et Alexa et Google savent quoi proposer.",
+    "devicesAlt": "Une ampoule connectée à la lumière rose à côté de deux petits capteurs",
+    "devicesMore": "Les types d'appareils et ce que chaque assistant prend en charge",
+    "stateHeading": "Les applications restent à jour",
+    "stateText": "Appuyez sur l'interrupteur de la lampe et les applications Alexa et Google l'affichent. Signalez l'état depuis votre flux et laissez vos capteurs lancer des routines Alexa.",
+    "stateAlt": "Une suspension en bois à la lumière chaude dans une pièce sombre",
+    "stateMore": "Comment signaler l'état",
+    "recipesHeading": "Partez d'un flux tout prêt",
+    "recipesText": "Copiez un flux, collez-le dans Node-RED et choisissez votre appareil. Chaque recette montre ce que vous pouvez dire et ce qui arrive dans votre flux.",
+    "recipesAll": "Toutes les recettes de flux",
+    "recipes": {
+      "lights": "Lumières et variateurs",
+      "plugs": "Prises et interrupteurs",
+      "thermostats": "Thermostats",
+      "blinds": "Stores et ventilateurs",
+      "sensors": "Capteurs",
+      "media": "Serrures, scènes et multimédia"
     },
-    "footnote": "*Voir les restrictions par marché / région au-dessus du tableau.",
-    "disclaimer": "<b>Avertissement</b> : moi-même / les créateurs de ce service et de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques."
+    "supportHeading": "Gratuit, financé par les dons",
+    "supportText": "Si ce service vous est utile, vous pouvez participer à ses frais d'hébergement.",
+    "sponsors": "GitHub Sponsors",
+    "source": "Code source sur GitHub",
+    "credits": "Crédits photo"
   },
   "interfaces": {
     "BrightnessController": "Contrôle de la luminosité",
@@ -180,15 +123,19 @@
     "heading": "À propos de ce service",
     "origins": "Découvrez les origines de ce service <a href=\"{{url}}\">ici</a>",
     "helpHeading": "Besoin d'aide ?",
-    "help": "Une <a href=\"/docs\">documentation complète</a> est disponible.",
-    "stuck": "Toujours bloqué ? Lisez la <a href=\"{{docs}}\">documentation</a>, ou posez vos questions, signalez des bugs et proposez des fonctionnalités dans le <a href=\"{{issues}}\">dépôt GitHub de ce projet</a>.",
+    "help": "Commencez par l'<a href=\"/help\">aide</a> : des guides pas à pas, des flux tout prêts et des réponses aux problèmes courants.",
+    "stuck": "Toujours bloqué ? Posez vos questions, signalez des bugs et proposez des fonctionnalités dans le <a href=\"{{issues}}\">dépôt GitHub de ce projet</a>.",
     "slack": "Il existe aussi un nouveau <a href=\"{{url}}\">canal Slack</a> pour participer à la discussion !",
     "disclaimerHeading": "Avertissement",
     "disclaimer": "Moi-même / les créateurs et contributeurs de ce service et/ou de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques.",
     "privacyHeading": "Politique de confidentialité",
     "privacyLink": "Cliquez pour consulter la <a href=\"/privacy\">Politique de confidentialité</a> associée à ce service.",
     "privacySummary": "Concrètement, des données personnelles limitées sont conservées, à savoir votre adresse e-mail, votre nom d'utilisateur, votre pays de résidence et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont également conservées dans les journaux du proxy inverse et dans Google Analytics afin d'aider à résoudre les problèmes du service.",
-    "cookiesSummary": "Des cookies sont utilisés pour maintenir les sessions du navigateur et suivre les performances du service via les plateformes Google Analytics. Ces données permettent d'améliorer et de développer le service à l'avenir pour résoudre les problèmes de performances."
+    "cookiesSummary": "Des cookies sont utilisés pour maintenir les sessions du navigateur et suivre les performances du service via les plateformes Google Analytics. Ces données permettent d'améliorer et de développer le service à l'avenir pour résoudre les problèmes de performances.",
+    "intro": "{{brand}} relie Amazon Alexa et Google Home à vos flux Node-RED. Il est gratuit et open source.",
+    "creditsHeading": "Crédits photo",
+    "creditsIntro": "Les photos de la page d'accueil proviennent d'Unsplash et sont utilisées selon la <a href=\"{{license}}\">licence Unsplash</a>.",
+    "creditsItem": "Photo de <a href=\"{{profile}}\">{{name}}</a> sur <a href=\"{{page}}\">Unsplash</a>"
   },
   "login": {
     "heading": "Veuillez vous connecter",
@@ -272,12 +219,13 @@
     "tokensIntro": "Réinitialisez vos jetons OAuth Google et Amazon avec le bouton ci-dessous (vous devrez ensuite associer à nouveau votre ou vos comptes pour utiliser ce service !).",
     "deleteTokens": "Supprimer les jetons",
     "deleteIntro": "Vous souhaitez supprimer votre compte ? Cliquez sur le bouton ci-dessous pour supprimer votre compte et toutes les données associées.",
-    "deleteAccount": "Supprimer le compte"
+    "deleteAccount": "Supprimer le compte",
+    "tokensHelp": "À quoi cela sert"
   },
   "devices": {
     "warning": "Attention !",
     "verifyWarning": "<strong>Attention !</strong> Vous devez vérifier votre compte ! Rendez-vous sur <a href=\"{{url}}\">{{url}}</a> pour générer un jeton de vérification par e-mail et terminer la procédure.",
-    "linkWarning": "<strong>Attention !</strong> Vous devez encore associer votre compte Amazon / Google pour utiliser ce service ! Consultez <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">cette page</a> pour en savoir plus.",
+    "linkWarning": "<strong>Attention !</strong> Vous devez encore associer Alexa ou Google Home pour utiliser ce service. Découvrez comment <a href=\"/help/start/connect-alexa\">connecter Alexa</a> ou <a href=\"/help/start/connect-google\">connecter Google Home</a>.",
     "support": "Vous pouvez soutenir le fonctionnement de ce service via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Appareils de l'utilisateur : {{user}}",
     "total": "Total : {{total}}",
@@ -296,7 +244,8 @@
     "delete": "Supprimer",
     "deleteLabel": "Supprimer {{name}}",
     "add": "Ajouter un appareil",
-    "changesSent": "Les modifications de vos appareils sont envoyées automatiquement à vos comptes Alexa et Google Home associés, généralement en quelques secondes. Associer (ou réassocier) la skill Alexa envoie aussi vos appareils à Alexa."
+    "changesSent": "Les modifications de vos appareils sont envoyées automatiquement à vos comptes Alexa et Google Home associés, généralement en quelques secondes. Associer (ou réassocier) la skill Alexa envoie aussi vos appareils à Alexa.",
+    "helpLink": "Aide sur les appareils"
   },
   "deviceForm": {
     "title": "Configuration de l'appareil",
@@ -421,7 +370,9 @@
     "reportState": "Signaler l'état",
     "reportStateTip": "Les demandes d'état Alexa sont limitées à 250 par heure et par appareil",
     "reportStateHelp": "Consultez l'aide sur le rapport d'état pour en savoir plus",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "namingHelp": "Conseils pour les noms",
+    "typesHelp": "Quel type choisir ?"
   },
   "client": {
     "fixBeforeSaving": "À corriger avant d'enregistrer",
@@ -440,7 +391,8 @@
     "confirmDeleteTokens": "Voulez-vous vraiment supprimer vos jetons OAuth ? Vous devrez associer à nouveau vos comptes Amazon / Google pour réutiliser ce service !",
     "confirmDeleteAccount": "Voulez-vous vraiment supprimer votre compte et toutes les données associées ? Cette action est irréversible !",
     "registerFailed": "Échec de la création du compte utilisateur, réponse : {{response}}",
-    "passwordsDontMatch": "Les mots de passe ne correspondent pas"
+    "passwordsDontMatch": "Les mots de passe ne correspondent pas",
+    "reviewHelp": "Ce que signifie chaque problème"
   },
   "rules": {
     "friendlyName": {
@@ -513,8 +465,8 @@
     "needTo": "Pour utiliser ce service, vous devez :",
     "stepAccount": "Créer un <a href=\"/new-user\">compte</a>.",
     "stepDevices": "Définir un ou plusieurs <a href=\"/devices\">appareils</a>.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Installer les nœuds <span translate=\"no\">Node-RED</span> correspondants.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Configurer des flux <span translate=\"no\">Node-RED</span> avec vos appareils</a>",
+    "stepNodes": "<a href=\"/help/start/install-nodes\">Installer les nœuds <span translate=\"no\">Node-RED</span> correspondants.</a>",
+    "stepFlows": "<a href=\"/help/recipes\">Configurer des flux <span translate=\"no\">Node-RED</span> avec vos appareils</a>",
     "authorise": "Cliquez sur <em>Autoriser</em> pour permettre à {{client}} de contrôler vos appareils.",
     "signInWith": "Veuillez vous connecter avec votre compte <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
     "permission": "En associant votre compte, vous autorisez {{client}} à contrôler vos appareils.",
@@ -531,7 +483,7 @@
     "home": "Aller à l'accueil",
     "myDevices": "Mes appareils",
     "login": "Se connecter",
-    "help": "Besoin d'aide ? Consultez la <a href=\"{{docs}}\">documentation</a>.",
+    "help": "Besoin d'aide ? Consultez les <a href=\"/help\">pages d'aide</a>.",
     "notFound": {
       "heading": "Page introuvable",
       "text": "Aucune page n'existe à cette adresse. Elle a peut-être été déplacée, ou le lien contient une faute de frappe."
@@ -707,5 +659,133 @@
     "modifications": "CB-Net peut réviser les présentes conditions d'utilisation de son site web à tout moment et sans préavis. En utilisant ce site web, vous acceptez d'être soumis à la version alors en vigueur des présentes conditions d'utilisation.",
     "lawHeading": "8. Droit applicable",
     "law": "Les présentes conditions générales sont régies et interprétées conformément aux lois du Royaume-Uni, et vous vous soumettez irrévocablement à la compétence exclusive des tribunaux de cet État ou de ce lieu."
+  },
+  "help": {
+    "title": "Aide",
+    "intro": "Pilotez vos flux Node-RED avec Alexa et Google Home. Commencez par un guide ou recherchez ce dont vous avez besoin.",
+    "skip": "Aller à l'article",
+    "print": "Imprimer cette page",
+    "exampleDevice": "Lampe du salon",
+    "allLanguages": "Dans toutes les langues",
+    "englishBadgeLabel": "en anglais",
+    "inEnglish": "Cet article est en anglais. « Premiers pas » est disponible dans votre langue :",
+    "englishOnly": "Cet article est en anglais.",
+    "inYourLanguage": "Cet article est dans votre langue.",
+    "outdated": "Cette traduction n'est peut-être pas à jour par rapport à la version anglaise.",
+    "readEnglish": "Le lire en anglais",
+    "home": {
+      "heading": "Comment pouvons-nous vous aider ?",
+      "waysLabel": "Par où commencer",
+      "firstTime": {
+        "title": "Première configuration",
+        "text": "De courtes étapes, du compte à votre première commande vocale. Aucun appareil connecté nécessaire pour essayer."
+      },
+      "devices": {
+        "title": "Ajouter ou modifier des appareils",
+        "text": "Choisissez le bon type, puis copiez un flux tout prêt pour celui-ci."
+      },
+      "problem": {
+        "title": "Résoudre un problème",
+        "text": "Partez de ce que vous voyez. Chaque page vous guide dans les vérifications, dans l'ordre."
+      },
+      "allTopics": "Tous les sujets",
+      "languages": "« Premiers pas » est disponible dans les {{number}} langues du site. Les autres articles sont pour l'instant en anglais et l'indiquent en haut de la page."
+    },
+    "setup": {
+      "heading": "Votre configuration",
+      "verified": "Compte vérifié",
+      "notVerified": "Vérifiez votre compte",
+      "devices_one": "{{count}} appareil",
+      "devices_many": "{{count}} appareils",
+      "devices_other": "{{count}} appareils",
+      "noDevices": "Ajoutez votre premier appareil",
+      "alexa": "Alexa connecté",
+      "connectAlexa": "Connecter Alexa",
+      "google": "Google Home connecté",
+      "connectGoogle": "Connecter Google Home",
+      "review_one": "{{count}} appareil à vérifier",
+      "review_many": "{{count}} appareils à vérifier",
+      "review_other": "{{count}} appareils à vérifier"
+    },
+    "sections": {
+      "start": {
+        "title": "Premiers pas",
+        "summary": "D'un nouveau compte à votre première commande vocale, étape par étape."
+      },
+      "devices": {
+        "title": "Appareils",
+        "summary": "Types d'appareils, noms et ce que chaque assistant prend en charge."
+      },
+      "recipes": {
+        "title": "Recettes de flux",
+        "summary": "Des flux tout prêts à copier dans Node-RED, un pour chaque sorte d'appareil."
+      },
+      "state": {
+        "title": "Signaler l'état",
+        "summary": "Affichez l'état de vos appareils dans les applications Alexa et Google."
+      },
+      "troubleshoot": {
+        "title": "Dépannage",
+        "summary": "Partez de ce que vous voyez et suivez les vérifications dans l'ordre."
+      },
+      "reference": {
+        "title": "Référence",
+        "summary": "Messages, état et paramètres des nœuds, pour les utilisateurs expérimentés."
+      },
+      "account": {
+        "title": "Compte et paramètres",
+        "summary": "Langue, thème, mot de passe, et dissociation ou suppression de votre compte."
+      },
+      "guides": {
+        "title": "Guides facultatifs",
+        "summary": "Au-delà du parcours principal : appareils MQTT et passage depuis un autre service."
+      }
+    },
+    "nav": {
+      "label": "Sujets d'aide",
+      "otherSections": "Plus d'aide",
+      "onThisPage": "Sur cette page",
+      "breadcrumb": "Vous êtes ici",
+      "pager": "Article précédent et suivant",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "related": "Articles associés",
+      "step": "Étape {{number}}"
+    },
+    "search": {
+      "label": "Rechercher dans l'aide",
+      "placeholder": "Rechercher dans l'aide, par exemple « ne répond pas » ou « thermostat »",
+      "button": "Rechercher",
+      "title": "Rechercher dans l'aide",
+      "resultCount_one": "{{count}} article trouvé",
+      "resultCount_many": "{{count}} articles trouvés",
+      "resultCount_other": "{{count}} articles trouvés",
+      "none": "Aucun article ne correspond à « {{q}} ». Essayez d'autres mots ou parcourez les sujets."
+    },
+    "callout": {
+      "note": "Remarque",
+      "tip": "Astuce",
+      "warning": "Attention",
+      "check": "Vérifier que tout fonctionne"
+    },
+    "flow": {
+      "pictureTitle": "Le flux « {{name}} »",
+      "useDevice": "Utiliser mon appareil",
+      "useDeviceHelp": "Le flux copié est configuré pour cet appareil.",
+      "noDevice": "Ajoutez un appareil avec ces interfaces pour obtenir ce flux configuré pour lui.",
+      "download": "Télécharger",
+      "copy": "Copier le flux",
+      "json": "Flux à copier"
+    }
+  },
+  "helpClient": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier. Sélectionnez le texte et copiez-le vous-même.",
+    "noResults": "Aucun article ne correspond. Essayez d'autres mots.",
+    "allResults": "Voir tous les résultats",
+    "resultsFound_one": "{{count}} article trouvé",
+    "resultsFound_many": "{{count}} articles trouvés",
+    "resultsFound_other": "{{count}} articles trouvés"
   }
 }

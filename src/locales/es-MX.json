@@ -1,33 +1,15 @@
 {
   "home": {
-    "availability": "Disponible en 12 mercados de Amazon Alexa y, para Google Home/Google Assistant, en inglés y alemán (¡llegarán más mercados!). Este servicio web te permite agregar rápidamente control por voz a tus flujos de Node-RED.",
     "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
-    "rows": {
-      "brightness": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala al 50%\", \"Alexa, (sube | baja | atenúa) la luz de la sala\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "commands": "\"Alexa, pon la tele de la sala en el canal (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala en (verde | rojo | amarillo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala en blanco cálido\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "percentage": {
-        "commands": "\"Alexa, pon el ventilador de la recámara al 50 %\""
-      },
-      "power": {
-        "usage": "Cualquier interruptor/contacto inteligente con MQTT, Kodi RPC (con HDMI CEC)"
-      },
-      "temperature": {
-        "commands": "\"Alexa, ¿qué temperatura hace en la sala?\""
-      }
-    }
+    "step3Text": "Agrega los nodos a Node-RED. Cada orden de voz llega como un mensaje con el que tu flujo puede actuar.",
+    "devicesHeading": "Luces, contactos, termostatos, persianas y mucho más",
+    "devicesText": "Desde un simple contacto inteligente hasta un termostato con modos: elige un tipo de dispositivo y lo que puede hacer, y Alexa y Google sabrán qué ofrecer.",
+    "devicesAlt": "Un foco inteligente con luz rosa junto a dos pequeños sensores",
+    "stateText": "Presiona el interruptor de la lámpara y las apps de Alexa y Google lo muestran. Informa del estado desde tu flujo y deja que tus sensores inicien rutinas de Alexa.",
+    "recipes": {
+      "plugs": "Contactos e interruptores"
+    },
+    "supportText": "Si este servicio te resulta útil, puedes ayudar con sus costos de alojamiento."
   },
   "interfaces": {
     "Speaker": "Control de bocina",
@@ -139,5 +121,38 @@
     "usage": "También podemos recopilar información sobre cómo se accede al Servicio y cómo se usa (“Datos de uso”). Estos Datos de uso pueden incluir información como la dirección de protocolo de Internet de tu computadora (p. ej., la dirección IP), el tipo de navegador, la versión del navegador, las páginas de nuestro Servicio que visitas, la hora y la fecha de tu visita, el tiempo que pasas en esas páginas, identificadores únicos de dispositivos y otros datos de diagnóstico.",
     "preferenceCookies": "<strong>Cookies de preferencias.</strong> Usamos cookies de preferencias para recordar tus preferencias y diversas configuraciones.",
     "transfer": "Tu información, incluidos los Datos personales, puede transferirse a computadoras —y conservarse en ellas— ubicadas fuera de tu estado, provincia, país u otra jurisdicción gubernamental, donde las leyes de protección de datos pueden ser distintas de las de tu jurisdicción."
+  },
+  "help": {
+    "exampleDevice": "Lámpara de la sala",
+    "home": {
+      "devices": {
+        "title": "Agregar o cambiar dispositivos"
+      }
+    },
+    "setup": {
+      "noDevices": "Agrega tu primer dispositivo"
+    },
+    "sections": {
+      "reference": {
+        "summary": "Mensajes, estado y configuración de los nodos, para usuarios con experiencia."
+      },
+      "account": {
+        "title": "Cuenta y configuración"
+      }
+    },
+    "search": {
+      "placeholder": "Busca en la ayuda, por ejemplo “no responde” o “termostato”",
+      "none": "Ningún artículo coincide con “{{q}}”. Prueba con otras palabras o explora los temas."
+    },
+    "callout": {
+      "check": "Comprueba que funcionó"
+    },
+    "flow": {
+      "pictureTitle": "El flujo “{{name}}”",
+      "noDevice": "Agrega un dispositivo con estas interfaces para que este flujo quede configurado para él."
+    }
+  },
+  "helpClient": {
+    "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
   }
 }

@@ -18,8 +18,6 @@
     "main": "Hovednavigation",
     "menu": "Menu",
     "home": "Forside",
-    "documentation": "Dokumentation",
-    "inEnglish": "på engelsk",
     "opensNewTab": "(åbner i en ny fane)",
     "about": "Om",
     "privacy": "Privatlivspolitik",
@@ -29,7 +27,8 @@
     "signedInAs": "Logget ind som <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Mine enheder",
     "myAccount": "Min konto",
-    "logout": "Log ud"
+    "logout": "Log ud",
+    "help": "Hjælp"
   },
   "theme": {
     "label": "Tema",
@@ -51,111 +50,55 @@
     "close": "Luk"
   },
   "home": {
-    "welcome": "Velkommen til registreringssiden for {{brand}} – tjenesten fungerer med både Amazon Alexa og Google Assistant/Google Home.",
-    "availability": "Tjenesten er tilgængelig på 12 Amazon Alexa-markeder og på engelsk og tysk med Google Home/Google Assistant (flere markeder følger!). Med den kan du hurtigt tilføje stemmestyring til dine Node-RED-flows.",
-    "outOfBand": "Tjenesten understøtter out-of-band-statusopdateringer (fra fysisk betjening eller andre automatiserede handlinger på enheden) og giver samtidig realtidsindsigt i enhedernes status på tværs af apps til smartassistenter.",
     "support": "Du kan støtte den fortsatte udvikling og driftsomkostningerne for tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
     "donate": "Donér med PayPal",
-    "screenshotAlt": "Sammensatte skærmbilleder fra Alexa- og Google Home-appene",
-    "capabilitiesHeading": "Funktioner",
-    "capabilitiesIntro": "{{brand}} understøtter en række funktioner, som fremgår af tabellen nedenfor. Bemærk, at nogle funktioner afhænger af regionen. Se <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales</a> for flere oplysninger (gælder Alexa). Aktuelle regionale begrænsninger for denne tjeneste:",
-    "lockLimit": "<strong>Låsestyring:</strong> ikke tilgængelig for brugere i Italien og Mexico",
-    "colAlexa": "Alexa-grænseflade",
-    "colGoogle": "Google-trait",
-    "colControls": "Understøttet styring",
-    "colUsage": "Eksempel på brug",
-    "colCommands": "Eksempler på kommandoer",
-    "experimental": "Eksperimentel",
-    "experimentalNumber": "Eksperimentel (kun tal)",
-    "experimentalNote": "Eksperimentel*",
-    "none": "Ingen",
-    "openCloseBlinds": "Åbn/luk (kun til persienner/markiser)",
-    "noCommands": "*Ingen kommandoer*",
-    "notApplicable": "–",
-    "rows": {
-      "brightness": {
-        "controls": "0-100 %, øg, sænk",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "Kanalnummer, -navn osv.",
-        "usage": "HTTP Out-node",
-        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "Rød, grøn, blå osv.",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "Varm, varmhvid, glødepære, blødhvid, hvid, dagslys, dagslyshvid, kølig, kølig hvid",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "\"Alexa, is the Kitchen window open?\" Bemærk, at du også kan bruge denne grænseflade som udløser."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 og \"chromecast\"",
-        "usage": "Yamaha MusicCast-forstærker",
-        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
-      },
-      "lock": {
-        "controls": "Lås/lås op",
-        "usage": "Lås tilsluttet via MQTT",
-        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Du kan bruge denne grænseflade som udløser med Alexa"
-      },
-      "playback": {
-        "controls": "Afspil, pause, stop, spol frem, spol tilbage, næste, forrige spor, start forfra",
-        "usage": "Kodi RPC (inkl. styring af Plex-tilføjelsen)",
-        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "Øg med %, sænk med %, indstil til bestemt %",
-        "usage": "Enhver MQTT-styret ventilator",
-        "commands": "\"Alexa, set Bedroom Fan to 50%\""
-      },
-      "power": {
-        "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smartkontakt eller smartstikkontakt, Kodi RPC (med HDMI CEC)",
-        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "0-100 (persienner), 0-10 (alt andet)",
-        "usage": "Enhver MQTT-styret smartpersienne.",
-        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smartkontakt",
-        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "Indstil lydstyrke til #, skru op/ned, slå lyd fra, slå lyd til",
-        "usage": "Forstærker, AVR, enhver enhed, hvor lydstyrken kan indstilles til en bestemt værdi",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "Skru op/ned, slå lyd fra, slå lyd til",
-        "usage": "Enhed, hvor lydstyrken ikke kan indstilles til en bestemt værdi, men kun skrues op eller ned, og hvor lyden kan slås fra",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
-      },
-      "temperature": {
-        "commands": "\"Alexa, what is the temperature in the Lounge?\""
-      },
-      "thermostat": {
-        "name": "Termostatstyring (ét sætpunkt)",
-        "controls": "Auto, Eco, varme, køling, bestemt temperatur",
-        "usage": "Ethvert termostat-endpoint i Node-RED",
-        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
-      }
+    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg/skaberne af denne tjeneste og hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab af eller skade på udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
+    "eyebrow": "Stemmestyring til Node-RED",
+    "heading": "Sig det. Dit Node-RED-flow klarer resten.",
+    "lead": "Forbind Alexa og Google Home med de flows, du allerede kører. Dine enheder, dine noder, dine regler.",
+    "ctaRegister": "Opret en gratis konto",
+    "ctaStart": "Se, hvordan det virker",
+    "ctaDevices": "Gå til Mine enheder",
+    "ctaHelp": "Åbn hjælpen",
+    "factAssistants": "Alexa og Google Home",
+    "factFree": "Gratis og open source",
+    "factLanguages": "På {{number}} sprog",
+    "stepsHeading": "Klar på tre trin",
+    "step1Title": "Beskriv dine enheder",
+    "step1Text": "Giv hver enhed et navn, og angiv, hvad den kan: tænd og sluk, lysstyrke, farve, temperatur.",
+    "step2Title": "Forbind Alexa eller Google",
+    "step2Text": "Aktivér skillen i Alexa-appen, eller tilknyt tjenesten i Google Home. Dine enheder vises inden for få sekunder.",
+    "step3Title": "Byg flowet",
+    "step3Text": "Tilføj noderne til Node-RED. Hver stemmekommando kommer frem som en besked, som dit flow kan reagere på.",
+    "stepsMore": "Læs Kom godt i gang",
+    "flowHeading": "Dit Node-RED, dine regler",
+    "flowText": "Kommandoer kommer frem som almindelige beskeder, ens fra Alexa og Google. Send dem videre med enhver node, dit flow allerede bruger: MQTT, HTTP, Zigbee eller din egen kode.",
+    "flowAlt": "Et Raspberry Pi-kort på et mørkt skrivebord",
+    "flowExample": "Et eksempel på en besked: msg.command er SetBrightness, og msg.payload er 40",
+    "devicesHeading": "Lamper, stik, termostater, persienner og meget mere",
+    "devicesText": "Fra et enkelt smartstik til en termostat med tilstande: vælg en enhedstype, og hvad den kan, så ved Alexa og Google, hvad de skal tilbyde.",
+    "devicesAlt": "En smartpære, der lyser lyserødt ved siden af to små sensorer",
+    "devicesMore": "Enhedstyper, og hvad hver assistent understøtter",
+    "stateHeading": "Apps følger med",
+    "stateText": "Tryk på kontakten på lampen, så viser Alexa- og Google-appen det. Rapportér status fra dit flow, og lad dine sensorer starte Alexa-rutiner.",
+    "stateAlt": "En pendellampe i træ, der lyser varmt i et dunkelt rum",
+    "stateMore": "Sådan rapporterer du status",
+    "recipesHeading": "Start med et færdigt flow",
+    "recipesText": "Kopiér et flow, indsæt det i Node-RED, og vælg din enhed. Hver opskrift viser, hvad du kan sige, og hvad der når frem til dit flow.",
+    "recipesAll": "Alle flow-opskrifter",
+    "recipes": {
+      "lights": "Lamper og dæmpere",
+      "plugs": "Stik og kontakter",
+      "thermostats": "Termostater",
+      "blinds": "Persienner og ventilatorer",
+      "sensors": "Sensorer",
+      "media": "Låse, scener og medier"
     },
-    "footnote": "*Se de markeds-/regionsspecifikke begrænsninger over tabellen.",
-    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg/skaberne af denne tjeneste og hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab af eller skade på udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko."
+    "supportHeading": "Gratis at bruge, holdes kørende af donationer",
+    "supportText": "Hvis tjenesten er nyttig for dig, kan du hjælpe med at betale for driften.",
+    "sponsors": "GitHub Sponsors",
+    "source": "Kildekode på GitHub",
+    "credits": "Fotokreditering"
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkestyring",
@@ -180,15 +123,19 @@
     "heading": "Om denne tjeneste",
     "origins": "Du kan læse om, hvordan tjenesten opstod, <a href=\"{{url}}\">her</a>",
     "helpHeading": "Brug for hjælp?",
-    "help": "Der findes <a href=\"/docs\">omfattende dokumentation</a>.",
-    "stuck": "Sidder du stadig fast? Læs <a href=\"{{docs}}\">dokumentationen</a>, eller stil spørgsmål, meld fejl og kom med ønsker til funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
+    "help": "Start med <a href=\"/help\">hjælpen</a>: trin-for-trin-vejledninger, færdige flows og svar på almindelige problemer.",
+    "stuck": "Sidder du stadig fast? Stil spørgsmål, meld fejl og foreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
     "slack": "Der er også en ny <a href=\"{{url}}\">Slack-kanal</a>, hvor du kan deltage i diskussionen!",
     "disclaimerHeading": "Ansvarsfraskrivelse",
     "disclaimer": "Jeg/skaberne af og bidragyderne til denne tjeneste og/eller hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
     "privacyHeading": "Privatlivspolitik",
     "privacyLink": "Klik for at se den <a href=\"/privacy\">privatlivspolitik</a>, der gælder for denne tjeneste.",
     "privacySummary": "I praksis gemmes der begrænsede personoplysninger, nemlig din e-mailadresse, dit brugernavn, dit bopælsland og de oplysninger, du indtaster om de enheder, du vil styre. IP-adresser gemmes også i reverse proxy-logs og i Google Analytics for at hjælpe med fejlfinding af problemer med tjenesten.",
-    "cookiesSummary": "Cookies bruges til at opretholde browsersessioner og til at følge tjenestens ydeevne via Google Analytics-platformene. Disse data gør det muligt at forbedre/videreudvikle tjenesten fremover og løse problemer med ydeevnen."
+    "cookiesSummary": "Cookies bruges til at opretholde browsersessioner og til at følge tjenestens ydeevne via Google Analytics-platformene. Disse data gør det muligt at forbedre/videreudvikle tjenesten fremover og løse problemer med ydeevnen.",
+    "intro": "{{brand}} forbinder Amazon Alexa og Google Home med dine Node-RED-flows. Den er gratis at bruge og open source.",
+    "creditsHeading": "Fotokreditering",
+    "creditsIntro": "Billederne på forsiden kommer fra Unsplash og bruges under <a href=\"{{license}}\">Unsplash-licensen</a>.",
+    "creditsItem": "Foto af <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>"
   },
   "login": {
     "heading": "Log ind",
@@ -272,12 +219,13 @@
     "tokensIntro": "Nulstil dine OAuth-tokens til Google og Amazon med knappen nedenfor (bemærk, at du skal tilknytte din(e) konto(i) igen for at bruge tjenesten igen!).",
     "deleteTokens": "Slet tokens",
     "deleteIntro": "Vil du fjerne din konto? Klik på knappen nedenfor for at slette din konto og alle tilknyttede data.",
-    "deleteAccount": "Slet konto"
+    "deleteAccount": "Slet konto",
+    "tokensHelp": "Hvad gør det?"
   },
   "devices": {
     "warning": "Advarsel!",
     "verifyWarning": "<strong>Advarsel!</strong> Du skal bekræfte din konto! Gå til <a href=\"{{url}}\">{{url}}</a> for at generere en bekræftelseskode og gennemføre processen.",
-    "linkWarning": "<strong>Advarsel!</strong> Du skal stadig tilknytte din Amazon-/Google-konto for at bruge denne tjeneste! Se <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">her</a> for flere oplysninger.",
+    "linkWarning": "<strong>Advarsel!</strong> Du skal stadig forbinde Alexa eller Google Home for at bruge tjenesten. Se, hvordan du <a href=\"/help/start/connect-alexa\">forbinder Alexa</a> eller <a href=\"/help/start/connect-google\">forbinder Google Home</a>.",
     "support": "Du kan støtte den fortsatte drift af tjenesten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Enheder for bruger: {{user}}",
     "total": "Antal i alt: {{total}}",
@@ -295,7 +243,8 @@
     "delete": "Slet",
     "deleteLabel": "Slet {{name}}",
     "add": "Tilføj enhed",
-    "changesSent": "Ændringer af dine enheder sendes automatisk til dine tilknyttede Alexa- og Google Home-konti, som regel inden for få sekunder. Når du tilknytter Alexa-skillen eller tilknytter den igen, sendes dine enheder også til Alexa."
+    "changesSent": "Ændringer af dine enheder sendes automatisk til dine tilknyttede Alexa- og Google Home-konti, som regel inden for få sekunder. Når du tilknytter Alexa-skillen eller tilknytter den igen, sendes dine enheder også til Alexa.",
+    "helpLink": "Hjælp til enheder"
   },
   "deviceForm": {
     "title": "Enhedskonfiguration",
@@ -420,7 +369,9 @@
     "reportState": "Rapportér status",
     "reportStateTip": "Alexa-statusforespørgsler er begrænset til 250 i timen pr. enhed",
     "reportStateHelp": "Se hjælpen til statusrapportering for flere oplysninger",
-    "save": "Gem"
+    "save": "Gem",
+    "namingHelp": "Tips til navne",
+    "typesHelp": "Hvilken type skal jeg vælge?"
   },
   "client": {
     "fixBeforeSaving": "Ret før du gemmer",
@@ -438,7 +389,8 @@
     "confirmDeleteTokens": "Er du sikker på, at du vil slette dine OAuth-tokens? Du skal tilknytte dine Amazon-/Google-konti igen for at bruge tjenesten igen!",
     "confirmDeleteAccount": "Er du sikker på, at du vil slette din konto/alle tilknyttede data? Det kan ikke fortrydes!",
     "registerFailed": "Brugerkontoen kunne ikke oprettes, svar: {{response}}",
-    "passwordsDontMatch": "Adgangskoderne er ikke ens"
+    "passwordsDontMatch": "Adgangskoderne er ikke ens",
+    "reviewHelp": "Hvad hvert problem betyder"
   },
   "rules": {
     "friendlyName": {
@@ -511,8 +463,8 @@
     "needTo": "For at bruge denne tjeneste skal du:",
     "stepAccount": "Oprette en <a href=\"/new-user\">konto</a>.",
     "stepDevices": "Definere en eller flere <a href=\"/devices\">enheder</a>.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Installere de tilhørende <span translate=\"no\">Node-RED</span>-noder.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Opsætte <span translate=\"no\">Node-RED</span>-flows</a> med dine enheder.",
+    "stepNodes": "<a href=\"/help/start/install-nodes\">Installere de tilhørende <span translate=\"no\">Node-RED</span>-noder.</a>",
+    "stepFlows": "<a href=\"/help/recipes\">Opsætte <span translate=\"no\">Node-RED</span>-flows</a> med dine enheder.",
     "authorise": "Klik på <em>Godkend</em> for at give {{client}} tilladelse til at styre dine enheder.",
     "signInWith": "Log ind med din <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-konto.",
     "permission": "Når du tilknytter din konto, giver du {{client}} tilladelse til at styre dine enheder.",
@@ -529,7 +481,7 @@
     "home": "Gå til forsiden",
     "myDevices": "Mine enheder",
     "login": "Log ind",
-    "help": "Brug for hjælp? Se <a href=\"{{docs}}\">dokumentationen</a>.",
+    "help": "Leder du efter hjælp? Se <a href=\"/help\">hjælpesiderne</a>.",
     "notFound": {
       "heading": "Siden blev ikke fundet",
       "text": "Der er ingen side på denne adresse. Den er måske flyttet, eller linket er stavet forkert."
@@ -705,5 +657,129 @@
     "modifications": "CB-Net kan til enhver tid revidere disse servicevilkår for sin hjemmeside uden varsel. Ved at bruge denne hjemmeside accepterer du at være bundet af den til enhver tid gældende version af disse servicevilkår.",
     "lawHeading": "8. Lovvalg",
     "law": "Disse vilkår og betingelser er underlagt og fortolkes i overensstemmelse med lovgivningen i Det Forenede Kongerige, og du underkaster dig uigenkaldeligt domstolenes eksklusive jurisdiktion i denne stat eller på dette sted."
+  },
+  "help": {
+    "title": "Hjælp",
+    "intro": "Styr dine Node-RED-flows med Alexa og Google Home. Start med en vejledning, eller søg efter det, du har brug for.",
+    "skip": "Spring til artiklen",
+    "print": "Udskriv denne side",
+    "exampleDevice": "Stuelampe",
+    "allLanguages": "På alle sprog",
+    "englishBadgeLabel": "på engelsk",
+    "inEnglish": "Denne artikel er på engelsk. Kom godt i gang findes på dit sprog:",
+    "englishOnly": "Denne artikel er på engelsk.",
+    "inYourLanguage": "Denne artikel er på dit sprog.",
+    "outdated": "Denne oversættelse er muligvis ikke opdateret i forhold til den engelske version.",
+    "readEnglish": "Læs den på engelsk",
+    "home": {
+      "heading": "Hvordan kan vi hjælpe?",
+      "waysLabel": "Veje ind",
+      "firstTime": {
+        "title": "Opsætning første gang",
+        "text": "Korte trin fra konto til din første stemmekommando. Du behøver ingen smartenheder for at prøve det."
+      },
+      "devices": {
+        "title": "Tilføj eller ret enheder",
+        "text": "Vælg den rigtige type, og kopiér derefter et færdigt flow til den."
+      },
+      "problem": {
+        "title": "Løs et problem",
+        "text": "Start med det, du ser. Hver side fører dig gennem tjek i rækkefølge."
+      },
+      "allTopics": "Alle emner",
+      "languages": "Kom godt i gang findes på alle webstedets {{number}} sprog. Andre artikler er indtil videre på engelsk, og det står øverst i dem."
+    },
+    "setup": {
+      "heading": "Din opsætning",
+      "verified": "Konto bekræftet",
+      "notVerified": "Bekræft din konto",
+      "devices_one": "{{count}} enhed",
+      "devices_other": "{{count}} enheder",
+      "noDevices": "Tilføj din første enhed",
+      "alexa": "Alexa forbundet",
+      "connectAlexa": "Forbind Alexa",
+      "google": "Google Home forbundet",
+      "connectGoogle": "Forbind Google Home",
+      "review_one": "{{count}} enhed skal gennemgås",
+      "review_other": "{{count}} enheder skal gennemgås"
+    },
+    "sections": {
+      "start": {
+        "title": "Kom godt i gang",
+        "summary": "Fra en ny konto til din første stemmekommando, trin for trin."
+      },
+      "devices": {
+        "title": "Enheder",
+        "summary": "Enhedstyper, navne, og hvad hver assistent understøtter."
+      },
+      "recipes": {
+        "title": "Flow-opskrifter",
+        "summary": "Færdige flows, du kan kopiere ind i Node-RED, ét til hver slags enhed."
+      },
+      "state": {
+        "title": "Rapportering af status",
+        "summary": "Vis dine enheders status i Alexa- og Google-appen."
+      },
+      "troubleshoot": {
+        "title": "Fejlfinding",
+        "summary": "Start med det, du ser, og gå tjekkene igennem i rækkefølge."
+      },
+      "reference": {
+        "title": "Teknisk reference",
+        "summary": "Beskeder, status og nodeindstillinger, til erfarne brugere."
+      },
+      "account": {
+        "title": "Konto og indstillinger",
+        "summary": "Sprog, tema, adgangskode og frakobling eller sletning af din konto."
+      },
+      "guides": {
+        "title": "Valgfrie vejledninger",
+        "summary": "Ud over hovedvejen: MQTT-enheder og skift fra en anden tjeneste."
+      }
+    },
+    "nav": {
+      "label": "Hjælpeemner",
+      "otherSections": "Mere hjælp",
+      "onThisPage": "På denne side",
+      "breadcrumb": "Du er her",
+      "pager": "Forrige og næste artikel",
+      "previous": "Forrige",
+      "next": "Næste",
+      "related": "Relaterede artikler",
+      "step": "Trin {{number}}"
+    },
+    "search": {
+      "label": "Søg i hjælpen",
+      "placeholder": "Søg i hjælpen, for eksempel »svarer ikke« eller »termostat«",
+      "button": "Søg",
+      "title": "Søg i hjælpen",
+      "resultCount_one": "{{count}} artikel fundet",
+      "resultCount_other": "{{count}} artikler fundet",
+      "none": "Ingen artikler matcher »{{q}}«. Prøv andre ord, eller gennemse emnerne."
+    },
+    "callout": {
+      "note": "Bemærk",
+      "tip": "Tips",
+      "warning": "Vigtigt",
+      "check": "Tjek, at det virkede"
+    },
+    "flow": {
+      "pictureTitle": "Flowet »{{name}}«",
+      "useDevice": "Brug min enhed",
+      "useDeviceHelp": "Det kopierede flow er sat op til denne enhed.",
+      "noDevice": "Tilføj en enhed med disse grænseflader for at få flowet sat op til den.",
+      "download": "Hent",
+      "copy": "Kopiér flow",
+      "json": "Flow til kopiering"
+    }
+  },
+  "helpClient": {
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "copyFailed": "Kunne ikke kopiere. Markér teksten, og kopiér den selv.",
+    "noResults": "Ingen artikler matcher. Prøv andre ord.",
+    "allResults": "Se alle resultater",
+    "resultsFound_one": "{{count}} artikel fundet",
+    "resultsFound_other": "{{count}} artikler fundet"
   }
 }

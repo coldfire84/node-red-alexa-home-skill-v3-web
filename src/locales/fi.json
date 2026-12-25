@@ -18,8 +18,6 @@
     "main": "Päävalikko",
     "menu": "Valikko",
     "home": "Etusivu",
-    "documentation": "Ohjeet",
-    "inEnglish": "englanniksi",
     "opensNewTab": "(avautuu uuteen välilehteen)",
     "about": "Tietoja",
     "privacy": "Tietosuojakäytäntö",
@@ -29,7 +27,8 @@
     "signedInAs": "Kirjautuneena: <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Omat laitteet",
     "myAccount": "Oma tili",
-    "logout": "Kirjaudu ulos"
+    "logout": "Kirjaudu ulos",
+    "help": "Ohje"
   },
   "theme": {
     "label": "Teema",
@@ -51,111 +50,55 @@
     "close": "Sulje"
   },
   "home": {
-    "welcome": "Tervetuloa {{brand}}-palvelun rekisteröintiin. Palvelu toimii sekä Amazon Alexan että Google Assistantin / Google Homen kanssa.",
-    "availability": "Tämä verkkopalvelu on saatavilla 12 Amazon Alexa -markkinalla sekä englanniksi ja saksaksi Google Homessa / Google Assistantissa (lisää markkinoita on tulossa!), ja sen avulla saat nopeasti puheohjauksen Node-RED-työnkulkuihisi.",
-    "outOfBand": "Palvelu tukee laitteen tilan päivityksiä erillisen kanavan kautta (fyysisistä tai muista automatisoiduista laitetoiminnoista) ja tarjoaa samalla reaaliaikaisen näkyvyyden laitteen tilaan älyavustajasovelluksissa.",
     "support": "Voit tukea palvelun jatkuvaa kehitystä ja ylläpitokuluja PayPalin kautta: {{paypalButton}} tai vaihtoehtoisesti <a href=\"{{sponsors}}\">GitHub Sponsors -ohjelman kautta.</a>",
     "donate": "Lahjoita PayPalin kautta",
-    "screenshotAlt": "Koostekuvakaappauksia Alexa- ja Google Home -sovelluksista",
-    "capabilitiesHeading": "Ominaisuudet",
-    "capabilitiesIntro": "{{brand}} tukee useita ominaisuuksia, jotka on lueteltu alla olevassa taulukossa. Huomaa, että osa ominaisuuksista on aluekohtaisia. Lisätietoja (Alexaa koskien) on sivulla <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Tätä palvelua koskevat nykyiset alueelliset rajoitukset:",
-    "lockLimit": "<strong>Lukon ohjaus:</strong> ei käytettävissä Italiassa tai Meksikossa asuville käyttäjille",
-    "colAlexa": "Alexa-rajapinta",
-    "colGoogle": "Google-ominaisuus",
-    "colControls": "Tuetut toiminnot",
-    "colUsage": "Käyttöesimerkki",
-    "colCommands": "Esimerkkikomennot",
-    "experimental": "Kokeellinen",
-    "experimentalNumber": "Kokeellinen (vain numero)",
-    "experimentalNote": "Kokeellinen*",
-    "none": "Ei mitään",
-    "openCloseBlinds": "OpenClose (tuki vain sälekaihtimille / markiiseille)",
-    "noCommands": "*Ei komentoja*",
-    "notApplicable": "Ei sovellu",
-    "rows": {
-      "brightness": {
-        "controls": "0–100 %, lisää, vähennä",
-        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
-        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "Kanavan numero, nimi tms.",
-        "usage": "HTTP Out -node",
-        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "Punainen, vihreä, sininen jne.",
-        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
-        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "Lämmin, lämmin valkoinen, hehkulamppu, pehmeä valkoinen, valkoinen, päivänvalo, päivänvalon valkoinen, viileä, viileä valkoinen",
-        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
-        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "\"Alexa, is the Kitchen window open?\" Huomaa, että voit käyttää tätä rajapintaa myös laukaisimena."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 ja \"chromecast\"",
-        "usage": "Yamaha MusicCast -vahvistin",
-        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
-      },
-      "lock": {
-        "controls": "Lukitse / avaa",
-        "usage": "MQTT-yhteensopiva lukko",
-        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Voit käyttää tätä rajapintaa laukaisimena Alexan kanssa"
-      },
-      "playback": {
-        "controls": "Toista, tauko, pysäytä, pikakelaus eteenpäin, kelaus taaksepäin, seuraava, edellinen, aloita alusta",
-        "usage": "Kodi RPC (myös Plex-lisäosan ohjaus)",
-        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "Lisää prosenttia, vähennä prosenttia, aseta tiettyyn prosenttiin",
-        "usage": "Mikä tahansa MQTT-yhteensopiva tuuletin",
-        "commands": "\"Alexa, set Bedroom Fan to 50%\""
-      },
-      "power": {
-        "controls": "Päälle / pois",
-        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin / -pistoke, Kodi RPC (HDMI CEC:llä)",
-        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "0–100 (sälekaihtimet), 0–10 (kaikki muut)",
-        "usage": "Mikä tahansa MQTT-yhteensopiva älykaihdin.",
-        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "Päälle / pois",
-        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin",
-        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "Aseta äänenvoimakkuus arvoon #, lisää / vähennä äänenvoimakkuutta, mykistä, poista mykistys",
-        "usage": "Vahvistin, AVR tai mikä tahansa laite, jonka äänenvoimakkuuden voi asettaa tiettyyn arvoon",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "Lisää / vähennä äänenvoimakkuutta, mykistä, poista mykistys",
-        "usage": "Laite, jonka äänenvoimakkuutta ei voi asettaa tiettyyn arvoon, vaan sitä voi vain lisätä tai vähentää ja laitteen voi mykistää.",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
-      },
-      "temperature": {
-        "commands": "\"Alexa, what is the temperature in the Lounge?\""
-      },
-      "thermostat": {
-        "name": "Termostaatin ohjaus (yksi asetusarvo)",
-        "controls": "Automaatti, Eco, lämmitys, jäähdytys, tietty lämpötila",
-        "usage": "Mikä tahansa termostaatti Node-REDissä",
-        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
-      }
+    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä tai tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteille tai omaisuudelle aiheutuneista vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
+    "eyebrow": "Ääniohjaus Node-REDille",
+    "heading": "Sinä sanot, Node-RED hoitaa.",
+    "lead": "Yhdistä Alexa ja Google Home työnkulkuihin, joita jo käytät. Sinun laitteesi, sinun solmusi, sinun sääntösi.",
+    "ctaRegister": "Luo ilmainen tili",
+    "ctaStart": "Katso, miten se toimii",
+    "ctaDevices": "Siirry kohtaan Omat laitteet",
+    "ctaHelp": "Avaa ohjeet",
+    "factAssistants": "Alexa ja Google Home",
+    "factFree": "Ilmainen ja avointa lähdekoodia",
+    "factLanguages": "{{number}} kielellä",
+    "stepsHeading": "Käyttövalmis kolmessa vaiheessa",
+    "step1Title": "Kuvaa laitteesi",
+    "step1Text": "Anna jokaiselle laitteelle nimi ja kerro, mitä se osaa: päälle ja pois, kirkkaus, väri, lämpötila.",
+    "step2Title": "Linkitä Alexa tai Google",
+    "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Homessa. Laitteesi näkyvät sekunneissa.",
+    "step3Title": "Rakenna työnkulku",
+    "step3Text": "Lisää solmut Node-REDiin. Jokainen äänikomento saapuu viestinä, johon työnkulkusi voi reagoida.",
+    "stepsMore": "Lue Aloitus-ohjeet",
+    "flowHeading": "Sinun Node-REDisi, sinun sääntösi",
+    "flowText": "Komennot saapuvat tavallisina viesteinä, samanlaisina Alexasta ja Googlesta. Välitä ne eteenpäin millä tahansa solmulla, jota työnkulkusi jo käyttää: MQTT, HTTP, Zigbee tai oma koodisi.",
+    "flowAlt": "Raspberry Pi -piirilevy tummalla pöydällä",
+    "flowExample": "Esimerkkiviesti: msg.command on SetBrightness ja msg.payload on 40",
+    "devicesHeading": "Valot, pistokkeet, termostaatit, kaihtimet ja paljon muuta",
+    "devicesText": "Yksittäisestä älypistokkeesta termostaattiin, jossa on eri tiloja: valitse laitetyyppi ja se, mitä laite osaa, niin Alexa ja Google tietävät, mitä tarjota.",
+    "devicesAlt": "Vaaleanpunaisena hehkuva älylamppu kahden pienen anturin vieressä",
+    "devicesMore": "Laitetyypit ja mitä kukin avustaja tukee",
+    "stateHeading": "Sovellukset pysyvät ajan tasalla",
+    "stateText": "Paina lampun kytkintä, niin Alexa- ja Google-sovellukset näyttävät sen. Raportoi tila työnkulustasi ja anna antureidesi käynnistää Alexa-rutiineja.",
+    "stateAlt": "Lämpimästi hehkuva puinen riippuvalaisin hämärässä huoneessa",
+    "stateMore": "Näin raportoit tilan",
+    "recipesHeading": "Aloita valmiista työnkulusta",
+    "recipesText": "Kopioi työnkulku, liitä se Node-REDiin ja valitse laitteesi. Jokainen resepti näyttää, mitä voit sanoa ja mitä työnkulkuusi saapuu.",
+    "recipesAll": "Kaikki työnkulkureseptit",
+    "recipes": {
+      "lights": "Valot ja himmentimet",
+      "plugs": "Pistokkeet ja kytkimet",
+      "thermostats": "Termostaatit",
+      "blinds": "Kaihtimet ja tuulettimet",
+      "sensors": "Anturit",
+      "media": "Lukot, tilanteet ja media"
     },
-    "footnote": "*Katso markkina- / aluekohtaiset rajoitukset taulukon yläpuolelta.",
-    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä tai tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteille tai omaisuudelle aiheutuneista vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi."
+    "supportHeading": "Ilmainen käyttää, ylläpidetään lahjoituksin",
+    "supportText": "Jos palvelusta on sinulle hyötyä, voit auttaa sen ylläpitokuluissa.",
+    "sponsors": "GitHub Sponsors",
+    "source": "Lähdekoodi GitHubissa",
+    "credits": "Kuvien tekijät"
   },
   "interfaces": {
     "BrightnessController": "Kirkkauden säätö",
@@ -180,15 +123,19 @@
     "heading": "Tietoja palvelusta",
     "origins": "Voit lukea palvelun taustasta <a href=\"{{url}}\">täältä</a>",
     "helpHeading": "Tarvitsetko apua?",
-    "help": "Saatavilla on <a href=\"/docs\">kattavat ohjeet</a>.",
-    "stuck": "Etkö vieläkään pääse eteenpäin? Lue <a href=\"{{docs}}\">ohjeet</a> tai esitä kysymyksiä, ilmoita virheistä ja ehdota ominaisuuksia projektin <a href=\"{{issues}}\">GitHub-repositoriossa</a>.",
+    "help": "Aloita <a href=\"/help\">ohjeista</a>: vaiheittaiset oppaat, valmiit työnkulut ja vastaukset yleisiin ongelmiin.",
+    "stuck": "Etkö vieläkään pääse eteenpäin? Esitä kysymykset, virheraportit ja ominaisuustoiveet <a href=\"{{issues}}\">projektin GitHub-repositoriossa</a>.",
     "slack": "Lisäksi on uusi <a href=\"{{url}}\">Slack-kanava</a>, jossa voit osallistua keskusteluun!",
     "disclaimerHeading": "Vastuuvapauslauseke",
     "disclaimer": "Minä tai tämän palvelun ja/tai verkkosivuston tekijät ja avustajat emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteisiin tai omaisuuteen liittyvistä vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuojakäytäntö",
     "privacyLink": "Napsauta nähdäksesi tähän palveluun liittyvän <a href=\"/privacy\">tietosuojakäytännön</a>.",
     "privacySummary": "Käytännössä palveluun tallennetaan rajallisesti henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
-    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näitä tietoja käytetään palvelun parantamiseen ja kehittämiseen tulevaisuudessa suorituskykyongelmien ratkaisemiseksi."
+    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näitä tietoja käytetään palvelun parantamiseen ja kehittämiseen tulevaisuudessa suorituskykyongelmien ratkaisemiseksi.",
+    "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi. Se on ilmainen ja avointa lähdekoodia.",
+    "creditsHeading": "Kuvien tekijät",
+    "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",
+    "creditsItem": "Kuva: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
   },
   "login": {
     "heading": "Kirjaudu sisään",
@@ -272,12 +219,13 @@
     "tokensIntro": "Nollaa Google- ja Amazon-OAuth-tunnisteesi alla olevalla painikkeella (huomaa, että sinun on linkitettävä tilisi uudelleen, jotta voit taas käyttää palvelua!).",
     "deleteTokens": "Poista tunnisteet",
     "deleteIntro": "Haluatko poistaa tilisi? Poista tilisi ja kaikki siihen liittyvät tiedot alla olevalla painikkeella.",
-    "deleteAccount": "Poista tili"
+    "deleteAccount": "Poista tili",
+    "tokensHelp": "Mitä tämä tekee"
   },
   "devices": {
     "warning": "Varoitus!",
     "verifyWarning": "<strong>Varoitus!</strong> Sinun on vahvistettava tilisi! Siirry osoitteeseen <a href=\"{{url}}\">{{url}}</a>, luo sähköpostin vahvistustunniste ja suorita vahvistus loppuun.",
-    "linkWarning": "<strong>Varoitus!</strong> Sinun on vielä linkitettävä Amazon- / Google-tilisi, jotta voit käyttää palvelua! Lisätietoja on <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">täällä</a>.",
+    "linkWarning": "<strong>Varoitus!</strong> Sinun on vielä linkitettävä Alexa tai Google Home, jotta voit käyttää palvelua. Katso, miten <a href=\"/help/start/connect-alexa\">yhdistät Alexan</a> tai <a href=\"/help/start/connect-google\">yhdistät Google Homen</a>.",
     "support": "Voit tukea palvelun ylläpitoa <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPalin</a> tai <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsorsin</a> kautta.",
     "heading": "Käyttäjän laitteet: {{user}}",
     "total": "Yhteensä: {{total}}",
@@ -295,7 +243,8 @@
     "delete": "Poista",
     "deleteLabel": "Poista: {{name}}",
     "add": "Lisää laite",
-    "changesSent": "Laitteisiin tekemäsi muutokset lähetetään automaattisesti linkitettyihin Alexa- ja Google Home -tileihisi, yleensä muutamassa sekunnissa. Myös Alexa-taidon linkittäminen tai uudelleenlinkittäminen lähettää laitteesi Alexalle."
+    "changesSent": "Laitteisiin tekemäsi muutokset lähetetään automaattisesti linkitettyihin Alexa- ja Google Home -tileihisi, yleensä muutamassa sekunnissa. Myös Alexa-taidon linkittäminen tai uudelleenlinkittäminen lähettää laitteesi Alexalle.",
+    "helpLink": "Ohjeita laitteista"
   },
   "deviceForm": {
     "title": "Laitteen asetukset",
@@ -420,7 +369,9 @@
     "reportState": "Raportoi tila",
     "reportStateTip": "Alexan tilapyynnöt on rajoitettu 250:een tunnissa laitetta kohden",
     "reportStateHelp": "Lisätietoja on tilan raportoinnin ohjeissa",
-    "save": "Tallenna"
+    "save": "Tallenna",
+    "namingHelp": "Vinkkejä nimeämiseen",
+    "typesHelp": "Minkä tyypin valitsen?"
   },
   "client": {
     "fixBeforeSaving": "Korjaa ennen tallentamista",
@@ -438,7 +389,8 @@
     "confirmDeleteTokens": "Haluatko varmasti poistaa OAuth-tunnisteesi? Sinun on linkitettävä Amazon- / Google-tilisi uudelleen, jotta voit taas käyttää palvelua!",
     "confirmDeleteAccount": "Haluatko varmasti poistaa tilisi ja kaikki siihen liittyvät tiedot? Tätä ei voi kumota!",
     "registerFailed": "Käyttäjätilin luonti epäonnistui, vastaus: {{response}}",
-    "passwordsDontMatch": "Salasanat eivät täsmää"
+    "passwordsDontMatch": "Salasanat eivät täsmää",
+    "reviewHelp": "Mitä kukin ongelma tarkoittaa"
   },
   "rules": {
     "friendlyName": {
@@ -511,8 +463,8 @@
     "needTo": "Jotta voit käyttää palvelua, sinun on:",
     "stepAccount": "Luotava <a href=\"/new-user\">tili</a>.",
     "stepDevices": "Määritettävä yksi tai useampi <a href=\"/devices\">laite</a>.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Asennettava palveluun liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Luotava <span translate=\"no\">Node-RED</span>-työnkulut</a> laitteillesi.",
+    "stepNodes": "<a href=\"/help/start/install-nodes\">Asennettava palveluun liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
+    "stepFlows": "<a href=\"/help/recipes\">Luotava <span translate=\"no\">Node-RED</span>-työnkulut</a> laitteillesi.",
     "authorise": "Valitse <em>Valtuuta</em>, jotta {{client}} saa luvan ohjata laitteitasi.",
     "signInWith": "Kirjaudu sisään <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-tililläsi.",
     "permission": "Linkittämällä tilisi annat {{client}}-palvelulle luvan ohjata laitteitasi.",
@@ -529,7 +481,7 @@
     "home": "Siirry etusivulle",
     "myDevices": "Omat laitteet",
     "login": "Kirjaudu sisään",
-    "help": "Tarvitsetko apua? Katso <a href=\"{{docs}}\">ohjeet</a>.",
+    "help": "Tarvitsetko apua? Katso <a href=\"/help\">ohjesivut</a>.",
     "notFound": {
       "heading": "Sivua ei löytynyt",
       "text": "Tässä osoitteessa ei ole sivua. Sivu on ehkä siirretty, tai linkissä voi olla kirjoitusvirhe."
@@ -705,5 +657,129 @@
     "modifications": "CB-Net voi muuttaa verkkosivustonsa käyttöehtoja milloin tahansa ilman ilmoitusta. Käyttämällä tätä verkkosivustoa sitoudut noudattamaan näiden käyttöehtojen kulloinkin voimassa olevaa versiota.",
     "lawHeading": "8. Sovellettava laki",
     "law": "Näihin ehtoihin sovelletaan Yhdistyneen kuningaskunnan lakeja, ja niitä tulkitaan niiden mukaisesti, ja alistut peruuttamattomasti kyseisen valtion tai paikan tuomioistuinten yksinomaiseen toimivaltaan."
+  },
+  "help": {
+    "title": "Ohjeet",
+    "intro": "Ohjaa Node-RED-työnkulkujasi Alexalla ja Google Homella. Aloita oppaasta tai hae tarvitsemaasi.",
+    "skip": "Siirry artikkeliin",
+    "print": "Tulosta tämä sivu",
+    "exampleDevice": "Olohuoneen lamppu",
+    "allLanguages": "Kaikilla kielillä",
+    "englishBadgeLabel": "englanniksi",
+    "inEnglish": "Tämä artikkeli on englanniksi. Aloitus-ohjeet ovat saatavilla omalla kielelläsi:",
+    "englishOnly": "Tämä artikkeli on englanniksi.",
+    "inYourLanguage": "Tämä artikkeli on omalla kielelläsi.",
+    "outdated": "Tämä käännös voi olla jäljessä englanninkielisestä versiosta.",
+    "readEnglish": "Lue englanniksi",
+    "home": {
+      "heading": "Miten voimme auttaa?",
+      "waysLabel": "Mistä aloittaa",
+      "firstTime": {
+        "title": "Ensimmäinen käyttöönotto",
+        "text": "Lyhyet vaiheet tilin luomisesta ensimmäiseen äänikomentoon. Kokeilemiseen ei tarvita älylaitteita."
+      },
+      "devices": {
+        "title": "Lisää tai muuta laitteita",
+        "text": "Valitse oikea tyyppi ja kopioi sille valmis työnkulku."
+      },
+      "problem": {
+        "title": "Korjaa ongelma",
+        "text": "Aloita siitä, mitä näet. Jokainen sivu käy tarkistukset läpi järjestyksessä."
+      },
+      "allTopics": "Kaikki aiheet",
+      "languages": "Aloitus-ohjeet ovat saatavilla sivuston kaikilla {{number}} kielellä. Muut artikkelit ovat toistaiseksi englanniksi, ja niiden alussa kerrotaan siitä."
+    },
+    "setup": {
+      "heading": "Oma kokoonpanosi",
+      "verified": "Tili vahvistettu",
+      "notVerified": "Vahvista tilisi",
+      "devices_one": "{{count}} laite",
+      "devices_other": "{{count}} laitetta",
+      "noDevices": "Lisää ensimmäinen laitteesi",
+      "alexa": "Alexa yhdistetty",
+      "connectAlexa": "Yhdistä Alexa",
+      "google": "Google Home yhdistetty",
+      "connectGoogle": "Yhdistä Google Home",
+      "review_one": "{{count}} laite on tarkistettava",
+      "review_other": "{{count}} laitetta on tarkistettava"
+    },
+    "sections": {
+      "start": {
+        "title": "Aloitus",
+        "summary": "Uudesta tilistä ensimmäiseen äänikomentoon, vaihe vaiheelta."
+      },
+      "devices": {
+        "title": "Laitteet",
+        "summary": "Laitetyypit, nimet ja mitä kukin avustaja tukee."
+      },
+      "recipes": {
+        "title": "Työnkulkureseptit",
+        "summary": "Valmiita työnkulkuja kopioitavaksi Node-REDiin, yksi kullekin laitetyypille."
+      },
+      "state": {
+        "title": "Tilan raportointi",
+        "summary": "Näytä laitteidesi tila Alexa- ja Google-sovelluksissa."
+      },
+      "troubleshoot": {
+        "title": "Vianmääritys",
+        "summary": "Aloita siitä, mitä näet, ja käy tarkistukset läpi järjestyksessä."
+      },
+      "reference": {
+        "title": "Viiteopas",
+        "summary": "Viestit, tila ja solmujen asetukset kokeneille käyttäjille."
+      },
+      "account": {
+        "title": "Tili ja asetukset",
+        "summary": "Kieli, teema, salasana sekä tilin linkityksen purkaminen tai tilin poistaminen."
+      },
+      "guides": {
+        "title": "Lisäoppaat",
+        "summary": "Pääpolun ulkopuolelta: MQTT-laitteet ja siirtyminen toisesta palvelusta."
+      }
+    },
+    "nav": {
+      "label": "Ohjeiden aiheet",
+      "otherSections": "Lisää ohjeita",
+      "onThisPage": "Tällä sivulla",
+      "breadcrumb": "Olet tässä",
+      "pager": "Edellinen ja seuraava artikkeli",
+      "previous": "Edellinen",
+      "next": "Seuraava",
+      "related": "Aiheeseen liittyvät artikkelit",
+      "step": "Vaihe {{number}}"
+    },
+    "search": {
+      "label": "Hae ohjeista",
+      "placeholder": "Hae ohjeista, esimerkiksi ”ei vastaa” tai ”termostaatti”",
+      "button": "Hae",
+      "title": "Hae ohjeista",
+      "resultCount_one": "{{count}} artikkeli löytyi",
+      "resultCount_other": "{{count}} artikkelia löytyi",
+      "none": "Haulla ”{{q}}” ei löytynyt artikkeleita. Kokeile muita sanoja tai selaa aiheita."
+    },
+    "callout": {
+      "note": "Huomio",
+      "tip": "Vinkki",
+      "warning": "Tärkeää",
+      "check": "Tarkista, että se toimii"
+    },
+    "flow": {
+      "pictureTitle": "Työnkulku ”{{name}}”",
+      "useDevice": "Käytä omaa laitettani",
+      "useDeviceHelp": "Kopioitu työnkulku on määritetty tälle laitteelle.",
+      "noDevice": "Lisää laite, jolla on nämä rajapinnat, niin saat tämän työnkulun valmiiksi määritettynä sille.",
+      "download": "Lataa",
+      "copy": "Kopioi työnkulku",
+      "json": "Kopioitava työnkulku"
+    }
+  },
+  "helpClient": {
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "copyFailed": "Kopiointi ei onnistunut. Valitse teksti ja kopioi se itse.",
+    "noResults": "Ei osuvia artikkeleita. Kokeile muita sanoja.",
+    "allResults": "Näytä kaikki tulokset",
+    "resultsFound_one": "{{count}} artikkeli löytyi",
+    "resultsFound_other": "{{count}} artikkelia löytyi"
   }
 }

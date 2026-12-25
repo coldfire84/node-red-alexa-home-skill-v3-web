@@ -18,8 +18,6 @@
     "main": "Pagrindinis",
     "menu": "Meniu",
     "home": "Pradžia",
-    "documentation": "Dokumentacija",
-    "inEnglish": "anglų kalba",
     "opensNewTab": "(atsidaro naujame skirtuke)",
     "about": "Apie",
     "privacy": "Privatumo politika",
@@ -29,7 +27,8 @@
     "signedInAs": "Prisijungta kaip <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Mano įrenginiai",
     "myAccount": "Mano paskyra",
-    "logout": "Atsijungti"
+    "logout": "Atsijungti",
+    "help": "Pagalba"
   },
   "theme": {
     "label": "Tema",
@@ -51,111 +50,55 @@
     "close": "Uždaryti"
   },
   "home": {
-    "welcome": "Sveiki atvykę į {{brand}} registracijos puslapį – ši paslauga veikia ir su Amazon Alexa, ir su Google Assistant / Google Home.",
-    "availability": "Ši žiniatinklio paslauga prieinama 12 Amazon Alexa rinkų, o Google Home / Google Assistant – anglų ir vokiečių kalbomis. Ji leidžia greitai balsu valdyti jūsų Node-RED srautus (netrukus bus ir daugiau rinkų!).",
-    "outOfBand": "Paslauga palaiko būsenos atnaujinimus ne per įprastą duomenų perdavimo kanalą (angl. out of band), pavyzdžiui, po fizinių ar kitų automatizuotų veiksmų su įrenginiais, ir realiuoju laiku rodo įrenginių būseną išmaniųjų namų asistentų programėlėse.",
     "support": "Šios paslaugos tolesnę plėtrą ir prieglobos išlaidas galite paremti per PayPal: {{paypalButton}} arba per <a href=\"{{sponsors}}\">GitHub Sponsors programą.</a>",
     "donate": "Paaukoti per PayPal",
-    "screenshotAlt": "Alexa ir Google Home programėlių ekrano kopijų koliažas",
-    "capabilitiesHeading": "Galimybės",
-    "capabilitiesIntro": "{{brand}} palaiko įvairias galimybes, jos nurodytos toliau esančioje lentelėje. Atminkite, kad kai kurios galimybės priklauso nuo regiono; daugiau informacijos (apie Alexa) rasite puslapyje <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Šiuo metu šiai paslaugai taikomi šie regioniniai apribojimai:",
-    "lockLimit": "<strong>Užrakto valdymas:</strong> neprieinamas naudotojams, esantiems Italijoje ir Meksikoje",
-    "colAlexa": "Alexa sąsaja",
-    "colGoogle": "Google funkcija",
-    "colControls": "Palaikomi valdikliai",
-    "colUsage": "Naudojimo pavyzdys",
-    "colCommands": "Komandų pavyzdžiai",
-    "experimental": "Eksperimentinis",
-    "experimentalNumber": "Eksperimentinis (tik skaičius)",
-    "experimentalNote": "Eksperimentinis*",
-    "none": "Nėra",
-    "openCloseBlinds": "OpenClose (tik žaliuzėms / markizėms)",
-    "noCommands": "*Komandų nėra*",
-    "notApplicable": "Netaikoma",
-    "rows": {
-      "brightness": {
-        "controls": "0–100 %, didinti, mažinti",
-        "usage": "Išmanioji lemputė / šviestuvas su MQTT",
-        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "Kanalo numeris, pavadinimas ir pan.",
-        "usage": "HTTP Out mazgas",
-        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "Raudona, žalia, mėlyna ir kt.",
-        "usage": "Išmanioji lemputė / šviestuvas su MQTT",
-        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "Šilta, šiltai balta, kaitrinė, švelniai balta, balta, dienos šviesa, dienos šviesos balta, šalta, šaltai balta",
-        "usage": "Išmanioji lemputė / šviestuvas su MQTT",
-        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "\"Alexa, is the Kitchen window open?\" Šią sąsają taip pat galite naudoti kaip paleidiklį."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, garso įvestis 1, garso įvestis 2 ir \"Chromecast\"",
-        "usage": "Yamaha Music Cast stiprintuvas",
-        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
-      },
-      "lock": {
-        "controls": "Užrakinti / atrakinti",
-        "usage": "Prie MQTT prijungtas užraktas",
-        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Šią sąsają galite naudoti kaip paleidiklį su Alexa"
-      },
-      "playback": {
-        "controls": "Leisti, pristabdyti, sustabdyti, persukti pirmyn, persukti atgal, kitas įrašas, ankstesnis įrašas, pradėti iš naujo",
-        "usage": "Kodi RPC (įskaitant Plex priedo valdymą)",
-        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "Didinti %, mažinti %, nustatyti konkretų %",
-        "usage": "Bet kuris ventiliatorius su MQTT",
-        "commands": "\"Alexa, set Bedroom Fan to 50%\""
-      },
-      "power": {
-        "controls": "Įjungti / išjungti",
-        "usage": "Bet kuris išmanusis jungiklis / kištukinis lizdas su MQTT, Kodi RPC (su HDMI CEC)",
-        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "0–100 (žaliuzės), 0–10 (visi kiti įrenginiai)",
-        "usage": "Bet kokios išmaniosios žaliuzės su MQTT.",
-        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "Įjungti / išjungti",
-        "usage": "Bet kuris išmanusis jungiklis su MQTT",
-        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "Nustatyti garsumą iki #, didinti / mažinti garsumą, nutildyti, panaikinti nutildymą",
-        "usage": "Stiprintuvas, AVR, bet kuris įrenginys, kuriam galima nustatyti konkretų garsumą",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "Didinti / mažinti garsumą, nutildyti, panaikinti nutildymą",
-        "usage": "Įrenginys, kurio garsumo negalima nustatyti konkrečia reikšme; galima tik jį didinti, mažinti, nutildyti ir panaikinti nutildymą",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
-      },
-      "temperature": {
-        "commands": "\"Alexa, what is the temperature in the Lounge?\""
-      },
-      "thermostat": {
-        "name": "Termostato valdymas (vienas taškas)",
-        "controls": "Automatinis, taupusis, šildymas, vėsinimas, konkreti temperatūra",
-        "usage": "Bet kuris termostato galinis taškas Node-RED",
-        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
-      }
+    "disclaimer": "<b>Atsakomybės apribojimas</b>: aš / šios paslaugos ir svetainės kūrėjai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
+    "eyebrow": "Balso valdymas Node-RED",
+    "heading": "Jūs pasakote, Node-RED padaro.",
+    "lead": "Prijunkite Alexa ir Google Home prie srautų, kuriuos jau naudojate. Jūsų įrenginiai, jūsų mazgai, jūsų taisyklės.",
+    "ctaRegister": "Sukurti nemokamą paskyrą",
+    "ctaStart": "Kaip tai veikia",
+    "ctaDevices": "Eiti į „Mano įrenginiai“",
+    "ctaHelp": "Atidaryti pagalbą",
+    "factAssistants": "Alexa ir Google Home",
+    "factFree": "Nemokama ir atvirojo kodo",
+    "factLanguages": "{{number}} kalbomis",
+    "stepsHeading": "Pradėkite per tris žingsnius",
+    "step1Title": "Aprašykite įrenginius",
+    "step1Text": "Kiekvienam įrenginiui suteikite pavadinimą ir nurodykite, ką jis gali: įjungti ir išjungti, ryškumas, spalva, temperatūra.",
+    "step2Title": "Susiekite Alexa arba Google",
+    "step2Text": "Įjunkite įgūdį Alexa programėlėje arba susiekite paslaugą Google Home. Jūsų įrenginiai atsiras per kelias sekundes.",
+    "step3Title": "Sukurkite srautą",
+    "step3Text": "Pridėkite mazgus į Node-RED. Kiekviena balso komanda ateina kaip pranešimas, į kurį jūsų srautas gali reaguoti.",
+    "stepsMore": "Skaityti „Pirmieji žingsniai“",
+    "flowHeading": "Jūsų Node-RED, jūsų taisyklės",
+    "flowText": "Komandos ateina kaip paprasti pranešimai, vienodi iš Alexa ir Google. Perduokite juos toliau bet kuriuo mazgu, kurį jau naudoja jūsų srautas: MQTT, HTTP, Zigbee ar savo kodu.",
+    "flowAlt": "Raspberry Pi plokštė ant tamsaus stalo",
+    "flowExample": "Pranešimo pavyzdys: msg.command yra SetBrightness, o msg.payload yra 40",
+    "devicesHeading": "Šviestuvai, kištukai, termostatai, žaliuzės ir dar daugiau",
+    "devicesText": "Nuo vieno išmaniojo kištuko iki termostato su režimais: pasirinkite įrenginio tipą ir ką jis gali, o Alexa ir Google žinos, ką pasiūlyti.",
+    "devicesAlt": "Rausvai šviečianti išmanioji lemputė šalia dviejų mažų jutiklių",
+    "devicesMore": "Įrenginių tipai ir ką palaiko kiekvienas asistentas",
+    "stateHeading": "Programėlės rodo tikrą būseną",
+    "stateText": "Paspauskite lempos jungiklį, ir Alexa bei Google programėlės tai parodys. Praneškite būseną iš savo srauto ir leiskite jutikliams paleisti Alexa rutinas.",
+    "stateAlt": "Šiltai šviečiantis medinis pakabinamas šviestuvas prieblandoje",
+    "stateMore": "Kaip pranešti būseną",
+    "recipesHeading": "Pradėkite nuo paruošto srauto",
+    "recipesText": "Nukopijuokite srautą, įklijuokite jį į Node-RED ir pasirinkite įrenginį. Kiekviename recepte parodyta, ką galite pasakyti ir kas pasiekia jūsų srautą.",
+    "recipesAll": "Visi srautų receptai",
+    "recipes": {
+      "lights": "Šviestuvai ir šviesos reguliatoriai",
+      "plugs": "Kištukai ir jungikliai",
+      "thermostats": "Termostatai",
+      "blinds": "Žaliuzės ir ventiliatoriai",
+      "sensors": "Jutikliai",
+      "media": "Užraktai, scenos ir medija"
     },
-    "footnote": "*Žr. rinkų / regionų apribojimus virš lentelės.",
-    "disclaimer": "<b>Atsakomybės apribojimas</b>: aš / šios paslaugos ir svetainės kūrėjai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika."
+    "supportHeading": "Nemokama, išlaikoma iš paramos",
+    "supportText": "Jei ši paslauga jums naudinga, galite padėti padengti jos prieglobos išlaidas.",
+    "sponsors": "GitHub Sponsors",
+    "source": "Šaltinio kodas GitHub",
+    "credits": "Nuotraukų autoriai"
   },
   "interfaces": {
     "BrightnessController": "Ryškumo valdymas",
@@ -180,15 +123,19 @@
     "heading": "Apie šią paslaugą",
     "origins": "Apie šios paslaugos atsiradimą galite paskaityti <a href=\"{{url}}\">čia</a>",
     "helpHeading": "Reikia pagalbos?",
-    "help": "Yra parengta <a href=\"/docs\">išsami dokumentacija</a>.",
-    "stuck": "Vis dar nesiseka? Perskaitykite <a href=\"{{docs}}\">dokumentaciją</a> arba klausimus, klaidas ir funkcijų pageidavimus pateikite <a href=\"{{issues}}\">šio projekto GitHub saugykloje</a>.",
+    "help": "Pradėkite nuo <a href=\"/help\">pagalbos</a>: žingsnis po žingsnio vadovai, paruošti srautai ir atsakymai į dažnas problemas.",
+    "stuck": "Vis dar nepavyksta? Klausimus, klaidų pranešimus ir funkcijų pasiūlymus teikite <a href=\"{{issues}}\">šio projekto GitHub saugykloje</a>.",
     "slack": "Taip pat yra naujas <a href=\"{{url}}\">Slack kanalas</a>, kuriame galite prisijungti prie diskusijos!",
     "disclaimerHeading": "Atsakomybės apribojimas",
     "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
     "privacyHeading": "Privatumo politika",
     "privacyLink": "Spustelėkite, kad peržiūrėtumėte su šia paslauga susijusią <a href=\"/privacy\">privatumo politiką</a>.",
     "privacySummary": "Iš esmės saugomi riboti asmens duomenys, t. y. jūsų el. pašto adresas, naudotojo vardas, gyvenamoji šalis ir informacija, kurią įvedate apie konkrečius įrenginius, kuriuos norite valdyti. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
-    "cookiesSummary": "Slapukai naudojami naršyklės seansams palaikyti ir paslaugos veikimui stebėti per Google Analytics platformas. Šie duomenys leidžia ateityje tobulinti / plėtoti paslaugą ir spręsti veikimo problemas."
+    "cookiesSummary": "Slapukai naudojami naršyklės seansams palaikyti ir paslaugos veikimui stebėti per Google Analytics platformas. Šie duomenys leidžia ateityje tobulinti / plėtoti paslaugą ir spręsti veikimo problemas.",
+    "intro": "{{brand}} sujungia Amazon Alexa ir Google Home su jūsų Node-RED srautais. Paslauga nemokama ir atvirojo kodo.",
+    "creditsHeading": "Nuotraukų autoriai",
+    "creditsIntro": "Pagrindinio puslapio nuotraukos yra iš Unsplash ir naudojamos pagal <a href=\"{{license}}\">Unsplash licenciją</a>.",
+    "creditsItem": "Nuotrauka: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
   },
   "login": {
     "heading": "Prisijunkite",
@@ -272,12 +219,13 @@
     "tokensIntro": "Toliau esančiu mygtuku iš naujo nustatykite savo Google ir Amazon OAuth prieigos raktus (atminkite, kad norėdami vėl naudotis šia paslauga, turėsite iš naujo susieti savo paskyrą (-as)!).",
     "deleteTokens": "Ištrinti prieigos raktus",
     "deleteIntro": "Nusprendėte pašalinti paskyrą? Spustelėkite toliau esantį mygtuką, kad ištrintumėte paskyrą ir visus susijusius duomenis.",
-    "deleteAccount": "Ištrinti paskyrą"
+    "deleteAccount": "Ištrinti paskyrą",
+    "tokensHelp": "Ką tai daro"
   },
   "devices": {
     "warning": "Įspėjimas!",
     "verifyWarning": "<strong>Įspėjimas!</strong> Turite patvirtinti savo paskyrą! Eikite į <a href=\"{{url}}\">{{url}}</a>, kad sugeneruotumėte el. pašto patvirtinimo kodą ir užbaigtumėte procesą.",
-    "linkWarning": "<strong>Įspėjimas!</strong> Kad galėtumėte naudotis šia paslauga, dar turite susieti savo Amazon / Google paskyrą! Daugiau informacijos rasite <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">čia</a>.",
+    "linkWarning": "<strong>Įspėjimas!</strong> Kad galėtumėte naudotis šia paslauga, dar turite susieti Alexa arba Google Home. Žr., kaip <a href=\"/help/start/connect-alexa\">prijungti Alexa</a> arba <a href=\"/help/start/connect-google\">prijungti Google Home</a>.",
     "support": "Šios paslaugos tolesnį veikimą galite paremti per <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> arba <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Naudotojo {{user}} įrenginiai",
     "total": "Iš viso: {{total}}",
@@ -297,7 +245,8 @@
     "delete": "Ištrinti",
     "deleteLabel": "Ištrinti {{name}}",
     "add": "Pridėti įrenginį",
-    "changesSent": "Jūsų įrenginių pakeitimai automatiškai išsiunčiami į susietas Alexa ir Google Home paskyras, paprastai per kelias sekundes. Susiejant arba iš naujo susiejant Alexa įgūdį, jūsų įrenginiai taip pat išsiunčiami Alexa."
+    "changesSent": "Jūsų įrenginių pakeitimai automatiškai išsiunčiami į susietas Alexa ir Google Home paskyras, paprastai per kelias sekundes. Susiejant arba iš naujo susiejant Alexa įgūdį, jūsų įrenginiai taip pat išsiunčiami Alexa.",
+    "helpLink": "Pagalba dėl įrenginių"
   },
   "deviceForm": {
     "title": "Įrenginio konfigūracija",
@@ -422,7 +371,9 @@
     "reportState": "Pranešti būseną",
     "reportStateTip": "Alexa būsenos užklausų skaičius ribojamas iki 250 per valandą vienam įrenginiui",
     "reportStateHelp": "Daugiau informacijos rasite būsenos pranešimų žinyne",
-    "save": "Išsaugoti"
+    "save": "Išsaugoti",
+    "namingHelp": "Pavadinimų patarimai",
+    "typesHelp": "Kurį tipą pasirinkti?"
   },
   "client": {
     "fixBeforeSaving": "Ištaisykite prieš išsaugodami",
@@ -442,7 +393,8 @@
     "confirmDeleteTokens": "Ar tikrai norite ištrinti savo OAuth prieigos raktus? Norėdami vėl naudotis šia paslauga, turėsite iš naujo susieti savo Amazon / Google paskyras!",
     "confirmDeleteAccount": "Ar tikrai norite ištrinti savo paskyrą / visus susijusius duomenis? Šio veiksmo anuliuoti negalima!",
     "registerFailed": "Nepavyko sukurti naudotojo paskyros, atsakymas: {{response}}",
-    "passwordsDontMatch": "Slaptažodžiai nesutampa"
+    "passwordsDontMatch": "Slaptažodžiai nesutampa",
+    "reviewHelp": "Ką reiškia kiekviena problema"
   },
   "rules": {
     "friendlyName": {
@@ -515,8 +467,8 @@
     "needTo": "Kad galėtumėte naudotis šia paslauga, turite:",
     "stepAccount": "Susikurti <a href=\"/new-user\">paskyrą</a>.",
     "stepDevices": "Apibrėžti vieną ar daugiau <a href=\"/devices\">įrenginių</a>.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Įdiegti atitinkamus <span translate=\"no\">Node-RED</span> mazgus.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Sukonfigūruoti <span translate=\"no\">Node-RED</span> srautus</a> naudojant savo įrenginius.",
+    "stepNodes": "<a href=\"/help/start/install-nodes\">Įdiegti atitinkamus <span translate=\"no\">Node-RED</span> mazgus.</a>",
+    "stepFlows": "<a href=\"/help/recipes\">Sukonfigūruoti <span translate=\"no\">Node-RED</span> srautus</a> naudojant savo įrenginius.",
     "authorise": "Spustelėkite <em>Suteikti prieigą</em>, kad leistumėte {{client}} valdyti jūsų įrenginius.",
     "signInWith": "Prisijunkite naudodami savo <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> paskyrą.",
     "permission": "Susiedami paskyrą suteikiate {{client}} leidimą valdyti jūsų įrenginius.",
@@ -533,7 +485,7 @@
     "home": "Eiti į pradžios puslapį",
     "myDevices": "Mano įrenginiai",
     "login": "Prisijungti",
-    "help": "Ieškote pagalbos? Žr. <a href=\"{{docs}}\">dokumentaciją</a>.",
+    "help": "Ieškote pagalbos? Žr. <a href=\"/help\">pagalbos puslapius</a>.",
     "notFound": {
       "heading": "Puslapis nerastas",
       "text": "Šiuo adresu puslapio nėra. Galbūt jis perkeltas arba nuorodoje yra rašybos klaida."
@@ -709,5 +661,137 @@
     "modifications": "CB-Net gali bet kada be įspėjimo peržiūrėti šias savo svetainės paslaugų teikimo sąlygas. Naudodamiesi šia svetaine sutinkate laikytis tuo metu galiojančios šių paslaugų teikimo sąlygų versijos.",
     "lawHeading": "8. Taikytina teisė",
     "law": "Šioms taisyklėms ir sąlygoms taikoma Jungtinės Karalystės teisė ir pagal ją jos aiškinamos, o jūs neatšaukiamai sutinkate su išimtine tos valstybės ar vietovės teismų jurisdikcija."
+  },
+  "help": {
+    "title": "Pagalba",
+    "intro": "Valdykite Node-RED srautus su Alexa ir Google Home. Pradėkite nuo vadovo arba ieškokite to, ko reikia.",
+    "skip": "Pereiti prie straipsnio",
+    "print": "Spausdinti šį puslapį",
+    "exampleDevice": "Svetainės lempa",
+    "allLanguages": "Visomis kalbomis",
+    "englishBadgeLabel": "anglų kalba",
+    "inEnglish": "Šis straipsnis yra anglų kalba. „Pirmieji žingsniai“ yra ir jūsų kalba:",
+    "englishOnly": "Šis straipsnis yra anglų kalba.",
+    "inYourLanguage": "Šis straipsnis yra jūsų kalba.",
+    "outdated": "Šis vertimas gali atsilikti nuo angliškos versijos.",
+    "readEnglish": "Skaityti angliškai",
+    "home": {
+      "heading": "Kuo galime padėti?",
+      "waysLabel": "Nuo ko pradėti",
+      "firstTime": {
+        "title": "Pirmasis nustatymas",
+        "text": "Trumpi žingsniai nuo paskyros iki pirmosios balso komandos. Išbandyti galima be išmaniųjų įrenginių."
+      },
+      "devices": {
+        "title": "Pridėti arba keisti įrenginius",
+        "text": "Pasirinkite tinkamą tipą ir nukopijuokite jam paruoštą srautą."
+      },
+      "problem": {
+        "title": "Išspręsti problemą",
+        "text": "Pradėkite nuo to, ką matote. Kiekviename puslapyje patikrinimai pateikti iš eilės."
+      },
+      "allTopics": "Visos temos",
+      "languages": "„Pirmieji žingsniai“ yra visomis {{number}} svetainės kalbomis. Kiti straipsniai kol kas yra anglų kalba, ir tai nurodyta jų viršuje."
+    },
+    "setup": {
+      "heading": "Jūsų sąranka",
+      "verified": "Paskyra patvirtinta",
+      "notVerified": "Patvirtinkite paskyrą",
+      "devices_one": "{{count}} įrenginys",
+      "devices_few": "{{count}} įrenginiai",
+      "devices_many": "{{count}} įrenginio",
+      "devices_other": "{{count}} įrenginių",
+      "noDevices": "Pridėkite pirmąjį įrenginį",
+      "alexa": "Alexa prijungta",
+      "connectAlexa": "Prijunkite Alexa",
+      "google": "Google Home prijungta",
+      "connectGoogle": "Prijunkite Google Home",
+      "review_one": "Reikia peržiūrėti {{count}} įrenginį",
+      "review_few": "Reikia peržiūrėti {{count}} įrenginius",
+      "review_many": "Reikia peržiūrėti {{count}} įrenginio",
+      "review_other": "Reikia peržiūrėti {{count}} įrenginių"
+    },
+    "sections": {
+      "start": {
+        "title": "Pirmieji žingsniai",
+        "summary": "Nuo naujos paskyros iki pirmosios balso komandos, žingsnis po žingsnio."
+      },
+      "devices": {
+        "title": "Įrenginiai",
+        "summary": "Įrenginių tipai, pavadinimai ir ką palaiko kiekvienas asistentas."
+      },
+      "recipes": {
+        "title": "Srautų receptai",
+        "summary": "Paruošti srautai, kuriuos galite nukopijuoti į Node-RED, po vieną kiekvienai įrenginių rūšiai."
+      },
+      "state": {
+        "title": "Būsenos pranešimai",
+        "summary": "Rodykite savo įrenginių būseną Alexa ir Google programėlėse."
+      },
+      "troubleshoot": {
+        "title": "Trikčių šalinimas",
+        "summary": "Pradėkite nuo to, ką matote, ir atlikite patikrinimus iš eilės."
+      },
+      "reference": {
+        "title": "Žinynas",
+        "summary": "Pranešimai, būsena ir mazgų nustatymai patyrusiems naudotojams."
+      },
+      "account": {
+        "title": "Paskyra ir nustatymai",
+        "summary": "Kalba, tema, slaptažodis, paskyros atsiejimas arba ištrynimas."
+      },
+      "guides": {
+        "title": "Papildomi vadovai",
+        "summary": "Už pagrindinio kelio ribų: MQTT įrenginiai ir perėjimas iš kitos paslaugos."
+      }
+    },
+    "nav": {
+      "label": "Pagalbos temos",
+      "otherSections": "Daugiau pagalbos",
+      "onThisPage": "Šiame puslapyje",
+      "breadcrumb": "Jūs esate čia",
+      "pager": "Ankstesnis ir kitas straipsnis",
+      "previous": "Ankstesnis",
+      "next": "Kitas",
+      "related": "Susiję straipsniai",
+      "step": "{{number}} žingsnis"
+    },
+    "search": {
+      "label": "Ieškoti pagalboje",
+      "placeholder": "Ieškokite pagalboje, pavyzdžiui, „neatsako“ arba „termostatas“",
+      "button": "Ieškoti",
+      "title": "Paieška pagalboje",
+      "resultCount_one": "Rastas {{count}} straipsnis",
+      "resultCount_few": "Rasti {{count}} straipsniai",
+      "resultCount_many": "Rasta {{count}} straipsnio",
+      "resultCount_other": "Rasta {{count}} straipsnių",
+      "none": "Nėra straipsnių, atitinkančių „{{q}}“. Pabandykite kitus žodžius arba naršykite temas."
+    },
+    "callout": {
+      "note": "Pastaba",
+      "tip": "Patarimas",
+      "warning": "Svarbu",
+      "check": "Patikrinkite, ar pavyko"
+    },
+    "flow": {
+      "pictureTitle": "Srautas „{{name}}“",
+      "useDevice": "Naudoti mano įrenginį",
+      "useDeviceHelp": "Nukopijuotas srautas nustatytas šiam įrenginiui.",
+      "noDevice": "Pridėkite įrenginį su šiomis sąsajomis, ir šis srautas bus nustatytas jam.",
+      "download": "Atsisiųsti",
+      "copy": "Kopijuoti srautą",
+      "json": "Srautas kopijavimui"
+    }
+  },
+  "helpClient": {
+    "copy": "Kopijuoti",
+    "copied": "Nukopijuota",
+    "copyFailed": "Nepavyko nukopijuoti. Pažymėkite tekstą ir nukopijuokite jį patys.",
+    "noResults": "Atitinkančių straipsnių nėra. Pabandykite kitus žodžius.",
+    "allResults": "Rodyti visus rezultatus",
+    "resultsFound_one": "Rastas {{count}} straipsnis",
+    "resultsFound_few": "Rasti {{count}} straipsniai",
+    "resultsFound_many": "Rasta {{count}} straipsnio",
+    "resultsFound_other": "Rasta {{count}} straipsnių"
   }
 }
