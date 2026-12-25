@@ -62,7 +62,6 @@ To link your Amazon account:
 
 Link your Google Account
 ************************
-.. warning:: If your locale is **not** English **or** German you currently have to request extension of the service to your Google account. Please contact `node-red@cb-net.co.uk <mailto:node-red@cb-net.co.uk>`_ for access. Once granted access, look for "[test] Node-RED Smart Home Control" in the steps below.
 
 To link your Google account:
 
