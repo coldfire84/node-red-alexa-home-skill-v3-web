@@ -1,5 +1,5 @@
 'use strict';
-// scripts/repair-devices.js run as an operator runs it: arguments are
+// scripts/archive/repair-devices.js run as an operator runs it: arguments are
 // checked before anything else happens, writing to every account needs
 // --all, files it did not create are never changed or removed, and a
 // device it could not write gives exit status 1 until a resume writes it.
@@ -9,7 +9,7 @@ const path = require('path');
 const { tempDir, scriptDatabase, runScript, bytesOf } = require('../script-cli');
 
 module.exports = async (t, { SRC }) => {
-  const SCRIPT = 'repair-devices.js';
+  const SCRIPT = 'archive/repair-devices.js';
   const ID = '5f0c2a9e8b1d4c3a2e1f0a9b';
   const cwd = tempDir('repair-cli-');
   const connects = (r) => /Connecting to MongoDB/.test(r.stdout + r.stderr);

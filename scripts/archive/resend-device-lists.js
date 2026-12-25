@@ -4,16 +4,16 @@
 ///////////////////////////////////////////////////////////////////////////
 // Usage, inside the running container (it uses the app's .env, database
 // and ghomejwt.json):
-//   node scripts/resend-device-lists.js                   dry run: counts only
-//   node scripts/resend-device-lists.js --account <id>    dry run, one account
+//   node scripts/archive/resend-device-lists.js                   dry run: counts only
+//   node scripts/archive/resend-device-lists.js --account <id>    dry run, one account
 //                                                         (active or not)
-//   node scripts/resend-device-lists.js --apply --account <id>
-//   node scripts/resend-device-lists.js --apply --all     everyone active
-//   node scripts/resend-device-lists.js --apply --all --state <file>
+//   node scripts/archive/resend-device-lists.js --apply --account <id>
+//   node scripts/archive/resend-device-lists.js --apply --all     everyone active
+//   node scripts/archive/resend-device-lists.js --apply --all --state <file>
 //                                                         the same, with a
 //                                                         progress file named
 //                                                         by you
-//   node scripts/resend-device-lists.js --apply --resume <file>
+//   node scripts/archive/resend-device-lists.js --apply --resume <file>
 //                                                         continue an
 //                                                         interrupted run
 // Options:
@@ -43,10 +43,10 @@
 // names, ids or tokens.
 'use strict';
 const path = require('path');
-const { parseArgs, UsageError, errorLine } = require('./lib/args');
+const { parseArgs, UsageError, errorLine } = require('../lib/args');
 
 const USAGE =
-  'Usage: node scripts/resend-device-lists.js [--apply] [--account <id> | --all] [--days <n>] [--rate <n>] [--state <file> | --resume <file>]';
+  'Usage: node scripts/archive/resend-device-lists.js [--apply] [--account <id> | --all] [--days <n>] [--rate <n>] [--state <file> | --resume <file>]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -79,14 +79,14 @@ function parse(argv) {
 
 async function main(o) {
   require('dotenv').config({
-    path: path.join(__dirname, '..', '.env'),
+    path: path.join(__dirname, '..', '..', '.env'),
     quiet: true,
   });
   const mongoose = require('mongoose');
-  const db = require('../src/loaders/db');
+  const db = require('../../src/loaders/db');
   const {
     resendDeviceListsAsync,
-  } = require('../src/services/resend-device-lists');
+  } = require('../../src/services/resend-device-lists');
   db.connect();
   try {
     await mongoose.connection.asPromise();

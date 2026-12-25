@@ -29,7 +29,7 @@ const { removeGoogleIfSameLinkAsync } = require('./func-services');
 const { http, userRef } = require('./platform-http');
 
 // In the app's folder, not the working directory, so a script started
-// elsewhere (scripts/resend-device-lists.js) finds it too
+// elsewhere (scripts/archive/resend-device-lists.js) finds it too
 const KEY_FILE = path.join(__dirname, '..', '..', 'ghomejwt.json');
 const TOKEN_URL = 'https://accounts.google.com/o/oauth2/token';
 const SCOPE = 'https://www.googleapis.com/auth/homegraph';

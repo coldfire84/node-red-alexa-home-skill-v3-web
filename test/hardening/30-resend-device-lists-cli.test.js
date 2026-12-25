@@ -1,5 +1,5 @@
 'use strict';
-// scripts/resend-device-lists.js run as an operator runs it: arguments are
+// scripts/archive/resend-device-lists.js run as an operator runs it: arguments are
 // checked before anything else happens, an applying run needs an explicit
 // scope, and files it did not create are never changed or removed.
 const assert = require('assert/strict');
@@ -8,7 +8,7 @@ const path = require('path');
 const { tempDir, scriptDatabase, runScript, bytesOf } = require('../script-cli');
 
 module.exports = async (t, { SRC }) => {
-  const SCRIPT = 'resend-device-lists.js';
+  const SCRIPT = 'archive/resend-device-lists.js';
   const ID = '5f0c2a9e8b1d4c3a2e1f0a9b';
   const cwd = tempDir('resend-cli-');
   const connects = (r) => /Connecting to MongoDB/.test(r.stdout + r.stderr);

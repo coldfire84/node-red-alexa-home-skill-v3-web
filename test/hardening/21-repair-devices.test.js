@@ -1,5 +1,5 @@
 'use strict';
-// The one-off repair (scripts/repair-devices.js) fixes the problems that
+// The one-off repair (scripts/archive/repair-devices.js) fixes the problems that
 // can be fixed without changing how anyone addresses a device, writes
 // each device once and only over the values it read, never renames, can be
 // run again safely, and prints counts only.

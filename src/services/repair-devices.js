@@ -2,7 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // One-off: repair stored devices that break a rule in device-rules.js
 // where the fix does not change how anyone addresses the device. Run by
-// scripts/repair-devices.js; see there for usage.
+// scripts/archive/repair-devices.js; see there for usage.
 //
 // Fixed, by rule code:
 // Only clear-cut cases are changed; anything that would mean guessing how
