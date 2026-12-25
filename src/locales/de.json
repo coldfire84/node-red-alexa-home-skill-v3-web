@@ -1,7 +1,7 @@
 {
   "titles": {
     "home": "Startseite",
-    "about": "Über",
+    "about": "Über uns",
     "privacy": "Datenschutzerklärung",
     "tos": "Nutzungsbedingungen",
     "login": "Anmelden",
@@ -52,8 +52,8 @@
   },
   "home": {
     "welcome": "Willkommen bei der Registrierungsstelle für {{brand}} – dieser Dienst funktioniert mit Amazon Alexa und mit Google Assistant/Google Home.",
-    "availability": "Dieser Webdienst ist in 12 Amazon-Alexa-Märkten sowie auf Englisch und Deutsch für Google Home/Google Assistant verfügbar (weitere Märkte folgen!) und bringt schnell Sprachsteuerung in Ihre Node-RED-Flows.",
-    "outOfBand": "Der Dienst unterstützt Statusaktualisierungen „außerhalb des Sprachassistenten“ (durch Bedienung am Gerät selbst oder andere Automatisierungen) und zeigt den Gerätestatus in Echtzeit in den Apps der Sprachassistenten an.",
+    "availability": "Dieser Webdienst ist in 12 Amazon-Alexa-Märkten sowie für Google Home/Google Assistant auf Englisch und Deutsch verfügbar (weitere Märkte folgen!) und ermöglicht es Ihnen, Ihre Node-RED-Flows schnell mit Sprachsteuerung auszustatten.",
+    "outOfBand": "Der Dienst unterstützt Statusaktualisierungen außerhalb des Sprachassistenten (durch physische Bedienung oder andere automatisierte Geräteinteraktionen) und bietet in den Apps der Sprachassistenten Echtzeiteinblick in den Gerätestatus.",
     "support": "Sie können die laufende Entwicklung und die Hostingkosten dieses Dienstes über PayPal unterstützen: {{paypalButton}} oder alternativ über <a href=\"{{sponsors}}\">das Programm GitHub Sponsors.</a>",
     "donate": "Mit PayPal spenden",
     "screenshotAlt": "Zusammengesetzte Screenshots aus der Alexa-App und der Google Home App",
@@ -76,22 +76,22 @@
       "brightness": {
         "controls": "0–100 %, heller, dunkler",
         "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle Wohnzimmerlicht auf 50 %“, „Alexa, mach Wohnzimmerlicht (heller | dunkler)“, „Alexa, dimme Wohnzimmerlicht“, „Hey Google, stelle Wohnzimmerlicht auf 50 %“"
+        "commands": "„Alexa, erhöhe die Helligkeit des Wohnzimmerlichts“, „Alexa, verringere die Helligkeit des Wohnzimmerlichts“, „Alexa, dimme das Wohnzimmerlicht“, „Hey Google, stelle das Wohnzimmerlicht auf 50 %“"
       },
       "channel": {
         "controls": "Kanalnummer, Sendername usw.",
         "usage": "HTTP-Out-Node",
-        "commands": "„Alexa, schalte Wohnzimmerfernseher auf (101 | Das Erste)“, „Hey Google, schalte Wohnzimmerfernseher auf Kanal 101“"
+        "commands": "„Alexa, stelle den Kanal des Wohnzimmerfernsehers auf (101 | Das Erste)“, „Hey Google, stelle den Kanal des Wohnzimmerfernsehers auf 101“"
       },
       "color": {
         "controls": "Rot, Grün, Blau usw.",
         "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“, „Hey Google, stelle Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“"
+        "commands": "„Alexa, stelle das Wohnzimmerlicht auf Grün | Rot | Gelb | usw.“, „Hey Google, stelle das Wohnzimmerlicht auf Grün | Rot | Gelb | usw.“"
       },
       "colorTemperature": {
         "controls": "Warm, Warmweiß, Glühlampenweiß, Sanftweiß, Weiß, Tageslicht, Tageslichtweiß, Kühl, Kaltweiß",
         "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle Wohnzimmerlicht auf Warmweiß“, „Hey Google, stelle Wohnzimmerlicht auf Warmweiß“"
+        "commands": "„Alexa, stelle das Wohnzimmerlicht auf Warmweiß“, „Hey Google, stelle das Wohnzimmerlicht auf Warmweiß“"
       },
       "contact": {
         "commands": "„Alexa, ist das Küchenfenster offen?“ Sie können diese Schnittstelle auch als Auslöser verwenden."
@@ -104,58 +104,58 @@
       "lock": {
         "controls": "Verriegeln/Entriegeln",
         "usage": "Schloss mit MQTT-Anbindung",
-        "commands": "„Alexa, verriegle Haustür“, „OK Google, entriegle Haustür“"
+        "commands": "„Alexa, verriegle die Haustür“, „OK Google, entriegle die Haustür“"
       },
       "motion": {
         "commands": "Sie können diese Schnittstelle mit Alexa als Auslöser verwenden"
       },
       "playback": {
-        "controls": "Wiedergabe, Pause, Stopp, Vorspulen, Zurückspulen, Weiter, Zurück, Von vorn",
+        "controls": "Wiedergabe, Pause, Stopp, Vorspulen, Zurückspulen, Weiter, Vorheriger Titel, Von vorn",
         "usage": "Kodi RPC (einschließlich Steuerung des Plex-Add-ons)",
-        "commands": "„Alexa, (pausiere | stoppe) Küchenfernseher“, „Alexa, setze Küchenfernseher fort“, „Hey Google, pausiere Küchenfernseher“"
+        "commands": "„Alexa, (pausiere | spiele | stoppe) den Küchenfernseher“, „Hey Google, pausiere den Küchenfernseher“"
       },
       "percentage": {
         "controls": "Um % erhöhen, um % verringern, auf bestimmten Prozentwert setzen",
         "usage": "Jeder Ventilator mit MQTT",
-        "commands": "„Alexa, stelle Schlafzimmerventilator auf 50 %“"
+        "commands": "„Alexa, stelle den Ventilator im Schlafzimmer auf 50 %“"
       },
       "power": {
         "controls": "Ein/Aus",
         "usage": "Jeder smarte Schalter/jede smarte Steckdose mit MQTT, KODI RPC (mit HDMI CEC)",
-        "commands": "„Alexa, schalte Küchenlicht (ein | aus)“, „Alexa, schalte Küchenfernseher (ein | aus)“, „Hey Google, schalte Küchenlicht (ein | aus)“"
+        "commands": "„Alexa, schalte das Küchenlicht (ein | aus)“, „Alexa, schalte den Küchenfernseher (ein | aus)“, „Hey Google, schalte das Küchenlicht (ein | aus)“"
       },
       "range": {
         "controls": "0–100 (Jalousien), 0–10 (alles andere)",
         "usage": "Jede smarte Jalousie mit MQTT.",
-        "commands": "„Alexa, fahre Küchenjalousie (hoch | runter)“, „Alexa, stelle Küchenjalousie auf 100“, „Hey Google, (schließe | öffne) Küchenjalousie“"
+        "commands": "„Alexa, fahre die Küchenjalousie (hoch | runter)“, „Alexa, stelle die Küchenjalousie auf 100“, „Hey Google, (schließe | öffne) die Küchenjalousie“"
       },
       "scene": {
         "controls": "Ein/Aus",
         "usage": "Jeder smarte Schalter mit MQTT",
-        "commands": "„Alexa, schalte Filmabend ein“, „Hey Google, starte Filmabend“"
+        "commands": "„Alexa, schalte „Filmabend“ ein“, „Hey Google, starte „Filmabend““"
       },
       "speaker": {
         "controls": "Lautstärke auf # setzen, Lautstärke erhöhen/verringern, stummschalten, Stummschaltung aufheben",
         "usage": "Verstärker, AVR, jedes Gerät, dessen Lautstärke auf einen bestimmten Wert gesetzt werden kann",
-        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke am AV-Receiver“, „Alexa, schalte AV-Receiver stumm“, „Alexa, stelle die Lautstärke am AV-Receiver auf 50“, „Hey Google, stelle die Lautstärke am AV-Receiver auf 25 %“"
+        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke des AV-Receivers“, „Alexa, schalte den AV-Receiver stumm“, „Alexa, stelle die Lautstärke des AV-Receivers auf 50“, „Hey Google, stelle die Lautstärke des AV-Receivers auf 25 %“"
       },
       "stepSpeaker": {
         "controls": "Lautstärke erhöhen/verringern, stummschalten, Stummschaltung aufheben",
         "usage": "Gerät, dessen Lautstärke nicht auf einen bestimmten Wert gesetzt, sondern nur erhöht/verringert und stummgeschaltet werden kann",
-        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke am AV-Receiver“, „Alexa, schalte AV-Receiver stumm“"
+        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke des AV-Receivers“, „Alexa, schalte den AV-Receiver stumm“"
       },
       "temperature": {
         "commands": "„Alexa, wie warm ist es im Wohnzimmer?“"
       },
       "thermostat": {
-        "name": "Thermostatsteuerung (ein Sollwert)",
+        "name": "Thermostatsteuerung (einzelner Sollwert)",
         "controls": "Automatisch, Eco, Heizen, Kühlen, bestimmte Temperatur",
         "usage": "Jeder Thermostat-Endpunkt in Node-RED",
-        "commands": "„Alexa, stelle Thermostat auf 22 Grad“, „Hey Google, stelle Thermostat auf 22 Grad“"
+        "commands": "„Alexa, stelle das Thermostat auf 22 Grad“, „Hey Google, stelle das Thermostat auf 22 Grad“"
       }
     },
     "footnote": "*Siehe die markt- bzw. regionsspezifischen Einschränkungen über der Tabelle.",
-    "disclaimer": "<b>Haftungsausschluss</b>: Ich bzw. die Ersteller dieses Dienstes und dieser Website sind nicht verantwortlich für Probleme, die sich aus seiner Nutzung ergeben, einschließlich Verlust oder Beschädigung von Geräten, Eigentum, Leib oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko."
+    "disclaimer": "<b>Haftungsausschluss</b>: Ich bzw. die Ersteller dieses Dienstes und dieser Website sind nicht verantwortlich für Probleme, die sich aus der Nutzung dieses Dienstes ergeben, einschließlich Verlust oder Beschädigung von Geräten, Eigentum, Verletzung oder Tod. Sie nutzen diesen Dienst auf eigenes Risiko."
   },
   "interfaces": {
     "BrightnessController": "Helligkeitssteuerung",
@@ -184,10 +184,10 @@
     "stuck": "Kommen Sie trotzdem nicht weiter? Lesen Sie die <a href=\"{{docs}}\">Dokumentation</a> oder stellen Sie Fragen, melden Sie Fehler und wünschen Sie sich Funktionen im <a href=\"{{issues}}\">GitHub-Repository dieses Projekts</a>.",
     "slack": "Außerdem gibt es einen neuen <a href=\"{{url}}\">Slack-Kanal</a>, in dem Sie mitdiskutieren können!",
     "disclaimerHeading": "Haftungsausschluss",
-    "disclaimer": "Ich bzw. die Ersteller und Mitwirkenden dieses Dienstes und/oder dieser Website sind nicht verantwortlich für Probleme, die sich aus seiner Nutzung ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Leib oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
+    "disclaimer": "Ich bzw. die Ersteller und Mitwirkenden dieses Dienstes und/oder dieser Website sind nicht verantwortlich für Probleme, die sich aus der Nutzung dieses Dienstes ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Verletzung oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
     "privacyHeading": "Datenschutzerklärung",
     "privacyLink": "Hier finden Sie die <a href=\"/privacy\">Datenschutzerklärung</a> zu diesem Dienst.",
-    "privacySummary": "Im Wesentlichen werden nur wenige personenbezogene Daten gespeichert, nämlich Ihre E-Mail-Adresse, Ihr Benutzername, Ihr Wohnsitzland und die Angaben, die Sie zu den Geräten machen, die Sie steuern möchten. IP-Adressen werden außerdem in den Protokollen des Reverse-Proxys und in Google Analytics gespeichert, um bei der Behebung von Problemen mit dem Dienst zu helfen.",
+    "privacySummary": "Im Wesentlichen werden begrenzte personenbezogene Daten gespeichert, nämlich Ihre E-Mail-Adresse, Ihr Benutzername, Ihr Wohnsitzland und die Angaben, die Sie zu den Geräten machen, die Sie steuern möchten. IP-Adressen werden außerdem in den Protokollen des Reverse-Proxys und in Google Analytics gespeichert, um bei der Behebung von Problemen mit dem Dienst zu helfen.",
     "cookiesSummary": "Cookies werden verwendet, um Browsersitzungen aufrechtzuerhalten und die Leistung des Dienstes über die Google-Analytics-Plattformen zu verfolgen. Diese Daten ermöglichen künftige Verbesserungen/Weiterentwicklungen des Dienstes, um Leistungsprobleme zu beheben."
   },
   "login": {
@@ -215,7 +215,7 @@
   "register": {
     "heading": "Konto registrieren",
     "username": "Benutzername",
-    "usernameTitle": "a–z, 0–9, 5–15 Zeichen.",
+    "usernameTitle": "Zeichen aus a–z und 0–9, 5–15 Zeichen.",
     "usernameHelp": "Nur Kleinbuchstaben, 5–15 Zeichen aus a–z und 0–9.",
     "email": "E-Mail",
     "emailTitle": "E-Mail-Adresse.",
@@ -223,8 +223,8 @@
     "country": "Land",
     "countryHelp": "Muss mit dem Land des Amazon-Kontos übereinstimmen, das Sie mit Alexa/Echo-Geräten verwenden.",
     "password": "Passwort",
-    "passwordTitle": "Mindestens 12 Zeichen mit Großbuchstaben, Kleinbuchstaben und Ziffer/Sonderzeichen",
-    "passwordHelp": "Mindestens 12 Zeichen, muss Groß- und Kleinbuchstaben sowie Ziffern/Sonderzeichen enthalten.",
+    "passwordTitle": "Mindestens 12 Zeichen mit Großbuchstaben, Kleinbuchstaben, Ziffern und Sonderzeichen",
+    "passwordHelp": "Mindestens 12 Zeichen, darunter Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen.",
     "submit": "Registrieren"
   },
   "verify": {
@@ -315,7 +315,7 @@
       "INTERIOR_BLIND": "Innenjalousie",
       "LIGHT": "Licht/Glühbirne",
       "MOTION_SENSOR": "Bewegungsmelder",
-      "TV": "Fernseher/Multimedia",
+      "TV": "Multimedia",
       "SMARTLOCK": "Smartes Schloss",
       "SMARTPLUG": "Smarte Steckdose",
       "SWITCH": "Smarter Schalter",
@@ -324,7 +324,7 @@
       "THERMOSTAT": "Thermostat/Klimaanlage",
       "OTHER": "Erweitert/Sonstiges"
     },
-    "advancedTip": "„Experten“-Modus: Definieren Sie Ihr eigenes Gerät. ! Ergebnisse können abweichen !",
+    "advancedTip": "„Experten“-Modus: Definieren Sie Ihr eigenes benutzerdefiniertes Gerät. Die Ergebnisse können variieren.",
     "caps": {
       "BrightnessController": {
         "label": "Helligkeit",
@@ -364,7 +364,7 @@
       },
       "PlaybackController": {
         "label": "Wiedergabe",
-        "tip": "Wiedergabe, Pause, Stopp, Zurückspulen, Vorspulen, Weiter, Zurück"
+        "tip": "Wiedergabe, Pause, Stopp, Zurückspulen, Vorspulen, Weiter, Vorheriger Titel"
       },
       "PowerController": {
         "label": "Ein/Aus",
@@ -372,7 +372,7 @@
       },
       "RangeController": {
         "label": "Bereich",
-        "tip": "Jalousien 1–100 mit den Voreinstellungen Offen und Geschlossen, andere Geräte 1 -> 10 mit den Voreinstellungen Niedrig, Mittel und Hoch"
+        "tip": "Jalousien: 1–100 mit den Voreinstellungen Offen und Geschlossen; andere Geräte: 1 bis 10 mit den Voreinstellungen Niedrig, Mittel und Hoch"
       },
       "SceneController": {
         "label": "Szene",
@@ -391,7 +391,7 @@
         "tip": "Sensordaten abrufbar machen"
       },
       "ThermostatController": {
-        "label": "Thermostatsteuerung",
+        "label": "Thermostat",
         "tip": "Temperatur einstellen, erhöhen, verringern, Modus auf Heizen oder Kühlen setzen"
       }
     },
@@ -485,7 +485,7 @@
       "heatOrCool": "Bis dahin wird Alexa mitgeteilt, dass dieses Thermostat heizen kann."
     },
     "temperatureScale": {
-      "required": "Bis dahin wird Alexa und Google Celsius mitgeteilt."
+      "required": "Bis dahin wird Alexa und Google mitgeteilt, dass die Temperaturskala Celsius ist."
     },
     "colorTemperatureRange": {
       "invalid": "Die Weißtöne von Alexa reichen von 2200 (Warmweiß) bis 7000 (Kaltweiß)."
@@ -512,7 +512,7 @@
     "stepAccount": "Ein <a href=\"/new-user\">Konto</a> erstellen.",
     "stepDevices": "Ein oder mehrere <a href=\"/devices\">Geräte</a> anlegen.",
     "stepNodes": "<a href=\"#install-node-red-nodes\">Die zugehörigen <span translate=\"no\">Node-RED</span>-Nodes installieren.</a>",
-    "stepFlows": "<a href=\"#example-flows-and-node-outputs\"><span translate=\"no\">Node-RED</span>-Flows einrichten</a>, die Ihre Geräte verwenden.",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\"><span translate=\"no\">Node-RED</span>-Flows mit Ihren Geräten einrichten</a>",
     "authorise": "Klicken Sie auf <em>Autorisieren</em>, um {{client}} zu erlauben, Ihre Geräte zu steuern.",
     "signInWith": "Bitte melden Sie sich mit Ihrem <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-Konto an.",
     "permission": "Indem Sie Ihr Konto verknüpfen, erlauben Sie {{client}}, Ihre Geräte zu steuern.",
@@ -560,7 +560,7 @@
     "fillInToken": "Bitte geben Sie den Token ein!",
     "updateFailed": "Das Benutzerkonto konnte nicht aktualisiert werden!",
     "accountNotFoundEmail": "Es wurde kein passendes Konto gefunden. Prüfen Sie die angegebene E-Mail-Adresse!",
-    "verificationResent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet",
+    "verificationResent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet.",
     "missingEmail": "E-Mail-Adresse fehlt!",
     "verificationTokenFailed": "Der Bestätigungs-Token konnte nicht erstellt und per E-Mail gesendet werden!",
     "enterCurrentPassword": "Bitte geben Sie Ihr aktuelles Passwort ein!",
@@ -576,8 +576,8 @@
     "resetError": "Fehler beim Erstellen des Tokens bzw. der E-Mail zum Zurücksetzen des Passworts",
     "renderFailed": "Die Seite konnte nicht angezeigt werden!",
     "uniqueNames": "Bitte achten Sie darauf, dass Ihre Geräte eindeutige Namen haben!",
-    "maxDevices": "Sie können bis zu {{max}} Geräte haben, so viele, wie Alexa für ein Konto zulässt.",
-    "lockPin": "Als Google-Home-Nutzer müssen Sie für Ihr Schloss eine PIN festlegen!",
+    "maxDevices": "Sie können bis zu {{max}} Geräte haben – die Höchstzahl, die Alexa für ein Konto zulässt.",
+    "lockPin": "Wenn Sie Google Home verwenden, müssen Sie für Ihr Schloss eine PIN festlegen!",
     "createFailed": "Das Gerät konnte nicht erstellt werden!",
     "selectCountry": "Bitte wählen Sie ein Land aus!",
     "accountNotFound": "Konto nicht gefunden!",
@@ -610,20 +610,20 @@
     }
   },
   "legal": {
-    "translationNotice": "Diese Seite ist eine Übersetzung, die nur zur Vereinfachung bereitgestellt wird. Verbindlich ist allein die englische Fassung; weichen diese Übersetzung und die englische Fassung voneinander ab, gilt die englische Fassung.",
+    "translationNotice": "Diese Seite ist eine Übersetzung, die zur besseren Verständlichkeit bereitgestellt wird. Verbindlich ist allein die englische Fassung; weichen diese Übersetzung und die englische Fassung voneinander ab, gilt die englische Fassung.",
     "englishVersion": "Lesen Sie die <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">englische Fassung</a>."
   },
   "privacy": {
     "heading": "Datenschutzerklärung",
     "effective": "Gültig ab: {{date}}",
-    "operator": "{{brand}} („CB-NET“, „uns“, „wir“ oder „unser“) betreibt die Website https://{{fqdn}} (der „Dienst“).",
+    "operator": "{{brand}} („CB-NET“, „uns“, „wir“ oder „unser“) betreibt die Website https://{{fqdn}} (den „Dienst“).",
     "informs": "Diese Seite informiert Sie über unsere Richtlinien zur Erhebung, Verwendung und Offenlegung personenbezogener Daten, wenn Sie unseren Dienst nutzen, sowie über die Wahlmöglichkeiten, die Sie in Bezug auf diese Daten haben. Unsere Datenschutzerklärung für {{brand}} wird über <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a> verwaltet.",
-    "agreement": "Wir verwenden Ihre Daten, um den Dienst bereitzustellen und zu verbessern. Durch die Nutzung des Dienstes stimmen Sie der Erhebung und Verwendung von Informationen gemäß dieser Richtlinie zu. Sofern in dieser Datenschutzerklärung nicht anders definiert, haben die in dieser Datenschutzerklärung verwendeten Begriffe dieselbe Bedeutung wie in unseren Geschäftsbedingungen, die unter https://{{fqdn}}/ abrufbar sind",
+    "agreement": "Wir verwenden Ihre Daten, um den Dienst bereitzustellen und zu verbessern. Durch die Nutzung des Dienstes stimmen Sie der Erhebung und Verwendung von Informationen gemäß dieser Richtlinie zu. Sofern in dieser Datenschutzerklärung nicht anders definiert, haben die in dieser Datenschutzerklärung verwendeten Begriffe dieselbe Bedeutung wie in unseren Geschäftsbedingungen, die unter https://{{fqdn}}/ abrufbar sind.",
     "collectionHeading": "Erhebung und Verwendung von Informationen",
     "collection": "Wir erheben verschiedene Arten von Informationen für unterschiedliche Zwecke, um Ihnen unseren Dienst bereitzustellen und ihn zu verbessern.",
     "typesHeading": "Arten der erhobenen Daten",
     "personalHeading": "Personenbezogene Daten",
-    "personal": "Während der Nutzung unseres Dienstes bitten wir Sie möglicherweise, uns bestimmte personenbezogene Informationen zur Verfügung zu stellen, die verwendet werden können, um Sie zu kontaktieren oder zu identifizieren („Personenbezogene Daten“). Personenbezogene Informationen können unter anderem Folgendes umfassen:",
+    "personal": "Während der Nutzung unseres Dienstes bitten wir Sie möglicherweise, uns bestimmte personenbezogene Daten zur Verfügung zu stellen, die verwendet werden können, um Sie zu kontaktieren oder zu identifizieren („Personenbezogene Daten“). Personenbezogene Daten können unter anderem Folgendes umfassen:",
     "personalEmail": "E-Mail-Adresse",
     "personalCountry": "Wohnsitzland",
     "personalCookies": "Cookies und Nutzungsdaten",
@@ -632,7 +632,7 @@
     "lastUsed": "Für jedes Konto erfassen wir außerdem den Tag (nur das Datum, nicht die Uhrzeit), an dem es zuletzt über jeden der folgenden Wege genutzt wurde: Alexa, Google, Node-RED und eine Anmeldung auf dieser Website. Jeder neue Tag ersetzt den vorherigen; es werden dazu keine Verlaufsdaten, IP-Adressen, Browser- oder Geräteangaben gespeichert. Wir verwenden diese Angabe, um Konten zu finden, die nicht mehr genutzt werden.",
     "trackingHeading": "Tracking- und Cookie-Daten",
     "tracking": "Wir verwenden Cookies und ähnliche Tracking-Technologien, um die Aktivität in unserem Dienst zu verfolgen und bestimmte Informationen zu speichern.",
-    "cookiesAre": "Cookies sind Dateien mit einer kleinen Datenmenge, die eine anonyme eindeutige Kennung enthalten können. Cookies werden von einer Website an Ihren Browser gesendet und auf Ihrem Gerät gespeichert. Weitere verwendete Tracking-Technologien sind Beacons, Tags und Skripte, um Informationen zu erheben und zu verfolgen sowie unseren Dienst zu verbessern und zu analysieren.",
+    "cookiesAre": "Cookies sind Dateien mit einer kleinen Datenmenge, die eine anonyme eindeutige Kennung enthalten können. Cookies werden von einer Website an Ihren Browser gesendet und auf Ihrem Gerät gespeichert. Zu den ebenfalls verwendeten Tracking-Technologien gehören Beacons, Tags und Skripte, mit denen Informationen erhoben und nachverfolgt sowie unser Dienst verbessert und analysiert wird.",
     "refuse": "Sie können Ihren Browser anweisen, alle Cookies abzulehnen oder anzuzeigen, wenn ein Cookie gesendet wird. Wenn Sie jedoch keine Cookies akzeptieren, können Sie einige Teile unseres Dienstes möglicherweise nicht nutzen.",
     "examples": "Beispiele für von uns verwendete Cookies:",
     "sessionCookies": "<strong>Sitzungs-Cookies.</strong> Wir verwenden Sitzungs-Cookies, um unseren Dienst zu betreiben.",
@@ -648,34 +648,34 @@
     "useMonitor": "Um die Nutzung des Dienstes zu überwachen",
     "useIssues": "Um technische Probleme zu erkennen, zu verhindern und zu beheben",
     "transferHeading": "Übermittlung von Daten",
-    "transfer": "Ihre Informationen, einschließlich Personenbezogener Daten, können an Computer übermittelt – und auf diesen gespeichert – werden, die sich außerhalb Ihres Bundeslandes, Ihrer Provinz, Ihres Landes oder einer anderen staatlichen Rechtsordnung befinden, in der die Datenschutzgesetze von denen Ihrer Rechtsordnung abweichen können.",
-    "transferUs": "Wenn Sie sich außerhalb des Vereinigten Königreichs befinden und sich entscheiden, uns Informationen zur Verfügung zu stellen, beachten Sie bitte, dass wir die Daten, einschließlich Personenbezogener Daten, in die Vereinigten Staaten übermitteln und dort verarbeiten.",
+    "transfer": "Ihre Informationen, einschließlich personenbezogener Daten, können an Computer übermittelt – und auf diesen gespeichert – werden, die sich außerhalb Ihres Bundesstaates, Ihrer Provinz, Ihres Landes oder einer anderen staatlichen Zuständigkeit befinden, wobei die Datenschutzgesetze von denen Ihrer Zuständigkeit abweichen können.",
+    "transferUs": "Wenn Sie sich außerhalb des Vereinigten Königreichs befinden und sich entscheiden, uns Informationen zur Verfügung zu stellen, beachten Sie bitte, dass wir die Daten, einschließlich personenbezogener Daten, in die Vereinigten Staaten übermitteln und dort verarbeiten.",
     "transferConsent": "Ihre Zustimmung zu dieser Datenschutzerklärung, gefolgt von Ihrer Übermittlung solcher Informationen, stellt Ihr Einverständnis mit dieser Übermittlung dar.",
-    "transferSteps": "{{brand}} wird alle angemessen erforderlichen Schritte unternehmen, um sicherzustellen, dass Ihre Daten sicher und gemäß dieser Datenschutzerklärung behandelt werden, und es findet keine Übermittlung Ihrer Personenbezogenen Daten an eine Organisation oder ein Land statt, sofern nicht angemessene Kontrollen bestehen, einschließlich der Sicherheit Ihrer Daten und anderer persönlicher Informationen.",
+    "transferSteps": "{{brand}} wird alle angemessen erforderlichen Schritte unternehmen, um sicherzustellen, dass Ihre Daten sicher und gemäß dieser Datenschutzerklärung behandelt werden, und es findet keine Übermittlung Ihrer personenbezogenen Daten an eine Organisation oder ein Land statt, sofern nicht angemessene Kontrollen vorhanden sind, auch hinsichtlich der Sicherheit Ihrer Daten und anderer personenbezogener Informationen.",
     "disclosureHeading": "Offenlegung von Daten",
     "legalHeading": "Gesetzliche Anforderungen",
-    "legalIntro": "{{brand}} kann Ihre Personenbezogenen Daten in dem guten Glauben offenlegen, dass eine solche Maßnahme notwendig ist:",
+    "legalIntro": "{{brand}} kann Ihre personenbezogenen Daten in der gutgläubigen Annahme offenlegen, dass eine solche Maßnahme notwendig ist:",
     "legalComply": "Um einer gesetzlichen Verpflichtung nachzukommen",
     "legalProtect": "Um die Rechte oder das Eigentum von {{brand}} zu schützen und zu verteidigen",
     "legalPrevent": "Um mögliches Fehlverhalten im Zusammenhang mit dem Dienst zu verhindern oder zu untersuchen",
     "legalSafety": "Um die persönliche Sicherheit der Nutzer des Dienstes oder der Öffentlichkeit zu schützen",
-    "legalLiability": "Um sich vor rechtlicher Haftung zu schützen",
+    "legalLiability": "Um sich gegen rechtliche Haftung zu schützen",
     "securityHeading": "Sicherheit der Daten",
-    "security": "Die Sicherheit Ihrer Daten ist uns wichtig, aber denken Sie daran, dass keine Methode der Übertragung über das Internet und keine Methode der elektronischen Speicherung 100 % sicher ist und wir ihre absolute Sicherheit nicht garantieren können.",
+    "security": "Die Sicherheit Ihrer Daten ist uns wichtig, aber denken Sie daran, dass keine Methode der Übertragung über das Internet und keine Methode der elektronischen Speicherung 100 % sicher ist und wir deren absolute Sicherheit nicht garantieren können.",
     "providersHeading": "Dienstleister",
-    "providers": "Wir können Drittunternehmen und Einzelpersonen beauftragen, um unseren Dienst zu ermöglichen („Dienstleister“), den Dienst in unserem Namen bereitzustellen, dienstbezogene Leistungen zu erbringen oder uns bei der Analyse der Nutzung unseres Dienstes zu unterstützen.",
-    "providersAccess": "Diese Dritten haben nur Zugriff auf Ihre Personenbezogenen Daten, um diese Aufgaben in unserem Namen auszuführen, und sind verpflichtet, sie nicht offenzulegen oder für andere Zwecke zu verwenden.",
+    "providers": "Wir können Drittunternehmen und Einzelpersonen einsetzen, um unseren Dienst zu ermöglichen („Dienstleister“), den Dienst in unserem Namen bereitzustellen, dienstbezogene Leistungen zu erbringen oder uns bei der Analyse der Nutzung unseres Dienstes zu unterstützen.",
+    "providersAccess": "Diese Dritten haben nur Zugriff auf Ihre personenbezogenen Daten, um diese Aufgaben in unserem Namen auszuführen, und sind verpflichtet, sie nicht offenzulegen oder für andere Zwecke zu verwenden.",
     "analyticsHeading": "Analyse",
-    "analytics": "Wir können Dienstleister von Drittanbietern einsetzen, um die Nutzung unseres Dienstes zu überwachen und zu analysieren.",
+    "analytics": "Wir können Drittanbieter-Dienstleister einsetzen, um die Nutzung unseres Dienstes zu überwachen und zu analysieren.",
     "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics ist ein von Google angebotener Webanalysedienst, der Website-Traffic verfolgt und darüber berichtet. Google verwendet die erhobenen Daten, um die Nutzung unseres Dienstes zu verfolgen und zu überwachen. Diese Daten werden mit anderen Google-Diensten geteilt. Google kann die erhobenen Daten verwenden, um die Anzeigen seines eigenen Werbenetzwerks zu kontextualisieren und zu personalisieren.",
-    "googlePrivacy": "Weitere Informationen zu den Datenschutzpraktiken von Google finden Sie auf der Webseite „Google Datenschutzerklärung & Nutzungsbedingungen“: <a href=\"{{url}}\">{{url}}</a>",
+    "googleAnalytics": "Google Analytics ist ein von Google angebotener Webanalysedienst, der den Website-Traffic erfasst und darüber Berichte erstellt. Google verwendet die erhobenen Daten, um die Nutzung unseres Dienstes zu verfolgen und zu überwachen. Diese Daten werden mit anderen Google-Diensten geteilt. Google kann die erhobenen Daten verwenden, um die Anzeigen seines eigenen Werbenetzwerks zu kontextualisieren und zu personalisieren.",
+    "googlePrivacy": "Weitere Informationen zu den Datenschutzpraktiken von Google finden Sie auf der Webseite „Datenschutz und Nutzungsbedingungen“ von Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Links zu anderen Websites",
     "links": "Unser Dienst kann Links zu anderen Websites enthalten, die nicht von uns betrieben werden. Wenn Sie auf einen Link eines Dritten klicken, werden Sie auf die Website dieses Dritten weitergeleitet. Wir empfehlen Ihnen dringend, die Datenschutzerklärung jeder Website zu lesen, die Sie besuchen.",
     "linksControl": "Wir haben keine Kontrolle über die Inhalte, Datenschutzrichtlinien oder Praktiken von Websites oder Diensten Dritter und übernehmen dafür keine Verantwortung.",
     "childrenHeading": "Datenschutz von Kindern",
     "children": "Unser Dienst richtet sich nicht an Personen unter 18 Jahren („Kinder“).",
-    "childrenData": "Wir erheben wissentlich keine personenbezogenen Informationen von Personen unter 18 Jahren. Wenn Sie ein Elternteil oder Erziehungsberechtigter sind und wissen, dass Ihre Kinder uns Personenbezogene Daten zur Verfügung gestellt haben, kontaktieren Sie uns bitte. Wenn wir feststellen, dass wir Personenbezogene Daten von Kindern ohne Überprüfung der elterlichen Einwilligung erhoben haben, unternehmen wir Schritte, um diese Informationen von unseren Servern zu entfernen.",
+    "childrenData": "Wir erheben wissentlich keine personenbezogenen Informationen von Personen unter 18 Jahren. Wenn Sie ein Elternteil oder Erziehungsberechtigter sind und wissen, dass Ihre Kinder uns personenbezogene Daten zur Verfügung gestellt haben, kontaktieren Sie uns bitte. Wenn wir feststellen, dass wir personenbezogene Daten von Kindern ohne Überprüfung der elterlichen Einwilligung erhoben haben, unternehmen wir Schritte, um diese Informationen von unseren Servern zu entfernen.",
     "changesHeading": "Änderungen dieser Datenschutzerklärung",
     "changes": "Wir können unsere Datenschutzerklärung von Zeit zu Zeit aktualisieren. Wir werden Sie über Änderungen informieren, indem wir die neue Datenschutzerklärung auf dieser Seite veröffentlichen.",
     "changesNotice": "Wir werden Sie per E-Mail und/oder durch einen deutlich sichtbaren Hinweis in unserem Dienst informieren, bevor die Änderung wirksam wird, und das „Gültig ab“-Datum oben in dieser Datenschutzerklärung aktualisieren.",
@@ -690,13 +690,13 @@
     "terms": "Durch den Zugriff auf die Website und die Dienste unter <a href=\"{{url}}\">{{url}}</a> erklären Sie sich damit einverstanden, an diese Nutzungsbedingungen sowie alle geltenden Gesetze und Vorschriften gebunden zu sein, und stimmen zu, dass Sie für die Einhaltung aller geltenden lokalen Gesetze verantwortlich sind. Wenn Sie mit einer dieser Bedingungen nicht einverstanden sind, ist es Ihnen untersagt, diese Website zu nutzen oder auf sie zuzugreifen. Die auf dieser Website enthaltenen Materialien sind durch das geltende Urheber- und Markenrecht geschützt.",
     "licenseHeading": "2. Nutzungslizenz",
     "copyright": "Copyright 2019 CB-Net",
-    "license": "Lizenziert unter der Apache License, Version 2.0 (die „Lizenz“); Sie dürfen diese Datei nur in Übereinstimmung mit der Lizenz verwenden. Eine Kopie der Lizenz erhalten Sie unter:",
-    "licenseAsIs": "Sofern nicht durch geltendes Recht vorgeschrieben oder schriftlich vereinbart, wird unter der Lizenz vertriebene Software „WIE BESEHEN“ vertrieben, OHNE GEWÄHRLEISTUNGEN ODER BEDINGUNGEN JEGLICHER ART, weder ausdrücklich noch stillschweigend. Die spezifischen Bestimmungen zu Berechtigungen und Einschränkungen unter der Lizenz finden Sie in der Lizenz.",
+    "license": "Lizenziert unter der Apache License, Version 2.0 (die „Lizenz“); Sie dürfen diese Datei nicht verwenden, außer in Übereinstimmung mit der Lizenz. Sie können eine Kopie der Lizenz hier erhalten:",
+    "licenseAsIs": "Sofern nicht durch geltendes Recht vorgeschrieben oder schriftlich vereinbart, wird unter der Lizenz vertriebene Software „WIE BESEHEN“ vertrieben, OHNE GEWÄHRLEISTUNGEN ODER BEDINGUNGEN JEGLICHER ART, weder ausdrücklich noch stillschweigend. Den genauen Wortlaut zu den Berechtigungen und Einschränkungen finden Sie in der Lizenz.",
     "disclaimerHeading": "3. Haftungsausschluss",
-    "disclaimerAsIs": "Die Materialien auf der Website von CB-Net werden „wie besehen“ bereitgestellt. CB-Net übernimmt keine ausdrücklichen oder stillschweigenden Gewährleistungen und lehnt hiermit alle anderen Gewährleistungen ab und schließt diese aus, einschließlich, aber nicht beschränkt auf stillschweigende Gewährleistungen oder Bedingungen der Marktgängigkeit, der Eignung für einen bestimmten Zweck oder der Nichtverletzung geistigen Eigentums oder einer sonstigen Rechtsverletzung.",
-    "disclaimerAccuracy": "Darüber hinaus übernimmt CB-Net keine Gewähr und gibt keine Zusicherungen hinsichtlich der Richtigkeit, der wahrscheinlichen Ergebnisse oder der Zuverlässigkeit der Nutzung der Materialien auf seiner Website oder anderweitig in Bezug auf diese Materialien oder auf Websites, die mit dieser Website verlinkt sind.",
-    "limitationsHeading": "4. Haftungsbeschränkungen",
-    "limitations": "In keinem Fall haften CB-Net oder seine Lieferanten für Schäden (einschließlich, aber nicht beschränkt auf Schäden durch Daten- oder Gewinnverlust oder durch Betriebsunterbrechung), die sich aus der Nutzung oder der Unmöglichkeit der Nutzung der Materialien auf der Website von CB-Net ergeben, selbst wenn CB-Net oder ein von CB-Net autorisierter Vertreter mündlich oder schriftlich auf die Möglichkeit eines solchen Schadens hingewiesen wurde. Da einige Rechtsordnungen keine Beschränkungen stillschweigender Gewährleistungen oder keine Haftungsbeschränkungen für Folge- oder Nebenschäden zulassen, gelten diese Beschränkungen für Sie möglicherweise nicht.",
+    "disclaimerAsIs": "Die Materialien auf der Website von CB-Net werden „wie besehen“ bereitgestellt. CB-Net übernimmt keine ausdrücklichen oder stillschweigenden Gewährleistungen und schließt hiermit alle anderen Gewährleistungen aus, insbesondere stillschweigende Gewährleistungen oder Bedingungen der Marktgängigkeit, der Eignung für einen bestimmten Zweck oder der Nichtverletzung geistigen Eigentums oder einer sonstigen Rechtsverletzung.",
+    "disclaimerAccuracy": "Darüber hinaus übernimmt CB-Net keine Gewähr und gibt keine Zusicherungen hinsichtlich der Richtigkeit, der wahrscheinlichen Ergebnisse oder der Zuverlässigkeit der Nutzung der Materialien auf seiner Website oder anderweitig in Bezug auf solche Materialien oder auf Websites, die mit dieser Website verlinkt sind.",
+    "limitationsHeading": "4. Beschränkungen",
+    "limitations": "In keinem Fall haften CB-Net oder seine Lieferanten für Schäden (einschließlich, aber nicht beschränkt auf Schäden wegen Daten- oder Gewinnverlusts oder wegen Betriebsunterbrechung), die sich aus der Nutzung oder der Unmöglichkeit der Nutzung der Materialien auf der Website von CB-Net ergeben, selbst wenn CB-Net oder ein von CB-Net autorisierter Vertreter mündlich oder schriftlich auf die Möglichkeit eines solchen Schadens hingewiesen wurde. Da einige Rechtsordnungen keine Beschränkungen stillschweigender Gewährleistungen oder keine Haftungsbeschränkungen für Folge- oder Nebenschäden zulassen, gelten diese Beschränkungen für Sie möglicherweise nicht.",
     "accuracyHeading": "5. Richtigkeit der Materialien",
     "accuracy": "Die auf der Website von CB-Net erscheinenden Materialien können technische, typografische oder fotografische Fehler enthalten. CB-Net garantiert nicht, dass die Materialien auf seiner Website richtig, vollständig oder aktuell sind. CB-Net kann die auf seiner Website enthaltenen Materialien jederzeit ohne Ankündigung ändern. CB-Net verpflichtet sich jedoch nicht, die Materialien zu aktualisieren.",
     "linksHeading": "6. Links",

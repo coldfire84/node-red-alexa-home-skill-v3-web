@@ -51,9 +51,9 @@
     "close": "Fechar"
   },
   "home": {
-    "welcome": "Boas-vindas ao ponto de cadastro do {{brand}}. Este serviço funciona com a Amazon Alexa e com o Google Assistant/Google Home.",
+    "welcome": "Boas-vindas à página de cadastro do {{brand}}. Este serviço funciona com a Amazon Alexa e com o Google Assistant/Google Home.",
     "availability": "Disponível em 12 mercados da Amazon Alexa e, para Google Home/Google Assistant, em inglês e alemão (mais mercados em breve!), este serviço web permite que você adicione rapidamente o controle por voz aos seus fluxos do Node-RED.",
-    "outOfBand": "O serviço é compatível com atualizações de estado \"fora de banda\" (vindas de interações físicas ou de outras automações nos dispositivos) e mostra o estado dos dispositivos em tempo real nos apps de assistentes inteligentes.",
+    "outOfBand": "O serviço é compatível com atualizações de estado \"fora de banda\" (vindas de interações físicas ou de outras automações nos dispositivos) e permite acompanhar o estado dos dispositivos em tempo real nos apps de assistentes inteligentes.",
     "support": "Você pode ajudar a custear o desenvolvimento contínuo e a hospedagem deste serviço pelo PayPal: {{paypalButton}} ou, se preferir, pelo <a href=\"{{sponsors}}\">programa GitHub Sponsors.</a>",
     "donate": "Doar com PayPal",
     "screenshotAlt": "Montagem de capturas de tela dos apps Alexa e Google Home",
@@ -61,15 +61,15 @@
     "capabilitiesIntro": "O {{brand}} oferece vários recursos, descritos na tabela abaixo. Alguns recursos dependem da região. Para mais informações (específicas da Alexa), consulte a <a href=\"{{url}}\">lista de interfaces de recursos e localidades compatíveis.</a> Limitações regionais atuais que afetam este serviço:",
     "lockLimit": "<strong>Controle de fechadura:</strong> indisponível para usuários na Itália e no México",
     "colAlexa": "Interface Alexa",
-    "colGoogle": "Trait do Google",
+    "colGoogle": "Recurso do Google",
     "colControls": "Controles compatíveis",
     "colUsage": "Exemplo de uso",
     "colCommands": "Exemplos de comandos",
     "experimental": "Experimental",
-    "experimentalNumber": "Experimental (só número)",
+    "experimentalNumber": "Experimental (somente números)",
     "experimentalNote": "Experimental*",
     "none": "Nenhum",
-    "openCloseBlinds": "OpenClose (só para persianas/toldos)",
+    "openCloseBlinds": "OpenClose (somente para persianas/toldos)",
     "noCommands": "*Sem comandos*",
     "notApplicable": "Não se aplica",
     "rows": {
@@ -86,7 +86,7 @@
       "color": {
         "controls": "Vermelho, verde, azul etc.",
         "usage": "Lâmpada/luz inteligente com MQTT",
-        "commands": "\"Alexa, mude a Luz da Sala para (verde | vermelho | amarelo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+        "commands": "\"Alexa, defina a Luz da Sala como (verde | vermelho | amarelo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
         "controls": "Quente, branco quente, incandescente, branco suave, branco, luz do dia, branco luz do dia, frio, branco frio",
@@ -112,7 +112,7 @@
       "playback": {
         "controls": "Reproduzir, pausar, parar, avançar, retroceder, próxima, anterior, recomeçar",
         "usage": "Kodi RPC (incluindo controle do add-on do Plex)",
-        "commands": "\"Alexa, (pause | toque | pare) a TV da Cozinha\", \"Hey Google, pause Kitchen TV\""
+        "commands": "\"Alexa, (pause | reproduza | pare) a TV da Cozinha\", \"Hey Google, pause Kitchen TV\""
       },
       "percentage": {
         "controls": "Aumentar em %, diminuir em %, definir uma % específica",
@@ -141,7 +141,7 @@
       },
       "stepSpeaker": {
         "controls": "Aumentar/diminuir volume, silenciar, reativar som",
-        "usage": "Dispositivo cujo volume não pode ser definido em um valor específico, só aumentado/diminuído e silenciado",
+        "usage": "Dispositivo cujo volume não pode ser definido em um valor específico; só é possível aumentá-lo ou diminuí-lo, e silenciar o dispositivo",
         "commands": "\"Alexa, (aumente | diminua | silencie) o volume do Receiver AV\""
       },
       "temperature": {
@@ -155,7 +155,7 @@
       }
     },
     "footnote": "*Veja as restrições por mercado/região acima da tabela.",
-    "disclaimer": "<b>Aviso legal</b>: eu/os criadores deste serviço e site não nos responsabilizamos por quaisquer problemas decorrentes do seu uso, incluindo perda ou danos a equipamentos, propriedade, lesões ou vidas. Você usa este serviço por sua conta e risco."
+    "disclaimer": "<b>Aviso legal</b>: eu/os criadores deste serviço e site não somos responsáveis por quaisquer problemas decorrentes do seu uso, incluindo perda ou danos a equipamentos, propriedade, lesões ou vidas. Você usa este serviço por sua conta e risco."
   },
   "interfaces": {
     "BrightnessController": "Controle de brilho",
@@ -184,7 +184,7 @@
     "stuck": "Ainda com dúvidas? Leia a <a href=\"{{docs}}\">documentação</a> ou envie perguntas, bugs e pedidos de recursos no <a href=\"{{issues}}\">repositório deste projeto no GitHub</a>.",
     "slack": "Há também um novo <a href=\"{{url}}\">canal no Slack</a> onde você pode participar da conversa!",
     "disclaimerHeading": "Aviso legal",
-    "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não nos responsabilizamos por quaisquer problemas decorrentes do seu uso, incluindo perdas ou danos relacionados a equipamentos, propriedade, lesões ou vidas. Você usa este serviço por sua conta e risco.",
+    "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes do seu uso, incluindo perda ou danos relacionados a equipamentos, propriedade, lesões ou vidas. Você usa este serviço por sua conta e risco.",
     "privacyHeading": "Política de Privacidade",
     "privacyLink": "Clique para ver a <a href=\"/privacy\">Política de Privacidade</a> deste serviço.",
     "privacySummary": "Na prática, são armazenados dados pessoais limitados, ou seja, seu endereço de e-mail, nome de usuário, país de residência e as informações que você insere para os dispositivos específicos que deseja controlar. Os endereços IP também são armazenados nos logs do proxy reverso e no Google Analytics para ajudar a resolver problemas do serviço.",
@@ -223,7 +223,7 @@
     "country": "País",
     "countryHelp": "Deve ser o mesmo país da conta Amazon usada com a Alexa/dispositivos Echo.",
     "password": "Senha",
-    "passwordTitle": "Deve incluir maiúsculas, minúsculas, números/caracteres especiais e ter no mínimo 12 caracteres",
+    "passwordTitle": "Deve incluir letras maiúsculas, letras minúsculas e números ou caracteres especiais, e ter no mínimo 12 caracteres",
     "passwordHelp": "No mínimo 12 caracteres, incluindo maiúsculas, minúsculas e números/símbolos.",
     "submit": "Criar conta"
   },
@@ -296,7 +296,7 @@
     "delete": "Excluir",
     "deleteLabel": "Excluir {{name}}",
     "add": "Adicionar dispositivo",
-    "changesSent": "As alterações nos seus dispositivos são enviadas automaticamente para suas contas vinculadas da Alexa e do Google Home, normalmente em poucos segundos. Vincular ou vincular novamente a skill da Alexa também envia seus dispositivos para a Alexa."
+    "changesSent": "As alterações nos seus dispositivos são enviadas automaticamente para suas contas vinculadas da Alexa e do Google Home, normalmente em poucos segundos. Vincular a skill da Alexa ou vinculá-la novamente também envia seus dispositivos para a Alexa."
   },
   "deviceForm": {
     "title": "Configuração do dispositivo",
@@ -373,7 +373,7 @@
       },
       "RangeController": {
         "label": "Intervalo",
-        "tip": "Persianas 1-100 com predefinições Abrir e Fechar, outros dispositivos 1 -> 10 com predefinições Baixo, Médio e Alto"
+        "tip": "Persianas de 1 a 100 com predefinições Abrir e Fechar; outros dispositivos de 1 a 10 com predefinições Baixo, Médio e Alto"
       },
       "SceneController": {
         "label": "Cena",
@@ -428,8 +428,8 @@
     "needsReview": "Precisa de revisão",
     "reviewLead": "Este dispositivo foi salvo antes de essas verificações existirem. Você pode salvar outras alterações agora e corrigir estes itens quando quiser.",
     "needsReviewItem": "Precisa de revisão: {{message}}",
-    "fixToSave_one": "Para salvar, corrija {{count}} problema listado acima.",
-    "fixToSave_many": "Para salvar, corrija os {{count}} de problemas listados acima.",
+    "fixToSave_one": "Para salvar, corrija o {{count}} problema listado acima.",
+    "fixToSave_many": "Para salvar, corrija os {{count}} problemas listados acima.",
     "fixToSave_other": "Para salvar, corrija os {{count}} problemas listados acima.",
     "saveFailed": "Não foi possível salvar o dispositivo. Tente novamente.",
     "confirmDeleteDevice": "Tem certeza de que deseja excluir este dispositivo?",
@@ -524,7 +524,7 @@
     "usernameHelp": "Atenção: o nome de usuário diferencia maiúsculas de minúsculas.",
     "password": "Senha",
     "submit": "Autorizar",
-    "signInFailed": "Seu e-mail ou senha está incorreto. Tente novamente."
+    "signInFailed": "Seu nome de usuário ou senha está incorreto. Tente novamente."
   },
   "errors": {
     "code": "Erro {{status}}",
@@ -586,7 +586,7 @@
     "emailUnusable": "Não é possível usar este endereço de e-mail!",
     "accountUpdateFailed": "Não foi possível atualizar a conta de usuário!",
     "accountDeleted": "Conta excluída",
-    "unsafeFields": "Os nomes de campo não podem começar com $ nem conter ponto.",
+    "unsafeFields": "Os nomes de campo não podem começar com $ nem conter um ponto.",
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por solicitação.",
     "changedDuringUpdate": "Um dispositivo foi alterado durante a atualização. Envie a atualização novamente."
   },
@@ -618,20 +618,20 @@
   "privacy": {
     "heading": "Política de Privacidade",
     "effective": "Data de vigência: {{date}}",
-    "operator": "{{brand}} (\"CB-NET\", \"nós\" ou \"nosso\") opera o site https://{{fqdn}} (o \"Serviço\").",
+    "operator": "{{brand}} (\"CB-NET\", \"nós\", \"nosso\" ou \"nossa\") opera o site https://{{fqdn}} (o \"Serviço\").",
     "informs": "Esta página informa você sobre nossas políticas relativas à coleta, ao uso e à divulgação de dados pessoais quando você usa nosso Serviço e sobre as escolhas que você tem em relação a esses dados. Nossa Política de Privacidade do {{brand}} é gerenciada por meio do <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Usamos seus dados para fornecer e melhorar o Serviço. Ao usar o Serviço, você concorda com a coleta e o uso de informações de acordo com esta política. Salvo definição em contrário nesta Política de Privacidade, os termos usados nesta Política de Privacidade têm o mesmo significado que nos nossos Termos e Condições, disponíveis em https://{{fqdn}}/",
     "collectionHeading": "Coleta e uso de informações",
     "collection": "Coletamos vários tipos diferentes de informações para diversas finalidades, a fim de fornecer e melhorar nosso Serviço para você.",
     "typesHeading": "Tipos de dados coletados",
     "personalHeading": "Dados Pessoais",
-    "personal": "Ao usar nosso Serviço, poderemos pedir que você nos forneça determinadas informações de identificação pessoal que podem ser usadas para entrar em contato com você ou identificá-lo (\"Dados Pessoais\"). As informações de identificação pessoal podem incluir, entre outras:",
+    "personal": "Ao usar nosso Serviço, poderemos pedir que você nos forneça determinadas informações de identificação pessoal que podem ser usadas para entrar em contato com você ou identificar você (\"Dados Pessoais\"). As informações de identificação pessoal podem incluir, entre outras:",
     "personalEmail": "Endereço de e-mail",
     "personalCountry": "País de residência",
     "personalCookies": "Cookies e Dados de Uso",
     "usageHeading": "Dados de Uso",
-    "usage": "Também poderemos coletar informações sobre como o Serviço é acessado e usado (\"Dados de Uso\"). Esses Dados de Uso podem incluir informações como o endereço de Protocolo de Internet do seu computador (por exemplo, endereço IP), o tipo e a versão do navegador, as páginas do nosso Serviço que você visita, a hora e a data da sua visita, o tempo gasto nessas páginas, identificadores únicos de dispositivos e outros dados de diagnóstico.",
-    "lastUsed": "Para cada conta, também registramos o dia (somente a data, não a hora) em que ela foi usada pela última vez a partir de cada um destes: Alexa, Google, Node-RED e um login neste site. Cada novo dia substitui o anterior; nenhum histórico, endereço IP, navegador ou detalhe do dispositivo é mantido junto com ele. Usamos essa informação para encontrar contas que não são mais usadas.",
+    "usage": "Também poderemos coletar informações sobre como o Serviço é acessado e usado (\"Dados de Uso\"). Esses Dados de Uso podem incluir informações como o endereço do Protocolo de Internet do seu computador (por exemplo, endereço IP), o tipo e a versão do navegador, as páginas do nosso Serviço que você visita, a hora e a data da sua visita, o tempo gasto nessas páginas, identificadores únicos de dispositivos e outros dados de diagnóstico.",
+    "lastUsed": "Para cada conta, também registramos o dia (somente a data, não a hora) em que ela foi usada pela última vez por meio de cada uma destas opções: Alexa, Google, Node-RED e um login neste site. Cada novo dia substitui o anterior; nenhum histórico, endereço IP, navegador ou detalhe do dispositivo é mantido junto com ele. Usamos essa informação para encontrar contas que não são mais usadas.",
     "trackingHeading": "Dados de rastreamento e cookies",
     "tracking": "Usamos cookies e tecnologias de rastreamento semelhantes para acompanhar a atividade no nosso Serviço e guardar determinadas informações.",
     "cookiesAre": "Cookies são arquivos com uma pequena quantidade de dados que podem incluir um identificador único anônimo. Os cookies são enviados ao seu navegador por um site e armazenados no seu dispositivo. Outras tecnologias de rastreamento também usadas são beacons, tags e scripts, para coletar e rastrear informações e para melhorar e analisar nosso Serviço.",
@@ -665,19 +665,19 @@
     "securityHeading": "Segurança dos dados",
     "security": "A segurança dos seus dados é importante para nós, mas lembre-se de que nenhum método de transmissão pela Internet ou método de armazenamento eletrônico é 100% seguro, e não podemos garantir sua segurança absoluta.",
     "providersHeading": "Prestadores de Serviços",
-    "providers": "Poderemos contratar empresas e pessoas terceiras para facilitar nosso Serviço (\"Prestadores de Serviços\"), para fornecer o Serviço em nosso nome, para executar serviços relacionados ao Serviço ou para nos ajudar a analisar como nosso Serviço é usado.",
+    "providers": "Poderemos contratar empresas e indivíduos de terceiros para facilitar nosso Serviço (\"Prestadores de Serviços\"), para fornecer o Serviço em nosso nome, para executar serviços relacionados ao Serviço ou para nos ajudar a analisar como nosso Serviço é usado.",
     "providersAccess": "Esses terceiros têm acesso aos seus Dados Pessoais somente para executar essas tarefas em nosso nome e são obrigados a não divulgá-los nem usá-los para qualquer outra finalidade.",
     "analyticsHeading": "Análise",
-    "analytics": "Poderemos usar Prestadores de Serviços terceiros para monitorar e analisar o uso do nosso Serviço.",
+    "analytics": "Poderemos usar Prestadores de Serviços terceirizados para monitorar e analisar o uso do nosso Serviço.",
     "googleAnalyticsName": "Google Analytics",
     "googleAnalytics": "O Google Analytics é um serviço de análise da web oferecido pelo Google que rastreia e relata o tráfego do site. O Google usa os dados coletados para rastrear e monitorar o uso do nosso Serviço. Esses dados são compartilhados com outros serviços do Google. O Google pode usar os dados coletados para contextualizar e personalizar os anúncios da sua própria rede de publicidade.",
     "googlePrivacy": "Para mais informações sobre as práticas de privacidade do Google, visite a página Privacidade e Termos do Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Links para outros sites",
-    "links": "Nosso Serviço pode conter links para outros sites que não são operados por nós. Se você clicar em um link de terceiros, será direcionado para o site desse terceiro. Recomendamos enfaticamente que você revise a Política de Privacidade de todos os sites que visitar.",
-    "linksControl": "Não temos controle sobre e não assumimos nenhuma responsabilidade pelo conteúdo, pelas políticas de privacidade ou pelas práticas de quaisquer sites ou serviços de terceiros.",
+    "links": "Nosso Serviço pode conter links para outros sites que não são operados por nós. Se você clicar em um link de terceiros, será direcionado para o site desse terceiro. Recomendamos fortemente que você revise a Política de Privacidade de todos os sites que visitar.",
+    "linksControl": "Não temos controle sobre o conteúdo, as políticas de privacidade ou as práticas de quaisquer sites ou serviços de terceiros e não assumimos nenhuma responsabilidade por eles.",
     "childrenHeading": "Privacidade das crianças",
     "children": "Nosso Serviço não se destina a menores de 18 anos (\"Crianças\").",
-    "childrenData": "Não coletamos intencionalmente informações de identificação pessoal de menores de 18 anos. Se você é pai, mãe ou responsável e sabe que suas Crianças nos forneceram Dados Pessoais, entre em contato conosco. Se tomarmos conhecimento de que coletamos Dados Pessoais de crianças sem verificação do consentimento dos pais, tomamos medidas para remover essas informações dos nossos servidores.",
+    "childrenData": "Não coletamos conscientemente informações de identificação pessoal de menores de 18 anos. Se você é pai, mãe ou responsável e sabe que seus filhos nos forneceram Dados Pessoais, entre em contato conosco. Se tomarmos conhecimento de que coletamos Dados Pessoais de crianças sem verificação do consentimento dos pais, são tomadas medidas para remover essas informações dos nossos servidores.",
     "changesHeading": "Alterações nesta Política de Privacidade",
     "changes": "Poderemos atualizar nossa Política de Privacidade periodicamente. Notificaremos você sobre quaisquer alterações publicando a nova Política de Privacidade nesta página.",
     "changesNotice": "Avisaremos você por e-mail e/ou por um aviso em destaque no nosso Serviço antes que a alteração entre em vigor e atualizaremos a \"data de vigência\" no topo desta Política de Privacidade.",
@@ -692,10 +692,10 @@
     "terms": "Ao acessar o site e os serviços hospedados em <a href=\"{{url}}\">{{url}}</a>, você concorda em ficar vinculado a estes termos de serviço e a todas as leis e regulamentos aplicáveis, e concorda que é responsável pelo cumprimento de quaisquer leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e de marcas aplicáveis.",
     "licenseHeading": "2. Licença de uso",
     "copyright": "Copyright 2019 CB-Net",
-    "license": "Licenciado sob a Apache License, Version 2.0 (a \"Licença\"); você não pode usar este arquivo exceto em conformidade com a Licença. Você pode obter uma cópia da Licença em:",
-    "licenseAsIs": "Salvo exigência da lei aplicável ou acordo por escrito, o software distribuído sob a Licença é distribuído \"NO ESTADO EM QUE SE ENCONTRA\", SEM GARANTIAS OU CONDIÇÕES DE QUALQUER TIPO, expressas ou implícitas. Consulte a Licença para ver o texto específico que rege as permissões e limitações sob a Licença.",
+    "license": "Licenciado sob a Apache License, Version 2.0 (a \"Licença\"); você não pode usar este arquivo, exceto em conformidade com a Licença. Você pode obter uma cópia da Licença em:",
+    "licenseAsIs": "A menos que exigido pela lei aplicável ou acordado por escrito, o software distribuído sob a Licença é distribuído \"NO ESTADO EM QUE SE ENCONTRA\", SEM GARANTIAS OU CONDIÇÕES DE QUALQUER TIPO, expressas ou implícitas. Consulte a Licença para ver o texto específico que rege as permissões e limitações sob a Licença.",
     "disclaimerHeading": "3. Isenção de responsabilidade",
-    "disclaimerAsIs": "Os materiais do site da CB-Net são fornecidos 'no estado em que se encontram'. A CB-Net não oferece garantias, expressas ou implícitas, e por meio deste se isenta de e nega todas as outras garantias, incluindo, sem limitação, garantias ou condições implícitas de comercialização, adequação a uma finalidade específica ou não violação de propriedade intelectual ou outra violação de direitos.",
+    "disclaimerAsIs": "Os materiais do site da CB-Net são fornecidos 'no estado em que se encontram'. A CB-Net não oferece garantias, expressas ou implícitas, e, por meio deste, rejeita todas as demais garantias, incluindo, sem limitação, garantias ou condições implícitas de comercialização, adequação a uma finalidade específica ou não violação de propriedade intelectual ou outra violação de direitos.",
     "disclaimerAccuracy": "Além disso, a CB-Net não garante nem faz quaisquer declarações sobre a precisão, os resultados prováveis ou a confiabilidade do uso dos materiais em seu site, ou de outra forma relacionados a esses materiais ou a quaisquer sites vinculados a este site.",
     "limitationsHeading": "4. Limitações",
     "limitations": "Em nenhuma hipótese a CB-Net ou seus fornecedores serão responsáveis por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou de lucros, ou devido à interrupção de negócios) decorrentes do uso ou da impossibilidade de usar os materiais do site da CB-Net, mesmo que a CB-Net ou um representante autorizado da CB-Net tenha sido notificado, oralmente ou por escrito, da possibilidade de tais danos. Como algumas jurisdições não permitem limitações a garantias implícitas, ou limitações de responsabilidade por danos consequenciais ou incidentais, essas limitações podem não se aplicar a você.",

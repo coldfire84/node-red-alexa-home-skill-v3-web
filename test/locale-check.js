@@ -107,7 +107,8 @@ function check(code) {
     if (code !== 'en' && value === source) {
       const words = (value.replace(/{{[^}]+}}|<[^>]+>|https?:\/\/\S+/g, ' ').match(/[A-Za-z0-9][A-Za-z0-9'-]*/g) || []).filter((w) => /[A-Za-z]/.test(w));
       const english = words.filter((w) => !SAME_WORDS.has(w) && !SAME_WORDS.has(w.replace(/'s$/, '')));
-      const commands = /^home\.rows\.\w+\.commands$/.test(key);
+      // What people say to Alexa: some languages keep the English words
+      const commands = /^home\.rows\.\w+\.(commands|controls)$/.test(key);
       if (english.length && !commands) problems.push(name + ': ' + key + ' is still in English: ' + value);
     }
   }

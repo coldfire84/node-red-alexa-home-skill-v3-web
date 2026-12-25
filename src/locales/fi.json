@@ -4,7 +4,7 @@
     "about": "Tietoja",
     "privacy": "Tietosuojakäytäntö",
     "tos": "Käyttöehdot",
-    "login": "Kirjaudu",
+    "login": "Kirjaudu sisään",
     "register": "Rekisteröidy",
     "verify": "Vahvista tili",
     "verifyResend": "Lähetä vahvistus uudelleen",
@@ -51,15 +51,15 @@
     "close": "Sulje"
   },
   "home": {
-    "welcome": "Tervetuloa {{brand}} -palvelun rekisteröitymissivulle. Palvelu toimii sekä Amazon Alexan että Google Assistantin / Google Homen kanssa.",
-    "availability": "Tämä verkkopalvelu on saatavilla 12 Amazon Alexan markkina-alueella sekä englanniksi ja saksaksi Google Homelle / Google Assistantille (lisää markkina-alueita on tulossa!), ja sen avulla saat nopeasti puheohjauksen Node-RED-työnkulkuihisi.",
-    "outOfBand": "Palvelu tukee laitteiden tilan päivityksiä myös palvelun ulkopuolelta (fyysisistä tai muista automaattisista laitetoiminnoista) ja näyttää laitteiden tilan reaaliajassa älyavustajasovelluksissa.",
+    "welcome": "Tervetuloa {{brand}}-palvelun rekisteröintiin. Palvelu toimii sekä Amazon Alexan että Google Assistantin / Google Homen kanssa.",
+    "availability": "Tämä verkkopalvelu on saatavilla 12 Amazon Alexa -markkinalla sekä englanniksi ja saksaksi Google Homessa / Google Assistantissa (lisää markkinoita on tulossa!), ja sen avulla saat nopeasti puheohjauksen Node-RED-työnkulkuihisi.",
+    "outOfBand": "Palvelu tukee laitteen tilan päivityksiä erillisen kanavan kautta (fyysisistä tai muista automatisoiduista laitetoiminnoista) ja tarjoaa samalla reaaliaikaisen näkyvyyden laitteen tilaan älyavustajasovelluksissa.",
     "support": "Voit tukea palvelun jatkuvaa kehitystä ja ylläpitokuluja PayPalin kautta: {{paypalButton}} tai vaihtoehtoisesti <a href=\"{{sponsors}}\">GitHub Sponsors -ohjelman kautta.</a>",
-    "donate": "Lahjoita PayPalilla",
+    "donate": "Lahjoita PayPalin kautta",
     "screenshotAlt": "Koostekuvakaappauksia Alexa- ja Google Home -sovelluksista",
     "capabilitiesHeading": "Ominaisuudet",
     "capabilitiesIntro": "{{brand}} tukee useita ominaisuuksia, jotka on lueteltu alla olevassa taulukossa. Huomaa, että osa ominaisuuksista on aluekohtaisia. Lisätietoja (Alexaa koskien) on sivulla <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Tätä palvelua koskevat nykyiset alueelliset rajoitukset:",
-    "lockLimit": "<strong>Lukon ohjaus:</strong> ei käytettävissä Italiassa ja Meksikossa asuville käyttäjille",
+    "lockLimit": "<strong>Lukon ohjaus:</strong> ei käytettävissä Italiassa tai Meksikossa asuville käyttäjille",
     "colAlexa": "Alexa-rajapinta",
     "colGoogle": "Google-ominaisuus",
     "colControls": "Tuetut toiminnot",
@@ -115,18 +115,18 @@
         "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
       },
       "percentage": {
-        "controls": "Lisää prosentteina, vähennä prosentteina, aseta tiettyyn prosenttiin",
+        "controls": "Lisää prosenttia, vähennä prosenttia, aseta tiettyyn prosenttiin",
         "usage": "Mikä tahansa MQTT-yhteensopiva tuuletin",
         "commands": "\"Alexa, set Bedroom Fan to 50%\""
       },
       "power": {
         "controls": "Päälle / pois",
-        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin / -pistoke, KODI RPC (HDMI CEC:llä)",
+        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin / -pistoke, Kodi RPC (HDMI CEC:llä)",
         "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
         "controls": "0–100 (sälekaihtimet), 0–10 (kaikki muut)",
-        "usage": "Mitkä tahansa MQTT-yhteensopivat älysälekaihtimet.",
+        "usage": "Mikä tahansa MQTT-yhteensopiva älykaihdin.",
         "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
       "scene": {
@@ -141,7 +141,7 @@
       },
       "stepSpeaker": {
         "controls": "Lisää / vähennä äänenvoimakkuutta, mykistä, poista mykistys",
-        "usage": "Laite, jonka äänenvoimakkuutta ei voi asettaa tiettyyn arvoon vaan vain lisätä / vähentää ja mykistää",
+        "usage": "Laite, jonka äänenvoimakkuutta ei voi asettaa tiettyyn arvoon, vaan sitä voi vain lisätä tai vähentää ja laitteen voi mykistää.",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -155,14 +155,14 @@
       }
     },
     "footnote": "*Katso markkina- / aluekohtaiset rajoitukset taulukon yläpuolelta.",
-    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä / tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteiden tai omaisuuden menetys tai vahingoittuminen, loukkaantuminen tai hengenmenetys. Käytät tätä palvelua omalla vastuullasi."
+    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä tai tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteille tai omaisuudelle aiheutuneista vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi."
   },
   "interfaces": {
     "BrightnessController": "Kirkkauden säätö",
     "ChannelController": "Kanavan ohjaus",
     "ColorController": "Värin ohjaus",
     "ColorTemperatureController": "Värilämpötilan ohjaus",
-    "ContactSensor": "Kosketusanturi",
+    "ContactSensor": "Ovi-/ikkuna-anturi",
     "InputController": "Tulolähteen ohjaus",
     "LockController": "Lukon ohjaus",
     "MotionSensor": "Liiketunnistin",
@@ -184,11 +184,11 @@
     "stuck": "Etkö vieläkään pääse eteenpäin? Lue <a href=\"{{docs}}\">ohjeet</a> tai esitä kysymyksiä, ilmoita virheistä ja ehdota ominaisuuksia projektin <a href=\"{{issues}}\">GitHub-repositoriossa</a>.",
     "slack": "Lisäksi on uusi <a href=\"{{url}}\">Slack-kanava</a>, jossa voit osallistua keskusteluun!",
     "disclaimerHeading": "Vastuuvapauslauseke",
-    "disclaimer": "Minä / tämän palvelun ja/tai verkkosivuston tekijät ja kehittäjät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteisiin, omaisuuteen, loukkaantumiseen tai henkeen liittyvät menetykset tai vahingot. Käytät tätä palvelua omalla vastuullasi.",
+    "disclaimer": "Minä tai tämän palvelun ja/tai verkkosivuston tekijät ja avustajat emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteisiin tai omaisuuteen liittyvistä vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuojakäytäntö",
     "privacyLink": "Napsauta nähdäksesi tähän palveluun liittyvän <a href=\"/privacy\">tietosuojakäytännön</a>.",
-    "privacySummary": "Käytännössä palveluun tallennetaan vain vähän henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
-    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näiden tietojen avulla palvelua voidaan jatkossa parantaa / kehittää suorituskykyongelmien korjaamiseksi."
+    "privacySummary": "Käytännössä palveluun tallennetaan rajallisesti henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
+    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näitä tietoja käytetään palvelun parantamiseen ja kehittämiseen tulevaisuudessa suorituskykyongelmien ratkaisemiseksi."
   },
   "login": {
     "heading": "Kirjaudu sisään",
@@ -223,8 +223,8 @@
     "country": "Maa",
     "countryHelp": "Maan on oltava sama kuin Alexa- / Echo-laitteiden kanssa käytetyn Amazon-tilin maa.",
     "password": "Salasana",
-    "passwordTitle": "Oltava isoja ja pieniä kirjaimia, numero tai erikoismerkki ja vähintään 12 merkkiä",
-    "passwordHelp": "Vähintään 12 merkkiä, oltava isoja / pieniä kirjaimia sekä numeroita / erikoismerkkejä.",
+    "passwordTitle": "Oltava isoja ja pieniä kirjaimia sekä numeroita tai erikoismerkkejä, vähintään 12 merkkiä",
+    "passwordHelp": "Vähintään 12 merkkiä, oltava isoja ja pieniä kirjaimia sekä numeroita tai erikoismerkkejä.",
     "submit": "Rekisteröidy"
   },
   "verify": {
@@ -309,7 +309,7 @@
     "interfaces": "Rajapinnat",
     "types": {
       "ACTIVITY_TRIGGER": "Toiminto / tilanne",
-      "CONTACT_SENSOR": "Kosketusanturi",
+      "CONTACT_SENSOR": "Ovi-/ikkuna-anturi",
       "EXTERIOR_BLIND": "Ulkokaihdin",
       "FAN": "Tuuletin",
       "INTERIOR_BLIND": "Sisäkaihdin",
@@ -343,8 +343,8 @@
         "tip": "Aseta värilämpötila, lisää, vähennä, viileämmäksi, lämpimämmäksi"
       },
       "ContactSensor": {
-        "label": "Kosketusanturi",
-        "tip": "Tee anturin tiedot haettaviksi"
+        "label": "Ovi-/ikkuna-anturi",
+        "tip": "Mahdollista anturin tietojen hakeminen"
       },
       "InputController": {
         "label": "Tulolähde",
@@ -356,7 +356,7 @@
       },
       "MotionSensor": {
         "label": "Liiketunnistin",
-        "tip": "Tee anturin tiedot haettaviksi"
+        "tip": "Mahdollista anturin tietojen hakeminen"
       },
       "PercentageController": {
         "label": "Prosentti",
@@ -372,7 +372,7 @@
       },
       "RangeController": {
         "label": "Asteikko",
-        "tip": "Kaihtimet 1–100 esiasetuksilla Auki ja Kiinni, muut laitteet 1 -> 10 esiasetuksilla Matala, Keskitaso ja Korkea"
+        "tip": "Sälekaihtimien asteikko on 1–100, ja niille on auki- ja kiinni-asetukset. Muiden laitteiden asteikko on 1–10, ja niille on matala-, keskitaso- ja korkea-asetukset."
       },
       "SceneController": {
         "label": "Tilanne",
@@ -384,15 +384,15 @@
       },
       "StepSpeaker": {
         "label": "Kaiutin (perus)",
-        "tip": "Tavallinen kaiutin: lisää, vähennä äänenvoimakkuutta, mykistä ja poista mykistys"
+        "tip": "Yksinkertainen kaiutin: lisää tai vähennä äänenvoimakkuutta, mykistä tai poista mykistys"
       },
       "TemperatureSensor": {
         "label": "Lämpötila-anturi",
-        "tip": "Tee anturin tiedot haettaviksi"
+        "tip": "Mahdollista anturin tietojen hakeminen"
       },
       "ThermostatController": {
         "label": "Termostaatti",
-        "tip": "Aseta lämpötila, lisää, vähennä, aseta tilaksi lämmitys tai jäähdytys"
+        "tip": "Aseta lämpötila, nosta tai laske sitä, aseta tilaksi lämmitys tai jäähdytys"
       }
     },
     "thermostatModes": "Termostaatin tilat",
@@ -465,7 +465,7 @@
       "required": "Valitse Celsius tai Fahrenheit."
     },
     "thermostatModes": {
-      "heatOrCool": "Termostaatilla on oltava tila HEAT tai COOL (Alexa vaatii toisen niistä)."
+      "heatOrCool": "Termostaatilla on oltava tila HEAT tai COOL (Alexa vaatii jommankumman)."
     },
     "temperatureRange": {
       "invalid": "Anna vähimmäislämpötila, joka on enimmäislämpötilaa pienempi."
@@ -485,13 +485,13 @@
       "heatOrCool": "Siihen asti Alexalle kerrotaan, että termostaatissa on lämmitys."
     },
     "temperatureScale": {
-      "required": "Siihen asti Alexalle ja Googlelle kerrotaan, että asteikko on Celsius."
+      "required": "Siihen asti Alexalle ja Googlelle ilmoitetaan, että lämpötila-asteikko on Celsius."
     },
     "colorTemperatureRange": {
       "invalid": "Alexan valkoisen sävyt ovat väliltä 2200 (lämmin valkoinen) – 7000 (viileä valkoinen)."
     },
     "temperatureRange": {
-      "invalid": "Alexa ja Google hylkäävät tämän alueen ulkopuoliset asetukset."
+      "invalid": "Alexa ja Google hylkäävät tämän lämpötila-alueen ulkopuoliset asetukset."
     }
   },
   "fields": {
@@ -511,11 +511,11 @@
     "needTo": "Jotta voit käyttää palvelua, sinun on:",
     "stepAccount": "Luotava <a href=\"/new-user\">tili</a>.",
     "stepDevices": "Määritettävä yksi tai useampi <a href=\"/devices\">laite</a>.",
-    "stepNodes": "<a href=\"#install-node-red-nodes\">Asennettava niihin liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Asennettava palveluun liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
     "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Luotava <span translate=\"no\">Node-RED</span>-työnkulut</a> laitteillesi.",
     "authorise": "Valitse <em>Valtuuta</em>, jotta {{client}} saa luvan ohjata laitteitasi.",
-    "signInWith": "Kirjaudu sisään <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> -tililläsi.",
-    "permission": "Linkittämällä tilisi annat palvelulle {{client}} luvan ohjata laitteitasi.",
+    "signInWith": "Kirjaudu sisään <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-tililläsi.",
+    "permission": "Linkittämällä tilisi annat {{client}}-palvelulle luvan ohjata laitteitasi.",
     "signedInAs": "Kirjautuneena: <strong>{{name}}</strong>.",
     "notUser": "Et ole {{user}}?",
     "username": "Käyttäjätunnus",
@@ -536,7 +536,7 @@
     },
     "server": {
       "heading": "Jokin meni vikaan",
-      "text": "Sivua ei voitu näyttää meidän päässämme olevan ongelman vuoksi. Yritä uudelleen muutaman minuutin kuluttua."
+      "text": "Sivua ei voitu näyttää palvelimellamme olevan ongelman vuoksi. Yritä uudelleen muutaman minuutin kuluttua."
     },
     "other": {
       "title": "Virhe {{status}}",
@@ -573,25 +573,25 @@
     "userNotFoundEmail": "Annetulla sähköpostiosoitteella ei löytynyt käyttäjää!",
     "resetSent": "Salasanan nollausviesti on lähetetty osoitteeseen {{email}}.",
     "resetFailed": "Salasanan nollausviestin lähettäminen epäonnistui!",
-    "resetError": "Virhe unohtuneen salasanan tunnisteen / sähköpostin luomisessa",
+    "resetError": "Virhe unohtuneen salasanan tunnisteen luomisessa tai sähköpostin lähettämisessä",
     "renderFailed": "Sivun näyttäminen epäonnistui!",
-    "uniqueNames": "Varmista, että laitteillasi on yksilölliset nimet!",
-    "maxDevices": "Sinulla voi olla enintään {{max}} laitetta, mikä on suurin määrä, jonka Alexa sallii yhdelle tilille.",
-    "lockPin": "Google Homen käyttäjänä sinun on asetettava lukolle PIN-koodi!",
+    "uniqueNames": "Varmista, että laitteillasi on eri nimet!",
+    "maxDevices": "Sinulla voi olla enintään {{max}} laitetta, eli enimmäismäärä, jonka Alexa sallii yhdelle tilille.",
+    "lockPin": "Google Homen käyttäjänä sinun on asetettava lukollesi PIN-koodi!",
     "createFailed": "Laitteen luonti epäonnistui!",
     "selectCountry": "Valitse maa!",
     "accountNotFound": "Tiliä ei löytynyt!",
     "emailUnusable": "Tätä sähköpostiosoitetta ei voi käyttää!",
     "accountUpdateFailed": "Käyttäjätiliä ei voitu päivittää!",
     "accountDeleted": "Tili poistettu",
-    "unsafeFields": "Kenttien nimet eivät voi alkaa $-merkillä eivätkä sisältää pistettä.",
+    "unsafeFields": "Kenttien nimet eivät voi alkaa merkillä $ eivätkä ne voi sisältää pistettä.",
     "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
     "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen."
   },
   "email": {
     "verify": {
       "subject": "Tilin vahvistus: {{brand}}",
-      "thanks": "Kiitos, että rekisteröidyit {{brand}} -palveluun.",
+      "thanks": "Kiitos, että rekisteröidyit {{brand}}-palveluun.",
       "username": "Käyttäjätunnuksesi on {{username}}.",
       "need": "Sinun on vahvistettava sähköpostiosoitteesi, jotta voit käyttää palvelua.",
       "follow": "Vahvista tilisi avaamalla <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
@@ -603,14 +603,14 @@
     "reset": {
       "subject": "Salasanan nollaus: {{brand}}",
       "hello": "Hei",
-      "request": "{{brand}} -tilisi salasanan nollausta pyydettiin äskettäin.",
+      "request": "{{brand}}-tilisi salasanan nollausta pyydettiin äskettäin.",
       "username": "Käyttäjätunnuksesi on {{username}}.",
       "follow": "Nollaa salasanasi tämän linkin kautta",
       "validity": "Linkki on voimassa vain seuraavat 24 tuntia ja toimii vain kerran."
     }
   },
   "legal": {
-    "translationNotice": "Tämä sivu on käännös, joka tarjotaan vain lukemisen helpottamiseksi. Vain englanninkielinen versio on sitova; jos tämä käännös ja englanninkielinen versio poikkeavat toisistaan, englanninkielinen versio on ratkaiseva.",
+    "translationNotice": "Tämä sivu on käännös, joka tarjotaan lukemisen helpottamiseksi. Vain englanninkielinen versio on sitova; jos tämä käännös ja englanninkielinen versio poikkeavat toisistaan, englanninkielinen versio on ensisijainen.",
     "englishVersion": "Lue <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">englanninkielinen versio</a>."
   },
   "privacy": {
@@ -623,16 +623,16 @@
     "collection": "Keräämme useita erityyppisiä tietoja eri tarkoituksiin, jotta voimme tarjota Palveluamme sinulle ja parantaa sitä.",
     "typesHeading": "Kerättävien tietojen tyypit",
     "personalHeading": "Henkilötiedot",
-    "personal": "Palveluamme käyttäessäsi saatamme pyytää sinua antamaan meille tiettyjä henkilökohtaisia tunnistetietoja, joiden avulla sinuun voidaan ottaa yhteyttä tai sinut voidaan tunnistaa (”Henkilötiedot”). Henkilökohtaisia tunnistetietoja voivat olla muun muassa seuraavat, niihin kuitenkaan rajoittumatta:",
+    "personal": "Palveluamme käyttäessäsi saatamme pyytää sinua antamaan meille tiettyjä henkilötietoja, joiden avulla sinuun voidaan ottaa yhteyttä tai sinut voidaan tunnistaa (”Henkilötiedot”). Henkilötietoihin voivat kuulua muun muassa seuraavat tiedot, niihin kuitenkaan rajoittumatta:",
     "personalEmail": "Sähköpostiosoite",
     "personalCountry": "Asuinmaa",
     "personalCookies": "Evästeet ja Käyttötiedot",
     "usageHeading": "Käyttötiedot",
     "usage": "Saatamme kerätä myös tietoja siitä, miten Palveluun päästään ja miten sitä käytetään (”Käyttötiedot”). Nämä Käyttötiedot voivat sisältää esimerkiksi tietokoneesi Internet Protocol -osoitteen (esim. IP-osoite), selaimen tyypin, selaimen version, Palvelumme sivut, joilla vierailet, vierailusi kellonajan ja päivämäärän, näillä sivuilla vietetyn ajan, yksilölliset laitetunnisteet ja muita diagnostiikkatietoja.",
-    "lastUsed": "Lisäksi kirjaamme kustakin tilistä päivän (vain päivämäärän, ei kellonaikaa), jolloin tiliä viimeksi käytettiin kustakin seuraavista: Alexa, Google, Node-RED ja kirjautuminen tälle verkkosivustolle. Kukin uusi päivä korvaa edellisen; sen yhteydessä ei säilytetä historiaa, IP-osoitetta, selaimen tai laitteen tietoja. Käytämme sitä niiden tilien löytämiseen, joita ei enää käytetä.",
+    "lastUsed": "Lisäksi kirjaamme kustakin tilistä erikseen päivän (vain päivämäärän, ei kellonaikaa), jolloin tiliä viimeksi käytettiin kunkin seuraavan palvelun kautta: Alexa, Google ja Node-RED, sekä päivän, jolloin tilille viimeksi kirjauduttiin tällä verkkosivustolla. Kukin uusi päivä korvaa edellisen; sen yhteydessä ei säilytetä historiaa, IP-osoitetta eikä selaimen tai laitteen tietoja. Käytämme tietoa sellaisten tilien löytämiseen, joita ei enää käytetä.",
     "trackingHeading": "Seuranta- ja evästetiedot",
     "tracking": "Käytämme evästeitä ja vastaavia seurantatekniikoita Palvelumme toiminnan seuraamiseen ja tiettyjen tietojen säilyttämiseen.",
-    "cookiesAre": "Evästeet ovat pieniä tietomääriä sisältäviä tiedostoja, jotka voivat sisältää anonyymin yksilöllisen tunnisteen. Evästeet lähetetään selaimeesi verkkosivustolta ja tallennetaan laitteellesi. Muita käytettyjä seurantatekniikoita ovat majakat, tagit ja skriptit, joilla kerätään ja seurataan tietoja sekä parannetaan ja analysoidaan Palveluamme.",
+    "cookiesAre": "Evästeet ovat pieniä tietomääriä sisältäviä tiedostoja, jotka voivat sisältää anonyymin yksilöllisen tunnisteen. Evästeet lähetetään selaimeesi verkkosivustolta ja tallennetaan laitteellesi. Muita käytettyjä seurantatekniikoita ovat majakat, tunnisteet ja skriptit, joilla kerätään ja seurataan tietoja sekä parannetaan ja analysoidaan Palveluamme.",
     "refuse": "Voit määrittää selaimesi hylkäämään kaikki evästeet tai ilmoittamaan, kun evästettä lähetetään. Jos et kuitenkaan hyväksy evästeitä, et ehkä voi käyttää joitakin Palvelumme osia.",
     "examples": "Esimerkkejä käyttämistämme evästeistä:",
     "sessionCookies": "<strong>Istuntoevästeet.</strong> Käytämme istuntoevästeitä Palvelumme toimintaan.",
@@ -648,34 +648,34 @@
     "useMonitor": "Palvelun käytön seurantaan",
     "useIssues": "Teknisten ongelmien havaitsemiseen, ehkäisemiseen ja korjaamiseen",
     "transferHeading": "Tietojen siirto",
-    "transfer": "Tietojasi, Henkilötiedot mukaan lukien, voidaan siirtää – ja säilyttää – tietokoneilla, jotka sijaitsevat osavaltiosi, provinssisi, maasi tai muun lainkäyttöalueesi ulkopuolella, jossa tietosuojalainsäädäntö voi poiketa oman lainkäyttöalueesi lainsäädännöstä.",
+    "transfer": "Tietojasi, Henkilötiedot mukaan lukien, voidaan siirtää – ja säilyttää – tietokoneilla, jotka sijaitsevat osavaltiosi, provinssisi, maasi tai muun hallinnollisen lainkäyttöalueesi ulkopuolella, missä tietosuojalait voivat poiketa oman lainkäyttöalueesi tietosuojalaeista.",
     "transferUs": "Jos sijaitset Yhdistyneen kuningaskunnan ulkopuolella ja päätät antaa meille tietoja, huomaa, että siirrämme tiedot, Henkilötiedot mukaan lukien, Yhdysvaltoihin ja käsittelemme niitä siellä.",
     "transferConsent": "Suostumuksesi tähän tietosuojakäytäntöön ja sitä seuraava tällaisten tietojen antaminen merkitsee, että hyväksyt tämän siirron.",
-    "transferSteps": "{{brand}} toteuttaa kaikki kohtuudella tarvittavat toimenpiteet varmistaakseen, että tietojasi käsitellään turvallisesti ja tämän tietosuojakäytännön mukaisesti, eikä Henkilötietojasi siirretä millekään organisaatiolle tai mihinkään maahan, ellei käytössä ole riittäviä valvontakeinoja, mukaan lukien tietojesi ja muiden henkilökohtaisten tietojen turvallisuus.",
+    "transferSteps": "{{brand}} toteuttaa kaikki kohtuudella tarpeelliset toimenpiteet varmistaakseen, että tietojasi käsitellään turvallisesti ja tämän tietosuojakäytännön mukaisesti ja ettei Henkilötietojasi siirretä organisaatioon tai maahan, ellei käytössä ole riittäviä suojatoimia, mukaan lukien tietojesi ja muiden henkilötietojen turvallisuutta koskevat suojatoimet.",
     "disclosureHeading": "Tietojen luovuttaminen",
     "legalHeading": "Lakisääteiset vaatimukset",
     "legalIntro": "{{brand}} voi luovuttaa Henkilötietojasi, jos se vilpittömästi uskoo tällaisen toimen olevan tarpeen:",
     "legalComply": "Lakisääteisen velvoitteen noudattamiseksi",
-    "legalProtect": "{{brand}} -palvelun oikeuksien tai omaisuuden suojaamiseksi ja puolustamiseksi",
+    "legalProtect": "{{brand}}-yhtiön oikeuksien tai omaisuuden suojaamiseksi ja puolustamiseksi",
     "legalPrevent": "Palveluun liittyvien mahdollisten väärinkäytösten estämiseksi tai tutkimiseksi",
     "legalSafety": "Palvelun käyttäjien tai yleisön henkilökohtaisen turvallisuuden suojaamiseksi",
     "legalLiability": "Oikeudelliselta vastuulta suojautumiseksi",
     "securityHeading": "Tietoturva",
     "security": "Tietojesi turvallisuus on meille tärkeää, mutta muista, ettei mikään tiedonsiirtotapa internetissä tai sähköinen tallennustapa ole 100-prosenttisen turvallinen, emmekä voi taata tietojen ehdotonta turvallisuutta.",
     "providersHeading": "Palveluntarjoajat",
-    "providers": "Saatamme käyttää kolmansina osapuolina olevia yrityksiä ja henkilöitä Palvelumme mahdollistamiseen (”Palveluntarjoajat”), Palvelun tarjoamiseen puolestamme, Palveluun liittyvien palvelujen suorittamiseen tai avustamaan meitä analysoimaan, miten Palveluamme käytetään.",
+    "providers": "Saatamme käyttää kolmansien osapuolten yrityksiä ja henkilöitä Palvelumme mahdollistamiseen (”Palveluntarjoajat”), Palvelun tarjoamiseen puolestamme, Palveluun liittyvien palvelujen suorittamiseen tai avustamaan meitä analysoimaan, miten Palveluamme käytetään.",
     "providersAccess": "Näillä kolmansilla osapuolilla on pääsy Henkilötietoihisi vain näiden tehtävien suorittamiseksi puolestamme, ja ne ovat velvollisia olemaan luovuttamatta tai käyttämättä niitä mihinkään muuhun tarkoitukseen.",
     "analyticsHeading": "Analytiikka",
-    "analytics": "Saatamme käyttää kolmansina osapuolina olevia Palveluntarjoajia Palvelumme käytön seurantaan ja analysointiin.",
+    "analytics": "Saatamme käyttää kolmannen osapuolen Palveluntarjoajia Palvelumme käytön seurantaan ja analysointiin.",
     "googleAnalyticsName": "Google Analytics",
     "googleAnalytics": "Google Analytics on Googlen tarjoama verkkoanalytiikkapalvelu, joka seuraa verkkosivuston liikennettä ja raportoi siitä. Google käyttää keräämiään tietoja Palvelumme käytön seuraamiseen ja valvontaan. Näitä tietoja jaetaan muiden Google-palvelujen kanssa. Google voi käyttää kerättyjä tietoja oman mainosverkostonsa mainosten kontekstualisointiin ja personointiin.",
     "googlePrivacy": "Lisätietoja Googlen tietosuojakäytännöistä on Googlen tietosuoja- ja käyttöehtosivulla: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Linkit muille sivustoille",
     "links": "Palvelumme voi sisältää linkkejä muille sivustoille, joita emme ylläpidä. Jos napsautat kolmannen osapuolen linkkiä, sinut ohjataan kyseisen kolmannen osapuolen sivustolle. Suosittelemme painokkaasti, että tutustut jokaisen vierailemasi sivuston tietosuojakäytäntöön.",
-    "linksControl": "Meillä ei ole määräysvaltaa kolmansien osapuolten sivustojen tai palvelujen sisältöön, tietosuojakäytäntöihin tai toimintatapoihin, emmekä ota niistä mitään vastuuta.",
+    "linksControl": "Meillä ei ole määräysvaltaa kolmansien osapuolten sivustojen tai palvelujen sisältöön, tietosuojakäytäntöihin tai toimintatapoihin, emmekä ota vastuuta niistä.",
     "childrenHeading": "Lasten yksityisyys",
     "children": "Palvelumme ei ole tarkoitettu alle 18-vuotiaille (”Lapset”).",
-    "childrenData": "Emme tietoisesti kerää henkilökohtaisia tunnistetietoja keneltäkään alle 18-vuotiaalta. Jos olet vanhempi tai huoltaja ja tiedät, että Lapsesi on antanut meille Henkilötietoja, ota meihin yhteyttä. Jos saamme tietää keränneemme Henkilötietoja lapsilta ilman vanhempien suostumuksen varmistamista, ryhdymme toimiin näiden tietojen poistamiseksi palvelimiltamme.",
+    "childrenData": "Emme tietoisesti kerää henkilötietoja keneltäkään alle 18-vuotiaalta. Jos olet vanhempi tai huoltaja ja tiedät, että lapsesi on antanut meille Henkilötietoja, ota meihin yhteyttä. Jos saamme tietää keränneemme Henkilötietoja lapsilta ilman vanhempien suostumuksen todentamista, ryhdymme toimiin näiden tietojen poistamiseksi palvelimiltamme.",
     "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
     "changes": "Saatamme päivittää tietosuojakäytäntöämme ajoittain. Ilmoitamme sinulle kaikista muutoksista julkaisemalla uuden tietosuojakäytännön tällä sivulla.",
     "changesNotice": "Ilmoitamme sinulle sähköpostitse ja/tai näkyvällä ilmoituksella Palvelussamme ennen kuin muutos tulee voimaan, ja päivitämme ”voimaantulopäivän” tämän tietosuojakäytännön alkuun.",
@@ -690,15 +690,15 @@
     "terms": "Käyttämällä osoitteessa <a href=\"{{url}}\">{{url}}</a> ylläpidettyä verkkosivustoa ja palveluja sitoudut noudattamaan näitä käyttöehtoja sekä kaikkia sovellettavia lakeja ja määräyksiä ja hyväksyt, että olet vastuussa kaikkien sovellettavien paikallisten lakien noudattamisesta. Jos et hyväksy jotakin näistä ehdoista, tämän sivuston käyttö tai sille pääsy on sinulta kielletty. Tämän verkkosivuston sisältämät materiaalit on suojattu sovellettavalla tekijänoikeus- ja tavaramerkkilainsäädännöllä.",
     "licenseHeading": "2. Käyttölisenssi",
     "copyright": "Tekijänoikeudet 2019 CB-Net",
-    "license": "Lisensoitu Apache License, Version 2.0 -lisenssillä (”Lisenssi”); et saa käyttää tätä tiedostoa muuten kuin Lisenssin mukaisesti. Saat kopion Lisenssistä osoitteesta:",
-    "licenseAsIs": "Ellei sovellettava laki edellytä tai kirjallisesti ole toisin sovittu, Lisenssin nojalla jaettu ohjelmisto jaetaan ”SELLAISENAAN” ILMAN MINKÄÄNLAISIA NIMENOMAISIA TAI HILJAISIA TAKUITA TAI EHTOJA. Katso Lisenssistä sen mukaiset oikeuksia ja rajoituksia koskevat erityiset ehdot.",
+    "license": "Lisensoitu Apache License, Version 2.0 -lisenssillä (”Lisenssi”); et saa käyttää tätä tiedostoa muuten kuin Lisenssin mukaisesti. Voit hankkia kopion Lisenssistä osoitteesta:",
+    "licenseAsIs": "Ellei sovellettava laki edellytä tai kirjallisesti toisin sovita, Lisenssin nojalla jaettu ohjelmisto jaetaan ”SELLAISENAAN” ILMAN MINKÄÄNLAISIA NIMENOMAISIA TAI HILJAISIA TAKUITA TAI EHTOJA. Katso Lisenssistä oikeuksia ja rajoituksia koskevat erityiset ehdot.",
     "disclaimerHeading": "3. Vastuuvapauslauseke",
     "disclaimerAsIs": "CB-Netin verkkosivuston materiaalit tarjotaan ”sellaisenaan”. CB-Net ei anna mitään nimenomaisia tai hiljaisia takuita ja täten sanoutuu irti kaikista muista takuista ja kumoaa ne, mukaan lukien rajoituksetta hiljaiset takuut tai ehdot, jotka koskevat myyntikelpoisuutta, soveltuvuutta tiettyyn tarkoitukseen tai immateriaalioikeuksien loukkaamattomuutta tai muuta oikeuksien loukkausta.",
-    "disclaimerAccuracy": "Lisäksi CB-Net ei takaa eikä esitä mitään vakuutuksia sen verkkosivustolla olevien materiaalien käytön tarkkuudesta, todennäköisistä tuloksista tai luotettavuudesta tai muuten tällaisiin materiaaleihin tai tähän sivustoon linkitettyihin sivustoihin liittyen.",
+    "disclaimerAccuracy": "Lisäksi CB-Net ei takaa eikä esitä mitään lausumia sen verkkosivustolla olevien materiaalien käytön tarkkuudesta, todennäköisistä tuloksista tai luotettavuudesta eikä muutoinkaan tällaisiin materiaaleihin tai tähän sivustoon linkitettyihin sivustoihin liittyen.",
     "limitationsHeading": "4. Rajoitukset",
-    "limitations": "CB-Net tai sen toimittajat eivät missään tapauksessa ole vastuussa mistään vahingoista (mukaan lukien rajoituksetta tietojen tai voiton menetyksestä tai liiketoiminnan keskeytyksestä aiheutuvat vahingot), jotka johtuvat CB-Netin verkkosivuston materiaalien käytöstä tai kyvyttömyydestä käyttää niitä, vaikka CB-Netille tai CB-Netin valtuuttamalle edustajalle olisi suullisesti tai kirjallisesti ilmoitettu tällaisen vahingon mahdollisuudesta. Koska jotkin lainkäyttöalueet eivät salli hiljaisten takuiden rajoittamista tai välillisten tai satunnaisten vahinkojen vastuun rajoittamista, nämä rajoitukset eivät välttämättä koske sinua.",
+    "limitations": "CB-Net tai sen toimittajat eivät missään tapauksessa ole vastuussa mistään vahingoista (mukaan lukien rajoituksetta tietojen tai voiton menetyksestä tai liiketoiminnan keskeytyksestä aiheutuvat vahingot), jotka johtuvat CB-Netin verkkosivuston materiaalien käytöstä tai kyvyttömyydestä käyttää niitä, vaikka CB-Netille tai CB-Netin valtuuttamalle edustajalle olisi suullisesti tai kirjallisesti ilmoitettu tällaisen vahingon mahdollisuudesta. Koska jotkin lainkäyttöalueet eivät salli hiljaisten takuiden rajoittamista tai välillisten tai satunnaisten vahinkojen vastuun rajoittamista, nämä rajoitukset eivät välttämättä ole sovellettavissa sinuun.",
     "accuracyHeading": "5. Materiaalien tarkkuus",
-    "accuracy": "CB-Netin verkkosivustolla olevat materiaalit voivat sisältää teknisiä, typografisia tai valokuvavirheitä. CB-Net ei takaa, että mikään sen verkkosivuston materiaaleista on tarkkaa, täydellistä tai ajantasaista. CB-Net voi tehdä muutoksia verkkosivustonsa materiaaleihin milloin tahansa ilman ilmoitusta. CB-Net ei kuitenkaan sitoudu päivittämään materiaaleja.",
+    "accuracy": "CB-Netin verkkosivustolla olevat materiaalit voivat sisältää teknisiä, typografisia tai valokuvaukseen liittyviä virheitä. CB-Net ei takaa, että mikään sen verkkosivuston materiaaleista on paikkansapitävää, täydellistä tai ajantasaista. CB-Net voi tehdä muutoksia verkkosivustonsa materiaaleihin milloin tahansa ilman ilmoitusta. CB-Net ei kuitenkaan sitoudu päivittämään materiaaleja.",
     "linksHeading": "6. Linkit",
     "links": "CB-Net ei ole tarkistanut kaikkia verkkosivustoonsa linkitettyjä sivustoja eikä ole vastuussa minkään tällaisen linkitetyn sivuston sisällöstä. Linkin sisällyttäminen ei tarkoita, että CB-Net suosittelee sivustoa. Tällaisen linkitetyn verkkosivuston käyttö on käyttäjän omalla vastuulla.",
     "modificationsHeading": "7. Muutokset",

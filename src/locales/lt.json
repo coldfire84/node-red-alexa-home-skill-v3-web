@@ -51,15 +51,15 @@
     "close": "Uždaryti"
   },
   "home": {
-    "welcome": "Sveiki atvykę į {{brand}} registracijos vietą – ši paslauga veikia ir su Amazon Alexa, ir su Google Assistant / Google Home.",
-    "availability": "Ši žiniatinklio paslauga, prieinama 12 Amazon Alexa rinkų, o Google Home / Google Assistant – anglų ir vokiečių kalbomis (netrukus bus ir daugiau rinkų!), leidžia greitai pridėti balso valdymą prie jūsų Node-RED srautų.",
-    "outOfBand": "Paslauga palaiko „ne pagal kanalą“ (angl. out of band) gaunamus būsenos atnaujinimus (dėl fizinių ar kitų automatizuotų veiksmų su įrenginiais) ir tuo pačiu realiuoju laiku rodo įrenginių būseną išmaniųjų asistentų programėlėse.",
+    "welcome": "Sveiki atvykę į {{brand}} registracijos puslapį – ši paslauga veikia ir su Amazon Alexa, ir su Google Assistant / Google Home.",
+    "availability": "Ši žiniatinklio paslauga prieinama 12 Amazon Alexa rinkų, o Google Home / Google Assistant – anglų ir vokiečių kalbomis. Ji leidžia greitai balsu valdyti jūsų Node-RED srautus (netrukus bus ir daugiau rinkų!).",
+    "outOfBand": "Paslauga palaiko būsenos atnaujinimus ne per įprastą duomenų perdavimo kanalą (angl. out of band), pavyzdžiui, po fizinių ar kitų automatizuotų veiksmų su įrenginiais, ir realiuoju laiku rodo įrenginių būseną išmaniųjų namų asistentų programėlėse.",
     "support": "Šios paslaugos tolesnę plėtrą ir prieglobos išlaidas galite paremti per PayPal: {{paypalButton}} arba per <a href=\"{{sponsors}}\">GitHub Sponsors programą.</a>",
     "donate": "Paaukoti per PayPal",
     "screenshotAlt": "Alexa ir Google Home programėlių ekrano kopijų koliažas",
     "capabilitiesHeading": "Galimybės",
     "capabilitiesIntro": "{{brand}} palaiko įvairias galimybes, jos nurodytos toliau esančioje lentelėje. Atminkite, kad kai kurios galimybės priklauso nuo regiono; daugiau informacijos (apie Alexa) rasite puslapyje <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Šiuo metu šiai paslaugai taikomi šie regioniniai apribojimai:",
-    "lockLimit": "<strong>Užrakto valdymas:</strong> neprieinamas naudotojams Italijoje ir Meksikoje",
+    "lockLimit": "<strong>Užrakto valdymas:</strong> neprieinamas naudotojams, esantiems Italijoje ir Meksikoje",
     "colAlexa": "Alexa sąsaja",
     "colGoogle": "Google funkcija",
     "colControls": "Palaikomi valdikliai",
@@ -97,7 +97,7 @@
         "commands": "\"Alexa, is the Kitchen window open?\" Šią sąsają taip pat galite naudoti kaip paleidiklį."
       },
       "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 ir „chromecast“",
+        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, garso įvestis 1, garso įvestis 2 ir \"Chromecast\"",
         "usage": "Yamaha Music Cast stiprintuvas",
         "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
       },
@@ -110,7 +110,7 @@
         "commands": "Šią sąsają galite naudoti kaip paleidiklį su Alexa"
       },
       "playback": {
-        "controls": "Leisti, pristabdyti, sustabdyti, prasukti pirmyn, prasukti atgal, kitas, ankstesnis, iš naujo",
+        "controls": "Leisti, pristabdyti, sustabdyti, persukti pirmyn, persukti atgal, kitas įrašas, ankstesnis įrašas, pradėti iš naujo",
         "usage": "Kodi RPC (įskaitant Plex priedo valdymą)",
         "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
       },
@@ -121,11 +121,11 @@
       },
       "power": {
         "controls": "Įjungti / išjungti",
-        "usage": "Bet kuris išmanusis jungiklis / kištukinis lizdas su MQTT, KODI RPC (su HDMI CEC)",
+        "usage": "Bet kuris išmanusis jungiklis / kištukinis lizdas su MQTT, Kodi RPC (su HDMI CEC)",
         "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
-        "controls": "0–100 (žaliuzės), 0–10 (visa kita)",
+        "controls": "0–100 (žaliuzės), 0–10 (visi kiti įrenginiai)",
         "usage": "Bet kokios išmaniosios žaliuzės su MQTT.",
         "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
@@ -135,13 +135,13 @@
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Nustatyti garsumą į #, didinti / mažinti garsumą, nutildyti, įjungti garsą",
+        "controls": "Nustatyti garsumą iki #, didinti / mažinti garsumą, nutildyti, panaikinti nutildymą",
         "usage": "Stiprintuvas, AVR, bet kuris įrenginys, kuriam galima nustatyti konkretų garsumą",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
-        "controls": "Didinti / mažinti garsumą, nutildyti, įjungti garsą",
-        "usage": "Įrenginys, kuriam negalima nustatyti konkretaus garsumo, galima tik didinti / mažinti ir nutildyti",
+        "controls": "Didinti / mažinti garsumą, nutildyti, panaikinti nutildymą",
+        "usage": "Įrenginys, kurio garsumo negalima nustatyti konkrečia reikšme; galima tik jį didinti, mažinti, nutildyti ir panaikinti nutildymą",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -149,19 +149,19 @@
       },
       "thermostat": {
         "name": "Termostato valdymas (vienas taškas)",
-        "controls": "Auto, Eco, šildymas, vėsinimas, konkreti temperatūra",
+        "controls": "Automatinis, taupusis, šildymas, vėsinimas, konkreti temperatūra",
         "usage": "Bet kuris termostato galinis taškas Node-RED",
         "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
       }
     },
     "footnote": "*Žr. rinkų / regionų apribojimus virš lentelės.",
-    "disclaimer": "<b>Atsakomybės apribojimas</b>: aš / šios paslaugos ir svetainės kūrėjai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant prarastą ar sugadintą įrangą, turtą, sužalojimą ar gyvybės netekimą. Šia paslauga naudojatės savo rizika."
+    "disclaimer": "<b>Atsakomybės apribojimas</b>: aš / šios paslaugos ir svetainės kūrėjai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika."
   },
   "interfaces": {
     "BrightnessController": "Ryškumo valdymas",
     "ChannelController": "Kanalų valdymas",
     "ColorController": "Spalvos valdymas",
-    "ColorTemperatureController": "Spalvinės temperatūros valdymas",
+    "ColorTemperatureController": "Spalvos temperatūros valdymas",
     "ContactSensor": "Kontaktinis jutiklis",
     "InputController": "Įvesties valdymas",
     "LockController": "Užrakto valdymas",
@@ -184,10 +184,10 @@
     "stuck": "Vis dar nesiseka? Perskaitykite <a href=\"{{docs}}\">dokumentaciją</a> arba klausimus, klaidas ir funkcijų pageidavimus pateikite <a href=\"{{issues}}\">šio projekto GitHub saugykloje</a>.",
     "slack": "Taip pat yra naujas <a href=\"{{url}}\">Slack kanalas</a>, kuriame galite prisijungti prie diskusijos!",
     "disclaimerHeading": "Atsakomybės apribojimas",
-    "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant praradimą ar žalą, susijusią su įranga, turtu, sužalojimu ar gyvybe. Šia paslauga naudojatės savo rizika.",
+    "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
     "privacyHeading": "Privatumo politika",
     "privacyLink": "Spustelėkite, kad peržiūrėtumėte su šia paslauga susijusią <a href=\"/privacy\">privatumo politiką</a>.",
-    "privacySummary": "Iš esmės saugoma ribota asmeninė informacija, t. y. jūsų el. pašto adresas, naudotojo vardas, gyvenamoji šalis ir informacija, kurią įvedate apie konkrečius įrenginius, kuriuos norite valdyti. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
+    "privacySummary": "Iš esmės saugomi riboti asmens duomenys, t. y. jūsų el. pašto adresas, naudotojo vardas, gyvenamoji šalis ir informacija, kurią įvedate apie konkrečius įrenginius, kuriuos norite valdyti. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
     "cookiesSummary": "Slapukai naudojami naršyklės seansams palaikyti ir paslaugos veikimui stebėti per Google Analytics platformas. Šie duomenys leidžia ateityje tobulinti / plėtoti paslaugą ir spręsti veikimo problemas."
   },
   "login": {
@@ -215,16 +215,16 @@
   "register": {
     "heading": "Paskyros registracija",
     "username": "Naudotojo vardas",
-    "usernameTitle": "Simboliai a–z, 0–9, ilgis 5–15 simbolių.",
-    "usernameHelp": "Tik mažosios raidės, 5–15 simbolių iš a–z ir 0–9.",
+    "usernameTitle": "Tik mažosios raidės a–z ir skaitmenys 0–9; ilgis – 5–15 simbolių.",
+    "usernameHelp": "Turi būti mažosios raidės ir skaitmenys 0–9; iš viso 5–15 simbolių.",
     "email": "El. paštas",
     "emailTitle": "El. pašto adresas.",
     "emailHelp": "Turėsite patvirtinti savo el. pašto adresą.",
     "country": "Šalis",
     "countryHelp": "Turi sutapti su Amazon paskyros, naudojamos su Alexa / Echo įrenginiais, šalimi.",
     "password": "Slaptažodis",
-    "passwordTitle": "Turi būti didžiųjų ir mažųjų raidžių, skaičių / specialiųjų simbolių ir ne mažiau kaip 12 simbolių",
-    "passwordHelp": "Ne mažiau kaip 12 simbolių, turi būti didžiųjų / mažųjų raidžių ir skaičių / simbolių.",
+    "passwordTitle": "Turi būti didžiųjų ir mažųjų raidžių bei skaičių arba specialiųjų simbolių; slaptažodyje turi būti ne mažiau kaip 12 simbolių",
+    "passwordHelp": "Ne mažiau kaip 12 simbolių; turi būti didžiųjų ir mažųjų raidžių bei skaičių arba simbolių.",
     "submit": "Registruotis"
   },
   "verify": {
@@ -253,9 +253,9 @@
     "token": "Kodas",
     "current": "Dabartinis slaptažodis",
     "new": "Naujas slaptažodis",
-    "confirm": "Patvirtinkite slaptažodį",
+    "confirm": "Slaptažodžio patvirtinimas",
     "confirmTitle": "Įveskite slaptažodį dar kartą",
-    "help": "Slaptažodį turi sudaryti ne mažiau kaip 12 simbolių, jame turi būti didžiųjų ir mažųjų raidžių bei skaičių / simbolių.",
+    "help": "Slaptažodį turi sudaryti ne mažiau kaip 12 simbolių; jame turi būti didžiųjų ir mažųjų raidžių bei skaičių arba simbolių.",
     "submit": "Išsaugoti slaptažodį"
   },
   "account": {
@@ -297,7 +297,7 @@
     "delete": "Ištrinti",
     "deleteLabel": "Ištrinti {{name}}",
     "add": "Pridėti įrenginį",
-    "changesSent": "Jūsų įrenginių pakeitimai automatiškai išsiunčiami į susietas Alexa ir Google Home paskyras, paprastai per kelias sekundes. Susiejant arba iš naujo susiejant Alexa įgūdį, Alexa taip pat gauna jūsų įrenginius."
+    "changesSent": "Jūsų įrenginių pakeitimai automatiškai išsiunčiami į susietas Alexa ir Google Home paskyras, paprastai per kelias sekundes. Susiejant arba iš naujo susiejant Alexa įgūdį, jūsų įrenginiai taip pat išsiunčiami Alexa."
   },
   "deviceForm": {
     "title": "Įrenginio konfigūracija",
@@ -324,9 +324,9 @@
       "SPEAKER": "Garsiakalbis",
       "TEMPERATURE_SENSOR": "Temperatūros jutiklis",
       "THERMOSTAT": "Termostatas / ŠVOK",
-      "OTHER": "Išplėstinis / kita"
+      "OTHER": "Išplėstinis / kitas"
     },
-    "advancedTip": "„Eksperto“ režimas, apibrėžkite savo pasirinktinį įrenginį. ! Rezultatai gali skirtis !",
+    "advancedTip": "„Eksperto“ režimas: apibrėžkite savo pasirinktinį įrenginį. Rezultatai gali skirtis!",
     "caps": {
       "BrightnessController": {
         "label": "Ryškumas",
@@ -341,8 +341,8 @@
         "tip": "Nustatyti spalvą pagal pavadinimą"
       },
       "ColorTemperatureController": {
-        "label": "Spalvinė temperatūra",
-        "tip": "Nustatyti spalvinę temperatūrą, didinti, mažinti, šaltesnė, šiltesnė"
+        "label": "Spalvos temperatūra",
+        "tip": "Nustatyti spalvos temperatūrą, didinti, mažinti, daryti šaltesnę ar šiltesnę"
       },
       "ContactSensor": {
         "label": "Kontaktinis jutiklis",
@@ -374,7 +374,7 @@
       },
       "RangeController": {
         "label": "Diapazonas",
-        "tip": "Žaliuzės 1–100 su nustatymais „Atidaryti“ ir „Uždaryti“, kiti įrenginiai 1 -> 10 su nustatymais „Žemas“, „Vidutinis“ ir „Aukštas“"
+        "tip": "Žaliuzės: 1–100, su iš anksto nustatytomis reikšmėmis „Atidaryti“ ir „Uždaryti“; kiti įrenginiai: nuo 1 iki 10, su iš anksto nustatytomis reikšmėmis „Žema“, „Vidutinė“ ir „Aukšta“"
       },
       "SceneController": {
         "label": "Scena",
@@ -382,11 +382,11 @@
       },
       "Speaker": {
         "label": "Garsiakalbis",
-        "tip": "„Išmanusis“ garsiakalbis: nustatyti konkretų garsumą, didinti, mažinti, nutildyti ir įjungti garsą"
+        "tip": "„Išmanusis“ garsiakalbis: nustatyti konkretų garsumą, didinti, mažinti, nutildyti ir panaikinti nutildymą"
       },
       "StepSpeaker": {
         "label": "Garsiakalbis (paprastas)",
-        "tip": "„Paprastas“ garsiakalbis: didinti, mažinti garsumą, nutildyti ir įjungti garsą"
+        "tip": "„Paprastas“ garsiakalbis: didinti, mažinti garsumą, nutildyti ir panaikinti nutildymą"
       },
       "TemperatureSensor": {
         "label": "Temperatūros jutiklis",
@@ -414,7 +414,7 @@
     "scale": "Skalės parinktys",
     "celsius": "°C (Celsijaus)",
     "fahrenheit": "°F (Farenheito)",
-    "googleTwoFactor": "Google Home 2FA",
+    "googleTwoFactor": "Google Home dviejų veiksnių patvirtinimas",
     "requirePin": "Reikalauti PIN",
     "requirePinTip": "Komandoms vykdyti reikalauti antrojo veiksnio / PIN kodo",
     "devicePin": "Įrenginio PIN",
@@ -429,9 +429,9 @@
     "needsReview": "Reikia peržiūrėti",
     "reviewLead": "Šis įrenginys buvo išsaugotas dar prieš įdiegiant šiuos patikrinimus. Kitus pakeitimus galite išsaugoti dabar, o šiuos ištaisyti, kai būsite pasiruošę.",
     "needsReviewItem": "Reikia peržiūrėti: {{message}}",
-    "fixToSave_one": "Kad galėtumėte išsaugoti, ištaisykite {{count}} aukščiau nurodytą problemą.",
+    "fixToSave_one": "Kad galėtumėte išsaugoti, ištaisykite aukščiau nurodytą problemą.",
     "fixToSave_few": "Kad galėtumėte išsaugoti, ištaisykite {{count}} aukščiau nurodytas problemas.",
-    "fixToSave_many": "Kad galėtumėte išsaugoti, ištaisykite {{count}} aukščiau nurodytos problemos.",
+    "fixToSave_many": "Kad galėtumėte išsaugoti, ištaisykite {{count}} aukščiau nurodytų problemų.",
     "fixToSave_other": "Kad galėtumėte išsaugoti, ištaisykite {{count}} aukščiau nurodytų problemų.",
     "saveFailed": "Įrenginio išsaugoti nepavyko. Bandykite dar kartą.",
     "confirmDeleteDevice": "Ar tikrai norite ištrinti šį įrenginį?",
@@ -448,7 +448,7 @@
     "friendlyName": {
       "required": "Įveskite pavadinimą.",
       "length": "Pavadinime gali būti ne daugiau kaip {{max}} simbolių.",
-      "characters": "Alexa pavadinimuose gali būti tik raidės, skaičiai, tarpai ir apostrofai."
+      "characters": "Alexa pavadinimuose gali būti tik raidžių, skaičių, tarpų ir apostrofų."
     },
     "description": {
       "required": "Įveskite aprašą.",
@@ -486,16 +486,16 @@
       "characters": "Jei Alexa sunkiai jį atpažįsta, pervadinkite jį, tada su Alexa naudokite naują pavadinimą ir atnaujinkite visas rutinas."
     },
     "thermostatModes": {
-      "heatOrCool": "Kol kas Alexa nurodoma, kad šis termostatas turi šildymo režimą."
+      "heatOrCool": "Kol kas Alexa nurodoma, kad šis termostatas turi režimą HEAT."
     },
     "temperatureScale": {
-      "required": "Kol kas Alexa ir Google nurodoma Celsijaus skalė."
+      "required": "Kol kas Alexa ir Google nurodoma, kad naudojama Celsijaus skalė."
     },
     "colorTemperatureRange": {
-      "invalid": "Alexa baltos spalvos atspalviai yra nuo 2200 (šiltai balta) iki 7000 (šaltai balta)."
+      "invalid": "Alexa baltos spalvos atspalvių temperatūra svyruoja nuo 2200 (šiltai balta) iki 7000 (šaltai balta)."
     },
     "temperatureRange": {
-      "invalid": "Alexa ir Google pagal šį diapazoną atmeta už jo ribų esančias reikšmes."
+      "invalid": "Alexa ir Google naudoja šį diapazoną, kad atmestų už jo ribų prašomus nustatyti parametrus."
     }
   },
   "fields": {
@@ -515,8 +515,8 @@
     "needTo": "Kad galėtumėte naudotis šia paslauga, turite:",
     "stepAccount": "Susikurti <a href=\"/new-user\">paskyrą</a>.",
     "stepDevices": "Apibrėžti vieną ar daugiau <a href=\"/devices\">įrenginių</a>.",
-    "stepNodes": "<a href=\"#install-node-red-nodes\">Įdiegti susijusius <span translate=\"no\">Node-RED</span> mazgus.</a>",
-    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Sukurti <span translate=\"no\">Node-RED</span> srautus</a> su savo įrenginiais.",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Įdiegti atitinkamus <span translate=\"no\">Node-RED</span> mazgus.</a>",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Sukonfigūruoti <span translate=\"no\">Node-RED</span> srautus</a> naudojant savo įrenginius.",
     "authorise": "Spustelėkite <em>Suteikti prieigą</em>, kad leistumėte {{client}} valdyti jūsų įrenginius.",
     "signInWith": "Prisijunkite naudodami savo <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> paskyrą.",
     "permission": "Susiedami paskyrą suteikiate {{client}} leidimą valdyti jūsų įrenginius.",
@@ -526,7 +526,7 @@
     "usernameHelp": "Atminkite, kad naudotojo varde skiriamos didžiosios ir mažosios raidės.",
     "password": "Slaptažodis",
     "submit": "Suteikti prieigą",
-    "signInFailed": "Neteisingas el. pašto adresas arba slaptažodis. Bandykite dar kartą."
+    "signInFailed": "Neteisingi el. pašto adresas arba slaptažodis. Bandykite dar kartą."
   },
   "errors": {
     "code": "Klaida {{status}}",
@@ -580,8 +580,8 @@
     "resetError": "Generuojant slaptažodžio atkūrimo kodą / laišką įvyko klaida",
     "renderFailed": "Nepavyko atvaizduoti puslapio!",
     "uniqueNames": "Įsitikinkite, kad jūsų įrenginių pavadinimai nesikartoja!",
-    "maxDevices": "Galite turėti iki {{max}} įrenginių – tiek daugiausia Alexa leidžia vienai paskyrai.",
-    "lockPin": "Kaip Google Home naudotojas turite nustatyti savo užrakto PIN kodą!",
+    "maxDevices": "Galite turėti iki {{max}} įrenginių – tai didžiausias Alexa vienai paskyrai leidžiamas skaičius.",
+    "lockPin": "Jei naudojate Google Home, turite nustatyti užraktui PIN kodą!",
     "createFailed": "Nepavyko sukurti įrenginio!",
     "selectCountry": "Pasirinkite šalį!",
     "accountNotFound": "Paskyra nerasta!",
@@ -627,16 +627,16 @@
     "collection": "Renkame kelių skirtingų rūšių informaciją įvairiais tikslais, kad galėtume jums teikti ir tobulinti savo Paslaugą.",
     "typesHeading": "Renkamų duomenų rūšys",
     "personalHeading": "Asmens duomenys",
-    "personal": "Kai naudojatės mūsų Paslauga, galime paprašyti pateikti mums tam tikrą asmenį identifikuojančią informaciją, kurią galima naudoti susisiekti su jumis arba jus identifikuoti („Asmens duomenys“). Asmenį identifikuojanti informacija gali apimti, be kita ko:",
+    "personal": "Kai naudojatės mūsų Paslauga, galime paprašyti pateikti mums tam tikros asmens tapatybę leidžiančios nustatyti informacijos, kuri gali būti naudojama su jumis susisiekti arba jus identifikuoti („Asmens duomenys“). Asmens tapatybę leidžianti nustatyti informacija gali apimti, bet neapsiriboti šiais duomenimis:",
     "personalEmail": "El. pašto adresą",
     "personalCountry": "Gyvenamąją šalį",
-    "personalCookies": "Slapukus ir Naudojimo duomenis",
+    "personalCookies": "Slapukus ir naudojimo duomenis",
     "usageHeading": "Naudojimo duomenys",
     "usage": "Taip pat galime rinkti informaciją apie tai, kaip pasiekiama ir naudojama Paslauga („Naudojimo duomenys“). Šie Naudojimo duomenys gali apimti tokią informaciją kaip jūsų kompiuterio interneto protokolo adresas (pvz., IP adresas), naršyklės tipas, naršyklės versija, mūsų Paslaugos puslapiai, kuriuose apsilankote, jūsų apsilankymo laikas ir data, tuose puslapiuose praleistas laikas, unikalūs įrenginių identifikatoriai ir kiti diagnostiniai duomenys.",
-    "lastUsed": "Kiekvienai paskyrai taip pat įrašome dieną (tik datą, ne laiką), kada ji paskutinį kartą buvo naudota iš kiekvieno iš šių šaltinių: Alexa, Google, Node-RED ir prisijungus prie šios svetainės. Kiekviena nauja diena pakeičia ankstesnę; kartu su ja nesaugoma jokia istorija, IP adresas, naršyklės ar įrenginio duomenys. Ją naudojame nebenaudojamoms paskyroms rasti.",
+    "lastUsed": "Kiekvienai paskyrai taip pat įrašome datą (tik datą, ne laiką), kada ja paskutinį kartą naudotasi per kiekvieną iš šių kanalų: Alexa, Google, Node-RED ir prisijungiant prie šios svetainės. Kiekviena nauja data pakeičia ankstesnę; su ja nesaugoma jokia istorija, IP adresas, naršyklės ar įrenginio duomenys. Šiuos duomenis naudojame nebenaudojamoms paskyroms rasti.",
     "trackingHeading": "Sekimo ir slapukų duomenys",
-    "tracking": "Naudojame slapukus ir panašias sekimo technologijas veiklai mūsų Paslaugoje sekti ir tam tikrai informacijai saugoti.",
-    "cookiesAre": "Slapukai yra failai su nedideliu duomenų kiekiu, kuriuose gali būti anoniminis unikalus identifikatorius. Slapukai siunčiami į jūsų naršyklę iš svetainės ir saugomi jūsų įrenginyje. Taip pat naudojamos sekimo technologijos – švyturėliai, žymos ir scenarijai – informacijai rinkti ir sekti bei mūsų Paslaugai tobulinti ir analizuoti.",
+    "tracking": "Naudojame slapukus ir panašias sekimo technologijas, kad stebėtume veiklą mūsų Paslaugoje ir saugotume tam tikrą informaciją.",
+    "cookiesAre": "Slapukai yra failai su nedideliu duomenų kiekiu, kuriuose gali būti anoniminis unikalus identifikatorius. Svetainė siunčia slapukus į jūsų naršyklę, o jie saugomi jūsų įrenginyje. Kitos naudojamos sekimo technologijos yra žiniatinklio švyturėliai, žymos ir scenarijai, skirti informacijai rinkti ir sekti, taip pat mūsų Paslaugai tobulinti ir analizuoti.",
     "refuse": "Galite nurodyti savo naršyklei atsisakyti visų slapukų arba pranešti, kai siunčiamas slapukas. Tačiau jei nepriimsite slapukų, gali būti, kad negalėsite naudotis kai kuriomis mūsų Paslaugos dalimis.",
     "examples": "Mūsų naudojamų slapukų pavyzdžiai:",
     "sessionCookies": "<strong>Seanso slapukai.</strong> Seanso slapukus naudojame savo Paslaugai valdyti.",
@@ -647,22 +647,22 @@
     "useProvide": "Paslaugai teikti ir palaikyti",
     "useNotify": "Jums pranešti apie mūsų Paslaugos pakeitimus",
     "useInteractive": "Kad galėtumėte dalyvauti interaktyviose mūsų Paslaugos funkcijose, kai to pageidaujate",
-    "useSupport": "Klientų aptarnavimui ir pagalbai teikti",
+    "useSupport": "Klientų priežiūrai ir pagalbai teikti",
     "useAnalysis": "Analizei ar vertingai informacijai teikti, kad galėtume tobulinti Paslaugą",
     "useMonitor": "Paslaugos naudojimui stebėti",
     "useIssues": "Techninėms problemoms aptikti, joms užkirsti kelią ir jas spręsti",
     "transferHeading": "Duomenų perdavimas",
-    "transfer": "Jūsų informacija, įskaitant Asmens duomenis, gali būti perduodama į kompiuterius ir saugoma kompiuteriuose, esančiuose už jūsų valstijos, provincijos, šalies ar kitos valstybės jurisdikcijos ribų, kur duomenų apsaugos įstatymai gali skirtis nuo jūsų jurisdikcijos įstatymų.",
-    "transferUs": "Jei esate ne Jungtinėje Karalystėje ir nusprendžiate pateikti mums informaciją, atkreipkite dėmesį, kad duomenis, įskaitant Asmens duomenis, perduodame į Jungtines Amerikos Valstijas ir ten juos tvarkome.",
-    "transferConsent": "Jūsų sutikimas su šia Privatumo politika ir po jo sekantis tokios informacijos pateikimas reiškia jūsų sutikimą su tokiu perdavimu.",
-    "transferSteps": "{{brand}} imsis visų pagrįstai būtinų veiksmų, kad užtikrintų, jog jūsų duomenys būtų tvarkomi saugiai ir pagal šią Privatumo politiką, ir jūsų Asmens duomenys nebus perduodami jokiai organizacijai ar šaliai, nebent būtų taikomos tinkamos kontrolės priemonės, įskaitant jūsų duomenų ir kitos asmeninės informacijos saugumą.",
+    "transfer": "Jūsų informacija, įskaitant Asmens duomenis, gali būti perduodama į kompiuterius, esančius už jūsų valstijos, provincijos, šalies ar kitos valdžios jurisdikcijos ribų, ir juose saugoma; ten galiojantys duomenų apsaugos įstatymai gali skirtis nuo galiojančių jūsų jurisdikcijoje.",
+    "transferUs": "Jei esate už Jungtinės Karalystės ribų ir nusprendžiate pateikti mums informaciją, atkreipkite dėmesį, kad duomenis, įskaitant Asmens duomenis, perduodame į Jungtines Amerikos Valstijas ir ten juos tvarkome.",
+    "transferConsent": "Jūsų sutikimas su šia Privatumo politika ir vėlesnis tokios informacijos pateikimas reiškia, kad sutinkate su tokiu perdavimu.",
+    "transferSteps": "{{brand}} imsis visų pagrįstai būtinų veiksmų, kad jūsų duomenys būtų tvarkomi saugiai ir pagal šią Privatumo politiką, ir jūsų Asmens duomenys nebus perduodami jokiai organizacijai ar šaliai, nebent būtų taikomos tinkamos apsaugos priemonės, įskaitant jūsų duomenų ir kitos asmeninės informacijos saugumą.",
     "disclosureHeading": "Duomenų atskleidimas",
     "legalHeading": "Teisiniai reikalavimai",
     "legalIntro": "{{brand}} gali atskleisti jūsų Asmens duomenis, jei sąžiningai mano, kad toks veiksmas yra būtinas:",
     "legalComply": "Teisinei prievolei įvykdyti",
-    "legalProtect": "{{brand}} teisėms ar nuosavybei apsaugoti ir ginti",
+    "legalProtect": "{{brand}} teisių ar nuosavybės apsaugai ir gynybai",
     "legalPrevent": "Galimiems pažeidimams, susijusiems su Paslauga, užkirsti kelią arba juos tirti",
-    "legalSafety": "Paslaugos naudotojų ar visuomenės asmeniniam saugumui apsaugoti",
+    "legalSafety": "Paslaugos naudotojų ar visuomenės saugumui apsaugoti",
     "legalLiability": "Apsisaugoti nuo teisinės atsakomybės",
     "securityHeading": "Duomenų saugumas",
     "security": "Jūsų duomenų saugumas mums svarbus, tačiau atminkite, kad joks perdavimo internetu ar elektroninio saugojimo būdas nėra 100 % saugus, ir negalime garantuoti absoliutaus jų saugumo.",
@@ -670,16 +670,16 @@
     "providers": "Galime pasitelkti trečiųjų šalių bendroves ir asmenis, kad jie padėtų teikti mūsų Paslaugą („Paslaugų teikėjai“), teiktų Paslaugą mūsų vardu, atliktų su Paslauga susijusias paslaugas arba padėtų mums analizuoti, kaip naudojama mūsų Paslauga.",
     "providersAccess": "Šios trečiosios šalys turi prieigą prie jūsų Asmens duomenų tik tam, kad atliktų šias užduotis mūsų vardu, ir yra įpareigotos jų neatskleisti ir nenaudoti jokiu kitu tikslu.",
     "analyticsHeading": "Analitika",
-    "analytics": "Galime naudoti trečiųjų šalių Paslaugų teikėjus mūsų Paslaugos naudojimui stebėti ir analizuoti.",
+    "analytics": "Galime naudoti trečiųjų šalių paslaugų teikėjus mūsų Paslaugos naudojimui stebėti ir analizuoti.",
     "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics yra Google siūloma žiniatinklio analizės paslauga, kuri seka svetainės srautą ir teikia apie jį ataskaitas. Google naudoja surinktus duomenis mūsų Paslaugos naudojimui sekti ir stebėti. Šie duomenys bendrinami su kitomis Google paslaugomis. Google gali naudoti surinktus duomenis savo reklamos tinklo skelbimams kontekstualizuoti ir suasmeninti.",
+    "googleAnalytics": "Google Analytics yra Google siūloma žiniatinklio analizės paslauga, kuri seka svetainės srautą ir teikia apie jį ataskaitas. Google naudoja surinktus duomenis mūsų Paslaugos naudojimui sekti ir stebėti. Šie duomenys bendrinami su kitomis Google paslaugomis. Google gali naudoti surinktus duomenis savo reklamos tinklo skelbimams pritaikyti prie konteksto ir suasmeninti.",
     "googlePrivacy": "Daugiau informacijos apie Google privatumo praktiką rasite Google privatumo ir sąlygų tinklalapyje: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Nuorodos į kitas svetaines",
     "links": "Mūsų Paslaugoje gali būti nuorodų į kitas svetaines, kurių mes nevaldome. Spustelėję trečiosios šalies nuorodą, būsite nukreipti į tos trečiosios šalies svetainę. Primygtinai patariame peržiūrėti kiekvienos lankomos svetainės privatumo politiką.",
-    "linksControl": "Mes nekontroliuojame jokių trečiųjų šalių svetainių ar paslaugų turinio, privatumo politikos ar praktikos ir neprisiimame už juos jokios atsakomybės.",
+    "linksControl": "Mes neturime jokios įtakos trečiųjų šalių svetainių ar paslaugų turiniui, privatumo politikai ar praktikai ir neprisiimame už tai jokios atsakomybės.",
     "childrenHeading": "Vaikų privatumas",
-    "children": "Mūsų Paslauga nėra skirta jaunesniems nei 18 metų asmenims („Vaikai“).",
-    "childrenData": "Sąmoningai nerenkame asmenį identifikuojančios informacijos iš jaunesnių nei 18 metų asmenų. Jei esate tėvas, motina ar globėjas ir žinote, kad jūsų Vaikai pateikė mums Asmens duomenų, susisiekite su mumis. Jei sužinome, kad surinkome Asmens duomenų iš vaikų be patikrinto tėvų sutikimo, imamės veiksmų, kad pašalintume tą informaciją iš savo serverių.",
+    "children": "Mūsų Paslauga nėra skirta jaunesniems nei 18 metų asmenims („Vaikams“).",
+    "childrenData": "Sąmoningai nerenkame informacijos, pagal kurią galima nustatyti asmens tapatybę, iš jaunesnių nei 18 metų asmenų. Jei esate tėvas, motina ar globėjas ir žinote, kad jūsų vaikai pateikė mums Asmens duomenų, susisiekite su mumis. Jei sužinome, kad surinkome Asmens duomenų iš vaikų nepatikrinę, ar buvo gautas tėvų sutikimas, imamės veiksmų šiai informacijai pašalinti iš savo serverių.",
     "changesHeading": "Šios Privatumo politikos pakeitimai",
     "changes": "Retkarčiais galime atnaujinti savo Privatumo politiką. Apie visus pakeitimus pranešime paskelbdami naują Privatumo politiką šiame puslapyje.",
     "changesNotice": "Prieš įsigaliojant pakeitimui, informuosime jus el. paštu ir (arba) gerai matomu pranešimu mūsų Paslaugoje ir atnaujinsime „įsigaliojimo datą“ šios Privatumo politikos viršuje.",
@@ -691,23 +691,23 @@
   "terms": {
     "heading": "CB-Net paslaugų teikimo sąlygos",
     "termsHeading": "1. Sąlygos",
-    "terms": "Naudodamiesi svetaine ir paslaugomis, esančiomis adresu <a href=\"{{url}}\">{{url}}</a>, sutinkate laikytis šių paslaugų teikimo sąlygų, visų taikomų įstatymų ir kitų teisės aktų ir sutinkate, kad esate atsakingi už visų taikomų vietos įstatymų laikymąsi. Jei nesutinkate su kuria nors iš šių sąlygų, jums draudžiama naudotis šia svetaine ar ją pasiekti. Šioje svetainėje esanti medžiaga yra saugoma taikomų autorių teisių ir prekių ženklų įstatymų.",
+    "terms": "Naudodamiesi svetaine ir paslaugomis, esančiomis adresu <a href=\"{{url}}\">{{url}}</a>, sutinkate laikytis šių paslaugų teikimo sąlygų, visų taikomų įstatymų ir teisės aktų, taip pat sutinkate, kad esate atsakingi už taikomų vietos įstatymų laikymąsi. Jei nesutinkate su kuria nors iš šių sąlygų, jums draudžiama naudotis šia svetaine ar ją pasiekti. Šioje svetainėje esanti medžiaga saugoma pagal taikomus autorių teisių ir prekių ženklų įstatymus.",
     "licenseHeading": "2. Naudojimo licencija",
     "copyright": "Autorių teisės 2019 CB-Net",
-    "license": "Licencijuota pagal Apache License, Version 2.0 (toliau – „Licencija“); šį failą galite naudoti tik laikydamiesi Licencijos. Licencijos kopiją galite gauti adresu:",
-    "licenseAsIs": "Jei to nereikalauja taikoma teisė arba nesusitarta raštu, pagal Licenciją platinama programinė įranga platinama „TOKIA, KOKIA YRA“, BE JOKIŲ GARANTIJŲ AR SĄLYGŲ, tiek aiškiai išreikštų, tiek numanomų. Konkrečius leidimus ir apribojimus reglamentuojančias nuostatas rasite Licencijoje.",
+    "license": "Licencijuojama pagal Apache License, Version 2.0 (toliau – „Licencija“); šio failo negalite naudoti nesilaikydami Licencijos. Licencijos kopiją galite gauti adresu:",
+    "licenseAsIs": "Jei to nereikalauja taikoma teisė arba nesusitarta raštu, pagal Licenciją platinama programinė įranga platinama „TOKIA, KOKIA YRA“, BE JOKIŲ GARANTIJŲ AR SĄLYGŲ BET KOKIOS RŪŠIES, tiek aiškiai išreikštų, tiek numanomų. Konkrečius leidimus ir apribojimus reglamentuojančias nuostatas rasite Licencijoje.",
     "disclaimerHeading": "3. Atsakomybės apribojimas",
-    "disclaimerAsIs": "Medžiaga CB-Net svetainėje pateikiama „tokia, kokia yra“. CB-Net neteikia jokių aiškiai išreikštų ar numanomų garantijų ir šiuo atsisako bei paneigia visas kitas garantijas, įskaitant, be apribojimų, numanomas garantijas ar sąlygas dėl tinkamumo prekybai, tinkamumo konkrečiam tikslui arba intelektinės nuosavybės nepažeidimo ar kitokio teisių pažeidimo.",
-    "disclaimerAccuracy": "Be to, CB-Net negarantuoja ir nepateikia jokių pareiškimų dėl savo svetainėje esančios medžiagos naudojimo tikslumo, tikėtinų rezultatų ar patikimumo arba kitaip susijusių su tokia medžiaga ar su bet kuriomis svetainėmis, į kurias pateikiamos nuorodos šioje svetainėje.",
+    "disclaimerAsIs": "Medžiaga CB-Net svetainėje pateikiama „tokia, kokia yra“. CB-Net nesuteikia jokių aiškiai išreikštų ar numanomų garantijų ir atsisako bei paneigia visas kitas garantijas, įskaitant, be apribojimų, numanomas garantijas ar sąlygas dėl tinkamumo prekybai, tinkamumo konkrečiam tikslui arba intelektinės nuosavybės teisių nepažeidimo ar kitokio teisių pažeidimo.",
+    "disclaimerAccuracy": "Be to, CB-Net negarantuoja ir nepateikia jokių pareiškimų dėl savo svetainėje esančios medžiagos tikslumo, tikėtinų jos naudojimo rezultatų ar patikimumo, taip pat dėl kitų su tokia medžiaga susijusių dalykų arba dėl svetainių, į kurias pateikiama nuoroda iš šios svetainės.",
     "limitationsHeading": "4. Apribojimai",
-    "limitations": "Jokiu atveju CB-Net ar jos tiekėjai nebus atsakingi už jokią žalą (įskaitant, be apribojimų, žalą dėl duomenų ar pelno praradimo arba dėl verslo veiklos sutrikimo), kylančią dėl CB-Net svetainėje esančios medžiagos naudojimo ar negalėjimo ja naudotis, net jei CB-Net ar CB-Net įgaliotas atstovas buvo žodžiu ar raštu informuotas apie tokios žalos galimybę. Kadangi kai kurios jurisdikcijos neleidžia riboti numanomų garantijų arba atsakomybės už netiesioginę ar atsitiktinę žalą, šie apribojimai jums gali būti netaikomi.",
+    "limitations": "Jokiomis aplinkybėmis CB-Net ar jos tiekėjai neatsako už jokią žalą (įskaitant, bet neapsiribojant, žalą dėl duomenų ar pelno praradimo arba dėl veiklos sutrikdymo), kylančią dėl CB-Net svetainėje esančios medžiagos naudojimo ar negalėjimo ja naudotis, net jei CB-Net arba įgaliotam CB-Net atstovui žodžiu ar raštu buvo pranešta apie tokios žalos galimybę. Kadangi kai kurios jurisdikcijos neleidžia riboti numanomų garantijų arba atsakomybės už netiesioginę ar atsitiktinę žalą, šie apribojimai jums gali būti netaikomi.",
     "accuracyHeading": "5. Medžiagos tikslumas",
-    "accuracy": "CB-Net svetainėje pateikiamoje medžiagoje gali būti techninių, spausdinimo ar fotografinių klaidų. CB-Net negarantuoja, kad bet kuri jos svetainėje esanti medžiaga yra tiksli, išsami ar aktuali. CB-Net gali bet kada be įspėjimo keisti savo svetainėje esančią medžiagą. Tačiau CB-Net neįsipareigoja atnaujinti medžiagos.",
+    "accuracy": "CB-Net svetainėje pateikiamoje medžiagoje gali būti techninių, rašybos ar fotografinių klaidų. CB-Net negarantuoja, kad bet kuri jos svetainėje esanti medžiaga yra tiksli, išsami ar aktuali. CB-Net gali bet kada be įspėjimo keisti savo svetainėje esančią medžiagą. Tačiau CB-Net neįsipareigoja atnaujinti medžiagos.",
     "linksHeading": "6. Nuorodos",
-    "links": "CB-Net neperžiūrėjo visų svetainių, į kurias pateikiamos nuorodos jos svetainėje, ir nėra atsakinga už jokios tokios susietos svetainės turinį. Bet kokios nuorodos pateikimas nereiškia, kad CB-Net pritaria tai svetainei. Bet kuria tokia susieta svetaine naudotojas naudojasi savo rizika.",
+    "links": "CB-Net nėra peržiūrėjusi visų svetainių, į kurias pateikiamos nuorodos jos svetainėje, ir nėra atsakinga už jokios tokios susietos svetainės turinį. Bet kokios nuorodos pateikimas nereiškia, kad CB-Net pritaria tai svetainei. Bet kuria iš tokių susietų svetainių naudotojas naudojasi savo rizika.",
     "modificationsHeading": "7. Pakeitimai",
     "modifications": "CB-Net gali bet kada be įspėjimo peržiūrėti šias savo svetainės paslaugų teikimo sąlygas. Naudodamiesi šia svetaine sutinkate laikytis tuo metu galiojančios šių paslaugų teikimo sąlygų versijos.",
     "lawHeading": "8. Taikytina teisė",
-    "law": "Šioms taisyklėms ir sąlygoms taikoma ir jos aiškinamos pagal Jungtinės Karalystės įstatymus, ir jūs neatšaukiamai pripažįstate išimtinę tos valstybės ar vietos teismų jurisdikciją."
+    "law": "Šioms taisyklėms ir sąlygoms taikoma Jungtinės Karalystės teisė ir pagal ją jos aiškinamos, o jūs neatšaukiamai sutinkate su išimtine tos valstybės ar vietovės teismų jurisdikcija."
   }
 }

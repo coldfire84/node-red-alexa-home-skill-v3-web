@@ -135,14 +135,14 @@
         "commands": "\"Alexa, attiva Serata Film\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Imposta il volume a #, aumenta/ diminuisci il volume, disattiva audio, riattiva audio",
+        "controls": "Imposta il volume a #, aumenta/ diminuisci il volume, disattiva/ riattiva l'audio",
         "usage": "Amplificatore, AVR, qualsiasi dispositivo con volume impostabile a un valore preciso",
-        "commands": "\"Alexa, (alza | abbassa | disattiva) il volume di Sintoamplificatore\", \"Alexa, imposta il volume di Sintoamplificatore a 50\", \"Hey Google, set AV Receiver volume to 25%\""
+        "commands": "\"Alexa, (alza | abbassa | disattiva) il volume del Sintoamplificatore\", \"Alexa, imposta il volume del Sintoamplificatore a 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
-        "controls": "Aumenta/ diminuisci il volume, disattiva audio, riattiva audio",
+        "controls": "Aumenta/ diminuisci il volume, disattiva/ riattiva l'audio",
         "usage": "Dispositivo che non può essere impostato a un volume preciso, ma solo alzato/ abbassato e silenziato",
-        "commands": "\"Alexa, (alza | abbassa | disattiva) il volume di Sintoamplificatore\""
+        "commands": "\"Alexa, (alza | abbassa | disattiva) il volume del Sintoamplificatore\""
       },
       "temperature": {
         "commands": "\"Alexa, qual è la temperatura in soggiorno?\""
@@ -155,7 +155,7 @@
       }
     },
     "footnote": "*Vedi le limitazioni per mercato/ regione sopra la tabella.",
-    "disclaimer": "<b>Esclusione di responsabilità</b>: io/ i creatori di questo servizio e sito web non siamo responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi perdita o danni ad apparecchiature, beni, lesioni o vita. Utilizzi questo servizio a tuo rischio."
+    "disclaimer": "<b>Esclusione di responsabilità</b>: io/i creatori di questo servizio e sito web non siamo responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi la perdita o i danni ad apparecchiature o beni, lesioni o perdita della vita. Utilizza questo servizio a tuo rischio."
   },
   "interfaces": {
     "BrightnessController": "Controllo luminosità",
@@ -184,7 +184,7 @@
     "stuck": "Hai ancora problemi? Leggi la <a href=\"{{docs}}\">documentazione</a>, oppure invia domande, segnalazioni di bug e richieste di funzionalità nel <a href=\"{{issues}}\">repository GitHub di questo progetto</a>.",
     "slack": "C'è anche un nuovo <a href=\"{{url}}\">canale Slack</a> dove puoi partecipare alla discussione!",
     "disclaimerHeading": "Esclusione di responsabilità",
-    "disclaimer": "Io/ i creatori e i collaboratori di questo servizio e/ o sito web non siamo responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi perdita o danni relativi ad apparecchiature, beni, lesioni o vita. Utilizzi questo servizio a tuo rischio.",
+    "disclaimer": "Io/i creatori e collaboratori di questo servizio e/o sito web non siamo responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi la perdita o i danni relativi ad apparecchiature o beni, lesioni o perdita della vita. Utilizzi questo servizio a tuo rischio.",
     "privacyHeading": "Informativa sulla privacy",
     "privacyLink": "Fai clic per leggere l'<a href=\"/privacy\">Informativa sulla privacy</a> di questo servizio.",
     "privacySummary": "In sostanza vengono conservati dati personali limitati, ovvero il tuo indirizzo email, il nome utente, il paese di residenza e le informazioni che inserisci per i dispositivi specifici che vuoi controllare. Gli indirizzi IP vengono inoltre conservati nei log del reverse proxy e in Google Analytics per aiutare a risolvere i problemi del servizio.",
@@ -625,7 +625,7 @@
     "collection": "Raccogliamo diversi tipi di informazioni per vari scopi, al fine di fornirti e migliorare il nostro Servizio.",
     "typesHeading": "Tipi di dati raccolti",
     "personalHeading": "Dati personali",
-    "personal": "Durante l'utilizzo del nostro Servizio, potremmo chiederti di fornirci determinate informazioni di identificazione personale che possono essere utilizzate per contattarti o identificarti (\"Dati personali\"). Le informazioni di identificazione personale possono includere, a titolo esemplificativo ma non esaustivo:",
+    "personal": "Durante l'utilizzo del nostro Servizio, potremmo chiederti di fornirci determinate informazioni personali identificabili che possono essere utilizzate per contattarti o identificarti (\"Dati personali\"). Le informazioni personali identificabili possono includere, a titolo esemplificativo ma non esaustivo:",
     "personalEmail": "Indirizzo email",
     "personalCountry": "Paese di residenza",
     "personalCookies": "Cookie e Dati di utilizzo",
@@ -653,7 +653,7 @@
     "transfer": "Le tue informazioni, compresi i Dati personali, possono essere trasferite su (e conservate in) computer situati al di fuori del tuo stato, provincia, paese o altra giurisdizione governativa, dove le leggi sulla protezione dei dati possono differire da quelle della tua giurisdizione.",
     "transferUs": "Se ti trovi al di fuori del Regno Unito e scegli di fornirci informazioni, tieni presente che trasferiamo i dati, compresi i Dati personali, negli Stati Uniti e li trattiamo lì.",
     "transferConsent": "Il tuo consenso alla presente Informativa sulla privacy, seguito dall'invio di tali informazioni, costituisce la tua accettazione di tale trasferimento.",
-    "transferSteps": "{{brand}} adotterà tutte le misure ragionevolmente necessarie per garantire che i tuoi dati siano trattati in modo sicuro e in conformità con la presente Informativa sulla privacy, e nessun trasferimento dei tuoi Dati personali avverrà verso un'organizzazione o un paese a meno che non siano in atto controlli adeguati, compresa la sicurezza dei tuoi dati e di altre informazioni personali.",
+    "transferSteps": "{{brand}} adotterà tutte le misure ragionevolmente necessarie per garantire che i tuoi dati siano trattati in modo sicuro e in conformità con la presente Informativa sulla privacy, e nessun trasferimento dei tuoi Dati personali avverrà verso un'organizzazione o un paese a meno che non siano in atto controlli adeguati, anche per garantire la sicurezza dei tuoi dati e delle altre informazioni personali.",
     "disclosureHeading": "Divulgazione dei dati",
     "legalHeading": "Obblighi di legge",
     "legalIntro": "{{brand}} può divulgare i tuoi Dati personali nella convinzione in buona fede che tale azione sia necessaria per:",
@@ -661,14 +661,14 @@
     "legalProtect": "Proteggere e difendere i diritti o la proprietà di {{brand}}",
     "legalPrevent": "Prevenire o indagare su possibili illeciti in relazione al Servizio",
     "legalSafety": "Proteggere la sicurezza personale degli utenti del Servizio o del pubblico",
-    "legalLiability": "Tutelarsi dalla responsabilità legale",
+    "legalLiability": "Proteggersi dalla responsabilità legale",
     "securityHeading": "Sicurezza dei dati",
     "security": "La sicurezza dei tuoi dati è importante per noi, ma ricorda che nessun metodo di trasmissione su Internet o metodo di archiviazione elettronica è sicuro al 100% e non possiamo garantirne la sicurezza assoluta.",
     "providersHeading": "Fornitori di servizi",
     "providers": "Potremmo avvalerci di società e persone terze per agevolare il nostro Servizio (\"Fornitori di servizi\"), per fornire il Servizio per nostro conto, per svolgere servizi connessi al Servizio o per aiutarci ad analizzare come viene utilizzato il nostro Servizio.",
     "providersAccess": "Queste terze parti hanno accesso ai tuoi Dati personali solo per svolgere tali attività per nostro conto e sono obbligate a non divulgarli né utilizzarli per altri scopi.",
     "analyticsHeading": "Analisi",
-    "analytics": "Potremmo utilizzare Fornitori di servizi terzi per monitorare e analizzare l'utilizzo del nostro Servizio.",
+    "analytics": "Potremmo utilizzare fornitori di servizi terzi per monitorare e analizzare l'utilizzo del nostro Servizio.",
     "googleAnalyticsName": "Google Analytics",
     "googleAnalytics": "Google Analytics è un servizio di analisi web offerto da Google che traccia e riporta il traffico del sito web. Google utilizza i dati raccolti per tracciare e monitorare l'utilizzo del nostro Servizio. Questi dati vengono condivisi con altri servizi Google. Google può utilizzare i dati raccolti per contestualizzare e personalizzare gli annunci della propria rete pubblicitaria.",
     "googlePrivacy": "Per maggiori informazioni sulle pratiche di privacy di Google, visita la pagina web Privacy e termini di Google: <a href=\"{{url}}\">{{url}}</a>",
@@ -677,7 +677,7 @@
     "linksControl": "Non abbiamo alcun controllo e non ci assumiamo alcuna responsabilità per i contenuti, le informative sulla privacy o le pratiche di siti o servizi di terze parti.",
     "childrenHeading": "Privacy dei minori",
     "children": "Il nostro Servizio non si rivolge a persone di età inferiore a 18 anni (\"Minori\").",
-    "childrenData": "Non raccogliamo consapevolmente informazioni di identificazione personale da persone di età inferiore a 18 anni. Se sei un genitore o un tutore e sei a conoscenza del fatto che i tuoi Minori ci hanno fornito Dati personali, contattaci. Se veniamo a conoscenza di aver raccolto Dati personali da minori senza verifica del consenso dei genitori, adottiamo misure per rimuovere tali informazioni dai nostri server.",
+    "childrenData": "Non raccogliamo consapevolmente informazioni personali identificabili da persone di età inferiore a 18 anni. Se sei un genitore o un tutore e sei a conoscenza del fatto che una persona di età inferiore a 18 anni ci ha fornito Dati personali, contattaci. Se veniamo a conoscenza di aver raccolto Dati personali da minori senza verifica del consenso dei genitori, adottiamo misure per rimuovere tali informazioni dai nostri server.",
     "changesHeading": "Modifiche alla presente Informativa sulla privacy",
     "changes": "Potremmo aggiornare periodicamente la nostra Informativa sulla privacy. Ti informeremo di eventuali modifiche pubblicando la nuova Informativa sulla privacy in questa pagina.",
     "changesNotice": "Ti informeremo tramite email e/o un avviso ben visibile sul nostro Servizio prima che la modifica entri in vigore e aggiorneremo la \"data di entrata in vigore\" in cima alla presente Informativa sulla privacy.",
@@ -695,14 +695,14 @@
     "license": "Concesso in licenza ai sensi della Apache License, Version 2.0 (la \"Licenza\"); non è consentito utilizzare questo file se non in conformità con la Licenza. È possibile ottenere una copia della Licenza all'indirizzo:",
     "licenseAsIs": "Salvo quanto richiesto dalla legge applicabile o concordato per iscritto, il software distribuito ai sensi della Licenza è distribuito \"COSÌ COM'È\", SENZA GARANZIE O CONDIZIONI DI ALCUN TIPO, esplicite o implicite. Consulta la Licenza per le specifiche disposizioni che regolano autorizzazioni e limitazioni ai sensi della Licenza.",
     "disclaimerHeading": "3. Esclusione di responsabilità",
-    "disclaimerAsIs": "I materiali presenti sul sito web di CB-Net sono forniti \"così come sono\". CB-Net non fornisce alcuna garanzia, espressa o implicita, e con il presente declina e nega ogni altra garanzia, incluse, a titolo esemplificativo, garanzie o condizioni implicite di commerciabilità, idoneità a uno scopo particolare o non violazione della proprietà intellettuale o altra violazione di diritti.",
+    "disclaimerAsIs": "I materiali presenti sul sito web di CB-Net sono forniti \"così come sono\". CB-Net non fornisce alcuna garanzia, espressa o implicita, e con la presente declina ogni altra garanzia, incluse, a titolo esemplificativo, garanzie o condizioni implicite di commerciabilità, idoneità a uno scopo particolare o non violazione della proprietà intellettuale o altra violazione di diritti.",
     "disclaimerAccuracy": "Inoltre, CB-Net non garantisce né rilascia alcuna dichiarazione in merito all'accuratezza, ai risultati probabili o all'affidabilità dell'uso dei materiali presenti sul proprio sito web o comunque relativi a tali materiali o a qualsiasi sito collegato a questo sito.",
     "limitationsHeading": "4. Limitazioni",
     "limitations": "In nessun caso CB-Net o i suoi fornitori saranno responsabili di eventuali danni (inclusi, a titolo esemplificativo, danni per perdita di dati o di profitto, o dovuti all'interruzione dell'attività) derivanti dall'uso o dall'impossibilità di utilizzare i materiali presenti sul sito web di CB-Net, anche qualora CB-Net o un rappresentante autorizzato di CB-Net sia stato informato, oralmente o per iscritto, della possibilità di tali danni. Poiché alcune giurisdizioni non consentono limitazioni alle garanzie implicite o limitazioni di responsabilità per danni consequenziali o incidentali, queste limitazioni potrebbero non applicarsi a te.",
     "accuracyHeading": "5. Accuratezza dei materiali",
     "accuracy": "I materiali presenti sul sito web di CB-Net potrebbero contenere errori tecnici, tipografici o fotografici. CB-Net non garantisce che i materiali presenti sul proprio sito web siano accurati, completi o aggiornati. CB-Net può apportare modifiche ai materiali contenuti nel proprio sito web in qualsiasi momento e senza preavviso. Tuttavia CB-Net non si impegna ad aggiornare i materiali.",
     "linksHeading": "6. Link",
-    "links": "CB-Net non ha esaminato tutti i siti collegati al proprio sito web e non è responsabile dei contenuti di tali siti collegati. L'inclusione di un link non implica l'approvazione del sito da parte di CB-Net. L'uso di qualsiasi sito web collegato è a rischio esclusivo dell'utente.",
+    "links": "CB-Net non ha esaminato tutti i siti collegati al proprio sito web e non è responsabile dei contenuti di tali siti collegati. L'inclusione di un link non implica l'approvazione del sito da parte di CB-Net. L'uso di qualsiasi sito web collegato è a rischio dell'utente.",
     "modificationsHeading": "7. Modifiche",
     "modifications": "CB-Net può rivedere i presenti termini di servizio del proprio sito web in qualsiasi momento e senza preavviso. Utilizzando questo sito web accetti di essere vincolato dalla versione dei presenti termini di servizio in vigore in quel momento.",
     "lawHeading": "8. Legge applicabile",

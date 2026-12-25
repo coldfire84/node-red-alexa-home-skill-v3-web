@@ -51,9 +51,9 @@
     "close": "Aizvērt"
   },
   "home": {
-    "welcome": "Laipni lūdzam {{brand}} reģistrācijas vietnē – šis pakalpojums darbojas gan ar Amazon Alexa, gan ar Google Assistant/ Google Home.",
-    "availability": "Šis tīmekļa pakalpojums ir pieejams 12 Amazon Alexa tirgos, bet Google Home/ Google Assistant – angļu un vācu valodā (sekos vēl citi tirgi!), un tas ļauj ātri pievienot balss vadību jūsu Node-RED plūsmām.",
-    "outOfBand": "Pakalpojums atbalsta \"ārpus joslas\" stāvokļa atjauninājumus (no fiziskas vai citas automatizētas mijiedarbības ar ierīci), vienlaikus nodrošinot ierīču stāvokļa redzamību reāllaikā viedo asistentu lietotnēs.",
+    "welcome": "Laipni lūdzam {{brand}} reģistrācijas vietnē – šis pakalpojums darbojas gan ar Amazon Alexa, gan ar Google Assistant un Google Home.",
+    "availability": "Pieejams 12 Amazon Alexa tirgos, kā arī angļu un vācu valodā Google Home/ Google Assistant lietotājiem (drīzumā būs pieejami vēl citi tirgi!), šis tīmekļa pakalpojums ļauj ātri pievienot balss vadību jūsu Node-RED plūsmām.",
+    "outOfBand": "Pakalpojums atbalsta ārpusjoslas stāvokļa atjauninājumus (no fiziskas vai citas automatizētas mijiedarbības ar ierīci), vienlaikus nodrošinot ierīču stāvokļa redzamību reāllaikā viedo asistentu lietotnēs.",
     "support": "Šī pakalpojuma turpmāko izstrādi un uzturēšanas izmaksas varat atbalstīt, izmantojot PayPal: {{paypalButton}}, vai arī <a href=\"{{sponsors}}\">programmā GitHub Sponsors.</a>",
     "donate": "Ziedot ar PayPal",
     "screenshotAlt": "Alexa un Google Home lietotņu ekrānuzņēmumu kompozīcija",
@@ -75,7 +75,7 @@
     "rows": {
       "brightness": {
         "controls": "0–100%, palielināt, samazināt",
-        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "usage": "Ar MQTT iespējota viedā spuldze/ gaisma",
         "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
       },
       "channel": {
@@ -85,12 +85,12 @@
       },
       "color": {
         "controls": "Sarkana, zaļa, zila u. c.",
-        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "usage": "Ar MQTT iespējota viedā spuldze/ gaisma",
         "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
-        "controls": "Silta, silti balta, kvēlspuldzes, maigi balta, balta, dienasgaisma, dienasgaismas balta, vēsa, vēsi balta",
-        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "controls": "Warm, Warm White, Incandescent, Soft White, White, Daylight, Daylight White, Cool, Cool White",
+        "usage": "Ar MQTT iespējota viedā spuldze/ gaisma",
         "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
       },
       "contact": {
@@ -103,45 +103,45 @@
       },
       "lock": {
         "controls": "Aizslēgt/ atslēgt",
-        "usage": "Ar MQTT savienota slēdzene",
+        "usage": "Slēdzene ar MQTT savienojumu",
         "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
       },
       "motion": {
         "commands": "Šo saskarni var izmantot kā trigeri ar Alexa"
       },
       "playback": {
-        "controls": "Atskaņot, pauze, apturēt, ātri uz priekšu, attīt atpakaļ, nākamais, iepriekšējais, sākt no sākuma",
+        "controls": "Play, Pause, Stop, Fast Forward, Rewind, Next, Previous, Start Over",
         "usage": "Kodi RPC (ieskaitot Plex papildinājuma vadību)",
         "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
       },
       "percentage": {
         "controls": "Palielināt par %, samazināt par %, iestatīt noteiktu %",
-        "usage": "Jebkurš ar MQTT saderīgs ventilators",
+        "usage": "Jebkurš ventilators ar MQTT atbalstu",
         "commands": "\"Alexa, set Bedroom Fan to 50%\""
       },
       "power": {
         "controls": "Ieslēgt/ izslēgt",
-        "usage": "Jebkurš ar MQTT saderīgs viedais slēdzis/ kontaktdakša, KODI RPC (ar HDMI CEC)",
+        "usage": "Jebkurš viedais slēdzis/ kontaktdakša ar MQTT atbalstu, KODI RPC (ar HDMI CEC)",
         "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
         "controls": "0–100 (žalūzijas), 0–10 (viss pārējais)",
-        "usage": "Jebkuras ar MQTT saderīgas viedās žalūzijas.",
+        "usage": "Jebkuras ar MQTT iespējotas viedās žalūzijas.",
         "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
       "scene": {
         "controls": "Ieslēgt/ izslēgt",
-        "usage": "Jebkurš ar MQTT saderīgs viedais slēdzis",
+        "usage": "Jebkurš viedais slēdzis ar MQTT atbalstu",
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Iestatīt skaļumu uz #, palielināt/ samazināt skaļumu, izslēgt skaņu, ieslēgt skaņu",
+        "controls": "Set volume to #, increase/ decrease volume, mute, unmute",
         "usage": "Pastiprinātājs, AVR, jebkura ierīce, kurai var iestatīt noteiktu skaļumu",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
-        "controls": "Palielināt/ samazināt skaļumu, izslēgt skaņu, ieslēgt skaņu",
-        "usage": "Ierīce, kurai nevar iestatīt noteiktu skaļumu, var tikai palielināt/ samazināt un izslēgt skaņu",
+        "controls": "Increase/ decrease volume, mute, unmute",
+        "usage": "Ierīce, kurai nevar iestatīt noteiktu skaļumu, bet var tikai palielināt vai samazināt skaļumu un izslēgt skaņu",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -149,13 +149,13 @@
       },
       "thermostat": {
         "name": "Termostata vadība (viens punkts)",
-        "controls": "Automātiski, eko, apsilde, dzesēšana, noteikta temperatūra",
+        "controls": "Automātiski, eko, apsilde, dzesēšana, iestatīta temperatūra",
         "usage": "Jebkurš termostata galapunkts Node-RED",
         "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
       }
     },
     "footnote": "*Skatiet tirgus/ reģiona ierobežojumus virs tabulas.",
-    "disclaimer": "<b>Atruna</b>: es/ šī pakalpojuma un vietnes veidotāji neesam atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku."
+    "disclaimer": "<b>Atruna</b>: Ne es, ne šī pakalpojuma un vietnes veidotāji nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku."
   },
   "interfaces": {
     "BrightnessController": "Spilgtuma vadība",
@@ -184,7 +184,7 @@
     "stuck": "Joprojām neizdodas? Izlasiet <a href=\"{{docs}}\">dokumentāciju</a> vai uzdodiet jautājumus, ziņojiet par kļūdām un iesakiet jaunas funkcijas <a href=\"{{issues}}\">šī projekta GitHub repozitorijā</a>.",
     "slack": "Ir arī jauns <a href=\"{{url}}\">Slack kanāls</a>, kurā varat piedalīties diskusijā!",
     "disclaimerHeading": "Atruna",
-    "disclaimer": "Es/ šī pakalpojuma un/ vai vietnes veidotāji un līdzdalībnieki neesam atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par zudumiem vai bojājumiem saistībā ar aprīkojumu, īpašumu, traumām vai dzīvību. Jūs izmantojat šo pakalpojumu uz savu risku.",
+    "disclaimer": "Ne es, ne šī pakalpojuma un/vai vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
     "privacyHeading": "Privātuma politika",
     "privacyLink": "Noklikšķiniet, lai skatītu ar šo pakalpojumu saistīto <a href=\"/privacy\">privātuma politiku</a>.",
     "privacySummary": "Faktiski tiek glabāts ierobežots personas datu apjoms, proti, jūsu e-pasta adrese, lietotājvārds, dzīvesvietas valsts un informācija, ko ievadāt par konkrētām ierīcēm, kuras vēlaties vadīt. IP adreses tiek glabātas arī reversā starpniekservera žurnālos un Google Analytics, lai palīdzētu novērst pakalpojuma problēmas.",
@@ -215,7 +215,7 @@
   "register": {
     "heading": "Konta reģistrācija",
     "username": "Lietotājvārds",
-    "usernameTitle": "Rakstzīmes a–z, 0–9, garums 5–15 rakstzīmes.",
+    "usernameTitle": "Atļauti burti a–z un cipari 0–9; garums — 5–15 rakstzīmes.",
     "usernameHelp": "Jāraksta ar mazajiem burtiem, 5–15 rakstzīmes, atļauti a–z un 0–9.",
     "email": "E-pasts",
     "emailTitle": "E-pasta adrese.",
@@ -262,7 +262,7 @@
     "heading": "Mans konts",
     "intro": "Izmantojiet šo veidlapu, lai atjauninātu savu e-pasta adresi un dzīvesvietas valsti; šeit varat arī pāriet uz paroles atiestatīšanas veidlapu.",
     "username": "Lietotājvārds:",
-    "usernameTitle": "Rakstzīmes a–z, A–Z, 0–9, garums 5–15 rakstzīmes.",
+    "usernameTitle": "Atļauti burti a–z un A–Z, kā arī cipari 0–9; garums — 5–15 rakstzīmes.",
     "email": "E-pasts:",
     "country": "Valsts:",
     "cancel": "Atcelt",
@@ -325,7 +325,7 @@
       "THERMOSTAT": "Termostats/ HVAC",
       "OTHER": "Papildu/ cits"
     },
-    "advancedTip": "\"Eksperta\" režīms – definējiet savu pielāgotu ierīci. ! Rezultāti var atšķirties !",
+    "advancedTip": "\"Eksperta\" režīms – definējiet savu pielāgoto ierīci. Rezultāti var atšķirties!",
     "caps": {
       "BrightnessController": {
         "label": "Spilgtums",
@@ -365,7 +365,7 @@
       },
       "PlaybackController": {
         "label": "Atskaņošana",
-        "tip": "Atskaņot, pauze, apturēt, attīt atpakaļ, ātri uz priekšu, nākamais, iepriekšējais"
+        "tip": "Atskaņot, pauzēt, apturēt, attīt atpakaļ, pārtīt uz priekšu, pāriet uz nākamo, pāriet uz iepriekšējo"
       },
       "PowerController": {
         "label": "Barošana",
@@ -373,7 +373,7 @@
       },
       "RangeController": {
         "label": "Diapazons",
-        "tip": "Žalūzijas 1–100 ar sākumiestatījumiem \"Atvērt\" un \"Aizvērt\", citas ierīces 1 -> 10 ar sākumiestatījumiem \"Zems\", \"Vidējs\" un \"Augsts\""
+        "tip": "Žalūzijām: 1–100 ar iepriekš iestatītām vērtībām \"Atvērt\" un \"Aizvērt\"; citām ierīcēm: 1 -> 10 ar iepriekš iestatītām vērtībām \"Zema\", \"Vidēja\" un \"Augsta\""
       },
       "SceneController": {
         "label": "Aina",
@@ -413,7 +413,7 @@
     "scale": "Skalas iespējas",
     "celsius": "°Celsija",
     "fahrenheit": "°Fārenheita",
-    "googleTwoFactor": "Google Home 2FA",
+    "googleTwoFactor": "Google Home divu faktoru aizsardzība",
     "requirePin": "Pieprasīt PIN",
     "requirePinTip": "Pieprasīt otro faktoru/ PIN komandas izpildei",
     "devicePin": "Ierīces PIN",
@@ -429,7 +429,7 @@
     "reviewLead": "Šī ierīce tika saglabāta, pirms tika ieviestas šīs pārbaudes. Citas izmaiņas varat saglabāt jau tagad, bet šīs problēmas novērst, kad būsiet gatavi.",
     "needsReviewItem": "Jāpārskata: {{message}}",
     "fixToSave_zero": "Lai saglabātu, novērsiet {{count}} iepriekš norādīto problēmu.",
-    "fixToSave_one": "Lai saglabātu, novērsiet {{count}} iepriekš norādīto problēmu.",
+    "fixToSave_one": "Lai saglabātu, novērsiet iepriekš norādīto problēmu.",
     "fixToSave_other": "Lai saglabātu, novērsiet {{count}} iepriekš norādītās problēmas.",
     "saveFailed": "Ierīci neizdevās saglabāt. Mēģiniet vēlreiz.",
     "confirmDeleteDevice": "Vai tiešām vēlaties dzēst šo ierīci?",
@@ -490,7 +490,7 @@
       "required": "Līdz tam Alexa un Google tiek norādīta Celsija skala."
     },
     "colorTemperatureRange": {
-      "invalid": "Alexa baltās krāsas toņi ir no 2200 (silti balta) līdz 7000 (vēsi balta)."
+      "invalid": "Alexa baltās gaismas toņi ir no 2200 (silti balta) līdz 7000 (vēsi balta)."
     },
     "temperatureRange": {
       "invalid": "Alexa un Google izmanto šo diapazonu, lai noraidītu iestatījumus ārpus tā."
@@ -578,8 +578,8 @@
     "resetError": "Kļūda, veidojot aizmirstās paroles marķieri/ e-pastu",
     "renderFailed": "Neizdevās attēlot lapu!",
     "uniqueNames": "Lūdzu, pārliecinieties, ka jūsu ierīcēm ir unikāli nosaukumi!",
-    "maxDevices": "Jums var būt līdz {{max}} ierīcēm – tas ir maksimālais skaits, ko Alexa atļauj vienam kontam.",
-    "lockPin": "Kā Google Home lietotājam jums savai slēdzenei jāiestata PIN!",
+    "maxDevices": "Jums var būt līdz {{max}} ierīcēm – tas ir lielākais ierīču skaits, ko Alexa atļauj.",
+    "lockPin": "Google Home lietotājiem savai slēdzenei jāiestata PIN!",
     "createFailed": "Neizdevās izveidot ierīci!",
     "selectCountry": "Lūdzu, izvēlieties valsti!",
     "accountNotFound": "Konts nav atrasts!",
@@ -622,10 +622,10 @@
     "informs": "Šajā lapā ir sniegta informācija par mūsu politiku attiecībā uz personas datu vākšanu, izmantošanu un izpaušanu, kad izmantojat mūsu Pakalpojumu, un par jūsu izvēles iespējām saistībā ar šiem datiem. Mūsu {{brand}} privātuma politika tiek pārvaldīta, izmantojot <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Mēs izmantojam jūsu datus, lai nodrošinātu un uzlabotu Pakalpojumu. Izmantojot Pakalpojumu, jūs piekrītat informācijas vākšanai un izmantošanai saskaņā ar šo politiku. Ja vien šajā privātuma politikā nav noteikts citādi, šajā privātuma politikā lietotajiem terminiem ir tāda pati nozīme kā mūsu Noteikumos un nosacījumos, kas pieejami vietnē https://{{fqdn}}/",
     "collectionHeading": "Informācijas vākšana un izmantošana",
-    "collection": "Mēs vācam vairākus dažādus informācijas veidus dažādiem nolūkiem, lai nodrošinātu un uzlabotu mūsu Pakalpojumu jums.",
+    "collection": "Mēs vācam vairāku veidu informāciju dažādiem nolūkiem, lai nodrošinātu un uzlabotu mūsu Pakalpojumu jums.",
     "typesHeading": "Vākto datu veidi",
     "personalHeading": "Personas dati",
-    "personal": "Izmantojot mūsu Pakalpojumu, mēs varam lūgt jūs sniegt mums noteiktu personu identificējošu informāciju, ko var izmantot, lai sazinātos ar jums vai jūs identificētu (\"Personas dati\"). Personu identificējoša informācija var ietvert, bet ne tikai:",
+    "personal": "Izmantojot mūsu Pakalpojumu, mēs varam lūgt jūs sniegt mums noteiktu informāciju, pēc kuras jūs var identificēt un kuru var izmantot, lai ar jums sazinātos (\"Personas dati\"). Šāda informācija cita starpā var ietvert:",
     "personalEmail": "E-pasta adrese",
     "personalCountry": "Dzīvesvietas valsts",
     "personalCookies": "Sīkfaili un Lietošanas dati",
@@ -633,8 +633,8 @@
     "usage": "Mēs varam vākt arī informāciju par to, kā Pakalpojumam tiek piekļūts un kā tas tiek izmantots (\"Lietošanas dati\"). Šie Lietošanas dati var ietvert tādu informāciju kā jūsu datora interneta protokola adrese (piemēram, IP adrese), pārlūkprogrammas veids, pārlūkprogrammas versija, mūsu Pakalpojuma lapas, kuras apmeklējat, apmeklējuma laiks un datums, šajās lapās pavadītais laiks, unikāli ierīču identifikatori un citi diagnostikas dati.",
     "lastUsed": "Katram kontam mēs reģistrējam arī dienu (tikai datumu, ne laiku), kad tas pēdējo reizi izmantots no katra no šiem avotiem: Alexa, Google, Node-RED un pierakstīšanās šajā tīmekļa vietnē. Katra jauna diena aizstāj iepriekšējo; kopā ar to netiek glabāta nekāda vēsture, IP adrese, pārlūkprogrammas vai ierīces informācija. Mēs to izmantojam, lai atrastu kontus, kas vairs netiek izmantoti.",
     "trackingHeading": "Izsekošana un sīkfailu dati",
-    "tracking": "Mēs izmantojam sīkfailus un līdzīgas izsekošanas tehnoloģijas, lai izsekotu darbībām mūsu Pakalpojumā un glabātu noteiktu informāciju.",
-    "cookiesAre": "Sīkfaili ir faili ar nelielu datu apjomu, kas var ietvert anonīmu unikālu identifikatoru. Sīkfaili tiek nosūtīti uz jūsu pārlūkprogrammu no tīmekļa vietnes un tiek glabāti jūsu ierīcē. Tiek izmantotas arī tādas izsekošanas tehnoloģijas kā bākas, tagi un skripti, lai vāktu un izsekotu informāciju un uzlabotu un analizētu mūsu Pakalpojumu.",
+    "tracking": "Mēs izmantojam sīkfailus un līdzīgas izsekošanas tehnoloģijas, lai uzraudzītu aktivitāti mūsu Pakalpojumā un glabātu noteiktu informāciju.",
+    "cookiesAre": "Sīkfaili ir faili ar nelielu datu apjomu, kas var ietvert anonīmu unikālu identifikatoru. Sīkfaili tiek nosūtīti no tīmekļa vietnes uz jūsu pārlūkprogrammu un glabāti jūsu ierīcē. Informācijas vākšanai un izsekošanai, kā arī mūsu Pakalpojuma uzlabošanai un analizēšanai tiek izmantotas arī bākas, tagi un skripti.",
     "refuse": "Jūs varat norādīt savai pārlūkprogrammai atteikt visus sīkfailus vai norādīt, kad tiek sūtīts sīkfails. Tomēr, ja jūs nepieņemat sīkfailus, iespējams, nevarēsiet izmantot dažas mūsu Pakalpojuma daļas.",
     "examples": "Mūsu izmantoto sīkfailu piemēri:",
     "sessionCookies": "<strong>Sesijas sīkfaili.</strong> Mēs izmantojam sesijas sīkfailus, lai nodrošinātu mūsu Pakalpojuma darbību.",
@@ -646,14 +646,14 @@
     "useNotify": "Lai informētu jūs par izmaiņām mūsu Pakalpojumā",
     "useInteractive": "Lai ļautu jums piedalīties mūsu Pakalpojuma interaktīvajās funkcijās, ja izvēlaties to darīt",
     "useSupport": "Lai nodrošinātu klientu apkalpošanu un atbalstu",
-    "useAnalysis": "Lai sniegtu analīzi vai vērtīgu informāciju, lai mēs varētu uzlabot Pakalpojumu",
+    "useAnalysis": "Lai veiktu analīzi vai sniegtu vērtīgu informāciju, lai mēs varētu uzlabot Pakalpojumu",
     "useMonitor": "Lai uzraudzītu Pakalpojuma lietošanu",
     "useIssues": "Lai atklātu, novērstu un risinātu tehniskas problēmas",
     "transferHeading": "Datu nosūtīšana",
     "transfer": "Jūsu informācija, tostarp Personas dati, var tikt nosūtīta uz datoriem un uzglabāta datoros, kas atrodas ārpus jūsu štata, provinces, valsts vai citas valstiskās jurisdikcijas, kur datu aizsardzības tiesību akti var atšķirties no jūsu jurisdikcijā spēkā esošajiem.",
     "transferUs": "Ja atrodaties ārpus Apvienotās Karalistes un izvēlaties sniegt mums informāciju, lūdzu, ņemiet vērā, ka mēs nosūtām datus, tostarp Personas datus, uz Amerikas Savienotajām Valstīm un apstrādājam tos tur.",
-    "transferConsent": "Jūsu piekrišana šai privātuma politikai, kurai seko šādas informācijas iesniegšana, apliecina jūsu piekrišanu šādai nosūtīšanai.",
-    "transferSteps": "{{brand}} veiks visus pamatoti nepieciešamos pasākumus, lai nodrošinātu, ka jūsu dati tiek apstrādāti droši un saskaņā ar šo privātuma politiku, un jūsu Personas dati netiks nosūtīti nevienai organizācijai vai valstij, ja vien nav ieviesti atbilstoši kontroles pasākumi, tostarp attiecībā uz jūsu datu un citas personiskās informācijas drošību.",
+    "transferConsent": "Jūsu piekrišana šai privātuma politikai, kam seko šādas informācijas iesniegšana, apliecina jūsu piekrišanu šādai nosūtīšanai.",
+    "transferSteps": "{{brand}} veiks visus pamatoti nepieciešamos pasākumus, lai nodrošinātu, ka jūsu dati tiek apstrādāti droši un saskaņā ar šo privātuma politiku un ka jūsu Personas dati netiek nosūtīti nevienai organizācijai vai valstij, ja vien nav ieviesta atbilstoša kontrole, tostarp attiecībā uz jūsu datu un citas personiskās informācijas drošību.",
     "disclosureHeading": "Datu izpaušana",
     "legalHeading": "Juridiskās prasības",
     "legalIntro": "{{brand}} var izpaust jūsu Personas datus, labticīgi uzskatot, ka šāda rīcība ir nepieciešama, lai:",
@@ -661,23 +661,23 @@
     "legalProtect": "Aizsargātu un aizstāvētu {{brand}} tiesības vai īpašumu",
     "legalPrevent": "Novērstu vai izmeklētu iespējamus pārkāpumus saistībā ar Pakalpojumu",
     "legalSafety": "Aizsargātu Pakalpojuma lietotāju vai sabiedrības personisko drošību",
-    "legalLiability": "Aizsargātos pret juridisko atbildību",
+    "legalLiability": "Lai aizsargātu pret juridisko atbildību",
     "securityHeading": "Datu drošība",
     "security": "Jūsu datu drošība mums ir svarīga, taču atcerieties, ka neviena datu pārraides metode internetā vai elektroniskās glabāšanas metode nav 100% droša, un mēs nevaram garantēt to absolūtu drošību.",
     "providersHeading": "Pakalpojumu sniedzēji",
     "providers": "Mēs varam piesaistīt trešo pušu uzņēmumus un privātpersonas, lai atvieglotu mūsu Pakalpojuma darbību (\"Pakalpojumu sniedzēji\"), sniegtu Pakalpojumu mūsu vārdā, veiktu ar Pakalpojumu saistītus pakalpojumus vai palīdzētu mums analizēt, kā tiek izmantots mūsu Pakalpojums.",
-    "providersAccess": "Šīm trešajām personām ir piekļuve jūsu Personas datiem tikai, lai veiktu šos uzdevumus mūsu vārdā, un tām ir pienākums tos neizpaust un neizmantot nekādiem citiem nolūkiem.",
+    "providersAccess": "Šīm trešajām personām ir piekļuve jūsu Personas datiem tikai tādēļ, lai veiktu šos uzdevumus mūsu vārdā, un tām ir pienākums tos neizpaust un neizmantot nekādiem citiem nolūkiem.",
     "analyticsHeading": "Analītika",
     "analytics": "Mēs varam izmantot trešo pušu Pakalpojumu sniedzējus, lai uzraudzītu un analizētu mūsu Pakalpojuma lietošanu.",
     "googleAnalyticsName": "Google Analytics",
     "googleAnalytics": "Google Analytics ir Google piedāvāts tīmekļa analītikas pakalpojums, kas izseko tīmekļa vietnes datplūsmu un sniedz par to pārskatus. Google izmanto savāktos datus, lai izsekotu un uzraudzītu mūsu Pakalpojuma lietošanu. Šie dati tiek kopīgoti ar citiem Google pakalpojumiem. Google var izmantot savāktos datus, lai kontekstualizētu un personalizētu sava reklāmas tīkla reklāmas.",
     "googlePrivacy": "Plašāku informāciju par Google privātuma praksi skatiet Google tīmekļa lapā \"Privātums un noteikumi\": <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Saites uz citām vietnēm",
-    "links": "Mūsu Pakalpojumā var būt saites uz citām vietnēm, kuras nepārvaldām mēs. Ja noklikšķināsiet uz trešās puses saites, jūs nonāksiet šīs trešās puses vietnē. Mēs stingri iesakām jums iepazīties ar katras apmeklētās vietnes privātuma politiku.",
-    "linksControl": "Mēs nekontrolējam un neuzņemamies nekādu atbildību par jebkuru trešo pušu vietņu vai pakalpojumu saturu, privātuma politikām vai praksi.",
+    "links": "Mūsu Pakalpojumā var būt saites uz citām vietnēm, kuras nepārvaldām mēs. Ja noklikšķināsiet uz trešās puses saites, tiksiet novirzīts uz šīs trešās puses vietni. Mēs stingri iesakām jums iepazīties ar katras apmeklētās vietnes privātuma politiku.",
+    "linksControl": "Mēs nekontrolējam un neuzņemamies nekādu atbildību par jebkuras trešās puses vietnes vai pakalpojuma saturu, privātuma politiku vai praksi.",
     "childrenHeading": "Bērnu privātums",
-    "children": "Mūsu Pakalpojums nav paredzēts nevienai personai, kas jaunāka par 18 gadiem (\"Bērni\").",
-    "childrenData": "Mēs apzināti nevācam personu identificējošu informāciju no personām, kas jaunākas par 18 gadiem. Ja esat vecāks vai aizbildnis un jums ir zināms, ka jūsu Bērni ir snieguši mums Personas datus, lūdzu, sazinieties ar mums. Ja mums kļūst zināms, ka esam vākuši Personas datus no bērniem bez vecāku piekrišanas pārbaudes, mēs veicam pasākumus, lai izņemtu šo informāciju no mūsu serveriem.",
+    "children": "Mūsu Pakalpojums neattiecas uz personām, kas jaunākas par 18 gadiem (\"Bērni\").",
+    "childrenData": "Mēs apzināti nevācam informāciju, pēc kuras var identificēt personas, kas jaunākas par 18 gadiem. Ja esat vecāks vai aizbildnis un jums ir zināms, ka jūsu Bērni ir snieguši mums Personas datus, lūdzu, sazinieties ar mums. Ja mums kļūst zināms, ka esam vākuši Personas datus no bērniem, nepārbaudot vecāku piekrišanu, mēs veicam pasākumus, lai izņemtu šo informāciju no mūsu serveriem.",
     "changesHeading": "Izmaiņas šajā privātuma politikā",
     "changes": "Mēs laiku pa laikam varam atjaunināt savu privātuma politiku. Mēs jūs informēsim par jebkādām izmaiņām, publicējot jauno privātuma politiku šajā lapā.",
     "changesNotice": "Mēs jūs informēsim pa e-pastu un/vai ar labi pamanāmu paziņojumu mūsu Pakalpojumā pirms izmaiņu stāšanās spēkā un atjaunināsim \"spēkā stāšanās datumu\" šīs privātuma politikas augšdaļā.",
@@ -689,23 +689,23 @@
   "terms": {
     "heading": "CB-Net pakalpojuma noteikumi",
     "termsHeading": "1. Noteikumi",
-    "terms": "Piekļūstot tīmekļa vietnei un pakalpojumiem, kas izvietoti <a href=\"{{url}}\">{{url}}</a>, jūs piekrītat ievērot šos pakalpojuma noteikumus, visus piemērojamos likumus un noteikumus un piekrītat, ka esat atbildīgs par visu piemērojamo vietējo likumu ievērošanu. Ja jūs nepiekrītat kādam no šiem noteikumiem, jums ir aizliegts izmantot šo vietni vai piekļūt tai. Šajā tīmekļa vietnē ietvertos materiālus aizsargā piemērojamie autortiesību un preču zīmju tiesību akti.",
+    "terms": "Piekļūstot tīmekļa vietnei un pakalpojumiem, kas izvietoti <a href=\"{{url}}\">{{url}}</a>, jūs piekrītat, ka uz jums attiecas šie pakalpojuma noteikumi un visi piemērojamie tiesību akti un regulējumi, kā arī piekrītat, ka esat atbildīgs par jebkuru piemērojamo vietējo tiesību aktu ievērošanu. Ja jūs nepiekrītat kādam no šiem noteikumiem, jūs nedrīkstat izmantot šo vietni vai piekļūt tai. Šajā tīmekļa vietnē ietvertos materiālus aizsargā piemērojamie autortiesību un preču zīmju tiesību akti.",
     "licenseHeading": "2. Lietošanas licence",
     "copyright": "Autortiesības 2019 CB-Net",
     "license": "Licencēts saskaņā ar Apache License, Version 2.0 (turpmāk – \"Licence\"); jūs drīkstat izmantot šo failu tikai saskaņā ar Licenci. Licences kopiju varat iegūt šeit:",
     "licenseAsIs": "Ja vien to neprasa piemērojamie tiesību akti vai par to nav panākta rakstiska vienošanās, saskaņā ar Licenci izplatītā programmatūra tiek izplatīta \"TĀDA, KĀDA TĀ IR\", BEZ JEBKĀDĀM GARANTIJĀM VAI NOSACĪJUMIEM, ne tiešiem, ne netiešiem. Konkrētos noteikumus, kas reglamentē atļaujas un ierobežojumus saskaņā ar Licenci, skatiet Licencē.",
     "disclaimerHeading": "3. Atruna",
-    "disclaimerAsIs": "Materiāli CB-Net tīmekļa vietnē tiek sniegti principā \"tādi, kādi tie ir\". CB-Net nesniedz nekādas tiešas vai netiešas garantijas un ar šo atsakās no visām citām garantijām un noraida tās, tostarp, bez ierobežojumiem, netiešas garantijas vai nosacījumus par piemērotību pārdošanai, piemērotību konkrētam mērķim vai intelektuālā īpašuma tiesību nepārkāpšanu vai citu tiesību pārkāpšanu.",
+    "disclaimerAsIs": "Materiāli CB-Net tīmekļa vietnē tiek sniegti tādi, kādi tie ir. CB-Net nesniedz nekādas tiešas vai netiešas garantijas un ar šo atsakās no visām citām garantijām un noraida tās, tostarp, bez ierobežojumiem, netiešas garantijas vai nosacījumus par pārdošanai piemērotu kvalitāti, piemērotību konkrētam mērķim, intelektuālā īpašuma tiesību nepārkāpšanu vai citu tiesību nepārkāpšanu.",
     "disclaimerAccuracy": "Turklāt CB-Net negarantē un nesniedz nekādus apgalvojumus par materiālu izmantošanas precizitāti, iespējamajiem rezultātiem vai uzticamību savā tīmekļa vietnē vai citādi saistībā ar šiem materiāliem vai jebkurās vietnēs, uz kurām ir saites no šīs vietnes.",
     "limitationsHeading": "4. Ierobežojumi",
-    "limitations": "Nekādā gadījumā CB-Net vai tā piegādātāji nav atbildīgi par jebkādiem zaudējumiem (tostarp, bez ierobežojumiem, zaudējumiem datu vai peļņas zuduma dēļ vai saimnieciskās darbības pārtraukuma dēļ), kas rodas, izmantojot vai nespējot izmantot materiālus CB-Net tīmekļa vietnē, pat ja CB-Net vai CB-Net pilnvarots pārstāvis ir mutiski vai rakstiski informēts par šādu zaudējumu iespējamību. Tā kā dažas jurisdikcijas neatļauj netiešo garantiju ierobežojumus vai atbildības ierobežojumus par izrietošiem vai nejaušiem zaudējumiem, šie ierobežojumi uz jums var neattiekties.",
+    "limitations": "Nekādā gadījumā CB-Net vai tā piegādātāji nav atbildīgi par jebkādiem zaudējumiem (tostarp, bez ierobežojumiem, zaudējumiem datu vai peļņas zaudēšanas vai saimnieciskās darbības pārtraukuma dēļ), kas rodas, izmantojot vai nespējot izmantot materiālus CB-Net tīmekļa vietnē, pat ja CB-Net vai CB-Net pilnvarots pārstāvis ir mutiski vai rakstiski informēts par šādu zaudējumu iespējamību. Tā kā dažas jurisdikcijas neatļauj netiešo garantiju ierobežojumus vai atbildības ierobežojumus par izrietošiem vai nejaušiem zaudējumiem, šie ierobežojumi uz jums var neattiekties.",
     "accuracyHeading": "5. Materiālu precizitāte",
-    "accuracy": "CB-Net tīmekļa vietnē publicētajos materiālos var būt tehniskas, drukas vai fotogrāfiskas kļūdas. CB-Net negarantē, ka jebkurš no materiāliem tā tīmekļa vietnē ir precīzs, pilnīgs vai aktuāls. CB-Net var jebkurā laikā bez brīdinājuma veikt izmaiņas savā tīmekļa vietnē ietvertajos materiālos. Tomēr CB-Net neuzņemas nekādas saistības atjaunināt materiālus.",
+    "accuracy": "CB-Net tīmekļa vietnē publicētajos materiālos var būt tehniskas, drukas vai fotogrāfiskas kļūdas. CB-Net negarantē, ka jebkurš no materiāliem tā tīmekļa vietnē ir precīzs, pilnīgs vai aktuāls. CB-Net var jebkurā laikā bez brīdinājuma veikt izmaiņas materiālos, kas ietverti tā tīmekļa vietnē. Tomēr CB-Net neuzņemas nekādas saistības atjaunināt materiālus.",
     "linksHeading": "6. Saites",
-    "links": "CB-Net nav pārskatījis visas vietnes, uz kurām ir saites no tā tīmekļa vietnes, un nav atbildīgs par nevienas šādas vietnes saturu. Jebkuras saites iekļaušana nenozīmē, ka CB-Net atbalsta šo vietni. Jebkuras šādas vietnes, uz kuru ir saite, izmantošana notiek uz lietotāja paša risku.",
+    "links": "CB-Net nav pārskatījis visas vietnes, uz kurām ir saites no tā tīmekļa vietnes, un nav atbildīgs par nevienas šādas vietnes saturu. Jebkuras saites iekļaušana nenozīmē, ka CB-Net atbalsta šo vietni. Jebkuras šādas vietnes izmantošana notiek uz lietotāja risku.",
     "modificationsHeading": "7. Grozījumi",
     "modifications": "CB-Net var jebkurā laikā bez brīdinājuma pārskatīt šos savas tīmekļa vietnes pakalpojuma noteikumus. Izmantojot šo tīmekļa vietni, jūs piekrītat ievērot šo pakalpojuma noteikumu tobrīd spēkā esošo versiju.",
     "lawHeading": "8. Piemērojamie tiesību akti",
-    "law": "Šos noteikumus un nosacījumus reglamentē un interpretē saskaņā ar Apvienotās Karalistes tiesību aktiem, un jūs neatsaucami pakļaujaties šīs valsts vai vietas tiesu ekskluzīvajai jurisdikcijai."
+    "law": "Šos noteikumus un nosacījumus reglamentē un interpretē saskaņā ar Apvienotās Karalistes tiesību aktiem, un jūs neatsaucami pakļaujaties tās valsts vai vietas tiesu ekskluzīvajai jurisdikcijai."
   }
 }

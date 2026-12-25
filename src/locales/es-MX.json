@@ -4,25 +4,25 @@
     "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
     "rows": {
       "brightness": {
-        "usage": "Foco/luz inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala al 50 %\", \"Alexa, (sube | baja | atenúa) la luz de la sala\", \"Hey Google, set Lounge Light to 50%\""
+        "usage": "Foco inteligente con MQTT",
+        "commands": "\"Alexa, pon la luz de la sala al 50%\", \"Alexa, (sube | baja | atenúa) la luz de la sala\", \"Hey Google, set Lounge Light to 50%\""
       },
       "channel": {
         "commands": "\"Alexa, pon la tele de la sala en el canal (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
       },
       "color": {
-        "usage": "Foco/luz inteligente con MQTT",
+        "usage": "Foco inteligente con MQTT",
         "commands": "\"Alexa, pon la luz de la sala en (verde | rojo | amarillo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
-        "usage": "Foco/luz inteligente con MQTT",
+        "usage": "Foco inteligente con MQTT",
         "commands": "\"Alexa, pon la luz de la sala en blanco cálido\", \"Hey Google, set Lounge Light to Warm White\""
       },
       "percentage": {
         "commands": "\"Alexa, pon el ventilador de la recámara al 50 %\""
       },
       "power": {
-        "usage": "Cualquier interruptor/contacto inteligente con MQTT, KODI RPC (con HDMI CEC)"
+        "usage": "Cualquier interruptor/contacto inteligente con MQTT, Kodi RPC (con HDMI CEC)"
       },
       "temperature": {
         "commands": "\"Alexa, ¿qué temperatura hace en la sala?\""
@@ -63,11 +63,11 @@
     "caps": {
       "Speaker": {
         "label": "Bocina",
-        "tip": "Bocina “inteligente”: fijar el volumen en un valor concreto, subir, bajar, silenciar y quitar silencio"
+        "tip": "Bocina “inteligente”: fijar el volumen en un valor concreto, subirlo, bajarlo, silenciarla y quitar el silencio"
       },
       "StepSpeaker": {
         "label": "Bocina (básica)",
-        "tip": "Bocina “simple”: subir y bajar el volumen, silenciar y quitar silencio"
+        "tip": "Bocina “simple”: subir y bajar el volumen, silenciarla y reactivar el sonido"
       }
     }
   },
@@ -95,7 +95,7 @@
   "errors": {
     "server": {
       "heading": "Algo salió mal",
-      "text": "No se pudo mostrar la página por un problema de nuestro lado. Vuelve a intentarlo en unos minutos."
+      "text": "No se pudo mostrar la página debido a un problema de nuestro servicio. Vuelve a intentarlo en unos minutos."
     },
     "other": {
       "heading": "No se pudo procesar esta solicitud",
@@ -110,7 +110,7 @@
     "tokenNotFound": "¡No se encontró ningún código coincidente!",
     "tokenAccountNotFound": "¡No se encontró la cuenta asociada al código!",
     "verified": "Se verificó la cuenta. ¡Ya puedes usar el servicio!",
-    "fillInToken": "¡Asegúrate de ingresar el código!",
+    "fillInToken": "¡Ingresa el código!",
     "updateFailed": "¡No se pudo actualizar la cuenta de usuario!",
     "accountNotFoundEmail": "No se encontró ninguna cuenta coincidente. ¡Verifica la dirección de correo electrónico indicada!",
     "verificationResent": "Se envió un correo de verificación a: {{email}}",
@@ -124,13 +124,12 @@
     "createFailed": "¡No se pudo crear el dispositivo!",
     "accountNotFound": "¡No se encontró la cuenta!",
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
-    "unsafeFields": "Los nombres de campo no pueden empezar con $ ni contener un punto.",
     "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización."
   },
   "email": {
     "verify": {
-      "tooLate": "¿Expiró el enlace? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
-      "tooLateText": "¿Expiró el enlace? Ve a {{url}} para generar un código nuevo."
+      "tooLate": "¿El enlace caducó? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
+      "tooLateText": "¿El enlace caducó? Ve a {{url}} para generar un código nuevo."
     },
     "reset": {
       "request": "Hace poco se solicitó restablecer la contraseña de tu cuenta de {{brand}}."

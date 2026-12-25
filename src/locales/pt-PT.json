@@ -15,17 +15,17 @@
     "logout": "Terminar sessão"
   },
   "home": {
-    "welcome": "Bem-vindo ao ponto de registo do {{brand}}. Este serviço funciona com a Amazon Alexa e com o Google Assistant/Google Home.",
+    "welcome": "Boas-vindas à página de registo do {{brand}}. Este serviço funciona com a Amazon Alexa e com o Google Assistant/Google Home.",
     "availability": "Disponível em 12 mercados da Amazon Alexa e, para Google Home/Google Assistant, em inglês e alemão (mais mercados em breve!), este serviço web permite adicionar rapidamente o controlo por voz aos seus fluxos do Node-RED.",
-    "outOfBand": "O serviço suporta atualizações de estado \"fora de banda\" (vindas de interações físicas ou de outras automações nos dispositivos) e mostra o estado dos dispositivos em tempo real nas aplicações de assistentes inteligentes.",
-    "support": "Pode ajudar a suportar os custos de desenvolvimento contínuo e de alojamento deste serviço através do PayPal: {{paypalButton}} ou, em alternativa, através do <a href=\"{{sponsors}}\">programa GitHub Sponsors.</a>",
+    "outOfBand": "O serviço é compatível com atualizações de estado \"fora de banda\" (vindas de interações físicas ou de outras automações nos dispositivos) e mostra o estado dos dispositivos em tempo real nas aplicações de assistentes inteligentes.",
+    "support": "Pode ajudar a cobrir os custos de desenvolvimento contínuo e de alojamento deste serviço através do PayPal: {{paypalButton}} ou, em alternativa, através do <a href=\"{{sponsors}}\">programa GitHub Sponsors.</a>",
     "screenshotAlt": "Montagem de capturas de ecrã das aplicações Alexa e Google Home",
     "capabilitiesHeading": "Funcionalidades",
-    "capabilitiesIntro": "O {{brand}} oferece várias funcionalidades, descritas na tabela abaixo. Algumas funcionalidades dependem da região. Para mais informações (específicas da Alexa), consulte a <a href=\"{{url}}\">lista de interfaces de funcionalidades e regiões suportadas.</a> Limitações regionais atuais que afetam este serviço:",
+    "capabilitiesIntro": "O {{brand}} oferece várias funcionalidades, descritas na tabela abaixo. Algumas funcionalidades dependem da região. Para mais informações (específicas da Alexa), consulte a <a href=\"{{url}}\">lista de interfaces de funcionalidades e localidades compatíveis.</a> Limitações regionais atuais que afetam este serviço:",
     "lockLimit": "<strong>Controlo de fechadura:</strong> indisponível para utilizadores em Itália e no México",
-    "colControls": "Controlos suportados",
+    "colControls": "Controlos compatíveis",
     "colUsage": "Exemplo de utilização",
-    "experimentalNumber": "Experimental (apenas número)",
+    "experimentalNumber": "Experimental (apenas números)",
     "openCloseBlinds": "OpenClose (apenas para estores/toldos)",
     "rows": {
       "brightness": {
@@ -65,14 +65,14 @@
       },
       "range": {
         "controls": "0-100 (estores), 0-10 (qualquer outro)",
-        "usage": "Quaisquer estores inteligentes com MQTT.",
+        "usage": "Qualquer estore inteligente compatível com MQTT.",
         "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
       "scene": {
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "usage": "Amplificador, AVR, qualquer dispositivo cujo volume possa ser definido num valor específico",
+        "usage": "Amplificador, AVR, qualquer dispositivo cujo volume possa ser definido para um valor específico",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
@@ -90,7 +90,7 @@
       }
     },
     "footnote": "*Consulte as restrições por mercado/região acima da tabela.",
-    "disclaimer": "<b>Aviso legal</b>: eu/os criadores deste serviço e site não nos responsabilizamos por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos a equipamentos, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco."
+    "disclaimer": "<b>Aviso legal</b>: Eu e/ou os criadores deste serviço e site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos a equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco."
   },
   "interfaces": {
     "BrightnessController": "Controlo de brilho",
@@ -113,7 +113,7 @@
     "origins": "Pode ler sobre a origem deste serviço <a href=\"{{url}}\">aqui</a>",
     "stuck": "Ainda com dúvidas? Leia a <a href=\"{{docs}}\">documentação</a> ou envie perguntas, erros e pedidos de funcionalidades no <a href=\"{{issues}}\">repositório deste projeto no GitHub</a>.",
     "slack": "Há também um novo <a href=\"{{url}}\">canal no Slack</a> onde pode participar na conversa!",
-    "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não nos responsabilizamos por quaisquer problemas decorrentes da sua utilização, incluindo perdas ou danos relacionados com equipamentos, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
+    "disclaimer": "Eu e/ou os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos relacionados com equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
     "privacySummary": "Na prática, são armazenados dados pessoais limitados, nomeadamente o seu endereço de e-mail, nome de utilizador, país de residência e as informações que introduz para os dispositivos específicos que pretende controlar. Os endereços IP também são armazenados nos registos do proxy inverso e no Google Analytics para ajudar a resolver problemas do serviço.",
     "cookiesSummary": "Os cookies são utilizados para manter as sessões do browser e acompanhar o desempenho do serviço através das plataformas do Google Analytics. Estes dados permitem futuras melhorias/desenvolvimentos do serviço para resolver problemas de desempenho."
   },
@@ -152,7 +152,7 @@
   },
   "changePassword": {
     "heading": "Definir nova palavra-passe",
-    "emailHelp": "É necessária a introdução manual para evitar que os analisadores de e-mail utilizem o código de utilização única!",
+    "emailHelp": "É necessária a introdução manual para evitar que os sistemas de análise de e-mail utilizem o código de utilização única!",
     "current": "Palavra-passe atual",
     "new": "Nova palavra-passe",
     "confirm": "Confirmar palavra-passe",
@@ -174,7 +174,7 @@
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
-    "linkWarning": "<strong>Atenção!</strong> Ainda tem de associar a sua conta Amazon/Google para utilizar este serviço! Consulte <a href=\"/docs\">aqui</a> mais informações.",
+    "linkWarning": "<strong>Atenção!</strong> Ainda tem de associar a sua conta Amazon/Google para utilizar este serviço! Consulte <a href=\"/docs\">esta página</a> para obter mais informações.",
     "support": "Pode ajudar a manter este serviço em funcionamento através do <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou do <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Dispositivos do utilizador: {{user}}",
     "colCapabilities": "Funcionalidades",
@@ -188,8 +188,8 @@
     "roomHint": "Sugestão de divisão do Google",
     "types": {
       "CONTACT_SENSOR": "Sensor de contacto",
-      "EXTERIOR_BLIND": "Estore exterior",
-      "INTERIOR_BLIND": "Estore interior",
+      "EXTERIOR_BLIND": "Estore de exterior",
+      "INTERIOR_BLIND": "Estore de interior",
       "TV": "Multimédia",
       "SPEAKER": "Altifalante",
       "THERMOSTAT": "Termóstato/climatização"
@@ -210,15 +210,15 @@
         "tip": "Definir percentagem, reduzir, aumentar"
       },
       "RangeController": {
-        "tip": "Estores 1-100 com predefinições Abrir e Fechar, outros dispositivos 1 -> 10 com predefinições Baixo, Médio e Alto"
+        "tip": "Estores de 1 a 100 com predefinições Abrir e Fechar; outros dispositivos de 1 a 10 com predefinições Baixo, Médio e Alto"
       },
       "Speaker": {
         "label": "Altifalante",
-        "tip": "Altifalante 'inteligente': definir o volume para um valor específico, aumentar, diminuir, silenciar e reativar o som"
+        "tip": "Altifalante «inteligente»: definir o volume para um valor específico, aumentar, diminuir, silenciar e reativar o som"
       },
       "StepSpeaker": {
         "label": "Altifalante (básico)",
-        "tip": "Altifalante 'simples': aumentar, diminuir o volume, silenciar e reativar o som"
+        "tip": "Altifalante «simples»: aumentar, diminuir o volume, silenciar e reativar o som"
       },
       "ThermostatController": {
         "label": "Termóstato",
@@ -230,7 +230,7 @@
       "COOL": "Arrefecer"
     },
     "range": "Intervalo suportado",
-    "requirePinTip": "Exigir segundo fator/PIN para a execução de comandos",
+    "requirePinTip": "Exigir segundo fator de autenticação/PIN para a execução de comandos",
     "reportStateTip": "Os pedidos de estado da Alexa estão limitados a 250 por hora por dispositivo",
     "reportStateHelp": "Consulte a ajuda sobre relatório de estado para mais informações",
     "save": "Guardar"
@@ -238,8 +238,8 @@
   "client": {
     "fixBeforeSaving": "Corrija antes de guardar",
     "reviewLead": "Este dispositivo foi guardado antes de estas verificações existirem. Pode guardar outras alterações agora e corrigir estes pontos quando quiser.",
-    "fixToSave_one": "Para guardar, corrija {{count}} problema indicado acima.",
-    "fixToSave_many": "Para guardar, corrija os {{count}} de problemas indicados acima.",
+    "fixToSave_one": "Para guardar, corrija o {{count}} problema indicado acima.",
+    "fixToSave_many": "Para guardar, corrija os {{count}} problemas indicados acima.",
     "fixToSave_other": "Para guardar, corrija os {{count}} problemas indicados acima.",
     "saveFailed": "Não foi possível guardar o dispositivo. Tente novamente.",
     "confirmDeleteDevice": "Tem a certeza de que pretende eliminar este dispositivo?",
@@ -274,7 +274,7 @@
       "characters": "Se a Alexa tiver dificuldade com ele, mude o nome do dispositivo, utilize o novo nome com a Alexa e atualize as rotinas."
     },
     "thermostatModes": {
-      "heatOrCool": "Até lá, a Alexa é informada de que este termóstato tem o modo Aquecer."
+      "heatOrCool": "Até lá, a Alexa é informada de que este termóstato dispõe do modo Aquecer."
     },
     "temperatureRange": {
       "invalid": "A Alexa e o Google utilizam este intervalo para recusar valores fora dele."
@@ -345,8 +345,8 @@
       "follow": "Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para verificar a sua conta.",
       "followText": "Aceda a {{url}} para verificar a sua conta.",
       "validity": "Esta ligação só será válida durante as próximas 12 horas e só funciona uma vez.",
-      "tooLate": "Demasiado tarde? Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para gerar um novo código.",
-      "tooLateText": "Demasiado tarde? Aceda a {{url}} para gerar um novo código."
+      "tooLate": "Já passou o prazo? Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para gerar um novo código.",
+      "tooLateText": "Já passou o prazo? Aceda a {{url}} para gerar um novo código."
     },
     "reset": {
       "subject": "Reposição da palavra-passe do {{brand}}",
@@ -361,12 +361,12 @@
   },
   "privacy": {
     "effective": "Data de entrada em vigor: {{date}}",
-    "informs": "Esta página informa-o sobre as nossas políticas relativas à recolha, utilização e divulgação de dados pessoais quando utiliza o nosso Serviço e sobre as escolhas que tem em relação a esses dados. A nossa Política de Privacidade do {{brand}} é gerida através do <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
+    "informs": "Esta página informa sobre as nossas políticas relativas à recolha, utilização e divulgação de dados pessoais quando utiliza o nosso Serviço e sobre as escolhas que tem em relação a esses dados. A nossa Política de Privacidade do {{brand}} é gerida através do <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Utilizamos os seus dados para fornecer e melhorar o Serviço. Ao utilizar o Serviço, aceita a recolha e utilização de informações de acordo com esta política. Salvo definição em contrário nesta Política de Privacidade, os termos utilizados nesta Política de Privacidade têm o mesmo significado que nos nossos Termos e Condições, acessíveis em https://{{fqdn}}/",
     "collectionHeading": "Recolha e utilização de informações",
     "collection": "Recolhemos vários tipos diferentes de informações para diversas finalidades, a fim de fornecer e melhorar o nosso Serviço.",
     "typesHeading": "Tipos de dados recolhidos",
-    "personal": "Ao utilizar o nosso Serviço, poderemos pedir-lhe que nos forneça determinadas informações de identificação pessoal que podem ser utilizadas para o contactar ou identificar (\"Dados Pessoais\"). As informações de identificação pessoal podem incluir, entre outras:",
+    "personal": "Ao utilizar o nosso Serviço, poderemos pedir-lhe que nos forneça determinadas informações de identificação pessoal que possam ser utilizadas para entrar em contacto consigo ou para o identificar (\"Dados Pessoais\"). As informações de identificação pessoal podem incluir, entre outras:",
     "personalCookies": "Cookies e Dados de Utilização",
     "usageHeading": "Dados de Utilização",
     "usage": "Também poderemos recolher informações sobre a forma como o Serviço é acedido e utilizado (\"Dados de Utilização\"). Estes Dados de Utilização podem incluir informações como o endereço de Protocolo de Internet do seu computador (por exemplo, endereço IP), o tipo e a versão do browser, as páginas do nosso Serviço que visita, a hora e a data da sua visita, o tempo passado nessas páginas, identificadores únicos de dispositivos e outros dados de diagnóstico.",
@@ -387,41 +387,41 @@
     "useMonitor": "Para monitorizar a utilização do Serviço",
     "useIssues": "Para detetar, prevenir e resolver problemas técnicos",
     "transfer": "As suas informações, incluindo Dados Pessoais, podem ser transferidas para — e mantidas em — computadores localizados fora do seu estado, província, país ou outra jurisdição governamental, onde as leis de proteção de dados podem ser diferentes das da sua jurisdição.",
-    "transferUs": "Se estiver localizado fora do Reino Unido e optar por nos fornecer informações, tenha em atenção que transferimos os dados, incluindo Dados Pessoais, para os Estados Unidos e os tratamos aí.",
-    "transferConsent": "O seu consentimento a esta Política de Privacidade, seguido do envio dessas informações, representa a sua concordância com essa transferência.",
+    "transferUs": "Se estiver fora do Reino Unido e optar por nos fornecer informações, tenha em atenção que transferimos os dados, incluindo Dados Pessoais, para os Estados Unidos e tratamo-los aí.",
+    "transferConsent": "O seu consentimento com esta Política de Privacidade, seguido do envio dessas informações, representa a sua concordância com essa transferência.",
     "transferSteps": "{{brand}} tomará todas as medidas razoavelmente necessárias para garantir que os seus dados são tratados de forma segura e de acordo com esta Política de Privacidade, e não se realizará qualquer transferência dos seus Dados Pessoais para uma organização ou um país, a menos que existam controlos adequados, incluindo a segurança dos seus dados e de outras informações pessoais.",
     "legalHeading": "Requisitos legais",
     "legalIntro": "{{brand}} poderá divulgar os seus Dados Pessoais na convicção de boa-fé de que essa ação é necessária para:",
     "legalPrevent": "Prevenir ou investigar possíveis irregularidades relacionadas com o Serviço",
     "legalSafety": "Proteger a segurança pessoal dos utilizadores do Serviço ou do público",
-    "security": "A segurança dos seus dados é importante para nós, mas lembre-se de que nenhum método de transmissão pela Internet ou método de armazenamento eletrónico é 100% seguro e não podemos garantir a sua segurança absoluta.",
-    "providers": "Poderemos recorrer a empresas e particulares terceiros para facilitar o nosso Serviço (\"Prestadores de Serviços\"), para fornecer o Serviço em nosso nome, para executar serviços relacionados com o Serviço ou para nos ajudar a analisar a forma como o nosso Serviço é utilizado.",
-    "providersAccess": "Estes terceiros têm acesso aos seus Dados Pessoais apenas para executar essas tarefas em nosso nome e estão obrigados a não os divulgar nem utilizar para qualquer outra finalidade.",
+    "security": "A segurança dos seus dados é importante para nós, mas lembre-se de que nenhum método de transmissão pela Internet ou método de armazenamento eletrónico é 100% seguro, e não podemos garantir a sua segurança absoluta.",
+    "providers": "Poderemos recorrer a empresas e indivíduos terceiros para facilitar o nosso Serviço (\"Prestadores de Serviços\"), para fornecer o Serviço em nosso nome, para executar serviços relacionados com o Serviço ou para nos ajudar a analisar a forma como o nosso Serviço é utilizado.",
+    "providersAccess": "Estes terceiros têm acesso aos seus Dados Pessoais apenas para executar essas tarefas em nosso nome e têm a obrigação de não os divulgar nem utilizar para qualquer outra finalidade.",
     "analytics": "Poderemos utilizar Prestadores de Serviços terceiros para monitorizar e analisar a utilização do nosso Serviço.",
-    "googleAnalytics": "O Google Analytics é um serviço de análise web disponibilizado pela Google que acompanha e comunica o tráfego do site. A Google utiliza os dados recolhidos para acompanhar e monitorizar a utilização do nosso Serviço. Estes dados são partilhados com outros serviços da Google. A Google pode utilizar os dados recolhidos para contextualizar e personalizar os anúncios da sua própria rede de publicidade.",
+    "googleAnalytics": "O Google Analytics é um serviço de análise web disponibilizado pela Google que acompanha e apresenta relatórios sobre o tráfego do site. A Google utiliza os dados recolhidos para acompanhar e monitorizar a utilização do nosso Serviço. Estes dados são partilhados com outros serviços da Google. A Google pode utilizar os dados recolhidos para contextualizar e personalizar os anúncios da sua própria rede de publicidade.",
     "googlePrivacy": "Para mais informações sobre as práticas de privacidade da Google, visite a página Privacidade e Termos da Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Ligações para outros sites",
-    "links": "O nosso Serviço pode conter ligações para outros sites que não são operados por nós. Se clicar numa ligação de terceiros, será direcionado para o site desse terceiro. Aconselhamos vivamente que reveja a Política de Privacidade de todos os sites que visitar.",
-    "linksControl": "Não temos qualquer controlo nem assumimos qualquer responsabilidade pelo conteúdo, pelas políticas de privacidade ou pelas práticas de quaisquer sites ou serviços de terceiros.",
-    "childrenData": "Não recolhemos intencionalmente informações de identificação pessoal de menores de 18 anos. Se é pai, mãe ou tutor e tem conhecimento de que as suas Crianças nos forneceram Dados Pessoais, contacte-nos. Se tomarmos conhecimento de que recolhemos Dados Pessoais de crianças sem verificação do consentimento dos pais, tomamos medidas para remover essas informações dos nossos servidores.",
-    "changes": "Poderemos atualizar a nossa Política de Privacidade periodicamente. Iremos notificá-lo de quaisquer alterações publicando a nova Política de Privacidade nesta página.",
-    "changesNotice": "Iremos informá-lo por e-mail e/ou através de um aviso em destaque no nosso Serviço antes de a alteração entrar em vigor e atualizaremos a \"data de entrada em vigor\" no topo desta Política de Privacidade.",
+    "links": "O nosso Serviço pode conter ligações para outros sites que não são operados por nós. Se clicar numa ligação para um site de terceiros, será direcionado para o site desse terceiro. Aconselhamos vivamente que reveja a Política de Privacidade de todos os sites que visitar.",
+    "linksControl": "Não temos qualquer controlo sobre o conteúdo, as políticas de privacidade ou as práticas de quaisquer sites ou serviços de terceiros, nem assumimos qualquer responsabilidade por estes.",
+    "childrenData": "Não recolhemos conscientemente informações de identificação pessoal de menores de 18 anos. Se é pai, mãe ou tutor e tem conhecimento de que as suas Crianças nos forneceram Dados Pessoais, contacte-nos. Se tomarmos conhecimento de que recolhemos Dados Pessoais de crianças sem verificação do consentimento dos pais, tomamos medidas para remover essas informações dos nossos servidores.",
+    "changes": "Poderemos atualizar a nossa Política de Privacidade periodicamente. Notificá-lo-emos de quaisquer alterações publicando a nova Política de Privacidade nesta página.",
+    "changesNotice": "Informá-lo-emos por e-mail e/ou através de um aviso em destaque no nosso Serviço antes de a alteração entrar em vigor e atualizaremos a \"data de entrada em vigor\" no topo desta Política de Privacidade.",
     "changesReview": "Aconselhamos que reveja esta Política de Privacidade periodicamente para verificar se existem alterações. As alterações a esta Política de Privacidade entram em vigor quando são publicadas nesta página.",
     "contactHeading": "Contacte-nos",
     "contact": "Se tiver alguma questão sobre esta Política de Privacidade, contacte-nos:"
   },
   "terms": {
-    "terms": "Ao aceder ao site e aos serviços alojados em <a href=\"{{url}}\">{{url}}</a>, aceita ficar vinculado a estes termos de serviço e a todas as leis e regulamentos aplicáveis, e aceita que é responsável pelo cumprimento de quaisquer leis locais aplicáveis. Se não concordar com algum destes termos, está proibido de utilizar ou aceder a este site. Os materiais contidos neste site estão protegidos pela legislação aplicável em matéria de direitos de autor e de marcas.",
+    "terms": "Ao aceder ao site e aos serviços alojados em <a href=\"{{url}}\">{{url}}</a>, aceita ficar sujeito a estes termos de serviço e a todas as leis e regulamentos aplicáveis, e aceita que é responsável pelo cumprimento de quaisquer leis locais aplicáveis. Se não concordar com algum destes termos, está proibido de utilizar ou aceder a este site. Os materiais contidos neste site estão protegidos pela legislação aplicável em matéria de direitos de autor e de marcas.",
     "licenseHeading": "2. Licença de utilização",
-    "license": "Licenciado ao abrigo da Apache License, Version 2.0 (a \"Licença\"); não pode utilizar este ficheiro exceto em conformidade com a Licença. Pode obter uma cópia da Licença em:",
-    "licenseAsIs": "Salvo se exigido pela legislação aplicável ou acordado por escrito, o software distribuído ao abrigo da Licença é distribuído \"TAL COMO ESTÁ\", SEM GARANTIAS OU CONDIÇÕES DE QUALQUER TIPO, expressas ou implícitas. Consulte a Licença para conhecer os termos específicos que regem as permissões e limitações ao abrigo da Licença.",
+    "license": "Licenciado nos termos da Apache License, Version 2.0 (a \"Licença\"); não pode utilizar este ficheiro exceto em conformidade com a Licença. Pode obter uma cópia da Licença em:",
+    "licenseAsIs": "Salvo se exigido pela legislação aplicável ou acordado por escrito, o software distribuído ao abrigo da Licença é distribuído \"TAL COMO ESTÁ\", SEM GARANTIAS OU CONDIÇÕES DE QUALQUER TIPO, expressas ou implícitas. Consulte a Licença para conhecer a redação específica que rege as permissões e limitações ao abrigo da Licença.",
     "disclaimerAsIs": "Os materiais do site da CB-Net são fornecidos 'tal como estão'. A CB-Net não presta quaisquer garantias, expressas ou implícitas, e pelo presente declina e nega todas as outras garantias, incluindo, sem limitação, garantias ou condições implícitas de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos.",
     "disclaimerAccuracy": "Além disso, a CB-Net não garante nem faz quaisquer declarações relativamente à exatidão, aos resultados prováveis ou à fiabilidade da utilização dos materiais no seu site, ou de outra forma relacionados com esses materiais ou com quaisquer sites ligados a este site.",
     "limitations": "Em caso algum a CB-Net ou os seus fornecedores serão responsáveis por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou de lucros, ou devidos à interrupção da atividade) decorrentes da utilização ou da impossibilidade de utilização dos materiais do site da CB-Net, mesmo que a CB-Net ou um representante autorizado da CB-Net tenha sido notificado, oralmente ou por escrito, da possibilidade de tais danos. Uma vez que algumas jurisdições não permitem limitações às garantias implícitas, ou limitações de responsabilidade por danos consequenciais ou incidentais, estas limitações podem não se aplicar a si.",
     "accuracyHeading": "5. Exatidão dos materiais",
     "accuracy": "Os materiais apresentados no site da CB-Net podem incluir erros técnicos, tipográficos ou fotográficos. A CB-Net não garante que qualquer um dos materiais do seu site seja exato, completo ou atual. A CB-Net pode efetuar alterações aos materiais contidos no seu site em qualquer momento, sem aviso prévio. No entanto, a CB-Net não assume qualquer compromisso de atualizar os materiais.",
     "linksHeading": "6. Ligações",
-    "links": "A CB-Net não analisou todos os sites ligados ao seu site e não é responsável pelo conteúdo de nenhum desses sites ligados. A inclusão de qualquer ligação não implica a aprovação do site pela CB-Net. A utilização de qualquer site ligado é da exclusiva responsabilidade do utilizador.",
+    "links": "A CB-Net não analisou todos os sites com ligação ao seu site e não é responsável pelo conteúdo de nenhum desses sites. A inclusão de qualquer ligação não implica a aprovação do site pela CB-Net. A utilização de qualquer site ligado é da exclusiva responsabilidade do utilizador.",
     "modifications": "A CB-Net pode rever estes termos de serviço do seu site em qualquer momento, sem aviso prévio. Ao utilizar este site, aceita ficar vinculado à versão então em vigor destes termos de serviço.",
     "law": "Estes termos e condições são regidos e interpretados de acordo com as leis do Reino Unido, e submete-se irrevogavelmente à jurisdição exclusiva dos tribunais desse Estado ou localidade."
   }

@@ -52,8 +52,8 @@
   },
   "home": {
     "welcome": "Bienvenue sur le point d'inscription de {{brand}}. Ce service fonctionne avec Amazon Alexa et avec Google Assistant / Google Home.",
-    "availability": "Disponible sur 12 marchés Amazon Alexa, ainsi qu'en anglais et en allemand pour Google Home / Google Assistant (d'autres marchés suivront !), ce service web vous permet d'ajouter rapidement la commande vocale à vos flux Node-RED.",
-    "outOfBand": "Le service prend en charge les mises à jour d'état « hors bande » (issues d'interactions physiques ou d'autres automatisations sur l'appareil), tout en affichant l'état des appareils en temps réel dans les applications d'assistants intelligents.",
+    "availability": "Disponible dans 12 pays pour Amazon Alexa, ainsi qu'en anglais et en allemand pour Google Home / Google Assistant (d'autres marchés suivront !), ce service web vous permet d'ajouter rapidement la commande vocale à vos flux Node-RED.",
+    "outOfBand": "Le service prend en charge les mises à jour d'état « hors bande » (issues d'interactions physiques avec l'appareil ou d'autres interactions automatisées), tout en affichant l'état des appareils en temps réel dans les applications d'assistants intelligents.",
     "support": "Vous pouvez participer aux frais de développement et d'hébergement de ce service via PayPal : {{paypalButton}} ou bien via <a href=\"{{sponsors}}\">le programme GitHub Sponsors.</a>",
     "donate": "Faire un don avec PayPal",
     "screenshotAlt": "Captures d'écran des applications Alexa et Google Home",
@@ -66,7 +66,7 @@
     "colUsage": "Exemple d'utilisation",
     "colCommands": "Exemples de commandes",
     "experimental": "Expérimental",
-    "experimentalNumber": "Expérimental (numéro uniquement)",
+    "experimentalNumber": "Expérimental (valeurs numériques uniquement)",
     "experimentalNote": "Expérimental*",
     "none": "Aucun",
     "openCloseBlinds": "OpenClose (stores et auvents uniquement)",
@@ -81,15 +81,15 @@
       "channel": {
         "controls": "Numéro ou nom de chaîne, etc.",
         "usage": "Nœud HTTP Out",
-        "commands": "« Alexa, mets la chaîne (101 | TF1) sur la télé du salon », \"Hey Google, set Lounge TV to channel 101\""
+        "commands": "« Alexa, règle la chaîne de la télé du salon sur (101 | TF1) », \"Hey Google, set Lounge TV to channel 101\""
       },
       "color": {
         "controls": "Rouge, vert, bleu, etc.",
         "usage": "Ampoule ou lampe connectée compatible MQTT",
-        "commands": "« Alexa, mets la lumière du salon en (vert | rouge | jaune | etc.) », \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+        "commands": "« Alexa, mets la lumière du salon sur (vert | rouge | jaune | etc.) », \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
-        "controls": "Chaud, blanc chaud, incandescent, blanc doux, blanc, lumière du jour, blanc lumière du jour, froid, blanc froid",
+        "controls": "Chaud, blanc chaud, incandescent, blanc tamisé, blanc, lumière du jour, blanc lumière du jour, froid, blanc froid",
         "usage": "Ampoule ou lampe connectée compatible MQTT",
         "commands": "« Alexa, mets la lumière du salon en blanc chaud », \"Hey Google, set Lounge Light to Warm White\""
       },
@@ -99,7 +99,7 @@
       "input": {
         "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 et « chromecast »",
         "usage": "Amplificateur Yamaha MusicCast",
-        "commands": "« Alexa, sur l'ampli AV, passe sur l'entrée HDMI1 »"
+        "commands": "« Alexa, sélectionne l'entrée HDMI1 de l’ampli AV »"
       },
       "lock": {
         "controls": "Verrouiller / Déverrouiller",
@@ -115,47 +115,47 @@
         "commands": "« Alexa, (mets en pause | lance la lecture sur | arrête) la télé de la cuisine », \"Hey Google, pause Kitchen TV\""
       },
       "percentage": {
-        "controls": "Augmenter de x %, diminuer de x %, régler sur un % précis",
+        "controls": "Augmenter de %, diminuer de %, régler sur un pourcentage précis",
         "usage": "Tout ventilateur compatible MQTT",
         "commands": "« Alexa, règle le ventilateur de la chambre sur 50 % »"
       },
       "power": {
         "controls": "Marche / Arrêt",
-        "usage": "Tout interrupteur ou prise connectée compatible MQTT, Kodi RPC (avec HDMI CEC)",
+        "usage": "Tout interrupteur ou toute prise connectée compatible MQTT, Kodi RPC (avec HDMI CEC)",
         "commands": "« Alexa, (allume | éteins) la lumière de la cuisine », « Alexa, (allume | éteins) la télé de la cuisine », \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
-        "controls": "0-100 (stores), 0-10 (tout le reste)",
+        "controls": "De 0 à 100 (stores), de 0 à 10 (tout autre appareil)",
         "usage": "Tout store connecté compatible MQTT.",
         "commands": "« Alexa, (monte | baisse) le store de la cuisine », « Alexa, règle le store de la cuisine sur 100 », \"Hey Google, (close | open) Kitchen Blind\""
       },
       "scene": {
         "controls": "Marche / Arrêt",
         "usage": "Tout interrupteur connecté compatible MQTT",
-        "commands": "« Alexa, active Soirée cinéma », \"Hey Google, start Movie Night\""
+        "commands": "« Alexa, allume Soirée cinéma », \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Régler le volume sur une valeur, monter / baisser le volume, couper le son, réactiver le son",
+        "controls": "Régler le volume sur un nombre, monter / baisser le volume, couper le son, réactiver le son",
         "usage": "Amplificateur, AVR, tout appareil dont le volume peut être réglé sur une valeur précise",
         "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV », « Alexa, règle le volume de l'ampli AV sur 50 », \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
         "controls": "Monter / baisser le volume, couper le son, réactiver le son",
-        "usage": "Appareil dont le volume ne peut pas être réglé sur une valeur précise, seulement monté / baissé ou coupé",
+        "usage": "Appareil dont le volume ne peut pas être réglé sur une valeur précise, mais seulement augmenté, diminué ou coupé",
         "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV »"
       },
       "temperature": {
         "commands": "« Alexa, quelle est la température dans le salon ? »"
       },
       "thermostat": {
-        "name": "Contrôle du thermostat (consigne unique)",
-        "controls": "Auto, Eco, chauffage, climatisation, température précise",
+        "name": "Contrôle du thermostat (point unique)",
+        "controls": "Automatique, Éco, chauffage, climatisation, température précise",
         "usage": "Tout thermostat dans Node-RED",
         "commands": "« Alexa, règle le thermostat sur 22 degrés », \"Hey Google, set Thermostat to 22 degrees\""
       }
     },
     "footnote": "*Voir les restrictions par marché / région au-dessus du tableau.",
-    "disclaimer": "<b>Avertissement</b> : je / les créateurs de ce service et de ce site web ne sont pas responsables des problèmes découlant de son utilisation, y compris la perte ou l'endommagement d'équipements ou de biens, les blessures ou la perte de vies humaines. Vous utilisez ce service à vos propres risques."
+    "disclaimer": "<b>Avertissement</b> : moi-même / les créateurs de ce service et de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques."
   },
   "interfaces": {
     "BrightnessController": "Contrôle de la luminosité",
@@ -169,7 +169,7 @@
     "PercentageController": "Contrôle du pourcentage",
     "PlaybackController": "Contrôle de la lecture",
     "PowerController": "Contrôle de l'alimentation",
-    "RangeController": "Contrôle de plage",
+    "RangeController": "Contrôle de la plage",
     "SceneController": "Contrôle des scènes",
     "Speaker": "Contrôle de l'enceinte",
     "StepSpeaker": "Contrôle de l'enceinte (par paliers)",
@@ -184,10 +184,10 @@
     "stuck": "Toujours bloqué ? Lisez la <a href=\"{{docs}}\">documentation</a>, ou posez vos questions, signalez des bugs et proposez des fonctionnalités dans le <a href=\"{{issues}}\">dépôt GitHub de ce projet</a>.",
     "slack": "Il existe aussi un nouveau <a href=\"{{url}}\">canal Slack</a> pour participer à la discussion !",
     "disclaimerHeading": "Avertissement",
-    "disclaimer": "Je / les créateurs et contributeurs de ce service et / ou de ce site web ne sont pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages liés aux équipements, aux biens, aux blessures ou aux vies humaines. Vous utilisez ce service à vos propres risques.",
+    "disclaimer": "Moi-même / les créateurs et contributeurs de ce service et/ou de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques.",
     "privacyHeading": "Politique de confidentialité",
     "privacyLink": "Cliquez pour consulter la <a href=\"/privacy\">Politique de confidentialité</a> associée à ce service.",
-    "privacySummary": "Concrètement, un nombre limité de données personnelles est conservé, à savoir votre adresse e-mail, votre nom d'utilisateur, votre pays de résidence et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont également conservées dans les journaux du proxy inverse et dans Google Analytics afin d'aider à résoudre les problèmes du service.",
+    "privacySummary": "Concrètement, des données personnelles limitées sont conservées, à savoir votre adresse e-mail, votre nom d'utilisateur, votre pays de résidence et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont également conservées dans les journaux du proxy inverse et dans Google Analytics afin d'aider à résoudre les problèmes du service.",
     "cookiesSummary": "Des cookies sont utilisés pour maintenir les sessions du navigateur et suivre les performances du service via les plateformes Google Analytics. Ces données permettent d'améliorer et de développer le service à l'avenir pour résoudre les problèmes de performances."
   },
   "login": {
@@ -223,8 +223,8 @@
     "country": "Pays",
     "countryHelp": "Doit correspondre au pays du compte Amazon utilisé avec vos appareils Alexa / Echo.",
     "password": "Mot de passe",
-    "passwordTitle": "Doit contenir des majuscules, des minuscules, des chiffres ou caractères spéciaux et au moins 12 caractères",
-    "passwordHelp": "Au moins 12 caractères, dont des majuscules, des minuscules et des chiffres ou symboles.",
+    "passwordTitle": "Doit contenir des majuscules, des minuscules, un chiffre ou un caractère spécial et au moins 12 caractères",
+    "passwordHelp": "Au moins 12 caractères, dont des majuscules, des minuscules et des chiffres ou des caractères spéciaux.",
     "submit": "S'inscrire"
   },
   "verify": {
@@ -302,7 +302,7 @@
     "title": "Configuration de l'appareil",
     "issuesTitle": "Problèmes avec cet appareil",
     "name": "Nom",
-    "nameHelp": "Lettres, chiffres, espaces et apostrophes, 128 caractères maximum. C'est le nom que vous direz à Alexa.",
+    "nameHelp": "Lettres, chiffres, espaces et apostrophes, 128 caractères maximum. C'est le nom que vous utiliserez pour vous adresser à Alexa.",
     "description": "Description",
     "roomHint": "Pièce (indication Google)",
     "optional": "Facultatif",
@@ -341,7 +341,7 @@
       },
       "ColorTemperatureController": {
         "label": "Température de couleur",
-        "tip": "Régler la température de couleur, augmenter, diminuer, plus froid, plus chaud"
+        "tip": "Régler la température de couleur, augmenter, diminuer, refroidir, réchauffer"
       },
       "ContactSensor": {
         "label": "Capteur de contact",
@@ -373,7 +373,7 @@
       },
       "RangeController": {
         "label": "Plage",
-        "tip": "Stores de 1 à 100 avec les préréglages Ouvert et Fermé, autres appareils de 1 à 10 avec les préréglages Bas, Moyen et Élevé"
+        "tip": "Pour les stores : de 1 à 100 avec les préréglages « Ouvert » et « Fermé » ; pour les autres appareils : de 1 à 10 avec les préréglages « Bas », « Moyen » et « Élevé »"
       },
       "SceneController": {
         "label": "Scène",
@@ -381,11 +381,11 @@
       },
       "Speaker": {
         "label": "Enceinte",
-        "tip": "Enceinte « intelligente » : régler le volume sur une valeur précise, monter, baisser, couper et réactiver le son"
+        "tip": "Enceinte « intelligente » : régler le volume sur une valeur précise, augmenter ou baisser le volume, couper et réactiver le son"
       },
       "StepSpeaker": {
         "label": "Enceinte (basique)",
-        "tip": "Enceinte « simple » : monter, baisser le volume, couper et réactiver le son"
+        "tip": "Enceinte « simple » : augmenter ou baisser le volume, couper et réactiver le son"
       },
       "TemperatureSensor": {
         "label": "Capteur de température",
@@ -393,7 +393,7 @@
       },
       "ThermostatController": {
         "label": "Thermostat",
-        "tip": "Régler la température, augmenter, diminuer, choisir le mode chauffage ou climatisation"
+        "tip": "Régler la température, l'augmenter, la diminuer, choisir le mode chauffage ou climatisation"
       }
     },
     "thermostatModes": "Modes du thermostat",
@@ -461,7 +461,7 @@
       "unknown": "Choisissez des actions dans la liste."
     },
     "reportState": {
-      "type": "Le rapport d'état doit être activé ou désactivé."
+      "type": "Le rapport d'état est activé ou désactivé."
     },
     "temperatureScale": {
       "required": "Choisissez Celsius ou Fahrenheit."
@@ -514,17 +514,17 @@
     "stepAccount": "Créer un <a href=\"/new-user\">compte</a>.",
     "stepDevices": "Définir un ou plusieurs <a href=\"/devices\">appareils</a>.",
     "stepNodes": "<a href=\"#install-node-red-nodes\">Installer les nœuds <span translate=\"no\">Node-RED</span> correspondants.</a>",
-    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Configurer des flux <span translate=\"no\">Node-RED</span></a> utilisant vos appareils.",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Configurer des flux <span translate=\"no\">Node-RED</span> avec vos appareils</a>",
     "authorise": "Cliquez sur <em>Autoriser</em> pour permettre à {{client}} de contrôler vos appareils.",
     "signInWith": "Veuillez vous connecter avec votre compte <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
     "permission": "En associant votre compte, vous autorisez {{client}} à contrôler vos appareils.",
-    "signedInAs": "Connecté en tant que <strong>{{name}}</strong>.",
+    "signedInAs": "Vous êtes connecté(e) en tant que <strong>{{name}}</strong>.",
     "notUser": "Vous n'êtes pas {{user}} ?",
     "username": "Nom d'utilisateur",
     "usernameHelp": "Le nom d'utilisateur est sensible à la casse.",
     "password": "Mot de passe",
     "submit": "Autoriser",
-    "signInFailed": "Votre adresse e-mail ou votre mot de passe est incorrect. Veuillez réessayer."
+    "signInFailed": "L'adresse e-mail ou le mot de passe est incorrect. Veuillez réessayer."
   },
   "errors": {
     "code": "Erreur {{status}}",
@@ -618,23 +618,23 @@
   "privacy": {
     "heading": "Politique de confidentialité",
     "effective": "Date d'entrée en vigueur : {{date}}",
-    "operator": "{{brand}} (« CB-NET », « nous », « notre » ou « nos ») exploite le site web https://{{fqdn}} (le « Service »).",
+    "operator": "{{brand}} (« CB-NET », « nous » ou « notre ») exploite le site web https://{{fqdn}} (le « Service »).",
     "informs": "Cette page vous informe de nos politiques en matière de collecte, d'utilisation et de divulgation des données personnelles lorsque vous utilisez notre Service, ainsi que des choix dont vous disposez concernant ces données. Notre Politique de confidentialité pour {{brand}} est gérée par l'intermédiaire de <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Nous utilisons vos données pour fournir et améliorer le Service. En utilisant le Service, vous acceptez la collecte et l'utilisation d'informations conformément à la présente politique. Sauf définition contraire dans la présente Politique de confidentialité, les termes utilisés dans la présente Politique de confidentialité ont le même sens que dans nos Conditions générales, accessibles à l'adresse https://{{fqdn}}/",
     "collectionHeading": "Collecte et utilisation des informations",
     "collection": "Nous collectons plusieurs types d'informations à différentes fins afin de vous fournir et d'améliorer notre Service.",
     "typesHeading": "Types de données collectées",
     "personalHeading": "Données personnelles",
-    "personal": "Lorsque vous utilisez notre Service, nous pouvons vous demander de nous fournir certaines informations personnelles identifiables qui peuvent être utilisées pour vous contacter ou vous identifier (« Données personnelles »). Les informations personnelles identifiables peuvent inclure, sans s'y limiter :",
+    "personal": "Lorsque vous utilisez notre Service, nous pouvons vous demander de nous fournir certaines informations permettant de vous contacter ou de vous identifier personnellement (« Données personnelles »). Ces informations peuvent inclure, sans s'y limiter :",
     "personalEmail": "Adresse e-mail",
     "personalCountry": "Pays de résidence",
-    "personalCookies": "Cookies et Données d'utilisation",
+    "personalCookies": "Cookies et données d'utilisation",
     "usageHeading": "Données d'utilisation",
-    "usage": "Nous pouvons également collecter des informations sur la manière dont le Service est consulté et utilisé (« Données d'utilisation »). Ces Données d'utilisation peuvent inclure des informations telles que l'adresse de protocole Internet de votre ordinateur (p. ex. l'adresse IP), le type de navigateur, la version du navigateur, les pages de notre Service que vous visitez, l'heure et la date de votre visite, le temps passé sur ces pages, des identifiants uniques d'appareils et d'autres données de diagnostic.",
+    "usage": "Nous pouvons également collecter des informations sur la manière dont le Service est consulté et utilisé (« Données d'utilisation »). Ces Données d'utilisation peuvent inclure des informations telles que l'adresse de protocole Internet de votre ordinateur (par exemple, une adresse IP), le type de navigateur, la version du navigateur, les pages de notre Service que vous visitez, l'heure et la date de votre visite, le temps passé sur ces pages, des identifiants uniques d'appareils et d'autres données de diagnostic.",
     "lastUsed": "Pour chaque compte, nous enregistrons également le jour (la date uniquement, pas l'heure) de sa dernière utilisation depuis chacun des éléments suivants : Alexa, Google, Node-RED et une connexion à ce site web. Chaque nouveau jour remplace le précédent ; aucun historique, aucune adresse IP, aucune information sur le navigateur ou l'appareil n'est conservée avec celui-ci. Nous l'utilisons pour repérer les comptes qui ne sont plus utilisés.",
     "trackingHeading": "Données de suivi et cookies",
     "tracking": "Nous utilisons des cookies et des technologies de suivi similaires pour suivre l'activité sur notre Service et conserver certaines informations.",
-    "cookiesAre": "Les cookies sont des fichiers contenant une petite quantité de données pouvant inclure un identifiant unique anonyme. Les cookies sont envoyés à votre navigateur depuis un site web et stockés sur votre appareil. Les autres technologies de suivi également utilisées sont des balises, des tags et des scripts permettant de collecter et de suivre des informations et d'améliorer et d'analyser notre Service.",
+    "cookiesAre": "Les cookies sont des fichiers contenant une petite quantité de données pouvant inclure un identifiant unique anonyme. Les cookies sont envoyés à votre navigateur depuis un site web et stockés sur votre appareil. Les autres technologies de suivi utilisées comprennent des balises web, des tags et des scripts permettant de collecter et de suivre des informations, ainsi que d'améliorer et d'analyser notre Service.",
     "refuse": "Vous pouvez configurer votre navigateur pour qu'il refuse tous les cookies ou pour qu'il vous signale l'envoi d'un cookie. Toutefois, si vous n'acceptez pas les cookies, vous ne pourrez peut-être pas utiliser certaines parties de notre Service.",
     "examples": "Exemples de cookies que nous utilisons :",
     "sessionCookies": "<strong>Cookies de session.</strong> Nous utilisons des cookies de session pour faire fonctionner notre Service.",
@@ -650,10 +650,10 @@
     "useMonitor": "Surveiller l'utilisation du Service",
     "useIssues": "Détecter, prévenir et résoudre les problèmes techniques",
     "transferHeading": "Transfert des données",
-    "transfer": "Vos informations, y compris les Données personnelles, peuvent être transférées vers — et conservées sur — des ordinateurs situés en dehors de votre État, province, pays ou autre juridiction gouvernementale, où les lois sur la protection des données peuvent différer de celles de votre juridiction.",
+    "transfer": "Vos informations, y compris les Données personnelles, peuvent être transférées vers — et conservées sur — des ordinateurs situés en dehors de votre État, province, pays ou autre juridiction gouvernementale, où les lois sur la protection des données peuvent différer de celles en vigueur dans votre juridiction.",
     "transferUs": "Si vous vous trouvez en dehors du Royaume-Uni et choisissez de nous fournir des informations, veuillez noter que nous transférons les données, y compris les Données personnelles, vers les États-Unis et les y traitons.",
     "transferConsent": "Votre consentement à la présente Politique de confidentialité, suivi de votre transmission de ces informations, vaut accord de votre part pour ce transfert.",
-    "transferSteps": "{{brand}} prendra toutes les mesures raisonnablement nécessaires pour garantir que vos données sont traitées de manière sécurisée et conformément à la présente Politique de confidentialité, et aucun transfert de vos Données personnelles n'aura lieu vers une organisation ou un pays à moins que des contrôles adéquats ne soient en place, notamment en ce qui concerne la sécurité de vos données et autres informations personnelles.",
+    "transferSteps": "{{brand}} prendra toutes les mesures raisonnablement nécessaires pour veiller à ce que vos données soient traitées de manière sécurisée et conformément à la présente Politique de confidentialité, et aucun transfert de vos Données personnelles n'aura lieu vers une organisation ou un pays à moins que des contrôles adéquats ne soient en place, notamment en ce qui concerne la sécurité de vos données et autres informations personnelles.",
     "disclosureHeading": "Divulgation des données",
     "legalHeading": "Exigences légales",
     "legalIntro": "{{brand}} peut divulguer vos Données personnelles en croyant de bonne foi qu'une telle action est nécessaire pour :",
@@ -663,7 +663,7 @@
     "legalSafety": "Protéger la sécurité personnelle des utilisateurs du Service ou du public",
     "legalLiability": "Se protéger contre toute responsabilité juridique",
     "securityHeading": "Sécurité des données",
-    "security": "La sécurité de vos données est importante pour nous, mais n'oubliez pas qu'aucune méthode de transmission sur Internet ni aucune méthode de stockage électronique n'est sûre à 100 % et que nous ne pouvons pas garantir leur sécurité absolue.",
+    "security": "La sécurité de vos données est importante pour nous, mais n'oubliez pas qu'aucune méthode de transmission sur Internet ni aucune méthode de stockage électronique ne peut être considérée comme sûre à 100 % et que nous ne pouvons pas garantir leur sécurité absolue.",
     "providersHeading": "Prestataires de services",
     "providers": "Nous pouvons faire appel à des sociétés et à des personnes tierces pour faciliter notre Service (« Prestataires de services »), fournir le Service en notre nom, réaliser des services liés au Service ou nous aider à analyser la manière dont notre Service est utilisé.",
     "providersAccess": "Ces tiers ont accès à vos Données personnelles uniquement pour effectuer ces tâches en notre nom et sont tenus de ne pas les divulguer ni les utiliser à d'autres fins.",
@@ -673,11 +673,11 @@
     "googleAnalytics": "Google Analytics est un service d'analyse web proposé par Google qui suit et rend compte du trafic des sites web. Google utilise les données collectées pour suivre et surveiller l'utilisation de notre Service. Ces données sont partagées avec d'autres services Google. Google peut utiliser les données collectées pour contextualiser et personnaliser les annonces de son propre réseau publicitaire.",
     "googlePrivacy": "Pour en savoir plus sur les pratiques de Google en matière de confidentialité, veuillez consulter la page web Règles de confidentialité et conditions d'utilisation de Google : <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Liens vers d'autres sites",
-    "links": "Notre Service peut contenir des liens vers d'autres sites qui ne sont pas exploités par nous. Si vous cliquez sur un lien tiers, vous serez redirigé vers le site de ce tiers. Nous vous conseillons vivement de consulter la Politique de confidentialité de chaque site que vous visitez.",
+    "links": "Notre Service peut contenir des liens vers d'autres sites non exploités par nos soins. Si vous cliquez sur un lien tiers, vous serez redirigé vers le site de ce tiers. Nous vous conseillons vivement de consulter la Politique de confidentialité de chaque site que vous visitez.",
     "linksControl": "Nous n'avons aucun contrôle sur le contenu, les politiques de confidentialité ou les pratiques des sites ou services tiers et n'assumons aucune responsabilité à cet égard.",
     "childrenHeading": "Confidentialité des enfants",
-    "children": "Notre Service ne s'adresse à aucune personne âgée de moins de 18 ans (« Enfants »).",
-    "childrenData": "Nous ne collectons pas sciemment d'informations personnelles identifiables auprès de personnes âgées de moins de 18 ans. Si vous êtes un parent ou un tuteur et que vous savez que vos Enfants nous ont fourni des Données personnelles, veuillez nous contacter. Si nous apprenons que nous avons collecté des Données personnelles auprès d'enfants sans vérification du consentement parental, nous prenons des mesures pour supprimer ces informations de nos serveurs.",
+    "children": "Notre Service ne s'adresse pas aux personnes âgées de moins de 18 ans (« Enfants »).",
+    "childrenData": "Nous ne collectons pas sciemment d'informations permettant d'identifier personnellement une personne de moins de 18 ans. Si vous êtes un parent ou un tuteur et que vous savez que vos Enfants nous ont fourni des Données personnelles, veuillez nous contacter. Si nous apprenons que nous avons collecté des Données personnelles auprès d'enfants sans vérification du consentement parental, nous prenons des mesures pour supprimer ces informations de nos serveurs.",
     "changesHeading": "Modifications de la présente Politique de confidentialité",
     "changes": "Nous pouvons mettre à jour notre Politique de confidentialité de temps à autre. Nous vous informerons de toute modification en publiant la nouvelle Politique de confidentialité sur cette page.",
     "changesNotice": "Nous vous en informerons par e-mail et/ou par un avis bien visible sur notre Service, avant que la modification ne prenne effet, et mettrons à jour la « date d'entrée en vigueur » en haut de la présente Politique de confidentialité.",
@@ -689,22 +689,22 @@
   "terms": {
     "heading": "Conditions d'utilisation de CB-Net",
     "termsHeading": "1. Conditions",
-    "terms": "En accédant au site web et aux services hébergés à l'adresse <a href=\"{{url}}\">{{url}}</a>, vous acceptez d'être lié par les présentes conditions d'utilisation, par toutes les lois et réglementations applicables, et reconnaissez être responsable du respect de toutes les lois locales applicables. Si vous n'acceptez pas l'une de ces conditions, il vous est interdit d'utiliser ce site ou d'y accéder. Les contenus de ce site web sont protégés par le droit d'auteur et le droit des marques applicables.",
+    "terms": "En accédant au site web et aux services hébergés à l'adresse <a href=\"{{url}}\">{{url}}</a>, vous acceptez d'être soumis aux présentes conditions d'utilisation et à toutes les lois et réglementations applicables, et acceptez d'être responsable du respect de toutes les lois locales applicables. Si vous n'acceptez pas l'une de ces conditions, il vous est interdit d'utiliser ce site ou d'y accéder. Les contenus de ce site web sont protégés par le droit d'auteur et le droit des marques applicables.",
     "licenseHeading": "2. Licence d'utilisation",
     "copyright": "Copyright 2019 CB-Net",
-    "license": "Distribué sous la licence Apache, version 2.0 (la « Licence ») ; vous ne pouvez utiliser ce fichier que conformément à la Licence. Vous pouvez obtenir une copie de la Licence à l'adresse :",
+    "license": "Sous la licence Apache, version 2.0 (la « Licence ») ; vous ne pouvez pas utiliser ce fichier sauf conformément à la Licence. Vous pouvez obtenir une copie de la Licence à l'adresse :",
     "licenseAsIs": "Sauf exigence de la loi applicable ou accord écrit, le logiciel distribué sous la Licence est distribué « EN L'ÉTAT », SANS GARANTIE NI CONDITION D'AUCUNE SORTE, expresse ou implicite. Consultez la Licence pour connaître les dispositions spécifiques régissant les autorisations et les limitations prévues par la Licence.",
-    "disclaimerHeading": "3. Exclusion de garantie",
-    "disclaimerAsIs": "Les contenus du site web de CB-Net sont fournis « en l'état ». CB-Net n'offre aucune garantie, expresse ou implicite, et décline et rejette par la présente toute autre garantie, y compris, sans s'y limiter, les garanties ou conditions implicites de qualité marchande, d'adéquation à un usage particulier ou d'absence de contrefaçon de la propriété intellectuelle ou d'autre violation de droits.",
-    "disclaimerAccuracy": "En outre, CB-Net ne garantit pas et ne fait aucune déclaration concernant l'exactitude, les résultats probables ou la fiabilité de l'utilisation des contenus de son site web, ni concernant ces contenus de toute autre manière, ni concernant les sites liés à ce site.",
+    "disclaimerHeading": "3. Avertissement",
+    "disclaimerAsIs": "Les contenus du site web de CB-Net sont fournis « en l'état ». CB-Net n'offre aucune garantie, expresse ou implicite, et exclut et rejette par la présente toutes les autres garanties, y compris, sans s'y limiter, les garanties ou conditions implicites de qualité marchande, d'adéquation à un usage particulier ou d'absence de contrefaçon de la propriété intellectuelle ou d'autre violation de droits.",
+    "disclaimerAccuracy": "En outre, CB-Net ne garantit pas et ne fait aucune déclaration concernant l'exactitude, les résultats probables ou la fiabilité de l'utilisation des contenus de son site web, ni concernant ces contenus par ailleurs ou les sites liés à ce site.",
     "limitationsHeading": "4. Limitations",
-    "limitations": "En aucun cas CB-Net ou ses fournisseurs ne pourront être tenus responsables de quelque dommage que ce soit (y compris, sans s'y limiter, les dommages liés à une perte de données ou de bénéfices, ou dus à une interruption d'activité) résultant de l'utilisation ou de l'impossibilité d'utiliser les contenus du site web de CB-Net, même si CB-Net ou un représentant autorisé de CB-Net a été informé oralement ou par écrit de la possibilité de tels dommages. Certaines juridictions n'autorisant pas les limitations des garanties implicites, ni les limitations de responsabilité pour les dommages indirects ou accessoires, ces limitations peuvent ne pas s'appliquer à vous.",
+    "limitations": "En aucun cas CB-Net ou ses fournisseurs ne pourront être tenus responsables de quelque dommage que ce soit (y compris, sans s'y limiter, les dommages liés à une perte de données ou de bénéfices, ou dus à une interruption d'activité) résultant de l'utilisation ou de l'impossibilité d'utiliser les contenus du site web de CB-Net, même si CB-Net ou un représentant autorisé de CB-Net a été informé oralement ou par écrit de la possibilité de tels dommages. Certaines juridictions n'autorisant pas les limitations des garanties implicites, ni les limitations de responsabilité pour les dommages consécutifs ou accessoires, ces limitations peuvent ne pas s'appliquer à vous.",
     "accuracyHeading": "5. Exactitude des contenus",
     "accuracy": "Les contenus figurant sur le site web de CB-Net peuvent comporter des erreurs techniques, typographiques ou photographiques. CB-Net ne garantit pas que les contenus de son site web sont exacts, complets ou à jour. CB-Net peut modifier les contenus de son site web à tout moment et sans préavis. Toutefois, CB-Net ne s'engage aucunement à mettre à jour ces contenus.",
     "linksHeading": "6. Liens",
-    "links": "CB-Net n'a pas examiné tous les sites liés à son site web et n'est pas responsable du contenu de ces sites liés. La présence d'un lien n'implique pas que CB-Net approuve le site concerné. L'utilisation de tout site web lié se fait aux risques et périls de l'utilisateur.",
+    "links": "CB-Net n'a pas examiné tous les sites liés à son site web et n'est pas responsable du contenu de ces sites liés. La présence d'un lien n'implique pas que CB-Net recommande le site concerné. L'utilisation de tout site web lié se fait aux risques et périls de l'utilisateur.",
     "modificationsHeading": "7. Modifications",
-    "modifications": "CB-Net peut réviser les présentes conditions d'utilisation de son site web à tout moment et sans préavis. En utilisant ce site web, vous acceptez d'être lié par la version alors en vigueur des présentes conditions d'utilisation.",
+    "modifications": "CB-Net peut réviser les présentes conditions d'utilisation de son site web à tout moment et sans préavis. En utilisant ce site web, vous acceptez d'être soumis à la version alors en vigueur des présentes conditions d'utilisation.",
     "lawHeading": "8. Droit applicable",
     "law": "Les présentes conditions générales sont régies et interprétées conformément aux lois du Royaume-Uni, et vous vous soumettez irrévocablement à la compétence exclusive des tribunaux de cet État ou de ce lieu."
   }

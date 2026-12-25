@@ -52,8 +52,8 @@
   },
   "home": {
     "welcome": "Velkommen til registreringssiden for {{brand}} – denne tjenesten fungerer med både Amazon Alexa og Google Assistant / Google Home.",
-    "availability": "Denne nettjenesten er tilgjengelig i 12 Amazon Alexa-markeder, og på engelsk og tysk for Google Home / Google Assistant (flere markeder kommer!), og lar deg raskt legge til talestyring i Node-RED-flytene dine.",
-    "outOfBand": "Tjenesten støtter statusoppdateringer «utenfra» (fra fysisk eller annen automatisert bruk av enheten), og viser enhetsstatus i sanntid i appene til smartassistentene.",
+    "availability": "Denne nettjenesten er tilgjengelig i 12 Amazon Alexa-markeder og på engelsk og tysk for Google Home / Google Assistant (flere markeder kommer!), og gjør det mulig å raskt legge til talestyring i Node-RED-flytene dine.",
+    "outOfBand": "Tjenesten støtter statusoppdateringer «utenom den vanlige styringsbanen» (fra fysisk eller annen automatisert samhandling med enheter), samtidig som den viser enhetsstatus i sanntid i appene til smartassistentene.",
     "support": "Du kan støtte de løpende kostnadene til utvikling og drift av denne tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
     "donate": "Doner med PayPal",
     "screenshotAlt": "Sammensatte skjermbilder fra Alexa- og Google Home-appene",
@@ -135,13 +135,13 @@
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Angi volum til #, øk/reduser volum, demp, slå på lyd",
+        "controls": "Still inn volumet til #, øk/reduser volumet, demp, opphev demping",
         "usage": "Forsterker, AV-receiver, enhver enhet som kan settes til et bestemt volum",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
-        "controls": "Øk/reduser volum, demp, slå på lyd",
-        "usage": "Enhet som ikke kan settes til et bestemt volum, bare økes/reduseres og dempes",
+        "controls": "Øk/reduser volum, demp, opphev demping",
+        "usage": "Enhet der volumet ikke kan stilles inn på et bestemt nivå, men bare økes eller reduseres, og der lyden kan dempes",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -154,8 +154,8 @@
         "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
       }
     },
-    "footnote": "*Se marked-/regionsspesifikke begrensninger over tabellen.",
-    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg / skaperne av denne tjenesten og nettstedet er ikke ansvarlige for eventuelle problemer som oppstår ved bruken av den, inkludert tap av eller skade på utstyr, eiendom, personskade eller tap av liv. Du bruker denne tjenesten på egen risiko."
+    "footnote": "*Se begrensninger for bestemte markeder og regioner over tabellen.",
+    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg og skaperne av denne tjenesten og dette nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap av eller skade på utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko."
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkekontroll",
@@ -184,11 +184,11 @@
     "stuck": "Står du fortsatt fast? Les <a href=\"{{docs}}\">dokumentasjonen</a>, eller still spørsmål, meld feil og foreslå funksjoner i <a href=\"{{issues}}\">GitHub-repositoriet for dette prosjektet</a>.",
     "slack": "Det finnes også en ny <a href=\"{{url}}\">Slack-kanal</a> der du kan delta i diskusjonen!",
     "disclaimerHeading": "Ansvarsfraskrivelse",
-    "disclaimer": "Jeg / skaperne av og bidragsyterne til denne tjenesten og/eller nettstedet er ikke ansvarlige for eventuelle problemer som oppstår ved bruken av den, inkludert tap eller skade knyttet til utstyr, eiendom, personskade eller tap av liv. Du bruker denne tjenesten på egen risiko.",
+    "disclaimer": "Jeg, skaperne og bidragsyterne til denne tjenesten og/eller nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko.",
     "privacyHeading": "Personvernerklæring",
     "privacyLink": "Klikk for å se <a href=\"/privacy\">personvernerklæringen</a> for denne tjenesten.",
-    "privacySummary": "I praksis lagres det begrensede personopplysninger, nemlig e-postadressen din, brukernavnet ditt, bostedslandet ditt og informasjonen du legger inn for enhetene du vil styre. IP-adresser lagres også i logger for omvendt proxy og i Google Analytics for å hjelpe til med feilsøking av problemer med tjenesten.",
-    "cookiesSummary": "Informasjonskapsler brukes til å opprettholde nettleserøkter og spore tjenestens ytelse via Google Analytics-plattformene. Disse dataene gjør det mulig å forbedre og videreutvikle tjenesten for å løse ytelsesproblemer."
+    "privacySummary": "I praksis lagres begrensede personopplysninger, nemlig e-postadressen din, brukernavnet ditt, bostedslandet ditt og informasjonen du legger inn for enhetene du vil styre. IP-adresser lagres også i logger for omvendt proxy og i Google Analytics for å hjelpe til med feilsøking av problemer med tjenesten.",
+    "cookiesSummary": "Informasjonskapsler brukes til å opprettholde nettleserøkter og spore tjenestens ytelse via Google Analytics-plattformene. Disse opplysningene gjør det mulig å forbedre og videreutvikle tjenesten i fremtiden for å håndtere ytelsesproblemer."
   },
   "login": {
     "heading": "Logg på",
@@ -197,7 +197,7 @@
     "submit": "Logg på",
     "lostPassword": "Glemt passordet?",
     "resendVerification": "Send bekreftelses-e-posten på nytt",
-    "register": "Registrere en konto?",
+    "register": "Vil du registrere en konto?",
     "viewTerms": "Se vilkår for bruk",
     "viewPrivacy": "Se personvernerklæringen"
   },
@@ -213,10 +213,10 @@
     "notPossible": "Autentisering er ikke mulig. Ingen salt-verdi er lagret"
   },
   "register": {
-    "heading": "Registrer en konto",
+    "heading": "Registrer deg",
     "username": "Brukernavn",
-    "usernameTitle": "a–z, 0–9 og 5–15 tegn.",
-    "usernameHelp": "Må være små bokstaver, 5–15 tegn med a–z og 0–9.",
+    "usernameTitle": "Bruk tegnene a–z og 0–9. Brukernavnet må være 5–15 tegn.",
+    "usernameHelp": "Bare små bokstaver fra a–z og sifre fra 0–9, 5–15 tegn.",
     "email": "E-post",
     "emailTitle": "E-postadresse.",
     "emailHelp": "Du må bekrefte e-postadressen din.",
@@ -224,7 +224,7 @@
     "countryHelp": "Må samsvare med landet til Amazon-kontoen du bruker med Alexa/Echo-enheter.",
     "password": "Passord",
     "passwordTitle": "Må inneholde store og små bokstaver, tall/spesialtegn og minst 12 tegn",
-    "passwordHelp": "Minst 12 tegn, må inneholde store og små bokstaver og tall/symboler.",
+    "passwordHelp": "Minst 12 tegn. Må inneholde store og små bokstaver samt tall eller symboler.",
     "submit": "Registrer deg"
   },
   "verify": {
@@ -324,7 +324,7 @@
       "THERMOSTAT": "Termostat/varmepumpe",
       "OTHER": "Avansert/annet"
     },
-    "advancedTip": "«Ekspertmodus»: definer din egen tilpassede enhet. ! Resultatene kan variere !",
+    "advancedTip": "«Ekspertmodus»: Definer din egen enhet. Resultatene kan variere.",
     "caps": {
       "BrightnessController": {
         "label": "Lysstyrke",
@@ -372,7 +372,7 @@
       },
       "RangeController": {
         "label": "Område",
-        "tip": "Persienner 1–100 med forhåndsvalgene Åpne og Lukk, andre enheter 1 -> 10 med forhåndsvalgene Lav, Middels og Høy"
+        "tip": "Persienner: 1–100 med forhåndsvalgene Åpne og Lukk. Andre enheter: 1–10 med forhåndsvalgene Lav, Middels og Høy"
       },
       "SceneController": {
         "label": "Scene",
@@ -380,11 +380,11 @@
       },
       "Speaker": {
         "label": "Høyttaler",
-        "tip": "«Smart» høyttaler: angi volum til en bestemt verdi, øk, reduser, demp og slå på lyd"
+        "tip": "Høyttaler med volumstyring: angi volum til en bestemt verdi, øk, reduser, demp og opphev demping"
       },
       "StepSpeaker": {
         "label": "Høyttaler (enkel)",
-        "tip": "«Dum» høyttaler: øk, reduser volum, demp og slå på lyd"
+        "tip": "«Enkel» høyttaler: øk eller reduser volumet, demp og opphev demping"
       },
       "TemperatureSensor": {
         "label": "Temperatursensor",
@@ -392,7 +392,7 @@
       },
       "ThermostatController": {
         "label": "Termostat",
-        "tip": "Angi temperatur, øk, reduser, sett modus til varme eller kjøling"
+        "tip": "Angi temperatur, øk, reduser, velg varme- eller kjølemodus"
       }
     },
     "thermostatModes": "Termostatmoduser",
@@ -427,7 +427,7 @@
     "needsReview": "Må gjennomgås",
     "reviewLead": "Denne enheten ble lagret før disse kontrollene ble lagt til. Du kan lagre andre endringer nå og rette opp dette når det passer deg.",
     "needsReviewItem": "Må gjennomgås: {{message}}",
-    "fixToSave_one": "Rett opp {{count}} problem som står over, for å lagre.",
+    "fixToSave_one": "Rett opp problemet som står over, for å lagre.",
     "fixToSave_other": "Rett opp de {{count}} problemene som står over, for å lagre.",
     "saveFailed": "Enheten kunne ikke lagres. Prøv igjen.",
     "confirmDeleteDevice": "Er du sikker på at du vil slette denne enheten?",
@@ -468,7 +468,7 @@
       "heatOrCool": "En termostat trenger modusen VARME eller KJØLING (Alexa krever én av dem)."
     },
     "temperatureRange": {
-      "invalid": "Angi en minimumstemperatur som er lavere enn maksimum."
+      "invalid": "Angi en minimumstemperatur som er lavere enn maksimumstemperaturen."
     },
     "colorTemperatureRange": {
       "invalid": "Angi et fargetemperaturområde i hele kelvin, fra {{min}} til {{max}}, med minimum lavere enn maksimum."
@@ -482,7 +482,7 @@
       "characters": "Hvis Alexa har problemer med navnet, kan du gi enheten nytt navn, bruke det nye navnet med Alexa og oppdatere eventuelle rutiner."
     },
     "thermostatModes": {
-      "heatOrCool": "Inntil da får Alexa beskjed om at denne termostaten har Varme."
+      "heatOrCool": "Inntil da får Alexa beskjed om at denne termostaten har modusen Varme."
     },
     "temperatureScale": {
       "required": "Inntil da får Alexa og Google beskjed om Celsius."
@@ -509,10 +509,10 @@
   "linking": {
     "heading": "Koble til {{client}}",
     "needTo": "For å bruke denne tjenesten må du:",
-    "stepAccount": "Opprette en <a href=\"/new-user\">konto</a>.",
-    "stepDevices": "Definere én eller flere <a href=\"/devices\">enheter</a>.",
-    "stepNodes": "<a href=\"#install-node-red-nodes\">Installere de tilhørende <span translate=\"no\">Node-RED</span>-nodene.</a>",
-    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Sette opp <span translate=\"no\">Node-RED</span>-flyter</a> med enhetene dine.",
+    "stepAccount": "Opprett en <a href=\"/new-user\">konto</a>.",
+    "stepDevices": "Legg til én eller flere <a href=\"/devices\">enheter</a>.",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Installer de tilhørende <span translate=\"no\">Node-RED</span>-nodene.</a>",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Konfigurer <span translate=\"no\">Node-RED</span>-flyter</a> med enhetene dine.",
     "authorise": "Klikk på <em>Godkjenn</em> for å gi {{client}} tillatelse til å styre enhetene dine.",
     "signInWith": "Logg på med <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-kontoen din.",
     "permission": "Ved å koble til kontoen din gir du {{client}} tillatelse til å styre enhetene dine.",
@@ -522,7 +522,7 @@
     "usernameHelp": "Merk at brukernavnet skiller mellom store og små bokstaver.",
     "password": "Passord",
     "submit": "Godkjenn",
-    "signInFailed": "E-postadressen eller passordet var feil. Prøv igjen."
+    "signInFailed": "Brukernavnet eller passordet var feil. Prøv igjen."
   },
   "errors": {
     "code": "Feil {{status}}",
@@ -576,8 +576,8 @@
     "resetError": "Feil ved oppretting av kode/e-post for glemt passord",
     "renderFailed": "Kunne ikke vise siden!",
     "uniqueNames": "Sørg for at enhetene dine har unike navn!",
-    "maxDevices": "Du kan ha opptil {{max}} enheter, som er det meste Alexa tillater for én konto.",
-    "lockPin": "Som Google Home-bruker må du angi en PIN-kode på låsen din!",
+    "maxDevices": "Du kan ha opptil {{max}} enheter, som er det maksimale antallet Alexa tillater for én konto.",
+    "lockPin": "Som Google Home-bruker må du angi en PIN-kode for låsen din!",
     "createFailed": "Kunne ikke opprette enheten!",
     "selectCountry": "Velg et land!",
     "accountNotFound": "Fant ikke kontoen!",
@@ -618,21 +618,21 @@
     "effective": "Gjelder fra: {{date}}",
     "operator": "{{brand}} («CB-NET», «oss», «vi» eller «vår») driver nettstedet https://{{fqdn}} («Tjenesten»).",
     "informs": "Denne siden informerer deg om våre retningslinjer for innsamling, bruk og utlevering av personopplysninger når du bruker Tjenesten vår, og om valgene du har knyttet til disse opplysningene. Personvernerklæringen vår for {{brand}} administreres via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
-    "agreement": "Vi bruker opplysningene dine til å levere og forbedre Tjenesten. Ved å bruke Tjenesten samtykker du i innsamling og bruk av informasjon i samsvar med denne erklæringen. Med mindre noe annet er definert i denne personvernerklæringen, har begrepene som brukes i denne personvernerklæringen samme betydning som i våre vilkår og betingelser, som er tilgjengelige på https://{{fqdn}}/",
+    "agreement": "Vi bruker opplysningene dine til å levere og forbedre Tjenesten. Ved å bruke Tjenesten godtar du innsamling og bruk av informasjon i samsvar med denne erklæringen. Med mindre noe annet er definert i denne personvernerklæringen, har begrepene som brukes i denne personvernerklæringen samme betydning som i våre vilkår og betingelser, som er tilgjengelige på https://{{fqdn}}/",
     "collectionHeading": "Innsamling og bruk av informasjon",
     "collection": "Vi samler inn flere ulike typer informasjon for ulike formål for å levere og forbedre Tjenesten vår for deg.",
     "typesHeading": "Typer opplysninger som samles inn",
     "personalHeading": "Personopplysninger",
-    "personal": "Når du bruker Tjenesten vår, kan vi be deg om å gi oss visse personlig identifiserbare opplysninger som kan brukes til å kontakte eller identifisere deg («Personopplysninger»). Personlig identifiserbare opplysninger kan omfatte, men er ikke begrenset til:",
+    "personal": "Når du bruker Tjenesten vår, kan vi be deg om å gi oss visse personidentifiserende opplysninger som kan brukes til å kontakte eller identifisere deg («Personopplysninger»). Slike opplysninger kan omfatte, men er ikke begrenset til:",
     "personalEmail": "E-postadresse",
     "personalCountry": "Bostedsland",
-    "personalCookies": "Informasjonskapsler og Bruksdata",
+    "personalCookies": "Informasjonskapsler og bruksdata",
     "usageHeading": "Bruksdata",
-    "usage": "Vi kan også samle inn informasjon om hvordan Tjenesten åpnes og brukes («Bruksdata»). Disse Bruksdataene kan omfatte informasjon som datamaskinens Internet Protocol-adresse (f.eks. IP-adresse), nettlesertype, nettleserversjon, sidene på Tjenesten vår som du besøker, klokkeslett og dato for besøket, tiden du bruker på disse sidene, unike enhetsidentifikatorer og andre diagnostiske data.",
+    "usage": "Vi kan også samle inn informasjon om hvordan Tjenesten åpnes og brukes («Bruksdata»). Disse bruksdataene kan omfatte informasjon som datamaskinens Internet Protocol-adresse (f.eks. IP-adresse), nettlesertype, nettleserversjon, sidene på Tjenesten vår som du besøker, klokkeslett og dato for besøket, tiden du bruker på disse sidene, unike enhetsidentifikatorer og andre diagnostiske data.",
     "lastUsed": "For hver konto registrerer vi også dagen (bare datoen, ikke klokkeslettet) da kontoen sist ble brukt fra hver av disse: Alexa, Google, Node-RED og en pålogging på dette nettstedet. Hver ny dag erstatter den forrige; ingen historikk, IP-adresse eller opplysninger om nettleser eller enhet lagres sammen med den. Vi bruker dette til å finne kontoer som ikke lenger er i bruk.",
     "trackingHeading": "Sporing og informasjonskapsler",
     "tracking": "Vi bruker informasjonskapsler og lignende sporingsteknologier til å spore aktiviteten på Tjenesten vår og lagre visse opplysninger.",
-    "cookiesAre": "Informasjonskapsler er filer med en liten mengde data som kan inneholde en anonym unik identifikator. Informasjonskapsler sendes til nettleseren din fra et nettsted og lagres på enheten din. Andre sporingsteknologier som også brukes, er beacons, tagger og skript for å samle inn og spore informasjon og for å forbedre og analysere Tjenesten vår.",
+    "cookiesAre": "Informasjonskapsler er filer med en liten mengde data som kan inneholde en anonym, unik identifikator. Informasjonskapsler sendes til nettleseren din fra et nettsted og lagres på enheten din. Andre sporingsteknologier som brukes, er sporingspiksler, tagger og skript for å samle inn og spore informasjon og for å forbedre og analysere Tjenesten vår.",
     "refuse": "Du kan stille inn nettleseren din til å avvise alle informasjonskapsler eller til å varsle når en informasjonskapsel sendes. Hvis du ikke godtar informasjonskapsler, kan det imidlertid hende at du ikke kan bruke enkelte deler av Tjenesten vår.",
     "examples": "Eksempler på informasjonskapsler vi bruker:",
     "sessionCookies": "<strong>Øktkapsler.</strong> Vi bruker øktkapsler til å drive Tjenesten vår.",
@@ -648,15 +648,15 @@
     "useMonitor": "For å overvåke bruken av Tjenesten",
     "useIssues": "For å oppdage, forhindre og håndtere tekniske problemer",
     "transferHeading": "Overføring av opplysninger",
-    "transfer": "Informasjonen din, inkludert Personopplysninger, kan overføres til – og oppbevares på – datamaskiner som befinner seg utenfor din delstat, provins, ditt land eller annen offentlig jurisdiksjon, der personvernlovgivningen kan være annerledes enn i din jurisdiksjon.",
+    "transfer": "Informasjonen din, inkludert Personopplysninger, kan overføres til – og oppbevares på – datamaskiner som befinner seg utenfor delstaten, provinsen, landet eller en annen offentlig jurisdiksjon, der personvernlovgivningen kan være annerledes enn lovgivningen i jurisdiksjonen din.",
     "transferUs": "Hvis du befinner deg utenfor Storbritannia og velger å gi oss informasjon, gjør vi oppmerksom på at vi overfører opplysningene, inkludert Personopplysninger, til USA og behandler dem der.",
-    "transferConsent": "Ditt samtykke til denne personvernerklæringen, etterfulgt av at du sender inn slik informasjon, utgjør din godkjenning av denne overføringen.",
-    "transferSteps": "{{brand}} vil ta alle rimelig nødvendige skritt for å sikre at opplysningene dine behandles sikkert og i samsvar med denne personvernerklæringen, og ingen overføring av Personopplysningene dine vil finne sted til en organisasjon eller et land med mindre det er tilstrekkelige kontroller på plass, inkludert sikkerheten til opplysningene dine og andre personopplysninger.",
+    "transferConsent": "Ditt samtykke til denne personvernerklæringen, etterfulgt av at du sender inn slik informasjon, utgjør din avtale om denne overføringen.",
+    "transferSteps": "{{brand}} vil ta alle rimelig nødvendige skritt for å sikre at opplysningene dine behandles sikkert og i samsvar med denne personvernerklæringen, og at ingen overføring av Personopplysningene dine finner sted til en organisasjon eller et land med mindre det finnes tilstrekkelige kontrolltiltak, herunder for sikkerheten til opplysningene dine og andre personopplysninger.",
     "disclosureHeading": "Utlevering av opplysninger",
     "legalHeading": "Juridiske krav",
-    "legalIntro": "{{brand}} kan utlevere Personopplysningene dine i god tro om at slik handling er nødvendig:",
+    "legalIntro": "{{brand}} kan utlevere Personopplysningene dine i god tro om at slik handling er nødvendig for å:",
     "legalComply": "For å oppfylle en rettslig forpliktelse",
-    "legalProtect": "For å beskytte og forsvare rettighetene eller eiendommen til {{brand}}",
+    "legalProtect": "For å beskytte og forsvare rettighetene eller eiendelene til {{brand}}",
     "legalPrevent": "For å forhindre eller undersøke mulige urettmessige forhold i forbindelse med Tjenesten",
     "legalSafety": "For å beskytte den personlige sikkerheten til brukere av Tjenesten eller allmennheten",
     "legalLiability": "For å beskytte mot rettslig ansvar",
@@ -666,16 +666,16 @@
     "providers": "Vi kan benytte tredjepartsselskaper og enkeltpersoner til å tilrettelegge Tjenesten vår («Tjenesteleverandører»), til å levere Tjenesten på våre vegne, til å utføre tjenester knyttet til Tjenesten eller til å hjelpe oss med å analysere hvordan Tjenesten vår brukes.",
     "providersAccess": "Disse tredjepartene har tilgang til Personopplysningene dine bare for å utføre disse oppgavene på våre vegne, og er forpliktet til ikke å utlevere eller bruke dem til noe annet formål.",
     "analyticsHeading": "Analyse",
-    "analytics": "Vi kan bruke Tjenesteleverandører fra tredjeparter til å overvåke og analysere bruken av Tjenesten vår.",
+    "analytics": "Vi kan bruke tredjepartsleverandører av tjenester til å overvåke og analysere bruken av Tjenesten vår.",
     "googleAnalyticsName": "Google Analytics",
     "googleAnalytics": "Google Analytics er en nettanalysetjeneste levert av Google som sporer og rapporterer trafikk på nettsteder. Google bruker de innsamlede dataene til å spore og overvåke bruken av Tjenesten vår. Disse dataene deles med andre Google-tjenester. Google kan bruke de innsamlede dataene til å kontekstualisere og tilpasse annonsene i sitt eget annonsenettverk.",
-    "googlePrivacy": "Du finner mer informasjon om Googles personvernpraksis på nettsiden Googles personvern og vilkår: <a href=\"{{url}}\">{{url}}</a>",
+    "googlePrivacy": "Du finner mer informasjon om Googles personvernpraksis på Googles nettside «Privacy & Terms»: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Lenker til andre nettsteder",
     "links": "Tjenesten vår kan inneholde lenker til andre nettsteder som ikke drives av oss. Hvis du klikker på en lenke fra en tredjepart, blir du sendt til den tredjepartens nettsted. Vi anbefaler på det sterkeste at du leser personvernerklæringen til hvert nettsted du besøker.",
-    "linksControl": "Vi har ingen kontroll over og påtar oss intet ansvar for innholdet, personvernerklæringene eller praksisen til nettsteder eller tjenester fra tredjeparter.",
+    "linksControl": "Vi har ingen kontroll over og tar ikke ansvar for innholdet, personvernerklæringene eller praksisen til nettsteder eller tjenester fra tredjeparter.",
     "childrenHeading": "Barns personvern",
     "children": "Tjenesten vår retter seg ikke mot noen under 18 år («Barn»).",
-    "childrenData": "Vi samler ikke bevisst inn personlig identifiserbare opplysninger fra noen under 18 år. Hvis du er forelder eller verge og er klar over at Barnet ditt har gitt oss Personopplysninger, ber vi deg kontakte oss. Hvis vi blir klar over at vi har samlet inn Personopplysninger fra barn uten bekreftelse av foreldresamtykke, tar vi skritt for å fjerne denne informasjonen fra serverne våre.",
+    "childrenData": "Vi samler ikke bevisst inn opplysninger som kan identifisere personer under 18 år. Hvis du er forelder eller verge og vet at Barnet ditt har gitt oss Personopplysninger, ber vi deg kontakte oss. Hvis vi blir klar over at vi har samlet inn Personopplysninger fra barn uten verifisering av foreldresamtykke, iverksetter vi tiltak for å fjerne disse opplysningene fra serverne våre.",
     "changesHeading": "Endringer i denne personvernerklæringen",
     "changes": "Vi kan oppdatere personvernerklæringen vår fra tid til annen. Vi varsler deg om eventuelle endringer ved å publisere den nye personvernerklæringen på denne siden.",
     "changesNotice": "Vi gir deg beskjed via e-post og/eller et tydelig varsel på Tjenesten vår før endringen trer i kraft, og oppdaterer «datoen den gjelder fra» øverst i denne personvernerklæringen.",
@@ -687,23 +687,23 @@
   "terms": {
     "heading": "Vilkår for bruk for CB-Net",
     "termsHeading": "1. Vilkår",
-    "terms": "Ved å bruke nettstedet og tjenestene på <a href=\"{{url}}\">{{url}}</a> godtar du å være bundet av disse vilkårene for bruk og alle gjeldende lover og forskrifter, og du godtar at du er ansvarlig for å overholde eventuelle gjeldende lokale lover. Hvis du ikke godtar noen av disse vilkårene, er det forbudt for deg å bruke eller få tilgang til dette nettstedet. Materialet på dette nettstedet er beskyttet av gjeldende lovgivning om opphavsrett og varemerker.",
+    "terms": "Ved å få tilgang til nettstedet og tjenestene på <a href=\"{{url}}\">{{url}}</a> godtar du å være bundet av disse vilkårene for bruk og alle gjeldende lover og forskrifter, og du godtar at du er ansvarlig for å overholde eventuelle gjeldende lokale lover. Hvis du ikke godtar noen av disse vilkårene, har du ikke lov til å bruke dette nettstedet eller få tilgang til det. Materialet på dette nettstedet er beskyttet av gjeldende lovgivning om opphavsrett og varemerker.",
     "licenseHeading": "2. Brukslisens",
     "copyright": "Copyright 2019 CB-Net",
-    "license": "Lisensiert under Apache License, Version 2.0 («Lisensen»); du kan ikke bruke denne filen unntatt i samsvar med Lisensen. Du kan få en kopi av Lisensen på:",
-    "licenseAsIs": "Med mindre det kreves av gjeldende lov eller er avtalt skriftlig, distribueres programvare som distribueres under Lisensen «SOM DEN ER», UTEN GARANTIER ELLER BETINGELSER AV NOE SLAG, verken uttrykkelige eller underforståtte. Se Lisensen for de spesifikke bestemmelsene om tillatelser og begrensninger under Lisensen.",
+    "license": "Lisensiert under Apache License, Version 2.0 («Lisensen»); du kan ikke bruke denne filen uten å overholde Lisensen. Du kan få en kopi av Lisensen på:",
+    "licenseAsIs": "Med mindre det kreves av gjeldende lov eller er avtalt skriftlig, distribueres programvare under Lisensen «SOM DEN ER», UTEN GARANTIER ELLER BETINGELSER AV NOE SLAG, verken uttrykkelige eller underforståtte. Se Lisensen for den konkrete ordlyden om tillatelser og begrensninger under Lisensen.",
     "disclaimerHeading": "3. Ansvarsfraskrivelse",
-    "disclaimerAsIs": "Materialet på CB-Nets nettsted leveres «som det er». CB-Net gir ingen garantier, verken uttrykkelige eller underforståtte, og fraskriver seg og avviser herved alle andre garantier, inkludert, uten begrensning, underforståtte garantier eller betingelser om salgbarhet, egnethet for et bestemt formål eller at immaterielle rettigheter ikke krenkes, eller andre rettighetskrenkelser.",
+    "disclaimerAsIs": "Materialet på CB-Nets nettsted leveres «som det er». CB-Net gir ingen garantier, verken uttrykkelige eller underforståtte, og fraskriver seg alle andre garantier, inkludert, uten begrensning, underforståtte garantier eller betingelser om salgbarhet, egnethet for et bestemt formål, ikke-krenkelse av immaterielle rettigheter eller andre rettighetskrenkelser.",
     "disclaimerAccuracy": "Videre garanterer ikke CB-Net og gir ingen erklæringer om nøyaktigheten, de sannsynlige resultatene eller påliteligheten ved bruk av materialet på nettstedet sitt, eller som på annen måte gjelder slikt materiale eller nettsteder som er lenket til fra dette nettstedet.",
     "limitationsHeading": "4. Begrensninger",
-    "limitations": "Under ingen omstendigheter skal CB-Net eller dets leverandører være ansvarlige for noen skader (inkludert, uten begrensning, skader for tap av data eller fortjeneste, eller som følge av driftsavbrudd) som oppstår som følge av bruk av eller manglende evne til å bruke materialet på CB-Nets nettsted, selv om CB-Net eller en autorisert representant for CB-Net har blitt varslet muntlig eller skriftlig om muligheten for slik skade. Fordi enkelte jurisdiksjoner ikke tillater begrensninger av underforståtte garantier, eller ansvarsbegrensninger for følgeskader eller tilfeldige skader, kan det hende at disse begrensningene ikke gjelder for deg.",
-    "accuracyHeading": "5. Nøyaktighet av materialet",
+    "limitations": "Under ingen omstendigheter skal CB-Net eller dets leverandører være ansvarlige for skader (inkludert, uten begrensning, skader som skyldes tap av data eller fortjeneste eller driftsavbrudd) som oppstår som følge av bruk av eller manglende evne til å bruke materialet på CB-Nets nettsted, selv om CB-Net eller en autorisert representant for CB-Net har blitt varslet muntlig eller skriftlig om muligheten for slik skade. Fordi enkelte jurisdiksjoner ikke tillater begrensninger av underforståtte garantier eller ansvarsbegrensninger for følgeskader eller tilfeldige skader, kan det hende at disse begrensningene ikke gjelder for deg.",
+    "accuracyHeading": "5. Materialets nøyaktighet",
     "accuracy": "Materialet som vises på CB-Nets nettsted, kan inneholde tekniske, typografiske eller fotografiske feil. CB-Net garanterer ikke at noe av materialet på nettstedet er nøyaktig, fullstendig eller oppdatert. CB-Net kan når som helst endre materialet på nettstedet uten varsel. CB-Net forplikter seg imidlertid ikke til å oppdatere materialet.",
     "linksHeading": "6. Lenker",
-    "links": "CB-Net har ikke gjennomgått alle nettstedene som det lenkes til fra nettstedet, og er ikke ansvarlig for innholdet på noe slikt lenket nettsted. At en lenke er tatt med, innebærer ikke at CB-Net går god for nettstedet. Bruk av et slikt lenket nettsted skjer på brukerens egen risiko.",
+    "links": "CB-Net har ikke gjennomgått alle nettstedene som det lenkes til fra nettstedet, og er ikke ansvarlig for innholdet på noe slikt lenket nettsted. Inkludering av en lenke innebærer ikke at CB-Net går god for nettstedet. Bruk av et slikt lenket nettsted skjer på brukerens egen risiko.",
     "modificationsHeading": "7. Endringer",
     "modifications": "CB-Net kan når som helst revidere disse vilkårene for bruk av nettstedet uten varsel. Ved å bruke dette nettstedet godtar du å være bundet av den til enhver tid gjeldende versjonen av disse vilkårene for bruk.",
     "lawHeading": "8. Lovvalg",
-    "law": "Disse vilkårene og betingelsene reguleres av og tolkes i samsvar med lovene i Storbritannia, og du underkaster deg ugjenkallelig den eksklusive jurisdiksjonen til domstolene i den staten eller på det stedet."
+    "law": "Disse vilkårene og betingelsene reguleres av og tolkes i samsvar med Storbritannias lover, og du underkaster deg ugjenkallelig den eksklusive jurisdiksjonen til domstolene i den staten eller på det stedet."
   }
 }

@@ -52,14 +52,14 @@
   },
   "home": {
     "welcome": "Välkommen till registreringssidan för {{brand}} – tjänsten fungerar med både Amazon Alexa och Google Assistant/Google Home.",
-    "availability": "Tjänsten finns på 12 Amazon Alexa-marknader och på engelska och tyska för Google Home/Google Assistant (fler marknader är på väg!), och med den kan du snabbt styra dina Node-RED-flöden med rösten.",
-    "outOfBand": "Tjänsten stöder statusuppdateringar ”utanför bandet” (från fysisk eller annan automatiserad interaktion med enheterna) och visar samtidigt enheternas status i realtid i de smarta assistenternas appar.",
+    "availability": "Tjänsten finns på 12 Amazon Alexa-marknader och på engelska och tyska för Google Home/Google Assistant (fler marknader kommer att tillkomma!), och med den kan du snabbt styra dina Node-RED-flöden med rösten.",
+    "outOfBand": "Tjänsten stöder separata statusuppdateringar (från fysisk eller annan automatiserad interaktion med enheter) och visar samtidigt enheternas status i realtid i appar för smarta assistenter.",
     "support": "Du kan bidra till kostnaderna för vidareutveckling och drift av tjänsten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">programmet GitHub Sponsors.</a>",
     "donate": "Donera med PayPal",
     "screenshotAlt": "Sammansatta skärmbilder från apparna Alexa och Google Home",
     "capabilitiesHeading": "Funktioner",
     "capabilitiesIntro": "{{brand}} stöder en rad funktioner, som beskrivs i tabellen nedan. Observera att vissa funktioner är regionsspecifika. Mer information (gäller Alexa) finns i <a href=\"{{url}}\">Lista över funktionsgränssnitt och språk som stöds.</a> Aktuella regionala begränsningar som påverkar tjänsten:",
-    "lockLimit": "<strong>Låsstyrning:</strong> inte tillgängligt för användare i Italien och Mexiko",
+    "lockLimit": "<strong>Låsstyrning:</strong> inte tillgänglig för användare i Italien och Mexiko",
     "colAlexa": "Alexa-gränssnitt",
     "colGoogle": "Google-trait",
     "colControls": "Kontroller som stöds",
@@ -75,7 +75,7 @@
     "rows": {
       "brightness": {
         "controls": "0–100 %, öka, minska",
-        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "usage": "Smart lampa/glödlampa med MQTT",
         "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
       },
       "channel": {
@@ -85,12 +85,12 @@
       },
       "color": {
         "controls": "Röd, grön, blå osv.",
-        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "usage": "Smart lampa/glödlampa med MQTT",
         "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
         "controls": "Varm, varmvit, glödlampa, mjukvit, vit, dagsljus, dagsljusvit, kall, kallvit",
-        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "usage": "Smart lampa/glödlampa med MQTT",
         "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
       },
       "contact": {
@@ -135,13 +135,13 @@
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Ställ in volymen på #, höj/sänk volymen, ljud av, ljud på",
+        "controls": "Ställ in volymen på #, höj/sänk volymen, ljud av, slå på ljudet",
         "usage": "Förstärkare, AVR, alla enheter som kan ställas in på en viss volym",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
       "stepSpeaker": {
-        "controls": "Höj/sänk volymen, ljud av, ljud på",
-        "usage": "Enhet som inte kan ställas in på en viss volym, bara höjas/sänkas och tystas",
+        "controls": "Höj/sänk volymen, ljud av, slå på ljudet",
+        "usage": "Enhet där volymen inte kan ställas in på en viss nivå, utan bara höjas och sänkas samt stängas av och sättas på.",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -149,13 +149,13 @@
       },
       "thermostat": {
         "name": "Termostatstyrning (ett börvärde)",
-        "controls": "Auto, Eco, värme, kyla, specifik temperatur",
-        "usage": "Valfri termostatslutpunkt i Node-RED",
+        "controls": "Auto, Eco, Värme, Kyla, specifik temperatur",
+        "usage": "Valfri termostatenhet i Node-RED",
         "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
       }
     },
     "footnote": "*Se marknads- och regionsspecifika begränsningar ovanför tabellen.",
-    "disclaimer": "<b>Ansvarsfriskrivning</b>: Jag/skaparna av den här tjänsten och webbplatsen ansvarar inte för några problem som uppstår till följd av användningen av den, inklusive förlorad eller skadad utrustning, egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk."
+    "disclaimer": "<b>Ansvarsfriskrivning</b>: Jag/skaparna av den här tjänsten och webbplatsen ansvarar inte för några problem som uppstår till följd av att tjänsten används, inklusive förlust av eller skada på utrustning eller egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk."
   },
   "interfaces": {
     "BrightnessController": "Styrning av ljusstyrka",
@@ -184,11 +184,11 @@
     "stuck": "Kommer du fortfarande inte vidare? Läs <a href=\"{{docs}}\">dokumentationen</a>, eller ställ frågor, rapportera buggar och föreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repo</a>.",
     "slack": "Det finns också en ny <a href=\"{{url}}\">Slack-kanal</a> där du kan delta i diskussionen!",
     "disclaimerHeading": "Ansvarsfriskrivning",
-    "disclaimer": "Jag/skaparna av och bidragsgivarna till den här tjänsten och/eller webbplatsen ansvarar inte för några problem som uppstår till följd av användningen av den, inklusive förlust eller skada som rör utrustning, egendom, personskada eller liv. Du använder tjänsten på egen risk.",
+    "disclaimer": "Jag/skaparna av och bidragsgivarna till den här tjänsten och/eller webbplatsen ansvarar inte för några problem som uppstår till följd av att tjänsten används, inklusive förlust av eller skada på utrustning eller egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk.",
     "privacyHeading": "Integritetspolicy",
     "privacyLink": "Klicka för att läsa <a href=\"/privacy\">integritetspolicyn</a> för den här tjänsten.",
     "privacySummary": "I praktiken lagras begränsade personuppgifter, nämligen din e-postadress, ditt användarnamn, ditt bosättningsland och den information du anger för de enheter du vill styra. IP-adresser lagras också i loggarna för den omvända proxyn och i Google Analytics för att underlätta felsökning av problem med tjänsten.",
-    "cookiesSummary": "Cookies används för att upprätthålla webbläsarsessioner och följa tjänstens prestanda via Google Analytics-plattformarna. Dessa data gör det möjligt att förbättra och vidareutveckla tjänsten för att åtgärda prestandaproblem."
+    "cookiesSummary": "Cookies används för att upprätthålla webbläsarsessioner och följa tjänstens prestanda via Google Analytics-plattformarna. Dessa uppgifter möjliggör framtida förbättringar och vidareutveckling av tjänsten för att åtgärda prestandaproblem."
   },
   "login": {
     "heading": "Logga in",
@@ -215,7 +215,7 @@
   "register": {
     "heading": "Skapa ett konto",
     "username": "Användarnamn",
-    "usernameTitle": "Tecknen a–z och 0–9, 5–15 tecken.",
+    "usernameTitle": "5–15 tecken, endast a–z och 0–9.",
     "usernameHelp": "Endast gemener, 5–15 tecken med a–z och 0–9.",
     "email": "E-post",
     "emailTitle": "E-postadress.",
@@ -223,7 +223,7 @@
     "country": "Land",
     "countryHelp": "Måste vara samma land som för det Amazon-konto du använder med Alexa/Echo-enheter.",
     "password": "Lösenord",
-    "passwordTitle": "Måste innehålla versaler, gemener, siffror/specialtecken och minst 12 tecken",
+    "passwordTitle": "Måste innehålla versaler, gemener, siffror eller specialtecken och minst 12 tecken",
     "passwordHelp": "Minst 12 tecken, måste innehålla versaler/gemener och siffror/symboler.",
     "submit": "Registrera"
   },
@@ -324,11 +324,11 @@
       "THERMOSTAT": "Termostat/klimatanläggning",
       "OTHER": "Avancerat/annat"
     },
-    "advancedTip": "”Expertläge”: definiera din egen anpassade enhet. ! Resultaten kan variera !",
+    "advancedTip": "”Expertläge”: definiera din egen anpassade enhet. (Resultaten kan variera.)",
     "caps": {
       "BrightnessController": {
         "label": "Ljusstyrka",
-        "tip": "Ställ in procent, öka, minska, dimra"
+        "tip": "Ställ in procentnivå, öka, minska, dimra"
       },
       "ChannelController": {
         "label": "Kanal",
@@ -372,7 +372,7 @@
       },
       "RangeController": {
         "label": "Intervall",
-        "tip": "Persienner 1–100 med förinställningarna Öppen och Stängd, andra enheter 1 -> 10 med förinställningarna Låg, Medel och Hög"
+        "tip": "Persienner: 1–100 med förinställningarna Öppen och Stängd. Andra enheter: 1–10 med förinställningarna Låg, Medel och Hög."
       },
       "SceneController": {
         "label": "Scen",
@@ -380,11 +380,11 @@
       },
       "Speaker": {
         "label": "Högtalare",
-        "tip": "”Smart” högtalare: ställ in volymen på ett visst värde, höj, sänk, ljud av och ljud på"
+        "tip": "”Smart” högtalare: ställ in volymen på ett visst värde, höj, sänk, ljud av och slå på ljudet"
       },
       "StepSpeaker": {
         "label": "Högtalare (enkel)",
-        "tip": "”Dum” högtalare: höj, sänk volymen, ljud av och ljud på"
+        "tip": "”Enkel” högtalare: höj, sänk volymen, ljud av och slå på ljudet"
       },
       "TemperatureSensor": {
         "label": "Temperatursensor",
@@ -471,7 +471,7 @@
       "invalid": "Ange en lägsta temperatur som är lägre än den högsta."
     },
     "colorTemperatureRange": {
-      "invalid": "Ange ett färgtemperaturintervall i hela kelvin, från {{min}} till {{max}}, med minimum under maximum."
+      "invalid": "Ange ett färgtemperaturintervall i hela kelvin, från {{min}} till {{max}}; minimivärdet ska vara lägre än maximivärdet."
     },
     "cookie": {
       "invalid": "Cookien är ogiltig."
@@ -511,7 +511,7 @@
     "needTo": "För att använda tjänsten behöver du:",
     "stepAccount": "Skapa ett <a href=\"/new-user\">konto</a>.",
     "stepDevices": "Definiera en eller flera <a href=\"/devices\">enheter</a>.",
-    "stepNodes": "<a href=\"#install-node-red-nodes\">Installera tillhörande <span translate=\"no\">Node-RED</span>-noder.</a>",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Installera de tillhörande <span translate=\"no\">Node-RED</span>-noderna.</a>",
     "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Konfigurera <span translate=\"no\">Node-RED</span>-flöden</a> med dina enheter.",
     "authorise": "Klicka på <em>Godkänn</em> för att ge {{client}} behörighet att styra dina enheter.",
     "signInWith": "Logga in med ditt <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-konto.",
@@ -571,7 +571,7 @@
     "passwordError": "Fel när det nya lösenordet skulle anges!",
     "tokenUnknown": "Koden kändes inte igen. Den kan ha gått ut eller redan använts!",
     "userNotFoundEmail": "Ingen användare med den angivna e-postadressen hittades!",
-    "resetSent": "Ett mejl för återställning av lösenordet har skickats till: {{email}}.",
+    "resetSent": "Ett mejl om återställning av lösenordet har skickats till: {{email}}.",
     "resetFailed": "Det gick inte att skicka mejlet för återställning av lösenordet!",
     "resetError": "Fel när kod/mejl för glömt lösenord skulle skapas",
     "renderFailed": "Det gick inte att visa sidan!",
@@ -616,23 +616,23 @@
   "privacy": {
     "heading": "Integritetspolicy",
     "effective": "Gäller från: {{date}}",
-    "operator": "{{brand}} (”CB-NET”, ”vi”, ”oss” eller ”vår”) driver webbplatsen https://{{fqdn}} (”Tjänsten”).",
-    "informs": "Den här sidan informerar dig om vår policy för insamling, användning och utlämnande av personuppgifter när du använder vår Tjänst och om de val du har i samband med dessa uppgifter. Vår integritetspolicy för {{brand}} hanteras via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
+    "operator": "{{brand}} (”CB-NET”, ”oss”, ”vi” eller ”vår”) driver webbplatsen https://{{fqdn}} (”Tjänsten”).",
+    "informs": "Den här sidan informerar dig om vår policy för insamling, användning och utlämnande av personuppgifter när du använder Tjänsten och om de val du har i samband med dessa uppgifter. Vår integritetspolicy för {{brand}} hanteras via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Vi använder dina uppgifter för att tillhandahålla och förbättra Tjänsten. Genom att använda Tjänsten samtycker du till insamling och användning av information i enlighet med denna policy. Om inte annat anges i denna integritetspolicy har termer som används i denna integritetspolicy samma betydelse som i våra allmänna villkor, som finns på https://{{fqdn}}/",
     "collectionHeading": "Insamling och användning av information",
-    "collection": "Vi samlar in flera olika typer av information för olika ändamål för att tillhandahålla och förbättra vår Tjänst för dig.",
+    "collection": "Vi samlar in flera olika typer av information för olika ändamål för att tillhandahålla och förbättra Tjänsten för dig.",
     "typesHeading": "Typer av uppgifter som samlas in",
     "personalHeading": "Personuppgifter",
-    "personal": "När du använder vår Tjänst kan vi be dig att lämna vissa personligt identifierbara uppgifter som kan användas för att kontakta eller identifiera dig (”Personuppgifter”). Personligt identifierbara uppgifter kan omfatta, men är inte begränsade till:",
+    "personal": "När du använder vår Tjänst kan vi be dig att lämna vissa uppgifter som kan identifiera dig personligen och som kan användas för att kontakta eller identifiera dig (”Personuppgifter”). Sådana uppgifter kan omfatta, men är inte begränsade till:",
     "personalEmail": "E-postadress",
     "personalCountry": "Bosättningsland",
-    "personalCookies": "Cookies och Användningsdata",
+    "personalCookies": "Cookies och användningsdata",
     "usageHeading": "Användningsdata",
-    "usage": "Vi kan också samla in information om hur Tjänsten nås och används (”Användningsdata”). Dessa Användningsdata kan omfatta information som din dators Internet Protocol-adress (t.ex. IP-adress), webbläsartyp, webbläsarversion, de sidor i vår Tjänst som du besöker, tid och datum för ditt besök, tiden du tillbringar på dessa sidor, unika enhetsidentifierare och andra diagnostiska data.",
+    "usage": "Vi kan också samla in information om hur Tjänsten nås och används (”Användningsdata”). Dessa uppgifter kan omfatta information som din dators Internetprotokolladress (t.ex. IP-adress), webbläsartyp, webbläsarversion, de sidor i vår Tjänst som du besöker, tid och datum för ditt besök, tiden du tillbringar på dessa sidor, unika enhetsidentifierare och andra diagnostiska data.",
     "lastUsed": "För varje konto registrerar vi också den dag (endast datumet, inte tiden) då kontot senast användes från var och en av: Alexa, Google, Node-RED och en inloggning på den här webbplatsen. Varje ny dag ersätter den föregående; ingen historik, IP-adress, webbläsare eller enhetsuppgifter sparas tillsammans med den. Vi använder den för att hitta konton som inte längre används.",
     "trackingHeading": "Spårning och cookiedata",
     "tracking": "Vi använder cookies och liknande spårningstekniker för att spåra aktiviteten i vår Tjänst och lagra viss information.",
-    "cookiesAre": "Cookies är filer med en liten mängd data som kan innehålla en anonym unik identifierare. Cookies skickas till din webbläsare från en webbplats och lagras på din enhet. Andra spårningstekniker som också används är beacons, taggar och skript för att samla in och spåra information och för att förbättra och analysera vår Tjänst.",
+    "cookiesAre": "Cookies är filer med en liten mängd data som kan innehålla en anonym unik identifierare. Cookies skickas till din webbläsare från en webbplats och lagras på din enhet. Andra spårningstekniker som också används är pixlar, taggar och skript för att samla in och spåra information och för att förbättra och analysera vår Tjänst.",
     "refuse": "Du kan ställa in din webbläsare så att den nekar alla cookies eller visar när en cookie skickas. Om du inte accepterar cookies kan du dock kanske inte använda vissa delar av vår Tjänst.",
     "examples": "Exempel på cookies som vi använder:",
     "sessionCookies": "<strong>Sessionscookies.</strong> Vi använder sessionscookies för att driva vår Tjänst.",
@@ -648,10 +648,10 @@
     "useMonitor": "För att övervaka användningen av Tjänsten",
     "useIssues": "För att upptäcka, förhindra och åtgärda tekniska problem",
     "transferHeading": "Överföring av uppgifter",
-    "transfer": "Din information, inklusive Personuppgifter, kan överföras till – och lagras på – datorer som finns utanför din delstat, provins, ditt land eller annan statlig jurisdiktion där dataskyddslagarna kan skilja sig från dem i din jurisdiktion.",
+    "transfer": "Din information, inklusive Personuppgifter, kan överföras till – och lagras på – datorer som finns utanför den delstat, provins, det land eller den andra myndighetsjurisdiktion där du befinner dig, där dataskyddslagarna kan skilja sig från dem i din jurisdiktion.",
     "transferUs": "Om du befinner dig utanför Förenade kungariket och väljer att lämna information till oss, observera att vi överför uppgifterna, inklusive Personuppgifter, till USA och behandlar dem där.",
     "transferConsent": "Ditt samtycke till denna integritetspolicy, följt av att du lämnar sådan information, utgör ditt godkännande av den överföringen.",
-    "transferSteps": "{{brand}} kommer att vidta alla åtgärder som rimligen är nödvändiga för att säkerställa att dina uppgifter behandlas säkert och i enlighet med denna integritetspolicy, och ingen överföring av dina Personuppgifter kommer att ske till en organisation eller ett land om det inte finns tillräckliga kontroller, inklusive säkerheten för dina uppgifter och annan personlig information.",
+    "transferSteps": "{{brand}} kommer att vidta alla åtgärder som rimligen är nödvändiga för att säkerställa att dina uppgifter behandlas säkert och i enlighet med denna integritetspolicy. Dina Personuppgifter kommer inte att överföras till en organisation eller ett land om det inte finns tillräckliga kontroller på plats, däribland kontroller för att skydda dina uppgifter och annan personlig information.",
     "disclosureHeading": "Utlämnande av uppgifter",
     "legalHeading": "Rättsliga krav",
     "legalIntro": "{{brand}} kan lämna ut dina Personuppgifter i god tro att en sådan åtgärd är nödvändig för att:",
@@ -668,16 +668,16 @@
     "analyticsHeading": "Analys",
     "analytics": "Vi kan använda Tjänsteleverantörer från tredje part för att övervaka och analysera användningen av vår Tjänst.",
     "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics är en webbanalystjänst från Google som spårar och rapporterar webbplatstrafik. Google använder de insamlade uppgifterna för att spåra och övervaka användningen av vår Tjänst. Dessa uppgifter delas med andra Google-tjänster. Google kan använda de insamlade uppgifterna för att sätta in i sammanhang och anpassa annonserna i sitt eget annonsnätverk.",
-    "googlePrivacy": "Mer information om Googles integritetspraxis finns på webbsidan Googles sekretess och villkor: <a href=\"{{url}}\">{{url}}</a>",
+    "googleAnalytics": "Google Analytics är en webbanalystjänst från Google som spårar och rapporterar webbplatstrafik. Google använder de insamlade uppgifterna för att spåra och övervaka användningen av vår Tjänst. Dessa uppgifter delas med andra Google-tjänster. Google kan använda de insamlade uppgifterna för att anpassa annonserna i sitt eget annonsnätverk efter sammanhanget och personanpassa dem.",
+    "googlePrivacy": "Mer information om Googles integritet finns på webbsidan Googles integritet och villkor: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Länkar till andra webbplatser",
-    "links": "Vår Tjänst kan innehålla länkar till andra webbplatser som inte drivs av oss. Om du klickar på en länk från en tredje part kommer du att hamna på den tredje partens webbplats. Vi rekommenderar starkt att du läser integritetspolicyn för varje webbplats du besöker.",
+    "links": "Vår Tjänst kan innehålla länkar till andra webbplatser som inte drivs av oss. Om du klickar på en länk till en tredje parts webbplats omdirigeras du till den webbplatsen. Vi rekommenderar starkt att du läser integritetspolicyn för varje webbplats du besöker.",
     "linksControl": "Vi har ingen kontroll över och tar inget ansvar för innehållet, integritetspolicyerna eller praxis på webbplatser eller tjänster från tredje part.",
     "childrenHeading": "Barns integritet",
     "children": "Vår Tjänst riktar sig inte till någon under 18 år (”Barn”).",
-    "childrenData": "Vi samlar inte medvetet in personligt identifierbara uppgifter från någon under 18 år. Om du är förälder eller vårdnadshavare och känner till att ditt Barn har lämnat Personuppgifter till oss, kontakta oss. Om vi får kännedom om att vi har samlat in Personuppgifter från barn utan verifiering av föräldrarnas samtycke vidtar vi åtgärder för att ta bort den informationen från våra servrar.",
+    "childrenData": "Vi samlar inte medvetet in uppgifter som kan identifiera någon personligen från någon under 18 år. Om du är förälder eller vårdnadshavare och känner till att ditt Barn har lämnat Personuppgifter till oss, kontakta oss. Om vi får kännedom om att vi har samlat in Personuppgifter från barn utan verifiering av föräldrarnas samtycke vidtar vi åtgärder för att ta bort den informationen från våra servrar.",
     "changesHeading": "Ändringar i denna integritetspolicy",
-    "changes": "Vi kan uppdatera vår integritetspolicy från tid till annan. Vi meddelar dig om eventuella ändringar genom att publicera den nya integritetspolicyn på den här sidan.",
+    "changes": "Vi kan uppdatera vår integritetspolicy då och då. Vi meddelar dig om eventuella ändringar genom att publicera den nya integritetspolicyn på den här sidan.",
     "changesNotice": "Vi meddelar dig via e-post och/eller ett tydligt meddelande i vår Tjänst innan ändringen träder i kraft och uppdaterar datumet ”Gäller från” högst upp i denna integritetspolicy.",
     "changesReview": "Du rekommenderas att regelbundet granska denna integritetspolicy för eventuella ändringar. Ändringar i denna integritetspolicy gäller från det att de publiceras på den här sidan.",
     "contactHeading": "Kontakta oss",
@@ -687,16 +687,16 @@
   "terms": {
     "heading": "Användarvillkor för CB-Net",
     "termsHeading": "1. Villkor",
-    "terms": "Genom att besöka webbplatsen och tjänsterna på <a href=\"{{url}}\">{{url}}</a> samtycker du till att vara bunden av dessa användarvillkor och alla tillämpliga lagar och förordningar, och du samtycker till att du ansvarar för att följa alla tillämpliga lokala lagar. Om du inte godkänner något av dessa villkor är det förbjudet för dig att använda eller besöka denna webbplats. Materialet på denna webbplats skyddas av tillämplig upphovsrätts- och varumärkeslagstiftning.",
+    "terms": "Genom att använda webbplatsen och tjänsterna på <a href=\"{{url}}\">{{url}}</a> samtycker du till att vara bunden av dessa användarvillkor och alla tillämpliga lagar och förordningar, och du samtycker till att du ansvarar för att följa alla tillämpliga lokala lagar. Om du inte godkänner något av dessa villkor är det förbjudet för dig att använda eller få åtkomst till denna webbplats. Materialet på denna webbplats skyddas av tillämplig upphovsrätts- och varumärkeslagstiftning.",
     "licenseHeading": "2. Licens för användning",
     "copyright": "Copyright 2019 CB-Net",
     "license": "Licensierad under Apache License, version 2.0 (”Licensen”); du får inte använda denna fil annat än i enlighet med Licensen. Du kan få en kopia av Licensen på:",
-    "licenseAsIs": "Om inte annat krävs enligt tillämplig lag eller har avtalats skriftligen distribueras programvara som distribueras under Licensen ”I BEFINTLIGT SKICK”, UTAN GARANTIER ELLER VILLKOR AV NÅGOT SLAG, vare sig uttryckliga eller underförstådda. Se Licensen för de specifika bestämmelser som reglerar behörigheter och begränsningar enligt Licensen.",
+    "licenseAsIs": "Om inte annat krävs enligt tillämplig lag eller har avtalats skriftligen distribueras programvara som distribueras under Licensen ”I BEFINTLIGT SKICK”, UTAN GARANTIER ELLER VILLKOR AV NÅGOT SLAG, vare sig uttryckliga eller underförstådda. Se Licensen för de specifika bestämmelser som reglerar tillstånd och begränsningar enligt Licensen.",
     "disclaimerHeading": "3. Ansvarsfriskrivning",
-    "disclaimerAsIs": "Materialet på CB-Nets webbplats tillhandahålls ”i befintligt skick”. CB-Net lämnar inga garantier, vare sig uttryckliga eller underförstådda, och frånsäger sig härmed och upphäver alla andra garantier, inklusive, utan begränsning, underförstådda garantier eller villkor om säljbarhet, lämplighet för ett visst ändamål eller icke-intrång i immateriella rättigheter eller annan kränkning av rättigheter.",
-    "disclaimerAccuracy": "Vidare garanterar CB-Net inte och lämnar inga utfästelser om riktigheten, de sannolika resultaten eller tillförlitligheten av användningen av materialet på sin webbplats eller som på annat sätt rör sådant material eller på webbplatser som länkas från denna webbplats.",
+    "disclaimerAsIs": "Materialet på CB-Nets webbplats tillhandahålls ”i befintligt skick”. CB-Net lämnar inga garantier, vare sig uttryckliga eller underförstådda, och avsäger sig härmed alla andra garantier, inklusive, utan begränsning, underförstådda garantier eller villkor om säljbarhet, lämplighet för ett visst ändamål eller icke-intrång i immateriella rättigheter eller annan kränkning av rättigheter.",
+    "disclaimerAccuracy": "Vidare garanterar CB-Net inte och lämnar inga utfästelser om riktigheten, de sannolika resultaten eller tillförlitligheten vid användning av materialet på sin webbplats, eller om sådant material i övrigt eller material på webbplatser som länkas från denna webbplats.",
     "limitationsHeading": "4. Begränsningar",
-    "limitations": "Under inga omständigheter ska CB-Net eller dess leverantörer vara ansvariga för några skador (inklusive, utan begränsning, skador till följd av förlust av data eller vinst, eller på grund av avbrott i verksamheten) som uppstår till följd av användningen av eller oförmågan att använda materialet på CB-Nets webbplats, även om CB-Net eller en av CB-Net auktoriserad representant har underrättats muntligen eller skriftligen om möjligheten till sådan skada. Eftersom vissa jurisdiktioner inte tillåter begränsningar av underförstådda garantier, eller begränsningar av ansvar för följdskador eller oförutsedda skador, kanske dessa begränsningar inte gäller dig.",
+    "limitations": "CB-Net eller dess leverantörer ansvarar under inga omständigheter för några skador (inklusive, utan begränsning, skador till följd av förlust av data eller vinst, eller på grund av avbrott i verksamheten) som uppstår till följd av användningen av eller oförmågan att använda materialet på CB-Nets webbplats, även om CB-Net eller en av CB-Net auktoriserad representant har underrättats muntligen eller skriftligen om möjligheten till sådan skada. Eftersom vissa jurisdiktioner inte tillåter begränsningar av underförstådda garantier eller begränsningar av ansvar för följdskador eller oförutsedda skador, kanske dessa begränsningar inte gäller dig.",
     "accuracyHeading": "5. Materialets riktighet",
     "accuracy": "Materialet på CB-Nets webbplats kan innehålla tekniska fel, skrivfel eller fotografiska fel. CB-Net garanterar inte att något av materialet på webbplatsen är korrekt, fullständigt eller aktuellt. CB-Net kan när som helst och utan förvarning göra ändringar i materialet på sin webbplats. CB-Net åtar sig dock inte att uppdatera materialet.",
     "linksHeading": "6. Länkar",
@@ -704,6 +704,6 @@
     "modificationsHeading": "7. Ändringar",
     "modifications": "CB-Net kan när som helst och utan förvarning ändra dessa användarvillkor för sin webbplats. Genom att använda denna webbplats samtycker du till att vara bunden av den då gällande versionen av dessa användarvillkor.",
     "lawHeading": "8. Tillämplig lag",
-    "law": "Dessa villkor regleras av och tolkas i enlighet med lagarna i Förenade kungariket, och du underkastar dig oåterkalleligen den exklusiva behörigheten för domstolarna i den staten eller på den platsen."
+    "law": "Dessa villkor regleras av och tolkas i enlighet med lagarna i Förenade kungariket, och du underkastar dig oåterkalleligen domstolarnas exklusiva jurisdiktion i den staten eller på den platsen."
   }
 }

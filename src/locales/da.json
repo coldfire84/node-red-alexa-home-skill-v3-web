@@ -51,9 +51,9 @@
     "close": "Luk"
   },
   "home": {
-    "welcome": "Velkommen til registreringen for {{brand}} – tjenesten fungerer med både Amazon Alexa og Google Assistant/Google Home.",
-    "availability": "Denne webtjeneste findes på 12 Amazon Alexa-markeder og på engelsk og tysk til Google Home/Google Assistant (flere markeder følger!), og med den kan du hurtigt få stemmestyring til dine Node-RED-flows.",
-    "outOfBand": "Tjenesten understøtter statusopdateringer \"uden for båndet\" (fra fysisk betjening eller andre automatiserede handlinger på enheden) og viser samtidig enhedernes status i realtid i appene til smart-assistenter.",
+    "welcome": "Velkommen til registreringssiden for {{brand}} – tjenesten fungerer med både Amazon Alexa og Google Assistant/Google Home.",
+    "availability": "Tjenesten er tilgængelig på 12 Amazon Alexa-markeder og på engelsk og tysk med Google Home/Google Assistant (flere markeder følger!). Med den kan du hurtigt tilføje stemmestyring til dine Node-RED-flows.",
+    "outOfBand": "Tjenesten understøtter out-of-band-statusopdateringer (fra fysisk betjening eller andre automatiserede handlinger på enheden) og giver samtidig realtidsindsigt i enhedernes status på tværs af apps til smartassistenter.",
     "support": "Du kan støtte den fortsatte udvikling og driftsomkostningerne for tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
     "donate": "Donér med PayPal",
     "screenshotAlt": "Sammensatte skærmbilleder fra Alexa- og Google Home-appene",
@@ -69,13 +69,13 @@
     "experimentalNumber": "Eksperimentel (kun tal)",
     "experimentalNote": "Eksperimentel*",
     "none": "Ingen",
-    "openCloseBlinds": "OpenClose (kun til persienner/markiser)",
+    "openCloseBlinds": "Åbn/luk (kun til persienner/markiser)",
     "noCommands": "*Ingen kommandoer*",
     "notApplicable": "–",
     "rows": {
       "brightness": {
-        "controls": "0-100 %, op, ned",
-        "usage": "MQTT-styret smart pære/lampe",
+        "controls": "0-100 %, øg, sænk",
+        "usage": "MQTT-styret smartpære/-lampe",
         "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
       },
       "channel": {
@@ -85,12 +85,12 @@
       },
       "color": {
         "controls": "Rød, grøn, blå osv.",
-        "usage": "MQTT-styret smart pære/lampe",
+        "usage": "MQTT-styret smartpære/-lampe",
         "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
       },
       "colorTemperature": {
-        "controls": "Varm, varmhvid, glødepære, blødt hvid, hvid, dagslys, dagslyshvid, kølig, køligt hvid",
-        "usage": "MQTT-styret smart pære/lampe",
+        "controls": "Varm, varmhvid, glødepære, blødhvid, hvid, dagslys, dagslyshvid, kølig, kølig hvid",
+        "usage": "MQTT-styret smartpære/-lampe",
         "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
       },
       "contact": {
@@ -103,14 +103,14 @@
       },
       "lock": {
         "controls": "Lås/lås op",
-        "usage": "MQTT-forbundet lås",
+        "usage": "Lås tilsluttet via MQTT",
         "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
       },
       "motion": {
         "commands": "Du kan bruge denne grænseflade som udløser med Alexa"
       },
       "playback": {
-        "controls": "Afspil, pause, stop, spol frem, spol tilbage, næste, forrige, start forfra",
+        "controls": "Afspil, pause, stop, spol frem, spol tilbage, næste, forrige spor, start forfra",
         "usage": "Kodi RPC (inkl. styring af Plex-tilføjelsen)",
         "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
       },
@@ -121,17 +121,17 @@
       },
       "power": {
         "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smart-kontakt/-stikkontakt, Kodi RPC (med HDMI CEC)",
+        "usage": "Enhver MQTT-styret smartkontakt eller smartstikkontakt, Kodi RPC (med HDMI CEC)",
         "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
         "controls": "0-100 (persienner), 0-10 (alt andet)",
-        "usage": "Enhver MQTT-styret smart persienne.",
+        "usage": "Enhver MQTT-styret smartpersienne.",
         "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
       "scene": {
         "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smart-kontakt",
+        "usage": "Enhver MQTT-styret smartkontakt",
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
@@ -141,7 +141,7 @@
       },
       "stepSpeaker": {
         "controls": "Skru op/ned, slå lyd fra, slå lyd til",
-        "usage": "Enhed, hvor lydstyrken ikke kan indstilles til en bestemt værdi, kun skrues op/ned og slås fra",
+        "usage": "Enhed, hvor lydstyrken ikke kan indstilles til en bestemt værdi, men kun skrues op eller ned, og hvor lyden kan slås fra",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
       },
       "temperature": {
@@ -184,7 +184,7 @@
     "stuck": "Sidder du stadig fast? Læs <a href=\"{{docs}}\">dokumentationen</a>, eller stil spørgsmål, meld fejl og kom med ønsker til funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
     "slack": "Der er også en ny <a href=\"{{url}}\">Slack-kanal</a>, hvor du kan deltage i diskussionen!",
     "disclaimerHeading": "Ansvarsfraskrivelse",
-    "disclaimer": "Jeg/skaberne af og bidragyderne til denne tjeneste og/eller hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr, ejendom, personskade eller liv. Du bruger denne tjeneste på egen risiko.",
+    "disclaimer": "Jeg/skaberne af og bidragyderne til denne tjeneste og/eller hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
     "privacyHeading": "Privatlivspolitik",
     "privacyLink": "Klik for at se den <a href=\"/privacy\">privatlivspolitik</a>, der gælder for denne tjeneste.",
     "privacySummary": "I praksis gemmes der begrænsede personoplysninger, nemlig din e-mailadresse, dit brugernavn, dit bopælsland og de oplysninger, du indtaster om de enheder, du vil styre. IP-adresser gemmes også i reverse proxy-logs og i Google Analytics for at hjælpe med fejlfinding af problemer med tjenesten.",
@@ -215,16 +215,16 @@
   "register": {
     "heading": "Opret en konto",
     "username": "Brugernavn",
-    "usernameTitle": "Tegnene a-z, 0-9 og 5-15 tegn.",
-    "usernameHelp": "Skal være med små bogstaver, 5-15 tegn med a-z og 0-9.",
+    "usernameTitle": "Skal bestå af tegnene a-z og 0-9 og være på 5-15 tegn.",
+    "usernameHelp": "Skal være med små bogstaver, være på 5-15 tegn og indeholde a-z og 0-9.",
     "email": "E-mail",
     "emailTitle": "E-mailadresse.",
     "emailHelp": "Du skal bekræfte din e-mailadresse.",
     "country": "Land",
     "countryHelp": "Skal være det samme land som den Amazon-konto, du bruger med Alexa/Echo-enheder.",
     "password": "Adgangskode",
-    "passwordTitle": "Skal indeholde store bogstaver, små bogstaver, tal/specialtegn og mindst 12 tegn",
-    "passwordHelp": "Mindst 12 tegn, skal indeholde store/små bogstaver og tal/symboler.",
+    "passwordTitle": "Skal indeholde store og små bogstaver samt et tal eller specialtegn og være på mindst 12 tegn",
+    "passwordHelp": "Mindst 12 tegn. Skal indeholde store og små bogstaver samt tal eller symboler.",
     "submit": "Opret konto"
   },
   "verify": {
@@ -276,7 +276,7 @@
   },
   "devices": {
     "warning": "Advarsel!",
-    "verifyWarning": "<strong>Advarsel!</strong> Du skal bekræfte din konto! Gå til <a href=\"{{url}}\">{{url}}</a> for at oprette en kode til bekræftelse af e-mail og gøre processen færdig.",
+    "verifyWarning": "<strong>Advarsel!</strong> Du skal bekræfte din konto! Gå til <a href=\"{{url}}\">{{url}}</a> for at generere en bekræftelseskode og gennemføre processen.",
     "linkWarning": "<strong>Advarsel!</strong> Du skal stadig tilknytte din Amazon-/Google-konto for at bruge denne tjeneste! Se <a href=\"/docs\">her</a> for flere oplysninger.",
     "support": "Du kan støtte den fortsatte drift af tjenesten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Enheder for bruger: {{user}}",
@@ -301,7 +301,7 @@
     "title": "Enhedskonfiguration",
     "issuesTitle": "Problemer med denne enhed",
     "name": "Navn",
-    "nameHelp": "Bogstaver, tal, mellemrum og apostroffer, op til 128 tegn. Det er det, du siger til Alexa.",
+    "nameHelp": "Bogstaver, tal, mellemrum og apostroffer. Højst 128 tegn. Det er det navn, du siger til Alexa.",
     "description": "Beskrivelse",
     "roomHint": "Rumforslag til Google",
     "optional": "Valgfrit",
@@ -316,19 +316,19 @@
       "LIGHT": "Lys/pære",
       "MOTION_SENSOR": "Bevægelsessensor",
       "TV": "Multimedie",
-      "SMARTLOCK": "Smart lås",
-      "SMARTPLUG": "Smart stik/stikkontakt",
-      "SWITCH": "Smart kontakt",
+      "SMARTLOCK": "Smartlås",
+      "SMARTPLUG": "Smartstik/stikkontakt",
+      "SWITCH": "Smartkontakt",
       "SPEAKER": "Højttaler",
       "TEMPERATURE_SENSOR": "Temperatursensor",
       "THERMOSTAT": "Termostat/HVAC",
       "OTHER": "Avanceret/andet"
     },
-    "advancedTip": "\"Ekspert\"-tilstand: definer din egen enhed. ! Resultaterne kan variere !",
+    "advancedTip": "\"Ekspert\"-tilstand: Definér din egen brugerdefinerede enhed. Resultaterne kan variere!",
     "caps": {
       "BrightnessController": {
         "label": "Lysstyrke",
-        "tip": "Indstil procent, op, ned, dæmp"
+        "tip": "Indstil procent, øg, sænk, dæmp"
       },
       "ChannelController": {
         "label": "Kanal",
@@ -340,7 +340,7 @@
       },
       "ColorTemperatureController": {
         "label": "Farvetemperatur",
-        "tip": "Indstil farvetemperatur, op, ned, køligere, varmere"
+        "tip": "Indstil farvetemperatur, øg, sænk, køligere, varmere"
       },
       "ContactSensor": {
         "label": "Kontaktsensor",
@@ -372,7 +372,7 @@
       },
       "RangeController": {
         "label": "Interval",
-        "tip": "Persienner 1-100 med forudindstillingerne Åbn og Luk, andre enheder 1 -> 10 med forudindstillingerne Lav, Mellem og Høj"
+        "tip": "Persienner: 1-100 med indstillingerne Åbn og Luk. Andre enheder: 1-10 med indstillingerne Lav, Mellem og Høj."
       },
       "SceneController": {
         "label": "Scene",
@@ -380,11 +380,11 @@
       },
       "Speaker": {
         "label": "Højttaler",
-        "tip": "\"Smart\" højttaler: indstil lydstyrke til en bestemt værdi, skru op, skru ned, slå lyd fra og til"
+        "tip": "Smart højttaler: indstil lydstyrken til en bestemt værdi, skru op, skru ned, slå lyd fra og til"
       },
       "StepSpeaker": {
         "label": "Højttaler (simpel)",
-        "tip": "\"Dum\" højttaler: skru op, skru ned, slå lyd fra og til"
+        "tip": "\"Enkel\" højttaler: skru op, skru ned, slå lyd fra og til"
       },
       "TemperatureSensor": {
         "label": "Temperatursensor",
@@ -392,7 +392,7 @@
       },
       "ThermostatController": {
         "label": "Termostat",
-        "tip": "Indstil temperatur, op, ned, sæt tilstand til varme eller køling"
+        "tip": "Indstil temperatur, øg, sænk, indstil tilstanden til varme eller køling"
       }
     },
     "thermostatModes": "Termostattilstande",
@@ -468,7 +468,7 @@
       "heatOrCool": "En termostat skal have tilstanden HEAT eller COOL (Alexa kræver en af dem)."
     },
     "temperatureRange": {
-      "invalid": "Angiv en minimumstemperatur, der er lavere end maksimum."
+      "invalid": "Angiv en minimumstemperatur, der er lavere end maksimumstemperaturen."
     },
     "colorTemperatureRange": {
       "invalid": "Angiv et farvetemperaturinterval i hele kelvin fra {{min}} til {{max}}, med minimum lavere end maksimum."
@@ -488,7 +488,7 @@
       "required": "Indtil da får Alexa og Google at vide, at det er Celsius."
     },
     "colorTemperatureRange": {
-      "invalid": "Alexas hvide nuancer går fra 2200 (varmhvid) til 7000 (køligt hvid)."
+      "invalid": "Alexas hvide nuancer går fra 2200 (varmhvid) til 7000 (kølig hvid)."
     },
     "temperatureRange": {
       "invalid": "Alexa og Google bruger dette interval til at afvise indstillinger uden for det."
@@ -577,14 +577,14 @@
     "renderFailed": "Siden kunne ikke vises!",
     "uniqueNames": "Sørg for, at dine enheder har forskellige navne!",
     "maxDevices": "Du kan have op til {{max}} enheder, hvilket er det maksimale antal, Alexa tillader pr. konto.",
-    "lockPin": "Som Google Home-bruger skal du angive en pinkode på din lås!",
+    "lockPin": "Som Google Home-bruger skal du angive en pinkode til låsen!",
     "createFailed": "Enheden kunne ikke oprettes!",
     "selectCountry": "Vælg et land!",
     "accountNotFound": "Kontoen blev ikke fundet!",
     "emailUnusable": "Denne e-mailadresse kan ikke bruges!",
     "accountUpdateFailed": "Brugerkontoen kunne ikke opdateres!",
     "accountDeleted": "Kontoen er slettet",
-    "unsafeFields": "Feltnavne må ikke starte med $ eller indeholde et punktum.",
+    "unsafeFields": "Feltnavne må ikke begynde med $ eller indeholde et punktum.",
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
     "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen."
   },
@@ -623,10 +623,10 @@
     "collection": "Vi indsamler flere forskellige typer oplysninger til forskellige formål for at levere og forbedre vores Tjeneste over for dig.",
     "typesHeading": "Typer af indsamlede data",
     "personalHeading": "Personoplysninger",
-    "personal": "Når du bruger vores Tjeneste, kan vi bede dig om at give os visse personhenførbare oplysninger, som kan bruges til at kontakte eller identificere dig (\"Personoplysninger\"). Personhenførbare oplysninger kan omfatte, men er ikke begrænset til:",
+    "personal": "Når du bruger vores Tjeneste, kan vi bede dig om at give os visse personhenførbare oplysninger, der kan bruges til at kontakte eller identificere dig (\"Personoplysninger\"). Personhenførbare oplysninger kan omfatte, men er ikke begrænset til:",
     "personalEmail": "E-mailadresse",
     "personalCountry": "Bopælsland",
-    "personalCookies": "Cookies og Brugsdata",
+    "personalCookies": "Cookies og brugsdata",
     "usageHeading": "Brugsdata",
     "usage": "Vi kan også indsamle oplysninger om, hvordan Tjenesten tilgås og bruges (\"Brugsdata\"). Disse Brugsdata kan omfatte oplysninger som din computers internetprotokoladresse (f.eks. IP-adresse), browsertype, browserversion, de sider på vores Tjeneste, som du besøger, tidspunktet og datoen for dit besøg, den tid, du har brugt på disse sider, unikke enhedsidentifikatorer og andre diagnostiske data.",
     "lastUsed": "For hver konto registrerer vi også den dag (kun datoen, ikke klokkeslættet), hvor den sidst blev brugt fra hver af følgende: Alexa, Google, Node-RED og et login på denne hjemmeside. Hver ny dag erstatter den foregående; der gemmes ingen historik, IP-adresse, browser- eller enhedsoplysninger sammen med den. Vi bruger den til at finde konti, der ikke længere bruges.",
@@ -648,34 +648,34 @@
     "useMonitor": "Til at overvåge brugen af Tjenesten",
     "useIssues": "Til at opdage, forebygge og håndtere tekniske problemer",
     "transferHeading": "Overførsel af data",
-    "transfer": "Dine oplysninger, herunder Personoplysninger, kan blive overført til – og opbevaret på – computere, der befinder sig uden for din delstat, provins, dit land eller en anden myndigheds jurisdiktion, hvor databeskyttelseslovgivningen kan være anderledes end i din jurisdiktion.",
+    "transfer": "Dine oplysninger, herunder Personoplysninger, kan blive overført til – og opbevaret på – computere, der befinder sig uden for din stat, provins, dit land eller en anden myndigheds jurisdiktion, hvor databeskyttelseslovgivningen kan være anderledes end databeskyttelseslovgivningen i din jurisdiktion.",
     "transferUs": "Hvis du befinder dig uden for Det Forenede Kongerige og vælger at give os oplysninger, skal du være opmærksom på, at vi overfører dataene, herunder Personoplysninger, til USA og behandler dem der.",
     "transferConsent": "Dit samtykke til denne privatlivspolitik efterfulgt af din indsendelse af sådanne oplysninger udgør din accept af denne overførsel.",
-    "transferSteps": "{{brand}} vil tage alle rimeligt nødvendige skridt for at sikre, at dine data behandles sikkert og i overensstemmelse med denne privatlivspolitik, og ingen overførsel af dine Personoplysninger vil finde sted til en organisation eller et land, medmindre der er passende kontroller på plads, herunder sikkerheden af dine data og andre personlige oplysninger.",
+    "transferSteps": "{{brand}} vil tage alle rimeligt nødvendige skridt for at sikre, at dine data behandles sikkert og i overensstemmelse med denne privatlivspolitik, og ingen overførsel af dine Personoplysninger vil finde sted til en organisation eller et land, medmindre der er passende kontroller på plads, herunder for sikkerheden af dine data og andre Personoplysninger.",
     "disclosureHeading": "Videregivelse af data",
     "legalHeading": "Juridiske krav",
     "legalIntro": "{{brand}} kan videregive dine Personoplysninger i god tro om, at en sådan handling er nødvendig for:",
     "legalComply": "At overholde en retlig forpligtelse",
-    "legalProtect": "At beskytte og forsvare rettighederne eller ejendommen tilhørende {{brand}}",
+    "legalProtect": "At beskytte og forsvare {{brand}}s rettigheder eller ejendom",
     "legalPrevent": "At forebygge eller undersøge mulige forseelser i forbindelse med Tjenesten",
     "legalSafety": "At beskytte den personlige sikkerhed for brugere af Tjenesten eller offentligheden",
     "legalLiability": "At beskytte mod juridisk ansvar",
     "securityHeading": "Datasikkerhed",
     "security": "Sikkerheden af dine data er vigtig for os, men husk, at ingen metode til overførsel via internettet eller metode til elektronisk lagring er 100 % sikker, og vi kan ikke garantere dens absolutte sikkerhed.",
     "providersHeading": "Tjenesteudbydere",
-    "providers": "Vi kan anvende tredjepartsvirksomheder og -personer til at facilitere vores Tjeneste (\"Tjenesteudbydere\"), til at levere Tjenesten på vores vegne, til at udføre tjenesterelaterede ydelser eller til at hjælpe os med at analysere, hvordan vores Tjeneste bruges.",
+    "providers": "Vi kan benytte tredjepartsvirksomheder og -personer til at hjælpe med at levere vores Tjeneste (\"Tjenesteudbydere\"), levere Tjenesten på vores vegne, udføre tjenesterelaterede opgaver eller hjælpe os med at analysere, hvordan vores Tjeneste bruges.",
     "providersAccess": "Disse tredjeparter har kun adgang til dine Personoplysninger for at udføre disse opgaver på vores vegne og er forpligtet til ikke at videregive eller bruge dem til andre formål.",
     "analyticsHeading": "Analyse",
     "analytics": "Vi kan bruge Tjenesteudbydere fra tredjepart til at overvåge og analysere brugen af vores Tjeneste.",
     "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics er en webanalysetjeneste fra Google, der sporer og rapporterer trafik på hjemmesider. Google bruger de indsamlede data til at spore og overvåge brugen af vores Tjeneste. Disse data deles med andre Google-tjenester. Google kan bruge de indsamlede data til at kontekstualisere og personalisere annoncerne i sit eget annoncenetværk.",
+    "googleAnalytics": "Google Analytics er en webanalysetjeneste, der tilbydes af Google, og som sporer og rapporterer trafik på websteder. Google bruger de indsamlede data til at spore og overvåge brugen af vores Tjeneste. Disse data deles med andre Google-tjenester. Google kan bruge de indsamlede data til at kontekstualisere og tilpasse annoncerne i sit eget annoncenetværk.",
     "googlePrivacy": "Du kan finde flere oplysninger om Googles privatlivspraksis på Googles webside om privatliv og vilkår: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Links til andre websteder",
-    "links": "Vores Tjeneste kan indeholde links til andre websteder, som ikke drives af os. Hvis du klikker på et link fra en tredjepart, bliver du sendt til denne tredjeparts websted. Vi anbefaler kraftigt, at du gennemgår privatlivspolitikken for hvert websted, du besøger.",
+    "links": "Vores Tjeneste kan indeholde links til andre websteder, som ikke drives af os. Hvis du klikker på et link fra en tredjepart, føres du videre til tredjepartens websted. Vi anbefaler kraftigt, at du gennemgår privatlivspolitikken for hvert websted, du besøger.",
     "linksControl": "Vi har ingen kontrol over og påtager os intet ansvar for indholdet, privatlivspolitikkerne eller praksis på tredjeparters websteder eller tjenester.",
     "childrenHeading": "Børns privatliv",
     "children": "Vores Tjeneste henvender sig ikke til personer under 18 år (\"Børn\").",
-    "childrenData": "Vi indsamler ikke bevidst personhenførbare oplysninger fra personer under 18 år. Hvis du er forælder eller værge og er klar over, at dine Børn har givet os Personoplysninger, bedes du kontakte os. Hvis vi bliver opmærksomme på, at vi har indsamlet Personoplysninger fra børn uden kontrol af forældrenes samtykke, tager vi skridt til at fjerne disse oplysninger fra vores servere.",
+    "childrenData": "Vi indsamler ikke bevidst personhenførbare oplysninger fra personer under 18 år. Hvis du er forælder eller værge og er klar over, at dine Børn har givet os Personoplysninger, bedes du kontakte os. Hvis vi bliver opmærksomme på, at vi har indsamlet Personoplysninger fra børn uden bekræftelse af forældrenes samtykke, tager vi skridt til at fjerne disse oplysninger fra vores servere.",
     "changesHeading": "Ændringer af denne privatlivspolitik",
     "changes": "Vi kan opdatere vores privatlivspolitik fra tid til anden. Vi underretter dig om eventuelle ændringer ved at offentliggøre den nye privatlivspolitik på denne side.",
     "changesNotice": "Vi giver dig besked via e-mail og/eller en tydelig meddelelse på vores Tjeneste, før ændringen træder i kraft, og opdaterer \"ikrafttrædelsesdatoen\" øverst i denne privatlivspolitik.",
@@ -685,12 +685,12 @@
     "contactEmail": "Via e-mail: {{email}}"
   },
   "terms": {
-    "heading": "CB-Nets servicevilkår",
+    "heading": "CB-Net-servicevilkår",
     "termsHeading": "1. Vilkår",
-    "terms": "Ved at tilgå hjemmesiden og tjenesterne, der hostes på <a href=\"{{url}}\">{{url}}</a>, accepterer du at være bundet af disse servicevilkår og alle gældende love og regler, og du accepterer, at du er ansvarlig for at overholde alle gældende lokale love. Hvis du ikke accepterer nogen af disse vilkår, er det forbudt for dig at bruge eller tilgå dette websted. Materialerne på denne hjemmeside er beskyttet af gældende ophavsrets- og varemærkelovgivning.",
+    "terms": "Ved at tilgå hjemmesiden og tjenesterne, der hostes på <a href=\"{{url}}\">{{url}}</a>, accepterer du at være bundet af disse servicevilkår og alle gældende love og forskrifter, og du accepterer, at du er ansvarlig for at overholde alle gældende lokale love. Hvis du ikke accepterer nogen af disse vilkår, må du ikke bruge eller tilgå dette websted. Materialerne på denne hjemmeside er beskyttet af gældende ophavsrets- og varemærkelovgivning.",
     "licenseHeading": "2. Licens til brug",
     "copyright": "Copyright 2019 CB-Net",
-    "license": "Licenseret under Apache License, Version 2.0 (\"Licensen\"); du må ikke bruge denne fil, medmindre det sker i overensstemmelse med Licensen. Du kan få en kopi af Licensen på:",
+    "license": "Licenseret under Apache License, Version 2.0 (\"Licensen\"); du må kun bruge denne fil i overensstemmelse med Licensen. Du kan få en kopi af Licensen på:",
     "licenseAsIs": "Medmindre det kræves af gældende lov eller er aftalt skriftligt, distribueres software under Licensen \"SOM DEN ER\", UDEN GARANTIER ELLER BETINGELSER AF NOGEN ART, hverken udtrykkelige eller underforståede. Se Licensen for de specifikke bestemmelser om tilladelser og begrænsninger under Licensen.",
     "disclaimerHeading": "3. Ansvarsfraskrivelse",
     "disclaimerAsIs": "Materialerne på CB-Nets hjemmeside stilles til rådighed \"som de er\". CB-Net giver ingen garantier, hverken udtrykkelige eller underforståede, og fraskriver sig og afviser hermed alle andre garantier, herunder uden begrænsning underforståede garantier eller betingelser om salgbarhed, egnethed til et bestemt formål eller ikke-krænkelse af immaterielle rettigheder eller anden krænkelse af rettigheder.",
@@ -700,10 +700,10 @@
     "accuracyHeading": "5. Materialernes nøjagtighed",
     "accuracy": "Materialerne på CB-Nets hjemmeside kan indeholde tekniske, typografiske eller fotografiske fejl. CB-Net garanterer ikke, at nogen af materialerne på hjemmesiden er nøjagtige, fuldstændige eller aktuelle. CB-Net kan til enhver tid foretage ændringer i materialerne på hjemmesiden uden varsel. CB-Net forpligter sig dog ikke til at opdatere materialerne.",
     "linksHeading": "6. Links",
-    "links": "CB-Net har ikke gennemgået alle de websteder, der linkes til fra hjemmesiden, og er ikke ansvarlig for indholdet på sådanne linkede websteder. At et link er medtaget, betyder ikke, at CB-Net godkender webstedet. Brug af sådanne linkede hjemmesider sker på brugerens egen risiko.",
+    "links": "CB-Net har ikke gennemgået alle de websteder, der linkes til fra CB-Nets hjemmeside, og er ikke ansvarlig for indholdet på disse websteder. At et link er medtaget, betyder ikke, at CB-Net godkender webstedet. Brug af sådanne websteder sker på brugerens egen risiko.",
     "modificationsHeading": "7. Ændringer",
     "modifications": "CB-Net kan til enhver tid revidere disse servicevilkår for sin hjemmeside uden varsel. Ved at bruge denne hjemmeside accepterer du at være bundet af den til enhver tid gældende version af disse servicevilkår.",
     "lawHeading": "8. Lovvalg",
-    "law": "Disse vilkår og betingelser er underlagt og fortolkes i overensstemmelse med lovgivningen i Det Forenede Kongerige, og du underkaster dig uigenkaldeligt den eksklusive jurisdiktion hos domstolene i denne stat eller på dette sted."
+    "law": "Disse vilkår og betingelser er underlagt og fortolkes i overensstemmelse med lovgivningen i Det Forenede Kongerige, og du underkaster dig uigenkaldeligt domstolenes eksklusive jurisdiktion i denne stat eller på dette sted."
   }
 }

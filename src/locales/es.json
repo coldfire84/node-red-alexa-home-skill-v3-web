@@ -155,7 +155,7 @@
       }
     },
     "footnote": "*Consulta las restricciones por mercado/región encima de la tabla.",
-    "disclaimer": "<b>Exención de responsabilidad</b>: ni yo ni los creadores de este servicio y sitio web somos responsables de ningún problema derivado de su uso, incluidos pérdidas o daños de equipos o bienes, lesiones o pérdida de la vida. Utilizas este servicio bajo tu propia responsabilidad."
+    "disclaimer": "<b>Exención de responsabilidad</b>: ni yo ni los creadores de este servicio y sitio web somos responsables de ningún problema derivado de su uso, incluidas pérdidas o daños de equipos o bienes, lesiones o pérdida de la vida. Utilizas este servicio bajo tu propia responsabilidad."
   },
   "interfaces": {
     "BrightnessController": "Control de brillo",
@@ -184,7 +184,7 @@
     "stuck": "¿Todavía tienes problemas? Lee la <a href=\"{{docs}}\">documentación</a> o plantea dudas, errores y peticiones de funciones en el <a href=\"{{issues}}\">repositorio de GitHub de este proyecto</a>.",
     "slack": "También hay un nuevo <a href=\"{{url}}\">canal de Slack</a> donde puedes participar en la conversación.",
     "disclaimerHeading": "Exención de responsabilidad",
-    "disclaimer": "Ni yo ni los creadores y colaboradores de este servicio y/o sitio web somos responsables de ningún problema derivado de su uso, incluidos pérdidas o daños relacionados con equipos, bienes, lesiones o la vida. Utilizas este servicio bajo tu propia responsabilidad.",
+    "disclaimer": "Ni yo ni los creadores y colaboradores de este servicio y/o sitio web somos responsables de ningún problema derivado de su uso, incluidas pérdidas o daños relacionados con equipos, bienes, lesiones o la vida. Utilizas este servicio bajo tu propia responsabilidad.",
     "privacyHeading": "Política de privacidad",
     "privacyLink": "Haz clic para ver la <a href=\"/privacy\">Política de privacidad</a> asociada a este servicio.",
     "privacySummary": "En la práctica, se almacena una cantidad limitada de datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país de residencia y la información que introduces para los dispositivos concretos que quieres controlar. Las direcciones IP también se almacenan en los registros del proxy inverso y en Google Analytics para ayudar a resolver problemas del servicio.",
@@ -634,7 +634,7 @@
     "lastUsed": "Para cada cuenta también registramos el día (solo la fecha, no la hora) en que se usó por última vez desde cada uno de estos: Alexa, Google, Node-RED y un inicio de sesión en este sitio web. Cada nuevo día sustituye al anterior; no se guarda con él ningún historial, dirección IP ni datos del navegador o del dispositivo. Lo usamos para encontrar cuentas que ya no se usan.",
     "trackingHeading": "Datos de seguimiento y cookies",
     "tracking": "Usamos cookies y tecnologías de seguimiento similares para hacer un seguimiento de la actividad en nuestro Servicio y conservar cierta información.",
-    "cookiesAre": "Las cookies son archivos con una pequeña cantidad de datos que pueden incluir un identificador único anónimo. Un sitio web envía las cookies a tu navegador y estas se almacenan en tu dispositivo. Otras tecnologías de seguimiento que también se usan son balizas, etiquetas y scripts para recopilar y hacer un seguimiento de la información y para mejorar y analizar nuestro Servicio.",
+    "cookiesAre": "Las cookies son archivos con una pequeña cantidad de datos que pueden incluir un identificador único anónimo. Un sitio web envía las cookies a tu navegador y estas se almacenan en tu dispositivo. También se usan balizas, etiquetas y scripts como tecnologías de seguimiento para recopilar y hacer un seguimiento de la información y para mejorar y analizar nuestro Servicio.",
     "refuse": "Puedes indicar a tu navegador que rechace todas las cookies o que te avise cuando se envíe una cookie. Sin embargo, si no aceptas las cookies, es posible que no puedas usar algunas partes de nuestro Servicio.",
     "examples": "Ejemplos de cookies que usamos:",
     "sessionCookies": "<strong>Cookies de sesión.</strong> Usamos cookies de sesión para hacer funcionar nuestro Servicio.",
@@ -696,7 +696,7 @@
     "licenseAsIs": "Salvo que lo exija la legislación aplicable o se acuerde por escrito, el software distribuido bajo la Licencia se distribuye “TAL CUAL”, SIN GARANTÍAS NI CONDICIONES DE NINGÚN TIPO, ya sean expresas o implícitas. Consulta la Licencia para ver el texto concreto que rige los permisos y las limitaciones previstos en ella.",
     "disclaimerHeading": "3. Exención de responsabilidad",
     "disclaimerAsIs": "Los materiales del sitio web de CB-Net se proporcionan “tal cual”. CB-Net no ofrece ninguna garantía, expresa o implícita, y por la presente rechaza y niega todas las demás garantías, incluidas, entre otras, las garantías o condiciones implícitas de comerciabilidad, idoneidad para un fin determinado o no infracción de la propiedad intelectual u otra vulneración de derechos.",
-    "disclaimerAccuracy": "Además, CB-Net no garantiza ni formula ninguna declaración sobre la exactitud, los resultados probables o la fiabilidad del uso de los materiales de su sitio web, ni en relación con dichos materiales o con cualquier sitio enlazado a este sitio.",
+    "disclaimerAccuracy": "Además, CB-Net no garantiza ni formula ninguna declaración sobre la exactitud, los resultados probables o la fiabilidad del uso de los materiales de su sitio web, ni sobre dichos materiales ni sobre ningún sitio enlazado a este sitio.",
     "limitationsHeading": "4. Limitaciones",
     "limitations": "En ningún caso CB-Net ni sus proveedores serán responsables de ningún daño (incluidos, entre otros, los daños por pérdida de datos o de beneficios, o por interrupción de la actividad) derivado del uso o de la imposibilidad de usar los materiales del sitio web de CB-Net, incluso si se ha notificado a CB-Net o a un representante autorizado de CB-Net, verbalmente o por escrito, la posibilidad de dichos daños. Dado que algunas jurisdicciones no permiten limitaciones de las garantías implícitas ni limitaciones de responsabilidad por daños consecuentes o incidentales, es posible que estas limitaciones no se apliquen en tu caso.",
     "accuracyHeading": "5. Exactitud de los materiales",
