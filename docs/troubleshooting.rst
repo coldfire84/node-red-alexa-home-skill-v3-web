@@ -89,10 +89,14 @@ There is also a new `Slack Workspace <https://join.slack.com/t/cb-net/shared_inv
 
 Throttling?
 ################
-Yes, throttling. There is an AWS Lambda function that supports this service/ any Amazon Alexa interactions. In order to limit potential costs and ensure a good service experience for users across Node-RED Smart Home Control, a rate limiter is in-place for:
+Yes, throttling. In order to limit potential costs and ensure a good service experience for users across Node-RED Smart Home Control, rate limits are in place. In day-to-day usage you are extremely unlikely to reach them, however during testing you may trigger a limit against your account/ a specific device.
 
-* Viewing state in the Alexa Application
+The main limits for assistant requests, each over a one-hour window:
 
-In day-to-day usage you are extremely unlikely to be throttled, however during testing you may trigger the rate limit against your account/ a specific device.
+* Alexa state requests (for example viewing a device in the Alexa app): 250 per device. Once exceeded you will be unable to request state data on that device until the window ends, and the service tries to show a warning in the Node-RED debug sidebar.
+* Google Assistant requests (commands and state queries): 1,000 per account.
+* Linking the Alexa skill to your account: 20 per account.
 
-.. note:: The current rate limit is 100 requests, per device, per hour. If you exceed the defined limit you will be unable to request state data on the specific device for one hour. Commands are currently unaffected by this limit. This is subject to change at any time, without warning.
+Commands do not count towards the Alexa state limit. Sign-in, registration, other web pages and repeated failed sign-ins from assistant services also have limits per address, to protect against abuse.
+
+.. note:: These limits are subject to change at any time, without warning.
