@@ -20,6 +20,11 @@ const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
 const octiconSvgs = require('@primer/octicons');
 const { sameAddressCheck } = require('../services/proxy-check');
+const {
+  requestLanguage,
+  applyLanguage,
+  englishOnly,
+} = require('../services/request-language');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -315,11 +320,15 @@ function createApp({ sessionStore, cookieSecret }) {
     res.locals.navPath = req.path;
     next();
   });
+  // The page's language (services/request-language.js); server-to-server
+  // calls stay in English
+  app.use(requestLanguage({ serverPaths: API_PATHS }));
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
-  app.use('/admin', require('../routes/admin')); // Admin Interface
+  app.use('/admin', englishOnly(), require('../routes/admin')); // Admin Interface (English)
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
+  app.use('/language', require('../routes/language')); // Language menus
   app.use('/api/ghome', require('../routes/ghome')); // Google Home API
   app.use('/api/v1', require('../routes/alexa')); // Alexa API
   app.use('/', require('../routes/default'));
@@ -361,6 +370,8 @@ function createApp({ sessionStore, cookieSecret }) {
       (p) => req.path === p || req.path.startsWith(p + '/')
     );
     if (api || req.accepts(['html', 'json', 'text']) !== 'html') return plain();
+    // Errors before the language middleware (a session store failure, say)
+    applyLanguage(req, res);
     res.status(status);
     res.render(
       'pages/error',
@@ -370,7 +381,7 @@ function createApp({ sessionStore, cookieSecret }) {
           brand: process.env.BRAND,
           status,
         },
-        errorPage(status)
+        errorPage(status, req.t)
       ),
       (renderError, html) => {
         if (!renderError) return res.send(html);
@@ -392,29 +403,27 @@ function errorStatus(err) {
     : 500;
 }
 
-// What the error page says, in plain words
-function errorPage(status) {
+// What the error page says, in plain words, in the page's language
+function errorPage(status, t) {
   const brand = process.env.BRAND;
   if (status === 404) {
     return {
-      title: 'Page not found | ' + brand,
-      heading: 'Page not found',
-      text: 'There is no page at this address. It may have moved, or the link may be mistyped.',
+      title: t('errors.notFound.heading') + ' | ' + brand,
+      heading: t('errors.notFound.heading'),
+      text: t('errors.notFound.text'),
     };
   }
   if (status >= 500) {
     return {
-      title: 'Something went wrong | ' + brand,
-      heading: 'Something went wrong',
-      text: 'The page could not be shown because of a problem on our side. Please try again in a few minutes.',
+      title: t('errors.server.heading') + ' | ' + brand,
+      heading: t('errors.server.heading'),
+      text: t('errors.server.text'),
     };
   }
   return {
-    title: (http.STATUS_CODES[status] || 'Error') + ' | ' + brand,
-    heading: 'This request could not be handled',
-    text:
-      (http.STATUS_CODES[status] || 'Error') +
-      '. Please go back and try again.',
+    title: t('errors.other.title', { status }) + ' | ' + brand,
+    heading: t('errors.other.heading'),
+    text: t('errors.other.text', { status }),
   };
 }
 
