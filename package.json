@@ -1,6 +1,6 @@
 {
   "name": "node-red-alexa-home-skill-v3",
-  "version": "0.55.2",
+  "version": "0.56.0",
   "description": "",
   "main": "src/app.js",
   "scripts": {
