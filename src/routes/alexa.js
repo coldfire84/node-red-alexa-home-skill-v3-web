@@ -298,10 +298,15 @@ router.post(
 // with Login with Amazon and the tokens are stored (or at once when the
 // service has no Login with Amazon credentials, as before 0.55); otherwise
 // 200 with an Alexa.Authorization ErrorResponse, type ACCEPT_GRANT_FAILED.
+// After a new link (a code exchanged, first link or relink) the account's
+// device list is sent to Alexa a few seconds after the answer (notify.js
+// linked); the answer never waits for it or depends on it.
 const {
   acceptGrantAsync,
   errorCategory,
 } = require('../services/alexa-gateway');
+// After a link, the account's device list is sent to Alexa (notify.js)
+const notify = require('../services/notify');
 const regionFromLambdaRegion =
   require('../services/alexa-region').regionFromLambdaRegion;
 // The Lambda waits 1.5 s for this route. The network hop from the Lambda,
@@ -374,6 +379,19 @@ router.post(
           payload: {},
         },
       });
+      // A new link (first or relink, not the same code again): send the
+      // device list after the answer. Without Login with Amazon credentials
+      // nothing is exchanged and no event can be sent.
+      if (result.exchanged && !result.replay) {
+        try {
+          notify.linked(req.user);
+        } catch (e) {
+          logger.log('error', '[AlexaAuth] Device list not queued after link', {
+            user: userRef(req.user),
+            error: errorCategory(e),
+          });
+        }
+      }
     } catch (e) {
       logger.log(
         'error',

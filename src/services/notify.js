@@ -8,6 +8,16 @@
 // - Alexa: DeleteReport for deleted endpoints, then AddOrUpdateReport for
 //   added or changed ones (alexa-discovery.js), when Amazon is active.
 // - Google: one Request Sync (homegraph.js), when Google is active.
+// After the Alexa skill is linked (AcceptGrant, linked()), the account's
+// whole Alexa inventory is sent as well, through the same path as the
+// superuser's resend (resend-device-lists.js planAccountAsync): discovery
+// from the Alexa app no longer reaches this skill (no Discover directive
+// arrives), so this is how a new link gets the device list. It waits
+// linkDelayMs after the link, on a timer of its own, so it follows the
+// AcceptGrant answer and leaves the other sends' timing alone; links in
+// that wait are one send, with the newest link's token. Deletes recorded
+// meanwhile are sent first, and the inventory is sent even if Alexa
+// refuses them.
 // Each platform has at most one send in flight per account; changes that
 // arrive meanwhile wait for the next send. Payloads are built from the
 // database when they are sent, so a send always carries the current
@@ -22,10 +32,11 @@
 // Pending changes are kept in memory only. On a graceful shutdown
 // (SIGTERM, SIGINT) app.js sends what is pending, for at most a few
 // seconds; a crash, or a send still failing when that time is up, loses
-// them. What is lost is reconciled only by the next full device list:
-// Google asks for one (SYNC) itself from time to time, and Alexa when the
-// person asks it to discover devices. Until then Alexa keeps a device
-// deleted meanwhile, and Google may keep it until its next SYNC.
+// them. Google reconciles what is lost at its next full device list (SYNC),
+// which it asks for itself from time to time. Alexa gets the current devices
+// again when the skill is linked again or the superuser resends device
+// lists, but that adds and updates devices only: a delete that is lost
+// stays in Alexa until the person removes the device in the Alexa app.
 //
 // A Request Sync that Google accepts after the account owner changed
 // devices counts as the account being seen by Google (last-seen.js); one
@@ -52,6 +63,9 @@ const options = {
   // 0 sends at once (after the current request); unset or invalid: 3 s
   debounceMs: debounceFromEnv(process.env.NOTIFY_DEBOUNCE_MS, 3000),
   maxWaitMs: 15000,
+  // After the Alexa skill is linked: the wait before the full device list
+  // is sent, so it follows the AcceptGrant answer
+  linkDelayMs: 3000,
   // Database errors: tries in all, and the wait before the first retry
   // (doubled for each retry after it)
   retryAttempts: 5,
@@ -61,6 +75,7 @@ const options = {
 const newCounts = () => ({ sent: 0, failed: 0, skipped: 0 });
 const stats = {
   changes: 0,
+  links: 0,
   coalesced: 0,
   retried: 0,
   abandoned: 0,
@@ -68,12 +83,15 @@ const stats = {
   google: newCounts(),
 };
 
-// account id -> { id, timer, firstAt, alexa: {...}, google: {...} }
+// account id -> { id, timer, linkTimer, firstAt, alexa: {...}, google: {...} }
 const accounts = new Map();
 // Owner lookups for deletes by the superuser, not yet settled
 const lookups = new Set();
 // True while app.js sends what is pending before the process ends
 let draining = false;
+
+// An error's name or code, never its message (alexa-gateway.js)
+const errorCategory = (e) => require('./alexa-gateway').errorCategory(e);
 
 /** Raised when the database could not be read: the send is tried again. */
 class DatabaseError extends Error {}
@@ -93,10 +111,14 @@ function entryFor(id) {
     entry = {
       id,
       timer: null,
+      // The wait after a link (linked()), before the inventory is due
+      linkTimer: null,
       firstAt: 0,
       alexa: {
         changed: new Set(),
         deleted: new Set(),
+        // The whole inventory, after a link
+        full: false,
         inflight: null,
         failures: 0,
       },
@@ -107,7 +129,7 @@ function entryFor(id) {
   return entry;
 }
 
-const alexaPending = (p) => p.changed.size > 0 || p.deleted.size > 0;
+const alexaPending = (p) => p.full || p.changed.size > 0 || p.deleted.size > 0;
 
 function schedule(entry, delayMs) {
   const now = Date.now();
@@ -163,18 +185,52 @@ const changed = (user, endpointIds, opts) =>
 const deleted = (user, endpointIds, opts) =>
   record(user, endpointIds, true, opts);
 
+/**
+ * The Alexa skill was linked (AcceptGrant exchanged a new code): send the
+ * account's whole Alexa inventory after linkDelayMs. Another link in that
+ * wait starts it again (one send, with the newest link's token).
+ */
+function linked(user) {
+  if (!user || user._id === undefined) return;
+  const entry = entryFor(user._id);
+  stats.links += 1;
+  if (entry.linkTimer) clearTimeout(entry.linkTimer);
+  entry.linkTimer = setTimeout(
+    () => linkDue(entry),
+    draining ? 0 : options.linkDelayMs
+  );
+  if (entry.linkTimer.unref) entry.linkTimer.unref();
+}
+
+// The wait after a link is over: the inventory goes with the next send,
+// now if none is scheduled (a scheduled one keeps its time)
+function linkDue(entry) {
+  entry.linkTimer = null;
+  entry.alexa.full = true;
+  if (!entry.timer) schedule(entry, 0);
+}
+
 function flush(entry) {
   entry.timer = null;
   if (!entry.alexa.inflight && alexaPending(entry.alexa)) {
-    const work = { changed: entry.alexa.changed, deleted: entry.alexa.deleted };
+    const work = {
+      changed: entry.alexa.changed,
+      deleted: entry.alexa.deleted,
+      full: entry.alexa.full,
+    };
     entry.alexa.changed = new Set();
     entry.alexa.deleted = new Set();
+    entry.alexa.full = false;
     entry.alexa.inflight = run(
       entry,
       'alexa',
       () => sendAlexa(entry.id, work),
       () => keepAlexa(entry, work),
-      { changed: work.changed.size, deleted: work.deleted.size }
+      {
+        changed: work.changed.size,
+        deleted: work.deleted.size,
+        full: work.full,
+      }
     );
   }
   if (!entry.google.inflight && entry.google.pending) {
@@ -196,6 +252,7 @@ function flush(entry) {
 
 // Puts a failed Alexa send's changes back with those recorded since
 function keepAlexa(entry, work) {
+  if (work.full) entry.alexa.full = true;
   for (const id of work.deleted) {
     entry.alexa.deleted.add(id);
     entry.alexa.changed.delete(id);
@@ -262,6 +319,7 @@ function run(entry, platform, send, keep, size) {
       if (
         !more &&
         !entry.timer &&
+        !entry.linkTimer &&
         !entry.alexa.inflight &&
         !entry.google.inflight
       ) {
@@ -271,6 +329,7 @@ function run(entry, platform, send, keep, size) {
 }
 
 async function sendAlexa(id, work) {
+  if (work.full) return sendAlexaFull(id, work);
   const account = await read(
     Account.findById(id, {
       username: 1,
@@ -310,6 +369,71 @@ async function sendAlexa(id, work) {
     }
   );
   return result.ok ? 'sent' : 'failed';
+}
+
+// After a link: the whole inventory, as the superuser's resend sends it
+// (planAccountAsync: Amazon active, a grant stored, the Login with Amazon
+// credentials set, and at least one device the Alexa builder sends). Any
+// deletes recorded meanwhile go first, in their own send, so a refused
+// delete does not hold back the inventory. Logged with counts only.
+async function sendAlexaFull(id, work) {
+  const lists = require('./resend-device-lists');
+  const ref = userRef(id);
+  const plan = await lists
+    .planAccountAsync(id, { alexa: lists.alexaConfigured(), google: false })
+    .catch((e) => {
+      // Tried again as a database error, logged without its message
+      throw new DatabaseError(errorCategory(e));
+    });
+  const deletedIds = [...work.deleted];
+  const note = (level, fields) =>
+    logger.log(level, '[Notify] Alexa device list after link', {
+      user: ref,
+      ...fields,
+    });
+  if (!plan || !plan.amazon) {
+    note('info', { outcome: 'not linked' });
+    return 'skipped';
+  }
+  // A send that throws counts as failed, logged by its category only, and
+  // the next send still goes
+  const send = async (kind, what) => {
+    try {
+      return await alexaDiscovery.sendDiscoveryReportsAsync(plan.account, what);
+    } catch (e) {
+      return {
+        ok: false,
+        results: [{ kind, ok: false, outcome: 'error ' + errorCategory(e) }],
+      };
+    }
+  };
+  const results = [];
+  if (deletedIds.length > 0) {
+    results.push(await send('DeleteReport', { deleted: deletedIds }));
+  }
+  if (plan.alexa) {
+    results.push(
+      await send('AddOrUpdateReport', { devices: plan.alexaDevices })
+    );
+  }
+  if (results.length === 0) {
+    note('info', { endpoints: 0, outcome: 'nothing to send' });
+    return 'skipped';
+  }
+  const ok = results.every((r) => r.ok);
+  const events = results.flatMap((r) => r.results);
+  note(ok ? 'info' : 'warn', {
+    endpoints: plan.alexa ? plan.endpoints : 0,
+    deleted: deletedIds.length,
+    events: events.length,
+    outcome: ok
+      ? 'accepted'
+      : events
+          .filter((r) => !r.ok)
+          .map((r) => r.kind + ':' + r.outcome)
+          .join(','),
+  });
+  return ok ? 'sent' : 'failed';
 }
 
 async function sendGoogle(id, byOwner) {
@@ -376,7 +500,7 @@ function deletedForOwner(username, endpointIds) {
 async function whenIdle() {
   for (;;) {
     const busy = [...accounts.values()].filter(
-      (e) => e.timer || e.alexa.inflight || e.google.inflight
+      (e) => e.timer || e.linkTimer || e.alexa.inflight || e.google.inflight
     );
     if (busy.length === 0 && lookups.size === 0) return;
     await Promise.all(
@@ -401,6 +525,10 @@ async function drainAsync() {
   draining = true;
   try {
     for (const entry of accounts.values()) {
+      if (entry.linkTimer) {
+        clearTimeout(entry.linkTimer);
+        linkDue(entry);
+      }
       if (entry.timer) {
         clearTimeout(entry.timer);
         flush(entry);
@@ -428,6 +556,7 @@ module.exports = {
   stats,
   changed,
   deleted,
+  linked,
   deletedForOwner,
   whenIdle,
   drainAsync,
