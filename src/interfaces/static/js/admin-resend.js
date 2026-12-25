@@ -159,7 +159,6 @@
       if (busy) b.disabled = true;
       else if (b.id !== 'resend-start') b.disabled = false;
     });
-    root.setAttribute('aria-busy', busy ? 'true' : 'false');
     if (running && !poll) poll = setInterval(refresh, 2000);
     if (!running && poll) {
       clearInterval(poll);
@@ -185,12 +184,24 @@
       return 'the server had a problem (error ' + code + '); see the app log';
     return 'the request was refused (error ' + code + ')';
   }
+  // How long an answer may take (a dry run reads every active account)
+  var TIMEOUT_MS = 60000;
   function request(method, url, body) {
+    var abort = window.AbortController ? new AbortController() : null;
+    var timer = abort
+      ? setTimeout(function () {
+          abort.abort();
+        }, TIMEOUT_MS)
+      : null;
+    var done = function () {
+      if (timer) clearTimeout(timer);
+    };
     return fetch(url, {
       method: method,
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
+      signal: abort ? abort.signal : undefined,
     }).then(
       function (r) {
         // A session that has ended is sent to the login page
@@ -198,17 +209,24 @@
           throw new Error('your session has ended; log in again');
         return r.json().then(
           function (data) {
-            if (!r.ok) throw new Error(data.error || problem(r.status));
+            done();
+            if (!r.ok)
+              throw new Error((data && data.error) || problem(r.status));
+            if (!data || !data.status) throw new Error(problem(r.status));
             return data.status;
           },
           function () {
+            done();
             throw new Error(problem(r.status));
           }
         );
       },
-      function () {
+      function (e) {
+        done();
         throw new Error(
-          'the server could not be reached; check the connection and try again'
+          e && e.name === 'AbortError'
+            ? 'the server did not answer in time; reload the page to see where things stand'
+            : 'the server could not be reached; check the connection and try again'
         );
       }
     );
@@ -236,13 +254,27 @@
         render();
       });
   }
+  // Progress reads that fail: said after a few in a row (the run goes on
+  // in the app either way)
+  var refreshFailures = 0;
   function refresh() {
     request('GET', '/admin/resend/status').then(
       function (next) {
+        if (refreshFailures >= 3) message('');
+        refreshFailures = 0;
         status = next;
         render();
       },
-      function () {}
+      function (e) {
+        refreshFailures += 1;
+        if (refreshFailures === 3)
+          message(
+            'The progress could not be read: ' +
+              e.message +
+              '. Sending goes on in the app; reload the page to check.',
+            'warning'
+          );
+      }
     );
   }
   root.addEventListener('click', function (e) {
