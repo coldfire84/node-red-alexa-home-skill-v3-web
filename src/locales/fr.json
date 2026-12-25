@@ -1,0 +1,711 @@
+{
+  "titles": {
+    "home": "Accueil",
+    "about": "À propos",
+    "privacy": "Politique de confidentialité",
+    "tos": "Conditions d'utilisation",
+    "login": "Connexion",
+    "register": "Inscription",
+    "verify": "Vérifier le compte",
+    "verifyResend": "Renvoyer la vérification",
+    "changePassword": "Changer le mot de passe",
+    "lostPassword": "Récupération du compte",
+    "account": "Mon compte",
+    "devices": "Mes appareils",
+    "linking": "Associer le compte"
+  },
+  "nav": {
+    "main": "Principal",
+    "menu": "Menu",
+    "home": "Accueil",
+    "documentation": "Documentation",
+    "inEnglish": "en anglais",
+    "opensNewTab": "(s'ouvre dans un nouvel onglet)",
+    "about": "À propos",
+    "privacy": "Politique de confidentialité",
+    "login": "Se connecter",
+    "register": "S'inscrire",
+    "account": "Compte",
+    "signedInAs": "Connecté en tant que <strong translate=\"no\">{{user}}</strong>",
+    "myDevices": "Mes appareils",
+    "myAccount": "Mon compte",
+    "logout": "Se déconnecter"
+  },
+  "theme": {
+    "label": "Thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "language": {
+    "label": "Langue",
+    "choose": "Choisir une langue",
+    "apply": "Changer"
+  },
+  "footer": {
+    "legal": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
+  },
+  "common": {
+    "close": "Fermer"
+  },
+  "home": {
+    "welcome": "Bienvenue sur le point d'inscription de {{brand}}. Ce service fonctionne avec Amazon Alexa et avec Google Assistant / Google Home.",
+    "availability": "Disponible dans 12 pays pour Amazon Alexa, ainsi qu'en anglais et en allemand pour Google Home / Google Assistant (d'autres marchés suivront !), ce service web vous permet d'ajouter rapidement la commande vocale à vos flux Node-RED.",
+    "outOfBand": "Le service prend en charge les mises à jour d'état « hors bande » (issues d'interactions physiques avec l'appareil ou d'autres interactions automatisées), tout en affichant l'état des appareils en temps réel dans les applications d'assistants intelligents.",
+    "support": "Vous pouvez participer aux frais de développement et d'hébergement de ce service via PayPal : {{paypalButton}} ou bien via <a href=\"{{sponsors}}\">le programme GitHub Sponsors.</a>",
+    "donate": "Faire un don avec PayPal",
+    "screenshotAlt": "Captures d'écran des applications Alexa et Google Home",
+    "capabilitiesHeading": "Fonctionnalités",
+    "capabilitiesIntro": "{{brand}} prend en charge de nombreuses fonctionnalités, présentées dans le tableau ci-dessous. Certaines fonctionnalités dépendent de la région ; pour en savoir plus (spécifique à Alexa), consultez la <a href=\"{{url}}\">liste des interfaces de fonctionnalités et des langues prises en charge.</a> Limitations régionales actuelles concernant ce service :",
+    "lockLimit": "<strong>Lock Controller :</strong> indisponible pour les utilisateurs situés en Italie et au Mexique",
+    "colAlexa": "Interface Alexa",
+    "colGoogle": "Trait Google",
+    "colControls": "Commandes prises en charge",
+    "colUsage": "Exemple d'utilisation",
+    "colCommands": "Exemples de commandes",
+    "experimental": "Expérimental",
+    "experimentalNumber": "Expérimental (valeurs numériques uniquement)",
+    "experimentalNote": "Expérimental*",
+    "none": "Aucun",
+    "openCloseBlinds": "OpenClose (stores et auvents uniquement)",
+    "noCommands": "*Aucune commande*",
+    "notApplicable": "S.O.",
+    "rows": {
+      "brightness": {
+        "controls": "0-100 %, augmenter, diminuer",
+        "usage": "Ampoule ou lampe connectée compatible MQTT",
+        "commands": "« Alexa, règle la lumière du salon sur 50 % », « Alexa, (augmente | baisse | tamise) la lumière du salon », \"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "controls": "Numéro ou nom de chaîne, etc.",
+        "usage": "Nœud HTTP Out",
+        "commands": "« Alexa, règle la chaîne de la télé du salon sur (101 | TF1) », \"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "controls": "Rouge, vert, bleu, etc.",
+        "usage": "Ampoule ou lampe connectée compatible MQTT",
+        "commands": "« Alexa, mets la lumière du salon sur (vert | rouge | jaune | etc.) », \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "controls": "Chaud, blanc chaud, incandescent, blanc tamisé, blanc, lumière du jour, blanc lumière du jour, froid, blanc froid",
+        "usage": "Ampoule ou lampe connectée compatible MQTT",
+        "commands": "« Alexa, mets la lumière du salon en blanc chaud », \"Hey Google, set Lounge Light to Warm White\""
+      },
+      "contact": {
+        "commands": "« Alexa, est-ce que la fenêtre de la cuisine est ouverte ? » Vous pouvez aussi utiliser cette interface comme déclencheur."
+      },
+      "input": {
+        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 et « chromecast »",
+        "usage": "Amplificateur Yamaha MusicCast",
+        "commands": "« Alexa, sélectionne l'entrée HDMI1 de l’ampli AV »"
+      },
+      "lock": {
+        "controls": "Verrouiller / Déverrouiller",
+        "usage": "Serrure connectée via MQTT",
+        "commands": "« Alexa, verrouille la porte d'entrée », \"OK Google, unlock Front Door\""
+      },
+      "motion": {
+        "commands": "Vous pouvez utiliser cette interface comme déclencheur avec Alexa"
+      },
+      "playback": {
+        "controls": "Lecture, pause, arrêt, avance rapide, retour rapide, suivant, précédent, reprendre au début",
+        "usage": "Kodi RPC (y compris le contrôle de l'extension Plex)",
+        "commands": "« Alexa, (mets en pause | lance la lecture sur | arrête) la télé de la cuisine », \"Hey Google, pause Kitchen TV\""
+      },
+      "percentage": {
+        "controls": "Augmenter de %, diminuer de %, régler sur un pourcentage précis",
+        "usage": "Tout ventilateur compatible MQTT",
+        "commands": "« Alexa, règle le ventilateur de la chambre sur 50 % »"
+      },
+      "power": {
+        "controls": "Marche / Arrêt",
+        "usage": "Tout interrupteur ou toute prise connectée compatible MQTT, Kodi RPC (avec HDMI CEC)",
+        "commands": "« Alexa, (allume | éteins) la lumière de la cuisine », « Alexa, (allume | éteins) la télé de la cuisine », \"Hey Google, turn (on | off) Kitchen Light\""
+      },
+      "range": {
+        "controls": "De 0 à 100 (stores), de 0 à 10 (tout autre appareil)",
+        "usage": "Tout store connecté compatible MQTT.",
+        "commands": "« Alexa, (monte | baisse) le store de la cuisine », « Alexa, règle le store de la cuisine sur 100 », \"Hey Google, (close | open) Kitchen Blind\""
+      },
+      "scene": {
+        "controls": "Marche / Arrêt",
+        "usage": "Tout interrupteur connecté compatible MQTT",
+        "commands": "« Alexa, allume Soirée cinéma », \"Hey Google, start Movie Night\""
+      },
+      "speaker": {
+        "controls": "Régler le volume sur un nombre, monter / baisser le volume, couper le son, réactiver le son",
+        "usage": "Amplificateur, AVR, tout appareil dont le volume peut être réglé sur une valeur précise",
+        "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV », « Alexa, règle le volume de l'ampli AV sur 50 », \"Hey Google, set AV Receiver volume to 25%\""
+      },
+      "stepSpeaker": {
+        "controls": "Monter / baisser le volume, couper le son, réactiver le son",
+        "usage": "Appareil dont le volume ne peut pas être réglé sur une valeur précise, mais seulement augmenté, diminué ou coupé",
+        "commands": "« Alexa, (monte | baisse | coupe) le volume de l'ampli AV »"
+      },
+      "temperature": {
+        "commands": "« Alexa, quelle est la température dans le salon ? »"
+      },
+      "thermostat": {
+        "name": "Contrôle du thermostat (point unique)",
+        "controls": "Automatique, Éco, chauffage, climatisation, température précise",
+        "usage": "Tout thermostat dans Node-RED",
+        "commands": "« Alexa, règle le thermostat sur 22 degrés », \"Hey Google, set Thermostat to 22 degrees\""
+      }
+    },
+    "footnote": "*Voir les restrictions par marché / région au-dessus du tableau.",
+    "disclaimer": "<b>Avertissement</b> : moi-même / les créateurs de ce service et de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques."
+  },
+  "interfaces": {
+    "BrightnessController": "Contrôle de la luminosité",
+    "ChannelController": "Contrôle des chaînes",
+    "ColorController": "Contrôle de la couleur",
+    "ColorTemperatureController": "Contrôle de la température de couleur",
+    "ContactSensor": "Capteur de contact",
+    "InputController": "Contrôle de l'entrée",
+    "LockController": "Contrôle de la serrure",
+    "MotionSensor": "Détecteur de mouvement",
+    "PercentageController": "Contrôle du pourcentage",
+    "PlaybackController": "Contrôle de la lecture",
+    "PowerController": "Contrôle de l'alimentation",
+    "RangeController": "Contrôle de la plage",
+    "SceneController": "Contrôle des scènes",
+    "Speaker": "Contrôle de l'enceinte",
+    "StepSpeaker": "Contrôle de l'enceinte (par paliers)",
+    "TemperatureSensor": "Capteur de température",
+    "ThermostatController": "Contrôle du thermostat"
+  },
+  "about": {
+    "heading": "À propos de ce service",
+    "origins": "Découvrez les origines de ce service <a href=\"{{url}}\">ici</a>",
+    "helpHeading": "Besoin d'aide ?",
+    "help": "Une <a href=\"/docs\">documentation complète</a> est disponible.",
+    "stuck": "Toujours bloqué ? Lisez la <a href=\"{{docs}}\">documentation</a>, ou posez vos questions, signalez des bugs et proposez des fonctionnalités dans le <a href=\"{{issues}}\">dépôt GitHub de ce projet</a>.",
+    "slack": "Il existe aussi un nouveau <a href=\"{{url}}\">canal Slack</a> pour participer à la discussion !",
+    "disclaimerHeading": "Avertissement",
+    "disclaimer": "Moi-même / les créateurs et contributeurs de ce service et/ou de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques.",
+    "privacyHeading": "Politique de confidentialité",
+    "privacyLink": "Cliquez pour consulter la <a href=\"/privacy\">Politique de confidentialité</a> associée à ce service.",
+    "privacySummary": "Concrètement, des données personnelles limitées sont conservées, à savoir votre adresse e-mail, votre nom d'utilisateur, votre pays de résidence et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont également conservées dans les journaux du proxy inverse et dans Google Analytics afin d'aider à résoudre les problèmes du service.",
+    "cookiesSummary": "Des cookies sont utilisés pour maintenir les sessions du navigateur et suivre les performances du service via les plateformes Google Analytics. Ces données permettent d'améliorer et de développer le service à l'avenir pour résoudre les problèmes de performances."
+  },
+  "login": {
+    "heading": "Veuillez vous connecter",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "lostPassword": "Mot de passe oublié ?",
+    "resendVerification": "Renvoyer l'e-mail de vérification du compte",
+    "register": "Créer un compte ?",
+    "viewTerms": "Voir les Conditions d'utilisation",
+    "viewPrivacy": "Voir la Politique de confidentialité"
+  },
+  "signInErrors": {
+    "incorrect": "Le mot de passe ou le nom d'utilisateur est incorrect",
+    "locked": "Compte verrouillé après trop de tentatives de connexion infructueuses",
+    "tooSoon": "Le compte est actuellement verrouillé. Réessayez plus tard",
+    "noUsername": "Aucun nom d'utilisateur n'a été indiqué",
+    "noPassword": "Aucun mot de passe n'a été indiqué",
+    "missing": "Identifiants manquants",
+    "disabled": "Compte utilisateur désactivé !",
+    "notVerified": "Compte utilisateur non vérifié !",
+    "notPossible": "Authentification impossible. Aucune valeur de salage enregistrée"
+  },
+  "register": {
+    "heading": "Créer un compte",
+    "username": "Nom d'utilisateur",
+    "usernameTitle": "De 5 à 15 caractères : uniquement des lettres minuscules a-z et des chiffres 0-9.",
+    "usernameHelp": "Doit comporter de 5 à 15 caractères, uniquement des lettres minuscules a-z et des chiffres 0-9.",
+    "email": "E-mail",
+    "emailTitle": "Adresse e-mail.",
+    "emailHelp": "Vous devrez vérifier votre adresse e-mail.",
+    "country": "Pays",
+    "countryHelp": "Doit correspondre au pays du compte Amazon utilisé avec vos appareils Alexa / Echo.",
+    "password": "Mot de passe",
+    "passwordTitle": "Doit contenir des majuscules, des minuscules, un chiffre ou un caractère spécial et au moins 12 caractères",
+    "passwordHelp": "Au moins 12 caractères, dont des majuscules, des minuscules et des chiffres ou des caractères spéciaux.",
+    "submit": "S'inscrire"
+  },
+  "verify": {
+    "heading": "Vérification du compte",
+    "intro": "Saisissez la valeur du jeton et cliquez sur « Vérifier le compte » pour terminer la vérification de votre compte !",
+    "token": "Jeton",
+    "submit": "Vérifier le compte",
+    "noToken": "Aucun jeton fourni dans l'URL, veuillez saisir la valeur du jeton manuellement ci-dessous !"
+  },
+  "verifyResend": {
+    "heading": "Renvoyer l'e-mail de vérification",
+    "intro": "Utilisez ce formulaire pour recevoir à nouveau l'e-mail de vérification de votre compte.",
+    "email": "Adresse e-mail",
+    "submit": "Envoyer"
+  },
+  "lostPassword": {
+    "heading": "Réinitialiser le mot de passe",
+    "email": "Adresse e-mail",
+    "submit": "Réinitialiser"
+  },
+  "changePassword": {
+    "heading": "Nouveau mot de passe",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "Confirmez l'adresse e-mail",
+    "emailHelp": "Saisie manuelle obligatoire pour éviter que les scanners d'e-mails n'utilisent le jeton à usage unique !",
+    "token": "Jeton",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le mot de passe",
+    "confirmTitle": "Saisissez à nouveau le mot de passe",
+    "help": "Le mot de passe doit contenir au moins 12 caractères, dont des majuscules, des minuscules et des chiffres ou symboles.",
+    "submit": "Enregistrer"
+  },
+  "account": {
+    "heading": "Mon compte",
+    "intro": "Utilisez ce formulaire pour modifier votre adresse e-mail et votre pays de résidence. Vous pouvez aussi accéder d'ici au formulaire de réinitialisation du mot de passe.",
+    "username": "Nom d'utilisateur :",
+    "usernameTitle": "Votre nom d'utilisateur ne peut pas être modifié.",
+    "email": "E-mail :",
+    "country": "Pays :",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "passwordIntro": "Pour changer votre mot de passe, cliquez sur le bouton ci-dessous.",
+    "changePassword": "Changer le mot de passe",
+    "tokensIntro": "Réinitialisez vos jetons OAuth Google et Amazon avec le bouton ci-dessous (vous devrez ensuite associer à nouveau votre ou vos comptes pour utiliser ce service !).",
+    "deleteTokens": "Supprimer les jetons",
+    "deleteIntro": "Vous souhaitez supprimer votre compte ? Cliquez sur le bouton ci-dessous pour supprimer votre compte et toutes les données associées.",
+    "deleteAccount": "Supprimer le compte"
+  },
+  "devices": {
+    "warning": "Attention !",
+    "verifyWarning": "<strong>Attention !</strong> Vous devez vérifier votre compte ! Rendez-vous sur <a href=\"{{url}}\">{{url}}</a> pour générer un jeton de vérification par e-mail et terminer la procédure.",
+    "linkWarning": "<strong>Attention !</strong> Vous devez encore associer votre compte Amazon / Google pour utiliser ce service ! Consultez <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">cette page</a> pour en savoir plus.",
+    "support": "Vous pouvez soutenir le fonctionnement de ce service via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
+    "heading": "Appareils de l'utilisateur : {{user}}",
+    "total": "Total : {{total}}",
+    "colName": "Nom",
+    "colDescription": "Description",
+    "colCapabilities": "Fonctionnalités",
+    "colManage": "Gérer",
+    "needsReview": "À vérifier",
+    "issueCount_one": "{{count}} problème",
+    "issueCount_many": "{{count}} problèmes",
+    "issueCount_other": "{{count}} problèmes",
+    "reviewLabel": "À vérifier : {{name}}, {{issues}}",
+    "reviewTitle": "{{issues}} : {{fields}}",
+    "edit": "Modifier",
+    "editLabel": "Modifier {{name}}",
+    "delete": "Supprimer",
+    "deleteLabel": "Supprimer {{name}}",
+    "add": "Ajouter un appareil",
+    "changesSent": "Les modifications de vos appareils sont envoyées automatiquement à vos comptes Alexa et Google Home associés, généralement en quelques secondes. Associer (ou réassocier) la skill Alexa envoie aussi vos appareils à Alexa."
+  },
+  "deviceForm": {
+    "title": "Configuration de l'appareil",
+    "issuesTitle": "Problèmes avec cet appareil",
+    "name": "Nom",
+    "nameHelp": "Lettres, chiffres, espaces et apostrophes, 128 caractères maximum. C'est le nom que vous utiliserez pour vous adresser à Alexa.",
+    "description": "Description",
+    "roomHint": "Pièce (indication Google)",
+    "optional": "Facultatif",
+    "deviceType": "Type d'appareil",
+    "interfaces": "Interfaces",
+    "types": {
+      "ACTIVITY_TRIGGER": "Activité / Scène",
+      "CONTACT_SENSOR": "Capteur de contact",
+      "EXTERIOR_BLIND": "Store extérieur",
+      "FAN": "Ventilateur",
+      "INTERIOR_BLIND": "Store intérieur",
+      "LIGHT": "Lumière / Ampoule",
+      "MOTION_SENSOR": "Détecteur de mouvement",
+      "TV": "Multimédia",
+      "SMARTLOCK": "Serrure connectée",
+      "SMARTPLUG": "Prise connectée",
+      "SWITCH": "Interrupteur connecté",
+      "SPEAKER": "Enceinte",
+      "TEMPERATURE_SENSOR": "Capteur de température",
+      "THERMOSTAT": "Thermostat / CVC",
+      "OTHER": "Avancé / Autre"
+    },
+    "advancedTip": "Mode « expert » : définissez votre propre appareil personnalisé. Résultats variables !",
+    "caps": {
+      "BrightnessController": {
+        "label": "Luminosité",
+        "tip": "Régler un pourcentage, augmenter, diminuer, tamiser"
+      },
+      "ChannelController": {
+        "label": "Chaîne",
+        "tip": "Changer de chaîne par nom ou numéro"
+      },
+      "ColorController": {
+        "label": "Couleur",
+        "tip": "Choisir une couleur par son nom"
+      },
+      "ColorTemperatureController": {
+        "label": "Température de couleur",
+        "tip": "Régler la température de couleur, augmenter, diminuer, refroidir, réchauffer"
+      },
+      "ContactSensor": {
+        "label": "Capteur de contact",
+        "tip": "Rendre les données du capteur consultables"
+      },
+      "InputController": {
+        "label": "Entrée",
+        "tip": "Choisir l'entrée de l'appareil par son nom, p. ex. HDMI1, Phono"
+      },
+      "LockController": {
+        "label": "Serrure",
+        "tip": "Verrouiller et déverrouiller"
+      },
+      "MotionSensor": {
+        "label": "Détecteur de mouvement",
+        "tip": "Rendre les données du capteur consultables"
+      },
+      "PercentageController": {
+        "label": "Pourcentage",
+        "tip": "Régler un pourcentage, diminuer, augmenter"
+      },
+      "PlaybackController": {
+        "label": "Lecture",
+        "tip": "Lecture, pause, arrêt, retour rapide, avance rapide, suivant, précédent"
+      },
+      "PowerController": {
+        "label": "Alimentation",
+        "tip": "Allumer, éteindre"
+      },
+      "RangeController": {
+        "label": "Plage",
+        "tip": "Pour les stores : de 1 à 100 avec les préréglages « Ouvert » et « Fermé » ; pour les autres appareils : de 1 à 10 avec les préréglages « Bas », « Moyen » et « Élevé »"
+      },
+      "SceneController": {
+        "label": "Scène",
+        "tip": "Activer une scène ou une activité (ensemble d'actions)"
+      },
+      "Speaker": {
+        "label": "Enceinte",
+        "tip": "Enceinte « intelligente » : régler le volume sur une valeur précise, augmenter ou baisser le volume, couper et réactiver le son"
+      },
+      "StepSpeaker": {
+        "label": "Enceinte (basique)",
+        "tip": "Enceinte « simple » : augmenter ou baisser le volume, couper et réactiver le son"
+      },
+      "TemperatureSensor": {
+        "label": "Capteur de température",
+        "tip": "Rendre les données du capteur consultables"
+      },
+      "ThermostatController": {
+        "label": "Thermostat",
+        "tip": "Régler la température, l'augmenter, la diminuer, choisir le mode chauffage ou climatisation"
+      }
+    },
+    "thermostatModes": "Modes du thermostat",
+    "modes": {
+      "AUTO": "Auto",
+      "COOL": "Climatisation",
+      "HEAT": "Chauffage",
+      "ECO": "Eco",
+      "ON": "Marche",
+      "OFF": "Arrêt"
+    },
+    "range": "Plage prise en charge",
+    "minValue": "Valeur min. (°/K)",
+    "maxValue": "Valeur max. (°/K)",
+    "minLabel": "Valeur minimale",
+    "maxLabel": "Valeur maximale",
+    "scale": "Unité",
+    "celsius": "°Celsius",
+    "fahrenheit": "°Fahrenheit",
+    "googleTwoFactor": "2FA Google Home",
+    "requirePin": "Exiger un code PIN",
+    "requirePinTip": "Exiger un second facteur / code PIN pour exécuter les commandes",
+    "devicePin": "Code PIN de l'appareil",
+    "stateReporting": "Rapport d'état",
+    "reportState": "Signaler l'état",
+    "reportStateTip": "Les demandes d'état Alexa sont limitées à 250 par heure et par appareil",
+    "reportStateHelp": "Consultez l'aide sur le rapport d'état pour en savoir plus",
+    "save": "Enregistrer"
+  },
+  "client": {
+    "fixBeforeSaving": "À corriger avant d'enregistrer",
+    "needsReview": "À vérifier",
+    "reviewLead": "Cet appareil a été enregistré avant l'ajout de ces contrôles. Vous pouvez enregistrer d'autres modifications dès maintenant et corriger ces points quand vous le souhaitez.",
+    "needsReviewItem": "À vérifier : {{message}}",
+    "fixToSave_one": "Pour enregistrer, corrigez le problème indiqué ci-dessus.",
+    "fixToSave_many": "Pour enregistrer, corrigez les {{count}} problèmes indiqués ci-dessus.",
+    "fixToSave_other": "Pour enregistrer, corrigez les {{count}} problèmes indiqués ci-dessus.",
+    "saveFailed": "Impossible d'enregistrer l'appareil. Réessayez.",
+    "confirmDeleteDevice": "Voulez-vous vraiment supprimer cet appareil ?",
+    "confirmSaveAccount": "Voulez-vous vraiment enregistrer les modifications de votre compte ?",
+    "accountSaveFailed": "Impossible d'enregistrer les modifications du compte !",
+    "emailCountryRequired": "Indiquez une adresse e-mail et un pays !",
+    "nothingChanged": "Vous n'avez modifié ni l'adresse e-mail ni le pays, rien à enregistrer !",
+    "confirmDeleteTokens": "Voulez-vous vraiment supprimer vos jetons OAuth ? Vous devrez associer à nouveau vos comptes Amazon / Google pour réutiliser ce service !",
+    "confirmDeleteAccount": "Voulez-vous vraiment supprimer votre compte et toutes les données associées ? Cette action est irréversible !",
+    "registerFailed": "Échec de la création du compte utilisateur, réponse : {{response}}",
+    "passwordsDontMatch": "Les mots de passe ne correspondent pas"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "Saisissez un nom.",
+      "length": "Le nom peut contenir au maximum {{max}} caractères.",
+      "characters": "Les noms Alexa ne peuvent contenir que des lettres, des chiffres, des espaces et des apostrophes."
+    },
+    "description": {
+      "required": "Saisissez une description.",
+      "length": "La description peut contenir au maximum {{max}} caractères."
+    },
+    "displayCategories": {
+      "required": "Choisissez un type.",
+      "unknown": "Choisissez un type dans la liste."
+    },
+    "capabilities": {
+      "required": "Choisissez au moins une action.",
+      "unknown": "Choisissez des actions dans la liste."
+    },
+    "reportState": {
+      "type": "Le rapport d'état est activé ou désactivé."
+    },
+    "temperatureScale": {
+      "required": "Choisissez Celsius ou Fahrenheit."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Un thermostat a besoin du mode HEAT ou COOL (Alexa en exige un)."
+    },
+    "temperatureRange": {
+      "invalid": "Saisissez une température minimale inférieure à la maximale."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Saisissez une plage de température de couleur en kelvins entiers, de {{min}} à {{max}}, le minimum étant inférieur au maximum."
+    },
+    "cookie": {
+      "invalid": "Le cookie n'est pas valide."
+    }
+  },
+  "rulesHint": {
+    "friendlyName": {
+      "characters": "Si Alexa a du mal avec ce nom, renommez l'appareil, puis utilisez le nouveau nom avec Alexa et mettez à jour vos routines."
+    },
+    "thermostatModes": {
+      "heatOrCool": "D'ici là, Alexa considère que ce thermostat dispose du mode Chauffage."
+    },
+    "temperatureScale": {
+      "required": "D'ici là, Alexa et Google utilisent les degrés Celsius."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Les nuances de blanc d'Alexa vont de 2200 (blanc chaud) à 7000 (blanc froid)."
+    },
+    "temperatureRange": {
+      "invalid": "Alexa et Google utilisent cette plage pour refuser les réglages en dehors de celle-ci."
+    }
+  },
+  "fields": {
+    "friendlyName": "Nom",
+    "description": "Description",
+    "displayCategories": "Type d'appareil",
+    "capabilities": "Interfaces",
+    "reportState": "Rapport d'état",
+    "temperatureScale": "Unité de température",
+    "thermostatModes": "Modes du thermostat",
+    "temperatureRange": "Plage de température",
+    "colorTemperatureRange": "Plage de température de couleur",
+    "cookie": "Cookie"
+  },
+  "linking": {
+    "heading": "Se connecter avec {{client}}",
+    "needTo": "Pour utiliser ce service, vous devez :",
+    "stepAccount": "Créer un <a href=\"/new-user\">compte</a>.",
+    "stepDevices": "Définir un ou plusieurs <a href=\"/devices\">appareils</a>.",
+    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Installer les nœuds <span translate=\"no\">Node-RED</span> correspondants.</a>",
+    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Configurer des flux <span translate=\"no\">Node-RED</span> avec vos appareils</a>",
+    "authorise": "Cliquez sur <em>Autoriser</em> pour permettre à {{client}} de contrôler vos appareils.",
+    "signInWith": "Veuillez vous connecter avec votre compte <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
+    "permission": "En associant votre compte, vous autorisez {{client}} à contrôler vos appareils.",
+    "signedInAs": "Vous êtes connecté(e) en tant que <strong>{{name}}</strong>.",
+    "notUser": "Vous n'êtes pas {{user}} ?",
+    "username": "Nom d'utilisateur",
+    "usernameHelp": "Le nom d'utilisateur est sensible à la casse.",
+    "password": "Mot de passe",
+    "submit": "Autoriser",
+    "signInFailed": "Le nom d'utilisateur ou le mot de passe est incorrect. Veuillez réessayer."
+  },
+  "errors": {
+    "code": "Erreur {{status}}",
+    "home": "Aller à l'accueil",
+    "myDevices": "Mes appareils",
+    "login": "Se connecter",
+    "help": "Besoin d'aide ? Consultez la <a href=\"{{docs}}\">documentation</a>.",
+    "notFound": {
+      "heading": "Page introuvable",
+      "text": "Aucune page n'existe à cette adresse. Elle a peut-être été déplacée, ou le lien contient une faute de frappe."
+    },
+    "server": {
+      "heading": "Un problème est survenu",
+      "text": "La page n'a pas pu s'afficher en raison d'un problème de notre côté. Veuillez réessayer dans quelques minutes."
+    },
+    "other": {
+      "title": "Erreur {{status}}",
+      "heading": "Cette demande n'a pas pu être traitée",
+      "text": "La demande n'a pas pu aboutir (erreur {{status}}). Veuillez revenir en arrière et réessayer."
+    }
+  },
+  "api": {
+    "passwordComplexity": "Le mot de passe ne respecte pas les exigences de complexité !",
+    "emailFormat": "Format d'adresse e-mail incorrect !",
+    "usernameFormat": "Format de nom d'utilisateur incorrect !",
+    "verificationSent": "Un e-mail de vérification a été envoyé à : {{email}}. Vous devez vérifier votre compte pour utiliser ce service.",
+    "verificationFailed": "Échec de l'envoi de l'e-mail de vérification !",
+    "creationFailed": "Échec de la création du nouvel utilisateur !",
+    "requiredFields": "Veuillez remplir tous les champs obligatoires !",
+    "emailExists": "Un utilisateur avec cette adresse e-mail existe déjà !",
+    "tokenNotFound": "Aucun jeton correspondant trouvé !",
+    "tokenAccountNotFound": "Aucun compte associé à ce jeton n'a été trouvé !",
+    "alreadyVerified": "Votre compte est déjà vérifié !",
+    "verified": "Le compte a été vérifié, vous pouvez maintenant utiliser le service !",
+    "fillInToken": "Veuillez saisir la valeur du jeton !",
+    "updateFailed": "Échec de la mise à jour du compte utilisateur !",
+    "accountNotFoundEmail": "Aucun compte correspondant trouvé, vérifiez l'adresse e-mail saisie !",
+    "verificationResent": "Un e-mail de vérification a été envoyé à : {{email}}",
+    "missingEmail": "Adresse e-mail manquante !",
+    "verificationTokenFailed": "Échec de la génération et de l'envoi du jeton de vérification par e-mail !",
+    "enterCurrentPassword": "Veuillez saisir votre mot de passe actuel !",
+    "tooManyAttempts": "Trop de tentatives, veuillez patienter un instant et réessayer !",
+    "currentPasswordIncorrect": "Le mot de passe actuel est incorrect !",
+    "passwordChanged": "Mot de passe modifié !",
+    "passwordProblem": "Problème lors de la définition du nouveau mot de passe",
+    "passwordError": "Erreur lors de la définition du nouveau mot de passe !",
+    "tokenUnknown": "Jeton non reconnu, il a peut-être expiré ou déjà été utilisé !",
+    "userNotFoundEmail": "Aucun utilisateur trouvé avec cette adresse e-mail !",
+    "resetSent": "Un e-mail de réinitialisation du mot de passe a été envoyé à : {{email}}.",
+    "resetFailed": "Échec de l'envoi de l'e-mail de réinitialisation du mot de passe !",
+    "resetError": "Erreur lors de la génération du jeton ou de l'e-mail de récupération du mot de passe",
+    "renderFailed": "Impossible d'afficher la page !",
+    "uniqueNames": "Veuillez donner un nom unique à chacun de vos appareils !",
+    "maxDevices": "Vous pouvez avoir jusqu'à {{max}} appareils, le maximum autorisé par Alexa pour un compte.",
+    "lockPin": "En tant qu'utilisateur Google Home, vous devez définir un code PIN pour votre serrure !",
+    "createFailed": "Échec de la création de l'appareil !",
+    "selectCountry": "Veuillez sélectionner un pays !",
+    "accountNotFound": "Compte introuvable !",
+    "emailUnusable": "Impossible d'utiliser cette adresse e-mail !",
+    "accountUpdateFailed": "Impossible de mettre à jour le compte utilisateur !",
+    "accountDeleted": "Compte supprimé",
+    "unsafeFields": "Les noms de champs ne peuvent pas commencer par $ ni contenir de point.",
+    "duplicateInRequest": "Chaque appareil ne peut apparaître qu'une seule fois par demande.",
+    "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour."
+  },
+  "email": {
+    "verify": {
+      "subject": "Vérification de votre compte {{brand}}",
+      "thanks": "Merci de votre inscription à {{brand}}.",
+      "username": "Votre nom d'utilisateur est {{username}}.",
+      "need": "Vous devez vérifier votre adresse e-mail pour utiliser le service.",
+      "follow": "Ouvrez <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> pour vérifier votre compte.",
+      "followText": "Ouvrez {{url}} pour vérifier votre compte.",
+      "validity": "Ce lien n'est valable que pendant les 12 prochaines heures et ne fonctionne qu'une seule fois.",
+      "tooLate": "Trop tard ? Rendez-vous sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> pour générer un nouveau jeton.",
+      "tooLateText": "Trop tard ? Rendez-vous sur {{url}} pour générer un nouveau jeton."
+    },
+    "reset": {
+      "subject": "Réinitialisation du mot de passe {{brand}}",
+      "hello": "Bonjour",
+      "request": "Une demande de réinitialisation du mot de passe de votre compte {{brand}} a été faite récemment.",
+      "username": "Votre nom d'utilisateur est {{username}}.",
+      "follow": "Suivez ce lien pour réinitialiser votre mot de passe",
+      "validity": "Ce lien n'est valable que pendant les prochaines 24 heures et ne fonctionne qu'une seule fois."
+    }
+  },
+  "legal": {
+    "translationNotice": "Cette page est une traduction fournie à titre de commodité. Seule la version anglaise fait foi ; en cas de divergence entre cette traduction et la version anglaise, la version anglaise prévaut.",
+    "englishVersion": "Lire la <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">version anglaise</a>."
+  },
+  "privacy": {
+    "heading": "Politique de confidentialité",
+    "effective": "Date d'entrée en vigueur : {{date}}",
+    "operator": "{{brand}} (« CB-NET », « nous » ou « notre ») exploite le site web https://{{fqdn}} (le « Service »).",
+    "informs": "Cette page vous informe de nos politiques en matière de collecte, d'utilisation et de divulgation des données personnelles lorsque vous utilisez notre Service, ainsi que des choix dont vous disposez concernant ces données. Notre Politique de confidentialité pour {{brand}} est gérée par l'intermédiaire de <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
+    "agreement": "Nous utilisons vos données pour fournir et améliorer le Service. En utilisant le Service, vous acceptez la collecte et l'utilisation d'informations conformément à la présente politique. Sauf définition contraire dans la présente Politique de confidentialité, les termes utilisés dans la présente Politique de confidentialité ont le même sens que dans nos Conditions générales, accessibles à l'adresse https://{{fqdn}}/",
+    "collectionHeading": "Collecte et utilisation des informations",
+    "collection": "Nous collectons plusieurs types d'informations à différentes fins afin de vous fournir et d'améliorer notre Service.",
+    "typesHeading": "Types de données collectées",
+    "personalHeading": "Données personnelles",
+    "personal": "Lorsque vous utilisez notre Service, nous pouvons vous demander de nous fournir certaines informations permettant de vous contacter ou de vous identifier personnellement (« Données personnelles »). Ces informations peuvent inclure, sans s'y limiter :",
+    "personalEmail": "Adresse e-mail",
+    "personalCountry": "Pays de résidence",
+    "personalCookies": "Cookies et données d'utilisation",
+    "usageHeading": "Données d'utilisation",
+    "usage": "Nous pouvons également collecter des informations sur la manière dont le Service est consulté et utilisé (« Données d'utilisation »). Ces Données d'utilisation peuvent inclure des informations telles que l'adresse de protocole Internet de votre ordinateur (par exemple, une adresse IP), le type de navigateur, la version du navigateur, les pages de notre Service que vous visitez, l'heure et la date de votre visite, le temps passé sur ces pages, des identifiants uniques d'appareils et d'autres données de diagnostic.",
+    "lastUsed": "Pour chaque compte, nous enregistrons également le jour (la date uniquement, pas l'heure) de sa dernière utilisation depuis chacun des éléments suivants : Alexa, Google, Node-RED et une connexion à ce site web. Chaque nouveau jour remplace le précédent ; aucun historique, aucune adresse IP, aucune information sur le navigateur ou l'appareil n'est conservée avec celui-ci. Nous l'utilisons pour repérer les comptes qui ne sont plus utilisés.",
+    "trackingHeading": "Données de suivi et cookies",
+    "tracking": "Nous utilisons des cookies et des technologies de suivi similaires pour suivre l'activité sur notre Service et conserver certaines informations.",
+    "cookiesAre": "Les cookies sont des fichiers contenant une petite quantité de données pouvant inclure un identifiant unique anonyme. Les cookies sont envoyés à votre navigateur depuis un site web et stockés sur votre appareil. Les autres technologies de suivi utilisées comprennent des balises web, des tags et des scripts permettant de collecter et de suivre des informations, ainsi que d'améliorer et d'analyser notre Service.",
+    "refuse": "Vous pouvez configurer votre navigateur pour qu'il refuse tous les cookies ou pour qu'il vous signale l'envoi d'un cookie. Toutefois, si vous n'acceptez pas les cookies, vous ne pourrez peut-être pas utiliser certaines parties de notre Service.",
+    "examples": "Exemples de cookies que nous utilisons :",
+    "sessionCookies": "<strong>Cookies de session.</strong> Nous utilisons des cookies de session pour faire fonctionner notre Service.",
+    "preferenceCookies": "<strong>Cookies de préférences.</strong> Nous utilisons des cookies de préférences pour mémoriser vos préférences et divers paramètres.",
+    "securityCookies": "<strong>Cookies de sécurité.</strong> Nous utilisons des cookies de sécurité à des fins de sécurité.",
+    "useHeading": "Utilisation des données",
+    "useIntro": "{{brand}} utilise les données collectées à diverses fins :",
+    "useProvide": "Fournir et maintenir le Service",
+    "useNotify": "Vous informer des modifications apportées à notre Service",
+    "useInteractive": "Vous permettre de participer aux fonctionnalités interactives de notre Service lorsque vous choisissez de le faire",
+    "useSupport": "Fournir un service client et une assistance",
+    "useAnalysis": "Fournir des analyses ou des informations utiles afin que nous puissions améliorer le Service",
+    "useMonitor": "Surveiller l'utilisation du Service",
+    "useIssues": "Détecter, prévenir et résoudre les problèmes techniques",
+    "transferHeading": "Transfert des données",
+    "transfer": "Vos informations, y compris les Données personnelles, peuvent être transférées vers — et conservées sur — des ordinateurs situés en dehors de votre État, province, pays ou autre juridiction gouvernementale, où les lois sur la protection des données peuvent différer de celles en vigueur dans votre juridiction.",
+    "transferUs": "Si vous vous trouvez en dehors du Royaume-Uni et choisissez de nous fournir des informations, veuillez noter que nous transférons les données, y compris les Données personnelles, vers les États-Unis et les y traitons.",
+    "transferConsent": "Votre consentement à la présente Politique de confidentialité, suivi de votre transmission de ces informations, vaut accord de votre part pour ce transfert.",
+    "transferSteps": "{{brand}} prendra toutes les mesures raisonnablement nécessaires pour veiller à ce que vos données soient traitées de manière sécurisée et conformément à la présente Politique de confidentialité, et aucun transfert de vos Données personnelles n'aura lieu vers une organisation ou un pays à moins que des contrôles adéquats ne soient en place, notamment en ce qui concerne la sécurité de vos données et autres informations personnelles.",
+    "disclosureHeading": "Divulgation des données",
+    "legalHeading": "Exigences légales",
+    "legalIntro": "{{brand}} peut divulguer vos Données personnelles en croyant de bonne foi qu'une telle action est nécessaire pour :",
+    "legalComply": "Se conformer à une obligation légale",
+    "legalProtect": "Protéger et défendre les droits ou les biens de {{brand}}",
+    "legalPrevent": "Prévenir ou enquêter sur d'éventuels actes répréhensibles en lien avec le Service",
+    "legalSafety": "Protéger la sécurité personnelle des utilisateurs du Service ou du public",
+    "legalLiability": "Se protéger contre toute responsabilité juridique",
+    "securityHeading": "Sécurité des données",
+    "security": "La sécurité de vos données est importante pour nous, mais n'oubliez pas qu'aucune méthode de transmission sur Internet ni aucune méthode de stockage électronique ne peut être considérée comme sûre à 100 % et que nous ne pouvons pas garantir leur sécurité absolue.",
+    "providersHeading": "Prestataires de services",
+    "providers": "Nous pouvons faire appel à des sociétés et à des personnes tierces pour faciliter notre Service (« Prestataires de services »), fournir le Service en notre nom, réaliser des services liés au Service ou nous aider à analyser la manière dont notre Service est utilisé.",
+    "providersAccess": "Ces tiers ont accès à vos Données personnelles uniquement pour effectuer ces tâches en notre nom et sont tenus de ne pas les divulguer ni les utiliser à d'autres fins.",
+    "analyticsHeading": "Analyse",
+    "analytics": "Nous pouvons faire appel à des Prestataires de services tiers pour surveiller et analyser l'utilisation de notre Service.",
+    "googleAnalyticsName": "Google Analytics",
+    "googleAnalytics": "Google Analytics est un service d'analyse web proposé par Google qui suit et rend compte du trafic des sites web. Google utilise les données collectées pour suivre et surveiller l'utilisation de notre Service. Ces données sont partagées avec d'autres services Google. Google peut utiliser les données collectées pour contextualiser et personnaliser les annonces de son propre réseau publicitaire.",
+    "googlePrivacy": "Pour en savoir plus sur les pratiques de Google en matière de confidentialité, veuillez consulter la page web Règles de confidentialité et conditions d'utilisation de Google : <a href=\"{{url}}\">{{url}}</a>",
+    "linksHeading": "Liens vers d'autres sites",
+    "links": "Notre Service peut contenir des liens vers d'autres sites non exploités par nos soins. Si vous cliquez sur un lien tiers, vous serez redirigé vers le site de ce tiers. Nous vous conseillons vivement de consulter la Politique de confidentialité de chaque site que vous visitez.",
+    "linksControl": "Nous n'avons aucun contrôle sur le contenu, les politiques de confidentialité ou les pratiques des sites ou services tiers et n'assumons aucune responsabilité à cet égard.",
+    "childrenHeading": "Confidentialité des enfants",
+    "children": "Notre Service ne s'adresse pas aux personnes âgées de moins de 18 ans (« Enfants »).",
+    "childrenData": "Nous ne collectons pas sciemment d'informations permettant d'identifier personnellement une personne de moins de 18 ans. Si vous êtes un parent ou un tuteur et que vous savez que vos Enfants nous ont fourni des Données personnelles, veuillez nous contacter. Si nous apprenons que nous avons collecté des Données personnelles auprès d'enfants sans vérification du consentement parental, nous prenons des mesures pour supprimer ces informations de nos serveurs.",
+    "changesHeading": "Modifications de la présente Politique de confidentialité",
+    "changes": "Nous pouvons mettre à jour notre Politique de confidentialité de temps à autre. Nous vous informerons de toute modification en publiant la nouvelle Politique de confidentialité sur cette page.",
+    "changesNotice": "Nous vous en informerons par e-mail et/ou par un avis bien visible sur notre Service, avant que la modification ne prenne effet, et mettrons à jour la « date d'entrée en vigueur » en haut de la présente Politique de confidentialité.",
+    "changesReview": "Nous vous conseillons de consulter régulièrement la présente Politique de confidentialité afin de prendre connaissance de toute modification. Les modifications apportées à la présente Politique de confidentialité prennent effet dès leur publication sur cette page.",
+    "contactHeading": "Nous contacter",
+    "contact": "Si vous avez des questions concernant la présente Politique de confidentialité, veuillez nous contacter :",
+    "contactEmail": "Par e-mail : {{email}}"
+  },
+  "terms": {
+    "heading": "Conditions d'utilisation de CB-Net",
+    "termsHeading": "1. Conditions",
+    "terms": "En accédant au site web et aux services hébergés à l'adresse <a href=\"{{url}}\">{{url}}</a>, vous acceptez d'être soumis aux présentes conditions d'utilisation et à toutes les lois et réglementations applicables, et acceptez d'être responsable du respect de toutes les lois locales applicables. Si vous n'acceptez pas l'une de ces conditions, il vous est interdit d'utiliser ce site ou d'y accéder. Les contenus de ce site web sont protégés par le droit d'auteur et le droit des marques applicables.",
+    "licenseHeading": "2. Licence d'utilisation",
+    "copyright": "Copyright 2019 CB-Net",
+    "license": "Sous la licence Apache, version 2.0 (la « Licence ») ; vous ne pouvez pas utiliser ce fichier sauf conformément à la Licence. Vous pouvez obtenir une copie de la Licence à l'adresse :",
+    "licenseAsIs": "Sauf exigence de la loi applicable ou accord écrit, le logiciel distribué sous la Licence est distribué « EN L'ÉTAT », SANS GARANTIE NI CONDITION D'AUCUNE SORTE, expresse ou implicite. Consultez la Licence pour connaître les dispositions spécifiques régissant les autorisations et les limitations prévues par la Licence.",
+    "disclaimerHeading": "3. Avertissement",
+    "disclaimerAsIs": "Les contenus du site web de CB-Net sont fournis « en l'état ». CB-Net n'offre aucune garantie, expresse ou implicite, et exclut et rejette par la présente toutes les autres garanties, y compris, sans s'y limiter, les garanties ou conditions implicites de qualité marchande, d'adéquation à un usage particulier ou d'absence de contrefaçon de la propriété intellectuelle ou d'autre violation de droits.",
+    "disclaimerAccuracy": "En outre, CB-Net ne garantit pas et ne fait aucune déclaration concernant l'exactitude, les résultats probables ou la fiabilité de l'utilisation des contenus de son site web, ni concernant ces contenus par ailleurs ou les sites liés à ce site.",
+    "limitationsHeading": "4. Limitations",
+    "limitations": "En aucun cas CB-Net ou ses fournisseurs ne pourront être tenus responsables de quelque dommage que ce soit (y compris, sans s'y limiter, les dommages liés à une perte de données ou de bénéfices, ou dus à une interruption d'activité) résultant de l'utilisation ou de l'impossibilité d'utiliser les contenus du site web de CB-Net, même si CB-Net ou un représentant autorisé de CB-Net a été informé oralement ou par écrit de la possibilité de tels dommages. Certaines juridictions n'autorisant pas les limitations des garanties implicites, ni les limitations de responsabilité pour les dommages consécutifs ou accessoires, ces limitations peuvent ne pas s'appliquer à vous.",
+    "accuracyHeading": "5. Exactitude des contenus",
+    "accuracy": "Les contenus figurant sur le site web de CB-Net peuvent comporter des erreurs techniques, typographiques ou photographiques. CB-Net ne garantit pas que les contenus de son site web sont exacts, complets ou à jour. CB-Net peut modifier les contenus de son site web à tout moment et sans préavis. Toutefois, CB-Net ne s'engage aucunement à mettre à jour ces contenus.",
+    "linksHeading": "6. Liens",
+    "links": "CB-Net n'a pas examiné tous les sites liés à son site web et n'est pas responsable du contenu de ces sites liés. La présence d'un lien n'implique pas que CB-Net recommande le site concerné. L'utilisation de tout site web lié se fait aux risques et périls de l'utilisateur.",
+    "modificationsHeading": "7. Modifications",
+    "modifications": "CB-Net peut réviser les présentes conditions d'utilisation de son site web à tout moment et sans préavis. En utilisant ce site web, vous acceptez d'être soumis à la version alors en vigueur des présentes conditions d'utilisation.",
+    "lawHeading": "8. Droit applicable",
+    "law": "Les présentes conditions générales sont régies et interprétées conformément aux lois du Royaume-Uni, et vous vous soumettez irrévocablement à la compétence exclusive des tribunaux de cet État ou de ce lieu."
+  }
+}

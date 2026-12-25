@@ -22,10 +22,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     'device-form.js'
   );
   const server = require(formPath);
-  const modal = fs.readFileSync(
-    path.join(SRC, 'interfaces', 'views', 'fragments', 'device-modal.ejs'),
-    'utf8'
-  );
+  const modal = fixtures.view('fragments/device-modal');
   const corpus = [
     ...portalDevices().map(([, d]) => d),
     ...storedProblems().map(([, d]) => d),

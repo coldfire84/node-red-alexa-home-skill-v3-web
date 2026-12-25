@@ -18,10 +18,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const form = require(
     path.join(SRC, 'interfaces', 'static', 'js', 'device-form.js')
   );
-  const modal = fs.readFileSync(
-    path.join(SRC, 'interfaces', 'views', 'fragments', 'device-modal.ejs'),
-    'utf8'
-  );
+  const modal = fixtures.view('fragments/device-modal');
   const thermostat = (attributes) => ({
     description: 'Heating',
     capabilities: ['ThermostatController'],

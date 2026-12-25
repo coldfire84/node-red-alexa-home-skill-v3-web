@@ -1,12 +1,10 @@
 <!-- Modal Start -->
-<div class="modal fade" id="privacyModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+<div class="modal fade" id="privacyModal" tabindex="-1" role="dialog" aria-labelledby="privacyModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
         <div class="modal-header">
-            <h5 class="modal-title" id="privacyModalTitle">Privacy Policy</h5>
-            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-			</button>
+            <h5 class="modal-title" id="privacyModalTitle"><%= t('titles.privacy') %></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('common.close') %>"></button>
         </div>
         <div class="modal-body">
             <%- include('../fragments/privacy-policy'); -%>

@@ -1,6 +1,3 @@
-var fs = require('fs');
-var ejs = require('ejs');
-var path = require('path');
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
 
@@ -14,42 +11,9 @@ var smtpOptions = {
   },
 };
 
-var lostPasswordTxtTemplate;
-var lostPasswordHTMLTemplate;
-var verifyEmailTxtTemplate;
-var verifyEmailHTMLTemplate;
-
-fs.readFile(
-  path.join(__dirname, '../interfaces/views/email', 'resetPasswordText.ejs'),
-  'utf-8',
-  function (err, file) {
-    lostPasswordTxtTemplate = file;
-  }
-);
-
-fs.readFile(
-  path.join(__dirname, '../interfaces/views/email', 'resetPasswordHTML.ejs'),
-  'utf-8',
-  function (err, file) {
-    lostPasswordHTMLTemplate = file;
-  }
-);
-
-fs.readFile(
-  path.join(__dirname, '../interfaces/views/email', 'verifyEmailText.ejs'),
-  'utf-8',
-  function (err, file) {
-    verifyEmailTxtTemplate = file;
-  }
-);
-
-fs.readFile(
-  path.join(__dirname, '../interfaces/views/email', 'verifyEmailHTML.ejs'),
-  'utf-8',
-  function (err, file) {
-    verifyEmailHTMLTemplate = file;
-  }
-);
+// The email templates (views/email), read once; each is rendered with the
+// translation functions of the email's language (services/i18n.js)
+var templates = require('./email-templates');
 
 var transporter = nodemailer.createTransport(smtpOptions);
 
@@ -94,44 +58,38 @@ Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
   });
 };
 
+/**
+ * The password reset email, as { text, html }, in the language of text (a
+ * translator from services/i18n.js; English when not given).
+ */
 Mailer.prototype.buildLostPasswordBody = function buildLostBody(
   uuid,
   userid,
-  fqdn
+  fqdn,
+  text
 ) {
-  var body = ejs.render(lostPasswordTxtTemplate, {
-    uuid: uuid,
-    username: userid,
-    fqdn: fqdn,
-    brand: process.env.BRAND,
-  });
-  var htmlBody = ejs.render(lostPasswordHTMLTemplate, {
-    uuid: uuid,
-    username: userid,
-    fqdn: fqdn,
-    brand: process.env.BRAND,
-  });
-  return { text: body, html: htmlBody };
+  return templates.render(
+    'resetPassword',
+    { uuid: uuid, username: userid, fqdn: fqdn, brand: process.env.BRAND },
+    text
+  );
 };
 
+/**
+ * The verification email, as { text, html }, in the language of text (a
+ * translator from services/i18n.js; English when not given).
+ */
 Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
   token,
   userid,
-  fqdn
+  fqdn,
+  text
 ) {
-  var body = ejs.render(verifyEmailTxtTemplate, {
-    token: token,
-    username: userid,
-    fqdn: fqdn,
-    brand: process.env.BRAND,
-  });
-  var htmlBody = ejs.render(verifyEmailHTMLTemplate, {
-    token: token,
-    username: userid,
-    fqdn: fqdn,
-    brand: process.env.BRAND,
-  });
-  return { text: body, html: htmlBody };
+  return templates.render(
+    'verifyEmail',
+    { token: token, username: userid, fqdn: fqdn, brand: process.env.BRAND },
+    text
+  );
 };
 
 module.exports = Mailer;

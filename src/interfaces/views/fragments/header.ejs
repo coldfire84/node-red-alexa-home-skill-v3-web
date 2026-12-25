@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="<%= locals.htmlLang || 'en' %>" dir="<%= locals.dir || 'ltr' %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -50,7 +50,7 @@
     })();
   </script>
   <!-- Bootstrap -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <!-- Docs TOC Sidebar CSS -->
   <% if (locals.docs) {%>
     <link rel="stylesheet" href="https://cdn.rawgit.com/afeld/bootstrap-toc/v1.0.1/dist/bootstrap-toc.min.css" />
@@ -59,14 +59,17 @@
   <link href="/static/css/navbar.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/basic.css">
   <link rel="stylesheet" href="/static/css/countrySelect.css">
-  <!-- Flag Sprite Code -->
-  <link  rel=stylesheet href="/static/css/flags.css" type="text/css">
   <!-- Octicons Code -->
   <link rel="stylesheet" href="/static/octicons/build.css">
   <!-- Call JQuery as used in forms too early to be in footer-->
   <script src="/static/vendor/jquery/jquery.min.js"></script>
   <!-- Country Select Code -->
   <script src="/static/js/countrySelect.min.js"></script>
+  <!-- The messages the page's scripts show, in the page's language -->
+  <% if (locals.clientText) { %>
+  <script type="application/json" id="site-text"><%- safeJson(clientText()) %></script>
+  <% } %>
+  <script src="/static/js/site-text.js"></script>
 
 </head>
 
@@ -85,70 +88,71 @@
     var signedIn = Boolean(user);
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/devices') || isHere('/my-account');
-    var themeChoices = [['system', 'System', 'device-desktop'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
+    var themeChoices = [['system', t('theme.system'), 'device-desktop'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
-    var accountLinks = [['/devices', 'My Devices'], ['/my-account', 'My Account']];
+    var accountLinks = [['/devices', t('nav.myDevices')], ['/my-account', t('nav.myAccount')]];
+    // The documentation is in English
+    var englishPage = locale === 'en';
   %>
-  <nav class="navbar navbar-expand-xl bg-dark site-nav" data-bs-theme="dark" aria-label="Main">
+  <nav class="navbar navbar-expand-xl bg-dark site-nav" data-bs-theme="dark" aria-label="<%= t('nav.main') %>">
     <div class="container-xxl">
-      <a class="navbar-brand notranslate" href="/"><%= brand %></a>
+      <a class="navbar-brand" translate="no" href="/"><%= brand %></a>
       <div class="site-nav-tools order-xl-last">
+        <%- include('language-menu') -%>
         <div class="dropdown">
           <button id="theme-menu" class="btn site-nav-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu-list">
             <% themeChoices.forEach(function (c) { %><span class="theme-icon" data-theme-icon="<%= c[0] %>"<%= c[0] === 'system' ? '' : ' hidden' %>><%- icon(c[2]) %></span><% }) %>
-            <span class="visually-hidden">Theme: <span data-theme-current>System</span></span>
+            <span class="visually-hidden"><%= t('theme.label') %>: <span data-theme-current><%= t('theme.system') %></span></span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end theme-menu" id="theme-menu-list" role="menu" aria-labelledby="theme-menu">
+          <ul class="dropdown-menu dropdown-menu-end theme-menu" id="theme-menu-list" role="menu" aria-labelledby="theme-menu" data-theme-label="<%= t('theme.label') %>">
             <% themeChoices.forEach(function (c) { %>
             <li role="none">
               <button type="button" class="dropdown-item" role="menuitemradio" tabindex="-1" aria-checked="<%= c[0] === 'system' %>" data-theme-value="<%= c[0] %>">
-                <%- icon(c[2]) %><span><%= c[1] %></span><span class="theme-check"><%- icon('check') %></span>
+                <%- icon(c[2]) %><span data-theme-name><%= c[1] %></span><span class="theme-check"><%- icon('check') %></span>
               </button>
             </li>
             <% }) %>
           </ul>
         </div>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Menu">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
           <span class="navbar-toggler-icon"></span>
         </button>
       </div>
       <div class="collapse navbar-collapse" id="navbar">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a <%- here === '/' ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"' %> href="/">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="https://docs.cb-net.co.uk" target="_blank" rel="noopener">Documentation<span class="site-nav-external"><%- icon('link-external') %></span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about">About</a></li>
-          <li class="nav-item"><a <%- current('/privacy', 'nav-link') %> href="/privacy">Privacy Policy</a></li>
+          <li class="nav-item"><a <%- here === '/' ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"' %> href="/"><%= t('nav.home') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="https://docs.cb-net.co.uk" target="_blank" rel="noopener"<%- englishPage ? '' : ' hreflang="en"' %>><%= t('nav.documentation') %><% if (!englishPage) { %><span class="site-nav-lang" aria-hidden="true">EN</span><span class="visually-hidden"> (<%= t('nav.inEnglish') %>)</span><% } %><span class="site-nav-external"><%- icon('link-external') %></span><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></li>
+          <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about"><%= t('nav.about') %></a></li>
+          <li class="nav-item"><a <%- current('/privacy', 'nav-link') %> href="/privacy"><%= t('nav.privacy') %></a></li>
         </ul>
-        <!-- Language: Google Translate, until the site has its own translations -->
-        <div id="google_translate_element" class="site-translate"></div>
         <ul class="navbar-nav site-nav-account">
           <% if (!signedIn) { %>
-            <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="/login">Log in</a></li>
-            <li class="nav-item"><a <%- current('/new-user', 'nav-link') %> href="/new-user">Register</a></li>
+            <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="/login"><%= t('nav.login') %></a></li>
+            <li class="nav-item"><a <%- current('/new-user', 'nav-link') %> href="/new-user"><%= t('nav.register') %></a></li>
           <% } else { %>
             <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = admin ? isHere('/admin') : accountHere; %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
             <li class="nav-item dropdown d-none d-xl-block">
               <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <%- icon(admin ? 'gear' : 'person') %><span><%= admin ? 'Manage' : 'Account' %></span>
+                <%- icon(admin ? 'gear' : 'person') %><span><%= admin ? 'Manage' : t('nav.account') %></span>
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><span class="dropdown-item-text site-nav-signed-in">Signed in as <strong class="notranslate"><%= user.username %></strong></span></li>
+                <li><span class="dropdown-item-text site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
                 <li><hr class="dropdown-divider"></li>
                 <% menuLinks.forEach(function (l) { %>
                 <li><a <%- current(l[0], 'dropdown-item') %> href="<%= l[0] %>"><%= l[1] %></a></li>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="/logout">Log out</a></li>
+                <li><a class="dropdown-item" href="/logout"><%= t('nav.logout') %></a></li>
               </ul>
             </li>
             <li class="nav-item d-xl-none site-nav-group">
-              <span class="site-nav-heading"><%= admin ? 'Manage' : 'Account' %> <span class="site-nav-signed-in">· <span class="notranslate"><%= user.username %></span></span></span>
+              <span class="site-nav-heading"><%= admin ? 'Manage' : t('nav.account') %> <span class="site-nav-signed-in">· <span translate="no"><%= user.username %></span></span></span>
               <ul class="navbar-nav">
                 <% menuLinks.forEach(function (l) { %>
                 <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%= l[1] %></a></li>
                 <% }) %>
-                <li class="nav-item"><a class="nav-link" href="/logout">Log out</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout"><%= t('nav.logout') %></a></li>
               </ul>
             </li>
           <% } %>

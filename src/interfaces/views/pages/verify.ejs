@@ -4,25 +4,25 @@
           <% if (message) { %>
             <p><strong><%= message %></strong></p>
           <% } %>
-          <h1 class="h3 mb-3 font-weight-normal">Account Verification</h1>
-          <p>Populate the Token value and click 'Verify Account' to complete the account verification process!</p>
+          <h1 class="h3 mb-3 font-weight-normal"><%= t('verify.heading') %></h1>
+          <p><%= t('verify.intro') %></p>
           <% if (token != undefined) { %>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2" disabled><strong>Token</strong></span>
+                  <span class="input-group-text" id="basic-addon2" disabled><strong><%= t('verify.token') %></strong></span>
                 </div>
                 <input type="text" class="form-control" id="token" value="<%= token %>" required>
             </div>
           <% } else { %>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2"><strong>Token</strong></span>
+                  <span class="input-group-text" id="basic-addon2"><strong><%= t('verify.token') %></strong></span>
                 </div>
-                <input type="text" class="form-control" id="token" placeholder="Token" required>
+                <input type="text" class="form-control" id="token" placeholder="<%= t('verify.token') %>" required>
             </div>
           <% } %>
           <br>
-          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit">Verify Account</button>
+          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit"><%= t('verify.submit') %></button>
         </form>
 
         <script type="application/javascript">

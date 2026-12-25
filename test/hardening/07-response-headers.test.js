@@ -32,8 +32,11 @@ module.exports = async (t, { app }) => {
     assert.ok(head.indexOf('prefers-color-scheme: dark') > -1 && head.indexOf('prefers-color-scheme: dark') < head.indexOf('bootstrap.min.css'));
     assert.match(head, /data-bs-theme/);
     assert.match(head, /<meta name="color-scheme" content="light dark">/);
-    assert.match(page.text, /bootstrap@5\.3\.9\/dist\/css\/bootstrap\.min\.css" rel="stylesheet" integrity="sha384-[A-Za-z0-9+\/=]{64}"/);
-    assert.match(page.text, /bootstrap@5\.3\.9\/dist\/js\/bootstrap\.bundle\.min\.js" integrity="sha384-[A-Za-z0-9+\/=]{64}"/);
+    // Bootstrap 5.3.9, served by the app (no other site on sign-in pages)
+    assert.match(page.text, /href="\/static\/vendor\/bootstrap\/css\/bootstrap\.min\.css" rel="stylesheet"/);
+    assert.match(page.text, /src="\/static\/vendor\/bootstrap\/js\/bootstrap\.bundle\.min\.js"/);
+    const css = await request(app).get('/static/vendor/bootstrap/css/bootstrap.min.css');
+    assert.match(css.text.slice(0, 200), /Bootstrap\s+v5\.3\.9/);
     assert.doesNotMatch(page.text, /darkmode|Darkmode|bootstrap@5\.2/);
     assert.equal((await request(app).get('/static/vendor/darkmode-js/darkmode-js.min.js')).status, 404);
   });

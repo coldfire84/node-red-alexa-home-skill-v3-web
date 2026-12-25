@@ -1,0 +1,31 @@
+<%
+  // The language menu (header): a disclosure with one button per language,
+  // each named in its own language. Works without JavaScript; the choice
+  // posts to /language (routes/language.js), which comes back to this page.
+  var current = languages.filter(function (l) { return l.code === locale; })[0] || languages.filter(function (l) { return l.code === 'en'; })[0];
+  var shortCode = current.code.split('-')[0].toUpperCase();
+%>
+<details class="lang-menu" data-lang-menu>
+  <summary class="btn site-nav-icon lang-menu-button" title="<%= t('language.label') %>">
+    <%- icon('globe') %>
+    <span class="lang-menu-code" aria-hidden="true"><%= shortCode %></span>
+    <span class="lang-menu-name" lang="<%= current.code %>" aria-hidden="true"><%= current.name %></span>
+    <span class="visually-hidden"><%= t('language.label') %>: <span lang="<%= current.code %>"><%= current.name %></span></span>
+    <span class="lang-menu-caret"><%- icon('chevron-down') %></span>
+  </summary>
+  <div class="dropdown-menu lang-menu-panel">
+    <form method="post" action="/language">
+      <input type="hidden" name="next" value="<%= languageNext %>">
+      <p class="dropdown-header lang-menu-heading" id="lang-menu-heading"><%= t('language.choose') %></p>
+      <ul class="lang-menu-list" aria-labelledby="lang-menu-heading">
+        <% languages.forEach(function (l) { var on = l.code === current.code; %>
+        <li>
+          <button type="submit" name="lang" value="<%= l.code %>" lang="<%= l.code %>" class="dropdown-item lang-menu-item<%= on ? ' active' : '' %>"<%- on ? ' aria-current="true"' : '' %>>
+            <span><%= l.name %></span><span class="lang-menu-check"><%- icon('check') %></span>
+          </button>
+        </li>
+        <% }) %>
+      </ul>
+    </form>
+  </div>
+</details>

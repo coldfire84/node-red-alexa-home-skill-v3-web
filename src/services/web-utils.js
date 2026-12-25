@@ -101,7 +101,42 @@ function isEmailAddress(value) {
   );
 }
 
+// A redirect address's host (host:port) and scheme, read with the WHATWG URL
+// parser as browsers read it. An explicit port is kept even when it is the
+// scheme's default (https://host:443 is not https://host), and a host is
+// only read after "scheme://", as the earlier parser did. Unparseable
+// addresses have neither.
+const AUTHORITY = /^\s*[A-Za-z][A-Za-z0-9+.-]*:\/\/(?:[^@/?#\\]*@)?(\[[^\]]*\]|[^:/?#\\]*)(?::(\d+))?/;
+function redirectAuthority(uri) {
+  if (typeof uri !== 'string') return { host: null, protocol: null };
+  let parsed;
+  try {
+    parsed = new URL(uri);
+  } catch (e) {
+    return { host: null, protocol: null };
+  }
+  const authority = AUTHORITY.exec(uri);
+  if (!authority) return { host: null, protocol: parsed.protocol };
+  const host = authority[2] !== undefined && !parsed.port ? parsed.hostname + ':' + authority[2] : parsed.host;
+  return { host, protocol: parsed.protocol };
+}
+
+/**
+ * Whether an OAuth redirect address belongs to one of an application's
+ * domains: its host, or (for app links) its scheme as written in domains.
+ */
+function redirectMatchesDomains(uri, domains) {
+  const { host, protocol } = redirectAuthority(uri);
+  return (domains || []).some(
+    // As before: the scheme keeps its colon, so the http/https exclusions
+    // never apply (a domain entry "https:" would match any https address)
+    (domain) => (host !== null && host === domain) || (protocol !== null && protocol === domain && protocol !== 'http' && protocol !== 'https')
+  );
+}
+
 module.exports = {
+  redirectAuthority,
+  redirectMatchesDomains,
   PRIVATE_ACCOUNT_FIELDS,
   PRIVATE_ACCOUNT_PROJECTION,
   safeJson,

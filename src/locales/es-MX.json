@@ -1,0 +1,143 @@
+{
+  "home": {
+    "availability": "Disponible en 12 mercados de Amazon Alexa y, para Google Home/Google Assistant, en inglés y alemán (¡llegarán más mercados!). Este servicio web te permite agregar rápidamente control por voz a tus flujos de Node-RED.",
+    "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
+    "rows": {
+      "brightness": {
+        "usage": "Foco inteligente con MQTT",
+        "commands": "\"Alexa, pon la luz de la sala al 50%\", \"Alexa, (sube | baja | atenúa) la luz de la sala\", \"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "commands": "\"Alexa, pon la tele de la sala en el canal (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "usage": "Foco inteligente con MQTT",
+        "commands": "\"Alexa, pon la luz de la sala en (verde | rojo | amarillo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "usage": "Foco inteligente con MQTT",
+        "commands": "\"Alexa, pon la luz de la sala en blanco cálido\", \"Hey Google, set Lounge Light to Warm White\""
+      },
+      "percentage": {
+        "commands": "\"Alexa, pon el ventilador de la recámara al 50 %\""
+      },
+      "power": {
+        "usage": "Cualquier interruptor/contacto inteligente con MQTT, Kodi RPC (con HDMI CEC)"
+      },
+      "temperature": {
+        "commands": "\"Alexa, ¿qué temperatura hace en la sala?\""
+      }
+    }
+  },
+  "interfaces": {
+    "Speaker": "Control de bocina",
+    "StepSpeaker": "Control de bocina por pasos"
+  },
+  "about": {
+    "privacySummary": "En la práctica, se almacena una cantidad limitada de datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país de residencia y la información que ingresas para los dispositivos concretos que quieres controlar. Las direcciones IP también se almacenan en los registros del proxy inverso y en Google Analytics para ayudar a resolver problemas del servicio."
+  },
+  "login": {
+    "lostPassword": "¿Olvidaste tu contraseña?"
+  },
+  "signInErrors": {
+    "noUsername": "No se indicó ningún nombre de usuario",
+    "noPassword": "No se indicó ninguna contraseña"
+  },
+  "verify": {
+    "intro": "Ingresa el código y haz clic en “Verificar cuenta” para completar la verificación de la cuenta.",
+    "noToken": "La URL no incluye ningún código. ¡Ingresa el código manualmente a continuación!"
+  },
+  "account": {
+    "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
+  },
+  "devices": {
+    "colManage": "Administrar",
+    "add": "Agregar dispositivo"
+  },
+  "deviceForm": {
+    "types": {
+      "LIGHT": "Luz/foco",
+      "SMARTPLUG": "Contacto inteligente",
+      "SPEAKER": "Bocina"
+    },
+    "caps": {
+      "Speaker": {
+        "label": "Bocina",
+        "tip": "Bocina “inteligente”: fijar el volumen en un valor concreto, subirlo, bajarlo, silenciarla y quitar el silencio"
+      },
+      "StepSpeaker": {
+        "label": "Bocina (básica)",
+        "tip": "Bocina “simple”: subir y bajar el volumen, silenciarla y reactivar el sonido"
+      }
+    }
+  },
+  "client": {
+    "reviewLead": "Este dispositivo se guardó antes de que se agregaran estas comprobaciones. Puedes guardar otros cambios ahora y corregir esto cuando quieras.",
+    "saveFailed": "No se pudo guardar el dispositivo. Vuelve a intentarlo.",
+    "accountSaveFailed": "¡No se pudieron guardar los cambios de la cuenta!",
+    "nothingChanged": "No cambiaste la dirección de correo electrónico ni el país: ¡no hay nada que guardar!",
+    "registerFailed": "No se pudo crear la cuenta de usuario. Respuesta: {{response}}"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "Ingresa un nombre."
+    },
+    "description": {
+      "required": "Ingresa una descripción."
+    },
+    "temperatureRange": {
+      "invalid": "Ingresa una temperatura mínima inferior a la máxima."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Ingresa un rango de temperatura de color en kelvin enteros, de {{min}} a {{max}}, con el mínimo por debajo del máximo."
+    }
+  },
+  "errors": {
+    "server": {
+      "heading": "Algo salió mal",
+      "text": "No se pudo mostrar la página debido a un problema de nuestro servicio. Vuelve a intentarlo en unos minutos."
+    },
+    "other": {
+      "heading": "No se pudo procesar esta solicitud",
+      "text": "No se pudo completar la solicitud (error {{status}}). Regresa e inténtalo de nuevo."
+    }
+  },
+  "api": {
+    "verificationSent": "Se envió un correo de verificación a: {{email}}. Tienes que verificar tu cuenta para usar este servicio.",
+    "verificationFailed": "¡No se pudo enviar el correo de verificación!",
+    "creationFailed": "¡No se pudo crear el nuevo usuario!",
+    "requiredFields": "¡Completa todos los campos obligatorios!",
+    "tokenNotFound": "¡No se encontró ningún código coincidente!",
+    "tokenAccountNotFound": "¡No se encontró la cuenta asociada al código!",
+    "verified": "Se verificó la cuenta. ¡Ya puedes usar el servicio!",
+    "fillInToken": "¡Ingresa el código!",
+    "updateFailed": "¡No se pudo actualizar la cuenta de usuario!",
+    "accountNotFoundEmail": "No se encontró ninguna cuenta coincidente. ¡Verifica la dirección de correo electrónico indicada!",
+    "verificationResent": "Se envió un correo de verificación a: {{email}}",
+    "verificationTokenFailed": "¡No se pudo generar y enviar el código de verificación del correo!",
+    "enterCurrentPassword": "¡Ingresa tu contraseña actual!",
+    "tokenUnknown": "Código no reconocido. ¡Puede que haya expirado o que ya se haya usado!",
+    "userNotFoundEmail": "¡No se encontró ningún usuario con la dirección de correo electrónico indicada!",
+    "resetSent": "Se envió un correo para restablecer la contraseña a: {{email}}.",
+    "resetFailed": "¡No se pudo enviar el correo para restablecer la contraseña!",
+    "renderFailed": "¡No se pudo mostrar la página!",
+    "createFailed": "¡No se pudo crear el dispositivo!",
+    "accountNotFound": "¡No se encontró la cuenta!",
+    "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
+    "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización."
+  },
+  "email": {
+    "verify": {
+      "tooLate": "¿El enlace caducó? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
+      "tooLateText": "¿El enlace caducó? Ve a {{url}} para generar un código nuevo."
+    },
+    "reset": {
+      "request": "Hace poco se solicitó restablecer la contraseña de tu cuenta de {{brand}}."
+    }
+  },
+  "privacy": {
+    "usage": "También podemos recopilar información sobre cómo se accede al Servicio y cómo se usa (“Datos de uso”). Estos Datos de uso pueden incluir información como la dirección de protocolo de Internet de tu computadora (p. ej., la dirección IP), el tipo de navegador, la versión del navegador, las páginas de nuestro Servicio que visitas, la hora y la fecha de tu visita, el tiempo que pasas en esas páginas, identificadores únicos de dispositivos y otros datos de diagnóstico.",
+    "preferenceCookies": "<strong>Cookies de preferencias.</strong> Usamos cookies de preferencias para recordar tus preferencias y diversas configuraciones.",
+    "transfer": "Tu información, incluidos los Datos personales, puede transferirse a computadoras —y conservarse en ellas— ubicadas fuera de tu estado, provincia, país u otra jurisdicción gubernamental, donde las leyes de protección de datos pueden ser distintas de las de tu jurisdicción."
+  }
+}

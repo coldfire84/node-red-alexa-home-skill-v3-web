@@ -1,6 +1,6 @@
 {
   "name": "node-red-alexa-home-skill-v3",
-  "version": "0.55.2",
+  "version": "0.56.0",
   "description": "",
   "main": "src/app.js",
   "scripts": {
@@ -31,6 +31,7 @@
     "@primer/octicons": "^19.44.0",
     "axios": "^1.23.0",
     "body-parser": "^2.4.0",
+    "bootstrap": "5.3.9",
     "connect-flash": "^0.1.1",
     "connect-redis": "^11.0.0",
     "countries-api": "^2.0.2",
@@ -40,6 +41,7 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
+    "i18next": "^27.2.17",
     "jquery": "^4.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",

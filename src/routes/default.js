@@ -19,6 +19,15 @@ var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
 var countries = require('countries-api');
 var logger = require('../loaders/logger');
+const { translator, supported } = require('../services/i18n');
+const {
+  COOKIE,
+  PENDING_COOKIE,
+  readCookie,
+  cookieOptions,
+  pendingCookieOptions,
+  pageLanguage,
+} = require('../services/request-language');
 const {
   publicAccount,
   isLocalPath,
@@ -40,8 +49,19 @@ const removeUserServices =
 const notify = require('../services/notify');
 const lastSeen = require('../services/last-seen');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
-// The messages for a refused device save, one per line
-const problemText = (found) => found.map((p) => p.message).join('\n');
+// The messages for a refused device save, one per line, in the request's
+// language (English when no translation function is given)
+const problemText = (found, t) =>
+  found
+    .map((p) =>
+      t
+        ? t(
+            'rules.' + p.code,
+            Object.assign({ defaultValue: p.message }, messageValues(p.code))
+          )
+        : p.message
+    )
+    .join('\n');
 // The fields the device rules read, as a filter matching a device only
 // while they still have the values read (a compare-and-set write)
 const RULE_FIELDS = [
@@ -64,9 +84,8 @@ const asRead = (device) =>
 const {
   problems,
   hasUnsafeFieldNames,
-  FIELD_LABELS,
+  messageValues,
 } = require('../services/device-rules');
-const UNSAFE_FIELD_NAMES = 'Field names cannot start with $ or contain a dot.';
 // const sendPageView = require('../services/ganalytics').sendPageView;
 // const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 // const sendEventUid( = require('../services/ganalytics').sendEventUid;
@@ -89,7 +108,7 @@ router.get('/', defaultLimiter, async (req, res) => {
     user: req.user,
     home: true,
     brand: process.env.BRAND,
-    title: 'Home | ' + process.env.BRAND,
+    title: req.t('titles.home') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -111,20 +130,22 @@ router.get('/about', defaultLimiter, async (req, res) => {
     user: req.user,
     about: true,
     brand: process.env.BRAND,
-    title: 'About | ' + process.env.BRAND,
+    title: req.t('titles.about') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
 // Privacy
 ///////////////////////////////////////////////////////////////////////////
 router.get('/privacy', defaultLimiter, async (req, res) => {
+  // ?lang=en: the English version, which prevails over the translations
+  pageLanguage(req, res);
   // sendPageView(req.path, 'Privacy', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/privacy");
   res.render('pages/privacy', {
     user: req.user,
     privacy: true,
     brand: process.env.BRAND,
-    title: 'Privacy Policy | ' + process.env.BRAND,
+    title: req.t('titles.privacy') + ' | ' + process.env.BRAND,
     fqdn: process.env.WEB_HOSTNAME,
   });
 });
@@ -132,13 +153,14 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
 // TOS
 ///////////////////////////////////////////////////////////////////////////
 router.get('/tos', defaultLimiter, async (req, res) => {
+  pageLanguage(req, res);
   // sendPageView(req.path, 'Terms of Service', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/tos");
   res.render('pages/tos', {
     user: req.user,
     tos: true,
     brand: process.env.BRAND,
-    title: 'Terms of Service | ' + process.env.BRAND,
+    title: req.t('titles.tos') + ' | ' + process.env.BRAND,
     fqdn: process.env.WEB_HOSTNAME,
   });
 });
@@ -152,11 +174,49 @@ router.get('/login', defaultLimiter, async (req, res) => {
     user: req.user,
     login: true,
     brand: process.env.BRAND,
-    title: 'Login | ' + process.env.BRAND,
+    title: req.t('titles.login') + ' | ' + process.env.BRAND,
     fqdn: process.env.WEB_HOSTNAME,
-    message: req.flash('error'),
+    message: req.flash('error').map((m) => signInError(m, req.t)),
   });
 });
+// Sign-in failures from Passport and passport-local-mongoose, in the page's
+// language; any other message is shown as it is
+const SIGN_IN_ERRORS = {
+  'Password or username is incorrect': 'incorrect',
+  'Account locked due to too many failed login attempts': 'locked',
+  'Account is currently locked. Try again later': 'tooSoon',
+  'No username was given': 'noUsername',
+  'No password was given': 'noPassword',
+  'Missing credentials': 'missing',
+  'User account disabled!': 'disabled',
+  'User account not verified!': 'notVerified',
+  'Authentication not possible. No salt value stored': 'notPossible',
+};
+function signInError(message, t) {
+  const key = Object.hasOwn(SIGN_IN_ERRORS, message) ? SIGN_IN_ERRORS[message] : undefined;
+  return key ? t('signInErrors.' + key) : message;
+}
+// After signing in: a language chosen in the menus while signed out (in
+// this browser session) is saved on the account; otherwise the account's
+// language is brought to this browser; an account with none takes the
+// language this browser had chosen
+async function syncLanguage(req, res) {
+  const production = req.app.get('env') === 'production';
+  const saved = supported(req.user.language);
+  const pending = supported(readCookie(req.headers.cookie, PENDING_COOKIE));
+  const chosen = req.language && req.language.chosen;
+  const save = pending || (!saved && chosen);
+  if (pending) res.clearCookie(PENDING_COOKIE, pendingCookieOptions(production));
+  if (save && save !== saved) {
+    try {
+      await Account.updateOne({ _id: req.user._id }, { $set: { language: save } }).exec();
+    } catch (e) {
+      logger.log('warn', '[Login] Could not save the language: ' + e.name);
+    }
+  } else if (saved && saved !== chosen) {
+    res.cookie(COOKIE, saved, cookieOptions(production));
+  }
+}
 ///////////////////////////////////////////////////////////////////////////
 // Logout
 ///////////////////////////////////////////////////////////////////////////
@@ -189,9 +249,10 @@ router.post(
     failureFlash: true,
     session: true,
   }),
-  function (req, res) {
+  async function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
+    await syncLanguage(req, res);
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
     } else {
@@ -213,7 +274,7 @@ router.get('/new-user', defaultLimiter, async (req, res) => {
     user: req.user,
     newuser: true,
     brand: process.env.BRAND,
-    title: 'Register | ' + process.env.BRAND,
+    title: req.t('titles.register') + ' | ' + process.env.BRAND,
     fqdn: process.env.WEB_HOSTNAME,
   });
 });
@@ -233,13 +294,13 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
       if (passwordRegExp.test(req.body.password) == false)
         return res
           .status(400)
-          .send('Password does not meet complexity requirements!');
+          .type('text/plain').send(req.t('api.passwordComplexity'));
       // Check email address format (for programmatic consumers)
       if (!isEmailAddress(req.body.email))
-        return res.status(400).send('Email address format incorrect!');
+        return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
       // Check username format (for programmatic consumers)
       if (usernameRegExp.test(req.body.username) == false)
-        return res.status(400).send('Username format incorrect!');
+        return res.status(400).type('text/plain').send(req.t('api.usernameFormat'));
       // Get country from user supplied entry
       var userCountry = await countries.findByCountryCode(
         req.body.country.toUpperCase()
@@ -255,7 +316,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
         var username = req.body.username.toLowerCase();
         // Usernames are unique ignoring case (existing accounts may differ only by case)
-        if (await usernameTaken(username)) return usernameExists(res);
+        if (await usernameTaken(username)) return usernameExists(req, res);
         // Generate random, temporary MQTT password
         var mqttPass = crypto.randomBytes(16).toString('hex');
         // Register new user, Passport will verify username is unique, MQTT password set to random in case of later failures
@@ -269,6 +330,8 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               password: mqttPass,
               mqttPass: mqttPass,
               active: true,
+              // The language picked in the language menu, if one was
+              language: req.language.chosen,
             }),
             req.body.password
           );
@@ -283,8 +346,8 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
             'warn',
             '[New User] Registration refused by a unique account index'
           );
-          if (await emailTaken(req.body.email)) return emailExists(res);
-          return usernameExists(res);
+          if (await emailTaken(req.body.email)) return emailExists(req, res);
+          return usernameExists(req, res);
         }
         //Generate Mail Verification Token
         var mailToken = new verifyEmail({
@@ -294,16 +357,19 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         // Save Mail Verification Token
         await mailToken.save();
         // Generate Verification Email
+        // In the language of the page the account was registered from
+        var mailText = translator(req.language.locale);
         var body = mailer.buildVerifyEmail(
           mailToken.token,
           account.username,
-          process.env.WEB_HOSTNAME
+          process.env.WEB_HOSTNAME,
+          mailText
         );
         // Send  Verification Email
         mailer.send(
           req.body.email,
           process.env.MAIL_USER,
-          'Account Verification for ' + process.env.BRAND,
+          mailText.t('email.verify.subject', { brand: process.env.BRAND }),
           body.text,
           body.html,
           function (returnValue) {
@@ -312,21 +378,18 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               // ssendEventUid(req.path, "Security", "Create Account", req.ip, req.body.username, req.headers['user-agent']);
               res
                 .status(201)
-                .send(
-                  'A verification email has been sent to: ' +
-                    req.body.email +
-                    ', you need to verify your account to use this service.'
-                );
+                .type('text/plain')
+                .send(req.t('api.verificationSent', { email: req.body.email }));
             }
             // Failed, 500 Internal Service Error
             else {
-              res.status(500).send('Verification email failed to send!');
+              res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
             }
           }
         );
       } else {
         // User exists with this email address, 409 Conflict
-        if (users) return emailExists(res);
+        if (users) return emailExists(req, res);
         // Error occurred with userCountry, 500 Internal Service Error
         else {
           logger.log(
@@ -334,17 +397,17 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
             '[New User] Creation failed, country status code: ' +
               userCountry.statusCode
           );
-          return res.status(500).send('New user creation failed!');
+          return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
         }
       }
     } else {
       // Missing critical body elements, 400 Bad Request
-      return res.status(400).send('Please complete all required fields!');
+      return res.status(400).type('text/plain').send(req.t('api.requiredFields'));
     }
   } catch (e) {
     // General failure, 500 Internal Service Error
     logger.log('error', '[New User] Cannot create new user, error: ' + e.stack);
-    return res.status(500).send('New user creation failed!');
+    return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
   }
 });
 // An account with this username or email address exists, ignoring case
@@ -354,21 +417,21 @@ async function usernameTaken(username) {
 async function emailTaken(email) {
   return Account.exists({ email: email }).collation(CASE_INSENSITIVE);
 }
-function emailExists(res) {
+function emailExists(req, res) {
   logger.log(
     'error',
     '[New User] Cannot create new user, user with email address already exists!'
   );
-  return res.status(409).send('User with this email address already exists!');
+  return res.status(409).type('text/plain').send(req.t('api.emailExists'));
 }
 // Same reply as an existing username has always had (Passport's
 // UserExistsError, handled as a general failure)
-function usernameExists(res) {
+function usernameExists(req, res) {
   logger.log(
     'error',
     '[New User] Cannot create new user, user with username already exists!'
   );
-  return res.status(500).send('New user creation failed!');
+  return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
 }
 ///////////////////////////////////////////////////////////////////////////
 // Verify GET
@@ -377,13 +440,12 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
   // sendPageView(req.path, 'Verify', req.ip, req.headers['user-agent']);
   let message = undefined;
   if (!req.params.token) {
-    message =
-      'No token value supplied in URL, please ensure you manually enter token value below!';
+    message = req.t('verify.noToken');
     res.render('pages/verify', {
       token: undefined,
       user: req.user,
       brand: process.env.BRAND,
-      title: 'Verify Account | ' + process.env.BRAND,
+      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
       message: message,
     });
   } else {
@@ -391,7 +453,7 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
       token: req.params.token,
       user: req.user,
       brand: process.env.BRAND,
-      title: 'Verify Account | ' + process.env.BRAND,
+      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
       message: message,
     });
   }
@@ -408,16 +470,16 @@ router.post('/verify', defaultLimiter, async (req, res) => {
         .populate('user')
         .exec();
       // If no token return 400, bad request
-      if (!token) return res.status(400).send('Unable to find matching token!');
+      if (!token) return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
       // Find related user, returning hash/ salt
       var account = await Account.findByUsername(token.user.username, true);
       // Check account is not already verified (no need to proceed if it is)
       if (!account) {
         return res
           .status(400)
-          .send('Unable to find account associated with token!');
+          .type('text/plain').send(req.t('api.tokenAccountNotFound'));
       } else if (account.isVerified) {
-        return res.status(400).send('Your account is already verified!');
+        return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
       // Find pattern-based ACL
       // var aclPattern = await Topics.findOne({topics:	['command/%u/#','state/%u/#','response/%u/#','message/%u/#']});
@@ -474,17 +536,17 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       // Send 200 response
       return res
         .status(202)
-        .send('The account has been verified, you can now use the service!');
+        .type('text/plain').send(req.t('api.verified'));
     } else {
       // Token not supplied, send 400 status
       if (!req.body.token) {
-        return res.status(400).send('Please ensure you fill-in token value!');
+        return res.status(400).type('text/plain').send(req.t('api.fillInToken'));
       }
     }
   } catch (e) {
     // General error, send 500 status
     logger.log('error', '[Verify] Update user account error: ' + e.stack);
-    return res.status(500).send('Failed to update user account!');
+    return res.status(500).type('text/plain').send(req.t('api.updateFailed'));
   }
 });
 
@@ -496,7 +558,7 @@ router.get('/verify-resend', defaultLimiter, async (req, res) => {
   res.render('pages/verify-resend', {
     user: req.user,
     brand: process.env.BRAND,
-    title: 'Verify Re-Send | ' + process.env.BRAND,
+    title: req.t('titles.verifyResend') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -513,9 +575,7 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
       if (!account) {
         return res
           .status(400)
-          .send(
-            'Unable to find matching account, check supplied email address!'
-          );
+          .type('text/plain').send(req.t('api.accountNotFoundEmail'));
       }
       if (
         !account.isVerified ||
@@ -529,16 +589,19 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
         // Save the verification token
         await mailToken.save();
         // Generate Verification Email
+        // In the account's language, else the page's
+        var mailText = translator(account.language || req.language.locale);
         var body = mailer.buildVerifyEmail(
           mailToken.token,
           account.username,
-          process.env.WEB_HOSTNAME
+          process.env.WEB_HOSTNAME,
+          mailText
         );
         // Send Verification Email
         mailer.send(
           account.email,
           process.env.MAIL_USER,
-          'Account Verification for ' + process.env.BRAND,
+          mailText.t('email.verify.subject', { brand: process.env.BRAND }),
           body.text,
           body.html,
           function (returnValue) {
@@ -551,29 +614,28 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
               );
               return res
                 .status(202)
-                .send(
-                  'A verification email has been sent to: ' + account.email
-                );
+                .type('text/plain')
+                .send(req.t('api.verificationResent', { email: account.email }));
             } else {
               logger.log(
                 'error',
                 '[Verify Resend] Failed to send verification email to: ' +
                   account.email
               );
-              return res.status(500).send('Verification email failed to send!');
+              return res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
             }
           }
         );
       }
       // Account already verified
       else if (account && account.isVerified && account.isVerified == true) {
-        return res.status(400).send('Your account is already verified!');
+        return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
     }
     // Missing req.body.email
     else {
       logger.log('verbose', '[Verify Resend] Missing email address!');
-      return res.status(400).send('Missing email address!');
+      return res.status(400).type('text/plain').send(req.t('api.missingEmail'));
     }
   } catch (e) {
     // General error, send 500 status
@@ -584,7 +646,7 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
     );
     return res
       .status(500)
-      .send('Failed to generate and send email verification token!');
+      .type('text/plain').send(req.t('api.verificationTokenFailed'));
   }
 });
 
@@ -598,13 +660,12 @@ router.get(
     // sendPageView(req.path, 'Change Password with Token', req.ip, req.headers['user-agent']);
     let message = undefined;
     if (!req.params.token && !req.user) {
-      message =
-        'No token value supplied in URL, please ensure you manually enter token value below!';
+      message = req.t('verify.noToken');
       res.render('pages/change-password', {
         token: undefined,
         user: req.user,
         brand: process.env.BRAND,
-        title: 'Change Password | ' + process.env.BRAND,
+        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
         message: message,
       });
     } else {
@@ -612,7 +673,7 @@ router.get(
         token: req.params.token,
         user: req.user,
         brand: process.env.BRAND,
-        title: 'Change Password | ' + process.env.BRAND,
+        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
         message: message,
       });
     }
@@ -635,7 +696,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         typeof req.body.currentPassword !== 'string' ||
         req.body.currentPassword.length == 0
       )
-        return res.status(400).send('Please enter your current password!');
+        return res.status(400).type('text/plain').send(req.t('api.enterCurrentPassword'));
       var currentPassword = await checkPassword(
         req.user.username,
         req.body.currentPassword
@@ -643,24 +704,24 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
       if (currentPassword.tooSoon)
         return res
           .status(429)
-          .send('Too many attempts, please wait a moment and try again!');
+          .type('text/plain').send(req.t('api.tooManyAttempts'));
       if (!currentPassword.valid)
-        return res.status(400).send('Current password is incorrect!');
+        return res.status(400).type('text/plain').send(req.t('api.currentPasswordIncorrect'));
       // Check password meets complexity requirements (for programmatic consumers)
       if (passwordRegExp.test(req.body.password) == false)
         return res
           .status(400)
-          .send('Password does not meet complexity requirements!');
+          .type('text/plain').send(req.t('api.passwordComplexity'));
       var result = await resetPassword(req.user.username, req.body.password);
       //  Success, send 202 status
       if (result == true) {
         // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, req.user.username, req.headers['user-agent']);
-        res.status(202).send('Changed Password!');
+        res.status(202).type('text/plain').send(req.t('api.passwordChanged'));
       }
       //  Failure, send status 500, Internal Service Error
       else {
         // ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, req.user.username, req.headers['user-agent']);
-        res.status(500).send('Problem setting new password');
+        res.status(500).type('text/plain').send(req.t('api.passwordProblem'));
       }
     } catch (e) {
       // General error, send 500 status
@@ -669,7 +730,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         "[Change Password] Error setting authenticated user's password, error: " +
           e.stack
       );
-      res.status(500).send('Error setting new password!');
+      res.status(500).type('text/plain').send(req.t('api.passwordError'));
     }
   }
   // Un-authenticated user, accessing via /change-password page, token required
@@ -691,7 +752,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
           if (passwordRegExp.test(req.body.password) == false)
             return res
               .status(400)
-              .send('Password does not meet complexity requirements!');
+              .type('text/plain').send(req.t('api.passwordComplexity'));
           // Remove one-time use token
           await lostPassword.deleteOne();
           // Reset user password
@@ -705,18 +766,18 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
           );
           if (result == true) {
             // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
-            return res.status(202).send('Changed Password!');
+            return res.status(202).type('text/plain').send(req.t('api.passwordChanged'));
           } else {
             // ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
-            return res.status(500).send('Error setting new password');
+            return res.status(500).type('text/plain').send(req.t('api.passwordError'));
           }
         } else {
           return res
             .status(400)
-            .send('Token not recognised, it may have expired or been used!');
+            .type('text/plain').send(req.t('api.tokenUnknown'));
         }
       } else {
-        return res.status(400).send('Please ensure you fill-in token value!');
+        return res.status(400).type('text/plain').send(req.t('api.fillInToken'));
       }
     } catch (e) {
       // General error, send 500 status
@@ -726,7 +787,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
           e.stack
       );
       //// ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, req.user.username, req.headers['user-agent']);
-      res.status(500).send('Error setting new password');
+      res.status(500).type('text/plain').send(req.t('api.passwordError'));
     }
   }
 });
@@ -744,7 +805,7 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
   res.render('pages/lost-password', {
     user: req.user,
     brand: process.env.BRAND,
-    title: 'Account Recovery | ' + process.env.BRAND,
+    title: req.t('titles.lostPassword') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -759,18 +820,21 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
     if (!user)
       return res
         .status(400)
-        .send('Unable to find user with supplied email address!');
+        .type('text/plain').send(req.t('api.userNotFoundEmail'));
     var lostPassword = new LostPassword({ user: user });
     await lostPassword.save();
+    // In the account's language, else the page's
+    var mailText = translator(user.language || req.language.locale);
     var body = mailer.buildLostPasswordBody(
       lostPassword.uuid,
       user.username,
-      process.env.WEB_HOSTNAME
+      process.env.WEB_HOSTNAME,
+      mailText
     );
     mailer.send(
       req.body.email,
       process.env.MAIL_USER,
-      'Password Reset for ' + process.env.BRAND,
+      mailText.t('email.reset.subject', { brand: process.env.BRAND }),
       body.text,
       body.html,
       function (returnValue) {
@@ -778,13 +842,11 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
         if (returnValue == true) {
           res
             .status(202)
-            .send(
-              'A password reset email has been sent to: ' + req.body.email + '.'
-            );
+            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }));
         }
         // Failed, 500 Internal Service Error
         else {
-          res.status(500).send('Password reset email failed to send!');
+          res.status(500).type('text/plain').send(req.t('api.resetFailed'));
         }
       }
     );
@@ -795,7 +857,7 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
       '[Lost Password] Error generating lost password token/ email, error: ' +
         e.stack
     );
-    res.status(500).send('Error generating lost password token/ email');
+    res.status(500).type('text/plain').send(req.t('api.resetError'));
   }
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -814,7 +876,7 @@ router.get(
         user: publicAccount(user),
         acc: true,
         brand: process.env.BRAND,
-        title: 'My Account | ' + process.env.BRAND,
+        title: req.t('titles.account') + ' | ' + process.env.BRAND,
       });
     } catch (e) {
       // General error, send 500 status
@@ -822,7 +884,7 @@ router.get(
         'error',
         '[My Account] Error rendering My Account, error: ' + e.stack
       );
-      res.status(500).send('Failed to render page!');
+      res.status(500).type('text/plain').send(req.t('api.renderFailed'));
     }
   }
 );
@@ -887,7 +949,8 @@ router.get(
         if (found.length > 0) {
           reviews[device._id] = {
             count: found.length,
-            fields: [...new Set(found.map((p) => FIELD_LABELS[p.field]))],
+            // Field names, translated in the page
+            fields: [...new Set(found.map((p) => p.field))],
           };
         }
       });
@@ -902,7 +965,7 @@ router.get(
         fqdn: process.env.WEB_HOSTNAME,
         devs: true,
         brand: process.env.BRAND,
-        title: 'My Devices | ' + process.env.BRAND,
+        title: req.t('titles.devices') + ' | ' + process.env.BRAND,
       });
     } catch (e) {
       // General error, send 500 status
@@ -910,7 +973,7 @@ router.get(
         'error',
         '[Devices] Error rendering user Devices, error: ' + e.stack
       );
-      res.status(500).send('Failed to render page!');
+      res.status(500).type('text/plain').send(req.t('api.renderFailed'));
     }
   }
 );
@@ -928,7 +991,7 @@ router.put(
       // A dotted or $ field name would store something other than what the
       // rules below check
       if (hasUnsafeFieldNames(req.body)) {
-        return res.status(400).send(UNSAFE_FIELD_NAMES);
+        return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
       }
       var device = Object.assign({}, req.body);
       // Server-assigned fields
@@ -950,22 +1013,18 @@ router.put(
         );
         return res
           .status(500)
-          .send('Please ensure your devices have unique names!');
+          .type('text/plain').send(req.t('api.uniqueNames'));
       }
       // Alexa's and Google's rules (device-rules.js), and Amazon's limit
       // of 300 devices per account
       var found = newProblems(device);
       if (found.length > 0) {
-        return res.status(400).send(problemText(found));
+        return res.status(400).send(problemText(found, req.t));
       }
       if ((await Devices.countDocuments({ username: user })) >= MAX_DEVICES) {
         return res
           .status(400)
-          .send(
-            'You can have up to ' +
-              MAX_DEVICES +
-              ' devices, the most Alexa allows for one account.'
-          );
+          .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
       }
       // Require 2FA PIN on Google Home-enabled user Smart Lock
       if (
@@ -981,7 +1040,7 @@ router.put(
         );
         return res
           .status(500)
-          .send('As a Google Home user you must set a PIN on your lock!');
+          .type('text/plain').send(req.t('api.lockPin'));
       }
 
       // Create new device
@@ -997,11 +1056,7 @@ router.put(
         await Devices.deleteOne({ _id: dev._id });
         return res
           .status(400)
-          .send(
-            'You can have up to ' +
-              MAX_DEVICES +
-              ' devices, the most Alexa allows for one account.'
-          );
+          .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
       }
       // Success, send 201 status
       res.status(201).send(dev);
@@ -1013,7 +1068,7 @@ router.put(
         'error',
         '[Create Device] Error creating new device, error: ' + e.stack
       );
-      res.status(500).send('Failed to create device!');
+      res.status(500).type('text/plain').send(req.t('api.createFailed'));
     }
   }
 );
@@ -1032,22 +1087,22 @@ router.post(
       var isOwnAccount = String(req.user._id) === String(req.params.user_id);
       if (req.user.superuser === true || isOwnAccount) {
         if (typeof user.email !== 'string')
-          return res.status(400).send('Email address format incorrect!');
+          return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
         if (typeof user.country !== 'string')
-          return res.status(400).send('Please select a country!');
+          return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
         const userCountry = await countries.findByCountryCode(
           user.country.toUpperCase()
         );
         if (userCountry.statusCode != 200)
-          return res.status(400).send('Please select a country!');
+          return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
         var region = userCountry.data[0].region;
         var account = await Account.findOne({ _id: req.params.user_id });
-        if (!account) return res.status(404).send('Account not found!');
+        if (!account) return res.status(404).type('text/plain').send(req.t('api.accountNotFound'));
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
           if (!isEmailAddress(user.email))
-            return res.status(400).send('Email address format incorrect!');
+            return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
           // Ignoring case, so another account's address can't be reused by
           // changing its case; changing the case of your own still works
           var emailInUse = await Account.exists({
@@ -1055,7 +1110,7 @@ router.post(
             _id: { $ne: account._id },
           }).collation(CASE_INSENSITIVE);
           if (emailInUse)
-            return res.status(400).send('Unable to use this email address!');
+            return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
         }
         if (req.user.superuser === true) {
           logger.log(
@@ -1084,7 +1139,7 @@ router.post(
             '[Update User] Email change refused by a unique account index: ' +
               req.params.user_id
           );
-          return res.status(400).send('Unable to use this email address!');
+          return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
         }
         res.status(201).send(publicAccount(account));
       } else {
@@ -1096,7 +1151,7 @@ router.post(
         'warn',
         '[Update User] Error on updating account, error: ' + e.stack
       );
-      res.status(500).send('Unable to update user account!');
+      res.status(500).type('text/plain').send(req.t('api.accountUpdateFailed'));
     }
   }
 );
@@ -1126,7 +1181,7 @@ router.delete(
         await Devices.deleteMany({ username: userAccount.username });
         await Topics.deleteOne({ _id: userAccount.topics });
         // Success send 200 status
-        res.status(202).send('Account deleted"');
+        res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
         if (req.user.superuser === true) {
           logger.log(
             'info',
@@ -1237,7 +1292,7 @@ router.post(
             state: device.state,
           })
         ) {
-          return res.status(400).send(UNSAFE_FIELD_NAMES);
+          return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
         }
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
@@ -1254,7 +1309,7 @@ router.post(
           previous
         );
         if (found.length > 0) {
-          return res.status(400).send(problemText(found));
+          return res.status(400).send(problemText(found, req.t));
         }
         // Update elements based upon user submission
         data.friendlyName = device.friendlyName;
@@ -1279,7 +1334,7 @@ router.post(
           );
           return res
             .status(500)
-            .send('As a Google Home user you must set a PIN on your lock!');
+            .type('text/plain').send(req.t('api.lockPin'));
         }
 
         // Save updated device
@@ -1368,7 +1423,7 @@ router.post(
       // path (attributes.temperatureScale) are refused: the update would
       // store something other than what the rules check.
       if (hasUnsafeFieldNames(devices)) {
-        return res.status(400).send(UNSAFE_FIELD_NAMES);
+        return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
       }
       var valid = devices.every(
         (d) =>
@@ -1384,7 +1439,7 @@ router.post(
       if (new Set(endpointIds).size !== endpointIds.length) {
         return res
           .status(400)
-          .send('Each device can appear only once in a request.');
+          .type('text/plain').send(req.t('api.duplicateInRequest'));
       }
       var written = [];
       try {
@@ -1420,7 +1475,7 @@ router.post(
           var next = Object.assign({}, current, update);
           var found = newProblems(next, current);
           if (found.length > 0) {
-            return res.status(400).send(problemText(found));
+            return res.status(400).send(problemText(found, req.t));
           }
           finalNames.set(endpointId, next.friendlyName);
           updates.push({ update: update, current: current });
@@ -1437,7 +1492,7 @@ router.post(
         if (duplicateName) {
           return res
             .status(400)
-            .send('Please ensure your devices have unique names!');
+            .type('text/plain').send(req.t('api.uniqueNames'));
         }
         // Each write applies only if the fields the check read are still as
         // read (another request may have changed the device meanwhile).
@@ -1460,9 +1515,7 @@ router.post(
             if (written.length > 0) notify.changed(req.user, written);
             return res
               .status(409)
-              .send(
-                'A device changed while it was being updated, send the update again.'
-              );
+              .type('text/plain').send(req.t('api.changedDuringUpdate'));
           }
           written.push(current.endpointId);
         }

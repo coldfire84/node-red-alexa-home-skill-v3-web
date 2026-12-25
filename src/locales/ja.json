@@ -1,0 +1,707 @@
+{
+  "titles": {
+    "home": "ホーム",
+    "about": "概要",
+    "privacy": "プライバシーポリシー",
+    "tos": "利用規約",
+    "login": "ログイン",
+    "register": "新規登録",
+    "verify": "アカウントの確認",
+    "verifyResend": "確認メールの再送信",
+    "changePassword": "パスワードの変更",
+    "lostPassword": "アカウントの復旧",
+    "account": "マイアカウント",
+    "devices": "マイデバイス",
+    "linking": "アカウントリンク"
+  },
+  "nav": {
+    "main": "メイン",
+    "menu": "メニュー",
+    "home": "ホーム",
+    "documentation": "ドキュメント",
+    "inEnglish": "英語版",
+    "opensNewTab": "（新しいタブで開きます）",
+    "about": "概要",
+    "privacy": "プライバシーポリシー",
+    "login": "ログイン",
+    "register": "新規登録",
+    "account": "アカウント",
+    "signedInAs": "<strong translate=\"no\">{{user}}</strong>でログイン中",
+    "myDevices": "マイデバイス",
+    "myAccount": "マイアカウント",
+    "logout": "ログアウト"
+  },
+  "theme": {
+    "label": "テーマ",
+    "system": "システム設定",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "language": {
+    "label": "言語",
+    "choose": "言語を選択",
+    "apply": "変更"
+  },
+  "footer": {
+    "legal": "法的情報",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約"
+  },
+  "common": {
+    "close": "閉じる"
+  },
+  "home": {
+    "welcome": "{{brand}}の登録ページへようこそ。このサービスはAmazon AlexaとGoogle Assistant/Google Homeの両方に対応しています。",
+    "availability": "このWebサービスは、12のAmazon Alexa市場と、Google Home/Google Assistantの英語およびドイツ語で利用できます（対応市場は今後さらに拡大予定です！）。Node-REDのフローをすばやく音声で操作できます。",
+    "outOfBand": "このサービスは「アウトオブバンド」の状態更新（物理的な操作やほかの自動化によるデバイスの変化）に対応しており、スマートアシスタントの各アプリでデバイスの状態をリアルタイムに確認できます。",
+    "support": "このサービスの継続的な開発とホスティング費用は、PayPal（{{paypalButton}}）または<a href=\"{{sponsors}}\">GitHub Sponsorsプログラム</a>でご支援いただけます。",
+    "donate": "PayPalで寄付",
+    "screenshotAlt": "AlexaアプリとGoogle Homeアプリのスクリーンショットを組み合わせた画像",
+    "capabilitiesHeading": "機能",
+    "capabilitiesIntro": "{{brand}}はさまざまな機能に対応しています。概要は下の表のとおりです。一部の機能は地域によって異なります。詳しくは（Alexa向け）<a href=\"{{url}}\">機能インターフェースと対応ロケールの一覧</a>をご覧ください。現在このサービスに影響する地域ごとの制限:",
+    "lockLimit": "<strong>ロック制御:</strong> イタリアとメキシコのユーザーは利用できません",
+    "colAlexa": "Alexaインターフェース",
+    "colGoogle": "Googleトレイト",
+    "colControls": "対応する操作",
+    "colUsage": "使用例",
+    "colCommands": "コマンド例",
+    "experimental": "試験運用",
+    "experimentalNumber": "試験運用（番号のみ）",
+    "experimentalNote": "試験運用*",
+    "none": "なし",
+    "openCloseBlinds": "OpenClose（ブラインド/オーニングのみ対応）",
+    "noCommands": "*コマンドなし*",
+    "notApplicable": "該当なし",
+    "rows": {
+      "brightness": {
+        "controls": "0〜100%、明るくする、暗くする",
+        "usage": "MQTT対応のスマート電球/照明",
+        "commands": "「Alexa、リビングの照明を50%にして」、「Alexa、リビングの照明を（明るくして | 下げて | 暗くして）」、\"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "controls": "チャンネル番号や名前など",
+        "usage": "HTTP Outノード",
+        "commands": "「Alexa、リビングのテレビのチャンネルを（101 | NHK）にして」、\"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "controls": "赤、緑、青など",
+        "usage": "MQTT対応のスマート電球/照明",
+        "commands": "「Alexa、リビングの照明を（緑 | 赤 | 黄色 | など）にして」、\"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "controls": "暖色、ウォームホワイト、電球色、ソフトホワイト、白、昼光色、デイライトホワイト、クール、クールホワイト",
+        "usage": "MQTT対応のスマート電球/照明",
+        "commands": "「Alexa、リビングの照明をウォームホワイトにして」、\"Hey Google, set Lounge Light to Warm White\""
+      },
+      "contact": {
+        "commands": "「Alexa、キッチンの窓は開いてる？」このインターフェースはトリガーとしても使えます。"
+      },
+      "input": {
+        "controls": "HDMI1、HDMI2、HDMI3、HDMI4、phono、audio1、audio2、\"chromecast\"",
+        "usage": "Yamaha MusicCastアンプ",
+        "commands": "「Alexa、AVレシーバーの入力をHDMI1に切り替えて」"
+      },
+      "lock": {
+        "controls": "施錠/解錠",
+        "usage": "MQTT接続のスマートロック",
+        "commands": "「Alexa、玄関の鍵をかけて」、\"OK Google, unlock Front Door\""
+      },
+      "motion": {
+        "commands": "Alexaでこのインターフェースをトリガーとして使えます"
+      },
+      "playback": {
+        "controls": "再生、一時停止、停止、早送り、巻き戻し、次へ、前へ、最初から",
+        "usage": "Kodi RPC（Plexアドオンの操作を含む）",
+        "commands": "「Alexa、キッチンのテレビを（一時停止 | 再生 | 停止）して」、\"Hey Google, pause Kitchen TV\""
+      },
+      "percentage": {
+        "controls": "%単位で上げる、%単位で下げる、指定した%に設定",
+        "usage": "MQTT対応のファン",
+        "commands": "「Alexa、寝室の扇風機を50%にして」"
+      },
+      "power": {
+        "controls": "オン/オフ",
+        "usage": "MQTT対応のスマートスイッチ/プラグ、KODI RPC（HDMI CEC使用）",
+        "commands": "「Alexa、キッチンの照明を（つけて | 消して）」、「Alexa、キッチンのテレビを（つけて | 消して）」、\"Hey Google, turn (on | off) Kitchen Light\""
+      },
+      "range": {
+        "controls": "0〜100（ブラインド）、0〜10（その他のデバイス）",
+        "usage": "MQTT対応のスマートブラインド",
+        "commands": "「Alexa、キッチンのブラインドを（上げて | 下げて）」、「Alexa、キッチンのブラインドを100にして」、\"Hey Google, (close | open) Kitchen Blind\""
+      },
+      "scene": {
+        "controls": "オン/オフ",
+        "usage": "MQTT対応のスマートスイッチ",
+        "commands": "「Alexa、映画タイムを開始して」、\"Hey Google, start Movie Night\""
+      },
+      "speaker": {
+        "controls": "音量を指定値に設定、音量を上げる/下げる、ミュート、ミュート解除",
+        "usage": "アンプ、AVR、音量を指定値に設定できるデバイス",
+        "commands": "「Alexa、AVレシーバーの音量を（上げて | 下げて | ミュートにして）」、「Alexa、AVレシーバーの音量を50にして」、\"Hey Google, set AV Receiver volume to 25%\""
+      },
+      "stepSpeaker": {
+        "controls": "音量を上げる/下げる、ミュート、ミュート解除",
+        "usage": "音量を指定値に設定できず、上げ下げとミュートだけができるデバイス",
+        "commands": "「Alexa、AVレシーバーの音量を（上げて | 下げて | ミュートにして）」"
+      },
+      "temperature": {
+        "commands": "「Alexa、リビングの温度は？」"
+      },
+      "thermostat": {
+        "name": "サーモスタット制御（単一設定値）",
+        "controls": "自動、エコ、暖房、冷房、温度指定",
+        "usage": "Node-REDの任意のサーモスタットエンドポイント",
+        "commands": "「Alexa、サーモスタットを22度にして」、\"Hey Google, set Thermostat to 22 degrees\""
+      }
+    },
+    "footnote": "*表の上にあるマーケット/地域ごとの制限をご覧ください。",
+    "disclaimer": "<b>免責事項</b>: 私／本サービスおよびWebサイトの作成者は、その利用から生じるいかなる問題（機器や財産の損失・損傷、人身傷害または死亡を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。"
+  },
+  "interfaces": {
+    "BrightnessController": "明るさ制御",
+    "ChannelController": "チャンネル制御",
+    "ColorController": "色制御",
+    "ColorTemperatureController": "色温度制御",
+    "ContactSensor": "開閉センサー",
+    "InputController": "入力制御",
+    "LockController": "ロック制御",
+    "MotionSensor": "人感センサー",
+    "PercentageController": "パーセント制御",
+    "PlaybackController": "再生制御",
+    "PowerController": "電源制御",
+    "RangeController": "範囲制御",
+    "SceneController": "シーン制御",
+    "Speaker": "スピーカー制御",
+    "StepSpeaker": "ステップ式スピーカー制御",
+    "TemperatureSensor": "温度センサー",
+    "ThermostatController": "サーモスタット制御"
+  },
+  "about": {
+    "heading": "このサービスについて",
+    "origins": "このサービスの成り立ちについては<a href=\"{{url}}\">こちら</a>をご覧ください",
+    "helpHeading": "お困りですか？",
+    "help": "<a href=\"/docs\">詳しいドキュメント</a>をご用意しています。",
+    "stuck": "それでも解決しない場合は、<a href=\"{{docs}}\">ドキュメント</a>をお読みいただくか、<a href=\"{{issues}}\">このプロジェクトのGitHubリポジトリ</a>で質問、バグ報告、機能のリクエストをお寄せください。",
+    "slack": "新しい<a href=\"{{url}}\">Slackチャンネル</a>もあります。ぜひディスカッションにご参加ください！",
+    "disclaimerHeading": "免責事項",
+    "disclaimer": "私／本サービスおよび/またはWebサイトの作成者と貢献者は、その利用から生じるいかなる問題（機器、財産、負傷または生命に関する損失または損害を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
+    "privacyHeading": "プライバシーポリシー",
+    "privacyLink": "本サービスの<a href=\"/privacy\">プライバシーポリシー</a>はこちらからご覧いただけます。",
+    "privacySummary": "実際に保存される個人データは限られており、メールアドレス、ユーザー名、居住国、および操作したい特定のデバイスについて入力した情報です。サービスの問題のトラブルシューティングに役立てるため、IPアドレスもリバースプロキシのログとGoogle アナリティクスに保存されます。",
+    "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスのプラットフォームを通じてサービスのパフォーマンスを追跡するために使用されます。このデータは、パフォーマンスの問題に対処するための今後のサービスの改善/開発に役立てられます。"
+  },
+  "login": {
+    "heading": "ログインしてください",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "submit": "ログイン",
+    "lostPassword": "パスワードをお忘れですか？",
+    "resendVerification": "アカウント確認メールを再送信",
+    "register": "アカウントを新規登録",
+    "viewTerms": "利用規約を表示",
+    "viewPrivacy": "プライバシーポリシーを表示"
+  },
+  "signInErrors": {
+    "incorrect": "パスワードまたはユーザー名が正しくありません",
+    "locked": "ログインの失敗が多すぎるため、アカウントがロックされました",
+    "tooSoon": "アカウントは現在ロックされています。しばらくしてからもう一度お試しください",
+    "noUsername": "ユーザー名が入力されていません",
+    "noPassword": "パスワードが入力されていません",
+    "missing": "認証情報がありません",
+    "disabled": "ユーザーアカウントは無効になっています！",
+    "notVerified": "ユーザーアカウントが確認されていません！",
+    "notPossible": "認証できません。ソルト値が保存されていません"
+  },
+  "register": {
+    "heading": "アカウントの新規登録",
+    "username": "ユーザー名",
+    "usernameTitle": "5〜15文字で、小文字のa-zと数字の0-9のみを使用してください。",
+    "usernameHelp": "5〜15文字で、小文字のa-zと数字の0-9のみを使用する必要があります。",
+    "email": "メールアドレス",
+    "emailTitle": "メールアドレス。",
+    "emailHelp": "メールアドレスの確認が必要です。",
+    "country": "国",
+    "countryHelp": "Alexa/Echoデバイスで使用しているAmazonアカウントの国と同じにしてください。",
+    "password": "パスワード",
+    "passwordTitle": "大文字、小文字、数字または記号を含む12文字以上",
+    "passwordHelp": "12文字以上で、大文字/小文字と数字/記号を含めてください。",
+    "submit": "登録"
+  },
+  "verify": {
+    "heading": "アカウントの確認",
+    "intro": "トークンを入力し、「アカウントを確認」をクリックして、アカウントの確認を完了してください！",
+    "token": "トークン",
+    "submit": "アカウントを確認",
+    "noToken": "URLにトークンが含まれていません。下にトークンを手動で入力してください！"
+  },
+  "verifyResend": {
+    "heading": "確認メールの再送信",
+    "intro": "このフォームから、アカウント確認メールを再送信できます。",
+    "email": "メールアドレス",
+    "submit": "送信"
+  },
+  "lostPassword": {
+    "heading": "パスワードの再設定",
+    "email": "メールアドレス",
+    "submit": "パスワードを再設定"
+  },
+  "changePassword": {
+    "heading": "新しいパスワードの設定",
+    "email": "メールアドレス",
+    "emailPlaceholder": "メールアドレス（確認）",
+    "emailHelp": "メールのスキャナーが1回限りのトークンを使ってしまうのを防ぐため、手動での入力が必要です！",
+    "token": "トークン",
+    "current": "現在のパスワード",
+    "new": "新しいパスワード",
+    "confirm": "パスワードの確認",
+    "confirmTitle": "パスワードを再入力",
+    "help": "パスワードは12文字以上で、大文字、小文字、数字/記号を含める必要があります。",
+    "submit": "パスワードを保存"
+  },
+  "account": {
+    "heading": "マイアカウント",
+    "intro": "このフォームでメールアドレスと居住国を変更できます。パスワード再設定フォームにもここから移動できます。",
+    "username": "ユーザー名:",
+    "usernameTitle": "ユーザー名は変更できません。",
+    "email": "メールアドレス:",
+    "country": "国:",
+    "cancel": "キャンセル",
+    "save": "変更を保存",
+    "passwordIntro": "パスワードを変更するには、下のボタンをクリックしてください。",
+    "changePassword": "パスワードを変更",
+    "tokensIntro": "下のボタンでGoogleとAmazonのOAuthトークンをリセットできます（このサービスを再び使うには、アカウントをリンクし直す必要があります！）。",
+    "deleteTokens": "トークンを削除",
+    "deleteIntro": "アカウントを削除しますか？下のボタンをクリックすると、アカウントと関連するすべてのデータが削除されます。",
+    "deleteAccount": "アカウントを削除"
+  },
+  "devices": {
+    "warning": "警告！",
+    "verifyWarning": "<strong>警告！</strong> アカウントの確認が必要です！<a href=\"{{url}}\">{{url}}</a>にアクセスしてメール確認用のトークンを発行し、手続きを完了してください。",
+    "linkWarning": "<strong>警告！</strong> このサービスを使うには、Amazon/Googleアカウントのリンクが必要です！詳しくは<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">こちら</a>をご覧ください。",
+    "support": "このサービスの継続的な運営は、<a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a>または<a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>でご支援いただけます。",
+    "heading": "ユーザー「{{user}}」のデバイス",
+    "total": "合計: {{total}}",
+    "colName": "名前",
+    "colDescription": "説明",
+    "colCapabilities": "機能",
+    "colManage": "管理",
+    "needsReview": "要確認",
+    "issueCount_other": "{{count}}件の問題",
+    "reviewLabel": "要確認: {{name}}、{{issues}}",
+    "reviewTitle": "{{issues}}: {{fields}}",
+    "edit": "編集",
+    "editLabel": "{{name}}を編集",
+    "delete": "削除",
+    "deleteLabel": "{{name}}を削除",
+    "add": "デバイスを追加",
+    "changesSent": "デバイスへの変更は、リンク済みのAlexaアカウントとGoogle Homeアカウントに自動で送信されます。通常は数秒以内です。Alexaスキルをリンクまたはリンクし直したときにも、デバイスがAlexaに送信されます。"
+  },
+  "deviceForm": {
+    "title": "デバイスの設定",
+    "issuesTitle": "このデバイスの問題",
+    "name": "名前",
+    "nameHelp": "文字、数字、スペース、アポストロフィを使って128文字まで。Alexaに話しかけるときの名前です。",
+    "description": "説明",
+    "roomHint": "Googleの部屋のヒント",
+    "optional": "任意",
+    "deviceType": "デバイスの種類",
+    "interfaces": "インターフェース",
+    "types": {
+      "ACTIVITY_TRIGGER": "アクティビティ/シーン",
+      "CONTACT_SENSOR": "開閉センサー",
+      "EXTERIOR_BLIND": "屋外ブラインド",
+      "FAN": "扇風機",
+      "INTERIOR_BLIND": "室内ブラインド",
+      "LIGHT": "照明/電球",
+      "MOTION_SENSOR": "人感センサー",
+      "TV": "マルチメディア機器",
+      "SMARTLOCK": "スマートロック",
+      "SMARTPLUG": "スマートプラグ/コンセント",
+      "SWITCH": "スマートスイッチ",
+      "SPEAKER": "スピーカー",
+      "TEMPERATURE_SENSOR": "温度センサー",
+      "THERMOSTAT": "サーモスタット/空調",
+      "OTHER": "高度な設定/その他"
+    },
+    "advancedTip": "「エキスパート」モードでは、独自のデバイスを定義できます。※結果は場合によって異なります！",
+    "caps": {
+      "BrightnessController": {
+        "label": "明るさ",
+        "tip": "パーセント指定、明るくする、暗くする、減光"
+      },
+      "ChannelController": {
+        "label": "チャンネル",
+        "tip": "チャンネルを名前または番号で変更"
+      },
+      "ColorController": {
+        "label": "色",
+        "tip": "色を名前で設定"
+      },
+      "ColorTemperatureController": {
+        "label": "色温度",
+        "tip": "色温度を設定、色温度を上げる、色温度を下げる、寒色寄り、暖色寄り"
+      },
+      "ContactSensor": {
+        "label": "開閉センサー",
+        "tip": "センサーのデータを取得できるようにする"
+      },
+      "InputController": {
+        "label": "入力",
+        "tip": "デバイスの入力を名前で設定（例: HDMI1、Phono）"
+      },
+      "LockController": {
+        "label": "ロック",
+        "tip": "施錠と解錠"
+      },
+      "MotionSensor": {
+        "label": "人感センサー",
+        "tip": "センサーのデータを取得できるようにする"
+      },
+      "PercentageController": {
+        "label": "パーセント",
+        "tip": "パーセントを設定、下げる、上げる"
+      },
+      "PlaybackController": {
+        "label": "再生",
+        "tip": "再生、一時停止、停止、巻き戻し、早送り、次へ、前へ"
+      },
+      "PowerController": {
+        "label": "電源",
+        "tip": "オン、オフ"
+      },
+      "RangeController": {
+        "label": "範囲",
+        "tip": "ブラインドは1〜100（「開く」「閉じる」のプリセット付き）、その他のデバイスは1〜10（「低」「中」「高」のプリセット付き）"
+      },
+      "SceneController": {
+        "label": "シーン",
+        "tip": "シーンまたはアクティビティ（一連の操作）を有効にする"
+      },
+      "Speaker": {
+        "label": "スピーカー",
+        "tip": "「スマート」スピーカー: 音量を指定値に設定、上げる、下げる、ミュート、ミュート解除"
+      },
+      "StepSpeaker": {
+        "label": "スピーカー（ベーシック）",
+        "tip": "「シンプルな」スピーカー: 音量を上げる、下げる、ミュート、ミュート解除"
+      },
+      "TemperatureSensor": {
+        "label": "温度センサー",
+        "tip": "センサーのデータを取得できるようにする"
+      },
+      "ThermostatController": {
+        "label": "サーモスタット",
+        "tip": "温度を設定、上げる、下げる、モードを暖房または冷房に設定"
+      }
+    },
+    "thermostatModes": "サーモスタットのモード",
+    "modes": {
+      "AUTO": "自動",
+      "COOL": "冷房",
+      "HEAT": "暖房",
+      "ECO": "エコ",
+      "ON": "オン",
+      "OFF": "オフ"
+    },
+    "range": "対応範囲",
+    "minValue": "最小値（°/K）",
+    "maxValue": "最大値（°/K）",
+    "minLabel": "最小値",
+    "maxLabel": "最大値",
+    "scale": "スケールの選択肢",
+    "celsius": "摂氏（°C）",
+    "fahrenheit": "華氏（°F）",
+    "googleTwoFactor": "Google Homeの2段階認証",
+    "requirePin": "PINを必須にする",
+    "requirePinTip": "コマンドの実行に2つ目の認証要素/PINを必須にする",
+    "devicePin": "デバイスのPIN",
+    "stateReporting": "状態の報告",
+    "reportState": "状態を報告",
+    "reportStateTip": "Alexaの状態リクエストは、デバイスごとに1時間あたり250回までに制限されています",
+    "reportStateHelp": "詳しくは「状態の報告」のヘルプをご覧ください",
+    "save": "保存"
+  },
+  "client": {
+    "fixBeforeSaving": "保存する前に修正してください",
+    "needsReview": "要確認",
+    "reviewLead": "このデバイスは、これらのチェックが追加される前に保存されました。ほかの変更は今すぐ保存でき、これらの問題は準備ができたときに修正できます。",
+    "needsReviewItem": "要確認: {{message}}",
+    "fixToSave_other": "保存するには、上に表示された{{count}}件の問題を修正してください。",
+    "saveFailed": "デバイスを保存できませんでした。もう一度お試しください。",
+    "confirmDeleteDevice": "このデバイスを削除してもよろしいですか？",
+    "confirmSaveAccount": "アカウントへの変更を保存してもよろしいですか？",
+    "accountSaveFailed": "アカウントの変更を保存できません！",
+    "emailCountryRequired": "メールアドレスと国が設定されていることを確認してください！",
+    "nothingChanged": "メールアドレスも国も変更されていないため、保存する内容はありません！",
+    "confirmDeleteTokens": "OAuthトークンを削除してもよろしいですか？このサービスを再び使うには、Amazon/Googleアカウントをリンクし直す必要があります！",
+    "confirmDeleteAccount": "アカウントと関連するすべてのデータを削除してもよろしいですか？この操作は元に戻せません！",
+    "registerFailed": "ユーザーアカウントを作成できませんでした。応答: {{response}}",
+    "passwordsDontMatch": "パスワードが一致しません"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "名前を入力してください。",
+      "length": "名前は{{max}}文字以内にしてください。",
+      "characters": "Alexaの名前には、文字、数字、スペース、アポストロフィのみ使用できます。"
+    },
+    "description": {
+      "required": "説明を入力してください。",
+      "length": "説明は{{max}}文字以内にしてください。"
+    },
+    "displayCategories": {
+      "required": "種類を選択してください。",
+      "unknown": "リストから種類を選択してください。"
+    },
+    "capabilities": {
+      "required": "操作を1つ以上選択してください。",
+      "unknown": "リストから操作を選択してください。"
+    },
+    "reportState": {
+      "type": "状態の報告はオンかオフのどちらかです。"
+    },
+    "temperatureScale": {
+      "required": "摂氏または華氏を選択してください。"
+    },
+    "thermostatModes": {
+      "heatOrCool": "サーモスタットには暖房（HEAT）または冷房（COOL）のモードが必要です（Alexaではどちらかが必須です）。"
+    },
+    "temperatureRange": {
+      "invalid": "最高温度より低い最低温度を入力してください。"
+    },
+    "colorTemperatureRange": {
+      "invalid": "色温度の範囲を、{{min}}〜{{max}}ケルビンの整数値で、最小値が最大値より小さくなるように入力してください。"
+    },
+    "cookie": {
+      "invalid": "Cookieが無効です。"
+    }
+  },
+  "rulesHint": {
+    "friendlyName": {
+      "characters": "Alexaがうまく認識できない場合は名前を変更し、Alexaでは新しい名前を使って、定型アクションも更新してください。"
+    },
+    "thermostatModes": {
+      "heatOrCool": "修正されるまで、このサーモスタットには暖房があるとAlexaに伝えられます。"
+    },
+    "temperatureScale": {
+      "required": "修正されるまで、AlexaとGoogleには摂氏として伝えられます。"
+    },
+    "colorTemperatureRange": {
+      "invalid": "Alexaの白色の色合いは、2200（ウォームホワイト）から7000（クールホワイト）までです。"
+    },
+    "temperatureRange": {
+      "invalid": "AlexaとGoogleは、この範囲外の設定を受け付けないためにこの範囲を使います。"
+    }
+  },
+  "fields": {
+    "friendlyName": "名前",
+    "description": "説明",
+    "displayCategories": "デバイスの種類",
+    "capabilities": "インターフェース",
+    "reportState": "状態の報告",
+    "temperatureScale": "温度の単位",
+    "thermostatModes": "サーモスタットのモード",
+    "temperatureRange": "温度の範囲",
+    "colorTemperatureRange": "色温度の範囲",
+    "cookie": "Cookieの値"
+  },
+  "linking": {
+    "heading": "{{client}}と接続",
+    "needTo": "このサービスを使うには、次の手順が必要です:",
+    "stepAccount": "<a href=\"/new-user\">アカウント</a>を作成する。",
+    "stepDevices": "<a href=\"/devices\">デバイス</a>を1つ以上定義する。",
+    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">対応する<span translate=\"no\">Node-RED</span>ノードをインストールする。</a>",
+    "stepFlows": "デバイスを使った<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\"><span translate=\"no\">Node-RED</span>フローを設定する</a>。",
+    "authorise": "<em>許可</em>をクリックして、{{client}}にデバイスを操作する権限を与えます。",
+    "signInWith": "<a href=\"/\"><span translate=\"no\">{{brand}}</span></a>アカウントでログインしてください。",
+    "permission": "アカウントをリンクすると、{{client}}にデバイスを操作する権限を与えることになります。",
+    "signedInAs": "<strong>{{name}}</strong>でログイン中です。",
+    "notUser": "{{user}}さんではありませんか？",
+    "username": "ユーザー名",
+    "usernameHelp": "ユーザー名では大文字と小文字が区別されます。",
+    "password": "パスワード",
+    "submit": "許可",
+    "signInFailed": "ユーザー名またはパスワードが正しくありません。もう一度お試しください。"
+  },
+  "errors": {
+    "code": "エラー {{status}}",
+    "home": "ホームページへ",
+    "myDevices": "マイデバイス",
+    "login": "ログイン",
+    "help": "お困りですか？<a href=\"{{docs}}\">ドキュメント</a>をご覧ください。",
+    "notFound": {
+      "heading": "ページが見つかりません",
+      "text": "このアドレスにはページがありません。移動したか、リンクが間違っている可能性があります。"
+    },
+    "server": {
+      "heading": "問題が発生しました",
+      "text": "こちら側の問題により、ページを表示できませんでした。数分後にもう一度お試しください。"
+    },
+    "other": {
+      "title": "エラー {{status}}",
+      "heading": "このリクエストを処理できませんでした",
+      "text": "リクエストを完了できませんでした（エラー {{status}}）。前のページに戻って、もう一度お試しください。"
+    }
+  },
+  "api": {
+    "passwordComplexity": "パスワードが複雑さの要件を満たしていません！",
+    "emailFormat": "メールアドレスの形式が正しくありません！",
+    "usernameFormat": "ユーザー名の形式が正しくありません！",
+    "verificationSent": "確認メールを{{email}}に送信しました。このサービスを使うには、アカウントの確認が必要です。",
+    "verificationFailed": "確認メールを送信できませんでした！",
+    "creationFailed": "新しいユーザーを作成できませんでした！",
+    "requiredFields": "必須項目をすべて入力してください！",
+    "emailExists": "このメールアドレスのユーザーはすでに存在します！",
+    "tokenNotFound": "一致するトークンが見つかりません！",
+    "tokenAccountNotFound": "トークンに関連付けられたアカウントが見つかりません！",
+    "alreadyVerified": "アカウントはすでに確認済みです！",
+    "verified": "アカウントが確認されました。サービスを利用できるようになりました！",
+    "fillInToken": "トークンを入力してください！",
+    "updateFailed": "ユーザーアカウントを更新できませんでした！",
+    "accountNotFoundEmail": "一致するアカウントが見つかりません。入力したメールアドレスを確認してください！",
+    "verificationResent": "確認メールを{{email}}に送信しました",
+    "missingEmail": "メールアドレスが入力されていません！",
+    "verificationTokenFailed": "メール確認用のトークンを生成して送信できませんでした！",
+    "enterCurrentPassword": "現在のパスワードを入力してください！",
+    "tooManyAttempts": "試行回数が多すぎます。少し待ってからもう一度お試しください！",
+    "currentPasswordIncorrect": "現在のパスワードが正しくありません！",
+    "passwordChanged": "パスワードを変更しました！",
+    "passwordProblem": "新しいパスワードの設定中に問題が発生しました",
+    "passwordError": "新しいパスワードの設定中にエラーが発生しました！",
+    "tokenUnknown": "トークンを認識できません。有効期限が切れているか、すでに使用されている可能性があります！",
+    "userNotFoundEmail": "入力したメールアドレスのユーザーが見つかりません！",
+    "resetSent": "パスワード再設定メールを{{email}}に送信しました。",
+    "resetFailed": "パスワード再設定メールを送信できませんでした！",
+    "resetError": "パスワード再設定用のトークン/メールの生成中にエラーが発生しました",
+    "renderFailed": "ページを表示できませんでした！",
+    "uniqueNames": "デバイスにはそれぞれ異なる名前を付けてください！",
+    "maxDevices": "デバイスは{{max}}台まで利用できます。これはAlexaが1つのアカウントに許可している上限です。",
+    "lockPin": "Google Homeをお使いの場合は、ロックにPINを設定する必要があります！",
+    "createFailed": "デバイスを作成できませんでした！",
+    "selectCountry": "国を選択してください！",
+    "accountNotFound": "アカウントが見つかりません！",
+    "emailUnusable": "このメールアドレスは使用できません！",
+    "accountUpdateFailed": "ユーザーアカウントを更新できません！",
+    "accountDeleted": "アカウントを削除しました",
+    "unsafeFields": "フィールド名を$で始めたり、ドットを含めたりすることはできません。",
+    "duplicateInRequest": "1つのリクエストに同じデバイスを複数回含めることはできません。",
+    "changedDuringUpdate": "更新中にデバイスが変更されました。もう一度更新を送信してください。"
+  },
+  "email": {
+    "verify": {
+      "subject": "{{brand}}のアカウント確認",
+      "thanks": "{{brand}}にご登録いただきありがとうございます。",
+      "username": "ユーザー名は{{username}}です。",
+      "need": "サービスを利用するには、メールアドレスの確認が必要です。",
+      "follow": "<a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>にアクセスして、アカウントを確認してください。",
+      "followText": "{{url}} にアクセスして、アカウントを確認してください。",
+      "validity": "このリンクの有効期限は12時間で、1回のみ使用できます。",
+      "tooLate": "期限が切れましたか？<a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>にアクセスすると、新しいトークンを発行できます。",
+      "tooLateText": "期限が切れましたか？ {{url}} にアクセスすると、新しいトークンを発行できます。"
+    },
+    "reset": {
+      "subject": "{{brand}}のパスワード再設定",
+      "hello": "こんにちは",
+      "request": "{{brand}}アカウントのパスワード再設定のリクエストがありました。",
+      "username": "ユーザー名は{{username}}です。",
+      "follow": "次のリンクからパスワードを再設定してください",
+      "validity": "このリンクの有効期限は24時間で、1回のみ使用できます。"
+    }
+  },
+  "legal": {
+    "translationNotice": "このページは便宜上提供されている翻訳です。拘束力を持つのは英語版のみであり、この翻訳と英語版の内容が異なる場合は、英語版が優先されます。",
+    "englishVersion": "<a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">英語版</a>をお読みください。"
+  },
+  "privacy": {
+    "heading": "プライバシーポリシー",
+    "effective": "発効日: {{date}}",
+    "operator": "{{brand}}（以下「CB-NET」または「当社」）は、https://{{fqdn}}のWebサイト（以下「本サービス」）を運営しています。",
+    "informs": "このページでは、お客様が本サービスを利用する際の個人データの収集、利用および開示に関する当社の方針と、そのデータに関してお客様が有する選択肢についてお知らせします。{{brand}}のプライバシーポリシーは、<a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>を通じて管理されています。",
+    "agreement": "当社は、本サービスの提供および改善のためにお客様のデータを利用します。本サービスを利用することにより、お客様は本ポリシーに従った情報の収集および利用に同意するものとします。本プライバシーポリシーで別途定義されていない限り、本プライバシーポリシーで使用される用語は、https://{{fqdn}}/ からアクセスできる当社の利用規約における意味と同じ意味を持ちます。",
+    "collectionHeading": "情報の収集と利用",
+    "collection": "当社は、お客様に本サービスを提供し、改善するため、さまざまな目的で複数の種類の情報を収集します。",
+    "typesHeading": "収集するデータの種類",
+    "personalHeading": "個人データ",
+    "personal": "本サービスの利用中に、当社は、お客様への連絡またはお客様の識別に使用できる、特定の個人を識別できる情報（以下「個人データ」）の提供をお客様にお願いする場合があります。個人を特定できる情報には、以下が含まれる場合がありますが、これらに限定されません:",
+    "personalEmail": "メールアドレス",
+    "personalCountry": "居住国",
+    "personalCookies": "Cookieおよび利用データ",
+    "usageHeading": "利用データ",
+    "usage": "当社は、本サービスへのアクセスおよび利用に関する情報（以下「利用データ」）も収集する場合があります。この利用データには、お客様のコンピューターのインターネットプロトコルアドレス（例: IPアドレス）、ブラウザの種類、ブラウザのバージョン、お客様が訪問した本サービスのページ、訪問の日時、それらのページでの滞在時間、固有のデバイス識別子、その他の診断データなどの情報が含まれる場合があります。",
+    "lastUsed": "当社は、各アカウントについて、Alexa、Google、Node-REDおよび本Webサイトへのログインのそれぞれから最後に利用された日（日付のみで、時刻は含みません）も記録します。新しい日付は、その都度以前の日付に置き換わります。履歴、IPアドレス、ブラウザまたはデバイスの詳細は、これと一緒に保存されません。当社はこれを、利用されなくなったアカウントを見つけるために使用します。",
+    "trackingHeading": "トラッキングおよびCookieのデータ",
+    "tracking": "当社は、本サービス上のアクティビティを追跡し、特定の情報を保持するために、Cookieおよび類似のトラッキング技術を使用します。",
+    "cookiesAre": "Cookieは、匿名の固有識別子を含む場合がある少量のデータを含むファイルです。Cookieは、Webサイトからお客様のブラウザに送信され、お客様のデバイスに保存されます。また、情報を収集および追跡し、本サービスを改善および分析するために、ビーコン、タグ、スクリプトといったトラッキング技術も使用されます。",
+    "refuse": "お客様は、すべてのCookieを拒否するよう、またはCookieが送信される際に通知するよう、ブラウザに指示することができます。ただし、Cookieを受け入れない場合、本サービスの一部を利用できない可能性があります。",
+    "examples": "当社が使用するCookieの例:",
+    "sessionCookies": "<strong>セッションCookie。</strong>当社は、本サービスを運用するためにセッションCookieを使用します。",
+    "preferenceCookies": "<strong>設定Cookie。</strong>当社は、お客様の好みやさまざまな設定を記憶するために設定Cookieを使用します。",
+    "securityCookies": "<strong>セキュリティCookie。</strong>当社は、セキュリティ上の目的でセキュリティCookieを使用します。",
+    "useHeading": "データの利用",
+    "useIntro": "{{brand}}は、収集したデータをさまざまな目的で利用します:",
+    "useProvide": "本サービスを提供および維持するため",
+    "useNotify": "本サービスの変更についてお客様に通知するため",
+    "useInteractive": "お客様が希望する場合に、本サービスのインタラクティブな機能に参加できるようにするため",
+    "useSupport": "カスタマーケアおよびサポートを提供するため",
+    "useAnalysis": "当社が本サービスを改善できるよう、分析または有益な情報を提供するため",
+    "useMonitor": "本サービスの利用状況を監視するため",
+    "useIssues": "技術的な問題を検出、防止および対処するため",
+    "transferHeading": "データの移転",
+    "transfer": "個人データを含むお客様の情報は、お客様の州、県、国またはその他の行政管轄区域の外にあるコンピューターに移転され、そこで保持される場合があります。移転先では、データ保護法がお客様の管轄区域の法律と異なる可能性があります。",
+    "transferUs": "お客様が英国外に所在し、当社に情報を提供することを選択した場合、当社は個人データを含むデータを米国に移転し、そこで処理することにご留意ください。",
+    "transferConsent": "本プライバシーポリシーへのお客様の同意と、それに続くそのような情報の提出は、その移転に対するお客様の合意を表します。",
+    "transferSteps": "{{brand}}は、お客様のデータが安全に、かつ本プライバシーポリシーに従って取り扱われるよう、合理的に必要なあらゆる措置を講じます。また、お客様のデータおよびその他の個人情報のセキュリティを含む適切な管理措置が整っていない限り、お客様の個人データが組織または国に移転されることはありません。",
+    "disclosureHeading": "データの開示",
+    "legalHeading": "法的要件",
+    "legalIntro": "{{brand}}は、以下のために必要であると善意で判断した場合、お客様の個人データを開示することがあります:",
+    "legalComply": "法的義務を遵守するため",
+    "legalProtect": "{{brand}}の権利または財産を保護および防御するため",
+    "legalPrevent": "本サービスに関連して起こりうる不正行為を防止または調査するため",
+    "legalSafety": "本サービスの利用者または公衆の安全を守るため",
+    "legalLiability": "法的責任から保護するため",
+    "securityHeading": "データのセキュリティ",
+    "security": "お客様のデータのセキュリティは当社にとって重要ですが、インターネット上の送信方法や電子的な保存方法に100%安全なものはなく、当社はその絶対的なセキュリティを保証できないことにご留意ください。",
+    "providersHeading": "サービスプロバイダー",
+    "providers": "当社は、本サービスを促進するため、当社に代わって本サービスを提供するため、本サービスに関連するサービスを実施するため、または本サービスの利用状況の分析を支援するために、第三者の企業および個人（以下「サービスプロバイダー」）を利用する場合があります。",
+    "providersAccess": "これらの第三者は、当社に代わってこれらの業務を遂行する目的でのみお客様の個人データにアクセスでき、その他の目的で開示または使用しない義務を負っています。",
+    "analyticsHeading": "分析",
+    "analytics": "当社は、本サービスの利用状況を監視および分析するために、第三者のサービスプロバイダーを利用する場合があります。",
+    "googleAnalyticsName": "Google アナリティクス",
+    "googleAnalytics": "Google アナリティクスは、Googleが提供するウェブ解析サービスで、Webサイトのトラフィックを追跡して報告します。Googleは、収集したデータを本サービスの利用状況の追跡および監視に使用します。このデータは、他のGoogleサービスと共有されます。Googleは、収集したデータを自社の広告ネットワークの広告の文脈化およびパーソナライズに使用する場合があります。",
+    "googlePrivacy": "Googleのプライバシー慣行の詳細については、Googleのプライバシーと規約のWebページをご覧ください: <a href=\"{{url}}\">{{url}}</a>",
+    "linksHeading": "他のサイトへのリンク",
+    "links": "本サービスには、当社が運営していない他のサイトへのリンクが含まれている場合があります。第三者のリンクをクリックすると、その第三者のサイトに移動します。当社は、訪問するすべてのサイトのプライバシーポリシーを確認することを強くお勧めします。",
+    "linksControl": "当社は、第三者のサイトまたはサービスのコンテンツ、プライバシーポリシーまたは慣行を管理しておらず、それらについて一切の責任を負いません。",
+    "childrenHeading": "子どものプライバシー",
+    "children": "本サービスは、18歳未満の方（以下「子ども」）を対象としていません。",
+    "childrenData": "当社は、18歳未満の方から個人識別情報を故意に収集することはありません。お客様が親または保護者であり、お客様の子どもが当社に個人データを提供したことをご存じの場合は、当社にご連絡ください。保護者の同意の確認なしに子どもから個人データを収集したことを当社が知った場合、当社はその情報を当社のサーバーから削除するための措置を講じます。",
+    "changesHeading": "本プライバシーポリシーの変更",
+    "changes": "当社は、本プライバシーポリシーを随時更新することがあります。変更については、このページに新しいプライバシーポリシーを掲載してお知らせします。",
+    "changesNotice": "変更が発効する前に、当社はメールおよび/または本サービス上の目立つ通知でお客様にお知らせし、本プライバシーポリシー上部の「発効日」を更新します。",
+    "changesReview": "本プライバシーポリシーに変更がないか、定期的に確認することをお勧めします。本プライバシーポリシーの変更は、このページに掲載された時点で発効します。",
+    "contactHeading": "お問い合わせ",
+    "contact": "本プライバシーポリシーについてご質問がある場合は、当社までお問い合わせください:",
+    "contactEmail": "メール: {{email}}"
+  },
+  "terms": {
+    "heading": "CB-Net 利用規約",
+    "termsHeading": "1. 規約",
+    "terms": "<a href=\"{{url}}\">{{url}}</a>でホストされているWebサイトおよびサービスにアクセスすることにより、お客様は、本利用規約および適用されるすべての法令に拘束されることに同意し、適用される現地の法令の遵守について責任を負うことに同意するものとします。これらの規約のいずれかに同意しない場合、本サイトの利用またはアクセスは禁止されます。本Webサイトに含まれる資料は、適用される著作権法および商標法によって保護されています。",
+    "licenseHeading": "2. 利用許諾",
+    "copyright": "Copyright 2019 CB-Net",
+    "license": "Apache License, Version 2.0（以下「本ライセンス」）に基づいてライセンスされています。本ライセンスに従わない限り、このファイルを使用することはできません。本ライセンスの写しは、以下で入手できます:",
+    "licenseAsIs": "適用される法律で要求される場合、または書面で合意されている場合を除き、本ライセンスに基づいて配布されるソフトウェアは、明示または黙示を問わず、いかなる種類の保証または条件もなく、「現状のまま」配布されます。本ライセンスに基づく許可および制限を規定する具体的な文言については、本ライセンスを参照してください。",
+    "disclaimerHeading": "3. 免責事項",
+    "disclaimerAsIs": "CB-NetのWebサイト上の資料は「現状のまま」提供されます。CB-Netは、明示または黙示を問わず、いかなる保証も行わず、商品性、特定目的への適合性、知的財産権の非侵害またはその他の権利侵害がないことに関する黙示の保証または条件を含むがこれらに限定されない、その他すべての保証を否認し、排除します。",
+    "disclaimerAccuracy": "さらに、CB-Netは、そのWebサイト上の資料の使用に関する正確性、見込まれる結果または信頼性について、また、そのような資料にその他の形で関連する事項や本サイトにリンクされたサイトについて、いかなる保証または表明も行いません。",
+    "limitationsHeading": "4. 責任の制限",
+    "limitations": "いかなる場合においても、CB-Netまたはその供給者は、CB-NetのWebサイト上の資料の使用または使用不能から生じるいかなる損害（データもしくは利益の損失に対する損害、または業務の中断による損害を含むがこれらに限定されない）についても、CB-NetまたはCB-Netの権限ある代理人がそのような損害の可能性について口頭または書面で通知を受けていた場合であっても、責任を負わないものとします。一部の法域では、黙示の保証の制限、または派生的損害もしくは付随的損害に対する責任の制限が認められていないため、これらの制限がお客様に適用されない場合があります。",
+    "accuracyHeading": "5. 資料の正確性",
+    "accuracy": "CB-NetのWebサイトに掲載される資料には、技術上、誤植上または写真上の誤りが含まれる可能性があります。CB-Netは、そのWebサイト上のいずれの資料についても、正確、完全または最新であることを保証しません。CB-Netは、そのWebサイトに含まれる資料を、予告なくいつでも変更することがあります。ただし、CB-Netは資料を更新することを一切約束しません。",
+    "linksHeading": "6. リンク",
+    "links": "CB-Netは、そのWebサイトにリンクされているすべてのサイトを確認しているわけではなく、そのようなリンク先サイトの内容について責任を負いません。いかなるリンクの掲載も、CB-Netによる当該サイトの推奨を意味するものではありません。そのようなリンク先Webサイトの利用は、利用者自身の責任で行うものとします。",
+    "modificationsHeading": "7. 変更",
+    "modifications": "CB-Netは、予告なくいつでも、そのWebサイトの本利用規約を改訂することがあります。本Webサイトを利用することにより、お客様はその時点で最新の本利用規約に拘束されることに同意するものとします。",
+    "lawHeading": "8. 準拠法",
+    "law": "本規約は英国の法律に準拠し、同法に従って解釈されるものとし、お客様はその国または地域の裁判所の専属的管轄権に取消不能な形で服するものとします。"
+  }
+}

@@ -1,16 +1,14 @@
-<html>
-<head></head>
+<html lang="<%= lang %>">
+<head><meta charset="utf-8"></head>
 <body>
-<p>Thanks for registering with <%= brand %>.
+<p><%= t('email.verify.thanks', { brand: brand }) %></p>
 
-<p>Your username is: <%= username %>.</p>
+<p><%= t('email.verify.username', { username: username }) %></p>
 
-<p>You need to verify your email address in order to use the service.</p>
+<p><%= t('email.verify.need') %></p>
 
-<p>Follow <a href="https://<%= fqdn %>/verify/<%= token %>" rel="nofollow">https://<%= fqdn %>/verify/<%= token %></a> to verify you account. This link will only be valid for the next 12 hours and will only work once.</p>
+<p><%- tHtml('email.verify.follow', { url: 'https://' + fqdn + '/verify/' + token }) %> <%= t('email.verify.validity') %></p>
 
-<p>Too late? Browse to <a href="https://<%= fqdn %>/verify-resend" rel="nofollow">https://<%= fqdn %>/verify-resend</a> to generate a new token.</p>
-
-
+<p><%- tHtml('email.verify.tooLate', { url: 'https://' + fqdn + '/verify-resend' }) %></p>
 </body>
 </html>

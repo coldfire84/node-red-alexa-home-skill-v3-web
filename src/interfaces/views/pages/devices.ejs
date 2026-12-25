@@ -2,45 +2,45 @@
 
 <% if (isVerified == false) { %>
 	<div class="alert alert-danger alert-dismissible fade show" role="alert">
-		<strong>Warning!</strong> You need to verify your account! Browse to <a href='https://<%= fqdn %>/verify-resend'>https://<%= fqdn %>/verify-resend</a> to generate email verification token and complete the process.
-		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		<%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + '/verify-resend' }) %>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
 	</div>
 <% } %>
 <% if (grants == 0) { %>
 	<div class="alert alert-danger alert-dismissible fade show" role="alert">
-		<strong>Warning!</strong> You still need to link your Amazon/ Google Account to use this service! See <a href='/docs'>here</a> for more information.
-		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		<%- tHtml('devices.linkWarning') %>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
 
 	</div>
 <% } %>
 
 <div class="alert alert-secondary alert-dismissible fade show" role="alert">
-	You can support the ongoing running of this service via <a class="alert-link" href='https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url' target='_blank'>PayPal</a> or <a class="alert-link" href='https://github.com/coldfire84' target='_blank'>GitHub Sponsors</a>.
-	<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	<%- tHtml('devices.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/coldfire84' }) %>
+	<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
 </div>
 
 <div class="container main-content">
-	<h1>Devices for User: <%= user.username %></h1>
-	<h3>Total Count: <%= count %></h3>
+	<h1><%= t('devices.heading', { user: user.username }) %></h1>
+	<h3><%= t('devices.total', { total: formatNumber(count) }) %></h3>
 	<div class="table-responsive">
 	<table class="table table-sm table-striped align-middle device-table">
 		<thead>
 			<tr>
-				<th scope="col">Name</th>
-				<th scope="col" class="d-none d-sm-table-cell">Description</th>
-				<th scope="col">Capabilities</th>
-				<th scope="col">Manage</th>
+				<th scope="col"><%= t('devices.colName') %></th>
+				<th scope="col" class="d-none d-sm-table-cell"><%= t('devices.colDescription') %></th>
+				<th scope="col"><%= t('devices.colCapabilities') %></th>
+				<th scope="col"><%= t('devices.colManage') %></th>
 			</tr>
 		</thead>
 		<tbody>
 			<% devices.forEach(function(device){ %>
-				<% var review = locals.reviews && locals.reviews[device._id]; %>
+				<% var review = locals.reviews && locals.reviews[device._id]; var issues = review && t('devices.issueCount', { count: review.count }); %>
 				<tr>
 					<th scope="row" class="device-name">
 						<span class="device-name-text"><%= device.friendlyName %></span>
 						<% if (review) { %>
 							<%# A device saved before the checks: one chip, the problems are in the Edit form %>
-							<button type="button" class="badge rounded-pill device-review" data-review="<%= device._id %>" aria-label="Needs review: <%= device.friendlyName %>, <%= review.count %> <%= review.count === 1 ? 'issue' : 'issues' %>" title="<%= review.count %> <%= review.count === 1 ? 'issue' : 'issues' %>: <%= review.fields.join(', ') %>">Needs review</button>
+							<button type="button" class="badge rounded-pill device-review" data-review="<%= device._id %>" aria-label="<%= t('devices.reviewLabel', { name: device.friendlyName, issues: issues }) %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %></button>
 						<% } %>
 						<%# Phones: the description under the name, in place of its column %>
 						<small class="d-block d-sm-none fw-normal text-muted"><%= device.description %></small>
@@ -49,14 +49,14 @@
 					<td class="device-caps">
 						<div class="device-caps-grid">
 						<% device.capabilities.forEach(function(action){ %>
-							<img class="action" src="/static/images/<%= action %>.png" alt="<%= action %>" title="<%= action %>">
+							<% var actionName = t('interfaces.' + action, { defaultValue: action }); %><img class="action" src="/static/images/<%= action %>.png" alt="<%= actionName %>" title="<%= actionName %>">
 						<% }); %>
 						</div>
 					</td>
 					<td class="device-manage">
 						<div class="d-flex flex-nowrap gap-1">
-							<button type="button" class="btn btn-sm btn-secondary" onclick="deviceModalOpener = this; edit('<%= device._id %>')" aria-label="Edit <%= device.friendlyName %>">Edit</button>
-							<button type="button" class="btn btn-sm btn-danger" onclick="deleteDevice('<%= device._id%>')" aria-label="Delete <%= device.friendlyName %>">Delete</button>
+							<button type="button" class="btn btn-sm btn-secondary" onclick="deviceModalOpener = this; edit('<%= device._id %>')" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%= t('devices.edit') %></button>
+							<button type="button" class="btn btn-sm btn-danger" onclick="deleteDevice('<%= device._id%>')" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%= t('devices.delete') %></button>
 						</div>
 					</td>
 				</tr>
@@ -65,10 +65,10 @@
 	</table>
 	</div>
 	<div style="padding-top: 10px;">
-		<button type="button" class="btn btn-secondary" onclick="deviceModalOpener = this; addDevice();">Add Device</button>
+		<button type="button" class="btn btn-secondary" onclick="deviceModalOpener = this; addDevice();"><%= t('devices.add') %></button>
 	</div>
 	<br />
-	<p>Changes to your devices are sent to your linked Alexa and Google Home accounts automatically, usually within a few seconds. Linking or relinking the Alexa skill also sends Alexa your devices.</p>
+	<p><%= t('devices.changesSent') %></p>
 </div>
 
 <%- include('../fragments/device-modal'); -%>
@@ -991,7 +991,7 @@ function edit(id, options) {
 }
 
 function deleteDevice(id) {
-	var answer = confirm("Are you sure you want to delete this device?");
+	var answer = confirm(siteText.t('client.confirmDeleteDevice'));
 	if(answer) {
 		$.ajax({
 			url:"/device/" + id,

@@ -442,6 +442,16 @@ const HINTS = {
 /** The suggestion for a problem's code, or undefined. */
 const hint = (code) => HINTS[code];
 
+// The values in each problem's message, for translations of it
+// (locales/*.json rules)
+const MESSAGE_VALUES = {
+  'friendlyName.length': { max: NAME_MAX },
+  'description.length': { max: DESCRIPTION_MAX },
+  'colorTemperatureRange.invalid': { min: KELVIN_MIN, max: KELVIN_MAX },
+};
+/** The values a problem's message names (empty when none). */
+const messageValues = (code) => Object.assign({}, MESSAGE_VALUES[code]);
+
 // Problems that make Amazon's schema reject a message with this endpoint.
 // The builder repairs the rest (unknown capabilities are left out, a
 // missing reportState is false, thermostat modes get HEAT).
@@ -536,5 +546,6 @@ module.exports = {
   DESCRIPTION_MAX,
   hasUnsafeFieldNames,
   hint,
+  messageValues,
   FIELD_LABELS,
 };

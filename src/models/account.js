@@ -31,6 +31,10 @@ var Account = new Schema({
   // 0.55.
   googleLink: Number,
   active: { type: Boolean, default: true },
+  // The language chosen in the site's language menu while signed in (a code
+  // from services/i18n.js LANGUAGES); pages and emails use it. Unset until
+  // one is chosen.
+  language: String,
   isVerified: { type: Boolean, default: false },
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.

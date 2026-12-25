@@ -1,24 +1,24 @@
 <%- include('../fragments/header'); -%>
 <div class="container main-content col-sm-6">
   <form class="form-account" id="form-account">
-    <h1>My Account</h1>
+    <h1><%= t('account.heading') %></h1>
     <div class="p-2 form-group row">
       <div class="col-sm-9 ">
-        Use this form to update your email address and country of residence, you can also link through to the password reset form from here.
+        <%= t('account.intro') %>
       </div>
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-2">
         <input id="userId" type="hidden">
-        <label for="username" class="col-form-label">Username:</label>
+        <label for="username" class="col-form-label"><%= t('account.username') %></label>
       </div>
       <div class="col-sm-7">
-        <input type="text" id="username" name="username" pattern="^[a-z,A-Z,0-9,_]{5,15}$" class="form-control" placeholder="Username" required title="a-z, A-Z, 0-9 characters and be 5-15 chars." value="<%= user.username %>" disabled>
+        <input type="text" id="username" name="username" class="form-control" placeholder="<%= t('login.username') %>" required title="<%= t('account.usernameTitle') %>" value="<%= user.username %>" disabled>
       </div>
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-2">
-        <label for="email" class="col-form-label">Email:</label>
+        <label for="email" class="col-form-label"><%= t('account.email') %></label>
       </div>
       <div class="col-sm-7">
         <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
@@ -26,7 +26,7 @@
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-2">
-        <label for="country" class="col-form-label">Country:</label>
+        <label for="country" class="col-form-label"><%= t('account.country') %></label>
       </div>
       <div class="col-sm-7">
         <input type="text" id="country" class="form-control" required>
@@ -37,44 +37,44 @@
       <div class="col-sm-2">
       </div>
       <div class="col-sm-7 text-right">
-        <a href="/my-account" id="cancel" name="cancel" style="margin-left :5px" class="btn btn-secondary btn-space">Cancel</a>
-        <button class="btn btn-primary btn-space" style="margin-left :5px" id="submit" type="submit" value="submit">Save Changes</button>
+        <a href="/my-account" id="cancel" name="cancel" style="margin-left :5px" class="btn btn-secondary btn-space"><%= t('account.cancel') %></a>
+        <button class="btn btn-primary btn-space" style="margin-left :5px" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
       </div>
     </div>
     <div class="p-2 form-group row">
         <div class="col-sm-9 bg-body-tertiary rounded">
-          To change your password click the button below.
+          <%= t('account.passwordIntro') %>
         </div>
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-2">
       </div>
       <div class="col-sm-7 text-right">
-          <a href="/change-password" id="changepw" name="changepw" style="margin-left :5px" class="btn btn-info btn-space">Change Password</a>
+          <a href="/change-password" id="changepw" name="changepw" style="margin-left :5px" class="btn btn-info btn-space"><%= t('account.changePassword') %></a>
       </div>
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-9 bg-body-tertiary rounded">
-        Reset your Google and Amazon OAuth tokens using the button below (note you will have to re-link your account(s) to use this service again!).
+        <%= t('account.tokensIntro') %>
       </div>
     </div>
     <div class="p-2 form-group row">
       <div class="col-sm-2">
       </div>
       <div class="col-sm-7 text-right">
-        <button class="btn btn-danger btn-space" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')">Delete Tokens</button>
+        <button class="btn btn-danger btn-space" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')"><%= t('account.deleteTokens') %></button>
       </div>
     </div>
     <div class="p-2 form-group row">
         <div class="col-sm-9 bg-body-tertiary rounded">
-          Decided you want to remove your account? Click the button below to delete your account and all associated data.
+          <%= t('account.deleteIntro') %>
         </div>
     </div>
     <div class="p-2 form-group row">
         <div class="col-sm-2">
         </div>
         <div class="col-sm-7 text-right">
-            <button class="btn btn-danger btn-space" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')">Delete Account</button>
+            <button class="btn btn-danger btn-space" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button>
       </div>
     </div>
   </form>
@@ -98,7 +98,7 @@ function saveAccount() {
   // Check for changes against data passed to client on page load
   // If no differences alert user, do nothing
   // If differences, prompt user to confirm, then save account
-  var answer = confirm("Are you sure you want to save changes to your account?");
+  var answer = confirm(siteText.t('client.confirmSaveAccount'));
   if (answer) {
 		var userId = $('#userId').val();
     var email = $('#email').val();
@@ -123,22 +123,22 @@ function saveAccount() {
               document.location.reload();
             },
             error: function(xhr){
-              alert(xhr.responseText || "Unable to save account changes!");
+              alert(xhr.responseText || siteText.t('client.accountSaveFailed'));
             },
           });
           //console.log(JSON.stringify(account));
       } else {
-        alert("Ensure email address and country are set!");
+        alert(siteText.t('client.emailCountryRequired'));
       }
     }
     else {
-      prompt("You have not changed email address or country, nothing to save!")
+      alert(siteText.t('client.nothingChanged'))
     }
   }
 }
 
 function deleteOAuthTokens(id) {
-  var answer = confirm("Are you sure you want to delete your OAuth tokens? You will have to re-link your Amazon/ Google accounts to re-use this service!");
+  var answer = confirm(siteText.t('client.confirmDeleteTokens'));
   if (answer) {
     // Delete oauthTokens
     $.ajax({
@@ -152,7 +152,7 @@ function deleteOAuthTokens(id) {
 }
 
 function deleteAccount(id) {
-  var answer = confirm("Are you sure you want to delete your account/ all related data? This cannot be undone!");
+  var answer = confirm(siteText.t('client.confirmDeleteAccount'));
   if (answer) {
     // Delete user account
     $.ajax({

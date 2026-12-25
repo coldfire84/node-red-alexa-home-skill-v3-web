@@ -139,10 +139,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         ),
         ['friendlyName.characters']
       );
-      const modal = fs.readFileSync(
-        path.join(SRC, 'interfaces', 'views', 'fragments', 'device-modal.ejs'),
-        'utf8'
-      );
+      const modal = fixtures.view('fragments/device-modal');
       assert.match(
         modal,
         /Letters, numbers, spaces and apostrophes, up to 128 characters/

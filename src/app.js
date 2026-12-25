@@ -57,7 +57,7 @@ if (cookieSecret == 'ihytsrf334') {
 if (dotenv.error) {
   logger.log(
     'error',
-    '[Core] dotenv parsing failed, please ensure you have mapped .env file to /usr/src/app/.env, an example file is provided, see .env.template for more information'
+    '[Core] dotenv parsing failed, please ensure you have mapped .env file to /usr/src/app/.env'
   );
   throw dotenv.error;
 }

@@ -1,158 +1,71 @@
 <%- include('../fragments/header'); -%>
+  <%
+    // Google trait names are Google's own (not translated); the others are
+    // messages in home.*
+    var rows = [
+      ['BrightnessController', 'brightness', { trait: 'Brightness' }],
+      ['ChannelController', 'channel', { key: 'experimentalNumber' }],
+      ['ColorController', 'color', { trait: 'ColorSetting' }],
+      ['ColorTemperatureController', 'colorTemperature', { trait: 'ColorSetting' }],
+      ['ContactSensor', 'contact', { trait: 'ContactSensor' }],
+      ['InputController', 'input', { key: 'none' }],
+      ['LockController', 'lock', { key: 'experimentalNote' }],
+      ['MotionSensor', 'motion', { trait: 'MotionSensor' }],
+      ['PlaybackController', 'playback', { key: 'experimental' }],
+      ['PercentageController', 'percentage', { key: 'none' }],
+      ['PowerController', 'power', { trait: 'OnOff' }],
+      ['RangeController', 'range', { key: 'openCloseBlinds' }],
+      ['SceneController', 'scene', { trait: 'Scene' }],
+      ['Speaker', 'speaker', { key: 'experimental' }],
+      ['StepSpeaker', 'stepSpeaker', { key: 'none' }],
+      ['TemperatureSensor', 'temperature', { key: 'none' }],
+      ['ThermostatController', 'thermostat', { trait: 'TemperatureSetting' }]
+    ];
+    // Sensors take no commands
+    var sensor = { contact: true, motion: true, temperature: true };
+    var paypalButton = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif" alt="' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '"></a>';
+  %>
   <div class="container main-content">
-    <h1 class="notranslate"><%= brand %></h1>
-    <p>Welcome to the registration point for <%= brand %> - this service works with both Amazon Alexa and Google Assistant/ Google Home.</p>
+    <h1 translate="no"><%= brand %></h1>
+    <p><%= t('home.welcome', { brand: brand }) %></p>
 
-    <p>With 9500+ users, and 28000+ defined devices, available in 12 Amazon Alexa markets, English and German locales for Google Home/ Google Assistant (more markets to follow!),  this web service enables you to quickly bring voice-control to your Node-RED flows. </p>
-    <p>The service supports "out of band" state updates (from physical or other automated device interactions) whilst providing real-time visibility of device state across Smart Assistant applications.</p>
+    <p><%= t('home.availability') %></p>
+    <p><%= t('home.outOfBand') %></p>
 
-    <p>You can support the ongoing development and hosting costs of this service via PayPal: <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url">
-      <img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif"></a> or alternatively through <a href="https://github.com/coldfire84">the GitHub Sponsors programme.</a></p>
+    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalButton }) %></p>
     <hr />
-    <p><img src="/static/images/Composite.png" class="img-fluid" alt="Composite screenshots from Alexa and Google Home Apps"></p>
+    <p><img src="/static/images/Composite.png" class="img-fluid" alt="<%= t('home.screenshotAlt') %>"></p>
 
-    <h2>Capabilities</h2>
-    <p><%= brand %> supports an array of capabilities, these are outlined in the table below. Note that some capabilities are region-specific, for more information (Alexa-specific) see <a href='https://developer.amazon.com/docs/device-apis/list-of-interfaces.html'>List of Capability Interfaces and Supported Locales.</a>
-      Current regional limitations affecting this service:</p>
+    <h2><%= t('home.capabilitiesHeading') %></h2>
+    <p><%- tHtml('home.capabilitiesIntro', { brand: brand, url: 'https://developer.amazon.com/docs/device-apis/list-of-interfaces.html' }) %></p>
     <ul>
-      <li><strong>Lock Controller:</strong> unavailable for users based in Italy and Mexico</li>
+      <li><%- tHtml('home.lockLimit') %></li>
     </ul>
     <br>
     <table class="table table-responsive table-striped">
       <thead>
         <tr>
-          <th scope="col">Alexa Interface</th>
-          <th scope="col">Google Trait</th>
-          <th scope="col">Supported Controls</th>
-          <th scope="col">Example Usage</th>
-          <th scope="col">Example Commands</th>
+          <th scope="col"><%= t('home.colAlexa') %></th>
+          <th scope="col"><%= t('home.colGoogle') %></th>
+          <th scope="col"><%= t('home.colControls') %></th>
+          <th scope="col"><%= t('home.colUsage') %></th>
+          <th scope="col"><%= t('home.colCommands') %></th>
         </tr>
       </thead>
       <tbody>
+        <% rows.forEach(function (r) { var k = 'home.rows.' + r[1]; %>
         <tr>
-          <th scope="row">Brightness Control</th>
-          <th scope="row">Brightness</th>
-          <td>0-100%, increase, decrease</td>
-          <td>MQTT-enabled smart bulb/ light</td>
-          <td>"Alexa, set Lounge Light to 50%", "Alexa, (increase | reduce | dim) Lounge Light", "Hey Google, set Lounge Light to 50%"</td>
+          <th scope="row"><%= r[1] === 'thermostat' ? t(k + '.name') : t('interfaces.' + r[0]) %></th>
+          <th scope="row"<%- r[2].trait ? ' translate="no"' : '' %>><%= r[2].trait || t('home.' + r[2].key) %></th>
+          <td><%= sensor[r[1]] ? t('home.noCommands') : t(k + '.controls') %></td>
+          <td><%= sensor[r[1]] ? t('home.notApplicable') : t(k + '.usage') %></td>
+          <td><%= t(k + '.commands') %></td>
         </tr>
-        <tr>
-          <th scope="row">Channel Control</th>
-          <th scope="row">Experimental (number only)</th>
-          <td>Channel number or name etc. </td>
-          <td>HTTP Out node</td>
-          <td>"Alexa, set Lounge TV channel to (101 | BBC1)", "Hey Google, set Lounge TV to channel 101"</td>
-        </tr>
-        <tr>
-          <th scope="row">Color Control</th>
-          <th scope="row">ColorSetting</th>
-          <td>Red, Green, Blue etc. </td>
-          <td>MQTT-enabled smart bulb/ light</td>
-          <td>"Alexa, set Lounge Light to (Green | Red | Yellow | etc)", "Hey Google, set Lounge Light to (Green | Red | Yellow | etc)"</td>
-        </tr>
-        <tr>
-          <th scope="row">Color Temperature Control</th>
-          <th scope="row">ColorSetting</th>
-          <td>Warm, Warm White, Incandescent, Soft White, White, Daylight, Daylight White, Cool, Cool White</td>
-          <td>MQTT-enabled smart bulb/ light</td>
-          <td>"Alexa, set Lounge Light to Warm White", "Hey Google, set Lounge Light to Warm White"</td>
-        </tr>
-        <tr>
-          <th scope="row">Contact Sensor</th>
-          <th scope="row">ContactSensor</th>
-          <td>*No commands*</td>
-          <td>N/A</td>
-          <td>"Alexa, is the Kitchen window open?" Note you can also use this interface as a trigger. </td>
-        </tr>
-        <tr>
-          <th scope="row">Input Control</th>
-          <th scope="row">None</th>
-          <td>HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 and "chromecast"</td>
-          <td>Yamaha Music Cast Amplifier</td>
-          <td>"Alexa, on AV Receiver change input to HDMI1"</td>
-        </tr>
-        <tr>
-          <th scope="row">Lock Control</th>
-          <th scope="row">Experimental*</th>
-          <td>Lock/ Unlock</td>
-          <td>MQTT connected Lock</td>
-          <td>"Alexa, Lock Front Door", "OK Google, unlock Front Door"</td>
-        </tr>
-        <tr>
-          <th scope="row">Motion Sensor</th>
-          <th scope="row">MotionSensor</th>
-          <td>*No commands*</td>
-          <td>N/A</td>
-          <td>You can use this interface as a trigger with Alexa</td>
-        </tr>
-        <tr>
-          <th scope="row">Playback Control</th>
-          <th scope="row">Experimental</th>
-          <td>Play, Pause, Stop, Fast Forward, Rewind, Next, Previous, Start Over</td>
-          <td>Kodi RPC (including Plex Addon control)</td>
-          <td>"Alexa, (pause | play | stop) Kitchen TV", "Hey Google, pause Kitchen TV</td>
-        </tr>
-        <tr>
-          <th scope="row">Percentage Control</th>
-          <th scope="row">None</th>
-          <td>Increase by%, decrease by %, set to specific %</td>
-          <td>Any MQTT enabled Fan</td>
-          <td>"Alexa, set Bedroom Fan to 50%"</td>
-        </tr>
-        <tr>
-          <th scope="row">Power Control</th>
-          <th scope="row">OnOff</th>
-          <td>On/ Off</td>
-          <td>Any MQTT enabled smart-switch/ plug, KODI RPC (w/ HDMI CEC)</td>
-          <td>"Alexa, turn (on | off) Kitchen Light", "Alexa, turn (on | off) Kitchen TV", "Hey Google, turn (on | off) Kitchen Light"</td>
-        </tr>
-        <tr>
-          <th scope="row">Range Control</th>
-          <th scope="row">OpenClose (Support for Blinds/ Awning only)</th>
-          <td>0-100 (Blinds), 0-10 (Anything else)</td>
-          <td>Any MQTT enabled smart blinds.</td>
-          <td>"Alexa, (raise | lower) Kitchen Blind", "Alexa, set Kitchen Blind to 100", "Hey Google, (close | open) Kitchen Blind"</td>
-        </tr>
-        <tr>
-          <th scope="row">Scene Control</th>
-          <th scope="row">Scene</th>
-          <td>On/ Off</td>
-          <td>Any MQTT enabled smart-switch</td>
-          <td>"Alexa, turn on Movie Night", "Hey Google, start Movie Night"</td>
-        </tr>
-        <tr>
-          <th scope="row">Speaker Control</th>
-          <th scope="row">Experimental</th>
-          <td>Set volume to #, increase/ decrease volume, mute, unmute</td>
-          <td>Amplifier, AVR, any device that can be set to a specific volume</td>
-          <td>"Alexa, (increase | decrease | mute) volume on AV Receiver," "Alexa, set volume on AV Receiver to 50", "Hey Google, set AV Reciver volume to 25%"</td>
-        </tr>
-        <tr>
-          <th scope="row">Step Speaker Control</th>
-          <th scope="row">None</th>
-          <td>Increase/ decrease volume, mute, unmute</td>
-          <td>Device that cannot be set to specific volume, only increase/ decrease and mute</td>
-          <td>"Alexa, (increase | decrease | mute) volume on AV Receiver"</td>
-        </tr>
-        <tr>
-          <th scope="row">Temperature Sensor</th>
-          <th scope="row">None</th>
-          <td>*No commands*</td>
-          <td>N/A</td>
-          <td>"Alexa, what is the temperature the Lounge?"</td>
-        </tr>
-        <tr>
-          <th scope="row">Thermostat Control (Single Point)</th>
-          <th scope="row">TemperatureSetting</th>
-          <td>Auto, Eco, Heat, Cool, specific temperature</td>
-          <td>Any Thermostat endpoint in Node-Red</td>
-          <td>"Alexa, set Thermostat to 22 degrees", "Hey Google, set Thermostat to 22 degrees"</td>
-        </tr>
+        <% }) %>
       </tbody>
     </table>
     <br />
-    <p>*See market/ region specific restrictions above table.</p>
-    <p><b>Disclaimer</b>: I/ the creators of this service and website are not responsible for any issues arising from it's use, including loss or damaged equipment, property, injury or life.
-    You consume this service at your own risk.</p>
+    <p><%= t('home.footnote') %></p>
+    <p><%- tHtml('home.disclaimer') %></p>
 </div>
 <%- include('../fragments/footer'); -%>
