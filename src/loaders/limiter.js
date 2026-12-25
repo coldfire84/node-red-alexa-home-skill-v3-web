@@ -167,10 +167,10 @@ module.exports.restrictiveLimiter = rateLimit({
     res.status(options.statusCode).send(options.message);
   },
 });
-// GetState Limiter, uses specific param, 100 reqs/ hr
+// GetState Limiter, by device (dev_id): 250 an hour
 module.exports.getStateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  limit: 250, // 10 requests
+  limit: 250, // per device
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
   keyGenerator: (req, res) => req.params['dev_id'],
