@@ -14,14 +14,12 @@
       var KEY = 'site-theme';
       var root = document.documentElement;
       var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-      var memory = null; // when the browser keeps nothing (storage blocked)
-      function read() {
-        var value = memory;
-        try { value = window.localStorage.getItem(KEY); } catch (e) {}
-        return value === 'light' || value === 'dark' ? value : 'system';
-      }
+      var valid = function (value) { return value === 'light' || value === 'dark' ? value : 'system'; };
+      // The page's choice: read once, then changed only by a choice here or
+      // in another tab, so it holds even when the browser cannot keep it
+      var choice = 'system';
+      try { choice = valid(window.localStorage.getItem(KEY)); } catch (e) {}
       function apply() {
-        var choice = read();
         var theme = choice === 'system' ? (media && media.matches ? 'dark' : 'light') : choice;
         root.setAttribute('data-bs-theme', theme);
         root.setAttribute('data-theme-choice', choice);
@@ -31,22 +29,23 @@
         }
       }
       window.siteTheme = {
-        choice: read,
-        set: function (choice) {
-          if (choice !== 'light' && choice !== 'dark') choice = 'system';
-          memory = choice === 'system' ? null : choice;
+        choice: function () { return choice; },
+        set: function (value) {
+          choice = valid(value);
+          apply();
           try {
             if (choice === 'system') window.localStorage.removeItem(KEY);
             else window.localStorage.setItem(KEY, choice);
           } catch (e) {}
-          apply();
         }
       };
       apply();
       if (media && media.addEventListener) media.addEventListener('change', apply);
       else if (media && media.addListener) media.addListener(apply);
       window.addEventListener('storage', function (e) {
-        if (e.key === KEY || e.key === null) apply();
+        if (e.key !== KEY && e.key !== null) return;
+        choice = valid(e.key === null ? null : e.newValue);
+        apply();
       });
     })();
   </script>
@@ -102,7 +101,7 @@
           <ul class="dropdown-menu dropdown-menu-end theme-menu" id="theme-menu-list" role="menu" aria-labelledby="theme-menu">
             <% themeChoices.forEach(function (c) { %>
             <li role="none">
-              <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="<%= c[0] === 'system' %>" data-theme-value="<%= c[0] %>">
+              <button type="button" class="dropdown-item" role="menuitemradio" tabindex="-1" aria-checked="<%= c[0] === 'system' %>" data-theme-value="<%= c[0] %>">
                 <%- icon(c[2]) %><span><%= c[1] %></span><span class="theme-check"><%- icon('check') %></span>
               </button>
             </li>

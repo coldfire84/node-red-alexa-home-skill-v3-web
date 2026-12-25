@@ -29,9 +29,16 @@
       button.focus();
     });
   });
-  // Home and End move to the first and last choice (Bootstrap's dropdown
+  // Home and End move to the first and last choice, and Tab closes the menu
+  // and moves on from the button's place in the page (Bootstrap's dropdown
   // already moves with the arrow keys and closes with Escape)
   list.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      if (window.bootstrap)
+        window.bootstrap.Dropdown.getOrCreateInstance(button).hide();
+      button.focus();
+      return;
+    }
     if (e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
     items[e.key === 'Home' ? 0 : items.length - 1].focus();

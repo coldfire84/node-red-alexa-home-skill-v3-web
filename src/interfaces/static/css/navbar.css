@@ -30,6 +30,12 @@ body {
   padding: var(--bs-nav-link-padding-y) var(--bs-navbar-nav-link-padding-x);
   font-size: inherit;
 }
+/* Keyboard focus: an outline, kept apart from the current page's bar */
+.site-nav .nav-link:focus-visible,
+.site-nav .dropdown-item:focus-visible {
+  outline: 2px solid var(--bs-navbar-active-color, #fff);
+  outline-offset: -2px;
+}
 /* The current page: a bar under its link (a left bar in the collapsed menu) */
 .site-nav .nav-link.active {
   box-shadow: inset 0 -2px 0 var(--bs-navbar-active-color);
@@ -172,6 +178,8 @@ body {
     display: flex;
     padding: 0.625rem 0.75rem;
     border-radius: var(--bs-border-radius);
+    /* a long label (or a translated one) wraps in the collapsed menu */
+    white-space: normal;
   }
   .site-nav .nav-link.active {
     box-shadow: inset 3px 0 0 var(--bs-navbar-active-color);
@@ -195,6 +203,7 @@ body {
     color: var(--bs-secondary-color);
   }
   .site-nav-heading .site-nav-signed-in {
+    overflow-wrap: anywhere;
     font-size: inherit;
     letter-spacing: normal;
     text-transform: none;

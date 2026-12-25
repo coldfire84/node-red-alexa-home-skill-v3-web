@@ -56,7 +56,7 @@ module.exports = async (t, { app, fixtures }) => {
       );
       const items = [
         ...html.matchAll(
-          /role="menuitemradio" aria-checked="(true|false)" data-theme-value="(\w+)"/g
+          /role="menuitemradio" tabindex="-1" aria-checked="(true|false)" data-theme-value="(\w+)"/g
         ),
       ].map((m) => m[2] + ':' + m[1]);
       assert.deepEqual(items, ['system:true', 'light:false', 'dark:false']);
