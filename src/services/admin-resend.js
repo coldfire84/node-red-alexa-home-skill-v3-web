@@ -1,0 +1,418 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// The superuser's resend of device lists (Manage, Resend device lists):
+// each recently active account's full device list to Alexa
+// (AddOrUpdateReport) and Google (Request Sync), run inside the web app.
+//
+// - Same path as the app's own sends: Alexa events go through
+//   alexa-gateway.js as for a device change (sendDiscoveryReportsAsync), so
+//   token refreshes, relinks and revocations for an account are taken in
+//   turn in the account's queue, with the app's state and change reports.
+//   An account that has unlinked or disabled the skill is handled as the
+//   app handles it anywhere else (a refused refresh or SKILL_DISABLED
+//   removes the link) and counted as unlinked; so is a 401 after a new
+//   token and SKILL_NEVER_ENABLED from every region, which the app leaves
+//   linked. Google: Request Sync (homegraph.js); a 404 marks Google
+//   inactive for the account, as anywhere else.
+// - Which accounts and what is counted: as scripts/archive/resend-device-
+//   lists.js (services/resend-device-lists.js): accounts active in the
+//   last 7 days, at 5 accounts a second.
+// - Dry run first: previewAsync counts what would be sent and keeps the
+//   accounts (in memory, 15 minutes); startAsync needs that preview and its
+//   count of accounts to send, so a run sends what was confirmed.
+// - One run at a time: the run is one database document (models/resend-
+//   run.js) and a start only takes it when it is not running, in one
+//   write, so a second start (another tab, a double click) is refused.
+// - Restart: a run left running by a stopped app is marked interrupted
+//   when the app starts again (its owner is another process). It can be
+//   resumed, which sends again from the account that was being sent
+//   (sending a list twice is harmless), or replaced by a new dry run and
+//   start. A graceful stop checkpoints the run and marks it interrupted.
+// - Failures (no answer, 429, 5xx, anything else that is not an unlink)
+//   are kept, with the platform that failed, and can be sent again with
+//   Retry failed (a new dry run over them). After MAX_FAILED the run stops
+//   so an outage does not use up the list; it can be resumed.
+// - Counts only: the page and the logs never hold user names, ids or
+//   tokens.
+///////////////////////////////////////////////////////////////////////////
+const crypto = require('crypto');
+const logger = require('../loaders/logger');
+const ResendRun = require('../models/resend-run');
+const gateway = require('./alexa-gateway');
+const alexaDiscovery = require('./alexa-discovery');
+const homegraph = require('./homegraph');
+const { http } = require('./platform-http');
+// Through the module, so tests can name the accounts
+const lists = require('./resend-device-lists');
+
+const RUN = 'device-lists';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ALEXA = 1;
+const GOOGLE = 2;
+// This process; a run whose owner is another was left by a stopped app
+const INSTANCE = crypto.randomBytes(8).toString('hex');
+
+const options = {
+  rate: 5, // accounts a second
+  days: 7, // activity window
+  previewTtlMs: 15 * 60 * 1000,
+  checkpointEvery: 25,
+  maxFailed: 500,
+  maxAccounts: 100000,
+};
+
+let preview; // { id, kind, ids, platforms, since, figures, expires }
+let loop; // the running loop's promise, in this process
+let stopping = false;
+
+class ResendError extends Error {}
+
+const newCounts = () => ({
+  visited: 0,
+  alexaSent: 0,
+  googleSent: 0,
+  alexaUnlinked: 0,
+  googleUnlinked: 0,
+  failed: 0,
+  skipped: 0,
+});
+
+const ready = () => ({
+  alexa: lists.alexaConfigured(),
+  google: homegraph.isConfigured(),
+});
+
+/** A run left running by another process is interrupted. */
+async function settleStaleAsync() {
+  await ResendRun.updateOne(
+    { _id: RUN, state: 'running', owner: { $ne: INSTANCE } },
+    { $set: { state: 'interrupted', updatedAt: new Date(http.now()) } }
+  );
+}
+
+/** The run as the page shows it: counts and state only. */
+async function statusAsync() {
+  await settleStaleAsync();
+  const run = await ResendRun.findById(RUN, { ids: 0, platforms: 0 }).lean();
+  const live = preview && preview.expires > http.now() ? preview : undefined;
+  return {
+    ready: ready(),
+    preview: live && {
+      id: live.id,
+      kind: live.kind,
+      since: live.since,
+      figures: live.figures,
+    },
+    run: run && {
+      state: run.state,
+      kind: run.kind,
+      startedAt: run.startedAt,
+      updatedAt: run.updatedAt,
+      finishedAt: run.finishedAt,
+      since: run.since,
+      total: run.total,
+      next: run.next,
+      counts: Object.assign(newCounts(), run.counts),
+      failedAccounts: (run.failed || []).length,
+      reason: run.reason,
+    },
+  };
+}
+
+/**
+ * Dry run: what a run would send now. kind 'all': accounts active in the
+ * last options.days; 'retry': the last run's failed accounts (the
+ * platforms that failed). Keeps the accounts for startAsync and resolves
+ * the figures (counts only).
+ */
+async function previewAsync(kind) {
+  if (kind !== 'all' && kind !== 'retry') throw new ResendError('unknown kind');
+  let ids;
+  let platforms;
+  const since = new Date(http.now() - options.days * DAY_MS);
+  if (kind === 'all') {
+    ids = [...(await lists.activeAccountIdsAsync(since))].sort();
+    if (ids.length > options.maxAccounts)
+      throw new ResendError('too many active accounts');
+    platforms = ids.map(() => ALEXA | GOOGLE);
+  } else {
+    await settleStaleAsync();
+    const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
+    if (!run || run.state === 'running' || !(run.failed || []).length)
+      throw new ResendError('no failed accounts to retry');
+    ids = run.failed.map((f) => f.id);
+    platforms = run.failed.map(
+      (f) => (f.alexa ? ALEXA : 0) | (f.google ? GOOGLE : 0)
+    );
+  }
+  const can = ready();
+  const figures = {
+    accounts: ids.length,
+    toSend: 0,
+    alexa: 0,
+    google: 0,
+    devices: 0,
+    endpoints: 0,
+    leftOut: 0,
+    nothingToSend: 0,
+    alexaReady: can.alexa,
+    googleReady: can.google,
+  };
+  for (let i = 0; i < ids.length; i++) {
+    const plan = await lists.planAccountAsync(ids[i], can);
+    const alexa = plan && plan.alexa && platforms[i] & ALEXA;
+    const google = plan && plan.google && platforms[i] & GOOGLE;
+    if (!alexa && !google) {
+      figures.nothingToSend += 1;
+      continue;
+    }
+    figures.toSend += 1;
+    if (alexa) {
+      figures.alexa += 1;
+      figures.devices += plan.devices.length;
+      figures.endpoints += plan.endpoints;
+      figures.leftOut += plan.devices.length - plan.endpoints;
+    }
+    if (google) figures.google += 1;
+  }
+  figures.seconds = Math.ceil(figures.toSend / options.rate);
+  preview = {
+    // Not shaped like an account id
+    id: crypto.randomBytes(16).toString('base64url'),
+    kind,
+    ids,
+    platforms,
+    since,
+    figures,
+    expires: http.now() + options.previewTtlMs,
+  };
+  return { id: preview.id, kind, since, figures };
+}
+
+/**
+ * Start the previewed run. previewId and toSend must match the dry run
+ * shown (its count of accounts to send). Rejects with a ResendError when
+ * they do not, when the preview expired, or when a run is running.
+ */
+async function startAsync({ previewId, toSend }) {
+  const p = preview;
+  if (!p || p.expires <= http.now() || p.id !== previewId)
+    throw new ResendError('the dry run has expired: count again');
+  if (Number(toSend) !== p.figures.toSend)
+    throw new ResendError('the count to send does not match the dry run');
+  await settleStaleAsync();
+  const now = new Date(http.now());
+  const run = {
+    state: 'running',
+    kind: p.kind,
+    owner: INSTANCE,
+    startedAt: now,
+    updatedAt: now,
+    since: p.since,
+    ids: p.ids,
+    platforms: p.platforms,
+    total: p.ids.length,
+    next: 0,
+    counts: newCounts(),
+    failed: [],
+  };
+  try {
+    // Takes the run only when it is not running; when it is, the upsert
+    // inserts a second document with the same id, which is refused
+    await ResendRun.updateOne(
+      { _id: RUN, state: { $ne: 'running' } },
+      { $set: run, $unset: { finishedAt: 1, reason: 1 } },
+      { upsert: true }
+    );
+  } catch (e) {
+    if (e && e.code === 11000)
+      throw new ResendError('a run is already running');
+    throw e;
+  }
+  preview = undefined;
+  begin();
+  logger.log('info', '[Admin Resend] Run started', {
+    kind: run.kind,
+    accounts: run.total,
+    toSend: p.figures.toSend,
+  });
+  return statusAsync();
+}
+
+/** Resume an interrupted or stopped run from the account it was sending. */
+async function resumeAsync() {
+  await settleStaleAsync();
+  const done = await ResendRun.updateOne(
+    { _id: RUN, state: { $in: ['interrupted', 'stopped'] } },
+    {
+      $set: {
+        state: 'running',
+        owner: INSTANCE,
+        updatedAt: new Date(http.now()),
+      },
+      $unset: { reason: 1 },
+    }
+  );
+  if (done.modifiedCount !== 1)
+    throw new ResendError('there is no interrupted run to resume');
+  begin();
+  logger.log('info', '[Admin Resend] Run resumed');
+  return statusAsync();
+}
+
+function begin() {
+  stopping = false;
+  loop = runAsync().catch((e) => {
+    logger.log('error', '[Admin Resend] Run stopped by an error', {
+      error: gateway.errorCategory(e),
+    });
+    return ResendRun.updateOne(
+      { _id: RUN, owner: INSTANCE, state: 'running' },
+      {
+        $set: {
+          state: 'interrupted',
+          reason: 'error',
+          updatedAt: new Date(http.now()),
+        },
+      }
+    ).catch(() => undefined);
+  });
+}
+
+/** What a refused Alexa send means: 'unlinked' or 'failed'. */
+async function alexaEndingAsync(id, last) {
+  if (!last) return 'failed';
+  const { outcome, status } = last;
+  if (outcome === 'unlinked' || outcome === 'never-enabled') return 'unlinked';
+  // A 401 again after the token was refreshed for the first one
+  if (outcome === 'refused' && status === 401) return 'unlinked';
+  // No usable token: unlinked when the app removed the link (Login with
+  // Amazon refused the refresh token), failed when the link is kept (the
+  // refresh got no answer, or another error)
+  if (outcome === 'no-access')
+    return (await gateway.hasGrantAsync(id)) ? 'failed' : 'unlinked';
+  return 'failed';
+}
+
+async function sendOneAsync(id, want, counts) {
+  const plan = await lists.planAccountAsync(id, ready());
+  const alexa = plan && plan.alexa && want & ALEXA;
+  const google = plan && plan.google && want & GOOGLE;
+  counts.visited += 1;
+  if (!alexa && !google) {
+    counts.skipped += 1;
+    return undefined;
+  }
+  const failed = { id, alexa: false, google: false };
+  if (alexa) {
+    const sent = await alexaDiscovery.sendDiscoveryReportsAsync(plan.account, {
+      devices: plan.alexaDevices,
+    });
+    if (sent.ok) counts.alexaSent += 1;
+    else {
+      const last = sent.results[sent.results.length - 1];
+      if ((await alexaEndingAsync(plan.account._id, last)) === 'unlinked')
+        counts.alexaUnlinked += 1;
+      else failed.alexa = true;
+    }
+  }
+  if (google) {
+    const sent = await homegraph.requestSyncAsync(plan.account);
+    if (sent.ok) counts.googleSent += 1;
+    else if (sent.outcome === 'unlinked') counts.googleUnlinked += 1;
+    else failed.google = true;
+  }
+  if (failed.alexa || failed.google) {
+    counts.failed += 1;
+    return failed;
+  }
+  return undefined;
+}
+
+async function runAsync() {
+  const run = await ResendRun.findOne({
+    _id: RUN,
+    owner: INSTANCE,
+    state: 'running',
+  }).lean();
+  if (!run) return;
+  const counts = Object.assign(newCounts(), run.counts);
+  const failed = run.failed || [];
+  // The failure limit counts this start's failures (a resumed run that
+  // stopped for it gets the same budget again)
+  const failedBefore = failed.length;
+  let next = run.next || 0;
+  let since = 0;
+  const interval = 1000 / options.rate;
+  // Saves progress; false when the run is no longer this process's
+  const checkpoint = async (set = {}) => {
+    const saved = await ResendRun.updateOne(
+      { _id: RUN, owner: INSTANCE, state: 'running' },
+      {
+        $set: Object.assign(
+          { next, counts, failed, updatedAt: new Date(http.now()) },
+          set
+        ),
+      }
+    );
+    return saved.matchedCount === 1;
+  };
+  while (next < run.ids.length) {
+    if (stopping) {
+      await checkpoint({ state: 'interrupted', reason: 'the app stopped' });
+      return;
+    }
+    if (failed.length - failedBefore >= options.maxFailed) {
+      await checkpoint({ state: 'stopped', reason: 'too many failures' });
+      logger.log('warn', '[Admin Resend] Run stopped: too many failures', {
+        counts,
+      });
+      return;
+    }
+    const started = http.now();
+    const result = await sendOneAsync(
+      run.ids[next],
+      run.platforms[next] || ALEXA | GOOGLE,
+      counts
+    );
+    if (result) failed.push(result);
+    next += 1;
+    if (++since >= options.checkpointEvery) {
+      since = 0;
+      if (!(await checkpoint())) return;
+    }
+    const wait = interval - (http.now() - started);
+    if (wait > 0) await http.sleep(wait);
+  }
+  await checkpoint({ state: 'finished', finishedAt: new Date(http.now()) });
+  logger.log('info', '[Admin Resend] Run finished', { counts });
+}
+
+/** On shutdown: stop after the account being sent and checkpoint. */
+async function stopAsync() {
+  stopping = true;
+  if (loop) await loop;
+}
+
+/** For tests: wait for the running loop, if any. */
+const whenDone = () => loop || Promise.resolve();
+
+/** For tests: forget the preview and act as a new process. */
+function resetForTests() {
+  preview = undefined;
+  loop = undefined;
+  stopping = false;
+}
+
+module.exports = {
+  options,
+  ResendError,
+  statusAsync,
+  previewAsync,
+  startAsync,
+  resumeAsync,
+  stopAsync,
+  whenDone,
+  resetForTests,
+  INSTANCE,
+};

@@ -211,6 +211,9 @@ require('./loaders/shutdown').onSignals({
         .drainAsync()
         .then(() => usage.flushAsync()),
     () => usage.stopAsync(),
+    // A resend of device lists stops after the account it is sending and
+    // is marked interrupted, to be resumed from the admin page
+    () => require('./services/admin-resend').stopAsync(),
   ],
   budgetMs: 5000,
 });

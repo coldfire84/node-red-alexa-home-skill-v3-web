@@ -16,6 +16,7 @@ const charts = require('../services/svg-charts');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
+const adminResend = require('../services/admin-resend');
 const LAST_SEEN_LABELS = {
   alexa: 'Alexa',
   google: 'Google',
@@ -171,6 +172,98 @@ router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
     res.status(500).send('Error rendering page!');
   }
 });
+///////////////////////////////////////////////////////////////////////////
+// Resend device lists (services/admin-resend.js): counts only
+///////////////////////////////////////////////////////////////////////////
+// Superuser only; others get 403 (a visitor not logged in is sent to log in)
+function superuserOnly(req, res, next) {
+  if (req.user && req.user.superuser === true) return next();
+  return res.status(403).send('Forbidden');
+}
+// The actions are sent by the page's script: JSON, from this site. The
+// app already refuses a POST whose Origin or Referer names another site;
+// these also need one of them, so a request that names no origin at all
+// (not a browser on this site) is refused, and JSON, which another site
+// cannot send without the browser asking first
+function pageRequestOnly(req, res, next) {
+  if (!req.is('application/json'))
+    return res.status(415).json({ error: 'JSON only' });
+  if (!req.get('origin') && !req.get('referer'))
+    return res.status(403).json({ error: 'Request origin not allowed' });
+  return next();
+}
+const resendAction = (action) => async (req, res) => {
+  try {
+    res.json({ status: await action(req.body || {}) });
+  } catch (e) {
+    if (e instanceof adminResend.ResendError)
+      return res.status(409).json({ error: e.message });
+    logger.log('error', '[Admin Resend] Action failed', {
+      error: e && e.name,
+    });
+    return res.status(500).json({ error: 'failed; see the log' });
+  }
+};
+router.get(
+  '/resend',
+  defaultLimiter,
+  ensureAuthenticated,
+  superuserOnly,
+  async (req, res) => {
+    try {
+      res.render('pages/admin-resend', {
+        user: req.user,
+        status: await adminResend.statusAsync(),
+        options: adminResend.options,
+        brand: process.env.BRAND,
+        title: 'Resend device lists | ' + process.env.BRAND,
+      });
+    } catch (e) {
+      logger.log('error', '[Admin Resend] Error rendering page', {
+        error: e && e.name,
+      });
+      res.status(500).send('Error rendering page!');
+    }
+  }
+);
+router.get(
+  '/resend/status',
+  ensureAuthenticated,
+  superuserOnly,
+  resendAction(() => adminResend.statusAsync())
+);
+router.post(
+  '/resend/dry-run',
+  defaultLimiter,
+  ensureAuthenticated,
+  superuserOnly,
+  pageRequestOnly,
+  resendAction(async (body) => {
+    await adminResend.previewAsync(body.kind === 'retry' ? 'retry' : 'all');
+    return adminResend.statusAsync();
+  })
+);
+router.post(
+  '/resend/start',
+  defaultLimiter,
+  ensureAuthenticated,
+  superuserOnly,
+  pageRequestOnly,
+  resendAction((body) =>
+    adminResend.startAsync({
+      previewId: String(body.previewId || ''),
+      toSend: body.toSend,
+    })
+  )
+);
+router.post(
+  '/resend/resume',
+  defaultLimiter,
+  ensureAuthenticated,
+  superuserOnly,
+  pageRequestOnly,
+  resendAction(() => adminResend.resumeAsync())
+);
 ///////////////////////////////////////////////////////////////////////////
 // Users Topics
 ///////////////////////////////////////////////////////////////////////////
