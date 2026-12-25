@@ -94,7 +94,7 @@
         "commands": "\"Alexa, pon la luz del salón en blanco cálido\", \"Hey Google, set Lounge Light to Warm White\""
       },
       "contact": {
-        "commands": "\"Alexa, ¿está abierta la ventana de la cocina?\" Ten en cuenta que también puedes usar esta interfaz como activador."
+        "commands": "\"Alexa, ¿está abierta la ventana de la cocina?\" También puedes usar esta interfaz como activador."
       },
       "input": {
         "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 y “chromecast”",
@@ -120,12 +120,12 @@
         "commands": "\"Alexa, pon el ventilador del dormitorio al 50 %\""
       },
       "power": {
-        "controls": "Encendido/apagado",
+        "controls": "Encender/apagar",
         "usage": "Cualquier interruptor/enchufe inteligente con MQTT, KODI RPC (con HDMI CEC)",
         "commands": "\"Alexa, (enciende | apaga) la luz de la cocina\", \"Alexa, (enciende | apaga) la tele de la cocina\", \"Hey Google, turn (on | off) Kitchen Light\""
       },
       "range": {
-        "controls": "0-100 (persianas), 0-10 (todo lo demás)",
+        "controls": "0-100 (persianas), 0-10 (otros dispositivos)",
         "usage": "Cualquier persiana inteligente con MQTT.",
         "commands": "\"Alexa, (sube | baja) la persiana de la cocina\", \"Alexa, pon la persiana de la cocina a 100\", \"Hey Google, (close | open) Kitchen Blind\""
       },
@@ -653,7 +653,7 @@
     "transfer": "Tu información, incluidos los Datos personales, puede transferirse a ordenadores —y conservarse en ellos— situados fuera de tu estado, provincia, país u otra jurisdicción gubernamental, donde las leyes de protección de datos pueden ser distintas de las de tu jurisdicción.",
     "transferUs": "Si te encuentras fuera del Reino Unido y decides proporcionarnos información, ten en cuenta que transferimos los datos, incluidos los Datos personales, a Estados Unidos y los tratamos allí.",
     "transferConsent": "Tu consentimiento a esta Política de privacidad, seguido del envío de dicha información, constituye tu aceptación de esa transferencia.",
-    "transferSteps": "{{brand}} tomará todas las medidas razonablemente necesarias para garantizar que tus datos se traten de forma segura y de acuerdo con esta Política de privacidad, y no se realizará ninguna transferencia de tus Datos personales a una organización o a un país a menos que existan controles adecuados, incluida la seguridad de tus datos y demás información personal.",
+    "transferSteps": "{{brand}} tomará todas las medidas razonablemente necesarias para garantizar que tus datos se traten de forma segura y de acuerdo con esta Política de privacidad, y no se realizará ninguna transferencia de tus Datos personales a una organización o a un país a menos que existan controles adecuados, incluida la protección de tus datos y demás información personal.",
     "disclosureHeading": "Divulgación de datos",
     "legalHeading": "Requisitos legales",
     "legalIntro": "{{brand}} puede divulgar tus Datos personales si cree de buena fe que dicha acción es necesaria para:",
@@ -689,14 +689,14 @@
   "terms": {
     "heading": "Condiciones del servicio de CB-Net",
     "termsHeading": "1. Condiciones",
-    "terms": "Al acceder al sitio web y a los servicios alojados en <a href=\"{{url}}\">{{url}}</a>, aceptas que te vinculan estas condiciones del servicio y todas las leyes y normativas aplicables, y aceptas que eres responsable de cumplir las leyes locales aplicables. Si no estás de acuerdo con alguna de estas condiciones, tienes prohibido usar este sitio o acceder a él. Los materiales que contiene este sitio web están protegidos por la legislación aplicable sobre derechos de autor y marcas.",
+    "terms": "Al acceder al sitio web y a los servicios alojados en <a href=\"{{url}}\">{{url}}</a>, aceptas estas condiciones del servicio y todas las leyes y normativas aplicables, y aceptas que eres responsable de cumplir las leyes locales aplicables. Si no estás de acuerdo con alguna de estas condiciones, tienes prohibido usar este sitio o acceder a él. Los materiales que contiene este sitio web están protegidos por la legislación aplicable sobre derechos de autor y marcas.",
     "licenseHeading": "2. Licencia de uso",
     "copyright": "Copyright 2019 CB-Net",
     "license": "Con licencia Apache, versión 2.0 (la “Licencia”); no puedes usar este archivo salvo de conformidad con la Licencia. Puedes obtener una copia de la Licencia en:",
     "licenseAsIs": "Salvo que lo exija la legislación aplicable o se acuerde por escrito, el software distribuido bajo la Licencia se distribuye “TAL CUAL”, SIN GARANTÍAS NI CONDICIONES DE NINGÚN TIPO, ya sean expresas o implícitas. Consulta la Licencia para ver el texto concreto que rige los permisos y las limitaciones previstos en ella.",
     "disclaimerHeading": "3. Exención de responsabilidad",
     "disclaimerAsIs": "Los materiales del sitio web de CB-Net se proporcionan “tal cual”. CB-Net no ofrece ninguna garantía, expresa o implícita, y por la presente rechaza y niega todas las demás garantías, incluidas, entre otras, las garantías o condiciones implícitas de comerciabilidad, idoneidad para un fin determinado o no infracción de la propiedad intelectual u otra vulneración de derechos.",
-    "disclaimerAccuracy": "Además, CB-Net no garantiza ni formula ninguna declaración sobre la exactitud, los resultados probables o la fiabilidad del uso de los materiales de su sitio web, ni sobre dichos materiales ni sobre ningún sitio enlazado a este sitio.",
+    "disclaimerAccuracy": "Además, CB-Net no garantiza ni formula ninguna declaración sobre la exactitud, los resultados probables o la fiabilidad del uso de los materiales de su sitio web, ni sobre aspectos relacionados de otro modo con dichos materiales ni con ningún sitio enlazado a este sitio.",
     "limitationsHeading": "4. Limitaciones",
     "limitations": "En ningún caso CB-Net ni sus proveedores serán responsables de ningún daño (incluidos, entre otros, los daños por pérdida de datos o de beneficios, o por interrupción de la actividad) derivado del uso o de la imposibilidad de usar los materiales del sitio web de CB-Net, incluso si se ha notificado a CB-Net o a un representante autorizado de CB-Net, verbalmente o por escrito, la posibilidad de dichos daños. Dado que algunas jurisdicciones no permiten limitaciones de las garantías implícitas ni limitaciones de responsabilidad por daños consecuentes o incidentales, es posible que estas limitaciones no se apliquen en tu caso.",
     "accuracyHeading": "5. Exactitud de los materiales",
@@ -704,7 +704,7 @@
     "linksHeading": "6. Enlaces",
     "links": "CB-Net no ha revisado todos los sitios enlazados a su sitio web y no es responsable del contenido de ninguno de esos sitios enlazados. La inclusión de un enlace no implica que CB-Net respalde el sitio. El uso de cualquiera de esos sitios web enlazados corre por cuenta y riesgo del usuario.",
     "modificationsHeading": "7. Modificaciones",
-    "modifications": "CB-Net puede revisar estas condiciones del servicio de su sitio web en cualquier momento y sin previo aviso. Al usar este sitio web, aceptas que te vincule la versión vigente en ese momento de estas condiciones del servicio.",
+    "modifications": "CB-Net puede revisar estas condiciones del servicio de su sitio web en cualquier momento y sin previo aviso. Al usar este sitio web, aceptas estas condiciones del servicio en su versión vigente en ese momento.",
     "lawHeading": "8. Legislación aplicable",
     "law": "Estos términos y condiciones se rigen e interpretan de acuerdo con las leyes del Reino Unido, y te sometes irrevocablemente a la jurisdicción exclusiva de los tribunales de ese Estado o lugar."
   }

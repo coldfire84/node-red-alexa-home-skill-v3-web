@@ -86,7 +86,7 @@
       "color": {
         "controls": "Rot, Grün, Blau usw.",
         "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle das Wohnzimmerlicht auf Grün | Rot | Gelb | usw.“, „Hey Google, stelle das Wohnzimmerlicht auf Grün | Rot | Gelb | usw.“"
+        "commands": "„Alexa, stelle das Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“, „Hey Google, stelle das Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“"
       },
       "colorTemperature": {
         "controls": "Warm, Warmweiß, Glühlampenweiß, Sanftweiß, Weiß, Tageslicht, Tageslichtweiß, Kühl, Kaltweiß",
@@ -468,7 +468,7 @@
       "heatOrCool": "Ein Thermostat braucht den Modus HEAT oder COOL (Alexa verlangt einen davon)."
     },
     "temperatureRange": {
-      "invalid": "Geben Sie eine Mindesttemperatur unter der Höchsttemperatur ein."
+      "invalid": "Geben Sie eine Mindesttemperatur ein, die unter der Maximaltemperatur liegt."
     },
     "colorTemperatureRange": {
       "invalid": "Geben Sie einen Farbtemperaturbereich in ganzen Kelvin von {{min}} bis {{max}} ein, Mindestwert unter Höchstwert."
@@ -629,7 +629,7 @@
     "personalCookies": "Cookies und Nutzungsdaten",
     "usageHeading": "Nutzungsdaten",
     "usage": "Wir können außerdem Informationen darüber erheben, wie auf den Dienst zugegriffen und wie er genutzt wird („Nutzungsdaten“). Diese Nutzungsdaten können Informationen wie die Internet-Protocol-Adresse Ihres Computers (z. B. IP-Adresse), den Browsertyp, die Browserversion, die von Ihnen besuchten Seiten unseres Dienstes, Uhrzeit und Datum Ihres Besuchs, die auf diesen Seiten verbrachte Zeit, eindeutige Gerätekennungen und andere Diagnosedaten umfassen.",
-    "lastUsed": "Für jedes Konto erfassen wir außerdem den Tag (nur das Datum, nicht die Uhrzeit), an dem es zuletzt über jeden der folgenden Wege genutzt wurde: Alexa, Google, Node-RED und eine Anmeldung auf dieser Website. Jeder neue Tag ersetzt den vorherigen; es werden dazu keine Verlaufsdaten, IP-Adressen, Browser- oder Geräteangaben gespeichert. Wir verwenden diese Angabe, um Konten zu finden, die nicht mehr genutzt werden.",
+    "lastUsed": "Für jedes Konto erfassen wir außerdem für jeden der folgenden Dienste den Tag (nur das Datum, nicht die Uhrzeit), an dem es zuletzt genutzt wurde: Alexa, Google, Node-RED und eine Anmeldung auf dieser Website. Jeder neue Tag ersetzt den vorherigen; es werden dazu keine Verlaufsdaten, IP-Adressen, Browser- oder Geräteangaben gespeichert. Wir verwenden diese Angabe, um Konten zu finden, die nicht mehr genutzt werden.",
     "trackingHeading": "Tracking- und Cookie-Daten",
     "tracking": "Wir verwenden Cookies und ähnliche Tracking-Technologien, um die Aktivität in unserem Dienst zu verfolgen und bestimmte Informationen zu speichern.",
     "cookiesAre": "Cookies sind Dateien mit einer kleinen Datenmenge, die eine anonyme eindeutige Kennung enthalten können. Cookies werden von einer Website an Ihren Browser gesendet und auf Ihrem Gerät gespeichert. Zu den ebenfalls verwendeten Tracking-Technologien gehören Beacons, Tags und Skripte, mit denen Informationen erhoben und nachverfolgt sowie unser Dienst verbessert und analysiert wird.",

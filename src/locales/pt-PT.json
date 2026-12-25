@@ -90,7 +90,7 @@
       }
     },
     "footnote": "*Consulte as restrições por mercado/região acima da tabela.",
-    "disclaimer": "<b>Aviso legal</b>: Eu e/ou os criadores deste serviço e site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos a equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco."
+    "disclaimer": "<b>Aviso legal</b>: Eu/os criadores deste serviço e site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos a equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco."
   },
   "interfaces": {
     "BrightnessController": "Controlo de brilho",
@@ -113,7 +113,7 @@
     "origins": "Pode ler sobre a origem deste serviço <a href=\"{{url}}\">aqui</a>",
     "stuck": "Ainda com dúvidas? Leia a <a href=\"{{docs}}\">documentação</a> ou envie perguntas, erros e pedidos de funcionalidades no <a href=\"{{issues}}\">repositório deste projeto no GitHub</a>.",
     "slack": "Há também um novo <a href=\"{{url}}\">canal no Slack</a> onde pode participar na conversa!",
-    "disclaimer": "Eu e/ou os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos relacionados com equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
+    "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos relacionados com equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
     "privacySummary": "Na prática, são armazenados dados pessoais limitados, nomeadamente o seu endereço de e-mail, nome de utilizador, país de residência e as informações que introduz para os dispositivos específicos que pretende controlar. Os endereços IP também são armazenados nos registos do proxy inverso e no Google Analytics para ajudar a resolver problemas do serviço.",
     "cookiesSummary": "Os cookies são utilizados para manter as sessões do browser e acompanhar o desempenho do serviço através das plataformas do Google Analytics. Estes dados permitem futuras melhorias/desenvolvimentos do serviço para resolver problemas de desempenho."
   },
@@ -230,7 +230,7 @@
       "COOL": "Arrefecer"
     },
     "range": "Intervalo suportado",
-    "requirePinTip": "Exigir segundo fator de autenticação/PIN para a execução de comandos",
+    "requirePinTip": "Exigir segundo fator/PIN para a execução de comandos",
     "reportStateTip": "Os pedidos de estado da Alexa estão limitados a 250 por hora por dispositivo",
     "reportStateHelp": "Consulte a ajuda sobre relatório de estado para mais informações",
     "save": "Guardar"
@@ -344,7 +344,7 @@
       "need": "Tem de verificar o seu endereço de e-mail para utilizar o serviço.",
       "follow": "Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para verificar a sua conta.",
       "followText": "Aceda a {{url}} para verificar a sua conta.",
-      "validity": "Esta ligação só será válida durante as próximas 12 horas e só funciona uma vez.",
+      "validity": "Esta ligação só será válida durante as próximas 12 horas e só funcionará uma vez.",
       "tooLate": "Já passou o prazo? Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para gerar um novo código.",
       "tooLateText": "Já passou o prazo? Aceda a {{url}} para gerar um novo código."
     },
@@ -353,7 +353,7 @@
       "request": "Foi feito recentemente um pedido para repor a palavra-passe da sua conta {{brand}}.",
       "username": "O seu nome de utilizador é {{username}}.",
       "follow": "Siga esta ligação para repor a sua palavra-passe",
-      "validity": "Esta ligação só será válida durante as próximas 24 horas e só funciona uma vez."
+      "validity": "Esta ligação só será válida durante as próximas 24 horas e só funcionará uma vez."
     }
   },
   "legal": {
@@ -373,7 +373,7 @@
     "lastUsed": "Para cada conta, registamos também o dia (apenas a data, não a hora) em que foi utilizada pela última vez a partir de cada um dos seguintes: Alexa, Google, Node-RED e um início de sessão neste site. Cada novo dia substitui o anterior; não é guardado com ele qualquer histórico, endereço IP, browser ou detalhe do dispositivo. Utilizamos esta informação para encontrar contas que já não são utilizadas.",
     "trackingHeading": "Dados de rastreio e cookies",
     "tracking": "Utilizamos cookies e tecnologias de rastreio semelhantes para acompanhar a atividade no nosso Serviço e guardar determinadas informações.",
-    "cookiesAre": "Os cookies são ficheiros com uma pequena quantidade de dados que podem incluir um identificador único anónimo. Os cookies são enviados para o seu browser a partir de um site e armazenados no seu dispositivo. Outras tecnologias de rastreio também utilizadas são beacons, etiquetas e scripts, para recolher e rastrear informações e para melhorar e analisar o nosso Serviço.",
+    "cookiesAre": "Os cookies são ficheiros com uma pequena quantidade de dados que podem incluir um identificador único anónimo. Os cookies são enviados para o seu browser a partir de um site e armazenados no seu dispositivo. Outras tecnologias de rastreio também utilizadas são beacons, etiquetas e scripts, para recolher e acompanhar informações e para melhorar e analisar o nosso Serviço.",
     "refuse": "Pode configurar o seu browser para recusar todos os cookies ou para indicar quando um cookie está a ser enviado. No entanto, se não aceitar cookies, poderá não conseguir utilizar algumas partes do nosso Serviço.",
     "examples": "Exemplos de cookies que utilizamos:",
     "sessionCookies": "<strong>Cookies de sessão.</strong> Utilizamos cookies de sessão para operar o nosso Serviço.",
@@ -408,7 +408,8 @@
     "changesNotice": "Informá-lo-emos por e-mail e/ou através de um aviso em destaque no nosso Serviço antes de a alteração entrar em vigor e atualizaremos a \"data de entrada em vigor\" no topo desta Política de Privacidade.",
     "changesReview": "Aconselhamos que reveja esta Política de Privacidade periodicamente para verificar se existem alterações. As alterações a esta Política de Privacidade entram em vigor quando são publicadas nesta página.",
     "contactHeading": "Contacte-nos",
-    "contact": "Se tiver alguma questão sobre esta Política de Privacidade, contacte-nos:"
+    "contact": "Se tiver alguma questão sobre esta Política de Privacidade, contacte-nos:",
+    "children": "O nosso Serviço não se destina a menores de 18 anos (\"Crianças\")."
   },
   "terms": {
     "terms": "Ao aceder ao site e aos serviços alojados em <a href=\"{{url}}\">{{url}}</a>, aceita ficar sujeito a estes termos de serviço e a todas as leis e regulamentos aplicáveis, e aceita que é responsável pelo cumprimento de quaisquer leis locais aplicáveis. Se não concordar com algum destes termos, está proibido de utilizar ou aceder a este site. Os materiais contidos neste site estão protegidos pela legislação aplicável em matéria de direitos de autor e de marcas.",

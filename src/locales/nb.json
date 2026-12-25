@@ -53,7 +53,7 @@
   "home": {
     "welcome": "Velkommen til registreringssiden for {{brand}} – denne tjenesten fungerer med både Amazon Alexa og Google Assistant / Google Home.",
     "availability": "Denne nettjenesten er tilgjengelig i 12 Amazon Alexa-markeder og på engelsk og tysk for Google Home / Google Assistant (flere markeder kommer!), og gjør det mulig å raskt legge til talestyring i Node-RED-flytene dine.",
-    "outOfBand": "Tjenesten støtter statusoppdateringer «utenom den vanlige styringsbanen» (fra fysisk eller annen automatisert samhandling med enheter), samtidig som den viser enhetsstatus i sanntid i appene til smartassistentene.",
+    "outOfBand": "Tjenesten støtter statusoppdateringer «utenom styringsbanen» (fra fysisk eller annen automatisert samhandling med enheter), samtidig som den viser enhetsstatus i sanntid i appene til smartassistentene.",
     "support": "Du kan støtte de løpende kostnadene til utvikling og drift av denne tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
     "donate": "Doner med PayPal",
     "screenshotAlt": "Sammensatte skjermbilder fra Alexa- og Google Home-appene",
@@ -135,7 +135,7 @@
         "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
       },
       "speaker": {
-        "controls": "Still inn volumet til #, øk/reduser volumet, demp, opphev demping",
+        "controls": "Still inn volumet på #, øk/reduser volumet, demp, opphev demping",
         "usage": "Forsterker, AV-receiver, enhver enhet som kan settes til et bestemt volum",
         "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
       },
@@ -155,7 +155,7 @@
       }
     },
     "footnote": "*Se begrensninger for bestemte markeder og regioner over tabellen.",
-    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg og skaperne av denne tjenesten og dette nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap av eller skade på utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko."
+    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg eller skaperne av denne tjenesten og dette nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap av eller skade på utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko."
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkekontroll",
@@ -184,7 +184,7 @@
     "stuck": "Står du fortsatt fast? Les <a href=\"{{docs}}\">dokumentasjonen</a>, eller still spørsmål, meld feil og foreslå funksjoner i <a href=\"{{issues}}\">GitHub-repositoriet for dette prosjektet</a>.",
     "slack": "Det finnes også en ny <a href=\"{{url}}\">Slack-kanal</a> der du kan delta i diskusjonen!",
     "disclaimerHeading": "Ansvarsfraskrivelse",
-    "disclaimer": "Jeg, skaperne og bidragsyterne til denne tjenesten og/eller nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko.",
+    "disclaimer": "Jeg eller skaperne og bidragsyterne til denne tjenesten og/eller nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko.",
     "privacyHeading": "Personvernerklæring",
     "privacyLink": "Klikk for å se <a href=\"/privacy\">personvernerklæringen</a> for denne tjenesten.",
     "privacySummary": "I praksis lagres begrensede personopplysninger, nemlig e-postadressen din, brukernavnet ditt, bostedslandet ditt og informasjonen du legger inn for enhetene du vil styre. IP-adresser lagres også i logger for omvendt proxy og i Google Analytics for å hjelpe til med feilsøking av problemer med tjenesten.",
@@ -648,10 +648,10 @@
     "useMonitor": "For å overvåke bruken av Tjenesten",
     "useIssues": "For å oppdage, forhindre og håndtere tekniske problemer",
     "transferHeading": "Overføring av opplysninger",
-    "transfer": "Informasjonen din, inkludert Personopplysninger, kan overføres til – og oppbevares på – datamaskiner som befinner seg utenfor delstaten, provinsen, landet eller en annen offentlig jurisdiksjon, der personvernlovgivningen kan være annerledes enn lovgivningen i jurisdiksjonen din.",
+    "transfer": "Informasjonen din, inkludert Personopplysninger, kan overføres til – og oppbevares på – datamaskiner som befinner seg utenfor delstaten, provinsen, landet eller en annen offentlig jurisdiksjon du befinner deg i, der personvernlovgivningen kan være annerledes enn lovgivningen i jurisdiksjonen din.",
     "transferUs": "Hvis du befinner deg utenfor Storbritannia og velger å gi oss informasjon, gjør vi oppmerksom på at vi overfører opplysningene, inkludert Personopplysninger, til USA og behandler dem der.",
     "transferConsent": "Ditt samtykke til denne personvernerklæringen, etterfulgt av at du sender inn slik informasjon, utgjør din avtale om denne overføringen.",
-    "transferSteps": "{{brand}} vil ta alle rimelig nødvendige skritt for å sikre at opplysningene dine behandles sikkert og i samsvar med denne personvernerklæringen, og at ingen overføring av Personopplysningene dine finner sted til en organisasjon eller et land med mindre det finnes tilstrekkelige kontrolltiltak, herunder for sikkerheten til opplysningene dine og andre personopplysninger.",
+    "transferSteps": "{{brand}} vil ta alle rimelig nødvendige skritt for å sikre at opplysningene dine behandles sikkert og i samsvar med denne personvernerklæringen, og at ingen overføring av Personopplysningene dine finner sted til en organisasjon eller et land med mindre det finnes tilstrekkelige kontrolltiltak, herunder tiltak for å sikre opplysningene dine og andre personopplysninger.",
     "disclosureHeading": "Utlevering av opplysninger",
     "legalHeading": "Juridiske krav",
     "legalIntro": "{{brand}} kan utlevere Personopplysningene dine i god tro om at slik handling er nødvendig for å:",
