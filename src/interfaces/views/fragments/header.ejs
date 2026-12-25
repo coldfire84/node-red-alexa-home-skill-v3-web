@@ -5,17 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title><%= title %></title>
   <meta name="color-scheme" content="light dark">
-  <!-- Light or dark, as the device is set (Bootstrap colour modes); set
-       before the page is drawn, and again when the setting changes -->
+  <!-- Light, dark or the device's setting (System, the default), as chosen
+       in the header's theme menu and kept in this browser (localStorage).
+       Set before the page is drawn, again when the device setting changes
+       while System is chosen, and when another tab changes the choice -->
   <script>
     (function () {
-      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      var apply = function () {
-        document.documentElement.setAttribute('data-bs-theme', dark && dark.matches ? 'dark' : 'light');
+      var KEY = 'site-theme';
+      var root = document.documentElement;
+      var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var memory = null; // when the browser keeps nothing (storage blocked)
+      function read() {
+        var value = memory;
+        try { value = window.localStorage.getItem(KEY); } catch (e) {}
+        return value === 'light' || value === 'dark' ? value : 'system';
+      }
+      function apply() {
+        var choice = read();
+        var theme = choice === 'system' ? (media && media.matches ? 'dark' : 'light') : choice;
+        root.setAttribute('data-bs-theme', theme);
+        root.setAttribute('data-theme-choice', choice);
+        root.style.colorScheme = theme;
+        if (document.dispatchEvent && window.CustomEvent) {
+          document.dispatchEvent(new CustomEvent('site-theme', { detail: { choice: choice, theme: theme } }));
+        }
+      }
+      window.siteTheme = {
+        choice: read,
+        set: function (choice) {
+          if (choice !== 'light' && choice !== 'dark') choice = 'system';
+          memory = choice === 'system' ? null : choice;
+          try {
+            if (choice === 'system') window.localStorage.removeItem(KEY);
+            else window.localStorage.setItem(KEY, choice);
+          } catch (e) {}
+          apply();
+        }
       };
       apply();
-      if (dark && dark.addEventListener) dark.addEventListener('change', apply);
-      else if (dark && dark.addListener) dark.addListener(apply);
+      if (media && media.addEventListener) media.addEventListener('change', apply);
+      else if (media && media.addListener) media.addListener(apply);
+      window.addEventListener('storage', function (e) {
+        if (e.key === KEY || e.key === null) apply();
+      });
     })();
   </script>
   <!-- Bootstrap -->
@@ -54,6 +86,7 @@
     var signedIn = Boolean(user);
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/devices') || isHere('/my-account');
+    var themeChoices = [['system', 'System', 'device-desktop'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
     var accountLinks = [['/devices', 'My Devices'], ['/my-account', 'My Account']];
   %>
@@ -61,6 +94,21 @@
     <div class="container-xxl">
       <a class="navbar-brand notranslate" href="/"><%= brand %></a>
       <div class="site-nav-tools order-xl-last">
+        <div class="dropdown">
+          <button id="theme-menu" class="btn site-nav-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu-list">
+            <% themeChoices.forEach(function (c) { %><span class="theme-icon" data-theme-icon="<%= c[0] %>"<%= c[0] === 'system' ? '' : ' hidden' %>><%- icon(c[2]) %></span><% }) %>
+            <span class="visually-hidden">Theme: <span data-theme-current>System</span></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end theme-menu" id="theme-menu-list" role="menu" aria-labelledby="theme-menu">
+            <% themeChoices.forEach(function (c) { %>
+            <li role="none">
+              <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="<%= c[0] === 'system' %>" data-theme-value="<%= c[0] %>">
+                <%- icon(c[2]) %><span><%= c[1] %></span><span class="theme-check"><%- icon('check') %></span>
+              </button>
+            </li>
+            <% }) %>
+          </ul>
+        </div>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Menu">
           <span class="navbar-toggler-icon"></span>
         </button>

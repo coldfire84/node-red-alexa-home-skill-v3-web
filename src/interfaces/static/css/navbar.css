@@ -7,8 +7,8 @@ body {
 }
 
 /* The header (header.ejs): brand, the site's pages, the language slot, the
-   account or Manage menu. Collapsed below 1200 px
-   (navbar-expand-xl), the width the menu needs with the language list; the menu button stays on the bar */
+   account or Manage menu, then the theme button. Collapsed below 1200 px
+   (navbar-expand-xl), the width the menu needs with the language list; the theme button and the menu button stay on the bar */
 .site-nav {
   --site-nav-gap: 0.25rem;
 }
@@ -76,6 +76,21 @@ body {
 }
 .site-nav .navbar-toggler:focus {
   box-shadow: none;
+}
+/* The theme menu: icon, name, and a tick on the chosen one */
+.theme-menu {
+  --bs-dropdown-min-width: 9.5rem;
+}
+.theme-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.theme-menu .theme-check {
+  margin-left: auto;
+}
+.theme-menu [aria-checked='false'] .theme-check {
+  visibility: hidden;
 }
 .site-nav-signed-in {
   color: var(--bs-secondary-color);
