@@ -33,13 +33,6 @@ const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 // (Bootstrap is served by the app, so sign-in and account linking pages load
 // nothing from other sites)
 const CDN_ORIGINS = ['https://cdn.rawgit.com'];
-const GOOGLE_TRANSLATE_ORIGINS = [
-  'https://translate.google.com',
-  'https://translate.googleapis.com',
-  'https://translate-pa.googleapis.com',
-  'https://www.gstatic.com',
-  'https://www.google.com',
-];
 
 // Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
 const API_PATHS = ['/api', '/auth/exchange'];
@@ -113,18 +106,12 @@ function headers() {
       reportOnly: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"].concat(
-          CDN_ORIGINS,
-          GOOGLE_TRANSLATE_ORIGINS
-        ),
-        styleSrc: ["'self'", "'unsafe-inline'"].concat(
-          CDN_ORIGINS,
-          GOOGLE_TRANSLATE_ORIGINS
-        ),
-        imgSrc: ["'self'", 'data:'].concat(GOOGLE_TRANSLATE_ORIGINS),
+        scriptSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
+        styleSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
+        imgSrc: ["'self'", 'data:'],
         fontSrc: ["'self'", 'data:'].concat(CDN_ORIGINS),
-        connectSrc: ["'self'"].concat(GOOGLE_TRANSLATE_ORIGINS),
-        frameSrc: ["'self'"].concat(GOOGLE_TRANSLATE_ORIGINS),
+        connectSrc: ["'self'"],
+        frameSrc: ["'self'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         frameAncestors: ["'none'"],

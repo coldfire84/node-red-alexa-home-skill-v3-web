@@ -92,8 +92,8 @@
             return {
               field: p.field,
               code: p.code,
-              message: p.message,
-              hint: rules.hint(p.code),
+              message: message(p),
+              hint: hintFor(p.code),
             };
           })
       : [];
@@ -101,6 +101,27 @@
   }
 
   var LABELS = rules.FIELD_LABELS || {};
+
+  // The page's language (site-text.js); in tests, and without it, English
+  var text =
+    typeof window !== 'undefined' && window.siteText ? window.siteText : null;
+  function say(key, values, english) {
+    return text ? text.t(key, values, english) : english;
+  }
+  var message = function (p) {
+    return say(
+      'rules.' + p.code,
+      rules.messageValues ? rules.messageValues(p.code) : {},
+      p.message
+    );
+  };
+  var label = function (field) {
+    return say('fields.' + field, null, LABELS[field] || field);
+  };
+  var hintFor = function (code) {
+    var english = rules.hint(code);
+    return english === undefined ? undefined : say('rulesHint.' + code, null, english);
+  };
 
   /**
    * What the form lists at the top: blocking, the errors to show (those
@@ -115,9 +136,9 @@
     var item = function (p) {
       return {
         field: p.field,
-        label: LABELS[p.field] || p.field,
+        label: label(p.field),
         message: p.message,
-        hint: p.hint || rules.hint(p.code),
+        hint: p.hint || hintFor(p.code),
       };
     };
     var byField = function (a, b) {
@@ -129,8 +150,8 @@
         .map(function (p) {
           return {
             field: p.field,
-            label: LABELS[p.field] || p.field,
-            message: p.message,
+            label: label(p.field),
+            message: message(p),
           };
         })
         .sort(byField),
@@ -235,7 +256,7 @@
             .addClass('device-review-text');
           review.forEach(function (p) {
             $('<div>')
-              .text('Needs review: ' + p.message)
+              .text(say('client.needsReviewItem', { message: p.message }, 'Needs review: ' + p.message))
               .appendTo(box);
           });
         }
@@ -243,15 +264,19 @@
       // The list at the top: what stops the save, then what to review
       list(
         $('#deviceFormErrors'),
-        'Fix before saving',
+        say('client.fixBeforeSaving', null, 'Fix before saving'),
         null,
         view.blocking,
         false
       );
       list(
         $('#deviceFormNotices'),
-        'Needs review',
-        'This device was saved before these checks were added. You can save other changes now and fix these when you are ready.',
+        say('client.needsReview', null, 'Needs review'),
+        say(
+          'client.reviewLead',
+          null,
+          'This device was saved before these checks were added. You can save other changes now and fix these when you are ready.'
+        ),
         view.review,
         true
       );
@@ -265,11 +290,15 @@
       if (view.blocking.length > 0) {
         summary
           .text(
-            view.blocking.length === 1
-              ? 'To save, fix the issue listed above.'
-              : 'To save, fix the ' +
-                  view.blocking.length +
-                  ' issues listed above.'
+            say(
+              'client.fixToSave',
+              { count: view.blocking.length },
+              view.blocking.length === 1
+                ? 'To save, fix the issue listed above.'
+                : 'To save, fix the ' +
+                    view.blocking.length +
+                    ' issues listed above.'
+            )
           )
           .removeAttr('hidden');
       } else {
@@ -331,7 +360,10 @@
       failed: function (message) {
         $('#deviceFormSummary')
           .empty()
-          .text(message || 'The device could not be saved. Try again.')
+          .text(
+            message ||
+              say('client.saveFailed', null, 'The device could not be saved. Try again.')
+          )
           .removeAttr('hidden');
       },
     };

@@ -290,18 +290,6 @@
   --bs-btn-disabled-color: #8c959f;
 }
 
-/* The Google Translate bar in dark mode: its "Powered by" line and the
-   language list in the page's colours */
-[data-bs-theme='dark'] .goog-te-gadget {
-  color: var(--bs-secondary-color) !important;
-}
-[data-bs-theme='dark'] .goog-te-combo {
-  color-scheme: dark;
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
-  border: 1px solid var(--bs-border-color);
-}
-
 /* Admin: resend device lists */
 .resend-section {
   margin-bottom: 1.5rem;

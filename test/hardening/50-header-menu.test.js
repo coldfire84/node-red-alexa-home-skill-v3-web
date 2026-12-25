@@ -1,5 +1,5 @@
 'use strict';
-// The header (fragments/header.ejs): the theme menu (System, Light, Dark),
+// The header (fragments/header.ejs): the language and theme menus (System, Light, Dark),
 // set before the page is drawn; the menu that collapses below 1200 px; the
 // current page marked; account and admin items grouped. The behaviour in a
 // browser (keyboard, the device setting changing, the choice kept) is
@@ -73,7 +73,7 @@ module.exports = async (t, { app, fixtures }) => {
   );
 
   await t.test(
-    'the menu collapses below 1200 px; the theme button stays on the bar',
+    'the menu collapses below 1200 px; the language and theme buttons stay on the bar',
     async () => {
       const html = await page(request(app), '/about');
       assert.match(html, /class="navbar navbar-expand-xl/);
@@ -82,12 +82,13 @@ module.exports = async (t, { app, fixtures }) => {
         tools > 0 && tools < html.indexOf('id="navbar"'),
         'outside the collapsing part'
       );
-      assert.match(html, /<a class="navbar-brand notranslate" href="\/">/);
-      assert.match(
-        html,
-        /id="google_translate_element"/,
-        'the language slot stays'
+      assert.match(html, /<a class="navbar-brand" translate="no" href="\/">/);
+      const language = html.indexOf('<details class="lang-menu"');
+      assert.ok(
+        language > tools && language < html.indexOf('id="navbar"'),
+        'the language menu is on the bar too'
       );
+      assert.doesNotMatch(html, /google_translate_element|translate\.google/);
     }
   );
 

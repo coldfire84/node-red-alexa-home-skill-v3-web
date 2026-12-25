@@ -1,17 +1,17 @@
 <!-- Modal Start -->
-<div class="modal fade" id="newDeviceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+<div class="modal fade" id="newDeviceModal" tabindex="-1" role="dialog" aria-labelledby="newDeviceModalTitle" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="newDeviceModalTitle">Device Configuration</h4>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				<h4 class="modal-title" id="newDeviceModalTitle"><%= t('deviceForm.title') %></h4>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('common.close') %>"></button>
 			</div>
 			<form class="form-device" id="form-device" novalidate>
 				<div class="modal-body">
 					<!-- The device's issues (device-form.js): what stops a save, then
 					     problems an edited device was saved with; each names its field -->
 					<section id="deviceIssues" class="device-issues mb-3" tabindex="-1" aria-labelledby="deviceIssuesTitle" hidden>
-						<h5 id="deviceIssuesTitle" class="visually-hidden">Issues with this device</h5>
+						<h5 id="deviceIssuesTitle" class="visually-hidden"><%= t('deviceForm.issuesTitle') %></h5>
 						<div id="deviceFormErrors" class="alert alert-danger device-issues-group" hidden></div>
 						<div id="deviceFormNotices" class="alert alert-warning device-issues-group" hidden></div>
 					</section>
@@ -19,131 +19,131 @@
 						<input id="devID" type="hidden">
 						<div class="input-group mb-3">
 							<div class="input-group-prepend">
-								<span class="input-group-text" id="basic-addon1"><strong>Name</strong></span>
+								<span class="input-group-text" id="basic-addon1"><strong><%= t('deviceForm.name') %></strong></span>
 							</div>
-							<input type="text" class="form-control" id="friendlyName" aria-label="Name" aria-describedby="friendlyName-help friendlyName-feedback" required>
+							<input type="text" class="form-control" id="friendlyName" aria-label="<%= t('deviceForm.name') %>" aria-describedby="friendlyName-help friendlyName-feedback" required>
 						</div>
 						<div id="friendlyName-feedback" class="text-danger small mb-2" hidden></div>
-						<div id="friendlyName-help" class="form-text mb-3">Letters, numbers, spaces and apostrophes, up to 128 characters. This is what you say to Alexa.</div>
+						<div id="friendlyName-help" class="form-text mb-3"><%= t('deviceForm.nameHelp') %></div>
 						<div class="input-group mb-3">
 							<div class="input-group-prepend">
-								<span class="input-group-text" id="basic-addon2"><strong>Description</strong></span>
+								<span class="input-group-text" id="basic-addon2"><strong><%= t('deviceForm.description') %></strong></span>
 							</div>
-							<input type="text" class="form-control" id="description" aria-label="Description" aria-describedby="description-feedback" required>
+							<input type="text" class="form-control" id="description" aria-label="<%= t('deviceForm.description') %>" aria-describedby="description-feedback" required>
 						</div>
 						<div id="description-feedback" class="text-danger small mb-2" hidden></div>
 					</div>
 					<div class="form-group" id="googleHomeOptions">
 						<div class="input-group mb-3">
 							<div class="input-group-prepend">
-								<span class="input-group-text" id="basic-addon1"><strong>Google Room Hint</strong></span>
+								<span class="input-group-text" id="basic-addon1"><strong><%= t('deviceForm.roomHint') %></strong></span>
 							</div>
-							<input type="text" class="form-control" id="roomHint" placeholder="Optional">
+							<input type="text" class="form-control" id="roomHint" placeholder="<%= t('deviceForm.optional') %>" aria-label="<%= t('deviceForm.roomHint') %>">
 						</div>
 					</div>
 					<div class="row" align="justify">
 						<div class="col-sm">
 							<div class="form-group" id="simpleTypes">
-								<h5 class="modal-title">Device Type</h5>
+								<h5 class="modal-title"><%= t('deviceForm.deviceType') %></h5>
 								<div id="displayCategories-feedback" class="text-danger small mb-1" hidden></div>
 								<div class="form-check">
-									<input title="Activity/ Scene" type="checkbox" class="form-check-input" id="ACTIVITY_TRIGGER" name="appType" aria-describedby="displayCategories-feedback" value="ACTIVITY_TRIGGER" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.ACTIVITY_TRIGGER') %>" type="checkbox" class="form-check-input" id="ACTIVITY_TRIGGER" name="appType" aria-describedby="displayCategories-feedback" value="ACTIVITY_TRIGGER" onclick='checkType(this)'>
 									<label class="form-check-label" for="ACTIVITY_TRIGGER">
-											Activity/ Scene <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.ACTIVITY_TRIGGER') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Contact Sensor" type="checkbox" class="form-check-input" id="CONTACT_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="CONTACT_SENSOR" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.CONTACT_SENSOR') %>" type="checkbox" class="form-check-input" id="CONTACT_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="CONTACT_SENSOR" onclick='checkType(this)'>
 									<label class="form-check-label" for="CONTACT_SENSOR">
-											Contact Sensor  <img src="/static/images/alexa-24px.png"></img>
+											<%= t('deviceForm.types.CONTACT_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
 									</label>
 								</div>
 								<div class="form-check">
-									<input title="Exterior Blind" type="checkbox" class="form-check-input" id="EXTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="EXTERIOR_BLIND" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.EXTERIOR_BLIND') %>" type="checkbox" class="form-check-input" id="EXTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="EXTERIOR_BLIND" onclick='checkType(this)'>
 									<label class="form-check-label" for="EXTERIOR_BLIND">
-											Exterior Blind <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.EXTERIOR_BLIND') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Fan" type="checkbox" class="form-check-input" id="FAN" name="appType" aria-describedby="displayCategories-feedback" value="FAN" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.FAN') %>" type="checkbox" class="form-check-input" id="FAN" name="appType" aria-describedby="displayCategories-feedback" value="FAN" onclick='checkType(this)'>
 									<label class="form-check-label" for="FAN">
-											Fan <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.FAN') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Interior Blind" type="checkbox" class="form-check-input" id="INTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="INTERIOR_BLIND" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.INTERIOR_BLIND') %>" type="checkbox" class="form-check-input" id="INTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="INTERIOR_BLIND" onclick='checkType(this)'>
 									<label class="form-check-label" for="INTERIOR_BLIND">
-											Interior Blind <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.INTERIOR_BLIND') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Light" type="checkbox" class="form-check-input" id="LIGHT" name="appType" aria-describedby="displayCategories-feedback" value="LIGHT" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.LIGHT') %>" type="checkbox" class="form-check-input" id="LIGHT" name="appType" aria-describedby="displayCategories-feedback" value="LIGHT" onclick='checkType(this)'>
 									<label class="form-check-label" for="LIGHT">
-											Light/ Bulb <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.LIGHT') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Motion Sensor" type="checkbox" class="form-check-input" id="MOTION_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="MOTION_SENSOR" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.MOTION_SENSOR') %>" type="checkbox" class="form-check-input" id="MOTION_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="MOTION_SENSOR" onclick='checkType(this)'>
 									<label class="form-check-label" for="MOTION_SENSOR">
-											Motion Sensor  <img src="/static/images/alexa-24px.png"></img>
+											<%= t('deviceForm.types.MOTION_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
 									</label>
 								</div>
 								<div class="form-check">
-									<input title="TV" type="checkbox" class="form-check-input" id="TV" name="appType" aria-describedby="displayCategories-feedback" value="TV" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.TV') %>" type="checkbox" class="form-check-input" id="TV" name="appType" aria-describedby="displayCategories-feedback" value="TV" onclick='checkType(this)'>
 									<label class="form-check-label" for="TV">
-											Multimedia <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.TV') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-										<input title="Smart Lock" type="checkbox" class="form-check-input" id="SMARTLOCK" name="appType" aria-describedby="displayCategories-feedback" value="SMARTLOCK" onclick='checkType(this)'>
+										<input title="<%= t('deviceForm.types.SMARTLOCK') %>" type="checkbox" class="form-check-input" id="SMARTLOCK" name="appType" aria-describedby="displayCategories-feedback" value="SMARTLOCK" onclick='checkType(this)'>
 										<label class="form-check-label" for="SMARTLOCK">
-												Smart Lock <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+												<%= t('deviceForm.types.SMARTLOCK') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 										</label>
 										<br />
 								</div>
 								<div class="form-check">
-										<input title="Smart Plug" type="checkbox" class="form-check-input" id="SMARTPLUG" name="appType" aria-describedby="displayCategories-feedback" value="SMARTPLUG" onclick='checkType(this)'>
+										<input title="<%= t('deviceForm.types.SMARTPLUG') %>" type="checkbox" class="form-check-input" id="SMARTPLUG" name="appType" aria-describedby="displayCategories-feedback" value="SMARTPLUG" onclick='checkType(this)'>
 										<label class="form-check-label" for="SMARTPLUG">
-												Smart Plug/ Outlet  <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+												<%= t('deviceForm.types.SMARTPLUG') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 										</label>
 										<br />
 									</div>
 								<div class="form-check">
-									<input title="Smart Switch" type="checkbox" class="form-check-input" id="SWITCH" name="appType" aria-describedby="displayCategories-feedback" value="SWITCH" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.SWITCH') %>" type="checkbox" class="form-check-input" id="SWITCH" name="appType" aria-describedby="displayCategories-feedback" value="SWITCH" onclick='checkType(this)'>
 									<label class="form-check-label" for="SWITCH">
-											Smart Switch  <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.SWITCH') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Speaker" type="checkbox" class="form-check-input" id="SPEAKER" name="appType" aria-describedby="displayCategories-feedback" value="SPEAKER" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.SPEAKER') %>" type="checkbox" class="form-check-input" id="SPEAKER" name="appType" aria-describedby="displayCategories-feedback" value="SPEAKER" onclick='checkType(this)'>
 									<label class="form-check-label" for="SPEAKER">
-											Speaker  <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.SPEAKER') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 									<br />
 								</div>
 								<div class="form-check">
-									<input title="Temperature Sensor" type="checkbox" class="form-check-input" id="TEMPERATURE_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="TEMPERATURE_SENSOR" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>" type="checkbox" class="form-check-input" id="TEMPERATURE_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="TEMPERATURE_SENSOR" onclick='checkType(this)'>
 									<label class="form-check-label" for="TEMPERATURE_SENSOR">
-											Temperature Sensor  <img src="/static/images/alexa-24px.png"></img>
+											<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
 									</label>
 								</div>
 								<div class="form-check">
-									<input title="Thermostat" type="checkbox" class="form-check-input" id="THERMOSTAT" name="appType" aria-describedby="displayCategories-feedback" value="THERMOSTAT" onclick='checkType(this)'>
+									<input title="<%= t('deviceForm.types.THERMOSTAT') %>" type="checkbox" class="form-check-input" id="THERMOSTAT" name="appType" aria-describedby="displayCategories-feedback" value="THERMOSTAT" onclick='checkType(this)'>
 									<label class="form-check-label" for="THERMOSTAT">
-											Thermostat/ HVAC <img src="/static/images/alexa-24px.png"></img><img src="/static/images/google-24px.png"></img>
+											<%= t('deviceForm.types.THERMOSTAT') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
 									</label>
 								</div>
 								<div class="form-check">
-										<input title="ADVANCED" type="checkbox" class="form-check-input" id="OTHER" name="appType" aria-describedby="displayCategories-feedback" value="OTHER" onclick='checkType(this)'>
+										<input title="<%= t('deviceForm.types.OTHER') %>" type="checkbox" class="form-check-input" id="OTHER" name="appType" aria-describedby="displayCategories-feedback" value="OTHER" onclick='checkType(this)'>
 										<label class="form-check-label" for="OTHER">
-												<a data-toggle="tooltip" data-placement="right" title="'Expert' mode, define your own custom device. ! Results may vary !">Advanced/ Other <img src="/static/images/alexa-24px.png"></img>&nbsp;<img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.advancedTip') %>"><%= t('deviceForm.types.OTHER') %> <img src="/static/images/alexa-24px.png" alt="Alexa">&nbsp;<img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									<br />
 								</div>
@@ -152,122 +152,122 @@
 						<!-- Enable/ disable capabilities based on types, hide this div if Advanced selected above -->
 						<div class="col-sm">
 							<div class="form-group" id="simpleOptions">
-								<h5 class="modal-title">Interfaces</h5>
+								<h5 class="modal-title"><%= t('deviceForm.interfaces') %></h5>
 								<div id="capabilities-feedback" class="text-danger small mb-1" hidden></div>
 								<fieldset class="form-group" id="capabilityType">
 									<div class="form-check">
-										<input title="Brightness Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="BrightnessController" value="BrightnessController">
+										<input title="<%= t('interfaces.BrightnessController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="BrightnessController" value="BrightnessController">
 										<label class="form-check-label" for="BrightnessController">
-											<a data-toggle="tooltip" data-placement="right" title="Set percentage, increase, decrease, dim">Brightness <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.BrightnessController.tip') %>"><%= t('deviceForm.caps.BrightnessController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Channel Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ChannelController" value="ChannelController">
+										<input title="<%= t('interfaces.ChannelController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ChannelController" value="ChannelController">
 										<label class="form-check-label" for="ChannelController">
-												<a data-toggle="tooltip" data-placement="right" title="Change channel by name or number">Channel <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ChannelController.tip') %>"><%= t('deviceForm.caps.ChannelController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									<br />
 									</div>
 									<div class="form-check">
-										<input title="Color Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorController" value="ColorController">
+										<input title="<%= t('interfaces.ColorController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorController" value="ColorController">
 										<label class="form-check-label" for="ColorController">
-												<a data-toggle="tooltip" data-placement="right" title="Set color by name">Color <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorController.tip') %>"><%= t('deviceForm.caps.ColorController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Color Temperature Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorTemperatureController" value="ColorTemperatureController">
+										<input title="<%= t('interfaces.ColorTemperatureController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorTemperatureController" value="ColorTemperatureController">
 										<label class="form-check-label" for="ColorTemperatureController">
-												<a data-toggle="tooltip" data-placement="right" title="Set color temperature, increase, decrease, cooler, warmer">Color Temperature <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorTemperatureController.tip') %>"><%= t('deviceForm.caps.ColorTemperatureController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Contact Sensor" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ContactSensor" value="ContactSensor">
+										<input title="<%= t('interfaces.ContactSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ContactSensor" value="ContactSensor">
 										<label class="form-check-label" for="ContactSensor">
-											<a data-toggle="tooltip" data-placement="right" title="Make sensor data retrievable">Contact Sensor <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ContactSensor.tip') %>"><%= t('deviceForm.caps.ContactSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									</div>
 									<div class="form-check">
-											<input title="Input Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="InputController" value="InputController">
+											<input title="<%= t('interfaces.InputController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="InputController" value="InputController">
 										<label class="form-check-label" for="InputController">
-												<a data-toggle="tooltip" data-placement="right" title="Set device input by name, i.e. HDMI1, Phono">Input <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.InputController.tip') %>"><%= t('deviceForm.caps.InputController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-											<input title="Lock Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="LockController" value="LockController">
+											<input title="<%= t('interfaces.LockController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="LockController" value="LockController">
 										<label class="form-check-label" for="LockController">
-											<a data-toggle="tooltip" data-placement="right" title="Lock and unlock">Lock <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.LockController.tip') %>"><%= t('deviceForm.caps.LockController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Motion Sensor" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="MotionSensor" value="MotionSensor">
+										<input title="<%= t('interfaces.MotionSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="MotionSensor" value="MotionSensor">
 										<label class="form-check-label" for="MotionSensor">
-											<a data-toggle="tooltip" data-placement="right" title="Make sensor data retrievable">Motion Sensor <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.MotionSensor.tip') %>"><%= t('deviceForm.caps.MotionSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									</div>
 									<div class="form-check">
-										<input title="Percentage Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PercentageController" value="PercentageController">
+										<input title="<%= t('interfaces.PercentageController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PercentageController" value="PercentageController">
 									<label class="form-check-label" for="PercentageController">
-											<a data-toggle="tooltip" data-placement="right" title="Set percentage, reduce, increase">Percentage <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PercentageController.tip') %>"><%= t('deviceForm.caps.PercentageController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 									</label>
 									<br />
 									</div>
 									<div class="form-check">
-											<input title="Playback Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PlaybackController" value="PlaybackController">
+											<input title="<%= t('interfaces.PlaybackController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PlaybackController" value="PlaybackController">
 										<label class="form-check-label" for="PlaybackController">
-												<a data-toggle="tooltip" data-placement="right" title="Play, pause, stop, rewind, fast-forword, next, previous">Playback <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PlaybackController.tip') %>"><%= t('deviceForm.caps.PlaybackController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-											<input title="Power Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PowerController" value="PowerController">
+											<input title="<%= t('interfaces.PowerController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PowerController" value="PowerController">
 										<label class="form-check-label" for="PowerController">
-												<a data-toggle="tooltip" data-placement="right" title="Turn on, turn off">Power <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PowerController.tip') %>"><%= t('deviceForm.caps.PowerController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-											<input title="Range Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="RangeController" value="RangeController">
+											<input title="<%= t('interfaces.RangeController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="RangeController" value="RangeController">
 										<label class="form-check-label" for="RangeController">
-												<a data-toggle="tooltip" data-placement="right" title="Blinds 1-100 with Open and Close presets, other devices 1 -> 10 with Low, Medium and High presets ">Range<img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.RangeController.tip') %>"><%= t('deviceForm.caps.RangeController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-											<input title="Scene Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="SceneController" value="SceneController">
+											<input title="<%= t('interfaces.SceneController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="SceneController" value="SceneController">
 										<label class="form-check-label" for="SceneController">
-												<a data-toggle="tooltip" data-placement="right" title="Enable scene or activity (collection of actions)">Scene <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.SceneController.tip') %>"><%= t('deviceForm.caps.SceneController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Speaker Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="Speaker" value="Speaker">
+										<input title="<%= t('interfaces.Speaker') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="Speaker" value="Speaker">
 										<label class="form-check-label" for="Speaker">
-												<a data-toggle="tooltip" data-placement="right" title="'Smart' speaker, set volume to specific value, increase, decrease, mute and unmute">Speaker <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.Speaker.tip') %>"><%= t('deviceForm.caps.Speaker.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Step Speaker Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="StepSpeaker" value="StepSpeaker">
+										<input title="<%= t('interfaces.StepSpeaker') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="StepSpeaker" value="StepSpeaker">
 										<label class="form-check-label" for="StepSpeaker">
-											<a data-toggle="tooltip" data-placement="right" title="'Dumb'-speaker, increase, decrease volume, mute and unmute">Speaker (basic) <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.StepSpeaker.tip') %>"><%= t('deviceForm.caps.StepSpeaker.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
-										<input title="Temperature Sensor" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="TemperatureSensor" value="TemperatureSensor">
+										<input title="<%= t('interfaces.TemperatureSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="TemperatureSensor" value="TemperatureSensor">
 										<label class="form-check-label" for="TemperatureSensor">
-											<a data-toggle="tooltip" data-placement="right" title="Make sensor data retrievable">Temperature Sensor <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.TemperatureSensor.tip') %>"><%= t('deviceForm.caps.TemperatureSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									</div>
 									<div class="form-check">
-										<input title="Thermostat Control" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ThermostatController" value="ThermostatController">
+										<input title="<%= t('interfaces.ThermostatController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ThermostatController" value="ThermostatController">
 										<label class="form-check-label" for="ThermostatController">
-											<a data-toggle="tooltip" data-placement="right" title="Set temperature, increase, decrease, set mode to heat or cool">Thermostat <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ThermostatController.tip') %>"><%= t('deviceForm.caps.ThermostatController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 										<br />
 									</div>
@@ -280,26 +280,26 @@
 						<div class="col-sm">
 							<fieldset class="form-group">
 								<div id="thermostatModeOptions">
-									<h5 class="modal-title">Thermostat Modes</h5>
+									<h5 class="modal-title"><%= t('deviceForm.thermostatModes') %></h5>
 									<div id="thermostatModes-feedback" class="text-danger small mb-1" hidden></div>
 									<div class="form-check">
-										<input title="AUTO" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="AUTO" value="AUTO">
-										<label class="form-check-label" for="AUTO">Auto </label>
+										<input title="<%= t('deviceForm.modes.AUTO') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="AUTO" value="AUTO">
+										<label class="form-check-label" for="AUTO"><%= t('deviceForm.modes.AUTO') %> </label>
 										<br />
-										<input title="COOL" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="COOL" value="COOL">
-										<label class="form-check-label" for="COOL">Cool </label>
+										<input title="<%= t('deviceForm.modes.COOL') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="COOL" value="COOL">
+										<label class="form-check-label" for="COOL"><%= t('deviceForm.modes.COOL') %> </label>
 										<br />
-										<input title="HEAT" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="HEAT" value="HEAT">
-										<label class="form-check-label" for="HEAT">Heat </label>
+										<input title="<%= t('deviceForm.modes.HEAT') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="HEAT" value="HEAT">
+										<label class="form-check-label" for="HEAT"><%= t('deviceForm.modes.HEAT') %> </label>
 										<br />
-										<input title="ECO" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="ECO" value="ECO">
-										<label class="form-check-label" for="ECO">Eco </label>
+										<input title="<%= t('deviceForm.modes.ECO') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="ECO" value="ECO">
+										<label class="form-check-label" for="ECO"><%= t('deviceForm.modes.ECO') %> </label>
 										<br />
-										<input title="ON" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="ON" value="ON">
-										<label class="form-check-label" for="ON">On <img src="/static/images/google-24px.png"></img></label>
+										<input title="<%= t('deviceForm.modes.ON') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="ON" value="ON">
+										<label class="form-check-label" for="ON"><%= t('deviceForm.modes.ON') %> <img src="/static/images/google-24px.png" alt="Google"></label>
 										<br />
-										<input title="OFF" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="OFF" value="OFF">
-										<label class="form-check-label" for="OFF">Off </label>
+										<input title="<%= t('deviceForm.modes.OFF') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="OFF" value="OFF">
+										<label class="form-check-label" for="OFF"><%= t('deviceForm.modes.OFF') %> </label>
 									</div>
 								</div>
 							</fieldset>
@@ -307,18 +307,18 @@
 						<div class="col-sm">
 							<fieldset class="form-group">
 								<div id="validRangeOptions">
-									<h5 class="modal-title">Supported Range</h5>
+									<h5 class="modal-title"><%= t('deviceForm.range') %></h5>
 									<div class="input-group mb-3">
 										<div class="input-group-prepend">
-											<span class="input-group-text" id="inputGroup-sizing-default">Min Value (°/K)</span>
+											<span class="input-group-text" id="inputGroup-sizing-default"><%= t('deviceForm.minValue') %></span>
 										</div>
-										<input id="minimumValue" class="form-control" aria-label="Minimum value" aria-describedby="range-feedback" type="text" inputmode="decimal" disabled>
+										<input id="minimumValue" class="form-control" aria-label="<%= t('deviceForm.minLabel') %>" aria-describedby="range-feedback" type="text" inputmode="decimal" disabled>
 									</div>
 									<div class="input-group mb-3">
 										<div class="input-group-prepend">
-											<span class="input-group-text" id="inputGroup-sizing-default">Max Value (°/K)</span>
+											<span class="input-group-text" id="inputGroup-sizing-default"><%= t('deviceForm.maxValue') %></span>
 										</div>
-										<input id="maximumValue" class="form-control" aria-label="Maximum value" aria-describedby="range-feedback" type="text" inputmode="decimal" disabled>
+										<input id="maximumValue" class="form-control" aria-label="<%= t('deviceForm.maxLabel') %>" aria-describedby="range-feedback" type="text" inputmode="decimal" disabled>
 									</div>
 									<div id="range-feedback" class="text-danger small mb-2" hidden></div>
 								</div>
@@ -327,16 +327,16 @@
 						<div class="row" align="justify">
 							<div class="col-sm">
 								<div id="validRangeScaleOptions">
-									<h5 class="modal-title">Scale Options</h5>
+									<h5 class="modal-title"><%= t('deviceForm.scale') %></h5>
 									<div id="temperatureScale-feedback" class="text-danger small mb-1" hidden></div>
 									<div class="form-check form-check-inline" style="padding-left:5px;">
 										<input class="form-check-input" type="checkbox" name="radioScale" aria-describedby="temperatureScale-feedback" id="Celsius" value="CELSIUS" disabled>
 										<br>
-										<label class="form-check-label" id="lblCelsius" for="Celsius">°Celsius</label>
+										<label class="form-check-label" id="lblCelsius" for="Celsius"><%= t('deviceForm.celsius') %></label>
 									</div>
 									<div class="form-check form-check-inline" style="padding-top: 10px;">
 										<input class="form-check-input" type="checkbox" name="radioScale" aria-describedby="temperatureScale-feedback" id="Farenheit" value="FAHRENHEIT" disabled>
-										<label class="form-check-label" id="lblFarenheit" for="Farenheit">°Fahrenheit</label>
+										<label class="form-check-label" id="lblFarenheit" for="Farenheit"><%= t('deviceForm.fahrenheit') %></label>
 									</div>
 								</div>
 							</fieldset>
@@ -344,30 +344,30 @@
 						<div class="col-sm">
 							<div class="form-group" id="ghomeSecurity">
 								<fieldset class="form-group">
-									<h5 class="modal-title">Google Home 2FA</h5>
+									<h5 class="modal-title"><%= t('deviceForm.googleTwoFactor') %></h5>
 									<div class="form-check">
-										<input title="Require PIN" type="checkbox" class="form-check-input" id="RequirePIN">
+										<input title="<%= t('deviceForm.requirePin') %>" type="checkbox" class="form-check-input" id="RequirePIN">
 										<label class="form-check-label" for="RequirePIN">
-											<a data-toggle="tooltip" data-placement="right" title="Require second factor/ PIN for command execution">Require PIN <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.requirePinTip') %>"><%= t('deviceForm.requirePin') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
 									</div>
 									<div class="input-group mb-3">
 										<div class="input-group-prepend">
-											<span class="input-group-text" id="inputGroup-sizing-default">Device PIN</span>
+											<span class="input-group-text" id="inputGroup-sizing-default"><%= t('deviceForm.devicePin') %></span>
 										</div>
-										<input id="pin" class="form-control" aria-label="Small" aria-describedby="inputGroup-sizing-sm" type="text" pattern="^[0-9]{4,6}$" disabled>
+										<input id="pin" class="form-control" aria-label="<%= t('deviceForm.devicePin') %>" aria-describedby="inputGroup-sizing-sm" type="text" pattern="^[0-9]{4,6}$" disabled>
 									</div>
 								</fieldset>
 							</div>
 							<div class="form-group" id="stateReporting">
 								<fieldset class="form-group">
-									<h5 class="modal-title">State Reporting</h5>
+									<h5 class="modal-title"><%= t('deviceForm.stateReporting') %></h5>
 									<div class="form-check">
-										<input title="Report State" type="checkbox" class="form-check-input" id="ReportState">
+										<input title="<%= t('deviceForm.reportState') %>" type="checkbox" class="form-check-input" id="ReportState">
 										<label class="form-check-label" for="ReportState">
-											<a data-toggle="tooltip" data-placement="right" title="Alexa state requests are limited to 250 an hour per device">Report State <img class="octicon octicon-question" src="static/octicons/question-16.svg"></img></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.reportStateTip') %>"><%= t('deviceForm.reportState') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
 										</label>
-										<small id="reportStateInfo" class="form-text text-muted"><a href="/docs#state-reporting">See State Reporting help for more information</a></small>
+										<small id="reportStateInfo" class="form-text text-muted"><a href="/docs#state-reporting"><%= t('deviceForm.reportStateHelp') %></a></small>
 									</div>
 								</fieldset>
 							</div>
@@ -376,8 +376,8 @@
 					</div>
 					<div class="modal-footer">
 						<div id="deviceFormSummary" class="text-danger small me-auto" role="status" aria-live="polite" hidden></div>
-						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-						<button class="btn btn-primary" id="submit" type="submit" value="submit" aria-describedby="deviceFormSummary">Save</button>
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><%= t('common.close') %></button>
+						<button class="btn btn-primary" id="submit" type="submit" value="submit" aria-describedby="deviceFormSummary"><%= t('deviceForm.save') %></button>
 					</div>
 				</div>
 			</form>

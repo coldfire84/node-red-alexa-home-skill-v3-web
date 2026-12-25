@@ -131,7 +131,7 @@ router.get(
       user: req.user,
       map: scopeMap,
       brand: process.env.BRAND,
-      title: 'Link Account | ' + process.env.BRAND,
+      title: req.t('titles.linking') + ' | ' + process.env.BRAND,
     });
   }
 );
@@ -161,10 +161,7 @@ router.post(
             next();
           } else if (!error) {
             logger.log('warn', '[Oauth2] User not authenticated');
-            req.flash(
-              'error',
-              'Your email or password was incorrect. Please try again.'
-            );
+            req.flash('error', req.t('linking.signInFailed'));
             var authUrl = req.body['auth_url'];
             res.redirect(
               isLocalPath(authUrl, AUTH_START_PATH) ? authUrl : '/login'

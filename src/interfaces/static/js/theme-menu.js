@@ -9,7 +9,13 @@
   var items = Array.prototype.slice.call(
     list.querySelectorAll('[data-theme-value]')
   );
-  var NAMES = { system: 'System', light: 'Light', dark: 'Dark' };
+  // The names, in the page's language, from the menu itself
+  var NAMES = {};
+  items.forEach(function (item) {
+    var name = item.querySelector('[data-theme-name]');
+    NAMES[item.getAttribute('data-theme-value')] = name ? name.textContent : '';
+  });
+  var LABEL = list.getAttribute('data-theme-label') || 'Theme';
   function show(choice) {
     items.forEach(function (item) {
       var on = item.getAttribute('data-theme-value') === choice;
@@ -20,7 +26,7 @@
     });
     var name = button.querySelector('[data-theme-current]');
     if (name) name.textContent = NAMES[choice];
-    button.title = 'Theme: ' + NAMES[choice];
+    button.title = LABEL + ': ' + NAMES[choice];
   }
   items.forEach(function (item) {
     item.addEventListener('click', function () {

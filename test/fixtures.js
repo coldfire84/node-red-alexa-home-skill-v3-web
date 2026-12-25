@@ -101,6 +101,29 @@ module.exports = function fixtures(SRC) {
     return token.token;
   }
 
+  /**
+   * A view fragment's markup in English, as a page shows it (rendered with
+   * the English messages); the template itself in revisions without them.
+   */
+  function view(name, locals = {}) {
+    const fs = require('fs');
+    const file = path.join(SRC, 'interfaces', 'views', name + '.ejs');
+    const source = fs.readFileSync(file, 'utf8');
+    let i18n;
+    try {
+      i18n = require(path.join(SRC, 'services', 'i18n'));
+    } catch (e) {
+      return source;
+    }
+    const ejs = require(require.resolve('ejs', { paths: [SRC] }));
+    const text = i18n.translator('en');
+    return ejs.render(
+      source,
+      Object.assign({ t: text.t, tHtml: text.tHtml, locale: 'en' }, locals),
+      { filename: file }
+    );
+  }
+
   /** Give accounts the indexes production has: username_1 and email_1, neither unique. */
   async function productionAccountIndexes() {
     await Account.init();
@@ -130,6 +153,7 @@ module.exports = function fixtures(SRC) {
     login,
     createApplication,
     bearerToken,
+    view,
     basicAuth,
     productionAccountIndexes,
   };

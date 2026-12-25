@@ -1,11 +1,11 @@
-Thanks for registering with <%= brand %>.
+<%= t('email.verify.thanks', { brand: brand }) %>
 
-Your username is <%= username %>.
+<%= t('email.verify.username', { username: username }) %>
 
-You just need to verify your email address in order to use the service.
+<%= t('email.verify.need') %>
 
-Follow https://<%= fqdn %>/verify/<%= token %> to verify your account.
+<%= t('email.verify.followText', { url: 'https://' + fqdn + '/verify/' + token }) %>
 
-This link will only be valid for the next 12 hours and will only work once.
+<%= t('email.verify.validity') %>
 
-Too late? Browse to https://<%= fqdn %>/verify-resend to generate a new token.
+<%= t('email.verify.tooLateText', { url: 'https://' + fqdn + '/verify-resend' }) %>

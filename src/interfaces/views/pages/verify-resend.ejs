@@ -1,12 +1,12 @@
 <%- include('../fragments/header'); -%>
   <div class="container main-content">
       <form class="form-verifyResend" id="form-verifyResend">
-          <h1 class="h3 mb-3 font-weight-normal">Re-send Verification Email</h1>
-          <p>Use this form to re-send your account verification email.</p>
-          <label for="email" class="sr-only">Email Address</label>
-          <input type="email" id="email" class="form-control" placeholder="Email Address" required autofocus title="Email address.">
+          <h1 class="h3 mb-3 font-weight-normal"><%= t('verifyResend.heading') %></h1>
+          <p><%= t('verifyResend.intro') %></p>
+          <label for="email" class="sr-only"><%= t('verifyResend.email') %></label>
+          <input type="email" id="email" class="form-control" placeholder="<%= t('verifyResend.email') %>" required autofocus title="<%= t('register.emailTitle') %>">
           <br>
-          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit">Send</button>
+          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit"><%= t('verifyResend.submit') %></button>
         </form>
 
         <script type="application/javascript">
