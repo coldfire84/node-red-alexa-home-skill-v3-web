@@ -197,11 +197,14 @@ function signInError(message, t) {
 // browser too; otherwise one chosen here before signing in is saved on the
 // account (for later visits and emails)
 function syncLanguage(req, res) {
+  // The latest explicit choice wins: one made in this browser (the menus,
+  // before signing in) is saved on the account; with none, the account's
+  // language is brought to this browser
   const saved = supported(req.user.language);
   const chosen = req.language && req.language.chosen;
-  if (saved && saved !== chosen) {
+  if (saved && !chosen) {
     res.cookie(COOKIE, saved, cookieOptions(req.app.get('env') === 'production'));
-  } else if (!saved && chosen) {
+  } else if (chosen && chosen !== saved) {
     Account.updateOne({ _id: req.user._id }, { $set: { language: chosen } })
       .exec()
       .catch((e) =>

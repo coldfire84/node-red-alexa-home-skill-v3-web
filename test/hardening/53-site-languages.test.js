@@ -142,14 +142,29 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = await fixtures.login(app, user);
     await choose(agent, 'sv', '/devices');
     assert.equal((await fixtures.Account.findById(user._id)).language, 'sv');
-    // Another browser, which says French and has chosen Danish
+    // Another browser, with no choice made, that says French
     const other = request.agent(app);
-    await choose(other, 'da', '/');
-    const signIn = await other.post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: user.username, password: PASSWORD });
+    const signIn = await other.post('/login').set('Origin', SITE_ORIGIN).set('Accept-Language', 'fr').type('form').send({ username: user.username, password: PASSWORD });
     assert.equal(signIn.status, 302);
     assert.match(cookieOf(signIn), /^lang=sv;/, 'the account language is kept in this browser too');
     const page = await other.get('/devices').set('Accept-Language', 'fr');
     assert.deepEqual(htmlLang(page.text), ['sv', 'ltr']);
+  });
+
+  await t.test('signing in after choosing a language: the latest choice wins', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.Account.updateOne({ _id: user._id }, { $set: { language: 'sv' } });
+    const browser = request.agent(app);
+    await choose(browser, 'da', '/login');
+    const signIn = await browser.post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: user.username, password: PASSWORD });
+    assert.equal(cookieOf(signIn), undefined, 'the choice in this browser stays');
+    let saved;
+    for (let i = 0; i < 20 && saved !== 'da'; i++) {
+      saved = (await fixtures.Account.findById(user._id)).language;
+      if (saved !== 'da') await new Promise((r) => setTimeout(r, 25));
+    }
+    assert.equal(saved, 'da');
+    assert.deepEqual(htmlLang((await browser.get('/devices')).text), ['da', 'ltr']);
   });
 
   await t.test('signing in saves a language chosen before, when the account has none', async () => {
