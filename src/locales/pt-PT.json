@@ -175,7 +175,7 @@
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
-    "linkWarning": "<strong>Atenção!</strong> Ainda tem de associar a sua conta Amazon/Google para utilizar este serviço! Consulte <a href=\"/docs\">esta página</a> para obter mais informações.",
+    "linkWarning": "<strong>Atenção!</strong> Ainda tem de associar a sua conta Amazon/Google para utilizar este serviço! Consulte <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">esta página</a> para obter mais informações.",
     "support": "Pode ajudar a manter este serviço em funcionamento através do <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou do <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Dispositivos do utilizador: {{user}}",
     "colCapabilities": "Funcionalidades",
@@ -286,7 +286,7 @@
   },
   "linking": {
     "needTo": "Para utilizar este serviço, tem de:",
-    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Configurar fluxos do <span translate=\"no\">Node-RED</span></a> com os seus dispositivos.",
+    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Configurar fluxos do <span translate=\"no\">Node-RED</span></a> com os seus dispositivos.",
     "authorise": "Clique em <em>Autorizar</em> para permitir que {{client}} controle os seus dispositivos.",
     "signInWith": "Inicie sessão com a sua conta <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
     "permission": "Ao associar a sua conta, está a dar permissão a {{client}} para controlar os seus dispositivos.",
