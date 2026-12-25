@@ -71,6 +71,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       // q=0 rules a language out, also when another range would reach it
       ['es-MX;q=0, es-AR, en;q=0.8', 'en'],
       ['de;q=0, de-AT', undefined],
+      ['es;q=0, es-AR, fr;q=0.8', 'fr'],
+      ['pt;q=0, pt-AO, fr;q=0.8', 'fr'],
+      ['no;q=0, nn, fr;q=0.8', 'fr'],
+      // a range with a broken parameter is ignored
+      ['de;q, fr;q=0.9', 'fr'],
+      ['de;broken, fr;q=0.9', 'fr'],
+      ['de;q=0;q=1, fr;q=0.9', 'fr'],
     ];
     for (const [header, expected] of cases) assert.equal(i18n.negotiate(header), expected, header);
   });
@@ -166,6 +173,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = await fixtures.login(app, user);
     await choose(agent, 'sv', '/devices');
     assert.equal((await fixtures.Account.findById(user._id)).language, 'sv');
+    const changedSignedIn = await agent.post('/language').set('Origin', SITE_ORIGIN).type('form').send({ lang: 'fi', next: '/devices' });
+    assert.match((changedSignedIn.headers['set-cookie'] || []).join('\n'), /lang_new=;/, 'no pending choice is left when signed in');
+    assert.equal((await fixtures.Account.findById(user._id)).language, 'fi');
+    await choose(agent, 'sv', '/devices');
     // Another browser, with no choice made, that says French
     const other = request.agent(app);
     const signIn = await other.post('/login').set('Origin', SITE_ORIGIN).set('Accept-Language', 'fr').type('form').send({ username: user.username, password: PASSWORD });
@@ -215,10 +226,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const user = await fixtures.createUser();
       const application = await fixtures.createApplication(domain);
       // A long opaque state (over 2,000 characters) and PKCE, as a client may send
-      const state = 'st-' + platform + '-' + 'aZ09_-.~'.repeat(300);
+      const state = 'st-' + platform + '-' + 'aZ09_-.~'.repeat(300) + "-+/=&%?#'\"<>";
       const start =
         '/auth/start?client_id=' + application.oauth_id +
-        '&response_type=code&scope=access_devices&state=' + encodeURIComponent(state) +
+        // as a browser sends it: ' is percent-encoded in a query too
+        '&response_type=code&scope=access_devices&state=' + encodeURIComponent(state).replace(/'/g, '%27') +
         '&redirect_uri=' + encodeURIComponent(redirect) +
         '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256';
       const browser = request.agent(app);
@@ -382,5 +394,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(res.status, 400);
     assert.match(res.text, /^⟦.*⟧$/);
     assert.match(res.headers['content-type'], /^text\/plain/, 'plain text, never HTML');
+  });
+
+  await t.test('the English version of a policy: the menu goes back to the page without ?lang', async () => {
+    const res = await request(app).get('/privacy/?lang=en').set('Accept-Language', 'de');
+    assert.equal(res.status, 200);
+    assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
+    const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(res.text)[1]);
+    assert.equal(next, '/privacy/');
+  });
+
+  await t.test('a language change with repeated fields does not break', async () => {
+    const res = await request(app).post('/language').set('Origin', SITE_ORIGIN).type('form').send({ lang: ['de', 'fr'], next: ['/', '/about'] });
+    assert.ok([303, 400].includes(res.status), 'array values do not break the handler: ' + res.status);
   });
 };

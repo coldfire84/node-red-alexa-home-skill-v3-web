@@ -56,7 +56,12 @@ function readMessages(name) {
   const file = path.join(LOCALES_DIR, name + '.json');
   // A missing file falls back to English (the tests require every file)
   if (!fs.existsSync(file)) return {};
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  // Keys that could reach an object's prototype are dropped
+  return JSON.parse(fs.readFileSync(file, 'utf8'), (key, value) =>
+    key === '__proto__' || key === 'constructor' || key === 'prototype'
+      ? undefined
+      : value
+  );
 }
 
 // Accents and widens text outside {{placeholders}} and <tags>
@@ -152,32 +157,38 @@ function negotiate(header) {
     .slice(0, MAX_RANGES)
     .map((part, index) => {
       const [range, ...params] = part.trim().split(';');
+      // RFC 9110: no parameter, or one weight from 0 to 1 with up to three
+      // decimals; anything else makes the range invalid (ignored), not
+      // preferred
       let q = 1;
-      let valid = true;
-      for (const p of params) {
-        if (!/^\s*q\s*=/i.test(p)) continue;
-        // RFC 9110: 0 to 1 with up to three decimals; anything else makes
-        // the range invalid (ignored), not preferred
-        const m = /^\s*q\s*=\s*(0(\.\d{0,3})?|1(\.0{0,3})?)\s*$/i.exec(p);
+      let valid = params.length <= 1;
+      if (params.length === 1) {
+        const m = /^\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)\s*$/i.exec(params[0]);
         if (m) q = Number(m[1]);
         else valid = false;
       }
       return { range: range.trim(), q, index, valid };
     })
     .filter((r) => r.valid && LANGUAGE_RANGE.test(r.range) && r.range !== '*');
-  // q=0 rules a language out, also when another range would reach it
-  const excluded = new Set(
-    ranges
-      .filter((r) => r.q === 0)
-      .map((r) => supported(r.range))
-      .filter(Boolean)
-  );
+  // q=0 rules a language out, also when another range would reach it: a
+  // language code (es, pt, no) rules out all its variants; a regional code
+  // (es-MX) that variant. A range naming a variant exactly still gets it.
+  const zero = ranges.filter((r) => r.q === 0).map((r) => r.range.toLowerCase());
+  const family = (code) => {
+    const base = code.toLowerCase().split('-')[0];
+    return ['nb', 'no', 'nn'].includes(base) ? 'nb' : base;
+  };
+  const ruledOut = (match, range) =>
+    supported(range) !== match &&
+    zero.some((z) =>
+      z.includes('-') ? supported(z) === match : family(z) === family(match)
+    );
   const wanted = ranges
     .filter((r) => r.q > 0)
     .sort((a, b) => b.q - a.q || a.index - b.index);
   for (const r of wanted) {
     const match = matchTag(r.range);
-    if (match && !excluded.has(match)) return match;
+    if (match && !ruledOut(match, r.range)) return match;
   }
   return undefined;
 }

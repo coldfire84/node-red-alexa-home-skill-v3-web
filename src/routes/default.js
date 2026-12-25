@@ -378,9 +378,8 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               // ssendEventUid(req.path, "Security", "Create Account", req.ip, req.body.username, req.headers['user-agent']);
               res
                 .status(201)
-                .send(
-                  req.t('api.verificationSent', { email: req.body.email })
-                );
+                .type('text/plain')
+                .send(req.t('api.verificationSent', { email: req.body.email }));
             }
             // Failed, 500 Internal Service Error
             else {
@@ -615,9 +614,8 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
               );
               return res
                 .status(202)
-                .send(
-                  req.t('api.verificationResent', { email: account.email })
-                );
+                .type('text/plain')
+                .send(req.t('api.verificationResent', { email: account.email }));
             } else {
               logger.log(
                 'error',

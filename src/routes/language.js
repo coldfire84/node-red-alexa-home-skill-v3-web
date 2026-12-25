@@ -26,8 +26,10 @@ router.post('/', defaultLimiter, async (req, res) => {
   if (!code) return res.redirect(303, next);
   const production = req.app.get('env') === 'production';
   res.cookie(COOKIE, code, cookieOptions(production));
-  // Signed out: the next sign in saves this choice on the account
+  // Signed out: the next sign in saves this choice on the account; signed
+  // in, it is saved now and replaces any earlier pending choice
   if (!req.user) res.cookie(PENDING_COOKIE, code, pendingCookieOptions(production));
+  else res.clearCookie(PENDING_COOKIE, pendingCookieOptions(production));
   if (req.user) {
     try {
       await Account.updateOne({ _id: req.user._id }, { $set: { language: code } });

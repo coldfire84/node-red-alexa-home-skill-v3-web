@@ -12,8 +12,6 @@ const COOKIE = 'lang';
 // A choice made while signed out, until the next sign in (browser session)
 const PENDING_COOKIE = 'lang_new';
 const COOKIE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
-// Pages that take ?lang= for one response (the English policies)
-const PAGE_LANGUAGE_PATHS = ['/privacy', '/tos'];
 
 /** One cookie's value from a Cookie header, or undefined. */
 function readCookie(header, name) {
@@ -84,12 +82,7 @@ function applyLanguage(req, res, only) {
   req.t = text.t;
   // A language change comes back to this address, whatever its length (an
   // account linking request, query and all); POSTs come back home
-  const next =
-    req.method !== 'GET'
-      ? '/'
-      : PAGE_LANGUAGE_PATHS.includes(req.path)
-        ? withoutPageLanguage(req.originalUrl)
-        : req.originalUrl;
+  const next = req.method === 'GET' ? req.originalUrl : '/';
   Object.assign(res.locals, {
     locale,
     htmlLang,
@@ -131,6 +124,8 @@ function requestLanguage({ serverPaths = [] } = {}) {
 function pageLanguage(req, res) {
   const code = i18n.supported(req.query.lang);
   if (code) applyLanguage(req, res, code);
+  // A language change from here comes back without ?lang=, so it shows
+  if (req.method === 'GET') res.locals.languageNext = withoutPageLanguage(req.originalUrl);
 }
 
 /**
