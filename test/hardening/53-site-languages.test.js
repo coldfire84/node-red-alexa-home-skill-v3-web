@@ -223,6 +223,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   for (const [platform, domain, redirect, acceptLanguage, chosen] of [
     ['Alexa', 'pitangui.amazon.com', ALEXA_REDIRECT, 'ja-JP,ja;q=0.9', 'de'],
     ['Google', 'oauth-redirect.googleusercontent.com', GOOGLE_REDIRECT, 'fr-FR,fr;q=0.9,en;q=0.5', 'pt-PT'],
+    // The other Alexa regions, and a browser language the site does not have
+    ['Alexa (Europe)', 'layla.amazon.com', 'https://layla.amazon.com/api/skill/link/M2AAAAAAAAAAAA', 'it-IT,it;q=0.9', 'fi'],
+    ['Alexa (Far East)', 'alexa.amazon.co.jp', 'https://alexa.amazon.co.jp/api/skill/link/M2AAAAAAAAAAAA', 'ko-KR,ko;q=0.9', 'ja'],
   ]) {
     await t.test(platform + ' linking: in the app\'s language, a change stays in the flow, through sign-in', async () => {
       const user = await fixtures.createUser();
@@ -238,7 +241,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const browser = request.agent(app);
       const first = await browser.get(start).set('Accept-Language', acceptLanguage);
       assert.equal(first.status, 200);
-      assert.deepEqual(htmlLang(first.text), [i18n.negotiate(acceptLanguage), 'ltr']);
+      assert.deepEqual(htmlLang(first.text), [i18n.resolve({ acceptLanguage }).locale, 'ltr']);
+      assert.equal(first.headers['cache-control'], 'private, no-store');
       // Nothing from other sites, and the page works without JavaScript:
       // the sign-in form and the language menu are plain forms
       assert.ok(loaded(first.text).every(fromThisSite), loaded(first.text).filter((u) => !fromThisSite(u)).join(', '));
