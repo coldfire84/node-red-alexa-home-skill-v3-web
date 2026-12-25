@@ -8,8 +8,13 @@
 			</div>
 			<form class="form-device" id="form-device" novalidate>
 				<div class="modal-body">
-					<!-- Problems an edited device was saved with (device-form.js) -->
-					<div id="deviceFormNotices" class="alert alert-warning" role="note" hidden></div>
+					<!-- The device's issues (device-form.js): what stops a save, then
+					     problems an edited device was saved with; each names its field -->
+					<section id="deviceIssues" class="device-issues mb-3" tabindex="-1" aria-labelledby="deviceIssuesTitle" hidden>
+						<h5 id="deviceIssuesTitle" class="visually-hidden">Issues with this device</h5>
+						<div id="deviceFormErrors" class="alert alert-danger device-issues-group" hidden></div>
+						<div id="deviceFormNotices" class="alert alert-warning device-issues-group" hidden></div>
+					</section>
 					<div class="form-group">
 						<input id="devID" type="hidden">
 						<div class="input-group mb-3">
@@ -19,7 +24,7 @@
 							<input type="text" class="form-control" id="friendlyName" aria-label="Name" aria-describedby="friendlyName-help friendlyName-feedback" required>
 						</div>
 						<div id="friendlyName-feedback" class="text-danger small mb-2" hidden></div>
-						<div id="friendlyName-help" class="form-text mb-3">Letters, numbers and spaces, up to 128 characters. This is what you say to Alexa.</div>
+						<div id="friendlyName-help" class="form-text mb-3">Letters, numbers, spaces and apostrophes, up to 128 characters. This is what you say to Alexa.</div>
 						<div class="input-group mb-3">
 							<div class="input-group-prepend">
 								<span class="input-group-text" id="basic-addon2"><strong>Description</strong></span>

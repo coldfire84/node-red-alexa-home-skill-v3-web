@@ -10,11 +10,11 @@
 ///////////////////////////////////////////////////////////////////////////
 // Usage, inside the running container (it uses the app's .env and
 // database). Back up the users database first (mongodump):
-//   node scripts/repair-devices.js                       dry run: counts only
-//   node scripts/repair-devices.js --account <id>        dry run, one account
-//   node scripts/repair-devices.js --apply --account <id>
-//   node scripts/repair-devices.js --apply --all         all devices
-//   node scripts/repair-devices.js --apply --resume <file>
+//   node scripts/archive/repair-devices.js                       dry run: counts only
+//   node scripts/archive/repair-devices.js --account <id>        dry run, one account
+//   node scripts/archive/repair-devices.js --apply --account <id>
+//   node scripts/archive/repair-devices.js --apply --all         all devices
+//   node scripts/archive/repair-devices.js --apply --resume <file>
 //                                                        continue an
 //                                                        interrupted run
 // Options:
@@ -40,10 +40,10 @@
 // counts only: no names, user names, ids or values.
 'use strict';
 const path = require('path');
-const { parseArgs, UsageError, errorLine } = require('./lib/args');
+const { parseArgs, UsageError, errorLine } = require('../lib/args');
 
 const USAGE =
-  'Usage: node scripts/repair-devices.js [--apply] [--account <id> | --all] [--state <file> | --resume <file>]';
+  'Usage: node scripts/archive/repair-devices.js [--apply] [--account <id> | --all] [--state <file> | --resume <file>]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -74,12 +74,12 @@ function parse(argv) {
 
 async function main(o) {
   require('dotenv').config({
-    path: path.join(__dirname, '..', '.env'),
+    path: path.join(__dirname, '..', '..', '.env'),
     quiet: true,
   });
   const mongoose = require('mongoose');
-  const db = require('../src/loaders/db');
-  const { repairDevicesAsync } = require('../src/services/repair-devices');
+  const db = require('../../src/loaders/db');
+  const { repairDevicesAsync } = require('../../src/services/repair-devices');
   db.connect();
   try {
     await mongoose.connection.asPromise();

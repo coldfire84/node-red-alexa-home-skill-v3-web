@@ -15,47 +15,57 @@
 <% } %>
 
 <div class="alert alert-secondary alert-dismissible fade show" role="alert">
-	You can support the ongoing running of this service via <a href='https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url' target='_blank'>PayPal</a> or <a href='https://github.com/coldfire84' target='_blank'>GitHub Sponsors</a>.
+	You can support the ongoing running of this service via <a class="alert-link" href='https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url' target='_blank'>PayPal</a> or <a class="alert-link" href='https://github.com/coldfire84' target='_blank'>GitHub Sponsors</a>.
 	<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 
 <div class="container main-content">
 	<h1>Devices for User: <%= user.username %></h1>
 	<h3>Total Count: <%= count %></h3>
-	<table class="table table-responsive table-sm table-striped">
+	<div class="table-responsive">
+	<table class="table table-sm table-striped align-middle device-table">
 		<thead>
 			<tr>
 				<th scope="col">Name</th>
-				<th scope="col">Description</th>
+				<th scope="col" class="d-none d-sm-table-cell">Description</th>
 				<th scope="col">Capabilities</th>
 				<th scope="col">Manage</th>
 			</tr>
 		</thead>
 		<tbody>
 			<% devices.forEach(function(device){ %>
+				<% var review = locals.reviews && locals.reviews[device._id]; %>
 				<tr>
-					<th scope="row">
-						<%= device.friendlyName %>
-						<% ((locals.notices && locals.notices[device._id]) || []).forEach(function(notice){ %>
-							<small class="d-block fw-normal text-muted device-notice"><%= notice.message %><% if (notice.hint) { %> <%= notice.hint %><% } %></small>
-						<% }); %>
+					<th scope="row" class="device-name">
+						<span class="device-name-text"><%= device.friendlyName %></span>
+						<% if (review) { %>
+							<%# A device saved before the checks: one chip, the problems are in the Edit form %>
+							<button type="button" class="badge rounded-pill device-review" data-review="<%= device._id %>" aria-label="Needs review: <%= device.friendlyName %>, <%= review.count %> <%= review.count === 1 ? 'issue' : 'issues' %>" title="<%= review.count %> <%= review.count === 1 ? 'issue' : 'issues' %>: <%= review.fields.join(', ') %>">Needs review</button>
+						<% } %>
+						<%# Phones: the description under the name, in place of its column %>
+						<small class="d-block d-sm-none fw-normal text-muted"><%= device.description %></small>
 					</th>
-					<td><%= device.description %></td>
-					<td>
+					<td class="d-none d-sm-table-cell"><%= device.description %></td>
+					<td class="device-caps">
+						<div class="device-caps-grid">
 						<% device.capabilities.forEach(function(action){ %>
-							<img class="action" src="/static/images/<%= action %>.png" title="<%= action %>">
+							<img class="action" src="/static/images/<%= action %>.png" alt="<%= action %>" title="<%= action %>">
 						<% }); %>
+						</div>
 					</td>
-					<td>
-						<button type="button" class="btn btn-secondary" onclick="edit('<%= device._id %>')">Edit</button>
-						<button type="button" class="btn btn-danger" onclick="deleteDevice('<%= device._id%>')">Delete</button>
+					<td class="device-manage">
+						<div class="d-flex flex-nowrap gap-1">
+							<button type="button" class="btn btn-sm btn-secondary" onclick="deviceModalOpener = this; edit('<%= device._id %>')" aria-label="Edit <%= device.friendlyName %>">Edit</button>
+							<button type="button" class="btn btn-sm btn-danger" onclick="deleteDevice('<%= device._id%>')" aria-label="Delete <%= device.friendlyName %>">Delete</button>
+						</div>
 					</td>
 				</tr>
 			<% }); %>
 		</tbody>
 	</table>
+	</div>
 	<div style="padding-top: 10px;">
-		<button type="button" class="btn btn-secondary" onclick="addDevice();">Add Device</button>
+		<button type="button" class="btn btn-secondary" onclick="deviceModalOpener = this; addDevice();">Add Device</button>
 	</div>
 	<br />
 	<p>Google Home will automatically update with new devices, or changes to existing devices.</p>
@@ -70,6 +80,22 @@
 
 $(document).ready(function () {
 	$('[data-toggle="tooltip"]').tooltip();
+});
+
+// Closing the device form returns focus to the button that opened it
+var deviceModalOpener = null;
+$('#newDeviceModal').on('show.bs.modal', function () {
+	// The chip sets it on click (a click does not focus a button in every browser)
+	if (!deviceModalOpener) deviceModalOpener = document.activeElement;
+}).on('hidden.bs.modal', function () {
+	if (deviceModalOpener && document.body.contains(deviceModalOpener)) deviceModalOpener.focus();
+	deviceModalOpener = null;
+});
+
+// "Needs review": open the device's Edit form at its list of issues
+$(document).on('click', '.device-review', function () {
+	deviceModalOpener = this;
+	edit($(this).attr('data-review'), { review: true });
 });
 
 // The rules the server applies, checked as the form changes (device-form.js)
@@ -809,7 +835,13 @@ function clearDevice() {
 	deviceForm.reset();
 }
 
-function edit(id) {
+function edit(id, options) {
+	// Before the dialog is shown, so the handler is in place when it is
+	if (options && options.review) {
+		$("#newDeviceModal").one('shown.bs.modal', function () {
+			$('#deviceIssues').trigger('focus');
+		});
+	}
 	// Flush Modal
 	clearDevice();
 	// Show modal, with Interfaces/ Capability options
@@ -921,10 +953,12 @@ function edit(id) {
 		}
 		// Thermostat or Temperature Sensor
 		if (thermostat || temperature) {
+			// The scale is shown even when none is stored, so a device saved
+			// without one can be given one
+			$('#validRangeScaleOptions').show();
+			$('#Celsius').removeAttr("disabled");
+			$('#Farenheit').removeAttr("disabled");
 			if (device.attributes.hasOwnProperty('temperatureScale')) {
-				$('#validRangeScaleOptions').show();
-				$('#Celsius').removeAttr("disabled");
-				$('#Farenheit').removeAttr("disabled");
 				//$("#Celsius").prop('required',true);
 				//$("#Farenheit").prop('required',true);
 				if (device.attributes.temperatureScale == 'CELSIUS') {$("#Celsius").prop('checked', true)}

@@ -18,7 +18,8 @@
 // - "Alexa.Discovery objects" (developer.amazon.com/en-US/docs/alexa/
 //   device-apis/alexa-discovery-objects.html): friendlyName "alphanumeric
 //   characters and spaces. Don't include special characters or
-//   punctuation"; the cookie "can't exceed 5000 bytes".
+//   punctuation", with one exception here: apostrophes (see
+//   NAME_CHARACTERS); the cookie "can't exceed 5000 bytes".
 // - "Alexa.Discovery" (developer.amazon.com/en-US/docs/alexa/device-apis/
 //   alexa-discovery.html): at most 300 endpoints per customer.
 // - "Alexa.ThermostatController" (developer.amazon.com/en-US/docs/alexa/
@@ -106,8 +107,21 @@ const ALEXA_THERMOSTAT_MODES = [
 const TEMPERATURE_SCALES = ['CELSIUS', 'FAHRENHEIT'];
 const KELVIN_MIN = 1000;
 const KELVIN_MAX = 10000;
-// Letters and numbers in any script, and spaces
-const NAME_CHARACTERS = /^[\p{L}\p{M}\p{N} ]+$/u;
+// Letters and numbers in any script, spaces and apostrophes.
+//
+// Amazon's "Alexa.Discovery objects" page says of friendlyName: "Up to 256
+// alphanumeric characters and spaces. Don't include special characters or
+// punctuation." Apostrophes are the one exception allowed here, by
+// decision: possessive names ("Kid's Room") have been saved and used
+// with Alexa through this service for years, people rely on them, and
+// Amazon's message schema (which sets the 128-character limit above) does
+// not restrict the characters. Both the typewriter apostrophe (U+0027) and
+// the typographic one (U+2019, which phones type) are allowed. Every other
+// punctuation mark is still refused for a new or renamed device. Google's
+// SYNC intent page (developers.home.google.com/cloud-to-cloud/intents/sync)
+// sets no character rules for name.name, only that names over 60 Unicode
+// code points are truncated. Names are sent to Alexa and Google as stored.
+const NAME_CHARACTERS = /^[\p{L}\p{M}\p{N} '\u2019]+$/u;
 
 const length = (value) => [...value].length;
 // Bytes of a string in UTF-8 (what Amazon's cookie limit counts)
@@ -198,7 +212,7 @@ function problems(device) {
       add(
         'friendlyName',
         'friendlyName.characters',
-        'Alexa names can only contain letters, numbers and spaces.'
+        'Alexa names can only contain letters, numbers, spaces and apostrophes.'
       );
   }
   if (!isText(d.description)) {
@@ -318,6 +332,20 @@ function problems(device) {
   return out;
 }
 
+// Each problem's field as the portal's device form names it
+const FIELD_LABELS = {
+  friendlyName: 'Name',
+  description: 'Description',
+  displayCategories: 'Device type',
+  capabilities: 'Interfaces',
+  reportState: 'State reporting',
+  temperatureScale: 'Temperature scale',
+  thermostatModes: 'Thermostat modes',
+  temperatureRange: 'Temperature range',
+  colorTemperatureRange: 'Colour temperature range',
+  cookie: 'Cookie',
+};
+
 // The stored values each problem's field depends on
 const FIELD_VALUES = {
   friendlyName: (d) => d.friendlyName,
@@ -401,7 +429,7 @@ function hasUnsafeFieldNames(value) {
 // Problems not listed here are shown with their message only.
 const HINTS = {
   'friendlyName.characters':
-    'The device still works. If Alexa has trouble with it, rename it; after a rename, use the new name with Alexa and update any routines.',
+    'If Alexa has trouble with it, rename it, then use the new name with Alexa and update any routines.',
   'thermostatModes.heatOrCool':
     'Until then Alexa is told this thermostat has Heat.',
   'temperatureScale.required': 'Until then Alexa and Google are told Celsius.',
@@ -508,4 +536,5 @@ module.exports = {
   DESCRIPTION_MAX,
   hasUnsafeFieldNames,
   hint,
+  FIELD_LABELS,
 };

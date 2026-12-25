@@ -22,12 +22,19 @@ module.exports = async (t, { app }) => {
     assert.equal(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
   });
 
-  await t.test('jQuery and the dark-mode widget are served from this site', async () => {
+  await t.test('jQuery is served from this site; the page follows the device\'s light or dark setting, with no dark-mode widget', async () => {
     const page = await request(app).get('/login');
     assert.ok(page.text.includes('/static/vendor/jquery/jquery.min.js'));
-    assert.ok(page.text.includes('/static/vendor/darkmode-js/darkmode-js.min.js'));
     assert.ok(!page.text.includes('ajax.googleapis.com'));
     assert.equal((await request(app).get('/static/vendor/jquery/jquery.min.js')).status, 200);
-    assert.equal((await request(app).get('/static/vendor/darkmode-js/darkmode-js.min.js')).status, 200);
+    // Bootstrap 5.3 colour modes, set in the head before the styles load
+    const head = page.text.slice(0, page.text.indexOf('</head>'));
+    assert.ok(head.indexOf('prefers-color-scheme: dark') > -1 && head.indexOf('prefers-color-scheme: dark') < head.indexOf('bootstrap.min.css'));
+    assert.match(head, /data-bs-theme/);
+    assert.match(head, /<meta name="color-scheme" content="light dark">/);
+    assert.match(page.text, /bootstrap@5\.3\.9\/dist\/css\/bootstrap\.min\.css" rel="stylesheet" integrity="sha384-[A-Za-z0-9+\/=]{64}"/);
+    assert.match(page.text, /bootstrap@5\.3\.9\/dist\/js\/bootstrap\.bundle\.min\.js" integrity="sha384-[A-Za-z0-9+\/=]{64}"/);
+    assert.doesNotMatch(page.text, /darkmode|Darkmode|bootstrap@5\.2/);
+    assert.equal((await request(app).get('/static/vendor/darkmode-js/darkmode-js.min.js')).status, 404);
   });
 };

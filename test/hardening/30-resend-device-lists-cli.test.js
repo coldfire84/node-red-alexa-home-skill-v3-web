@@ -1,5 +1,5 @@
 'use strict';
-// scripts/resend-device-lists.js run as an operator runs it: arguments are
+// scripts/archive/resend-device-lists.js run as an operator runs it: arguments are
 // checked before anything else happens, an applying run needs an explicit
 // scope, and files it did not create are never changed or removed.
 const assert = require('assert/strict');
@@ -8,7 +8,7 @@ const path = require('path');
 const { tempDir, scriptDatabase, runScript, bytesOf } = require('../script-cli');
 
 module.exports = async (t, { SRC }) => {
-  const SCRIPT = 'resend-device-lists.js';
+  const SCRIPT = 'archive/resend-device-lists.js';
   const ID = '5f0c2a9e8b1d4c3a2e1f0a9b';
   const cwd = tempDir('resend-cli-');
   const connects = (r) => /Connecting to MongoDB/.test(r.stdout + r.stderr);
@@ -28,6 +28,11 @@ module.exports = async (t, { SRC }) => {
         [['--account', ID + '0'], /--account takes an account id/],
         [['--account', ID, '--all'], /choose either --account or --all/],
         [['--resume', 'progress.json'], /--resume continues an --apply run/],
+        [['--apply', '--all', '--state'], /--state needs a value/],
+        [['--apply', '--all', '--state', 'a.json', '--resume', 'b.json'], /choose either --state \(a new run\) or --resume/],
+        [['--apply', '--account', ID, '--state', 'a.json'], /--state names the progress file of --apply --all/],
+        [['--all', '--state', 'a.json'], /--state names the progress file of --apply --all/],
+        [['--apply', '--all', '--state', 'a.json', '--state', 'b.json'], /--state is given more than once/],
         [['--apply'], /needs --account <id> \(one account\) or --all/],
         [['--apply', '--days', '7'], /needs --account/],
         [['--days', '0'], /--days takes a whole number/],
@@ -76,6 +81,25 @@ module.exports = async (t, { SRC }) => {
         const one = await runScript(SCRIPT, ['--apply', '--account', accountId], opts);
         assert.equal(one.status, 0, one.stderr);
         assert.deepEqual(progressFiles(), []);
+      });
+
+      await t.test('--state names the progress file of --apply --all, which must not exist yet', async () => {
+        const named = path.join(cwd, 'resend-run.json');
+        const r = await runScript(SCRIPT, ['--apply', '--all', '--state', 'resend-run.json'], opts);
+        assert.equal(r.status, 0, r.stderr);
+        assert.ok(r.stdout.includes('Progress file: ' + named + ' '), r.stdout);
+        assert.match(r.stdout, /Finished: 1 accounts done/);
+        assert.equal(fs.existsSync(named), false, 'removed when the run finishes');
+        assert.deepEqual(progressFiles(), [], 'no file of the default name either');
+        // An existing file is refused and left as it is
+        const text = 'MONGO_PASSWORD=keep-me\n';
+        fs.writeFileSync(named, text);
+        const taken = await runScript(SCRIPT, ['--apply', '--all', '--state', named], opts);
+        assert.equal(taken.status, 1);
+        assert.match(taken.stderr, /already exists/);
+        assert.ok(!taken.stderr.includes('keep-me'));
+        assert.equal(fs.readFileSync(named, 'utf8'), text);
+        fs.rmSync(named);
       });
 
       await t.test('a file it did not create is never changed or removed, in any mode', async () => {

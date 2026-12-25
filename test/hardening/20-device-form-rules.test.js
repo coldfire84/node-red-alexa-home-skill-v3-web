@@ -134,7 +134,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
       const fresh = server.check(
         Object.assign({}, valid, {
-          friendlyName: "Kid's Room",
+          friendlyName: 'Room #1',
           attributes: { thermostatModes: ['AUTO'] },
         })
       );
@@ -146,7 +146,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.deepEqual(fresh.notices, []);
 
       const legacy = Object.assign({}, valid, {
-        friendlyName: "Kid's Room",
+        friendlyName: 'Room #1',
         attributes: { thermostatModes: ['AUTO'] },
       });
       const edited = server.check(
@@ -166,7 +166,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(name.hint, /routines/);
 
       const renamed = server.check(
-        Object.assign({}, legacy, { friendlyName: "Bob's Room" }),
+        Object.assign({}, legacy, { friendlyName: 'Room #2' }),
         legacy
       );
       assert.deepEqual(
@@ -185,7 +185,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       );
       const fixedUp = server.check(
         Object.assign({}, legacy, {
-          friendlyName: 'Kids Room',
+          friendlyName: "Kid's Room",
           attributes: valid.attributes,
         }),
         legacy
@@ -229,6 +229,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     async () => {
       const user = await fixtures.createUser();
       const agent = await fixtures.login(app, user);
+      await fixtures.createDevice(user, { friendlyName: 'Lamp #1' });
       await fixtures.createDevice(user, { friendlyName: "Kid's Lamp" });
       await fixtures.createDevice(user, { friendlyName: 'Hall Lamp' });
       const page = await agent.get('/devices');
@@ -241,9 +242,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         page.text,
         /<script src="\/static\/js\/device-form.js"><\/script>/
       );
-      const notices = page.text.match(/class="[^"]*device-notice[^"]*"/g) || [];
-      assert.equal(notices.length, 1, 'one device has a notice');
-      assert.match(page.text, /If Alexa has trouble with it, rename it/);
+      const chips = page.text.match(/class="[^"]*device-review[^"]*"/g) || [];
+      assert.equal(chips.length, 1, 'one device is marked for review');
+      assert.match(page.text, /aria-label="Needs review: Lamp #1, 1 issue"/);
       const script = await request(app).get('/static/js/device-form.js');
       assert.equal(script.status, 200);
     }

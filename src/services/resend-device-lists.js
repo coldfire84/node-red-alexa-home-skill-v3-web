@@ -3,7 +3,8 @@
 // One-off: send each recently active account's full device list to Alexa
 // (AddOrUpdateReport) and Google (Request Sync), so devices changed before
 // change notifications existed reach both assistants without a rediscovery.
-// Run by scripts/resend-device-lists.js; see there for usage.
+// Run by scripts/archive/resend-device-lists.js (see there for usage),
+// and its account selection and counts by services/admin-resend.js.
 //
 // "Active in the last N days" is any of these, all fields that exist:
 // - an access token issued to Alexa or Google for the account (oauth
@@ -129,14 +130,12 @@ function checkState(s) {
     !(s.needsWebApp === undefined || isCount(s.needsWebApp))
   )
     bad('counts');
-  if (
-    !(
-      s.outstanding === undefined ||
-      (Array.isArray(s.outstanding) &&
-        s.outstanding.length <= MAX_ACCOUNTS &&
-        s.outstanding.every((id) => ID.test(id)))
-    )
-  )
+  if (!(
+    s.outstanding === undefined ||
+    (Array.isArray(s.outstanding) &&
+      s.outstanding.length <= MAX_ACCOUNTS &&
+      s.outstanding.every((id) => ID.test(id)))
+  ))
     bad('outstanding');
   if (
     !Array.isArray(s.failed) ||
@@ -431,7 +430,7 @@ async function resendDeviceListsAsync(options = {}) {
   try {
     // Failures first: each one sent again replaces itself at most, so the
     // failures owed never grow here
-    for (; retryAt < retry.length; ) {
+    for (; retryAt < retry.length;) {
       await sendAsync(retry[retryAt].id, retry[retryAt]);
       retryAt += 1;
       if (++sinceCheckpoint >= CHECKPOINT_EVERY) {
@@ -439,7 +438,7 @@ async function resendDeviceListsAsync(options = {}) {
         sinceCheckpoint = 0;
       }
     }
-    for (; outstandingAt < retryOutstanding.length; ) {
+    for (; outstandingAt < retryOutstanding.length;) {
       stopAtLimit();
       await sendAsync(retryOutstanding[outstandingAt], {
         alexa: true,
@@ -451,7 +450,7 @@ async function resendDeviceListsAsync(options = {}) {
         sinceCheckpoint = 0;
       }
     }
-    for (; state.next < state.ids.length; ) {
+    for (; state.next < state.ids.length;) {
       stopAtLimit();
       await sendAsync(state.ids[state.next], { alexa: true, google: true });
       state.next += 1;
@@ -514,6 +513,8 @@ const progressLine = (s) =>
 module.exports = {
   resendDeviceListsAsync,
   activeAccountIdsAsync,
+  planAccountAsync,
+  alexaConfigured,
   MAX_FAILED,
   STATE,
 };

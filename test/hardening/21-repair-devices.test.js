@@ -1,5 +1,5 @@
 'use strict';
-// The one-off repair (scripts/repair-devices.js) fixes the problems that
+// The one-off repair (scripts/archive/repair-devices.js) fixes the problems that
 // can be fixed without changing how anyone addresses a device, writes
 // each device once and only over the values it read, never renames, can be
 // run again safely, and prints counts only.
@@ -227,7 +227,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     missingK: await make(gb, 'Bulb E', bulb(undefined)),
     punctuated: await make(
       gb,
-      "Kid's Heater",
+      'Heater #2',
       thermostat({ temperatureScale: 'CELSIUS' })
     ),
     fine: await make(gb, 'Heating L', thermostat(ok)),
@@ -440,7 +440,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       const punctuated = await stored('punctuated');
       assert.equal(
         punctuated.friendlyName,
-        "Kid's Heater",
+        'Heater #2',
         'names are never changed'
       );
       assert.deepEqual(codes(punctuated), ['friendlyName.characters']);

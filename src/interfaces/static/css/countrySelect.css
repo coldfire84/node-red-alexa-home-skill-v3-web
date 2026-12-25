@@ -64,7 +64,7 @@
   margin: 0 0 0 -1px;
   -webkit-box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
   box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
-  background-color: white;
+  background-color: var(--bs-body-bg, white);
   border: 1px solid #ccc;
   white-space: nowrap;
   max-height: 200px;
