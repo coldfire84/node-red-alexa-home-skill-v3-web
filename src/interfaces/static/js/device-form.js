@@ -190,7 +190,7 @@
       return f ? form.find(f.inputs).filter(':visible:enabled').first() : $();
     }
 
-    function list(box, heading, lead, items, withHints) {
+    function list(box, heading, lead, items, withHints, help) {
       box.empty();
       if (items.length === 0) {
         box.attr('hidden', true);
@@ -213,6 +213,17 @@
           .text(': ' + i.message + (withHints && i.hint ? ' ' + i.hint : ''))
           .appendTo(li);
       });
+      // The help article on these issues (one issue: its own section)
+      if (help) {
+        var fields = items.map(function (i) { return i.field; }).filter(function (f, n, all) { return all.indexOf(f) === n; });
+        $('<p class="device-issues-help mb-0 mt-1">')
+          .append(
+            $('<a target="_blank" rel="noopener">')
+              .attr('href', '/help/devices/needs-review' + (fields.length === 1 ? '#' + fields[0] : ''))
+              .text(help)
+          )
+          .appendTo(box);
+      }
       box.removeAttr('hidden');
     }
 
@@ -278,7 +289,8 @@
           'This device was saved before these checks were added. You can save other changes now and fix these when you are ready.'
         ),
         view.review,
-        true
+        true,
+        say('client.reviewHelp', null, 'What each issue means')
       );
       var panel = $('#deviceIssues');
       if (view.blocking.length + view.review.length > 0)
