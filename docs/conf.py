@@ -1,6 +1,7 @@
 project = 'Node-RED Smart Home Control'
 html_logo = '_static/logo.png'
 master_doc = 'index'
+html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
 templates_path = ['_templates']
 html_theme_options = {
