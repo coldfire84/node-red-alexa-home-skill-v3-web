@@ -1,6 +1,7 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// The superuser's resend of device lists (Manage, Resend device lists):
+// The superuser's resend of device lists (Manage, Sync devices to Alexa and
+// Google):
 // each recently active account's full device list to Alexa
 // (AddOrUpdateReport) and Google (Request Sync), run inside the web app.
 //

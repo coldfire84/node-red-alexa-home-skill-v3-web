@@ -1,4 +1,5 @@
-/* The superuser's resend of device lists (/admin/resend): counts only. */
+/* Sync devices to Alexa and Google (/admin/resend), the superuser's resend
+   of device lists: counts only. */
 (function () {
   'use strict';
   var root = document.getElementById('admin-resend');
@@ -6,6 +7,8 @@
   var status = JSON.parse(root.getAttribute('data-status'));
   var poll = null;
   var busy = false;
+  // The button whose action is in progress, and what it says meanwhile
+  var pending = null;
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -143,14 +146,44 @@
       Boolean(run) && (run.state === 'interrupted' || run.state === 'stopped')
     );
     document.querySelectorAll('#admin-resend button').forEach(function (b) {
+      // Labels the script does not set are restored after an action
+      if (
+        !b.hasAttribute('data-label') &&
+        b.id !== 'resend-start' &&
+        b.id !== 'resend-retry'
+      )
+        b.setAttribute('data-label', b.textContent);
+      if (busy && pending && pending.button === b) busyLabel(b, pending.label);
+      else if (b.hasAttribute('data-label'))
+        b.textContent = b.getAttribute('data-label');
       if (busy) b.disabled = true;
       else if (b.id !== 'resend-start') b.disabled = false;
     });
+    root.setAttribute('aria-busy', busy ? 'true' : 'false');
     if (running && !poll) poll = setInterval(refresh, 2000);
     if (!running && poll) {
       clearInterval(poll);
       poll = null;
     }
+  }
+  // A spinner and a short text in place of the button's label
+  function busyLabel(b, text) {
+    b.textContent = '';
+    var spin = document.createElement('span');
+    spin.className = 'spinner-border spinner-border-sm me-2';
+    spin.setAttribute('aria-hidden', 'true');
+    b.appendChild(spin);
+    b.appendChild(document.createTextNode(text));
+  }
+  // What went wrong, in plain words, from the answer's status
+  function problem(code) {
+    if (code === 401 || code === 403)
+      return 'you are not logged in as an administrator any more; log in again';
+    if (code === 429)
+      return 'too many requests from this address; wait a while and try again';
+    if (code >= 500)
+      return 'the server had a problem (error ' + code + '); see the app log';
+    return 'the request was refused (error ' + code + ')';
   }
   function request(method, url, body) {
     return fetch(url, {
@@ -158,31 +191,48 @@
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
-    }).then(function (r) {
-      return r.json().then(
-        function (data) {
-          if (!r.ok) throw new Error(data.error || 'failed');
-          return data.status;
-        },
-        function () {
-          throw new Error('failed (' + r.status + ')');
-        }
-      );
-    });
+    }).then(
+      function (r) {
+        // A session that has ended is sent to the login page
+        if (r.redirected && /\/login/.test(r.url))
+          throw new Error('your session has ended; log in again');
+        return r.json().then(
+          function (data) {
+            if (!r.ok) throw new Error(data.error || problem(r.status));
+            return data.status;
+          },
+          function () {
+            throw new Error(problem(r.status));
+          }
+        );
+      },
+      function () {
+        throw new Error(
+          'the server could not be reached; check the connection and try again'
+        );
+      }
+    );
   }
-  function act(url, body) {
+  // An action: the button shows it is working at once, and a failure is
+  // said plainly
+  function act(url, body, button, busyText, failText) {
     busy = true;
+    pending = { button: button, label: busyText };
     message('');
+    $('resend-live').textContent = busyText;
     render();
     return request('POST', url, body)
       .then(function (next) {
         status = next;
+        $('resend-live').textContent = 'Done.';
       })
       .catch(function (e) {
-        message(e.message);
+        $('resend-live').textContent = '';
+        message(failText + ': ' + e.message + '.');
       })
       .then(function () {
         busy = false;
+        pending = null;
         render();
       });
   }
@@ -199,13 +249,26 @@
     var b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-dry-run'))
-      act('/admin/resend/dry-run', { kind: b.getAttribute('data-dry-run') });
+      act(
+        '/admin/resend/dry-run',
+        { kind: b.getAttribute('data-dry-run') },
+        b,
+        'Counting…',
+        'The count failed'
+      );
     else if (b.id === 'resend-start')
-      act('/admin/resend/start', {
-        previewId: status.preview.id,
-        toSend: status.preview.figures.toSend,
-      });
-    else if (b.id === 'resend-resume') act('/admin/resend/resume', {});
+      act(
+        '/admin/resend/start',
+        {
+          previewId: status.preview.id,
+          toSend: status.preview.figures.toSend,
+        },
+        b,
+        'Starting…',
+        'Sending did not start'
+      );
+    else if (b.id === 'resend-resume')
+      act('/admin/resend/resume', {}, b, 'Resuming…', 'Resume failed');
   });
   render();
 })();
