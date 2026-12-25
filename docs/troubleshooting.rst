@@ -29,7 +29,7 @@ Check Your Devices
 ##################
 Open **My Devices** from the **Account** menu. A device with a **Needs review** chip was saved before the current checks were introduced: click the chip to see its issues in the device's form. A device with no usable name is not sent to Alexa until it is fixed.
 
-Once your account is linked, the service tells your linked assistants about devices you add, change or delete, normally within a few seconds. Only the devices and interfaces each assistant supports appear in its app. If a device is missing or out of date in the Alexa app, edit it in My Devices and save it again.
+Once your account is linked, the service tells your linked assistants about devices you add, change or delete, normally within a few seconds. Only the devices and interfaces each assistant supports appear in its app. Linking or relinking the Alexa skill also sends Alexa your devices. If a device is still missing or out of date in the Alexa app, check My Devices for a **Needs review** chip, correct any issues, then edit the device and save it again to request an update.
 
 Check Local MQTT Service
 ########################

@@ -34,7 +34,7 @@ Log in, then open **My Devices** from the **Account** menu at the top of the pag
 * **Google Home 2FA** (optional): ask for a PIN before Google runs a command on the device.
 * **State Reporting**: turn on **Report State** if you will send state updates from Node-RED, see :ref:`State Reporting <capabilities-state>`.
 
-Once your Amazon and/ or Google account is linked, the service tells your linked assistants about devices you add, change or delete, normally within a few seconds. Only the devices and interfaces each assistant supports appear in its app. If a device does not appear in the Alexa app, edit it in My Devices and save it again.
+Once your Amazon and/ or Google account is linked, the service tells your linked assistants about devices you add, change or delete, usually within a few seconds. Only the devices and interfaces each assistant supports appear in its app. If a device does not appear in the Alexa app, check My Devices for a **Needs review** chip, correct any issues, then edit the device and save it again.
 
 A device saved before the current checks were introduced may show a **Needs review** chip in the device list. Click it to open the device's form at its list of issues. Most such devices keep working, but some issues (such as a name Alexa cannot accept) keep the device out of Alexa until you correct them.
 
@@ -59,6 +59,8 @@ To link your Amazon account:
 2. Open **More**, then **Skills & Games**.
 3. Search for "Node-RED Smart Home Control" and open the skill.
 4. Tap **Enable to Use** and sign in with your Node-RED Smart Home Control username and password.
+
+When you link or relink the skill, the service sends Alexa your devices (up to 300) automatically, usually within a few seconds. You do not need to ask Alexa to discover devices.
 
 Link your Google Account
 ************************
