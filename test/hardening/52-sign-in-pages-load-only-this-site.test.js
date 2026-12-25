@@ -8,15 +8,30 @@ const request = require('supertest');
 
 const ALEXA_REDIRECT = 'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAAA';
 
-// The URLs of what the page loads: scripts, stylesheets, images and frames
+// The URLs of what the page loads: scripts, stylesheets, images, frames,
+// media and objects (src, href on link, srcset, data, poster), and CSS
+// url() and @import in style blocks and attributes. Either quote.
 function loaded(html) {
   const out = [];
-  for (const m of html.matchAll(/<(script|link|img|iframe)\b[^>]*?\s(src|href)="([^"]*)"/gi)) {
-    out.push(m[3]);
+  const tags = /<(script|link|img|iframe|frame|source|video|audio|track|embed|object|image|use|input)\b([^>]*)>/gi;
+  for (const [, tag, attrs] of html.matchAll(tags)) {
+    for (const m of attrs.matchAll(/\s(src|href|xlink:href|data|poster|srcset)\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
+      const name = m[1].toLowerCase();
+      if (name === 'href' && !/^(link|use|image)$/i.test(tag)) continue;
+      const value = m[3] !== undefined ? m[3] : m[4];
+      if (name === 'srcset') out.push(...value.split(',').map((s) => s.trim().split(/\s+/)[0]).filter(Boolean));
+      else out.push(value);
+    }
+  }
+  const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])
+    .concat([...html.matchAll(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi)].map((m) => m[2] || m[3] || ''));
+  for (const block of css) {
+    for (const m of block.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(['"])([^'"]+)\3/gi)) out.push(m[2] || m[4]);
   }
   return out;
 }
-const fromThisSite = (url) => url.startsWith('/') && !url.startsWith('//');
+const fromThisSite = (url) =>
+  (url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\')) || url.startsWith('data:') || url.startsWith('#');
 
 module.exports = async (t, { app, fixtures }) => {
   const application = await fixtures.createApplication('pitangui.amazon.com');
@@ -42,6 +57,32 @@ module.exports = async (t, { app, fixtures }) => {
     const bootstrap = loaded(res.text).filter((u) => /bootstrap/.test(u));
     assert.equal(bootstrap.length, 2);
     assert.ok(bootstrap.every(fromThisSite), bootstrap.join(', '));
+  });
+
+  await t.test('sign-in, registration, password and linking pages load nothing from other sites', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const pages = [
+      [request(app), '/login'], [request(app), '/new-user'], [request(app), '/lost-password'],
+      [request(app), '/verify-resend'], [request(app), '/verify'], [request(app), '/change-password'],
+      [request(app), linking], [agent, linking], [agent, '/change-password'], [agent, '/my-account'],
+    ];
+    for (const [who, url] of pages) {
+      const res = await who.get(url);
+      assert.equal(res.status, 200, url);
+      const urls = loaded(res.text);
+      assert.ok(urls.length > 3, url + ': found what it loads');
+      assert.deepEqual(urls.filter((u) => !fromThisSite(u)), [], url);
+    }
+  });
+  await t.test('the resource scan finds the usual ways of loading from elsewhere', () => {
+    const found = loaded(
+      "<img srcset='https://a.example/x.png 1x, /y.png 2x'><link rel=stylesheet href='https://b.example/s.css'>" +
+      '<style>@import "https://c.example/i.css"; body{background:url(https://d.example/b.png)}</style>' +
+      '<div style="background-image:url(\'https://e.example/e.png\')"></div><object data="https://f.example/o"></object>' +
+      '<a href="https://not-loaded.example/">link</a>'
+    );
+    assert.deepEqual(found.filter((u) => !fromThisSite(u)).sort(), ['https://a.example/x.png', 'https://b.example/s.css', 'https://c.example/i.css', 'https://d.example/b.png', 'https://e.example/e.png', 'https://f.example/o']);
   });
 };
 module.exports.loaded = loaded;

@@ -9,9 +9,11 @@ const i18n = require('./i18n');
 
 // The language picked in the language menu, kept in this browser
 const COOKIE = 'lang';
+// A choice made while signed out, until the next sign in (browser session)
+const PENDING_COOKIE = 'lang_new';
 const COOKIE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
-// Longer addresses are not offered back after a language change
-const MAX_NEXT_LENGTH = 2000;
+// Pages that take ?lang= for one response (the English policies)
+const PAGE_LANGUAGE_PATHS = ['/privacy', '/tos'];
 
 /** One cookie's value from a Cookie header, or undefined. */
 function readCookie(header, name) {
@@ -27,6 +29,13 @@ function readCookie(header, name) {
     }
   }
   return undefined;
+}
+
+/** The pending choice's cookie: this browser session only. */
+function pendingCookieOptions(production) {
+  const options = cookieOptions(production);
+  delete options.maxAge;
+  return options;
 }
 
 /** The cookie's options: kept for a year, sent to this site only. */
@@ -73,10 +82,14 @@ function applyLanguage(req, res, only) {
   const htmlLang = locale === i18n.PSEUDO ? i18n.FALLBACK : locale;
   req.language = { locale, source, chosen: i18n.supported(chosen) };
   req.t = text.t;
+  // A language change comes back to this address, whatever its length (an
+  // account linking request, query and all); POSTs come back home
   const next =
-    req.method === 'GET' && req.originalUrl.length <= MAX_NEXT_LENGTH
-      ? withoutPageLanguage(req.originalUrl)
-      : '/';
+    req.method !== 'GET'
+      ? '/'
+      : PAGE_LANGUAGE_PATHS.includes(req.path)
+        ? withoutPageLanguage(req.originalUrl)
+        : req.originalUrl;
   Object.assign(res.locals, {
     locale,
     htmlLang,
@@ -91,7 +104,9 @@ function applyLanguage(req, res, only) {
   });
   if (!res.headersSent) {
     res.setHeader('Content-Language', htmlLang);
+    // The page also depends on the lang cookie (and the session)
     res.vary('Accept-Language');
+    res.vary('Cookie');
   }
   return req.language;
 }
@@ -123,28 +138,18 @@ function pageLanguage(req, res) {
  * header included, is English, so its lang attribute is right.
  */
 function englishOnly() {
-  const text = i18n.translator(i18n.FALLBACK);
   return function (req, res, next) {
-    req.t = text.t;
-    Object.assign(res.locals, {
-      locale: i18n.FALLBACK,
-      htmlLang: i18n.FALLBACK,
-      dir: text.dir,
-      t: text.t,
-      tHtml: text.tHtml,
-      formatNumber: text.formatNumber,
-      formatDate: text.formatDate,
-      clientText: () => i18n.clientMessages(i18n.FALLBACK),
-    });
-    if (!res.headersSent) res.setHeader('Content-Language', i18n.FALLBACK);
+    applyLanguage(req, res, i18n.FALLBACK);
     next();
   };
 }
 
 module.exports = {
   COOKIE,
+  PENDING_COOKIE,
   readCookie,
   cookieOptions,
+  pendingCookieOptions,
   applyLanguage,
   requestLanguage,
   pageLanguage,

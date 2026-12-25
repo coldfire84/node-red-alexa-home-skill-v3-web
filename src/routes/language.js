@@ -10,15 +10,24 @@ const router = express.Router();
 const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('../services/i18n');
-const { COOKIE, cookieOptions } = require('../services/request-language');
+const {
+  COOKIE,
+  PENDING_COOKIE,
+  cookieOptions,
+  pendingCookieOptions,
+} = require('../services/request-language');
 const { isLocalPath } = require('../services/web-utils');
 const { defaultLimiter } = require('../loaders/limiter');
 
 router.post('/', defaultLimiter, async (req, res) => {
-  const next = isLocalPath(req.body.next) ? req.body.next : '/';
-  const code = i18n.supported(req.body.lang);
+  const body = req.body || {};
+  const next = isLocalPath(body.next) ? body.next : '/';
+  const code = i18n.supported(body.lang);
   if (!code) return res.redirect(303, next);
-  res.cookie(COOKIE, code, cookieOptions(req.app.get('env') === 'production'));
+  const production = req.app.get('env') === 'production';
+  res.cookie(COOKIE, code, cookieOptions(production));
+  // Signed out: the next sign in saves this choice on the account
+  if (!req.user) res.cookie(PENDING_COOKIE, code, pendingCookieOptions(production));
   if (req.user) {
     try {
       await Account.updateOne({ _id: req.user._id }, { $set: { language: code } });

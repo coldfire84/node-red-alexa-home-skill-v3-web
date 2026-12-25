@@ -153,17 +153,31 @@ function negotiate(header) {
     .map((part, index) => {
       const [range, ...params] = part.trim().split(';');
       let q = 1;
+      let valid = true;
       for (const p of params) {
-        const m = /^\s*q\s*=\s*([01](\.\d{0,3})?)\s*$/i.exec(p);
+        if (!/^\s*q\s*=/i.test(p)) continue;
+        // RFC 9110: 0 to 1 with up to three decimals; anything else makes
+        // the range invalid (ignored), not preferred
+        const m = /^\s*q\s*=\s*(0(\.\d{0,3})?|1(\.0{0,3})?)\s*$/i.exec(p);
         if (m) q = Number(m[1]);
+        else valid = false;
       }
-      return { range: range.trim(), q, index };
+      return { range: range.trim(), q, index, valid };
     })
-    .filter((r) => LANGUAGE_RANGE.test(r.range) && r.range !== '*' && r.q > 0 && r.q <= 1)
+    .filter((r) => r.valid && LANGUAGE_RANGE.test(r.range) && r.range !== '*');
+  // q=0 rules a language out, also when another range would reach it
+  const excluded = new Set(
+    ranges
+      .filter((r) => r.q === 0)
+      .map((r) => supported(r.range))
+      .filter(Boolean)
+  );
+  const wanted = ranges
+    .filter((r) => r.q > 0)
     .sort((a, b) => b.q - a.q || a.index - b.index);
-  for (const r of ranges) {
+  for (const r of wanted) {
     const match = matchTag(r.range);
-    if (match) return match;
+    if (match && !excluded.has(match)) return match;
   }
   return undefined;
 }
@@ -197,7 +211,7 @@ function translator(locale) {
   const tHtml = (key, values, markup) => {
     const escaped = {};
     for (const [k, v] of Object.entries(values || {})) {
-      escaped[k] = k === 'count' ? v : escapeHtml(v);
+      escaped[k] = k === 'count' && Number.isFinite(v) ? v : escapeHtml(v);
     }
     return fixed(key, Object.assign(escaped, markup));
   };
@@ -224,6 +238,7 @@ const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 function merge(base, over) {
   const out = Object.assign({}, base);
   for (const [k, v] of Object.entries(over || {})) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
     out[k] = isObject(v) && isObject(out[k]) ? merge(out[k], v) : v;
   }
   return out;

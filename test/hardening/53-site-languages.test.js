@@ -14,6 +14,18 @@ const ALEXA_REDIRECT = 'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAA
 const GOOGLE_REDIRECT = 'https://oauth-redirect.googleusercontent.com/r/test-project';
 
 const htmlLang = (html) => (/<html lang="([^"]+)" dir="([^"]+)">/.exec(html) || []).slice(1);
+const unescapeHtml = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#34;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+// The named fields of the linking page's sign-in form, as a browser sends them
+function formFields(html) {
+  const form = /<form action="\/auth\/finish" method="post">([\s\S]*?)<\/form>/.exec(html)[1];
+  const fields = {};
+  for (const m of form.matchAll(/<input\b[^>]*>/g)) {
+    const name = /\sname="([^"]*)"/.exec(m[0]);
+    const value = /\svalue="([^"]*)"/.exec(m[0]);
+    if (name) fields[name[1]] = value ? unescapeHtml(value[1]) : '';
+  }
+  return fields;
+}
 const cookieOf = (res) => (res.headers['set-cookie'] || []).find((c) => c.startsWith('lang='));
 
 module.exports = async (t, { app, fixtures, SRC }) => {
@@ -51,6 +63,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ['*', undefined],
       ['', undefined],
       ['not a header;;;', undefined],
+      // Malformed weights make a range invalid, not preferred
+      ['de;q=bogus, fr;q=0.9', 'fr'],
+      ['de;q=2, fr;q=0.9', 'fr'],
+      ['de;q=0.0000, fr;q=0.9', 'fr'],
+      ['de;q=1.000, fr', 'de'],
+      // q=0 rules a language out, also when another range would reach it
+      ['es-MX;q=0, es-AR, en;q=0.8', 'en'],
+      ['de;q=0, de-AT', undefined],
     ];
     for (const [header, expected] of cases) assert.equal(i18n.negotiate(header), expected, header);
   });
@@ -92,6 +112,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(htmlLang(res.text), ['fi', 'ltr']);
     assert.equal(res.headers['content-language'], 'fi');
     assert.match(res.headers.vary || '', /Accept-Language/i);
+    assert.match(res.headers.vary || '', /Cookie/i, 'the lang cookie changes the page too');
     const none = await request(app).get('/login');
     assert.deepEqual(htmlLang(none.text), ['en', 'ltr'], 'English when the browser names none we have');
     const notFound = await request(app).get('/no-such-page').set('Accept', 'text/html').set('Accept-Language', 'ja');
@@ -133,6 +154,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const unknown = await choose(request(app), 'xx', '/about');
     assert.equal(unknown.headers.location, '/about');
     assert.equal(cookieOf(unknown), undefined, 'no cookie for a language we do not have');
+    const empty = await request(app).post('/language').set('Origin', SITE_ORIGIN);
+    assert.equal(empty.status, 303, 'no body: back home');
+    assert.equal(empty.headers.location, '/');
     const foreign = await request(app).post('/language').set('Origin', OTHER_ORIGIN).type('form').send({ lang: 'de', next: '/' });
     assert.equal(foreign.status, 403, 'another site cannot change it');
   });
@@ -158,12 +182,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await choose(browser, 'da', '/login');
     const signIn = await browser.post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: user.username, password: PASSWORD });
     assert.equal(cookieOf(signIn), undefined, 'the choice in this browser stays');
-    let saved;
-    for (let i = 0; i < 20 && saved !== 'da'; i++) {
-      saved = (await fixtures.Account.findById(user._id)).language;
-      if (saved !== 'da') await new Promise((r) => setTimeout(r, 25));
-    }
-    assert.equal(saved, 'da');
+    assert.equal((await fixtures.Account.findById(user._id)).language, 'da', 'saved before the redirect');
+    assert.match((signIn.headers['set-cookie'] || []).join('\n'), /lang_new=;/, 'the pending choice is used up');
     assert.deepEqual(htmlLang((await browser.get('/devices')).text), ['da', 'ltr']);
   });
 
@@ -172,12 +192,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = request.agent(app);
     await choose(agent, 'pl', '/login');
     await agent.post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: user.username, password: PASSWORD });
-    let saved;
-    for (let i = 0; i < 20 && !saved; i++) {
-      saved = (await fixtures.Account.findById(user._id)).language;
-      if (!saved) await new Promise((r) => setTimeout(r, 25));
-    }
-    assert.equal(saved, 'pl');
+    assert.equal((await fixtures.Account.findById(user._id)).language, 'pl', 'saved before the redirect');
+  });
+
+  await t.test('an old choice in a browser does not overwrite the account language', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.Account.updateOne({ _id: user._id }, { $set: { language: 'sv' } });
+    // A lang cookie from long ago, no choice made in this browser session
+    const signIn = await request(app).post('/login').set('Origin', SITE_ORIGIN).set('Cookie', 'lang=de').type('form').send({ username: user.username, password: PASSWORD });
+    assert.equal(signIn.status, 302);
+    assert.match(cookieOf(signIn), /^lang=sv;/);
+    assert.equal((await fixtures.Account.findById(user._id)).language, 'sv');
   });
 
   // Account linking as the Alexa and Google apps start it: no locale
@@ -189,10 +214,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await t.test(platform + ' linking: in the app\'s language, a change stays in the flow, through sign-in', async () => {
       const user = await fixtures.createUser();
       const application = await fixtures.createApplication(domain);
+      // A long opaque state (over 2,000 characters) and PKCE, as a client may send
+      const state = 'st-' + platform + '-' + 'aZ09_-.~'.repeat(300);
       const start =
         '/auth/start?client_id=' + application.oauth_id +
-        '&response_type=code&scope=access_devices&state=st-' + platform +
-        '&redirect_uri=' + encodeURIComponent(redirect);
+        '&response_type=code&scope=access_devices&state=' + encodeURIComponent(state) +
+        '&redirect_uri=' + encodeURIComponent(redirect) +
+        '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256';
       const browser = request.agent(app);
       const first = await browser.get(start).set('Accept-Language', acceptLanguage);
       assert.equal(first.status, 200);
@@ -201,7 +229,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       // the sign-in form and the language menu are plain forms
       assert.ok(loaded(first.text).every(fromThisSite), loaded(first.text).filter((u) => !fromThisSite(u)).join(', '));
       assert.match(first.text, /<form action="\/auth\/finish" method="post">/);
-      const next = /<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(first.text)[1].replace(/&amp;/g, '&');
+      const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(first.text)[1]);
       assert.equal(next, start, 'the menu comes back to this request');
       // Change the language in place
       const changed = await choose(browser, chosen, next).set('Accept-Language', acceptLanguage);
@@ -210,11 +238,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const again = await browser.get(start).set('Accept-Language', acceptLanguage);
       assert.equal(again.status, 200);
       assert.deepEqual(htmlLang(again.text), [chosen, 'ltr']);
-      const transactionId = /name="transaction_id" value="([^"]+)"/.exec(again.text)[1];
-      const form = { transaction_id: transactionId, response_type: 'code', client_id: String(application.oauth_id), auth_url: start, scope: 'access_devices' };
+      // The sign-in form's own fields, as a browser would send them
+      const form = formFields(again.text);
+      assert.equal(form.auth_url, start, 'the form carries the whole request back');
       // A wrong password comes back to the same request, still in that language
       const wrong = await browser.post('/auth/finish').set('Origin', SITE_ORIGIN).set('Accept-Language', acceptLanguage).type('form')
-        .send(Object.assign({ username: user.username, password: 'Wrong-Password-1' }, form));
+        .send(Object.assign({}, form, { username: user.username, password: 'Wrong-Password-1' }));
       assert.equal(wrong.status, 302);
       assert.equal(wrong.headers.location, start);
       const retry = await browser.get(start).set('Accept-Language', acceptLanguage);
@@ -224,13 +253,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       // Then the right password finishes the link (after the short wait the
       // account's attempt limit asks for after a wrong password)
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      const retryId = /name="transaction_id" value="([^"]+)"/.exec(retry.text)[1];
       const done = await browser.post('/auth/finish').set('Origin', SITE_ORIGIN).type('form')
-        .send(Object.assign({ username: user.username, password: PASSWORD }, form, { transaction_id: retryId }));
+        .send(Object.assign({}, formFields(retry.text), { username: user.username, password: PASSWORD }));
       assert.equal(done.status, 302);
       const back = new URL(done.headers.location);
       assert.equal(back.origin + back.pathname, redirect);
-      assert.equal(back.searchParams.get('state'), 'st-' + platform);
+      assert.equal(back.searchParams.get('state'), state);
       assert.ok(back.searchParams.get('code'));
     });
   }
@@ -353,5 +381,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const res = await agent.post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: 'nobody@example.test' });
     assert.equal(res.status, 400);
     assert.match(res.text, /^⟦.*⟧$/);
+    assert.match(res.headers['content-type'], /^text\/plain/, 'plain text, never HTML');
   });
 };

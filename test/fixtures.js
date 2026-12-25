@@ -109,12 +109,9 @@ module.exports = function fixtures(SRC) {
     const fs = require('fs');
     const file = path.join(SRC, 'interfaces', 'views', name + '.ejs');
     const source = fs.readFileSync(file, 'utf8');
-    let i18n;
-    try {
-      i18n = require(path.join(SRC, 'services', 'i18n'));
-    } catch (e) {
-      return source;
-    }
+    // Revisions before the message files: the template as it is
+    if (!fs.existsSync(path.join(SRC, 'services', 'i18n.js'))) return source;
+    const i18n = require(path.join(SRC, 'services', 'i18n'));
     const ejs = require(require.resolve('ejs', { paths: [SRC] }));
     const text = i18n.translator('en');
     return ejs.render(
