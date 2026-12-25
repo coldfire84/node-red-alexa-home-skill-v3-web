@@ -64,6 +64,7 @@ const options = {
 let preview; // { id, kind, ids, platforms, since, figures, expires }
 let loop; // the running loop's promise, in this process
 let stopping = false;
+let progress; // the running loop's counts, failed and next, in this process
 
 class ResendError extends Error {}
 
@@ -94,6 +95,12 @@ async function settleStaleAsync() {
 async function statusAsync() {
   await settleStaleAsync();
   const run = await ResendRun.findById(RUN, { ids: 0, platforms: 0 }).lean();
+  // A run this process is sending: its progress since the last checkpoint
+  if (run && run.state === 'running' && run.owner === INSTANCE && progress) {
+    run.counts = progress.counts;
+    run.failed = progress.failed;
+    run.next = progress.next;
+  }
   const live = preview && preview.expires > http.now() ? preview : undefined;
   return {
     ready: ready(),
@@ -262,7 +269,7 @@ async function resumeAsync() {
 
 function begin() {
   stopping = false;
-  loop = runAsync().catch((e) => {
+  loop = runAndClearAsync().catch((e) => {
     logger.log('error', '[Admin Resend] Run stopped by an error', {
       error: gateway.errorCategory(e),
     });
@@ -343,6 +350,14 @@ async function runAsync() {
   const failedBefore = failed.length;
   let next = run.next || 0;
   let since = 0;
+  // The status page reads this between checkpoints
+  progress = {
+    counts,
+    failed,
+    get next() {
+      return next;
+    },
+  };
   const interval = 1000 / options.rate;
   // Saves progress; false when the run is no longer this process's
   const checkpoint = async (set = {}) => {
@@ -388,6 +403,15 @@ async function runAsync() {
   logger.log('info', '[Admin Resend] Run finished', { counts });
 }
 
+/** runAsync with its live progress cleared when it ends. */
+async function runAndClearAsync() {
+  try {
+    await runAsync();
+  } finally {
+    progress = undefined;
+  }
+}
+
 /** On shutdown: stop after the account being sent and checkpoint. */
 async function stopAsync() {
   stopping = true;
@@ -400,6 +424,7 @@ const whenDone = () => loop || Promise.resolve();
 /** For tests: forget the preview and act as a new process. */
 function resetForTests() {
   preview = undefined;
+  progress = undefined;
   loop = undefined;
   stopping = false;
 }
