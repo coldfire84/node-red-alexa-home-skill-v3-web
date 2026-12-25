@@ -68,7 +68,7 @@ const LINKING_START = '/auth/start';
 function platformHint(req) {
   if (req.method !== 'GET' || req.path !== LINKING_START) return undefined;
   const value = req.query && req.query.user_locale;
-  return typeof value === 'string' && value.length <= 35 ? value : undefined;
+  return typeof value === 'string' && value.length <= i18n.MAX_TAG_LENGTH ? value : undefined;
 }
 
 /**

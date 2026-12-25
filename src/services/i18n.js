@@ -116,8 +116,20 @@ function supported(code) {
   return CODES.find((c) => c.toLowerCase() === lower);
 }
 
-// One BCP 47 language tag (en-US, es-419, zh-Hant-TW), nothing else
-const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,4}$/;
+// The longest platform language tag read (well-formed tags with extensions
+// fit easily)
+const MAX_TAG_LENGTH = 64;
+
+/** One well-formed BCP 47 language tag, canonicalised; else undefined. */
+function languageTag(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_TAG_LENGTH) return undefined;
+  try {
+    const tags = Intl.getCanonicalLocales(value);
+    return tags.length === 1 ? tags[0] : undefined;
+  } catch (e) {
+    return undefined;
+  }
+}
 
 // Spanish of Latin America and the United States is closer to Mexico's
 // than to Spain's
@@ -208,7 +220,8 @@ function resolve({ saved, chosen, hint, acceptLanguage } = {}) {
   if (fromCookie) return { locale: fromCookie, source: 'cookie' };
   // The platform's own language for the person (one language tag, as
   // Google's user_locale on account linking), matched as the browser's is
-  const fromPlatform = typeof hint === 'string' && LANGUAGE_TAG.test(hint) ? negotiate(hint) : undefined;
+  const tag = languageTag(hint);
+  const fromPlatform = tag ? negotiate(tag) : undefined;
   if (fromPlatform) return { locale: fromPlatform, source: 'platform' };
   const fromBrowser = negotiate(acceptLanguage);
   if (fromBrowser) return { locale: fromBrowser, source: 'browser' };
@@ -289,6 +302,8 @@ module.exports = {
   LOCALES_DIR,
   supported,
   matchTag,
+  languageTag,
+  MAX_TAG_LENGTH,
   negotiate,
   resolve,
   translator,

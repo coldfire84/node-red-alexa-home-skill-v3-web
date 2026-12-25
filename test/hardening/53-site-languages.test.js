@@ -426,14 +426,43 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(i18n.resolve({ hint: 'ja-JP, fr', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
     assert.deepEqual(i18n.resolve({ hint: 'ja;q=1', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
     assert.deepEqual(i18n.resolve({ hint: 'ko-KR', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
+    // well-formed BCP 47 only (Intl.getCanonicalLocales): long tags with
+    // extensions are read, malformed ones and anything hostile are not
+    assert.equal(i18n.languageTag('en-1'), undefined);
+    assert.deepEqual(i18n.resolve({ hint: 'en-1', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
+    assert.equal(i18n.languageTag('EN-us'), 'en-US');
+    assert.equal(i18n.languageTag('de-Latn-DE-u-co-phonebk'), 'de-Latn-DE-u-co-phonebk');
+    assert.deepEqual(i18n.resolve({ hint: 'de-Latn-DE-u-co-phonebk', acceptLanguage: 'fi' }), { locale: 'de', source: 'platform' });
+    assert.deepEqual(i18n.resolve({ hint: 'pt-BR-u-ca-gregory-nu-latn', acceptLanguage: 'fi' }), { locale: 'pt-BR', source: 'platform' });
+    assert.deepEqual(i18n.resolve({ hint: 'ja-JP-x-device', acceptLanguage: 'fi' }), { locale: 'ja', source: 'platform' });
+    for (const hostile of ['x-private', 'i-klingon', 'en-US\r\nSet-Cookie: a=b', '<script>alert(1)</script>', '../../etc/passwd', '__proto__', 'constructor', '', ' ', 'en-' + 'a'.repeat(70), ['ja-JP'], { toString: () => 'ja-JP' }, 42, null]) {
+      assert.equal(i18n.languageTag(hostile), undefined, String(hostile));
+      assert.deepEqual(i18n.resolve({ hint: hostile, acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' }, String(hostile));
+    }
 
     const application = await fixtures.createApplication('oauth-redirect.googleusercontent.com');
-    const start = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=access_devices&state=g1&user_locale=pt-BR&redirect_uri=' + encodeURIComponent(GOOGLE_REDIRECT);
+    const state = 'g1-' + 'aZ09_-.~'.repeat(20) + '+/=&%';
+    const start = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=access_devices&state=' + encodeURIComponent(state) + '&user_locale=pt-BR&redirect_uri=' + encodeURIComponent(GOOGLE_REDIRECT);
     const browser = request.agent(app);
     const first = await browser.get(start).set('Accept-Language', 'fr-FR,fr;q=0.9');
     assert.deepEqual(htmlLang(first.text), ['pt-BR', 'ltr'], 'the Google account language');
-    await choose(browser, 'da', start);
-    assert.deepEqual(htmlLang((await browser.get(start).set('Accept-Language', 'fr')).text), ['da', 'ltr'], 'a choice in the menu wins');
+    assert.equal(first.headers['content-language'], 'pt-BR');
+    // Signing in from here finishes the link: back to Google's address
+    // exactly, with a code and the same state
+    const user = await fixtures.createUser();
+    const done = await browser.post('/auth/finish').set('Origin', SITE_ORIGIN).set('Accept-Language', 'fr').type('form')
+      .send(Object.assign({}, formFields(first.text), { username: user.username, password: PASSWORD }));
+    assert.equal(done.status, 302);
+    assert.equal(done.headers['cache-control'], 'private, no-store');
+    const back = new URL(done.headers.location);
+    assert.equal(back.origin + back.pathname, GOOGLE_REDIRECT);
+    assert.ok(back.searchParams.get('code'));
+    assert.equal(back.searchParams.get('state'), state);
+    assert.deepEqual([...back.searchParams.keys()].sort(), ['code', 'state']);
+    // A choice in the menu wins over the Google account language
+    const other = request.agent(app);
+    await choose(other, 'da', start);
+    assert.deepEqual(htmlLang((await other.get(start).set('Accept-Language', 'fr')).text), ['da', 'ltr'], 'a choice in the menu wins');
     // only the linking request carries it
     const elsewhere = await request(app).get('/login?user_locale=ja-JP').set('Accept-Language', 'fr');
     assert.deepEqual(htmlLang(elsewhere.text), ['fr', 'ltr']);
