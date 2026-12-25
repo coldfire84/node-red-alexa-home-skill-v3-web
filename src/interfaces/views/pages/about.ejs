@@ -1,25 +1,29 @@
 <%- include('../fragments/header'); -%>
-  <% var paypalButton = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif" alt="' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '"></a>'; %>
-  <div class="container main-content">
+  <% var paypalLink = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url">' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</a>'; %>
+  <div class="container main-content about-page">
     <h1><%= t('about.heading') %></h1>
-    <p><%= t('home.availability') %></p>
-    <p><%= t('home.outOfBand') %></p>
-    <br>
-    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalButton }) %></p>
-    <br>
+    <p><%= t('about.intro', { brand: brand }) %></p>
+    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalLink }) %></p>
     <p><%- tHtml('about.origins', { url: 'http://www.hardill.me.uk/wordpress/2016/11/05/alexa-home-skill-for-node-red/' }) %></p>
-    <br>
     <h2><%= t('about.helpHeading') %></h2>
     <p><%- tHtml('about.help') %></p>
-    <p><%- tHtml('about.stuck', { docs: 'https://docs.cb-net.co.uk', issues: 'https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues' }) %></p>
+    <p><%- tHtml('about.stuck', { issues: 'https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues' }) %></p>
     <p><%- tHtml('about.slack', { url: 'https://join.slack.com/t/cb-net/shared_invite/enQtODc1ODgzNzkxNTM3LTYwZGZmNjAxZWZmYTU4ZDllOGM3OTMxMzI4NzRlZmUzZmQ4NDljZWZiOTIwNTYzYjJmZjVlYzhhYWFiNThlMDA' }) %></p>
-    <br>
     <h2><%= t('about.disclaimerHeading') %></h2>
     <p><%= t('about.disclaimer') %></p>
-    <br>
     <h2><%= t('about.privacyHeading') %></h2>
     <p><%- tHtml('about.privacyLink') %></p>
     <p><%= t('about.privacySummary') %></p>
     <p><%= t('about.cookiesSummary') %></p>
+    <h2 id="image-credits"><%= t('about.creditsHeading') %></h2>
+    <p><%- tHtml('about.creditsIntro', { license: 'https://unsplash.com/license' }) %></p>
+    <ul class="about-credits">
+      <% credits.forEach(function (c) { %>
+      <li>
+        <img src="<%= c.thumb %>" alt="" width="96" height="64" loading="lazy">
+        <span><%- tHtml('about.creditsItem', { name: c.photographer, profile: c.profile, page: c.page }) %></span>
+      </li>
+      <% }) %>
+    </ul>
   </div>
 <%- include('../fragments/footer'); -%>

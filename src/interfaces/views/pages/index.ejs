@@ -1,71 +1,144 @@
 <%- include('../fragments/header'); -%>
-  <%
-    // Google trait names are Google's own (not translated); the others are
-    // messages in home.*
-    var rows = [
-      ['BrightnessController', 'brightness', { trait: 'Brightness' }],
-      ['ChannelController', 'channel', { key: 'experimentalNumber' }],
-      ['ColorController', 'color', { trait: 'ColorSetting' }],
-      ['ColorTemperatureController', 'colorTemperature', { trait: 'ColorSetting' }],
-      ['ContactSensor', 'contact', { trait: 'ContactSensor' }],
-      ['InputController', 'input', { key: 'none' }],
-      ['LockController', 'lock', { key: 'experimentalNote' }],
-      ['MotionSensor', 'motion', { trait: 'MotionSensor' }],
-      ['PlaybackController', 'playback', { key: 'experimental' }],
-      ['PercentageController', 'percentage', { key: 'none' }],
-      ['PowerController', 'power', { trait: 'OnOff' }],
-      ['RangeController', 'range', { key: 'openCloseBlinds' }],
-      ['SceneController', 'scene', { trait: 'Scene' }],
-      ['Speaker', 'speaker', { key: 'experimental' }],
-      ['StepSpeaker', 'stepSpeaker', { key: 'none' }],
-      ['TemperatureSensor', 'temperature', { key: 'none' }],
-      ['ThermostatController', 'thermostat', { trait: 'TemperatureSetting' }]
-    ];
-    // Sensors take no commands
-    var sensor = { contact: true, motion: true, temperature: true };
-    var paypalButton = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif" alt="' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '"></a>';
-  %>
-  <div class="container main-content">
-    <h1 translate="no"><%= brand %></h1>
-    <p><%= t('home.welcome', { brand: brand }) %></p>
+<%
+  var signedIn = Boolean(user);
+  // Escaped text with Node-RED kept on one line
+  var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
+  var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
+  var recipes = [
+    ['/help/recipes/lights', 'light-bulb', 'home.recipes.lights'],
+    ['/help/recipes/plugs', 'plug', 'home.recipes.plugs'],
+    ['/help/recipes/thermostats', 'flame', 'home.recipes.thermostats'],
+    ['/help/recipes/blinds-and-fans', 'sliders', 'home.recipes.blinds'],
+    ['/help/recipes/sensors', 'pulse', 'home.recipes.sensors'],
+    ['/help/recipes/locks-scenes-media', 'play', 'home.recipes.media']
+  ];
+%>
+<main class="landing">
+  <section class="hero hero--glow" aria-labelledby="hero-heading">
+    <div class="hero-media">
+      <picture class="hero-picture">
+        <source type="image/avif" srcset="/static/images/landing/hero-640.avif 640w, /static/images/landing/hero-1280.avif 1280w, /static/images/landing/hero-1920.avif 1920w" sizes="100vw">
+        <source type="image/webp" srcset="/static/images/landing/hero-640.webp 640w, /static/images/landing/hero-1280.webp 1280w, /static/images/landing/hero-1920.webp 1920w" sizes="100vw">
+        <img src="/static/images/landing/hero-1280.jpg" alt="" width="1280" height="853" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="container-xxl hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow"><%= t('home.eyebrow') %></p>
+        <h1 id="hero-heading" class="hero-title"><%- keep(t('home.heading')) %></h1>
+        <p class="hero-lead"><%= t('home.lead') %></p>
+        <div class="hero-actions">
+          <% if (signedIn) { %>
+          <a class="btn btn-lg btn-light hero-cta" href="/devices"><%= t('home.ctaDevices') %></a>
+          <a class="btn btn-lg btn-outline-light" href="/help"><%= t('home.ctaHelp') %></a>
+          <% } else { %>
+          <a class="btn btn-lg btn-light hero-cta" href="/new-user"><%= t('home.ctaRegister') %></a>
+          <a class="btn btn-lg btn-outline-light" href="/help/start"><%= t('home.ctaStart') %></a>
+          <% } %>
+        </div>
+        <ul class="hero-facts">
+          <li><%- icon('check') %><span><%= t('home.factAssistants') %></span></li>
+          <li><%- icon('check') %><span><%= t('home.factFree') %></span></li>
+          <li><%- icon('check') %><span><%= t('home.factLanguages', { number: languages.length }) %></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <p><%= t('home.availability') %></p>
-    <p><%= t('home.outOfBand') %></p>
+  <section class="landing-steps container-xxl" aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="landing-heading"><%= t('home.stepsHeading') %></h2>
+    <ol class="landing-steps-list">
+      <li>
+        <span class="landing-step-icon"><%- icon('device-mobile') %></span>
+        <h3><%= t('home.step1Title') %></h3>
+        <p><%= t('home.step1Text') %></p>
+      </li>
+      <li>
+        <span class="landing-step-icon"><%- icon('link') %></span>
+        <h3><%= t('home.step2Title') %></h3>
+        <p><%= t('home.step2Text') %></p>
+      </li>
+      <li>
+        <span class="landing-step-icon"><%- icon('workflow') %></span>
+        <h3><%= t('home.step3Title') %></h3>
+        <p><%= t('home.step3Text') %></p>
+      </li>
+    </ol>
+    <p class="landing-steps-more"><a href="/help/start"><%= t('home.stepsMore') %> <%- icon('arrow-right') %></a></p>
+  </section>
 
-    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalButton }) %></p>
-    <hr />
-    <p><img src="/static/images/Composite.png" class="img-fluid" alt="<%= t('home.screenshotAlt') %>"></p>
+  <section class="landing-feature container-xxl" aria-labelledby="flow-heading">
+    <div class="landing-feature-media">
+      <picture class="landing-photo">
+        <source type="image/avif" srcset="/static/images/landing/pi-640.avif 640w, /static/images/landing/pi-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <source type="image/webp" srcset="/static/images/landing/pi-640.webp 640w, /static/images/landing/pi-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <img src="/static/images/landing/pi-1024.jpg" alt="<%= t('home.flowAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
+      </picture>
+    </div>
+    <div class="landing-feature-copy">
+      <h2 id="flow-heading" class="landing-heading"><%- keep(t('home.flowHeading')) %></h2>
+      <p><%= t('home.flowText') %></p>
+      <pre class="landing-msg" aria-label="<%= t('home.flowExample') %>"><code translate="no"><span class="k">msg</span>.command <span class="o">=</span> <span class="s">"SetBrightness"</span>
+<span class="k">msg</span>.payload <span class="o">=</span> <span class="n">40</span></code></pre>
+    </div>
+  </section>
 
-    <h2><%= t('home.capabilitiesHeading') %></h2>
-    <p><%- tHtml('home.capabilitiesIntro', { brand: brand, url: 'https://developer.amazon.com/docs/device-apis/list-of-interfaces.html' }) %></p>
-    <ul>
-      <li><%- tHtml('home.lockLimit') %></li>
-    </ul>
-    <br>
-    <table class="table table-responsive table-striped">
-      <thead>
-        <tr>
-          <th scope="col"><%= t('home.colAlexa') %></th>
-          <th scope="col"><%= t('home.colGoogle') %></th>
-          <th scope="col"><%= t('home.colControls') %></th>
-          <th scope="col"><%= t('home.colUsage') %></th>
-          <th scope="col"><%= t('home.colCommands') %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% rows.forEach(function (r) { var k = 'home.rows.' + r[1]; %>
-        <tr>
-          <th scope="row"><%= r[1] === 'thermostat' ? t(k + '.name') : t('interfaces.' + r[0]) %></th>
-          <th scope="row"<%- r[2].trait ? ' translate="no"' : '' %>><%= r[2].trait || t('home.' + r[2].key) %></th>
-          <td><%= sensor[r[1]] ? t('home.noCommands') : t(k + '.controls') %></td>
-          <td><%= sensor[r[1]] ? t('home.notApplicable') : t(k + '.usage') %></td>
-          <td><%= t(k + '.commands') %></td>
-        </tr>
+  <section class="landing-feature landing-feature--flip container-xxl" aria-labelledby="devices-heading">
+    <div class="landing-feature-media">
+      <picture class="landing-photo">
+        <source type="image/avif" srcset="/static/images/landing/bulb-640.avif 640w, /static/images/landing/bulb-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <source type="image/webp" srcset="/static/images/landing/bulb-640.webp 640w, /static/images/landing/bulb-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <img src="/static/images/landing/bulb-1024.jpg" alt="<%= t('home.devicesAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
+      </picture>
+    </div>
+    <div class="landing-feature-copy">
+      <h2 id="devices-heading" class="landing-heading"><%= t('home.devicesHeading') %></h2>
+      <p><%= t('home.devicesText') %></p>
+      <p><a href="/help/devices/types"><%= t('home.devicesMore') %> <%- icon('arrow-right') %></a></p>
+    </div>
+  </section>
+
+  <section class="landing-feature container-xxl" aria-labelledby="state-heading">
+    <div class="landing-feature-media">
+      <picture class="landing-photo">
+        <source type="image/avif" srcset="/static/images/landing/pendant-640.avif 640w, /static/images/landing/pendant-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <source type="image/webp" srcset="/static/images/landing/pendant-640.webp 640w, /static/images/landing/pendant-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
+        <img src="/static/images/landing/pendant-1024.jpg" alt="<%= t('home.stateAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
+      </picture>
+    </div>
+    <div class="landing-feature-copy">
+      <h2 id="state-heading" class="landing-heading"><%= t('home.stateHeading') %></h2>
+      <p><%= t('home.stateText') %></p>
+      <p><a href="/help/state/report-state"><%= t('home.stateMore') %> <%- icon('arrow-right') %></a></p>
+    </div>
+  </section>
+
+  <section class="landing-recipes" aria-labelledby="recipes-heading">
+    <div class="container-xxl">
+      <h2 id="recipes-heading" class="landing-heading"><%= t('home.recipesHeading') %></h2>
+      <p class="landing-sub"><%= t('home.recipesText') %></p>
+      <ul class="landing-recipe-grid">
+        <% recipes.forEach(function (r) { %>
+        <li><a href="<%= r[0] %>"><span class="landing-recipe-icon"><%- icon(r[1]) %></span><span><%= t(r[2]) %></span><%- icon('arrow-right') %></a></li>
         <% }) %>
-      </tbody>
-    </table>
-    <br />
-    <p><%= t('home.footnote') %></p>
-    <p><%- tHtml('home.disclaimer') %></p>
-</div>
+      </ul>
+      <p><a class="btn btn-outline-secondary" href="/help/recipes"><%= t('home.recipesAll') %></a></p>
+    </div>
+  </section>
+
+  <section class="landing-support container-xxl" aria-labelledby="support-heading">
+    <div class="landing-support-card">
+      <div>
+        <h2 id="support-heading" class="landing-heading"><%= t('home.supportHeading') %></h2>
+        <p><%= t('home.supportText') %></p>
+      </div>
+      <div class="landing-support-actions">
+        <a class="btn btn-primary" href="<%= paypal %>"><%- icon('heart') %><span><%= t('home.donate') %></span></a>
+        <a class="btn btn-outline-secondary" href="https://github.com/coldfire84"><%- icon('mark-github') %><span><%= t('home.sponsors') %></span></a>
+        <a class="btn btn-link" href="https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"><%= t('home.source') %></a>
+      </div>
+    </div>
+    <p class="landing-disclaimer"><%- tHtml('home.disclaimer') %> <a href="/about#image-credits"><%= t('home.credits') %></a></p>
+  </section>
+</main>
 <%- include('../fragments/footer'); -%>

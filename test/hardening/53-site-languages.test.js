@@ -347,12 +347,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       [visitor, '/'], [visitor, '/about'], [visitor, '/privacy'], [visitor, '/tos'], [visitor, '/login'],
       [visitor, '/new-user'], [visitor, '/lost-password'], [visitor, '/verify'], [visitor, '/verify-resend'],
       [visitor, '/change-password'], [visitor, linking], [visitor, '/no-such-page'],
+      [visitor, '/help'],
       [agent, '/devices'], [agent, '/my-account'], [agent, '/change-password'], [agent, linking],
     ];
     const allowed = new Set([
       process.env.BRAND, user.username, user.email, 'Hall Lamp', 'Lamp by the door', 'Lamp with a problem!!', 'Saved before the checks', String(device._id),
       'Alexa', 'Google', 'EN', 'Brightness', 'ColorSetting', 'ContactSensor', 'MotionSensor', 'OnOff', 'Scene', 'TemperatureSetting',
       'http://www.apache.org/licenses/LICENSE-2.0',
+      // The home page's code example, and the photographers' names
+      'msg', '.command', '=', '"SetBrightness"', '.payload', 'Node-RED',
+      ...require(path.join(SRC, 'content', 'image-credits.json')).images.map((c) => c.photographer),
+      // Help articles are content, not messages: the help home lists their titles
+      ...Object.values(require(path.join(SRC, 'services', 'help')).load().english).map((a) => a.title.replace(/"/g, '&#34;')),
       ...i18n.LANGUAGES.map((l) => l.name),
       ...i18n.LANGUAGES.map((l) => l.code.split('-')[0].toUpperCase()),
     ]);

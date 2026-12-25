@@ -1,0 +1,45 @@
+{
+  "about": "Photos on the home page, downloaded from Unsplash and served from this site. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image.",
+  "images": [
+    {
+      "file": "src/interfaces/static/images/landing/hero-*",
+      "use": "Home page, main picture",
+      "description": "A sofa lit by a warm lamp in the evening",
+      "photographer": "Josh Sorenson",
+      "profile": "https://unsplash.com/@joshsorenson",
+      "page": "https://unsplash.com/photos/a-comfortable-sofa-bathed-in-warm-lamp-light-Pb-W4P3jzS0",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-25"
+    },
+    {
+      "file": "src/interfaces/static/images/landing/pi-*",
+      "use": "Home page, Node-RED section",
+      "description": "A Raspberry Pi board on a dark desk",
+      "photographer": "Jainath Ponnala",
+      "profile": "https://unsplash.com/@jainath",
+      "page": "https://unsplash.com/photos/a-close-up-of-a-raspberry-board-on-a-table-jvHymbpto1E",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-25"
+    },
+    {
+      "file": "src/interfaces/static/images/landing/bulb-*",
+      "use": "Home page, devices section",
+      "description": "A smart bulb glowing next to two small sensors",
+      "photographer": "Jakub Żerdzicki",
+      "profile": "https://unsplash.com/@jakubzerdzicki",
+      "page": "https://unsplash.com/photos/a-close-up-of-a-light-bulb-on-a-table-z_nks-MiWpM",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-25"
+    },
+    {
+      "file": "src/interfaces/static/images/landing/pendant-*",
+      "use": "Home page, state section",
+      "description": "A wooden pendant lamp glowing in a dim room",
+      "photographer": "Andreas Conrad (FontRowSociety_net)",
+      "profile": "https://unsplash.com/@frontrowsociety_net",
+      "page": "https://unsplash.com/photos/wooden-slatted-pendant-lamp-with-warm-light-R36nUvEPCVM",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-25"
+    }
+  ]
+}

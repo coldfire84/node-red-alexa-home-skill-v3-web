@@ -114,21 +114,24 @@ router.get('/', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // Docs
 ///////////////////////////////////////////////////////////////////////////
+// The old in-site documentation address: the help
 router.get('/docs', defaultLimiter, async (req, res) => {
-  // sendPageView(req.path, 'Documentation', req.ip, req.headers['user-agent']);
-  //outputSessionID(req, "/docs");
-  //res.render('pages/docs', {user: req.user, docs: true, brand: process.env.BRAND, title: "Documentation | " + process.env.BRAND});
-  res.status(301).redirect('https://docs.cb-net.co.uk');
+  res.redirect(301, '/help');
 });
 ///////////////////////////////////////////////////////////////////////////
 // About
 ///////////////////////////////////////////////////////////////////////////
+// The photographers of the home page's photos (content/image-credits.json)
+const imageCredits = require('../content/image-credits.json').images.map((c) =>
+  Object.assign({}, c, {
+    thumb: '/' + c.file.replace(/^src\/interfaces\//, '').replace(/\*$/, '640.webp'),
+  })
+);
 router.get('/about', defaultLimiter, async (req, res) => {
-  // sendPageView(req.path, 'About', req.ip, req.headers['user-agent']);
-  //outputSessionID(req, "/about");
   res.render('pages/about', {
     user: req.user,
     about: true,
+    credits: imageCredits,
     brand: process.env.BRAND,
     title: req.t('titles.about') + ' | ' + process.env.BRAND,
   });
