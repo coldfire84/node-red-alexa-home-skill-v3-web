@@ -199,7 +199,7 @@ function handleGetStateLimitReached(req, res, next, options) {
               '[' +
               device.friendlyName +
               '] ' +
-              'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see wiki for more information.';
+              'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://docs.cb-net.co.uk for more information.';
             // Add endpointId : username | friendlyName hash to Redis as its likely we'll get repeat hits!
             client.hSet(
               endpointId,
@@ -223,7 +223,7 @@ function handleGetStateLimitReached(req, res, next, options) {
           '[' +
           object.deviceFriendlyName +
           '] ' +
-          'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see wiki for more information.';
+          'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://docs.cb-net.co.uk for more information.';
         notifyUser('warn', object.username, endpointId, strAlert);
       }
       // An error occurred on Redis client.get

@@ -587,7 +587,7 @@ async function storeRefreshAsync(id, grant, refresh, data) {
  * taken as done; the tokens left are the customer's either way.
  *
  * Without Login with Amazon credentials (ALEXA_CLIENTID and
- * ALEXA_CLIENTSECRET, for example a self-hosted service) events cannot be
+ * ALEXA_CLIENTSECRET, for example a test deployment) events cannot be
  * sent anyway, so linking succeeds without an exchange, as before 0.55
  * (warnIfNotConfigured logs this once at start-up); the caller marks Amazon
  * active.
