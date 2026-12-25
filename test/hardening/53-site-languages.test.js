@@ -217,8 +217,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal((await fixtures.Account.findById(user._id)).language, 'sv');
   });
 
-  // Account linking as the Alexa and Google apps start it: no locale
-  // parameter (neither documents one), the language from Accept-Language
+  // Account linking as the Alexa and Google apps start it without a locale
+  // parameter (Amazon documents none; Google's user_locale is optional and
+  // tested below): the language from Accept-Language
   for (const [platform, domain, redirect, acceptLanguage, chosen] of [
     ['Alexa', 'pitangui.amazon.com', ALEXA_REDIRECT, 'ja-JP,ja;q=0.9', 'de'],
     ['Google', 'oauth-redirect.googleusercontent.com', GOOGLE_REDIRECT, 'fr-FR,fr;q=0.9,en;q=0.5', 'pt-PT'],
@@ -410,5 +411,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('a language change with repeated fields does not break', async () => {
     const res = await request(app).post('/language').set('Origin', SITE_ORIGIN).type('form').send({ lang: ['de', 'fr'], next: ['/', '/about'] });
     assert.ok([303, 400].includes(res.status), 'array values do not break the handler: ' + res.status);
+  });
+
+  await t.test('a platform language (Google user_locale) comes after an explicit choice, before the browser', async () => {
+    assert.deepEqual(i18n.resolve({ hint: 'ja-JP', acceptLanguage: 'fr' }), { locale: 'ja', source: 'platform' });
+    assert.deepEqual(i18n.resolve({ hint: 'es-419', acceptLanguage: 'fr' }), { locale: 'es-MX', source: 'platform' });
+    assert.deepEqual(i18n.resolve({ chosen: 'de', hint: 'ja-JP' }), { locale: 'de', source: 'cookie' });
+    assert.deepEqual(i18n.resolve({ saved: 'sv', hint: 'ja-JP' }), { locale: 'sv', source: 'account' });
+    // one language tag only; anything else, or a language the site lacks, falls through
+    assert.deepEqual(i18n.resolve({ hint: 'ja-JP, fr', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
+    assert.deepEqual(i18n.resolve({ hint: 'ja;q=1', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
+    assert.deepEqual(i18n.resolve({ hint: 'ko-KR', acceptLanguage: 'fi' }), { locale: 'fi', source: 'browser' });
+
+    const application = await fixtures.createApplication('oauth-redirect.googleusercontent.com');
+    const start = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=access_devices&state=g1&user_locale=pt-BR&redirect_uri=' + encodeURIComponent(GOOGLE_REDIRECT);
+    const browser = request.agent(app);
+    const first = await browser.get(start).set('Accept-Language', 'fr-FR,fr;q=0.9');
+    assert.deepEqual(htmlLang(first.text), ['pt-BR', 'ltr'], 'the Google account language');
+    await choose(browser, 'da', start);
+    assert.deepEqual(htmlLang((await browser.get(start).set('Accept-Language', 'fr')).text), ['da', 'ltr'], 'a choice in the menu wins');
+    // only the linking request carries it
+    const elsewhere = await request(app).get('/login?user_locale=ja-JP').set('Accept-Language', 'fr');
+    assert.deepEqual(htmlLang(elsewhere.text), ['fr', 'ltr']);
   });
 };

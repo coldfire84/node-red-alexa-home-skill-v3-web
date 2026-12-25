@@ -116,6 +116,9 @@ function supported(code) {
   return CODES.find((c) => c.toLowerCase() === lower);
 }
 
+// One BCP 47 language tag (en-US, es-419, zh-Hant-TW), nothing else
+const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,4}$/;
+
 // Spanish of Latin America and the United States is closer to Mexico's
 // than to Spain's
 const LATIN_AMERICA = new Set(['419', 'ar', 'bo', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'gt', 'hn', 'mx', 'ni', 'pa', 'pe', 'pr', 'py', 'sv', 'us', 'uy', 've']);
@@ -198,11 +201,15 @@ function negotiate(header) {
  * on the signed-in account, else the one chosen in this browser (cookie),
  * else the browser's languages (Accept-Language), else English.
  */
-function resolve({ saved, chosen, acceptLanguage } = {}) {
+function resolve({ saved, chosen, hint, acceptLanguage } = {}) {
   const fromAccount = supported(saved);
   if (fromAccount) return { locale: fromAccount, source: 'account' };
   const fromCookie = supported(chosen);
   if (fromCookie) return { locale: fromCookie, source: 'cookie' };
+  // The platform's own language for the person (one language tag, as
+  // Google's user_locale on account linking), matched as the browser's is
+  const fromPlatform = typeof hint === 'string' && LANGUAGE_TAG.test(hint) ? negotiate(hint) : undefined;
+  if (fromPlatform) return { locale: fromPlatform, source: 'platform' };
   const fromBrowser = negotiate(acceptLanguage);
   if (fromBrowser) return { locale: fromBrowser, source: 'browser' };
   return { locale: FALLBACK, source: 'default' };

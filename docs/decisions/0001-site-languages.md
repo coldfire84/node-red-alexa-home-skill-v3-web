@@ -70,13 +70,15 @@ src/routes/language.js).
   1. the language saved on the account (signed in);
   2. the language chosen in this browser (lang cookie, a year,
      HttpOnly, SameSite=Lax);
-  3. the browser's Accept-Language, matched by weight: an exact match, then
+  3. on the account linking start page only, the platform's language for
+     the person: Google's user_locale (one language tag, matched as below);
+  4. the browser's Accept-Language, matched by weight: an exact match, then
      the base language (de-AT to German), then the regional choice (es-419
      or es-US to Mexican Spanish, other Spanish to Spain; pt-BR or plain pt
      to Brazil, other Portuguese to Portugal; no and nn to Bokmål). A range
      with q=0 rules that language out; a range with a broken parameter is
      ignored;
-  4. English.
+  5. English.
 - Choosing a language (the header menu or the footer) posts to /language,
   which sets the cookie, saves the language on the account when signed in,
   and returns to the page it came from (only paths on this site; a form
@@ -85,12 +87,14 @@ src/routes/language.js).
   the account and the mark removed; otherwise the account's language is
   brought to this browser, so an old cookie never overwrites it.
 - Pages carry html lang and dir, Content-Language and Vary:
-  Accept-Language, Cookie. Dates and numbers use Intl in the page's language.
+  Accept-Language, Cookie. Cache-Control keeps them out of shared caches:
+  private, no-cache on the public pages for signed-out visitors (home,
+  about, docs, privacy, terms); private, no-store on every other page and
+  on every page when signed in. Static files keep their own headers. Dates and numbers use Intl in the page's language.
 - Emails (verification, password reset) use the language saved on the
   account, else the language of the request that sent them.
 - Account linking: the Alexa and Google apps open the linking page in a
-  browser view. Neither platform documents a language parameter on the
-  authorization request:
+  browser view:
   - Amazon lists the parameters it sends (state, client_id,
     response_type, scope, redirect_uri, and code_challenge and
     code_challenge_method with PKCE) and asks for the sign-in page to be
@@ -99,12 +103,17 @@ src/routes/language.js).
     https://developer.amazon.com/en-US/docs/alexa/account-linking/configure-authorization-code-grant.html
     https://developer.amazon.com/en-US/docs/alexa/account-linking/account-linking-best-practices.html
     https://developer.amazon.com/en-US/docs/alexa/account-linking/requirements-account-linking.html
-  - Google lists client_id, redirect_uri, state, scope and response_type
-    for the authorization endpoint, with no locale parameter:
+  - Google's account linking API reference lists client_id,
+    redirect_uri, state, response_type, an optional scope, PKCE
+    (code_challenge, code_challenge_method) and an optional user_locale,
+    "the Google Account language setting" as a BCP 47 tag; the Google
+    Home and OAuth linking pages list the first five only:
+    https://developers.google.com/identity/account-linking/your-api-reference
     https://developers.home.google.com/cloud-to-cloud/project/authorization
     https://developers.google.com/identity/account-linking/oauth-linking
-  So the linking page follows Accept-Language (the app's language) unless
-  the person has chosen otherwise. The language menu on the linking page
+  So the linking page follows Google's user_locale when sent, else
+  Accept-Language (the app's language), unless the person has chosen
+  otherwise. The language menu on the linking page
   is a plain form: it returns to the same authorization request, which
   starts again in the new language; a failed sign-in returns there too.
 - The Google Translate widget, its flags and its Content-Security-Policy

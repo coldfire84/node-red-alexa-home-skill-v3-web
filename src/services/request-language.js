@@ -61,6 +61,16 @@ function withoutPageLanguage(url) {
   return url.slice(0, index) + (rest ? '?' + rest : '');
 }
 
+// Where a platform names the person's language: Google's account linking
+// request carries user_locale (Amazon's sends none; the Alexa app's
+// Accept-Language is used)
+const LINKING_START = '/auth/start';
+function platformHint(req) {
+  if (req.method !== 'GET' || req.path !== LINKING_START) return undefined;
+  const value = req.query && req.query.user_locale;
+  return typeof value === 'string' && value.length <= 35 ? value : undefined;
+}
+
 /**
  * Pick the request's language and give it to the views (once). only: a
  * language for this response alone (the English version of a policy).
@@ -74,6 +84,7 @@ function applyLanguage(req, res, only) {
     : i18n.resolve({
         saved,
         chosen,
+        hint: platformHint(req),
         acceptLanguage: req.headers['accept-language'],
       });
   const text = i18n.translator(locale);
