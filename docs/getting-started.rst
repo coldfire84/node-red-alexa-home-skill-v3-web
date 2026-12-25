@@ -206,7 +206,7 @@ You can also select a Context Store for the nodes to use: this must be a memory-
 
 You can now start to build flows using the concept and example flows in this documentation for inspiration.
 
-.. tip:: Unless you are hosting your own instance of the API, you can leave the default "MQTT Hostname" and "Web API Hostname" fields as-is.
+.. tip:: Leave the "MQTT Hostname" and "Web API Hostname" fields at their defaults.
 
 .. warning:: You only need to define your account configuration once, re-use this configuration across all of your flow.
 
