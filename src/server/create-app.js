@@ -25,7 +25,9 @@ const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 
 // Third-party origins the pages load scripts, styles, fonts and images from
-const CDN_ORIGINS = ['https://cdn.jsdelivr.net', 'https://cdn.rawgit.com'];
+// (Bootstrap is served by the app, so sign-in and account linking pages load
+// nothing from other sites)
+const CDN_ORIGINS = ['https://cdn.rawgit.com'];
 const GOOGLE_TRANSLATE_ORIGINS = [
   'https://translate.google.com',
   'https://translate.googleapis.com',
@@ -285,6 +287,12 @@ function createApp({ sessionStore, cookieSecret }) {
     '/static/octicons',
     express.static(octicons),
     express.static(path.join(octicons, 'svg'))
+  );
+  app.use(
+    '/static/vendor/bootstrap',
+    express.static(
+      path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist')
+    )
   );
   app.use(
     '/static/vendor/jquery',
