@@ -177,6 +177,32 @@
   outline: 2px solid var(--bs-warning-text-emphasis, #664d03);
   outline-offset: 2px;
 }
+/* Capability icons: a wrapping row. Below desktop width they are drawn
+   smaller, four to a line on tablets and three on phones, so a device with
+   many interfaces keeps a short row */
+.device-caps-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+@media (max-width: 991.98px) {
+  .device-caps-grid {
+    width: calc(4 * 2.1rem + 3 * 2px);
+  }
+  .device-caps-grid .action {
+    /* the icons are 3:2 */
+    width: 2.1rem;
+    height: 1.4rem;
+    padding: 0;
+    margin: 0;
+  }
+}
+@media (max-width: 575.98px) {
+  .device-caps-grid {
+    width: calc(3 * 2.1rem + 2 * 2px);
+  }
+}
 .device-table .device-manage {
   width: 1%;
   white-space: nowrap;

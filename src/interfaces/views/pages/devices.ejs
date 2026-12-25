@@ -46,10 +46,12 @@
 						<small class="d-block d-sm-none fw-normal text-muted"><%= device.description %></small>
 					</th>
 					<td class="d-none d-sm-table-cell"><%= device.description %></td>
-					<td>
+					<td class="device-caps">
+						<div class="device-caps-grid">
 						<% device.capabilities.forEach(function(action){ %>
 							<img class="action" src="/static/images/<%= action %>.png" alt="<%= action %>" title="<%= action %>">
 						<% }); %>
+						</div>
 					</td>
 					<td class="device-manage">
 						<div class="d-flex flex-nowrap gap-1">
