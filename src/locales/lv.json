@@ -1,0 +1,711 @@
+{
+  "titles": {
+    "home": "Sākums",
+    "about": "Par pakalpojumu",
+    "privacy": "Privātuma politika",
+    "tos": "Pakalpojuma noteikumi",
+    "login": "Pierakstīšanās",
+    "register": "Reģistrācija",
+    "verify": "Konta verifikācija",
+    "verifyResend": "Atkārtota verifikācija",
+    "changePassword": "Paroles maiņa",
+    "lostPassword": "Konta atkopšana",
+    "account": "Mans konts",
+    "devices": "Manas ierīces",
+    "linking": "Konta saistīšana"
+  },
+  "nav": {
+    "main": "Galvenā",
+    "menu": "Izvēlne",
+    "home": "Sākums",
+    "documentation": "Dokumentācija",
+    "inEnglish": "angļu valodā",
+    "opensNewTab": "(tiek atvērta jaunā cilnē)",
+    "about": "Par pakalpojumu",
+    "privacy": "Privātuma politika",
+    "login": "Pierakstīties",
+    "register": "Reģistrēties",
+    "account": "Konts",
+    "signedInAs": "Lietotājs: <strong translate=\"no\">{{user}}</strong>",
+    "myDevices": "Manas ierīces",
+    "myAccount": "Mans konts",
+    "logout": "Izrakstīties"
+  },
+  "theme": {
+    "label": "Motīvs",
+    "system": "Sistēmas",
+    "light": "Gaišs",
+    "dark": "Tumšs"
+  },
+  "language": {
+    "label": "Valoda",
+    "choose": "Izvēlieties valodu",
+    "apply": "Mainīt"
+  },
+  "footer": {
+    "legal": "Juridiskā informācija",
+    "privacy": "Privātuma politika",
+    "terms": "Pakalpojuma noteikumi"
+  },
+  "common": {
+    "close": "Aizvērt"
+  },
+  "home": {
+    "welcome": "Laipni lūdzam {{brand}} reģistrācijas vietnē – šis pakalpojums darbojas gan ar Amazon Alexa, gan ar Google Assistant/ Google Home.",
+    "availability": "Šis tīmekļa pakalpojums ir pieejams 12 Amazon Alexa tirgos, bet Google Home/ Google Assistant – angļu un vācu valodā (sekos vēl citi tirgi!), un tas ļauj ātri pievienot balss vadību jūsu Node-RED plūsmām.",
+    "outOfBand": "Pakalpojums atbalsta \"ārpus joslas\" stāvokļa atjauninājumus (no fiziskas vai citas automatizētas mijiedarbības ar ierīci), vienlaikus nodrošinot ierīču stāvokļa redzamību reāllaikā viedo asistentu lietotnēs.",
+    "support": "Šī pakalpojuma turpmāko izstrādi un uzturēšanas izmaksas varat atbalstīt, izmantojot PayPal: {{paypalButton}}, vai arī <a href=\"{{sponsors}}\">programmā GitHub Sponsors.</a>",
+    "donate": "Ziedot ar PayPal",
+    "screenshotAlt": "Alexa un Google Home lietotņu ekrānuzņēmumu kompozīcija",
+    "capabilitiesHeading": "Iespējas",
+    "capabilitiesIntro": "{{brand}} atbalsta virkni iespēju, kas norādītas tālāk tabulā. Ņemiet vērā, ka dažas iespējas ir atkarīgas no reģiona; plašāku informāciju (par Alexa) skatiet sadaļā <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Pašreizējie reģionālie ierobežojumi, kas attiecas uz šo pakalpojumu:",
+    "lockLimit": "<strong>Lock Controller:</strong> nav pieejams lietotājiem Itālijā un Meksikā",
+    "colAlexa": "Alexa saskarne",
+    "colGoogle": "Google īpašība",
+    "colControls": "Atbalstītās darbības",
+    "colUsage": "Lietojuma piemērs",
+    "colCommands": "Komandu piemēri",
+    "experimental": "Eksperimentāls",
+    "experimentalNumber": "Eksperimentāls (tikai numurs)",
+    "experimentalNote": "Eksperimentāls*",
+    "none": "Nav",
+    "openCloseBlinds": "OpenClose (tikai žalūzijām/ markīzēm)",
+    "noCommands": "*Nav komandu*",
+    "notApplicable": "Nav attiecināms",
+    "rows": {
+      "brightness": {
+        "controls": "0–100%, palielināt, samazināt",
+        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "controls": "Kanāla numurs, nosaukums u. c.",
+        "usage": "HTTP Out mezgls",
+        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "controls": "Sarkana, zaļa, zila u. c.",
+        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "controls": "Silta, silti balta, kvēlspuldzes, maigi balta, balta, dienasgaisma, dienasgaismas balta, vēsa, vēsi balta",
+        "usage": "Ar MQTT saderīga vieda spuldze/ gaisma",
+        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
+      },
+      "contact": {
+        "commands": "\"Alexa, is the Kitchen window open?\" Ņemiet vērā, ka šo saskarni var izmantot arī kā trigeri."
+      },
+      "input": {
+        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 un \"chromecast\"",
+        "usage": "Yamaha MusicCast pastiprinātājs",
+        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
+      },
+      "lock": {
+        "controls": "Aizslēgt/ atslēgt",
+        "usage": "Ar MQTT savienota slēdzene",
+        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
+      },
+      "motion": {
+        "commands": "Šo saskarni var izmantot kā trigeri ar Alexa"
+      },
+      "playback": {
+        "controls": "Atskaņot, pauze, apturēt, ātri uz priekšu, attīt atpakaļ, nākamais, iepriekšējais, sākt no sākuma",
+        "usage": "Kodi RPC (ieskaitot Plex papildinājuma vadību)",
+        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
+      },
+      "percentage": {
+        "controls": "Palielināt par %, samazināt par %, iestatīt noteiktu %",
+        "usage": "Jebkurš ar MQTT saderīgs ventilators",
+        "commands": "\"Alexa, set Bedroom Fan to 50%\""
+      },
+      "power": {
+        "controls": "Ieslēgt/ izslēgt",
+        "usage": "Jebkurš ar MQTT saderīgs viedais slēdzis/ kontaktdakša, KODI RPC (ar HDMI CEC)",
+        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
+      },
+      "range": {
+        "controls": "0–100 (žalūzijas), 0–10 (viss pārējais)",
+        "usage": "Jebkuras ar MQTT saderīgas viedās žalūzijas.",
+        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
+      },
+      "scene": {
+        "controls": "Ieslēgt/ izslēgt",
+        "usage": "Jebkurš ar MQTT saderīgs viedais slēdzis",
+        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
+      },
+      "speaker": {
+        "controls": "Iestatīt skaļumu uz #, palielināt/ samazināt skaļumu, izslēgt skaņu, ieslēgt skaņu",
+        "usage": "Pastiprinātājs, AVR, jebkura ierīce, kurai var iestatīt noteiktu skaļumu",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
+      },
+      "stepSpeaker": {
+        "controls": "Palielināt/ samazināt skaļumu, izslēgt skaņu, ieslēgt skaņu",
+        "usage": "Ierīce, kurai nevar iestatīt noteiktu skaļumu, var tikai palielināt/ samazināt un izslēgt skaņu",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
+      },
+      "temperature": {
+        "commands": "\"Alexa, what is the temperature in the Lounge?\""
+      },
+      "thermostat": {
+        "name": "Termostata vadība (viens punkts)",
+        "controls": "Automātiski, eko, apsilde, dzesēšana, noteikta temperatūra",
+        "usage": "Jebkurš termostata galapunkts Node-RED",
+        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
+      }
+    },
+    "footnote": "*Skatiet tirgus/ reģiona ierobežojumus virs tabulas.",
+    "disclaimer": "<b>Atruna</b>: es/ šī pakalpojuma un vietnes veidotāji neesam atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku."
+  },
+  "interfaces": {
+    "BrightnessController": "Spilgtuma vadība",
+    "ChannelController": "Kanālu vadība",
+    "ColorController": "Krāsas vadība",
+    "ColorTemperatureController": "Krāsu temperatūras vadība",
+    "ContactSensor": "Kontakta sensors",
+    "InputController": "Ievades vadība",
+    "LockController": "Slēdzenes vadība",
+    "MotionSensor": "Kustības sensors",
+    "PercentageController": "Procentu vadība",
+    "PlaybackController": "Atskaņošanas vadība",
+    "PowerController": "Barošanas vadība",
+    "RangeController": "Diapazona vadība",
+    "SceneController": "Ainu vadība",
+    "Speaker": "Skaļruņa vadība",
+    "StepSpeaker": "Pakāpeniska skaļruņa vadība",
+    "TemperatureSensor": "Temperatūras sensors",
+    "ThermostatController": "Termostata vadība"
+  },
+  "about": {
+    "heading": "Par šo pakalpojumu",
+    "origins": "Par šī pakalpojuma izcelsmi varat izlasīt <a href=\"{{url}}\">šeit</a>",
+    "helpHeading": "Nepieciešama palīdzība?",
+    "help": "Ir pieejama <a href=\"/docs\">plaša dokumentācija</a>.",
+    "stuck": "Joprojām neizdodas? Izlasiet <a href=\"{{docs}}\">dokumentāciju</a> vai uzdodiet jautājumus, ziņojiet par kļūdām un iesakiet jaunas funkcijas <a href=\"{{issues}}\">šī projekta GitHub repozitorijā</a>.",
+    "slack": "Ir arī jauns <a href=\"{{url}}\">Slack kanāls</a>, kurā varat piedalīties diskusijā!",
+    "disclaimerHeading": "Atruna",
+    "disclaimer": "Es/ šī pakalpojuma un/ vai vietnes veidotāji un līdzdalībnieki neesam atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par zudumiem vai bojājumiem saistībā ar aprīkojumu, īpašumu, traumām vai dzīvību. Jūs izmantojat šo pakalpojumu uz savu risku.",
+    "privacyHeading": "Privātuma politika",
+    "privacyLink": "Noklikšķiniet, lai skatītu ar šo pakalpojumu saistīto <a href=\"/privacy\">privātuma politiku</a>.",
+    "privacySummary": "Faktiski tiek glabāts ierobežots personas datu apjoms, proti, jūsu e-pasta adrese, lietotājvārds, dzīvesvietas valsts un informācija, ko ievadāt par konkrētām ierīcēm, kuras vēlaties vadīt. IP adreses tiek glabātas arī reversā starpniekservera žurnālos un Google Analytics, lai palīdzētu novērst pakalpojuma problēmas.",
+    "cookiesSummary": "Sīkfaili tiek izmantoti, lai uzturētu pārlūka sesijas un sekotu pakalpojuma veiktspējai, izmantojot Google Analytics platformas. Šie dati ļauj nākotnē uzlabot/ attīstīt pakalpojumu, lai novērstu veiktspējas problēmas."
+  },
+  "login": {
+    "heading": "Lūdzu, pierakstieties",
+    "username": "Lietotājvārds",
+    "password": "Parole",
+    "submit": "Pierakstīties",
+    "lostPassword": "Aizmirsāt paroli?",
+    "resendVerification": "Atkārtoti nosūtīt konta verifikācijas e-pastu",
+    "register": "Reģistrēt kontu?",
+    "viewTerms": "Skatīt pakalpojuma noteikumus",
+    "viewPrivacy": "Skatīt privātuma politiku"
+  },
+  "signInErrors": {
+    "incorrect": "Nepareiza parole vai lietotājvārds",
+    "locked": "Konts ir bloķēts pārāk daudzu neveiksmīgu pierakstīšanās mēģinājumu dēļ",
+    "tooSoon": "Konts pašlaik ir bloķēts. Mēģiniet vēlāk vēlreiz",
+    "noUsername": "Lietotājvārds netika norādīts",
+    "noPassword": "Parole netika norādīta",
+    "missing": "Trūkst pieteikšanās datu",
+    "disabled": "Lietotāja konts ir atspējots!",
+    "notVerified": "Lietotāja konts nav verificēts!",
+    "notPossible": "Autentifikācija nav iespējama. Nav saglabāta sāls vērtība"
+  },
+  "register": {
+    "heading": "Konta reģistrācija",
+    "username": "Lietotājvārds",
+    "usernameTitle": "Rakstzīmes a–z, 0–9, garums 5–15 rakstzīmes.",
+    "usernameHelp": "Jāraksta ar mazajiem burtiem, 5–15 rakstzīmes, atļauti a–z un 0–9.",
+    "email": "E-pasts",
+    "emailTitle": "E-pasta adrese.",
+    "emailHelp": "Jums būs jāverificē sava e-pasta adrese.",
+    "country": "Valsts",
+    "countryHelp": "Jāsakrīt ar tā Amazon konta valsti, kuru izmantojat ar Alexa/ Echo ierīcēm.",
+    "password": "Parole",
+    "passwordTitle": "Jāietver lielie burti, mazie burti, cipari/ speciālās rakstzīmes un vismaz 12 rakstzīmes",
+    "passwordHelp": "Vismaz 12 rakstzīmes, jāietver lielie/ mazie burti, cipari/ simboli.",
+    "submit": "Reģistrēties"
+  },
+  "verify": {
+    "heading": "Konta verifikācija",
+    "intro": "Ievadiet marķiera vērtību un noklikšķiniet uz \"Verificēt kontu\", lai pabeigtu konta verifikāciju!",
+    "token": "Marķieris",
+    "submit": "Verificēt kontu",
+    "noToken": "URL nav norādīta marķiera vērtība, lūdzu, ievadiet marķiera vērtību tālāk manuāli!"
+  },
+  "verifyResend": {
+    "heading": "Atkārtoti nosūtīt verifikācijas e-pastu",
+    "intro": "Izmantojiet šo veidlapu, lai atkārtoti nosūtītu konta verifikācijas e-pastu.",
+    "email": "E-pasta adrese",
+    "submit": "Nosūtīt"
+  },
+  "lostPassword": {
+    "heading": "Paroles atiestatīšanas pieprasījums",
+    "email": "E-pasta adrese",
+    "submit": "Atiestatīt paroli"
+  },
+  "changePassword": {
+    "heading": "Jaunas paroles iestatīšana",
+    "email": "E-pasta adrese",
+    "emailPlaceholder": "Apstipriniet e-pasta adresi",
+    "emailHelp": "Jāievada manuāli, lai e-pasta skeneri neizmantotu vienreizējo marķieri!",
+    "token": "Marķieris",
+    "current": "Pašreizējā parole",
+    "new": "Jaunā parole",
+    "confirm": "Apstipriniet paroli",
+    "confirmTitle": "Ievadiet paroli vēlreiz",
+    "help": "Parolē jābūt vismaz 12 rakstzīmēm, un tajā jāietver lielie burti, mazie burti un cipari/ simboli.",
+    "submit": "Saglabāt paroli"
+  },
+  "account": {
+    "heading": "Mans konts",
+    "intro": "Izmantojiet šo veidlapu, lai atjauninātu savu e-pasta adresi un dzīvesvietas valsti; šeit varat arī pāriet uz paroles atiestatīšanas veidlapu.",
+    "username": "Lietotājvārds:",
+    "usernameTitle": "Rakstzīmes a–z, A–Z, 0–9, garums 5–15 rakstzīmes.",
+    "email": "E-pasts:",
+    "country": "Valsts:",
+    "cancel": "Atcelt",
+    "save": "Saglabāt izmaiņas",
+    "passwordIntro": "Lai mainītu paroli, noklikšķiniet uz tālāk redzamās pogas.",
+    "changePassword": "Mainīt paroli",
+    "tokensIntro": "Atiestatiet savus Google un Amazon OAuth marķierus, izmantojot tālāk redzamo pogu (ņemiet vērā, ka pēc tam jums būs atkārtoti jāsaista savs konts(-i), lai atkal izmantotu šo pakalpojumu!).",
+    "deleteTokens": "Dzēst marķierus",
+    "deleteIntro": "Vai nolēmāt noņemt savu kontu? Noklikšķiniet uz tālāk redzamās pogas, lai dzēstu savu kontu un visus saistītos datus.",
+    "deleteAccount": "Dzēst kontu"
+  },
+  "devices": {
+    "warning": "Brīdinājums!",
+    "verifyWarning": "<strong>Brīdinājums!</strong> Jums jāverificē savs konts! Atveriet <a href=\"{{url}}\">{{url}}</a>, lai izveidotu e-pasta verifikācijas marķieri un pabeigtu procesu.",
+    "linkWarning": "<strong>Brīdinājums!</strong> Lai izmantotu šo pakalpojumu, jums vēl jāsaista savs Amazon/ Google konts! Plašāka informācija ir pieejama <a href=\"/docs\">šeit</a>.",
+    "support": "Šī pakalpojuma turpmāko darbību varat atbalstīt, izmantojot <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> vai <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
+    "heading": "Lietotāja {{user}} ierīces",
+    "total": "Kopā: {{total}}",
+    "colName": "Nosaukums",
+    "colDescription": "Apraksts",
+    "colCapabilities": "Iespējas",
+    "colManage": "Pārvaldība",
+    "needsReview": "Jāpārskata",
+    "issueCount_zero": "{{count}} problēmu",
+    "issueCount_one": "{{count}} problēma",
+    "issueCount_other": "{{count}} problēmas",
+    "reviewLabel": "Jāpārskata: {{name}}, {{issues}}",
+    "reviewTitle": "{{issues}}: {{fields}}",
+    "edit": "Rediģēt",
+    "editLabel": "Rediģēt {{name}}",
+    "delete": "Dzēst",
+    "deleteLabel": "Dzēst {{name}}",
+    "add": "Pievienot ierīci",
+    "changesSent": "Jūsu ierīču izmaiņas tiek automātiski nosūtītas uz saistītajiem Alexa un Google Home kontiem, parasti dažu sekunžu laikā. Saistot vai atkārtoti saistot Alexa prasmi, Alexa arī tiek nosūtītas jūsu ierīces."
+  },
+  "deviceForm": {
+    "title": "Ierīces konfigurācija",
+    "issuesTitle": "Šīs ierīces problēmas",
+    "name": "Nosaukums",
+    "nameHelp": "Burti, cipari, atstarpes un apostrofi, līdz 128 rakstzīmēm. Šo nosaukumu jūs sakāt Alexa.",
+    "description": "Apraksts",
+    "roomHint": "Google telpas norāde",
+    "optional": "Neobligāti",
+    "deviceType": "Ierīces veids",
+    "interfaces": "Saskarnes",
+    "types": {
+      "ACTIVITY_TRIGGER": "Darbība/ aina",
+      "CONTACT_SENSOR": "Kontakta sensors",
+      "EXTERIOR_BLIND": "Ārējās žalūzijas",
+      "FAN": "Ventilators",
+      "INTERIOR_BLIND": "Iekšējās žalūzijas",
+      "LIGHT": "Gaisma/ spuldze",
+      "MOTION_SENSOR": "Kustības sensors",
+      "TV": "Multivide",
+      "SMARTLOCK": "Viedā slēdzene",
+      "SMARTPLUG": "Viedā kontaktdakša/ rozete",
+      "SWITCH": "Viedais slēdzis",
+      "SPEAKER": "Skaļrunis",
+      "TEMPERATURE_SENSOR": "Temperatūras sensors",
+      "THERMOSTAT": "Termostats/ HVAC",
+      "OTHER": "Papildu/ cits"
+    },
+    "advancedTip": "\"Eksperta\" režīms – definējiet savu pielāgotu ierīci. ! Rezultāti var atšķirties !",
+    "caps": {
+      "BrightnessController": {
+        "label": "Spilgtums",
+        "tip": "Iestatīt procentus, palielināt, samazināt, aptumšot"
+      },
+      "ChannelController": {
+        "label": "Kanāls",
+        "tip": "Mainīt kanālu pēc nosaukuma vai numura"
+      },
+      "ColorController": {
+        "label": "Krāsa",
+        "tip": "Iestatīt krāsu pēc nosaukuma"
+      },
+      "ColorTemperatureController": {
+        "label": "Krāsu temperatūra",
+        "tip": "Iestatīt krāsu temperatūru, palielināt, samazināt, vēsāk, siltāk"
+      },
+      "ContactSensor": {
+        "label": "Kontakta sensors",
+        "tip": "Padarīt sensora datus nolasāmus"
+      },
+      "InputController": {
+        "label": "Ievade",
+        "tip": "Iestatīt ierīces ievadi pēc nosaukuma, piem., HDMI1, Phono"
+      },
+      "LockController": {
+        "label": "Slēdzene",
+        "tip": "Aizslēgt un atslēgt"
+      },
+      "MotionSensor": {
+        "label": "Kustības sensors",
+        "tip": "Padarīt sensora datus nolasāmus"
+      },
+      "PercentageController": {
+        "label": "Procenti",
+        "tip": "Iestatīt procentus, samazināt, palielināt"
+      },
+      "PlaybackController": {
+        "label": "Atskaņošana",
+        "tip": "Atskaņot, pauze, apturēt, attīt atpakaļ, ātri uz priekšu, nākamais, iepriekšējais"
+      },
+      "PowerController": {
+        "label": "Barošana",
+        "tip": "Ieslēgt, izslēgt"
+      },
+      "RangeController": {
+        "label": "Diapazons",
+        "tip": "Žalūzijas 1–100 ar sākumiestatījumiem \"Atvērt\" un \"Aizvērt\", citas ierīces 1 -> 10 ar sākumiestatījumiem \"Zems\", \"Vidējs\" un \"Augsts\""
+      },
+      "SceneController": {
+        "label": "Aina",
+        "tip": "Ieslēgt ainu vai darbību (darbību kopumu)"
+      },
+      "Speaker": {
+        "label": "Skaļrunis",
+        "tip": "\"Viedais\" skaļrunis – iestatīt noteiktu skaļumu, palielināt, samazināt, izslēgt un ieslēgt skaņu"
+      },
+      "StepSpeaker": {
+        "label": "Skaļrunis (vienkāršs)",
+        "tip": "\"Parasts\" skaļrunis – palielināt, samazināt skaļumu, izslēgt un ieslēgt skaņu"
+      },
+      "TemperatureSensor": {
+        "label": "Temperatūras sensors",
+        "tip": "Padarīt sensora datus nolasāmus"
+      },
+      "ThermostatController": {
+        "label": "Termostats",
+        "tip": "Iestatīt temperatūru, palielināt, samazināt, iestatīt apsildes vai dzesēšanas režīmu"
+      }
+    },
+    "thermostatModes": "Termostata režīmi",
+    "modes": {
+      "AUTO": "Automātiski",
+      "COOL": "Dzesēšana",
+      "HEAT": "Apsilde",
+      "ECO": "Eko",
+      "ON": "Ieslēgts",
+      "OFF": "Izslēgts"
+    },
+    "range": "Atbalstītais diapazons",
+    "minValue": "Min. vērtība (°/K)",
+    "maxValue": "Maks. vērtība (°/K)",
+    "minLabel": "Minimālā vērtība",
+    "maxLabel": "Maksimālā vērtība",
+    "scale": "Skalas iespējas",
+    "celsius": "°Celsija",
+    "fahrenheit": "°Fārenheita",
+    "googleTwoFactor": "Google Home 2FA",
+    "requirePin": "Pieprasīt PIN",
+    "requirePinTip": "Pieprasīt otro faktoru/ PIN komandas izpildei",
+    "devicePin": "Ierīces PIN",
+    "stateReporting": "Stāvokļa ziņošana",
+    "reportState": "Ziņot stāvokli",
+    "reportStateTip": "Alexa stāvokļa pieprasījumi ir ierobežoti līdz 250 stundā vienai ierīcei",
+    "reportStateHelp": "Plašāka informācija ir stāvokļa ziņošanas palīdzībā",
+    "save": "Saglabāt"
+  },
+  "client": {
+    "fixBeforeSaving": "Novērsiet pirms saglabāšanas",
+    "needsReview": "Jāpārskata",
+    "reviewLead": "Šī ierīce tika saglabāta, pirms tika ieviestas šīs pārbaudes. Citas izmaiņas varat saglabāt jau tagad, bet šīs problēmas novērst, kad būsiet gatavi.",
+    "needsReviewItem": "Jāpārskata: {{message}}",
+    "fixToSave_zero": "Lai saglabātu, novērsiet {{count}} iepriekš norādīto problēmu.",
+    "fixToSave_one": "Lai saglabātu, novērsiet {{count}} iepriekš norādīto problēmu.",
+    "fixToSave_other": "Lai saglabātu, novērsiet {{count}} iepriekš norādītās problēmas.",
+    "saveFailed": "Ierīci neizdevās saglabāt. Mēģiniet vēlreiz.",
+    "confirmDeleteDevice": "Vai tiešām vēlaties dzēst šo ierīci?",
+    "confirmSaveAccount": "Vai tiešām vēlaties saglabāt konta izmaiņas?",
+    "accountSaveFailed": "Neizdevās saglabāt konta izmaiņas!",
+    "emailCountryRequired": "Pārliecinieties, ka ir norādīta e-pasta adrese un valsts!",
+    "nothingChanged": "E-pasta adrese un valsts nav mainītas, nav ko saglabāt!",
+    "confirmDeleteTokens": "Vai tiešām vēlaties dzēst savus OAuth marķierus? Lai atkal izmantotu šo pakalpojumu, jums būs atkārtoti jāsaista savi Amazon/ Google konti!",
+    "confirmDeleteAccount": "Vai tiešām vēlaties dzēst savu kontu/ visus saistītos datus? Šo darbību nevar atsaukt!",
+    "registerFailed": "Neizdevās izveidot lietotāja kontu, atbilde: {{response}}",
+    "passwordsDontMatch": "Paroles nesakrīt"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "Ievadiet nosaukumu.",
+      "length": "Nosaukumā var būt ne vairāk kā {{max}} rakstzīmes.",
+      "characters": "Alexa nosaukumos var būt tikai burti, cipari, atstarpes un apostrofi."
+    },
+    "description": {
+      "required": "Ievadiet aprakstu.",
+      "length": "Aprakstā var būt ne vairāk kā {{max}} rakstzīmes."
+    },
+    "displayCategories": {
+      "required": "Izvēlieties veidu.",
+      "unknown": "Izvēlieties veidu no saraksta."
+    },
+    "capabilities": {
+      "required": "Izvēlieties vismaz vienu darbību.",
+      "unknown": "Izvēlieties darbības no saraksta."
+    },
+    "reportState": {
+      "type": "Stāvokļa ziņošana ir ieslēgta vai izslēgta."
+    },
+    "temperatureScale": {
+      "required": "Izvēlieties Celsija vai Fārenheita skalu."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Termostatam nepieciešams režīms HEAT vai COOL (Alexa pieprasa vienu no tiem)."
+    },
+    "temperatureRange": {
+      "invalid": "Ievadiet minimālo temperatūru, kas ir zemāka par maksimālo."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Ievadiet krāsu temperatūras diapazonu veselos kelvinos no {{min}} līdz {{max}}, minimālajai vērtībai jābūt zemākai par maksimālo."
+    },
+    "cookie": {
+      "invalid": "Sīkfails nav derīgs."
+    }
+  },
+  "rulesHint": {
+    "friendlyName": {
+      "characters": "Ja Alexa to neatpazīst, pārdēvējiet ierīci, pēc tam izmantojiet ar Alexa jauno nosaukumu un atjauniniet visas rutīnas."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Līdz tam Alexa tiek norādīts, ka šim termostatam ir apsildes režīms."
+    },
+    "temperatureScale": {
+      "required": "Līdz tam Alexa un Google tiek norādīta Celsija skala."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Alexa baltās krāsas toņi ir no 2200 (silti balta) līdz 7000 (vēsi balta)."
+    },
+    "temperatureRange": {
+      "invalid": "Alexa un Google izmanto šo diapazonu, lai noraidītu iestatījumus ārpus tā."
+    }
+  },
+  "fields": {
+    "friendlyName": "Nosaukums",
+    "description": "Apraksts",
+    "displayCategories": "Ierīces veids",
+    "capabilities": "Saskarnes",
+    "reportState": "Stāvokļa ziņošana",
+    "temperatureScale": "Temperatūras skala",
+    "thermostatModes": "Termostata režīmi",
+    "temperatureRange": "Temperatūras diapazons",
+    "colorTemperatureRange": "Krāsu temperatūras diapazons",
+    "cookie": "Sīkfails"
+  },
+  "linking": {
+    "heading": "Savienošana ar {{client}}",
+    "needTo": "Lai izmantotu šo pakalpojumu, jums:",
+    "stepAccount": "jāizveido <a href=\"/new-user\">konts</a>;",
+    "stepDevices": "jādefinē viena vai vairākas <a href=\"/devices\">ierīces</a>;",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">jāinstalē saistītie <span translate=\"no\">Node-RED</span> mezgli</a>;",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">jāiestata <span translate=\"no\">Node-RED</span> plūsmas</a>, izmantojot savas ierīces.",
+    "authorise": "Noklikšķiniet uz <em>Autorizēt</em>, lai atļautu {{client}} vadīt jūsu ierīces.",
+    "signInWith": "Lūdzu, pierakstieties ar savu <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> kontu.",
+    "permission": "Saistot savu kontu, jūs atļaujat {{client}} vadīt jūsu ierīces.",
+    "signedInAs": "Lietotājs: <strong>{{name}}</strong>.",
+    "notUser": "Neesat {{user}}?",
+    "username": "Lietotājvārds",
+    "usernameHelp": "Ņemiet vērā, ka lietotājvārdā tiek nošķirti lielie un mazie burti.",
+    "password": "Parole",
+    "submit": "Autorizēt",
+    "signInFailed": "Jūsu e-pasta adrese vai parole bija nepareiza. Lūdzu, mēģiniet vēlreiz."
+  },
+  "errors": {
+    "code": "Kļūda {{status}}",
+    "home": "Uz sākumlapu",
+    "myDevices": "Manas ierīces",
+    "login": "Pierakstīties",
+    "help": "Nepieciešama palīdzība? Skatiet <a href=\"{{docs}}\">dokumentāciju</a>.",
+    "notFound": {
+      "heading": "Lapa nav atrasta",
+      "text": "Šajā adresē nav lapas. Tā, iespējams, ir pārvietota, vai saitē ir drukas kļūda."
+    },
+    "server": {
+      "heading": "Radās problēma",
+      "text": "Lapu nevarēja parādīt mūsu puses problēmas dēļ. Lūdzu, mēģiniet vēlreiz pēc dažām minūtēm."
+    },
+    "other": {
+      "title": "Kļūda {{status}}",
+      "heading": "Šo pieprasījumu nevarēja apstrādāt",
+      "text": "Pieprasījumu nevarēja izpildīt (kļūda {{status}}). Lūdzu, atgriezieties un mēģiniet vēlreiz."
+    }
+  },
+  "api": {
+    "passwordComplexity": "Parole neatbilst sarežģītības prasībām!",
+    "emailFormat": "Nepareizs e-pasta adreses formāts!",
+    "usernameFormat": "Nepareizs lietotājvārda formāts!",
+    "verificationSent": "Verifikācijas e-pasts ir nosūtīts uz: {{email}}; lai izmantotu šo pakalpojumu, jums jāverificē savs konts.",
+    "verificationFailed": "Neizdevās nosūtīt verifikācijas e-pastu!",
+    "creationFailed": "Neizdevās izveidot jaunu lietotāju!",
+    "requiredFields": "Lūdzu, aizpildiet visus obligātos laukus!",
+    "emailExists": "Lietotājs ar šo e-pasta adresi jau pastāv!",
+    "tokenNotFound": "Nevar atrast atbilstošu marķieri!",
+    "tokenAccountNotFound": "Nevar atrast ar marķieri saistīto kontu!",
+    "alreadyVerified": "Jūsu konts jau ir verificēts!",
+    "verified": "Konts ir verificēts, tagad varat izmantot pakalpojumu!",
+    "fillInToken": "Lūdzu, noteikti ievadiet marķiera vērtību!",
+    "updateFailed": "Neizdevās atjaunināt lietotāja kontu!",
+    "accountNotFoundEmail": "Nevar atrast atbilstošu kontu, pārbaudiet norādīto e-pasta adresi!",
+    "verificationResent": "Verifikācijas e-pasts ir nosūtīts uz: {{email}}",
+    "missingEmail": "Trūkst e-pasta adreses!",
+    "verificationTokenFailed": "Neizdevās izveidot un nosūtīt e-pasta verifikācijas marķieri!",
+    "enterCurrentPassword": "Lūdzu, ievadiet pašreizējo paroli!",
+    "tooManyAttempts": "Pārāk daudz mēģinājumu, lūdzu, brīdi uzgaidiet un mēģiniet vēlreiz!",
+    "currentPasswordIncorrect": "Pašreizējā parole ir nepareiza!",
+    "passwordChanged": "Parole nomainīta!",
+    "passwordProblem": "Problēma, iestatot jauno paroli",
+    "passwordError": "Kļūda, iestatot jauno paroli!",
+    "tokenUnknown": "Marķieris netika atpazīts, iespējams, tā derīgums ir beidzies vai tas jau ir izmantots!",
+    "userNotFoundEmail": "Nevar atrast lietotāju ar norādīto e-pasta adresi!",
+    "resetSent": "Paroles atiestatīšanas e-pasts ir nosūtīts uz: {{email}}.",
+    "resetFailed": "Neizdevās nosūtīt paroles atiestatīšanas e-pastu!",
+    "resetError": "Kļūda, veidojot aizmirstās paroles marķieri/ e-pastu",
+    "renderFailed": "Neizdevās attēlot lapu!",
+    "uniqueNames": "Lūdzu, pārliecinieties, ka jūsu ierīcēm ir unikāli nosaukumi!",
+    "maxDevices": "Jums var būt līdz {{max}} ierīcēm – tas ir maksimālais skaits, ko Alexa atļauj vienam kontam.",
+    "lockPin": "Kā Google Home lietotājam jums savai slēdzenei jāiestata PIN!",
+    "createFailed": "Neizdevās izveidot ierīci!",
+    "selectCountry": "Lūdzu, izvēlieties valsti!",
+    "accountNotFound": "Konts nav atrasts!",
+    "emailUnusable": "Šo e-pasta adresi nevar izmantot!",
+    "accountUpdateFailed": "Nevar atjaunināt lietotāja kontu!",
+    "accountDeleted": "Konts dzēsts",
+    "unsafeFields": "Lauku nosaukumi nedrīkst sākties ar $ vai saturēt punktu.",
+    "duplicateInRequest": "Katra ierīce pieprasījumā var būt tikai vienu reizi.",
+    "changedDuringUpdate": "Ierīce tika mainīta atjaunināšanas laikā, nosūtiet atjauninājumu vēlreiz."
+  },
+  "email": {
+    "verify": {
+      "subject": "{{brand}} konta verifikācija",
+      "thanks": "Paldies, ka reģistrējāties pakalpojumā {{brand}}.",
+      "username": "Jūsu lietotājvārds ir {{username}}.",
+      "need": "Lai izmantotu pakalpojumu, jums jāverificē sava e-pasta adrese.",
+      "follow": "Atveriet <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, lai verificētu savu kontu.",
+      "followText": "Atveriet {{url}}, lai verificētu savu kontu.",
+      "validity": "Šī saite būs derīga tikai nākamās 12 stundas un darbosies tikai vienu reizi.",
+      "tooLate": "Par vēlu? Atveriet <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, lai izveidotu jaunu marķieri.",
+      "tooLateText": "Par vēlu? Atveriet {{url}}, lai izveidotu jaunu marķieri."
+    },
+    "reset": {
+      "subject": "{{brand}} paroles atiestatīšana",
+      "hello": "Labdien!",
+      "request": "Nesen tika pieprasīts atiestatīt jūsu {{brand}} konta paroli.",
+      "username": "Jūsu lietotājvārds ir {{username}}.",
+      "follow": "Atveriet šo saiti, lai atiestatītu paroli",
+      "validity": "Šī saite būs derīga tikai nākamās 24 stundas un darbosies tikai vienu reizi."
+    }
+  },
+  "legal": {
+    "translationNotice": "Šī lapa ir tulkojums, kas sniegts ērtības labad. Saistoša ir tikai angļu valodas versija; ja šis tulkojums un angļu valodas versija atšķiras, noteicošā ir angļu valodas versija.",
+    "englishVersion": "Izlasiet <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">angļu valodas versiju</a>."
+  },
+  "privacy": {
+    "heading": "Privātuma politika",
+    "effective": "Spēkā stāšanās datums: {{date}}",
+    "operator": "{{brand}} (\"CB-NET\", \"mēs\", \"mūs\" vai \"mūsu\") pārvalda tīmekļa vietni https://{{fqdn}} (turpmāk – \"Pakalpojums\").",
+    "informs": "Šajā lapā ir sniegta informācija par mūsu politiku attiecībā uz personas datu vākšanu, izmantošanu un izpaušanu, kad izmantojat mūsu Pakalpojumu, un par jūsu izvēles iespējām saistībā ar šiem datiem. Mūsu {{brand}} privātuma politika tiek pārvaldīta, izmantojot <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
+    "agreement": "Mēs izmantojam jūsu datus, lai nodrošinātu un uzlabotu Pakalpojumu. Izmantojot Pakalpojumu, jūs piekrītat informācijas vākšanai un izmantošanai saskaņā ar šo politiku. Ja vien šajā privātuma politikā nav noteikts citādi, šajā privātuma politikā lietotajiem terminiem ir tāda pati nozīme kā mūsu Noteikumos un nosacījumos, kas pieejami vietnē https://{{fqdn}}/",
+    "collectionHeading": "Informācijas vākšana un izmantošana",
+    "collection": "Mēs vācam vairākus dažādus informācijas veidus dažādiem nolūkiem, lai nodrošinātu un uzlabotu mūsu Pakalpojumu jums.",
+    "typesHeading": "Vākto datu veidi",
+    "personalHeading": "Personas dati",
+    "personal": "Izmantojot mūsu Pakalpojumu, mēs varam lūgt jūs sniegt mums noteiktu personu identificējošu informāciju, ko var izmantot, lai sazinātos ar jums vai jūs identificētu (\"Personas dati\"). Personu identificējoša informācija var ietvert, bet ne tikai:",
+    "personalEmail": "E-pasta adrese",
+    "personalCountry": "Dzīvesvietas valsts",
+    "personalCookies": "Sīkfaili un Lietošanas dati",
+    "usageHeading": "Lietošanas dati",
+    "usage": "Mēs varam vākt arī informāciju par to, kā Pakalpojumam tiek piekļūts un kā tas tiek izmantots (\"Lietošanas dati\"). Šie Lietošanas dati var ietvert tādu informāciju kā jūsu datora interneta protokola adrese (piemēram, IP adrese), pārlūkprogrammas veids, pārlūkprogrammas versija, mūsu Pakalpojuma lapas, kuras apmeklējat, apmeklējuma laiks un datums, šajās lapās pavadītais laiks, unikāli ierīču identifikatori un citi diagnostikas dati.",
+    "lastUsed": "Katram kontam mēs reģistrējam arī dienu (tikai datumu, ne laiku), kad tas pēdējo reizi izmantots no katra no šiem avotiem: Alexa, Google, Node-RED un pierakstīšanās šajā tīmekļa vietnē. Katra jauna diena aizstāj iepriekšējo; kopā ar to netiek glabāta nekāda vēsture, IP adrese, pārlūkprogrammas vai ierīces informācija. Mēs to izmantojam, lai atrastu kontus, kas vairs netiek izmantoti.",
+    "trackingHeading": "Izsekošana un sīkfailu dati",
+    "tracking": "Mēs izmantojam sīkfailus un līdzīgas izsekošanas tehnoloģijas, lai izsekotu darbībām mūsu Pakalpojumā un glabātu noteiktu informāciju.",
+    "cookiesAre": "Sīkfaili ir faili ar nelielu datu apjomu, kas var ietvert anonīmu unikālu identifikatoru. Sīkfaili tiek nosūtīti uz jūsu pārlūkprogrammu no tīmekļa vietnes un tiek glabāti jūsu ierīcē. Tiek izmantotas arī tādas izsekošanas tehnoloģijas kā bākas, tagi un skripti, lai vāktu un izsekotu informāciju un uzlabotu un analizētu mūsu Pakalpojumu.",
+    "refuse": "Jūs varat norādīt savai pārlūkprogrammai atteikt visus sīkfailus vai norādīt, kad tiek sūtīts sīkfails. Tomēr, ja jūs nepieņemat sīkfailus, iespējams, nevarēsiet izmantot dažas mūsu Pakalpojuma daļas.",
+    "examples": "Mūsu izmantoto sīkfailu piemēri:",
+    "sessionCookies": "<strong>Sesijas sīkfaili.</strong> Mēs izmantojam sesijas sīkfailus, lai nodrošinātu mūsu Pakalpojuma darbību.",
+    "preferenceCookies": "<strong>Preferenču sīkfaili.</strong> Mēs izmantojam preferenču sīkfailus, lai atcerētos jūsu preferences un dažādus iestatījumus.",
+    "securityCookies": "<strong>Drošības sīkfaili.</strong> Mēs izmantojam drošības sīkfailus drošības nolūkiem.",
+    "useHeading": "Datu izmantošana",
+    "useIntro": "{{brand}} izmanto savāktos datus dažādiem nolūkiem:",
+    "useProvide": "Lai nodrošinātu un uzturētu Pakalpojumu",
+    "useNotify": "Lai informētu jūs par izmaiņām mūsu Pakalpojumā",
+    "useInteractive": "Lai ļautu jums piedalīties mūsu Pakalpojuma interaktīvajās funkcijās, ja izvēlaties to darīt",
+    "useSupport": "Lai nodrošinātu klientu apkalpošanu un atbalstu",
+    "useAnalysis": "Lai sniegtu analīzi vai vērtīgu informāciju, lai mēs varētu uzlabot Pakalpojumu",
+    "useMonitor": "Lai uzraudzītu Pakalpojuma lietošanu",
+    "useIssues": "Lai atklātu, novērstu un risinātu tehniskas problēmas",
+    "transferHeading": "Datu nosūtīšana",
+    "transfer": "Jūsu informācija, tostarp Personas dati, var tikt nosūtīta uz datoriem un uzglabāta datoros, kas atrodas ārpus jūsu štata, provinces, valsts vai citas valstiskās jurisdikcijas, kur datu aizsardzības tiesību akti var atšķirties no jūsu jurisdikcijā spēkā esošajiem.",
+    "transferUs": "Ja atrodaties ārpus Apvienotās Karalistes un izvēlaties sniegt mums informāciju, lūdzu, ņemiet vērā, ka mēs nosūtām datus, tostarp Personas datus, uz Amerikas Savienotajām Valstīm un apstrādājam tos tur.",
+    "transferConsent": "Jūsu piekrišana šai privātuma politikai, kurai seko šādas informācijas iesniegšana, apliecina jūsu piekrišanu šādai nosūtīšanai.",
+    "transferSteps": "{{brand}} veiks visus pamatoti nepieciešamos pasākumus, lai nodrošinātu, ka jūsu dati tiek apstrādāti droši un saskaņā ar šo privātuma politiku, un jūsu Personas dati netiks nosūtīti nevienai organizācijai vai valstij, ja vien nav ieviesti atbilstoši kontroles pasākumi, tostarp attiecībā uz jūsu datu un citas personiskās informācijas drošību.",
+    "disclosureHeading": "Datu izpaušana",
+    "legalHeading": "Juridiskās prasības",
+    "legalIntro": "{{brand}} var izpaust jūsu Personas datus, labticīgi uzskatot, ka šāda rīcība ir nepieciešama, lai:",
+    "legalComply": "Izpildītu juridisku pienākumu",
+    "legalProtect": "Aizsargātu un aizstāvētu {{brand}} tiesības vai īpašumu",
+    "legalPrevent": "Novērstu vai izmeklētu iespējamus pārkāpumus saistībā ar Pakalpojumu",
+    "legalSafety": "Aizsargātu Pakalpojuma lietotāju vai sabiedrības personisko drošību",
+    "legalLiability": "Aizsargātos pret juridisko atbildību",
+    "securityHeading": "Datu drošība",
+    "security": "Jūsu datu drošība mums ir svarīga, taču atcerieties, ka neviena datu pārraides metode internetā vai elektroniskās glabāšanas metode nav 100% droša, un mēs nevaram garantēt to absolūtu drošību.",
+    "providersHeading": "Pakalpojumu sniedzēji",
+    "providers": "Mēs varam piesaistīt trešo pušu uzņēmumus un privātpersonas, lai atvieglotu mūsu Pakalpojuma darbību (\"Pakalpojumu sniedzēji\"), sniegtu Pakalpojumu mūsu vārdā, veiktu ar Pakalpojumu saistītus pakalpojumus vai palīdzētu mums analizēt, kā tiek izmantots mūsu Pakalpojums.",
+    "providersAccess": "Šīm trešajām personām ir piekļuve jūsu Personas datiem tikai, lai veiktu šos uzdevumus mūsu vārdā, un tām ir pienākums tos neizpaust un neizmantot nekādiem citiem nolūkiem.",
+    "analyticsHeading": "Analītika",
+    "analytics": "Mēs varam izmantot trešo pušu Pakalpojumu sniedzējus, lai uzraudzītu un analizētu mūsu Pakalpojuma lietošanu.",
+    "googleAnalyticsName": "Google Analytics",
+    "googleAnalytics": "Google Analytics ir Google piedāvāts tīmekļa analītikas pakalpojums, kas izseko tīmekļa vietnes datplūsmu un sniedz par to pārskatus. Google izmanto savāktos datus, lai izsekotu un uzraudzītu mūsu Pakalpojuma lietošanu. Šie dati tiek kopīgoti ar citiem Google pakalpojumiem. Google var izmantot savāktos datus, lai kontekstualizētu un personalizētu sava reklāmas tīkla reklāmas.",
+    "googlePrivacy": "Plašāku informāciju par Google privātuma praksi skatiet Google tīmekļa lapā \"Privātums un noteikumi\": <a href=\"{{url}}\">{{url}}</a>",
+    "linksHeading": "Saites uz citām vietnēm",
+    "links": "Mūsu Pakalpojumā var būt saites uz citām vietnēm, kuras nepārvaldām mēs. Ja noklikšķināsiet uz trešās puses saites, jūs nonāksiet šīs trešās puses vietnē. Mēs stingri iesakām jums iepazīties ar katras apmeklētās vietnes privātuma politiku.",
+    "linksControl": "Mēs nekontrolējam un neuzņemamies nekādu atbildību par jebkuru trešo pušu vietņu vai pakalpojumu saturu, privātuma politikām vai praksi.",
+    "childrenHeading": "Bērnu privātums",
+    "children": "Mūsu Pakalpojums nav paredzēts nevienai personai, kas jaunāka par 18 gadiem (\"Bērni\").",
+    "childrenData": "Mēs apzināti nevācam personu identificējošu informāciju no personām, kas jaunākas par 18 gadiem. Ja esat vecāks vai aizbildnis un jums ir zināms, ka jūsu Bērni ir snieguši mums Personas datus, lūdzu, sazinieties ar mums. Ja mums kļūst zināms, ka esam vākuši Personas datus no bērniem bez vecāku piekrišanas pārbaudes, mēs veicam pasākumus, lai izņemtu šo informāciju no mūsu serveriem.",
+    "changesHeading": "Izmaiņas šajā privātuma politikā",
+    "changes": "Mēs laiku pa laikam varam atjaunināt savu privātuma politiku. Mēs jūs informēsim par jebkādām izmaiņām, publicējot jauno privātuma politiku šajā lapā.",
+    "changesNotice": "Mēs jūs informēsim pa e-pastu un/vai ar labi pamanāmu paziņojumu mūsu Pakalpojumā pirms izmaiņu stāšanās spēkā un atjaunināsim \"spēkā stāšanās datumu\" šīs privātuma politikas augšdaļā.",
+    "changesReview": "Jums ieteicams periodiski pārskatīt šo privātuma politiku, lai uzzinātu par izmaiņām. Izmaiņas šajā privātuma politikā stājas spēkā, kad tās tiek publicētas šajā lapā.",
+    "contactHeading": "Sazinieties ar mums",
+    "contact": "Ja jums ir kādi jautājumi par šo privātuma politiku, lūdzu, sazinieties ar mums:",
+    "contactEmail": "Pa e-pastu: {{email}}"
+  },
+  "terms": {
+    "heading": "CB-Net pakalpojuma noteikumi",
+    "termsHeading": "1. Noteikumi",
+    "terms": "Piekļūstot tīmekļa vietnei un pakalpojumiem, kas izvietoti <a href=\"{{url}}\">{{url}}</a>, jūs piekrītat ievērot šos pakalpojuma noteikumus, visus piemērojamos likumus un noteikumus un piekrītat, ka esat atbildīgs par visu piemērojamo vietējo likumu ievērošanu. Ja jūs nepiekrītat kādam no šiem noteikumiem, jums ir aizliegts izmantot šo vietni vai piekļūt tai. Šajā tīmekļa vietnē ietvertos materiālus aizsargā piemērojamie autortiesību un preču zīmju tiesību akti.",
+    "licenseHeading": "2. Lietošanas licence",
+    "copyright": "Autortiesības 2019 CB-Net",
+    "license": "Licencēts saskaņā ar Apache License, Version 2.0 (turpmāk – \"Licence\"); jūs drīkstat izmantot šo failu tikai saskaņā ar Licenci. Licences kopiju varat iegūt šeit:",
+    "licenseAsIs": "Ja vien to neprasa piemērojamie tiesību akti vai par to nav panākta rakstiska vienošanās, saskaņā ar Licenci izplatītā programmatūra tiek izplatīta \"TĀDA, KĀDA TĀ IR\", BEZ JEBKĀDĀM GARANTIJĀM VAI NOSACĪJUMIEM, ne tiešiem, ne netiešiem. Konkrētos noteikumus, kas reglamentē atļaujas un ierobežojumus saskaņā ar Licenci, skatiet Licencē.",
+    "disclaimerHeading": "3. Atruna",
+    "disclaimerAsIs": "Materiāli CB-Net tīmekļa vietnē tiek sniegti principā \"tādi, kādi tie ir\". CB-Net nesniedz nekādas tiešas vai netiešas garantijas un ar šo atsakās no visām citām garantijām un noraida tās, tostarp, bez ierobežojumiem, netiešas garantijas vai nosacījumus par piemērotību pārdošanai, piemērotību konkrētam mērķim vai intelektuālā īpašuma tiesību nepārkāpšanu vai citu tiesību pārkāpšanu.",
+    "disclaimerAccuracy": "Turklāt CB-Net negarantē un nesniedz nekādus apgalvojumus par materiālu izmantošanas precizitāti, iespējamajiem rezultātiem vai uzticamību savā tīmekļa vietnē vai citādi saistībā ar šiem materiāliem vai jebkurās vietnēs, uz kurām ir saites no šīs vietnes.",
+    "limitationsHeading": "4. Ierobežojumi",
+    "limitations": "Nekādā gadījumā CB-Net vai tā piegādātāji nav atbildīgi par jebkādiem zaudējumiem (tostarp, bez ierobežojumiem, zaudējumiem datu vai peļņas zuduma dēļ vai saimnieciskās darbības pārtraukuma dēļ), kas rodas, izmantojot vai nespējot izmantot materiālus CB-Net tīmekļa vietnē, pat ja CB-Net vai CB-Net pilnvarots pārstāvis ir mutiski vai rakstiski informēts par šādu zaudējumu iespējamību. Tā kā dažas jurisdikcijas neatļauj netiešo garantiju ierobežojumus vai atbildības ierobežojumus par izrietošiem vai nejaušiem zaudējumiem, šie ierobežojumi uz jums var neattiekties.",
+    "accuracyHeading": "5. Materiālu precizitāte",
+    "accuracy": "CB-Net tīmekļa vietnē publicētajos materiālos var būt tehniskas, drukas vai fotogrāfiskas kļūdas. CB-Net negarantē, ka jebkurš no materiāliem tā tīmekļa vietnē ir precīzs, pilnīgs vai aktuāls. CB-Net var jebkurā laikā bez brīdinājuma veikt izmaiņas savā tīmekļa vietnē ietvertajos materiālos. Tomēr CB-Net neuzņemas nekādas saistības atjaunināt materiālus.",
+    "linksHeading": "6. Saites",
+    "links": "CB-Net nav pārskatījis visas vietnes, uz kurām ir saites no tā tīmekļa vietnes, un nav atbildīgs par nevienas šādas vietnes saturu. Jebkuras saites iekļaušana nenozīmē, ka CB-Net atbalsta šo vietni. Jebkuras šādas vietnes, uz kuru ir saite, izmantošana notiek uz lietotāja paša risku.",
+    "modificationsHeading": "7. Grozījumi",
+    "modifications": "CB-Net var jebkurā laikā bez brīdinājuma pārskatīt šos savas tīmekļa vietnes pakalpojuma noteikumus. Izmantojot šo tīmekļa vietni, jūs piekrītat ievērot šo pakalpojuma noteikumu tobrīd spēkā esošo versiju.",
+    "lawHeading": "8. Piemērojamie tiesību akti",
+    "law": "Šos noteikumus un nosacījumus reglamentē un interpretē saskaņā ar Apvienotās Karalistes tiesību aktiem, un jūs neatsaucami pakļaujaties šīs valsts vai vietas tiesu ekskluzīvajai jurisdikcijai."
+  }
+}

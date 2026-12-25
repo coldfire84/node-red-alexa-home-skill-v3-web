@@ -1,0 +1,709 @@
+{
+  "titles": {
+    "home": "Etusivu",
+    "about": "Tietoja",
+    "privacy": "Tietosuojakäytäntö",
+    "tos": "Käyttöehdot",
+    "login": "Kirjaudu",
+    "register": "Rekisteröidy",
+    "verify": "Vahvista tili",
+    "verifyResend": "Lähetä vahvistus uudelleen",
+    "changePassword": "Vaihda salasana",
+    "lostPassword": "Tilin palautus",
+    "account": "Oma tili",
+    "devices": "Omat laitteet",
+    "linking": "Linkitä tili"
+  },
+  "nav": {
+    "main": "Päävalikko",
+    "menu": "Valikko",
+    "home": "Etusivu",
+    "documentation": "Ohjeet",
+    "inEnglish": "englanniksi",
+    "opensNewTab": "(avautuu uuteen välilehteen)",
+    "about": "Tietoja",
+    "privacy": "Tietosuojakäytäntö",
+    "login": "Kirjaudu sisään",
+    "register": "Rekisteröidy",
+    "account": "Tili",
+    "signedInAs": "Kirjautuneena: <strong translate=\"no\">{{user}}</strong>",
+    "myDevices": "Omat laitteet",
+    "myAccount": "Oma tili",
+    "logout": "Kirjaudu ulos"
+  },
+  "theme": {
+    "label": "Teema",
+    "system": "Järjestelmä",
+    "light": "Vaalea",
+    "dark": "Tumma"
+  },
+  "language": {
+    "label": "Kieli",
+    "choose": "Valitse kieli",
+    "apply": "Vaihda"
+  },
+  "footer": {
+    "legal": "Juridiset tiedot",
+    "privacy": "Tietosuojakäytäntö",
+    "terms": "Käyttöehdot"
+  },
+  "common": {
+    "close": "Sulje"
+  },
+  "home": {
+    "welcome": "Tervetuloa {{brand}} -palvelun rekisteröitymissivulle. Palvelu toimii sekä Amazon Alexan että Google Assistantin / Google Homen kanssa.",
+    "availability": "Tämä verkkopalvelu on saatavilla 12 Amazon Alexan markkina-alueella sekä englanniksi ja saksaksi Google Homelle / Google Assistantille (lisää markkina-alueita on tulossa!), ja sen avulla saat nopeasti puheohjauksen Node-RED-työnkulkuihisi.",
+    "outOfBand": "Palvelu tukee laitteiden tilan päivityksiä myös palvelun ulkopuolelta (fyysisistä tai muista automaattisista laitetoiminnoista) ja näyttää laitteiden tilan reaaliajassa älyavustajasovelluksissa.",
+    "support": "Voit tukea palvelun jatkuvaa kehitystä ja ylläpitokuluja PayPalin kautta: {{paypalButton}} tai vaihtoehtoisesti <a href=\"{{sponsors}}\">GitHub Sponsors -ohjelman kautta.</a>",
+    "donate": "Lahjoita PayPalilla",
+    "screenshotAlt": "Koostekuvakaappauksia Alexa- ja Google Home -sovelluksista",
+    "capabilitiesHeading": "Ominaisuudet",
+    "capabilitiesIntro": "{{brand}} tukee useita ominaisuuksia, jotka on lueteltu alla olevassa taulukossa. Huomaa, että osa ominaisuuksista on aluekohtaisia. Lisätietoja (Alexaa koskien) on sivulla <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Tätä palvelua koskevat nykyiset alueelliset rajoitukset:",
+    "lockLimit": "<strong>Lukon ohjaus:</strong> ei käytettävissä Italiassa ja Meksikossa asuville käyttäjille",
+    "colAlexa": "Alexa-rajapinta",
+    "colGoogle": "Google-ominaisuus",
+    "colControls": "Tuetut toiminnot",
+    "colUsage": "Käyttöesimerkki",
+    "colCommands": "Esimerkkikomennot",
+    "experimental": "Kokeellinen",
+    "experimentalNumber": "Kokeellinen (vain numero)",
+    "experimentalNote": "Kokeellinen*",
+    "none": "Ei mitään",
+    "openCloseBlinds": "OpenClose (tuki vain sälekaihtimille / markiiseille)",
+    "noCommands": "*Ei komentoja*",
+    "notApplicable": "Ei sovellu",
+    "rows": {
+      "brightness": {
+        "controls": "0–100 %, lisää, vähennä",
+        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
+        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "controls": "Kanavan numero, nimi tms.",
+        "usage": "HTTP Out -node",
+        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "controls": "Punainen, vihreä, sininen jne.",
+        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
+        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "controls": "Lämmin, lämmin valkoinen, hehkulamppu, pehmeä valkoinen, valkoinen, päivänvalo, päivänvalon valkoinen, viileä, viileä valkoinen",
+        "usage": "MQTT-yhteensopiva älylamppu / valaisin",
+        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
+      },
+      "contact": {
+        "commands": "\"Alexa, is the Kitchen window open?\" Huomaa, että voit käyttää tätä rajapintaa myös laukaisimena."
+      },
+      "input": {
+        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 ja \"chromecast\"",
+        "usage": "Yamaha MusicCast -vahvistin",
+        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
+      },
+      "lock": {
+        "controls": "Lukitse / avaa",
+        "usage": "MQTT-yhteensopiva lukko",
+        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
+      },
+      "motion": {
+        "commands": "Voit käyttää tätä rajapintaa laukaisimena Alexan kanssa"
+      },
+      "playback": {
+        "controls": "Toista, tauko, pysäytä, pikakelaus eteenpäin, kelaus taaksepäin, seuraava, edellinen, aloita alusta",
+        "usage": "Kodi RPC (myös Plex-lisäosan ohjaus)",
+        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
+      },
+      "percentage": {
+        "controls": "Lisää prosentteina, vähennä prosentteina, aseta tiettyyn prosenttiin",
+        "usage": "Mikä tahansa MQTT-yhteensopiva tuuletin",
+        "commands": "\"Alexa, set Bedroom Fan to 50%\""
+      },
+      "power": {
+        "controls": "Päälle / pois",
+        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin / -pistoke, KODI RPC (HDMI CEC:llä)",
+        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
+      },
+      "range": {
+        "controls": "0–100 (sälekaihtimet), 0–10 (kaikki muut)",
+        "usage": "Mitkä tahansa MQTT-yhteensopivat älysälekaihtimet.",
+        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
+      },
+      "scene": {
+        "controls": "Päälle / pois",
+        "usage": "Mikä tahansa MQTT-yhteensopiva älykytkin",
+        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
+      },
+      "speaker": {
+        "controls": "Aseta äänenvoimakkuus arvoon #, lisää / vähennä äänenvoimakkuutta, mykistä, poista mykistys",
+        "usage": "Vahvistin, AVR tai mikä tahansa laite, jonka äänenvoimakkuuden voi asettaa tiettyyn arvoon",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
+      },
+      "stepSpeaker": {
+        "controls": "Lisää / vähennä äänenvoimakkuutta, mykistä, poista mykistys",
+        "usage": "Laite, jonka äänenvoimakkuutta ei voi asettaa tiettyyn arvoon vaan vain lisätä / vähentää ja mykistää",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
+      },
+      "temperature": {
+        "commands": "\"Alexa, what is the temperature in the Lounge?\""
+      },
+      "thermostat": {
+        "name": "Termostaatin ohjaus (yksi asetusarvo)",
+        "controls": "Automaatti, Eco, lämmitys, jäähdytys, tietty lämpötila",
+        "usage": "Mikä tahansa termostaatti Node-REDissä",
+        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
+      }
+    },
+    "footnote": "*Katso markkina- / aluekohtaiset rajoitukset taulukon yläpuolelta.",
+    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä / tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteiden tai omaisuuden menetys tai vahingoittuminen, loukkaantuminen tai hengenmenetys. Käytät tätä palvelua omalla vastuullasi."
+  },
+  "interfaces": {
+    "BrightnessController": "Kirkkauden säätö",
+    "ChannelController": "Kanavan ohjaus",
+    "ColorController": "Värin ohjaus",
+    "ColorTemperatureController": "Värilämpötilan ohjaus",
+    "ContactSensor": "Kosketusanturi",
+    "InputController": "Tulolähteen ohjaus",
+    "LockController": "Lukon ohjaus",
+    "MotionSensor": "Liiketunnistin",
+    "PercentageController": "Prosenttiohjaus",
+    "PlaybackController": "Toiston ohjaus",
+    "PowerController": "Virran ohjaus",
+    "RangeController": "Asteikko-ohjaus",
+    "SceneController": "Tilanneohjaus",
+    "Speaker": "Kaiuttimen ohjaus",
+    "StepSpeaker": "Portaittainen kaiutinohjaus",
+    "TemperatureSensor": "Lämpötila-anturi",
+    "ThermostatController": "Termostaatin ohjaus"
+  },
+  "about": {
+    "heading": "Tietoja palvelusta",
+    "origins": "Voit lukea palvelun taustasta <a href=\"{{url}}\">täältä</a>",
+    "helpHeading": "Tarvitsetko apua?",
+    "help": "Saatavilla on <a href=\"/docs\">kattavat ohjeet</a>.",
+    "stuck": "Etkö vieläkään pääse eteenpäin? Lue <a href=\"{{docs}}\">ohjeet</a> tai esitä kysymyksiä, ilmoita virheistä ja ehdota ominaisuuksia projektin <a href=\"{{issues}}\">GitHub-repositoriossa</a>.",
+    "slack": "Lisäksi on uusi <a href=\"{{url}}\">Slack-kanava</a>, jossa voit osallistua keskusteluun!",
+    "disclaimerHeading": "Vastuuvapauslauseke",
+    "disclaimer": "Minä / tämän palvelun ja/tai verkkosivuston tekijät ja kehittäjät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteisiin, omaisuuteen, loukkaantumiseen tai henkeen liittyvät menetykset tai vahingot. Käytät tätä palvelua omalla vastuullasi.",
+    "privacyHeading": "Tietosuojakäytäntö",
+    "privacyLink": "Napsauta nähdäksesi tähän palveluun liittyvän <a href=\"/privacy\">tietosuojakäytännön</a>.",
+    "privacySummary": "Käytännössä palveluun tallennetaan vain vähän henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
+    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näiden tietojen avulla palvelua voidaan jatkossa parantaa / kehittää suorituskykyongelmien korjaamiseksi."
+  },
+  "login": {
+    "heading": "Kirjaudu sisään",
+    "username": "Käyttäjätunnus",
+    "password": "Salasana",
+    "submit": "Kirjaudu sisään",
+    "lostPassword": "Unohditko salasanan?",
+    "resendVerification": "Lähetä tilin vahvistusviesti uudelleen",
+    "register": "Haluatko luoda tilin?",
+    "viewTerms": "Näytä käyttöehdot",
+    "viewPrivacy": "Näytä tietosuojakäytäntö"
+  },
+  "signInErrors": {
+    "incorrect": "Salasana tai käyttäjätunnus on väärin",
+    "locked": "Tili on lukittu liian monen epäonnistuneen kirjautumisyrityksen vuoksi",
+    "tooSoon": "Tili on tällä hetkellä lukittu. Yritä myöhemmin uudelleen",
+    "noUsername": "Käyttäjätunnusta ei annettu",
+    "noPassword": "Salasanaa ei annettu",
+    "missing": "Kirjautumistiedot puuttuvat",
+    "disabled": "Käyttäjätili on poistettu käytöstä!",
+    "notVerified": "Käyttäjätiliä ei ole vahvistettu!",
+    "notPossible": "Todennus ei ole mahdollista. Salt-arvoa ei ole tallennettu"
+  },
+  "register": {
+    "heading": "Rekisteröidy käyttäjäksi",
+    "username": "Käyttäjätunnus",
+    "usernameTitle": "Merkit a–z ja 0–9, pituus 5–15 merkkiä.",
+    "usernameHelp": "Vain pienet kirjaimet, 5–15 merkkiä: a–z ja 0–9.",
+    "email": "Sähköposti",
+    "emailTitle": "Sähköpostiosoite.",
+    "emailHelp": "Sinun on vahvistettava sähköpostiosoitteesi.",
+    "country": "Maa",
+    "countryHelp": "Maan on oltava sama kuin Alexa- / Echo-laitteiden kanssa käytetyn Amazon-tilin maa.",
+    "password": "Salasana",
+    "passwordTitle": "Oltava isoja ja pieniä kirjaimia, numero tai erikoismerkki ja vähintään 12 merkkiä",
+    "passwordHelp": "Vähintään 12 merkkiä, oltava isoja / pieniä kirjaimia sekä numeroita / erikoismerkkejä.",
+    "submit": "Rekisteröidy"
+  },
+  "verify": {
+    "heading": "Tilin vahvistus",
+    "intro": "Täytä tunniste ja suorita tilin vahvistus loppuun valitsemalla Vahvista tili!",
+    "token": "Tunniste",
+    "submit": "Vahvista tili",
+    "noToken": "URL-osoitteessa ei ole tunnistetta, kirjoita tunniste itse alle!"
+  },
+  "verifyResend": {
+    "heading": "Lähetä vahvistusviesti uudelleen",
+    "intro": "Tällä lomakkeella voit lähettää tilin vahvistusviestin uudelleen.",
+    "email": "Sähköpostiosoite",
+    "submit": "Lähetä"
+  },
+  "lostPassword": {
+    "heading": "Pyydä salasanan nollausta",
+    "email": "Sähköpostiosoite",
+    "submit": "Nollaa salasana"
+  },
+  "changePassword": {
+    "heading": "Aseta uusi salasana",
+    "email": "Sähköpostiosoite",
+    "emailPlaceholder": "Vahvista sähköpostiosoite",
+    "emailHelp": "Kirjoita osoite itse, jotta sähköpostin tarkistusohjelmat eivät käytä kertakäyttöistä tunnistetta!",
+    "token": "Tunniste",
+    "current": "Nykyinen salasana",
+    "new": "Uusi salasana",
+    "confirm": "Vahvista salasana",
+    "confirmTitle": "Kirjoita salasana uudelleen",
+    "help": "Salasanassa on oltava vähintään 12 merkkiä sekä isoja kirjaimia, pieniä kirjaimia ja numeroita / erikoismerkkejä.",
+    "submit": "Tallenna salasana"
+  },
+  "account": {
+    "heading": "Oma tili",
+    "intro": "Tällä lomakkeella voit päivittää sähköpostiosoitteesi ja asuinmaasi. Täältä pääset myös salasanan nollauslomakkeeseen.",
+    "username": "Käyttäjätunnus:",
+    "usernameTitle": "Merkit a–z, A–Z ja 0–9, pituus 5–15 merkkiä.",
+    "email": "Sähköposti:",
+    "country": "Maa:",
+    "cancel": "Peruuta",
+    "save": "Tallenna muutokset",
+    "passwordIntro": "Vaihda salasanasi alla olevalla painikkeella.",
+    "changePassword": "Vaihda salasana",
+    "tokensIntro": "Nollaa Google- ja Amazon-OAuth-tunnisteesi alla olevalla painikkeella (huomaa, että sinun on linkitettävä tilisi uudelleen, jotta voit taas käyttää palvelua!).",
+    "deleteTokens": "Poista tunnisteet",
+    "deleteIntro": "Haluatko poistaa tilisi? Poista tilisi ja kaikki siihen liittyvät tiedot alla olevalla painikkeella.",
+    "deleteAccount": "Poista tili"
+  },
+  "devices": {
+    "warning": "Varoitus!",
+    "verifyWarning": "<strong>Varoitus!</strong> Sinun on vahvistettava tilisi! Siirry osoitteeseen <a href=\"{{url}}\">{{url}}</a>, luo sähköpostin vahvistustunniste ja suorita vahvistus loppuun.",
+    "linkWarning": "<strong>Varoitus!</strong> Sinun on vielä linkitettävä Amazon- / Google-tilisi, jotta voit käyttää palvelua! Lisätietoja on <a href=\"/docs\">täällä</a>.",
+    "support": "Voit tukea palvelun ylläpitoa <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPalin</a> tai <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsorsin</a> kautta.",
+    "heading": "Käyttäjän laitteet: {{user}}",
+    "total": "Yhteensä: {{total}}",
+    "colName": "Nimi",
+    "colDescription": "Kuvaus",
+    "colCapabilities": "Ominaisuudet",
+    "colManage": "Hallinta",
+    "needsReview": "Tarkistettava",
+    "issueCount_one": "{{count}} ongelma",
+    "issueCount_other": "{{count}} ongelmaa",
+    "reviewLabel": "Tarkistettava: {{name}}, {{issues}}",
+    "reviewTitle": "{{issues}}: {{fields}}",
+    "edit": "Muokkaa",
+    "editLabel": "Muokkaa: {{name}}",
+    "delete": "Poista",
+    "deleteLabel": "Poista: {{name}}",
+    "add": "Lisää laite",
+    "changesSent": "Laitteisiin tekemäsi muutokset lähetetään automaattisesti linkitettyihin Alexa- ja Google Home -tileihisi, yleensä muutamassa sekunnissa. Myös Alexa-taidon linkittäminen tai uudelleenlinkittäminen lähettää laitteesi Alexalle."
+  },
+  "deviceForm": {
+    "title": "Laitteen asetukset",
+    "issuesTitle": "Tämän laitteen ongelmat",
+    "name": "Nimi",
+    "nameHelp": "Kirjaimia, numeroita, välilyöntejä ja heittomerkkejä, enintään 128 merkkiä. Tällä nimellä puhut Alexalle.",
+    "description": "Kuvaus",
+    "roomHint": "Huonevihje Googlelle",
+    "optional": "Valinnainen",
+    "deviceType": "Laitetyyppi",
+    "interfaces": "Rajapinnat",
+    "types": {
+      "ACTIVITY_TRIGGER": "Toiminto / tilanne",
+      "CONTACT_SENSOR": "Kosketusanturi",
+      "EXTERIOR_BLIND": "Ulkokaihdin",
+      "FAN": "Tuuletin",
+      "INTERIOR_BLIND": "Sisäkaihdin",
+      "LIGHT": "Valo / lamppu",
+      "MOTION_SENSOR": "Liiketunnistin",
+      "TV": "Multimedia",
+      "SMARTLOCK": "Älylukko",
+      "SMARTPLUG": "Älypistoke",
+      "SWITCH": "Älykytkin",
+      "SPEAKER": "Kaiutin",
+      "TEMPERATURE_SENSOR": "Lämpötila-anturi",
+      "THERMOSTAT": "Termostaatti / LVI",
+      "OTHER": "Edistynyt / muu"
+    },
+    "advancedTip": "Asiantuntijatila: määritä oma mukautettu laitteesi. ! Tulokset voivat vaihdella !",
+    "caps": {
+      "BrightnessController": {
+        "label": "Kirkkaus",
+        "tip": "Aseta prosentti, lisää, vähennä, himmennä"
+      },
+      "ChannelController": {
+        "label": "Kanava",
+        "tip": "Vaihda kanavaa nimen tai numeron mukaan"
+      },
+      "ColorController": {
+        "label": "Väri",
+        "tip": "Aseta väri nimen mukaan"
+      },
+      "ColorTemperatureController": {
+        "label": "Värilämpötila",
+        "tip": "Aseta värilämpötila, lisää, vähennä, viileämmäksi, lämpimämmäksi"
+      },
+      "ContactSensor": {
+        "label": "Kosketusanturi",
+        "tip": "Tee anturin tiedot haettaviksi"
+      },
+      "InputController": {
+        "label": "Tulolähde",
+        "tip": "Aseta laitteen tulolähde nimen mukaan, esim. HDMI1, Phono"
+      },
+      "LockController": {
+        "label": "Lukko",
+        "tip": "Lukitse ja avaa"
+      },
+      "MotionSensor": {
+        "label": "Liiketunnistin",
+        "tip": "Tee anturin tiedot haettaviksi"
+      },
+      "PercentageController": {
+        "label": "Prosentti",
+        "tip": "Aseta prosentti, vähennä, lisää"
+      },
+      "PlaybackController": {
+        "label": "Toisto",
+        "tip": "Toista, tauko, pysäytä, kelaa taaksepäin, kelaa eteenpäin, seuraava, edellinen"
+      },
+      "PowerController": {
+        "label": "Virta",
+        "tip": "Kytke päälle, kytke pois"
+      },
+      "RangeController": {
+        "label": "Asteikko",
+        "tip": "Kaihtimet 1–100 esiasetuksilla Auki ja Kiinni, muut laitteet 1 -> 10 esiasetuksilla Matala, Keskitaso ja Korkea"
+      },
+      "SceneController": {
+        "label": "Tilanne",
+        "tip": "Ota käyttöön tilanne tai toiminto (joukko toimintoja)"
+      },
+      "Speaker": {
+        "label": "Kaiutin",
+        "tip": "Älykaiutin: aseta äänenvoimakkuus tiettyyn arvoon, lisää, vähennä, mykistä ja poista mykistys"
+      },
+      "StepSpeaker": {
+        "label": "Kaiutin (perus)",
+        "tip": "Tavallinen kaiutin: lisää, vähennä äänenvoimakkuutta, mykistä ja poista mykistys"
+      },
+      "TemperatureSensor": {
+        "label": "Lämpötila-anturi",
+        "tip": "Tee anturin tiedot haettaviksi"
+      },
+      "ThermostatController": {
+        "label": "Termostaatti",
+        "tip": "Aseta lämpötila, lisää, vähennä, aseta tilaksi lämmitys tai jäähdytys"
+      }
+    },
+    "thermostatModes": "Termostaatin tilat",
+    "modes": {
+      "AUTO": "Automaatti",
+      "COOL": "Jäähdytys",
+      "HEAT": "Lämmitys",
+      "ECO": "Eco",
+      "ON": "Päällä",
+      "OFF": "Pois"
+    },
+    "range": "Tuettu alue",
+    "minValue": "Vähimmäisarvo (°/K)",
+    "maxValue": "Enimmäisarvo (°/K)",
+    "minLabel": "Vähimmäisarvo",
+    "maxLabel": "Enimmäisarvo",
+    "scale": "Asteikko",
+    "celsius": "°Celsius",
+    "fahrenheit": "°Fahrenheit",
+    "googleTwoFactor": "Google Homen 2FA",
+    "requirePin": "Vaadi PIN-koodi",
+    "requirePinTip": "Vaadi toinen tunnistautumistapa / PIN-koodi komentojen suorittamiseen",
+    "devicePin": "Laitteen PIN-koodi",
+    "stateReporting": "Tilan raportointi",
+    "reportState": "Raportoi tila",
+    "reportStateTip": "Alexan tilapyynnöt on rajoitettu 250:een tunnissa laitetta kohden",
+    "reportStateHelp": "Lisätietoja on tilan raportoinnin ohjeissa",
+    "save": "Tallenna"
+  },
+  "client": {
+    "fixBeforeSaving": "Korjaa ennen tallentamista",
+    "needsReview": "Tarkistettava",
+    "reviewLead": "Tämä laite tallennettiin ennen näiden tarkistusten lisäämistä. Voit tallentaa muut muutokset nyt ja korjata nämä, kun olet valmis.",
+    "needsReviewItem": "Tarkistettava: {{message}}",
+    "fixToSave_one": "Korjaa yllä mainittu ongelma, jotta voit tallentaa.",
+    "fixToSave_other": "Korjaa yllä mainitut {{count}} ongelmaa, jotta voit tallentaa.",
+    "saveFailed": "Laitetta ei voitu tallentaa. Yritä uudelleen.",
+    "confirmDeleteDevice": "Haluatko varmasti poistaa tämän laitteen?",
+    "confirmSaveAccount": "Haluatko varmasti tallentaa tiliisi tehdyt muutokset?",
+    "accountSaveFailed": "Tilin muutoksia ei voitu tallentaa!",
+    "emailCountryRequired": "Varmista, että sähköpostiosoite ja maa on asetettu!",
+    "nothingChanged": "Et ole muuttanut sähköpostiosoitetta etkä maata, joten tallennettavaa ei ole!",
+    "confirmDeleteTokens": "Haluatko varmasti poistaa OAuth-tunnisteesi? Sinun on linkitettävä Amazon- / Google-tilisi uudelleen, jotta voit taas käyttää palvelua!",
+    "confirmDeleteAccount": "Haluatko varmasti poistaa tilisi ja kaikki siihen liittyvät tiedot? Tätä ei voi kumota!",
+    "registerFailed": "Käyttäjätilin luonti epäonnistui, vastaus: {{response}}",
+    "passwordsDontMatch": "Salasanat eivät täsmää"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "Anna nimi.",
+      "length": "Nimessä voi olla enintään {{max}} merkkiä.",
+      "characters": "Alexa-nimissä voi olla vain kirjaimia, numeroita, välilyöntejä ja heittomerkkejä."
+    },
+    "description": {
+      "required": "Anna kuvaus.",
+      "length": "Kuvauksessa voi olla enintään {{max}} merkkiä."
+    },
+    "displayCategories": {
+      "required": "Valitse tyyppi.",
+      "unknown": "Valitse tyyppi luettelosta."
+    },
+    "capabilities": {
+      "required": "Valitse vähintään yksi toiminto.",
+      "unknown": "Valitse toiminnot luettelosta."
+    },
+    "reportState": {
+      "type": "Tilan raportointi on joko päällä tai pois."
+    },
+    "temperatureScale": {
+      "required": "Valitse Celsius tai Fahrenheit."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Termostaatilla on oltava tila HEAT tai COOL (Alexa vaatii toisen niistä)."
+    },
+    "temperatureRange": {
+      "invalid": "Anna vähimmäislämpötila, joka on enimmäislämpötilaa pienempi."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Anna värilämpötila-alue kokonaisina kelvineinä väliltä {{min}}–{{max}}, vähimmäisarvo enimmäisarvoa pienempänä."
+    },
+    "cookie": {
+      "invalid": "Eväste ei ole kelvollinen."
+    }
+  },
+  "rulesHint": {
+    "friendlyName": {
+      "characters": "Jos Alexalla on vaikeuksia nimen kanssa, nimeä laite uudelleen, käytä sitten uutta nimeä Alexan kanssa ja päivitä rutiinit."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Siihen asti Alexalle kerrotaan, että termostaatissa on lämmitys."
+    },
+    "temperatureScale": {
+      "required": "Siihen asti Alexalle ja Googlelle kerrotaan, että asteikko on Celsius."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Alexan valkoisen sävyt ovat väliltä 2200 (lämmin valkoinen) – 7000 (viileä valkoinen)."
+    },
+    "temperatureRange": {
+      "invalid": "Alexa ja Google hylkäävät tämän alueen ulkopuoliset asetukset."
+    }
+  },
+  "fields": {
+    "friendlyName": "Nimi",
+    "description": "Kuvaus",
+    "displayCategories": "Laitetyyppi",
+    "capabilities": "Rajapinnat",
+    "reportState": "Tilan raportointi",
+    "temperatureScale": "Lämpötila-asteikko",
+    "thermostatModes": "Termostaatin tilat",
+    "temperatureRange": "Lämpötila-alue",
+    "colorTemperatureRange": "Värilämpötila-alue",
+    "cookie": "Eväste"
+  },
+  "linking": {
+    "heading": "Yhdistä: {{client}}",
+    "needTo": "Jotta voit käyttää palvelua, sinun on:",
+    "stepAccount": "Luotava <a href=\"/new-user\">tili</a>.",
+    "stepDevices": "Määritettävä yksi tai useampi <a href=\"/devices\">laite</a>.",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Asennettava niihin liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Luotava <span translate=\"no\">Node-RED</span>-työnkulut</a> laitteillesi.",
+    "authorise": "Valitse <em>Valtuuta</em>, jotta {{client}} saa luvan ohjata laitteitasi.",
+    "signInWith": "Kirjaudu sisään <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> -tililläsi.",
+    "permission": "Linkittämällä tilisi annat palvelulle {{client}} luvan ohjata laitteitasi.",
+    "signedInAs": "Kirjautuneena: <strong>{{name}}</strong>.",
+    "notUser": "Et ole {{user}}?",
+    "username": "Käyttäjätunnus",
+    "usernameHelp": "Huomaa, että käyttäjätunnuksen kirjainkoolla on merkitystä.",
+    "password": "Salasana",
+    "submit": "Valtuuta",
+    "signInFailed": "Sähköpostiosoite tai salasana oli väärin. Yritä uudelleen."
+  },
+  "errors": {
+    "code": "Virhe {{status}}",
+    "home": "Siirry etusivulle",
+    "myDevices": "Omat laitteet",
+    "login": "Kirjaudu sisään",
+    "help": "Tarvitsetko apua? Katso <a href=\"{{docs}}\">ohjeet</a>.",
+    "notFound": {
+      "heading": "Sivua ei löytynyt",
+      "text": "Tässä osoitteessa ei ole sivua. Sivu on ehkä siirretty, tai linkissä voi olla kirjoitusvirhe."
+    },
+    "server": {
+      "heading": "Jokin meni vikaan",
+      "text": "Sivua ei voitu näyttää meidän päässämme olevan ongelman vuoksi. Yritä uudelleen muutaman minuutin kuluttua."
+    },
+    "other": {
+      "title": "Virhe {{status}}",
+      "heading": "Pyyntöä ei voitu käsitellä",
+      "text": "Pyyntöä ei voitu suorittaa loppuun (virhe {{status}}). Palaa takaisin ja yritä uudelleen."
+    }
+  },
+  "api": {
+    "passwordComplexity": "Salasana ei täytä monimutkaisuusvaatimuksia!",
+    "emailFormat": "Sähköpostiosoitteen muoto on virheellinen!",
+    "usernameFormat": "Käyttäjätunnuksen muoto on virheellinen!",
+    "verificationSent": "Vahvistusviesti on lähetetty osoitteeseen {{email}}. Sinun on vahvistettava tilisi, jotta voit käyttää palvelua.",
+    "verificationFailed": "Vahvistusviestin lähettäminen epäonnistui!",
+    "creationFailed": "Uuden käyttäjän luonti epäonnistui!",
+    "requiredFields": "Täytä kaikki pakolliset kentät!",
+    "emailExists": "Tällä sähköpostiosoitteella on jo käyttäjä!",
+    "tokenNotFound": "Vastaavaa tunnistetta ei löytynyt!",
+    "tokenAccountNotFound": "Tunnisteeseen liittyvää tiliä ei löytynyt!",
+    "alreadyVerified": "Tilisi on jo vahvistettu!",
+    "verified": "Tili on vahvistettu, voit nyt käyttää palvelua!",
+    "fillInToken": "Muista täyttää tunniste!",
+    "updateFailed": "Käyttäjätilin päivittäminen epäonnistui!",
+    "accountNotFoundEmail": "Vastaavaa tiliä ei löytynyt, tarkista antamasi sähköpostiosoite!",
+    "verificationResent": "Vahvistusviesti on lähetetty osoitteeseen {{email}}",
+    "missingEmail": "Sähköpostiosoite puuttuu!",
+    "verificationTokenFailed": "Sähköpostin vahvistustunnisteen luominen ja lähettäminen epäonnistui!",
+    "enterCurrentPassword": "Anna nykyinen salasanasi!",
+    "tooManyAttempts": "Liian monta yritystä, odota hetki ja yritä uudelleen!",
+    "currentPasswordIncorrect": "Nykyinen salasana on väärin!",
+    "passwordChanged": "Salasana vaihdettu!",
+    "passwordProblem": "Uuden salasanan asettamisessa oli ongelma",
+    "passwordError": "Virhe uuden salasanan asettamisessa!",
+    "tokenUnknown": "Tunnistetta ei tunnistettu, se on ehkä vanhentunut tai jo käytetty!",
+    "userNotFoundEmail": "Annetulla sähköpostiosoitteella ei löytynyt käyttäjää!",
+    "resetSent": "Salasanan nollausviesti on lähetetty osoitteeseen {{email}}.",
+    "resetFailed": "Salasanan nollausviestin lähettäminen epäonnistui!",
+    "resetError": "Virhe unohtuneen salasanan tunnisteen / sähköpostin luomisessa",
+    "renderFailed": "Sivun näyttäminen epäonnistui!",
+    "uniqueNames": "Varmista, että laitteillasi on yksilölliset nimet!",
+    "maxDevices": "Sinulla voi olla enintään {{max}} laitetta, mikä on suurin määrä, jonka Alexa sallii yhdelle tilille.",
+    "lockPin": "Google Homen käyttäjänä sinun on asetettava lukolle PIN-koodi!",
+    "createFailed": "Laitteen luonti epäonnistui!",
+    "selectCountry": "Valitse maa!",
+    "accountNotFound": "Tiliä ei löytynyt!",
+    "emailUnusable": "Tätä sähköpostiosoitetta ei voi käyttää!",
+    "accountUpdateFailed": "Käyttäjätiliä ei voitu päivittää!",
+    "accountDeleted": "Tili poistettu",
+    "unsafeFields": "Kenttien nimet eivät voi alkaa $-merkillä eivätkä sisältää pistettä.",
+    "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
+    "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen."
+  },
+  "email": {
+    "verify": {
+      "subject": "Tilin vahvistus: {{brand}}",
+      "thanks": "Kiitos, että rekisteröidyit {{brand}} -palveluun.",
+      "username": "Käyttäjätunnuksesi on {{username}}.",
+      "need": "Sinun on vahvistettava sähköpostiosoitteesi, jotta voit käyttää palvelua.",
+      "follow": "Vahvista tilisi avaamalla <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "followText": "Vahvista tilisi avaamalla {{url}}.",
+      "validity": "Linkki on voimassa vain seuraavat 12 tuntia ja toimii vain kerran.",
+      "tooLate": "Liian myöhään? Luo uusi tunniste osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Liian myöhään? Luo uusi tunniste osoitteessa {{url}}."
+    },
+    "reset": {
+      "subject": "Salasanan nollaus: {{brand}}",
+      "hello": "Hei",
+      "request": "{{brand}} -tilisi salasanan nollausta pyydettiin äskettäin.",
+      "username": "Käyttäjätunnuksesi on {{username}}.",
+      "follow": "Nollaa salasanasi tämän linkin kautta",
+      "validity": "Linkki on voimassa vain seuraavat 24 tuntia ja toimii vain kerran."
+    }
+  },
+  "legal": {
+    "translationNotice": "Tämä sivu on käännös, joka tarjotaan vain lukemisen helpottamiseksi. Vain englanninkielinen versio on sitova; jos tämä käännös ja englanninkielinen versio poikkeavat toisistaan, englanninkielinen versio on ratkaiseva.",
+    "englishVersion": "Lue <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">englanninkielinen versio</a>."
+  },
+  "privacy": {
+    "heading": "Tietosuojakäytäntö",
+    "effective": "Voimaantulopäivä: {{date}}",
+    "operator": "{{brand}} (”CB-NET”, ”meitä”, ”me” tai ”meidän”) ylläpitää verkkosivustoa https://{{fqdn}} (”Palvelu”).",
+    "informs": "Tällä sivulla kerrotaan käytännöistämme, jotka koskevat henkilötietojen keräämistä, käyttöä ja luovuttamista, kun käytät Palveluamme, sekä niihin tietoihin liittyvistä valinnoistasi. {{brand}} -palvelun tietosuojakäytäntöämme hallinnoidaan <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a> -palvelun kautta.",
+    "agreement": "Käytämme tietojasi Palvelun tarjoamiseen ja parantamiseen. Käyttämällä Palvelua hyväksyt tietojen keräämisen ja käytön tämän käytännön mukaisesti. Ellei tässä tietosuojakäytännössä toisin määritellä, tässä tietosuojakäytännössä käytetyillä termeillä on sama merkitys kuin käyttöehdoissamme, jotka ovat saatavilla osoitteessa https://{{fqdn}}/",
+    "collectionHeading": "Tietojen kerääminen ja käyttö",
+    "collection": "Keräämme useita erityyppisiä tietoja eri tarkoituksiin, jotta voimme tarjota Palveluamme sinulle ja parantaa sitä.",
+    "typesHeading": "Kerättävien tietojen tyypit",
+    "personalHeading": "Henkilötiedot",
+    "personal": "Palveluamme käyttäessäsi saatamme pyytää sinua antamaan meille tiettyjä henkilökohtaisia tunnistetietoja, joiden avulla sinuun voidaan ottaa yhteyttä tai sinut voidaan tunnistaa (”Henkilötiedot”). Henkilökohtaisia tunnistetietoja voivat olla muun muassa seuraavat, niihin kuitenkaan rajoittumatta:",
+    "personalEmail": "Sähköpostiosoite",
+    "personalCountry": "Asuinmaa",
+    "personalCookies": "Evästeet ja Käyttötiedot",
+    "usageHeading": "Käyttötiedot",
+    "usage": "Saatamme kerätä myös tietoja siitä, miten Palveluun päästään ja miten sitä käytetään (”Käyttötiedot”). Nämä Käyttötiedot voivat sisältää esimerkiksi tietokoneesi Internet Protocol -osoitteen (esim. IP-osoite), selaimen tyypin, selaimen version, Palvelumme sivut, joilla vierailet, vierailusi kellonajan ja päivämäärän, näillä sivuilla vietetyn ajan, yksilölliset laitetunnisteet ja muita diagnostiikkatietoja.",
+    "lastUsed": "Lisäksi kirjaamme kustakin tilistä päivän (vain päivämäärän, ei kellonaikaa), jolloin tiliä viimeksi käytettiin kustakin seuraavista: Alexa, Google, Node-RED ja kirjautuminen tälle verkkosivustolle. Kukin uusi päivä korvaa edellisen; sen yhteydessä ei säilytetä historiaa, IP-osoitetta, selaimen tai laitteen tietoja. Käytämme sitä niiden tilien löytämiseen, joita ei enää käytetä.",
+    "trackingHeading": "Seuranta- ja evästetiedot",
+    "tracking": "Käytämme evästeitä ja vastaavia seurantatekniikoita Palvelumme toiminnan seuraamiseen ja tiettyjen tietojen säilyttämiseen.",
+    "cookiesAre": "Evästeet ovat pieniä tietomääriä sisältäviä tiedostoja, jotka voivat sisältää anonyymin yksilöllisen tunnisteen. Evästeet lähetetään selaimeesi verkkosivustolta ja tallennetaan laitteellesi. Muita käytettyjä seurantatekniikoita ovat majakat, tagit ja skriptit, joilla kerätään ja seurataan tietoja sekä parannetaan ja analysoidaan Palveluamme.",
+    "refuse": "Voit määrittää selaimesi hylkäämään kaikki evästeet tai ilmoittamaan, kun evästettä lähetetään. Jos et kuitenkaan hyväksy evästeitä, et ehkä voi käyttää joitakin Palvelumme osia.",
+    "examples": "Esimerkkejä käyttämistämme evästeistä:",
+    "sessionCookies": "<strong>Istuntoevästeet.</strong> Käytämme istuntoevästeitä Palvelumme toimintaan.",
+    "preferenceCookies": "<strong>Asetusevästeet.</strong> Käytämme asetusevästeitä muistamaan valintasi ja erilaiset asetukset.",
+    "securityCookies": "<strong>Turvallisuusevästeet.</strong> Käytämme turvallisuusevästeitä turvallisuustarkoituksiin.",
+    "useHeading": "Tietojen käyttö",
+    "useIntro": "{{brand}} käyttää kerättyjä tietoja eri tarkoituksiin:",
+    "useProvide": "Palvelun tarjoamiseen ja ylläpitoon",
+    "useNotify": "Ilmoittaaksemme sinulle Palvelumme muutoksista",
+    "useInteractive": "Jotta voit osallistua Palvelumme vuorovaikutteisiin ominaisuuksiin, kun päätät tehdä niin",
+    "useSupport": "Asiakaspalvelun ja tuen tarjoamiseen",
+    "useAnalysis": "Analyysien tai arvokkaan tiedon tuottamiseen, jotta voimme parantaa Palvelua",
+    "useMonitor": "Palvelun käytön seurantaan",
+    "useIssues": "Teknisten ongelmien havaitsemiseen, ehkäisemiseen ja korjaamiseen",
+    "transferHeading": "Tietojen siirto",
+    "transfer": "Tietojasi, Henkilötiedot mukaan lukien, voidaan siirtää – ja säilyttää – tietokoneilla, jotka sijaitsevat osavaltiosi, provinssisi, maasi tai muun lainkäyttöalueesi ulkopuolella, jossa tietosuojalainsäädäntö voi poiketa oman lainkäyttöalueesi lainsäädännöstä.",
+    "transferUs": "Jos sijaitset Yhdistyneen kuningaskunnan ulkopuolella ja päätät antaa meille tietoja, huomaa, että siirrämme tiedot, Henkilötiedot mukaan lukien, Yhdysvaltoihin ja käsittelemme niitä siellä.",
+    "transferConsent": "Suostumuksesi tähän tietosuojakäytäntöön ja sitä seuraava tällaisten tietojen antaminen merkitsee, että hyväksyt tämän siirron.",
+    "transferSteps": "{{brand}} toteuttaa kaikki kohtuudella tarvittavat toimenpiteet varmistaakseen, että tietojasi käsitellään turvallisesti ja tämän tietosuojakäytännön mukaisesti, eikä Henkilötietojasi siirretä millekään organisaatiolle tai mihinkään maahan, ellei käytössä ole riittäviä valvontakeinoja, mukaan lukien tietojesi ja muiden henkilökohtaisten tietojen turvallisuus.",
+    "disclosureHeading": "Tietojen luovuttaminen",
+    "legalHeading": "Lakisääteiset vaatimukset",
+    "legalIntro": "{{brand}} voi luovuttaa Henkilötietojasi, jos se vilpittömästi uskoo tällaisen toimen olevan tarpeen:",
+    "legalComply": "Lakisääteisen velvoitteen noudattamiseksi",
+    "legalProtect": "{{brand}} -palvelun oikeuksien tai omaisuuden suojaamiseksi ja puolustamiseksi",
+    "legalPrevent": "Palveluun liittyvien mahdollisten väärinkäytösten estämiseksi tai tutkimiseksi",
+    "legalSafety": "Palvelun käyttäjien tai yleisön henkilökohtaisen turvallisuuden suojaamiseksi",
+    "legalLiability": "Oikeudelliselta vastuulta suojautumiseksi",
+    "securityHeading": "Tietoturva",
+    "security": "Tietojesi turvallisuus on meille tärkeää, mutta muista, ettei mikään tiedonsiirtotapa internetissä tai sähköinen tallennustapa ole 100-prosenttisen turvallinen, emmekä voi taata tietojen ehdotonta turvallisuutta.",
+    "providersHeading": "Palveluntarjoajat",
+    "providers": "Saatamme käyttää kolmansina osapuolina olevia yrityksiä ja henkilöitä Palvelumme mahdollistamiseen (”Palveluntarjoajat”), Palvelun tarjoamiseen puolestamme, Palveluun liittyvien palvelujen suorittamiseen tai avustamaan meitä analysoimaan, miten Palveluamme käytetään.",
+    "providersAccess": "Näillä kolmansilla osapuolilla on pääsy Henkilötietoihisi vain näiden tehtävien suorittamiseksi puolestamme, ja ne ovat velvollisia olemaan luovuttamatta tai käyttämättä niitä mihinkään muuhun tarkoitukseen.",
+    "analyticsHeading": "Analytiikka",
+    "analytics": "Saatamme käyttää kolmansina osapuolina olevia Palveluntarjoajia Palvelumme käytön seurantaan ja analysointiin.",
+    "googleAnalyticsName": "Google Analytics",
+    "googleAnalytics": "Google Analytics on Googlen tarjoama verkkoanalytiikkapalvelu, joka seuraa verkkosivuston liikennettä ja raportoi siitä. Google käyttää keräämiään tietoja Palvelumme käytön seuraamiseen ja valvontaan. Näitä tietoja jaetaan muiden Google-palvelujen kanssa. Google voi käyttää kerättyjä tietoja oman mainosverkostonsa mainosten kontekstualisointiin ja personointiin.",
+    "googlePrivacy": "Lisätietoja Googlen tietosuojakäytännöistä on Googlen tietosuoja- ja käyttöehtosivulla: <a href=\"{{url}}\">{{url}}</a>",
+    "linksHeading": "Linkit muille sivustoille",
+    "links": "Palvelumme voi sisältää linkkejä muille sivustoille, joita emme ylläpidä. Jos napsautat kolmannen osapuolen linkkiä, sinut ohjataan kyseisen kolmannen osapuolen sivustolle. Suosittelemme painokkaasti, että tutustut jokaisen vierailemasi sivuston tietosuojakäytäntöön.",
+    "linksControl": "Meillä ei ole määräysvaltaa kolmansien osapuolten sivustojen tai palvelujen sisältöön, tietosuojakäytäntöihin tai toimintatapoihin, emmekä ota niistä mitään vastuuta.",
+    "childrenHeading": "Lasten yksityisyys",
+    "children": "Palvelumme ei ole tarkoitettu alle 18-vuotiaille (”Lapset”).",
+    "childrenData": "Emme tietoisesti kerää henkilökohtaisia tunnistetietoja keneltäkään alle 18-vuotiaalta. Jos olet vanhempi tai huoltaja ja tiedät, että Lapsesi on antanut meille Henkilötietoja, ota meihin yhteyttä. Jos saamme tietää keränneemme Henkilötietoja lapsilta ilman vanhempien suostumuksen varmistamista, ryhdymme toimiin näiden tietojen poistamiseksi palvelimiltamme.",
+    "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
+    "changes": "Saatamme päivittää tietosuojakäytäntöämme ajoittain. Ilmoitamme sinulle kaikista muutoksista julkaisemalla uuden tietosuojakäytännön tällä sivulla.",
+    "changesNotice": "Ilmoitamme sinulle sähköpostitse ja/tai näkyvällä ilmoituksella Palvelussamme ennen kuin muutos tulee voimaan, ja päivitämme ”voimaantulopäivän” tämän tietosuojakäytännön alkuun.",
+    "changesReview": "Sinua kehotetaan tarkistamaan tämä tietosuojakäytäntö säännöllisesti muutosten varalta. Tähän tietosuojakäytäntöön tehdyt muutokset tulevat voimaan, kun ne julkaistaan tällä sivulla.",
+    "contactHeading": "Ota yhteyttä",
+    "contact": "Jos sinulla on kysyttävää tästä tietosuojakäytännöstä, ota meihin yhteyttä:",
+    "contactEmail": "Sähköpostitse: {{email}}"
+  },
+  "terms": {
+    "heading": "CB-Netin käyttöehdot",
+    "termsHeading": "1. Ehdot",
+    "terms": "Käyttämällä osoitteessa <a href=\"{{url}}\">{{url}}</a> ylläpidettyä verkkosivustoa ja palveluja sitoudut noudattamaan näitä käyttöehtoja sekä kaikkia sovellettavia lakeja ja määräyksiä ja hyväksyt, että olet vastuussa kaikkien sovellettavien paikallisten lakien noudattamisesta. Jos et hyväksy jotakin näistä ehdoista, tämän sivuston käyttö tai sille pääsy on sinulta kielletty. Tämän verkkosivuston sisältämät materiaalit on suojattu sovellettavalla tekijänoikeus- ja tavaramerkkilainsäädännöllä.",
+    "licenseHeading": "2. Käyttölisenssi",
+    "copyright": "Tekijänoikeudet 2019 CB-Net",
+    "license": "Lisensoitu Apache License, Version 2.0 -lisenssillä (”Lisenssi”); et saa käyttää tätä tiedostoa muuten kuin Lisenssin mukaisesti. Saat kopion Lisenssistä osoitteesta:",
+    "licenseAsIs": "Ellei sovellettava laki edellytä tai kirjallisesti ole toisin sovittu, Lisenssin nojalla jaettu ohjelmisto jaetaan ”SELLAISENAAN” ILMAN MINKÄÄNLAISIA NIMENOMAISIA TAI HILJAISIA TAKUITA TAI EHTOJA. Katso Lisenssistä sen mukaiset oikeuksia ja rajoituksia koskevat erityiset ehdot.",
+    "disclaimerHeading": "3. Vastuuvapauslauseke",
+    "disclaimerAsIs": "CB-Netin verkkosivuston materiaalit tarjotaan ”sellaisenaan”. CB-Net ei anna mitään nimenomaisia tai hiljaisia takuita ja täten sanoutuu irti kaikista muista takuista ja kumoaa ne, mukaan lukien rajoituksetta hiljaiset takuut tai ehdot, jotka koskevat myyntikelpoisuutta, soveltuvuutta tiettyyn tarkoitukseen tai immateriaalioikeuksien loukkaamattomuutta tai muuta oikeuksien loukkausta.",
+    "disclaimerAccuracy": "Lisäksi CB-Net ei takaa eikä esitä mitään vakuutuksia sen verkkosivustolla olevien materiaalien käytön tarkkuudesta, todennäköisistä tuloksista tai luotettavuudesta tai muuten tällaisiin materiaaleihin tai tähän sivustoon linkitettyihin sivustoihin liittyen.",
+    "limitationsHeading": "4. Rajoitukset",
+    "limitations": "CB-Net tai sen toimittajat eivät missään tapauksessa ole vastuussa mistään vahingoista (mukaan lukien rajoituksetta tietojen tai voiton menetyksestä tai liiketoiminnan keskeytyksestä aiheutuvat vahingot), jotka johtuvat CB-Netin verkkosivuston materiaalien käytöstä tai kyvyttömyydestä käyttää niitä, vaikka CB-Netille tai CB-Netin valtuuttamalle edustajalle olisi suullisesti tai kirjallisesti ilmoitettu tällaisen vahingon mahdollisuudesta. Koska jotkin lainkäyttöalueet eivät salli hiljaisten takuiden rajoittamista tai välillisten tai satunnaisten vahinkojen vastuun rajoittamista, nämä rajoitukset eivät välttämättä koske sinua.",
+    "accuracyHeading": "5. Materiaalien tarkkuus",
+    "accuracy": "CB-Netin verkkosivustolla olevat materiaalit voivat sisältää teknisiä, typografisia tai valokuvavirheitä. CB-Net ei takaa, että mikään sen verkkosivuston materiaaleista on tarkkaa, täydellistä tai ajantasaista. CB-Net voi tehdä muutoksia verkkosivustonsa materiaaleihin milloin tahansa ilman ilmoitusta. CB-Net ei kuitenkaan sitoudu päivittämään materiaaleja.",
+    "linksHeading": "6. Linkit",
+    "links": "CB-Net ei ole tarkistanut kaikkia verkkosivustoonsa linkitettyjä sivustoja eikä ole vastuussa minkään tällaisen linkitetyn sivuston sisällöstä. Linkin sisällyttäminen ei tarkoita, että CB-Net suosittelee sivustoa. Tällaisen linkitetyn verkkosivuston käyttö on käyttäjän omalla vastuulla.",
+    "modificationsHeading": "7. Muutokset",
+    "modifications": "CB-Net voi muuttaa verkkosivustonsa käyttöehtoja milloin tahansa ilman ilmoitusta. Käyttämällä tätä verkkosivustoa sitoudut noudattamaan näiden käyttöehtojen kulloinkin voimassa olevaa versiota.",
+    "lawHeading": "8. Sovellettava laki",
+    "law": "Näihin ehtoihin sovelletaan Yhdistyneen kuningaskunnan lakeja, ja niitä tulkitaan niiden mukaisesti, ja alistut peruuttamattomasti kyseisen valtion tai paikan tuomioistuinten yksinomaiseen toimivaltaan."
+  }
+}

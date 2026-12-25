@@ -1,0 +1,709 @@
+{
+  "titles": {
+    "home": "Hem",
+    "about": "Om",
+    "privacy": "Integritetspolicy",
+    "tos": "Användarvillkor",
+    "login": "Logga in",
+    "register": "Registrera dig",
+    "verify": "Verifiera konto",
+    "verifyResend": "Skicka verifiering igen",
+    "changePassword": "Byt lösenord",
+    "lostPassword": "Kontoåterställning",
+    "account": "Mitt konto",
+    "devices": "Mina enheter",
+    "linking": "Länka konto"
+  },
+  "nav": {
+    "main": "Huvudmeny",
+    "menu": "Meny",
+    "home": "Hem",
+    "documentation": "Dokumentation",
+    "inEnglish": "på engelska",
+    "opensNewTab": "(öppnas i en ny flik)",
+    "about": "Om",
+    "privacy": "Integritetspolicy",
+    "login": "Logga in",
+    "register": "Registrera dig",
+    "account": "Konto",
+    "signedInAs": "Inloggad som <strong translate=\"no\">{{user}}</strong>",
+    "myDevices": "Mina enheter",
+    "myAccount": "Mitt konto",
+    "logout": "Logga ut"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "System",
+    "light": "Ljust",
+    "dark": "Mörkt"
+  },
+  "language": {
+    "label": "Språk",
+    "choose": "Välj ett språk",
+    "apply": "Byt"
+  },
+  "footer": {
+    "legal": "Juridiskt",
+    "privacy": "Integritetspolicy",
+    "terms": "Användarvillkor"
+  },
+  "common": {
+    "close": "Stäng"
+  },
+  "home": {
+    "welcome": "Välkommen till registreringssidan för {{brand}} – tjänsten fungerar med både Amazon Alexa och Google Assistant/Google Home.",
+    "availability": "Tjänsten finns på 12 Amazon Alexa-marknader och på engelska och tyska för Google Home/Google Assistant (fler marknader är på väg!), och med den kan du snabbt styra dina Node-RED-flöden med rösten.",
+    "outOfBand": "Tjänsten stöder statusuppdateringar ”utanför bandet” (från fysisk eller annan automatiserad interaktion med enheterna) och visar samtidigt enheternas status i realtid i de smarta assistenternas appar.",
+    "support": "Du kan bidra till kostnaderna för vidareutveckling och drift av tjänsten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">programmet GitHub Sponsors.</a>",
+    "donate": "Donera med PayPal",
+    "screenshotAlt": "Sammansatta skärmbilder från apparna Alexa och Google Home",
+    "capabilitiesHeading": "Funktioner",
+    "capabilitiesIntro": "{{brand}} stöder en rad funktioner, som beskrivs i tabellen nedan. Observera att vissa funktioner är regionsspecifika. Mer information (gäller Alexa) finns i <a href=\"{{url}}\">Lista över funktionsgränssnitt och språk som stöds.</a> Aktuella regionala begränsningar som påverkar tjänsten:",
+    "lockLimit": "<strong>Låsstyrning:</strong> inte tillgängligt för användare i Italien och Mexiko",
+    "colAlexa": "Alexa-gränssnitt",
+    "colGoogle": "Google-trait",
+    "colControls": "Kontroller som stöds",
+    "colUsage": "Exempel på användning",
+    "colCommands": "Exempelkommandon",
+    "experimental": "Experimentell",
+    "experimentalNumber": "Experimentell (endast nummer)",
+    "experimentalNote": "Experimentell*",
+    "none": "Ingen",
+    "openCloseBlinds": "OpenClose (endast för persienner/markiser)",
+    "noCommands": "*Inga kommandon*",
+    "notApplicable": "Ej tillämpligt",
+    "rows": {
+      "brightness": {
+        "controls": "0–100 %, öka, minska",
+        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
+      },
+      "channel": {
+        "controls": "Kanalnummer eller -namn osv.",
+        "usage": "HTTP Out-nod",
+        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
+      },
+      "color": {
+        "controls": "Röd, grön, blå osv.",
+        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
+      },
+      "colorTemperature": {
+        "controls": "Varm, varmvit, glödlampa, mjukvit, vit, dagsljus, dagsljusvit, kall, kallvit",
+        "usage": "MQTT-aktiverad smart glödlampa/lampa",
+        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
+      },
+      "contact": {
+        "commands": "\"Alexa, is the Kitchen window open?\" Observera att du även kan använda det här gränssnittet som utlösare."
+      },
+      "input": {
+        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 och ”chromecast”",
+        "usage": "Yamaha MusicCast-förstärkare",
+        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
+      },
+      "lock": {
+        "controls": "Lås/lås upp",
+        "usage": "MQTT-anslutet lås",
+        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
+      },
+      "motion": {
+        "commands": "Du kan använda det här gränssnittet som utlösare med Alexa"
+      },
+      "playback": {
+        "controls": "Spela, pausa, stoppa, snabbspola framåt, spola tillbaka, nästa, föregående, börja om",
+        "usage": "Kodi RPC (inklusive styrning av Plex-tillägget)",
+        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
+      },
+      "percentage": {
+        "controls": "Öka med %, minska med %, ställ in på en viss %",
+        "usage": "Valfri MQTT-aktiverad fläkt",
+        "commands": "\"Alexa, set Bedroom Fan to 50%\""
+      },
+      "power": {
+        "controls": "På/av",
+        "usage": "Valfri MQTT-aktiverad smart strömbrytare/kontakt, KODI RPC (med HDMI CEC)",
+        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
+      },
+      "range": {
+        "controls": "0–100 (persienner), 0–10 (allt annat)",
+        "usage": "Valfria MQTT-aktiverade smarta persienner.",
+        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
+      },
+      "scene": {
+        "controls": "På/av",
+        "usage": "Valfri MQTT-aktiverad smart strömbrytare",
+        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
+      },
+      "speaker": {
+        "controls": "Ställ in volymen på #, höj/sänk volymen, ljud av, ljud på",
+        "usage": "Förstärkare, AVR, alla enheter som kan ställas in på en viss volym",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
+      },
+      "stepSpeaker": {
+        "controls": "Höj/sänk volymen, ljud av, ljud på",
+        "usage": "Enhet som inte kan ställas in på en viss volym, bara höjas/sänkas och tystas",
+        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
+      },
+      "temperature": {
+        "commands": "\"Alexa, what is the temperature in the Lounge?\""
+      },
+      "thermostat": {
+        "name": "Termostatstyrning (ett börvärde)",
+        "controls": "Auto, Eco, värme, kyla, specifik temperatur",
+        "usage": "Valfri termostatslutpunkt i Node-RED",
+        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
+      }
+    },
+    "footnote": "*Se marknads- och regionsspecifika begränsningar ovanför tabellen.",
+    "disclaimer": "<b>Ansvarsfriskrivning</b>: Jag/skaparna av den här tjänsten och webbplatsen ansvarar inte för några problem som uppstår till följd av användningen av den, inklusive förlorad eller skadad utrustning, egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk."
+  },
+  "interfaces": {
+    "BrightnessController": "Styrning av ljusstyrka",
+    "ChannelController": "Kanalstyrning",
+    "ColorController": "Färgstyrning",
+    "ColorTemperatureController": "Färgtemperaturstyrning",
+    "ContactSensor": "Kontaktsensor",
+    "InputController": "Ingångsstyrning",
+    "LockController": "Låsstyrning",
+    "MotionSensor": "Rörelsesensor",
+    "PercentageController": "Procentstyrning",
+    "PlaybackController": "Uppspelningsstyrning",
+    "PowerController": "Strömstyrning",
+    "RangeController": "Intervallstyrning",
+    "SceneController": "Scenstyrning",
+    "Speaker": "Högtalarstyrning",
+    "StepSpeaker": "Stegvis högtalarstyrning",
+    "TemperatureSensor": "Temperatursensor",
+    "ThermostatController": "Termostatstyrning"
+  },
+  "about": {
+    "heading": "Om tjänsten",
+    "origins": "Du kan läsa om hur tjänsten kom till <a href=\"{{url}}\">här</a>",
+    "helpHeading": "Behöver du hjälp?",
+    "help": "Det finns <a href=\"/docs\">omfattande dokumentation</a>.",
+    "stuck": "Kommer du fortfarande inte vidare? Läs <a href=\"{{docs}}\">dokumentationen</a>, eller ställ frågor, rapportera buggar och föreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repo</a>.",
+    "slack": "Det finns också en ny <a href=\"{{url}}\">Slack-kanal</a> där du kan delta i diskussionen!",
+    "disclaimerHeading": "Ansvarsfriskrivning",
+    "disclaimer": "Jag/skaparna av och bidragsgivarna till den här tjänsten och/eller webbplatsen ansvarar inte för några problem som uppstår till följd av användningen av den, inklusive förlust eller skada som rör utrustning, egendom, personskada eller liv. Du använder tjänsten på egen risk.",
+    "privacyHeading": "Integritetspolicy",
+    "privacyLink": "Klicka för att läsa <a href=\"/privacy\">integritetspolicyn</a> för den här tjänsten.",
+    "privacySummary": "I praktiken lagras begränsade personuppgifter, nämligen din e-postadress, ditt användarnamn, ditt bosättningsland och den information du anger för de enheter du vill styra. IP-adresser lagras också i loggarna för den omvända proxyn och i Google Analytics för att underlätta felsökning av problem med tjänsten.",
+    "cookiesSummary": "Cookies används för att upprätthålla webbläsarsessioner och följa tjänstens prestanda via Google Analytics-plattformarna. Dessa data gör det möjligt att förbättra och vidareutveckla tjänsten för att åtgärda prestandaproblem."
+  },
+  "login": {
+    "heading": "Logga in",
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "submit": "Logga in",
+    "lostPassword": "Glömt lösenordet?",
+    "resendVerification": "Skicka verifieringsmejlet igen",
+    "register": "Vill du skapa ett konto?",
+    "viewTerms": "Visa användarvillkor",
+    "viewPrivacy": "Visa integritetspolicy"
+  },
+  "signInErrors": {
+    "incorrect": "Fel lösenord eller användarnamn",
+    "locked": "Kontot har låsts efter för många misslyckade inloggningsförsök",
+    "tooSoon": "Kontot är låst just nu. Försök igen senare",
+    "noUsername": "Inget användarnamn angavs",
+    "noPassword": "Inget lösenord angavs",
+    "missing": "Inloggningsuppgifter saknas",
+    "disabled": "Användarkontot är inaktiverat!",
+    "notVerified": "Användarkontot är inte verifierat!",
+    "notPossible": "Autentisering är inte möjlig. Inget saltvärde har lagrats"
+  },
+  "register": {
+    "heading": "Skapa ett konto",
+    "username": "Användarnamn",
+    "usernameTitle": "Tecknen a–z och 0–9, 5–15 tecken.",
+    "usernameHelp": "Endast gemener, 5–15 tecken med a–z och 0–9.",
+    "email": "E-post",
+    "emailTitle": "E-postadress.",
+    "emailHelp": "Du kommer att behöva verifiera din e-postadress.",
+    "country": "Land",
+    "countryHelp": "Måste vara samma land som för det Amazon-konto du använder med Alexa/Echo-enheter.",
+    "password": "Lösenord",
+    "passwordTitle": "Måste innehålla versaler, gemener, siffror/specialtecken och minst 12 tecken",
+    "passwordHelp": "Minst 12 tecken, måste innehålla versaler/gemener och siffror/symboler.",
+    "submit": "Registrera"
+  },
+  "verify": {
+    "heading": "Kontoverifiering",
+    "intro": "Fyll i koden och klicka på ”Verifiera konto” för att slutföra verifieringen av kontot!",
+    "token": "Kod",
+    "submit": "Verifiera konto",
+    "noToken": "Ingen kod fanns i webbadressen. Ange koden manuellt nedan!"
+  },
+  "verifyResend": {
+    "heading": "Skicka verifieringsmejl igen",
+    "intro": "Använd formuläret för att skicka verifieringsmejlet för ditt konto igen.",
+    "email": "E-postadress",
+    "submit": "Skicka"
+  },
+  "lostPassword": {
+    "heading": "Begär återställning av lösenord",
+    "email": "E-postadress",
+    "submit": "Återställ lösenord"
+  },
+  "changePassword": {
+    "heading": "Ange nytt lösenord",
+    "email": "E-postadress",
+    "emailPlaceholder": "Bekräfta e-postadress",
+    "emailHelp": "Måste anges manuellt så att e-postskannrar inte förbrukar engångskoden!",
+    "token": "Kod",
+    "current": "Nuvarande lösenord",
+    "new": "Nytt lösenord",
+    "confirm": "Bekräfta lösenord",
+    "confirmTitle": "Ange lösenordet igen",
+    "help": "Lösenordet måste ha minst 12 tecken och innehålla versaler, gemener och siffror/symboler.",
+    "submit": "Spara lösenord"
+  },
+  "account": {
+    "heading": "Mitt konto",
+    "intro": "Använd formuläret för att uppdatera din e-postadress och ditt bosättningsland. Härifrån kan du också gå vidare till formuläret för att återställa lösenordet.",
+    "username": "Användarnamn:",
+    "usernameTitle": "Tecknen a–z, A–Z och 0–9, 5–15 tecken.",
+    "email": "E-post:",
+    "country": "Land:",
+    "cancel": "Avbryt",
+    "save": "Spara ändringar",
+    "passwordIntro": "Klicka på knappen nedan för att byta lösenord.",
+    "changePassword": "Byt lösenord",
+    "tokensIntro": "Återställ dina OAuth-token för Google och Amazon med knappen nedan (observera att du måste länka ditt/dina konton igen för att kunna använda tjänsten!).",
+    "deleteTokens": "Radera token",
+    "deleteIntro": "Vill du ta bort ditt konto? Klicka på knappen nedan för att radera ditt konto och alla tillhörande uppgifter.",
+    "deleteAccount": "Radera konto"
+  },
+  "devices": {
+    "warning": "Varning!",
+    "verifyWarning": "<strong>Varning!</strong> Du måste verifiera ditt konto! Gå till <a href=\"{{url}}\">{{url}}</a> för att skapa en verifieringskod för e-post och slutföra processen.",
+    "linkWarning": "<strong>Varning!</strong> Du måste fortfarande länka ditt Amazon-/Google-konto för att använda tjänsten! Mer information finns <a href=\"/docs\">här</a>.",
+    "support": "Du kan bidra till driften av tjänsten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
+    "heading": "Enheter för användaren: {{user}}",
+    "total": "Totalt antal: {{total}}",
+    "colName": "Namn",
+    "colDescription": "Beskrivning",
+    "colCapabilities": "Funktioner",
+    "colManage": "Hantera",
+    "needsReview": "Behöver granskas",
+    "issueCount_one": "{{count}} problem",
+    "issueCount_other": "{{count}} problem",
+    "reviewLabel": "Behöver granskas: {{name}}, {{issues}}",
+    "reviewTitle": "{{issues}}: {{fields}}",
+    "edit": "Redigera",
+    "editLabel": "Redigera {{name}}",
+    "delete": "Radera",
+    "deleteLabel": "Radera {{name}}",
+    "add": "Lägg till enhet",
+    "changesSent": "Ändringar av dina enheter skickas automatiskt till dina länkade Alexa- och Google Home-konton, oftast inom några sekunder. När du länkar eller länkar om Alexa-skillen skickas dina enheter också till Alexa."
+  },
+  "deviceForm": {
+    "title": "Enhetskonfiguration",
+    "issuesTitle": "Problem med den här enheten",
+    "name": "Namn",
+    "nameHelp": "Bokstäver, siffror, mellanslag och apostrofer, upp till 128 tecken. Det är det här du säger till Alexa.",
+    "description": "Beskrivning",
+    "roomHint": "Rumstips för Google",
+    "optional": "Valfritt",
+    "deviceType": "Enhetstyp",
+    "interfaces": "Gränssnitt",
+    "types": {
+      "ACTIVITY_TRIGGER": "Aktivitet/scen",
+      "CONTACT_SENSOR": "Kontaktsensor",
+      "EXTERIOR_BLIND": "Utvändig persienn",
+      "FAN": "Fläkt",
+      "INTERIOR_BLIND": "Invändig persienn",
+      "LIGHT": "Lampa/glödlampa",
+      "MOTION_SENSOR": "Rörelsesensor",
+      "TV": "Multimediaenhet",
+      "SMARTLOCK": "Smart lås",
+      "SMARTPLUG": "Smart kontakt/uttag",
+      "SWITCH": "Smart strömbrytare",
+      "SPEAKER": "Högtalare",
+      "TEMPERATURE_SENSOR": "Temperatursensor",
+      "THERMOSTAT": "Termostat/klimatanläggning",
+      "OTHER": "Avancerat/annat"
+    },
+    "advancedTip": "”Expertläge”: definiera din egen anpassade enhet. ! Resultaten kan variera !",
+    "caps": {
+      "BrightnessController": {
+        "label": "Ljusstyrka",
+        "tip": "Ställ in procent, öka, minska, dimra"
+      },
+      "ChannelController": {
+        "label": "Kanal",
+        "tip": "Byt kanal med namn eller nummer"
+      },
+      "ColorController": {
+        "label": "Färg",
+        "tip": "Ställ in färg med namn"
+      },
+      "ColorTemperatureController": {
+        "label": "Färgtemperatur",
+        "tip": "Ställ in färgtemperatur, öka, minska, kallare, varmare"
+      },
+      "ContactSensor": {
+        "label": "Kontaktsensor",
+        "tip": "Gör sensordata tillgängliga"
+      },
+      "InputController": {
+        "label": "Ingång",
+        "tip": "Välj enhetens ingång med namn, t.ex. HDMI1, Phono"
+      },
+      "LockController": {
+        "label": "Lås",
+        "tip": "Lås och lås upp"
+      },
+      "MotionSensor": {
+        "label": "Rörelsesensor",
+        "tip": "Gör sensordata tillgängliga"
+      },
+      "PercentageController": {
+        "label": "Procent",
+        "tip": "Ställ in procent, minska, öka"
+      },
+      "PlaybackController": {
+        "label": "Uppspelning",
+        "tip": "Spela, pausa, stoppa, spola tillbaka, snabbspola framåt, nästa, föregående"
+      },
+      "PowerController": {
+        "label": "Ström",
+        "tip": "Slå på, stäng av"
+      },
+      "RangeController": {
+        "label": "Intervall",
+        "tip": "Persienner 1–100 med förinställningarna Öppen och Stängd, andra enheter 1 -> 10 med förinställningarna Låg, Medel och Hög"
+      },
+      "SceneController": {
+        "label": "Scen",
+        "tip": "Aktivera scen eller aktivitet (en samling åtgärder)"
+      },
+      "Speaker": {
+        "label": "Högtalare",
+        "tip": "”Smart” högtalare: ställ in volymen på ett visst värde, höj, sänk, ljud av och ljud på"
+      },
+      "StepSpeaker": {
+        "label": "Högtalare (enkel)",
+        "tip": "”Dum” högtalare: höj, sänk volymen, ljud av och ljud på"
+      },
+      "TemperatureSensor": {
+        "label": "Temperatursensor",
+        "tip": "Gör sensordata tillgängliga"
+      },
+      "ThermostatController": {
+        "label": "Termostat",
+        "tip": "Ställ in temperatur, öka, minska, ställ in läget värme eller kyla"
+      }
+    },
+    "thermostatModes": "Termostatlägen",
+    "modes": {
+      "AUTO": "Auto",
+      "COOL": "Kyla",
+      "HEAT": "Värme",
+      "ECO": "Eco",
+      "ON": "På",
+      "OFF": "Av"
+    },
+    "range": "Intervall som stöds",
+    "minValue": "Minvärde (°/K)",
+    "maxValue": "Maxvärde (°/K)",
+    "minLabel": "Lägsta värde",
+    "maxLabel": "Högsta värde",
+    "scale": "Skalalternativ",
+    "celsius": "°Celsius",
+    "fahrenheit": "°Fahrenheit",
+    "googleTwoFactor": "2FA för Google Home",
+    "requirePin": "Kräv PIN-kod",
+    "requirePinTip": "Kräv en andra faktor/PIN-kod för att utföra kommandon",
+    "devicePin": "Enhetens PIN-kod",
+    "stateReporting": "Statusrapportering",
+    "reportState": "Rapportera status",
+    "reportStateTip": "Alexas statusförfrågningar är begränsade till 250 per timme och enhet",
+    "reportStateHelp": "Mer information finns i hjälpen om statusrapportering",
+    "save": "Spara"
+  },
+  "client": {
+    "fixBeforeSaving": "Åtgärda innan du sparar",
+    "needsReview": "Behöver granskas",
+    "reviewLead": "Enheten sparades innan de här kontrollerna lades till. Du kan spara andra ändringar nu och åtgärda de här när du är redo.",
+    "needsReviewItem": "Behöver granskas: {{message}}",
+    "fixToSave_one": "Åtgärda problemet ovan för att spara.",
+    "fixToSave_other": "Åtgärda de {{count}} problemen ovan för att spara.",
+    "saveFailed": "Enheten kunde inte sparas. Försök igen.",
+    "confirmDeleteDevice": "Vill du verkligen radera den här enheten?",
+    "confirmSaveAccount": "Vill du verkligen spara ändringarna i ditt konto?",
+    "accountSaveFailed": "Det gick inte att spara ändringarna i kontot!",
+    "emailCountryRequired": "Se till att e-postadress och land är angivna!",
+    "nothingChanged": "Du har inte ändrat e-postadress eller land, det finns inget att spara!",
+    "confirmDeleteTokens": "Vill du verkligen radera dina OAuth-token? Du måste länka dina Amazon-/Google-konton igen för att kunna använda tjänsten igen!",
+    "confirmDeleteAccount": "Vill du verkligen radera ditt konto/alla tillhörande uppgifter? Det går inte att ångra!",
+    "registerFailed": "Det gick inte att skapa användarkontot, svar: {{response}}",
+    "passwordsDontMatch": "Lösenorden matchar inte"
+  },
+  "rules": {
+    "friendlyName": {
+      "required": "Ange ett namn.",
+      "length": "Namnet får ha högst {{max}} tecken.",
+      "characters": "Namn för Alexa får bara innehålla bokstäver, siffror, mellanslag och apostrofer."
+    },
+    "description": {
+      "required": "Ange en beskrivning.",
+      "length": "Beskrivningen får ha högst {{max}} tecken."
+    },
+    "displayCategories": {
+      "required": "Välj en typ.",
+      "unknown": "Välj en typ i listan."
+    },
+    "capabilities": {
+      "required": "Välj minst en åtgärd.",
+      "unknown": "Välj åtgärder i listan."
+    },
+    "reportState": {
+      "type": "Statusrapportering är antingen på eller av."
+    },
+    "temperatureScale": {
+      "required": "Välj Celsius eller Fahrenheit."
+    },
+    "thermostatModes": {
+      "heatOrCool": "En termostat behöver läget Värme (HEAT) eller Kyla (COOL) (Alexa kräver ett av dem)."
+    },
+    "temperatureRange": {
+      "invalid": "Ange en lägsta temperatur som är lägre än den högsta."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Ange ett färgtemperaturintervall i hela kelvin, från {{min}} till {{max}}, med minimum under maximum."
+    },
+    "cookie": {
+      "invalid": "Cookien är ogiltig."
+    }
+  },
+  "rulesHint": {
+    "friendlyName": {
+      "characters": "Om Alexa har problem med namnet kan du byta namn, sedan använda det nya namnet med Alexa och uppdatera eventuella rutiner."
+    },
+    "thermostatModes": {
+      "heatOrCool": "Tills dess får Alexa veta att termostaten har läget Värme."
+    },
+    "temperatureScale": {
+      "required": "Tills dess får Alexa och Google veta att Celsius används."
+    },
+    "colorTemperatureRange": {
+      "invalid": "Alexas vita nyanser går från 2200 (varmvit) till 7000 (kallvit)."
+    },
+    "temperatureRange": {
+      "invalid": "Alexa och Google använder intervallet för att neka inställningar utanför det."
+    }
+  },
+  "fields": {
+    "friendlyName": "Namn",
+    "description": "Beskrivning",
+    "displayCategories": "Enhetstyp",
+    "capabilities": "Gränssnitt",
+    "reportState": "Statusrapportering",
+    "temperatureScale": "Temperaturskala",
+    "thermostatModes": "Termostatlägen",
+    "temperatureRange": "Temperaturintervall",
+    "colorTemperatureRange": "Färgtemperaturintervall",
+    "cookie": "Cookie"
+  },
+  "linking": {
+    "heading": "Anslut till {{client}}",
+    "needTo": "För att använda tjänsten behöver du:",
+    "stepAccount": "Skapa ett <a href=\"/new-user\">konto</a>.",
+    "stepDevices": "Definiera en eller flera <a href=\"/devices\">enheter</a>.",
+    "stepNodes": "<a href=\"#install-node-red-nodes\">Installera tillhörande <span translate=\"no\">Node-RED</span>-noder.</a>",
+    "stepFlows": "<a href=\"#example-flows-and-node-outputs\">Konfigurera <span translate=\"no\">Node-RED</span>-flöden</a> med dina enheter.",
+    "authorise": "Klicka på <em>Godkänn</em> för att ge {{client}} behörighet att styra dina enheter.",
+    "signInWith": "Logga in med ditt <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-konto.",
+    "permission": "Genom att länka ditt konto ger du {{client}} behörighet att styra dina enheter.",
+    "signedInAs": "Inloggad som <strong>{{name}}</strong>.",
+    "notUser": "Är du inte {{user}}?",
+    "username": "Användarnamn",
+    "usernameHelp": "Observera att användarnamnet är skiftlägeskänsligt.",
+    "password": "Lösenord",
+    "submit": "Godkänn",
+    "signInFailed": "Fel e-postadress eller lösenord. Försök igen."
+  },
+  "errors": {
+    "code": "Fel {{status}}",
+    "home": "Gå till startsidan",
+    "myDevices": "Mina enheter",
+    "login": "Logga in",
+    "help": "Behöver du hjälp? Läs <a href=\"{{docs}}\">dokumentationen</a>.",
+    "notFound": {
+      "heading": "Sidan hittades inte",
+      "text": "Det finns ingen sida på den här adressen. Den kan ha flyttats, eller så är länken felskriven."
+    },
+    "server": {
+      "heading": "Något gick fel",
+      "text": "Sidan kunde inte visas på grund av ett problem hos oss. Försök igen om några minuter."
+    },
+    "other": {
+      "title": "Fel {{status}}",
+      "heading": "Begäran kunde inte hanteras",
+      "text": "Begäran kunde inte slutföras (fel {{status}}). Gå tillbaka och försök igen."
+    }
+  },
+  "api": {
+    "passwordComplexity": "Lösenordet uppfyller inte kraven på komplexitet!",
+    "emailFormat": "E-postadressen har fel format!",
+    "usernameFormat": "Användarnamnet har fel format!",
+    "verificationSent": "Ett verifieringsmejl har skickats till: {{email}}. Du måste verifiera ditt konto för att använda tjänsten.",
+    "verificationFailed": "Det gick inte att skicka verifieringsmejlet!",
+    "creationFailed": "Det gick inte att skapa den nya användaren!",
+    "requiredFields": "Fyll i alla obligatoriska fält!",
+    "emailExists": "Det finns redan en användare med den här e-postadressen!",
+    "tokenNotFound": "Ingen matchande kod hittades!",
+    "tokenAccountNotFound": "Inget konto som hör till koden hittades!",
+    "alreadyVerified": "Ditt konto är redan verifierat!",
+    "verified": "Kontot har verifierats, nu kan du använda tjänsten!",
+    "fillInToken": "Se till att du fyller i koden!",
+    "updateFailed": "Det gick inte att uppdatera användarkontot!",
+    "accountNotFoundEmail": "Inget matchande konto hittades. Kontrollera e-postadressen du angav!",
+    "verificationResent": "Ett verifieringsmejl har skickats till: {{email}}",
+    "missingEmail": "E-postadress saknas!",
+    "verificationTokenFailed": "Det gick inte att skapa och skicka verifieringskoden för e-post!",
+    "enterCurrentPassword": "Ange ditt nuvarande lösenord!",
+    "tooManyAttempts": "För många försök. Vänta en stund och försök igen!",
+    "currentPasswordIncorrect": "Det nuvarande lösenordet är fel!",
+    "passwordChanged": "Lösenordet har ändrats!",
+    "passwordProblem": "Problem med att ange det nya lösenordet",
+    "passwordError": "Fel när det nya lösenordet skulle anges!",
+    "tokenUnknown": "Koden kändes inte igen. Den kan ha gått ut eller redan använts!",
+    "userNotFoundEmail": "Ingen användare med den angivna e-postadressen hittades!",
+    "resetSent": "Ett mejl för återställning av lösenordet har skickats till: {{email}}.",
+    "resetFailed": "Det gick inte att skicka mejlet för återställning av lösenordet!",
+    "resetError": "Fel när kod/mejl för glömt lösenord skulle skapas",
+    "renderFailed": "Det gick inte att visa sidan!",
+    "uniqueNames": "Se till att dina enheter har unika namn!",
+    "maxDevices": "Du kan ha upp till {{max}} enheter, vilket är det högsta antal Alexa tillåter för ett konto.",
+    "lockPin": "Som Google Home-användare måste du ange en PIN-kod för ditt lås!",
+    "createFailed": "Det gick inte att skapa enheten!",
+    "selectCountry": "Välj ett land!",
+    "accountNotFound": "Kontot hittades inte!",
+    "emailUnusable": "Den här e-postadressen kan inte användas!",
+    "accountUpdateFailed": "Det gick inte att uppdatera användarkontot!",
+    "accountDeleted": "Kontot har raderats",
+    "unsafeFields": "Fältnamn får inte börja med $ eller innehålla en punkt.",
+    "duplicateInRequest": "Varje enhet får bara förekomma en gång i en begäran.",
+    "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen."
+  },
+  "email": {
+    "verify": {
+      "subject": "Kontoverifiering för {{brand}}",
+      "thanks": "Tack för att du har registrerat dig hos {{brand}}.",
+      "username": "Ditt användarnamn är {{username}}.",
+      "need": "Du måste verifiera din e-postadress för att kunna använda tjänsten.",
+      "follow": "Gå till <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> för att verifiera ditt konto.",
+      "followText": "Gå till {{url}} för att verifiera ditt konto.",
+      "validity": "Länken gäller bara de kommande 12 timmarna och fungerar bara en gång.",
+      "tooLate": "För sent? Gå till <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> för att skapa en ny kod.",
+      "tooLateText": "För sent? Gå till {{url}} för att skapa en ny kod."
+    },
+    "reset": {
+      "subject": "Återställning av lösenord för {{brand}}",
+      "hello": "Hej",
+      "request": "Nyligen gjordes en begäran om att återställa lösenordet för ditt {{brand}}-konto.",
+      "username": "Ditt användarnamn är {{username}}.",
+      "follow": "Följ den här länken för att återställa ditt lösenord",
+      "validity": "Länken gäller bara de kommande 24 timmarna och fungerar bara en gång."
+    }
+  },
+  "legal": {
+    "translationNotice": "Den här sidan är en översättning som tillhandahålls för enkelhetens skull. Endast den engelska versionen är bindande; om denna översättning och den engelska versionen skiljer sig åt gäller den engelska versionen.",
+    "englishVersion": "Läs den <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">engelska versionen</a>."
+  },
+  "privacy": {
+    "heading": "Integritetspolicy",
+    "effective": "Gäller från: {{date}}",
+    "operator": "{{brand}} (”CB-NET”, ”vi”, ”oss” eller ”vår”) driver webbplatsen https://{{fqdn}} (”Tjänsten”).",
+    "informs": "Den här sidan informerar dig om vår policy för insamling, användning och utlämnande av personuppgifter när du använder vår Tjänst och om de val du har i samband med dessa uppgifter. Vår integritetspolicy för {{brand}} hanteras via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
+    "agreement": "Vi använder dina uppgifter för att tillhandahålla och förbättra Tjänsten. Genom att använda Tjänsten samtycker du till insamling och användning av information i enlighet med denna policy. Om inte annat anges i denna integritetspolicy har termer som används i denna integritetspolicy samma betydelse som i våra allmänna villkor, som finns på https://{{fqdn}}/",
+    "collectionHeading": "Insamling och användning av information",
+    "collection": "Vi samlar in flera olika typer av information för olika ändamål för att tillhandahålla och förbättra vår Tjänst för dig.",
+    "typesHeading": "Typer av uppgifter som samlas in",
+    "personalHeading": "Personuppgifter",
+    "personal": "När du använder vår Tjänst kan vi be dig att lämna vissa personligt identifierbara uppgifter som kan användas för att kontakta eller identifiera dig (”Personuppgifter”). Personligt identifierbara uppgifter kan omfatta, men är inte begränsade till:",
+    "personalEmail": "E-postadress",
+    "personalCountry": "Bosättningsland",
+    "personalCookies": "Cookies och Användningsdata",
+    "usageHeading": "Användningsdata",
+    "usage": "Vi kan också samla in information om hur Tjänsten nås och används (”Användningsdata”). Dessa Användningsdata kan omfatta information som din dators Internet Protocol-adress (t.ex. IP-adress), webbläsartyp, webbläsarversion, de sidor i vår Tjänst som du besöker, tid och datum för ditt besök, tiden du tillbringar på dessa sidor, unika enhetsidentifierare och andra diagnostiska data.",
+    "lastUsed": "För varje konto registrerar vi också den dag (endast datumet, inte tiden) då kontot senast användes från var och en av: Alexa, Google, Node-RED och en inloggning på den här webbplatsen. Varje ny dag ersätter den föregående; ingen historik, IP-adress, webbläsare eller enhetsuppgifter sparas tillsammans med den. Vi använder den för att hitta konton som inte längre används.",
+    "trackingHeading": "Spårning och cookiedata",
+    "tracking": "Vi använder cookies och liknande spårningstekniker för att spåra aktiviteten i vår Tjänst och lagra viss information.",
+    "cookiesAre": "Cookies är filer med en liten mängd data som kan innehålla en anonym unik identifierare. Cookies skickas till din webbläsare från en webbplats och lagras på din enhet. Andra spårningstekniker som också används är beacons, taggar och skript för att samla in och spåra information och för att förbättra och analysera vår Tjänst.",
+    "refuse": "Du kan ställa in din webbläsare så att den nekar alla cookies eller visar när en cookie skickas. Om du inte accepterar cookies kan du dock kanske inte använda vissa delar av vår Tjänst.",
+    "examples": "Exempel på cookies som vi använder:",
+    "sessionCookies": "<strong>Sessionscookies.</strong> Vi använder sessionscookies för att driva vår Tjänst.",
+    "preferenceCookies": "<strong>Inställningscookies.</strong> Vi använder inställningscookies för att komma ihåg dina preferenser och olika inställningar.",
+    "securityCookies": "<strong>Säkerhetscookies.</strong> Vi använder säkerhetscookies i säkerhetssyfte.",
+    "useHeading": "Användning av uppgifter",
+    "useIntro": "{{brand}} använder de insamlade uppgifterna för olika ändamål:",
+    "useProvide": "För att tillhandahålla och underhålla Tjänsten",
+    "useNotify": "För att meddela dig om ändringar i vår Tjänst",
+    "useInteractive": "För att låta dig delta i interaktiva funktioner i vår Tjänst när du väljer att göra det",
+    "useSupport": "För att tillhandahålla kundservice och support",
+    "useAnalysis": "För att tillhandahålla analyser eller värdefull information så att vi kan förbättra Tjänsten",
+    "useMonitor": "För att övervaka användningen av Tjänsten",
+    "useIssues": "För att upptäcka, förhindra och åtgärda tekniska problem",
+    "transferHeading": "Överföring av uppgifter",
+    "transfer": "Din information, inklusive Personuppgifter, kan överföras till – och lagras på – datorer som finns utanför din delstat, provins, ditt land eller annan statlig jurisdiktion där dataskyddslagarna kan skilja sig från dem i din jurisdiktion.",
+    "transferUs": "Om du befinner dig utanför Förenade kungariket och väljer att lämna information till oss, observera att vi överför uppgifterna, inklusive Personuppgifter, till USA och behandlar dem där.",
+    "transferConsent": "Ditt samtycke till denna integritetspolicy, följt av att du lämnar sådan information, utgör ditt godkännande av den överföringen.",
+    "transferSteps": "{{brand}} kommer att vidta alla åtgärder som rimligen är nödvändiga för att säkerställa att dina uppgifter behandlas säkert och i enlighet med denna integritetspolicy, och ingen överföring av dina Personuppgifter kommer att ske till en organisation eller ett land om det inte finns tillräckliga kontroller, inklusive säkerheten för dina uppgifter och annan personlig information.",
+    "disclosureHeading": "Utlämnande av uppgifter",
+    "legalHeading": "Rättsliga krav",
+    "legalIntro": "{{brand}} kan lämna ut dina Personuppgifter i god tro att en sådan åtgärd är nödvändig för att:",
+    "legalComply": "Fullgöra en rättslig förpliktelse",
+    "legalProtect": "Skydda och försvara rättigheter eller egendom som tillhör {{brand}}",
+    "legalPrevent": "Förhindra eller utreda möjliga oegentligheter i samband med Tjänsten",
+    "legalSafety": "Skydda den personliga säkerheten för användare av Tjänsten eller allmänheten",
+    "legalLiability": "Skydda mot rättsligt ansvar",
+    "securityHeading": "Säkerhet för uppgifter",
+    "security": "Säkerheten för dina uppgifter är viktig för oss, men kom ihåg att ingen metod för överföring via internet eller metod för elektronisk lagring är 100 % säker och vi kan inte garantera deras absoluta säkerhet.",
+    "providersHeading": "Tjänsteleverantörer",
+    "providers": "Vi kan anlita tredjepartsföretag och privatpersoner för att underlätta vår Tjänst (”Tjänsteleverantörer”), för att tillhandahålla Tjänsten för vår räkning, för att utföra tjänster med anknytning till Tjänsten eller för att hjälpa oss att analysera hur vår Tjänst används.",
+    "providersAccess": "Dessa tredje parter har endast tillgång till dina Personuppgifter för att utföra dessa uppgifter för vår räkning och är skyldiga att inte lämna ut eller använda dem för något annat ändamål.",
+    "analyticsHeading": "Analys",
+    "analytics": "Vi kan använda Tjänsteleverantörer från tredje part för att övervaka och analysera användningen av vår Tjänst.",
+    "googleAnalyticsName": "Google Analytics",
+    "googleAnalytics": "Google Analytics är en webbanalystjänst från Google som spårar och rapporterar webbplatstrafik. Google använder de insamlade uppgifterna för att spåra och övervaka användningen av vår Tjänst. Dessa uppgifter delas med andra Google-tjänster. Google kan använda de insamlade uppgifterna för att sätta in i sammanhang och anpassa annonserna i sitt eget annonsnätverk.",
+    "googlePrivacy": "Mer information om Googles integritetspraxis finns på webbsidan Googles sekretess och villkor: <a href=\"{{url}}\">{{url}}</a>",
+    "linksHeading": "Länkar till andra webbplatser",
+    "links": "Vår Tjänst kan innehålla länkar till andra webbplatser som inte drivs av oss. Om du klickar på en länk från en tredje part kommer du att hamna på den tredje partens webbplats. Vi rekommenderar starkt att du läser integritetspolicyn för varje webbplats du besöker.",
+    "linksControl": "Vi har ingen kontroll över och tar inget ansvar för innehållet, integritetspolicyerna eller praxis på webbplatser eller tjänster från tredje part.",
+    "childrenHeading": "Barns integritet",
+    "children": "Vår Tjänst riktar sig inte till någon under 18 år (”Barn”).",
+    "childrenData": "Vi samlar inte medvetet in personligt identifierbara uppgifter från någon under 18 år. Om du är förälder eller vårdnadshavare och känner till att ditt Barn har lämnat Personuppgifter till oss, kontakta oss. Om vi får kännedom om att vi har samlat in Personuppgifter från barn utan verifiering av föräldrarnas samtycke vidtar vi åtgärder för att ta bort den informationen från våra servrar.",
+    "changesHeading": "Ändringar i denna integritetspolicy",
+    "changes": "Vi kan uppdatera vår integritetspolicy från tid till annan. Vi meddelar dig om eventuella ändringar genom att publicera den nya integritetspolicyn på den här sidan.",
+    "changesNotice": "Vi meddelar dig via e-post och/eller ett tydligt meddelande i vår Tjänst innan ändringen träder i kraft och uppdaterar datumet ”Gäller från” högst upp i denna integritetspolicy.",
+    "changesReview": "Du rekommenderas att regelbundet granska denna integritetspolicy för eventuella ändringar. Ändringar i denna integritetspolicy gäller från det att de publiceras på den här sidan.",
+    "contactHeading": "Kontakta oss",
+    "contact": "Om du har frågor om denna integritetspolicy kan du kontakta oss:",
+    "contactEmail": "Via e-post: {{email}}"
+  },
+  "terms": {
+    "heading": "Användarvillkor för CB-Net",
+    "termsHeading": "1. Villkor",
+    "terms": "Genom att besöka webbplatsen och tjänsterna på <a href=\"{{url}}\">{{url}}</a> samtycker du till att vara bunden av dessa användarvillkor och alla tillämpliga lagar och förordningar, och du samtycker till att du ansvarar för att följa alla tillämpliga lokala lagar. Om du inte godkänner något av dessa villkor är det förbjudet för dig att använda eller besöka denna webbplats. Materialet på denna webbplats skyddas av tillämplig upphovsrätts- och varumärkeslagstiftning.",
+    "licenseHeading": "2. Licens för användning",
+    "copyright": "Copyright 2019 CB-Net",
+    "license": "Licensierad under Apache License, version 2.0 (”Licensen”); du får inte använda denna fil annat än i enlighet med Licensen. Du kan få en kopia av Licensen på:",
+    "licenseAsIs": "Om inte annat krävs enligt tillämplig lag eller har avtalats skriftligen distribueras programvara som distribueras under Licensen ”I BEFINTLIGT SKICK”, UTAN GARANTIER ELLER VILLKOR AV NÅGOT SLAG, vare sig uttryckliga eller underförstådda. Se Licensen för de specifika bestämmelser som reglerar behörigheter och begränsningar enligt Licensen.",
+    "disclaimerHeading": "3. Ansvarsfriskrivning",
+    "disclaimerAsIs": "Materialet på CB-Nets webbplats tillhandahålls ”i befintligt skick”. CB-Net lämnar inga garantier, vare sig uttryckliga eller underförstådda, och frånsäger sig härmed och upphäver alla andra garantier, inklusive, utan begränsning, underförstådda garantier eller villkor om säljbarhet, lämplighet för ett visst ändamål eller icke-intrång i immateriella rättigheter eller annan kränkning av rättigheter.",
+    "disclaimerAccuracy": "Vidare garanterar CB-Net inte och lämnar inga utfästelser om riktigheten, de sannolika resultaten eller tillförlitligheten av användningen av materialet på sin webbplats eller som på annat sätt rör sådant material eller på webbplatser som länkas från denna webbplats.",
+    "limitationsHeading": "4. Begränsningar",
+    "limitations": "Under inga omständigheter ska CB-Net eller dess leverantörer vara ansvariga för några skador (inklusive, utan begränsning, skador till följd av förlust av data eller vinst, eller på grund av avbrott i verksamheten) som uppstår till följd av användningen av eller oförmågan att använda materialet på CB-Nets webbplats, även om CB-Net eller en av CB-Net auktoriserad representant har underrättats muntligen eller skriftligen om möjligheten till sådan skada. Eftersom vissa jurisdiktioner inte tillåter begränsningar av underförstådda garantier, eller begränsningar av ansvar för följdskador eller oförutsedda skador, kanske dessa begränsningar inte gäller dig.",
+    "accuracyHeading": "5. Materialets riktighet",
+    "accuracy": "Materialet på CB-Nets webbplats kan innehålla tekniska fel, skrivfel eller fotografiska fel. CB-Net garanterar inte att något av materialet på webbplatsen är korrekt, fullständigt eller aktuellt. CB-Net kan när som helst och utan förvarning göra ändringar i materialet på sin webbplats. CB-Net åtar sig dock inte att uppdatera materialet.",
+    "linksHeading": "6. Länkar",
+    "links": "CB-Net har inte granskat alla webbplatser som länkas från dess webbplats och ansvarar inte för innehållet på någon sådan länkad webbplats. Att en länk finns med innebär inte att CB-Net ställer sig bakom webbplatsen. Användning av en sådan länkad webbplats sker på användarens egen risk.",
+    "modificationsHeading": "7. Ändringar",
+    "modifications": "CB-Net kan när som helst och utan förvarning ändra dessa användarvillkor för sin webbplats. Genom att använda denna webbplats samtycker du till att vara bunden av den då gällande versionen av dessa användarvillkor.",
+    "lawHeading": "8. Tillämplig lag",
+    "law": "Dessa villkor regleras av och tolkas i enlighet med lagarna i Förenade kungariket, och du underkastar dig oåterkalleligen den exklusiva behörigheten för domstolarna i den staten eller på den platsen."
+  }
+}
