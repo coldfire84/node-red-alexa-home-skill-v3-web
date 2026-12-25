@@ -1,8 +1,8 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
 // Each request's language (services/i18n.js resolve()): set on req and on
-// the views' locals, with Content-Language and Vary: Accept-Language on the
-// response. Calls from servers (the Alexa Lambda, Google, Node-RED) stay in
+// the views' locals, with Content-Language, Vary: Accept-Language, Cookie
+// and Cache-Control (never in a shared cache) on the response. Calls from servers (the Alexa Lambda, Google, Node-RED) stay in
 // English and get neither header.
 ///////////////////////////////////////////////////////////////////////////
 const i18n = require('./i18n');
@@ -104,6 +104,22 @@ function applyLanguage(req, res, only) {
   return req.language;
 }
 
+// Pages that read the same for everyone signed out (in the visitor's
+// language); every other page is personal or part of a sign-in or linking
+// flow
+const PUBLIC_PAGES = ['/', '/about', '/docs', '/privacy', '/tos'];
+
+/**
+ * Cache-Control for a page in the visitor's language. Public pages, signed
+ * out: private (a shared cache must not keep one language for everyone) and
+ * checked again on each visit. Anything else: never stored.
+ */
+function cacheControl(req) {
+  const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  const reading = req.method === 'GET' || req.method === 'HEAD';
+  return reading && !req.user && PUBLIC_PAGES.includes(path) ? 'private, no-cache' : 'private, no-store';
+}
+
 /** Middleware; paths in serverPaths stay in English. */
 function requestLanguage({ serverPaths = [] } = {}) {
   const english = i18n.translator(i18n.FALLBACK).t;
@@ -113,6 +129,7 @@ function requestLanguage({ serverPaths = [] } = {}) {
       return next();
     }
     applyLanguage(req, res);
+    res.setHeader('Cache-Control', cacheControl(req));
     next();
   };
 }
