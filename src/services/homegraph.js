@@ -3,7 +3,8 @@
 // Google Home Graph: the service-account access token (shared by Report
 // State and Request Sync) and Request Sync.
 //
-// - Token: from the service-account key in ghomejwt.json, cached until five
+// - Token: from the service-account key in ghomejwt.json in the app's folder
+//   (next to package.json, wherever the process is started from), cached until five
 //   minutes before it expires, one request at a time.
 // - Request Sync: authorised with that token, as Google's reference
 //   requires (no API key). Synchronous (async: false): with async: true
@@ -19,6 +20,7 @@
 //   later, with backoff; a 401 gets a new token and one more try.
 ///////////////////////////////////////////////////////////////////////////
 const fs = require('fs');
+const path = require('path');
 const jwt = require('jsonwebtoken');
 const querystring = require('querystring');
 const logger = require('../loaders/logger');
@@ -26,7 +28,9 @@ const Account = require('../models/account');
 const { removeGoogleIfSameLinkAsync } = require('./func-services');
 const { http, userRef } = require('./platform-http');
 
-const KEY_FILE = 'ghomejwt.json';
+// In the app's folder, not the working directory, so a script started
+// elsewhere (scripts/resend-device-lists.js) finds it too
+const KEY_FILE = path.join(__dirname, '..', '..', 'ghomejwt.json');
 const TOKEN_URL = 'https://accounts.google.com/o/oauth2/token';
 const SCOPE = 'https://www.googleapis.com/auth/homegraph';
 const REQUEST_SYNC_URL =
@@ -65,9 +69,7 @@ function readKeys() {
   if (!keys) {
     logger.log(
       'warn',
-      '[Home Graph] No service-account key (' +
-        KEY_FILE +
-        '): Report State and Request Sync are off'
+      '[Home Graph] No service-account key (ghomejwt.json in the app folder): Report State and Request Sync are off'
     );
   }
   return keys;

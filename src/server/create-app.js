@@ -260,11 +260,16 @@ function createApp({ sessionStore, cookieSecret }) {
     res.type('application/javascript').send(deviceRulesBrowser.browserSource());
   });
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
+  // Octicons, found from the package (not the working directory)
+  const octicons = path.join(
+    path.dirname(require.resolve('@primer/octicons')),
+    'build'
+  );
   app.use(
     '/static/octicons',
-    express.static('node_modules/@primer/octicons/build'),
-    express.static('node_modules/@primer/octicons/build/svg')
-  ); // Octicons router
+    express.static(octicons),
+    express.static(path.join(octicons, 'svg'))
+  );
   app.use(
     '/static/vendor/jquery',
     // jQuery 4 exports only its entry points; they are in the same dist folder

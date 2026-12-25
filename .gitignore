@@ -1,4 +1,8 @@
 .env
+# The Home Graph service-account key (read from the app folder)
+ghomejwt.json
+.ghomejwt*
+!.ghomejwt.example
 node_modules/*
 .vscode/*
 test.sh
