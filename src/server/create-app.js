@@ -4,6 +4,7 @@
 // the HTTP layer can be exercised in tests.
 ///////////////////////////////////////////////////////////////////////////
 const path = require('path');
+const http = require('http');
 const express = require('express');
 const session = require('express-session');
 const favicon = require('serve-favicon');
@@ -17,6 +18,8 @@ const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
+const octiconSvgs = require('@primer/octicons');
+const { sameAddressCheck } = require('../services/proxy-check');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -189,6 +192,10 @@ function createApp({ sessionStore, cookieSecret }) {
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
   // Available to all views
   app.locals.safeJson = safeJson;
+  // An Octicon drawn inline (it takes the text colour), hidden from screen
+  // readers: the text next to it names it
+  app.locals.icon = (name) =>
+    octiconSvgs[name].toSVG({ 'aria-hidden': 'true', focusable: 'false' });
   // Configure favicon
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging
@@ -215,6 +222,15 @@ function createApp({ sessionStore, cookieSecret }) {
       '[App] Trusting proxies: ' + JSON.stringify(trustProxy.value)
     );
     app.set('trust proxy', trustProxy.value);
+  }
+  // A warning if every client address is the same private one (a proxy the
+  // app does not trust, or Docker's userland proxy): counts only
+  if (production) {
+    app.use(
+      sameAddressCheck({
+        warn: (text) => logger.log('warn', '[App] ' + text),
+      })
+    );
   }
   app.use(
     session({
@@ -286,6 +302,11 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   // Setup site map, based on example here: https://www.npmjs.com/package/sitemap#example-of-using-sitemapjs-with-express
   app.get('/sitemap.xml', sitemapHandler());
+  // The page's path, for the header to mark the current page
+  app.use(function (req, res, next) {
+    res.locals.navPath = req.path;
+    next();
+  });
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
@@ -303,11 +324,13 @@ function createApp({ sessionStore, cookieSecret }) {
     err.status = 404;
     next(err);
   });
-  // Error Handler
+  // Error Handler: a page in the site's layout for browsers, a short text
+  // for API callers; never the error's details or stack
   app.use(function (err, req, res, next) {
     // Already answered: Express ends the connection
     if (res.headersSent) return next(err);
-    if (err.status == 404) {
+    const status = errorStatus(err);
+    if (status == 404) {
       logger.log(
         'warn',
         '[App] Not found: ' + err.status + ', path: ' + req.path
@@ -322,9 +345,69 @@ function createApp({ sessionStore, cookieSecret }) {
       );
       logger.log('error', '[App] Fall-back error handler: ' + err);
     }
-    res.status(err.status || 500).send(err.message);
+    // The status's standard text only: an error's own message can carry
+    // details or parts of the request
+    const text = http.STATUS_CODES[status] || 'Error';
+    const plain = () => res.status(status).type('text/plain').send(text);
+    const api = API_PATHS.some(
+      (p) => req.path === p || req.path.startsWith(p + '/')
+    );
+    if (api || req.accepts(['html', 'json', 'text']) !== 'html') return plain();
+    res.status(status);
+    res.render(
+      'pages/error',
+      Object.assign(
+        {
+          user: req.user,
+          brand: process.env.BRAND,
+          status,
+        },
+        errorPage(status)
+      ),
+      (renderError, html) => {
+        if (!renderError) return res.send(html);
+        logger.log('error', '[App] Error page failed to render', {
+          error: renderError.name,
+        });
+        plain();
+      }
+    );
   });
   return app;
+}
+
+// The status to answer with: the error's own 4xx or 5xx, otherwise 500
+function errorStatus(err) {
+  const status = Number(err && (err.status || err.statusCode));
+  return Number.isInteger(status) && status >= 400 && status <= 599
+    ? status
+    : 500;
+}
+
+// What the error page says, in plain words
+function errorPage(status) {
+  const brand = process.env.BRAND;
+  if (status === 404) {
+    return {
+      title: 'Page not found | ' + brand,
+      heading: 'Page not found',
+      text: 'There is no page at this address. It may have moved, or the link may be mistyped.',
+    };
+  }
+  if (status >= 500) {
+    return {
+      title: 'Something went wrong | ' + brand,
+      heading: 'Something went wrong',
+      text: 'The page could not be shown because of a problem on our side. Please try again in a few minutes.',
+    };
+  }
+  return {
+    title: (http.STATUS_CODES[status] || 'Error') + ' | ' + brand,
+    heading: 'This request could not be handled',
+    text:
+      (http.STATUS_CODES[status] || 'Error') +
+      '. Please go back and try again.',
+  };
 }
 
 module.exports = createApp;

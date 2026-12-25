@@ -1,0 +1,22 @@
+<%- include('../fragments/header'); -%>
+  <main class="container main-content" aria-labelledby="error-heading">
+    <div class="error-page">
+    <p class="error-code text-body-secondary mb-2">Error <%= status %></p>
+    <h1 id="error-heading" class="h2 mb-3"><%= heading %></h1>
+    <p class="lead error-text mb-4"><%= text %></p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="/">Go to the home page</a>
+      <% if (user) { %>
+        <% if (user.superuser !== true) { %>
+          <a class="btn btn-outline-secondary" href="/devices">My Devices</a>
+        <% } %>
+      <% } else { %>
+        <a class="btn btn-outline-secondary" href="/login">Log in</a>
+      <% } %>
+    </div>
+    <% if (status === 404) { %>
+      <p class="mt-4 mb-0 text-body-secondary">Looking for help? See the <a href="https://docs.cb-net.co.uk">documentation</a>.</p>
+    <% } %>
+    </div>
+  </main>
+<%- include('../fragments/footer'); -%>

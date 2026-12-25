@@ -5,17 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title><%= title %></title>
   <meta name="color-scheme" content="light dark">
-  <!-- Light or dark, as the device is set (Bootstrap colour modes); set
-       before the page is drawn, and again when the setting changes -->
+  <!-- Light, dark or the device's setting (System, the default), as chosen
+       in the header's theme menu and kept in this browser (localStorage).
+       Set before the page is drawn, again when the device setting changes
+       while System is chosen, and when another tab changes the choice -->
   <script>
     (function () {
-      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      var apply = function () {
-        document.documentElement.setAttribute('data-bs-theme', dark && dark.matches ? 'dark' : 'light');
+      var KEY = 'site-theme';
+      var root = document.documentElement;
+      var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var valid = function (value) { return value === 'light' || value === 'dark' ? value : 'system'; };
+      // The page's choice: read once, then changed only by a choice here or
+      // in another tab, so it holds even when the browser cannot keep it
+      var choice = 'system';
+      try { choice = valid(window.localStorage.getItem(KEY)); } catch (e) {}
+      function apply() {
+        var theme = choice === 'system' ? (media && media.matches ? 'dark' : 'light') : choice;
+        root.setAttribute('data-bs-theme', theme);
+        root.setAttribute('data-theme-choice', choice);
+        root.style.colorScheme = theme;
+        if (document.dispatchEvent && window.CustomEvent) {
+          document.dispatchEvent(new CustomEvent('site-theme', { detail: { choice: choice, theme: theme } }));
+        }
+      }
+      window.siteTheme = {
+        choice: function () { return choice; },
+        set: function (value) {
+          choice = valid(value);
+          apply();
+          try {
+            if (choice === 'system') window.localStorage.removeItem(KEY);
+            else window.localStorage.setItem(KEY, choice);
+          } catch (e) {}
+        }
       };
       apply();
-      if (dark && dark.addEventListener) dark.addEventListener('change', apply);
-      else if (dark && dark.addListener) dark.addListener(apply);
+      if (media && media.addEventListener) media.addEventListener('change', apply);
+      else if (media && media.addListener) media.addListener(apply);
+      window.addEventListener('storage', function (e) {
+        if (e.key !== KEY && e.key !== null) return;
+        choice = valid(e.key === null ? null : e.newValue);
+        apply();
+      });
     })();
   </script>
   <!-- Bootstrap -->
@@ -44,48 +75,85 @@
 <% } else { %>
 <body>
 <% } %>
-  <nav class="navbar navbar-expand-md navbar-dark bg-dark">
-    <div class="ms-1"><a class="navbar-brand notranslate" href="#"><%= brand %></a></div>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-expanded="false" aria-label="Toggle Navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbar">
-      <ul class="navbar-nav mr-auto">
-        <li <% if (locals.home) {%>class="nav-item active"<% } %>><a class="nav-link" href="/">Home</a></li>
-        <li <% if (locals.docs) {%>class="nav-item active"<% } %>><a class="nav-link" href="https://docs.cb-net.co.uk" target="_blank">Documentation</a></li>
-        <li <% if (locals.about) {%>class="nav-item active"<% } %>><a class="nav-link" href="/about">About</a></li>
-        <li <% if (locals.privacy) {%>class="nav-item active"<% } %>><a class="nav-link" href="/privacy">Privacy Policy</a></li>
-        <% if (user) { %>
-          <% if (user.superuser == false) { %>
-            <li <% if (locals.acc) {%>class="nav-item active"<% } %>><a class="nav-link" href="/my-account">My Account</a></li>
-            <li <% if (locals.devs) {%>class="nav-item active"<% } %>><a class="nav-link" href="/devices">My Devices</a></li>
-          <% } %>
-        <% } %>
-        <% if (user) { %>
-          <!-- <li><a class="nav-link" href="/logout">Logout <%= user.username %></a></li> -->
-          <li class="nav-item "><a class="nav-link" href="/logout">Logout</a></li>
-        <% } else { %>
-          <li <% if (locals.login) {%>class="nav-item active"<% } %>><a class="nav-link" href="/login">Login</a></li>
-          <li <% if (locals.newuser) {%>class="nav-item active"<% } %>><a class="nav-link" href="/new-user">Register</a></li>
-        <% } %>
-        <% if (user) { %>
-          <% if (user.superuser == true) { %>
-          <div class="dropdown">
-              <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Manage
+  <%
+    // The page's path (create-app.js) marks the current page in the menu
+    var here = locals.navPath || '';
+    var isHere = function (p) { return here === p || here.indexOf(p + '/') === 0; };
+    var current = function (p, cls) {
+      return 'class="' + cls + (isHere(p) ? ' active" aria-current="page"' : '"');
+    };
+    var signedIn = Boolean(user);
+    var admin = signedIn && user.superuser === true;
+    var accountHere = isHere('/devices') || isHere('/my-account');
+    var themeChoices = [['system', 'System', 'device-desktop'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
+    var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
+    var accountLinks = [['/devices', 'My Devices'], ['/my-account', 'My Account']];
+  %>
+  <nav class="navbar navbar-expand-xl bg-dark site-nav" data-bs-theme="dark" aria-label="Main">
+    <div class="container-xxl">
+      <a class="navbar-brand notranslate" href="/"><%= brand %></a>
+      <div class="site-nav-tools order-xl-last">
+        <div class="dropdown">
+          <button id="theme-menu" class="btn site-nav-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu-list">
+            <% themeChoices.forEach(function (c) { %><span class="theme-icon" data-theme-icon="<%= c[0] %>"<%= c[0] === 'system' ? '' : ' hidden' %>><%- icon(c[2]) %></span><% }) %>
+            <span class="visually-hidden">Theme: <span data-theme-current>System</span></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end theme-menu" id="theme-menu-list" role="menu" aria-labelledby="theme-menu">
+            <% themeChoices.forEach(function (c) { %>
+            <li role="none">
+              <button type="button" class="dropdown-item" role="menuitemradio" tabindex="-1" aria-checked="<%= c[0] === 'system' %>" data-theme-value="<%= c[0] %>">
+                <%- icon(c[2]) %><span><%= c[1] %></span><span class="theme-check"><%- icon('check') %></span>
               </button>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="/admin/stats">Statistics</a></li>
-                <li><a class="dropdown-item" href="/admin/services">OAuth Services</a></li>
-                <li><a class="dropdown-item" href="/admin/users">All Users</a></li>
-                <li><a class="dropdown-item" href="/admin/user-devices">All Devices</a></li>
-                <li><a class="dropdown-item" href="/admin/resend">Resend device lists</a></li>
+            </li>
+            <% }) %>
+          </ul>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="navbar">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a <%- here === '/' ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"' %> href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://docs.cb-net.co.uk" target="_blank" rel="noopener">Documentation<span class="site-nav-external"><%- icon('link-external') %></span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about">About</a></li>
+          <li class="nav-item"><a <%- current('/privacy', 'nav-link') %> href="/privacy">Privacy Policy</a></li>
+        </ul>
+        <!-- Language: Google Translate, until the site has its own translations -->
+        <div id="google_translate_element" class="site-translate"></div>
+        <ul class="navbar-nav site-nav-account">
+          <% if (!signedIn) { %>
+            <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="/login">Log in</a></li>
+            <li class="nav-item"><a <%- current('/new-user', 'nav-link') %> href="/new-user">Register</a></li>
+          <% } else { %>
+            <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = admin ? isHere('/admin') : accountHere; %>
+            <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
+            <li class="nav-item dropdown d-none d-xl-block">
+              <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <%- icon(admin ? 'gear' : 'person') %><span><%= admin ? 'Manage' : 'Account' %></span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text site-nav-signed-in">Signed in as <strong class="notranslate"><%= user.username %></strong></span></li>
+                <li><hr class="dropdown-divider"></li>
+                <% menuLinks.forEach(function (l) { %>
+                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= l[0] %>"><%= l[1] %></a></li>
+                <% }) %>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="/logout">Log out</a></li>
               </ul>
-          </div>
+            </li>
+            <li class="nav-item d-xl-none site-nav-group">
+              <span class="site-nav-heading"><%= admin ? 'Manage' : 'Account' %> <span class="site-nav-signed-in">· <span class="notranslate"><%= user.username %></span></span></span>
+              <ul class="navbar-nav">
+                <% menuLinks.forEach(function (l) { %>
+                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%= l[1] %></a></li>
+                <% }) %>
+                <li class="nav-item"><a class="nav-link" href="/logout">Log out</a></li>
+              </ul>
+            </li>
           <% } %>
-        <% } %>
-      </ul>
+        </ul>
+      </div>
     </div>
-    <div id="google_translate_element" style="text-align: right;"></div>
   </nav>
   <!-- <div class="container main"> -->

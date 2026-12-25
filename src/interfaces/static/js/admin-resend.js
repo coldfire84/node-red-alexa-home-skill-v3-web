@@ -1,4 +1,5 @@
-/* The superuser's resend of device lists (/admin/resend): counts only. */
+/* Sync devices to Alexa and Google (/admin/resend), the superuser's resend
+   of device lists: counts only. */
 (function () {
   'use strict';
   var root = document.getElementById('admin-resend');
@@ -6,6 +7,8 @@
   var status = JSON.parse(root.getAttribute('data-status'));
   var poll = null;
   var busy = false;
+  // The button whose action is in progress, and what it says meanwhile
+  var pending = null;
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -143,6 +146,16 @@
       Boolean(run) && (run.state === 'interrupted' || run.state === 'stopped')
     );
     document.querySelectorAll('#admin-resend button').forEach(function (b) {
+      // Labels the script does not set are restored after an action
+      if (
+        !b.hasAttribute('data-label') &&
+        b.id !== 'resend-start' &&
+        b.id !== 'resend-retry'
+      )
+        b.setAttribute('data-label', b.textContent);
+      if (busy && pending && pending.button === b) busyLabel(b, pending.label);
+      else if (b.hasAttribute('data-label'))
+        b.textContent = b.getAttribute('data-label');
       if (busy) b.disabled = true;
       else if (b.id !== 'resend-start') b.disabled = false;
     });
@@ -152,60 +165,167 @@
       poll = null;
     }
   }
+  // A spinner and a short text in place of the button's label
+  function busyLabel(b, text) {
+    b.textContent = '';
+    var spin = document.createElement('span');
+    spin.className = 'spinner-border spinner-border-sm me-2';
+    spin.setAttribute('aria-hidden', 'true');
+    b.appendChild(spin);
+    b.appendChild(document.createTextNode(text));
+  }
+  // What went wrong, in plain words, from the answer's status
+  function problem(code) {
+    if (code === 401 || code === 403)
+      return 'you are not logged in as an administrator any more; log in again';
+    if (code === 429)
+      return 'too many requests from this address; wait a while and try again';
+    if (code >= 500)
+      return 'the server had a problem (error ' + code + '); see the app log';
+    return 'the request was refused (error ' + code + ')';
+  }
+  // How long an answer may take (a dry run reads every active account)
+  var TIMEOUT_MS = 60000;
+  var INCOMPLETE = 'the server sent an incomplete answer; reload the page';
   function request(method, url, body) {
+    var abort = window.AbortController ? new AbortController() : null;
+    var timer = abort
+      ? setTimeout(function () {
+          abort.abort();
+        }, TIMEOUT_MS)
+      : null;
     return fetch(url, {
       method: method,
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
-    }).then(function (r) {
-      return r.json().then(
-        function (data) {
-          if (!r.ok) throw new Error(data.error || 'failed');
-          return data.status;
+      signal: abort ? abort.signal : undefined,
+    })
+      .then(
+        function (r) {
+          // A session that has ended is sent to the login page
+          if (r.redirected && /\/login/.test(r.url))
+            throw new Error('your session has ended; log in again');
+          return r.json().then(
+            function (data) {
+              if (!r.ok)
+                throw new Error((data && data.error) || problem(r.status));
+              if (!data || !data.status) throw new Error(INCOMPLETE);
+              return data.status;
+            },
+            function (e) {
+              if (e && e.name === 'AbortError') throw e;
+              throw new Error(r.ok ? INCOMPLETE : problem(r.status));
+            }
+          );
         },
-        function () {
-          throw new Error('failed (' + r.status + ')');
+        function (e) {
+          if (e && e.name === 'AbortError') throw e;
+          throw new Error(
+            'the server could not be reached; check the connection and try again'
+          );
         }
-      );
-    });
+      )
+      .catch(function (e) {
+        if (e && e.name === 'AbortError')
+          throw new Error(
+            'the server did not answer in time; reload the page to see where things stand'
+          );
+        throw e;
+      })
+      .finally(function () {
+        if (timer) clearTimeout(timer);
+      });
   }
-  function act(url, body) {
+  // An action: the button shows it is working at once, and a failure is
+  // said plainly
+  function act(url, body, button, busyText, failText) {
     busy = true;
+    pending = { button: button, label: busyText };
+    version += 1;
+    pollWarning = false;
     message('');
+    $('resend-live').textContent = busyText;
     render();
     return request('POST', url, body)
       .then(function (next) {
         status = next;
+        $('resend-live').textContent = 'Done.';
       })
       .catch(function (e) {
-        message(e.message);
+        $('resend-live').textContent = '';
+        message(failText + ': ' + e.message + '.');
       })
       .then(function () {
         busy = false;
+        pending = null;
         render();
       });
   }
+  // Progress reads: one at a time, and an answer is used only if no action
+  // has started since it was asked for. Failures are said after a few in a
+  // row (the run goes on in the app either way).
+  var version = 0;
+  var reading = false;
+  var refreshFailures = 0;
+  var pollWarning = false;
   function refresh() {
-    request('GET', '/admin/resend/status').then(
-      function (next) {
-        status = next;
-        render();
-      },
-      function () {}
-    );
+    if (reading) return;
+    reading = true;
+    var asked = version;
+    request('GET', '/admin/resend/status')
+      .then(
+        function (next) {
+          refreshFailures = 0;
+          if (pollWarning) {
+            pollWarning = false;
+            message('');
+          }
+          if (asked !== version || busy) return;
+          status = next;
+          render();
+        },
+        function (e) {
+          refreshFailures += 1;
+          if (refreshFailures === 3 && !busy) {
+            pollWarning = true;
+            message(
+              'The progress could not be read: ' +
+                e.message +
+                '. Sending goes on in the app; reload the page to check.',
+              'warning'
+            );
+          }
+        }
+      )
+      .then(function () {
+        reading = false;
+      });
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-dry-run'))
-      act('/admin/resend/dry-run', { kind: b.getAttribute('data-dry-run') });
+      act(
+        '/admin/resend/dry-run',
+        { kind: b.getAttribute('data-dry-run') },
+        b,
+        'Counting…',
+        'The count failed'
+      );
     else if (b.id === 'resend-start')
-      act('/admin/resend/start', {
-        previewId: status.preview.id,
-        toSend: status.preview.figures.toSend,
-      });
-    else if (b.id === 'resend-resume') act('/admin/resend/resume', {});
+      act(
+        '/admin/resend/start',
+        {
+          previewId: status.preview.id,
+          toSend: status.preview.figures.toSend,
+        },
+        b,
+        'Starting…',
+        'Sending did not start'
+      );
+    else if (b.id === 'resend-resume')
+      act('/admin/resend/resume', {}, b, 'Resuming…', 'Resume failed');
   });
   render();
 })();

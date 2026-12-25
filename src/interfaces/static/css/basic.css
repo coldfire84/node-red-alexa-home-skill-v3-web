@@ -278,8 +278,16 @@
    the black line icons are drawn light */
 [data-bs-theme='dark'] img.action,
 [data-bs-theme='dark'] img.octicon,
-[data-bs-theme='dark'] .octicon {
+[data-bs-theme='dark'] .octicon:not(svg) {
   filter: invert(1);
+}
+
+/* Outline grey buttons in dark mode: Bootstrap's grey text on the dark
+   background is below WCAG AA contrast; a lighter grey is not */
+[data-bs-theme='dark'] .btn-outline-secondary {
+  --bs-btn-color: #adb5bd;
+  --bs-btn-border-color: #6c757d;
+  --bs-btn-disabled-color: #8c959f;
 }
 
 /* The Google Translate bar in dark mode: its "Powered by" line and the
@@ -320,4 +328,17 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   margin: 0;
+}
+
+/* Error pages (404, 500): one short column with a way back */
+.error-page {
+  max-width: 40rem;
+  padding: 2.5rem 0 4rem;
+}
+.error-code {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }

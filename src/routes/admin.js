@@ -173,7 +173,8 @@ router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
   }
 });
 ///////////////////////////////////////////////////////////////////////////
-// Resend device lists (services/admin-resend.js): counts only
+// Sync devices to Alexa and Google, a resend of every active account's
+// device list (services/admin-resend.js): counts only
 ///////////////////////////////////////////////////////////////////////////
 // Superuser only; others get 403 (a visitor not logged in is sent to log in)
 function superuserOnly(req, res, next) {
@@ -201,7 +202,9 @@ const resendAction = (action) => async (req, res) => {
     logger.log('error', '[Admin Resend] Action failed', {
       error: e && e.name,
     });
-    return res.status(500).json({ error: 'failed; see the log' });
+    return res
+      .status(500)
+      .json({ error: 'the server had a problem; see the app log' });
   }
 };
 router.get(
@@ -216,7 +219,7 @@ router.get(
         status: await adminResend.statusAsync(),
         options: adminResend.options,
         brand: process.env.BRAND,
-        title: 'Resend device lists | ' + process.env.BRAND,
+        title: 'Sync devices to Alexa and Google | ' + process.env.BRAND,
       });
     } catch (e) {
       logger.log('error', '[Admin Resend] Error rendering page', {

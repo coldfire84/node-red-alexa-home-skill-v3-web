@@ -1,12 +1,13 @@
 <%- include('../fragments/header'); -%>
 <div class="container main-content" id="admin-resend" data-status="<%= JSON.stringify(status) %>">
-  <h1>Resend device lists</h1>
+  <h1>Sync devices to Alexa and Google</h1>
   <p class="text-muted">
     Sends the full device list of each account active in the last <%= options.days %> days to Alexa
     (AddOrUpdateReport) and Google (Request Sync), at <%= options.rate %> accounts a second, from the web app
     itself. Counts only: no account is listed here. Start with a dry run; nothing is sent until you confirm it.
   </p>
   <div id="resend-message" class="alert d-none" role="alert"></div>
+  <p id="resend-live" class="visually-hidden" role="status" aria-live="polite"></p>
   <section id="resend-preview" class="resend-section d-none" aria-labelledby="resend-preview-heading">
     <h2 id="resend-preview-heading" class="h4">Dry run</h2>
     <p id="resend-preview-intro"></p>

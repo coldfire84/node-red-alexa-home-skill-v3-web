@@ -114,11 +114,15 @@ stub(srcFile('loaders/redis-sessions'), {
 });
 stub(srcFile('loaders/redis-limiter'), {});
 stub(srcFile('loaders/db'), { connect() {} });
-const passThrough = (req, res, next) => next();
+// One pass-through function for each, so a test can tell them apart
+const passThrough = () => (req, res, next) => next();
 stub(srcFile('loaders/limiter'), {
-  defaultLimiter: passThrough,
-  restrictiveLimiter: passThrough,
-  getStateLimiter: passThrough,
+  defaultLimiter: passThrough(),
+  restrictiveLimiter: passThrough(),
+  getStateLimiter: passThrough(),
+  assistantAddressLimiter: passThrough(),
+  googleAccountLimiter: passThrough(),
+  alexaGrantAccountLimiter: passThrough(),
 });
 const mail = [];
 function FakeMailer() {}

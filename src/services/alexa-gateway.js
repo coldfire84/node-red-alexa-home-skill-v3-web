@@ -576,9 +576,9 @@ async function storeRefreshAsync(id, grant, refresh, data) {
  * AcceptGrant: exchange the code with Login with Amazon and, only if that
  * works, store the tokens and the grant and mark Amazon active, all in turn
  * for the account. region is the Alexa region the Lambda reported, if any.
- * Resolves { ok, because, exchanged }. The code already stored (Alexa
- * sending the same AcceptGrant again) is answered success without a second
- * exchange, which Amazon would refuse.
+ * Resolves { ok, because, exchanged, replay }. The code already stored
+ * (Alexa sending the same AcceptGrant again) is answered success without a
+ * second exchange, which Amazon would refuse, with replay set.
  *
  * The writes after the exchange: the refresh token, the access token, then
  * the grant code, each updated in place, then Amazon marked active. A
@@ -587,7 +587,7 @@ async function storeRefreshAsync(id, grant, refresh, data) {
  * taken as done; the tokens left are the customer's either way.
  *
  * Without Login with Amazon credentials (ALEXA_CLIENTID and
- * ALEXA_CLIENTSECRET, for example a self-hosted service) events cannot be
+ * ALEXA_CLIENTSECRET, for example a test deployment) events cannot be
  * sent anyway, so linking succeeds without an exchange, as before 0.55
  * (warnIfNotConfigured logs this once at start-up); the caller marks Amazon
  * active.
@@ -607,7 +607,7 @@ async function acceptInTurnAsync(id, creds, code, region, timeoutMs) {
   await settledLinkAsync(id, await readLinkAsync(id));
   if (await Grant.exists({ user: id, code })) {
     await setAmazon(id, '$addToSet');
-    return { ok: true, exchanged: true };
+    return { ok: true, exchanged: true, replay: true };
   }
   let response;
   try {

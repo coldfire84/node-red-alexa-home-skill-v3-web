@@ -163,7 +163,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         );
         const page = await adminAgent.get('/admin/resend');
         assert.equal(page.status, 200);
-        assert.match(page.text, /Resend device lists/);
+        assert.match(page.text, /<h1>Sync devices to Alexa and Google<\/h1>/);
         assert.match(page.text, /href="\/admin\/resend"/, 'in the Manage menu');
         assert.doesNotMatch(
           (await userAgent.get('/devices')).text,
