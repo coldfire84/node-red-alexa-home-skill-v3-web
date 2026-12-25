@@ -33,6 +33,12 @@ module.exports = async (t, { SRC, fixtures }) => {
       const app = express();
       app.set('trust proxy', 1);
       app.use(passport.initialize());
+      // A browser session's account, as passport.session() restores it
+      app.use((req, res, next) => {
+        if (sessions.has(req.get('X-Test-Session')))
+          req.user = sessions.get(req.get('X-Test-Session'));
+        next();
+      });
       app.use('/api/ghome', require(files[1]));
       app.use('/api/v1', require(files[2]));
       return { app, limits: limiter.ASSISTANT_LIMITS };
@@ -43,6 +49,7 @@ module.exports = async (t, { SRC, fixtures }) => {
       });
     }
   }
+  const sessions = new Map();
   let address = 0;
   const newAddress = () => '198.51.100.' + ((address++ % 250) + 1);
   // A malformed Google request: authenticated, then refused (400) at once
@@ -89,16 +96,17 @@ module.exports = async (t, { SRC, fixtures }) => {
     async () => {
       const { app, limits } = realRoutes();
       const busy = await fixtures.bearerToken(await fixtures.createUser());
+      const server = newAddress();
       const other = await fixtures.bearerToken(await fixtures.createUser());
       const seen = await statuses(limits.googlePerAccount, () =>
-        google(app, busy, newAddress())
+        google(app, busy, server)
       );
       assert.deepEqual(seen, { 400: limits.googlePerAccount });
-      const over = await google(app, busy, newAddress());
+      const over = await google(app, busy, server);
       assert.equal(over.status, 429);
       assert.ok(over.headers['ratelimit-limit'], 'says the limit');
       // Another account through the same server is not affected
-      assert.equal((await google(app, other, newAddress())).status, 400);
+      assert.equal((await google(app, other, server)).status, 400);
     }
   );
 
@@ -158,6 +166,123 @@ module.exports = async (t, { SRC, fixtures }) => {
       );
       assert.deepEqual(seen, { 401: limits.failedAuthPerAddress });
       assert.equal((await grant(app, 'not-a-token', flood)).status, 429);
+    }
+  );
+
+  await t.test(
+    'a browser session on the request does not make a failed authentication count as a success',
+    async () => {
+      const { app, limits } = realRoutes();
+      const sessionUser = await fixtures.createUser();
+      sessions.set('s1', sessionUser);
+      const flood = newAddress();
+      const withSession = (token) => {
+        const r = request(app)
+          .post('/api/ghome/action')
+          .set('X-Forwarded-For', flood)
+          .set('X-Test-Session', 's1');
+        return (token ? r.set('Authorization', 'Bearer ' + token) : r).send({});
+      };
+      const seen = await statuses(limits.failedAuthPerAddress, (i) =>
+        withSession(i % 2 ? 'not-a-token' : undefined)
+      );
+      assert.deepEqual(seen, { 401: limits.failedAuthPerAddress });
+      assert.equal((await withSession('not-a-token')).status, 429);
+    }
+  );
+
+  await t.test(
+    "with a browser session and another account's token, the token's account is counted",
+    async () => {
+      const { app, limits } = realRoutes();
+      const sessionUser = await fixtures.createUser();
+      sessions.set('s2', sessionUser);
+      const sessionToken = await fixtures.bearerToken(sessionUser);
+      const other = await fixtures.bearerToken(await fixtures.createUser());
+      const server = newAddress();
+      const seen = await statuses(limits.googlePerAccount, () =>
+        google(app, other, server).set('X-Test-Session', 's2')
+      );
+      assert.deepEqual(seen, { 400: limits.googlePerAccount });
+      assert.equal((await google(app, other, server)).status, 429);
+      assert.equal(
+        (await google(app, sessionToken, server)).status,
+        400,
+        "the session's own account was not counted"
+      );
+    }
+  );
+
+  await t.test(
+    'the address limit counts failures only once answered: requests in progress and authenticated ones never count; over the limit an address waits for the window',
+    async () => {
+      // The real limiter file, loaded fresh (the runner's stub is put back)
+      const real = (() => {
+        const saved = require.cache[files[0]];
+        try {
+          delete require.cache[files[0]];
+          return require(files[0]);
+        } finally {
+          require.cache[files[0]] = saved;
+        }
+      })();
+      const WINDOW_MS = 400;
+      const app = express();
+      app.set('trust proxy', 1);
+      app.post(
+        '/x',
+        real.failedAuthLimiter(3, WINDOW_MS),
+        (req, res, next) => {
+          if (req.get('Authorization') !== 'good') return res.sendStatus(401);
+          res.locals.assistantAuthenticated = true;
+          next();
+        },
+        // Authenticated requests take a while, and some fail afterwards
+        (req, res) =>
+          setTimeout(
+            () => res.sendStatus(req.get('X-Then') === '401' ? 401 : 200),
+            150
+          )
+      );
+      const send = (auth, from, extra = {}) => {
+        const r = request(app).post('/x').set('X-Forwarded-For', from);
+        for (const [k, v] of Object.entries(extra)) r.set(k, v);
+        return auth ? r.set('Authorization', auth) : r;
+      };
+      // Many authenticated requests in progress at once from one address
+      const busy = await Promise.all(
+        Array.from({ length: 20 }, () => send('good', '203.0.113.9'))
+      );
+      assert.deepEqual([...new Set(busy.map((r) => r.status))], [200]);
+      // An authenticated request answered 401 by the route is not a failed authentication
+      for (let i = 0; i < 5; i++)
+        assert.equal(
+          (await send('good', '203.0.113.9', { 'X-Then': '401' })).status,
+          401
+        );
+      assert.equal((await send('good', '203.0.113.9')).status, 200);
+      // Three failures: the address is refused, even with good credentials, until the window ends
+      for (let i = 0; i < 3; i++)
+        assert.equal((await send('bad', '203.0.113.10')).status, 401);
+      const refused = await send('good', '203.0.113.10');
+      assert.equal(refused.status, 429);
+      assert.ok(
+        Number(refused.headers['retry-after']) >= 1,
+        'says when to retry'
+      );
+      // Refused requests do not extend the count
+      for (let i = 0; i < 5; i++)
+        assert.equal((await send('bad', '203.0.113.10')).status, 429);
+      await new Promise((r) => setTimeout(r, WINDOW_MS + 50));
+      assert.equal((await send('good', '203.0.113.10')).status, 200);
+      // IPv6: one /56 is one address for the count
+      for (let i = 0; i < 3; i++)
+        assert.equal(
+          (await send('bad', '2001:db8:0:1' + i + '::1')).status,
+          401
+        );
+      assert.equal((await send('good', '2001:db8:0:aa::9')).status, 429);
+      assert.equal((await send('good', '2001:db8:1::9')).status, 200);
     }
   );
 

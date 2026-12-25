@@ -30,10 +30,10 @@ module.exports.defaultLimiter = rateLimit({
 // Alexa skill's AcceptGrant (POST /api/v1/authorization) come from Google's
 // and Amazon's servers, each sending for many customers. A limit by address
 // would be shared by every customer that server sends for, so these routes
-// are limited per account, after bearer authentication. Before
-// authentication, a limit by address counts only requests that fail it, so
-// a flood of bad or missing tokens is still stopped while the servers'
-// authenticated requests never count there.
+// are limited per account, after authentication. Before authentication, a
+// limit by address counts only requests that failed it, so a flood of bad
+// or missing credentials is still stopped while the servers' authenticated
+// requests never count there.
 const HOUR_MS = 60 * 60 * 1000;
 const ASSISTANT_LIMITS = {
   // Failed authentications from one address in an hour: the old default
@@ -56,47 +56,88 @@ const ASSISTANT_LIMITS = {
 };
 // The limit key once the request is authenticated: the account
 function accountKey(req) {
-  if (req.user && req.user._id !== undefined)
-    return 'account:' + String(req.user._id);
-  // Not reached after passport.authenticate (it answers 401 first)
+  const id = req.user ? req.user._id : undefined;
+  if (id !== undefined && id !== null) return 'account:' + String(id);
+  // Not reached after passport.authenticate, which answers 401 first and
+  // whose strategies return accounts with an id
   return 'address:' + ipKeyGenerator(req.ip || '');
 }
+// After authentication: per account. It also marks the request as
+// authenticated by this route's strategies (not by a browser session the
+// request may also carry), so the address limit never counts it.
 function accountLimiter(name, limit) {
-  return rateLimit({
+  const limiter = rateLimit({
     windowMs: HOUR_MS,
     limit,
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: accountKey,
     handler: function (req, res, next, options) {
-      logger.log('warn', '[Rate Limiter] ' + name + ' limit reached', {
-        path: req.path,
-        user: userRef(req.user),
-      });
+      // Once per account and window, not for every refusal
+      if (req.rateLimit && req.rateLimit.used === limit + 1) {
+        logger.log('warn', '[Rate Limiter] ' + name + ' limit reached', {
+          path: req.path,
+          user: userRef(req.user),
+        });
+      }
       res.status(options.statusCode).send(options.message);
     },
   });
+  return function assistantAccountLimiter(req, res, next) {
+    res.locals.assistantAuthenticated = true;
+    return limiter(req, res, next);
+  };
 }
-// Before authentication: counts a request only if it did not authenticate
-// (a request still in progress counts until it ends)
-module.exports.assistantAddressLimiter = rateLimit({
-  windowMs: HOUR_MS,
-  limit: ASSISTANT_LIMITS.failedAuthPerAddress,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skipSuccessfulRequests: true,
-  requestWasSuccessful: (req) => Boolean(req.user),
-  handler: function (req, res, next, options) {
-    logger.log(
-      'warn',
-      '[Rate Limiter] Failed authentication limit reached for path: ' +
-        req.path +
-        ', IP address: ' +
-        req.ip
-    );
-    res.status(options.statusCode).send(options.message);
-  },
-});
+// Before authentication: refuses an address once it has had too many
+// failed authentications in the window. Only requests that ended with the
+// 401 of a failed authentication count, when their answer has been sent,
+// so requests still in progress, requests that authenticated (whatever
+// their answer) and requests ended early by the caller never count. Once an
+// address is over the limit, every request from it is refused until the
+// window ends, as the old limit (100 requests of any kind an hour) did.
+function failedAuthLimiter(limit, windowMs) {
+  const failures = new Map(); // address key -> { count, resetAt, logged }
+  const sweep = setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of failures)
+      if (entry.resetAt <= now) failures.delete(key);
+  }, windowMs);
+  if (sweep.unref) sweep.unref();
+  return function assistantAddressLimiter(req, res, next) {
+    const key = ipKeyGenerator(req.ip || '');
+    const now = Date.now();
+    const entry = failures.get(key);
+    if (entry && entry.resetAt > now && entry.count >= limit) {
+      if (!entry.logged) {
+        entry.logged = true;
+        logger.log(
+          'warn',
+          '[Rate Limiter] Failed authentication limit reached for path: ' +
+            req.path +
+            ', IP address: ' +
+            req.ip
+        );
+      }
+      res.set('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+      return res.status(429).send('Too many requests, please try again later.');
+    }
+    res.on('finish', () => {
+      if (res.statusCode !== 401 || res.locals.assistantAuthenticated) return;
+      const at = Date.now();
+      let current = failures.get(key);
+      if (!current || current.resetAt <= at) {
+        current = { count: 0, resetAt: at + windowMs, logged: false };
+        failures.set(key, current);
+      }
+      current.count += 1;
+    });
+    return next();
+  };
+}
+module.exports.assistantAddressLimiter = failedAuthLimiter(
+  ASSISTANT_LIMITS.failedAuthPerAddress,
+  HOUR_MS
+);
 // After authentication: per account
 module.exports.googleAccountLimiter = accountLimiter(
   'Google per-account',
@@ -106,6 +147,8 @@ module.exports.alexaGrantAccountLimiter = accountLimiter(
   'Alexa AcceptGrant per-account',
   ASSISTANT_LIMITS.alexaGrantPerAccount
 );
+// For tests: a failed-authentication limiter with its own limit and window
+module.exports.failedAuthLimiter = failedAuthLimiter;
 module.exports.ASSISTANT_LIMITS = ASSISTANT_LIMITS;
 // Restrictive Limiter, used to prevent abuse on NewUser, Login, 10 reqs/ hr
 module.exports.restrictiveLimiter = rateLimit({
