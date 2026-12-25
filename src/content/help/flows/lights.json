@@ -1,0 +1,83 @@
+{
+  "name": "Lights: on, off and brightness",
+  "match": ["BrightnessController"],
+  "nodes": [
+    {
+      "id": "b2a0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Lounge Lamp",
+      "topic": "",
+      "x": 140,
+      "y": 100,
+      "wires": [
+        [
+          "b2a0000000000002",
+          "b2a0000000000004"
+        ]
+      ]
+    },
+    {
+      "id": "b2a0000000000002",
+      "type": "function",
+      "name": "Command to Tasmota",
+      "func": "// Turns commands into Tasmota MQTT messages.\n// Change \"lounge-lamp\" to your light's Tasmota topic.\nconst device = 'lounge-lamp';\nswitch (msg.command) {\n  case 'TurnOn':\n  case 'TurnOff':\n    return { topic: 'cmnd/' + device + '/POWER', payload: msg.payload };\n  case 'SetBrightness':\n    return { topic: 'cmnd/' + device + '/Dimmer', payload: msg.payload };\n  case 'AdjustBrightness':\n    // Alexa only: \"brighter\" or \"dimmer\"; Tasmota steps up or down\n    return { topic: 'cmnd/' + device + '/Dimmer', payload: msg.payload > 0 ? '+' : '-' };\n}\nreturn null;",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 390,
+      "y": 100,
+      "wires": [
+        [
+          "b2a0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "b2a0000000000003",
+      "type": "mqtt out",
+      "name": "Send to the light",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "b2a0000000000009",
+      "x": 630,
+      "y": 100,
+      "wires": []
+    },
+    {
+      "id": "b2a0000000000004",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Lounge Lamp (state)",
+      "topic": "",
+      "x": 400,
+      "y": 170,
+      "wires": []
+    },
+    {
+      "id": "b2a0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "name": "Scenes: one phrase, several devices",
+  "match": [
+    "SceneController"
+  ],
+  "nodes": [
+    {
+      "id": "b8a0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Movie Night",
+      "topic": "",
+      "x": 130,
+      "y": 100,
+      "wires": [
+        [
+          "b8a0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "b8a0000000000002",
+      "type": "switch",
+      "name": "Activate?",
+      "property": "command",
+      "propertyType": "msg",
+      "rules": [
+        {
+          "t": "eq",
+          "v": "Activate",
+          "vt": "str"
+        }
+      ],
+      "checkall": "true",
+      "repair": false,
+      "outputs": 1,
+      "x": 330,
+      "y": 100,
+      "wires": [
+        [
+          "b8a0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "b8a0000000000003",
+      "type": "function",
+      "name": "Lights down, TV on",
+      "func": "// Send one message per device in your scene\nreturn [[\n  { topic: 'cmnd/lounge-lamp/Dimmer', payload: 20 },\n  { topic: 'cmnd/tv-plug/POWER', payload: 'ON' },\n]];",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 560,
+      "y": 100,
+      "wires": [
+        [
+          "b8a0000000000004"
+        ]
+      ]
+    },
+    {
+      "id": "b8a0000000000004",
+      "type": "mqtt out",
+      "name": "Send to the devices",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "b8a0000000000009",
+      "x": 810,
+      "y": 100,
+      "wires": []
+    },
+    {
+      "id": "b8a0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

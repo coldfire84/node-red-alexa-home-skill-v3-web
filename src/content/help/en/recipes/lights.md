@@ -1,0 +1,46 @@
+---
+title: "Lights: on, off and brightness"
+summary: Turn a light on and off and set its brightness, and show its state in the Alexa and Google apps.
+order: 1
+revision: 1
+related: recipes/colour-lights, state/report-state, devices/types
+---
+
+**Device type:** Light/ Bulb. **Interfaces:** Power, Brightness. Works with Alexa and Google. Turn on **Report State** for the device.
+
+## What you can say {#say}
+
+```say
+"Alexa, turn on [[device]]"
+"Alexa, set [[device]] to 40 percent"
+"Hey Google, dim [[device]]"
+```
+
+## The flow {#flow}
+
+The function turns each command into a message for a light running Tasmota firmware, sent over MQTT. For another kind of light, change the function, or replace it and the MQTT node with the nodes for your light.
+
+```flow lights
+```
+
+## Import it {#import}
+
+1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
+2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
+3. Double-click **Send to the light** and choose your MQTT broker. In the function, change `lounge-lamp` to your light's topic.
+4. Choose **Deploy**. Under the device's node you see **connected**.
+
+## What arrives in your flow {#messages}
+
+| You say | msg.command | msg.payload |
+|---|---|---|
+| "turn on" | `TurnOn` | `"ON"` |
+| "turn off" | `TurnOff` | `"OFF"` |
+| "set to 40 percent" | `SetBrightness` | `40` |
+| "brighter", "dim" (Alexa only) | `AdjustBrightness` | `25` or `-25` |
+
+Every message also has `msg.name` (the device's name) and `msg.acknowledge`. See [messages for each interface](/help/reference/messages).
+
+## Showing the light's state {#state}
+
+The flow sends each command to the state node too, so the Alexa and Google apps show the light as on or off and at the brightness you set. Relative changes ("brighter") are not turned into state: to show those, report the light's real brightness from your flow (see [reporting state](/help/state/report-state)).

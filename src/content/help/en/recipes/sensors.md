@@ -1,0 +1,37 @@
+---
+title: "Sensors: temperature, motion and contact"
+summary: Send sensor readings to Alexa, to ask for them or to start Alexa routines.
+order: 6
+revision: 1
+related: state/report-state, reference/state-messages
+---
+
+**Device types:** Temperature Sensor, Motion Sensor, Contact Sensor, each with the interface of the same name. Turn on **Report State** for each. Google does not get these sensors.
+
+Sensors take no commands: your flow sends their readings to a state node.
+
+## What you can say {#say}
+
+```say
+"Alexa, what is the temperature in the lounge?"
+"Alexa, is Back Door open?"
+```
+
+A motion or contact sensor can also start an Alexa routine: in the Alexa app, create a routine and choose the sensor under **Smart Home** when you set what starts it.
+
+## The flow {#flow}
+
+Three rows, one per sensor. Each listens to a Tasmota topic and sends the reading to that sensor's state node. Choose a different device in each state node.
+
+```flow sensors
+```
+
+## What to send {#state}
+
+| Sensor | State to send |
+|---|---|
+| Temperature | `{ "temperature": 21.5 }` in the device's scale |
+| Motion | `{ "motion": "DETECTED" }` or `"NOT_DETECTED"` |
+| Contact | `{ "contact": "DETECTED" }` (open) or `"NOT_DETECTED"` (closed) |
+
+For most automations, Node-RED itself is quicker and more reliable than an Alexa routine: use Alexa when you want it to speak or to control devices only Alexa knows.

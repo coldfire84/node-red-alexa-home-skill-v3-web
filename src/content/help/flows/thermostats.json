@@ -1,0 +1,125 @@
+{
+  "name": "Thermostats: target temperature, mode and room temperature",
+  "match": [
+    "ThermostatController"
+  ],
+  "nodes": [
+    {
+      "id": "e5d0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Thermostat",
+      "topic": "",
+      "x": 130,
+      "y": 80,
+      "wires": [
+        [
+          "e5d0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "e5d0000000000002",
+      "type": "function",
+      "name": "Thermostat logic",
+      "func": "// Keeps the target temperature and mode, sends them on to your\n// heating (second output), and reports them as state (first output).\nlet target = flow.get('target') ?? 20;\nlet mode = flow.get('mode') ?? 'HEAT';\nswitch (msg.command) {\n  case 'SetTargetTemperature':\n    target = msg.payload;\n    break;\n  case 'AdjustTargetTemperature':\n    // Alexa only: \"raise the temperature by 2 degrees\"\n    target = target + msg.payload;\n    break;\n  case 'SetThermostatMode':\n    mode = msg.payload;\n    break;\n  default:\n    return null;\n}\nflow.set('target', target);\nflow.set('mode', mode);\nreturn [\n  { payload: { state: { thermostatSetPoint: target, thermostatMode: mode } }, acknowledge: true },\n  { payload: { target: target, mode: mode } },\n];",
+      "outputs": 2,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 380,
+      "y": 80,
+      "wires": [
+        [
+          "e5d0000000000003"
+        ],
+        [
+          "e5d0000000000004"
+        ]
+      ]
+    },
+    {
+      "id": "e5d0000000000003",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Thermostat (state)",
+      "topic": "",
+      "x": 630,
+      "y": 60,
+      "wires": []
+    },
+    {
+      "id": "e5d0000000000004",
+      "type": "debug",
+      "name": "Send to your heating",
+      "active": true,
+      "tosidebar": true,
+      "console": false,
+      "tostatus": false,
+      "complete": "true",
+      "targetType": "full",
+      "statusVal": "",
+      "statusType": "auto",
+      "x": 640,
+      "y": 110,
+      "wires": []
+    },
+    {
+      "id": "e5d0000000000005",
+      "type": "mqtt in",
+      "name": "tele/hall-sensor/SENSOR",
+      "topic": "tele/hall-sensor/SENSOR",
+      "qos": "2",
+      "datatype": "auto-detect",
+      "broker": "e5d0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 170,
+      "y": 190,
+      "wires": [
+        [
+          "e5d0000000000006"
+        ]
+      ]
+    },
+    {
+      "id": "e5d0000000000006",
+      "type": "function",
+      "name": "Room temperature",
+      "func": "// A temperature sensor in the room (Tasmota telemetry):\n// Alexa and Google show it as the current temperature\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nreturn { payload: { state: { temperature: sensor.Temperature } }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 410,
+      "y": 190,
+      "wires": [
+        [
+          "e5d0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "e5d0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

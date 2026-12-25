@@ -1,0 +1,174 @@
+{
+  "name": "Sensors: temperature, motion and contact",
+  "match": [
+    "TemperatureSensor",
+    "MotionSensor",
+    "ContactSensor"
+  ],
+  "nodes": [
+    {
+      "id": "a7f0000000000001",
+      "type": "mqtt in",
+      "name": "tele/lounge-sensor/SENSOR",
+      "topic": "tele/lounge-sensor/SENSOR",
+      "qos": "2",
+      "datatype": "auto-detect",
+      "broker": "a7f0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 170,
+      "y": 60,
+      "wires": [
+        [
+          "a7f0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "a7f0000000000002",
+      "type": "function",
+      "name": "Temperature to state",
+      "func": "// Tasmota telemetry: send the temperature as state\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nreturn { payload: { state: { temperature: sensor.Temperature } }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 420,
+      "y": 60,
+      "wires": [
+        [
+          "a7f0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "a7f0000000000003",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Lounge Temperature",
+      "topic": "",
+      "x": 660,
+      "y": 60,
+      "wires": []
+    },
+    {
+      "id": "a7f0000000000004",
+      "type": "mqtt in",
+      "name": "stat/hall-motion/POWER",
+      "topic": "stat/hall-motion/POWER",
+      "qos": "2",
+      "datatype": "auto-detect",
+      "broker": "a7f0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 160,
+      "y": 130,
+      "wires": [
+        [
+          "a7f0000000000005"
+        ]
+      ]
+    },
+    {
+      "id": "a7f0000000000005",
+      "type": "function",
+      "name": "Motion to state",
+      "func": "// \"ON\" when motion starts, \"OFF\" when it stops\nconst motion = msg.payload === 'ON' ? 'DETECTED' : 'NOT_DETECTED';\nreturn { payload: { state: { motion: motion } }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 410,
+      "y": 130,
+      "wires": [
+        [
+          "a7f0000000000006"
+        ]
+      ]
+    },
+    {
+      "id": "a7f0000000000006",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Hall Motion",
+      "topic": "",
+      "x": 640,
+      "y": 130,
+      "wires": []
+    },
+    {
+      "id": "a7f0000000000007",
+      "type": "mqtt in",
+      "name": "stat/back-door/CONTACT",
+      "topic": "stat/back-door/CONTACT",
+      "qos": "2",
+      "datatype": "auto-detect",
+      "broker": "a7f0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 160,
+      "y": 200,
+      "wires": [
+        [
+          "a7f0000000000008"
+        ]
+      ]
+    },
+    {
+      "id": "a7f0000000000008",
+      "type": "function",
+      "name": "Contact to state",
+      "func": "// A door or window contact: \"OPEN\" or \"CLOSED\"\nconst contact = msg.payload === 'OPEN' ? 'DETECTED' : 'NOT_DETECTED';\nreturn { payload: { state: { contact: contact } }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 410,
+      "y": 200,
+      "wires": [
+        [
+          "a7f000000000000a"
+        ]
+      ]
+    },
+    {
+      "id": "a7f000000000000a",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Back Door",
+      "topic": "",
+      "x": 630,
+      "y": 200,
+      "wires": []
+    },
+    {
+      "id": "a7f0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ],
+  "personal": false
+}
