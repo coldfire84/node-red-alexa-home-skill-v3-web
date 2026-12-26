@@ -53,8 +53,15 @@
     button.className = 'btn btn-sm btn-outline-secondary help-code-copy';
     button.innerHTML = '<span data-copy-label></span>';
     button.querySelector('[data-copy-label]').textContent = say('helpClient.copy', 'Copy');
-    code.parentNode.classList.add('help-code');
-    code.parentNode.appendChild(button);
+    // The button sits in a wrapper above the code, so it neither covers the
+    // first line nor scrolls away with long lines
+    var pre = code.parentNode;
+    var wrap = document.createElement('div');
+    wrap.className = 'help-code-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    pre.classList.add('help-code');
+    wrap.appendChild(button);
     wireCopy(button, function () { return code.textContent; });
   });
 

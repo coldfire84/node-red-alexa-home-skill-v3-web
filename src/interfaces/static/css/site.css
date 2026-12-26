@@ -999,3 +999,8 @@ p,li,figcaption{text-wrap:pretty}
 .policy-text small{color:inherit}
 [data-bs-theme=dark] .str{color:#F2B48C}
 [data-bs-theme=dark] .nm{color:#9DC2F5}
+/* Code blocks: the copy button has its own strip above the first line */
+.help-code-wrap{position:relative;margin:16px 0}
+.help-code-wrap>pre{margin:0}
+.prose pre.help-code{padding-top:50px}
+.help-code-wrap>.help-code-copy{position:absolute;top:10px;right:10px;z-index:1}
