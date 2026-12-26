@@ -817,8 +817,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "names": {
-      "floorLamp": "Floor Lamp",
-      "kettle": "Kettle",
+      "uplighter": "Uplighter",
+      "cabinetLights": "Cabinet Lights",
       "blinds": "Bedroom Blinds",
       "heating": "Heating",
       "frontDoor": "Front Door",
@@ -829,7 +829,7 @@
       "say": "Hey Google, turn off {{name}}",
       "meta": "Google Home · Living room · 08:05",
       "arrived": "Arrived {{time}}",
-      "foot": "What the {{name}} node sends your flow",
+      "does": "Your flow switches it off",
       "install": "The Node-RED nodes to install"
     },
     "photos": {
@@ -853,23 +853,28 @@
       "footnote": "Device names are examples. Locks are not available in every Alexa country.",
       "blinds": {
         "say": "Alexa, open {{name}}",
-        "who": "Alexa · Interior blind · Range"
+        "who": "Alexa · Interior blind · Range",
+        "does": "Opens to 100%"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Smart plug · Power"
+        "who": "Google Home · Smart plug · Power",
+        "does": "Switches on"
       },
       "lamp": {
         "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Light · Brightness"
+        "who": "Alexa · Light · Brightness",
+        "does": "Dims to 40%"
       },
       "heating": {
         "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Thermostat"
+        "who": "Google Home · Thermostat",
+        "does": "Set to 19 °C"
       },
       "door": {
         "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Smart lock · Lock"
+        "who": "Alexa · Smart lock · Lock",
+        "does": "Locks"
       }
     },
     "how": {

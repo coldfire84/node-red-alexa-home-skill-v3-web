@@ -825,8 +825,8 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "names": {
-      "floorLamp": "Lámpara de pie",
-      "kettle": "Hervidor",
+      "uplighter": "Luz indirecta",
+      "cabinetLights": "Luces del armario",
       "blinds": "Persianas del dormitorio",
       "heating": "Calefacción",
       "frontDoor": "Puerta de entrada",
@@ -837,7 +837,7 @@
       "say": "Hey Google, apaga {{name}}",
       "meta": "Google Home · Salón · 08:05",
       "arrived": "Llegó a las {{time}}",
-      "foot": "Lo que el nodo «{{name}}» envía a tu flujo",
+      "does": "Tu flujo la apaga",
       "install": "Los nodos de Node-RED que hay que instalar"
     },
     "photos": {
@@ -861,23 +861,28 @@
       "footnote": "Los nombres de los dispositivos son ejemplos. Las cerraduras no están disponibles en todos los países de Alexa.",
       "blinds": {
         "say": "Alexa, abre {{name}}",
-        "who": "Alexa · Persiana interior · Rango"
+        "who": "Alexa · Persiana interior · Rango",
+        "does": "Se abre al 100 %"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, enciende {{name}}",
-        "who": "Google Home · Enchufe inteligente · Encendido"
+        "who": "Google Home · Enchufe inteligente · Encendido",
+        "does": "Se enciende"
       },
       "lamp": {
         "say": "Alexa, pon {{name}} al 40 %",
-        "who": "Alexa · Luz · Brillo"
+        "who": "Alexa · Luz · Brillo",
+        "does": "Baja al 40 %"
       },
       "heating": {
         "say": "Hey Google, pon {{name}} a 19 grados",
-        "who": "Google Home · Termostato"
+        "who": "Google Home · Termostato",
+        "does": "Se ajusta a 19 °C"
       },
       "door": {
         "say": "Alexa, cierra {{name}}",
-        "who": "Alexa · Cerradura inteligente · Cerradura"
+        "who": "Alexa · Cerradura inteligente · Cerradura",
+        "does": "Se cierra con llave"
       }
     },
     "how": {

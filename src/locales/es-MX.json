@@ -164,14 +164,13 @@
   },
   "landing": {
     "names": {
-      "kettle": "Tetera eléctrica",
+      "cabinetLights": "Luces de la alacena",
       "blinds": "Persianas de la recámara",
       "frontDoor": "Puerta principal",
       "bedroomLight": "Luz de la recámara"
     },
     "hero": {
-      "meta": "Google Home · Sala · 08:05",
-      "foot": "Lo que el nodo “{{name}}” envía a tu flujo"
+      "meta": "Google Home · Sala · 08:05"
     },
     "photos": {
       "hero": "Una sala luminosa: un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
@@ -182,11 +181,15 @@
       "hall": "Un pasillo que da a una sala y un comedor tranquilos"
     },
     "day": {
-      "kettle": {
+      "cabinet": {
         "who": "Google Home · Contacto inteligente · Encendido"
       },
       "lamp": {
-        "say": "Alexa, pon {{name}} al 40%"
+        "say": "Alexa, pon {{name}} al 40%",
+        "does": "Baja al 40%"
+      },
+      "blinds": {
+        "does": "Se abre al 100%"
       }
     },
     "how": {

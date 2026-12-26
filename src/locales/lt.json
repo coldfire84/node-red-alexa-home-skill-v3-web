@@ -833,8 +833,8 @@
     "copy": "Kopijuoti",
     "copied": "Nukopijuota",
     "names": {
-      "floorLamp": "Toršeras",
-      "kettle": "Virdulys",
+      "uplighter": "Toršeras",
+      "cabinetLights": "Spintelių apšvietimas",
       "blinds": "Miegamojo žaliuzės",
       "heating": "Šildymas",
       "frontDoor": "Lauko durys",
@@ -845,7 +845,7 @@
       "say": "Hey Google, turn off {{name}}",
       "meta": "Google Home · Svetainė · 08:05",
       "arrived": "Gauta {{time}}",
-      "foot": "Ką mazgas {{name}} siunčia jūsų srautui",
+      "does": "Jūsų srautas jį išjungia",
       "install": "Įdiegtini Node-RED mazgai"
     },
     "photos": {
@@ -869,23 +869,28 @@
       "footnote": "Įrenginių pavadinimai yra pavyzdžiai. Užraktai prieinami ne visose Alexa šalyse.",
       "blinds": {
         "say": "Alexa, open {{name}}",
-        "who": "Alexa · Vidaus žaliuzės · Diapazonas"
+        "who": "Alexa · Vidaus žaliuzės · Diapazonas",
+        "does": "Atsidaro iki 100 %"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Išmanusis kištukas · Maitinimas"
+        "who": "Google Home · Išmanusis kištukas · Maitinimas",
+        "does": "Įsijungia"
       },
       "lamp": {
         "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Šviestuvas · Ryškumas"
+        "who": "Alexa · Šviestuvas · Ryškumas",
+        "does": "Pritemdoma iki 40 %"
       },
       "heating": {
         "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Termostatas"
+        "who": "Google Home · Termostatas",
+        "does": "Nustatoma 19 °C"
       },
       "door": {
         "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Išmanusis užraktas · Užraktas"
+        "who": "Alexa · Išmanusis užraktas · Užraktas",
+        "does": "Užrakinama"
       }
     },
     "how": {

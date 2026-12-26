@@ -825,8 +825,8 @@
     "copy": "Copier",
     "copied": "Copié",
     "names": {
-      "floorLamp": "Lampadaire",
-      "kettle": "Bouilloire",
+      "uplighter": "Torchère",
+      "cabinetLights": "Lumières des placards",
       "blinds": "Store de la chambre",
       "heating": "Chauffage",
       "frontDoor": "Porte d'entrée",
@@ -837,7 +837,7 @@
       "say": "Hey Google, éteins {{name}}",
       "meta": "Google Home · Salon · 08:05",
       "arrived": "Reçu à {{time}}",
-      "foot": "Ce que le nœud {{name}} envoie à votre flux",
+      "does": "Votre flux l’éteint",
       "install": "Les nœuds Node-RED à installer"
     },
     "photos": {
@@ -861,23 +861,28 @@
       "footnote": "Les noms d'appareils sont des exemples. Les serrures ne sont pas disponibles dans tous les pays où Alexa est proposée.",
       "blinds": {
         "say": "Alexa, ouvre {{name}}",
-        "who": "Alexa · Store intérieur · Plage"
+        "who": "Alexa · Store intérieur · Plage",
+        "does": "S’ouvre à 100 %"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, allume {{name}}",
-        "who": "Google Home · Prise connectée · Alimentation"
+        "who": "Google Home · Prise connectée · Alimentation",
+        "does": "S’allume"
       },
       "lamp": {
         "say": "Alexa, mets {{name}} à 40 %",
-        "who": "Alexa · Lumière · Luminosité"
+        "who": "Alexa · Lumière · Luminosité",
+        "does": "Baisse à 40 %"
       },
       "heating": {
         "say": "Hey Google, règle {{name}} sur 19 degrés",
-        "who": "Google Home · Thermostat"
+        "who": "Google Home · Thermostat",
+        "does": "Passe à 19 °C"
       },
       "door": {
         "say": "Alexa, verrouille {{name}}",
-        "who": "Alexa · Serrure connectée · Verrouillage"
+        "who": "Alexa · Serrure connectée · Verrouillage",
+        "does": "Se verrouille"
       }
     },
     "how": {

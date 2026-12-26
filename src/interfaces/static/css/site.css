@@ -116,12 +116,7 @@ p{margin:0}
 .node-chip i{width:22px;height:16px;border-radius:4px;background:#C0DEED;border:1px solid #9BB8C7;display:block}
 .arrived{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-text);color:var(--arrive-ink)}
 .arrived::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--arrive)}
-.msg-rows{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-family:var(--f-mono);font-size:14px}
-.msg-rows dt{color:var(--ink-3);font-weight:400}
-.msg-rows dd{margin:0;color:var(--ink);font-weight:500}
-.msg-foot{margin-top:10px;font-size:12px;color:var(--ink-3)}
-.str{color:#8A3B12}
-.nm{color:#1D5FA8}
+.msg-does{margin:10px 0 0;font-size:15px;font-weight:500;color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
   .js .land{opacity:0;transform:translateY(14px) scale(.98)}
   .js .land.is-in{opacity:1;transform:none;transition:opacity .5s var(--ease-out),transform .7s var(--ease-out)}
@@ -148,7 +143,7 @@ p{margin:0}
 .moment figcaption{padding:18px 4px 0}
 .moment q{display:block;font:500 22px/1.25 var(--f-display);letter-spacing:-.015em;quotes:"“" "”"}
 .moment .who{margin-top:6px;font-size:14px;color:var(--ink-3)}
-.moment .msg-rows{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.moment .does{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;font-weight:500;color:var(--ink)}
 .moment.is-current .moment-photo{box-shadow:0 0 0 3px var(--ground),0 0 0 5px var(--ink)}
 .footnote{margin-top:18px;font-size:14px;color:var(--ink-3)}
 
@@ -818,14 +813,13 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .hero-photo::after{display:none}
   .hero-photo{background:var(--ground)}
   .hero-cards{position:relative;left:auto;top:auto;width:auto;margin:96px 14px 0;gap:10px}
-  .hero-cards .say-card{display:none}
+  .hero-cards .msg-card{display:none}
   .hero-sheet{position:relative;left:auto;bottom:auto;width:auto;margin:14px 0 0;border-radius:24px;padding:28px 22px 24px}
   .hero-sheet h1{font-size:34px;letter-spacing:-.03em}
   .hero-sheet .lead{font-size:16px;margin-top:12px}
   .hero-actions{margin-top:20px}
   .msg-card{padding:12px 14px 10px}
-  .msg-rows{font-size:13px;gap:4px 12px}
-  .msg-foot{display:none}
+  .msg-does{font-size:14px}
   .hero-actions{flex-direction:column;align-items:stretch}
   .hero-actions>.btn-pill{width:100%}
   .install{width:100%}
@@ -997,8 +991,6 @@ p,li,figcaption{text-wrap:pretty}
 .main-content .bg-body-tertiary{padding:8px 12px!important;border-radius:10px}
 .flow-box .flow-note{padding-top:8px;padding-bottom:14px}
 .policy-text small{color:inherit}
-[data-bs-theme=dark] .str{color:#F2B48C}
-[data-bs-theme=dark] .nm{color:#9DC2F5}
 /* Code blocks: the copy button has its own strip above the first line */
 .help-code-wrap{position:relative;margin:16px 0}
 .help-code-wrap>pre{margin:0}

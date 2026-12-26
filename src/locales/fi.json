@@ -817,8 +817,8 @@
     "copy": "Kopioi",
     "copied": "Kopioitu",
     "names": {
-      "floorLamp": "Lattialamppu",
-      "kettle": "Vedenkeitin",
+      "uplighter": "Epäsuora valo",
+      "cabinetLights": "Kaappivalot",
       "blinds": "Makuuhuoneen sälekaihtimet",
       "heating": "Lämmitys",
       "frontDoor": "Ulko-ovi",
@@ -829,7 +829,7 @@
       "say": "Hey Google, turn off {{name}}",
       "meta": "Google Home · Olohuone · 08.05",
       "arrived": "Saapui {{time}}",
-      "foot": "Mitä solmu ”{{name}}” lähettää työnkulullesi",
+      "does": "Työnkulkusi sammuttaa sen",
       "install": "Asennettavat Node-RED-solmut"
     },
     "photos": {
@@ -853,23 +853,28 @@
       "footnote": "Laitteiden nimet ovat esimerkkejä. Lukot eivät ole käytettävissä kaikissa Alexa-maissa.",
       "blinds": {
         "say": "Alexa, open {{name}}",
-        "who": "Alexa · Sisäkaihdin · Asteikko"
+        "who": "Alexa · Sisäkaihdin · Asteikko",
+        "does": "Avautuu 100 %:iin"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Älypistoke · Virta"
+        "who": "Google Home · Älypistoke · Virta",
+        "does": "Kytkeytyy päälle"
       },
       "lamp": {
         "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Valo · Kirkkaus"
+        "who": "Alexa · Valo · Kirkkaus",
+        "does": "Himmenee 40 %:iin"
       },
       "heating": {
         "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Termostaatti"
+        "who": "Google Home · Termostaatti",
+        "does": "Asettuu 19 °C:seen"
       },
       "door": {
         "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Älylukko · Lukko"
+        "who": "Alexa · Älylukko · Lukko",
+        "does": "Lukittuu"
       }
     },
     "how": {

@@ -48,6 +48,30 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(de.text, /<html[^>]* lang="de"/);
   });
 
+  await t.test('the landing page shows spoken commands and what they do, not message fields', async () => {
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(request(app), '/', code);
+      // No msg.command, msg.payload or msg.name lines on the cards; the
+      // message is shown once, in the "same message" section
+      const cards = res.text.slice(0, res.text.indexOf('id="message"'));
+      assert.ok(cards.length > 0, code);
+      assert.doesNotMatch(cards, /msg\.(command|payload|name)|class="msg-rows"/, code);
+      assert.equal(res.text.split('id="msgjson"').length - 1, 1, code);
+      assert.equal(res.text.split('<p class="does">').length - 1, 5, code + ': each day card says what happens');
+      assert.match(res.text, /<p class="msg-does">[^<]+<\/p>/, code);
+      // Low-power examples only: no kettle, and no {{name}} left untranslated
+      const main = res.text.slice(res.text.indexOf('<main'), res.text.indexOf('</main>'));
+      assert.doesNotMatch(main, /\{\{|>landing\.[a-z]/, code);
+    }
+    const en = (await html(request(app), '/', 'en')).text;
+    assert.ok(en.includes('Hey Google, turn on Cabinet Lights'));
+    assert.ok(en.includes('Hey Google, turn off Uplighter'));
+    assert.ok(en.includes('Alexa, set Uplighter to 40%'));
+    assert.doesNotMatch(en, /Kettle|Floor Lamp/);
+    const de = (await html(request(app), '/', 'de')).text;
+    assert.ok(de.includes('Deckenfluter') && de.includes('Schrankbeleuchtung'));
+  });
+
   await t.test('photo credits: every photo is served from static, listed in image-credits.json and on /credits', async () => {
     const credits = JSON.parse(fs.readFileSync(path.join(SRC, 'content', 'image-credits.json'), 'utf8'));
     const list = Array.isArray(credits) ? credits : credits.images || Object.values(credits);

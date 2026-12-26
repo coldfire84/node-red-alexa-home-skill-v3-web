@@ -817,8 +817,8 @@
     "copy": "Kopier",
     "copied": "Kopiert",
     "names": {
-      "floorLamp": "Stålampe",
-      "kettle": "Vannkoker",
+      "uplighter": "Indirekte lys",
+      "cabinetLights": "Skaplys",
       "blinds": "Soveromsgardin",
       "heating": "Radiator",
       "frontDoor": "Ytterdør",
@@ -829,7 +829,7 @@
       "say": "Hey Google, slå av {{name}}",
       "meta": "Google Home · Stue · 08:05",
       "arrived": "Mottatt {{time}}",
-      "foot": "Dette sender {{name}}-noden til flyten din",
+      "does": "Flyten din slår det av",
       "install": "Node-RED-nodene du skal installere"
     },
     "photos": {
@@ -853,23 +853,28 @@
       "footnote": "Enhetsnavnene er eksempler. Låser er ikke tilgjengelige i alle Alexa-land.",
       "blinds": {
         "say": "Alexa, open {{name}}",
-        "who": "Alexa · Innvendig persienne · Område"
+        "who": "Alexa · Innvendig persienne · Område",
+        "does": "Åpnes til 100 %"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, slå på {{name}}",
-        "who": "Google Home · Smartplugg · Strøm"
+        "who": "Google Home · Smartplugg · Strøm",
+        "does": "Slås på"
       },
       "lamp": {
         "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Lys · Lysstyrke"
+        "who": "Alexa · Lys · Lysstyrke",
+        "does": "Dempes til 40 %"
       },
       "heating": {
         "say": "Hey Google, sett {{name}} til 19 grader",
-        "who": "Google Home · Termostat"
+        "who": "Google Home · Termostat",
+        "does": "Settes til 19 °C"
       },
       "door": {
         "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Smartlås · Lås"
+        "who": "Alexa · Smartlås · Lås",
+        "does": "Låses"
       }
     },
     "how": {

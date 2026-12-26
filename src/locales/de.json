@@ -817,8 +817,8 @@
     "copy": "Kopieren",
     "copied": "Kopiert",
     "names": {
-      "floorLamp": "Stehlampe",
-      "kettle": "Wasserkocher",
+      "uplighter": "Deckenfluter",
+      "cabinetLights": "Schrankbeleuchtung",
       "blinds": "Schlafzimmerrollo",
       "heating": "Heizung",
       "frontDoor": "Haustür",
@@ -826,10 +826,10 @@
     },
     "hero": {
       "example": "Beispiel: ein Sprachbefehl und die Nachricht, die daraus wird",
-      "say": "Hey Google, schalte die {{name}} aus",
+      "say": "Hey Google, schalte den {{name}} aus",
       "meta": "Google Home · Wohnzimmer · 08:05",
       "arrived": "Eingegangen um {{time}}",
-      "foot": "Was der Node „{{name}}“ an Ihren Flow sendet",
+      "does": "Ihr Flow schaltet ihn aus",
       "install": "Die Node-RED-Nodes zum Installieren"
     },
     "photos": {
@@ -853,23 +853,28 @@
       "footnote": "Die Gerätenamen sind Beispiele. Schlösser sind nicht in jedem Alexa-Land verfügbar.",
       "blinds": {
         "say": "Alexa, öffne das {{name}}",
-        "who": "Alexa · Innenjalousie · Bereich"
+        "who": "Alexa · Innenjalousie · Bereich",
+        "does": "Öffnet auf 100 %"
       },
-      "kettle": {
-        "say": "Hey Google, schalte den {{name}} ein",
-        "who": "Google Home · Smarte Steckdose · Ein/Aus"
+      "cabinet": {
+        "say": "Hey Google, schalte die {{name}} ein",
+        "who": "Google Home · Smarte Steckdose · Ein/Aus",
+        "does": "Schaltet ein"
       },
       "lamp": {
-        "say": "Alexa, stelle die {{name}} auf 40 %",
-        "who": "Alexa · Licht · Helligkeit"
+        "say": "Alexa, stelle den {{name}} auf 40 %",
+        "who": "Alexa · Licht · Helligkeit",
+        "does": "Dimmt auf 40 %"
       },
       "heating": {
         "say": "Hey Google, stelle die {{name}} auf 19 Grad",
-        "who": "Google Home · Thermostat"
+        "who": "Google Home · Thermostat",
+        "does": "Stellt auf 19 °C"
       },
       "door": {
         "say": "Alexa, schließe die {{name}} ab",
-        "who": "Alexa · Smartes Schloss · Schloss"
+        "who": "Alexa · Smartes Schloss · Schloss",
+        "does": "Verriegelt"
       }
     },
     "how": {

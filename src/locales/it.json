@@ -825,8 +825,8 @@
     "copy": "Copia",
     "copied": "Copiato",
     "names": {
-      "floorLamp": "Lampada da terra",
-      "kettle": "Bollitore",
+      "uplighter": "Piantana",
+      "cabinetLights": "Luci dei pensili",
       "blinds": "Tenda della camera",
       "heating": "Riscaldamento",
       "frontDoor": "Porta d'ingresso",
@@ -837,7 +837,7 @@
       "say": "Hey Google, spegni {{name}}",
       "meta": "Google Home · Soggiorno · 08:05",
       "arrived": "Arrivato alle {{time}}",
-      "foot": "Cosa invia al tuo flow il nodo {{name}}",
+      "does": "Il tuo flow la spegne",
       "install": "I nodi Node-RED da installare"
     },
     "photos": {
@@ -861,23 +861,28 @@
       "footnote": "I nomi dei dispositivi sono esempi. Le serrature non sono disponibili in tutti i paesi in cui c'è Alexa.",
       "blinds": {
         "say": "Alexa, apri {{name}}",
-        "who": "Alexa · Tenda interna · Intervallo"
+        "who": "Alexa · Tenda interna · Intervallo",
+        "does": "Si apre al 100%"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, accendi {{name}}",
-        "who": "Google Home · Presa smart · Accensione"
+        "who": "Google Home · Presa smart · Accensione",
+        "does": "Si accende"
       },
       "lamp": {
         "say": "Alexa, imposta {{name}} al 40%",
-        "who": "Alexa · Luce · Luminosità"
+        "who": "Alexa · Luce · Luminosità",
+        "does": "Scende al 40%"
       },
       "heating": {
         "say": "Hey Google, imposta {{name}} a 19 gradi",
-        "who": "Google Home · Termostato"
+        "who": "Google Home · Termostato",
+        "does": "Passa a 19 °C"
       },
       "door": {
         "say": "Alexa, blocca {{name}}",
-        "who": "Alexa · Serratura smart · Blocco"
+        "who": "Alexa · Serratura smart · Blocco",
+        "does": "Si chiude a chiave"
       }
     },
     "how": {

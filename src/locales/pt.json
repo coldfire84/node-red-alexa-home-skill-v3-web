@@ -825,8 +825,8 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "names": {
-      "floorLamp": "Luminária de chão",
-      "kettle": "Chaleira",
+      "uplighter": "Luminária de coluna",
+      "cabinetLights": "Luzes do armário",
       "blinds": "Persiana do quarto",
       "heating": "Aquecedor",
       "frontDoor": "Porta da frente",
@@ -837,7 +837,7 @@
       "say": "Ok Google, desligue a {{name}}",
       "meta": "Google Home · Sala de estar · 08:05",
       "arrived": "Chegou às {{time}}",
-      "foot": "O que o nó {{name}} envia ao seu fluxo",
+      "does": "Seu fluxo a desliga",
       "install": "Os nós do Node-RED para instalar"
     },
     "photos": {
@@ -861,23 +861,28 @@
       "footnote": "Os nomes dos dispositivos são exemplos. Fechaduras não estão disponíveis em todos os países da Alexa.",
       "blinds": {
         "say": "Alexa, abra a {{name}}",
-        "who": "Alexa · Persiana interna · Intervalo"
+        "who": "Alexa · Persiana interna · Intervalo",
+        "does": "Abre até 100%"
       },
-      "kettle": {
-        "say": "Ok Google, ligue a {{name}}",
-        "who": "Google Home · Tomada inteligente · Energia"
+      "cabinet": {
+        "say": "Ok Google, ligue as {{name}}",
+        "who": "Google Home · Tomada inteligente · Energia",
+        "does": "Liga"
       },
       "lamp": {
         "say": "Alexa, coloque a {{name}} em 40%",
-        "who": "Alexa · Luz · Brilho"
+        "who": "Alexa · Luz · Brilho",
+        "does": "Diminui para 40%"
       },
       "heating": {
         "say": "Ok Google, ajuste o {{name}} para 19 graus",
-        "who": "Google Home · Termostato"
+        "who": "Google Home · Termostato",
+        "does": "Ajusta para 19 °C"
       },
       "door": {
         "say": "Alexa, tranque a {{name}}",
-        "who": "Alexa · Fechadura inteligente · Trava"
+        "who": "Alexa · Fechadura inteligente · Trava",
+        "does": "Tranca"
       }
     },
     "how": {

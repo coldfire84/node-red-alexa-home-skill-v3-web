@@ -471,15 +471,17 @@
     "lead": "Descreva aqui os seus dispositivos e associe a Alexa ou o Google Home. Quando alguém fala com um dispositivo, o respetivo nó no Node-RED envia uma mensagem ao seu fluxo, e o fluxo trata do resto.",
     "ctaDevices": "Ir para Os meus dispositivos",
     "names": {
-      "floorLamp": "Candeeiro de pé",
+      "uplighter": "Candeeiro de luz indireta",
       "blinds": "Estores do quarto",
       "heating": "Aquecimento",
-      "frontDoor": "Porta da entrada"
+      "frontDoor": "Porta da entrada",
+      "cabinetLights": "Luzes dos armários"
     },
     "hero": {
       "example": "Exemplo: um comando de voz e a mensagem em que se transforma",
       "say": "Ok Google, desliga o {{name}}",
-      "install": "Os nós do Node-RED a instalar"
+      "install": "Os nós do Node-RED a instalar",
+      "does": "O seu fluxo desliga-o"
     },
     "photos": {
       "hero": "Uma sala de estar luminosa: um sofá branco, um candeeiro de pé com globo e uma janela larga com vista para árvores",
@@ -501,8 +503,8 @@
         "say": "Alexa, abre os {{name}}",
         "who": "Alexa · Estore de interior · Intervalo"
       },
-      "kettle": {
-        "say": "Ok Google, liga a {{name}}"
+      "cabinet": {
+        "say": "Ok Google, liga as {{name}}"
       },
       "lamp": {
         "say": "Alexa, põe o {{name}} a 40%"

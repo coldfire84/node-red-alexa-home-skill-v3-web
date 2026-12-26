@@ -833,8 +833,8 @@
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "names": {
-      "floorLamp": "Oświetlenie salonu",
-      "kettle": "Czajnik",
+      "uplighter": "Oświetlenie pośrednie",
+      "cabinetLights": "Oświetlenie szafek",
       "blinds": "Rolety w sypialni",
       "heating": "Ogrzewanie",
       "frontDoor": "Drzwi wejściowe",
@@ -845,7 +845,7 @@
       "say": "Hey Google, wyłącz {{name}}",
       "meta": "Google Home · Salon · 08:05",
       "arrived": "Odebrano {{time}}",
-      "foot": "Co węzeł {{name}} wysyła do Twojego przepływu",
+      "does": "Twój przepływ je wyłącza",
       "install": "Węzły Node-RED do zainstalowania"
     },
     "photos": {
@@ -869,23 +869,28 @@
       "footnote": "Nazwy urządzeń są przykładowe. Zamki nie są dostępne we wszystkich krajach, w których działa Alexa.",
       "blinds": {
         "say": "Alexa, open {{name}}",
-        "who": "Alexa · Roleta wewnętrzna · Zakres"
+        "who": "Alexa · Roleta wewnętrzna · Zakres",
+        "does": "Otwiera się do 100%"
       },
-      "kettle": {
+      "cabinet": {
         "say": "Hey Google, włącz {{name}}",
-        "who": "Google Home · Inteligentna wtyczka · Zasilanie"
+        "who": "Google Home · Inteligentna wtyczka · Zasilanie",
+        "does": "Włącza się"
       },
       "lamp": {
         "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Światło · Jasność"
+        "who": "Alexa · Światło · Jasność",
+        "does": "Ściemnia się do 40%"
       },
       "heating": {
         "say": "Hey Google, ustaw {{name}} na 19 stopni",
-        "who": "Google Home · Termostat"
+        "who": "Google Home · Termostat",
+        "does": "Ustawia 19 °C"
       },
       "door": {
         "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Inteligentny zamek · Blokada"
+        "who": "Alexa · Inteligentny zamek · Blokada",
+        "does": "Zamyka się na klucz"
       }
     },
     "how": {

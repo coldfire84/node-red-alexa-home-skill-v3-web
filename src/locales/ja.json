@@ -809,8 +809,8 @@
     "copy": "コピー",
     "copied": "コピーしました",
     "names": {
-      "floorLamp": "フロアランプ",
-      "kettle": "電気ケトル",
+      "uplighter": "アッパーライト",
+      "cabinetLights": "キャビネットライト",
       "blinds": "寝室のブラインド",
       "heating": "暖房",
       "frontDoor": "玄関ドア",
@@ -821,7 +821,7 @@
       "say": "OK Google、{{name}}を消して",
       "meta": "Google Home · リビング · 08:05",
       "arrived": "{{time}} に受信",
-      "foot": "{{name}} のノードがフローに送る内容",
+      "does": "フローが消灯します",
       "install": "インストールする Node-RED のノード"
     },
     "photos": {
@@ -845,23 +845,28 @@
       "footnote": "デバイス名は例です。ロックは Alexa のすべての国で使えるわけではありません。",
       "blinds": {
         "say": "Alexa、{{name}}を開けて",
-        "who": "Alexa · 室内ブラインド · 範囲"
+        "who": "Alexa · 室内ブラインド · 範囲",
+        "does": "100% まで開く"
       },
-      "kettle": {
+      "cabinet": {
         "say": "OK Google、{{name}}をオンにして",
-        "who": "Google Home · スマートプラグ · 電源"
+        "who": "Google Home · スマートプラグ · 電源",
+        "does": "オンになる"
       },
       "lamp": {
         "say": "Alexa、{{name}}を40%にして",
-        "who": "Alexa · 照明 · 明るさ"
+        "who": "Alexa · 照明 · 明るさ",
+        "does": "40% に調光"
       },
       "heating": {
         "say": "OK Google、{{name}}を19度にして",
-        "who": "Google Home · サーモスタット"
+        "who": "Google Home · サーモスタット",
+        "does": "19 °C に設定"
       },
       "door": {
         "say": "Alexa、{{name}}をロックして",
-        "who": "Alexa · スマートロック · ロック"
+        "who": "Alexa · スマートロック · ロック",
+        "does": "施錠する"
       }
     },
     "how": {

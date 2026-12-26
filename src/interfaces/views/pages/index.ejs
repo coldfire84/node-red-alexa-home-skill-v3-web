@@ -11,18 +11,16 @@
     return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + set('webp') + '" sizes="' + sizes + '">' +
       '<img src="/static/images/photos/' + name + '-' + jpg + '.jpg" alt="' + keep(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
   };
-  var str = function (s) { return '<span class="str">"' + keep(s) + '"</span>'; };
-  var num = function (n) { return '<span class="nm">' + n + '</span>'; };
   var n = {
-    lamp: t('landing.names.floorLamp'), kettle: t('landing.names.kettle'), blinds: t('landing.names.blinds'),
+    lamp: t('landing.names.uplighter'), cabinet: t('landing.names.cabinetLights'), blinds: t('landing.names.blinds'),
     heating: t('landing.names.heating'), door: t('landing.names.frontDoor'), bedroom: t('landing.names.bedroomLight')
   };
   var moments = [
-    { id: 'm0700', time: '07:00', photo: 'blinds', name: n.blinds, say: t('landing.day.blinds.say', { name: n.blinds }), who: t('landing.day.blinds.who'), alt: t('landing.photos.blinds'), command: 'SetRangeValue', payload: num(100) },
-    { id: 'm0735', time: '07:35', photo: 'kitchen', name: n.kettle, say: t('landing.day.kettle.say', { name: n.kettle }), who: t('landing.day.kettle.who'), alt: t('landing.photos.kitchen'), command: 'TurnOn', payload: str('ON') },
-    { id: 'm1830', time: '18:30', photo: 'evening', name: n.lamp, say: t('landing.day.lamp.say', { name: n.lamp }), who: t('landing.day.lamp.who'), alt: t('landing.photos.evening'), command: 'SetBrightness', payload: num(40) },
-    { id: 'm2100', time: '21:00', photo: 'heating', name: n.heating, say: t('landing.day.heating.say', { name: n.heating }), who: t('landing.day.heating.who'), alt: t('landing.photos.heating'), command: 'SetTargetTemperature', payload: num(19) },
-    { id: 'm2315', time: '23:15', photo: 'door', name: n.door, say: t('landing.day.door.say', { name: n.door }), who: t('landing.day.door.who'), alt: t('landing.photos.door'), command: 'Lock', payload: str('Lock') }
+    { id: 'm0700', time: '07:00', photo: 'blinds', name: n.blinds, say: t('landing.day.blinds.say', { name: n.blinds }), who: t('landing.day.blinds.who'), alt: t('landing.photos.blinds'), does: t('landing.day.blinds.does') },
+    { id: 'm0735', time: '07:35', photo: 'kitchen', name: n.cabinet, say: t('landing.day.cabinet.say', { name: n.cabinet }), who: t('landing.day.cabinet.who'), alt: t('landing.photos.kitchen'), does: t('landing.day.cabinet.does') },
+    { id: 'm1830', time: '18:30', photo: 'evening', name: n.lamp, say: t('landing.day.lamp.say', { name: n.lamp }), who: t('landing.day.lamp.who'), alt: t('landing.photos.evening'), does: t('landing.day.lamp.does') },
+    { id: 'm2100', time: '21:00', photo: 'heating', name: n.heating, say: t('landing.day.heating.say', { name: n.heating }), who: t('landing.day.heating.who'), alt: t('landing.photos.heating'), does: t('landing.day.heating.does') },
+    { id: 'm2315', time: '23:15', photo: 'door', name: n.door, say: t('landing.day.door.say', { name: n.door }), who: t('landing.day.door.who'), alt: t('landing.photos.door'), does: t('landing.day.door.does') }
   ];
   var types = [
     ['lightbulb', 'lights'], ['palette', 'colour'], ['plug', 'plugs'], ['thermometer-simple', 'thermostats'], ['blinds', 'blinds'],
@@ -40,8 +38,7 @@
         </div>
         <div class="msg-card land" data-delay="900">
           <div class="msg-head"><span class="node-chip"><i aria-hidden="true"></i><span translate="no"><%= n.lamp %></span></span><span class="arrived num" data-arrive><%= t('landing.hero.arrived', { time: '08:05:02' }) %></span></div>
-          <dl class="msg-rows" translate="no"><dt>msg.command</dt><dd><%- str('TurnOff') %></dd><dt>msg.payload</dt><dd><%- str('OFF') %></dd><dt>msg.name</dt><dd><%- str(n.lamp) %></dd></dl>
-          <p class="msg-foot"><%= t('landing.hero.foot', { name: n.lamp }) %></p>
+          <p class="msg-does"><%= t('landing.hero.does') %></p>
         </div>
       </div>
       <div class="hero-sheet">
@@ -75,7 +72,7 @@
         <% moments.forEach(function (m) { %>
         <figure class="moment" id="<%= m.id %>">
           <div class="moment-photo"><%- photo(m.photo, [640, 1200], '(max-width:900px) 82vw, 404px', m.alt) %><span class="time num"><%- icon('clock', 'ic-sm') %><%= m.time %></span></div>
-          <figcaption><q><%= m.say %></q><p class="who"><%= m.who %></p><dl class="msg-rows" translate="no"><dt>msg.command</dt><dd><%- str(m.command) %></dd><dt>msg.payload</dt><dd><%- m.payload %></dd></dl></figcaption>
+          <figcaption><q><%= m.say %></q><p class="who"><%= m.who %></p><p class="does"><%= m.does %></p></figcaption>
         </figure>
         <% }) %>
       </div>
@@ -94,7 +91,7 @@
           <div class="mini-app">
             <h3><%= t('nav.myDevices') %> <span class="chip"><%= t('help.setup.devices', { count: 10 }) %></span></h3>
             <div class="mini-row"><span class="ico"><%- icon('lamp', 'ic-sm') %></span><b translate="no"><%= n.lamp %></b><span><%= t('landing.how.stateOn', { value: 40 }) %></span></div>
-            <div class="mini-row"><span class="ico"><%- icon('plug', 'ic-sm') %></span><b translate="no"><%= n.kettle %></b><span><%= t('devices.state.off') %></span></div>
+            <div class="mini-row"><span class="ico"><%- icon('plug', 'ic-sm') %></span><b translate="no"><%= n.cabinet %></b><span><%= t('devices.state.off') %></span></div>
             <div class="mini-row"><span class="ico"><%- icon('blinds', 'ic-sm') %></span><b translate="no"><%= n.blinds %></b><span><%= t('devices.state.open') %></span></div>
             <div class="mini-row"><span class="ico"><%- icon('lock-simple', 'ic-sm') %></span><b translate="no"><%= n.door %></b><span><%= t('devices.state.locked') %></span></div>
           </div>
