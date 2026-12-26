@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node test/run.js",
     "test:compare": "node test/compare-baseline.js",
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "a11y": "node scripts/a11y.js"
   },
   "keywords": [
     "alexa",
@@ -67,6 +68,7 @@
     "ajv": "^8.20.0",
     "ajv-draft-04": "^1.0.0",
     "ajv-formats": "^3.0.1",
+    "axe-core": "^4.14.1",
     "mongodb-memory-server": "^12.1.0",
     "passport-oauth2": "^1.8.0",
     "prettier": "^3.10.3",
