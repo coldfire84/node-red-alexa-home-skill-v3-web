@@ -97,6 +97,23 @@ function refuseOutbound(url) {
 const mailNote = (req) => (ENABLED ? ' ' + req.t('preview.noEmail') : '');
 
 /**
+ * A server API path, matched as loosely as Express routes it: any letter
+ * case, percent-encoded letters and repeated slashes.
+ */
+function isServerPath(rawPath) {
+  let path = String(rawPath || '');
+  try {
+    path = decodeURIComponent(path);
+  } catch (e) {
+    // an undecodable path is matched as it came
+  }
+  path = path.toLowerCase().replace(/\/{2,}/g, '/');
+  return SERVER_PATHS.some(
+    (p) => path === p.toLowerCase() || path.startsWith(p.toLowerCase() + '/')
+  );
+}
+
+/**
  * First middleware: no caching or indexing of any answer (static files
  * included, whatever they set), the bar's data for the views, and server
  * API paths answered with 503.
@@ -114,9 +131,7 @@ function middleware() {
       return writeHead.apply(this, args);
     };
     res.locals.preview = { version: VERSION };
-    if (
-      SERVER_PATHS.some((p) => req.path === p || req.path.startsWith(p + '/'))
-    ) {
+    if (isServerPath(req.path)) {
       return res.status(503).type('text/plain').send(UNAVAILABLE);
     }
     next();
@@ -135,6 +150,7 @@ function logStartup(logger) {
 }
 
 module.exports = {
+  isServerPath,
   enabled,
   VERSION,
   OFF,

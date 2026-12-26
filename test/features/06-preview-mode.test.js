@@ -130,4 +130,13 @@ module.exports = async (t, { app, broker, SRC }) => {
     const register = await request(app).get('/new-user').set('Accept', 'text/html');
     assert.doesNotMatch(register.text, /preview-note/);
   });
+  await t.test('preview: server API paths are matched in any case, encoding or slash form', () => {
+    const { isServerPath } = require(path.join(SRC, 'services', 'preview.js'));
+    for (const p of ['/api', '/api/v1/command', '/API/v1/command', '/Api/', '/auth/exchange', '/AUTH/EXCHANGE', '/auth/Exchange/', '//api/v1/command', '/auth//exchange', '/%61pi/v1/command', '/auth/%65xchange']) {
+      assert.equal(isServerPath(p), true, p);
+    }
+    for (const p of ['/', '/apis', '/apiary', '/auth/start', '/auth/finish', '/help/api', '/auth/exchanges', '/%E0%A4%A']) {
+      assert.equal(isServerPath(p), false, p);
+    }
+  });
 };
