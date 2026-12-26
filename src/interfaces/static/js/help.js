@@ -176,6 +176,10 @@
       input.removeAttribute('aria-activedescendant');
       box.innerHTML = '';
       if (!query) { close(); status.textContent = ''; return; }
+      // A list box holds options only: "No articles match" shows in the
+      // same panel without the list box role
+      if (results.length) box.setAttribute('role', 'listbox');
+      else box.removeAttribute('role');
       results.slice(0, 8).forEach(function (r, i) {
         var a = document.createElement('a');
         a.href = withLang(r.entry.u);
@@ -200,12 +204,14 @@
       } else if (results.length > 8) {
         var all = document.createElement('a');
         all.href = '/help/search?q=' + encodeURIComponent(query) + (pageLang ? '&lang=' + encodeURIComponent(pageLang) : '');
-        all.className = 'help-search-all';
+        all.className = 'help-search-all help-search-result';
+        all.id = input.id + '-all';
+        all.setAttribute('role', 'option');
         all.textContent = say('helpClient.allResults', 'See all results');
         box.appendChild(all);
       }
       box.hidden = false;
-      input.setAttribute('aria-expanded', 'true');
+      input.setAttribute('aria-expanded', results.length ? 'true' : 'false');
       status.textContent = results.length ? say('helpClient.resultsFound', String(results.length), { count: results.length }) : say('helpClient.noResults', '');
     }
     var timer;

@@ -394,6 +394,8 @@
     "needsReviewItem": "要確認: {{message}}",
     "fixToSave_other": "保存するには、上に表示された{{count}}件の問題を修正してください。",
     "saveFailed": "デバイスを保存できませんでした。もう一度お試しください。",
+    "deviceSaved": "デバイスを保存しました：{{name}}",
+    "devicesShown_other": "{{count}} 台のデバイスを表示中",
     "confirmDeleteDevice": "このデバイスを削除してもよろしいですか？",
     "confirmSaveAccount": "アカウントへの変更を保存してもよろしいですか？",
     "accountSaveFailed": "アカウントの変更を保存できません！",

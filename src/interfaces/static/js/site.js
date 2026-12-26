@@ -14,6 +14,18 @@
     }, delay);
   });
 
+  // One polite live region for short notes such as "Copied" (WCAG 4.1.3)
+  var live = document.createElement('p');
+  live.className = 'visually-hidden';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('data-site-live', '');
+  document.body.appendChild(live);
+  var announce = function (text) {
+    live.textContent = '';
+    setTimeout(function () { live.textContent = text; }, 50);
+  };
+  window.siteAnnounce = announce;
+
   // Copy buttons outside help (help.js handles its own): shown only when
   // the clipboard can be used
   document.querySelectorAll('[data-copy][data-copied]').forEach(function (button) {
@@ -26,6 +38,7 @@
         if (!label) return;
         var text = label.textContent;
         label.textContent = button.getAttribute('data-copied');
+        announce(button.getAttribute('data-copied'));
         setTimeout(function () { label.textContent = text; }, 1600);
       }).catch(function () {});
     });
@@ -121,7 +134,28 @@
     document.querySelectorAll('.room').forEach(function (room) { room.hidden = !room.querySelector('li:not([hidden])'); });
     var none = document.querySelector('[data-device-none]');
     if (none) none.hidden = shown > 0;
+    // How many are shown, said once typing or choosing pauses (WCAG 4.1.3)
+    clearTimeout(countTimer);
+    countTimer = setTimeout(function () {
+      if (window.siteText) announce(window.siteText.t('client.devicesShown', { count: shown }, String(shown)));
+    }, 500);
   };
+  var countTimer;
+  // A device was just saved (the page reloaded): say so and put the focus
+  // back on its Edit button
+  try {
+    var savedName = sessionStorage.getItem('device-saved');
+    if (savedName !== null) {
+      sessionStorage.removeItem('device-saved');
+      var editButton = [].slice.call(document.querySelectorAll('.device-manage [data-device-edit], [data-device-edit]')).filter(function (b) {
+        return (b.getAttribute('aria-label') || '').indexOf(savedName) >= 0;
+      })[0];
+      if (editButton) editButton.focus({ preventScroll: false });
+      setTimeout(function () {
+        announce(window.siteText ? window.siteText.t('client.deviceSaved', { name: savedName }, savedName) : savedName);
+      }, 400);
+    }
+  } catch (e) {}
   filterButtons.forEach(function (b) {
     b.addEventListener('click', function () {
       kind = b.getAttribute('data-f');
@@ -133,6 +167,55 @@
     finder.addEventListener('submit', function (e) { e.preventDefault(); });
     finder.querySelector('input').addEventListener('input', showDevices);
   }
+
+  // Dialogs opened from a script (the admin pages) give the focus back to
+  // the control that opened them when they close (WCAG 2.4.3)
+  document.addEventListener('show.bs.modal', function (e) {
+    var from = document.activeElement;
+    if (from && from !== document.body && !e.target.contains(from)) e.target.siteOpener = from;
+  });
+  document.addEventListener('hidden.bs.modal', function (e) {
+    var from = e.target.siteOpener;
+    e.target.siteOpener = null;
+    if (from && document.contains(from) && (document.activeElement === document.body || !document.activeElement)) from.focus();
+  });
+
+  // Regions that scroll sideways (a wide table, a flow picture, a code
+  // block) can be reached with Tab and scrolled with the arrow keys
+  // (WCAG 2.1.1); each is named by its caption or the heading before it
+  var labelFor = function (el) {
+    var caption = el.querySelector('caption, figcaption, .flow-title');
+    var heading = caption;
+    for (var n = el; !heading && n && n !== document.body; n = n.parentElement) {
+      for (var p = n.previousElementSibling; p && !heading; p = p.previousElementSibling) {
+        heading = /^H[2-4]$/.test(p.tagName) ? p : p.querySelector && p.querySelector('h2, h3, h4');
+        if (heading && !/^H[2-4]$/.test(heading.tagName)) heading = null;
+      }
+    }
+    if (!heading) return null;
+    if (!heading.id) heading.id = 'scroll-label-' + Math.random().toString(36).slice(2, 8);
+    return heading.id;
+  };
+  var scrollers = function () {
+    document.querySelectorAll('.flow-canvas, .help-table, .table-responsive, main pre').forEach(function (el) {
+      var scrolls = el.scrollWidth > el.clientWidth + 1;
+      if (scrolls && !el.hasAttribute('tabindex')) {
+        el.tabIndex = 0;
+        el.setAttribute('data-scroll-focus', '');
+        var label = labelFor(el);
+        if (label) {
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-labelledby', label);
+        }
+      } else if (!scrolls && el.hasAttribute('data-scroll-focus')) {
+        ['tabindex', 'data-scroll-focus', 'role', 'aria-labelledby'].forEach(function (a) { el.removeAttribute(a); });
+      }
+    });
+  };
+  scrollers();
+  var scrollTimer;
+  window.addEventListener('resize', function () { clearTimeout(scrollTimer); scrollTimer = setTimeout(scrollers, 150); });
+  document.addEventListener('toggle', scrollers, true);
 
   // "/" moves to the page's search box
   document.addEventListener('keydown', function (e) {

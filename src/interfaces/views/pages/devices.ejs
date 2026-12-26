@@ -788,6 +788,12 @@ function saveDevice(form) {
 	if (form && !form.reportValidity()) return;
 	var devID = $('#devID').val();
 	var device = formDevice();
+	// Saved: the page reloads; site.js then says so in a live region and
+	// puts the focus back on the device (WCAG 4.1.3)
+	var saved = function () {
+		try { sessionStorage.setItem('device-saved', device.friendlyName); } catch (e) {}
+		document.location.reload();
+	};
 	var failed = function(jqXHR) {
 		deviceForm.failed(jqXHR.responseText);
 	};
@@ -802,9 +808,7 @@ function saveDevice(form) {
 			data: JSON.stringify(device),
 			dataType: 'json',
 			contentType: "application/json",
-			success: function(data){
-				document.location.reload();
-			}
+			success: saved
 		}).fail(failed);
 	} else {
 		// Modify Existing Device
@@ -816,9 +820,7 @@ function saveDevice(form) {
 			data: JSON.stringify(device),
 			dataType: 'json',
 			contentType: "application/json",
-			success: function(data){
-				document.location.reload();
-			},
+			success: saved,
 		}).fail(failed);
 	}
 }
