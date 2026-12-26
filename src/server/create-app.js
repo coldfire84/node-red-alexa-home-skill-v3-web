@@ -200,6 +200,8 @@ function createApp({ sessionStore, cookieSecret }) {
   // An icon from the site's sprite (services/icons.js), hidden from screen
   // readers: the text next to it names it
   app.locals.icon = icon;
+  // A photo from static/images/photos (services/photos.js)
+  app.locals.photo = require('../services/photos').photo;
   // Configure favicon
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging

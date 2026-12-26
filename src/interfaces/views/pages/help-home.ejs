@@ -4,11 +4,6 @@
   var bySlug = {};
   helpSections.forEach(function (s) { s.articles.forEach(function (a) { bySlug[s.id + '/' + a.slug] = a; }); });
   var badge = function (a) { return a.fallback ? ' <span class="help-en" lang="en" title="' + t('help.englishBadgeLabel') + '">EN</span><span class="visually-hidden"> (' + t('help.englishBadgeLabel') + ')</span>' : ''; };
-  // A decorative photo from static/images/photos
-  var photo = function (name, sizes, eager) {
-    var set = function (ext) { return '/static/images/photos/' + name + '-640.' + ext + ' 640w, /static/images/photos/' + name + '-1200.' + ext + ' 1200w'; };
-    return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + set('webp') + '" sizes="' + sizes + '"><img src="/static/images/photos/' + name + '-1200.jpg" alt=""' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
-  };
   var often = [['troubleshoot/not-responding', 'notResponding'], ['start/connect-alexa', 'linkAlexa'], ['state/report-state', 'reportState'], ['recipes/thermostats', 'thermostat']];
   var start = helpSections.find(function (s) { return s.id === 'start'; });
   var s = locals.setup;
@@ -22,10 +17,10 @@
   };
   // The topics, laid out as on the design: some with a photo
   var topics = [
-    { id: 'troubleshoot', size: 't-8 side', photo: 'blinds', sizes: '(max-width:900px) 100vw, 30vw' },
-    { id: 'devices', size: 't-4', photo: 'hall', sizes: '(max-width:900px) 100vw, 30vw' },
-    { id: 'recipes', size: 't-6', photo: 'kitchen', sizes: '(max-width:900px) 100vw, 45vw' },
-    { id: 'state', size: 't-6', photo: 'radiator', sizes: '(max-width:900px) 100vw, 45vw' },
+    { id: 'troubleshoot', size: 't-8 side', photo: 'blinds', sizes: '(max-width:900px) calc(100vw - 40px), 400px' },
+    { id: 'devices', size: 't-4', photo: 'hall', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 30vw, 410px' },
+    { id: 'recipes', size: 't-6', photo: 'kitchen', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 46vw, 620px' },
+    { id: 'state', size: 't-6', photo: 'radiator', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 46vw, 620px' },
     { id: 'reference', size: 't-4' },
     { id: 'account', size: 't-4' },
     { id: 'guides', size: 't-4' }
@@ -39,7 +34,7 @@
       <%- include('../fragments/help-search-box', { searchId: 'help-q-home', large: true }) %>
       <div class="popular"><span><%= t('help.home.often') %></span><% often.forEach(function (o) { var a = bySlug[o[0]]; if (!a) return; %><a href="<%= a.url %>"><%= t('help.home.oftenLinks.' + o[1]) %></a><% }) %></div>
     </section>
-    <div class="help-photo"><%- photo('bedside-lamp', '(max-width:900px) 100vw, 40vw', true) %></div>
+    <div class="help-photo"><%- photo('bedside-lamp', { sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 40vw, 540px', eager: true }) %></div>
   </div>
 
   <% if (s) { %>
@@ -67,7 +62,7 @@
   <div class="topics">
     <% topics.forEach(function (tp) { var sec = helpSections.find(function (x) { return x.id === tp.id; }); if (!sec || !sec.articles.length) return; %>
     <section class="topic <%= tp.size %>" aria-labelledby="t-<%= tp.id %>">
-      <% if (tp.photo) { %><div class="topic-photo"><%- photo(tp.photo, tp.sizes) %></div><% } %>
+      <% if (tp.photo) { %><div class="topic-photo"><%- photo(tp.photo, { sizes: tp.sizes }) %></div><% } %>
       <div class="topic-body">
         <h2 id="t-<%= tp.id %>"><a href="/help/<%= sec.id %>"><%= t('help.sections.' + sec.id + '.title') %></a></h2>
         <p class="sum"><%= t('help.sections.' + sec.id + '.summary') %></p>

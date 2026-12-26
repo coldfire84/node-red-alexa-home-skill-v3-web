@@ -2,7 +2,7 @@
   "about": "Photos on this site, downloaded from Unsplash and served from static/images/photos. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image.",
   "images": [
     {
-      "file": "src/interfaces/static/images/photos/hero-*",
+      "file": "src/interfaces/static/images/photos/hero-v2-*",
       "key": "hero",
       "use": "Home page, main picture",
       "description": "Modern living space with large window overlooking nature",
@@ -13,7 +13,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/blinds-*",
+      "file": "src/interfaces/static/images/photos/blinds-v2-*",
       "key": "blinds",
       "use": "Home page and help",
       "description": "White bedding with striped window shadows",
@@ -24,7 +24,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/kitchen-*",
+      "file": "src/interfaces/static/images/photos/kitchen-v2-*",
       "key": "kitchen",
       "use": "Home page and help",
       "description": "Kitchen island with wooden stools",
@@ -35,7 +35,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/evening-*",
+      "file": "src/interfaces/static/images/photos/evening-v2-*",
       "key": "evening",
       "use": "Home page",
       "description": "Modern living room with sectional sofa",
@@ -46,7 +46,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/heating-*",
+      "file": "src/interfaces/static/images/photos/heating-v2-*",
       "key": "heating",
       "use": "Home page",
       "description": "White radiator with window and lamp",
@@ -57,7 +57,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/door-*",
+      "file": "src/interfaces/static/images/photos/door-v2-*",
       "key": "door",
       "use": "Home page",
       "description": "A cozy entryway with wooden stairs and a glass door",
@@ -68,7 +68,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/bedside-lamp-*",
+      "file": "src/interfaces/static/images/photos/bedside-lamp-v2-*",
       "key": "bedside-lamp",
       "use": "Home page and help",
       "description": "Table lamp on a white wooden nightstand beside a bed",
@@ -79,7 +79,7 @@
       "downloaded": "2026-12-26"
     },
     {
-      "file": "src/interfaces/static/images/photos/radiator-*",
+      "file": "src/interfaces/static/images/photos/radiator-v2-*",
       "key": "radiator",
       "use": "Help",
       "description": "White radiator against a pale green wall with shadows",
@@ -90,7 +90,7 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/hall-*",
+      "file": "src/interfaces/static/images/photos/hall-v2-*",
       "key": "hall",
       "use": "Home page and help",
       "description": "A hallway leading to a living room and dining room",

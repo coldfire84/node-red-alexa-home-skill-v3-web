@@ -86,9 +86,26 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
     // Every photo file belongs to a credited photo
     for (const f of photos) assert.ok(list.some((c) => f.startsWith(c.key + '-')), f + ' is credited');
-    const landing = await html(request(app), '/');
-    for (const m of landing.text.matchAll(/(?:src|srcset)="(\/static\/images\/photos\/[^" ]+)/g)) {
-      assert.ok(fs.existsSync(path.join(SRC, 'interfaces', m[1])), m[1]);
+    for (const url of ['/', '/help']) {
+      const page = await html(request(app), url);
+      // Every address in src and srcset (each candidate), served from static
+      for (const m of page.text.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
+        for (const candidate of m[1].split(',')) {
+          const file = candidate.trim().split(' ')[0];
+          if (!file.startsWith('/static/images/photos/')) continue;
+          assert.ok(fs.existsSync(path.join(SRC, 'interfaces', file)), url + ' ' + file);
+        }
+      }
+      // Each photo: an 800 px width, a size for its aspect ratio, and lazy
+      // loading unless it is the page's main picture
+      const imgs = [...page.text.matchAll(/<picture>[\s\S]*?<img ([^>]+)>/g)].map((m) => m[1]);
+      assert.ok(imgs.length > 0, url + ' photos');
+      for (const img of imgs) {
+        assert.match(img, /-800\.jpg 800w/, url + ' 800 px fallback');
+        assert.match(img, / width="\d+" height="\d+"/, url + ' width and height');
+        assert.match(img, /fetchpriority="high"|loading="lazy"/, url + ' loading');
+      }
+      assert.equal(imgs.filter((i) => i.includes('fetchpriority="high"')).length, 1, url + ' one main picture');
     }
   });
 

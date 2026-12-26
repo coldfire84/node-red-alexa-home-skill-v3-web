@@ -69,7 +69,7 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test('fonts and photos may be kept: fonts 30 days, photos 7', async () => {
     const kept = [
       ['/static/fonts/funnel-sans-latin.woff2', 'public, max-age=2592000'],
-      ['/static/images/photos/hero-1280.jpg', 'public, max-age=604800'],
+      ['/static/images/photos/hero-v2-1280.jpg', 'public, max-age=604800'],
     ];
     for (const [url, cacheControl] of kept) {
       const res = await request(app).get(url).set('Accept-Language', 'de');

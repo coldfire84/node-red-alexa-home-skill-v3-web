@@ -4,13 +4,6 @@
   // Escaped text with Node-RED kept on one line
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
   var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
-  // A photo from static/images/photos in AVIF and WebP, with a JPEG fallback
-  var photo = function (name, widths, sizes, alt, eager) {
-    var set = function (ext) { return widths.map(function (w) { return '/static/images/photos/' + name + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
-    var jpg = widths.indexOf(1200) >= 0 ? 1200 : (widths.indexOf(1280) >= 0 ? 1280 : widths[widths.length - 1]);
-    return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + set('webp') + '" sizes="' + sizes + '">' +
-      '<img src="/static/images/photos/' + name + '-' + jpg + '.jpg" alt="' + keep(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
-  };
   var n = {
     lamp: t('landing.names.uplighter'), cabinet: t('landing.names.cabinetLights'), blinds: t('landing.names.blinds'),
     heating: t('landing.names.heating'), door: t('landing.names.frontDoor'), bedroom: t('landing.names.bedroomLight')
@@ -30,7 +23,8 @@
 <main id="main" class="landing">
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-photo">
-      <%- photo('hero', [640, 1280, 1920, 2560], '100vw', t('landing.photos.hero'), true) %>
+      <%# On phones the hero is cropped (cover), drawn wider than the screen; 100vw keeps the phone on the 1280 file, already twice the screen width -%>
+      <%- photo('hero', { sizes: '100vw', alt: t('landing.photos.hero'), eager: true }) %>
       <div class="hero-cards" role="group" aria-label="<%= t('landing.hero.example') %>">
         <div class="say-card land" data-delay="250">
           <span class="say-dot"><%- icon('microphone') %></span>
@@ -71,7 +65,7 @@
       <div class="rail" tabindex="0" role="region" aria-label="<%= t('landing.day.rail') %>">
         <% moments.forEach(function (m) { %>
         <figure class="moment" id="<%= m.id %>">
-          <div class="moment-photo"><%- photo(m.photo, [640, 1200], '(max-width:900px) 82vw, 404px', m.alt) %><span class="time num"><%- icon('clock', 'ic-sm') %><%= m.time %></span></div>
+          <div class="moment-photo"><%- photo(m.photo, { sizes: '(max-width:900px) 78vw, 300px', alt: m.alt }) %><span class="time num"><%- icon('clock', 'ic-sm') %><%= m.time %></span></div>
           <figcaption><q><%= m.say %></q><p class="who"><%= m.who %></p><p class="does"><%= m.does %></p></figcaption>
         </figure>
         <% }) %>
@@ -130,7 +124,8 @@
         <p><%- keep(t('landing.types.text')) %></p>
       </div>
       <div class="works">
-        <div class="works-photo"><%- photo('bedside-lamp', [640, 1200], '(max-width:900px) 100vw, 420px', t('landing.photos.bedsideLamp')) %></div>
+        <div class="works-photo"><%# Wide screens: 420 px wide, but as tall as the text beside it, so drawn about 670 px wide (cover) -%>
+        <%- photo('bedside-lamp', { sizes: '(max-width:900px) calc(100vw - 40px), 670px', alt: t('landing.photos.bedsideLamp') }) %></div>
         <div class="works-list">
           <% types.forEach(function (ty) { %>
           <div class="type-row"><span class="ico"><%- icon(ty[0]) %></span><div><b><%= t('landing.types.' + ty[1] + '.name') %></b><small><%= t('landing.types.' + ty[1] + '.text') %></small></div><% if (ty[2]) { %><span class="who"><%= t('devices.alexaOnly') %></span><% } %></div>
@@ -182,7 +177,7 @@
             <a class="btn-pill btn-quiet" href="/help/start"><%= t('landing.close.start') %></a>
           </div>
         </div>
-        <div class="close-photo"><%- photo('hall', [640, 1200], '(max-width:900px) 100vw, 640px', t('landing.photos.hall')) %></div>
+        <div class="close-photo"><%- photo('hall', { sizes: '(max-width:900px) calc(100vw - 56px), (max-width:1360px) 48vw, 660px', alt: t('landing.photos.hall') }) %></div>
       </div>
     </div>
   </section>
