@@ -49,7 +49,8 @@
     "terms": "Warunki korzystania z usługi",
     "source": "Kod źródłowy na GitHubie",
     "credits": "Autorzy zdjęć",
-    "runBy": "{{brand}} prowadzi CB-NET. Usługa nie jest tworzona ani popierana przez Amazon, Google ani OpenJS Foundation. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania."
+    "runBy": "{{brand}} prowadzi CB-NET. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Alexa jest znakiem towarowym Amazon, Google Home – Google, a Node-RED – OpenJS Foundation. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania.",
+    "runByLinking": "{{brand}} prowadzi CB-NET. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania."
   },
   "common": {
     "close": "Zamknij"

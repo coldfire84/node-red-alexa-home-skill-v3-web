@@ -488,7 +488,8 @@
   },
   "footer": {
     "credits": "Créditos das fotografias",
-    "runBy": "O {{brand}} é gerido pela CB-NET. Não é feito nem aprovado pela Amazon, pelo Google nem pela OpenJS Foundation. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização."
+    "runBy": "O {{brand}} é gerido pela CB-NET. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Alexa é uma marca da Amazon, Google Home da Google e Node-RED da OpenJS Foundation. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização.",
+    "runByLinking": "O {{brand}} é gerido pela CB-NET. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização."
   },
   "landing": {
     "heading": "Utilize a Alexa e o Google Home com os seus próprios fluxos do Node-RED",

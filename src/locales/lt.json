@@ -49,7 +49,8 @@
     "terms": "Paslaugų teikimo sąlygos",
     "source": "Šaltinio kodas GitHub",
     "credits": "Nuotraukų autoriai",
-    "runBy": "{{brand}} valdo CB-NET. Jos nesukūrė ir nepatvirtino Amazon, Google ar OpenJS Foundation. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
+    "runBy": "{{brand}} valdo CB-NET. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Alexa yra Amazon, Google Home – Google, o Node-RED – OpenJS Foundation prekių ženklas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis.",
+    "runByLinking": "{{brand}} valdo CB-NET. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
   },
   "common": {
     "close": "Uždaryti"

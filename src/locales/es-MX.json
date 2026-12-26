@@ -164,7 +164,8 @@
     "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
   },
   "footer": {
-    "runBy": "{{brand}} lo administra CB-NET. No lo crearon ni lo respaldan Amazon, Google ni la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
+    "runBy": "{{brand}} lo administra CB-NET. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Alexa es una marca de Amazon, Google Home de Google y Node-RED de la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso.",
+    "runByLinking": "{{brand}} lo administra CB-NET. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
   },
   "landing": {
     "names": {

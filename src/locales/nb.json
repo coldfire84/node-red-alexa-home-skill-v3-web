@@ -49,7 +49,8 @@
     "terms": "Vilkår for bruk",
     "source": "Kildekode på GitHub",
     "credits": "Fotokreditering",
-    "runBy": "{{brand}} drives av CB-NET. Tjenesten er verken laget eller godkjent av Amazon, Google eller OpenJS Foundation. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
+    "runBy": "{{brand}} drives av CB-NET. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Alexa er et varemerke som tilhører Amazon, Google Home tilhører Google og Node-RED tilhører OpenJS Foundation. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den.",
+    "runByLinking": "{{brand}} drives av CB-NET. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
   },
   "common": {
     "close": "Lukk"

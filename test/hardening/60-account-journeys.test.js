@@ -359,7 +359,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       );
       assert.deepEqual(posts.sort(), ['/new-user', '/verify-resend']);
       assert.match(script, /heading\.focus\(\)/, 'focus moves to the heading');
-      assert.match(script, /createElement\('h1'\)/, 'the heading becomes the h1 when shown');
+      assert.match(
+        script,
+        /createElement\('h1'\)/,
+        'the heading becomes the h1 when shown'
+      );
     }
   );
 
@@ -375,6 +379,36 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(res.status, 202);
       assert.match(res.headers['content-type'], /^text\/plain/);
       assert.ok(res.text.includes(user.email));
+    }
+  );
+
+  await t.test(
+    'footer: names the trademarks, except while linking (Google is named alone there)',
+    async () => {
+      const home = await request(app).get('/').set('Accept-Language', 'en');
+      assert.match(
+        home.text,
+        /It is an independent service, not made or endorsed by Amazon, Google or the Node-RED project\. Alexa is a trademark of Amazon, Google Home of Google, and Node-RED of the OpenJS Foundation\./
+      );
+      const application = await fixtures.createApplication(
+        'oauth-redirect.googleusercontent.com'
+      );
+      const linking = await request(app)
+        .get('/auth/start')
+        .query({
+          client_id: application.oauth_id,
+          response_type: 'code',
+          scope: 'access_devices',
+          state: 's4',
+          redirect_uri: 'https://oauth-redirect.googleusercontent.com/r/test',
+        })
+        .set('Accept-Language', 'en');
+      assert.equal(linking.status, 200);
+      assert.match(
+        linking.text,
+        /It is an independent service, not made or endorsed by Amazon, Google or the Node-RED project\./
+      );
+      assert.doesNotMatch(linking.text, /trademark|Google Home|OpenJS/);
     }
   );
 };

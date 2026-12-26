@@ -49,7 +49,8 @@
     "terms": "利用規約",
     "source": "GitHub のソースコード",
     "credits": "写真のクレジット",
-    "runBy": "{{brand}} は CB-NET が運営しています。Amazon、Google、OpenJS Foundation が作成または推奨しているものではありません。このサービスはご自身の責任でご利用ください。制作者は、その利用によって生じたいかなる損失や損害についても責任を負いません。"
+    "runBy": "{{brand}} は CB-NET が運営する独立したサービスで、Amazon、Google、Node-RED プロジェクトが作成または推奨しているものではありません。Alexa は Amazon の、Google Home は Google の、Node-RED は OpenJS Foundation の商標です。このサービスはご自身の責任でご利用ください。制作者は、その利用によって生じたいかなる損失や損害についても責任を負いません。",
+    "runByLinking": "{{brand}} は CB-NET が運営する独立したサービスで、Amazon、Google、Node-RED プロジェクトが作成または推奨しているものではありません。このサービスはご自身の責任でご利用ください。制作者は、その利用によって生じたいかなる損失や損害についても責任を負いません。"
   },
   "common": {
     "close": "閉じる"

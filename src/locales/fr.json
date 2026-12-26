@@ -49,7 +49,8 @@
     "terms": "Conditions d'utilisation",
     "source": "Code source sur GitHub",
     "credits": "Crédits photo",
-    "runBy": "{{brand}} est géré par CB-NET. Il n'est ni conçu ni approuvé par Amazon, Google ou l'OpenJS Foundation. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation."
+    "runBy": "{{brand}} est géré par CB-NET. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Alexa est une marque d'Amazon, Google Home de Google et Node-RED de l'OpenJS Foundation. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation.",
+    "runByLinking": "{{brand}} est géré par CB-NET. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation."
   },
   "common": {
     "close": "Fermer"

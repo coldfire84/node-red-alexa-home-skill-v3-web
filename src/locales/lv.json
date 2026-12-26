@@ -49,7 +49,8 @@
     "terms": "Pakalpojuma noteikumi",
     "source": "Pirmkods GitHub",
     "credits": "Fotoattēlu autori",
-    "runBy": "{{brand}} uztur CB-NET. To nav izveidojis vai apstiprinājis Amazon, Google vai OpenJS Foundation. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
+    "runBy": "{{brand}} uztur CB-NET. Tas ir neatkarīgs pakalpojums, ko nav izveidojis vai apstiprinājis Amazon, Google vai Node-RED projekts. Alexa ir Amazon, Google Home – Google un Node-RED – OpenJS Foundation preču zīme. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ.",
+    "runByLinking": "{{brand}} uztur CB-NET. Tas ir neatkarīgs pakalpojums, ko nav izveidojis vai apstiprinājis Amazon, Google vai Node-RED projekts. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
   },
   "common": {
     "close": "Aizvērt"

@@ -28,7 +28,9 @@
         <button type="submit" class="btn-pill btn-quiet btn-sm"><%= t('language.apply') %></button>
       </form>
       <% } %>
-      <p class="fine"><%= t('footer.runBy', { brand: locals.brand || '' }) %></p>
+      <%# While linking, the line without the trademark sentence: Google's
+          linking page must name Google only (not Google Home) -%>
+      <p class="fine"><%= t(locals.linking ? 'footer.runByLinking' : 'footer.runBy', { brand: locals.brand || '' }) %></p>
     </div>
   </footer>
   <% } %>
