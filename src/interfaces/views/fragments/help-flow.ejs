@@ -22,7 +22,7 @@
   <p class="flow-note"><%= t('help.flow.noDevice') %></p>
   <% } %>
   <details class="json"><summary><%- icon('caret-right', 'ic-sm') %><%= t('help.flow.json') %></summary>
-    <pre class="help-flow-json" tabindex="0" aria-label="<%= t('help.flow.json') %>"><code id="flow-json-<%= flow.id %>" translate="no"><%= flow.json %></code></pre>
+    <pre class="help-flow-json" tabindex="0" aria-label="<%= t('help.flow.json') %>"><code id="flow-json-<%= flow.id %>" translate="no"><%- flow.jsonHtml %></code></pre>
   </details>
   <script type="application/json" data-flow-template><%- safeJson(JSON.parse(flow.template)) %></script>
 </figure>

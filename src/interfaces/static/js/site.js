@@ -78,7 +78,7 @@
   if (sheet) {
     var extra = json.querySelector('.changed');
     var alexaExtra = extra.innerHTML;
-    var googleExtra = '<span class="k">"params"</span>: <span class="d">{</span> <span class="k">"brightness"</span>: <span class="n">80</span> <span class="d">}</span>';
+    var googleExtra = '<span class="hljs-attr">"params"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">"brightness"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span> <span class="hljs-punctuation">}</span>';
     var heard = document.getElementById('heard');
     sheet.querySelectorAll('[data-heard]').forEach(function (b) {
       b.addEventListener('click', function () {

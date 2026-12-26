@@ -65,6 +65,24 @@
     wireCopy(button, function () { return code.textContent; });
   });
 
+  // The flow's JSON is highlighted on the server. Another device changes
+  // only string values, so the new values go into the existing string
+  // spans in order and the highlighting stays; if the shape differs, the
+  // plain JSON replaces it. Either way the text is exactly the new JSON.
+  var STRING = /"(?:[^"\\]|\\.)*"(\s*:)?/g;
+  function setJson(code, text) {
+    var spans = code.querySelectorAll('.hljs-string');
+    var values = [];
+    var m;
+    STRING.lastIndex = 0;
+    while ((m = STRING.exec(text))) if (!m[1]) values.push(m[0]);
+    if (spans.length === values.length) {
+      for (var i = 0; i < spans.length; i++) spans[i].textContent = values[i];
+      if (code.textContent === text) return;
+    }
+    code.textContent = text;
+  }
+
   // Flows: choosing one of your devices sets it in the copied flow
   document.querySelectorAll('[data-flow-card]').forEach(function (card) {
     var select = card.querySelector('[data-flow-device]');
@@ -101,7 +119,7 @@
         return copy;
       });
       if (topic) document.querySelectorAll('[data-you="topic"]').forEach(function (el) { el.textContent = topic; });
-      code.textContent = JSON.stringify(out, null, 2);
+      setJson(code, JSON.stringify(out, null, 2));
       card.querySelectorAll('[data-fp-alexa]').forEach(function (text) {
         text.textContent = text.getAttribute('data-fp-alexa') === 'state' ? name + ' (state)' : name;
       });

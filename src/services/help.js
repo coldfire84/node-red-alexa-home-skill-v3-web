@@ -13,7 +13,9 @@
 //   revision it was made from).
 // - Markdown is rendered by markdown-it with raw HTML turned off, then the
 //   result is sanitised with an allow-list (sanitize-html), although the
-//   content comes from this repository. A few fenced blocks have meanings
+//   content comes from this repository. Code blocks in JavaScript, JSON,
+//   shell or YAML are highlighted on the server (code-highlight.js) with
+//   class names only. A few fenced blocks have meanings
 //   of their own: note, tip, warning and check (callouts), diagram, say
 //   (phrases to say), and flow <id> (a Node-RED flow from flows/<id>.json,
 //   drawn and offered for copying when the page is shown).
@@ -29,6 +31,7 @@ const path = require('path');
 const MarkdownIt = require('markdown-it');
 const sanitizeHtml = require('sanitize-html');
 const { icon } = require('./icons');
+const { highlight } = require('./code-highlight');
 const i18n = require('./i18n');
 
 const CONTENT_DIR = path.join(__dirname, '..', 'content', 'help');
@@ -111,7 +114,9 @@ function slugify(text) {
 const HEADING_ID = /\s*\{#([A-Za-z][A-Za-z0-9-]*)\}\s*$/;
 
 function markdown() {
-  const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
+  // Code blocks in a language code-highlight.js knows get highlighting
+  // spans (escaped by highlight.js); others are escaped by markdown-it
+  const md = new MarkdownIt({ html: false, linkify: false, typographer: false, highlight: (code, lang) => highlight(code, lang) });
   // Heading ids, and the headings for "On this page"
   md.core.ruler.push('heading_ids', (state) => {
     const used = new Set();
@@ -213,7 +218,9 @@ const SANITIZE = {
   allowedStyles: { th: { 'text-align': [/^(left|right|center)$/] }, td: { 'text-align': [/^(left|right|center)$/] } },
   allowedClasses: {
     div: ['help-callout', 'help-callout-note', 'help-callout-tip', 'help-callout-warning', 'help-callout-check', 'help-callout-body', 'help-flow'],
-    span: ['help-icon'],
+    // help-icon, and highlight.js's token classes (hljs-string, and a
+    // second class such as function_ on some)
+    span: ['help-icon', /^hljs-[a-z_]+$/, /^[a-z]+_$/],
     ol: ['help-diagram'],
     ul: ['help-say'],
     p: ['help-callout-label'],
@@ -444,6 +451,9 @@ module.exports = {
   SECTION_IDS,
   SANITIZE,
   ICONS,
+  // For tests: the Markdown renderer and the sanitiser articles go through
+  markdown,
+  sanitize,
   load,
   chain,
   article,

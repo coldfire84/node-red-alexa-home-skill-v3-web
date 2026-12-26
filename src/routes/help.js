@@ -10,6 +10,7 @@ const express = require('express');
 const router = express.Router();
 const help = require('../services/help');
 const { picture, describe } = require('../services/flow-picture');
+const { highlight } = require('../services/code-highlight');
 const helpSearch = require('../interfaces/static/js/help-search');
 const Devices = require('../models/devices');
 const { problems } = require('../services/device-rules');
@@ -87,12 +88,15 @@ function flowView(id, devices, t, preferred) {
   if (!flow) return undefined;
   const choices = flow.personal ? matching(devices, flow.match) : [];
   const selected = (preferred && choices.find((d) => d === preferred)) || choices[0];
+  const json = JSON.stringify(withDevice(flow.nodes, selected, flow.topic), null, 2);
   return {
     id,
     name: flow.name,
     file: id + '.json',
     picture: picture(withDevice(flow.nodes, selected, flow.topic), { id, title: t('help.flow.pictureTitle', { name: flow.name }) }),
-    json: JSON.stringify(withDevice(flow.nodes, selected, flow.topic), null, 2),
+    json,
+    // The same JSON, escaped, with highlighting spans
+    jsonHtml: highlight(json, 'json'),
     example: flow.topic || '',
     topic: flow.topic ? topicFor(selected, flow.topic) : '',
     template: JSON.stringify(flow.nodes),

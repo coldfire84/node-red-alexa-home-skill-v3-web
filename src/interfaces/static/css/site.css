@@ -195,7 +195,6 @@ p{margin:0}
 .code-sheet .seg [aria-pressed=true]{background:#F3F2EF;color:#18191B}
 .code-sheet .heard{font-size:14px;color:#B9B8B3}
 .code-sheet pre{margin:0;font:400 15px/1.7 var(--f-mono);color:#E9E8E4;white-space:pre;overflow-x:auto}
-.code-sheet .k{color:#A9B4FF}.code-sheet .s{color:#F2C9A8}.code-sheet .n{color:#B8E3C6}.code-sheet .d{color:#8D8C88}
 .code-sheet .changed{display:inline-block;background:rgba(169,180,255,.14);border-radius:6px;padding:4px 8px;margin:-4px -8px;line-height:1.5}
 
 .close{margin-top:var(--s-10);padding:0 16px}
@@ -1202,3 +1201,26 @@ p,li,figcaption{text-wrap:pretty}
 .resend-figure dd{margin:2px 0 0;font:600 22px/1.2 var(--f-text);color:var(--ink)}
 .resend-section .progress{--bs-progress-height:10px;--bs-progress-bg:var(--well);--bs-progress-bar-bg:var(--ink);--bs-progress-border-radius:999px}
 .resend-actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+
+/* =====================================================================
+   Code highlighting and less monospace on the landing page.
+   Code is highlighted on the server (services/code-highlight.js) with
+   highlight.js class names only; these are the site's own token colours,
+   four and a muted one, from the palette. Every token is at least 4.5:1
+   against its code background in both themes. Light surfaces use the
+   light set; the dark theme and the always-dark code panels (article
+   code blocks, the landing message) use the dark set.
+   Monospace is for real code only: times and labels use Funnel Sans with
+   tabular numerals.
+   ===================================================================== */
+:root{--code-key:#3436C4;--code-string:#A6461F;--code-number:#1D7A4A;--code-muted:#626469}
+[data-bs-theme=dark],.prose pre:not(.help-flow-json),.code-sheet{--code-key:#ABADFF;--code-string:#F2A781;--code-number:#5CC995;--code-muted:#9C9B97}
+.hljs-keyword,.hljs-built_in,.hljs-attr,.hljs-selector-tag,.hljs-type{color:var(--code-key)}
+.hljs-string,.hljs-regexp,.hljs-symbol,.hljs-template-tag{color:var(--code-string)}
+.hljs-number,.hljs-literal,.hljs-literal .hljs-keyword{color:var(--code-number)}
+.hljs-comment,.hljs-punctuation,.hljs-bullet,.hljs-meta{color:var(--code-muted)}
+.hljs-comment{font-style:italic}
+#msgjson code{font:inherit;color:inherit}
+.day-controls .seg .t{font-family:var(--f-text);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.time{font-family:var(--f-text);font-variant-numeric:tabular-nums}
+.bridge-item .via{font-family:var(--f-text);font-size:14px}

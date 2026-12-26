@@ -155,13 +155,13 @@
             <div class="seg" role="group" aria-label="<%= t('landing.same.heardBy') %>"><button type="button" data-heard="alexa" aria-pressed="true">Alexa</button><button type="button" data-heard="google" aria-pressed="false">Google</button></div>
             <span class="heard" aria-live="polite" id="heard">“<%= t('landing.same.alexa', { name: n.bedroom }) %>”</span>
           </div>
-<pre id="msgjson" translate="no"><span class="d">{</span>
-  <span class="k">"name"</span>: <span class="s">"<%= n.bedroom %>"</span>,
-  <span class="k">"command"</span>: <span class="s">"SetBrightness"</span>,
-  <span class="k">"payload"</span>: <span class="n">80</span>,
-  <span class="k">"acknowledge"</span>: <span class="n">true</span>,
-  <span class="changed"><span class="k">"extraInfo"</span>: <span class="d">{}</span></span>
-<span class="d">}</span></pre>
+<pre id="msgjson" translate="no"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"<%= n.bedroom %>"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"command"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"SetBrightness"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"payload"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"acknowledge"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal">true</span><span class="hljs-punctuation">,</span>
+  <span class="changed"><span class="hljs-attr">"extraInfo"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{}</span></span>
+<span class="hljs-punctuation">}</span></code></pre>
         </div>
       </div>
     </div>
