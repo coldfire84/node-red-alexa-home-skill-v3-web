@@ -402,20 +402,15 @@ function approximatePercentile(latency, p, deadlineMs = 2000) {
 const SEPARATOR = '|';
 
 /**
- * Latency buckets that end by a platform's deadline: answers that came in
- * time. A bucket that straddles the deadline (only with a deadline set
- * between bucket limits) is left out, so the figure never counts a late
- * answer.
- */
-const inTimeFields = (deadlineMs) => BUCKET_BOUNDS.filter((b) => b[2] <= deadlineMs).map((b) => b[0]);
-
-/**
  * Command totals of one day: all, acknowledged, problems, and the latency
- * buckets of the answers that came before each platform stopped waiting.
+ * bucket counts of each platform (keys "<platform>.<bucket>"), from which
+ * healthOf takes the answers that came in time.
  */
 function dayTotals(doc) {
   const totals = { commands: 0, acknowledged: 0, problems: 0, latency: {} };
-  for (const field of usageModule.LATENCY_FIELDS) totals.latency[field] = 0;
+  for (const platform of usageModule.PLATFORMS) {
+    for (const field of usageModule.LATENCY_FIELDS) totals.latency[platform + '.' + field] = 0;
+  }
   if (!doc) return totals;
   for (const platform of usageModule.PLATFORMS) {
     const names = read(doc, 'commands.' + platform) || {};
@@ -427,8 +422,8 @@ function dayTotals(doc) {
       }
     }
     const latency = read(doc, 'latency.' + platform) || {};
-    for (const field of inTimeFields(usageModule.DEADLINE_MS[platform])) {
-      totals.latency[field] += Number(latency[field]) || 0;
+    for (const field of usageModule.LATENCY_FIELDS) {
+      totals.latency[platform + '.' + field] += Number(latency[field]) || 0;
     }
   }
   return totals;
@@ -439,20 +434,57 @@ function addTotals(target, source) {
   target.acknowledged += source.acknowledged;
   target.problems += source.problems;
   for (const field of Object.keys(source.latency)) {
-    target.latency[field] += source.latency[field];
+    target.latency[field] = (target.latency[field] || 0) + source.latency[field];
   }
   return target;
+}
+
+/**
+ * Approximate percentile of the answers that came in time, across the
+ * platforms, from per-platform bucket counts ("<platform>.<bucket>").
+ * A bucket is in time when it starts before the platform's deadline. One
+ * that ends after it (a deadline set between bucket limits, such as Alexa
+ * at 1.2 s) holds answers up to the deadline only, so a rank that falls in
+ * it reads as the deadline itself: never below what was measured, never
+ * past what was in time. Elsewhere it is linear within the bucket, as
+ * approximatePercentile. { ms }, or null with no answer in time.
+ */
+function inTimePercentile(latency, p, deadlines) {
+  const parts = [];
+  for (const platform of usageModule.PLATFORMS) {
+    const deadline = deadlines[platform];
+    for (const [field, low, high] of BUCKET_BOUNDS) {
+      if (high === Infinity || low >= deadline) continue;
+      const n = Number(latency[platform + '.' + field]) || 0;
+      if (n > 0) parts.push({ low, high: Math.min(high, deadline), capped: high > deadline, n });
+    }
+  }
+  const total = parts.reduce((s, x) => s + x.n, 0);
+  if (!total) return null;
+  parts.sort((x, y) => x.low - y.low || x.high - y.high);
+  const rank = (p / 100) * total;
+  let below = 0;
+  for (const part of parts) {
+    if (below + part.n >= rank) {
+      if (part.capped) return { ms: part.high };
+      return { ms: Math.round(part.low + ((rank - below) / part.n) * (part.high - part.low)) };
+    }
+    below += part.n;
+  }
+  const last = parts[parts.length - 1];
+  return { ms: last.high };
 }
 
 /**
  * The health figures of a run of days: the share acknowledged, the share
  * with no answer or an error, and the approximate p95 time to answer,
  * across both platforms. The p95 covers only answers that came before the
- * platform stopped waiting (Alexa 1.5 s, Google 2 s); late answers and no
- * answers count in the problem share instead. Shares are null with no
- * commands; the p95 is null with no answer in time.
+ * platform stopped waiting (DEADLINE_MS: Alexa 1.5 s, Google 2 s by
+ * default); late answers and no answers count in the problem share
+ * instead. Shares are null with no commands; the p95 is null with no
+ * answer in time. deadlines: for tests, as DEADLINE_MS.
  */
-function healthOf(totals) {
+function healthOf(totals, deadlines = usageModule.DEADLINE_MS) {
   const { commands, acknowledged, problems, latency } = totals;
   return {
     commands,
@@ -460,7 +492,7 @@ function healthOf(totals) {
     problems,
     acknowledgedShare: commands ? acknowledged / commands : null,
     problemShare: commands ? problems / commands : null,
-    p95: approximatePercentile(latency, 95, usageModule.DEADLINE_MS.google),
+    p95: inTimePercentile(latency, 95, deadlines),
   };
 }
 
@@ -664,4 +696,5 @@ module.exports = Object.assign(defaultStats, {
   approximatePercentile,
   dayTotals,
   healthOf,
+  inTimePercentile,
 });

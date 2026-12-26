@@ -123,6 +123,20 @@ module.exports = async (t, { SRC }) => {
     assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(google)).p95, { ms: 1750 });
     // Nothing answered in time: no p95
     assert.equal(adminStats.healthOf(adminStats.dayTotals({ latency: { alexa: { timeout: 5, over2000: 2 } } })).p95, null);
+    // A deadline set between bucket limits: Alexa at 1.2 s, ten answers at
+    // 1.1 s, all in the 1 to 1.5 s bucket. The bucket counts as in time and
+    // a rank inside it reads as the deadline, never blank or below it
+    const straddle = { commands: { alexa: { TurnOn: { success: 10 } } }, latency: { alexa: { lt1500: 10 } } };
+    const at1200 = { alexa: 1200, google: 2000 };
+    assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(straddle), at1200).p95, { ms: 1200 });
+    // With the default deadlines the same bucket is wholly in time
+    assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(straddle), { alexa: 1500, google: 2000 }).p95, { ms: 1475 });
+    // A rank below the straddling bucket is read as usual
+    const mixed = { latency: { alexa: { lt250: 96, lt1500: 4 } } };
+    assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(mixed), at1200).p95, { ms: 247 });
+    // An answer past the 1.2 s deadline (1.5 to 2 s bucket) is not in it
+    const late = { latency: { alexa: { lt250: 90, lt2000: 10 } } };
+    assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(late), at1200).p95, { ms: 238 });
     const tile = health.tiles(statsWith({ current: figures(100, 90, 10, h.p95), previous: figures(0, 0, 0, null), nodeRed: online }))[2];
     assert.equal(tile.value, 'about 238 ms');
     assert.match(tile.sub, /^Answered in time only/);
@@ -141,6 +155,12 @@ module.exports = async (t, { SRC }) => {
     counter.handle('state/s1/1', Buffer.from('{}'), {});
     assert.equal(counter.summary().activeAccounts24h, 1);
     assert.equal(counter.summary().answeredAccounts24h, 0);
+    // One state-only account with no presence: it is in the active count and
+    // in "without presence" (counted from those), not in answered commands
+    assert.deepEqual(
+      [counter.summary().activeAccounts24h, counter.summary().withoutPresence24h, counter.summary().answeredAccounts24h],
+      [1, 1, 0]
+    );
     counter.handle('response/s2/1', Buffer.from('{}'), {});
     assert.equal(counter.summary().answeredAccounts24h, 1);
   });

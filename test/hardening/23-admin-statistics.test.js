@@ -358,6 +358,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
     assert.doesNotMatch(body, /<style|style="|<script/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
+    // "Without presence" sits under the count it is taken from (accounts that
+    // answered or reported state), not under answered commands
+    assert.match(
+      res.text,
+      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, without presence[^<]*<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
+    );
     assert.match(res.text, /<caption>Active accounts/);
     assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
     assert.match(res.text, /All days and months are UTC/);
