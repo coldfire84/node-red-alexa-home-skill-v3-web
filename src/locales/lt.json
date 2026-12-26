@@ -847,27 +847,16 @@
     "resultsFound_other": "Rasta {{count}} straipsnių"
   },
   "landing": {
-    "heading": "Naudokite Alexa ir Google Home su savo Node-RED srautais",
-    "lead": "Čia aprašykite savo įrenginius ir susiekite Alexa arba Google Home. Kai kas nors kalba įrenginiui, jo mazgas Node-RED nusiunčia jūsų srautui pranešimą, o visa kita atlieka jūsų srautas.",
+    "heading": "Susiekite savo išmanius namus su Alexa ir Google Home",
+    "lead": "Node-RED yra tiltas. Alexa ir Google Home balso komandos ateina į jūsų Node-RED srautus, o srautai valdo įrenginius Home Assistant, Zigbee2MQTT arba jūsų pačių MQTT tarpininke.",
     "ctaRegister": "Susikurti paskyrą",
     "ctaDevices": "Į „Mano įrenginiai“",
-    "copy": "Kopijuoti",
-    "copied": "Nukopijuota",
+    "ctaGuide": "Skaityti sąrankos vadovą",
     "names": {
-      "uplighter": "Toršeras",
-      "cabinetLights": "Spintelių apšvietimas",
       "blinds": "Miegamojo žaliuzės",
       "heating": "Šildymas",
-      "frontDoor": "Lauko durys",
-      "bedroomLight": "Miegamojo šviesa"
-    },
-    "hero": {
-      "example": "Pavyzdys: viena balso komanda ir pranešimas, kuriuo ji tampa",
-      "say": "Hey Google, turn off {{name}}",
-      "meta": "Google Home · Svetainė · 08:05",
-      "arrived": "Gauta {{time}}",
-      "does": "Jūsų srautas jį išjungia",
-      "install": "Įdiegtini Node-RED mazgai"
+      "bedroomLight": "Miegamojo šviesa",
+      "deskLamp": "Stalo lempa"
     },
     "photos": {
       "hero": "Šviesi svetainė: balta sofa, rutulio formos toršeras ir platus langas į medžius",
@@ -880,138 +869,65 @@
       "hall": "Koridorius, vedantis į ramią svetainę ir valgomąjį",
       "radiator": "Baltas radiatorius prie šviesiai žalios sienos saulės šviesoje"
     },
-    "day": {
-      "heading": "Ką gauna jūsų srautas",
-      "text": "Penkios komandos iš vienos dienos namuose. Kiekviena atkeliauja kaip tokios pat rūšies pranešimas, nesvarbu, kuris asistentas ją išgirdo, todėl vienas srautas gali aptarnauti abu.",
-      "timeOfDay": "Paros metas",
-      "earlier": "Anksčiau",
-      "later": "Vėliau",
-      "rail": "Komandos per dieną",
-      "footnote": "Įrenginių pavadinimai yra pavyzdžiai. Užraktai prieinami ne visose Alexa šalyse.",
-      "blinds": {
-        "say": "Alexa, open {{name}}",
-        "who": "Alexa · Vidaus žaliuzės · Diapazonas",
-        "does": "Atsidaro iki 100 %"
-      },
-      "cabinet": {
-        "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Išmanusis kištukas · Maitinimas",
-        "does": "Įsijungia"
-      },
-      "lamp": {
-        "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Šviestuvas · Ryškumas",
-        "does": "Pritemdoma iki 40 %"
-      },
-      "heating": {
-        "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Termostatas",
-        "does": "Nustatoma 19 °C"
-      },
-      "door": {
-        "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Išmanusis užraktas · Užraktas",
-        "does": "Užrakinama"
-      }
-    },
-    "how": {
-      "heading": "Kaip sujungtos dalys",
-      "text": "Ši svetainė saugo jūsų įrenginių sąrašą ir ryšius su Alexa bei Google. Komandas gauna Node-RED mazgai. Ką daryti, sprendžia jūsų srautas.",
-      "step1Title": "Pridėkite įrenginius čia",
-      "step1Text": "Kiekvienam suteikite pavadinimą, kurį sakysite, tipą ir tai, ką jis gali: įjungti ir išjungti, ryškumą, spalvą, temperatūrą.",
-      "step2Title": "Susiekite Alexa arba Google Home",
-      "step2Text": "Įjunkite įgūdį Alexa programėlėje arba susiekite paslaugą Google Home programėlėje. Įrenginiai ten atsiras per kelias sekundes.",
-      "step3Title": "Pridėkite mazgus į Node-RED",
-      "step3Text": "Iš paletės įdiekite <code translate=\"no\">node-red-contrib-alexa-smart-home</code> ir savo sraute kiekvienam įrenginiui padėkite po mazgą.",
-      "outbound": "Mazgas pats jungiasi prie šios paslaugos, todėl jūsų namų tinkle niekas neatveriama internetui.",
-      "stateOn": "Įjungta · {{value}}%",
-      "nodeAction": "Siųsti lempai"
-    },
     "works": {
-      "heading": "Įrenginiai iš Home Assistant, Zigbee2MQTT ar jūsų pačių programinės aparatinės įrangos",
-      "text": "Node-RED yra tiltas. Jei jūsų įrenginiai jau klauso Home Assistant, Zigbee2MQTT ar MQTT tarpininko namuose, Node-RED srautas gali perduoti jiems balso komandas ir grąžinti jų būseną.",
-      "broker": "Jūsų MQTT tarpininkas",
+      "heading": "Home Assistant, Zigbee2MQTT ir MQTT įrenginiai",
+      "text": "Node-RED bendrauja su sistemomis jūsų namų tinkle. Šios paslaugos mazgai veikia Node-RED ir perduoda komandas bei būsenas tarp jūsų srautų ir Alexa bei Google Home. Pasirinkite savo sistemą, kad atvertumėte jos vadovą.",
+      "sources": "Jūsų įrenginiai",
+      "bridge": "Jūsų srautai su šios paslaugos mazgais",
       "note": "Jūsų įrenginiai ir programinė aparatinė įranga patys niekada nesijungia prie šios paslaugos. Tai daro tik Node-RED mazgai, prisijungę jūsų paskyra.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED priedas · Home Assistant mazgai",
-        "text": "Paleiskite Node-RED kaip Home Assistant priedą ir įdiekite Home Assistant mazgus. Balso komanda iškviečia Home Assistant veiksmą, o objektų pakeitimai grįžta į Alexa ir Google kaip būsena.",
         "link": "Home Assistant vadovas"
       },
       "zigbee2mqtt": {
         "name": "Zigbee2MQTT",
         "via": "Node-RED MQTT mazgai",
-        "text": "Zigbee2MQTT kiekvieną Zigbee įrenginį perkelia į jūsų MQTT tarpininką. Node-RED MQTT mazgai balso komandą paverčia set pranešimu, o įrenginio atnaujinimus – būsena.",
         "link": "Zigbee2MQTT vadovas"
       },
       "firmware": {
         "name": "Tasmota, ESPHome ar jūsų pačių programinė aparatinė įranga",
         "via": "Jūsų MQTT tarpininkas · Node-RED",
-        "text": "Įrenginiai bendrauja su MQTT tarpininku jūsų namų tinkle. Node-RED tarp to tarpininko ir šios paslaugos perduoda jiems komandas ir grąžina jų būseną.",
         "link": "MQTT įrenginiai ir Tasmota"
       }
     },
+    "how": {
+      "heading": "Kaip tai veikia",
+      "text": "Viską nustatote vieną kartą. Po to kiekviena balso komanda kaip pranešimas ateina į įrenginio mazgą Node-RED.",
+      "step1Title": "Pridėkite įrenginius čia",
+      "step1Text": "Kiekvienam suteikite pavadinimą, kurį sakysite, tipą ir jo funkcijas.",
+      "step2Title": "Susiekite Alexa arba Google Home",
+      "step2Text": "Įjunkite įgūdį Alexa programėlėje arba susiekite paslaugą Google Home programėlėje. Įrenginiai ten atsiras per kelias sekundes.",
+      "step3Title": "Pridėkite mazgus į Node-RED",
+      "step3Text": "Įdiekite mazgus iš Node-RED paletės ir kiekvieno įrenginio mazgą sujunkite su srautu, kuris jį valdo.",
+      "outbound": "Mazgas pats jungiasi prie šios paslaugos, todėl jūsų namų tinkle niekas neatveriama internetui.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, set {{name}} to 80%",
+      "example": "Pranešimas iš mazgo {{name}}",
+      "same": "„{{phrase}}“ siunčia tą patį pranešimą.",
+      "messages": "Pranešimai kiekvienai sąsajai"
+    },
     "types": {
-      "heading": "Įrenginiai, kuriuos galite aprašyti",
-      "text": "Pasirinkite tipą ir tai, ką įrenginys gali, ir Alexa bei Google žinos, ką pasiūlyti. Už jo gali būti bet kas, ką pasiekia jūsų srautas: MQTT, HTTP, Zigbee ar jūsų pačių kodas.",
+      "heading": "Pritaikomi įrenginiai",
+      "text": "Kiekvienas įrenginys turi tipą ir funkcijas, kurias jam pasirenkate. Tada Alexa ir Google Home siūlo jas atitinkančias balso komandas.",
+      "examples": "Įrenginių pavyzdžiai",
+      "list": "Įrenginių tipai",
       "limits": "Kiekvienas tipas veikia su Alexa ir Google, nebent pažymėta kitaip. Su Alexa vienoje paskyroje gali būti iki 300 įrenginių.",
       "more": "Įrenginių tipai ir apribojimai",
-      "lights": {
-        "name": "Šviestuvai ir reguliatoriai",
-        "text": "Įjungimas, išjungimas ir ryškumas"
-      },
-      "colour": {
-        "name": "Spalvoti ir balti šviestuvai",
-        "text": "Spalva ir spalvos temperatūra"
-      },
-      "plugs": {
-        "name": "Kištukai ir jungikliai",
-        "text": "Įjungimas ir išjungimas"
-      },
-      "thermostats": {
-        "name": "Termostatai",
-        "text": "Norima temperatūra ir režimas"
-      },
-      "blinds": {
-        "name": "Žaliuzės",
-        "text": "Atidarymas, uždarymas ir padėtis"
-      },
-      "fans": {
-        "name": "Ventiliatoriai",
-        "text": "Įjungimas, išjungimas ir greitis"
-      },
-      "locks": {
-        "name": "Užraktai",
-        "text": "Užrakinimas ir atrakinimas; Google prašo PIN kodo"
-      },
-      "scenes": {
-        "name": "Scenos",
-        "text": "Viena frazė paleidžia kelis dalykus"
-      },
-      "media": {
-        "name": "Televizoriai ir garsiakalbiai",
-        "text": "Garsumas abiem; įvestis, kanalas ir atkūrimas su Alexa"
-      },
-      "sensors": {
-        "name": "Temperatūros, judesio ir kontaktiniai jutikliai",
-        "text": "Paleiskite Alexa rutinas savo jutikliais"
-      }
-    },
-    "same": {
-      "heading": "Tas pats pranešimas iš abiejų asistentų",
-      "phrase": "Set {{name}} to 80%",
-      "text": "„{{phrase}}“ atkeliauja su tais pačiais <code>msg.command</code>, <code>msg.payload</code> ir <code>msg.name</code> tiek iš Alexa, tiek iš Google. Skiriasi tik paties asistento papildomi duomenys.",
-      "state": "Kai šviestuvas pasikeičia kitu būdu, nusiųskite jo naują būseną įrenginio būsenos mazgui, ir Alexa bei Google programėlės ją parodys.",
-      "firstFlow": "Išbandykite su pirmuoju srautu",
-      "messages": "Pranešimai kiekvienai sąsajai",
-      "heardBy": "Išgirdo",
-      "alexa": "Alexa, set {{name}} to 80%",
-      "google": "Hey Google, set {{name}} to 80%"
+      "lights": "Šviestuvai ir reguliatoriai",
+      "colour": "Spalvoti ir balti šviestuvai",
+      "plugs": "Kištukai ir jungikliai",
+      "thermostats": "Termostatai",
+      "blinds": "Žaliuzės",
+      "fans": "Ventiliatoriai",
+      "locks": "Užraktai",
+      "scenes": "Scenos",
+      "media": "Televizoriai ir garsiakalbiai",
+      "sensors": "Temperatūros, judesio ir kontaktiniai jutikliai"
     },
     "close": {
-      "heading": "Pradėkite nuo vieno įrenginio",
-      "text": "Galite išbandyti prieš prijungdami ką nors tikra: pirmasis srautas kiekvieną komandą parodo Node-RED derinimo šoninėje juostoje.",
-      "start": "Skaityti sąrankos vadovą"
+      "heading": "Pradėkite",
+      "text": "Susikurkite paskyrą ir pridėkite vieną įrenginį. Sąrankos vadovas prasideda bandomuoju srautu, kuris kiekvieną komandą parodo Node-RED derinimo šoninėje juostoje, todėl galite išbandyti prieš prijungdami ką nors tikra."
     },
     "support": "Prieglobą apmoka aukos. Jei ši paslauga jums naudinga, galite padėti per <a href=\"{{paypal}}\">PayPal</a> arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

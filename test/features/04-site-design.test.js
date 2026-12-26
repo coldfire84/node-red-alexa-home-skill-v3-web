@@ -48,28 +48,64 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(de.text, /<html[^>]* lang="de"/);
   });
 
-  await t.test('the landing page shows spoken commands and what they do, not message fields', async () => {
+  await t.test('the landing page tells one story: no carousel, no hero cards or time stamps, no package name', async () => {
     for (const { code } of i18n.LANGUAGES) {
       const res = await html(request(app), '/', code);
-      // No msg.command, msg.payload or msg.name lines on the cards; the
-      // message is shown once, in the "same message" section
-      const cards = res.text.slice(0, res.text.indexOf('id="message"'));
-      assert.ok(cards.length > 0, code);
-      assert.doesNotMatch(cards, /msg\.(command|payload|name)|class="msg-rows"/, code);
-      assert.equal(res.text.split('id="msgjson"').length - 1, 1, code);
-      assert.equal(res.text.split('<p class="does">').length - 1, 5, code + ': each day card says what happens');
-      assert.match(res.text, /<p class="msg-does">[^<]+<\/p>/, code);
-      // Low-power examples only: no kettle, and no {{name}} left untranslated
       const main = res.text.slice(res.text.indexOf('<main'), res.text.indexOf('</main>'));
-      assert.doesNotMatch(main, /\{\{|>landing\.[a-z]/, code);
+      // Sections in order: hero, Works with, How it works, Customisable devices, Get started
+      const order = ['id="hero-h"', 'id="works-with"', 'id="how"', 'id="devices"', 'id="close-h"'].map((s) => main.indexOf(s));
+      assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), code + ' section order ' + order);
+      // Removed: the day carousel, the hero voice and message cards, the
+      // separate message section, the copyable package name and time stamps
+      assert.doesNotMatch(main, /class="(rail|day-controls|moment|hero-cards|say-card|msg-card|same|install)"|id="(day|message)"/, code);
+      assert.doesNotMatch(main, /node-red-contrib-alexa-smart-home/, code);
+      assert.doesNotMatch(main, /\b\d{2}:\d{2}\b/, code + ': no time stamps');
+      // One worked example: the spoken phrase and the message the node sends
+      assert.equal(main.split('id="msgjson"').length - 1, 1, code);
+      assert.match(main, /<figure class="example"[\s\S]*<q>[^<]+<\/q>/, code);
+      // Customisable devices: example devices with their capabilities, and the type list
+      assert.equal(main.split('<li class="type-row">').length - 1, 4, code);
+      assert.equal(main.split('<span class="chip">').length - 1, 9, code + ': capability chips');
+      assert.doesNotMatch(main, /\{\{|>landing\.[a-z]|>deviceForm\.[a-z]/, code);
     }
     const en = (await html(request(app), '/', 'en')).text;
-    assert.ok(en.includes('Hey Google, turn on Cabinet Lights'));
-    assert.ok(en.includes('Hey Google, turn off Uplighter'));
-    assert.ok(en.includes('Alexa, set Uplighter to 40%'));
-    assert.doesNotMatch(en, /Kettle|Floor Lamp/);
+    assert.match(en, /<h1 id="hero-h">Link your smart home to Alexa and Google Home<\/h1>/);
+    assert.match(en, /<p class="lead"><span class="text-nowrap">Node-RED<\/span> is the bridge\./);
+    assert.ok(en.includes('Alexa, set Bedroom Light to 80%'));
+    assert.ok(en.includes('“Hey Google, set Bedroom Light to 80%” sends the same message.'));
+    assert.match(en, /<h2 id="dev-h">Customisable devices<\/h2>/);
+    assert.match(en, /<h2 id="close-h">Get started<\/h2>/);
+    // Signed in, the buttons lead to My Devices instead of registering
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const mine = (await html(agent, '/')).text;
+    assert.doesNotMatch(mine.slice(mine.indexOf('<main')), /href="\/new-user"/);
+    assert.match(mine, /class="btn-pill btn-ink" href="\/devices"/);
     const de = (await html(request(app), '/', 'de')).text;
-    assert.ok(de.includes('Deckenfluter') && de.includes('Schrankbeleuchtung'));
+    assert.ok(de.includes('Schlafzimmerlicht') && de.includes('Schreibtischlampe'));
+  });
+
+  await t.test('every landing message is used by a view, and no view names a missing one', () => {
+    const en = i18n.readMessages('en');
+    const views = [];
+    const walk = (dir) => {
+      for (const f of fs.readdirSync(dir)) {
+        const p = path.join(dir, f);
+        if (fs.statSync(p).isDirectory()) walk(p);
+        else if (/\.(ejs|js)$/.test(f)) views.push(fs.readFileSync(p, 'utf8'));
+      }
+    };
+    walk(path.join(SRC, 'interfaces'));
+    const text = views.join('\n');
+    const leaves = (o, p) => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? leaves(v, p + k + '.') : [p + k]));
+    const unused = leaves(en.landing, 'landing.').filter((key) => {
+      if (text.includes("'" + key + "'")) return false;
+      // Keys built in a view, such as 'landing.types.' + type
+      const parts = key.split('.');
+      for (let i = parts.length - 1; i > 0; i--) if (text.includes("'" + parts.slice(0, i).join('.') + ".' +")) return false;
+      return true;
+    });
+    assert.deepEqual(unused, []);
   });
 
   await t.test('photo credits: every photo is served from static, listed in image-credits.json and on /credits', async () => {

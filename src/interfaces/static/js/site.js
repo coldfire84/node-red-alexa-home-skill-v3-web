@@ -1,19 +1,7 @@
-// Site-wide behaviour for the landing page and the device list.
+// Site-wide behaviour: the live region for short notes and the device list.
 // No inline scripts: everything here works from data attributes.
 (function () {
   'use strict';
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Landing hero: the voice card, then the message, land once
-  document.querySelectorAll('.land').forEach(function (el) {
-    var delay = still ? 0 : Number(el.getAttribute('data-delay') || 0);
-    setTimeout(function () {
-      el.classList.add('is-in');
-      var arrived = el.querySelector('[data-arrive]');
-      if (arrived && !still) arrived.classList.add('is-new');
-    }, delay);
-  });
-
   // One polite live region for short notes such as "Copied" (WCAG 4.1.3)
   var live = document.createElement('p');
   live.className = 'visually-hidden';
@@ -25,83 +13,6 @@
     setTimeout(function () { live.textContent = text; }, 50);
   };
   window.siteAnnounce = announce;
-
-  // Copy buttons outside help (help.js handles its own): shown only when
-  // the clipboard can be used
-  document.querySelectorAll('[data-copy][data-copied]').forEach(function (button) {
-    if (navigator.clipboard && window.isSecureContext !== false) button.hidden = false;
-    button.addEventListener('click', function () {
-      var source = document.querySelector(button.getAttribute('data-copy'));
-      if (!source) return;
-      var label = button.querySelector('span');
-      navigator.clipboard.writeText(source.textContent.trim()).then(function () {
-        if (!label) return;
-        var text = label.textContent;
-        label.textContent = button.getAttribute('data-copied');
-        announce(button.getAttribute('data-copied'));
-        setTimeout(function () { label.textContent = text; }, 1600);
-      }).catch(function () {});
-    });
-  });
-
-  // Day rail: each time is a button that scrolls to its moment
-  var rail = document.querySelector('.rail');
-  if (rail) {
-    var buttons = document.querySelectorAll('[data-go]');
-    var moments = rail.querySelectorAll('.moment');
-    var current = 0;
-    var offset = function (i) { return moments[i].offsetLeft - rail.firstElementChild.offsetLeft; };
-    var mark = function (i) {
-      current = i;
-      buttons.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
-      moments.forEach(function (m, j) { m.classList.toggle('is-current', j === i); });
-    };
-    var go = function (i, smooth) {
-      i = Math.max(0, Math.min(moments.length - 1, i));
-      rail.scrollTo({ left: offset(i), behavior: smooth && !still ? 'smooth' : 'auto' });
-      mark(i);
-    };
-    buttons.forEach(function (b, i) { b.addEventListener('click', function () { go(i, true); }); });
-    document.querySelectorAll('[data-step]').forEach(function (b) {
-      b.addEventListener('click', function () { go(current + Number(b.getAttribute('data-step')), true); });
-    });
-    rail.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { go(current + 1, true); e.preventDefault(); }
-      if (e.key === 'ArrowLeft') { go(current - 1, true); e.preventDefault(); }
-    });
-    var timer;
-    rail.addEventListener('scroll', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        var best = 0;
-        var distance = Infinity;
-        moments.forEach(function (m, j) {
-          var d = Math.abs(offset(j) - rail.scrollLeft);
-          if (d < distance) { distance = d; best = j; }
-        });
-        mark(best);
-      }, 90);
-    });
-    mark(0);
-  }
-
-  // Same message from either assistant
-  var json = document.getElementById('msgjson');
-  var sheet = json && json.closest('.code-sheet');
-  if (sheet) {
-    var extra = json.querySelector('.changed');
-    var alexaExtra = extra.innerHTML;
-    var googleExtra = '<span class="hljs-attr">"params"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">"brightness"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span> <span class="hljs-punctuation">}</span>';
-    var heard = document.getElementById('heard');
-    sheet.querySelectorAll('[data-heard]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var google = b.getAttribute('data-heard') === 'google';
-        sheet.querySelectorAll('[data-heard]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        extra.innerHTML = google ? googleExtra : alexaExtra;
-        heard.textContent = '“' + sheet.getAttribute(google ? 'data-heard-google' : 'data-heard-alexa') + '”';
-      });
-    });
-  }
 
   // My devices: edit, delete and add use the page's own functions
   document.addEventListener('click', function (e) {

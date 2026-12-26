@@ -847,27 +847,16 @@
     "resultsFound_other": "Znaleziono {{count}} artykułu"
   },
   "landing": {
-    "heading": "Używaj Alexy i Google Home z własnymi przepływami w Node-RED",
-    "lead": "Opisz tutaj swoje urządzenia i połącz Alexę lub Google Home. Gdy ktoś mówi do urządzenia, jego węzeł w Node-RED wysyła wiadomość do Twojego przepływu, a przepływ robi resztę.",
+    "heading": "Połącz swój inteligentny dom z Alexą i Google Home",
+    "lead": "Node-RED jest pomostem. Polecenia głosowe z Alexy i Google Home trafiają do Twoich przepływów w Node-RED, a przepływy sterują urządzeniami w Home Assistant, Zigbee2MQTT lub na Twoim własnym brokerze MQTT.",
     "ctaRegister": "Załóż konto",
     "ctaDevices": "Przejdź do Moich urządzeń",
-    "copy": "Kopiuj",
-    "copied": "Skopiowano",
+    "ctaGuide": "Przeczytaj przewodnik konfiguracji",
     "names": {
-      "uplighter": "Oświetlenie pośrednie",
-      "cabinetLights": "Oświetlenie szafek",
       "blinds": "Rolety w sypialni",
       "heating": "Ogrzewanie",
-      "frontDoor": "Drzwi wejściowe",
-      "bedroomLight": "Światło w sypialni"
-    },
-    "hero": {
-      "example": "Przykład: jedno polecenie głosowe i wiadomość, która z niego powstaje",
-      "say": "Hey Google, wyłącz {{name}}",
-      "meta": "Google Home · Salon · 08:05",
-      "arrived": "Odebrano {{time}}",
-      "does": "Twój przepływ je wyłącza",
-      "install": "Węzły Node-RED do zainstalowania"
+      "bedroomLight": "Światło w sypialni",
+      "deskLamp": "Lampka na biurku"
     },
     "photos": {
       "hero": "Jasny salon: biała sofa, lampa stojąca z kulistym kloszem i szerokie okno z widokiem na drzewa",
@@ -880,138 +869,65 @@
       "hall": "Korytarz prowadzący do spokojnego salonu i jadalni",
       "radiator": "Biały grzejnik przy jasnozielonej ścianie w słońcu"
     },
-    "day": {
-      "heading": "Co odbiera Twój przepływ",
-      "text": "Pięć poleceń z jednego dnia w domu. Każde dociera jako ten sam rodzaj wiadomości, niezależnie od tego, który asystent je usłyszał, więc jeden przepływ obsłuży oba.",
-      "timeOfDay": "Pora dnia",
-      "earlier": "Wcześniej",
-      "later": "Później",
-      "rail": "Polecenia w ciągu dnia",
-      "footnote": "Nazwy urządzeń są przykładowe. Zamki nie są dostępne we wszystkich krajach, w których działa Alexa.",
-      "blinds": {
-        "say": "Alexa, open {{name}}",
-        "who": "Alexa · Roleta wewnętrzna · Zakres",
-        "does": "Otwiera się do 100%"
-      },
-      "cabinet": {
-        "say": "Hey Google, włącz {{name}}",
-        "who": "Google Home · Inteligentna wtyczka · Zasilanie",
-        "does": "Włącza się"
-      },
-      "lamp": {
-        "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Światło · Jasność",
-        "does": "Ściemnia się do 40%"
-      },
-      "heating": {
-        "say": "Hey Google, ustaw {{name}} na 19 stopni",
-        "who": "Google Home · Termostat",
-        "does": "Ustawia 19 °C"
-      },
-      "door": {
-        "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Inteligentny zamek · Blokada",
-        "does": "Zamyka się na klucz"
-      }
-    },
-    "how": {
-      "heading": "Jak łączą się poszczególne części",
-      "text": "Ta strona przechowuje listę Twoich urządzeń i połączenia z Alexą i Google. Węzły w Node-RED odbierają polecenia. Twój przepływ decyduje, co się stanie.",
-      "step1Title": "Dodaj tutaj swoje urządzenia",
-      "step1Text": "Nadaj każdemu nazwę, którą będziesz wypowiadać, wybierz typ i to, co potrafi: włączanie i wyłączanie, jasność, kolor, temperatura.",
-      "step2Title": "Połącz Alexę lub Google Home",
-      "step2Text": "Włącz skill w aplikacji Alexa albo połącz usługę w aplikacji Google Home. Twoje urządzenia pojawią się tam w ciągu kilku sekund.",
-      "step3Title": "Dodaj węzły do Node-RED",
-      "step3Text": "Zainstaluj <code translate=\"no\">node-red-contrib-alexa-smart-home</code> z palety i umieść w przepływie po jednym węźle dla każdego urządzenia.",
-      "outbound": "To węzeł łączy się z tą usługą, więc nic w Twojej sieci domowej nie jest otwierane na internet.",
-      "stateOn": "Włączone · {{value}}%",
-      "nodeAction": "Wyślij do lampy"
-    },
     "works": {
-      "heading": "Używaj urządzeń z Home Assistant, Zigbee2MQTT lub własnego firmware’u",
-      "text": "Node-RED jest pomostem. Jeśli Twoje urządzenia już reagują na Home Assistant, Zigbee2MQTT lub domowy broker MQTT, przepływ w Node-RED może przekazywać im polecenia głosowe i odsyłać ich stan.",
-      "broker": "Twój broker MQTT",
+      "heading": "Home Assistant, Zigbee2MQTT i urządzenia MQTT",
+      "text": "Node-RED komunikuje się z systemami w Twojej sieci domowej. Węzły tej usługi działają w Node-RED i przekazują polecenia oraz stany między Twoimi przepływami a Alexą i Google Home. Wybierz swój system, aby otworzyć jego przewodnik.",
+      "sources": "Twoje urządzenia",
+      "bridge": "Twoje przepływy z węzłami tej usługi",
       "note": "Twoje urządzenia i ich firmware nigdy same nie łączą się z tą usługą. Robią to tylko węzły Node-RED, zalogowane na Twoje konto.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Dodatek Node-RED · Węzły Home Assistant",
-        "text": "Uruchom Node-RED jako dodatek do Home Assistant i zainstaluj węzły Home Assistant. Polecenie głosowe wywołuje akcję Home Assistant, a zmiany encji wracają do Alexy i Google jako stan.",
         "link": "Przewodnik po Home Assistant"
       },
       "zigbee2mqtt": {
         "name": "Zigbee2MQTT",
         "via": "Węzły MQTT w Node-RED",
-        "text": "Zigbee2MQTT udostępnia każde urządzenie Zigbee w Twoim brokerze MQTT. Węzły MQTT w Node-RED zamieniają polecenie głosowe w wiadomość set, a aktualizacje urządzenia w stan.",
         "link": "Przewodnik po Zigbee2MQTT"
       },
       "firmware": {
         "name": "Tasmota, ESPHome lub własny firmware",
         "via": "Twój broker MQTT · Node-RED",
-        "text": "Urządzenia komunikują się z brokerem MQTT w Twojej sieci domowej. Node-RED przekazuje im polecenia i odsyła ich stan, pośrednicząc między tym brokerem a tą usługą.",
         "link": "Urządzenia MQTT i Tasmota"
       }
     },
+    "how": {
+      "heading": "Jak to działa",
+      "text": "Konfigurujesz wszystko raz. Potem każde polecenie głosowe trafia jako wiadomość do węzła urządzenia w Node-RED.",
+      "step1Title": "Dodaj tutaj swoje urządzenia",
+      "step1Text": "Nadaj każdemu nazwę, którą będziesz wypowiadać, typ i funkcje, które ma.",
+      "step2Title": "Połącz Alexę lub Google Home",
+      "step2Text": "Włącz skill w aplikacji Alexa albo połącz usługę w aplikacji Google Home. Twoje urządzenia pojawią się tam w ciągu kilku sekund.",
+      "step3Title": "Dodaj węzły do Node-RED",
+      "step3Text": "Zainstaluj węzły z palety Node-RED i połącz węzeł każdego urządzenia z przepływem, który nim steruje.",
+      "outbound": "To węzeł łączy się z tą usługą, więc nic w Twojej sieci domowej nie jest otwierane na internet.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, ustaw {{name}} na 80%",
+      "example": "Wiadomość z węzła {{name}}",
+      "same": "„{{phrase}}” wysyła tę samą wiadomość.",
+      "messages": "Wiadomości dla każdego interfejsu"
+    },
     "types": {
-      "heading": "Urządzenia, które możesz opisać",
-      "text": "Wybierz typ i to, co potrafi urządzenie; wtedy Alexa i Google wiedzą, co zaproponować. Za urządzeniem może stać wszystko, do czego dotrze Twój przepływ: przez MQTT, HTTP, Zigbee lub własny kod.",
+      "heading": "Konfigurowalne urządzenia",
+      "text": "Każde urządzenie ma typ i funkcje, które dla niego wybierasz. Alexa i Google Home oferują wtedy pasujące polecenia głosowe.",
+      "examples": "Przykładowe urządzenia",
+      "list": "Typy urządzeń",
       "limits": "Każdy typ działa z Alexą i Google, chyba że zaznaczono inaczej. Do 300 urządzeń na konto w przypadku Alexy.",
       "more": "Typy urządzeń i ograniczenia",
-      "lights": {
-        "name": "Światła i ściemniacze",
-        "text": "Włączanie, wyłączanie i jasność"
-      },
-      "colour": {
-        "name": "Światła kolorowe i białe",
-        "text": "Kolor i temperatura barwowa"
-      },
-      "plugs": {
-        "name": "Wtyczki i przełączniki",
-        "text": "Włączanie i wyłączanie"
-      },
-      "thermostats": {
-        "name": "Termostaty",
-        "text": "Temperatura docelowa i tryb"
-      },
-      "blinds": {
-        "name": "Rolety",
-        "text": "Otwieranie, zamykanie i pozycja"
-      },
-      "fans": {
-        "name": "Wentylatory",
-        "text": "Włączanie, wyłączanie i prędkość"
-      },
-      "locks": {
-        "name": "Zamki",
-        "text": "Zamykanie i otwieranie; Google prosi o PIN"
-      },
-      "scenes": {
-        "name": "Sceny",
-        "text": "Jedno zdanie uruchamia kilka rzeczy"
-      },
-      "media": {
-        "name": "Telewizory i głośniki",
-        "text": "Głośność w obu; wejście, kanał i odtwarzanie w Alexie"
-      },
-      "sensors": {
-        "name": "Czujniki temperatury, ruchu i otwarcia",
-        "text": "Uruchamiaj rutyny Alexy za pomocą swoich czujników"
-      }
-    },
-    "same": {
-      "heading": "Ta sama wiadomość od każdego asystenta",
-      "phrase": "Ustaw {{name}} na 80%",
-      "text": "„{{phrase}}” dociera z tymi samymi <code>msg.command</code>, <code>msg.payload</code> i <code>msg.name</code> zarówno z Alexy, jak i z Google. Różnią się tylko dodatki samego asystenta.",
-      "state": "Gdy światło zmieni się w inny sposób, wyślij jego nowy stan do węzła stanu urządzenia, a aplikacje Alexa i Google go pokażą.",
-      "firstFlow": "Wypróbuj to w pierwszym przepływie",
-      "messages": "Wiadomości dla każdego interfejsu",
-      "heardBy": "Usłyszane przez",
-      "alexa": "Alexa, set {{name}} to 80%",
-      "google": "Hey Google, ustaw {{name}} na 80%"
+      "lights": "Światła i ściemniacze",
+      "colour": "Światła kolorowe i białe",
+      "plugs": "Wtyczki i przełączniki",
+      "thermostats": "Termostaty",
+      "blinds": "Rolety",
+      "fans": "Wentylatory",
+      "locks": "Zamki",
+      "scenes": "Sceny",
+      "media": "Telewizory i głośniki",
+      "sensors": "Czujniki temperatury, ruchu i otwarcia"
     },
     "close": {
-      "heading": "Zacznij od jednego urządzenia",
-      "text": "Możesz to wypróbować, zanim podłączysz cokolwiek prawdziwego: pierwszy przepływ pokazuje każde polecenie na pasku bocznym debugowania w Node-RED.",
-      "start": "Przeczytaj przewodnik konfiguracji"
+      "heading": "Zacznij",
+      "text": "Załóż konto i dodaj jedno urządzenie. Przewodnik konfiguracji zaczyna się od przepływu testowego, który pokazuje każde polecenie na pasku bocznym debugowania w Node-RED, więc możesz to wypróbować, zanim podłączysz cokolwiek prawdziwego."
     },
     "support": "Hosting jest opłacany z darowizn. Jeśli ta usługa Ci się przydaje, możesz pomóc przez <a href=\"{{paypal}}\">PayPal</a> lub <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

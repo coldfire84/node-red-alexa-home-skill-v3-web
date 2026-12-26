@@ -113,7 +113,7 @@ function check(code) {
       const english = words.filter((w) => !SAME_WORDS.has(w) && !SAME_WORDS.has(w.replace(/'s$/, '')));
       // What people say to Alexa: languages Alexa does not speak keep the
       // English words, as their help articles do
-      const spoken = SPOKEN_IN_ENGLISH.has(code) && /(^landing\.hero|\.day\.\w+|^landing\.same)\.(say|alexa|google|phrase)$/.test(key);
+      const spoken = SPOKEN_IN_ENGLISH.has(code) && /^landing\.how\.(say|google)$/.test(key);
       if (english.length && !spoken) problems.push(name + ': ' + key + ' is still in English: ' + value);
     }
   }

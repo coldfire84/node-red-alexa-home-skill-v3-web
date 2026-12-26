@@ -1,6 +1,7 @@
 <%
-  // The ways devices from Home Assistant, Zigbee2MQTT or your own firmware
-  // reach this service, through Node-RED (the landing page and the help home)
+  // How devices from Home Assistant, Zigbee2MQTT or your own firmware reach
+  // Alexa and Google Home: through Node-RED, the bridge (the landing page and
+  // the help home)
   var bridges = [
     { id: 'homeAssistant', url: '/help/guides/home-assistant' },
     { id: 'zigbee2mqtt', url: '/help/guides/zigbee2mqtt' },
@@ -9,11 +10,25 @@
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
 %>
 <div class="bridge">
-  <p class="bridge-chain" aria-hidden="true"><span class="chip" translate="no">Home Assistant</span><span class="chip" translate="no">Zigbee2MQTT</span><span class="chip"><%= t('landing.works.broker') %></span><%- icon('arrow-right', 'ic-sm') %><span class="chip node-red">Node-RED</span><%- icon('arrow-right', 'ic-sm') %><span class="chip"><%= brand %></span><%- icon('arrow-right', 'ic-sm') %><span class="chip" translate="no">Alexa · Google Home</span></p>
-  <ul class="bridge-list">
-    <% bridges.forEach(function (b) { %>
-    <li><a class="bridge-item" href="<%= b.url %>"><b><%= t('landing.works.' + b.id + '.name') %></b><span class="via"><%= t('landing.works.' + b.id + '.via') %></span><p><%- keep(t('landing.works.' + b.id + '.text')) %></p><span class="more"><%= t('landing.works.' + b.id + '.link') %><%- icon('arrow-right', 'ic-sm') %></span></a></li>
-    <% }) %>
-  </ul>
+  <div class="bridge-map">
+    <div class="bridge-col bridge-sources">
+      <h3 class="bridge-label"><%= t('landing.works.sources') %></h3>
+      <ul class="bridge-list">
+        <% bridges.forEach(function (b) { %>
+        <li><a class="bridge-item" href="<%= b.url %>"><b><%= t('landing.works.' + b.id + '.name') %></b><span class="via"><%= t('landing.works.' + b.id + '.via') %></span><span class="more"><%= t('landing.works.' + b.id + '.link') %><%- icon('arrow-right', 'ic-sm') %></span></a></li>
+        <% }) %>
+      </ul>
+    </div>
+    <span class="bridge-link" aria-hidden="true"></span>
+    <div class="bridge-col bridge-hub">
+      <p class="bridge-node"><%- icon('flow-arrow') %><b translate="no">Node-RED</b><span><%= t('landing.works.bridge') %></span></p>
+    </div>
+    <span class="bridge-link" aria-hidden="true"></span>
+    <div class="bridge-col bridge-out">
+      <p class="bridge-box"><%- icon('cloud') %><span><b><%= brand %></b></span></p>
+      <span class="bridge-link" aria-hidden="true"></span>
+      <p class="bridge-box"><%- icon('microphone') %><span><b translate="no">Alexa</b><b translate="no">Google Home</b></span></p>
+    </div>
+  </div>
   <p class="bridge-note"><%- icon('info') %><span><%- keep(t('landing.works.note')) %></span></p>
 </div>

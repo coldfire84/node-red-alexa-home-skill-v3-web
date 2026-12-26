@@ -829,27 +829,16 @@
     "resultsFound_other": "{{count}} articles found"
   },
   "landing": {
-    "heading": "Use Alexa and Google Home with your own Node-RED flows",
-    "lead": "Describe your devices here and link Alexa or Google Home. When someone speaks to a device, its node in Node-RED sends your flow a message, and your flow does the rest.",
+    "heading": "Link your smart home to Alexa and Google Home",
+    "lead": "Node-RED is the bridge. Voice commands from Alexa and Google Home arrive in your Node-RED flows, and your flows control devices in Home Assistant, Zigbee2MQTT or on your own MQTT broker.",
     "ctaRegister": "Create an account",
     "ctaDevices": "Go to My Devices",
-    "copy": "Copy",
-    "copied": "Copied",
+    "ctaGuide": "Read the setup guide",
     "names": {
-      "uplighter": "Uplighter",
-      "cabinetLights": "Cabinet Lights",
       "blinds": "Bedroom Blinds",
       "heating": "Heating",
-      "frontDoor": "Front Door",
-      "bedroomLight": "Bedroom Light"
-    },
-    "hero": {
-      "example": "Example: one voice command and the message it becomes",
-      "say": "Hey Google, turn off {{name}}",
-      "meta": "Google Home · Living room · 08:05",
-      "arrived": "Arrived {{time}}",
-      "does": "Your flow switches it off",
-      "install": "The Node-RED nodes to install"
+      "bedroomLight": "Bedroom Light",
+      "deskLamp": "Desk Lamp"
     },
     "photos": {
       "hero": "A bright living room: a white sofa, a globe floor lamp and a wide window onto trees",
@@ -862,138 +851,65 @@
       "hall": "A hallway leading to a calm living room and dining room",
       "radiator": "A white radiator against a pale green wall in sunlight"
     },
-    "day": {
-      "heading": "What your flow receives",
-      "text": "Five commands from one day at home. Each arrives as the same kind of message, whichever assistant heard it, so one flow can serve both.",
-      "timeOfDay": "Time of day",
-      "earlier": "Earlier",
-      "later": "Later",
-      "rail": "Commands through the day",
-      "footnote": "Device names are examples. Locks are not available in every Alexa country.",
-      "blinds": {
-        "say": "Alexa, open {{name}}",
-        "who": "Alexa · Interior blind · Range",
-        "does": "Opens to 100%"
-      },
-      "cabinet": {
-        "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Smart plug · Power",
-        "does": "Switches on"
-      },
-      "lamp": {
-        "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Light · Brightness",
-        "does": "Dims to 40%"
-      },
-      "heating": {
-        "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Thermostat",
-        "does": "Set to 19 °C"
-      },
-      "door": {
-        "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Smart lock · Lock",
-        "does": "Locks"
-      }
-    },
-    "how": {
-      "heading": "How the parts connect",
-      "text": "This site holds your device list and your links to Alexa and Google. The nodes in Node-RED receive the commands. Your flow decides what happens.",
-      "step1Title": "Add your devices here",
-      "step1Text": "Give each one the name you will say, a type, and what it can do: on and off, brightness, colour, temperature.",
-      "step2Title": "Link Alexa or Google Home",
-      "step2Text": "Enable the skill in the Alexa app, or link the service in the Google Home app. Your devices appear there within seconds.",
-      "step3Title": "Add the nodes to Node-RED",
-      "step3Text": "Install <code translate=\"no\">node-red-contrib-alexa-smart-home</code> from the palette and place one node for each device in your flow.",
-      "outbound": "The node connects out to this service, so nothing on your home network is opened to the internet.",
-      "stateOn": "On · {{value}}%",
-      "nodeAction": "Send to the lamp"
-    },
     "works": {
-      "heading": "Bring devices from Home Assistant, Zigbee2MQTT or your own firmware",
-      "text": "Node-RED is the bridge. If your devices already answer to Home Assistant, Zigbee2MQTT or an MQTT broker at home, a Node-RED flow can pass voice commands to them and send their state back.",
-      "broker": "Your MQTT broker",
+      "heading": "Home Assistant, Zigbee2MQTT and MQTT devices",
+      "text": "Node-RED talks to the systems on your home network. The nodes for this service run in Node-RED and pass commands and state between your flows and Alexa and Google Home. Choose your setup to open its guide.",
+      "sources": "Your devices",
+      "bridge": "Your flows, with the nodes for this service",
       "note": "Your devices and firmware never connect to this service themselves. Only the Node-RED nodes do, signed in with your account.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED add-on · Home Assistant nodes",
-        "text": "Run Node-RED as a Home Assistant add-on and install the Home Assistant nodes. A voice command calls a Home Assistant action, and entity changes go back to Alexa and Google as state.",
         "link": "Home Assistant guide"
       },
       "zigbee2mqtt": {
         "name": "Zigbee2MQTT",
         "via": "Node-RED MQTT nodes",
-        "text": "Zigbee2MQTT puts each Zigbee device on your MQTT broker. Node-RED's MQTT nodes turn a voice command into a set message, and the device's updates into state.",
         "link": "Zigbee2MQTT guide"
       },
       "firmware": {
         "name": "Tasmota, ESPHome or your own firmware",
         "via": "Your MQTT broker · Node-RED",
-        "text": "Devices talk to an MQTT broker on your home network. Node-RED passes commands to them and their state back, between that broker and this service.",
         "link": "MQTT devices and Tasmota"
       }
     },
+    "how": {
+      "heading": "How it works",
+      "text": "You set it up once. After that, each voice command arrives at the device's node in Node-RED as a message.",
+      "step1Title": "Add your devices here",
+      "step1Text": "Give each one the name you will say, a type and the capabilities it has.",
+      "step2Title": "Link Alexa or Google Home",
+      "step2Text": "Enable the skill in the Alexa app, or link the service in the Google Home app. Your devices appear there within seconds.",
+      "step3Title": "Add the nodes to Node-RED",
+      "step3Text": "Install the nodes from the Node-RED palette, then wire each device's node to the flow that controls it.",
+      "outbound": "The node connects out to this service, so nothing on your home network is opened to the internet.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, set {{name}} to 80%",
+      "example": "Message from the {{name}} node",
+      "same": "“{{phrase}}” sends the same message.",
+      "messages": "Messages for each interface"
+    },
     "types": {
-      "heading": "Devices you can describe",
-      "text": "Choose a type and what the device can do; Alexa and Google then know what to offer. Anything your flow can reach, over MQTT, HTTP, Zigbee or your own code, can sit behind it.",
+      "heading": "Customisable devices",
+      "text": "Each device has a type and the capabilities you choose for it. Alexa and Google Home then offer the voice commands that match.",
+      "examples": "Example devices",
+      "list": "Device types",
       "limits": "Every type works with Alexa and Google unless marked. Up to 300 devices per account with Alexa.",
       "more": "Device types and limits",
-      "lights": {
-        "name": "Lights and dimmers",
-        "text": "On, off and brightness"
-      },
-      "colour": {
-        "name": "Colour and white lights",
-        "text": "Colour and colour temperature"
-      },
-      "plugs": {
-        "name": "Plugs and switches",
-        "text": "On and off"
-      },
-      "thermostats": {
-        "name": "Thermostats",
-        "text": "Target temperature and mode"
-      },
-      "blinds": {
-        "name": "Blinds",
-        "text": "Open, close and position"
-      },
-      "fans": {
-        "name": "Fans",
-        "text": "On, off and speed"
-      },
-      "locks": {
-        "name": "Locks",
-        "text": "Lock and unlock; Google asks for a PIN"
-      },
-      "scenes": {
-        "name": "Scenes",
-        "text": "One phrase starts several things"
-      },
-      "media": {
-        "name": "TVs and speakers",
-        "text": "Volume on both; input, channel and playback on Alexa"
-      },
-      "sensors": {
-        "name": "Temperature, motion and contact sensors",
-        "text": "Start Alexa routines from your sensors"
-      }
-    },
-    "same": {
-      "heading": "The same message from either assistant",
-      "phrase": "Set {{name}} to 80%",
-      "text": "“{{phrase}}” arrives with the same <code>msg.command</code>, <code>msg.payload</code> and <code>msg.name</code> from Alexa and from Google. Only the assistant's own extras differ.",
-      "state": "When the light changes another way, send its new state to the device's state node and the Alexa and Google apps show it.",
-      "firstFlow": "Try it with the first flow",
-      "messages": "Messages for each interface",
-      "heardBy": "Heard by",
-      "alexa": "Alexa, set {{name}} to 80%",
-      "google": "Hey Google, set {{name}} to 80%"
+      "lights": "Lights and dimmers",
+      "colour": "Colour and white lights",
+      "plugs": "Plugs and switches",
+      "thermostats": "Thermostats",
+      "blinds": "Blinds",
+      "fans": "Fans",
+      "locks": "Locks",
+      "scenes": "Scenes",
+      "media": "TVs and speakers",
+      "sensors": "Temperature, motion and contact sensors"
     },
     "close": {
-      "heading": "Start with one device",
-      "text": "You can try it before you connect anything real: the first flow shows each command in the Node-RED debug sidebar.",
-      "start": "Read the setup guide"
+      "heading": "Get started",
+      "text": "Create an account and add one device. The setup guide starts with a test flow that shows each command in the Node-RED debug sidebar, so you can try it before you connect anything real."
     },
     "support": "Hosting is paid for by donations. If this service is useful to you, you can help through <a href=\"{{paypal}}\">PayPal</a> or <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

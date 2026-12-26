@@ -169,13 +169,8 @@
   },
   "landing": {
     "names": {
-      "cabinetLights": "Luces de la alacena",
       "blinds": "Persianas de la recámara",
-      "frontDoor": "Puerta principal",
       "bedroomLight": "Luz de la recámara"
-    },
-    "hero": {
-      "meta": "Google Home · Sala · 08:05"
     },
     "photos": {
       "hero": "Una sala luminosa: un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
@@ -185,37 +180,19 @@
       "bedsideLamp": "Una lámpara de mesa sobre un buró blanco con una pila de libros y una plantita, junto a una cama",
       "hall": "Un pasillo que da a una sala y un comedor tranquilos"
     },
-    "day": {
-      "cabinet": {
-        "who": "Google Home · Contacto inteligente · Encendido"
-      },
-      "lamp": {
-        "say": "Alexa, pon {{name}} al 40%",
-        "does": "Baja al 40%"
-      },
-      "blinds": {
-        "does": "Se abre al 100%"
-      }
-    },
     "how": {
       "step1Title": "Agrega aquí tus dispositivos",
       "step3Title": "Agrega los nodos a Node-RED",
       "outbound": "El nodo se conecta hacia afuera con este servicio, así que no se abre a internet nada de tu red doméstica.",
-      "stateOn": "Encendida · {{value}}%"
+      "say": "Alexa, pon {{name}} al 80%",
+      "google": "Hey Google, pon {{name}} al 80%"
     },
     "types": {
-      "plugs": {
-        "name": "Contactos y apagadores"
-      },
-      "media": {
-        "name": "Televisores y bocinas"
-      }
+      "plugs": "Contactos y apagadores",
+      "media": "Televisores y bocinas"
     },
-    "same": {
-      "phrase": "Pon {{name}} al 80%",
-      "text": "“{{phrase}}” llega con el mismo <code>msg.command</code>, <code>msg.payload</code> y <code>msg.name</code> desde Alexa y desde Google. Solo cambian los extras propios de cada asistente.",
-      "alexa": "Alexa, pon {{name}} al 80%",
-      "google": "Hey Google, pon {{name}} al 80%"
+    "close": {
+      "text": "Crea una cuenta y agrega un dispositivo. La guía de configuración empieza con un flujo de prueba que muestra cada orden en la barra lateral de depuración de Node-RED, así que puedes probarlo antes de conectar nada real."
     }
   },
   "credits": {

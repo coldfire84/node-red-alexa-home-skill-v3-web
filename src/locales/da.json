@@ -829,27 +829,16 @@
     "resultsFound_other": "{{count}} artikler fundet"
   },
   "landing": {
-    "heading": "Brug Alexa og Google Home med dine egne Node-RED-flows",
-    "lead": "Beskriv dine enheder her, og forbind Alexa eller Google Home. Når nogen giver en stemmekommando til en enhed, sender enhedens node i Node-RED en besked til dit flow, og dit flow klarer resten.",
+    "heading": "Forbind dit smarthome med Alexa og Google Home",
+    "lead": "Node-RED er broen. Stemmekommandoer fra Alexa og Google Home kommer ind i dine Node-RED-flows, og dine flows styrer enheder i Home Assistant, Zigbee2MQTT eller på din egen MQTT-broker.",
     "ctaRegister": "Opret en konto",
     "ctaDevices": "Gå til Mine enheder",
-    "copy": "Kopiér",
-    "copied": "Kopieret",
+    "ctaGuide": "Læs opsætningsguiden",
     "names": {
-      "uplighter": "Indirekte lys",
-      "cabinetLights": "Skabslys",
       "blinds": "Soveværelsesgardin",
       "heating": "Radiator",
-      "frontDoor": "Hoveddør",
-      "bedroomLight": "Soveværelseslys"
-    },
-    "hero": {
-      "example": "Eksempel: én stemmekommando og den besked, den bliver til",
-      "say": "Hey Google, sluk for {{name}}",
-      "meta": "Google Home · Stue · 08:05",
-      "arrived": "Modtaget {{time}}",
-      "does": "Dit flow slukker det",
-      "install": "Node-RED-noderne, du skal installere"
+      "bedroomLight": "Soveværelseslys",
+      "deskLamp": "Skrivebordslampe"
     },
     "photos": {
       "hero": "En lys stue: en hvid sofa, en standerlampe med kugleskærm og et bredt vindue ud mod træer",
@@ -862,138 +851,65 @@
       "hall": "En gang, der fører ind til en rolig stue og spisestue",
       "radiator": "En hvid radiator mod en lysegrøn væg i sollys"
     },
-    "day": {
-      "heading": "Det modtager dit flow",
-      "text": "Fem kommandoer fra en dag derhjemme. Hver af dem kommer frem som den samme slags besked, uanset hvilken assistent der hørte den, så ét flow kan betjene begge.",
-      "timeOfDay": "Tidspunkt på dagen",
-      "earlier": "Tidligere",
-      "later": "Senere",
-      "rail": "Kommandoer gennem dagen",
-      "footnote": "Enhedsnavnene er eksempler. Låse er ikke tilgængelige i alle Alexa-lande.",
-      "blinds": {
-        "say": "Alexa, open {{name}}",
-        "who": "Alexa · Indvendig persienne · Interval",
-        "does": "Åbner til 100 %"
-      },
-      "cabinet": {
-        "say": "Hey Google, tænd for {{name}}",
-        "who": "Google Home · Smartstik · Tænd/sluk",
-        "does": "Tænder"
-      },
-      "lamp": {
-        "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Lys · Lysstyrke",
-        "does": "Dæmpes til 40 %"
-      },
-      "heating": {
-        "say": "Hey Google, sæt {{name}} til 19 grader",
-        "who": "Google Home · Termostat",
-        "does": "Indstilles til 19 °C"
-      },
-      "door": {
-        "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Smartlås · Lås",
-        "does": "Låser"
-      }
-    },
-    "how": {
-      "heading": "Sådan hænger delene sammen",
-      "text": "Dette websted gemmer din enhedsliste og dine forbindelser til Alexa og Google. Noderne i Node-RED modtager kommandoerne. Dit flow bestemmer, hvad der sker.",
-      "step1Title": "Tilføj dine enheder her",
-      "step1Text": "Giv hver enhed det navn, du vil sige, en type, og hvad den kan: tænd og sluk, lysstyrke, farve, temperatur.",
-      "step2Title": "Forbind Alexa eller Google Home",
-      "step2Text": "Aktivér skillen i Alexa-appen, eller tilknyt tjenesten i Google Home-appen. Dine enheder vises der inden for få sekunder.",
-      "step3Title": "Tilføj noderne i Node-RED",
-      "step3Text": "Installer <code translate=\"no\">node-red-contrib-alexa-smart-home</code> fra paletten, og placer én node for hver enhed i dit flow.",
-      "outbound": "Noden opretter selv forbindelsen ud til denne tjeneste, så intet på dit hjemmenetværk bliver åbnet mod internettet.",
-      "stateOn": "Tændt · {{value}} %",
-      "nodeAction": "Send til lampen"
-    },
     "works": {
-      "heading": "Brug enheder fra Home Assistant, Zigbee2MQTT eller din egen firmware",
-      "text": "Node-RED er broen. Hvis dine enheder allerede svarer på Home Assistant, Zigbee2MQTT eller en MQTT-broker derhjemme, kan et Node-RED-flow sende stemmekommandoer videre til dem og sende deres status tilbage.",
-      "broker": "Din MQTT-broker",
+      "heading": "Home Assistant, Zigbee2MQTT og MQTT-enheder",
+      "text": "Node-RED taler med systemerne på dit hjemmenetværk. Noderne til denne tjeneste kører i Node-RED og sender kommandoer og status mellem dine flows og Alexa og Google Home. Vælg din opsætning for at åbne guiden til den.",
+      "sources": "Dine enheder",
+      "bridge": "Dine flows med noderne til denne tjeneste",
       "note": "Dine enheder og din firmware forbinder sig aldrig selv til denne tjeneste. Det gør kun Node-RED-noderne, logget ind med din konto.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED-tilføjelse · Home Assistant-noder",
-        "text": "Kør Node-RED som en tilføjelse i Home Assistant, og installer Home Assistant-noderne. En stemmekommando kalder en handling i Home Assistant, og ændringer i entiteter sendes tilbage til Alexa og Google som status.",
         "link": "Vejledning til Home Assistant"
       },
       "zigbee2mqtt": {
         "name": "Zigbee2MQTT",
         "via": "Node-RED's MQTT-noder",
-        "text": "Zigbee2MQTT sætter hver Zigbee-enhed på din MQTT-broker. Node-RED's MQTT-noder gør en stemmekommando til en set-besked og enhedens opdateringer til status.",
         "link": "Vejledning til Zigbee2MQTT"
       },
       "firmware": {
         "name": "Tasmota, ESPHome eller din egen firmware",
         "via": "Din MQTT-broker · Node-RED",
-        "text": "Enhederne taler med en MQTT-broker på dit hjemmenetværk. Node-RED formidler mellem den broker og denne tjeneste: kommandoer går ud til enhederne, og deres status kommer tilbage.",
         "link": "MQTT-enheder og Tasmota"
       }
     },
+    "how": {
+      "heading": "Sådan virker det",
+      "text": "Du sætter det op én gang. Derefter kommer hver stemmekommando frem til enhedens node i Node-RED som en besked.",
+      "step1Title": "Tilføj dine enheder her",
+      "step1Text": "Giv hver enhed det navn, du vil sige, en type og de funktioner, den har.",
+      "step2Title": "Forbind Alexa eller Google Home",
+      "step2Text": "Aktivér skillen i Alexa-appen, eller tilknyt tjenesten i Google Home-appen. Dine enheder vises der inden for få sekunder.",
+      "step3Title": "Tilføj noderne i Node-RED",
+      "step3Text": "Installer noderne fra Node-RED-paletten, og forbind hver enheds node med det flow, der styrer den.",
+      "outbound": "Noden opretter selv forbindelsen ud til denne tjeneste, så intet på dit hjemmenetværk bliver åbnet mod internettet.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, sæt {{name}} til 80 %",
+      "example": "Besked fra noden {{name}}",
+      "same": "”{{phrase}}” sender den samme besked.",
+      "messages": "Beskeder for hver grænseflade"
+    },
     "types": {
-      "heading": "Enheder, du kan beskrive",
-      "text": "Vælg en type, og hvad enheden kan; så ved Alexa og Google, hvad de skal tilbyde. Alt, hvad dit flow kan nå, via MQTT, HTTP, Zigbee eller din egen kode, kan stå bag den.",
+      "heading": "Tilpasselige enheder",
+      "text": "Hver enhed har en type og de funktioner, du vælger til den. Alexa og Google Home tilbyder så de stemmekommandoer, der passer.",
+      "examples": "Eksempler på enheder",
+      "list": "Enhedstyper",
       "limits": "Alle typer virker med Alexa og Google, medmindre andet er angivet. Op til 300 enheder pr. konto med Alexa.",
       "more": "Enhedstyper og begrænsninger",
-      "lights": {
-        "name": "Lys og lysdæmpere",
-        "text": "Tænd, sluk og lysstyrke"
-      },
-      "colour": {
-        "name": "Farvet og hvidt lys",
-        "text": "Farve og farvetemperatur"
-      },
-      "plugs": {
-        "name": "Stik og kontakter",
-        "text": "Tænd og sluk"
-      },
-      "thermostats": {
-        "name": "Termostater",
-        "text": "Måltemperatur og tilstand"
-      },
-      "blinds": {
-        "name": "Persienner og gardiner",
-        "text": "Åbn, luk og stilling"
-      },
-      "fans": {
-        "name": "Ventilatorer",
-        "text": "Tænd, sluk og hastighed"
-      },
-      "locks": {
-        "name": "Låse",
-        "text": "Lås og lås op; Google beder om en PIN-kode"
-      },
-      "scenes": {
-        "name": "Scener",
-        "text": "Én sætning starter flere ting"
-      },
-      "media": {
-        "name": "Tv og højttalere",
-        "text": "Lydstyrke på begge; indgang, kanal og afspilning på Alexa"
-      },
-      "sensors": {
-        "name": "Temperatur-, bevægelses- og kontaktsensorer",
-        "text": "Start Alexa-rutiner fra dine sensorer"
-      }
-    },
-    "same": {
-      "heading": "Den samme besked fra begge assistenter",
-      "phrase": "Sæt {{name}} til 80 %",
-      "text": "\"{{phrase}}\" kommer frem med de samme <code>msg.command</code>, <code>msg.payload</code> og <code>msg.name</code> fra Alexa og fra Google. Kun assistentens egne ekstra felter er forskellige.",
-      "state": "Når lyset ændres på anden vis, så send dets nye status til enhedens status-node, så viser Alexa- og Google-appen den.",
-      "firstFlow": "Prøv det med det første flow",
-      "messages": "Beskeder for hver grænseflade",
-      "heardBy": "Hørt af",
-      "alexa": "Alexa, set {{name}} to 80%",
-      "google": "Hey Google, sæt {{name}} til 80 %"
+      "lights": "Lys og lysdæmpere",
+      "colour": "Farvet og hvidt lys",
+      "plugs": "Stik og kontakter",
+      "thermostats": "Termostater",
+      "blinds": "Persienner og gardiner",
+      "fans": "Ventilatorer",
+      "locks": "Låse",
+      "scenes": "Scener",
+      "media": "Tv og højttalere",
+      "sensors": "Temperatur-, bevægelses- og kontaktsensorer"
     },
     "close": {
-      "heading": "Start med én enhed",
-      "text": "Du kan prøve det, før du forbinder noget rigtigt: det første flow viser hver kommando i Node-RED's debug-sidepanel.",
-      "start": "Læs opsætningsguiden"
+      "heading": "Kom i gang",
+      "text": "Opret en konto, og tilføj én enhed. Opsætningsguiden begynder med et testflow, der viser hver kommando i Node-RED's debug-sidepanel, så du kan prøve det, før du forbinder noget rigtigt."
     },
     "support": "Hostingen betales af donationer. Hvis du har gavn af tjenesten, kan du hjælpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

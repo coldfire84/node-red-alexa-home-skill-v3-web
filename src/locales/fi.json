@@ -829,27 +829,16 @@
     "resultsFound_other": "{{count}} artikkelia löytyi"
   },
   "landing": {
-    "heading": "Käytä Alexaa ja Google Homea omien Node-RED-työnkulkujesi kanssa",
-    "lead": "Kuvaa laitteesi täällä ja linkitä Alexa tai Google Home. Kun joku puhuu laitteelle, sen solmu Node-REDissä lähettää työnkulullesi viestin, ja työnkulkusi hoitaa loput.",
+    "heading": "Yhdistä älykotisi Alexaan ja Google Homeen",
+    "lead": "Node-RED toimii siltana. Alexan ja Google Homen äänikomennot saapuvat Node-RED-työnkulkuihisi, ja työnkulkusi ohjaavat laitteita Home Assistantissa, Zigbee2MQTT:ssä tai omassa MQTT-välittäjässäsi.",
     "ctaRegister": "Luo tili",
     "ctaDevices": "Siirry omiin laitteisiin",
-    "copy": "Kopioi",
-    "copied": "Kopioitu",
+    "ctaGuide": "Lue käyttöönotto-opas",
     "names": {
-      "uplighter": "Epäsuora valo",
-      "cabinetLights": "Kaappivalot",
       "blinds": "Makuuhuoneen sälekaihtimet",
       "heating": "Lämmitys",
-      "frontDoor": "Ulko-ovi",
-      "bedroomLight": "Makuuhuoneen valo"
-    },
-    "hero": {
-      "example": "Esimerkki: yksi äänikomento ja viesti, joksi se muuttuu",
-      "say": "Hey Google, turn off {{name}}",
-      "meta": "Google Home · Olohuone · 08.05",
-      "arrived": "Saapui {{time}}",
-      "does": "Työnkulkusi sammuttaa sen",
-      "install": "Asennettavat Node-RED-solmut"
+      "bedroomLight": "Makuuhuoneen valo",
+      "deskLamp": "Työpöydän lamppu"
     },
     "photos": {
       "hero": "Valoisa olohuone: valkoinen sohva, pallomainen lattiavalaisin ja leveä ikkuna puiden suuntaan",
@@ -862,138 +851,65 @@
       "hall": "Käytävä, joka johtaa rauhalliseen olohuoneeseen ja ruokailutilaan",
       "radiator": "Valkoinen patteri vaaleanvihreää seinää vasten auringonvalossa"
     },
-    "day": {
-      "heading": "Mitä työnkulkusi saa",
-      "text": "Viisi komentoa yhden kotipäivän ajalta. Jokainen saapuu samanlaisena viestinä, kumpi avustaja sen kuulikin, joten yksi työnkulku palvelee molempia.",
-      "timeOfDay": "Kellonaika",
-      "earlier": "Aiemmin",
-      "later": "Myöhemmin",
-      "rail": "Komennot päivän mittaan",
-      "footnote": "Laitteiden nimet ovat esimerkkejä. Lukot eivät ole käytettävissä kaikissa Alexa-maissa.",
-      "blinds": {
-        "say": "Alexa, open {{name}}",
-        "who": "Alexa · Sisäkaihdin · Asteikko",
-        "does": "Avautuu 100 %:iin"
-      },
-      "cabinet": {
-        "say": "Hey Google, turn on {{name}}",
-        "who": "Google Home · Älypistoke · Virta",
-        "does": "Kytkeytyy päälle"
-      },
-      "lamp": {
-        "say": "Alexa, set {{name}} to 40%",
-        "who": "Alexa · Valo · Kirkkaus",
-        "does": "Himmenee 40 %:iin"
-      },
-      "heating": {
-        "say": "Hey Google, set {{name}} to 19 degrees",
-        "who": "Google Home · Termostaatti",
-        "does": "Asettuu 19 °C:seen"
-      },
-      "door": {
-        "say": "Alexa, lock {{name}}",
-        "who": "Alexa · Älylukko · Lukko",
-        "does": "Lukittuu"
-      }
-    },
-    "how": {
-      "heading": "Miten osat liittyvät toisiinsa",
-      "text": "Tämä sivusto säilyttää laiteluettelosi ja linkityksesi Alexaan ja Googleen. Node-RED-solmut vastaanottavat komennot. Työnkulkusi päättää, mitä tapahtuu.",
-      "step1Title": "Lisää laitteesi täällä",
-      "step1Text": "Anna kullekin nimi, jonka sanot, tyyppi ja se, mitä laite osaa: päälle ja pois, kirkkaus, väri, lämpötila.",
-      "step2Title": "Linkitä Alexa tai Google Home",
-      "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Home -sovelluksessa. Laitteesi näkyvät siellä muutamassa sekunnissa.",
-      "step3Title": "Lisää solmut Node-REDiin",
-      "step3Text": "Asenna <code translate=\"no\">node-red-contrib-alexa-smart-home</code> paletista ja sijoita työnkulkuusi yksi solmu kutakin laitetta kohden.",
-      "outbound": "Solmu muodostaa yhteyden tähän palveluun kotiverkostasi ulospäin, joten mitään kotiverkossasi ei avata internetiin.",
-      "stateOn": "Päällä · {{value}} %",
-      "nodeAction": "Lähetä lampulle"
-    },
     "works": {
-      "heading": "Tuo laitteet Home Assistantista, Zigbee2MQTT:stä tai omasta laiteohjelmistostasi",
-      "text": "Node-RED toimii siltana. Jos laitteesi jo tottelevat Home Assistantia, Zigbee2MQTT:tä tai kotisi MQTT-välittäjää, Node-RED-työnkulku voi välittää äänikomennot niille ja lähettää niiden tilan takaisin.",
-      "broker": "MQTT-välittäjäsi",
+      "heading": "Home Assistant, Zigbee2MQTT ja MQTT-laitteet",
+      "text": "Node-RED keskustelee kotiverkkosi järjestelmien kanssa. Tämän palvelun solmut toimivat Node-REDissä ja välittävät komentoja ja tiloja työnkulkujesi sekä Alexan ja Google Homen välillä. Valitse oma ympäristösi, niin näet sen ohjeen.",
+      "sources": "Laitteesi",
+      "bridge": "Työnkulkusi ja tämän palvelun solmut",
       "note": "Laitteesi ja niiden laiteohjelmisto eivät koskaan itse ota yhteyttä tähän palveluun. Vain Node-RED-solmut tekevät sen, tililläsi kirjautuneina.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED-lisäosa · Home Assistant -solmut",
-        "text": "Aja Node-RED Home Assistantin lisäosana ja asenna Home Assistant -solmut. Äänikomento kutsuu Home Assistantin toimintoa, ja entiteettien muutokset palaavat Alexalle ja Googlelle tilana.",
         "link": "Home Assistant -opas"
       },
       "zigbee2mqtt": {
         "name": "Zigbee2MQTT",
         "via": "Node-REDin MQTT-solmut",
-        "text": "Zigbee2MQTT tuo jokaisen Zigbee-laitteen MQTT-välittäjällesi. Node-REDin MQTT-solmut muuttavat äänikomennon set-viestiksi ja laitteen päivitykset tilaksi.",
         "link": "Zigbee2MQTT-opas"
       },
       "firmware": {
         "name": "Tasmota, ESPHome tai oma laiteohjelmistosi",
         "via": "MQTT-välittäjäsi · Node-RED",
-        "text": "Laitteet viestivät kotiverkkosi MQTT-välittäjän kanssa. Node-RED välittää komennot niille ja niiden tilan takaisin tuon välittäjän ja tämän palvelun välillä.",
         "link": "MQTT-laitteet ja Tasmota"
       }
     },
+    "how": {
+      "heading": "Näin se toimii",
+      "text": "Teet asetukset kerran. Sen jälkeen jokainen äänikomento saapuu viestinä laitteen solmuun Node-REDissä.",
+      "step1Title": "Lisää laitteesi täällä",
+      "step1Text": "Anna kullekin nimi, jonka sanot, tyyppi ja sen ominaisuudet.",
+      "step2Title": "Linkitä Alexa tai Google Home",
+      "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Home -sovelluksessa. Laitteesi näkyvät siellä muutamassa sekunnissa.",
+      "step3Title": "Lisää solmut Node-REDiin",
+      "step3Text": "Asenna solmut Node-REDin paletista ja yhdistä kunkin laitteen solmu työnkulkuun, joka ohjaa laitetta.",
+      "outbound": "Solmu muodostaa yhteyden tähän palveluun kotiverkostasi ulospäin, joten mitään kotiverkossasi ei avata internetiin.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, set {{name}} to 80%",
+      "example": "Viesti solmusta {{name}}",
+      "same": "”{{phrase}}” lähettää saman viestin.",
+      "messages": "Viestit rajapinnoittain"
+    },
     "types": {
-      "heading": "Laitteet, joita voit kuvata",
-      "text": "Valitse tyyppi ja se, mitä laite osaa; silloin Alexa ja Google tietävät, mitä tarjota. Taustalla voi olla mitä tahansa, mihin työnkulkusi ylettyy: MQTT, HTTP, Zigbee tai oma koodisi.",
+      "heading": "Muokattavat laitteet",
+      "text": "Jokaisella laitteella on tyyppi ja ominaisuudet, jotka valitset sille. Alexa ja Google Home tarjoavat sitten niihin sopivat äänikomennot.",
+      "examples": "Esimerkkilaitteet",
+      "list": "Laitetyypit",
       "limits": "Kaikki tyypit toimivat Alexan ja Googlen kanssa, ellei toisin mainita. Alexan kanssa enintään 300 laitetta tiliä kohden.",
       "more": "Laitetyypit ja rajoitukset",
-      "lights": {
-        "name": "Valot ja himmentimet",
-        "text": "Päälle, pois ja kirkkaus"
-      },
-      "colour": {
-        "name": "Väri- ja valkoiset valot",
-        "text": "Väri ja värilämpötila"
-      },
-      "plugs": {
-        "name": "Pistokkeet ja kytkimet",
-        "text": "Päälle ja pois"
-      },
-      "thermostats": {
-        "name": "Termostaatit",
-        "text": "Tavoitelämpötila ja tila"
-      },
-      "blinds": {
-        "name": "Kaihtimet",
-        "text": "Avaus, sulkeminen ja asento"
-      },
-      "fans": {
-        "name": "Tuulettimet",
-        "text": "Päälle, pois ja nopeus"
-      },
-      "locks": {
-        "name": "Lukot",
-        "text": "Lukitus ja avaus; Google kysyy PIN-koodia"
-      },
-      "scenes": {
-        "name": "Tilanteet",
-        "text": "Yksi lause käynnistää useita asioita"
-      },
-      "media": {
-        "name": "Televisiot ja kaiuttimet",
-        "text": "Äänenvoimakkuus molemmissa; tulolähde, kanava ja toisto Alexassa"
-      },
-      "sensors": {
-        "name": "Lämpötila-, liike- ja ovianturit",
-        "text": "Käynnistä Alexa-rutiineja antureillasi"
-      }
-    },
-    "same": {
-      "heading": "Sama viesti kummalta tahansa avustajalta",
-      "phrase": "Set {{name}} to 80%",
-      "text": "”{{phrase}}” saapuu samoilla <code>msg.command</code>-, <code>msg.payload</code>- ja <code>msg.name</code>-arvoilla sekä Alexalta että Googlelta. Vain avustajien omat lisätiedot eroavat.",
-      "state": "Kun valo muuttuu muulla tavalla, lähetä sen uusi tila laitteen tilasolmulle, niin Alexa- ja Google-sovellukset näyttävät sen.",
-      "firstFlow": "Kokeile ensimmäisellä työnkululla",
-      "messages": "Viestit rajapinnoittain",
-      "heardBy": "Kuulija",
-      "alexa": "Alexa, set {{name}} to 80%",
-      "google": "Hey Google, set {{name}} to 80%"
+      "lights": "Valot ja himmentimet",
+      "colour": "Väri- ja valkoiset valot",
+      "plugs": "Pistokkeet ja kytkimet",
+      "thermostats": "Termostaatit",
+      "blinds": "Kaihtimet",
+      "fans": "Tuulettimet",
+      "locks": "Lukot",
+      "scenes": "Tilanteet",
+      "media": "Televisiot ja kaiuttimet",
+      "sensors": "Lämpötila-, liike- ja ovianturit"
     },
     "close": {
-      "heading": "Aloita yhdellä laitteella",
-      "text": "Voit kokeilla ennen kuin liität mitään oikeaa: ensimmäinen työnkulku näyttää jokaisen komennon Node-REDin debug-sivupalkissa.",
-      "start": "Lue käyttöönotto-opas"
+      "heading": "Aloita",
+      "text": "Luo tili ja lisää yksi laite. Käyttöönotto-opas alkaa testityönkulusta, joka näyttää jokaisen komennon Node-REDin debug-sivupalkissa, joten voit kokeilla ennen kuin liität mitään oikeaa."
     },
     "support": "Ylläpito katetaan lahjoituksilla. Jos palvelusta on sinulle hyötyä, voit tukea sitä <a href=\"{{paypal}}\">PayPalin</a> tai <a href=\"{{sponsors}}\">GitHub Sponsorsin</a> kautta."
   },

@@ -100,11 +100,9 @@ module.exports = async (t, { app, SRC }) => {
     const css = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'css', 'site.css'), 'utf8');
     // The last rule for each label sets Funnel Sans with tabular numerals
     const last = (sel) => { const all = [...css.matchAll(new RegExp('(^|})' + sel.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}', 'gm'))]; return all[all.length - 1][2]; };
-    for (const sel of ['.day-controls .seg .t', '.time', '.bridge-item .via']) {
+    for (const sel of ['.bridge-item .via']) {
       assert.match(last(sel), /font-family:var\(--f-text\)/, sel);
     }
-    assert.match(last('.day-controls .seg .t'), /tabular-nums/);
-    assert.match(last('.time'), /tabular-nums/);
   });
 
   await t.test('every token colour is at least 4.5:1 on its code background in both themes', () => {
