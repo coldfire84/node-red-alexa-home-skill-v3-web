@@ -52,8 +52,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const { code } of i18n.LANGUAGES) {
       const res = await html(request(app), '/', code);
       const main = res.text.slice(res.text.indexOf('<main'), res.text.indexOf('</main>'));
-      // Sections in order: hero, Works with, How it works, Customisable devices, Get started
-      const order = ['id="hero-h"', 'id="works-with"', 'id="how"', 'id="devices"', 'id="close-h"'].map((s) => main.indexOf(s));
+      // Sections in order: hero, where devices come from, Customisable devices, How it works, Get started
+      const order = ['id="hero-h"', 'id="works-with"', 'id="devices"', 'id="how"', 'id="close-h"'].map((s) => main.indexOf(s));
       assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), code + ' section order ' + order);
       // Removed: the day carousel, the hero voice and message cards, the
       // separate message section, the copyable package name and time stamps
@@ -331,5 +331,26 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(res.status, 404, name);
     }
     assert.equal((await request(app).get('/help/flows/lights.json')).status, 200);
+  });
+  await t.test('one picture of where devices come from, on the landing page, the help home and How it works', async () => {
+    for (const url of ['/', '/help', '/help/start/how-it-works']) {
+      const res = await html(request(app), url);
+      const fig = res.text.slice(res.text.indexOf('<figure class="wf">'), res.text.indexOf('</figure>', res.text.indexOf('<figure class="wf">')));
+      assert.ok(fig.length > 0, url + ': the picture');
+      assert.equal((fig.match(/class="wf-node /g) || []).length, 8, url + ': eight nodes');
+      assert.equal((fig.match(/<a class="wf-node /g) || []).length, 3, url + ': each source links to its guide');
+      assert.match(fig, /<figcaption class="visually-hidden">/, url + ': a text description');
+      assert.equal((fig.match(/<svg class="wf-wire [^"]*" [^>]*aria-hidden="true"/g) || []).length, 10, url + ': wires, hidden from screen readers');
+    }
+  });
+
+  await t.test('the site icon: new file names, every one served', async () => {
+    const res = await html(request(app), '/about');
+    const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(hrefs, ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    for (const href of hrefs) assert.equal((await request(app).get(href)).status, 200, href);
+    const manifest = JSON.parse((await request(app).get('/manifest-v2.webmanifest')).text);
+    for (const i of manifest.icons) assert.equal((await request(app).get(i.src)).status, 200, i.src);
+    assert.equal((await request(app).get('/favicon.ico')).status, 200);
   });
 };

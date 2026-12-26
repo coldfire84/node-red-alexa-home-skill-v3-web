@@ -13,7 +13,6 @@
     { icon: 'thermometer-simple', name: t('landing.names.heating'), type: 'THERMOSTAT', caps: [cap('ThermostatController'), t('deviceForm.thermostatModes'), cap('TemperatureSensor')] },
     { icon: 'blinds', name: t('landing.names.blinds'), type: 'INTERIOR_BLIND', caps: [cap('RangeController')] }
   ];
-  var types = ['lights', 'colour', 'plugs', 'thermostats', 'blinds', 'fans', 'locks', 'scenes', 'media', 'sensors'];
   %>
 <main id="main" class="landing">
   <section class="hero" aria-labelledby="hero-h">
@@ -45,37 +44,6 @@
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-h"><%= t('landing.how.heading') %></h2>
-        <p><%- keep(t('landing.how.text')) %></p>
-      </div>
-      <div class="how">
-        <div class="how-steps">
-          <ol class="steps">
-            <li><div><h3><%= t('landing.how.step1Title') %></h3><p><%= t('landing.how.step1Text') %></p></div></li>
-            <li><div><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></div></li>
-            <li><div><h3><%- keep(t('landing.how.step3Title')) %></h3><p><%- keep(t('landing.how.step3Text')) %></p></div></li>
-          </ol>
-          <p class="note-out"><%- icon('house-simple') %><span><%= t('landing.how.outbound') %></span></p>
-        </div>
-        <figure class="example" aria-labelledby="example-cap">
-          <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></p>
-          <div class="code-sheet">
-            <p class="code-cap" id="example-cap"><%= t('landing.how.example', { name: bedroom }) %></p>
-<pre id="msgjson" translate="no"><code><span class="hljs-punctuation">{</span>
-  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"<%= bedroom %>"</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">"command"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"SetBrightness"</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">"payload"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span>
-<span class="hljs-punctuation">}</span></code></pre>
-          </div>
-          <figcaption><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="/help/reference/messages"><%= t('landing.how.messages') %></a></p></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="devices" aria-labelledby="dev-h">
     <div class="wrap">
       <div class="section-head">
@@ -91,13 +59,39 @@
             <li class="type-row"><span class="ico"><%- icon(ex.icon) %></span><div><b translate="no"><%= ex.name %></b><small><%= t('deviceForm.types.' + ex.type) %></small><span class="caps"><% ex.caps.forEach(function (c) { %><span class="chip"><%= c %></span><% }) %></span></div></li>
             <% }) %>
           </ul>
-          <h3 class="types-h"><%= t('landing.types.list') %></h3>
-          <ul class="type-list">
-            <% types.forEach(function (ty) { %><li><%= t('landing.types.' + ty) %><% if (ty === 'sensors') { %> <span class="who"><%= t('devices.alexaOnly') %></span><% } %></li><% }) %>
-          </ul>
-          <p class="limits"><%= t('landing.types.limits') %> <a href="/help/devices/types"><%= t('landing.types.more') %></a></p>
+          <p class="types-more"><a href="/help/devices/types"><%= t('landing.types.more') %></a></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h"><%= t('landing.how.heading') %></h2>
+        <p><%- keep(t('landing.how.text')) %></p>
+      </div>
+      <ol class="steps steps-4">
+        <li><h3><%= t('landing.how.step1Title') %></h3><p><%= t('landing.how.step1Text') %></p></li>
+        <li><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></li>
+        <li><h3><%- keep(t('landing.how.step3Title')) %></h3><p><%- keep(t('landing.how.step3Text')) %></p></li>
+        <li><h3><%= t('landing.how.step4Title') %></h3><p><%= t('landing.how.step4Text', { phrase: t('landing.how.say', { name: bedroom }) }) %></p></li>
+      </ol>
+      <figure class="example" aria-labelledby="example-cap">
+        <div class="example-text">
+          <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></p>
+          <div class="example-cap"><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="/help/reference/messages"><%= t('landing.how.messages') %></a></p></div>
+        </div>
+        <div class="code-sheet">
+          <p class="code-cap" id="example-cap"><%= t('landing.how.example', { name: bedroom }) %></p>
+<pre id="msgjson" translate="no"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"<%= bedroom %>"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"command"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"SetBrightness"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"payload"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span>
+<span class="hljs-punctuation">}</span></code></pre>
+        </div>
+      </figure>
+      <p class="note-out"><%- icon('house-simple') %><span><%= t('landing.how.outbound') %></span></p>
     </div>
   </section>
 

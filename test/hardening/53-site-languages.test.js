@@ -108,11 +108,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(menu, /value="en" lang="en" class="dropdown-item lang-menu-item active" aria-current="true"/);
     assert.equal((menu.match(/aria-current="true"/g) || []).length, 1, 'one current language');
     assert.doesNotMatch(html, /class="flag|flags\.css|gTranslate/);
-    // The footer has the same choice as a form with a select
+    // The footer has the same menu, with its own ids, opening upwards
     const footer = html.slice(html.indexOf('<footer'));
-    assert.match(footer, /<label for="footer-language"[^>]*>/);
-    assert.equal((footer.match(/<option value=/g) || []).length, 16);
-    assert.match(footer, /<option value="en" lang="en" selected>English<\/option>/);
+    assert.match(footer, /<details class="lang-menu lang-menu-foot" data-lang-menu>/);
+    assert.equal((footer.match(/name="lang" value=/g) || []).length, 16);
+    assert.match(footer, /id="foot-lang-heading"/);
+    assert.match(footer, /value="en" lang="en" class="dropdown-item lang-menu-item active" aria-current="true"/);
   });
 
   await t.test('pages: html lang and dir, Content-Language and Vary: Accept-Language', async () => {

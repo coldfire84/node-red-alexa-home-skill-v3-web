@@ -1,6 +1,3 @@
-  <%
-    var footerCurrent = (locals.languages || []).filter(function (l) { return l.code === locals.locale; })[0];
-  %>
   <% if (locals.t) { %>
   <footer class="foot site-footer">
     <div class="wrap">
@@ -17,16 +14,7 @@
         </ul>
       </nav>
       <% if (!locals.linking) { %>
-      <form class="site-footer-language foot-tools" method="post" action="/language">
-        <input type="hidden" name="next" value="<%= languageNext %>">
-        <label for="footer-language" class="site-footer-label"><%- icon('globe') %><span class="visually-hidden"><%= t('language.label') %></span></label>
-        <select id="footer-language" name="lang" class="form-select form-select-sm select-pill">
-          <% languages.forEach(function (l) { %>
-          <option value="<%= l.code %>" lang="<%= l.code %>"<%= footerCurrent && footerCurrent.code === l.code ? ' selected' : '' %>><%= l.name %></option>
-          <% }) %>
-        </select>
-        <button type="submit" class="btn-pill btn-quiet btn-sm"><%= t('language.apply') %></button>
-      </form>
+      <div class="site-footer-language foot-tools"><%- include('language-menu', { langMenuId: 'foot-lang', langMenuClass: 'lang-menu-foot' }) -%></div>
       <% } %>
       <%# While linking, the line without the trademark sentence: Google's
           linking page must name Google only (not Google Home) -%>
