@@ -28,16 +28,26 @@ const SUITES = (process.env.SUITES || 'characterisation,guards,hardening,feature
 const RESULTS_FILE = process.env.RESULTS_FILE;
 const results = [];
 
-// Wrap a test context so each subtest's outcome is also recorded
+// Wrap a test context so each subtest's outcome is also recorded.
+// t.test(name, { todo: 'why' }, fn) marks a known gap: it runs and reports,
+// but does not fail the run; when it passes, the runner says so, so the todo
+// can be removed. CONFORMANCE_STRICT=1 runs todo tests as ordinary tests.
+const STRICT = process.env.CONFORMANCE_STRICT === '1';
 function recording(t, prefix) {
   return {
-    test: async (name, fn) => {
+    test: async (name, options, fn) => {
+      if (typeof options === 'function') {
+        fn = options;
+        options = {};
+      }
+      const todo = !STRICT && options && options.todo;
       let ok = false; // cancelled or failed tests stay false
-      await t.test(name, async (st) => {
+      await t.test(name, todo ? { todo } : {}, async (st) => {
         await fn(st);
         ok = true;
       });
-      results.push({ name: prefix + ' / ' + name, ok });
+      if (todo && ok) console.log('# now passes, remove its todo: ' + name);
+      results.push({ name: prefix + ' / ' + name, ok: todo ? true : ok, todo: Boolean(todo) });
     },
   };
 }
