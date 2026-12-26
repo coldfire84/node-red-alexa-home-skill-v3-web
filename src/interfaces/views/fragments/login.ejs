@@ -1,25 +1,19 @@
-<h1 class="h3 mb-3 font-weight-normal"><%= t('login.heading') %></h1>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 102px;" for="username"><strong><%= t('login.username') %></strong></label>
-    <input type="text" id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+<h1><%= t('login.heading') %></h1>
+<div class="field">
+  <label for="username"><%= t('login.username') %></label>
+  <input type="text" id="username" name="username" class="form-control" autocomplete="username" required autofocus>
 </div>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 102px;" for="password"><strong><%= t('login.password') %></strong></label>
-    <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+<div class="field">
+  <label for="password"><%= t('login.password') %></label>
+  <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
 </div>
-<div class="mb-3 d-grid gap-2">
-    <button class="btn btn-lg btn-success btn-block" type="submit" value="login"><%= t('login.submit') %></button>
+<div class="auth-actions">
+  <button class="btn-pill btn-ink" type="submit" value="login"><%= t('login.submit') %></button>
+  <a href="/new-user" class="btn-pill btn-quiet"><%= t('login.register') %></a>
 </div>
-<div class="mb-3 d-grid gap-2">
-    <a href="/lost-password" class="btn btn-secondary btn-block"><%= t('login.lostPassword') %></a>
-</div>
-<div class="mb-3 d-grid gap-2">
-    <a href="/verify-resend" class="btn btn-secondary btn-block"><%= t('login.resendVerification') %></a>
-</div>
-<div class="d-grid gap-2">
-    <a href="/new-user" class="btn btn-primary btn-block"><%= t('login.register') %></a>
-</div>
-<div class="d-grid gap-2">
-    <small id="tosLink" class="form-text text-muted"><a href="#tosModal"><%= t('login.viewTerms') %></a></small>
-    <small id="privacyLink" class="form-text text-muted"><a href="#privacyModal"><%= t('login.viewPrivacy') %></a></small>
+<div class="auth-links">
+  <a href="/lost-password"><%= t('login.lostPassword') %></a>
+  <a href="/verify-resend"><%= t('login.resendVerification') %></a>
+  <a id="tosLink" href="#tosModal"><%= t('login.viewTerms') %></a>
+  <a id="privacyLink" href="#privacyModal"><%= t('login.viewPrivacy') %></a>
 </div>

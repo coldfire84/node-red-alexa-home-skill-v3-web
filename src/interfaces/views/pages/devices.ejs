@@ -1,76 +1,122 @@
 <%- include('../fragments/header'); -%>
+<%
+  var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
+  var KINDS = {
+    LIGHT: ['lights', 'lightbulb'], SMARTPLUG: ['plugs', 'plug'], SWITCH: ['plugs', 'power'],
+    THERMOSTAT: ['climate', 'thermometer-simple'], FAN: ['climate', 'fan'], TEMPERATURE_SENSOR: ['sensors', 'thermometer'],
+    INTERIOR_BLIND: ['blinds', 'blinds'], EXTERIOR_BLIND: ['blinds', 'blinds'],
+    SMARTLOCK: ['security', 'lock-simple'], TV: ['media', 'television-simple'], SPEAKER: ['media', 'speaker-high'],
+    ACTIVITY_TRIGGER: ['media', 'film-slate'], SCENE_TRIGGER: ['media', 'film-slate'],
+    MOTION_SENSOR: ['sensors', 'person-simple-walk'], CONTACT_SENSOR: ['sensors', 'door']
+  };
+  var kindOf = function (d) { var c = (d.displayCategories || [])[0]; return KINDS[c] || ['other', 'squares-four']; };
+  var has = function (d, cap) { return (d.capabilities || []).indexOf(cap) >= 0; };
+  var degrees = function (d, v) { return formatNumber(v) + ' °' + ((d.attributes || {}).temperatureScale === 'FAHRENHEIT' ? 'F' : 'C'); };
+  // What the device last reported, in words
+  var stateOf = function (d) {
+    var s = d.state || {};
+    if (has(d, 'SceneController')) return { none: t('devices.state.scene') };
+    if (d.reportState === false) return { none: t('devices.state.notReported') };
+    if (has(d, 'ThermostatController') && s.thermostatSetPoint !== undefined) {
+      return s.temperature !== undefined ? { main: degrees(d, s.temperature), more: t('devices.state.heatingTo', { value: degrees(d, s.thermostatSetPoint) }) } : { main: degrees(d, s.thermostatSetPoint) };
+    }
+    if (has(d, 'TemperatureSensor') && s.temperature !== undefined) return { main: degrees(d, s.temperature) };
+    if (has(d, 'LockController') && s.lock) return { main: t(s.lock === 'LOCKED' ? 'devices.state.locked' : 'devices.state.unlocked') };
+    if (has(d, 'MotionSensor') && s.motion) return { main: t(s.motion === 'DETECTED' ? 'devices.state.motion' : 'devices.state.noMotion') };
+    if (has(d, 'ContactSensor') && s.contact) return { main: t(s.contact === 'DETECTED' ? 'devices.state.contactOpen' : 'devices.state.contactClosed') };
+    if (has(d, 'RangeController') && s.rangeValue !== undefined) return { main: t(s.rangeValue > 0 ? 'devices.state.open' : 'devices.state.closed'), more: t('devices.state.position', { value: formatNumber(s.rangeValue) }) };
+    if (s.power) {
+      var more = s.power === 'ON' && s.brightness !== undefined ? t('devices.state.brightness', { value: formatNumber(s.brightness) }) : (s.power === 'ON' && s.percentage !== undefined ? t('devices.state.percentage', { value: formatNumber(s.percentage) }) : '');
+      return { main: t(s.power === 'ON' ? 'devices.state.on' : 'devices.state.off'), more: more, on: s.power === 'ON' };
+    }
+    if (s.volume !== undefined) return { main: t('devices.state.volume', { value: formatNumber(s.volume) }) };
+    return { none: t('devices.state.none') };
+  };
+  // Rooms in the order they first appear; devices with no room last
+  var rooms = [];
+  var byRoom = {};
+  devices.forEach(function (d) {
+    var room = ((d.attributes || {}).roomHint || '').trim();
+    if (!byRoom[room]) { byRoom[room] = []; rooms.push(room); }
+    byRoom[room].push(d);
+  });
+  rooms.sort(function (a, b) { return (a === '') - (b === ''); });
+  var named = rooms.filter(function (r) { return r; }).length;
+  var counts = {};
+  devices.forEach(function (d) { var k = kindOf(d)[0]; counts[k] = (counts[k] || 0) + 1; });
+  var services = user.activeServices || [];
+  var seen = user.lastSeen && user.lastSeen.nodeRed ? new Date(user.lastSeen.nodeRed) : null;
+  var today = new Date(); today = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+%>
+<main id="main" class="wrap devices-page">
+  <% if (isVerified == false) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + '/verify-resend' }) %></p></div>
+  <% } %>
+  <% if (grants == 0) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.linkWarning') %></p></div>
+  <% } %>
+  <div class="app-head">
+    <div>
+      <h1><%= t('nav.myDevices') %></h1>
+      <p class="sub"><% if (named) { %><%= t('devices.subRooms', { devices: t('help.setup.devices', { count: count }), rooms: t('devices.rooms', { count: named }) }) %> <% } %><%= t('devices.changesSent') %></p>
+    </div>
+    <div class="actions">
+      <a class="btn-pill btn-quiet" href="/help/devices"><%- icon('question') %><%= t('devices.helpLink') %></a>
+      <button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button>
+    </div>
+  </div>
 
-<% if (isVerified == false) { %>
-	<div class="alert alert-danger alert-dismissible fade show" role="alert">
-		<%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + '/verify-resend' }) %>
-		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
-	</div>
-<% } %>
-<% if (grants == 0) { %>
-	<div class="alert alert-danger alert-dismissible fade show" role="alert">
-		<%- tHtml('devices.linkWarning') %>
-		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
+  <section class="links" aria-label="<%= t('devices.links.label') %>">
+    <div class="link-card"><span class="ico"><%- icon('microphone') %></span><div><b>Alexa</b><span class="st"><span class="dot <%= services.indexOf('Amazon') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Amazon') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Amazon') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/connect-alexa"><%= t('devices.links.howToLink') %></a><% } %></div>
+    <div class="link-card"><span class="ico"><%- icon('house-simple') %></span><div><b translate="no">Google Home</b><span class="st"><span class="dot <%= services.indexOf('Google') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Google') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Google') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/connect-google"><%= t('devices.links.howToLink') %></a><% } %></div>
+    <div class="link-card"><span class="ico"><%- icon('flow-arrow') %></span><div><b>Node-RED</b><span class="st"><span class="dot <%= seen ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= !seen ? t('devices.links.notSeen') : (seen.getTime() >= today ? t('devices.links.seenToday') : t('devices.links.seen', { date: formatDate(seen) })) %></span></div><% if (!seen) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/install-nodes"><%= t('devices.links.howToConnect') %></a><% } %></div>
+  </section>
 
-	</div>
-<% } %>
-
-<div class="alert alert-secondary alert-dismissible fade show" role="alert">
-	<%- tHtml('devices.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/coldfire84' }) %>
-	<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>
-</div>
-
-<div class="container main-content">
-	<h1><%= t('devices.heading', { user: user.username }) %></h1>
-	<h3><%= t('devices.total', { total: formatNumber(count) }) %></h3>
-	<div class="table-responsive">
-	<table class="table table-sm table-striped align-middle device-table">
-		<thead>
-			<tr>
-				<th scope="col"><%= t('devices.colName') %></th>
-				<th scope="col" class="d-none d-sm-table-cell"><%= t('devices.colDescription') %></th>
-				<th scope="col"><%= t('devices.colCapabilities') %></th>
-				<th scope="col"><%= t('devices.colManage') %></th>
-			</tr>
-		</thead>
-		<tbody>
-			<% devices.forEach(function(device){ %>
-				<% var review = locals.reviews && locals.reviews[device._id]; var issues = review && t('devices.issueCount', { count: review.count }); %>
-				<tr>
-					<th scope="row" class="device-name">
-						<span class="device-name-text"><%= device.friendlyName %></span>
-						<% if (review) { %>
-							<%# A device saved before the checks: one chip, the problems are in the Edit form %>
-							<button type="button" class="badge rounded-pill device-review" data-review="<%= device._id %>" aria-label="<%= t('devices.reviewLabel', { name: device.friendlyName, issues: issues }) %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %></button>
-						<% } %>
-						<%# Phones: the description under the name, in place of its column %>
-						<small class="d-block d-sm-none fw-normal text-muted"><%= device.description %></small>
-					</th>
-					<td class="d-none d-sm-table-cell"><%= device.description %></td>
-					<td class="device-caps">
-						<div class="device-caps-grid">
-						<% device.capabilities.forEach(function(action){ %>
-							<% var actionName = t('interfaces.' + action, { defaultValue: action }); %><img class="action" src="/static/images/<%= action %>.png" alt="<%= actionName %>" title="<%= actionName %>">
-						<% }); %>
-						</div>
-					</td>
-					<td class="device-manage">
-						<div class="d-flex flex-nowrap gap-1">
-							<button type="button" class="btn btn-sm btn-secondary" onclick="deviceModalOpener = this; edit('<%= device._id %>')" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%= t('devices.edit') %></button>
-							<button type="button" class="btn btn-sm btn-danger" onclick="deleteDevice('<%= device._id%>')" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%= t('devices.delete') %></button>
-						</div>
-					</td>
-				</tr>
-			<% }); %>
-		</tbody>
-	</table>
-	</div>
-	<div style="padding-top: 10px;">
-		<button type="button" class="btn btn-secondary" onclick="deviceModalOpener = this; addDevice();"><%= t('devices.add') %></button>
-		<a class="btn btn-link" href="/help/devices"><%= t('devices.helpLink') %></a>
-	</div>
-	<br />
-	<p><%= t('devices.changesSent') %></p>
-</div>
+  <% if (devices.length) { %>
+  <div class="toolbar">
+    <form class="search" role="search" data-device-search><label class="vh" for="fq"><%= t('devices.find') %></label><%- icon('magnifying-glass', 'ic-sm') %><input id="fq" type="search" placeholder="<%= t('devices.find') %>" autocomplete="off"></form>
+    <% if (Object.keys(counts).length > 1) { %>
+    <div class="filters" role="group" aria-label="<%= t('devices.filters.label') %>">
+      <button type="button" data-f="all" aria-pressed="true"><%= t('devices.filters.all') %> <span class="c"><%= formatNumber(devices.length) %></span></button>
+      <% ['lights', 'plugs', 'climate', 'blinds', 'security', 'media', 'sensors', 'other'].forEach(function (k) { if (!counts[k]) return; %><button type="button" data-f="<%= k %>" aria-pressed="false"><%= t('devices.filters.' + k) %> <span class="c"><%= formatNumber(counts[k]) %></span></button><% }) %>
+    </div>
+    <% } %>
+  </div>
+  <p class="dev-none" data-device-none hidden><%= t('devices.noMatch') %></p>
+  <% rooms.forEach(function (room, ri) { %>
+  <section class="room" aria-labelledby="room-<%= ri %>">
+    <h2 id="room-<%= ri %>"><%= room || t('devices.noRoom') %> <small><%= formatNumber(byRoom[room].length) %></small></h2>
+    <ul class="grid-dev" role="list">
+      <% byRoom[room].forEach(function (device) { var kind = kindOf(device); var st = stateOf(device); var review = locals.reviews && locals.reviews[device._id]; var issues = review && t('devices.issueCount', { count: review.count }); %>
+      <li data-k="<%= kind[0] %>" data-name="<%= (device.friendlyName + ' ' + (device.description || '') + ' ' + room).toLowerCase() %>">
+        <article class="dev device-tile" aria-labelledby="dev-<%= device._id %>">
+          <button type="button" class="dev-open" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"></button>
+          <span class="dev-top"><span class="ico<%= st.on ? ' on' : '' %>"><%- icon(kind[1]) %></span><span><span class="dev-name" id="dev-<%= device._id %>" translate="no"><%= device.friendlyName %></span><span class="dev-desc"><%= device.description %></span></span></span>
+          <% if (review) { %>
+          <span class="dev-flag"><button type="button" class="chip chip-review device-review" data-review="<%= device._id %>" aria-label="<%= t('devices.reviewLabel', { name: device.friendlyName, issues: issues }) %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %></button></span>
+          <% } %>
+          <% if (st.none) { %><span class="dev-state none"><%= st.none %></span><% } else { %><span class="dev-state num"><%= st.main %><% if (st.more) { %> <small><%= st.more %></small><% } %></span><% } %>
+          <span class="dev-foot">
+            <span class="dev-caps"><% device.capabilities.forEach(function (cap) { %><span class="chip"><%= t('deviceForm.caps.' + cap + '.label', { defaultValue: cap }) %></span><% }) %></span>
+            <span class="dev-actions device-manage"><button type="button" class="btn-pill btn-quiet" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%= t('devices.edit') %></button><button type="button" class="btn-pill btn-quiet btn-danger-quiet" data-device-delete="<%= device._id %>" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%= t('devices.delete') %></button></span>
+          </span>
+        </article>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% }) %>
+  <% if (named) { %><p class="app-note"><%= t('devices.roomsNote') %></p><% } %>
+  <% } else { %>
+  <div class="dev-empty">
+    <span class="ico"><%- icon('lightbulb') %></span>
+    <h2><%= t('devices.empty.heading') %></h2>
+    <p><%= t('devices.empty.text') %></p>
+    <p><button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button> <a class="btn-pill btn-quiet" href="/help/start/first-device"><%= t('devices.empty.help') %></a></p>
+  </div>
+  <% } %>
+  <p class="donate"><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
+</main>
 
 <%- include('../fragments/device-modal'); -%>
 

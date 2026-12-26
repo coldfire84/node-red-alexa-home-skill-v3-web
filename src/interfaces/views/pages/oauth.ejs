@@ -13,10 +13,10 @@
         <div>
             <p><%= t('linking.needTo') %></p>
             <ul class="list-unstyled">
-                <li><img class="octicon octicon-shield" src="/static/octicons/shield-16.svg" alt=""> <%- tHtml('linking.stepAccount') %></li>
-                <li><img class="octicon octicon-checklist" src="/static/octicons/checklist-16.svg" alt=""> <%- tHtml('linking.stepDevices') %></li>
-                <li><img class="octicon octicon-download" src="/static/octicons/download-16.svg" alt=""> <%- tHtml('linking.stepNodes') %></li>
-                <li><img class="octicon octicon-repo-forked" src="/static/octicons/repo-forked-16.svg" alt=""> <%- tHtml('linking.stepFlows') %></li>
+                <li><%- icon('shield-check', 'ic-sm') %> <%- tHtml('linking.stepAccount') %></li>
+                <li><%- icon('list-checks', 'ic-sm') %> <%- tHtml('linking.stepDevices') %></li>
+                <li><%- icon('download-simple', 'ic-sm') %> <%- tHtml('linking.stepNodes') %></li>
+                <li><%- icon('git-fork', 'ic-sm') %> <%- tHtml('linking.stepFlows') %></li>
             </ul>
             <hr>
             <% if (user) { %>

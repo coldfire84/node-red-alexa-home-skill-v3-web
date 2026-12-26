@@ -76,11 +76,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   assert.equal(page.status, 200);
   // The table row of a device, by its id
   const row = (device) => {
+    // One tile per device in the room lists
     const rows = page.text
-      .split('<tr>')
+      .split('<li data-k=')
       .slice(1)
-      .map((r) => r.split('</tr>')[0]);
-    return rows.find((r) => r.includes("edit('" + device._id + "')"));
+      .map((r) => r.split('</li>')[0]);
+    return rows.find((r) => r.includes('data-device-edit="' + device._id + '"'));
   };
   const chipOf = (device) =>
     (row(device).match(
@@ -129,7 +130,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   );
 
   await t.test(
-    'the row shows no problem text, and the Manage buttons stay together on one line',
+    'the tile shows no problem text, and its Edit and Delete buttons stay together',
     async () => {
       for (const device of Object.values(flagged)) {
         const r = row(device);
@@ -141,7 +142,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         }
         assert.match(
           r,
-          /<td class="device-manage">\s*<div class="d-flex flex-nowrap gap-1">\s*<button[^>]*>Edit<\/button>\s*<button[^>]*>Delete<\/button>\s*<\/div>/
+          /<span class="dev-actions device-manage"><button[^>]*>Edit<\/button><button[^>]*>Delete<\/button><\/span>/
         );
       }
       assert.match(row(clean[0]), /aria-label="Edit Kitchen Light"/);

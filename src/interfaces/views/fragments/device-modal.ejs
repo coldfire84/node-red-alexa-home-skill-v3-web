@@ -144,7 +144,7 @@
 								<div class="form-check">
 										<input title="<%= t('deviceForm.types.OTHER') %>" type="checkbox" class="form-check-input" id="OTHER" name="appType" aria-describedby="displayCategories-feedback" value="OTHER" onclick='checkType(this)'>
 										<label class="form-check-label" for="OTHER">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.advancedTip') %>"><%= t('deviceForm.types.OTHER') %> <img src="/static/images/alexa-24px.png" alt="Alexa">&nbsp;<img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.advancedTip') %>"><%= t('deviceForm.types.OTHER') %> <img src="/static/images/alexa-24px.png" alt="Alexa">&nbsp;<%- icon('question', 'ic-sm') %></a>
 										</label>
 									<br />
 								</div>
@@ -159,116 +159,116 @@
 									<div class="form-check">
 										<input title="<%= t('interfaces.BrightnessController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="BrightnessController" value="BrightnessController">
 										<label class="form-check-label" for="BrightnessController">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.BrightnessController.tip') %>"><%= t('deviceForm.caps.BrightnessController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.BrightnessController.tip') %>"><%= t('deviceForm.caps.BrightnessController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.ChannelController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ChannelController" value="ChannelController">
 										<label class="form-check-label" for="ChannelController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ChannelController.tip') %>"><%= t('deviceForm.caps.ChannelController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ChannelController.tip') %>"><%= t('deviceForm.caps.ChannelController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 									<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.ColorController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorController" value="ColorController">
 										<label class="form-check-label" for="ColorController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorController.tip') %>"><%= t('deviceForm.caps.ColorController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorController.tip') %>"><%= t('deviceForm.caps.ColorController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.ColorTemperatureController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ColorTemperatureController" value="ColorTemperatureController">
 										<label class="form-check-label" for="ColorTemperatureController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorTemperatureController.tip') %>"><%= t('deviceForm.caps.ColorTemperatureController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ColorTemperatureController.tip') %>"><%= t('deviceForm.caps.ColorTemperatureController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.ContactSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ContactSensor" value="ContactSensor">
 										<label class="form-check-label" for="ContactSensor">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ContactSensor.tip') %>"><%= t('deviceForm.caps.ContactSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ContactSensor.tip') %>"><%= t('deviceForm.caps.ContactSensor.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.InputController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="InputController" value="InputController">
 										<label class="form-check-label" for="InputController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.InputController.tip') %>"><%= t('deviceForm.caps.InputController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.InputController.tip') %>"><%= t('deviceForm.caps.InputController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.LockController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="LockController" value="LockController">
 										<label class="form-check-label" for="LockController">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.LockController.tip') %>"><%= t('deviceForm.caps.LockController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.LockController.tip') %>"><%= t('deviceForm.caps.LockController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.MotionSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="MotionSensor" value="MotionSensor">
 										<label class="form-check-label" for="MotionSensor">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.MotionSensor.tip') %>"><%= t('deviceForm.caps.MotionSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.MotionSensor.tip') %>"><%= t('deviceForm.caps.MotionSensor.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.PercentageController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PercentageController" value="PercentageController">
 									<label class="form-check-label" for="PercentageController">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PercentageController.tip') %>"><%= t('deviceForm.caps.PercentageController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PercentageController.tip') %>"><%= t('deviceForm.caps.PercentageController.label') %> <%- icon('question', 'ic-sm') %></a>
 									</label>
 									<br />
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.PlaybackController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PlaybackController" value="PlaybackController">
 										<label class="form-check-label" for="PlaybackController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PlaybackController.tip') %>"><%= t('deviceForm.caps.PlaybackController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PlaybackController.tip') %>"><%= t('deviceForm.caps.PlaybackController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.PowerController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="PowerController" value="PowerController">
 										<label class="form-check-label" for="PowerController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PowerController.tip') %>"><%= t('deviceForm.caps.PowerController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.PowerController.tip') %>"><%= t('deviceForm.caps.PowerController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.RangeController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="RangeController" value="RangeController">
 										<label class="form-check-label" for="RangeController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.RangeController.tip') %>"><%= t('deviceForm.caps.RangeController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.RangeController.tip') %>"><%= t('deviceForm.caps.RangeController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 											<input title="<%= t('interfaces.SceneController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="SceneController" value="SceneController">
 										<label class="form-check-label" for="SceneController">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.SceneController.tip') %>"><%= t('deviceForm.caps.SceneController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.SceneController.tip') %>"><%= t('deviceForm.caps.SceneController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.Speaker') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="Speaker" value="Speaker">
 										<label class="form-check-label" for="Speaker">
-												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.Speaker.tip') %>"><%= t('deviceForm.caps.Speaker.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+												<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.Speaker.tip') %>"><%= t('deviceForm.caps.Speaker.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.StepSpeaker') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="StepSpeaker" value="StepSpeaker">
 										<label class="form-check-label" for="StepSpeaker">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.StepSpeaker.tip') %>"><%= t('deviceForm.caps.StepSpeaker.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.StepSpeaker.tip') %>"><%= t('deviceForm.caps.StepSpeaker.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.TemperatureSensor') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="TemperatureSensor" value="TemperatureSensor">
 										<label class="form-check-label" for="TemperatureSensor">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.TemperatureSensor.tip') %>"><%= t('deviceForm.caps.TemperatureSensor.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.TemperatureSensor.tip') %>"><%= t('deviceForm.caps.TemperatureSensor.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 									</div>
 									<div class="form-check">
 										<input title="<%= t('interfaces.ThermostatController') %>" type="checkbox" class="form-check-input" name="capabilities" aria-describedby="capabilities-feedback" id="ThermostatController" value="ThermostatController">
 										<label class="form-check-label" for="ThermostatController">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ThermostatController.tip') %>"><%= t('deviceForm.caps.ThermostatController.label') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.caps.ThermostatController.tip') %>"><%= t('deviceForm.caps.ThermostatController.label') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<br />
 									</div>
@@ -349,7 +349,7 @@
 									<div class="form-check">
 										<input title="<%= t('deviceForm.requirePin') %>" type="checkbox" class="form-check-input" id="RequirePIN">
 										<label class="form-check-label" for="RequirePIN">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.requirePinTip') %>"><%= t('deviceForm.requirePin') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.requirePinTip') %>"><%= t('deviceForm.requirePin') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 									</div>
 									<div class="input-group mb-3">
@@ -366,7 +366,7 @@
 									<div class="form-check">
 										<input title="<%= t('deviceForm.reportState') %>" type="checkbox" class="form-check-input" id="ReportState">
 										<label class="form-check-label" for="ReportState">
-											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.reportStateTip') %>"><%= t('deviceForm.reportState') %> <img class="octicon octicon-question" src="/static/octicons/question-16.svg" alt=""></a>
+											<a data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.reportStateTip') %>"><%= t('deviceForm.reportState') %> <%- icon('question', 'ic-sm') %></a>
 										</label>
 										<small id="reportStateInfo" class="form-text text-muted"><a href="/help/state/report-state" target="_blank" rel="noopener"><%= t('deviceForm.reportStateHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></small>
 									</div>
