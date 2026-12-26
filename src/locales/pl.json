@@ -985,7 +985,7 @@
     "close": {
       "heading": "Zacznij od jednego urządzenia",
       "text": "Możesz to wypróbować, zanim podłączysz cokolwiek prawdziwego: pierwszy przepływ pokazuje każde polecenie na pasku bocznym debugowania w Node-RED.",
-      "start": "Przeczytaj Pierwsze kroki"
+      "start": "Przeczytaj przewodnik konfiguracji"
     },
     "support": "Hosting jest opłacany z darowizn. Jeśli ta usługa Ci się przydaje, możesz pomóc przez <a href=\"{{paypal}}\">PayPal</a> lub <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

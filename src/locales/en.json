@@ -969,7 +969,7 @@
     "close": {
       "heading": "Start with one device",
       "text": "You can try it before you connect anything real: the first flow shows each command in the Node-RED debug sidebar.",
-      "start": "Read Get started"
+      "start": "Read the setup guide"
     },
     "support": "Hosting is paid for by donations. If this service is useful to you, you can help through <a href=\"{{paypal}}\">PayPal</a> or <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

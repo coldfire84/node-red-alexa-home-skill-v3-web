@@ -969,7 +969,7 @@
     "close": {
       "heading": "Start med én enhet",
       "text": "Du kan prøve før du kobler til noe ekte: den første flyten viser hver kommando i feilsøkingssidepanelet (debug) i Node-RED.",
-      "start": "Les Kom i gang"
+      "start": "Les oppsettguiden"
     },
     "support": "Driften betales med donasjoner. Hvis du har nytte av tjenesten, kan du hjelpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

@@ -985,7 +985,7 @@
     "close": {
       "heading": "Pradėkite nuo vieno įrenginio",
       "text": "Galite išbandyti prieš prijungdami ką nors tikra: pirmasis srautas kiekvieną komandą parodo Node-RED derinimo šoninėje juostoje.",
-      "start": "Skaityti „Pirmieji žingsniai“"
+      "start": "Skaityti sąrankos vadovą"
     },
     "support": "Prieglobą apmoka aukos. Jei ši paslauga jums naudinga, galite padėti per <a href=\"{{paypal}}\">PayPal</a> arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

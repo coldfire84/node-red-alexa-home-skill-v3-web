@@ -977,7 +977,7 @@
     "close": {
       "heading": "Comece com um dispositivo",
       "text": "Você pode testar antes de conectar qualquer coisa real: o primeiro fluxo mostra cada comando na barra lateral de depuração do Node-RED.",
-      "start": "Leia Primeiros passos"
+      "start": "Ler o guia de configuração"
     },
     "support": "A hospedagem é paga com doações. Se este serviço é útil para você, pode ajudar pelo <a href=\"{{paypal}}\">PayPal</a> ou pelo <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

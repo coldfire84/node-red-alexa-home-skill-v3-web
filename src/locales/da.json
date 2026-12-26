@@ -969,7 +969,7 @@
     "close": {
       "heading": "Start med én enhed",
       "text": "Du kan prøve det, før du forbinder noget rigtigt: det første flow viser hver kommando i Node-RED's debug-sidepanel.",
-      "start": "Læs Kom godt i gang"
+      "start": "Læs opsætningsguiden"
     },
     "support": "Hostingen betales af donationer. Hvis du har gavn af tjenesten, kan du hjælpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

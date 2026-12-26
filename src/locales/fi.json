@@ -969,7 +969,7 @@
     "close": {
       "heading": "Aloita yhdellä laitteella",
       "text": "Voit kokeilla ennen kuin liität mitään oikeaa: ensimmäinen työnkulku näyttää jokaisen komennon Node-REDin debug-sivupalkissa.",
-      "start": "Lue aloitusohjeet"
+      "start": "Lue käyttöönotto-opas"
     },
     "support": "Ylläpito katetaan lahjoituksilla. Jos palvelusta on sinulle hyötyä, voit tukea sitä <a href=\"{{paypal}}\">PayPalin</a> tai <a href=\"{{sponsors}}\">GitHub Sponsorsin</a> kautta."
   },

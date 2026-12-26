@@ -969,7 +969,7 @@
     "close": {
       "heading": "Börja med en enhet",
       "text": "Du kan prova innan du ansluter något riktigt: det första flödet visar varje kommando i felsökningspanelen (debug) i Node-RED.",
-      "start": "Läs Kom igång"
+      "start": "Läs installationsguiden"
     },
     "support": "Driften betalas med donationer. Om tjänsten är till nytta för dig kan du hjälpa till via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

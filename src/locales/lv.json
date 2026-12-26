@@ -977,7 +977,7 @@
     "close": {
       "heading": "Sāciet ar vienu ierīci",
       "text": "To var izmēģināt, pirms pievienojat kaut ko īstu: pirmā plūsma parāda katru komandu Node-RED atkļūdošanas sānjoslā.",
-      "start": "Lasīt \"Darba sākšana\""
+      "start": "Lasīt iestatīšanas ceļvedi"
     },
     "support": "Hostingu apmaksā ziedojumi. Ja šis pakalpojums jums noder, varat palīdzēt, izmantojot <a href=\"{{paypal}}\">PayPal</a> vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

@@ -977,7 +977,7 @@
     "close": {
       "heading": "Commencez par un appareil",
       "text": "Vous pouvez essayer avant de brancher quoi que ce soit de réel : le premier flux affiche chaque commande dans la barre latérale de débogage de Node-RED.",
-      "start": "Lire Premiers pas"
+      "start": "Lire le guide de mise en route"
     },
     "support": "L'hébergement est financé par des dons. Si ce service vous est utile, vous pouvez aider via <a href=\"{{paypal}}\">PayPal</a> ou <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },

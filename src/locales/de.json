@@ -969,7 +969,7 @@
     "close": {
       "heading": "Mit einem Gerät beginnen",
       "text": "Sie können alles ausprobieren, bevor Sie echte Geräte anschließen: Der erste Flow zeigt jeden Befehl in der Debug-Seitenleiste von Node-RED.",
-      "start": "„Erste Schritte“ lesen"
+      "start": "Zur Einrichtungsanleitung"
     },
     "support": "Das Hosting wird durch Spenden bezahlt. Wenn Ihnen dieser Dienst nützt, können Sie über <a href=\"{{paypal}}\">PayPal</a> oder <a href=\"{{sponsors}}\">GitHub Sponsors</a> helfen."
   },
