@@ -85,7 +85,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const file of files) {
       const text = fs.readFileSync(file, 'utf8');
       assert.doesNotMatch(text, /docs\.cb-net\.co\.uk/, path.relative(SRC, file));
-      for (const m of text.matchAll(/["'(](\/help\/[a-z-]+(?:\/[a-z-]+)?(?:#[A-Za-z-]+)?)/g)) {
+      for (const m of text.matchAll(/["'(](\/help\/[a-z-]+(?:\/[a-z0-9-]+)?(?:#[A-Za-z-]+)?)/g)) {
         if (/^\/help\/(flows|search)/.test(m[1])) continue;
         found.add(m[1]);
         assert.ok(help.exists(m[1]), path.relative(SRC, file) + ': ' + m[1]);

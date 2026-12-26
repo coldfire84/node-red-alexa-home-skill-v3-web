@@ -3,6 +3,7 @@
   "match": [
     "PowerController"
   ],
+  "topic": "kitchen-plug",
   "nodes": [
     {
       "id": "d4c0000000000001",

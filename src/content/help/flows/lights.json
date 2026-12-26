@@ -1,6 +1,9 @@
 {
   "name": "Lights: on, off and brightness",
-  "match": ["BrightnessController"],
+  "match": [
+    "BrightnessController"
+  ],
+  "topic": "lounge-lamp",
   "nodes": [
     {
       "id": "b2a0000000000001",

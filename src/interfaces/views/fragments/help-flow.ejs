@@ -1,31 +1,28 @@
 <%# One flow in an article: its picture, the JSON to copy or download, and
     when signed in a choice of the person's devices to set it up for %>
-<div class="help-flow-card" data-flow-card data-flow-id="<%= flow.id %>">
-  <figure class="help-flow-picture">
-    <%- flow.picture %>
-  </figure>
+<figure class="flow-box help-flow-card" data-flow-card data-flow-id="<%= flow.id %>"<% if (flow.example) { %> data-flow-topic="<%= flow.example %>"<% } %>>
+  <div class="flow-canvas"><%- flow.picture %></div>
+  <div class="flow-bar">
+    <span class="file"><%- icon('file-code', 'ic-sm') %><span translate="no"><%= flow.file %></span></span>
+    <% if (flow.devices.length) { %>
+    <label class="field-pill" for="flow-device-<%= flow.id %>"><small><%= t('help.flow.useDevice') %></small>
+      <select id="flow-device-<%= flow.id %>" data-flow-device aria-describedby="flow-device-help-<%= flow.id %>">
+        <% flow.devices.forEach(function (d) { %>
+        <option value="<%= d.id %>"<%= d.id === flow.selected ? ' selected' : '' %> translate="no"><%= d.name %></option>
+        <% }) %>
+      </select><%- icon('caret-down', 'ic-sm') %></label>
+    <% } %>
+    <span class="grow"></span>
+    <a class="btn-pill btn-quiet btn-sm" href="/help/flows/<%= flow.file %><%= flow.selected ? '?device=' + flow.selected : '' %>" download data-flow-download><%- icon('download-simple', 'ic-sm') %><span><%= t('help.flow.download') %></span></a>
+    <button type="button" class="btn-pill btn-ink btn-sm" data-copy="#flow-json-<%= flow.id %>" hidden><%- icon('copy', 'ic-sm') %><span data-copy-label><%= t('help.flow.copy') %></span></button>
+  </div>
   <% if (flow.devices.length) { %>
-  <div class="help-flow-device">
-    <label for="flow-device-<%= flow.id %>" class="form-label"><%= t('help.flow.useDevice') %></label>
-    <select id="flow-device-<%= flow.id %>" class="form-select" data-flow-device aria-describedby="flow-device-help-<%= flow.id %>">
-      <% flow.devices.forEach(function (d) { %>
-      <option value="<%= d.id %>"<%= d.id === flow.selected ? ' selected' : '' %> translate="no"><%= d.name %></option>
-      <% }) %>
-    </select>
-    <p id="flow-device-help-<%= flow.id %>" class="form-text"><%= t('help.flow.useDeviceHelp') %></p>
-  </div>
+  <p id="flow-device-help-<%= flow.id %>" class="flow-note"><%= t('help.flow.useDeviceHelp') %></p>
   <% } else if (user && flow.personal) { %>
-  <p class="help-flow-device form-text"><%= t('help.flow.noDevice') %></p>
+  <p class="flow-note"><%= t('help.flow.noDevice') %></p>
   <% } %>
-  <div class="help-flow-code">
-    <div class="help-flow-bar">
-      <span class="help-flow-file"><%- icon('file-code') %><span translate="no"><%= flow.file %></span></span>
-      <span class="help-flow-actions">
-        <a class="btn btn-sm btn-outline-secondary" href="/help/flows/<%= flow.file %><%= flow.selected ? '?device=' + flow.selected : '' %>" download data-flow-download><%- icon('download') %><span><%= t('help.flow.download') %></span></a>
-        <button type="button" class="btn btn-sm btn-primary" data-copy="#flow-json-<%= flow.id %>" hidden><%- icon('copy') %><span data-copy-label><%= t('help.flow.copy') %></span></button>
-      </span>
-    </div>
+  <details class="json"><summary><%- icon('caret-right', 'ic-sm') %><%= t('help.flow.json') %></summary>
     <pre class="help-flow-json" tabindex="0" aria-label="<%= t('help.flow.json') %>"><code id="flow-json-<%= flow.id %>" translate="no"><%= flow.json %></code></pre>
-    <script type="application/json" data-flow-template><%- safeJson(JSON.parse(flow.template)) %></script>
-  </div>
-</div>
+  </details>
+  <script type="application/json" data-flow-template><%- safeJson(JSON.parse(flow.template)) %></script>
+</figure>

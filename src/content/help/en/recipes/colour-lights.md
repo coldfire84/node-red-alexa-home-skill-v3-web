@@ -25,7 +25,7 @@ related: recipes/lights, reference/messages
 
 1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
 2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
-3. Double-click **Send to the bulb** and choose your MQTT broker. In the function, change `lounge-bulb` to your bulb's topic.
+3. Double-click **Send to the bulb** and choose your MQTT broker. The function sends to the Tasmota topic [[topic]], made from your device's name. If your bulb uses another topic, change it in the function.
 4. Choose **Deploy**. Under the device's node you see **connected**.
 
 ## What arrives in your flow {#messages}

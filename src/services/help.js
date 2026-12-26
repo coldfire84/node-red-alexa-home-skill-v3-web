@@ -25,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const MarkdownIt = require('markdown-it');
 const sanitizeHtml = require('sanitize-html');
-const octicons = require('@primer/octicons');
+const { icon } = require('./icons');
 const i18n = require('./i18n');
 
 const CONTENT_DIR = path.join(__dirname, '..', 'content', 'help');
@@ -60,6 +60,8 @@ const ICONS = {
   say: 'comment',
   device: 'device-mobile',
   gear: 'gear',
+  house: 'house-simple',
+  broker: 'broadcast',
 };
 const CALLOUTS = { note: 'info', tip: 'tip', warning: 'alert', check: 'check' };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -141,9 +143,13 @@ function markdown() {
       const label = env.t('help.callout.' + kind);
       // The callout's own text: no headings in "On this page"
       const inner = Object.assign({}, env, { toc: undefined });
+      // Straight after a heading that already says the same ("Check it
+      // worked"), the label is left out rather than repeated
+      const before = tokens[idx - 1] && tokens[idx - 1].type === 'heading_close' ? tokens[idx - 2] : undefined;
+      const repeats = before && before.content.trim().toLowerCase() === String(label).trim().toLowerCase();
       return (
         '<div class="help-callout help-callout-' + kind + '"><span class="help-icon" data-icon="' + CALLOUTS[kind] + '"></span>' +
-        '<div class="help-callout-body"><p class="help-callout-label">' + escapeHtml(label) + '</p>' +
+        '<div class="help-callout-body">' + (repeats ? '' : '<p class="help-callout-label">' + escapeHtml(label) + '</p>') +
         md.render(token.content, inner) + '</div></div>\n'
       );
     }
@@ -226,13 +232,15 @@ function sanitize(html) {
 function finish(html, exampleDevice) {
   return html
     .replace(/<span class="help-icon" data-icon="([a-z-]+)"><\/span>/g, (m, name) =>
-      ICONS[name] ? '<span class="help-icon">' + octicons[ICONS[name]].toSVG({ 'aria-hidden': 'true', focusable: 'false' }) + '</span>' : ''
+      ICONS[name] ? '<span class="help-icon">' + icon(ICONS[name]) + '</span>' : ''
     )
     .replace(/<img src="/g, '<img loading="lazy" decoding="async" src="')
     .replace(/<table>/g, '<div class="help-table"><table class="table">')
     .replace(/<\/table>/g, '</table></div>')
     .replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" class="help-external" rel="noopener"')
     .replace(/\[\[username\]\]/g, '<span class="help-you" data-you="username"></span>')
+    // [[topic]]: the MQTT topic in the article's flow, from the chosen device
+    .replace(/\[\[topic\]\]/g, '<code class="help-you" data-you="topic"></code>')
     // [[device]], or [[device|Hall Thermostat]] where the usual example
     // name would read oddly
     .replace(/\[\[device(?:\|([^\]<>]{1,40}))?\]\]/g, (m, name) => '<span class="help-you" data-you="device">' + escapeHtml(name || exampleDevice) + '</span>');
@@ -290,7 +298,9 @@ function readFlows() {
     const id = entry.name.slice(0, -5);
     const data = JSON.parse(fs.readFileSync(path.join(FLOWS_DIR, entry.name), 'utf8'));
     // personal: false for a flow with several devices (not set up for one)
-    flows[id] = { id, name: data.name, match: data.match || [], personal: data.personal !== false, nodes: data.nodes };
+    // topic: the example MQTT topic its nodes use, replaced by one made from
+    // the chosen device's name
+    flows[id] = { id, name: data.name, match: data.match || [], personal: data.personal !== false, topic: data.topic, nodes: data.nodes };
   }
   return flows;
 }

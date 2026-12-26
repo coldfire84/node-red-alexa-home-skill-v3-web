@@ -66,16 +66,34 @@
     var download = card.querySelector('[data-flow-download]');
     if (!select || !template || !code) return;
     var nodes = JSON.parse(template.textContent);
+    // The flow's example MQTT topic, replaced by one made from the device's
+    // name (as the server does)
+    var example = card.getAttribute('data-flow-topic');
+    var topicFor = function (name) {
+      var t = name.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      return t || example;
+    };
     select.addEventListener('change', function () {
       var option = select.options[select.selectedIndex];
       var name = option.textContent;
+      var topic = example ? topicFor(name) : '';
+      var swap = function (s) { return typeof s === 'string' && topic ? s.split(example).join(topic) : s; };
       var out = nodes.map(function (n) {
-        if (n.type !== 'alexa-smart-home-v3' && n.type !== 'alexa-smart-home-v3-state') return n;
         var copy = Object.assign({}, n);
-        copy.device = select.value;
-        copy.name = n.type === 'alexa-smart-home-v3-state' ? name + ' (state)' : name;
+        if (n.type === 'alexa-smart-home-v3' || n.type === 'alexa-smart-home-v3-state') {
+          copy.device = select.value;
+          copy.name = n.type === 'alexa-smart-home-v3-state' ? name + ' (state)' : name;
+        } else if (topic && n.type === 'function') {
+          copy.func = swap(n.func);
+        } else if (topic && (n.type === 'mqtt in' || n.type === 'mqtt out')) {
+          copy.topic = swap(n.topic);
+          copy.name = swap(n.name);
+        } else {
+          return n;
+        }
         return copy;
       });
+      if (topic) document.querySelectorAll('[data-you="topic"]').forEach(function (el) { el.textContent = topic; });
       code.textContent = JSON.stringify(out, null, 2);
       card.querySelectorAll('[data-fp-alexa]').forEach(function (text) {
         text.textContent = text.getAttribute('data-fp-alexa') === 'state' ? name + ' (state)' : name;

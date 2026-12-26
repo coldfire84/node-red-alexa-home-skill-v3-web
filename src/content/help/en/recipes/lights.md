@@ -2,7 +2,7 @@
 title: "Lights: on, off and brightness"
 summary: Turn a light on and off and set its brightness, and show its state in the Alexa and Google apps.
 order: 1
-revision: 1
+revision: 2
 related: recipes/colour-lights, state/report-state, devices/types
 ---
 
@@ -12,8 +12,8 @@ related: recipes/colour-lights, state/report-state, devices/types
 
 ```say
 "Alexa, turn on [[device]]"
-"Alexa, set [[device]] to 40 percent"
-"Hey Google, dim [[device]]"
+"Hey Google, set [[device]] to 40 percent"
+"Alexa, dim [[device]]"
 ```
 
 ## The flow {#flow}
@@ -27,7 +27,7 @@ The function turns each command into a message for a light running Tasmota firmw
 
 1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
 2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
-3. Double-click **Send to the light** and choose your MQTT broker. In the function, change `lounge-lamp` to your light's topic.
+3. Double-click **Send to the light** and choose your MQTT broker. The function sends to the Tasmota topic [[topic]], made from your device's name. If your light uses another topic, change it in the function.
 4. Choose **Deploy**. Under the device's node you see **connected**.
 
 ## What arrives in your flow {#messages}

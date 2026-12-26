@@ -1,0 +1,124 @@
+{
+  "name": "Zigbee2MQTT: a dimmable light",
+  "match": [
+    "BrightnessController"
+  ],
+  "topic": "lounge-lamp",
+  "nodes": [
+    {
+      "id": "e5b0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Lounge Lamp",
+      "topic": "",
+      "x": 140,
+      "y": 100,
+      "wires": [
+        [
+          "e5b0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "e5b0000000000002",
+      "type": "function",
+      "name": "Command to Zigbee2MQTT",
+      "func": "// Turns commands into Zigbee2MQTT messages.\n// \"lounge-lamp\" is the light's friendly name in Zigbee2MQTT.\nconst topic = 'zigbee2mqtt/lounge-lamp/set';\nswitch (msg.command) {\n  case 'TurnOn':\n  case 'TurnOff':\n    return { topic, payload: { state: msg.payload } };\n  case 'SetBrightness':\n    // Alexa and Google send 0 to 100; Zigbee2MQTT uses 0 to 254\n    return { topic, payload: { state: 'ON', brightness: Math.round(msg.payload * 2.54) } };\n  case 'AdjustBrightness':\n    // Alexa only: \"brighter\" or \"dim\"\n    return { topic, payload: { brightness_step: Math.round(msg.payload * 2.54) } };\n}\nreturn null;",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 400,
+      "y": 100,
+      "wires": [
+        [
+          "e5b0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "e5b0000000000003",
+      "type": "mqtt out",
+      "name": "Send to Zigbee2MQTT",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "e5b0000000000009",
+      "x": 650,
+      "y": 100,
+      "wires": []
+    },
+    {
+      "id": "e5b0000000000004",
+      "type": "mqtt in",
+      "name": "zigbee2mqtt/lounge-lamp",
+      "topic": "zigbee2mqtt/lounge-lamp",
+      "qos": "1",
+      "datatype": "json",
+      "broker": "e5b0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 170,
+      "y": 180,
+      "wires": [
+        [
+          "e5b0000000000005"
+        ]
+      ]
+    },
+    {
+      "id": "e5b0000000000005",
+      "type": "function",
+      "name": "State from Zigbee2MQTT",
+      "func": "// Zigbee2MQTT reports the light's state (also when it changes another way):\n// pass it on to Alexa and Google\nconst state = {};\nif (msg.payload.state === 'ON' || msg.payload.state === 'OFF') state.power = msg.payload.state;\nif (typeof msg.payload.brightness === 'number') state.brightness = Math.round(msg.payload.brightness / 2.54);\nif (!Object.keys(state).length) return null;\nreturn { payload: { state }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 420,
+      "y": 180,
+      "wires": [
+        [
+          "e5b0000000000006"
+        ]
+      ]
+    },
+    {
+      "id": "e5b0000000000006",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Lounge Lamp (state)",
+      "topic": "",
+      "x": 670,
+      "y": 180,
+      "wires": []
+    },
+    {
+      "id": "e5b0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

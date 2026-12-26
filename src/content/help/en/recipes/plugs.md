@@ -26,7 +26,7 @@ The top row sends commands to the plug. The bottom row listens to the plug's own
 
 1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
 2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
-3. Choose your MQTT broker in both MQTT nodes. Change `kitchen-plug` to your plug's topic in the function and in **stat/kitchen-plug/POWER**.
+3. Choose your MQTT broker in both MQTT nodes. The flow uses the Tasmota topic [[topic]], made from your device's name. If your plug uses another topic, change it in the function and in the **mqtt in** node.
 4. Choose **Deploy**. Under the device's node you see **connected**.
 
 ## What arrives in your flow {#messages}

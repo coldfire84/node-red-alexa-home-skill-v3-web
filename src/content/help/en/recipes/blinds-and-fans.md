@@ -29,7 +29,7 @@ This flow is for a blind on a Tasmota shutter. It keeps the position, so "raise"
 
 1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
 2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
-3. Choose your MQTT broker in **Send to the blind**. In the function, change `kitchen-blind` to your blind's topic.
+3. Choose your MQTT broker in **Send to the blind**. The function sends to the Tasmota topic [[topic]], made from your device's name. If your blind uses another topic, change it in the function.
 4. Choose **Deploy**. Under the device's node you see **connected**.
 
 ## What arrives in your flow {#messages}

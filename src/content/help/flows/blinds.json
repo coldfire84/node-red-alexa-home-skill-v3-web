@@ -3,6 +3,7 @@
   "match": [
     "RangeController"
   ],
+  "topic": "kitchen-blind",
   "nodes": [
     {
       "id": "f6e0000000000001",

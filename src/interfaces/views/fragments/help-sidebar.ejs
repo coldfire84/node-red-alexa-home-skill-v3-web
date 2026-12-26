@@ -5,22 +5,20 @@
   var currentSlug = locals.article ? article.slug : null;
   var badge = function (a) { return a.fallback ? '<span class="help-en" lang="en" title="' + t('help.englishBadgeLabel') + '">EN</span><span class="visually-hidden"> (' + t('help.englishBadgeLabel') + ')</span>' : ''; };
 %>
-<details class="help-nav-fold" open data-help-nav>
-  <summary class="help-nav-summary"><%- icon('list-unordered') %><span><%= current ? t('help.sections.' + current.id + '.title') : t('help.nav.label') %></span></summary>
-  <nav class="help-nav" aria-label="<%= t('help.nav.label') %>">
-    <% if (current) { %>
-    <p class="help-nav-heading"><a href="/help/<%= current.id %>"><%= t('help.sections.' + current.id + '.title') %></a></p>
-    <ol class="help-nav-list<%= current.id === 'start' ? ' help-nav-steps' : '' %>">
-      <% current.articles.forEach(function (a) { %>
-      <li><a href="<%= a.url %>"<%- a.slug === currentSlug ? ' aria-current="page" class="active"' : '' %>><% if (current.id === 'start' && a.step) { %><span class="help-step-num" aria-hidden="true"><%= a.step %></span><% } %><span><%= a.title %></span><%- badge(a) %></a></li>
-      <% }) %>
-    </ol>
-    <% } %>
-    <p class="help-nav-heading"><%= current ? t('help.nav.otherSections') : t('help.nav.label') %></p>
-    <ul class="help-nav-list help-nav-sections">
-      <% helpSections.forEach(function (s) { if (current && s.id === current.id) return; %>
-      <li><a href="/help/<%= s.id %>"><%- icon(s.icon) %><span><%= t('help.sections.' + s.id + '.title') %></span></a></li>
-      <% }) %>
-    </ul>
-  </nav>
+<details class="help-nav-fold full" open data-help-nav>
+  <summary class="help-nav-summary"><%- icon('list-bullets', 'ic-sm') %><span><%= current ? t('help.sections.' + current.id + '.title') : t('help.nav.label') %></span><%- icon('caret-down', 'ic-sm') %></summary>
+  <% if (current) { %>
+  <h2><a href="/help/<%= current.id %>"><%= t('help.sections.' + current.id + '.title') %></a></h2>
+  <ul>
+    <% current.articles.forEach(function (a) { %>
+    <li><a href="<%= a.url %>"<%- a.slug === currentSlug ? ' aria-current="page"' : '' %>><% if (current.id === 'start') { %><span class="sn"><% if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><% } %><span><%= a.title %></span><%- badge(a) %></a></li>
+    <% }) %>
+  </ul>
+  <% } %>
+  <h2><%= current ? t('help.nav.otherSections') : t('help.nav.label') %></h2>
+  <ul>
+    <% helpSections.forEach(function (s) { if (current && s.id === current.id) return; %>
+    <li><a href="/help/<%= s.id %>"><%- icon(s.icon, 'ic-sm') %><span><%= t('help.sections.' + s.id + '.title') %></span></a></li>
+    <% }) %>
+  </ul>
 </details>

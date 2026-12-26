@@ -1,7 +1,7 @@
 ---
 title: Moving from another service
 summary: Run this service alongside another one, then move your devices over.
-order: 2
+order: 4
 revision: 1
 related: start/how-it-works
 ---

@@ -1,15 +1,11 @@
 <%- include('../fragments/header'); -%>
-<div class="container-xxl help">
-  <div class="help-layout help-layout-wide">
-    <aside class="help-sidebar">
+<main id="main" class="wrap help">
+  <div class="doc doc-wide">
+    <nav class="doc-nav" aria-label="<%= t('help.nav.label') %>">
       <%- include('../fragments/help-sidebar') %>
-    </aside>
-    <main class="help-main" id="help-article" tabindex="-1">
-      <nav aria-label="<%= t('help.nav.breadcrumb') %>">
-        <ol class="breadcrumb help-breadcrumb">
-          <li class="breadcrumb-item"><a href="/help"><%= t('help.title') %></a></li>
-        </ol>
-      </nav>
+    </nav>
+    <div class="article" id="help-article" tabindex="-1">
+      <ol class="crumbs" aria-label="<%= t('help.nav.breadcrumb') %>"><li><a href="/help"><%= t('help.title') %></a></li></ol>
       <h1><%= t('help.search.title') %></h1>
       <%- include('../fragments/help-search-box', { searchId: 'help-q-page', large: true }) %>
       <% if (q) { %>
@@ -24,9 +20,9 @@
         <% }) %>
       </ol>
       <% } %>
-    </main>
+    </div>
   </div>
-</div>
+</main>
 <script src="/static/js/help-search.js"></script>
 <script src="/static/js/help.js"></script>
 <%- include('../fragments/footer'); -%>

@@ -4,6 +4,7 @@
     "ColorController",
     "ColorTemperatureController"
   ],
+  "topic": "lounge-bulb",
   "nodes": [
     {
       "id": "c3b0000000000001",

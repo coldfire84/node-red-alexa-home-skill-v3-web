@@ -46,11 +46,31 @@ function matching(devices, match) {
   return devices.filter((d) => (d.capabilities || []).some((c) => match.includes(c)));
 }
 
-// A flow's nodes with the device filled in (a copy)
-function withDevice(nodes, device) {
+// An MQTT topic made from a device's name: "Bedside Lamp" is bedside-lamp
+function topicFor(device, example) {
+  const topic = String((device && device.friendlyName) || '')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return topic || example;
+}
+
+// A flow's nodes with the device filled in (a copy); with an example topic,
+// the function and MQTT nodes use one made from the device's name
+function withDevice(nodes, device, example) {
+  const topic = device && example ? topicFor(device, example) : undefined;
+  const swap = (s) => (typeof s === 'string' && topic ? s.split(example).join(topic) : s);
   return nodes.map((n) => {
-    if (!device || !ALEXA_NODES.has(n.type)) return n;
-    return Object.assign({}, n, { device: String(device.endpointId), name: n.type === 'alexa-smart-home-v3-state' ? device.friendlyName + ' (state)' : device.friendlyName });
+    if (!device) return n;
+    if (ALEXA_NODES.has(n.type)) {
+      return Object.assign({}, n, { device: String(device.endpointId), name: n.type === 'alexa-smart-home-v3-state' ? device.friendlyName + ' (state)' : device.friendlyName });
+    }
+    if (topic && n.type === 'function') return Object.assign({}, n, { func: swap(n.func) });
+    if (topic && (n.type === 'mqtt in' || n.type === 'mqtt out')) return Object.assign({}, n, { topic: swap(n.topic), name: swap(n.name) });
+    return n;
   });
 }
 
@@ -63,8 +83,10 @@ function flowView(id, devices, t) {
     id,
     name: flow.name,
     file: id + '.json',
-    picture: picture(withDevice(flow.nodes, selected), { id, title: t('help.flow.pictureTitle', { name: flow.name }) }),
-    json: JSON.stringify(withDevice(flow.nodes, selected), null, 2),
+    picture: picture(withDevice(flow.nodes, selected, flow.topic), { id, title: t('help.flow.pictureTitle', { name: flow.name }) }),
+    json: JSON.stringify(withDevice(flow.nodes, selected, flow.topic), null, 2),
+    example: flow.topic || '',
+    topic: flow.topic ? topicFor(selected, flow.topic) : '',
     template: JSON.stringify(flow.nodes),
     devices: choices.map((d) => ({ id: String(d.endpointId), name: d.friendlyName })),
     selected: selected ? String(selected.endpointId) : '',
@@ -74,7 +96,13 @@ function flowView(id, devices, t) {
 
 // The article's HTML with personal text filled in, split around its flows
 function parts(article, user, device, flows) {
+  // The topic in the article's first flow that has one
+  const withTopic = Object.values(flows).find((f) => f && f.topic);
   let html = article.html.replace(
+    /<code class="help-you" data-you="topic"><\/code>/g,
+    withTopic ? '<code class="help-you" data-you="topic" translate="no">' + escapeHtml(withTopic.topic) + '</code>' : ''
+  );
+  html = html.replace(
     /<span class="help-you" data-you="username"><\/span>/g,
     user ? '<strong class="help-you" translate="no">' + escapeHtml(user.username) + '</strong>' : ''
   );
@@ -179,7 +207,7 @@ router.get('/flows/:file', defaultLimiter, async (req, res, next) => {
   const devices = flow.personal ? matching(await ownDevices(req), flow.match) : [];
   const device = devices.find((d) => String(d.endpointId) === String(req.query.device)) || devices[0];
   res.attachment(m[1] + '.json');
-  res.type('application/json').send(JSON.stringify(withDevice(flow.nodes, device), null, 2) + '\n');
+  res.type('application/json').send(JSON.stringify(withDevice(flow.nodes, device, flow.topic), null, 2) + '\n');
 });
 
 ///////////////////////////////////////////////////////////////////////////
