@@ -1,0 +1,48 @@
+---
+title: Beskeder for hver grænseflade
+summary: Hvad msg.command og msg.payload indeholder for hver kommando.
+order: 1
+source: 1
+related: reference/state-messages, devices/types
+---
+
+Hver besked fra en **alexa-smart-home-v3**-node har `msg.command` (kommandoen) og `msg.payload` (dens værdi), ens for Alexa og Google overalt, hvor begge sender kommandoen. Den har også `msg.name` (enhedens navn) og `msg.acknowledge`.
+
+Beskeder fra Alexa har også `msg.extraInfo` (som regel tom); beskeder fra Google har `msg.params` (Googles egne parametre). Behold `msg._messageId`, `msg._endpointId` og `msg._confId`, hvis du sender beskeden til en svar-node.
+
+| Grænseflade | msg.command | msg.payload | Fra |
+|---|---|---|---|
+| Tænd/sluk | `TurnOn`, `TurnOff` | `"ON"`, `"OFF"` | Begge |
+| Lysstyrke | `SetBrightness` | 0 til 100 | Begge |
+| Lysstyrke | `AdjustBrightness` | -100 til 100 | Alexa |
+| Farve | `SetColor` | `{ hue: 0-360, saturation: 0-1, brightness: 0-1 }` | Begge |
+| Farvetemperatur | `SetColorTemperature` | kelvin, for eksempel 2700 | Begge |
+| Farvetemperatur | `IncreaseColorTemperature`, `DecreaseColorTemperature` | det samme som msg.command | Alexa |
+| Procent | `SetPercentage`, `AdjustPercentage` | 0 til 100, -100 til 100 | Alexa |
+| Interval | `SetRangeValue` | 0 til 100 (persienner), 0 til 10 (andre); ventilatorer i Google `"S1"` til `"S10"` | Begge |
+| Interval | `AdjustRangeValue` | en ændring, for eksempel -10 | Alexa |
+| Termostat | `SetTargetTemperature` | en temperatur | Begge |
+| Termostat | `AdjustTargetTemperature` | en ændring, for eksempel 1 eller -1 | Alexa |
+| Termostat | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Begge |
+| Lås | `Lock`, `Unlock` | det samme som msg.command | Begge |
+| Scene | `Activate` | `"ON"` | Begge |
+| Indgang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
+| Kanal | `ChangeChannel` | `"101"` eller et navn som `"BBC 1"` | Alexa |
+| Afspilning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Alexa |
+| Højttaler | `SetVolume` | 0 til 100 | Begge |
+| Højttaler, Højttaler (simpel) | `AdjustVolume` | en ændring; trin for Højttaler (simpel) | Alexa |
+| Højttaler | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+
+Termostatkommandoer fra Alexa har også `msg.temperatureScale` (`CELSIUS` eller `FAHRENHEIT`). Termostatkommandoer fra Google er altid i grader Celsius.
+
+Et eksempel for "Alexa, set Bedroom Light to 80%":
+
+```json
+{
+  "name": "Bedroom Light",
+  "command": "SetBrightness",
+  "payload": 80,
+  "acknowledge": true,
+  "extraInfo": {}
+}
+```

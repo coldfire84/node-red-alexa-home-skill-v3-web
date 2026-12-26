@@ -1,0 +1,45 @@
+---
+title: Alexa siger, at enheden ikke svarer
+summary: Tjek i rækkefølge, for én enhed eller for dem alle.
+order: 1
+source: 1
+contexts: troubleshoot
+related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
+---
+
+Indkreds først problemet.
+
+- **Er alle enheder holdt op med at virke?** Start med kontoen og forbindelsen til Node-RED: tjek 1 til 3.
+- **Én enhed?** Start med den enheds flow: tjek 4 til 6.
+- **Har det aldrig virket?** Gå [Kom godt i gang](/help/start) igennem igen.
+
+## 1. Er noden forbundet? {#connected}
+
+Kig under en hvilken som helst **alexa-smart-home-v3**-node i Node-RED. Der skal stå **connected** med en grøn prik. Hvis ikke, så se [Noden siger disconnected](/help/troubleshoot/node-disconnected).
+
+## 2. Når kommandoen frem til Node-RED? {#debug}
+
+Tilføj en **debug**-node efter enhedens **alexa-smart-home-v3**-node, sæt den til at vise hele beskeden, og vælg Deploy. Giv stemmekommandoen igen, og hold øje med debug-sidepanelet.
+
+- Der kommer en besked: tjenesten og noden er i orden. Gå til tjek 4.
+- Der kommer ingenting: gå til tjek 3.
+
+## 3. Er kontoen forbundet? {#linked}
+
+Åbn Alexa- eller Google Home-appen, og tjek, at skillen eller tjenesten stadig er forbundet. Hvis du har skiftet adgangskode eller fjernet forbindelserne, så forbind igen: [Forbind Alexa](/help/start/connect-alexa) eller [Forbind Google Home](/help/start/connect-google).
+
+## 4. Bekræfter noden kommandoen? {#acknowledge}
+
+Når **Auto Acknowledge** er slået fra, skal dit flow svare inden for 2 sekunder, ellers siger Alexa, at enheden ikke svarer. Slå det til igen, eller se [bekræft kommandoer](/help/state/acknowledge).
+
+## 5. Er Rapportér status slået til, uden at der sendes status? {#report-state}
+
+Hvis **Rapportér status** er slået til, men dit flow aldrig sender status, viser Alexa måske, at enheden ikke svarer. Send status, eller slå Rapportér status fra: se [rapportér status](/help/state/report-state).
+
+## 6. Er enheden blevet omdøbt eller ændret? {#renamed}
+
+Alexa bruger det nye navn få sekunder efter, at du har gemt. Tjek, at det navn, du siger, passer med navnet under **Mine enheder**, og opdater rutiner, der brugte det gamle.
+
+## Sidder du stadig fast? {#still}
+
+Tjek, om du har nået en [grænse](/help/troubleshoot/limits), og se derefter [bed om hjælp](/help/troubleshoot/asking-for-help).
