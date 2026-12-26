@@ -581,6 +581,16 @@ hr{border-color:var(--line);opacity:1}
 .auth-message{margin-bottom:16px;padding:12px 16px;border-radius:14px;background:var(--review-soft);border:1px solid var(--review-line);color:var(--review);font-size:15px}
 .auth .country-select{width:100%}
 .auth .country-select input{width:100%}
+/* Account linking (pages/oauth.ejs, linking-error.ejs): what the app may do, who is signed in */
+.auth-linking .link-scope{margin:0 0 20px;padding:14px 16px;border-radius:16px;background:var(--sheet-2);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.auth-linking .link-scope p{margin:0 0 8px;color:var(--ink);font-weight:500}
+.auth-linking .link-scope ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.auth-linking .link-scope li{display:flex;gap:10px;align-items:flex-start}
+.auth-linking .link-scope li .ic-sm{flex:none;margin-top:3px}
+.auth-linking .link-signed-in{margin:0 0 4px;font-size:15px;color:var(--ink-2)}
+.auth-linking .link-note{margin:18px 0 0;font-size:14px;color:var(--ink-3)}
+.auth-message-ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.auth-message:focus{outline:2px solid var(--arrive);outline-offset:2px}
 
 /* Error pages */
 .error-page{max-width:640px}
@@ -1161,6 +1171,10 @@ p,li,figcaption{text-wrap:pretty}
 .admin-table .actions .btn{white-space:nowrap}
 .admin-table .caps{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}
 .main-content .admin-table .caps li{font:500 12px/1.6 var(--f-mono);color:var(--ink-2);background:var(--well);border-radius:6px;padding:0 6px}
+.main-content .admin-table .secret-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.main-content .admin-table .secret-mask{font:500 12.5px/1 var(--f-mono);color:var(--ink-3)}
+#admin-services .admin-table .caps{min-width:0}
+#admin-services .admin-table .caps li{padding:2px 8px;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
 @media (max-width:760px){
   .main-content .admin-table-wrap{border:0}
   .admin-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
