@@ -32,12 +32,12 @@
       <% } %>
       <div class="field">
         <label for="username"><%= t('linking.username') %></label>
-        <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (typedUsername || user) { %> value="<%= typedUsername || user.username %>"<% } %> aria-describedby="<%= hasError ? 'linking-error ' : '' %>username-help"<% if (!user && !hasError) { %> autofocus<% } %>>
+        <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (typedUsername || user) { %> value="<%= typedUsername || user.username %>"<% } %> aria-describedby="<%= hasError ? 'linking-error ' : '' %>username-help"<% if (hasError) { %> aria-invalid="true"<% } %><% if (!user && !hasError) { %> autofocus<% } %>>
         <p class="form-text" id="username-help"><%= t('linking.signInHelp', { brand: brand }) %></p>
       </div>
       <div class="field">
         <label for="password"><%= t('linking.password') %></label>
-        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (hasError) { %> aria-describedby="linking-error"<% } %><% if (user || hasError) { %> autofocus<% } %>>
+        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (hasError) { %> aria-describedby="linking-error" aria-invalid="true"<% } %><% if (user || hasError) { %> autofocus<% } %>>
       </div>
       <div class="auth-actions">
         <button class="btn-pill btn-ink" type="submit"><%= t('linking.submit') %></button>

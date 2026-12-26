@@ -1,11 +1,11 @@
 <h1><%= t('login.heading') %></h1>
 <div class="field">
   <label for="username"><%= t('login.username') %></label>
-  <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus<% if (locals.message && message.length) { %> aria-describedby="login-error"<% } %>>
+  <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus<% if (locals.message && message.length) { %> aria-describedby="login-error" aria-invalid="true"<% } %>>
 </div>
 <div class="field">
   <label for="password"><%= t('login.password') %></label>
-  <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+  <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (locals.message && message.length) { %> aria-describedby="login-error" aria-invalid="true"<% } %>>
 </div>
 <div class="auth-actions">
   <button class="btn-pill btn-ink" type="submit" value="login"><%= t('login.submit') %></button>

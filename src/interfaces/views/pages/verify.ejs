@@ -1,5 +1,5 @@
 <%- include('../fragments/header'); -%>
-  <div class="container main-content auth">
+  <main id="main" class="container main-content auth">
       <form class="form-verifySend" id="form-verifySend">
           <% if (message) { %>
             <p><strong><%= message %></strong></p>
@@ -9,14 +9,14 @@
           <% if (token != undefined) { %>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2" disabled><strong><%= t('verify.token') %></strong></span>
+                  <label class="input-group-text" for="token"><strong><%= t('verify.token') %></strong></label>
                 </div>
                 <input type="text" class="form-control" id="token" value="<%= token %>" required>
             </div>
           <% } else { %>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2"><strong><%= t('verify.token') %></strong></span>
+                  <label class="input-group-text" for="token"><strong><%= t('verify.token') %></strong></label>
                 </div>
                 <input type="text" class="form-control" id="token" placeholder="<%= t('verify.token') %>" required>
             </div>
@@ -49,6 +49,5 @@
             xhr.send(params);
           });
       </script>
-    </div>
-  </div>
+  </main>
 <%- include('../fragments/footer'); -%>
