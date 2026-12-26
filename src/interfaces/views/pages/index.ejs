@@ -4,141 +4,191 @@
   // Escaped text with Node-RED kept on one line
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
   var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
-  var recipes = [
-    ['/help/recipes/lights', 'light-bulb', 'home.recipes.lights'],
-    ['/help/recipes/plugs', 'plug', 'home.recipes.plugs'],
-    ['/help/recipes/thermostats', 'flame', 'home.recipes.thermostats'],
-    ['/help/recipes/blinds-and-fans', 'sliders', 'home.recipes.blinds'],
-    ['/help/recipes/sensors', 'pulse', 'home.recipes.sensors'],
-    ['/help/recipes/locks-scenes-media', 'play', 'home.recipes.media']
+  // A photo from static/images/photos in AVIF and WebP, with a JPEG fallback
+  var photo = function (name, widths, sizes, alt, eager) {
+    var set = function (ext) { return widths.map(function (w) { return '/static/images/photos/' + name + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
+    var jpg = widths.indexOf(1200) >= 0 ? 1200 : (widths.indexOf(1280) >= 0 ? 1280 : widths[widths.length - 1]);
+    return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + set('webp') + '" sizes="' + sizes + '">' +
+      '<img src="/static/images/photos/' + name + '-' + jpg + '.jpg" alt="' + keep(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
+  };
+  var str = function (s) { return '<span class="str">"' + keep(s) + '"</span>'; };
+  var num = function (n) { return '<span class="nm">' + n + '</span>'; };
+  var n = {
+    lamp: t('landing.names.floorLamp'), kettle: t('landing.names.kettle'), blinds: t('landing.names.blinds'),
+    heating: t('landing.names.heating'), door: t('landing.names.frontDoor'), bedroom: t('landing.names.bedroomLight')
+  };
+  var moments = [
+    { id: 'm0700', time: '07:00', photo: 'blinds', name: n.blinds, say: t('landing.day.blinds.say', { name: n.blinds }), who: t('landing.day.blinds.who'), alt: t('landing.photos.blinds'), command: 'SetRangeValue', payload: num(100) },
+    { id: 'm0735', time: '07:35', photo: 'kitchen', name: n.kettle, say: t('landing.day.kettle.say', { name: n.kettle }), who: t('landing.day.kettle.who'), alt: t('landing.photos.kitchen'), command: 'TurnOn', payload: str('ON') },
+    { id: 'm1830', time: '18:30', photo: 'evening', name: n.lamp, say: t('landing.day.lamp.say', { name: n.lamp }), who: t('landing.day.lamp.who'), alt: t('landing.photos.evening'), command: 'SetBrightness', payload: num(40) },
+    { id: 'm2100', time: '21:00', photo: 'heating', name: n.heating, say: t('landing.day.heating.say', { name: n.heating }), who: t('landing.day.heating.who'), alt: t('landing.photos.heating'), command: 'SetTargetTemperature', payload: num(19) },
+    { id: 'm2315', time: '23:15', photo: 'door', name: n.door, say: t('landing.day.door.say', { name: n.door }), who: t('landing.day.door.who'), alt: t('landing.photos.door'), command: 'Lock', payload: str('Lock') }
   ];
-%>
-<main class="landing">
-  <section class="hero hero--glow" aria-labelledby="hero-heading">
-    <div class="hero-media">
-      <picture class="hero-picture">
-        <source type="image/avif" srcset="/static/images/landing/hero-640.avif 640w, /static/images/landing/hero-1280.avif 1280w, /static/images/landing/hero-1920.avif 1920w" sizes="100vw">
-        <source type="image/webp" srcset="/static/images/landing/hero-640.webp 640w, /static/images/landing/hero-1280.webp 1280w, /static/images/landing/hero-1920.webp 1920w" sizes="100vw">
-        <img src="/static/images/landing/hero-1280.jpg" alt="" width="1280" height="853" fetchpriority="high" decoding="async">
-      </picture>
-    </div>
-    <div class="container-xxl hero-inner">
-      <div class="hero-copy">
-        <p class="hero-eyebrow"><%= t('home.eyebrow') %></p>
-        <h1 id="hero-heading" class="hero-title"><%- keep(t('home.heading')) %></h1>
-        <p class="hero-lead"><%= t('home.lead') %></p>
+  var types = [
+    ['lightbulb', 'lights'], ['palette', 'colour'], ['plug', 'plugs'], ['thermometer-simple', 'thermostats'], ['blinds', 'blinds'],
+    ['fan', 'fans'], ['lock-simple', 'locks'], ['film-slate', 'scenes'], ['television-simple', 'media'], ['person-simple-walk', 'sensors', true]
+  ];
+  %>
+<main id="main" class="landing">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-photo">
+      <%- photo('hero', [640, 1280, 1920, 2560], '100vw', t('landing.photos.hero'), true) %>
+      <div class="hero-cards" role="group" aria-label="<%= t('landing.hero.example') %>">
+        <div class="say-card land" data-delay="250">
+          <span class="say-dot"><%- icon('microphone') %></span>
+          <div><q><%= t('landing.hero.say', { name: n.lamp }) %></q><p class="say-meta"><%= t('landing.hero.meta') %></p></div>
+        </div>
+        <div class="msg-card land" data-delay="900">
+          <div class="msg-head"><span class="node-chip"><i aria-hidden="true"></i><span translate="no"><%= n.lamp %></span></span><span class="arrived num" data-arrive><%= t('landing.hero.arrived', { time: '08:05:02' }) %></span></div>
+          <dl class="msg-rows" translate="no"><dt>msg.command</dt><dd><%- str('TurnOff') %></dd><dt>msg.payload</dt><dd><%- str('OFF') %></dd><dt>msg.name</dt><dd><%- str(n.lamp) %></dd></dl>
+          <p class="msg-foot"><%= t('landing.hero.foot', { name: n.lamp }) %></p>
+        </div>
+      </div>
+      <div class="hero-sheet">
+        <h1 id="hero-h"><%- keep(t('landing.heading')) %></h1>
+        <p class="lead"><%= t('landing.lead') %></p>
         <div class="hero-actions">
           <% if (signedIn) { %>
-          <a class="btn btn-lg btn-light hero-cta" href="/devices"><%= t('home.ctaDevices') %></a>
-          <a class="btn btn-lg btn-outline-light" href="/help"><%= t('home.ctaHelp') %></a>
+          <a class="btn-pill btn-ink" href="/devices"><%= t('landing.ctaDevices') %></a>
           <% } else { %>
-          <a class="btn btn-lg btn-light hero-cta" href="/new-user"><%= t('home.ctaRegister') %></a>
-          <a class="btn btn-lg btn-outline-light" href="/help/start"><%= t('home.ctaStart') %></a>
+          <a class="btn-pill btn-ink" href="/new-user"><%= t('landing.ctaRegister') %></a>
           <% } %>
+          <div class="install" role="group" aria-label="<%= t('landing.hero.install') %>"><code id="pkg" translate="no">node-red-contrib-alexa-smart-home</code><button class="btn-pill" type="button" data-copy="#pkg" data-copied="<%= t('landing.copied') %>" hidden><%- icon('copy', 'ic-sm') %><span><%= t('landing.copy') %></span></button></div>
         </div>
-        <ul class="hero-facts">
-          <li><%- icon('check') %><span><%= t('home.factAssistants') %></span></li>
-          <li><%- icon('check') %><span><%= t('home.factFree') %></span></li>
-          <li><%- icon('check') %><span><%= t('home.factLanguages', { number: languages.length }) %></span></li>
-        </ul>
       </div>
     </div>
   </section>
 
-  <section class="landing-steps container-xxl" aria-labelledby="steps-heading">
-    <h2 id="steps-heading" class="landing-heading"><%= t('home.stepsHeading') %></h2>
-    <ol class="landing-steps-list">
-      <li>
-        <span class="landing-step-icon"><%- icon('device-mobile') %></span>
-        <h3><%= t('home.step1Title') %></h3>
-        <p><%= t('home.step1Text') %></p>
-      </li>
-      <li>
-        <span class="landing-step-icon"><%- icon('link') %></span>
-        <h3><%= t('home.step2Title') %></h3>
-        <p><%= t('home.step2Text') %></p>
-      </li>
-      <li>
-        <span class="landing-step-icon"><%- icon('workflow') %></span>
-        <h3><%= t('home.step3Title') %></h3>
-        <p><%= t('home.step3Text') %></p>
-      </li>
-    </ol>
-    <p class="landing-steps-more"><a href="/help/start"><%= t('home.stepsMore') %> <%- icon('arrow-right') %></a></p>
-  </section>
-
-  <section class="landing-feature container-xxl" aria-labelledby="flow-heading">
-    <div class="landing-feature-media">
-      <picture class="landing-photo">
-        <source type="image/avif" srcset="/static/images/landing/pi-640.avif 640w, /static/images/landing/pi-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <source type="image/webp" srcset="/static/images/landing/pi-640.webp 640w, /static/images/landing/pi-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <img src="/static/images/landing/pi-1024.jpg" alt="<%= t('home.flowAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
-      </picture>
-    </div>
-    <div class="landing-feature-copy">
-      <h2 id="flow-heading" class="landing-heading"><%- keep(t('home.flowHeading')) %></h2>
-      <p><%= t('home.flowText') %></p>
-      <pre class="landing-msg" aria-label="<%= t('home.flowExample') %>"><code translate="no"><span class="k">msg</span>.command <span class="o">=</span> <span class="s">"SetBrightness"</span>
-<span class="k">msg</span>.payload <span class="o">=</span> <span class="n">40</span></code></pre>
-    </div>
-  </section>
-
-  <section class="landing-feature landing-feature--flip container-xxl" aria-labelledby="devices-heading">
-    <div class="landing-feature-media">
-      <picture class="landing-photo">
-        <source type="image/avif" srcset="/static/images/landing/bulb-640.avif 640w, /static/images/landing/bulb-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <source type="image/webp" srcset="/static/images/landing/bulb-640.webp 640w, /static/images/landing/bulb-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <img src="/static/images/landing/bulb-1024.jpg" alt="<%= t('home.devicesAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
-      </picture>
-    </div>
-    <div class="landing-feature-copy">
-      <h2 id="devices-heading" class="landing-heading"><%= t('home.devicesHeading') %></h2>
-      <p><%= t('home.devicesText') %></p>
-      <p><a href="/help/devices/types"><%= t('home.devicesMore') %> <%- icon('arrow-right') %></a></p>
-    </div>
-  </section>
-
-  <section class="landing-feature container-xxl" aria-labelledby="state-heading">
-    <div class="landing-feature-media">
-      <picture class="landing-photo">
-        <source type="image/avif" srcset="/static/images/landing/pendant-640.avif 640w, /static/images/landing/pendant-1024.avif 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <source type="image/webp" srcset="/static/images/landing/pendant-640.webp 640w, /static/images/landing/pendant-1024.webp 1024w" sizes="(min-width: 992px) 46vw, 100vw">
-        <img src="/static/images/landing/pendant-1024.jpg" alt="<%= t('home.stateAlt') %>" width="1024" height="683" loading="lazy" decoding="async">
-      </picture>
-    </div>
-    <div class="landing-feature-copy">
-      <h2 id="state-heading" class="landing-heading"><%= t('home.stateHeading') %></h2>
-      <p><%= t('home.stateText') %></p>
-      <p><a href="/help/state/report-state"><%= t('home.stateMore') %> <%- icon('arrow-right') %></a></p>
-    </div>
-  </section>
-
-  <section class="landing-recipes" aria-labelledby="recipes-heading">
-    <div class="container-xxl">
-      <h2 id="recipes-heading" class="landing-heading"><%= t('home.recipesHeading') %></h2>
-      <p class="landing-sub"><%= t('home.recipesText') %></p>
-      <ul class="landing-recipe-grid">
-        <% recipes.forEach(function (r) { %>
-        <li><a href="<%= r[0] %>"><span class="landing-recipe-icon"><%- icon(r[1]) %></span><span><%= t(r[2]) %></span><%- icon('arrow-right') %></a></li>
+  <section class="section" id="day" aria-labelledby="day-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="day-h"><%= t('landing.day.heading') %></h2>
+        <p><%= t('landing.day.text') %></p>
+      </div>
+      <div class="day-controls">
+        <div class="seg" role="group" aria-label="<%= t('landing.day.timeOfDay') %>">
+          <% moments.forEach(function (m, i) { %><button type="button" data-go="<%= m.id %>" aria-pressed="<%= i === 0 %>"><span class="t num"><%= m.time %></span><span translate="no"><%= m.name %></span></button><% }) %>
+        </div>
+        <div class="rail-nav"><button class="btn-pill btn-quiet btn-icon" type="button" data-step="-1" aria-label="<%= t('landing.day.earlier') %>"><%- icon('arrow-left') %></button><button class="btn-pill btn-quiet btn-icon" type="button" data-step="1" aria-label="<%= t('landing.day.later') %>"><%- icon('arrow-right') %></button></div>
+      </div>
+      <div class="rail" tabindex="0" role="region" aria-label="<%= t('landing.day.rail') %>">
+        <% moments.forEach(function (m) { %>
+        <figure class="moment" id="<%= m.id %>">
+          <div class="moment-photo"><%- photo(m.photo, [640, 1200], '(max-width:900px) 82vw, 404px', m.alt) %><span class="time num"><%- icon('clock', 'ic-sm') %><%= m.time %></span></div>
+          <figcaption><q><%= m.say %></q><p class="who"><%= m.who %></p><dl class="msg-rows" translate="no"><dt>msg.command</dt><dd><%- str(m.command) %></dd><dt>msg.payload</dt><dd><%- m.payload %></dd></dl></figcaption>
+        </figure>
         <% }) %>
-      </ul>
-      <p><a class="btn btn-outline-secondary" href="/help/recipes"><%= t('home.recipesAll') %></a></p>
+      </div>
+      <p class="footnote"><%= t('landing.day.footnote') %></p>
     </div>
   </section>
 
-  <section class="landing-support container-xxl" aria-labelledby="support-heading">
-    <div class="landing-support-card">
-      <div>
-        <h2 id="support-heading" class="landing-heading"><%= t('home.supportHeading') %></h2>
-        <p><%= t('home.supportText') %></p>
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h"><%- keep(t('landing.how.heading')) %></h2>
+        <p><%= t('landing.how.text') %></p>
       </div>
-      <div class="landing-support-actions">
-        <a class="btn btn-primary" href="<%= paypal %>"><%- icon('heart') %><span><%= t('home.donate') %></span></a>
-        <a class="btn btn-outline-secondary" href="https://github.com/coldfire84"><%- icon('mark-github') %><span><%= t('home.sponsors') %></span></a>
-        <a class="btn btn-link" href="https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"><%= t('home.source') %></a>
+      <div class="connect">
+        <div class="ui-stage" aria-hidden="true">
+          <div class="mini-app">
+            <h3><%= t('nav.myDevices') %> <span class="chip"><%= t('help.setup.devices', { count: 10 }) %></span></h3>
+            <div class="mini-row"><span class="ico"><%- icon('lamp', 'ic-sm') %></span><b translate="no"><%= n.lamp %></b><span><%= t('landing.how.stateOn', { value: 40 }) %></span></div>
+            <div class="mini-row"><span class="ico"><%- icon('plug', 'ic-sm') %></span><b translate="no"><%= n.kettle %></b><span><%= t('devices.state.off') %></span></div>
+            <div class="mini-row"><span class="ico"><%- icon('blinds', 'ic-sm') %></span><b translate="no"><%= n.blinds %></b><span><%= t('devices.state.open') %></span></div>
+            <div class="mini-row"><span class="ico"><%- icon('lock-simple', 'ic-sm') %></span><b translate="no"><%= n.door %></b><span><%= t('devices.state.locked') %></span></div>
+          </div>
+          <div class="nr-canvas">
+            <div class="nr-flow"><div class="nr-node"><span translate="no"><%= n.lamp %></span></div><div class="nr-wire"></div><div class="nr-node debug nr-gap"><span><%= t('landing.how.nodeAction') %></span></div></div>
+            <div class="nr-status" translate="no">connected</div>
+          </div>
+        </div>
+        <div>
+          <ol class="steps">
+            <li><div><h3><%= t('landing.how.step1Title') %></h3><p><%= t('landing.how.step1Text') %></p></div></li>
+            <li><div><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></div></li>
+            <li><div><h3><%- keep(t('landing.how.step3Title')) %></h3><p><%- tHtml('landing.how.step3Text') %></p></div></li>
+          </ol>
+          <p class="note-out"><%- icon('house-simple') %><span><%= t('landing.how.outbound') %></span></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="works-with" aria-labelledby="bridge-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="bridge-h"><%= t('landing.works.heading') %></h2>
+        <p><%- keep(t('landing.works.text')) %></p>
+      </div>
+      <%- include('../fragments/works-with') %>
+    </div>
+  </section>
+
+  <section class="section" id="devices" aria-labelledby="dev-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="dev-h"><%= t('landing.types.heading') %></h2>
+        <p><%- keep(t('landing.types.text')) %></p>
+      </div>
+      <div class="works">
+        <div class="works-photo"><%- photo('switch', [640, 1200], '(max-width:900px) 100vw, 420px', t('landing.photos.switch')) %></div>
+        <div class="works-list">
+          <% types.forEach(function (ty) { %>
+          <div class="type-row"><span class="ico"><%- icon(ty[0]) %></span><div><b><%= t('landing.types.' + ty[1] + '.name') %></b><small><%= t('landing.types.' + ty[1] + '.text') %></small></div><% if (ty[2]) { %><span class="who"><%= t('devices.alexaOnly') %></span><% } %></div>
+          <% }) %>
+          <p class="limits"><%= t('landing.types.limits') %> <a href="/help/devices/types"><%= t('landing.types.more') %></a></p>
+        </div>
       </div>
     </div>
-    <p class="landing-disclaimer"><%- tHtml('home.disclaimer') %> <a href="/about#image-credits"><%= t('home.credits') %></a></p>
   </section>
+
+  <section class="section" id="message" aria-labelledby="msg-h">
+    <div class="wrap">
+      <div class="same">
+        <div class="same-text">
+          <h2 id="msg-h" class="same-title"><%= t('landing.same.heading') %></h2>
+          <p><%- tHtml('landing.same.text', { phrase: t('landing.same.phrase', { name: n.bedroom }) }) %></p>
+          <p><%= t('landing.same.state') %></p>
+          <p class="same-links"><a href="/help/start/first-flow"><%= t('landing.same.firstFlow') %></a> · <a href="/help/reference/messages"><%= t('landing.same.messages') %></a></p>
+        </div>
+        <div class="code-sheet" data-heard-alexa="<%= t('landing.same.alexa', { name: n.bedroom }) %>" data-heard-google="<%= t('landing.same.google', { name: n.bedroom }) %>" data-name="<%= n.bedroom %>">
+          <div class="bar">
+            <div class="seg" role="group" aria-label="<%= t('landing.same.heardBy') %>"><button type="button" data-heard="alexa" aria-pressed="true">Alexa</button><button type="button" data-heard="google" aria-pressed="false">Google</button></div>
+            <span class="heard" aria-live="polite" id="heard">“<%= t('landing.same.alexa', { name: n.bedroom }) %>”</span>
+          </div>
+<pre id="msgjson" translate="no"><span class="d">{</span>
+  <span class="k">"name"</span>: <span class="s">"<%= n.bedroom %>"</span>,
+  <span class="k">"command"</span>: <span class="s">"SetBrightness"</span>,
+  <span class="k">"payload"</span>: <span class="n">80</span>,
+  <span class="k">"acknowledge"</span>: <span class="n">true</span>,
+  <span class="changed"><span class="k">"extraInfo"</span>: <span class="d">{}</span></span>
+<span class="d">}</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="close-card">
+        <div class="close-sheet">
+          <h2 id="close-h"><%= t('landing.close.heading') %></h2>
+          <p><%= t('landing.close.text') %></p>
+          <div class="hero-actions">
+            <% if (signedIn) { %>
+            <a class="btn-pill btn-ink" href="/devices"><%= t('landing.ctaDevices') %></a>
+            <% } else { %>
+            <a class="btn-pill btn-ink" href="/new-user"><%= t('landing.ctaRegister') %></a>
+            <% } %>
+            <a class="btn-pill btn-quiet" href="/help/start"><%= t('landing.close.start') %></a>
+          </div>
+        </div>
+        <div class="close-photo"><%- photo('hall', [640, 1200], '(max-width:900px) 100vw, 640px', t('landing.photos.hall')) %></div>
+      </div>
+    </div>
+  </section>
+  <div class="support"><p><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p></div>
 </main>
 <%- include('../fragments/footer'); -%>

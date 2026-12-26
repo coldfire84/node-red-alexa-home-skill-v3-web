@@ -1,6 +1,6 @@
 <%- include('../fragments/header'); -%>
   <% var paypalLink = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url">' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</a>'; %>
-  <div class="container main-content about-page">
+  <main id="main" class="main-content about-page">
     <h1><%= t('about.heading') %></h1>
     <p><%= t('about.intro', { brand: brand }) %></p>
     <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalLink }) %></p>
@@ -16,14 +16,7 @@
     <p><%= t('about.privacySummary') %></p>
     <p><%= t('about.cookiesSummary') %></p>
     <h2 id="image-credits"><%= t('about.creditsHeading') %></h2>
-    <p><%- tHtml('about.creditsIntro', { license: 'https://unsplash.com/license' }) %></p>
-    <ul class="about-credits">
-      <% credits.forEach(function (c) { %>
-      <li>
-        <img src="<%= c.thumb %>" alt="" width="96" height="64" loading="lazy">
-        <span><%- tHtml('about.creditsItem', { name: c.photographer, profile: c.profile, page: c.page }) %></span>
-      </li>
-      <% }) %>
-    </ul>
-  </div>
+    <p><%- tHtml('credits.intro', { license: 'https://unsplash.com/license' }) %></p>
+    <p><a href="/credits"><%= t('footer.credits') %></a></p>
+  </main>
 <%- include('../fragments/footer'); -%>

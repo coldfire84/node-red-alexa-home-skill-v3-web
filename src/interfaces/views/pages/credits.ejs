@@ -1,0 +1,16 @@
+<%- include('../fragments/header'); -%>
+<main id="main" class="wrap-narrow">
+  <article class="article" aria-labelledby="c-h">
+    <h1 id="c-h"><%= t('about.creditsHeading') %></h1>
+    <p class="summary"><%- tHtml('credits.intro', { license: 'https://unsplash.com/license' }) %></p>
+    <ul class="credits-list">
+      <% credits.forEach(function (c) { %>
+      <li>
+        <img src="<%= c.thumb %>" alt="" width="96" height="72" loading="lazy" decoding="async">
+        <span><b><%= t('landing.photos.' + c.key) %></b><span class="by"><%- tHtml('about.creditsItem', { name: c.photographer, profile: c.profile, page: c.page }) %></span></span>
+      </li>
+      <% }) %>
+    </ul>
+  </article>
+</main>
+<%- include('../fragments/footer'); -%>

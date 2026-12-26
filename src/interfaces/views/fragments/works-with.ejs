@@ -1,0 +1,19 @@
+<%
+  // The ways devices from Home Assistant, Zigbee2MQTT or your own firmware
+  // reach this service, through Node-RED (the landing page and the help home)
+  var bridges = [
+    { id: 'homeAssistant', url: '/help/guides/home-assistant' },
+    { id: 'zigbee2mqtt', url: '/help/guides/zigbee2mqtt' },
+    { id: 'firmware', url: '/help/guides/mqtt-tasmota' }
+  ];
+  var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
+%>
+<div class="bridge">
+  <p class="bridge-chain" aria-hidden="true"><span class="chip" translate="no">Home Assistant</span><span class="chip" translate="no">Zigbee2MQTT</span><span class="chip"><%= t('landing.works.broker') %></span><%- icon('arrow-right', 'ic-sm') %><span class="chip node-red">Node-RED</span><%- icon('arrow-right', 'ic-sm') %><span class="chip"><%= brand %></span><%- icon('arrow-right', 'ic-sm') %><span class="chip" translate="no">Alexa · Google Home</span></p>
+  <ul class="bridge-list">
+    <% bridges.forEach(function (b) { %>
+    <li><a class="bridge-item" href="<%= b.url %>"><b><%= t('landing.works.' + b.id + '.name') %></b><span class="via"><%= t('landing.works.' + b.id + '.via') %></span><p><%- keep(t('landing.works.' + b.id + '.text')) %></p><span class="more"><%= t('landing.works.' + b.id + '.link') %><%- icon('arrow-right', 'ic-sm') %></span></a></li>
+    <% }) %>
+  </ul>
+  <p class="bridge-note"><%- icon('info') %><span><%- keep(t('landing.works.note')) %></span></p>
+</div>

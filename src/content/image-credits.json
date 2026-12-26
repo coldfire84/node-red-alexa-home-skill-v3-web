@@ -1,45 +1,104 @@
 {
-  "about": "Photos on the home page, downloaded from Unsplash and served from this site. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image.",
+  "about": "Photos on this site, downloaded from Unsplash and served from static/images/photos. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image.",
   "images": [
     {
-      "file": "src/interfaces/static/images/landing/hero-*",
+      "file": "src/interfaces/static/images/photos/hero-*",
+      "key": "hero",
       "use": "Home page, main picture",
-      "description": "A sofa lit by a warm lamp in the evening",
-      "photographer": "Josh Sorenson",
-      "profile": "https://unsplash.com/@joshsorenson",
-      "page": "https://unsplash.com/photos/a-comfortable-sofa-bathed-in-warm-lamp-light-Pb-W4P3jzS0",
+      "description": "Modern living space with large window overlooking nature",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/b6Bs19onFtY",
       "licence": "Unsplash License",
-      "downloaded": "2026-12-25"
+      "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/landing/pi-*",
-      "use": "Home page, Node-RED section",
-      "description": "A Raspberry Pi board on a dark desk",
-      "photographer": "Jainath Ponnala",
-      "profile": "https://unsplash.com/@jainath",
-      "page": "https://unsplash.com/photos/a-close-up-of-a-raspberry-board-on-a-table-jvHymbpto1E",
+      "file": "src/interfaces/static/images/photos/blinds-*",
+      "key": "blinds",
+      "use": "Home page and help",
+      "description": "White bedding with striped window shadows",
+      "photographer": "Liz Vo",
+      "profile": "https://unsplash.com/@lvphotos",
+      "page": "https://unsplash.com/photos/pl3sj3DigxM",
       "licence": "Unsplash License",
-      "downloaded": "2026-12-25"
+      "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/landing/bulb-*",
-      "use": "Home page, devices section",
-      "description": "A smart bulb glowing next to two small sensors",
-      "photographer": "Jakub Żerdzicki",
-      "profile": "https://unsplash.com/@jakubzerdzicki",
-      "page": "https://unsplash.com/photos/a-close-up-of-a-light-bulb-on-a-table-z_nks-MiWpM",
+      "file": "src/interfaces/static/images/photos/kitchen-*",
+      "key": "kitchen",
+      "use": "Home page and help",
+      "description": "Kitchen island with wooden stools",
+      "photographer": "Christian Mackie",
+      "profile": "https://unsplash.com/@mackiec",
+      "page": "https://unsplash.com/photos/cc0Gg3BegjE",
       "licence": "Unsplash License",
-      "downloaded": "2026-12-25"
+      "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/landing/pendant-*",
-      "use": "Home page, state section",
-      "description": "A wooden pendant lamp glowing in a dim room",
-      "photographer": "Andreas Conrad (FontRowSociety_net)",
-      "profile": "https://unsplash.com/@frontrowsociety_net",
-      "page": "https://unsplash.com/photos/wooden-slatted-pendant-lamp-with-warm-light-R36nUvEPCVM",
+      "file": "src/interfaces/static/images/photos/evening-*",
+      "key": "evening",
+      "use": "Home page",
+      "description": "Modern living room with sectional sofa",
+      "photographer": "Roberto Nickson",
+      "profile": "https://unsplash.com/@rpnickson",
+      "page": "https://unsplash.com/photos/rEJxpBskj3Q",
       "licence": "Unsplash License",
-      "downloaded": "2026-12-25"
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/heating-*",
+      "key": "heating",
+      "use": "Home page",
+      "description": "White radiator with window and lamp",
+      "photographer": "e24",
+      "profile": "https://unsplash.com/@e_heizung_24",
+      "page": "https://unsplash.com/photos/N6KVqGA44ZI",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/door-*",
+      "key": "door",
+      "use": "Home page",
+      "description": "A cozy entryway with wooden stairs and a glass door",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/NfyeP5Bcvd8",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/switch-*",
+      "key": "switch",
+      "use": "Home page and help",
+      "description": "Brass toggle light switch against a clean white wall",
+      "photographer": "Lunyon",
+      "profile": "https://unsplash.com/@lunyon",
+      "page": "https://unsplash.com/photos/K-OfJf85gsg",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/radiator-*",
+      "key": "radiator",
+      "use": "Help",
+      "description": "White radiator against a pale green wall with shadows",
+      "photographer": "Andrew Bright",
+      "profile": "https://unsplash.com/@andrew_bright",
+      "page": "https://unsplash.com/photos/tamZSNzJJYM",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/hall-*",
+      "key": "hall",
+      "use": "Home page and help",
+      "description": "A hallway leading to a living room and dining room",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/su9IJ9K_f2I",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
     }
   ]
 }

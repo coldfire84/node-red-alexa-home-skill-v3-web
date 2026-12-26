@@ -121,7 +121,7 @@ router.get('/docs', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // About
 ///////////////////////////////////////////////////////////////////////////
-// The photographers of the home page's photos (content/image-credits.json)
+// The photographers of the site's photos (content/image-credits.json)
 const imageCredits = require('../content/image-credits.json').images.map((c) =>
   Object.assign({}, c, {
     thumb: '/' + c.file.replace(/^src\/interfaces\//, '').replace(/\*$/, '640.webp'),
@@ -134,6 +134,17 @@ router.get('/about', defaultLimiter, async (req, res) => {
     credits: imageCredits,
     brand: process.env.BRAND,
     title: req.t('titles.about') + ' | ' + process.env.BRAND,
+  });
+});
+///////////////////////////////////////////////////////////////////////////
+// Photo credits
+///////////////////////////////////////////////////////////////////////////
+router.get('/credits', defaultLimiter, async (req, res) => {
+  res.render('pages/credits', {
+    user: req.user,
+    credits: imageCredits,
+    brand: process.env.BRAND,
+    title: req.t('titles.credits') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
