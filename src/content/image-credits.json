@@ -68,15 +68,15 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/switch-*",
-      "key": "switch",
+      "file": "src/interfaces/static/images/photos/floor-lamp-*",
+      "key": "floor-lamp",
       "use": "Home page and help",
-      "description": "Brass toggle light switch against a clean white wall",
-      "photographer": "Lunyon",
-      "profile": "https://unsplash.com/@lunyon",
-      "page": "https://unsplash.com/photos/K-OfJf85gsg",
+      "description": "A living room with a red chair and a white table",
+      "photographer": "Bilal Mansuri",
+      "profile": "https://unsplash.com/@itsbilalmn",
+      "page": "https://unsplash.com/photos/pes0_kuwsOU",
       "licence": "Unsplash License",
-      "downloaded": "2026-12-24"
+      "downloaded": "2026-12-26"
     },
     {
       "file": "src/interfaces/static/images/photos/radiator-*",

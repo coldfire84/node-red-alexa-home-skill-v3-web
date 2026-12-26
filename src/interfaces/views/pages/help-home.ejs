@@ -39,7 +39,7 @@
       <%- include('../fragments/help-search-box', { searchId: 'help-q-home', large: true }) %>
       <div class="popular"><span><%= t('help.home.often') %></span><% often.forEach(function (o) { var a = bySlug[o[0]]; if (!a) return; %><a href="<%= a.url %>"><%= t('help.home.oftenLinks.' + o[1]) %></a><% }) %></div>
     </section>
-    <div class="help-photo"><%- photo('switch', '(max-width:900px) 100vw, 40vw', true) %></div>
+    <div class="help-photo"><%- photo('floor-lamp', '(max-width:900px) 100vw, 40vw', true) %></div>
   </div>
 
   <% if (s) { %>
