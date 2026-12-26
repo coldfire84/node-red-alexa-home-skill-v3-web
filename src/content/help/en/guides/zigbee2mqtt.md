@@ -4,6 +4,7 @@ summary: Use Alexa and Google Home with Zigbee devices you run through Zigbee2MQ
 order: 2
 revision: 1
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
+device: BrightnessController
 ---
 
 [Zigbee2MQTT](https://www.zigbee2mqtt.io/) puts each Zigbee device on your home MQTT broker. Node-RED connects to the same broker, so a flow can turn a voice command into a Zigbee2MQTT message, and the device's updates into state for the Alexa and Google apps.

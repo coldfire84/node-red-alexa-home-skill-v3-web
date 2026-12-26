@@ -19,7 +19,10 @@
 //   drawn and offered for copying when the page is shown).
 // - [[username]] and [[device]] mark where a signed-in person's own
 //   username and device name go (filled in per request, escaped); signed
-//   out, the username is left out and the device is an example name.
+//   out, the username is left out and the device is an example name. A
+//   device name goes in only when the device suits the article: one the
+//   article's first flow is for, with every interface its "device" front
+//   matter lists; an article with neither keeps its example name.
 ///////////////////////////////////////////////////////////////////////////
 const fs = require('fs');
 const path = require('path');
@@ -159,7 +162,8 @@ function markdown() {
         .map((l) => l.trim())
         .filter(Boolean)
         .map((line) => {
-          const [icon, label, text] = line.split('|').map((s) => s.trim());
+          // Split on the bars between the parts, not those inside [[device|Name]]
+          const [icon, label, text] = line.split(/\|(?![^[\]]*\]\])/).map((s) => s.trim());
           return (
             '<li><span class="help-icon" data-icon="' + (ICONS[icon] ? icon : 'gear') + '"></span>' +
             '<strong>' + md.renderInline(label || '', env) + '</strong><span>' + md.renderInline(text || '', env) + '</span></li>'
@@ -281,6 +285,9 @@ function readArticle(md, lang, section, slug, file) {
     step: meta.step ? Number(meta.step) : undefined,
     contexts: list(meta.contexts),
     related: list(meta.related),
+    // The interfaces a device needs before its name replaces the example
+    // name in the text (all of them; English front matter)
+    device: list(meta.device),
     revision: meta.revision ? Number(meta.revision) : undefined,
     source: meta.source ? Number(meta.source) : undefined,
     html,

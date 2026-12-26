@@ -4,6 +4,7 @@ summary: Set a colour or a shade of white by name, for bulbs that support it.
 order: 2
 revision: 1
 related: recipes/lights, reference/messages
+device: ColorController
 ---
 
 **Device type:** Light/ Bulb. **Interfaces:** Power, Brightness, Color, Color Temperature (choose the ones your bulb has). For Color Temperature, set the range your bulb supports, in kelvin.

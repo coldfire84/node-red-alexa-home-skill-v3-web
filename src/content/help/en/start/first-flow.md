@@ -2,6 +2,7 @@
 title: Your first flow
 summary: See a voice command arrive in Node-RED. No smart devices needed.
 order: 7
+device: PowerController
 step: 5
 revision: 1
 ---

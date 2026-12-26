@@ -74,11 +74,11 @@ function withDevice(nodes, device, example) {
   });
 }
 
-function flowView(id, devices, t) {
+function flowView(id, devices, t, preferred) {
   const flow = help.flow(id);
   if (!flow) return undefined;
   const choices = flow.personal ? matching(devices, flow.match) : [];
-  const selected = choices[0];
+  const selected = (preferred && choices.find((d) => d === preferred)) || choices[0];
   return {
     id,
     name: flow.name,
@@ -92,6 +92,19 @@ function flowView(id, devices, t) {
     selected: selected ? String(selected.endpointId) : '',
     personal: flow.personal,
   };
+}
+
+// The person's device to name in an article's examples: one its first flow
+// is for, with every interface the article's "device" front matter lists.
+// An article with no flow and no such list, or no device that suits it,
+// keeps its own example name.
+function exampleDevice(devices, article, english) {
+  const need = (english && english.device) || [];
+  const firstFlow = article.flows.length ? help.flow(article.flows[0]) : undefined;
+  if (!firstFlow && !need.length) return undefined;
+  if (firstFlow && !firstFlow.personal) return undefined;
+  const choices = firstFlow ? matching(devices, firstFlow.match) : devices;
+  return choices.find((d) => need.every((c) => (d.capabilities || []).includes(c)));
 }
 
 // The article's HTML with personal text filled in, split around its flows
@@ -231,11 +244,9 @@ router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
   if (!found) return next();
   const { article, english, fallback } = found;
   const devices = await ownDevices(req);
+  const device = exampleDevice(devices, article, english);
   const flows = {};
-  for (const id of article.flows) flows[id] = flowView(id, devices, req.t);
-  // The device named in examples: one the article's first flow is for
-  const firstFlow = article.flows.length ? help.flow(article.flows[0]) : undefined;
-  const device = firstFlow && !firstFlow.personal ? undefined : matching(devices, firstFlow && firstFlow.match)[0];
+  for (const id of article.flows) flows[id] = flowView(id, devices, req.t, device);
   const section = help.sections(res.locals.locale).find((s) => s.id === article.section);
   const index = section.articles.findIndex((a) => a.slug === article.slug);
   const related = article.related

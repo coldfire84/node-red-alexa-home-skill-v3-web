@@ -119,4 +119,66 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(flow.text, /zigbee2mqtt\/cafe-lamp\/set/);
     assert.doesNotMatch(flow.text, /lounge-lamp/);
   });
+
+  await t.test('no article shows a raw [[...]] or {{...}} placeholder, in any language, signed out or in', async () => {
+    // Placeholders, not code such as a function returning [[...]]
+    const RAW = /\[\[\s*[a-z]+(\|[^\]]*)?\]\]|\[\[(device|username|topic)|\{\{\s*[\w.]+\s*\}\}/i;
+    const articleOf = (text) => {
+      const start = text.indexOf('<article');
+      return text.slice(start, text.indexOf('</article>', start)).replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    };
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Desk Lamp', capabilities: ['PowerController', 'BrightnessController', 'ColorController'] });
+    await fixtures.createDevice(user, { friendlyName: 'Study Blind', capabilities: ['RangeController'], displayCategories: ['INTERIOR_BLIND'] });
+    const agent = await fixtures.login(app, user);
+    const problems = [];
+    for (const [lang, articles] of Object.entries(store.byLang)) {
+      for (const a of Object.values(articles)) {
+        if (RAW.test(a.html)) problems.push(lang + ' ' + a.url + ' (stored)');
+        for (const who of [request(app), agent]) {
+          const res = await html(who, a.url, lang);
+          assert.equal(res.status, 200, lang + ' ' + a.url);
+          const body = articleOf(res.text);
+          const m = RAW.test(body) && body.match(new RegExp('.{0,40}(' + RAW.source + ').{0,40}', 'i'));
+          if (m) problems.push(lang + ' ' + a.url + ': ' + m[0]);
+        }
+      }
+    }
+    assert.deepEqual([...new Set(problems)], []);
+  });
+
+  await t.test('articles name only a device that suits them, and otherwise keep their example name', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Bedroom Blinds', capabilities: ['RangeController'], displayCategories: ['INTERIOR_BLIND'] });
+    await fixtures.createDevice(user, { friendlyName: 'Hall Bulb', capabilities: ['PowerController', 'ColorTemperatureController'] });
+    const agent = await fixtures.login(app, user);
+    const page = async (url) => (await html(agent, url)).text;
+    // No light with brightness: the light articles keep their example lamp
+    for (const url of ['/help/guides/home-assistant', '/help/guides/zigbee2mqtt', '/help/recipes/lights']) {
+      const text = await page(url);
+      assert.doesNotMatch(text, /Bedroom Blinds|Hall Bulb/, url);
+      assert.match(text, /Lounge Lamp/, url);
+    }
+    // Colour words need a device with colour, not only shades of white
+    assert.doesNotMatch(await page('/help/recipes/colour-lights'), /Hall Bulb<\/span>/);
+    // The blinds recipe names the blind; the first flow names a device that turns on
+    assert.match(await page('/help/recipes/blinds-and-fans'), /Bedroom Blinds<\/span>/);
+    const first = await page('/help/start/first-flow');
+    assert.match(first, /Hall Bulb<\/span>/);
+    assert.doesNotMatch(first, /Bedroom Blinds<\/span>/);
+    // A matching device is used, in the text and in the flow
+    await fixtures.createDevice(user, { friendlyName: 'Reading Lamp', capabilities: ['PowerController', 'BrightnessController'] });
+    const ha = await page('/help/guides/home-assistant');
+    assert.match(ha, /Reading Lamp<\/span>/);
+    assert.doesNotMatch(ha, /Bedroom Blinds/);
+    const lights = await page('/help/recipes/lights');
+    assert.match(lights, /Reading Lamp<\/span>/);
+    assert.match(lights, /data-you="topic"[^>]*>reading-lamp</);
+  });
+
+  await t.test('the landing page offers the setup guide in plain words', async () => {
+    const res = await html(request(app), '/');
+    assert.match(res.text, />Read the setup guide</);
+    assert.doesNotMatch(res.text, /Read Get started/);
+  });
 };

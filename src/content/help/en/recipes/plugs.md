@@ -4,6 +4,7 @@ summary: Control a smart plug or switch, and keep the apps right when someone pr
 order: 3
 revision: 1
 related: state/report-state, guides/mqtt-tasmota
+device: PowerController
 ---
 
 **Device type:** Smart Plug/ Outlet or Smart Switch. **Interface:** Power. Works with Alexa and Google. Turn on **Report State** for the device.

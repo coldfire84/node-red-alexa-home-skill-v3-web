@@ -4,6 +4,7 @@ summary: Use Alexa and Google Home with devices you already control in Home Assi
 order: 3
 revision: 1
 related: guides/zigbee2mqtt, guides/mqtt-tasmota, state/report-state
+device: BrightnessController
 ---
 
 If your devices already work in [Home Assistant](https://www.home-assistant.io/), Node-RED can pass voice commands to them. Node-RED sits in the middle: this service's node receives a command, and a Home Assistant node carries it out. Home Assistant itself does not connect to this service.

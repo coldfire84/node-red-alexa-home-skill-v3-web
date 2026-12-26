@@ -4,6 +4,7 @@ summary: Turn a light on and off and set its brightness, and show its state in t
 order: 1
 revision: 2
 related: recipes/colour-lights, state/report-state, devices/types
+device: BrightnessController
 ---
 
 **Device type:** Light/ Bulb. **Interfaces:** Power, Brightness. Works with Alexa and Google. Turn on **Report State** for the device.
