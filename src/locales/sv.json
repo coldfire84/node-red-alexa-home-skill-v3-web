@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Begär återställning av lösenord",
     "email": "E-postadress",
-    "submit": "Återställ lösenord"
+    "submit": "Återställ lösenord",
+    "intro": "Ange e-postadressen till ditt konto. Vi skickar en länk där du väljer ett nytt lösenord.",
+    "backToLinking": "Tillbaka till kontolänkningen",
+    "backToSignIn": "Tillbaka till inloggningen"
   },
   "changePassword": {
     "heading": "Ange nytt lösenord",
@@ -472,22 +475,30 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Anslut till {{client}}",
-    "needTo": "För att använda tjänsten behöver du:",
-    "stepAccount": "Skapa ett <a href=\"/new-user\">konto</a>.",
-    "stepDevices": "Definiera en eller flera <a href=\"/devices\">enheter</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Installera de tillhörande <span translate=\"no\">Node-RED</span>-noderna.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Konfigurera <span translate=\"no\">Node-RED</span>-flöden</a> med dina enheter.",
-    "authorise": "Klicka på <em>Godkänn</em> för att ge {{client}} behörighet att styra dina enheter.",
-    "signInWith": "Logga in med ditt <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-konto.",
-    "permission": "Genom att länka ditt konto ger du {{client}} behörighet att styra dina enheter.",
-    "signedInAs": "Inloggad som <strong>{{name}}</strong>.",
-    "notUser": "Är du inte {{user}}?",
+    "heading": "Länka ditt konto till {{client}}",
+    "statementGoogle": "Genom att logga in ger du Google behörighet att styra dina enheter.",
+    "statementAlexa": "Genom att logga in ger du Amazon Alexa behörighet att styra dina enheter.",
+    "statementOther": "Genom att logga in ger du {{client}} behörighet att styra dina enheter.",
+    "accessIntro": "{{client}} kommer att kunna:",
+    "accessDevices": "se de enheter du har lagt till på den här webbplatsen",
+    "accessControl": "styra enheterna och läsa av deras tillstånd",
+    "signedIn": "Du är inloggad på webbplatsen som <strong translate=\"no\">{{name}}</strong>. Ange lösenordet för att länka det här kontot.",
+    "otherAccount": "Använd ett annat konto",
     "username": "Användarnamn",
-    "usernameHelp": "Observera att användarnamnet är skiftlägeskänsligt.",
+    "signInHelp": "Använd ditt användarnamn och lösenord för {{brand}}, inte ditt Amazon- eller Google-konto. Användarnamnet är skiftlägeskänsligt.",
     "password": "Lösenord",
-    "submit": "Godkänn",
-    "signInFailed": "Fel användarnamn eller lösenord. Försök igen."
+    "submit": "Länka kontot",
+    "cancel": "Avbryt",
+    "forgot": "Glömt lösenordet?",
+    "noAccount": "Inget konto än? Skapa ett på webbplatsen för {{brand}}, lägg till dina enheter och länka sedan igen.",
+    "signInFailed": "Användarnamnet och lösenordet stämmer inte. Kontrollera båda och försök igen, eller återställ lösenordet.",
+    "signInNotVerified": "Kontot är inte verifierat än. Öppna länken i e-postmeddelandet vi skickade när du registrerade dig och försök sedan igen.",
+    "signInDisabled": "Kontot är inaktiverat och kan inte länkas. Logga in på webbplatsen för att få veta mer.",
+    "signInLocked": "För många inloggningsförsök. Vänta en minut och försök sedan igen.",
+    "signInMissing": "Ange användarnamn och lösenord.",
+    "invalidHeading": "Den här länkbegäran kan inte användas",
+    "invalidText": "Appen som skickade dig hit bad om att länka ett konto på ett sätt som tjänsten inte godtar.",
+    "invalidHelp": "Gå tillbaka till Alexa-appen eller Google Home-appen och börja länka igen. Om det fortsätter att hända behöver skillen eller integrationen konfigureras på nytt."
   },
   "errors": {
     "code": "Fel {{status}}",
@@ -507,6 +518,10 @@
       "title": "Fel {{status}}",
       "heading": "Begäran kunde inte hanteras",
       "text": "Begäran kunde inte slutföras (fel {{status}}). Gå tillbaka och försök igen."
+    },
+    "tooMany": {
+      "heading": "För många förfrågningar",
+      "text": "Den här anslutningen har skickat för många förfrågningar den senaste timmen. Vänta en stund och försök sedan igen."
     }
   },
   "api": {
@@ -551,7 +566,8 @@
     "accountDeleted": "Kontot har raderats",
     "unsafeFields": "Fältnamn får inte börja med $ eller innehålla en punkt.",
     "duplicateInRequest": "Varje enhet får bara förekomma en gång i en begäran.",
-    "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen."
+    "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen.",
+    "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt."
   },
   "email": {
     "verify": {

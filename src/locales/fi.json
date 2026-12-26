@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Pyydä salasanan nollausta",
     "email": "Sähköpostiosoite",
-    "submit": "Nollaa salasana"
+    "submit": "Nollaa salasana",
+    "intro": "Anna tilisi sähköpostiosoite. Lähetämme linkin, jolla voit asettaa uuden salasanan.",
+    "backToLinking": "Takaisin tilin linkitykseen",
+    "backToSignIn": "Takaisin kirjautumiseen"
   },
   "changePassword": {
     "heading": "Aseta uusi salasana",
@@ -472,22 +475,30 @@
     "cookie": "Eväste"
   },
   "linking": {
-    "heading": "Yhdistä: {{client}}",
-    "needTo": "Jotta voit käyttää palvelua, sinun on:",
-    "stepAccount": "Luotava <a href=\"/new-user\">tili</a>.",
-    "stepDevices": "Määritettävä yksi tai useampi <a href=\"/devices\">laite</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Asennettava palveluun liittyvät <span translate=\"no\">Node-RED</span>-nodet.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Luotava <span translate=\"no\">Node-RED</span>-työnkulut</a> laitteillesi.",
-    "authorise": "Valitse <em>Valtuuta</em>, jotta {{client}} saa luvan ohjata laitteitasi.",
-    "signInWith": "Kirjaudu sisään <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-tililläsi.",
-    "permission": "Linkittämällä tilisi annat {{client}}-palvelulle luvan ohjata laitteitasi.",
-    "signedInAs": "Kirjautuneena: <strong>{{name}}</strong>.",
-    "notUser": "Et ole {{user}}?",
+    "heading": "Linkitä tilisi: {{client}}",
+    "statementGoogle": "Kirjautumalla sisään annat Googlelle luvan ohjata laitteitasi.",
+    "statementAlexa": "Kirjautumalla sisään annat Amazon Alexalle luvan ohjata laitteitasi.",
+    "statementOther": "Kirjautumalla sisään annat palvelulle {{client}} luvan ohjata laitteitasi.",
+    "accessIntro": "{{client}} voi sen jälkeen:",
+    "accessDevices": "nähdä laitteet, jotka olet lisännyt tällä sivustolla",
+    "accessControl": "ohjata näitä laitteita ja lukea niiden tilan",
+    "signedIn": "Olet kirjautunut tälle sivustolle käyttäjänä <strong translate=\"no\">{{name}}</strong>. Linkitä tämä tili antamalla salasana.",
+    "otherAccount": "Käytä toista tiliä",
     "username": "Käyttäjätunnus",
-    "usernameHelp": "Huomaa, että käyttäjätunnuksen kirjainkoolla on merkitystä.",
+    "signInHelp": "Käytä palvelun {{brand}} käyttäjätunnusta ja salasanaa, älä Amazon- tai Google-tiliäsi. Käyttäjätunnuksen kirjainkoolla on merkitystä.",
     "password": "Salasana",
-    "submit": "Valtuuta",
-    "signInFailed": "Käyttäjätunnus tai salasana oli väärin. Yritä uudelleen."
+    "submit": "Linkitä tili",
+    "cancel": "Peruuta",
+    "forgot": "Unohditko salasanan?",
+    "noAccount": "Eikö sinulla ole vielä tiliä? Luo tili palvelun {{brand}} sivustolla, lisää laitteesi ja linkitä sitten uudelleen.",
+    "signInFailed": "Käyttäjätunnus ja salasana eivät täsmää. Tarkista molemmat ja yritä uudelleen, tai nollaa salasana.",
+    "signInNotVerified": "Tiliä ei ole vielä vahvistettu. Avaa linkki sähköpostista, jonka lähetimme rekisteröityessäsi, ja yritä sitten uudelleen.",
+    "signInDisabled": "Tili on poistettu käytöstä, joten sitä ei voi linkittää. Kirjaudu sivustolle saadaksesi lisätietoja.",
+    "signInLocked": "Liian monta kirjautumisyritystä. Odota minuutti ja yritä uudelleen.",
+    "signInMissing": "Anna käyttäjätunnus ja salasana.",
+    "invalidHeading": "Tätä linkityspyyntöä ei voi käyttää",
+    "invalidText": "Sovellus, joka ohjasi sinut tänne, pyysi linkittämään tilin tavalla, jota tämä palvelu ei hyväksy.",
+    "invalidHelp": "Palaa Alexa- tai Google Home -sovellukseen ja aloita linkitys uudelleen. Jos näin käy toistuvasti, taito tai integraatio on määritettävä uudelleen."
   },
   "errors": {
     "code": "Virhe {{status}}",
@@ -507,6 +518,10 @@
       "title": "Virhe {{status}}",
       "heading": "Pyyntöä ei voitu käsitellä",
       "text": "Pyyntöä ei voitu suorittaa loppuun (virhe {{status}}). Palaa takaisin ja yritä uudelleen."
+    },
+    "tooMany": {
+      "heading": "Liian monta pyyntöä",
+      "text": "Tästä yhteydestä on lähetetty liian monta pyyntöä viimeisen tunnin aikana. Odota hetki ja yritä sitten uudelleen."
     }
   },
   "api": {
@@ -551,7 +566,8 @@
     "accountDeleted": "Tili poistettu",
     "unsafeFields": "Kenttien nimet eivät voi alkaa merkillä $ eivätkä ne voi sisältää pistettä.",
     "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
-    "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen."
+    "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen.",
+    "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen."
   },
   "email": {
     "verify": {

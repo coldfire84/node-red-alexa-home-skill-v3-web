@@ -8,6 +8,19 @@ const Devices = require('../models/devices');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { userRef } = require('../services/platform-http');
 ///////////////////////////////////////////////////////////////////////////
+// A browser opening a page gets the site's error page (in its language,
+// with a way back); scripts and API callers get the short text as before
+function tooManyRequests(req, res, next, options) {
+  if (
+    req.method === 'GET' &&
+    req.accepts(['html', 'json', 'text']) === 'html'
+  ) {
+    const error = new Error('Too Many Requests');
+    error.status = options.statusCode;
+    return next(error);
+  }
+  res.status(options.statusCode).send(options.message);
+}
 // Default Limiter, used on majority of routers ex. OAuth2-related and Command API
 module.exports.defaultLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
@@ -22,7 +35,7 @@ module.exports.defaultLimiter = rateLimit({
         ', IP address: ' +
         req.ip
     );
-    res.status(options.statusCode).send(options.message);
+    tooManyRequests(req, res, next, options);
   },
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -164,7 +177,7 @@ module.exports.restrictiveLimiter = rateLimit({
         ',  IP address:' +
         req.ip
     );
-    res.status(options.statusCode).send(options.message);
+    tooManyRequests(req, res, next, options);
   },
 });
 // GetState Limiter, by device (dev_id): 250 an hour

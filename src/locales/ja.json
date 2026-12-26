@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "パスワードの再設定",
     "email": "メールアドレス",
-    "submit": "パスワードを再設定"
+    "submit": "パスワードを再設定",
+    "intro": "アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのリンクをお送りします。",
+    "backToLinking": "アカウントのリンクに戻る",
+    "backToSignIn": "ログインに戻る"
   },
   "changePassword": {
     "heading": "新しいパスワードの設定",
@@ -469,22 +472,30 @@
     "cookie": "Cookieの値"
   },
   "linking": {
-    "heading": "{{client}}と接続",
-    "needTo": "このサービスを使うには、次の手順が必要です:",
-    "stepAccount": "<a href=\"/new-user\">アカウント</a>を作成する。",
-    "stepDevices": "<a href=\"/devices\">デバイス</a>を1つ以上定義する。",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">対応する<span translate=\"no\">Node-RED</span>ノードをインストールする。</a>",
-    "stepFlows": "デバイスを使った<a href=\"/help/recipes\"><span translate=\"no\">Node-RED</span>フローを設定する</a>。",
-    "authorise": "<em>許可</em>をクリックして、{{client}}にデバイスを操作する権限を与えます。",
-    "signInWith": "<a href=\"/\"><span translate=\"no\">{{brand}}</span></a>アカウントでログインしてください。",
-    "permission": "アカウントをリンクすると、{{client}}にデバイスを操作する権限を与えることになります。",
-    "signedInAs": "<strong>{{name}}</strong>でログイン中です。",
-    "notUser": "{{user}}さんではありませんか？",
+    "heading": "{{client}}とアカウントをリンク",
+    "statementGoogle": "ログインすると、Googleにデバイスの操作を許可することになります。",
+    "statementAlexa": "ログインすると、Amazon Alexaにデバイスの操作を許可することになります。",
+    "statementOther": "ログインすると、{{client}}にデバイスの操作を許可することになります。",
+    "accessIntro": "{{client}}は次のことができるようになります:",
+    "accessDevices": "このサイトで追加したデバイスを確認する",
+    "accessControl": "それらのデバイスを操作し、状態を読み取る",
+    "signedIn": "このサイトに<strong translate=\"no\">{{name}}</strong>としてログインしています。このアカウントをリンクするにはパスワードを入力してください。",
+    "otherAccount": "別のアカウントを使う",
     "username": "ユーザー名",
-    "usernameHelp": "ユーザー名では大文字と小文字が区別されます。",
+    "signInHelp": "AmazonやGoogleのアカウントではなく、{{brand}}のユーザー名とパスワードを使ってください。ユーザー名では大文字と小文字が区別されます。",
     "password": "パスワード",
-    "submit": "許可",
-    "signInFailed": "ユーザー名またはパスワードが正しくありません。もう一度お試しください。"
+    "submit": "アカウントをリンク",
+    "cancel": "キャンセル",
+    "forgot": "パスワードをお忘れですか？",
+    "noAccount": "まだアカウントがない場合は、{{brand}}のサイトでアカウントを作成してデバイスを追加してから、もう一度リンクしてください。",
+    "signInFailed": "ユーザー名とパスワードが一致しません。両方を確認してもう一度お試しいただくか、パスワードを再設定してください。",
+    "signInNotVerified": "このアカウントはまだ確認されていません。登録時にお送りしたメールのリンクを開いてから、もう一度お試しください。",
+    "signInDisabled": "このアカウントは無効になっているため、リンクできません。詳しくはサイトにログインしてご確認ください。",
+    "signInLocked": "ログインの試行回数が多すぎます。1分待ってから、もう一度お試しください。",
+    "signInMissing": "ユーザー名とパスワードを入力してください。",
+    "invalidHeading": "このリンク要求は使用できません",
+    "invalidText": "ここに移動したアプリが、このサービスで受け付けていない方法でアカウントのリンクを要求しました。",
+    "invalidHelp": "AlexaアプリまたはGoogle Homeアプリに戻って、もう一度リンクを始めてください。何度も起こる場合は、スキルまたは連携を設定し直す必要があります。"
   },
   "errors": {
     "code": "エラー {{status}}",
@@ -504,6 +515,10 @@
       "title": "エラー {{status}}",
       "heading": "このリクエストを処理できませんでした",
       "text": "リクエストを完了できませんでした（エラー {{status}}）。前のページに戻って、もう一度お試しください。"
+    },
+    "tooMany": {
+      "heading": "リクエストが多すぎます",
+      "text": "この接続から過去1時間に送信されたリクエストが多すぎます。しばらく待ってから、もう一度お試しください。"
     }
   },
   "api": {
@@ -548,7 +563,8 @@
     "accountDeleted": "アカウントを削除しました",
     "unsafeFields": "フィールド名を$で始めたり、ドットを含めたりすることはできません。",
     "duplicateInRequest": "1つのリクエストに同じデバイスを複数回含めることはできません。",
-    "changedDuringUpdate": "更新中にデバイスが変更されました。もう一度更新を送信してください。"
+    "changedDuringUpdate": "更新中にデバイスが変更されました。もう一度更新を送信してください。",
+    "sessionEnded": "セッションの有効期限が切れました。もう一度ログインしてから、変更をやり直してください。"
   },
   "email": {
     "verify": {

@@ -85,6 +85,9 @@
     "other": {
       "heading": "No se pudo procesar esta solicitud",
       "text": "No se pudo completar la solicitud (error {{status}}). Regresa e inténtalo de nuevo."
+    },
+    "tooMany": {
+      "text": "Esta conexión envió demasiadas solicitudes en la última hora. Espera un poco y vuelve a intentarlo."
     }
   },
   "api": {
@@ -109,7 +112,8 @@
     "createFailed": "¡No se pudo crear el dispositivo!",
     "accountNotFound": "¡No se encontró la cuenta!",
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
-    "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización."
+    "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
+    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio."
   },
   "email": {
     "verify": {
@@ -215,5 +219,16 @@
   },
   "credits": {
     "intro": "Las fotos de este sitio provienen de Unsplash. Se usan con la <a href=\"{{license}}\">licencia de Unsplash</a> y se sirven desde este sitio."
+  },
+  "linking": {
+    "accessDevices": "ver los dispositivos que agregaste en este sitio web",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿Aún no tienes cuenta? Crea una en el sitio web de {{brand}}, agrega tus dispositivos y vuelve a vincular.",
+    "invalidText": "La aplicación que te envió aquí pidió vincular una cuenta de una forma que este servicio no acepta.",
+    "invalidHelp": "Regresa a la aplicación Alexa o Google Home y empieza de nuevo la vinculación. Si sigue pasando, hay que volver a configurar la skill o la integración."
+  },
+  "lostPassword": {
+    "backToLinking": "Regresar a la vinculación de la cuenta",
+    "backToSignIn": "Regresar a iniciar sesión"
   }
 }

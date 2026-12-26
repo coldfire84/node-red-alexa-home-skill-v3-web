@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Passwort zurücksetzen",
     "email": "E-Mail-Adresse",
-    "submit": "Passwort zurücksetzen"
+    "submit": "Passwort zurücksetzen",
+    "intro": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.",
+    "backToLinking": "Zurück zur Kontoverknüpfung",
+    "backToSignIn": "Zurück zur Anmeldung"
   },
   "changePassword": {
     "heading": "Neues Passwort festlegen",
@@ -472,22 +475,30 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Mit {{client}} verbinden",
-    "needTo": "Um diesen Dienst zu nutzen, müssen Sie:",
-    "stepAccount": "Ein <a href=\"/new-user\">Konto</a> erstellen.",
-    "stepDevices": "Ein oder mehrere <a href=\"/devices\">Geräte</a> anlegen.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Die zugehörigen <span translate=\"no\">Node-RED</span>-Nodes installieren.</a>",
-    "stepFlows": "<a href=\"/help/recipes\"><span translate=\"no\">Node-RED</span>-Flows mit Ihren Geräten einrichten</a>",
-    "authorise": "Klicken Sie auf <em>Autorisieren</em>, um {{client}} zu erlauben, Ihre Geräte zu steuern.",
-    "signInWith": "Bitte melden Sie sich mit Ihrem <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-Konto an.",
-    "permission": "Indem Sie Ihr Konto verknüpfen, erlauben Sie {{client}}, Ihre Geräte zu steuern.",
-    "signedInAs": "Angemeldet als <strong>{{name}}</strong>.",
-    "notUser": "Nicht {{user}}?",
+    "heading": "Konto mit {{client}} verknüpfen",
+    "statementGoogle": "Mit der Anmeldung erlauben Sie Google, Ihre Geräte zu steuern.",
+    "statementAlexa": "Mit der Anmeldung erlauben Sie Amazon Alexa, Ihre Geräte zu steuern.",
+    "statementOther": "Mit der Anmeldung erlauben Sie {{client}}, Ihre Geräte zu steuern.",
+    "accessIntro": "{{client}} kann dann:",
+    "accessDevices": "die Geräte sehen, die Sie auf dieser Website angelegt haben",
+    "accessControl": "diese Geräte steuern und ihren Zustand abfragen",
+    "signedIn": "Sie sind auf dieser Website als <strong translate=\"no\">{{name}}</strong> angemeldet. Geben Sie das Passwort ein, um dieses Konto zu verknüpfen.",
+    "otherAccount": "Anderes Konto verwenden",
     "username": "Benutzername",
-    "usernameHelp": "Beim Benutzernamen wird zwischen Groß- und Kleinschreibung unterschieden.",
+    "signInHelp": "Verwenden Sie Benutzername und Passwort für {{brand}}, nicht Ihr Amazon- oder Google-Konto. Beim Benutzernamen zählt Groß- und Kleinschreibung.",
     "password": "Passwort",
-    "submit": "Autorisieren",
-    "signInFailed": "Ihr Benutzername oder Ihr Passwort war falsch. Bitte versuchen Sie es erneut."
+    "submit": "Konto verknüpfen",
+    "cancel": "Abbrechen",
+    "forgot": "Passwort vergessen?",
+    "noAccount": "Noch kein Konto? Erstellen Sie zuerst eines auf der Website von {{brand}}, legen Sie Ihre Geräte an und verknüpfen Sie dann erneut.",
+    "signInFailed": "Benutzername und Passwort passen nicht zusammen. Prüfen Sie beides und versuchen Sie es erneut, oder setzen Sie Ihr Passwort zurück.",
+    "signInNotVerified": "Dieses Konto ist noch nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir bei der Registrierung gesendet haben, und versuchen Sie es dann erneut.",
+    "signInDisabled": "Dieses Konto ist deaktiviert und kann nicht verknüpft werden. Melden Sie sich auf der Website an, um mehr zu erfahren.",
+    "signInLocked": "Zu viele Anmeldeversuche. Warten Sie eine Minute und versuchen Sie es dann erneut.",
+    "signInMissing": "Geben Sie Benutzername und Passwort ein.",
+    "invalidHeading": "Diese Verknüpfungsanfrage kann nicht verwendet werden",
+    "invalidText": "Die App, die Sie hierher geschickt hat, möchte ein Konto auf eine Weise verknüpfen, die dieser Dienst nicht annimmt.",
+    "invalidHelp": "Gehen Sie zurück zur Alexa-App oder zur Google Home App und starten Sie die Verknüpfung erneut. Wenn das immer wieder passiert, muss der Skill oder die Integration neu eingerichtet werden."
   },
   "errors": {
     "code": "Fehler {{status}}",
@@ -507,6 +518,10 @@
       "title": "Fehler {{status}}",
       "heading": "Diese Anfrage konnte nicht bearbeitet werden",
       "text": "Die Anfrage konnte nicht abgeschlossen werden (Fehler {{status}}). Bitte gehen Sie zurück und versuchen Sie es erneut."
+    },
+    "tooMany": {
+      "heading": "Zu viele Anfragen",
+      "text": "Von dieser Verbindung kamen in der letzten Stunde zu viele Anfragen. Warten Sie eine Weile und versuchen Sie es dann erneut."
     }
   },
   "api": {
@@ -551,7 +566,8 @@
     "accountDeleted": "Konto gelöscht",
     "unsafeFields": "Feldnamen dürfen nicht mit $ beginnen und keinen Punkt enthalten.",
     "duplicateInRequest": "Jedes Gerät darf in einer Anfrage nur einmal vorkommen.",
-    "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut."
+    "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut.",
+    "sessionEnded": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und wiederholen Sie dann die Änderung."
   },
   "email": {
     "verify": {

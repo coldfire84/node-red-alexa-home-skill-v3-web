@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Paroles atiestatīšanas pieprasījums",
     "email": "E-pasta adrese",
-    "submit": "Atiestatīt paroli"
+    "submit": "Atiestatīt paroli",
+    "intro": "Ievadiet sava konta e-pasta adresi. Mēs nosūtīsim saiti, ar kuru iestatīt jaunu paroli.",
+    "backToLinking": "Atpakaļ uz konta saistīšanu",
+    "backToSignIn": "Atpakaļ uz pierakstīšanos"
   },
   "changePassword": {
     "heading": "Jaunas paroles iestatīšana",
@@ -475,22 +478,30 @@
     "cookie": "Sīkfails"
   },
   "linking": {
-    "heading": "Savienošana ar {{client}}",
-    "needTo": "Lai izmantotu šo pakalpojumu, jums:",
-    "stepAccount": "jāizveido <a href=\"/new-user\">konts</a>;",
-    "stepDevices": "jādefinē viena vai vairākas <a href=\"/devices\">ierīces</a>;",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">jāinstalē saistītie <span translate=\"no\">Node-RED</span> mezgli</a>;",
-    "stepFlows": "<a href=\"/help/recipes\">jāiestata <span translate=\"no\">Node-RED</span> plūsmas</a>, izmantojot savas ierīces.",
-    "authorise": "Noklikšķiniet uz <em>Autorizēt</em>, lai atļautu {{client}} vadīt jūsu ierīces.",
-    "signInWith": "Lūdzu, pierakstieties ar savu <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> kontu.",
-    "permission": "Saistot savu kontu, jūs atļaujat {{client}} vadīt jūsu ierīces.",
-    "signedInAs": "Lietotājs: <strong>{{name}}</strong>.",
-    "notUser": "Neesat {{user}}?",
+    "heading": "Saistīt kontu ar {{client}}",
+    "statementGoogle": "Pierakstoties jūs atļaujat Google vadīt jūsu ierīces.",
+    "statementAlexa": "Pierakstoties jūs atļaujat Amazon Alexa vadīt jūsu ierīces.",
+    "statementOther": "Pierakstoties jūs atļaujat {{client}} vadīt jūsu ierīces.",
+    "accessIntro": "{{client}} varēs:",
+    "accessDevices": "redzēt ierīces, ko pievienojāt šajā vietnē",
+    "accessControl": "vadīt šīs ierīces un nolasīt to stāvokli",
+    "signedIn": "Šajā vietnē esat pierakstījies kā <strong translate=\"no\">{{name}}</strong>. Ievadiet paroli, lai saistītu šo kontu.",
+    "otherAccount": "Izmantot citu kontu",
     "username": "Lietotājvārds",
-    "usernameHelp": "Ņemiet vērā, ka lietotājvārdā tiek nošķirti lielie un mazie burti.",
+    "signInHelp": "Izmantojiet {{brand}} lietotājvārdu un paroli, nevis Amazon vai Google kontu. Lietotājvārdā tiek nošķirti lielie un mazie burti.",
     "password": "Parole",
-    "submit": "Autorizēt",
-    "signInFailed": "Jūsu lietotājvārds vai parole bija nepareiza. Lūdzu, mēģiniet vēlreiz."
+    "submit": "Saistīt kontu",
+    "cancel": "Atcelt",
+    "forgot": "Aizmirsāt paroli?",
+    "noAccount": "Vēl nav konta? Izveidojiet to {{brand}} vietnē, pievienojiet savas ierīces un tad saistiet vēlreiz.",
+    "signInFailed": "Lietotājvārds un parole nesakrīt. Pārbaudiet abus un mēģiniet vēlreiz vai atiestatiet paroli.",
+    "signInNotVerified": "Šis konts vēl nav apstiprināts. Atveriet saiti e-pastā, ko nosūtījām reģistrācijas laikā, un mēģiniet vēlreiz.",
+    "signInDisabled": "Šis konts ir atspējots, tāpēc to nevar saistīt. Pierakstieties vietnē, lai uzzinātu vairāk.",
+    "signInLocked": "Pārāk daudz pierakstīšanās mēģinājumu. Uzgaidiet minūti un mēģiniet vēlreiz.",
+    "signInMissing": "Ievadiet lietotājvārdu un paroli.",
+    "invalidHeading": "Šo saistīšanas pieprasījumu nevar izmantot",
+    "invalidText": "Lietotne, kas jūs šeit novirzīja, pieprasīja saistīt kontu veidā, ko šis pakalpojums nepieņem.",
+    "invalidHelp": "Atgriezieties Alexa vai Google Home lietotnē un sāciet saistīšanu no jauna. Ja tas atkārtojas, prasme vai integrācija ir jāiestata no jauna."
   },
   "errors": {
     "code": "Kļūda {{status}}",
@@ -510,6 +521,10 @@
       "title": "Kļūda {{status}}",
       "heading": "Šo pieprasījumu nevarēja apstrādāt",
       "text": "Pieprasījumu nevarēja izpildīt (kļūda {{status}}). Lūdzu, atgriezieties un mēģiniet vēlreiz."
+    },
+    "tooMany": {
+      "heading": "Pārāk daudz pieprasījumu",
+      "text": "No šī savienojuma pēdējās stundas laikā nosūtīts pārāk daudz pieprasījumu. Mazliet uzgaidiet un mēģiniet vēlreiz."
     }
   },
   "api": {
@@ -554,7 +569,8 @@
     "accountDeleted": "Konts dzēsts",
     "unsafeFields": "Lauku nosaukumi nedrīkst sākties ar $ vai saturēt punktu.",
     "duplicateInRequest": "Katra ierīce pieprasījumā var būt tikai vienu reizi.",
-    "changedDuringUpdate": "Ierīce tika mainīta atjaunināšanas laikā, nosūtiet atjauninājumu vēlreiz."
+    "changedDuringUpdate": "Ierīce tika mainīta atjaunināšanas laikā, nosūtiet atjauninājumu vēlreiz.",
+    "sessionEnded": "Jūsu sesija ir beigusies. Pierakstieties vēlreiz un atkārtojiet izmaiņas."
   },
   "email": {
     "verify": {

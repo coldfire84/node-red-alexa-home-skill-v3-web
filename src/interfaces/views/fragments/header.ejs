@@ -9,7 +9,7 @@
        in the header's theme menu and kept in this browser (localStorage).
        Set before the page is drawn, again when the device setting changes
        while System is chosen, and when another tab changes the choice -->
-  <script>
+  <script<% if (locals.cspNonce) { %> nonce="<%= cspNonce %>"<% } %>>
     (function () {
       var KEY = 'site-theme';
       var root = document.documentElement;
@@ -76,6 +76,9 @@
       return 'class="' + cls + (isHere(p) ? ' active" aria-current="page"' : '"');
     };
     var signedIn = Boolean(user);
+    // Account linking (the Alexa and Google apps' in-app browser): the brand
+    // and the language and theme menus only, no links away from the flow
+    var linking = locals.linking === true;
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/devices') || isHere('/my-account');
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
@@ -86,7 +89,7 @@
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
   <div class="<%= locals.home ? 'nav-slot' : 'nav-sticky' %>"><div class="wrap">
   <nav class="navbar navbar-expand-xl site-nav" aria-label="<%= t('nav.main') %>">
-      <a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="/"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span></a>
+      <% if (linking) { %><span class="navbar-brand" translate="no"><% } else { %><a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="/"><% } %><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span><%- linking ? '</span>' : '</a>' %>
       <div class="site-nav-tools order-xl-last">
         <%- include('language-menu') -%>
         <div class="dropdown">
@@ -104,10 +107,13 @@
             <% }) %>
           </ul>
         </div>
+        <% if (!linking) { %>
         <button class="navbar-toggler site-nav-icon" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
           <%- icon('list') %>
         </button>
+        <% } %>
       </div>
+      <% if (!linking) { %>
       <div class="collapse navbar-collapse" id="navbar">
         <ul class="navbar-nav site-nav-links">
           <% if (signedIn && !admin) { %><li class="nav-item d-none d-xl-block"><a <%- current('/devices', 'nav-link') %> href="/devices"><%= t('nav.myDevices') %></a></li><% } %>
@@ -147,5 +153,6 @@
           <% } %>
         </ul>
       </div>
+      <% } %>
   </nav>
   </div></div>

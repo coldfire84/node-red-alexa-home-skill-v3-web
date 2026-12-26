@@ -79,7 +79,10 @@
   },
   "lostPassword": {
     "heading": "Pedir reposição da palavra-passe",
-    "submit": "Repor palavra-passe"
+    "submit": "Repor palavra-passe",
+    "intro": "Introduza o endereço de e-mail da sua conta. Vamos enviar-lhe uma ligação para definir uma nova palavra-passe.",
+    "backToLinking": "Voltar à associação da conta",
+    "backToSignIn": "Voltar ao início de sessão"
   },
   "changePassword": {
     "heading": "Definir nova palavra-passe",
@@ -244,16 +247,28 @@
     "thermostatModes": "Modos do termóstato"
   },
   "linking": {
-    "needTo": "Para utilizar este serviço, tem de:",
-    "stepFlows": "<a href=\"/help/recipes\">Configurar fluxos do <span translate=\"no\">Node-RED</span></a> com os seus dispositivos.",
-    "authorise": "Clique em <em>Autorizar</em> para permitir que {{client}} controle os seus dispositivos.",
-    "signInWith": "Inicie sessão com a sua conta <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
-    "permission": "Ao associar a sua conta, está a dar permissão a {{client}} para controlar os seus dispositivos.",
-    "signedInAs": "Sessão iniciada como <strong>{{name}}</strong>.",
+    "heading": "Associar a sua conta a {{client}}",
+    "statementGoogle": "Ao iniciar sessão, está a autorizar a Google a controlar os seus dispositivos.",
+    "statementAlexa": "Ao iniciar sessão, está a autorizar a Amazon Alexa a controlar os seus dispositivos.",
+    "statementOther": "Ao iniciar sessão, está a autorizar {{client}} a controlar os seus dispositivos.",
+    "accessDevices": "ver os dispositivos que adicionou neste site",
+    "accessControl": "controlar esses dispositivos e ler o respetivo estado",
+    "signedIn": "Tem sessão iniciada neste site como <strong translate=\"no\">{{name}}</strong>. Introduza a palavra-passe para associar esta conta.",
+    "otherAccount": "Utilizar outra conta",
     "username": "Nome de utilizador",
-    "usernameHelp": "Nota: o nome de utilizador distingue maiúsculas de minúsculas.",
+    "signInHelp": "Utilize o nome de utilizador e a palavra-passe do {{brand}}, não a sua conta Amazon ou Google. O nome de utilizador distingue maiúsculas de minúsculas.",
     "password": "Palavra-passe",
-    "signInFailed": "O nome de utilizador ou a palavra-passe estão incorretos. Tente novamente."
+    "submit": "Associar conta",
+    "forgot": "Esqueceu-se da palavra-passe?",
+    "noAccount": "Ainda não tem conta? Crie uma no site do {{brand}}, adicione os seus dispositivos e volte a associar.",
+    "signInFailed": "O nome de utilizador e a palavra-passe não correspondem. Verifique ambos e tente novamente, ou reponha a palavra-passe.",
+    "signInNotVerified": "Esta conta ainda não foi verificada. Abra a ligação no e-mail que enviámos quando se registou e tente novamente.",
+    "signInDisabled": "Esta conta está desativada e não pode ser associada. Inicie sessão no site para saber mais.",
+    "signInLocked": "Demasiadas tentativas de início de sessão. Aguarde um minuto e tente novamente.",
+    "signInMissing": "Introduza o nome de utilizador e a palavra-passe.",
+    "invalidHeading": "Este pedido de associação não pode ser utilizado",
+    "invalidText": "A aplicação que o trouxe até aqui pediu para associar uma conta de uma forma que este serviço não aceita.",
+    "invalidHelp": "Volte à aplicação Alexa ou à aplicação Google Home e comece a associação novamente. Se continuar a acontecer, a skill ou a integração tem de ser configurada de novo."
   },
   "errors": {
     "myDevices": "Os meus dispositivos",
@@ -269,6 +284,10 @@
     "other": {
       "heading": "Não foi possível processar este pedido",
       "text": "Não foi possível concluir o pedido (erro {{status}}). Volte atrás e tente novamente."
+    },
+    "tooMany": {
+      "heading": "Demasiados pedidos",
+      "text": "Esta ligação enviou demasiados pedidos na última hora. Aguarde um pouco e tente novamente."
     }
   },
   "api": {
@@ -296,7 +315,8 @@
     "lockPin": "Como utilizador do Google Home, tem de definir um PIN para a sua fechadura!",
     "accountUpdateFailed": "Não foi possível atualizar a conta de utilizador!",
     "accountDeleted": "Conta eliminada",
-    "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por pedido."
+    "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por pedido.",
+    "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração."
   },
   "email": {
     "verify": {

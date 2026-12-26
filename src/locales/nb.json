@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Be om tilbakestilling av passord",
     "email": "E-postadresse",
-    "submit": "Tilbakestill passord"
+    "submit": "Tilbakestill passord",
+    "intro": "Skriv inn e-postadressen til kontoen din. Vi sender deg en lenke for å velge et nytt passord.",
+    "backToLinking": "Tilbake til tilkobling av kontoen",
+    "backToSignIn": "Tilbake til pålogging"
   },
   "changePassword": {
     "heading": "Angi nytt passord",
@@ -472,22 +475,30 @@
     "cookie": "Informasjonskapsel"
   },
   "linking": {
-    "heading": "Koble til {{client}}",
-    "needTo": "For å bruke denne tjenesten må du:",
-    "stepAccount": "Opprett en <a href=\"/new-user\">konto</a>.",
-    "stepDevices": "Legg til én eller flere <a href=\"/devices\">enheter</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Installer de tilhørende <span translate=\"no\">Node-RED</span>-nodene.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Konfigurer <span translate=\"no\">Node-RED</span>-flyter</a> med enhetene dine.",
-    "authorise": "Klikk på <em>Godkjenn</em> for å gi {{client}} tillatelse til å styre enhetene dine.",
-    "signInWith": "Logg på med <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-kontoen din.",
-    "permission": "Ved å koble til kontoen din gir du {{client}} tillatelse til å styre enhetene dine.",
-    "signedInAs": "Pålogget som <strong>{{name}}</strong>.",
-    "notUser": "Ikke {{user}}?",
+    "heading": "Koble kontoen din til {{client}}",
+    "statementGoogle": "Ved å logge på gir du Google tillatelse til å styre enhetene dine.",
+    "statementAlexa": "Ved å logge på gir du Amazon Alexa tillatelse til å styre enhetene dine.",
+    "statementOther": "Ved å logge på gir du {{client}} tillatelse til å styre enhetene dine.",
+    "accessIntro": "{{client}} får mulighet til å:",
+    "accessDevices": "se enhetene du har lagt til på dette nettstedet",
+    "accessControl": "styre disse enhetene og lese tilstanden deres",
+    "signedIn": "Du er pålogget dette nettstedet som <strong translate=\"no\">{{name}}</strong>. Skriv inn passordet for å koble til denne kontoen.",
+    "otherAccount": "Bruk en annen konto",
     "username": "Brukernavn",
-    "usernameHelp": "Merk at brukernavnet skiller mellom store og små bokstaver.",
+    "signInHelp": "Bruk brukernavnet og passordet ditt for {{brand}}, ikke Amazon- eller Google-kontoen din. Brukernavnet skiller mellom store og små bokstaver.",
     "password": "Passord",
-    "submit": "Godkjenn",
-    "signInFailed": "Brukernavnet eller passordet var feil. Prøv igjen."
+    "submit": "Koble til kontoen",
+    "cancel": "Avbryt",
+    "forgot": "Glemt passordet?",
+    "noAccount": "Har du ingen konto ennå? Opprett en på nettstedet til {{brand}}, legg til enhetene dine, og koble til på nytt.",
+    "signInFailed": "Brukernavnet og passordet stemmer ikke overens. Sjekk begge og prøv igjen, eller tilbakestill passordet.",
+    "signInNotVerified": "Kontoen er ikke bekreftet ennå. Åpne lenken i e-posten vi sendte da du registrerte deg, og prøv igjen.",
+    "signInDisabled": "Kontoen er deaktivert og kan ikke kobles til. Logg på nettstedet for å finne ut mer.",
+    "signInLocked": "For mange påloggingsforsøk. Vent ett minutt, og prøv igjen.",
+    "signInMissing": "Skriv inn brukernavn og passord.",
+    "invalidHeading": "Denne tilkoblingsforespørselen kan ikke brukes",
+    "invalidText": "Appen som sendte deg hit, ba om å koble til en konto på en måte denne tjenesten ikke godtar.",
+    "invalidHelp": "Gå tilbake til Alexa-appen eller Google Home-appen og start tilkoblingen på nytt. Hvis det fortsetter, må skillen eller integrasjonen settes opp på nytt."
   },
   "errors": {
     "code": "Feil {{status}}",
@@ -507,6 +518,10 @@
       "title": "Feil {{status}}",
       "heading": "Denne forespørselen kunne ikke behandles",
       "text": "Forespørselen kunne ikke fullføres (feil {{status}}). Gå tilbake og prøv igjen."
+    },
+    "tooMany": {
+      "heading": "For mange forespørsler",
+      "text": "Denne tilkoblingen har sendt for mange forespørsler den siste timen. Vent litt, og prøv igjen."
     }
   },
   "api": {
@@ -551,7 +566,8 @@
     "accountDeleted": "Kontoen er slettet",
     "unsafeFields": "Feltnavn kan ikke starte med $ eller inneholde punktum.",
     "duplicateInRequest": "Hver enhet kan bare forekomme én gang i en forespørsel.",
-    "changedDuringUpdate": "En enhet ble endret mens den ble oppdatert. Send oppdateringen på nytt."
+    "changedDuringUpdate": "En enhet ble endret mens den ble oppdatert. Send oppdateringen på nytt.",
+    "sessionEnded": "Økten din er utløpt. Logg på igjen, og gjenta endringen."
   },
   "email": {
     "verify": {

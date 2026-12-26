@@ -1,7 +1,7 @@
 <h1><%= t('login.heading') %></h1>
 <div class="field">
   <label for="username"><%= t('login.username') %></label>
-  <input type="text" id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+  <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus<% if (locals.message && message.length) { %> aria-describedby="login-error"<% } %>>
 </div>
 <div class="field">
   <label for="password"><%= t('login.password') %></label>

@@ -1,60 +1,53 @@
 <%- include('../fragments/header'); -%>
-  <%# Account linking (routes/auth.js /start): in the page's language, with no
-      scripts or content from other sites; the language menu in the header
-      comes back to this page, so the flow keeps its place %>
-  <div class="container main-content">
-    <h1 class="h3 mb-3 font-weight-normal"><%= t('linking.heading', { client: application.title }) %></h1>
+<%# Account linking (routes/auth.js /start), opened by the Alexa and Google
+    Home apps in their in-app browser: the brand, who is asking and for what,
+    our own sign-in form, cancel and account recovery. No links away from
+    the flow, no pop-ups and nothing from other sites. The language menu in
+    the header comes back to this page, so the flow keeps its place. -%>
+<%
+  var hasError = errors && errors.length > 0;
+  var backHere = encodeURIComponent(authUrl);
+  var statement = platform === 'google' ? t('linking.statementGoogle') : platform === 'alexa' ? t('linking.statementAlexa') : t('linking.statementOther', { client: client });
+-%>
+<main id="main" class="auth-page">
+  <div class="auth auth-linking" id="linking">
+    <h1><%= t('linking.heading', { client: client }) %></h1>
+    <p class="auth-lead"><%= statement %></p>
+    <div class="link-scope">
+      <p><%= t('linking.accessIntro', { client: client }) %></p>
+      <ul>
+        <li><%- icon('list-checks', 'ic-sm') %> <span><%= t('linking.accessDevices') %></span></li>
+        <li><%- icon('shield-check', 'ic-sm') %> <span><%= t('linking.accessControl') %></span></li>
+      </ul>
+    </div>
+    <% if (hasError) { %><p class="auth-message" id="linking-error" role="alert"><%= errors.join(' ') %></p><% } %>
     <form action="/auth/finish" method="post">
-        <input name="transaction_id" value="<%= transaction_id %>" hidden>
-        <input name="response_type" value="<%= response_type %>" hidden>
-        <input name="client_id" value="<%= application.oauth_id %>" hidden>
-        <input name="auth_url" value="<%= decodeURIComponent(currentURL) %>" hidden>
-        <input name="scope" value="<%= scopes.join(',') %>" hidden>
-        <div>
-            <p><%= t('linking.needTo') %></p>
-            <ul class="list-unstyled">
-                <li><%- icon('shield-check', 'ic-sm') %> <%- tHtml('linking.stepAccount') %></li>
-                <li><%- icon('list-checks', 'ic-sm') %> <%- tHtml('linking.stepDevices') %></li>
-                <li><%- icon('download-simple', 'ic-sm') %> <%- tHtml('linking.stepNodes') %></li>
-                <li><%- icon('git-fork', 'ic-sm') %> <%- tHtml('linking.stepFlows') %></li>
-            </ul>
-            <hr>
-            <% if (user) { %>
-                <p><%- tHtml('linking.authorise', { client: application.title }) %></p>
-            <% } else { %>
-                <p><%- tHtml('linking.signInWith', { brand: brand }) %></p>
-                <p><%= t('linking.permission', { client: application.title }) %></p>
-            <% } %>
-        <div>
-
-        <% if (user) { %>
-            <% if (errors) { %>
-              <p class="text-danger"><%= errors %></p>
-            <% } %>
-            <div class="form-group">
-                <p><%- tHtml('linking.signedInAs', { name: user.name || user.username }) %></p>
-                <a href="/logout?next=<%= currentURL %>"><%= t('linking.notUser', { user: user.username }) %></a>
-                <input class="btn btn-lg btn-secondary btn-block" type="submit" value="<%= t('linking.submit') %>">
-            </div>
-        <% } else { %>
-            <% if (errors) { %>
-              <p class="text-danger"><%= errors %></p>
-            <% } %>
-            <div class="form-group">
-                <label for="username" class="sr-only"><%= t('linking.username') %></label>
-                <input type="text" id="username" name="username" class="form-control" autocapitalize="none" autocomplete="username" placeholder="<%= t('linking.username') %>" aria-describedby="usernameHelpBlock" required autofocus>
-                <small id="usernameHelpBlock" class="form-text text-muted"><%= t('linking.usernameHelp') %></small>
-            </div>
-            <div>
-                <label for="password" class="sr-only"><%= t('linking.password') %></label>
-                <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" placeholder="<%= t('linking.password') %>" required>
-            </div>
-            <div>
-                <br>
-                <input class="btn btn-lg btn-secondary btn-block" type="submit" value="<%= t('linking.submit') %>">
-            </div>
-        <% } %>
-
+      <input name="transaction_id" value="<%= transaction_id %>" hidden>
+      <input name="response_type" value="<%= response_type %>" hidden>
+      <input name="client_id" value="<%= application.oauth_id %>" hidden>
+      <input name="auth_url" value="<%= authUrl %>" hidden>
+      <input name="scope" value="<%= scopes.join(',') %>" hidden>
+      <% if (user) { %>
+      <p class="link-signed-in"><%- tHtml('linking.signedIn', { name: user.username }) %> <a href="/logout?next=<%= backHere %>"><%= t('linking.otherAccount') %></a></p>
+      <% } %>
+      <div class="field">
+        <label for="username"><%= t('linking.username') %></label>
+        <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (user || typedUsername) { %> value="<%= user ? user.username : typedUsername %>"<% } %> aria-describedby="<%= hasError ? 'linking-error ' : '' %>username-help"<% if (!user && !hasError) { %> autofocus<% } %>>
+        <p class="form-text" id="username-help"><%= t('linking.signInHelp', { brand: brand }) %></p>
+      </div>
+      <div class="field">
+        <label for="password"><%= t('linking.password') %></label>
+        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (hasError) { %> aria-describedby="linking-error"<% } %><% if (user || hasError) { %> autofocus<% } %>>
+      </div>
+      <div class="auth-actions">
+        <button class="btn-pill btn-ink" type="submit"><%= t('linking.submit') %></button>
+        <button class="btn-pill btn-quiet" type="submit" name="cancel" value="deny" formnovalidate><%= t('linking.cancel') %></button>
+      </div>
     </form>
+    <div class="auth-links">
+      <a href="/lost-password?next=<%= backHere %>"><%= t('linking.forgot') %></a>
+    </div>
+    <p class="link-note"><%= t('linking.noAccount', { brand: brand }) %></p>
   </div>
+</main>
 <%- include('../fragments/footer'); -%>

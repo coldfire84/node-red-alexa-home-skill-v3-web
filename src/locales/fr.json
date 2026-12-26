@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Réinitialiser le mot de passe",
     "email": "Adresse e-mail",
-    "submit": "Réinitialiser"
+    "submit": "Réinitialiser",
+    "intro": "Saisissez l'adresse e-mail de votre compte. Nous vous enverrons un lien pour définir un nouveau mot de passe.",
+    "backToLinking": "Revenir à l'association du compte",
+    "backToSignIn": "Revenir à la connexion"
   },
   "changePassword": {
     "heading": "Nouveau mot de passe",
@@ -475,22 +478,30 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Se connecter avec {{client}}",
-    "needTo": "Pour utiliser ce service, vous devez :",
-    "stepAccount": "Créer un <a href=\"/new-user\">compte</a>.",
-    "stepDevices": "Définir un ou plusieurs <a href=\"/devices\">appareils</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Installer les nœuds <span translate=\"no\">Node-RED</span> correspondants.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Configurer des flux <span translate=\"no\">Node-RED</span> avec vos appareils</a>",
-    "authorise": "Cliquez sur <em>Autoriser</em> pour permettre à {{client}} de contrôler vos appareils.",
-    "signInWith": "Veuillez vous connecter avec votre compte <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
-    "permission": "En associant votre compte, vous autorisez {{client}} à contrôler vos appareils.",
-    "signedInAs": "Vous êtes connecté(e) en tant que <strong>{{name}}</strong>.",
-    "notUser": "Vous n'êtes pas {{user}} ?",
+    "heading": "Associer votre compte à {{client}}",
+    "statementGoogle": "En vous connectant, vous autorisez Google à contrôler vos appareils.",
+    "statementAlexa": "En vous connectant, vous autorisez Amazon Alexa à contrôler vos appareils.",
+    "statementOther": "En vous connectant, vous autorisez {{client}} à contrôler vos appareils.",
+    "accessIntro": "{{client}} pourra :",
+    "accessDevices": "voir les appareils que vous avez ajoutés sur ce site",
+    "accessControl": "contrôler ces appareils et lire leur état",
+    "signedIn": "Vous êtes connecté(e) sur ce site en tant que <strong translate=\"no\">{{name}}</strong>. Saisissez le mot de passe pour associer ce compte.",
+    "otherAccount": "Utiliser un autre compte",
     "username": "Nom d'utilisateur",
-    "usernameHelp": "Le nom d'utilisateur est sensible à la casse.",
+    "signInHelp": "Utilisez votre nom d'utilisateur et votre mot de passe {{brand}}, pas votre compte Amazon ou Google. Le nom d'utilisateur est sensible à la casse.",
     "password": "Mot de passe",
-    "submit": "Autoriser",
-    "signInFailed": "Le nom d'utilisateur ou le mot de passe est incorrect. Veuillez réessayer."
+    "submit": "Associer le compte",
+    "cancel": "Annuler",
+    "forgot": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ? Créez-en un sur le site {{brand}}, ajoutez vos appareils, puis recommencez l'association.",
+    "signInFailed": "Ce nom d'utilisateur et ce mot de passe ne correspondent pas. Vérifiez les deux et réessayez, ou réinitialisez votre mot de passe.",
+    "signInNotVerified": "Ce compte n'est pas encore vérifié. Ouvrez le lien de l'e-mail envoyé lors de votre inscription, puis réessayez.",
+    "signInDisabled": "Ce compte est désactivé et ne peut pas être associé. Connectez-vous sur le site pour en savoir plus.",
+    "signInLocked": "Trop de tentatives de connexion. Attendez une minute, puis réessayez.",
+    "signInMissing": "Saisissez votre nom d'utilisateur et votre mot de passe.",
+    "invalidHeading": "Cette demande d'association ne peut pas être utilisée",
+    "invalidText": "L'application qui vous a envoyé ici a demandé d'associer un compte d'une manière que ce service n'accepte pas.",
+    "invalidHelp": "Revenez à l'application Alexa ou Google Home et recommencez l'association. Si le problème se répète, la skill ou l'intégration doit être configurée à nouveau."
   },
   "errors": {
     "code": "Erreur {{status}}",
@@ -510,6 +521,10 @@
       "title": "Erreur {{status}}",
       "heading": "Cette demande n'a pas pu être traitée",
       "text": "La demande n'a pas pu aboutir (erreur {{status}}). Veuillez revenir en arrière et réessayer."
+    },
+    "tooMany": {
+      "heading": "Trop de requêtes",
+      "text": "Cette connexion a envoyé trop de requêtes au cours de la dernière heure. Patientez un peu, puis réessayez."
     }
   },
   "api": {
@@ -554,7 +569,8 @@
     "accountDeleted": "Compte supprimé",
     "unsafeFields": "Les noms de champs ne peuvent pas commencer par $ ni contenir de point.",
     "duplicateInRequest": "Chaque appareil ne peut apparaître qu'une seule fois par demande.",
-    "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour."
+    "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour.",
+    "sessionEnded": "Votre session a expiré. Reconnectez-vous, puis refaites la modification."
   },
   "email": {
     "verify": {

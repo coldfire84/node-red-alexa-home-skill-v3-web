@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Solicitar el restablecimiento de la contraseña",
     "email": "Dirección de correo electrónico",
-    "submit": "Restablecer contraseña"
+    "submit": "Restablecer contraseña",
+    "intro": "Escribe la dirección de correo de tu cuenta. Te enviaremos un enlace para elegir una contraseña nueva.",
+    "backToLinking": "Volver a la vinculación de la cuenta",
+    "backToSignIn": "Volver a iniciar sesión"
   },
   "changePassword": {
     "heading": "Establecer una nueva contraseña",
@@ -475,22 +478,30 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Conectar con {{client}}",
-    "needTo": "Para usar este servicio, tienes que:",
-    "stepAccount": "Crear una <a href=\"/new-user\">cuenta</a>.",
-    "stepDevices": "Definir uno o varios <a href=\"/devices\">dispositivos</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Instalar los nodos de <span translate=\"no\">Node-RED</span> correspondientes.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Configurar flujos de <span translate=\"no\">Node-RED</span></a> con tus dispositivos.",
-    "authorise": "Haz clic en <em>Autorizar</em> para dar permiso a {{client}} para controlar tus dispositivos.",
-    "signInWith": "Inicia sesión con tu cuenta de <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
-    "permission": "Al vincular tu cuenta, das permiso a {{client}} para controlar tus dispositivos.",
-    "signedInAs": "Sesión iniciada como <strong>{{name}}</strong>.",
-    "notUser": "¿No eres {{user}}?",
+    "heading": "Vincular tu cuenta con {{client}}",
+    "statementGoogle": "Al iniciar sesión, autorizas a Google a controlar tus dispositivos.",
+    "statementAlexa": "Al iniciar sesión, autorizas a Amazon Alexa a controlar tus dispositivos.",
+    "statementOther": "Al iniciar sesión, autorizas a {{client}} a controlar tus dispositivos.",
+    "accessIntro": "{{client}} podrá:",
+    "accessDevices": "ver los dispositivos que has añadido en este sitio web",
+    "accessControl": "controlar esos dispositivos y leer su estado",
+    "signedIn": "Has iniciado sesión en este sitio web como <strong translate=\"no\">{{name}}</strong>. Escribe la contraseña para vincular esta cuenta.",
+    "otherAccount": "Usar otra cuenta",
     "username": "Nombre de usuario",
-    "usernameHelp": "El nombre de usuario distingue entre mayúsculas y minúsculas.",
+    "signInHelp": "Usa tu nombre de usuario y contraseña de {{brand}}, no tu cuenta de Amazon o Google. El nombre de usuario distingue mayúsculas y minúsculas.",
     "password": "Contraseña",
-    "submit": "Autorizar",
-    "signInFailed": "Tu nombre de usuario o contraseña no son correctos. Vuelve a intentarlo."
+    "submit": "Vincular cuenta",
+    "cancel": "Cancelar",
+    "forgot": "¿Has olvidado la contraseña?",
+    "noAccount": "¿Aún no tienes cuenta? Crea una en el sitio web de {{brand}}, añade tus dispositivos y vuelve a vincular.",
+    "signInFailed": "El nombre de usuario y la contraseña no coinciden. Revisa ambos y vuelve a intentarlo, o restablece la contraseña.",
+    "signInNotVerified": "Esta cuenta aún no está verificada. Abre el enlace del correo que te enviamos al registrarte y vuelve a intentarlo.",
+    "signInDisabled": "Esta cuenta está desactivada, así que no se puede vincular. Inicia sesión en el sitio web para saber más.",
+    "signInLocked": "Demasiados intentos de inicio de sesión. Espera un minuto y vuelve a intentarlo.",
+    "signInMissing": "Escribe tu nombre de usuario y tu contraseña.",
+    "invalidHeading": "Esta solicitud de vinculación no se puede usar",
+    "invalidText": "La aplicación que te ha enviado aquí ha pedido vincular una cuenta de una forma que este servicio no acepta.",
+    "invalidHelp": "Vuelve a la aplicación Alexa o Google Home y empieza de nuevo la vinculación. Si sigue pasando, hay que volver a configurar la skill o la integración."
   },
   "errors": {
     "code": "Error {{status}}",
@@ -510,6 +521,10 @@
       "title": "Error {{status}}",
       "heading": "No se ha podido procesar esta solicitud",
       "text": "No se ha podido completar la solicitud (error {{status}}). Vuelve atrás e inténtalo de nuevo."
+    },
+    "tooMany": {
+      "heading": "Demasiadas solicitudes",
+      "text": "Esta conexión ha enviado demasiadas solicitudes en la última hora. Espera un poco y vuelve a intentarlo."
     }
   },
   "api": {
@@ -554,7 +569,8 @@
     "accountDeleted": "Cuenta eliminada",
     "unsafeFields": "Los nombres de campo no pueden empezar por $ ni contener un punto.",
     "duplicateInRequest": "Cada dispositivo solo puede aparecer una vez por solicitud.",
-    "changedDuringUpdate": "Un dispositivo ha cambiado mientras se actualizaba; vuelve a enviar la actualización."
+    "changedDuringUpdate": "Un dispositivo ha cambiado mientras se actualizaba; vuelve a enviar la actualización.",
+    "sessionEnded": "Tu sesión ha caducado. Vuelve a iniciar sesión y repite el cambio."
   },
   "email": {
     "verify": {

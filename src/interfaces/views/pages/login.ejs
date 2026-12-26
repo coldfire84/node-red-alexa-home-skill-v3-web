@@ -1,7 +1,7 @@
 <%- include('../fragments/header'); -%>
 <main id="main" class="auth-page">
   <div class="auth" id="login">
-    <% if (message && message.length) { %><p class="auth-message" role="alert"><%= message %></p><% } %>
+    <% if (message && message.length) { %><p class="auth-message" id="login-error" role="alert"><%= message %></p><% } %>
     <form class="form-signin" method="POST" action="/login">
       <%- include('../fragments/login'); -%>
     </form>

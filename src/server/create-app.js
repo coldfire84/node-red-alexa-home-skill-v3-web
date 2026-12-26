@@ -411,6 +411,13 @@ function errorStatus(err) {
 // What the error page says, in plain words, in the page's language
 function errorPage(status, t) {
   const brand = process.env.BRAND;
+  if (status === 429) {
+    return {
+      title: t('errors.tooMany.heading') + ' | ' + brand,
+      heading: t('errors.tooMany.heading'),
+      text: t('errors.tooMany.text'),
+    };
+  }
   if (status === 404) {
     return {
       title: t('errors.notFound.heading') + ' | ' + brand,

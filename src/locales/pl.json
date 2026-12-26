@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Poproś o zresetowanie hasła",
     "email": "Adres e-mail",
-    "submit": "Zresetuj hasło"
+    "submit": "Zresetuj hasło",
+    "intro": "Wpisz adres e-mail swojego konta. Wyślemy link, za pomocą którego ustawisz nowe hasło.",
+    "backToLinking": "Wróć do łączenia konta",
+    "backToSignIn": "Wróć do logowania"
   },
   "changePassword": {
     "heading": "Ustaw nowe hasło",
@@ -478,22 +481,30 @@
     "cookie": "Plik cookie"
   },
   "linking": {
-    "heading": "Połącz z: {{client}}",
-    "needTo": "Aby korzystać z tej usługi, musisz:",
-    "stepAccount": "Założyć <a href=\"/new-user\">konto</a>.",
-    "stepDevices": "Zdefiniować co najmniej jedno <a href=\"/devices\">urządzenie</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Zainstalować odpowiednie węzły <span translate=\"no\">Node-RED</span>.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Skonfigurować przepływy <span translate=\"no\">Node-RED</span></a> z użyciem swoich urządzeń.",
-    "authorise": "Kliknij <em>Autoryzuj</em>, aby zezwolić usłudze {{client}} na sterowanie Twoimi urządzeniami.",
-    "signInWith": "Zaloguj się na swoje konto <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>.",
-    "permission": "Łącząc konto, zezwalasz usłudze {{client}} na sterowanie Twoimi urządzeniami.",
-    "signedInAs": "Zalogowano jako <strong>{{name}}</strong>.",
-    "notUser": "To nie Ty, {{user}}?",
+    "heading": "Połącz konto z: {{client}}",
+    "statementGoogle": "Logując się, upoważniasz Google do sterowania Twoimi urządzeniami.",
+    "statementAlexa": "Logując się, upoważniasz Amazon Alexa do sterowania Twoimi urządzeniami.",
+    "statementOther": "Logując się, upoważniasz usługę {{client}} do sterowania Twoimi urządzeniami.",
+    "accessIntro": "{{client}} będzie mieć możliwość:",
+    "accessDevices": "widzenia urządzeń dodanych przez Ciebie w tej witrynie",
+    "accessControl": "sterowania tymi urządzeniami i odczytywania ich stanu",
+    "signedIn": "Jesteś zalogowany(-a) w tej witrynie jako <strong translate=\"no\">{{name}}</strong>. Wpisz hasło, aby połączyć to konto.",
+    "otherAccount": "Użyj innego konta",
     "username": "Nazwa użytkownika",
-    "usernameHelp": "Uwaga: w nazwie użytkownika rozróżniane są wielkie i małe litery.",
+    "signInHelp": "Użyj nazwy użytkownika i hasła do {{brand}}, a nie konta Amazon ani Google. W nazwie użytkownika rozróżniane są wielkie i małe litery.",
     "password": "Hasło",
-    "submit": "Autoryzuj",
-    "signInFailed": "Nieprawidłowa nazwa użytkownika lub hasło. Spróbuj ponownie."
+    "submit": "Połącz konto",
+    "cancel": "Anuluj",
+    "forgot": "Nie pamiętasz hasła?",
+    "noAccount": "Nie masz jeszcze konta? Załóż je w witrynie {{brand}}, dodaj swoje urządzenia, a potem połącz ponownie.",
+    "signInFailed": "Nazwa użytkownika i hasło nie pasują do siebie. Sprawdź oba pola i spróbuj ponownie albo zresetuj hasło.",
+    "signInNotVerified": "To konto nie zostało jeszcze zweryfikowane. Otwórz link z e-maila wysłanego podczas rejestracji, a potem spróbuj ponownie.",
+    "signInDisabled": "To konto jest wyłączone, więc nie można go połączyć. Zaloguj się w witrynie, aby dowiedzieć się więcej.",
+    "signInLocked": "Zbyt wiele prób logowania. Odczekaj minutę i spróbuj ponownie.",
+    "signInMissing": "Wpisz nazwę użytkownika i hasło.",
+    "invalidHeading": "Tego żądania połączenia nie można użyć",
+    "invalidText": "Aplikacja, która Cię tu przekierowała, poprosiła o połączenie konta w sposób, którego ta usługa nie akceptuje.",
+    "invalidHelp": "Wróć do aplikacji Alexa lub Google Home i zacznij łączenie od nowa. Jeśli to się powtarza, umiejętność lub integrację trzeba skonfigurować ponownie."
   },
   "errors": {
     "code": "Błąd {{status}}",
@@ -513,6 +524,10 @@
       "title": "Błąd {{status}}",
       "heading": "Nie udało się obsłużyć tego żądania",
       "text": "Nie udało się zrealizować żądania (błąd {{status}}). Wróć i spróbuj ponownie."
+    },
+    "tooMany": {
+      "heading": "Zbyt wiele żądań",
+      "text": "To połączenie wysłało zbyt wiele żądań w ciągu ostatniej godziny. Odczekaj chwilę i spróbuj ponownie."
     }
   },
   "api": {
@@ -557,7 +572,8 @@
     "accountDeleted": "Konto zostało usunięte",
     "unsafeFields": "Nazwy pól nie mogą zaczynać się od $ ani zawierać kropki.",
     "duplicateInRequest": "Każde urządzenie może wystąpić w żądaniu tylko raz.",
-    "changedDuringUpdate": "Urządzenie zmieniło się w trakcie aktualizacji – wyślij aktualizację ponownie."
+    "changedDuringUpdate": "Urządzenie zmieniło się w trakcie aktualizacji – wyślij aktualizację ponownie.",
+    "sessionEnded": "Sesja wygasła. Zaloguj się ponownie i powtórz zmianę."
   },
   "email": {
     "verify": {

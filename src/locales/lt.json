@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Slaptažodžio atkūrimo užklausa",
     "email": "El. pašto adresas",
-    "submit": "Atkurti slaptažodį"
+    "submit": "Atkurti slaptažodį",
+    "intro": "Įveskite paskyros el. pašto adresą. Atsiųsime nuorodą, kuria galėsite nustatyti naują slaptažodį.",
+    "backToLinking": "Grįžti į paskyros susiejimą",
+    "backToSignIn": "Grįžti į prisijungimą"
   },
   "changePassword": {
     "heading": "Naujo slaptažodžio nustatymas",
@@ -478,22 +481,30 @@
     "cookie": "Slapukas"
   },
   "linking": {
-    "heading": "Prisijungimas prie {{client}}",
-    "needTo": "Kad galėtumėte naudotis šia paslauga, turite:",
-    "stepAccount": "Susikurti <a href=\"/new-user\">paskyrą</a>.",
-    "stepDevices": "Apibrėžti vieną ar daugiau <a href=\"/devices\">įrenginių</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Įdiegti atitinkamus <span translate=\"no\">Node-RED</span> mazgus.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Sukonfigūruoti <span translate=\"no\">Node-RED</span> srautus</a> naudojant savo įrenginius.",
-    "authorise": "Spustelėkite <em>Suteikti prieigą</em>, kad leistumėte {{client}} valdyti jūsų įrenginius.",
-    "signInWith": "Prisijunkite naudodami savo <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> paskyrą.",
-    "permission": "Susiedami paskyrą suteikiate {{client}} leidimą valdyti jūsų įrenginius.",
-    "signedInAs": "Prisijungta kaip <strong>{{name}}</strong>.",
-    "notUser": "Ne {{user}}?",
+    "heading": "Susieti paskyrą su {{client}}",
+    "statementGoogle": "Prisijungdami leidžiate „Google“ valdyti jūsų įrenginius.",
+    "statementAlexa": "Prisijungdami leidžiate „Amazon Alexa“ valdyti jūsų įrenginius.",
+    "statementOther": "Prisijungdami leidžiate {{client}} valdyti jūsų įrenginius.",
+    "accessIntro": "{{client}} galės:",
+    "accessDevices": "matyti įrenginius, kuriuos pridėjote šioje svetainėje",
+    "accessControl": "valdyti tuos įrenginius ir nuskaityti jų būseną",
+    "signedIn": "Šioje svetainėje esate prisijungę kaip <strong translate=\"no\">{{name}}</strong>. Įveskite slaptažodį, kad susietumėte šią paskyrą.",
+    "otherAccount": "Naudoti kitą paskyrą",
     "username": "Naudotojo vardas",
-    "usernameHelp": "Atminkite, kad naudotojo varde skiriamos didžiosios ir mažosios raidės.",
+    "signInHelp": "Naudokite {{brand}} naudotojo vardą ir slaptažodį, o ne „Amazon“ ar „Google“ paskyrą. Naudotojo varde skiriamos didžiosios ir mažosios raidės.",
     "password": "Slaptažodis",
-    "submit": "Suteikti prieigą",
-    "signInFailed": "Neteisingas naudotojo vardas arba slaptažodis. Bandykite dar kartą."
+    "submit": "Susieti paskyrą",
+    "cancel": "Atšaukti",
+    "forgot": "Pamiršote slaptažodį?",
+    "noAccount": "Dar neturite paskyros? Susikurkite ją {{brand}} svetainėje, pridėkite įrenginius ir susiekite dar kartą.",
+    "signInFailed": "Naudotojo vardas ir slaptažodis nesutampa. Patikrinkite abu ir bandykite dar kartą arba atkurkite slaptažodį.",
+    "signInNotVerified": "Ši paskyra dar nepatvirtinta. Atidarykite nuorodą el. laiške, kurį išsiuntėme registruojantis, ir bandykite dar kartą.",
+    "signInDisabled": "Ši paskyra išjungta, todėl jos susieti negalima. Prisijunkite svetainėje, kad sužinotumėte daugiau.",
+    "signInLocked": "Per daug bandymų prisijungti. Palaukite minutę ir bandykite dar kartą.",
+    "signInMissing": "Įveskite naudotojo vardą ir slaptažodį.",
+    "invalidHeading": "Šios susiejimo užklausos naudoti negalima",
+    "invalidText": "Programėlė, kuri jus čia nukreipė, paprašė susieti paskyrą būdu, kurio ši paslauga nepriima.",
+    "invalidHelp": "Grįžkite į „Alexa“ arba „Google Home“ programėlę ir pradėkite susiejimą iš naujo. Jei taip kartojasi, įgūdį ar integraciją reikia nustatyti iš naujo."
   },
   "errors": {
     "code": "Klaida {{status}}",
@@ -513,6 +524,10 @@
       "title": "Klaida {{status}}",
       "heading": "Šios užklausos apdoroti nepavyko",
       "text": "Užklausos įvykdyti nepavyko (klaida {{status}}). Grįžkite atgal ir bandykite dar kartą."
+    },
+    "tooMany": {
+      "heading": "Per daug užklausų",
+      "text": "Iš šio ryšio per pastarąją valandą gauta per daug užklausų. Šiek tiek palaukite ir bandykite dar kartą."
     }
   },
   "api": {
@@ -557,7 +572,8 @@
     "accountDeleted": "Paskyra ištrinta",
     "unsafeFields": "Laukų pavadinimai negali prasidėti simboliu $ arba turėti taško.",
     "duplicateInRequest": "Kiekvienas įrenginys užklausoje gali būti tik vieną kartą.",
-    "changedDuringUpdate": "Įrenginys pasikeitė jį atnaujinant, išsiųskite atnaujinimą dar kartą."
+    "changedDuringUpdate": "Įrenginys pasikeitė jį atnaujinant, išsiųskite atnaujinimą dar kartą.",
+    "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą."
   },
   "email": {
     "verify": {

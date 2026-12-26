@@ -581,7 +581,7 @@ hr{border-color:var(--line);opacity:1}
 .auth .country-select{width:100%}
 .auth .country-select input{width:100%}
 /* Account linking (pages/oauth.ejs, linking-error.ejs): what the app may do, who is signed in */
-.auth-linking .link-scope{margin:0 0 20px;padding:14px 16px;border-radius:16px;background:var(--sheet-2);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.auth-linking .link-scope{margin:0 0 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-2)}
 .auth-linking .link-scope p{margin:0 0 8px;color:var(--ink);font-weight:500}
 .auth-linking .link-scope ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .auth-linking .link-scope li{display:flex;gap:10px;align-items:flex-start}
@@ -754,6 +754,13 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 #newDeviceModal [data-toggle=tooltip]{color:inherit;text-decoration:none}
 #newDeviceModal [data-toggle=tooltip] .ic{color:var(--ink-3);width:16px;height:16px}
 .device-issues,#deviceIssues{border-radius:16px;background:var(--review-soft);border:1px solid var(--review-line);padding:14px 16px;color:var(--review);font-size:14px}
+/* The groups inside the panel are plain sections, not boxes of their own */
+#deviceIssues .device-issues-group{margin:0;padding:0;background:none;border:0;border-radius:0;color:inherit}
+#deviceIssues .device-issues-group:not([hidden])~.device-issues-group:not([hidden]){margin-top:12px;padding-top:12px;border-top:1px solid var(--review-line)}
+#deviceIssues .device-issues-heading{margin:0 0 6px;font-size:15px;font-weight:600;color:inherit}
+#deviceIssues .device-issues-list{margin:0;padding-left:18px}
+#deviceIssues .device-issues-list li{margin:4px 0}
+#deviceIssues .device-issue-field.btn-link{display:inline;min-height:0;padding:0;border:0;border-radius:0;vertical-align:baseline;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- Policies, credits and other reading pages ---------- */
 .policy{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start;margin-top:12px}
@@ -876,7 +883,8 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .pager{grid-template-columns:1fr}
   .app-head h1{font-size:34px}
   .app-head .actions{width:100%}
-  .app-head .actions .btn-pill{flex:1}
+  .app-head .actions .btn-pill{flex:1 1 auto;padding:0 16px}
+  .app-head .actions{flex-wrap:wrap}
   .links{grid-template-columns:1fr;gap:8px}
   .link-card{padding:12px 14px}
   .toolbar .search{flex:1 1 100%}

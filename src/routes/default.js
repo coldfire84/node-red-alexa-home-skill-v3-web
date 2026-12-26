@@ -206,8 +206,21 @@ const SIGN_IN_ERRORS = {
   'User account not verified!': 'notVerified',
   'Authentication not possible. No salt value stored': 'notPossible',
 };
+// The ones that say what to do next share their words with the linking
+// page (linking.*), so both sign-in forms explain a failure the same way
+const SIGN_IN_ADVICE = {
+  incorrect: 'linking.signInFailed',
+  notVerified: 'linking.signInNotVerified',
+  disabled: 'linking.signInDisabled',
+  locked: 'linking.signInLocked',
+  tooSoon: 'linking.signInLocked',
+  noUsername: 'linking.signInMissing',
+  noPassword: 'linking.signInMissing',
+  missing: 'linking.signInMissing',
+};
 function signInError(message, t) {
   const key = Object.hasOwn(SIGN_IN_ERRORS, message) ? SIGN_IN_ERRORS[message] : undefined;
+  if (key && SIGN_IN_ADVICE[key]) return t(SIGN_IN_ADVICE[key]);
   return key ? t('signInErrors.' + key) : message;
 }
 // After signing in: a language chosen in the menus while signed out (in
@@ -240,7 +253,10 @@ router.get('/logout', defaultLimiter, function (req, res) {
     if (err) {
       return next(err);
     }
-    res.redirect('/');
+    // "Use a different account" on the linking page signs out and comes
+    // back to the same linking request
+    var next = req.query.next;
+    res.redirect(isLocalPath(next, '/auth/start') ? next : '/');
   });
   // req.logout();
   // if (req.query.next) {
@@ -816,8 +832,15 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
     // sendPageView(req.path, 'Lost Password', req.ip, req.headers['user-agent']);
   }
   //outputSessionID(req, "/lost-password");
+  // From the linking page: a way back to the same linking request, in the
+  // linking layout
+  var linkingNext = isLocalPath(req.query.next, '/auth/start')
+    ? req.query.next
+    : null;
   res.render('pages/lost-password', {
     user: req.user,
+    linking: Boolean(linkingNext),
+    linkingNext: linkingNext,
     brand: process.env.BRAND,
     title: req.t('titles.lostPassword') + ' | ' + process.env.BRAND,
   });
@@ -1563,9 +1586,12 @@ router.post(
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
-  } else {
-    //console.log("failed auth?");
+  } else if (req.method === 'GET' || req.method === 'HEAD') {
     res.redirect('/login');
+  } else {
+    // A form sent after the session ended (the pages send these with
+    // scripts): a short answer the page can show, not the sign-in page
+    res.status(401).type('text/plain').send(req.t('api.sessionEnded'));
   }
 }
 

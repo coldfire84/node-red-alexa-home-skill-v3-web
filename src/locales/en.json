@@ -148,7 +148,10 @@
   "lostPassword": {
     "heading": "Request Password Reset",
     "email": "Email Address",
-    "submit": "Reset Password"
+    "submit": "Reset Password",
+    "intro": "Enter the email address of your account. We will send you a link to set a new password.",
+    "backToLinking": "Back to linking your account",
+    "backToSignIn": "Back to sign in"
   },
   "changePassword": {
     "heading": "Set New Password",
@@ -472,22 +475,30 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Connect with {{client}}",
-    "needTo": "To use this service you need to:",
-    "stepAccount": "Create an <a href=\"/new-user\">account</a>.",
-    "stepDevices": "Define one or more <a href=\"/devices\">devices</a>.",
-    "stepNodes": "<a href=\"/help/start/install-nodes\">Install the associated <span translate=\"no\">Node-RED</span> nodes.</a>",
-    "stepFlows": "<a href=\"/help/recipes\">Setup <span translate=\"no\">Node-RED</span> flows</a> using your devices.",
-    "authorise": "Click <em>Authorise</em> to allow {{client}} permission to control your devices.",
-    "signInWith": "Please sign-in using your <a href=\"/\"><span translate=\"no\">{{brand}}</span></a> account.",
-    "permission": "By linking your account you are giving {{client}} permission to control your devices.",
-    "signedInAs": "Signed in as <strong>{{name}}</strong>.",
-    "notUser": "Not {{user}}?",
+    "heading": "Link your account to {{client}}",
+    "statementGoogle": "By signing in, you are authorizing Google to control your devices.",
+    "statementAlexa": "By signing in, you are authorizing Amazon Alexa to control your devices.",
+    "statementOther": "By signing in, you are authorizing {{client}} to control your devices.",
+    "accessIntro": "{{client}} will be able to:",
+    "accessDevices": "See the devices you added on this website",
+    "accessControl": "Control those devices and read their state",
+    "signedIn": "You are signed in on this website as <strong translate=\"no\">{{name}}</strong>. Enter the password to link this account.",
+    "otherAccount": "Use a different account",
     "username": "Username",
-    "usernameHelp": "Note username is case sensitive.",
+    "signInHelp": "Use your {{brand}} username and password, not your Amazon or Google account. The username is case sensitive.",
     "password": "Password",
-    "submit": "Authorise",
-    "signInFailed": "Your username or password was incorrect. Please try again."
+    "submit": "Link account",
+    "cancel": "Cancel",
+    "forgot": "Forgot your password?",
+    "noAccount": "No account yet? Create one on the {{brand}} website and add your devices first, then link again.",
+    "signInFailed": "That username and password do not match. Check both and try again, or reset your password.",
+    "signInNotVerified": "This account is not verified yet. Open the link in the email we sent when you registered, then try again.",
+    "signInDisabled": "This account is disabled, so it cannot be linked. Sign in on the website to find out more.",
+    "signInLocked": "Too many sign-in attempts. Wait a minute, then try again.",
+    "signInMissing": "Enter your username and password.",
+    "invalidHeading": "This link request cannot be used",
+    "invalidText": "The app that sent you here asked to link an account in a way this service does not accept.",
+    "invalidHelp": "Go back to the Alexa app or the Google Home app and start linking again. If this keeps happening, the skill or integration needs to be set up again."
   },
   "errors": {
     "code": "Error {{status}}",
@@ -507,6 +518,10 @@
       "title": "Error {{status}}",
       "heading": "This request could not be handled",
       "text": "The request could not be completed (error {{status}}). Please go back and try again."
+    },
+    "tooMany": {
+      "heading": "Too many requests",
+      "text": "This connection sent too many requests in the last hour. Wait a little while, then try again."
     }
   },
   "api": {
@@ -551,7 +566,8 @@
     "accountDeleted": "Account deleted",
     "unsafeFields": "Field names cannot start with $ or contain a dot.",
     "duplicateInRequest": "Each device can appear only once in a request.",
-    "changedDuringUpdate": "A device changed while it was being updated, send the update again."
+    "changedDuringUpdate": "A device changed while it was being updated, send the update again.",
+    "sessionEnded": "Your session has ended. Sign in again, then repeat the change."
   },
   "email": {
     "verify": {
