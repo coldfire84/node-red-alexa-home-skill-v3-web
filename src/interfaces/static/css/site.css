@@ -1277,8 +1277,15 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .types-more{margin-top:18px;font-size:15px}
 /* My Account: details on the left, password and links beside, deleting
    the account set apart below */
-.account-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:28px;align-items:start}
-.account-side{display:grid;gap:20px}
+.account-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:28px;align-items:stretch}
+/* Both columns end on the same line: the side cards share the row height,
+   and the details card keeps its buttons at its foot */
+.account-side{display:grid;gap:20px;grid-auto-rows:1fr}
+.account-side .account-card{display:flex;flex-direction:column;align-items:flex-start}
+.account-side .account-card p{flex:1 0 auto}
+.account-details{display:flex;flex-direction:column}
+.account-details form{flex:1 0 auto;display:flex;flex-direction:column}
+.account-details .account-actions{margin-top:auto;padding-top:24px}
 .account-card{background:var(--sheet);border-radius:var(--r-photo);padding:32px}
 .account-card h2{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:600 20px/1.3 var(--f-text);letter-spacing:0}
 .account-card h2 .ico{width:40px;height:40px;border-radius:50%;background:var(--well);display:grid;place-items:center;flex:none}
@@ -1286,13 +1293,13 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .account-card .field:first-child{margin-top:0}
 .account-card .field input:disabled{background:var(--well);color:var(--ink-2);border-color:var(--line)}
 .account-card .country-select{width:100%}
-.account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.account-actions{display:flex;flex-wrap:wrap;gap:10px}
 .account-danger{color:var(--danger);border-color:var(--line-2)}
 .account-danger:hover{color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
 .account-delete{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:transparent;border:1px solid var(--line-2)}
 .account-delete p{margin:0}
 .account-delete h2 .ico{color:var(--danger)}
-@media (max-width:900px){.account-grid{grid-template-columns:minmax(0,1fr)}.account-card{padding:24px 20px}}
+@media (max-width:900px){.account-grid{grid-template-columns:minmax(0,1fr)}.account-side{grid-auto-rows:auto}.account-card{padding:24px 20px}}
 /* Footer: the disclaimer (line length capped), the links and the language
    menu as three deliberate columns on wide screens */
 .foot .wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;grid-template-areas:"fine links lang";gap:24px 48px}
