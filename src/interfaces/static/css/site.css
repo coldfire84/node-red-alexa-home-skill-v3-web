@@ -334,7 +334,7 @@ details.json summary::-webkit-details-marker{display:none}
 .policy{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start;margin-top:12px}
 .policy .article{padding:48px 64px 56px}
 .policy .prose{max-width:70ch}
-.policy .prose p,.policy .prose li{font-size:16.5px;color:#2B2D30}
+.policy .prose p,.policy .prose li{font-size:16.5px;color:var(--ink)}
 .policy .prose h2{font-size:24px}
 .policy .prose h3{font:600 18px/1.3 var(--f-text);margin-top:28px}
 .policy .prose ul{padding-left:1.2em}
@@ -1019,9 +1019,10 @@ p,li,figcaption{text-wrap:pretty}
    wherever they appear; everything else is the neutral ink. Checked with the
    dataviz palette validator on the sheet (#FFFFFF light, #1B1C1F dark): CVD
    separation 26.6 / 27.5, normal vision 35.2 / 33.3. Google's light step is
-   2.88:1 on white, so every chart prints its values or keeps a table. Status
+   #E5652A, 3.37:1 on white (WCAG 1.4.11 asks for 3:1; the earlier #F47230 was
+   2.88:1), and every chart also prints its values or keeps a table. Status
    colours (--review, --danger) appear only on a tile past its threshold. */
-:root{--viz-alexa:#257DE0;--viz-google:#F47230;--viz-neutral:#7A7C80}
+:root{--viz-alexa:#257DE0;--viz-google:#E5652A;--viz-neutral:#7A7C80}
 [data-bs-theme=dark]{--viz-alexa:#338CED;--viz-google:#E76624;--viz-neutral:#8E8D8A}
 .viz{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-text)}
 .viz text{font-size:12px;fill:var(--ink-3)}
@@ -1232,3 +1233,44 @@ p,li,figcaption{text-wrap:pretty}
 .day-controls .seg .t{font-family:var(--f-text);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
 .time{font-family:var(--f-text);font-variant-numeric:tabular-nums}
 .bridge-item .via{font-family:var(--f-text);font-size:14px}
+
+/* ---------- Accessibility (WCAG 2.2 AA) ----------
+   Field edges at 3:1 against the sheet and the ground (1.4.11): text
+   fields, selects, check boxes, the off state of switches and the search
+   boxes. The lighter --line and --line-2 stay for dividers and cards. */
+:root{--field-line:#86847E}
+[data-bs-theme=dark]{--field-line:#74767C}
+.form-control,.form-select,.form-check-input{--bs-border-color:var(--field-line);border-color:var(--field-line)}
+.search input{border-color:var(--field-line)}
+.sw span{background:var(--field-line)}
+/* A visible focus ring on every control (2.4.7), Bootstrap's buttons and
+   the header's icon buttons included */
+.btn:focus-visible,.site-nav-icon:focus-visible,summary:focus-visible,.nav-link:focus-visible,.dropdown-item:focus-visible,.page-link:focus-visible{outline:2px solid var(--arrive);outline-offset:2px;box-shadow:none}
+[data-scroll-focus]:focus-visible{outline:2px solid var(--arrive);outline-offset:2px}
+/* Reflow at 320 CSS pixels (1.4.10): the policy pages, the country field,
+   device capability lists, the install line and the brand name wrap
+   instead of running off the side or being cut short */
+@media (max-width:900px){.policy{align-items:stretch}.policy>*{min-width:0}}
+.policy-text{overflow-wrap:break-word}
+.country-select input.form-control{box-sizing:border-box;max-width:100%}
+.admin-table .caps{min-width:0}
+.admin-table .caps li{max-width:100%;overflow-wrap:anywhere}
+.install{height:auto;min-height:48px}
+.install code{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+@media (max-width:600px){.site-nav .navbar-brand{white-space:normal;line-height:1.15}.site-nav .navbar-brand span{text-overflow:clip}}
+.pagination{flex-wrap:wrap}
+/* Reduced motion (2.3.3): no hover lifts, slides or smooth scrolling */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .btn-pill:hover,.btn-pill:active{transform:none}
+}
+/* Windows high contrast (forced colours): focus rings, field edges and the
+   selected states keep a visible system colour */
+@media (forced-colors:active){
+  :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+  .form-control,.form-select,.form-check-input,.search input,.btn,.btn-pill,.chip,.seg button,.seg a,.site-nav-icon{border:1px solid ButtonText}
+  .seg [aria-pressed=true],.seg [aria-selected=true],.filters [aria-pressed=true]{outline:2px solid Highlight}
+  .sw span{border:1px solid ButtonText}
+  .sw input:checked+span{background:Highlight}
+  .sw span::after{background:ButtonText}
+}
