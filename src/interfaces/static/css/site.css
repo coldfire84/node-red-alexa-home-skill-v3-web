@@ -778,7 +778,9 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .close-photo{min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:260px 12px 12px}
   .close-sheet{position:relative;left:auto;top:auto;width:auto;padding:26px 22px}
   .foot .wrap{grid-template-columns:minmax(0,1fr)}
-  .help-head{grid-template-columns:1fr}
+  .help-head{grid-template-columns:minmax(0,1fr)}
+  .help-head>*{min-width:0}
+  .popular a{max-width:100%;height:auto;min-height:32px;padding-block:6px}
   .help-photo{min-height:200px;max-height:220px;order:-1}
   .help-intro{padding:28px 22px}
   .path{padding:22px 18px}
