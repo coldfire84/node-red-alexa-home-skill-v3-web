@@ -432,7 +432,9 @@ function searchIndex(locale) {
 }
 
 function flow(id) {
-  return load().flows[id];
+  // Only the flows themselves, never an inherited property such as "constructor"
+  const flows = load().flows;
+  return Object.prototype.hasOwnProperty.call(flows, id) ? flows[id] : undefined;
 }
 
 module.exports = {

@@ -8,7 +8,7 @@
     <label class="field-pill" for="flow-device-<%= flow.id %>"><small><%= t('help.flow.useDevice') %></small>
       <select id="flow-device-<%= flow.id %>" data-flow-device aria-describedby="flow-device-help-<%= flow.id %>">
         <% flow.devices.forEach(function (d) { %>
-        <option value="<%= d.id %>"<%= d.id === flow.selected ? ' selected' : '' %> translate="no"><%= d.name %></option>
+        <option value="<%= d.id %>"<%= d.id === flow.selected ? ' selected' : '' %> data-fp-desc="<%= d.desc %>" translate="no"><%= d.name %></option>
         <% }) %>
       </select><%- icon('caret-down', 'ic-sm') %></label>
     <% } %>

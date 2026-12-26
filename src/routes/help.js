@@ -9,12 +9,12 @@
 const express = require('express');
 const router = express.Router();
 const help = require('../services/help');
-const { picture } = require('../services/flow-picture');
+const { picture, describe } = require('../services/flow-picture');
 const helpSearch = require('../interfaces/static/js/help-search');
 const Devices = require('../models/devices');
 const { problems } = require('../services/device-rules');
 const { pageLanguage } = require('../services/request-language');
-const { LANGUAGES } = require('../services/i18n');
+const { LANGUAGES, supported } = require('../services/i18n');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 
@@ -38,6 +38,14 @@ async function ownDevices(req) {
     logger.log('warn', '[Help] Could not read devices for examples: ' + e.name);
     return [];
   }
+}
+
+// A page opened with ?lang= keeps that language for its search box and
+// as-you-type results (the language applied by pageLanguage)
+function withPageLanguage(req, res) {
+  pageLanguage(req, res);
+  const code = supported(req.query.lang);
+  if (code) res.locals.helpLang = code;
 }
 
 // Devices with one of the interfaces a flow is for (all, when it names none)
@@ -88,7 +96,9 @@ function flowView(id, devices, t, preferred) {
     example: flow.topic || '',
     topic: flow.topic ? topicFor(selected, flow.topic) : '',
     template: JSON.stringify(flow.nodes),
-    devices: choices.map((d) => ({ id: String(d.endpointId), name: d.friendlyName })),
+    // With the picture's description for each device, from the same nodes
+    // as the flow to copy, for when the person picks another one
+    devices: choices.map((d) => ({ id: String(d.endpointId), name: d.friendlyName, desc: describe(withDevice(flow.nodes, d, flow.topic)).join('; ') })),
     selected: selected ? String(selected.endpointId) : '',
     personal: flow.personal,
   };
@@ -113,16 +123,17 @@ function parts(article, user, device, flows) {
   const withTopic = Object.values(flows).find((f) => f && f.topic);
   let html = article.html.replace(
     /<code class="help-you" data-you="topic"><\/code>/g,
-    withTopic ? '<code class="help-you" data-you="topic" translate="no">' + escapeHtml(withTopic.topic) + '</code>' : ''
+    // Replacement functions, so "$&" or "$1" in a name stays as written
+    () => (withTopic ? '<code class="help-you" data-you="topic" translate="no">' + escapeHtml(withTopic.topic) + '</code>' : '')
   );
   html = html.replace(
     /<span class="help-you" data-you="username"><\/span>/g,
-    user ? '<strong class="help-you" translate="no">' + escapeHtml(user.username) + '</strong>' : ''
+    () => (user ? '<strong class="help-you" translate="no">' + escapeHtml(user.username) + '</strong>' : '')
   );
   if (device) {
     html = html.replace(
       /<span class="help-you" data-you="device">[^<]*<\/span>/g,
-      '<span class="help-you" translate="no">' + escapeHtml(device.friendlyName) + '</span>'
+      () => '<span class="help-you" translate="no">' + escapeHtml(device.friendlyName) + '</span>'
     );
   }
   const out = [];
@@ -196,6 +207,7 @@ router.get('/', defaultLimiter, async (req, res) => {
 // Search: results without JavaScript, and the index for as-you-type results
 ///////////////////////////////////////////////////////////////////////////
 router.get('/search', defaultLimiter, (req, res) => {
+  withPageLanguage(req, res);
   const q = typeof req.query.q === 'string' ? req.query.q.slice(0, MAX_QUERY) : '';
   const results = q ? helpSearch.search(help.searchIndex(res.locals.locale), q, 30) : [];
   render(req, res, 'pages/help-search', {
@@ -206,6 +218,7 @@ router.get('/search', defaultLimiter, (req, res) => {
 });
 
 router.get('/search-index.json', defaultLimiter, (req, res) => {
+  withPageLanguage(req, res);
   res.json(help.searchIndex(res.locals.locale));
 });
 
@@ -239,7 +252,7 @@ router.get('/:section', defaultLimiter, (req, res, next) => {
 // An article (?lang=en: the English version, as for the policies)
 ///////////////////////////////////////////////////////////////////////////
 router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
-  pageLanguage(req, res);
+  withPageLanguage(req, res);
   const found = help.article(res.locals.locale, req.params.section, req.params.slug);
   if (!found) return next();
   const { article, english, fallback } = found;
@@ -269,3 +282,5 @@ router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
 });
 
 module.exports = router;
+// For the tests: the personal text filled in to an article
+module.exports.parts = parts;

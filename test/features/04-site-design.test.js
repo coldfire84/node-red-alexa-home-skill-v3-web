@@ -181,4 +181,78 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.text, />Read the setup guide</);
     assert.doesNotMatch(res.text, /Read Get started/);
   });
+  await t.test('a username or device name with $ patterns shows as written in the articles', async () => {
+    const user = await fixtures.createUser({ username: 'team$&ops$1$$', email: 'dollar-team@example.test' });
+    await fixtures.createDevice(user, { friendlyName: 'Lamp $& $1 $$', capabilities: ['PowerController', 'BrightnessController'] });
+    const agent = await fixtures.login(app, user);
+    const install = (await html(agent, '/help/start/install-nodes')).text;
+    assert.ok(install.includes('<strong class="help-you" translate="no">team$&amp;ops$1$$</strong>'), 'username kept');
+    assert.doesNotMatch(install, /teamamp;ops/);
+    // A name with "$" breaks the device rules, so the pages leave such a
+    // device out; the filling in keeps one as written all the same
+    const { parts } = require(path.join(SRC, 'routes', 'help'));
+    const lights = store.byLang.en['recipes/lights'];
+    const filled = parts(lights, { username: 'team$&ops$1$$' }, { friendlyName: 'Lamp $& $1 $$' }, {}).map((p) => p.html || '').join('');
+    assert.ok(filled.includes('<span class="help-you" translate="no">Lamp $&amp; $1 $$</span>'), 'device name kept');
+    assert.doesNotMatch(filled, /data-you="device"/);
+  });
+
+  await t.test('help search keeps an article\'s ?lang= language', async () => {
+    const ja = await html(request(app), '/help/search-index.json', 'ja');
+    assert.ok(ja.body.some((e) => e.l === 'ja'), 'the ja index without ?lang=');
+    const en = await html(request(app), '/help/search-index.json?lang=en', 'ja');
+    assert.equal(en.status, 200);
+    assert.ok(en.body.length && en.body.every((e) => e.l === 'en'), 'English entries with ?lang=en');
+    const article = (await html(request(app), '/help/start/first-device?lang=en', 'ja')).text;
+    assert.match(article, /data-help-search data-help-lang="en"/);
+    assert.match(article, /<input type="hidden" name="lang" value="en">/);
+    const results = (await html(request(app), '/help/search?q=device&lang=en', 'ja')).text;
+    assert.match(results, /<html[^>]*lang="en"/);
+    assert.match(results, /class="help-result-title"/);
+    assert.match(results, /href="\/help\/[a-z]+\/[a-z0-9-]+\?lang=en/);
+    // Without an override the box carries no language
+    const plain = (await html(request(app), '/help/start/first-device', 'ja')).text;
+    assert.doesNotMatch(plain, /data-help-lang|type="hidden" name="lang"/);
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    assert.match(js, /search-index\.json' \+ \(pageLang \? '\?lang='/);
+  });
+
+  await t.test('as-you-type results start with no active option each time they are rebuilt', () => {
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    const show = js.slice(js.indexOf('function show('), js.indexOf("box.innerHTML = ''"));
+    assert.match(show, /active = -1;/);
+    assert.match(show, /removeAttribute\('aria-activedescendant'\)/);
+    assert.match(js, /e\.key === 'Enter' && active >= 0 && options\[active\]/);
+  });
+
+  await t.test('each device choice for a flow carries the picture description for that device', async () => {
+    const { describe } = require(path.join(SRC, 'services', 'flow-picture'));
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Porch Light', capabilities: ['PowerController', 'BrightnessController'] });
+    await fixtures.createDevice(user, { friendlyName: 'Attic Lamp', capabilities: ['PowerController', 'BrightnessController'] });
+    const agent = await fixtures.login(app, user);
+    const text = (await html(agent, '/help/recipes/lights')).text;
+    const options = [...text.matchAll(/<option value="[^"]*"[^>]*data-fp-desc="([^"]*)"[^>]*>([^<]*)<\/option>/g)];
+    const names = options.map((m) => m[2]);
+    assert.ok(names.includes('Porch Light') && names.includes('Attic Lamp'), names.join(', '));
+    for (const [, desc, name] of options) {
+      assert.ok(desc.includes(name), name + ' in its description');
+      for (const other of names.filter((n) => n !== name)) assert.ok(!desc.includes(other), other + ' not in ' + name);
+    }
+    // The served picture describes the selected device the same way
+    const served = text.match(/<desc id="fp-desc-[^"]*">([^<]*)<\/desc>/)[1];
+    assert.equal(served, options.find((m) => /selected/.test(m[0]))[1]);
+    assert.equal(typeof describe, 'function');
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    assert.match(js, /data-fp-desc/);
+  });
+
+  await t.test('flow files are only the flows themselves', async () => {
+    for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      assert.equal(help.flow(name), undefined, name);
+      const res = await request(app).get('/help/flows/' + name + '.json');
+      assert.equal(res.status, 404, name);
+    }
+    assert.equal((await request(app).get('/help/flows/lights.json')).status, 200);
+  });
 };

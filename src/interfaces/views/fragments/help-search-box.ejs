@@ -1,10 +1,11 @@
 <%# The help search: a plain form to /help/search (works without JavaScript);
     help.js adds results as you type from the local index %>
-<form class="search help-search<%= locals.large ? '' : ' search-sm' %>" role="search" action="/help/search" method="get" data-help-search>
+<form class="search help-search<%= locals.large ? '' : ' search-sm' %>" role="search" action="/help/search" method="get" data-help-search<% if (locals.helpLang) { %> data-help-lang="<%= helpLang %>"<% } %>>
   <label for="<%= searchId %>" class="vh"><%= t('help.search.label') %></label>
   <%- icon('magnifying-glass') %>
   <input id="<%= searchId %>" type="search" name="q" value="<%= locals.q || '' %>" maxlength="200" autocomplete="off" spellcheck="false" placeholder="<%= locals.large ? t('help.search.placeholder') : t('help.search.label') %>" aria-describedby="<%= searchId %>-status" aria-controls="<%= searchId %>-results" aria-expanded="false" aria-autocomplete="list" role="combobox">
   <kbd aria-hidden="true">/</kbd>
+  <% if (locals.helpLang) { %><input type="hidden" name="lang" value="<%= helpLang %>"><% } %>
   <button type="submit" class="vh"><%= t('help.search.button') %></button>
   <div class="help-search-results" id="<%= searchId %>-results" role="listbox" aria-label="<%= t('help.search.label') %>" hidden></div>
   <p class="vh" id="<%= searchId %>-status" aria-live="polite" data-help-search-status></p>

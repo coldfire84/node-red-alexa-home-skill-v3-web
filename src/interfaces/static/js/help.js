@@ -105,6 +105,9 @@
       card.querySelectorAll('[data-fp-alexa]').forEach(function (text) {
         text.textContent = text.getAttribute('data-fp-alexa') === 'state' ? name + ' (state)' : name;
       });
+      // The picture's accessible description names the same nodes
+      var desc = card.querySelector('svg.flow-picture desc');
+      if (desc && option.hasAttribute('data-fp-desc')) desc.textContent = option.getAttribute('data-fp-desc');
       if (download) download.href = download.href.split('?')[0] + '?device=' + encodeURIComponent(select.value);
     });
   });
@@ -119,13 +122,23 @@
   var fold = document.querySelector('[data-help-nav]');
   if (fold && window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches) fold.open = false;
 
-  // Results as you type, from the page language's index
+  // Results as you type, from the page language's index (the article's
+  // own language when the page was opened with ?lang=)
   var index = null;
   var loading = null;
+  var searchForm = document.querySelector('[data-help-search][data-help-lang]');
+  var pageLang = searchForm ? searchForm.getAttribute('data-help-lang') : '';
+  // A result's address, with the page's language when it was chosen with ?lang=
+  function withLang(u) {
+    if (!pageLang) return u;
+    var i = u.indexOf('#');
+    var p = i < 0 ? u : u.slice(0, i);
+    return p + (p.indexOf('?') < 0 ? '?' : '&') + 'lang=' + encodeURIComponent(pageLang) + (i < 0 ? '' : u.slice(i));
+  }
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (!loading) {
-      loading = fetch('/help/search-index.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      loading = fetch('/help/search-index.json' + (pageLang ? '?lang=' + encodeURIComponent(pageLang) : ''), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (data) { index = data; return data; })
         .catch(function () { loading = null; return []; });
@@ -140,11 +153,14 @@
     var active = -1;
     function close() { box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
     function show(results, query) {
+      // A new list: no option is active until the arrow keys pick one
+      active = -1;
+      input.removeAttribute('aria-activedescendant');
       box.innerHTML = '';
       if (!query) { close(); status.textContent = ''; return; }
       results.slice(0, 8).forEach(function (r, i) {
         var a = document.createElement('a');
-        a.href = r.entry.u;
+        a.href = withLang(r.entry.u);
         a.id = input.id + '-r' + i;
         a.className = 'help-search-result';
         a.setAttribute('role', 'option');
@@ -165,7 +181,7 @@
         box.appendChild(none);
       } else if (results.length > 8) {
         var all = document.createElement('a');
-        all.href = '/help/search?q=' + encodeURIComponent(query);
+        all.href = '/help/search?q=' + encodeURIComponent(query) + (pageLang ? '&lang=' + encodeURIComponent(pageLang) : '');
         all.className = 'help-search-all';
         all.textContent = say('helpClient.allResults', 'See all results');
         box.appendChild(all);
@@ -192,7 +208,7 @@
         active = (active + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
         options.forEach(function (o, i) { o.classList.toggle('active', i === active); o.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
         input.setAttribute('aria-activedescendant', options[active].id);
-      } else if (e.key === 'Enter' && active >= 0) {
+      } else if (e.key === 'Enter' && active >= 0 && options[active]) {
         e.preventDefault();
         window.location.href = options[active].href;
       }
