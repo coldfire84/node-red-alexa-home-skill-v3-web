@@ -506,6 +506,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(back.searchParams.get('error'), 'access_denied');
       assert.equal(back.searchParams.get('state'), 'st-' + alexa.oauth_id);
       assert.equal(back.searchParams.get('code'), null);
+      // Only the redirect address checked at the start is used: one sent
+      // with the Cancel is ignored
+      const again = await consent(alexa, ALEXA_REDIRECT);
+      const tampered = await finish(
+        again.browser,
+        Object.assign(formFields(again.page.text), {
+          cancel: 'deny',
+          redirect_uri: 'https://evil.example/cb',
+        })
+      );
+      assert.equal(tampered.status, 302);
+      const other = new URL(tampered.headers.location);
+      assert.equal(other.origin + other.pathname, ALEXA_REDIRECT);
+      assert.equal(other.searchParams.get('error'), 'access_denied');
     }
   );
 
@@ -1090,9 +1104,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-UNLINK-05: deleting the account deletes all its linking data, the Alexa event gateway tokens too',
-    {
-      todo: 'account deletion leaves the stored Login with Amazon (AlexaAuth) records',
-    },
     async () => {
       const user = await fixtures.createUser();
       const a = await link(user, alexa, ALEXA_REDIRECT);

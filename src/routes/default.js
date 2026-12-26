@@ -1210,7 +1210,8 @@ router.delete(
         req.user.superuser === true
       ) {
         var username = userAccount.username;
-        // Delete all account data
+        // Delete all account data, the stored Login with Amazon tokens too
+        await alexaGateway.unlinkAsync(userAccount._id);
         await Account.deleteOne({ _id: userId });
         await oauthModels.GrantCode.deleteMany({ user: userId });
         await oauthModels.AccessToken.deleteMany({ user: userId });

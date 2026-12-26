@@ -32,7 +32,7 @@
       <% } %>
       <div class="field">
         <label for="username"><%= t('linking.username') %></label>
-        <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (user || typedUsername) { %> value="<%= user ? user.username : typedUsername %>"<% } %> aria-describedby="<%= hasError ? 'linking-error ' : '' %>username-help"<% if (!user && !hasError) { %> autofocus<% } %>>
+        <input type="text" id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (typedUsername || user) { %> value="<%= typedUsername || user.username %>"<% } %> aria-describedby="<%= hasError ? 'linking-error ' : '' %>username-help"<% if (!user && !hasError) { %> autofocus<% } %>>
         <p class="form-text" id="username-help"><%= t('linking.signInHelp', { brand: brand }) %></p>
       </div>
       <div class="field">

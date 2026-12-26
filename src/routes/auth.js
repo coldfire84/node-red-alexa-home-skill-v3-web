@@ -30,13 +30,13 @@ function platformOf(application) {
   return 'other';
 }
 // Why a sign-in on the consent page failed, in words that say what to do
-// (the messages come from passport-local and loaders/passport.js)
+// (the messages come from passport-local and loaders/passport.js). A wrong
+// password, an unknown username and a locked account all get the same
+// words, so the page does not tell anyone whether an account exists; not
+// verified and disabled are only reported after the right password
 const LINKING_SIGN_IN_ERRORS = {
   'User account not verified!': 'linking.signInNotVerified',
   'User account disabled!': 'linking.signInDisabled',
-  'Account locked due to too many failed login attempts':
-    'linking.signInLocked',
-  'Account is currently locked. Try again later': 'linking.signInLocked',
   'Missing credentials': 'linking.signInMissing',
 };
 function linkingSignInError(info, t) {
@@ -104,11 +104,12 @@ function invalidRequest(message) {
 router.get(
   '/start',
   oauthServer.authorize(function (applicationID, redirectURI, done) {
-    if (typeof applicationID == 'string') {
-      applicationID = parseInt(applicationID);
+    // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not):
+    // anything else is refused like an unknown client
+    if (typeof applicationID == 'string' && /^[0-9]+$/.test(applicationID)) {
+      applicationID = Number(applicationID);
     }
-    // Not a client ID at all: refused like an unknown client
-    if (!Number.isInteger(applicationID)) {
+    if (!Number.isSafeInteger(applicationID)) {
       return done(
         invalidRequest(
           'ERROR: No service definition associated with oauth client_id'
