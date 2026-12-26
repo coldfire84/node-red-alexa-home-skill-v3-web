@@ -4,7 +4,7 @@
   const from = devices.length ? (Number(current) - 1) * 100 + 1 : 0;
   const to = (Number(current) - 1) * 100 + devices.length;
 -%>
-	<div class="container main-content admin-page">
+	<main id="main" class="container main-content admin-page">
 		<h1>User devices</h1>
 		<p class="admin-lede"><%= fmt(devicecount) %> devices. Showing <%= fmt(from) %> to <%= fmt(to) %>, 100 a page.</p>
 		<div class="table-responsive admin-table-wrap">
@@ -81,7 +81,7 @@
 				</ul>
 		</nav>
 		<% } %>
-	</div>
+	</main>
 
 	<!-- State Modal -->
 	<div class="modal fade" id="stateModal" tabindex="-1" role="dialog" aria-labelledby="stateModalTitle" aria-hidden="true">

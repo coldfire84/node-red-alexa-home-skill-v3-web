@@ -1,4 +1,5 @@
 <%- include('../fragments/header'); -%>
+<main id="main">
 <div class="container main-content admin-page" id="admin-resend" data-status="<%= JSON.stringify(status) %>">
   <h1>Sync devices to Alexa and Google</h1>
   <p class="admin-lede">
@@ -32,5 +33,6 @@
     <button type="button" class="btn btn-outline-primary d-none" id="resend-resume">Resume</button>
   </div>
 </div>
+</main>
 <script src="/static/js/admin-resend.js"></script>
 <%- include('../fragments/footer'); -%>

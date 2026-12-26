@@ -3,7 +3,14 @@
   // The policy as written, with an id on each section heading for the
   // contents list beside it
   var toc = [];
-  var body = include('../fragments/terms-of-service').replace(/<h2>([\s\S]*?)<\/h2>/g, function (m, text) {
+  // The first heading is the page's title (h1, not in the list); the
+  // sections below it are h2, with an id for the list
+  var titled = false;
+  var body = include('../fragments/terms-of-service').replace(/<h([23])>([\s\S]*?)<\/h\1>/g, function (m, level, text) {
+    if (level === '2' && !titled) {
+      titled = true;
+      return '<h1>' + text + '</h1>';
+    }
     var id = 'section-' + (toc.length + 1);
     toc.push({ id: id, text: text.replace(/<[^>]+>/g, '') });
     return '<h2 id="' + id + '">' + text + '</h2>';

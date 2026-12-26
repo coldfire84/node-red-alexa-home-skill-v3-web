@@ -5,6 +5,7 @@
   // (secretEnding, from routes/admin.js, which the save replies use too)
   var ending = secretEnding;
 %>
+<main id="main">
 <div class="container main-content admin-page" id="admin-services">
   <h1>OAuth services</h1>
   <p class="admin-lede"><%= services.length %> <%= services.length === 1 ? 'client' : 'clients' %> that Alexa and Google use to link accounts. In the order they were added.</p>
@@ -77,5 +78,6 @@
     </div>
   </div>
 </div>
+</main>
 <script src="/static/js/admin-services.js"></script>
 <%- include('../fragments/footer'); -%>
