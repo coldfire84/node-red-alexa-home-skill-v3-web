@@ -11,7 +11,7 @@
   <h2><a href="/help/<%= current.id %>"><%= t('help.sections.' + current.id + '.title') %></a></h2>
   <ul>
     <% current.articles.forEach(function (a) { %>
-    <li><a href="<%= a.url %>"<%- a.slug === currentSlug ? ' aria-current="page"' : '' %>><% if (current.id === 'start') { %><span class="sn"><% if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><% } %><span><%= a.title %></span><%- badge(a) %></a></li>
+    <li><a href="<%= a.url %>"<%- a.slug === currentSlug ? ' aria-current="page"' : '' %>><% if (current.id === 'start') { %><span class="sn"><% if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><% } %><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %></a></li>
     <% }) %>
   </ul>
   <% } %>

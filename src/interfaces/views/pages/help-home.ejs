@@ -58,7 +58,7 @@
     <div class="path-head"><h2 id="path-h"><a href="/help/start"><%= t('help.sections.start.title') %></a></h2><p><%= t('help.home.pathText', { number: languageCount }) %></p></div>
     <ol>
       <% start.articles.forEach(function (a) { var ok = done(a.slug); %>
-      <li class="<%= ok ? 'done' : '' %>"><a href="<%= a.url %>"><span class="n"><% if (ok) { %><%- icon('check', 'ic-sm') %><% } else if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><span class="t"><%= a.title %><%- badge(a) %></span><% if (ok) { %><span class="s"><%= t('help.path.done') %></span><% } %></a></li>
+      <li class="<%= ok ? 'done' : '' %>"><a href="<%= a.url %>"><span class="n"><% if (ok) { %><%- icon('check', 'ic-sm') %><% } else if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><span class="t"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %></span><% if (ok) { %><span class="s"><%= t('help.path.done') %></span><% } %></a></li>
       <% }) %>
     </ol>
   </section>
@@ -72,7 +72,7 @@
         <h2 id="t-<%= tp.id %>"><a href="/help/<%= sec.id %>"><%= t('help.sections.' + sec.id + '.title') %></a></h2>
         <p class="sum"><%= t('help.sections.' + sec.id + '.summary') %></p>
         <ul>
-          <% sec.articles.forEach(function (a) { %><li><a href="<%= a.url %>"><span><%= a.title %></span><%- badge(a) %><%- icon('caret-right', 'ic-sm') %></a></li><% }) %>
+          <% sec.articles.forEach(function (a) { %><li><a href="<%= a.url %>"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %><%- icon('caret-right', 'ic-sm') %></a></li><% }) %>
         </ul>
       </div>
     </section>

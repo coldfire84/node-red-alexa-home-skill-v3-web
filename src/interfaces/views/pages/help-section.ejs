@@ -15,7 +15,7 @@
           <a href="<%= a.url %>" class="help-card-link">
             <span class="help-card-num" aria-hidden="true"><% if (section.id === 'start') { %><%= a.step || (i + 1) %><% } else { %><%- icon(section.icon, 'ic-sm') %><% } %></span>
             <span class="help-card-text">
-              <span class="help-card-title"><%= a.title %><% if (a.fallback) { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><span class="visually-hidden"> (<%= t('help.englishBadgeLabel') %>)</span><% } %></span>
+              <span class="help-card-title"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><% if (a.fallback) { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><span class="visually-hidden"> (<%= t('help.englishBadgeLabel') %>)</span><% } %></span>
               <span class="help-card-summary"<%- a.lang !== locale && a.fallback ? ' lang="en"' : '' %>><%= a.summary %></span>
             </span>
             <%- icon('caret-right', 'ic-sm') %>

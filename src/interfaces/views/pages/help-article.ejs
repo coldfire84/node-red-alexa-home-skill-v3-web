@@ -41,13 +41,13 @@
       <section class="help-related" aria-labelledby="help-related-heading" lang="<%= htmlLang %>">
         <h2 id="help-related-heading"><%= t('help.nav.related') %></h2>
         <ul>
-          <% related.forEach(function (r) { %><li><a href="<%= r.url %>"><%= r.title %></a></li><% }) %>
+          <% related.forEach(function (r) { %><li><a href="<%= r.url %>"<%- r.fallback ? ' lang="en"' : '' %>><%= r.title %></a></li><% }) %>
         </ul>
       </section>
       <% } %>
       <nav class="pager" aria-label="<%= t('help.nav.pager') %>" lang="<%= htmlLang %>">
-        <% if (previous) { %><a href="<%= previous.url %>" rel="prev"><small><%= t('help.nav.previous') %></small><b><%= previous.title %></b></a><% } else { %><span></span><% } %>
-        <% if (next) { %><a class="next" href="<%= next.url %>" rel="next"><small><%= t('help.nav.next') %></small><b><%= next.title %></b></a><% } %>
+        <% if (previous) { %><a href="<%= previous.url %>" rel="prev"><small><%= t('help.nav.previous') %></small><b<%- previous.fallback ? ' lang="en"' : '' %>><%= previous.title %></b></a><% } else { %><span></span><% } %>
+        <% if (next) { %><a class="next" href="<%= next.url %>" rel="next"><small><%= t('help.nav.next') %></small><b<%- next.fallback ? ' lang="en"' : '' %>><%= next.title %></b></a><% } %>
       </nav>
     </article>
     <aside class="toc" aria-labelledby="help-toc-heading">
