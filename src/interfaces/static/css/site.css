@@ -501,7 +501,7 @@ body>main,body>.page-main{flex:1 0 auto}
 .dropdown-item.active,.dropdown-item[aria-current=page]{font-weight:600}
 
 /* ---------- Footer ---------- */
-.foot .site-footer-language{display:flex;align-items:center;gap:8px}
+.foot .site-footer-language{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .foot .site-footer-label{color:var(--ink-3);display:inline-flex}
 .foot select.select-pill{height:40px;padding:0 36px 0 14px;width:auto;font-size:14px;border-radius:var(--r-chip);background-color:var(--sheet);border-color:var(--line-2);color:var(--ink)}
 .foot .fine{max-width:64ch}
@@ -850,7 +850,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .rail{grid-auto-columns:82%;padding:22px 20px 8px;margin:0 -20px;gap:14px}
   .day-controls .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}
   .rail-nav{display:none}
-  .connect,.works,.same{grid-template-columns:1fr}
+  .connect,.works,.same{grid-template-columns:minmax(0,1fr)}
   .connect{padding:20px;gap:24px}
   .ui-stage{min-height:300px;padding:16px}
   .mini-app{width:88%}
@@ -868,7 +868,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .close{padding:0 8px}
   .close-photo{min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:260px 12px 12px}
   .close-sheet{position:relative;left:auto;top:auto;width:auto;padding:26px 22px}
-  .foot .wrap{grid-template-columns:1fr}
+  .foot .wrap{grid-template-columns:minmax(0,1fr)}
   .help-head{grid-template-columns:1fr}
   .help-photo{min-height:200px;max-height:220px;order:-1}
   .help-intro{padding:28px 22px}
@@ -917,7 +917,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .site-nav .navbar-brand{font-size:14.5px;gap:8px;margin-right:0;flex:1 1 0}
   .lang-menu-code{display:none}
   .nav-sticky{padding:10px 0 8px}
-  .close-card{grid-template-columns:1fr}
+  .close-card{grid-template-columns:minmax(0,1fr)}
   .close-sheet{padding:28px 22px}
   .close-photo{aspect-ratio:4/3;max-height:none;order:-1}
   .bridge{padding:24px 20px}
@@ -1280,4 +1280,16 @@ p,li,figcaption{text-wrap:pretty}
   .sw span{border:1px solid ButtonText}
   .sw input:checked+span{background:Highlight}
   .sw span::after{background:ButtonText}
+}
+
+/* Reflow at 320 px in every language (1.4.10): a word too long for the
+   line breaks instead of widening the page (button labels hyphenated by the
+   page language); the code sample's bar wraps, and device names in the
+   landing illustration wrap rather than being cut off */
+@media (max-width:600px){
+  h1,h2,h3{overflow-wrap:break-word}
+  .btn-pill{overflow-wrap:break-word;hyphens:auto}
+  .hero-actions .btn-pill,.close-sheet .btn-pill{white-space:normal}
+  .code-sheet .bar{flex-wrap:wrap}
+  .mini-row b{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 }
