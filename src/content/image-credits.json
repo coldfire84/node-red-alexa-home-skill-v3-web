@@ -69,7 +69,7 @@
     },
     {
       "file": "src/interfaces/static/images/photos/bedside-lamp-*",
-      "key": "bedside-lamp",
+      "key": "bedsideLamp",
       "use": "Home page and help",
       "description": "Table lamp on a white wooden nightstand beside a bed",
       "photographer": "Holly Stratton",
