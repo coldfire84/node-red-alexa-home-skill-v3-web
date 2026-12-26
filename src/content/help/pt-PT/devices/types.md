@@ -1,0 +1,63 @@
+---
+title: Tipos de dispositivo e o que cada assistente suporta
+summary: Escolha o tipo e as interfaces certos, e veja o que a Alexa e o Google fazem com eles.
+order: 1
+source: 1
+contexts: device-form
+related: devices/naming, recipes/lights, state/report-state
+---
+
+Cada dispositivo tem um **tipo de dispositivo** (o que é) e uma ou mais **interfaces** (o que consegue fazer). O tipo define o ícone e as palavras que os assistentes entendem; as interfaces definem que comandos chegam ao seu fluxo.
+
+A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm uma funcionalidade correspondente no Google, e só nos tipos de dispositivo que o Google suporta. Não precisa de dispositivos separados para a Alexa e para o Google.
+
+## Tipos de dispositivo {#types}
+
+| Tipo de dispositivo | Alexa | Google | Indicado para |
+|---|---|---|---|
+| Luz/lâmpada | Sim | Sim | Candeeiros, lâmpadas, fitas LED |
+| Tomada inteligente | Sim | Sim | Tudo o que está ligado à tomada: ventoinhas, aquecedores, chaleiras |
+| Interruptor inteligente | Sim | Sim | Interruptores de parede e relés |
+| Ventilador | Sim | Sim | Ventoinhas com velocidades |
+| Estore de interior, Estore de exterior | Sim | Sim | Estores, cortinas, toldos |
+| Termóstato/climatização | Sim | Sim | Aquecimento, ar condicionado |
+| Fechadura inteligente | Sim | Sim | Fechaduras de portas |
+| Atividade/cena | Sim | Sim | Vários dispositivos de uma vez ("noite de cinema") |
+| Multimédia | Sim | Sim | Televisores, leitores multimédia, recetores |
+| Altifalante | Sim | Sim | Amplificadores e colunas |
+| Sensor de contacto | Sim | Não | Portas e janelas |
+| Sensor de movimento | Sim | Não | Detetores de movimento |
+| Sensor de temperatura | Sim | Não | Temperatura da divisão ou do exterior |
+| Avançado/outro | Sim | Não | Qualquer outra coisa (só Alexa) |
+
+## Interfaces {#interfaces}
+
+| Interface | O que pode dizer | Alexa | Google |
+|---|---|---|---|
+| Energia | "Liga a Luz da Cozinha" | Sim | Sim |
+| Brilho | "Põe a Luz da Sala a 50%", "Diminui a Luz da Sala" | Sim | Definir um nível |
+| Cor | "Põe a Luz da Sala verde" | Sim | Sim |
+| Temperatura de cor | "Põe a Luz da Sala em branco quente", "Torna-a mais fria" | Sim | Definir um tom |
+| Percentagem | "Põe a Ventoinha do Quarto a 50%" | Sim | Não |
+| Intervalo | "Abre o Estore da Cozinha", "Põe a velocidade da ventoinha a 3" | Sim | Estores, ventoinhas e termóstatos |
+| Termóstato | "Põe o Termóstato a 21 graus" | Sim | Sim |
+| Fechadura | "Tranca a Porta da Rua" | Sim | Sim, com um PIN opcional |
+| Cena | "Liga Noite de Cinema" | Sim | Sim |
+| Entrada | "Muda a entrada do Recetor AV para HDMI 1" | Sim | Não passa para o Node-RED |
+| Canal | "Muda para o canal 101 na Televisão da Sala" | Sim | Não passa para o Node-RED |
+| Reprodução | "Pausa a Televisão da Cozinha" | Sim | Não |
+| Altifalante | "Põe o volume do Recetor AV a 50" | Sim | Só o volume |
+| Altifalante (básico) | "Aumenta o volume do Recetor AV" | Sim | Não |
+| Sensor de contacto | "A Janela da Cozinha está aberta?" | Sim | Não |
+| Sensor de movimento | Inicia uma rotina da Alexa | Sim | Não |
+| Sensor de temperatura | "Qual é a temperatura na Sala?" | Sim | Não |
+
+"Não passa para o Node-RED": o serviço recebe estes comandos do Google, mas os nós atuais do Node-RED (versão 0.4.68) não os passam para o seu fluxo e mostram, em vez disso, o aviso "Google Assistant command unsupported!". Para estes, utilize a Alexa.
+
+## A ter em conta {#notes}
+
+- Os **termóstatos** precisam do modo Aquecer ou Arrefecer (a Alexa exige um deles). O Google usa sempre graus Celsius, seja qual for a escala definida, por isso utilize Celsius num termóstato que controle com o Google.
+- **Intervalo** vai de 0 (fechado) a 100 (aberto) nos estores, e de 0 a 10 nos outros dispositivos, com baixo (1), médio (5) e alto (10).
+- **Temperatura de cor** precisa de um intervalo em kelvin inteiros de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
+- Os **sensores** não recebem comandos. Ative Informar estado e envie o respetivo estado a partir do seu fluxo.
+- As funcionalidades da Alexa variam consoante o país e o idioma. A Amazon indica-as na sua [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
