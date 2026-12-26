@@ -65,4 +65,24 @@ module.exports = async (t, { app, fixtures }) => {
       assert.equal(res.headers['content-language'], undefined, url);
     }
   });
+
+  await t.test('fonts and photos may be kept: fonts 30 days, photos 7', async () => {
+    const kept = [
+      ['/static/fonts/funnel-sans-latin.woff2', 'public, max-age=2592000'],
+      ['/static/images/photos/hero-1280.jpg', 'public, max-age=604800'],
+    ];
+    for (const [url, cacheControl] of kept) {
+      const res = await request(app).get(url).set('Accept-Language', 'de');
+      assert.equal(res.status, 200, url);
+      assert.equal(res.headers['cache-control'], cacheControl, url);
+      assert.equal(res.headers['content-language'], undefined, url);
+    }
+    // Other images are still checked on each visit
+    const other = await request(app).get('/static/images/flags@2x.png');
+    assert.equal(other.status, 200);
+    assert.equal(other.headers['cache-control'], 'public, max-age=0');
+    // A missing font or photo is still a 404
+    assert.equal((await request(app).get('/static/fonts/missing.woff2')).status, 404);
+    assert.equal((await request(app).get('/static/images/photos/missing.jpg')).status, 404);
+  });
 };

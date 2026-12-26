@@ -274,6 +274,17 @@ function createApp({ sessionStore, cookieSecret }) {
   app.get(deviceRulesBrowser.PATH, (req, res) => {
     res.type('application/javascript').send(deviceRulesBrowser.browserSource());
   });
+  // Fonts and photos almost never change, so browsers and Cloudflare may keep
+  // them: fonts for 30 days, photos for 7. A replaced font or photo needs a new
+  // file name. Everything else is checked on each visit (max-age=0).
+  app.use(
+    '/static/fonts',
+    express.static(path.join(INTERFACES_DIR, 'static', 'fonts'), { maxAge: '30d' })
+  );
+  app.use(
+    '/static/images/photos',
+    express.static(path.join(INTERFACES_DIR, 'static', 'images', 'photos'), { maxAge: '7d' })
+  );
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
   // Octicons, found from the package (not the working directory): the
   // pages no longer use them, but old e-mails and cached pages may
