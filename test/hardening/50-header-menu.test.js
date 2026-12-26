@@ -141,13 +141,13 @@ module.exports = async (t, { app, fixtures }) => {
       assert.match(menu, /Signed in as/);
       assert.match(
         menu,
-        /class="dropdown-item active" aria-current="page" href="\/devices">My Devices</
+        /class="dropdown-item active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</
       );
       assert.match(
         menu,
-        /class="dropdown-item" href="\/my-account">My Account</
+        /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</
       );
-      assert.match(menu, /href="\/logout">Log out</);
+      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Log out</);
       assert.doesNotMatch(html, /href="\/admin\//, 'no admin items');
     }
   );
@@ -172,10 +172,10 @@ module.exports = async (t, { app, fixtures }) => {
         ['/admin/user-devices', 'All Devices'],
         ['/logout', 'Log out'],
       ])
-        assert.match(menu, new RegExp('href="' + href + '">' + text + '<'));
+        assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
       assert.match(
         menu,
-        /aria-current="page" href="\/admin\/resend">Sync devices to Alexa and Google</
+        /aria-current="page" href="\/admin\/resend">(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</
       );
     }
   );

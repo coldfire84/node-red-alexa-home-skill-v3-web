@@ -92,8 +92,8 @@
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/devices') || isHere('/my-account');
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
-    var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
-    var accountLinks = [['/devices', t('nav.myDevices')], ['/my-account', t('nav.myAccount')]];
+    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth Services', 'key'], ['/admin/users', 'All Users', 'users'], ['/admin/user-devices', 'All Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise']];
+    var accountLinks = [['/devices', t('nav.myDevices'), 'squares-four'], ['/my-account', t('nav.myAccount'), 'user-circle']];
     var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
@@ -144,23 +144,23 @@
               <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" data-site-user type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="visually-hidden"><%= admin ? 'Manage' : t('nav.account') %>: </span><span translate="no"><%= user.username %></span><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li><span class="dropdown-item-text site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
+              <ul class="dropdown-menu dropdown-menu-end account-menu">
+                <li class="account-who"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
                 <li><hr class="dropdown-divider"></li>
                 <% menuLinks.forEach(function (l) { %>
-                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= l[0] %>"><%= l[1] %></a></li>
+                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= l[0] %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="/logout"><%= t('nav.logout') %></a></li>
+                <li><a class="dropdown-item account-out" href="/logout"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
               </ul>
             </li>
             <li class="nav-item d-xl-none site-nav-group">
-              <span class="site-nav-heading"><%= admin ? 'Manage' : t('nav.account') %> <span class="site-nav-signed-in">· <span translate="no"><%= user.username %></span></span></span>
-              <ul class="navbar-nav">
+              <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span><span class="site-nav-group-name"><%= admin ? 'Manage' : t('nav.account') %></span><span class="site-nav-signed-in" translate="no"><%= user.username %></span></span></p>
+              <ul class="navbar-nav" aria-labelledby="nav-account-h">
                 <% menuLinks.forEach(function (l) { %>
-                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%= l[1] %></a></li>
+                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
-                <li class="nav-item"><a class="nav-link" href="/logout"><%= t('nav.logout') %></a></li>
+                <li class="nav-item site-nav-out"><a class="nav-link" href="/logout"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
               </ul>
             </li>
           <% } %>
