@@ -1008,5 +1008,13 @@
   },
   "credits": {
     "intro": "Šīs vietnes fotoattēli ir no Unsplash. Tie tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash License</a> un tiek piegādāti no šīs vietnes."
+  },
+  "registerDone": {
+    "heading": "Pārbaudiet e-pastu",
+    "sentTo": "Mēs nosūtījām konta apstiprināšanas saiti uz:",
+    "openLink": "Atveriet e-pastu un izvēlieties saiti, lai apstiprinātu kontu. Saite ir derīga 12 stundas.",
+    "checkSpam": "Pēc dažām minūtēm e-pasta joprojām nav? Pārbaudiet surogātpasta mapi vai nosūtiet e-pastu vēlreiz.",
+    "resend": "Nosūtīt e-pastu vēlreiz",
+    "signIn": "Pierakstīties"
   }
 }

@@ -590,6 +590,13 @@ hr{border-color:var(--line);opacity:1}
 .auth-linking .link-note{margin:18px 0 0;font-size:14px;color:var(--ink-3)}
 .auth-message-ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 .auth-message:focus{outline:2px solid var(--arrive);outline-offset:2px}
+/* Registration done (pages/register.ejs): where the email went, what next */
+.register-done h1:focus{outline:none}
+.register-done h1:focus-visible{outline:2px solid var(--arrive);outline-offset:4px;border-radius:4px}
+.register-done #register-done-email{color:var(--ink);overflow-wrap:anywhere}
+.register-done-steps{margin:0 0 16px;padding-left:20px;color:var(--ink-2)}
+.register-done-steps li{margin:6px 0}
+#register-problem .auth-message,#register-done-status .auth-message{margin:16px 0 0}
 
 /* Error pages */
 .error-page{max-width:640px}

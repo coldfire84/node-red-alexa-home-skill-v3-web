@@ -999,5 +999,13 @@
   },
   "credits": {
     "intro": "Bildene på dette nettstedet kommer fra Unsplash. De brukes under <a href=\"{{license}}\">Unsplash-lisensen</a> og leveres fra dette nettstedet."
+  },
+  "registerDone": {
+    "heading": "Sjekk e-posten din",
+    "sentTo": "Vi har sendt en lenke for å bekrefte kontoen din til:",
+    "openLink": "Åpne e-posten og velg lenken for å bekrefte kontoen din. Lenken virker i 12 timer.",
+    "checkSpam": "Har den ikke kommet etter noen minutter? Sjekk søppelpost-mappen, eller send e-posten på nytt.",
+    "resend": "Send e-posten på nytt",
+    "signIn": "Logg på"
   }
 }

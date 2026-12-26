@@ -3,53 +3,27 @@
   <%- include('../fragments/privacy-modal'); -%>
 
   <main id="main" class="container main-content auth">
-      <form class="form-register" id="form-register">
+      <form class="form-register" id="form-register" novalidate>
         <%- include('../fragments/register'); -%>
       </form>
-      <script type="application/javascript">
-        // Load CountrySelect
-        $("#country").countrySelect();
-
-        $('a[href$="#tosModal"]').on( "click", function() {
-          $('#tosModal').modal('show');
-        });
-        $('a[href$="#privacyModal"]').on( "click", function() {
-          $('#privacyModal').modal('show');
-        });
-
-        $("#form-register").submit(function(e) {
-          e.preventDefault();
-          // Username validation built-into input box
-          var username = $('#username').val().trim().toLowerCase();
-          var password = $('#password').val().trim();
-          var email = $('#email').val().trim();
-          var country = $("#country_code").val().trim();
-
-          // Build Submit Paramaters
-          var params = "username=" + encodeURIComponent(username)
-          + "&password=" + encodeURIComponent(password)
-          + "&email=" + encodeURIComponent(email)
-          + "&country=" + encodeURIComponent(country);
-
-          // Post update
-          var xhr = new XMLHttpRequest();
-          xhr.open('POST', '/new-user',true);
-          xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-          xhr.onreadystatechange = function () {
-            if( xhr.readyState == 4 && xhr.status == 201) {
-              console.log("Created new user")
-              //new user created, flash that a verification email has been sent
-              alert(xhr.responseText);
-              window.location.href = "/";
-            }
-            else if (xhr.readyState == 4 && (xhr.status == 400 || xhr.status == 409 || xhr.status == 500)) {
-              alert(siteText.t('client.registerFailed', { response: xhr.responseText }));
-            }
-          }
-          xhr.send(params);
-
-        });
-
-      </script>
+      <%# Shown in place of the form once the account is created (no pop-up):
+          where the email went, what to do next, a resend and a way to sign in.
+          The address is the one typed in the form, set as text by the script. -%>
+      <section id="register-done" class="register-done" aria-labelledby="register-done-heading" data-title="<%= t('registerDone.heading') %> | <%= brand %>" hidden>
+        <%# An h2 while hidden, so the page has one h1; register.js makes it the
+            page's h1 when it shows this state in place of the form -%>
+        <h2 id="register-done-heading" tabindex="-1"><%= t('registerDone.heading') %></h2>
+        <p class="auth-lead"><%= t('registerDone.sentTo') %><br><strong id="register-done-email" translate="no"></strong></p>
+        <ul class="register-done-steps">
+          <li><%= t('registerDone.openLink') %></li>
+          <li><%= t('registerDone.checkSpam') %></li>
+        </ul>
+        <div id="register-done-status" role="status" aria-live="polite"></div>
+        <div class="auth-actions">
+          <a class="btn-pill btn-ink" href="/login"><%= t('registerDone.signIn') %></a>
+          <button class="btn-pill btn-quiet" id="register-resend" type="button"><%= t('registerDone.resend') %></button>
+        </div>
+      </section>
   </main>
+  <script src="/static/js/register.js"></script>
 <%- include('../fragments/footer'); -%>

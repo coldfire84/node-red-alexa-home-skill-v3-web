@@ -999,5 +999,13 @@
   },
   "credits": {
     "intro": "Die Fotos auf dieser Website stammen von Unsplash. Sie werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet und von dieser Website ausgeliefert."
+  },
+  "registerDone": {
+    "heading": "Prüfen Sie Ihr E-Mail-Postfach",
+    "sentTo": "Wir haben einen Link zur Bestätigung Ihres Kontos gesendet an:",
+    "openLink": "Öffnen Sie die E-Mail und wählen Sie den Link, um Ihr Konto zu bestätigen. Der Link ist 12 Stunden lang gültig.",
+    "checkSpam": "Nach ein paar Minuten noch nichts da? Sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie die E-Mail erneut.",
+    "resend": "E-Mail erneut senden",
+    "signIn": "Anmelden"
   }
 }

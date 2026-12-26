@@ -230,5 +230,9 @@
   "lostPassword": {
     "backToLinking": "Regresar a la vinculación de la cuenta",
     "backToSignIn": "Regresar a iniciar sesión"
+  },
+  "registerDone": {
+    "sentTo": "Enviamos un enlace para verificar tu cuenta a:",
+    "checkSpam": "¿No llegó en unos minutos? Revisa la carpeta de spam o correo no deseado, o vuelve a enviar el correo."
   }
 }

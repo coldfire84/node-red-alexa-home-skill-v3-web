@@ -288,4 +288,93 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       }
     }
   );
+
+  await t.test(
+    'register: a "Check your email" state replaces the pop-up, in the page language',
+    async () => {
+      const fs = require('fs');
+      for (const lang of ['en', 'de']) {
+        const i18n = require(path.join(SRC, 'services', 'i18n'));
+        const tr = i18n.translator(lang);
+        const res = await request(app)
+          .get('/new-user')
+          .set('Accept-Language', lang);
+        assert.equal(res.status, 200);
+        const html = res.text;
+        assert.match(
+          html,
+          /<section id="register-done"[^>]*aria-labelledby="register-done-heading"[^>]*hidden>/
+        );
+        assert.match(html, /<h2 id="register-done-heading" tabindex="-1">/);
+        assert.ok(
+          html.includes(tr.t('registerDone.heading')),
+          lang + ' heading'
+        );
+        assert.ok(
+          html.includes(tr.t('registerDone.openLink')),
+          lang + ' next step'
+        );
+        assert.match(
+          tr.t('registerDone.openLink'),
+          /12/,
+          'says how long the link works'
+        );
+        assert.match(
+          html,
+          /<div id="register-done-status" role="status" aria-live="polite"><\/div>/
+        );
+        assert.match(html, /<div id="register-problem" role="alert"><\/div>/);
+        assert.match(
+          html,
+          /<button[^>]*id="register-resend"[^>]*type="button"/
+        );
+        assert.match(html, /<a class="btn-pill btn-ink" href="\/login">/);
+        assert.match(
+          html,
+          /<script src="\/static\/js\/register\.js"><\/script>/
+        );
+        assert.doesNotMatch(
+          html,
+          /\balert\(/,
+          'no pop-up on the register page'
+        );
+      }
+      const script = fs.readFileSync(
+        path.join(SRC, 'interfaces', 'static', 'js', 'register.js'),
+        'utf8'
+      );
+      assert.doesNotMatch(script, /\balert\(|\bconfirm\(/);
+      assert.doesNotMatch(
+        script,
+        /innerHTML|insertAdjacentHTML|\.html\(/,
+        'text is set as text'
+      );
+      assert.match(
+        script,
+        /getElementById\('register-done-email'\)\.textContent = email/
+      );
+      // The resend uses the existing route, so it tells no more than before
+      const posts = [...script.matchAll(/post\(\s*'([^']+)'/g)].map(
+        (m) => m[1]
+      );
+      assert.deepEqual(posts.sort(), ['/new-user', '/verify-resend']);
+      assert.match(script, /heading\.focus\(\)/, 'focus moves to the heading');
+      assert.match(script, /createElement\('h1'\)/, 'the heading becomes the h1 when shown');
+    }
+  );
+
+  await t.test(
+    'register: the resend on the done state answers as the resend page does',
+    async () => {
+      const user = await fixtures.createUser({ isVerified: false });
+      const res = await request(app)
+        .post('/verify-resend')
+        .set('Origin', SITE_ORIGIN)
+        .type('form')
+        .send({ email: user.email });
+      assert.equal(res.status, 202);
+      assert.match(res.headers['content-type'], /^text\/plain/);
+      assert.ok(res.text.includes(user.email));
+    }
+  );
 };

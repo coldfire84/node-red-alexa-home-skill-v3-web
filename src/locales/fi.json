@@ -999,5 +999,13 @@
   },
   "credits": {
     "intro": "Sivuston kuvat ovat Unsplashista. Niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> nojalla, ja ne jaetaan tältä sivustolta."
+  },
+  "registerDone": {
+    "heading": "Tarkista sähköpostisi",
+    "sentTo": "Lähetimme tilisi vahvistuslinkin osoitteeseen:",
+    "openLink": "Avaa sähköposti ja valitse linkki vahvistaaksesi tilisi. Linkki toimii 12 tunnin ajan.",
+    "checkSpam": "Eikö viestiä näy muutaman minuutin kuluttua? Tarkista roskapostikansio tai lähetä viesti uudelleen.",
+    "resend": "Lähetä viesti uudelleen",
+    "signIn": "Kirjaudu sisään"
   }
 }

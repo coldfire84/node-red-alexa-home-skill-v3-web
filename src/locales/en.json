@@ -999,5 +999,13 @@
   },
   "credits": {
     "intro": "The photos on this site come from Unsplash. They are used under the <a href=\"{{license}}\">Unsplash License</a> and served from this site."
+  },
+  "registerDone": {
+    "heading": "Check your email",
+    "sentTo": "We sent a link to verify your account to:",
+    "openLink": "Open the email and select the link to verify your account. The link works for 12 hours.",
+    "checkSpam": "Not there after a few minutes? Check your spam or junk folder, or send the email again.",
+    "resend": "Send the email again",
+    "signIn": "Sign in"
   }
 }

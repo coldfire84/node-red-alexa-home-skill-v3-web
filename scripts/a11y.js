@@ -80,6 +80,13 @@ const STATES = [
   },
   { name: 'sign-in', url: '/login' },
   { name: 'register', url: '/new-user' },
+  {
+    // The "Check your email" state the page shows once the account is made
+    // (as register.js shows it; no account is created by this check)
+    name: 'register-done',
+    url: '/new-user',
+    run: "window.siteRegister.showDone('a11y-check@example.test'); await wait(300);",
+  },
   { name: 'verify', url: '/verify/a11y-synthetic-token' },
   { name: 'verify-no-token', url: '/verify' },
   { name: 'verify-resend', url: '/verify-resend' },

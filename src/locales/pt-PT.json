@@ -616,5 +616,13 @@
   },
   "credits": {
     "intro": "As fotografias deste site vêm do Unsplash. São utilizadas nos termos da <a href=\"{{license}}\">Licença Unsplash</a> e servidas a partir deste site."
+  },
+  "registerDone": {
+    "heading": "Verifique o seu e-mail",
+    "sentTo": "Enviámos uma ligação para verificar a sua conta para:",
+    "openLink": "Abra o e-mail e selecione a ligação para verificar a sua conta. A ligação é válida durante 12 horas.",
+    "checkSpam": "Não chegou ao fim de alguns minutos? Verifique a pasta de spam ou de lixo, ou envie o e-mail novamente.",
+    "resend": "Enviar o e-mail novamente",
+    "signIn": "Iniciar sessão"
   }
 }

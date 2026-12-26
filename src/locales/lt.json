@@ -1017,5 +1017,13 @@
   },
   "credits": {
     "intro": "Šios svetainės nuotraukos yra iš Unsplash. Jos naudojamos pagal <a href=\"{{license}}\">Unsplash License</a> ir pateikiamos iš šios svetainės."
+  },
+  "registerDone": {
+    "heading": "Patikrinkite el. paštą",
+    "sentTo": "Paskyros patvirtinimo nuorodą išsiuntėme adresu:",
+    "openLink": "Atidarykite laišką ir pasirinkite nuorodą, kad patvirtintumėte paskyrą. Nuoroda galioja 12 valandų.",
+    "checkSpam": "Po kelių minučių laiško vis dar nėra? Patikrinkite šlamšto aplanką arba išsiųskite laišką dar kartą.",
+    "resend": "Išsiųsti laišką dar kartą",
+    "signIn": "Prisijungti"
   }
 }
