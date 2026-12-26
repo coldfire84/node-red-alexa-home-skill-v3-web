@@ -19,7 +19,7 @@ const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
 const help = require('../services/help');
-const octiconSvgs = require('@primer/octicons');
+const { icon } = require('../services/icons');
 const { sameAddressCheck } = require('../services/proxy-check');
 const {
   requestLanguage,
@@ -192,10 +192,9 @@ function createApp({ sessionStore, cookieSecret }) {
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
   // Available to all views
   app.locals.safeJson = safeJson;
-  // An Octicon drawn inline (it takes the text colour), hidden from screen
+  // An icon from the site's sprite (services/icons.js), hidden from screen
   // readers: the text next to it names it
-  app.locals.icon = (name) =>
-    octiconSvgs[name].toSVG({ 'aria-hidden': 'true', focusable: 'false' });
+  app.locals.icon = icon;
   // Configure favicon
   app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
   // Configure logging
@@ -276,7 +275,8 @@ function createApp({ sessionStore, cookieSecret }) {
     res.type('application/javascript').send(deviceRulesBrowser.browserSource());
   });
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
-  // Octicons, found from the package (not the working directory)
+  // Octicons, found from the package (not the working directory): the
+  // pages no longer use them, but old e-mails and cached pages may
   const octicons = path.join(
     path.dirname(require.resolve('@primer/octicons')),
     'build'

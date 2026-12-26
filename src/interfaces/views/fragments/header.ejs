@@ -49,16 +49,12 @@
       });
     })();
   </script>
-  <!-- Bootstrap -->
+  <link rel="preload" href="/static/fonts/funnel-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Bootstrap, then the site's design system -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Site-specific Code -->
-  <link href="/static/css/navbar.css" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/basic.css">
-  <link rel="stylesheet" href="/static/css/countrySelect.css">
-  <% if (locals.help) { %><link rel="stylesheet" href="/static/css/help.css"><% } %>
-  <% if (locals.home) { %><link rel="stylesheet" href="/static/css/landing.css"><% } %>
-  <!-- Octicons Code -->
-  <link rel="stylesheet" href="/static/octicons/build.css">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <% if (locals.newuser || locals.acc) { %><link rel="stylesheet" href="/static/css/countrySelect.css"><% } %>
   <!-- Call JQuery as used in forms too early to be in footer-->
   <script src="/static/vendor/jquery/jquery.min.js"></script>
   <!-- Country Select Code -->
@@ -71,7 +67,7 @@
 
 </head>
 
-<body<%- locals.home ? ' class="page-home"' : '' %>>
+<body class="<%= locals.home ? 'page-home' : 'page' %>">
   <%
     // The page's path (create-app.js) marks the current page in the menu
     var here = locals.navPath || '';
@@ -82,13 +78,15 @@
     var signedIn = Boolean(user);
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/devices') || isHere('/my-account');
-    var themeChoices = [['system', t('theme.system'), 'device-desktop'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
+    var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics'], ['/admin/services', 'OAuth Services'], ['/admin/users', 'All Users'], ['/admin/user-devices', 'All Devices'], ['/admin/resend', 'Sync devices to Alexa and Google']];
     var accountLinks = [['/devices', t('nav.myDevices')], ['/my-account', t('nav.myAccount')]];
+    var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
-  <nav class="navbar navbar-expand-xl bg-dark site-nav" data-bs-theme="dark" aria-label="<%= t('nav.main') %>">
-    <div class="container-xxl">
-      <a class="navbar-brand" translate="no" href="/"><%= brand %></a>
+  <a class="skip" href="#main"><%= t('nav.skip') %></a>
+  <div class="<%= locals.home ? 'nav-slot' : 'nav-sticky' %>"><div class="wrap">
+  <nav class="navbar navbar-expand-xl site-nav" aria-label="<%= t('nav.main') %>">
+      <a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="/"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span></a>
       <div class="site-nav-tools order-xl-last">
         <%- include('language-menu') -%>
         <div class="dropdown">
@@ -106,27 +104,26 @@
             <% }) %>
           </ul>
         </div>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
-          <span class="navbar-toggler-icon"></span>
+        <button class="navbar-toggler site-nav-icon" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
+          <%- icon('list') %>
         </button>
       </div>
       <div class="collapse navbar-collapse" id="navbar">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a <%- here === '/' ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"' %> href="/"><%= t('nav.home') %></a></li>
+        <ul class="navbar-nav site-nav-links">
+          <% if (signedIn && !admin) { %><li class="nav-item d-none d-xl-block"><a <%- current('/devices', 'nav-link') %> href="/devices"><%= t('nav.myDevices') %></a></li><% } %>
           <li class="nav-item"><a <%- current('/help', 'nav-link') %> href="/help"><%= t('nav.help') %></a></li>
           <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about"><%= t('nav.about') %></a></li>
-          <li class="nav-item"><a <%- current('/privacy', 'nav-link') %> href="/privacy"><%= t('nav.privacy') %></a></li>
         </ul>
         <ul class="navbar-nav site-nav-account">
           <% if (!signedIn) { %>
             <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="/login"><%= t('nav.login') %></a></li>
-            <li class="nav-item"><a <%- current('/new-user', 'nav-link') %> href="/new-user"><%= t('nav.register') %></a></li>
+            <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="/new-user"><%= t('nav.register') %></a></li>
           <% } else { %>
             <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = admin ? isHere('/admin') : accountHere; %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
             <li class="nav-item dropdown d-none d-xl-block">
-              <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <%- icon(admin ? 'gear' : 'person') %><span><%= admin ? 'Manage' : t('nav.account') %></span>
+              <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" data-site-user type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="visually-hidden"><%= admin ? 'Manage' : t('nav.account') %>: </span><span translate="no"><%= user.username %></span><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span>
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><span class="dropdown-item-text site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
@@ -150,6 +147,5 @@
           <% } %>
         </ul>
       </div>
-    </div>
   </nav>
-  <!-- <div class="container main"> -->
+  </div></div>

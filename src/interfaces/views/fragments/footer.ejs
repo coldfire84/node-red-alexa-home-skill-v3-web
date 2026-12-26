@@ -2,27 +2,34 @@
     var footerCurrent = (locals.languages || []).filter(function (l) { return l.code === locals.locale; })[0];
   %>
   <% if (locals.t) { %>
-  <footer class="site-footer">
-    <div class="container-xxl site-footer-inner">
+  <footer class="foot site-footer">
+    <div class="wrap">
       <nav class="site-footer-links" aria-label="<%= t('footer.legal') %>">
-        <a href="/privacy"><%= t('footer.privacy') %></a>
-        <a href="/tos"><%= t('footer.terms') %></a>
+        <ul>
+          <li><a href="/help"><%= t('nav.help') %></a></li>
+          <li><a href="/privacy"><%= t('footer.privacy') %></a></li>
+          <li><a href="/tos"><%= t('footer.terms') %></a></li>
+          <li><a href="https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"><%= t('footer.source') %></a></li>
+          <li><a href="/credits"><%= t('footer.credits') %></a></li>
+        </ul>
       </nav>
-      <form class="site-footer-language" method="post" action="/language">
+      <form class="site-footer-language foot-tools" method="post" action="/language">
         <input type="hidden" name="next" value="<%= languageNext %>">
-        <label for="footer-language" class="site-footer-label"><%- icon('globe') %><span><%= t('language.label') %></span></label>
-        <select id="footer-language" name="lang" class="form-select form-select-sm">
+        <label for="footer-language" class="site-footer-label"><%- icon('globe') %><span class="visually-hidden"><%= t('language.label') %></span></label>
+        <select id="footer-language" name="lang" class="form-select form-select-sm select-pill">
           <% languages.forEach(function (l) { %>
           <option value="<%= l.code %>" lang="<%= l.code %>"<%= footerCurrent && footerCurrent.code === l.code ? ' selected' : '' %>><%= l.name %></option>
           <% }) %>
         </select>
-        <button type="submit" class="btn btn-sm btn-outline-secondary"><%= t('language.apply') %></button>
+        <button type="submit" class="btn-pill btn-quiet btn-sm"><%= t('language.apply') %></button>
       </form>
+      <p class="fine"><%= t('footer.runBy', { brand: locals.brand || '' }) %></p>
     </div>
   </footer>
   <% } %>
   <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/static/js/theme-menu.js"></script>
   <script src="/static/js/language-menu.js"></script>
+  <script src="/static/js/site.js"></script>
 </body>
 </html>

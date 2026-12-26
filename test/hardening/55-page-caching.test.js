@@ -58,7 +58,7 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test('static files keep their own caching', async () => {
-    for (const url of ['/static/css/basic.css', '/static/vendor/bootstrap/css/bootstrap.min.css']) {
+    for (const url of ['/static/css/site.css', '/static/vendor/bootstrap/css/bootstrap.min.css']) {
       const res = await request(app).get(url).set('Accept-Language', 'de');
       assert.equal(res.status, 200, url);
       assert.equal(res.headers['cache-control'], 'public, max-age=0', url);
