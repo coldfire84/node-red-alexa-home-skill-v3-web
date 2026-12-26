@@ -202,8 +202,24 @@ function createApp({ sessionStore, cookieSecret }) {
   app.locals.icon = icon;
   // A photo from static/images/photos (services/photos.js)
   app.locals.photo = require('../services/photos').photo;
-  // Configure favicon
-  app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
+  // The site icon. Image files get a new name whenever they change (the CDN
+  // keeps images for a long time whatever the headers say); /favicon.ico is
+  // for browsers that ask for it without reading the page
+  app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon-v2.ico')));
+  app.get('/manifest-v2.webmanifest', (req, res) => {
+    res.type('application/manifest+json').send(
+      JSON.stringify({
+        name: process.env.BRAND,
+        icons: [
+          { src: '/static/icon-v2-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/static/icon-v2-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+        theme_color: '#18191B',
+        background_color: '#F3F2EF',
+        display: 'browser',
+      })
+    );
+  });
   // Configure logging
   app.use(morgan('combined', { stream: logger.stream }));
   app.use(headers());
