@@ -7,7 +7,7 @@
       <% credits.forEach(function (c) { %>
       <li>
         <img src="<%= c.thumb %>" alt="" width="96" height="72" loading="lazy" decoding="async">
-        <span><b><%= t('landing.photos.' + c.key) %></b><span class="by"><%- tHtml('about.creditsItem', { name: c.photographer, profile: c.profile, page: c.page }) %></span></span>
+        <span><b><%= t('landing.photos.' + c.key.replace(/-([a-z])/g, (m, ch) => ch.toUpperCase())) %></b><span class="by"><%- tHtml('about.creditsItem', { name: c.photographer, profile: c.profile, page: c.page }) %></span></span>
       </li>
       <% }) %>
     </ul>
