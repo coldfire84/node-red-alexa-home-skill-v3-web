@@ -54,6 +54,16 @@ router.use(bodyParser.json());
 ///////////////////////////////////////////////////////////////////////////
 // Services
 ///////////////////////////////////////////////////////////////////////////
+// A client secret never goes to the browser: the page and the save replies
+// carry whether one is set and its last four characters, none of it when
+// the secret is short
+function secretEnding(secret) {
+  return secret && String(secret).length >= 12 ? String(secret).slice(-4) : '';
+}
+function serviceReply(service) {
+  const { oauth_secret: secret, ...rest } = service.toObject();
+  return { ...rest, secret_set: Boolean(secret), secret_end: secretEnding(secret) };
+}
 router.get(
   '/services',
   defaultLimiter,
@@ -66,6 +76,7 @@ router.get(
         res.render('pages/services', {
           user: req.user,
           services: apps,
+          secretEnding,
           brand: process.env.BRAND,
           title: 'OAuth Services | ' + process.env.BRAND,
         });
@@ -416,7 +427,7 @@ router.put(
       if (req.user.superuser == true) {
         let application = oauthModels.Application(req.body);
         await application.save();
-        res.status(201).send(application);
+        res.status(201).send(serviceReply(application));
       } else {
         //res.status(401).send();
         res.redirect(403, '/');
@@ -454,8 +465,8 @@ router.post(
           data.oauth_secret = service.oauth_secret;
         }
         data.domains = service.domains;
-        data.save();
-        res.status(201).send(data);
+        await data.save();
+        res.status(201).send(serviceReply(data));
       } else {
         res.redirect(403, '/');
       }

@@ -58,11 +58,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const added = await admin.put('/admin/services').set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client', oauth_secret: 'page-test-secret-0001', domains: ['a.example.test'] });
     assert.equal(added.status, 201);
     const id = added.body._id;
+    // Neither save reply carries the secret: set and last four only
+    const noSecret = (reply, secret, end) => {
+      assert.ok(!JSON.stringify(reply.body).includes(secret), 'the reply carries no secret');
+      assert.ok(!reply.text.includes(secret));
+      assert.equal(reply.body.oauth_secret, undefined);
+      assert.equal(reply.body.secret_set, true);
+      assert.equal(reply.body.secret_end, end);
+    };
+    noSecret(added, 'page-test-secret-0001', '0001');
+    assert.equal(added.body.title, 'Page Test Client');
     assert.equal((await oauthModels.Application.findById(id)).oauth_secret, 'page-test-secret-0001');
 
     // Empty secret: keeps the stored one, other fields change
     let res = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 2', oauth_secret: '', domains: ['a.example.test', 'b.example.test'] });
     assert.equal(res.status, 201);
+    noSecret(res, 'page-test-secret-0001', '0001');
+    assert.equal(res.body.title, 'Page Test Client 2');
     let doc = await stored(id, (d) => d.title === 'Page Test Client 2');
     assert.equal(doc.title, 'Page Test Client 2');
     assert.deepEqual([...doc.domains], ['a.example.test', 'b.example.test']);
@@ -77,6 +89,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // A new secret replaces it
     res = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 3', oauth_secret: 'page-test-secret-0002', domains: ['a.example.test'] });
     assert.equal(res.status, 201);
+    noSecret(res, 'page-test-secret-0002', '0002');
+    assert.ok(!res.text.includes('page-test-secret-0001'));
     doc = await stored(id, (d) => d.oauth_secret === 'page-test-secret-0002');
     assert.equal(doc.oauth_secret, 'page-test-secret-0002');
 
@@ -85,6 +99,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.ok(!page.text.includes('page-test-secret-0002'));
     assert.equal((await admin.delete('/admin/service/' + id).set('Origin', SITE_ORIGIN)).status, 200);
     assert.equal(await oauthModels.Application.findById(id), null);
+  });
+
+  await t.test('a reply for a short secret carries no characters of it', async () => {
+    const added = await admin.put('/admin/services').set('Origin', SITE_ORIGIN).send({ title: 'Short Secret Client', oauth_secret: 'short-0003', domains: [] });
+    assert.equal(added.status, 201);
+    assert.ok(!added.text.includes('short-0003') && !added.text.includes('0003'));
+    assert.deepEqual([added.body.secret_set, added.body.secret_end], [true, '']);
+    await oauthModels.Application.deleteOne({ _id: added.body._id });
   });
 
   await t.test('the edit script leaves out an empty secret and starts the field empty', async () => {

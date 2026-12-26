@@ -2,7 +2,8 @@
 <%
   // The client secret never reaches the browser: the page shows its last
   // four characters only, and none of it when the secret is short
-  var ending = function (secret) { return secret && String(secret).length >= 12 ? String(secret).slice(-4) : ''; };
+  // (secretEnding, from routes/admin.js, which the save replies use too)
+  var ending = secretEnding;
 %>
 <div class="container main-content admin-page" id="admin-services">
   <h1>OAuth services</h1>
