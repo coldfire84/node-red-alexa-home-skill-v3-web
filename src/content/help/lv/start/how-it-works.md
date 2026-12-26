@@ -7,6 +7,9 @@ source: 2
 
 Šī vietne savieno Alexa un Google Home ar jūsu Node-RED. Šeit jūs aprakstāt savas ierīces, sasaistāt savu Alexa vai Google kontu, un Node-RED katru komandu saņem kā ziņojumu, uz kuru jūsu plūsma var reaģēt.
 
+```sources
+```
+
 ```diagram
 voice | Jūs sakāt | "Alexa, turn on the lamp"
 cloud | Alexa vai Google | Nosūta komandu uz šo vietni

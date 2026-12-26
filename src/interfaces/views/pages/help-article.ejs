@@ -35,7 +35,7 @@
       </div>
       <% } %>
       <div class="prose help-body">
-        <% parts.forEach(function (p) { %><% if (p.flow) { %><%- include('../fragments/help-flow', { flow: p.flow }) %><% } else { %><%- p.html %><% } %><% }) %>
+        <% parts.forEach(function (p) { %><% if (p.flow) { %><%- include('../fragments/help-flow', { flow: p.flow }) %><% } else if (p.sources) { %><%- include('../fragments/works-with') %><% } else { %><%- p.html %><% } %><% }) %>
       </div>
       <% if (related.length) { %>
       <section class="help-related" aria-labelledby="help-related-heading" lang="<%= htmlLang %>">

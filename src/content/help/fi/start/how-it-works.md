@@ -7,6 +7,9 @@ source: 2
 
 Tämä sivusto yhdistää Alexan ja Google Homen omaan Node-REDiisi. Kuvaat laitteesi täällä, linkität Alexa- tai Google-tilisi, ja Node-RED saa jokaisen komennon viestinä, johon työnkulkusi voi reagoida.
 
+```sources
+```
+
 ```diagram
 voice | Sinä puhut | "Alexa, turn on the lamp"
 cloud | Alexa tai Google | Lähettää komennon tälle sivustolle

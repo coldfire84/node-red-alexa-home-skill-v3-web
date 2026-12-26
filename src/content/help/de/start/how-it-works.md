@@ -7,6 +7,9 @@ source: 2
 
 Diese Website verbindet Alexa und Google Home mit Ihrem eigenen Node-RED. Sie beschreiben hier Ihre Geräte, verknüpfen Ihr Alexa- oder Google-Konto, und Node-RED erhält jeden Befehl als Nachricht, auf die Ihr Flow reagieren kann.
 
+```sources
+```
+
 ```diagram
 voice | Sie sprechen | „Alexa, schalte die Lampe ein“
 cloud | Alexa oder Google | Sendet den Befehl an diese Website

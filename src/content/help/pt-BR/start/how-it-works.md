@@ -7,6 +7,9 @@ source: 2
 
 Este site conecta a Alexa e o Google Home ao seu próprio Node-RED. Você descreve seus dispositivos aqui, vincula sua conta da Alexa ou do Google, e o Node-RED recebe cada comando como uma mensagem que o seu fluxo pode usar.
 
+```sources
+```
+
 ```diagram
 voice | Você fala | "Alexa, ligue a luminária"
 cloud | Alexa ou Google | Envia o comando para este site

@@ -7,6 +7,9 @@ revision: 2
 
 This site connects Alexa and Google Home to your own Node-RED. You describe your devices here, link your Alexa or Google account, and Node-RED receives each command as a message that your flow can act on.
 
+```sources
+```
+
 ```diagram
 voice | You speak | "Alexa, turn on the lamp"
 cloud | Alexa or Google | Sends the command to this site

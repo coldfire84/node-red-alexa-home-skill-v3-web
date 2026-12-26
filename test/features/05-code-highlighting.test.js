@@ -100,8 +100,9 @@ module.exports = async (t, { app, SRC }) => {
     const css = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'css', 'site.css'), 'utf8');
     // The last rule for each label sets Funnel Sans with tabular numerals
     const last = (sel) => { const all = [...css.matchAll(new RegExp('(^|})' + sel.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}', 'gm'))]; return all[all.length - 1][2]; };
-    for (const sel of ['.bridge-item .via']) {
-      assert.match(last(sel), /font-family:var\(--f-text\)/, sel);
+    for (const sel of ['.wf-node']) {
+      assert.match(last(sel), /var\(--f-text\)/, sel);
+      assert.doesNotMatch(last(sel), /--f-mono/, sel);
     }
   });
 

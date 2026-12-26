@@ -7,6 +7,9 @@ source: 2
 
 Dette nettstedet kobler Alexa og Google Home til ditt eget Node-RED. Du beskriver enhetene dine her, kobler til Alexa- eller Google-kontoen din, og Node-RED mottar hver kommando som en melding som flyten din kan reagere på.
 
+```sources
+```
+
 ```diagram
 voice | Du sier | "Alexa, turn on the lamp"
 cloud | Alexa eller Google | Sender kommandoen til dette nettstedet

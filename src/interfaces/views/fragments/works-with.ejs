@@ -1,34 +1,42 @@
 <%
-  // How devices from Home Assistant, Zigbee2MQTT or your own firmware reach
-  // Alexa and Google Home: through Node-RED, the bridge (the landing page and
-  // the help home)
-  var bridges = [
-    { id: 'homeAssistant', url: '/help/guides/home-assistant' },
-    { id: 'zigbee2mqtt', url: '/help/guides/zigbee2mqtt' },
-    { id: 'firmware', url: '/help/guides/mqtt-tasmota' }
-  ];
+  // Where devices come from, drawn like a Node-RED flow: every part is a
+  // node, joined by wires. Home Assistant reaches Node-RED through its own
+  // nodes; Zigbee2MQTT and MQTT devices through your MQTT broker. Used on the
+  // landing page and the help home.
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
+  var src = function (id, cls, url, ic) {
+    return '<a class="wf-node wf-src wf-out ' + cls + '" href="' + url + '"><span class="wf-icon">' + icon(ic) + '</span><span class="wf-label">' + keep(t('landing.works.' + id + '.name')).replace('Zigbee2MQTT', 'Zigbee2<wbr>MQTT') + '<span class="visually-hidden">, ' + keep(t('landing.works.' + id + '.link')) + '</span></span><span class="wf-go">' + icon('arrow-right', 'ic-sm') + '</span></a>';
+  };
+  var node = function (cls, ic, label, ports) {
+    return '<div class="wf-node ' + ports + ' ' + cls + '"><span class="wf-icon">' + icon(ic) + '</span><span class="wf-label">' + label + '</span></div>';
+  };
+  var wire = function (cls, box, paths) {
+    return '<svg class="wf-wire ' + cls + '" viewBox="' + box + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + paths.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</svg>';
+  };
 %>
-<div class="bridge">
-  <div class="bridge-map">
-    <div class="bridge-col bridge-sources">
-      <h3 class="bridge-label"><%= t('landing.works.sources') %></h3>
-      <ul class="bridge-list">
-        <% bridges.forEach(function (b) { %>
-        <li><a class="bridge-item" href="<%= b.url %>"><b><%= t('landing.works.' + b.id + '.name') %></b><span class="via"><%= t('landing.works.' + b.id + '.via') %></span><span class="more"><%= t('landing.works.' + b.id + '.link') %><%- icon('arrow-right', 'ic-sm') %></span></a></li>
-        <% }) %>
-      </ul>
-    </div>
-    <span class="bridge-link" aria-hidden="true"></span>
-    <div class="bridge-col bridge-hub">
-      <p class="bridge-node"><%- icon('flow-arrow') %><b translate="no">Node-RED</b><span><%= t('landing.works.bridge') %></span></p>
-    </div>
-    <span class="bridge-link" aria-hidden="true"></span>
-    <div class="bridge-col bridge-out">
-      <p class="bridge-box"><%- icon('cloud') %><span><b><%= brand %></b></span></p>
-      <span class="bridge-link" aria-hidden="true"></span>
-      <p class="bridge-box"><%- icon('microphone') %><span><b translate="no">Alexa</b><b translate="no">Google Home</b></span></p>
-    </div>
+<figure class="wf">
+  <figcaption class="visually-hidden"><%- keep(t('landing.works.flowAlt', { brand: brand })) %></figcaption>
+  <div class="wf-grid">
+    <%- src('homeAssistant', 'wf-ha', '/help/guides/home-assistant', 'house-simple') %>
+    <%- src('zigbee2mqtt', 'wf-z2m', '/help/guides/zigbee2mqtt', 'broadcast') %>
+    <%- src('firmware', 'wf-fw', '/help/guides/mqtt-tasmota', 'code') %>
+    <%- node('wf-mqtt', 'hard-drives', keep(t('landing.works.broker')), 'wf-in wf-out') %>
+    <%- node('wf-nr', 'flow-arrow', '<span translate="no">Node-RED</span>', 'wf-in wf-out') %>
+    <%- node('wf-svc', 'cloud', keep(brand), 'wf-in wf-out') %>
+    <%- node('wf-alexa', 'microphone', '<span translate="no">Alexa</span>', 'wf-in') %>
+    <%- node('wf-google', 'microphone', '<span translate="no">Google Home</span>', 'wf-in') %>
+    <%# Wires, left to right on wide screens (rows are 50 units high) -%>
+    <%- wire('wf-h wf-h1', '0 0 100 300', ['M0 50L100 50', 'M0 150C50 150 50 200 100 200', 'M0 250C50 250 50 200 100 200']) %>
+    <%- wire('wf-h wf-h2', '0 0 100 100', ['M0 50L100 50']) %>
+    <%- wire('wf-h wf-h3', '0 0 100 300', ['M0 50C50 50 50 150 100 150', 'M0 200C50 200 50 150 100 150']) %>
+    <%- wire('wf-h wf-h4', '0 0 100 300', ['M0 150L100 150']) %>
+    <%- wire('wf-h wf-h5', '0 0 100 300', ['M0 150C50 150 50 100 100 100', 'M0 150C50 150 50 200 100 200']) %>
+    <%# Wires, top to bottom on phones (columns are 50 units wide) -%>
+    <%- wire('wf-v wf-v1', '0 0 300 100', ['M50 0L50 100', 'M150 0C150 50 200 50 200 100', 'M250 0C250 50 200 50 200 100']) %>
+    <%- wire('wf-v wf-v2', '0 0 100 100', ['M50 0L50 100']) %>
+    <%- wire('wf-v wf-v3', '0 0 300 100', ['M50 0C50 50 150 50 150 100', 'M200 0C200 50 150 50 150 100']) %>
+    <%- wire('wf-v wf-v4', '0 0 300 100', ['M150 0L150 100']) %>
+    <%- wire('wf-v wf-v5', '0 0 300 100', ['M150 0C150 50 75 50 75 100', 'M150 0C150 50 225 50 225 100']) %>
   </div>
-  <p class="bridge-note"><%- icon('info') %><span><%- keep(t('landing.works.note')) %></span></p>
-</div>
+</figure>
+<p class="bridge-note"><%- icon('info') %><span><%- keep(t('landing.works.note')) %></span></p>

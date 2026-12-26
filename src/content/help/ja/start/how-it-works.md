@@ -7,6 +7,9 @@ source: 2
 
 このサイトは、Alexa と Google Home をあなた自身の Node-RED につなぎます。ここでデバイスの内容を登録し、Alexa または Google のアカウントをリンクすると、Node-RED は各コマンドをメッセージとして受け取り、フローでそれに応じた処理ができます。
 
+```sources
+```
+
 ```diagram
 voice | あなたが話す | 「Alexa、ランプをつけて」
 cloud | Alexa または Google | コマンドをこのサイトに送ります

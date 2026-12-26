@@ -141,12 +141,13 @@ function parts(article, user, device, flows) {
     );
   }
   const out = [];
-  const re = /<div class="help-flow" data-flow="([a-z0-9-]+)"><\/div>/g;
+  const re = /<div class="help-flow" data-flow="([a-z0-9-]+)"><\/div>|<div class="help-sources"><\/div>/g;
   let last = 0;
   let m;
   while ((m = re.exec(html))) {
     out.push({ html: html.slice(last, m.index) });
-    if (flows[m[1]]) out.push({ flow: flows[m[1]] });
+    if (!m[1]) out.push({ sources: true });
+    else if (flows[m[1]]) out.push({ flow: flows[m[1]] });
     last = re.lastIndex;
   }
   out.push({ html: html.slice(last) });

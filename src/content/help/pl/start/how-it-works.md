@@ -7,6 +7,9 @@ source: 2
 
 Ta strona łączy Alexę i Google Home z Twoim własnym Node-RED. Opisujesz tutaj swoje urządzenia, łączysz konto Alexa lub Google, a Node-RED odbiera każde polecenie jako wiadomość, na którą może zareagować Twój przepływ.
 
+```sources
+```
+
 ```diagram
 voice | Mówisz | „Alexa, włącz lampę”
 cloud | Alexa lub Google | Wysyła polecenie do tej strony

@@ -18,7 +18,9 @@
 //   class names only. A few fenced blocks have meanings
 //   of their own: note, tip, warning and check (callouts), diagram, say
 //   (phrases to say), and flow <id> (a Node-RED flow from flows/<id>.json,
-//   drawn and offered for copying when the page is shown).
+//   drawn and offered for copying when the page is shown). An empty sources
+//   block stands for the picture of where devices come from, the same
+//   partial as on the landing page.
 // - [[username]] and [[device]] mark where a signed-in person's own
 //   username and device name go (filled in per request, escaped); signed
 //   out, the username is left out and the device is an example name. A
@@ -184,6 +186,11 @@ function markdown() {
         .map((line) => '<li><span class="help-icon" data-icon="say"></span><span>' + md.renderInline(line, env) + '</span></li>');
       return '<ul class="help-say">' + items.join('') + '</ul>\n';
     }
+    if (kind === 'sources') {
+      // Where devices come from: the same flow picture as the landing page,
+      // filled in by the article view
+      return '<div class="help-sources"></div>\n';
+    }
     if (kind === 'flow') {
       if (!SLUG.test(arg || '')) throw new Error('A flow block needs a flow name: ' + token.info);
       if (env.flows) env.flows.push(arg);
@@ -217,7 +224,7 @@ const SANITIZE = {
   },
   allowedStyles: { th: { 'text-align': [/^(left|right|center)$/] }, td: { 'text-align': [/^(left|right|center)$/] } },
   allowedClasses: {
-    div: ['help-callout', 'help-callout-note', 'help-callout-tip', 'help-callout-warning', 'help-callout-check', 'help-callout-body', 'help-flow'],
+    div: ['help-callout', 'help-callout-note', 'help-callout-tip', 'help-callout-warning', 'help-callout-check', 'help-callout-body', 'help-flow', 'help-sources'],
     // help-icon, and highlight.js's token classes (hljs-string, and a
     // second class such as function_ on some)
     span: ['help-icon', /^hljs-[a-z_]+$/, /^[a-z]+_$/],
