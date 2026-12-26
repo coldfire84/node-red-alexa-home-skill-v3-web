@@ -13,6 +13,15 @@ const usageModule = require('./usage');
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
 const USAGE_DAYS = 30;
+// The health tiles compare the last HEALTH_DAYS UTC days (today included)
+// with the HEALTH_DAYS before them; the trends compare the last USAGE_DAYS
+// with the USAGE_DAYS before, so twice USAGE_DAYS of daily totals are read
+const HEALTH_DAYS = 7;
+// Outcomes that mean a command got no answer in time or an error: the
+// person heard that the device did not respond or failed. Refusals by
+// design (a value outside the limits, a PIN asked for) and a Node-RED that
+// said it is offline are not counted as problems of the service.
+const PROBLEM_OUTCOMES = ['timeout', 'late', 'nodeRedError', 'failed'];
 const MONTHS_SHOWN = 24;
 const TOP_COMMANDS = 20;
 /** Where an account was last seen (accounts.lastSeen.<source>). */
@@ -392,13 +401,69 @@ function approximatePercentile(latency, p, deadlineMs = 2000) {
 }
 const SEPARATOR = '|';
 
+/** Command totals of one day: all, acknowledged, problems, latency. */
+function dayTotals(doc) {
+  const totals = { commands: 0, acknowledged: 0, problems: 0, latency: {} };
+  for (const field of usageModule.LATENCY_FIELDS) totals.latency[field] = 0;
+  if (!doc) return totals;
+  for (const platform of usageModule.PLATFORMS) {
+    const names = read(doc, 'commands.' + platform) || {};
+    for (const byOutcome of Object.values(names)) {
+      totals.commands += sumOf(byOutcome);
+      totals.acknowledged += Number(byOutcome && byOutcome.success) || 0;
+      for (const outcome of PROBLEM_OUTCOMES) {
+        totals.problems += Number(byOutcome && byOutcome[outcome]) || 0;
+      }
+    }
+    const latency = read(doc, 'latency.' + platform) || {};
+    for (const field of usageModule.LATENCY_FIELDS) {
+      totals.latency[field] += Number(latency[field]) || 0;
+    }
+  }
+  return totals;
+}
+
+function addTotals(target, source) {
+  target.commands += source.commands;
+  target.acknowledged += source.acknowledged;
+  target.problems += source.problems;
+  for (const field of Object.keys(source.latency)) {
+    target.latency[field] += source.latency[field];
+  }
+  return target;
+}
+
+/**
+ * The health figures of a run of days: the share acknowledged, the share
+ * with no answer or an error, and the approximate p95 time to
+ * acknowledge, across both platforms. The p95 uses the web app's own 2 s
+ * limit (Google's): an Alexa command past 1.5 s is already late, which
+ * the thresholds show (admin-health.js). Shares are null with no commands.
+ */
+function healthOf(totals) {
+  const { commands, acknowledged, problems, latency } = totals;
+  return {
+    commands,
+    acknowledged,
+    problems,
+    acknowledgedShare: commands ? acknowledged / commands : null,
+    problemShare: commands ? problems / commands : null,
+    p95: approximatePercentile(latency, 95, usageModule.DEADLINE_MS.google),
+  };
+}
+
 async function usageStatsAsync(UsageDay, at) {
   const days = [];
   for (let i = USAGE_DAYS - 1; i >= 0; i--) {
     days.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
   }
+  // The USAGE_DAYS before the ones shown, for the comparisons
+  const previousDays = [];
+  for (let i = 2 * USAGE_DAYS - 1; i >= USAGE_DAYS; i--) {
+    previousDays.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
+  }
   const docs = await UsageDay.find({
-    _id: { $gte: days[0], $lte: days[days.length - 1] },
+    _id: { $gte: previousDays[0], $lte: days[days.length - 1] },
   }).lean();
   const byDay = new Map(docs.map((d) => [String(d._id), d]));
   const platforms = usageModule.PLATFORMS;
@@ -470,6 +535,27 @@ async function usageStatsAsync(UsageDay, at) {
         acknowledged: acknowledged.get(name) || 0,
       };
     });
+  // The previous period: commands per platform, for the trends
+  out.previous = { days: USAGE_DAYS, daysWithData: 0, commands: blank(platforms) };
+  for (const day of previousDays) {
+    const doc = byDay.get(day);
+    if (!doc) continue;
+    out.previous.daysWithData += 1;
+    for (const platform of platforms) {
+      out.previous.commands[platform] += sumOf(read(doc, 'commands.' + platform));
+    }
+  }
+  // Health: each day's figures (the sparklines), and the last HEALTH_DAYS
+  // against the HEALTH_DAYS before them
+  const totalsOf = (list) =>
+    list.reduce((sum, day) => addTotals(sum, dayTotals(byDay.get(day))), dayTotals(null));
+  const allDays = previousDays.concat(days);
+  out.health = {
+    windowDays: HEALTH_DAYS,
+    current: healthOf(totalsOf(allDays.slice(-HEALTH_DAYS))),
+    previous: healthOf(totalsOf(allDays.slice(-2 * HEALTH_DAYS, -HEALTH_DAYS))),
+    daily: days.map((day) => Object.assign({ day }, healthOf(dayTotals(byDay.get(day))))),
+  };
   for (const platform of platforms) {
     const deadline = usageModule.DEADLINE_MS[platform];
     out.latencyApprox[platform] = {
@@ -561,5 +647,7 @@ module.exports = Object.assign(defaultStats, {
   DEVICE_THRESHOLDS,
   ACTIVE_WINDOWS,
   CACHE_MS,
+  HEALTH_DAYS,
+  PROBLEM_OUTCOMES,
   approximatePercentile,
 });

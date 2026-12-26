@@ -13,6 +13,7 @@ const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const crypto = require('crypto');
 const adminStats = require('../services/admin-stats');
 const charts = require('../services/svg-charts');
+const adminHealth = require('../services/admin-health');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
@@ -161,6 +162,7 @@ router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
       user: req.user,
       stats,
       charts,
+      health: adminHealth,
       brand: process.env.BRAND,
       title: 'Statistics | ' + process.env.BRAND,
     });
