@@ -84,7 +84,6 @@
     "helpHeading": "Nepieciešama palīdzība?",
     "help": "Sāciet ar <a href=\"/help\">palīdzību</a>: soli pa solim pamācības, gatavas plūsmas un atbildes uz biežākajām problēmām.",
     "stuck": "Joprojām neizdodas? Uzdodiet jautājumus, ziņojiet par kļūdām un iesakiet funkcijas <a href=\"{{issues}}\">šī projekta GitHub repozitorijā</a>.",
-    "slack": "Ir arī jauns <a href=\"{{url}}\">Slack kanāls</a>, kurā varat piedalīties diskusijā!",
     "disclaimerHeading": "Atruna",
     "disclaimer": "Ne es, ne šī pakalpojuma un/vai vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
     "privacyHeading": "Privātuma politika",

@@ -84,7 +84,6 @@
     "helpHeading": "Brug for hjælp?",
     "help": "Start med <a href=\"/help\">hjælpen</a>: trin-for-trin-vejledninger, færdige flows og svar på almindelige problemer.",
     "stuck": "Sidder du stadig fast? Stil spørgsmål, meld fejl og foreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
-    "slack": "Der er også en ny <a href=\"{{url}}\">Slack-kanal</a>, hvor du kan deltage i diskussionen!",
     "disclaimerHeading": "Ansvarsfraskrivelse",
     "disclaimer": "Jeg/skaberne af og bidragyderne til denne tjeneste og/eller hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
     "privacyHeading": "Privatlivspolitik",

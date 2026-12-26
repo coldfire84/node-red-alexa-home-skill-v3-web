@@ -84,7 +84,6 @@
     "helpHeading": "Tarvitsetko apua?",
     "help": "Aloita <a href=\"/help\">ohjeista</a>: vaiheittaiset oppaat, valmiit työnkulut ja vastaukset yleisiin ongelmiin.",
     "stuck": "Etkö vieläkään pääse eteenpäin? Esitä kysymykset, virheraportit ja ominaisuustoiveet <a href=\"{{issues}}\">projektin GitHub-repositoriossa</a>.",
-    "slack": "Lisäksi on uusi <a href=\"{{url}}\">Slack-kanava</a>, jossa voit osallistua keskusteluun!",
     "disclaimerHeading": "Vastuuvapauslauseke",
     "disclaimer": "Minä tai tämän palvelun ja/tai verkkosivuston tekijät ja avustajat emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteisiin tai omaisuuteen liittyvistä vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuojakäytäntö",

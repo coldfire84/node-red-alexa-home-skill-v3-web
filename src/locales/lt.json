@@ -84,7 +84,6 @@
     "helpHeading": "Reikia pagalbos?",
     "help": "Pradėkite nuo <a href=\"/help\">pagalbos</a>: žingsnis po žingsnio vadovai, paruošti srautai ir atsakymai į dažnas problemas.",
     "stuck": "Vis dar nepavyksta? Klausimus, klaidų pranešimus ir funkcijų pasiūlymus teikite <a href=\"{{issues}}\">šio projekto GitHub saugykloje</a>.",
-    "slack": "Taip pat yra naujas <a href=\"{{url}}\">Slack kanalas</a>, kuriame galite prisijungti prie diskusijos!",
     "disclaimerHeading": "Atsakomybės apribojimas",
     "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
     "privacyHeading": "Privatumo politika",

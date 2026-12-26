@@ -84,7 +84,6 @@
     "helpHeading": "Precisa de ajuda?",
     "help": "Comece pela <a href=\"/help\">ajuda</a>: guias passo a passo, fluxos prontos e respostas para problemas comuns.",
     "stuck": "Ainda com dificuldades? Envie perguntas, bugs e pedidos de recursos no <a href=\"{{issues}}\">repositório do GitHub deste projeto</a>.",
-    "slack": "Há também um novo <a href=\"{{url}}\">canal no Slack</a> onde você pode participar da conversa!",
     "disclaimerHeading": "Aviso legal",
     "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes do seu uso, incluindo perda ou danos relacionados a equipamentos, propriedade, lesões ou vidas. Você usa este serviço por sua conta e risco.",
     "privacyHeading": "Política de Privacidade",

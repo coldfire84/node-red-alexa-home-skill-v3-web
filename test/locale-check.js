@@ -22,7 +22,7 @@ const SAME_WORDS = new Set(
   (
     'Alexa Amazon Google Home Assistant Node-RED MQTT PayPal GitHub Sponsors ' +
     'Zigbee2MQTT Zigbee Tasmota ESPHome Unsplash ' +
-    'Slack Kodi RPC Plex Yamaha Music Cast HDMI HDMI1 HDMI2 HDMI3 HDMI4 CEC ' +
+    'Kodi RPC Plex Yamaha Music Cast HDMI HDMI1 HDMI2 HDMI3 HDMI4 CEC ' +
     'AVR AV OK Hey Apache License LICENSE Version CB-Net CB-NET Brightness ' +
     'ColorSetting ContactSensor MotionSensor OnOff Scene OpenClose ' +
     'TemperatureSetting chromecast phono audio1 audio2 URL HTTP PIN 2FA Eco ' +
