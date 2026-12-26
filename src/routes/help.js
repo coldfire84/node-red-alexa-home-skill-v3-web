@@ -273,6 +273,7 @@ router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
     .map((r) => Object.assign({}, r.article, { fallback: r.fallback }));
   render(req, res, 'pages/help-article', {
     title: article.title,
+    metaDescription: article.summary,
     article,
     fallback,
     // A translation made from an older English text

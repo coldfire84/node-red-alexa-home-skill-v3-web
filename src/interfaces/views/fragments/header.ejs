@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title><%= title %></title>
+  <%# A description for search results: the article's summary, else the
+      landing page's lead. None while linking, where Google is named alone -%>
+  <% var metaText = locals.metaDescription || (locals.linking === true ? '' : t('landing.lead')); %>
+  <% if (metaText) { %><meta name="description" content="<%= metaText %>"><% } %>
   <meta name="color-scheme" content="light dark">
   <!-- Light, dark or the device's setting (System, the default), as chosen
        in the header's theme menu and kept in this browser (localStorage).
