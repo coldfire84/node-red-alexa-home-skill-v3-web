@@ -174,7 +174,7 @@ p{margin:0}
 
 .works{margin-top:40px;display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:stretch}
 .works-photo{border-radius:var(--r-photo);overflow:hidden;min-height:100%;background:#ddd}
-.works-photo img{width:100%;height:100%;object-fit:cover;object-position:24% 50%}/* the tall slot keeps the lamp and most of the chair */
+.works-photo img{width:100%;height:100%;object-fit:cover;object-position:45% 62%}/* keeps the lamp and the bedside table in view */
 .works-list{background:var(--sheet);border-radius:var(--r-photo);padding:12px 32px 28px}
 .type-row{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .type-row:last-of-type{border-bottom:0}
@@ -231,7 +231,7 @@ p{margin:0}
 .popular a{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:var(--r-chip);background:var(--well);color:var(--ink);text-decoration:none;font-size:14px}
 .popular a:hover{background:var(--line)}
 .help-photo{border-radius:var(--r-photo);overflow:hidden;height:380px;background:#ddd}
-.help-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.help-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .setup{margin-top:20px;background:var(--sheet);border-radius:var(--r-card);padding:16px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .setup h2{font:600 15px/1 var(--f-text);margin-right:8px}
 .setup a.chip{text-decoration:none}

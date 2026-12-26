@@ -130,7 +130,7 @@
         <p><%- keep(t('landing.types.text')) %></p>
       </div>
       <div class="works">
-        <div class="works-photo"><%- photo('floor-lamp', [640, 1200], '(max-width:900px) 100vw, 420px', t('landing.photos.floorLamp')) %></div>
+        <div class="works-photo"><%- photo('bedside-lamp', [640, 1200], '(max-width:900px) 100vw, 420px', t('landing.photos.bedsideLamp')) %></div>
         <div class="works-list">
           <% types.forEach(function (ty) { %>
           <div class="type-row"><span class="ico"><%- icon(ty[0]) %></span><div><b><%= t('landing.types.' + ty[1] + '.name') %></b><small><%= t('landing.types.' + ty[1] + '.text') %></small></div><% if (ty[2]) { %><span class="who"><%= t('devices.alexaOnly') %></span><% } %></div>

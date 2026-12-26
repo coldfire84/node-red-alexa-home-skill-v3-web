@@ -68,13 +68,13 @@
       "downloaded": "2026-12-24"
     },
     {
-      "file": "src/interfaces/static/images/photos/floor-lamp-*",
-      "key": "floor-lamp",
+      "file": "src/interfaces/static/images/photos/bedside-lamp-*",
+      "key": "bedside-lamp",
       "use": "Home page and help",
-      "description": "A living room with a red chair and a white table",
-      "photographer": "Bilal Mansuri",
-      "profile": "https://unsplash.com/@itsbilalmn",
-      "page": "https://unsplash.com/photos/pes0_kuwsOU",
+      "description": "Table lamp on a white wooden nightstand beside a bed",
+      "photographer": "Holly Stratton",
+      "profile": "https://unsplash.com/@holly_buildalifeyoulove",
+      "page": "https://unsplash.com/photos/PhwbTwdZ3f4",
       "licence": "Unsplash License",
       "downloaded": "2026-12-26"
     },
