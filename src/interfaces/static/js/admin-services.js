@@ -13,10 +13,15 @@
   function modal() {
     return window.bootstrap.Modal.getOrCreateInstance(modalEl);
   }
-  function fill(id, title, secret, domains) {
+  // The secret field always starts empty: the page never holds a stored
+  // secret. When editing, an empty field keeps the current secret.
+  function fill(id, title, hint, domains) {
     field('servID').value = id || '';
     field('title').value = title || '';
-    field('secret').value = secret || '';
+    field('secret').value = '';
+    var help = field('secretHint');
+    help.textContent = hint || '';
+    help.classList.toggle('d-none', !hint);
     field('domains').value = domains || '';
     var error = field('serviceError');
     error.textContent = '';
@@ -35,6 +40,15 @@
       body: body ? JSON.stringify(body) : undefined,
     });
   }
+  function secretHint(button) {
+    if (button.getAttribute('data-secret-set') !== 'yes') {
+      return 'No secret is set. Leave empty to keep it that way.';
+    }
+    var end = button.getAttribute('data-secret-end');
+    return end
+      ? 'Leave empty to keep the current secret (ending ' + end + ').'
+      : 'Leave empty to keep the current secret.';
+  }
   root.addEventListener('click', function (e) {
     var add = e.target.closest('[data-service-add]');
     var edit = e.target.closest('[data-service-edit]');
@@ -46,7 +60,7 @@
       fill(
         edit.getAttribute('data-service-edit'),
         edit.getAttribute('data-title'),
-        edit.getAttribute('data-secret'),
+        secretHint(edit),
         edit.getAttribute('data-domains')
       );
       modal().show();
@@ -65,6 +79,9 @@
       oauth_secret: field('secret').value,
       domains: field('domains').value.split(','),
     };
+    // Editing: leave the secret out when the field is empty, so the server
+    // keeps the stored one
+    if (id !== '' && service.oauth_secret.trim() === '') delete service.oauth_secret;
     var request = id === ''
       ? send('/admin/services', 'PUT', service)
       : send('/admin/service/' + encodeURIComponent(id), 'POST', service);

@@ -445,7 +445,14 @@ router.post(
           _id: req.params.id,
         });
         data.title = service.title;
-        data.oauth_secret = service.oauth_secret;
+        // The page never holds the stored secret: an empty or missing
+        // secret keeps it, and only a new value replaces it
+        if (
+          typeof service.oauth_secret === 'string' &&
+          service.oauth_secret.trim() !== ''
+        ) {
+          data.oauth_secret = service.oauth_secret;
+        }
         data.domains = service.domains;
         data.save();
         res.status(201).send(data);

@@ -1,7 +1,8 @@
 <%- include('../fragments/header'); -%>
 <%
-  // The client secret is masked in the table: its last four characters only
-  var masked = function (secret) { return secret ? '•••• ' + String(secret).slice(-4) : ''; };
+  // The client secret never reaches the browser: the page shows its last
+  // four characters only, and none of it when the secret is short
+  var ending = function (secret) { return secret && String(secret).length >= 12 ? String(secret).slice(-4) : ''; };
 %>
 <div class="container main-content admin-page" id="admin-services">
   <h1>OAuth services</h1>
@@ -24,14 +25,14 @@
           <th scope="row" class="who" data-label="Title"><%= service.title %></th>
           <td class="num date" data-label="Client ID"><%= service.oauth_id %></td>
           <td data-label="Secret">
-            <% if (service.oauth_secret) { %><span class="secret-cell"><span class="chip">Set</span><code class="secret-mask" translate="no"><%= masked(service.oauth_secret) %></code></span><% } else { %><span class="chip chip-review">Not set</span><% } %>
+            <% if (service.oauth_secret) { %><span class="secret-cell"><span class="chip">Set</span><% if (ending(service.oauth_secret)) { %><code class="secret-mask" translate="no">•••• <%= ending(service.oauth_secret) %></code><% } %></span><% } else { %><span class="chip chip-review">Not set</span><% } %>
           </td>
           <td data-label="Redirect domains">
             <% var domains = (service.domains || []).filter(Boolean); %>
             <% if (domains.length) { %><ul class="caps" translate="no"><% domains.forEach(function (d) { %><li><%= d %></li><% }) %></ul><% } else { %><span class="chip chip-review">None</span><% } %>
           </td>
           <td class="row-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-service-edit="<%= service._id %>" data-title="<%= service.title %>" data-secret="<%= service.oauth_secret %>" data-domains="<%= (service.domains || []).join(',') %>">Edit</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-service-edit="<%= service._id %>" data-title="<%= service.title %>" data-secret-set="<%= service.oauth_secret ? 'yes' : 'no' %>" data-secret-end="<%= ending(service.oauth_secret) %>" data-domains="<%= (service.domains || []).join(',') %>">Edit</button>
             <button type="button" class="btn btn-danger btn-sm" data-service-delete="<%= service._id %>" data-title="<%= service.title %>">Delete</button>
           </td>
         </tr>
@@ -59,7 +60,8 @@
         </div>
         <div class="mb-3">
           <label class="form-label" for="secret">Secret</label>
-          <input class="form-control font-monospace" id="secret" type="text" autocomplete="off" spellcheck="false">
+          <input class="form-control font-monospace" id="secret" type="text" autocomplete="off" spellcheck="false" aria-describedby="secretHint">
+          <p class="form-text d-none" id="secretHint"></p>
         </div>
         <div class="mb-1">
           <label class="form-label" for="domains">Redirect domains, separated by commas</label>

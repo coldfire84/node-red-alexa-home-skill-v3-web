@@ -1,6 +1,8 @@
 'use strict';
 // The OAuth services admin page (/admin/services): the clients Alexa and
-// Google use to link accounts. The page shows each client's secret masked,
+// Google use to link accounts. The page never sends a client's secret to the
+// browser (its last four characters at most), an edit with an empty secret
+// keeps the stored one,
 // keeps no inline handlers or styles, and adds, edits and deletes through
 // the same requests as before. Synthetic clients only.
 const assert = require('assert/strict');
@@ -13,7 +15,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
   const client = await fixtures.createApplication('services-page.example.test');
 
-  await t.test('the table shows the secret masked, and the full secret only where the edit dialog reads it', async () => {
+  await t.test('the page shows the secret masked and never sends the full secret', async () => {
     const res = await admin.get('/admin/services');
     assert.equal(res.status, 200);
     assert.match(res.text, /<h1>OAuth services<\/h1>/);
@@ -21,10 +23,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const secret = client.oauth_secret;
     assert.ok(secret.length > 8);
     assert.ok(res.text.includes('•••• ' + secret.slice(-4)), 'masked: last four characters');
-    // Before, the page printed the secret in the table and in an inline
-    // script; now only the Edit button carries it, for the edit dialog
-    assert.equal(res.text.split(secret).length - 1, 1, 'the full secret appears once');
-    assert.match(res.text, new RegExp('data-secret="' + secret + '"'));
+    assert.ok(!res.text.includes(secret), 'the full secret is nowhere in the page');
+    assert.ok(!res.text.includes(secret.slice(0, -4)), 'nor any part of it beyond the last four characters');
+    assert.match(res.text, new RegExp('data-secret-set="yes" data-secret-end="' + secret.slice(-4) + '"'));
+    assert.match(res.text, /<input class="form-control font-monospace" id="secret" type="text"[^>]*>/);
+    assert.doesNotMatch(res.text, /id="secret"[^>]*value=/);
     assert.match(res.text, /<ul class="caps" translate="no"><li>services-page\.example\.test<\/li><\/ul>/);
     assert.match(res.text, /<span class="chip">Set<\/span>/);
   });
@@ -41,24 +44,55 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
-  await t.test('add, edit and delete work as before', async () => {
+  async function stored(id, check) {
+    let doc;
+    for (let i = 0; i < 40; i++) {
+      doc = await oauthModels.Application.findById(id);
+      if (check(doc)) break;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return doc;
+  }
+
+  await t.test('add, edit and delete; an empty secret on edit keeps the stored one, a new one replaces it', async () => {
     const added = await admin.put('/admin/services').set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client', oauth_secret: 'page-test-secret-0001', domains: ['a.example.test'] });
     assert.equal(added.status, 201);
     const id = added.body._id;
-    const edited = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 2', oauth_secret: 'page-test-secret-0002', domains: ['a.example.test', 'b.example.test'] });
-    assert.equal(edited.status, 201);
-    let stored;
-    for (let i = 0; i < 20; i++) {
-      stored = await oauthModels.Application.findById(id);
-      if (stored.title === 'Page Test Client 2') break;
-      await new Promise((r) => setTimeout(r, 25));
-    }
-    assert.equal(stored.title, 'Page Test Client 2');
-    assert.deepEqual([...stored.domains], ['a.example.test', 'b.example.test']);
+    assert.equal((await oauthModels.Application.findById(id)).oauth_secret, 'page-test-secret-0001');
+
+    // Empty secret: keeps the stored one, other fields change
+    let res = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 2', oauth_secret: '', domains: ['a.example.test', 'b.example.test'] });
+    assert.equal(res.status, 201);
+    let doc = await stored(id, (d) => d.title === 'Page Test Client 2');
+    assert.equal(doc.title, 'Page Test Client 2');
+    assert.deepEqual([...doc.domains], ['a.example.test', 'b.example.test']);
+    assert.equal(doc.oauth_secret, 'page-test-secret-0001');
+
+    // Missing secret (what the page sends for an empty field): also kept
+    res = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 3', domains: ['a.example.test'] });
+    assert.equal(res.status, 201);
+    doc = await stored(id, (d) => d.title === 'Page Test Client 3');
+    assert.equal(doc.oauth_secret, 'page-test-secret-0001');
+
+    // A new secret replaces it
+    res = await admin.post('/admin/service/' + id).set('Origin', SITE_ORIGIN).send({ title: 'Page Test Client 3', oauth_secret: 'page-test-secret-0002', domains: ['a.example.test'] });
+    assert.equal(res.status, 201);
+    doc = await stored(id, (d) => d.oauth_secret === 'page-test-secret-0002');
+    assert.equal(doc.oauth_secret, 'page-test-secret-0002');
+
     const page = await admin.get('/admin/services');
     assert.ok(page.text.includes('•••• 0002'));
+    assert.ok(!page.text.includes('page-test-secret-0002'));
     assert.equal((await admin.delete('/admin/service/' + id).set('Origin', SITE_ORIGIN)).status, 200);
     assert.equal(await oauthModels.Application.findById(id), null);
+  });
+
+  await t.test('the edit script leaves out an empty secret and starts the field empty', async () => {
+    const js = (await admin.get('/static/js/admin-services.js')).text;
+    assert.match(js, /field\('secret'\)\.value = '';/);
+    assert.match(js, /delete service\.oauth_secret/);
+    assert.match(js, /Leave empty to keep the current secret \(ending ' \+ end \+ '\)\./);
+    assert.doesNotMatch(js, /data-secret['"]/);
   });
 
   await t.test('other users cannot open it', async () => {
