@@ -1,6 +1,6 @@
 ---
 title: "Needs review": what it means and how to fix it
-summary: Devices saved before the current checks may need a change. Here is each issue and its fix.
+summary: Devices saved before the current checks may need a change. This page lists each issue and its fix.
 order: 3
 revision: 1
 contexts: needs-review-chip

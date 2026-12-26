@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Sprache",
-    "choose": "Sprache auswählen",
-    "apply": "Ändern"
+    "choose": "Sprache auswählen"
   },
   "footer": {
     "legal": "Rechtliches",
@@ -83,7 +82,7 @@
     "origins": "Wie dieser Dienst entstanden ist, können Sie <a href=\"{{url}}\">hier</a> nachlesen",
     "helpHeading": "Brauchen Sie Hilfe?",
     "help": "Beginnen Sie mit der <a href=\"/help\">Hilfe</a>: Schritt-für-Schritt-Anleitungen, fertige Flows und Antworten auf häufige Probleme.",
-    "stuck": "Kommen Sie trotzdem nicht weiter? Stellen Sie Fragen, melden Sie Fehler und wünschen Sie sich Funktionen im <a href=\"{{issues}}\">GitHub-Repository dieses Projekts</a>.",
+    "stuck": "Fragen, Fehler und Wünsche können Sie im <a href=\"{{issues}}\">GitHub-Repository des Projekts</a> melden.",
     "disclaimerHeading": "Haftungsausschluss",
     "disclaimer": "Ich bzw. die Ersteller und Mitwirkenden dieses Dienstes und/oder dieser Website sind nicht verantwortlich für Probleme, die sich aus der Nutzung dieses Dienstes ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Verletzung oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
     "privacyHeading": "Datenschutzerklärung",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Mein Konto",
-    "intro": "Mit diesem Formular können Sie Ihre E-Mail-Adresse und Ihr Wohnsitzland ändern. Von hier aus gelangen Sie auch zum Formular zum Zurücksetzen des Passworts.",
-    "username": "Benutzername:",
+    "intro": "Ihre E-Mail-Adresse und Ihr Land, Ihr Passwort und die Verbindungen zu Alexa und Google Home.",
+    "username": "Benutzername",
     "usernameTitle": "Ihr Benutzername kann nicht geändert werden.",
-    "email": "E-Mail:",
-    "country": "Land:",
+    "email": "E-Mail",
+    "country": "Land",
     "cancel": "Abbrechen",
     "save": "Änderungen speichern",
-    "passwordIntro": "Um Ihr Passwort zu ändern, klicken Sie auf die Schaltfläche unten.",
+    "passwordIntro": "Das neue Passwort wählen Sie auf der nächsten Seite.",
     "changePassword": "Passwort ändern",
-    "tokensIntro": "Setzen Sie Ihre OAuth-Tokens für Google und Amazon mit der Schaltfläche unten zurück (Sie müssen Ihr Konto bzw. Ihre Konten danach erneut verknüpfen, um diesen Dienst wieder zu nutzen!).",
-    "deleteTokens": "Tokens löschen",
-    "deleteIntro": "Sie möchten Ihr Konto entfernen? Klicken Sie auf die Schaltfläche unten, um Ihr Konto und alle zugehörigen Daten zu löschen.",
+    "tokensIntro": "Wenn Sie die Verbindungen entfernen, können Alexa und Google Home Ihr Konto nicht mehr nutzen. Ihre Geräte bleiben hier. Für die Sprachsteuerung verbinden Sie Alexa oder Google Home danach neu.",
+    "deleteTokens": "Verbindungen entfernen",
+    "deleteIntro": "Damit werden Ihr Konto und Ihre Geräte gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteAccount": "Konto löschen",
-    "tokensHelp": "Was das bewirkt"
+    "tokensHelp": "Was das bewirkt",
+    "detailsHeading": "Ihre Angaben",
+    "passwordHeading": "Passwort",
+    "tokensHeading": "Alexa und Google Home",
+    "deleteHeading": "Konto löschen"
   },
   "devices": {
     "warning": "Achtung!",
@@ -708,7 +711,7 @@
       "waysLabel": "Einstiege",
       "firstTime": {
         "title": "Zum ersten Mal einrichten",
-        "text": "Kurze Schritte vom Konto bis zum ersten Sprachbefehl. Zum Ausprobieren brauchen Sie keine smarten Geräte."
+        "text": "Richten Sie Ihr Konto ein und probieren Sie einen Sprachbefehl aus. Dafür brauchen Sie keine smarten Geräte."
       },
       "devices": {
         "title": "Geräte hinzufügen oder ändern",
@@ -716,7 +719,7 @@
       },
       "problem": {
         "title": "Ein Problem lösen",
-        "text": "Beginnen Sie mit dem, was Sie sehen. Jede Seite führt Sie der Reihe nach durch die Prüfungen."
+        "text": "Suchen Sie, was nicht funktioniert, und gehen Sie die Prüfungen auf der Seite der Reihe nach durch."
       },
       "allTopics": "Alle Themen",
       "languages": "„Erste Schritte“ gibt es in allen {{number}} Sprachen der Website. Andere Artikel sind vorerst auf Englisch und weisen oben darauf hin.",
@@ -727,8 +730,8 @@
         "reportState": "Status melden",
         "thermostat": "Thermostat"
       },
-      "pathText": "Vom neuen Konto bis zum ersten Sprachbefehl. In allen {{number}} Sprachen der Website.",
-      "stuck": "Kommen Sie trotzdem nicht weiter? <a href=\"{{url}}\">So bitten Sie um Hilfe</a>"
+      "pathText": "Konto anlegen, ein Gerät hinzufügen, dann Node-RED und Alexa oder Google Home verbinden.",
+      "stuck": "Wenn Sie nicht weiterkommen, lesen Sie <a href=\"{{url}}\">Um Hilfe bitten</a>."
     },
     "setup": {
       "heading": "Ihre Einrichtung",
@@ -747,7 +750,7 @@
     "sections": {
       "start": {
         "title": "Erste Schritte",
-        "summary": "Vom neuen Konto bis zum ersten Sprachbefehl, Schritt für Schritt."
+        "summary": "Konto anlegen, ein Gerät hinzufügen und den ersten Sprachbefehl ausprobieren."
       },
       "devices": {
         "title": "Geräte",
@@ -763,7 +766,7 @@
       },
       "troubleshoot": {
         "title": "Fehlerbehebung",
-        "summary": "Beginnen Sie mit dem, was Sie sehen, und gehen Sie die Prüfungen der Reihe nach durch."
+        "summary": "Prüfungen zum Durchgehen, sortiert nach dem, was nicht funktioniert."
       },
       "reference": {
         "title": "Referenz",
@@ -775,7 +778,7 @@
       },
       "guides": {
         "title": "Weitere Anleitungen",
-        "summary": "Über den Hauptweg hinaus: MQTT-Geräte, Zigbee2MQTT, Home Assistant und der Umzug von einem anderen Dienst."
+        "summary": "MQTT-Geräte, Zigbee2MQTT, Home Assistant und der Umzug von einem anderen Dienst."
       }
     },
     "nav": {
@@ -856,7 +859,9 @@
       "text": "Node-RED spricht mit den Systemen in Ihrem Heimnetz. Die Nodes für diesen Dienst laufen in Node-RED und tauschen Befehle und Status zwischen Ihren Flows und Alexa und Google Home aus. Wählen Sie Ihr System, um die passende Anleitung zu öffnen.",
       "sources": "Ihre Geräte",
       "bridge": "Ihre Flows mit den Nodes für diesen Dienst",
-      "note": "Ihre Geräte und Ihre Firmware verbinden sich nie selbst mit diesem Dienst. Das tun nur die Node-RED-Nodes, angemeldet mit Ihrem Konto.",
+      "broker": "Ihr MQTT-Broker",
+      "flowAlt": "Home Assistant ist über die Home-Assistant-Nodes mit Node-RED verbunden. Zigbee2MQTT und MQTT-Geräte verbinden sich mit Ihrem MQTT-Broker, und Node-RED verbindet sich mit demselben Broker. Node-RED verbindet sich mit {{brand}}, das Befehle und Status mit Alexa und Google Home austauscht.",
+      "note": "Nur die Node-RED-Nodes verbinden sich mit diesem Dienst, angemeldet mit Ihrem Konto. Ihre Geräte bleiben in Ihrem Heimnetz.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED-Add-on · Home-Assistant-Nodes",
@@ -882,6 +887,8 @@
       "step2Text": "Aktivieren Sie den Skill in der Alexa App oder verknüpfen Sie den Dienst in der Google Home App. Ihre Geräte erscheinen dort innerhalb von Sekunden.",
       "step3Title": "Die Nodes in Node-RED hinzufügen",
       "step3Text": "Installieren Sie die Nodes über die Palette von Node-RED und verbinden Sie den Node jedes Geräts mit dem Flow, der es steuert.",
+      "step4Title": "Mit Alexa oder Google Home sprechen",
+      "step4Text": "Sagen Sie „{{phrase}}“. Der Node des Geräts sendet die Nachricht unten an Ihren Flow.",
       "outbound": "Der Node baut die Verbindung zu diesem Dienst von sich aus auf. In Ihrem Heimnetz wird also nichts zum Internet hin geöffnet.",
       "say": "Alexa, stelle das {{name}} auf 80 %",
       "google": "Hey Google, stelle das {{name}} auf 80 %",
@@ -893,19 +900,7 @@
       "heading": "Anpassbare Geräte",
       "text": "Jedes Gerät hat einen Typ und die Funktionen, die Sie dafür auswählen. Alexa und Google Home bieten dann die passenden Sprachbefehle an.",
       "examples": "Beispielgeräte",
-      "list": "Gerätetypen",
-      "limits": "Jeder Typ funktioniert mit Alexa und Google, sofern nicht anders angegeben. Mit Alexa bis zu 300 Geräte pro Konto.",
-      "more": "Gerätetypen und Grenzen",
-      "lights": "Lampen und Dimmer",
-      "colour": "Farbige und weiße Lampen",
-      "plugs": "Steckdosen und Schalter",
-      "thermostats": "Thermostate",
-      "blinds": "Jalousien und Rollos",
-      "fans": "Ventilatoren",
-      "locks": "Schlösser",
-      "scenes": "Szenen",
-      "media": "Fernseher und Lautsprecher",
-      "sensors": "Temperatur-, Bewegungs- und Kontaktsensoren"
+      "more": "Gerätetypen und Grenzen"
     },
     "close": {
       "heading": "Loslegen",
@@ -920,7 +915,7 @@
     "heading": "Prüfen Sie Ihr E-Mail-Postfach",
     "sentTo": "Wir haben einen Link zur Bestätigung Ihres Kontos gesendet an:",
     "openLink": "Öffnen Sie die E-Mail und wählen Sie den Link, um Ihr Konto zu bestätigen. Der Link ist 12 Stunden lang gültig.",
-    "checkSpam": "Nach ein paar Minuten noch nichts da? Sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie die E-Mail erneut.",
+    "checkSpam": "Wenn die E-Mail nach ein paar Minuten nicht angekommen ist, sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie sie erneut.",
     "resend": "E-Mail erneut senden",
     "signIn": "Anmelden"
   },

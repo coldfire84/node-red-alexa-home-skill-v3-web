@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Lingua",
-    "choose": "Scegli una lingua",
-    "apply": "Cambia"
+    "choose": "Scegli una lingua"
   },
   "footer": {
     "legal": "Note legali",
@@ -83,7 +82,7 @@
     "origins": "Puoi leggere le origini di questo servizio <a href=\"{{url}}\">qui</a>",
     "helpHeading": "Serve aiuto?",
     "help": "Inizia dalla <a href=\"/help\">guida</a>: istruzioni passo passo, flow già pronti e risposte ai problemi più comuni.",
-    "stuck": "Ancora bloccato? Fai domande, segnala bug e proponi nuove funzioni nel <a href=\"{{issues}}\">repository GitHub di questo progetto</a>.",
+    "stuck": "Domande, bug e richieste di funzioni vanno nel <a href=\"{{issues}}\">repository GitHub del progetto</a>.",
     "disclaimerHeading": "Esclusione di responsabilità",
     "disclaimer": "Io/i creatori e collaboratori di questo servizio e/o sito web non siamo responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi la perdita o i danni relativi ad apparecchiature o beni, lesioni o perdita della vita. Utilizzi questo servizio a tuo rischio.",
     "privacyHeading": "Informativa sulla privacy",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Il mio account",
-    "intro": "Usa questo modulo per aggiornare il tuo indirizzo email e il paese di residenza; da qui puoi anche raggiungere il modulo per reimpostare la password.",
-    "username": "Nome utente:",
+    "intro": "Il tuo indirizzo email e il tuo paese, la password e i collegamenti con Alexa e Google Home.",
+    "username": "Nome utente",
     "usernameTitle": "Il nome utente non può essere modificato.",
-    "email": "Email:",
-    "country": "Paese:",
+    "email": "Email",
+    "country": "Paese",
     "cancel": "Annulla",
     "save": "Salva modifiche",
-    "passwordIntro": "Per cambiare la password, fai clic sul pulsante qui sotto.",
+    "passwordIntro": "Scegli la nuova password nella pagina successiva.",
     "changePassword": "Cambia password",
-    "tokensIntro": "Reimposta i tuoi token OAuth di Google e Amazon con il pulsante qui sotto (dovrai ricollegare i tuoi account per usare di nuovo questo servizio!).",
-    "deleteTokens": "Elimina token",
-    "deleteIntro": "Hai deciso di rimuovere il tuo account? Fai clic sul pulsante qui sotto per eliminare l'account e tutti i dati associati.",
+    "tokensIntro": "Rimuovendo i collegamenti, Alexa e Google Home non usano più il tuo account. I tuoi dispositivi restano qui. Per usare di nuovo la voce, collega di nuovo Alexa o Google Home.",
+    "deleteTokens": "Rimuovi i collegamenti",
+    "deleteIntro": "Elimina il tuo account e i tuoi dispositivi. Non si può annullare.",
     "deleteAccount": "Elimina account",
-    "tokensHelp": "A cosa serve"
+    "tokensHelp": "A cosa serve",
+    "detailsHeading": "I tuoi dati",
+    "passwordHeading": "Password",
+    "tokensHeading": "Alexa e Google Home",
+    "deleteHeading": "Elimina il tuo account"
   },
   "devices": {
     "warning": "Attenzione!",
@@ -712,7 +715,7 @@
       "waysLabel": "Da dove iniziare",
       "firstTime": {
         "title": "Prima configurazione",
-        "text": "Brevi passaggi dall'account al tuo primo comando vocale. Per provare non servono dispositivi smart."
+        "text": "Configura il tuo account e prova un comando vocale. Puoi farlo senza dispositivi smart."
       },
       "devices": {
         "title": "Aggiungi o modifica dispositivi",
@@ -720,7 +723,7 @@
       },
       "problem": {
         "title": "Risolvi un problema",
-        "text": "Parti da ciò che vedi. Ogni pagina ti guida nei controlli, uno dopo l'altro."
+        "text": "Trova cosa non funziona, poi segui in ordine i controlli della sua pagina."
       },
       "allTopics": "Tutti gli argomenti",
       "languages": "“Per iniziare” è disponibile in tutte le {{number}} lingue del sito. Gli altri articoli per ora sono in inglese e lo indicano in alto.",
@@ -731,8 +734,8 @@
         "reportState": "segnalare lo stato",
         "thermostat": "termostato"
       },
-      "pathText": "Da un nuovo account al tuo primo comando vocale. In tutte le {{number}} lingue del sito.",
-      "stuck": "Ancora bloccato? <a href=\"{{url}}\">Chiedere aiuto</a>"
+      "pathText": "Crea un account, aggiungi un dispositivo, poi collega Node-RED e Alexa o Google Home.",
+      "stuck": "Se non riesci ad andare avanti, leggi <a href=\"{{url}}\">Chiedere aiuto</a>."
     },
     "setup": {
       "heading": "La tua configurazione",
@@ -753,7 +756,7 @@
     "sections": {
       "start": {
         "title": "Per iniziare",
-        "summary": "Da un nuovo account al tuo primo comando vocale, passo dopo passo."
+        "summary": "Crea un account, aggiungi un dispositivo e prova il primo comando vocale."
       },
       "devices": {
         "title": "Dispositivi",
@@ -769,7 +772,7 @@
       },
       "troubleshoot": {
         "title": "Risoluzione dei problemi",
-        "summary": "Parti da ciò che vedi e segui i controlli in ordine."
+        "summary": "Controlli da seguire, ordinati in base a cosa non funziona."
       },
       "reference": {
         "title": "Riferimento",
@@ -781,7 +784,7 @@
       },
       "guides": {
         "title": "Guide facoltative",
-        "summary": "Oltre il percorso principale: dispositivi MQTT, Zigbee2MQTT, Home Assistant e passaggio da un altro servizio."
+        "summary": "Dispositivi MQTT, Zigbee2MQTT, Home Assistant e passaggio da un altro servizio."
       }
     },
     "nav": {
@@ -865,7 +868,9 @@
       "text": "Node-RED comunica con i sistemi della tua rete di casa. I nodi di questo servizio girano in Node-RED e passano comandi e stati tra i tuoi flow e Alexa e Google Home. Scegli il tuo sistema per aprire la guida.",
       "sources": "I tuoi dispositivi",
       "bridge": "I tuoi flow, con i nodi di questo servizio",
-      "note": "I tuoi dispositivi e il loro firmware non si connettono mai direttamente a questo servizio. Lo fanno solo i nodi Node-RED, con l'accesso del tuo account.",
+      "broker": "Il tuo broker MQTT",
+      "flowAlt": "Home Assistant si collega a Node-RED tramite i nodi di Home Assistant. Zigbee2MQTT e i dispositivi MQTT si collegano al tuo broker MQTT, e Node-RED si collega allo stesso broker. Node-RED si collega a {{brand}}, che passa comandi e stati da e verso Alexa e Google Home.",
+      "note": "Solo i nodi di Node-RED si collegano a questo servizio, con il tuo account. I tuoi dispositivi restano nella rete di casa.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Add-on Node-RED · Nodi Home Assistant",
@@ -891,6 +896,8 @@
       "step2Text": "Attiva la skill nell'app Alexa, oppure collega il servizio nell'app Google Home. I tuoi dispositivi compaiono lì in pochi secondi.",
       "step3Title": "Aggiungi i nodi a Node-RED",
       "step3Text": "Installa i nodi dalla palette di Node-RED e collega il nodo di ogni dispositivo al flow che lo controlla.",
+      "step4Title": "Parla con Alexa o Google Home",
+      "step4Text": "Di' «{{phrase}}». Il nodo di quel dispositivo invia al tuo flow il messaggio qui sotto.",
       "outbound": "È il nodo a connettersi verso questo servizio, quindi nulla della tua rete di casa viene aperto a Internet.",
       "say": "Alexa, imposta {{name}} all'80%",
       "google": "Hey Google, imposta {{name}} all'80%",
@@ -902,19 +909,7 @@
       "heading": "Dispositivi personalizzabili",
       "text": "Ogni dispositivo ha un tipo e le funzioni che scegli per lui. Alexa e Google Home offrono poi i comandi vocali corrispondenti.",
       "examples": "Dispositivi di esempio",
-      "list": "Tipi di dispositivo",
-      "limits": "Ogni tipo funziona con Alexa e Google, salvo dove indicato. Fino a 300 dispositivi per account con Alexa.",
-      "more": "Tipi di dispositivo e limiti",
-      "lights": "Luci e dimmer",
-      "colour": "Luci colorate e bianche",
-      "plugs": "Prese e interruttori",
-      "thermostats": "Termostati",
-      "blinds": "Tende e tapparelle",
-      "fans": "Ventilatori",
-      "locks": "Serrature",
-      "scenes": "Scene",
-      "media": "TV e altoparlanti",
-      "sensors": "Sensori di temperatura, movimento e contatto"
+      "more": "Tipi di dispositivo e limiti"
     },
     "close": {
       "heading": "Inizia",
@@ -929,7 +924,7 @@
     "heading": "Controlla la tua email",
     "sentTo": "Abbiamo inviato un link per verificare il tuo account a:",
     "openLink": "Apri l'email e seleziona il link per verificare il tuo account. Il link è valido per 12 ore.",
-    "checkSpam": "Non è arrivata dopo qualche minuto? Controlla la cartella spam o posta indesiderata, oppure invia di nuovo l'email.",
+    "checkSpam": "Se l'email non è arrivata dopo qualche minuto, controlla la cartella spam o posta indesiderata, oppure inviala di nuovo.",
     "resend": "Invia di nuovo l'email",
     "signIn": "Accedi"
   },

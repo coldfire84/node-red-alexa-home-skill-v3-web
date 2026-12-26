@@ -1,6 +1,6 @@
 ---
 title: Tu primer flujo
-summary: Mira cómo llega una orden de voz a Node-RED. No necesitas dispositivos inteligentes.
+summary: Mira cómo llega un comando de voz a Node-RED, sin dispositivos inteligentes.
 order: 7
 step: 5
 source: 1

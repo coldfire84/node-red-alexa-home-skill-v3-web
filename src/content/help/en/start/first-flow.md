@@ -1,6 +1,6 @@
 ---
 title: Your first flow
-summary: See a voice command arrive in Node-RED. No smart devices needed.
+summary: See a voice command arrive in Node-RED, without any smart devices.
 order: 7
 device: PowerController
 step: 5

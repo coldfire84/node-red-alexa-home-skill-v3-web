@@ -1,6 +1,6 @@
 ---
 title: Twój pierwszy przepływ
-summary: Zobacz, jak polecenie głosowe dociera do Node-RED. Inteligentne urządzenia nie są potrzebne.
+summary: Zobacz, jak polecenie głosowe dociera do Node-RED, bez inteligentnych urządzeń.
 order: 7
 step: 5
 source: 1

@@ -1,6 +1,6 @@
 ---
 title: 最初のフロー
-summary: 音声コマンドが Node-RED に届くのを確認します。スマートデバイスは不要です。
+summary: スマートデバイスなしで、音声コマンドが Node-RED に届く様子を確認します。
 order: 7
 step: 5
 source: 1

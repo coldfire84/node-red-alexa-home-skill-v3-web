@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Kieli",
-    "choose": "Valitse kieli",
-    "apply": "Vaihda"
+    "choose": "Valitse kieli"
   },
   "footer": {
     "legal": "Juridiset tiedot",
@@ -83,7 +82,7 @@
     "origins": "Voit lukea palvelun taustasta <a href=\"{{url}}\">täältä</a>",
     "helpHeading": "Tarvitsetko apua?",
     "help": "Aloita <a href=\"/help\">ohjeista</a>: vaiheittaiset oppaat, valmiit työnkulut ja vastaukset yleisiin ongelmiin.",
-    "stuck": "Etkö vieläkään pääse eteenpäin? Esitä kysymykset, virheraportit ja ominaisuustoiveet <a href=\"{{issues}}\">projektin GitHub-repositoriossa</a>.",
+    "stuck": "Kysymykset, virheet ja toiveet voi lähettää <a href=\"{{issues}}\">projektin GitHub-repositorioon</a>.",
     "disclaimerHeading": "Vastuuvapauslauseke",
     "disclaimer": "Minä tai tämän palvelun ja/tai verkkosivuston tekijät ja avustajat emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteisiin tai omaisuuteen liittyvistä vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuojakäytäntö",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Oma tili",
-    "intro": "Tällä lomakkeella voit päivittää sähköpostiosoitteesi ja asuinmaasi. Täältä pääset myös salasanan nollauslomakkeeseen.",
-    "username": "Käyttäjätunnus:",
+    "intro": "Sähköpostiosoitteesi ja maasi, salasanasi sekä yhteydet Alexaan ja Google Homeen.",
+    "username": "Käyttäjätunnus",
     "usernameTitle": "Käyttäjätunnusta ei voi muuttaa.",
-    "email": "Sähköposti:",
-    "country": "Maa:",
+    "email": "Sähköposti",
+    "country": "Maa",
     "cancel": "Peruuta",
     "save": "Tallenna muutokset",
-    "passwordIntro": "Vaihda salasanasi alla olevalla painikkeella.",
+    "passwordIntro": "Valitset uuden salasanan seuraavalla sivulla.",
     "changePassword": "Vaihda salasana",
-    "tokensIntro": "Nollaa Google- ja Amazon-OAuth-tunnisteesi alla olevalla painikkeella (huomaa, että sinun on linkitettävä tilisi uudelleen, jotta voit taas käyttää palvelua!).",
-    "deleteTokens": "Poista tunnisteet",
-    "deleteIntro": "Haluatko poistaa tilisi? Poista tilisi ja kaikki siihen liittyvät tiedot alla olevalla painikkeella.",
+    "tokensIntro": "Kun poistat yhteydet, Alexa ja Google Home eivät enää käytä tiliäsi. Laitteesi jäävät tänne. Yhdistä Alexa tai Google Home uudelleen, jos haluat käyttää ääniohjausta.",
+    "deleteTokens": "Poista yhteydet",
+    "deleteIntro": "Tämä poistaa tilisi ja laitteesi. Toimintoa ei voi perua.",
     "deleteAccount": "Poista tili",
-    "tokensHelp": "Mitä tämä tekee"
+    "tokensHelp": "Mitä tämä tekee",
+    "detailsHeading": "Tietosi",
+    "passwordHeading": "Salasana",
+    "tokensHeading": "Alexa ja Google Home",
+    "deleteHeading": "Poista tili"
   },
   "devices": {
     "warning": "Varoitus!",
@@ -708,7 +711,7 @@
       "waysLabel": "Mistä aloittaa",
       "firstTime": {
         "title": "Ensimmäinen käyttöönotto",
-        "text": "Lyhyet vaiheet tilin luomisesta ensimmäiseen äänikomentoon. Kokeilemiseen ei tarvita älylaitteita."
+        "text": "Ota tili käyttöön ja kokeile äänikomentoa. Siihen ei tarvita älylaitteita."
       },
       "devices": {
         "title": "Lisää tai muuta laitteita",
@@ -716,7 +719,7 @@
       },
       "problem": {
         "title": "Korjaa ongelma",
-        "text": "Aloita siitä, mitä näet. Jokainen sivu käy tarkistukset läpi järjestyksessä."
+        "text": "Etsi, mikä ei toimi, ja käy sen sivun tarkistukset läpi järjestyksessä."
       },
       "allTopics": "Kaikki aiheet",
       "languages": "Aloitus-ohjeet ovat saatavilla sivuston kaikilla {{number}} kielellä. Muut artikkelit ovat toistaiseksi englanniksi, ja niiden alussa kerrotaan siitä.",
@@ -727,8 +730,8 @@
         "reportState": "tilan raportointi",
         "thermostat": "termostaatti"
       },
-      "pathText": "Uudesta tilistä ensimmäiseen äänikomentoon. Sivuston kaikilla {{number}} kielellä.",
-      "stuck": "Jäikö jokin vielä epäselväksi? <a href=\"{{url}}\">Näin pyydät apua</a>"
+      "pathText": "Luo tili, lisää laite ja yhdistä sitten Node-RED sekä Alexa tai Google Home.",
+      "stuck": "Jos et pääse eteenpäin, lue <a href=\"{{url}}\">Avun pyytäminen</a>."
     },
     "setup": {
       "heading": "Oma kokoonpanosi",
@@ -747,7 +750,7 @@
     "sections": {
       "start": {
         "title": "Aloitus",
-        "summary": "Uudesta tilistä ensimmäiseen äänikomentoon, vaihe vaiheelta."
+        "summary": "Luo tili, lisää laite ja kokeile ensimmäistä äänikomentoa."
       },
       "devices": {
         "title": "Laitteet",
@@ -763,7 +766,7 @@
       },
       "troubleshoot": {
         "title": "Vianmääritys",
-        "summary": "Aloita siitä, mitä näet, ja käy tarkistukset läpi järjestyksessä."
+        "summary": "Tarkistuksia läpikäytäväksi sen mukaan, mikä ei toimi."
       },
       "reference": {
         "title": "Viiteopas",
@@ -775,7 +778,7 @@
       },
       "guides": {
         "title": "Lisäoppaat",
-        "summary": "Pääpolun ulkopuolelta: MQTT-laitteet, Zigbee2MQTT, Home Assistant ja siirtyminen toisesta palvelusta."
+        "summary": "MQTT-laitteet, Zigbee2MQTT, Home Assistant ja siirtyminen toisesta palvelusta."
       }
     },
     "nav": {
@@ -856,7 +859,9 @@
       "text": "Node-RED keskustelee kotiverkkosi järjestelmien kanssa. Tämän palvelun solmut toimivat Node-REDissä ja välittävät komentoja ja tiloja työnkulkujesi sekä Alexan ja Google Homen välillä. Valitse oma ympäristösi, niin näet sen ohjeen.",
       "sources": "Laitteesi",
       "bridge": "Työnkulkusi ja tämän palvelun solmut",
-      "note": "Laitteesi ja niiden laiteohjelmisto eivät koskaan itse ota yhteyttä tähän palveluun. Vain Node-RED-solmut tekevät sen, tililläsi kirjautuneina.",
+      "broker": "MQTT-välittäjäsi",
+      "flowAlt": "Home Assistant on yhteydessä Node-REDiin Home Assistant -solmujen kautta. Zigbee2MQTT ja MQTT-laitteet ottavat yhteyden MQTT-välittäjääsi, ja Node-RED ottaa yhteyden samaan välittäjään. Node-RED on yhteydessä palveluun {{brand}}, joka välittää komennot ja tilat Alexalle ja Google Homelle ja niiltä.",
+      "note": "Vain Node-RED-solmut ottavat yhteyden tähän palveluun tililläsi. Laitteesi pysyvät kotiverkossasi.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED-lisäosa · Home Assistant -solmut",
@@ -882,6 +887,8 @@
       "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Home -sovelluksessa. Laitteesi näkyvät siellä muutamassa sekunnissa.",
       "step3Title": "Lisää solmut Node-REDiin",
       "step3Text": "Asenna solmut Node-REDin paletista ja yhdistä kunkin laitteen solmu työnkulkuun, joka ohjaa laitetta.",
+      "step4Title": "Puhu Alexalle tai Google Homelle",
+      "step4Text": "Sano ”{{phrase}}”. Laitteen solmu lähettää alla olevan viestin työnkulullesi.",
       "outbound": "Solmu muodostaa yhteyden tähän palveluun kotiverkostasi ulospäin, joten mitään kotiverkossasi ei avata internetiin.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, set {{name}} to 80%",
@@ -893,19 +900,7 @@
       "heading": "Muokattavat laitteet",
       "text": "Jokaisella laitteella on tyyppi ja ominaisuudet, jotka valitset sille. Alexa ja Google Home tarjoavat sitten niihin sopivat äänikomennot.",
       "examples": "Esimerkkilaitteet",
-      "list": "Laitetyypit",
-      "limits": "Kaikki tyypit toimivat Alexan ja Googlen kanssa, ellei toisin mainita. Alexan kanssa enintään 300 laitetta tiliä kohden.",
-      "more": "Laitetyypit ja rajoitukset",
-      "lights": "Valot ja himmentimet",
-      "colour": "Väri- ja valkoiset valot",
-      "plugs": "Pistokkeet ja kytkimet",
-      "thermostats": "Termostaatit",
-      "blinds": "Kaihtimet",
-      "fans": "Tuulettimet",
-      "locks": "Lukot",
-      "scenes": "Tilanteet",
-      "media": "Televisiot ja kaiuttimet",
-      "sensors": "Lämpötila-, liike- ja ovianturit"
+      "more": "Laitetyypit ja rajoitukset"
     },
     "close": {
       "heading": "Aloita",
@@ -920,7 +915,7 @@
     "heading": "Tarkista sähköpostisi",
     "sentTo": "Lähetimme tilisi vahvistuslinkin osoitteeseen:",
     "openLink": "Avaa sähköposti ja valitse linkki vahvistaaksesi tilisi. Linkki toimii 12 tunnin ajan.",
-    "checkSpam": "Eikö viestiä näy muutaman minuutin kuluttua? Tarkista roskapostikansio tai lähetä viesti uudelleen.",
+    "checkSpam": "Jos sähköposti ei ole tullut muutamassa minuutissa, katso roskapostikansio tai lähetä viesti uudelleen.",
     "resend": "Lähetä viesti uudelleen",
     "signIn": "Kirjaudu sisään"
   },

@@ -1,6 +1,6 @@
 ---
 title: Ditt första flöde
-summary: Se ett röstkommando komma fram i Node-RED. Inga smarta enheter behövs.
+summary: Se ett röstkommando komma fram till Node-RED, utan smarta enheter.
 order: 7
 step: 5
 source: 1

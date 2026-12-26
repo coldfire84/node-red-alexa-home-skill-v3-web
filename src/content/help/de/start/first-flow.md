@@ -1,6 +1,6 @@
 ---
 title: Ihr erster Flow
-summary: Sehen Sie, wie ein Sprachbefehl in Node-RED ankommt. Ganz ohne smarte Geräte.
+summary: Einen Sprachbefehl in Node-RED ankommen sehen, ganz ohne smarte Geräte.
 order: 7
 step: 5
 source: 1

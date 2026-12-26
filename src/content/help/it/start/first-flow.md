@@ -1,6 +1,6 @@
 ---
 title: Il tuo primo flow
-summary: Guarda un comando vocale arrivare in Node-RED. Non servono dispositivi smart.
+summary: Guarda un comando vocale arrivare in Node-RED, senza dispositivi smart.
 order: 7
 step: 5
 source: 1

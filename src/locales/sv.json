@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Språk",
-    "choose": "Välj ett språk",
-    "apply": "Byt"
+    "choose": "Välj ett språk"
   },
   "footer": {
     "legal": "Juridiskt",
@@ -83,7 +82,7 @@
     "origins": "Du kan läsa om hur tjänsten kom till <a href=\"{{url}}\">här</a>",
     "helpHeading": "Behöver du hjälp?",
     "help": "Börja med <a href=\"/help\">hjälpen</a>: steg-för-steg-guider, färdiga flöden och svar på vanliga problem.",
-    "stuck": "Kommer du fortfarande inte vidare? Ställ frågor, rapportera buggar och föreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
+    "stuck": "Ställ frågor, rapportera buggar och föreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
     "disclaimerHeading": "Ansvarsfriskrivning",
     "disclaimer": "Jag/skaparna av och bidragsgivarna till den här tjänsten och/eller webbplatsen ansvarar inte för några problem som uppstår till följd av att tjänsten används, inklusive förlust av eller skada på utrustning eller egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk.",
     "privacyHeading": "Integritetspolicy",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Mitt konto",
-    "intro": "Använd formuläret för att uppdatera din e-postadress och ditt bosättningsland. Härifrån kan du också gå vidare till formuläret för att återställa lösenordet.",
-    "username": "Användarnamn:",
+    "intro": "Din e-postadress och ditt land, ditt lösenord och kopplingarna till Alexa och Google Home.",
+    "username": "Användarnamn",
     "usernameTitle": "Användarnamnet kan inte ändras.",
-    "email": "E-post:",
-    "country": "Land:",
+    "email": "E-post",
+    "country": "Land",
     "cancel": "Avbryt",
     "save": "Spara ändringar",
-    "passwordIntro": "Klicka på knappen nedan för att byta lösenord.",
+    "passwordIntro": "Du väljer ett nytt lösenord på nästa sida.",
     "changePassword": "Byt lösenord",
-    "tokensIntro": "Återställ dina OAuth-token för Google och Amazon med knappen nedan (observera att du måste länka ditt/dina konton igen för att kunna använda tjänsten!).",
-    "deleteTokens": "Radera token",
-    "deleteIntro": "Vill du ta bort ditt konto? Klicka på knappen nedan för att radera ditt konto och alla tillhörande uppgifter.",
+    "tokensIntro": "När du tar bort kopplingarna kan Alexa och Google Home inte längre använda ditt konto. Dina enheter finns kvar här. Koppla Alexa eller Google Home igen för att använda röststyrning.",
+    "deleteTokens": "Ta bort kopplingarna",
+    "deleteIntro": "Det här raderar ditt konto och dina enheter. Det går inte att ångra.",
     "deleteAccount": "Radera konto",
-    "tokensHelp": "Vad gör det här?"
+    "tokensHelp": "Vad gör det här?",
+    "detailsHeading": "Dina uppgifter",
+    "passwordHeading": "Lösenord",
+    "tokensHeading": "Alexa och Google Home",
+    "deleteHeading": "Radera ditt konto"
   },
   "devices": {
     "warning": "Varning!",
@@ -708,7 +711,7 @@
       "waysLabel": "Vägar in",
       "firstTime": {
         "title": "Kom igång första gången",
-        "text": "Korta steg från konto till ditt första röstkommando. Du behöver inga smarta enheter för att prova."
+        "text": "Skapa ditt konto och prova ett röstkommando. Du behöver inga smarta enheter för det."
       },
       "devices": {
         "title": "Lägg till eller ändra enheter",
@@ -716,7 +719,7 @@
       },
       "problem": {
         "title": "Lös ett problem",
-        "text": "Börja med det du ser. Varje sida tar dig igenom kontrollerna i tur och ordning."
+        "text": "Leta upp det som går fel och gå sedan igenom kontrollerna på sidan i ordning."
       },
       "allTopics": "Alla ämnen",
       "languages": "Kom igång finns på alla webbplatsens {{number}} språk. Andra artiklar är på engelska tills vidare, och det står högst upp i dem.",
@@ -727,8 +730,8 @@
         "reportState": "rapportera status",
         "thermostat": "termostat"
       },
-      "pathText": "Från ett nytt konto till ditt första röstkommando. På alla webbplatsens {{number}} språk.",
-      "stuck": "Kommer du inte vidare? <a href=\"{{url}}\">Be om hjälp</a>"
+      "pathText": "Skapa ett konto, lägg till en enhet och anslut sedan Node-RED och Alexa eller Google Home.",
+      "stuck": "Om du fortfarande har problem, läs <a href=\"{{url}}\">Be om hjälp</a>."
     },
     "setup": {
       "heading": "Din konfiguration",
@@ -747,7 +750,7 @@
     "sections": {
       "start": {
         "title": "Kom igång",
-        "summary": "Från ett nytt konto till ditt första röstkommando, steg för steg."
+        "summary": "Skapa ett konto, lägg till en enhet och prova ditt första röstkommando."
       },
       "devices": {
         "title": "Enheter",
@@ -763,7 +766,7 @@
       },
       "troubleshoot": {
         "title": "Felsökning",
-        "summary": "Börja med det du ser och gå igenom kontrollerna i tur och ordning."
+        "summary": "Kontroller att gå igenom, sorterade efter vad som går fel."
       },
       "reference": {
         "title": "Referens",
@@ -775,7 +778,7 @@
       },
       "guides": {
         "title": "Valfria guider",
-        "summary": "Utöver huvudvägen: MQTT-enheter, Zigbee2MQTT, Home Assistant och att flytta från en annan tjänst."
+        "summary": "MQTT-enheter, Zigbee2MQTT, Home Assistant och flytt från en annan tjänst."
       }
     },
     "nav": {
@@ -856,7 +859,9 @@
       "text": "Node-RED pratar med systemen i ditt hemnätverk. Noderna för den här tjänsten körs i Node-RED och skickar kommandon och status mellan dina flöden och Alexa och Google Home. Välj din installation för att öppna guiden för den.",
       "sources": "Dina enheter",
       "bridge": "Dina flöden, med noderna för den här tjänsten",
-      "note": "Dina enheter och deras firmware ansluter aldrig själva till den här tjänsten. Det gör bara Node-RED-noderna, inloggade med ditt konto.",
+      "broker": "Din MQTT-broker",
+      "flowAlt": "Home Assistant ansluter till Node-RED via Home Assistant-noderna. Zigbee2MQTT och MQTT-enheter ansluter till din MQTT-broker, och Node-RED ansluter till samma broker. Node-RED ansluter till {{brand}}, som skickar kommandon och status till och från Alexa och Google Home.",
+      "note": "Bara Node-RED-noderna ansluter till tjänsten, inloggade med ditt konto. Dina enheter stannar i ditt hemnätverk.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED-tillägget · Home Assistant-noderna",
@@ -882,6 +887,8 @@
       "step2Text": "Aktivera skillen i Alexa-appen eller länka tjänsten i Google Home-appen. Dina enheter dyker upp där inom några sekunder.",
       "step3Title": "Lägg till noderna i Node-RED",
       "step3Text": "Installera noderna från paletten i Node-RED och koppla varje enhets nod till flödet som styr den.",
+      "step4Title": "Prata med Alexa eller Google Home",
+      "step4Text": "Säg ”{{phrase}}”. Noden för enheten skickar meddelandet nedan till ditt flöde.",
       "outbound": "Noden ansluter utåt till den här tjänsten, så inget i ditt hemnätverk öppnas mot internet.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, ställ in {{name}} på 80 procent",
@@ -893,19 +900,7 @@
       "heading": "Anpassningsbara enheter",
       "text": "Varje enhet har en typ och de funktioner du väljer för den. Alexa och Google Home erbjuder sedan de röstkommandon som passar.",
       "examples": "Exempelenheter",
-      "list": "Enhetstyper",
-      "limits": "Alla typer fungerar med Alexa och Google om inget annat anges. Upp till 300 enheter per konto med Alexa.",
-      "more": "Enhetstyper och begränsningar",
-      "lights": "Lampor och dimrar",
-      "colour": "Färglampor och vita lampor",
-      "plugs": "Kontakter och strömbrytare",
-      "thermostats": "Termostater",
-      "blinds": "Persienner och gardiner",
-      "fans": "Fläktar",
-      "locks": "Lås",
-      "scenes": "Scener",
-      "media": "TV-apparater och högtalare",
-      "sensors": "Temperatur-, rörelse- och kontaktsensorer"
+      "more": "Enhetstyper och begränsningar"
     },
     "close": {
       "heading": "Kom igång",
@@ -920,7 +915,7 @@
     "heading": "Kolla din e-post",
     "sentTo": "Vi har skickat en länk för att verifiera ditt konto till:",
     "openLink": "Öppna e-postmeddelandet och välj länken för att verifiera ditt konto. Länken gäller i 12 timmar.",
-    "checkSpam": "Har det inte kommit efter några minuter? Titta i mappen för skräppost, eller skicka meddelandet igen.",
+    "checkSpam": "Om mejlet inte har kommit efter några minuter, titta i skräppostmappen eller skicka det igen.",
     "resend": "Skicka e-postmeddelandet igen",
     "signIn": "Logga in"
   },

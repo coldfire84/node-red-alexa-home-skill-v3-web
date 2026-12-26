@@ -135,7 +135,11 @@
       "devices": {
         "title": "Agregar o cambiar dispositivos"
       },
-      "stuck": "¿Todavía tienes problemas? <a href=\"{{url}}\">Pedir ayuda</a>"
+      "stuck": "¿Todavía tienes problemas? <a href=\"{{url}}\">Pedir ayuda</a>",
+      "pathText": "Crea una cuenta, agrega un dispositivo y conecta Node-RED y Alexa o Google Home.",
+      "firstTime": {
+        "text": "Configura tu cuenta y prueba un comando de voz. Puedes hacerlo sin dispositivos inteligentes."
+      }
     },
     "setup": {
       "noDevices": "Agrega tu primer dispositivo"
@@ -146,6 +150,9 @@
       },
       "account": {
         "title": "Cuenta y configuración"
+      },
+      "start": {
+        "summary": "Crea una cuenta, agrega un dispositivo y prueba tu primer comando de voz."
       }
     },
     "search": {
@@ -186,10 +193,6 @@
       "outbound": "El nodo se conecta hacia afuera con este servicio, así que no se abre a internet nada de tu red doméstica.",
       "say": "Alexa, pon {{name}} al 80%",
       "google": "Hey Google, pon {{name}} al 80%"
-    },
-    "types": {
-      "plugs": "Contactos y apagadores",
-      "media": "Televisores y bocinas"
     },
     "close": {
       "text": "Crea una cuenta y agrega un dispositivo. La guía de configuración empieza con un flujo de prueba que muestra cada orden en la barra lateral de depuración de Node-RED, así que puedes probarlo antes de conectar nada real."

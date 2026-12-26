@@ -1,6 +1,6 @@
 ---
 title: Ensimmäinen työnkulkusi
-summary: Näe, miten äänikomento saapuu Node-REDiin. Älylaitteita ei tarvita.
+summary: Näe äänikomennon saapuvan Node-REDiin ilman älylaitteita.
 order: 7
 step: 5
 source: 1

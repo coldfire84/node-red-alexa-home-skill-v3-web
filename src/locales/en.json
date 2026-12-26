@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Language",
-    "choose": "Choose a language",
-    "apply": "Change"
+    "choose": "Choose a language"
   },
   "footer": {
     "legal": "Legal",
@@ -83,7 +82,7 @@
     "origins": "You can read about the origins of this service <a href=\"{{url}}\">here</a>",
     "helpHeading": "Need Help?",
     "help": "Start with the <a href=\"/help\">help</a>: step-by-step guides, ready-made flows and answers to common problems.",
-    "stuck": "Still stuck? Raise questions, bugs and feature requests in the <a href=\"{{issues}}\">GitHub repository for this project</a>.",
+    "stuck": "Raise questions, bugs and feature requests in the <a href=\"{{issues}}\">GitHub repository for this project</a>.",
     "disclaimerHeading": "Disclaimer",
     "disclaimer": "I/ the creators and contributors of this service and/ or website are not responsible for any issues arising from its use, including loss or damage relating to equipment, property, injury or life. You consume this service at your own risk.",
     "privacyHeading": "Privacy Policy",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "My Account",
-    "intro": "Use this form to update your email address and country of residence, you can also link through to the password reset form from here.",
-    "username": "Username:",
+    "intro": "Your email address and country, your password, and the links to Alexa and Google Home.",
+    "username": "Username",
     "usernameTitle": "Your username cannot be changed.",
-    "email": "Email:",
-    "country": "Country:",
+    "email": "Email",
+    "country": "Country",
     "cancel": "Cancel",
     "save": "Save Changes",
-    "passwordIntro": "To change your password click the button below.",
+    "passwordIntro": "You choose a new password on the next page.",
     "changePassword": "Change Password",
-    "tokensIntro": "Reset your Google and Amazon OAuth tokens using the button below (note you will have to re-link your account(s) to use this service again!).",
-    "deleteTokens": "Delete Tokens",
-    "deleteIntro": "Decided you want to remove your account? Click the button below to delete your account and all associated data.",
+    "tokensIntro": "Removing the links stops Alexa and Google Home using your account. Your devices stay here. To use voice control again, link Alexa or Google Home again.",
+    "deleteTokens": "Remove the links",
+    "deleteIntro": "This deletes your account and your devices. It cannot be undone.",
     "deleteAccount": "Delete Account",
-    "tokensHelp": "What this does"
+    "tokensHelp": "What this does",
+    "detailsHeading": "Your details",
+    "passwordHeading": "Password",
+    "tokensHeading": "Alexa and Google Home",
+    "deleteHeading": "Delete your account"
   },
   "devices": {
     "warning": "Warning!",
@@ -708,7 +711,7 @@
       "waysLabel": "Ways in",
       "firstTime": {
         "title": "Set up for the first time",
-        "text": "Short steps from account to your first voice command. No smart devices needed to try it."
+        "text": "Set up your account and try a voice command. You can do this without any smart devices."
       },
       "devices": {
         "title": "Add or change devices",
@@ -716,7 +719,7 @@
       },
       "problem": {
         "title": "Fix a problem",
-        "text": "Start from what you see. Each page walks you through checks in order."
+        "text": "Find what you see going wrong, then work through the checks on its page in order."
       },
       "allTopics": "All topics",
       "languages": "Get started is in all {{number}} languages of the site. Other articles are in English for now, and say so at the top.",
@@ -727,8 +730,8 @@
         "reportState": "report state",
         "thermostat": "thermostat"
       },
-      "pathText": "From a new account to your first voice command. In all {{number}} languages of the site.",
-      "stuck": "Still stuck? <a href=\"{{url}}\">Asking for help</a>"
+      "pathText": "Create an account, add a device, then connect Node-RED and Alexa or Google Home.",
+      "stuck": "If you are still stuck, read <a href=\"{{url}}\">Asking for help</a>."
     },
     "setup": {
       "heading": "Your set-up",
@@ -747,7 +750,7 @@
     "sections": {
       "start": {
         "title": "Get started",
-        "summary": "From a new account to your first voice command, step by step."
+        "summary": "Create an account, add a device and try your first voice command."
       },
       "devices": {
         "title": "Devices",
@@ -763,7 +766,7 @@
       },
       "troubleshoot": {
         "title": "Troubleshooting",
-        "summary": "Start from what you see, and work through the checks in order."
+        "summary": "Checks to work through, sorted by what you see going wrong."
       },
       "reference": {
         "title": "Reference",
@@ -775,7 +778,7 @@
       },
       "guides": {
         "title": "Optional guides",
-        "summary": "Beyond the main path: MQTT devices, Zigbee2MQTT, Home Assistant, and moving from another service."
+        "summary": "MQTT devices, Zigbee2MQTT, Home Assistant, and moving from another service."
       }
     },
     "nav": {
@@ -856,7 +859,9 @@
       "text": "Node-RED talks to the systems on your home network. The nodes for this service run in Node-RED and pass commands and state between your flows and Alexa and Google Home. Choose your setup to open its guide.",
       "sources": "Your devices",
       "bridge": "Your flows, with the nodes for this service",
-      "note": "Your devices and firmware never connect to this service themselves. Only the Node-RED nodes do, signed in with your account.",
+      "broker": "Your MQTT broker",
+      "flowAlt": "Home Assistant connects to Node-RED through the Home Assistant nodes. Zigbee2MQTT and MQTT devices connect to your MQTT broker, and Node-RED connects to the same broker. Node-RED connects to {{brand}}, which passes commands and state to and from Alexa and Google Home.",
+      "note": "Only the Node-RED nodes connect to this service, signed in with your account. Your devices stay on your home network.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED add-on · Home Assistant nodes",
@@ -882,6 +887,8 @@
       "step2Text": "Enable the skill in the Alexa app, or link the service in the Google Home app. Your devices appear there within seconds.",
       "step3Title": "Add the nodes to Node-RED",
       "step3Text": "Install the nodes from the Node-RED palette, then wire each device's node to the flow that controls it.",
+      "step4Title": "Speak to Alexa or Google Home",
+      "step4Text": "Say “{{phrase}}”. The node for that device sends the message below to your flow.",
       "outbound": "The node connects out to this service, so nothing on your home network is opened to the internet.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, set {{name}} to 80%",
@@ -893,19 +900,7 @@
       "heading": "Customisable devices",
       "text": "Each device has a type and the capabilities you choose for it. Alexa and Google Home then offer the voice commands that match.",
       "examples": "Example devices",
-      "list": "Device types",
-      "limits": "Every type works with Alexa and Google unless marked. Up to 300 devices per account with Alexa.",
-      "more": "Device types and limits",
-      "lights": "Lights and dimmers",
-      "colour": "Colour and white lights",
-      "plugs": "Plugs and switches",
-      "thermostats": "Thermostats",
-      "blinds": "Blinds",
-      "fans": "Fans",
-      "locks": "Locks",
-      "scenes": "Scenes",
-      "media": "TVs and speakers",
-      "sensors": "Temperature, motion and contact sensors"
+      "more": "Device types and limits"
     },
     "close": {
       "heading": "Get started",
@@ -920,7 +915,7 @@
     "heading": "Check your email",
     "sentTo": "We sent a link to verify your account to:",
     "openLink": "Open the email and select the link to verify your account. The link works for 12 hours.",
-    "checkSpam": "Not there after a few minutes? Check your spam or junk folder, or send the email again.",
+    "checkSpam": "If the email has not arrived after a few minutes, check your spam or junk folder, or send it again.",
     "resend": "Send the email again",
     "signIn": "Sign in"
   },

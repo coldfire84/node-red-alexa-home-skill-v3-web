@@ -1,6 +1,6 @@
 ---
 title: Jūsu pirmā plūsma
-summary: Redziet, kā balss komanda nonāk Node-RED. Viedierīces nav vajadzīgas.
+summary: Redziet, kā balss komanda nonāk Node-RED, bez viedierīcēm.
 order: 7
 step: 5
 source: 1

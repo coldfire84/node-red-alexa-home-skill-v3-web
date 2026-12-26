@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Kalba",
-    "choose": "Pasirinkite kalbą",
-    "apply": "Keisti"
+    "choose": "Pasirinkite kalbą"
   },
   "footer": {
     "legal": "Teisinė informacija",
@@ -83,7 +82,7 @@
     "origins": "Apie šios paslaugos atsiradimą galite paskaityti <a href=\"{{url}}\">čia</a>",
     "helpHeading": "Reikia pagalbos?",
     "help": "Pradėkite nuo <a href=\"/help\">pagalbos</a>: žingsnis po žingsnio vadovai, paruošti srautai ir atsakymai į dažnas problemas.",
-    "stuck": "Vis dar nepavyksta? Klausimus, klaidų pranešimus ir funkcijų pasiūlymus teikite <a href=\"{{issues}}\">šio projekto GitHub saugykloje</a>.",
+    "stuck": "Klausimus, klaidas ir pasiūlymus teikite <a href=\"{{issues}}\">projekto GitHub saugykloje</a>.",
     "disclaimerHeading": "Atsakomybės apribojimas",
     "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
     "privacyHeading": "Privatumo politika",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Mano paskyra",
-    "intro": "Naudokite šią formą, kad atnaujintumėte savo el. pašto adresą ir gyvenamąją šalį; iš čia taip pat galite pereiti į slaptažodžio keitimo formą.",
-    "username": "Naudotojo vardas:",
+    "intro": "Jūsų el. pašto adresas ir šalis, slaptažodis ir ryšiai su Alexa bei Google Home.",
+    "username": "Naudotojo vardas",
     "usernameTitle": "Naudotojo vardo pakeisti negalima.",
-    "email": "El. paštas:",
-    "country": "Šalis:",
+    "email": "El. paštas",
+    "country": "Šalis",
     "cancel": "Atšaukti",
     "save": "Išsaugoti pakeitimus",
-    "passwordIntro": "Norėdami pakeisti slaptažodį, spustelėkite toliau esantį mygtuką.",
+    "passwordIntro": "Naują slaptažodį pasirinksite kitame puslapyje.",
     "changePassword": "Keisti slaptažodį",
-    "tokensIntro": "Toliau esančiu mygtuku iš naujo nustatykite savo Google ir Amazon OAuth prieigos raktus (atminkite, kad norėdami vėl naudotis šia paslauga, turėsite iš naujo susieti savo paskyrą (-as)!).",
-    "deleteTokens": "Ištrinti prieigos raktus",
-    "deleteIntro": "Nusprendėte pašalinti paskyrą? Spustelėkite toliau esantį mygtuką, kad ištrintumėte paskyrą ir visus susijusius duomenis.",
+    "tokensIntro": "Pašalinus ryšius, Alexa ir Google Home nebegali naudoti jūsų paskyros. Jūsų įrenginiai lieka čia. Norėdami vėl valdyti balsu, iš naujo susiekite Alexa arba Google Home.",
+    "deleteTokens": "Pašalinti ryšius",
+    "deleteIntro": "Bus ištrinta jūsų paskyra ir įrenginiai. To atšaukti negalima.",
     "deleteAccount": "Ištrinti paskyrą",
-    "tokensHelp": "Ką tai daro"
+    "tokensHelp": "Ką tai daro",
+    "detailsHeading": "Jūsų duomenys",
+    "passwordHeading": "Slaptažodis",
+    "tokensHeading": "Alexa ir Google Home",
+    "deleteHeading": "Ištrinti paskyrą"
   },
   "devices": {
     "warning": "Įspėjimas!",
@@ -716,7 +719,7 @@
       "waysLabel": "Nuo ko pradėti",
       "firstTime": {
         "title": "Pirmasis nustatymas",
-        "text": "Trumpi žingsniai nuo paskyros iki pirmosios balso komandos. Išbandyti galima be išmaniųjų įrenginių."
+        "text": "Susikurkite paskyrą ir išbandykite balso komandą. Tam nereikia jokių išmaniųjų įrenginių."
       },
       "devices": {
         "title": "Pridėti arba keisti įrenginius",
@@ -724,7 +727,7 @@
       },
       "problem": {
         "title": "Išspręsti problemą",
-        "text": "Pradėkite nuo to, ką matote. Kiekviename puslapyje patikrinimai pateikti iš eilės."
+        "text": "Raskite, kas neveikia, ir eilės tvarka atlikite to puslapio patikras."
       },
       "allTopics": "Visos temos",
       "languages": "„Pirmieji žingsniai“ yra visomis {{number}} svetainės kalbomis. Kiti straipsniai kol kas yra anglų kalba, ir tai nurodyta jų viršuje.",
@@ -735,8 +738,8 @@
         "reportState": "pranešti būseną",
         "thermostat": "termostatas"
       },
-      "pathText": "Nuo naujos paskyros iki pirmosios balso komandos. Visomis {{number}} svetainės kalbomis.",
-      "stuck": "Vis dar nepavyksta? <a href=\"{{url}}\">Kaip paprašyti pagalbos</a>"
+      "pathText": "Susikurkite paskyrą, pridėkite įrenginį, tada prijunkite Node-RED ir Alexa arba Google Home.",
+      "stuck": "Jei vis tiek nepavyksta, perskaitykite <a href=\"{{url}}\">Kaip paprašyti pagalbos</a>."
     },
     "setup": {
       "heading": "Jūsų sąranka",
@@ -759,7 +762,7 @@
     "sections": {
       "start": {
         "title": "Pirmieji žingsniai",
-        "summary": "Nuo naujos paskyros iki pirmosios balso komandos, žingsnis po žingsnio."
+        "summary": "Susikurkite paskyrą, pridėkite įrenginį ir išbandykite pirmąją balso komandą."
       },
       "devices": {
         "title": "Įrenginiai",
@@ -775,7 +778,7 @@
       },
       "troubleshoot": {
         "title": "Trikčių šalinimas",
-        "summary": "Pradėkite nuo to, ką matote, ir atlikite patikrinimus iš eilės."
+        "summary": "Patikros, surikiuotos pagal tai, kas neveikia."
       },
       "reference": {
         "title": "Žinynas",
@@ -787,7 +790,7 @@
       },
       "guides": {
         "title": "Papildomi vadovai",
-        "summary": "Už pagrindinio kelio ribų: MQTT įrenginiai, Zigbee2MQTT, Home Assistant ir perėjimas iš kitos paslaugos."
+        "summary": "MQTT įrenginiai, Zigbee2MQTT, Home Assistant ir perėjimas iš kitos paslaugos."
       }
     },
     "nav": {
@@ -874,7 +877,9 @@
       "text": "Node-RED bendrauja su sistemomis jūsų namų tinkle. Šios paslaugos mazgai veikia Node-RED ir perduoda komandas bei būsenas tarp jūsų srautų ir Alexa bei Google Home. Pasirinkite savo sistemą, kad atvertumėte jos vadovą.",
       "sources": "Jūsų įrenginiai",
       "bridge": "Jūsų srautai su šios paslaugos mazgais",
-      "note": "Jūsų įrenginiai ir programinė aparatinė įranga patys niekada nesijungia prie šios paslaugos. Tai daro tik Node-RED mazgai, prisijungę jūsų paskyra.",
+      "broker": "Jūsų MQTT tarpininkas",
+      "flowAlt": "Home Assistant su Node-RED jungiasi per Home Assistant mazgus. Zigbee2MQTT ir MQTT įrenginiai jungiasi prie jūsų MQTT tarpininko, o Node-RED jungiasi prie to paties tarpininko. Node-RED jungiasi prie {{brand}}, kuri perduoda komandas ir būsenas į Alexa ir Google Home bei iš jų.",
+      "note": "Prie šios paslaugos jungiasi tik Node-RED mazgai, prisijungę jūsų paskyra. Jūsų įrenginiai lieka namų tinkle.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED priedas · Home Assistant mazgai",
@@ -900,6 +905,8 @@
       "step2Text": "Įjunkite įgūdį Alexa programėlėje arba susiekite paslaugą Google Home programėlėje. Įrenginiai ten atsiras per kelias sekundes.",
       "step3Title": "Pridėkite mazgus į Node-RED",
       "step3Text": "Įdiekite mazgus iš Node-RED paletės ir kiekvieno įrenginio mazgą sujunkite su srautu, kuris jį valdo.",
+      "step4Title": "Kalbėkite su Alexa arba Google Home",
+      "step4Text": "Pasakykite „{{phrase}}“. To įrenginio mazgas nusiunčia jūsų srautui toliau pateiktą pranešimą.",
       "outbound": "Mazgas pats jungiasi prie šios paslaugos, todėl jūsų namų tinkle niekas neatveriama internetui.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, set {{name}} to 80%",
@@ -911,19 +918,7 @@
       "heading": "Pritaikomi įrenginiai",
       "text": "Kiekvienas įrenginys turi tipą ir funkcijas, kurias jam pasirenkate. Tada Alexa ir Google Home siūlo jas atitinkančias balso komandas.",
       "examples": "Įrenginių pavyzdžiai",
-      "list": "Įrenginių tipai",
-      "limits": "Kiekvienas tipas veikia su Alexa ir Google, nebent pažymėta kitaip. Su Alexa vienoje paskyroje gali būti iki 300 įrenginių.",
-      "more": "Įrenginių tipai ir apribojimai",
-      "lights": "Šviestuvai ir reguliatoriai",
-      "colour": "Spalvoti ir balti šviestuvai",
-      "plugs": "Kištukai ir jungikliai",
-      "thermostats": "Termostatai",
-      "blinds": "Žaliuzės",
-      "fans": "Ventiliatoriai",
-      "locks": "Užraktai",
-      "scenes": "Scenos",
-      "media": "Televizoriai ir garsiakalbiai",
-      "sensors": "Temperatūros, judesio ir kontaktiniai jutikliai"
+      "more": "Įrenginių tipai ir apribojimai"
     },
     "close": {
       "heading": "Pradėkite",
@@ -938,7 +933,7 @@
     "heading": "Patikrinkite el. paštą",
     "sentTo": "Paskyros patvirtinimo nuorodą išsiuntėme adresu:",
     "openLink": "Atidarykite laišką ir pasirinkite nuorodą, kad patvirtintumėte paskyrą. Nuoroda galioja 12 valandų.",
-    "checkSpam": "Po kelių minučių laiško vis dar nėra? Patikrinkite šlamšto aplanką arba išsiųskite laišką dar kartą.",
+    "checkSpam": "Jei laiškas neatėjo per kelias minutes, patikrinkite šlamšto aplanką arba išsiųskite jį dar kartą.",
     "resend": "Išsiųsti laišką dar kartą",
     "signIn": "Prisijungti"
   },

@@ -1,6 +1,6 @@
 ---
 title: Jūsų pirmasis srautas
-summary: Pamatykite, kaip balso komanda pasiekia Node-RED. Išmaniųjų įrenginių nereikia.
+summary: Pamatykite, kaip balso komanda pasiekia Node-RED, be jokių išmaniųjų įrenginių.
 order: 7
 step: 5
 source: 1

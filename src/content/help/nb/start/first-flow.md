@@ -1,6 +1,6 @@
 ---
 title: Den første flyten din
-summary: Se en talekommando komme fram i Node-RED. Ingen smartenheter trengs.
+summary: Se en talekommando komme fram til Node-RED, uten smartenheter.
 order: 7
 step: 5
 source: 1

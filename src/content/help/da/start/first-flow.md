@@ -1,6 +1,6 @@
 ---
 title: Dit første flow
-summary: Se en stemmekommando komme frem i Node-RED. Ingen smartenheder nødvendige.
+summary: Se en stemmekommando nå frem til Node-RED, uden smartenheder.
 order: 7
 step: 5
 source: 1

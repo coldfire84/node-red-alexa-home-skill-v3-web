@@ -38,7 +38,7 @@
   },
   "about": {
     "origins": "Pode ler sobre a origem deste serviço <a href=\"{{url}}\">aqui</a>",
-    "stuck": "Ainda com dificuldades? Coloque perguntas, erros e pedidos de funcionalidades no <a href=\"{{issues}}\">repositório GitHub deste projeto</a>.",
+    "stuck": "Envie dúvidas, erros e pedidos de funcionalidades no <a href=\"{{issues}}\">repositório do projeto no GitHub</a>.",
     "disclaimer": "Eu/os criadores e colaboradores deste serviço e/ou site não somos responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos relacionados com equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
     "privacySummary": "Na prática, são armazenados dados pessoais limitados, nomeadamente o seu endereço de e-mail, nome de utilizador, país de residência e as informações que introduz para os dispositivos específicos que pretende controlar. Os endereços IP também são armazenados nos registos do proxy inverso e no Google Analytics para ajudar a resolver problemas do serviço.",
     "cookiesSummary": "Os cookies são utilizados para manter as sessões do browser e acompanhar o desempenho do serviço através das plataformas do Google Analytics. Estes dados permitem futuras melhorias/desenvolvimentos do serviço para resolver problemas de desempenho.",
@@ -95,16 +95,19 @@
   },
   "account": {
     "heading": "A minha conta",
-    "intro": "Utilize este formulário para atualizar o seu endereço de e-mail e país de residência. A partir daqui também pode aceder ao formulário de reposição da palavra-passe.",
-    "username": "Nome de utilizador:",
+    "intro": "O seu e-mail e o seu país, a sua palavra-passe e as ligações à Alexa e ao Google Home.",
+    "username": "Nome de utilizador",
     "usernameTitle": "O seu nome de utilizador não pode ser alterado.",
     "save": "Guardar alterações",
-    "passwordIntro": "Para alterar a sua palavra-passe, clique no botão abaixo.",
+    "passwordIntro": "Escolhe a nova palavra-passe na página seguinte.",
     "changePassword": "Alterar palavra-passe",
-    "tokensIntro": "Reponha os seus tokens OAuth do Google e da Amazon com o botão abaixo (nota: terá de associar novamente a(s) sua(s) conta(s) para voltar a utilizar este serviço!).",
-    "deleteTokens": "Eliminar tokens",
-    "deleteIntro": "Decidiu remover a sua conta? Clique no botão abaixo para eliminar a sua conta e todos os dados associados.",
-    "deleteAccount": "Eliminar conta"
+    "tokensIntro": "Ao remover as ligações, a Alexa e o Google Home deixam de usar a sua conta. Os seus dispositivos ficam aqui. Para voltar a usar a voz, ligue de novo a Alexa ou o Google Home.",
+    "deleteTokens": "Remover as ligações",
+    "deleteIntro": "Isto elimina a sua conta e os seus dispositivos. Não pode ser anulado.",
+    "deleteAccount": "Eliminar conta",
+    "detailsHeading": "Os seus dados",
+    "passwordHeading": "Palavra-passe",
+    "deleteHeading": "Eliminar a sua conta"
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -416,13 +419,13 @@
     "exampleDevice": "Candeeiro da Sala",
     "home": {
       "firstTime": {
-        "text": "Passos curtos, da conta ao seu primeiro comando de voz. Não são necessários dispositivos inteligentes para experimentar."
+        "text": "Configure a sua conta e experimente um comando de voz. Pode fazê-lo sem dispositivos inteligentes."
       },
       "devices": {
         "text": "Escolha o tipo certo e, a seguir, copie um fluxo pronto para ele."
       },
       "problem": {
-        "text": "Comece pelo que vê. Cada página guia-o pelas verificações, pela ordem certa."
+        "text": "Encontre o que está a correr mal e siga por ordem as verificações da página."
       },
       "languages": "Primeiros passos está disponível nos {{number}} idiomas do site. Os outros artigos estão, por agora, em inglês, e isso é indicado no topo.",
       "often": "Pesquisas frequentes:",
@@ -432,7 +435,7 @@
         "reportState": "comunicar o estado",
         "thermostat": "termóstato"
       },
-      "stuck": "Ainda com dificuldades? <a href=\"{{url}}\">Como pedir ajuda</a>"
+      "pathText": "Crie uma conta, adicione um dispositivo e depois ligue o Node-RED e a Alexa ou o Google Home."
     },
     "setup": {
       "heading": "A sua configuração",
@@ -453,7 +456,7 @@
       },
       "troubleshoot": {
         "title": "Resolução de problemas",
-        "summary": "Comece pelo que vê e siga as verificações pela ordem."
+        "summary": "Verificações a seguir, organizadas pelo que está a correr mal."
       },
       "reference": {
         "summary": "Mensagens, estado e definições do nó, para utilizadores experientes."
@@ -464,6 +467,9 @@
       },
       "guides": {
         "summary": "Para além do caminho principal: dispositivos MQTT, Zigbee2MQTT, Home Assistant e migração a partir de outro serviço."
+      },
+      "start": {
+        "summary": "Crie uma conta, adicione um dispositivo e experimente o seu primeiro comando de voz."
       }
     },
     "nav": {
@@ -514,7 +520,9 @@
       "text": "O Node-RED comunica com os sistemas da sua rede doméstica. Os nós deste serviço correm no Node-RED e passam comandos e estados entre os seus fluxos e a Alexa e o Google Home. Escolha o seu sistema para abrir o respetivo guia.",
       "sources": "Os seus dispositivos",
       "bridge": "Os seus fluxos, com os nós deste serviço",
-      "note": "Os seus dispositivos e o firmware nunca se ligam diretamente a este serviço. Só os nós do Node-RED o fazem, com sessão iniciada na sua conta.",
+      "broker": "O seu broker MQTT",
+      "flowAlt": "O Home Assistant liga-se ao Node-RED através dos nós do Home Assistant. O Zigbee2MQTT e os dispositivos MQTT ligam-se ao seu broker MQTT, e o Node-RED liga-se ao mesmo broker. O Node-RED liga-se ao {{brand}}, que passa comandos e estados de e para a Alexa e o Google Home.",
+      "note": "Só os nós do Node-RED se ligam a este serviço, com a sua conta. Os seus dispositivos ficam na rede de casa.",
       "homeAssistant": {
         "via": "Extra Node-RED · Nós do Home Assistant"
       },
@@ -529,21 +537,14 @@
       "step2Title": "Associe a Alexa ou o Google Home",
       "step2Text": "Ative a skill na aplicação Alexa ou associe o serviço na aplicação Google Home. Os seus dispositivos aparecem lá em segundos.",
       "step3Text": "Instale os nós a partir da paleta do Node-RED e ligue o nó de cada dispositivo ao fluxo que o controla.",
+      "step4Text": "Diga «{{phrase}}». O nó desse dispositivo envia a mensagem abaixo para o seu fluxo.",
       "outbound": "É o nó que estabelece a ligação a este serviço, por isso nada na sua rede doméstica fica aberto à internet.",
       "say": "Alexa, põe a {{name}} a 80%",
       "google": "Ok Google, põe a {{name}} a 80%",
       "same": "«{{phrase}}» envia a mesma mensagem."
     },
     "types": {
-      "text": "Cada dispositivo tem um tipo e as funcionalidades que escolhe para ele. A Alexa e o Google Home oferecem então os comandos de voz correspondentes.",
-      "limits": "Todos os tipos funcionam com a Alexa e o Google, salvo indicação em contrário. Até 300 dispositivos por conta com a Alexa.",
-      "lights": "Luzes e reguladores de intensidade",
-      "colour": "Luzes de cor e brancas",
-      "thermostats": "Termóstatos",
-      "blinds": "Estores",
-      "fans": "Ventoinhas",
-      "media": "Televisores e altifalantes",
-      "sensors": "Sensores de temperatura, movimento e contacto"
+      "text": "Cada dispositivo tem um tipo e as funcionalidades que escolhe para ele. A Alexa e o Google Home oferecem então os comandos de voz correspondentes."
     },
     "close": {
       "text": "Crie uma conta e adicione um dispositivo. O guia de configuração começa com um fluxo de teste que mostra cada comando na barra lateral de depuração do Node-RED, para poder experimentar antes de ligar qualquer coisa real."
@@ -557,7 +558,7 @@
     "heading": "Verifique o seu e-mail",
     "sentTo": "Enviámos uma ligação para verificar a sua conta para:",
     "openLink": "Abra o e-mail e selecione a ligação para verificar a sua conta. A ligação é válida durante 12 horas.",
-    "checkSpam": "Não chegou ao fim de alguns minutos? Verifique a pasta de spam ou de lixo, ou envie o e-mail novamente.",
+    "checkSpam": "Se o e-mail não chegou ao fim de alguns minutos, veja a pasta de spam ou de lixo, ou envie-o de novo.",
     "resend": "Enviar o e-mail novamente",
     "signIn": "Iniciar sessão"
   },

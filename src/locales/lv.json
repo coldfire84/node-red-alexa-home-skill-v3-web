@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Valoda",
-    "choose": "Izvēlieties valodu",
-    "apply": "Mainīt"
+    "choose": "Izvēlieties valodu"
   },
   "footer": {
     "legal": "Juridiskā informācija",
@@ -83,7 +82,7 @@
     "origins": "Par šī pakalpojuma izcelsmi varat izlasīt <a href=\"{{url}}\">šeit</a>",
     "helpHeading": "Nepieciešama palīdzība?",
     "help": "Sāciet ar <a href=\"/help\">palīdzību</a>: soli pa solim pamācības, gatavas plūsmas un atbildes uz biežākajām problēmām.",
-    "stuck": "Joprojām neizdodas? Uzdodiet jautājumus, ziņojiet par kļūdām un iesakiet funkcijas <a href=\"{{issues}}\">šī projekta GitHub repozitorijā</a>.",
+    "stuck": "Jautājumus, kļūdas un ieteikumus iesniedziet <a href=\"{{issues}}\">projekta GitHub repozitorijā</a>.",
     "disclaimerHeading": "Atruna",
     "disclaimer": "Ne es, ne šī pakalpojuma un/vai vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
     "privacyHeading": "Privātuma politika",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Mans konts",
-    "intro": "Izmantojiet šo veidlapu, lai atjauninātu savu e-pasta adresi un dzīvesvietas valsti; šeit varat arī pāriet uz paroles atiestatīšanas veidlapu.",
-    "username": "Lietotājvārds:",
+    "intro": "Jūsu e-pasta adrese un valsts, parole un savienojumi ar Alexa un Google Home.",
+    "username": "Lietotājvārds",
     "usernameTitle": "Lietotājvārdu nevar mainīt.",
-    "email": "E-pasts:",
-    "country": "Valsts:",
+    "email": "E-pasts",
+    "country": "Valsts",
     "cancel": "Atcelt",
     "save": "Saglabāt izmaiņas",
-    "passwordIntro": "Lai mainītu paroli, noklikšķiniet uz tālāk redzamās pogas.",
+    "passwordIntro": "Jauno paroli izvēlēsieties nākamajā lapā.",
     "changePassword": "Mainīt paroli",
-    "tokensIntro": "Atiestatiet savus Google un Amazon OAuth marķierus, izmantojot tālāk redzamo pogu (ņemiet vērā, ka pēc tam jums būs atkārtoti jāsaista savs konts(-i), lai atkal izmantotu šo pakalpojumu!).",
-    "deleteTokens": "Dzēst marķierus",
-    "deleteIntro": "Vai nolēmāt noņemt savu kontu? Noklikšķiniet uz tālāk redzamās pogas, lai dzēstu savu kontu un visus saistītos datus.",
+    "tokensIntro": "Noņemot savienojumus, Alexa un Google Home vairs nevar izmantot jūsu kontu. Jūsu ierīces paliek šeit. Lai atkal lietotu balss vadību, vēlreiz savienojiet Alexa vai Google Home.",
+    "deleteTokens": "Noņemt savienojumus",
+    "deleteIntro": "Tiks dzēsts jūsu konts un ierīces. To nevar atsaukt.",
     "deleteAccount": "Dzēst kontu",
-    "tokensHelp": "Ko tas dara"
+    "tokensHelp": "Ko tas dara",
+    "detailsHeading": "Jūsu dati",
+    "passwordHeading": "Parole",
+    "tokensHeading": "Alexa un Google Home",
+    "deleteHeading": "Dzēst kontu"
   },
   "devices": {
     "warning": "Brīdinājums!",
@@ -712,7 +715,7 @@
       "waysLabel": "Kur sākt",
       "firstTime": {
         "title": "Pirmā iestatīšana",
-        "text": "Īsi soļi no konta līdz pirmajai balss komandai. Lai izmēģinātu, viedierīces nav vajadzīgas."
+        "text": "Izveidojiet kontu un izmēģiniet balss komandu. Tam nav vajadzīgas viedierīces."
       },
       "devices": {
         "title": "Pievienot vai mainīt ierīces",
@@ -720,7 +723,7 @@
       },
       "problem": {
         "title": "Novērst problēmu",
-        "text": "Sāciet no tā, ko redzat. Katrā lapā pārbaudes ir sakārtotas secīgi."
+        "text": "Atrodiet, kas nedarbojas, un secīgi izejiet cauri tās lapas pārbaudēm."
       },
       "allTopics": "Visas tēmas",
       "languages": "Sadaļa \"Darba sākšana\" ir pieejama visās {{number}} vietnes valodās. Citi raksti pagaidām ir angļu valodā, un tas ir norādīts to sākumā.",
@@ -731,8 +734,8 @@
         "reportState": "ziņot stāvokli",
         "thermostat": "termostats"
       },
-      "pathText": "No jauna konta līdz pirmajai balss komandai. Visās {{number}} vietnes valodās.",
-      "stuck": "Joprojām neizdodas? <a href=\"{{url}}\">Kā lūgt palīdzību</a>"
+      "pathText": "Izveidojiet kontu, pievienojiet ierīci un tad savienojiet Node-RED ar Alexa vai Google Home.",
+      "stuck": "Ja joprojām neizdodas, izlasiet <a href=\"{{url}}\">Kā lūgt palīdzību</a>."
     },
     "setup": {
       "heading": "Jūsu iestatījumi",
@@ -753,7 +756,7 @@
     "sections": {
       "start": {
         "title": "Darba sākšana",
-        "summary": "No jauna konta līdz pirmajai balss komandai, soli pa solim."
+        "summary": "Izveidojiet kontu, pievienojiet ierīci un izmēģiniet pirmo balss komandu."
       },
       "devices": {
         "title": "Ierīces",
@@ -769,7 +772,7 @@
       },
       "troubleshoot": {
         "title": "Problēmu novēršana",
-        "summary": "Sāciet no tā, ko redzat, un veiciet pārbaudes secīgi."
+        "summary": "Pārbaudes, sakārtotas pēc tā, kas nedarbojas."
       },
       "reference": {
         "title": "Uzziņas",
@@ -781,7 +784,7 @@
       },
       "guides": {
         "title": "Papildu pamācības",
-        "summary": "Ārpus galvenā ceļa: MQTT ierīces, Zigbee2MQTT, Home Assistant un pāreja no cita pakalpojuma."
+        "summary": "MQTT ierīces, Zigbee2MQTT, Home Assistant un pāreja no citas paslaugas."
       }
     },
     "nav": {
@@ -865,7 +868,9 @@
       "text": "Node-RED sazinās ar sistēmām jūsu mājas tīklā. Šī pakalpojuma mezgli darbojas Node-RED un nodod komandas un stāvokļus starp jūsu plūsmām un Alexa un Google Home. Izvēlieties savu sistēmu, lai atvērtu tās ceļvedi.",
       "sources": "Jūsu ierīces",
       "bridge": "Jūsu plūsmas ar šī pakalpojuma mezgliem",
-      "note": "Jūsu ierīces un programmaparatūra nekad pašas nesavienojas ar šo pakalpojumu. To dara tikai Node-RED mezgli, kas pierakstīti ar jūsu kontu.",
+      "broker": "Jūsu MQTT brokeris",
+      "flowAlt": "Home Assistant savienojas ar Node-RED caur Home Assistant mezgliem. Zigbee2MQTT un MQTT ierīces savienojas ar jūsu MQTT brokeri, un Node-RED savienojas ar to pašu brokeri. Node-RED savienojas ar {{brand}}, kas nodod komandas un stāvokļus uz Alexa un Google Home un no tiem.",
+      "note": "Ar šo pakalpojumu savienojas tikai Node-RED mezgli, pierakstījušies ar jūsu kontu. Jūsu ierīces paliek mājas tīklā.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Node-RED papildinājums · Home Assistant mezgli",
@@ -891,6 +896,8 @@
       "step2Text": "Iespējojiet prasmi Alexa lietotnē vai sasaistiet pakalpojumu Google Home lietotnē. Jūsu ierīces tur parādās dažu sekunžu laikā.",
       "step3Title": "Pievienojiet mezglus Node-RED",
       "step3Text": "Instalējiet mezglus no Node-RED paletes un savienojiet katras ierīces mezglu ar plūsmu, kas to vada.",
+      "step4Title": "Runājiet ar Alexa vai Google Home",
+      "step4Text": "Sakiet “{{phrase}}”. Šīs ierīces mezgls nosūta jūsu plūsmai zemāk redzamo ziņojumu.",
       "outbound": "Mezgls pats savienojas ar šo pakalpojumu, tāpēc nekas jūsu mājas tīklā netiek atvērts internetam.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, set {{name}} to 80%",
@@ -902,19 +909,7 @@
       "heading": "Pielāgojamas ierīces",
       "text": "Katrai ierīcei ir veids un funkcijas, ko tai izvēlaties. Tad Alexa un Google Home piedāvā atbilstošās balss komandas.",
       "examples": "Ierīču piemēri",
-      "list": "Ierīču veidi",
-      "limits": "Katrs veids darbojas ar Alexa un Google, ja vien nav norādīts citādi. Ar Alexa vienā kontā var būt līdz 300 ierīcēm.",
-      "more": "Ierīču veidi un ierobežojumi",
-      "lights": "Gaismas un regulatori",
-      "colour": "Krāsainas un baltas gaismas",
-      "plugs": "Kontaktdakšas un slēdži",
-      "thermostats": "Termostati",
-      "blinds": "Žalūzijas",
-      "fans": "Ventilatori",
-      "locks": "Slēdzenes",
-      "scenes": "Ainas",
-      "media": "Televizori un skaļruņi",
-      "sensors": "Temperatūras, kustības un kontakta sensori"
+      "more": "Ierīču veidi un ierobežojumi"
     },
     "close": {
       "heading": "Sāciet",
@@ -929,7 +924,7 @@
     "heading": "Pārbaudiet e-pastu",
     "sentTo": "Mēs nosūtījām konta apstiprināšanas saiti uz:",
     "openLink": "Atveriet e-pastu un izvēlieties saiti, lai apstiprinātu kontu. Saite ir derīga 12 stundas.",
-    "checkSpam": "Pēc dažām minūtēm e-pasta joprojām nav? Pārbaudiet surogātpasta mapi vai nosūtiet e-pastu vēlreiz.",
+    "checkSpam": "Ja e-pasts pēc dažām minūtēm nav pienācis, pārbaudiet surogātpasta mapi vai nosūtiet to vēlreiz.",
     "resend": "Nosūtīt e-pastu vēlreiz",
     "signIn": "Pierakstīties"
   },

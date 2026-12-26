@@ -1,6 +1,6 @@
 ---
 title: Seu primeiro fluxo
-summary: Veja um comando de voz chegar ao Node-RED. Não precisa de dispositivos inteligentes.
+summary: Veja um comando de voz chegar ao Node-RED, sem dispositivos inteligentes.
 order: 7
 step: 5
 source: 1

@@ -1,6 +1,6 @@
 ---
 title: Votre premier flux
-summary: Voyez une commande vocale arriver dans Node-RED. Aucun appareil connecté nécessaire.
+summary: Voir une commande vocale arriver dans Node-RED, sans aucun appareil connecté.
 order: 7
 step: 5
 source: 1

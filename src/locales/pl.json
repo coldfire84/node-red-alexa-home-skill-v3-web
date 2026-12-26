@@ -40,8 +40,7 @@
   },
   "language": {
     "label": "Język",
-    "choose": "Wybierz język",
-    "apply": "Zmień"
+    "choose": "Wybierz język"
   },
   "footer": {
     "legal": "Informacje prawne",
@@ -83,7 +82,7 @@
     "origins": "O początkach tej usługi możesz przeczytać <a href=\"{{url}}\">tutaj</a>",
     "helpHeading": "Potrzebujesz pomocy?",
     "help": "Zacznij od <a href=\"/help\">pomocy</a>: przewodniki krok po kroku, gotowe przepływy i odpowiedzi na częste problemy.",
-    "stuck": "Nadal masz problem? Pytania, błędy i propozycje funkcji zgłaszaj w <a href=\"{{issues}}\">repozytorium GitHub tego projektu</a>.",
+    "stuck": "Pytania, błędy i propozycje zgłaszaj w <a href=\"{{issues}}\">repozytorium projektu na GitHubie</a>.",
     "disclaimerHeading": "Zastrzeżenie",
     "disclaimer": "Twórcy i współtwórcy tej usługi i/lub strony internetowej nie ponoszą odpowiedzialności za jakiekolwiek problemy wynikające z jej używania, w tym utratę lub uszkodzenie sprzętu lub mienia, a także obrażenia ciała lub utratę życia. Korzystasz z tej usługi na własne ryzyko.",
     "privacyHeading": "Polityka prywatności",
@@ -168,20 +167,24 @@
   },
   "account": {
     "heading": "Moje konto",
-    "intro": "Za pomocą tego formularza możesz zmienić adres e-mail i kraj zamieszkania, a także przejść do formularza resetowania hasła.",
-    "username": "Nazwa użytkownika:",
+    "intro": "Twój adres e-mail i kraj, hasło oraz połączenia z Alexą i Google Home.",
+    "username": "Nazwa użytkownika",
     "usernameTitle": "Nazwy użytkownika nie można zmienić.",
-    "email": "E-mail:",
-    "country": "Kraj:",
+    "email": "E-mail",
+    "country": "Kraj",
     "cancel": "Anuluj",
     "save": "Zapisz zmiany",
-    "passwordIntro": "Aby zmienić hasło, kliknij przycisk poniżej.",
+    "passwordIntro": "Nowe hasło ustawisz na następnej stronie.",
     "changePassword": "Zmień hasło",
-    "tokensIntro": "Zresetuj tokeny OAuth Google i Amazon za pomocą przycisku poniżej (pamiętaj, że aby znów korzystać z tej usługi, trzeba będzie ponownie połączyć konto/ konta!).",
-    "deleteTokens": "Usuń tokeny",
-    "deleteIntro": "Chcesz usunąć swoje konto? Kliknij przycisk poniżej, aby usunąć konto i wszystkie powiązane dane.",
+    "tokensIntro": "Po usunięciu połączeń Alexa i Google Home nie mogą już korzystać z Twojego konta. Twoje urządzenia zostają tutaj. Aby znów sterować głosem, połącz ponownie Alexę lub Google Home.",
+    "deleteTokens": "Usuń połączenia",
+    "deleteIntro": "Spowoduje to usunięcie konta i urządzeń. Tego nie da się cofnąć.",
     "deleteAccount": "Usuń konto",
-    "tokensHelp": "Co to robi"
+    "tokensHelp": "Co to robi",
+    "detailsHeading": "Twoje dane",
+    "passwordHeading": "Hasło",
+    "tokensHeading": "Alexa i Google Home",
+    "deleteHeading": "Usuń konto"
   },
   "devices": {
     "warning": "Uwaga!",
@@ -716,7 +719,7 @@
       "waysLabel": "Od czego zacząć",
       "firstTime": {
         "title": "Pierwsza konfiguracja",
-        "text": "Krótkie kroki od konta do pierwszego polecenia głosowego. Do wypróbowania nie potrzebujesz inteligentnych urządzeń."
+        "text": "Załóż konto i wypróbuj polecenie głosowe. Nie potrzebujesz do tego żadnych inteligentnych urządzeń."
       },
       "devices": {
         "title": "Dodawanie i zmiana urządzeń",
@@ -724,7 +727,7 @@
       },
       "problem": {
         "title": "Rozwiązywanie problemu",
-        "text": "Zacznij od tego, co widzisz. Każda strona prowadzi Cię przez kolejne sprawdzenia."
+        "text": "Znajdź to, co nie działa, a potem przejdź po kolei przez sprawdzenia na jego stronie."
       },
       "allTopics": "Wszystkie tematy",
       "languages": "Pierwsze kroki są dostępne we wszystkich {{number}} językach strony. Pozostałe artykuły są na razie po angielsku i jest to zaznaczone na ich początku.",
@@ -735,8 +738,8 @@
         "reportState": "raportowanie stanu",
         "thermostat": "termostat"
       },
-      "pathText": "Od nowego konta do pierwszego polecenia głosowego. We wszystkich {{number}} językach strony.",
-      "stuck": "Nadal masz problem? <a href=\"{{url}}\">Jak poprosić o pomoc</a>"
+      "pathText": "Załóż konto, dodaj urządzenie, a potem połącz Node-RED z Alexą lub Google Home.",
+      "stuck": "Jeśli nadal masz problem, przeczytaj <a href=\"{{url}}\">Jak poprosić o pomoc</a>."
     },
     "setup": {
       "heading": "Twoja konfiguracja",
@@ -759,7 +762,7 @@
     "sections": {
       "start": {
         "title": "Pierwsze kroki",
-        "summary": "Od nowego konta do pierwszego polecenia głosowego, krok po kroku."
+        "summary": "Załóż konto, dodaj urządzenie i wypróbuj pierwsze polecenie głosowe."
       },
       "devices": {
         "title": "Urządzenia",
@@ -775,7 +778,7 @@
       },
       "troubleshoot": {
         "title": "Rozwiązywanie problemów",
-        "summary": "Zacznij od tego, co widzisz, i przejdź kolejno przez sprawdzenia."
+        "summary": "Sprawdzenia do wykonania, ułożone według tego, co nie działa."
       },
       "reference": {
         "title": "Dokumentacja",
@@ -787,7 +790,7 @@
       },
       "guides": {
         "title": "Dodatkowe przewodniki",
-        "summary": "Poza główną ścieżką: urządzenia MQTT, Zigbee2MQTT, Home Assistant i przejście z innej usługi."
+        "summary": "Urządzenia MQTT, Zigbee2MQTT, Home Assistant i przejście z innej usługi."
       }
     },
     "nav": {
@@ -874,7 +877,9 @@
       "text": "Node-RED komunikuje się z systemami w Twojej sieci domowej. Węzły tej usługi działają w Node-RED i przekazują polecenia oraz stany między Twoimi przepływami a Alexą i Google Home. Wybierz swój system, aby otworzyć jego przewodnik.",
       "sources": "Twoje urządzenia",
       "bridge": "Twoje przepływy z węzłami tej usługi",
-      "note": "Twoje urządzenia i ich firmware nigdy same nie łączą się z tą usługą. Robią to tylko węzły Node-RED, zalogowane na Twoje konto.",
+      "broker": "Twój broker MQTT",
+      "flowAlt": "Home Assistant łączy się z Node-RED przez węzły Home Assistant. Zigbee2MQTT i urządzenia MQTT łączą się z Twoim brokerem MQTT, a Node-RED łączy się z tym samym brokerem. Node-RED łączy się z {{brand}}, które przekazuje polecenia i stany do i z Alexy oraz Google Home.",
+      "note": "Z tą usługą łączą się tylko węzły Node-RED, zalogowane na Twoje konto. Twoje urządzenia zostają w sieci domowej.",
       "homeAssistant": {
         "name": "Home Assistant",
         "via": "Dodatek Node-RED · Węzły Home Assistant",
@@ -900,6 +905,8 @@
       "step2Text": "Włącz skill w aplikacji Alexa albo połącz usługę w aplikacji Google Home. Twoje urządzenia pojawią się tam w ciągu kilku sekund.",
       "step3Title": "Dodaj węzły do Node-RED",
       "step3Text": "Zainstaluj węzły z palety Node-RED i połącz węzeł każdego urządzenia z przepływem, który nim steruje.",
+      "step4Title": "Mów do Alexy lub Google Home",
+      "step4Text": "Powiedz „{{phrase}}”. Węzeł tego urządzenia wysyła do Twojego przepływu wiadomość pokazaną poniżej.",
       "outbound": "To węzeł łączy się z tą usługą, więc nic w Twojej sieci domowej nie jest otwierane na internet.",
       "say": "Alexa, set {{name}} to 80%",
       "google": "Hey Google, ustaw {{name}} na 80%",
@@ -911,19 +918,7 @@
       "heading": "Konfigurowalne urządzenia",
       "text": "Każde urządzenie ma typ i funkcje, które dla niego wybierasz. Alexa i Google Home oferują wtedy pasujące polecenia głosowe.",
       "examples": "Przykładowe urządzenia",
-      "list": "Typy urządzeń",
-      "limits": "Każdy typ działa z Alexą i Google, chyba że zaznaczono inaczej. Do 300 urządzeń na konto w przypadku Alexy.",
-      "more": "Typy urządzeń i ograniczenia",
-      "lights": "Światła i ściemniacze",
-      "colour": "Światła kolorowe i białe",
-      "plugs": "Wtyczki i przełączniki",
-      "thermostats": "Termostaty",
-      "blinds": "Rolety",
-      "fans": "Wentylatory",
-      "locks": "Zamki",
-      "scenes": "Sceny",
-      "media": "Telewizory i głośniki",
-      "sensors": "Czujniki temperatury, ruchu i otwarcia"
+      "more": "Typy urządzeń i ograniczenia"
     },
     "close": {
       "heading": "Zacznij",
@@ -938,7 +933,7 @@
     "heading": "Sprawdź pocztę e-mail",
     "sentTo": "Wysłaliśmy link do weryfikacji konta na adres:",
     "openLink": "Otwórz wiadomość i wybierz link, aby zweryfikować konto. Link jest ważny przez 12 godzin.",
-    "checkSpam": "Nie ma jej po kilku minutach? Sprawdź folder spamu lub wiadomości-śmieci albo wyślij wiadomość ponownie.",
+    "checkSpam": "Jeśli e-mail nie dotarł w ciągu kilku minut, sprawdź folder spamu lub wyślij go ponownie.",
     "resend": "Wyślij wiadomość ponownie",
     "signIn": "Zaloguj się"
   },
