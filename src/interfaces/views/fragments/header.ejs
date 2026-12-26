@@ -58,6 +58,8 @@
   <!-- Bootstrap, then the site's design system -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css">
+  <% if (locals.preview) { %><link rel="stylesheet" href="/static/css/preview.css">
+  <meta name="robots" content="noindex, nofollow"><% } %>
   <% if (locals.newuser || locals.acc) { %><link rel="stylesheet" href="/static/css/countrySelect.css"><% } %>
   <!-- Call JQuery as used in forms too early to be in footer-->
   <script src="/static/vendor/jquery/jquery.min.js"></script>
@@ -71,7 +73,7 @@
 
 </head>
 
-<body class="<%= locals.home ? 'page-home' : 'page' %>">
+<body class="<%= locals.home ? 'page-home' : 'page' %><%= locals.preview ? ' has-preview' : '' %>">
   <%
     // The page's path (create-app.js) marks the current page in the menu
     var here = locals.navPath || '';
@@ -91,6 +93,9 @@
     var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
+  <%# Preview mode (PREVIEW_MODE=1, services/preview.js): above the header,
+      in the page's flow, so it never covers the sticky header -%>
+  <% if (locals.preview) { %><aside class="preview-bar" aria-label="<%= t('preview.label') %>"><p><%= t('preview.bar', { version: preview.version }) %></p></aside><% } %>
   <header class="<%= locals.home ? 'nav-slot' : 'nav-sticky' %>"><div class="wrap">
   <nav class="navbar navbar-expand-xl site-nav" aria-label="<%= t('nav.main') %>">
       <% if (linking) { %><span class="navbar-brand" translate="no"><% } else { %><a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="/"><% } %><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span><%- linking ? '</span>' : '</a>' %>

@@ -18,6 +18,7 @@
           <li><%= t('registerDone.openLink') %></li>
           <li><%= t('registerDone.checkSpam') %></li>
         </ul>
+        <% if (locals.preview) { %><p class="preview-note"><%= t('preview.noEmail') %></p><% } %>
         <div id="register-done-status" role="status" aria-live="polite"></div>
         <div class="auth-actions">
           <a class="btn-pill btn-ink" href="/login"><%= t('registerDone.signIn') %></a>

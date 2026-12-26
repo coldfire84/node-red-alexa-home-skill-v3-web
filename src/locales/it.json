@@ -1017,5 +1017,10 @@
     "checkSpam": "Non è arrivata dopo qualche minuto? Controlla la cartella spam o posta indesiderata, oppure invia di nuovo l'email.",
     "resend": "Invia di nuovo l'email",
     "signIn": "Accedi"
+  },
+  "preview": {
+    "bar": "Anteprima {{version}} — dati reali, le modifiche vengono salvate",
+    "label": "Anteprima",
+    "noEmail": "Nell'anteprima le email non vengono inviate."
   }
 }

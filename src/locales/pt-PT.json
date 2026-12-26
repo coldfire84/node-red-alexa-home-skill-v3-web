@@ -625,5 +625,10 @@
     "checkSpam": "Não chegou ao fim de alguns minutos? Verifique a pasta de spam ou de lixo, ou envie o e-mail novamente.",
     "resend": "Enviar o e-mail novamente",
     "signIn": "Iniciar sessão"
+  },
+  "preview": {
+    "bar": "Pré-visualização {{version}} — dados reais, as alterações são guardadas",
+    "label": "Pré-visualização",
+    "noEmail": "Na pré-visualização, não são enviados e-mails."
   }
 }

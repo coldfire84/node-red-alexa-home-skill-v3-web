@@ -1008,5 +1008,10 @@
     "checkSpam": "Nach ein paar Minuten noch nichts da? Sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie die E-Mail erneut.",
     "resend": "E-Mail erneut senden",
     "signIn": "Anmelden"
+  },
+  "preview": {
+    "bar": "Vorschau {{version}} – echte Daten, Änderungen werden gespeichert",
+    "label": "Vorschau",
+    "noEmail": "In der Vorschau werden keine E-Mails gesendet."
   }
 }

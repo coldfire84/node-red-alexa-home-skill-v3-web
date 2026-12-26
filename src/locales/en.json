@@ -1008,5 +1008,10 @@
     "checkSpam": "Not there after a few minutes? Check your spam or junk folder, or send the email again.",
     "resend": "Send the email again",
     "signIn": "Sign in"
+  },
+  "preview": {
+    "bar": "Preview {{version}} — real data, changes are saved",
+    "label": "Preview",
+    "noEmail": "Email is not sent in preview."
   }
 }

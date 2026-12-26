@@ -1008,5 +1008,10 @@
     "checkSpam": "Eikö viestiä näy muutaman minuutin kuluttua? Tarkista roskapostikansio tai lähetä viesti uudelleen.",
     "resend": "Lähetä viesti uudelleen",
     "signIn": "Kirjaudu sisään"
+  },
+  "preview": {
+    "bar": "Esikatselu {{version}} – oikeat tiedot, muutokset tallennetaan",
+    "label": "Esikatselu",
+    "noEmail": "Esikatselussa sähköpostia ei lähetetä."
   }
 }

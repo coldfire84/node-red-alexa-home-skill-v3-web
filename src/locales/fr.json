@@ -1017,5 +1017,10 @@
     "checkSpam": "Toujours rien après quelques minutes ? Regardez dans vos courriers indésirables, ou renvoyez l'e-mail.",
     "resend": "Renvoyer l'e-mail",
     "signIn": "Se connecter"
+  },
+  "preview": {
+    "bar": "Aperçu {{version}} — données réelles, les modifications sont enregistrées",
+    "label": "Aperçu",
+    "noEmail": "Aucun e-mail n'est envoyé dans l'aperçu."
   }
 }

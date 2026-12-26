@@ -1017,5 +1017,10 @@
     "checkSpam": "Pēc dažām minūtēm e-pasta joprojām nav? Pārbaudiet surogātpasta mapi vai nosūtiet e-pastu vēlreiz.",
     "resend": "Nosūtīt e-pastu vēlreiz",
     "signIn": "Pierakstīties"
+  },
+  "preview": {
+    "bar": "Priekšskatījums {{version}} — īsti dati, izmaiņas tiek saglabātas",
+    "label": "Priekšskatījums",
+    "noEmail": "Priekšskatījumā e-pasti netiek sūtīti."
   }
 }

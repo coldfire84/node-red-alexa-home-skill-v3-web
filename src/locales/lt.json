@@ -1026,5 +1026,10 @@
     "checkSpam": "Po kelių minučių laiško vis dar nėra? Patikrinkite šlamšto aplanką arba išsiųskite laišką dar kartą.",
     "resend": "Išsiųsti laišką dar kartą",
     "signIn": "Prisijungti"
+  },
+  "preview": {
+    "bar": "Peržiūra {{version}} — tikri duomenys, pakeitimai išsaugomi",
+    "label": "Peržiūra",
+    "noEmail": "Peržiūroje laiškai nesiunčiami."
   }
 }

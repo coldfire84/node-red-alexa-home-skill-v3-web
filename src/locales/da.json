@@ -1008,5 +1008,10 @@
     "checkSpam": "Er den der ikke efter et par minutter? Tjek din spam- eller uønsket post-mappe, eller send e-mailen igen.",
     "resend": "Send e-mailen igen",
     "signIn": "Log ind"
+  },
+  "preview": {
+    "bar": "Forhåndsvisning {{version}} — rigtige data, ændringer gemmes",
+    "label": "Forhåndsvisning",
+    "noEmail": "Der sendes ingen mails i forhåndsvisningen."
   }
 }

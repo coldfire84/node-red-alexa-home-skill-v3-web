@@ -1017,5 +1017,10 @@
     "checkSpam": "Não chegou depois de alguns minutos? Confira a pasta de spam ou lixo eletrônico, ou envie o e-mail de novo.",
     "resend": "Enviar o e-mail de novo",
     "signIn": "Entrar"
+  },
+  "preview": {
+    "bar": "Prévia {{version}} — dados reais, as alterações são salvas",
+    "label": "Prévia",
+    "noEmail": "Na prévia, nenhum e-mail é enviado."
   }
 }

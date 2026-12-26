@@ -1008,5 +1008,10 @@
     "checkSpam": "Har den ikke kommet etter noen minutter? Sjekk søppelpost-mappen, eller send e-posten på nytt.",
     "resend": "Send e-posten på nytt",
     "signIn": "Logg på"
+  },
+  "preview": {
+    "bar": "Forhåndsvisning {{version}} – ekte data, endringer lagres",
+    "label": "Forhåndsvisning",
+    "noEmail": "E-post sendes ikke i forhåndsvisningen."
   }
 }

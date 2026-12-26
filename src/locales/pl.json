@@ -1026,5 +1026,10 @@
     "checkSpam": "Nie ma jej po kilku minutach? Sprawdź folder spamu lub wiadomości-śmieci albo wyślij wiadomość ponownie.",
     "resend": "Wyślij wiadomość ponownie",
     "signIn": "Zaloguj się"
+  },
+  "preview": {
+    "bar": "Podgląd {{version}} — prawdziwe dane, zmiany są zapisywane",
+    "label": "Podgląd",
+    "noEmail": "W podglądzie e-maile nie są wysyłane."
   }
 }

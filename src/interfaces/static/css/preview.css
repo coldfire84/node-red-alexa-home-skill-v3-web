@@ -1,0 +1,8 @@
+/* Preview mode only (PREVIEW_MODE=1, services/preview.js): the bar above
+   the header on every page, and the note where an email would have gone. */
+.preview-bar{position:relative;z-index:31;background:var(--review-soft);color:var(--review);border-bottom:1px solid var(--review-line)}
+.preview-bar p{margin:0;padding:6px 16px;text-align:center;font:600 14px/1.4 var(--f-text);overflow-wrap:anywhere}
+/* The home page's floating header is placed from the top of the page: in
+   preview it starts below the bar instead, and still takes no space */
+.has-preview .nav-slot{position:relative;height:0}
+.preview-note{margin:var(--s-4) 0 0;padding:10px 14px;border-radius:var(--r-field);background:var(--review-soft);color:var(--review);border:1px solid var(--review-line);font-weight:600}

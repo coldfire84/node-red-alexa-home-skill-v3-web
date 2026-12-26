@@ -1017,5 +1017,10 @@
     "checkSpam": "¿No ha llegado en unos minutos? Revisa la carpeta de spam o correo no deseado, o vuelve a enviar el correo.",
     "resend": "Volver a enviar el correo",
     "signIn": "Iniciar sesión"
+  },
+  "preview": {
+    "bar": "Vista previa {{version}}: datos reales, los cambios se guardan",
+    "label": "Vista previa",
+    "noEmail": "En la vista previa no se envían correos."
   }
 }

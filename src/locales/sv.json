@@ -1008,5 +1008,10 @@
     "checkSpam": "Har det inte kommit efter några minuter? Titta i mappen för skräppost, eller skicka meddelandet igen.",
     "resend": "Skicka e-postmeddelandet igen",
     "signIn": "Logga in"
+  },
+  "preview": {
+    "bar": "Förhandsversion {{version}} – riktiga data, ändringar sparas",
+    "label": "Förhandsversion",
+    "noEmail": "Ingen e-post skickas i förhandsversionen."
   }
 }
