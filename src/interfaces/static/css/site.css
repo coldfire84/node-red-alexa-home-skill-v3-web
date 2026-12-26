@@ -1107,6 +1107,11 @@ p,li,figcaption{text-wrap:pretty}
 .stats-figure>figcaption{margin-bottom:8px}
 .stats-figure>.viz-chart{margin-top:12px}
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
+/* Active accounts: five columns in a half-width panel; headers wrap, cells stay tight */
+#accounts .stat-table{width:100%}
+#accounts .stat-table thead th{white-space:normal;vertical-align:bottom}
+#accounts .stat-table th,#accounts .stat-table td{padding-left:8px;padding-right:8px}
+#accounts .stat-table tbody th{white-space:nowrap}
 @media (max-width:900px){.stats-grid{grid-template-columns:minmax(0,1fr)}}
 .stats-block{margin-top:28px}
 .figures{display:flex;flex-wrap:wrap;gap:12px 36px;margin:14px 0 8px}
