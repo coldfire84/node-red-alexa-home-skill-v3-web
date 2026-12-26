@@ -2,7 +2,7 @@
 title: Como funciona
 summary: O que acontece entre "Alexa, liga o candeeiro" e o seu fluxo do Node-RED.
 order: 1
-source: 1
+source: 2
 ---
 
 Este site liga a Alexa e o Google Home ao seu próprio Node-RED. Descreve aqui os seus dispositivos, associa a sua conta Alexa ou Google, e o Node-RED recebe cada comando como uma mensagem que o seu fluxo pode utilizar.
@@ -17,7 +17,7 @@ light-bulb | O seu dispositivo | Liga-se e, a seguir, o seu fluxo pode comunicar
 
 ## O que é necessário {#what-you-need}
 
-- Node-RED, num Raspberry Pi, num servidor doméstico ou em qualquer computador que fique sempre ligado.
+- Node-RED, num servidor doméstico, num pequeno computador de placa única ou em qualquer computador que fique sempre ligado.
 - A aplicação Alexa ou a aplicação Google Home no seu telemóvel.
 - Algo para controlar: tomadas inteligentes, lâmpadas ou qualquer coisa com que o Node-RED consiga comunicar. Para começar, não precisa de qualquer hardware: o seu primeiro fluxo apenas mostra o comando no Node-RED.
 

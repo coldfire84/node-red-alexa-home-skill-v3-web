@@ -12,7 +12,8 @@
     "lostPassword": "Kontoåterställning",
     "account": "Mitt konto",
     "devices": "Mina enheter",
-    "linking": "Länka konto"
+    "linking": "Länka konto",
+    "credits": "Fotokrediter"
   },
   "nav": {
     "main": "Huvudmeny",
@@ -28,7 +29,8 @@
     "myDevices": "Mina enheter",
     "myAccount": "Mitt konto",
     "logout": "Logga ut",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "skip": "Hoppa till innehållet"
   },
   "theme": {
     "label": "Tema",
@@ -44,61 +46,17 @@
   "footer": {
     "legal": "Juridiskt",
     "privacy": "Integritetspolicy",
-    "terms": "Användarvillkor"
+    "terms": "Användarvillkor",
+    "source": "Källkod på GitHub",
+    "credits": "Fotokrediter",
+    "runBy": "{{brand}} drivs av CB-NET. Tjänsten är inte gjord av, eller godkänd av, Amazon, Google eller OpenJS Foundation. Du använder tjänsten på egen risk: dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används."
   },
   "common": {
     "close": "Stäng"
   },
   "home": {
     "support": "Du kan bidra till kostnaderna för vidareutveckling och drift av tjänsten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">programmet GitHub Sponsors.</a>",
-    "donate": "Donera med PayPal",
-    "disclaimer": "<b>Ansvarsfriskrivning</b>: Jag/skaparna av den här tjänsten och webbplatsen ansvarar inte för några problem som uppstår till följd av att tjänsten används, inklusive förlust av eller skada på utrustning eller egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk.",
-    "eyebrow": "Röststyrning för Node-RED",
-    "heading": "Säg det. Ditt Node-RED-flöde gör resten.",
-    "lead": "Anslut Alexa och Google Home till flödena du redan kör. Dina enheter, dina noder, dina regler.",
-    "ctaRegister": "Skapa ett gratis konto",
-    "ctaStart": "Se hur det fungerar",
-    "ctaDevices": "Gå till Mina enheter",
-    "ctaHelp": "Öppna hjälpen",
-    "factAssistants": "Alexa och Google Home",
-    "factFree": "Gratis och öppen källkod",
-    "factLanguages": "På {{number}} språk",
-    "stepsHeading": "Igång i tre steg",
-    "step1Title": "Beskriv dina enheter",
-    "step1Text": "Ge varje enhet ett namn och ange vad den kan göra: på och av, ljusstyrka, färg, temperatur.",
-    "step2Title": "Länka Alexa eller Google",
-    "step2Text": "Aktivera skillen i Alexa-appen eller länka tjänsten i Google Home. Dina enheter visas inom några sekunder.",
-    "step3Title": "Bygg flödet",
-    "step3Text": "Lägg till noderna i Node-RED. Varje röstkommando kommer fram som ett meddelande som ditt flöde kan agera på.",
-    "stepsMore": "Läs Kom igång",
-    "flowHeading": "Ditt Node-RED, dina regler",
-    "flowText": "Kommandon kommer fram som vanliga meddelanden, likadana från Alexa och Google. Skicka dem vidare med vilken nod som helst som ditt flöde redan använder: MQTT, HTTP, Zigbee eller din egen kod.",
-    "flowAlt": "Ett Raspberry Pi-kort på ett mörkt skrivbord",
-    "flowExample": "Ett exempelmeddelande: msg.command är SetBrightness och msg.payload är 40",
-    "devicesHeading": "Lampor, kontakter, termostater, persienner och mer",
-    "devicesText": "Från en enda smart kontakt till en termostat med lägen: välj en enhetstyp och vad den kan göra, så vet Alexa och Google vad de ska erbjuda.",
-    "devicesAlt": "En smart glödlampa som lyser rosa bredvid två små sensorer",
-    "devicesMore": "Enhetstyper och vad varje assistent stöder",
-    "stateHeading": "Apparna hänger med",
-    "stateText": "Tryck på strömbrytaren på lampan så visar Alexa- och Google-apparna det. Rapportera status från ditt flöde och låt dina sensorer starta Alexa-rutiner.",
-    "stateAlt": "En taklampa i trä som lyser varmt i ett dunkelt rum",
-    "stateMore": "Så rapporterar du status",
-    "recipesHeading": "Börja med ett färdigt flöde",
-    "recipesText": "Kopiera ett flöde, klistra in det i Node-RED och välj din enhet. Varje recept visar vad du kan säga och vad som når ditt flöde.",
-    "recipesAll": "Alla flödesrecept",
-    "recipes": {
-      "lights": "Lampor och dimmers",
-      "plugs": "Kontakter och strömbrytare",
-      "thermostats": "Termostater",
-      "blinds": "Persienner och fläktar",
-      "sensors": "Sensorer",
-      "media": "Lås, scener och media"
-    },
-    "supportHeading": "Gratis att använda, drivs med hjälp av donationer",
-    "supportText": "Om tjänsten är till nytta för dig kan du hjälpa till med driftkostnaderna.",
-    "sponsors": "GitHub Sponsors",
-    "source": "Källkod på GitHub",
-    "credits": "Fotokrediter"
+    "donate": "Donera med PayPal"
   },
   "interfaces": {
     "BrightnessController": "Styrning av ljusstyrka",
@@ -132,7 +90,7 @@
     "privacyLink": "Klicka för att läsa <a href=\"/privacy\">integritetspolicyn</a> för den här tjänsten.",
     "privacySummary": "I praktiken lagras begränsade personuppgifter, nämligen din e-postadress, ditt användarnamn, ditt bosättningsland och den information du anger för de enheter du vill styra. IP-adresser lagras också i loggarna för den omvända proxyn och i Google Analytics för att underlätta felsökning av problem med tjänsten.",
     "cookiesSummary": "Cookies används för att upprätthålla webbläsarsessioner och följa tjänstens prestanda via Google Analytics-plattformarna. Dessa uppgifter möjliggör framtida förbättringar och vidareutveckling av tjänsten för att åtgärda prestandaproblem.",
-    "intro": "{{brand}} kopplar Amazon Alexa och Google Home till dina Node-RED-flöden. Tjänsten är gratis att använda och har öppen källkod.",
+    "intro": "{{brand}} kopplar Amazon Alexa och Google Home till dina Node-RED-flöden.",
     "creditsHeading": "Fotokrediter",
     "creditsIntro": "Bilderna på startsidan kommer från Unsplash och används enligt <a href=\"{{license}}\">Unsplash-licensen</a>.",
     "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>"
@@ -244,7 +202,62 @@
     "deleteLabel": "Radera {{name}}",
     "add": "Lägg till enhet",
     "changesSent": "Ändringar av dina enheter skickas automatiskt till dina länkade Alexa- och Google Home-konton, oftast inom några sekunder. När du länkar eller länkar om Alexa-skillen skickas dina enheter också till Alexa.",
-    "helpLink": "Hjälp med enheter"
+    "helpLink": "Hjälp med enheter",
+    "alexaOnly": "Endast Alexa",
+    "state": {
+      "on": "På",
+      "off": "Av",
+      "open": "Öppen",
+      "closed": "Stängd",
+      "locked": "Låst",
+      "unlocked": "Olåst",
+      "motion": "Rörelse",
+      "noMotion": "Ingen rörelse",
+      "contactOpen": "Öppen",
+      "contactClosed": "Stängd",
+      "brightness": "{{value}} % ljusstyrka",
+      "position": "läge {{value}}",
+      "percentage": "{{value}} %",
+      "volume": "volym {{value}}",
+      "heatingTo": "inställd på {{value}}",
+      "notReported": "Status rapporteras inte",
+      "scene": "Scener har ingen status",
+      "none": "Ingen status än"
+    },
+    "subRooms": "{{devices}} i {{rooms}}.",
+    "rooms_one": "{{count}} rum",
+    "rooms_other": "{{count}} rum",
+    "roomsNote": "Rummen kommer från varje enhets rumsinställning, som Google Home också använder.",
+    "noRoom": "Inget rum",
+    "find": "Hitta en enhet",
+    "noMatch": "Inga enheter matchar.",
+    "filters": {
+      "label": "Visa",
+      "all": "Alla",
+      "lights": "Lampor",
+      "plugs": "Kontakter och strömbrytare",
+      "climate": "Klimat",
+      "blinds": "Persienner",
+      "security": "Lås",
+      "media": "Media och scener",
+      "sensors": "Sensorer",
+      "other": "Övrigt"
+    },
+    "links": {
+      "label": "Anslutningar",
+      "linked": "Länkat",
+      "notLinked": "Inte länkat",
+      "howToLink": "Så länkar du",
+      "seenToday": "Sedd i dag",
+      "seen": "Senast sedd {{date}}",
+      "notSeen": "Inte sedd än",
+      "howToConnect": "Så ansluter du"
+    },
+    "empty": {
+      "heading": "Inga enheter än",
+      "text": "Lägg till en enhet här, länka sedan Alexa eller Google Home och lägg till enhetens nod i Node-RED.",
+      "help": "Lägg till din första enhet"
+    }
   },
   "deviceForm": {
     "title": "Enhetskonfiguration",
@@ -687,7 +700,16 @@
         "text": "Börja med det du ser. Varje sida tar dig igenom kontrollerna i tur och ordning."
       },
       "allTopics": "Alla ämnen",
-      "languages": "Kom igång finns på alla webbplatsens {{number}} språk. Andra artiklar är på engelska tills vidare, och det står högst upp i dem."
+      "languages": "Kom igång finns på alla webbplatsens {{number}} språk. Andra artiklar är på engelska tills vidare, och det står högst upp i dem.",
+      "often": "Vanliga sökningar:",
+      "oftenLinks": {
+        "notResponding": "svarar inte",
+        "linkAlexa": "länka Alexa",
+        "reportState": "rapportera status",
+        "thermostat": "termostat"
+      },
+      "pathText": "Från ett nytt konto till ditt första röstkommando. På alla webbplatsens {{number}} språk.",
+      "stuck": "Kommer du inte vidare? <a href=\"{{url}}\">Be om hjälp</a>"
     },
     "setup": {
       "heading": "Din konfiguration",
@@ -734,7 +756,7 @@
       },
       "guides": {
         "title": "Valfria guider",
-        "summary": "Utöver huvudvägen: MQTT-enheter och att flytta från en annan tjänst."
+        "summary": "Utöver huvudvägen: MQTT-enheter, Zigbee2MQTT, Home Assistant och att flytta från en annan tjänst."
       }
     },
     "nav": {
@@ -771,7 +793,12 @@
       "download": "Ladda ner",
       "copy": "Kopiera flöde",
       "json": "Flöde att kopiera"
-    }
+    },
+    "path": {
+      "done": "Klart"
+    },
+    "minutes_one": "{{count}} minut",
+    "minutes_other": "{{count}} minuter"
   },
   "helpClient": {
     "copy": "Kopiera",
@@ -781,5 +808,172 @@
     "allResults": "Visa alla resultat",
     "resultsFound_one": "{{count}} artikel hittades",
     "resultsFound_other": "{{count}} artiklar hittades"
+  },
+  "landing": {
+    "heading": "Använd Alexa och Google Home med dina egna Node-RED-flöden",
+    "lead": "Beskriv dina enheter här och länka Alexa eller Google Home. När någon pratar med en enhet skickar dess nod i Node-RED ett meddelande till ditt flöde, och flödet sköter resten.",
+    "ctaRegister": "Skapa ett konto",
+    "ctaDevices": "Gå till Mina enheter",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "names": {
+      "floorLamp": "Golvlampa",
+      "kettle": "Vattenkokare",
+      "blinds": "Sovrumsgardin",
+      "heating": "Värme",
+      "frontDoor": "Ytterdörr",
+      "bedroomLight": "Sovrumslampa"
+    },
+    "hero": {
+      "example": "Exempel: ett röstkommando och meddelandet det blir",
+      "say": "Hey Google, stäng av {{name}}",
+      "meta": "Google Home · Vardagsrum · 08:05",
+      "arrived": "Kom fram {{time}}",
+      "foot": "Det här skickar noden {{name}} till ditt flöde",
+      "install": "Node-RED-noderna som ska installeras"
+    },
+    "photos": {
+      "hero": "Ett ljust vardagsrum: en vit soffa, en golvlampa med glob och ett brett fönster mot träd",
+      "blinds": "Morgonsol genom en persienn som lägger ränder över vita sängkläder",
+      "kitchen": "En ljus köksbänk med en blandare i mässing, örter och en skål med äpplen",
+      "evening": "Ett vardagsrum i skymningen med tända lampor bredvid en hörnsoffa",
+      "heating": "Ett vitt element under ett fönster, med en golvlampa bredvid",
+      "door": "En hall med trätrappa och en ytterdörr med glas",
+      "switch": "En vippströmbrytare i mässing på en vit väggplatta",
+      "hall": "En korridor som leder till ett lugnt vardagsrum och en matsal",
+      "radiator": "Ett vitt element mot en ljusgrön vägg i solljus"
+    },
+    "day": {
+      "heading": "Det här tar ditt flöde emot",
+      "text": "Fem kommandon från en dag hemma. Vart och ett kommer fram som samma sorts meddelande, oavsett vilken assistent som hörde det, så ett flöde kan sköta båda.",
+      "timeOfDay": "Tid på dagen",
+      "earlier": "Tidigare",
+      "later": "Senare",
+      "rail": "Kommandon under dagen",
+      "footnote": "Enhetsnamnen är exempel. Lås finns inte i alla länder där Alexa finns.",
+      "blinds": {
+        "say": "Alexa, open {{name}}",
+        "who": "Alexa · Invändig persienn · Intervall"
+      },
+      "kettle": {
+        "say": "Hey Google, slå på {{name}}",
+        "who": "Google Home · Smart kontakt · Ström"
+      },
+      "lamp": {
+        "say": "Alexa, set {{name}} to 40%",
+        "who": "Alexa · Lampa · Ljusstyrka"
+      },
+      "heating": {
+        "say": "Hey Google, ställ in {{name}} på 19 grader",
+        "who": "Google Home · Termostat"
+      },
+      "door": {
+        "say": "Alexa, lock {{name}}",
+        "who": "Alexa · Smart lås · Lås"
+      }
+    },
+    "how": {
+      "heading": "Så hänger delarna ihop",
+      "text": "Den här webbplatsen har din enhetslista och dina länkar till Alexa och Google. Noderna i Node-RED tar emot kommandona. Ditt flöde bestämmer vad som händer.",
+      "step1Title": "Lägg till dina enheter här",
+      "step1Text": "Ge var och en det namn du kommer att säga, en typ och vad den kan göra: på och av, ljusstyrka, färg, temperatur.",
+      "step2Title": "Länka Alexa eller Google Home",
+      "step2Text": "Aktivera skillen i Alexa-appen eller länka tjänsten i Google Home-appen. Dina enheter dyker upp där inom några sekunder.",
+      "step3Title": "Lägg till noderna i Node-RED",
+      "step3Text": "Installera <code translate=\"no\">node-red-contrib-alexa-smart-home</code> från paletten och placera en nod för varje enhet i ditt flöde.",
+      "outbound": "Noden ansluter utåt till den här tjänsten, så inget i ditt hemnätverk öppnas mot internet.",
+      "stateOn": "På · {{value}} %",
+      "nodeAction": "Skicka till lampan"
+    },
+    "works": {
+      "heading": "Ta med enheter från Home Assistant, Zigbee2MQTT eller din egen firmware",
+      "text": "Node-RED är bryggan. Om dina enheter redan lyder Home Assistant, Zigbee2MQTT eller en MQTT-broker hemma kan ett Node-RED-flöde skicka röstkommandon vidare till dem och skicka tillbaka deras status.",
+      "broker": "Din MQTT-broker",
+      "note": "Dina enheter och deras firmware ansluter aldrig själva till den här tjänsten. Det gör bara Node-RED-noderna, inloggade med ditt konto.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED-tillägget · Home Assistant-noderna",
+        "text": "Kör Node-RED som ett tillägg i Home Assistant och installera Home Assistant-noderna. Ett röstkommando anropar en åtgärd i Home Assistant, och ändringar i entiteter går tillbaka till Alexa och Google som status.",
+        "link": "Guide för Home Assistant"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "Node-RED:s MQTT-noder",
+        "text": "Zigbee2MQTT lägger varje Zigbee-enhet på din MQTT-broker. Node-RED:s MQTT-noder gör om ett röstkommando till ett set-meddelande och enhetens uppdateringar till status.",
+        "link": "Guide för Zigbee2MQTT"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome eller din egen firmware",
+        "via": "Din MQTT-broker · Node-RED",
+        "text": "Enheterna pratar med en MQTT-broker i ditt hemnätverk. Node-RED skickar kommandon till dem och deras status tillbaka, mellan den brokern och den här tjänsten.",
+        "link": "MQTT-enheter och Tasmota"
+      }
+    },
+    "types": {
+      "heading": "Enheter du kan beskriva",
+      "text": "Välj en typ och vad enheten kan göra, så vet Alexa och Google vad de ska erbjuda. Bakom den kan finnas vad som helst som ditt flöde når, via MQTT, HTTP, Zigbee eller din egen kod.",
+      "limits": "Alla typer fungerar med Alexa och Google om inget annat anges. Upp till 300 enheter per konto med Alexa.",
+      "more": "Enhetstyper och begränsningar",
+      "lights": {
+        "name": "Lampor och dimrar",
+        "text": "På, av och ljusstyrka"
+      },
+      "colour": {
+        "name": "Färglampor och vita lampor",
+        "text": "Färg och färgtemperatur"
+      },
+      "plugs": {
+        "name": "Kontakter och strömbrytare",
+        "text": "På och av"
+      },
+      "thermostats": {
+        "name": "Termostater",
+        "text": "Måltemperatur och läge"
+      },
+      "blinds": {
+        "name": "Persienner och gardiner",
+        "text": "Öppna, stänga och position"
+      },
+      "fans": {
+        "name": "Fläktar",
+        "text": "På, av och hastighet"
+      },
+      "locks": {
+        "name": "Lås",
+        "text": "Låsa och låsa upp; Google frågar efter en PIN-kod"
+      },
+      "scenes": {
+        "name": "Scener",
+        "text": "En fras startar flera saker"
+      },
+      "media": {
+        "name": "TV-apparater och högtalare",
+        "text": "Volym på båda; ingång, kanal och uppspelning med Alexa"
+      },
+      "sensors": {
+        "name": "Temperatur-, rörelse- och kontaktsensorer",
+        "text": "Starta Alexa-rutiner från dina sensorer"
+      }
+    },
+    "same": {
+      "heading": "Samma meddelande från båda assistenterna",
+      "phrase": "Ställ in {{name}} på 80 %",
+      "text": "”{{phrase}}” kommer fram med samma <code>msg.command</code>, <code>msg.payload</code> och <code>msg.name</code> från Alexa och från Google. Bara assistentens egna extrauppgifter skiljer sig.",
+      "state": "När lampan ändras på något annat sätt skickar du dess nya status till enhetens statusnod, så visar Alexa- och Google-apparna den.",
+      "firstFlow": "Prova med det första flödet",
+      "messages": "Meddelanden för varje gränssnitt",
+      "heardBy": "Hört av",
+      "alexa": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, ställ in {{name}} på 80 procent"
+    },
+    "close": {
+      "heading": "Börja med en enhet",
+      "text": "Du kan prova innan du ansluter något riktigt: det första flödet visar varje kommando i felsökningspanelen (debug) i Node-RED.",
+      "start": "Läs Kom igång"
+    },
+    "support": "Driften betalas med donationer. Om tjänsten är till nytta för dig kan du hjälpa till via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+  },
+  "credits": {
+    "intro": "Bilderna på den här webbplatsen kommer från Unsplash. De används enligt <a href=\"{{license}}\">Unsplash-licensen</a> och visas från den här webbplatsen."
   }
 }

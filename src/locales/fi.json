@@ -12,7 +12,8 @@
     "lostPassword": "Tilin palautus",
     "account": "Oma tili",
     "devices": "Omat laitteet",
-    "linking": "Linkitä tili"
+    "linking": "Linkitä tili",
+    "credits": "Kuvien tekijät"
   },
   "nav": {
     "main": "Päävalikko",
@@ -28,7 +29,8 @@
     "myDevices": "Omat laitteet",
     "myAccount": "Oma tili",
     "logout": "Kirjaudu ulos",
-    "help": "Ohje"
+    "help": "Ohje",
+    "skip": "Siirry sisältöön"
   },
   "theme": {
     "label": "Teema",
@@ -44,61 +46,17 @@
   "footer": {
     "legal": "Juridiset tiedot",
     "privacy": "Tietosuojakäytäntö",
-    "terms": "Käyttöehdot"
+    "terms": "Käyttöehdot",
+    "source": "Lähdekoodi GitHubissa",
+    "credits": "Kuvien tekijät",
+    "runBy": "{{brand}}-palvelua ylläpitää CB-NET. Sen eivät ole tehneet tai hyväksyneet Amazon, Google tai OpenJS Foundation. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
   },
   "common": {
     "close": "Sulje"
   },
   "home": {
     "support": "Voit tukea palvelun jatkuvaa kehitystä ja ylläpitokuluja PayPalin kautta: {{paypalButton}} tai vaihtoehtoisesti <a href=\"{{sponsors}}\">GitHub Sponsors -ohjelman kautta.</a>",
-    "donate": "Lahjoita PayPalin kautta",
-    "disclaimer": "<b>Vastuuvapauslauseke</b>: Minä tai tämän palvelun ja verkkosivuston tekijät emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteille tai omaisuudelle aiheutuneista vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
-    "eyebrow": "Ääniohjaus Node-REDille",
-    "heading": "Sinä sanot, Node-RED hoitaa.",
-    "lead": "Yhdistä Alexa ja Google Home työnkulkuihin, joita jo käytät. Sinun laitteesi, sinun solmusi, sinun sääntösi.",
-    "ctaRegister": "Luo ilmainen tili",
-    "ctaStart": "Katso, miten se toimii",
-    "ctaDevices": "Siirry kohtaan Omat laitteet",
-    "ctaHelp": "Avaa ohjeet",
-    "factAssistants": "Alexa ja Google Home",
-    "factFree": "Ilmainen ja avointa lähdekoodia",
-    "factLanguages": "{{number}} kielellä",
-    "stepsHeading": "Käyttövalmis kolmessa vaiheessa",
-    "step1Title": "Kuvaa laitteesi",
-    "step1Text": "Anna jokaiselle laitteelle nimi ja kerro, mitä se osaa: päälle ja pois, kirkkaus, väri, lämpötila.",
-    "step2Title": "Linkitä Alexa tai Google",
-    "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Homessa. Laitteesi näkyvät sekunneissa.",
-    "step3Title": "Rakenna työnkulku",
-    "step3Text": "Lisää solmut Node-REDiin. Jokainen äänikomento saapuu viestinä, johon työnkulkusi voi reagoida.",
-    "stepsMore": "Lue Aloitus-ohjeet",
-    "flowHeading": "Sinun Node-REDisi, sinun sääntösi",
-    "flowText": "Komennot saapuvat tavallisina viesteinä, samanlaisina Alexasta ja Googlesta. Välitä ne eteenpäin millä tahansa solmulla, jota työnkulkusi jo käyttää: MQTT, HTTP, Zigbee tai oma koodisi.",
-    "flowAlt": "Raspberry Pi -piirilevy tummalla pöydällä",
-    "flowExample": "Esimerkkiviesti: msg.command on SetBrightness ja msg.payload on 40",
-    "devicesHeading": "Valot, pistokkeet, termostaatit, kaihtimet ja paljon muuta",
-    "devicesText": "Yksittäisestä älypistokkeesta termostaattiin, jossa on eri tiloja: valitse laitetyyppi ja se, mitä laite osaa, niin Alexa ja Google tietävät, mitä tarjota.",
-    "devicesAlt": "Vaaleanpunaisena hehkuva älylamppu kahden pienen anturin vieressä",
-    "devicesMore": "Laitetyypit ja mitä kukin avustaja tukee",
-    "stateHeading": "Sovellukset pysyvät ajan tasalla",
-    "stateText": "Paina lampun kytkintä, niin Alexa- ja Google-sovellukset näyttävät sen. Raportoi tila työnkulustasi ja anna antureidesi käynnistää Alexa-rutiineja.",
-    "stateAlt": "Lämpimästi hehkuva puinen riippuvalaisin hämärässä huoneessa",
-    "stateMore": "Näin raportoit tilan",
-    "recipesHeading": "Aloita valmiista työnkulusta",
-    "recipesText": "Kopioi työnkulku, liitä se Node-REDiin ja valitse laitteesi. Jokainen resepti näyttää, mitä voit sanoa ja mitä työnkulkuusi saapuu.",
-    "recipesAll": "Kaikki työnkulkureseptit",
-    "recipes": {
-      "lights": "Valot ja himmentimet",
-      "plugs": "Pistokkeet ja kytkimet",
-      "thermostats": "Termostaatit",
-      "blinds": "Kaihtimet ja tuulettimet",
-      "sensors": "Anturit",
-      "media": "Lukot, tilanteet ja media"
-    },
-    "supportHeading": "Ilmainen käyttää, ylläpidetään lahjoituksin",
-    "supportText": "Jos palvelusta on sinulle hyötyä, voit auttaa sen ylläpitokuluissa.",
-    "sponsors": "GitHub Sponsors",
-    "source": "Lähdekoodi GitHubissa",
-    "credits": "Kuvien tekijät"
+    "donate": "Lahjoita PayPalin kautta"
   },
   "interfaces": {
     "BrightnessController": "Kirkkauden säätö",
@@ -132,7 +90,7 @@
     "privacyLink": "Napsauta nähdäksesi tähän palveluun liittyvän <a href=\"/privacy\">tietosuojakäytännön</a>.",
     "privacySummary": "Käytännössä palveluun tallennetaan rajallisesti henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
     "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näitä tietoja käytetään palvelun parantamiseen ja kehittämiseen tulevaisuudessa suorituskykyongelmien ratkaisemiseksi.",
-    "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi. Se on ilmainen ja avointa lähdekoodia.",
+    "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi.",
     "creditsHeading": "Kuvien tekijät",
     "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",
     "creditsItem": "Kuva: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
@@ -244,7 +202,62 @@
     "deleteLabel": "Poista: {{name}}",
     "add": "Lisää laite",
     "changesSent": "Laitteisiin tekemäsi muutokset lähetetään automaattisesti linkitettyihin Alexa- ja Google Home -tileihisi, yleensä muutamassa sekunnissa. Myös Alexa-taidon linkittäminen tai uudelleenlinkittäminen lähettää laitteesi Alexalle.",
-    "helpLink": "Ohjeita laitteista"
+    "helpLink": "Ohjeita laitteista",
+    "alexaOnly": "Vain Alexa",
+    "state": {
+      "on": "Päällä",
+      "off": "Pois",
+      "open": "Auki",
+      "closed": "Kiinni",
+      "locked": "Lukittu",
+      "unlocked": "Lukitsematon",
+      "motion": "Liikettä",
+      "noMotion": "Ei liikettä",
+      "contactOpen": "Auki",
+      "contactClosed": "Kiinni",
+      "brightness": "kirkkaus {{value}} %",
+      "position": "asento {{value}}",
+      "percentage": "{{value}} %",
+      "volume": "äänenvoimakkuus {{value}}",
+      "heatingTo": "tavoite {{value}}",
+      "notReported": "Tilaa ei ole raportoitu",
+      "scene": "Tilanteilla ei ole tilaa",
+      "none": "Ei vielä tilaa"
+    },
+    "subRooms": "{{devices}}, {{rooms}}.",
+    "rooms_one": "{{count}} huone",
+    "rooms_other": "{{count}} huonetta",
+    "roomsNote": "Huoneet tulevat kunkin laitteen huoneasetuksesta, jota myös Google Home käyttää.",
+    "noRoom": "Ei huonetta",
+    "find": "Etsi laite",
+    "noMatch": "Yksikään laite ei vastaa hakua.",
+    "filters": {
+      "label": "Näytä",
+      "all": "Kaikki",
+      "lights": "Valot",
+      "plugs": "Pistokkeet ja kytkimet",
+      "climate": "Lämmitys ja ilmasto",
+      "blinds": "Kaihtimet",
+      "security": "Lukot",
+      "media": "Media ja tilanteet",
+      "sensors": "Anturit",
+      "other": "Muut"
+    },
+    "links": {
+      "label": "Yhteydet",
+      "linked": "Linkitetty",
+      "notLinked": "Ei linkitetty",
+      "howToLink": "Näin linkität",
+      "seenToday": "Nähty tänään",
+      "seen": "Nähty viimeksi {{date}}",
+      "notSeen": "Ei vielä nähty",
+      "howToConnect": "Näin yhdistät"
+    },
+    "empty": {
+      "heading": "Ei vielä laitteita",
+      "text": "Lisää laite täällä, linkitä sitten Alexa tai Google Home ja lisää laitteen solmu Node-REDiin.",
+      "help": "Lisää ensimmäinen laitteesi"
+    }
   },
   "deviceForm": {
     "title": "Laitteen asetukset",
@@ -687,7 +700,16 @@
         "text": "Aloita siitä, mitä näet. Jokainen sivu käy tarkistukset läpi järjestyksessä."
       },
       "allTopics": "Kaikki aiheet",
-      "languages": "Aloitus-ohjeet ovat saatavilla sivuston kaikilla {{number}} kielellä. Muut artikkelit ovat toistaiseksi englanniksi, ja niiden alussa kerrotaan siitä."
+      "languages": "Aloitus-ohjeet ovat saatavilla sivuston kaikilla {{number}} kielellä. Muut artikkelit ovat toistaiseksi englanniksi, ja niiden alussa kerrotaan siitä.",
+      "often": "Haetaan usein:",
+      "oftenLinks": {
+        "notResponding": "ei vastaa",
+        "linkAlexa": "linkitä Alexa",
+        "reportState": "tilan raportointi",
+        "thermostat": "termostaatti"
+      },
+      "pathText": "Uudesta tilistä ensimmäiseen äänikomentoon. Sivuston kaikilla {{number}} kielellä.",
+      "stuck": "Jäikö jokin vielä epäselväksi? <a href=\"{{url}}\">Näin pyydät apua</a>"
     },
     "setup": {
       "heading": "Oma kokoonpanosi",
@@ -734,7 +756,7 @@
       },
       "guides": {
         "title": "Lisäoppaat",
-        "summary": "Pääpolun ulkopuolelta: MQTT-laitteet ja siirtyminen toisesta palvelusta."
+        "summary": "Pääpolun ulkopuolelta: MQTT-laitteet, Zigbee2MQTT, Home Assistant ja siirtyminen toisesta palvelusta."
       }
     },
     "nav": {
@@ -771,7 +793,12 @@
       "download": "Lataa",
       "copy": "Kopioi työnkulku",
       "json": "Kopioitava työnkulku"
-    }
+    },
+    "path": {
+      "done": "Valmis"
+    },
+    "minutes_one": "{{count}} minuutti",
+    "minutes_other": "{{count}} minuuttia"
   },
   "helpClient": {
     "copy": "Kopioi",
@@ -781,5 +808,172 @@
     "allResults": "Näytä kaikki tulokset",
     "resultsFound_one": "{{count}} artikkeli löytyi",
     "resultsFound_other": "{{count}} artikkelia löytyi"
+  },
+  "landing": {
+    "heading": "Käytä Alexaa ja Google Homea omien Node-RED-työnkulkujesi kanssa",
+    "lead": "Kuvaa laitteesi täällä ja linkitä Alexa tai Google Home. Kun joku puhuu laitteelle, sen solmu Node-REDissä lähettää työnkulullesi viestin, ja työnkulkusi hoitaa loput.",
+    "ctaRegister": "Luo tili",
+    "ctaDevices": "Siirry omiin laitteisiin",
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "names": {
+      "floorLamp": "Lattialamppu",
+      "kettle": "Vedenkeitin",
+      "blinds": "Makuuhuoneen sälekaihtimet",
+      "heating": "Lämmitys",
+      "frontDoor": "Ulko-ovi",
+      "bedroomLight": "Makuuhuoneen valo"
+    },
+    "hero": {
+      "example": "Esimerkki: yksi äänikomento ja viesti, joksi se muuttuu",
+      "say": "Hey Google, turn off {{name}}",
+      "meta": "Google Home · Olohuone · 08.05",
+      "arrived": "Saapui {{time}}",
+      "foot": "Mitä solmu ”{{name}}” lähettää työnkulullesi",
+      "install": "Asennettavat Node-RED-solmut"
+    },
+    "photos": {
+      "hero": "Valoisa olohuone: valkoinen sohva, pallomainen lattiavalaisin ja leveä ikkuna puiden suuntaan",
+      "blinds": "Aamuaurinko paistaa sälekaihtimien läpi ja piirtää raitoja valkoisiin vuodevaatteisiin",
+      "kitchen": "Valoisa keittiötaso, jossa on messinkihana, yrttejä ja kulhollinen omenoita",
+      "evening": "Olohuone hämärässä, lamput palavat kulmasohvan vieressä",
+      "heating": "Valkoinen patteri ikkunan alla ja sen vieressä lattiavalaisin",
+      "door": "Eteinen, jossa on puuportaat ja lasitettu ulko-ovi",
+      "switch": "Messinkinen vipukatkaisin valkoisessa peitelevyssä",
+      "hall": "Käytävä, joka johtaa rauhalliseen olohuoneeseen ja ruokailutilaan",
+      "radiator": "Valkoinen patteri vaaleanvihreää seinää vasten auringonvalossa"
+    },
+    "day": {
+      "heading": "Mitä työnkulkusi saa",
+      "text": "Viisi komentoa yhden kotipäivän ajalta. Jokainen saapuu samanlaisena viestinä, kumpi avustaja sen kuulikin, joten yksi työnkulku palvelee molempia.",
+      "timeOfDay": "Kellonaika",
+      "earlier": "Aiemmin",
+      "later": "Myöhemmin",
+      "rail": "Komennot päivän mittaan",
+      "footnote": "Laitteiden nimet ovat esimerkkejä. Lukot eivät ole käytettävissä kaikissa Alexa-maissa.",
+      "blinds": {
+        "say": "Alexa, open {{name}}",
+        "who": "Alexa · Sisäkaihdin · Asteikko"
+      },
+      "kettle": {
+        "say": "Hey Google, turn on {{name}}",
+        "who": "Google Home · Älypistoke · Virta"
+      },
+      "lamp": {
+        "say": "Alexa, set {{name}} to 40%",
+        "who": "Alexa · Valo · Kirkkaus"
+      },
+      "heating": {
+        "say": "Hey Google, set {{name}} to 19 degrees",
+        "who": "Google Home · Termostaatti"
+      },
+      "door": {
+        "say": "Alexa, lock {{name}}",
+        "who": "Alexa · Älylukko · Lukko"
+      }
+    },
+    "how": {
+      "heading": "Miten osat liittyvät toisiinsa",
+      "text": "Tämä sivusto säilyttää laiteluettelosi ja linkityksesi Alexaan ja Googleen. Node-RED-solmut vastaanottavat komennot. Työnkulkusi päättää, mitä tapahtuu.",
+      "step1Title": "Lisää laitteesi täällä",
+      "step1Text": "Anna kullekin nimi, jonka sanot, tyyppi ja se, mitä laite osaa: päälle ja pois, kirkkaus, väri, lämpötila.",
+      "step2Title": "Linkitä Alexa tai Google Home",
+      "step2Text": "Ota taito käyttöön Alexa-sovelluksessa tai linkitä palvelu Google Home -sovelluksessa. Laitteesi näkyvät siellä muutamassa sekunnissa.",
+      "step3Title": "Lisää solmut Node-REDiin",
+      "step3Text": "Asenna <code translate=\"no\">node-red-contrib-alexa-smart-home</code> paletista ja sijoita työnkulkuusi yksi solmu kutakin laitetta kohden.",
+      "outbound": "Solmu muodostaa yhteyden tähän palveluun kotiverkostasi ulospäin, joten mitään kotiverkossasi ei avata internetiin.",
+      "stateOn": "Päällä · {{value}} %",
+      "nodeAction": "Lähetä lampulle"
+    },
+    "works": {
+      "heading": "Tuo laitteet Home Assistantista, Zigbee2MQTT:stä tai omasta laiteohjelmistostasi",
+      "text": "Node-RED toimii siltana. Jos laitteesi jo tottelevat Home Assistantia, Zigbee2MQTT:tä tai kotisi MQTT-välittäjää, Node-RED-työnkulku voi välittää äänikomennot niille ja lähettää niiden tilan takaisin.",
+      "broker": "MQTT-välittäjäsi",
+      "note": "Laitteesi ja niiden laiteohjelmisto eivät koskaan itse ota yhteyttä tähän palveluun. Vain Node-RED-solmut tekevät sen, tililläsi kirjautuneina.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED-lisäosa · Home Assistant -solmut",
+        "text": "Aja Node-RED Home Assistantin lisäosana ja asenna Home Assistant -solmut. Äänikomento kutsuu Home Assistantin toimintoa, ja entiteettien muutokset palaavat Alexalle ja Googlelle tilana.",
+        "link": "Home Assistant -opas"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "Node-REDin MQTT-solmut",
+        "text": "Zigbee2MQTT tuo jokaisen Zigbee-laitteen MQTT-välittäjällesi. Node-REDin MQTT-solmut muuttavat äänikomennon set-viestiksi ja laitteen päivitykset tilaksi.",
+        "link": "Zigbee2MQTT-opas"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome tai oma laiteohjelmistosi",
+        "via": "MQTT-välittäjäsi · Node-RED",
+        "text": "Laitteet viestivät kotiverkkosi MQTT-välittäjän kanssa. Node-RED välittää komennot niille ja niiden tilan takaisin tuon välittäjän ja tämän palvelun välillä.",
+        "link": "MQTT-laitteet ja Tasmota"
+      }
+    },
+    "types": {
+      "heading": "Laitteet, joita voit kuvata",
+      "text": "Valitse tyyppi ja se, mitä laite osaa; silloin Alexa ja Google tietävät, mitä tarjota. Taustalla voi olla mitä tahansa, mihin työnkulkusi ylettyy: MQTT, HTTP, Zigbee tai oma koodisi.",
+      "limits": "Kaikki tyypit toimivat Alexan ja Googlen kanssa, ellei toisin mainita. Alexan kanssa enintään 300 laitetta tiliä kohden.",
+      "more": "Laitetyypit ja rajoitukset",
+      "lights": {
+        "name": "Valot ja himmentimet",
+        "text": "Päälle, pois ja kirkkaus"
+      },
+      "colour": {
+        "name": "Väri- ja valkoiset valot",
+        "text": "Väri ja värilämpötila"
+      },
+      "plugs": {
+        "name": "Pistokkeet ja kytkimet",
+        "text": "Päälle ja pois"
+      },
+      "thermostats": {
+        "name": "Termostaatit",
+        "text": "Tavoitelämpötila ja tila"
+      },
+      "blinds": {
+        "name": "Kaihtimet",
+        "text": "Avaus, sulkeminen ja asento"
+      },
+      "fans": {
+        "name": "Tuulettimet",
+        "text": "Päälle, pois ja nopeus"
+      },
+      "locks": {
+        "name": "Lukot",
+        "text": "Lukitus ja avaus; Google kysyy PIN-koodia"
+      },
+      "scenes": {
+        "name": "Tilanteet",
+        "text": "Yksi lause käynnistää useita asioita"
+      },
+      "media": {
+        "name": "Televisiot ja kaiuttimet",
+        "text": "Äänenvoimakkuus molemmissa; tulolähde, kanava ja toisto Alexassa"
+      },
+      "sensors": {
+        "name": "Lämpötila-, liike- ja ovianturit",
+        "text": "Käynnistä Alexa-rutiineja antureillasi"
+      }
+    },
+    "same": {
+      "heading": "Sama viesti kummalta tahansa avustajalta",
+      "phrase": "Set {{name}} to 80%",
+      "text": "”{{phrase}}” saapuu samoilla <code>msg.command</code>-, <code>msg.payload</code>- ja <code>msg.name</code>-arvoilla sekä Alexalta että Googlelta. Vain avustajien omat lisätiedot eroavat.",
+      "state": "Kun valo muuttuu muulla tavalla, lähetä sen uusi tila laitteen tilasolmulle, niin Alexa- ja Google-sovellukset näyttävät sen.",
+      "firstFlow": "Kokeile ensimmäisellä työnkululla",
+      "messages": "Viestit rajapinnoittain",
+      "heardBy": "Kuulija",
+      "alexa": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, set {{name}} to 80%"
+    },
+    "close": {
+      "heading": "Aloita yhdellä laitteella",
+      "text": "Voit kokeilla ennen kuin liität mitään oikeaa: ensimmäinen työnkulku näyttää jokaisen komennon Node-REDin debug-sivupalkissa.",
+      "start": "Lue aloitusohjeet"
+    },
+    "support": "Ylläpito katetaan lahjoituksilla. Jos palvelusta on sinulle hyötyä, voit tukea sitä <a href=\"{{paypal}}\">PayPalin</a> tai <a href=\"{{sponsors}}\">GitHub Sponsorsin</a> kautta."
+  },
+  "credits": {
+    "intro": "Sivuston kuvat ovat Unsplashista. Niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> nojalla, ja ne jaetaan tältä sivustolta."
   }
 }

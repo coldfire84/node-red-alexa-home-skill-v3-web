@@ -2,7 +2,7 @@
 title: Kaip tai veikia
 summary: Kas vyksta nuo „Alexa, turn on the lamp“ iki jūsų Node-RED srauto.
 order: 1
-source: 1
+source: 2
 ---
 
 Ši svetainė sujungia Alexa ir Google Home su jūsų Node-RED. Čia aprašote savo įrenginius, susiejate Alexa arba Google paskyrą, o Node-RED kiekvieną komandą gauna kaip pranešimą, į kurį jūsų srautas gali reaguoti.
@@ -17,7 +17,7 @@ light-bulb | Jūsų įrenginys | Įsijungia, o tada jūsų srautas gali pranešt
 
 ## Ko jums reikia {#what-you-need}
 
-- Node-RED, veikiančio Raspberry Pi, namų serveryje ar bet kuriame nuolat įjungtame kompiuteryje.
+- Node-RED, veikiančio namų serveryje, nedideliame vienos plokštės kompiuteryje ar bet kuriame nuolat įjungtame kompiuteryje.
 - Alexa arba Google Home programėlės telefone.
 - Ko nors, ką valdysite: išmaniųjų kištukų, šviestuvų ar bet ko, su kuo Node-RED gali susikalbėti. Pradžiai jokios įrangos nereikia: pirmasis srautas tik parodo komandą Node-RED.
 

@@ -12,7 +12,8 @@
     "lostPassword": "Konta atkopšana",
     "account": "Mans konts",
     "devices": "Manas ierīces",
-    "linking": "Konta saistīšana"
+    "linking": "Konta saistīšana",
+    "credits": "Fotoattēlu autori"
   },
   "nav": {
     "main": "Galvenā",
@@ -28,7 +29,8 @@
     "myDevices": "Manas ierīces",
     "myAccount": "Mans konts",
     "logout": "Izrakstīties",
-    "help": "Palīdzība"
+    "help": "Palīdzība",
+    "skip": "Pāriet uz saturu"
   },
   "theme": {
     "label": "Motīvs",
@@ -44,61 +46,17 @@
   "footer": {
     "legal": "Juridiskā informācija",
     "privacy": "Privātuma politika",
-    "terms": "Pakalpojuma noteikumi"
+    "terms": "Pakalpojuma noteikumi",
+    "source": "Pirmkods GitHub",
+    "credits": "Fotoattēlu autori",
+    "runBy": "{{brand}} uztur CB-NET. To nav izveidojis vai apstiprinājis Amazon, Google vai OpenJS Foundation. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
   },
   "common": {
     "close": "Aizvērt"
   },
   "home": {
     "support": "Šī pakalpojuma turpmāko izstrādi un uzturēšanas izmaksas varat atbalstīt, izmantojot PayPal: {{paypalButton}}, vai arī <a href=\"{{sponsors}}\">programmā GitHub Sponsors.</a>",
-    "donate": "Ziedot ar PayPal",
-    "disclaimer": "<b>Atruna</b>: Ne es, ne šī pakalpojuma un vietnes veidotāji nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
-    "eyebrow": "Balss vadība Node-RED",
-    "heading": "Jūs pasakāt, Node-RED izdara.",
-    "lead": "Savienojiet Alexa un Google Home ar plūsmām, kuras jau izmantojat. Jūsu ierīces, jūsu mezgli, jūsu noteikumi.",
-    "ctaRegister": "Izveidot bezmaksas kontu",
-    "ctaStart": "Kā tas darbojas",
-    "ctaDevices": "Uz \"Manas ierīces\"",
-    "ctaHelp": "Atvērt palīdzību",
-    "factAssistants": "Alexa un Google Home",
-    "factFree": "Bezmaksas un atvērtā koda",
-    "factLanguages": "{{number}} valodās",
-    "stepsHeading": "Gatavs darbam trīs soļos",
-    "step1Title": "Aprakstiet savas ierīces",
-    "step1Text": "Piešķiriet katrai ierīcei nosaukumu un norādiet, ko tā spēj: ieslēgšana un izslēgšana, spilgtums, krāsa, temperatūra.",
-    "step2Title": "Sasaistiet Alexa vai Google",
-    "step2Text": "Iespējojiet prasmi Alexa lietotnē vai sasaistiet pakalpojumu Google Home. Jūsu ierīces parādās dažu sekunžu laikā.",
-    "step3Title": "Izveidojiet plūsmu",
-    "step3Text": "Pievienojiet mezglus Node-RED. Katra balss komanda pienāk kā ziņojums, uz kuru jūsu plūsma var reaģēt.",
-    "stepsMore": "Lasīt \"Darba sākšana\"",
-    "flowHeading": "Jūsu Node-RED, jūsu noteikumi",
-    "flowText": "Komandas pienāk kā vienkārši ziņojumi, vienādi no Alexa un Google. Nosūtiet tos tālāk ar jebkuru mezglu, ko jūsu plūsma jau izmanto: MQTT, HTTP, Zigbee vai savu kodu.",
-    "flowAlt": "Raspberry Pi plate uz tumša galda",
-    "flowExample": "Ziņojuma piemērs: msg.command ir SetBrightness un msg.payload ir 40",
-    "devicesHeading": "Gaismas, kontaktdakšas, termostati, žalūzijas un vēl daudz kas",
-    "devicesText": "No vienas viedās kontaktdakšas līdz termostatam ar režīmiem: izvēlieties ierīces veidu un to, ko tā spēj, un Alexa un Google zinās, ko piedāvāt.",
-    "devicesAlt": "Rozā mirdzoša vieda spuldze blakus diviem maziem sensoriem",
-    "devicesMore": "Ierīču veidi un ko atbalsta katrs asistents",
-    "stateHeading": "Lietotnes rāda patieso stāvokli",
-    "stateText": "Nospiediet lampas slēdzi, un Alexa un Google lietotnes to parādīs. Ziņojiet stāvokli no savas plūsmas un ļaujiet sensoriem palaist Alexa rutīnas.",
-    "stateAlt": "Silti mirdzoša koka piekaramā lampa krēslainā istabā",
-    "stateMore": "Kā ziņot stāvokli",
-    "recipesHeading": "Sāciet ar gatavu plūsmu",
-    "recipesText": "Nokopējiet plūsmu, ielīmējiet to Node-RED un izvēlieties savu ierīci. Katrā receptē parādīts, ko varat teikt un kas nonāk jūsu plūsmā.",
-    "recipesAll": "Visas plūsmu receptes",
-    "recipes": {
-      "lights": "Gaismas un aptumšotāji",
-      "plugs": "Kontaktdakšas un slēdži",
-      "thermostats": "Termostati",
-      "blinds": "Žalūzijas un ventilatori",
-      "sensors": "Sensori",
-      "media": "Slēdzenes, ainas un multivide"
-    },
-    "supportHeading": "Bezmaksas, darbojas ar ziedojumu atbalstu",
-    "supportText": "Ja šis pakalpojums jums ir noderīgs, varat palīdzēt segt tā mitināšanas izmaksas.",
-    "sponsors": "GitHub Sponsors",
-    "source": "Pirmkods GitHub",
-    "credits": "Foto autori"
+    "donate": "Ziedot ar PayPal"
   },
   "interfaces": {
     "BrightnessController": "Spilgtuma vadība",
@@ -132,7 +90,7 @@
     "privacyLink": "Noklikšķiniet, lai skatītu ar šo pakalpojumu saistīto <a href=\"/privacy\">privātuma politiku</a>.",
     "privacySummary": "Faktiski tiek glabāts ierobežots personas datu apjoms, proti, jūsu e-pasta adrese, lietotājvārds, dzīvesvietas valsts un informācija, ko ievadāt par konkrētām ierīcēm, kuras vēlaties vadīt. IP adreses tiek glabātas arī reversā starpniekservera žurnālos un Google Analytics, lai palīdzētu novērst pakalpojuma problēmas.",
     "cookiesSummary": "Sīkfaili tiek izmantoti, lai uzturētu pārlūka sesijas un sekotu pakalpojuma veiktspējai, izmantojot Google Analytics platformas. Šie dati ļauj nākotnē uzlabot/ attīstīt pakalpojumu, lai novērstu veiktspējas problēmas.",
-    "intro": "{{brand}} savieno Amazon Alexa un Google Home ar jūsu Node-RED plūsmām. Pakalpojums ir bezmaksas un atvērtā koda.",
+    "intro": "{{brand}} savieno Amazon Alexa un Google Home ar jūsu Node-RED plūsmām.",
     "creditsHeading": "Foto autori",
     "creditsIntro": "Sākumlapas fotoattēli ir no Unsplash un tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash licenci</a>.",
     "creditsItem": "Foto: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
@@ -245,7 +203,63 @@
     "deleteLabel": "Dzēst {{name}}",
     "add": "Pievienot ierīci",
     "changesSent": "Jūsu ierīču izmaiņas tiek automātiski nosūtītas uz saistītajiem Alexa un Google Home kontiem, parasti dažu sekunžu laikā. Saistot vai atkārtoti saistot Alexa prasmi, Alexa arī tiek nosūtītas jūsu ierīces.",
-    "helpLink": "Palīdzība par ierīcēm"
+    "helpLink": "Palīdzība par ierīcēm",
+    "alexaOnly": "Tikai Alexa",
+    "state": {
+      "on": "Ieslēgts",
+      "off": "Izslēgts",
+      "open": "Atvērts",
+      "closed": "Aizvērts",
+      "locked": "Aizslēgts",
+      "unlocked": "Atslēgts",
+      "motion": "Kustība",
+      "noMotion": "Nav kustības",
+      "contactOpen": "Atvērts",
+      "contactClosed": "Aizvērts",
+      "brightness": "Spilgtums {{value}}%",
+      "position": "pozīcija {{value}}",
+      "percentage": "{{value}}%",
+      "volume": "skaļums {{value}}",
+      "heatingTo": "iestatīts uz {{value}}",
+      "notReported": "Stāvoklis nav ziņots",
+      "scene": "Ainām nav stāvokļa",
+      "none": "Stāvokļa vēl nav"
+    },
+    "subRooms": "{{devices}} {{rooms}}.",
+    "rooms_zero": "{{count}} telpās",
+    "rooms_one": "{{count}} telpā",
+    "rooms_other": "{{count}} telpās",
+    "roomsNote": "Telpas tiek ņemtas no katras ierīces telpas iestatījuma, ko izmanto arī Google Home.",
+    "noRoom": "Bez telpas",
+    "find": "Meklēt ierīci",
+    "noMatch": "Neviena ierīce neatbilst.",
+    "filters": {
+      "label": "Rādīt",
+      "all": "Visas",
+      "lights": "Gaismas",
+      "plugs": "Kontaktdakšas un slēdži",
+      "climate": "Klimats",
+      "blinds": "Žalūzijas",
+      "security": "Slēdzenes",
+      "media": "Multivide un ainas",
+      "sensors": "Sensori",
+      "other": "Citas"
+    },
+    "links": {
+      "label": "Savienojumi",
+      "linked": "Sasaistīts",
+      "notLinked": "Nav sasaistīts",
+      "howToLink": "Kā sasaistīt",
+      "seenToday": "Redzēts šodien",
+      "seen": "Pēdējo reizi redzēts {{date}}",
+      "notSeen": "Vēl nav redzēts",
+      "howToConnect": "Kā savienot"
+    },
+    "empty": {
+      "heading": "Ierīču vēl nav",
+      "text": "Pievienojiet ierīci šeit, pēc tam sasaistiet Alexa vai Google Home un pievienojiet tās mezglu Node-RED.",
+      "help": "Pievienojiet savu pirmo ierīci"
+    }
   },
   "deviceForm": {
     "title": "Ierīces konfigurācija",
@@ -689,7 +703,16 @@
         "text": "Sāciet no tā, ko redzat. Katrā lapā pārbaudes ir sakārtotas secīgi."
       },
       "allTopics": "Visas tēmas",
-      "languages": "Sadaļa \"Darba sākšana\" ir pieejama visās {{number}} vietnes valodās. Citi raksti pagaidām ir angļu valodā, un tas ir norādīts to sākumā."
+      "languages": "Sadaļa \"Darba sākšana\" ir pieejama visās {{number}} vietnes valodās. Citi raksti pagaidām ir angļu valodā, un tas ir norādīts to sākumā.",
+      "often": "Bieži meklēts:",
+      "oftenLinks": {
+        "notResponding": "neatbild",
+        "linkAlexa": "sasaistīt Alexa",
+        "reportState": "ziņot stāvokli",
+        "thermostat": "termostats"
+      },
+      "pathText": "No jauna konta līdz pirmajai balss komandai. Visās {{number}} vietnes valodās.",
+      "stuck": "Joprojām neizdodas? <a href=\"{{url}}\">Kā lūgt palīdzību</a>"
     },
     "setup": {
       "heading": "Jūsu iestatījumi",
@@ -738,7 +761,7 @@
       },
       "guides": {
         "title": "Papildu pamācības",
-        "summary": "Ārpus galvenā ceļa: MQTT ierīces un pāreja no cita pakalpojuma."
+        "summary": "Ārpus galvenā ceļa: MQTT ierīces, Zigbee2MQTT, Home Assistant un pāreja no cita pakalpojuma."
       }
     },
     "nav": {
@@ -776,7 +799,13 @@
       "download": "Lejupielādēt",
       "copy": "Kopēt plūsmu",
       "json": "Kopējamā plūsma"
-    }
+    },
+    "path": {
+      "done": "Pabeigts"
+    },
+    "minutes_zero": "{{count}} minūšu",
+    "minutes_one": "{{count}} minūte",
+    "minutes_other": "{{count}} minūtes"
   },
   "helpClient": {
     "copy": "Kopēt",
@@ -787,5 +816,172 @@
     "resultsFound_zero": "Atrasti {{count}} raksti",
     "resultsFound_one": "Atrasts {{count}} raksts",
     "resultsFound_other": "Atrasti {{count}} raksti"
+  },
+  "landing": {
+    "heading": "Izmantojiet Alexa un Google Home ar savām Node-RED plūsmām",
+    "lead": "Aprakstiet šeit savas ierīces un sasaistiet Alexa vai Google Home. Kad kāds runā ar ierīci, tās mezgls Node-RED nosūta jūsu plūsmai ziņojumu, un pārējo izdara jūsu plūsma.",
+    "ctaRegister": "Izveidot kontu",
+    "ctaDevices": "Uz \"Manas ierīces\"",
+    "copy": "Kopēt",
+    "copied": "Nokopēts",
+    "names": {
+      "floorLamp": "Stāvlampa",
+      "kettle": "Tējkanna",
+      "blinds": "Guļamistabas žalūzijas",
+      "heating": "Apkure",
+      "frontDoor": "Ārdurvis",
+      "bedroomLight": "Guļamistabas gaisma"
+    },
+    "hero": {
+      "example": "Piemērs: viena balss komanda un ziņojums, par kuru tā kļūst",
+      "say": "Hey Google, turn off {{name}}",
+      "meta": "Google Home · Dzīvojamā istaba · 08:05",
+      "arrived": "Pienāca {{time}}",
+      "foot": "Ko mezgls {{name}} nosūta jūsu plūsmai",
+      "install": "Instalējamie Node-RED mezgli"
+    },
+    "photos": {
+      "hero": "Gaiša dzīvojamā istaba: balts dīvāns, lodveida stāvlampa un plats logs uz kokiem",
+      "blinds": "Rīta saule caur žalūzijām met svītras uz balto gultasveļu",
+      "kitchen": "Gaiša virtuves darba virsma ar misiņa krānu, garšaugiem un ābolu bļodu",
+      "evening": "Dzīvojamā istaba krēslā ar iedegtām lampām pie stūra dīvāna",
+      "heating": "Balts radiators zem loga, blakus stāvlampa",
+      "door": "Priekšnams ar koka kāpnēm un stiklotām ārdurvīm",
+      "switch": "Misiņa pārslēgs uz baltas sienas plāksnes",
+      "hall": "Gaitenis, kas ved uz mierīgu dzīvojamo istabu un ēdamistabu",
+      "radiator": "Balts radiators pie gaiši zaļas sienas saules gaismā"
+    },
+    "day": {
+      "heading": "Ko saņem jūsu plūsma",
+      "text": "Piecas komandas no vienas dienas mājās. Katra pienāk kā tāda paša veida ziņojums neatkarīgi no tā, kurš asistents to sadzirdēja, tāpēc viena plūsma var apkalpot abus.",
+      "timeOfDay": "Diennakts laiks",
+      "earlier": "Agrāk",
+      "later": "Vēlāk",
+      "rail": "Komandas dienas gaitā",
+      "footnote": "Ierīču nosaukumi ir piemēri. Slēdzenes nav pieejamas visās Alexa valstīs.",
+      "blinds": {
+        "say": "Alexa, open {{name}}",
+        "who": "Alexa · Iekšējās žalūzijas · Diapazons"
+      },
+      "kettle": {
+        "say": "Hey Google, turn on {{name}}",
+        "who": "Google Home · Viedā kontaktdakša · Barošana"
+      },
+      "lamp": {
+        "say": "Alexa, set {{name}} to 40%",
+        "who": "Alexa · Gaisma · Spilgtums"
+      },
+      "heating": {
+        "say": "Hey Google, set {{name}} to 19 degrees",
+        "who": "Google Home · Termostats"
+      },
+      "door": {
+        "say": "Alexa, lock {{name}}",
+        "who": "Alexa · Viedā slēdzene · Slēdzene"
+      }
+    },
+    "how": {
+      "heading": "Kā daļas savienojas",
+      "text": "Šī vietne glabā jūsu ierīču sarakstu un saites ar Alexa un Google. Komandas saņem mezgli Node-RED. Jūsu plūsma izlemj, kas notiek.",
+      "step1Title": "Pievienojiet ierīces šeit",
+      "step1Text": "Piešķiriet katrai nosaukumu, ko teiksiet, veidu un to, ko tā spēj: ieslēgšana un izslēgšana, spilgtums, krāsa, temperatūra.",
+      "step2Title": "Sasaistiet Alexa vai Google Home",
+      "step2Text": "Iespējojiet prasmi Alexa lietotnē vai sasaistiet pakalpojumu Google Home lietotnē. Jūsu ierīces tur parādās dažu sekunžu laikā.",
+      "step3Title": "Pievienojiet mezglus Node-RED",
+      "step3Text": "Instalējiet <code translate=\"no\">node-red-contrib-alexa-smart-home</code> no paletes un novietojiet plūsmā pa vienam mezglam katrai ierīcei.",
+      "outbound": "Mezgls pats savienojas ar šo pakalpojumu, tāpēc nekas jūsu mājas tīklā netiek atvērts internetam.",
+      "stateOn": "Ieslēgts · {{value}}%",
+      "nodeAction": "Sūtīt uz lampu"
+    },
+    "works": {
+      "heading": "Pievienojiet ierīces no Home Assistant, Zigbee2MQTT vai savas programmaparatūras",
+      "text": "Node-RED ir tilts. Ja jūsu ierīces jau klausa Home Assistant, Zigbee2MQTT vai MQTT brokerim jūsu mājās, Node-RED plūsma var nodot tām balss komandas un sūtīt atpakaļ to stāvokli.",
+      "broker": "Jūsu MQTT brokeris",
+      "note": "Jūsu ierīces un programmaparatūra nekad pašas nesavienojas ar šo pakalpojumu. To dara tikai Node-RED mezgli, kas pierakstīti ar jūsu kontu.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED papildinājums · Home Assistant mezgli",
+        "text": "Darbiniet Node-RED kā Home Assistant papildinājumu un instalējiet Home Assistant mezglus. Balss komanda izsauc Home Assistant darbību, un entītiju izmaiņas nonāk atpakaļ Alexa un Google kā stāvoklis.",
+        "link": "Home Assistant pamācība"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "Node-RED MQTT mezgli",
+        "text": "Zigbee2MQTT novieto katru Zigbee ierīci jūsu MQTT brokerī. Node-RED MQTT mezgli pārvērš balss komandu par set ziņojumu un ierīces atjauninājumus par stāvokli.",
+        "link": "Zigbee2MQTT pamācība"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome vai sava programmaparatūra",
+        "via": "Jūsu MQTT brokeris · Node-RED",
+        "text": "Ierīces sazinās ar MQTT brokeri jūsu mājas tīklā. Node-RED starp šo brokeri un šo pakalpojumu nodod tām komandas un sūta atpakaļ to stāvokli.",
+        "link": "MQTT ierīces un Tasmota"
+      }
+    },
+    "types": {
+      "heading": "Ierīces, ko varat aprakstīt",
+      "text": "Izvēlieties veidu un to, ko ierīce spēj, un Alexa un Google zinās, ko piedāvāt. Aiz tās var būt jebkas, ko jūsu plūsma var sasniegt: MQTT, HTTP, Zigbee vai jūsu pašu kods.",
+      "limits": "Katrs veids darbojas ar Alexa un Google, ja vien nav norādīts citādi. Ar Alexa vienā kontā var būt līdz 300 ierīcēm.",
+      "more": "Ierīču veidi un ierobežojumi",
+      "lights": {
+        "name": "Gaismas un regulatori",
+        "text": "Ieslēgšana, izslēgšana un spilgtums"
+      },
+      "colour": {
+        "name": "Krāsainas un baltas gaismas",
+        "text": "Krāsa un krāsu temperatūra"
+      },
+      "plugs": {
+        "name": "Kontaktdakšas un slēdži",
+        "text": "Ieslēgšana un izslēgšana"
+      },
+      "thermostats": {
+        "name": "Termostati",
+        "text": "Mērķa temperatūra un režīms"
+      },
+      "blinds": {
+        "name": "Žalūzijas",
+        "text": "Atvēršana, aizvēršana un pozīcija"
+      },
+      "fans": {
+        "name": "Ventilatori",
+        "text": "Ieslēgšana, izslēgšana un ātrums"
+      },
+      "locks": {
+        "name": "Slēdzenes",
+        "text": "Aizslēgšana un atslēgšana; Google prasa PIN kodu"
+      },
+      "scenes": {
+        "name": "Ainas",
+        "text": "Viena frāze palaiž vairākas lietas"
+      },
+      "media": {
+        "name": "Televizori un skaļruņi",
+        "text": "Skaļums abos; ievade, kanāls un atskaņošana ar Alexa"
+      },
+      "sensors": {
+        "name": "Temperatūras, kustības un kontakta sensori",
+        "text": "Palaidiet Alexa rutīnas no saviem sensoriem"
+      }
+    },
+    "same": {
+      "heading": "Tas pats ziņojums no abiem asistentiem",
+      "phrase": "Set {{name}} to 80%",
+      "text": "“{{phrase}}” pienāk ar tiem pašiem <code>msg.command</code>, <code>msg.payload</code> un <code>msg.name</code> gan no Alexa, gan no Google. Atšķiras tikai paša asistenta papildu dati.",
+      "state": "Kad gaisma mainās citādā veidā, nosūtiet tās jauno stāvokli ierīces stāvokļa mezglam, un Alexa un Google lietotnes to parādīs.",
+      "firstFlow": "Izmēģiniet ar pirmo plūsmu",
+      "messages": "Ziņojumi katrai saskarnei",
+      "heardBy": "Sadzirdēja",
+      "alexa": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, set {{name}} to 80%"
+    },
+    "close": {
+      "heading": "Sāciet ar vienu ierīci",
+      "text": "To var izmēģināt, pirms pievienojat kaut ko īstu: pirmā plūsma parāda katru komandu Node-RED atkļūdošanas sānjoslā.",
+      "start": "Lasīt \"Darba sākšana\""
+    },
+    "support": "Hostingu apmaksā ziedojumi. Ja šis pakalpojums jums noder, varat palīdzēt, izmantojot <a href=\"{{paypal}}\">PayPal</a> vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+  },
+  "credits": {
+    "intro": "Šīs vietnes fotoattēli ir no Unsplash. Tie tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash License</a> un tiek piegādāti no šīs vietnes."
   }
 }

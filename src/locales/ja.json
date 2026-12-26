@@ -12,7 +12,8 @@
     "lostPassword": "アカウントの復旧",
     "account": "マイアカウント",
     "devices": "マイデバイス",
-    "linking": "アカウントリンク"
+    "linking": "アカウントリンク",
+    "credits": "写真のクレジット"
   },
   "nav": {
     "main": "メイン",
@@ -28,7 +29,8 @@
     "myDevices": "マイデバイス",
     "myAccount": "マイアカウント",
     "logout": "ログアウト",
-    "help": "ヘルプ"
+    "help": "ヘルプ",
+    "skip": "本文へスキップ"
   },
   "theme": {
     "label": "テーマ",
@@ -44,61 +46,17 @@
   "footer": {
     "legal": "法的情報",
     "privacy": "プライバシーポリシー",
-    "terms": "利用規約"
+    "terms": "利用規約",
+    "source": "GitHub のソースコード",
+    "credits": "写真のクレジット",
+    "runBy": "{{brand}} は CB-NET が運営しています。Amazon、Google、OpenJS Foundation が作成または推奨しているものではありません。このサービスはご自身の責任でご利用ください。制作者は、その利用によって生じたいかなる損失や損害についても責任を負いません。"
   },
   "common": {
     "close": "閉じる"
   },
   "home": {
     "support": "このサービスの継続的な開発とホスティング費用は、PayPal（{{paypalButton}}）または<a href=\"{{sponsors}}\">GitHub Sponsorsプログラム</a>でご支援いただけます。",
-    "donate": "PayPalで寄付",
-    "disclaimer": "<b>免責事項</b>: 私／本サービスおよびWebサイトの作成者は、その利用から生じるいかなる問題（機器や財産の損失・損傷、人身傷害または死亡を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
-    "eyebrow": "Node-RED を音声で操作",
-    "heading": "話しかけるだけ。あとは Node-RED のフローにおまかせ。",
-    "lead": "いま使っているフローに Alexa と Google Home をつなぎましょう。デバイスもノードもルールも、すべてあなたのものです。",
-    "ctaRegister": "無料アカウントを作成",
-    "ctaStart": "しくみを見る",
-    "ctaDevices": "マイデバイスへ",
-    "ctaHelp": "ヘルプを開く",
-    "factAssistants": "Alexa と Google Home",
-    "factFree": "無料のオープンソース",
-    "factLanguages": "{{number}} 言語に対応",
-    "stepsHeading": "3 つの手順ですぐに使えます",
-    "step1Title": "デバイスを登録する",
-    "step1Text": "デバイスごとに名前を付け、できることを指定します：オン/オフ、明るさ、色、温度など。",
-    "step2Title": "Alexa または Google をリンクする",
-    "step2Text": "Alexa アプリでスキルを有効にするか、Google Home でサービスをリンクします。数秒でデバイスが表示されます。",
-    "step3Title": "フローを作る",
-    "step3Text": "Node-RED にノードを追加します。音声コマンドはそれぞれメッセージとして届き、フローで処理できます。",
-    "stepsMore": "「はじめに」を読む",
-    "flowHeading": "あなたの Node-RED、あなたのルール",
-    "flowText": "コマンドはシンプルなメッセージとして届き、Alexa からでも Google からでも同じ形です。MQTT、HTTP、Zigbee、自作のコードなど、フローですでに使っているどのノードにでも渡せます。",
-    "flowAlt": "暗い色の机の上に置かれた Raspberry Pi のボード",
-    "flowExample": "メッセージの例：msg.command が SetBrightness、msg.payload が 40",
-    "devicesHeading": "照明、プラグ、サーモスタット、ブラインドなど",
-    "devicesText": "スマートプラグ 1 つから、モード付きのサーモスタットまで。デバイスの種類とできることを選べば、Alexa と Google が何を提供すればよいかを理解します。",
-    "devicesAlt": "2 つの小さなセンサーの横でピンク色に光るスマート電球",
-    "devicesMore": "デバイスの種類と各アシスタントの対応状況",
-    "stateHeading": "アプリの表示もいつも最新",
-    "stateText": "ランプのスイッチを押すと、Alexa アプリと Google アプリにも反映されます。フローから状態を報告し、センサーで Alexa の定型アクションを開始できます。",
-    "stateAlt": "薄暗い部屋で温かく灯る木製のペンダントランプ",
-    "stateMore": "状態の報告方法",
-    "recipesHeading": "用意されたフローから始めましょう",
-    "recipesText": "フローをコピーして Node-RED に貼り付け、デバイスを選ぶだけです。各レシピでは、話しかける言葉とフローに届く内容を紹介しています。",
-    "recipesAll": "フローのレシピ一覧",
-    "recipes": {
-      "lights": "照明と調光器",
-      "plugs": "プラグとスイッチ",
-      "thermostats": "サーモスタット",
-      "blinds": "ブラインドとファン",
-      "sensors": "センサー",
-      "media": "ロック、シーン、メディア"
-    },
-    "supportHeading": "無料で使えます。運営は寄付に支えられています",
-    "supportText": "このサービスが役に立ったら、ホスティング費用の支援をお願いします。",
-    "sponsors": "GitHub Sponsors",
-    "source": "GitHub のソースコード",
-    "credits": "写真のクレジット"
+    "donate": "PayPalで寄付"
   },
   "interfaces": {
     "BrightnessController": "明るさ制御",
@@ -132,7 +90,7 @@
     "privacyLink": "本サービスの<a href=\"/privacy\">プライバシーポリシー</a>はこちらからご覧いただけます。",
     "privacySummary": "実際に保存される個人データは限られており、メールアドレス、ユーザー名、居住国、および操作したい特定のデバイスについて入力した情報です。サービスの問題のトラブルシューティングに役立てるため、IPアドレスもリバースプロキシのログとGoogle アナリティクスに保存されます。",
     "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスのプラットフォームを通じてサービスのパフォーマンスを追跡するために使用されます。このデータは、パフォーマンスの問題に対処するための今後のサービスの改善/開発に役立てられます。",
-    "intro": "{{brand}} は、Amazon Alexa と Google Home をあなたの Node-RED フローにつなぎます。無料で使えるオープンソースです。",
+    "intro": "{{brand}} は、Amazon Alexa と Google Home をあなたの Node-RED フローにつなぎます。",
     "creditsHeading": "写真のクレジット",
     "creditsIntro": "ホームページの写真は Unsplash のもので、<a href=\"{{license}}\">Unsplash ライセンス</a>に基づいて使用しています。",
     "creditsItem": "写真：<a href=\"{{profile}}\">{{name}}</a>（<a href=\"{{page}}\">Unsplash</a>）"
@@ -243,7 +201,61 @@
     "deleteLabel": "{{name}}を削除",
     "add": "デバイスを追加",
     "changesSent": "デバイスへの変更は、リンク済みのAlexaアカウントとGoogle Homeアカウントに自動で送信されます。通常は数秒以内です。Alexaスキルをリンクまたはリンクし直したときにも、デバイスがAlexaに送信されます。",
-    "helpLink": "デバイスについてのヘルプ"
+    "helpLink": "デバイスについてのヘルプ",
+    "alexaOnly": "Alexa のみ",
+    "state": {
+      "on": "オン",
+      "off": "オフ",
+      "open": "開",
+      "closed": "閉",
+      "locked": "施錠中",
+      "unlocked": "解錠中",
+      "motion": "動きあり",
+      "noMotion": "動きなし",
+      "contactOpen": "開",
+      "contactClosed": "閉",
+      "brightness": "明るさ {{value}}%",
+      "position": "位置 {{value}}",
+      "percentage": "{{value}}%",
+      "volume": "音量 {{value}}",
+      "heatingTo": "設定 {{value}}",
+      "notReported": "状態は報告されていません",
+      "scene": "シーンには状態がありません",
+      "none": "まだ状態がありません"
+    },
+    "subRooms": "{{rooms}}に {{devices}}。",
+    "rooms_other": "{{count}} 部屋",
+    "roomsNote": "部屋は各デバイスの部屋の設定から取得します。この設定は Google Home でも使われます。",
+    "noRoom": "部屋なし",
+    "find": "デバイスを検索",
+    "noMatch": "一致するデバイスはありません。",
+    "filters": {
+      "label": "表示",
+      "all": "すべて",
+      "lights": "照明",
+      "plugs": "プラグとスイッチ",
+      "climate": "空調",
+      "blinds": "ブラインド",
+      "security": "ロック",
+      "media": "メディアとシーン",
+      "sensors": "センサー",
+      "other": "その他"
+    },
+    "links": {
+      "label": "接続",
+      "linked": "リンク済み",
+      "notLinked": "未リンク",
+      "howToLink": "リンクの方法",
+      "seenToday": "今日接続あり",
+      "seen": "最終接続 {{date}}",
+      "notSeen": "まだ接続がありません",
+      "howToConnect": "接続の方法"
+    },
+    "empty": {
+      "heading": "まだデバイスがありません",
+      "text": "ここでデバイスを追加し、Alexa または Google Home をリンクして、そのノードを Node-RED に追加します。",
+      "help": "最初のデバイスを追加する"
+    }
   },
   "deviceForm": {
     "title": "デバイスの設定",
@@ -685,7 +697,16 @@
         "text": "目の前の症状から始めましょう。各ページで、確認する項目を順番に案内します。"
       },
       "allTopics": "すべてのトピック",
-      "languages": "「はじめに」は、このサイトの全 {{number}} 言語で読めます。そのほかの記事は今のところ英語で、記事の冒頭にその旨を表示しています。"
+      "languages": "「はじめに」は、このサイトの全 {{number}} 言語で読めます。そのほかの記事は今のところ英語で、記事の冒頭にその旨を表示しています。",
+      "often": "よく検索される項目：",
+      "oftenLinks": {
+        "notResponding": "応答しない",
+        "linkAlexa": "Alexa をリンク",
+        "reportState": "状態の報告",
+        "thermostat": "サーモスタット"
+      },
+      "pathText": "新しいアカウントから最初の音声コマンドまで。このサイトの全 {{number}} 言語で読めます。",
+      "stuck": "それでも解決しない場合は <a href=\"{{url}}\">サポートを依頼する</a>"
     },
     "setup": {
       "heading": "あなたの設定状況",
@@ -730,7 +751,7 @@
       },
       "guides": {
         "title": "オプションのガイド",
-        "summary": "基本の手順以外の内容：MQTT デバイスや、他のサービスからの移行など。"
+        "summary": "基本の手順以外の内容：MQTT デバイス、Zigbee2MQTT、Home Assistant、他のサービスからの移行。"
       }
     },
     "nav": {
@@ -766,7 +787,11 @@
       "download": "ダウンロード",
       "copy": "フローをコピー",
       "json": "コピーするフロー"
-    }
+    },
+    "path": {
+      "done": "完了"
+    },
+    "minutes_other": "{{count}} 分"
   },
   "helpClient": {
     "copy": "コピー",
@@ -775,5 +800,172 @@
     "noResults": "一致する記事はありません。別の言葉で試してください。",
     "allResults": "すべての結果を見る",
     "resultsFound_other": "{{count}} 件の記事が見つかりました"
+  },
+  "landing": {
+    "heading": "Alexa と Google Home を、あなたの Node-RED フローで使う",
+    "lead": "ここでデバイスを登録し、Alexa または Google Home をリンクします。誰かがデバイスに話しかけると、Node-RED のそのデバイスのノードがフローにメッセージを送り、あとはフローが処理します。",
+    "ctaRegister": "アカウントを作成",
+    "ctaDevices": "マイデバイスへ",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "names": {
+      "floorLamp": "フロアランプ",
+      "kettle": "電気ケトル",
+      "blinds": "寝室のブラインド",
+      "heating": "暖房",
+      "frontDoor": "玄関ドア",
+      "bedroomLight": "寝室の照明"
+    },
+    "hero": {
+      "example": "例：ひとつの音声コマンドと、それが変わるメッセージ",
+      "say": "OK Google、{{name}}を消して",
+      "meta": "Google Home · リビング · 08:05",
+      "arrived": "{{time}} に受信",
+      "foot": "{{name}} のノードがフローに送る内容",
+      "install": "インストールする Node-RED のノード"
+    },
+    "photos": {
+      "hero": "明るいリビング。白いソファ、球形のフロアランプ、木々が見える大きな窓",
+      "blinds": "ブラインド越しの朝日が白い寝具に縞模様を描いている",
+      "kitchen": "真鍮の蛇口、ハーブ、りんごの入ったボウルがある明るいキッチンカウンター",
+      "evening": "夕暮れのリビング。コーナーソファの横でランプが灯っている",
+      "heating": "窓の下にある白いラジエーターと、その横のフロアランプ",
+      "door": "木の階段とガラス入りの玄関ドアがある玄関ホール",
+      "switch": "白いプレートに付いた真鍮のトグルスイッチ",
+      "hall": "落ち着いたリビングとダイニングへ続く廊下",
+      "radiator": "日の当たる淡い緑の壁の前にある白いラジエーター"
+    },
+    "day": {
+      "heading": "フローが受け取るもの",
+      "text": "家で過ごす一日の 5 つのコマンドです。どちらのアシスタントが聞き取っても同じ種類のメッセージとして届くので、ひとつのフローで両方に対応できます。",
+      "timeOfDay": "時刻",
+      "earlier": "前へ",
+      "later": "次へ",
+      "rail": "一日のコマンド",
+      "footnote": "デバイス名は例です。ロックは Alexa のすべての国で使えるわけではありません。",
+      "blinds": {
+        "say": "Alexa、{{name}}を開けて",
+        "who": "Alexa · 室内ブラインド · 範囲"
+      },
+      "kettle": {
+        "say": "OK Google、{{name}}をオンにして",
+        "who": "Google Home · スマートプラグ · 電源"
+      },
+      "lamp": {
+        "say": "Alexa、{{name}}を40%にして",
+        "who": "Alexa · 照明 · 明るさ"
+      },
+      "heating": {
+        "say": "OK Google、{{name}}を19度にして",
+        "who": "Google Home · サーモスタット"
+      },
+      "door": {
+        "say": "Alexa、{{name}}をロックして",
+        "who": "Alexa · スマートロック · ロック"
+      }
+    },
+    "how": {
+      "heading": "各部分のつながり",
+      "text": "このサイトは、あなたのデバイスの一覧と、Alexa や Google とのリンクを保持します。コマンドを受け取るのは Node-RED のノードです。何をするかはフローが決めます。",
+      "step1Title": "ここでデバイスを追加する",
+      "step1Text": "それぞれに、呼びかけるときの名前、種類、できること（オンとオフ、明るさ、色、温度）を設定します。",
+      "step2Title": "Alexa または Google Home をリンクする",
+      "step2Text": "Alexa アプリでスキルを有効にするか、Google Home アプリでサービスをリンクします。数秒でデバイスが表示されます。",
+      "step3Title": "Node-RED にノードを追加する",
+      "step3Text": "パレットから <code translate=\"no\">node-red-contrib-alexa-smart-home</code> をインストールし、デバイスごとにノードをひとつフローに配置します。",
+      "outbound": "ノードはこのサービスへ外向きに接続するので、家のネットワークをインターネットに公開する必要はありません。",
+      "stateOn": "オン · {{value}}%",
+      "nodeAction": "ランプに送る"
+    },
+    "works": {
+      "heading": "Home Assistant、Zigbee2MQTT、自作のファームウェアのデバイスも使えます",
+      "text": "橋渡しをするのは Node-RED です。デバイスがすでに Home Assistant、Zigbee2MQTT、または家の MQTT ブローカーで動いているなら、Node-RED のフローで音声コマンドをデバイスに渡し、その状態を送り返せます。",
+      "broker": "あなたの MQTT ブローカー",
+      "note": "デバイスやファームウェアがこのサービスに直接接続することはありません。接続するのは、あなたのアカウントでサインインした Node-RED のノードだけです。",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED アドオン · Home Assistant ノード",
+        "text": "Node-RED を Home Assistant のアドオンとして動かし、Home Assistant ノードをインストールします。音声コマンドで Home Assistant のアクションを呼び出し、エンティティの変化を状態として Alexa と Google に返します。",
+        "link": "Home Assistant ガイド"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "Node-RED の MQTT ノード",
+        "text": "Zigbee2MQTT は、各 Zigbee デバイスを MQTT ブローカーに載せます。Node-RED の MQTT ノードが、音声コマンドを set メッセージに、デバイスの更新を状態に変えます。",
+        "link": "Zigbee2MQTT ガイド"
+      },
+      "firmware": {
+        "name": "Tasmota、ESPHome、自作のファームウェア",
+        "via": "あなたの MQTT ブローカー · Node-RED",
+        "text": "デバイスは家のネットワーク上の MQTT ブローカーとやり取りします。Node-RED がそのブローカーとこのサービスの間に入り、コマンドをデバイスに渡し、状態を送り返します。",
+        "link": "MQTT デバイスと Tasmota"
+      }
+    },
+    "types": {
+      "heading": "登録できるデバイス",
+      "text": "種類とデバイスにできることを選ぶと、Alexa と Google が何を提供すればよいかを判断します。MQTT、HTTP、Zigbee、自作のコードなど、フローから届くものなら何でもその裏側に置けます。",
+      "limits": "特に記載がない限り、どの種類も Alexa と Google で使えます。Alexa では 1 アカウントにつき最大 300 台です。",
+      "more": "デバイスの種類と制限",
+      "lights": {
+        "name": "照明と調光器",
+        "text": "オン、オフ、明るさ"
+      },
+      "colour": {
+        "name": "カラー照明と白色照明",
+        "text": "色と色温度"
+      },
+      "plugs": {
+        "name": "プラグとスイッチ",
+        "text": "オンとオフ"
+      },
+      "thermostats": {
+        "name": "サーモスタット",
+        "text": "設定温度とモード"
+      },
+      "blinds": {
+        "name": "ブラインド",
+        "text": "開く、閉じる、位置"
+      },
+      "fans": {
+        "name": "扇風機",
+        "text": "オン、オフ、風量"
+      },
+      "locks": {
+        "name": "ロック",
+        "text": "施錠と解錠。Google は PIN を求めます"
+      },
+      "scenes": {
+        "name": "シーン",
+        "text": "ひとことで複数の操作を始めます"
+      },
+      "media": {
+        "name": "テレビとスピーカー",
+        "text": "音量は両方で。入力、チャンネル、再生は Alexa で"
+      },
+      "sensors": {
+        "name": "温度・人感・開閉センサー",
+        "text": "センサーで Alexa の定型アクションを開始します"
+      }
+    },
+    "same": {
+      "heading": "どちらのアシスタントからも同じメッセージ",
+      "phrase": "{{name}}を80%にして",
+      "text": "「{{phrase}}」は、Alexa からも Google からも同じ <code>msg.command</code>、<code>msg.payload</code>、<code>msg.name</code> で届きます。違うのは各アシスタント独自の追加情報だけです。",
+      "state": "照明が別の方法で変わったときは、新しい状態をデバイスの状態ノードに送ると、Alexa と Google のアプリに表示されます。",
+      "firstFlow": "最初のフローで試す",
+      "messages": "インターフェースごとのメッセージ",
+      "heardBy": "聞き取ったアシスタント",
+      "alexa": "Alexa、{{name}}を80%にして",
+      "google": "OK Google、{{name}}を80%にして"
+    },
+    "close": {
+      "heading": "まずはデバイスひとつから",
+      "text": "実際のものをつなぐ前に試せます。最初のフローは、各コマンドを Node-RED のデバッグサイドバーに表示します。",
+      "start": "「はじめに」を読む"
+    },
+    "support": "ホスティング費用は寄付でまかなわれています。このサービスが役に立っているなら、<a href=\"{{paypal}}\">PayPal</a> または <a href=\"{{sponsors}}\">GitHub Sponsors</a> で支援できます。"
+  },
+  "credits": {
+    "intro": "このサイトの写真は Unsplash のものです。<a href=\"{{license}}\">Unsplash License</a> に基づいて使用し、このサイトから配信しています。"
   }
 }

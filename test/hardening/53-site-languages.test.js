@@ -370,6 +370,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         .replace(/<script\b[\s\S]*?<\/script>/gi, '')
         .replace(/<style\b[\s\S]*?<\/style>/gi, '')
         .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+        // Code and product names marked not to translate (msg.command, Node-RED's own labels)
+        .replace(/<(pre|dl|code|div|span|b)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<title>[^<]*<\/title>/, (m) => m.replace(' | ' + process.env.BRAND, ''));
       const texts = [];

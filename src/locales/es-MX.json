@@ -1,15 +1,6 @@
 {
   "home": {
-    "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
-    "step3Text": "Agrega los nodos a Node-RED. Cada orden de voz llega como un mensaje con el que tu flujo puede actuar.",
-    "devicesHeading": "Luces, contactos, termostatos, persianas y mucho más",
-    "devicesText": "Desde un simple contacto inteligente hasta un termostato con modos: elige un tipo de dispositivo y lo que puede hacer, y Alexa y Google sabrán qué ofrecer.",
-    "devicesAlt": "Un foco inteligente con luz rosa junto a dos pequeños sensores",
-    "stateText": "Presiona el interruptor de la lámpara y las apps de Alexa y Google lo muestran. Informa del estado desde tu flujo y deja que tus sensores inicien rutinas de Alexa.",
-    "recipes": {
-      "plugs": "Contactos e interruptores"
-    },
-    "supportText": "Si este servicio te resulta útil, puedes ayudar con sus costos de alojamiento."
+    "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>"
   },
   "interfaces": {
     "Speaker": "Control de bocina",
@@ -34,7 +25,19 @@
   },
   "devices": {
     "colManage": "Administrar",
-    "add": "Agregar dispositivo"
+    "add": "Agregar dispositivo",
+    "state": {
+      "brightness": "brillo al {{value}}%",
+      "percentage": "{{value}}%"
+    },
+    "roomsNote": "Las habitaciones salen de la configuración de habitación de cada dispositivo, que también usa Google Home.",
+    "filters": {
+      "plugs": "Contactos y apagadores"
+    },
+    "empty": {
+      "text": "Agrega aquí un dispositivo, después vincula Alexa o Google Home y agrega su nodo a Node-RED.",
+      "help": "Agrega tu primer dispositivo"
+    }
   },
   "deviceForm": {
     "types": {
@@ -127,7 +130,8 @@
     "home": {
       "devices": {
         "title": "Agregar o cambiar dispositivos"
-      }
+      },
+      "stuck": "¿Todavía tienes problemas? <a href=\"{{url}}\">Pedir ayuda</a>"
     },
     "setup": {
       "noDevices": "Agrega tu primer dispositivo"
@@ -154,5 +158,59 @@
   },
   "helpClient": {
     "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
+  },
+  "footer": {
+    "runBy": "{{brand}} lo administra CB-NET. No lo crearon ni lo respaldan Amazon, Google ni la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
+  },
+  "landing": {
+    "names": {
+      "kettle": "Tetera eléctrica",
+      "blinds": "Persianas de la recámara",
+      "frontDoor": "Puerta principal",
+      "bedroomLight": "Luz de la recámara"
+    },
+    "hero": {
+      "meta": "Google Home · Sala · 08:05",
+      "foot": "Lo que el nodo “{{name}}” envía a tu flujo"
+    },
+    "photos": {
+      "hero": "Una sala luminosa: un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
+      "kitchen": "Una barra de cocina luminosa con una llave de latón, hierbas de olor y un tazón de manzanas",
+      "evening": "Una sala al atardecer con lámparas encendidas junto a un sofá esquinero",
+      "door": "Un vestíbulo con escaleras de madera y una puerta principal con vidrio",
+      "switch": "Un apagador de palanca de latón en una placa blanca",
+      "hall": "Un pasillo que da a una sala y un comedor tranquilos"
+    },
+    "day": {
+      "kettle": {
+        "who": "Google Home · Contacto inteligente · Encendido"
+      },
+      "lamp": {
+        "say": "Alexa, pon {{name}} al 40%"
+      }
+    },
+    "how": {
+      "step1Title": "Agrega aquí tus dispositivos",
+      "step3Title": "Agrega los nodos a Node-RED",
+      "outbound": "El nodo se conecta hacia afuera con este servicio, así que no se abre a internet nada de tu red doméstica.",
+      "stateOn": "Encendida · {{value}}%"
+    },
+    "types": {
+      "plugs": {
+        "name": "Contactos y apagadores"
+      },
+      "media": {
+        "name": "Televisores y bocinas"
+      }
+    },
+    "same": {
+      "phrase": "Pon {{name}} al 80%",
+      "text": "“{{phrase}}” llega con el mismo <code>msg.command</code>, <code>msg.payload</code> y <code>msg.name</code> desde Alexa y desde Google. Solo cambian los extras propios de cada asistente.",
+      "alexa": "Alexa, pon {{name}} al 80%",
+      "google": "Hey Google, pon {{name}} al 80%"
+    }
+  },
+  "credits": {
+    "intro": "Las fotos de este sitio provienen de Unsplash. Se usan con la <a href=\"{{license}}\">licencia de Unsplash</a> y se sirven desde este sitio."
   }
 }

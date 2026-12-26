@@ -2,7 +2,7 @@
 title: Como funciona
 summary: O que acontece entre "Alexa, ligue a luminária" e o seu fluxo do Node-RED.
 order: 1
-source: 1
+source: 2
 ---
 
 Este site conecta a Alexa e o Google Home ao seu próprio Node-RED. Você descreve seus dispositivos aqui, vincula sua conta da Alexa ou do Google, e o Node-RED recebe cada comando como uma mensagem que o seu fluxo pode usar.
@@ -17,7 +17,7 @@ light-bulb | Seu dispositivo | Liga, e depois o seu fluxo pode informar o novo e
 
 ## Do que você precisa {#what-you-need}
 
-- Node-RED, em um Raspberry Pi, um servidor doméstico ou qualquer computador que fique sempre ligado.
+- Node-RED, em um servidor doméstico, um pequeno computador de placa única ou qualquer computador que fique sempre ligado.
 - O app Alexa ou o app Google Home no seu celular.
 - Algo para controlar: tomadas inteligentes, lâmpadas ou qualquer coisa com que o Node-RED consiga se comunicar. Para começar, você não precisa de nenhum hardware: seu primeiro fluxo só mostra o comando no Node-RED.
 

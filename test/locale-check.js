@@ -13,11 +13,15 @@ const i18n = require(path.join(SRC, 'services', 'i18n'));
 
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 
+// Languages Alexa does not speak: what people say to it stays in English
+const SPOKEN_IN_ENGLISH = new Set(['da', 'fi', 'lt', 'lv', 'nb', 'pl', 'sv']);
+
 // Words that stay as they are in every language: product and company
 // names, protocols, and the like
 const SAME_WORDS = new Set(
   (
     'Alexa Amazon Google Home Assistant Node-RED MQTT PayPal GitHub Sponsors ' +
+    'Zigbee2MQTT Zigbee Tasmota ESPHome Unsplash ' +
     'Slack Kodi RPC Plex Yamaha Music Cast HDMI HDMI1 HDMI2 HDMI3 HDMI4 CEC ' +
     'AVR AV OK Hey Apache License LICENSE Version CB-Net CB-NET Brightness ' +
     'ColorSetting ContactSensor MotionSensor OnOff Scene OpenClose ' +
@@ -107,8 +111,10 @@ function check(code) {
     if (code !== 'en' && value === source) {
       const words = (value.replace(/{{[^}]+}}|<[^>]+>|https?:\/\/\S+/g, ' ').match(/[A-Za-z0-9][A-Za-z0-9'-]*/g) || []).filter((w) => /[A-Za-z]/.test(w));
       const english = words.filter((w) => !SAME_WORDS.has(w) && !SAME_WORDS.has(w.replace(/'s$/, '')));
-      // What people say to Alexa: some languages keep the English words
-      if (english.length) problems.push(name + ': ' + key + ' is still in English: ' + value);
+      // What people say to Alexa: languages Alexa does not speak keep the
+      // English words, as their help articles do
+      const spoken = SPOKEN_IN_ENGLISH.has(code) && /(^landing\.hero|\.day\.\w+|^landing\.same)\.(say|alexa|google|phrase)$/.test(key);
+      if (english.length && !spoken) problems.push(name + ': ' + key + ' is still in English: ' + value);
     }
   }
   return problems;

@@ -2,7 +2,7 @@
 title: Kā tas darbojas
 summary: Kas notiek starp "Alexa, turn on the lamp" un jūsu Node-RED plūsmu.
 order: 1
-source: 1
+source: 2
 ---
 
 Šī vietne savieno Alexa un Google Home ar jūsu Node-RED. Šeit jūs aprakstāt savas ierīces, sasaistāt savu Alexa vai Google kontu, un Node-RED katru komandu saņem kā ziņojumu, uz kuru jūsu plūsma var reaģēt.
@@ -17,7 +17,7 @@ light-bulb | Jūsu ierīce | Ieslēdzas, un pēc tam jūsu plūsma var ziņot t�
 
 ## Kas jums vajadzīgs {#what-you-need}
 
-- Node-RED, kas darbojas Raspberry Pi, mājas serverī vai jebkurā datorā, kas vienmēr ir ieslēgts.
+- Node-RED, kas darbojas mājas serverī, nelielā vienplates datorā vai jebkurā datorā, kas vienmēr ir ieslēgts.
 - Alexa lietotne vai Google Home lietotne jūsu tālrunī.
 - Kaut kas, ko vadīt: viedās kontaktdakšas, gaismas vai jebkas, ar ko Node-RED var sazināties. Sākumam aparatūra nemaz nav vajadzīga: jūsu pirmā plūsma tikai parāda komandu Node-RED.
 

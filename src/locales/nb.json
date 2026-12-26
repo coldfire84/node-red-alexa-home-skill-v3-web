@@ -12,7 +12,8 @@
     "lostPassword": "Gjenoppretting av konto",
     "account": "Min konto",
     "devices": "Mine enheter",
-    "linking": "Koble til konto"
+    "linking": "Koble til konto",
+    "credits": "Fotokreditering"
   },
   "nav": {
     "main": "Hovedmeny",
@@ -28,7 +29,8 @@
     "myDevices": "Mine enheter",
     "myAccount": "Min konto",
     "logout": "Logg av",
-    "help": "Hjelp"
+    "help": "Hjelp",
+    "skip": "Gå til innholdet"
   },
   "theme": {
     "label": "Tema",
@@ -44,61 +46,17 @@
   "footer": {
     "legal": "Juridisk",
     "privacy": "Personvernerklæring",
-    "terms": "Vilkår for bruk"
+    "terms": "Vilkår for bruk",
+    "source": "Kildekode på GitHub",
+    "credits": "Fotokreditering",
+    "runBy": "{{brand}} drives av CB-NET. Tjenesten er verken laget eller godkjent av Amazon, Google eller OpenJS Foundation. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
   },
   "common": {
     "close": "Lukk"
   },
   "home": {
     "support": "Du kan støtte de løpende kostnadene til utvikling og drift av denne tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
-    "donate": "Doner med PayPal",
-    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg eller skaperne av denne tjenesten og dette nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap av eller skade på utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko.",
-    "eyebrow": "Talestyring for Node-RED",
-    "heading": "Si det. Node-RED-flyten din gjør resten.",
-    "lead": "Koble Alexa og Google Home til flytene du allerede kjører. Dine enheter, dine noder, dine regler.",
-    "ctaRegister": "Opprett en gratis konto",
-    "ctaStart": "Se hvordan det fungerer",
-    "ctaDevices": "Gå til Mine enheter",
-    "ctaHelp": "Åpne hjelpen",
-    "factAssistants": "Alexa og Google Home",
-    "factFree": "Gratis og åpen kildekode",
-    "factLanguages": "På {{number}} språk",
-    "stepsHeading": "I gang på tre trinn",
-    "step1Title": "Beskriv enhetene dine",
-    "step1Text": "Gi hver enhet et navn, og si hva den kan gjøre: av og på, lysstyrke, farge, temperatur.",
-    "step2Title": "Koble til Alexa eller Google",
-    "step2Text": "Aktiver skillen i Alexa-appen, eller koble til tjenesten i Google Home. Enhetene dine vises i løpet av sekunder.",
-    "step3Title": "Lag flyten",
-    "step3Text": "Legg til nodene i Node-RED. Hver talekommando kommer fram som en melding som flyten din kan reagere på.",
-    "stepsMore": "Les Kom i gang",
-    "flowHeading": "Ditt Node-RED, dine regler",
-    "flowText": "Kommandoer kommer fram som vanlige meldinger, like fra Alexa og Google. Send dem videre med hvilken som helst node flyten din allerede bruker: MQTT, HTTP, Zigbee eller din egen kode.",
-    "flowAlt": "Et Raspberry Pi-kort på en mørk pult",
-    "flowExample": "Et eksempel på en melding: msg.command er SetBrightness, og msg.payload er 40",
-    "devicesHeading": "Lys, plugger, termostater, persienner og mer",
-    "devicesText": "Fra én enkel smartplugg til en termostat med moduser: velg en enhetstype og hva den kan gjøre, så vet Alexa og Google hva de skal tilby.",
-    "devicesAlt": "En smartpære som lyser rosa ved siden av to små sensorer",
-    "devicesMore": "Enhetstyper og hva hver assistent støtter",
-    "stateHeading": "Appene holder tritt",
-    "stateText": "Trykk på bryteren på lampen, så viser Alexa- og Google-appen det. Rapporter status fra flyten din, og la sensorene dine starte Alexa-rutiner.",
-    "stateAlt": "En hengelampe i tre som lyser varmt i et dunkelt rom",
-    "stateMore": "Slik rapporterer du status",
-    "recipesHeading": "Start med en ferdig flyt",
-    "recipesText": "Kopier en flyt, lim den inn i Node-RED og velg enheten din. Hver oppskrift viser hva du kan si, og hva som kommer fram til flyten din.",
-    "recipesAll": "Alle flytoppskrifter",
-    "recipes": {
-      "lights": "Lys og dimmere",
-      "plugs": "Plugger og brytere",
-      "thermostats": "Termostater",
-      "blinds": "Persienner og vifter",
-      "sensors": "Sensorer",
-      "media": "Låser, scener og medier"
-    },
-    "supportHeading": "Gratis å bruke, holdes i gang av donasjoner",
-    "supportText": "Hvis denne tjenesten er nyttig for deg, kan du hjelpe til med driftskostnadene.",
-    "sponsors": "GitHub Sponsors",
-    "source": "Kildekode på GitHub",
-    "credits": "Fotokreditering"
+    "donate": "Doner med PayPal"
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkekontroll",
@@ -132,7 +90,7 @@
     "privacyLink": "Klikk for å se <a href=\"/privacy\">personvernerklæringen</a> for denne tjenesten.",
     "privacySummary": "I praksis lagres begrensede personopplysninger, nemlig e-postadressen din, brukernavnet ditt, bostedslandet ditt og informasjonen du legger inn for enhetene du vil styre. IP-adresser lagres også i logger for omvendt proxy og i Google Analytics for å hjelpe til med feilsøking av problemer med tjenesten.",
     "cookiesSummary": "Informasjonskapsler brukes til å opprettholde nettleserøkter og spore tjenestens ytelse via Google Analytics-plattformene. Disse opplysningene gjør det mulig å forbedre og videreutvikle tjenesten i fremtiden for å håndtere ytelsesproblemer.",
-    "intro": "{{brand}} kobler Amazon Alexa og Google Home til Node-RED-flytene dine. Tjenesten er gratis å bruke og har åpen kildekode.",
+    "intro": "{{brand}} kobler Amazon Alexa og Google Home til Node-RED-flytene dine.",
     "creditsHeading": "Fotokreditering",
     "creditsIntro": "Bildene på forsiden kommer fra Unsplash og brukes under <a href=\"{{license}}\">Unsplash-lisensen</a>.",
     "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>"
@@ -244,7 +202,62 @@
     "deleteLabel": "Slett {{name}}",
     "add": "Legg til enhet",
     "changesSent": "Endringer i enhetene dine sendes automatisk til de tilkoblede Alexa- og Google Home-kontoene dine, vanligvis i løpet av noen sekunder. Når du kobler til Alexa-ferdigheten, eller kobler den til på nytt, sendes enhetene dine også til Alexa.",
-    "helpLink": "Hjelp med enheter"
+    "helpLink": "Hjelp med enheter",
+    "alexaOnly": "Bare Alexa",
+    "state": {
+      "on": "På",
+      "off": "Av",
+      "open": "Åpen",
+      "closed": "Lukket",
+      "locked": "Låst",
+      "unlocked": "Ulåst",
+      "motion": "Bevegelse",
+      "noMotion": "Ingen bevegelse",
+      "contactOpen": "Åpen",
+      "contactClosed": "Lukket",
+      "brightness": "{{value}} % lysstyrke",
+      "position": "posisjon {{value}}",
+      "percentage": "{{value}} %",
+      "volume": "volum {{value}}",
+      "heatingTo": "satt til {{value}}",
+      "notReported": "Status ikke rapportert",
+      "scene": "Scener har ingen status",
+      "none": "Ingen status ennå"
+    },
+    "subRooms": "{{devices}} i {{rooms}}.",
+    "rooms_one": "{{count}} rom",
+    "rooms_other": "{{count}} rom",
+    "roomsNote": "Rommene kommer fra rominnstillingen for hver enhet, som Google Home også bruker.",
+    "noRoom": "Uten rom",
+    "find": "Finn en enhet",
+    "noMatch": "Ingen enheter passer.",
+    "filters": {
+      "label": "Vis",
+      "all": "Alle",
+      "lights": "Lys",
+      "plugs": "Plugger og brytere",
+      "climate": "Klima",
+      "blinds": "Persienner",
+      "security": "Låser",
+      "media": "Medier og scener",
+      "sensors": "Sensorer",
+      "other": "Annet"
+    },
+    "links": {
+      "label": "Tilkoblinger",
+      "linked": "Koblet til",
+      "notLinked": "Ikke koblet til",
+      "howToLink": "Slik kobler du til",
+      "seenToday": "Sett i dag",
+      "seen": "Sist sett {{date}}",
+      "notSeen": "Ikke sett ennå",
+      "howToConnect": "Slik oppretter du tilkobling"
+    },
+    "empty": {
+      "heading": "Ingen enheter ennå",
+      "text": "Legg til en enhet her, koble deretter til Alexa eller Google Home, og legg til noden for enheten i Node-RED.",
+      "help": "Legg til den første enheten din"
+    }
   },
   "deviceForm": {
     "title": "Enhetskonfigurasjon",
@@ -687,7 +700,16 @@
         "text": "Start med det du ser. Hver side tar deg gjennom kontrollene i rekkefølge."
       },
       "allTopics": "Alle emner",
-      "languages": "Kom i gang finnes på alle nettstedets {{number}} språk. Andre artikler er foreløpig på engelsk, og det står øverst i dem."
+      "languages": "Kom i gang finnes på alle nettstedets {{number}} språk. Andre artikler er foreløpig på engelsk, og det står øverst i dem.",
+      "often": "Ofte søkt etter:",
+      "oftenLinks": {
+        "notResponding": "svarer ikke",
+        "linkAlexa": "koble til Alexa",
+        "reportState": "rapporter status",
+        "thermostat": "termostat"
+      },
+      "pathText": "Fra ny konto til din første talekommando. På alle nettstedets {{number}} språk.",
+      "stuck": "Står du fortsatt fast? <a href=\"{{url}}\">Slik ber du om hjelp</a>"
     },
     "setup": {
       "heading": "Oppsettet ditt",
@@ -734,7 +756,7 @@
       },
       "guides": {
         "title": "Valgfrie veiledninger",
-        "summary": "Utover hovedløypa: MQTT-enheter og overgang fra en annen tjeneste."
+        "summary": "Utover hovedløypa: MQTT-enheter, Zigbee2MQTT, Home Assistant og overgang fra en annen tjeneste."
       }
     },
     "nav": {
@@ -771,7 +793,12 @@
       "download": "Last ned",
       "copy": "Kopier flyt",
       "json": "Flyt som skal kopieres"
-    }
+    },
+    "path": {
+      "done": "Fullført"
+    },
+    "minutes_one": "{{count}} minutt",
+    "minutes_other": "{{count}} minutter"
   },
   "helpClient": {
     "copy": "Kopier",
@@ -781,5 +808,172 @@
     "allResults": "Se alle resultater",
     "resultsFound_one": "{{count}} artikkel funnet",
     "resultsFound_other": "{{count}} artikler funnet"
+  },
+  "landing": {
+    "heading": "Bruk Alexa og Google Home med dine egne Node-RED-flyter",
+    "lead": "Beskriv enhetene dine her, og koble til Alexa eller Google Home. Når noen gir en talekommando til en enhet, sender noden for enheten i Node-RED en melding til flyten din, og flyten gjør resten.",
+    "ctaRegister": "Opprett en konto",
+    "ctaDevices": "Gå til Mine enheter",
+    "copy": "Kopier",
+    "copied": "Kopiert",
+    "names": {
+      "floorLamp": "Stålampe",
+      "kettle": "Vannkoker",
+      "blinds": "Soveromsgardin",
+      "heating": "Radiator",
+      "frontDoor": "Ytterdør",
+      "bedroomLight": "Soveromslys"
+    },
+    "hero": {
+      "example": "Eksempel: én talekommando og meldingen den blir til",
+      "say": "Hey Google, slå av {{name}}",
+      "meta": "Google Home · Stue · 08:05",
+      "arrived": "Mottatt {{time}}",
+      "foot": "Dette sender {{name}}-noden til flyten din",
+      "install": "Node-RED-nodene du skal installere"
+    },
+    "photos": {
+      "hero": "En lys stue: en hvit sofa, en stålampe med kuleskjerm og et bredt vindu ut mot trær",
+      "blinds": "Morgensol gjennom persienner, som legger striper på hvitt sengetøy",
+      "kitchen": "En lys kjøkkenbenk med en messingkran, urter og en bolle epler",
+      "evening": "En stue i skumringen med tente lamper ved en hjørnesofa",
+      "heating": "En hvit radiator under et vindu, med en stålampe ved siden av",
+      "door": "En entré med tretrapp og en ytterdør med glass",
+      "switch": "En vippebryter i messing på en hvit dekkplate",
+      "hall": "En gang som fører inn til en rolig stue og spisestue",
+      "radiator": "En hvit radiator mot en lysegrønn vegg i sollys"
+    },
+    "day": {
+      "heading": "Dette mottar flyten din",
+      "text": "Fem kommandoer fra én dag hjemme. Hver av dem kommer fram som samme type melding, uansett hvilken assistent som hørte den, så én flyt kan betjene begge.",
+      "timeOfDay": "Tid på døgnet",
+      "earlier": "Tidligere",
+      "later": "Senere",
+      "rail": "Kommandoer gjennom dagen",
+      "footnote": "Enhetsnavnene er eksempler. Låser er ikke tilgjengelige i alle Alexa-land.",
+      "blinds": {
+        "say": "Alexa, open {{name}}",
+        "who": "Alexa · Innvendig persienne · Område"
+      },
+      "kettle": {
+        "say": "Hey Google, slå på {{name}}",
+        "who": "Google Home · Smartplugg · Strøm"
+      },
+      "lamp": {
+        "say": "Alexa, set {{name}} to 40%",
+        "who": "Alexa · Lys · Lysstyrke"
+      },
+      "heating": {
+        "say": "Hey Google, sett {{name}} til 19 grader",
+        "who": "Google Home · Termostat"
+      },
+      "door": {
+        "say": "Alexa, lock {{name}}",
+        "who": "Alexa · Smartlås · Lås"
+      }
+    },
+    "how": {
+      "heading": "Slik henger delene sammen",
+      "text": "Dette nettstedet lagrer enhetslisten din og koblingene dine til Alexa og Google. Nodene i Node-RED mottar kommandoene. Flyten din bestemmer hva som skjer.",
+      "step1Title": "Legg til enhetene dine her",
+      "step1Text": "Gi hver enhet navnet du vil si, en type og hva den kan: av og på, lysstyrke, farge, temperatur.",
+      "step2Title": "Koble til Alexa eller Google Home",
+      "step2Text": "Aktiver skillen i Alexa-appen, eller koble til tjenesten i Google Home-appen. Enhetene dine vises der i løpet av sekunder.",
+      "step3Title": "Legg til nodene i Node-RED",
+      "step3Text": "Installer <code translate=\"no\">node-red-contrib-alexa-smart-home</code> fra paletten, og plasser én node for hver enhet i flyten din.",
+      "outbound": "Noden kobler seg selv ut til denne tjenesten, så ingenting på hjemmenettverket ditt blir åpnet mot internett.",
+      "stateOn": "På · {{value}} %",
+      "nodeAction": "Send til lampen"
+    },
+    "works": {
+      "heading": "Ta med enheter fra Home Assistant, Zigbee2MQTT eller din egen fastvare",
+      "text": "Node-RED er broen. Hvis enhetene dine allerede svarer på Home Assistant, Zigbee2MQTT eller en MQTT-broker hjemme, kan en Node-RED-flyt sende talekommandoer videre til dem og sende statusen deres tilbake.",
+      "broker": "MQTT-brokeren din",
+      "note": "Enhetene og fastvaren din kobler seg aldri selv til denne tjenesten. Det gjør bare Node-RED-nodene, pålogget med kontoen din.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED-tillegg · Home Assistant-noder",
+        "text": "Kjør Node-RED som et tillegg i Home Assistant, og installer Home Assistant-nodene. En talekommando kaller en handling i Home Assistant, og endringer i entiteter sendes tilbake til Alexa og Google som status.",
+        "link": "Veiledning for Home Assistant"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "MQTT-nodene i Node-RED",
+        "text": "Zigbee2MQTT legger hver Zigbee-enhet på MQTT-brokeren din. MQTT-nodene i Node-RED gjør en talekommando om til en set-melding, og enhetens oppdateringer om til status.",
+        "link": "Veiledning for Zigbee2MQTT"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome eller din egen fastvare",
+        "via": "MQTT-brokeren din · Node-RED",
+        "text": "Enhetene snakker med en MQTT-broker på hjemmenettverket ditt. Node-RED formidler mellom den brokeren og denne tjenesten: kommandoer går til enhetene, og statusen deres kommer tilbake.",
+        "link": "MQTT-enheter og Tasmota"
+      }
+    },
+    "types": {
+      "heading": "Enheter du kan beskrive",
+      "text": "Velg en type og hva enheten kan; da vet Alexa og Google hva de skal tilby. Alt flyten din kan nå, over MQTT, HTTP, Zigbee eller din egen kode, kan ligge bak.",
+      "limits": "Alle typer fungerer med Alexa og Google med mindre noe annet er angitt. Opptil 300 enheter per konto med Alexa.",
+      "more": "Enhetstyper og begrensninger",
+      "lights": {
+        "name": "Lys og dimmere",
+        "text": "På, av og lysstyrke"
+      },
+      "colour": {
+        "name": "Farget og hvitt lys",
+        "text": "Farge og fargetemperatur"
+      },
+      "plugs": {
+        "name": "Plugger og brytere",
+        "text": "På og av"
+      },
+      "thermostats": {
+        "name": "Termostater",
+        "text": "Måltemperatur og modus"
+      },
+      "blinds": {
+        "name": "Persienner og gardiner",
+        "text": "Åpne, lukke og posisjon"
+      },
+      "fans": {
+        "name": "Vifter",
+        "text": "På, av og hastighet"
+      },
+      "locks": {
+        "name": "Låser",
+        "text": "Låse og låse opp; Google ber om en PIN-kode"
+      },
+      "scenes": {
+        "name": "Scener",
+        "text": "Én frase starter flere ting"
+      },
+      "media": {
+        "name": "TV-er og høyttalere",
+        "text": "Volum på begge; inngang, kanal og avspilling på Alexa"
+      },
+      "sensors": {
+        "name": "Temperatur-, bevegelses- og kontaktsensorer",
+        "text": "Start Alexa-rutiner fra sensorene dine"
+      }
+    },
+    "same": {
+      "heading": "Samme melding fra begge assistentene",
+      "phrase": "Sett {{name}} til 80 %",
+      "text": "\"{{phrase}}\" kommer fram med samme <code>msg.command</code>, <code>msg.payload</code> og <code>msg.name</code> fra Alexa og fra Google. Bare assistentens egne tillegg er forskjellige.",
+      "state": "Når lyset endres på en annen måte, sender du den nye statusen til statusnoden for enheten, og Alexa- og Google-appen viser den.",
+      "firstFlow": "Prøv det med den første flyten",
+      "messages": "Meldinger for hvert grensesnitt",
+      "heardBy": "Hørt av",
+      "alexa": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, sett {{name}} til 80 %"
+    },
+    "close": {
+      "heading": "Start med én enhet",
+      "text": "Du kan prøve før du kobler til noe ekte: den første flyten viser hver kommando i feilsøkingssidepanelet (debug) i Node-RED.",
+      "start": "Les Kom i gang"
+    },
+    "support": "Driften betales med donasjoner. Hvis du har nytte av tjenesten, kan du hjelpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+  },
+  "credits": {
+    "intro": "Bildene på dette nettstedet kommer fra Unsplash. De brukes under <a href=\"{{license}}\">Unsplash-lisensen</a> og leveres fra dette nettstedet."
   }
 }

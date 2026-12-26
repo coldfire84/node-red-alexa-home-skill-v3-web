@@ -2,7 +2,7 @@
 title: Så fungerar det
 summary: Vad som händer mellan "Alexa, turn on the lamp" och ditt flöde i Node-RED.
 order: 1
-source: 1
+source: 2
 ---
 
 Den här webbplatsen kopplar Alexa och Google Home till ditt eget Node-RED. Du beskriver dina enheter här, länkar ditt Alexa- eller Google-konto och Node-RED tar emot varje kommando som ett meddelande som ditt flöde kan agera på.
@@ -17,7 +17,7 @@ light-bulb | Din enhet | Slås på, och sedan kan ditt flöde rapportera dess ny
 
 ## Det här behöver du {#what-you-need}
 
-- Node-RED på en Raspberry Pi, en hemserver eller någon annan dator som alltid är på.
+- Node-RED på en hemserver, en liten enkortsdator eller någon annan dator som alltid är på.
 - Alexa-appen eller Google Home-appen i telefonen.
 - Något att styra: smarta kontakter, lampor eller vad som helst som Node-RED kan prata med. Till att börja med behöver du ingen hårdvara alls: ditt första flöde visar bara kommandot i Node-RED.
 
