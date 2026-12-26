@@ -606,12 +606,11 @@ hr{border-color:var(--line);opacity:1}
 .help-callout-check .help-icon{color:var(--arrive-ink)}
 .help-callout-warning{background:var(--review-soft);border-color:var(--review-line)}
 .help-callout-warning .help-icon,.help-callout-warning .help-callout-label{color:var(--review)}
-.help-diagram,.prose .help-diagram{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:22px;--wf-edge:#8E8D89;--wf-port:#D9D9D9}
-[data-bs-theme=dark] .help-diagram{--wf-edge:#55575C;--wf-port:#B9BBBF}
-.help-diagram li{position:relative;display:grid;grid-template-columns:44px minmax(0,180px) minmax(0,1fr);gap:14px;align-items:center;padding:0 16px 0 0;min-height:52px;border:1px solid var(--wf-edge);border-radius:6px;background:var(--sheet);margin:0!important}
-.help-diagram li+li::before{content:"";position:absolute;left:21px;top:-23px;width:2px;height:22px;background:var(--wf-edge)}
-.help-diagram li:not(:last-child)::after{content:"";position:absolute;left:16px;bottom:-6px;width:10px;height:10px;border:1px solid var(--wf-edge);border-radius:3px;background:var(--wf-port);z-index:1}
-.help-diagram .help-icon{align-self:stretch;display:grid;place-items:center;background:#FDD0A2;color:#1D1D1F;border-right:1px solid rgba(0,0,0,.12);border-radius:5px 0 0 5px}
+.help-diagram,.prose .help-diagram{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:22px;--wf-line:#A9A6A0}
+.help-diagram li{position:relative;display:grid;grid-template-columns:44px minmax(0,180px) minmax(0,1fr);gap:14px;align-items:center;padding:0 16px 0 0;min-height:52px;border:1px solid var(--line-2);border-radius:6px;background:transparent;margin:0!important}
+.help-diagram li+li::before{content:"";position:absolute;left:21px;top:-23px;width:2px;height:22px;background:var(--wf-line)}
+.help-diagram li:not(:last-child)::after{content:"";position:absolute;left:16px;bottom:-6px;width:10px;height:10px;border:1.5px solid var(--wf-line);border-radius:3px;background:var(--sheet);z-index:1}
+.help-diagram .help-icon{align-self:stretch;display:grid;place-items:center;background:var(--well);color:var(--ink-2);border-radius:5px 0 0 5px}
 .help-diagram strong{font-weight:600;padding:12px 0}
 .help-diagram span:last-child{color:var(--ink-2);font-size:15px;padding:12px 0}
 .help-say{list-style:none;padding:0!important;display:grid;gap:8px}
@@ -919,8 +918,7 @@ body>main{min-width:0;width:100%;align-self:stretch}
 /* Callouts and flow boxes sit in the article sheet as tinted panels, not cards */
 .help-callout,.callout{border:0}
 .flow-box{border:0;background:var(--sheet-2)}
-.help-diagram{border:0;border-radius:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.help-diagram li{padding-left:0;padding-right:0}
+.help-diagram{border:0;border-radius:0}
 @media (min-width:901px){.hero-photo{background:none}}
 p,li,figcaption{text-wrap:pretty}
 .policy-text p,.policy-text li,.about-page p,.about-page li{max-width:62ch}
@@ -1206,23 +1204,31 @@ p,li,figcaption{text-wrap:pretty}
 /* Where devices come from, drawn as a Node-RED flow: nodes on a dotted
    canvas, joined by wires. Rows (wide screens) and columns (phones) are
    equal, so the wires' fixed coordinates meet the nodes' ports. */
-.wf{margin:40px 0 0;padding:32px 28px;border-radius:var(--r-photo);background-color:var(--sheet);background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:20px 20px;--wf-line:#8E8D89;--wf-edge:#8E8D89;--wf-port:#D9D9D9}
-[data-bs-theme=dark] .wf{--wf-line:#86888E;--wf-edge:#55575C;--wf-port:#B9BBBF}
+/* Nodes are plain cards; only Node-RED, the bridge, takes the strong ink
+   surface of primary buttons. Wires and ports use the neutral border
+   colour, a step darker than card borders so they read at 3:1 */
+.wf{margin:40px 0 0;padding:8px 0;--wf-line:#A9A6A0;--wf-edge:var(--line-2)}
+[data-bs-theme=dark] .wf,[data-bs-theme=dark] .help-diagram{--wf-line:#6E7076}
 .wf{container:wf/inline-size}
 .wf-grid{display:grid;grid-template-columns:minmax(0,1.3fr) 48px minmax(0,1fr) 48px minmax(0,.9fr) 48px minmax(0,1.2fr) 48px minmax(0,1fr);grid-template-rows:repeat(6,minmax(32px,1fr))}
 .wf-wire{display:block;width:auto;height:auto;align-self:stretch;justify-self:stretch;contain:size;overflow:visible}
 .wf-wire path{fill:none;stroke:var(--wf-line);stroke-width:2;vector-effect:non-scaling-stroke}
-.wf-node{position:relative;align-self:center;display:flex;align-items:stretch;min-height:40px;margin:5px 0;border:1px solid var(--wf-edge);border-radius:6px;background:var(--wf-c);color:#1D1D1F;font:500 14px/1.25 var(--f-text);text-decoration:none}
-.wf-icon{flex:none;display:grid;place-items:center;width:32px;background:rgba(0,0,0,.07);border-right:1px solid rgba(0,0,0,.12);border-radius:5px 0 0 5px}
+.wf-node{position:relative;align-self:center;display:flex;align-items:stretch;min-height:44px;margin:5px 0;border:1px solid var(--wf-edge);border-radius:6px;background:var(--sheet);color:var(--ink);font:500 14px/1.35 var(--f-text);text-decoration:none}
+.wf-icon{flex:none;display:grid;place-items:center;width:36px;background:var(--well);color:var(--ink-2);border-radius:5px 0 0 5px}
 .wf-icon .ic{width:18px;height:18px}
 .wf-label{align-self:center;min-width:0;padding:8px 10px;overflow-wrap:anywhere}
-.wf-go{align-self:center;margin:0 10px 0 auto;color:#3A3A3C}
-.wf-in::before,.wf-out::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border:1px solid var(--wf-edge);border-radius:3px;background:var(--wf-port)}
+.wf-go{align-self:center;margin:0 10px 0 auto;color:var(--arrive-ink)}
+.wf-in::before,.wf-out::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border:1.5px solid var(--wf-line);border-radius:3px;background:var(--sheet)}
 .wf-in::before{left:-6px}.wf-out::after{right:-6px}
-a.wf-node:hover{color:#1D1D1F;box-shadow:0 0 0 2px var(--arrive)}
+a.wf-node:hover{color:var(--ink);border-color:var(--ink-3)}
 a.wf-node:hover .wf-label{text-decoration:underline;text-underline-offset:3px}
 a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
-.wf-src{--wf-c:#C0DEED}.wf-mqtt{--wf-c:#D8BFD8}.wf-nr{--wf-c:#FDD0A2}.wf-svc{--wf-c:#A6BBCF}.wf-alexa,.wf-google{--wf-c:#A6D4A0}
+/* In a help article the nodes sit on the article sheet, so like callouts
+   and flow boxes there they are tinted panels rather than cards */
+.prose .wf-node:not(.wf-nr){background:var(--well);border-color:transparent}
+.prose .wf-node:not(.wf-nr) .wf-icon{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.wf-nr{background:var(--ink);border-color:var(--ink);color:var(--on-ink);box-shadow:none}
+.wf-nr .wf-icon{background:color-mix(in srgb,var(--on-ink) 14%,transparent);color:var(--on-ink)}
 .wf-ha{grid-area:1/1/3/2}.wf-z2m{grid-area:3/1/5/2}.wf-fw{grid-area:5/1/7/2}
 .wf-mqtt{grid-area:3/3/7/4}.wf-nr{grid-area:1/5/7/6}.wf-svc{grid-area:1/7/7/8}
 .wf-alexa{grid-area:2/9/4/10}.wf-google{grid-area:4/9/6/10}
@@ -1238,7 +1244,7 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   .wf-in::before{left:50%;top:-6px;margin:0 0 0 -5px}
   .wf-out::after{right:auto;left:50%;top:auto;bottom:-6px;margin:0 0 0 -5px}
   .wf-src{flex-direction:column;align-items:center;text-align:center;font-size:13px}
-  .wf-src .wf-icon{width:100%;height:30px;border-right:0;border-bottom:1px solid rgba(0,0,0,.12);border-radius:5px 5px 0 0}
+  .wf-src .wf-icon{width:100%;height:32px;border-radius:5px 5px 0 0}
   .wf-src .wf-label{padding:6px 4px 8px}
   .wf-src .wf-go{display:none}
   .wf-ha{grid-area:1/1/2/3}.wf-z2m{grid-area:1/3/2/5}.wf-fw{grid-area:1/5/2/7}
