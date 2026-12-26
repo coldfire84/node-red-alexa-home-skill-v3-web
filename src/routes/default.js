@@ -9,6 +9,8 @@ router.use(bodyParser.json());
 const crypto = require('crypto');
 var sendemail = require('../services/sendemail');
 var mailer = new sendemail();
+// PREVIEW_MODE=1: the answers say the email was not sent (services/preview.js)
+const preview = require('../services/preview');
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
@@ -409,7 +411,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               res
                 .status(201)
                 .type('text/plain')
-                .send(req.t('api.verificationSent', { email: req.body.email }));
+                .send(req.t('api.verificationSent', { email: req.body.email }) + preview.mailNote(req));
             }
             // Failed, 500 Internal Service Error
             else {
@@ -645,7 +647,7 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
               return res
                 .status(202)
                 .type('text/plain')
-                .send(req.t('api.verificationResent', { email: account.email }));
+                .send(req.t('api.verificationResent', { email: account.email }) + preview.mailNote(req));
             } else {
               logger.log(
                 'error',
@@ -879,7 +881,7 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
         if (returnValue == true) {
           res
             .status(202)
-            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }));
+            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }) + preview.mailNote(req));
         }
         // Failed, 500 Internal Service Error
         else {

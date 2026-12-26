@@ -14,6 +14,8 @@ const {
 } = require('./device-rules');
 const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
+// PREVIEW_MODE=1: no state reports (services/preview.js)
+const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -485,8 +487,12 @@ const buildChangeReport = (device, properties) => ({
 
 // Send an out-of-band state report (ChangeReport) to Alexa: queued, a few
 // at a time, the latest per endpoint (state-report-queue.js)
-const sendStateAsync = (user, state) =>
-  stateReports.enqueue(
+const sendStateAsync = (user, state) => {
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return Promise.resolve({ ok: false, outcome: 'preview' });
+  }
+  return stateReports.enqueue(
     String(user && user._id !== undefined ? user._id : user) +
       '/' +
       state.event.endpoint.endpointId,
@@ -509,6 +515,7 @@ const sendStateAsync = (user, state) =>
           return { ok: false, outcome: 'error' };
         })
   );
+};
 
 // Validate command where limits are in-place, i.e. min/ max thermostat temperature or bulb colour temperature
 const validateCommandAsync = async (device, req) => {

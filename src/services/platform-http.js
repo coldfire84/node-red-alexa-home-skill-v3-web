@@ -12,11 +12,15 @@
 ///////////////////////////////////////////////////////////////////////////
 const axios = require('axios');
 const crypto = require('crypto');
+// PREVIEW_MODE=1: no calls go out (services/preview.js)
+const preview = require('./preview');
 
 const DEFAULT_TIMEOUT_MS = 10000;
 
 const http = {
   async post(url, data, options = {}) {
+    // Preview mode: rejects as a call with no answer would
+    if (preview.enabled()) preview.refuseOutbound(url);
     const response = await axios({
       method: 'post',
       url,

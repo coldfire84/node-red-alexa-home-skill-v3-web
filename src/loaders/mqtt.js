@@ -6,6 +6,8 @@ const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const usage = require('../services/usage');
 const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
+// PREVIEW_MODE=1: no broker connection (services/preview.js)
+const preview = require('../services/preview');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -40,9 +42,15 @@ const mqttOptions = {
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Connection
 ///////////////////////////////////////////////////////////////////////////
-logger.log('info', '[MQTT] Connecting to MQTT server: ' + mqtt_url);
-
-const mqttClient = mqtt.connect(mqtt_url, mqttOptions);
+// Preview mode: a client that never connects; a publish fails at once
+let mqttClient;
+if (preview.enabled()) {
+  logger.log('info', '[MQTT] Preview mode: not connecting to MQTT');
+  mqttClient = preview.offlineMqttClient();
+} else {
+  logger.log('info', '[MQTT] Connecting to MQTT server: ' + mqtt_url);
+  mqttClient = mqtt.connect(mqtt_url, mqttOptions);
+}
 
 mqttClient.on('error', function (err) {
   logger.log('error', '[MQTT] MQTT connect error');
@@ -205,7 +213,9 @@ mqttClient.on('message', function (topic, message, packet) {
 ///////////////////////////////////////////////////////////////////////////
 // Timer
 ///////////////////////////////////////////////////////////////////////////
-var timeout = setInterval(function () {
+// Expire commands Node-RED has not acknowledged in time. Not in preview
+// mode: no commands are sent there, so none can time out
+function expireCommands() {
   var now = Date.now();
   var maxTime = googleExecute.TIME_LIMIT_MS;
 
@@ -233,7 +243,8 @@ var timeout = setInterval(function () {
       googleExecute.expire(ongoingCommands, waiting.google, now);
     }
   }
-}, 500);
+}
+var timeout = preview.enabled() ? null : setInterval(expireCommands, 500);
 
 // Post MQTT message that users' Node-RED instance will display in GUI as warning
 function notifyUser(severity, username, endpointId, message) {

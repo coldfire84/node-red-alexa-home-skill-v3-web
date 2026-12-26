@@ -4,6 +4,8 @@
 // quiet: dotenv 17 and later print a line on every load
 var dotenv = require('dotenv').config({ quiet: true });
 var logger = require('./loaders/logger');
+// PREVIEW_MODE=1: pages only, next to the live app (services/preview.js)
+const preview = require('./services/preview');
 const createApp = require('./server/create-app');
 ///////////////////////////////////////////////////////////////////////////
 // Loaders/ Services
@@ -61,8 +63,18 @@ if (dotenv.error) {
   );
   throw dotenv.error;
 }
-// Validate CRITICAL environment variables passed to container
-if (
+// Validate CRITICAL environment variables passed to container (preview
+// mode does not connect to MQTT, so needs MongoDB's only)
+if (preview.enabled()) {
+  preview.logStartup(logger);
+  if (!(process.env.MONGO_USER && process.env.MONGO_PASSWORD)) {
+    logger.log(
+      'error',
+      '[Core] You MUST supply MONGO_USER and MONGO_PASSWORD environment variables'
+    );
+    process.exit(1);
+  }
+} else if (
   !(
     process.env.MONGO_USER &&
     process.env.MONGO_PASSWORD &&
@@ -83,7 +95,9 @@ if (!process.env.BRAND) {
   process.exit(1);
 }
 // Warn on not supply of MONGO/ MQTT host names
-if (!(process.env.MONGO_HOST && process.env.MQTT_URL)) {
+if (
+  !(process.env.MONGO_HOST && (process.env.MQTT_URL || preview.enabled()))
+) {
   logger.log(
     'warn',
     "[Core] Using 'mongodb' for Mongodb and 'mosquitto' for MQTT service endpoints, no MONGO_HOST/ MQTT_URL environment variable supplied"
@@ -91,6 +105,7 @@ if (!(process.env.MONGO_HOST && process.env.MQTT_URL)) {
 }
 // Warn on not supply of MAIL username/ password/ server
 if (
+  !preview.enabled() &&
   !(
     process.env.MAIL_SERVER &&
     process.env.MAIL_USER &&
@@ -116,6 +131,9 @@ const createServer = async () => {
   try {
     // Connect to MongoDB
     db.connect();
+    // Preview mode: none of the start-up writes, index builds or MQTT ACLs
+    // below; the live app has made them on the same database
+    if (preview.enabled()) return listen();
     // Setup superuser / service account
     var boolSetupServiceAccount = await setupServiceAccount(
       mqtt_user,
@@ -152,6 +170,17 @@ const createServer = async () => {
     }
     // If ACL creation fails API will not function, exit
     if (errACLs == true) process.exit(1);
+    await listen();
+  } catch (e) {
+    logger.log(
+      'error',
+      '[App] Create Server catch error handler, error: ' + e.stack
+    );
+  }
+};
+
+const listen = async () => {
+  try {
     // Create Express instance
     const app = createApp({
       sessionStore: await redisSessions.createStore(),
@@ -193,8 +222,11 @@ const createServer = async () => {
 ///////////////////////////////////////////////////////////////////////////
 // Statistics: anonymous daily totals and Node-RED client counts
 ///////////////////////////////////////////////////////////////////////////
-nodeRedClients.attach(mqtt.mqttClient);
-usage.start();
+// Not in preview mode: no broker connection, and the live app keeps the totals
+if (!preview.enabled()) {
+  nodeRedClients.attach(mqtt.mqttClient);
+  usage.start();
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Shutdown

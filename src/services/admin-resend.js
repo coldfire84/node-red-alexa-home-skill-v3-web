@@ -53,6 +53,11 @@ const homegraph = require('./homegraph');
 const { http } = require('./platform-http');
 // Through the module, so tests can name the accounts
 const lists = require('./resend-device-lists');
+// PREVIEW_MODE=1: the page shows the run; only the live app sends or
+// changes it (services/preview.js)
+const previewMode = require('./preview');
+const PREVIEW_REFUSAL =
+  'not available in preview: the live site sends device lists';
 
 const RUN = 'device-lists';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -102,6 +107,8 @@ const ready = () => ({
  * a run started or resumed meanwhile (a new owner) is left alone.
  */
 async function settleStaleAsync() {
+  // Preview mode: the live app's run is not this process's, but is not stale
+  if (previewMode.enabled()) return;
   const run = await ResendRun.findOne(
     { _id: RUN, state: 'running' },
     { owner: 1 }
@@ -164,6 +171,7 @@ async function statusAsync() {
  * the figures (counts only).
  */
 async function previewAsync(kind) {
+  if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
   if (kind !== 'all' && kind !== 'retry') throw new ResendError('unknown kind');
   let ids;
   let platforms;
@@ -240,6 +248,7 @@ async function previewAsync(kind) {
  * they do not, when the preview expired, or when a run is running.
  */
 async function startAsync({ previewId, toSend }) {
+  if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
   const p = preview;
   if (!p || p.expires <= http.now() || p.id !== previewId)
     throw new ResendError('the dry run has expired: count again');
@@ -289,6 +298,7 @@ async function startAsync({ previewId, toSend }) {
 
 /** Resume an interrupted or stopped run from the account it was sending. */
 async function resumeAsync() {
+  if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
   await settleStaleAsync();
   const owner = newOwner();
   live.add(owner);

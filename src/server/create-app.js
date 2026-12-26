@@ -21,6 +21,8 @@ const deviceRulesBrowser = require('../services/device-rules-browser');
 const help = require('../services/help');
 const { icon } = require('../services/icons');
 const { sameAddressCheck } = require('../services/proxy-check');
+// PREVIEW_MODE=1 (services/preview.js)
+const preview = require('../services/preview');
 const {
   requestLanguage,
   applyLanguage,
@@ -187,6 +189,9 @@ function createApp({ sessionStore, cookieSecret }) {
   const app = express();
   const production = app.get('env') === 'production';
   app.disable('x-powered-by');
+  // Preview mode: before everything else, so every answer (static files,
+  // errors) is neither kept nor indexed, and server API paths get a 503
+  if (preview.enabled()) app.use(preview.middleware());
   app.set('view engine', 'ejs');
   // Set EJS views template path
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
@@ -309,11 +314,16 @@ function createApp({ sessionStore, cookieSecret }) {
     express.static(path.dirname(require.resolve('jquery')))
   );
   // robots.txt: the same text the express-robots-txt package served
-  const robotsTxt = [
-    'User-agent: *',
-    'Crawl-delay: 5',
-    'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
-  ].join('\n');
+  // (preview mode: no crawling at all)
+  const robotsTxt = (
+    preview.enabled()
+      ? ['User-agent: *', 'Disallow: /']
+      : [
+          'User-agent: *',
+          'Crawl-delay: 5',
+          'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
+        ]
+  ).join('\n');
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').send(robotsTxt);
   });

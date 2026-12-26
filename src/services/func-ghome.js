@@ -5,6 +5,8 @@ const axios = require('axios');
 var logger = require('../loaders/logger');
 const { INPUTS, inputKey } = require('./device-rules');
 const { removeGoogleIfSameLinkAsync } = require('./func-services');
+// PREVIEW_MODE=1: no state reports (services/preview.js)
+const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -14,6 +16,10 @@ const { removeGoogleIfSameLinkAsync } = require('./func-services');
 // read before the report is sent; a 404 removes Google only while it is
 // unchanged
 const sendStateAsync = async (token, response, username, googleLink) => {
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
   try {
     if (token != undefined) {
       // POST state report to Home Graph API

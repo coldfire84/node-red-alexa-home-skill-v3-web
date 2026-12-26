@@ -1,5 +1,7 @@
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
+// PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
+var preview = require('./preview');
 
 var smtpOptions = {
   host: process.env.MAIL_SERVER,
@@ -15,7 +17,8 @@ var smtpOptions = {
 // translation functions of the email's language (services/i18n.js)
 var templates = require('./email-templates');
 
-var transporter = nodemailer.createTransport(smtpOptions);
+// Created on the first email (never in preview mode)
+var transporter;
 
 var Mailer = function () {};
 
@@ -31,6 +34,14 @@ Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
     html: html,
   };
 
+  if (preview.enabled()) {
+    preview.counts.emailNotSent += 1;
+    logger.log('info', '[Send Email] Preview mode: email not sent', {
+      notSent: preview.counts.emailNotSent,
+    });
+    return callback(true);
+  }
+  if (!transporter) transporter = nodemailer.createTransport(smtpOptions);
   transporter.sendMail(message, function (error, info) {
     if (error) {
       logger.log(

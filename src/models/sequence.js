@@ -8,6 +8,8 @@
 // field, unique on (id, reference_value). Existing counters carry on from
 // their last number; a missing counter starts at 1.
 const COLLECTION = 'counters';
+// Preview mode (services/preview.js) creates no index: the live app has
+const preview = require('../services/preview');
 
 /**
  * Mongoose plugin: give each new document the next number in `field`.
@@ -32,7 +34,9 @@ const indexed = new WeakMap();
 // to create the counter is retried, and then finds it.
 async function nextValue(connection, field) {
   const counters = connection.collection(COLLECTION);
-  if (!indexed.has(connection)) {
+  if (!indexed.has(connection) && preview.enabled()) {
+    indexed.set(connection, Promise.resolve());
+  } else if (!indexed.has(connection)) {
     indexed.set(
       connection,
       counters
