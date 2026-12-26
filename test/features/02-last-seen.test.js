@@ -411,7 +411,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     for (let page = 1; page < 20 && !html.includes(user.username); page++) {
       html = (await agent.get('/admin/users?page=' + page)).text;
     }
-    assert.match(html, /<th scope="col">Last Seen<\/th>/);
+    assert.match(html, /<th scope="col">Last seen<\/th>/);
     const row = html.slice(html.indexOf('>' + user.username + '<'));
     assert.match(row, /title="Alexa: 2026-05-01\nGoogle: never\nNode-RED: 2026-05-03\nWebsite sign-in: never">2026-05-03</);
   });
