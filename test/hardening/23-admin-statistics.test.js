@@ -202,8 +202,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(h.current.problems, 2);
     assert.equal(h.current.acknowledgedShare, 12 / 14);
     assert.equal(h.current.problemShare, 2 / 14);
-    // 10 timed commands; the 95th falls in the open bucket past 2 s
-    assert.deepEqual(h.current.p95, { over: 2000 });
+    // 9 answers in time (the timeout is left out): Alexa 5 under 250 ms and
+    // 1 under 500 ms, Google 3 between 500 ms and 1 s; the 95th percentile
+    // falls in the 500 ms to 1 s bucket
+    assert.deepEqual(h.current.p95, { ms: 925 });
     // Nothing in the 7 days before: no shares, no p95
     assert.deepEqual(h.previous, { commands: 0, acknowledged: 0, problems: 0, acknowledgedShare: null, problemShare: null, p95: null });
     assert.equal(h.daily.length, 30);
@@ -236,6 +238,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         { version: 'unknown', clients: 1 },
       ],
       activeAccounts24h: 2,
+      answeredAccounts24h: 1,
       withoutPresence24h: 1,
     });
     // Retained messages come again after a reconnect
@@ -293,6 +296,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       clientsOnline: 0,
       versions: [],
       activeAccounts24h: 0,
+      answeredAccounts24h: 0,
       withoutPresence24h: 0,
     });
     // A version read from the client ID is at most four digits a part

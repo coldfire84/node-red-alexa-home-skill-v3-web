@@ -401,7 +401,18 @@ function approximatePercentile(latency, p, deadlineMs = 2000) {
 }
 const SEPARATOR = '|';
 
-/** Command totals of one day: all, acknowledged, problems, latency. */
+/**
+ * Latency buckets that end by a platform's deadline: answers that came in
+ * time. A bucket that straddles the deadline (only with a deadline set
+ * between bucket limits) is left out, so the figure never counts a late
+ * answer.
+ */
+const inTimeFields = (deadlineMs) => BUCKET_BOUNDS.filter((b) => b[2] <= deadlineMs).map((b) => b[0]);
+
+/**
+ * Command totals of one day: all, acknowledged, problems, and the latency
+ * buckets of the answers that came before each platform stopped waiting.
+ */
 function dayTotals(doc) {
   const totals = { commands: 0, acknowledged: 0, problems: 0, latency: {} };
   for (const field of usageModule.LATENCY_FIELDS) totals.latency[field] = 0;
@@ -416,7 +427,7 @@ function dayTotals(doc) {
       }
     }
     const latency = read(doc, 'latency.' + platform) || {};
-    for (const field of usageModule.LATENCY_FIELDS) {
+    for (const field of inTimeFields(usageModule.DEADLINE_MS[platform])) {
       totals.latency[field] += Number(latency[field]) || 0;
     }
   }
@@ -435,10 +446,11 @@ function addTotals(target, source) {
 
 /**
  * The health figures of a run of days: the share acknowledged, the share
- * with no answer or an error, and the approximate p95 time to
- * acknowledge, across both platforms. The p95 uses the web app's own 2 s
- * limit (Google's): an Alexa command past 1.5 s is already late, which
- * the thresholds show (admin-health.js). Shares are null with no commands.
+ * with no answer or an error, and the approximate p95 time to answer,
+ * across both platforms. The p95 covers only answers that came before the
+ * platform stopped waiting (Alexa 1.5 s, Google 2 s); late answers and no
+ * answers count in the problem share instead. Shares are null with no
+ * commands; the p95 is null with no answer in time.
  */
 function healthOf(totals) {
   const { commands, acknowledged, problems, latency } = totals;
@@ -650,4 +662,6 @@ module.exports = Object.assign(defaultStats, {
   HEALTH_DAYS,
   PROBLEM_OUTCOMES,
   approximatePercentile,
+  dayTotals,
+  healthOf,
 });

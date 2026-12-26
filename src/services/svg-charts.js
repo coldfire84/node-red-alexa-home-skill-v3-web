@@ -57,6 +57,14 @@ function root(id, cls, attrs, label, desc, body) {
   );
 }
 
+/** A chart with no rows: its frame, a baseline and "No data yet", described the same way. */
+function noData(id, variant, width, height, label) {
+  const body =
+    '<line class="viz-axis" x1="0" y1="' + (height - 30) + '" x2="' + width + '" y2="' + (height - 30) + '"></line>' +
+    '<text class="viz-tick" x="' + width / 2 + '" y="' + height / 2 + '" text-anchor="middle">No data yet</text>';
+  return root(id, 'viz-chart' + (variant ? ' ' + variant : ''), 'viewBox="0 0 ' + width + ' ' + height + '"', label, 'No data yet.', body);
+}
+
 /** First, last, lowest and highest of a list of { value, label }; null when none has a value. */
 function extremes(points) {
   const real = points.filter((p) => p.value !== null && p.value !== undefined);
@@ -73,7 +81,8 @@ function extremes(points) {
 /**
  * A sparkline: points [{ day, value, text }] oldest first, value null for
  * a day with nothing to show (the line breaks there). The latest point is
- * marked. id must be unique on the page.
+ * marked, and so is a point with no neighbour to draw a line to.
+ * id must be unique on the page.
  */
 function sparkline(points, { id, label, width = 132, height = 36 } = {}) {
   const pad = 5;
@@ -105,8 +114,15 @@ function sparkline(points, { id, label, width = 132, height = 36 } = {}) {
       title(p.day + DOT + (p.value === null || p.value === undefined ? 'no commands' : p.text)) + '</rect>';
   });
   const lastIndex = points.lastIndexOf(e.last);
+  const has = (i) => i >= 0 && i < points.length && points[i].value !== null && points[i].value !== undefined;
+  let dots = '';
+  points.forEach((p, i) => {
+    if (i !== lastIndex && has(i) && !has(i - 1) && !has(i + 1)) {
+      dots += '<circle class="viz-spark-dot" cx="' + fixed(pad + i * step) + '" cy="' + y(p.value) + '" r="2"></circle>';
+    }
+  });
   const body =
-    '<path class="viz-spark-line" d="' + path + '"></path>' +
+    '<path class="viz-spark-line" d="' + path + '"></path>' + dots +
     '<circle class="viz-spark-end" cx="' + fixed(pad + lastIndex * step) + '" cy="' + y(e.last.value) + '" r="3"></circle>' +
     hits;
   const desc =
@@ -124,6 +140,7 @@ function sparkline(points, { id, label, width = 132, height = 36 } = {}) {
  * viz-narrow, which site.css shows by screen width).
  */
 function lineChart({ id, rows, series, label, unit = 'commands', width = 1040, height = 280, xEvery = 7, variant = '' }) {
+  if (!rows || !rows.length) return noData(id, variant, width, height, label);
   const m = { top: 14, right: width < 500 ? 84 : 120, bottom: 30, left: 50 };
   const pw = width - m.left - m.right;
   const ph = height - m.top - m.bottom;
@@ -199,6 +216,7 @@ function lineChart({ id, rows, series, label, unit = 'commands', width = 1040, h
  * its cap.
  */
 function columnChart({ id, rows, label, unit, width = 520, height = 220, xEvery = 3, xLabel = shortMonth, variant = '' }) {
+  if (!rows || !rows.length) return noData(id, variant, width, height, label);
   const m = { top: 22, right: 8, bottom: 30, left: 44 };
   const pw = width - m.left - m.right;
   const ph = height - m.top - m.bottom;

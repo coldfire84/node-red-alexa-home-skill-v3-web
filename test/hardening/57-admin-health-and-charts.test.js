@@ -32,7 +32,7 @@ module.exports = async (t, { SRC }) => {
       devices: { total: devices, leftOutOfDiscovery: { total: leftOut } },
     };
   }
-  const online = { presenceAvailable: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50 };
+  const online = { presenceAvailable: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50, answeredAccounts24h: 45 };
 
   await t.test('thresholds are named in one place and judged at their edges', () => {
     const T = health.THRESHOLDS;
@@ -100,6 +100,51 @@ module.exports = async (t, { SRC }) => {
     assert.equal(tiles[1].delta, null);
   });
 
+  await t.test('judged from exactly 50 commands: 49 shows no status, 50 does', () => {
+    const at = (n) => health.tiles(statsWith({ current: figures(n, Math.round(n * 0.8), n - Math.round(n * 0.8), { ms: 1600 }), previous: figures(0, 0, 0, null), nodeRed: online }));
+    assert.equal(health.THRESHOLDS.minimumCommands, 50);
+    assert.deepEqual(at(49).map((x) => x.status), ['ok', 'none', 'none', 'none', 'ok']);
+    assert.equal(at(49)[1].statusText, 'Too few commands to judge');
+    assert.deepEqual(at(50).map((x) => x.status), ['ok', 'critical', 'critical', 'critical', 'ok']);
+  });
+
+  await t.test('p95 covers answers in time only: late answers are not in it', () => {
+    const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+    // 90 Alexa commands acknowledged under 250 ms, 10 answered at 1.7 s,
+    // after Alexa stopped waiting at 1.5 s (counted as late)
+    const doc = { commands: { alexa: { TurnOn: { success: 90, late: 10 } } }, latency: { alexa: { lt250: 90, lt2000: 10 } } };
+    const h = adminStats.healthOf(adminStats.dayTotals(doc));
+    assert.equal(h.commands, 100);
+    assert.equal(h.acknowledgedShare, 0.9);
+    assert.equal(h.problemShare, 0.1, 'the late answers are in the problem share');
+    assert.deepEqual(h.p95, { ms: 238 }, 'not about 1,750 ms: the late answers are left out');
+    // Google waits 2 s: an answer at 1.7 s is in time there
+    const google = { commands: { google: { OnOff: { success: 100 } } }, latency: { google: { lt250: 90, lt2000: 10 } } };
+    assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(google)).p95, { ms: 1750 });
+    // Nothing answered in time: no p95
+    assert.equal(adminStats.healthOf(adminStats.dayTotals({ latency: { alexa: { timeout: 5, over2000: 2 } } })).p95, null);
+    const tile = health.tiles(statsWith({ current: figures(100, 90, 10, h.p95), previous: figures(0, 0, 0, null), nodeRed: online }))[2];
+    assert.equal(tile.value, 'about 238 ms');
+    assert.match(tile.sub, /^Answered in time only/);
+  });
+
+  await t.test('no client connected is critical only when Node-RED answered commands in the last 24 hours', () => {
+    const clientsTile = (nr) => health.tiles(statsWith({ current: figures(100, 99, 1, { ms: 300 }), previous: figures(0, 0, 0, null), nodeRed: Object.assign({ presenceAvailable: true, clientsOnline: 0, accountsOnline: 0 }, nr) }))[0];
+    // State reports alone (activeAccounts24h) do not raise it
+    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0 }).status, 'ok');
+    const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3 });
+    assert.equal(critical.status, 'critical');
+    assert.equal(critical.statusText, 'None connected, though Node-RED answered commands in the last 24 hours');
+    // The counter keeps answered commands apart from state reports
+    const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
+    const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => 0 });
+    counter.handle('state/s1/1', Buffer.from('{}'), {});
+    assert.equal(counter.summary().activeAccounts24h, 1);
+    assert.equal(counter.summary().answeredAccounts24h, 0);
+    counter.handle('response/s2/1', Buffer.from('{}'), {});
+    assert.equal(counter.summary().answeredAccounts24h, 1);
+  });
+
   // Text alternatives: an image role, a title and a description with the
   // figures, and a hover title on every mark
   const titles = (svg) => [...svg.matchAll(/<title(?: id="[^"]+")?>([^<]*)<\/title>/g)].map((m) => m[1]);
@@ -149,5 +194,20 @@ module.exports = async (t, { SRC }) => {
     assert.equal(spark.split('class="viz-hit"').length - 1, 30);
     assert.ok(titles(spark).includes('2026-06-04 · no commands'));
     assert.match(spark, /d="M[^"]*M/, 'the line breaks on a day with no commands');
+  });
+  await t.test('with no rows, line and column charts say so instead of failing', () => {
+    const line = charts.lineChart({ id: 'e1', rows: [], series: [{ key: 'alexa', name: 'Alexa', cls: 'viz-alexa' }], label: 'Commands per day' });
+    assert.equal(described(line, 'e1'), 'No data yet.');
+    assert.match(line, />No data yet</);
+    const cols = charts.columnChart({ id: 'e2', rows: [], label: 'Accounts created per month', unit: 'accounts' });
+    assert.equal(described(cols, 'e2'), 'No data yet.');
+    assert.match(cols, />No data yet</);
+  });
+
+  await t.test('sparkline: a day with no neighbour gets its own mark', () => {
+    const p = (day, value) => ({ day, value, text: String(value) });
+    const svg = charts.sparkline([p('d1', null), p('d2', 3), p('d3', null), p('d4', 4), p('d5', 5)], { id: 's1', label: 'Trend' });
+    assert.equal(svg.split('class="viz-spark-dot"').length - 1, 1, 'd2 stands alone; d4 and d5 form a line');
+    assert.equal(svg.split('class="viz-spark-end"').length - 1, 1);
   });
 };

@@ -1043,6 +1043,7 @@ p,li,figcaption{text-wrap:pretty}
 .viz-spark{display:block;width:132px;height:36px;margin:12px 0 2px}
 .viz .viz-spark-line{fill:none;stroke:var(--viz-neutral);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .viz .viz-spark-end{fill:var(--ink);stroke:var(--sheet);stroke-width:2}
+.viz .viz-spark-dot{fill:var(--viz-neutral)}
 .tile-warning .viz .viz-spark-end,.tile-critical .viz .viz-spark-end{stroke:var(--review-soft)}
 .tile-critical .viz .viz-spark-end{stroke:var(--danger-soft)}
 .viz-narrow{display:none}
