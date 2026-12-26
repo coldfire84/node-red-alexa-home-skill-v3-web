@@ -1,0 +1,37 @@
+---
+title: "Jutikliai: temperatūra, judesys ir kontaktas"
+summary: Siųskite jutiklių rodmenis į Alexa, kad galėtumėte jų paklausti arba paleisti Alexa rutinas.
+order: 6
+source: 1
+related: state/report-state, reference/state-messages
+---
+
+**Įrenginių tipai:** Temperatūros jutiklis, Judesio jutiklis, Kontaktinis jutiklis, kiekvienas su to paties pavadinimo sąsaja. Kiekvienam įjunkite **Pranešti būseną**. Google šių jutiklių negauna.
+
+Jutikliai komandų nepriima: jūsų srautas siunčia jų rodmenis būsenos mazgui.
+
+## Ką galite pasakyti {#say}
+
+```say
+"Alexa, what is the temperature in the lounge?"
+"Alexa, is Back Door open?"
+```
+
+Judesio ar kontaktinis jutiklis taip pat gali paleisti Alexa rutiną: Alexa programėlėje sukurkite rutiną ir, nustatydami, kas ją paleidžia, skiltyje **Smart Home** pasirinkite jutiklį.
+
+## Srautas {#flow}
+
+Trys eilės, po vieną kiekvienam jutikliui. Kiekviena klausosi Tasmota temos ir siunčia rodmenį to jutiklio būsenos mazgui. Kiekviename būsenos mazge pasirinkite skirtingą įrenginį.
+
+```flow sensors
+```
+
+## Ką siųsti {#state}
+
+| Jutiklis | Siunčiama būsena |
+|---|---|
+| Temperatūra | `{ "temperature": 21.5 }` įrenginio skale |
+| Judesys | `{ "motion": "DETECTED" }` arba `"NOT_DETECTED"` |
+| Kontaktas | `{ "contact": "DETECTED" }` (atidaryta) arba `"NOT_DETECTED"` (uždaryta) |
+
+Daugumai automatizacijų pats Node-RED yra greitesnis ir patikimesnis nei Alexa rutina: Alexa naudokite, kai norite, kad ji kalbėtų arba valdytų įrenginius, kuriuos žino tik Alexa.
