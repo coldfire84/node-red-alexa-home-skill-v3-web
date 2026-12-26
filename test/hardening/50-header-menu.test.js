@@ -126,28 +126,37 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test(
-    'a user: My Devices, My Account and Log out together, the current one marked',
+    'a user: My Devices in the main navigation; the account menu holds My Account and Log out; the collapsed menu puts My Devices first',
     async () => {
       const agent = await loggedIn();
       const html = await page(agent, '/devices');
-      assert.match(
-        html,
-        /<button id="account-menu" class="btn nav-link dropdown-toggle active"/
-      );
+      // My Devices is a main navigation link, marked as the current page
+      const links = html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'));
+      assert.match(links, /<li class="nav-item"><a class="nav-link active" aria-current="page" href="\/devices">My Devices</);
+      assert.ok(links.indexOf('href="/devices"') < links.indexOf('href="/help"'), 'My Devices before Help');
+      // The account menu: not current here, and no second My Devices link
+      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
+      assert.doesNotMatch(html, /id="account-menu" class="[^"]*active/);
       const menu = html.slice(
         html.indexOf('id="account-menu"'),
         html.indexOf('</ul>', html.indexOf('id="account-menu"'))
       );
       assert.match(menu, /Signed in as/);
-      assert.match(
-        menu,
-        /class="dropdown-item active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</
-      );
-      assert.match(
-        menu,
-        /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</
-      );
+      assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
+      assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
       assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Log out</);
+      assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Log out last');
+      // The collapsed menu's account group: signed-in header, My Account, Log out
+      const gi = html.indexOf('site-nav-group');
+      const group = html.slice(gi, html.indexOf('</ul>', gi));
+      assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
+      assert.match(group, /aria-labelledby="nav-account-h"/);
+      assert.doesNotMatch(group, /href="\/devices"/);
+      // On My Account, the same current-page marking in the dropdown and the collapsed menu
+      const acc = await page(agent, '/my-account');
+      assert.match(acc, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
+      assert.match(acc, /class="dropdown-item active" aria-current="page" href="\/my-account"/);
+      assert.match(acc, /class="nav-link active" aria-current="page" href="\/my-account"/);
       assert.doesNotMatch(html, /href="\/admin\//, 'no admin items');
     }
   );

@@ -14,6 +14,24 @@
   };
   window.siteAnnounce = announce;
 
+  // The collapsed menu on narrow screens closes like the dropdowns do:
+  // Escape closes it and returns focus to its button, and so does a click
+  // or tap outside it
+  var navbar = document.getElementById('navbar');
+  var toggler = document.querySelector('[data-bs-target="#navbar"]');
+  var closeNav = function (refocus) {
+    if (!navbar || !navbar.classList.contains('show') || !window.bootstrap) return;
+    window.bootstrap.Collapse.getOrCreateInstance(navbar, { toggle: false }).hide();
+    if (refocus && toggler) toggler.focus();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navbar && navbar.contains(document.activeElement || null)) closeNav(true);
+    else if (e.key === 'Escape' && document.activeElement === toggler) closeNav(true);
+  });
+  document.addEventListener('click', function (e) {
+    if (navbar && !e.target.closest('.site-nav')) closeNav(false);
+  });
+
   // My devices: edit, delete and add use the page's own functions
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-device-edit],[data-device-delete],[data-device-add]');

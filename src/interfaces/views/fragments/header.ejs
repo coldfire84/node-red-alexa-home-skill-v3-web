@@ -90,10 +90,12 @@
     // and the language and theme menus only, no links away from the flow
     var linking = locals.linking === true;
     var admin = signedIn && user.superuser === true;
-    var accountHere = isHere('/devices') || isHere('/my-account');
+    var accountHere = isHere('/my-account');
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth Services', 'key'], ['/admin/users', 'All Users', 'users'], ['/admin/user-devices', 'All Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise']];
-    var accountLinks = [['/devices', t('nav.myDevices'), 'squares-four'], ['/my-account', t('nav.myAccount'), 'user-circle']];
+    // My Devices sits in the main navigation, so the account menu holds the
+    // account itself and Log out
+    var accountLinks = [['/my-account', t('nav.myAccount'), 'user-circle']];
     var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
@@ -129,7 +131,7 @@
       <% if (!linking) { %>
       <div class="collapse navbar-collapse" id="navbar">
         <ul class="navbar-nav site-nav-links">
-          <% if (signedIn && !admin) { %><li class="nav-item d-none d-xl-block"><a <%- current('/devices', 'nav-link') %> href="/devices"><%= t('nav.myDevices') %></a></li><% } %>
+          <% if (signedIn && !admin) { %><li class="nav-item"><a <%- current('/devices', 'nav-link') %> href="/devices"><%= t('nav.myDevices') %></a></li><% } %>
           <li class="nav-item"><a <%- current('/help', 'nav-link') %> href="/help"><%= t('nav.help') %></a></li>
           <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about"><%= t('nav.about') %></a></li>
         </ul>
@@ -155,7 +157,7 @@
               </ul>
             </li>
             <li class="nav-item d-xl-none site-nav-group">
-              <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span><span class="site-nav-group-name"><%= admin ? 'Manage' : t('nav.account') %></span><span class="site-nav-signed-in" translate="no"><%= user.username %></span></span></p>
+              <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></p>
               <ul class="navbar-nav" aria-labelledby="nav-account-h">
                 <% menuLinks.forEach(function (l) { %>
                 <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
