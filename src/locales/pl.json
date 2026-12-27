@@ -666,7 +666,7 @@
     "effective": "Data wejścia w życie: {{date}}",
     "intro": "Ta informacja wyjaśnia, jakie dane osobowe o Tobie przechowuje {{brand}} (usługa pod adresem {{fqdn}}), dlaczego je przechowuje, jak długo je przechowuje i jakie masz prawa.",
     "whoHeading": "Kim jesteśmy",
-    "who": "CB-Net to nazwa, pod którą Chris Bradford prowadzi tę usługę. CB-Net nie jest spółką. Chris Bradford (działający jako CB-Net) jest administratorem Twoich danych osobowych. Oznacza to, że decyduje, jak są wykorzystywane, i odpowiada za nie.",
+    "who": "CB-Net to nazwa, pod którą Chris Bradford, osoba prywatna, bezpłatnie prowadzi tę usługę. CB-Net nie jest firmą. Chris Bradford jest administratorem Twoich danych osobowych: osobą, która decyduje, jak są wykorzystywane, i odpowiada za nie.",
     "contact": "Pytania, żądania i skargi dotyczące prywatności wysyłaj na adres <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Co przechowujemy i dlaczego",
     "colWhat": "Co",

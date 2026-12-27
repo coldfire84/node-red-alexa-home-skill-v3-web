@@ -661,7 +661,7 @@
     "effective": "Spēkā stāšanās datums: {{date}}",
     "intro": "Šajā paziņojumā ir paskaidrots, kādus jūsu personas datus glabā {{brand}} (pakalpojums adresē {{fqdn}}), kāpēc tos glabā, cik ilgi tos patur un kādas ir jūsu tiesības.",
     "whoHeading": "Kas mēs esam",
-    "who": "CB-Net ir nosaukums, ar kuru Chris Bradford sniedz šo pakalpojumu. CB-Net nav uzņēmums. Chris Bradford (darbojas ar nosaukumu CB-Net) ir jūsu personas datu pārzinis. Tas nozīmē, ka viņš nosaka, kā tie tiek izmantoti, un ir par tiem atbildīgs.",
+    "who": "CB-Net ir nosaukums, ar kādu privātpersona Chris Bradford bez maksas uztur šo pakalpojumu. CB-Net nav uzņēmums. Chris Bradford ir jūsu personas datu pārzinis: persona, kas nosaka, kā tie tiek izmantoti, un par tiem atbild.",
     "contact": "Ar jautājumiem, pieprasījumiem un sūdzībām par privātumu rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Ko mēs glabājam un kāpēc",
     "colWhat": "Kas",

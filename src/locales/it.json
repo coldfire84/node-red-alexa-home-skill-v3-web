@@ -661,7 +661,7 @@
     "effective": "Data di entrata in vigore: {{date}}",
     "intro": "Questa informativa spiega quali dati personali {{brand}} (il servizio su {{fqdn}}) conserva su di te, perché, per quanto tempo e quali sono i tuoi diritti.",
     "whoHeading": "Chi siamo",
-    "who": "CB-Net è il nome con cui Chris Bradford gestisce questo servizio. CB-Net non è una società. Chris Bradford (operante come CB-Net) è il titolare del trattamento dei tuoi dati personali. Questo significa che decide come vengono usati e ne è responsabile.",
+    "who": "CB-Net è il nome con cui Chris Bradford, un privato, gestisce gratuitamente questo servizio. CB-Net non è un’azienda. Chris Bradford è il titolare del trattamento dei tuoi dati personali: la persona che decide come vengono usati e ne è responsabile.",
     "contact": "Per domande, richieste e reclami sulla privacy, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Cosa conserviamo e perché",
     "colWhat": "Cosa",

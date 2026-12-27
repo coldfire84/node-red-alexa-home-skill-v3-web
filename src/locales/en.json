@@ -656,7 +656,7 @@
     "effective": "Effective date: {{date}}",
     "intro": "This notice explains what personal data {{brand}} (the service at {{fqdn}}) holds about you, why it holds it, how long it keeps it and what your rights are.",
     "whoHeading": "Who we are",
-    "who": "CB-Net is the name under which Chris Bradford runs this service. CB-Net is not a company. Chris Bradford (trading as CB-Net) is the controller of your personal data. This means he decides how it is used and is responsible for it.",
+    "who": "CB-Net is the name under which Chris Bradford, a private individual, runs this service free of charge. CB-Net is not a company. Chris Bradford is the controller of your personal data: the person who decides how it is used and is responsible for it.",
     "contact": "For privacy questions, requests and complaints, email <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "What we hold and why",
     "colWhat": "What",

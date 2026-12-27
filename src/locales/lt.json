@@ -666,7 +666,7 @@
     "effective": "Įsigaliojimo data: {{date}}",
     "intro": "Šiame pranešime paaiškinama, kokius jūsų asmens duomenis saugo {{brand}} (paslauga adresu {{fqdn}}), kodėl juos saugo, kiek laiko juos laiko ir kokias teises turite.",
     "whoHeading": "Kas mes esame",
-    "who": "CB-Net yra pavadinimas, kuriuo Chris Bradford teikia šią paslaugą. CB-Net nėra įmonė. Chris Bradford (veikiantis CB-Net pavadinimu) yra jūsų asmens duomenų valdytojas. Tai reiškia, kad jis sprendžia, kaip jie naudojami, ir už juos atsako.",
+    "who": "CB-Net – tai pavadinimas, kuriuo privatus asmuo Chris Bradford nemokamai teikia šią paslaugą. CB-Net nėra įmonė. Chris Bradford yra jūsų asmens duomenų valdytojas: asmuo, kuris sprendžia, kaip jie naudojami, ir už juos atsako.",
     "contact": "Klausimus, prašymus ir skundus dėl privatumo siųskite el. paštu <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Ką saugome ir kodėl",
     "colWhat": "Kas",

@@ -661,7 +661,7 @@
     "effective": "Data de vigência: {{date}}",
     "intro": "Este aviso explica quais dados pessoais {{brand}} (o serviço em {{fqdn}}) mantém sobre você, por que os mantém, por quanto tempo os guarda e quais são seus direitos.",
     "whoHeading": "Quem somos",
-    "who": "CB-Net é o nome com o qual Chris Bradford opera este serviço. A CB-Net não é uma empresa. Chris Bradford (sob o nome CB-Net) é o controlador dos seus dados pessoais. Isso significa que ele decide como os dados são usados e é responsável por eles.",
+    "who": "CB-Net é o nome com o qual Chris Bradford, uma pessoa física, oferece este serviço gratuitamente. CB-Net não é uma empresa. Chris Bradford é o controlador dos seus dados pessoais: a pessoa que decide como eles são usados e responde por eles.",
     "contact": "Para dúvidas, solicitações e reclamações sobre privacidade, envie um e-mail para <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "O que mantemos e por quê",
     "colWhat": "O quê",

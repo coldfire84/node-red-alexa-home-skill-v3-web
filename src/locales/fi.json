@@ -656,7 +656,7 @@
     "effective": "Voimaantulopäivä: {{date}}",
     "intro": "Tässä selosteessa kerrotaan, mitä henkilötietoja {{brand}} (palvelu osoitteessa {{fqdn}}) sinusta säilyttää, miksi, kuinka kauan ja mitkä ovat oikeutesi.",
     "whoHeading": "Keitä olemme",
-    "who": "CB-Net on nimi, jolla Chris Bradford ylläpitää tätä palvelua. CB-Net ei ole yritys. Chris Bradford (toiminimellä CB-Net) on henkilötietojesi rekisterinpitäjä. Hän siis päättää, miten tietoja käytetään, ja vastaa niistä.",
+    "who": "CB-Net on nimi, jolla yksityishenkilö Chris Bradford ylläpitää tätä palvelua maksutta. CB-Net ei ole yritys. Chris Bradford on henkilötietojesi rekisterinpitäjä: henkilö, joka päättää niiden käytöstä ja vastaa niistä.",
     "contact": "Lähetä tietosuojaa koskevat kysymykset, pyynnöt ja valitukset sähköpostilla osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Mitä säilytämme ja miksi",
     "colWhat": "Mitä",

@@ -656,7 +656,7 @@
     "effective": "Gjelder fra: {{date}}",
     "intro": "Denne erklæringen forklarer hvilke personopplysninger {{brand}} (tjenesten på {{fqdn}}) har om deg, hvorfor, hvor lenge de lagres og hvilke rettigheter du har.",
     "whoHeading": "Hvem vi er",
-    "who": "CB-Net er navnet Chris Bradford driver denne tjenesten under. CB-Net er ikke et selskap. Chris Bradford (som driver under navnet CB-Net) er behandlingsansvarlig for personopplysningene dine. Det betyr at han bestemmer hvordan de brukes, og har ansvaret for dem.",
+    "who": "CB-Net er navnet som Chris Bradford, en privatperson, driver denne tjenesten under uten betaling. CB-Net er ikke et selskap. Chris Bradford er behandlingsansvarlig for personopplysningene dine: personen som bestemmer hvordan de brukes, og som har ansvaret for dem.",
     "contact": "Send spørsmål, forespørsler og klager om personvern til <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Hva vi lagrer og hvorfor",
     "colWhat": "Hva",

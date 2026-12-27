@@ -426,7 +426,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('the privacy notice: who runs the service, the contact address, no generator text', async () => {
     const page = (await html(request(app), '/privacy')).text;
-    assert.match(page, /Chris Bradford \(trading as CB-Net\) is the controller/);
+    assert.match(page, /Chris Bradford is the controller/);
     assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
     assert.match(page, /Effective date: 1 January 2027/);
     assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
