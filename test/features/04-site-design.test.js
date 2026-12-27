@@ -424,6 +424,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(account, /href="https:\/\/github\.com\/sponsors\/coldfire84"/);
   });
 
+  await t.test('the privacy notice: who runs the service, the contact address, no generator text', async () => {
+    const page = (await html(request(app), '/privacy')).text;
+    assert.match(page, /Chris Bradford \(trading as CB-Net\) is the controller/);
+    assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
+    assert.match(page, /Effective date: 1 January 2027/);
+    assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
+    for (const h of ['Who we are', 'What we hold and why', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
+      assert.match(page, new RegExp('<h2 id="section-\\d+">' + h + '</h2>'), h);
+    }
+    // Tables name their columns for narrow screens, where rows stack
+    assert.match(page, /<td data-label="Lawful basis">Contract: providing the service you signed up for<\/td>/);
+    // Every language has the notice, with the English version linked
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(request(app), '/privacy', code);
+      assert.equal(res.status, 200, code);
+      assert.match(res.text, /mailto:privacy@cb-net\.co\.uk/, code);
+    }
+  });
+
   await t.test('the site icon: new file names, every one served', async () => {
     const res = await html(request(app), '/about');
     const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);

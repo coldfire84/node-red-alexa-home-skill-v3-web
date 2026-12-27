@@ -7,7 +7,8 @@
     "StepSpeaker": "Control de bocina por pasos"
   },
   "about": {
-    "privacySummary": "Guardamos pocos datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país y los datos que ingresas para los dispositivos que quieres controlar. Las direcciones IP también se guardan en los registros del proxy inverso, para ayudar a resolver problemas del servicio."
+    "privacySummary": "Guardamos tu nombre de usuario, tu dirección de correo electrónico, tu país y los dispositivos que agregas, para que Alexa y Google Home puedan controlarlos a través de tu Node-RED. Los registros del servidor con direcciones IP se conservan hasta 30 días para mantener seguro el servicio. No usamos analítica ni publicidad, y no vendemos tus datos.",
+    "cookiesSummary": "Las cookies mantienen tu sesión iniciada y recuerdan el idioma que eliges. Cloudflare puede agregar su propia cookie de seguridad."
   },
   "login": {
     "lostPassword": "¿Olvidaste tu contraseña?"
@@ -134,9 +135,16 @@
     }
   },
   "privacy": {
-    "usage": "También podemos recopilar información sobre cómo se accede al Servicio y cómo se usa (“Datos de uso”). Estos Datos de uso pueden incluir información como la dirección de protocolo de Internet de tu computadora (p. ej., la dirección IP), el tipo de navegador, la versión del navegador, las páginas de nuestro Servicio que visitas, la hora y la fecha de tu visita, el tiempo que pasas en esas páginas, identificadores únicos de dispositivos y otros datos de diagnóstico.",
-    "preferenceCookies": "<strong>Cookies de preferencias.</strong> Usamos cookies de preferencias para recordar tus preferencias y diversas configuraciones.",
-    "transfer": "Tu información, incluidos los Datos personales, puede transferirse a computadoras —y conservarse en ellas— ubicadas fuera de tu estado, provincia, país u otra jurisdicción gubernamental, donde las leyes de protección de datos pueden ser distintas de las de tu jurisdicción."
+    "contact": "Para preguntas, solicitudes y quejas sobre privacidad, escribe a <a href=\"mailto:{{email}}\">{{email}}</a>.",
+    "devicesWhat": "Los dispositivos que agregas: nombres, descripciones, tipos, funciones, habitación, configuración y el último estado que reportan tus flujos",
+    "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales estándar.",
+    "keepTokensFor": "Hasta que quites los vínculos o elimines tu cuenta. Los tokens también vencen y se renuevan.",
+    "keepBackups": "Respaldos",
+    "deleted": "Cuando eliminas tu cuenta, eliminamos de inmediato tu cuenta, tus dispositivos, su estado y los vínculos con Alexa y Google Home. Las copias en los respaldos desaparecen cuando esos respaldos vencen.",
+    "rightComplain": "presentar una queja ante nosotros y ante la ICO",
+    "complaintsHeading": "Quejas",
+    "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",
+    "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113."
   },
   "help": {
     "exampleDevice": "Lámpara de la sala",

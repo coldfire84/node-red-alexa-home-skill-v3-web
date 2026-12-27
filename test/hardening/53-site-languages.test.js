@@ -375,6 +375,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       process.env.BRAND, user.username, user.email, 'Hall Lamp', 'Lamp by the door', 'Lamp with a problem!!', 'Saved before the checks', String(device._id),
       'Alexa', 'Google', 'EN', 'Brightness', 'ColorSetting', 'ContactSensor', 'MotionSensor', 'OnOff', 'Scene', 'TemperatureSetting',
       'http://www.apache.org/licenses/LICENSE-2.0',
+      // The privacy contact address, kept out of the message files
+      'privacy@cb-net.co.uk',
       // The home page's code example, and the photographers' names
       'msg', '.command', '=', '"SetBrightness"', '.payload', 'Node-RED',
       ...require(path.join(SRC, 'content', 'image-credits.json')).images.map((c) => c.photographer),

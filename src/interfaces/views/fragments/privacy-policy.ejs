@@ -1,7 +1,19 @@
 <%
-  // The policy in the page's language; the English version prevails (legal
-  // notice below). Values the policy names, never translated
-  var V_ = { brand: brand, fqdn: fqdn };
+  // The privacy notice in the page's language; the English version prevails
+  // (legal notice below). Names, addresses and the date are not translated.
+  // EFFECTIVE is set by the release that changes this notice
+  var EFFECTIVE = '2027-01-01';
+  var V_ = { brand: brand, fqdn: fqdn, email: 'privacy@cb-net.co.uk' };
+  var P = function (key) { return t('privacy.' + key, V_); };
+  var table = function (head, rows) {
+    // On narrow screens each row stacks, each cell under its column name
+    return '<div class="help-table policy-table"><table class="table"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return i === 0 ? '<th scope="row">' + c + '</th>' : '<td data-label="' + head[i] + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var E = function (key) { return esc(P(key)); };
+  var name = function (s) { return '<span translate="no">' + esc(s) + '</span>'; };
+  var code = function (s) { return '<code translate="no">' + esc(s) + '</code>'; };
 %>
 <h1><%= t('privacy.heading') %></h1>
 <% if (locale.split('-')[0] !== 'en') { %>
@@ -10,103 +22,79 @@
     <p class="mb-0"><%- tHtml('legal.englishVersion', { url: '/privacy' }) %></p>
 </aside>
 <% } %>
-<p><small><%= t('privacy.effective', { date: formatDate(Date.UTC(2026, 11, 22)) }) %></small></p>
+<p><small><%= t('privacy.effective', { date: formatDate(Date.parse(EFFECTIVE)) }) %></small></p>
+<p><%= P('intro') %></p>
 
-<p><small><%= t('privacy.operator', V_) %></small></p>
+<h2><%= P('whoHeading') %></h2>
+<p><%= P('who') %></p>
+<p><%- tHtml('privacy.contact', V_) %></p>
 
-<p><small><%- tHtml('privacy.informs', V_) %></small></p>
+<h2><%= P('holdHeading') %></h2>
+<%- table([E('colWhat'), E('colWhy'), E('colBasis')], [
+  [E('accountWhat'), E('accountWhy'), E('basisContract')],
+  [E('devicesWhat'), E('devicesWhy'), E('basisContract')],
+  [E('linksWhat'), E('linksWhy'), E('basisContract')],
+  [E('lastUsedWhat'), E('lastUsedWhy'), E('basisInterests')],
+  [E('logsWhat'), E('logsWhy'), E('basisSecurity')],
+  [E('codesWhat'), E('codesWhy'), E('basisContract')]
+]) %>
+<p><%= P('stats') %></p>
+<p><%= P('noMarketing') %></p>
+<p><%= P('required') %></p>
 
-<p><small><%= t('privacy.agreement', V_) %></small></p>
+<h2><%= P('cookiesHeading') %></h2>
+<p><%= P('cookiesIntro') %></p>
+<%- table([E('colName'), E('colPurpose'), E('colDuration')], [
+  [code('connect.sid'), E('cookieSession'), E('hours24')],
+  [code('lang'), E('cookieLang'), E('year1')],
+  [code('lang_new'), E('cookieLangNew'), E('untilClose')],
+  [E('storageName'), E('storagePurpose'), E('untilClear')]
+]) %>
+<p><%= P('cloudflareCookies') %></p>
 
-<h2><%= t('privacy.collectionHeading') %></h2>
+<h2><%= P('sharingHeading') %></h2>
+<%- table([E('colWho'), E('colRole'), E('colWhere')], [
+  [name('Akamai (Linode)'), E('hostRole'), E('whereUk')],
+  [name('Cloudflare'), E('cloudflareRole'), E('whereGlobal')],
+  [name('Zoho Mail'), E('emailRole'), E('whereZoho')],
+  [name('Cloudflare Email Routing'), E('routingRole'), E('whereGlobal')],
+  [name('Amazon Web Services (AWS Lambda)'), E('awsRole'), E('whereAws')],
+  [name('Amazon (Alexa)'), E('alexaRole'), E('whereOwn')],
+  [name('Google (Google Home)'), E('googleRole'), E('whereOwn')]
+]) %>
+<p><%= P('assistants') %></p>
+<p><%= P('donations') %></p>
+<p><%= P('law') %></p>
 
-<p><small><%= t('privacy.collection', V_) %></small></p>
+<h2><%= P('transfersHeading') %></h2>
+<p><%= P('transfers') %></p>
 
-<h3><%= t('privacy.typesHeading') %></h3>
+<h2><%= P('keepHeading') %></h2>
+<%- table([E('colWhat'), E('colDuration')], [
+  [E('keepAccount'), E('keepAccountFor')],
+  [E('keepTokens'), E('keepTokensFor')],
+  [E('keepLogs'), E('keepLogsFor')],
+  [E('keepBackups'), E('keepBackupsFor')],
+  [E('keepCodes'), E('keepCodesFor')],
+  [E('keepSessions'), E('hours24')],
+  [E('keepStats'), E('keepStatsFor')]
+]) %>
+<p><%= P('deleted') %></p>
 
-<h4><%= t('privacy.personalHeading') %></h4>
-
-<p><small><%= t('privacy.personal', V_) %></small></p>
-
+<h2><%= P('rightsHeading') %></h2>
+<p><%= P('rightsIntro') %></p>
 <ul>
-    <li><small><%= t('privacy.personalEmail') %></small></li>
-    <li><small><%= t('privacy.personalCountry') %></small></li>
-    <li><small><%= t('privacy.personalCookies') %></small></li>
+  <% ['rightAccess', 'rightCorrect', 'rightErase', 'rightRestrict', 'rightPortable', 'rightComplain'].forEach(function (k) { %><li><%= P(k) %></li><% }) %>
 </ul>
+<p><%- tHtml('privacy.object', V_) %></p>
+<p><%- tHtml('privacy.howTo', V_) %></p>
 
-<h4><%= t('privacy.usageHeading') %></h4>
+<h2><%= P('complaintsHeading') %></h2>
+<p><%- tHtml('privacy.complaints', V_) %></p>
+<p><%- tHtml('privacy.ico', { url: 'https://ico.org.uk/make-a-complaint/' }) %></p>
 
-<p><small><%= t('privacy.usage', V_) %></small></p>
+<h2><%= P('ageHeading') %></h2>
+<p><%= P('age') %></p>
 
-<p><small><%= t('privacy.lastUsed', V_) %></small></p>
-
-<h4><%= t('privacy.trackingHeading') %></h4>
-<p><small><%= t('privacy.tracking', V_) %></small></p>
-<p><small><%= t('privacy.cookiesAre', V_) %></small></p>
-<p><small><%= t('privacy.refuse', V_) %></small></p>
-<p><small><%= t('privacy.examples', V_) %></small></p>
-<ul>
-    <li><small><%- tHtml('privacy.sessionCookies') %></small></li>
-    <li><small><%- tHtml('privacy.preferenceCookies') %></small></li>
-    <li><small><%- tHtml('privacy.securityCookies') %></small></li>
-</ul>
-
-<h2><%= t('privacy.useHeading') %></h2>
-
-<p><small><%= t('privacy.useIntro', V_) %></small></p>
-<ul>
-    <li><small><%= t('privacy.useProvide') %></small></li>
-    <li><small><%= t('privacy.useNotify') %></small></li>
-    <li><small><%= t('privacy.useInteractive') %></small></li>
-    <li><small><%= t('privacy.useSupport') %></small></li>
-    <li><small><%= t('privacy.useAnalysis') %></small></li>
-    <li><small><%= t('privacy.useMonitor') %></small></li>
-    <li><small><%= t('privacy.useIssues') %></small></li>
-</ul>
-
-<h2><%= t('privacy.transferHeading') %></h2>
-<p><small><%= t('privacy.transfer', V_) %></small></p>
-<p><small><%= t('privacy.transferUs', V_) %></small></p>
-<p><small><%= t('privacy.transferConsent', V_) %></small></p>
-<p><small><%= t('privacy.transferSteps', V_) %></small></p>
-
-<h2><%= t('privacy.disclosureHeading') %></h2>
-
-<h3><%= t('privacy.legalHeading') %></h3>
-<p><small><%= t('privacy.legalIntro', V_) %></small></p>
-<ul>
-    <li><small><%= t('privacy.legalComply') %></small></li>
-    <li><small><%= t('privacy.legalProtect', V_) %></small></li>
-    <li><small><%= t('privacy.legalPrevent') %></small></li>
-    <li><small><%= t('privacy.legalSafety') %></small></li>
-    <li><small><%= t('privacy.legalLiability') %></small></li>
-</ul>
-
-<h2><%= t('privacy.securityHeading') %></h2>
-<p><small><%= t('privacy.security', V_) %></small></p>
-
-<h2><%= t('privacy.providersHeading') %></h2>
-<p><small><%= t('privacy.providers', V_) %></small></p>
-<p><small><%= t('privacy.providersAccess', V_) %></small></p>
-
-<h2><%= t('privacy.linksHeading') %></h2>
-<p><small><%= t('privacy.links', V_) %></small></p>
-<p><small><%= t('privacy.linksControl', V_) %></small></p>
-
-
-<h2><%= t('privacy.childrenHeading') %></h2>
-<p><small><%= t('privacy.children', V_) %></small></p>
-<p><small><%= t('privacy.childrenData', V_) %></small></p>
-
-
-<h2><%= t('privacy.changesHeading') %></h2>
-<p><small><%= t('privacy.changes', V_) %></small></p>
-<p><small><%= t('privacy.changesNotice', V_) %></small></p>
-<p><small><%= t('privacy.changesReview', V_) %></small></p>
-
-
-<h2><%= t('privacy.contactHeading') %></h2>
-<p><small><%= t('privacy.contact', V_) %></small></p>
-<ul>
-    <li><small><%= t('privacy.contactEmail', { email: 'postmaster@cb-net.co.uk' }) %></small></li>
-</ul>
+<h2><%= P('changesHeading') %></h2>
+<p><%= P('changesNotice') %></p>
