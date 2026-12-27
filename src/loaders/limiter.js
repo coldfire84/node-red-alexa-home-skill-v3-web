@@ -5,6 +5,7 @@ const mqttClient = require('../loaders/mqtt').mqttClient;
 const logger = require('../loaders/logger');
 const client = require('../loaders/redis-limiter');
 const Devices = require('../models/devices');
+const { messageTopic } = require('../services/mqtt-topics');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { userRef } = require('../services/platform-http');
 const { tooManyRequests } = require('../services/too-many-requests');
@@ -246,7 +247,7 @@ function handleGetStateLimitReached(req, res, next, options) {
 
 // Post MQTT message that users' Node-RED instance will display in GUI as warning
 function notifyUser(severity, username, endpointId, message) {
-  const topic = 'message/' + username + '/' + endpointId; // Prepare MQTT topic for client-side notifiations
+  const topic = messageTopic(username, endpointId); // Prepare MQTT topic for client-side notifiations
   const alert = {
     severity,
     message,

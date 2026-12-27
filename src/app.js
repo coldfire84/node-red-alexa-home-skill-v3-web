@@ -157,14 +157,8 @@ const createServer = async () => {
     // never fails start-up
     usage.ensureIndexAsync();
     // Create MQTT ACLs
-    let arrayACLs = [
-      'command/%u/#',
-      'message/%u/#',
-      'state/%u/#',
-      'response/%u/#',
-    ];
     let errACLs = false;
-    for (let acl of arrayACLs) {
+    for (let acl of require('./services/mqtt-topics').USER_PATTERNS) {
       var topic = await createACL(acl);
       if (topic == undefined) errACLs = true;
     }

@@ -16,6 +16,7 @@ var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
 var Topics = require('../models/topics');
+const { userTopics } = require('../services/mqtt-topics');
 var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
@@ -515,26 +516,13 @@ router.post('/verify', defaultLimiter, async (req, res) => {
         return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
       // Find pattern-based ACL
-      // var aclPattern = await Topics.findOne({topics:	['command/%u/#','state/%u/#','response/%u/#','message/%u/#']});
       // Check for existing ACL
       var aclUser = await Topics.findOne({
-        topics: [
-          'command/' + account.username + '/#',
-          'state/' + account.username + '/#',
-          'response/' + account.username + '/#',
-          'message/' + account.username + '/#',
-        ],
+        topics: userTopics(account.username),
       });
       // If does not exist, create user-specific ACL
       if (!aclUser) {
-        var aclUser = new Topics({
-          topics: [
-            'command/' + account.username + '/#',
-            'state/' + account.username + '/#',
-            'response/' + account.username + '/#',
-            'message/' + account.username + '/#',
-          ],
-        });
+        var aclUser = new Topics({ topics: userTopics(account.username) });
         // Save new user-specific MQTT topics
         await aclUser.save();
       }

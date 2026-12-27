@@ -8,6 +8,7 @@ const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
 // PREVIEW_MODE=1: no broker connection (services/preview.js)
 const preview = require('../services/preview');
+const mqttTopics = require('../services/mqtt-topics');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -68,10 +69,10 @@ mqttClient.on('reconnect', function () {
 mqttClient.on('connect', function () {
   logger.log(
     'info',
-    "[MQTT] MQTT connected, subscribing to 'response/#' and 'state/#'"
+    '[MQTT] MQTT connected, subscribing to ' +
+      mqttTopics.SUBSCRIPTIONS.join(', ')
   );
-  mqttClient.subscribe('response/#');
-  mqttClient.subscribe('state/#');
+  for (const topic of mqttTopics.SUBSCRIPTIONS) mqttClient.subscribe(topic);
 });
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Message Handlers
@@ -248,7 +249,7 @@ var timeout = preview.enabled() ? null : setInterval(expireCommands, 500);
 
 // Post MQTT message that users' Node-RED instance will display in GUI as warning
 function notifyUser(severity, username, endpointId, message) {
-  var topic = 'message/' + username + '/' + endpointId; // Prepare MQTT topic for client-side notifications
+  var topic = mqttTopics.messageTopic(username, endpointId); // Prepare MQTT topic for client-side notifications
   var alert = {
     severity: severity,
     message: message,

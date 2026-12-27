@@ -7,6 +7,7 @@ const Account = require('../models/account');
 const oauthModels = require('../models/oauth');
 const Devices = require('../models/devices');
 const Topics = require('../models/topics');
+const { userTopics } = require('../services/mqtt-topics');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const crypto = require('crypto');
@@ -297,23 +298,11 @@ router.post(
         if (!account) return res.status(404).send('Account not found');
         // Get user-specific ACL
         let aclUser = await Topics.findOne({
-          topics: [
-            'command/' + req.params.username + '/#',
-            'state/' + req.params.username + '/#',
-            'response/' + req.params.username + '/#',
-            'message/' + req.params.username + '/#',
-          ],
+          topics: userTopics(req.params.username),
         });
         if (!aclUser) {
           // Generate user-specific MQTT topics
-          aclUser = new Topics({
-            topics: [
-              'command/' + req.params.username + '/#',
-              'state/' + req.params.username + '/#',
-              'response/' + req.params.username + '/#',
-              'message/' + req.params.username + '/#',
-            ],
-          });
+          aclUser = new Topics({ topics: userTopics(req.params.username) });
           // Save new user-specific MQTT topics
           await aclUser.save();
         }

@@ -5,6 +5,7 @@ var Account = require('../models/account');
 var logger = require('../loaders/logger');
 var Acls = require('../models/acls');
 var Topics = require('../models/topics');
+const { userTopics } = require('./mqtt-topics');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -137,14 +138,7 @@ const setupServiceAccount = async (username, password) => {
         password
       );
       // Generate MQTT topics/ ACL for Super User Account
-      var topics = new Topics({
-        topics: [
-          'command/' + account.username + '/#',
-          'state/' + account.username + '/#',
-          'response/' + account.username + '/#',
-          'message/' + account.username + '/#',
-        ],
-      });
+      var topics = new Topics({ topics: userTopics(account.username) });
       // Save topics/ ACL
       await topics.save();
       // Detect if account salt not returned by Account.register() helper function, if not use findByUsername to return/ this functionality is due to be removed form passport-local-mongoose

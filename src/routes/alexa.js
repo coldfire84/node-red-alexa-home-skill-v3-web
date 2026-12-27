@@ -12,6 +12,7 @@ var logger = require('../loaders/logger');
 var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
 const getStateLimiter = require('../loaders/limiter').getStateLimiter;
+const { commandTopic } = require('../services/mqtt-topics');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
 // only for requests that fail authentication
@@ -199,11 +200,10 @@ router.post(
       }
       //logger.log('debug', "[Alexa API] Command response: " + response);
       // Generate MQTT topic
-      var topic =
-        'command/' +
-        req.user.username +
-        '/' +
-        req.body.directive.endpoint.endpointId;
+      var topic = commandTopic(
+        req.user.username,
+        req.body.directive.endpoint.endpointId
+      );
       // Cleanup req.body prior to using as source for MQTT command message
       delete req.body.directive.header.correlationToken;
       delete req.body.directive.endpoint.scope.token;

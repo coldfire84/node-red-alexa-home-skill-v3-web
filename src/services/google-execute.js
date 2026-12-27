@@ -45,6 +45,7 @@
 // answers and its timer here.
 const logger = require('../loaders/logger');
 const { newMessageId } = require('./command-tracker');
+const { commandTopic } = require('./mqtt-topics');
 
 // Node-RED's acknowledgement time limit, in milliseconds
 const TIME_LIMIT_MS = 2000;
@@ -301,7 +302,7 @@ function dispatch(
     };
     try {
       publish(
-        'command/' + user.username + '/' + entry.id,
+        commandTopic(user.username, entry.id),
         JSON.stringify({
           requestId: waiting.messageId,
           id: entry.id,
