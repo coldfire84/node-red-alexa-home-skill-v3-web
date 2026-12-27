@@ -618,7 +618,7 @@ hr{border-color:var(--line);opacity:1}
 .help-related a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:var(--r-chip);border:1px solid var(--line-2);color:var(--ink);text-decoration:none;font-size:14px}
 .help-related a:hover{border-color:var(--ink-3)}
 .toc .lang-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;color:var(--ink-3);font-size:13px}
-.toc .help-print{margin-top:12px;padding:0}
+.toc .help-print{margin-top:12px}
 .toc-block{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .toc a:hover{color:var(--ink)}
 /* Flows */
