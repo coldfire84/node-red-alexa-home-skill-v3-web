@@ -524,7 +524,7 @@
     "submit": "Associer le compte",
     "cancel": "Annuler",
     "forgot": "Mot de passe oublié ?",
-    "noAccount": "Pas encore de compte ? Créez-en un sur le site {{brand}}, ajoutez vos appareils, puis recommencez l'association.",
+    "noAccount": "Pour associer votre compte, il vous faut un compte {{brand}} avec vos appareils déjà ajoutés. Créez-en un sur le site {{brand}}, puis relancez l'association.",
     "signInFailed": "Ce nom d'utilisateur et ce mot de passe ne correspondent pas. Vérifiez les deux et réessayez, ou réinitialisez votre mot de passe.",
     "signInNotVerified": "Ce compte n'est pas encore vérifié. Ouvrez le lien de l'e-mail envoyé lors de votre inscription, puis réessayez.",
     "signInDisabled": "Ce compte est désactivé et ne peut pas être associé. Connectez-vous sur le site pour en savoir plus.",

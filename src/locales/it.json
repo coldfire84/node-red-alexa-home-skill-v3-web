@@ -524,7 +524,7 @@
     "submit": "Collega account",
     "cancel": "Annulla",
     "forgot": "Password dimenticata?",
-    "noAccount": "Non hai ancora un account? Creane uno sul sito di {{brand}}, aggiungi i tuoi dispositivi e poi ripeti il collegamento.",
+    "noAccount": "Per collegare l'account ti serve un account {{brand}} con i tuoi dispositivi già aggiunti. Creane uno sul sito di {{brand}}, poi ripeti il collegamento.",
     "signInFailed": "Nome utente e password non corrispondono. Controllali entrambi e riprova, oppure reimposta la password.",
     "signInNotVerified": "Questo account non è ancora verificato. Apri il link nell'email che ti abbiamo inviato alla registrazione, poi riprova.",
     "signInDisabled": "Questo account è disattivato e non può essere collegato. Accedi al sito per saperne di più.",

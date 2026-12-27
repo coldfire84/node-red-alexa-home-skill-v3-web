@@ -520,7 +520,7 @@
     "submit": "Konto verknüpfen",
     "cancel": "Abbrechen",
     "forgot": "Passwort vergessen?",
-    "noAccount": "Noch kein Konto? Erstellen Sie zuerst eines auf der Website von {{brand}}, legen Sie Ihre Geräte an und verknüpfen Sie dann erneut.",
+    "noAccount": "Zum Verknüpfen brauchen Sie ein {{brand}}-Konto, in dem Ihre Geräte angelegt sind. Erstellen Sie eines auf der Website von {{brand}} und verknüpfen Sie dann erneut.",
     "signInFailed": "Benutzername und Passwort passen nicht zusammen. Prüfen Sie beides und versuchen Sie es erneut, oder setzen Sie Ihr Passwort zurück.",
     "signInNotVerified": "Dieses Konto ist noch nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir bei der Registrierung gesendet haben, und versuchen Sie es dann erneut.",
     "signInDisabled": "Dieses Konto ist deaktiviert und kann nicht verknüpft werden. Melden Sie sich auf der Website an, um mehr zu erfahren.",

@@ -286,7 +286,7 @@
     "password": "Palavra-passe",
     "submit": "Associar conta",
     "forgot": "Esqueceu-se da palavra-passe?",
-    "noAccount": "Ainda não tem conta? Crie uma no site do {{brand}}, adicione os seus dispositivos e volte a associar.",
+    "noAccount": "Precisa de uma conta {{brand}} com os seus dispositivos adicionados antes de associar. Crie uma no site do {{brand}} e volte a associar.",
     "signInFailed": "O nome de utilizador e a palavra-passe não correspondem. Verifique ambos e tente novamente, ou reponha a palavra-passe.",
     "signInNotVerified": "Esta conta ainda não foi verificada. Abra a ligação no e-mail que enviámos quando se registou e tente novamente.",
     "signInDisabled": "Esta conta está desativada e não pode ser associada. Inicie sessão no site para saber mais.",

@@ -524,7 +524,7 @@
     "submit": "Vincular conta",
     "cancel": "Cancelar",
     "forgot": "Esqueceu a senha?",
-    "noAccount": "Ainda não tem conta? Crie uma no site do {{brand}}, adicione seus dispositivos e vincule de novo.",
+    "noAccount": "Você precisa de uma conta {{brand}} com seus dispositivos adicionados antes de vincular. Crie uma no site do {{brand}} e vincule de novo.",
     "signInFailed": "Esse nome de usuário e essa senha não correspondem. Confira os dois e tente de novo, ou redefina sua senha.",
     "signInNotVerified": "Esta conta ainda não foi verificada. Abra o link do e-mail que enviamos quando você se cadastrou e tente de novo.",
     "signInDisabled": "Esta conta está desativada e não pode ser vinculada. Entre no site para saber mais.",

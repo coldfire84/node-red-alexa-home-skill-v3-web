@@ -520,7 +520,7 @@
     "submit": "Länka kontot",
     "cancel": "Avbryt",
     "forgot": "Glömt lösenordet?",
-    "noAccount": "Inget konto än? Skapa ett på webbplatsen för {{brand}}, lägg till dina enheter och länka sedan igen.",
+    "noAccount": "Du behöver ett {{brand}}-konto med dina enheter tillagda innan du länkar. Skapa ett på webbplatsen för {{brand}} och länka sedan igen.",
     "signInFailed": "Användarnamnet och lösenordet stämmer inte. Kontrollera båda och försök igen, eller återställ lösenordet.",
     "signInNotVerified": "Kontot är inte verifierat än. Öppna länken i e-postmeddelandet vi skickade när du registrerade dig och försök sedan igen.",
     "signInDisabled": "Kontot är inaktiverat och kan inte länkas. Logga in på webbplatsen för att få veta mer.",

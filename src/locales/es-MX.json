@@ -213,7 +213,7 @@
   "linking": {
     "accessDevices": "ver los dispositivos que agregaste en este sitio web",
     "forgot": "¿Olvidaste tu contraseña?",
-    "noAccount": "¿Aún no tienes cuenta? Crea una en el sitio web de {{brand}}, agrega tus dispositivos y vuelve a vincular.",
+    "noAccount": "Necesitas una cuenta de {{brand}} con tus dispositivos agregados antes de vincular. Crea una en el sitio web de {{brand}} y vuelve a vincular.",
     "invalidText": "La aplicación que te envió aquí pidió vincular una cuenta de una forma que este servicio no acepta.",
     "invalidHelp": "Regresa a la aplicación Alexa o Google Home y empieza de nuevo la vinculación. Si sigue pasando, hay que volver a configurar la skill o la integración."
   },

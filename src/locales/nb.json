@@ -520,7 +520,7 @@
     "submit": "Koble til kontoen",
     "cancel": "Avbryt",
     "forgot": "Glemt passordet?",
-    "noAccount": "Har du ingen konto ennå? Opprett en på nettstedet til {{brand}}, legg til enhetene dine, og koble til på nytt.",
+    "noAccount": "Du trenger en {{brand}}-konto med enhetene dine lagt til før du kobler til. Opprett en på nettstedet til {{brand}}, og koble til på nytt.",
     "signInFailed": "Brukernavnet og passordet stemmer ikke overens. Sjekk begge og prøv igjen, eller tilbakestill passordet.",
     "signInNotVerified": "Kontoen er ikke bekreftet ennå. Åpne lenken i e-posten vi sendte da du registrerte deg, og prøv igjen.",
     "signInDisabled": "Kontoen er deaktivert og kan ikke kobles til. Logg på nettstedet for å finne ut mer.",

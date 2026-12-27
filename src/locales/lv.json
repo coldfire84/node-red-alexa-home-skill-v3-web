@@ -12,7 +12,7 @@
     "lostPassword": "Atiestatiet paroli",
     "account": "Mans konts",
     "devices": "Manas ierīces",
-    "linking": "Konta saistīšana",
+    "linking": "Saistīt kontu",
     "credits": "Fotoattēlu autori"
   },
   "nav": {
@@ -524,7 +524,7 @@
     "submit": "Saistīt kontu",
     "cancel": "Atcelt",
     "forgot": "Aizmirsāt paroli?",
-    "noAccount": "Vēl nav konta? Izveidojiet to {{brand}} vietnē, pievienojiet savas ierīces un tad saistiet vēlreiz.",
+    "noAccount": "Pirms saistīšanas jums vajag {{brand}} kontu ar pievienotām ierīcēm. Izveidojiet to {{brand}} vietnē un tad saistiet vēlreiz.",
     "signInFailed": "Lietotājvārds un parole nesakrīt. Pārbaudiet abus un mēģiniet vēlreiz vai atiestatiet paroli.",
     "signInNotVerified": "Šis konts vēl nav apstiprināts. Atveriet saiti e-pastā, ko nosūtījām reģistrācijas laikā, un mēģiniet vēlreiz.",
     "signInDisabled": "Šis konts ir atspējots, tāpēc to nevar saistīt. Pierakstieties vietnē, lai uzzinātu vairāk.",

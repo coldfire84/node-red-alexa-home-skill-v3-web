@@ -12,7 +12,7 @@
     "lostPassword": "Reset your password",
     "account": "My Account",
     "devices": "My Devices",
-    "linking": "Link Account",
+    "linking": "Link account",
     "credits": "Photo credits"
   },
   "nav": {
@@ -519,8 +519,8 @@
     "password": "Password",
     "submit": "Link account",
     "cancel": "Cancel",
-    "forgot": "Forgot your password?",
-    "noAccount": "No account yet? Create one on the {{brand}} website and add your devices first, then link again.",
+    "forgot": "Forgotten your password?",
+    "noAccount": "You need a {{brand}} account with your devices added before you link. Create one on the {{brand}} website, then link again.",
     "signInFailed": "That username and password do not match. Check both and try again, or reset your password.",
     "signInNotVerified": "This account is not verified yet. Open the link in the email we sent when you registered, then try again.",
     "signInDisabled": "This account is disabled, so it cannot be linked. Sign in on the website to find out more.",

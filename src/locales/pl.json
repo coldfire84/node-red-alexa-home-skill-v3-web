@@ -12,7 +12,7 @@
     "lostPassword": "Zresetuj hasło",
     "account": "Moje konto",
     "devices": "Moje urządzenia",
-    "linking": "Łączenie konta",
+    "linking": "Połącz konto",
     "credits": "Autorzy zdjęć"
   },
   "nav": {
@@ -528,7 +528,7 @@
     "submit": "Połącz konto",
     "cancel": "Anuluj",
     "forgot": "Nie pamiętasz hasła?",
-    "noAccount": "Nie masz jeszcze konta? Załóż je w witrynie {{brand}}, dodaj swoje urządzenia, a potem połącz ponownie.",
+    "noAccount": "Przed połączeniem potrzebujesz konta {{brand}} z dodanymi urządzeniami. Załóż je w witrynie {{brand}}, a potem połącz ponownie.",
     "signInFailed": "Nazwa użytkownika i hasło nie pasują do siebie. Sprawdź oba pola i spróbuj ponownie albo zresetuj hasło.",
     "signInNotVerified": "To konto nie zostało jeszcze zweryfikowane. Otwórz link z e-maila wysłanego podczas rejestracji, a potem spróbuj ponownie.",
     "signInDisabled": "To konto jest wyłączone, więc nie można go połączyć. Zaloguj się w witrynie, aby dowiedzieć się więcej.",

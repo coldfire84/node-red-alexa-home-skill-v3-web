@@ -53,5 +53,8 @@
   },
   "login": {
     "lostPassword": "Forgot your password?"
+  },
+  "linking": {
+    "forgot": "Forgot your password?"
   }
 }

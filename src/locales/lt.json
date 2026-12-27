@@ -12,7 +12,7 @@
     "lostPassword": "Atkurkite slaptažodį",
     "account": "Mano paskyra",
     "devices": "Mano įrenginiai",
-    "linking": "Paskyros susiejimas",
+    "linking": "Susieti paskyrą",
     "credits": "Nuotraukų autoriai"
   },
   "nav": {
@@ -528,7 +528,7 @@
     "submit": "Susieti paskyrą",
     "cancel": "Atšaukti",
     "forgot": "Pamiršote slaptažodį?",
-    "noAccount": "Dar neturite paskyros? Susikurkite ją {{brand}} svetainėje, pridėkite įrenginius ir susiekite dar kartą.",
+    "noAccount": "Prieš susiedami turite turėti {{brand}} paskyrą su pridėtais įrenginiais. Susikurkite ją {{brand}} svetainėje ir susiekite dar kartą.",
     "signInFailed": "Naudotojo vardas ir slaptažodis nesutampa. Patikrinkite abu ir bandykite dar kartą arba atkurkite slaptažodį.",
     "signInNotVerified": "Ši paskyra dar nepatvirtinta. Atidarykite nuorodą el. laiške, kurį išsiuntėme registruojantis, ir bandykite dar kartą.",
     "signInDisabled": "Ši paskyra išjungta, todėl jos susieti negalima. Prisijunkite svetainėje, kad sužinotumėte daugiau.",
