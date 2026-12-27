@@ -93,8 +93,8 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 router.get(
   '/getstate/:dev_id',
-  getStateLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
+  getStateLimiter,
   seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
@@ -137,6 +137,7 @@ router.get(
           ', error: ' +
           e.stack
       );
+      if (!res.headersSent) res.status(500).send();
     }
   }
 );

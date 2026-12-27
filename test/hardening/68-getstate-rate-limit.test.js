@@ -1,0 +1,91 @@
+'use strict';
+// GET /api/v1/getstate/:dev_id (state in the Alexa app, and Node-RED's
+// state lookups): the limit of 250 an hour applies after authentication,
+// to one device of one account. Requests that fail authentication never
+// count, and one account never uses up another's. A failure in the handler
+// is answered.
+//
+// The test runner stubs the rate limiters, so these checks load the real
+// limiter (src/loaders/limiter.js) and a fresh copy of the Alexa routes on a
+// small app; the runner's stubs are put back.
+const assert = require('assert/strict');
+const path = require('path');
+const request = require('supertest');
+
+module.exports = async (t, { app, SRC, fixtures }) => {
+  const fromSrc = (id) => require(require.resolve(id, { paths: [SRC] }));
+  const express = fromSrc('express');
+  const passport = fromSrc('passport');
+  const files = ['loaders/limiter', 'routes/alexa'].map((f) => require.resolve(path.join(SRC, f)));
+
+  function realRoutes() {
+    const saved = files.map((f) => require.cache[f]);
+    try {
+      files.forEach((f) => delete require.cache[f]);
+      // The runner's Redis stub, as node-redis 4 and later behave: a
+      // callback passed to hGetAll is never called
+      require(require.resolve(path.join(SRC, 'loaders/redis-limiter'))).hGetAll = () => Promise.resolve({});
+      const limiter = require(files[0]);
+      const small = express();
+      small.use(passport.initialize());
+      small.use('/api/v1', require(files[1]));
+      return { app: small, limit: limiter.GETSTATE_LIMIT };
+    } finally {
+      files.forEach((f, i) => {
+        if (saved[i]) require.cache[f] = saved[i];
+        else delete require.cache[f];
+      });
+    }
+  }
+  const getState = (server, id, token) => {
+    const req = request(server).get('/api/v1/getstate/' + id);
+    return token ? req.set('Authorization', 'Bearer ' + token) : req;
+  };
+  async function statuses(n, send) {
+    const seen = {};
+    for (let i = 0; i < n; i++) {
+      const s = (await send(i)).status;
+      seen[s] = (seen[s] || 0) + 1;
+    }
+    return seen;
+  }
+
+  await t.test('requests that fail authentication never use up the limit', async () => {
+    const { app: server, limit } = realRoutes();
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    const seen = await statuses(limit + 5, () => getState(server, device.endpointId, 'not-a-token'));
+    assert.deepEqual(seen, { 401: limit + 5 });
+    assert.equal((await getState(server, device.endpointId, token)).status, 200);
+  });
+
+  await t.test('each account and device has its own limit', async () => {
+    const { app: server, limit } = realRoutes();
+    const user = await fixtures.createUser();
+    const busy = await fixtures.createDevice(user);
+    const quiet = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    const other = await fixtures.createUser();
+    const otherToken = await fixtures.bearerToken(other);
+    const seen = await statuses(limit, () => getState(server, busy.endpointId, token));
+    assert.deepEqual(seen, { 200: limit });
+    const over = await getState(server, busy.endpointId, token);
+    assert.equal(over.status, 429);
+    // Another device of the same account is not affected
+    assert.equal((await getState(server, quiet.endpointId, token)).status, 200);
+    // Nor is another account asking for the same id (not its device: 500,
+    // as before, but not refused by the limit)
+    assert.notEqual((await getState(server, busy.endpointId, otherToken)).status, 429);
+  });
+
+  await t.test('a failure in the handler is answered with 500', async () => {
+    const user = await fixtures.createUser();
+    const token = await fixtures.bearerToken(user);
+    const res = await request(app)
+      .get('/api/v1/getstate/not-a-number')
+      .set('Authorization', 'Bearer ' + token)
+      .timeout(5000);
+    assert.equal(res.status, 500);
+  });
+};

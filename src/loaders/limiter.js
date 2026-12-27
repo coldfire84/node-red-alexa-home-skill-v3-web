@@ -169,13 +169,21 @@ module.exports.restrictiveLimiter = rateLimit({
     tooManyRequests(req, res, next, options);
   },
 });
-// GetState Limiter, by device (dev_id): 250 an hour
+// GetState Limiter, after authentication: 250 an hour for each device of
+// an account. Keyed by the account and the device, so one account's
+// requests never use up another's.
+const GETSTATE_LIMIT = 250;
+function stateKey(req) {
+  const id = req.user ? req.user._id : undefined;
+  return 'account:' + String(id) + ':device:' + String(req.params['dev_id']);
+}
+module.exports.GETSTATE_LIMIT = GETSTATE_LIMIT;
 module.exports.getStateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  limit: 250, // per device
+  limit: GETSTATE_LIMIT, // per account and device
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  keyGenerator: (req, res) => req.params['dev_id'],
+  keyGenerator: stateKey,
   handler: (req, res, next, options) =>
     handleGetStateLimitReached(req, res, next, options),
 });
