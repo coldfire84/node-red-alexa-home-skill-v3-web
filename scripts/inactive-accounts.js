@@ -60,7 +60,17 @@ function report(counts, apply) {
     (apply ? 'Reminders sent: ' : 'Reminders due: ') + counts.reminders,
     (apply ? 'Accounts deleted: ' : 'Deletions due: ') + counts.deletions,
   ];
+  lines.push(
+    (apply
+      ? 'Deletions stopped part way, finished: '
+      : 'Deletions stopped part way, to finish: ') + counts.resumedDeletions
+  );
   if (apply) lines.push('Deletion confirmations sent: ' + counts.confirmations);
+  if (apply)
+    lines.push(
+      'Used again just before deletion (kept): ' + counts.becameActive,
+      'Being emailed by another run (skipped): ' + counts.claimedElsewhere
+    );
   lines.push(
     (apply
       ? 'Warnings cleared (used again): '

@@ -49,10 +49,22 @@ var Account = new Schema({
   // services/inactive-accounts.js only: when the first warning and the
   // reminder were sent, and the day (UTC midnight) the account is deleted
   // on if it is still unused. Unset when no warning is outstanding.
+  // sending: when a run claimed the account to send it a warning or
+  // reminder (cleared once recorded or failed), so overlapping runs never
+  // send the same email twice.
   inactivity: {
     warnedAt: Date,
     remindedAt: Date,
     deleteOn: Date,
+    sending: Date,
+  },
+  // Set when the account's deletion has started (services/
+  // account-deletion.js): at, and reason ('self' from My Account,
+  // 'inactive' from the unused-account job). Its records are removed, the
+  // account last; the unused-account job finishes any left part way.
+  deleting: {
+    at: Date,
+    reason: String,
   },
 });
 

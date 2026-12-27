@@ -46,6 +46,8 @@ const ABOUT = {
     'Not included because they are secrets: the password (stored only as a one-way hash), the MQTT password, the codes and tokens that link Alexa and Google Home, and device PINs.',
 };
 
+const isSet = (value) => value !== undefined && value !== null && value !== '';
+
 /** Devices as stored, without internal version fields or PINs. */
 function exportDevice(device) {
   const copy = Object.assign({}, device);
@@ -56,7 +58,10 @@ function exportDevice(device) {
     'pin' in copy.attributes
   ) {
     copy.attributes = Object.assign({}, copy.attributes, {
-      pin: copy.attributes.pin ? '(set; not included)' : copy.attributes.pin,
+      // Any value, 0 and "0" too, is a PIN; only none, null or "" is not
+      pin: isSet(copy.attributes.pin)
+        ? '(set; not included)'
+        : copy.attributes.pin,
     });
   }
   return copy;

@@ -11,8 +11,9 @@ the app's own settings and database.
 **Last use** is the latest of the account's `lastSeen` days (Alexa, Google,
 Node-RED, a sign-in to the site). Tracking started with release 0.55
 (deployed 24 December 2026). An account with no `lastSeen` counts from
-that day, or from the day it was created if that is later. Older use is not
-inferred, so nothing can be deleted before 24 December 2028.
+that day, or from the moment it was created if that is later (a created
+date in the future counts as now). Older use is not inferred and nothing
+is rounded down, so nothing can be deleted before 24 December 2028.
 
 **Timeline**
 
@@ -22,9 +23,18 @@ inferred, so nothing can be deleted before 24 December 2028.
 | 7 days before the deletion day | Reminder email |
 | The deletion day | Account deleted, then a short confirmation email |
 
-- Every warning gives at least 30 days' notice. If the job has not run for a
-  while and finds an account already past two years, it sends the first
-  warning and deletes 30 days later.
+- Every warning gives at least 30 days' notice, counted from when the mail
+  server accepted it. A deletion needs all three: two years since last use,
+  30 days since the warning, and the deletion day stated in the warning
+  (worked out again if it is missing). If the job has not run for a while
+  and finds an account already past two years, it sends the first warning
+  and deletes 30 days later.
+- Before each email the job claims the account, reads the address again
+  and records the email once sent, so overlapping runs send it once. A
+  claim left by a run that stopped is taken over after a day.
+- Just before a deletion the account is read and checked again, and marked
+  as being deleted only if it has not been used since. If it has, nothing
+  is touched and it counts as "used again just before deletion".
 - Any use after the warning (a sign-in, or a device used through Alexa,
   Google Home or Node-RED) keeps the account: the next run clears the
   warning.
@@ -35,9 +45,12 @@ inferred, so nothing can be deleted before 24 December 2028.
 - A warning that fails to send is not recorded; the next run tries again,
   and the 30 days start from the warning that was sent.
 - Deletion removes the same data as **Delete account** in My Account
-  (`src/services/account-deletion.js`): the account, its devices and their
-  state, its Alexa and Google Home links and tokens, the Login with Amazon
-  tokens and its MQTT topics entry.
+  (`src/services/account-deletion.js`): its devices and their state, its
+  Alexa and Google Home links and tokens, the Login with Amazon tokens, its
+  MQTT topics entry and any verification or password reset codes, then the
+  account record last. A deletion that stops part way (in the job or in My
+  Account) leaves the account marked; the next run finishes it, 15 minutes
+  or more after it started.
 
 ### Running it
 
@@ -66,8 +79,9 @@ The script refuses to run in preview mode (`PREVIEW_MODE=1`), and refuses
 `--apply` when `MAIL_SERVER` or `MAIL_USER` is not set. Mail also goes
 through the sender's own preview guard.
 
-`INACTIVE_TRACKING_START` (`YYYY-MM-DD`, default `2026-12-24`) moves the
-tracking start day. Change it only if `lastSeen` data was lost.
+`INACTIVE_TRACKING_START` (`YYYY-MM-DD`) can only move the tracking start
+day later than 24 December 2026; an earlier or malformed value is ignored.
+Set it only if `lastSeen` data was lost.
 
 ### Reading the output
 
@@ -79,7 +93,10 @@ Accounts checked: 12
 First warnings sent: 3
 Reminders sent: 1
 Accounts deleted: 2
+Deletions stopped part way, finished: 0
 Deletion confirmations sent: 2
+Used again just before deletion (kept): 0
+Being emailed by another run (skipped): 0
 Warnings cleared (used again): 1
 Due a warning but no email address (kept): 0
 Left for a later run (over the limits): 0 warnings, 0 deletions
@@ -90,6 +107,10 @@ Failed: 0 warnings, 0 reminders, 0 deletions, 0 confirmations
   old enough to be close). This is not the number of accounts on the site.
 - **Left for a later run**: over `--limit` or `--max-emails`. These are
   handled on the next runs.
+- **Being emailed by another run**: another run (or one that stopped less
+  than a day ago) holds the account's email claim.
+- Mail log lines name the subject and, on failure, the error code only
+  (such as `EENVELOPE, SMTP 550`), never the address or the server's text.
 - **Failed**: exit status 1. Failed warnings and reminders are retried on
   the next run. A failed deletion leaves the account in place and is
   retried. A failed confirmation is not retried, because the account is

@@ -22,8 +22,24 @@ var transporter;
 
 var Mailer = function () {};
 
+/**
+ * What kind of error a send failed with, for the log: the error's code
+ * (EAUTH, ECONNECTION, EENVELOPE, ...) and SMTP response code, or its
+ * class, never its message or the server's response text.
+ */
+function errorKind(error) {
+  var parts = [];
+  var code = error && error.code;
+  if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{1,30}$/.test(code))
+    parts.push(code);
+  var status = error && error.responseCode;
+  if (Number.isInteger(status)) parts.push('SMTP ' + status);
+  if (!parts.length)
+    parts.push(String((error && error.name) || 'Error').slice(0, 40));
+  return parts.join(', ');
+}
+
 // options.hideAddress: kept for callers; no email address is logged any more
-// job, whose output is counts only)
 Mailer.prototype.send = function send(
   to,
   from,
@@ -33,8 +49,8 @@ Mailer.prototype.send = function send(
   callback,
   options
 ) {
-  // Email addresses are never written to the logs (privacy notice)
-  var where = '';
+  // Email addresses are never written to the logs (privacy notice), nor
+  // the mail server's error text or response, which can repeat them
   var message = {
     to: to,
     from: {
@@ -60,19 +76,14 @@ Mailer.prototype.send = function send(
         'error',
         '[Send Email] Error sending email, subject: ' +
           message.subject +
-          where +
           ', error: ' +
-          error
+          errorKind(error)
       );
       callback(false);
     } else {
       logger.log(
         'info',
-        '[Send Email] Sent email, subject: ' +
-          message.subject +
-          where +
-          ', response: ' +
-          info.response
+        '[Send Email] Sent email, subject: ' + message.subject
       );
       callback(true);
     }
@@ -112,5 +123,7 @@ Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
     text
   );
 };
+
+Mailer.errorKind = errorKind;
 
 module.exports = Mailer;

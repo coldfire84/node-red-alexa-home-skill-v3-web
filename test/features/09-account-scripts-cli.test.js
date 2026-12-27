@@ -48,35 +48,43 @@ module.exports = async (t, { SRC }) => {
     const old = { username: 'cli-unused-owner', email: 'cli-unused@example.test', country: 'GB', created: new Date('2020-01-01'), hash: 'secret-hash-value', salt: 'secret-salt-value', mqttPass: 'secret-mqtt-pass' };
     await accounts.insertOne(old);
     await devices.insertOne({ username: old.username, endpointId: 424242, friendlyName: 'CLI lamp', capabilities: ['PowerController'], displayCategories: ['LIGHT'], state: { power: 'ON' } });
-    // Tracking moved back to 2020 so the account is due now
+    // A deletion by the job that stopped part way (its devices are left)
+    const stopped = { username: 'cli-stopped-owner', email: 'cli-stopped@example.test', created: new Date('2020-01-01'), deleting: { at: new Date('2026-01-01'), reason: 'inactive' } };
+    await accounts.insertOne(stopped);
+    await devices.insertOne({ username: stopped.username, endpointId: 434343, friendlyName: 'Stranded lamp' });
+    // An earlier tracking start is ignored: nothing is due before 2028
     const env = Object.assign({ INACTIVE_TRACKING_START: '2020-01-01' }, db.env);
     const noPii = (r) => {
       const all = r.stdout + r.stderr;
-      for (const value of [old.username, old.email]) assert.ok(!all.includes(value), 'no personal data in the output');
+      for (const value of [old.username, old.email, stopped.username, stopped.email]) assert.ok(!all.includes(value), 'no personal data in the output');
     };
 
-    await t.test('a dry run by default: counts what is due, changes nothing', async () => {
-      const before = await accounts.findOne({ username: old.username });
+    await t.test('a dry run by default: counts what is due, changes nothing; tracking cannot start before 2026-12-24', async () => {
+      const before = await accounts.find({}).sort({ _id: 1 }).toArray();
       const r = await runScript('inactive-accounts.js', [], { cwd, env });
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /Dry run: nothing changed, no email sent/);
-      assert.match(r.stdout, /First warnings due: 1/);
+      assert.match(r.stdout, /First warnings due: 0/, 'created in 2020, but tracking started 2026-12-24');
       assert.match(r.stdout, /Deletions due: 0/);
+      assert.match(r.stdout, /Deletions stopped part way, to finish: 1/);
       noPii(r);
-      assert.deepEqual(await accounts.findOne({ username: old.username }), before);
+      assert.deepEqual(await accounts.find({}).sort({ _id: 1 }).toArray(), before);
     });
 
-    await t.test('--apply: a warning that cannot be sent is a failure, not recorded, and logged without the address', async () => {
-      // Nothing listens on this port: the real mailer fails at once
+    await t.test('--apply finishes a stopped deletion; a confirmation that cannot be sent is a failure, logged without the address or server text', async () => {
+      // Nothing listens on the mail port here: the real mailer fails at once
       const r = await runScript('inactive-accounts.js', ['--apply'], {
         cwd,
         env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
       });
       assert.equal(r.status, 1, r.stdout + r.stderr);
-      assert.match(r.stdout, /Failed: 1 warnings/);
-      assert.match(r.stdout + r.stderr, /Error sending email/);
+      assert.match(r.stdout, /Deletions stopped part way, finished: 1/);
+      assert.match(r.stdout, /Failed: 0 warnings, 0 reminders, 0 deletions, 1 confirmations/);
+      assert.match(r.stdout + r.stderr, /Error sending email, subject: [^\n]*, error: (E[A-Z]+|Error)/);
       noPii(r);
-      assert.equal((await accounts.findOne({ username: old.username })).inactivity, undefined);
+      assert.equal(await accounts.countDocuments({ username: stopped.username }), 0);
+      assert.equal(await devices.countDocuments({ username: stopped.username }), 0);
+      assert.equal(await accounts.countDocuments({ username: old.username }), 1, 'not due: kept');
     });
 
     await t.test('the export is JSON alone on standard output, without secrets', async () => {

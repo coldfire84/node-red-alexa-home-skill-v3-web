@@ -141,7 +141,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const u = await user({ lastSeen: { portal: at('2027-01-01') } });
     let c = await run([u], { apply: true, now: at('2029-06-01T03:00Z'), mailer: fakeMailer({ fail: true }) });
     assert.equal(c.failedWarnings, 1);
-    assert.equal(await state(u), undefined);
+    const after = await state(u);
+    assert.equal(after && after.warnedAt, undefined, 'no warning recorded');
+    assert.equal(after && after.sending, undefined, 'the claim is released');
     c = await run([u], { apply: true, now: at('2029-08-01T03:00Z'), mailer: fakeMailer() });
     assert.equal(c.deletions, 0);
     assert.equal(c.warnings, 1, 'warned (late), not deleted');
@@ -159,7 +161,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(await plan(old, '2028-11-24T03:00Z'), 'warn');
     assert.equal(await plan(noCreated, '2028-11-24T03:00Z'), 'warn');
     assert.equal(await plan(recent, '2028-11-24T03:00Z'), 'none');
-    assert.equal(await plan(recent, '2029-04-05T03:00Z'), 'warn');
+    // Created 10:00: the two years run from 10:00, not from midnight
+    assert.equal(await plan(recent, '2029-04-05T09:59Z'), 'none');
+    assert.equal(await plan(recent, '2029-04-05T10:00Z'), 'warn');
     // Nothing is deleted before tracking start plus two years
     const mailer = fakeMailer();
     await run([old], { apply: true, now: at('2028-11-24T03:00Z'), mailer });
