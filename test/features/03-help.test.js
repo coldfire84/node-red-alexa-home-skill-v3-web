@@ -140,6 +140,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('Get started is in every language; an untranslated article falls back to English and says so', async () => {
     const { LANGUAGES } = require(path.join(SRC, 'services', 'i18n'));
     for (const l of LANGUAGES) {
+      // US English reads the (UK) English help
+      if (l.code === 'en-US') continue;
       for (const slug of Object.keys(english).filter((k) => k.startsWith('start/'))) {
         assert.ok(store.byLang[l.code] && store.byLang[l.code][slug], l.code + ' ' + slug);
       }

@@ -13,7 +13,7 @@
       <ol class="help-results">
         <% results.forEach(function (r) { %>
         <li>
-          <a href="<%= locals.helpLang ? r.entry.u.replace(/^([^#]*)/, function (p) { return p + (p.indexOf('?') < 0 ? '?' : '&') + 'lang=' + helpLang; }) : r.entry.u %>" class="help-result-title"><%= r.entry.t %></a><% if (r.entry.l === 'en' && locale !== 'en') { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><% } %>
+          <a href="<%= locals.helpLang ? r.entry.u.replace(/^([^#]*)/, function (p) { return p + (p.indexOf('?') < 0 ? '?' : '&') + 'lang=' + helpLang; }) : r.entry.u %>" class="help-result-title"><%= r.entry.t %></a><% if (r.entry.l === 'en' && locale.split('-')[0] !== 'en') { %> <span class="help-en" lang="en" title="<%= t('help.englishBadgeLabel') %>">EN</span><% } %>
           <span class="help-result-section"><%= r.entry.c %></span>
           <p class="help-result-snippet"<%- r.entry.l !== locale ? ' lang="' + r.entry.l + '"' : '' %>><%= r.snippet %></p>
         </li>

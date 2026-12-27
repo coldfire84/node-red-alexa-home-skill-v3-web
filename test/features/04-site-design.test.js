@@ -295,7 +295,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(article, /data-help-search data-help-lang="en"/);
     assert.match(article, /<input type="hidden" name="lang" value="en">/);
     const results = (await html(request(app), '/help/search?q=device&lang=en', 'ja')).text;
-    assert.match(results, /<html[^>]*lang="en"/);
+    assert.match(results, /<html[^>]*lang="en-GB"/);
     assert.match(results, /class="help-result-title"/);
     assert.match(results, /href="\/help\/[a-z]+\/[a-z0-9-]+\?lang=en/);
     // Without an override the box carries no language

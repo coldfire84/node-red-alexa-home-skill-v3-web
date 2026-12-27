@@ -1,0 +1,54 @@
+{
+  "home": {
+    "support": "You can support the ongoing development and hosting costs of this service via PayPal: {{paypalButton}} or alternatively through <a href=\"{{sponsors}}\">the GitHub Sponsors program.</a>"
+  },
+  "interfaces": {
+    "ColorController": "Color control",
+    "ColorTemperatureController": "Color temperature control"
+  },
+  "deviceForm": {
+    "types": {
+      "SMARTPLUG": "Smart plug / outlet"
+    },
+    "caps": {
+      "ColorController": {
+        "label": "Color",
+        "tip": "Set color by name"
+      },
+      "ColorTemperatureController": {
+        "label": "Color temperature",
+        "tip": "Set color temperature, increase, decrease, cooler, warmer"
+      }
+    }
+  },
+  "rules": {
+    "colorTemperatureRange": {
+      "invalid": "Enter a color temperature range in whole kelvin, from {{min}} to {{max}}, minimum below maximum."
+    }
+  },
+  "fields": {
+    "colorTemperatureRange": "Color temperature range"
+  },
+  "api": {
+    "tokenUnknown": "Token not recognized, it may have expired or been used!"
+  },
+  "privacy": {
+    "transferSteps": "{{brand}} will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy and no transfer of your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of your data and other personal information.",
+    "googleAnalytics": "Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network."
+  },
+  "terms": {
+    "licenseHeading": "2. Use license",
+    "limitations": "In no event shall CB-Net or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on CB-Net's website, even if CB-Net or a CB-Net authorized representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you."
+  },
+  "help": {
+    "exampleDevice": "Living Room Lamp"
+  },
+  "landing": {
+    "photos": {
+      "kitchen": "A bright kitchen counter with a brass faucet, herbs and a bowl of apples"
+    },
+    "types": {
+      "heading": "Customizable devices"
+    }
+  }
+}

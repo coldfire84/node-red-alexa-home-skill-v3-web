@@ -25,7 +25,7 @@ function render(kind, values, text) {
   const locals = Object.assign({}, values, {
     t: words.t,
     tHtml: words.tHtml,
-    lang: words.locale === i18n.PSEUDO ? i18n.FALLBACK : words.locale,
+    lang: i18n.htmlLang(words.locale),
   });
   return {
     text: ejs.render(template(kind + 'Text'), locals),

@@ -140,7 +140,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           .set('Accept', 'text/html')
           .set('Cookie', 'lang=' + lang)
       ).text;
-      assert.match(html, new RegExp('<html lang="' + lang + '"'));
+      assert.match(html, new RegExp('<html lang="' + (lang === 'en' ? 'en-GB' : lang) + '"'));
     }
   });
 

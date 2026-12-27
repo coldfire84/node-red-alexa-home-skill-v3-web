@@ -145,3 +145,18 @@ src/routes/language.js).
   the pages for text that does not come from the message files.
 - Changes to the English privacy policy or terms need the translations
   updated before release; until then the English version prevails anyway.
+
+## Addendum: English (UK) and English (US)
+
+Added in 0.57. en.json is UK English and stays the base for every language.
+en-US.json is a regional file like es-MX.json: it holds only the messages
+that differ (US spelling such as color and customizable, and words such as
+outlet and faucet). A browser asking for en-US gets it; every other English
+gets UK English. Pages say lang="en-GB" or lang="en-US", and dates follow
+(22 December 2026, December 22, 2026). The help has no US articles: US
+readers get the English help with no "in English" notice.
+
+Messages are display text only. Nothing sent to Alexa, Google, MQTT or the
+Node-RED nodes comes from them, and the device form posts interface and type
+names, never their labels. A test (hardening/62) checks that discovery and
+SYNC are byte-identical whichever language the account uses.

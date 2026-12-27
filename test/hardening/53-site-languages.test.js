@@ -39,6 +39,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ['de-AT,de;q=0.9,en;q=0.8', 'de'],
       ['fr-CA', 'fr'],
       ['en-GB', 'en'],
+      ['en', 'en'],
+      ['en-US', 'en-US'],
+      ['en-us,en;q=0.9', 'en-US'],
+      ['en-CA', 'en'],
+      ['en-AU', 'en'],
+      ['en-US;q=0, en-GB', 'en'],
       ['es', 'es-ES'],
       ['es-ES', 'es-ES'],
       ['es-MX', 'es-MX'],
@@ -91,16 +97,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(i18n.supported('PT-br'), 'pt-BR', 'codes in any case');
   });
 
-  await t.test('sixteen languages, each named in its own language; no flags', async () => {
-    assert.equal(i18n.LANGUAGES.length, 16);
+  await t.test('seventeen languages (two Englishes), each named in its own language; no flags', async () => {
+    assert.equal(i18n.LANGUAGES.length, 17);
     const names = Object.fromEntries(i18n.LANGUAGES.map((l) => [l.code, l.name]));
     assert.equal(names.ja, '日本語');
+    assert.equal(names.en, 'English (UK)');
+    assert.equal(names['en-US'], 'English (US)');
     assert.equal(names.fi, 'Suomi');
     assert.equal(names['nb'], 'Norsk bokmål');
     const html = (await request(app).get('/about')).text;
     const menu = html.slice(html.indexOf('<details class="lang-menu"'), html.indexOf('</details>'));
     const items = [...menu.matchAll(/name="lang" value="([^"]+)" lang="([^"]+)"[^>]*>\s*<span>([^<]+)<\/span>/g)];
-    assert.equal(items.length, 16);
+    assert.equal(items.length, 17);
     for (const m of items) {
       assert.equal(m[1], m[2], 'each name marked with its language');
       assert.equal(m[3], names[m[1]]);
@@ -111,7 +119,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // The footer has the same menu, with its own ids, opening upwards
     const footer = html.slice(html.indexOf('<footer'));
     assert.match(footer, /<details class="lang-menu lang-menu-foot" data-lang-menu>/);
-    assert.equal((footer.match(/name="lang" value=/g) || []).length, 16);
+    assert.equal((footer.match(/name="lang" value=/g) || []).length, 17);
     assert.match(footer, /id="foot-lang-heading"/);
     assert.match(footer, /value="en" lang="en" class="dropdown-item lang-menu-item active" aria-current="true"/);
   });
@@ -123,7 +131,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.headers.vary || '', /Accept-Language/i);
     assert.match(res.headers.vary || '', /Cookie/i, 'the lang cookie changes the page too');
     const none = await request(app).get('/login');
-    assert.deepEqual(htmlLang(none.text), ['en', 'ltr'], 'English when the browser names none we have');
+    assert.deepEqual(htmlLang(none.text), ['en-GB', 'ltr'], 'UK English when the browser names none we have');
     const notFound = await request(app).get('/no-such-page').set('Accept', 'text/html').set('Accept-Language', 'ja');
     assert.equal(notFound.status, 404);
     assert.deepEqual(htmlLang(notFound.text), ['ja', 'ltr'], 'error pages too');
@@ -140,8 +148,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = await fixtures.login(app, admin);
     const res = await agent.get('/admin/resend').set('Accept-Language', 'de');
     assert.equal(res.status, 200);
-    assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
-    assert.equal(res.headers['content-language'], 'en');
+    assert.deepEqual(htmlLang(res.text), ['en-GB', 'ltr']);
+    assert.equal(res.headers['content-language'], 'en-GB');
   });
 
   await t.test('the language menu: a cookie for a year, back to the page, only to this site', async () => {
@@ -242,7 +250,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const browser = request.agent(app);
       const first = await browser.get(start).set('Accept-Language', acceptLanguage);
       assert.equal(first.status, 200);
-      assert.deepEqual(htmlLang(first.text), [i18n.resolve({ acceptLanguage }).locale, 'ltr']);
+      assert.deepEqual(htmlLang(first.text), [i18n.htmlLang(i18n.resolve({ acceptLanguage }).locale), 'ltr']);
       assert.equal(first.headers['cache-control'], 'private, no-store');
       // Nothing from other sites, and the page works without JavaScript:
       // the sign-in form and the language menu are plain forms
@@ -289,7 +297,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(translated.text, /class="alert alert-secondary legal-translation" role="note"/);
       assert.ok(translated.text.includes('href="' + page + '?lang=en" lang="en" hreflang="en"'));
       const english = await request(app).get(page + '?lang=en').set('Accept-Language', 'it');
-      assert.deepEqual(htmlLang(english.text), ['en', 'ltr']);
+      assert.deepEqual(htmlLang(english.text), ['en-GB', 'ltr']);
       assert.doesNotMatch(english.text, /legal-translation/, 'no notice on the English version');
       assert.match(english.text, new RegExp('name="next" value="' + page + '"'), 'a language change from there shows the new choice');
     }
@@ -401,7 +409,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         if (/^https:\/\/\S+$/.test(line)) continue;
         assert.ok(line.includes('⟦'), kind + ': ' + line);
       }
-      assert.match(mail.html, /<html lang="en">/);
+      assert.match(mail.html, /<html lang="en-GB">/);
     }
     const agent = request.agent(app);
     await choose(agent, i18n.PSEUDO, '/');
@@ -415,7 +423,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const page of ['/privacy/', '/tos/']) {
       const res = await request(app).get(page + '?lang=en').set('Accept-Language', 'de');
       assert.equal(res.status, 200, page);
-      assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
+      assert.deepEqual(htmlLang(res.text), ['en-GB', 'ltr']);
       const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(res.text)[1]);
       assert.equal(next, page);
     }

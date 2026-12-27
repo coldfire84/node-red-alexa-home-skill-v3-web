@@ -88,7 +88,7 @@ function applyLanguage(req, res, only) {
         acceptLanguage: req.headers['accept-language'],
       });
   const text = i18n.translator(locale);
-  const htmlLang = locale === i18n.PSEUDO ? i18n.FALLBACK : locale;
+  const htmlLang = i18n.htmlLang(locale);
   req.language = { locale, source, chosen: i18n.supported(chosen) };
   req.t = text.t;
   // A language change comes back to this address, whatever its length (an
