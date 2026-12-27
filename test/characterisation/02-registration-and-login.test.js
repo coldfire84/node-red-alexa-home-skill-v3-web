@@ -40,7 +40,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
       .type('form')
       .send({ username, email: 'other-' + email, country: 'GB', password: PASSWORD });
     assert.equal(res.status, 500);
-    assert.equal(res.text, 'New user creation failed!');
+    assert.equal(res.text, 'The account could not be created.');
     assert.equal(await Account.countDocuments({ username }), 1);
   });
 

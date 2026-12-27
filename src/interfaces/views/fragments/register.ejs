@@ -1,30 +1,27 @@
-<h1 class="h3 mb-3 font-weight-normal"><%= t('register.heading') %></h1>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 102px;" for="username"><strong><%= t('register.username') %></strong></label>
-    <input type="text" id="username" name="username" style="text-transform: lowercase;" pattern="^[a-z0-9]{5,15}$" class="form-control" autocapitalize="none" required autofocus title="<%= t('register.usernameTitle') %>" aria-describedby="usernameHelpBlock" autocomplete="username">
+<h1><%= t('register.heading') %></h1>
+<p class="auth-lead"><%= t('register.intro') %></p>
+<div class="field">
+  <label for="username"><%= t('register.username') %></label>
+  <input type="text" id="username" name="username" pattern="^[a-z0-9]{5,15}$" class="form-control input-lower" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus title="<%= t('register.usernameTitle') %>" aria-describedby="usernameHelpBlock" autocomplete="username">
+  <p class="form-text" id="usernameHelpBlock"><%= t('register.usernameHelp') %></p>
 </div>
-<p><small id="usernameHelpBlock" class="form-text text-muted"><%= t('register.usernameHelp') %></small></p>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 102px;" for="email"><strong><%= t('register.email') %></strong></label>
-    <input type="email" id="email" class="form-control" required title="<%= t('register.emailTitle') %>" aria-describedby="emailHelpBlock">
+<div class="field">
+  <label for="email"><%= t('register.email') %></label>
+  <input type="email" id="email" class="form-control" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required title="<%= t('register.emailTitle') %>" aria-describedby="emailHelpBlock">
+  <p class="form-text" id="emailHelpBlock"><%= t('register.emailHelp') %></p>
 </div>
-<p><small id="emailHelpBlock" class="form-text text-muted"><%= t('register.emailHelp') %></small></p>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 102px;" for="country"><strong><%= t('register.country') %></strong></label>
-    <input type="text" style="width: 309px;" id="country" class="form-control" required aria-describedby="countryHelpBlock">
-    <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
+<div class="field">
+  <label for="country"><%= t('register.country') %></label>
+  <input type="text" id="country" class="form-control" required aria-describedby="countryHelpBlock">
+  <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden>
+  <p class="form-text" id="countryHelpBlock"><%= t('register.countryHelp') %></p>
 </div>
-<p><small id="countryHelpBlock" class="form-text text-muted"><%= t('register.countryHelp') %></small></p>
-<div class="input-group mb-3">
-    <label class="input-group-text" style="min-width: 165px;" for="password"><strong><%= t('register.password') %></strong></label>
-    <input type="password" id="password" name="password" pattern="(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$" class="form-control" autocomplete="new-password" required title="<%= t('register.passwordTitle') %>" aria-describedby="passwordHelpBlock">
+<div class="field">
+  <label for="password"><%= t('register.password') %></label>
+  <input type="password" id="password" name="password" pattern="(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$" class="form-control" autocomplete="new-password" required title="<%= t('register.passwordTitle') %>" aria-describedby="passwordHelpBlock">
+  <p class="form-text" id="passwordHelpBlock"><%= t('register.passwordHelp') %></p>
 </div>
-<p><small id="passwordHelpBlock" class="form-text text-muted"><%= t('register.passwordHelp') %></small></p>
 <div id="register-problem" role="alert"></div>
-<div class="d-grid gap-2">
-    <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit"><%= t('register.submit') %></button>
-</div>
-<div class="d-grid gap-2">
-    <small id="tosLink" class="form-text text-muted"><a href="#tosModal"><%= t('login.viewTerms') %></a></small>
-    <small id="privacyLink" class="form-text text-muted"><a href="#privacyModal"><%= t('login.viewPrivacy') %></a></small>
+<div class="auth-actions">
+  <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('register.submit') %></button>
 </div>

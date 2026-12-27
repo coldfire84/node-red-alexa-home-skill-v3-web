@@ -68,6 +68,6 @@ module.exports = async (t, { app, fixtures }) => {
       .type('form')
       .send({ currentPassword: PASSWORD, password: 'Unconfirmed-Password-1' });
     assert.equal(retry.status, 429);
-    assert.match(retry.text, /wait/);
+    assert.match(retry.text, /wait/i);
   });
 };

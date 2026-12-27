@@ -13,12 +13,19 @@
     "lostPassword": "¿Olvidaste tu contraseña?"
   },
   "signInErrors": {
-    "noUsername": "No se indicó ningún nombre de usuario",
-    "noPassword": "No se indicó ninguna contraseña"
+    "noUsername": "Ingresa tu nombre de usuario.",
+    "noPassword": "Ingresa tu contraseña.",
+    "missing": "Ingresa tu nombre de usuario y tu contraseña.",
+    "notPossible": "No es posible iniciar sesión con esta cuenta. Intenta restablecer tu contraseña."
+  },
+  "register": {
+    "intro": "Después verificarás tu dirección de correo electrónico y agregarás tus dispositivos."
   },
   "verify": {
-    "intro": "Ingresa el código y haz clic en “Verificar cuenta” para completar la verificación de la cuenta.",
-    "noToken": "La URL no incluye ningún código. ¡Ingresa el código manualmente a continuación!"
+    "intro": "Al abrir el enlace, el código de verificación de tu correo se completa abajo. Selecciona Verificar cuenta para terminar."
+  },
+  "verifyResend": {
+    "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
   "account": {
     "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
@@ -91,23 +98,26 @@
     }
   },
   "api": {
-    "verificationSent": "Se envió un correo de verificación a: {{email}}. Tienes que verificar tu cuenta para usar este servicio.",
-    "verificationFailed": "¡No se pudo enviar el correo de verificación!",
-    "creationFailed": "¡No se pudo crear el nuevo usuario!",
-    "requiredFields": "¡Completa todos los campos obligatorios!",
-    "tokenNotFound": "¡No se encontró ningún código coincidente!",
-    "tokenAccountNotFound": "¡No se encontró la cuenta asociada al código!",
-    "verified": "Se verificó la cuenta. ¡Ya puedes usar el servicio!",
-    "fillInToken": "¡Ingresa el código!",
-    "updateFailed": "¡No se pudo actualizar la cuenta de usuario!",
-    "accountNotFoundEmail": "No se encontró ninguna cuenta coincidente. ¡Verifica la dirección de correo electrónico indicada!",
-    "verificationResent": "Se envió un correo de verificación a: {{email}}",
-    "verificationTokenFailed": "¡No se pudo generar y enviar el código de verificación del correo!",
-    "enterCurrentPassword": "¡Ingresa tu contraseña actual!",
-    "tokenUnknown": "Código no reconocido. ¡Puede que haya expirado o que ya se haya usado!",
-    "userNotFoundEmail": "¡No se encontró ningún usuario con la dirección de correo electrónico indicada!",
-    "resetSent": "Se envió un correo para restablecer la contraseña a: {{email}}.",
-    "resetFailed": "¡No se pudo enviar el correo para restablecer la contraseña!",
+    "verificationSent": "Se envió un correo de verificación a {{email}}. Verifica tu cuenta para usar el servicio.",
+    "verificationFailed": "No se pudo enviar el correo de verificación.",
+    "creationFailed": "No se pudo crear la cuenta.",
+    "requiredFields": "Completa todos los campos.",
+    "tokenNotFound": "No se encontró este código de verificación.",
+    "fillInToken": "Ingresa el código de tu correo.",
+    "updateFailed": "No se pudo actualizar la cuenta.",
+    "accountNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico. Revisa la dirección.",
+    "verificationResent": "Se envió un correo de verificación a {{email}}.",
+    "missingEmail": "Ingresa tu dirección de correo electrónico.",
+    "verificationTokenFailed": "No se pudo crear ni enviar el correo de verificación.",
+    "enterCurrentPassword": "Ingresa tu contraseña actual.",
+    "passwordChanged": "Se cambió tu contraseña.",
+    "passwordProblem": "Hubo un problema al establecer la nueva contraseña.",
+    "passwordError": "No se pudo establecer la nueva contraseña.",
+    "tokenUnknown": "No se reconoce este código de restablecimiento. Puede que haya expirado o que ya se haya usado.",
+    "userNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico.",
+    "resetSent": "Se envió un correo para restablecer la contraseña a {{email}}.",
+    "resetFailed": "No se pudo enviar el correo para restablecer la contraseña.",
+    "resetError": "No se pudo crear el correo para restablecer la contraseña.",
     "renderFailed": "¡No se pudo mostrar la página!",
     "createFailed": "¡No se pudo crear el dispositivo!",
     "accountNotFound": "¡No se encontró la cuenta!",
@@ -210,6 +220,9 @@
   "lostPassword": {
     "backToLinking": "Regresar a la vinculación de la cuenta",
     "backToSignIn": "Regresar a iniciar sesión"
+  },
+  "changePassword": {
+    "intro": "Ingresa tu dirección de correo electrónico y el código de restablecimiento del correo. Después, elige una nueva contraseña."
   },
   "registerDone": {
     "sentTo": "Enviamos un enlace para verificar tu cuenta a:",

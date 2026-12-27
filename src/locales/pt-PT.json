@@ -1,7 +1,9 @@
 {
   "titles": {
     "login": "Iniciar sessão",
+    "verify": "Verifique a sua conta",
     "changePassword": "Alterar palavra-passe",
+    "lostPassword": "Reponha a sua palavra-passe",
     "account": "A minha conta",
     "devices": "Os meus dispositivos",
     "linking": "Associar conta",
@@ -48,50 +50,58 @@
     "creditsItem": "Fotografia de <a href=\"{{profile}}\">{{name}}</a> no <a href=\"{{page}}\">Unsplash</a>"
   },
   "login": {
-    "heading": "Inicie sessão na sua conta",
+    "heading": "Iniciar sessão",
     "username": "Nome de utilizador",
     "password": "Palavra-passe",
     "submit": "Iniciar sessão",
     "lostPassword": "Esqueceu-se da palavra-passe?"
   },
   "signInErrors": {
-    "incorrect": "Palavra-passe ou nome de utilizador incorreto",
-    "locked": "Conta bloqueada devido a demasiadas tentativas de início de sessão falhadas",
-    "tooSoon": "A conta está bloqueada neste momento. Tente novamente mais tarde",
-    "noUsername": "Não foi indicado nenhum nome de utilizador",
-    "noPassword": "Não foi indicada nenhuma palavra-passe",
-    "disabled": "Conta de utilizador desativada!",
-    "notVerified": "Conta de utilizador não verificada!"
+    "incorrect": "O nome de utilizador ou a palavra-passe não estão corretos. Verifique ambos e tente novamente.",
+    "locked": "Esta conta foi bloqueada após demasiadas tentativas falhadas de início de sessão.",
+    "tooSoon": "Esta conta está bloqueada de momento. Tente novamente mais tarde.",
+    "noUsername": "Introduza o seu nome de utilizador.",
+    "noPassword": "Introduza a sua palavra-passe.",
+    "missing": "Introduza o seu nome de utilizador e a sua palavra-passe.",
+    "notVerified": "Esta conta ainda não foi verificada. Abra a ligação no e-mail que lhe enviámos quando se registou.",
+    "notPossible": "Não é possível iniciar sessão nesta conta. Experimente repor a sua palavra-passe."
   },
   "register": {
     "username": "Nome de utilizador",
-    "usernameHelp": "Deve ter de 5 a 15 caracteres, utilizando apenas letras minúsculas a-z e números 0-9.",
-    "emailHelp": "Terá de verificar o seu endereço de e-mail.",
+    "usernameHelp": "De 5 a 15 caracteres, utilizando apenas letras minúsculas a-z e números 0-9. Utiliza-o para iniciar sessão aqui e no Node-RED.",
+    "emailHelp": "Enviamos uma ligação para este endereço para o verificar.",
+    "countryHelp": "Tem de corresponder ao país da conta Amazon que utiliza com a Alexa.",
     "password": "Palavra-passe",
-    "passwordHelp": "Mínimo de 12 caracteres, incluindo maiúsculas, minúsculas e números/símbolos."
+    "intro": "A seguir, verifica o seu endereço de e-mail e, depois, adiciona os seus dispositivos.",
+    "signIn": "Iniciar sessão numa conta existente"
   },
   "verify": {
-    "noToken": "Não foi indicado nenhum código no URL. Introduza o código manualmente abaixo!"
+    "heading": "Verifique a sua conta",
+    "intro": "Quando abre a ligação, o código de verificação do seu e-mail é preenchido abaixo. Selecione Verificar conta para concluir.",
+    "noToken": "A ligação não incluía um código. Copie o código do seu e-mail para a caixa abaixo."
   },
   "verifyResend": {
-    "intro": "Utilize este formulário para reenviar o e-mail de verificação da sua conta."
+    "intro": "Introduza o endereço de e-mail com que se registou. Vamos enviar uma nova ligação de verificação."
   },
   "lostPassword": {
-    "heading": "Pedir reposição da palavra-passe",
-    "submit": "Repor palavra-passe",
+    "heading": "Reponha a sua palavra-passe",
+    "submit": "Enviar a ligação de reposição",
     "intro": "Introduza o endereço de e-mail da sua conta. Vamos enviar-lhe uma ligação para definir uma nova palavra-passe.",
     "backToLinking": "Voltar à associação da conta",
     "backToSignIn": "Voltar ao início de sessão"
   },
   "changePassword": {
-    "heading": "Definir nova palavra-passe",
-    "emailHelp": "É necessária a introdução manual para evitar que os sistemas de análise de e-mail utilizem o código de utilização única!",
+    "heading": "Defina uma nova palavra-passe",
+    "emailHelp": "Escreva o seu endereço para confirmar a reposição. Isto impede que os sistemas de análise de e-mail gastem a ligação de utilização única.",
+    "token": "Código de reposição",
     "current": "Palavra-passe atual",
     "new": "Nova palavra-passe",
-    "confirm": "Confirmar palavra-passe",
-    "confirmTitle": "Introduza novamente a palavra-passe",
-    "help": "A palavra-passe deve ter pelo menos 12 caracteres e incluir maiúsculas, minúsculas e números/símbolos.",
-    "submit": "Guardar palavra-passe"
+    "confirm": "Confirmar nova palavra-passe",
+    "confirmTitle": "Introduza novamente a nova palavra-passe.",
+    "submit": "Guardar palavra-passe",
+    "headingSignedIn": "Altere a sua palavra-passe",
+    "intro": "Introduza o seu endereço de e-mail e o código de reposição do e-mail. Depois, escolha uma nova palavra-passe.",
+    "cancel": "Voltar à minha conta"
   },
   "account": {
     "heading": "A minha conta",
@@ -228,7 +238,7 @@
     "confirmDeleteTokens": "Tem a certeza de que pretende eliminar os seus tokens OAuth? Terá de associar novamente as suas contas Amazon/Google para voltar a utilizar este serviço!",
     "confirmDeleteAccount": "Tem a certeza de que pretende eliminar a sua conta e todos os dados relacionados? Esta ação não pode ser anulada!",
     "registerFailed": "Falha ao criar a conta de utilizador. Resposta: {{response}}",
-    "passwordsDontMatch": "As palavras-passe não coincidem",
+    "passwordsDontMatch": "As palavras-passe não coincidem.",
     "viewShown": "Vista: {{view}}"
   },
   "rules": {
@@ -307,26 +317,26 @@
     }
   },
   "api": {
-    "passwordComplexity": "A palavra-passe não cumpre os requisitos de complexidade!",
-    "usernameFormat": "Formato de nome de utilizador incorreto!",
-    "verificationSent": "Foi enviado um e-mail de verificação para: {{email}}. Tem de verificar a sua conta para utilizar este serviço.",
-    "creationFailed": "Falha ao criar o novo utilizador!",
-    "emailExists": "Já existe um utilizador com este endereço de e-mail!",
-    "verified": "A conta foi verificada. Já pode utilizar o serviço!",
-    "updateFailed": "Falha ao atualizar a conta de utilizador!",
-    "accountNotFoundEmail": "Não foi possível encontrar uma conta correspondente. Verifique o endereço de e-mail indicado!",
-    "verificationResent": "Foi enviado um e-mail de verificação para: {{email}}",
-    "enterCurrentPassword": "Introduza a sua palavra-passe atual!",
-    "tooManyAttempts": "Demasiadas tentativas. Aguarde um momento e tente novamente!",
-    "currentPasswordIncorrect": "A palavra-passe atual está incorreta!",
-    "passwordChanged": "Palavra-passe alterada!",
-    "passwordProblem": "Problema ao definir a nova palavra-passe",
-    "passwordError": "Erro ao definir a nova palavra-passe!",
-    "tokenUnknown": "Código não reconhecido. Pode ter expirado ou já ter sido utilizado!",
-    "userNotFoundEmail": "Não foi possível encontrar um utilizador com o endereço de e-mail indicado!",
-    "resetSent": "Foi enviado um e-mail de reposição da palavra-passe para: {{email}}.",
-    "resetFailed": "Falha ao enviar o e-mail de reposição da palavra-passe!",
-    "resetError": "Erro ao gerar o código/e-mail de recuperação da palavra-passe",
+    "passwordComplexity": "A palavra-passe não cumpre as regras: pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
+    "emailFormat": "O endereço de e-mail não tem um formato válido.",
+    "usernameFormat": "O nome de utilizador não tem um formato válido.",
+    "verificationSent": "Foi enviado um e-mail de verificação para {{email}}. Verifique a sua conta para utilizar o serviço.",
+    "verified": "A sua conta foi verificada. Já pode iniciar sessão.",
+    "fillInToken": "Introduza o código do seu e-mail.",
+    "accountNotFoundEmail": "Não foi encontrada nenhuma conta com este endereço de e-mail. Verifique o endereço.",
+    "verificationResent": "Foi enviado um e-mail de verificação para {{email}}.",
+    "missingEmail": "Introduza o seu endereço de e-mail.",
+    "enterCurrentPassword": "Introduza a sua palavra-passe atual.",
+    "tooManyAttempts": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
+    "currentPasswordIncorrect": "A palavra-passe atual não está correta.",
+    "passwordChanged": "A sua palavra-passe foi alterada.",
+    "passwordProblem": "Ocorreu um problema ao definir a nova palavra-passe.",
+    "passwordError": "Não foi possível definir a nova palavra-passe.",
+    "tokenUnknown": "Este código de reposição não foi reconhecido. Pode ter expirado ou já ter sido utilizado.",
+    "userNotFoundEmail": "Não foi encontrada nenhuma conta com este endereço de e-mail.",
+    "resetSent": "Foi enviado um e-mail de reposição da palavra-passe para {{email}}.",
+    "resetFailed": "Não foi possível enviar o e-mail de reposição da palavra-passe.",
+    "resetError": "Não foi possível criar o e-mail de reposição da palavra-passe.",
     "uniqueNames": "Os seus dispositivos têm de ter nomes diferentes!",
     "lockPin": "Como utilizador do Google Home, tem de definir um PIN para a sua fechadura!",
     "accountUpdateFailed": "Não foi possível atualizar a conta de utilizador!",

@@ -2,10 +2,16 @@
   <%- include('../fragments/tos-modal'); -%>
   <%- include('../fragments/privacy-modal'); -%>
 
-  <main id="main" class="container main-content auth">
+  <main id="main" class="auth-page">
+    <div class="auth" id="register">
       <form class="form-register" id="form-register" novalidate>
         <%- include('../fragments/register'); -%>
       </form>
+      <div class="auth-links" id="register-links">
+        <a href="/login"><%= t('register.signIn') %></a>
+        <a id="tosLink" href="#tosModal"><%= t('login.viewTerms') %></a>
+        <a id="privacyLink" href="#privacyModal"><%= t('login.viewPrivacy') %></a>
+      </div>
       <%# Shown in place of the form once the account is created (no pop-up):
           where the email went, what to do next, a resend and a way to sign in.
           The address is the one typed in the form, set as text by the script. -%>
@@ -25,6 +31,7 @@
           <button class="btn-pill btn-quiet" id="register-resend" type="button"><%= t('registerDone.resend') %></button>
         </div>
       </section>
+    </div>
   </main>
   <script src="/static/js/register.js"></script>
 <%- include('../fragments/footer'); -%>

@@ -24,7 +24,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       .set('Origin', SITE_ORIGIN)
       .send({ email: { $gt: '' } });
     assert.notEqual(res.status, 200);
-    assert.match(res.text, /Unable to find matching account/);
+    assert.match(res.text, /No account was found with this email address/);
   });
 
 
@@ -36,7 +36,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         .set('Origin', SITE_ORIGIN)
         .send(Object.assign({ email }, base));
       assert.equal(res.status, 400, email.slice(0, 30));
-      assert.match(res.text, /Email address format incorrect/);
+      assert.match(res.text, /The email address is not in the right format/);
     }
   });
 };

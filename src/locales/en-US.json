@@ -30,7 +30,7 @@
     "colorTemperatureRange": "Color temperature range"
   },
   "api": {
-    "tokenUnknown": "Token not recognized, it may have expired or been used!"
+    "tokenUnknown": "This reset code is not recognized. It may have expired or been used already."
   },
   "privacy": {
     "transferSteps": "{{brand}} will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy and no transfer of your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of your data and other personal information.",
@@ -50,5 +50,8 @@
     "types": {
       "heading": "Customizable devices"
     }
+  },
+  "login": {
+    "lostPassword": "Forgot your password?"
   }
 }

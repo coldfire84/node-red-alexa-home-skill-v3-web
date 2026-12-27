@@ -118,15 +118,15 @@ module.exports = async (t, { app, fixtures }) => {
     );
   });
 
-  await t.test('logged out: Log in and Register', async () => {
+  await t.test('logged out: Sign in and Create account', async () => {
     const html = await page(request(app), '/about');
-    assert.match(html, /href="\/login">Log in</);
-    assert.match(html, /href="\/new-user">Register</);
+    assert.match(html, /href="\/login">Sign in</);
+    assert.match(html, /href="\/new-user">Create account</);
     assert.doesNotMatch(html, /href="\/logout"/);
   });
 
   await t.test(
-    'a user: My Devices in the main navigation; the account menu holds My Account and Log out; the collapsed menu puts My Devices first',
+    'a user: My Devices in the main navigation; the account menu holds My Account and Sign out; the collapsed menu puts My Devices first',
     async () => {
       const agent = await loggedIn();
       const html = await page(agent, '/devices');
@@ -144,9 +144,9 @@ module.exports = async (t, { app, fixtures }) => {
       assert.match(menu, /Signed in as/);
       assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
       assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
-      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Log out</);
-      assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Log out last');
-      // The collapsed menu's account group: signed-in header, My Account, Log out
+      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Sign out</);
+      assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Sign out last');
+      // The collapsed menu's account group: signed-in header, My Account, Sign out
       const gi = html.indexOf('site-nav-group');
       const group = html.slice(gi, html.indexOf('</ul>', gi));
       assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
@@ -162,7 +162,7 @@ module.exports = async (t, { app, fixtures }) => {
   );
 
   await t.test(
-    'an administrator: the Manage menu, with the sync page and Log out',
+    'an administrator: the Manage menu, with the sync page and Sign out',
     async () => {
       const agent = await loggedIn({ superuser: true });
       const html = await page(agent, '/admin/resend');
@@ -179,7 +179,7 @@ module.exports = async (t, { app, fixtures }) => {
         ['/admin/services', 'OAuth Services'],
         ['/admin/users', 'All Users'],
         ['/admin/user-devices', 'All Devices'],
-        ['/logout', 'Log out'],
+        ['/logout', 'Sign out'],
       ])
         assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
       assert.match(

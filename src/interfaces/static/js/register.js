@@ -44,6 +44,8 @@
   function showDone() {
     document.getElementById('register-done-email').textContent = email;
     form.hidden = true;
+    var links = document.getElementById('register-links');
+    if (links) links.hidden = true;
     done.hidden = false;
     if (done.getAttribute('data-title')) document.title = done.getAttribute('data-title');
     // The form (and its h1) is hidden: this heading becomes the page's h1

@@ -1,35 +1,23 @@
 <%- include('../fragments/header'); -%>
-  <main id="main" class="container main-content auth">
-      <form class="form-verifyResend" id="form-verifyResend">
-          <h1 class="h3 mb-3 font-weight-normal"><%= t('verifyResend.heading') %></h1>
-          <p><%= t('verifyResend.intro') %></p>
-          <label for="email" class="sr-only"><%= t('verifyResend.email') %></label>
-          <input type="email" id="email" class="form-control" placeholder="<%= t('verifyResend.email') %>" required autofocus title="<%= t('register.emailTitle') %>">
-          <br>
-          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit"><%= t('verifyResend.submit') %></button>
-        </form>
-
-        <script type="application/javascript">
-          $("#form-verifyResend").submit(function(e) {
-              e.preventDefault();
-              var xhr = new XMLHttpRequest();
-              var email = document.getElementById('email').value;
-              var params = 'email=' + encodeURIComponent(email);
-              xhr.open('POST', '/verify-resend',true);
-              xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-              xhr.onreadystatechange = function () {
-                if( xhr.readyState == 4 && xhr.status == 202) {
-                  //new re-verification email sent to users email address
-                  alert(xhr.responseText);
-                  window.location = '/verify-resend';
-                } else if (xhr.readyState == 4 && (xhr.status == 400 || xhr.status == 500)) {
-                  //show error
-                  alert(xhr.responseText);
-                  window.location = '/verify-resend';
-                }
-              }
-            xhr.send(params);
-          });
-      </script>
-  </main>
+<%# A new verification email; the answer shows on the page (account-forms.js) -%>
+<main id="main" class="auth-page">
+  <div class="auth" id="verify-resend">
+    <form id="form-verifyResend" novalidate>
+      <h1><%= t('verifyResend.heading') %></h1>
+      <p class="auth-lead"><%= t('verifyResend.intro') %></p>
+      <p class="auth-message" id="form-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+      <div class="field">
+        <label for="email"><%= t('verifyResend.email') %></label>
+        <input type="email" id="email" name="email" class="form-control" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus title="<%= t('register.emailTitle') %>" aria-describedby="form-status">
+      </div>
+      <div class="auth-actions">
+        <button class="btn-pill btn-ink" id="submit" type="submit"><%= t('verifyResend.submit') %></button>
+      </div>
+    </form>
+    <div class="auth-links">
+      <a href="/login"><%= t('lostPassword.backToSignIn') %></a>
+    </div>
+  </div>
+</main>
+<script src="/static/js/account-forms.js"></script>
 <%- include('../fragments/footer'); -%>
