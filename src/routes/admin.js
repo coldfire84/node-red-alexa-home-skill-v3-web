@@ -292,6 +292,9 @@ router.post(
       if (req.user.superuser === true) {
         if (!req.params.username)
           return res.status(400).send('Username not supplied!');
+        // The account first, so no topics are saved for a missing one
+        let account = await Account.findByUsername(req.params.username, true);
+        if (!account) return res.status(404).send('Account not found');
         // Get user-specific ACL
         let aclUser = await Topics.findOne({
           topics: [
@@ -314,8 +317,6 @@ router.post(
           // Save new user-specific MQTT topics
           await aclUser.save();
         }
-        // // Get User
-        let account = await Account.findByUsername(req.params.username, true);
         // Apply topic change
         await Account.updateOne(
           { username: account.username },
@@ -328,6 +329,7 @@ router.post(
             ', to: ' +
             JSON.stringify(aclUser)
         );
+        return res.status(200).send();
       }
       // Not superuser, redirect
       else {
