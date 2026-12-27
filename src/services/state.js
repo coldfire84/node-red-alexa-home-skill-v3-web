@@ -1,3 +1,4 @@
+'use strict';
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
@@ -52,6 +53,16 @@ const updateDeviceState = async (username, endpointId, payload) => {
     });
     // If no matching device found, stop further action (likely user has deleted device)
     if (!dev) return false;
+    // payload.state must be an object (a message without it is refused,
+    // with an alert, rather than failing on the first field)
+    if (!payload || !isPlainObject(payload.state)) {
+      return [
+        '[' +
+          dev.friendlyName +
+          '] ' +
+          'Invalid state, expecting payload.state (object)',
+      ];
+    }
     // Build state update
     var dt = new Date().toISOString();
     var deviceJSON = JSON.parse(JSON.stringify(dev));
@@ -83,7 +94,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
       // Channel, with basic validation - can be either string or number
       if (
         typeof payload.state.channel == 'string' ||
-        payload.state.channel == 'number'
+        typeof payload.state.channel == 'number'
       ) {
         dev.state.channel = payload.state.channel;
       } else {
@@ -129,8 +140,8 @@ const updateDeviceState = async (username, endpointId, payload) => {
       // ColorTemperature, with validation
       if (
         typeof payload.state.colorTemperature == 'number' &&
-        (payload.state.colorTemperature >= 0 &&
-          payload.state.colorTemperature) <= 10000
+        payload.state.colorTemperature >= 0 &&
+        payload.state.colorTemperature <= 10000
       ) {
         dev.state.colorTemperature = payload.state.colorTemperature;
         delete dev.state.colorBrightness;
@@ -640,30 +651,22 @@ const sendAlexaState = async (user, device) => {
       // Per-device type send-state configuration, can enable/ disable Alexa and/ or Google Home
       if (device.displayCategories.indexOf('CONTACT_SENSOR') > -1) {
         enableDevTypeStateReport = true;
-        //sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('INTERIOR_BLIND') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('EXTERIOR_BLIND') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('FAN') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('LIGHT') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('MOTION_SENSOR') > -1) {
         enableDevTypeStateReport = true;
       } else if (device.displayCategories.indexOf('THERMOSTAT') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('SMARTPLUG') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else if (device.displayCategories.indexOf('SMARTLOCK') > -1) {
         enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
       } else {
         // Unless device type specifically defined above, state updates will NOT be sent
       }
@@ -688,6 +691,11 @@ const sendAlexaState = async (user, device) => {
     return false;
   }
 };
+
+// A JSON object (not null, not an array)
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 // Nested attribute/ element tester
 function getSafe(fn) {
