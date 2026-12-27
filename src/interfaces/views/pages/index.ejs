@@ -9,7 +9,7 @@
   // Example devices: one type each, with the capabilities ticked in the device form
   var examples = [
     { icon: 'lightbulb', name: bedroom, type: 'LIGHT', caps: [cap('PowerController'), cap('BrightnessController'), cap('ColorController'), cap('ColorTemperatureController')] },
-    { icon: 'lamp', name: t('landing.names.deskLamp'), type: 'LIGHT', caps: [cap('PowerController')] },
+    { icon: 'lock-simple', name: t('landing.names.frontDoor'), type: 'SMARTLOCK', caps: [cap('LockController')] },
     { icon: 'thermometer-simple', name: t('landing.names.heating'), type: 'THERMOSTAT', caps: [cap('ThermostatController'), t('deviceForm.thermostatModes'), cap('TemperatureSensor')] },
     { icon: 'blinds', name: t('landing.names.blinds'), type: 'INTERIOR_BLIND', caps: [cap('RangeController')] }
   ];

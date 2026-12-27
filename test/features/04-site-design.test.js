@@ -87,7 +87,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.doesNotMatch(mine.slice(mine.indexOf('<main')), /href="\/new-user"/);
     assert.match(mine, /class="btn-pill btn-ink" href="\/devices"/);
     const de = (await html(request(app), '/', 'de')).text;
-    assert.ok(de.includes('Schlafzimmerlicht') && de.includes('Schreibtischlampe'));
+    assert.ok(de.includes('Schlafzimmerlicht') && de.includes('Haustür'));
   });
 
   await t.test('every landing message is used by a view, and no view names a missing one', () => {
@@ -120,11 +120,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const page = await html(request(app), '/credits');
     assert.equal(page.status, 200);
     const photos = fs.readdirSync(path.join(STATIC, 'images', 'photos'));
+    const en = i18n.readMessages('en');
+    const label = (c) => en.landing.photos[c.key.replace(/-([a-z])/g, (m, ch) => ch.toUpperCase())];
     for (const c of list) {
       assert.ok(c.photographer && c.page && c.licence, c.key + ' credit fields');
       assert.ok(photos.some((f) => f.startsWith(c.key + '-')), c.key + ' file');
-      assert.ok(page.text.includes(c.photographer), c.key + ' on /credits');
+      // The credits page lists the photos the site shows; the ones kept for
+      // later stay credited in the file but are left off the page
+      if (c.shown === false) assert.ok(!page.text.includes(label(c)), c.key + ' not on /credits');
+      else assert.ok(page.text.includes(c.photographer) && page.text.includes(label(c)), c.key + ' on /credits');
     }
+    assert.deepEqual(list.filter((c) => c.shown === false).map((c) => c.key), ['evening', 'heating', 'door']);
     // Every photo file belongs to a credited photo
     for (const f of photos) assert.ok(list.some((c) => f.startsWith(c.key + '-')), f + ' is credited');
     for (const url of ['/', '/help']) {

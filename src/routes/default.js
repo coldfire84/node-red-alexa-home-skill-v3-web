@@ -144,7 +144,8 @@ router.get('/about', defaultLimiter, async (req, res) => {
 router.get('/credits', defaultLimiter, async (req, res) => {
   res.render('pages/credits', {
     user: req.user,
-    credits: imageCredits,
+    // Only the photos the site shows; the others are kept for later
+    credits: imageCredits.filter((c) => c.shown !== false),
     brand: process.env.BRAND,
     title: req.t('titles.credits') + ' | ' + process.env.BRAND,
   });

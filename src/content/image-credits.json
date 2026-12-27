@@ -1,5 +1,5 @@
 {
-  "about": "Photos on this site, downloaded from Unsplash and served from static/images/photos. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image.",
+  "about": "Photos on this site, downloaded from Unsplash and served from static/images/photos. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image. Photos with \"shown\": false are kept for later use and left off the credits page until a page shows them.",
   "images": [
     {
       "file": "src/interfaces/static/images/photos/hero-v2-*",
@@ -15,7 +15,7 @@
     {
       "file": "src/interfaces/static/images/photos/blinds-v2-*",
       "key": "blinds",
-      "use": "Home page and help",
+      "use": "Help",
       "description": "White bedding with striped window shadows",
       "photographer": "Liz Vo",
       "profile": "https://unsplash.com/@lvphotos",
@@ -26,7 +26,7 @@
     {
       "file": "src/interfaces/static/images/photos/kitchen-v2-*",
       "key": "kitchen",
-      "use": "Home page and help",
+      "use": "Help",
       "description": "Kitchen island with wooden stools",
       "photographer": "Christian Mackie",
       "profile": "https://unsplash.com/@mackiec",
@@ -37,7 +37,8 @@
     {
       "file": "src/interfaces/static/images/photos/evening-v2-*",
       "key": "evening",
-      "use": "Home page",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
       "description": "Modern living room with sectional sofa",
       "photographer": "Roberto Nickson",
       "profile": "https://unsplash.com/@rpnickson",
@@ -48,7 +49,8 @@
     {
       "file": "src/interfaces/static/images/photos/heating-v2-*",
       "key": "heating",
-      "use": "Home page",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
       "description": "White radiator with window and lamp",
       "photographer": "e24",
       "profile": "https://unsplash.com/@e_heizung_24",
@@ -59,7 +61,8 @@
     {
       "file": "src/interfaces/static/images/photos/door-v2-*",
       "key": "door",
-      "use": "Home page",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
       "description": "A cozy entryway with wooden stairs and a glass door",
       "photographer": "Clay Banks",
       "profile": "https://unsplash.com/@claybanks",
