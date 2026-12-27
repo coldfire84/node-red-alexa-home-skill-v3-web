@@ -48,6 +48,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       created: stored.created.toISOString(),
       verified: true,
       active: true,
+      firstNodeRedResponse: null,
     });
     assert.deepEqual(data.lastSeen, { alexa: '2027-02-01T00:00:00.000Z', google: null, nodeRed: null, portal: '2027-01-15T00:00:00.000Z' });
     assert.equal(data.linkedServices.alexa.linked, true);

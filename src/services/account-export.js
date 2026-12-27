@@ -132,6 +132,7 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       created: iso(account.created),
       verified: account.isVerified === true,
       active: account.active !== false,
+      firstNodeRedResponse: iso(account.firstResponse),
     },
     lastSeen: Object.fromEntries(
       lastSeen.SOURCES.map((s) => [

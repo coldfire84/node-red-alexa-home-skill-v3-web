@@ -47,6 +47,11 @@ var Account = new Schema({
   // so Node-RED counts from its first message after connecting. Good
   // enough to tell an account still in use from an unused one; it is not
   // a last-login date.
+  // The first day this account's Node-RED answered a command or reported
+  // state (a state or response message on the broker): its first flow
+  // works. Set once, by services/last-seen.js; marks the help checklist's
+  // "Your first flow" step done.
+  firstResponse: Date,
   lastSeen: {
     alexa: Date,
     google: Date,

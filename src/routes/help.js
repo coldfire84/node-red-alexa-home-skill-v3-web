@@ -197,6 +197,12 @@ async function setup(req, devices) {
     review: all.filter((d) => problems(d).length > 0).length,
     alexa: services.includes('Amazon'),
     google: services.includes('Google'),
+    // Node-RED has connected or sent anything (the nodes are installed and
+    // signed in), and has answered a command or reported state (a flow works)
+    flow: Boolean(req.user.firstResponse),
+    nodeRed: Boolean(
+      req.user.firstResponse || (req.user.lastSeen && req.user.lastSeen.nodeRed)
+    ),
   };
   // The first thing still to do
   if (!state.verified) state.next = 'verify';

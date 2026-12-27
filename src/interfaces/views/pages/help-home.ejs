@@ -11,6 +11,8 @@
     if (!s) return false;
     if (slug === 'account') return s.verified;
     if (slug === 'first-device') return s.devices > 0;
+    if (slug === 'install-nodes') return s.nodeRed;
+    if (slug === 'first-flow') return s.flow;
     if (slug === 'connect-alexa') return s.alexa;
     if (slug === 'connect-google') return s.google;
     return false;
