@@ -98,7 +98,7 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
     const user = await fixtures.createUser();
     const device = await fixtures.createDevice(user);
     const token = await fixtures.bearerToken(user);
-    const padded = '00' + device.endpointId;
+    const padded = String(device.endpointId).padStart(16, '0');
     const seen = await statuses(limit, (i) => getState(server, i % 2 ? padded : device.endpointId, token));
     assert.deepEqual(seen, { 200: limit });
     assert.equal((await getState(server, padded, token)).status, 429);
@@ -106,6 +106,36 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
     await tick(100);
     const sent = broker.published.filter((p) => p.topic.startsWith('message/' + user.username + '/'));
     assert.deepEqual(sent.map((p) => p.topic), ['message/' + user.username + '/' + device.endpointId]);
+  });
+
+  await t.test('every all-digit spelling of an id is that id; others are refused', async () => {
+    const files0 = require.resolve(path.join(SRC, 'loaders/limiter'));
+    const saved = require.cache[files0];
+    let endpointIdOf;
+    try {
+      delete require.cache[files0];
+      endpointIdOf = require(files0).endpointIdOf;
+    } finally {
+      require.cache[files0] = saved;
+    }
+    for (const [raw, id] of [
+      ['7', 7],
+      ['007', 7],
+      ['0000000000000007', 7],
+      ['00000000000000000007', 7],
+      ['0', 0],
+      ['000', 0],
+      ['123456789012345', 123456789012345],
+      ['000123456789012345', 123456789012345],
+      ['000000000000000000007', null],
+      ['1234567890123456', null],
+      ['7a', null],
+      ['-7', null],
+      [' 7', null],
+      ['', null],
+      [undefined, null],
+    ])
+      assert.equal(endpointIdOf(raw), id, JSON.stringify(raw));
   });
 
   await t.test('an id that is not a number is answered as before', async () => {
