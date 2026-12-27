@@ -176,9 +176,9 @@ module.exports = async (t, { app, fixtures }) => {
       );
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
-        ['/admin/services', 'OAuth Services'],
-        ['/admin/users', 'All Users'],
-        ['/admin/user-devices', 'All Devices'],
+        ['/admin/services', 'OAuth services'],
+        ['/admin/users', 'All users'],
+        ['/admin/user-devices', 'All devices'],
         ['/logout', 'Sign out'],
       ])
         assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
