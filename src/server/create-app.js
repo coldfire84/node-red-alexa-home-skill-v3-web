@@ -25,9 +25,12 @@ const { sameAddressCheck } = require('../services/proxy-check');
 const preview = require('../services/preview');
 const {
   requestLanguage,
+  languageAddress,
   applyLanguage,
   englishOnly,
 } = require('../services/request-language');
+const siteAddress = require('../services/site-address');
+const i18n = require('../services/i18n');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -143,28 +146,37 @@ function sitemapHandler() {
         hostname: 'https://' + process.env.WEB_HOSTNAME + '/',
       });
       const pipeline = smStream.pipe(createGzip());
-      smStream.write({ url: '/', changefreq: 'weekly', priority: 0.5 });
-      smStream.write({ url: '/about/', changefreq: 'weekly', priority: 0.5 });
-      // The help: its home, sections and articles
-      smStream.write({ url: '/help', changefreq: 'weekly', priority: 0.6 });
+      // Every language's address of a page, each listing all of them
+      // (site-address.js): the same hreflang values as the pages' own links
+      const all = i18n.LANGUAGES.map((l) => l.code);
+      const page = (path, options, codes = all) => {
+        const links = siteAddress
+          .alternates(path, codes)
+          .map((a) => ({ lang: a.hreflang, hreflang: a.hreflang, url: a.href }));
+        for (const code of codes) {
+          smStream.write(Object.assign({ url: siteAddress.absolute(code, path), links }, options));
+        }
+      };
+      page('/', { changefreq: 'weekly', priority: 0.5 });
+      page('/about', { changefreq: 'weekly', priority: 0.5 });
+      // The help: its home, sections and articles (an article only in the
+      // languages it is written in; elsewhere its English text points to
+      // the English address)
+      page('/help', { changefreq: 'weekly', priority: 0.6 });
       for (const section of help.sections('en')) {
-        smStream.write({ url: '/help/' + section.id, changefreq: 'weekly', priority: 0.5 });
+        page('/help/' + section.id, { changefreq: 'weekly', priority: 0.5 });
         for (const article of section.articles) {
-          smStream.write({ url: article.url, changefreq: 'monthly', priority: 0.5 });
+          const written = all.filter((code) => {
+            const found = help.article(code, article.section, article.slug);
+            return found && !found.fallback;
+          });
+          page(article.url, { changefreq: 'monthly', priority: 0.5 }, written);
         }
       }
-      smStream.write({ url: '/login/', changefreq: 'monthly', priority: 0.3 });
-      smStream.write({
-        url: '/new-user/',
-        changefreq: 'monthly',
-        priority: 0.3,
-      });
-      smStream.write({
-        url: '/privacy/',
-        changefreq: 'monthly',
-        priority: 0.3,
-      });
-      smStream.write({ url: '/tos/', changefreq: 'monthly', priority: 0.3 });
+      page('/login', { changefreq: 'monthly', priority: 0.3 });
+      page('/new-user', { changefreq: 'monthly', priority: 0.3 });
+      page('/privacy', { changefreq: 'monthly', priority: 0.3 });
+      page('/tos', { changefreq: 'monthly', priority: 0.3 });
       smStream.end();
       // cache the response
       streamToPromise(pipeline).then((sm) => (sitemap = sm));
@@ -347,6 +359,9 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   // Setup site map, based on example here: https://www.npmjs.com/package/sitemap#example-of-using-sitemapjs-with-express
   app.get('/sitemap.xml', sitemapHandler());
+  // A page address with a language prefix ("/de/help") is routed as the
+  // page without it, in that language (services/request-language.js)
+  app.use(languageAddress());
   // The page's path, for the header to mark the current page
   app.use(function (req, res, next) {
     res.locals.navPath = req.path;

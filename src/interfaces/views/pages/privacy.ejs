@@ -16,8 +16,8 @@
       <ul><% toc.forEach(function (h) { %><li><a href="#<%= h.id %>"><%- h.text %></a></li><% }) %></ul>
       <h2><%= t('footer.legal') %></h2>
       <ul>
-        <li><a href="/privacy"<%- 'privacy' === 'privacy' ? ' aria-current="page"' : '' %>><%- icon('shield-check', 'ic-sm') %><%= t('footer.privacy') %></a></li>
-        <li><a href="/tos"<%- 'privacy' === 'tos' ? ' aria-current="page"' : '' %>><%- icon('book-open', 'ic-sm') %><%= t('footer.terms') %></a></li>
+        <li><a href="<%= href('/privacy') %>"<%- 'privacy' === 'privacy' ? ' aria-current="page"' : '' %>><%- icon('shield-check', 'ic-sm') %><%= t('footer.privacy') %></a></li>
+        <li><a href="<%= href('/tos') %>"<%- 'privacy' === 'tos' ? ' aria-current="page"' : '' %>><%- icon('book-open', 'ic-sm') %><%= t('footer.terms') %></a></li>
       </ul>
     </nav>
     <article class="article prose policy-text">

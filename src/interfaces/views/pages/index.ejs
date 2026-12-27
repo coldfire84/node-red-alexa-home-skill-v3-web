@@ -24,11 +24,11 @@
         <p class="lead"><%- keep(t('landing.lead')) %></p>
         <div class="hero-actions">
           <% if (signedIn) { %>
-          <a class="btn-pill btn-ink" href="/devices"><%= t('landing.ctaDevices') %></a>
+          <a class="btn-pill btn-ink" href="<%= href('/devices') %>"><%= t('landing.ctaDevices') %></a>
           <% } else { %>
-          <a class="btn-pill btn-ink" href="/new-user"><%= t('landing.ctaRegister') %></a>
+          <a class="btn-pill btn-ink" href="<%= href('/new-user') %>"><%= t('landing.ctaRegister') %></a>
           <% } %>
-          <a class="btn-pill btn-quiet" href="/help/start"><%= t('landing.ctaGuide') %></a>
+          <a class="btn-pill btn-quiet" href="<%= href('/help/start') %>"><%= t('landing.ctaGuide') %></a>
         </div>
       </div>
     </div>
@@ -59,7 +59,7 @@
             <li class="type-row"><span class="ico"><%- icon(ex.icon) %></span><div><b translate="no"><%= ex.name %></b><small><%= t('deviceForm.types.' + ex.type) %></small><span class="caps"><% ex.caps.forEach(function (c) { %><span class="chip"><%= c %></span><% }) %></span></div></li>
             <% }) %>
           </ul>
-          <p class="types-more"><a href="/help/devices/types"><%= t('landing.types.more') %></a></p>
+          <p class="types-more"><a href="<%= href('/help/devices/types') %>"><%= t('landing.types.more') %></a></p>
         </div>
       </div>
     </div>
@@ -72,7 +72,7 @@
         <p><%- keep(t('landing.how.text')) %></p>
       </div>
       <ol class="steps steps-4">
-        <li><h3><% if (!signedIn) { %><a href="/new-user"><%= t('landing.how.step1Title') %></a><% } else { %><%= t('landing.how.step1Title') %><% } %></h3><p><%= t('landing.how.step1Text') %></p></li>
+        <li><h3><% if (!signedIn) { %><a href="<%= href('/new-user') %>"><%= t('landing.how.step1Title') %></a><% } else { %><%= t('landing.how.step1Title') %><% } %></h3><p><%= t('landing.how.step1Text') %></p></li>
         <li><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></li>
         <li><h3><%= t('landing.how.step3Title') %></h3><p><%= t('landing.how.step3Text') %></p></li>
         <li><h3><%- keep(t('landing.how.step4Title')) %></h3><p><%- keep(t('landing.how.step4Text')) %></p></li>
@@ -80,7 +80,7 @@
       <figure class="example" aria-labelledby="example-cap">
         <div class="example-text">
           <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><span><span class="example-then"><%= t('landing.how.then') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></span></p>
-          <div class="example-cap"><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="/help/reference/messages"><%= t('landing.how.messages') %></a></p></div>
+          <div class="example-cap"><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="<%= href('/help/reference/messages') %>"><%= t('landing.how.messages') %></a></p></div>
         </div>
         <div class="code-sheet">
           <p class="code-cap" id="example-cap"><%= t('landing.how.example', { name: bedroom }) %></p>
@@ -103,11 +103,11 @@
           <p><%- keep(t('landing.close.text')) %></p>
           <div class="hero-actions">
             <% if (signedIn) { %>
-            <a class="btn-pill btn-ink" href="/devices"><%= t('landing.ctaDevices') %></a>
+            <a class="btn-pill btn-ink" href="<%= href('/devices') %>"><%= t('landing.ctaDevices') %></a>
             <% } else { %>
-            <a class="btn-pill btn-ink" href="/new-user"><%= t('landing.ctaRegister') %></a>
+            <a class="btn-pill btn-ink" href="<%= href('/new-user') %>"><%= t('landing.ctaRegister') %></a>
             <% } %>
-            <a class="btn-pill btn-quiet" href="/help/start"><%= t('landing.ctaGuide') %></a>
+            <a class="btn-pill btn-quiet" href="<%= href('/help/start') %>"><%= t('landing.ctaGuide') %></a>
           </div>
         </div>
         <div class="close-photo"><%- photo('hall', { sizes: '(max-width:900px) calc(100vw - 56px), (max-width:1360px) 48vw, 660px', alt: t('landing.photos.hall') }) %></div>

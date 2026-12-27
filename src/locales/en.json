@@ -42,6 +42,10 @@
     "label": "Language",
     "choose": "Choose a language"
   },
+  "languageNotice": {
+    "link": "Read this page in English",
+    "close": "Close"
+  },
   "footer": {
     "legal": "Legal",
     "privacy": "Privacy Policy",

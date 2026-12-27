@@ -108,9 +108,7 @@ async function main() {
     await new Promise((r) => setImmediate(r));
     seen.phase = 'requests';
     const page = (url, lang) => {
-      const req = request(app).get(url).set('Accept', 'text/html');
-      if (lang) req.set('Cookie', 'lang=' + lang);
-      return req;
+      return request(app).get(lang ? '/' + lang + (url === '/' ? '/' : url) : url).set('Accept', 'text/html');
     };
     const pick = (res) => ({
       status: res.status,

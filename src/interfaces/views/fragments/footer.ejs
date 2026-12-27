@@ -4,12 +4,12 @@
       <nav class="site-footer-links" aria-label="<%= t('footer.legal') %>">
         <ul>
           <%# While linking an account: the policies only, nothing else that leaves the flow %>
-          <% if (!locals.linking) { %><li><a href="/help"><%= t('nav.help') %></a></li><% } %>
-          <li><a href="/privacy"><%= t('footer.privacy') %></a></li>
-          <li><a href="/tos"><%= t('footer.terms') %></a></li>
+          <% if (!locals.linking) { %><li><a href="<%= href('/help') %>"><%= t('nav.help') %></a></li><% } %>
+          <li><a href="<%= href('/privacy') %>"><%= t('footer.privacy') %></a></li>
+          <li><a href="<%= href('/tos') %>"><%= t('footer.terms') %></a></li>
           <% if (!locals.linking) { %>
           <li><a href="https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"><%= t('footer.source') %></a></li>
-          <li><a href="/credits"><%= t('footer.credits') %></a></li>
+          <li><a href="<%= href('/credits') %>"><%= t('footer.credits') %></a></li>
           <% } %>
         </ul>
       </nav>

@@ -698,7 +698,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 #deviceIssues .device-issues-heading{margin:0 0 6px;font-size:15px;font-weight:600;color:inherit}
 #deviceIssues .device-issues-list{margin:0;padding-left:18px}
 #deviceIssues .device-issues-list li{margin:4px 0}
-#deviceIssues .device-issue-field.btn-link{display:inline;min-height:0;padding:0;border:0;border-radius:0;vertical-align:baseline;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px}
+#deviceIssues .device-issue-field.btn-link{display:inline;min-height:0;padding:0;border:0;border-radius:0;vertical-align:baseline;font:inherit;font-weight:600;color:var(--arrive-ink);text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- Policies, credits and other reading pages ---------- */
 .policy{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start;margin-top:12px}
@@ -1425,3 +1425,13 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .main-content.error-page{max-width:720px}
 .auth .auth-actions .btn-pill{white-space:normal;line-height:1.25;padding-block:12px;text-align:center}
 .auth h1[tabindex="-1"]:focus{outline:none}
+
+/* The link to this page in the browser's language (header.ejs) */
+.lang-notice{background:var(--arrive-soft);border-bottom:1px solid var(--arrive-line);font-size:.9375rem}
+.lang-notice-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px}
+.lang-notice-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.lang-notice-link svg{flex:none}
+.lang-notice-close{margin:0;flex:none}
+/* On the home page the header floats over the photo: below the notice */
+.has-notice .nav-slot{position:relative;top:0;height:0}
+.has-notice .nav-slot .wrap{padding-top:12px}

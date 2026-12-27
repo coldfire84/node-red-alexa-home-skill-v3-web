@@ -50,7 +50,7 @@
 %>
 <main id="main" class="wrap devices-page">
   <% if (isVerified == false) { %>
-  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + '/verify-resend' }) %></p></div>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + href('/verify-resend') }) %></p></div>
   <% } %>
   <% if (grants == 0) { %>
   <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.linkWarning') %></p></div>
@@ -61,15 +61,15 @@
       <p class="sub"><% if (named) { %><%= t('devices.subRooms', { devices: t('help.setup.devices', { count: count }), rooms: t('devices.rooms', { count: named }) }) %> <% } %><%= t('devices.changesSent') %></p>
     </div>
     <div class="actions">
-      <a class="btn-pill btn-quiet" href="/help/devices"><%- icon('question') %><%= t('devices.helpLink') %></a>
+      <a class="btn-pill btn-quiet" href="<%= href('/help/devices') %>"><%- icon('question') %><%= t('devices.helpLink') %></a>
       <button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button>
     </div>
   </div>
 
   <section class="links" aria-label="<%= t('devices.links.label') %>">
-    <div class="link-card"><span class="ico"><%- icon('microphone') %></span><div><b>Alexa</b><span class="st"><span class="dot <%= services.indexOf('Amazon') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Amazon') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Amazon') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/connect-alexa"><%= t('devices.links.howToLink') %></a><% } %></div>
-    <div class="link-card"><span class="ico"><%- icon('house-simple') %></span><div><b translate="no">Google Home</b><span class="st"><span class="dot <%= services.indexOf('Google') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Google') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Google') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/connect-google"><%= t('devices.links.howToLink') %></a><% } %></div>
-    <div class="link-card"><span class="ico"><%- icon('flow-arrow') %></span><div><b>Node-RED</b><span class="st"><span class="dot <%= seen ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= !seen ? t('devices.links.notSeen') : (seen.getTime() >= today ? t('devices.links.seenToday') : t('devices.links.seen', { date: formatDate(seen) })) %></span></div><% if (!seen) { %><a class="btn-pill btn-quiet btn-sm" href="/help/start/install-nodes"><%= t('devices.links.howToConnect') %></a><% } %></div>
+    <div class="link-card"><span class="ico"><%- icon('microphone') %></span><div><b>Alexa</b><span class="st"><span class="dot <%= services.indexOf('Amazon') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Amazon') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Amazon') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/connect-alexa') %>"><%= t('devices.links.howToLink') %></a><% } %></div>
+    <div class="link-card"><span class="ico"><%- icon('house-simple') %></span><div><b translate="no">Google Home</b><span class="st"><span class="dot <%= services.indexOf('Google') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Google') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Google') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/connect-google') %>"><%= t('devices.links.howToLink') %></a><% } %></div>
+    <div class="link-card"><span class="ico"><%- icon('flow-arrow') %></span><div><b>Node-RED</b><span class="st"><span class="dot <%= seen ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= !seen ? t('devices.links.notSeen') : (seen.getTime() >= today ? t('devices.links.seenToday') : t('devices.links.seen', { date: formatDate(seen) })) %></span></div><% if (!seen) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/install-nodes') %>"><%= t('devices.links.howToConnect') %></a><% } %></div>
   </section>
 
   <% if (devices.length) { %>
@@ -129,7 +129,7 @@
     <span class="ico"><%- icon('lightbulb') %></span>
     <h2><%= t('devices.empty.heading') %></h2>
     <p><%= t('devices.empty.text') %></p>
-    <p><button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button> <a class="btn-pill btn-quiet" href="/help/start/first-device"><%= t('devices.empty.help') %></a></p>
+    <p><button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button> <a class="btn-pill btn-quiet" href="<%= href('/help/start/first-device') %>"><%= t('devices.empty.help') %></a></p>
   </div>
   <% } %>
   <p class="donate"><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>

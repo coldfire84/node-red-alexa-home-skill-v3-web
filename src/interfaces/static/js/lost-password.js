@@ -22,7 +22,7 @@
     var button = document.getElementById('submit');
     button.disabled = true;
     var xhr = new XMLHttpRequest();
-    xhr.open('POST', '/lost-password', true);
+    xhr.open('POST', form.getAttribute('action') || '/lost-password', true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;

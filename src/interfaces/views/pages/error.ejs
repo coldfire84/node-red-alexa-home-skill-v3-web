@@ -4,13 +4,13 @@
     <h1 id="error-heading"><%= heading %></h1>
     <p class="error-text"><%= text %></p>
     <div class="error-actions">
-      <a class="btn-pill btn-ink" href="/"><%= t('errors.home') %></a>
+      <a class="btn-pill btn-ink" href="<%= href('/') %>"><%= t('errors.home') %></a>
       <% if (user) { %>
         <% if (user.superuser !== true) { %>
-          <a class="btn-pill btn-quiet" href="/devices"><%= t('errors.myDevices') %></a>
+          <a class="btn-pill btn-quiet" href="<%= href('/devices') %>"><%= t('errors.myDevices') %></a>
         <% } %>
       <% } else { %>
-        <a class="btn-pill btn-quiet" href="/login"><%= t('errors.login') %></a>
+        <a class="btn-pill btn-quiet" href="<%= href('/login') %>"><%= t('errors.login') %></a>
       <% } %>
     </div>
     <% if (status === 404) { %>

@@ -5,7 +5,7 @@
   // landing page and the help home.
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
   var src = function (id, cls, url, ic) {
-    return '<a class="wf-node wf-src wf-out ' + cls + '" href="' + url + '"><span class="wf-icon">' + icon(ic) + '</span><span class="wf-label">' + keep(t('landing.works.' + id + '.name')).replace('Zigbee2MQTT', 'Zigbee2<wbr>MQTT') + '<span class="visually-hidden">, ' + keep(t('landing.works.' + id + '.link')) + '</span></span><span class="wf-go">' + icon('arrow-right', 'ic-sm') + '</span></a>';
+    return '<a class="wf-node wf-src wf-out ' + cls + '" href="' + href(url) + '"><span class="wf-icon">' + icon(ic) + '</span><span class="wf-label">' + keep(t('landing.works.' + id + '.name')).replace('Zigbee2MQTT', 'Zigbee2<wbr>MQTT') + '<span class="visually-hidden">, ' + keep(t('landing.works.' + id + '.link')) + '</span></span><span class="wf-go">' + icon('arrow-right', 'ic-sm') + '</span></a>';
   };
   var node = function (cls, ic, label, ports) {
     return '<div class="wf-node ' + ports + ' ' + cls + '"><span class="wf-icon">' + icon(ic) + '</span><span class="wf-label">' + label + '</span></div>';

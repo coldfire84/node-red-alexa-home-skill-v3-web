@@ -13,6 +13,12 @@
   <link rel="icon" href="/static/favicon-v2.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon-v2.png">
   <link rel="manifest" href="/manifest-v2.webmanifest">
+  <%# For search engines: this page's own address and its address in every
+      language (services/request-language.js searchLinks) -%>
+  <% var seo = locals.seoLinks ? seoLinks() : undefined; if (seo) { %>
+  <link rel="canonical" href="<%= seo.canonical %>">
+  <% seo.alternates.forEach(function (a) { %><link rel="alternate" hreflang="<%= a.hreflang %>" href="<%= a.href %>">
+  <% }) } %>
   <!-- Light, dark or the device's setting (System, the default), as chosen
        in the header's theme menu and kept in this browser (localStorage).
        Set before the page is drawn, again when the device setting changes
@@ -73,13 +79,13 @@
   <script src="/static/js/countrySelect.min.js"></script>
   <!-- The messages the page's scripts show, in the page's language -->
   <% if (locals.clientText) { %>
-  <script type="application/json" id="site-text"><%- safeJson(clientText()) %></script>
+  <script type="application/json" id="site-text" data-base="<%= locals.basePath || '' %>"><%- safeJson(clientText()) %></script>
   <% } %>
   <script src="/static/js/site-text.js"></script>
 
 </head>
 
-<body class="<%= locals.home ? 'page-home' : 'page' %><%= locals.preview ? ' has-preview' : '' %>">
+<body class="<%= locals.home ? 'page-home' : 'page' %><%= locals.preview ? ' has-preview' : '' %><%= locals.languageNotice ? ' has-notice' : '' %>">
   <%
     // The page's path (create-app.js) marks the current page in the menu
     var here = locals.navPath || '';
@@ -104,9 +110,24 @@
   <%# Preview mode (PREVIEW_MODE=1, services/preview.js): above the header,
       in the page's flow, so it never covers the sticky header -%>
   <% if (locals.preview) { %><aside class="preview-bar" aria-label="<%= t('preview.label') %>"><p><%= t('preview.bar', { version: preview.version }) %></p></aside><% } %>
+  <%# A link to this page in the browser's language, in that language, when
+      no language has been chosen (request-language.js languageNotice).
+      Closing it keeps this page's language. -%>
+  <% if (locals.languageNotice && !linking) { var notice = languageNotice; %>
+  <aside class="lang-notice" aria-label="<%= notice.label %>" lang="<%= notice.lang %>">
+    <div class="wrap lang-notice-inner">
+      <a class="lang-notice-link" href="<%= notice.href %>" hreflang="<%= notice.lang %>"><%- icon('globe') %><span><%= notice.text %></span></a>
+      <form method="post" action="/language" class="lang-notice-close">
+        <input type="hidden" name="next" value="<%= languageNext %>">
+        <input type="hidden" name="lang" value="<%= notice.keep %>">
+        <button type="submit" class="btn site-nav-icon" title="<%= notice.close %>"><%- icon('x') %><span class="visually-hidden"><%= notice.close %></span></button>
+      </form>
+    </div>
+  </aside>
+  <% } %>
   <header class="<%= locals.home ? 'nav-slot' : 'nav-sticky' %>"><div class="wrap">
   <nav class="navbar navbar-expand-xl site-nav" aria-label="<%= t('nav.main') %>">
-      <% if (linking) { %><span class="navbar-brand" translate="no"><% } else { %><a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="/"><% } %><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span><%- linking ? '</span>' : '</a>' %>
+      <% if (linking) { %><span class="navbar-brand" translate="no"><% } else { %><a class="navbar-brand" translate="no" <%- here === '/' ? 'aria-current="page" ' : '' %>href="<%= href('/') %>"><% } %><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" class="brand-tile"/><circle cx="9.5" cy="14" r="3.2" class="brand-dot"/><path d="M12.8 14h3.6" class="brand-wire" stroke-width="2" stroke-linecap="round"/><rect x="16.4" y="9.6" width="6.4" height="8.8" rx="2.2" class="brand-dot"/></svg><span><%= brand %></span><%- linking ? '</span>' : '</a>' %>
       <div class="site-nav-tools order-xl-last">
         <%- include('language-menu') -%>
         <div class="dropdown">
@@ -133,14 +154,14 @@
       <% if (!linking) { %>
       <div class="collapse navbar-collapse" id="navbar">
         <ul class="navbar-nav site-nav-links">
-          <% if (signedIn && !admin) { %><li class="nav-item"><a <%- current('/devices', 'nav-link') %> href="/devices"><%= t('nav.myDevices') %></a></li><% } %>
-          <li class="nav-item"><a <%- current('/help', 'nav-link') %> href="/help"><%= t('nav.help') %></a></li>
-          <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="/about"><%= t('nav.about') %></a></li>
+          <% if (signedIn && !admin) { %><li class="nav-item"><a <%- current('/devices', 'nav-link') %> href="<%= href('/devices') %>"><%= t('nav.myDevices') %></a></li><% } %>
+          <li class="nav-item"><a <%- current('/help', 'nav-link') %> href="<%= href('/help') %>"><%= t('nav.help') %></a></li>
+          <li class="nav-item"><a <%- current('/about', 'nav-link') %> href="<%= href('/about') %>"><%= t('nav.about') %></a></li>
         </ul>
         <ul class="navbar-nav site-nav-account">
           <% if (!signedIn) { %>
-            <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="/login"><%= t('nav.login') %></a></li>
-            <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="/new-user"><%= t('nav.register') %></a></li>
+            <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="<%= href('/login') %>"><%= t('nav.login') %></a></li>
+            <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="<%= href('/new-user') %>"><%= t('nav.register') %></a></li>
           <% } else { %>
             <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = admin ? isHere('/admin') : accountHere; %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
@@ -152,19 +173,19 @@
                 <li class="account-who"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
                 <li><hr class="dropdown-divider"></li>
                 <% menuLinks.forEach(function (l) { %>
-                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= l[0] %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item account-out" href="/logout"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
+                <li><a class="dropdown-item account-out" href="<%= href('/logout') %>"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
               </ul>
             </li>
             <li class="nav-item d-xl-none site-nav-group">
               <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></p>
               <ul class="navbar-nav" aria-labelledby="nav-account-h">
                 <% menuLinks.forEach(function (l) { %>
-                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= l[0] %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
-                <li class="nav-item site-nav-out"><a class="nav-link" href="/logout"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
+                <li class="nav-item site-nav-out"><a class="nav-link" href="<%= href('/logout') %>"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
               </ul>
             </li>
           <% } %>

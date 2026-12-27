@@ -136,9 +136,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const lang of ['en', 'de', 'ja']) {
       const html = (
         await request(app)
-          .get('/about')
+          .get(lang === 'en' ? '/about' : '/' + lang + '/about')
           .set('Accept', 'text/html')
-          .set('Cookie', 'lang=' + lang)
       ).text;
       assert.match(html, new RegExp('<html lang="' + (lang === 'en' ? 'en-GB' : lang) + '"'));
     }

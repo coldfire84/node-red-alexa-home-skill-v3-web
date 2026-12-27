@@ -19,6 +19,6 @@
     <p><%= t('about.disclaimer') %></p>
     <h2 id="image-credits"><%= t('about.creditsHeading') %></h2>
     <p><%- tHtml('credits.intro', { license: 'https://unsplash.com/license' }) %></p>
-    <p><a href="/credits"><%= t('about.creditsLink') %></a></p>
+    <p><a href="<%= href('/credits') %>"><%= t('about.creditsLink') %></a></p>
   </main>
 <%- include('../fragments/footer'); -%>

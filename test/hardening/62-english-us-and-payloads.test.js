@@ -76,7 +76,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const user = await fixtures.createUser();
     const agent = await fixtures.login(app, user);
     for (const lang of ['en', 'en-US', 'de']) {
-      const page = (await agent.get('/devices').set('Accept', 'text/html').set('Cookie', 'lang=' + lang)).text;
+      const page = (await agent.get(lang === 'en' ? '/devices' : '/' + lang.toLowerCase() + '/devices').set('Accept', 'text/html')).text;
       const values = [...page.matchAll(/name="(capabilities|appType|thermostatModes|radioScale)"[^>]*value="([^"]*)"|value="([^"]*)"[^>]*name="(capabilities|appType)"/g)].map((m) => m[2] || m[3]);
       assert.ok(values.length > 20, lang);
       for (const v of values) assert.match(v, /^[A-Z][A-Za-z_]*$/, lang + ' ' + v);
@@ -84,10 +84,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
-  await t.test('English (US): chosen by browsers in the United States, its own words, the English help', async () => {
+  await t.test('English (US): its own addresses, its own words, the English help', async () => {
     assert.equal(i18n.negotiate('en-US,en;q=0.9'), 'en-US');
     assert.equal(i18n.negotiate('en-GB,en;q=0.9'), 'en');
-    const us = await request(app).get('/').set('Accept', 'text/html').set('Accept-Language', 'en-US,en;q=0.9');
+    // The address decides: a US browser on the site's own addresses sees UK
+    // English, with no notice (the two differ in spelling only)
+    const plain = await request(app).get('/').set('Accept', 'text/html').set('Accept-Language', 'en-US,en;q=0.9');
+    assert.match(plain.text, /<html lang="en-GB"/);
+    assert.doesNotMatch(plain.text, /class="lang-notice"/);
+    const us = await request(app).get('/en-us/').set('Accept', 'text/html');
     assert.match(us.text, /<html lang="en-US"/);
     assert.equal(us.headers['content-language'], 'en-US');
     assert.match(us.text, /Customizable devices/);
@@ -98,14 +103,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(us.text, /name="lang" value="en" lang="en"[^>]*>\s*<span>English \(UK\)<\/span>/);
     assert.match(us.text, /name="lang" value="en-US" lang="en-US"[^>]*>\s*<span>English \(US\)<\/span>/);
     // The help is the English help, with no "in English" notice or badges
-    const article = await request(app).get('/help/recipes/colour-lights').set('Accept', 'text/html').set('Cookie', 'lang=en-US');
+    const article = await request(app).get('/en-us/help/recipes/colour-lights').set('Accept', 'text/html');
     assert.equal(article.status, 200);
     assert.doesNotMatch(article.text, /class="help-notice"|class="help-en"/);
-    const results = await request(app).get('/help/search?q=color').set('Accept', 'text/html').set('Cookie', 'lang=en-US');
+    const results = await request(app).get('/en-us/help/search?q=color').set('Accept', 'text/html');
     assert.match(results.text, /colour-lights/);
     assert.doesNotMatch(results.text, /class="help-en"/);
     // The policies are the English version: no translation notice
-    const privacy = await request(app).get('/privacy').set('Accept', 'text/html').set('Cookie', 'lang=en-US');
+    const privacy = await request(app).get('/en-us/privacy').set('Accept', 'text/html');
     assert.doesNotMatch(privacy.text, /legal-translation/);
     // A signed-in choice is saved on the account
     const user = await fixtures.createUser();

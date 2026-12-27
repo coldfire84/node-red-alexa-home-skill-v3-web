@@ -96,9 +96,13 @@ function refuseOutbound(url) {
 /** The text after "the email was sent" answers: a note that it was not. */
 const mailNote = (req) => (ENABLED ? ' ' + req.t('preview.noEmail') : '');
 
+// A language prefix ("/de", "/pt-br"): taken off before matching, so a
+// prefixed address can never reach a server path
+const LANGUAGE_PREFIX = /^\/[a-z]{2}(?:-[a-z]{2})?(?=\/|$)/;
+
 /**
  * A server API path, matched as loosely as Express routes it: any letter
- * case, percent-encoded letters and repeated slashes.
+ * case, percent-encoded letters, repeated slashes and a language prefix.
  */
 function isServerPath(rawPath) {
   let path = String(rawPath || '');
@@ -108,6 +112,7 @@ function isServerPath(rawPath) {
     // an undecodable path is matched as it came
   }
   path = path.toLowerCase().replace(/\/{2,}/g, '/');
+  path = path.replace(LANGUAGE_PREFIX, '') || '/';
   return SERVER_PATHS.some(
     (p) => path === p.toLowerCase() || path.startsWith(p.toLowerCase() + '/')
   );

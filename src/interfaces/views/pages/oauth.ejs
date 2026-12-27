@@ -28,7 +28,7 @@
       <input name="auth_url" value="<%= authUrl %>" hidden>
       <input name="scope" value="<%= scopes.join(',') %>" hidden>
       <% if (user) { %>
-      <p class="link-signed-in"><%- tHtml('linking.signedIn', { name: user.username }) %> <a href="/logout?next=<%= backHere %>"><%= t('linking.otherAccount') %></a></p>
+      <p class="link-signed-in"><%- tHtml('linking.signedIn', { name: user.username }) %> <a href="<%= href('/logout') %>?next=<%= backHere %>"><%= t('linking.otherAccount') %></a></p>
       <% } %>
       <div class="field">
         <label for="username"><%= t('linking.username') %></label>
@@ -45,7 +45,7 @@
       </div>
     </form>
     <div class="auth-links">
-      <a href="/lost-password?next=<%= backHere %>"><%= t('linking.forgot') %></a>
+      <a href="<%= href('/lost-password') %>?next=<%= backHere %>"><%= t('linking.forgot') %></a>
     </div>
     <p class="link-note"><%= t('linking.noAccount', { brand: brand }) %></p>
   </div>

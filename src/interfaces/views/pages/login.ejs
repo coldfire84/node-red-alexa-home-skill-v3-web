@@ -2,12 +2,12 @@
 <main id="main" class="auth-page">
   <div class="auth" id="login">
     <% if (message && message.length) { %><p class="auth-message" id="login-error" role="alert"><%= message %></p><% } %>
-    <form class="form-signin" method="POST" action="/login">
+    <form class="form-signin" method="POST" action="<%= href('/login') %>">
       <%- include('../fragments/login'); -%>
     </form>
     <div class="auth-links">
-      <a href="/lost-password"><%= t('login.lostPassword') %></a>
-      <a href="/verify-resend"><%= t('login.resendVerification') %></a>
+      <a href="<%= href('/lost-password') %>"><%= t('login.lostPassword') %></a>
+      <a href="<%= href('/verify-resend') %>"><%= t('login.resendVerification') %></a>
     </div>
   </div>
 </main>

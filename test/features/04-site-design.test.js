@@ -12,11 +12,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const help = require(path.join(SRC, 'services', 'help'));
   const i18n = require(path.join(SRC, 'services', 'i18n'));
   const store = help.load();
-  const html = (agent, url, lang) => {
-    const req = agent.get(url).set('Accept', 'text/html');
-    if (lang) req.set('Cookie', 'lang=' + lang);
-    return req;
-  };
+    const address = require(path.join(SRC, 'services', 'site-address'));
+  // A page at its address in a language (site-address.js)
+  const html = (agent, url, lang) => agent.get(lang ? address.localPath(lang, url) : url).set('Accept', 'text/html');
   const STATIC = path.join(SRC, 'interfaces', 'static');
 
   await t.test('the landing page links Works with to the guides, and asks no one to put a device on the service broker', async () => {
@@ -285,22 +283,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.doesNotMatch(filled, /data-you="device"/);
   });
 
-  await t.test('help search keeps an article\'s ?lang= language', async () => {
-    const ja = await html(request(app), '/help/search-index.json', 'ja');
-    assert.ok(ja.body.some((e) => e.l === 'ja'), 'the ja index without ?lang=');
-    const en = await html(request(app), '/help/search-index.json?lang=en', 'ja');
+  await t.test('help search stays in the page\'s language; ?lang= moves to the language\'s address', async () => {
+    const ja = await request(app).get('/help/search-index.json?lang=ja');
+    assert.ok(ja.body.some((e) => e.l === 'ja'), 'the ja index');
+    const en = await request(app).get('/help/search-index.json?lang=en');
     assert.equal(en.status, 200);
     assert.ok(en.body.length && en.body.every((e) => e.l === 'en'), 'English entries with ?lang=en');
-    const article = (await html(request(app), '/help/start/first-device?lang=en', 'ja')).text;
-    assert.match(article, /data-help-search data-help-lang="en"/);
-    assert.match(article, /<input type="hidden" name="lang" value="en">/);
-    const results = (await html(request(app), '/help/search?q=device&lang=en', 'ja')).text;
-    assert.match(results, /<html[^>]*lang="en-GB"/);
+    // The box searches the page's language, at that language's address
+    const article = (await html(request(app), '/help/start/first-device', 'ja')).text;
+    assert.match(article, /action="\/ja\/help\/search" method="get" data-help-search data-help-lang="ja"/);
+    assert.doesNotMatch(article, /type="hidden" name="lang"/);
+    const results = (await html(request(app), '/help/search?q=device', 'ja')).text;
+    assert.match(results, /<html[^>]*lang="ja"/);
     assert.match(results, /class="help-result-title"/);
-    assert.match(results, /href="\/help\/[a-z]+\/[a-z0-9-]+\?lang=en/);
-    // Without an override the box carries no language
-    const plain = (await html(request(app), '/help/start/first-device', 'ja')).text;
-    assert.doesNotMatch(plain, /data-help-lang|type="hidden" name="lang"/);
+    assert.match(results, /href="\/ja\/help\/[a-z]+\/[a-z0-9-]+/);
+    // The old ?lang= addresses move to the language's own address
+    const old = await request(app).get('/help/start/first-device?lang=ja');
+    assert.equal(old.status, 301);
+    assert.equal(old.headers.location, '/ja/help/start/first-device');
+    const english = await request(app).get('/ja/help/search?q=device&lang=en');
+    assert.equal(english.status, 301);
+    assert.equal(english.headers.location, '/help/search?q=device');
     const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
     assert.match(js, /search-index\.json' \+ \(pageLang \? '\?lang='/);
   });

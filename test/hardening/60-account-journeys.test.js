@@ -37,7 +37,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       for (const send of sends) {
         const res = await send
           .set('Origin', SITE_ORIGIN)
-          .set('Accept-Language', 'de')
+          // sent from a German page
+          .set('Referer', SITE_ORIGIN + '/de/devices')
           .send({});
         assert.equal(res.status, 401);
         assert.match(res.headers['content-type'], /^text\/plain/);
@@ -296,9 +297,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       for (const lang of ['en', 'de']) {
         const i18n = require(path.join(SRC, 'services', 'i18n'));
         const tr = i18n.translator(lang);
-        const res = await request(app)
-          .get('/new-user')
-          .set('Accept-Language', lang);
+        const res = await request(app).get(
+          lang === 'en' ? '/new-user' : '/' + lang + '/new-user'
+        );
         assert.equal(res.status, 200);
         const html = res.text;
         assert.match(
@@ -328,7 +329,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           html,
           /<button[^>]*id="register-resend"[^>]*type="button"/
         );
-        assert.match(html, /<a class="btn-pill btn-ink" href="\/login">/);
+        assert.match(html, new RegExp('<a class="btn-pill btn-ink" href="' + (lang === 'en' ? '' : '/' + lang) + '/login">'));
         assert.match(
           html,
           /<script src="\/static\/js\/register\.js"><\/script>/

@@ -42,6 +42,10 @@
     "label": "言語",
     "choose": "言語を選択"
   },
+  "languageNotice": {
+    "link": "このページを日本語で読む",
+    "close": "閉じる"
+  },
   "footer": {
     "legal": "法的情報",
     "privacy": "プライバシーポリシー",

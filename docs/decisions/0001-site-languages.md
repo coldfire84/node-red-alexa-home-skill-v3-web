@@ -160,3 +160,56 @@ Messages are display text only. Nothing sent to Alexa, Google, MQTT or the
 Node-RED nodes comes from them, and the device form posts interface and type
 names, never their labels. A test (hardening/62) checks that discovery and
 SYNC are byte-identical whichever language the account uses.
+
+## Addendum: the language in the address
+
+Added in 0.57. Each language has its own addresses, following Google's
+guidance for multilingual sites: a separate URL for each language, hreflang
+alternates with x-default, and no automatic redirect or content switch
+based on the browser's language:
+https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
+https://developers.google.com/search/docs/specialty/international/localized-versions
+
+Options considered: one address per page with the language negotiated (what
+0.56 did: search engines see one language only); a prefix for every
+language including English (changes every existing link, including the
+links in the Node-RED nodes); English (UK) unprefixed and every other
+language prefixed. The owner chose the last option.
+
+- Addresses (src/services/site-address.js): English (UK) keeps the site's
+  own addresses; every other language has the same pages under its code in
+  lower case (/de/, /en-us/, /es-es/, /es-mx/, /pt-br/, /pt-pt/...). Another
+  letter case, or "/de" without its slash, moves there with a 301. An
+  unknown code is an unknown path (404). Only pages carry a code: account
+  linking (/auth), the APIs, the admin pages, /language, static files,
+  robots.txt, the sitemap and the help's flow files and search index keep
+  one address each, and are not found under a code.
+- The address decides the language. The order above now applies to
+  account linking only (and, for a form sent without naming the page it
+  came from, the account's language or the menu choice, never
+  Accept-Language). A
+  form sent from a page answers in that page's language.
+- A language chosen in the menu or saved on the account moves a page
+  address without a code to that language's address (302, Vary: Cookie),
+  unless the person came from a link on this site (the links to a policy's
+  or article's English version). The browser's language alone never moves
+  anyone; instead, when it is one of the site's languages other than
+  English and the page is in another, a notice at the top links to the
+  same page in that language, in that language (not for en-US, which
+  differs in spelling only). Closing it keeps the page's language as the
+  choice. The menu goes to the same page in the chosen language.
+- The old ?lang= addresses move (301) to that language's address.
+- Pages for search engines (the public pages that read the same for
+  everyone) carry a canonical link to themselves and an alternate for every
+  language: hreflang "en" (any English but the United States') and
+  "x-default" for the unprefixed pages, "en-US", "es-ES", "pt-PT", and
+  both "es-MX" and "es", "pt-BR" and "pt", so speakers in other regions are
+  matched. Signed-in pages, links with a code, search results and errors
+  carry neither. A help article shown in English on another language's
+  page points its canonical to the English article. The sitemap lists every
+  language's address with the same alternates. Pages keep html
+  lang="en-GB" for UK English.
+- Views link with href(path), the help's Markdown links are rewritten when
+  shown, scripts use siteText.path(), and emails link to the email
+  language's pages. Preview mode ignores a language code when it checks
+  for server paths.

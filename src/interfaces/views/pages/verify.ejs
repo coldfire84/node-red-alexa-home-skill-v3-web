@@ -14,12 +14,12 @@
       </div>
       <div class="auth-actions">
         <button class="btn-pill btn-ink" id="submit" type="submit"><%= t('verify.submit') %></button>
-        <a class="btn-pill btn-ink" id="form-next" href="/login" hidden><%= t('registerDone.signIn') %></a>
+        <a class="btn-pill btn-ink" id="form-next" href="<%= href('/login') %>" hidden><%= t('registerDone.signIn') %></a>
       </div>
     </form>
     <div class="auth-links">
-      <a href="/verify-resend"><%= t('login.resendVerification') %></a>
-      <a href="/login"><%= t('lostPassword.backToSignIn') %></a>
+      <a href="<%= href('/verify-resend') %>"><%= t('login.resendVerification') %></a>
+      <a href="<%= href('/login') %>"><%= t('lostPassword.backToSignIn') %></a>
     </div>
   </div>
 </main>

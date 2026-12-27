@@ -7,7 +7,7 @@
 <% if (locale.split('-')[0] !== 'en') { %>
 <aside class="alert alert-secondary legal-translation" role="note">
     <p class="mb-1"><%= t('legal.translationNotice') %></p>
-    <p class="mb-0"><%- tHtml('legal.englishVersion', { url: '/tos?lang=en' }) %></p>
+    <p class="mb-0"><%- tHtml('legal.englishVersion', { url: '/tos' }) %></p>
 </aside>
 <% } %>
 <h3><%= t('terms.termsHeading') %></h3>

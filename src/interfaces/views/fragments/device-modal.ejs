@@ -24,7 +24,7 @@
 							<input type="text" class="form-control" id="friendlyName" aria-label="<%= t('deviceForm.name') %>" aria-describedby="friendlyName-help friendlyName-feedback" required>
 						</div>
 						<div id="friendlyName-feedback" class="text-danger small mb-2" hidden></div>
-						<div id="friendlyName-help" class="form-text mb-3"><%= t('deviceForm.nameHelp') %> <a href="/help/devices/naming" target="_blank" rel="noopener"><%= t('deviceForm.namingHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></div>
+						<div id="friendlyName-help" class="form-text mb-3"><%= t('deviceForm.nameHelp') %> <a href="<%= href('/help/devices/naming') %>" target="_blank" rel="noopener"><%= t('deviceForm.namingHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></div>
 						<div class="input-group mb-3">
 							<div class="input-group-prepend">
 								<span class="input-group-text" id="basic-addon2"><strong><%= t('deviceForm.description') %></strong></span>
@@ -45,7 +45,7 @@
 						<div class="col-sm">
 							<div class="form-group" id="simpleTypes">
 								<h5 class="modal-title"><%= t('deviceForm.deviceType') %></h5>
-								<p class="form-text mt-0 mb-1"><a href="/help/devices/types" target="_blank" rel="noopener"><%= t('deviceForm.typesHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></p>
+								<p class="form-text mt-0 mb-1"><a href="<%= href('/help/devices/types') %>" target="_blank" rel="noopener"><%= t('deviceForm.typesHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></p>
 								<div id="displayCategories-feedback" class="text-danger small mb-1" hidden></div>
 								<div class="form-check">
 									<input title="<%= t('deviceForm.types.ACTIVITY_TRIGGER') %>" type="checkbox" class="form-check-input" id="ACTIVITY_TRIGGER" name="appType" aria-describedby="displayCategories-feedback" value="ACTIVITY_TRIGGER" onclick='checkType(this)'>
@@ -368,7 +368,7 @@
 										<label class="form-check-label" for="ReportState">
 											<span data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.reportStateTip') %>"><%= t('deviceForm.reportState') %> <%- icon('question', 'ic-sm') %></span>
 										</label>
-										<small id="reportStateInfo" class="form-text text-muted"><a href="/help/state/report-state" target="_blank" rel="noopener"><%= t('deviceForm.reportStateHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></small>
+										<small id="reportStateInfo" class="form-text text-muted"><a href="<%= href('/help/state/report-state') %>" target="_blank" rel="noopener"><%= t('deviceForm.reportStateHelp') %><span class="visually-hidden"> <%= t('nav.opensNewTab') %></span></a></small>
 									</div>
 								</fieldset>
 							</div>

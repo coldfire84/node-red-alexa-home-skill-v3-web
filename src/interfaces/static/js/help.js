@@ -140,18 +140,14 @@
   var fold = document.querySelector('[data-help-nav]');
   if (fold && window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches) fold.open = false;
 
-  // Results as you type, from the page language's index (the article's
-  // own language when the page was opened with ?lang=)
+  // Results as you type, from the page language's index
   var index = null;
   var loading = null;
   var searchForm = document.querySelector('[data-help-search][data-help-lang]');
   var pageLang = searchForm ? searchForm.getAttribute('data-help-lang') : '';
-  // A result's address, with the page's language when it was chosen with ?lang=
+  // A result's address in the page's language (site-text.js)
   function withLang(u) {
-    if (!pageLang) return u;
-    var i = u.indexOf('#');
-    var p = i < 0 ? u : u.slice(0, i);
-    return p + (p.indexOf('?') < 0 ? '?' : '&') + 'lang=' + encodeURIComponent(pageLang) + (i < 0 ? '' : u.slice(i));
+    return window.siteText && window.siteText.path ? window.siteText.path(u) : u;
   }
   function loadIndex() {
     if (index) return Promise.resolve(index);
@@ -203,7 +199,7 @@
         box.appendChild(none);
       } else if (results.length > 8) {
         var all = document.createElement('a');
-        all.href = '/help/search?q=' + encodeURIComponent(query) + (pageLang ? '&lang=' + encodeURIComponent(pageLang) : '');
+        all.href = withLang('/help/search?q=' + encodeURIComponent(query));
         all.className = 'help-search-all help-search-result';
         all.id = input.id + '-all';
         all.setAttribute('role', 'option');

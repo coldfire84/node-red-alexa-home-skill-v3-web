@@ -42,6 +42,10 @@
     "label": "Kieli",
     "choose": "Valitse kieli"
   },
+  "languageNotice": {
+    "link": "Lue tämä sivu suomeksi",
+    "close": "Sulje"
+  },
   "footer": {
     "legal": "Juridiset tiedot",
     "privacy": "Tietosuojakäytäntö",

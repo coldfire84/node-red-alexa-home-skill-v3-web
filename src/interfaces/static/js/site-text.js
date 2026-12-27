@@ -1,7 +1,9 @@
 /* The messages the page's scripts show (device form, confirmations), in the
    page's language: read from the page (header.ejs, #site-text), with
    {{name}} values and plural forms chosen by Intl.PluralRules.
-   window.siteText.t(key, values, fallback). */
+   window.siteText.t(key, values, fallback); window.siteText.path(p): a page
+   of the site at its address in the page's language ("/help" on a German
+   page is "/de/help"), from #site-text's data-base. */
 (function () {
   'use strict';
   var data = {};
@@ -34,5 +36,9 @@
       return values[name] !== undefined && values[name] !== null ? String(values[name]) : m;
     });
   }
-  window.siteText = { locale: locale, t: t };
+  var base = (el && el.getAttribute('data-base')) || '';
+  function path(p) {
+    return base && p.charAt(0) === '/' && p.charAt(1) !== '/' ? base + (p === '/' ? '/' : p) : p;
+  }
+  window.siteText = { locale: locale, t: t, path: path };
 })();

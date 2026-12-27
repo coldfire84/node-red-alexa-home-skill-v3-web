@@ -6,8 +6,8 @@
 
 <%= t('email.verify.need') %>
 
-<%= t('email.verify.followText', { url: 'https://' + fqdn + '/verify/' + token }) %>
+<%= t('email.verify.followText', { url: site + '/verify/' + token }) %>
 
 <%= t('email.verify.validity') %>
 
-<%= t('email.verify.tooLateText', { url: 'https://' + fqdn + '/verify-resend' }) %>
+<%= t('email.verify.tooLateText', { url: site + '/verify-resend' }) %>

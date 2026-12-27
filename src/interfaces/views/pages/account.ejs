@@ -27,7 +27,7 @@
         </div>
         <div class="account-actions">
           <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
-          <a href="/my-account" id="cancel" name="cancel" class="btn-pill btn-quiet"><%= t('account.cancel') %></a>
+          <a href="<%= href('/my-account') %>" id="cancel" name="cancel" class="btn-pill btn-quiet"><%= t('account.cancel') %></a>
         </div>
       </form>
     </section>
@@ -35,11 +35,11 @@
       <section class="account-card" aria-labelledby="acc-password-h">
         <h2 id="acc-password-h"><span class="ico"><%- icon('key') %></span><%= t('account.passwordHeading') %></h2>
         <p><%= t('account.passwordIntro') %></p>
-        <a href="/change-password" id="changepw" name="changepw" class="btn-pill btn-quiet"><%= t('account.changePassword') %><%- icon('arrow-right', 'ic-sm') %></a>
+        <a href="<%= href('/change-password') %>" id="changepw" name="changepw" class="btn-pill btn-quiet"><%= t('account.changePassword') %><%- icon('arrow-right', 'ic-sm') %></a>
       </section>
       <section class="account-card" aria-labelledby="acc-links-h">
         <h2 id="acc-links-h"><span class="ico"><%- icon('microphone') %></span><%= t('account.tokensHeading') %></h2>
-        <p><%= t('account.tokensIntro') %> <a href="/help/account/unlink-and-delete"><%= t('account.tokensHelp') %></a></p>
+        <p><%= t('account.tokensIntro') %> <a href="<%= href('/help/account/unlink-and-delete') %>"><%= t('account.tokensHelp') %></a></p>
         <button class="btn-pill btn-quiet account-danger" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')"><%= t('account.deleteTokens') %></button>
       </section>
     </div>

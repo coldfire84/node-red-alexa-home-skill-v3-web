@@ -42,6 +42,10 @@
     "label": "Språk",
     "choose": "Välj ett språk"
   },
+  "languageNotice": {
+    "link": "Läs den här sidan på svenska",
+    "close": "Stäng"
+  },
   "footer": {
     "legal": "Juridiskt",
     "privacy": "Integritetspolicy",

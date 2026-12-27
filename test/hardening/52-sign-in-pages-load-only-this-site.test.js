@@ -10,11 +10,14 @@ const ALEXA_REDIRECT = 'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAA
 
 // The URLs of what the page loads: scripts, stylesheets, images, frames,
 // media and objects (src, href on link, srcset, data, poster), and CSS
-// url() and @import in style blocks and attributes. Either quote.
+// url() and @import in style blocks and attributes. Either quote. A page's
+// canonical address and its language versions (link rel canonical and
+// alternate) name pages, nothing is loaded from them.
 function loaded(html) {
   const out = [];
   const tags = /<(script|link|img|iframe|frame|source|video|audio|track|embed|object|image|use|input)\b([^>]*)>/gi;
   for (const [, tag, attrs] of html.matchAll(tags)) {
+    if (/^link$/i.test(tag) && /\srel="(canonical|alternate)"/i.test(attrs)) continue;
     for (const m of attrs.matchAll(/\s(src|href|xlink:href|data|poster|srcset)\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
       const name = m[1].toLowerCase();
       if (name === 'href' && !/^(link|use|image)$/i.test(tag)) continue;

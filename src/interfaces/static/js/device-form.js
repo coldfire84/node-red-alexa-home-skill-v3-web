@@ -219,7 +219,7 @@
         $('<p class="device-issues-help mb-0 mt-1">')
           .append(
             $('<a target="_blank" rel="noopener">')
-              .attr('href', '/help/devices/needs-review' + (fields.length === 1 ? '#' + fields[0] : ''))
+              .attr('href', (window.siteText && window.siteText.path ? window.siteText.path('/help/devices/needs-review') : '/help/devices/needs-review') + (fields.length === 1 ? '#' + fields[0] : ''))
               .text(help)
           )
           .appendTo(box);

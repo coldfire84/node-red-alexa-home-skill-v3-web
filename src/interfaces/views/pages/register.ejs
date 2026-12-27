@@ -8,7 +8,7 @@
         <%- include('../fragments/register'); -%>
       </form>
       <div class="auth-links" id="register-links">
-        <a href="/login"><%= t('register.signIn') %></a>
+        <a href="<%= href('/login') %>"><%= t('register.signIn') %></a>
         <a id="tosLink" href="#tosModal"><%= t('login.viewTerms') %></a>
         <a id="privacyLink" href="#privacyModal"><%= t('login.viewPrivacy') %></a>
       </div>
@@ -27,7 +27,7 @@
         <% if (locals.preview) { %><p class="preview-note"><%= t('preview.noEmail') %></p><% } %>
         <div id="register-done-status" role="status" aria-live="polite"></div>
         <div class="auth-actions">
-          <a class="btn-pill btn-ink" href="/login"><%= t('registerDone.signIn') %></a>
+          <a class="btn-pill btn-ink" href="<%= href('/login') %>"><%= t('registerDone.signIn') %></a>
           <button class="btn-pill btn-quiet" id="register-resend" type="button"><%= t('registerDone.resend') %></button>
         </div>
       </section>

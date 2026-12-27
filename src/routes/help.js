@@ -16,6 +16,7 @@ const Devices = require('../models/devices');
 const { problems } = require('../services/device-rules');
 const { pageLanguage } = require('../services/request-language');
 const { LANGUAGES, supported } = require('../services/i18n');
+const siteAddress = require('../services/site-address');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 
@@ -121,6 +122,12 @@ function exampleDevice(devices, article, english) {
   return choices.find((d) => need.every((c) => (d.capabilities || []).includes(c)));
 }
 
+// The article with its links to the site's pages in the page's language
+function localLinks(article, href) {
+  const html = article.html.replace(/href="(\/[^"]*)"/g, (m, url) => 'href="' + href(url) + '"');
+  return Object.assign({}, article, { html });
+}
+
 // The article's HTML with personal text filled in, split around its flows
 function parts(article, user, device, flows) {
   // The topic in the article's first flow that has one
@@ -165,6 +172,8 @@ function render(req, res, view, data) {
         help: true,
         helpSections: help.sections(res.locals.locale),
         languageCount: LANGUAGES.length,
+        // The search box looks in this language's index
+        helpLang: res.locals.helpLang || res.locals.locale,
       },
       data,
       { title: (data.title ? data.title + ' | ' : '') + req.t('help.title') + ' | ' + brand }
@@ -261,6 +270,18 @@ router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
   const found = help.article(res.locals.locale, req.params.section, req.params.slug);
   if (!found) return next();
   const { article, english, fallback } = found;
+  // For search engines: an article shown in English on another language's
+  // page points to the English one; a written one lists the languages it is
+  // written in
+  if (res.locals.seo) {
+    if (fallback) res.locals.seo.canonical = siteAddress.absolute('en', english.url);
+    else {
+      res.locals.seo.languages = LANGUAGES.map((l) => l.code).filter((code) => {
+        const version = help.article(code, req.params.section, req.params.slug);
+        return version && !version.fallback;
+      });
+    }
+  }
   const devices = await ownDevices(req);
   const device = exampleDevice(devices, article, english);
   const flows = {};
@@ -280,7 +301,7 @@ router.get('/:section/:slug', defaultLimiter, async (req, res, next) => {
     // A translation made from an older English text
     outdated: article.lang !== english.lang && (article.source || 0) < (english.revision || 1),
     section,
-    parts: parts(article, req.user, device, flows),
+    parts: parts(localLinks(article, req.href), req.user, device, flows),
     previous: section.articles[index - 1],
     next: section.articles[index + 1],
     related,

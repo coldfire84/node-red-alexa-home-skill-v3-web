@@ -17,7 +17,7 @@ module.exports = async (t, { app, fixtures }) => {
   };
 
   await t.test('public pages, signed out: private and checked on each visit', async () => {
-    for (const url of ['/', '/about', '/privacy', '/privacy/', '/privacy?lang=en', '/tos']) {
+    for (const url of ['/', '/about', '/privacy', '/privacy/', '/tos', '/fi/', '/fi/about', '/fi/privacy']) {
       const res = await request(app).get(url).set('Accept-Language', 'fi');
       assert.equal(res.status, 200, url);
       assert.equal(res.headers['cache-control'], 'private, no-cache', url);

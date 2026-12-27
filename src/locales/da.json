@@ -42,6 +42,10 @@
     "label": "Sprog",
     "choose": "Vælg et sprog"
   },
+  "languageNotice": {
+    "link": "Læs denne side på dansk",
+    "close": "Luk"
+  },
   "footer": {
     "legal": "Juridisk",
     "privacy": "Privatlivspolitik",

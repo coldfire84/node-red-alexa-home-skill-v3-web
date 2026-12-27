@@ -14,11 +14,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const search = require(path.join(SRC, 'interfaces', 'static', 'js', 'help-search.js'));
   const store = help.load();
   const english = store.byLang.en;
-  const html = async (agent, url, lang) => {
-    const req = agent.get(url).set('Accept', 'text/html');
-    if (lang) req.set('Cookie', 'lang=' + lang);
-    return req;
-  };
+    const address = require(path.join(SRC, 'services', 'site-address'));
+  // A page at its address in a language (site-address.js)
+  const html = async (agent, url, lang) => agent.get(lang ? address.localPath(lang, url) : url).set('Accept', 'text/html');
 
   await t.test('the help home, every section and every article render', async () => {
     const home = await html(request(app), '/help');
@@ -127,7 +125,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     delete store.byLang.ja['recipes/lights'];
     store.indexes.clear();
     try {
-      const index = await request(app).get('/help/search-index.json').set('Cookie', 'lang=ja');
+      const index = await request(app).get('/help/search-index.json?lang=ja');
       assert.equal(index.status, 200);
       assert.ok(index.body.some((e) => e.u === '/help/start/first-device' && e.l === 'ja'), 'Japanese article');
       assert.ok(index.body.some((e) => e.u === '/help/recipes/lights' && e.l === 'en'), 'English for an untranslated article');

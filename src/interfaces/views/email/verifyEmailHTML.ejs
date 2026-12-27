@@ -19,10 +19,10 @@
 <p style="margin:0 0 16px;"><%= t('email.verify.thanks', { brand: brand }) %></p>
 <p style="margin:0 0 16px;"><%= t('email.verify.username', { username: username }) %></p>
 <p style="margin:0 0 16px;"><%= t('email.verify.need') %></p>
-<p style="margin:24px 0;"><a href="https://<%= fqdn %>/verify/<%= token %>" rel="nofollow" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#18181b;color:#ffffff;font-weight:600;text-decoration:none;"><%= t('email.verify.button') %></a></p>
+<p style="margin:24px 0;"><a href="<%= site %>/verify/<%= token %>" rel="nofollow" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#18181b;color:#ffffff;font-weight:600;text-decoration:none;"><%= t('email.verify.button') %></a></p>
 <p style="margin:0 0 16px;"><%= t('email.verify.validity') %></p>
-<p style="margin:0 0 12px;font-size:14px;color:#71717a;overflow-wrap:anywhere;"><%- tHtml('email.verify.follow', { url: 'https://' + fqdn + '/verify/' + token }) %></p>
-<p style="margin:0 0 12px;font-size:14px;color:#71717a;overflow-wrap:anywhere;"><%- tHtml('email.verify.tooLate', { url: 'https://' + fqdn + '/verify-resend' }) %></p>
+<p style="margin:0 0 12px;font-size:14px;color:#71717a;overflow-wrap:anywhere;"><%- tHtml('email.verify.follow', { url: site + '/verify/' + token }) %></p>
+<p style="margin:0 0 12px;font-size:14px;color:#71717a;overflow-wrap:anywhere;"><%- tHtml('email.verify.tooLate', { url: site + '/verify-resend' }) %></p>
 </td></tr>
 </table>
 </td></tr>

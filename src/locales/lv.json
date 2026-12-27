@@ -42,6 +42,10 @@
     "label": "Valoda",
     "choose": "Izvēlieties valodu"
   },
+  "languageNotice": {
+    "link": "Lasīt šo lapu latviešu valodā",
+    "close": "Aizvērt"
+  },
   "footer": {
     "legal": "Juridiskā informācija",
     "privacy": "Privātuma politika",

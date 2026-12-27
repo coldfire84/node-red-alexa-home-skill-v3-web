@@ -42,6 +42,10 @@
     "label": "Språk",
     "choose": "Velg et språk"
   },
+  "languageNotice": {
+    "link": "Les denne siden på norsk",
+    "close": "Lukk"
+  },
   "footer": {
     "legal": "Juridisk",
     "privacy": "Personvernerklæring",

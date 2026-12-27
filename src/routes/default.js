@@ -118,7 +118,7 @@ router.get('/', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // The old in-site documentation address: the help
 router.get('/docs', defaultLimiter, async (req, res) => {
-  res.redirect(301, '/help');
+  res.redirect(301, req.href('/help'));
 });
 ///////////////////////////////////////////////////////////////////////////
 // About
@@ -259,7 +259,7 @@ router.get('/logout', defaultLimiter, function (req, res) {
     // "Use a different account" on the linking page signs out and comes
     // back to the same linking request
     var next = req.query.next;
-    res.redirect(isLocalPath(next, '/auth/start') ? next : '/');
+    res.redirect(isLocalPath(next, '/auth/start') ? next : req.href('/'));
   });
   // req.logout();
   // if (req.query.next) {
@@ -277,11 +277,13 @@ router.get('/logout', defaultLimiter, function (req, res) {
 router.post(
   '/login',
   defaultLimiter,
-  passport.authenticate('local', {
-    failureRedirect: '/login',
-    failureFlash: true,
-    session: true,
-  }),
+  // Back to the sign-in page in the language it was in
+  (req, res, next) =>
+    passport.authenticate('local', {
+      failureRedirect: req.href('/login'),
+      failureFlash: true,
+      session: true,
+    })(req, res, next),
   async function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
@@ -290,7 +292,7 @@ router.post(
       res.redirect(req.query.next);
     } else {
       if (req.user.username != mqtt_user) {
-        res.redirect('/devices');
+        res.redirect(req.href('/devices'));
       } else {
         res.redirect('/admin/users');
       }
@@ -1591,7 +1593,7 @@ function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
   } else if (req.method === 'GET' || req.method === 'HEAD') {
-    res.redirect('/login');
+    res.redirect(req.href('/login'));
   } else {
     // A form sent after the session ended (the pages send these with
     // scripts): a short answer the page can show, not the sign-in page

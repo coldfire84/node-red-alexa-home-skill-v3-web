@@ -157,6 +157,9 @@ const STATES = [
   },
   { name: 'admin-resend', url: '/admin/resend', as: 'admin' },
   { name: 'not-found', url: '/a11y-no-such-page' },
+  // A page in English (UK) opened by a browser in another language: the
+  // link to that language's page, in that language
+  { name: 'language-notice', url: '/help/start', notice: true },
   { name: 'server-error', url: '/about', error: true },
 ];
 
@@ -249,7 +252,7 @@ async function launch() {
 }
 
 let ipCount = 1;
-async function openTab(cdp, { width, theme, lang, cookies, error }) {
+async function openTab(cdp, { width, theme, lang, cookies, error, notice }) {
   const { browserContextId } = await cdp.send('Target.createBrowserContext', {
     disposeOnDetach: true,
   });
@@ -291,8 +294,10 @@ async function openTab(cdp, { width, theme, lang, cookies, error }) {
       JSON.stringify(theme) +
       '); } catch (e) {}',
   });
+  // The language notice shows only when no language has been chosen: the
+  // browser's language alone, on a page in English (UK)
   await s('Network.setCookies', {
-    cookies: [{ name: 'lang', value: lang, url: BASE }, ...(cookies || [])],
+    cookies: [...(notice ? [] : [{ name: 'lang', value: lang, url: BASE }]), ...(cookies || [])],
   });
   const tab = {
     s,
@@ -365,6 +370,7 @@ async function check(cdp, sessions, state, variant) {
     ...variant,
     cookies: state.as ? sessions[state.as] : null,
     error: state.error,
+    notice: state.notice,
   });
   try {
     await tab.goto(state.url);

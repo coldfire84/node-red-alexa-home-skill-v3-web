@@ -122,7 +122,7 @@ module.exports = function fixtures(SRC) {
     const text = i18n.translator('en');
     return ejs.render(
       source,
-      Object.assign({ t: text.t, tHtml: text.tHtml, locale: 'en' }, iconHelper(), locals),
+      Object.assign({ t: text.t, tHtml: text.tHtml, locale: 'en', href: (url) => url }, iconHelper(), locals),
       { filename: file }
     );
   }
