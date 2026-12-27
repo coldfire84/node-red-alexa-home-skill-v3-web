@@ -83,7 +83,20 @@ mqttClient.on('connect', function () {
 const parseInbound = require('../services/mqtt-inbound').parse;
 mqttClient.on('message', function (topic, message, packet) {
   const inbound = parseInbound(topic, message, packet);
-  if (!inbound || inbound.kind === 'presence') return;
+  if (!inbound) {
+    // A state message that is not a JSON object (not JSON, or JSON null):
+    // dropped by parseInbound with a debug line, counted here as invalid.
+    // Empty ones (clearing a retained message) are not counted.
+    if (
+      typeof topic === 'string' &&
+      topic.startsWith('state/') &&
+      message &&
+      message.length > 0
+    )
+      stateMessages.record('invalid');
+    return;
+  }
+  if (inbound.kind === 'presence') return;
   const username = inbound.user;
   const endpointId = inbound.endpointId;
   var payload = inbound.payload;
@@ -163,9 +176,10 @@ mqttClient.on('message', function (topic, message, packet) {
         ', message: ' +
         message
     );
-    // Split topic/ get username and endpointId
-    var messageJSON = JSON.parse(message);
-    var payload = messageJSON.payload;
+    // The message as parseInbound read it (a JSON object); its payload is
+    // checked by updateDeviceState (invalid unless payload.state is an
+    // object)
+    payload = inbound.payload.payload;
     // A device the account does not have, seen in the last few minutes:
     // counted without looking it up again
     if (stateMessages.knownMissing(username, endpointId)) {

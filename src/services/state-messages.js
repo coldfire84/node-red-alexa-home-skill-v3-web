@@ -150,6 +150,10 @@ function createStateMessages(options) {
       for (const k of missing.keys())
         if (k.startsWith(prefix)) missing.delete(k);
     },
+    /** This hour's counts so far (for tests). */
+    hourCounts() {
+      return Object.assign({}, hour);
+    },
     /** Unknown-device messages today for the account (for tests). */
     unknownToday(username) {
       rollDay(now());

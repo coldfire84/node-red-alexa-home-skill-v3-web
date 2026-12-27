@@ -99,6 +99,30 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
     assert.equal(stateMessages.knownMissing(user.username, gone.endpointId), false);
   });
 
+  await t.test('over MQTT: state that is not JSON, or a JSON null, is counted as invalid and handled', async () => {
+    const { stateMessages } = require(path.join(SRC, 'loaders', 'mqtt'));
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const topic = 'state/' + user.username + '/' + device.endpointId;
+    const before = stateMessages.hourCounts().invalid;
+    for (const body of ['not json', 'null', '[1]', '"ON"'])
+      assert.doesNotThrow(() => broker.emit('message', topic, Buffer.from(body)), body);
+    // Empty: clearing a retained message, not counted
+    broker.emit('message', topic, Buffer.from(''));
+    assert.equal(stateMessages.hourCounts().invalid, before + 4);
+    // A JSON object without a payload, or with a null one: invalid, with
+    // an alert for that device
+    const alertTopic = 'message/' + user.username + '/' + device.endpointId;
+    const sent = () => broker.published.filter((p) => p.topic === alertTopic).length;
+    for (const body of ['{}', '{"payload":null}']) {
+      const alerts = sent();
+      broker.emit('message', topic, Buffer.from(body));
+      for (let i = 0; i < 50 && sent() === alerts; i++) await tick();
+      assert.equal(sent(), alerts + 1, body);
+    }
+    assert.equal(stateMessages.hourCounts().invalid, before + 6);
+  });
+
   await t.test('the caches are bounded', async () => {
     const { messages, alerts } = tracker({ maxNegative: 2, maxAccounts: 2 });
     for (const user of ['a', 'b', 'c']) messages.record('unknownDevice', user, 1);
