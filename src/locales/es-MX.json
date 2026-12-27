@@ -31,13 +31,11 @@
     "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
   },
   "devices": {
-    "colManage": "Administrar",
     "add": "Agregar dispositivo",
     "state": {
       "brightness": "brillo al {{value}}%",
       "percentage": "{{value}}%"
     },
-    "roomsNote": "Las habitaciones salen de la configuración de habitación de cada dispositivo, que también usa Google Home.",
     "filters": {
       "plugs": "Contactos y apagadores"
     },

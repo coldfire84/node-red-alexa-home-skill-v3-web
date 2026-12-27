@@ -364,14 +364,26 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await fixtures.createDevice(user, { friendlyName: 'Kettle', displayCategories: ['SMARTPLUG'], attributes: { roomHint: 'Kitchen' }, capabilities: ['PowerController', 'BrightnessController', 'ColorController', 'ColorTemperatureController'] });
     const agent = await fixtures.login(app, user);
     const page = (await html(agent, '/devices')).text;
-    // A segmented Cards / List control, Cards pressed until the browser says otherwise
-    assert.match(page, /<div class="seg" role="group" aria-label="View" data-device-views>/);
-    assert.match(page, /<button type="button" data-view="cards" aria-pressed="true">/);
-    assert.match(page, /<button type="button" data-view="list" aria-pressed="false">/);
+    // A segmented Cards / List control of icons with names, Cards pressed
+    // until the browser says otherwise
+    assert.match(page, /<div class="seg seg-icons" role="group" aria-label="View" data-device-views>/);
+    assert.match(page, /<button type="button" data-view="cards" aria-pressed="true" title="Cards">.*?<span class="vh">Cards<\/span><\/button>/);
+    assert.match(page, /<button type="button" data-view="list" aria-pressed="false" title="List">.*?<span class="vh">List<\/span><\/button>/);
+    // Type: one labelled select with a count for each type there is
+    assert.match(page, /<label class="sort-pill type-pill" for="dev-type"><span>Type<\/span>/);
+    const select = (id) => [...page.split('<select id="' + id + '"')[1].split('</select>')[0].matchAll(/<option value="([a-z]+)">([^<]*)<\/option>/g)].map((m) => m[1] + ':' + m[2]);
+    assert.deepEqual(select('dev-type'), ['all:All (2)', 'lights:Lights (1)', 'plugs:Plugs and switches (1)']);
     // Sort: a labelled select, Room first
     assert.match(page, /<label class="sort-pill" for="dev-sort">/);
-    const options = [...page.matchAll(/<option value="([a-z]+)">/g)].map((m) => m[1]);
-    assert.deepEqual(options, ['room', 'name', 'type', 'newest']);
+    assert.deepEqual(select('dev-sort').map((o) => o.split(':')[0]), ['room', 'name', 'type', 'newest']);
+    // While filtered: how many are shown, and one way to clear the filters
+    assert.match(page, /<p class="dev-count" data-device-count data-of="\{\{shown\}\} of 2 devices" hidden><span data-device-count-text><\/span> <button type="button" class="link-btn" data-device-clear>Clear filters<\/button><\/p>/);
+    assert.doesNotMatch(page, /data-f=|class="filters"/);
+    // One menu a device (Edit, Delete); no pair of buttons on each row
+    assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
+    assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
+    // The rooms note and the donation line are gone from this page
+    assert.doesNotMatch(page, /paypal|Rooms come from/i);
     // Each device carries its name, room, type and when it was added
     const rows = [...page.matchAll(/<li data-k="[a-z]+" data-name="[^"]*" data-sort-name="([^"]*)" data-room="([^"]*)" data-type="([^"]*)" data-created="(\d+)">/g)];
     assert.equal(rows.length, 2);
@@ -388,11 +400,28 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const js = fs.readFileSync(path.join(STATIC, 'js', 'site.js'), 'utf8');
     assert.match(js, /'site-devices-sort'/);
     assert.match(js, /client\.sortedBy/);
+    // The type is kept in the address
+    assert.match(js, /params\.set\('type', kind\)/);
+    assert.equal((await html(agent, '/devices?type=lights')).status, 200);
     // Every language names the controls
     for (const { code } of i18n.LANGUAGES) {
       const res = await html(agent, '/devices', code);
       assert.equal(res.status, 200, code);
     }
+  });
+
+  await t.test('support: a footer link to About, a note on My Account', async () => {
+    const about = (await html(request(app), '/about')).text;
+    assert.match(about, /<h2 id="support">Support the service<\/h2>/);
+    assert.match(about, /<li><a href="\/about#support">Support the service<\/a><\/li>/);
+    const de = (await html(request(app), '/help', 'de')).text;
+    assert.match(de, /<li><a href="\/de\/about#support">[^<]+<\/a><\/li>/);
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const account = (await html(agent, '/my-account')).text;
+    assert.match(account, /<section class="account-card account-support" aria-labelledby="acc-support-h">/);
+    assert.match(account, /href="https:\/\/www\.paypal\.com\/cgi-bin\/webscr\?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"/);
+    assert.match(account, /href="https:\/\/github\.com\/sponsors\/coldfire84"/);
   });
 
   await t.test('the site icon: new file names, every one served', async () => {

@@ -36,21 +36,38 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-device-edit],[data-device-delete],[data-device-add]');
     if (!el) return;
+    // An item in a device's menu hands the focus back to the menu's button
+    var menu = el.closest('.dropdown');
+    var opener = menu && el.closest('.dropdown-menu') ? menu.querySelector('[data-device-menu]') : el;
     if (el.hasAttribute('data-device-edit') && typeof window.edit === 'function') {
-      window.deviceModalOpener = el;
+      window.deviceModalOpener = opener;
       window.edit(el.getAttribute('data-device-edit'));
     } else if (el.hasAttribute('data-device-delete') && typeof window.deleteDevice === 'function') {
       window.deleteDevice(el.getAttribute('data-device-delete'));
+      if (opener && document.contains(opener)) opener.focus();
     } else if (el.hasAttribute('data-device-add') && typeof window.addDevice === 'function') {
       window.deviceModalOpener = el;
       window.addDevice();
     }
   });
 
-  // My devices: filter by kind and find by name
-  var filterButtons = document.querySelectorAll('.filters [data-f]');
+  // A device's menu: its row sits above the rows after it while open
+  document.addEventListener('show.bs.dropdown', function (e) {
+    var li = e.target.closest && e.target.closest('.grid-dev > li');
+    if (li) li.classList.add('menu-open');
+  });
+  document.addEventListener('hidden.bs.dropdown', function (e) {
+    var li = e.target.closest && e.target.closest('.grid-dev > li');
+    if (li) li.classList.remove('menu-open');
+  });
+
+  // My devices: filter by type and find by name. The type is kept in the
+  // address (?type=lights) so it survives a reload and the back button
+  var typer = document.querySelector('[data-device-type]');
   var finder = document.querySelector('[data-device-search]');
   var tiles = document.querySelectorAll('.grid-dev > li[data-k]');
+  var counter = document.querySelector('[data-device-count]');
+  var clearer = document.querySelector('[data-device-clear]');
   var kind = 'all';
   var showDevices = function (quiet) {
     var q = finder ? finder.querySelector('input').value.trim().toLowerCase() : '';
@@ -60,9 +77,16 @@
       li.hidden = !show;
       if (show) shown += 1;
     });
-    document.querySelectorAll('.room').forEach(function (room) { room.hidden = !room.querySelector('li:not([hidden])'); });
+    document.querySelectorAll('.room').forEach(function (room) { room.hidden = !room.querySelector('li[data-k]:not([hidden])'); });
     var none = document.querySelector('[data-device-none]');
     if (none) none.hidden = shown > 0;
+    var filtered = kind !== 'all' || q !== '';
+    if (typer) typer.closest('.type-pill').classList.toggle('is-filtered', kind !== 'all');
+    if (counter) counter.hidden = !filtered;
+    if (counter && filtered) {
+      var nf = window.Intl ? new Intl.NumberFormat(document.documentElement.lang || undefined) : null;
+      counter.querySelector('[data-device-count-text]').textContent = counter.getAttribute('data-of').replace('{{shown}}', nf ? nf.format(shown) : String(shown));
+    }
     // How many are shown, said once typing or choosing pauses (WCAG 4.1.3)
     clearTimeout(countTimer);
     if (quiet === true) return;
@@ -77,7 +101,7 @@
     var savedName = sessionStorage.getItem('device-saved');
     if (savedName !== null) {
       sessionStorage.removeItem('device-saved');
-      var editButton = [].slice.call(document.querySelectorAll('.device-manage [data-device-edit], [data-device-edit]')).filter(function (b) {
+      var editButton = [].slice.call(document.querySelectorAll('.dev-open[data-device-edit]')).filter(function (b) {
         return (b.getAttribute('aria-label') || '').indexOf(savedName) >= 0;
       })[0];
       if (editButton) editButton.focus({ preventScroll: false });
@@ -86,16 +110,32 @@
       }, 400);
     }
   } catch (e) {}
-  filterButtons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      kind = b.getAttribute('data-f');
-      filterButtons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      showDevices();
-    });
-  });
+  var setType = function (value) {
+    kind = typer && /^[a-z]+$/.test(value) && typer.querySelector('option[value="' + value + '"]') ? value : 'all';
+    if (typer) typer.value = kind;
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (kind === 'all') params.delete('type'); else params.set('type', kind);
+      var query = params.toString();
+      window.history.replaceState(window.history.state, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+    } catch (e) {}
+  };
+  if (typer) {
+    try { setType(new URLSearchParams(window.location.search).get('type') || 'all'); } catch (e) {}
+    if (kind !== 'all') showDevices(true);
+    typer.addEventListener('change', function () { setType(typer.value); showDevices(); });
+  }
   if (finder) {
     finder.addEventListener('submit', function (e) { e.preventDefault(); });
     finder.querySelector('input').addEventListener('input', showDevices);
+  }
+  if (clearer) {
+    clearer.addEventListener('click', function () {
+      if (finder) finder.querySelector('input').value = '';
+      setType('all');
+      showDevices();
+      if (finder) finder.querySelector('input').focus();
+    });
   }
 
   // My devices: cards or a list, and the order. Both are kept in this

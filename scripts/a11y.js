@@ -119,6 +119,18 @@ const STATES = [
     run: "document.querySelector('[data-view=list]').click(); const s = document.querySelector('[data-device-sort]'); s.value = 'name'; s.dispatchEvent(new Event('change')); await wait(300);",
   },
   {
+    name: 'my-devices-filtered',
+    url: '/devices?type=lights',
+    as: 'user',
+    run: "const q = document.querySelector('#fq'); q.value = 'living'; q.dispatchEvent(new Event('input')); await wait(300);",
+  },
+  {
+    name: 'my-devices-menu',
+    url: '/devices',
+    as: 'user',
+    run: "document.querySelector('[data-view=list]').click(); document.querySelector('[data-device-menu]').click(); await wait(300);",
+  },
+  {
     name: 'device-form',
     url: '/devices',
     as: 'user',

@@ -1,6 +1,5 @@
 <%- include('../fragments/header'); -%>
 <%
-  var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
   var KINDS = {
     LIGHT: ['lights', 'lightbulb'], SMARTPLUG: ['plugs', 'plug'], SWITCH: ['plugs', 'power'],
     THERMOSTAT: ['climate', 'thermometer-simple'], FAN: ['climate', 'fan'], TEMPERATURE_SENSOR: ['sensors', 'thermometer'],
@@ -73,26 +72,29 @@
   </section>
 
   <% if (devices.length) { %>
+  <%# One toolbar: find, filter by type, sort and choose the view. The
+      filter and sort are native selects. While anything is filtered, a
+      line under it says how many devices are shown and clears the filters -%>
   <div class="toolbar">
     <form class="search" role="search" data-device-search><label class="vh" for="fq"><%= t('devices.find') %></label><%- icon('magnifying-glass', 'ic-sm') %><input id="fq" type="search" placeholder="<%= t('devices.find') %>" autocomplete="off"></form>
     <% if (Object.keys(counts).length > 1) { %>
-    <div class="filters" role="group" aria-label="<%= t('devices.filters.label') %>">
-      <button type="button" data-f="all" aria-pressed="true"><%= t('devices.filters.all') %> <span class="c"><%= formatNumber(devices.length) %></span></button>
-      <% ['lights', 'plugs', 'climate', 'blinds', 'security', 'media', 'sensors', 'other'].forEach(function (k) { if (!counts[k]) return; %><button type="button" data-f="<%= k %>" aria-pressed="false"><%= t('devices.filters.' + k) %> <span class="c"><%= formatNumber(counts[k]) %></span></button><% }) %>
-    </div>
+    <label class="sort-pill type-pill" for="dev-type"><span><%= t('devices.list.type') %></span>
+      <select id="dev-type" data-device-type>
+        <option value="all"><%= t('devices.filters.all') %> (<%= formatNumber(devices.length) %>)</option>
+        <% ['lights', 'plugs', 'climate', 'blinds', 'security', 'media', 'sensors', 'other'].forEach(function (k) { if (!counts[k]) return; %><option value="<%= k %>"><%= t('devices.filters.' + k) %> (<%= formatNumber(counts[k]) %>)</option><% }) %>
+      </select><%- icon('caret-down', 'ic-sm') %></label>
     <% } %>
-    <div class="view-tools">
-      <label class="sort-pill" for="dev-sort"><span><%= t('devices.sort.label') %></span>
-        <select id="dev-sort" data-device-sort>
-          <% ['room', 'name', 'type', 'newest'].forEach(function (s) { %><option value="<%= s %>"><%= t('devices.sort.' + s) %></option><% }) %>
-        </select><%- icon('caret-down', 'ic-sm') %></label>
-      <div class="seg" role="group" aria-label="<%= t('devices.view.label') %>" data-device-views>
-        <button type="button" data-view="cards" aria-pressed="true"><%- icon('squares-four', 'ic-sm') %><%= t('devices.view.cards') %></button>
-        <button type="button" data-view="list" aria-pressed="false"><%- icon('list-bullets', 'ic-sm') %><%= t('devices.view.list') %></button>
-      </div>
+    <label class="sort-pill" for="dev-sort"><span><%= t('devices.sort.label') %></span>
+      <select id="dev-sort" data-device-sort>
+        <% ['room', 'name', 'type', 'newest'].forEach(function (s) { %><option value="<%= s %>"><%= t('devices.sort.' + s) %></option><% }) %>
+      </select><%- icon('caret-down', 'ic-sm') %></label>
+    <div class="seg seg-icons" role="group" aria-label="<%= t('devices.view.label') %>" data-device-views>
+      <button type="button" data-view="cards" aria-pressed="true" title="<%= t('devices.view.cards') %>"><%- icon('squares-four', 'ic-sm') %><span class="vh"><%= t('devices.view.cards') %></span></button>
+      <button type="button" data-view="list" aria-pressed="false" title="<%= t('devices.view.list') %>"><%- icon('list-bullets', 'ic-sm') %><span class="vh"><%= t('devices.view.list') %></span></button>
     </div>
   </div>
-  <div class="dev-list-head" aria-hidden="true"><span><%= t('devices.colName') %></span><span><%= t('devices.list.type') %></span><span class="lh-room"><%= t('devices.list.room') %></span><span><%= t('devices.colCapabilities') %></span><span><%= t('devices.list.state') %></span><span class="lh-manage"><%= t('devices.colManage') %></span></div>
+  <p class="dev-count" data-device-count data-of="<%= t('devices.countOf', { count: devices.length, shown: '{{shown}}' }) %>" hidden><span data-device-count-text></span> <button type="button" class="link-btn" data-device-clear><%= t('devices.clearFilters') %></button></p>
+  <div class="dev-list-head" aria-hidden="true"><span><%= t('devices.colName') %></span><span><%= t('devices.list.type') %></span><span class="lh-room"><%= t('devices.list.room') %></span><span><%= t('devices.colCapabilities') %></span><span><%= t('devices.list.state') %></span><span class="lh-manage"></span></div>
   <p class="dev-none" data-device-none hidden><%= t('devices.noMatch') %></p>
   <% rooms.forEach(function (room, ri) { %>
   <section class="room" aria-labelledby="room-<%= ri %>">
@@ -111,7 +113,7 @@
           <% if (st.none) { %><span class="dev-state none"><%= st.none %></span><% } else { %><span class="dev-state num"><%= st.main %><% if (st.more) { %> <small><%= st.more %></small><% } %></span><% } %>
           <span class="dev-foot">
             <span class="dev-caps"><% device.capabilities.forEach(function (cap, ci) { %><span class="chip<%= ci >= 2 ? ' cap-extra' : '' %>"><%= t('deviceForm.caps.' + cap + '.label', { defaultValue: cap }) %></span><% }) %><% if (device.capabilities.length > 2) { %><span class="chip cap-more" aria-hidden="true">+<%= formatNumber(device.capabilities.length - 2) %></span><% } %></span>
-            <span class="dev-actions device-manage"><button type="button" class="btn-pill btn-quiet" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%- icon('pencil-simple', 'ic-sm') %><span class="act-lbl"><%= t('devices.edit') %></span></button><button type="button" class="btn-pill btn-quiet btn-danger-quiet" data-device-delete="<%= device._id %>" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%- icon('trash', 'ic-sm') %><span class="act-lbl"><%= t('devices.delete') %></span></button></span>
+            <span class="dev-actions device-manage dropdown"><button type="button" class="row-menu" data-device-menu data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="<%= t('devices.actionsLabel', { name: device.friendlyName }) %>" title="<%= t('devices.actionsLabel', { name: device.friendlyName }) %>"><%- icon('dots-three') %></button><ul class="dropdown-menu dropdown-menu-end row-menu-list"><li><button type="button" class="dropdown-item" data-device-edit="<%= device._id %>"><%- icon('pencil-simple') %><span><%= t('devices.edit') %></span></button></li><li><button type="button" class="dropdown-item item-danger" data-device-delete="<%= device._id %>"><%- icon('trash') %><span><%= t('devices.delete') %></span></button></li></ul></span>
           </span>
         </article>
       </li>
@@ -123,7 +125,6 @@
     <h2 id="room-all" class="vh"><%= t('devices.sort.all') %></h2>
     <ul class="grid-dev" role="list"></ul>
   </section>
-  <% if (named) { %><p class="app-note"><%= t('devices.roomsNote') %></p><% } %>
   <% } else { %>
   <div class="dev-empty">
     <span class="ico"><%- icon('lightbulb') %></span>
@@ -132,7 +133,6 @@
     <p><button type="button" class="btn-pill btn-ink" data-device-add><%- icon('plus') %><%= t('devices.add') %></button> <a class="btn-pill btn-quiet" href="<%= href('/help/start/first-device') %>"><%= t('devices.empty.help') %></a></p>
   </div>
   <% } %>
-  <p class="donate"><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
 </main>
 
 <%- include('../fragments/device-modal'); -%>

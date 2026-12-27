@@ -76,11 +76,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   assert.equal(page.status, 200);
   // The table row of a device, by its id
   const row = (device) => {
-    // One tile per device in the room lists
+    // One tile per device in the room lists (its menu has list items of
+    // its own, so a tile ends at its article)
     const rows = page.text
       .split('<li data-k=')
       .slice(1)
-      .map((r) => r.split('</li>')[0]);
+      .map((r) => r.split('</article>')[0]);
     return rows.find((r) => r.includes('data-device-edit="' + device._id + '"'));
   };
   const chipOf = (device) =>
@@ -130,7 +131,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   );
 
   await t.test(
-    'the tile shows no problem text, and its Edit and Delete buttons stay together',
+    'the tile shows no problem text, and Edit and Delete sit in one menu',
     async () => {
       for (const device of Object.values(flagged)) {
         const r = row(device);
@@ -142,11 +143,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         }
         assert.match(
           r,
-          /<span class="dev-actions device-manage"><button[^>]*><svg[^>]*><use[^>]*><\/use><\/svg><span class="act-lbl">Edit<\/span><\/button><button[^>]*><svg[^>]*><use[^>]*><\/use><\/svg><span class="act-lbl">Delete<\/span><\/button><\/span>/
+          /<span class="dev-actions device-manage dropdown"><button type="button" class="row-menu" data-device-menu data-bs-toggle="dropdown"[^>]*aria-expanded="false" aria-label="Actions for [^"]+"[^>]*>.*?<\/button><ul class="dropdown-menu dropdown-menu-end row-menu-list"><li><button type="button" class="dropdown-item" data-device-edit="[^"]+">.*?<span>Edit<\/span><\/button><\/li><li><button type="button" class="dropdown-item item-danger" data-device-delete="[^"]+">.*?<span>Delete<\/span><\/button><\/li><\/ul><\/span>/
         );
       }
-      assert.match(row(clean[0]), /aria-label="Edit Kitchen Light"/);
-      assert.match(row(clean[0]), /aria-label="Delete Kitchen Light"/);
+      // The whole tile opens the Edit form; its menu is named for the device
+      assert.match(row(clean[0]), /class="dev-open" data-device-edit="[^"]+" aria-label="Edit Kitchen Light"/);
+      assert.match(row(clean[0]), /aria-label="Actions for Kitchen Light"/);
     }
   );
 

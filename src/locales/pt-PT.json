@@ -124,9 +124,7 @@
     "support": "Pode ajudar a manter este serviço em funcionamento através do <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou do <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Dispositivos do utilizador: {{user}}",
     "colCapabilities": "Funcionalidades",
-    "colManage": "Gerir",
     "delete": "Eliminar",
-    "deleteLabel": "Eliminar {{name}}",
     "changesSent": "As alterações aos seus dispositivos são enviadas automaticamente para as suas contas Alexa e Google Home associadas, normalmente em poucos segundos. Associar ou voltar a associar a skill da Alexa também envia os seus dispositivos para a Alexa.",
     "state": {
       "heatingTo": "definido para {{value}}",
@@ -136,7 +134,6 @@
     "rooms_one": "{{count}} divisão",
     "rooms_many": "{{count}} de divisões",
     "rooms_other": "{{count}} divisões",
-    "roomsNote": "As divisões vêm da definição de divisão de cada dispositivo, que o Google Home também utiliza.",
     "noRoom": "Sem divisão",
     "find": "Procurar um dispositivo",
     "filters": {

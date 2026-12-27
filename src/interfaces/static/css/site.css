@@ -272,7 +272,7 @@ details.json summary::-webkit-details-marker{display:none}
 /* ---------- App: My devices ---------- */
 .app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:12px;flex-wrap:wrap}
 .app-head h1{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1}
-.app-head .sub{margin-top:8px;color:var(--ink-2);font-size:16px}
+.app-head .sub{margin-top:8px;color:var(--ink-2);font-size:16px;max-width:72ch}
 .app-head .actions{display:flex;gap:10px;align-items:center}
 .links{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .link-card{background:var(--sheet);border-radius:var(--r-card);padding:16px 18px;display:flex;align-items:center;gap:14px}
@@ -289,12 +289,6 @@ details.json summary::-webkit-details-marker{display:none}
 .toolbar .search{margin:0;flex:0 1 320px}
 .toolbar .search input{height:44px;font-size:15px;padding-left:42px;padding-right:16px;background:var(--sheet)}
 .toolbar .search .ic{left:15px;top:12px}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.filters button{appearance:none;height:40px;padding:0 14px;border-radius:var(--r-chip);border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.filters button:hover{border-color:var(--ink-3);color:var(--ink)}
-.filters [aria-pressed=true],.filters [aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-.filters .c{font-variant-numeric:tabular-nums;color:var(--ink-3)}
-.filters [aria-pressed=true] .c{color:inherit;opacity:.8}
 .room{margin-top:28px}
 .room h2{font:600 15px/1 var(--f-text);color:var(--ink-2);margin:0 0 12px 4px;display:flex;gap:8px;align-items:center}
 .room h2 small{font-weight:400;color:var(--ink-3)}
@@ -315,7 +309,6 @@ details.json summary::-webkit-details-marker{display:none}
 .dev-foot .who{margin-left:auto;font-size:13px;color:var(--ink-3)}
 .dev-flag{display:flex;gap:6px}
 .app-note{margin-top:28px;font-size:14px;color:var(--ink-3);max-width:80ch}
-.donate{margin-top:12px;font-size:14px;color:var(--ink-3)}
 
 /* Edit sheet */
 .scrim{position:fixed;inset:0;background:rgba(24,25,27,.28);z-index:40}
@@ -661,7 +654,6 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 .app-alert .ic{flex:none;margin-top:2px}
 .app-alert a{color:inherit}
 .dev-actions{display:flex;gap:6px;margin-left:auto}
-.dev-actions .btn-pill{min-height:32px;padding:0 12px;font-size:13px}
 .dev-open{position:absolute;inset:0;border-radius:var(--r-card);border:0;background:transparent;cursor:pointer;z-index:0}
 .dev>*:not(.dev-open){position:relative;z-index:1;pointer-events:none}
 .dev .dev-actions,.dev .dev-flag button,.dev a{pointer-events:auto}
@@ -810,7 +802,6 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .links{grid-template-columns:1fr;gap:8px}
   .link-card{padding:12px 14px}
   .toolbar .search{flex:1 1 100%}
-  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
   .grid-dev{grid-template-columns:1fr;gap:8px}
   .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:92svh;border-radius:24px 24px 0 0}
   .types{grid-template-columns:repeat(2,1fr)}
@@ -860,12 +851,9 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 /* My devices, as built */
 .grid-dev{list-style:none;margin:0;padding:0}
 body>main{min-width:0;width:100%;align-self:stretch}
-.toolbar .filters{min-width:0;max-width:100%}
-.filters button{white-space:nowrap;flex:none}
 .dev-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .dev-caps{display:flex;flex-wrap:wrap;gap:6px}
 .dev-none{margin-top:24px;color:var(--ink-2)}
-.donate{margin-top:16px;font-size:15px;color:var(--ink-2)}
 
 /* Policies, as built: the wording is unchanged, only the type is larger */
 .policy-text small{font-size:inherit}
@@ -1185,7 +1173,7 @@ p,li,figcaption{text-wrap:pretty}
 @media (forced-colors:active){
   :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
   .form-control,.form-select,.form-check-input,.search input,.btn,.btn-pill,.chip,.seg button,.seg a,.site-nav-icon{border:1px solid ButtonText}
-  .seg [aria-pressed=true],.seg [aria-selected=true],.filters [aria-pressed=true]{outline:2px solid Highlight}
+  .seg [aria-pressed=true],.seg [aria-selected=true],.type-pill.is-filtered{outline:2px solid Highlight}
   .sw span{border:1px solid ButtonText}
   .sw input:checked+span{background:Highlight}
   .sw span::after{background:ButtonText}
@@ -1302,6 +1290,10 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .account-actions{display:flex;flex-wrap:wrap;gap:10px}
 .account-danger{color:var(--danger);border-color:var(--line-2)}
 .account-danger:hover{color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
+.account-support{grid-column:1/-1;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:22px 32px;background:var(--well)}
+.account-support h2{margin:0;font-size:17px}
+.account-support h2 .ico{background:var(--sheet);color:var(--ink-2);width:36px;height:36px}
+.account-support p{margin:0;flex:1 1 320px;font-size:15px}
 .account-delete{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:transparent;border:1px solid var(--line-2)}
 .account-delete p{margin:0}
 .account-delete h2 .ico{color:var(--danger)}
@@ -1340,7 +1332,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 @media (min-width:601px) and (max-width:900px){.hero-photo picture{aspect-ratio:16/9}}
 
 /* My Devices: the view (cards or a list) and the order */
-.view-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .sort-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 36px 0 16px;border-radius:var(--r-chip);background:var(--well);color:var(--ink-2);font:500 14px/1 var(--f-text);margin:0;cursor:pointer}
 .sort-pill select{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--f-text);padding:0;height:100%;cursor:pointer;position:static}
 .sort-pill select::after{content:none}
@@ -1348,7 +1339,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .sort-pill:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .sort-pill .ic{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink-2)}
 .sort-pill select option{color:#1d1d1f;background:#fff}
-.view-tools .seg button{height:36px}
 .dev-meta{display:none;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
 .dev-type,.dev-room{display:none}
 .devices-page[data-sort=flat] .dev-meta,.devices-page[data-sort=flat] .dev-room{display:inline}
@@ -1357,8 +1347,8 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .dev-list-head{display:none}
 .room-flat{margin-top:28px}
 /* The list: one row a device, the columns lined up under the heading row */
-[data-devices-view=list] .devices-page{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 152px}
-[data-devices-view=list] .devices-page[data-sort=flat]{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 152px}
+[data-devices-view=list] .devices-page{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 44px}
+[data-devices-view=list] .devices-page[data-sort=flat]{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 44px}
 [data-devices-view=list] .dev-list-head{display:grid;grid-template-columns:var(--dev-cols);gap:0 16px;padding:22px 17px 0;font:600 12px/1.2 var(--f-text);letter-spacing:.02em;color:var(--ink-3)}
 [data-devices-view=list] .dev-list-head .lh-room{display:none}
 [data-devices-view=list] .devices-page[data-sort=flat] .dev-list-head .lh-room{display:block}
@@ -1379,7 +1369,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 [data-devices-view=list] .dev-meta,[data-devices-view=list] .dev-foot{display:contents}
 [data-devices-view=list] .dev-meta>*,[data-devices-view=list] .dev-foot>*{position:relative;z-index:1;pointer-events:none}
 [data-devices-view=list] .dev .dev-actions{pointer-events:auto}
-.dev-actions .ic{display:none}
 [data-devices-view=list] .dev-type{display:block;grid-area:type;font-size:14px;color:var(--ink-2)}
 [data-devices-view=list] .dev-room{display:none}
 [data-devices-view=list] .devices-page[data-sort=flat] .dev-room{display:block;grid-area:room;font-size:14px;color:var(--ink-2)}
@@ -1393,18 +1382,48 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 [data-devices-view=list] .dev-actions{grid-area:act;justify-content:flex-end;margin-left:0}
 [data-devices-view=list] .dev-flag{grid-column:1/-1;grid-row:2;padding-left:48px}
 @media (max-width:900px){
-  .view-tools{margin-left:0;width:100%;justify-content:space-between}
   [data-devices-view=list] .dev-list-head{display:none}
   [data-devices-view=list] .devices-page .dev,[data-devices-view=list] .devices-page[data-sort=flat] .dev{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name act" "type act" "flag act";gap:2px 12px;padding:10px 12px 10px 14px}
   [data-devices-view=list] .dev-meta{display:block;grid-area:type;padding-left:48px;line-height:1.4}
-  [data-devices-view=list] .dev-actions .ic{display:inline-block}
-  [data-devices-view=list] .dev-actions .act-lbl{display:none}
-  [data-devices-view=list] .dev-actions .btn-pill{width:40px;min-height:40px;padding:0;justify-content:center}
   [data-devices-view=list] .dev-type,[data-devices-view=list] .devices-page[data-sort=flat] .dev-room{display:inline;font-size:13px;color:var(--ink-3)}
   [data-devices-view=list] .devices-page[data-sort=flat] .dev-room::before{content:"\00b7";padding:0 6px}
   [data-devices-view=list] .dev-caps,[data-devices-view=list] .dev-state,[data-devices-view=list] .dev-desc{display:none}
   [data-devices-view=list] .dev-flag{grid-area:flag;grid-row:auto;grid-column:auto;padding-left:48px}
 }
+
+/* My Devices: one toolbar (find, type, order, view), the count under it,
+   and one menu a device for its actions */
+.toolbar{gap:10px}
+.toolbar .search{flex:1 1 260px;max-width:380px}
+.seg-icons{margin-left:auto}
+.seg-icons button{width:40px;height:36px;padding:0;justify-content:center}
+.sort-pill>span{flex:none}
+.sort-pill select{field-sizing:content;min-width:0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type-pill.is-filtered{background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dev-count[hidden]{display:none}
+.dev-count{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:14px 0 0;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.link-btn{appearance:none;border:0;background:none;padding:0;min-height:24px;font:600 14px/1.4 var(--f-text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link-btn:hover{text-decoration-thickness:2px}
+.dev-count+.dev-list-head{padding-top:14px}
+.dev-foot .dev-actions{margin-left:auto}
+.row-menu{appearance:none;width:40px;height:40px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}
+.row-menu:hover,.row-menu[aria-expanded=true]{background:var(--well);color:var(--ink)}
+.row-menu:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.row-menu .ic{width:22px;height:22px}
+.row-menu-list{min-width:176px}
+.row-menu-list .dropdown-item{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;font-weight:500}
+.row-menu-list .ic{width:18px;height:18px;color:var(--ink-3)}
+.row-menu-list .item-danger,.row-menu-list .item-danger .ic,.row-menu-list .item-danger:hover{color:var(--danger)}
+.grid-dev>li.menu-open{position:relative;z-index:5}
+.dev-caps .chip{height:24px;padding:0 9px;font-size:12px;background:transparent;border:1px solid var(--line-2);color:var(--ink-2)}
+[data-devices-view=list] .dev-foot .dev-actions{margin-left:0}
+@media (max-width:700px){
+  .toolbar .search{order:0;flex:1 1 55%;max-width:none;min-width:0}
+  .seg-icons{order:1}
+  .toolbar .sort-pill{order:2;flex:1 1 40%;min-width:0}
+  .toolbar .sort-pill select{flex:1 1 auto;max-width:100%}
+}
+@media (max-width:360px){.toolbar .sort-pill{flex-basis:100%}}
 
 /* Account forms, the about and error pages, help sections */
 .auth .input-lower{text-transform:lowercase}
