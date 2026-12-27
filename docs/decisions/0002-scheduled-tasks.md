@@ -206,6 +206,13 @@ The design is in docs/design/0.58-scheduled-tasks.md. In short:
   days after its reminder was sent, so it always has both emails. A backlog
   drains over as many days as the pace needs, safely; the dry run forecasts
   how many.
+- Undeliverable warnings: an email the mail server accepted counts as sent.
+  One refused outright for that address is tried again on the next run;
+  after three refused runs, the first attempt is recorded as our best
+  attempt and the countdown runs from it, so an account with a dead address
+  is still deleted, with both steps recorded. Bounces, once the mail
+  provider reports them, count the same way, and are used only in a form
+  any provider that reports bounces can supply.
 
 ## Consequences
 
