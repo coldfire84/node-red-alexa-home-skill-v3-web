@@ -58,6 +58,47 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
     assert.equal(messages.knownMissing('ann', 7), false);
   });
 
+  await t.test('a cache hit does not renew the time: a flow sending more often than it still sees a restored device', async () => {
+    const { messages, advance } = tracker({ negativeTtlMs: 60 * 1000 });
+    messages.record('unknownDevice', 'ann', 7);
+    for (let i = 0; i < 5; i++) {
+      advance(20 * 1000);
+      if (!messages.knownMissing('ann', 7)) break;
+      messages.record('unknownDevice', 'ann', 7, true);
+    }
+    assert.equal(messages.knownMissing('ann', 7), false, 'looked up again once the minute is up');
+  });
+
+  await t.test('expired entries are reclaimed when the cache is full', async () => {
+    const { messages, advance } = tracker({ maxNegative: 2, negativeTtlMs: 1000 });
+    messages.record('unknownDevice', 'a', 1);
+    messages.record('unknownDevice', 'b', 1);
+    advance(1001);
+    messages.record('unknownDevice', 'c', 1);
+    assert.equal(messages.knownMissing('c', 1), true);
+  });
+
+  await t.test("saving one of the account's devices clears its entries", async () => {
+    const { messages } = tracker();
+    messages.record('unknownDevice', 'ann', 7);
+    messages.record('unknownDevice', 'bob', 7);
+    require(path.join(SRC, 'services', 'state-messages')).forgetAccount('ann');
+    assert.equal(messages.knownMissing('ann', 7), false);
+    assert.equal(messages.knownMissing('bob', 7), true, 'other accounts kept');
+  });
+
+  await t.test('over MQTT: a device added after state was refused is updated at once', async () => {
+    const { stateMessages } = require(path.join(SRC, 'loaders', 'mqtt'));
+    const user = await fixtures.createUser();
+    const gone = await fixtures.createDevice(user);
+    await fixtures.Devices.deleteOne({ _id: gone._id });
+    broker.emit('message', 'state/' + user.username + '/' + gone.endpointId, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })));
+    for (let i = 0; i < 50 && !stateMessages.knownMissing(user.username, gone.endpointId); i++) await tick();
+    assert.equal(stateMessages.knownMissing(user.username, gone.endpointId), true);
+    await fixtures.createDevice(user);
+    assert.equal(stateMessages.knownMissing(user.username, gone.endpointId), false);
+  });
+
   await t.test('the caches are bounded', async () => {
     const { messages, alerts } = tracker({ maxNegative: 2, maxAccounts: 2 });
     for (const user of ['a', 'b', 'c']) messages.record('unknownDevice', user, 1);

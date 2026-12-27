@@ -260,4 +260,5 @@ module.exports = {
   mqttClient,
   ongoingCommands,
   alerts,
+  stateMessages,
 };
