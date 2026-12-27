@@ -1,0 +1,335 @@
+{
+  "$comment": "Terms for translators and the checks in scripts/lib/translations.js. See docs/translation.md.",
+  "neverTranslate": {
+    "$comment": "Written exactly like this in every language (inflect around them, not inside them).",
+    "products": [
+      "Node-RED",
+      "Alexa",
+      "Amazon",
+      "Echo",
+      "Google",
+      "Google Home",
+      "Gemini for Home",
+      "Hey Google",
+      "OK Google",
+      "Home Assistant",
+      "Zigbee2MQTT",
+      "Zigbee",
+      "Tasmota",
+      "ESPHome",
+      "MQTT",
+      "Raspberry Pi",
+      "GitHub",
+      "PayPal",
+      "Node-RED Smart Home Control"
+    ],
+    "nodeRed": [
+      "node-red-contrib-alexa-smart-home",
+      "alexa",
+      "alexa-smart-home-v3",
+      "alexa-smart-home-v3-state",
+      "alexa-smart-home-v3-resp",
+      "mqtt in",
+      "mqtt out",
+      "function",
+      "debug",
+      "inject",
+      "change",
+      "Manage palette",
+      "Install",
+      "Import",
+      "Deploy",
+      "Done",
+      "Add",
+      "Update",
+      "Account",
+      "Device",
+      "Server",
+      "Username",
+      "Password",
+      "MQTT Hostname",
+      "Web API Hostname",
+      "Context Store",
+      "Auto Acknowledge",
+      "connected",
+      "disconnected"
+    ]
+  },
+  "appLabels": {
+    "$comment": "Labels in other apps. Use the label the app shows in your language only when you are sure of it; otherwise keep the English, in bold. The checks accept either.",
+    "alexaApp": [
+      "More",
+      "Skills & Games",
+      "Enable to Use",
+      "Devices",
+      "Smart Home",
+      "Routines",
+      "Disable Skill"
+    ],
+    "googleHomeApp": ["Works with Google", "Set up device", "Devices"],
+    "homeAssistant": [
+      "Settings",
+      "Add-ons",
+      "Developer tools",
+      "Actions",
+      "Action",
+      "Entity",
+      "Events: state",
+      "Configuration"
+    ],
+    "zigbee2mqtt": ["Exposes"],
+    "tasmota": ["Configuration", "MQTT"]
+  },
+  "uiTerms": [
+    {
+      "key": "nav.myDevices",
+      "note": "The device list page and its menu item."
+    },
+    {
+      "key": "nav.myAccount",
+      "note": "The account page (username, email, password, links, delete)."
+    },
+    {
+      "key": "nav.account",
+      "note": "The header menu holding My Devices, My Account and Log out. The Node-RED account setting is also called Account and stays in English, so the check cannot tell the two apart."
+    },
+    {
+      "key": "nav.register",
+      "note": "Create an account (menu item and button)."
+    },
+    {
+      "key": "nav.login",
+      "note": "Menu item to sign in to this site."
+    },
+    {
+      "key": "nav.logout",
+      "note": "Menu item to sign out."
+    },
+    {
+      "key": "nav.help",
+      "note": "The help menu item (short, one word where possible)."
+    },
+    {
+      "key": "login.submit",
+      "note": "The button on the sign-in page."
+    },
+    {
+      "key": "linking.submit",
+      "note": "The button on the account linking page the Alexa and Google apps open."
+    },
+    {
+      "key": "linking.otherAccount",
+      "note": "On the linking page: sign in with another account."
+    },
+    {
+      "key": "theme.label",
+      "note": "The appearance menu."
+    },
+    {
+      "key": "theme.*",
+      "note": "Theme choices: System, Light, Dark."
+    },
+    {
+      "key": "language.label",
+      "note": "The language menu."
+    },
+    {
+      "key": "account.save",
+      "note": "Saves the account details."
+    },
+    {
+      "key": "account.changePassword",
+      "note": "Opens the change password form."
+    },
+    {
+      "key": "account.deleteTokens",
+      "note": "Removes the Alexa and Google Home links (their tokens) from the account. Not 'Delete Tokens'."
+    },
+    {
+      "key": "account.deleteAccount",
+      "note": "Deletes the account and its devices."
+    },
+    {
+      "key": "devices.add",
+      "note": "Button on My Devices that opens the device form."
+    },
+    {
+      "key": "devices.edit",
+      "note": "Opens a device in the device form."
+    },
+    {
+      "key": "devices.delete",
+      "note": "Deletes a device."
+    },
+    {
+      "key": "devices.needsReview",
+      "note": "Badge on a device that Alexa or Google may refuse; the help article of the same name explains each issue."
+    },
+    {
+      "key": "devices.find",
+      "note": "The search box on My Devices."
+    },
+    {
+      "key": "devices.filters.*",
+      "note": "Filter buttons on My Devices (device groups)."
+    },
+    {
+      "key": "devices.view.*",
+      "note": "The cards or list view switch on My Devices."
+    },
+    {
+      "key": "devices.sort.label",
+      "note": "The sort menu on My Devices."
+    },
+    {
+      "key": "deviceForm.name",
+      "note": "The device name: what people say to Alexa and Google."
+    },
+    {
+      "key": "deviceForm.description",
+      "note": "The device description shown in the Alexa and Google apps."
+    },
+    {
+      "key": "deviceForm.roomHint",
+      "note": "A room name sent to Google only."
+    },
+    {
+      "key": "deviceForm.deviceType",
+      "note": "The device type menu (deviceForm.types.*)."
+    },
+    {
+      "key": "deviceForm.types.*",
+      "note": "Device types as the device form lists them."
+    },
+    {
+      "key": "deviceForm.interfaces",
+      "note": "What a device can do (Power, Brightness and so on): deviceForm.caps.*.label."
+    },
+    {
+      "key": "deviceForm.caps.*.label",
+      "note": "Interface names as the device form lists them."
+    },
+    {
+      "key": "deviceForm.thermostatModes",
+      "note": "The thermostat modes a device supports."
+    },
+    {
+      "key": "deviceForm.modes.*",
+      "note": "Thermostat modes."
+    },
+    {
+      "key": "deviceForm.googleTwoFactor",
+      "note": "Google's extra confirmation for locks and the like."
+    },
+    {
+      "key": "deviceForm.requirePin",
+      "note": "Ask for a PIN before Google runs the command."
+    },
+    {
+      "key": "deviceForm.stateReporting",
+      "note": "The section of the device form about state."
+    },
+    {
+      "key": "deviceForm.reportState",
+      "note": "The switch that sends a device's state to Alexa and Google. Sentence case: Report state."
+    },
+    {
+      "key": "deviceForm.save",
+      "note": "Saves the device form."
+    },
+    {
+      "key": "help.flow.copy",
+      "note": "Copies an example flow for Node-RED's Import."
+    },
+    {
+      "key": "help.flow.useDevice",
+      "note": "Fills an example flow with one of your devices."
+    },
+    {
+      "key": "help.flow.download",
+      "note": "Downloads an example flow as a file."
+    }
+  ],
+  "notLabels": {
+    "$comment": "Bold text in the English help that is emphasis or a category, not a label of this site (so the label check does not warn about it).",
+    "terms": ["EN", "Thermostats", "Is Report state on"]
+  },
+  "conventions": {
+    "$comment": "Per-language conventions, as the current translations use them. Keep to them in new text.",
+    "all": {
+      "alexaPhrases": "What people say to Alexa is written in the language Alexa speaks there. Alexa does not speak Danish, Finnish, Lithuanian, Latvian, Norwegian, Polish or Swedish: in da, fi, lt, lv, nb, pl and sv the Alexa phrases stay in English (test/locale-check.js allows it for landing.how.say).",
+      "googlePhrases": "Google Home phrases are translated, except in fi, lt and lv, where they stay in English as the Alexa ones do. Japanese and Portuguese say OK Google / Ok Google, the others Hey Google.",
+      "exampleDeviceNames": "Example device names in the help ([[device|Hall Thermostat]]) and on the landing page are names people would give a device. es-ES, es-MX, ja, pl, pt-BR and pt-PT translate them; da, de, fi, fr, it, nb and sv translate some and keep others in English; lt and lv keep them in English. Proposed rule: translate them, as help.exampleDevice already is in every language; keep [[device|...]] itself unchanged.",
+      "labels": "Labels of this site come from the language's message file (uiTerms). Node-RED labels stay in English (neverTranslate.nodeRed). Labels of other apps follow appLabels."
+    },
+    "da": {
+      "register": "informal (du)",
+      "quotes": "»…«"
+    },
+    "de": {
+      "register": "formal (Sie)",
+      "quotes": "„…“"
+    },
+    "es": {
+      "register": "informal (tú), as in Spain",
+      "quotes": "«…»",
+      "vocabulary": "móvil, ordenador"
+    },
+    "es-MX": {
+      "register": "informal (tú)",
+      "quotes": "“…”",
+      "vocabulary": "celular, computadora; Agrega rather than Añade"
+    },
+    "fi": {
+      "register": "informal (sinä, imperative singular)",
+      "quotes": "”…”"
+    },
+    "fr": {
+      "register": "formal (vous)",
+      "quotes": "« … » with spaces inside"
+    },
+    "it": {
+      "register": "informal (tu)",
+      "quotes": "“…”"
+    },
+    "ja": {
+      "register": "polite (です/ます); buttons in plain form",
+      "quotes": "「…」"
+    },
+    "lt": {
+      "register": "formal (plural jūs imperative)",
+      "quotes": "„…“"
+    },
+    "lv": {
+      "register": "formal (plural jūs imperative)",
+      "quotes": "\"…\""
+    },
+    "nb": {
+      "register": "informal (du)",
+      "quotes": "«…»"
+    },
+    "pl": {
+      "register": "informal (ty)",
+      "quotes": "„…”"
+    },
+    "pt": {
+      "register": "você, as in Brazil",
+      "quotes": "“…”",
+      "vocabulary": "celular, tela"
+    },
+    "pt-PT": {
+      "register": "você with o seu/a sua, as in Portugal",
+      "quotes": "“…”",
+      "vocabulary": "telemóvel, ecrã; Os meus dispositivos"
+    },
+    "sv": {
+      "register": "informal (du)",
+      "quotes": "”…”"
+    },
+    "en-US": {
+      "register": "as UK English",
+      "quotes": "“…”",
+      "vocabulary": "US spelling (color, customizable) and words (outlet, faucet) only; everything else comes from en.json"
+    }
+  }
+}

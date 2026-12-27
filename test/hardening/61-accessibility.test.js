@@ -238,7 +238,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const dir = path.join(SRC, 'locales');
       for (const file of fs
         .readdirSync(dir)
-        .filter((f) => f.endsWith('.json'))) {
+        .filter((f) => f.endsWith('.json') && f !== 'glossary.json')) {
         const client =
           JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')).client ||
           {};
