@@ -17,6 +17,10 @@ notice and the emails change with the release. Tracking started on 24 December
 deleted before 24 December 2027. Because every account without a recorded use
 counts from that same day, many accounts fall due on the same day.
 
+The outbound mail provider limits outgoing mail per rolling hour and does not
+allow bursts, and the job shares that allowance with the site's verification
+and password reset emails.
+
 The job already protects itself: before each email it claims the account, it
 checks an account again just before deleting it, it takes over a claim left by
 a stopped run after a day, and it stops at a limit of emails and deletions a
@@ -152,8 +156,8 @@ Rejected by the owner:
 
 Chosen: constants in code. The values are unlikely to change, and a change to
 them is a change to what the notice promises, which belongs in a release. Only
-the per-run caps on emails and deletions are settings, through the
-environment, because they depend on the mail provider's sending limits.
+the sending window, the hourly pace and the deletion cap are settings,
+through the environment, because they depend on the mail provider's limits.
 
 ## Decision
 
@@ -192,19 +196,35 @@ The design is in docs/design/0.58-scheduled-tasks.md. In short:
   the outcome and counts only.
 - Every job is off until switched on, and switching on never starts a run;
   the first run is at the next run time, or when Run now is pressed.
-- Backlog: the unused-account job caps emails and deletions per run, sets each
-  account's deletion date from when its own warning was sent, and deletes no
-  account before it has had both emails. A backlog drains over as many days
-  as the caps need, safely; the dry run forecasts how many.
+- Paced sending: the unused-account job sends in a window (03:00 to 07:00
+  UTC by default) at a steady hourly pace (40 by default), well below the
+  provider's allowance so the site's own mail has room. The first limit or
+  temporary SMTP error stops sending for the run; the rest waits for the next
+  run, and the admins are alerted.
+- Backlog: each account's deletion date comes from when its own warning was
+  sent, a late reminder moves it later, and no account is deleted until 7
+  days after its reminder was sent, so it always has both emails. A backlog
+  drains over as many days as the pace needs, safely; the dry run forecasts
+  how many.
 
 ## Consequences
 
-- New collections: `scheduledtasks`, `taskruns`, `taskaudits` and
-  `notifications`. They are created by the live app, never by preview mode.
+- New collections: `scheduledtasks`, `taskruns`, `adminaudits`,
+  `notifications` and `sitenotices`. They are created by the live app, never by preview mode.
 - The privacy notice and the unused-account emails change from two years to
-  one year in every language, with a new effective date at release.
-- The email cap must sit below the mail provider's daily sending limit, with
-  room left for the site's other mail (verification and password reset).
+  one year in every language, with a new effective date at release. The
+  notice adds that accounts never set up or used, or with no use at all since
+  24 December 2026, may be deleted without notice. People are told by a
+  "What changed" line on the privacy page and a site notice for a few weeks,
+  not by email.
+- The pace must sit below the mail provider's hourly allowance, with room
+  left for the site's other mail (verification and password reset).
+- The mail provider can be changed later by changing the SMTP settings (and
+  the pace and window to suit its limits); no code changes.
+- A read-only Unused accounts report on the Admin page gives counts to plan
+  from. Removing never-used accounts is a later, separately approved one-off
+  run through the job's own deletion code, after a dry run and a backup; it
+  is not built in 0.58.
 - The command-line script stays for manual runs and takes the same lease, so a
   manual run and a scheduled run cannot overlap.
 - New jobs register with the runner; a job must be safe to stop between items
