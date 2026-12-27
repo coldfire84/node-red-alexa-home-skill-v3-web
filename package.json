@@ -7,7 +7,9 @@
     "test": "node test/run.js",
     "test:compare": "node test/compare-baseline.js",
     "start": "node src/app.js",
-    "a11y": "node scripts/a11y.js"
+    "a11y": "node scripts/a11y.js",
+    "i18n:status": "node scripts/i18n-status.js",
+    "i18n:mark": "node scripts/i18n-mark.js"
   },
   "keywords": [
     "alexa",

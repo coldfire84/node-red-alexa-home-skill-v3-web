@@ -304,7 +304,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('the privacy policy keeps its address out of the message files', () => {
-    for (const file of fs.readdirSync(i18n.LOCALES_DIR)) {
+    for (const file of fs.readdirSync(i18n.LOCALES_DIR).filter((f) => f.endsWith('.json'))) {
       assert.doesNotMatch(fs.readFileSync(path.join(i18n.LOCALES_DIR, file), 'utf8'), /@[a-z0-9-]+\.[a-z]/i, file);
     }
   });
