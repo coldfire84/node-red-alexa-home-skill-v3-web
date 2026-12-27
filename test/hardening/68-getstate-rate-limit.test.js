@@ -12,7 +12,9 @@ const assert = require('assert/strict');
 const path = require('path');
 const request = require('supertest');
 
-module.exports = async (t, { app, SRC, fixtures }) => {
+const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+
+module.exports = async (t, { app, broker, SRC, fixtures }) => {
   const fromSrc = (id) => require(require.resolve(id, { paths: [SRC] }));
   const express = fromSrc('express');
   const passport = fromSrc('passport');
@@ -22,9 +24,6 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     const saved = files.map((f) => require.cache[f]);
     try {
       files.forEach((f) => delete require.cache[f]);
-      // The runner's Redis stub, as node-redis 4 and later behave: a
-      // callback passed to hGetAll is never called
-      require(require.resolve(path.join(SRC, 'loaders/redis-limiter'))).hGetAll = () => Promise.resolve({});
       const limiter = require(files[0]);
       const small = express();
       small.use(passport.initialize());
@@ -72,6 +71,21 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.deepEqual(seen, { 200: limit });
     const over = await getState(server, busy.endpointId, token);
     assert.equal(over.status, 429);
+    // One alert to Node-RED for that device, named, for the whole window
+    assert.equal((await getState(server, busy.endpointId, token)).status, 429);
+    const topic = 'message/' + user.username + '/' + busy.endpointId;
+    let sent = [];
+    for (let i = 0; i < 50 && !sent.length; i++) {
+      await tick();
+      sent = broker.published.filter((p) => p.topic === topic);
+    }
+    await tick(50);
+    sent = broker.published.filter((p) => p.topic === topic);
+    assert.equal(sent.length, 1, 'one alert');
+    const alert = JSON.parse(sent[0].message);
+    assert.equal(alert.severity, 'warn');
+    assert.ok(alert.message.startsWith('[' + busy.friendlyName + '] '), alert.message);
+    assert.match(alert.message, /\/help\/troubleshoot\/limits/);
     // Another device of the same account is not affected
     assert.equal((await getState(server, quiet.endpointId, token)).status, 200);
     // Nor is another account asking for the same id (not its device: 500,

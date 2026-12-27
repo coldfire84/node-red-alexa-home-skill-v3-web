@@ -180,7 +180,7 @@ mqttClient.on('message', function (topic, message, packet) {
           );
         } else if (Array.isArray(result)) {
           result.forEach((message) => {
-            notifyUser('warn', username, endpointId, message);
+            alerts(username, endpointId, message);
           });
         } else if (result == false) {
           logger.log(
@@ -247,41 +247,13 @@ function expireCommands() {
 }
 var timeout = preview.enabled() ? null : setInterval(expireCommands, 500);
 
-// Post MQTT message that users' Node-RED instance will display in GUI as warning
-function notifyUser(severity, username, endpointId, message) {
-  var topic = mqttTopics.messageTopic(username, endpointId); // Prepare MQTT topic for client-side notifications
-  var alert = {
-    severity: severity,
-    message: message,
-  };
-  var alertString = JSON.stringify(alert);
-  try {
-    logger.log(
-      'debug',
-      '[MQTT] Publishing MQTT alert, topic: ' +
-        topic +
-        ', alert: ' +
-        alertString
-    );
-    mqttClient.publish(topic, alertString);
-    logger.log(
-      'warn',
-      '[MQTT] Published MQTT alert for user: ' +
-        username +
-        ' endpointId: ' +
-        endpointId +
-        ' message: ' +
-        alertString
-    );
-  } catch (err) {
-    logger.log(
-      'error',
-      '[MQTT] Failed to publish MQTT alert, error: ' + err.stack
-    );
-  }
-}
+// Alerts to the account's Node-RED (services/node-red-alerts.js)
+const alerts = require('../services/node-red-alerts').createAlertPublisher(
+  mqttClient
+);
 
 module.exports = {
   mqttClient,
   ongoingCommands,
+  alerts,
 };
