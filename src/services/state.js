@@ -498,8 +498,10 @@ const updateDeviceState = async (username, endpointId, payload) => {
     }
     // Catch validation errors
     if (alerts.length > 0) {
+      // Debug only: the account's Node-RED gets the alerts, and the hourly
+      // state counts include them (services/state-messages.js)
       logger.log(
-        'warn',
+        'debug',
         '[State] State update failed due to validation failure, device: ' +
           endpointId +
           ', alerts: ' +

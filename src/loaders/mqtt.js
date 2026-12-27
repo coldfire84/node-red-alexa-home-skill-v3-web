@@ -156,9 +156,8 @@ mqttClient.on('message', function (topic, message, packet) {
   /// Start State Handler
   else if (topic.startsWith('state/')) {
     usage.stateReport(username);
-    //logger.log('info', "[State API] Acknowledged MQTT state message topic: " + topic);
     logger.log(
-      'info',
+      'debug',
       '[MQTT] Acknowledged MQTT State message for user: ' +
         username +
         ', message: ' +
@@ -167,11 +166,18 @@ mqttClient.on('message', function (topic, message, packet) {
     // Split topic/ get username and endpointId
     var messageJSON = JSON.parse(message);
     var payload = messageJSON.payload;
+    // A device the account does not have, seen in the last few minutes:
+    // counted without looking it up again
+    if (stateMessages.knownMissing(username, endpointId)) {
+      stateMessages.record('unknownDevice', username, endpointId, true);
+      return;
+    }
     // Call updateDeviceState to update state element in mongodb
     updateDeviceState(username, endpointId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
       .then((result) => {
         // services/state.js: updated, unchanged, invalid (with alerts),
         // unknownDevice or error (logged there)
+        stateMessages.record(result.outcome, username, endpointId);
         if (result.outcome === 'updated') {
           logger.log(
             'verbose',
@@ -184,14 +190,6 @@ mqttClient.on('message', function (topic, message, packet) {
           (result.alerts || []).forEach((message) => {
             alerts(username, endpointId, message);
           });
-        } else if (result.outcome === 'unknownDevice') {
-          logger.log(
-            'warn',
-            '[MQTT] Failed to updated state for user: ' +
-              username +
-              ', endpointId: ' +
-              endpointId
-          );
         }
       })
       .catch((e) => {
@@ -253,6 +251,10 @@ var timeout = preview.enabled() ? null : setInterval(expireCommands, 500);
 const alerts = require('../services/node-red-alerts').createAlertPublisher(
   mqttClient
 );
+// Counts of state messages, and devices the account does not have
+// (services/state-messages.js)
+const stateMessages =
+  require('../services/state-messages').createStateMessages({ alert: alerts });
 
 module.exports = {
   mqttClient,
