@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Tilin vahvistus: {{brand}}",
-      "thanks": "Kiitos, että rekisteröidyit {{brand}}-palveluun.",
+      "subject": "Vahvista {{brand}}-tilisi",
+      "thanks": "Kiitos, että loit {{brand}}-tilin.",
       "username": "Käyttäjätunnuksesi on {{username}}.",
-      "need": "Sinun on vahvistettava sähköpostiosoitteesi, jotta voit käyttää palvelua.",
-      "follow": "Vahvista tilisi avaamalla <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
-      "followText": "Vahvista tilisi avaamalla {{url}}.",
-      "validity": "Linkki on voimassa vain seuraavat 12 tuntia ja toimii vain kerran.",
-      "tooLate": "Liian myöhään? Luo uusi tunniste osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
-      "tooLateText": "Liian myöhään? Luo uusi tunniste osoitteessa {{url}}."
+      "need": "Vahvista sähköpostiosoitteesi, niin voit alkaa käyttää palvelua.",
+      "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Vahvista tilisi avaamalla tämä linkki: {{url}}",
+      "validity": "Linkki toimii kerran seuraavien 12 tunnin ajan.",
+      "tooLate": "Jos linkki on vanhentunut, pyydä uusi osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Jos linkki on vanhentunut, pyydä uusi osoitteessa {{url}}",
+      "heading": "Vahvista sähköpostiosoitteesi",
+      "button": "Vahvista tilisi"
     },
     "reset": {
-      "subject": "Salasanan nollaus: {{brand}}",
-      "hello": "Hei",
-      "request": "{{brand}}-tilisi salasanan nollausta pyydettiin äskettäin.",
+      "subject": "Nollaa {{brand}}-salasanasi",
+      "request": "Saimme pyynnön nollata {{brand}}-tilisi salasana.",
       "username": "Käyttäjätunnuksesi on {{username}}.",
-      "follow": "Nollaa salasanasi tämän linkin kautta",
-      "validity": "Linkki on voimassa vain seuraavat 24 tuntia ja toimii vain kerran."
+      "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Linkki toimii kerran seuraavien 24 tunnin ajan.",
+      "heading": "Nollaa salasanasi",
+      "button": "Aseta uusi salasana",
+      "followText": "Aseta uusi salasana avaamalla tämä linkki: {{url}}",
+      "ignore": "Jos et pyytänyt tätä, voit jättää tämän viestin huomiotta. Salasanasi pysyy ennallaan."
     }
   },
   "legal": {

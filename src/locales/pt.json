@@ -607,23 +607,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Verificação da conta do {{brand}}",
-      "thanks": "Obrigado por se cadastrar no {{brand}}.",
+      "subject": "Verifique sua conta do {{brand}}",
+      "thanks": "Obrigado por criar uma conta no {{brand}}.",
       "username": "Seu nome de usuário é {{username}}.",
-      "need": "Você precisa verificar seu endereço de e-mail para usar o serviço.",
-      "follow": "Acesse <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para verificar sua conta.",
-      "followText": "Acesse {{url}} para verificar sua conta.",
-      "validity": "Este link só será válido pelas próximas 12 horas e só funciona uma vez.",
-      "tooLate": "Perdeu o prazo? Acesse <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para gerar um novo código.",
-      "tooLateText": "Perdeu o prazo? Acesse {{url}} para gerar um novo código."
+      "need": "Verifique seu endereço de e-mail para começar a usar o serviço.",
+      "follow": "Se o botão não funcionar, copie este link no seu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Abra este link para verificar sua conta: {{url}}",
+      "validity": "O link funciona uma única vez, nas próximas 12 horas.",
+      "tooLate": "Se o link tiver expirado, peça um novo em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Se o link tiver expirado, peça um novo em {{url}}",
+      "heading": "Verifique seu endereço de e-mail",
+      "button": "Verificar minha conta"
     },
     "reset": {
-      "subject": "Redefinição de senha do {{brand}}",
-      "hello": "Olá",
-      "request": "Recebemos recentemente uma solicitação para redefinir a senha da sua conta {{brand}}.",
+      "subject": "Redefina sua senha do {{brand}}",
+      "request": "Recebemos uma solicitação para redefinir a senha da sua conta {{brand}}.",
       "username": "Seu nome de usuário é {{username}}.",
-      "follow": "Acesse este link para redefinir sua senha",
-      "validity": "Este link só será válido pelas próximas 24 horas e só funciona uma vez."
+      "follow": "Se o botão não funcionar, copie este link no seu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "O link funciona uma única vez, nas próximas 24 horas.",
+      "heading": "Redefina sua senha",
+      "button": "Definir uma nova senha",
+      "followText": "Abra este link para definir uma nova senha: {{url}}",
+      "ignore": "Se você não fez esta solicitação, ignore este e-mail. Sua senha continua a mesma."
     }
   },
   "legal": {

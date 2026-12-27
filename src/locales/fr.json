@@ -607,23 +607,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Vérification de votre compte {{brand}}",
-      "thanks": "Merci de votre inscription à {{brand}}.",
+      "subject": "Vérifiez votre compte {{brand}}",
+      "thanks": "Merci d'avoir créé un compte {{brand}}.",
       "username": "Votre nom d'utilisateur est {{username}}.",
-      "need": "Vous devez vérifier votre adresse e-mail pour utiliser le service.",
-      "follow": "Ouvrez <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> pour vérifier votre compte.",
-      "followText": "Ouvrez {{url}} pour vérifier votre compte.",
-      "validity": "Ce lien n'est valable que pendant les 12 prochaines heures et ne fonctionne qu'une seule fois.",
-      "tooLate": "Trop tard ? Rendez-vous sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> pour générer un nouveau jeton.",
-      "tooLateText": "Trop tard ? Rendez-vous sur {{url}} pour générer un nouveau jeton."
+      "need": "Vérifiez votre adresse e-mail pour commencer à utiliser le service.",
+      "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Ouvrez ce lien pour vérifier votre compte : {{url}}",
+      "validity": "Le lien fonctionne une seule fois, pendant les 12 prochaines heures.",
+      "tooLate": "Si le lien a expiré, demandez-en un nouveau sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Si le lien a expiré, demandez-en un nouveau sur {{url}}",
+      "heading": "Vérifiez votre adresse e-mail",
+      "button": "Vérifier votre compte"
     },
     "reset": {
-      "subject": "Réinitialisation du mot de passe {{brand}}",
-      "hello": "Bonjour",
-      "request": "Une demande de réinitialisation du mot de passe de votre compte {{brand}} a été faite récemment.",
+      "subject": "Réinitialisez votre mot de passe {{brand}}",
+      "request": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte {{brand}}.",
       "username": "Votre nom d'utilisateur est {{username}}.",
-      "follow": "Suivez ce lien pour réinitialiser votre mot de passe",
-      "validity": "Ce lien n'est valable que pendant les prochaines 24 heures et ne fonctionne qu'une seule fois."
+      "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Le lien fonctionne une seule fois, pendant les 24 prochaines heures.",
+      "heading": "Réinitialiser votre mot de passe",
+      "button": "Définir un nouveau mot de passe",
+      "followText": "Ouvrez ce lien pour définir un nouveau mot de passe : {{url}}",
+      "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe reste inchangé."
     }
   },
   "legal": {

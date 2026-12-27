@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Kontobekreftelse for {{brand}}",
-      "thanks": "Takk for at du registrerte deg hos {{brand}}.",
+      "subject": "Bekreft {{brand}}-kontoen din",
+      "thanks": "Takk for at du opprettet en {{brand}}-konto.",
       "username": "Brukernavnet ditt er {{username}}.",
-      "need": "Du må bekrefte e-postadressen din for å bruke tjenesten.",
-      "follow": "Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for å bekrefte kontoen din.",
-      "followText": "Gå til {{url}} for å bekrefte kontoen din.",
-      "validity": "Denne lenken er bare gyldig de neste 12 timene og kan bare brukes én gang.",
-      "tooLate": "For sent? Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for å lage en ny kode.",
-      "tooLateText": "For sent? Gå til {{url}} for å lage en ny kode."
+      "need": "Bekreft e-postadressen din for å begynne å bruke tjenesten.",
+      "follow": "Hvis knappen ikke virker, kopierer du denne lenken inn i nettleseren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Åpne denne lenken for å bekrefte kontoen din: {{url}}",
+      "validity": "Lenken virker én gang i løpet av de neste 12 timene.",
+      "tooLate": "Hvis lenken har utløpt, kan du be om en ny på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Hvis lenken har utløpt, kan du be om en ny på {{url}}",
+      "heading": "Bekreft e-postadressen din",
+      "button": "Bekreft kontoen din"
     },
     "reset": {
-      "subject": "Tilbakestilling av passord for {{brand}}",
-      "hello": "Hei",
-      "request": "Det ble nylig sendt en forespørsel om å tilbakestille passordet for {{brand}}-kontoen din.",
+      "subject": "Tilbakestill passordet ditt for {{brand}}",
+      "request": "Vi har mottatt en forespørsel om å tilbakestille passordet for {{brand}}-kontoen din.",
       "username": "Brukernavnet ditt er {{username}}.",
-      "follow": "Følg denne lenken for å tilbakestille passordet ditt",
-      "validity": "Denne lenken er bare gyldig de neste 24 timene og kan bare brukes én gang."
+      "follow": "Hvis knappen ikke virker, kopierer du denne lenken inn i nettleseren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Lenken virker én gang i løpet av de neste 24 timene.",
+      "heading": "Tilbakestill passordet ditt",
+      "button": "Angi et nytt passord",
+      "followText": "Åpne denne lenken for å angi et nytt passord: {{url}}",
+      "ignore": "Hvis du ikke ba om dette, kan du se bort fra denne e-posten. Passordet ditt forblir det samme."
     }
   },
   "legal": {

@@ -611,23 +611,28 @@
   },
   "email": {
     "verify": {
-      "subject": "{{brand}} paskyros patvirtinimas",
-      "thanks": "Dėkojame, kad užsiregistravote paslaugoje {{brand}}.",
+      "subject": "Patvirtinkite savo {{brand}} paskyrą",
+      "thanks": "Dėkojame, kad susikūrėte {{brand}} paskyrą.",
       "username": "Jūsų naudotojo vardas: {{username}}.",
-      "need": "Kad galėtumėte naudotis paslauga, turite patvirtinti savo el. pašto adresą.",
-      "follow": "Norėdami patvirtinti paskyrą, eikite į <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
-      "followText": "Norėdami patvirtinti paskyrą, eikite į {{url}}.",
-      "validity": "Ši nuoroda galios tik 12 valandų ir veiks tik vieną kartą.",
-      "tooLate": "Pavėlavote? Eikite į <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, kad sugeneruotumėte naują kodą.",
-      "tooLateText": "Pavėlavote? Eikite į {{url}}, kad sugeneruotumėte naują kodą."
+      "need": "Patvirtinkite el. pašto adresą ir pradėkite naudotis paslauga.",
+      "follow": "Jei mygtukas neveikia, nukopijuokite šią nuorodą į naršyklę: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Atidarykite šią nuorodą, kad patvirtintumėte paskyrą: {{url}}",
+      "validity": "Nuoroda veikia vieną kartą per artimiausias 12 valandų.",
+      "tooLate": "Jei nuorodos galiojimas baigėsi, naujos paprašykite adresu <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Jei nuorodos galiojimas baigėsi, naujos paprašykite adresu {{url}}",
+      "heading": "Patvirtinkite el. pašto adresą",
+      "button": "Patvirtinti paskyrą"
     },
     "reset": {
-      "subject": "{{brand}} slaptažodžio atkūrimas",
-      "hello": "Sveiki,",
-      "request": "Neseniai gauta užklausa atkurti jūsų {{brand}} paskyros slaptažodį.",
+      "subject": "Atkurkite {{brand}} slaptažodį",
+      "request": "Gavome prašymą atkurti jūsų {{brand}} paskyros slaptažodį.",
       "username": "Jūsų naudotojo vardas: {{username}}.",
-      "follow": "Spustelėkite šią nuorodą, kad atkurtumėte slaptažodį",
-      "validity": "Ši nuoroda galios tik 24 valandas ir veiks tik vieną kartą."
+      "follow": "Jei mygtukas neveikia, nukopijuokite šią nuorodą į naršyklę: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Nuoroda veikia vieną kartą per artimiausias 24 valandas.",
+      "heading": "Atkurkite slaptažodį",
+      "button": "Nustatyti naują slaptažodį",
+      "followText": "Atidarykite šią nuorodą, kad nustatytumėte naują slaptažodį: {{url}}",
+      "ignore": "Jei to neprašėte, nekreipkite dėmesio į šį laišką. Jūsų slaptažodis nesikeis."
     }
   },
   "legal": {

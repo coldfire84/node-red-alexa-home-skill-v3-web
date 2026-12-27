@@ -607,23 +607,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Verifica dell'account {{brand}}",
-      "thanks": "Grazie per la registrazione a {{brand}}.",
+      "subject": "Verifica il tuo account {{brand}}",
+      "thanks": "Grazie per aver creato un account {{brand}}.",
       "username": "Il tuo nome utente è {{username}}.",
-      "need": "Per usare il servizio devi verificare il tuo indirizzo email.",
-      "follow": "Apri <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> per verificare il tuo account.",
-      "followText": "Apri {{url}} per verificare il tuo account.",
-      "validity": "Questo link è valido solo per le prossime 12 ore e funziona una sola volta.",
-      "tooLate": "Troppo tardi? Vai su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> per generare un nuovo token.",
-      "tooLateText": "Troppo tardi? Vai su {{url}} per generare un nuovo token."
+      "need": "Verifica il tuo indirizzo email per iniziare a usare il servizio.",
+      "follow": "Se il pulsante non funziona, copia questo link nel browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Apri questo link per verificare il tuo account: {{url}}",
+      "validity": "Il link funziona una sola volta, per le prossime 12 ore.",
+      "tooLate": "Se il link è scaduto, richiedine uno nuovo su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Se il link è scaduto, richiedine uno nuovo su {{url}}",
+      "heading": "Verifica il tuo indirizzo email",
+      "button": "Verifica il tuo account"
     },
     "reset": {
-      "subject": "Ripristino password per {{brand}}",
-      "hello": "Ciao",
-      "request": "Di recente è stato richiesto il ripristino della password del tuo account {{brand}}.",
+      "subject": "Reimposta la password di {{brand}}",
+      "request": "Abbiamo ricevuto una richiesta di reimpostazione della password del tuo account {{brand}}.",
       "username": "Il tuo nome utente è {{username}}.",
-      "follow": "Apri questo link per reimpostare la password",
-      "validity": "Questo link è valido solo per le prossime 24 ore e funziona una sola volta."
+      "follow": "Se il pulsante non funziona, copia questo link nel browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Il link funziona una sola volta, per le prossime 24 ore.",
+      "heading": "Reimposta la password",
+      "button": "Imposta una nuova password",
+      "followText": "Apri questo link per impostare una nuova password: {{url}}",
+      "ignore": "Se non hai fatto tu questa richiesta, ignora questa email. La tua password resta invariata."
     }
   },
   "legal": {

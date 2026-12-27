@@ -611,23 +611,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Weryfikacja konta w {{brand}}",
-      "thanks": "Dziękujemy za rejestrację w {{brand}}.",
+      "subject": "Zweryfikuj konto {{brand}}",
+      "thanks": "Dziękujemy za założenie konta {{brand}}.",
       "username": "Twoja nazwa użytkownika to {{username}}.",
-      "need": "Aby korzystać z usługi, musisz zweryfikować swój adres e-mail.",
-      "follow": "Otwórz <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, aby zweryfikować konto.",
-      "followText": "Otwórz {{url}}, aby zweryfikować konto.",
-      "validity": "Ten link będzie ważny tylko przez najbliższe 12 godzin i zadziała tylko raz.",
-      "tooLate": "Za późno? Otwórz <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, aby wygenerować nowy token.",
-      "tooLateText": "Za późno? Otwórz {{url}}, aby wygenerować nowy token."
+      "need": "Zweryfikuj adres e-mail, aby zacząć korzystać z usługi.",
+      "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Otwórz ten link, aby zweryfikować konto: {{url}}",
+      "validity": "Link działa jeden raz przez najbliższe 12 godzin.",
+      "tooLate": "Jeśli link wygasł, poproś o nowy na stronie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Jeśli link wygasł, poproś o nowy na stronie {{url}}",
+      "heading": "Zweryfikuj adres e-mail",
+      "button": "Zweryfikuj konto"
     },
     "reset": {
-      "subject": "Resetowanie hasła w {{brand}}",
-      "hello": "Dzień dobry",
-      "request": "Niedawno otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta {{brand}}.",
+      "subject": "Zresetuj hasło do {{brand}}",
+      "request": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta {{brand}}.",
       "username": "Twoja nazwa użytkownika to {{username}}.",
-      "follow": "Kliknij ten link, aby zresetować hasło",
-      "validity": "Ten link będzie ważny tylko przez najbliższe 24 godziny i zadziała tylko raz."
+      "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Link działa jeden raz przez najbliższe 24 godziny.",
+      "heading": "Zresetuj hasło",
+      "button": "Ustaw nowe hasło",
+      "followText": "Otwórz ten link, aby ustawić nowe hasło: {{url}}",
+      "ignore": "Jeśli to nie Twoja prośba, zignoruj tę wiadomość. Hasło pozostanie bez zmian."
     }
   },
   "legal": {

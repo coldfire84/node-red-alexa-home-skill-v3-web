@@ -607,23 +607,28 @@
   },
   "email": {
     "verify": {
-      "subject": "{{brand}} konta verifikācija",
-      "thanks": "Paldies, ka reģistrējāties pakalpojumā {{brand}}.",
+      "subject": "Verificējiet savu {{brand}} kontu",
+      "thanks": "Paldies, ka izveidojāt {{brand}} kontu.",
       "username": "Jūsu lietotājvārds ir {{username}}.",
-      "need": "Lai izmantotu pakalpojumu, jums jāverificē sava e-pasta adrese.",
-      "follow": "Atveriet <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, lai verificētu savu kontu.",
-      "followText": "Atveriet {{url}}, lai verificētu savu kontu.",
-      "validity": "Šī saite būs derīga tikai nākamās 12 stundas un darbosies tikai vienu reizi.",
-      "tooLate": "Par vēlu? Atveriet <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, lai izveidotu jaunu marķieri.",
-      "tooLateText": "Par vēlu? Atveriet {{url}}, lai izveidotu jaunu marķieri."
+      "need": "Verificējiet savu e-pasta adresi, lai sāktu izmantot pakalpojumu.",
+      "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Atveriet šo saiti, lai verificētu savu kontu: {{url}}",
+      "validity": "Saite darbojas vienu reizi nākamo 12 stundu laikā.",
+      "tooLate": "Ja saites derīgums ir beidzies, pieprasiet jaunu adresē <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Ja saites derīgums ir beidzies, pieprasiet jaunu adresē {{url}}",
+      "heading": "Verificējiet savu e-pasta adresi",
+      "button": "Verificēt kontu"
     },
     "reset": {
-      "subject": "{{brand}} paroles atiestatīšana",
-      "hello": "Labdien!",
-      "request": "Nesen tika pieprasīts atiestatīt jūsu {{brand}} konta paroli.",
+      "subject": "Atiestatiet savu {{brand}} paroli",
+      "request": "Mēs saņēmām pieprasījumu atiestatīt jūsu {{brand}} konta paroli.",
       "username": "Jūsu lietotājvārds ir {{username}}.",
-      "follow": "Atveriet šo saiti, lai atiestatītu paroli",
-      "validity": "Šī saite būs derīga tikai nākamās 24 stundas un darbosies tikai vienu reizi."
+      "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Saite darbojas vienu reizi nākamo 24 stundu laikā.",
+      "heading": "Atiestatiet paroli",
+      "button": "Iestatīt jaunu paroli",
+      "followText": "Atveriet šo saiti, lai iestatītu jaunu paroli: {{url}}",
+      "ignore": "Ja to nepieprasījāt, neņemiet šo e-pastu vērā. Jūsu parole paliek nemainīga."
     }
   },
   "legal": {

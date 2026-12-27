@@ -345,21 +345,27 @@
   },
   "email": {
     "verify": {
-      "thanks": "Obrigado por se ter registado no {{brand}}.",
+      "subject": "Verifique a sua conta {{brand}}",
       "username": "O seu nome de utilizador é {{username}}.",
-      "need": "Tem de verificar o seu endereço de e-mail para utilizar o serviço.",
-      "follow": "Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para verificar a sua conta.",
-      "followText": "Aceda a {{url}} para verificar a sua conta.",
-      "validity": "Esta ligação só será válida durante as próximas 12 horas e só funcionará uma vez.",
-      "tooLate": "Já passou o prazo? Aceda a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para gerar um novo código.",
-      "tooLateText": "Já passou o prazo? Aceda a {{url}} para gerar um novo código."
+      "need": "Verifique o seu endereço de e-mail para começar a utilizar o serviço.",
+      "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Abra esta ligação para verificar a sua conta: {{url}}",
+      "validity": "A ligação funciona uma única vez, nas próximas 12 horas.",
+      "tooLate": "Se a ligação tiver expirado, peça uma nova em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Se a ligação tiver expirado, peça uma nova em {{url}}",
+      "heading": "Verifique o seu endereço de e-mail",
+      "button": "Verificar a minha conta"
     },
     "reset": {
-      "subject": "Reposição da palavra-passe do {{brand}}",
-      "request": "Foi feito recentemente um pedido para repor a palavra-passe da sua conta {{brand}}.",
+      "subject": "Reponha a sua palavra-passe do {{brand}}",
+      "request": "Recebemos um pedido para repor a palavra-passe da sua conta {{brand}}.",
       "username": "O seu nome de utilizador é {{username}}.",
-      "follow": "Siga esta ligação para repor a sua palavra-passe",
-      "validity": "Esta ligação só será válida durante as próximas 24 horas e só funcionará uma vez."
+      "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "A ligação funciona uma única vez, nas próximas 24 horas.",
+      "heading": "Reponha a sua palavra-passe",
+      "button": "Definir uma nova palavra-passe",
+      "followText": "Abra esta ligação para definir uma nova palavra-passe: {{url}}",
+      "ignore": "Se não fez este pedido, ignore este e-mail. A sua palavra-passe continua a mesma."
     }
   },
   "legal": {

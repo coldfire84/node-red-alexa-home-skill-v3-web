@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Account Verification for {{brand}}",
-      "thanks": "Thanks for registering with {{brand}}.",
+      "subject": "Verify your {{brand}} account",
+      "thanks": "Thanks for creating a {{brand}} account.",
       "username": "Your username is {{username}}.",
-      "need": "You need to verify your email address in order to use the service.",
-      "follow": "Follow <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> to verify your account.",
-      "followText": "Follow {{url}} to verify your account.",
-      "validity": "This link will only be valid for the next 12 hours and will only work once.",
-      "tooLate": "Too late? Browse to <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> to generate a new token.",
-      "tooLateText": "Too late? Browse to {{url}} to generate a new token."
+      "need": "Verify your email address to start using the service.",
+      "follow": "If the button does not work, copy this link into your browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Open this link to verify your account: {{url}}",
+      "validity": "The link works once, for the next 12 hours.",
+      "tooLate": "If the link has expired, request a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "If the link has expired, request a new one at {{url}}",
+      "heading": "Verify your email address",
+      "button": "Verify your account"
     },
     "reset": {
-      "subject": "Password Reset for {{brand}}",
-      "hello": "Hello",
-      "request": "A request was recently made to reset the password for your {{brand}} account.",
+      "subject": "Reset your {{brand}} password",
+      "request": "We received a request to reset the password for your {{brand}} account.",
       "username": "Your username is {{username}}.",
-      "follow": "Follow this link to reset your password",
-      "validity": "This link will only be valid for the next 24hrs and will only work once."
+      "follow": "If the button does not work, copy this link into your browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "The link works once, for the next 24 hours.",
+      "heading": "Reset your password",
+      "button": "Set a new password",
+      "followText": "Open this link to set a new password: {{url}}",
+      "ignore": "If you did not ask for this, ignore this email. Your password stays the same."
     }
   },
   "legal": {

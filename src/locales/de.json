@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Kontobestätigung für {{brand}}",
-      "thanks": "Vielen Dank für Ihre Registrierung bei {{brand}}.",
+      "subject": "{{brand}}-Konto bestätigen",
+      "thanks": "Vielen Dank, dass Sie ein {{brand}}-Konto erstellt haben.",
       "username": "Ihr Benutzername lautet {{username}}.",
-      "need": "Sie müssen Ihre E-Mail-Adresse bestätigen, um den Dienst zu nutzen.",
-      "follow": "Öffnen Sie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, um Ihr Konto zu bestätigen.",
-      "followText": "Öffnen Sie {{url}}, um Ihr Konto zu bestätigen.",
-      "validity": "Dieser Link ist nur in den nächsten 12 Stunden gültig und funktioniert nur einmal.",
-      "tooLate": "Zu spät? Rufen Sie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> auf, um einen neuen Token anzufordern.",
-      "tooLateText": "Zu spät? Rufen Sie {{url}} auf, um einen neuen Token anzufordern."
+      "need": "Bestätigen Sie Ihre E-Mail-Adresse, um den Dienst zu nutzen.",
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Öffnen Sie diesen Link, um Ihr Konto zu bestätigen: {{url}}",
+      "validity": "Der Link funktioniert einmal und ist 12 Stunden gültig.",
+      "tooLate": "Falls der Link abgelaufen ist, fordern Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> einen neuen an.",
+      "tooLateText": "Falls der Link abgelaufen ist, fordern Sie unter {{url}} einen neuen an.",
+      "heading": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "button": "Konto bestätigen"
     },
     "reset": {
-      "subject": "Passwort zurücksetzen für {{brand}}",
-      "hello": "Hallo",
-      "request": "Vor Kurzem wurde angefordert, das Passwort für Ihr {{brand}}-Konto zurückzusetzen.",
+      "subject": "{{brand}}-Passwort zurücksetzen",
+      "request": "Wir haben eine Anfrage erhalten, das Passwort für Ihr {{brand}}-Konto zurückzusetzen.",
       "username": "Ihr Benutzername lautet {{username}}.",
-      "follow": "Öffnen Sie diesen Link, um Ihr Passwort zurückzusetzen",
-      "validity": "Dieser Link ist nur in den nächsten 24 Stunden gültig und funktioniert nur einmal."
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Der Link funktioniert einmal und ist 24 Stunden gültig.",
+      "heading": "Passwort zurücksetzen",
+      "button": "Neues Passwort festlegen",
+      "followText": "Öffnen Sie diesen Link, um ein neues Passwort festzulegen: {{url}}",
+      "ignore": "Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert."
     }
   },
   "legal": {

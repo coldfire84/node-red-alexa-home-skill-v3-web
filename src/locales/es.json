@@ -607,23 +607,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Verificación de la cuenta de {{brand}}",
-      "thanks": "Gracias por registrarte en {{brand}}.",
+      "subject": "Verifica tu cuenta de {{brand}}",
+      "thanks": "Gracias por crear una cuenta de {{brand}}.",
       "username": "Tu nombre de usuario es {{username}}.",
-      "need": "Tienes que verificar tu dirección de correo electrónico para poder usar el servicio.",
-      "follow": "Abre <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para verificar tu cuenta.",
-      "followText": "Abre {{url}} para verificar tu cuenta.",
-      "validity": "Este enlace solo será válido durante las próximas 12 horas y solo funcionará una vez.",
-      "tooLate": "¿Ha caducado el enlace? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
-      "tooLateText": "¿Ha caducado el enlace? Ve a {{url}} para generar un código nuevo."
+      "need": "Verifica tu dirección de correo electrónico para empezar a usar el servicio.",
+      "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Abre este enlace para verificar tu cuenta: {{url}}",
+      "validity": "El enlace funciona una sola vez durante las próximas 12 horas.",
+      "tooLate": "Si el enlace ha caducado, solicita uno nuevo en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Si el enlace ha caducado, solicita uno nuevo en {{url}}",
+      "heading": "Verifica tu dirección de correo electrónico",
+      "button": "Verificar mi cuenta"
     },
     "reset": {
-      "subject": "Restablecimiento de la contraseña de {{brand}}",
-      "hello": "Hola",
-      "request": "Hace poco se ha solicitado restablecer la contraseña de tu cuenta de {{brand}}.",
+      "subject": "Restablece tu contraseña de {{brand}}",
+      "request": "Hemos recibido una solicitud para restablecer la contraseña de tu cuenta de {{brand}}.",
       "username": "Tu nombre de usuario es {{username}}.",
-      "follow": "Sigue este enlace para restablecer tu contraseña",
-      "validity": "Este enlace solo será válido durante las próximas 24 horas y solo funcionará una vez."
+      "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "El enlace funciona una sola vez durante las próximas 24 horas.",
+      "heading": "Restablece tu contraseña",
+      "button": "Establecer una nueva contraseña",
+      "followText": "Abre este enlace para establecer una nueva contraseña: {{url}}",
+      "ignore": "Si no lo has solicitado, ignora este correo. Tu contraseña no cambiará."
     }
   },
   "legal": {

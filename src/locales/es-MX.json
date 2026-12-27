@@ -127,11 +127,12 @@
   },
   "email": {
     "verify": {
-      "tooLate": "¿El enlace caducó? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
-      "tooLateText": "¿El enlace caducó? Ve a {{url}} para generar un código nuevo."
+      "tooLate": "Si el enlace expiró, solicita uno nuevo en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Si el enlace expiró, solicita uno nuevo en {{url}}"
     },
     "reset": {
-      "request": "Hace poco se solicitó restablecer la contraseña de tu cuenta de {{brand}}."
+      "request": "Recibimos una solicitud para restablecer la contraseña de tu cuenta de {{brand}}.",
+      "ignore": "Si no lo solicitaste, ignora este correo. Tu contraseña no cambiará."
     }
   },
   "privacy": {

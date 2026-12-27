@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Bekræftelse af konto hos {{brand}}",
-      "thanks": "Tak, fordi du har oprettet en konto hos {{brand}}.",
+      "subject": "Bekræft din {{brand}}-konto",
+      "thanks": "Tak, fordi du har oprettet en {{brand}}-konto.",
       "username": "Dit brugernavn er {{username}}.",
-      "need": "Du skal bekræfte din e-mailadresse for at kunne bruge tjenesten.",
-      "follow": "Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for at bekræfte din konto.",
-      "followText": "Gå til {{url}} for at bekræfte din konto.",
-      "validity": "Linket er kun gyldigt de næste 12 timer og virker kun én gang.",
-      "tooLate": "For sent? Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for at få en ny kode.",
-      "tooLateText": "For sent? Gå til {{url}} for at få en ny kode."
+      "need": "Bekræft din e-mailadresse for at komme i gang med tjenesten.",
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Åbn dette link for at bekræfte din konto: {{url}}",
+      "validity": "Linket virker én gang i de næste 12 timer.",
+      "tooLate": "Hvis linket er udløbet, kan du bede om et nyt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Hvis linket er udløbet, kan du bede om et nyt på {{url}}",
+      "heading": "Bekræft din e-mailadresse",
+      "button": "Bekræft din konto"
     },
     "reset": {
-      "subject": "Nulstilling af adgangskode hos {{brand}}",
-      "hello": "Hej",
-      "request": "Der er for nylig anmodet om nulstilling af adgangskoden til din {{brand}}-konto.",
+      "subject": "Nulstil din {{brand}}-adgangskode",
+      "request": "Vi har modtaget en anmodning om at nulstille adgangskoden til din {{brand}}-konto.",
       "username": "Dit brugernavn er {{username}}.",
-      "follow": "Følg dette link for at nulstille din adgangskode",
-      "validity": "Linket er kun gyldigt de næste 24 timer og virker kun én gang."
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Linket virker én gang i de næste 24 timer.",
+      "heading": "Nulstil din adgangskode",
+      "button": "Angiv en ny adgangskode",
+      "followText": "Åbn dette link for at angive en ny adgangskode: {{url}}",
+      "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail. Din adgangskode forbliver den samme."
     }
   },
   "legal": {

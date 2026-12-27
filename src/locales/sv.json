@@ -603,23 +603,28 @@
   },
   "email": {
     "verify": {
-      "subject": "Kontoverifiering för {{brand}}",
-      "thanks": "Tack för att du har registrerat dig hos {{brand}}.",
+      "subject": "Verifiera ditt {{brand}}-konto",
+      "thanks": "Tack för att du skapade ett {{brand}}-konto.",
       "username": "Ditt användarnamn är {{username}}.",
-      "need": "Du måste verifiera din e-postadress för att kunna använda tjänsten.",
-      "follow": "Gå till <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> för att verifiera ditt konto.",
-      "followText": "Gå till {{url}} för att verifiera ditt konto.",
-      "validity": "Länken gäller bara de kommande 12 timmarna och fungerar bara en gång.",
-      "tooLate": "För sent? Gå till <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> för att skapa en ny kod.",
-      "tooLateText": "För sent? Gå till {{url}} för att skapa en ny kod."
+      "need": "Verifiera din e-postadress för att börja använda tjänsten.",
+      "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Öppna den här länken för att verifiera ditt konto: {{url}}",
+      "validity": "Länken fungerar en gång under de närmaste 12 timmarna.",
+      "tooLate": "Om länken har gått ut kan du begära en ny på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Om länken har gått ut kan du begära en ny på {{url}}",
+      "heading": "Verifiera din e-postadress",
+      "button": "Verifiera ditt konto"
     },
     "reset": {
-      "subject": "Återställning av lösenord för {{brand}}",
-      "hello": "Hej",
-      "request": "Nyligen gjordes en begäran om att återställa lösenordet för ditt {{brand}}-konto.",
+      "subject": "Återställ ditt lösenord för {{brand}}",
+      "request": "Vi har fått en begäran om att återställa lösenordet för ditt {{brand}}-konto.",
       "username": "Ditt användarnamn är {{username}}.",
-      "follow": "Följ den här länken för att återställa ditt lösenord",
-      "validity": "Länken gäller bara de kommande 24 timmarna och fungerar bara en gång."
+      "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Länken fungerar en gång under de närmaste 24 timmarna.",
+      "heading": "Återställ ditt lösenord",
+      "button": "Ange ett nytt lösenord",
+      "followText": "Öppna den här länken för att ange ett nytt lösenord: {{url}}",
+      "ignore": "Om du inte har bett om detta kan du ignorera mejlet. Ditt lösenord förblir detsamma."
     }
   },
   "legal": {
