@@ -64,11 +64,7 @@ Try a dry run first. It changes nothing and sends nothing:
 docker exec red node scripts/inactive-accounts.js
 ```
 
-Then run it daily with `--apply` from the host's crontab:
-
-```cron
-15 3 * * * docker exec red node scripts/inactive-accounts.js --apply >> /var/log/red-inactive-accounts.log 2>&1
-```
+It is not scheduled yet. Nothing can be due before late 2028 (tracking started on 2026-12-24), so 0.57 ships the job without a schedule. The next release runs it inside the app (a database-held daily run with a lease, so only one process runs it), with an Admin page to switch it on, see a dry-run forecast and recent runs, and change its settings within what the privacy notice promises. Until then, run it by hand as above if needed.
 
 Options:
 
