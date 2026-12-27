@@ -144,6 +144,28 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(location, '/');
   });
 
+  await t.test('the token exists from sign-in: pages opened at once after it all carry the same one', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const pages = await Promise.all(['/my-account', '/devices', '/about', '/help', '/my-account'].map((p) => agent.get(p)));
+    const tokens = new Set(pages.map((p) => tokenOf(p.text)));
+    assert.equal(tokens.size, 1);
+    assert.ok([...tokens][0]);
+    const res = await post(agent, { _csrf: [...tokens][0] });
+    assert.equal(res.status, 302);
+    assert.equal(await signedIn(agent), false);
+  });
+
+  await t.test('API calls with a token or password start no session', async () => {
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const res = await request(app).get('/api/v1/getstate/' + device.endpointId).set('Authorization', fixtures.basicAuth(user));
+    assert.equal(res.status, 200);
+    assert.equal(res.headers['set-cookie'], undefined);
+    const bearer = await request(app).get('/api/v1/getstate/' + device.endpointId).set('Authorization', 'Bearer ' + (await fixtures.bearerToken(user)));
+    assert.equal(bearer.headers['set-cookie'], undefined);
+  });
+
   await t.test('a new token after signing in again', async () => {
     const { user, agent, token } = await session();
     await post(agent, { _csrf: token });
