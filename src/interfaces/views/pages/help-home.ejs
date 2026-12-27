@@ -52,7 +52,7 @@
 
   <% if (start) { %>
   <section class="path" aria-labelledby="path-h">
-    <div class="path-head"><h2 id="path-h"><a href="<%= href('/help/start') %>"><%= t('help.sections.start.title') %></a></h2><p><%= t('help.home.pathText', { number: languageCount }) %></p></div>
+    <div class="path-head"><h2 id="path-h"><%= t('help.sections.start.title') %></h2><p><%= t('help.home.pathText', { number: languageCount }) %></p></div>
     <ol>
       <% start.articles.forEach(function (a) { var ok = done(a.slug); %>
       <li class="<%= ok ? 'done' : '' %>"><a href="<%= href(a.url) %>"><span class="n"><% if (ok) { %><%- icon('check', 'ic-sm') %><% } else if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><span class="t"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %></span><% if (ok) { %><span class="s"><%= t('help.path.done') %></span><% } %></a></li>
