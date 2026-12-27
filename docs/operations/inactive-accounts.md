@@ -1,0 +1,130 @@
+# Unused accounts and data requests
+
+Two maintenance scripts, both run inside the app's container (`red`) with
+the app's own settings and database.
+
+## Deleting accounts not used for two years
+
+`scripts/inactive-accounts.js` deletes accounts that have not been used for
+24 months, after two email warnings.
+
+**Last use** is the latest of the account's `lastSeen` days (Alexa, Google,
+Node-RED, a sign-in to the site). Tracking started with release 0.55
+(deployed 24 December 2026). An account with no `lastSeen` counts from
+that day, or from the day it was created if that is later. Older use is not
+inferred, so nothing can be deleted before 24 December 2028.
+
+**Timeline**
+
+| When | What happens |
+| --- | --- |
+| 30 days before two years without use | First warning email; the deletion day is set (`inactivity.deleteOn`) |
+| 7 days before the deletion day | Reminder email |
+| The deletion day | Account deleted, then a short confirmation email |
+
+- Every warning gives at least 30 days' notice. If the job has not run for a
+  while and finds an account already past two years, it sends the first
+  warning and deletes 30 days later.
+- Any use after the warning (a sign-in, or a device used through Alexa,
+  Google Home or Node-RED) keeps the account: the next run clears the
+  warning.
+- Emails are in the account's chosen language (English if none) and go to
+  unverified addresses too.
+- Superuser accounts are never warned or deleted. Accounts with no email
+  address cannot be warned, so they are kept and counted.
+- A warning that fails to send is not recorded; the next run tries again,
+  and the 30 days start from the warning that was sent.
+- Deletion removes the same data as **Delete account** in My Account
+  (`src/services/account-deletion.js`): the account, its devices and their
+  state, its Alexa and Google Home links and tokens, the Login with Amazon
+  tokens and its MQTT topics entry.
+
+### Running it
+
+Try a dry run first. It changes nothing and sends nothing:
+
+```sh
+docker exec red node scripts/inactive-accounts.js
+```
+
+Then run it daily with `--apply` from the host's crontab:
+
+```cron
+15 3 * * * docker exec red node scripts/inactive-accounts.js --apply >> /var/log/red-inactive-accounts.log 2>&1
+```
+
+Options:
+
+- `--apply`: send the emails and delete. Without it, the script only counts.
+- `--limit <n>`: delete at most n accounts in one run (default 50).
+- `--max-emails <n>`: send at most n warnings and reminders in one run
+  (default 200). The rest go on later runs, each still with 30 days'
+  notice. The first warnings for accounts with no `lastSeen` all fall due
+  on 24 November 2028, so this cap spreads them out.
+
+The script refuses to run in preview mode (`PREVIEW_MODE=1`), and refuses
+`--apply` when `MAIL_SERVER` or `MAIL_USER` is not set. Mail also goes
+through the sender's own preview guard.
+
+`INACTIVE_TRACKING_START` (`YYYY-MM-DD`, default `2026-12-24`) moves the
+tracking start day. Change it only if `lastSeen` data was lost.
+
+### Reading the output
+
+The output holds counts only, never user names, email addresses or ids.
+
+```text
+Run (--apply)
+Accounts checked: 12
+First warnings sent: 3
+Reminders sent: 1
+Accounts deleted: 2
+Deletion confirmations sent: 2
+Warnings cleared (used again): 1
+Due a warning but no email address (kept): 0
+Left for a later run (over the limits): 0 warnings, 0 deletions
+Failed: 0 warnings, 0 reminders, 0 deletions, 0 confirmations
+```
+
+- **Accounts checked**: accounts that might have something due (warned, or
+  old enough to be close). This is not the number of accounts on the site.
+- **Left for a later run**: over `--limit` or `--max-emails`. These are
+  handled on the next runs.
+- **Failed**: exit status 1. Failed warnings and reminders are retried on
+  the next run. A failed deletion leaves the account in place and is
+  retried. A failed confirmation is not retried, because the account is
+  already gone. If failures repeat, check the mail settings and the app's
+  log.
+
+In a dry run, the same lines read "due" instead of "sent" or "deleted".
+
+Exit status: 0 done; 1 something failed, or the run was refused; 2 the
+arguments were wrong.
+
+## Data export on request
+
+`scripts/export-account.js` writes one person's data as JSON to standard
+output. Write it to a file only you can read:
+
+```sh
+(umask 077; docker exec red node scripts/export-account.js --username <name> > export.json)
+(umask 077; docker exec red node scripts/export-account.js --email <address> > export.json)
+```
+
+- `--email` matches in any letter case. If more than one account has the
+  address, the script stops and asks for `--username`.
+- The export contains: an `about` header (what each part is, and when it
+  was exported), the account details, the `lastSeen` days, linked services
+  (Alexa and Google Home linked or not, and since when), any outstanding
+  deletion warning, and every device with its state.
+- Left out as secrets: the password hash and salt, the MQTT password, all
+  OAuth and Login with Amazon codes and tokens, and device PINs.
+- Nothing is logged. Standard output holds the export only. The app's own
+  log lines go to standard error, and error messages never repeat the name
+  or address given.
+
+Check that the file is the right person's before you send it, and delete
+your copy once it has been sent.
+
+Exit status: 0 written; 1 no single account matches, or the export failed;
+2 the arguments were wrong.
