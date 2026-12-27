@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Wybierz **Zarejestruj się** u góry strony.
+1. Wybierz **Załóż konto** u góry strony.
 2. Wybierz nazwę użytkownika: od 5 do 15 małych liter lub cyfr. Używasz jej do logowania tutaj, w Node-RED oraz przy łączeniu Alexy lub Google.
 3. Podaj adres e-mail, kraj i hasło. Hasło musi mieć co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfrę lub symbol.
 4. Otwórz e-mail, który od nas dostaniesz, i kliknij link, aby zweryfikować konto.

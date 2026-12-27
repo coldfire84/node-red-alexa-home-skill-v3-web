@@ -14,7 +14,7 @@ contexts: linking, link-warning
 1. Abre la app Google Home y toca **Add** (+).
 2. Elige configurar un dispositivo compatible con Google (el texto cambia según la versión de la app).
 3. Busca **Node-RED Smart Home Control** y selecciónalo.
-4. Inicia sesión con tu nombre de usuario [[username]] y tu contraseña, y toca **Autorizar**.
+4. Inicia sesión con tu nombre de usuario [[username]] y tu contraseña, y toca **Vincular cuenta**.
 
 ![La página de inicio de sesión de este sitio tal como aparece durante la vinculación](/static/help/linking-sign-in.webp)
 

@@ -14,7 +14,7 @@ Izmantojat tikai Alexa? Tā vietā skatiet [Savienojiet Alexa](/help/start/conne
 1. Atveriet Google Home lietotni un pieskarieties **Add** (+).
 2. Izvēlieties iestatīt ierīci, kas darbojas ar Google (formulējums dažādās lietotnes versijās atšķiras).
 3. Meklējiet **Node-RED Smart Home Control** un atlasiet to.
-4. Pierakstieties ar savu lietotājvārdu [[username]] un paroli, pēc tam pieskarieties **Autorizēt**.
+4. Pierakstieties ar savu lietotājvārdu [[username]] un paroli, pēc tam pieskarieties **Saistīt kontu**.
 
 ![Šīs vietnes pierakstīšanās lapa, kā tā izskatās sasaistes laikā](/static/help/linking-sign-in.webp)
 

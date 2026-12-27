@@ -14,7 +14,7 @@ Naudojate tik Alexa? Tuomet žr. [Prijunkite Alexa](/help/start/connect-alexa). 
 1. Atidarykite Google Home programėlę ir bakstelėkite **Add** (+).
 2. Pasirinkite nustatyti įrenginį, kuris veikia su Google (formuluotė skiriasi pagal programėlės versiją).
 3. Ieškokite **Node-RED Smart Home Control** ir jį pasirinkite.
-4. Prisijunkite naudotojo vardu [[username]] ir slaptažodžiu, tada bakstelėkite **Suteikti prieigą**.
+4. Prisijunkite naudotojo vardu [[username]] ir slaptažodžiu, tada bakstelėkite **Susieti paskyrą**.
 
 ![Šios svetainės prisijungimo puslapis, rodomas susiejimo metu](/static/help/linking-sign-in.webp)
 

@@ -14,7 +14,7 @@ Izmantojat tikai Google Home? Tā vietā skatiet [Savienojiet Google Home](/help
 1. Tālrunī atveriet Alexa lietotni un pieskarieties **More**, pēc tam **Skills & Games**.
 2. Meklējiet **Node-RED Smart Home Control** un atveriet prasmi.
 3. Pieskarieties **Enable to Use**. Atveras šīs vietnes pierakstīšanās lapa.
-4. Pierakstieties ar savu lietotājvārdu [[username]] un paroli, pēc tam pieskarieties **Autorizēt**.
+4. Pierakstieties ar savu lietotājvārdu [[username]] un paroli, pēc tam pieskarieties **Saistīt kontu**.
 
 Izvēļņu nosaukumi Alexa lietotnē laiku pa laikam mainās un dažādās valstīs atšķiras. Ja nevarat atrast **Skills & Games**, meklējiet prasmes nosaukumu Alexa lietotnē.
 

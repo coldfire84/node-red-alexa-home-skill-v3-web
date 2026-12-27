@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Puslapio viršuje pasirinkite **Registruotis**.
+1. Puslapio viršuje pasirinkite **Sukurti paskyrą**.
 2. Pasirinkite naudotojo vardą: nuo 5 iki 15 mažųjų raidžių arba skaičių. Jo reikės prisijungiant čia ir Node-RED, taip pat susiejant Alexa ar Google.
 3. Įveskite el. pašto adresą, šalį ir slaptažodį: bent 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.
 4. Atidarykite mūsų atsiųstą laišką ir spustelėkite jame esančią nuorodą, kad patvirtintumėte paskyrą.

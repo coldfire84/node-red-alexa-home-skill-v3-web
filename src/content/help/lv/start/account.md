@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Lapas augšdaļā izvēlieties **Reģistrēties**.
+1. Lapas augšdaļā izvēlieties **Izveidot kontu**.
 2. Izvēlieties lietotājvārdu: no 5 līdz 15 mazajiem burtiem vai cipariem. Ar to jūs pierakstāties šeit un Node-RED, kā arī sasaistāt Alexa vai Google.
 3. Ievadiet savu e-pasta adresi un valsti, kā arī vismaz 12 rakstzīmju paroli ar lielajiem un mazajiem burtiem un ciparu vai simbolu.
 4. Atveriet mūsu nosūtīto e-pastu un atveriet tajā esošo saiti, lai verificētu savu kontu.

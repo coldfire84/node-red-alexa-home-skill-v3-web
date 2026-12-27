@@ -4,7 +4,7 @@
 // over, for the site's messages (src/locales) and the help articles
 // (src/content/help), and whether the help uses the site's own labels
 // (src/locales/glossary.json). Used by scripts/i18n-status.js,
-// scripts/i18n-mark.js and test/hardening/63-translations-up-to-date.test.js.
+// scripts/i18n-mark.js and test/hardening/64-translations-up-to-date.test.js.
 //
 // Each message file has a record, src/locales/.source/<file>.json: for each
 // of its messages, a short hash of the English it was translated from. When

@@ -14,7 +14,7 @@ Sie nutzen nur Alexa? Dann lesen Sie stattdessen [Alexa verbinden](/help/start/c
 1. Öffnen Sie die Google Home App und tippen Sie auf **Hinzufügen** (+).
 2. Wählen Sie, dass Sie ein Gerät einrichten möchten, das mit Google funktioniert (der Wortlaut unterscheidet sich je nach App-Version).
 3. Suchen Sie nach **Node-RED Smart Home Control** und wählen Sie es aus. Auf Deutsch zeigt Google Home den Dienst als **Node-RED Smart Home-Steuerung** an.
-4. Melden Sie sich mit Ihrem Benutzernamen [[username]] und Ihrem Passwort an und tippen Sie dann auf **Autorisieren**.
+4. Melden Sie sich mit Ihrem Benutzernamen [[username]] und Ihrem Passwort an und tippen Sie dann auf **Konto verknüpfen**.
 
 ![Die Anmeldeseite dieser Website, wie sie beim Verknüpfen erscheint](/static/help/linking-sign-in.webp)
 

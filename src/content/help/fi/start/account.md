@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Valitse sivun yläreunasta **Rekisteröidy**.
+1. Valitse sivun yläreunasta **Luo tili**.
 2. Valitse käyttäjätunnus: 5–15 pientä kirjainta tai numeroa. Käytät sitä, kun kirjaudut tänne ja Node-REDiin ja kun linkität Alexan tai Googlen.
 3. Anna sähköpostiosoitteesi ja maasi sekä vähintään 12 merkin salasana, jossa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.
 4. Avaa lähettämämme sähköpostiviesti ja vahvista tilisi viestissä olevasta linkistä.

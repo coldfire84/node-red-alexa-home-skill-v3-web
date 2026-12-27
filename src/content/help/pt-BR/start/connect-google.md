@@ -14,7 +14,7 @@ Só usa a Alexa? Então veja [Conecte a Alexa](/help/start/connect-alexa). Você
 1. Abra o app Google Home e toque em **Add** (+).
 2. Escolha configurar um dispositivo compatível com o Google (o texto muda entre as versões do app).
 3. Pesquise **Node-RED Smart Home Control** e selecione o serviço.
-4. Entre com seu nome de usuário [[username]] e sua senha e toque em **Autorizar**.
+4. Entre com seu nome de usuário [[username]] e sua senha e toque em **Vincular conta**.
 
 ![A página de login deste site, como aparece durante a vinculação](/static/help/linking-sign-in.webp)
 

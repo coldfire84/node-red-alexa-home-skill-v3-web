@@ -91,7 +91,7 @@ Say "Hey Google, set [[device|Lounge Lamp]] to 40 percent".
 4. The **Events: state** node sees the change, and the second function sends `{ "power": "ON", "brightness": 40 }` to the state node. The Alexa and Google apps show the light on at 40%.
 
 ```check
-Turn the light off in Home Assistant: within a few seconds the Alexa and Google apps show it as off. If they do not, check that both Home Assistant nodes use the same entity, and that **Report State** is on for the device here.
+Turn the light off in Home Assistant: within a few seconds the Alexa and Google apps show it as off. If they do not, check that both Home Assistant nodes use the same entity, and that **Report state** is on for the device here.
 ```
 
 ## Other entities {#other}

@@ -14,7 +14,7 @@ Só usa o Google Home? Então veja [Conecte o Google Home](/help/start/connect-g
 1. Abra o app Alexa no seu celular e toque em **More** e depois em **Skills & Games**.
 2. Pesquise **Node-RED Smart Home Control** e abra a skill.
 3. Toque em **Enable to Use**. Uma página de login deste site é aberta.
-4. Entre com seu nome de usuário [[username]] e sua senha e toque em **Autorizar**.
+4. Entre com seu nome de usuário [[username]] e sua senha e toque em **Vincular conta**.
 
 Os nomes dos menus no app Alexa mudam de vez em quando e variam de país para país. Se não encontrar **Skills & Games**, pesquise o nome da skill no app Alexa.
 

@@ -14,7 +14,7 @@ Käytätkö vain Google Homea? [Yhdistä Google Home](/help/start/connect-google
 1. Avaa Alexa-sovellus puhelimessasi ja napauta **More** ja sitten **Skills & Games**.
 2. Hae **Node-RED Smart Home Control** ja avaa taito.
 3. Napauta **Enable to Use**. Tämän sivuston kirjautumissivu avautuu.
-4. Kirjaudu sisään käyttäjätunnuksellasi [[username]] ja salasanallasi ja napauta sitten **Valtuuta**.
+4. Kirjaudu sisään käyttäjätunnuksellasi [[username]] ja salasanallasi ja napauta sitten **Linkitä tili**.
 
 Alexa-sovelluksen valikoiden nimet muuttuvat ajoittain ja vaihtelevat maittain. Jos et löydä kohtaa **Skills & Games**, hae taidon nimeä Alexa-sovelluksessa.
 

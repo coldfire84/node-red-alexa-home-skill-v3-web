@@ -67,7 +67,7 @@ English of a message changes, every translation of it becomes stale.
   `npm run i18n:mark -- <file> <key...>`, or
   `npm run i18n:mark -- <file> --all` when the whole file has been checked
   against the current English.
-- The tests (test/hardening/63-translations-up-to-date.test.js) fail when a
+- The tests (test/hardening/64-translations-up-to-date.test.js) fail when a
   base language (not en-US, es-MX or pt-PT) has a stale or unrecorded
   message, and when translated help uses an English label. To release an
   English change before its translations, add the keys to

@@ -7,7 +7,7 @@ revision: 1
 contexts: register
 ---
 
-1. Choose **Register** at the top of the page.
+1. Choose **Create account** at the top of the page.
 2. Pick a username: 5 to 15 lower-case letters or numbers. You use it to sign in here, in Node-RED and when you link Alexa or Google.
 3. Enter your email address and country, and a password of at least 12 characters with upper and lower case letters and a number or symbol.
 4. Open the email we send you and follow the link to verify your account.

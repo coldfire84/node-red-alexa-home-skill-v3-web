@@ -14,7 +14,7 @@ contexts: linking, link-warning
 1. Abre la app de Alexa en tu celular y toca **Más** y después **Skills & Games**.
 2. Busca **Node-RED Smart Home Control** y abre la skill.
 3. Toca **Enable to Use**. Se abre una página de inicio de sesión de este sitio.
-4. Inicia sesión con tu nombre de usuario [[username]] y tu contraseña, y toca **Autorizar**.
+4. Inicia sesión con tu nombre de usuario [[username]] y tu contraseña, y toca **Vincular cuenta**.
 
 Los nombres de los menús de la app de Alexa cambian de vez en cuando y varían según el país. Si no encuentras **Skills & Games**, busca el nombre de la skill en la app de Alexa.
 

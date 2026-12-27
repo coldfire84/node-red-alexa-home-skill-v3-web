@@ -8,11 +8,11 @@ related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 
 ## Change your password {#password}
 
-Open **My Account** from the **Account** menu and choose **Change Password**. The new password works on this site and for the Node-RED nodes: enter it in your Node-RED account settings too, then deploy.
+Open **My Account** from the **Account** menu and choose **Change password**. The new password works on this site and for the Node-RED nodes: enter it in your Node-RED account settings too, then deploy.
 
 ## Forgotten password {#forgotten}
 
-Choose **Log in**, then the link to reset your password, and enter your email address. Follow the link in the email.
+Choose **Sign in**, then the link to reset your password, and enter your email address. Follow the link in the email.
 
 ## Email address and country {#email}
 

@@ -14,7 +14,7 @@ Só utiliza o Google Home? Consulte antes [Ligue o Google Home](/help/start/conn
 1. Abra a aplicação Alexa no seu telemóvel e toque em **More** e depois em **Skills & Games**.
 2. Pesquise **Node-RED Smart Home Control** e abra a skill.
 3. Toque em **Enable to Use**. Abre-se uma página de início de sessão deste site.
-4. Inicie sessão com o seu nome de utilizador [[username]] e a sua palavra-passe e toque em **Autorizar**.
+4. Inicie sessão com o seu nome de utilizador [[username]] e a sua palavra-passe e toque em **Associar conta**.
 
 Os nomes dos menus na aplicação Alexa mudam de vez em quando e variam de país para país. Se não encontrar **Skills & Games**, pesquise o nome da skill na aplicação Alexa.
 

@@ -14,7 +14,7 @@ Naudojate tik Google Home? Tuomet žr. [Prijunkite Google Home](/help/start/conn
 1. Telefone atidarykite Alexa programėlę ir bakstelėkite **More**, tada **Skills & Games**.
 2. Ieškokite **Node-RED Smart Home Control** ir atidarykite įgūdį.
 3. Bakstelėkite **Enable to Use**. Atsidarys šios svetainės prisijungimo puslapis.
-4. Prisijunkite naudotojo vardu [[username]] ir slaptažodžiu, tada bakstelėkite **Suteikti prieigą**.
+4. Prisijunkite naudotojo vardu [[username]] ir slaptažodžiu, tada bakstelėkite **Susieti paskyrą**.
 
 Alexa programėlės meniu pavadinimai retkarčiais keičiasi ir skiriasi pagal šalį. Jei nerandate **Skills & Games**, Alexa programėlėje ieškokite įgūdžio pavadinimo.
 

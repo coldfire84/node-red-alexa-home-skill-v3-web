@@ -14,7 +14,7 @@ Bruger du kun Google Home? Så se [Forbind Google Home](/help/start/connect-goog
 1. Åbn Alexa-appen på din telefon, og tryk på **More** og derefter **Skills & Games**.
 2. Søg efter **Node-RED Smart Home Control**, og åbn skillen.
 3. Tryk på **Enable to Use**. En login-side fra dette websted åbner.
-4. Log ind med dit brugernavn [[username]] og din adgangskode, og tryk derefter på **Godkend**.
+4. Log ind med dit brugernavn [[username]] og din adgangskode, og tryk derefter på **Tilknyt konto**.
 
 Menunavnene i Alexa-appen ændrer sig fra tid til anden og er forskellige fra land til land. Hvis du ikke kan finde **Skills & Games**, så søg efter skillens navn i Alexa-appen.
 

@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Velg **Registrer deg** øverst på siden.
+1. Velg **Opprett konto** øverst på siden.
 2. Velg et brukernavn: 5 til 15 små bokstaver eller tall. Du bruker det til å logge på her, i Node-RED og når du kobler til Alexa eller Google.
 3. Skriv inn e-postadressen din og landet ditt, og et passord på minst 12 tegn med store og små bokstaver og et tall eller symbol.
 4. Åpne e-posten vi sender deg, og følg lenken for å bekrefte kontoen din.

@@ -7,7 +7,7 @@ source: 1
 contexts: register
 ---
 
-1. Elige **Registrarse** en la parte superior de la página.
+1. Elige **Crear cuenta** en la parte superior de la página.
 2. Elige un nombre de usuario: de 5 a 15 letras minúsculas o números. Lo usarás para iniciar sesión aquí, en Node-RED y cuando vincules Alexa o Google.
 3. Ingresa tu dirección de correo electrónico y tu país, y una contraseña de al menos 12 caracteres con mayúsculas y minúsculas y un número o un símbolo.
 4. Abre el correo que te enviamos y sigue el enlace para verificar tu cuenta.

@@ -14,7 +14,7 @@ Käytätkö vain Alexaa? [Yhdistä Alexa](/help/start/connect-alexa) sen sijaan.
 1. Avaa Google Home -sovellus ja napauta **Add** (+).
 2. Valitse Googlen kanssa toimivan laitteen määrittäminen (sanamuoto vaihtelee sovelluksen versioittain).
 3. Hae **Node-RED Smart Home Control** ja valitse se.
-4. Kirjaudu sisään käyttäjätunnuksellasi [[username]] ja salasanallasi ja napauta sitten **Valtuuta**.
+4. Kirjaudu sisään käyttäjätunnuksellasi [[username]] ja salasanallasi ja napauta sitten **Linkitä tili**.
 
 ![Tämän sivuston kirjautumissivu sellaisena kuin se näkyy linkityksen aikana](/static/help/linking-sign-in.webp)
 
