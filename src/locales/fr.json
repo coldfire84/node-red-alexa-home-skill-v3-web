@@ -55,8 +55,8 @@
     "close": "Fermer"
   },
   "home": {
-    "support": "Vous pouvez participer aux frais de développement et d'hébergement de ce service via PayPal : {{paypalButton}} ou bien via <a href=\"{{sponsors}}\">le programme GitHub Sponsors.</a>",
-    "donate": "Faire un don avec PayPal"
+    "support": "Les dons financent l'hébergement et le développement de ce service. Vous pouvez donner via {{paypalButton}} ou <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Contrôle de la luminosité",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "À propos de ce service",
-    "origins": "Découvrez les origines de ce service <a href=\"{{url}}\">ici</a>",
-    "helpHeading": "Besoin d'aide ?",
+    "origins": "Il est né de l'<a href=\"{{url}}\">Alexa Home Skill for Node-RED</a> de Ben Hardill.",
+    "helpHeading": "Obtenir de l'aide",
     "help": "Commencez par l'<a href=\"/help\">aide</a> : des guides pas à pas, des flux tout prêts et des réponses aux problèmes courants.",
     "stuck": "Posez vos questions, signalez les bogues et proposez des fonctions dans le <a href=\"{{issues}}\">dépôt GitHub du projet</a>.",
     "disclaimerHeading": "Avertissement",
-    "disclaimer": "Moi-même / les créateurs et contributeurs de ce service et/ou de ce site web ne sommes pas responsables des problèmes découlant de son utilisation, y compris la perte ou les dommages causés à des équipements ou à des biens, les blessures ou les décès. Vous utilisez ce service à vos propres risques.",
-    "privacyHeading": "Politique de confidentialité",
-    "privacyLink": "Cliquez pour consulter la <a href=\"/privacy\">Politique de confidentialité</a> associée à ce service.",
-    "privacySummary": "Concrètement, des données personnelles limitées sont conservées, à savoir votre adresse e-mail, votre nom d'utilisateur, votre pays de résidence et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont également conservées dans les journaux du proxy inverse et dans Google Analytics afin d'aider à résoudre les problèmes du service.",
-    "cookiesSummary": "Des cookies sont utilisés pour maintenir les sessions du navigateur et suivre les performances du service via les plateformes Google Analytics. Ces données permettent d'améliorer et de développer le service à l'avenir pour résoudre les problèmes de performances.",
+    "disclaimer": "Les créateurs et contributeurs de ce service et de ce site ne sont pas responsables des problèmes découlant de son utilisation, y compris les pertes ou dommages liés à l'équipement, aux biens, aux blessures ou à la vie. Vous utilisez ce service à vos propres risques.",
+    "privacyHeading": "Confidentialité",
+    "privacyLink": "Lisez la <a href=\"/privacy\">Politique de confidentialité</a> complète.",
+    "privacySummary": "Nous stockons peu de données personnelles : votre adresse e-mail, votre nom d'utilisateur, votre pays et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont aussi conservées dans les journaux du proxy inverse et dans Google Analytics, pour aider à résoudre les problèmes du service.",
+    "cookiesSummary": "Les cookies maintiennent votre session de navigation et mesurent les performances du service via Google Analytics. Nous utilisons ces données pour repérer et corriger les problèmes de performances.",
     "intro": "{{brand}} relie Amazon Alexa et Google Home à vos flux Node-RED.",
     "creditsHeading": "Crédits photo",
     "creditsIntro": "Les photos de la page d'accueil proviennent d'Unsplash et sont utilisées selon la <a href=\"{{license}}\">licence Unsplash</a>.",
-    "creditsItem": "Photo de <a href=\"{{profile}}\">{{name}}</a> sur <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Photo de <a href=\"{{profile}}\">{{name}}</a> sur <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Soutenir le service",
+    "creditsLink": "Voir toutes les photos et leurs photographes"
   },
   "login": {
     "heading": "Connexion",

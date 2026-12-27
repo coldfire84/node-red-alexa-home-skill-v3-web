@@ -55,8 +55,8 @@
     "close": "Cerrar"
   },
   "home": {
-    "support": "Puedes contribuir a los costes de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
-    "donate": "Donar con PayPal"
+    "support": "Los donativos pagan el alojamiento y el desarrollo de este servicio. Puedes donar a través de {{paypalButton}} o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Control de brillo",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "Acerca de este servicio",
-    "origins": "Puedes leer sobre el origen de este servicio <a href=\"{{url}}\">aquí</a>",
-    "helpHeading": "¿Necesitas ayuda?",
+    "origins": "Nació a partir de la <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a> de Ben Hardill.",
+    "helpHeading": "Obtener ayuda",
     "help": "Empieza por la <a href=\"/help\">ayuda</a>: guías paso a paso, flujos listos para usar y respuestas a problemas habituales.",
     "stuck": "Envía preguntas, errores y propuestas en el <a href=\"{{issues}}\">repositorio de GitHub del proyecto</a>.",
     "disclaimerHeading": "Exención de responsabilidad",
-    "disclaimer": "Ni yo ni los creadores y colaboradores de este servicio y/o sitio web somos responsables de ningún problema derivado de su uso, incluidas pérdidas o daños relacionados con equipos, bienes, lesiones o la vida. Utilizas este servicio bajo tu propia responsabilidad.",
-    "privacyHeading": "Política de privacidad",
-    "privacyLink": "Haz clic para ver la <a href=\"/privacy\">Política de privacidad</a> asociada a este servicio.",
-    "privacySummary": "En la práctica, se almacena una cantidad limitada de datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país de residencia y la información que introduces para los dispositivos concretos que quieres controlar. Las direcciones IP también se almacenan en los registros del proxy inverso y en Google Analytics para ayudar a resolver problemas del servicio.",
-    "cookiesSummary": "Las cookies se usan para mantener las sesiones del navegador y medir el rendimiento del servicio a través de las plataformas de Google Analytics. Estos datos permiten futuras mejoras o desarrollos del servicio para resolver problemas de rendimiento.",
+    "disclaimer": "Los creadores y colaboradores de este servicio y sitio web no son responsables de ningún problema derivado de su uso, incluidas pérdidas o daños relacionados con equipos, bienes, lesiones o la vida. Utilizas este servicio bajo tu propia responsabilidad.",
+    "privacyHeading": "Privacidad",
+    "privacyLink": "Lee la <a href=\"/privacy\">Política de privacidad</a> completa.",
+    "privacySummary": "Guardamos pocos datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país y los datos que introduces para los dispositivos que quieres controlar. Las direcciones IP también se guardan en los registros del proxy inverso y en Google Analytics, para ayudar a resolver problemas del servicio.",
+    "cookiesSummary": "Las cookies mantienen tu sesión del navegador y miden el rendimiento del servicio a través de Google Analytics. Usamos estos datos para encontrar y resolver problemas de rendimiento.",
     "intro": "{{brand}} conecta Amazon Alexa y Google Home con tus flujos de Node-RED.",
     "creditsHeading": "Créditos de las fotos",
     "creditsIntro": "Las fotos de la página de inicio proceden de Unsplash y se usan conforme a la <a href=\"{{license}}\">licencia de Unsplash</a>.",
-    "creditsItem": "Foto de <a href=\"{{profile}}\">{{name}}</a> en <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Foto de <a href=\"{{profile}}\">{{name}}</a> en <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Apoyar el servicio",
+    "creditsLink": "Ver todas las fotos y sus fotógrafos"
   },
   "login": {
     "heading": "Iniciar sesión",

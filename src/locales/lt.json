@@ -55,8 +55,8 @@
     "close": "Uždaryti"
   },
   "home": {
-    "support": "Šios paslaugos tolesnę plėtrą ir prieglobos išlaidas galite paremti per PayPal: {{paypalButton}} arba per <a href=\"{{sponsors}}\">GitHub Sponsors programą.</a>",
-    "donate": "Paaukoti per PayPal"
+    "support": "Aukos padengia šios paslaugos prieglobos ir plėtros išlaidas. Paremti galite per {{paypalButton}} arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Ryškumo valdymas",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "Apie šią paslaugą",
-    "origins": "Apie šios paslaugos atsiradimą galite paskaityti <a href=\"{{url}}\">čia</a>",
-    "helpHeading": "Reikia pagalbos?",
+    "origins": "Ji išaugo iš Beno Hardillo projekto <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
+    "helpHeading": "Pagalba",
     "help": "Pradėkite nuo <a href=\"/help\">pagalbos</a>: žingsnis po žingsnio vadovai, paruošti srautai ir atsakymai į dažnas problemas.",
     "stuck": "Klausimus, klaidas ir pasiūlymus teikite <a href=\"{{issues}}\">projekto GitHub saugykloje</a>.",
     "disclaimerHeading": "Atsakomybės apribojimas",
-    "disclaimer": "Aš / šios paslaugos ir (arba) svetainės kūrėjai ir bendraautoriai neatsakome už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
-    "privacyHeading": "Privatumo politika",
-    "privacyLink": "Spustelėkite, kad peržiūrėtumėte su šia paslauga susijusią <a href=\"/privacy\">privatumo politiką</a>.",
-    "privacySummary": "Iš esmės saugomi riboti asmens duomenys, t. y. jūsų el. pašto adresas, naudotojo vardas, gyvenamoji šalis ir informacija, kurią įvedate apie konkrečius įrenginius, kuriuos norite valdyti. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
-    "cookiesSummary": "Slapukai naudojami naršyklės seansams palaikyti ir paslaugos veikimui stebėti per Google Analytics platformas. Šie duomenys leidžia ateityje tobulinti / plėtoti paslaugą ir spręsti veikimo problemas.",
+    "disclaimer": "Šios paslaugos ir svetainės kūrėjai bei bendraautoriai neatsako už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
+    "privacyHeading": "Privatumas",
+    "privacyLink": "Perskaitykite visą <a href=\"/privacy\">privatumo politiką</a>.",
+    "privacySummary": "Saugome nedaug asmens duomenų: jūsų el. pašto adresą, naudotojo vardą, šalį ir informaciją, kurią įvedate apie norimus valdyti įrenginius. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
+    "cookiesSummary": "Slapukai palaiko naršyklės seansą ir per Google Analytics matuoja paslaugos veikimą. Šiuos duomenis naudojame veikimo problemoms rasti ir šalinti.",
     "intro": "{{brand}} sujungia Amazon Alexa ir Google Home su jūsų Node-RED srautais.",
     "creditsHeading": "Nuotraukų autoriai",
     "creditsIntro": "Pagrindinio puslapio nuotraukos yra iš Unsplash ir naudojamos pagal <a href=\"{{license}}\">Unsplash licenciją</a>.",
-    "creditsItem": "Nuotrauka: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Nuotrauka: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Paremkite paslaugą",
+    "creditsLink": "Peržiūrėti visas nuotraukas ir jų autorius"
   },
   "login": {
     "heading": "Prisijunkite",

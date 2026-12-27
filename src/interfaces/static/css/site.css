@@ -1405,3 +1405,13 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   [data-devices-view=list] .dev-caps,[data-devices-view=list] .dev-state,[data-devices-view=list] .dev-desc{display:none}
   [data-devices-view=list] .dev-flag{grid-area:flag;grid-row:auto;grid-column:auto;padding-left:48px}
 }
+
+/* Account forms, the about and error pages, help sections */
+.auth .input-lower{text-transform:lowercase}
+.auth .input-code{font-family:var(--f-mono);font-size:15px;letter-spacing:.01em}
+.auth .field .form-text{font-size:14px;line-height:1.45;color:var(--ink-2);margin:6px 0 0}
+.auth .auth-lead{margin-bottom:8px}
+.auth form > .auth-message{margin:16px 0 0}
+.about-page .about-lead{font-size:clamp(18px,1.6vw,20px);line-height:1.5;color:var(--ink)}
+.auth .auth-actions .btn-pill{white-space:normal;line-height:1.25;padding-block:12px;text-align:center}
+.auth h1[tabindex="-1"]:focus{outline:none}

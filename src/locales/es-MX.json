@@ -1,13 +1,13 @@
 {
   "home": {
-    "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>"
+    "support": "Las donaciones pagan el alojamiento y el desarrollo de este servicio. Puedes donar a través de {{paypalButton}} o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },
   "interfaces": {
     "Speaker": "Control de bocina",
     "StepSpeaker": "Control de bocina por pasos"
   },
   "about": {
-    "privacySummary": "En la práctica, se almacena una cantidad limitada de datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país de residencia y la información que ingresas para los dispositivos concretos que quieres controlar. Las direcciones IP también se almacenan en los registros del proxy inverso y en Google Analytics para ayudar a resolver problemas del servicio."
+    "privacySummary": "Guardamos pocos datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país y los datos que ingresas para los dispositivos que quieres controlar. Las direcciones IP también se guardan en los registros del proxy inverso y en Google Analytics, para ayudar a resolver problemas del servicio."
   },
   "login": {
     "lostPassword": "¿Olvidaste tu contraseña?"

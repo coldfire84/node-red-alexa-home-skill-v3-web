@@ -55,8 +55,8 @@
     "close": "Aizvērt"
   },
   "home": {
-    "support": "Šī pakalpojuma turpmāko izstrādi un uzturēšanas izmaksas varat atbalstīt, izmantojot PayPal: {{paypalButton}}, vai arī <a href=\"{{sponsors}}\">programmā GitHub Sponsors.</a>",
-    "donate": "Ziedot ar PayPal"
+    "support": "Ziedojumi sedz šī pakalpojuma mitināšanas un izstrādes izmaksas. Ziedot varat ar {{paypalButton}} vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Spilgtuma vadība",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "Par šo pakalpojumu",
-    "origins": "Par šī pakalpojuma izcelsmi varat izlasīt <a href=\"{{url}}\">šeit</a>",
-    "helpHeading": "Nepieciešama palīdzība?",
+    "origins": "Tas izauga no Bena Hārdila projekta <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
+    "helpHeading": "Palīdzība",
     "help": "Sāciet ar <a href=\"/help\">palīdzību</a>: soli pa solim pamācības, gatavas plūsmas un atbildes uz biežākajām problēmām.",
     "stuck": "Jautājumus, kļūdas un ieteikumus iesniedziet <a href=\"{{issues}}\">projekta GitHub repozitorijā</a>.",
     "disclaimerHeading": "Atruna",
-    "disclaimer": "Ne es, ne šī pakalpojuma un/vai vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas šī pakalpojuma lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
-    "privacyHeading": "Privātuma politika",
-    "privacyLink": "Noklikšķiniet, lai skatītu ar šo pakalpojumu saistīto <a href=\"/privacy\">privātuma politiku</a>.",
-    "privacySummary": "Faktiski tiek glabāts ierobežots personas datu apjoms, proti, jūsu e-pasta adrese, lietotājvārds, dzīvesvietas valsts un informācija, ko ievadāt par konkrētām ierīcēm, kuras vēlaties vadīt. IP adreses tiek glabātas arī reversā starpniekservera žurnālos un Google Analytics, lai palīdzētu novērst pakalpojuma problēmas.",
-    "cookiesSummary": "Sīkfaili tiek izmantoti, lai uzturētu pārlūka sesijas un sekotu pakalpojuma veiktspējai, izmantojot Google Analytics platformas. Šie dati ļauj nākotnē uzlabot/ attīstīt pakalpojumu, lai novērstu veiktspējas problēmas.",
+    "disclaimer": "Šī pakalpojuma un vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
+    "privacyHeading": "Privātums",
+    "privacyLink": "Izlasiet visu <a href=\"/privacy\">privātuma politiku</a>.",
+    "privacySummary": "Mēs glabājam nelielu apjomu personas datu: jūsu e-pasta adresi, lietotājvārdu, valsti un informāciju, ko ievadāt par ierīcēm, kuras vēlaties vadīt. IP adreses tiek glabātas arī reversā starpniekservera žurnālos un Google Analytics, lai palīdzētu novērst pakalpojuma problēmas.",
+    "cookiesSummary": "Sīkfaili uztur jūsu pārlūka sesiju un ar Google Analytics mēra pakalpojuma veiktspēju. Šos datus izmantojam, lai atrastu un novērstu veiktspējas problēmas.",
     "intro": "{{brand}} savieno Amazon Alexa un Google Home ar jūsu Node-RED plūsmām.",
     "creditsHeading": "Foto autori",
     "creditsIntro": "Sākumlapas fotoattēli ir no Unsplash un tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash licenci</a>.",
-    "creditsItem": "Foto: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Foto: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Atbalstiet pakalpojumu",
+    "creditsLink": "Skatīt visus fotoattēlus un fotogrāfus"
   },
   "login": {
     "heading": "Pierakstieties",

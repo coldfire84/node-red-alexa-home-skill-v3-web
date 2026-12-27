@@ -55,8 +55,8 @@
     "close": "Lukk"
   },
   "home": {
-    "support": "Du kan støtte de løpende kostnadene til utvikling og drift av denne tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
-    "donate": "Doner med PayPal"
+    "support": "Donasjoner betaler for drift og utvikling av tjenesten. Du kan gi via {{paypalButton}} eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkekontroll",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "Om denne tjenesten",
-    "origins": "Du kan lese om hvordan denne tjenesten ble til <a href=\"{{url}}\">her</a>",
-    "helpHeading": "Trenger du hjelp?",
+    "origins": "Den vokste ut av Ben Hardills <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
+    "helpHeading": "Få hjelp",
     "help": "Start med <a href=\"/help\">hjelpen</a>: trinnvise veiledninger, ferdige flyter og svar på vanlige problemer.",
     "stuck": "Still spørsmål, meld feil og foreslå funksjoner i <a href=\"{{issues}}\">prosjektets GitHub-repository</a>.",
     "disclaimerHeading": "Ansvarsfraskrivelse",
-    "disclaimer": "Jeg eller skaperne og bidragsyterne til denne tjenesten og/eller nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av tjenesten, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller dødsfall. Du bruker denne tjenesten på egen risiko.",
-    "privacyHeading": "Personvernerklæring",
-    "privacyLink": "Klikk for å se <a href=\"/privacy\">personvernerklæringen</a> for denne tjenesten.",
-    "privacySummary": "I praksis lagres begrensede personopplysninger, nemlig e-postadressen din, brukernavnet ditt, bostedslandet ditt og informasjonen du legger inn for enhetene du vil styre. IP-adresser lagres også i logger for omvendt proxy og i Google Analytics for å hjelpe til med feilsøking av problemer med tjenesten.",
-    "cookiesSummary": "Informasjonskapsler brukes til å opprettholde nettleserøkter og spore tjenestens ytelse via Google Analytics-plattformene. Disse opplysningene gjør det mulig å forbedre og videreutvikle tjenesten i fremtiden for å håndtere ytelsesproblemer.",
+    "disclaimer": "Skaperne av og bidragsyterne til denne tjenesten og nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av den, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller tap av liv. Du bruker denne tjenesten på egen risiko.",
+    "privacyHeading": "Personvern",
+    "privacyLink": "Les hele <a href=\"/privacy\">personvernerklæringen</a>.",
+    "privacySummary": "Vi lagrer en liten mengde personopplysninger: e-postadressen din, brukernavnet ditt, landet ditt og opplysningene du legger inn om enhetene du vil styre. IP-adresser lagres også i loggene til den omvendte proxyen og i Google Analytics, for å hjelpe med feilsøking av problemer med tjenesten.",
+    "cookiesSummary": "Informasjonskapsler holder nettleserøkten din i gang og måler tjenestens ytelse via Google Analytics. Vi bruker disse opplysningene til å finne og rette ytelsesproblemer.",
     "intro": "{{brand}} kobler Amazon Alexa og Google Home til Node-RED-flytene dine.",
     "creditsHeading": "Fotokreditering",
     "creditsIntro": "Bildene på forsiden kommer fra Unsplash og brukes under <a href=\"{{license}}\">Unsplash-lisensen</a>.",
-    "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Støtt tjenesten",
+    "creditsLink": "Se alle bildene og fotografene"
   },
   "login": {
     "heading": "Logg på",

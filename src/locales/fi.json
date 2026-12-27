@@ -55,8 +55,8 @@
     "close": "Sulje"
   },
   "home": {
-    "support": "Voit tukea palvelun jatkuvaa kehitystä ja ylläpitokuluja PayPalin kautta: {{paypalButton}} tai vaihtoehtoisesti <a href=\"{{sponsors}}\">GitHub Sponsors -ohjelman kautta.</a>",
-    "donate": "Lahjoita PayPalin kautta"
+    "support": "Lahjoitukset kattavat palvelun ylläpidon ja kehityksen. Voit lahjoittaa näin: {{paypalButton}} tai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Kirkkauden säätö",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "Tietoja palvelusta",
-    "origins": "Voit lukea palvelun taustasta <a href=\"{{url}}\">täältä</a>",
-    "helpHeading": "Tarvitsetko apua?",
+    "origins": "Palvelu sai alkunsa Ben Hardillin projektista <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
+    "helpHeading": "Hae apua",
     "help": "Aloita <a href=\"/help\">ohjeista</a>: vaiheittaiset oppaat, valmiit työnkulut ja vastaukset yleisiin ongelmiin.",
     "stuck": "Kysymykset, virheet ja toiveet voi lähettää <a href=\"{{issues}}\">projektin GitHub-repositorioon</a>.",
     "disclaimerHeading": "Vastuuvapauslauseke",
-    "disclaimer": "Minä tai tämän palvelun ja/tai verkkosivuston tekijät ja avustajat emme ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien menetyksistä tai laitteisiin tai omaisuuteen liittyvistä vahingoista, loukkaantumisesta tai kuolemasta. Käytät tätä palvelua omalla vastuullasi.",
-    "privacyHeading": "Tietosuojakäytäntö",
-    "privacyLink": "Napsauta nähdäksesi tähän palveluun liittyvän <a href=\"/privacy\">tietosuojakäytännön</a>.",
-    "privacySummary": "Käytännössä palveluun tallennetaan rajallisesti henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, asuinmaasi sekä tiedot, jotka annat niistä laitteista, joita haluat ohjata. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämisen tueksi.",
-    "cookiesSummary": "Evästeitä käytetään selainistuntojen ylläpitämiseen ja palvelun suorituskyvyn seurantaan Google Analytics -alustojen avulla. Näitä tietoja käytetään palvelun parantamiseen ja kehittämiseen tulevaisuudessa suorituskykyongelmien ratkaisemiseksi.",
+    "disclaimer": "Tämän palvelun ja verkkosivuston tekijät ja avustajat eivät ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteisiin tai omaisuuteen liittyvät menetykset tai vahingot, loukkaantuminen tai kuolema. Käytät tätä palvelua omalla vastuullasi.",
+    "privacyHeading": "Tietosuoja",
+    "privacyLink": "Lue koko <a href=\"/privacy\">tietosuojakäytäntö</a>.",
+    "privacySummary": "Tallennamme vain vähän henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, maasi ja tiedot, jotka annat ohjattavista laitteistasi. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämiseksi.",
+    "cookiesSummary": "Evästeet ylläpitävät selainistuntoasi ja mittaavat palvelun suorituskykyä Google Analyticsin avulla. Käytämme näitä tietoja suorituskykyongelmien löytämiseen ja korjaamiseen.",
     "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi.",
     "creditsHeading": "Kuvien tekijät",
     "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",
-    "creditsItem": "Kuva: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>"
+    "creditsItem": "Kuva: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Tue palvelua",
+    "creditsLink": "Katso kaikki kuvat ja kuvaajat"
   },
   "login": {
     "heading": "Kirjaudu sisään",

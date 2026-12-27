@@ -55,8 +55,8 @@
     "close": "閉じる"
   },
   "home": {
-    "support": "このサービスの継続的な開発とホスティング費用は、PayPal（{{paypalButton}}）または<a href=\"{{sponsors}}\">GitHub Sponsorsプログラム</a>でご支援いただけます。",
-    "donate": "PayPalで寄付"
+    "support": "このサービスのホスティングと開発は寄付によって支えられています。{{paypalButton}}または<a href=\"{{sponsors}}\">GitHub Sponsors</a>からご支援いただけます。",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "明るさ制御",
@@ -79,20 +79,22 @@
   },
   "about": {
     "heading": "このサービスについて",
-    "origins": "このサービスの成り立ちについては<a href=\"{{url}}\">こちら</a>をご覧ください",
-    "helpHeading": "お困りですか？",
+    "origins": "Ben Hardill氏の<a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>から生まれたサービスです。",
+    "helpHeading": "ヘルプ",
     "help": "まずは<a href=\"/help\">ヘルプ</a>をご覧ください。手順ごとのガイド、用意されたフロー、よくある問題への答えがあります。",
     "stuck": "質問、バグ、機能の要望は<a href=\"{{issues}}\">このプロジェクトの GitHub リポジトリ</a>でお知らせください。",
     "disclaimerHeading": "免責事項",
-    "disclaimer": "私／本サービスおよび/またはWebサイトの作成者と貢献者は、その利用から生じるいかなる問題（機器、財産、負傷または生命に関する損失または損害を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
-    "privacyHeading": "プライバシーポリシー",
-    "privacyLink": "本サービスの<a href=\"/privacy\">プライバシーポリシー</a>はこちらからご覧いただけます。",
-    "privacySummary": "実際に保存される個人データは限られており、メールアドレス、ユーザー名、居住国、および操作したい特定のデバイスについて入力した情報です。サービスの問題のトラブルシューティングに役立てるため、IPアドレスもリバースプロキシのログとGoogle アナリティクスに保存されます。",
-    "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスのプラットフォームを通じてサービスのパフォーマンスを追跡するために使用されます。このデータは、パフォーマンスの問題に対処するための今後のサービスの改善/開発に役立てられます。",
+    "disclaimer": "本サービスおよびWebサイトの作成者と貢献者は、その利用から生じるいかなる問題（機器、財産、負傷または生命に関する損失または損害を含む）についても責任を負いません。本サービスはご自身の責任でご利用ください。",
+    "privacyHeading": "プライバシー",
+    "privacyLink": "<a href=\"/privacy\">プライバシーポリシー</a>の全文をお読みください。",
+    "privacySummary": "保存する個人データはわずかで、メールアドレス、ユーザー名、国、および操作したいデバイスについて入力した情報です。サービスの問題のトラブルシューティングに役立てるため、IPアドレスもリバースプロキシのログとGoogle アナリティクスに保存されます。",
+    "cookiesSummary": "Cookieは、ブラウザのセッションを維持し、Google アナリティクスでサービスのパフォーマンスを測定するために使用されます。このデータは、パフォーマンスの問題を見つけて修正するために使います。",
     "intro": "{{brand}} は、Amazon Alexa と Google Home をあなたの Node-RED フローにつなぎます。",
     "creditsHeading": "写真のクレジット",
     "creditsIntro": "ホームページの写真は Unsplash のもので、<a href=\"{{license}}\">Unsplash ライセンス</a>に基づいて使用しています。",
-    "creditsItem": "写真：<a href=\"{{profile}}\">{{name}}</a>（<a href=\"{{page}}\">Unsplash</a>）"
+    "creditsItem": "写真：<a href=\"{{profile}}\">{{name}}</a>（<a href=\"{{page}}\">Unsplash</a>）",
+    "supportHeading": "サービスを支援する",
+    "creditsLink": "すべての写真と撮影者を見る"
   },
   "login": {
     "heading": "ログイン",
