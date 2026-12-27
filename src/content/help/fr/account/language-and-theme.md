@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Choisissez le bouton de langue en haut de la page (ou la liste en bas de chaque page). Le site existe en 16 langues. Si vous êtes connecté, votre choix est enregistré avec votre compte et sert aussi pour les e-mails.
 
-Articles d'aide : « Premiers pas » existe dans toutes les langues du site. Les autres articles sont pour l'instant en anglais et l'indiquent en haut de la page ; dans les listes de sujets, ils sont marqués **EN**. Les libellés et messages de Node-RED restent partout en anglais : la recherche trouve donc aussi les mots anglais.
+Articles d'aide : tous les articles existent dans toutes les langues du site. Un article ajouté plus tard peut rester en anglais quelque temps ; il l'indique en haut de la page et il est marqué **EN** dans les listes de sujets. Les libellés et messages de Node-RED restent partout en anglais : la recherche trouve donc aussi les mots anglais.
 
 ## Thème {#theme}
 

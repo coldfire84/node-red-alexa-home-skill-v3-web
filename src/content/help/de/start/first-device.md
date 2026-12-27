@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Ein Gerät auf dieser Website ist eine Beschreibung: sein Name, welche Art Gerät es ist und was es kann. Das echte Gerät bleibt bei Ihnen zu Hause und wird von Ihrem Node-RED-Flow gesteuert.
 
-1. Öffnen Sie **Meine Geräte** im Menü **Konto** und wählen Sie **Gerät hinzufügen**.
+1. Öffnen Sie **Meine Geräte** im Menü oben auf der Seite und wählen Sie **Gerät hinzufügen**.
 2. **Name**: das, was Sie sagen werden, zum Beispiel *Wohnzimmerlampe*. Verwenden Sie nur Buchstaben, Ziffern, Leerzeichen und Apostrophe ([Geräte benennen](/help/devices/naming)).
 3. **Beschreibung**: eine kurze Notiz für Sie selbst, zum Beispiel *Lampe am Sofa*. Alexa zeigt sie in ihrer App an.
 4. **Gerätetyp**: Wählen Sie den passendsten Typ, zum Beispiel **Licht/Glühbirne** oder **Smarte Steckdose**. Bei jedem Typ steht, welche Assistenten ihn unterstützen.

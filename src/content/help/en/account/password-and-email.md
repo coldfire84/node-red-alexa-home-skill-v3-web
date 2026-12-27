@@ -16,4 +16,4 @@ Choose **Log in**, then the link to reset your password, and enter your email ad
 
 ## Email address and country {#email}
 
-Change them in **My Account** and choose **Save Changes**. Your username cannot be changed.
+Change them in **My Account** and choose **Save changes**. Your username cannot be changed.

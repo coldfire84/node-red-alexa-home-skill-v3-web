@@ -121,13 +121,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(evil.status, 200);
     assert.doesNotMatch(evil.text, /<script>x<\/script>/);
     assert.match(res.text, /\/help\/troubleshoot\/linking-fails/);
-    const index = await request(app).get('/help/search-index.json').set('Cookie', 'lang=ja');
-    assert.equal(index.status, 200);
-    assert.ok(index.body.some((e) => e.u === '/help/start/first-device' && e.l === 'ja'), 'Japanese Get started');
-    assert.ok(index.body.some((e) => e.u === '/help/recipes/lights' && e.l === 'en'), 'English for the rest');
+    // An article not yet translated is indexed in English: take one out of
+    // the Japanese store for the length of this check
+    const keptJa = store.byLang.ja['recipes/lights'];
+    delete store.byLang.ja['recipes/lights'];
+    store.indexes.clear();
+    try {
+      const index = await request(app).get('/help/search-index.json').set('Cookie', 'lang=ja');
+      assert.equal(index.status, 200);
+      assert.ok(index.body.some((e) => e.u === '/help/start/first-device' && e.l === 'ja'), 'Japanese article');
+      assert.ok(index.body.some((e) => e.u === '/help/recipes/lights' && e.l === 'en'), 'English for an untranslated article');
+    } finally {
+      store.byLang.ja['recipes/lights'] = keptJa;
+      store.indexes.clear();
+    }
   });
 
-  await t.test('Get started is in every language; other articles fall back to English and say so', async () => {
+  await t.test('Get started is in every language; an untranslated article falls back to English and says so', async () => {
     const { LANGUAGES } = require(path.join(SRC, 'services', 'i18n'));
     for (const l of LANGUAGES) {
       for (const slug of Object.keys(english).filter((k) => k.startsWith('start/'))) {
@@ -137,10 +147,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const de = await html(request(app), '/help/start/first-flow', 'de');
     assert.match(de.text, /<html lang="de"/);
     assert.doesNotMatch(de.text, /class="help-notice"/);
-    const fallback = await html(request(app), '/help/recipes/lights', 'de');
-    assert.equal(fallback.status, 200);
-    assert.match(fallback.text, /class="help-notice"/);
-    assert.match(fallback.text, /<article[^>]* lang="en"/);
+    const keptDe = store.byLang.de['recipes/lights'];
+    delete store.byLang.de['recipes/lights'];
+    store.indexes.clear();
+    try {
+      const fallback = await html(request(app), '/help/recipes/lights', 'de');
+      assert.equal(fallback.status, 200);
+      assert.match(fallback.text, /class="help-notice"/);
+      assert.match(fallback.text, /<article[^>]* lang="en"/);
+    } finally {
+      store.byLang.de['recipes/lights'] = keptDe;
+      store.indexes.clear();
+    }
     const both = help.article('es-MX', 'start', 'first-device');
     assert.equal(both.article.lang, 'es-MX');
     assert.equal(help.chain('pt-PT')[0], 'pt-PT');

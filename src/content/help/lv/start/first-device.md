@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Ierīce šajā vietnē ir apraksts: tās nosaukums, kāda veida ierīce tā ir un ko tā spēj. Īstā ierīce paliek jūsu mājās, un to vada jūsu Node-RED plūsma.
 
-1. Izvēlnē **Konts** atveriet **Manas ierīces** un izvēlieties **Pievienot ierīci**.
+1. Izvēlnē lapas augšdaļā atveriet **Manas ierīces** un izvēlieties **Pievienot ierīci**.
 2. **Nosaukums**: tas, ko jūs teiksiet, piemēram, *Lounge Lamp*. Izmantojiet tikai burtus, ciparus, atstarpes un apostrofus ([ierīču nosaukumi](/help/devices/naming)).
 3. **Apraksts**: īsa piezīme sev, piemēram, *Lampa pie dīvāna*. Alexa to rāda savā lietotnē.
 4. **Ierīces veids**: izvēlieties tuvāko atbilstību, piemēram, **Gaisma/ spuldze** vai **Viedā kontaktdakša/ rozete**. Pie katra veida ir norādīts, kuri asistenti to atbalsta.

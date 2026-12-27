@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Tämän sivuston laite on kuvaus: sen nimi, millainen laite se on ja mitä se osaa. Oikea laite pysyy kotonasi, ja sitä ohjaa Node-RED-työnkulkusi.
 
-1. Avaa **Omat laitteet** **Tili**-valikosta ja valitse **Lisää laite**.
+1. Avaa **Omat laitteet** sivun yläreunan valikosta ja valitse **Lisää laite**.
 2. **Nimi**: se, mitä sanot, esimerkiksi *Lounge Lamp*. Käytä vain kirjaimia, numeroita, välilyöntejä ja heittomerkkejä ([laitteiden nimeäminen](/help/devices/naming)).
 3. **Kuvaus**: lyhyt muistiinpano itsellesi, esimerkiksi *Lamppu sohvan vieressä*. Alexa näyttää sen sovelluksessaan.
 4. **Laitetyyppi**: valitse lähin vaihtoehto, esimerkiksi **Valo / lamppu** tai **Älypistoke**. Jokaisen tyypin kohdalla näkyy, mitkä avustajat tukevat sitä.

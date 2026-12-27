@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Valitse kielipainike sivun yläreunasta (tai kieliluettelo jokaisen sivun alareunasta). Sivusto on saatavilla 16 kielellä. Kun olet kirjautuneena, valintasi tallennetaan tiliisi, ja sitä käytetään myös sähköpostiviesteissä.
 
-Ohjeartikkelit: Aloitus-ohjeet ovat saatavilla sivuston kaikilla kielillä. Muut artikkelit ovat toistaiseksi englanniksi, ja niiden alussa kerrotaan siitä; aiheluetteloissa ne on merkitty tunnuksella **EN**. Node-REDin nimikkeet ja viestit ovat kaikkialla englanniksi, joten haku löytää myös englanninkielisiä sanoja.
+Ohjeartikkelit: kaikki artikkelit ovat saatavilla sivuston kaikilla kielillä. Myöhemmin lisätty artikkeli voi olla jonkin aikaa englanniksi; sen alussa kerrotaan siitä, ja aiheluetteloissa se on merkitty tunnuksella **EN**. Node-REDin nimikkeet ja viestit ovat kaikkialla englanniksi, joten haku löytää myös englanninkielisiä sanoja.
 
 ## Teema {#theme}
 

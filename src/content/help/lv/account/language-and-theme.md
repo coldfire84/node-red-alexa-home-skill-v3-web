@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Izvēlieties valodas pogu galvenē (vai sarakstu katras lapas apakšā). Vietne ir pieejama 16 valodās. Kad esat pierakstījies, jūsu izvēle tiek saglabāta kontā un izmantota arī e-pastiem.
 
-Palīdzības raksti: sadaļa "Darba sākšana" ir pieejama visās vietnes valodās. Citi raksti pagaidām ir angļu valodā, un tas ir norādīts to sākumā; tēmu sarakstos tie ir atzīmēti ar **EN**. Node-RED uzraksti un ziņojumi visur paliek angļu valodā, tāpēc meklēšana atrod arī angļu vārdus.
+Palīdzības raksti: visi raksti ir pieejami visās vietnes valodās. Vēlāk pievienots raksts kādu laiku var būt angļu valodā; tas ir norādīts tā sākumā, un tēmu sarakstos tas ir atzīmēts ar **EN**. Node-RED uzraksti un ziņojumi visur paliek angļu valodā, tāpēc meklēšana atrod arī angļu vārdus.
 
 ## Motīvs {#theme}
 

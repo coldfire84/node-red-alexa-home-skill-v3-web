@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Um dispositivo neste site é uma descrição: o nome, o tipo de dispositivo e o que ele faz. O dispositivo real fica na sua casa e é controlado pelo seu fluxo do Node-RED.
 
-1. Abra **Meus dispositivos** no menu **Conta** e escolha **Adicionar dispositivo**.
+1. Abra **Meus dispositivos** no menu no topo da página e escolha **Adicionar dispositivo**.
 2. **Nome**: o que você vai falar, por exemplo *Luminária da Sala*. Use apenas letras, números, espaços e apóstrofos ([nomes de dispositivos](/help/devices/naming)).
 3. **Descrição**: uma nota curta para você mesmo, por exemplo *Luminária ao lado do sofá*. A Alexa mostra essa nota no app dela.
 4. **Tipo de dispositivo**: escolha o mais parecido, por exemplo **Luz/lâmpada** ou **Tomada inteligente**. Cada tipo mostra quais assistentes são compatíveis com ele.

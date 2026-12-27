@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Sur ce site, un appareil est une description : son nom, son type et ce qu'il sait faire. Le vrai appareil reste chez vous et c'est votre flux Node-RED qui le pilote.
 
-1. Ouvrez **Mes appareils** dans le menu **Compte** et choisissez **Ajouter un appareil**.
+1. Ouvrez **Mes appareils** dans le menu en haut de la page et choisissez **Ajouter un appareil**.
 2. **Nom** : ce que vous direz, par exemple *Lampe du salon*. Utilisez uniquement des lettres, des chiffres, des espaces et des apostrophes ([nommer les appareils](/help/devices/naming)).
 3. **Description** : une courte note pour vous, par exemple *Lampe près du canapé*. Alexa l'affiche dans son application.
 4. **Type d'appareil** : choisissez le type le plus proche, par exemple **Lumière / Ampoule** ou **Prise connectée**. Chaque type indique quels assistants le prennent en charge.

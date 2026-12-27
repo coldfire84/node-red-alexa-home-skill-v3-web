@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Pasirinkite kalbos mygtuką antraštėje (arba sąrašą kiekvieno puslapio apačioje). Svetainė yra 16 kalbų. Kai esate prisijungę, jūsų pasirinkimas išsaugomas paskyroje ir naudojamas el. laiškams.
 
-Pagalbos straipsniai: „Pirmieji žingsniai“ yra visomis svetainės kalbomis. Kiti straipsniai kol kas yra anglų kalba, ir tai nurodyta jų viršuje; temų sąrašuose jie pažymėti **EN**. Node-RED užrašai ir pranešimai visur lieka anglų kalba, todėl paieška randa ir angliškus žodžius.
+Pagalbos straipsniai: visi straipsniai yra visomis svetainės kalbomis. Vėliau pridėtas straipsnis kurį laiką gali būti anglų kalba; tai nurodyta jo viršuje, o temų sąrašuose jis pažymėtas **EN**. Node-RED užrašai ir pranešimai visur lieka anglų kalba, todėl paieška randa ir angliškus žodžius.
 
 ## Tema {#theme}
 

@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Scegli il pulsante della lingua in alto nella pagina (o l'elenco in fondo a ogni pagina). Il sito è disponibile in 16 lingue. Se hai effettuato l'accesso, la tua scelta viene salvata nel tuo account e usata anche per le email.
 
-Articoli della guida: "Per iniziare" è disponibile in tutte le lingue del sito. Gli altri articoli per ora sono in inglese e lo indicano in alto; negli elenchi degli argomenti sono contrassegnati con **EN**. Le etichette e i messaggi di Node-RED restano ovunque in inglese, quindi la ricerca trova anche le parole inglesi.
+Articoli della guida: tutti gli articoli sono disponibili in tutte le lingue del sito. Un articolo aggiunto in seguito può restare in inglese per un po'; lo indica in alto ed è contrassegnato con **EN** negli elenchi degli argomenti. Le etichette e i messaggi di Node-RED restano ovunque in inglese, quindi la ricerca trova anche le parole inglesi.
 
 ## Tema {#theme}
 

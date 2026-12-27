@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 A device on this site is a description: its name, what kind of device it is and what it can do. The real device stays in your home and is controlled by your Node-RED flow.
 
-1. Open **My Devices** from the **Account** menu and choose **Add Device**.
+1. Open **My Devices** in the menu at the top of the page and choose **Add device**.
 2. **Name**: what you will say, for example *Lounge Lamp*. Use letters, numbers, spaces and apostrophes only ([naming devices](/help/devices/naming)).
 3. **Description**: a short note for yourself, for example *Lamp by the sofa*. Alexa shows it in its app.
 4. **Device type**: choose the closest match, for example **Light/ Bulb** or **Smart Plug/ Outlet**. Each type shows which assistants support it.

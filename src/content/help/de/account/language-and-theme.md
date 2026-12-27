@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Wählen Sie die Sprachschaltfläche oben auf der Seite (oder die Liste unten auf jeder Seite). Die Website gibt es in 16 Sprachen. Wenn Sie angemeldet sind, wird Ihre Wahl mit Ihrem Konto gespeichert und auch für E-Mails verwendet.
 
-Hilfeartikel: „Erste Schritte“ gibt es in jeder Sprache der Website. Die übrigen Artikel sind vorerst auf Englisch und weisen oben darauf hin; in den Themenlisten sind sie mit **EN** markiert. Beschriftungen und Meldungen in Node-RED bleiben überall auf Englisch, deshalb findet die Suche auch englische Wörter.
+Hilfeartikel: Alle Artikel gibt es in jeder Sprache der Website. Ein später hinzugefügter Artikel kann eine Zeit lang auf Englisch sein; er weist oben darauf hin und ist in den Themenlisten mit **EN** markiert. Beschriftungen und Meldungen in Node-RED bleiben überall auf Englisch, deshalb findet die Suche auch englische Wörter.
 
 ## Design {#theme}
 

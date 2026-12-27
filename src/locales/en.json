@@ -206,7 +206,7 @@
     "editLabel": "Edit {{name}}",
     "delete": "Delete",
     "deleteLabel": "Delete {{name}}",
-    "add": "Add Device",
+    "add": "Add device",
     "changesSent": "Changes to your devices are sent to your linked Alexa and Google Home accounts automatically, usually within a few seconds. Linking or relinking the Alexa skill also sends Alexa your devices.",
     "helpLink": "Help with devices",
     "alexaOnly": "Alexa only",
@@ -722,7 +722,6 @@
         "text": "Find what you see going wrong, then work through the checks on its page in order."
       },
       "allTopics": "All topics",
-      "languages": "Get started is in all {{number}} languages of the site. Other articles are in English for now, and say so at the top.",
       "often": "Often searched:",
       "oftenLinks": {
         "notResponding": "not responding",

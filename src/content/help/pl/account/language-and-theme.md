@@ -10,7 +10,7 @@ related: account/password-and-email
 
 Wybierz przycisk języka w nagłówku (albo listę na dole każdej strony). Strona jest dostępna w 16 językach. Gdy jesteś zalogowany, Twój wybór zapisuje się na koncie i jest używany także w e-mailach.
 
-Artykuły pomocy: Pierwsze kroki są dostępne w każdym języku strony. Pozostałe artykuły są na razie po angielsku i informują o tym na górze; na listach tematów mają oznaczenie **EN**. Etykiety i komunikaty Node-RED wszędzie pozostają po angielsku, więc wyszukiwarka znajduje też angielskie słowa.
+Artykuły pomocy: wszystkie artykuły są dostępne w każdym języku strony. Artykuł dodany później może przez jakiś czas być po angielsku; informuje o tym na górze, a na listach tematów ma oznaczenie **EN**. Etykiety i komunikaty Node-RED wszędzie pozostają po angielsku, więc wyszukiwarka znajduje też angielskie słowa.
 
 ## Motyw {#theme}
 

@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 Urządzenie na tej stronie to opis: jego nazwa, rodzaj urządzenia i to, co potrafi. Prawdziwe urządzenie zostaje w Twoim domu i steruje nim Twój przepływ w Node-RED.
 
-1. Otwórz **Moje urządzenia** z menu **Konto** i wybierz **Dodaj urządzenie**.
+1. Otwórz **Moje urządzenia** z menu u góry strony i wybierz **Dodaj urządzenie**.
 2. **Nazwa**: to, co będziesz mówić, na przykład *Lampa w salonie*. Używaj tylko liter, cyfr, spacji i apostrofów ([nazywanie urządzeń](/help/devices/naming)).
 3. **Opis**: krótka notatka dla Ciebie, na przykład *Lampa przy kanapie*. Alexa pokazuje ją w swojej aplikacji.
 4. **Typ urządzenia**: wybierz najbliższy, na przykład **Światło/ żarówka** lub **Inteligentna wtyczka/ gniazdko**. Przy każdym typie widać, którzy asystenci go obsługują.

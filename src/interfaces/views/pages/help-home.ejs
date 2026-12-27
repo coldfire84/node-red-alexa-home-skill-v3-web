@@ -78,7 +78,7 @@
     <%- include('../fragments/works-with') %>
   </section>
 
-  <div class="help-foot"><p><%= t('help.home.languages', { number: languageCount }) %></p><% if (bySlug['troubleshoot/asking-for-help']) { %><p><%- tHtml('help.home.stuck', { url: bySlug['troubleshoot/asking-for-help'].url }) %></p><% } %></div>
+  <div class="help-foot"><% if (bySlug['troubleshoot/asking-for-help']) { %><p><%- tHtml('help.home.stuck', { url: bySlug['troubleshoot/asking-for-help'].url }) %></p><% } %></div>
 </main>
 <script src="/static/js/help-search.js"></script>
 <script src="/static/js/help.js"></script>

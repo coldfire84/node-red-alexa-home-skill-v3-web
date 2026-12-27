@@ -9,7 +9,7 @@ contexts: devices, device-form
 
 En enhet på dette nettstedet er en beskrivelse: navnet, hva slags enhet det er, og hva den kan gjøre. Den ekte enheten blir værende hjemme hos deg og styres av flyten din i Node-RED.
 
-1. Åpne **Mine enheter** fra **Konto**-menyen, og velg **Legg til enhet**.
+1. Åpne **Mine enheter** i menyen øverst på siden, og velg **Legg til enhet**.
 2. **Navn**: det du vil si, for eksempel *Stuelampe*. Bruk bare bokstaver, tall, mellomrom og apostrofer ([navngi enheter](/help/devices/naming)).
 3. **Beskrivelse**: en kort merknad til deg selv, for eksempel *Lampen ved sofaen*. Alexa viser den i appen sin.
 4. **Enhetstype**: velg det som passer best, for eksempel **Lys/pære** eller **Smartplugg/stikkontakt**. Hver type viser hvilke assistenter som støtter den.
