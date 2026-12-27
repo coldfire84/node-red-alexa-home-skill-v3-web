@@ -167,6 +167,8 @@ function firstResponse(username) {
       .then(
         (r) => r.modifiedCount === 1,
         (e) => {
+          // Let a later message today try again
+          written.delete(key);
           warn(e);
           return false;
         }

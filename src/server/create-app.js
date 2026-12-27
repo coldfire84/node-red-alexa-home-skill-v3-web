@@ -10,6 +10,7 @@ const session = require('express-session');
 const favicon = require('serve-favicon');
 const flash = require('connect-flash');
 const morgan = require('morgan');
+const { combinedRedacted } = require('../services/access-log');
 const helmet = require('helmet');
 const bodyParser = require('body-parser');
 const { SitemapStream, streamToPromise } = require('sitemap');
@@ -233,7 +234,8 @@ function createApp({ sessionStore, cookieSecret }) {
     );
   });
   // Configure logging
-  app.use(morgan('combined', { stream: logger.stream }));
+  // Combined format, without one-time codes (services/access-log.js)
+  app.use(morgan(combinedRedacted(morgan), { stream: logger.stream }));
   app.use(headers());
   // Enable req.flash support
   app.use(flash());

@@ -182,13 +182,18 @@ function render(req, res, view, data) {
 }
 
 // What the signed-in person has set up, for the help home page
-async function setup(req, devices) {
+async function setup(req) {
   if (!req.user) return undefined;
-  let all = [];
+  let all;
   try {
-    all = await Devices.find({ username: req.user.username }).lean();
+    // One query, only the fields the device checks read
+    all = await Devices.find({ username: req.user.username })
+      .select('endpointId friendlyName capabilities displayCategories description reportState attributes cookie')
+      .lean();
   } catch (e) {
-    all = devices;
+    // Without the devices, show no progress rather than wrong progress
+    logger.log('warn', '[Help] Could not read devices for the checklist: ' + e.name);
+    return undefined;
   }
   const services = req.user.activeServices || [];
   const state = {
@@ -216,10 +221,9 @@ async function setup(req, devices) {
 // Help home
 ///////////////////////////////////////////////////////////////////////////
 router.get('/', defaultLimiter, async (req, res) => {
-  const devices = await ownDevices(req);
   render(req, res, 'pages/help-home', {
     title: '',
-    setup: await setup(req, devices),
+    setup: await setup(req),
   });
 });
 

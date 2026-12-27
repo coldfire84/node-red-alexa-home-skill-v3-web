@@ -95,7 +95,7 @@
     // name (as the server does)
     var example = card.getAttribute('data-flow-topic');
     var topicFor = function (name) {
-      var t = name.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      var t = name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
       return t || example;
     };
     select.addEventListener('change', function () {
