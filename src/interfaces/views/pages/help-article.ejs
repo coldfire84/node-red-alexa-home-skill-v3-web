@@ -1,0 +1,67 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Reading time from the article's text: about 1,100 characters a minute,
+  // 500 for Japanese
+  var text = parts.map(function (p) { return p.html || ''; }).join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  var minutes = Math.max(1, Math.round(text.length / (article.lang === 'ja' ? 500 : 1100)));
+%>
+<main id="main" class="wrap help">
+  <div class="doc">
+    <nav class="doc-nav" aria-label="<%= t('help.nav.label') %>">
+      <%- include('../fragments/help-search-box', { searchId: 'help-q' }) %>
+      <%- include('../fragments/help-sidebar') %>
+    </nav>
+    <article class="article help-article" id="help-article" tabindex="-1" aria-labelledby="a-h"<%- article.lang !== locale ? ' lang="' + article.lang + '"' : '' %>>
+      <ol class="crumbs" aria-label="<%= t('help.nav.breadcrumb') %>">
+        <li><a href="<%= href('/help') %>"><%= t('help.title') %></a></li>
+        <li><a href="<%= href('/help/' + section.id) %>"><%= t('help.sections.' + section.id + '.title') %></a></li>
+        <% if (article.step) { %><li aria-current="page"><%= t('help.nav.step', { number: article.step }) %></li><% } %>
+      </ol>
+      <h1 id="a-h"><%= article.title %></h1>
+      <% if (article.summary) { %><p class="summary"><%= article.summary %></p><% } %>
+      <div class="meta" lang="<%= htmlLang %>">
+        <span class="chip"><%- icon('globe-simple', 'ic-sm') %><%= fallback ? t('help.englishOnly') : t('help.inYourLanguage') %></span>
+        <span class="chip"><%- icon('clock', 'ic-sm') %><%= t('help.minutes', { count: minutes }) %></span>
+      </div>
+      <% if (fallback) { %>
+      <div class="help-notice" lang="<%= htmlLang %>" role="note">
+        <%- icon('globe-simple') %>
+        <p><%= t('help.inEnglish') %> <a href="<%= href('/help/start') %>"><%= t('help.sections.start.title') %></a></p>
+      </div>
+      <% } else if (outdated) { %>
+      <div class="help-notice" lang="<%= htmlLang %>" role="note">
+        <%- icon('clock-counter-clockwise') %>
+        <p><%= t('help.outdated') %> <a href="<%= article.url %>" hreflang="en"><%= t('help.readEnglish') %></a></p>
+      </div>
+      <% } %>
+      <div class="prose help-body">
+        <% parts.forEach(function (p) { %><% if (p.flow) { %><%- include('../fragments/help-flow', { flow: p.flow }) %><% } else if (p.sources) { %><%- include('../fragments/works-with') %><% } else { %><%- p.html %><% } %><% }) %>
+      </div>
+      <% if (related.length) { %>
+      <section class="help-related" aria-labelledby="help-related-heading" lang="<%= htmlLang %>">
+        <h2 id="help-related-heading"><%= t('help.nav.related') %></h2>
+        <ul>
+          <% related.forEach(function (r) { %><li><a href="<%= href(r.url) %>"<%- r.fallback ? ' lang="en"' : '' %>><%= r.title %></a></li><% }) %>
+        </ul>
+      </section>
+      <% } %>
+      <nav class="pager" aria-label="<%= t('help.nav.pager') %>" lang="<%= htmlLang %>">
+        <% if (previous) { %><a href="<%= href(previous.url) %>" rel="prev"><small><%= t('help.nav.previous') %></small><b<%- previous.fallback ? ' lang="en"' : '' %>><%= previous.title %></b></a><% } else { %><span></span><% } %>
+        <% if (next) { %><a class="next" href="<%= href(next.url) %>" rel="next"><small><%= t('help.nav.next') %></small><b<%- next.fallback ? ' lang="en"' : '' %>><%= next.title %></b></a><% } %>
+      </nav>
+    </article>
+    <aside class="toc" aria-labelledby="help-toc-heading">
+      <% if (article.toc.length > 1) { %>
+      <h2 id="help-toc-heading"><%= t('help.nav.onThisPage') %></h2>
+      <ul>
+        <% article.toc.forEach(function (h) { %><li><a href="#<%= h.id %>"><%= h.text %></a></li><% }) %>
+      </ul>
+      <% } %>
+      <p class="lang-note"><%- icon('globe-simple', 'ic-sm') %><span><%= fallback ? t('help.englishOnly') : t('help.inYourLanguage') %></span></p>
+      <button type="button" class="btn-pill btn-quiet btn-sm help-print" data-help-print hidden><%- icon('printer', 'ic-sm') %><span><%= t('help.print') %></span></button>
+    </aside>
+  </div>
+</main>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

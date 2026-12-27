@@ -1,58 +1,49 @@
 {
   "home": {
-    "availability": "Disponible en 12 mercados de Amazon Alexa y, para Google Home/Google Assistant, en inglés y alemán (¡llegarán más mercados!). Este servicio web te permite agregar rápidamente control por voz a tus flujos de Node-RED.",
-    "support": "Puedes contribuir a los costos de desarrollo y alojamiento de este servicio a través de PayPal: {{paypalButton}} o bien mediante <a href=\"{{sponsors}}\">el programa GitHub Sponsors.</a>",
-    "rows": {
-      "brightness": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala al 50%\", \"Alexa, (sube | baja | atenúa) la luz de la sala\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "commands": "\"Alexa, pon la tele de la sala en el canal (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala en (verde | rojo | amarillo | etc.)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "usage": "Foco inteligente con MQTT",
-        "commands": "\"Alexa, pon la luz de la sala en blanco cálido\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "percentage": {
-        "commands": "\"Alexa, pon el ventilador de la recámara al 50 %\""
-      },
-      "power": {
-        "usage": "Cualquier interruptor/contacto inteligente con MQTT, Kodi RPC (con HDMI CEC)"
-      },
-      "temperature": {
-        "commands": "\"Alexa, ¿qué temperatura hace en la sala?\""
-      }
-    }
+    "support": "Las donaciones pagan el alojamiento y el desarrollo de este servicio. Puedes donar a través de {{paypalButton}} o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
   },
   "interfaces": {
     "Speaker": "Control de bocina",
     "StepSpeaker": "Control de bocina por pasos"
   },
   "about": {
-    "privacySummary": "En la práctica, se almacena una cantidad limitada de datos personales: tu dirección de correo electrónico, tu nombre de usuario, tu país de residencia y la información que ingresas para los dispositivos concretos que quieres controlar. Las direcciones IP también se almacenan en los registros del proxy inverso y en Google Analytics para ayudar a resolver problemas del servicio."
+    "privacySummary": "Guardamos tu nombre de usuario, tu dirección de correo electrónico, tu país y los dispositivos que agregas, para que Alexa y Google Home puedan controlarlos a través de tu Node-RED. Los registros del servidor con direcciones IP se conservan hasta 30 días para mantener seguro el servicio. No usamos analítica ni publicidad, y no vendemos tus datos.",
+    "cookiesSummary": "Las cookies mantienen tu sesión iniciada y recuerdan el idioma que eliges. Cloudflare puede agregar su propia cookie de seguridad."
   },
   "login": {
     "lostPassword": "¿Olvidaste tu contraseña?"
   },
   "signInErrors": {
-    "noUsername": "No se indicó ningún nombre de usuario",
-    "noPassword": "No se indicó ninguna contraseña"
+    "noUsername": "Ingresa tu nombre de usuario.",
+    "noPassword": "Ingresa tu contraseña.",
+    "missing": "Ingresa tu nombre de usuario y tu contraseña.",
+    "notPossible": "No es posible iniciar sesión con esta cuenta. Intenta restablecer tu contraseña."
+  },
+  "register": {
+    "intro": "Después verificarás tu dirección de correo electrónico y agregarás tus dispositivos."
   },
   "verify": {
-    "intro": "Ingresa el código y haz clic en “Verificar cuenta” para completar la verificación de la cuenta.",
-    "noToken": "La URL no incluye ningún código. ¡Ingresa el código manualmente a continuación!"
+    "intro": "Al abrir el enlace, el código de verificación de tu correo se completa abajo. Selecciona Verificar cuenta para terminar."
+  },
+  "verifyResend": {
+    "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
   "account": {
     "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
   },
   "devices": {
-    "colManage": "Administrar",
-    "add": "Agregar dispositivo"
+    "add": "Agregar dispositivo",
+    "state": {
+      "brightness": "brillo al {{value}}%",
+      "percentage": "{{value}}%"
+    },
+    "filters": {
+      "plugs": "Contactos y apagadores"
+    },
+    "empty": {
+      "text": "Agrega aquí un dispositivo, después vincula Alexa o Google Home y agrega su nodo a Node-RED.",
+      "help": "Agrega tu primer dispositivo"
+    }
   },
   "deviceForm": {
     "types": {
@@ -100,44 +91,148 @@
     "other": {
       "heading": "No se pudo procesar esta solicitud",
       "text": "No se pudo completar la solicitud (error {{status}}). Regresa e inténtalo de nuevo."
+    },
+    "tooMany": {
+      "text": "Esta conexión envió demasiadas solicitudes en la última hora. Espera un poco y vuelve a intentarlo."
     }
   },
   "api": {
-    "verificationSent": "Se envió un correo de verificación a: {{email}}. Tienes que verificar tu cuenta para usar este servicio.",
-    "verificationFailed": "¡No se pudo enviar el correo de verificación!",
-    "creationFailed": "¡No se pudo crear el nuevo usuario!",
-    "requiredFields": "¡Completa todos los campos obligatorios!",
-    "tokenNotFound": "¡No se encontró ningún código coincidente!",
-    "tokenAccountNotFound": "¡No se encontró la cuenta asociada al código!",
-    "verified": "Se verificó la cuenta. ¡Ya puedes usar el servicio!",
-    "fillInToken": "¡Ingresa el código!",
-    "updateFailed": "¡No se pudo actualizar la cuenta de usuario!",
-    "accountNotFoundEmail": "No se encontró ninguna cuenta coincidente. ¡Verifica la dirección de correo electrónico indicada!",
-    "verificationResent": "Se envió un correo de verificación a: {{email}}",
-    "verificationTokenFailed": "¡No se pudo generar y enviar el código de verificación del correo!",
-    "enterCurrentPassword": "¡Ingresa tu contraseña actual!",
-    "tokenUnknown": "Código no reconocido. ¡Puede que haya expirado o que ya se haya usado!",
-    "userNotFoundEmail": "¡No se encontró ningún usuario con la dirección de correo electrónico indicada!",
-    "resetSent": "Se envió un correo para restablecer la contraseña a: {{email}}.",
-    "resetFailed": "¡No se pudo enviar el correo para restablecer la contraseña!",
+    "verificationSent": "Se envió un correo de verificación a {{email}}. Verifica tu cuenta para usar el servicio.",
+    "verificationFailed": "No se pudo enviar el correo de verificación.",
+    "creationFailed": "No se pudo crear la cuenta.",
+    "requiredFields": "Completa todos los campos.",
+    "tokenNotFound": "No se encontró este código de verificación.",
+    "fillInToken": "Ingresa el código de tu correo.",
+    "updateFailed": "No se pudo actualizar la cuenta.",
+    "accountNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico. Revisa la dirección.",
+    "verificationResent": "Se envió un correo de verificación a {{email}}.",
+    "missingEmail": "Ingresa tu dirección de correo electrónico.",
+    "verificationTokenFailed": "No se pudo crear ni enviar el correo de verificación.",
+    "enterCurrentPassword": "Ingresa tu contraseña actual.",
+    "passwordChanged": "Se cambió tu contraseña.",
+    "passwordProblem": "Hubo un problema al establecer la nueva contraseña.",
+    "passwordError": "No se pudo establecer la nueva contraseña.",
+    "tokenUnknown": "No se reconoce este código de restablecimiento. Puede que haya expirado o que ya se haya usado.",
+    "userNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico.",
+    "resetSent": "Se envió un correo para restablecer la contraseña a {{email}}.",
+    "resetFailed": "No se pudo enviar el correo para restablecer la contraseña.",
+    "resetError": "No se pudo crear el correo para restablecer la contraseña.",
     "renderFailed": "¡No se pudo mostrar la página!",
     "createFailed": "¡No se pudo crear el dispositivo!",
     "accountNotFound": "¡No se encontró la cuenta!",
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
-    "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización."
+    "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
+    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio."
   },
   "email": {
     "verify": {
-      "tooLate": "¿El enlace caducó? Ve a <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> para generar un código nuevo.",
-      "tooLateText": "¿El enlace caducó? Ve a {{url}} para generar un código nuevo."
+      "tooLate": "Si el enlace expiró, solicita uno nuevo en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Si el enlace expiró, solicita uno nuevo en {{url}}"
     },
     "reset": {
-      "request": "Hace poco se solicitó restablecer la contraseña de tu cuenta de {{brand}}."
+      "request": "Recibimos una solicitud para restablecer la contraseña de tu cuenta de {{brand}}.",
+      "ignore": "Si no lo solicitaste, ignora este correo. Tu contraseña no cambiará."
     }
   },
   "privacy": {
-    "usage": "También podemos recopilar información sobre cómo se accede al Servicio y cómo se usa (“Datos de uso”). Estos Datos de uso pueden incluir información como la dirección de protocolo de Internet de tu computadora (p. ej., la dirección IP), el tipo de navegador, la versión del navegador, las páginas de nuestro Servicio que visitas, la hora y la fecha de tu visita, el tiempo que pasas en esas páginas, identificadores únicos de dispositivos y otros datos de diagnóstico.",
-    "preferenceCookies": "<strong>Cookies de preferencias.</strong> Usamos cookies de preferencias para recordar tus preferencias y diversas configuraciones.",
-    "transfer": "Tu información, incluidos los Datos personales, puede transferirse a computadoras —y conservarse en ellas— ubicadas fuera de tu estado, provincia, país u otra jurisdicción gubernamental, donde las leyes de protección de datos pueden ser distintas de las de tu jurisdicción."
+    "contact": "Para preguntas, solicitudes y quejas sobre privacidad, escribe a <a href=\"mailto:{{email}}\">{{email}}</a>.",
+    "devicesWhat": "Los dispositivos que agregas: nombres, descripciones, tipos, funciones, habitación, configuración y el último estado que reportan tus flujos",
+    "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales estándar.",
+    "keepTokensFor": "Hasta que quites los vínculos o elimines tu cuenta. Los tokens también vencen y se renuevan.",
+    "keepBackups": "Respaldos",
+    "deleted": "Cuando eliminas tu cuenta, eliminamos de inmediato tu cuenta, tus dispositivos, su estado y los vínculos con Alexa y Google Home. Las copias en los respaldos desaparecen cuando esos respaldos vencen.",
+    "rightComplain": "presentar una queja ante nosotros y ante la ICO",
+    "complaintsHeading": "Quejas",
+    "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",
+    "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113."
+  },
+  "help": {
+    "exampleDevice": "Lámpara de la sala",
+    "home": {
+      "devices": {
+        "title": "Agregar o cambiar dispositivos"
+      },
+      "stuck": "¿Todavía tienes problemas? <a href=\"{{url}}\">Pedir ayuda</a>",
+      "pathText": "Crea una cuenta, agrega un dispositivo y conecta Node-RED y Alexa o Google Home.",
+      "firstTime": {
+        "text": "Configura tu cuenta y prueba un comando de voz. Puedes hacerlo sin dispositivos inteligentes."
+      }
+    },
+    "setup": {
+      "noDevices": "Agrega tu primer dispositivo"
+    },
+    "sections": {
+      "reference": {
+        "summary": "Mensajes, estado y configuración de los nodos, para usuarios con experiencia."
+      },
+      "account": {
+        "title": "Cuenta y configuración"
+      },
+      "start": {
+        "summary": "Crea una cuenta, agrega un dispositivo y prueba tu primer comando de voz."
+      }
+    },
+    "search": {
+      "placeholder": "Busca en la ayuda, por ejemplo “no responde” o “termostato”",
+      "none": "Ningún artículo coincide con “{{q}}”. Prueba con otras palabras o explora los temas."
+    },
+    "callout": {
+      "check": "Comprueba que funcionó"
+    },
+    "flow": {
+      "pictureTitle": "El flujo “{{name}}”",
+      "noDevice": "Agrega un dispositivo con estas interfaces para que este flujo quede configurado para él."
+    }
+  },
+  "helpClient": {
+    "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
+  },
+  "footer": {
+    "runBy": "{{brand}} lo administra CB-Net. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Alexa es una marca de Amazon, Google Home de Google y Node-RED de la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso.",
+    "runByLinking": "{{brand}} lo administra CB-Net. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
+  },
+  "landing": {
+    "names": {
+      "blinds": "Persianas de la recámara",
+      "bedroomLight": "Luz de la recámara"
+    },
+    "photos": {
+      "hero": "Una sala luminosa: un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
+      "kitchen": "Una barra de cocina luminosa con una llave de latón, hierbas de olor y un tazón de manzanas",
+      "evening": "Una sala al atardecer con lámparas encendidas junto a un sofá esquinero",
+      "door": "Un vestíbulo con escaleras de madera y una puerta principal con vidrio",
+      "bedsideLamp": "Una lámpara de mesa sobre un buró blanco con una pila de libros y una plantita, junto a una cama",
+      "hall": "Un pasillo que da a una sala y un comedor tranquilos"
+    },
+    "how": {
+      "outbound": "El nodo se conecta hacia afuera con este servicio, así que no se abre a internet nada de tu red doméstica.",
+      "say": "Alexa, pon {{name}} al 80%",
+      "google": "Hey Google, pon {{name}} al 80%",
+      "step2Title": "Agrega tus dispositivos"
+    },
+    "close": {
+      "text": "Crea una cuenta y agrega un dispositivo. La guía de configuración empieza con un flujo de prueba que muestra cada orden en la barra lateral de depuración de Node-RED, así que puedes probarlo antes de conectar nada real."
+    }
+  },
+  "credits": {
+    "intro": "Las fotos de este sitio provienen de Unsplash. Se usan con la <a href=\"{{license}}\">licencia de Unsplash</a> y se sirven desde este sitio."
+  },
+  "linking": {
+    "accessDevices": "ver los dispositivos que agregaste en este sitio web",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "noAccount": "Necesitas una cuenta de {{brand}} con tus dispositivos agregados antes de vincular. Crea una en el sitio web de {{brand}} y vuelve a vincular.",
+    "invalidText": "La aplicación que te envió aquí pidió vincular una cuenta de una forma que este servicio no acepta.",
+    "invalidHelp": "Regresa a la aplicación Alexa o Google Home y empieza de nuevo la vinculación. Si sigue pasando, hay que volver a configurar la skill o la integración."
+  },
+  "lostPassword": {
+    "backToLinking": "Regresar a la vinculación de la cuenta",
+    "backToSignIn": "Regresar a iniciar sesión"
+  },
+  "changePassword": {
+    "intro": "Ingresa tu dirección de correo electrónico y el código de restablecimiento del correo. Después, elige una nueva contraseña."
+  },
+  "registerDone": {
+    "sentTo": "Enviamos un enlace para verificar tu cuenta a:",
+    "checkSpam": "¿No llegó en unos minutos? Revisa la carpeta de spam o correo no deseado, o vuelve a enviar el correo."
   }
 }

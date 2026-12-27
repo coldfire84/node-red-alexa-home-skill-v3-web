@@ -134,7 +134,45 @@ function noteBrokerMessage(topic, payload, packet) {
       const online = message.payload && message.payload.status === 'online';
       if (message.retained || !online) return Promise.resolve(false);
     }
+    if (message.kind !== 'presence') firstResponse(message.user);
     return touch({ username: message.user }, 'nodeRed');
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
+
+/**
+ * Records account.firstResponse (the day the account's Node-RED first sent
+ * a state or response message) if it is not set yet. Once per account and
+ * day in each process, fire and forget, like touch().
+ */
+function firstResponse(username) {
+  try {
+    if (typeof username !== 'string' || username === '') {
+      return Promise.resolve(false);
+    }
+    const day = dayOf(options.now());
+    if (day.getTime() !== currentDay || written.size >= options.maxEntries) {
+      currentDay = day.getTime();
+      written = new Set();
+    }
+    const key = 'firstResponse/' + username;
+    if (written.has(key)) return Promise.resolve(false);
+    written.add(key);
+    return Account.updateOne(
+      { username, firstResponse: { $exists: false } },
+      { $set: { firstResponse: day } }
+    )
+      .exec()
+      .then(
+        (r) => r.modifiedCount === 1,
+        (e) => {
+          // Let a later message today try again
+          written.delete(key);
+          warn(e);
+          return false;
+        }
+      );
   } catch (e) {
     return Promise.resolve(false);
   }
@@ -162,6 +200,7 @@ function reset() {
 }
 
 module.exports = {
+  firstResponse,
   SOURCES,
   options,
   stats,

@@ -1,0 +1,45 @@
+---
+title: Alexa says "device is not responding"
+summary: Checks in order, for one device or for all of them.
+order: 1
+revision: 1
+contexts: troubleshoot
+related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
+---
+
+First, narrow it down.
+
+- **All devices stopped?** Start with the account and the Node-RED connection: checks 1 to 3.
+- **One device?** Start with that device's flow: checks 4 to 6.
+- **Never worked?** Go through [Get started](/help/start) again, step by step.
+
+## 1. Is the node connected? {#connected}
+
+In Node-RED, look under any **alexa-smart-home-v3** node. It should say **connected** with a green dot. If not, see [The node says disconnected](/help/troubleshoot/node-disconnected).
+
+## 2. Does the command reach Node-RED? {#debug}
+
+Add a **debug** node after the device's **alexa-smart-home-v3** node, set it to show the complete message, and deploy. Give the voice command again and watch the debug sidebar.
+
+- A message arrives: the service and the node are fine. Go to check 4.
+- Nothing arrives: go to check 3.
+
+## 3. Is the account linked? {#linked}
+
+Open the Alexa or Google Home app and check that the skill or service is still linked. If you changed your password or deleted tokens, link it again: [Connect Alexa](/help/start/connect-alexa) or [Connect Google Home](/help/start/connect-google).
+
+## 4. Does the node acknowledge the command? {#acknowledge}
+
+With **Auto Acknowledge** off, your flow must answer within 2 seconds, or Alexa says the device is not responding. Turn it back on, or see [acknowledging commands](/help/state/acknowledge).
+
+## 5. Is Report state on with no state sent? {#report-state}
+
+If **Report state** is on but your flow never sends state, Alexa may show the device as not responding. Send state, or turn Report state off: see [reporting state](/help/state/report-state).
+
+## 6. Was the device renamed or changed? {#renamed}
+
+Alexa uses the new name a few seconds after you save. Check the name you say matches the name in **My Devices**, and update routines that used the old one.
+
+## Still stuck? {#still}
+
+Check whether you have reached a [limit](/help/troubleshoot/limits), then see [asking for help](/help/troubleshoot/asking-for-help).

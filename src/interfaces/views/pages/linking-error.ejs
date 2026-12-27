@@ -1,0 +1,11 @@
+<%- include('../fragments/header'); -%>
+<%# A linking request that cannot be used (routes/auth.js): what happened and
+    what to do, in the linking layout, with no links away from the flow -%>
+<main id="main" class="auth-page">
+  <div class="auth auth-linking" role="alert">
+    <h1><%= t('linking.invalidHeading') %></h1>
+    <p class="auth-lead"><%= t('linking.invalidText') %></p>
+    <p class="link-note"><%= t('linking.invalidHelp') %></p>
+  </div>
+</main>
+<%- include('../fragments/footer'); -%>

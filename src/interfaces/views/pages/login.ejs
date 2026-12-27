@@ -1,24 +1,14 @@
 <%- include('../fragments/header'); -%>
-  <div class="container main-content">
-    <% if (message) { %>
-      <p><strong><%= message %></strong></p>
-    <% } %>
-
-    <%- include('../fragments/tos-modal'); -%>
-    <%- include('../fragments/privacy-modal'); -%>
-
-    <div id="login">
-      <form class="form-signin" method="POST" action="/login">
-        <%- include('../fragments/login'); -%>
-      </form>
+<main id="main" class="auth-page">
+  <div class="auth" id="login">
+    <% if (message && message.length) { %><p class="auth-message" id="login-error" role="alert"><%= message %></p><% } %>
+    <form class="form-signin" method="POST" action="<%= href('/login') %>">
+      <%- include('../fragments/login'); -%>
+    </form>
+    <div class="auth-links">
+      <a href="<%= href('/lost-password') %>"><%= t('login.lostPassword') %></a>
+      <a href="<%= href('/verify-resend') %>"><%= t('login.resendVerification') %></a>
     </div>
   </div>
-  <script>
-    $('a[href$="#tosModal"]').on( "click", function() {
-      $('#tosModal').modal('show');
-    });
-    $('a[href$="#privacyModal"]').on( "click", function() {
-      $('#privacyModal').modal('show');
-    });
-  </script>
+</main>
 <%- include('../fragments/footer'); -%>

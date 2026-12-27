@@ -1,25 +1,24 @@
 <%- include('../fragments/header'); -%>
-  <% var paypalButton = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif" alt="' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '"></a>'; %>
-  <div class="container main-content">
+  <% var paypalLink = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url">' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</a>'; %>
+  <%# What the service is and where it came from, where to get help, how to
+      support it, then privacy, the disclaimer and the photo credits -%>
+  <main id="main" class="main-content about-page">
     <h1><%= t('about.heading') %></h1>
-    <p><%= t('home.availability') %></p>
-    <p><%= t('home.outOfBand') %></p>
-    <br>
-    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalButton }) %></p>
-    <br>
+    <p class="about-lead"><%= t('about.intro', { brand: brand }) %></p>
     <p><%- tHtml('about.origins', { url: 'http://www.hardill.me.uk/wordpress/2016/11/05/alexa-home-skill-for-node-red/' }) %></p>
-    <br>
     <h2><%= t('about.helpHeading') %></h2>
     <p><%- tHtml('about.help') %></p>
-    <p><%- tHtml('about.stuck', { docs: 'https://docs.cb-net.co.uk', issues: 'https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues' }) %></p>
-    <p><%- tHtml('about.slack', { url: 'https://join.slack.com/t/cb-net/shared_invite/enQtODc1ODgzNzkxNTM3LTYwZGZmNjAxZWZmYTU4ZDllOGM3OTMxMzI4NzRlZmUzZmQ4NDljZWZiOTIwNTYzYjJmZjVlYzhhYWFiNThlMDA' }) %></p>
-    <br>
-    <h2><%= t('about.disclaimerHeading') %></h2>
-    <p><%= t('about.disclaimer') %></p>
-    <br>
+    <p><%- tHtml('about.stuck', { issues: 'https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues' }) %></p>
+    <h2 id="support"><%= t('about.supportHeading') %></h2>
+    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalLink }) %></p>
     <h2><%= t('about.privacyHeading') %></h2>
-    <p><%- tHtml('about.privacyLink') %></p>
     <p><%= t('about.privacySummary') %></p>
     <p><%= t('about.cookiesSummary') %></p>
-  </div>
+    <p><%- tHtml('about.privacyLink') %></p>
+    <h2><%= t('about.disclaimerHeading') %></h2>
+    <p><%= t('about.disclaimer') %></p>
+    <h2 id="image-credits"><%= t('about.creditsHeading') %></h2>
+    <p><%- tHtml('credits.intro', { license: 'https://unsplash.com/license' }) %></p>
+    <p><a href="<%= href('/credits') %>"><%= t('about.creditsLink') %></a></p>
+  </main>
 <%- include('../fragments/footer'); -%>

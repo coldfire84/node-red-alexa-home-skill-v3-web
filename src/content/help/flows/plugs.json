@@ -1,0 +1,124 @@
+{
+  "name": "Plugs and switches: on and off, with the button on the plug",
+  "match": [
+    "PowerController"
+  ],
+  "topic": "kitchen-plug",
+  "nodes": [
+    {
+      "id": "d4c0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Kitchen Plug",
+      "topic": "",
+      "x": 140,
+      "y": 80,
+      "wires": [
+        [
+          "d4c0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "d4c0000000000002",
+      "type": "function",
+      "name": "Command to Tasmota",
+      "func": "// Change \"kitchen-plug\" to your plug's Tasmota topic.\nreturn { topic: 'cmnd/kitchen-plug/POWER', payload: msg.payload };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 380,
+      "y": 80,
+      "wires": [
+        [
+          "d4c0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "d4c0000000000003",
+      "type": "mqtt out",
+      "name": "Send to the plug",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "d4c0000000000009",
+      "x": 610,
+      "y": 80,
+      "wires": []
+    },
+    {
+      "id": "d4c0000000000004",
+      "type": "mqtt in",
+      "name": "stat/kitchen-plug/POWER",
+      "topic": "stat/kitchen-plug/POWER",
+      "qos": "2",
+      "datatype": "auto-detect",
+      "broker": "d4c0000000000009",
+      "nl": false,
+      "rap": true,
+      "rh": 0,
+      "inputs": 0,
+      "x": 170,
+      "y": 170,
+      "wires": [
+        [
+          "d4c0000000000005"
+        ]
+      ]
+    },
+    {
+      "id": "d4c0000000000005",
+      "type": "function",
+      "name": "Report to state",
+      "func": "// The plug's own report (also when someone presses its button):\n// tell Alexa and Google its new state\nreturn { payload: { state: { power: msg.payload } }, acknowledge: true };",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 410,
+      "y": 170,
+      "wires": [
+        [
+          "d4c0000000000006"
+        ]
+      ]
+    },
+    {
+      "id": "d4c0000000000006",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Kitchen Plug (state)",
+      "topic": "",
+      "x": 640,
+      "y": 170,
+      "wires": []
+    },
+    {
+      "id": "d4c0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

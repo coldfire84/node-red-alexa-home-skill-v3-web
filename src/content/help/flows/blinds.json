@@ -1,0 +1,88 @@
+{
+  "name": "Blinds: open, close and set a position",
+  "match": [
+    "RangeController"
+  ],
+  "topic": "kitchen-blind",
+  "nodes": [
+    {
+      "id": "f6e0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Kitchen Blind",
+      "topic": "",
+      "x": 140,
+      "y": 100,
+      "wires": [
+        [
+          "f6e0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "f6e0000000000002",
+      "type": "function",
+      "name": "Blind position",
+      "func": "// Blinds: 0 is closed, 100 is open. Keeps the position, sends it to a\n// Tasmota shutter, and reports it as state (second output).\n// Change \"kitchen-blind\" to your blind's Tasmota topic.\nlet position = flow.get('position') ?? 0;\nswitch (msg.command) {\n  case 'SetRangeValue':\n    position = msg.payload;\n    break;\n  case 'AdjustRangeValue':\n    // Alexa only: \"raise\" or \"lower\" the blind\n    position = Math.min(100, Math.max(0, position + msg.payload));\n    break;\n  default:\n    return null;\n}\nflow.set('position', position);\nreturn [\n  { topic: 'cmnd/kitchen-blind/ShutterPosition1', payload: position },\n  { payload: { state: { rangeValue: position } }, acknowledge: true },\n];",
+      "outputs": 2,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 380,
+      "y": 100,
+      "wires": [
+        [
+          "f6e0000000000003"
+        ],
+        [
+          "f6e0000000000004"
+        ]
+      ]
+    },
+    {
+      "id": "f6e0000000000003",
+      "type": "mqtt out",
+      "name": "Send to the blind",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "f6e0000000000009",
+      "x": 620,
+      "y": 70,
+      "wires": []
+    },
+    {
+      "id": "f6e0000000000004",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Kitchen Blind (state)",
+      "topic": "",
+      "x": 630,
+      "y": 130,
+      "wires": []
+    },
+    {
+      "id": "f6e0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

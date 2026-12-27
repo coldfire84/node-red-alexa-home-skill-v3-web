@@ -175,6 +175,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(u.latency.google.lt1000, 3);
     assert.deepEqual(u.discovery.alexa, { calls: 2, devices: 10, leftOut: 1 });
     assert.deepEqual(u.notifications.google, { sent: 2, failed: 0, skipped: 4 });
+    // The 30 days before the ones shown, for the comparisons
+    assert.deepEqual(u.previous, { days: 30, daysWithData: 1, commands: { alexa: 100, google: 0 } });
     assert.equal(u.stateReports, 9);
     // Approximate percentiles, interpolated within a bucket
     // Alexa: past the Lambda's 1.5 s is one open bucket
@@ -187,6 +189,31 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(adminStats.approximatePercentile({ lt2000: 10 }, 50, 2000), { ms: 1750 });
     assert.deepEqual(adminStats.approximatePercentile({ lt1500: 10 }, 50, 1200), { over: 1200 }, 'clamped to the deadline');
     assert.deepEqual(adminStats.approximatePercentile({ lt1500: 10 }, 10, 1200), { ms: 1050 });
+  });
+
+  await t.test('usage: health figures for the last 7 days, the 7 before and each day', async () => {
+    const { usage: u } = await stats.computeAsync();
+    const h = u.health;
+    assert.equal(h.windowDays, 7);
+    // Today and yesterday: 14 commands, 12 acknowledged; a timeout and a
+    // Node-RED error are the problems
+    assert.equal(h.current.commands, 14);
+    assert.equal(h.current.acknowledged, 12);
+    assert.equal(h.current.problems, 2);
+    assert.equal(h.current.acknowledgedShare, 12 / 14);
+    assert.equal(h.current.problemShare, 2 / 14);
+    // 9 answers in time (the timeout is left out): Alexa 5 under 250 ms and
+    // 1 under 500 ms, Google 3 between 500 ms and 1 s; the 95th percentile
+    // falls in the 500 ms to 1 s bucket
+    assert.deepEqual(h.current.p95, { ms: 925 });
+    // Nothing in the 7 days before: no shares, no p95
+    assert.deepEqual(h.previous, { commands: 0, acknowledged: 0, problems: 0, acknowledgedShare: null, problemShare: null, p95: null });
+    assert.equal(h.daily.length, 30);
+    assert.equal(h.daily[29].day, '2026-06-15');
+    assert.equal(h.daily[29].commands, 10);
+    assert.equal(h.daily[28].acknowledgedShare, 1);
+    assert.equal(h.daily[0].acknowledgedShare, null, 'a day with no commands has no share');
+    assert.deepEqual(adminStats.PROBLEM_OUTCOMES, ['timeout', 'late', 'nodeRedError', 'failed']);
   });
 
   await t.test('Node-RED: clients online, add-in versions and clients without presence', async () => {
@@ -211,6 +238,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         { version: 'unknown', clients: 1 },
       ],
       activeAccounts24h: 2,
+      answeredAccounts24h: 1,
       withoutPresence24h: 1,
     });
     // Retained messages come again after a reconnect
@@ -268,6 +296,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       clientsOnline: 0,
       versions: [],
       activeAccounts24h: 0,
+      answeredAccounts24h: 0,
       withoutPresence24h: 0,
     });
     // A version read from the client ID is at most four digits a part
@@ -311,15 +340,43 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
-    for (const heading of ['Accounts', 'Devices', 'Node-RED', 'Usage, last 30 days']) {
+    for (const heading of ['Health now', 'Trends', 'Breakdowns', 'Diagnostics']) {
       assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
     }
+    // The section links, and the anchors the page had before
+    for (const anchor of ['health', 'trends', 'breakdowns', 'diagnostics']) {
+      assert.match(res.text, new RegExp('href="#' + anchor + '"'));
+    }
+    for (const anchor of ['health', 'trends', 'breakdowns', 'diagnostics', 'accounts', 'devices', 'node-red', 'usage']) {
+      assert.match(res.text, new RegExp('id="' + anchor + '"'));
+    }
+    // Five tiles, then the diagnostics closed by default
+    assert.equal(res.text.split('<li class="tile').length - 1, 5);
+    assert.equal(res.text.split('<details class="stats-part"').length - 1, 5, 'diagnostics parts are closed');
+    assert.doesNotMatch(res.text, /<details class="stats-part"[^>]* open/);
+    // No inline styles or scripts in the page body
+    const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
+    assert.doesNotMatch(body, /<style|style="|<script/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
+    // "Without presence" sits under the count it is taken from (accounts that
+    // answered or reported state), not under answered commands
+    assert.match(
+      res.text,
+      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, without presence[^<]*<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
+    );
     assert.match(res.text, /<caption>Active accounts/);
     assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
     assert.match(res.text, /All days and months are UTC/);
     assert.match(res.text, /percentiles \(approximate/);
-    assert.match(res.text, /<svg class="stat-chart"[^>]*aria-hidden="true"/);
+    // Every chart is an image with a title and a description
+    const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
+    assert.ok(svgs.length >= 10, svgs.length + ' charts');
+    for (const tag of svgs) {
+      const [, ids] = tag.match(/aria-labelledby="([^"]+)"/);
+      assert.match(tag, /role="img"/);
+      for (const id of ids.split(' ')) assert.match(res.text, new RegExp('<(title|desc) id="' + id + '">[^<]+</'));
+    }
+    assert.match(res.text, /percentiles are approximate|about \d|over 2 s/);
     assert.match(res.text, /href="\/admin\/stats"/, 'linked from the Manage menu');
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);

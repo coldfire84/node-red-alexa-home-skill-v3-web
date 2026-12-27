@@ -12,7 +12,10 @@
 //
 // Older add-ins send no presence. Accounts whose Node-RED answered a
 // command or reported state in the last 24 hours, without any presence
-// message, are counted as running an add-in without a version.
+// message, are counted as running an add-in without a version. Accounts
+// whose Node-RED answered a command (a response message) in the last 24
+// hours are counted on their own too, for the health check on the
+// statistics page: a state report alone does not count there.
 //
 // Everything is in memory and only counts leave this module: usernames and
 // client IDs are used as keys, never shown or stored. Messages are read
@@ -40,6 +43,8 @@ function createNodeRedClients(options = {}) {
   let withPresence = new Set();
   // username -> last response or state message (ms)
   const traffic = new Map();
+  // username -> last response message, a command answered (ms)
+  const answers = new Map();
 
   function versionOf(clientId, message) {
     if (message && typeof message.version === 'string') {
@@ -91,6 +96,11 @@ function createNodeRedClients(options = {}) {
         const known = traffic.has(username);
         if (!known && traffic.size >= maxAccounts) prune();
         if (known || traffic.size < maxAccounts) traffic.set(username, now());
+        if (message.kind === 'response') {
+          const answered = answers.has(username);
+          if (!answered && answers.size >= maxAccounts) prune();
+          if (answered || answers.size < maxAccounts) answers.set(username, now());
+        }
       }
     } catch (e) {
       // Statistics never get in the way of messages
@@ -99,8 +109,10 @@ function createNodeRedClients(options = {}) {
 
   function prune() {
     const since = now() - TRAFFIC_WINDOW_MS;
-    for (const [username, at] of traffic) {
-      if (at < since) traffic.delete(username);
+    for (const map of [traffic, answers]) {
+      for (const [username, at] of map) {
+        if (at < since) map.delete(username);
+      }
     }
   }
 
@@ -144,6 +156,7 @@ function createNodeRedClients(options = {}) {
             compareVersions(b.version, a.version)
         ),
       activeAccounts24h: traffic.size,
+      answeredAccounts24h: answers.size,
       withoutPresence24h: withoutPresence,
     };
   }

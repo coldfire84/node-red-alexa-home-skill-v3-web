@@ -5,21 +5,20 @@
     "privacy": "Privatlivspolitik",
     "tos": "Servicevilkår",
     "login": "Log ind",
-    "register": "Opret konto",
-    "verify": "Bekræft konto",
-    "verifyResend": "Send bekræftelse igen",
+    "register": "Opret en konto",
+    "verify": "Bekræft din konto",
+    "verifyResend": "Send bekræftelsesmailen igen",
     "changePassword": "Skift adgangskode",
-    "lostPassword": "Gendan konto",
+    "lostPassword": "Nulstil din adgangskode",
     "account": "Min konto",
     "devices": "Mine enheder",
-    "linking": "Tilknyt konto"
+    "linking": "Tilknyt konto",
+    "credits": "Fotokreditering"
   },
   "nav": {
     "main": "Hovednavigation",
     "menu": "Menu",
     "home": "Forside",
-    "documentation": "Dokumentation",
-    "inEnglish": "på engelsk",
     "opensNewTab": "(åbner i en ny fane)",
     "about": "Om",
     "privacy": "Privatlivspolitik",
@@ -29,7 +28,9 @@
     "signedInAs": "Logget ind som <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Mine enheder",
     "myAccount": "Min konto",
-    "logout": "Log ud"
+    "logout": "Log ud",
+    "help": "Hjælp",
+    "skip": "Spring til indholdet"
   },
   "theme": {
     "label": "Tema",
@@ -39,123 +40,27 @@
   },
   "language": {
     "label": "Sprog",
-    "choose": "Vælg et sprog",
-    "apply": "Skift"
+    "choose": "Vælg et sprog"
+  },
+  "languageNotice": {
+    "link": "Læs denne side på dansk",
+    "close": "Luk"
   },
   "footer": {
     "legal": "Juridisk",
     "privacy": "Privatlivspolitik",
-    "terms": "Servicevilkår"
+    "terms": "Servicevilkår",
+    "source": "Kildekode på GitHub",
+    "credits": "Fotokreditering",
+    "runBy": "{{brand}} drives af CB-Net. Det er en uafhængig tjeneste, som hverken er lavet eller godkendt af Amazon, Google eller Node-RED-projektet. Alexa er et varemærke tilhørende Amazon, Google Home tilhørende Google og Node-RED tilhørende OpenJS Foundation. Du bruger tjenesten på egen risiko: dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den.",
+    "runByLinking": "{{brand}} drives af CB-Net. Det er en uafhængig tjeneste, som hverken er lavet eller godkendt af Amazon, Google eller Node-RED-projektet. Du bruger tjenesten på egen risiko: dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den."
   },
   "common": {
     "close": "Luk"
   },
   "home": {
-    "welcome": "Velkommen til registreringssiden for {{brand}} – tjenesten fungerer med både Amazon Alexa og Google Assistant/Google Home.",
-    "availability": "Tjenesten er tilgængelig på 12 Amazon Alexa-markeder og på engelsk og tysk med Google Home/Google Assistant (flere markeder følger!). Med den kan du hurtigt tilføje stemmestyring til dine Node-RED-flows.",
-    "outOfBand": "Tjenesten understøtter out-of-band-statusopdateringer (fra fysisk betjening eller andre automatiserede handlinger på enheden) og giver samtidig realtidsindsigt i enhedernes status på tværs af apps til smartassistenter.",
-    "support": "Du kan støtte den fortsatte udvikling og driftsomkostningerne for tjenesten via PayPal: {{paypalButton}} eller via <a href=\"{{sponsors}}\">GitHub Sponsors-programmet.</a>",
-    "donate": "Donér med PayPal",
-    "screenshotAlt": "Sammensatte skærmbilleder fra Alexa- og Google Home-appene",
-    "capabilitiesHeading": "Funktioner",
-    "capabilitiesIntro": "{{brand}} understøtter en række funktioner, som fremgår af tabellen nedenfor. Bemærk, at nogle funktioner afhænger af regionen. Se <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales</a> for flere oplysninger (gælder Alexa). Aktuelle regionale begrænsninger for denne tjeneste:",
-    "lockLimit": "<strong>Låsestyring:</strong> ikke tilgængelig for brugere i Italien og Mexico",
-    "colAlexa": "Alexa-grænseflade",
-    "colGoogle": "Google-trait",
-    "colControls": "Understøttet styring",
-    "colUsage": "Eksempel på brug",
-    "colCommands": "Eksempler på kommandoer",
-    "experimental": "Eksperimentel",
-    "experimentalNumber": "Eksperimentel (kun tal)",
-    "experimentalNote": "Eksperimentel*",
-    "none": "Ingen",
-    "openCloseBlinds": "Åbn/luk (kun til persienner/markiser)",
-    "noCommands": "*Ingen kommandoer*",
-    "notApplicable": "–",
-    "rows": {
-      "brightness": {
-        "controls": "0-100 %, øg, sænk",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to 50%\", \"Alexa, (increase | reduce | dim) Lounge Light\", \"Hey Google, set Lounge Light to 50%\""
-      },
-      "channel": {
-        "controls": "Kanalnummer, -navn osv.",
-        "usage": "HTTP Out-node",
-        "commands": "\"Alexa, set Lounge TV channel to (101 | BBC1)\", \"Hey Google, set Lounge TV to channel 101\""
-      },
-      "color": {
-        "controls": "Rød, grøn, blå osv.",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to (Green | Red | Yellow | etc)\", \"Hey Google, set Lounge Light to (Green | Red | Yellow | etc)\""
-      },
-      "colorTemperature": {
-        "controls": "Varm, varmhvid, glødepære, blødhvid, hvid, dagslys, dagslyshvid, kølig, kølig hvid",
-        "usage": "MQTT-styret smartpære/-lampe",
-        "commands": "\"Alexa, set Lounge Light to Warm White\", \"Hey Google, set Lounge Light to Warm White\""
-      },
-      "contact": {
-        "commands": "\"Alexa, is the Kitchen window open?\" Bemærk, at du også kan bruge denne grænseflade som udløser."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 og \"chromecast\"",
-        "usage": "Yamaha MusicCast-forstærker",
-        "commands": "\"Alexa, on AV Receiver change input to HDMI1\""
-      },
-      "lock": {
-        "controls": "Lås/lås op",
-        "usage": "Lås tilsluttet via MQTT",
-        "commands": "\"Alexa, Lock Front Door\", \"OK Google, unlock Front Door\""
-      },
-      "motion": {
-        "commands": "Du kan bruge denne grænseflade som udløser med Alexa"
-      },
-      "playback": {
-        "controls": "Afspil, pause, stop, spol frem, spol tilbage, næste, forrige spor, start forfra",
-        "usage": "Kodi RPC (inkl. styring af Plex-tilføjelsen)",
-        "commands": "\"Alexa, (pause | play | stop) Kitchen TV\", \"Hey Google, pause Kitchen TV\""
-      },
-      "percentage": {
-        "controls": "Øg med %, sænk med %, indstil til bestemt %",
-        "usage": "Enhver MQTT-styret ventilator",
-        "commands": "\"Alexa, set Bedroom Fan to 50%\""
-      },
-      "power": {
-        "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smartkontakt eller smartstikkontakt, Kodi RPC (med HDMI CEC)",
-        "commands": "\"Alexa, turn (on | off) Kitchen Light\", \"Alexa, turn (on | off) Kitchen TV\", \"Hey Google, turn (on | off) Kitchen Light\""
-      },
-      "range": {
-        "controls": "0-100 (persienner), 0-10 (alt andet)",
-        "usage": "Enhver MQTT-styret smartpersienne.",
-        "commands": "\"Alexa, (raise | lower) Kitchen Blind\", \"Alexa, set Kitchen Blind to 100\", \"Hey Google, (close | open) Kitchen Blind\""
-      },
-      "scene": {
-        "controls": "Tænd/sluk",
-        "usage": "Enhver MQTT-styret smartkontakt",
-        "commands": "\"Alexa, turn on Movie Night\", \"Hey Google, start Movie Night\""
-      },
-      "speaker": {
-        "controls": "Indstil lydstyrke til #, skru op/ned, slå lyd fra, slå lyd til",
-        "usage": "Forstærker, AVR, enhver enhed, hvor lydstyrken kan indstilles til en bestemt værdi",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\", \"Alexa, set volume on AV Receiver to 50\", \"Hey Google, set AV Receiver volume to 25%\""
-      },
-      "stepSpeaker": {
-        "controls": "Skru op/ned, slå lyd fra, slå lyd til",
-        "usage": "Enhed, hvor lydstyrken ikke kan indstilles til en bestemt værdi, men kun skrues op eller ned, og hvor lyden kan slås fra",
-        "commands": "\"Alexa, (increase | decrease | mute) volume on AV Receiver\""
-      },
-      "temperature": {
-        "commands": "\"Alexa, what is the temperature in the Lounge?\""
-      },
-      "thermostat": {
-        "name": "Termostatstyring (ét sætpunkt)",
-        "controls": "Auto, Eco, varme, køling, bestemt temperatur",
-        "usage": "Ethvert termostat-endpoint i Node-RED",
-        "commands": "\"Alexa, set Thermostat to 22 degrees\", \"Hey Google, set Thermostat to 22 degrees\""
-      }
-    },
-    "footnote": "*Se de markeds-/regionsspecifikke begrænsninger over tabellen.",
-    "disclaimer": "<b>Ansvarsfraskrivelse</b>: Jeg/skaberne af denne tjeneste og hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab af eller skade på udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko."
+    "support": "Donationer betaler for drift og udvikling af tjenesten. Du kan give via {{paypalButton}} eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Lysstyrkestyring",
@@ -178,113 +83,129 @@
   },
   "about": {
     "heading": "Om denne tjeneste",
-    "origins": "Du kan læse om, hvordan tjenesten opstod, <a href=\"{{url}}\">her</a>",
-    "helpHeading": "Brug for hjælp?",
-    "help": "Der findes <a href=\"/docs\">omfattende dokumentation</a>.",
-    "stuck": "Sidder du stadig fast? Læs <a href=\"{{docs}}\">dokumentationen</a>, eller stil spørgsmål, meld fejl og kom med ønsker til funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
-    "slack": "Der er også en ny <a href=\"{{url}}\">Slack-kanal</a>, hvor du kan deltage i diskussionen!",
+    "origins": "Den udsprang af Ben Hardills <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
+    "helpHeading": "Få hjælp",
+    "help": "Start med <a href=\"/help\">hjælpen</a>: trin-for-trin-vejledninger, færdige flows og svar på almindelige problemer.",
+    "stuck": "Stil spørgsmål, rapportér fejl og foreslå funktioner i <a href=\"{{issues}}\">projektets GitHub-repository</a>.",
     "disclaimerHeading": "Ansvarsfraskrivelse",
-    "disclaimer": "Jeg/skaberne af og bidragyderne til denne tjeneste og/eller hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
-    "privacyHeading": "Privatlivspolitik",
-    "privacyLink": "Klik for at se den <a href=\"/privacy\">privatlivspolitik</a>, der gælder for denne tjeneste.",
-    "privacySummary": "I praksis gemmes der begrænsede personoplysninger, nemlig din e-mailadresse, dit brugernavn, dit bopælsland og de oplysninger, du indtaster om de enheder, du vil styre. IP-adresser gemmes også i reverse proxy-logs og i Google Analytics for at hjælpe med fejlfinding af problemer med tjenesten.",
-    "cookiesSummary": "Cookies bruges til at opretholde browsersessioner og til at følge tjenestens ydeevne via Google Analytics-platformene. Disse data gør det muligt at forbedre/videreudvikle tjenesten fremover og løse problemer med ydeevnen."
+    "disclaimer": "Skaberne af og bidragyderne til denne tjeneste og hjemmeside er ikke ansvarlige for problemer, der opstår ved brugen af den, herunder tab eller skade i forbindelse med udstyr eller ejendom, personskade eller tab af liv. Du bruger denne tjeneste på egen risiko.",
+    "privacyHeading": "Privatliv",
+    "privacyLink": "Læs hele <a href=\"/privacy\">privatlivspolitikken</a>.",
+    "privacySummary": "Vi gemmer dit brugernavn, din e-mailadresse, dit land og de enheder, du tilføjer, så Alexa og Google Home kan styre dem via din Node-RED. Serverlogs med IP-adresser gemmes i op til 30 dage for at holde tjenesten sikker. Vi bruger ikke analyse eller annoncer, og vi sælger ikke dine data.",
+    "cookiesSummary": "Cookies holder dig logget ind og husker det sprog, du vælger. Cloudflare kan tilføje sin egen sikkerhedscookie.",
+    "intro": "{{brand}} forbinder Amazon Alexa og Google Home med dine Node-RED-flows.",
+    "creditsHeading": "Fotokreditering",
+    "creditsIntro": "Billederne på forsiden kommer fra Unsplash og bruges under <a href=\"{{license}}\">Unsplash-licensen</a>.",
+    "creditsItem": "Foto af <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Støt tjenesten",
+    "creditsLink": "Se alle fotos og fotografer"
   },
   "login": {
     "heading": "Log ind",
     "username": "Brugernavn",
     "password": "Adgangskode",
     "submit": "Log ind",
-    "lostPassword": "Glemt adgangskode?",
-    "resendVerification": "Send bekræftelsesmail igen",
-    "register": "Opret en konto?",
-    "viewTerms": "Se servicevilkår",
-    "viewPrivacy": "Se privatlivspolitik"
+    "lostPassword": "Glemt din adgangskode?",
+    "resendVerification": "Send bekræftelsesmailen igen",
+    "register": "Opret en konto",
+    "viewTerms": "Servicevilkår",
+    "viewPrivacy": "Privatlivspolitik"
   },
   "signInErrors": {
-    "incorrect": "Adgangskoden eller brugernavnet er forkert",
-    "locked": "Kontoen er låst efter for mange mislykkede loginforsøg",
-    "tooSoon": "Kontoen er låst lige nu. Prøv igen senere",
-    "noUsername": "Der blev ikke angivet et brugernavn",
-    "noPassword": "Der blev ikke angivet en adgangskode",
-    "missing": "Loginoplysninger mangler",
-    "disabled": "Brugerkontoen er deaktiveret!",
-    "notVerified": "Brugerkontoen er ikke bekræftet!",
-    "notPossible": "Godkendelse er ikke mulig. Der er ikke gemt en salt-værdi"
+    "incorrect": "Brugernavnet eller adgangskoden er forkert. Tjek begge, og prøv igen.",
+    "locked": "Kontoen er låst efter for mange mislykkede loginforsøg.",
+    "tooSoon": "Kontoen er låst lige nu. Prøv igen senere.",
+    "noUsername": "Indtast dit brugernavn.",
+    "noPassword": "Indtast din adgangskode.",
+    "missing": "Indtast dit brugernavn og din adgangskode.",
+    "disabled": "Kontoen er deaktiveret.",
+    "notVerified": "Kontoen er ikke bekræftet endnu. Åbn linket i den e-mail, vi sendte, da du registrerede dig.",
+    "notPossible": "Det er ikke muligt at logge ind på denne konto. Prøv at nulstille din adgangskode."
   },
   "register": {
     "heading": "Opret en konto",
     "username": "Brugernavn",
-    "usernameTitle": "5-15 tegn: kun små bogstaver a-z og tal 0-9.",
-    "usernameHelp": "Skal være på 5-15 tegn og må kun indeholde små bogstaver a-z og tal 0-9.",
-    "email": "E-mail",
-    "emailTitle": "E-mailadresse.",
-    "emailHelp": "Du skal bekræfte din e-mailadresse.",
+    "usernameTitle": "5 til 15 tegn: kun små bogstaver a-z og tal 0-9.",
+    "usernameHelp": "5 til 15 tegn, kun små bogstaver a-z og tal 0-9. Du bruger det til at logge ind her og i Node-RED.",
+    "email": "E-mailadresse",
+    "emailTitle": "En e-mailadresse.",
+    "emailHelp": "Vi sender et link til denne adresse for at bekræfte den.",
     "country": "Land",
-    "countryHelp": "Skal være det samme land som den Amazon-konto, du bruger med Alexa/Echo-enheder.",
+    "countryHelp": "Skal være det samme land som den Amazon-konto, du bruger med Alexa.",
     "password": "Adgangskode",
-    "passwordTitle": "Skal indeholde store og små bogstaver samt et tal eller specialtegn og være på mindst 12 tegn",
-    "passwordHelp": "Mindst 12 tegn. Skal indeholde store og små bogstaver samt tal eller symboler.",
-    "submit": "Opret konto"
+    "passwordTitle": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
+    "passwordHelp": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
+    "submit": "Opret konto",
+    "intro": "Derefter bekræfter du din e-mailadresse og tilføjer dine enheder.",
+    "signIn": "Log ind på en eksisterende konto"
   },
   "verify": {
-    "heading": "Bekræftelse af konto",
-    "intro": "Udfyld koden, og klik på \"Bekræft konto\" for at gøre bekræftelsen af kontoen færdig!",
-    "token": "Kode",
+    "heading": "Bekræft din konto",
+    "intro": "Bekræftelseskoden fra din e-mail bliver udfyldt nedenfor, når du følger linket. Vælg Bekræft konto for at afslutte.",
+    "token": "Bekræftelseskode",
     "submit": "Bekræft konto",
-    "noToken": "Der var ingen kode i URL'en. Sørg for at indtaste koden manuelt nedenfor!"
+    "noToken": "Linket indeholdt ikke en kode. Kopiér koden fra din e-mail ind i feltet nedenfor."
   },
   "verifyResend": {
-    "heading": "Send bekræftelsesmail igen",
-    "intro": "Brug denne formular til at sende bekræftelsesmailen til din konto igen.",
+    "heading": "Send bekræftelsesmailen igen",
+    "intro": "Indtast den e-mailadresse, du registrerede dig med. Vi sender et nyt bekræftelseslink.",
     "email": "E-mailadresse",
-    "submit": "Send"
+    "submit": "Send e-mailen"
   },
   "lostPassword": {
-    "heading": "Anmod om nulstilling af adgangskode",
+    "heading": "Nulstil din adgangskode",
     "email": "E-mailadresse",
-    "submit": "Nulstil adgangskode"
+    "submit": "Send link til nulstilling",
+    "intro": "Indtast e-mailadressen til din konto. Vi sender dig et link, så du kan vælge en ny adgangskode.",
+    "backToLinking": "Tilbage til tilknytning af kontoen",
+    "backToSignIn": "Tilbage til login"
   },
   "changePassword": {
-    "heading": "Angiv ny adgangskode",
+    "heading": "Angiv en ny adgangskode",
     "email": "E-mailadresse",
-    "emailPlaceholder": "Bekræft e-mailadresse",
-    "emailHelp": "Skal indtastes manuelt, så e-mailscannere ikke bruger engangskoden!",
-    "token": "Kode",
+    "emailHelp": "Skriv din adresse for at bekræfte nulstillingen. Det forhindrer, at e-mailscannere bruger engangslinket.",
+    "token": "Nulstillingskode",
     "current": "Nuværende adgangskode",
     "new": "Ny adgangskode",
-    "confirm": "Bekræft adgangskode",
-    "confirmTitle": "Indtast adgangskoden igen",
-    "help": "Adgangskoden skal være på mindst 12 tegn og indeholde store bogstaver, små bogstaver og tal/symboler.",
-    "submit": "Gem adgangskode"
+    "confirm": "Bekræft ny adgangskode",
+    "confirmTitle": "Indtast den nye adgangskode igen.",
+    "help": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
+    "submit": "Gem adgangskode",
+    "headingSignedIn": "Skift din adgangskode",
+    "intro": "Indtast din e-mailadresse og nulstillingskoden fra e-mailen, og vælg derefter en ny adgangskode.",
+    "cancel": "Tilbage til Min konto"
   },
   "account": {
     "heading": "Min konto",
-    "intro": "Brug denne formular til at opdatere din e-mailadresse og dit bopælsland. Herfra kan du også gå videre til formularen til nulstilling af adgangskoden.",
-    "username": "Brugernavn:",
+    "intro": "Din e-mailadresse og dit land, din adgangskode og forbindelserne til Alexa og Google Home.",
+    "username": "Brugernavn",
     "usernameTitle": "Dit brugernavn kan ikke ændres.",
-    "email": "E-mail:",
-    "country": "Land:",
+    "email": "E-mail",
+    "country": "Land",
     "cancel": "Annuller",
     "save": "Gem ændringer",
-    "passwordIntro": "Klik på knappen nedenfor for at skifte din adgangskode.",
+    "passwordIntro": "Du vælger en ny adgangskode på næste side.",
     "changePassword": "Skift adgangskode",
-    "tokensIntro": "Nulstil dine OAuth-tokens til Google og Amazon med knappen nedenfor (bemærk, at du skal tilknytte din(e) konto(i) igen for at bruge tjenesten igen!).",
-    "deleteTokens": "Slet tokens",
-    "deleteIntro": "Vil du fjerne din konto? Klik på knappen nedenfor for at slette din konto og alle tilknyttede data.",
-    "deleteAccount": "Slet konto"
+    "tokensIntro": "Når du fjerner forbindelserne, kan Alexa og Google Home ikke længere bruge din konto. Dine enheder bliver her. Forbind Alexa eller Google Home igen for at bruge stemmestyring.",
+    "deleteTokens": "Fjern forbindelserne",
+    "deleteIntro": "Det sletter din konto og dine enheder. Det kan ikke fortrydes.",
+    "deleteAccount": "Slet konto",
+    "tokensHelp": "Hvad gør det?",
+    "detailsHeading": "Dine oplysninger",
+    "passwordHeading": "Adgangskode",
+    "tokensHeading": "Alexa og Google Home",
+    "deleteHeading": "Slet din konto"
   },
   "devices": {
     "warning": "Advarsel!",
     "verifyWarning": "<strong>Advarsel!</strong> Du skal bekræfte din konto! Gå til <a href=\"{{url}}\">{{url}}</a> for at generere en bekræftelseskode og gennemføre processen.",
-    "linkWarning": "<strong>Advarsel!</strong> Du skal stadig tilknytte din Amazon-/Google-konto for at bruge denne tjeneste! Se <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">her</a> for flere oplysninger.",
+    "linkWarning": "<strong>Advarsel!</strong> Du skal stadig forbinde Alexa eller Google Home for at bruge tjenesten. Se, hvordan du <a href=\"/help/start/connect-alexa\">forbinder Alexa</a> eller <a href=\"/help/start/connect-google\">forbinder Google Home</a>.",
     "support": "Du kan støtte den fortsatte drift af tjenesten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Enheder for bruger: {{user}}",
     "total": "Antal i alt: {{total}}",
     "colName": "Navn",
     "colDescription": "Beskrivelse",
     "colCapabilities": "Funktioner",
-    "colManage": "Administrer",
     "needsReview": "Skal gennemgås",
     "issueCount_one": "{{count}} problem",
     "issueCount_other": "{{count}} problemer",
@@ -292,10 +213,85 @@
     "reviewTitle": "{{issues}}: {{fields}}",
     "edit": "Rediger",
     "editLabel": "Rediger {{name}}",
+    "actionsLabel": "Handlinger for {{name}}",
     "delete": "Slet",
-    "deleteLabel": "Slet {{name}}",
     "add": "Tilføj enhed",
-    "changesSent": "Ændringer af dine enheder sendes automatisk til dine tilknyttede Alexa- og Google Home-konti, som regel inden for få sekunder. Når du tilknytter Alexa-skillen eller tilknytter den igen, sendes dine enheder også til Alexa."
+    "changesSent": "Ændringer af dine enheder sendes automatisk til dine tilknyttede Alexa- og Google Home-konti, som regel inden for få sekunder. Når du tilknytter Alexa-skillen eller tilknytter den igen, sendes dine enheder også til Alexa.",
+    "helpLink": "Hjælp til enheder",
+    "alexaOnly": "Kun Alexa",
+    "state": {
+      "on": "Tændt",
+      "off": "Slukket",
+      "open": "Åben",
+      "closed": "Lukket",
+      "locked": "Låst",
+      "unlocked": "Ulåst",
+      "motion": "Bevægelse",
+      "noMotion": "Ingen bevægelse",
+      "contactOpen": "Åben",
+      "contactClosed": "Lukket",
+      "brightness": "{{value}} % lysstyrke",
+      "position": "stilling {{value}}",
+      "percentage": "{{value}} %",
+      "volume": "lydstyrke {{value}}",
+      "heatingTo": "sat til {{value}}",
+      "notReported": "Status ikke rapporteret",
+      "scene": "Scener har ingen status",
+      "none": "Ingen status endnu"
+    },
+    "subRooms": "{{devices}} i {{rooms}}.",
+    "rooms_one": "{{count}} rum",
+    "rooms_other": "{{count}} rum",
+    "noRoom": "Intet rum",
+    "find": "Find en enhed",
+    "noMatch": "Ingen enheder passer.",
+    "countOf_one": "{{shown}} af {{count}} enhed",
+    "countOf_other": "{{shown}} af {{count}} enheder",
+    "clearFilters": "Ryd filtre",
+    "filters": {
+      "all": "Alle",
+      "lights": "Lys",
+      "plugs": "Stik og kontakter",
+      "climate": "Klima",
+      "blinds": "Persienner",
+      "security": "Låse",
+      "media": "Medier og scener",
+      "sensors": "Sensorer",
+      "other": "Andet"
+    },
+    "links": {
+      "label": "Forbindelser",
+      "linked": "Forbundet",
+      "notLinked": "Ikke forbundet",
+      "howToLink": "Sådan forbinder du",
+      "seenToday": "Set i dag",
+      "seen": "Sidst set {{date}}",
+      "notSeen": "Ikke set endnu",
+      "howToConnect": "Sådan opretter du forbindelse"
+    },
+    "empty": {
+      "heading": "Ingen enheder endnu",
+      "text": "Tilføj en enhed her, forbind derefter Alexa eller Google Home, og tilføj enhedens node i Node-RED.",
+      "help": "Tilføj din første enhed"
+    },
+    "view": {
+      "label": "Visning",
+      "cards": "Kort",
+      "list": "Liste"
+    },
+    "sort": {
+      "label": "Sortér efter",
+      "room": "Rum",
+      "name": "Navn, A til Å",
+      "type": "Type",
+      "newest": "Nyeste først",
+      "all": "Alle enheder"
+    },
+    "list": {
+      "type": "Type",
+      "room": "Rum",
+      "state": "Tilstand"
+    }
   },
   "deviceForm": {
     "title": "Enhedskonfiguration",
@@ -420,7 +416,9 @@
     "reportState": "Rapportér status",
     "reportStateTip": "Alexa-statusforespørgsler er begrænset til 250 i timen pr. enhed",
     "reportStateHelp": "Se hjælpen til statusrapportering for flere oplysninger",
-    "save": "Gem"
+    "save": "Gem",
+    "namingHelp": "Tips til navne",
+    "typesHelp": "Hvilken type skal jeg vælge?"
   },
   "client": {
     "fixBeforeSaving": "Ret før du gemmer",
@@ -430,6 +428,9 @@
     "fixToSave_one": "Ret problemet ovenfor for at gemme.",
     "fixToSave_other": "Ret de {{count}} problemer ovenfor for at gemme.",
     "saveFailed": "Enheden kunne ikke gemmes. Prøv igen.",
+    "deviceSaved": "Enheden er gemt: {{name}}",
+    "devicesShown_one": "{{count}} enhed vises",
+    "devicesShown_other": "{{count}} enheder vises",
     "confirmDeleteDevice": "Er du sikker på, at du vil slette denne enhed?",
     "confirmSaveAccount": "Er du sikker på, at du vil gemme ændringerne af din konto?",
     "accountSaveFailed": "Ændringerne af kontoen kunne ikke gemmes!",
@@ -438,7 +439,10 @@
     "confirmDeleteTokens": "Er du sikker på, at du vil slette dine OAuth-tokens? Du skal tilknytte dine Amazon-/Google-konti igen for at bruge tjenesten igen!",
     "confirmDeleteAccount": "Er du sikker på, at du vil slette din konto/alle tilknyttede data? Det kan ikke fortrydes!",
     "registerFailed": "Brugerkontoen kunne ikke oprettes, svar: {{response}}",
-    "passwordsDontMatch": "Adgangskoderne er ikke ens"
+    "passwordsDontMatch": "Adgangskoderne er ikke ens.",
+    "reviewHelp": "Hvad hvert problem betyder",
+    "sortedBy": "Sorteret efter {{order}}",
+    "viewShown": "Visning: {{view}}"
   },
   "rules": {
     "friendlyName": {
@@ -507,29 +511,37 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Forbind med {{client}}",
-    "needTo": "For at bruge denne tjeneste skal du:",
-    "stepAccount": "Oprette en <a href=\"/new-user\">konto</a>.",
-    "stepDevices": "Definere en eller flere <a href=\"/devices\">enheder</a>.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Installere de tilhørende <span translate=\"no\">Node-RED</span>-noder.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\">Opsætte <span translate=\"no\">Node-RED</span>-flows</a> med dine enheder.",
-    "authorise": "Klik på <em>Godkend</em> for at give {{client}} tilladelse til at styre dine enheder.",
-    "signInWith": "Log ind med din <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-konto.",
-    "permission": "Når du tilknytter din konto, giver du {{client}} tilladelse til at styre dine enheder.",
-    "signedInAs": "Logget ind som <strong>{{name}}</strong>.",
-    "notUser": "Ikke {{user}}?",
+    "heading": "Tilknyt din konto til {{client}}",
+    "statementGoogle": "Når du logger ind, giver du Google tilladelse til at styre dine enheder.",
+    "statementAlexa": "Når du logger ind, giver du Amazon Alexa tilladelse til at styre dine enheder.",
+    "statementOther": "Når du logger ind, giver du {{client}} tilladelse til at styre dine enheder.",
+    "accessIntro": "{{client}} vil kunne:",
+    "accessDevices": "se de enheder, du har tilføjet på dette websted",
+    "accessControl": "styre enhederne og aflæse deres tilstand",
+    "signedIn": "Du er logget ind på dette websted som <strong translate=\"no\">{{name}}</strong>. Indtast adgangskoden for at tilknytte denne konto.",
+    "otherAccount": "Brug en anden konto",
     "username": "Brugernavn",
-    "usernameHelp": "Bemærk, at der skelnes mellem store og små bogstaver i brugernavnet.",
+    "signInHelp": "Brug dit brugernavn og din adgangskode til {{brand}}, ikke din Amazon- eller Google-konto. Der skelnes mellem store og små bogstaver i brugernavnet.",
     "password": "Adgangskode",
-    "submit": "Godkend",
-    "signInFailed": "Dit brugernavn eller din adgangskode var forkert. Prøv igen."
+    "submit": "Tilknyt konto",
+    "cancel": "Annuller",
+    "forgot": "Glemt din adgangskode?",
+    "noAccount": "Du skal have en {{brand}}-konto med dine enheder tilføjet, før du tilknytter. Opret en på {{brand}}s websted, og tilknyt så igen.",
+    "signInFailed": "Brugernavnet og adgangskoden passer ikke sammen. Tjek begge og prøv igen, eller nulstil din adgangskode.",
+    "signInNotVerified": "Kontoen er ikke bekræftet endnu. Åbn linket i den e-mail, vi sendte, da du oprettede kontoen, og prøv så igen.",
+    "signInDisabled": "Kontoen er deaktiveret og kan ikke tilknyttes. Log ind på webstedet for at få mere at vide.",
+    "signInLocked": "For mange loginforsøg. Vent et minut, og prøv så igen.",
+    "signInMissing": "Indtast dit brugernavn og din adgangskode.",
+    "invalidHeading": "Denne anmodning om tilknytning kan ikke bruges",
+    "invalidText": "Appen, der sendte dig hertil, bad om at tilknytte en konto på en måde, som tjenesten ikke accepterer.",
+    "invalidHelp": "Gå tilbage til Alexa-appen eller Google Home-appen, og start tilknytningen forfra. Hvis det bliver ved med at ske, skal skill'en eller integrationen sættes op igen."
   },
   "errors": {
     "code": "Fejl {{status}}",
     "home": "Gå til forsiden",
     "myDevices": "Mine enheder",
     "login": "Log ind",
-    "help": "Brug for hjælp? Se <a href=\"{{docs}}\">dokumentationen</a>.",
+    "help": "Se <a href=\"/help\">hjælpesiderne</a> for vejledninger og svar på almindelige problemer.",
     "notFound": {
       "heading": "Siden blev ikke fundet",
       "text": "Der er ingen side på denne adresse. Den er måske flyttet, eller linket er stavet forkert."
@@ -542,71 +554,97 @@
       "title": "Fejl {{status}}",
       "heading": "Anmodningen kunne ikke behandles",
       "text": "Anmodningen kunne ikke gennemføres (fejl {{status}}). Gå tilbage, og prøv igen."
+    },
+    "tooMany": {
+      "heading": "For mange forespørgsler",
+      "text": "Denne forbindelse har sendt for mange forespørgsler inden for den seneste time. Vent lidt, og prøv så igen."
     }
   },
   "api": {
-    "passwordComplexity": "Adgangskoden opfylder ikke kravene til kompleksitet!",
-    "emailFormat": "E-mailadressen har et forkert format!",
-    "usernameFormat": "Brugernavnet har et forkert format!",
-    "verificationSent": "Der er sendt en bekræftelsesmail til: {{email}}. Du skal bekræfte din konto for at bruge tjenesten.",
-    "verificationFailed": "Bekræftelsesmailen kunne ikke sendes!",
-    "creationFailed": "Den nye bruger kunne ikke oprettes!",
-    "requiredFields": "Udfyld alle obligatoriske felter!",
-    "emailExists": "Der findes allerede en bruger med denne e-mailadresse!",
-    "tokenNotFound": "Der blev ikke fundet en matchende kode!",
-    "tokenAccountNotFound": "Der blev ikke fundet en konto, der hører til koden!",
-    "alreadyVerified": "Din konto er allerede bekræftet!",
-    "verified": "Kontoen er bekræftet, og du kan nu bruge tjenesten!",
-    "fillInToken": "Sørg for at udfylde koden!",
-    "updateFailed": "Brugerkontoen kunne ikke opdateres!",
-    "accountNotFoundEmail": "Der blev ikke fundet en matchende konto. Kontrollér den angivne e-mailadresse!",
-    "verificationResent": "Der er sendt en bekræftelsesmail til: {{email}}",
-    "missingEmail": "E-mailadressen mangler!",
-    "verificationTokenFailed": "Koden til bekræftelse af e-mail kunne ikke oprettes og sendes!",
-    "enterCurrentPassword": "Indtast din nuværende adgangskode!",
-    "tooManyAttempts": "For mange forsøg. Vent et øjeblik, og prøv igen!",
-    "currentPasswordIncorrect": "Den nuværende adgangskode er forkert!",
-    "passwordChanged": "Adgangskoden er ændret!",
-    "passwordProblem": "Der opstod et problem med at angive den nye adgangskode",
-    "passwordError": "Fejl ved angivelse af ny adgangskode!",
-    "tokenUnknown": "Koden blev ikke genkendt. Den er måske udløbet eller allerede brugt!",
-    "userNotFoundEmail": "Der blev ikke fundet en bruger med den angivne e-mailadresse!",
-    "resetSent": "Der er sendt en mail om nulstilling af adgangskode til: {{email}}.",
-    "resetFailed": "Mailen om nulstilling af adgangskode kunne ikke sendes!",
-    "resetError": "Fejl ved oprettelse af kode/mail til glemt adgangskode",
+    "passwordComplexity": "Adgangskoden opfylder ikke kravene: mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
+    "emailFormat": "E-mailadressen har ikke det rigtige format.",
+    "usernameFormat": "Brugernavnet har ikke det rigtige format.",
+    "verificationSent": "Der er sendt en bekræftelsesmail til {{email}}. Bekræft din konto for at bruge tjenesten.",
+    "verificationFailed": "Bekræftelsesmailen kunne ikke sendes.",
+    "creationFailed": "Kontoen kunne ikke oprettes.",
+    "requiredFields": "Udfyld alle felterne.",
+    "emailExists": "Der findes allerede en konto med denne e-mailadresse.",
+    "tokenNotFound": "Bekræftelseskoden blev ikke fundet.",
+    "tokenAccountNotFound": "Der hører ingen konto til denne bekræftelseskode.",
+    "alreadyVerified": "Kontoen er allerede bekræftet.",
+    "verified": "Din konto er bekræftet. Du kan nu logge ind.",
+    "fillInToken": "Indtast koden fra din e-mail.",
+    "updateFailed": "Kontoen kunne ikke opdateres.",
+    "accountNotFoundEmail": "Der blev ikke fundet en konto med denne e-mailadresse. Tjek adressen.",
+    "verificationResent": "Der er sendt en bekræftelsesmail til {{email}}.",
+    "missingEmail": "Indtast din e-mailadresse.",
+    "verificationTokenFailed": "Bekræftelsesmailen kunne ikke oprettes og sendes.",
+    "enterCurrentPassword": "Indtast din nuværende adgangskode.",
+    "tooManyAttempts": "For mange forsøg. Vent et øjeblik, og prøv så igen.",
+    "currentPasswordIncorrect": "Den nuværende adgangskode er forkert.",
+    "passwordChanged": "Din adgangskode er ændret.",
+    "passwordProblem": "Der opstod et problem med at angive den nye adgangskode.",
+    "passwordError": "Den nye adgangskode kunne ikke angives.",
+    "tokenUnknown": "Nulstillingskoden blev ikke genkendt. Den er måske udløbet eller allerede brugt.",
+    "userNotFoundEmail": "Der blev ikke fundet en konto med denne e-mailadresse.",
+    "resetSent": "Der er sendt en mail om nulstilling af adgangskoden til {{email}}.",
+    "resetFailed": "Mailen om nulstilling af adgangskoden kunne ikke sendes.",
+    "resetError": "Mailen om nulstilling af adgangskoden kunne ikke oprettes.",
     "renderFailed": "Siden kunne ikke vises!",
     "uniqueNames": "Sørg for, at dine enheder har forskellige navne!",
     "maxDevices": "Du kan have op til {{max}} enheder, hvilket er det maksimale antal, Alexa tillader pr. konto.",
     "lockPin": "Som Google Home-bruger skal du angive en pinkode til låsen!",
     "createFailed": "Enheden kunne ikke oprettes!",
-    "selectCountry": "Vælg et land!",
+    "selectCountry": "Vælg et land.",
     "accountNotFound": "Kontoen blev ikke fundet!",
     "emailUnusable": "Denne e-mailadresse kan ikke bruges!",
     "accountUpdateFailed": "Brugerkontoen kunne ikke opdateres!",
     "accountDeleted": "Kontoen er slettet",
     "unsafeFields": "Feltnavne må ikke begynde med $ eller indeholde et punktum.",
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
-    "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen."
+    "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen.",
+    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen."
   },
   "email": {
     "verify": {
-      "subject": "Bekræftelse af konto hos {{brand}}",
-      "thanks": "Tak, fordi du har oprettet en konto hos {{brand}}.",
+      "subject": "Bekræft din {{brand}}-konto",
+      "thanks": "Tak, fordi du har oprettet en {{brand}}-konto.",
       "username": "Dit brugernavn er {{username}}.",
-      "need": "Du skal bekræfte din e-mailadresse for at kunne bruge tjenesten.",
-      "follow": "Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for at bekræfte din konto.",
-      "followText": "Gå til {{url}} for at bekræfte din konto.",
-      "validity": "Linket er kun gyldigt de næste 12 timer og virker kun én gang.",
-      "tooLate": "For sent? Gå til <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> for at få en ny kode.",
-      "tooLateText": "For sent? Gå til {{url}} for at få en ny kode."
+      "need": "Bekræft din e-mailadresse for at komme i gang med tjenesten.",
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Åbn dette link for at bekræfte din konto: {{url}}",
+      "validity": "Linket virker én gang i de næste 12 timer.",
+      "tooLate": "Hvis linket er udløbet, kan du bede om et nyt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "tooLateText": "Hvis linket er udløbet, kan du bede om et nyt på {{url}}",
+      "heading": "Bekræft din e-mailadresse",
+      "button": "Bekræft din konto"
     },
     "reset": {
-      "subject": "Nulstilling af adgangskode hos {{brand}}",
-      "hello": "Hej",
-      "request": "Der er for nylig anmodet om nulstilling af adgangskoden til din {{brand}}-konto.",
+      "subject": "Nulstil din {{brand}}-adgangskode",
+      "request": "Vi har modtaget en anmodning om at nulstille adgangskoden til din {{brand}}-konto.",
       "username": "Dit brugernavn er {{username}}.",
-      "follow": "Følg dette link for at nulstille din adgangskode",
-      "validity": "Linket er kun gyldigt de næste 24 timer og virker kun én gang."
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Linket virker én gang i de næste 24 timer.",
+      "heading": "Nulstil din adgangskode",
+      "button": "Angiv en ny adgangskode",
+      "followText": "Åbn dette link for at angive en ny adgangskode: {{url}}",
+      "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail. Din adgangskode forbliver den samme."
+    },
+    "inactive": {
+      "warnSubject": "Din {{brand}}-konto bliver slettet den {{date}}",
+      "remindSubject": "Påmindelse: Din {{brand}}-konto bliver slettet den {{date}}",
+      "deletedSubject": "Din {{brand}}-konto er slettet",
+      "warnHeading": "Din konto bliver slettet den {{date}}",
+      "warning": "Vi sletter konti, der ikke har været brugt i to år. Din {{brand}}-konto med brugernavnet {{username}} bliver slettet den {{date}}.",
+      "reminder": "Dette er en påmindelse om, at din {{brand}}-konto med brugernavnet {{username}} ikke har været brugt i to år og bliver slettet den {{date}}.",
+      "what": "Når kontoen slettes, slettes dens enheder også, og dens forbindelser til Alexa og Google Home fjernes.",
+      "keep": "Hvis du vil beholde din konto, skal du logge ind på {{url}} eller bruge en af dine enheder via Alexa, Google Home eller Node-RED før den {{date}}. Du behøver ikke at svare på denne e-mail.",
+      "button": "Log ind og behold din konto",
+      "deleteNow": "Hvis du ikke længere har brug for kontoen, kan du slette den nu: Log ind, åbn {{page}}, og vælg {{button}}.",
+      "deletedHeading": "Din konto er slettet",
+      "deleted": "Din {{brand}}-konto med brugernavnet {{username}} havde ikke været brugt i to år, så vi har slettet den sammen med dens enheder og dens forbindelser til Alexa og Google Home.",
+      "again": "Du kan til enhver tid oprette en ny konto på {{url}}.",
+      "last": "Dette er den sidste e-mail, vi sender om denne konto."
     }
   },
   "legal": {
@@ -616,73 +654,100 @@
   "privacy": {
     "heading": "Privatlivspolitik",
     "effective": "Ikrafttrædelsesdato: {{date}}",
-    "operator": "{{brand}} (\"CB-NET\", \"os\", \"vi\" eller \"vores\") driver hjemmesiden https://{{fqdn}} (\"Tjenesten\").",
-    "informs": "Denne side oplyser dig om vores politikker vedrørende indsamling, brug og videregivelse af personoplysninger, når du bruger vores Tjeneste, og om de valg, du har i forbindelse med disse data. Vores privatlivspolitik for {{brand}} administreres via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
-    "agreement": "Vi bruger dine data til at levere og forbedre Tjenesten. Ved at bruge Tjenesten accepterer du indsamling og brug af oplysninger i overensstemmelse med denne politik. Medmindre andet er defineret i denne privatlivspolitik, har de begreber, der bruges i denne privatlivspolitik, samme betydning som i vores vilkår og betingelser, der er tilgængelige på https://{{fqdn}}/",
-    "collectionHeading": "Indsamling og brug af oplysninger",
-    "collection": "Vi indsamler flere forskellige typer oplysninger til forskellige formål for at levere og forbedre vores Tjeneste over for dig.",
-    "typesHeading": "Typer af indsamlede data",
-    "personalHeading": "Personoplysninger",
-    "personal": "Når du bruger vores Tjeneste, kan vi bede dig om at give os visse personhenførbare oplysninger, der kan bruges til at kontakte eller identificere dig (\"Personoplysninger\"). Personhenførbare oplysninger kan omfatte, men er ikke begrænset til:",
-    "personalEmail": "E-mailadresse",
-    "personalCountry": "Bopælsland",
-    "personalCookies": "Cookies og brugsdata",
-    "usageHeading": "Brugsdata",
-    "usage": "Vi kan også indsamle oplysninger om, hvordan Tjenesten tilgås og bruges (\"Brugsdata\"). Disse Brugsdata kan omfatte oplysninger som din computers internetprotokoladresse (f.eks. IP-adresse), browsertype, browserversion, de sider på vores Tjeneste, som du besøger, tidspunktet og datoen for dit besøg, den tid, du har brugt på disse sider, unikke enhedsidentifikatorer og andre diagnostiske data.",
-    "lastUsed": "For hver konto registrerer vi også den dag (kun datoen, ikke klokkeslættet), hvor den sidst blev brugt fra hver af følgende: Alexa, Google, Node-RED og et login på denne hjemmeside. Hver ny dag erstatter den foregående; der gemmes ingen historik, IP-adresse, browser- eller enhedsoplysninger sammen med den. Vi bruger den til at finde konti, der ikke længere bruges.",
-    "trackingHeading": "Sporing og cookiedata",
-    "tracking": "Vi bruger cookies og lignende sporingsteknologier til at spore aktiviteten på vores Tjeneste og gemme visse oplysninger.",
-    "cookiesAre": "Cookies er filer med en lille mængde data, som kan indeholde en anonym unik identifikator. Cookies sendes til din browser fra en hjemmeside og gemmes på din enhed. Andre sporingsteknologier, der også bruges, er beacons, tags og scripts til at indsamle og spore oplysninger og til at forbedre og analysere vores Tjeneste.",
-    "refuse": "Du kan indstille din browser til at afvise alle cookies eller til at give besked, når en cookie sendes. Hvis du ikke accepterer cookies, kan du dog muligvis ikke bruge visse dele af vores Tjeneste.",
-    "examples": "Eksempler på cookies, vi bruger:",
-    "sessionCookies": "<strong>Sessionscookies.</strong> Vi bruger sessionscookies til at drive vores Tjeneste.",
-    "preferenceCookies": "<strong>Præferencecookies.</strong> Vi bruger præferencecookies til at huske dine præferencer og forskellige indstillinger.",
-    "securityCookies": "<strong>Sikkerhedscookies.</strong> Vi bruger sikkerhedscookies til sikkerhedsformål.",
-    "useHeading": "Brug af data",
-    "useIntro": "{{brand}} bruger de indsamlede data til forskellige formål:",
-    "useProvide": "Til at levere og vedligeholde Tjenesten",
-    "useNotify": "Til at underrette dig om ændringer i vores Tjeneste",
-    "useInteractive": "Til at give dig mulighed for at deltage i interaktive funktioner i vores Tjeneste, når du vælger at gøre det",
-    "useSupport": "Til at yde kundeservice og support",
-    "useAnalysis": "Til at levere analyser eller værdifulde oplysninger, så vi kan forbedre Tjenesten",
-    "useMonitor": "Til at overvåge brugen af Tjenesten",
-    "useIssues": "Til at opdage, forebygge og håndtere tekniske problemer",
-    "transferHeading": "Overførsel af data",
-    "transfer": "Dine oplysninger, herunder Personoplysninger, kan blive overført til – og opbevaret på – computere, der befinder sig uden for din stat, provins, dit land eller en anden myndigheds jurisdiktion, hvor databeskyttelseslovgivningen kan være anderledes end databeskyttelseslovgivningen i din jurisdiktion.",
-    "transferUs": "Hvis du befinder dig uden for Det Forenede Kongerige og vælger at give os oplysninger, skal du være opmærksom på, at vi overfører dataene, herunder Personoplysninger, til USA og behandler dem der.",
-    "transferConsent": "Dit samtykke til denne privatlivspolitik efterfulgt af din indsendelse af sådanne oplysninger udgør din accept af denne overførsel.",
-    "transferSteps": "{{brand}} vil tage alle rimeligt nødvendige skridt for at sikre, at dine data behandles sikkert og i overensstemmelse med denne privatlivspolitik, og ingen overførsel af dine Personoplysninger vil finde sted til en organisation eller et land, medmindre der er passende kontroller på plads, herunder for sikkerheden af dine data og andre Personoplysninger.",
-    "disclosureHeading": "Videregivelse af data",
-    "legalHeading": "Juridiske krav",
-    "legalIntro": "{{brand}} kan videregive dine Personoplysninger i god tro om, at en sådan handling er nødvendig for:",
-    "legalComply": "At overholde en retlig forpligtelse",
-    "legalProtect": "At beskytte og forsvare {{brand}}s rettigheder eller ejendom",
-    "legalPrevent": "At forebygge eller undersøge mulige forseelser i forbindelse med Tjenesten",
-    "legalSafety": "At beskytte den personlige sikkerhed for brugere af Tjenesten eller offentligheden",
-    "legalLiability": "At beskytte mod juridisk ansvar",
-    "securityHeading": "Datasikkerhed",
-    "security": "Sikkerheden af dine data er vigtig for os, men husk, at ingen metode til overførsel via internettet eller metode til elektronisk lagring er 100 % sikker, og vi kan ikke garantere dens absolutte sikkerhed.",
-    "providersHeading": "Tjenesteudbydere",
-    "providers": "Vi kan benytte tredjepartsvirksomheder og -personer til at hjælpe med at levere vores Tjeneste (\"Tjenesteudbydere\"), levere Tjenesten på vores vegne, udføre tjenesterelaterede opgaver eller hjælpe os med at analysere, hvordan vores Tjeneste bruges.",
-    "providersAccess": "Disse tredjeparter har kun adgang til dine Personoplysninger for at udføre disse opgaver på vores vegne og er forpligtet til ikke at videregive eller bruge dem til andre formål.",
-    "analyticsHeading": "Analyse",
-    "analytics": "Vi kan bruge Tjenesteudbydere fra tredjepart til at overvåge og analysere brugen af vores Tjeneste.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics er en webanalysetjeneste, der tilbydes af Google, og som sporer og rapporterer trafik på websteder. Google bruger de indsamlede data til at spore og overvåge brugen af vores Tjeneste. Disse data deles med andre Google-tjenester. Google kan bruge de indsamlede data til at kontekstualisere og tilpasse annoncerne i sit eget annoncenetværk.",
-    "googlePrivacy": "Du kan finde flere oplysninger om Googles privatlivspraksis på Googles webside om privatliv og vilkår: <a href=\"{{url}}\">{{url}}</a>",
-    "linksHeading": "Links til andre websteder",
-    "links": "Vores Tjeneste kan indeholde links til andre websteder, som ikke drives af os. Hvis du klikker på et link fra en tredjepart, føres du videre til tredjepartens websted. Vi anbefaler kraftigt, at du gennemgår privatlivspolitikken for hvert websted, du besøger.",
-    "linksControl": "Vi har ingen kontrol over og påtager os intet ansvar for indholdet, privatlivspolitikkerne eller praksis på tredjeparters websteder eller tjenester.",
-    "childrenHeading": "Børns privatliv",
-    "children": "Vores Tjeneste henvender sig ikke til personer under 18 år (\"Børn\").",
-    "childrenData": "Vi indsamler ikke bevidst personhenførbare oplysninger fra personer under 18 år. Hvis du er forælder eller værge og er klar over, at dine Børn har givet os Personoplysninger, bedes du kontakte os. Hvis vi bliver opmærksomme på, at vi har indsamlet Personoplysninger fra børn uden bekræftelse af forældrenes samtykke, tager vi skridt til at fjerne disse oplysninger fra vores servere.",
+    "intro": "Denne erklæring forklarer, hvilke personoplysninger {{brand}} (tjenesten på {{fqdn}}) har om dig, hvorfor, hvor længe de gemmes, og hvilke rettigheder du har.",
+    "whoHeading": "Hvem vi er",
+    "who": "CB-Net er det navn, som Chris Bradford, en privatperson, driver denne tjeneste under uden betaling. CB-Net er ikke en virksomhed. Chris Bradford er dataansvarlig for dine personoplysninger: den person, der bestemmer, hvordan de bruges, og som har ansvaret for dem.",
+    "contact": "Send spørgsmål, anmodninger og klager om privatliv til <a href=\"mailto:{{email}}\">{{email}}</a>.",
+    "holdHeading": "Hvad vi gemmer og hvorfor",
+    "colWhat": "Hvad",
+    "colWhy": "Hvorfor",
+    "colBasis": "Retsgrundlag",
+    "accountWhat": "Din konto: brugernavn, e-mailadresse, land, valg af sprog og adgangskode (gemt kun som envejs-hash)",
+    "accountWhy": "For at give dig en konto, logge dig ind, forbinde dine Node-RED-noder og sende kontomails som links til bekræftelse og nulstilling af adgangskode",
+    "devicesWhat": "De enheder, du tilføjer: navne, beskrivelser, typer, funktioner, rum, indstillinger og den seneste tilstand, dine flows rapporterer",
+    "devicesWhy": "For at beskrive dine enheder over for Alexa og Google Home og sende deres kommandoer videre til dine Node-RED-flows",
+    "linksWhat": "Forbindelser til Alexa og Google Home: de adgangstokens, de tjenester bruger til din konto, og din Alexa-region",
+    "linksWhy": "For at Alexa og Google Home kan styre dine enheder og få opdateringer om dem",
+    "lastUsedWhat": "Den dato, din konto sidst blev brugt fra Alexa, Google Home, Node-RED og dette website, og den første dag, Node-RED svarede (kun datoer, uden klokkeslæt)",
+    "lastUsedWhy": "For at finde konti, der ikke bruges længere, og for at vise, hvilke opsætningstrin der er klaret, i hjælpens tjekliste",
+    "logsWhat": "Server- og proxylogs: IP-adresse, tidspunkt, den adresse, der blev hentet, og browsertype",
+    "logsWhy": "For at holde tjenesten sikker, stoppe misbrug som gentagne loginforsøg og rette fejl",
+    "codesWhat": "Kortlivede links og koder til bekræftelse af e-mail, nulstilling af adgangskode og forbindelse til Alexa eller Google Home",
+    "codesWhy": "For at bekræfte din e-mailadresse, lade dig nulstille din adgangskode og forbinde Alexa eller Google Home",
+    "basisContract": "Kontrakt: levering af den tjeneste, du har tilmeldt dig",
+    "basisInterests": "Legitime interesser: sikker drift af tjenesten og hjælp til at sætte den op",
+    "basisSecurity": "Legitime interesser: sikkerhed og pålidelighed",
+    "stats": "Vi gemmer også daglige totaler for, hvad tjenesten laver, fx hvor mange kommandoer der blev sendt. Det er kun optællinger, og de er ikke knyttet til dig eller dine enheder. At gemme disse totaler og slette ubrugte konti bygger på vores legitime interesse i at drive tjenesten godt.",
+    "noMarketing": "Vi bruger ikke analyse- eller annoncetjenester, og vi sælger eller deler ikke dine data til markedsføring. Vi træffer ingen automatiske afgørelser om dig.",
+    "required": "Du skal oplyse brugernavn, e-mailadresse og adgangskode for at have en konto. Uden dem kan vi ikke levere tjenesten.",
+    "cookiesHeading": "Cookies og lagring i browseren",
+    "cookiesIntro": "Vi bruger kun det, sitet skal bruge for at virke. Intet af det sporer dig på tværs af websites, så vi beder ikke om samtykke.",
+    "colName": "Navn",
+    "colPurpose": "Hvad den gør",
+    "colDuration": "Hvor længe",
+    "cookieSession": "Holder dig logget ind",
+    "cookieLang": "Husker det sprog, du valgte",
+    "cookieLangNew": "Husker et sprog, der er valgt, før du logger ind",
+    "storageName": "Valg af tema og enhedsliste (gemt i din browser)",
+    "storagePurpose": "Husker, hvordan du vil have sitet til at se ud på denne enhed",
+    "hours24": "24 timer",
+    "year1": "1 år",
+    "untilClose": "Indtil du lukker browseren",
+    "untilClear": "Indtil du sletter dem",
+    "cloudflareCookies": "Cloudflare, der står foran sitet af hensyn til sikkerhed og caching, kan sætte sine egne strengt nødvendige sikkerhedscookies, fx __cf_bm, som hjælper med at skelne mennesker fra automatiseret trafik. Der sættes ingen analyse- eller annoncecookies.",
+    "sharingHeading": "Hvem der ellers håndterer dine data",
+    "colWho": "Hvem",
+    "colRole": "Hvad de gør",
+    "colWhere": "Hvor",
+    "hostRole": "Hoster serveren og databasen",
+    "cloudflareRole": "Beskytter sitet, cacher sider og sender trafik videre til det",
+    "emailRole": "Sender kontomails",
+    "routingRole": "Modtager mails sendt til vores adresser og videresender dem",
+    "awsRole": "Kører Alexa-skillens kode, som sender Alexa-anmodninger videre til tjenesten. Den gemmer ingen personoplysninger ud over kortlivede logs.",
+    "alexaRole": "Når du forbinder Alexa: modtager din enhedsliste og tilstand og sender dine kommandoer",
+    "googleRole": "Når du forbinder Google Home: modtager din enhedsliste og tilstand og sender dine kommandoer",
+    "whereUk": "Storbritannien",
+    "whereGlobal": "Verdensomspændende netværk, også i USA",
+    "whereZoho": "Zohos datacenter i EU",
+    "whereAws": "US East (N. Virginia), US West (Oregon) og EU (Ireland), valgt af Amazon ud fra din Alexa-region",
+    "whereOwn": "Deres egne systemer",
+    "assistants": "Amazon og Google bruger det, de modtager, efter deres egne privatlivspolitikker. For at bruge stemmeassistenterne skal du have en Amazon-konto med skillen forbundet eller en Google-konto.",
+    "donations": "Vi gemmer ingen betalingsoplysninger, fordi tjenesten er gratis. Donationer via PayPal eller GitHub Sponsors håndteres af dem efter deres egne privatlivspolitikker.",
+    "law": "Vi kan videregive data, hvis loven kræver det.",
+    "transfersHeading": "Overførsler uden for Storbritannien",
+    "transfers": "Nogle af disse leverandører håndterer data uden for Storbritannien. Overførsler til Det Europæiske Økonomiske Samarbejdsområde er dækket af Storbritanniens regler om tilstrækkeligt beskyttelsesniveau. Overførsler til USA er dækket af den britiske udvidelse af EU-US Data Privacy Framework, hvis virksomheden er certificeret, og ellers af standardkontraktbestemmelser.",
+    "keepHeading": "Hvor længe vi gemmer det",
+    "keepAccount": "Din konto, dine enheder og forbindelser",
+    "keepAccountFor": "Indtil du sletter din konto. En konto, der ikke er brugt i 2 år, slettes efter en advarsel på mail 30 dage før og en påmindelse 7 dage før.",
+    "keepTokens": "Tokens til Alexa og Google Home",
+    "keepTokensFor": "Indtil du fjerner forbindelserne eller sletter din konto. Tokens udløber også og fornyes.",
+    "keepLogs": "Server- og proxylogs",
+    "keepLogsFor": "Op til 30 dage",
+    "keepBackups": "Sikkerhedskopier",
+    "keepBackupsFor": "30 dage, løbende",
+    "keepCodes": "Links til bekræftelse og adgangskode",
+    "keepCodesFor": "12 timer for bekræftelseslinks, 24 timer for adgangskodelinks",
+    "keepSessions": "Loginsessioner",
+    "keepStats": "Daglige brugstotaler (anonyme)",
+    "keepStatsFor": "400 dage",
+    "deleted": "Når du sletter din konto, sletter vi straks din konto, dine enheder, enhedernes tilstand og forbindelserne til Alexa og Google Home. Kopier i sikkerhedskopier forsvinder, når de sikkerhedskopier udløber.",
+    "rightsHeading": "Dine rettigheder",
+    "rightsIntro": "Du har ret til at:",
+    "rightAccess": "få en kopi af dine personoplysninger",
+    "rightCorrect": "få dem rettet (du kan ændre din e-mailadresse og dit land under Min konto)",
+    "rightErase": "få dem slettet (du kan slette din konto under Min konto)",
+    "rightRestrict": "få brugen af dem begrænset",
+    "rightPortable": "modtage dine data i et overførbart format",
+    "rightComplain": "klage til os og til ICO",
+    "object": "<strong>Du har ret til at gøre indsigelse</strong> mod vores brug af dine data, hvor vi bygger på legitime interesser (datoerne for seneste brug, logs og brugstotaler). Send os en mail, så stopper vi, medmindre vi har en tvingende grund, fx at undersøge misbrug.",
+    "howTo": "Send en mail til <a href=\"mailto:{{email}}\">{{email}}</a> for at bruge en af disse rettigheder. Vi svarer inden for en måned. Hvis du beder om en kopi af dine data, sender vi den inden for samme måned. Du kan selv slette din konto under Min konto eller bede os om at slette den.",
+    "complaintsHeading": "Klager",
+    "complaints": "Hvis du er utilfreds med, hvordan vi bruger dine data, så fortæl os det først på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekræfter modtagelsen af klager inden for 30 dage.",
+    "ico": "Du kan også klage til Information Commissioner's Office (den britiske datatilsynsmyndighed) på <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> eller på 0303 123 1113.",
+    "ageHeading": "Alder",
+    "age": "Tjenesten er for personer på 18 år og derover.",
     "changesHeading": "Ændringer af denne privatlivspolitik",
-    "changes": "Vi kan opdatere vores privatlivspolitik fra tid til anden. Vi underretter dig om eventuelle ændringer ved at offentliggøre den nye privatlivspolitik på denne side.",
-    "changesNotice": "Vi giver dig besked via e-mail og/eller en tydelig meddelelse på vores Tjeneste, før ændringen træder i kraft, og opdaterer \"ikrafttrædelsesdatoen\" øverst i denne privatlivspolitik.",
-    "changesReview": "Du rådes til at gennemgå denne privatlivspolitik med jævne mellemrum for eventuelle ændringer. Ændringer af denne privatlivspolitik træder i kraft, når de offentliggøres på denne side.",
-    "contactHeading": "Kontakt os",
-    "contact": "Hvis du har spørgsmål om denne privatlivspolitik, bedes du kontakte os:",
-    "contactEmail": "Via e-mail: {{email}}"
+    "changesNotice": "Vi giver dig besked med en tydelig meddelelse på vores Tjeneste, før ændringen træder i kraft, og opdaterer \"ikrafttrædelsesdatoen\" øverst i denne privatlivspolitik."
   },
   "terms": {
     "heading": "CB-Net-servicevilkår",
@@ -705,5 +770,236 @@
     "modifications": "CB-Net kan til enhver tid revidere disse servicevilkår for sin hjemmeside uden varsel. Ved at bruge denne hjemmeside accepterer du at være bundet af den til enhver tid gældende version af disse servicevilkår.",
     "lawHeading": "8. Lovvalg",
     "law": "Disse vilkår og betingelser er underlagt og fortolkes i overensstemmelse med lovgivningen i Det Forenede Kongerige, og du underkaster dig uigenkaldeligt domstolenes eksklusive jurisdiktion i denne stat eller på dette sted."
+  },
+  "help": {
+    "title": "Hjælp",
+    "intro": "Styr dine Node-RED-flows med Alexa og Google Home. Start med en vejledning, eller søg efter det, du har brug for.",
+    "skip": "Spring til artiklen",
+    "print": "Udskriv denne side",
+    "exampleDevice": "Stuelampe",
+    "allLanguages": "På alle sprog",
+    "englishBadgeLabel": "på engelsk",
+    "inEnglish": "Denne artikel er på engelsk. Kom godt i gang findes på dit sprog:",
+    "englishOnly": "Denne artikel er på engelsk.",
+    "inYourLanguage": "Denne artikel er på dit sprog.",
+    "outdated": "Denne oversættelse er muligvis ikke opdateret i forhold til den engelske version.",
+    "readEnglish": "Læs den på engelsk",
+    "home": {
+      "heading": "Hvordan kan vi hjælpe?",
+      "waysLabel": "Veje ind",
+      "firstTime": {
+        "title": "Opsætning første gang",
+        "text": "Opret din konto, og prøv en stemmekommando. Det kan du gøre uden smartenheder."
+      },
+      "devices": {
+        "title": "Tilføj eller ret enheder",
+        "text": "Vælg den rigtige type, og kopiér derefter et færdigt flow til den."
+      },
+      "problem": {
+        "title": "Løs et problem",
+        "text": "Find det, der går galt, og gennemgå derefter tjekkene på siden i rækkefølge."
+      },
+      "allTopics": "Alle emner",
+      "often": "Ofte søgt:",
+      "oftenLinks": {
+        "notResponding": "svarer ikke",
+        "linkAlexa": "forbind Alexa",
+        "reportState": "rapportér status",
+        "thermostat": "termostat"
+      },
+      "pathText": "Opret en konto, tilføj en enhed, og forbind derefter Node-RED og Alexa eller Google Home.",
+      "stuck": "Hvis du stadig sidder fast, så læs <a href=\"{{url}}\">Bed om hjælp</a>."
+    },
+    "setup": {
+      "heading": "Din opsætning",
+      "verified": "Konto bekræftet",
+      "notVerified": "Bekræft din konto",
+      "devices_one": "{{count}} enhed",
+      "devices_other": "{{count}} enheder",
+      "noDevices": "Tilføj din første enhed",
+      "alexa": "Alexa forbundet",
+      "connectAlexa": "Forbind Alexa",
+      "google": "Google Home forbundet",
+      "connectGoogle": "Forbind Google Home",
+      "review_one": "{{count}} enhed skal gennemgås",
+      "review_other": "{{count}} enheder skal gennemgås"
+    },
+    "sections": {
+      "start": {
+        "title": "Kom godt i gang",
+        "summary": "Opret en konto, tilføj en enhed, og prøv din første stemmekommando."
+      },
+      "devices": {
+        "title": "Enheder",
+        "summary": "Enhedstyper, navne, og hvad hver assistent understøtter."
+      },
+      "recipes": {
+        "title": "Flow-opskrifter",
+        "summary": "Færdige flows, du kan kopiere ind i Node-RED, ét til hver slags enhed."
+      },
+      "state": {
+        "title": "Rapportering af status",
+        "summary": "Vis dine enheders status i Alexa- og Google-appen."
+      },
+      "troubleshoot": {
+        "title": "Fejlfinding",
+        "summary": "Tjek, du kan gennemgå, sorteret efter hvad der går galt."
+      },
+      "reference": {
+        "title": "Teknisk reference",
+        "summary": "Beskeder, status og nodeindstillinger, til erfarne brugere."
+      },
+      "account": {
+        "title": "Konto og indstillinger",
+        "summary": "Sprog, tema, adgangskode og frakobling eller sletning af din konto."
+      },
+      "guides": {
+        "title": "Valgfrie vejledninger",
+        "summary": "MQTT-enheder, Zigbee2MQTT, Home Assistant og flytning fra en anden tjeneste."
+      }
+    },
+    "nav": {
+      "label": "Hjælpeemner",
+      "otherSections": "Mere hjælp",
+      "onThisPage": "På denne side",
+      "breadcrumb": "Du er her",
+      "pager": "Forrige og næste artikel",
+      "previous": "Forrige",
+      "next": "Næste",
+      "related": "Relaterede artikler",
+      "step": "Trin {{number}}"
+    },
+    "search": {
+      "label": "Søg i hjælpen",
+      "placeholder": "Søg i hjælpen, for eksempel »svarer ikke« eller »termostat«",
+      "button": "Søg",
+      "title": "Søg i hjælpen",
+      "resultCount_one": "{{count}} artikel fundet",
+      "resultCount_other": "{{count}} artikler fundet",
+      "none": "Ingen artikler matcher »{{q}}«. Prøv andre ord, eller gennemse emnerne."
+    },
+    "callout": {
+      "note": "Bemærk",
+      "tip": "Tips",
+      "warning": "Vigtigt",
+      "check": "Tjek, at det virkede"
+    },
+    "flow": {
+      "pictureTitle": "Flowet »{{name}}«",
+      "useDevice": "Brug min enhed",
+      "useDeviceHelp": "Det kopierede flow er sat op til denne enhed.",
+      "noDevice": "Tilføj en enhed med disse grænseflader for at få flowet sat op til den.",
+      "download": "Hent",
+      "copy": "Kopiér flow",
+      "json": "Flow til kopiering"
+    },
+    "path": {
+      "done": "Færdig"
+    },
+    "minutes_one": "{{count}} minut",
+    "minutes_other": "{{count}} minutter"
+  },
+  "helpClient": {
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "copyFailed": "Kunne ikke kopiere. Markér teksten, og kopiér den selv.",
+    "noResults": "Ingen artikler matcher. Prøv andre ord.",
+    "allResults": "Se alle resultater",
+    "resultsFound_one": "{{count}} artikel fundet",
+    "resultsFound_other": "{{count}} artikler fundet"
+  },
+  "landing": {
+    "heading": "Forbind dit smarthome med Alexa og Google Home",
+    "lead": "Node-RED er broen. Stemmekommandoer fra Alexa og Google Home kommer ind i dine Node-RED-flows, og dine flows styrer enheder i Home Assistant, Zigbee2MQTT eller på din egen MQTT-broker.",
+    "ctaRegister": "Opret en konto",
+    "ctaDevices": "Gå til Mine enheder",
+    "ctaGuide": "Læs opsætningsguiden",
+    "names": {
+      "blinds": "Soveværelsesgardin",
+      "heating": "Radiator",
+      "bedroomLight": "Soveværelseslys",
+      "frontDoor": "Hoveddør"
+    },
+    "photos": {
+      "hero": "En lys stue: en hvid sofa, en standerlampe med kugleskærm og et bredt vindue ud mod træer",
+      "blinds": "Morgensol gennem persienner, der kaster striber på hvidt sengetøj",
+      "kitchen": "Et lyst køkkenbord med en messinghane, krydderurter og en skål æbler",
+      "evening": "En stue i skumringen med tændte lamper ved en hjørnesofa",
+      "heating": "En hvid radiator under et vindue med en standerlampe ved siden af",
+      "door": "En entré med trætrappe og en hoveddør med glas",
+      "bedsideLamp": "En bordlampe på et hvidt natbord med en stak bøger og en lille plante ved siden af en seng",
+      "hall": "En gang, der fører ind til en rolig stue og spisestue",
+      "radiator": "En hvid radiator mod en lysegrøn væg i sollys"
+    },
+    "works": {
+      "heading": "Home Assistant, Zigbee2MQTT og MQTT-enheder",
+      "text": "Node-RED taler med systemerne på dit hjemmenetværk. Noderne til denne tjeneste kører i Node-RED og sender kommandoer og status mellem dine flows og Alexa og Google Home. Vælg din opsætning for at åbne guiden til den.",
+      "sources": "Dine enheder",
+      "bridge": "Dine flows med noderne til denne tjeneste",
+      "broker": "Din MQTT-broker",
+      "flowAlt": "Home Assistant forbindes med Node-RED via Home Assistant-noderne. Zigbee2MQTT og MQTT-enheder forbinder sig til din MQTT-broker, og Node-RED forbinder sig til den samme broker. Node-RED forbinder sig til {{brand}}, som sender kommandoer og status til og fra Alexa og Google Home.",
+      "note": "Kun Node-RED-noderne forbinder sig til denne tjeneste, logget ind med din konto. Dine enheder bliver på dit hjemmenetværk.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED-tilføjelse · Home Assistant-noder",
+        "link": "Vejledning til Home Assistant"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "Node-RED's MQTT-noder",
+        "link": "Vejledning til Zigbee2MQTT"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome eller din egen firmware",
+        "via": "Din MQTT-broker · Node-RED",
+        "link": "MQTT-enheder og Tasmota"
+      }
+    },
+    "how": {
+      "heading": "Sådan virker det",
+      "text": "Du sætter det op én gang. Derefter kommer hver stemmekommando frem til enhedens node i Node-RED som en besked.",
+      "step1Title": "Opret en konto",
+      "step1Text": "Tilmeld dig, og bekræft din e-mailadresse.",
+      "step2Title": "Tilføj dine enheder",
+      "step2Text": "Giv hver enhed det navn, du vil sige, en type, og hvad den kan.",
+      "step3Title": "Forbind Alexa eller Google Home",
+      "step3Text": "Aktivér skill'en i Alexa-appen, eller forbind tjenesten i Google Home-appen. Dine enheder vises der.",
+      "step4Title": "Forbind Node-RED",
+      "step4Text": "Installer noderne, log ind med din konto, og forbind hver enheds node med det flow, der styrer den.",
+      "then": "Sig derefter",
+      "outbound": "Noden opretter selv forbindelsen ud til denne tjeneste, så intet på dit hjemmenetværk bliver åbnet mod internettet.",
+      "say": "Alexa, set {{name}} to 80%",
+      "google": "Hey Google, sæt {{name}} til 80 %",
+      "example": "Besked fra noden {{name}}",
+      "same": "”{{phrase}}” sender den samme besked.",
+      "messages": "Beskeder for hver grænseflade"
+    },
+    "types": {
+      "heading": "Tilpasselige enheder",
+      "text": "Hver enhed har en type og de funktioner, du vælger til den. Alexa og Google Home tilbyder så de stemmekommandoer, der passer.",
+      "examples": "Eksempler på enheder",
+      "more": "Enhedstyper og begrænsninger"
+    },
+    "close": {
+      "heading": "Kom i gang",
+      "text": "Opret en konto, og tilføj én enhed. Opsætningsguiden begynder med et testflow, der viser hver kommando i Node-RED's debug-sidepanel, så du kan prøve det, før du forbinder noget rigtigt."
+    },
+    "support": "Hostingen betales af donationer. Hvis du har gavn af tjenesten, kan du hjælpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+  },
+  "credits": {
+    "intro": "Billederne på dette websted kommer fra Unsplash. De bruges under <a href=\"{{license}}\">Unsplash-licensen</a> og leveres fra dette websted."
+  },
+  "registerDone": {
+    "heading": "Tjek din e-mail",
+    "sentTo": "Vi har sendt et link til at bekræfte din konto til:",
+    "openLink": "Åbn e-mailen, og vælg linket for at bekræfte din konto. Linket virker i 12 timer.",
+    "checkSpam": "Hvis e-mailen ikke er kommet efter et par minutter, så tjek din spam- eller uønsket post-mappe, eller send den igen.",
+    "resend": "Send e-mailen igen",
+    "signIn": "Log ind"
+  },
+  "preview": {
+    "bar": "Forhåndsvisning {{version}} — rigtige data, ændringer gemmes",
+    "label": "Forhåndsvisning",
+    "noEmail": "Der sendes ingen mails i forhåndsvisningen."
   }
 }

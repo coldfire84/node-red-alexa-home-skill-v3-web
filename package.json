@@ -1,12 +1,15 @@
 {
   "name": "node-red-alexa-home-skill-v3",
-  "version": "0.56.0",
+  "version": "0.57.0",
   "description": "",
   "main": "src/app.js",
   "scripts": {
     "test": "node test/run.js",
     "test:compare": "node test/compare-baseline.js",
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "a11y": "node scripts/a11y.js",
+    "i18n:status": "node scripts/i18n-status.js",
+    "i18n:mark": "node scripts/i18n-mark.js"
   },
   "keywords": [
     "alexa",
@@ -41,9 +44,11 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
+    "highlight.js": "^11.13.0",
     "i18next": "^27.2.17",
     "jquery": "^4.1.0",
     "jsonwebtoken": "^9.0.3",
+    "markdown-it": "^15.2.1",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
     "mqtt": "^5.18.1",
@@ -55,6 +60,7 @@
     "passport-local": "^1.0.0",
     "passport-local-mongoose": "^9.2.2",
     "redis": "^6.4.0",
+    "sanitize-html": "^2.19.0",
     "serve-favicon": "^2.5.1",
     "sitemap": "^10.0.0",
     "uid2": "1.0.0",
@@ -64,6 +70,7 @@
     "ajv": "^8.20.0",
     "ajv-draft-04": "^1.0.0",
     "ajv-formats": "^3.0.1",
+    "axe-core": "^4.14.1",
     "mongodb-memory-server": "^12.1.0",
     "passport-oauth2": "^1.8.0",
     "prettier": "^3.10.3",

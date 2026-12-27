@@ -1,0 +1,20 @@
+{
+  "api.tokenUnknown": "d9279b4982b5",
+  "deviceForm.caps.ColorController.label": "3a9dfa58df63",
+  "deviceForm.caps.ColorController.tip": "ee0e91016469",
+  "deviceForm.caps.ColorTemperatureController.label": "e51766dd4123",
+  "deviceForm.caps.ColorTemperatureController.tip": "6b024bbf26a5",
+  "deviceForm.types.SMARTPLUG": "40b25bec0368",
+  "fields.colorTemperatureRange": "0c698519ec3f",
+  "help.exampleDevice": "e7efa015f6bb",
+  "interfaces.ColorController": "297dd0c9ba17",
+  "interfaces.ColorTemperatureController": "3067df51461c",
+  "landing.photos.kitchen": "e8ce9c5c972f",
+  "landing.types.heading": "252cc270478c",
+  "linking.forgot": "06717ee91cdb",
+  "login.lostPassword": "06717ee91cdb",
+  "privacy.whereZoho": "0ccacbe29c8d",
+  "rules.colorTemperatureRange.invalid": "862dc5e30807",
+  "terms.licenseHeading": "793d7766e7f4",
+  "terms.limitations": "11dec253d8bd"
+}

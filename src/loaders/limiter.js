@@ -7,6 +7,7 @@ const client = require('../loaders/redis-limiter');
 const Devices = require('../models/devices');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { userRef } = require('../services/platform-http');
+const { tooManyRequests } = require('../services/too-many-requests');
 ///////////////////////////////////////////////////////////////////////////
 // Default Limiter, used on majority of routers ex. OAuth2-related and Command API
 module.exports.defaultLimiter = rateLimit({
@@ -22,7 +23,7 @@ module.exports.defaultLimiter = rateLimit({
         ', IP address: ' +
         req.ip
     );
-    res.status(options.statusCode).send(options.message);
+    tooManyRequests(req, res, next, options);
   },
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -164,7 +165,7 @@ module.exports.restrictiveLimiter = rateLimit({
         ',  IP address:' +
         req.ip
     );
-    res.status(options.statusCode).send(options.message);
+    tooManyRequests(req, res, next, options);
   },
 });
 // GetState Limiter, by device (dev_id): 250 an hour
@@ -199,7 +200,7 @@ function handleGetStateLimitReached(req, res, next, options) {
               '[' +
               device.friendlyName +
               '] ' +
-              'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://docs.cb-net.co.uk for more information.';
+              'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' + process.env.WEB_HOSTNAME + '/help/troubleshoot/limits for more information.';
             // Add endpointId : username | friendlyName hash to Redis as its likely we'll get repeat hits!
             client.hSet(
               endpointId,
@@ -223,7 +224,7 @@ function handleGetStateLimitReached(req, res, next, options) {
           '[' +
           object.deviceFriendlyName +
           '] ' +
-          'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://docs.cb-net.co.uk for more information.';
+          'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' + process.env.WEB_HOSTNAME + '/help/troubleshoot/limits for more information.';
         notifyUser('warn', object.username, endpointId, strAlert);
       }
       // An error occurred on Redis client.get

@@ -1,22 +1,22 @@
 <%- include('../fragments/header'); -%>
-  <main class="container main-content" aria-labelledby="error-heading">
-    <div class="error-page">
-    <p class="error-code text-body-secondary mb-2"><%= t('errors.code', { status: status }) %></p>
-    <h1 id="error-heading" class="h2 mb-3"><%= heading %></h1>
-    <p class="lead error-text mb-4"><%= text %></p>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-primary" href="/"><%= t('errors.home') %></a>
+  <main id="main" aria-labelledby="error-heading">
+    <div class="main-content error-page">
+    <h1 id="error-heading"><%= heading %></h1>
+    <p class="error-text"><%= text %></p>
+    <div class="error-actions">
+      <a class="btn-pill btn-ink" href="<%= href('/') %>"><%= t('errors.home') %></a>
       <% if (user) { %>
         <% if (user.superuser !== true) { %>
-          <a class="btn btn-outline-secondary" href="/devices"><%= t('errors.myDevices') %></a>
+          <a class="btn-pill btn-quiet" href="<%= href('/devices') %>"><%= t('errors.myDevices') %></a>
         <% } %>
       <% } else { %>
-        <a class="btn btn-outline-secondary" href="/login"><%= t('errors.login') %></a>
+        <a class="btn-pill btn-quiet" href="<%= href('/login') %>"><%= t('errors.login') %></a>
       <% } %>
     </div>
     <% if (status === 404) { %>
-      <p class="mt-4 mb-0 text-body-secondary"><%- tHtml('errors.help', { docs: 'https://docs.cb-net.co.uk' }) %></p>
+      <p class="error-help"><%- tHtml('errors.help') %></p>
     <% } %>
+    <p class="error-code"><%= t('errors.code', { status: status }) %></p>
     </div>
   </main>
 <%- include('../fragments/footer'); -%>

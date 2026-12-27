@@ -1,54 +1,27 @@
 <%- include('../fragments/header'); -%>
-  <div class="container main-content">
-      <form class="form-verifySend" id="form-verifySend">
-          <% if (message) { %>
-            <p><strong><%= message %></strong></p>
-          <% } %>
-          <h1 class="h3 mb-3 font-weight-normal"><%= t('verify.heading') %></h1>
-          <p><%= t('verify.intro') %></p>
-          <% if (token != undefined) { %>
-            <div class="input-group mb-3">
-                <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2" disabled><strong><%= t('verify.token') %></strong></span>
-                </div>
-                <input type="text" class="form-control" id="token" value="<%= token %>" required>
-            </div>
-          <% } else { %>
-            <div class="input-group mb-3">
-                <div class="input-group-prepend">
-                  <span class="input-group-text" id="basic-addon2"><strong><%= t('verify.token') %></strong></span>
-                </div>
-                <input type="text" class="form-control" id="token" placeholder="<%= t('verify.token') %>" required>
-            </div>
-          <% } %>
-          <br>
-          <button class="btn btn-lg btn-secondary btn-block" id="submit" type="submit" value="submit"><%= t('verify.submit') %></button>
-        </form>
-
-        <script type="application/javascript">
-          $("#form-verifySend").submit(function(e) {
-              e.preventDefault();
-              var xhr = new XMLHttpRequest();
-              var token = $('#token').val().trim();
-
-              var params = "&token=" + encodeURIComponent(token);
-
-              xhr.open('POST', '/verify',true);
-              xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-              xhr.onreadystatechange = function () {
-                if( xhr.readyState == 4 && xhr.status == 202) {
-                  //account verified
-                  alert(xhr.responseText);
-                  window.location = '/login';
-                } else if (xhr.readyState == 4 && (xhr.status == 400 || xhr.status == 500)) {
-                  //show error
-                  alert(xhr.responseText);
-                  window.location = '/verify';
-                }
-              }
-            xhr.send(params);
-          });
-      </script>
+<%# Account verification: the code from the email link is filled in; the
+    answer shows on the page (account-forms.js), with a way on to sign in -%>
+<main id="main" class="auth-page">
+  <div class="auth" id="verify">
+    <form id="form-verifySend" novalidate>
+      <h1><%= t('verify.heading') %></h1>
+      <p class="auth-lead"><%= t('verify.intro') %></p>
+      <% if (message) { %><p class="auth-message"><%= message %></p><% } %>
+      <p class="auth-message" id="form-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+      <div class="field">
+        <label for="token"><%= t('verify.token') %></label>
+        <input type="text" id="token" name="token" class="form-control input-code" value="<%= typeof token !== 'undefined' && token ? token : '' %>" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="form-status">
+      </div>
+      <div class="auth-actions">
+        <button class="btn-pill btn-ink" id="submit" type="submit"><%= t('verify.submit') %></button>
+        <a class="btn-pill btn-ink" id="form-next" href="<%= href('/login') %>" hidden><%= t('registerDone.signIn') %></a>
+      </div>
+    </form>
+    <div class="auth-links">
+      <a href="<%= href('/verify-resend') %>"><%= t('login.resendVerification') %></a>
+      <a href="<%= href('/login') %>"><%= t('lostPassword.backToSignIn') %></a>
     </div>
   </div>
+</main>
+<script src="/static/js/account-forms.js"></script>
 <%- include('../fragments/footer'); -%>

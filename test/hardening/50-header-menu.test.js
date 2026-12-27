@@ -109,49 +109,60 @@ module.exports = async (t, { app, fixtures }) => {
       ),
       ['/']
     );
-    // The documentation opens in a new tab, and says so
-    assert.match(
-      html,
-      /href="https:\/\/docs\.cb-net\.co\.uk" target="_blank" rel="noopener">Documentation.*\(opens in a new tab\)/
+    // Help is a page of this site, marked when open
+    assert.match(html, /<a class="nav-link" href="\/help">Help<\/a>/);
+    const help = await page(request(app), '/help/start/first-device');
+    assert.deepEqual(
+      [...help.matchAll(/aria-current="page" href="([^"]+)"/g)].map((m) => m[1]),
+      ['/help']
     );
   });
 
-  await t.test('logged out: Log in and Register', async () => {
+  await t.test('logged out: Sign in and Create account', async () => {
     const html = await page(request(app), '/about');
-    assert.match(html, /href="\/login">Log in</);
-    assert.match(html, /href="\/new-user">Register</);
+    assert.match(html, /href="\/login">Sign in</);
+    assert.match(html, /href="\/new-user">Create account</);
     assert.doesNotMatch(html, /href="\/logout"/);
   });
 
   await t.test(
-    'a user: My Devices, My Account and Log out together, the current one marked',
+    'a user: My Devices in the main navigation; the account menu holds My Account and Sign out; the collapsed menu puts My Devices first',
     async () => {
       const agent = await loggedIn();
       const html = await page(agent, '/devices');
-      assert.match(
-        html,
-        /<button id="account-menu" class="btn nav-link dropdown-toggle active"/
-      );
+      // My Devices is a main navigation link, marked as the current page
+      const links = html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'));
+      assert.match(links, /<li class="nav-item"><a class="nav-link active" aria-current="page" href="\/devices">My Devices</);
+      assert.ok(links.indexOf('href="/devices"') < links.indexOf('href="/help"'), 'My Devices before Help');
+      // The account menu: not current here, and no second My Devices link
+      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
+      assert.doesNotMatch(html, /id="account-menu" class="[^"]*active/);
       const menu = html.slice(
         html.indexOf('id="account-menu"'),
         html.indexOf('</ul>', html.indexOf('id="account-menu"'))
       );
       assert.match(menu, /Signed in as/);
-      assert.match(
-        menu,
-        /class="dropdown-item active" aria-current="page" href="\/devices">My Devices</
-      );
-      assert.match(
-        menu,
-        /class="dropdown-item" href="\/my-account">My Account</
-      );
-      assert.match(menu, /href="\/logout">Log out</);
+      assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
+      assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
+      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Sign out</);
+      assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Sign out last');
+      // The collapsed menu's account group: signed-in header, My Account, Sign out
+      const gi = html.indexOf('site-nav-group');
+      const group = html.slice(gi, html.indexOf('</ul>', gi));
+      assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
+      assert.match(group, /aria-labelledby="nav-account-h"/);
+      assert.doesNotMatch(group, /href="\/devices"/);
+      // On My Account, the same current-page marking in the dropdown and the collapsed menu
+      const acc = await page(agent, '/my-account');
+      assert.match(acc, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
+      assert.match(acc, /class="dropdown-item active" aria-current="page" href="\/my-account"/);
+      assert.match(acc, /class="nav-link active" aria-current="page" href="\/my-account"/);
       assert.doesNotMatch(html, /href="\/admin\//, 'no admin items');
     }
   );
 
   await t.test(
-    'an administrator: the Manage menu, with the sync page and Log out',
+    'an administrator: the Manage menu, with the sync page and Sign out',
     async () => {
       const agent = await loggedIn({ superuser: true });
       const html = await page(agent, '/admin/resend');
@@ -165,15 +176,15 @@ module.exports = async (t, { app, fixtures }) => {
       );
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
-        ['/admin/services', 'OAuth Services'],
-        ['/admin/users', 'All Users'],
-        ['/admin/user-devices', 'All Devices'],
-        ['/logout', 'Log out'],
+        ['/admin/services', 'OAuth services'],
+        ['/admin/users', 'All users'],
+        ['/admin/user-devices', 'All devices'],
+        ['/logout', 'Sign out'],
       ])
-        assert.match(menu, new RegExp('href="' + href + '">' + text + '<'));
+        assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
       assert.match(
         menu,
-        /aria-current="page" href="\/admin\/resend">Sync devices to Alexa and Google</
+        /aria-current="page" href="\/admin\/resend">(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</
       );
     }
   );

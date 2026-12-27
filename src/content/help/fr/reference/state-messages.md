@@ -1,0 +1,42 @@
+---
+title: Messages d'état
+summary: Les noms et valeurs d'état qu'accepte le nœud d'état, et les interfaces qui affichent un état.
+order: 2
+source: 1
+related: state/report-state, troubleshoot/wrong-state
+---
+
+Envoyez l'état à un nœud **alexa-smart-home-v3-state** dans `msg.payload.state`, avec un ou plusieurs de ces noms :
+
+| Nom | Valeur |
+|---|---|
+| `power` | `"ON"` ou `"OFF"` |
+| `brightness` | 0 à 100 |
+| `colorHue`, `colorSaturation`, `colorBrightness` | 0 à 360, 0 à 1, 0 à 1 (envoyez les trois) |
+| `colorTemperature` | en kelvins |
+| `percentage`, `percentageDelta` | 0 à 100, -100 à 100 |
+| `rangeValue`, `rangeValueDelta` | un nombre |
+| `temperature` | un nombre, dans l'unité de l'appareil |
+| `thermostatSetPoint`, `targetSetpointDelta` | un nombre |
+| `thermostatMode` | l'un des modes de l'appareil, en majuscules : `HEAT` |
+| `lock` | `"LOCKED"` ou `"UNLOCKED"` |
+| `motion`, `contact` | `"DETECTED"` ou `"NOT_DETECTED"` |
+| `input` | une entrée, par exemple `HDMI1` |
+| `volume`, `volumeDelta`, `mute` | un nombre, une variation, `"ON"` ou `"OFF"` |
+
+```json
+{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+```
+
+Les noms qui se terminent par Delta modifient la valeur enregistrée : le service a donc d'abord besoin d'une valeur.
+
+## Quelles interfaces affichent un état {#support}
+
+| Interface | Application Alexa | Google Home |
+|---|---|---|
+| Alimentation, Luminosité, Couleur, Température de couleur, Serrure, Plage, Thermostat | Oui | Oui |
+| Pourcentage, Capteur de contact, Détecteur de mouvement, Capteur de température | Oui | Non |
+| Entrée, Enceinte | Non | Oui |
+| Chaîne, Lecture, Scène, Enceinte (basique) | Non | Non |
+
+L'état de la plage n'arrive à Google que pour les stores, les ventilateurs et les thermostats. Pour un thermostat, Google affiche aussi la température de la pièce si vous envoyez `temperature`.

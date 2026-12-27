@@ -1,0 +1,24 @@
+<%# Help navigation: the current section's articles, then the other sections.
+    On narrow screens it folds into a disclosure above the article %>
+<%
+  var current = locals.section;
+  var currentSlug = locals.article ? article.slug : null;
+  var badge = function (a) { return a.fallback ? '<span class="help-en" lang="en" title="' + t('help.englishBadgeLabel') + '">EN</span><span class="visually-hidden"> (' + t('help.englishBadgeLabel') + ')</span>' : ''; };
+%>
+<details class="help-nav-fold full" open data-help-nav>
+  <summary class="help-nav-summary"><%- icon('list-bullets', 'ic-sm') %><span><%= current ? t('help.sections.' + current.id + '.title') : t('help.nav.label') %></span><%- icon('caret-down', 'ic-sm') %></summary>
+  <% if (current) { %>
+  <h2><a href="<%= href('/help/' + current.id) %>"><%= t('help.sections.' + current.id + '.title') %></a></h2>
+  <ul>
+    <% current.articles.forEach(function (a) { %>
+    <li><a href="<%= href(a.url) %>"<%- a.slug === currentSlug ? ' aria-current="page"' : '' %>><% if (current.id === 'start') { %><span class="sn"><% if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><% } %><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %></a></li>
+    <% }) %>
+  </ul>
+  <% } %>
+  <h2><%= current ? t('help.nav.otherSections') : t('help.nav.label') %></h2>
+  <ul>
+    <% helpSections.forEach(function (s) { if (current && s.id === current.id) return; %>
+    <li><a href="<%= href('/help/' + s.id) %>"><%- icon(s.icon, 'ic-sm') %><span><%= t('help.sections.' + s.id + '.title') %></span></a></li>
+    <% }) %>
+  </ul>
+</details>

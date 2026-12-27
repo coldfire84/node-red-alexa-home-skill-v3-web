@@ -10,6 +10,7 @@ const session = require('express-session');
 const favicon = require('serve-favicon');
 const flash = require('connect-flash');
 const morgan = require('morgan');
+const { combinedRedacted } = require('../services/access-log');
 const helmet = require('helmet');
 const bodyParser = require('body-parser');
 const { SitemapStream, streamToPromise } = require('sitemap');
@@ -18,21 +19,25 @@ const passport = require('../loaders/passport');
 const logger = require('../loaders/logger');
 const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
-const octiconSvgs = require('@primer/octicons');
+const help = require('../services/help');
+const { icon } = require('../services/icons');
 const { sameAddressCheck } = require('../services/proxy-check');
+// PREVIEW_MODE=1 (services/preview.js)
+const preview = require('../services/preview');
 const {
   requestLanguage,
+  languageAddress,
   applyLanguage,
   englishOnly,
 } = require('../services/request-language');
+const siteAddress = require('../services/site-address');
+const i18n = require('../services/i18n');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 
-// Third-party origins the pages load scripts, styles, fonts and images from
-// (Bootstrap is served by the app, so sign-in and account linking pages load
-// nothing from other sites)
-const CDN_ORIGINS = ['https://cdn.rawgit.com'];
+// The pages load scripts, styles, fonts and images from this site only
+// (Bootstrap is served by the app, and the help has no third-party script)
 
 // Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
 const API_PATHS = ['/api', '/auth/exchange'];
@@ -106,10 +111,10 @@ function headers() {
       reportOnly: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
-        styleSrc: ["'self'", "'unsafe-inline'"].concat(CDN_ORIGINS),
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:'],
-        fontSrc: ["'self'", 'data:'].concat(CDN_ORIGINS),
+        fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         frameSrc: ["'self'"],
         objectSrc: ["'none'"],
@@ -142,21 +147,37 @@ function sitemapHandler() {
         hostname: 'https://' + process.env.WEB_HOSTNAME + '/',
       });
       const pipeline = smStream.pipe(createGzip());
-      smStream.write({ url: '/', changefreq: 'weekly', priority: 0.5 });
-      smStream.write({ url: '/about/', changefreq: 'weekly', priority: 0.5 });
-      smStream.write({ url: '/docs', changefreq: 'weekly', priority: 0.5 });
-      smStream.write({ url: '/login/', changefreq: 'monthly', priority: 0.3 });
-      smStream.write({
-        url: '/new-user/',
-        changefreq: 'monthly',
-        priority: 0.3,
-      });
-      smStream.write({
-        url: '/privacy/',
-        changefreq: 'monthly',
-        priority: 0.3,
-      });
-      smStream.write({ url: '/tos/', changefreq: 'monthly', priority: 0.3 });
+      // Every language's address of a page, each listing all of them
+      // (site-address.js): the same hreflang values as the pages' own links
+      const all = i18n.LANGUAGES.map((l) => l.code);
+      const page = (path, options, codes = all) => {
+        const links = siteAddress
+          .alternates(path, codes)
+          .map((a) => ({ lang: a.hreflang, hreflang: a.hreflang, url: a.href }));
+        for (const code of codes) {
+          smStream.write(Object.assign({ url: siteAddress.absolute(code, path), links }, options));
+        }
+      };
+      page('/', { changefreq: 'weekly', priority: 0.5 });
+      page('/about', { changefreq: 'weekly', priority: 0.5 });
+      // The help: its home, sections and articles (an article only in the
+      // languages it is written in; elsewhere its English text points to
+      // the English address)
+      page('/help', { changefreq: 'weekly', priority: 0.6 });
+      for (const section of help.sections('en')) {
+        page('/help/' + section.id, { changefreq: 'weekly', priority: 0.5 });
+        for (const article of section.articles) {
+          const written = all.filter((code) => {
+            const found = help.article(code, article.section, article.slug);
+            return found && !found.fallback;
+          });
+          page(article.url, { changefreq: 'monthly', priority: 0.5 }, written);
+        }
+      }
+      page('/login', { changefreq: 'monthly', priority: 0.3 });
+      page('/new-user', { changefreq: 'monthly', priority: 0.3 });
+      page('/privacy', { changefreq: 'monthly', priority: 0.3 });
+      page('/tos', { changefreq: 'monthly', priority: 0.3 });
       smStream.end();
       // cache the response
       streamToPromise(pipeline).then((sm) => (sitemap = sm));
@@ -181,19 +202,40 @@ function createApp({ sessionStore, cookieSecret }) {
   const app = express();
   const production = app.get('env') === 'production';
   app.disable('x-powered-by');
+  // Preview mode: before everything else, so every answer (static files,
+  // errors) is neither kept nor indexed, and server API paths get a 503
+  if (preview.enabled()) app.use(preview.middleware());
   app.set('view engine', 'ejs');
   // Set EJS views template path
   app.set('views', path.join(INTERFACES_DIR, 'views/'));
   // Available to all views
   app.locals.safeJson = safeJson;
-  // An Octicon drawn inline (it takes the text colour), hidden from screen
+  // An icon from the site's sprite (services/icons.js), hidden from screen
   // readers: the text next to it names it
-  app.locals.icon = (name) =>
-    octiconSvgs[name].toSVG({ 'aria-hidden': 'true', focusable: 'false' });
-  // Configure favicon
-  app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon.ico')));
+  app.locals.icon = icon;
+  // A photo from static/images/photos (services/photos.js)
+  app.locals.photo = require('../services/photos').photo;
+  // The site icon. Image files get a new name whenever they change (the CDN
+  // keeps images for a long time whatever the headers say); /favicon.ico is
+  // for browsers that ask for it without reading the page
+  app.use(favicon(path.join(INTERFACES_DIR, 'static', 'favicon-v2.ico')));
+  app.get('/manifest-v2.webmanifest', (req, res) => {
+    res.type('application/manifest+json').send(
+      JSON.stringify({
+        name: process.env.BRAND,
+        icons: [
+          { src: '/static/icon-v2-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/static/icon-v2-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+        theme_color: '#18191B',
+        background_color: '#F3F2EF',
+        display: 'browser',
+      })
+    );
+  });
   // Configure logging
-  app.use(morgan('combined', { stream: logger.stream }));
+  // Combined format, without one-time codes (services/access-log.js)
+  app.use(morgan(combinedRedacted(morgan), { stream: logger.stream }));
   app.use(headers());
   // Enable req.flash support
   app.use(flash());
@@ -269,8 +311,20 @@ function createApp({ sessionStore, cookieSecret }) {
   app.get(deviceRulesBrowser.PATH, (req, res) => {
     res.type('application/javascript').send(deviceRulesBrowser.browserSource());
   });
+  // Fonts and photos almost never change, so browsers and Cloudflare may keep
+  // them: fonts for 30 days, photos for 7. A replaced font or photo needs a new
+  // file name. Everything else is checked on each visit (max-age=0).
+  app.use(
+    '/static/fonts',
+    express.static(path.join(INTERFACES_DIR, 'static', 'fonts'), { maxAge: '30d' })
+  );
+  app.use(
+    '/static/images/photos',
+    express.static(path.join(INTERFACES_DIR, 'static', 'images', 'photos'), { maxAge: '7d' })
+  );
   app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
-  // Octicons, found from the package (not the working directory)
+  // Octicons, found from the package (not the working directory): the
+  // pages no longer use them, but old e-mails and cached pages may
   const octicons = path.join(
     path.dirname(require.resolve('@primer/octicons')),
     'build'
@@ -292,16 +346,24 @@ function createApp({ sessionStore, cookieSecret }) {
     express.static(path.dirname(require.resolve('jquery')))
   );
   // robots.txt: the same text the express-robots-txt package served
-  const robotsTxt = [
-    'User-agent: *',
-    'Crawl-delay: 5',
-    'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
-  ].join('\n');
+  // (preview mode: no crawling at all)
+  const robotsTxt = (
+    preview.enabled()
+      ? ['User-agent: *', 'Disallow: /']
+      : [
+          'User-agent: *',
+          'Crawl-delay: 5',
+          'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
+        ]
+  ).join('\n');
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').send(robotsTxt);
   });
   // Setup site map, based on example here: https://www.npmjs.com/package/sitemap#example-of-using-sitemapjs-with-express
   app.get('/sitemap.xml', sitemapHandler());
+  // A page address with a language prefix ("/de/help") is routed as the
+  // page without it, in that language (services/request-language.js)
+  app.use(languageAddress());
   // The page's path, for the header to mark the current page
   app.use(function (req, res, next) {
     res.locals.navPath = req.path;
@@ -316,6 +378,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use('/admin', englishOnly(), require('../routes/admin')); // Admin Interface (English)
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
   app.use('/language', require('../routes/language')); // Language menus
+  app.use('/help', require('../routes/help')); // Help articles
   app.use('/api/ghome', require('../routes/ghome')); // Google Home API
   app.use('/api/v1', require('../routes/alexa')); // Alexa API
   app.use('/', require('../routes/default'));
@@ -393,6 +456,13 @@ function errorStatus(err) {
 // What the error page says, in plain words, in the page's language
 function errorPage(status, t) {
   const brand = process.env.BRAND;
+  if (status === 429) {
+    return {
+      title: t('errors.tooMany.heading') + ' | ' + brand,
+      heading: t('errors.tooMany.heading'),
+      text: t('errors.tooMany.text'),
+    };
+  }
   if (status === 404) {
     return {
       title: t('errors.notFound.heading') + ' | ' + brand,

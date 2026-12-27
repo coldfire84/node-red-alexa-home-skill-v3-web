@@ -51,6 +51,8 @@ const alexaInventory = require('./alexa-inventory');
 const homegraph = require('./homegraph');
 const lastSeen = require('./last-seen');
 const usage = require('./usage');
+// PREVIEW_MODE=1: nothing is sent to Alexa or Google (services/preview.js)
+const preview = require('./preview');
 
 // A whole number of milliseconds from the environment, 0 included
 function debounceFromEnv(value, fallback) {
@@ -154,6 +156,10 @@ function schedule(entry, delayMs) {
 
 function record(user, endpointIds, isDelete, opts) {
   if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
   const entry = entryFor(user._id);
   const ids = (Array.isArray(endpointIds) ? endpointIds : [endpointIds])
     .filter((id) => id !== undefined && id !== null)
@@ -192,6 +198,10 @@ const deleted = (user, endpointIds, opts) =>
  */
 function linked(user) {
   if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
   const entry = entryFor(user._id);
   stats.links += 1;
   if (entry.linkTimer) clearTimeout(entry.linkTimer);
@@ -463,6 +473,10 @@ async function sendGoogle(id, byOwner) {
  * (the lookup kept failing; logged as an error).
  */
 function deletedForOwner(username, endpointIds) {
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return Promise.resolve('recorded');
+  }
   const lookup = (async () => {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -542,14 +556,15 @@ async function drainAsync() {
 
 // One line an hour with the counters
 const SUMMARY_INTERVAL_MS = 60 * 60 * 1000;
-const summary = setInterval(() => {
+// (not in preview mode, which sends nothing)
+const summary = preview.enabled() ? null : setInterval(() => {
   logger.log('info', '[Notify] Counters', {
     notify: stats,
     alexaGateway: require('./alexa-gateway').stats,
     homeGraph: homegraph.stats,
   });
 }, SUMMARY_INTERVAL_MS);
-if (summary.unref) summary.unref();
+if (summary && summary.unref) summary.unref();
 
 module.exports = {
   options,

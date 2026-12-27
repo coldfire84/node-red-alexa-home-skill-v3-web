@@ -1,11 +1,13 @@
-<%= t('email.verify.thanks', { brand: brand }) %>
+<%- t('email.verify.heading') %>
 
-<%= t('email.verify.username', { username: username }) %>
+<%- t('email.verify.thanks', { brand: brand }) %>
 
-<%= t('email.verify.need') %>
+<%- t('email.verify.username', { username: username }) %>
 
-<%= t('email.verify.followText', { url: 'https://' + fqdn + '/verify/' + token }) %>
+<%- t('email.verify.need') %>
 
-<%= t('email.verify.validity') %>
+<%- t('email.verify.followText', { url: site + '/verify/' + token }) %>
 
-<%= t('email.verify.tooLateText', { url: 'https://' + fqdn + '/verify-resend' }) %>
+<%- t('email.verify.validity') %>
+
+<%- t('email.verify.tooLateText', { url: site + '/verify-resend' }) %>

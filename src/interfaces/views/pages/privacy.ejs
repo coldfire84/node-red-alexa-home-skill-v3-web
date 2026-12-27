@@ -1,7 +1,28 @@
 <%- include('../fragments/header'); -%>
-
-<div class="container main-content">
-    <%- include('../fragments/privacy-policy'); -%>
-</div>
-
+<%
+  // The policy as written, with an id on each section heading for the
+  // contents list beside it
+  var toc = [];
+  var body = include('../fragments/privacy-policy').replace(/<h2>([\s\S]*?)<\/h2>/g, function (m, text) {
+    var id = 'section-' + (toc.length + 1);
+    toc.push({ id: id, text: text.replace(/<[^>]+>/g, '') });
+    return '<h2 id="' + id + '">' + text + '</h2>';
+  });
+%>
+<main id="main" class="wrap">
+  <div class="policy">
+    <nav class="doc-nav" aria-labelledby="policy-toc">
+      <h2 id="policy-toc"><%= t('help.nav.onThisPage') %></h2>
+      <ul><% toc.forEach(function (h) { %><li><a href="#<%= h.id %>"><%- h.text %></a></li><% }) %></ul>
+      <h2><%= t('footer.legal') %></h2>
+      <ul>
+        <li><a href="<%= href('/privacy') %>"<%- 'privacy' === 'privacy' ? ' aria-current="page"' : '' %>><%- icon('shield-check', 'ic-sm') %><%= t('footer.privacy') %></a></li>
+        <li><a href="<%= href('/tos') %>"<%- 'privacy' === 'tos' ? ' aria-current="page"' : '' %>><%- icon('book-open', 'ic-sm') %><%= t('footer.terms') %></a></li>
+      </ul>
+    </nav>
+    <article class="article prose policy-text">
+      <%- body %>
+    </article>
+  </div>
+</main>
 <%- include('../fragments/footer'); -%>

@@ -9,6 +9,8 @@ router.use(bodyParser.json());
 const crypto = require('crypto');
 var sendemail = require('../services/sendemail');
 var mailer = new sendemail();
+// PREVIEW_MODE=1: the answers say the email was not sent (services/preview.js)
+const preview = require('../services/preview');
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
@@ -42,6 +44,7 @@ const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
+const { deleteAccountAsync } = require('../services/account-deletion');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -86,9 +89,6 @@ const {
   hasUnsafeFieldNames,
   messageValues,
 } = require('../services/device-rules');
-// const sendPageView = require('../services/ganalytics').sendPageView;
-// const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
-// const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -114,23 +114,38 @@ router.get('/', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // Docs
 ///////////////////////////////////////////////////////////////////////////
+// The old in-site documentation address: the help
 router.get('/docs', defaultLimiter, async (req, res) => {
-  // sendPageView(req.path, 'Documentation', req.ip, req.headers['user-agent']);
-  //outputSessionID(req, "/docs");
-  //res.render('pages/docs', {user: req.user, docs: true, brand: process.env.BRAND, title: "Documentation | " + process.env.BRAND});
-  res.status(301).redirect('https://docs.cb-net.co.uk');
+  res.redirect(301, req.href('/help'));
 });
 ///////////////////////////////////////////////////////////////////////////
 // About
 ///////////////////////////////////////////////////////////////////////////
+// The photographers of the site's photos (content/image-credits.json)
+const imageCredits = require('../content/image-credits.json').images.map((c) =>
+  Object.assign({}, c, {
+    thumb: '/' + c.file.replace(/^src\/interfaces\//, '').replace(/\*$/, '640.webp'),
+  })
+);
 router.get('/about', defaultLimiter, async (req, res) => {
-  // sendPageView(req.path, 'About', req.ip, req.headers['user-agent']);
-  //outputSessionID(req, "/about");
   res.render('pages/about', {
     user: req.user,
     about: true,
+    credits: imageCredits,
     brand: process.env.BRAND,
     title: req.t('titles.about') + ' | ' + process.env.BRAND,
+  });
+});
+///////////////////////////////////////////////////////////////////////////
+// Photo credits
+///////////////////////////////////////////////////////////////////////////
+router.get('/credits', defaultLimiter, async (req, res) => {
+  res.render('pages/credits', {
+    user: req.user,
+    // Only the photos the site shows; the others are kept for later
+    credits: imageCredits.filter((c) => c.shown !== false),
+    brand: process.env.BRAND,
+    title: req.t('titles.credits') + ' | ' + process.env.BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -192,8 +207,21 @@ const SIGN_IN_ERRORS = {
   'User account not verified!': 'notVerified',
   'Authentication not possible. No salt value stored': 'notPossible',
 };
+// The ones that say what to do next share their words with the linking
+// page (linking.*), so both sign-in forms explain a failure the same way
+const SIGN_IN_ADVICE = {
+  incorrect: 'linking.signInFailed',
+  notVerified: 'linking.signInNotVerified',
+  disabled: 'linking.signInDisabled',
+  locked: 'linking.signInLocked',
+  tooSoon: 'linking.signInLocked',
+  noUsername: 'linking.signInMissing',
+  noPassword: 'linking.signInMissing',
+  missing: 'linking.signInMissing',
+};
 function signInError(message, t) {
   const key = Object.hasOwn(SIGN_IN_ERRORS, message) ? SIGN_IN_ERRORS[message] : undefined;
+  if (key && SIGN_IN_ADVICE[key]) return t(SIGN_IN_ADVICE[key]);
   return key ? t('signInErrors.' + key) : message;
 }
 // After signing in: a language chosen in the menus while signed out (in
@@ -226,7 +254,10 @@ router.get('/logout', defaultLimiter, function (req, res) {
     if (err) {
       return next(err);
     }
-    res.redirect('/');
+    // "Use a different account" on the linking page signs out and comes
+    // back to the same linking request
+    var next = req.query.next;
+    res.redirect(isLocalPath(next, '/auth/start') ? next : req.href('/'));
   });
   // req.logout();
   // if (req.query.next) {
@@ -244,11 +275,13 @@ router.get('/logout', defaultLimiter, function (req, res) {
 router.post(
   '/login',
   defaultLimiter,
-  passport.authenticate('local', {
-    failureRedirect: '/login',
-    failureFlash: true,
-    session: true,
-  }),
+  // Back to the sign-in page in the language it was in
+  (req, res, next) =>
+    passport.authenticate('local', {
+      failureRedirect: req.href('/login'),
+      failureFlash: true,
+      session: true,
+    })(req, res, next),
   async function (req, res) {
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
@@ -257,7 +290,7 @@ router.post(
       res.redirect(req.query.next);
     } else {
       if (req.user.username != mqtt_user) {
-        res.redirect('/devices');
+        res.redirect(req.href('/devices'));
       } else {
         res.redirect('/admin/users');
       }
@@ -379,7 +412,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               res
                 .status(201)
                 .type('text/plain')
-                .send(req.t('api.verificationSent', { email: req.body.email }));
+                .send(req.t('api.verificationSent', { email: req.body.email }) + preview.mailNote(req));
             }
             // Failed, 500 Internal Service Error
             else {
@@ -615,7 +648,7 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
               return res
                 .status(202)
                 .type('text/plain')
-                .send(req.t('api.verificationResent', { email: account.email }));
+                .send(req.t('api.verificationResent', { email: account.email }) + preview.mailNote(req));
             } else {
               logger.log(
                 'error',
@@ -802,8 +835,15 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
     // sendPageView(req.path, 'Lost Password', req.ip, req.headers['user-agent']);
   }
   //outputSessionID(req, "/lost-password");
+  // From the linking page: a way back to the same linking request, in the
+  // linking layout
+  var linkingNext = isLocalPath(req.query.next, '/auth/start')
+    ? req.query.next
+    : null;
   res.render('pages/lost-password', {
     user: req.user,
+    linking: Boolean(linkingNext),
+    linkingNext: linkingNext,
     brand: process.env.BRAND,
     title: req.t('titles.lostPassword') + ' | ' + process.env.BRAND,
   });
@@ -842,7 +882,7 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
         if (returnValue == true) {
           res
             .status(202)
-            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }));
+            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }) + preview.mailNote(req));
         }
         // Failed, 500 Internal Service Error
         else {
@@ -1173,13 +1213,9 @@ router.delete(
         req.user.superuser === true
       ) {
         var username = userAccount.username;
-        // Delete all account data
-        await Account.deleteOne({ _id: userId });
-        await oauthModels.GrantCode.deleteMany({ user: userId });
-        await oauthModels.AccessToken.deleteMany({ user: userId });
-        await oauthModels.RefreshToken.deleteMany({ user: userId });
-        await Devices.deleteMany({ username: userAccount.username });
-        await Topics.deleteOne({ _id: userAccount.topics });
+        // Delete all account data, the stored Login with Amazon tokens too
+        // (the same steps as the unused-account job)
+        await deleteAccountAsync(userAccount);
         // Success send 200 status
         res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
         if (req.user.superuser === true) {
@@ -1549,9 +1585,12 @@ router.post(
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
+  } else if (req.method === 'GET' || req.method === 'HEAD') {
+    res.redirect(req.href('/login'));
   } else {
-    //console.log("failed auth?");
-    res.redirect('/login');
+    // A form sent after the session ended (the pages send these with
+    // scripts): a short answer the page can show, not the sign-in page
+    res.status(401).type('text/plain').send(req.t('api.sessionEnded'));
   }
 }
 

@@ -15,9 +15,60 @@ var passport = require('passport');
 var oauthServer = require('../services/oauth');
 var withCallback = require('../services/with-callback');
 var logger = require('../loaders/logger');
+const crypto = require('crypto');
 const { isLocalPath, redirectMatchesDomains } = require('../services/web-utils');
+const { isGoogleApplication } = require('../services/func-services');
 // Failed sign-ins on the consent page return to the authorisation request
 const AUTH_START_PATH = '/auth/start';
+// The platform a client links for: Google (its redirect host), Amazon Alexa
+// (an Amazon host), or another client, named by its title
+function platformOf(application) {
+  if (isGoogleApplication(application)) return 'google';
+  const domains = (application && application.domains) || [];
+  if (domains.some((d) => /(^|\.)amazon\.(com|co\.jp)$/.test(String(d))))
+    return 'alexa';
+  return 'other';
+}
+// Why a sign-in on the consent page failed, in words that say what to do
+// (the messages come from passport-local and loaders/passport.js). A wrong
+// password, an unknown username and a locked account all get the same
+// words, so the page does not tell anyone whether an account exists; not
+// verified and disabled are only reported after the right password
+const LINKING_SIGN_IN_ERRORS = {
+  'User account not verified!': 'linking.signInNotVerified',
+  'User account disabled!': 'linking.signInDisabled',
+  'Missing credentials': 'linking.signInMissing',
+};
+function linkingSignInError(info, t) {
+  const message = info && info.message;
+  const key = Object.hasOwn(LINKING_SIGN_IN_ERRORS, message || '')
+    ? LINKING_SIGN_IN_ERRORS[message]
+    : 'linking.signInFailed';
+  return t(key);
+}
+// The consent page and its error page run with an enforced Content Security
+// Policy: only this site's files, and the header's inline script by nonce
+function linkingPolicy(res) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.locals.cspNonce = nonce;
+  res.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'nonce-" +
+      nonce +
+      "'; " +
+      "style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+      "font-src 'self' data:; connect-src 'self'; object-src 'none'; " +
+      "base-uri 'self'; frame-ancestors 'none'"
+  );
+}
+// A request that cannot start linking (unknown client, a redirect address
+// not registered for it, an unsupported response type)
+function invalidRequest(message) {
+  const error = new Error(message);
+  error.status = 400;
+  error.linkingRequest = true;
+  return error;
+}
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -53,8 +104,18 @@ const AUTH_START_PATH = '/auth/start';
 router.get(
   '/start',
   oauthServer.authorize(function (applicationID, redirectURI, done) {
-    if (typeof applicationID == 'string') {
-      applicationID = parseInt(applicationID);
+    // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not):
+    // anything else is refused like an unknown client
+    if (typeof applicationID == 'string' && /^[0-9]+$/.test(applicationID)) {
+      applicationID = Number(applicationID);
+    }
+    if (!Number.isSafeInteger(applicationID)) {
+      return done(
+        invalidRequest(
+          'ERROR: No service definition associated with oauth client_id'
+        ),
+        false
+      );
     }
     withCallback(
       oauthModels.Application.findOne({ oauth_id: applicationID }),
@@ -85,18 +146,16 @@ router.get(
             done(null, application, redirectURI);
           } else {
             done(
-              new Error(
-                'ERROR: Could not find service definition associated with redirectURI: ',
-                redirectURI
+              invalidRequest(
+                'ERROR: Could not find service definition associated with redirectURI'
               ),
               false
             );
           }
         } else if (!error) {
           done(
-            new Error(
-              'ERROR: No service definition associated with oauth client_id: ',
-              applicationID
+            invalidRequest(
+              'ERROR: No service definition associated with oauth client_id'
             ),
             false
           );
@@ -114,58 +173,92 @@ router.get(
       create_devices: 'create new devices',
     };
 
+    linkingPolicy(res);
+    var platform = platformOf(req.oauth2.client);
     res.render('pages/oauth', {
       transaction_id: req.oauth2.transactionID,
       currentURL: encodeURIComponent(req.originalUrl),
+      authUrl: req.originalUrl,
       response_type: req.query.response_type,
       errors: req.flash('error'),
+      typedUsername: req.flash('linkingUsername')[0] || '',
       scopes: req.oauth2.req.scope,
       application: req.oauth2.client,
+      platform: platform,
+      // Named as each platform asks: Google, not Google Home or Assistant
+      client:
+        platform === 'google'
+          ? 'Google'
+          : platform === 'alexa'
+            ? 'Amazon Alexa'
+            : req.oauth2.client.title,
       user: req.user,
+      linking: true,
       map: scopeMap,
       brand: process.env.BRAND,
       title: req.t('titles.linking') + ' | ' + process.env.BRAND,
     });
   }
 );
+// A request that cannot start linking: a page that says so and what to do,
+// in the linking layout (no site links), never a redirect to the client
+router.use('/start', function (err, req, res, next) {
+  if (res.headersSent) return next(err);
+  var invalid = err.linkingRequest || err.name === 'AuthorizationError';
+  if (!invalid) return next(err);
+  logger.log('warn', '[Oauth2] Linking request refused: ' + err.message);
+  linkingPolicy(res);
+  res.status(400).render('pages/linking-error', {
+    user: req.user,
+    linking: true,
+    brand: process.env.BRAND,
+    title: req.t('linking.invalidHeading') + ' | ' + process.env.BRAND,
+  });
+});
 ///////////////////////////////////////////////////////////////////////////
 // Finish
 ///////////////////////////////////////////////////////////////////////////
 router.post(
   '/finish',
   function (req, res, next) {
-    if (req.user) {
-      logger.log(
-        'debug',
-        '[OAuth2] User already logged in:' + req.user.username
-      );
-      next();
-    } else {
-      passport.authenticate(
-        'local',
-        {
-          session: false,
-        },
-        function (error, user, info) {
-          //console.log("/auth/finish authenticating");
-          if (user) {
-            logger.log('info', '[Oauth2] Authenticated: ' + user.username);
-            req.user = user;
-            next();
-          } else if (!error) {
-            logger.log('warn', '[Oauth2] User not authenticated');
-            req.flash('error', req.t('linking.signInFailed'));
-            var authUrl = req.body['auth_url'];
-            res.redirect(
-              isLocalPath(authUrl, AUTH_START_PATH) ? authUrl : '/login'
-            );
-          } else {
-            logger.log('error', '[Oauth2] Auth error: ' + error);
-            next(error);
-          }
-        }
-      )(req, res, next);
+    // Declining needs no sign-in: the decision answers access_denied
+    if (req.body && req.body.cancel) return next();
+    // Linking always asks for the password, also with a website session,
+    // so a link is never made from an earlier session alone
+    if (req.body && typeof req.body.username === 'string') {
+      req.body.username = req.body.username.trim();
     }
+    passport.authenticate(
+      'local',
+      {
+        session: false,
+      },
+      function (error, user, info) {
+        //console.log("/auth/finish authenticating");
+        if (user) {
+          logger.log('info', '[Oauth2] Authenticated: ' + user.username);
+          req.user = user;
+          next();
+        } else if (!error) {
+          logger.log('warn', '[Oauth2] User not authenticated');
+          req.flash('error', linkingSignInError(info, req.t));
+          // Keep what was typed, so only the password needs typing again
+          if (
+            typeof req.body.username === 'string' &&
+            req.body.username.length <= 100
+          ) {
+            req.flash('linkingUsername', req.body.username);
+          }
+          var authUrl = req.body['auth_url'];
+          res.redirect(
+            isLocalPath(authUrl, AUTH_START_PATH) ? authUrl : '/login'
+          );
+        } else {
+          logger.log('error', '[Oauth2] Auth error: ' + error);
+          next(error);
+        }
+      }
+    )(req, res, next);
   },
   oauthServer.decision(function (req, done) {
     //console.log("decision user: ", req);

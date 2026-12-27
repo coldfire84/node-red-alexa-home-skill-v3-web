@@ -21,7 +21,8 @@ const FALLBACK = 'en';
 const LANGUAGES = [
   { code: 'da', name: 'Dansk' },
   { code: 'de', name: 'Deutsch' },
-  { code: 'en', name: 'English' },
+  { code: 'en', name: 'English (UK)' },
+  { code: 'en-US', name: 'English (US)' },
   { code: 'es-ES', name: 'Español (España)' },
   { code: 'es-MX', name: 'Español (México)' },
   { code: 'fr', name: 'Français' },
@@ -38,10 +39,11 @@ const LANGUAGES = [
 ];
 const CODES = LANGUAGES.map((l) => l.code);
 
-// Message files: a base language (es holds Spain's Spanish, pt Brazil's
-// Portuguese) and the regional files that change some of its messages
+// Message files: a base language (en holds UK English, es Spain's Spanish,
+// pt Brazil's Portuguese) and the regional files that change some of its
+// messages (en-US: US spelling and words only)
 const BASE_FILES = ['en', 'da', 'de', 'es', 'fr', 'it', 'lv', 'lt', 'nb', 'pl', 'pt', 'fi', 'sv', 'ja'];
-const REGIONAL_FILES = { 'es-MX': 'es', 'pt-PT': 'pt' };
+const REGIONAL_FILES = { 'en-US': 'en', 'es-MX': 'es', 'pt-PT': 'pt' };
 
 // A pseudo-language for tests only: every message marked and accented, so a
 // page in it shows any text that does not come from the message files
@@ -149,6 +151,8 @@ function matchTag(tag) {
   const language = parts[0];
   // The region: two letters or three digits, after any script subtag
   const region = parts.slice(1).find((p) => /^([a-z]{2}|\d{3})$/.test(p));
+  // English: the United States' is en-US, every other English is UK English
+  if (language === 'en') return region === 'us' ? 'en-US' : 'en';
   if (SAME_LANGUAGE.includes(language)) return language;
   if (['nb', 'no', 'nn'].includes(language)) return 'nb';
   if (language === 'es') return region && LATIN_AMERICA.has(region) ? 'es-MX' : 'es-ES';
@@ -246,8 +250,11 @@ function translator(locale) {
     }
     return fixed(key, Object.assign(escaped, markup));
   };
-  const numbers = new Intl.NumberFormat(code === PSEUDO ? FALLBACK : code);
-  const dates = new Intl.DateTimeFormat(code === PSEUDO ? FALLBACK : code, {
+  // Dates and numbers as written there: UK English for en (Intl's "en" is
+  // the United States' style)
+  const intlCode = htmlLang(code);
+  const numbers = new Intl.NumberFormat(intlCode);
+  const dates = new Intl.DateTimeFormat(intlCode, {
     dateStyle: 'long',
     timeZone: 'UTC',
   });
@@ -264,7 +271,7 @@ function translator(locale) {
 }
 
 // Message groups the browser's scripts use (static/js/site-text.js)
-const CLIENT_GROUPS = ['client', 'rules', 'rulesHint', 'fields', 'theme'];
+const CLIENT_GROUPS = ['client', 'rules', 'rulesHint', 'fields', 'theme', 'helpClient'];
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 function merge(base, over) {
   const out = Object.assign({}, base);
@@ -293,7 +300,14 @@ function clientMessages(locale) {
   return out;
 }
 
+/** The page's lang attribute for a language: UK English is en-GB. */
+function htmlLang(locale) {
+  const code = locale === PSEUDO ? FALLBACK : supported(locale) || FALLBACK;
+  return code === 'en' ? 'en-GB' : code;
+}
+
 module.exports = {
+  htmlLang,
   LANGUAGES,
   FALLBACK,
   PSEUDO,

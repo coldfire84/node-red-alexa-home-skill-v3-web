@@ -1,5 +1,7 @@
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
+// PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
+var preview = require('./preview');
 
 var smtpOptions = {
   host: process.env.MAIL_SERVER,
@@ -15,11 +17,40 @@ var smtpOptions = {
 // translation functions of the email's language (services/i18n.js)
 var templates = require('./email-templates');
 
-var transporter = nodemailer.createTransport(smtpOptions);
+// Created on the first email (never in preview mode)
+var transporter;
 
 var Mailer = function () {};
 
-Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
+/**
+ * What kind of error a send failed with, for the log: the error's code
+ * (EAUTH, ECONNECTION, EENVELOPE, ...) and SMTP response code, or its
+ * class, never its message or the server's response text.
+ */
+function errorKind(error) {
+  var parts = [];
+  var code = error && error.code;
+  if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{1,30}$/.test(code))
+    parts.push(code);
+  var status = error && error.responseCode;
+  if (Number.isInteger(status)) parts.push('SMTP ' + status);
+  if (!parts.length)
+    parts.push(String((error && error.name) || 'Error').slice(0, 40));
+  return parts.join(', ');
+}
+
+// options.hideAddress: kept for callers; no email address is logged any more
+Mailer.prototype.send = function send(
+  to,
+  from,
+  subject,
+  text,
+  html,
+  callback,
+  options
+) {
+  // Email addresses are never written to the logs (privacy notice), nor
+  // the mail server's error text or response, which can repeat them
   var message = {
     to: to,
     from: {
@@ -31,27 +62,28 @@ Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
     html: html,
   };
 
+  if (preview.enabled()) {
+    preview.counts.emailNotSent += 1;
+    logger.log('info', '[Send Email] Preview mode: email not sent', {
+      notSent: preview.counts.emailNotSent,
+    });
+    return callback(true);
+  }
+  if (!transporter) transporter = nodemailer.createTransport(smtpOptions);
   transporter.sendMail(message, function (error, info) {
     if (error) {
       logger.log(
         'error',
         '[Send Email] Error sending email, subject: ' +
           message.subject +
-          ', to email address: ' +
-          message.to +
           ', error: ' +
-          error
+          errorKind(error)
       );
       callback(false);
     } else {
       logger.log(
         'info',
-        '[Send Email] Sent email, subject: ' +
-          message.subject +
-          ', to email address: ' +
-          message.to +
-          ', response: ' +
-          info.response
+        '[Send Email] Sent email, subject: ' + message.subject
       );
       callback(true);
     }
@@ -91,5 +123,7 @@ Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
     text
   );
 };
+
+Mailer.errorKind = errorKind;
 
 module.exports = Mailer;

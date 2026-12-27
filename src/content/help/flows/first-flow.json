@@ -1,0 +1,38 @@
+{
+  "name": "First flow: show commands",
+  "match": [],
+  "nodes": [
+    {
+      "id": "a1f0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Lounge Lamp",
+      "topic": "",
+      "x": 150,
+      "y": 100,
+      "wires": [
+        [
+          "a1f0000000000002"
+        ]
+      ]
+    },
+    {
+      "id": "a1f0000000000002",
+      "type": "debug",
+      "name": "Show the command",
+      "active": true,
+      "tosidebar": true,
+      "console": false,
+      "tostatus": false,
+      "complete": "true",
+      "targetType": "full",
+      "statusVal": "",
+      "statusType": "auto",
+      "x": 400,
+      "y": 100,
+      "wires": []
+    }
+  ]
+}

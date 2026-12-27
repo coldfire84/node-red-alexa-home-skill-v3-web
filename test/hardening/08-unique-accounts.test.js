@@ -68,14 +68,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('registration refuses a username that differs only by case from an existing one', async () => {
     const res = await register('mixed' + suffix, 'mixed-new-' + suffix + '@example.test');
     assert.equal(res.status, 500);
-    assert.equal(res.text, 'New user creation failed!');
+    assert.equal(res.text, 'The account could not be created.');
     assert.equal(await countAccounts({ username: 'mixed' + suffix }), 1);
   });
 
   await t.test('registration refuses an email address that differs only by case from an existing one', async () => {
     const res = await register('newcase' + suffix, 'MIXED-' + suffix + '@legacy.TEST');
     assert.equal(res.status, 409);
-    assert.equal(res.text, 'User with this email address already exists!');
+    assert.equal(res.text, 'An account with this email address already exists.');
     assert.equal(await accounts.countDocuments({ username: 'newcase' + suffix }), 0);
   });
 
@@ -136,7 +136,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const email = username + '@example.test';
     const responses = await Promise.all([register(username, email), register(username, email)]);
     assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
-    assert.equal(responses.find((r) => r.status === 409).text, 'User with this email address already exists!');
+    assert.equal(responses.find((r) => r.status === 409).text, 'An account with this email address already exists.');
     assert.equal(await countAccounts({ username }), 1);
   });
 
@@ -148,7 +148,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       register(username, 'race2-b-' + suffix + '@example.test'),
     ]);
     assert.deepEqual(responses.map((r) => r.status).sort(), [201, 500]);
-    assert.equal(responses.find((r) => r.status === 500).text, 'New user creation failed!');
+    assert.equal(responses.find((r) => r.status === 500).text, 'The account could not be created.');
     assert.equal(await countAccounts({ username }), 1);
   });
 

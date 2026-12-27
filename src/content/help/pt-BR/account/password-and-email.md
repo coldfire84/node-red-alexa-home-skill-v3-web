@@ -1,0 +1,19 @@
+---
+title: "Senha e endereço de e-mail"
+summary: Altere sua senha ou seu e-mail, ou recupere o acesso à sua conta.
+order: 2
+source: 1
+related: troubleshoot/node-disconnected, troubleshoot/linking-fails
+---
+
+## Alterar sua senha {#password}
+
+Abra **Minha conta** no menu **Conta** e escolha **Alterar senha**. A nova senha vale para este site e para os nós do Node-RED: digite-a também nas configurações da sua conta no Node-RED e faça o deploy.
+
+## Esqueceu a senha {#forgotten}
+
+Escolha **Entrar**, depois o link para redefinir a senha, e digite seu endereço de e-mail. Siga o link que chegar no e-mail.
+
+## Endereço de e-mail e país {#email}
+
+Altere esses dados em **Minha conta** e escolha **Salvar alterações**. O nome de usuário não pode ser alterado.

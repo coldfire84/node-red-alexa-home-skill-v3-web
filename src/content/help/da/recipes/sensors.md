@@ -1,0 +1,37 @@
+---
+title: "Sensorer: temperatur, bevægelse og kontakt"
+summary: Send sensormålinger til Alexa, så du kan spørge efter dem eller starte rutiner i Alexa.
+order: 6
+source: 1
+related: state/report-state, reference/state-messages
+---
+
+**Enhedstyper:** Temperatursensor, Bevægelsessensor, Kontaktsensor, hver med grænsefladen af samme navn. Slå **Rapportér status** til for hver af dem. Google får ikke disse sensorer.
+
+Sensorer modtager ingen kommandoer: dit flow sender deres målinger til en status-node.
+
+## Det kan du sige {#say}
+
+```say
+"Alexa, what is the temperature in the lounge?"
+"Alexa, is Back Door open?"
+```
+
+En bevægelses- eller kontaktsensor kan også starte en rutine i Alexa: opret en rutine i Alexa-appen, og vælg sensoren under **Smart Home**, når du angiver, hvad der starter den.
+
+## Flowet {#flow}
+
+Tre rækker, én pr. sensor. Hver række lytter på et Tasmota-topic og sender målingen til sensorens status-node. Vælg en anden enhed i hver status-node.
+
+```flow sensors
+```
+
+## Det skal du sende {#state}
+
+| Sensor | Status, der skal sendes |
+|---|---|
+| Temperatur | `{ "temperature": 21.5 }` i enhedens skala |
+| Bevægelse | `{ "motion": "DETECTED" }` eller `"NOT_DETECTED"` |
+| Kontakt | `{ "contact": "DETECTED" }` (åben) eller `"NOT_DETECTED"` (lukket) |
+
+Til de fleste automatiseringer er Node-RED selv hurtigere og mere pålidelig end en rutine i Alexa: brug Alexa, når du vil have den til at sige noget eller styre enheder, som kun Alexa kender.

@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const request = require('supertest');
 const { loaded, fromThisSite } = require('./52-sign-in-pages-load-only-this-site.test.js');
+// (The language in the address itself: 63-language-addresses.test.js)
 
 const ALEXA_REDIRECT = 'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAAA';
 const GOOGLE_REDIRECT = 'https://oauth-redirect.googleusercontent.com/r/test-project';
@@ -39,6 +40,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ['de-AT,de;q=0.9,en;q=0.8', 'de'],
       ['fr-CA', 'fr'],
       ['en-GB', 'en'],
+      ['en', 'en'],
+      ['en-US', 'en-US'],
+      ['en-us,en;q=0.9', 'en-US'],
+      ['en-CA', 'en'],
+      ['en-AU', 'en'],
+      ['en-US;q=0, en-GB', 'en'],
       ['es', 'es-ES'],
       ['es-ES', 'es-ES'],
       ['es-MX', 'es-MX'],
@@ -91,16 +98,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(i18n.supported('PT-br'), 'pt-BR', 'codes in any case');
   });
 
-  await t.test('sixteen languages, each named in its own language; no flags', async () => {
-    assert.equal(i18n.LANGUAGES.length, 16);
+  await t.test('seventeen languages (two Englishes), each named in its own language; no flags', async () => {
+    assert.equal(i18n.LANGUAGES.length, 17);
     const names = Object.fromEntries(i18n.LANGUAGES.map((l) => [l.code, l.name]));
     assert.equal(names.ja, '日本語');
+    assert.equal(names.en, 'English (UK)');
+    assert.equal(names['en-US'], 'English (US)');
     assert.equal(names.fi, 'Suomi');
     assert.equal(names['nb'], 'Norsk bokmål');
     const html = (await request(app).get('/about')).text;
     const menu = html.slice(html.indexOf('<details class="lang-menu"'), html.indexOf('</details>'));
     const items = [...menu.matchAll(/name="lang" value="([^"]+)" lang="([^"]+)"[^>]*>\s*<span>([^<]+)<\/span>/g)];
-    assert.equal(items.length, 16);
+    assert.equal(items.length, 17);
     for (const m of items) {
       assert.equal(m[1], m[2], 'each name marked with its language');
       assert.equal(m[3], names[m[1]]);
@@ -108,24 +117,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(menu, /value="en" lang="en" class="dropdown-item lang-menu-item active" aria-current="true"/);
     assert.equal((menu.match(/aria-current="true"/g) || []).length, 1, 'one current language');
     assert.doesNotMatch(html, /class="flag|flags\.css|gTranslate/);
-    // The footer has the same choice as a form with a select
+    // The footer has the same menu, with its own ids, opening upwards
     const footer = html.slice(html.indexOf('<footer'));
-    assert.match(footer, /<label for="footer-language"[^>]*>/);
-    assert.equal((footer.match(/<option value=/g) || []).length, 16);
-    assert.match(footer, /<option value="en" lang="en" selected>English<\/option>/);
+    assert.match(footer, /<details class="lang-menu lang-menu-foot" data-lang-menu>/);
+    assert.equal((footer.match(/name="lang" value=/g) || []).length, 17);
+    assert.match(footer, /id="foot-lang-heading"/);
+    assert.match(footer, /value="en" lang="en" class="dropdown-item lang-menu-item active" aria-current="true"/);
   });
 
   await t.test('pages: html lang and dir, Content-Language and Vary: Accept-Language', async () => {
-    const res = await request(app).get('/login').set('Accept-Language', 'fi-FI,fi;q=0.9');
-    assert.deepEqual(htmlLang(res.text), ['fi', 'ltr']);
+    const res = await request(app).get('/fi/login').set('Accept-Language', 'de');
+    assert.deepEqual(htmlLang(res.text), ['fi', 'ltr'], 'the address decides');
     assert.equal(res.headers['content-language'], 'fi');
     assert.match(res.headers.vary || '', /Accept-Language/i);
     assert.match(res.headers.vary || '', /Cookie/i, 'the lang cookie changes the page too');
-    const none = await request(app).get('/login');
-    assert.deepEqual(htmlLang(none.text), ['en', 'ltr'], 'English when the browser names none we have');
-    const notFound = await request(app).get('/no-such-page').set('Accept', 'text/html').set('Accept-Language', 'ja');
+    const plain = await request(app).get('/login').set('Accept-Language', 'fi-FI,fi;q=0.9');
+    assert.deepEqual(htmlLang(plain.text), ['en-GB', 'ltr'], 'UK English at an address without a language');
+    const notFound = await request(app).get('/ja/no-such-page').set('Accept', 'text/html').set('Accept-Language', 'de');
     assert.equal(notFound.status, 404);
     assert.deepEqual(htmlLang(notFound.text), ['ja', 'ltr'], 'error pages too');
+    const plainNotFound = await request(app).get('/no-such-page').set('Accept', 'text/html').set('Accept-Language', 'ja');
+    assert.deepEqual(htmlLang(plainNotFound.text), ['en-GB', 'ltr']);
   });
 
   await t.test('calls from servers stay English, with no language headers', async () => {
@@ -139,25 +151,30 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = await fixtures.login(app, admin);
     const res = await agent.get('/admin/resend').set('Accept-Language', 'de');
     assert.equal(res.status, 200);
-    assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
-    assert.equal(res.headers['content-language'], 'en');
+    assert.deepEqual(htmlLang(res.text), ['en-GB', 'ltr']);
+    assert.equal(res.headers['content-language'], 'en-GB');
   });
 
   await t.test('the language menu: a cookie for a year, back to the page, only to this site', async () => {
     const agent = request.agent(app);
     const res = await choose(agent, 'de', '/about?x=1');
     assert.equal(res.status, 303);
-    assert.equal(res.headers.location, '/about?x=1');
+    assert.equal(res.headers.location, '/de/about?x=1', 'back to the page in the new language');
     const cookie = cookieOf(res);
     assert.match(cookie, /^lang=de;/);
     assert.match(cookie, /Max-Age=31536000/);
     assert.match(cookie, /HttpOnly/);
     assert.match(cookie, /SameSite=Lax/);
-    const page = await agent.get('/about').set('Accept-Language', 'fr');
-    assert.deepEqual(htmlLang(page.text), ['de', 'ltr'], 'the choice beats Accept-Language');
+    const plain = await agent.get('/about').set('Accept-Language', 'fr');
+    assert.equal(plain.status, 302, 'the choice moves a page without a language to its own');
+    assert.equal(plain.headers.location, '/de/about');
+    const page = await agent.get('/de/about').set('Accept-Language', 'fr');
+    assert.deepEqual(htmlLang(page.text), ['de', 'ltr']);
+    const back = await choose(agent, 'en', '/de/about');
+    assert.equal(back.headers.location, '/about', 'English (UK): no prefix');
     for (const next of ['https://other-site.example/', '//other-site.example/x', '/\\other', 'javascript:alert(1)']) {
       const away = await choose(request(app), 'fr', next);
-      assert.equal(away.headers.location, '/', next);
+      assert.equal(away.headers.location, '/fr/', next + ': home, in the language chosen');
     }
     const unknown = await choose(request(app), 'xx', '/about');
     assert.equal(unknown.headers.location, '/about');
@@ -183,7 +200,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const signIn = await other.post('/login').set('Origin', SITE_ORIGIN).set('Accept-Language', 'fr').type('form').send({ username: user.username, password: PASSWORD });
     assert.equal(signIn.status, 302);
     assert.match(cookieOf(signIn), /^lang=sv;/, 'the account language is kept in this browser too');
-    const page = await other.get('/devices').set('Accept-Language', 'fr');
+    assert.equal(signIn.headers.location, '/devices', 'signed in from a page without a language');
+    const moved = await other.get('/devices').set('Accept-Language', 'fr');
+    assert.equal(moved.headers.location, '/sv/devices', 'the account language moves the person to its pages');
+    const page = await other.get('/sv/devices').set('Accept-Language', 'fr');
     assert.deepEqual(htmlLang(page.text), ['sv', 'ltr']);
   });
 
@@ -196,7 +216,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(cookieOf(signIn), undefined, 'the choice in this browser stays');
     assert.equal((await fixtures.Account.findById(user._id)).language, 'da', 'saved before the redirect');
     assert.match((signIn.headers['set-cookie'] || []).join('\n'), /lang_new=;/, 'the pending choice is used up');
-    assert.deepEqual(htmlLang((await browser.get('/devices')).text), ['da', 'ltr']);
+    assert.deepEqual(htmlLang((await browser.get('/da/devices')).text), ['da', 'ltr']);
   });
 
   await t.test('signing in saves a language chosen before, when the account has none', async () => {
@@ -241,7 +261,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const browser = request.agent(app);
       const first = await browser.get(start).set('Accept-Language', acceptLanguage);
       assert.equal(first.status, 200);
-      assert.deepEqual(htmlLang(first.text), [i18n.resolve({ acceptLanguage }).locale, 'ltr']);
+      assert.deepEqual(htmlLang(first.text), [i18n.htmlLang(i18n.resolve({ acceptLanguage }).locale), 'ltr']);
       assert.equal(first.headers['cache-control'], 'private, no-store');
       // Nothing from other sites, and the page works without JavaScript:
       // the sign-in form and the language menu are plain forms
@@ -283,19 +303,19 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('the policies link to their English version, which shows in English', async () => {
     for (const page of ['/privacy', '/tos']) {
-      const translated = await request(app).get(page).set('Accept-Language', 'it');
+      const translated = await request(app).get('/it' + page);
       assert.deepEqual(htmlLang(translated.text), ['it', 'ltr']);
       assert.match(translated.text, /class="alert alert-secondary legal-translation" role="note"/);
-      assert.ok(translated.text.includes('href="' + page + '?lang=en" lang="en" hreflang="en"'));
-      const english = await request(app).get(page + '?lang=en').set('Accept-Language', 'it');
-      assert.deepEqual(htmlLang(english.text), ['en', 'ltr']);
+      assert.ok(translated.text.includes('href="' + page + '" lang="en" hreflang="en"'), 'to the English address');
+      const english = await request(app).get(page).set('Accept-Language', 'it');
+      assert.deepEqual(htmlLang(english.text), ['en-GB', 'ltr']);
       assert.doesNotMatch(english.text, /legal-translation/, 'no notice on the English version');
       assert.match(english.text, new RegExp('name="next" value="' + page + '"'), 'a language change from there shows the new choice');
     }
   });
 
   await t.test('the privacy policy keeps its address out of the message files', () => {
-    for (const file of fs.readdirSync(i18n.LOCALES_DIR)) {
+    for (const file of fs.readdirSync(i18n.LOCALES_DIR).filter((f) => f.endsWith('.json'))) {
       assert.doesNotMatch(fs.readFileSync(path.join(i18n.LOCALES_DIR, file), 'utf8'), /@[a-z0-9-]+\.[a-z]/i, file);
     }
   });
@@ -339,6 +359,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await fixtures.createDevice(user, { friendlyName: 'Lamp with a problem!!', description: 'Saved before the checks' });
     const agent = await fixtures.login(app, user);
     await choose(agent, i18n.PSEUDO, '/');
+    const address = require(path.join(SRC, 'services', 'site-address'));
     const application = await fixtures.createApplication('pitangui.amazon.com');
     const linking = '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=access_devices&state=p&redirect_uri=' + encodeURIComponent(ALEXA_REDIRECT);
     const visitor = request.agent(app);
@@ -346,24 +367,36 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const pages = [
       [visitor, '/'], [visitor, '/about'], [visitor, '/privacy'], [visitor, '/tos'], [visitor, '/login'],
       [visitor, '/new-user'], [visitor, '/lost-password'], [visitor, '/verify'], [visitor, '/verify-resend'],
-      [visitor, '/change-password'], [visitor, linking], [visitor, '/no-such-page'],
+      [visitor, '/change-password'], [visitor, linking], [visitor, '/en-xa/no-such-page'],
+      [visitor, '/help'],
       [agent, '/devices'], [agent, '/my-account'], [agent, '/change-password'], [agent, linking],
     ];
     const allowed = new Set([
       process.env.BRAND, user.username, user.email, 'Hall Lamp', 'Lamp by the door', 'Lamp with a problem!!', 'Saved before the checks', String(device._id),
       'Alexa', 'Google', 'EN', 'Brightness', 'ColorSetting', 'ContactSensor', 'MotionSensor', 'OnOff', 'Scene', 'TemperatureSetting',
       'http://www.apache.org/licenses/LICENSE-2.0',
+      // The privacy contact address, kept out of the message files
+      'privacy@cb-net.co.uk',
+      // The home page's code example, and the photographers' names
+      'msg', '.command', '=', '"SetBrightness"', '.payload', 'Node-RED',
+      ...require(path.join(SRC, 'content', 'image-credits.json')).images.map((c) => c.photographer),
+      // Help articles are content, not messages: the help home lists their titles
+      ...Object.values(require(path.join(SRC, 'services', 'help')).load().english).map((a) => a.title.replace(/"/g, '&#34;')),
       ...i18n.LANGUAGES.map((l) => l.name),
       ...i18n.LANGUAGES.map((l) => l.code.split('-')[0].toUpperCase()),
     ]);
     const problems = [];
-    for (const [who, url] of pages) {
+    for (const [who, page] of pages) {
+      // Each page at the pseudo-language's address
+      const url = address.localPath(i18n.PSEUDO, page);
       const res = await who.get(url).set('Accept', 'text/html');
       assert.ok(res.status === 200 || res.status === 404, url + ' ' + res.status);
       const html = res.text
         .replace(/<script\b[\s\S]*?<\/script>/gi, '')
         .replace(/<style\b[\s\S]*?<\/style>/gi, '')
         .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+        // Code and product names marked not to translate (msg.command, Node-RED's own labels)
+        .replace(/<(pre|dl|code|div|span|b)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<title>[^<]*<\/title>/, (m) => m.replace(' | ' + process.env.BRAND, ''));
       const texts = [];
@@ -392,7 +425,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         if (/^https:\/\/\S+$/.test(line)) continue;
         assert.ok(line.includes('⟦'), kind + ': ' + line);
       }
-      assert.match(mail.html, /<html lang="en">/);
+      assert.match(mail.html, /<html lang="en-GB">/);
     }
     const agent = request.agent(app);
     await choose(agent, i18n.PSEUDO, '/');
@@ -402,11 +435,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.headers['content-type'], /^text\/plain/, 'plain text, never HTML');
   });
 
-  await t.test('the English version of a policy: the menu goes back to the page without ?lang', async () => {
+  await t.test('the English version of a policy: ?lang=en moves to its address, and the menu comes back there', async () => {
     for (const page of ['/privacy/', '/tos/']) {
-      const res = await request(app).get(page + '?lang=en').set('Accept-Language', 'de');
+      const old = await request(app).get('/de' + page + '?lang=en');
+      assert.equal(old.status, 301, page);
+      assert.equal(old.headers.location, page);
+      const res = await request(app).get(page).set('Accept-Language', 'de');
       assert.equal(res.status, 200, page);
-      assert.deepEqual(htmlLang(res.text), ['en', 'ltr']);
+      assert.deepEqual(htmlLang(res.text), ['en-GB', 'ltr']);
       const next = unescapeHtml(/<details class="lang-menu"[\s\S]*?name="next" value="([^"]+)"/.exec(res.text)[1]);
       assert.equal(next, page);
     }
@@ -464,7 +500,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await choose(other, 'da', start);
     assert.deepEqual(htmlLang((await other.get(start).set('Accept-Language', 'fr')).text), ['da', 'ltr'], 'a choice in the menu wins');
     // only the linking request carries it
-    const elsewhere = await request(app).get('/login?user_locale=ja-JP').set('Accept-Language', 'fr');
+    const elsewhere = await request(app).get('/fr/login?user_locale=ja-JP').set('Accept-Language', 'de');
     assert.deepEqual(htmlLang(elsewhere.text), ['fr', 'ltr']);
   });
 };

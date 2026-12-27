@@ -1,0 +1,65 @@
+---
+title: Enhetstyper och vad varje assistent stöder
+summary: Välj rätt typ och gränssnitt, och se vad Alexa och Google gör med dem.
+order: 1
+source: 1
+contexts: device-form
+related: devices/naming, recipes/lights, state/report-state
+---
+
+Varje enhet har en **enhetstyp** (vad den är) och ett eller flera **gränssnitt** (vad den kan göra). Typen avgör ikonen och vilka ord assistenterna förstår; gränssnitten avgör vilka kommandon som når ditt flöde.
+
+Alexa får alla gränssnitt. Google får de gränssnitt som har en motsvarande funktion i Google, och bara för enhetstyper som Google stöder. Du behöver inte separata enheter för Alexa och Google.
+
+## Enhetstyper {#types}
+
+| Enhetstyp | Alexa | Google | Passar för |
+|---|---|---|---|
+| Lampa/glödlampa | Ja | Ja | Lampor, glödlampor, LED-slingor |
+| Smart kontakt/uttag | Ja | Ja | Allt som är inkopplat: fläktar, element, vattenkokare |
+| Smart strömbrytare | Ja | Ja | Väggbrytare och reläer |
+| Fläkt | Ja | Ja | Fläktar med hastigheter |
+| Invändig persienn, Utvändig persienn | Ja | Ja | Persienner, gardiner, markiser |
+| Termostat/klimatanläggning | Ja | Ja | Värme, luftkonditionering |
+| Smart lås | Ja | Ja | Dörrlås |
+| Aktivitet/scen | Ja | Ja | Flera enheter på en gång ("filmkväll") |
+| Multimediaenhet | Ja | Ja | Tv-apparater, mediaspelare, receivrar |
+| Högtalare | Ja | Ja | Förstärkare och högtalare |
+| Kontaktsensor | Ja | Nej | Dörrar och fönster |
+| Rörelsesensor | Ja | Nej | Rörelsedetektorer |
+| Temperatursensor | Ja | Nej | Inomhus- eller utomhustemperatur |
+| Avancerat/annat | Ja | Nej | Allt annat (endast Alexa) |
+
+## Gränssnitt {#interfaces}
+
+Exemplen är på engelska, som du säger dem till Alexa. Till Google säger du samma sak på svenska.
+
+| Gränssnitt | Det du kan säga | Alexa | Google |
+|---|---|---|---|
+| Ström | "Turn on Kitchen Light" | Ja | Ja |
+| Ljusstyrka | "Set Lounge Light to 50%", "Dim Lounge Light" | Ja | Ställa in en nivå |
+| Färg | "Set Lounge Light to green" | Ja | Ja |
+| Färgtemperatur | "Set Lounge Light to warm white", "Make it cooler" | Ja | Ställa in en nyans |
+| Procent | "Set Bedroom Fan to 50%" | Ja | Nej |
+| Intervall | "Open Kitchen Blind", "Set the fan speed to 3" | Ja | Persienner, fläktar och termostater |
+| Termostat | "Set Thermostat to 21 degrees" | Ja | Ja |
+| Lås | "Lock Front Door" | Ja | Ja, med valfri pinkod |
+| Scen | "Turn on Movie Night" | Ja | Ja |
+| Ingång | "Change the input to HDMI 1 on AV Receiver" | Ja | Skickas inte till Node-RED |
+| Kanal | "Change channel to 101 on Lounge TV" | Ja | Skickas inte till Node-RED |
+| Uppspelning | "Pause Kitchen TV" | Ja | Nej |
+| Högtalare | "Set the volume on AV Receiver to 50" | Ja | Bara volym |
+| Högtalare (enkel) | "Turn up the volume on AV Receiver" | Ja | Nej |
+| Kontaktsensor | "Is Kitchen Window open?" | Ja | Nej |
+| Rörelsesensor | Startar en rutin i Alexa | Ja | Nej |
+| Temperatursensor | "What is the temperature in the Lounge?" | Ja | Nej |
+
+"Skickas inte till Node-RED": tjänsten tar emot de här kommandona från Google, men de nuvarande Node-RED-noderna (version 0.4.68) skickar inte vidare dem till ditt flöde och visar i stället varningen "Google Assistant command unsupported!". Använd Alexa för dem.
+
+## Bra att veta {#notes}
+
+- **Termostater** behöver läget Värme eller Kyla (Alexa kräver ett av dem). Google använder alltid grader Celsius, oavsett vilken skala du väljer, så använd Celsius för en termostat som du styr med Google.
+- **Intervall** går från 0 (stängd) till 100 (öppen) för persienner, och från 0 till 10 för andra enheter, med låg (1), medel (5) och hög (10).
+- **Färgtemperatur** behöver ett intervall i hela kelvin från 1000 till 10000. Alexas namngivna nyanser går från 2200 (varmvitt) till 7000 (kallvitt).
+- **Sensorer** tar inte emot kommandon. Slå på Rapportera status och skicka deras status från ditt flöde.
+- Alexas funktioner varierar mellan länder och språk. Amazon listar dem i sin [lista över gränssnitt](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).

@@ -84,9 +84,7 @@ This is a three step process:
 
 Still Stuck?
 ############
-Check out the `GitHub repository <https://github.com/coldfire84/node-red-alexa-home-skill-v3-web>`_ for this project where you can raise questions, bugs and feature requests.
-
-There is also a `Slack Workspace <https://join.slack.com/t/cb-net/shared_invite/enQtODc1ODgzNzkxNTM3LTYwZGZmNjAxZWZmYTU4ZDllOGM3OTMxMzI4NzRlZmUzZmQ4NDljZWZiOTIwNTYzYjJmZjVlYzhhYWFiNThlMDA>`_ where you can discuss issues with other users.
+Raise questions, bugs and feature requests in the `GitHub issues <https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues>`_ for this project.
 
 .. warning:: Node-RED Smart Home Control is an open source, free to use service. There is no warranty or support, implied or otherwise and the creators and contributors of this service and/ or related website are not responsible for any issues arising from its use, including loss or damage relating to equipment, property, injury or life. You consume this service at your own risk.
 

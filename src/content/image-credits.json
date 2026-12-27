@@ -1,0 +1,107 @@
+{
+  "about": "Photos on this site, downloaded from Unsplash and served from static/images/photos. Each is used under the Unsplash License (https://unsplash.com/license); none is an Unsplash+ image. Photos with \"shown\": false are kept for later use and left off the credits page until a page shows them.",
+  "images": [
+    {
+      "file": "src/interfaces/static/images/photos/hero-v2-*",
+      "key": "hero",
+      "use": "Home page, main picture",
+      "description": "Modern living space with large window overlooking nature",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/b6Bs19onFtY",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/blinds-v2-*",
+      "key": "blinds",
+      "use": "Help",
+      "description": "White bedding with striped window shadows",
+      "photographer": "Liz Vo",
+      "profile": "https://unsplash.com/@lvphotos",
+      "page": "https://unsplash.com/photos/pl3sj3DigxM",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/kitchen-v2-*",
+      "key": "kitchen",
+      "use": "Help",
+      "description": "Kitchen island with wooden stools",
+      "photographer": "Christian Mackie",
+      "profile": "https://unsplash.com/@mackiec",
+      "page": "https://unsplash.com/photos/cc0Gg3BegjE",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/evening-v2-*",
+      "key": "evening",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
+      "description": "Modern living room with sectional sofa",
+      "photographer": "Roberto Nickson",
+      "profile": "https://unsplash.com/@rpnickson",
+      "page": "https://unsplash.com/photos/rEJxpBskj3Q",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/heating-v2-*",
+      "key": "heating",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
+      "description": "White radiator with window and lamp",
+      "photographer": "e24",
+      "profile": "https://unsplash.com/@e_heizung_24",
+      "page": "https://unsplash.com/photos/N6KVqGA44ZI",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/door-v2-*",
+      "key": "door",
+      "use": "Not used at present (kept for later)",
+      "shown": false,
+      "description": "A cozy entryway with wooden stairs and a glass door",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/NfyeP5Bcvd8",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/bedside-lamp-v2-*",
+      "key": "bedside-lamp",
+      "use": "Home page and help",
+      "description": "Table lamp on a white wooden nightstand beside a bed",
+      "photographer": "Holly Stratton",
+      "profile": "https://unsplash.com/@holly_buildalifeyoulove",
+      "page": "https://unsplash.com/photos/PhwbTwdZ3f4",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-26"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/radiator-v2-*",
+      "key": "radiator",
+      "use": "Help",
+      "description": "White radiator against a pale green wall with shadows",
+      "photographer": "Andrew Bright",
+      "profile": "https://unsplash.com/@andrew_bright",
+      "page": "https://unsplash.com/photos/tamZSNzJJYM",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    },
+    {
+      "file": "src/interfaces/static/images/photos/hall-v2-*",
+      "key": "hall",
+      "use": "Home page and help",
+      "description": "A hallway leading to a living room and dining room",
+      "photographer": "Clay Banks",
+      "profile": "https://unsplash.com/@claybanks",
+      "page": "https://unsplash.com/photos/su9IJ9K_f2I",
+      "licence": "Unsplash License",
+      "downloaded": "2026-12-24"
+    }
+  ]
+}

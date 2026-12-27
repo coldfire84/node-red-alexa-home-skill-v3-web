@@ -1,0 +1,45 @@
+---
+title: "Termostatos: temperatura e modo"
+summary: Defina uma temperatura desejada e um modo, e mostre a temperatura do cômodo.
+order: 4
+source: 1
+related: devices/types, state/report-state, reference/state-messages
+---
+
+**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato (adicione Sensor de temperatura para informar a temperatura do cômodo). Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**.
+
+```warning
+O Google sempre usa graus Celsius, seja qual for a escala definida no dispositivo. Use Celsius em um termostato controlado pelo Google.
+```
+
+## O que você pode falar {#say}
+
+```say
+"Alexa, coloque [[device|Termostato do Corredor]] em 21 graus"
+"Alexa, aumente a temperatura do [[device|Termostato do Corredor]]"
+"Ok Google, coloque [[device|Termostato do Corredor]] no modo aquecer"
+```
+
+## O fluxo {#flow}
+
+A função guarda a temperatura desejada e o modo, informa os dois como estado e os passa ao nó debug: troque esse nó pelos nós do seu aquecimento. A linha de baixo informa a temperatura do cômodo a partir de um sensor com Tasmota.
+
+```flow thermostats
+```
+
+## Importar {#import}
+
+1. Escolha **Copiar fluxo** e depois, no Node-RED, abra o menu principal e escolha **Import**. Cole e escolha **Import**.
+2. Clique duas vezes em cada nó **alexa-smart-home-v3** (e no nó de estado dele), escolha sua conta e seu dispositivo e depois escolha **Done**.
+3. Escolha seu broker MQTT em **tele/hall-sensor/SENSOR** e troque pelo tópico do seu sensor.
+4. Escolha **Deploy**. Embaixo do nó do dispositivo aparece **connected**.
+
+## O que chega no seu fluxo {#messages}
+
+| Você fala | msg.command | msg.payload |
+|---|---|---|
+| "coloque em 21 graus" | `SetTargetTemperature` | `21` |
+| "aumente a temperatura" (só Alexa) | `AdjustTargetTemperature` | `1` ou `-1` |
+| "coloque no modo aquecer" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` ou `ON` (só Google) |
+
+Os comandos da Alexa também trazem `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; mudanças relativas não são verificadas, então respeite os limites do seu aquecimento na função.

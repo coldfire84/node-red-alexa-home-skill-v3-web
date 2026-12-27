@@ -1,84 +1,61 @@
 <%- include('../fragments/header'); -%>
-<div class="container main-content col-sm-6">
-  <form class="form-account" id="form-account">
-    <h1><%= t('account.heading') %></h1>
-    <div class="p-2 form-group row">
-      <div class="col-sm-9 ">
-        <%= t('account.intro') %>
-      </div>
+<main id="main" class="wrap account-page">
+  <div class="app-head">
+    <div>
+      <h1><%= t('account.heading') %></h1>
+      <p class="sub"><%= t('account.intro') %></p>
     </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
+  </div>
+  <div class="account-grid">
+    <section class="account-card account-details" aria-labelledby="acc-details-h">
+      <h2 id="acc-details-h"><span class="ico"><%- icon('user-circle') %></span><%= t('account.detailsHeading') %></h2>
+      <form class="form-account" id="form-account">
         <input id="userId" type="hidden">
-        <label for="username" class="col-form-label"><%= t('account.username') %></label>
-      </div>
-      <div class="col-sm-7">
-        <input type="text" id="username" name="username" class="form-control" placeholder="<%= t('login.username') %>" required title="<%= t('account.usernameTitle') %>" value="<%= user.username %>" disabled>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
-        <label for="email" class="col-form-label"><%= t('account.email') %></label>
-      </div>
-      <div class="col-sm-7">
-        <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
-        <label for="country" class="col-form-label"><%= t('account.country') %></label>
-      </div>
-      <div class="col-sm-7">
-        <input type="text" id="country" class="form-control" required>
-        <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
-      </div>
-      <div class="col-sm-7 text-right">
-        <a href="/my-account" id="cancel" name="cancel" style="margin-left :5px" class="btn btn-secondary btn-space"><%= t('account.cancel') %></a>
-        <button class="btn btn-primary btn-space" style="margin-left :5px" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-        <div class="col-sm-9 bg-body-tertiary rounded">
-          <%= t('account.passwordIntro') %>
+        <div class="field">
+          <label for="username"><%= t('account.username') %></label>
+          <input type="text" id="username" name="username" class="form-control" placeholder="<%= t('login.username') %>" required title="<%= t('account.usernameTitle') %>" aria-describedby="username-note" value="<%= user.username %>" disabled>
+          <p class="help" id="username-note"><%= t('account.usernameTitle') %></p>
         </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
-      </div>
-      <div class="col-sm-7 text-right">
-          <a href="/change-password" id="changepw" name="changepw" style="margin-left :5px" class="btn btn-info btn-space"><%= t('account.changePassword') %></a>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-9 bg-body-tertiary rounded">
-        <%= t('account.tokensIntro') %>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-      <div class="col-sm-2">
-      </div>
-      <div class="col-sm-7 text-right">
-        <button class="btn btn-danger btn-space" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')"><%= t('account.deleteTokens') %></button>
-      </div>
-    </div>
-    <div class="p-2 form-group row">
-        <div class="col-sm-9 bg-body-tertiary rounded">
-          <%= t('account.deleteIntro') %>
+        <div class="field">
+          <label for="email"><%= t('account.email') %></label>
+          <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
         </div>
-    </div>
-    <div class="p-2 form-group row">
-        <div class="col-sm-2">
+        <div class="field">
+          <label for="country"><%= t('account.country') %></label>
+          <input type="text" id="country" class="form-control" required>
+          <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
         </div>
-        <div class="col-sm-7 text-right">
-            <button class="btn btn-danger btn-space" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button>
-      </div>
+        <div class="account-actions">
+          <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
+          <a href="<%= href('/my-account') %>" id="cancel" name="cancel" class="btn-pill btn-quiet"><%= t('account.cancel') %></a>
+        </div>
+      </form>
+    </section>
+    <div class="account-side">
+      <section class="account-card" aria-labelledby="acc-password-h">
+        <h2 id="acc-password-h"><span class="ico"><%- icon('key') %></span><%= t('account.passwordHeading') %></h2>
+        <p><%= t('account.passwordIntro') %></p>
+        <a href="<%= href('/change-password') %>" id="changepw" name="changepw" class="btn-pill btn-quiet"><%= t('account.changePassword') %><%- icon('arrow-right', 'ic-sm') %></a>
+      </section>
+      <section class="account-card" aria-labelledby="acc-links-h">
+        <h2 id="acc-links-h"><span class="ico"><%- icon('microphone') %></span><%= t('account.tokensHeading') %></h2>
+        <p><%= t('account.tokensIntro') %> <a href="<%= href('/help/account/unlink-and-delete') %>"><%= t('account.tokensHelp') %></a></p>
+        <button class="btn-pill btn-quiet account-danger" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')"><%= t('account.deleteTokens') %></button>
+      </section>
     </div>
-  </form>
-</div>
+    <section class="account-card account-support" aria-labelledby="acc-support-h">
+      <h2 id="acc-support-h"><span class="ico"><%- icon('heart') %></span><%= t('about.supportHeading') %></h2>
+      <p><%- tHtml('landing.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
+    </section>
+    <section class="account-card account-delete" aria-labelledby="acc-delete-h">
+      <div>
+        <h2 id="acc-delete-h"><span class="ico"><%- icon('trash') %></span><%= t('account.deleteHeading') %></h2>
+        <p><%= t('account.deleteIntro') %></p>
+      </div>
+      <button class="btn-pill btn-quiet account-danger" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button>
+    </section>
+  </div>
+</main>
 
 <script>
 

@@ -1,7 +1,7 @@
 *************
 Example Flows
 *************
-This section of the documentation includes example flows, you're welcome to submit further flows either via a `pull request on GitHub <https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/pulls>`_, via the Slack workspace (see :ref:`Troubleshooting <troubleshooting>`) or by contacting `node-red@cb-net.co.uk <mailto:node-red@cb-net.co.uk>`_.
+This section of the documentation includes example flows, you're welcome to submit further flows either via a `pull request on GitHub <https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/pulls>`_ or by contacting `node-red@cb-net.co.uk <mailto:node-red@cb-net.co.uk>`_.
 
 .. tip:: After importing a flow, open each "alexa-smart-home-v3" and "alexa-smart-home-v3-state" node and choose your own account and device, and replace the example IP addresses and device settings with your own.
 

@@ -1,0 +1,56 @@
+{
+  "interfaces": {
+    "ColorController": "Color control",
+    "ColorTemperatureController": "Color temperature control"
+  },
+  "deviceForm": {
+    "types": {
+      "SMARTPLUG": "Smart plug / outlet"
+    },
+    "caps": {
+      "ColorController": {
+        "label": "Color",
+        "tip": "Set color by name"
+      },
+      "ColorTemperatureController": {
+        "label": "Color temperature",
+        "tip": "Set color temperature, increase, decrease, cooler, warmer"
+      }
+    }
+  },
+  "rules": {
+    "colorTemperatureRange": {
+      "invalid": "Enter a color temperature range in whole kelvin, from {{min}} to {{max}}, minimum below maximum."
+    }
+  },
+  "fields": {
+    "colorTemperatureRange": "Color temperature range"
+  },
+  "api": {
+    "tokenUnknown": "This reset code is not recognized. It may have expired or been used already."
+  },
+  "privacy": {
+    "whereZoho": "Zoho's EU data center"
+  },
+  "terms": {
+    "licenseHeading": "2. Use license",
+    "limitations": "In no event shall CB-Net or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on CB-Net's website, even if CB-Net or a CB-Net authorized representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you."
+  },
+  "help": {
+    "exampleDevice": "Living Room Lamp"
+  },
+  "landing": {
+    "photos": {
+      "kitchen": "A bright kitchen counter with a brass faucet, herbs and a bowl of apples"
+    },
+    "types": {
+      "heading": "Customizable devices"
+    }
+  },
+  "login": {
+    "lostPassword": "Forgot your password?"
+  },
+  "linking": {
+    "forgot": "Forgot your password?"
+  }
+}

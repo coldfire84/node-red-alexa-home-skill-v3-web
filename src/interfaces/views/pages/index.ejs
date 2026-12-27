@@ -1,71 +1,119 @@
 <%- include('../fragments/header'); -%>
-  <%
-    // Google trait names are Google's own (not translated); the others are
-    // messages in home.*
-    var rows = [
-      ['BrightnessController', 'brightness', { trait: 'Brightness' }],
-      ['ChannelController', 'channel', { key: 'experimentalNumber' }],
-      ['ColorController', 'color', { trait: 'ColorSetting' }],
-      ['ColorTemperatureController', 'colorTemperature', { trait: 'ColorSetting' }],
-      ['ContactSensor', 'contact', { trait: 'ContactSensor' }],
-      ['InputController', 'input', { key: 'none' }],
-      ['LockController', 'lock', { key: 'experimentalNote' }],
-      ['MotionSensor', 'motion', { trait: 'MotionSensor' }],
-      ['PlaybackController', 'playback', { key: 'experimental' }],
-      ['PercentageController', 'percentage', { key: 'none' }],
-      ['PowerController', 'power', { trait: 'OnOff' }],
-      ['RangeController', 'range', { key: 'openCloseBlinds' }],
-      ['SceneController', 'scene', { trait: 'Scene' }],
-      ['Speaker', 'speaker', { key: 'experimental' }],
-      ['StepSpeaker', 'stepSpeaker', { key: 'none' }],
-      ['TemperatureSensor', 'temperature', { key: 'none' }],
-      ['ThermostatController', 'thermostat', { trait: 'TemperatureSetting' }]
-    ];
-    // Sensors take no commands
-    var sensor = { contact: true, motion: true, temperature: true };
-    var paypalButton = '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"><img src="https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif" alt="' + t('home.donate').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '"></a>';
+<%
+  var signedIn = Boolean(user);
+  // Escaped text with Node-RED kept on one line
+  var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
+  var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
+  var bedroom = t('landing.names.bedroomLight');
+  var cap = function (c) { return t('deviceForm.caps.' + c + '.label'); };
+  // Example devices: one type each, with the capabilities ticked in the device form
+  var examples = [
+    { icon: 'lightbulb', name: bedroom, type: 'LIGHT', caps: [cap('PowerController'), cap('BrightnessController'), cap('ColorController'), cap('ColorTemperatureController')] },
+    { icon: 'lock-simple', name: t('landing.names.frontDoor'), type: 'SMARTLOCK', caps: [cap('LockController')] },
+    { icon: 'thermometer-simple', name: t('landing.names.heating'), type: 'THERMOSTAT', caps: [cap('ThermostatController'), t('deviceForm.thermostatModes'), cap('TemperatureSensor')] },
+    { icon: 'blinds', name: t('landing.names.blinds'), type: 'INTERIOR_BLIND', caps: [cap('RangeController')] }
+  ];
   %>
-  <div class="container main-content">
-    <h1 translate="no"><%= brand %></h1>
-    <p><%= t('home.welcome', { brand: brand }) %></p>
+<main id="main" class="landing">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-photo">
+      <%# On phones the photo is its own block above the text, drawn full width -%>
+      <%- photo('hero', { sizes: '100vw', alt: t('landing.photos.hero'), eager: true }) %>
+      <div class="hero-sheet">
+        <h1 id="hero-h"><%- keep(t('landing.heading')) %></h1>
+        <p class="lead"><%- keep(t('landing.lead')) %></p>
+        <div class="hero-actions">
+          <% if (signedIn) { %>
+          <a class="btn-pill btn-ink" href="<%= href('/devices') %>"><%= t('landing.ctaDevices') %></a>
+          <% } else { %>
+          <a class="btn-pill btn-ink" href="<%= href('/new-user') %>"><%= t('landing.ctaRegister') %></a>
+          <% } %>
+          <a class="btn-pill btn-quiet" href="<%= href('/help/start') %>"><%= t('landing.ctaGuide') %></a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <p><%= t('home.availability') %></p>
-    <p><%= t('home.outOfBand') %></p>
+  <section class="section" id="works-with" aria-labelledby="bridge-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="bridge-h"><%= t('landing.works.heading') %></h2>
+        <p><%- keep(t('landing.works.text')) %></p>
+      </div>
+      <%- include('../fragments/works-with') %>
+    </div>
+  </section>
 
-    <p><%- tHtml('home.support', { sponsors: 'https://github.com/coldfire84' }, { paypalButton: paypalButton }) %></p>
-    <hr />
-    <p><img src="/static/images/Composite.png" class="img-fluid" alt="<%= t('home.screenshotAlt') %>"></p>
+  <section class="section" id="devices" aria-labelledby="dev-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="dev-h"><%= t('landing.types.heading') %></h2>
+        <p><%- keep(t('landing.types.text')) %></p>
+      </div>
+      <div class="works">
+        <div class="works-photo"><%# Wide screens: 420 px wide, but as tall as the text beside it, so drawn about 670 px wide (cover) -%>
+        <%- photo('bedside-lamp', { sizes: '(max-width:900px) calc(100vw - 40px), 670px', alt: t('landing.photos.bedsideLamp') }) %></div>
+        <div class="works-list">
+          <ul class="dev-examples" aria-label="<%= t('landing.types.examples') %>">
+            <% examples.forEach(function (ex) { %>
+            <li class="type-row"><span class="ico"><%- icon(ex.icon) %></span><div><b translate="no"><%= ex.name %></b><small><%= t('deviceForm.types.' + ex.type) %></small><span class="caps"><% ex.caps.forEach(function (c) { %><span class="chip"><%= c %></span><% }) %></span></div></li>
+            <% }) %>
+          </ul>
+          <p class="types-more"><a href="<%= href('/help/devices/types') %>"><%= t('landing.types.more') %></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <h2><%= t('home.capabilitiesHeading') %></h2>
-    <p><%- tHtml('home.capabilitiesIntro', { brand: brand, url: 'https://developer.amazon.com/docs/device-apis/list-of-interfaces.html' }) %></p>
-    <ul>
-      <li><%- tHtml('home.lockLimit') %></li>
-    </ul>
-    <br>
-    <table class="table table-responsive table-striped">
-      <thead>
-        <tr>
-          <th scope="col"><%= t('home.colAlexa') %></th>
-          <th scope="col"><%= t('home.colGoogle') %></th>
-          <th scope="col"><%= t('home.colControls') %></th>
-          <th scope="col"><%= t('home.colUsage') %></th>
-          <th scope="col"><%= t('home.colCommands') %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% rows.forEach(function (r) { var k = 'home.rows.' + r[1]; %>
-        <tr>
-          <th scope="row"><%= r[1] === 'thermostat' ? t(k + '.name') : t('interfaces.' + r[0]) %></th>
-          <th scope="row"<%- r[2].trait ? ' translate="no"' : '' %>><%= r[2].trait || t('home.' + r[2].key) %></th>
-          <td><%= sensor[r[1]] ? t('home.noCommands') : t(k + '.controls') %></td>
-          <td><%= sensor[r[1]] ? t('home.notApplicable') : t(k + '.usage') %></td>
-          <td><%= t(k + '.commands') %></td>
-        </tr>
-        <% }) %>
-      </tbody>
-    </table>
-    <br />
-    <p><%= t('home.footnote') %></p>
-    <p><%- tHtml('home.disclaimer') %></p>
-</div>
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h"><%= t('landing.how.heading') %></h2>
+        <p><%- keep(t('landing.how.text')) %></p>
+      </div>
+      <ol class="steps steps-4">
+        <li><h3><% if (!signedIn) { %><a href="<%= href('/new-user') %>"><%= t('landing.how.step1Title') %></a><% } else { %><%= t('landing.how.step1Title') %><% } %></h3><p><%= t('landing.how.step1Text') %></p></li>
+        <li><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></li>
+        <li><h3><%= t('landing.how.step3Title') %></h3><p><%= t('landing.how.step3Text') %></p></li>
+        <li><h3><%- keep(t('landing.how.step4Title')) %></h3><p><%- keep(t('landing.how.step4Text')) %></p></li>
+      </ol>
+      <figure class="example" aria-labelledby="example-cap">
+        <div class="example-text">
+          <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><span><span class="example-then"><%= t('landing.how.then') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></span></p>
+          <div class="example-cap"><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="<%= href('/help/reference/messages') %>"><%= t('landing.how.messages') %></a></p></div>
+        </div>
+        <div class="code-sheet">
+          <p class="code-cap" id="example-cap"><%= t('landing.how.example', { name: bedroom }) %></p>
+<pre id="msgjson" translate="no"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"<%= bedroom %>"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"command"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"SetBrightness"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"payload"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span>
+<span class="hljs-punctuation">}</span></code></pre>
+        </div>
+      </figure>
+      <p class="note-out"><%- icon('house-simple') %><span><%= t('landing.how.outbound') %></span></p>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="close-card">
+        <div class="close-sheet">
+          <h2 id="close-h"><%= t('landing.close.heading') %></h2>
+          <p><%- keep(t('landing.close.text')) %></p>
+          <div class="hero-actions">
+            <% if (signedIn) { %>
+            <a class="btn-pill btn-ink" href="<%= href('/devices') %>"><%= t('landing.ctaDevices') %></a>
+            <% } else { %>
+            <a class="btn-pill btn-ink" href="<%= href('/new-user') %>"><%= t('landing.ctaRegister') %></a>
+            <% } %>
+            <a class="btn-pill btn-quiet" href="<%= href('/help/start') %>"><%= t('landing.ctaGuide') %></a>
+          </div>
+        </div>
+        <div class="close-photo"><%- photo('hall', { sizes: '(max-width:900px) calc(100vw - 56px), (max-width:1360px) 48vw, 660px', alt: t('landing.photos.hall') }) %></div>
+      </div>
+    </div>
+  </section>
+  <div class="support"><p><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p></div>
+</main>
 <%- include('../fragments/footer'); -%>

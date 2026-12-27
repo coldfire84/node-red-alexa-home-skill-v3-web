@@ -289,6 +289,38 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.ok(sameDay(await seen(other, 'nodeRed'), today()));
   });
 
+  await t.test('firstResponse: set once by the first state or response message, not by presence', async () => {
+    const user = await fixtures.createUser();
+    const online = Buffer.from(JSON.stringify({ status: 'online' }));
+    await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', online, { retain: false });
+    await settle();
+    assert.equal((await Account.findById(user._id).lean()).firstResponse, undefined, 'presence only: nodes installed, no flow yet');
+    const light = await fixtures.createDevice(user);
+    await lastSeen.noteBrokerMessage('response/' + user.username + '/' + light.endpointId, Buffer.from(JSON.stringify({ messageId: 'r1', success: true })), {});
+    await settle();
+    const first = (await Account.findById(user._id).lean()).firstResponse;
+    assert.ok(sameDay(first, today()));
+    const earlier = new Date(Date.UTC(2026, 11, 1));
+    await Account.updateOne({ _id: user._id }, { $set: { firstResponse: earlier } });
+    lastSeen.reset();
+    await lastSeen.firstResponse(user.username);
+    assert.equal((await Account.findById(user._id).lean()).firstResponse.getTime(), earlier.getTime(), 'never moved once set');
+  });
+
+  await t.test('help home: Install the nodes and Your first flow are done from what Node-RED did', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const doneSlugs = async () => {
+      const html = (await agent.get('/help').expect(200)).text;
+      return ['install-nodes', 'first-flow'].filter((slug) => new RegExp('<li class="done"><a href="[^"]*/start/' + slug + '"').test(html));
+    };
+    assert.deepEqual(await doneSlugs(), []);
+    await Account.updateOne({ _id: user._id }, { $set: { 'lastSeen.nodeRed': today() } });
+    assert.deepEqual(await doneSlugs(), ['install-nodes']);
+    await Account.updateOne({ _id: user._id }, { $set: { firstResponse: today() } });
+    assert.deepEqual(await doneSlugs(), ['install-nodes', 'first-flow']);
+  });
+
   await t.test('nodeRed: a live presence "online" message; not a retained, offline or other one', async () => {
     const user = await fixtures.createUser();
     const online = Buffer.from(JSON.stringify({ status: 'online' }));
@@ -411,7 +443,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     for (let page = 1; page < 20 && !html.includes(user.username); page++) {
       html = (await agent.get('/admin/users?page=' + page)).text;
     }
-    assert.match(html, /<th scope="col">Last Seen<\/th>/);
+    assert.match(html, /<th scope="col">Last seen<\/th>/);
     const row = html.slice(html.indexOf('>' + user.username + '<'));
     assert.match(row, /title="Alexa: 2026-05-01\nGoogle: never\nNode-RED: 2026-05-03\nWebsite sign-in: never">2026-05-03</);
   });

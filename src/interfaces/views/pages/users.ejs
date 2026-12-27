@@ -1,49 +1,59 @@
 <%- include('../fragments/header'); -%>
-	<div class="container main-content">
-		<h1>User Accounts</h1>
-		<h3>Total Count: <%= usercount %></h3>
-		<table id="tblUsers" class="table table-responsive table-sm table-striped" style="font-size:14px;display:none">
+<%
+  const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+  const from = users.length ? (Number(current) - 1) * 100 + 1 : 0;
+  const to = (Number(current) - 1) * 100 + users.length;
+-%>
+	<main id="main" class="container main-content admin-page">
+		<h1>User accounts</h1>
+		<p class="admin-lede"><%= fmt(usercount) %> accounts. Showing <%= fmt(from) %> to <%= fmt(to) %>, oldest account first, 100 a page.</p>
+		<div class="table-responsive admin-table-wrap">
+		<table id="tblUsers" class="table table-sm admin-table">
+			<caption>Accounts in the order they were created, oldest first</caption>
 			<thead>
 				<tr>
 				  <th scope="col">Username</th>
-				  <th scope="col">SU</th>
-				  <th scope="col">Email Address</th>
-				  <th scope="col">Verified</th>
-				  <th scope="col">Last Seen</th>
-				  <th scope="col">Ctry.</th>
+				  <th scope="col">Email address</th>
+				  <th scope="col">Status</th>
+				  <th scope="col">Last seen</th>
+				  <th scope="col"><abbr title="Country">Ctry.</abbr></th>
 				  <th scope="col">Region</th>
-				  <th scope="col">Devices</th>
-				  <th scope="col">Manage</th>
-				  <th scope="col">Toggle</th>
-				  <th scope="col">Delete</th>
+				  <th scope="col" class="num">Devices</th>
+				  <th scope="col"><span class="visually-hidden">Actions</span></th>
 				</tr>
 			</thead>
 			<tbody>
 				<!-- Use "users" object sent in-line from NodeJS render block, NOT object array created below -->
 				<% users.forEach(function(account){ %>
 					<tr>
-						<th scope="row"><%= account.username %></th>
-						<td><%= account.superuser %></td>
-						<td><%= account.email %></td>
-						<td><%= account.isVerified %></td>
-						<td title="<%= account.lastSeenTitle %>"><%= account.lastSeenText %></td>
-						<td><%= account.country %></td>
-						<td><%= account.region %></td>
-						<td><%= account.countDevices %></td>
-						<td><button type="button" class="btn btn-secondary" onclick="editAccount('<%= account._id %>')">Edit</button></td>
-						<% if (account.active == false) { %>
-						<td><button type="button" class="btn btn-success" onclick="toggleActive('<%= account._id %>', true)">Enable</button></td>
-						<% } %>
-						<% if (account.active == true) { %>
-							<td><button type="button" class="btn btn-warning" onclick="toggleActive('<%= account._id %>', false)">Disable</button></td>
-						<% } %>
-						<td><button type="button" class="btn btn-danger" onclick="deleteAccount('<%= account._id %>')">Delete</button></td>
+						<th scope="row" class="who" data-label="Username"><%= account.username %></th>
+						<td class="mail" data-label="Email"><%= account.email %></td>
+						<td data-label="Status"><span class="badges">
+							<% if (account.superuser) { %><span class="chip chip-line">Superuser</span><% } %>
+							<% if (account.isVerified) { %><span class="chip">Verified</span><% } else { %><span class="chip chip-line">Not verified</span><% } %>
+							<% if (account.active == false) { %><span class="chip chip-review">Disabled</span><% } %>
+						</span></td>
+						<td data-label="Last seen" class="date" title="<%= account.lastSeenTitle %>"><%= account.lastSeenText %></td>
+						<td data-label="Country"><%= account.country %></td>
+						<td data-label="Region"><%= account.region %></td>
+						<td class="num" data-label="Devices"><%= fmt(account.countDevices) %></td>
+						<td class="row-actions"><span class="actions">
+							<button type="button" class="btn btn-secondary btn-sm" onclick="editAccount('<%= account._id %>')">Edit</button>
+							<% if (account.active == false) { %>
+							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', true)">Enable</button>
+							<% } %>
+							<% if (account.active == true) { %>
+							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', false)">Disable</button>
+							<% } %>
+							<button type="button" class="btn btn-danger btn-sm" onclick="deleteAccount('<%= account._id %>')">Delete</button>
+						</span></td>
 					</tr>
 				<% }); %>
 			</tbody>
 		</table>
+		</div>
 		<% if (pages > 0) { %>
-			<nav aria-label="Page navigation example">
+			<nav aria-label="Pages">
 				<ul class="pagination justify-content-center">
 					<% if (current == 1) { %>
 						<li class="page-item disabled"><a class="page-link">First</a></li>
@@ -56,9 +66,9 @@
 					<% } %>
 					<% for (; i <= (Number(current) + 4) && i <= pages; i++) { %>
 						<% if (i == current) { %>
-							<li class="page-item active"><a class="page-link"><%= i %></a></li>
+							<li class="page-item active"><a class="page-link" aria-current="page"><%= i %></a></li>
 						<% } else { %>
-							<li><a class="page-link" class="page-link" href="/admin/users/?page=<%= i %>"><%= i %></a></li>
+							<li class="page-item"><a class="page-link" href="/admin/users/?page=<%= i %>"><%= i %></a></li>
 						<% } %>
 						<% if (i == Number(current) + 4 && i < pages) { %>
 							<li class="page-item disabled"><a class="page-link">...</a></li>
@@ -72,37 +82,34 @@
 				</ul>
 		</nav>
 		<% } %>		
-	</div>
+	</main>
 
 	<!-- User Modal -->
-	<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalTitle" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered" role="document">
 			  <div class="modal-content">
 				<div class="modal-header">
-				  <h5 class="modal-title" id="userModalTitle">Edit User</h5>
-				  <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				  </button>
+				  <h2 class="modal-title h4" id="userModalTitle">Edit account</h2>
+				  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				</div>
 				<form class="form-user" id="form-user">
 					<div class="modal-body">
 							<div class="form-group">
 								<input id="userId" type="hidden">
-								<label for="username">Username: </label>
+								<label for="username" class="form-label">Username</label>
 								<input id="username" class="form-control" type="text" required>
-								<br>
-								<label for="email">Email Address:</label>
+								<label for="email" class="form-label mt-3">Email address</label>
 								<input type="email" id="email" class="form-control" required>
-								<br>
-								<label for="country" class="sr-only">Country</label>
+								<label for="country" class="form-label mt-3">Country</label>
 								<input type="text" id="country" class="form-control" required>
 								<input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
 							</div>
 					</div>
+					<p class="text-danger px-3 mb-0" id="userError" role="alert"></p>
 					<div class="modal-footer">
 							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-							<button type="button" class="btn btn-warning" onclick="deleteTokens()">Delete OAuth Tokens</button>
-							<button type="button" class="btn btn-danger" onclick="resetTopics()">Toggle Topics</button>
+							<button type="button" class="btn btn-secondary" onclick="deleteTokens()">Delete OAuth tokens</button>
+							<button type="button" class="btn btn-danger" onclick="resetTopics()">Toggle topics</button>
 							<button class="btn btn-primary" id="submit" type="submit" value="submit">Save</button>
 					</div>
 				</form>
@@ -117,12 +124,12 @@
 			e.preventDefault();
 			saveAccount()
 		});
-		$("#tblUsers").show();
 	});
 
 	var cs = $("#country").countrySelect();
 
 	function clearModal() {
+		$('#userError').text('');
 		$('#username').val("");
 		$('#email').val("");
 		$('#userId').val("");
@@ -148,6 +155,10 @@
 						//console.log(data);
 						//reload
 						document.location.reload();
+					},
+					// Shown in the dialog's alert region, so it is announced
+					error: function(jqXHR){
+						$('#userError').text('The account was not saved' + (jqXHR.responseText ? ': ' + jqXHR.responseText : '.'));
 					},
 				});
 				//console.log(JSON.stringify(account));

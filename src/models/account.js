@@ -39,11 +39,45 @@ var Account = new Schema({
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.
+  // This mixes two things: the identity being used (a website sign-in,
+  // the add-in's API calls with the password) and activity on the account
+  // (Node-RED state and responses and its "online" message, Alexa and
+  // Google calls). MQTT logins themselves are not recorded: the broker
+  // checks passwords in the database directly and the app never sees them,
+  // so Node-RED counts from its first message after connecting. Good
+  // enough to tell an account still in use from an unused one; it is not
+  // a last-login date.
+  // The first day this account's Node-RED answered a command or reported
+  // state (a state or response message on the broker): its first flow
+  // works. Set once, by services/last-seen.js; marks the help checklist's
+  // "Your first flow" step done.
+  firstResponse: Date,
   lastSeen: {
     alexa: Date,
     google: Date,
     nodeRed: Date,
     portal: Date,
+  },
+  // Warnings before an unused account is deleted, written by
+  // services/inactive-accounts.js only: when the first warning and the
+  // reminder were sent, and the day (UTC midnight) the account is deleted
+  // on if it is still unused. Unset when no warning is outstanding.
+  // sending: when a run claimed the account to send it a warning or
+  // reminder (cleared once recorded or failed), so overlapping runs never
+  // send the same email twice.
+  inactivity: {
+    warnedAt: Date,
+    remindedAt: Date,
+    deleteOn: Date,
+    sending: Date,
+  },
+  // Set when the account's deletion has started (services/
+  // account-deletion.js): at, and reason ('self' from My Account,
+  // 'inactive' from the unused-account job). Its records are removed, the
+  // account last; the unused-account job finishes any left part way.
+  deleting: {
+    at: Date,
+    reason: String,
   },
 });
 

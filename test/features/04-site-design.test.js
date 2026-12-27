@@ -1,0 +1,455 @@
+'use strict';
+// The 0.57 site design: the landing page with its Works with section, the
+// photo credits page, self-hosted fonts, icons and photos, the guides for
+// Home Assistant and Zigbee2MQTT in every help language, and articles that
+// show the person's own MQTT topic.
+const assert = require('assert/strict');
+const fs = require('fs');
+const path = require('path');
+const request = require('supertest');
+
+module.exports = async (t, { app, fixtures, SRC }) => {
+  const help = require(path.join(SRC, 'services', 'help'));
+  const i18n = require(path.join(SRC, 'services', 'i18n'));
+  const store = help.load();
+    const address = require(path.join(SRC, 'services', 'site-address'));
+  // A page at its address in a language (site-address.js)
+  const html = (agent, url, lang) => agent.get(lang ? address.localPath(lang, url) : url).set('Accept', 'text/html');
+  const STATIC = path.join(SRC, 'interfaces', 'static');
+
+  await t.test('the landing page links Works with to the guides, and asks no one to put a device on the service broker', async () => {
+    const res = await html(request(app), '/');
+    assert.equal(res.status, 200);
+    assert.match(res.text, /<section[^>]*id="works-with"/);
+    for (const url of ['/help/guides/home-assistant', '/help/guides/zigbee2mqtt', '/help/guides/mqtt-tasmota']) {
+      assert.ok(res.text.includes('href="' + url + '"'), url);
+      assert.ok(help.exists(url), url + ' exists');
+    }
+    assert.match(res.text, /Home Assistant/);
+    assert.match(res.text, /Zigbee2MQTT/);
+    assert.match(res.text, /Tasmota, ESPHome or your own firmware/);
+    // How it works: the four set-up steps, then the command and its message
+    const steps = [...res.text.matchAll(/<ol class="steps steps-4">([\s\S]*?)<\/ol>/g)][0][1];
+    assert.deepEqual([...steps.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['Create an account', 'Add your devices', 'Link Alexa or Google Home', 'Connect Node-RED']);
+    assert.match(steps, /<h3><a href="\/new-user">Create an account<\/a><\/h3>/);
+    assert.match(res.text, /<span class="example-then">Then say<\/span><q>Alexa, set Bedroom Light to 80%<\/q>/);
+    assert.doesNotMatch(res.text, /free and open source|Raspberry Pi/i);
+    // No third-party logos: product names are text
+    assert.doesNotMatch(res.text, /<img[^>]+(home-assistant|zigbee|tasmota|esphome)/i);
+    // The landing page adds no inline scripts beyond the header's theme script
+    const inline = [...res.text.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/json)[^>]*>/g)];
+    assert.ok(inline.length <= 1, 'inline scripts: ' + inline.length);
+  });
+
+  await t.test('the landing page renders in every language', async () => {
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(request(app), '/', code);
+      assert.equal(res.status, 200, code);
+      assert.match(res.text, /id="works-with"/, code);
+    }
+    const de = await html(request(app), '/', 'de');
+    assert.match(de.text, /<html[^>]* lang="de"/);
+  });
+
+  await t.test('the landing page tells one story: no carousel, no hero cards or time stamps, no package name', async () => {
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(request(app), '/', code);
+      const main = res.text.slice(res.text.indexOf('<main'), res.text.indexOf('</main>'));
+      // Sections in order: hero, where devices come from, Customisable devices, How it works, Get started
+      const order = ['id="hero-h"', 'id="works-with"', 'id="devices"', 'id="how"', 'id="close-h"'].map((s) => main.indexOf(s));
+      assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), code + ' section order ' + order);
+      // Removed: the day carousel, the hero voice and message cards, the
+      // separate message section, the copyable package name and time stamps
+      assert.doesNotMatch(main, /class="(rail|day-controls|moment|hero-cards|say-card|msg-card|same|install)"|id="(day|message)"/, code);
+      assert.doesNotMatch(main, /node-red-contrib-alexa-smart-home/, code);
+      assert.doesNotMatch(main, /\b\d{2}:\d{2}\b/, code + ': no time stamps');
+      // One worked example: the spoken phrase and the message the node sends
+      assert.equal(main.split('id="msgjson"').length - 1, 1, code);
+      assert.match(main, /<figure class="example"[\s\S]*<q>[^<]+<\/q>/, code);
+      // Customisable devices: example devices with their capabilities, and the type list
+      assert.equal(main.split('<li class="type-row">').length - 1, 4, code);
+      assert.equal(main.split('<span class="chip">').length - 1, 9, code + ': capability chips');
+      assert.doesNotMatch(main, /\{\{|>landing\.[a-z]|>deviceForm\.[a-z]/, code);
+    }
+    const en = (await html(request(app), '/', 'en')).text;
+    assert.match(en, /<h1 id="hero-h">Link your smart home to Alexa and Google Home<\/h1>/);
+    assert.match(en, /<p class="lead"><span class="text-nowrap">Node-RED<\/span> is the bridge\./);
+    assert.ok(en.includes('Alexa, set Bedroom Light to 80%'));
+    assert.ok(en.includes('“Hey Google, set Bedroom Light to 80%” sends the same message.'));
+    assert.match(en, /<h2 id="dev-h">Customisable devices<\/h2>/);
+    assert.match(en, /<h2 id="close-h">Get started<\/h2>/);
+    // Signed in, the buttons lead to My Devices instead of registering
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const mine = (await html(agent, '/')).text;
+    assert.doesNotMatch(mine.slice(mine.indexOf('<main')), /href="\/new-user"/);
+    assert.match(mine, /class="btn-pill btn-ink" href="\/devices"/);
+    const de = (await html(request(app), '/', 'de')).text;
+    assert.ok(de.includes('Schlafzimmerlicht') && de.includes('Haustür'));
+  });
+
+  await t.test('every landing message is used by a view, and no view names a missing one', () => {
+    const en = i18n.readMessages('en');
+    const views = [];
+    const walk = (dir) => {
+      for (const f of fs.readdirSync(dir)) {
+        const p = path.join(dir, f);
+        if (fs.statSync(p).isDirectory()) walk(p);
+        else if (/\.(ejs|js)$/.test(f)) views.push(fs.readFileSync(p, 'utf8'));
+      }
+    };
+    walk(path.join(SRC, 'interfaces'));
+    const text = views.join('\n');
+    const leaves = (o, p) => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? leaves(v, p + k + '.') : [p + k]));
+    const unused = leaves(en.landing, 'landing.').filter((key) => {
+      if (text.includes("'" + key + "'")) return false;
+      // Keys built in a view, such as 'landing.types.' + type
+      const parts = key.split('.');
+      for (let i = parts.length - 1; i > 0; i--) if (text.includes("'" + parts.slice(0, i).join('.') + ".' +")) return false;
+      return true;
+    });
+    assert.deepEqual(unused, []);
+  });
+
+  await t.test('photo credits: every photo is served from static, listed in image-credits.json and on /credits', async () => {
+    const credits = JSON.parse(fs.readFileSync(path.join(SRC, 'content', 'image-credits.json'), 'utf8'));
+    const list = Array.isArray(credits) ? credits : credits.images || Object.values(credits);
+    assert.equal(list.length, 9);
+    const page = await html(request(app), '/credits');
+    assert.equal(page.status, 200);
+    const photos = fs.readdirSync(path.join(STATIC, 'images', 'photos'));
+    const en = i18n.readMessages('en');
+    const label = (c) => en.landing.photos[c.key.replace(/-([a-z])/g, (m, ch) => ch.toUpperCase())];
+    for (const c of list) {
+      assert.ok(c.photographer && c.page && c.licence, c.key + ' credit fields');
+      assert.ok(photos.some((f) => f.startsWith(c.key + '-')), c.key + ' file');
+      // The credits page lists the photos the site shows; the ones kept for
+      // later stay credited in the file but are left off the page
+      if (c.shown === false) assert.ok(!page.text.includes(label(c)), c.key + ' not on /credits');
+      else assert.ok(page.text.includes(c.photographer) && page.text.includes(label(c)), c.key + ' on /credits');
+    }
+    assert.deepEqual(list.filter((c) => c.shown === false).map((c) => c.key), ['evening', 'heating', 'door']);
+    // Every photo file belongs to a credited photo
+    for (const f of photos) assert.ok(list.some((c) => f.startsWith(c.key + '-')), f + ' is credited');
+    for (const url of ['/', '/help']) {
+      const page = await html(request(app), url);
+      // Every address in src and srcset (each candidate), served from static
+      for (const m of page.text.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
+        for (const candidate of m[1].split(',')) {
+          const file = candidate.trim().split(' ')[0];
+          if (!file.startsWith('/static/images/photos/')) continue;
+          assert.ok(fs.existsSync(path.join(SRC, 'interfaces', file)), url + ' ' + file);
+        }
+      }
+      // Each photo: an 800 px width, a size for its aspect ratio, and lazy
+      // loading unless it is the page's main picture
+      const imgs = [...page.text.matchAll(/<picture>[\s\S]*?<img ([^>]+)>/g)].map((m) => m[1]);
+      assert.ok(imgs.length > 0, url + ' photos');
+      for (const img of imgs) {
+        assert.match(img, /-800\.jpg 800w/, url + ' 800 px fallback');
+        assert.match(img, / width="\d+" height="\d+"/, url + ' width and height');
+        assert.match(img, /fetchpriority="high"|loading="lazy"/, url + ' loading');
+      }
+      assert.equal(imgs.filter((i) => i.includes('fetchpriority="high"')).length, 1, url + ' one main picture');
+    }
+  });
+
+  await t.test('fonts and icons are self-hosted', async () => {
+    const css = fs.readFileSync(path.join(STATIC, 'css', 'site.css'), 'utf8');
+    for (const m of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      assert.doesNotMatch(m[1], /^https?:|^\/\//, 'no remote asset in site.css: ' + m[1]);
+    }
+    for (const family of ['Funnel Display', 'Funnel Sans', 'Red Hat Mono']) assert.ok(css.includes(family), family);
+    assert.equal((await request(app).get('/static/icons.svg')).status, 200);
+    const sprite = { text: fs.readFileSync(path.join(STATIC, 'icons.svg'), 'utf8') };
+    const page = await html(request(app), '/help');
+    for (const m of page.text.matchAll(/<use href="\/static\/icons\.svg#([\w-]+)"/g)) {
+      assert.ok(sprite.text.includes('id="' + m[1] + '"'), 'icon ' + m[1]);
+    }
+  });
+
+  await t.test('the Home Assistant and Zigbee2MQTT guides exist in every help language', async () => {
+    const langs = Object.keys(store.byLang);
+    assert.equal(langs.length, 16);
+    for (const lang of langs) {
+      for (const key of ['guides/home-assistant', 'guides/zigbee2mqtt']) {
+        assert.ok(store.byLang[lang][key], lang + ' ' + key);
+      }
+    }
+    const res = await html(request(app), '/help/guides/home-assistant', 'ja');
+    assert.equal(res.status, 200);
+    assert.match(res.text, /<article[^>]* lang="ja"|<html[^>]* lang="ja"/);
+    assert.doesNotMatch(res.text, /class="help-notice"/);
+    const tasmota = store.byLang.en['guides/mqtt-tasmota'].html;
+    assert.match(tasmota, /href="\/help\/guides\/home-assistant/);
+    assert.match(tasmota, /href="\/help\/guides\/zigbee2mqtt/);
+  });
+
+  await t.test('the lights recipe only asks Alexa to dim, and steps do not repeat "Check it worked"', async () => {
+    const text = fs.readFileSync(path.join(help.CONTENT_DIR, 'en', 'recipes', 'lights.md'), 'utf8');
+    assert.doesNotMatch(text, /Hey Google, dim/);
+    for (const a of Object.values(store.byLang.en)) {
+      assert.doesNotMatch(a.html, /Check it worked<\/h2>\s*(?:<[^>]+>\s*)*Check it worked/, a.url);
+    }
+  });
+
+  await t.test('signed in, an article shows the MQTT topic of the person\'s device', async () => {
+    const signedOut = await html(request(app), '/help/guides/zigbee2mqtt');
+    assert.match(signedOut.text, /data-you="topic"[^>]*>lounge-lamp</);
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Café Lamp', capabilities: ['PowerController', 'BrightnessController'] });
+    const agent = await fixtures.login(app, user);
+    const page = await html(agent, '/help/guides/zigbee2mqtt');
+    assert.match(page.text, /data-you="topic"[^>]*>cafe-lamp</);
+    const flow = await agent.get('/help/flows/zigbee2mqtt.json');
+    assert.match(flow.text, /zigbee2mqtt\/cafe-lamp\/set/);
+    assert.doesNotMatch(flow.text, /lounge-lamp/);
+  });
+
+  await t.test('no article shows a raw [[...]] or {{...}} placeholder, in any language, signed out or in', async () => {
+    // Placeholders, not code such as a function returning [[...]]
+    const RAW = /\[\[\s*[a-z]+(\|[^\]]*)?\]\]|\[\[(device|username|topic)|\{\{\s*[\w.]+\s*\}\}/i;
+    const articleOf = (text) => {
+      const start = text.indexOf('<article');
+      return text.slice(start, text.indexOf('</article>', start)).replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    };
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Desk Lamp', capabilities: ['PowerController', 'BrightnessController', 'ColorController'] });
+    await fixtures.createDevice(user, { friendlyName: 'Study Blind', capabilities: ['RangeController'], displayCategories: ['INTERIOR_BLIND'] });
+    const agent = await fixtures.login(app, user);
+    const problems = [];
+    for (const [lang, articles] of Object.entries(store.byLang)) {
+      for (const a of Object.values(articles)) {
+        if (RAW.test(a.html)) problems.push(lang + ' ' + a.url + ' (stored)');
+        for (const who of [request(app), agent]) {
+          const res = await html(who, a.url, lang);
+          assert.equal(res.status, 200, lang + ' ' + a.url);
+          const body = articleOf(res.text);
+          const m = RAW.test(body) && body.match(new RegExp('.{0,40}(' + RAW.source + ').{0,40}', 'i'));
+          if (m) problems.push(lang + ' ' + a.url + ': ' + m[0]);
+        }
+      }
+    }
+    assert.deepEqual([...new Set(problems)], []);
+  });
+
+  await t.test('articles name only a device that suits them, and otherwise keep their example name', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Bedroom Blinds', capabilities: ['RangeController'], displayCategories: ['INTERIOR_BLIND'] });
+    await fixtures.createDevice(user, { friendlyName: 'Hall Bulb', capabilities: ['PowerController', 'ColorTemperatureController'] });
+    const agent = await fixtures.login(app, user);
+    const page = async (url) => (await html(agent, url)).text;
+    // No light with brightness: the light articles keep their example lamp
+    for (const url of ['/help/guides/home-assistant', '/help/guides/zigbee2mqtt', '/help/recipes/lights']) {
+      const text = await page(url);
+      assert.doesNotMatch(text, /Bedroom Blinds|Hall Bulb/, url);
+      assert.match(text, /Lounge Lamp/, url);
+    }
+    // Colour words need a device with colour, not only shades of white
+    assert.doesNotMatch(await page('/help/recipes/colour-lights'), /Hall Bulb<\/span>/);
+    // The blinds recipe names the blind; the first flow names a device that turns on
+    assert.match(await page('/help/recipes/blinds-and-fans'), /Bedroom Blinds<\/span>/);
+    const first = await page('/help/start/first-flow');
+    assert.match(first, /Hall Bulb<\/span>/);
+    assert.doesNotMatch(first, /Bedroom Blinds<\/span>/);
+    // A matching device is used, in the text and in the flow
+    await fixtures.createDevice(user, { friendlyName: 'Reading Lamp', capabilities: ['PowerController', 'BrightnessController'] });
+    const ha = await page('/help/guides/home-assistant');
+    assert.match(ha, /Reading Lamp<\/span>/);
+    assert.doesNotMatch(ha, /Bedroom Blinds/);
+    const lights = await page('/help/recipes/lights');
+    assert.match(lights, /Reading Lamp<\/span>/);
+    assert.match(lights, /data-you="topic"[^>]*>reading-lamp</);
+  });
+
+  await t.test('the landing page offers the setup guide in plain words', async () => {
+    const res = await html(request(app), '/');
+    assert.match(res.text, />Read the setup guide</);
+    assert.doesNotMatch(res.text, /Read Get started/);
+  });
+  await t.test('a username or device name with $ patterns shows as written in the articles', async () => {
+    const user = await fixtures.createUser({ username: 'team$&ops$1$$', email: 'dollar-team@example.test' });
+    await fixtures.createDevice(user, { friendlyName: 'Lamp $& $1 $$', capabilities: ['PowerController', 'BrightnessController'] });
+    const agent = await fixtures.login(app, user);
+    const install = (await html(agent, '/help/start/install-nodes')).text;
+    assert.ok(install.includes('<strong class="help-you" translate="no">team$&amp;ops$1$$</strong>'), 'username kept');
+    assert.doesNotMatch(install, /teamamp;ops/);
+    // A name with "$" breaks the device rules, so the pages leave such a
+    // device out; the filling in keeps one as written all the same
+    const { parts } = require(path.join(SRC, 'routes', 'help'));
+    const lights = store.byLang.en['recipes/lights'];
+    const filled = parts(lights, { username: 'team$&ops$1$$' }, { friendlyName: 'Lamp $& $1 $$' }, {}).map((p) => p.html || '').join('');
+    assert.ok(filled.includes('<span class="help-you" translate="no">Lamp $&amp; $1 $$</span>'), 'device name kept');
+    assert.doesNotMatch(filled, /data-you="device"/);
+  });
+
+  await t.test('help search stays in the page\'s language; ?lang= moves to the language\'s address', async () => {
+    const ja = await request(app).get('/help/search-index.json?lang=ja');
+    assert.ok(ja.body.some((e) => e.l === 'ja'), 'the ja index');
+    const en = await request(app).get('/help/search-index.json?lang=en');
+    assert.equal(en.status, 200);
+    assert.ok(en.body.length && en.body.every((e) => e.l === 'en'), 'English entries with ?lang=en');
+    // The box searches the page's language, at that language's address
+    const article = (await html(request(app), '/help/start/first-device', 'ja')).text;
+    assert.match(article, /action="\/ja\/help\/search" method="get" data-help-search data-help-lang="ja"/);
+    assert.doesNotMatch(article, /type="hidden" name="lang"/);
+    const results = (await html(request(app), '/help/search?q=device', 'ja')).text;
+    assert.match(results, /<html[^>]*lang="ja"/);
+    assert.match(results, /class="help-result-title"/);
+    assert.match(results, /href="\/ja\/help\/[a-z]+\/[a-z0-9-]+/);
+    // The old ?lang= addresses move to the language's own address
+    const old = await request(app).get('/help/start/first-device?lang=ja');
+    assert.equal(old.status, 301);
+    assert.equal(old.headers.location, '/ja/help/start/first-device');
+    const english = await request(app).get('/ja/help/search?q=device&lang=en');
+    assert.equal(english.status, 301);
+    assert.equal(english.headers.location, '/help/search?q=device');
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    assert.match(js, /search-index\.json' \+ \(pageLang \? '\?lang='/);
+  });
+
+  await t.test('as-you-type results start with no active option each time they are rebuilt', () => {
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    const show = js.slice(js.indexOf('function show('), js.indexOf("box.innerHTML = ''"));
+    assert.match(show, /active = -1;/);
+    assert.match(show, /removeAttribute\('aria-activedescendant'\)/);
+    assert.match(js, /e\.key === 'Enter' && active >= 0 && options\[active\]/);
+  });
+
+  await t.test('each device choice for a flow carries the picture description for that device', async () => {
+    const { describe } = require(path.join(SRC, 'services', 'flow-picture'));
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Porch Light', capabilities: ['PowerController', 'BrightnessController'] });
+    await fixtures.createDevice(user, { friendlyName: 'Attic Lamp', capabilities: ['PowerController', 'BrightnessController'] });
+    const agent = await fixtures.login(app, user);
+    const text = (await html(agent, '/help/recipes/lights')).text;
+    const options = [...text.matchAll(/<option value="[^"]*"[^>]*data-fp-desc="([^"]*)"[^>]*>([^<]*)<\/option>/g)];
+    const names = options.map((m) => m[2]);
+    assert.ok(names.includes('Porch Light') && names.includes('Attic Lamp'), names.join(', '));
+    for (const [, desc, name] of options) {
+      assert.ok(desc.includes(name), name + ' in its description');
+      for (const other of names.filter((n) => n !== name)) assert.ok(!desc.includes(other), other + ' not in ' + name);
+    }
+    // The served picture describes the selected device the same way
+    const served = text.match(/<desc id="fp-desc-[^"]*">([^<]*)<\/desc>/)[1];
+    assert.equal(served, options.find((m) => /selected/.test(m[0]))[1]);
+    assert.equal(typeof describe, 'function');
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'help.js'), 'utf8');
+    assert.match(js, /data-fp-desc/);
+  });
+
+  await t.test('flow files are only the flows themselves', async () => {
+    for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      assert.equal(help.flow(name), undefined, name);
+      const res = await request(app).get('/help/flows/' + name + '.json');
+      assert.equal(res.status, 404, name);
+    }
+    assert.equal((await request(app).get('/help/flows/lights.json')).status, 200);
+  });
+  await t.test('one picture of where devices come from, on the landing page, the help home and How it works', async () => {
+    for (const url of ['/', '/help', '/help/start/how-it-works']) {
+      const res = await html(request(app), url);
+      const fig = res.text.slice(res.text.indexOf('<figure class="wf">'), res.text.indexOf('</figure>', res.text.indexOf('<figure class="wf">')));
+      assert.ok(fig.length > 0, url + ': the picture');
+      assert.equal((fig.match(/class="wf-node /g) || []).length, 8, url + ': eight nodes');
+      assert.equal((fig.match(/<a class="wf-node /g) || []).length, 3, url + ': each source links to its guide');
+      assert.match(fig, /<figcaption class="visually-hidden">/, url + ': a text description');
+      assert.equal((fig.match(/<svg class="wf-wire [^"]*" [^>]*aria-hidden="true"/g) || []).length, 10, url + ': wires, hidden from screen readers');
+    }
+  });
+
+  await t.test('My Devices: view and sort controls, and the data the page sorts by', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Desk Lamp', attributes: { roomHint: 'Office' } });
+    await fixtures.createDevice(user, { friendlyName: 'Kettle', displayCategories: ['SMARTPLUG'], attributes: { roomHint: 'Kitchen' }, capabilities: ['PowerController', 'BrightnessController', 'ColorController', 'ColorTemperatureController'] });
+    const agent = await fixtures.login(app, user);
+    const page = (await html(agent, '/devices')).text;
+    // A segmented Cards / List control of icons with names, Cards pressed
+    // until the browser says otherwise
+    assert.match(page, /<div class="seg seg-icons" role="group" aria-label="View" data-device-views>/);
+    assert.match(page, /<button type="button" data-view="cards" aria-pressed="true" title="Cards">.*?<span class="vh">Cards<\/span><\/button>/);
+    assert.match(page, /<button type="button" data-view="list" aria-pressed="false" title="List">.*?<span class="vh">List<\/span><\/button>/);
+    // Type: one labelled select with a count for each type there is
+    assert.match(page, /<label class="sort-pill type-pill" for="dev-type"><span>Type<\/span>/);
+    const select = (id) => [...page.split('<select id="' + id + '"')[1].split('</select>')[0].matchAll(/<option value="([a-z]+)">([^<]*)<\/option>/g)].map((m) => m[1] + ':' + m[2]);
+    assert.deepEqual(select('dev-type'), ['all:All (2)', 'lights:Lights (1)', 'plugs:Plugs and switches (1)']);
+    // Sort: a labelled select, Room first
+    assert.match(page, /<label class="sort-pill" for="dev-sort">/);
+    assert.deepEqual(select('dev-sort').map((o) => o.split(':')[0]), ['room', 'name', 'type', 'newest']);
+    // While filtered: how many are shown, and one way to clear the filters
+    assert.match(page, /<p class="dev-count" data-device-count data-of="\{\{shown\}\} of 2 devices" hidden><span data-device-count-text><\/span> <button type="button" class="link-btn" data-device-clear>Clear filters<\/button><\/p>/);
+    assert.doesNotMatch(page, /data-f=|class="filters"/);
+    // One menu a device (Edit, Delete); no pair of buttons on each row
+    assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
+    assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
+    // The rooms note and the donation line are gone from this page
+    assert.doesNotMatch(page, /paypal|Rooms come from/i);
+    // Each device carries its name, room, type and when it was added
+    const rows = [...page.matchAll(/<li data-k="[a-z]+" data-name="[^"]*" data-sort-name="([^"]*)" data-room="([^"]*)" data-type="([^"]*)" data-created="(\d+)">/g)];
+    assert.equal(rows.length, 2);
+    const kettle = rows.find((r) => r[1] === 'Kettle');
+    assert.deepEqual(kettle.slice(2, 4), ['Kitchen', 'Smart plug / socket']);
+    assert.ok(Math.abs(Number(kettle[4]) - Date.now() / 1000) < 600, 'created time from the ObjectId');
+    // The one list used by the other orders, and the list's column names
+    assert.match(page, /<section class="room room-flat" aria-labelledby="room-all" hidden data-device-flat>/);
+    assert.match(page, /class="dev-list-head" aria-hidden="true"/);
+    // Past two capabilities, the list shows a count; every name stays in the page
+    assert.match(page, /<span class="chip cap-more" aria-hidden="true">\+2<\/span>/);
+    // The stored view is applied by the header's theme script, before the page is drawn
+    assert.match(page, /localStorage\.getItem\('site-devices-view'\) === 'list'\) root\.setAttribute\('data-devices-view', 'list'\)/);
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'site.js'), 'utf8');
+    assert.match(js, /'site-devices-sort'/);
+    assert.match(js, /client\.sortedBy/);
+    // The type is kept in the address
+    assert.match(js, /params\.set\('type', kind\)/);
+    assert.equal((await html(agent, '/devices?type=lights')).status, 200);
+    // Every language names the controls
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(agent, '/devices', code);
+      assert.equal(res.status, 200, code);
+    }
+  });
+
+  await t.test('support: a footer link to About, a note on My Account', async () => {
+    const about = (await html(request(app), '/about')).text;
+    assert.match(about, /<h2 id="support">Support the service<\/h2>/);
+    assert.match(about, /<li><a href="\/about#support">Support the service<\/a><\/li>/);
+    const de = (await html(request(app), '/help', 'de')).text;
+    assert.match(de, /<li><a href="\/de\/about#support">[^<]+<\/a><\/li>/);
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const account = (await html(agent, '/my-account')).text;
+    assert.match(account, /<section class="account-card account-support" aria-labelledby="acc-support-h">/);
+    assert.match(account, /href="https:\/\/www\.paypal\.com\/cgi-bin\/webscr\?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"/);
+    assert.match(account, /href="https:\/\/github\.com\/sponsors\/coldfire84"/);
+  });
+
+  await t.test('the privacy notice: who runs the service, the contact address, no generator text', async () => {
+    const page = (await html(request(app), '/privacy')).text;
+    assert.match(page, /Chris Bradford is the controller/);
+    assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
+    assert.match(page, /Effective date: 27 December 2026/);
+    assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
+    for (const h of ['Who we are', 'What we hold and why', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
+      assert.match(page, new RegExp('<h2 id="section-\\d+">' + h + '</h2>'), h);
+    }
+    // Tables name their columns for narrow screens, where rows stack
+    assert.match(page, /<td data-label="Lawful basis">Contract: providing the service you signed up for<\/td>/);
+    // Every language has the notice, with the English version linked
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(request(app), '/privacy', code);
+      assert.equal(res.status, 200, code);
+      assert.match(res.text, /mailto:privacy@cb-net\.co\.uk/, code);
+    }
+  });
+
+  await t.test('the site icon: new file names, every one served', async () => {
+    const res = await html(request(app), '/about');
+    const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(hrefs, ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    for (const href of hrefs) assert.equal((await request(app).get(href)).status, 200, href);
+    const manifest = JSON.parse((await request(app).get('/manifest-v2.webmanifest')).text);
+    for (const i of manifest.icons) assert.equal((await request(app).get(i.src)).status, 200, i.src);
+    assert.equal((await request(app).get('/favicon.ico')).status, 200);
+  });
+};

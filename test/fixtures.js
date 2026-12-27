@@ -105,6 +105,12 @@ module.exports = function fixtures(SRC) {
    * A view fragment's markup in English, as a page shows it (rendered with
    * the English messages); the template itself in revisions without them.
    */
+  // The icon helper the app gives every view, on revisions that have it
+  function iconHelper() {
+    const file = path.join(SRC, 'services', 'icons.js');
+    return require('fs').existsSync(file) ? { icon: require(file).icon } : {};
+  }
+
   function view(name, locals = {}) {
     const fs = require('fs');
     const file = path.join(SRC, 'interfaces', 'views', name + '.ejs');
@@ -116,7 +122,7 @@ module.exports = function fixtures(SRC) {
     const text = i18n.translator('en');
     return ejs.render(
       source,
-      Object.assign({ t: text.t, tHtml: text.tHtml, locale: 'en' }, locals),
+      Object.assign({ t: text.t, tHtml: text.tHtml, locale: 'en', href: (url) => url }, iconHelper(), locals),
       { filename: file }
     );
   }

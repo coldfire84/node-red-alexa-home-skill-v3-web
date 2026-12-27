@@ -1,0 +1,37 @@
+---
+title: "Capteurs : température, mouvement et contact"
+summary: Envoyez les mesures des capteurs à Alexa, pour les demander ou pour lancer des routines Alexa.
+order: 6
+source: 1
+related: state/report-state, reference/state-messages
+---
+
+**Types d'appareils :** Capteur de température, Détecteur de mouvement, Capteur de contact, chacun avec l'interface du même nom. Activez **Signaler l'état** pour chacun. Google ne reçoit pas ces capteurs.
+
+Les capteurs ne reçoivent pas de commandes : votre flux envoie leurs mesures à un nœud d'état.
+
+## Ce que vous pouvez dire {#say}
+
+```say
+« Alexa, quelle est la température du salon ? »
+« Alexa, est-ce que Porte arrière est ouverte ? »
+```
+
+Un détecteur de mouvement ou un capteur de contact peut aussi lancer une routine Alexa : dans l'application Alexa, créez une routine et choisissez le capteur sous **Smart Home** quand vous définissez ce qui la déclenche.
+
+## Le flux {#flow}
+
+Trois rangées, une par capteur. Chacune écoute un topic Tasmota et envoie la mesure au nœud d'état de ce capteur. Choisissez un appareil différent dans chaque nœud d'état.
+
+```flow sensors
+```
+
+## Ce qu'il faut envoyer {#state}
+
+| Capteur | État à envoyer |
+|---|---|
+| Température | `{ "temperature": 21.5 }` dans l'unité de l'appareil |
+| Mouvement | `{ "motion": "DETECTED" }` ou `"NOT_DETECTED"` |
+| Contact | `{ "contact": "DETECTED" }` (ouvert) ou `"NOT_DETECTED"` (fermé) |
+
+Pour la plupart des automatisations, Node-RED lui-même est plus rapide et plus fiable qu'une routine Alexa : utilisez Alexa quand vous voulez qu'elle parle ou qu'elle pilote des appareils que seule Alexa connaît.

@@ -9,10 +9,10 @@ const Devices = require('../models/devices');
 const Topics = require('../models/topics');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
-// const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 const crypto = require('crypto');
 const adminStats = require('../services/admin-stats');
 const charts = require('../services/svg-charts');
+const adminHealth = require('../services/admin-health');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
@@ -53,6 +53,16 @@ router.use(bodyParser.json());
 ///////////////////////////////////////////////////////////////////////////
 // Services
 ///////////////////////////////////////////////////////////////////////////
+// A client secret never goes to the browser: the page and the save replies
+// carry whether one is set and its last four characters, none of it when
+// the secret is short
+function secretEnding(secret) {
+  return secret && String(secret).length >= 12 ? String(secret).slice(-4) : '';
+}
+function serviceReply(service) {
+  const { oauth_secret: secret, ...rest } = service.toObject();
+  return { ...rest, secret_set: Boolean(secret), secret_end: secretEnding(secret) };
+}
 router.get(
   '/services',
   defaultLimiter,
@@ -65,6 +75,7 @@ router.get(
         res.render('pages/services', {
           user: req.user,
           services: apps,
+          secretEnding,
           brand: process.env.BRAND,
           title: 'OAuth Services | ' + process.env.BRAND,
         });
@@ -161,6 +172,7 @@ router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
       user: req.user,
       stats,
       charts,
+      health: adminHealth,
       brand: process.env.BRAND,
       title: 'Statistics | ' + process.env.BRAND,
     });
@@ -414,7 +426,7 @@ router.put(
       if (req.user.superuser == true) {
         let application = oauthModels.Application(req.body);
         await application.save();
-        res.status(201).send(application);
+        res.status(201).send(serviceReply(application));
       } else {
         //res.status(401).send();
         res.redirect(403, '/');
@@ -443,10 +455,17 @@ router.post(
           _id: req.params.id,
         });
         data.title = service.title;
-        data.oauth_secret = service.oauth_secret;
+        // The page never holds the stored secret: an empty or missing
+        // secret keeps it, and only a new value replaces it
+        if (
+          typeof service.oauth_secret === 'string' &&
+          service.oauth_secret.trim() !== ''
+        ) {
+          data.oauth_secret = service.oauth_secret;
+        }
         data.domains = service.domains;
-        data.save();
-        res.status(201).send(data);
+        await data.save();
+        res.status(201).send(serviceReply(data));
       } else {
         res.redirect(403, '/');
       }

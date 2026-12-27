@@ -17,7 +17,7 @@ module.exports = async (t, { SRC }) => {
       const base = code.split('-')[0];
       assert.ok(files.has(code) || files.has(base), code);
     }
-    assert.deepEqual(codes().sort(), ['da', 'de', 'es', 'es-MX', 'fi', 'fr', 'it', 'ja', 'lt', 'lv', 'nb', 'pl', 'pt', 'pt-PT', 'sv']);
+    assert.deepEqual(codes().sort(), ['da', 'de', 'en-US', 'es', 'es-MX', 'fi', 'fr', 'it', 'ja', 'lt', 'lv', 'nb', 'pl', 'pt', 'pt-PT', 'sv']);
   });
 
   for (const code of codes()) {
@@ -29,9 +29,16 @@ module.exports = async (t, { SRC }) => {
   await t.test('each language renders its own messages, falling back by region', () => {
     const en = i18n.translator('en').t('errors.notFound.text');
     for (const { code } of i18n.LANGUAGES) {
-      if (code === 'en') continue;
+      if (code.split('-')[0] === 'en') continue;
       assert.notEqual(i18n.translator(code).t('errors.notFound.text'), en, code);
     }
     assert.equal(i18n.translator('es-MX').t('login.heading'), i18n.translator('es-ES').t('login.heading'), 'es-MX takes what it does not change from Spanish');
+    // US English: UK English with US spelling and words, nothing else
+    assert.equal(i18n.translator('en-US').t('errors.notFound.text'), en);
+    assert.equal(i18n.translator('en').t('landing.types.heading'), 'Customisable devices');
+    assert.equal(i18n.translator('en-US').t('landing.types.heading'), 'Customizable devices');
+    assert.equal(i18n.translator('en-US').t('deviceForm.types.SMARTPLUG'), 'Smart plug / outlet');
+    assert.equal(i18n.translator('en').formatDate(Date.UTC(2026, 11, 22)), '22 December 2026');
+    assert.equal(i18n.translator('en-US').formatDate(Date.UTC(2026, 11, 22)), 'December 22, 2026');
   });
 };

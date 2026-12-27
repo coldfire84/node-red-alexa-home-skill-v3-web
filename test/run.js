@@ -28,16 +28,26 @@ const SUITES = (process.env.SUITES || 'characterisation,guards,hardening,feature
 const RESULTS_FILE = process.env.RESULTS_FILE;
 const results = [];
 
-// Wrap a test context so each subtest's outcome is also recorded
+// Wrap a test context so each subtest's outcome is also recorded.
+// t.test(name, { todo: 'why' }, fn) marks a known gap: it runs and reports,
+// but does not fail the run; when it passes, the runner says so, so the todo
+// can be removed. CONFORMANCE_STRICT=1 runs todo tests as ordinary tests.
+const STRICT = process.env.CONFORMANCE_STRICT === '1';
 function recording(t, prefix) {
   return {
-    test: async (name, fn) => {
+    test: async (name, options, fn) => {
+      if (typeof options === 'function') {
+        fn = options;
+        options = {};
+      }
+      const todo = !STRICT && options && options.todo;
       let ok = false; // cancelled or failed tests stay false
-      await t.test(name, async (st) => {
+      await t.test(name, todo ? { todo } : {}, async (st) => {
         await fn(st);
         ok = true;
       });
-      results.push({ name: prefix + ' / ' + name, ok });
+      if (todo && ok) console.log('# now passes, remove its todo: ' + name);
+      results.push({ name: prefix + ' / ' + name, ok: todo ? true : ok, todo: Boolean(todo) });
     },
   };
 }
@@ -169,7 +179,9 @@ test('web app (' + SRC + ')', async (t) => {
       const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.js')).sort();
       await t.test(suite, async (st) => {
         for (const file of files) {
-          await st.test(file, async (ft) => {
+          // A test file that hangs fails after two minutes instead of
+          // stalling the whole run
+          await st.test(file, { timeout: 120000 }, async (ft) => {
             try {
               await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
             } catch (e) {

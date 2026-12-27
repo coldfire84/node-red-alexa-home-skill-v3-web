@@ -1,0 +1,87 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Articles by "section/slug", in the page's language
+  var bySlug = {};
+  helpSections.forEach(function (s) { s.articles.forEach(function (a) { bySlug[s.id + '/' + a.slug] = a; }); });
+  var badge = function (a) { return a.fallback ? ' <span class="help-en" lang="en" title="' + t('help.englishBadgeLabel') + '">EN</span><span class="visually-hidden"> (' + t('help.englishBadgeLabel') + ')</span>' : ''; };
+  var often = [['troubleshoot/not-responding', 'notResponding'], ['start/connect-alexa', 'linkAlexa'], ['state/report-state', 'reportState'], ['recipes/thermostats', 'thermostat']];
+  var start = helpSections.find(function (s) { return s.id === 'start'; });
+  var s = locals.setup;
+  var done = function (slug) {
+    if (!s) return false;
+    if (slug === 'account') return s.verified;
+    if (slug === 'first-device') return s.devices > 0;
+    if (slug === 'install-nodes') return s.nodeRed;
+    if (slug === 'first-flow') return s.flow;
+    if (slug === 'connect-alexa') return s.alexa;
+    if (slug === 'connect-google') return s.google;
+    return false;
+  };
+  // The topics, laid out as on the design: some with a photo
+  var topics = [
+    { id: 'troubleshoot', size: 't-8 side', photo: 'blinds', sizes: '(max-width:900px) calc(100vw - 40px), 400px' },
+    { id: 'devices', size: 't-4', photo: 'hall', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 30vw, 410px' },
+    { id: 'recipes', size: 't-6', photo: 'kitchen', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 46vw, 620px' },
+    { id: 'state', size: 't-6', photo: 'radiator', sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 46vw, 620px' },
+    { id: 'reference', size: 't-4' },
+    { id: 'account', size: 't-4' },
+    { id: 'guides', size: 't-4' }
+  ];
+%>
+<main id="main" class="wrap help">
+  <div class="help-head">
+    <section class="help-intro" aria-labelledby="help-h1">
+      <h1 id="help-h1"><%= t('help.home.heading') %></h1>
+      <p><%= t('help.intro') %></p>
+      <%- include('../fragments/help-search-box', { searchId: 'help-q-home', large: true }) %>
+      <div class="popular"><span><%= t('help.home.often') %></span><% often.forEach(function (o) { var a = bySlug[o[0]]; if (!a) return; %><a href="<%= href(a.url) %>"><%= t('help.home.oftenLinks.' + o[1]) %></a><% }) %></div>
+    </section>
+    <div class="help-photo"><%- photo('bedside-lamp', { sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1360px) 40vw, 540px', eager: true }) %></div>
+  </div>
+
+  <% if (s) { %>
+  <section class="setup" aria-labelledby="setup-h">
+    <h2 id="setup-h"><%= t('help.setup.heading') %></h2>
+    <% if (s.verified) { %><span class="chip chip-ok"><%- icon('check', 'ic-sm') %><%= t('help.setup.verified') %></span><% } else { %><a class="chip chip-review" href="<%= href('/verify-resend') %>"><%- icon('warning-circle', 'ic-sm') %><%= t('help.setup.notVerified') %></a><% } %>
+    <% if (s.devices) { %><a class="chip" href="<%= href('/devices') %>"><%- icon('squares-four', 'ic-sm') %><%= t('help.setup.devices', { count: s.devices }) %></a><% } else { %><a class="chip chip-line" href="<%= href('/help/start/first-device') %>"><%- icon('plus', 'ic-sm') %><%= t('help.setup.noDevices') %></a><% } %>
+    <% if (s.alexa) { %><span class="chip chip-ok"><%- icon('check', 'ic-sm') %><%= t('help.setup.alexa') %></span><% } else { %><a class="chip chip-line" href="<%= href('/help/start/connect-alexa') %>"><%- icon('plus', 'ic-sm') %><%= t('help.setup.connectAlexa') %></a><% } %>
+    <% if (s.google) { %><span class="chip chip-ok"><%- icon('check', 'ic-sm') %><%= t('help.setup.google') %></span><% } else { %><a class="chip chip-line" href="<%= href('/help/start/connect-google') %>"><%- icon('plus', 'ic-sm') %><%= t('help.setup.connectGoogle') %></a><% } %>
+    <% if (s.review) { %><a class="chip chip-review" href="<%= href('/help/devices/needs-review') %>"><%- icon('warning-circle', 'ic-sm') %><%= t('help.setup.review', { count: s.review }) %></a><% } %>
+  </section>
+  <% } %>
+
+  <% if (start) { %>
+  <section class="path" aria-labelledby="path-h">
+    <div class="path-head"><h2 id="path-h"><%= t('help.sections.start.title') %></h2><p><%= t('help.home.pathText', { number: languageCount }) %></p></div>
+    <ol>
+      <% start.articles.forEach(function (a) { var ok = done(a.slug); %>
+      <li class="<%= ok ? 'done' : '' %>"><a href="<%= href(a.url) %>"><span class="n"><% if (ok) { %><%- icon('check', 'ic-sm') %><% } else if (a.step) { %><%= a.step %><% } else { %><%- icon('book-open', 'ic-sm') %><% } %></span><span class="t"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %></span><% if (ok) { %><span class="s"><%= t('help.path.done') %></span><% } %></a></li>
+      <% }) %>
+    </ol>
+  </section>
+  <% } %>
+
+  <div class="topics">
+    <% topics.forEach(function (tp) { var sec = helpSections.find(function (x) { return x.id === tp.id; }); if (!sec || !sec.articles.length) return; %>
+    <section class="topic <%= tp.size %>" aria-labelledby="t-<%= tp.id %>">
+      <% if (tp.photo) { %><div class="topic-photo"><%- photo(tp.photo, { sizes: tp.sizes }) %></div><% } %>
+      <div class="topic-body">
+        <h2 id="t-<%= tp.id %>"><a href="<%= href('/help/' + sec.id) %>"><%= t('help.sections.' + sec.id + '.title') %></a></h2>
+        <p class="sum"><%= t('help.sections.' + sec.id + '.summary') %></p>
+        <ul>
+          <% sec.articles.forEach(function (a) { %><li><a href="<%= href(a.url) %>"><span<%- a.fallback ? ' lang="en"' : '' %>><%= a.title %></span><%- badge(a) %><%- icon('caret-right', 'ic-sm') %></a></li><% }) %>
+        </ul>
+      </div>
+    </section>
+    <% }) %>
+  </div>
+  <section class="help-works" aria-labelledby="works-h">
+    <div class="path-head"><h2 id="works-h"><%= t('landing.works.heading') %></h2><p><%= t('landing.works.text') %></p></div>
+    <%- include('../fragments/works-with') %>
+  </section>
+
+  <div class="help-foot"><% if (bySlug['troubleshoot/asking-for-help']) { %><p><%- tHtml('help.home.stuck', { url: bySlug['troubleshoot/asking-for-help'].url }) %></p><% } %></div>
+</main>
+<script src="/static/js/help-search.js"></script>
+<script src="/static/js/help.js"></script>
+<%- include('../fragments/footer'); -%>

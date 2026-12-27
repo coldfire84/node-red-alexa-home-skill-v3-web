@@ -1,0 +1,87 @@
+{
+  "name": "Colour lights: colour and shades of white",
+  "match": [
+    "ColorController",
+    "ColorTemperatureController"
+  ],
+  "topic": "lounge-bulb",
+  "nodes": [
+    {
+      "id": "c3b0000000000001",
+      "type": "alexa-smart-home-v3",
+      "conf": "",
+      "device": "",
+      "acknowledge": true,
+      "name": "Lounge Bulb",
+      "topic": "",
+      "x": 140,
+      "y": 100,
+      "wires": [
+        [
+          "c3b0000000000002",
+          "c3b0000000000004"
+        ]
+      ]
+    },
+    {
+      "id": "c3b0000000000002",
+      "type": "function",
+      "name": "Colour to Tasmota",
+      "func": "// Colour and white light for a Tasmota RGBW or RGBCCT bulb.\n// Change \"lounge-bulb\" to your bulb's Tasmota topic.\nconst device = 'lounge-bulb';\nconst topic = (command) => 'cmnd/' + device + '/' + command;\nswitch (msg.command) {\n  case 'TurnOn':\n  case 'TurnOff':\n    return { topic: topic('POWER'), payload: msg.payload };\n  case 'SetBrightness':\n    return { topic: topic('Dimmer'), payload: msg.payload };\n  case 'SetColor': {\n    // hue 0 to 360, saturation and brightness 0 to 1\n    const c = msg.payload;\n    const hsb = [Math.round(c.hue), Math.round(c.saturation * 100), Math.round(c.brightness * 100)];\n    return { topic: topic('HSBColor'), payload: hsb.join(',') };\n  }\n  case 'SetColorTemperature': {\n    // Kelvin to Tasmota's colour temperature (153 to 500 mireds)\n    const ct = Math.min(500, Math.max(153, Math.round(1000000 / msg.payload)));\n    return { topic: topic('CT'), payload: ct };\n  }\n}\nreturn null;",
+      "outputs": 1,
+      "timeout": 0,
+      "noerr": 0,
+      "initialize": "",
+      "finalize": "",
+      "libs": [],
+      "x": 380,
+      "y": 100,
+      "wires": [
+        [
+          "c3b0000000000003"
+        ]
+      ]
+    },
+    {
+      "id": "c3b0000000000003",
+      "type": "mqtt out",
+      "name": "Send to the bulb",
+      "topic": "",
+      "qos": "",
+      "retain": "",
+      "respTopic": "",
+      "contentType": "",
+      "userProps": "",
+      "correl": "",
+      "expiry": "",
+      "broker": "c3b0000000000009",
+      "x": 610,
+      "y": 100,
+      "wires": []
+    },
+    {
+      "id": "c3b0000000000004",
+      "type": "alexa-smart-home-v3-state",
+      "conf": "",
+      "device": "",
+      "name": "Lounge Bulb (state)",
+      "topic": "",
+      "x": 390,
+      "y": 170,
+      "wires": []
+    },
+    {
+      "id": "c3b0000000000009",
+      "type": "mqtt-broker",
+      "name": "Local MQTT broker",
+      "broker": "localhost",
+      "port": "1883",
+      "clientid": "",
+      "autoConnect": true,
+      "usetls": false,
+      "protocolVersion": "4",
+      "keepalive": "60",
+      "cleansession": true
+    }
+  ]
+}

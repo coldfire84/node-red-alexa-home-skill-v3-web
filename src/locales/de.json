@@ -5,31 +5,32 @@
     "privacy": "Datenschutzerklärung",
     "tos": "Nutzungsbedingungen",
     "login": "Anmelden",
-    "register": "Registrieren",
+    "register": "Konto erstellen",
     "verify": "Konto bestätigen",
-    "verifyResend": "Bestätigung erneut senden",
+    "verifyResend": "Bestätigungs-E-Mail erneut senden",
     "changePassword": "Passwort ändern",
-    "lostPassword": "Kontowiederherstellung",
+    "lostPassword": "Passwort zurücksetzen",
     "account": "Mein Konto",
     "devices": "Meine Geräte",
-    "linking": "Konto verknüpfen"
+    "linking": "Konto verknüpfen",
+    "credits": "Bildnachweise"
   },
   "nav": {
     "main": "Hauptmenü",
     "menu": "Menü",
     "home": "Startseite",
-    "documentation": "Dokumentation",
-    "inEnglish": "auf Englisch",
     "opensNewTab": "(öffnet in einem neuen Tab)",
     "about": "Über",
     "privacy": "Datenschutzerklärung",
     "login": "Anmelden",
-    "register": "Registrieren",
+    "register": "Konto erstellen",
     "account": "Konto",
     "signedInAs": "Angemeldet als <strong translate=\"no\">{{user}}</strong>",
     "myDevices": "Meine Geräte",
     "myAccount": "Mein Konto",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "help": "Hilfe",
+    "skip": "Zum Inhalt springen"
   },
   "theme": {
     "label": "Design",
@@ -39,123 +40,27 @@
   },
   "language": {
     "label": "Sprache",
-    "choose": "Sprache auswählen",
-    "apply": "Ändern"
+    "choose": "Sprache auswählen"
+  },
+  "languageNotice": {
+    "link": "Diese Seite auf Deutsch lesen",
+    "close": "Schließen"
   },
   "footer": {
     "legal": "Rechtliches",
     "privacy": "Datenschutzerklärung",
-    "terms": "Nutzungsbedingungen"
+    "terms": "Nutzungsbedingungen",
+    "source": "Quellcode auf GitHub",
+    "credits": "Bildnachweise",
+    "runBy": "{{brand}} wird von CB-Net betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Alexa ist eine Marke von Amazon, Google Home von Google und Node-RED der OpenJS Foundation. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben.",
+    "runByLinking": "{{brand}} wird von CB-Net betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben."
   },
   "common": {
     "close": "Schließen"
   },
   "home": {
-    "welcome": "Willkommen bei der Registrierungsstelle für {{brand}} – dieser Dienst funktioniert mit Amazon Alexa und mit Google Assistant/Google Home.",
-    "availability": "Dieser Webdienst ist in 12 Amazon-Alexa-Märkten sowie für Google Home/Google Assistant auf Englisch und Deutsch verfügbar (weitere Märkte folgen!) und ermöglicht es Ihnen, Ihre Node-RED-Flows schnell mit Sprachsteuerung auszustatten.",
-    "outOfBand": "Der Dienst unterstützt Statusaktualisierungen außerhalb des Sprachassistenten (durch physische Bedienung oder andere automatisierte Geräteinteraktionen) und bietet in den Apps der Sprachassistenten Echtzeiteinblick in den Gerätestatus.",
-    "support": "Sie können die laufende Entwicklung und die Hostingkosten dieses Dienstes über PayPal unterstützen: {{paypalButton}} oder alternativ über <a href=\"{{sponsors}}\">das Programm GitHub Sponsors.</a>",
-    "donate": "Mit PayPal spenden",
-    "screenshotAlt": "Zusammengesetzte Screenshots aus der Alexa-App und der Google Home App",
-    "capabilitiesHeading": "Funktionen",
-    "capabilitiesIntro": "{{brand}} unterstützt eine Reihe von Funktionen, die in der Tabelle unten aufgeführt sind. Einige Funktionen sind regional eingeschränkt. Weitere Informationen (zu Alexa) finden Sie unter <a href=\"{{url}}\">List of Capability Interfaces and Supported Locales.</a> Aktuelle regionale Einschränkungen dieses Dienstes:",
-    "lockLimit": "<strong>Lock Controller:</strong> nicht verfügbar für Nutzer in Italien und Mexiko",
-    "colAlexa": "Alexa-Schnittstelle",
-    "colGoogle": "Google-Trait",
-    "colControls": "Unterstützte Steuerung",
-    "colUsage": "Anwendungsbeispiel",
-    "colCommands": "Beispielbefehle",
-    "experimental": "Experimentell",
-    "experimentalNumber": "Experimentell (nur Zahlen)",
-    "experimentalNote": "Experimentell*",
-    "none": "Keine",
-    "openCloseBlinds": "OpenClose (nur für Jalousien/Markisen)",
-    "noCommands": "*Keine Befehle*",
-    "notApplicable": "k. A.",
-    "rows": {
-      "brightness": {
-        "controls": "0–100 %, heller, dunkler",
-        "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, erhöhe die Helligkeit des Wohnzimmerlichts“, „Alexa, verringere die Helligkeit des Wohnzimmerlichts“, „Alexa, dimme das Wohnzimmerlicht“, „Hey Google, stelle das Wohnzimmerlicht auf 50 %“"
-      },
-      "channel": {
-        "controls": "Kanalnummer, Sendername usw.",
-        "usage": "HTTP-Out-Node",
-        "commands": "„Alexa, stelle den Kanal des Wohnzimmerfernsehers auf (101 | Das Erste)“, „Hey Google, stelle den Kanal des Wohnzimmerfernsehers auf 101“"
-      },
-      "color": {
-        "controls": "Rot, Grün, Blau usw.",
-        "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle das Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“, „Hey Google, stelle das Wohnzimmerlicht auf (Grün | Rot | Gelb | usw.)“"
-      },
-      "colorTemperature": {
-        "controls": "Warm, Warmweiß, Glühlampenweiß, Sanftweiß, Weiß, Tageslicht, Tageslichtweiß, Kühl, Kaltweiß",
-        "usage": "Smarte Glühbirne/Leuchte mit MQTT",
-        "commands": "„Alexa, stelle das Wohnzimmerlicht auf Warmweiß“, „Hey Google, stelle das Wohnzimmerlicht auf Warmweiß“"
-      },
-      "contact": {
-        "commands": "„Alexa, ist das Küchenfenster offen?“ Sie können diese Schnittstelle auch als Auslöser verwenden."
-      },
-      "input": {
-        "controls": "HDMI1, HDMI2, HDMI3, HDMI4, phono, audio1, audio2 und „chromecast“",
-        "usage": "Yamaha MusicCast-Verstärker",
-        "commands": "„Alexa, wechsle am AV-Receiver den Eingang auf HDMI1“"
-      },
-      "lock": {
-        "controls": "Verriegeln/Entriegeln",
-        "usage": "Schloss mit MQTT-Anbindung",
-        "commands": "„Alexa, verriegle die Haustür“, „OK Google, entriegle die Haustür“"
-      },
-      "motion": {
-        "commands": "Sie können diese Schnittstelle mit Alexa als Auslöser verwenden"
-      },
-      "playback": {
-        "controls": "Wiedergabe, Pause, Stopp, Vorspulen, Zurückspulen, Weiter, Vorheriger Titel, Von vorn",
-        "usage": "Kodi RPC (einschließlich Steuerung des Plex-Add-ons)",
-        "commands": "„Alexa, (pausiere | spiele | stoppe) den Küchenfernseher“, „Hey Google, pausiere den Küchenfernseher“"
-      },
-      "percentage": {
-        "controls": "Um % erhöhen, um % verringern, auf bestimmten Prozentwert setzen",
-        "usage": "Jeder Ventilator mit MQTT",
-        "commands": "„Alexa, stelle den Ventilator im Schlafzimmer auf 50 %“"
-      },
-      "power": {
-        "controls": "Ein/Aus",
-        "usage": "Jeder smarte Schalter/jede smarte Steckdose mit MQTT, KODI RPC (mit HDMI CEC)",
-        "commands": "„Alexa, schalte das Küchenlicht (ein | aus)“, „Alexa, schalte den Küchenfernseher (ein | aus)“, „Hey Google, schalte das Küchenlicht (ein | aus)“"
-      },
-      "range": {
-        "controls": "0–100 (Jalousien), 0–10 (alles andere)",
-        "usage": "Jede smarte Jalousie mit MQTT.",
-        "commands": "„Alexa, fahre die Küchenjalousie (hoch | runter)“, „Alexa, stelle die Küchenjalousie auf 100“, „Hey Google, (schließe | öffne) die Küchenjalousie“"
-      },
-      "scene": {
-        "controls": "Ein/Aus",
-        "usage": "Jeder smarte Schalter mit MQTT",
-        "commands": "„Alexa, schalte „Filmabend“ ein“, „Hey Google, starte „Filmabend““"
-      },
-      "speaker": {
-        "controls": "Lautstärke auf # setzen, Lautstärke erhöhen/verringern, stummschalten, Stummschaltung aufheben",
-        "usage": "Verstärker, AVR, jedes Gerät, dessen Lautstärke auf einen bestimmten Wert gesetzt werden kann",
-        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke des AV-Receivers“, „Alexa, schalte den AV-Receiver stumm“, „Alexa, stelle die Lautstärke des AV-Receivers auf 50“, „Hey Google, stelle die Lautstärke des AV-Receivers auf 25 %“"
-      },
-      "stepSpeaker": {
-        "controls": "Lautstärke erhöhen/verringern, stummschalten, Stummschaltung aufheben",
-        "usage": "Gerät, dessen Lautstärke nicht auf einen bestimmten Wert gesetzt, sondern nur erhöht/verringert und stummgeschaltet werden kann",
-        "commands": "„Alexa, (erhöhe | verringere) die Lautstärke des AV-Receivers“, „Alexa, schalte den AV-Receiver stumm“"
-      },
-      "temperature": {
-        "commands": "„Alexa, wie warm ist es im Wohnzimmer?“"
-      },
-      "thermostat": {
-        "name": "Thermostatsteuerung (einzelner Sollwert)",
-        "controls": "Automatisch, Eco, Heizen, Kühlen, bestimmte Temperatur",
-        "usage": "Jeder Thermostat-Endpunkt in Node-RED",
-        "commands": "„Alexa, stelle das Thermostat auf 22 Grad“, „Hey Google, stelle das Thermostat auf 22 Grad“"
-      }
-    },
-    "footnote": "*Siehe die markt- bzw. regionsspezifischen Einschränkungen über der Tabelle.",
-    "disclaimer": "<b>Haftungsausschluss</b>: Ich bzw. die Ersteller dieses Dienstes und dieser Website sind nicht verantwortlich für Probleme, die sich aus der Nutzung dieses Dienstes ergeben, einschließlich Verlust oder Beschädigung von Geräten, Eigentum, Verletzung oder Tod. Sie nutzen diesen Dienst auf eigenes Risiko."
+    "support": "Spenden finanzieren das Hosting und die Entwicklung dieses Dienstes. Sie können über {{paypalButton}} oder <a href=\"{{sponsors}}\">GitHub Sponsors</a> spenden.",
+    "donate": "PayPal"
   },
   "interfaces": {
     "BrightnessController": "Helligkeitssteuerung",
@@ -178,113 +83,129 @@
   },
   "about": {
     "heading": "Über diesen Dienst",
-    "origins": "Wie dieser Dienst entstanden ist, können Sie <a href=\"{{url}}\">hier</a> nachlesen",
-    "helpHeading": "Brauchen Sie Hilfe?",
-    "help": "Es gibt eine <a href=\"/docs\">ausführliche Dokumentation</a>.",
-    "stuck": "Kommen Sie trotzdem nicht weiter? Lesen Sie die <a href=\"{{docs}}\">Dokumentation</a> oder stellen Sie Fragen, melden Sie Fehler und wünschen Sie sich Funktionen im <a href=\"{{issues}}\">GitHub-Repository dieses Projekts</a>.",
-    "slack": "Außerdem gibt es einen neuen <a href=\"{{url}}\">Slack-Kanal</a>, in dem Sie mitdiskutieren können!",
+    "origins": "Er ist aus Ben Hardills <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a> entstanden.",
+    "helpHeading": "Hilfe erhalten",
+    "help": "Beginnen Sie mit der <a href=\"/help\">Hilfe</a>: Schritt-für-Schritt-Anleitungen, fertige Flows und Antworten auf häufige Probleme.",
+    "stuck": "Fragen, Fehler und Wünsche können Sie im <a href=\"{{issues}}\">GitHub-Repository des Projekts</a> melden.",
     "disclaimerHeading": "Haftungsausschluss",
-    "disclaimer": "Ich bzw. die Ersteller und Mitwirkenden dieses Dienstes und/oder dieser Website sind nicht verantwortlich für Probleme, die sich aus der Nutzung dieses Dienstes ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Verletzung oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
-    "privacyHeading": "Datenschutzerklärung",
-    "privacyLink": "Hier finden Sie die <a href=\"/privacy\">Datenschutzerklärung</a> zu diesem Dienst.",
-    "privacySummary": "Im Wesentlichen werden begrenzte personenbezogene Daten gespeichert, nämlich Ihre E-Mail-Adresse, Ihr Benutzername, Ihr Wohnsitzland und die Angaben, die Sie zu den Geräten machen, die Sie steuern möchten. IP-Adressen werden außerdem in den Protokollen des Reverse-Proxys und in Google Analytics gespeichert, um bei der Behebung von Problemen mit dem Dienst zu helfen.",
-    "cookiesSummary": "Cookies werden verwendet, um Browsersitzungen aufrechtzuerhalten und die Leistung des Dienstes über die Google-Analytics-Plattformen zu verfolgen. Diese Daten ermöglichen künftige Verbesserungen/Weiterentwicklungen des Dienstes, um Leistungsprobleme zu beheben."
+    "disclaimer": "Die Ersteller und Mitwirkenden dieses Dienstes und dieser Website sind nicht verantwortlich für Probleme, die sich aus seiner Nutzung ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Verletzung oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
+    "privacyHeading": "Datenschutz",
+    "privacyLink": "Lesen Sie die vollständige <a href=\"/privacy\">Datenschutzerklärung</a>.",
+    "privacySummary": "Wir speichern Ihren Benutzernamen, Ihre E-Mail-Adresse, Ihr Land und die Geräte, die Sie hinzufügen, damit Alexa und Google Home sie über Ihr Node-RED steuern können. Serverprotokolle mit IP-Adressen werden bis zu 30 Tage aufbewahrt, um den Dienst sicher zu halten. Wir nutzen keine Analyse- oder Werbedienste und verkaufen Ihre Daten nicht.",
+    "cookiesSummary": "Cookies halten Sie angemeldet und merken sich die gewählte Sprache. Cloudflare kann ein eigenes Sicherheits-Cookie hinzufügen.",
+    "intro": "{{brand}} verbindet Amazon Alexa und Google Home mit Ihren Node-RED-Flows.",
+    "creditsHeading": "Bildnachweise",
+    "creditsIntro": "Die Fotos auf der Startseite stammen von Unsplash und werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet.",
+    "creditsItem": "Foto von <a href=\"{{profile}}\">{{name}}</a> auf <a href=\"{{page}}\">Unsplash</a>",
+    "supportHeading": "Den Dienst unterstützen",
+    "creditsLink": "Alle Fotos und Fotografen ansehen"
   },
   "login": {
-    "heading": "Bitte melden Sie sich an",
+    "heading": "Anmelden",
     "username": "Benutzername",
     "password": "Passwort",
     "submit": "Anmelden",
     "lostPassword": "Passwort vergessen?",
     "resendVerification": "Bestätigungs-E-Mail erneut senden",
-    "register": "Noch kein Konto? Registrieren",
-    "viewTerms": "Nutzungsbedingungen ansehen",
-    "viewPrivacy": "Datenschutzerklärung ansehen"
+    "register": "Konto erstellen",
+    "viewTerms": "Nutzungsbedingungen",
+    "viewPrivacy": "Datenschutzerklärung"
   },
   "signInErrors": {
-    "incorrect": "Passwort oder Benutzername ist falsch",
-    "locked": "Konto wegen zu vieler fehlgeschlagener Anmeldeversuche gesperrt",
-    "tooSoon": "Das Konto ist derzeit gesperrt. Versuchen Sie es später erneut",
-    "noUsername": "Es wurde kein Benutzername angegeben",
-    "noPassword": "Es wurde kein Passwort angegeben",
-    "missing": "Anmeldedaten fehlen",
-    "disabled": "Benutzerkonto deaktiviert!",
-    "notVerified": "Benutzerkonto nicht bestätigt!",
-    "notPossible": "Authentifizierung nicht möglich. Kein Salt-Wert gespeichert"
+    "incorrect": "Benutzername oder Passwort ist nicht richtig. Prüfen Sie beides und versuchen Sie es erneut.",
+    "locked": "Dieses Konto ist nach zu vielen fehlgeschlagenen Anmeldeversuchen gesperrt.",
+    "tooSoon": "Dieses Konto ist vorübergehend gesperrt. Versuchen Sie es später erneut.",
+    "noUsername": "Geben Sie Ihren Benutzernamen ein.",
+    "noPassword": "Geben Sie Ihr Passwort ein.",
+    "missing": "Geben Sie Ihren Benutzernamen und Ihr Passwort ein.",
+    "disabled": "Dieses Konto ist deaktiviert.",
+    "notVerified": "Dieses Konto ist noch nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir Ihnen bei der Registrierung gesendet haben.",
+    "notPossible": "Für dieses Konto ist keine Anmeldung möglich. Versuchen Sie, Ihr Passwort zurückzusetzen."
   },
   "register": {
-    "heading": "Konto registrieren",
+    "heading": "Konto erstellen",
     "username": "Benutzername",
-    "usernameTitle": "5–15 Zeichen: nur Kleinbuchstaben a–z und Ziffern 0–9.",
-    "usernameHelp": "Muss 5–15 Zeichen lang sein und darf nur Kleinbuchstaben a–z und Ziffern 0–9 enthalten.",
-    "email": "E-Mail",
-    "emailTitle": "E-Mail-Adresse.",
-    "emailHelp": "Sie müssen Ihre E-Mail-Adresse bestätigen.",
+    "usernameTitle": "5 bis 15 Zeichen: nur Kleinbuchstaben a–z und Ziffern 0–9.",
+    "usernameHelp": "5 bis 15 Zeichen, nur Kleinbuchstaben a–z und Ziffern 0–9. Damit melden Sie sich hier und in Node-RED an.",
+    "email": "E-Mail-Adresse",
+    "emailTitle": "Eine E-Mail-Adresse.",
+    "emailHelp": "Wir senden einen Link an diese Adresse, um sie zu bestätigen.",
     "country": "Land",
-    "countryHelp": "Muss mit dem Land des Amazon-Kontos übereinstimmen, das Sie mit Alexa/Echo-Geräten verwenden.",
+    "countryHelp": "Muss mit dem Land des Amazon-Kontos übereinstimmen, das Sie mit Alexa verwenden.",
     "password": "Passwort",
-    "passwordTitle": "Mindestens 12 Zeichen mit Großbuchstaben, Kleinbuchstaben, Ziffern und Sonderzeichen",
-    "passwordHelp": "Mindestens 12 Zeichen, darunter Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen.",
-    "submit": "Registrieren"
+    "passwordTitle": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
+    "passwordHelp": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
+    "submit": "Konto erstellen",
+    "intro": "Danach bestätigen Sie Ihre E-Mail-Adresse und fügen Ihre Geräte hinzu.",
+    "signIn": "Mit einem bestehenden Konto anmelden"
   },
   "verify": {
-    "heading": "Kontobestätigung",
-    "intro": "Geben Sie den Token ein und klicken Sie auf „Konto bestätigen“, um die Bestätigung Ihres Kontos abzuschließen!",
-    "token": "Token",
+    "heading": "Konto bestätigen",
+    "intro": "Wenn Sie dem Link folgen, wird der Bestätigungscode aus Ihrer E-Mail unten eingetragen. Wählen Sie „Konto bestätigen“, um abzuschließen.",
+    "token": "Bestätigungscode",
     "submit": "Konto bestätigen",
-    "noToken": "In der URL wurde kein Token übergeben. Bitte geben Sie den Token unten von Hand ein!"
+    "noToken": "Der Link enthielt keinen Code. Kopieren Sie den Code aus Ihrer E-Mail in das Feld unten."
   },
   "verifyResend": {
     "heading": "Bestätigungs-E-Mail erneut senden",
-    "intro": "Mit diesem Formular können Sie die Bestätigungs-E-Mail für Ihr Konto erneut anfordern.",
+    "intro": "Geben Sie die E-Mail-Adresse ein, mit der Sie sich registriert haben. Wir senden Ihnen einen neuen Bestätigungslink.",
     "email": "E-Mail-Adresse",
-    "submit": "Senden"
+    "submit": "E-Mail senden"
   },
   "lostPassword": {
     "heading": "Passwort zurücksetzen",
     "email": "E-Mail-Adresse",
-    "submit": "Passwort zurücksetzen"
+    "submit": "Link zum Zurücksetzen senden",
+    "intro": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.",
+    "backToLinking": "Zurück zur Kontoverknüpfung",
+    "backToSignIn": "Zurück zur Anmeldung"
   },
   "changePassword": {
     "heading": "Neues Passwort festlegen",
     "email": "E-Mail-Adresse",
-    "emailPlaceholder": "E-Mail-Adresse bestätigen",
-    "emailHelp": "Manuelle Eingabe erforderlich, damit E-Mail-Scanner den Einmal-Token nicht verbrauchen!",
-    "token": "Token",
+    "emailHelp": "Geben Sie Ihre Adresse ein, um das Zurücksetzen zu bestätigen. So können E-Mail-Scanner den Einmal-Link nicht verbrauchen.",
+    "token": "Code zum Zurücksetzen",
     "current": "Aktuelles Passwort",
     "new": "Neues Passwort",
-    "confirm": "Passwort bestätigen",
-    "confirmTitle": "Passwort erneut eingeben",
-    "help": "Das Passwort muss mindestens 12 Zeichen lang sein und Groß- und Kleinbuchstaben sowie Ziffern/Sonderzeichen enthalten.",
-    "submit": "Passwort speichern"
+    "confirm": "Neues Passwort bestätigen",
+    "confirmTitle": "Geben Sie das neue Passwort erneut ein.",
+    "help": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
+    "submit": "Passwort speichern",
+    "headingSignedIn": "Passwort ändern",
+    "intro": "Geben Sie Ihre E-Mail-Adresse und den Code zum Zurücksetzen aus der E-Mail ein und wählen Sie dann ein neues Passwort.",
+    "cancel": "Zurück zu Mein Konto"
   },
   "account": {
     "heading": "Mein Konto",
-    "intro": "Mit diesem Formular können Sie Ihre E-Mail-Adresse und Ihr Wohnsitzland ändern. Von hier aus gelangen Sie auch zum Formular zum Zurücksetzen des Passworts.",
-    "username": "Benutzername:",
+    "intro": "Ihre E-Mail-Adresse und Ihr Land, Ihr Passwort und die Verbindungen zu Alexa und Google Home.",
+    "username": "Benutzername",
     "usernameTitle": "Ihr Benutzername kann nicht geändert werden.",
-    "email": "E-Mail:",
-    "country": "Land:",
+    "email": "E-Mail",
+    "country": "Land",
     "cancel": "Abbrechen",
     "save": "Änderungen speichern",
-    "passwordIntro": "Um Ihr Passwort zu ändern, klicken Sie auf die Schaltfläche unten.",
+    "passwordIntro": "Das neue Passwort wählen Sie auf der nächsten Seite.",
     "changePassword": "Passwort ändern",
-    "tokensIntro": "Setzen Sie Ihre OAuth-Tokens für Google und Amazon mit der Schaltfläche unten zurück (Sie müssen Ihr Konto bzw. Ihre Konten danach erneut verknüpfen, um diesen Dienst wieder zu nutzen!).",
-    "deleteTokens": "Tokens löschen",
-    "deleteIntro": "Sie möchten Ihr Konto entfernen? Klicken Sie auf die Schaltfläche unten, um Ihr Konto und alle zugehörigen Daten zu löschen.",
-    "deleteAccount": "Konto löschen"
+    "tokensIntro": "Wenn Sie die Verbindungen entfernen, können Alexa und Google Home Ihr Konto nicht mehr nutzen. Ihre Geräte bleiben hier. Für die Sprachsteuerung verbinden Sie Alexa oder Google Home danach neu.",
+    "deleteTokens": "Verbindungen entfernen",
+    "deleteIntro": "Damit werden Ihr Konto und Ihre Geräte gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleteAccount": "Konto löschen",
+    "tokensHelp": "Was das bewirkt",
+    "detailsHeading": "Ihre Angaben",
+    "passwordHeading": "Passwort",
+    "tokensHeading": "Alexa und Google Home",
+    "deleteHeading": "Konto löschen"
   },
   "devices": {
     "warning": "Achtung!",
     "verifyWarning": "<strong>Achtung!</strong> Sie müssen Ihr Konto bestätigen! Rufen Sie <a href=\"{{url}}\">{{url}}</a> auf, um einen Bestätigungs-Token per E-Mail anzufordern und den Vorgang abzuschließen.",
-    "linkWarning": "<strong>Achtung!</strong> Sie müssen noch Ihr Amazon- bzw. Google-Konto verknüpfen, um diesen Dienst zu nutzen! Weitere Informationen finden Sie <a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#link-your-amazon-account\">hier</a>.",
+    "linkWarning": "<strong>Achtung!</strong> Sie müssen noch Alexa oder Google Home verknüpfen, um diesen Dienst zu nutzen. So können Sie <a href=\"/help/start/connect-alexa\">Alexa verbinden</a> oder <a href=\"/help/start/connect-google\">Google Home verbinden</a>.",
     "support": "Sie können den laufenden Betrieb dieses Dienstes über <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> oder <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a> unterstützen.",
     "heading": "Geräte von {{user}}",
     "total": "Anzahl: {{total}}",
     "colName": "Name",
     "colDescription": "Beschreibung",
     "colCapabilities": "Funktionen",
-    "colManage": "Verwalten",
     "needsReview": "Prüfen",
     "issueCount_one": "{{count}} Problem",
     "issueCount_other": "{{count}} Probleme",
@@ -292,10 +213,85 @@
     "reviewTitle": "{{issues}}: {{fields}}",
     "edit": "Bearbeiten",
     "editLabel": "{{name}} bearbeiten",
+    "actionsLabel": "Aktionen für {{name}}",
     "delete": "Löschen",
-    "deleteLabel": "{{name}} löschen",
     "add": "Gerät hinzufügen",
-    "changesSent": "Änderungen an Ihren Geräten werden automatisch an Ihre verknüpften Alexa- und Google-Home-Konten gesendet, meist innerhalb weniger Sekunden. Auch beim Verknüpfen oder erneuten Verknüpfen des Alexa-Skills werden Ihre Geräte an Alexa gesendet."
+    "changesSent": "Änderungen an Ihren Geräten werden automatisch an Ihre verknüpften Alexa- und Google-Home-Konten gesendet, meist innerhalb weniger Sekunden. Auch beim Verknüpfen oder erneuten Verknüpfen des Alexa-Skills werden Ihre Geräte an Alexa gesendet.",
+    "helpLink": "Hilfe zu Geräten",
+    "alexaOnly": "Nur Alexa",
+    "state": {
+      "on": "Ein",
+      "off": "Aus",
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "locked": "Verriegelt",
+      "unlocked": "Entriegelt",
+      "motion": "Bewegung",
+      "noMotion": "Keine Bewegung",
+      "contactOpen": "Offen",
+      "contactClosed": "Geschlossen",
+      "brightness": "{{value}} % Helligkeit",
+      "position": "Position {{value}}",
+      "percentage": "{{value}} %",
+      "volume": "Lautstärke {{value}}",
+      "heatingTo": "eingestellt auf {{value}}",
+      "notReported": "Status nicht gemeldet",
+      "scene": "Szenen haben keinen Status",
+      "none": "Noch kein Status"
+    },
+    "subRooms": "{{devices}}, verteilt auf {{rooms}}.",
+    "rooms_one": "{{count}} Raum",
+    "rooms_other": "{{count}} Räume",
+    "noRoom": "Kein Raum",
+    "find": "Gerät suchen",
+    "noMatch": "Keine passenden Geräte.",
+    "countOf_one": "{{shown}} von {{count}} Gerät",
+    "countOf_other": "{{shown}} von {{count}} Geräten",
+    "clearFilters": "Filter zurücksetzen",
+    "filters": {
+      "all": "Alle",
+      "lights": "Lampen",
+      "plugs": "Steckdosen und Schalter",
+      "climate": "Klima",
+      "blinds": "Jalousien",
+      "security": "Schlösser",
+      "media": "Medien und Szenen",
+      "sensors": "Sensoren",
+      "other": "Sonstige"
+    },
+    "links": {
+      "label": "Verbindungen",
+      "linked": "Verknüpft",
+      "notLinked": "Nicht verknüpft",
+      "howToLink": "So verknüpfen Sie",
+      "seenToday": "Heute gesehen",
+      "seen": "Zuletzt gesehen: {{date}}",
+      "notSeen": "Noch nicht gesehen",
+      "howToConnect": "So verbinden Sie"
+    },
+    "empty": {
+      "heading": "Noch keine Geräte",
+      "text": "Legen Sie hier ein Gerät an, verknüpfen Sie dann Alexa oder Google Home und fügen Sie seinen Node in Node-RED hinzu.",
+      "help": "Erstes Gerät hinzufügen"
+    },
+    "view": {
+      "label": "Ansicht",
+      "cards": "Karten",
+      "list": "Liste"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "room": "Raum",
+      "name": "Name, A bis Z",
+      "type": "Typ",
+      "newest": "Neueste zuerst",
+      "all": "Alle Geräte"
+    },
+    "list": {
+      "type": "Typ",
+      "room": "Raum",
+      "state": "Status"
+    }
   },
   "deviceForm": {
     "title": "Gerätekonfiguration",
@@ -420,7 +416,9 @@
     "reportState": "Status melden",
     "reportStateTip": "Statusabfragen von Alexa sind auf 250 pro Stunde und Gerät begrenzt",
     "reportStateHelp": "Weitere Informationen finden Sie in der Hilfe zur Statusmeldung",
-    "save": "Speichern"
+    "save": "Speichern",
+    "namingHelp": "Tipps zur Benennung",
+    "typesHelp": "Welchen Typ soll ich wählen?"
   },
   "client": {
     "fixBeforeSaving": "Vor dem Speichern beheben",
@@ -430,6 +428,9 @@
     "fixToSave_one": "Beheben Sie zum Speichern das oben aufgeführte Problem.",
     "fixToSave_other": "Beheben Sie zum Speichern die {{count}} oben aufgeführten Probleme.",
     "saveFailed": "Das Gerät konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "deviceSaved": "Gerät gespeichert: {{name}}",
+    "devicesShown_one": "{{count}} Gerät angezeigt",
+    "devicesShown_other": "{{count}} Geräte angezeigt",
     "confirmDeleteDevice": "Möchten Sie dieses Gerät wirklich löschen?",
     "confirmSaveAccount": "Möchten Sie die Änderungen an Ihrem Konto wirklich speichern?",
     "accountSaveFailed": "Die Kontoänderungen konnten nicht gespeichert werden!",
@@ -438,7 +439,10 @@
     "confirmDeleteTokens": "Möchten Sie Ihre OAuth-Tokens wirklich löschen? Sie müssen Ihre Amazon- bzw. Google-Konten erneut verknüpfen, um diesen Dienst wieder zu nutzen!",
     "confirmDeleteAccount": "Möchten Sie Ihr Konto und alle zugehörigen Daten wirklich löschen? Dies kann nicht rückgängig gemacht werden!",
     "registerFailed": "Das Benutzerkonto konnte nicht erstellt werden, Antwort: {{response}}",
-    "passwordsDontMatch": "Passwörter stimmen nicht überein"
+    "passwordsDontMatch": "Die Passwörter stimmen nicht überein.",
+    "reviewHelp": "Was die einzelnen Probleme bedeuten",
+    "sortedBy": "Sortiert nach {{order}}",
+    "viewShown": "Ansicht: {{view}}"
   },
   "rules": {
     "friendlyName": {
@@ -507,106 +511,140 @@
     "cookie": "Cookie"
   },
   "linking": {
-    "heading": "Mit {{client}} verbinden",
-    "needTo": "Um diesen Dienst zu nutzen, müssen Sie:",
-    "stepAccount": "Ein <a href=\"/new-user\">Konto</a> erstellen.",
-    "stepDevices": "Ein oder mehrere <a href=\"/devices\">Geräte</a> anlegen.",
-    "stepNodes": "<a href=\"https://docs.cb-net.co.uk/en/development/getting-started.html#install-node-red-nodes\">Die zugehörigen <span translate=\"no\">Node-RED</span>-Nodes installieren.</a>",
-    "stepFlows": "<a href=\"https://docs.cb-net.co.uk/en/development/example-flows.html\"><span translate=\"no\">Node-RED</span>-Flows mit Ihren Geräten einrichten</a>",
-    "authorise": "Klicken Sie auf <em>Autorisieren</em>, um {{client}} zu erlauben, Ihre Geräte zu steuern.",
-    "signInWith": "Bitte melden Sie sich mit Ihrem <a href=\"/\"><span translate=\"no\">{{brand}}</span></a>-Konto an.",
-    "permission": "Indem Sie Ihr Konto verknüpfen, erlauben Sie {{client}}, Ihre Geräte zu steuern.",
-    "signedInAs": "Angemeldet als <strong>{{name}}</strong>.",
-    "notUser": "Nicht {{user}}?",
+    "heading": "Konto mit {{client}} verknüpfen",
+    "statementGoogle": "Mit der Anmeldung erlauben Sie Google, Ihre Geräte zu steuern.",
+    "statementAlexa": "Mit der Anmeldung erlauben Sie Amazon Alexa, Ihre Geräte zu steuern.",
+    "statementOther": "Mit der Anmeldung erlauben Sie {{client}}, Ihre Geräte zu steuern.",
+    "accessIntro": "{{client}} kann dann:",
+    "accessDevices": "die Geräte sehen, die Sie auf dieser Website angelegt haben",
+    "accessControl": "diese Geräte steuern und ihren Zustand abfragen",
+    "signedIn": "Sie sind auf dieser Website als <strong translate=\"no\">{{name}}</strong> angemeldet. Geben Sie das Passwort ein, um dieses Konto zu verknüpfen.",
+    "otherAccount": "Anderes Konto verwenden",
     "username": "Benutzername",
-    "usernameHelp": "Beim Benutzernamen wird zwischen Groß- und Kleinschreibung unterschieden.",
+    "signInHelp": "Verwenden Sie Benutzername und Passwort für {{brand}}, nicht Ihr Amazon- oder Google-Konto. Beim Benutzernamen zählt Groß- und Kleinschreibung.",
     "password": "Passwort",
-    "submit": "Autorisieren",
-    "signInFailed": "Ihr Benutzername oder Ihr Passwort war falsch. Bitte versuchen Sie es erneut."
+    "submit": "Konto verknüpfen",
+    "cancel": "Abbrechen",
+    "forgot": "Passwort vergessen?",
+    "noAccount": "Zum Verknüpfen brauchen Sie ein {{brand}}-Konto, in dem Ihre Geräte angelegt sind. Erstellen Sie eines auf der Website von {{brand}} und verknüpfen Sie dann erneut.",
+    "signInFailed": "Benutzername und Passwort passen nicht zusammen. Prüfen Sie beides und versuchen Sie es erneut, oder setzen Sie Ihr Passwort zurück.",
+    "signInNotVerified": "Dieses Konto ist noch nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir bei der Registrierung gesendet haben, und versuchen Sie es dann erneut.",
+    "signInDisabled": "Dieses Konto ist deaktiviert und kann nicht verknüpft werden. Melden Sie sich auf der Website an, um mehr zu erfahren.",
+    "signInLocked": "Zu viele Anmeldeversuche. Warten Sie eine Minute und versuchen Sie es dann erneut.",
+    "signInMissing": "Geben Sie Benutzername und Passwort ein.",
+    "invalidHeading": "Diese Verknüpfungsanfrage kann nicht verwendet werden",
+    "invalidText": "Die App, die Sie hierher geschickt hat, möchte ein Konto auf eine Weise verknüpfen, die dieser Dienst nicht annimmt.",
+    "invalidHelp": "Gehen Sie zurück zur Alexa-App oder zur Google Home App und starten Sie die Verknüpfung erneut. Wenn das immer wieder passiert, muss der Skill oder die Integration neu eingerichtet werden."
   },
   "errors": {
     "code": "Fehler {{status}}",
     "home": "Zur Startseite",
     "myDevices": "Meine Geräte",
     "login": "Anmelden",
-    "help": "Sie suchen Hilfe? Lesen Sie die <a href=\"{{docs}}\">Dokumentation</a>.",
+    "help": "Anleitungen und Antworten auf häufige Probleme finden Sie auf den <a href=\"/help\">Hilfeseiten</a>.",
     "notFound": {
       "heading": "Seite nicht gefunden",
       "text": "Unter dieser Adresse gibt es keine Seite. Sie wurde möglicherweise verschoben, oder der Link ist falsch geschrieben."
     },
     "server": {
       "heading": "Etwas ist schiefgelaufen",
-      "text": "Die Seite konnte wegen eines Problems auf unserer Seite nicht angezeigt werden. Bitte versuchen Sie es in ein paar Minuten erneut."
+      "text": "Die Seite konnte wegen eines Problems auf unserer Seite nicht angezeigt werden. Versuchen Sie es in ein paar Minuten erneut."
     },
     "other": {
       "title": "Fehler {{status}}",
       "heading": "Diese Anfrage konnte nicht bearbeitet werden",
-      "text": "Die Anfrage konnte nicht abgeschlossen werden (Fehler {{status}}). Bitte gehen Sie zurück und versuchen Sie es erneut."
+      "text": "Die Anfrage konnte nicht abgeschlossen werden (Fehler {{status}}). Gehen Sie zurück und versuchen Sie es erneut."
+    },
+    "tooMany": {
+      "heading": "Zu viele Anfragen",
+      "text": "Von dieser Verbindung kamen in der letzten Stunde zu viele Anfragen. Warten Sie eine Weile und versuchen Sie es dann erneut."
     }
   },
   "api": {
-    "passwordComplexity": "Das Passwort erfüllt die Anforderungen an die Komplexität nicht!",
-    "emailFormat": "Das Format der E-Mail-Adresse ist ungültig!",
-    "usernameFormat": "Das Format des Benutzernamens ist ungültig!",
-    "verificationSent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet. Sie müssen Ihr Konto bestätigen, um diesen Dienst zu nutzen.",
-    "verificationFailed": "Die Bestätigungs-E-Mail konnte nicht gesendet werden!",
-    "creationFailed": "Das neue Benutzerkonto konnte nicht erstellt werden!",
-    "requiredFields": "Bitte füllen Sie alle Pflichtfelder aus!",
-    "emailExists": "Es gibt bereits einen Benutzer mit dieser E-Mail-Adresse!",
-    "tokenNotFound": "Es wurde kein passender Token gefunden!",
-    "tokenAccountNotFound": "Es wurde kein Konto zu diesem Token gefunden!",
-    "alreadyVerified": "Ihr Konto ist bereits bestätigt!",
-    "verified": "Das Konto wurde bestätigt, Sie können den Dienst jetzt nutzen!",
-    "fillInToken": "Bitte geben Sie den Token ein!",
-    "updateFailed": "Das Benutzerkonto konnte nicht aktualisiert werden!",
-    "accountNotFoundEmail": "Es wurde kein passendes Konto gefunden. Prüfen Sie die angegebene E-Mail-Adresse!",
+    "passwordComplexity": "Das Passwort erfüllt die Regeln nicht: mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
+    "emailFormat": "Die E-Mail-Adresse hat nicht das richtige Format.",
+    "usernameFormat": "Der Benutzername hat nicht das richtige Format.",
+    "verificationSent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet. Bestätigen Sie Ihr Konto, um den Dienst zu nutzen.",
+    "verificationFailed": "Die Bestätigungs-E-Mail konnte nicht gesendet werden.",
+    "creationFailed": "Das Konto konnte nicht erstellt werden.",
+    "requiredFields": "Füllen Sie alle Felder aus.",
+    "emailExists": "Es gibt bereits ein Konto mit dieser E-Mail-Adresse.",
+    "tokenNotFound": "Dieser Bestätigungscode wurde nicht gefunden.",
+    "tokenAccountNotFound": "Zu diesem Bestätigungscode gehört kein Konto.",
+    "alreadyVerified": "Dieses Konto ist bereits bestätigt.",
+    "verified": "Ihr Konto ist bestätigt. Sie können sich jetzt anmelden.",
+    "fillInToken": "Geben Sie den Code aus Ihrer E-Mail ein.",
+    "updateFailed": "Das Konto konnte nicht aktualisiert werden.",
+    "accountNotFoundEmail": "Es wurde kein Konto mit dieser E-Mail-Adresse gefunden. Prüfen Sie die Adresse.",
     "verificationResent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet.",
-    "missingEmail": "E-Mail-Adresse fehlt!",
-    "verificationTokenFailed": "Der Bestätigungs-Token konnte nicht erstellt und per E-Mail gesendet werden!",
-    "enterCurrentPassword": "Bitte geben Sie Ihr aktuelles Passwort ein!",
-    "tooManyAttempts": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut!",
-    "currentPasswordIncorrect": "Das aktuelle Passwort ist falsch!",
-    "passwordChanged": "Passwort geändert!",
-    "passwordProblem": "Problem beim Festlegen des neuen Passworts",
-    "passwordError": "Fehler beim Festlegen des neuen Passworts!",
-    "tokenUnknown": "Token nicht erkannt. Er ist möglicherweise abgelaufen oder wurde bereits verwendet!",
-    "userNotFoundEmail": "Es wurde kein Benutzer mit der angegebenen E-Mail-Adresse gefunden!",
+    "missingEmail": "Geben Sie Ihre E-Mail-Adresse ein.",
+    "verificationTokenFailed": "Die Bestätigungs-E-Mail konnte nicht erstellt und gesendet werden.",
+    "enterCurrentPassword": "Geben Sie Ihr aktuelles Passwort ein.",
+    "tooManyAttempts": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es dann erneut.",
+    "currentPasswordIncorrect": "Das aktuelle Passwort ist nicht richtig.",
+    "passwordChanged": "Ihr Passwort wurde geändert.",
+    "passwordProblem": "Beim Festlegen des neuen Passworts ist ein Problem aufgetreten.",
+    "passwordError": "Das neue Passwort konnte nicht festgelegt werden.",
+    "tokenUnknown": "Dieser Code zum Zurücksetzen wird nicht erkannt. Er ist möglicherweise abgelaufen oder wurde bereits verwendet.",
+    "userNotFoundEmail": "Es wurde kein Konto mit dieser E-Mail-Adresse gefunden.",
     "resetSent": "Eine E-Mail zum Zurücksetzen des Passworts wurde an {{email}} gesendet.",
-    "resetFailed": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden!",
-    "resetError": "Fehler beim Erstellen des Tokens bzw. der E-Mail zum Zurücksetzen des Passworts",
+    "resetFailed": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.",
+    "resetError": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht erstellt werden.",
     "renderFailed": "Die Seite konnte nicht angezeigt werden!",
     "uniqueNames": "Bitte achten Sie darauf, dass Ihre Geräte eindeutige Namen haben!",
     "maxDevices": "Sie können bis zu {{max}} Geräte haben – die Höchstzahl, die Alexa für ein Konto zulässt.",
     "lockPin": "Wenn Sie Google Home verwenden, müssen Sie für Ihr Schloss eine PIN festlegen!",
     "createFailed": "Das Gerät konnte nicht erstellt werden!",
-    "selectCountry": "Bitte wählen Sie ein Land aus!",
+    "selectCountry": "Wählen Sie ein Land aus.",
     "accountNotFound": "Konto nicht gefunden!",
     "emailUnusable": "Diese E-Mail-Adresse kann nicht verwendet werden!",
     "accountUpdateFailed": "Das Benutzerkonto konnte nicht aktualisiert werden!",
     "accountDeleted": "Konto gelöscht",
     "unsafeFields": "Feldnamen dürfen nicht mit $ beginnen und keinen Punkt enthalten.",
     "duplicateInRequest": "Jedes Gerät darf in einer Anfrage nur einmal vorkommen.",
-    "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut."
+    "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut.",
+    "sessionEnded": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und wiederholen Sie dann die Änderung."
   },
   "email": {
     "verify": {
-      "subject": "Kontobestätigung für {{brand}}",
-      "thanks": "Vielen Dank für Ihre Registrierung bei {{brand}}.",
+      "subject": "{{brand}}-Konto bestätigen",
+      "thanks": "Vielen Dank, dass Sie ein {{brand}}-Konto erstellt haben.",
       "username": "Ihr Benutzername lautet {{username}}.",
-      "need": "Sie müssen Ihre E-Mail-Adresse bestätigen, um den Dienst zu nutzen.",
-      "follow": "Öffnen Sie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>, um Ihr Konto zu bestätigen.",
-      "followText": "Öffnen Sie {{url}}, um Ihr Konto zu bestätigen.",
-      "validity": "Dieser Link ist nur in den nächsten 12 Stunden gültig und funktioniert nur einmal.",
-      "tooLate": "Zu spät? Rufen Sie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> auf, um einen neuen Token anzufordern.",
-      "tooLateText": "Zu spät? Rufen Sie {{url}} auf, um einen neuen Token anzufordern."
+      "need": "Bestätigen Sie Ihre E-Mail-Adresse, um den Dienst zu nutzen.",
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "followText": "Öffnen Sie diesen Link, um Ihr Konto zu bestätigen: {{url}}",
+      "validity": "Der Link funktioniert einmal und ist 12 Stunden gültig.",
+      "tooLate": "Falls der Link abgelaufen ist, fordern Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> einen neuen an.",
+      "tooLateText": "Falls der Link abgelaufen ist, fordern Sie unter {{url}} einen neuen an.",
+      "heading": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "button": "Konto bestätigen"
     },
     "reset": {
-      "subject": "Passwort zurücksetzen für {{brand}}",
-      "hello": "Hallo",
-      "request": "Vor Kurzem wurde angefordert, das Passwort für Ihr {{brand}}-Konto zurückzusetzen.",
+      "subject": "{{brand}}-Passwort zurücksetzen",
+      "request": "Wir haben eine Anfrage erhalten, das Passwort für Ihr {{brand}}-Konto zurückzusetzen.",
       "username": "Ihr Benutzername lautet {{username}}.",
-      "follow": "Öffnen Sie diesen Link, um Ihr Passwort zurückzusetzen",
-      "validity": "Dieser Link ist nur in den nächsten 24 Stunden gültig und funktioniert nur einmal."
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "validity": "Der Link funktioniert einmal und ist 24 Stunden gültig.",
+      "heading": "Passwort zurücksetzen",
+      "button": "Neues Passwort festlegen",
+      "followText": "Öffnen Sie diesen Link, um ein neues Passwort festzulegen: {{url}}",
+      "ignore": "Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert."
+    },
+    "inactive": {
+      "warnSubject": "Ihr {{brand}}-Konto wird am {{date}} gelöscht",
+      "remindSubject": "Erinnerung: Ihr {{brand}}-Konto wird am {{date}} gelöscht",
+      "deletedSubject": "Ihr {{brand}}-Konto wurde gelöscht",
+      "warnHeading": "Ihr Konto wird am {{date}} gelöscht",
+      "warning": "Wir löschen Konten, die zwei Jahre lang nicht genutzt wurden. Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wird am {{date}} gelöscht.",
+      "reminder": "Zur Erinnerung: Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wurde zwei Jahre lang nicht genutzt und wird am {{date}} gelöscht.",
+      "what": "Mit dem Konto werden auch seine Geräte und seine Verknüpfungen mit Alexa und Google Home gelöscht.",
+      "keep": "Wenn Sie Ihr Konto behalten möchten, melden Sie sich vor dem {{date}} unter {{url}} an oder verwenden Sie eines Ihrer Geräte über Alexa, Google Home oder Node-RED. Sie müssen nicht auf diese E-Mail antworten.",
+      "button": "Anmelden und Konto behalten",
+      "deleteNow": "Wenn Sie das Konto nicht mehr brauchen, können Sie es jetzt löschen: Melden Sie sich an, öffnen Sie {{page}} und wählen Sie {{button}}.",
+      "deletedHeading": "Ihr Konto wurde gelöscht",
+      "deleted": "Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wurde zwei Jahre lang nicht genutzt. Wir haben es daher gelöscht, zusammen mit seinen Geräten und seinen Verknüpfungen mit Alexa und Google Home.",
+      "again": "Sie können jederzeit unter {{url}} ein neues Konto anlegen.",
+      "last": "Dies ist die letzte E-Mail, die wir zu diesem Konto senden."
     }
   },
   "legal": {
@@ -616,73 +654,100 @@
   "privacy": {
     "heading": "Datenschutzerklärung",
     "effective": "Gültig ab: {{date}}",
-    "operator": "{{brand}} („CB-NET“, „uns“, „wir“ oder „unser“) betreibt die Website https://{{fqdn}} (den „Dienst“).",
-    "informs": "Diese Seite informiert Sie über unsere Richtlinien zur Erhebung, Verwendung und Offenlegung personenbezogener Daten, wenn Sie unseren Dienst nutzen, sowie über die Wahlmöglichkeiten, die Sie in Bezug auf diese Daten haben. Unsere Datenschutzerklärung für {{brand}} wird über <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a> verwaltet.",
-    "agreement": "Wir verwenden Ihre Daten, um den Dienst bereitzustellen und zu verbessern. Durch die Nutzung des Dienstes stimmen Sie der Erhebung und Verwendung von Informationen gemäß dieser Richtlinie zu. Sofern in dieser Datenschutzerklärung nicht anders definiert, haben die in dieser Datenschutzerklärung verwendeten Begriffe dieselbe Bedeutung wie in unseren Geschäftsbedingungen, die unter https://{{fqdn}}/ abrufbar sind.",
-    "collectionHeading": "Erhebung und Verwendung von Informationen",
-    "collection": "Wir erheben verschiedene Arten von Informationen für unterschiedliche Zwecke, um Ihnen unseren Dienst bereitzustellen und ihn zu verbessern.",
-    "typesHeading": "Arten der erhobenen Daten",
-    "personalHeading": "Personenbezogene Daten",
-    "personal": "Während der Nutzung unseres Dienstes bitten wir Sie möglicherweise, uns bestimmte personenbezogene Daten zur Verfügung zu stellen, die verwendet werden können, um Sie zu kontaktieren oder zu identifizieren („Personenbezogene Daten“). Personenbezogene Daten können unter anderem Folgendes umfassen:",
-    "personalEmail": "E-Mail-Adresse",
-    "personalCountry": "Wohnsitzland",
-    "personalCookies": "Cookies und Nutzungsdaten",
-    "usageHeading": "Nutzungsdaten",
-    "usage": "Wir können außerdem Informationen darüber erheben, wie auf den Dienst zugegriffen und wie er genutzt wird („Nutzungsdaten“). Diese Nutzungsdaten können Informationen wie die Internet-Protocol-Adresse Ihres Computers (z. B. IP-Adresse), den Browsertyp, die Browserversion, die von Ihnen besuchten Seiten unseres Dienstes, Uhrzeit und Datum Ihres Besuchs, die auf diesen Seiten verbrachte Zeit, eindeutige Gerätekennungen und andere Diagnosedaten umfassen.",
-    "lastUsed": "Für jedes Konto erfassen wir außerdem für jeden der folgenden Dienste den Tag (nur das Datum, nicht die Uhrzeit), an dem es zuletzt genutzt wurde: Alexa, Google, Node-RED und eine Anmeldung auf dieser Website. Jeder neue Tag ersetzt den vorherigen; es werden dazu keine Verlaufsdaten, IP-Adressen, Browser- oder Geräteangaben gespeichert. Wir verwenden diese Angabe, um Konten zu finden, die nicht mehr genutzt werden.",
-    "trackingHeading": "Tracking- und Cookie-Daten",
-    "tracking": "Wir verwenden Cookies und ähnliche Tracking-Technologien, um die Aktivität in unserem Dienst zu verfolgen und bestimmte Informationen zu speichern.",
-    "cookiesAre": "Cookies sind Dateien mit einer kleinen Datenmenge, die eine anonyme eindeutige Kennung enthalten können. Cookies werden von einer Website an Ihren Browser gesendet und auf Ihrem Gerät gespeichert. Zu den ebenfalls verwendeten Tracking-Technologien gehören Beacons, Tags und Skripte, mit denen Informationen erhoben und nachverfolgt sowie unser Dienst verbessert und analysiert wird.",
-    "refuse": "Sie können Ihren Browser anweisen, alle Cookies abzulehnen oder anzuzeigen, wenn ein Cookie gesendet wird. Wenn Sie jedoch keine Cookies akzeptieren, können Sie einige Teile unseres Dienstes möglicherweise nicht nutzen.",
-    "examples": "Beispiele für von uns verwendete Cookies:",
-    "sessionCookies": "<strong>Sitzungs-Cookies.</strong> Wir verwenden Sitzungs-Cookies, um unseren Dienst zu betreiben.",
-    "preferenceCookies": "<strong>Präferenz-Cookies.</strong> Wir verwenden Präferenz-Cookies, um Ihre Präferenzen und verschiedene Einstellungen zu speichern.",
-    "securityCookies": "<strong>Sicherheits-Cookies.</strong> Wir verwenden Sicherheits-Cookies für Sicherheitszwecke.",
-    "useHeading": "Verwendung der Daten",
-    "useIntro": "{{brand}} verwendet die erhobenen Daten für verschiedene Zwecke:",
-    "useProvide": "Um den Dienst bereitzustellen und aufrechtzuerhalten",
-    "useNotify": "Um Sie über Änderungen an unserem Dienst zu informieren",
-    "useInteractive": "Um Ihnen die Teilnahme an interaktiven Funktionen unseres Dienstes zu ermöglichen, wenn Sie sich dafür entscheiden",
-    "useSupport": "Um Kundenbetreuung und Support zu leisten",
-    "useAnalysis": "Um Analysen oder wertvolle Informationen bereitzustellen, damit wir den Dienst verbessern können",
-    "useMonitor": "Um die Nutzung des Dienstes zu überwachen",
-    "useIssues": "Um technische Probleme zu erkennen, zu verhindern und zu beheben",
-    "transferHeading": "Übermittlung von Daten",
-    "transfer": "Ihre Informationen, einschließlich personenbezogener Daten, können an Computer übermittelt – und auf diesen gespeichert – werden, die sich außerhalb Ihres Bundesstaates, Ihrer Provinz, Ihres Landes oder einer anderen staatlichen Zuständigkeit befinden, wobei die Datenschutzgesetze von denen Ihrer Zuständigkeit abweichen können.",
-    "transferUs": "Wenn Sie sich außerhalb des Vereinigten Königreichs befinden und sich entscheiden, uns Informationen zur Verfügung zu stellen, beachten Sie bitte, dass wir die Daten, einschließlich personenbezogener Daten, in die Vereinigten Staaten übermitteln und dort verarbeiten.",
-    "transferConsent": "Ihre Zustimmung zu dieser Datenschutzerklärung, gefolgt von Ihrer Übermittlung solcher Informationen, stellt Ihr Einverständnis mit dieser Übermittlung dar.",
-    "transferSteps": "{{brand}} wird alle angemessen erforderlichen Schritte unternehmen, um sicherzustellen, dass Ihre Daten sicher und gemäß dieser Datenschutzerklärung behandelt werden, und es findet keine Übermittlung Ihrer personenbezogenen Daten an eine Organisation oder ein Land statt, sofern nicht angemessene Kontrollen vorhanden sind, auch hinsichtlich der Sicherheit Ihrer Daten und anderer personenbezogener Informationen.",
-    "disclosureHeading": "Offenlegung von Daten",
-    "legalHeading": "Gesetzliche Anforderungen",
-    "legalIntro": "{{brand}} kann Ihre personenbezogenen Daten in der gutgläubigen Annahme offenlegen, dass eine solche Maßnahme notwendig ist:",
-    "legalComply": "Um einer gesetzlichen Verpflichtung nachzukommen",
-    "legalProtect": "Um die Rechte oder das Eigentum von {{brand}} zu schützen und zu verteidigen",
-    "legalPrevent": "Um mögliches Fehlverhalten im Zusammenhang mit dem Dienst zu verhindern oder zu untersuchen",
-    "legalSafety": "Um die persönliche Sicherheit der Nutzer des Dienstes oder der Öffentlichkeit zu schützen",
-    "legalLiability": "Um sich gegen rechtliche Haftung zu schützen",
-    "securityHeading": "Sicherheit der Daten",
-    "security": "Die Sicherheit Ihrer Daten ist uns wichtig, aber denken Sie daran, dass keine Methode der Übertragung über das Internet und keine Methode der elektronischen Speicherung 100 % sicher ist und wir deren absolute Sicherheit nicht garantieren können.",
-    "providersHeading": "Dienstleister",
-    "providers": "Wir können Drittunternehmen und Einzelpersonen einsetzen, um unseren Dienst zu ermöglichen („Dienstleister“), den Dienst in unserem Namen bereitzustellen, dienstbezogene Leistungen zu erbringen oder uns bei der Analyse der Nutzung unseres Dienstes zu unterstützen.",
-    "providersAccess": "Diese Dritten haben nur Zugriff auf Ihre personenbezogenen Daten, um diese Aufgaben in unserem Namen auszuführen, und sind verpflichtet, sie nicht offenzulegen oder für andere Zwecke zu verwenden.",
-    "analyticsHeading": "Analyse",
-    "analytics": "Wir können Drittanbieter-Dienstleister einsetzen, um die Nutzung unseres Dienstes zu überwachen und zu analysieren.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics ist ein von Google angebotener Webanalysedienst, der den Website-Traffic erfasst und darüber Berichte erstellt. Google verwendet die erhobenen Daten, um die Nutzung unseres Dienstes zu verfolgen und zu überwachen. Diese Daten werden mit anderen Google-Diensten geteilt. Google kann die erhobenen Daten verwenden, um die Anzeigen seines eigenen Werbenetzwerks zu kontextualisieren und zu personalisieren.",
-    "googlePrivacy": "Weitere Informationen zu den Datenschutzpraktiken von Google finden Sie auf der Webseite „Datenschutz und Nutzungsbedingungen“ von Google: <a href=\"{{url}}\">{{url}}</a>",
-    "linksHeading": "Links zu anderen Websites",
-    "links": "Unser Dienst kann Links zu anderen Websites enthalten, die nicht von uns betrieben werden. Wenn Sie auf einen Link eines Dritten klicken, werden Sie auf die Website dieses Dritten weitergeleitet. Wir empfehlen Ihnen dringend, die Datenschutzerklärung jeder Website zu lesen, die Sie besuchen.",
-    "linksControl": "Wir haben keine Kontrolle über die Inhalte, Datenschutzrichtlinien oder Praktiken von Websites oder Diensten Dritter und übernehmen dafür keine Verantwortung.",
-    "childrenHeading": "Datenschutz von Kindern",
-    "children": "Unser Dienst richtet sich nicht an Personen unter 18 Jahren („Kinder“).",
-    "childrenData": "Wir erheben wissentlich keine personenbezogenen Informationen von Personen unter 18 Jahren. Wenn Sie ein Elternteil oder Erziehungsberechtigter sind und wissen, dass Ihre Kinder uns personenbezogene Daten zur Verfügung gestellt haben, kontaktieren Sie uns bitte. Wenn wir feststellen, dass wir personenbezogene Daten von Kindern ohne Überprüfung der elterlichen Einwilligung erhoben haben, unternehmen wir Schritte, um diese Informationen von unseren Servern zu entfernen.",
+    "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten {{brand}} (der Dienst unter {{fqdn}}) über Sie speichert, warum, wie lange und welche Rechte Sie haben.",
+    "whoHeading": "Wer wir sind",
+    "who": "CB-Net ist der Name, unter dem Chris Bradford, eine Privatperson, diesen Dienst kostenlos betreibt. CB-Net ist kein Unternehmen. Chris Bradford ist Verantwortlicher für Ihre personenbezogenen Daten: die Person, die entscheidet, wie sie verwendet werden, und dafür verantwortlich ist.",
+    "contact": "Fragen, Anträge und Beschwerden zum Datenschutz senden Sie bitte per E-Mail an <a href=\"mailto:{{email}}\">{{email}}</a>.",
+    "holdHeading": "Was wir speichern und warum",
+    "colWhat": "Was",
+    "colWhy": "Warum",
+    "colBasis": "Rechtsgrundlage",
+    "accountWhat": "Ihr Konto: Benutzername, E-Mail-Adresse, Land, gewählte Sprache und Passwort (nur als Einweg-Hash gespeichert)",
+    "accountWhy": "Um Ihnen ein Konto bereitzustellen, Sie anzumelden, Ihre Node-RED-Nodes zu verbinden und Konto-E-Mails wie Bestätigungs- und Passwort-Links zu senden",
+    "devicesWhat": "Die Geräte, die Sie hinzufügen: Namen, Beschreibungen, Typen, Funktionen, Raum, Einstellungen und der letzte Zustand, den Ihre Flows melden",
+    "devicesWhy": "Um Ihre Geräte gegenüber Alexa und Google Home zu beschreiben und deren Befehle an Ihre Node-RED-Flows weiterzugeben",
+    "linksWhat": "Verknüpfungen mit Alexa und Google Home: die Zugriffstoken, die diese Dienste für Ihr Konto verwenden, und Ihre Alexa-Region",
+    "linksWhy": "Damit Alexa und Google Home Ihre Geräte steuern und Updates zu ihnen erhalten können",
+    "lastUsedWhat": "Das Datum, an dem Ihr Konto zuletzt von Alexa, Google Home, Node-RED und dieser Website genutzt wurde, und der erste Tag, an dem Node-RED geantwortet hat (nur Daten, ohne Uhrzeit)",
+    "lastUsedWhy": "Um nicht mehr genutzte Konten zu erkennen und in der Checkliste der Hilfe anzuzeigen, welche Einrichtungsschritte erledigt sind",
+    "logsWhat": "Server- und Proxy-Protokolle: IP-Adresse, Zeitpunkt, die aufgerufene Adresse und Browsertyp",
+    "logsWhy": "Um den Dienst sicher zu halten, Missbrauch wie wiederholte Anmeldeversuche zu stoppen und Fehler zu beheben",
+    "codesWhat": "Kurzlebige Links und Codes für die E-Mail-Bestätigung, das Zurücksetzen von Passwörtern und das Verknüpfen von Alexa oder Google Home",
+    "codesWhy": "Um Ihre E-Mail-Adresse zu prüfen, Ihnen das Zurücksetzen Ihres Passworts zu ermöglichen und Alexa oder Google Home zu verknüpfen",
+    "basisContract": "Vertrag: Bereitstellung des Dienstes, für den Sie sich registriert haben",
+    "basisInterests": "Berechtigte Interessen: sicherer Betrieb des Dienstes und Hilfe bei der Einrichtung",
+    "basisSecurity": "Berechtigte Interessen: Sicherheit und Zuverlässigkeit",
+    "stats": "Wir speichern außerdem tägliche Summen dessen, was der Dienst tut, etwa wie viele Befehle gesendet wurden. Das sind reine Zählwerte, die nicht mit Ihnen oder Ihren Geräten verknüpft sind. Das Speichern dieser Summen und das Löschen ungenutzter Konten beruhen auf unserem berechtigten Interesse an einem guten Betrieb des Dienstes.",
+    "noMarketing": "Wir nutzen keine Analyse- oder Werbedienste und verkaufen oder teilen Ihre Daten nicht zu Marketingzwecken. Wir treffen keine automatisierten Entscheidungen über Sie.",
+    "required": "Für ein Konto müssen Sie einen Benutzernamen, eine E-Mail-Adresse und ein Passwort angeben. Ohne diese können wir den Dienst nicht bereitstellen.",
+    "cookiesHeading": "Cookies und Browserspeicher",
+    "cookiesIntro": "Wir verwenden nur, was die Website zum Funktionieren braucht. Nichts davon verfolgt Sie über andere Websites hinweg, daher fragen wir nicht nach Ihrer Einwilligung.",
+    "colName": "Name",
+    "colPurpose": "Zweck",
+    "colDuration": "Dauer",
+    "cookieSession": "Hält Sie angemeldet",
+    "cookieLang": "Merkt sich die gewählte Sprache",
+    "cookieLangNew": "Merkt sich eine vor der Anmeldung gewählte Sprache",
+    "storageName": "Auswahl von Design und Geräteliste (in Ihrem Browser gespeichert)",
+    "storagePurpose": "Merkt sich, wie die Website auf diesem Gerät für Sie aussehen soll",
+    "hours24": "24 Stunden",
+    "year1": "1 Jahr",
+    "untilClose": "Bis Sie den Browser schließen",
+    "untilClear": "Bis Sie sie löschen",
+    "cloudflareCookies": "Cloudflare, das der Website zur Sicherheit und zum Caching vorgeschaltet ist, kann eigene unbedingt erforderliche Sicherheits-Cookies setzen, zum Beispiel __cf_bm, das hilft, Menschen von automatisiertem Datenverkehr zu unterscheiden. Es werden keine Analyse- oder Werbe-Cookies gesetzt.",
+    "sharingHeading": "Wer Ihre Daten außerdem verarbeitet",
+    "colWho": "Wer",
+    "colRole": "Aufgabe",
+    "colWhere": "Wo",
+    "hostRole": "Hostet den Server und die Datenbank",
+    "cloudflareRole": "Schützt die Website, speichert Seiten im Cache und leitet den Datenverkehr an sie weiter",
+    "emailRole": "Versendet Konto-E-Mails",
+    "routingRole": "Empfängt E-Mails an unsere Adressen und leitet sie weiter",
+    "awsRole": "Führt den Code des Alexa-Skills aus, der Alexa-Anfragen an den Dienst weitergibt. Er speichert keine personenbezogenen Daten außer kurzlebigen Protokollen.",
+    "alexaRole": "Wenn Sie Alexa verknüpfen: erhält Ihre Geräteliste und deren Zustand und sendet Ihre Befehle",
+    "googleRole": "Wenn Sie Google Home verknüpfen: erhält Ihre Geräteliste und deren Zustand und sendet Ihre Befehle",
+    "whereUk": "Vereinigtes Königreich",
+    "whereGlobal": "Weltweites Netzwerk, einschließlich der USA",
+    "whereZoho": "EU-Rechenzentrum von Zoho",
+    "whereAws": "US East (N. Virginia), US West (Oregon) und EU (Ireland), von Amazon anhand Ihrer Alexa-Region gewählt",
+    "whereOwn": "Eigene Systeme",
+    "assistants": "Amazon und Google verwenden, was sie erhalten, gemäß ihren eigenen Datenschutzrichtlinien. Um die Sprachassistenten zu nutzen, benötigen Sie ein Amazon-Konto mit verknüpftem Skill oder ein Google-Konto.",
+    "donations": "Wir speichern keine Zahlungsdaten, da der Dienst kostenlos ist. Spenden über PayPal oder GitHub Sponsors werden von diesen gemäß ihren eigenen Datenschutzrichtlinien abgewickelt.",
+    "law": "Wir können Daten offenlegen, wenn das Gesetz es verlangt.",
+    "transfersHeading": "Übermittlungen außerhalb des Vereinigten Königreichs",
+    "transfers": "Einige dieser Anbieter verarbeiten Daten außerhalb des Vereinigten Königreichs. Übermittlungen in den Europäischen Wirtschaftsraum sind durch die Angemessenheitsregelungen des Vereinigten Königreichs abgedeckt. Übermittlungen in die USA sind durch die UK-Erweiterung des EU-US Data Privacy Framework abgedeckt, wenn das Unternehmen zertifiziert ist, andernfalls durch Standardvertragsklauseln.",
+    "keepHeading": "Wie lange wir Daten speichern",
+    "keepAccount": "Ihr Konto, Ihre Geräte und Verknüpfungen",
+    "keepAccountFor": "Bis Sie Ihr Konto löschen. Ein Konto, das 2 Jahre lang nicht genutzt wurde, wird gelöscht, nach einer Warn-E-Mail 30 Tage vorher und einer Erinnerung 7 Tage vorher.",
+    "keepTokens": "Alexa- und Google-Home-Token",
+    "keepTokensFor": "Bis Sie die Verknüpfungen entfernen oder Ihr Konto löschen. Die Token laufen außerdem ab und werden erneuert.",
+    "keepLogs": "Server- und Proxy-Protokolle",
+    "keepLogsFor": "Bis zu 30 Tage",
+    "keepBackups": "Sicherungskopien",
+    "keepBackupsFor": "30 Tage, fortlaufend",
+    "keepCodes": "Bestätigungs- und Passwort-Links",
+    "keepCodesFor": "12 Stunden für Bestätigungslinks, 24 Stunden für Passwort-Links",
+    "keepSessions": "Anmeldesitzungen",
+    "keepStats": "Tägliche Nutzungssummen (anonym)",
+    "keepStatsFor": "400 Tage",
+    "deleted": "Wenn Sie Ihr Konto löschen, löschen wir Ihr Konto, Ihre Geräte, den Gerätezustand und die Verknüpfungen mit Alexa und Google Home sofort. Kopien in Backups verschwinden, wenn diese Backups ablaufen.",
+    "rightsHeading": "Ihre Rechte",
+    "rightsIntro": "Sie haben das Recht,",
+    "rightAccess": "eine Kopie Ihrer personenbezogenen Daten zu erhalten",
+    "rightCorrect": "sie berichtigen zu lassen (E-Mail-Adresse und Land können Sie unter Mein Konto ändern)",
+    "rightErase": "sie löschen zu lassen (Ihr Konto können Sie unter Mein Konto löschen)",
+    "rightRestrict": "ihre Verarbeitung einschränken zu lassen",
+    "rightPortable": "Ihre Daten in einem übertragbaren Format zu erhalten",
+    "rightComplain": "sich bei uns und beim ICO zu beschweren",
+    "object": "<strong>Sie haben das Recht, der Verwendung Ihrer Daten zu widersprechen</strong>, soweit wir uns auf berechtigte Interessen stützen (Daten der letzten Nutzung, Protokolle und Nutzungssummen). Schreiben Sie uns eine E-Mail, und wir hören damit auf, sofern wir keinen zwingenden Grund haben, etwa die Untersuchung von Missbrauch.",
+    "howTo": "Um eines dieser Rechte auszuüben, schreiben Sie eine E-Mail an <a href=\"mailto:{{email}}\">{{email}}</a>. Wir antworten innerhalb eines Monats. Wenn Sie eine Kopie Ihrer Daten anfordern, senden wir sie innerhalb dieses Monats. Sie können Ihr Konto unter Mein Konto selbst löschen oder uns bitten, es zu löschen.",
+    "complaintsHeading": "Beschwerden",
+    "complaints": "Wenn Sie mit unserem Umgang mit Ihren Daten unzufrieden sind, teilen Sie uns dies bitte zuerst unter <a href=\"mailto:{{email}}\">{{email}}</a> mit. Wir bestätigen den Eingang von Beschwerden innerhalb von 30 Tagen.",
+    "ico": "Sie können sich auch beim Information Commissioner's Office (der britischen Datenschutzbehörde) beschweren, unter <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> oder telefonisch unter 0303 123 1113.",
+    "ageHeading": "Alter",
+    "age": "Der Dienst richtet sich an Personen ab 18 Jahren.",
     "changesHeading": "Änderungen dieser Datenschutzerklärung",
-    "changes": "Wir können unsere Datenschutzerklärung von Zeit zu Zeit aktualisieren. Wir werden Sie über Änderungen informieren, indem wir die neue Datenschutzerklärung auf dieser Seite veröffentlichen.",
-    "changesNotice": "Wir werden Sie per E-Mail und/oder durch einen deutlich sichtbaren Hinweis in unserem Dienst informieren, bevor die Änderung wirksam wird, und das „Gültig ab“-Datum oben in dieser Datenschutzerklärung aktualisieren.",
-    "changesReview": "Wir empfehlen Ihnen, diese Datenschutzerklärung regelmäßig auf Änderungen zu überprüfen. Änderungen dieser Datenschutzerklärung werden wirksam, sobald sie auf dieser Seite veröffentlicht werden.",
-    "contactHeading": "Kontakt",
-    "contact": "Wenn Sie Fragen zu dieser Datenschutzerklärung haben, kontaktieren Sie uns bitte:",
-    "contactEmail": "Per E-Mail: {{email}}"
+    "changesNotice": "Wir werden Sie durch einen deutlich sichtbaren Hinweis in unserem Dienst informieren, bevor die Änderung wirksam wird, und das „Gültig ab“-Datum oben in dieser Datenschutzerklärung aktualisieren."
   },
   "terms": {
     "heading": "CB-Net Nutzungsbedingungen",
@@ -705,5 +770,236 @@
     "modifications": "CB-Net kann diese Nutzungsbedingungen für seine Website jederzeit ohne Ankündigung überarbeiten. Durch die Nutzung dieser Website erklären Sie sich damit einverstanden, an die jeweils aktuelle Fassung dieser Nutzungsbedingungen gebunden zu sein.",
     "lawHeading": "8. Anwendbares Recht",
     "law": "Diese Geschäftsbedingungen unterliegen den Gesetzen des Vereinigten Königreichs und werden nach diesen ausgelegt, und Sie unterwerfen sich unwiderruflich der ausschließlichen Zuständigkeit der Gerichte in diesem Staat oder an diesem Ort."
+  },
+  "help": {
+    "title": "Hilfe",
+    "intro": "Steuern Sie Ihre Node-RED-Flows mit Alexa und Google Home. Beginnen Sie mit einer Anleitung oder suchen Sie, was Sie brauchen.",
+    "skip": "Zum Artikel springen",
+    "print": "Diese Seite drucken",
+    "exampleDevice": "Wohnzimmerlampe",
+    "allLanguages": "In allen Sprachen",
+    "englishBadgeLabel": "auf Englisch",
+    "inEnglish": "Dieser Artikel ist auf Englisch. „Erste Schritte“ gibt es in Ihrer Sprache:",
+    "englishOnly": "Dieser Artikel ist auf Englisch.",
+    "inYourLanguage": "Dieser Artikel ist in Ihrer Sprache.",
+    "outdated": "Diese Übersetzung ist möglicherweise nicht auf dem Stand der englischen Fassung.",
+    "readEnglish": "Auf Englisch lesen",
+    "home": {
+      "heading": "Wie können wir helfen?",
+      "waysLabel": "Einstiege",
+      "firstTime": {
+        "title": "Zum ersten Mal einrichten",
+        "text": "Richten Sie Ihr Konto ein und probieren Sie einen Sprachbefehl aus. Dafür brauchen Sie keine smarten Geräte."
+      },
+      "devices": {
+        "title": "Geräte hinzufügen oder ändern",
+        "text": "Wählen Sie den passenden Typ und kopieren Sie dann einen fertigen Flow dafür."
+      },
+      "problem": {
+        "title": "Ein Problem lösen",
+        "text": "Suchen Sie, was nicht funktioniert, und gehen Sie die Prüfungen auf der Seite der Reihe nach durch."
+      },
+      "allTopics": "Alle Themen",
+      "often": "Häufig gesucht:",
+      "oftenLinks": {
+        "notResponding": "reagiert nicht",
+        "linkAlexa": "Alexa verknüpfen",
+        "reportState": "Status melden",
+        "thermostat": "Thermostat"
+      },
+      "pathText": "Konto anlegen, ein Gerät hinzufügen, dann Node-RED und Alexa oder Google Home verbinden.",
+      "stuck": "Wenn Sie nicht weiterkommen, lesen Sie <a href=\"{{url}}\">Um Hilfe bitten</a>."
+    },
+    "setup": {
+      "heading": "Ihre Einrichtung",
+      "verified": "Konto bestätigt",
+      "notVerified": "Konto bestätigen",
+      "devices_one": "{{count}} Gerät",
+      "devices_other": "{{count}} Geräte",
+      "noDevices": "Erstes Gerät hinzufügen",
+      "alexa": "Alexa verbunden",
+      "connectAlexa": "Alexa verbinden",
+      "google": "Google Home verbunden",
+      "connectGoogle": "Google Home verbinden",
+      "review_one": "{{count}} Gerät muss geprüft werden",
+      "review_other": "{{count}} Geräte müssen geprüft werden"
+    },
+    "sections": {
+      "start": {
+        "title": "Erste Schritte",
+        "summary": "Konto anlegen, ein Gerät hinzufügen und den ersten Sprachbefehl ausprobieren."
+      },
+      "devices": {
+        "title": "Geräte",
+        "summary": "Gerätetypen, Namen und was jeder Assistent unterstützt."
+      },
+      "recipes": {
+        "title": "Flow-Rezepte",
+        "summary": "Fertige Flows zum Kopieren in Node-RED, einer für jede Geräteart."
+      },
+      "state": {
+        "title": "Status melden",
+        "summary": "Zeigen Sie den Status Ihrer Geräte in den Alexa und Google Apps an."
+      },
+      "troubleshoot": {
+        "title": "Fehlerbehebung",
+        "summary": "Prüfungen zum Durchgehen, sortiert nach dem, was nicht funktioniert."
+      },
+      "reference": {
+        "title": "Referenz",
+        "summary": "Nachrichten, Status und Node-Einstellungen, für erfahrene Nutzer."
+      },
+      "account": {
+        "title": "Konto und Einstellungen",
+        "summary": "Sprache, Design, Passwort sowie Verknüpfung aufheben oder Konto löschen."
+      },
+      "guides": {
+        "title": "Weitere Anleitungen",
+        "summary": "MQTT-Geräte, Zigbee2MQTT, Home Assistant und der Umzug von einem anderen Dienst."
+      }
+    },
+    "nav": {
+      "label": "Hilfethemen",
+      "otherSections": "Weitere Hilfe",
+      "onThisPage": "Auf dieser Seite",
+      "breadcrumb": "Sie sind hier",
+      "pager": "Vorheriger und nächster Artikel",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "related": "Verwandte Artikel",
+      "step": "Schritt {{number}}"
+    },
+    "search": {
+      "label": "Hilfe durchsuchen",
+      "placeholder": "Hilfe durchsuchen, zum Beispiel „reagiert nicht“ oder „Thermostat“",
+      "button": "Suchen",
+      "title": "Hilfe durchsuchen",
+      "resultCount_one": "{{count}} Artikel gefunden",
+      "resultCount_other": "{{count}} Artikel gefunden",
+      "none": "Keine Artikel passen zu „{{q}}“. Versuchen Sie andere Wörter oder stöbern Sie in den Themen."
+    },
+    "callout": {
+      "note": "Hinweis",
+      "tip": "Tipp",
+      "warning": "Wichtig",
+      "check": "Prüfen, ob es geklappt hat"
+    },
+    "flow": {
+      "pictureTitle": "Der Flow „{{name}}“",
+      "useDevice": "Mein Gerät verwenden",
+      "useDeviceHelp": "Der kopierte Flow ist für dieses Gerät eingerichtet.",
+      "noDevice": "Fügen Sie ein Gerät mit diesen Schnittstellen hinzu, damit dieser Flow dafür eingerichtet wird.",
+      "download": "Herunterladen",
+      "copy": "Flow kopieren",
+      "json": "Flow zum Kopieren"
+    },
+    "path": {
+      "done": "Erledigt"
+    },
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten"
+  },
+  "helpClient": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn selbst.",
+    "noResults": "Keine passenden Artikel. Versuchen Sie andere Wörter.",
+    "allResults": "Alle Ergebnisse anzeigen",
+    "resultsFound_one": "{{count}} Artikel gefunden",
+    "resultsFound_other": "{{count}} Artikel gefunden"
+  },
+  "landing": {
+    "heading": "Verbinden Sie Ihr Smart Home mit Alexa und Google Home",
+    "lead": "Node-RED ist die Brücke. Sprachbefehle von Alexa und Google Home kommen in Ihren Node-RED-Flows an, und Ihre Flows steuern Geräte in Home Assistant, Zigbee2MQTT oder an Ihrem eigenen MQTT-Broker.",
+    "ctaRegister": "Konto erstellen",
+    "ctaDevices": "Zu Meine Geräte",
+    "ctaGuide": "Zur Einrichtungsanleitung",
+    "names": {
+      "blinds": "Schlafzimmerrollo",
+      "heating": "Heizung",
+      "bedroomLight": "Schlafzimmerlicht",
+      "frontDoor": "Haustür"
+    },
+    "photos": {
+      "hero": "Ein helles Wohnzimmer: ein weißes Sofa, eine Stehlampe mit Kugelschirm und ein breites Fenster mit Blick auf Bäume",
+      "blinds": "Morgensonne fällt durch eine Jalousie und wirft Streifen auf weiße Bettwäsche",
+      "kitchen": "Eine helle Küchenarbeitsplatte mit Messingarmatur, Kräutern und einer Schale Äpfel",
+      "evening": "Ein Wohnzimmer in der Abenddämmerung, mit brennenden Lampen neben einem Ecksofa",
+      "heating": "Ein weißer Heizkörper unter einem Fenster, daneben eine Stehlampe",
+      "door": "Ein Eingangsbereich mit Holztreppe und einer Haustür mit Glaseinsatz",
+      "bedsideLamp": "Eine Tischlampe auf einem weißen Nachttisch mit einem Bücherstapel und einer kleinen Pflanze neben einem Bett",
+      "hall": "Ein Flur, der in ein ruhiges Wohn- und Esszimmer führt",
+      "radiator": "Ein weißer Heizkörper vor einer hellgrünen Wand im Sonnenlicht"
+    },
+    "works": {
+      "heading": "Home Assistant, Zigbee2MQTT und MQTT-Geräte",
+      "text": "Node-RED spricht mit den Systemen in Ihrem Heimnetz. Die Nodes für diesen Dienst laufen in Node-RED und tauschen Befehle und Status zwischen Ihren Flows und Alexa und Google Home aus. Wählen Sie Ihr System, um die passende Anleitung zu öffnen.",
+      "sources": "Ihre Geräte",
+      "bridge": "Ihre Flows mit den Nodes für diesen Dienst",
+      "broker": "Ihr MQTT-Broker",
+      "flowAlt": "Home Assistant ist über die Home-Assistant-Nodes mit Node-RED verbunden. Zigbee2MQTT und MQTT-Geräte verbinden sich mit Ihrem MQTT-Broker, und Node-RED verbindet sich mit demselben Broker. Node-RED verbindet sich mit {{brand}}, das Befehle und Status mit Alexa und Google Home austauscht.",
+      "note": "Nur die Node-RED-Nodes verbinden sich mit diesem Dienst, angemeldet mit Ihrem Konto. Ihre Geräte bleiben in Ihrem Heimnetz.",
+      "homeAssistant": {
+        "name": "Home Assistant",
+        "via": "Node-RED-Add-on · Home-Assistant-Nodes",
+        "link": "Anleitung für Home Assistant"
+      },
+      "zigbee2mqtt": {
+        "name": "Zigbee2MQTT",
+        "via": "MQTT-Nodes von Node-RED",
+        "link": "Anleitung für Zigbee2MQTT"
+      },
+      "firmware": {
+        "name": "Tasmota, ESPHome oder eigene Firmware",
+        "via": "Ihr MQTT-Broker · Node-RED",
+        "link": "MQTT-Geräte und Tasmota"
+      }
+    },
+    "how": {
+      "heading": "So funktioniert es",
+      "text": "Sie richten alles einmal ein. Danach kommt jeder Sprachbefehl als Nachricht am Node des Geräts in Node-RED an.",
+      "step1Title": "Konto anlegen",
+      "step1Text": "Registrieren Sie sich und bestätigen Sie Ihre E-Mail-Adresse.",
+      "step2Title": "Geräte hinzufügen",
+      "step2Text": "Geben Sie jedem Gerät den Namen, den Sie sagen werden, einen Typ und das, was es kann.",
+      "step3Title": "Alexa oder Google Home verknüpfen",
+      "step3Text": "Aktivieren Sie den Skill in der Alexa App oder verknüpfen Sie den Dienst in der Google Home App. Ihre Geräte erscheinen dort.",
+      "step4Title": "Node-RED verbinden",
+      "step4Text": "Installieren Sie die Nodes, melden Sie sich mit Ihrem Konto an und verbinden Sie den Node jedes Geräts mit dem Flow, der es steuert.",
+      "then": "Dann sagen Sie",
+      "outbound": "Der Node baut die Verbindung zu diesem Dienst von sich aus auf. In Ihrem Heimnetz wird also nichts zum Internet hin geöffnet.",
+      "say": "Alexa, stelle das {{name}} auf 80 %",
+      "google": "Hey Google, stelle das {{name}} auf 80 %",
+      "example": "Nachricht vom Node {{name}}",
+      "same": "„{{phrase}}“ sendet dieselbe Nachricht.",
+      "messages": "Nachrichten für jede Schnittstelle"
+    },
+    "types": {
+      "heading": "Anpassbare Geräte",
+      "text": "Jedes Gerät hat einen Typ und die Funktionen, die Sie dafür auswählen. Alexa und Google Home bieten dann die passenden Sprachbefehle an.",
+      "examples": "Beispielgeräte",
+      "more": "Gerätetypen und Grenzen"
+    },
+    "close": {
+      "heading": "Loslegen",
+      "text": "Erstellen Sie ein Konto und legen Sie ein Gerät an. Die Einrichtungsanleitung beginnt mit einem Test-Flow, der jeden Befehl in der Debug-Seitenleiste von Node-RED zeigt. So können Sie alles ausprobieren, bevor Sie echte Geräte anschließen."
+    },
+    "support": "Das Hosting wird durch Spenden bezahlt. Wenn Ihnen dieser Dienst nützt, können Sie über <a href=\"{{paypal}}\">PayPal</a> oder <a href=\"{{sponsors}}\">GitHub Sponsors</a> helfen."
+  },
+  "credits": {
+    "intro": "Die Fotos auf dieser Website stammen von Unsplash. Sie werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet und von dieser Website ausgeliefert."
+  },
+  "registerDone": {
+    "heading": "Prüfen Sie Ihr E-Mail-Postfach",
+    "sentTo": "Wir haben einen Link zur Bestätigung Ihres Kontos gesendet an:",
+    "openLink": "Öffnen Sie die E-Mail und wählen Sie den Link, um Ihr Konto zu bestätigen. Der Link ist 12 Stunden lang gültig.",
+    "checkSpam": "Wenn die E-Mail nach ein paar Minuten nicht angekommen ist, sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie sie erneut.",
+    "resend": "E-Mail erneut senden",
+    "signIn": "Anmelden"
+  },
+  "preview": {
+    "bar": "Vorschau {{version}} – echte Daten, Änderungen werden gespeichert",
+    "label": "Vorschau",
+    "noEmail": "In der Vorschau werden keine E-Mails gesendet."
   }
 }

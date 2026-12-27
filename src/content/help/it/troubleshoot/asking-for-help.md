@@ -1,0 +1,24 @@
+---
+title: Chiedere aiuto
+summary: Dove chiedere, cosa includere e cosa lasciare fuori.
+order: 7
+source: 1
+related: troubleshoot/not-responding
+---
+
+Chiedi nel [repository GitHub](https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues) di questo servizio. Prima cerca tra le issue esistenti: qualcuno potrebbe aver già chiesto.
+
+## Includi {#include}
+
+- Cosa hai detto o fatto, cosa ti aspettavi e cosa è successo.
+- Le versioni di Node-RED e dei nodi (il log di Node-RED le mostra all'avvio).
+- Il messaggio di un nodo debug impostato per mostrare il messaggio completo.
+- Gli avvisi della barra laterale di debug e del log di Node-RED.
+
+## Lascia fuori {#leave-out}
+
+Le issue di GitHub sono pubbliche. Prima di pubblicare, rimuovi password, token, il tuo indirizzo email e il nome utente, i nomi e gli ID dei dispositivi e tutto ciò che è privato.
+
+```warning
+Questo è un servizio gratuito, senza garanzia né assistenza. Le persone aiutano quando possono.
+```
