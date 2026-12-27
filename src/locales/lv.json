@@ -541,19 +541,19 @@
     "home": "Uz sākumlapu",
     "myDevices": "Manas ierīces",
     "login": "Pierakstīties",
-    "help": "Meklējat palīdzību? Skatiet <a href=\"/help\">palīdzības lapas</a>.",
+    "help": "Ceļvežus un atbildes uz biežām problēmām atradīsiet <a href=\"/help\">palīdzības lapās</a>.",
     "notFound": {
       "heading": "Lapa nav atrasta",
       "text": "Šajā adresē nav lapas. Tā, iespējams, ir pārvietota, vai saitē ir drukas kļūda."
     },
     "server": {
       "heading": "Radās problēma",
-      "text": "Lapu nevarēja parādīt mūsu puses problēmas dēļ. Lūdzu, mēģiniet vēlreiz pēc dažām minūtēm."
+      "text": "Lapu nevarēja parādīt mūsu puses problēmas dēļ. Mēģiniet vēlreiz pēc dažām minūtēm."
     },
     "other": {
       "title": "Kļūda {{status}}",
       "heading": "Šo pieprasījumu nevarēja apstrādāt",
-      "text": "Pieprasījumu nevarēja izpildīt (kļūda {{status}}). Lūdzu, atgriezieties un mēģiniet vēlreiz."
+      "text": "Pieprasījumu nevarēja izpildīt (kļūda {{status}}). Atgriezieties un mēģiniet vēlreiz."
     },
     "tooMany": {
       "heading": "Pārāk daudz pieprasījumu",

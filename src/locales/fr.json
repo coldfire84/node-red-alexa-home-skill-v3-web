@@ -541,19 +541,19 @@
     "home": "Aller à l'accueil",
     "myDevices": "Mes appareils",
     "login": "Se connecter",
-    "help": "Besoin d'aide ? Consultez les <a href=\"/help\">pages d'aide</a>.",
+    "help": "Pour des guides et des réponses aux problèmes courants, consultez les <a href=\"/help\">pages d'aide</a>.",
     "notFound": {
       "heading": "Page introuvable",
       "text": "Aucune page n'existe à cette adresse. Elle a peut-être été déplacée, ou le lien contient une faute de frappe."
     },
     "server": {
       "heading": "Un problème est survenu",
-      "text": "La page n'a pas pu s'afficher en raison d'un problème de notre côté. Veuillez réessayer dans quelques minutes."
+      "text": "La page n'a pas pu être affichée en raison d'un problème de notre côté. Réessayez dans quelques minutes."
     },
     "other": {
       "title": "Erreur {{status}}",
       "heading": "Cette demande n'a pas pu être traitée",
-      "text": "La demande n'a pas pu aboutir (erreur {{status}}). Veuillez revenir en arrière et réessayer."
+      "text": "La demande n'a pas pu aboutir (erreur {{status}}). Revenez en arrière et réessayez."
     },
     "tooMany": {
       "heading": "Trop de requêtes",

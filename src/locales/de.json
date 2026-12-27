@@ -537,19 +537,19 @@
     "home": "Zur Startseite",
     "myDevices": "Meine Geräte",
     "login": "Anmelden",
-    "help": "Sie suchen Hilfe? Lesen Sie die <a href=\"/help\">Hilfeseiten</a>.",
+    "help": "Anleitungen und Antworten auf häufige Probleme finden Sie auf den <a href=\"/help\">Hilfeseiten</a>.",
     "notFound": {
       "heading": "Seite nicht gefunden",
       "text": "Unter dieser Adresse gibt es keine Seite. Sie wurde möglicherweise verschoben, oder der Link ist falsch geschrieben."
     },
     "server": {
       "heading": "Etwas ist schiefgelaufen",
-      "text": "Die Seite konnte wegen eines Problems auf unserer Seite nicht angezeigt werden. Bitte versuchen Sie es in ein paar Minuten erneut."
+      "text": "Die Seite konnte wegen eines Problems auf unserer Seite nicht angezeigt werden. Versuchen Sie es in ein paar Minuten erneut."
     },
     "other": {
       "title": "Fehler {{status}}",
       "heading": "Diese Anfrage konnte nicht bearbeitet werden",
-      "text": "Die Anfrage konnte nicht abgeschlossen werden (Fehler {{status}}). Bitte gehen Sie zurück und versuchen Sie es erneut."
+      "text": "Die Anfrage konnte nicht abgeschlossen werden (Fehler {{status}}). Gehen Sie zurück und versuchen Sie es erneut."
     },
     "tooMany": {
       "heading": "Zu viele Anfragen",

@@ -536,20 +536,20 @@
     "code": "Error {{status}}",
     "home": "Go to the home page",
     "myDevices": "My Devices",
-    "login": "Log in",
-    "help": "Looking for help? See the <a href=\"/help\">help pages</a>.",
+    "login": "Sign in",
+    "help": "For guides and answers to common problems, see the <a href=\"/help\">help pages</a>.",
     "notFound": {
       "heading": "Page not found",
       "text": "There is no page at this address. It may have moved, or the link may be mistyped."
     },
     "server": {
       "heading": "Something went wrong",
-      "text": "The page could not be shown because of a problem on our side. Please try again in a few minutes."
+      "text": "The page could not be shown because of a problem on our side. Try again in a few minutes."
     },
     "other": {
       "title": "Error {{status}}",
       "heading": "This request could not be handled",
-      "text": "The request could not be completed (error {{status}}). Please go back and try again."
+      "text": "The request could not be completed (error {{status}}). Go back and try again."
     },
     "tooMany": {
       "heading": "Too many requests",

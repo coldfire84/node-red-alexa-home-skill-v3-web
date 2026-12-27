@@ -545,7 +545,7 @@
     "home": "Przejdź na stronę główną",
     "myDevices": "Moje urządzenia",
     "login": "Zaloguj się",
-    "help": "Szukasz pomocy? Zajrzyj na <a href=\"/help\">strony pomocy</a>.",
+    "help": "Poradniki i odpowiedzi na częste problemy znajdziesz na <a href=\"/help\">stronach pomocy</a>.",
     "notFound": {
       "heading": "Nie znaleziono strony",
       "text": "Pod tym adresem nie ma żadnej strony. Mogła zostać przeniesiona albo link zawiera literówkę."

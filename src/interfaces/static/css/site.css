@@ -1413,5 +1413,11 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .auth .auth-lead{margin-bottom:8px}
 .auth form > .auth-message{margin:16px 0 0}
 .about-page .about-lead{font-size:clamp(18px,1.6vw,20px);line-height:1.5;color:var(--ink)}
+.error-page h1{font:500 clamp(30px,3vw,40px)/1.1 var(--f-display);letter-spacing:-.025em;margin:0 0 12px}
+.error-page .error-text{font-size:18px;line-height:1.5;color:var(--ink-2);margin:0 0 24px;max-width:52ch}
+.error-page .error-actions{display:flex;flex-wrap:wrap;gap:10px}
+.error-page .error-help{margin:24px 0 0;color:var(--ink-2)}
+.error-page .error-code{margin:24px 0 0;font:400 14px/1.4 var(--f-text);color:var(--ink-3)}
+.main-content.error-page{max-width:720px}
 .auth .auth-actions .btn-pill{white-space:normal;line-height:1.25;padding-block:12px;text-align:center}
 .auth h1[tabindex="-1"]:focus{outline:none}

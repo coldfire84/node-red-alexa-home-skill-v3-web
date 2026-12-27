@@ -537,14 +537,14 @@
     "home": "Siirry etusivulle",
     "myDevices": "Omat laitteet",
     "login": "Kirjaudu sisään",
-    "help": "Tarvitsetko apua? Katso <a href=\"/help\">ohjesivut</a>.",
+    "help": "Oppaita ja vastauksia yleisiin ongelmiin löydät <a href=\"/help\">ohjesivuilta</a>.",
     "notFound": {
       "heading": "Sivua ei löytynyt",
       "text": "Tässä osoitteessa ei ole sivua. Sivu on ehkä siirretty, tai linkissä voi olla kirjoitusvirhe."
     },
     "server": {
       "heading": "Jokin meni vikaan",
-      "text": "Sivua ei voitu näyttää palvelimellamme olevan ongelman vuoksi. Yritä uudelleen muutaman minuutin kuluttua."
+      "text": "Sivua ei voitu näyttää meidän päässämme olevan ongelman vuoksi. Yritä uudelleen muutaman minuutin kuluttua."
     },
     "other": {
       "title": "Virhe {{status}}",

@@ -298,7 +298,7 @@
   "errors": {
     "myDevices": "Os meus dispositivos",
     "login": "Iniciar sessão",
-    "help": "Precisa de ajuda? Consulte as <a href=\"/help\">páginas de ajuda</a>.",
+    "help": "Para guias e respostas a problemas comuns, consulte as <a href=\"/help\">páginas de ajuda</a>.",
     "notFound": {
       "text": "Não existe nenhuma página neste endereço. Pode ter sido movida, ou a ligação pode ter sido escrita incorretamente."
     },

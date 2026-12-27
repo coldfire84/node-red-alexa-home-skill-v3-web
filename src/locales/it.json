@@ -541,7 +541,7 @@
     "home": "Vai alla home page",
     "myDevices": "I miei dispositivi",
     "login": "Accedi",
-    "help": "Cerchi aiuto? Consulta le <a href=\"/help\">pagine della guida</a>.",
+    "help": "Per guide e risposte ai problemi più comuni, consulta le <a href=\"/help\">pagine della guida</a>.",
     "notFound": {
       "heading": "Pagina non trovata",
       "text": "Non esiste nessuna pagina a questo indirizzo. Potrebbe essere stata spostata oppure il link potrebbe contenere un errore."

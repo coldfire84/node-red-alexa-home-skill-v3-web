@@ -537,7 +537,7 @@
     "home": "Gå til startsiden",
     "myDevices": "Mine enheter",
     "login": "Logg på",
-    "help": "Ser du etter hjelp? Se <a href=\"/help\">hjelpesidene</a>.",
+    "help": "Du finner veiledninger og svar på vanlige problemer på <a href=\"/help\">hjelpesidene</a>.",
     "notFound": {
       "heading": "Fant ikke siden",
       "text": "Det finnes ingen side på denne adressen. Den kan ha blitt flyttet, eller lenken kan være feilskrevet."
