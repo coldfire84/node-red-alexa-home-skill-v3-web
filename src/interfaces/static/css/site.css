@@ -283,6 +283,8 @@ details.json summary::-webkit-details-marker{display:none}
 .dot-ok{background:var(--ok)}
 .dot-off{border:2px solid var(--ink-3);background:transparent}
 .link-card .btn-pill{margin-left:auto}
+.link-card{flex-wrap:wrap}
+.link-card>div{flex:1 1 auto;min-width:0}
 .toolbar{margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .toolbar .search{margin:0;flex:0 1 320px}
 .toolbar .search input{height:44px;font-size:15px;padding-left:42px;padding-right:16px;background:var(--sheet)}
@@ -291,7 +293,8 @@ details.json summary::-webkit-details-marker{display:none}
 .filters button{appearance:none;height:40px;padding:0 14px;border-radius:var(--r-chip);border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .filters button:hover{border-color:var(--ink-3);color:var(--ink)}
 .filters [aria-pressed=true],.filters [aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-.filters .c{font-variant-numeric:tabular-nums;opacity:.7}
+.filters .c{font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.filters [aria-pressed=true] .c{color:inherit;opacity:.8}
 .room{margin-top:28px}
 .room h2{font:600 15px/1 var(--f-text);color:var(--ink-2);margin:0 0 12px 4px;display:flex;gap:8px;align-items:center}
 .room h2 small{font-weight:400;color:var(--ink-3)}
