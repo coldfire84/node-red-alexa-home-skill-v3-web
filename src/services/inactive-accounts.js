@@ -398,7 +398,16 @@ async function runAsync({
           {
             _id: account._id,
             'inactivity.warnedAt': account.inactivity.warnedAt,
-            'inactivity.sending': null,
+            // A claim left by a stopped run does not hold it up; a live
+            // one is left to finish (cleared on the next run)
+            $or: [
+              { 'inactivity.sending': null },
+              {
+                'inactivity.sending': {
+                  $lt: new Date(time(start) - CLAIM_STALE_MS),
+                },
+              },
+            ],
           },
           { $unset: { inactivity: 1 } }
         );
@@ -425,14 +434,16 @@ async function runAsync({
       counts.resumedDeletions += 1;
       continue;
     }
+    let removed;
     try {
-      await accountDeletion.finishAsync(account, account.deleting.at);
+      removed = await accountDeletion.finishAsync(account, account.deleting.at);
       counts.resumedDeletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       continue;
     }
-    if (account.deleting.reason === 'inactive') {
+    // Confirmed only by the run that removed the account record
+    if (removed && account.deleting.reason === 'inactive') {
       if (await sendAsync(mailer, account, buildEmail('deleted', account)))
         counts.confirmations += 1;
       else counts.failedConfirmations += 1;
@@ -451,6 +462,7 @@ async function runAsync({
       continue;
     }
     let fresh;
+    let removed;
     try {
       // Read and checked again, then marked only while unchanged: from
       // the mark on, the account is deleted
@@ -469,13 +481,15 @@ async function runAsync({
         counts.becameActive += 1;
         continue;
       }
-      await accountDeletion.finishAsync(fresh, at);
+      removed = await accountDeletion.finishAsync(fresh, at);
       counts.deletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       continue;
     }
-    // To the address read just before the deletion
+    // Only from the run that removed the account record, to the address
+    // read just before the deletion
+    if (!removed) continue;
     if (await sendAsync(mailer, fresh, buildEmail('deleted', fresh)))
       counts.confirmations += 1;
     else counts.failedConfirmations += 1;

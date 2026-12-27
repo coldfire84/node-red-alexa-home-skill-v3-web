@@ -297,6 +297,78 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.ok(!/Recipient address|queued/.test(all), 'no server text');
   });
 
+  await t.test('a confirmation only from the run that removed the account record', async () => {
+    const u = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    const mark = at('2029-01-01T00:00Z');
+    assert.equal(await accountDeletion.markAsync(u, { reason: 'inactive', at: mark }), true);
+    // Two runs pick up the same stopped deletion at once
+    const mailer = fakeMailer({ delayMs: 10 });
+    const now = at('2029-01-01T01:00Z');
+    const [a, b] = await Promise.all([
+      run([u], { apply: true, now, mailer }),
+      run([u], { apply: true, now, mailer }),
+    ]);
+    assert.equal(mailer.sent.length, 1, 'one confirmation');
+    assert.equal(a.confirmations + b.confirmations, 1);
+    assert.equal(await Account.countDocuments({ _id: u._id }), 0);
+    // And directly: only the first finish removes the record
+    const v = await fullAccount();
+    await accountDeletion.markAsync(v, { reason: 'self', at: mark });
+    assert.equal(await accountDeletion.finishAsync(v, mark), true);
+    assert.equal(await accountDeletion.finishAsync(v, mark), false);
+  });
+
+  await t.test('use after a warning clears it past a stale send claim; a live claim waits a run', async () => {
+    const stale = await user({ lastSeen: { portal: at('2028-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-15T03:00Z') } });
+    const live = await user({ lastSeen: { portal: at('2028-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-20T02:00Z') } });
+    await run([stale, live], { apply: true, now: at('2028-12-20T03:00Z'), mailer: fakeMailer() });
+    assert.equal((await raw(stale)).inactivity, undefined, 'cleared, claim and all');
+    assert.ok((await raw(live)).inactivity.warnedAt, 'left while its claim is live');
+    await run([live], { apply: true, now: at('2028-12-21T01:00Z'), mailer: fakeMailer() });
+    assert.ok((await raw(live)).inactivity.warnedAt, 'still live (under a day)');
+    await run([live], { apply: true, now: at('2028-12-22T03:00Z'), mailer: fakeMailer() });
+    assert.equal((await raw(live)).inactivity, undefined, 'cleared once the claim is stale');
+  });
+
+  // Creates a device and a token for u just before its account record is
+  // removed (as a request arriving during the deletion would)
+  async function withLateRecords(u, fn) {
+    const realDeleteOne = Account.deleteOne;
+    let created = false;
+    Account.deleteOne = function (...args) {
+      const filter = args[0] || {};
+      if (!created && String(filter._id) === String(u._id)) {
+        created = true;
+        return Promise.all([fixtures.createDevice(u), fixtures.bearerToken(u)]).then(() => realDeleteOne.apply(this, args));
+      }
+      return realDeleteOne.apply(this, args);
+    };
+    try {
+      await fn();
+    } finally {
+      Account.deleteOne = realDeleteOne;
+    }
+    assert.ok(created, 'the late records were made');
+  }
+
+  await t.test('records created during the deletion are removed too (job and My Account)', async () => {
+    const byJob = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    await run([byJob], { apply: true, now: at('2028-12-10T03:00Z'), mailer: fakeMailer() });
+    await withLateRecords(byJob, async () => {
+      const c = await run([byJob], { apply: true, now: at('2029-01-11T03:00Z'), mailer: fakeMailer() });
+      assert.equal(c.deletions, 1);
+    });
+    assert.deepEqual(Object.values(await leftOf(byJob)), [0, 0, 0, 0, 0, 0, 0]);
+
+    const bySelf = await fullAccount();
+    const browser = await fixtures.login(app, bySelf);
+    await withLateRecords(bySelf, async () => {
+      const res = await browser.delete('/account/' + bySelf._id).set('Origin', SITE_ORIGIN);
+      assert.equal(res.status, 202);
+    });
+    assert.deepEqual(Object.values(await leftOf(bySelf)), [0, 0, 0, 0, 0, 0, 0]);
+  });
+
   await t.test('exports: any PIN value, 0 and "0" too, is left out', async () => {
     const u = await fixtures.createUser();
     const pins = [0, '0', '1234', '', null];

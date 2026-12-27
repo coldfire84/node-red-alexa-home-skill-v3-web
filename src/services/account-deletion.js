@@ -13,7 +13,9 @@
 //      devices with their state, its MQTT topics document, and any
 //      verification or password reset codes;
 //   3. the account record itself, last (with its MQTT password and
-//      lastSeen dates).
+//      lastSeen dates);
+//   4. step 2 once more, for anything created while it ran (by the ids
+//      read before the mark).
 // A deletion stopped part way leaves the account marked; the unused-account
 // job finishes it (finishAsync). MQTT ACLs are shared patterns (%u), not
 // per account, so there is nothing of the account's in them.
@@ -39,11 +41,8 @@ async function markAsync(account, { reason, at = new Date(), guard = {} }) {
   return result.matchedCount === 1;
 }
 
-/**
- * Removes what belongs to a marked account, then the account record if it
- * still carries the mark at (deleting.at). Repeating it is harmless.
- */
-async function finishAsync(account, at) {
+/** Removes what belongs to account (step 2). Repeating it is harmless. */
+async function removeRecordsAsync(account) {
   const userId = account._id;
   await alexaGateway.unlinkAsync(userId);
   await oauthModels.GrantCode.deleteMany({ user: userId });
@@ -57,7 +56,22 @@ async function finishAsync(account, at) {
     await Topics.deleteOne({ _id: account.topics });
   await VerifyEmail.deleteMany({ user: userId });
   await LostPassword.deleteMany({ user: userId });
-  await Account.deleteOne({ _id: userId, 'deleting.at': at });
+}
+
+/**
+ * Removes what belongs to a marked account, then the account record if it
+ * still carries the mark at (deleting.at), then what belongs to it once
+ * more. Resolves true only when this call removed the account record.
+ * Repeating it is harmless.
+ */
+async function finishAsync(account, at) {
+  await removeRecordsAsync(account);
+  const result = await Account.deleteOne({
+    _id: account._id,
+    'deleting.at': at,
+  });
+  await removeRecordsAsync(account);
+  return result.deletedCount === 1;
 }
 
 /**
