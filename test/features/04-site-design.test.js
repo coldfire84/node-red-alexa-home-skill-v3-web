@@ -349,6 +349,43 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
+  await t.test('My Devices: view and sort controls, and the data the page sorts by', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.createDevice(user, { friendlyName: 'Desk Lamp', attributes: { roomHint: 'Office' } });
+    await fixtures.createDevice(user, { friendlyName: 'Kettle', displayCategories: ['SMARTPLUG'], attributes: { roomHint: 'Kitchen' }, capabilities: ['PowerController', 'BrightnessController', 'ColorController', 'ColorTemperatureController'] });
+    const agent = await fixtures.login(app, user);
+    const page = (await html(agent, '/devices')).text;
+    // A segmented Cards / List control, Cards pressed until the browser says otherwise
+    assert.match(page, /<div class="seg" role="group" aria-label="View" data-device-views>/);
+    assert.match(page, /<button type="button" data-view="cards" aria-pressed="true">/);
+    assert.match(page, /<button type="button" data-view="list" aria-pressed="false">/);
+    // Sort: a labelled select, Room first
+    assert.match(page, /<label class="sort-pill" for="dev-sort">/);
+    const options = [...page.matchAll(/<option value="([a-z]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(options, ['room', 'name', 'type', 'newest']);
+    // Each device carries its name, room, type and when it was added
+    const rows = [...page.matchAll(/<li data-k="[a-z]+" data-name="[^"]*" data-sort-name="([^"]*)" data-room="([^"]*)" data-type="([^"]*)" data-created="(\d+)">/g)];
+    assert.equal(rows.length, 2);
+    const kettle = rows.find((r) => r[1] === 'Kettle');
+    assert.deepEqual(kettle.slice(2, 4), ['Kitchen', 'Smart Plug/ Outlet']);
+    assert.ok(Math.abs(Number(kettle[4]) - Date.now() / 1000) < 600, 'created time from the ObjectId');
+    // The one list used by the other orders, and the list's column names
+    assert.match(page, /<section class="room room-flat" aria-labelledby="room-all" hidden data-device-flat>/);
+    assert.match(page, /class="dev-list-head" aria-hidden="true"/);
+    // Past two capabilities, the list shows a count; every name stays in the page
+    assert.match(page, /<span class="chip cap-more" aria-hidden="true">\+2<\/span>/);
+    // The stored view is applied by the header's theme script, before the page is drawn
+    assert.match(page, /localStorage\.getItem\('site-devices-view'\) === 'list'\) root\.setAttribute\('data-devices-view', 'list'\)/);
+    const js = fs.readFileSync(path.join(STATIC, 'js', 'site.js'), 'utf8');
+    assert.match(js, /'site-devices-sort'/);
+    assert.match(js, /client\.sortedBy/);
+    // Every language names the controls
+    for (const { code } of i18n.LANGUAGES) {
+      const res = await html(agent, '/devices', code);
+      assert.equal(res.status, 200, code);
+    }
+  });
+
   await t.test('the site icon: new file names, every one served', async () => {
     const res = await html(request(app), '/about');
     const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);

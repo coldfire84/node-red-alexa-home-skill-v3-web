@@ -263,6 +263,24 @@
       "heading": "No devices yet",
       "text": "Add a device here, then link Alexa or Google Home and add its node to Node-RED.",
       "help": "Add your first device"
+    },
+    "view": {
+      "label": "View",
+      "cards": "Cards",
+      "list": "List"
+    },
+    "sort": {
+      "label": "Sort by",
+      "room": "Room",
+      "name": "Name, A to Z",
+      "type": "Type",
+      "newest": "Newest first",
+      "all": "All devices"
+    },
+    "list": {
+      "type": "Type",
+      "room": "Room",
+      "state": "State"
     }
   },
   "deviceForm": {
@@ -412,7 +430,9 @@
     "confirmDeleteAccount": "Are you sure you want to delete your account/ all related data? This cannot be undone!",
     "registerFailed": "Failed to create user account, response: {{response}}",
     "passwordsDontMatch": "Passwords Don't Match",
-    "reviewHelp": "What each issue means"
+    "reviewHelp": "What each issue means",
+    "sortedBy": "Sorted by {{order}}",
+    "viewShown": "{{view}} view"
   },
   "rules": {
     "friendlyName": {

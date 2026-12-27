@@ -265,6 +265,24 @@
       "heading": "Ierīču vēl nav",
       "text": "Pievienojiet ierīci šeit, pēc tam sasaistiet Alexa vai Google Home un pievienojiet tās mezglu Node-RED.",
       "help": "Pievienojiet savu pirmo ierīci"
+    },
+    "view": {
+      "label": "Skats",
+      "cards": "Kartītes",
+      "list": "Saraksts"
+    },
+    "sort": {
+      "label": "Kārtot pēc",
+      "room": "Telpas",
+      "name": "Nosaukuma, A–Z",
+      "type": "Tipa",
+      "newest": "Jaunākās vispirms",
+      "all": "Visas ierīces"
+    },
+    "list": {
+      "type": "Tips",
+      "room": "Telpa",
+      "state": "Stāvoklis"
     }
   },
   "deviceForm": {
@@ -416,7 +434,9 @@
     "confirmDeleteAccount": "Vai tiešām vēlaties dzēst savu kontu/ visus saistītos datus? Šo darbību nevar atsaukt!",
     "registerFailed": "Neizdevās izveidot lietotāja kontu, atbilde: {{response}}",
     "passwordsDontMatch": "Paroles nesakrīt",
-    "reviewHelp": "Ko nozīmē katra problēma"
+    "reviewHelp": "Ko nozīmē katra problēma",
+    "sortedBy": "Sakārtots: {{order}}",
+    "viewShown": "Skats: {{view}}"
   },
   "rules": {
     "friendlyName": {

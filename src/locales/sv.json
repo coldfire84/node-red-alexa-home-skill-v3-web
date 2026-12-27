@@ -263,6 +263,24 @@
       "heading": "Inga enheter än",
       "text": "Lägg till en enhet här, länka sedan Alexa eller Google Home och lägg till enhetens nod i Node-RED.",
       "help": "Lägg till din första enhet"
+    },
+    "view": {
+      "label": "Visning",
+      "cards": "Kort",
+      "list": "Lista"
+    },
+    "sort": {
+      "label": "Sortera efter",
+      "room": "Rum",
+      "name": "Namn, A till Ö",
+      "type": "Typ",
+      "newest": "Nyast först",
+      "all": "Alla enheter"
+    },
+    "list": {
+      "type": "Typ",
+      "room": "Rum",
+      "state": "Läge"
     }
   },
   "deviceForm": {
@@ -412,7 +430,9 @@
     "confirmDeleteAccount": "Vill du verkligen radera ditt konto/alla tillhörande uppgifter? Det går inte att ångra!",
     "registerFailed": "Det gick inte att skapa användarkontot, svar: {{response}}",
     "passwordsDontMatch": "Lösenorden matchar inte",
-    "reviewHelp": "Vad varje problem betyder"
+    "reviewHelp": "Vad varje problem betyder",
+    "sortedBy": "Sorterat efter {{order}}",
+    "viewShown": "Visning: {{view}}"
   },
   "rules": {
     "friendlyName": {

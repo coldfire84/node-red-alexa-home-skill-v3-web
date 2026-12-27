@@ -27,6 +27,8 @@
       // in another tab, so it holds even when the browser cannot keep it
       var choice = 'system';
       try { choice = valid(window.localStorage.getItem(KEY)); } catch (e) {}
+      // My Devices: cards or a list, set here so the page is drawn in it
+      try { if (window.localStorage.getItem('site-devices-view') === 'list') root.setAttribute('data-devices-view', 'list'); } catch (e) {}
       function apply() {
         var theme = choice === 'system' ? (media && media.matches ? 'dark' : 'light') : choice;
         root.setAttribute('data-bs-theme', theme);

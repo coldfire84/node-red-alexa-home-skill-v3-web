@@ -100,7 +100,24 @@ const STATES = [
     url: '/auth/start?client_id=99&response_type=code&redirect_uri=https%3A%2F%2Fexample.test%2F',
   },
   { name: 'change-password', url: '/change-password', as: 'user' },
-  { name: 'my-devices', url: '/devices', as: 'user' },
+  {
+    name: 'my-devices',
+    url: '/devices',
+    as: 'user',
+    run: "const v = document.querySelector('[data-view=cards]'); if (v) v.click(); const s = document.querySelector('[data-device-sort]'); if (s) { s.value = 'room'; s.dispatchEvent(new Event('change')); } await wait(300);",
+  },
+  {
+    name: 'my-devices-list',
+    url: '/devices',
+    as: 'user',
+    run: "document.querySelector('[data-view=list]').click(); await wait(300);",
+  },
+  {
+    name: 'my-devices-list-by-name',
+    url: '/devices',
+    as: 'user',
+    run: "document.querySelector('[data-view=list]').click(); const s = document.querySelector('[data-device-sort]'); s.value = 'name'; s.dispatchEvent(new Event('change')); await wait(300);",
+  },
   {
     name: 'device-form',
     url: '/devices',

@@ -263,6 +263,24 @@
       "heading": "Ei vielä laitteita",
       "text": "Lisää laite täällä, linkitä sitten Alexa tai Google Home ja lisää laitteen solmu Node-REDiin.",
       "help": "Lisää ensimmäinen laitteesi"
+    },
+    "view": {
+      "label": "Näkymä",
+      "cards": "Kortit",
+      "list": "Luettelo"
+    },
+    "sort": {
+      "label": "Järjestys",
+      "room": "Huone",
+      "name": "Nimi, A–Ö",
+      "type": "Tyyppi",
+      "newest": "Uusimmat ensin",
+      "all": "Kaikki laitteet"
+    },
+    "list": {
+      "type": "Tyyppi",
+      "room": "Huone",
+      "state": "Tila"
     }
   },
   "deviceForm": {
@@ -412,7 +430,9 @@
     "confirmDeleteAccount": "Haluatko varmasti poistaa tilisi ja kaikki siihen liittyvät tiedot? Tätä ei voi kumota!",
     "registerFailed": "Käyttäjätilin luonti epäonnistui, vastaus: {{response}}",
     "passwordsDontMatch": "Salasanat eivät täsmää",
-    "reviewHelp": "Mitä kukin ongelma tarkoittaa"
+    "reviewHelp": "Mitä kukin ongelma tarkoittaa",
+    "sortedBy": "Järjestys: {{order}}",
+    "viewShown": "Näkymä: {{view}}"
   },
   "rules": {
     "friendlyName": {

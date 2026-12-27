@@ -142,7 +142,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         }
         assert.match(
           r,
-          /<span class="dev-actions device-manage"><button[^>]*>Edit<\/button><button[^>]*>Delete<\/button><\/span>/
+          /<span class="dev-actions device-manage"><button[^>]*><svg[^>]*><use[^>]*><\/use><\/svg><span class="act-lbl">Edit<\/span><\/button><button[^>]*><svg[^>]*><use[^>]*><\/use><\/svg><span class="act-lbl">Delete<\/span><\/button><\/span>/
         );
       }
       assert.match(row(clean[0]), /aria-label="Edit Kitchen Light"/);

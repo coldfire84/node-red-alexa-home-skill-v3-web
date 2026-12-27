@@ -263,6 +263,24 @@
       "heading": "Noch keine Geräte",
       "text": "Legen Sie hier ein Gerät an, verknüpfen Sie dann Alexa oder Google Home und fügen Sie seinen Node in Node-RED hinzu.",
       "help": "Erstes Gerät hinzufügen"
+    },
+    "view": {
+      "label": "Ansicht",
+      "cards": "Karten",
+      "list": "Liste"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "room": "Raum",
+      "name": "Name, A bis Z",
+      "type": "Typ",
+      "newest": "Neueste zuerst",
+      "all": "Alle Geräte"
+    },
+    "list": {
+      "type": "Typ",
+      "room": "Raum",
+      "state": "Status"
     }
   },
   "deviceForm": {
@@ -412,7 +430,9 @@
     "confirmDeleteAccount": "Möchten Sie Ihr Konto und alle zugehörigen Daten wirklich löschen? Dies kann nicht rückgängig gemacht werden!",
     "registerFailed": "Das Benutzerkonto konnte nicht erstellt werden, Antwort: {{response}}",
     "passwordsDontMatch": "Passwörter stimmen nicht überein",
-    "reviewHelp": "Was die einzelnen Probleme bedeuten"
+    "reviewHelp": "Was die einzelnen Probleme bedeuten",
+    "sortedBy": "Sortiert nach {{order}}",
+    "viewShown": "Ansicht: {{view}}"
   },
   "rules": {
     "friendlyName": {

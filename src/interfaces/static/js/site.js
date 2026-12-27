@@ -52,7 +52,7 @@
   var finder = document.querySelector('[data-device-search]');
   var tiles = document.querySelectorAll('.grid-dev > li[data-k]');
   var kind = 'all';
-  var showDevices = function () {
+  var showDevices = function (quiet) {
     var q = finder ? finder.querySelector('input').value.trim().toLowerCase() : '';
     var shown = 0;
     tiles.forEach(function (li) {
@@ -65,6 +65,7 @@
     if (none) none.hidden = shown > 0;
     // How many are shown, said once typing or choosing pauses (WCAG 4.1.3)
     clearTimeout(countTimer);
+    if (quiet === true) return;
     countTimer = setTimeout(function () {
       if (window.siteText) announce(window.siteText.t('client.devicesShown', { count: shown }, String(shown)));
     }, 500);
@@ -95,6 +96,70 @@
   if (finder) {
     finder.addEventListener('submit', function (e) { e.preventDefault(); });
     finder.querySelector('input').addEventListener('input', showDevices);
+  }
+
+  // My devices: cards or a list, and the order. Both are kept in this
+  // browser. Sorted by room, the devices sit under their room headings as
+  // the server drew them; any other order is one list with the room shown
+  // on each device. Only the page changes: nothing is sent anywhere
+  var VIEW_KEY = 'site-devices-view';
+  var SORT_KEY = 'site-devices-sort';
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var viewButtons = document.querySelectorAll('[data-device-views] [data-view]');
+  var sorter = document.querySelector('[data-device-sort]');
+  var flat = document.querySelector('[data-device-flat]');
+  var page = document.querySelector('.devices-page');
+  tiles.forEach(function (li, i) { li.siteHome = li.parentNode; li.siteIndex = i; });
+  var setView = function (view, say) {
+    view = view === 'list' ? 'list' : 'cards';
+    if (view === 'list') document.documentElement.setAttribute('data-devices-view', 'list');
+    else document.documentElement.removeAttribute('data-devices-view');
+    var label = '';
+    viewButtons.forEach(function (b) {
+      var on = b.getAttribute('data-view') === view;
+      b.setAttribute('aria-pressed', String(on));
+      if (on) label = b.textContent.trim();
+    });
+    store.set(VIEW_KEY, view);
+    if (say) announce(window.siteText ? window.siteText.t('client.viewShown', { view: label }, label) : label);
+  };
+  var collator = window.Intl ? new Intl.Collator(document.documentElement.lang || undefined, { sensitivity: 'base', numeric: true }) : null;
+  var byText = function (a, b) { return collator ? collator.compare(a, b) : (a < b ? -1 : a > b ? 1 : 0); };
+  var ORDERS = {
+    name: function (a, b) { return byText(a.getAttribute('data-sort-name'), b.getAttribute('data-sort-name')); },
+    type: function (a, b) { return byText(a.getAttribute('data-type'), b.getAttribute('data-type')) || ORDERS.name(a, b); },
+    newest: function (a, b) { return (Number(b.getAttribute('data-created')) - Number(a.getAttribute('data-created'))) || ORDERS.name(a, b); }
+  };
+  var setSort = function (order, say) {
+    if (!sorter || !flat) return;
+    if (!ORDERS[order]) order = 'room';
+    sorter.value = order;
+    var list = [].slice.call(tiles);
+    if (order === 'room') {
+      list.sort(function (a, b) { return a.siteIndex - b.siteIndex; }).forEach(function (li) { li.siteHome.appendChild(li); });
+      if (page) page.removeAttribute('data-sort');
+    } else {
+      var ul = flat.querySelector('ul');
+      list.sort(ORDERS[order]).forEach(function (li) { ul.appendChild(li); });
+      if (page) page.setAttribute('data-sort', 'flat');
+    }
+    store.set(SORT_KEY, order);
+    showDevices(true);
+    if (say) {
+      var name = sorter.options[sorter.selectedIndex].text;
+      announce(window.siteText ? window.siteText.t('client.sortedBy', { order: name }, name) : name);
+    }
+  };
+  if (viewButtons.length) {
+    setView(store.get(VIEW_KEY));
+    viewButtons.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view'), true); }); });
+  }
+  if (sorter) {
+    if (store.get(SORT_KEY) && store.get(SORT_KEY) !== 'room') setSort(store.get(SORT_KEY));
+    sorter.addEventListener('change', function () { setSort(sorter.value, true); });
   }
 
   // Dialogs opened from a script (the admin pages) give the focus back to

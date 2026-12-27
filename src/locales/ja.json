@@ -261,6 +261,24 @@
       "heading": "まだデバイスがありません",
       "text": "ここでデバイスを追加し、Alexa または Google Home をリンクして、そのノードを Node-RED に追加します。",
       "help": "最初のデバイスを追加する"
+    },
+    "view": {
+      "label": "表示",
+      "cards": "カード",
+      "list": "リスト"
+    },
+    "sort": {
+      "label": "並べ替え",
+      "room": "部屋",
+      "name": "名前（A→Z）",
+      "type": "種類",
+      "newest": "新しい順",
+      "all": "すべてのデバイス"
+    },
+    "list": {
+      "type": "種類",
+      "room": "部屋",
+      "state": "状態"
     }
   },
   "deviceForm": {
@@ -408,7 +426,9 @@
     "confirmDeleteAccount": "アカウントと関連するすべてのデータを削除してもよろしいですか？この操作は元に戻せません！",
     "registerFailed": "ユーザーアカウントを作成できませんでした。応答: {{response}}",
     "passwordsDontMatch": "パスワードが一致しません",
-    "reviewHelp": "各問題の意味"
+    "reviewHelp": "各問題の意味",
+    "sortedBy": "{{order}}で並べ替えました",
+    "viewShown": "{{view}}表示"
   },
   "rules": {
     "friendlyName": {

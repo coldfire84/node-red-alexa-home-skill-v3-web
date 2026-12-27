@@ -267,6 +267,24 @@
       "heading": "Nie masz jeszcze urządzeń",
       "text": "Dodaj tutaj urządzenie, potem połącz Alexę lub Google Home i dodaj jego węzeł do Node-RED.",
       "help": "Dodaj swoje pierwsze urządzenie"
+    },
+    "view": {
+      "label": "Widok",
+      "cards": "Karty",
+      "list": "Lista"
+    },
+    "sort": {
+      "label": "Sortuj według",
+      "room": "Pomieszczenia",
+      "name": "Nazwy, od A do Z",
+      "type": "Typu",
+      "newest": "Od najnowszych",
+      "all": "Wszystkie urządzenia"
+    },
+    "list": {
+      "type": "Typ",
+      "room": "Pomieszczenie",
+      "state": "Stan"
     }
   },
   "deviceForm": {
@@ -420,7 +438,9 @@
     "confirmDeleteAccount": "Czy na pewno chcesz usunąć konto/ wszystkie powiązane dane? Tej operacji nie można cofnąć!",
     "registerFailed": "Nie udało się utworzyć konta użytkownika, odpowiedź: {{response}}",
     "passwordsDontMatch": "Hasła nie są zgodne",
-    "reviewHelp": "Co oznacza każdy problem"
+    "reviewHelp": "Co oznacza każdy problem",
+    "sortedBy": "Posortowano: {{order}}",
+    "viewShown": "Widok: {{view}}"
   },
   "rules": {
     "friendlyName": {

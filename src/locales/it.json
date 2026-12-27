@@ -265,6 +265,24 @@
       "heading": "Ancora nessun dispositivo",
       "text": "Aggiungi qui un dispositivo, poi collega Alexa o Google Home e aggiungi il suo nodo a Node-RED.",
       "help": "Aggiungi il tuo primo dispositivo"
+    },
+    "view": {
+      "label": "Vista",
+      "cards": "Schede",
+      "list": "Elenco"
+    },
+    "sort": {
+      "label": "Ordina per",
+      "room": "Stanza",
+      "name": "Nome, dalla A alla Z",
+      "type": "Tipo",
+      "newest": "Più recenti prima",
+      "all": "Tutti i dispositivi"
+    },
+    "list": {
+      "type": "Tipo",
+      "room": "Stanza",
+      "state": "Stato"
     }
   },
   "deviceForm": {
@@ -416,7 +434,9 @@
     "confirmDeleteAccount": "Vuoi davvero eliminare il tuo account/ tutti i dati collegati? L'operazione non può essere annullata!",
     "registerFailed": "Impossibile creare l'account utente, risposta: {{response}}",
     "passwordsDontMatch": "Le password non corrispondono",
-    "reviewHelp": "Cosa significa ogni problema"
+    "reviewHelp": "Cosa significa ogni problema",
+    "sortedBy": "Ordinati per {{order}}",
+    "viewShown": "Vista: {{view}}"
   },
   "rules": {
     "friendlyName": {

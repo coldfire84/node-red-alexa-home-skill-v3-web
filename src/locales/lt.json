@@ -267,6 +267,24 @@
       "heading": "Įrenginių dar nėra",
       "text": "Pridėkite įrenginį čia, tada susiekite Alexa arba Google Home ir pridėkite jo mazgą į Node-RED.",
       "help": "Pridėkite pirmąjį įrenginį"
+    },
+    "view": {
+      "label": "Rodinys",
+      "cards": "Kortelės",
+      "list": "Sąrašas"
+    },
+    "sort": {
+      "label": "Rikiuoti pagal",
+      "room": "Kambarį",
+      "name": "Pavadinimą, A–Ž",
+      "type": "Tipą",
+      "newest": "Naujausius pirmiau",
+      "all": "Visi įrenginiai"
+    },
+    "list": {
+      "type": "Tipas",
+      "room": "Kambarys",
+      "state": "Būsena"
     }
   },
   "deviceForm": {
@@ -420,7 +438,9 @@
     "confirmDeleteAccount": "Ar tikrai norite ištrinti savo paskyrą / visus susijusius duomenis? Šio veiksmo anuliuoti negalima!",
     "registerFailed": "Nepavyko sukurti naudotojo paskyros, atsakymas: {{response}}",
     "passwordsDontMatch": "Slaptažodžiai nesutampa",
-    "reviewHelp": "Ką reiškia kiekviena problema"
+    "reviewHelp": "Ką reiškia kiekviena problema",
+    "sortedBy": "Surikiuota: {{order}}",
+    "viewShown": "Rodinys: {{view}}"
   },
   "rules": {
     "friendlyName": {

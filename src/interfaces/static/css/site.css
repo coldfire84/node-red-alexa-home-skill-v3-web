@@ -1338,3 +1338,70 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   .works-photo{display:none}
 }
 @media (min-width:601px) and (max-width:900px){.hero-photo picture{aspect-ratio:16/9}}
+
+/* My Devices: the view (cards or a list) and the order */
+.view-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.sort-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 36px 0 16px;border-radius:var(--r-chip);background:var(--well);color:var(--ink-2);font:500 14px/1 var(--f-text);margin:0;cursor:pointer}
+.sort-pill select{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--f-text);padding:0;height:100%;cursor:pointer;position:static}
+.sort-pill select::after{content:none}
+.sort-pill select:focus-visible{outline:none}
+.sort-pill:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.sort-pill .ic{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink-2)}
+.sort-pill select option{color:#1d1d1f;background:#fff}
+.view-tools .seg button{height:36px}
+.dev-meta{display:none;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.dev-type,.dev-room{display:none}
+.devices-page[data-sort=flat] .dev-meta,.devices-page[data-sort=flat] .dev-room{display:inline}
+.devices-page[data-sort=flat] .dev-meta{display:flex}
+.cap-more{display:none}
+.dev-list-head{display:none}
+.room-flat{margin-top:28px}
+/* The list: one row a device, the columns lined up under the heading row */
+[data-devices-view=list] .devices-page{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 152px}
+[data-devices-view=list] .devices-page[data-sort=flat]{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 152px}
+[data-devices-view=list] .dev-list-head{display:grid;grid-template-columns:var(--dev-cols);gap:0 16px;padding:22px 17px 0;font:600 12px/1.2 var(--f-text);letter-spacing:.02em;color:var(--ink-3)}
+[data-devices-view=list] .dev-list-head .lh-room{display:none}
+[data-devices-view=list] .devices-page[data-sort=flat] .dev-list-head .lh-room{display:block}
+[data-devices-view=list] .dev-list-head .lh-manage{text-align:right}
+[data-devices-view=list] .dev-list-head+.dev-none+.room,[data-devices-view=list] .dev-list-head~.room{margin-top:14px}
+[data-devices-view=list] .grid-dev{display:flex;flex-direction:column;gap:0;background:var(--sheet);border-radius:var(--r-card);overflow:hidden}
+[data-devices-view=list] .grid-dev>li+li{border-top:1px solid var(--line)}
+[data-devices-view=list] .dev{display:grid;grid-template-columns:var(--dev-cols);grid-template-areas:"name type caps state act";align-items:center;gap:4px 16px;padding:10px 16px;border-radius:0;min-height:64px;background:transparent}
+[data-devices-view=list] .devices-page[data-sort=flat] .dev{grid-template-areas:"name type room caps state act"}
+[data-devices-view=list] .dev:hover{box-shadow:none;border-color:transparent;background:var(--well)}
+[data-devices-view=list] .dev:focus-within{border-color:var(--ink-3)}
+[data-devices-view=list] .dev-open{border-radius:0}
+[data-devices-view=list] .dev-top{grid-area:name;align-items:center;gap:12px;min-width:0}
+[data-devices-view=list] .dev-top>span:last-child{min-width:0}
+[data-devices-view=list] .dev .ico{width:36px;height:36px}
+[data-devices-view=list] .dev-name{font-size:15px}
+[data-devices-view=list] .dev-desc{font-size:13px}
+[data-devices-view=list] .dev-meta,[data-devices-view=list] .dev-foot{display:contents}
+[data-devices-view=list] .dev-meta>*,[data-devices-view=list] .dev-foot>*{position:relative;z-index:1;pointer-events:none}
+[data-devices-view=list] .dev .dev-actions{pointer-events:auto}
+.dev-actions .ic{display:none}
+[data-devices-view=list] .dev-type{display:block;grid-area:type;font-size:14px;color:var(--ink-2)}
+[data-devices-view=list] .dev-room{display:none}
+[data-devices-view=list] .devices-page[data-sort=flat] .dev-room{display:block;grid-area:room;font-size:14px;color:var(--ink-2)}
+[data-devices-view=list] .dev-caps{grid-area:caps;flex-wrap:nowrap;gap:4px;min-width:0}
+[data-devices-view=list] .dev-caps .chip{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+[data-devices-view=list] .dev-caps .cap-more{flex:none}
+[data-devices-view=list] .dev-caps .chip{font-size:12px}
+[data-devices-view=list] .cap-extra{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+[data-devices-view=list] .cap-more{display:inline-flex}
+[data-devices-view=list] .dev-state{grid-area:state;font-size:14px}
+[data-devices-view=list] .dev-actions{grid-area:act;justify-content:flex-end;margin-left:0}
+[data-devices-view=list] .dev-flag{grid-column:1/-1;grid-row:2;padding-left:48px}
+@media (max-width:900px){
+  .view-tools{margin-left:0;width:100%;justify-content:space-between}
+  [data-devices-view=list] .dev-list-head{display:none}
+  [data-devices-view=list] .devices-page .dev,[data-devices-view=list] .devices-page[data-sort=flat] .dev{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name act" "type act" "flag act";gap:2px 12px;padding:10px 12px 10px 14px}
+  [data-devices-view=list] .dev-meta{display:block;grid-area:type;padding-left:48px;line-height:1.4}
+  [data-devices-view=list] .dev-actions .ic{display:inline-block}
+  [data-devices-view=list] .dev-actions .act-lbl{display:none}
+  [data-devices-view=list] .dev-actions .btn-pill{width:40px;min-height:40px;padding:0;justify-content:center}
+  [data-devices-view=list] .dev-type,[data-devices-view=list] .devices-page[data-sort=flat] .dev-room{display:inline;font-size:13px;color:var(--ink-3)}
+  [data-devices-view=list] .devices-page[data-sort=flat] .dev-room::before{content:"\00b7";padding:0 6px}
+  [data-devices-view=list] .dev-caps,[data-devices-view=list] .dev-state,[data-devices-view=list] .dev-desc{display:none}
+  [data-devices-view=list] .dev-flag{grid-area:flag;grid-row:auto;grid-column:auto;padding-left:48px}
+}

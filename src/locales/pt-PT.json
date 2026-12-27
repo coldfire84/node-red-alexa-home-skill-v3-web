@@ -145,6 +145,15 @@
     "empty": {
       "text": "Adicione aqui um dispositivo, depois associe a Alexa ou o Google Home e adicione o respetivo nó ao Node-RED.",
       "help": "Adicione o seu primeiro dispositivo"
+    },
+    "view": {
+      "label": "Vista"
+    },
+    "sort": {
+      "room": "Divisão"
+    },
+    "list": {
+      "room": "Divisão"
     }
   },
   "deviceForm": {
@@ -219,7 +228,8 @@
     "confirmDeleteTokens": "Tem a certeza de que pretende eliminar os seus tokens OAuth? Terá de associar novamente as suas contas Amazon/Google para voltar a utilizar este serviço!",
     "confirmDeleteAccount": "Tem a certeza de que pretende eliminar a sua conta e todos os dados relacionados? Esta ação não pode ser anulada!",
     "registerFailed": "Falha ao criar a conta de utilizador. Resposta: {{response}}",
-    "passwordsDontMatch": "As palavras-passe não coincidem"
+    "passwordsDontMatch": "As palavras-passe não coincidem",
+    "viewShown": "Vista: {{view}}"
   },
   "rules": {
     "friendlyName": {

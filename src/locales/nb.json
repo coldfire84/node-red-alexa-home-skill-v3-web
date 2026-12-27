@@ -263,6 +263,24 @@
       "heading": "Ingen enheter ennå",
       "text": "Legg til en enhet her, koble deretter til Alexa eller Google Home, og legg til noden for enheten i Node-RED.",
       "help": "Legg til den første enheten din"
+    },
+    "view": {
+      "label": "Visning",
+      "cards": "Kort",
+      "list": "Liste"
+    },
+    "sort": {
+      "label": "Sorter etter",
+      "room": "Rom",
+      "name": "Navn, A til Å",
+      "type": "Type",
+      "newest": "Nyeste først",
+      "all": "Alle enheter"
+    },
+    "list": {
+      "type": "Type",
+      "room": "Rom",
+      "state": "Tilstand"
     }
   },
   "deviceForm": {
@@ -412,7 +430,9 @@
     "confirmDeleteAccount": "Er du sikker på at du vil slette kontoen din og alle tilhørende data? Dette kan ikke angres!",
     "registerFailed": "Kunne ikke opprette brukerkontoen, svar: {{response}}",
     "passwordsDontMatch": "Passordene er ikke like",
-    "reviewHelp": "Hva hvert problem betyr"
+    "reviewHelp": "Hva hvert problem betyr",
+    "sortedBy": "Sortert etter {{order}}",
+    "viewShown": "Visning: {{view}}"
   },
   "rules": {
     "friendlyName": {

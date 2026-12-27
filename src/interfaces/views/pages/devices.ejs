@@ -81,24 +81,37 @@
       <% ['lights', 'plugs', 'climate', 'blinds', 'security', 'media', 'sensors', 'other'].forEach(function (k) { if (!counts[k]) return; %><button type="button" data-f="<%= k %>" aria-pressed="false"><%= t('devices.filters.' + k) %> <span class="c"><%= formatNumber(counts[k]) %></span></button><% }) %>
     </div>
     <% } %>
+    <div class="view-tools">
+      <label class="sort-pill" for="dev-sort"><span><%= t('devices.sort.label') %></span>
+        <select id="dev-sort" data-device-sort>
+          <% ['room', 'name', 'type', 'newest'].forEach(function (s) { %><option value="<%= s %>"><%= t('devices.sort.' + s) %></option><% }) %>
+        </select><%- icon('caret-down', 'ic-sm') %></label>
+      <div class="seg" role="group" aria-label="<%= t('devices.view.label') %>" data-device-views>
+        <button type="button" data-view="cards" aria-pressed="true"><%- icon('squares-four', 'ic-sm') %><%= t('devices.view.cards') %></button>
+        <button type="button" data-view="list" aria-pressed="false"><%- icon('list-bullets', 'ic-sm') %><%= t('devices.view.list') %></button>
+      </div>
+    </div>
   </div>
+  <div class="dev-list-head" aria-hidden="true"><span><%= t('devices.colName') %></span><span><%= t('devices.list.type') %></span><span class="lh-room"><%= t('devices.list.room') %></span><span><%= t('devices.colCapabilities') %></span><span><%= t('devices.list.state') %></span><span class="lh-manage"><%= t('devices.colManage') %></span></div>
   <p class="dev-none" data-device-none hidden><%= t('devices.noMatch') %></p>
   <% rooms.forEach(function (room, ri) { %>
   <section class="room" aria-labelledby="room-<%= ri %>">
     <h2 id="room-<%= ri %>"><%= room || t('devices.noRoom') %> <small><%= formatNumber(byRoom[room].length) %></small></h2>
     <ul class="grid-dev" role="list">
       <% byRoom[room].forEach(function (device) { var kind = kindOf(device); var st = stateOf(device); var review = locals.reviews && locals.reviews[device._id]; var issues = review && t('devices.issueCount', { count: review.count }); %>
-      <li data-k="<%= kind[0] %>" data-name="<%= (device.friendlyName + ' ' + (device.description || '') + ' ' + room).toLowerCase() %>">
+      <% var typeLabel = t('deviceForm.types.' + ((device.displayCategories || [])[0] || 'OTHER'), { defaultValue: (device.displayCategories || [])[0] || '' }); var created = parseInt(String(device._id).slice(0, 8), 16) || 0; %>
+      <li data-k="<%= kind[0] %>" data-name="<%= (device.friendlyName + ' ' + (device.description || '') + ' ' + room).toLowerCase() %>" data-sort-name="<%= device.friendlyName %>" data-room="<%= room || '' %>" data-type="<%= typeLabel %>" data-created="<%= created %>">
         <article class="dev device-tile" aria-labelledby="dev-<%= device._id %>">
           <button type="button" class="dev-open" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"></button>
           <span class="dev-top"><span class="ico<%= st.on ? ' on' : '' %>"><%- icon(kind[1]) %></span><span><span class="dev-name" id="dev-<%= device._id %>" translate="no"><%= device.friendlyName %></span><span class="dev-desc"><%= device.description %></span></span></span>
+          <span class="dev-meta"><span class="dev-type"><%= typeLabel %></span><span class="dev-room"><%= room || t('devices.noRoom') %></span></span>
           <% if (review) { %>
           <span class="dev-flag"><button type="button" class="chip chip-review device-review" data-review="<%= device._id %>" aria-label="<%= t('devices.reviewLabel', { name: device.friendlyName, issues: issues }) %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %></button></span>
           <% } %>
           <% if (st.none) { %><span class="dev-state none"><%= st.none %></span><% } else { %><span class="dev-state num"><%= st.main %><% if (st.more) { %> <small><%= st.more %></small><% } %></span><% } %>
           <span class="dev-foot">
-            <span class="dev-caps"><% device.capabilities.forEach(function (cap) { %><span class="chip"><%= t('deviceForm.caps.' + cap + '.label', { defaultValue: cap }) %></span><% }) %></span>
-            <span class="dev-actions device-manage"><button type="button" class="btn-pill btn-quiet" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%= t('devices.edit') %></button><button type="button" class="btn-pill btn-quiet btn-danger-quiet" data-device-delete="<%= device._id %>" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%= t('devices.delete') %></button></span>
+            <span class="dev-caps"><% device.capabilities.forEach(function (cap, ci) { %><span class="chip<%= ci >= 2 ? ' cap-extra' : '' %>"><%= t('deviceForm.caps.' + cap + '.label', { defaultValue: cap }) %></span><% }) %><% if (device.capabilities.length > 2) { %><span class="chip cap-more" aria-hidden="true">+<%= formatNumber(device.capabilities.length - 2) %></span><% } %></span>
+            <span class="dev-actions device-manage"><button type="button" class="btn-pill btn-quiet" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><%- icon('pencil-simple', 'ic-sm') %><span class="act-lbl"><%= t('devices.edit') %></span></button><button type="button" class="btn-pill btn-quiet btn-danger-quiet" data-device-delete="<%= device._id %>" aria-label="<%= t('devices.deleteLabel', { name: device.friendlyName }) %>"><%- icon('trash', 'ic-sm') %><span class="act-lbl"><%= t('devices.delete') %></span></button></span>
           </span>
         </article>
       </li>
@@ -106,6 +119,10 @@
     </ul>
   </section>
   <% }) %>
+  <section class="room room-flat" aria-labelledby="room-all" hidden data-device-flat>
+    <h2 id="room-all" class="vh"><%= t('devices.sort.all') %></h2>
+    <ul class="grid-dev" role="list"></ul>
+  </section>
   <% if (named) { %><p class="app-note"><%= t('devices.roomsNote') %></p><% } %>
   <% } else { %>
   <div class="dev-empty">

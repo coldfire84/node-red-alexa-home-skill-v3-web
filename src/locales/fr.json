@@ -265,6 +265,24 @@
       "heading": "Aucun appareil pour l'instant",
       "text": "Ajoutez un appareil ici, puis associez Alexa ou Google Home et ajoutez son nœud à Node-RED.",
       "help": "Ajouter votre premier appareil"
+    },
+    "view": {
+      "label": "Affichage",
+      "cards": "Cartes",
+      "list": "Liste"
+    },
+    "sort": {
+      "label": "Trier par",
+      "room": "Pièce",
+      "name": "Nom, de A à Z",
+      "type": "Type",
+      "newest": "Plus récents d'abord",
+      "all": "Tous les appareils"
+    },
+    "list": {
+      "type": "Type",
+      "room": "Pièce",
+      "state": "État"
     }
   },
   "deviceForm": {
@@ -416,7 +434,9 @@
     "confirmDeleteAccount": "Voulez-vous vraiment supprimer votre compte et toutes les données associées ? Cette action est irréversible !",
     "registerFailed": "Échec de la création du compte utilisateur, réponse : {{response}}",
     "passwordsDontMatch": "Les mots de passe ne correspondent pas",
-    "reviewHelp": "Ce que signifie chaque problème"
+    "reviewHelp": "Ce que signifie chaque problème",
+    "sortedBy": "Trié par {{order}}",
+    "viewShown": "Affichage : {{view}}"
   },
   "rules": {
     "friendlyName": {
