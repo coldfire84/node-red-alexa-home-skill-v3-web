@@ -7,22 +7,25 @@
 
 The unused-account job (scripts/inactive-accounts.js, src/services/inactive-accounts.js,
 docs/operations/inactive-accounts.md) ships in 0.57 without a schedule. It is run
-by hand inside the app's container. The privacy notice
-(src/interfaces/views/fragments/privacy-policy.ejs) promises that an account not
-used for two years is deleted, after a warning email 30 days before and a
-reminder 7 days before. Tracking started on 24 December 2026, so nothing can be
-due before late 2028, but the job has to run every day from then on, and nobody
-should have to remember it.
+by hand inside the app's container. It has to run every day once accounts start
+falling due, and nobody should have to remember it.
+
+From 0.58 an account not used for one year is deleted (0.57 said two years),
+after a warning email 30 days before and a reminder 7 days before. The privacy
+notice and the emails change with the release. Tracking started on 24 December
+2026, so the first warnings fall due on 24 November 2027 and nothing can be
+deleted before 24 December 2027. Because every account without a recorded use
+counts from that same day, many accounts fall due on the same day.
 
 The job already protects itself: before each email it claims the account, it
 checks an account again just before deleting it, it takes over a claim left by
-a stopped run after a day, and it stops at a limit (50 deletions and 200 emails
-a run by default). It refuses to run in preview mode, and refuses to act
-without the mail settings.
+a stopped run after a day, and it stops at a limit of emails and deletions a
+run. It refuses to run in preview mode, and refuses to act without the mail
+settings.
 
 What a scheduler has to give us:
 
-- The job runs inside the app, on a daily schedule, with no setup on the host.
+- The job runs inside the app, daily, with no setup on the host.
 - One run at a time, across processes. Today there is one app process, but a
   second process, a restart during a run, the preview copy (which shares the
   database) or the command-line script must never run the job at the same time
@@ -33,15 +36,13 @@ What a scheduler has to give us:
 - Times in UTC: no daylight saving surprises.
 - Nothing runs in preview mode; a job that needs mail does not run without the
   mail settings.
-- Failures are recorded, retried a limited number of times, and the admin is
-  told when they repeat.
+- A failed run is recorded and retried, and the admin is told at once.
 - Every job is off until an admin switches it on.
-- An Admin page: switch a job on and off, change its schedule and settings
-  within fixed limits, run it now or as a dry run, see recent runs, and see who
-  changed what.
-- Run records hold counts only, never user names, addresses or ids.
+- An Admin page: switch a job on and off, set its run time, run it now or as a
+  dry run, see recent runs, and see who changed what.
+- Run records and alerts hold counts only, never user names, addresses or ids.
 
-## Options
+## Options for the runner
 
 ### A. Our own small runner
 
@@ -58,8 +59,8 @@ Good:
 - No new dependency. Built from what the app already does: the device list
   resend (src/services/admin-resend.js) already keeps one run in one document,
   taken in one write, with an owner per process.
-- The lease, the schedule, the settings and the audit sit in one small model
-  we can read and test with the in-memory MongoDB the tests already use.
+- The lease, the schedule and the audit sit in one small model we can read and
+  test with the in-memory MongoDB the tests already use.
 - The schedule we need is "daily at an hour, UTC". Working out the next run is
   a few lines of date arithmetic; no cron parser is needed.
 - Preview mode, mail settings and the Admin page fit in without working
@@ -95,9 +96,9 @@ Bad:
   packages, about 450 kB unpacked, for one daily job.
 - ESM only. It loads through Node's `require(esm)` on Node 26, but the app is
   CommonJS throughout.
-- Its own collection and document shape; the settings, guard rails, audit,
-  run history in our shape and the Admin page are still ours to write. The
-  library replaces the lease and the timer, the smaller part of the work.
+- Its own collection and document shape; the run history in our shape, the
+  audit, the alerts and the Admin page are still ours to write. The library
+  replaces the lease and the timer, the smaller part of the work.
 - It starts polling when started, so preview mode, the mail check and
   "off by default" sit around it rather than in it.
 - The 6.x line has had twelve releases since 6.0.0 in January 2026.
@@ -137,13 +138,30 @@ Rejected by the owner:
 - Nothing stops it running alongside a manual run or a second process except
   the job's own claims.
 
+## Options for the job's settings
+
+1. **Settings on the Admin page.** The inactivity period, the warning and
+   reminder windows and the tracking start editable by an admin, within floors
+   fixed in code, with the privacy notice and emails worded from the stored
+   values. Flexible, but it needs a settings schema, guard rails, an audit of
+   values, and every notice sentence rebuilt from plural fragments in 17
+   languages, so that legal text changes without a release.
+2. **Constants in code.** The period, the windows and the tracking start live in
+   one module, next to the notice's wording. Changing them is a code change
+   and a notice change, reviewed and released together.
+
+Chosen: constants in code. The values are unlikely to change, and a change to
+them is a change to what the notice promises, which belongs in a release. Only
+the per-run caps on emails and deletions are settings, through the
+environment, because they depend on the mail provider's sending limits.
+
 ## Decision
 
-Proposed: option A, our own small runner. Neither library pays for itself:
-Agenda brings two packages and an ESM-only core to replace the smallest part of
-the work, and croner solves a scheduling problem we do not have. Revisit if
-jobs ever need cron patterns, many jobs need to run side by side, or the
-runner grows past the lease, timer and run records.
+Proposed: option A, our own small runner, with the job's values as constants.
+Neither library pays for itself: Agenda brings two packages and an ESM-only
+core to replace the smallest part of the work, and croner solves a scheduling
+problem we do not have. Revisit if jobs ever need cron patterns, many jobs need
+to run side by side, or the runner grows past the lease, timer and run records.
 
 The design is in docs/design/0.58-scheduled-tasks.md. In short:
 
@@ -160,27 +178,35 @@ The design is in docs/design/0.58-scheduled-tasks.md. In short:
   interrupted and release the lease, so the next process start runs it again.
   After a crash the lease expires and the next check takes it over, recording
   the old run as interrupted.
-- Clock: every time is UTC. Schedules are "daily at an hour, UTC", so there is
-  no daylight saving shift; the page says UTC wherever it shows a time.
+- Clock: every time is UTC. Runs are "daily at an hour, UTC" (03:00 by
+  default), so there is no daylight saving shift; the page says UTC wherever
+  it shows a time.
 - Preview mode: the runner does not start, and the page is read-only.
 - Mail: a job can declare that it needs mail; without `MAIL_SERVER` and
   `MAIL_USER` it cannot be switched on, and a run is refused and recorded.
 - Failure: a failed run is retried after an hour, at most twice, then waits
-  for its next scheduled time. Three failed runs in a row send one email to
-  the admin accounts and show a notice on the Admin pages until a run
-  succeeds.
+  for its next run time. Every failed run raises an alert through a small
+  notification service (src/services/notifications.js): an email to each admin
+  account with an address, at most one a day per task while it keeps failing,
+  and a notice on the Admin pages until a run succeeds. Alerts name the task,
+  the outcome and counts only.
 - Every job is off until switched on, and switching on never starts a run;
-  the first run is at the next scheduled time, or when Run now is pressed.
+  the first run is at the next run time, or when Run now is pressed.
+- Backlog: the unused-account job caps emails and deletions per run, sets each
+  account's deletion date from when its own warning was sent, and deletes no
+  account before it has had both emails. A backlog drains over as many days
+  as the caps need, safely; the dry run forecasts how many.
 
 ## Consequences
 
-- New collections: `scheduledtasks`, `taskruns` and `taskaudits`. They are
-  created by the live app, never by preview mode.
-- The unused-account job takes its settings from the Admin page instead of
-  constants, within floors fixed in code that match what the privacy notice
-  promised in 0.57. The notice and the warning emails show the current
-  settings.
+- New collections: `scheduledtasks`, `taskruns`, `taskaudits` and
+  `notifications`. They are created by the live app, never by preview mode.
+- The privacy notice and the unused-account emails change from two years to
+  one year in every language, with a new effective date at release.
+- The email cap must sit below the mail provider's daily sending limit, with
+  room left for the site's other mail (verification and password reset).
 - The command-line script stays for manual runs and takes the same lease, so a
   manual run and a scheduled run cannot overlap.
 - New jobs register with the runner; a job must be safe to stop between items
-  and safe to run twice.
+  and safe to run twice. Later features can raise their own alerts through the
+  notification service.
