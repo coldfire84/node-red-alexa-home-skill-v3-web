@@ -38,6 +38,12 @@ const TYPES = {
       throw new UsageError(name + ' takes a number above 0, up to 1000');
     return n;
   },
+  // A username or email address: one line, at most 254 characters
+  text(name, value) {
+    if (value.length > 254 || /[\x00-\x1f\x7f]/.test(value))
+      throw new UsageError(name + ' takes one line of up to 254 characters');
+    return value;
+  },
   file(name, value) {
     if (value.includes('\0')) throw new UsageError(name + ' takes a file name');
     return value;
