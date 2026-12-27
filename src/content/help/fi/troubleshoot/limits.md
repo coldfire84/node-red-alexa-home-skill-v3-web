@@ -2,12 +2,12 @@
 title: Olet saavuttanut rajan
 summary: Tili- ja laitekohtaiset rajat ja milloin ne nollautuvat.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Rajat pitävät palvelun nopeana ja edullisena kaikille. Tavallisessa käytössä et todennäköisesti saavuta niitä; testatessa saatat saavuttaa.
+Rajat suojaavat palvelua ja pitävät sen nopeana ja luotettavana kaikille. Tavallisessa käytössä et todennäköisesti saavuta niitä; testatessa saatat saavuttaa.
 
 | Mikä | Raja |
 |---|---|

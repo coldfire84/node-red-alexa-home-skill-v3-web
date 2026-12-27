@@ -2,12 +2,12 @@
 title: "Osiągnięto limit"
 summary: Limity na konto i na urządzenie oraz kiedy się odnawiają.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Limity sprawiają, że usługa jest szybka i tania w utrzymaniu dla wszystkich. Na co dzień bardzo mało prawdopodobne, że je osiągniesz; może się to zdarzyć podczas testów.
+Limity chronią usługę i sprawiają, że jest szybka i niezawodna dla wszystkich. Na co dzień bardzo mało prawdopodobne, że je osiągniesz; może się to zdarzyć podczas testów.
 
 | Co | Limit |
 |---|---|

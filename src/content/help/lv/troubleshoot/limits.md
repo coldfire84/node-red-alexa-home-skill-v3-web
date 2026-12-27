@@ -2,12 +2,12 @@
 title: Jūs esat sasniedzis ierobežojumu
 summary: Ierobežojumi kontam un ierīcei un kad tie tiek atiestatīti.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Ierobežojumi uztur pakalpojumu ātru un pieejamu visiem. Ikdienā maz ticams, ka tos sasniegsiet; tas var notikt testēšanas laikā.
+Ierobežojumi aizsargā pakalpojumu un uztur to ātru un uzticamu visiem. Ikdienā maz ticams, ka tos sasniegsiet; tas var notikt testēšanas laikā.
 
 | Kas | Ierobežojums |
 |---|---|

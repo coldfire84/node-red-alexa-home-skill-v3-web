@@ -2,12 +2,12 @@
 title: Du har nådd en grense
 summary: Grensene per konto og enhet, og når de tilbakestilles.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Grensene holder tjenesten rask og rimelig å drive for alle. Til daglig er det svært lite sannsynlig at du når dem; det kan skje mens du tester.
+Grensene beskytter tjenesten og holder den rask og pålitelig for alle. Til daglig er det svært lite sannsynlig at du når dem; det kan skje mens du tester.
 
 | Hva | Grense |
 |---|---|

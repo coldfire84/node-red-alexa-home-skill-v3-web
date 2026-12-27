@@ -2,12 +2,12 @@
 title: Hai raggiunto un limite
 summary: I limiti per account e per dispositivo, e quando si azzerano.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-I limiti mantengono il servizio veloce ed economico per tutti. Nell'uso quotidiano è molto improbabile raggiungerli; può succedere durante le prove.
+I limiti proteggono il servizio e lo mantengono veloce e affidabile per tutti. Nell'uso quotidiano è molto improbabile raggiungerli; può succedere durante le prove.
 
 | Cosa | Limite |
 |---|---|

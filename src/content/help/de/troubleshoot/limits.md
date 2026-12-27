@@ -2,12 +2,12 @@
 title: Sie haben eine Grenze erreicht
 summary: Die Grenzen pro Konto und Gerät, und wann sie zurückgesetzt werden.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Grenzen halten den Dienst für alle schnell und bezahlbar. Im Alltag erreichen Sie sie sehr wahrscheinlich nicht; beim Testen schon eher.
+Grenzen schützen den Dienst und halten ihn für alle schnell und zuverlässig. Im Alltag erreichen Sie sie sehr wahrscheinlich nicht; beim Testen schon eher.
 
 | Was | Grenze |
 |---|---|

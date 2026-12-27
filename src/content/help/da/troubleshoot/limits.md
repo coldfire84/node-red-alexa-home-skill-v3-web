@@ -2,12 +2,12 @@
 title: Du har nået en grænse
 summary: Grænserne pr. konto og enhed, og hvornår de nulstilles.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Grænserne holder tjenesten hurtig og billig at drive for alle. I hverdagen er det meget usandsynligt, at du når dem; det kan ske, mens du tester.
+Grænserne beskytter tjenesten og holder den hurtig og pålidelig for alle. I hverdagen er det meget usandsynligt, at du når dem; det kan ske, mens du tester.
 
 | Hvad | Grænse |
 |---|---|

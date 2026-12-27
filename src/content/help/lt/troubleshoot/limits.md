@@ -2,12 +2,12 @@
 title: Pasiekėte apribojimą
 summary: Paskyros ir įrenginio apribojimai ir kada jie atsinaujina.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Apribojimai padeda išlaikyti paslaugą greitą ir prieinamą visiems. Kasdien jų pasiekti beveik neįmanoma; tai gali nutikti testuojant.
+Apribojimai saugo paslaugą ir padeda ją išlaikyti greitą bei patikimą visiems. Kasdien jų pasiekti beveik neįmanoma; tai gali nutikti testuojant.
 
 | Kas | Apribojimas |
 |---|---|

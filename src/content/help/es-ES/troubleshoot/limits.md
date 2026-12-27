@@ -2,12 +2,12 @@
 title: Has llegado a un límite
 summary: Los límites por cuenta y por dispositivo, y cuándo se reinician.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Los límites mantienen el servicio rápido y asequible para todos. En el día a día es muy poco probable que llegues a ellos; puede pasarte mientras haces pruebas.
+Los límites protegen el servicio y lo mantienen rápido y fiable para todos. En el día a día es muy poco probable que llegues a ellos; puede pasarte mientras haces pruebas.
 
 | Qué | Límite |
 |---|---|

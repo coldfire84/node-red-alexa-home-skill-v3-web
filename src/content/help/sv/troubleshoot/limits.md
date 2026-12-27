@@ -2,12 +2,12 @@
 title: Du har nått en gräns
 summary: Gränserna per konto och enhet, och när de återställs.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Gränserna håller tjänsten snabb och billig att driva för alla. I vardagen är det mycket osannolikt att du når dem; det kan hända när du testar.
+Gränserna skyddar tjänsten och håller den snabb och pålitlig för alla. I vardagen är det mycket osannolikt att du når dem; det kan hända när du testar.
 
 | Vad | Gräns |
 |---|---|

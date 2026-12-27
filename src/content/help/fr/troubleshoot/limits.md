@@ -2,12 +2,12 @@
 title: Vous avez atteint une limite
 summary: Les limites par compte et par appareil, et quand elles sont réinitialisées.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Les limites gardent le service rapide et abordable pour tout le monde. Au quotidien, il est très peu probable que vous les atteigniez ; cela peut arriver pendant des tests.
+Les limites protègent le service et le gardent rapide et fiable pour tout le monde. Au quotidien, il est très peu probable que vous les atteigniez ; cela peut arriver pendant des tests.
 
 | Quoi | Limite |
 |---|---|

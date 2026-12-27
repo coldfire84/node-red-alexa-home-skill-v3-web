@@ -2,12 +2,12 @@
 title: Atingiu um limite
 summary: Os limites por conta e por dispositivo, e quando são repostos.
 order: 5
-source: 1
+source: 2
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Os limites mantêm o serviço rápido e acessível para todos. No dia a dia é muito pouco provável que os atinja; pode acontecer durante testes.
+Os limites protegem o serviço e mantêm-no rápido e fiável para todos. No dia a dia é muito pouco provável que os atinja; pode acontecer durante testes.
 
 | O quê | Limite |
 |---|---|
