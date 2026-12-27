@@ -93,6 +93,28 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
     assert.notEqual((await getState(server, busy.endpointId, otherToken)).status, 429);
   });
 
+  await t.test('one count per device however its id is written ("7" and "007"); the alert uses the plain id', async () => {
+    const { app: server, limit } = realRoutes();
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    const padded = '00' + device.endpointId;
+    const seen = await statuses(limit, (i) => getState(server, i % 2 ? padded : device.endpointId, token));
+    assert.deepEqual(seen, { 200: limit });
+    assert.equal((await getState(server, padded, token)).status, 429);
+    assert.equal((await getState(server, device.endpointId, token)).status, 429);
+    await tick(100);
+    const sent = broker.published.filter((p) => p.topic.startsWith('message/' + user.username + '/'));
+    assert.deepEqual(sent.map((p) => p.topic), ['message/' + user.username + '/' + device.endpointId]);
+  });
+
+  await t.test('an id that is not a number is answered as before', async () => {
+    const { app: server } = realRoutes();
+    const user = await fixtures.createUser();
+    const token = await fixtures.bearerToken(user);
+    assert.equal((await getState(server, 'not-a-number', token)).status, 500);
+  });
+
   await t.test('a failure in the handler is answered with 500', async () => {
     const user = await fixtures.createUser();
     const token = await fixtures.bearerToken(user);

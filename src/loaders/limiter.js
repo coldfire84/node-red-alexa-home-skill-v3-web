@@ -171,10 +171,24 @@ module.exports.restrictiveLimiter = rateLimit({
 // an account. Keyed by the account and the device, so one account's
 // requests never use up another's.
 const GETSTATE_LIMIT = 250;
+// The endpoint id as the device lookup reads it (a number, so "7" and "007"
+// are one device); null when it is not one, for which the route answers as
+// before and the requests share one count per account
+function endpointIdOf(raw) {
+  if (typeof raw !== 'string' || !/^\d{1,15}$/.test(raw)) return null;
+  return Number(raw);
+}
 function stateKey(req) {
   const id = req.user ? req.user._id : undefined;
-  return 'account:' + String(id) + ':device:' + String(req.params['dev_id']);
+  const endpointId = endpointIdOf(req.params['dev_id']);
+  return (
+    'account:' +
+    String(id) +
+    ':device:' +
+    (endpointId === null ? 'invalid' : String(endpointId))
+  );
 }
+module.exports.endpointIdOf = endpointIdOf;
 module.exports.GETSTATE_LIMIT = GETSTATE_LIMIT;
 module.exports.getStateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
@@ -190,11 +204,13 @@ module.exports.getStateLimiter = rateLimit({
 // account's Node-RED for that device.
 function handleGetStateLimitReached(req, res, next, options) {
   if (req.rateLimit && req.rateLimit.used === GETSTATE_LIMIT + 1) {
+    const endpointId = endpointIdOf(req.params.dev_id);
     logger.log('warn', '[Rate Limiter] GetState limit reached', {
       user: userRef(req.user),
-      endpointId: String(req.params.dev_id),
+      endpointId: endpointId === null ? 'invalid' : String(endpointId),
     });
-    alertStateLimitReached(req.user.username, req.params.dev_id);
+    if (endpointId !== null)
+      alertStateLimitReached(req.user.username, endpointId);
   }
   res.status(options.statusCode).send(options.message);
 }
