@@ -52,8 +52,8 @@
     "terms": "Paslaugų teikimo sąlygos",
     "source": "Šaltinio kodas GitHub",
     "credits": "Nuotraukų autoriai",
-    "runBy": "{{brand}} valdo CB-NET. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Alexa yra Amazon, Google Home – Google, o Node-RED – OpenJS Foundation prekių ženklas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis.",
-    "runByLinking": "{{brand}} valdo CB-NET. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
+    "runBy": "{{brand}} valdo CB-Net. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Alexa yra Amazon, Google Home – Google, o Node-RED – OpenJS Foundation prekių ženklas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis.",
+    "runByLinking": "{{brand}} valdo CB-Net. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
   },
   "common": {
     "close": "Uždaryti"
@@ -91,8 +91,8 @@
     "disclaimer": "Šios paslaugos ir svetainės kūrėjai bei bendraautoriai neatsako už jokias problemas, kylančias dėl jos naudojimo, įskaitant nuostolius ar žalą, susijusius su įranga, turtu, sužalojimais ar gyvybe. Šia paslauga naudojatės savo rizika.",
     "privacyHeading": "Privatumas",
     "privacyLink": "Perskaitykite visą <a href=\"/privacy\">privatumo politiką</a>.",
-    "privacySummary": "Saugome nedaug asmens duomenų: jūsų el. pašto adresą, naudotojo vardą, šalį ir informaciją, kurią įvedate apie norimus valdyti įrenginius. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose ir Google Analytics, kad būtų lengviau šalinti paslaugos triktis.",
-    "cookiesSummary": "Slapukai palaiko naršyklės seansą ir per Google Analytics matuoja paslaugos veikimą. Šiuos duomenis naudojame veikimo problemoms rasti ir šalinti.",
+    "privacySummary": "Saugome nedaug asmens duomenų: jūsų el. pašto adresą, naudotojo vardą, šalį ir informaciją, kurią įvedate apie norimus valdyti įrenginius. IP adresai taip pat saugomi atvirkštinio tarpinio serverio žurnaluose, kad būtų lengviau šalinti paslaugos triktis.",
+    "cookiesSummary": "Slapukai palaiko naršyklės seansą ir įsimena jūsų pasirinktą kalbą.",
     "intro": "{{brand}} sujungia Amazon Alexa ir Google Home su jūsų Node-RED srautais.",
     "creditsHeading": "Nuotraukų autoriai",
     "creditsIntro": "Pagrindinio puslapio nuotraukos yra iš Unsplash ir naudojamos pagal <a href=\"{{license}}\">Unsplash licenciją</a>.",
@@ -646,7 +646,7 @@
   "privacy": {
     "heading": "Privatumo politika",
     "effective": "Įsigaliojimo data: {{date}}",
-    "operator": "{{brand}} („CB-NET“, „mes“, „mus“ arba „mūsų“) valdo svetainę https://{{fqdn}} (toliau – „Paslauga“).",
+    "operator": "{{brand}} („CB-Net“, „mes“, „mus“ arba „mūsų“) valdo svetainę https://{{fqdn}} (toliau – „Paslauga“).",
     "informs": "Šiame puslapyje informuojame jus apie mūsų politiką, susijusią su asmens duomenų rinkimu, naudojimu ir atskleidimu, kai naudojatės mūsų Paslauga, ir apie su tais duomenimis susijusius jūsų pasirinkimus. Mūsų {{brand}} privatumo politika tvarkoma per <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Jūsų duomenis naudojame Paslaugai teikti ir tobulinti. Naudodamiesi Paslauga sutinkate, kad informacija būtų renkama ir naudojama pagal šią politiką. Jei šioje Privatumo politikoje nenurodyta kitaip, joje vartojami terminai turi tą pačią reikšmę kaip ir mūsų Taisyklėse ir sąlygose, kurias rasite adresu https://{{fqdn}}/",
     "collectionHeading": "Informacijos rinkimas ir naudojimas",
@@ -695,11 +695,6 @@
     "providersHeading": "Paslaugų teikėjai",
     "providers": "Galime pasitelkti trečiųjų šalių bendroves ir asmenis, kad jie padėtų teikti mūsų Paslaugą („Paslaugų teikėjai“), teiktų Paslaugą mūsų vardu, atliktų su Paslauga susijusias paslaugas arba padėtų mums analizuoti, kaip naudojama mūsų Paslauga.",
     "providersAccess": "Šios trečiosios šalys turi prieigą prie jūsų Asmens duomenų tik tam, kad atliktų šias užduotis mūsų vardu, ir yra įpareigotos jų neatskleisti ir nenaudoti jokiu kitu tikslu.",
-    "analyticsHeading": "Analitika",
-    "analytics": "Galime naudoti trečiųjų šalių paslaugų teikėjus mūsų Paslaugos naudojimui stebėti ir analizuoti.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics yra Google siūloma žiniatinklio analizės paslauga, kuri seka svetainės srautą ir teikia apie jį ataskaitas. Google naudoja surinktus duomenis mūsų Paslaugos naudojimui sekti ir stebėti. Šie duomenys bendrinami su kitomis Google paslaugomis. Google gali naudoti surinktus duomenis savo reklamos tinklo skelbimams pritaikyti prie konteksto ir suasmeninti.",
-    "googlePrivacy": "Daugiau informacijos apie Google privatumo praktiką rasite Google privatumo ir sąlygų tinklalapyje: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Nuorodos į kitas svetaines",
     "links": "Mūsų Paslaugoje gali būti nuorodų į kitas svetaines, kurių mes nevaldome. Spustelėję trečiosios šalies nuorodą, būsite nukreipti į tos trečiosios šalies svetainę. Primygtinai patariame peržiūrėti kiekvienos lankomos svetainės privatumo politiką.",
     "linksControl": "Mes neturime jokios įtakos trečiųjų šalių svetainių ar paslaugų turiniui, privatumo politikai ar praktikai ir neprisiimame už tai jokios atsakomybės.",
@@ -708,7 +703,7 @@
     "childrenData": "Sąmoningai nerenkame informacijos, pagal kurią galima nustatyti asmens tapatybę, iš jaunesnių nei 18 metų asmenų. Jei esate tėvas, motina ar globėjas ir žinote, kad jūsų vaikai pateikė mums Asmens duomenų, susisiekite su mumis. Jei sužinome, kad surinkome Asmens duomenų iš vaikų nepatikrinę, ar buvo gautas tėvų sutikimas, imamės veiksmų šiai informacijai pašalinti iš savo serverių.",
     "changesHeading": "Šios Privatumo politikos pakeitimai",
     "changes": "Retkarčiais galime atnaujinti savo Privatumo politiką. Apie visus pakeitimus pranešime paskelbdami naują Privatumo politiką šiame puslapyje.",
-    "changesNotice": "Prieš įsigaliojant pakeitimui, informuosime jus el. paštu ir (arba) gerai matomu pranešimu mūsų Paslaugoje ir atnaujinsime „įsigaliojimo datą“ šios Privatumo politikos viršuje.",
+    "changesNotice": "Prieš įsigaliojant pakeitimui, informuosime jus gerai matomu pranešimu mūsų Paslaugoje ir atnaujinsime „įsigaliojimo datą“ šios Privatumo politikos viršuje.",
     "changesReview": "Patariame periodiškai peržiūrėti šią Privatumo politiką, ar nėra pakeitimų. Šios Privatumo politikos pakeitimai įsigalioja, kai jie paskelbiami šiame puslapyje.",
     "contactHeading": "Susisiekite su mumis",
     "contact": "Jei turite klausimų dėl šios Privatumo politikos, susisiekite su mumis:",

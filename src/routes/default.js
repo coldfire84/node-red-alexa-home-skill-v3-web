@@ -88,9 +88,6 @@ const {
   hasUnsafeFieldNames,
   messageValues,
 } = require('../services/device-rules');
-// const sendPageView = require('../services/ganalytics').sendPageView;
-// const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
-// const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////

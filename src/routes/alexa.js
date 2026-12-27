@@ -41,7 +41,6 @@ const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
 const alexaWithBearer = (req) =>
   alexaOrNodeRed(req) === 'alexa' ? 'alexa' : undefined;
 const usage = require('../services/usage');
-// const sendEventUid( = require('../services/ganalytics').sendEventUid;
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
 ///////////////////////////////////////////////////////////////////////////

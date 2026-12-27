@@ -52,8 +52,8 @@
     "terms": "Warunki korzystania z usługi",
     "source": "Kod źródłowy na GitHubie",
     "credits": "Autorzy zdjęć",
-    "runBy": "{{brand}} prowadzi CB-NET. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Alexa jest znakiem towarowym Amazon, Google Home – Google, a Node-RED – OpenJS Foundation. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania.",
-    "runByLinking": "{{brand}} prowadzi CB-NET. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania."
+    "runBy": "{{brand}} prowadzi CB-Net. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Alexa jest znakiem towarowym Amazon, Google Home – Google, a Node-RED – OpenJS Foundation. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania.",
+    "runByLinking": "{{brand}} prowadzi CB-Net. To niezależna usługa, która nie jest tworzona ani popierana przez Amazon, Google ani projekt Node-RED. Korzystasz z niej na własne ryzyko: jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania."
   },
   "common": {
     "close": "Zamknij"
@@ -91,8 +91,8 @@
     "disclaimer": "Twórcy i współtwórcy tej usługi i strony internetowej nie ponoszą odpowiedzialności za jakiekolwiek problemy wynikające z jej używania, w tym za utratę lub uszkodzenie sprzętu lub mienia, obrażenia ciała lub utratę życia. Korzystasz z tej usługi na własne ryzyko.",
     "privacyHeading": "Prywatność",
     "privacyLink": "Przeczytaj pełną <a href=\"/privacy\">Politykę prywatności</a>.",
-    "privacySummary": "Przechowujemy niewiele danych osobowych: Twój adres e-mail, nazwę użytkownika, kraj i dane wpisane dla urządzeń, którymi chcesz sterować. Adresy IP są też zapisywane w logach odwrotnego serwera proxy i w Google Analytics, aby ułatwić rozwiązywanie problemów z usługą.",
-    "cookiesSummary": "Pliki cookie utrzymują sesję przeglądarki i mierzą wydajność usługi za pomocą Google Analytics. Na podstawie tych danych znajdujemy i usuwamy problemy z wydajnością.",
+    "privacySummary": "Przechowujemy niewiele danych osobowych: Twój adres e-mail, nazwę użytkownika, kraj i dane wpisane dla urządzeń, którymi chcesz sterować. Adresy IP są też zapisywane w logach odwrotnego serwera proxy, aby ułatwić rozwiązywanie problemów z usługą.",
+    "cookiesSummary": "Pliki cookie utrzymują sesję przeglądarki i zapamiętują wybrany przez Ciebie język.",
     "intro": "{{brand}} łączy Amazon Alexa i Google Home z Twoimi przepływami w Node-RED.",
     "creditsHeading": "Autorzy zdjęć",
     "creditsIntro": "Zdjęcia na stronie głównej pochodzą z Unsplash i są używane na podstawie <a href=\"{{license}}\">licencji Unsplash</a>.",
@@ -646,7 +646,7 @@
   "privacy": {
     "heading": "Polityka prywatności",
     "effective": "Data wejścia w życie: {{date}}",
-    "operator": "{{brand}} („CB-NET”, „my”, „nas”, „nasz”) prowadzi stronę internetową https://{{fqdn}} („Usługa”).",
+    "operator": "{{brand}} („CB-Net”, „my”, „nas”, „nasz”) prowadzi stronę internetową https://{{fqdn}} („Usługa”).",
     "informs": "Na tej stronie informujemy o naszych zasadach dotyczących gromadzenia, wykorzystywania i ujawniania danych osobowych podczas korzystania z naszej Usługi oraz o wyborach, jakie masz w związku z tymi danymi. Nasza Polityka prywatności dla {{brand}} jest zarządzana za pośrednictwem <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Wykorzystujemy Twoje dane, aby świadczyć i ulepszać Usługę. Korzystając z Usługi, wyrażasz zgodę na gromadzenie i wykorzystywanie informacji zgodnie z niniejszą polityką. O ile w niniejszej Polityce prywatności nie określono inaczej, terminy w niej użyte mają takie samo znaczenie jak w naszym Regulaminie, dostępnym pod adresem https://{{fqdn}}/",
     "collectionHeading": "Gromadzenie i wykorzystywanie informacji",
@@ -695,11 +695,6 @@
     "providersHeading": "Usługodawcy",
     "providers": "Możemy korzystać z usług zewnętrznych firm i osób fizycznych („Usługodawcy”), aby ułatwić świadczenie naszej Usługi, świadczyć Usługę w naszym imieniu, wykonywać usługi związane z Usługą lub pomagać nam analizować sposób korzystania z naszej Usługi.",
     "providersAccess": "Te podmioty zewnętrzne mają dostęp do Twoich Danych osobowych wyłącznie w celu wykonywania tych zadań w naszym imieniu i są zobowiązane nie ujawniać ich ani nie wykorzystywać w żadnym innym celu.",
-    "analyticsHeading": "Analityka",
-    "analytics": "Możemy korzystać z zewnętrznych Usługodawców, aby monitorować i analizować korzystanie z naszej Usługi.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics to usługa analityki internetowej oferowana przez Google, która śledzi ruch w witrynie i sporządza raporty na jego temat. Google wykorzystuje zgromadzone dane do śledzenia i monitorowania korzystania z naszej Usługi. Dane te są udostępniane innym usługom Google. Google może wykorzystywać zgromadzone dane do dopasowania kontekstu i personalizacji reklam we własnej sieci reklamowej.",
-    "googlePrivacy": "Aby uzyskać więcej informacji o praktykach Google w zakresie prywatności, odwiedź stronę Google Prywatność i warunki: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Linki do innych stron",
     "links": "Nasza Usługa może zawierać linki do innych stron, które nie są przez nas prowadzone. Jeśli klikniesz link strony zewnętrznej, zostaniesz przekierowany na stronę tego podmiotu. Zdecydowanie zalecamy zapoznanie się z Polityką prywatności każdej odwiedzanej strony.",
     "linksControl": "Nie mamy kontroli nad treścią, politykami prywatności ani praktykami jakichkolwiek stron lub usług podmiotów zewnętrznych i nie ponosimy za nie żadnej odpowiedzialności.",
@@ -708,7 +703,7 @@
     "childrenData": "Nie gromadzimy świadomie informacji umożliwiających identyfikację osoby od nikogo poniżej 18. roku życia. Jeśli jesteś rodzicem lub opiekunem i wiesz, że Twoje Dziecko przekazało nam Dane osobowe, skontaktuj się z nami. Jeśli dowiemy się, że zgromadziliśmy Dane osobowe od dzieci bez weryfikacji zgody rodziców, podejmujemy kroki w celu usunięcia tych informacji z naszych serwerów.",
     "changesHeading": "Zmiany niniejszej Polityki prywatności",
     "changes": "Od czasu do czasu możemy aktualizować naszą Politykę prywatności. O wszelkich zmianach poinformujemy, publikując nową Politykę prywatności na tej stronie.",
-    "changesNotice": "Poinformujemy Cię o tym e-mailem i/lub za pomocą widocznego powiadomienia w naszej Usłudze, zanim zmiana wejdzie w życie, i zaktualizujemy „datę wejścia w życie” na górze niniejszej Polityki prywatności.",
+    "changesNotice": "Poinformujemy Cię o tym za pomocą widocznego powiadomienia w naszej Usłudze, zanim zmiana wejdzie w życie, i zaktualizujemy „datę wejścia w życie” na górze niniejszej Polityki prywatności.",
     "changesReview": "Zalecamy okresowe przeglądanie niniejszej Polityki prywatności pod kątem zmian. Zmiany niniejszej Polityki prywatności obowiązują od chwili ich opublikowania na tej stronie.",
     "contactHeading": "Kontakt",
     "contact": "Jeśli masz pytania dotyczące niniejszej Polityki prywatności, skontaktuj się z nami:",

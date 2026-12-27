@@ -52,8 +52,8 @@
     "terms": "Conditions d'utilisation",
     "source": "Code source sur GitHub",
     "credits": "Crédits photo",
-    "runBy": "{{brand}} est géré par CB-NET. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Alexa est une marque d'Amazon, Google Home de Google et Node-RED de l'OpenJS Foundation. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation.",
-    "runByLinking": "{{brand}} est géré par CB-NET. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation."
+    "runBy": "{{brand}} est géré par CB-Net. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Alexa est une marque d'Amazon, Google Home de Google et Node-RED de l'OpenJS Foundation. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation.",
+    "runByLinking": "{{brand}} est géré par CB-Net. C'est un service indépendant, ni conçu ni approuvé par Amazon, Google ou le projet Node-RED. Vous utilisez ce service à vos propres risques : ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation."
   },
   "common": {
     "close": "Fermer"
@@ -91,8 +91,8 @@
     "disclaimer": "Les créateurs et contributeurs de ce service et de ce site ne sont pas responsables des problèmes découlant de son utilisation, y compris les pertes ou dommages liés à l'équipement, aux biens, aux blessures ou à la vie. Vous utilisez ce service à vos propres risques.",
     "privacyHeading": "Confidentialité",
     "privacyLink": "Lisez la <a href=\"/privacy\">Politique de confidentialité</a> complète.",
-    "privacySummary": "Nous stockons peu de données personnelles : votre adresse e-mail, votre nom d'utilisateur, votre pays et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont aussi conservées dans les journaux du proxy inverse et dans Google Analytics, pour aider à résoudre les problèmes du service.",
-    "cookiesSummary": "Les cookies maintiennent votre session de navigation et mesurent les performances du service via Google Analytics. Nous utilisons ces données pour repérer et corriger les problèmes de performances.",
+    "privacySummary": "Nous stockons peu de données personnelles : votre adresse e-mail, votre nom d'utilisateur, votre pays et les informations que vous saisissez pour les appareils que vous souhaitez contrôler. Les adresses IP sont aussi conservées dans les journaux du proxy inverse, pour aider à résoudre les problèmes du service.",
+    "cookiesSummary": "Les cookies maintiennent votre session de navigation et retiennent la langue que vous choisissez.",
     "intro": "{{brand}} relie Amazon Alexa et Google Home à vos flux Node-RED.",
     "creditsHeading": "Crédits photo",
     "creditsIntro": "Les photos de la page d'accueil proviennent d'Unsplash et sont utilisées selon la <a href=\"{{license}}\">licence Unsplash</a>.",
@@ -642,7 +642,7 @@
   "privacy": {
     "heading": "Politique de confidentialité",
     "effective": "Date d'entrée en vigueur : {{date}}",
-    "operator": "{{brand}} (« CB-NET », « nous » ou « notre ») exploite le site web https://{{fqdn}} (le « Service »).",
+    "operator": "{{brand}} (« CB-Net », « nous » ou « notre ») exploite le site web https://{{fqdn}} (le « Service »).",
     "informs": "Cette page vous informe de nos politiques en matière de collecte, d'utilisation et de divulgation des données personnelles lorsque vous utilisez notre Service, ainsi que des choix dont vous disposez concernant ces données. Notre Politique de confidentialité pour {{brand}} est gérée par l'intermédiaire de <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Nous utilisons vos données pour fournir et améliorer le Service. En utilisant le Service, vous acceptez la collecte et l'utilisation d'informations conformément à la présente politique. Sauf définition contraire dans la présente Politique de confidentialité, les termes utilisés dans la présente Politique de confidentialité ont le même sens que dans nos Conditions générales, accessibles à l'adresse https://{{fqdn}}/",
     "collectionHeading": "Collecte et utilisation des informations",
@@ -691,11 +691,6 @@
     "providersHeading": "Prestataires de services",
     "providers": "Nous pouvons faire appel à des sociétés et à des personnes tierces pour faciliter notre Service (« Prestataires de services »), fournir le Service en notre nom, réaliser des services liés au Service ou nous aider à analyser la manière dont notre Service est utilisé.",
     "providersAccess": "Ces tiers ont accès à vos Données personnelles uniquement pour effectuer ces tâches en notre nom et sont tenus de ne pas les divulguer ni les utiliser à d'autres fins.",
-    "analyticsHeading": "Analyse",
-    "analytics": "Nous pouvons faire appel à des Prestataires de services tiers pour surveiller et analyser l'utilisation de notre Service.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics est un service d'analyse web proposé par Google qui suit et rend compte du trafic des sites web. Google utilise les données collectées pour suivre et surveiller l'utilisation de notre Service. Ces données sont partagées avec d'autres services Google. Google peut utiliser les données collectées pour contextualiser et personnaliser les annonces de son propre réseau publicitaire.",
-    "googlePrivacy": "Pour en savoir plus sur les pratiques de Google en matière de confidentialité, veuillez consulter la page web Règles de confidentialité et conditions d'utilisation de Google : <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Liens vers d'autres sites",
     "links": "Notre Service peut contenir des liens vers d'autres sites non exploités par nos soins. Si vous cliquez sur un lien tiers, vous serez redirigé vers le site de ce tiers. Nous vous conseillons vivement de consulter la Politique de confidentialité de chaque site que vous visitez.",
     "linksControl": "Nous n'avons aucun contrôle sur le contenu, les politiques de confidentialité ou les pratiques des sites ou services tiers et n'assumons aucune responsabilité à cet égard.",
@@ -704,7 +699,7 @@
     "childrenData": "Nous ne collectons pas sciemment d'informations permettant d'identifier personnellement une personne de moins de 18 ans. Si vous êtes un parent ou un tuteur et que vous savez que vos Enfants nous ont fourni des Données personnelles, veuillez nous contacter. Si nous apprenons que nous avons collecté des Données personnelles auprès d'enfants sans vérification du consentement parental, nous prenons des mesures pour supprimer ces informations de nos serveurs.",
     "changesHeading": "Modifications de la présente Politique de confidentialité",
     "changes": "Nous pouvons mettre à jour notre Politique de confidentialité de temps à autre. Nous vous informerons de toute modification en publiant la nouvelle Politique de confidentialité sur cette page.",
-    "changesNotice": "Nous vous en informerons par e-mail et/ou par un avis bien visible sur notre Service, avant que la modification ne prenne effet, et mettrons à jour la « date d'entrée en vigueur » en haut de la présente Politique de confidentialité.",
+    "changesNotice": "Nous vous en informerons par un avis bien visible sur notre Service, avant que la modification ne prenne effet, et mettrons à jour la « date d'entrée en vigueur » en haut de la présente Politique de confidentialité.",
     "changesReview": "Nous vous conseillons de consulter régulièrement la présente Politique de confidentialité afin de prendre connaissance de toute modification. Les modifications apportées à la présente Politique de confidentialité prennent effet dès leur publication sur cette page.",
     "contactHeading": "Nous contacter",
     "contact": "Si vous avez des questions concernant la présente Politique de confidentialité, veuillez nous contacter :",

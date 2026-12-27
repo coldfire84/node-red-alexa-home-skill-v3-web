@@ -52,8 +52,8 @@
     "terms": "Käyttöehdot",
     "source": "Lähdekoodi GitHubissa",
     "credits": "Kuvien tekijät",
-    "runBy": "{{brand}}-palvelua ylläpitää CB-NET. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Alexa on Amazonin, Google Home Googlen ja Node-RED OpenJS Foundationin tavaramerkki. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä.",
-    "runByLinking": "{{brand}}-palvelua ylläpitää CB-NET. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
+    "runBy": "{{brand}}-palvelua ylläpitää CB-Net. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Alexa on Amazonin, Google Home Googlen ja Node-RED OpenJS Foundationin tavaramerkki. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä.",
+    "runByLinking": "{{brand}}-palvelua ylläpitää CB-Net. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
   },
   "common": {
     "close": "Sulje"
@@ -91,8 +91,8 @@
     "disclaimer": "Tämän palvelun ja verkkosivuston tekijät ja avustajat eivät ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteisiin tai omaisuuteen liittyvät menetykset tai vahingot, loukkaantuminen tai kuolema. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuoja",
     "privacyLink": "Lue koko <a href=\"/privacy\">tietosuojakäytäntö</a>.",
-    "privacySummary": "Tallennamme vain vähän henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, maasi ja tiedot, jotka annat ohjattavista laitteistasi. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin ja Google Analyticsiin palvelun ongelmien selvittämiseksi.",
-    "cookiesSummary": "Evästeet ylläpitävät selainistuntoasi ja mittaavat palvelun suorituskykyä Google Analyticsin avulla. Käytämme näitä tietoja suorituskykyongelmien löytämiseen ja korjaamiseen.",
+    "privacySummary": "Tallennamme vain vähän henkilötietoja: sähköpostiosoitteesi, käyttäjätunnuksesi, maasi ja tiedot, jotka annat ohjattavista laitteistasi. IP-osoitteita tallennetaan myös käänteisen välityspalvelimen lokeihin palvelun ongelmien selvittämiseksi.",
+    "cookiesSummary": "Evästeet ylläpitävät selainistuntoasi ja muistavat valitsemasi kielen.",
     "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi.",
     "creditsHeading": "Kuvien tekijät",
     "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",
@@ -638,7 +638,7 @@
   "privacy": {
     "heading": "Tietosuojakäytäntö",
     "effective": "Voimaantulopäivä: {{date}}",
-    "operator": "{{brand}} (”CB-NET”, ”meitä”, ”me” tai ”meidän”) ylläpitää verkkosivustoa https://{{fqdn}} (”Palvelu”).",
+    "operator": "{{brand}} (”CB-Net”, ”meitä”, ”me” tai ”meidän”) ylläpitää verkkosivustoa https://{{fqdn}} (”Palvelu”).",
     "informs": "Tällä sivulla kerrotaan käytännöistämme, jotka koskevat henkilötietojen keräämistä, käyttöä ja luovuttamista, kun käytät Palveluamme, sekä niihin tietoihin liittyvistä valinnoistasi. {{brand}} -palvelun tietosuojakäytäntöämme hallinnoidaan <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a> -palvelun kautta.",
     "agreement": "Käytämme tietojasi Palvelun tarjoamiseen ja parantamiseen. Käyttämällä Palvelua hyväksyt tietojen keräämisen ja käytön tämän käytännön mukaisesti. Ellei tässä tietosuojakäytännössä toisin määritellä, tässä tietosuojakäytännössä käytetyillä termeillä on sama merkitys kuin käyttöehdoissamme, jotka ovat saatavilla osoitteessa https://{{fqdn}}/",
     "collectionHeading": "Tietojen kerääminen ja käyttö",
@@ -687,11 +687,6 @@
     "providersHeading": "Palveluntarjoajat",
     "providers": "Saatamme käyttää kolmansien osapuolten yrityksiä ja henkilöitä Palvelumme mahdollistamiseen (”Palveluntarjoajat”), Palvelun tarjoamiseen puolestamme, Palveluun liittyvien palvelujen suorittamiseen tai avustamaan meitä analysoimaan, miten Palveluamme käytetään.",
     "providersAccess": "Näillä kolmansilla osapuolilla on pääsy Henkilötietoihisi vain näiden tehtävien suorittamiseksi puolestamme, ja ne ovat velvollisia olemaan luovuttamatta tai käyttämättä niitä mihinkään muuhun tarkoitukseen.",
-    "analyticsHeading": "Analytiikka",
-    "analytics": "Saatamme käyttää kolmannen osapuolen Palveluntarjoajia Palvelumme käytön seurantaan ja analysointiin.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics on Googlen tarjoama verkkoanalytiikkapalvelu, joka seuraa verkkosivuston liikennettä ja raportoi siitä. Google käyttää keräämiään tietoja Palvelumme käytön seuraamiseen ja valvontaan. Näitä tietoja jaetaan muiden Google-palvelujen kanssa. Google voi käyttää kerättyjä tietoja oman mainosverkostonsa mainosten kontekstualisointiin ja personointiin.",
-    "googlePrivacy": "Lisätietoja Googlen tietosuojakäytännöistä on Googlen tietosuoja- ja käyttöehtosivulla: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Linkit muille sivustoille",
     "links": "Palvelumme voi sisältää linkkejä muille sivustoille, joita emme ylläpidä. Jos napsautat kolmannen osapuolen linkkiä, sinut ohjataan kyseisen kolmannen osapuolen sivustolle. Suosittelemme painokkaasti, että tutustut jokaisen vierailemasi sivuston tietosuojakäytäntöön.",
     "linksControl": "Meillä ei ole määräysvaltaa kolmansien osapuolten sivustojen tai palvelujen sisältöön, tietosuojakäytäntöihin tai toimintatapoihin, emmekä ota vastuuta niistä.",
@@ -700,7 +695,7 @@
     "childrenData": "Emme tietoisesti kerää henkilötietoja keneltäkään alle 18-vuotiaalta. Jos olet vanhempi tai huoltaja ja tiedät, että lapsesi on antanut meille Henkilötietoja, ota meihin yhteyttä. Jos saamme tietää keränneemme Henkilötietoja lapsilta ilman vanhempien suostumuksen todentamista, ryhdymme toimiin näiden tietojen poistamiseksi palvelimiltamme.",
     "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
     "changes": "Saatamme päivittää tietosuojakäytäntöämme ajoittain. Ilmoitamme sinulle kaikista muutoksista julkaisemalla uuden tietosuojakäytännön tällä sivulla.",
-    "changesNotice": "Ilmoitamme sinulle sähköpostitse ja/tai näkyvällä ilmoituksella Palvelussamme ennen kuin muutos tulee voimaan, ja päivitämme ”voimaantulopäivän” tämän tietosuojakäytännön alkuun.",
+    "changesNotice": "Ilmoitamme sinulle näkyvällä ilmoituksella Palvelussamme ennen kuin muutos tulee voimaan, ja päivitämme ”voimaantulopäivän” tämän tietosuojakäytännön alkuun.",
     "changesReview": "Sinua kehotetaan tarkistamaan tämä tietosuojakäytäntö säännöllisesti muutosten varalta. Tähän tietosuojakäytäntöön tehdyt muutokset tulevat voimaan, kun ne julkaistaan tällä sivulla.",
     "contactHeading": "Ota yhteyttä",
     "contact": "Jos sinulla on kysyttävää tästä tietosuojakäytännöstä, ota meihin yhteyttä:",

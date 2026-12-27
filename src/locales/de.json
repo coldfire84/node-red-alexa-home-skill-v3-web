@@ -52,8 +52,8 @@
     "terms": "Nutzungsbedingungen",
     "source": "Quellcode auf GitHub",
     "credits": "Bildnachweise",
-    "runBy": "{{brand}} wird von CB-NET betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Alexa ist eine Marke von Amazon, Google Home von Google und Node-RED der OpenJS Foundation. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben.",
-    "runByLinking": "{{brand}} wird von CB-NET betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben."
+    "runBy": "{{brand}} wird von CB-Net betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Alexa ist eine Marke von Amazon, Google Home von Google und Node-RED der OpenJS Foundation. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben.",
+    "runByLinking": "{{brand}} wird von CB-Net betrieben. Es ist ein unabhängiger Dienst, der weder von Amazon, Google noch vom Node-RED-Projekt stammt oder unterstützt wird. Sie nutzen diesen Dienst auf eigenes Risiko: Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben."
   },
   "common": {
     "close": "Schließen"
@@ -91,8 +91,8 @@
     "disclaimer": "Die Ersteller und Mitwirkenden dieses Dienstes und dieser Website sind nicht verantwortlich für Probleme, die sich aus seiner Nutzung ergeben, einschließlich Verlust oder Schäden in Bezug auf Geräte, Eigentum, Verletzung oder Leben. Sie nutzen diesen Dienst auf eigenes Risiko.",
     "privacyHeading": "Datenschutz",
     "privacyLink": "Lesen Sie die vollständige <a href=\"/privacy\">Datenschutzerklärung</a>.",
-    "privacySummary": "Wir speichern nur wenige personenbezogene Daten: Ihre E-Mail-Adresse, Ihren Benutzernamen, Ihr Land und die Angaben, die Sie zu den Geräten machen, die Sie steuern möchten. IP-Adressen werden außerdem in den Protokollen des Reverse-Proxys und in Google Analytics gespeichert, um Probleme mit dem Dienst zu beheben.",
-    "cookiesSummary": "Cookies halten Ihre Browsersitzung aufrecht und messen die Leistung des Dienstes über Google Analytics. Mit diesen Daten finden und beheben wir Leistungsprobleme.",
+    "privacySummary": "Wir speichern nur wenige personenbezogene Daten: Ihre E-Mail-Adresse, Ihren Benutzernamen, Ihr Land und die Angaben, die Sie zu den Geräten machen, die Sie steuern möchten. IP-Adressen werden außerdem in den Protokollen des Reverse-Proxys gespeichert, um Probleme mit dem Dienst zu beheben.",
+    "cookiesSummary": "Cookies halten Ihre Browsersitzung aufrecht und speichern die Sprache, die Sie wählen.",
     "intro": "{{brand}} verbindet Amazon Alexa und Google Home mit Ihren Node-RED-Flows.",
     "creditsHeading": "Bildnachweise",
     "creditsIntro": "Die Fotos auf der Startseite stammen von Unsplash und werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet.",
@@ -638,7 +638,7 @@
   "privacy": {
     "heading": "Datenschutzerklärung",
     "effective": "Gültig ab: {{date}}",
-    "operator": "{{brand}} („CB-NET“, „uns“, „wir“ oder „unser“) betreibt die Website https://{{fqdn}} (den „Dienst“).",
+    "operator": "{{brand}} („CB-Net“, „uns“, „wir“ oder „unser“) betreibt die Website https://{{fqdn}} (den „Dienst“).",
     "informs": "Diese Seite informiert Sie über unsere Richtlinien zur Erhebung, Verwendung und Offenlegung personenbezogener Daten, wenn Sie unseren Dienst nutzen, sowie über die Wahlmöglichkeiten, die Sie in Bezug auf diese Daten haben. Unsere Datenschutzerklärung für {{brand}} wird über <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a> verwaltet.",
     "agreement": "Wir verwenden Ihre Daten, um den Dienst bereitzustellen und zu verbessern. Durch die Nutzung des Dienstes stimmen Sie der Erhebung und Verwendung von Informationen gemäß dieser Richtlinie zu. Sofern in dieser Datenschutzerklärung nicht anders definiert, haben die in dieser Datenschutzerklärung verwendeten Begriffe dieselbe Bedeutung wie in unseren Geschäftsbedingungen, die unter https://{{fqdn}}/ abrufbar sind.",
     "collectionHeading": "Erhebung und Verwendung von Informationen",
@@ -687,11 +687,6 @@
     "providersHeading": "Dienstleister",
     "providers": "Wir können Drittunternehmen und Einzelpersonen einsetzen, um unseren Dienst zu ermöglichen („Dienstleister“), den Dienst in unserem Namen bereitzustellen, dienstbezogene Leistungen zu erbringen oder uns bei der Analyse der Nutzung unseres Dienstes zu unterstützen.",
     "providersAccess": "Diese Dritten haben nur Zugriff auf Ihre personenbezogenen Daten, um diese Aufgaben in unserem Namen auszuführen, und sind verpflichtet, sie nicht offenzulegen oder für andere Zwecke zu verwenden.",
-    "analyticsHeading": "Analyse",
-    "analytics": "Wir können Drittanbieter-Dienstleister einsetzen, um die Nutzung unseres Dienstes zu überwachen und zu analysieren.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics ist ein von Google angebotener Webanalysedienst, der den Website-Traffic erfasst und darüber Berichte erstellt. Google verwendet die erhobenen Daten, um die Nutzung unseres Dienstes zu verfolgen und zu überwachen. Diese Daten werden mit anderen Google-Diensten geteilt. Google kann die erhobenen Daten verwenden, um die Anzeigen seines eigenen Werbenetzwerks zu kontextualisieren und zu personalisieren.",
-    "googlePrivacy": "Weitere Informationen zu den Datenschutzpraktiken von Google finden Sie auf der Webseite „Datenschutz und Nutzungsbedingungen“ von Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Links zu anderen Websites",
     "links": "Unser Dienst kann Links zu anderen Websites enthalten, die nicht von uns betrieben werden. Wenn Sie auf einen Link eines Dritten klicken, werden Sie auf die Website dieses Dritten weitergeleitet. Wir empfehlen Ihnen dringend, die Datenschutzerklärung jeder Website zu lesen, die Sie besuchen.",
     "linksControl": "Wir haben keine Kontrolle über die Inhalte, Datenschutzrichtlinien oder Praktiken von Websites oder Diensten Dritter und übernehmen dafür keine Verantwortung.",
@@ -700,7 +695,7 @@
     "childrenData": "Wir erheben wissentlich keine personenbezogenen Informationen von Personen unter 18 Jahren. Wenn Sie ein Elternteil oder Erziehungsberechtigter sind und wissen, dass Ihre Kinder uns personenbezogene Daten zur Verfügung gestellt haben, kontaktieren Sie uns bitte. Wenn wir feststellen, dass wir personenbezogene Daten von Kindern ohne Überprüfung der elterlichen Einwilligung erhoben haben, unternehmen wir Schritte, um diese Informationen von unseren Servern zu entfernen.",
     "changesHeading": "Änderungen dieser Datenschutzerklärung",
     "changes": "Wir können unsere Datenschutzerklärung von Zeit zu Zeit aktualisieren. Wir werden Sie über Änderungen informieren, indem wir die neue Datenschutzerklärung auf dieser Seite veröffentlichen.",
-    "changesNotice": "Wir werden Sie per E-Mail und/oder durch einen deutlich sichtbaren Hinweis in unserem Dienst informieren, bevor die Änderung wirksam wird, und das „Gültig ab“-Datum oben in dieser Datenschutzerklärung aktualisieren.",
+    "changesNotice": "Wir werden Sie durch einen deutlich sichtbaren Hinweis in unserem Dienst informieren, bevor die Änderung wirksam wird, und das „Gültig ab“-Datum oben in dieser Datenschutzerklärung aktualisieren.",
     "changesReview": "Wir empfehlen Ihnen, diese Datenschutzerklärung regelmäßig auf Änderungen zu überprüfen. Änderungen dieser Datenschutzerklärung werden wirksam, sobald sie auf dieser Seite veröffentlicht werden.",
     "contactHeading": "Kontakt",
     "contact": "Wenn Sie Fragen zu dieser Datenschutzerklärung haben, kontaktieren Sie uns bitte:",

@@ -52,8 +52,8 @@
     "terms": "Användarvillkor",
     "source": "Källkod på GitHub",
     "credits": "Fotokrediter",
-    "runBy": "{{brand}} drivs av CB-NET. Det är en oberoende tjänst som varken är gjord eller godkänd av Amazon, Google eller Node-RED-projektet. Alexa är ett varumärke som tillhör Amazon, Google Home tillhör Google och Node-RED tillhör OpenJS Foundation. Du använder tjänsten på egen risk: dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används.",
-    "runByLinking": "{{brand}} drivs av CB-NET. Det är en oberoende tjänst som varken är gjord eller godkänd av Amazon, Google eller Node-RED-projektet. Du använder tjänsten på egen risk: dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används."
+    "runBy": "{{brand}} drivs av CB-Net. Det är en oberoende tjänst som varken är gjord eller godkänd av Amazon, Google eller Node-RED-projektet. Alexa är ett varumärke som tillhör Amazon, Google Home tillhör Google och Node-RED tillhör OpenJS Foundation. Du använder tjänsten på egen risk: dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används.",
+    "runByLinking": "{{brand}} drivs av CB-Net. Det är en oberoende tjänst som varken är gjord eller godkänd av Amazon, Google eller Node-RED-projektet. Du använder tjänsten på egen risk: dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används."
   },
   "common": {
     "close": "Stäng"
@@ -91,8 +91,8 @@
     "disclaimer": "Skaparna av och bidragsgivarna till den här tjänsten och webbplatsen ansvarar inte för några problem som uppstår till följd av att tjänsten används, inklusive förlust av eller skada på utrustning eller egendom, personskada eller förlust av liv. Du använder tjänsten på egen risk.",
     "privacyHeading": "Integritet",
     "privacyLink": "Läs hela <a href=\"/privacy\">integritetspolicyn</a>.",
-    "privacySummary": "Vi lagrar en liten mängd personuppgifter: din e-postadress, ditt användarnamn, ditt land och de uppgifter du anger för de enheter du vill styra. IP-adresser sparas också i loggarna för den omvända proxyn och i Google Analytics, för att underlätta felsökning av problem med tjänsten.",
-    "cookiesSummary": "Cookies håller din webbläsarsession igång och mäter tjänstens prestanda via Google Analytics. Vi använder uppgifterna för att hitta och åtgärda prestandaproblem.",
+    "privacySummary": "Vi lagrar en liten mängd personuppgifter: din e-postadress, ditt användarnamn, ditt land och de uppgifter du anger för de enheter du vill styra. IP-adresser sparas också i loggarna för den omvända proxyn, för att underlätta felsökning av problem med tjänsten.",
+    "cookiesSummary": "Cookies håller din webbläsarsession igång och kommer ihåg språket du väljer.",
     "intro": "{{brand}} kopplar Amazon Alexa och Google Home till dina Node-RED-flöden.",
     "creditsHeading": "Fotokrediter",
     "creditsIntro": "Bilderna på startsidan kommer från Unsplash och används enligt <a href=\"{{license}}\">Unsplash-licensen</a>.",
@@ -638,7 +638,7 @@
   "privacy": {
     "heading": "Integritetspolicy",
     "effective": "Gäller från: {{date}}",
-    "operator": "{{brand}} (”CB-NET”, ”oss”, ”vi” eller ”vår”) driver webbplatsen https://{{fqdn}} (”Tjänsten”).",
+    "operator": "{{brand}} (”CB-Net”, ”oss”, ”vi” eller ”vår”) driver webbplatsen https://{{fqdn}} (”Tjänsten”).",
     "informs": "Den här sidan informerar dig om vår policy för insamling, användning och utlämnande av personuppgifter när du använder Tjänsten och om de val du har i samband med dessa uppgifter. Vår integritetspolicy för {{brand}} hanteras via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Vi använder dina uppgifter för att tillhandahålla och förbättra Tjänsten. Genom att använda Tjänsten samtycker du till insamling och användning av information i enlighet med denna policy. Om inte annat anges i denna integritetspolicy har termer som används i denna integritetspolicy samma betydelse som i våra allmänna villkor, som finns på https://{{fqdn}}/",
     "collectionHeading": "Insamling och användning av information",
@@ -687,11 +687,6 @@
     "providersHeading": "Tjänsteleverantörer",
     "providers": "Vi kan anlita tredjepartsföretag och privatpersoner för att underlätta vår Tjänst (”Tjänsteleverantörer”), för att tillhandahålla Tjänsten för vår räkning, för att utföra tjänster med anknytning till Tjänsten eller för att hjälpa oss att analysera hur vår Tjänst används.",
     "providersAccess": "Dessa tredje parter har endast tillgång till dina Personuppgifter för att utföra dessa uppgifter för vår räkning och är skyldiga att inte lämna ut eller använda dem för något annat ändamål.",
-    "analyticsHeading": "Analys",
-    "analytics": "Vi kan använda Tjänsteleverantörer från tredje part för att övervaka och analysera användningen av vår Tjänst.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics är en webbanalystjänst från Google som spårar och rapporterar webbplatstrafik. Google använder de insamlade uppgifterna för att spåra och övervaka användningen av vår Tjänst. Dessa uppgifter delas med andra Google-tjänster. Google kan använda de insamlade uppgifterna för att anpassa annonserna i sitt eget annonsnätverk efter sammanhanget och personanpassa dem.",
-    "googlePrivacy": "Mer information om Googles integritet finns på webbsidan Googles integritet och villkor: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Länkar till andra webbplatser",
     "links": "Vår Tjänst kan innehålla länkar till andra webbplatser som inte drivs av oss. Om du klickar på en länk till en tredje parts webbplats omdirigeras du till den webbplatsen. Vi rekommenderar starkt att du läser integritetspolicyn för varje webbplats du besöker.",
     "linksControl": "Vi har ingen kontroll över och tar inget ansvar för innehållet, integritetspolicyerna eller praxis på webbplatser eller tjänster från tredje part.",
@@ -700,7 +695,7 @@
     "childrenData": "Vi samlar inte medvetet in uppgifter som kan identifiera någon personligen från någon under 18 år. Om du är förälder eller vårdnadshavare och känner till att ditt Barn har lämnat Personuppgifter till oss, kontakta oss. Om vi får kännedom om att vi har samlat in Personuppgifter från barn utan verifiering av föräldrarnas samtycke vidtar vi åtgärder för att ta bort den informationen från våra servrar.",
     "changesHeading": "Ändringar i denna integritetspolicy",
     "changes": "Vi kan uppdatera vår integritetspolicy då och då. Vi meddelar dig om eventuella ändringar genom att publicera den nya integritetspolicyn på den här sidan.",
-    "changesNotice": "Vi meddelar dig via e-post och/eller ett tydligt meddelande i vår Tjänst innan ändringen träder i kraft och uppdaterar datumet ”Gäller från” högst upp i denna integritetspolicy.",
+    "changesNotice": "Vi meddelar dig med ett tydligt meddelande i vår Tjänst innan ändringen träder i kraft och uppdaterar datumet ”Gäller från” högst upp i denna integritetspolicy.",
     "changesReview": "Du rekommenderas att regelbundet granska denna integritetspolicy för eventuella ändringar. Ändringar i denna integritetspolicy gäller från det att de publiceras på den här sidan.",
     "contactHeading": "Kontakta oss",
     "contact": "Om du har frågor om denna integritetspolicy kan du kontakta oss:",

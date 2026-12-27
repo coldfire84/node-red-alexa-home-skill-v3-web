@@ -52,8 +52,8 @@
     "terms": "Termini di servizio",
     "source": "Codice sorgente su GitHub",
     "credits": "Crediti fotografici",
-    "runBy": "{{brand}} è gestito da CB-NET. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Alexa è un marchio di Amazon, Google Home di Google e Node-RED della OpenJS Foundation. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo.",
-    "runByLinking": "{{brand}} è gestito da CB-NET. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo."
+    "runBy": "{{brand}} è gestito da CB-Net. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Alexa è un marchio di Amazon, Google Home di Google e Node-RED della OpenJS Foundation. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo.",
+    "runByLinking": "{{brand}} è gestito da CB-Net. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo."
   },
   "common": {
     "close": "Chiudi"
@@ -91,8 +91,8 @@
     "disclaimer": "I creatori e i collaboratori di questo servizio e di questo sito web non sono responsabili di eventuali problemi derivanti dal suo utilizzo, inclusi la perdita o i danni relativi ad apparecchiature, beni, lesioni o perdita della vita. Utilizzi questo servizio a tuo rischio.",
     "privacyHeading": "Tutela della privacy",
     "privacyLink": "Leggi l'<a href=\"/privacy\">Informativa sulla privacy</a> completa.",
-    "privacySummary": "Conserviamo pochi dati personali: il tuo indirizzo email, il nome utente, il paese e i dati che inserisci per i dispositivi che vuoi controllare. Gli indirizzi IP vengono inoltre conservati nei log del reverse proxy e in Google Analytics, per aiutare a risolvere i problemi del servizio.",
-    "cookiesSummary": "I cookie mantengono la sessione del browser e misurano le prestazioni del servizio tramite Google Analytics. Usiamo questi dati per individuare e risolvere i problemi di prestazioni.",
+    "privacySummary": "Conserviamo pochi dati personali: il tuo indirizzo email, il nome utente, il paese e i dati che inserisci per i dispositivi che vuoi controllare. Gli indirizzi IP vengono inoltre conservati nei log del reverse proxy, per aiutare a risolvere i problemi del servizio.",
+    "cookiesSummary": "I cookie mantengono la sessione del browser e ricordano la lingua che scegli.",
     "intro": "{{brand}} collega Amazon Alexa e Google Home ai tuoi flow Node-RED.",
     "creditsHeading": "Crediti fotografici",
     "creditsIntro": "Le foto della home page provengono da Unsplash e sono usate secondo la <a href=\"{{license}}\">licenza Unsplash</a>.",
@@ -642,7 +642,7 @@
   "privacy": {
     "heading": "Informativa sulla privacy",
     "effective": "Data di entrata in vigore: {{date}}",
-    "operator": "{{brand}} (\"CB-NET\", \"noi\", \"ci\" o \"nostro\") gestisce il sito web https://{{fqdn}} (il \"Servizio\").",
+    "operator": "{{brand}} (\"CB-Net\", \"noi\", \"ci\" o \"nostro\") gestisce il sito web https://{{fqdn}} (il \"Servizio\").",
     "informs": "Questa pagina ti informa sulle nostre politiche relative alla raccolta, all'uso e alla divulgazione dei dati personali quando utilizzi il nostro Servizio e sulle scelte a tua disposizione in merito a tali dati. La nostra Informativa sulla privacy per {{brand}} è gestita tramite <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Utilizziamo i tuoi dati per fornire e migliorare il Servizio. Utilizzando il Servizio, accetti la raccolta e l'uso delle informazioni in conformità con la presente informativa. Salvo diversa definizione nella presente Informativa sulla privacy, i termini utilizzati nella presente Informativa sulla privacy hanno lo stesso significato che hanno nei nostri Termini e condizioni, accessibili da https://{{fqdn}}/",
     "collectionHeading": "Raccolta e uso delle informazioni",
@@ -691,11 +691,6 @@
     "providersHeading": "Fornitori di servizi",
     "providers": "Potremmo avvalerci di società e persone terze per agevolare il nostro Servizio (\"Fornitori di servizi\"), per fornire il Servizio per nostro conto, per svolgere servizi connessi al Servizio o per aiutarci ad analizzare come viene utilizzato il nostro Servizio.",
     "providersAccess": "Queste terze parti hanno accesso ai tuoi Dati personali solo per svolgere tali attività per nostro conto e sono obbligate a non divulgarli né utilizzarli per altri scopi.",
-    "analyticsHeading": "Analisi",
-    "analytics": "Potremmo utilizzare fornitori di servizi terzi per monitorare e analizzare l'utilizzo del nostro Servizio.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics è un servizio di analisi web offerto da Google che traccia e riporta il traffico del sito web. Google utilizza i dati raccolti per tracciare e monitorare l'utilizzo del nostro Servizio. Questi dati vengono condivisi con altri servizi Google. Google può utilizzare i dati raccolti per contestualizzare e personalizzare gli annunci della propria rete pubblicitaria.",
-    "googlePrivacy": "Per maggiori informazioni sulle pratiche di privacy di Google, visita la pagina web Privacy e termini di Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Link ad altri siti",
     "links": "Il nostro Servizio può contenere link ad altri siti non gestiti da noi. Se fai clic sul link di una terza parte, verrai indirizzato al sito di tale terza parte. Ti consigliamo vivamente di leggere l'Informativa sulla privacy di ogni sito che visiti.",
     "linksControl": "Non abbiamo alcun controllo e non ci assumiamo alcuna responsabilità per i contenuti, le informative sulla privacy o le pratiche di siti o servizi di terze parti.",
@@ -704,7 +699,7 @@
     "childrenData": "Non raccogliamo consapevolmente informazioni personali identificabili da persone di età inferiore a 18 anni. Se sei un genitore o un tutore e sei a conoscenza del fatto che una persona di età inferiore a 18 anni ci ha fornito Dati personali, contattaci. Se veniamo a conoscenza di aver raccolto Dati personali da minori senza verifica del consenso dei genitori, adottiamo misure per rimuovere tali informazioni dai nostri server.",
     "changesHeading": "Modifiche alla presente Informativa sulla privacy",
     "changes": "Potremmo aggiornare periodicamente la nostra Informativa sulla privacy. Ti informeremo di eventuali modifiche pubblicando la nuova Informativa sulla privacy in questa pagina.",
-    "changesNotice": "Ti informeremo tramite email e/o un avviso ben visibile sul nostro Servizio prima che la modifica entri in vigore e aggiorneremo la \"data di entrata in vigore\" in cima alla presente Informativa sulla privacy.",
+    "changesNotice": "Ti informeremo tramite un avviso ben visibile sul nostro Servizio prima che la modifica entri in vigore e aggiorneremo la \"data di entrata in vigore\" in cima alla presente Informativa sulla privacy.",
     "changesReview": "Ti consigliamo di consultare periodicamente la presente Informativa sulla privacy per verificare eventuali modifiche. Le modifiche alla presente Informativa sulla privacy entrano in vigore nel momento in cui vengono pubblicate in questa pagina.",
     "contactHeading": "Contattaci",
     "contact": "Per qualsiasi domanda sulla presente Informativa sulla privacy, contattaci:",

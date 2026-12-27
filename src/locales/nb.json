@@ -52,8 +52,8 @@
     "terms": "Vilkår for bruk",
     "source": "Kildekode på GitHub",
     "credits": "Fotokreditering",
-    "runBy": "{{brand}} drives av CB-NET. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Alexa er et varemerke som tilhører Amazon, Google Home tilhører Google og Node-RED tilhører OpenJS Foundation. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den.",
-    "runByLinking": "{{brand}} drives av CB-NET. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
+    "runBy": "{{brand}} drives av CB-Net. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Alexa er et varemerke som tilhører Amazon, Google Home tilhører Google og Node-RED tilhører OpenJS Foundation. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den.",
+    "runByLinking": "{{brand}} drives av CB-Net. Det er en uavhengig tjeneste som verken er laget eller godkjent av Amazon, Google eller Node-RED-prosjektet. Du bruker tjenesten på egen risiko: skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
   },
   "common": {
     "close": "Lukk"
@@ -91,8 +91,8 @@
     "disclaimer": "Skaperne av og bidragsyterne til denne tjenesten og nettstedet er ikke ansvarlige for problemer som oppstår ved bruk av den, inkludert tap eller skade knyttet til utstyr eller eiendom, personskade eller tap av liv. Du bruker denne tjenesten på egen risiko.",
     "privacyHeading": "Personvern",
     "privacyLink": "Les hele <a href=\"/privacy\">personvernerklæringen</a>.",
-    "privacySummary": "Vi lagrer en liten mengde personopplysninger: e-postadressen din, brukernavnet ditt, landet ditt og opplysningene du legger inn om enhetene du vil styre. IP-adresser lagres også i loggene til den omvendte proxyen og i Google Analytics, for å hjelpe med feilsøking av problemer med tjenesten.",
-    "cookiesSummary": "Informasjonskapsler holder nettleserøkten din i gang og måler tjenestens ytelse via Google Analytics. Vi bruker disse opplysningene til å finne og rette ytelsesproblemer.",
+    "privacySummary": "Vi lagrer en liten mengde personopplysninger: e-postadressen din, brukernavnet ditt, landet ditt og opplysningene du legger inn om enhetene du vil styre. IP-adresser lagres også i loggene til den omvendte proxyen, for å hjelpe med feilsøking av problemer med tjenesten.",
+    "cookiesSummary": "Informasjonskapsler holder nettleserøkten din i gang og husker språket du velger.",
     "intro": "{{brand}} kobler Amazon Alexa og Google Home til Node-RED-flytene dine.",
     "creditsHeading": "Fotokreditering",
     "creditsIntro": "Bildene på forsiden kommer fra Unsplash og brukes under <a href=\"{{license}}\">Unsplash-lisensen</a>.",
@@ -638,7 +638,7 @@
   "privacy": {
     "heading": "Personvernerklæring",
     "effective": "Gjelder fra: {{date}}",
-    "operator": "{{brand}} («CB-NET», «oss», «vi» eller «vår») driver nettstedet https://{{fqdn}} («Tjenesten»).",
+    "operator": "{{brand}} («CB-Net», «oss», «vi» eller «vår») driver nettstedet https://{{fqdn}} («Tjenesten»).",
     "informs": "Denne siden informerer deg om våre retningslinjer for innsamling, bruk og utlevering av personopplysninger når du bruker Tjenesten vår, og om valgene du har knyttet til disse opplysningene. Personvernerklæringen vår for {{brand}} administreres via <a href=\"https://www.freeprivacypolicy.com/free-privacy-policy-generator.php\">Free Privacy Policy</a>.",
     "agreement": "Vi bruker opplysningene dine til å levere og forbedre Tjenesten. Ved å bruke Tjenesten godtar du innsamling og bruk av informasjon i samsvar med denne erklæringen. Med mindre noe annet er definert i denne personvernerklæringen, har begrepene som brukes i denne personvernerklæringen samme betydning som i våre vilkår og betingelser, som er tilgjengelige på https://{{fqdn}}/",
     "collectionHeading": "Innsamling og bruk av informasjon",
@@ -687,11 +687,6 @@
     "providersHeading": "Tjenesteleverandører",
     "providers": "Vi kan benytte tredjepartsselskaper og enkeltpersoner til å tilrettelegge Tjenesten vår («Tjenesteleverandører»), til å levere Tjenesten på våre vegne, til å utføre tjenester knyttet til Tjenesten eller til å hjelpe oss med å analysere hvordan Tjenesten vår brukes.",
     "providersAccess": "Disse tredjepartene har tilgang til Personopplysningene dine bare for å utføre disse oppgavene på våre vegne, og er forpliktet til ikke å utlevere eller bruke dem til noe annet formål.",
-    "analyticsHeading": "Analyse",
-    "analytics": "Vi kan bruke tredjepartsleverandører av tjenester til å overvåke og analysere bruken av Tjenesten vår.",
-    "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics er en nettanalysetjeneste levert av Google som sporer og rapporterer trafikk på nettsteder. Google bruker de innsamlede dataene til å spore og overvåke bruken av Tjenesten vår. Disse dataene deles med andre Google-tjenester. Google kan bruke de innsamlede dataene til å kontekstualisere og tilpasse annonsene i sitt eget annonsenettverk.",
-    "googlePrivacy": "Du finner mer informasjon om Googles personvernpraksis på Googles nettside «Privacy & Terms»: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Lenker til andre nettsteder",
     "links": "Tjenesten vår kan inneholde lenker til andre nettsteder som ikke drives av oss. Hvis du klikker på en lenke fra en tredjepart, blir du sendt til den tredjepartens nettsted. Vi anbefaler på det sterkeste at du leser personvernerklæringen til hvert nettsted du besøker.",
     "linksControl": "Vi har ingen kontroll over og tar ikke ansvar for innholdet, personvernerklæringene eller praksisen til nettsteder eller tjenester fra tredjeparter.",
@@ -700,7 +695,7 @@
     "childrenData": "Vi samler ikke bevisst inn opplysninger som kan identifisere personer under 18 år. Hvis du er forelder eller verge og vet at Barnet ditt har gitt oss Personopplysninger, ber vi deg kontakte oss. Hvis vi blir klar over at vi har samlet inn Personopplysninger fra barn uten verifisering av foreldresamtykke, iverksetter vi tiltak for å fjerne disse opplysningene fra serverne våre.",
     "changesHeading": "Endringer i denne personvernerklæringen",
     "changes": "Vi kan oppdatere personvernerklæringen vår fra tid til annen. Vi varsler deg om eventuelle endringer ved å publisere den nye personvernerklæringen på denne siden.",
-    "changesNotice": "Vi gir deg beskjed via e-post og/eller et tydelig varsel på Tjenesten vår før endringen trer i kraft, og oppdaterer «datoen den gjelder fra» øverst i denne personvernerklæringen.",
+    "changesNotice": "Vi gir deg beskjed med et tydelig varsel på Tjenesten vår før endringen trer i kraft, og oppdaterer «datoen den gjelder fra» øverst i denne personvernerklæringen.",
     "changesReview": "Du anbefales å gå gjennom denne personvernerklæringen jevnlig for å se eventuelle endringer. Endringer i denne personvernerklæringen trer i kraft når de publiseres på denne siden.",
     "contactHeading": "Kontakt oss",
     "contact": "Hvis du har spørsmål om denne personvernerklæringen, kan du kontakte oss:",

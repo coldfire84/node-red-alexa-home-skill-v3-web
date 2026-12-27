@@ -41,8 +41,8 @@
   "about": {
     "stuck": "Envie dúvidas, erros e pedidos de funcionalidades no <a href=\"{{issues}}\">repositório do projeto no GitHub</a>.",
     "disclaimer": "Os criadores e colaboradores deste serviço e site não são responsáveis por quaisquer problemas decorrentes da sua utilização, incluindo perda ou danos relacionados com equipamento, propriedade, lesões ou vidas. Utiliza este serviço por sua conta e risco.",
-    "privacySummary": "Guardamos poucos dados pessoais: o seu endereço de e-mail, o nome de utilizador, o país e os dados que introduz para os dispositivos que pretende controlar. Os endereços IP também ficam guardados nos registos do proxy inverso e no Google Analytics, para ajudar a resolver problemas do serviço.",
-    "cookiesSummary": "Os cookies mantêm a sessão do seu browser e medem o desempenho do serviço através do Google Analytics. Utilizamos estes dados para encontrar e corrigir problemas de desempenho.",
+    "privacySummary": "Guardamos poucos dados pessoais: o seu endereço de e-mail, o nome de utilizador, o país e os dados que introduz para os dispositivos que pretende controlar. Os endereços IP também ficam guardados nos registos do proxy inverso, para ajudar a resolver problemas do serviço.",
+    "cookiesSummary": "Os cookies mantêm a sessão do seu browser e guardam o idioma que escolher.",
     "intro": "O {{brand}} liga a Amazon Alexa e o Google Home aos seus fluxos do Node-RED.",
     "creditsHeading": "Créditos das fotografias",
     "creditsIntro": "As fotografias da página inicial são do Unsplash e são utilizadas nos termos da <a href=\"{{license}}\">Licença Unsplash</a>.",
@@ -409,16 +409,13 @@
     "security": "A segurança dos seus dados é importante para nós, mas lembre-se de que nenhum método de transmissão pela Internet ou método de armazenamento eletrónico é 100% seguro, e não podemos garantir a sua segurança absoluta.",
     "providers": "Poderemos recorrer a empresas e indivíduos terceiros para facilitar o nosso Serviço (\"Prestadores de Serviços\"), para fornecer o Serviço em nosso nome, para executar serviços relacionados com o Serviço ou para nos ajudar a analisar a forma como o nosso Serviço é utilizado.",
     "providersAccess": "Estes terceiros têm acesso aos seus Dados Pessoais apenas para executar essas tarefas em nosso nome e têm a obrigação de não os divulgar nem utilizar para qualquer outra finalidade.",
-    "analytics": "Poderemos utilizar Prestadores de Serviços terceiros para monitorizar e analisar a utilização do nosso Serviço.",
-    "googleAnalytics": "O Google Analytics é um serviço de análise web disponibilizado pela Google que acompanha e apresenta relatórios sobre o tráfego do site. A Google utiliza os dados recolhidos para acompanhar e monitorizar a utilização do nosso Serviço. Estes dados são partilhados com outros serviços da Google. A Google pode utilizar os dados recolhidos para contextualizar e personalizar os anúncios da sua própria rede de publicidade.",
-    "googlePrivacy": "Para mais informações sobre as práticas de privacidade da Google, visite a página Privacidade e Termos da Google: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Ligações para outros sites",
     "links": "O nosso Serviço pode conter ligações para outros sites que não são operados por nós. Se clicar numa ligação para um site de terceiros, será direcionado para o site desse terceiro. Aconselhamos vivamente que reveja a Política de Privacidade de todos os sites que visitar.",
     "linksControl": "Não temos qualquer controlo sobre o conteúdo, as políticas de privacidade ou as práticas de quaisquer sites ou serviços de terceiros, nem assumimos qualquer responsabilidade por estes.",
     "children": "O nosso Serviço não se destina a menores de 18 anos (\"Crianças\").",
     "childrenData": "Não recolhemos conscientemente informações de identificação pessoal de menores de 18 anos. Se é pai, mãe ou tutor e tem conhecimento de que as suas Crianças nos forneceram Dados Pessoais, contacte-nos. Se tomarmos conhecimento de que recolhemos Dados Pessoais de crianças sem verificação do consentimento dos pais, tomamos medidas para remover essas informações dos nossos servidores.",
     "changes": "Poderemos atualizar a nossa Política de Privacidade periodicamente. Notificá-lo-emos de quaisquer alterações publicando a nova Política de Privacidade nesta página.",
-    "changesNotice": "Informá-lo-emos por e-mail e/ou através de um aviso em destaque no nosso Serviço antes de a alteração entrar em vigor e atualizaremos a \"data de entrada em vigor\" no topo desta Política de Privacidade.",
+    "changesNotice": "Informá-lo-emos através de um aviso em destaque no nosso Serviço antes de a alteração entrar em vigor e atualizaremos a \"data de entrada em vigor\" no topo desta Política de Privacidade.",
     "changesReview": "Aconselhamos que reveja esta Política de Privacidade periodicamente para verificar se existem alterações. As alterações a esta Política de Privacidade entram em vigor quando são publicadas nesta página.",
     "contactHeading": "Contacte-nos",
     "contact": "Se tiver alguma questão sobre esta Política de Privacidade, contacte-nos:"
@@ -517,8 +514,8 @@
   },
   "footer": {
     "credits": "Créditos das fotografias",
-    "runBy": "O {{brand}} é gerido pela CB-NET. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Alexa é uma marca da Amazon, Google Home da Google e Node-RED da OpenJS Foundation. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização.",
-    "runByLinking": "O {{brand}} é gerido pela CB-NET. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização."
+    "runBy": "O {{brand}} é gerido pela CB-Net. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Alexa é uma marca da Amazon, Google Home da Google e Node-RED da OpenJS Foundation. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização.",
+    "runByLinking": "O {{brand}} é gerido pela CB-Net. É um serviço independente, não feito nem aprovado pela Amazon, pelo Google nem pelo projeto Node-RED. Utiliza este serviço por sua conta e risco: os seus criadores não são responsáveis por quaisquer perdas ou danos resultantes da sua utilização."
   },
   "landing": {
     "heading": "Ligue a sua casa inteligente à Alexa e ao Google Home",

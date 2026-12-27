@@ -9,7 +9,6 @@ const Devices = require('../models/devices');
 const Topics = require('../models/topics');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
-// const sendPageViewUid = require('../services/ganalytics').sendPageViewUid;
 const crypto = require('crypto');
 const adminStats = require('../services/admin-stats');
 const charts = require('../services/svg-charts');
