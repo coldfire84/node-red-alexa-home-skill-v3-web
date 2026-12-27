@@ -24,9 +24,20 @@ const NOT_INDEXED = ['/help/search'];
 
 const under = (path, p) => path === p || path.startsWith(p + '/');
 
+// Longer paths are no page of this site; the checks below stay linear and
+// never run on more than this
+const MAX_PATH = 2048;
+
+/** A path without its trailing slashes ("/" stays "/"); linear time. */
+function trimSlashes(path) {
+  let end = path.length;
+  while (end > 1 && path.charCodeAt(end - 1) === 47) end -= 1;
+  return path.slice(0, end);
+}
+
 /** A path (no query) of a page, in any letter case (as Express routes). */
 function isPagePath(path) {
-  if (typeof path !== 'string') return false;
+  if (typeof path !== 'string' || path.length > MAX_PATH) return false;
   const lower = path.toLowerCase();
   if (lower === '/') return true;
   if (HELP_FILES.some((p) => under(lower, p))) return false;
@@ -35,7 +46,8 @@ function isPagePath(path) {
 
 /** A page search engines may index (path without a language). */
 function isIndexed(path) {
-  const lower = String(path).toLowerCase().replace(/(.)\/+$/, '$1');
+  if (typeof path !== 'string' || path.length > MAX_PATH) return false;
+  const lower = trimSlashes(path.toLowerCase());
   if (NOT_INDEXED.some((p) => under(lower, p))) return false;
   return lower === '/' || INDEXED.some((p) => p !== '/' && under(lower, p));
 }
@@ -125,6 +137,7 @@ function alternates(path, codes) {
 }
 
 module.exports = {
+  trimSlashes,
   isPagePath,
   isIndexed,
   prefixFor,

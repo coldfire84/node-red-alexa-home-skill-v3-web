@@ -264,6 +264,24 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(right.headers.location, '/de/devices');
   });
 
+  await t.test('long runs of slashes are checked in linear time', async () => {
+    const long = '/help' + '/'.repeat(200000) + 'x';
+    let started = Date.now();
+    for (const p of [long, '/de' + long, '/' + '/'.repeat(200000), '/about' + '/'.repeat(200000)]) {
+      address.isIndexed(p);
+      address.isPagePath(p);
+      address.trimSlashes(p);
+    }
+    assert.ok(Date.now() - started < 200, 'checks: ' + (Date.now() - started) + ' ms');
+    assert.equal(address.trimSlashes('/about///'), '/about');
+    assert.equal(address.trimSlashes('///'), '/');
+    assert.equal(address.isIndexed('/about/'), true);
+    started = Date.now();
+    const res = await request(app).get('/help' + '/'.repeat(7000) + 'x').set('Accept', 'text/html');
+    assert.equal(res.status, 404);
+    assert.ok(Date.now() - started < 2000, 'request: ' + (Date.now() - started) + ' ms');
+  });
+
   await t.test('a code never lets an address reach the server paths in preview', () => {
     for (const p of ['/de/api/v1/devices', '/DE/auth/exchange', '/pt-br//api/ghome', '/de%2Fapi/v1', '/De/Auth/Exchange', '/xx/api']) {
       assert.equal(preview.isServerPath(p), true, p);

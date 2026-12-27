@@ -185,7 +185,7 @@ const PUBLIC_PREFIX = '/help';
  * checked again on each visit. Anything else: never stored.
  */
 function cacheControl(req) {
-  const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  const path = address.trimSlashes(req.path);
   const reading = req.method === 'GET' || req.method === 'HEAD';
   const isPublic = PUBLIC_PAGES.includes(path) || path === PUBLIC_PREFIX || path.startsWith(PUBLIC_PREFIX + '/');
   return reading && !req.user && isPublic ? 'private, no-cache' : 'private, no-store';
@@ -223,7 +223,7 @@ function languageNotice(req, res) {
  */
 function searchLinks(req, res) {
   if (!address.isIndexed(req.path)) return;
-  const path = req.path.length > 1 ? req.path.replace(/\/+$/, '').toLowerCase() : '/';
+  const path = address.trimSlashes(req.path).toLowerCase();
   res.locals.seo = { path };
   res.locals.seoLinks = () => {
     const seo = res.locals.seo;
