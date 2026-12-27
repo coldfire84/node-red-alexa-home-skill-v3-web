@@ -3,6 +3,10 @@
 Two maintenance scripts, both run inside the app's container (`red`) with
 the app's own settings and database.
 
+## What "last used" means
+
+An account counts as used on a day when any of these happened: a website sign-in, the add-in's editor calling the device or state API with the account's password, a message from the account's Node-RED on the broker (state, responses, its "online" message), or a call from Alexa or Google. MQTT logins themselves aren't recorded (the broker checks passwords in the database directly), so a Node-RED that connects counts from its first message. That mixes identity use and account activity; it is close enough to tell used accounts from unused ones, and it is not a last-login date.
+
 ## Deleting accounts not used for two years
 
 `scripts/inactive-accounts.js` deletes accounts that have not been used for

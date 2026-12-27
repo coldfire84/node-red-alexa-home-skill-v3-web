@@ -39,6 +39,14 @@ var Account = new Schema({
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.
+  // This mixes two things: the identity being used (a website sign-in,
+  // the add-in's API calls with the password) and activity on the account
+  // (Node-RED state and responses and its "online" message, Alexa and
+  // Google calls). MQTT logins themselves are not recorded: the broker
+  // checks passwords in the database directly and the app never sees them,
+  // so Node-RED counts from its first message after connecting. Good
+  // enough to tell an account still in use from an unused one; it is not
+  // a last-login date.
   lastSeen: {
     alexa: Date,
     google: Date,
