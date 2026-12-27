@@ -17,6 +17,7 @@ var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
 var Topics = require('../models/topics');
 const { userTopics } = require('../services/mqtt-topics');
+const csrf = require('../services/csrf');
 var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
@@ -249,25 +250,41 @@ async function syncLanguage(req, res) {
 ///////////////////////////////////////////////////////////////////////////
 // Logout
 ///////////////////////////////////////////////////////////////////////////
-router.get('/logout', defaultLimiter, function (req, res) {
-  // sendPageView(req.path, 'Logout', req.ip, req.headers['user-agent']);
-  req.logout(function (err) {
-    if (err) {
-      return next(err);
-    }
-    // "Use a different account" on the linking page signs out and comes
-    // back to the same linking request
-    var next = req.query.next;
-    res.redirect(isLocalPath(next, '/auth/start') ? next : req.href('/'));
+// Sign-out is a POST with the session's CSRF token (services/csrf.js), sent
+// by the header's Sign out button and the linking page's "Use a different
+// account". "next" returns to the same linking request (/auth/start...);
+// anything else goes to the home page.
+const signOutTarget = (req, next) =>
+  isLocalPath(next, '/auth/start') ? next : req.href('/');
+function signOutPage(req, res, back) {
+  res.render('pages/logout', {
+    user: req.user,
+    brand: process.env.BRAND,
+    title: req.t('titles.logout') + ' | ' + process.env.BRAND,
+    next: isLocalPath(back, '/auth/start') ? back : '',
   });
-  // req.logout();
-  // if (req.query.next) {
-  // 	//console.log(req.query.next);
-  // 	res.redirect(req.query.next);
-  // } else {
-  // 	res.redirect('/');
-  // }
-  //outputSessionID(req, "/logout");
+}
+// Old links and bookmarks: a page with the Sign out button. It does not
+// sign out by itself. Signed out already: on to where the link pointed.
+router.get('/logout', defaultLimiter, function (req, res) {
+  if (!req.isAuthenticated()) {
+    return res.redirect(signOutTarget(req, req.query.next));
+  }
+  signOutPage(req, res, req.query.next);
+});
+router.post('/logout', defaultLimiter, function (req, res, next) {
+  const target = req.body.next;
+  if (!req.isAuthenticated()) return res.redirect(signOutTarget(req, target));
+  // Without the token (a form from another site, or an old page): the
+  // page with the button, so the account owner can still sign out
+  if (!csrf.valid(req)) {
+    res.status(403);
+    return signOutPage(req, res, target);
+  }
+  req.logout(function (err) {
+    if (err) return next(err);
+    res.redirect(signOutTarget(req, target));
+  });
 });
 
 ///////////////////////////////////////////////////////////////////////////

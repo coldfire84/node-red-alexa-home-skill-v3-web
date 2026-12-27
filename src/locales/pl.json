@@ -13,7 +13,8 @@
     "account": "Moje konto",
     "devices": "Moje urządzenia",
     "linking": "Połącz konto",
-    "credits": "Autorzy zdjęć"
+    "credits": "Autorzy zdjęć",
+    "logout": "Wyloguj się"
   },
   "nav": {
     "main": "Nawigacja główna",

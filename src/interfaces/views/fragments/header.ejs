@@ -176,7 +176,7 @@
                 <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item account-out" href="<%= href('/logout') %>"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
+                <li><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item account-out" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
               </ul>
             </li>
             <li class="nav-item d-xl-none site-nav-group">
@@ -185,7 +185,7 @@
                 <% menuLinks.forEach(function (l) { %>
                 <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
                 <% }) %>
-                <li class="nav-item site-nav-out"><a class="nav-link" href="<%= href('/logout') %>"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></a></li>
+                <li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="nav-link" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
               </ul>
             </li>
           <% } %>

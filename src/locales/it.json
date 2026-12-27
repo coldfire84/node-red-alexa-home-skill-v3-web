@@ -13,7 +13,8 @@
     "account": "Il mio account",
     "devices": "I miei dispositivi",
     "linking": "Collega account",
-    "credits": "Crediti fotografici"
+    "credits": "Crediti fotografici",
+    "logout": "Esci"
   },
   "nav": {
     "main": "Principale",

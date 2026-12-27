@@ -122,7 +122,7 @@ module.exports = async (t, { app, fixtures }) => {
     const html = await page(request(app), '/about');
     assert.match(html, /href="\/login">Sign in</);
     assert.match(html, /href="\/new-user">Create account</);
-    assert.doesNotMatch(html, /href="\/logout"/);
+    assert.doesNotMatch(html, /\/logout"/);
   });
 
   await t.test(
@@ -144,7 +144,11 @@ module.exports = async (t, { app, fixtures }) => {
       assert.match(menu, /Signed in as/);
       assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
       assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
-      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Sign out</);
+      // Sign out is a form (POST with the session's token), styled as an item
+      assert.match(
+        menu,
+        /<form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</
+      );
       assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Sign out last');
       // The collapsed menu's account group: signed-in header, My Account, Sign out
       const gi = html.indexOf('site-nav-group');
@@ -152,6 +156,7 @@ module.exports = async (t, { app, fixtures }) => {
       assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
       assert.match(group, /aria-labelledby="nav-account-h"/);
       assert.doesNotMatch(group, /href="\/devices"/);
+      assert.match(group, /<li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="nav-link" type="submit">/);
       // On My Account, the same current-page marking in the dropdown and the collapsed menu
       const acc = await page(agent, '/my-account');
       assert.match(acc, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
@@ -179,9 +184,9 @@ module.exports = async (t, { app, fixtures }) => {
         ['/admin/services', 'OAuth services'],
         ['/admin/users', 'All users'],
         ['/admin/user-devices', 'All devices'],
-        ['/logout', 'Sign out'],
       ])
         assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
+      assert.match(menu, /action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</);
       assert.match(
         menu,
         /aria-current="page" href="\/admin\/resend">(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</

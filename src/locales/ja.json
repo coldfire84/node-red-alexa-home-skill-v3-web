@@ -13,7 +13,8 @@
     "account": "マイアカウント",
     "devices": "マイデバイス",
     "linking": "アカウントのリンク",
-    "credits": "写真のクレジット"
+    "credits": "写真のクレジット",
+    "logout": "ログアウト"
   },
   "nav": {
     "main": "メイン",

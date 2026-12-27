@@ -101,7 +101,13 @@ module.exports = async (t, { app, mail, fixtures }) => {
     const account = await Account.findOne({ username });
     const agent = await fixtures.login(app, account);
     assert.equal((await agent.get('/devices')).status, 200);
-    await agent.get('/logout');
+    // GET /logout signs out on older revisions; since sign-out became a
+    // POST it shows a page whose button posts the form
+    const page = await agent.get('/logout');
+    const form = /<form method="post" action="\/logout">[\s\S]*?name="_csrf" value="([^"]+)"/.exec(page.text || '');
+    if (form) {
+      await agent.post('/logout').set('Origin', SITE_ORIGIN).type('form').send({ _csrf: form[1] });
+    }
     assert.equal((await agent.get('/devices')).status, 302);
   });
 

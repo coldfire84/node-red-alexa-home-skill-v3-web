@@ -7,7 +7,8 @@
     "account": "A minha conta",
     "devices": "Os meus dispositivos",
     "linking": "Associar conta",
-    "credits": "Créditos das fotografias"
+    "credits": "Créditos das fotografias",
+    "logout": "Terminar sessão"
   },
   "nav": {
     "opensNewTab": "(abre num novo separador)",

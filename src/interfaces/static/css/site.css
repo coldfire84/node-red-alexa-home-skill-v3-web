@@ -428,6 +428,7 @@ body>main,body>.page-main{flex:1 0 auto}
 .account-menu .dropdown-item,.site-nav-group .nav-link{display:flex;align-items:center;gap:10px}
 .account-menu .dropdown-item .ic,.site-nav-group .nav-link .ic{color:var(--ink-3)}
 .account-menu .account-out{color:var(--ink-2)}
+.sign-out-form{margin:0}
 .site-nav-heading{display:flex;align-items:center;gap:12px;margin:0;padding:4px 14px 8px}
 .site-nav-heading .site-nav-signed-in{min-width:0;overflow-wrap:anywhere}
 
@@ -523,6 +524,7 @@ hr{border-color:var(--line);opacity:1}
 .auth-linking .link-scope li{display:flex;gap:10px;align-items:flex-start}
 .auth-linking .link-scope li .ic-sm{flex:none;margin-top:3px}
 .auth-linking .link-signed-in{margin:0 0 4px;font-size:15px;color:var(--ink-2)}
+.link-button{display:inline;padding:0;border:0;background:none;font:inherit;color:var(--arrive-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;cursor:pointer}
 .auth-linking .link-note{margin:18px 0 0;font-size:14px;color:var(--ink-3)}
 .auth-message-ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 .auth-message:focus{outline:2px solid var(--arrive);outline-offset:2px}

@@ -13,7 +13,8 @@
     "account": "Mitt konto",
     "devices": "Mina enheter",
     "linking": "Länka konto",
-    "credits": "Fotokrediter"
+    "credits": "Fotokrediter",
+    "logout": "Logga ut"
   },
   "nav": {
     "main": "Huvudmeny",

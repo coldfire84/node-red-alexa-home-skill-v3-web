@@ -306,6 +306,8 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   app.use(passport.initialize());
   app.use(passport.session());
+  // The CSRF token for signed-in pages (services/csrf.js)
+  app.use(require('../services/csrf').exposeToken);
   // Configure static content
   // The device rules the server applies, for the portal's device form
   app.get(deviceRulesBrowser.PATH, (req, res) => {

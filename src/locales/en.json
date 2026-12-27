@@ -13,7 +13,8 @@
     "account": "My Account",
     "devices": "My Devices",
     "linking": "Link account",
-    "credits": "Photo credits"
+    "credits": "Photo credits",
+    "logout": "Sign out"
   },
   "nav": {
     "main": "Main",

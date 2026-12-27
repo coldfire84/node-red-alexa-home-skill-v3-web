@@ -28,7 +28,7 @@
       <input name="auth_url" value="<%= authUrl %>" hidden>
       <input name="scope" value="<%= scopes.join(',') %>" hidden>
       <% if (user) { %>
-      <p class="link-signed-in"><%- tHtml('linking.signedIn', { name: user.username }) %> <a href="<%= href('/logout') %>?next=<%= backHere %>"><%= t('linking.otherAccount') %></a></p>
+      <p class="link-signed-in"><%- tHtml('linking.signedIn', { name: user.username }) %> <button class="link-button" type="submit" form="link-sign-out" formnovalidate><%= t('linking.otherAccount') %></button></p>
       <% } %>
       <div class="field">
         <label for="username"><%= t('linking.username') %></label>
@@ -44,6 +44,7 @@
         <button class="btn-pill btn-quiet" type="submit" name="cancel" value="deny" formnovalidate><%= t('linking.cancel') %></button>
       </div>
     </form>
+    <% if (user) { %><form id="link-sign-out" method="post" action="<%= href('/logout') %>" hidden><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="next" value="<%= authUrl %>"></form><% } %>
     <div class="auth-links">
       <a href="<%= href('/lost-password') %>?next=<%= backHere %>"><%= t('linking.forgot') %></a>
     </div>

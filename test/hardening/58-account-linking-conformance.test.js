@@ -1435,9 +1435,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           'You are signed in on this website as ' + user.username + ' ?\.'
         )
       );
-      const other = links(page.text).find((h) => h.startsWith('/logout'));
-      assert.ok(other, 'Use a different account');
-      const out = await browser.get(other);
+      // "Use a different account": a button for a sign-out form (POST
+      // with the session's token) that comes back to this request
+      const signOut = /<form id="link-sign-out" method="post" action="\/logout" hidden>([\s\S]*?)<\/form>/.exec(page.text);
+      assert.ok(signOut, 'Use a different account');
+      assert.match(page.text, /<button class="link-button" type="submit" form="link-sign-out" formnovalidate>Use a different account<\/button>/);
+      const field = (name) => unescapeHtml(new RegExp('name="' + name + '" value="([^"]*)"').exec(signOut[1])[1]);
+      assert.equal(field('next'), url);
+      const out = await browser
+        .post('/logout')
+        .set('Origin', SITE_ORIGIN)
+        .type('form')
+        .send({ _csrf: field('_csrf'), next: field('next') });
       assert.equal(out.status, 302);
       assert.equal(
         out.headers.location,
@@ -1452,9 +1461,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         'signed out: an empty form'
       );
       // other places are not reachable this way
-      const away = await browser.get(
-        '/logout?next=' + encodeURIComponent('https://evil.example/')
-      );
+      const again = await fixtures.login(app, user);
+      const token = /name="_csrf" value="([^"]+)"/.exec((await again.get('/my-account')).text)[1];
+      const away = await again
+        .post('/logout')
+        .set('Origin', SITE_ORIGIN)
+        .type('form')
+        .send({ _csrf: token, next: 'https://evil.example/' });
       assert.equal(away.headers.location, '/');
     }
   );

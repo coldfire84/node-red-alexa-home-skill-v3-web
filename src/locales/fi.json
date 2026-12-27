@@ -13,7 +13,8 @@
     "account": "Oma tili",
     "devices": "Omat laitteet",
     "linking": "Linkitä tili",
-    "credits": "Kuvien tekijät"
+    "credits": "Kuvien tekijät",
+    "logout": "Kirjaudu ulos"
   },
   "nav": {
     "main": "Päävalikko",

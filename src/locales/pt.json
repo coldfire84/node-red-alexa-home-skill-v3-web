@@ -13,7 +13,8 @@
     "account": "Minha conta",
     "devices": "Meus dispositivos",
     "linking": "Vincular conta",
-    "credits": "Créditos das fotos"
+    "credits": "Créditos das fotos",
+    "logout": "Sair"
   },
   "nav": {
     "main": "Principal",

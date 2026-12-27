@@ -13,7 +13,8 @@
     "account": "Mon compte",
     "devices": "Mes appareils",
     "linking": "Associer le compte",
-    "credits": "Crédits photo"
+    "credits": "Crédits photo",
+    "logout": "Se déconnecter"
   },
   "nav": {
     "main": "Principal",
