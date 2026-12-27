@@ -6,7 +6,7 @@
 const assert = require('assert/strict');
 const request = require('supertest');
 
-module.exports = async (t, { app, fixtures }) => {
+module.exports = async (t, { app, fixtures, SRC }) => {
   const { SITE_ORIGIN, OTHER_ORIGIN } = fixtures;
   const tokenOf = (html) => {
     const m = /name="_csrf" value="([^"]+)"/.exec(html);
@@ -118,6 +118,30 @@ module.exports = async (t, { app, fixtures }) => {
     assert.equal(res.status, 302);
     assert.equal(res.headers.location, '/de/');
     assert.equal(await signedIn(agent), false);
+  });
+
+  await t.test('a POST with no body: signed in with the token in X-CSRF-Token signs out; signed out goes home', async () => {
+    const { agent, token } = await session();
+    const res = await agent.post('/logout').set('Origin', SITE_ORIGIN).set('X-CSRF-Token', token).redirects(0);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.location, '/');
+    assert.equal(await signedIn(agent), false);
+    const out = await request(app).post('/logout').set('Origin', SITE_ORIGIN).redirects(0);
+    assert.equal(out.status, 302);
+    assert.equal(out.headers.location, '/');
+  });
+
+  await t.test('the handler itself copes with req.body left undefined (as Express 5 can)', async () => {
+    const router = require(require('path').join(SRC, 'routes', 'default'));
+    const layer = router.stack.find((l) => l.route && l.route.path === '/logout' && l.route.methods.post);
+    const handler = layer.route.stack.at(-1).handle;
+    let location;
+    handler(
+      { body: undefined, isAuthenticated: () => false, href: (p) => p },
+      { redirect: (to) => (location = to) },
+      (err) => assert.fail(err)
+    );
+    assert.equal(location, '/');
   });
 
   await t.test('a new token after signing in again', async () => {

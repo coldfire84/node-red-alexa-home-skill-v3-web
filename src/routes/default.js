@@ -273,7 +273,8 @@ router.get('/logout', defaultLimiter, function (req, res) {
   signOutPage(req, res, req.query.next);
 });
 router.post('/logout', defaultLimiter, function (req, res, next) {
-  const target = req.body.next;
+  // No body at all is possible (a POST with no form): no next
+  const target = req.body ? req.body.next : undefined;
   if (!req.isAuthenticated()) return res.redirect(signOutTarget(req, target));
   // Without the token (a form from another site, or an old page): the
   // page with the button, so the account owner can still sign out
