@@ -123,10 +123,41 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
     assert.equal(stateMessages.hourCounts().invalid, before + 6);
   });
 
+  await t.test('a full cache admits each new entry without a scan of the others', async () => {
+    const { messages, advance } = tracker({ maxNegative: 20000, negativeTtlMs: 60 * 60 * 1000 });
+    for (let i = 0; i < 20000; i++) messages.record('unknownDevice', 'u' + (i % 50), i);
+    advance(1000);
+    const started = Date.now();
+    for (let i = 20000; i < 40000; i++) messages.record('unknownDevice', 'u' + (i % 50), i);
+    // A scan of 20,000 entries for each of 20,000 misses takes many seconds
+    assert.ok(Date.now() - started < 1000, 'admission took ' + (Date.now() - started) + ' ms');
+    assert.equal(messages.knownMissing('u0', 0), false, 'oldest gone');
+    assert.equal(messages.knownMissing('u0', 39950), true, 'newest kept');
+  });
+
+  await t.test('a renewed entry moves to the back, so the front stays the first to expire', async () => {
+    const { messages, advance } = tracker({ maxNegative: 2, negativeTtlMs: 1000 });
+    messages.record('unknownDevice', 'a', 1);
+    advance(100);
+    messages.record('unknownDevice', 'b', 1);
+    advance(950); // a expired, b live
+    messages.record('unknownDevice', 'c', 1); // the expired one makes room
+    assert.equal(messages.knownMissing('b', 1), true);
+    assert.equal(messages.knownMissing('c', 1), true);
+    messages.record('unknownDevice', 'b', 1); // a miss again after a lookup: renewed, to the back
+    messages.record('unknownDevice', 'd', 1); // full: c is now the oldest
+    assert.equal(messages.knownMissing('c', 1), false);
+    assert.equal(messages.knownMissing('b', 1), true);
+    assert.equal(messages.knownMissing('d', 1), true);
+  });
+
   await t.test('the caches are bounded', async () => {
     const { messages, alerts } = tracker({ maxNegative: 2, maxAccounts: 2 });
     for (const user of ['a', 'b', 'c']) messages.record('unknownDevice', user, 1);
-    assert.equal(messages.knownMissing('c', 1), false, 'not cached past the bound');
+    // Cache full of live entries: the oldest makes room
+    assert.equal(messages.knownMissing('a', 1), false, 'oldest evicted');
+    assert.equal(messages.knownMissing('b', 1), true);
+    assert.equal(messages.knownMissing('c', 1), true);
     assert.equal(messages.unknownToday('c'), 0);
     assert.equal(alerts.length, 2, 'no alert for an account past the bound');
   });

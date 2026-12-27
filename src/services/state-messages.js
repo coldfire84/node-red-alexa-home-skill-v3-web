@@ -23,8 +23,8 @@ const logger = require('../loaders/logger');
 const OUTCOMES = ['updated', 'unchanged', 'invalid', 'unknownDevice', 'error'];
 const DEFAULTS = {
   negativeTtlMs: 5 * 60 * 1000,
-  // Bounds: past them new entries are not kept (counts still add up);
-  // expired cache entries are reclaimed first
+  // Bounds. Cache: when full, the entry that expires first makes room.
+  // Accounts: past the bound new ones are not tracked (counts still add up)
   maxNegative: 10000,
   maxAccounts: 10000,
   summaryIntervalMs: 60 * 60 * 1000,
@@ -98,19 +98,24 @@ function createStateMessages(options) {
     hourStart = time;
   }
 
-  // Room for one more cache entry: expired ones are removed when full
-  function hasRoom(time) {
-    if (missing.size < o.maxNegative) return true;
-    for (const [k, until] of missing) if (until <= time) missing.delete(k);
-    return missing.size < o.maxNegative;
+  // Cache an entry in constant time. Every entry has the same lifetime
+  // and a renewed one moves to the end, so the Map (in insertion order)
+  // is also in order of expiry: when full, entries leave from the front,
+  // expired ones first, then the oldest live one.
+  function admit(k, time) {
+    if (o.maxNegative < 1) return;
+    missing.delete(k);
+    while (missing.size >= o.maxNegative) {
+      missing.delete(missing.keys().next().value);
+    }
+    missing.set(k, time + o.negativeTtlMs);
   }
 
   // State for a device the account does not have: counted, cached (after
   // a database miss only), and at most one alert a day for the account
   function unknown(username, endpointId, time, skipped) {
     const k = key(username, endpointId);
-    if (!skipped && (missing.has(k) || hasRoom(time)))
-      missing.set(k, time + o.negativeTtlMs);
+    if (!skipped) admit(k, time);
     let entry = perAccount.get(username);
     if (!entry && perAccount.size < o.maxAccounts) {
       entry = { count: 0, alerted: false };
