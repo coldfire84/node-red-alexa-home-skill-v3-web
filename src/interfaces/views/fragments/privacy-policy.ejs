@@ -15,6 +15,8 @@
   var name = function (s) { return '<span translate="no">' + esc(s) + '</span>'; };
   var code = function (s) { return '<code translate="no">' + esc(s) + '</code>'; };
 %>
+<%# Cloudflare would replace the contact address with a script-decoded link ('[email protected]' without JavaScript); the notice must show it plainly %>
+<!--email_off-->
 <h1><%= t('privacy.heading') %></h1>
 <% if (locale.split('-')[0] !== 'en') { %>
 <aside class="alert alert-secondary legal-translation" role="note">
@@ -98,3 +100,4 @@
 
 <h2><%= P('changesHeading') %></h2>
 <p><%= P('changesNotice') %></p>
+<!--email_on-->
