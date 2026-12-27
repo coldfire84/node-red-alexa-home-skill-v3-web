@@ -629,6 +629,22 @@
       "button": "Definir uma nova senha",
       "followText": "Abra este link para definir uma nova senha: {{url}}",
       "ignore": "Se você não fez esta solicitação, ignore este e-mail. Sua senha continua a mesma."
+    },
+    "inactive": {
+      "warnSubject": "Sua conta {{brand}} será excluída em {{date}}",
+      "remindSubject": "Lembrete: sua conta {{brand}} será excluída em {{date}}",
+      "deletedSubject": "Sua conta {{brand}} foi excluída",
+      "warnHeading": "Sua conta será excluída em {{date}}",
+      "warning": "Excluímos contas que não são usadas há dois anos. Sua conta {{brand}}, nome de usuário {{username}}, será excluída em {{date}}.",
+      "reminder": "Este é um lembrete de que sua conta {{brand}}, nome de usuário {{username}}, não é usada há dois anos e será excluída em {{date}}.",
+      "what": "Excluir a conta também exclui seus dispositivos e remove as vinculações com a Alexa e o Google Home.",
+      "keep": "Para manter sua conta, entre em {{url}} ou use qualquer um dos seus dispositivos pela Alexa, pelo Google Home ou pelo Node-RED antes de {{date}}. Não é preciso responder a este e-mail.",
+      "button": "Entrar e manter a conta",
+      "deleteNow": "Se você não precisa mais da conta, pode excluí-la agora: entre, abra {{page}} e selecione {{button}}.",
+      "deletedHeading": "Sua conta foi excluída",
+      "deleted": "Sua conta {{brand}}, nome de usuário {{username}}, não era usada havia dois anos, por isso a excluímos, junto com seus dispositivos e as vinculações com a Alexa e o Google Home.",
+      "again": "Você pode criar uma nova conta quando quiser em {{url}}.",
+      "last": "Este é o último e-mail que enviaremos sobre esta conta."
     }
   },
   "legal": {

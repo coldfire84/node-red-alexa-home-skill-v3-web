@@ -22,7 +22,18 @@ var transporter;
 
 var Mailer = function () {};
 
-Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
+// options.hideAddress: the log lines leave out the address (the unused-account
+// job, whose output is counts only)
+Mailer.prototype.send = function send(
+  to,
+  from,
+  subject,
+  text,
+  html,
+  callback,
+  options
+) {
+  var where = options && options.hideAddress ? '' : ', to email address: ' + to;
   var message = {
     to: to,
     from: {
@@ -48,8 +59,7 @@ Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
         'error',
         '[Send Email] Error sending email, subject: ' +
           message.subject +
-          ', to email address: ' +
-          message.to +
+          where +
           ', error: ' +
           error
       );
@@ -59,8 +69,7 @@ Mailer.prototype.send = function send(to, from, subject, text, html, callback) {
         'info',
         '[Send Email] Sent email, subject: ' +
           message.subject +
-          ', to email address: ' +
-          message.to +
+          where +
           ', response: ' +
           info.response
       );

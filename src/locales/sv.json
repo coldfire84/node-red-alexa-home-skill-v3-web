@@ -625,6 +625,22 @@
       "button": "Ange ett nytt lösenord",
       "followText": "Öppna den här länken för att ange ett nytt lösenord: {{url}}",
       "ignore": "Om du inte har bett om detta kan du ignorera mejlet. Ditt lösenord förblir detsamma."
+    },
+    "inactive": {
+      "warnSubject": "Ditt {{brand}}-konto raderas den {{date}}",
+      "remindSubject": "Påminnelse: ditt {{brand}}-konto raderas den {{date}}",
+      "deletedSubject": "Ditt {{brand}}-konto har raderats",
+      "warnHeading": "Ditt konto raderas den {{date}}",
+      "warning": "Vi raderar konton som inte har använts på två år. Ditt {{brand}}-konto med användarnamnet {{username}} raderas den {{date}}.",
+      "reminder": "Det här är en påminnelse om att ditt {{brand}}-konto med användarnamnet {{username}} inte har använts på två år och raderas den {{date}}.",
+      "what": "När kontot raderas raderas även dess enheter, och dess kopplingar till Alexa och Google Home tas bort.",
+      "keep": "Om du vill behålla kontot loggar du in på {{url}} eller använder någon av dina enheter via Alexa, Google Home eller Node-RED före den {{date}}. Du behöver inte svara på det här mejlet.",
+      "button": "Logga in och behåll kontot",
+      "deleteNow": "Om du inte längre behöver kontot kan du radera det nu: logga in, öppna {{page}} och välj {{button}}.",
+      "deletedHeading": "Ditt konto har raderats",
+      "deleted": "Ditt {{brand}}-konto med användarnamnet {{username}} hade inte använts på två år, så vi har raderat det tillsammans med dess enheter och dess kopplingar till Alexa och Google Home.",
+      "again": "Du kan när som helst skapa ett nytt konto på {{url}}.",
+      "last": "Det här är det sista mejlet vi skickar om det här kontot."
     }
   },
   "legal": {

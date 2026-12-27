@@ -625,6 +625,22 @@
       "button": "Neues Passwort festlegen",
       "followText": "Öffnen Sie diesen Link, um ein neues Passwort festzulegen: {{url}}",
       "ignore": "Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert."
+    },
+    "inactive": {
+      "warnSubject": "Ihr {{brand}}-Konto wird am {{date}} gelöscht",
+      "remindSubject": "Erinnerung: Ihr {{brand}}-Konto wird am {{date}} gelöscht",
+      "deletedSubject": "Ihr {{brand}}-Konto wurde gelöscht",
+      "warnHeading": "Ihr Konto wird am {{date}} gelöscht",
+      "warning": "Wir löschen Konten, die zwei Jahre lang nicht genutzt wurden. Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wird am {{date}} gelöscht.",
+      "reminder": "Zur Erinnerung: Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wurde zwei Jahre lang nicht genutzt und wird am {{date}} gelöscht.",
+      "what": "Mit dem Konto werden auch seine Geräte und seine Verknüpfungen mit Alexa und Google Home gelöscht.",
+      "keep": "Wenn Sie Ihr Konto behalten möchten, melden Sie sich vor dem {{date}} unter {{url}} an oder verwenden Sie eines Ihrer Geräte über Alexa, Google Home oder Node-RED. Sie müssen nicht auf diese E-Mail antworten.",
+      "button": "Anmelden und Konto behalten",
+      "deleteNow": "Wenn Sie das Konto nicht mehr brauchen, können Sie es jetzt löschen: Melden Sie sich an, öffnen Sie {{page}} und wählen Sie {{button}}.",
+      "deletedHeading": "Ihr Konto wurde gelöscht",
+      "deleted": "Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wurde zwei Jahre lang nicht genutzt. Wir haben es daher gelöscht, zusammen mit seinen Geräten und seinen Verknüpfungen mit Alexa und Google Home.",
+      "again": "Sie können jederzeit unter {{url}} ein neues Konto anlegen.",
+      "last": "Dies ist die letzte E-Mail, die wir zu diesem Konto senden."
     }
   },
   "legal": {

@@ -366,6 +366,21 @@
       "button": "Definir uma nova palavra-passe",
       "followText": "Abra esta ligação para definir uma nova palavra-passe: {{url}}",
       "ignore": "Se não fez este pedido, ignore este e-mail. A sua palavra-passe continua a mesma."
+    },
+    "inactive": {
+      "warnSubject": "A sua conta {{brand}} será eliminada a {{date}}",
+      "remindSubject": "Lembrete: a sua conta {{brand}} será eliminada a {{date}}",
+      "deletedSubject": "A sua conta {{brand}} foi eliminada",
+      "warnHeading": "A sua conta será eliminada a {{date}}",
+      "warning": "Eliminamos as contas que não são utilizadas há dois anos. A sua conta {{brand}}, nome de utilizador {{username}}, será eliminada a {{date}}.",
+      "reminder": "Lembramos que a sua conta {{brand}}, nome de utilizador {{username}}, não é utilizada há dois anos e será eliminada a {{date}}.",
+      "what": "Eliminar a conta também elimina os seus dispositivos e remove as ligações à Alexa e ao Google Home.",
+      "keep": "Para manter a sua conta, inicie sessão em {{url}} ou utilize qualquer um dos seus dispositivos através da Alexa, do Google Home ou do Node-RED antes de {{date}}. Não precisa de responder a este e-mail.",
+      "button": "Iniciar sessão e manter a conta",
+      "deleteNow": "Se já não precisa da conta, pode eliminá-la agora: inicie sessão, abra {{page}} e selecione {{button}}.",
+      "deletedHeading": "A sua conta foi eliminada",
+      "deleted": "A sua conta {{brand}}, nome de utilizador {{username}}, não era utilizada há dois anos, por isso eliminámo-la, juntamente com os seus dispositivos e as ligações à Alexa e ao Google Home.",
+      "again": "Pode criar uma nova conta em qualquer altura em {{url}}."
     }
   },
   "legal": {

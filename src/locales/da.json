@@ -625,6 +625,22 @@
       "button": "Angiv en ny adgangskode",
       "followText": "Åbn dette link for at angive en ny adgangskode: {{url}}",
       "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail. Din adgangskode forbliver den samme."
+    },
+    "inactive": {
+      "warnSubject": "Din {{brand}}-konto bliver slettet den {{date}}",
+      "remindSubject": "Påmindelse: Din {{brand}}-konto bliver slettet den {{date}}",
+      "deletedSubject": "Din {{brand}}-konto er slettet",
+      "warnHeading": "Din konto bliver slettet den {{date}}",
+      "warning": "Vi sletter konti, der ikke har været brugt i to år. Din {{brand}}-konto med brugernavnet {{username}} bliver slettet den {{date}}.",
+      "reminder": "Dette er en påmindelse om, at din {{brand}}-konto med brugernavnet {{username}} ikke har været brugt i to år og bliver slettet den {{date}}.",
+      "what": "Når kontoen slettes, slettes dens enheder også, og dens forbindelser til Alexa og Google Home fjernes.",
+      "keep": "Hvis du vil beholde din konto, skal du logge ind på {{url}} eller bruge en af dine enheder via Alexa, Google Home eller Node-RED før den {{date}}. Du behøver ikke at svare på denne e-mail.",
+      "button": "Log ind og behold din konto",
+      "deleteNow": "Hvis du ikke længere har brug for kontoen, kan du slette den nu: Log ind, åbn {{page}}, og vælg {{button}}.",
+      "deletedHeading": "Din konto er slettet",
+      "deleted": "Din {{brand}}-konto med brugernavnet {{username}} havde ikke været brugt i to år, så vi har slettet den sammen med dens enheder og dens forbindelser til Alexa og Google Home.",
+      "again": "Du kan til enhver tid oprette en ny konto på {{url}}.",
+      "last": "Dette er den sidste e-mail, vi sender om denne konto."
     }
   },
   "legal": {
