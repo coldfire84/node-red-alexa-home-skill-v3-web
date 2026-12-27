@@ -39,7 +39,13 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
-// State update handler
+// State update handler. Resolves (never rejects) with { outcome, alerts }:
+//   updated        stored, and reported to Alexa and Google as enabled
+//   unchanged      the same as the stored state: nothing stored or sent
+//   invalid        refused by the checks; alerts holds the messages for
+//                  the account's Node-RED
+//   unknownDevice  the account has no such device
+//   error          the update failed (logged here)
 const updateDeviceState = async (username, endpointId, payload) => {
   try {
     logger.log(
@@ -52,16 +58,19 @@ const updateDeviceState = async (username, endpointId, payload) => {
       endpointId: endpointId,
     });
     // If no matching device found, stop further action (likely user has deleted device)
-    if (!dev) return false;
+    if (!dev) return { outcome: 'unknownDevice' };
     // payload.state must be an object (a message without it is refused,
     // with an alert, rather than failing on the first field)
     if (!payload || !isPlainObject(payload.state)) {
-      return [
-        '[' +
-          dev.friendlyName +
-          '] ' +
-          'Invalid state, expecting payload.state (object)',
-      ];
+      return {
+        outcome: 'invalid',
+        alerts: [
+          '[' +
+            dev.friendlyName +
+            '] ' +
+            'Invalid state, expecting payload.state (object)',
+        ],
+      };
     }
     // Build state update
     var dt = new Date().toISOString();
@@ -497,7 +506,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
           alerts
       );
       // Return Array of Validation Error Messages
-      return alerts;
+      return { outcome: 'invalid', alerts };
     }
     // State unchanged, no need to update DB/ send to Alexa/ Google
     else if (stateUnchanged == true) {
@@ -509,7 +518,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
           'endpointId: ' +
           endpointId
       );
-      return true;
+      return { outcome: 'unchanged' };
     }
     // No validation errors, update device state element
     else {
@@ -536,7 +545,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
         sendAlexaState(user, device);
       }
       // Return Success
-      return true;
+      return { outcome: 'updated' };
     }
   } catch (e) {
     // Catch and log error stack
@@ -548,7 +557,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
         e.stack
     );
     // Return Failure
-    return false;
+    return { outcome: 'error' };
   }
 };
 

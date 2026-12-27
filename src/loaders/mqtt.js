@@ -170,7 +170,9 @@ mqttClient.on('message', function (topic, message, packet) {
     // Call updateDeviceState to update state element in mongodb
     updateDeviceState(username, endpointId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
       .then((result) => {
-        if (result == true) {
+        // services/state.js: updated, unchanged, invalid (with alerts),
+        // unknownDevice or error (logged there)
+        if (result.outcome === 'updated') {
           logger.log(
             'verbose',
             '[MQTT] Successfully updated state for user: ' +
@@ -178,11 +180,11 @@ mqttClient.on('message', function (topic, message, packet) {
               ', endpointId: ' +
               endpointId
           );
-        } else if (Array.isArray(result)) {
-          result.forEach((message) => {
+        } else if (result.outcome === 'invalid') {
+          (result.alerts || []).forEach((message) => {
             alerts(username, endpointId, message);
           });
-        } else if (result == false) {
+        } else if (result.outcome === 'unknownDevice') {
           logger.log(
             'warn',
             '[MQTT] Failed to updated state for user: ' +

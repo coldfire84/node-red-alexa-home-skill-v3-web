@@ -8,7 +8,9 @@
 const assert = require('assert/strict');
 const path = require('path');
 
-module.exports = async (t, { SRC, fixtures }) => {
+const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+
+module.exports = async (t, { SRC, broker, fixtures }) => {
   const { updateDeviceState } = require(path.join(SRC, 'services', 'state'));
   const { Devices } = fixtures;
   const user = await fixtures.createUser();
@@ -19,7 +21,12 @@ module.exports = async (t, { SRC, fixtures }) => {
   });
   const send = (payload) => updateDeviceState(user.username, device.endpointId, payload);
   // accepted: the state was taken; refused: alerts for Node-RED
-  const verdict = (result) => (Array.isArray(result) ? 'refused' : result === true ? 'accepted' : 'other:' + result);
+  const verdict = (result) =>
+    result.outcome === 'invalid' && result.alerts.length
+      ? 'refused'
+      : ['updated', 'unchanged'].includes(result.outcome)
+        ? 'accepted'
+        : 'other:' + result.outcome;
 
   // [field, value, expected, stored (for set fields: what is stored)]
   const rows = [
@@ -91,7 +98,7 @@ module.exports = async (t, { SRC, fixtures }) => {
       if (expected === 'accepted' && checkStored) assert.deepEqual(stored[field], value);
       if (expected === 'refused') {
         assert.notDeepEqual(stored[field], value, 'not stored');
-        assert.match(result[0], new RegExp('^\\[' + device.friendlyName + '\\] Invalid '));
+        assert.match(result.alerts[0], new RegExp('^\\[' + device.friendlyName + '\\] Invalid '));
       }
     });
   }
@@ -111,8 +118,31 @@ module.exports = async (t, { SRC, fixtures }) => {
     for (const payload of [{}, { state: null }, { state: 'ON' }, { state: ['ON'] }, undefined]) {
       const result = await send(payload);
       assert.equal(verdict(result), 'refused', JSON.stringify(payload));
-      assert.match(result[0], /payload\.state \(object\)/);
+      assert.match(result.alerts[0], /payload\.state \(object\)/);
     }
+  });
+  await t.test('outcomes: updated, unchanged, unknownDevice, error', async () => {
+    const lamp = await fixtures.createDevice(user, { state: { power: 'OFF' } });
+    const to = (payload, id = lamp.endpointId) => updateDeviceState(user.username, id, payload);
+    assert.deepEqual(await to({ state: { power: 'ON' } }), { outcome: 'updated' });
+    assert.deepEqual(await to({ state: { power: 'ON' } }), { outcome: 'unchanged' });
+    assert.deepEqual(await to({ state: { power: 'ON' } }, 999999), { outcome: 'unknownDevice' });
+    const other = await fixtures.createUser();
+    assert.deepEqual(await updateDeviceState(other.username, lamp.endpointId, { state: { power: 'OFF' } }), { outcome: 'unknownDevice' });
+    assert.deepEqual(await to({ state: { power: 'ON' } }, 'not-a-number'), { outcome: 'error' });
+  });
+
+  await t.test('over MQTT: refused state sends its alerts to Node-RED for that device', async () => {
+    const topic = 'message/' + user.username + '/' + device.endpointId;
+    const before = broker.published.filter((p) => p.topic === topic).length;
+    broker.emit('message', 'state/' + user.username + '/' + device.endpointId, Buffer.from(JSON.stringify({ payload: { state: { brightness: 200 } } })));
+    let sent = [];
+    for (let i = 0; i < 50 && sent.length <= before; i++) {
+      await tick();
+      sent = broker.published.filter((p) => p.topic === topic);
+    }
+    assert.equal(sent.length, before + 1);
+    assert.match(JSON.parse(sent.at(-1).message).message, /Invalid brightness state/);
   });
 
   await t.test('the module runs in strict mode and leaves no globals behind', async () => {
