@@ -72,14 +72,14 @@
         <p><%- keep(t('landing.how.text')) %></p>
       </div>
       <ol class="steps steps-4">
-        <li><h3><%= t('landing.how.step1Title') %></h3><p><%= t('landing.how.step1Text') %></p></li>
+        <li><h3><% if (!signedIn) { %><a href="/new-user"><%= t('landing.how.step1Title') %></a><% } else { %><%= t('landing.how.step1Title') %><% } %></h3><p><%= t('landing.how.step1Text') %></p></li>
         <li><h3><%= t('landing.how.step2Title') %></h3><p><%= t('landing.how.step2Text') %></p></li>
-        <li><h3><%- keep(t('landing.how.step3Title')) %></h3><p><%- keep(t('landing.how.step3Text')) %></p></li>
-        <li><h3><%= t('landing.how.step4Title') %></h3><p><%= t('landing.how.step4Text', { phrase: t('landing.how.say', { name: bedroom }) }) %></p></li>
+        <li><h3><%= t('landing.how.step3Title') %></h3><p><%= t('landing.how.step3Text') %></p></li>
+        <li><h3><%- keep(t('landing.how.step4Title')) %></h3><p><%- keep(t('landing.how.step4Text')) %></p></li>
       </ol>
       <figure class="example" aria-labelledby="example-cap">
         <div class="example-text">
-          <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></p>
+          <p class="example-say"><span class="say-dot"><%- icon('microphone') %></span><span><span class="example-then"><%= t('landing.how.then') %></span><q><%= t('landing.how.say', { name: bedroom }) %></q></span></p>
           <div class="example-cap"><p><%= t('landing.how.same', { phrase: t('landing.how.google', { name: bedroom }) }) %></p><p><a href="/help/reference/messages"><%= t('landing.how.messages') %></a></p></div>
         </div>
         <div class="code-sheet">

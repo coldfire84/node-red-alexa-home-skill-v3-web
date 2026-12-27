@@ -188,11 +188,10 @@
       "hall": "Un pasillo que da a una sala y un comedor tranquilos"
     },
     "how": {
-      "step1Title": "Agrega aquí tus dispositivos",
-      "step3Title": "Agrega los nodos a Node-RED",
       "outbound": "El nodo se conecta hacia afuera con este servicio, así que no se abre a internet nada de tu red doméstica.",
       "say": "Alexa, pon {{name}} al 80%",
-      "google": "Hey Google, pon {{name}} al 80%"
+      "google": "Hey Google, pon {{name}} al 80%",
+      "step2Title": "Agrega tus dispositivos"
     },
     "close": {
       "text": "Crea una cuenta y agrega un dispositivo. La guía de configuración empieza con un flujo de prueba que muestra cada orden en la barra lateral de depuración de Node-RED, así que puedes probarlo antes de conectar nada real."

@@ -30,6 +30,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.text, /Home Assistant/);
     assert.match(res.text, /Zigbee2MQTT/);
     assert.match(res.text, /Tasmota, ESPHome or your own firmware/);
+    // How it works: the four set-up steps, then the command and its message
+    const steps = [...res.text.matchAll(/<ol class="steps steps-4">([\s\S]*?)<\/ol>/g)][0][1];
+    assert.deepEqual([...steps.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['Create an account', 'Add your devices', 'Link Alexa or Google Home', 'Connect Node-RED']);
+    assert.match(steps, /<h3><a href="\/new-user">Create an account<\/a><\/h3>/);
+    assert.match(res.text, /<span class="example-then">Then say<\/span><q>Alexa, set Bedroom Light to 80%<\/q>/);
     assert.doesNotMatch(res.text, /free and open source|Raspberry Pi/i);
     // No third-party logos: product names are text
     assert.doesNotMatch(res.text, /<img[^>]+(home-assistant|zigbee|tasmota|esphome)/i);

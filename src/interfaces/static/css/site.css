@@ -1262,7 +1262,10 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .example-text{display:grid;gap:14px}
 .example-say{margin:0;display:flex;gap:14px;align-items:center}
 .say-dot{width:40px;height:40px;border-radius:50%;background:var(--well);display:grid;place-items:center;flex:none}
-.example-say q{font:500 24px/1.3 var(--f-display);letter-spacing:-.01em}
+.example-say q{display:block;font:500 24px/1.3 var(--f-display);letter-spacing:-.01em}
+.example-then{display:block;margin-bottom:2px;font-size:15px;color:var(--ink-2)}
+.steps h3 a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.steps h3 a:hover{text-decoration-color:currentColor}
 .example-cap{display:grid;gap:8px;color:var(--ink-2)}
 .example-cap p{margin:0}
 .example .code-sheet{padding:20px 24px}
