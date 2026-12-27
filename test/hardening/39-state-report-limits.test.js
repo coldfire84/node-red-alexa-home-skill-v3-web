@@ -36,20 +36,30 @@ module.exports = async (t, { fixtures, SRC }) => {
   const sent = () => fakes.calls.filter((c) => c.url === fakes.GATEWAY.EU);
   const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-  // Gateway answers held until released, counting how many are open at once
+  // Gateway answers held until released, counting how many are open at once.
+  // Once released, it stays released: reports the queue sends later (after
+  // its own database reads, which can take longer than a tick on a busy
+  // machine) are answered at once instead of waiting for a release that
+  // never comes.
   let current;
   function heldGateway() {
     let open = 0;
     let most = 0;
+    let released = false;
     const releases = [];
     fakes.on(fakes.GATEWAY.EU, () => {
       open += 1;
       most = Math.max(most, open);
+      if (released) {
+        open -= 1;
+        return Promise.resolve({ status: 202, data: '' });
+      }
       return new Promise((resolve) => releases.push(() => { open -= 1; resolve({ status: 202, data: '' }); }));
     });
     return (current = {
       most: () => most,
       releaseAll: async () => {
+        released = true;
         while (releases.length || open) {
           releases.splice(0).forEach((release) => release());
           await tick();

@@ -179,7 +179,9 @@ test('web app (' + SRC + ')', async (t) => {
       const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.js')).sort();
       await t.test(suite, async (st) => {
         for (const file of files) {
-          await st.test(file, async (ft) => {
+          // A test file that hangs fails after two minutes instead of
+          // stalling the whole run
+          await st.test(file, { timeout: 120000 }, async (ft) => {
             try {
               await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
             } catch (e) {
