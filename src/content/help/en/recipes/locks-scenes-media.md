@@ -8,7 +8,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 
 ## Scenes {#scenes}
 
-**Device type:** Activity/ Scene. **Interface:** Scene. One phrase starts several things at once.
+**Device type:** Activity / scene. **Interface:** Scene. One phrase starts several things at once.
 
 ```say
 "Alexa, turn on Movie Night"
@@ -22,7 +22,7 @@ The command is `Activate` with `msg.payload` `"ON"`. Scenes have no state: do no
 
 ## Locks {#locks}
 
-**Device type:** Smart Lock. **Interface:** Lock. The commands are `Lock` and `Unlock`, with the same text in `msg.payload`. Report `{ "lock": "LOCKED" }` or `"UNLOCKED"` as state.
+**Device type:** Smart lock. **Interface:** Lock. The commands are `Lock` and `Unlock`, with the same text in `msg.payload`. Report `{ "lock": "LOCKED" }` or `"UNLOCKED"` as state.
 
 Google needs a PIN for locks: see [rooms and PIN codes](/help/devices/rooms-and-pin). Locks are not available in every Alexa country.
 

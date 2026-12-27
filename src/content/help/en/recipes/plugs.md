@@ -7,7 +7,7 @@ related: state/report-state, guides/mqtt-tasmota
 device: PowerController
 ---
 
-**Device type:** Smart Plug/ Outlet or Smart Switch. **Interface:** Power. Works with Alexa and Google. Turn on **Report State** for the device.
+**Device type:** Smart plug / socket or Smart switch. **Interface:** Power. Works with Alexa and Google. Turn on **Report state** for the device.
 
 ## What you can say {#say}
 

@@ -34,8 +34,8 @@ The names ending in Delta change the stored value, so the service needs a value 
 
 | Interface | Alexa app | Google Home |
 |---|---|---|
-| Power, Brightness, Color, Color Temperature, Lock, Range, Thermostat | Yes | Yes |
-| Percentage, Contact Sensor, Motion Sensor, Temperature Sensor | Yes | No |
+| Power, Brightness, Colour, Colour temperature, Lock, Range, Thermostat | Yes | Yes |
+| Percentage, Contact sensor, Motion sensor, Temperature sensor | Yes | No |
 | Input, Speaker | No | Yes |
 | Channel, Playback, Scene, Speaker (basic) | No | No |
 

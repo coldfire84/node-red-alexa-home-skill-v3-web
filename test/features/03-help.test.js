@@ -250,4 +250,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const map = await request(app).get('/sitemap.xml');
     assert.match(map.text, /\/help\/troubleshoot\/not-responding</);
   });
+
+  await t.test('help search: "color" and "colour" find the same articles', () => {
+    const helpSearch = require(path.join(SRC, 'interfaces', 'static', 'js', 'help-search'));
+    const index = require(path.join(SRC, 'services', 'help')).searchIndex('en');
+    const titles = (q) => helpSearch.search(index, q, 10).map((r) => r.entry.t);
+    assert.ok(titles('colour').length > 0);
+    assert.deepEqual(titles('color'), titles('colour'));
+    assert.deepEqual(titles('color temperature'), titles('colour temperature'));
+    assert.deepEqual(helpSearch.spellings('payload'), ['payload']);
+  });
 };

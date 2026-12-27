@@ -32,9 +32,9 @@ Open the Alexa or Google Home app and check that the skill or service is still l
 
 With **Auto Acknowledge** off, your flow must answer within 2 seconds, or Alexa says the device is not responding. Turn it back on, or see [acknowledging commands](/help/state/acknowledge).
 
-## 5. Is Report State on with no state sent? {#report-state}
+## 5. Is Report state on with no state sent? {#report-state}
 
-If **Report State** is on but your flow never sends state, Alexa may show the device as not responding. Send state, or turn Report State off: see [reporting state](/help/state/report-state).
+If **Report state** is on but your flow never sends state, Alexa may show the device as not responding. Send state, or turn Report state off: see [reporting state](/help/state/report-state).
 
 ## 6. Was the device renamed or changed? {#renamed}
 

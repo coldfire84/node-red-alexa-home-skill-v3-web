@@ -6,7 +6,7 @@ revision: 1
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Device type:** Thermostat/ HVAC. **Interface:** Thermostat (add Temperature Sensor to report the room temperature). Choose the modes your heating has; Heat or Cool is required. Turn on **Report State**.
+**Device type:** Thermostat / HVAC. **Interface:** Thermostat (add Temperature sensor to report the room temperature). Choose the modes your heating has; Heat or Cool is required. Turn on **Report state**.
 
 ```warning
 Google always uses degrees Celsius, whatever scale the device is set to. Use Celsius for a thermostat you control with Google.

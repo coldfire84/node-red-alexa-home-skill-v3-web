@@ -15,20 +15,20 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 
 | Device type | Alexa | Google | Good for |
 |---|---|---|---|
-| Light/ Bulb | Yes | Yes | Lamps, bulbs, LED strips |
-| Smart Plug/ Outlet | Yes | Yes | Anything plugged in: fans, heaters, kettles |
-| Smart Switch | Yes | Yes | Wall switches and relays |
+| Light / bulb | Yes | Yes | Lamps, bulbs, LED strips |
+| Smart plug / socket | Yes | Yes | Anything plugged in: fans, heaters, kettles |
+| Smart switch | Yes | Yes | Wall switches and relays |
 | Fan | Yes | Yes | Fans with speeds |
-| Interior Blind, Exterior Blind | Yes | Yes | Blinds, curtains, awnings |
-| Thermostat/ HVAC | Yes | Yes | Heating, air conditioning |
-| Smart Lock | Yes | Yes | Door locks |
-| Activity/ Scene | Yes | Yes | Several devices at once ("movie night") |
+| Interior blind, Exterior blind | Yes | Yes | Blinds, curtains, awnings |
+| Thermostat / HVAC | Yes | Yes | Heating, air conditioning |
+| Smart lock | Yes | Yes | Door locks |
+| Activity / scene | Yes | Yes | Several devices at once ("movie night") |
 | Multimedia | Yes | Yes | TVs, media players, receivers |
 | Speaker | Yes | Yes | Amplifiers and speakers |
-| Contact Sensor | Yes | No | Doors and windows |
-| Motion Sensor | Yes | No | Motion detectors |
-| Temperature Sensor | Yes | No | Room or outdoor temperature |
-| Advanced/ Other | Yes | No | Anything else (Alexa only) |
+| Contact sensor | Yes | No | Doors and windows |
+| Motion sensor | Yes | No | Motion detectors |
+| Temperature sensor | Yes | No | Room or outdoor temperature |
+| Advanced / other | Yes | No | Anything else (Alexa only) |
 
 ## Interfaces {#interfaces}
 
@@ -36,8 +36,8 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 |---|---|---|---|
 | Power | "Turn on Kitchen Light" | Yes | Yes |
 | Brightness | "Set Lounge Light to 50%", "Dim Lounge Light" | Yes | Set a level |
-| Color | "Set Lounge Light to green" | Yes | Yes |
-| Color Temperature | "Set Lounge Light to warm white", "Make it cooler" | Yes | Set a shade |
+| Colour | "Set Lounge Light to green" | Yes | Yes |
+| Colour temperature | "Set Lounge Light to warm white", "Make it cooler" | Yes | Set a shade |
 | Percentage | "Set Bedroom Fan to 50%" | Yes | No |
 | Range | "Open Kitchen Blind", "Set the fan speed to 3" | Yes | Blinds, fans and thermostats |
 | Thermostat | "Set Thermostat to 21 degrees" | Yes | Yes |
@@ -48,9 +48,9 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 | Playback | "Pause Kitchen TV" | Yes | No |
 | Speaker | "Set the volume on AV Receiver to 50" | Yes | Volume only |
 | Speaker (basic) | "Turn up the volume on AV Receiver" | Yes | No |
-| Contact Sensor | "Is Kitchen Window open?" | Yes | No |
-| Motion Sensor | Starts an Alexa routine | Yes | No |
-| Temperature Sensor | "What is the temperature in the Lounge?" | Yes | No |
+| Contact sensor | "Is Kitchen Window open?" | Yes | No |
+| Motion sensor | Starts an Alexa routine | Yes | No |
+| Temperature sensor | "What is the temperature in the Lounge?" | Yes | No |
 
 "Not passed to Node-RED": the service receives these Google commands, but the current Node-RED nodes (version 0.4.68) do not pass them to your flow and show a "Google Assistant command unsupported!" warning instead. Use Alexa for them.
 
@@ -58,6 +58,6 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 
 - **Thermostats** need the Heat or Cool mode (Alexa requires one). Google always uses degrees Celsius, whatever scale you set, so use Celsius for a thermostat you control with Google.
 - **Range** is 0 (closed) to 100 (open) for blinds, and 0 to 10 for other devices, with low (1), medium (5) and high (10).
-- **Color Temperature** needs a range in whole kelvin from 1000 to 10000. Alexa's named shades run from 2200 (warm white) to 7000 (cool white).
-- **Sensors** take no commands. Turn on Report State and send their state from your flow.
+- **Colour temperature** needs a range in whole kelvin from 1000 to 10000. Alexa's named shades run from 2200 (warm white) to 7000 (cool white).
+- **Sensors** take no commands. Turn on Report state and send their state from your flow.
 - Alexa features vary by country and language. Amazon lists them on its [list of interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).

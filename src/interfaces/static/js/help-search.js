@@ -20,6 +20,13 @@
       .slice(0, 8);
   }
   var WEIGHTS = { t: 10, h: 4, e: 4, s: 3, c: 1, b: 1 };
+  // UK and US spellings find each other: the site writes "colour", the
+  // commands and many searchers write "color"
+  function spellings(word) {
+    if (word.indexOf('colour') >= 0) return [word, word.replace(/colour/g, 'color')];
+    if (word.indexOf('color') >= 0) return [word, word.replace(/color/g, 'colour')];
+    return [word];
+  }
   // A short piece of the text around the first word found
   function snippet(text, found) {
     var plain = String(text || '');
@@ -42,8 +49,13 @@
       var all = true;
       for (var w = 0; w < words.length; w++) {
         var hit = 0;
+        var forms = spellings(words[w]);
         for (var field in WEIGHTS) {
-          if (entry[field] && normalise(entry[field]).indexOf(words[w]) >= 0) hit += WEIGHTS[field];
+          if (!entry[field]) continue;
+          var text = normalise(entry[field]);
+          for (var f = 0; f < forms.length; f++) {
+            if (text.indexOf(forms[f]) >= 0) { hit += WEIGHTS[field]; break; }
+          }
         }
         if (!hit) { all = false; break; }
         score += hit;
@@ -52,8 +64,8 @@
     }
     results.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
     return results.slice(0, limit || 20).map(function (r) {
-      return { entry: r.entry, score: r.score, snippet: snippet(r.entry.b, words) };
+      return { entry: r.entry, score: r.score, snippet: snippet(r.entry.b, [].concat.apply([], words.map(spellings))) };
     });
   }
-  return { normalise: normalise, terms: terms, search: search };
+  return { normalise: normalise, terms: terms, spellings: spellings, search: search };
 });

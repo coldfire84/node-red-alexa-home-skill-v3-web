@@ -17,7 +17,7 @@ You still add each device in **My Devices** here, with the name you will say. Th
 
 - Node-RED with the Home Assistant nodes. The simplest way is the Node-RED add-on in Home Assistant, which comes with the connection to Home Assistant already set up. If Node-RED runs somewhere else, install `node-red-contrib-home-assistant-websocket` from the palette, then add your Home Assistant address and a long-lived access token to its server settings.
 - The nodes for this service in the same Node-RED: see [Install the Node-RED nodes](/help/start/install-nodes).
-- A device here for each entity you want to control. This guide uses a Light/ Bulb with Power and Brightness.
+- A device here for each entity you want to control. This guide uses a Light / bulb with Power and Brightness.
 
 ## How the flow works {#shape}
 

@@ -59,23 +59,23 @@
     "donate": "Donate with PayPal"
   },
   "interfaces": {
-    "BrightnessController": "Brightness Control",
-    "ChannelController": "Channel Control",
-    "ColorController": "Color Control",
-    "ColorTemperatureController": "Color Temperature Control",
-    "ContactSensor": "Contact Sensor",
-    "InputController": "Input Control",
-    "LockController": "Lock Control",
-    "MotionSensor": "Motion Sensor",
-    "PercentageController": "Percentage Control",
-    "PlaybackController": "Playback Control",
-    "PowerController": "Power Control",
-    "RangeController": "Range Control",
-    "SceneController": "Scene Control",
-    "Speaker": "Speaker Control",
-    "StepSpeaker": "Step Speaker Control",
-    "TemperatureSensor": "Temperature Sensor",
-    "ThermostatController": "Thermostat Control"
+    "BrightnessController": "Brightness control",
+    "ChannelController": "Channel control",
+    "ColorController": "Colour control",
+    "ColorTemperatureController": "Colour temperature control",
+    "ContactSensor": "Contact sensor",
+    "InputController": "Input control",
+    "LockController": "Lock control",
+    "MotionSensor": "Motion sensor",
+    "PercentageController": "Percentage control",
+    "PlaybackController": "Playback control",
+    "PowerController": "Power control",
+    "RangeController": "Range control",
+    "SceneController": "Scene control",
+    "Speaker": "Speaker control",
+    "StepSpeaker": "Step speaker control",
+    "TemperatureSensor": "Temperature sensor",
+    "ThermostatController": "Thermostat control"
   },
   "about": {
     "heading": "About this Service",
@@ -284,31 +284,31 @@
     }
   },
   "deviceForm": {
-    "title": "Device Configuration",
+    "title": "Device configuration",
     "issuesTitle": "Issues with this device",
     "name": "Name",
     "nameHelp": "Letters, numbers, spaces and apostrophes, up to 128 characters. This is what you say to Alexa.",
     "description": "Description",
-    "roomHint": "Google Room Hint",
+    "roomHint": "Google room hint",
     "optional": "Optional",
-    "deviceType": "Device Type",
+    "deviceType": "Device type",
     "interfaces": "Interfaces",
     "types": {
-      "ACTIVITY_TRIGGER": "Activity/ Scene",
-      "CONTACT_SENSOR": "Contact Sensor",
-      "EXTERIOR_BLIND": "Exterior Blind",
+      "ACTIVITY_TRIGGER": "Activity / scene",
+      "CONTACT_SENSOR": "Contact sensor",
+      "EXTERIOR_BLIND": "Exterior blind",
       "FAN": "Fan",
-      "INTERIOR_BLIND": "Interior Blind",
-      "LIGHT": "Light/ Bulb",
-      "MOTION_SENSOR": "Motion Sensor",
+      "INTERIOR_BLIND": "Interior blind",
+      "LIGHT": "Light / bulb",
+      "MOTION_SENSOR": "Motion sensor",
       "TV": "Multimedia",
-      "SMARTLOCK": "Smart Lock",
-      "SMARTPLUG": "Smart Plug/ Outlet",
-      "SWITCH": "Smart Switch",
+      "SMARTLOCK": "Smart lock",
+      "SMARTPLUG": "Smart plug / socket",
+      "SWITCH": "Smart switch",
       "SPEAKER": "Speaker",
-      "TEMPERATURE_SENSOR": "Temperature Sensor",
-      "THERMOSTAT": "Thermostat/ HVAC",
-      "OTHER": "Advanced/ Other"
+      "TEMPERATURE_SENSOR": "Temperature sensor",
+      "THERMOSTAT": "Thermostat / HVAC",
+      "OTHER": "Advanced / other"
     },
     "advancedTip": "'Expert' mode, define your own custom device. ! Results may vary !",
     "caps": {
@@ -321,27 +321,27 @@
         "tip": "Change channel by name or number"
       },
       "ColorController": {
-        "label": "Color",
-        "tip": "Set color by name"
+        "label": "Colour",
+        "tip": "Set colour by name"
       },
       "ColorTemperatureController": {
-        "label": "Color Temperature",
-        "tip": "Set color temperature, increase, decrease, cooler, warmer"
+        "label": "Colour temperature",
+        "tip": "Set colour temperature, increase, decrease, cooler, warmer"
       },
       "ContactSensor": {
-        "label": "Contact Sensor",
+        "label": "Contact sensor",
         "tip": "Make sensor data retrievable"
       },
       "InputController": {
         "label": "Input",
-        "tip": "Set device input by name, i.e. HDMI1, Phono"
+        "tip": "Set device input by name, for example HDMI1, Phono"
       },
       "LockController": {
         "label": "Lock",
         "tip": "Lock and unlock"
       },
       "MotionSensor": {
-        "label": "Motion Sensor",
+        "label": "Motion sensor",
         "tip": "Make sensor data retrievable"
       },
       "PercentageController": {
@@ -373,7 +373,7 @@
         "tip": "'Dumb'-speaker, increase, decrease volume, mute and unmute"
       },
       "TemperatureSensor": {
-        "label": "Temperature Sensor",
+        "label": "Temperature sensor",
         "tip": "Make sensor data retrievable"
       },
       "ThermostatController": {
@@ -381,7 +381,7 @@
         "tip": "Set temperature, increase, decrease, set mode to heat or cool"
       }
     },
-    "thermostatModes": "Thermostat Modes",
+    "thermostatModes": "Thermostat modes",
     "modes": {
       "AUTO": "Auto",
       "COOL": "Cool",
@@ -390,22 +390,22 @@
       "ON": "On",
       "OFF": "Off"
     },
-    "range": "Supported Range",
-    "minValue": "Min Value (°/K)",
-    "maxValue": "Max Value (°/K)",
+    "range": "Supported range",
+    "minValue": "Min value (°/K)",
+    "maxValue": "Max value (°/K)",
     "minLabel": "Minimum value",
     "maxLabel": "Maximum value",
-    "scale": "Scale Options",
+    "scale": "Scale options",
     "celsius": "°Celsius",
     "fahrenheit": "°Fahrenheit",
     "googleTwoFactor": "Google Home 2FA",
     "requirePin": "Require PIN",
     "requirePinTip": "Require second factor/ PIN for command execution",
     "devicePin": "Device PIN",
-    "stateReporting": "State Reporting",
-    "reportState": "Report State",
+    "stateReporting": "State reporting",
+    "reportState": "Report state",
     "reportStateTip": "Alexa state requests are limited to 250 an hour per device",
-    "reportStateHelp": "See State Reporting help for more information",
+    "reportStateHelp": "State reporting help",
     "save": "Save",
     "namingHelp": "Naming tips",
     "typesHelp": "Which type should I choose?"
@@ -658,7 +658,7 @@
     "transfer": "Your information, including Personal Data, may be transferred to — and maintained on — computers located outside of your state, province, country or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction.",
     "transferUs": "If you are located outside the United Kingdom and choose to provide information to us, please note that we transfer the data, including Personal Data, to the United States and process it there.",
     "transferConsent": "Your consent to this Privacy Policy followed by your submission of such information represents your agreement to that transfer.",
-    "transferSteps": "{{brand}} will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy and no transfer of your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of your data and other personal information.",
+    "transferSteps": "{{brand}} will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy and no transfer of your Personal Data will take place to an organisation or a country unless there are adequate controls in place including the security of your data and other personal information.",
     "disclosureHeading": "Disclosure Of Data",
     "legalHeading": "Legal Requirements",
     "legalIntro": "{{brand}} may disclose your Personal Data in the good faith belief that such action is necessary to:",
@@ -675,7 +675,7 @@
     "analyticsHeading": "Analytics",
     "analytics": "We may use third-party Service Providers to monitor and analyze the use of our Service.",
     "googleAnalyticsName": "Google Analytics",
-    "googleAnalytics": "Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network.",
+    "googleAnalytics": "Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualise and personalise the ads of its own advertising network.",
     "googlePrivacy": "For more information on the privacy practices of Google, please visit the Google Privacy & Terms web page: <a href=\"{{url}}\">{{url}}</a>",
     "linksHeading": "Links To Other Sites",
     "links": "Our Service may contain links to other sites that are not operated by us. If you click on a third party link, you will be directed to that third party's site. We strongly advise you to review the Privacy Policy of every site you visit.",
@@ -695,7 +695,7 @@
     "heading": "CB-Net Terms of Service",
     "termsHeading": "1. Terms",
     "terms": "By accessing the website & services hosted at <a href=\"{{url}}\">{{url}}</a>, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws. If you do not agree with any of these terms, you are prohibited from using or accessing this site. The materials contained in this website are protected by applicable copyright and trademark law.",
-    "licenseHeading": "2. Use License",
+    "licenseHeading": "2. Use licence",
     "copyright": "Copyright 2019 CB-Net",
     "license": "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:",
     "licenseAsIs": "Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.",
@@ -703,7 +703,7 @@
     "disclaimerAsIs": "The materials on CB-Net's website are provided on an 'as is' basis. CB-Net makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.",
     "disclaimerAccuracy": "Further, CB-Net does not warrant or make any representations concerning the accuracy, likely results, or reliability of the use of the materials on its website or otherwise relating to such materials or on any sites linked to this site.",
     "limitationsHeading": "4. Limitations",
-    "limitations": "In no event shall CB-Net or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on CB-Net's website, even if CB-Net or a CB-Net authorized representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you.",
+    "limitations": "In no event shall CB-Net or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on CB-Net's website, even if CB-Net or a CB-Net authorised representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you.",
     "accuracyHeading": "5. Accuracy of materials",
     "accuracy": "The materials appearing on CB-Net's website could include technical, typographical, or photographic errors. CB-Net does not warrant that any of the materials on its website are accurate, complete or current. CB-Net may make changes to the materials contained on its website at any time without notice. However, CB-Net does not make any commitment to update the materials.",
     "linksHeading": "6. Links",

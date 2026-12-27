@@ -25,7 +25,7 @@ Choose the chip to open the device's form at its list of issues. You can save ot
 
 ## Device type {#displayCategories}
 
-**Effect:** until you fix it, Alexa is told the device is **Advanced/ Other**, a type Google does not support.
+**Effect:** until you fix it, Alexa is told the device is **Advanced / other**, a type Google does not support.
 
 **Fix:** choose the closest type from the list.
 

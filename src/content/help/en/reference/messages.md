@@ -15,9 +15,9 @@ Alexa messages also have `msg.extraInfo` (usually empty); Google messages have `
 | Power | `TurnOn`, `TurnOff` | `"ON"`, `"OFF"` | Both |
 | Brightness | `SetBrightness` | 0 to 100 | Both |
 | Brightness | `AdjustBrightness` | -100 to 100 | Alexa |
-| Color | `SetColor` | `{ hue: 0-360, saturation: 0-1, brightness: 0-1 }` | Both |
-| Color Temperature | `SetColorTemperature` | kelvin, such as 2700 | Both |
-| Color Temperature | `IncreaseColorTemperature`, `DecreaseColorTemperature` | the same as msg.command | Alexa |
+| Colour | `SetColor` | `{ hue: 0-360, saturation: 0-1, brightness: 0-1 }` | Both |
+| Colour temperature | `SetColorTemperature` | kelvin, such as 2700 | Both |
+| Colour temperature | `IncreaseColorTemperature`, `DecreaseColorTemperature` | the same as msg.command | Alexa |
 | Percentage | `SetPercentage`, `AdjustPercentage` | 0 to 100, -100 to 100 | Alexa |
 | Range | `SetRangeValue` | 0 to 100 (blinds), 0 to 10 (others); Google fans `"S1"` to `"S10"` | Both |
 | Range | `AdjustRangeValue` | a change, such as -10 | Alexa |

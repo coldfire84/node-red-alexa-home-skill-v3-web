@@ -9,7 +9,7 @@ related: devices/types, start/connect-google
 
 ## Room hint {#room}
 
-**Google Room Hint** in the device form suggests a room, such as *Kitchen*, when Google Home adds the device. You can still move the device to another room in the Google Home app. Alexa does not use it: put the device in a group in the Alexa app instead.
+**Google room hint** in the device form suggests a room, such as *Kitchen*, when Google Home adds the device. You can still move the device to another room in the Google Home app. Alexa does not use it: put the device in a group in the Alexa app instead.
 
 ## PIN codes {#pin}
 

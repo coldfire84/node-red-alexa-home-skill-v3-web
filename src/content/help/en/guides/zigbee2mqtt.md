@@ -17,7 +17,7 @@ Zigbee2MQTT and your devices only talk to your own broker. The Node-RED nodes ar
 
 - Zigbee2MQTT running and connected to a broker on your home network (see [MQTT devices and Tasmota](/help/guides/mqtt-tasmota) for setting up a broker).
 - The nodes for this service in Node-RED: see [Install the Node-RED nodes](/help/start/install-nodes).
-- A device here for each Zigbee device you want to control, with the name you will say. This guide uses a Light/ Bulb with Power and Brightness.
+- A device here for each Zigbee device you want to control, with the name you will say. This guide uses a Light / bulb with Power and Brightness.
 
 ## How the flow works {#shape}
 

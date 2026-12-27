@@ -7,7 +7,7 @@ related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
 
-**Device type:** Light/ Bulb. **Interfaces:** Power, Brightness. Works with Alexa and Google. Turn on **Report State** for the device.
+**Device type:** Light / bulb. **Interfaces:** Power, Brightness. Works with Alexa and Google. Turn on **Report state** for the device.
 
 ## What you can say {#say}
 

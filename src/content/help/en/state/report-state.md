@@ -9,10 +9,10 @@ related: state/acknowledge, reference/state-messages, troubleshoot/wrong-state
 
 State reporting lets the Alexa and Google Home apps show the state of your devices, such as whether a light is on or how warm the room is, and lets Alexa routines start from sensors. It is optional: voice commands work without it.
 
-## Turn on Report State {#turn-on}
+## Turn on Report state {#turn-on}
 
 1. In **My Devices**, choose **Edit** for the device.
-2. Under **State reporting**, turn on **Report State** and choose **Save**.
+2. Under **State reporting**, turn on **Report state** and choose **Save**.
 
 ```warning
 Turn Report State off for any device you do not send state for. Otherwise Alexa asks for a state that never changes, and may show the device as not responding.

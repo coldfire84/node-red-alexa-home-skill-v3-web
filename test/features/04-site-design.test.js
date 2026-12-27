@@ -367,7 +367,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const rows = [...page.matchAll(/<li data-k="[a-z]+" data-name="[^"]*" data-sort-name="([^"]*)" data-room="([^"]*)" data-type="([^"]*)" data-created="(\d+)">/g)];
     assert.equal(rows.length, 2);
     const kettle = rows.find((r) => r[1] === 'Kettle');
-    assert.deepEqual(kettle.slice(2, 4), ['Kitchen', 'Smart Plug/ Outlet']);
+    assert.deepEqual(kettle.slice(2, 4), ['Kitchen', 'Smart plug / socket']);
     assert.ok(Math.abs(Number(kettle[4]) - Date.now() / 1000) < 600, 'created time from the ObjectId');
     // The one list used by the other orders, and the list's column names
     assert.match(page, /<section class="room room-flat" aria-labelledby="room-all" hidden data-device-flat>/);

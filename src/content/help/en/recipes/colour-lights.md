@@ -7,7 +7,7 @@ related: recipes/lights, reference/messages
 device: ColorController
 ---
 
-**Device type:** Light/ Bulb. **Interfaces:** Power, Brightness, Color, Color Temperature (choose the ones your bulb has). For Color Temperature, set the range your bulb supports, in kelvin.
+**Device type:** Light / bulb. **Interfaces:** Power, Brightness, Colour, Colour temperature (choose the ones your bulb has). For Colour temperature, set the range your bulb supports, in kelvin.
 
 ## What you can say {#say}
 

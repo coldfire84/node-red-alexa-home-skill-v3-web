@@ -6,7 +6,7 @@ revision: 1
 related: devices/types, reference/messages
 ---
 
-**Device type:** Interior Blind or Exterior Blind, or Fan. **Interface:** Range (and Power for a fan). Works with Alexa and Google.
+**Device type:** Interior blind or Exterior blind, or Fan. **Interface:** Range (and Power for a fan). Works with Alexa and Google.
 
 For blinds, 0 is closed and 100 is open. For fans and other devices, the range is 0 to 10: low is 1, medium 5 and high 10.
 

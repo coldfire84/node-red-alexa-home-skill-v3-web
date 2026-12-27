@@ -6,7 +6,7 @@ revision: 1
 related: state/report-state, reference/state-messages
 ---
 
-**Device types:** Temperature Sensor, Motion Sensor, Contact Sensor, each with the interface of the same name. Turn on **Report State** for each. Google does not get these sensors.
+**Device types:** Temperature sensor, Motion sensor, Contact sensor, each with the interface of the same name. Turn on **Report state** for each. Google does not get these sensors.
 
 Sensors take no commands: your flow sends their readings to a state node.
 
