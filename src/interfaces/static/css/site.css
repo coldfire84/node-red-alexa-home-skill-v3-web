@@ -1418,6 +1418,10 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .error-page .error-actions{display:flex;flex-wrap:wrap;gap:10px}
 .error-page .error-help{margin:24px 0 0;color:var(--ink-2)}
 .error-page .error-code{margin:24px 0 0;font:400 14px/1.4 var(--f-text);color:var(--ink-3)}
+.help-cards .help-card-num{width:28px;height:28px;border-radius:50%;background:var(--well);display:grid;place-items:center;font:600 13px/1 var(--f-text);color:var(--ink)}
+.help-cards .help-card-text{display:block;min-width:0}
+.help-cards .help-card-title{display:block;font-weight:600}
+.help-cards .help-card-summary{display:block;color:var(--ink-2);font-size:15px;line-height:1.45;margin-top:2px}
 .main-content.error-page{max-width:720px}
 .auth .auth-actions .btn-pill{white-space:normal;line-height:1.25;padding-block:12px;text-align:center}
 .auth h1[tabindex="-1"]:focus{outline:none}

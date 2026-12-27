@@ -36,6 +36,15 @@
     if (at < 0) return plain.slice(0, 160);
     var start = Math.max(0, at - 60);
     var end = Math.min(plain.length, at + 110);
+    // Whole words at both ends where the text has spaces
+    if (start > 0) {
+      var sp = plain.indexOf(' ', start);
+      if (sp > -1 && sp < at) start = sp + 1;
+    }
+    if (end < plain.length) {
+      var ep = plain.lastIndexOf(' ', end);
+      if (ep > at + 20) end = ep;
+    }
     return (start > 0 ? '… ' : '') + plain.slice(start, end).trim() + (end < plain.length ? ' …' : '');
   }
   /** Entries matching every word, best first: [{ entry, score, snippet }]. */
