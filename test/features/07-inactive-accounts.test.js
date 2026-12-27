@@ -62,10 +62,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(warning.options, { hideAddress: true });
     assert.match(warning.subject, /11\. März 2029/, 'in the account language, with the date');
     assert.ok(warning.text.includes(u.username));
-    assert.match(warning.text, /https:\/\/red\.example\.test\/login/, 'how to keep it');
+    assert.match(warning.text, /https:\/\/red\.example\.test\/de\/login/, 'how to keep it, in the account language');
     assert.match(warning.text, /Alexa, Google Home oder Node-RED/);
     assert.match(warning.text, /Konto löschen/, 'how to delete it now');
-    assert.match(warning.html, /<a href="https:\/\/red\.example\.test\/login"/);
+    assert.match(warning.html, /<a href="https:\/\/red\.example\.test\/de\/login"/);
 
     c = await go('2029-02-09T03:00Z');
     assert.equal(c.warnings + c.reminders, 0, 'each email once');
