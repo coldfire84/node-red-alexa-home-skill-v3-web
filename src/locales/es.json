@@ -633,6 +633,22 @@
       "button": "Establecer una nueva contraseña",
       "followText": "Abre este enlace para establecer una nueva contraseña: {{url}}",
       "ignore": "Si no lo has solicitado, ignora este correo. Tu contraseña no cambiará."
+    },
+    "inactive": {
+      "warnSubject": "Tu cuenta de {{brand}} se eliminará el {{date}}",
+      "remindSubject": "Recordatorio: tu cuenta de {{brand}} se eliminará el {{date}}",
+      "deletedSubject": "Tu cuenta de {{brand}} se ha eliminado",
+      "warnHeading": "Tu cuenta se eliminará el {{date}}",
+      "warning": "Eliminamos las cuentas que no se han usado durante dos años. Tu cuenta de {{brand}}, con el nombre de usuario {{username}}, se eliminará el {{date}}.",
+      "reminder": "Te recordamos que tu cuenta de {{brand}}, con el nombre de usuario {{username}}, no se ha usado durante dos años y se eliminará el {{date}}.",
+      "what": "Al eliminar la cuenta también se eliminan sus dispositivos y sus vínculos con Alexa y Google Home.",
+      "keep": "Para conservar tu cuenta, inicia sesión en {{url}} o usa cualquiera de tus dispositivos a través de Alexa, Google Home o Node-RED antes del {{date}}. No hace falta que respondas a este correo.",
+      "button": "Iniciar sesión y conservar la cuenta",
+      "deleteNow": "Si ya no necesitas la cuenta, puedes eliminarla ahora: inicia sesión, abre {{page}} y selecciona {{button}}.",
+      "deletedHeading": "Tu cuenta se ha eliminado",
+      "deleted": "Tu cuenta de {{brand}}, con el nombre de usuario {{username}}, no se había usado durante dos años, así que la hemos eliminado, junto con sus dispositivos y sus vínculos con Alexa y Google Home.",
+      "again": "Puedes crear una cuenta nueva cuando quieras en {{url}}.",
+      "last": "Este es el último correo que enviaremos sobre esta cuenta."
     }
   },
   "legal": {

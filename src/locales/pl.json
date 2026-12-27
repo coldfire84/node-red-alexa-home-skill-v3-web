@@ -637,6 +637,22 @@
       "button": "Ustaw nowe hasło",
       "followText": "Otwórz ten link, aby ustawić nowe hasło: {{url}}",
       "ignore": "Jeśli to nie Twoja prośba, zignoruj tę wiadomość. Hasło pozostanie bez zmian."
+    },
+    "inactive": {
+      "warnSubject": "Twoje konto {{brand}} zostanie usunięte {{date}}",
+      "remindSubject": "Przypomnienie: Twoje konto {{brand}} zostanie usunięte {{date}}",
+      "deletedSubject": "Twoje konto {{brand}} zostało usunięte",
+      "warnHeading": "Twoje konto zostanie usunięte {{date}}",
+      "warning": "Usuwamy konta, które nie były używane przez dwa lata. Twoje konto {{brand}} o nazwie użytkownika {{username}} zostanie usunięte {{date}}.",
+      "reminder": "Przypominamy, że Twoje konto {{brand}} o nazwie użytkownika {{username}} nie było używane przez dwa lata i zostanie usunięte {{date}}.",
+      "what": "Usunięcie konta usuwa też jego urządzenia i połączenia z Alexą i Google Home.",
+      "keep": "Aby zachować konto, zaloguj się na {{url}} lub użyj dowolnego ze swoich urządzeń przez Alexę, Google Home albo Node-RED przed {{date}}. Nie musisz odpowiadać na tę wiadomość.",
+      "button": "Zaloguj się, aby zachować konto",
+      "deleteNow": "Jeśli konto nie jest Ci już potrzebne, możesz usunąć je teraz: zaloguj się, otwórz {{page}} i wybierz {{button}}.",
+      "deletedHeading": "Twoje konto zostało usunięte",
+      "deleted": "Twoje konto {{brand}} o nazwie użytkownika {{username}} nie było używane przez dwa lata, więc usunęliśmy je razem z jego urządzeniami i połączeniami z Alexą i Google Home.",
+      "again": "W każdej chwili możesz utworzyć nowe konto na {{url}}.",
+      "last": "To ostatnia wiadomość, jaką wyślemy w sprawie tego konta."
     }
   },
   "legal": {

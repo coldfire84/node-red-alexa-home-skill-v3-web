@@ -629,6 +629,22 @@
       "button": "Set a new password",
       "followText": "Open this link to set a new password: {{url}}",
       "ignore": "If you did not ask for this, ignore this email. Your password stays the same."
+    },
+    "inactive": {
+      "warnSubject": "Your {{brand}} account will be deleted on {{date}}",
+      "remindSubject": "Reminder: your {{brand}} account will be deleted on {{date}}",
+      "deletedSubject": "Your {{brand}} account has been deleted",
+      "warnHeading": "Your account will be deleted on {{date}}",
+      "warning": "We delete accounts that have not been used for two years. Your {{brand}} account, username {{username}}, is due to be deleted on {{date}}.",
+      "reminder": "This is a reminder that your {{brand}} account, username {{username}}, has not been used for two years and is due to be deleted on {{date}}.",
+      "what": "Deleting the account also deletes its devices and removes its links to Alexa and Google Home.",
+      "keep": "To keep your account, sign in at {{url}} or use any of your devices through Alexa, Google Home or Node-RED before {{date}}. You do not need to reply to this email.",
+      "button": "Sign in to keep your account",
+      "deleteNow": "If you no longer need the account, you can delete it now: sign in, open {{page}} and select {{button}}.",
+      "deletedHeading": "Your account has been deleted",
+      "deleted": "Your {{brand}} account, username {{username}}, had not been used for two years, so we have deleted it, with its devices and its links to Alexa and Google Home.",
+      "again": "You can create a new account at any time at {{url}}.",
+      "last": "This is the last email we will send about this account."
     }
   },
   "legal": {

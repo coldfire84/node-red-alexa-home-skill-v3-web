@@ -633,6 +633,22 @@
       "button": "Iestatīt jaunu paroli",
       "followText": "Atveriet šo saiti, lai iestatītu jaunu paroli: {{url}}",
       "ignore": "Ja to nepieprasījāt, neņemiet šo e-pastu vērā. Jūsu parole paliek nemainīga."
+    },
+    "inactive": {
+      "warnSubject": "Jūsu {{brand}} konts tiks dzēsts {{date}}",
+      "remindSubject": "Atgādinājums: jūsu {{brand}} konts tiks dzēsts {{date}}",
+      "deletedSubject": "Jūsu {{brand}} konts ir dzēsts",
+      "warnHeading": "Jūsu konts tiks dzēsts {{date}}",
+      "warning": "Mēs dzēšam kontus, kas nav izmantoti divus gadus. Jūsu {{brand}} konts ar lietotājvārdu {{username}} tiks dzēsts {{date}}.",
+      "reminder": "Atgādinām, ka jūsu {{brand}} konts ar lietotājvārdu {{username}} nav izmantots divus gadus un tiks dzēsts {{date}}.",
+      "what": "Dzēšot kontu, tiek dzēstas arī tā ierīces un tā savienojumi ar Alexa un Google Home.",
+      "keep": "Lai saglabātu kontu, pirms {{date}} piesakieties vietnē {{url}} vai izmantojiet kādu no savām ierīcēm ar Alexa, Google Home vai Node-RED. Uz šo e-pastu nav jāatbild.",
+      "button": "Pieteikties un saglabāt kontu",
+      "deleteNow": "Ja konts jums vairs nav vajadzīgs, varat to dzēst tagad: piesakieties, atveriet {{page}} un izvēlieties {{button}}.",
+      "deletedHeading": "Jūsu konts ir dzēsts",
+      "deleted": "Jūsu {{brand}} konts ar lietotājvārdu {{username}} nebija izmantots divus gadus, tāpēc mēs to dzēsām kopā ar tā ierīcēm un savienojumiem ar Alexa un Google Home.",
+      "again": "Jaunu kontu jebkurā laikā varat izveidot vietnē {{url}}.",
+      "last": "Šis ir pēdējais e-pasts, ko sūtīsim par šo kontu."
     }
   },
   "legal": {

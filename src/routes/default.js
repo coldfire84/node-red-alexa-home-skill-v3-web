@@ -44,6 +44,7 @@ const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
+const { deleteAccountAsync } = require('../services/account-deletion');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -1213,13 +1214,8 @@ router.delete(
       ) {
         var username = userAccount.username;
         // Delete all account data, the stored Login with Amazon tokens too
-        await alexaGateway.unlinkAsync(userAccount._id);
-        await Account.deleteOne({ _id: userId });
-        await oauthModels.GrantCode.deleteMany({ user: userId });
-        await oauthModels.AccessToken.deleteMany({ user: userId });
-        await oauthModels.RefreshToken.deleteMany({ user: userId });
-        await Devices.deleteMany({ username: userAccount.username });
-        await Topics.deleteOne({ _id: userAccount.topics });
+        // (the same steps as the unused-account job)
+        await deleteAccountAsync(userAccount);
         // Success send 200 status
         res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
         if (req.user.superuser === true) {

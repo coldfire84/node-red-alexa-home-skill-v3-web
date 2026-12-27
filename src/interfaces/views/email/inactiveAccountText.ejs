@@ -1,0 +1,20 @@
+<%# Plain text: messages are written out as they are, not HTML-escaped -%>
+<% if (kind === 'deleted') { -%>
+<%- t('email.inactive.deletedHeading') %>
+
+<%- t('email.inactive.deleted', { brand: brand, username: username }) %>
+
+<%- t('email.inactive.again', { url: site + '/new-user' }) %>
+
+<%- t('email.inactive.last') %>
+<% } else { -%>
+<%- t('email.inactive.warnHeading', { date: date }) %>
+
+<%- t(kind === 'reminder' ? 'email.inactive.reminder' : 'email.inactive.warning', { brand: brand, username: username, date: date }) %>
+
+<%- t('email.inactive.what') %>
+
+<%- t('email.inactive.keep', { url: site + '/login', date: date }) %>
+
+<%- t('email.inactive.deleteNow', { page: t('account.heading'), button: t('account.deleteAccount') }) %>
+<% } -%>

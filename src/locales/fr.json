@@ -633,6 +633,22 @@
       "button": "Définir un nouveau mot de passe",
       "followText": "Ouvrez ce lien pour définir un nouveau mot de passe : {{url}}",
       "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe reste inchangé."
+    },
+    "inactive": {
+      "warnSubject": "Votre compte {{brand}} sera supprimé le {{date}}",
+      "remindSubject": "Rappel : votre compte {{brand}} sera supprimé le {{date}}",
+      "deletedSubject": "Votre compte {{brand}} a été supprimé",
+      "warnHeading": "Votre compte sera supprimé le {{date}}",
+      "warning": "Nous supprimons les comptes qui n'ont pas été utilisés depuis deux ans. Votre compte {{brand}}, nom d'utilisateur {{username}}, sera supprimé le {{date}}.",
+      "reminder": "Pour rappel, votre compte {{brand}}, nom d'utilisateur {{username}}, n'a pas été utilisé depuis deux ans et sera supprimé le {{date}}.",
+      "what": "La suppression du compte supprime aussi ses appareils et ses liaisons avec Alexa et Google Home.",
+      "keep": "Pour conserver votre compte, connectez-vous sur {{url}} ou utilisez l'un de vos appareils via Alexa, Google Home ou Node-RED avant le {{date}}. Vous n'avez pas besoin de répondre à cet e-mail.",
+      "button": "Se connecter pour conserver le compte",
+      "deleteNow": "Si vous n'avez plus besoin du compte, vous pouvez le supprimer dès maintenant : connectez-vous, ouvrez {{page}} et sélectionnez {{button}}.",
+      "deletedHeading": "Votre compte a été supprimé",
+      "deleted": "Votre compte {{brand}}, nom d'utilisateur {{username}}, n'avait pas été utilisé depuis deux ans. Nous l'avons donc supprimé, avec ses appareils et ses liaisons avec Alexa et Google Home.",
+      "again": "Vous pouvez créer un nouveau compte à tout moment sur {{url}}.",
+      "last": "C'est le dernier e-mail que nous enverrons au sujet de ce compte."
     }
   },
   "legal": {

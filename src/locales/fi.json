@@ -629,6 +629,22 @@
       "button": "Aseta uusi salasana",
       "followText": "Aseta uusi salasana avaamalla tämä linkki: {{url}}",
       "ignore": "Jos et pyytänyt tätä, voit jättää tämän viestin huomiotta. Salasanasi pysyy ennallaan."
+    },
+    "inactive": {
+      "warnSubject": "{{brand}}-tilisi poistetaan {{date}}",
+      "remindSubject": "Muistutus: {{brand}}-tilisi poistetaan {{date}}",
+      "deletedSubject": "{{brand}}-tilisi on poistettu",
+      "warnHeading": "Tilisi poistetaan {{date}}",
+      "warning": "Poistamme tilit, joita ei ole käytetty kahteen vuoteen. {{brand}}-tilisi, käyttäjänimi {{username}}, poistetaan {{date}}.",
+      "reminder": "Muistutamme, että {{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ole käytetty kahteen vuoteen, ja se poistetaan {{date}}.",
+      "what": "Tilin poistaminen poistaa myös sen laitteet ja sen yhteydet Alexaan ja Google Homeen.",
+      "keep": "Jos haluat säilyttää tilisi, kirjaudu sisään osoitteessa {{url}} tai käytä jotakin laitettasi Alexan, Google Homen tai Node-REDin kautta ennen päivää {{date}}. Tähän viestiin ei tarvitse vastata.",
+      "button": "Kirjaudu sisään ja säilytä tili",
+      "deleteNow": "Jos et enää tarvitse tiliä, voit poistaa sen nyt: kirjaudu sisään, avaa {{page}} ja valitse {{button}}.",
+      "deletedHeading": "Tilisi on poistettu",
+      "deleted": "{{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ollut käytetty kahteen vuoteen, joten poistimme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen.",
+      "again": "Voit luoda uuden tilin milloin tahansa osoitteessa {{url}}.",
+      "last": "Tämä on viimeinen tätä tiliä koskeva viesti, jonka lähetämme."
     }
   },
   "legal": {

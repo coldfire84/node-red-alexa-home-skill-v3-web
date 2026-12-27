@@ -637,6 +637,22 @@
       "button": "Nustatyti naują slaptažodį",
       "followText": "Atidarykite šią nuorodą, kad nustatytumėte naują slaptažodį: {{url}}",
       "ignore": "Jei to neprašėte, nekreipkite dėmesio į šį laišką. Jūsų slaptažodis nesikeis."
+    },
+    "inactive": {
+      "warnSubject": "Jūsų {{brand}} paskyra bus ištrinta {{date}}",
+      "remindSubject": "Priminimas: jūsų {{brand}} paskyra bus ištrinta {{date}}",
+      "deletedSubject": "Jūsų {{brand}} paskyra ištrinta",
+      "warnHeading": "Jūsų paskyra bus ištrinta {{date}}",
+      "warning": "Ištriname paskyras, kurios nebuvo naudojamos dvejus metus. Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, bus ištrinta {{date}}.",
+      "reminder": "Primename, kad jūsų {{brand}} paskyra, naudotojo vardas {{username}}, nebuvo naudojama dvejus metus ir bus ištrinta {{date}}.",
+      "what": "Ištrynus paskyrą, ištrinami ir jos įrenginiai bei ryšiai su Alexa ir Google Home.",
+      "keep": "Jei norite paskyrą išsaugoti, iki {{date}} prisijunkite adresu {{url}} arba naudokite bet kurį savo įrenginį per Alexa, Google Home ar Node-RED. Į šį laišką atsakyti nereikia.",
+      "button": "Prisijungti ir išsaugoti paskyrą",
+      "deleteNow": "Jei paskyros jums nebereikia, galite ją ištrinti dabar: prisijunkite, atidarykite {{page}} ir pasirinkite {{button}}.",
+      "deletedHeading": "Jūsų paskyra ištrinta",
+      "deleted": "Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, nebuvo naudojama dvejus metus, todėl ją ištrynėme kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home.",
+      "again": "Naują paskyrą bet kada galite susikurti adresu {{url}}.",
+      "last": "Tai paskutinis laiškas, kurį siunčiame dėl šios paskyros."
     }
   },
   "legal": {
