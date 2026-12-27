@@ -428,7 +428,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const page = (await html(request(app), '/privacy')).text;
     assert.match(page, /Chris Bradford is the controller/);
     assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
-    assert.match(page, /Effective date: 1 January 2027/);
+    assert.match(page, /Effective date: 27 December 2026/);
     assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
     for (const h of ['Who we are', 'What we hold and why', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
       assert.match(page, new RegExp('<h2 id="section-\\d+">' + h + '</h2>'), h);
