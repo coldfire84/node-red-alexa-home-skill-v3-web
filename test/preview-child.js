@@ -199,6 +199,9 @@ async function main() {
     const agent = request.agent(app);
     out.adminLogin = (await agent.post('/login').set('Origin', ORIGIN).type('form').send({ username: admin.username, password: PASSWORD })).status;
     out.adminTasksPage = (await agent.get('/admin/tasks').set('Accept', 'text/html')).status;
+    const taskPage = await agent.get('/admin/tasks/inactive-accounts').set('Accept', 'text/html');
+    out.adminTaskPage = taskPage.status;
+    out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);
     const post = (url, body) =>
       agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
     out.taskChanges = {

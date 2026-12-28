@@ -71,6 +71,8 @@ module.exports = async (t, { app, broker, SRC }) => {
   await t.test('preview mode: the task page shows; every task change and alert dismissal is refused', async () => {
     assert.equal(preview.adminLogin, 302);
     assert.equal(preview.adminTasksPage, 200);
+    assert.equal(preview.adminTaskPage, 200);
+    assert.equal(preview.adminTaskReadOnly, true, 'the task page says it is read-only and has no actions');
     for (const [name, answer] of Object.entries(preview.taskChanges))
       assert.equal(answer, '409 Tasks run only on the live site.', name);
     for (const name of ['scheduledtasks', 'adminaudits'])

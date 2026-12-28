@@ -1251,8 +1251,9 @@ function defineAlerts(notifications) {
       failures: 'number',
       at: 'date',
     },
-    link: '/admin/tasks',
-    linkText: 'Open scheduled tasks',
+    // The task's own page, or the list when the alert names no task
+    link: (f) => '/admin/tasks' + (f.task ? '/' + encodeURIComponent(f.task) : ''),
+    linkText: 'Open the task',
     subject: (f) => outcome(f),
     summary: (f, streak) =>
       outcome(f) +
@@ -1279,7 +1280,8 @@ function defineAlerts(notifications) {
         'A failed run is retried after 1 hour, up to 2 times. After that, the task runs at its next run time.',
         'To see the run history or switch the task off, go to ' +
           site() +
-          '/admin/tasks',
+          '/admin/tasks/' +
+          encodeURIComponent(f.task),
         'While the task keeps failing, you get at most one email a day about it.',
       ].join('\n\n');
     },

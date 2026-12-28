@@ -1,5 +1,5 @@
-/* Scheduled tasks (/admin/tasks): switch a task on or off, set its run
-   time, Run now and Start test run. The page is drawn by the server; after an
+/* A scheduled task's page (/admin/tasks/<name>): switch the task on or
+   off, set its run time, Run now and Start test run. The page is drawn by the server; after an
    action, or when a poll sees that a run started or finished, it is
    loaded again. While a run is going its progress is updated in place. */
 (function () {
@@ -141,11 +141,10 @@
         var changed = false;
         var running = false;
         data.status.tasks.forEach(function (task) {
+          // Only the task on this page
           var section = document.getElementById('task-' + task.name);
-          if (
-            !section ||
-            section.getAttribute('data-fingerprint') !== fingerprint(task)
-          )
+          if (!section) return;
+          if (section.getAttribute('data-fingerprint') !== fingerprint(task))
             changed = true;
           if (task.lease) {
             running = true;

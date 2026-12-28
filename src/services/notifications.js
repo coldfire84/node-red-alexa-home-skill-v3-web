@@ -153,7 +153,8 @@ function createNotifications({
   /**
    * Declares an event type: severity, facts (name -> kind), subject(facts),
    * text(facts, streak) for email, summary(facts, streak) for the Admin
-   * pages, link (a path on this site), repeatAfterMs (per channel and key).
+   * pages, link (a path on this site, or link(facts) giving one),
+   * repeatAfterMs (per channel and key).
    */
   function defineType(type, definition) {
     if (!NAME.test(type)) throw new Error('bad notification type');
@@ -343,7 +344,11 @@ function createNotifications({
         summary: definition
           ? definition.summary(doc.facts, streakOf(doc))
           : 'Alert of an unknown type (' + doc.type + ').',
-        link: definition ? definition.link : '/admin',
+        link: !definition
+          ? '/admin'
+          : typeof definition.link === 'function'
+            ? definition.link(doc.facts || {})
+            : definition.link,
         linkText: definition ? definition.linkText : 'View',
       };
     });

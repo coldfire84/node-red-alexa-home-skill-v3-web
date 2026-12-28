@@ -1,6 +1,7 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Admin: scheduled tasks (services/scheduled-tasks.js), the admins' alerts
+// Admin: scheduled tasks (services/scheduled-tasks.js), a list with a page
+// for each task, the admins' alerts
 // (services/notifications.js) and the Unused accounts report
 // (services/unused-accounts-report.js). Mounted under /admin, in English
 // like the other Admin pages.
@@ -87,6 +88,7 @@ const action = (fn) => async (req, res) => {
   res.json(Object.assign({ ok: true, status }, result));
 };
 
+// The list of tasks, one row each
 router.get('/tasks', ...guard, async (req, res) => {
   try {
     res.render('pages/admin-tasks', {
@@ -111,6 +113,29 @@ router.get('/tasks/status', ...guard, async (req, res) => {
     res
       .status(500)
       .json({ error: 'The server had a problem. Check the app log.' });
+  }
+});
+
+// One task's page: its status, actions, runs and changes. A name that is
+// not a registered task goes on to the site's 404 page
+router.get('/tasks/:name', ...guard, async (req, res, next) => {
+  try {
+    const status = await tasks.statusAsync();
+    const task = status.tasks.find((t) => t.name === req.params.name);
+    if (!task) return next();
+    res.render('pages/admin-task', {
+      user: req.user,
+      status,
+      task,
+      view,
+      brand: process.env.BRAND,
+      title: task.title + ' | Scheduled tasks | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Tasks] Error rendering page', {
+      error: e && e.name,
+    });
+    res.status(500).send('Error rendering page!');
   }
 });
 

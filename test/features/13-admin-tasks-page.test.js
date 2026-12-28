@@ -15,6 +15,8 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   const { Account, SITE_ORIGIN, OTHER_ORIGIN } = fixtures;
   const NAME = 'inactive-accounts';
   const base = '/admin/tasks/' + NAME;
+  // The task's own page; the list is /admin/tasks
+  const taskPage = base;
 
   const admin = await fixtures.createUser();
   await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
@@ -52,7 +54,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     });
     async function onlyStartedUntilLive() {
       assert.equal(real.applyBlocked, undefined, 'real runs are not refused');
-      const page = await withMail(() => agent.get('/admin/tasks'));
+      const page = await withMail(() => agent.get(taskPage));
       assert.match(page.text, /after 1 year takes effect, a run only finishes deletions that have already started, including accounts whose owners asked for deletion\. Warning emails and new deletions of unused accounts start with a later release/);
       assert.match(page.text, /A run finishes deletions that have already started and sends their confirmation emails\./);
       // A deletion its owner started in My Account that stopped part way
@@ -72,7 +74,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     }
 
     await t.test('signed out: to the sign-in page; signed in but not a superuser: 403; on every route', async () => {
-      const gets = ['/admin/tasks', '/admin/tasks/status', '/admin/unused-accounts'];
+      const gets = ['/admin/tasks', '/admin/tasks/status', taskPage, '/admin/tasks/no-such-task', '/admin/unused-accounts'];
       const posts = [base + '/enabled', base + '/schedule', base + '/run', '/admin/notifications/task.failed:x/dismiss'];
       for (const url of gets) {
         const anon = await request(app).get(url);
@@ -92,6 +94,40 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.match(page.text, /href="\/admin\/tasks"/, 'in the Manage menu');
       assert.match(page.text, /href="\/admin\/unused-accounts"/);
       assert.doesNotMatch((await userAgent.get('/devices')).text, /href="\/admin\/tasks"/);
+    });
+
+    await t.test('the list has a row per task linking to its page; the page links back', async () => {
+      const list = await agent.get('/admin/tasks');
+      assert.equal(list.status, 200);
+      const rows = list.text.match(/<tr data-task="[^"]+">/g) || [];
+      assert.equal(rows.length, (await tasks.statusAsync()).tasks.length, 'one row a task');
+      assert.match(list.text, /<th scope="col">Task<\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col">Run time<\/th>\s*<th scope="col">Next run<\/th>\s*<th scope="col">Last run<\/th>/);
+      assert.match(list.text, new RegExp('<a href="' + base + '">' + real.title + '</a>'));
+      assert.match(list.text, /<span class="chip chip-line">Off<\/span>/);
+      assert.doesNotMatch(list.text, /data-action=|admin-tasks\.js/, 'no actions on the list');
+      const page = await agent.get(taskPage);
+      assert.equal(page.status, 200);
+      assert.match(page.text, /<ol class="crumbs" aria-label="Breadcrumb"><li><a href="\/admin\/tasks">Scheduled tasks<\/a><\/li><\/ol>/);
+      assert.match(page.text, new RegExp('<h1 id="task-' + NAME + '-heading">' + real.title + '</h1>'));
+      assert.match(page.text, /<title>[^<]*Scheduled tasks/);
+      for (const action of ['data-action="run" data-value="dry"', 'data-action="schedule"', 'data-action="enabled"', 'data-action="run" data-value="apply"'])
+        assert.ok(page.text.includes(action), action);
+      assert.match(page.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
+      assert.equal((await agent.get('/admin/tasks/no-such-task')).status, 404);
+    });
+
+    await t.test('a failed run alert links to the task page', async () => {
+      const notifications = require(path.join(SRC, 'services', 'notifications'));
+      const Notification = require(path.join(SRC, 'models', 'notification'));
+      await notifications.notify({ type: 'task.failed', key: NAME, facts: { task: NAME, status: 'failed', reason: 'mail limit', failures: 1, at: new Date() }, deliver: false });
+      try {
+        const alert = (await notifications.activeAsync()).find((n) => n.id === 'task.failed:' + NAME);
+        assert.equal(alert.link, base);
+        assert.equal(alert.linkText, 'Open the task');
+        assert.match((await agent.get('/admin/tasks')).text, new RegExp('<a href="' + base + '">Open the task</a>'));
+      } finally {
+        await Notification.deleteMany({ _id: 'task.failed:' + NAME });
+      }
     });
 
     await t.test('CSRF: no origin, another site, or a form post are refused', async () => {
@@ -162,11 +198,12 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const entry = await AdminAudit.findOne({ subject: 'task:' + NAME, action: 'schedule' }).lean();
       assert.equal(entry.from, 3);
       assert.equal(entry.to, 10);
-      const page = await agent.get('/admin/tasks');
+      const page = await agent.get(taskPage);
       assert.match(page.text, /outside the sending window of 03:00 to 07:00 UTC\. A run at this hour sends no email\./);
       assert.match(page.text, /Daily at 10:00 UTC/);
+      assert.match((await agent.get('/admin/tasks')).text, /data-label="Run time">10:00</);
       await post(agent, base + '/schedule', { hourUtc: 3, version: d.version });
-      assert.doesNotMatch((await agent.get('/admin/tasks')).text, /outside the sending window/);
+      assert.doesNotMatch((await agent.get(taskPage)).text, /outside the sending window/);
     });
 
     await t.test('Run now while a run is going, or when off: refused', async () => {
@@ -177,7 +214,8 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const status = (await agent.get('/admin/tasks/status')).body.status;
       const task = status.tasks.find((x) => x.name === NAME);
       assert.equal(task.lease.here, false);
-      assert.match((await agent.get('/admin/tasks')).text, /Run in progress since[\s\S]*?in another app process/);
+      assert.match((await agent.get(taskPage)).text, /Run in progress since[\s\S]*?in another app process/);
+      assert.match((await agent.get('/admin/tasks')).text, /<span class="chip chip-line">Run in progress<\/span>/);
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { lease: null } });
       const { version } = await doc();
       r = await post(agent, base + '/enabled', { enabled: false, version });
@@ -218,7 +256,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(await audits(), n + 1, 'one audit entry');
       assert.equal((await doc()).enabled, false, 'still off');
       assert.equal((await doc()).lastRun, null, 'a dry run is not the last run');
-      const page = await agent.get('/admin/tasks');
+      const page = await agent.get(taskPage);
       assert.match(page.text, /Last test run/);
       assert.match(page.text, /Forecast/);
     });
@@ -251,7 +289,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     await t.test('the page and the status hold no user names, addresses or ids but the admin\'s own', async () => {
       const others = [someone];
       for (let i = 0; i < 3; i++) others.push(await fixtures.createUser());
-      const page = (await agent.get('/admin/tasks')).text;
+      const page = (await agent.get('/admin/tasks')).text + (await agent.get(taskPage)).text;
       const status = JSON.stringify((await agent.get('/admin/tasks/status')).body);
       for (const u of others)
         for (const value of [u.username, u.email, String(u._id)]) {

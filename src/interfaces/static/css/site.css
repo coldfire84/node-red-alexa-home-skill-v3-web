@@ -1055,7 +1055,7 @@ p,li,figcaption{text-wrap:pretty}
 .stats-part>summary::-webkit-details-marker{display:none}
 .stats-part>summary::before{content:"";flex:none;align-self:center;width:8px;height:8px;margin-right:2px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(-45deg);transition:transform .16s var(--ease-out)}
 .stats-part[open]>summary::before{transform:rotate(45deg)}
-.stats-part>summary:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.stats-part>summary:hover :is(h2,h3){text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
 .stats-part-sum{font-size:14px;color:var(--ink-3)}
 .stats-part[open]{padding-bottom:24px}
 .stats-part .table-responsive{margin-top:16px}
@@ -1496,15 +1496,19 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
    Statistics), then three action blocks. Real runs sit apart on the right,
    with the danger buttons, so a safe dry run is never next to them. */
 .task-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.task-head h2{margin:0}
+.task-head h1,.task-head h2{margin:0}
+/* A task's own page: the h1 is the task, so its parts' headings are h2s,
+   at the size of the h3s on the other Admin pages */
+.main-content.admin-page.task-page h2{font:600 17px/1.3 var(--f-text);letter-spacing:0;margin:0}
+.main-content.task-page .crumbs{margin-bottom:12px;padding-left:0}
 .task-lines{display:grid;gap:10px;margin-top:20px}
 .task-progress{font-weight:400;color:var(--ink-2)}
 .task-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-bottom:1px solid var(--line-2)}
 .task-action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;border-left:1px solid var(--line-2)}
 .task-action:first-child{border-left:0;padding-left:4px}
 .main-content .task-action .stats-note{margin:0}
-.task-action h3{display:flex;align-items:center;gap:8px}
-.task-action-danger h3 .ic{flex:none;width:18px;height:18px;color:var(--danger)}
+.task-action :is(h2,h3){display:flex;align-items:center;gap:8px}
+.task-action-danger :is(h2,h3) .ic{flex:none;width:18px;height:18px;color:var(--danger)}
 .task-buttons,.task-hour-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .task-hour .form-select{width:auto;min-height:44px;padding-right:40px;background-position:right 14px center}
 .task .stats-part .table-responsive{max-width:none}
