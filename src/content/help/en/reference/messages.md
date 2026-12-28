@@ -2,13 +2,13 @@
 title: Messages for each interface
 summary: What msg.command and msg.payload hold for every command.
 order: 1
-revision: 1
+revision: 2
 related: reference/state-messages, devices/types
 ---
 
 Every message from an **alexa-smart-home-v3** node has `msg.command` (the command) and `msg.payload` (its value), the same for Alexa and Google wherever both send the command. It also has `msg.name` (the device's name) and `msg.acknowledge`.
 
-Alexa messages also have `msg.extraInfo` (usually empty); Google messages have `msg.params` (Google's own parameters). Keep `msg._messageId`, `msg._endpointId` and `msg._confId` if you send the message to a response node.
+Alexa messages also have `msg.extraInfo`, which is usually empty. Google messages have `msg.params`, which holds Google's own parameters. Keep `msg._messageId`, `msg._endpointId` and `msg._confId` if you send the message to a response node.
 
 | Interface | msg.command | msg.payload | From |
 |---|---|---|---|

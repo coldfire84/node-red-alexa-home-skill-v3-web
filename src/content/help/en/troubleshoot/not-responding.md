@@ -2,15 +2,15 @@
 title: Alexa says "device is not responding"
 summary: Checks in order, for one device or for all of them.
 order: 1
-revision: 1
+revision: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
 
 First, narrow it down.
 
-- **All devices stopped?** Start with the account and the Node-RED connection: checks 1 to 3.
-- **One device?** Start with that device's flow: checks 4 to 6.
+- **All devices stopped?** Start with checks 1 to 3, for the account and the Node-RED connection.
+- **One device?** Start with checks 4 to 6, for that device's flow.
 - **Never worked?** Go through [Get started](/help/start) again, step by step.
 
 ## 1. Is the node connected? {#connected}
@@ -21,8 +21,8 @@ In Node-RED, look under any **alexa-smart-home-v3** node. It should say **connec
 
 Add a **debug** node after the device's **alexa-smart-home-v3** node, set it to show the complete message, and deploy. Give the voice command again and watch the debug sidebar.
 
-- A message arrives: the service and the node are fine. Go to check 4.
-- Nothing arrives: go to check 3.
+- If a message arrives, the service and the node are working. Go to check 4.
+- If no message arrives, go to check 3.
 
 ## 3. Is the account linked? {#linked}
 
@@ -34,7 +34,7 @@ With **Auto Acknowledge** off, your flow must answer within 2 seconds, or Alexa 
 
 ## 5. Is Report state on with no state sent? {#report-state}
 
-If **Report state** is on but your flow never sends state, Alexa may show the device as not responding. Send state, or turn Report state off: see [reporting state](/help/state/report-state).
+If **Report state** is on but your flow never sends state, Alexa may show the device as not responding. Send state, or turn Report state off. See [reporting state](/help/state/report-state).
 
 ## 6. Was the device renamed or changed? {#renamed}
 

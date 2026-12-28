@@ -2,12 +2,12 @@
 title: You have reached a limit
 summary: The limits per account and device, and when they reset.
 order: 5
-revision: 2
+revision: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Limits protect the service and keep it fast and reliable for everyone. Day to day you are very unlikely to reach them; you might while testing.
+Limits protect the service and keep it fast and reliable for everyone. You are very unlikely to reach them in daily use. You might reach them while testing.
 
 | What | Limit |
 |---|---|

@@ -3,11 +3,11 @@ title: Add your first device
 summary: Describe a device so Alexa and Google know what it can do.
 order: 3
 step: 2
-revision: 1
+revision: 2
 contexts: devices, device-form
 ---
 
-A device on this site is a description: its name, what kind of device it is and what it can do. The real device stays in your home and is controlled by your Node-RED flow.
+A device on this site is a description of its name, what kind of device it is and what it can do. The real device stays in your home and is controlled by your Node-RED flow.
 
 1. Open **My Devices** in the menu at the top of the page and choose **Add device**.
 2. **Name**: what you will say, for example *Lounge Lamp*. Use letters, numbers, spaces and apostrophes only ([naming devices](/help/devices/naming)).

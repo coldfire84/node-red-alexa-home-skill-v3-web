@@ -2,7 +2,7 @@
 title: Zigbee2MQTT
 summary: Use Alexa and Google Home with Zigbee devices you run through Zigbee2MQTT, using Node-RED's MQTT nodes.
 order: 2
-revision: 1
+revision: 2
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
 device: BrightnessController
 ---
@@ -49,7 +49,7 @@ The bottom row of the flow listens on the light's own topic. Whenever Zigbee2MQT
 
 1. Choose **Copy flow**, then in Node-RED open the main menu and choose **Import**. Paste and choose **Import**.
 2. Double-click each **alexa-smart-home-v3** node (and its state node), choose your account and your device, then choose **Done**.
-3. Choose your broker in both MQTT nodes. The flow uses the topic [[topic]], made from your device's name. Zigbee2MQTT uses the device's friendly name instead: if they differ, change the name in the first function and in the **mqtt in** node.
+3. Choose your broker in both MQTT nodes. The flow uses the topic [[topic]], made from your device's name. Zigbee2MQTT uses the device's friendly name instead. If the two names differ, change the name in the first function and in the **mqtt in** node.
 4. Choose **Deploy**. Under the device's node you see **connected**.
 
 ## Try it {#example}
@@ -67,9 +67,9 @@ Say "Alexa, set [[device]] to 40 percent".
 4. The second function sends `{ "power": "ON", "brightness": 40 }` to the state node, and the Alexa and Google apps show the light on at 40%.
 
 ```check
-Open the debug sidebar and add a **debug** node after the **mqtt in** node: each change of the light shows there. If nothing arrives, check the friendly name and that both MQTT nodes use the same broker as Zigbee2MQTT.
+Open the debug sidebar and add a **debug** node after the **mqtt in** node. Each change of the light shows there. If nothing arrives, check the friendly name and that both MQTT nodes use the same broker as Zigbee2MQTT.
 ```
 
 ## Other Zigbee devices {#other}
 
-The same shape works for plugs, sensors and blinds: change the two functions. Zigbee2MQTT lists each device's properties on its page in the Zigbee2MQTT frontend, under **Exposes**. See [state messages](/help/reference/state-messages) for the names the state node accepts.
+The same flow works for plugs, sensors and blinds if you change the two functions. Zigbee2MQTT lists each device's properties on its page in the Zigbee2MQTT frontend, under **Exposes**. See [state messages](/help/reference/state-messages) for the names the state node accepts.
