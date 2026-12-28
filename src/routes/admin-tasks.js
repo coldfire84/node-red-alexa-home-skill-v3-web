@@ -200,9 +200,18 @@ router.post(
 
 router.get('/unused-accounts', ...guard, async (req, res) => {
   try {
+    const counted = await report.getAsync({ refresh: req.query.refresh === '1' });
+    if (counted.unavailable)
+      return res.status(503).render('pages/admin-count-unavailable', {
+        user: req.user,
+        heading: 'Unused accounts',
+        reload: '/admin/unused-accounts',
+        brand: process.env.BRAND,
+        title: 'Unused accounts | ' + process.env.BRAND,
+      });
     res.render('pages/admin-unused-accounts', {
       user: req.user,
-      report: await report.getAsync({ refresh: req.query.refresh === '1' }),
+      report: counted,
       view,
       brand: process.env.BRAND,
       title: 'Unused accounts | ' + process.env.BRAND,

@@ -189,7 +189,11 @@ function createReport({
    * refresh. counting: a count is still in progress.
    */
   async function getAsync({ refresh = false } = {}) {
-    const { value, fresh, counting } = await background.getAsync({ refresh });
+    const { value, fresh, counting, unavailable } = await background.getAsync({
+      refresh,
+    });
+    // Shutting down before the first count: no figures
+    if (unavailable) return { unavailable: true };
     return Object.assign({ cached: !fresh, counting }, value, {
       addIns: addIns(),
     });

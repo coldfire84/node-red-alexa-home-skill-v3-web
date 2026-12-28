@@ -122,6 +122,71 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(c.running, 0, 'finished before stop resolved');
   });
 
+  await t.test('a failed Statistics query waits for the device scan before another count or stop', async () => {
+    let scans = 0;
+    let scanning = 0;
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const models = () => ({
+      Account: { aggregate: async () => { throw new Error('accounts down'); } },
+      Devices: {
+        find: () => ({ lean: () => ({ cursor: () => (async function* () {
+          scans += 1;
+          scanning += 1;
+          try { await gate; } finally { scanning -= 1; }
+        })() }) }),
+      },
+      UsageDay: { find: () => ({ lean: async () => [] }) },
+    });
+    const stats = adminStats.createAdminStats({ models, firstDelayMs: 60000, intervalMs: 60000, waitMs: 20 });
+    stats.start();
+    const outcome = (p) => p.then(() => 'counted', (e) => e.message);
+    const first = outcome(stats.getAsync());
+    await sleep(30);
+    assert.equal(scanning, 1, 'the device scan is still going');
+    // The account query has failed: a refresh joins the same count
+    const second = outcome(stats.getAsync({ refresh: true }));
+    await sleep(30);
+    assert.equal(scans, 1, 'no second count while the scan runs');
+    let stopped = false;
+    const stop = stats.stopAsync().then(() => { stopped = true; });
+    await sleep(30);
+    assert.equal(stopped, false, 'stop waits for the scan');
+    release();
+    await stop;
+    assert.equal(scanning, 0);
+    assert.deepEqual([await first, await second], ['accounts down', 'accounts down']);
+    assert.equal(scans, 1);
+  });
+
+  await t.test('after stop no count starts: a request gets the last result, or unavailable', async () => {
+    const c = counter();
+    const b = createBackgroundCount({ name: 'Test', countAsync: c.countAsync, firstDelayMs: 60000, waitMs: 1000 });
+    b.start();
+    assert.equal((await b.getAsync()).value.n, 1);
+    await b.stopAsync();
+    const kept = { value: { n: 1 }, fresh: false, counting: false };
+    assert.deepEqual(await b.getAsync({ refresh: true }), kept);
+    assert.deepEqual(await b.getAsync(), kept);
+    const unavailable = { value: null, fresh: false, counting: false, unavailable: true };
+    b.clear();
+    assert.deepEqual(await b.getAsync({ refresh: true }), unavailable);
+    // Not started (preview mode), then stopped: the same
+    const d = createBackgroundCount({ name: 'Test', countAsync: c.countAsync });
+    await d.stopAsync();
+    assert.deepEqual(await d.getAsync({ refresh: true }), unavailable);
+    assert.equal(c.runs, 1, 'one count, before stop');
+    // The services say unavailable without reading the database
+    const models = () => { throw new Error('read after stop'); };
+    const stats = adminStats.createAdminStats({ models });
+    const unused = report.createReport({ models });
+    for (const service of [stats, unused]) {
+      service.start();
+      await service.stopAsync();
+      assert.deepEqual(await service.getAsync({ refresh: true }), { unavailable: true });
+    }
+  });
+
   await t.test('the device counts are the same when only the fields the rules need are read', async () => {
     const conn = mongoose.connection.useDb('stats_device_fields');
     await conn.dropDatabase();
@@ -197,6 +262,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(typeof service.start, 'function');
       service.start();
       await service.stopAsync();
+    }
+  });
+
+  await t.test('stopped with no result, the pages say the app is restarting', async () => {
+    const admin = await fixtures.createUser();
+    await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+    const agent = await fixtures.login(app, admin);
+    adminStats.clearCache();
+    report.clearCache();
+    for (const [url, heading] of [['/admin/stats', 'Statistics'], ['/admin/unused-accounts', 'Unused accounts']]) {
+      const page = await agent.get(url + '?refresh=1');
+      assert.equal(page.status, 503, url);
+      assert.match(page.text, new RegExp('<h1>' + heading + '</h1>'));
+      assert.ok(page.text.includes('The app is restarting. <a href="' + url + '">Reload the page</a> in a minute to see the figures.'), url);
     }
   });
 };

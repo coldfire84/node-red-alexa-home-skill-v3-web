@@ -13,6 +13,10 @@
 //
 // Not started (preview mode, tests): counted when asked, and the result is
 // kept for cacheMs.
+//
+// Stopped (shutdown): no count starts again. A request gets the last
+// result, or unavailable when there is none, so nothing reads the database
+// after the shutdown hook has waited for the count in progress.
 ///////////////////////////////////////////////////////////////////////////
 const INTERVAL_MS = 10 * 60 * 1000;
 const FIRST_DELAY_MS = 60 * 1000;
@@ -36,6 +40,7 @@ function createBackgroundCount({
   let inflight = null;
   let timer = null;
   let started = false;
+  let stopped = false;
   const maxAge = () => (typeof cacheMs === 'function' ? cacheMs() : cacheMs);
 
   /** The count in progress, or a new one. Rejects when it fails (logged). */
@@ -73,6 +78,7 @@ function createBackgroundCount({
   }
   function tick() {
     timer = null;
+    if (stopped) return;
     countNow()
       .catch(() => {})
       .finally(() => {
@@ -84,12 +90,17 @@ function createBackgroundCount({
   function start() {
     if (started) return;
     started = true;
+    stopped = false;
     schedule(firstDelayMs);
   }
 
-  /** Stops the timer and waits for a count in progress. */
+  /**
+   * Stops the timer and waits for a count in progress. No count starts
+   * after this, also for a request.
+   */
   async function stopAsync() {
     started = false;
+    stopped = true;
     if (timer) clearTimeout(timer);
     timer = null;
     if (inflight) await inflight.catch(() => {});
@@ -97,9 +108,14 @@ function createBackgroundCount({
 
   /**
    * { value, fresh, counting }: fresh when counted for this request,
-   * counting when a count is still in progress (started only).
+   * counting when a count is still in progress (started only). Stopped and
+   * nothing counted: { value: null, unavailable: true }.
    */
   async function getAsync({ refresh = false } = {}) {
+    if (stopped) {
+      if (last) return { value: last.value, fresh: false, counting: false };
+      return { value: null, fresh: false, counting: false, unavailable: true };
+    }
     if (started && last) {
       let fresh = false;
       if (refresh) {

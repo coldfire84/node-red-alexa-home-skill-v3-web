@@ -170,6 +170,14 @@ router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
     const stats = await adminStats.getAsync({
       refresh: req.query.refresh === '1',
     });
+    if (stats.unavailable)
+      return res.status(503).render('pages/admin-count-unavailable', {
+        user: req.user,
+        heading: 'Statistics',
+        reload: '/admin/stats',
+        brand: process.env.BRAND,
+        title: 'Statistics | ' + process.env.BRAND,
+      });
     res.render('pages/admin-stats', {
       user: req.user,
       stats,

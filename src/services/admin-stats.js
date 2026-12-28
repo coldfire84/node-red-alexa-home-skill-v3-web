@@ -695,11 +695,16 @@ function createAdminStats({
     const { Account, Devices, UsageDay } = models();
     const at = settings.now();
     const started = Date.now();
-    const [accounts, devices, usage] = await Promise.all([
+    // Every part settles before the count ends, so a failed query never
+    // leaves the device scan running past the count (or past shutdown)
+    const parts = await Promise.allSettled([
       accountStatsAsync(Account, at),
       deviceStatsAsync(Devices),
       usageStatsAsync(UsageDay, at),
     ]);
+    const failed = parts.find((p) => p.status === 'rejected');
+    if (failed) throw failed.reason;
+    const [accounts, devices, usage] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
@@ -725,7 +730,11 @@ function createAdminStats({
    * on refresh. counting: a count is still in progress.
    */
   async function getAsync({ refresh = false } = {}) {
-    const { value, fresh, counting } = await background.getAsync({ refresh });
+    const { value, fresh, counting, unavailable } = await background.getAsync({
+      refresh,
+    });
+    // Shutting down before the first count: no figures
+    if (unavailable) return { unavailable: true };
     return Object.assign(withLive(value, !fresh), { counting });
   }
 
