@@ -195,7 +195,10 @@
     "detailsHeading": "Dina uppgifter",
     "passwordHeading": "Lösenord",
     "tokensHeading": "Alexa och Google Home",
-    "deleteHeading": "Radera ditt konto"
+    "deleteHeading": "Radera ditt konto",
+    "emailNotVerified": "Den här adressen är inte verifierad. Öppna länken i e-postmeddelandet vi skickade till den.",
+    "sendNewLink": "Skicka en ny länk",
+    "currentPasswordHelp": "Behövs för att ändra din e-postadress."
   },
   "devices": {
     "warning": "Varning!",
@@ -604,7 +607,8 @@
     "unsafeFields": "Fältnamn får inte börja med $ eller innehålla en punkt.",
     "duplicateInRequest": "Varje enhet får bara förekomma en gång i en begäran.",
     "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen.",
-    "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt."
+    "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt.",
+    "emailChangeNotSent": "Vi kunde inte skicka e-post till din nuvarande adress, så din e-postadress har inte ändrats. Försök igen."
   },
   "email": {
     "verify": {
@@ -618,7 +622,10 @@
       "tooLate": "Om länken har gått ut kan du begära en ny på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Om länken har gått ut kan du begära en ny på {{url}}",
       "heading": "Verifiera din e-postadress",
-      "button": "Verifiera ditt konto"
+      "button": "Verifiera ditt konto",
+      "changeSubject": "Verifiera den nya e-postadressen för ditt {{brand}}-konto",
+      "changeIntro": "E-postadressen för ditt {{brand}}-konto har ändrats till den här adressen.",
+      "changeNeed": "Verifiera den här adressen för att slutföra ändringen."
     },
     "reset": {
       "subject": "Återställ ditt lösenord för {{brand}}",
@@ -654,6 +661,15 @@
       "account": "Det gäller ditt {{brand}}-konto, användarnamn {{username}}. Så länge det pågår kan kommandon från Alexa och Google Home nå någon av kopiorna eller gå förlorade.",
       "fix": "Stoppa eller inaktivera den kopia du inte längre använder.",
       "after": "Kopian du behåller ansluter igen av sig själv. Du behöver inte svara på det här mejlet."
+    },
+    "changed": {
+      "subject": "E-postadressen för ditt {{brand}}-konto har ändrats",
+      "heading": "Din e-postadress har ändrats",
+      "changed": "E-postadressen för ditt {{brand}}-konto med användarnamnet {{username}} ändrades {{date}}.",
+      "newAddress": "Den nya adressen är {{masked}}.",
+      "ifYou": "Om du gjorde ändringen kan du bortse från det här meddelandet.",
+      "notYou": "Om du inte gjorde ändringen kan du skicka e-post till oss på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Om du inte gjorde ändringen kan du skicka e-post till oss på {{contact}}."
     }
   },
   "legal": {

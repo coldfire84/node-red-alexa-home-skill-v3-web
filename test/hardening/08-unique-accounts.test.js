@@ -172,7 +172,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const res = await agent
       .post('/account/' + owner._id)
       .set('Origin', SITE_ORIGIN)
-      .send({ email: other.email.toUpperCase(), country: 'GB' });
+      .send({ email: other.email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD });
     assert.equal(res.status, 400);
     assert.equal(res.text, 'Unable to use this email address!');
     assert.equal((await Account.findById(owner._id)).email, owner.email);
@@ -185,9 +185,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const res = await agent
       .post('/account/' + owner._id)
       .set('Origin', SITE_ORIGIN)
-      .send({ email: owner.email.toUpperCase(), country: 'GB' });
+      .send({ email: owner.email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD });
     assert.equal(res.status, 201);
-    assert.equal((await Account.findById(owner._id)).email, owner.email.toUpperCase());
+    const saved = await Account.findById(owner._id);
+    assert.equal(saved.email, owner.email.toUpperCase());
+    // Another case may be another mailbox: it is verified again
+    assert.equal(saved.isVerified, false);
   });
 
   await t.test('simultaneous changes to the same new email address: one succeeds, the other is refused', async () => {
@@ -197,8 +200,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const [firstAgent, secondAgent] = await Promise.all([fixtures.login(app, first), fixtures.login(app, second)]);
     const email = 'race4-' + suffix + '@example.test';
     const responses = await Promise.all([
-      firstAgent.post('/account/' + first._id).set('Origin', SITE_ORIGIN).send({ email, country: 'GB' }),
-      secondAgent.post('/account/' + second._id).set('Origin', SITE_ORIGIN).send({ email: email.toUpperCase(), country: 'GB' }),
+      firstAgent.post('/account/' + first._id).set('Origin', SITE_ORIGIN).send({ email, country: 'GB', currentPassword: fixtures.PASSWORD }),
+      secondAgent.post('/account/' + second._id).set('Origin', SITE_ORIGIN).send({ email: email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD }),
     ]);
     assert.deepEqual(responses.map((r) => r.status).sort(), [201, 400]);
     assert.equal(responses.find((r) => r.status === 400).text, 'Unable to use this email address!');

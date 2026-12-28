@@ -195,7 +195,10 @@
     "detailsHeading": "I tuoi dati",
     "passwordHeading": "Password",
     "tokensHeading": "Alexa e Google Home",
-    "deleteHeading": "Elimina il tuo account"
+    "deleteHeading": "Elimina il tuo account",
+    "emailNotVerified": "Questo indirizzo non è verificato. Apri il link nell'email che ti abbiamo inviato a questo indirizzo.",
+    "sendNewLink": "Invia un nuovo link",
+    "currentPasswordHelp": "Serve per cambiare il tuo indirizzo email."
   },
   "devices": {
     "warning": "Attenzione!",
@@ -609,7 +612,8 @@
     "unsafeFields": "I nomi dei campi non possono iniziare con $ né contenere un punto.",
     "duplicateInRequest": "Ogni dispositivo può comparire una sola volta in una richiesta.",
     "changedDuringUpdate": "Un dispositivo è cambiato durante l'aggiornamento: invia di nuovo l'aggiornamento.",
-    "sessionEnded": "La sessione è scaduta. Accedi di nuovo, poi ripeti la modifica."
+    "sessionEnded": "La sessione è scaduta. Accedi di nuovo, poi ripeti la modifica.",
+    "emailChangeNotSent": "Non siamo riusciti a inviare un'email al tuo indirizzo attuale, quindi il tuo indirizzo email non è cambiato. Riprova."
   },
   "email": {
     "verify": {
@@ -623,7 +627,10 @@
       "tooLate": "Se il link è scaduto, richiedine uno nuovo su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se il link è scaduto, richiedine uno nuovo su {{url}}",
       "heading": "Verifica il tuo indirizzo email",
-      "button": "Verifica il tuo account"
+      "button": "Verifica il tuo account",
+      "changeSubject": "Verifica il nuovo indirizzo email del tuo account {{brand}}",
+      "changeIntro": "L'indirizzo email del tuo account {{brand}} è stato cambiato con questo indirizzo.",
+      "changeNeed": "Verifica questo indirizzo per completare la modifica."
     },
     "reset": {
       "subject": "Reimposta la password di {{brand}}",
@@ -659,6 +666,15 @@
       "account": "Riguarda il tuo account {{brand}}, nome utente {{username}}. Finché continua, i comandi di Alexa e Google Home possono arrivare all'una o all'altra copia oppure andare persi.",
       "fix": "Arresta o disattiva la copia che non usi più.",
       "after": "La copia che tieni si ricollega da sola. Non devi rispondere a questa email."
+    },
+    "changed": {
+      "subject": "L'indirizzo email del tuo account {{brand}} è stato cambiato",
+      "heading": "Il tuo indirizzo email è stato cambiato",
+      "changed": "L'indirizzo email del tuo account {{brand}}, nome utente {{username}}, è stato cambiato il {{date}}.",
+      "newAddress": "Il nuovo indirizzo è {{masked}}.",
+      "ifYou": "Se hai fatto tu questa modifica, puoi ignorare questa email.",
+      "notYou": "Se non hai fatto tu questa modifica, scrivici a <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se non hai fatto tu questa modifica, scrivici a {{contact}}."
     }
   },
   "legal": {

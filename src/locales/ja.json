@@ -195,7 +195,10 @@
     "detailsHeading": "登録情報",
     "passwordHeading": "パスワード",
     "tokensHeading": "Alexa と Google Home",
-    "deleteHeading": "アカウントを削除"
+    "deleteHeading": "アカウントを削除",
+    "emailNotVerified": "このメールアドレスは確認されていません。このアドレスに送信したメールのリンクを開いてください。",
+    "sendNewLink": "新しいリンクを送信",
+    "currentPasswordHelp": "メールアドレスを変更するときに必要です。"
   },
   "devices": {
     "warning": "警告！",
@@ -599,7 +602,8 @@
     "unsafeFields": "フィールド名を$で始めたり、ドットを含めたりすることはできません。",
     "duplicateInRequest": "1つのリクエストに同じデバイスを複数回含めることはできません。",
     "changedDuringUpdate": "更新中にデバイスが変更されました。もう一度更新を送信してください。",
-    "sessionEnded": "セッションの有効期限が切れました。もう一度ログインしてから、変更をやり直してください。"
+    "sessionEnded": "セッションの有効期限が切れました。もう一度ログインしてから、変更をやり直してください。",
+    "emailChangeNotSent": "現在のアドレスにメールを送信できなかったため、メールアドレスは変更されていません。もう一度お試しください。"
   },
   "email": {
     "verify": {
@@ -613,7 +617,10 @@
       "tooLate": "リンクの有効期限が切れた場合は、<a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>で新しいリンクをリクエストしてください。",
       "tooLateText": "リンクの有効期限が切れた場合は、{{url}} で新しいリンクをリクエストしてください。",
       "heading": "メールアドレスの確認",
-      "button": "アカウントを確認"
+      "button": "アカウントを確認",
+      "changeSubject": "{{brand}}アカウントの新しいメールアドレスの確認",
+      "changeIntro": "{{brand}}アカウントのメールアドレスがこのアドレスに変更されました。",
+      "changeNeed": "変更を完了するには、このアドレスを確認してください。"
     },
     "reset": {
       "subject": "{{brand}}のパスワードの再設定",
@@ -649,6 +656,15 @@
       "account": "対象は{{brand}}アカウント(ユーザー名: {{username}})です。この状態が続く間、AlexaやGoogle Homeからのコマンドがどちらかのコピーに届くか、失われることがあります。",
       "fix": "使わなくなったコピーを停止するか、無効にしてください。",
       "after": "残したコピーは自動的に再接続します。このメールに返信する必要はありません。"
+    },
+    "changed": {
+      "subject": "{{brand}}アカウントのメールアドレスが変更されました",
+      "heading": "メールアドレスが変更されました",
+      "changed": "{{brand}}アカウント（ユーザー名{{username}}）のメールアドレスが{{date}}に変更されました。",
+      "newAddress": "新しいアドレスは{{masked}}です。",
+      "ifYou": "ご自身で変更した場合は、このメールは無視してください。",
+      "notYou": "変更に心当たりがない場合は、<a href=\"mailto:{{contact}}\">{{contact}}</a>までメールでご連絡ください。",
+      "notYouText": "変更に心当たりがない場合は、{{contact}}までメールでご連絡ください。"
     }
   },
   "legal": {

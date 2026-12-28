@@ -195,7 +195,10 @@
     "detailsHeading": "Tietosi",
     "passwordHeading": "Salasana",
     "tokensHeading": "Alexa ja Google Home",
-    "deleteHeading": "Poista tili"
+    "deleteHeading": "Poista tili",
+    "emailNotVerified": "Tätä osoitetta ei ole vahvistettu. Avaa linkki sähköpostiviestistä, jonka lähetimme tähän osoitteeseen.",
+    "sendNewLink": "Lähetä uusi linkki",
+    "currentPasswordHelp": "Tarvitaan sähköpostiosoitteen vaihtamiseen."
   },
   "devices": {
     "warning": "Varoitus!",
@@ -604,7 +607,8 @@
     "unsafeFields": "Kenttien nimet eivät voi alkaa merkillä $ eivätkä ne voi sisältää pistettä.",
     "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
     "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen.",
-    "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen."
+    "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen.",
+    "emailChangeNotSent": "Emme voineet lähettää viestiä nykyiseen osoitteeseesi, joten sähköpostiosoitettasi ei vaihdettu. Yritä uudelleen."
   },
   "email": {
     "verify": {
@@ -618,7 +622,10 @@
       "tooLate": "Jos linkki on vanhentunut, pyydä uusi osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Jos linkki on vanhentunut, pyydä uusi osoitteessa {{url}}",
       "heading": "Vahvista sähköpostiosoitteesi",
-      "button": "Vahvista tilisi"
+      "button": "Vahvista tilisi",
+      "changeSubject": "Vahvista {{brand}}-tilisi uusi sähköpostiosoite",
+      "changeIntro": "{{brand}}-tilisi sähköpostiosoitteeksi vaihdettiin tämä osoite.",
+      "changeNeed": "Vahvista tämä osoite, niin muutos on valmis."
     },
     "reset": {
       "subject": "Nollaa {{brand}}-salasanasi",
@@ -654,6 +661,15 @@
       "account": "Tämä koskee {{brand}}-tiliäsi, käyttäjätunnus {{username}}. Niin kauan kuin tilanne jatkuu, Alexan ja Google Homen komennot voivat mennä kumpaan tahansa kopioon tai kadota.",
       "fix": "Pysäytä tai poista käytöstä kopio, jota et enää käytä.",
       "after": "Kopio, jonka pidät, yhdistää uudelleen itsestään. Tähän sähköpostiin ei tarvitse vastata."
+    },
+    "changed": {
+      "subject": "{{brand}}-tilisi sähköpostiosoite vaihdettiin",
+      "heading": "Sähköpostiosoitteesi vaihdettiin",
+      "changed": "{{brand}}-tilisi (käyttäjänimi {{username}}) sähköpostiosoite vaihdettiin {{date}}.",
+      "newAddress": "Uusi osoite on {{masked}}.",
+      "ifYou": "Jos teit muutoksen itse, voit jättää tämän viestin huomiotta.",
+      "notYou": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen {{contact}}."
     }
   },
   "legal": {

@@ -195,7 +195,10 @@
     "detailsHeading": "Seus dados",
     "passwordHeading": "Senha",
     "tokensHeading": "Alexa e Google Home",
-    "deleteHeading": "Excluir sua conta"
+    "deleteHeading": "Excluir sua conta",
+    "emailNotVerified": "Este endereço não está verificado. Abra o link no e-mail que enviamos para ele.",
+    "sendNewLink": "Enviar um novo link",
+    "currentPasswordHelp": "Necessária para alterar seu endereço de e-mail."
   },
   "devices": {
     "warning": "Atenção!",
@@ -609,7 +612,8 @@
     "unsafeFields": "Os nomes de campo não podem começar com $ nem conter um ponto.",
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por solicitação.",
     "changedDuringUpdate": "Um dispositivo foi alterado durante a atualização. Envie a atualização novamente.",
-    "sessionEnded": "Sua sessão expirou. Entre de novo e repita a alteração."
+    "sessionEnded": "Sua sessão expirou. Entre de novo e repita a alteração.",
+    "emailChangeNotSent": "Não conseguimos enviar um e-mail para seu endereço atual, então seu endereço de e-mail não foi alterado. Tente novamente."
   },
   "email": {
     "verify": {
@@ -623,7 +627,10 @@
       "tooLate": "Se o link tiver expirado, peça um novo em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se o link tiver expirado, peça um novo em {{url}}",
       "heading": "Verifique seu endereço de e-mail",
-      "button": "Verificar minha conta"
+      "button": "Verificar minha conta",
+      "changeSubject": "Verifique o novo endereço de e-mail da sua conta do {{brand}}",
+      "changeIntro": "O endereço de e-mail da sua conta do {{brand}} foi alterado para este endereço.",
+      "changeNeed": "Verifique este endereço para concluir a alteração."
     },
     "reset": {
       "subject": "Redefina sua senha do {{brand}}",
@@ -659,6 +666,15 @@
       "account": "Isso se refere à sua conta {{brand}}, nome de usuário {{username}}. Enquanto isso continuar, os comandos da Alexa e do Google Home podem ir para qualquer uma das cópias ou se perder.",
       "fix": "Pare ou desative a cópia que você não usa mais.",
       "after": "A cópia que você mantiver se reconecta sozinha. Você não precisa responder a este e-mail."
+    },
+    "changed": {
+      "subject": "O endereço de e-mail da sua conta do {{brand}} foi alterado",
+      "heading": "Seu endereço de e-mail foi alterado",
+      "changed": "O endereço de e-mail da sua conta do {{brand}}, nome de usuário {{username}}, foi alterado em {{date}}.",
+      "newAddress": "O novo endereço é {{masked}}.",
+      "ifYou": "Se você fez essa alteração, pode ignorar este e-mail.",
+      "notYou": "Se você não fez essa alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se você não fez essa alteração, envie um e-mail para {{contact}}."
     }
   },
   "legal": {

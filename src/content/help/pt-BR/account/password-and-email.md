@@ -17,3 +17,5 @@ Escolha **Entrar**, depois o link para redefinir a senha, e digite seu endereço
 ## Endereço de e-mail e país {#email}
 
 Altere esses dados em **Minha conta** e escolha **Salvar alterações**. O nome de usuário não pode ser alterado.
+
+Quando você altera seu endereço de e-mail, enviamos um link de verificação para o novo endereço. Abra-o em até 12 horas. Até a verificação, você continua podendo entrar e o Node-RED continua funcionando. Também enviamos um e-mail para o endereço antigo avisando da alteração.

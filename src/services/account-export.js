@@ -33,7 +33,7 @@ const earliest = (docs) =>
 
 const ABOUT = {
   account:
-    'The details of your account: username, email address, country, the region worked out from it, the language chosen for the site and emails, when the account was created, whether the email address was verified, and whether the account is active. addInVersion and lastAddInPresence: the add-in version group (such as 0.5.x, not the exact version) your Node-RED last reported, and when; add-in 0.5 and later only. duplicateInstallEmail: when we last emailed you that two copies of your Node-RED were replacing each other, if we have.',
+    'The details of your account: username, email address, country, the region worked out from it, the language chosen for the site and emails, when the account was created, whether the email address was verified, and whether the account is active. emailChange is present while a changed email address is unverified. It holds the last verified address and when the address was changed. addInVersion and lastAddInPresence: the add-in version group (such as 0.5.x, not the exact version) your Node-RED last reported, and when; add-in 0.5 and later only. duplicateInstallEmail: when we last emailed you that two copies of your Node-RED were replacing each other, if we have.',
   lastSeen:
     'The day (UTC, no time) the account was last used from each of: Alexa, Google, Node-RED and a sign-in to the website. Recorded since 24 December 2026; empty where not used since then. Used to find accounts no longer in use.',
   deletionWarning:
@@ -138,6 +138,15 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       duplicateInstallEmail: iso(
         account.duplicateInstallNotice && account.duplicateInstallNotice.sentAt
       ),
+      // Only while a changed address is unverified
+      ...(account.emailChange && account.emailChange.previous
+        ? {
+            emailChange: {
+              previousEmail: account.emailChange.previous,
+              changedAt: iso(account.emailChange.at),
+            },
+          }
+        : {}),
     },
     lastSeen: Object.fromEntries(
       lastSeen.SOURCES.map((s) => [

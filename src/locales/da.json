@@ -195,7 +195,10 @@
     "detailsHeading": "Dine oplysninger",
     "passwordHeading": "Adgangskode",
     "tokensHeading": "Alexa og Google Home",
-    "deleteHeading": "Slet din konto"
+    "deleteHeading": "Slet din konto",
+    "emailNotVerified": "Denne adresse er ikke bekræftet. Åbn linket i den e-mail, vi har sendt til den.",
+    "sendNewLink": "Send et nyt link",
+    "currentPasswordHelp": "Skal bruges for at ændre din e-mailadresse."
   },
   "devices": {
     "warning": "Advarsel!",
@@ -604,7 +607,8 @@
     "unsafeFields": "Feltnavne må ikke begynde med $ eller indeholde et punktum.",
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
     "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen.",
-    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen."
+    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen.",
+    "emailChangeNotSent": "Vi kunne ikke sende en e-mail til din nuværende adresse, så din e-mailadresse er ikke ændret. Prøv igen."
   },
   "email": {
     "verify": {
@@ -618,7 +622,10 @@
       "tooLate": "Hvis linket er udløbet, kan du bede om et nyt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Hvis linket er udløbet, kan du bede om et nyt på {{url}}",
       "heading": "Bekræft din e-mailadresse",
-      "button": "Bekræft din konto"
+      "button": "Bekræft din konto",
+      "changeSubject": "Bekræft den nye e-mailadresse til din {{brand}}-konto",
+      "changeIntro": "E-mailadressen til din {{brand}}-konto er ændret til denne adresse.",
+      "changeNeed": "Bekræft denne adresse for at fuldføre ændringen."
     },
     "reset": {
       "subject": "Nulstil din {{brand}}-adgangskode",
@@ -654,6 +661,15 @@
       "account": "Det gælder din {{brand}}-konto, brugernavn {{username}}. Så længe det står på, kan kommandoer fra Alexa og Google Home nå en af kopierne eller gå tabt.",
       "fix": "Stop eller deaktiver den kopi, du ikke længere bruger.",
       "after": "Den kopi, du beholder, forbinder igen af sig selv. Du behøver ikke at svare på denne e-mail."
+    },
+    "changed": {
+      "subject": "E-mailadressen til din {{brand}}-konto er ændret",
+      "heading": "Din e-mailadresse er ændret",
+      "changed": "E-mailadressen til din {{brand}}-konto med brugernavnet {{username}} blev ændret {{date}}.",
+      "newAddress": "Den nye adresse er {{masked}}.",
+      "ifYou": "Hvis du selv har foretaget ændringen, kan du se bort fra denne e-mail.",
+      "notYou": "Hvis du ikke har foretaget ændringen, så skriv til os på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Hvis du ikke har foretaget ændringen, så skriv til os på {{contact}}."
     }
   },
   "legal": {

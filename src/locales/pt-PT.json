@@ -117,7 +117,10 @@
     "deleteAccount": "Eliminar conta",
     "detailsHeading": "Os seus dados",
     "passwordHeading": "Palavra-passe",
-    "deleteHeading": "Eliminar a sua conta"
+    "deleteHeading": "Eliminar a sua conta",
+    "emailNotVerified": "Este endereço não está verificado. Abra a ligação no e-mail que enviámos para ele.",
+    "sendNewLink": "Enviar uma nova ligação",
+    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail."
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -339,7 +342,8 @@
     "accountUpdateFailed": "Não foi possível atualizar a conta de utilizador!",
     "accountDeleted": "Conta eliminada",
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por pedido.",
-    "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração."
+    "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração.",
+    "emailChangeNotSent": "Não conseguimos enviar um e-mail para o seu endereço atual, por isso o seu endereço de e-mail não foi alterado. Tente novamente."
   },
   "email": {
     "verify": {
@@ -352,7 +356,9 @@
       "tooLate": "Se a ligação tiver expirado, peça uma nova em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se a ligação tiver expirado, peça uma nova em {{url}}",
       "heading": "Verifique o seu endereço de e-mail",
-      "button": "Verificar a minha conta"
+      "button": "Verificar a minha conta",
+      "changeSubject": "Verifique o novo endereço de e-mail da sua conta {{brand}}",
+      "changeIntro": "O endereço de e-mail da sua conta {{brand}} foi alterado para este endereço."
     },
     "reset": {
       "subject": "Reponha a sua palavra-passe do {{brand}}",
@@ -387,6 +393,14 @@
       "account": "Isto diz respeito à sua conta {{brand}}, nome de utilizador {{username}}. Enquanto isto continuar, os comandos da Alexa e do Google Home podem ir para qualquer uma das cópias ou perder-se.",
       "fix": "Pare ou desative a cópia que já não utiliza.",
       "after": "A cópia que mantiver volta a ligar-se sozinha. Não precisa de responder a este e-mail."
+    },
+    "changed": {
+      "subject": "O endereço de e-mail da sua conta {{brand}} foi alterado",
+      "heading": "O seu endereço de e-mail foi alterado",
+      "changed": "O endereço de e-mail da sua conta {{brand}}, nome de utilizador {{username}}, foi alterado a {{date}}.",
+      "ifYou": "Se fez esta alteração, pode ignorar este e-mail.",
+      "notYou": "Se não fez esta alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se não fez esta alteração, envie um e-mail para {{contact}}."
     }
   },
   "legal": {

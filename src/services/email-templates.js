@@ -19,10 +19,11 @@ function template(name) {
 
 /**
  * Render an email: kind is 'verifyEmail', 'resetPassword',
- * 'inactiveAccount' or 'duplicateInstall'; values are the template's
- * values (brand, fqdn, username, token or uuid; for inactiveAccount, date
- * and subject; for duplicateInstall, subject). Links
- * go to the pages in the email's language.
+ * 'inactiveAccount', 'duplicateInstall' or 'emailChanged'; values are the
+ * template's values (brand, fqdn, username, token or uuid; change for
+ * verifyEmail; for inactiveAccount, date and subject; for duplicateInstall,
+ * subject; for emailChanged, subject, date, masked and contact). Links go to
+ * the pages in the email's language.
  */
 function render(kind, values, text) {
   const words = text || i18n.translator(i18n.FALLBACK);

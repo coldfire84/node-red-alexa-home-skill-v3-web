@@ -195,7 +195,10 @@
     "detailsHeading": "Ihre Angaben",
     "passwordHeading": "Passwort",
     "tokensHeading": "Alexa und Google Home",
-    "deleteHeading": "Konto löschen"
+    "deleteHeading": "Konto löschen",
+    "emailNotVerified": "Diese Adresse ist nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir an diese Adresse gesendet haben.",
+    "sendNewLink": "Neuen Link senden",
+    "currentPasswordHelp": "Wird benötigt, um Ihre E-Mail-Adresse zu ändern."
   },
   "devices": {
     "warning": "Achtung!",
@@ -604,7 +607,8 @@
     "unsafeFields": "Feldnamen dürfen nicht mit $ beginnen und keinen Punkt enthalten.",
     "duplicateInRequest": "Jedes Gerät darf in einer Anfrage nur einmal vorkommen.",
     "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut.",
-    "sessionEnded": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und wiederholen Sie dann die Änderung."
+    "sessionEnded": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und wiederholen Sie dann die Änderung.",
+    "emailChangeNotSent": "Wir konnten keine E-Mail an Ihre bisherige Adresse senden. Ihre E-Mail-Adresse wurde daher nicht geändert. Versuchen Sie es erneut."
   },
   "email": {
     "verify": {
@@ -618,7 +622,10 @@
       "tooLate": "Falls der Link abgelaufen ist, fordern Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> einen neuen an.",
       "tooLateText": "Falls der Link abgelaufen ist, fordern Sie unter {{url}} einen neuen an.",
       "heading": "Bestätigen Sie Ihre E-Mail-Adresse",
-      "button": "Konto bestätigen"
+      "button": "Konto bestätigen",
+      "changeSubject": "Neue E-Mail-Adresse für Ihr {{brand}}-Konto bestätigen",
+      "changeIntro": "Die E-Mail-Adresse Ihres {{brand}}-Kontos wurde in diese Adresse geändert.",
+      "changeNeed": "Bestätigen Sie diese Adresse, um die Änderung abzuschließen."
     },
     "reset": {
       "subject": "{{brand}}-Passwort zurücksetzen",
@@ -654,6 +661,15 @@
       "account": "Es geht um Ihr {{brand}}-Konto, Benutzername {{username}}. Solange das andauert, können Befehle von Alexa und Google Home bei einer der beiden Kopien ankommen oder verloren gehen.",
       "fix": "Beenden oder deaktivieren Sie die Kopie, die Sie nicht mehr verwenden.",
       "after": "Die Kopie, die Sie behalten, verbindet sich von selbst wieder. Sie müssen auf diese E-Mail nicht antworten."
+    },
+    "changed": {
+      "subject": "Die E-Mail-Adresse Ihres {{brand}}-Kontos wurde geändert",
+      "heading": "Ihre E-Mail-Adresse wurde geändert",
+      "changed": "Die E-Mail-Adresse Ihres {{brand}}-Kontos mit dem Benutzernamen {{username}} wurde am {{date}} geändert.",
+      "newAddress": "Die neue Adresse ist {{masked}}.",
+      "ifYou": "Wenn Sie die Änderung vorgenommen haben, können Sie diese E-Mail ignorieren.",
+      "notYou": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an {{contact}}."
     }
   },
   "legal": {

@@ -195,7 +195,10 @@
     "detailsHeading": "Vos informations",
     "passwordHeading": "Mot de passe",
     "tokensHeading": "Alexa et Google Home",
-    "deleteHeading": "Supprimer votre compte"
+    "deleteHeading": "Supprimer votre compte",
+    "emailNotVerified": "Cette adresse n'est pas vérifiée. Ouvrez le lien de l'e-mail que nous y avons envoyé.",
+    "sendNewLink": "Envoyer un nouveau lien",
+    "currentPasswordHelp": "Nécessaire pour changer votre adresse e-mail."
   },
   "devices": {
     "warning": "Attention !",
@@ -609,7 +612,8 @@
     "unsafeFields": "Les noms de champs ne peuvent pas commencer par $ ni contenir de point.",
     "duplicateInRequest": "Chaque appareil ne peut apparaître qu'une seule fois par demande.",
     "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour.",
-    "sessionEnded": "Votre session a expiré. Reconnectez-vous, puis refaites la modification."
+    "sessionEnded": "Votre session a expiré. Reconnectez-vous, puis refaites la modification.",
+    "emailChangeNotSent": "Nous n'avons pas pu envoyer d'e-mail à votre adresse actuelle. Votre adresse e-mail n'a donc pas changé. Réessayez."
   },
   "email": {
     "verify": {
@@ -623,7 +627,10 @@
       "tooLate": "Si le lien a expiré, demandez-en un nouveau sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Si le lien a expiré, demandez-en un nouveau sur {{url}}",
       "heading": "Vérifiez votre adresse e-mail",
-      "button": "Vérifier votre compte"
+      "button": "Vérifier votre compte",
+      "changeSubject": "Vérifiez la nouvelle adresse e-mail de votre compte {{brand}}",
+      "changeIntro": "L'adresse e-mail de votre compte {{brand}} a été remplacée par cette adresse.",
+      "changeNeed": "Vérifiez cette adresse pour terminer le changement."
     },
     "reset": {
       "subject": "Réinitialisez votre mot de passe {{brand}}",
@@ -659,6 +666,15 @@
       "account": "Cela concerne votre compte {{brand}}, nom d'utilisateur {{username}}. Tant que cela dure, les commandes Alexa et Google Home peuvent arriver à l'une ou l'autre copie, ou se perdre.",
       "fix": "Arrêtez ou désactivez la copie que vous n'utilisez plus.",
       "after": "La copie que vous gardez se reconnecte d'elle-même. Vous n'avez pas besoin de répondre à cet e-mail."
+    },
+    "changed": {
+      "subject": "L'adresse e-mail de votre compte {{brand}} a été modifiée",
+      "heading": "Votre adresse e-mail a été modifiée",
+      "changed": "L'adresse e-mail de votre compte {{brand}}, nom d'utilisateur {{username}}, a été modifiée le {{date}}.",
+      "newAddress": "La nouvelle adresse est {{masked}}.",
+      "ifYou": "Si vous avez fait ce changement, vous pouvez ignorer cet e-mail.",
+      "notYou": "Si vous n'avez pas fait ce changement, écrivez-nous à <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Si vous n'avez pas fait ce changement, écrivez-nous à {{contact}}."
     }
   },
   "legal": {

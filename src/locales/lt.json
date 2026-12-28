@@ -195,7 +195,10 @@
     "detailsHeading": "Jūsų duomenys",
     "passwordHeading": "Slaptažodis",
     "tokensHeading": "Alexa ir Google Home",
-    "deleteHeading": "Ištrinti paskyrą"
+    "deleteHeading": "Ištrinti paskyrą",
+    "emailNotVerified": "Šis adresas nepatvirtintas. Atidarykite nuorodą laiške, kurį išsiuntėme šiuo adresu.",
+    "sendNewLink": "Siųsti naują nuorodą",
+    "currentPasswordHelp": "Reikalingas norint pakeisti el. pašto adresą."
   },
   "devices": {
     "warning": "Įspėjimas!",
@@ -614,7 +617,8 @@
     "unsafeFields": "Laukų pavadinimai negali prasidėti simboliu $ arba turėti taško.",
     "duplicateInRequest": "Kiekvienas įrenginys užklausoje gali būti tik vieną kartą.",
     "changedDuringUpdate": "Įrenginys pasikeitė jį atnaujinant, išsiųskite atnaujinimą dar kartą.",
-    "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą."
+    "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą.",
+    "emailChangeNotSent": "Nepavyko išsiųsti laiško jūsų dabartiniu adresu, todėl el. pašto adresas nepakeistas. Bandykite dar kartą."
   },
   "email": {
     "verify": {
@@ -628,7 +632,10 @@
       "tooLate": "Jei nuorodos galiojimas baigėsi, naujos paprašykite adresu <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Jei nuorodos galiojimas baigėsi, naujos paprašykite adresu {{url}}",
       "heading": "Patvirtinkite el. pašto adresą",
-      "button": "Patvirtinti paskyrą"
+      "button": "Patvirtinti paskyrą",
+      "changeSubject": "Patvirtinkite naują {{brand}} paskyros el. pašto adresą",
+      "changeIntro": "Jūsų {{brand}} paskyros el. pašto adresas pakeistas į šį adresą.",
+      "changeNeed": "Patvirtinkite šį adresą, kad užbaigtumėte pakeitimą."
     },
     "reset": {
       "subject": "Atkurkite {{brand}} slaptažodį",
@@ -664,6 +671,15 @@
       "account": "Tai susiję su jūsų {{brand}} paskyra, naudotojo vardas {{username}}. Kol taip yra, Alexa ir Google Home komandos gali pasiekti bet kurią kopiją arba būti prarastos.",
       "fix": "Sustabdykite arba išjunkite kopiją, kurios nebenaudojate.",
       "after": "Kopija, kurią paliksite, vėl prisijungs pati. Į šį laišką atsakyti nereikia."
+    },
+    "changed": {
+      "subject": "Jūsų {{brand}} paskyros el. pašto adresas pakeistas",
+      "heading": "Jūsų el. pašto adresas pakeistas",
+      "changed": "Jūsų {{brand}} paskyros (naudotojo vardas {{username}}) el. pašto adresas pakeistas {{date}}.",
+      "newAddress": "Naujas adresas yra {{masked}}.",
+      "ifYou": "Jei pakeitimą atlikote jūs, šio laiško galite nepaisyti.",
+      "notYou": "Jei pakeitimo neatlikote, parašykite mums adresu <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Jei pakeitimo neatlikote, parašykite mums adresu {{contact}}."
     }
   },
   "legal": {

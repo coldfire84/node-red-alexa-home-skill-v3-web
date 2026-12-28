@@ -195,7 +195,10 @@
     "detailsHeading": "Twoje dane",
     "passwordHeading": "Hasło",
     "tokensHeading": "Alexa i Google Home",
-    "deleteHeading": "Usuń konto"
+    "deleteHeading": "Usuń konto",
+    "emailNotVerified": "Ten adres nie jest zweryfikowany. Otwórz link z wiadomości, którą wysłaliśmy na ten adres.",
+    "sendNewLink": "Wyślij nowy link",
+    "currentPasswordHelp": "Potrzebne do zmiany adresu e-mail."
   },
   "devices": {
     "warning": "Uwaga!",
@@ -614,7 +617,8 @@
     "unsafeFields": "Nazwy pól nie mogą zaczynać się od $ ani zawierać kropki.",
     "duplicateInRequest": "Każde urządzenie może wystąpić w żądaniu tylko raz.",
     "changedDuringUpdate": "Urządzenie zmieniło się w trakcie aktualizacji – wyślij aktualizację ponownie.",
-    "sessionEnded": "Sesja wygasła. Zaloguj się ponownie i powtórz zmianę."
+    "sessionEnded": "Sesja wygasła. Zaloguj się ponownie i powtórz zmianę.",
+    "emailChangeNotSent": "Nie udało się wysłać wiadomości na Twój obecny adres, więc adres e-mail nie został zmieniony. Spróbuj ponownie."
   },
   "email": {
     "verify": {
@@ -628,7 +632,10 @@
       "tooLate": "Jeśli link wygasł, poproś o nowy na stronie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Jeśli link wygasł, poproś o nowy na stronie {{url}}",
       "heading": "Zweryfikuj adres e-mail",
-      "button": "Zweryfikuj konto"
+      "button": "Zweryfikuj konto",
+      "changeSubject": "Zweryfikuj nowy adres e-mail konta {{brand}}",
+      "changeIntro": "Adres e-mail konta {{brand}} został zmieniony na ten adres.",
+      "changeNeed": "Zweryfikuj ten adres, aby zakończyć zmianę."
     },
     "reset": {
       "subject": "Zresetuj hasło do {{brand}}",
@@ -664,6 +671,15 @@
       "account": "Dotyczy to Twojego konta {{brand}}, nazwa użytkownika {{username}}. Dopóki to trwa, polecenia z Alexy i Google Home mogą trafiać do dowolnej z kopii lub ginąć.",
       "fix": "Zatrzymaj lub wyłącz kopię, której już nie używasz.",
       "after": "Kopia, którą zostawisz, połączy się ponownie sama. Nie musisz odpowiadać na tę wiadomość."
+    },
+    "changed": {
+      "subject": "Adres e-mail konta {{brand}} został zmieniony",
+      "heading": "Adres e-mail został zmieniony",
+      "changed": "Adres e-mail konta {{brand}} o nazwie użytkownika {{username}} został zmieniony {{date}}.",
+      "newAddress": "Nowy adres to {{masked}}.",
+      "ifYou": "Jeśli ta zmiana pochodzi od Ciebie, możesz zignorować tę wiadomość.",
+      "notYou": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres {{contact}}."
     }
   },
   "legal": {

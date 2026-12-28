@@ -195,7 +195,10 @@
     "detailsHeading": "Your details",
     "passwordHeading": "Password",
     "tokensHeading": "Alexa and Google Home",
-    "deleteHeading": "Delete your account"
+    "deleteHeading": "Delete your account",
+    "emailNotVerified": "This address is not verified. Open the link in the email we sent to it.",
+    "sendNewLink": "Send a new link",
+    "currentPasswordHelp": "Needed to change your email address."
   },
   "devices": {
     "warning": "Warning!",
@@ -604,7 +607,8 @@
     "unsafeFields": "Field names cannot start with $ or contain a dot.",
     "duplicateInRequest": "Each device can appear only once in a request.",
     "changedDuringUpdate": "A device changed while it was being updated, send the update again.",
-    "sessionEnded": "Your session has ended. Sign in again, then repeat the change."
+    "sessionEnded": "Your session has ended. Sign in again, then repeat the change.",
+    "emailChangeNotSent": "We could not email your current address, so your email address has not changed. Try again."
   },
   "email": {
     "verify": {
@@ -618,7 +622,10 @@
       "tooLate": "If the link has expired, request a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "If the link has expired, request a new one at {{url}}",
       "heading": "Verify your email address",
-      "button": "Verify your account"
+      "button": "Verify your account",
+      "changeSubject": "Verify the new email address for your {{brand}} account",
+      "changeIntro": "The email address for your {{brand}} account was changed to this address.",
+      "changeNeed": "Verify this address to finish the change."
     },
     "reset": {
       "subject": "Reset your {{brand}} password",
@@ -654,6 +661,15 @@
       "account": "This is about your {{brand}} account, username {{username}}. While it goes on, Alexa and Google Home commands can reach either copy, or be lost.",
       "fix": "Stop or disable the copy you no longer use.",
       "after": "The copy you keep reconnects by itself. You do not need to reply to this email."
+    },
+    "changed": {
+      "subject": "The email address for your {{brand}} account was changed",
+      "heading": "Your email address was changed",
+      "changed": "The email address for your {{brand}} account, username {{username}}, was changed on {{date}}.",
+      "newAddress": "The new address is {{masked}}.",
+      "ifYou": "If you made this change, you can ignore this email.",
+      "notYou": "If you did not make this change, email us at <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "If you did not make this change, email us at {{contact}}."
     }
   },
   "legal": {

@@ -167,6 +167,24 @@ module.exports.restrictiveLimiter = rateLimit({
     tooManyRequests(req, res, next, options);
   },
 });
+// Email address changes, for each account (POST /account/:user_id): each
+// one sends two emails. By the account changed, as well as the address
+// limit (restrictiveLimiter).
+const EMAIL_CHANGE_LIMITS = { perAccount: 3, windowMs: 24 * HOUR_MS };
+module.exports.EMAIL_CHANGE_LIMITS = EMAIL_CHANGE_LIMITS;
+module.exports.emailChangeAccountLimiter = rateLimit({
+  windowMs: EMAIL_CHANGE_LIMITS.windowMs,
+  limit: EMAIL_CHANGE_LIMITS.perAccount,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => 'account:' + String(req.params.user_id),
+  handler: function (req, res, next, options) {
+    logger.log('warn', '[Rate Limiter] Email change limit reached', {
+      user: String(req.params.user_id),
+    });
+    tooManyRequests(req, res, next, options);
+  },
+});
 // GetState Limiter, after authentication: 250 an hour for each device of
 // an account. Keyed by the account and the device, so one account's
 // requests never use up another's.
