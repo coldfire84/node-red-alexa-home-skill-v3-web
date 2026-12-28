@@ -74,7 +74,10 @@ module.exports = async (t, { broker, SRC }) => {
 
   await t.test('the presence format is read strictly', async () => {
     const online = { status: 'online', schema: 1, version: '0.5.0' };
-    assert.deepEqual(format.readOnline(online), { type: 'node-red', version: '0.5.0', schema: 1, inventory: 'omitted', devices: [] });
+    assert.deepEqual(format.readOnline(online), { type: 'node-red', version: '0.5.0', schema: 1, inventory: 'omitted', devices: [], runId: null });
+    // The optional runId: a lower-case UUID, made per process start
+    const RUN = '5b1e9c2a-7d4f-4a8b-9c0d-1e2f3a4b5c6d';
+    assert.equal(format.readOnline(Object.assign({}, online, { runId: RUN })).runId, RUN);
     assert.deepEqual(format.readOnline(Object.assign({}, online, { type: 'node-red', devices: ['b', 'a'] })).devices, ['a', 'b']);
     assert.equal(format.readOnline(Object.assign({}, online, { devices: [] })).inventory, 'valid');
     const unreadable = [
@@ -97,6 +100,12 @@ module.exports = async (t, { broker, SRC }) => {
       Object.assign({}, online, { devices: [7] }),
       Object.assign({}, online, { devices: ['x'.repeat(257)] }),
       Object.assign({}, online, { devices: Array.from({ length: 1001 }, (_, i) => 'd' + i) }),
+      Object.assign({}, online, { runId: 'r_8Kq-2zX' }),
+      Object.assign({}, online, { runId: '5B1E9C2A-7D4F-4A8B-9C0D-1E2F3A4B5C6D' }),
+      Object.assign({}, online, { runId: '5b1e9c2a-7d4f-4a8b-9c0d-1e2f3a4b5c6d0' }),
+      Object.assign({}, online, { runId: '' }),
+      Object.assign({}, online, { runId: null }),
+      Object.assign({}, online, { runId: 12345678 }),
     ];
     for (const payload of unreadable) assert.equal(format.readOnline(payload), null, JSON.stringify(payload));
     assert.equal(format.isInstallId(INSTALL), true);

@@ -19,6 +19,12 @@
 //   devices    optional: the endpoint IDs the install has a deployed command
 //              node for, sorted and without repeats; left out when the list
 //              would not fit the limits below
+//   runId      optional: a random UUID in lower case (the install ID's
+//              format) made when the Node-RED process starts, not kept
+//              across restarts; a malformed one makes the message unreadable. Two runIds taking turns on one
+//              install mean two copies share its connection
+//              (duplicate-installs.js); it is kept in memory only, never
+//              stored or shown
 // Everything in a presence message is what the client says about itself:
 // none of it is trusted. The version is read from the message only, never
 // from a topic level or client ID, and is never stored or shown as sent:
@@ -30,7 +36,7 @@ const NODE_RED = 'node-red';
 const MAX_DEVICES = 1000;
 const DEVICE_ID_MAX_LENGTH = 256;
 const MAX_PAYLOAD_BYTES = 16 * 1024;
-const KEYS = ['status', 'schema', 'type', 'version', 'devices'];
+const KEYS = ['status', 'schema', 'type', 'version', 'devices', 'runId'];
 
 // The add-in release lines this app knows, oldest first. A release of a
 // line counts as "<line>.x"; a release after the newest line as "later",
@@ -94,10 +100,10 @@ function versionBucket(version) {
 
 /**
  * An "online" presence payload (a parsed JSON object) checked against the
- * format: { type, version, schema, inventory, devices }, inventory "valid"
- * (devices is the whole list) or "omitted" (no list sent); null when it
- * cannot be read: not online, another schema, unknown fields, a bad type,
- * version or device list.
+ * format: { type, version, schema, inventory, devices, runId }, inventory
+ * "valid" (devices is the whole list) or "omitted" (no list sent), runId
+ * null when not sent; null when it cannot be read: not online, another
+ * schema, unknown fields, a bad type, version, runId or device list.
  */
 function readOnline(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -110,12 +116,16 @@ function readOnline(payload) {
   if (typeof payload.version !== 'string' || !VERSION.test(payload.version)) {
     return null;
   }
+  if (payload.runId !== undefined && !isInstallId(payload.runId)) {
+    return null;
+  }
   const read = {
     type,
     version: payload.version,
     schema: SCHEMA,
     inventory: 'omitted',
     devices: [],
+    runId: payload.runId === undefined ? null : payload.runId,
   };
   if (payload.devices === undefined) return read;
   const devices = payload.devices;
