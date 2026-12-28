@@ -170,7 +170,30 @@ const STATES = [
   { name: 'admin-resend', url: '/admin/resend', as: 'admin' },
   { name: 'admin-tasks', url: '/admin/tasks', as: 'admin' },
   { name: 'admin-task', url: '/admin/tasks/inactive-accounts', as: 'admin' },
+  {
+    name: 'admin-task-count-statistics',
+    url: '/admin/tasks/count-statistics',
+    as: 'admin',
+  },
+  {
+    name: 'admin-task-count-unused-accounts',
+    url: '/admin/tasks/count-unused-accounts',
+    as: 'admin',
+  },
   { name: 'admin-unused-accounts', url: '/admin/unused-accounts', as: 'admin' },
+  // Count again: asks the local stack for a run, and the page says so
+  {
+    name: 'admin-stats-count-again',
+    url: '/admin/stats',
+    as: 'admin',
+    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
+  },
+  {
+    name: 'admin-unused-accounts-count-again',
+    url: '/admin/unused-accounts',
+    as: 'admin',
+    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
+  },
   { name: 'not-found', url: '/a11y-no-such-page' },
   // A page in English (UK) opened by a browser in another language: the
   // link to that language's page, in that language

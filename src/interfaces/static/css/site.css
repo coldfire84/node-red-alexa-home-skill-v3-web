@@ -1059,6 +1059,9 @@ p,li,figcaption{text-wrap:pretty}
 .figures dt{font-size:13px;font-weight:500;color:var(--ink-3)}
 .figures dd{margin:2px 0 0;font:600 22px/1.2 var(--f-text);color:var(--ink)}
 .main-content .stats-note,.main-content .stats-lede{font-size:13.5px;color:var(--ink-3);margin:10px 0 0;max-width:64ch}
+.count-again{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
+.main-content .count-again .stats-note,.main-content .count-again .stats-lede{margin:0}
+.count-again [data-count-message]{flex-basis:100%}
 .main-content .stats-lede{font-size:15px;color:var(--ink-2);margin-bottom:4px}
 .main-content .stats-empty{font-size:14px;color:var(--ink-3);margin-top:12px}
 .stats-how{margin-top:28px;font-size:14px}
@@ -1523,6 +1526,7 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .task-lines{display:grid;gap:10px;margin-top:20px}
 .task-progress{font-weight:400;color:var(--ink-2)}
 .task-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-bottom:1px solid var(--line-2)}
+.task-actions-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .task-action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;border-left:1px solid var(--line-2)}
 .task-action:first-child{border-left:0;padding-left:4px}
 .main-content .task-action .stats-note{margin:0}

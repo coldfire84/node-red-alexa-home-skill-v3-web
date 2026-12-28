@@ -20,6 +20,7 @@ const tasks = require('../services/scheduled-tasks');
 const notifications = require('../services/notifications');
 const report = require('../services/unused-accounts-report');
 const preview = require('../services/preview');
+const { countPage } = require('./count-page');
 const { dayText, timeText } = notifications;
 
 const PREVIEW_REFUSAL = 'Tasks run only on the live site.';
@@ -198,30 +199,20 @@ router.post(
   }
 );
 
-router.get('/unused-accounts', ...guard, async (req, res) => {
-  try {
-    const counted = await report.getAsync({ refresh: req.query.refresh === '1' });
-    if (counted.unavailable)
-      return res.status(503).render('pages/admin-count-unavailable', {
-        user: req.user,
-        heading: 'Unused accounts',
-        reload: '/admin/unused-accounts',
-        brand: process.env.BRAND,
-        title: 'Unused accounts | ' + process.env.BRAND,
-      });
-    res.render('pages/admin-unused-accounts', {
-      user: req.user,
-      report: counted,
-      view,
-      brand: process.env.BRAND,
-      title: 'Unused accounts | ' + process.env.BRAND,
-    });
-  } catch (e) {
-    logger.log('error', '[Admin Unused Accounts] Error rendering page', {
-      error: e && e.name,
-    });
-    res.status(500).send('Error rendering page!');
-  }
-});
+// The last count of the Count unused accounts task (routes/count-page.js)
+router.get(
+  '/unused-accounts',
+  ...guard,
+  countPage({
+    service: report,
+    task: 'count-unused-accounts',
+    page: '/admin/unused-accounts',
+    heading: 'Unused accounts',
+    template: 'pages/admin-unused-accounts',
+    key: 'report',
+    atOf: (r) => r.at,
+    locals: () => ({ view }),
+  })
+);
 
 module.exports = router;

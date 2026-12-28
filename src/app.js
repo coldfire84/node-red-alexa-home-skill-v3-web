@@ -170,15 +170,9 @@ const createServer = async () => {
     // Subscribe only now the ACLs are there
     mqtt.subscriptions.allow();
     await listen();
-    // The scheduled tasks' timer (first check two minutes from now), and
-    // the Statistics and Unused accounts counts every 10 minutes (the first
-    // a minute from now), so their pages open at once. The test runner
-    // checks them itself
-    if (process.env.NODE_ENV !== 'test') {
-      tasks.start();
-      require('./services/admin-stats').start();
-      require('./services/unused-accounts-report').start();
-    }
+    // The scheduled tasks' timer (first check two minutes from now). The
+    // test runner checks the tasks itself
+    if (process.env.NODE_ENV !== 'test') tasks.start();
   } catch (e) {
     logger.log(
       'error',
@@ -231,6 +225,9 @@ const listen = async () => {
 // Scheduled tasks and the admins' alerts (Admin, Scheduled tasks)
 ///////////////////////////////////////////////////////////////////////////
 tasks.register(require('./services/tasks/inactive-accounts').task);
+// The counts behind Statistics and Unused accounts (read-only)
+tasks.register(require('./services/tasks/counts').statistics);
+tasks.register(require('./services/tasks/counts').unusedAccounts);
 notifications.addChannel(notifications.emailChannel());
 
 ///////////////////////////////////////////////////////////////////////////
@@ -266,9 +263,11 @@ require('./loaders/shutdown').onSignals({
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),
     // A scheduled task's run is stopped, recorded as interrupted and left
-    // due for the next start
+    // due for the next start. A count stops at its next pause; one that
+    // cannot stop in time keeps the database connection open
     () => tasks.stopAsync(),
-    // A Statistics or Unused accounts count in progress finishes first
+    // Preview mode: a Statistics or Unused accounts count started by a
+    // page finishes first, and no other starts
     () => require('./services/admin-stats').stopAsync(),
     () => require('./services/unused-accounts-report').stopAsync(),
   ],

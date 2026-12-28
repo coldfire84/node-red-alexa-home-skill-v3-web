@@ -337,8 +337,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await fixtures.createDevice(member, { friendlyName: 'Statistics Lamp' });
 
   await t.test('superuser sees the page; it lists no account or device', async () => {
-    adminStats.clearCache();
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
+    // The page shows the stored count of the Count statistics task
+    await adminStats.countAndSaveAsync();
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
     for (const heading of ['Health', 'Trends', 'Breakdowns', 'Diagnostics']) {
@@ -355,9 +356,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(res.text.split('<li class="tile').length - 1, 5);
     assert.equal(res.text.split('<details class="stats-part"').length - 1, 5, 'diagnostics parts are closed');
     assert.doesNotMatch(res.text, /<details class="stats-part"[^>]* open/);
-    // No inline styles or scripts in the page body
+    // No inline styles or scripts in the page body (Count again has its
+    // own script file)
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
-    assert.doesNotMatch(body, /<style|style="|<script/);
+    assert.doesNotMatch(body, /<style|style="|<script(?! src="\/static\/js\/admin-count\.js"><\/script>)/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
     // "Without presence" sits under the count it is taken from (accounts that
     // answered or reported state), not under answered commands
@@ -382,9 +384,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
-    // Second load comes from the cache
-    assert.match((await admin.get('/admin/stats')).text, /data-cached="1"/);
-    assert.match((await admin.get('/admin/stats?refresh=1')).text, /data-cached="0"/);
+    // When it was counted, and Count again, which starts the task
+    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-statistics">Count statistics<\/a> task\./);
+    assert.match(res.text, /data-count-task="count-statistics" data-count-page="\/admin\/stats"/);
+    assert.match(res.text, /data-count-start>Count again<\/button>/);
+    assert.match(res.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {

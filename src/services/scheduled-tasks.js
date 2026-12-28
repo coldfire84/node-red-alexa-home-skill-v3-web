@@ -39,6 +39,10 @@
 // never hold the event loop, and be safe if a second run overlaps briefly.
 // A task can refuse real runs for now (applyBlocked: the reason, or null);
 // dry runs still work.
+// A read-only task (readOnly: true, such as the counts in tasks/counts.js)
+// writes no user data: it has no dry run, and Run now works while it is
+// switched off (the switch is for the daily run). onByDefault: true
+// creates its document switched on.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const logger = require('../loaders/logger');
@@ -284,14 +288,15 @@ function createRunner({
   async function ensureAsync(task) {
     if (preview.enabled()) return;
     const { ScheduledTask } = models();
+    const on = task.onByDefault === true;
     try {
       await ScheduledTask.updateOne(
         { _id: task.name },
         {
           $setOnInsert: {
-            enabled: false,
+            enabled: on,
             hourUtc: task.hourUtc,
-            nextRunAt: null,
+            nextRunAt: on ? next(task.hourUtc, clock()) : null,
             version: 0,
             request: null,
             lease: null,
@@ -529,7 +534,10 @@ function createRunner({
           {
             mode: 'apply',
             trigger: 'admin',
-            when: { enabled: true, 'request.mode': 'apply' },
+            // A read-only task's Run now works while it is off
+            when: task.readOnly
+              ? { 'request.mode': 'apply' }
+              : { enabled: true, 'request.mode': 'apply' },
           },
           { mode: 'dry', trigger: 'admin', when: { 'request.mode': 'dry' } },
           {
@@ -741,6 +749,7 @@ function createRunner({
     const prefix = '[Tasks] ' + task.name + ': ';
     const ctx = {
       apply,
+      runId: claim.runId,
       now: claim.startedAt,
       // The saved run hour, UTC (the task's own default until one is saved)
       hourUtc: Number.isInteger(claim.hourUtc) ? claim.hourUtc : task.hourUtc,
@@ -1046,6 +1055,8 @@ function createRunner({
     const task = taskOr404(name);
     if (mode !== 'apply' && mode !== 'dry')
       throw new TaskRequestError(400, 'The mode must be apply or dry.');
+    if (mode === 'dry' && task.readOnly)
+      throw new TaskRequestError(409, 'This task has no test run.');
     if (mode === 'apply' && task.needs.includes('mail') && !mailReady())
       throw new TaskRequestError(
         409,
@@ -1062,14 +1073,14 @@ function createRunner({
       request: null,
       $or: [{ lease: null }, { 'lease.expiresAt': { $lt: now } }],
     };
-    if (mode === 'apply') filter.enabled = true;
+    if (mode === 'apply' && !task.readOnly) filter.enabled = true;
     const result = await ScheduledTask.updateOne(filter, {
       $set: { request: { mode, by, at: now } },
     });
     if (result.matchedCount !== 1) {
       const doc = await ScheduledTask.findById(name).lean();
       if (doc.request) return { waiting: true };
-      if (mode === 'apply' && !doc.enabled)
+      if (mode === 'apply' && !doc.enabled && !task.readOnly)
         throw new TaskRequestError(409, 'Switch the task on first.');
       throw new TaskRequestError(
         409,
@@ -1081,16 +1092,41 @@ function createRunner({
     return { requested: true };
   }
 
+  /**
+   * A task's run state for the pages its result appears on: running (a
+   * live lease), waiting (a Run now not yet picked up), enabled, hourUtc.
+   * Null for a name no task has. Reads only.
+   */
+  async function runStateAsync(name) {
+    const task = registry.get(name);
+    if (!task) return null;
+    const { ScheduledTask } = models();
+    const doc = await ScheduledTask.findById(name, {
+      lease: 1,
+      request: 1,
+      enabled: 1,
+      hourUtc: 1,
+    }).lean();
+    return {
+      running: Boolean(doc && doc.lease && doc.lease.expiresAt > clock()),
+      waiting: Boolean(doc && doc.request),
+      enabled: doc ? doc.enabled === true : task.onByDefault === true,
+      hourUtc: doc && Number.isInteger(doc.hourUtc) ? doc.hourUtc : task.hourUtc,
+      title: task.title,
+    };
+  }
+
   /** What the Admin page shows: tasks, leases, recent runs and changes. Reads only. */
   async function statusAsync({ runs = 20, audits = 20 } = {}) {
     const { ScheduledTask, TaskRun, AdminAudit } = models();
     const now = clock();
     const out = [];
     for (const task of registry.values()) {
+      // Before its document exists: as ensureAsync creates it
       const doc = (await ScheduledTask.findById(task.name).lean()) || {
-        enabled: false,
+        enabled: task.onByDefault === true,
         hourUtc: task.hourUtc,
-        nextRunAt: null,
+        nextRunAt: task.onByDefault === true ? next(task.hourUtc, now) : null,
         version: 0,
         failures: { count: 0, retries: 0 },
       };
@@ -1118,6 +1154,10 @@ function createRunner({
         title: task.title,
         description: task.description,
         needsMail: task.needs.includes('mail'),
+        readOnly: task.readOnly === true,
+        onByDefault: task.onByDefault === true,
+        // The Admin page that shows what the task counts: { href, title }
+        page: task.page || null,
         enabled: doc.enabled === true,
         hourUtc: doc.hourUtc,
         nextRunAt: doc.enabled ? doc.nextRunAt : null,
@@ -1220,6 +1260,7 @@ function createRunner({
     setHourAsync,
     requestRunAsync,
     statusAsync,
+    runStateAsync,
     get running() {
       return current ? current.record._id : null;
     },

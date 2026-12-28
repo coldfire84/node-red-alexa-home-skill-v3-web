@@ -31,13 +31,15 @@
 // the app started, so a count of now, not a history.
 //
 // Worked out from one pass over the accounts and one grouping per token
-// collection: in the live app every 10 minutes in the background
-// (background-count.js), otherwise when the page is opened, and kept for
+// collection, with a pause every few rows (pacer.js). In the live app the
+// Count unused accounts task (services/tasks/counts.js) counts it and
+// keeps the last result in MongoDB (count-results.js), and the page shows
+// it. In preview mode it is counted when the page is opened, and kept for
 // 10 minutes.
 ///////////////////////////////////////////////////////////////////////////
-const { setImmediate: yieldAsync } = require('node:timers/promises');
 const lastSeen = require('./last-seen');
-const { createBackgroundCount } = require('./background-count');
+const { createCountStore, createOnRequestCount } = require('./count-results');
+const { createPacer, forEachAsync, STEPS, BATCH_SIZE } = require('./pacer');
 const { SETTINGS, addMonths } = require('./inactive-accounts');
 
 const CACHE_MS = 10 * 60 * 1000;
@@ -69,9 +71,7 @@ function createReport({
   clock = () => new Date(),
   cacheMs = CACHE_MS,
   trackingStart = SETTINGS.trackingStart,
-  intervalMs,
-  firstDelayMs,
-  waitMs,
+  store = createCountStore({ id: 'unused-accounts' }),
 } = {}) {
   /** The add-in counts: online now by version, and older add-ins without presence. */
   function addIns() {
@@ -93,28 +93,39 @@ function createReport({
     };
   }
 
-  async function computeAsync() {
+  /** Counts; stops at its next pause when signal is aborted. */
+  async function computeAsync({ signal } = {}) {
     const { Account, Devices, linkModels, AccessToken } = models();
     const now = clock();
+    const rows = createPacer({ signal, every: STEPS.rows });
+    // A grouping read in batches, each row given to fn, with pauses
+    const grouped = (Model, pipeline, fn) =>
+      forEachAsync(
+        Model.aggregate(pipeline).cursor({ batchSize: BATCH_SIZE }),
+        fn,
+        rows
+      );
     const linked = new Set();
     for (const Model of linkModels) {
-      const users = await Model.aggregate([
-        { $match: { user: { $ne: null } } },
-        { $group: { _id: '$user' } },
-      ]);
-      for (const u of users) linked.add(String(u._id));
+      await grouped(
+        Model,
+        [{ $match: { user: { $ne: null } } }, { $group: { _id: '$user' } }],
+        (u) => linked.add(String(u._id))
+      );
     }
     // When each account's link was last renewed (latest access token)
     const renewed = new Map();
-    for (const r of await AccessToken.aggregate([
-      { $match: { user: { $ne: null } } },
-      { $group: { _id: '$user', last: { $max: '$_id' } } },
-    ]))
-      renewed.set(String(r._id), r.last.getTimestamp());
-    const withDevices = new Set(
-      (await Devices.aggregate([{ $group: { _id: '$username' } }])).map(
-        (d) => d._id
-      )
+    await grouped(
+      AccessToken,
+      [
+        { $match: { user: { $ne: null } } },
+        { $group: { _id: '$user', last: { $max: '$_id' } } },
+      ],
+      (r) => renewed.set(String(r._id), r.last.getTimestamp())
+    );
+    const withDevices = new Set();
+    await grouped(Devices, [{ $group: { _id: '$username' } }], (d) =>
+      withDevices.add(d._id)
     );
     const periods = PERIODS.map((months) => {
       const since = addMonths(now, -months);
@@ -127,7 +138,7 @@ function createReport({
         ...row(),
       };
     });
-    const rows = { all: row(), neverSetUp: row(), noUse: row() };
+    const counts = { all: row(), neverSetUp: row(), noUse: row() };
     const add = (r, unverified) => {
       r.count += 1;
       if (unverified) r.unverified += 1;
@@ -138,23 +149,23 @@ function createReport({
     })
       .select('username isVerified activeServices lastSeen firstResponse')
       .lean()
-      .cursor();
-    let read = 0;
+      .cursor({ batchSize: BATCH_SIZE });
+    const pass = createPacer({ signal, every: STEPS.accounts });
     try {
       for await (const a of cursor) {
-        if (++read % 500 === 0) await yieldAsync();
+        if (pass.due()) await pass.pause();
         const id = String(a._id);
         const unverified = a.isVerified !== true;
-        add(rows.all, unverified);
+        add(counts.all, unverified);
         const setUp =
           withDevices.has(a.username) ||
           (Array.isArray(a.activeServices) && a.activeServices.length > 0) ||
           linked.has(id);
         const seen = lastSeen.latestOf(a.lastSeen);
         const token = renewed.get(id);
-        if (!setUp) add(rows.neverSetUp, unverified);
+        if (!setUp) add(counts.neverSetUp, unverified);
         if (!seen && !a.firstResponse && !(token && token >= trackingStart))
-          add(rows.noUse, unverified);
+          add(counts.noUse, unverified);
         if (!setUp) continue;
         for (const p of periods) {
           const used =
@@ -168,43 +179,60 @@ function createReport({
     return {
       at: now,
       trackingStart,
-      rows,
+      rows: counts,
       periods: periods.map(({ sinceDay, ...p }) => p),
     };
   }
 
-  const background = createBackgroundCount({
+  // Preview mode: counted when the page is opened
+  const onRequest = createOnRequestCount({
     name: 'Unused Accounts',
-    countAsync: computeAsync,
+    countAsync: () => computeAsync(),
     clock,
     cacheMs,
-    intervalMs,
-    firstDelayMs,
-    waitMs,
   });
 
+  const withAddIns = (value, cached) =>
+    Object.assign({ cached }, value, { addIns: addIns() });
+
   /**
-   * The report. Started: the last count at once; refresh counts again in
-   * the background. Otherwise counted again when older than cacheMs, or on
-   * refresh. counting: a count is still in progress.
+   * Counted when asked (preview mode), kept for cacheMs; refresh counts
+   * again. Once stopped with nothing counted: { unavailable: true }.
    */
   async function getAsync({ refresh = false } = {}) {
-    const { value, fresh, counting, unavailable } = await background.getAsync({
+    const { value, fresh, unavailable } = await onRequest.getAsync({
       refresh,
     });
-    // Shutting down before the first count: no figures
     if (unavailable) return { unavailable: true };
-    return Object.assign({ cached: !fresh, counting }, value, {
-      addIns: addIns(),
-    });
+    return withAddIns(value, !fresh);
+  }
+
+  /**
+   * The count of the Count unused accounts task: counts, and keeps the
+   * result when live() is still true. Resolves the run's summary.
+   */
+  async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
+    const started = Date.now();
+    const value = await computeAsync({ signal });
+    const countMs = Date.now() - started;
+    if (live()) await store.saveAsync({ at: value.at, value, runId });
+    return { accounts: value.rows.all.count, countMs };
+  }
+
+  /** The stored report with the add-in counts, or null when none is stored. */
+  async function storedAsync() {
+    const stored = await store.readAsync();
+    return stored ? withAddIns(stored.value, true) : null;
   }
 
   return {
+    store,
     getAsync,
+    countAndSaveAsync,
+    storedAsync,
     computeAsync,
-    clearCache: background.clear,
-    start: background.start,
-    stopAsync: background.stopAsync,
+    clearCache: onRequest.clear,
+    stopAsync: onRequest.stopAsync,
   };
 }
 

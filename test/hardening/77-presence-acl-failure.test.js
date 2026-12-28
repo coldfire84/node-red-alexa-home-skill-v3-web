@@ -84,6 +84,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(stored.power, 'ON');
     // The Admin statistics page says so
     const admin = await fixtures.login(app, await fixtures.createUser({ superuser: true }));
+    await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
     const page = await admin.get('/admin/stats');
     assert.equal(page.status, 200);
     assert.match(page.text, /Presence ACL<\/th><td class="num">Not written: presence is not counted/);

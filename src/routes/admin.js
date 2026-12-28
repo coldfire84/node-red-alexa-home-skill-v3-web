@@ -161,38 +161,22 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   }
 });
 ///////////////////////////////////////////////////////////////////////////
-// Statistics: counts only, counted every 10 minutes in the live app
-// (services/admin-stats.js)
+// Statistics: counts only, the last count of the Count statistics task in
+// the live app (services/admin-stats.js, routes/count-page.js)
 ///////////////////////////////////////////////////////////////////////////
-router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
+const statsPage = require('./count-page').countPage({
+  service: adminStats,
+  task: 'count-statistics',
+  page: '/admin/stats',
+  heading: 'Statistics',
+  template: 'pages/admin-stats',
+  key: 'stats',
+  atOf: (s) => s.computedAt,
+  locals: () => ({ charts, health: adminHealth }),
+});
+router.get('/stats', defaultLimiter, ensureAuthenticated, (req, res) => {
   if (req.user.superuser !== true) return res.redirect(403, '/');
-  try {
-    const stats = await adminStats.getAsync({
-      refresh: req.query.refresh === '1',
-    });
-    if (stats.unavailable)
-      return res.status(503).render('pages/admin-count-unavailable', {
-        user: req.user,
-        heading: 'Statistics',
-        reload: '/admin/stats',
-        brand: process.env.BRAND,
-        title: 'Statistics | ' + process.env.BRAND,
-      });
-    res.render('pages/admin-stats', {
-      user: req.user,
-      stats,
-      charts,
-      health: adminHealth,
-      brand: process.env.BRAND,
-      title: 'Statistics | ' + process.env.BRAND,
-    });
-  } catch (e) {
-    logger.log(
-      'error',
-      '[Admin Stats] Error rendering page, error: ' + e.stack
-    );
-    res.status(500).send('Error rendering page!');
-  }
+  return statsPage(req, res);
 });
 ///////////////////////////////////////////////////////////////////////////
 // Sync devices to Alexa and Google, a resend of every active account's

@@ -1,0 +1,515 @@
+'use strict';
+// The Statistics and Unused accounts counts as scheduled tasks
+// (services/tasks/counts.js): daily, read-only, the last result stored in
+// MongoDB (services/count-results.js) and shown by the pages, Count again
+// through the task's Run now, a clean stop at shutdown, and short pauses
+// of the event loop (services/pacer.js). Preview mode counts when a page
+// is opened (services/count-results.js createOnRequestCount). The device
+// counts read only the fields the rules need, with the same results as
+// reading whole devices.
+const assert = require('assert/strict');
+const path = require('path');
+const { performance } = require('perf_hooks');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+module.exports = async (t, { app, fixtures, SRC }) => {
+  const { createOnRequestCount, createCountStore } = require(path.join(SRC, 'services', 'count-results'));
+  const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+  const report = require(path.join(SRC, 'services', 'unused-accounts-report'));
+  const tasks = require(path.join(SRC, 'services', 'scheduled-tasks'));
+  const counts = require(path.join(SRC, 'services', 'tasks', 'counts'));
+  const pacer = require(path.join(SRC, 'services', 'pacer'));
+  const ScheduledTask = require(path.join(SRC, 'models', 'scheduled-task'));
+  const TaskRun = require(path.join(SRC, 'models', 'task-run'));
+  const AdminAudit = require(path.join(SRC, 'models', 'admin-audit'));
+  const CountResult = require(path.join(SRC, 'models', 'count-result'));
+  const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+  const { Account, SITE_ORIGIN } = fixtures;
+  const NAMES = ['count-statistics', 'count-unused-accounts'];
+  const clean = async () => {
+    await ScheduledTask.deleteMany({ _id: { $in: NAMES } });
+    await TaskRun.deleteMany({ task: { $in: NAMES } });
+    await AdminAudit.deleteMany({ subject: { $in: NAMES.map((n) => 'task:' + n) } });
+    await CountResult.deleteMany({});
+  };
+  await clean();
+
+  // A count that takes ms and records how many run at once
+  function counter({ ms = 0, fail = () => false } = {}) {
+    const c = { runs: 0, running: 0, most: 0 };
+    c.countAsync = async () => {
+      c.runs += 1;
+      c.running += 1;
+      c.most = Math.max(c.most, c.running);
+      try {
+        await sleep(ms);
+        if (fail(c.runs)) throw new Error('count ' + c.runs + ' failed');
+        return { n: c.runs };
+      } finally {
+        c.running -= 1;
+      }
+    };
+    return c;
+  }
+  const quietLog = () => {
+    const lines = [];
+    return { lines, log: () => ({ log: (level, message) => lines.push(level + ' ' + message) }) };
+  };
+  // An async cursor over rows, as Mongoose gives
+  const cursorOf = (rows, seen) => {
+    const it = (async function* () {
+      for (const row of rows) {
+        if (seen) seen.read += 1;
+        yield row;
+      }
+    })();
+    it.close = async () => {};
+    return it;
+  };
+
+  await t.test('preview mode: counted when asked, kept for cacheMs, one count at a time; refresh counts again', async () => {
+    let now = 0;
+    const c = counter({ ms: 10 });
+    const b = createOnRequestCount({ name: 'Test', countAsync: c.countAsync, clock: () => new Date(now), cacheMs: 1000 });
+    const [one, two] = await Promise.all([b.getAsync(), b.getAsync()]);
+    assert.equal(c.runs, 1, 'two requests share one count');
+    assert.equal(c.most, 1);
+    assert.deepEqual([one.fresh, two.fresh, one.value.n], [true, true, 1]);
+    now = 999;
+    assert.deepEqual(await b.getAsync(), { value: { n: 1 }, fresh: false });
+    now = 1000;
+    assert.equal((await b.getAsync()).value.n, 2);
+    assert.equal((await b.getAsync({ refresh: true })).value.n, 3);
+  });
+
+  await t.test('preview mode: a failed count is logged and the request sees it', async () => {
+    const { lines, log } = quietLog();
+    const d = createOnRequestCount({ name: 'Test', countAsync: async () => { throw new Error('down'); }, log });
+    await assert.rejects(d.getAsync(), /down/);
+    assert.deepEqual(lines, ['warn [Test] Count failed']);
+  });
+
+  await t.test('preview mode: stop waits for a count in progress, and no count starts after it', async () => {
+    const c = counter({ ms: 60 });
+    const b = createOnRequestCount({ name: 'Test', countAsync: c.countAsync, cacheMs: 0 });
+    const first = b.getAsync();
+    await sleep(10);
+    assert.equal(c.running, 1);
+    await b.stopAsync();
+    assert.equal(c.running, 0, 'finished before stop resolved');
+    assert.equal((await first).value.n, 1);
+    assert.deepEqual(await b.getAsync({ refresh: true }), { value: { n: 1 }, fresh: false });
+    b.clear();
+    assert.deepEqual(await b.getAsync({ refresh: true }), { value: null, fresh: false, unavailable: true });
+    assert.equal(c.runs, 1, 'one count, before stop');
+    // The services say unavailable without reading the database
+    const models = () => { throw new Error('read after stop'); };
+    for (const service of [adminStats.createAdminStats({ models }), report.createReport({ models })]) {
+      await service.stopAsync();
+      assert.deepEqual(await service.getAsync({ refresh: true }), { unavailable: true });
+    }
+  });
+
+  await t.test('a failed Statistics query waits for the device scan before the count ends', async () => {
+    let scanning = 0;
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const models = () => ({
+      Account: { aggregate: async () => { throw new Error('accounts down'); } },
+      Devices: {
+        find: () => ({ lean: () => ({ cursor: () => (async function* () {
+          scanning += 1;
+          try { await gate; } finally { scanning -= 1; }
+        })() }) }),
+      },
+      UsageDay: { find: () => ({ lean: async () => [] }) },
+    });
+    const stats = adminStats.createAdminStats({ models });
+    let ended = false;
+    const count = stats.countAndSaveAsync().then(() => 'counted', (e) => e.message).finally(() => { ended = true; });
+    await sleep(30);
+    assert.equal(scanning, 1, 'the device scan is still going');
+    assert.equal(ended, false, 'the count waits for it');
+    release();
+    assert.equal(await count, 'accounts down');
+    assert.equal(scanning, 0);
+  });
+
+  await t.test('the device counts are the same when only the fields the rules need are read', async () => {
+    const conn = mongoose.connection.useDb('stats_device_fields');
+    await conn.dropDatabase();
+    const Devices = conn.models.FieldsDevice || conn.model('FieldsDevice', new mongoose.Schema({}, { strict: false, collection: 'devices', autoIndex: false }));
+    const odd = [
+      { friendlyName: 'Heating', description: 'Hall', capabilities: ['ThermostatController', 'TemperatureSensor'], displayCategories: ['THERMOSTAT'], reportState: true, attributes: { temperatureScale: 'CELSIUS', thermostatModes: ['HEAT', 'OFF'], temperatureRange: { temperatureMin: 10, temperatureMax: 30 }, availableModes: [{ big: 'x'.repeat(500) }] } },
+      { friendlyName: 'Cooler', description: 'Bad modes', capabilities: ['ThermostatController'], displayCategories: ['THERMOSTAT'], attributes: { temperatureScale: 'KELVIN', thermostatModes: ['AUTO'], temperatureRange: { temperatureMin: '30', temperatureMax: '10' } } },
+      { friendlyName: 'Warm light', description: 'Lamp', capabilities: ['ColorTemperatureController', 'ColorTemperatureController'], displayCategories: ['LIGHT', 'NOT_A_TYPE'], attributes: { colorTemperatureRange: { temperatureMinK: 9000, temperatureMaxK: 1000 } } },
+      { friendlyName: 'Strange attrs', description: 'x', capabilities: ['TemperatureSensor'], displayCategories: ['TEMPERATURE_SENSOR'], attributes: 'not an object' },
+      { friendlyName: 'Null attrs', description: '', capabilities: [], displayCategories: [], attributes: null, reportState: 'yes' },
+      { friendlyName: 'Bad name!', description: 'd'.repeat(200), capabilities: ['Unknown'], displayCategories: ['OTHER'], cookie: { extraDetail1: 5 } },
+      { friendlyName: 'Cookie', description: 'ok', capabilities: ['PowerController'], displayCategories: ['SWITCH'], cookie: { extraDetail1: 'a', extraDetail2: 'b' }, state: { power: 'ON', big: 'y'.repeat(1000) } },
+      { description: 'No name', capabilities: ['PowerController'], displayCategories: ['SWITCH'] },
+      { friendlyName: 'Array attrs', description: 'x', capabilities: ['ThermostatController'], displayCategories: ['THERMOSTAT'], attributes: [{ temperatureScale: 'CELSIUS' }] },
+    ];
+    const docs = [];
+    let endpointId = 1;
+    odd.forEach((d, i) => docs.push(Object.assign({ username: 'odd' + (i % 3), endpointId: endpointId++ }, d)));
+    // One account over the Alexa device limit, and enough devices for pauses
+    for (let i = 0; i < 1300; i++) {
+      docs.push({ username: i < 320 ? 'big' : 'many' + (i % 40), endpointId: endpointId++, friendlyName: 'Lamp ' + i, description: 'Lamp', capabilities: ['PowerController'], displayCategories: ['LIGHT'], reportState: i % 2 === 0, attributes: {}, state: { power: 'OFF' } });
+    }
+    await Devices.collection.insertMany(docs);
+    // Before: every stored field but state, as the query read before
+    const whole = await Devices.find({}, { state: 0, _id: 0, __v: 0 }).lean();
+    const wholeModel = {
+      find: () => ({ lean: () => ({ cursor: () => (async function* () { yield* whole; })() }) }),
+    };
+    const before = await adminStats.deviceStatsAsync(wholeModel);
+    const after = await adminStats.deviceStatsAsync(Devices);
+    assert.deepEqual(after, before);
+    assert.equal(after.total, docs.length);
+    assert.ok(after.withProblems >= 6, 'the fixture has devices with problems');
+    assert.ok(after.leftOutOfDiscovery.overLimit > 0, 'and one account over the limit');
+    // The event loop runs while devices are counted
+    let turns = 0;
+    let going = true;
+    const spin = () => { if (going) { turns += 1; setImmediate(spin); } };
+    setImmediate(spin);
+    await adminStats.deviceStatsAsync(wholeModel);
+    going = false;
+    assert.ok(turns >= 2, turns + ' turns of the event loop');
+    await conn.dropDatabase();
+  });
+
+  // The longest stretch the event loop is held while fn runs: the longest
+  // gap between two turns of a setImmediate loop
+  async function longestHoldMs(fn) {
+    let last = performance.now();
+    let most = 0;
+    let going = true;
+    const spin = () => {
+      const now = performance.now();
+      most = Math.max(most, now - last);
+      last = now;
+      if (going) setImmediate(spin);
+    };
+    setImmediate(spin);
+    try {
+      await fn();
+    } finally {
+      going = false;
+    }
+    // The stretch up to the end of fn
+    return Math.max(most, performance.now() - last);
+  }
+  // Made-up data held in memory: the cursors give their rows without any
+  // wait for I/O, so only the pauses let the event loop turn
+  function memoryModels({ devices: deviceCount, accounts: accountCount }) {
+    const devices = [];
+    for (let i = 0; i < deviceCount; i++) {
+      devices.push({ username: 'mem' + (i % accountCount), endpointId: i, friendlyName: 'Lamp ' + i, description: 'Lamp', capabilities: i % 7 === 0 ? ['PowerController', 'BrightnessController'] : ['PowerController'], displayCategories: ['LIGHT'], reportState: i % 2 === 0, attributes: {} });
+    }
+    const accounts = [];
+    for (let i = 0; i < accountCount; i++) {
+      accounts.push({ _id: 'id' + i, username: 'mem' + i, isVerified: i % 5 !== 0, activeServices: i % 3 ? ['Amazon'] : [], lastSeen: i % 4 ? { alexa: new Date(Date.UTC(2026, 11, 1 + (i % 20))) } : {} });
+    }
+    const users = accounts.map((a) => ({ _id: a._id, last: { getTimestamp: () => new Date(Date.UTC(2026, 10, 1)) } }));
+    const grouping = (rows) => ({ aggregate: () => ({ cursor: () => cursorOf(rows) }) });
+    return {
+      stats: { Devices: { find: () => ({ lean: () => ({ cursor: () => cursorOf(devices) }) }) } },
+      report: () => ({
+        Account: { find: () => ({ select: () => ({ lean: () => ({ cursor: () => cursorOf(accounts) }) }) }) },
+        Devices: grouping(accounts.map((a) => ({ _id: a.username }))),
+        // As many as the app reads (models/oauth.js, models/alexa-auth.js)
+        linkModels: [grouping(users), grouping(users), grouping(users), grouping(users), grouping(users), grouping(users)],
+        AccessToken: grouping(users),
+      }),
+    };
+  }
+  const HOLD_LIMIT_MS = 25;
+
+  await t.test('no pass of the counts holds the event loop for long', async () => {
+    const mem = memoryModels({ devices: 50000, accounts: 15000 });
+    const unused = report.createReport({ models: mem.report, nodeRedClients: () => ({ summary: () => ({ versions: [] }) }) });
+    // Once first, so the code is compiled before it is timed
+    await adminStats.deviceStatsAsync(mem.stats.Devices);
+    await unused.computeAsync();
+    const paced = {
+      devices: await longestHoldMs(() => adminStats.deviceStatsAsync(mem.stats.Devices)),
+      unused: await longestHoldMs(() => unused.computeAsync()),
+    };
+    // The check works: with pauses too far apart, it sees the long stretch
+    const steps = Object.assign({}, pacer.STEPS);
+    for (const k of Object.keys(pacer.STEPS)) pacer.STEPS[k] = 1e9;
+    let unpaced;
+    try {
+      unpaced = {
+        devices: await longestHoldMs(() => adminStats.deviceStatsAsync(mem.stats.Devices)),
+        unused: await longestHoldMs(() => unused.computeAsync()),
+      };
+    } finally {
+      Object.assign(pacer.STEPS, steps);
+    }
+    console.log('# longest hold of the event loop, ms: with pauses ' + JSON.stringify(paced) + ', without ' + JSON.stringify(unpaced));
+    for (const [pass, ms] of Object.entries(paced)) assert.ok(ms < HOLD_LIMIT_MS, pass + ' held the event loop for ' + ms.toFixed(1) + ' ms');
+    for (const [pass, ms] of Object.entries(unpaced)) assert.ok(ms > HOLD_LIMIT_MS, pass + ' without pauses: ' + ms.toFixed(1) + ' ms');
+  });
+
+  await t.test('an aborted signal stops a count at its next pause', async () => {
+    const seen = { read: 0 };
+    const rows = [...Array(5000).keys()].map((i) => ({ username: 'a' + (i % 100), endpointId: i }));
+    const Devices = { find: () => ({ lean: () => ({ cursor: () => cursorOf(rows, seen) }) }) };
+    const controller = new AbortController();
+    const count = adminStats.deviceStatsAsync(Devices, { signal: controller.signal });
+    controller.abort('app stopped');
+    await assert.rejects(count, (e) => e instanceof pacer.CountStopped && e.reason === 'app stopped');
+    assert.ok(seen.read <= pacer.STEPS.devices, seen.read + ' devices read');
+  });
+
+  await t.test('a stored result is read back whole, and an older count never replaces a newer one', async () => {
+    const store = createCountStore({ id: 'test-count' });
+    try {
+      assert.equal(await store.readAsync(), null);
+      const at = new Date('2026-12-28T01:00:00Z');
+      assert.equal(await store.saveAsync({ at, value: { n: 1, when: at, nested: { list: [1, 2], none: undefined } }, runId: 'r1' }), true);
+      assert.deepEqual(await store.readAsync(), { at, value: { n: 1, when: at, nested: { list: [1, 2] } } });
+      const later = new Date(at.getTime() + 1000);
+      assert.equal(await store.saveAsync({ at: later, value: { n: 2 } }), true);
+      assert.equal(await store.saveAsync({ at, value: { n: 3 } }), false, 'older');
+      assert.equal(await store.saveAsync({ at: later, value: { n: 4 } }), false, 'same time');
+      assert.deepEqual((await store.readAsync()).value, { n: 2 });
+    } finally {
+      await store.clearAsync();
+    }
+    // The figures of both pages come back as they were counted
+    const fixed = new Date();
+    const plain = (v) => JSON.parse(JSON.stringify(v));
+    const stats = adminStats.createAdminStats({
+      models: () => ({ Account: fixtures.Account, Devices: fixtures.Devices, UsageDay: require(path.join(SRC, 'models', 'usage-day')) }),
+      now: () => fixed,
+      store: createCountStore({ id: 'test-statistics' }),
+    });
+    const unused = report.createReport({ clock: () => fixed, store: createCountStore({ id: 'test-unused-accounts' }) });
+    try {
+      await stats.countAndSaveAsync();
+      const storedStats = (await stats.store.readAsync()).value;
+      assert.ok(storedStats.computedAt instanceof Date);
+      assert.deepEqual(plain(storedStats), plain(Object.assign(await stats.computeAsync(), { computeMs: storedStats.computeMs })));
+      await unused.countAndSaveAsync();
+      const storedUnused = (await unused.store.readAsync()).value;
+      assert.ok(storedUnused.at instanceof Date);
+      assert.deepEqual(plain(storedUnused), plain(await unused.computeAsync()));
+    } finally {
+      await stats.store.clearAsync();
+      await unused.store.clearAsync();
+    }
+  });
+
+  await t.test('two daily read-only tasks, on from the start, at 01:00 and 02:00 UTC', async () => {
+    assert.deepEqual(
+      NAMES.map((name) => { const task = tasks.get(name); return [task.title, task.hourUtc, task.readOnly, task.onByDefault, task.needs.length]; }),
+      [['Count statistics', 1, true, true, 0], ['Count unused accounts', 2, true, true, 0]]
+    );
+    assert.equal(tasks.get('inactive-accounts').hourUtc, 3, 'after both counts');
+    for (const name of NAMES) await tasks.ensureAsync(tasks.get(name));
+    const docs = await ScheduledTask.find({ _id: { $in: NAMES } }).sort({ _id: 1 }).lean();
+    assert.deepEqual(docs.map((d) => [d._id, d.enabled, d.hourUtc, d.nextRunAt.getUTCHours(), d.nextRunAt > new Date()]), [
+      ['count-statistics', true, 1, 1, true],
+      ['count-unused-accounts', true, 2, 2, true],
+    ]);
+    const status = await tasks.statusAsync();
+    const shown = status.tasks.find((x) => x.name === 'count-statistics');
+    assert.deepEqual([shown.readOnly, shown.page], [true, { href: '/admin/stats', title: 'Statistics' }]);
+    await clean();
+  });
+
+  const admin = await fixtures.createUser();
+  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  const agent = await fixtures.login(app, admin);
+  const someone = await fixtures.login(app, await fixtures.createUser());
+  const post = (a, url, body) => a.post(url).set('Origin', SITE_ORIGIN).send(body);
+
+  await t.test('a task page says what it counts, with no test run and nothing about email', async () => {
+    for (const [name, page, title] of [['count-statistics', '/admin/stats', 'Statistics'], ['count-unused-accounts', '/admin/unused-accounts', 'Unused accounts']]) {
+      const res = await agent.get('/admin/tasks/' + name);
+      assert.equal(res.status, 200);
+      assert.ok(res.text.includes('The <a href="' + page + '">' + title + '</a> page shows the figures from the last run.'), name);
+      assert.ok(res.text.includes('A run only reads data.'), name);
+      assert.ok(res.text.includes('Run now works while the task is switched off.'), name);
+      assert.doesNotMatch(res.text, /data-value="dry"|Test run|Last test run|Emails sent today|Set up mail/, name);
+      assert.doesNotMatch(res.text, /task-action-danger/, name);
+      assert.match(res.text, /<span class="chip chip-ok">On<\/span>/, name);
+      assert.match(res.text, /The task is on from the start\. An admin can switch it off\./);
+    }
+    // A test run is refused
+    const dry = await post(agent, '/admin/tasks/count-statistics/run', { mode: 'dry' });
+    assert.deepEqual([dry.status, dry.body.error], [409, 'This task has no test run.']);
+    await clean();
+  });
+
+  await t.test('with no stored result the pages offer Count now and count nothing during the request', async () => {
+    await clean();
+    const realStats = adminStats.computeAsync;
+    const realReport = report.computeAsync;
+    let counted = 0;
+    adminStats.computeAsync = report.computeAsync = async () => { counted += 1; throw new Error('counted during the request'); };
+    try {
+      for (const [url, heading, name] of [['/admin/stats', 'Statistics', 'count-statistics'], ['/admin/unused-accounts', 'Unused accounts', 'count-unused-accounts']]) {
+        const page = await agent.get(url);
+        assert.equal(page.status, 200, url);
+        assert.match(page.text, new RegExp('<h1>' + heading + '</h1>'));
+        assert.match(page.text, /There are no figures\. Start a count to see them\./);
+        assert.match(page.text, /data-count-start>Count now<\/button>/);
+        assert.ok(page.text.includes('data-count-task="' + name + '" data-count-page="' + url + '"'), url);
+        assert.match(page.text, /task counts the figures every day at 0[12]:00 UTC\./);
+        assert.match(page.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
+      }
+    } finally {
+      adminStats.computeAsync = realStats;
+      report.computeAsync = realReport;
+    }
+    assert.equal(counted, 0);
+  });
+
+  await t.test('Count again starts the task with Run now; the run shows who started it, and the page the new figures', async () => {
+    await clean();
+    await adminStats.countAndSaveAsync();
+    const first = await CountResult.findById('statistics').lean();
+    // Same checks as every task action: superuser, JSON, from this site
+    assert.equal((await post(someone, '/admin/tasks/count-statistics/run', { mode: 'apply' })).status, 403);
+    assert.equal((await agent.post('/admin/tasks/count-statistics/run').send({ mode: 'apply' })).status, 403, 'no origin');
+    assert.equal((await agent.post('/admin/tasks/count-statistics/run').set('Origin', SITE_ORIGIN).type('form').send('mode=apply')).status, 415);
+    // Switched off: Run now still works for a read-only task
+    await tasks.ensureAsync(tasks.get('count-statistics'));
+    await ScheduledTask.updateOne({ _id: 'count-statistics' }, { $set: { enabled: false, nextRunAt: null } });
+    const asked = await post(agent, '/admin/tasks/count-statistics/run', { mode: 'apply' });
+    assert.equal(asked.status, 200, JSON.stringify(asked.body));
+    assert.equal(asked.body.requested, true);
+    // Waiting: the page says a count is in progress, and Count again waits
+    let page = await agent.get('/admin/stats');
+    assert.match(page.text, /A count is in progress\. The new figures show when it finishes\. <a href="\/admin\/stats">Reload the page<\/a> to see them\./);
+    assert.match(page.text, /data-count-start disabled>Count again<\/button>/);
+    await tasks.tick();
+    const run = await TaskRun.findOne({ task: 'count-statistics' }).lean();
+    assert.deepEqual([run.mode, run.trigger, run.by, run.status], ['apply', 'admin', admin.username, 'ok']);
+    assert.deepEqual(Object.keys(run.counts).sort(), ['accounts', 'countMs', 'devices']);
+    assert.ok(run.counts.accounts >= 1 && run.counts.devices >= 0 && run.counts.countMs >= 0);
+    assert.equal(await AdminAudit.countDocuments({ subject: 'task:count-statistics', action: 'run', by: admin.username }), 1);
+    const second = await CountResult.findById('statistics').lean();
+    assert.equal(second.runId, run._id);
+    assert.ok(second.at >= first.at);
+    page = await agent.get('/admin/stats');
+    assert.doesNotMatch(page.text, /data-counting/);
+    assert.ok(page.text.includes('<time datetime="' + second.at.toISOString() + '">'));
+    // The run history on the task page has the summary in words
+    const taskPage = await agent.get('/admin/tasks/count-statistics');
+    assert.match(taskPage.text, /Accounts counted: [\d,]+, Devices counted: [\d,]+/);
+    assert.ok(taskPage.text.includes('Admin (' + admin.username + ')'));
+    // Unused accounts the same way
+    await post(agent, '/admin/tasks/count-unused-accounts/run', { mode: 'apply' });
+    await tasks.tick();
+    const unusedRun = await TaskRun.findOne({ task: 'count-unused-accounts' }).lean();
+    assert.deepEqual([unusedRun.status, unusedRun.by, Object.keys(unusedRun.counts).sort()], ['ok', admin.username, ['accounts', 'countMs']]);
+    page = await agent.get('/admin/unused-accounts');
+    assert.match(page.text, /Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-unused-accounts">Count unused accounts<\/a> task\./);
+    await clean();
+  });
+
+  await t.test('Count again on the page: the script asks for Run now and says the figures show when the count finishes', async () => {
+    const vm = require('vm');
+    const fs = require('fs');
+    const js = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'js', 'admin-count.js'), 'utf8');
+    const node = (attrs = {}) => ({
+      attrs, children: [], textContent: '', className: '', disabled: false, listeners: {},
+      getAttribute(n) { return this.attrs[n]; },
+      setAttribute(n, v) { this.attrs[n] = v; },
+      addEventListener(type, fn) { this.listeners[type] = fn; },
+      appendChild(c) { this.children.push(c); this.textContent += c.textContent; return c; },
+      querySelector(sel) { return sel === '[data-count-start]' ? button : message; },
+    });
+    const button = node();
+    const message = node();
+    const box = node({ 'data-count-task': 'count-statistics', 'data-count-page': '/admin/stats' });
+    const sent = [];
+    let answer = { ok: true, status: 200, body: { ok: true, requested: true } };
+    const sandbox = {
+      document: {
+        querySelector: () => box,
+        createTextNode: (text) => ({ textContent: text }),
+        createElement: () => ({ textContent: '', href: '' }),
+      },
+      fetch: (url, options) => {
+        sent.push([url, options.method, options.headers['Content-Type'], options.body]);
+        return Promise.resolve({ ok: answer.ok, status: answer.status, redirected: false, json: () => Promise.resolve(answer.body) });
+      },
+    };
+    vm.runInNewContext(js, sandbox);
+    await button.listeners.click();
+    await sleep(5);
+    assert.deepEqual(sent, [['/admin/tasks/count-statistics/run', 'POST', 'application/json', '{"mode":"apply"}']]);
+    assert.equal(message.textContent, 'The count has started. The new figures show when it finishes. Reload the page to see them.');
+    assert.equal(message.children[1].href, '/admin/stats');
+    assert.equal(button.disabled, true);
+    answer = { ok: false, status: 409, body: { error: 'A run is in progress. Wait for it to finish.' } };
+    button.disabled = false;
+    await button.listeners.click();
+    await sleep(5);
+    assert.equal(message.textContent, 'A run is in progress. Wait for it to finish.');
+    assert.equal(message.attrs.role, 'alert');
+    assert.equal(button.disabled, false);
+  });
+
+  await t.test('at shutdown a count in progress stops at its next pause and is recorded; no count starts after', async () => {
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const seen = { read: 0 };
+    const rows = [];
+    for (let i = 0; i < 20 * pacer.STEPS.devices; i++) rows.push({ username: 'stop' + (i % 50), endpointId: i, capabilities: ['PowerController'], displayCategories: ['LIGHT'] });
+    let stored = 0;
+    const stats = adminStats.createAdminStats({
+      models: () => ({
+        Account: fixtures.Account,
+        Devices: { find: () => ({ lean: () => ({ cursor: () => (async function* () {
+          for (const row of rows) {
+            seen.read += 1;
+            // Slow devices: the run is still going when the app stops
+            if (seen.read === pacer.STEPS.devices) await gate;
+            yield row;
+          }
+        })() }) }) },
+        UsageDay: require(path.join(SRC, 'models', 'usage-day')),
+      }),
+      store: { saveAsync: async () => { stored += 1; return true; }, readAsync: async () => null },
+    });
+    const task = counts.countTask({ name: 'count-stop-test', title: 'Stop test', description: 'x', hourUtc: 1, page: { href: '/admin/stats', title: 'Statistics' }, facts: [], service: () => stats });
+    const runner = tasks.createRunner({ options: { firstCheckMs: 60000, heartbeatMs: 0, stopWaitMs: 3000 } });
+    runner.register(task);
+    try {
+      await runner.ensureAsync(task);
+      await runner.requestRunAsync('count-stop-test', { mode: 'apply', by: 'tester' });
+      const checked = runner.tick();
+      for (let i = 0; i < 100 && seen.read < pacer.STEPS.devices; i++) await sleep(5);
+      assert.ok(runner.running, 'a run is going');
+      const stopping = runner.stopAsync();
+      release();
+      assert.equal(await stopping, true, 'stopped and recorded in time');
+      await checked;
+      assert.ok(seen.read < rows.length, 'stopped part way: ' + seen.read);
+      assert.equal(stored, 0, 'nothing stored');
+      const run = await TaskRun.findOne({ task: 'count-stop-test' }).lean();
+      assert.deepEqual([run.status, run.reason], ['interrupted', 'app stopped']);
+      // After stop: a waiting Run now does not start
+      const read = seen.read;
+      await ScheduledTask.updateOne({ _id: 'count-stop-test' }, { $set: { request: { mode: 'apply', by: 'tester', at: new Date() } } });
+      await runner.tick();
+      await sleep(20);
+      assert.equal(seen.read, read, 'no count after stop');
+      assert.equal(await TaskRun.countDocuments({ task: 'count-stop-test' }), 1);
+    } finally {
+      release();
+      await ScheduledTask.deleteOne({ _id: 'count-stop-test' });
+      await TaskRun.deleteMany({ task: 'count-stop-test' });
+      await AdminAudit.deleteMany({ subject: 'task:count-stop-test' });
+    }
+  });
+};

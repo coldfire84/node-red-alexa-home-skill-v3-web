@@ -26,7 +26,7 @@
     return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (Math.round(s / 360) / 10) + ' h';
   };
   // Count names in words; a name not listed is split at its capitals
-  const COUNT_WORDS = { checked: 'Accounts checked', deletions: 'Accounts deleted', claimedElsewhere: 'Handled by another run', noAddress: 'No email address', becameActive: 'Used again before deletion', pendingConfirmations: 'Deletion emails waiting', confirmations: 'Deletion emails sent', refusedConfirmations: 'Deletion emails refused', failedConfirmations: 'Deletion emails failed', cleared: 'Warnings cleared', warnings: 'Warning emails sent', reminders: 'Reminder emails sent', failedWarnings: 'Warning emails failed', failedReminders: 'Reminder emails failed', refusedWarnings: 'Warning emails refused', refusedReminders: 'Reminder emails refused', undeliverableWarnings: 'Warning emails undeliverable', undeliverableReminders: 'Reminder emails undeliverable', deferredWarnings: 'Warning emails for a later run', deferredReminders: 'Reminder emails for a later run', deferredDeletions: 'Deletions for a later run', resumedDeletions: 'Deletions resumed', failedDeletions: 'Deletions failed' };
+  const COUNT_WORDS = { checked: 'Accounts checked', deletions: 'Accounts deleted', claimedElsewhere: 'Handled by another run', noAddress: 'No email address', becameActive: 'Used again before deletion', pendingConfirmations: 'Deletion emails waiting', confirmations: 'Deletion emails sent', refusedConfirmations: 'Deletion emails refused', failedConfirmations: 'Deletion emails failed', cleared: 'Warnings cleared', warnings: 'Warning emails sent', reminders: 'Reminder emails sent', failedWarnings: 'Warning emails failed', failedReminders: 'Reminder emails failed', refusedWarnings: 'Warning emails refused', refusedReminders: 'Reminder emails refused', undeliverableWarnings: 'Warning emails undeliverable', undeliverableReminders: 'Reminder emails undeliverable', deferredWarnings: 'Warning emails for a later run', deferredReminders: 'Reminder emails for a later run', deferredDeletions: 'Deletions for a later run', resumedDeletions: 'Deletions resumed', failedDeletions: 'Deletions failed', accounts: 'Accounts counted', devices: 'Devices counted', countMs: 'Count time (ms)' };
   const countList = (counts) => Object.entries(counts || {}).filter(([, v]) => v).map(([k, v]) => (COUNT_WORDS[k] || words(k)) + ': ' + fmt(v));
 -%>
 <main id="main">
@@ -55,6 +55,9 @@
         <span class="chip <%= state.chip %>"><%= state.text %></span>
       </div>
       <p class="stats-lede"><%= task.description %></p>
+      <% if (task.page) { %>
+      <p class="stats-lede">The <a href="<%= task.page.href %>"><%= task.page.title %></a> page shows the figures from the last run.</p>
+      <% } %>
       <p class="stats-meta">Times are UTC.</p>
     </header>
     <% if (status.preview) { %>
@@ -110,11 +113,13 @@
         <p class="tile-status"><%- icon('warning') %><span><%= fmt(task.failures.count) %> <%= task.failures.count === 1 ? 'failure' : 'failures' %> in a row</span></p>
         <% } %>
       </li>
+      <% if (!task.readOnly) { %>
       <li class="tile">
         <p class="tile-label">Last test run</p>
         <p class="tile-value"><%= lastDry ? STATUS[lastDry.status] || lastDry.status : DASH %></p>
         <% if (lastDry) { %><p class="tile-sub"><%= view.when(lastDry.finishedAt) %></p><% } %>
       </li>
+      <% } %>
       <% if (task.needsMail) { %>
       <li class="tile">
         <p class="tile-label">Emails sent today</p>
@@ -125,12 +130,14 @@
     </ul>
 
     <% if (!status.preview) { %>
-    <div class="task-actions">
+    <div class="task-actions<%= task.readOnly ? ' task-actions-2' : '' %>">
+      <% if (!task.readOnly) { %>
       <div class="task-action">
         <h2>Test run</h2>
         <p class="stats-note">Counts what a run would do now and forecasts the next 90 days. A test run only reads data.</p>
         <button type="button" class="btn btn-primary" data-action="run" data-value="dry" <%= busy ? 'disabled' : '' %>>Start test run</button>
       </div>
+      <% } %>
       <div class="task-action task-hour">
         <h2><label for="<%= id %>-hour">Run time</label></h2>
         <p class="stats-note">The task runs daily at this hour (UTC).</p>
@@ -141,6 +148,22 @@
           <button type="button" class="btn btn-outline-secondary" data-action="schedule">Save run time</button>
         </div>
       </div>
+      <% if (task.readOnly) { %>
+      <div class="task-action">
+        <h2>Run the task</h2>
+        <p class="stats-note"><%= task.confirm %> Run now works while the task is switched off.</p>
+        <div class="task-buttons">
+          <% if (task.enabled) { %>
+          <button type="button" class="btn btn-outline-secondary" data-action="enabled" data-value="false"
+            data-confirm="Switch off <%= task.title %>? It stops running every day until you switch it on again. Run now still works.">Switch off</button>
+          <% } else { %>
+          <button type="button" class="btn btn-outline-secondary" data-action="enabled" data-value="true"
+            data-confirm="Switch on <%= task.title %>? The first run is on <%= view.dayText(task.nextIfOn) %> at <%= view.timeText(task.nextIfOn) %>.">Switch on</button>
+          <% } %>
+          <button type="button" class="btn btn-primary" data-action="run" data-value="apply" <%= busy ? 'disabled' : '' %>>Run now</button>
+        </div>
+      </div>
+      <% } else { %>
       <div class="task-action task-action-danger">
         <h2><%- icon('warning') %><span>Run the task</span></h2>
         <p class="stats-note"><%= task.confirm || 'A run changes data.' %><%= realBlocked ? ' These actions are unavailable for the reason above.' : '' %></p>
@@ -157,6 +180,7 @@
         </div>
         <% if (!task.enabled && !realBlocked) { %><p class="stats-note">Switch the task on to use Run now.</p><% } %>
       </div>
+      <% } %>
     </div>
     <% } %>
 
@@ -236,7 +260,11 @@
       <summary>How the task works</summary>
       <ul>
         <% task.facts.forEach(function (f) { %><li><%= f %></li><% }) %>
+        <% if (task.onByDefault) { %>
+        <li>The task is on from the start. An admin can switch it off.</li>
+        <% } else { %>
         <li>A new task is off until an admin switches it on.</li>
+        <% } %>
         <li>Only one app process runs a task at a time.</li>
         <li>A failed run is retried after 1 hour, up to 2 times.</li>
         <li>Admins get an email when a run fails, at most one a day for each task.</li>

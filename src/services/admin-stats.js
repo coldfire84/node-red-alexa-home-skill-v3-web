@@ -5,11 +5,14 @@
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). In the live app they are counted every ten
-// minutes in the background (background-count.js); otherwise when the page
-// is opened, and kept for ten minutes.
-const { setImmediate: yieldAsync } = require('node:timers/promises');
-const { createBackgroundCount } = require('./background-count');
+// daily totals (usage.js). In the live app the Count statistics task
+// (services/tasks/counts.js) counts them and keeps the last result in
+// MongoDB (count-results.js), and the page shows it. In preview mode they
+// are counted when the page is opened, and kept for ten minutes.
+// Each long pass pauses every few items (pacer.js), so other requests are
+// answered meanwhile, and stops at its next pause when the app stops.
+const { createCountStore, createOnRequestCount } = require('./count-results');
+const { createPacer, STEPS, BATCH_SIZE } = require('./pacer');
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
@@ -61,8 +64,6 @@ const DEVICE_FIELDS = {
   'attributes.temperatureRange': 1,
   'attributes.colorTemperatureRange': 1,
 };
-// Devices read between pauses that let the app answer other requests
-const YIELD_EVERY = 500;
 const NONE = '(none)';
 const OTHER = '(other)';
 
@@ -293,7 +294,8 @@ const sortedEntries = (map) =>
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1));
 
-async function deviceStatsAsync(Devices) {
+async function deviceStatsAsync(Devices, { signal } = {}) {
+  const scan = createPacer({ signal, every: STEPS.devices });
   // account -> { devices, alexa: [{ endpointId, reasons, repaired }] }
   const perAccount = new Map();
   const categories = new Map();
@@ -304,10 +306,10 @@ async function deviceStatsAsync(Devices) {
   let withProblems = 0;
   const cursor = Devices.find({}, DEVICE_FIELDS)
     .lean()
-    .cursor({ batchSize: 2000 });
+    .cursor({ batchSize: BATCH_SIZE });
   for await (const device of cursor) {
     total += 1;
-    if (total % YIELD_EVERY === 0) await yieldAsync();
+    if (scan.due()) await scan.pause();
     let account = perAccount.get(device.username);
     if (!account) {
       account = { devices: 0, alexa: [] };
@@ -345,9 +347,6 @@ async function deviceStatsAsync(Devices) {
       repaired: fixes.repaired,
     });
   }
-  const sizes = [...perAccount.values()]
-    .map((a) => a.devices)
-    .sort((a, b) => a - b);
   const alexa = {
     sent: 0,
     withDefaults: 0,
@@ -358,7 +357,13 @@ async function deviceStatsAsync(Devices) {
     overLimit: 0,
     accountsOverLimit: 0,
   };
+  // One pass over the accounts, with pauses: their sizes, and what Alexa
+  // discovery would send for each
+  const sizes = [];
+  const pass = createPacer({ signal, every: STEPS.deviceAccounts });
   for (const account of perAccount.values()) {
+    if (pass.due()) await pass.pause();
+    sizes.push(account.devices);
     const { sent, invalid, overLimit } = alexaInventory.selectInventory(
       account.alexa
     );
@@ -375,9 +380,12 @@ async function deviceStatsAsync(Devices) {
     alexa.overLimit += overLimit.length;
     if (overLimit.length > 0) alexa.accountsOverLimit += 1;
   }
+  // Numbers only: a sort of one number per account is quick
+  sizes.sort((a, b) => a - b);
   const over = {};
-  for (const threshold of DEVICE_THRESHOLDS) {
-    over[threshold] = sizes.filter((n) => n > threshold).length;
+  for (const threshold of DEVICE_THRESHOLDS) over[threshold] = 0;
+  for (const n of sizes) {
+    for (const threshold of DEVICE_THRESHOLDS) if (n > threshold) over[threshold] += 1;
   }
   return {
     total,
@@ -673,7 +681,7 @@ async function usageStatsAsync(UsageDay, at) {
 /**
  * The statistics. models(): { Account, Devices, UsageDay };
  * nodeRedClients: node-red-clients.js (counted live, not kept); now(): the
- * clock, a Date. start() counts in the background (background-count.js).
+ * clock, a Date; store: where the last count is kept (count-results.js).
  */
 function createAdminStats({
   models,
@@ -682,16 +690,15 @@ function createAdminStats({
   duplicateInstalls,
   now,
   cacheMs,
-  intervalMs,
-  firstDelayMs,
-  waitMs,
+  store = createCountStore({ id: 'statistics' }),
 } = {}) {
   const settings = {
     now: now || (() => new Date()),
     cacheMs: cacheMs === undefined ? CACHE_MS : cacheMs,
   };
 
-  async function computeAsync() {
+  /** Counts everything; stops at its next pause when signal is aborted. */
+  async function computeAsync({ signal } = {}) {
     const { Account, Devices, UsageDay } = models();
     const at = settings.now();
     const started = Date.now();
@@ -699,7 +706,7 @@ function createAdminStats({
     // leaves the device scan running past the count (or past shutdown)
     const parts = await Promise.allSettled([
       accountStatsAsync(Account, at),
-      deviceStatsAsync(Devices),
+      deviceStatsAsync(Devices, { signal }),
       usageStatsAsync(UsageDay, at),
     ]);
     const failed = parts.find((p) => p.status === 'rejected');
@@ -714,28 +721,44 @@ function createAdminStats({
     };
   }
 
-  const background = createBackgroundCount({
+  // Preview mode: counted when the page is opened
+  const onRequest = createOnRequestCount({
     name: 'Admin Stats',
-    countAsync: computeAsync,
+    countAsync: () => computeAsync(),
     clock: () => settings.now(),
     cacheMs: () => settings.cacheMs,
-    intervalMs,
-    firstDelayMs,
-    waitMs,
   });
 
   /**
-   * The statistics. Started: the last count at once; refresh counts again
-   * in the background. Otherwise counted again when older than cacheMs, or
-   * on refresh. counting: a count is still in progress.
+   * Counted when asked (preview mode), kept for cacheMs; refresh counts
+   * again. Once stopped with nothing counted: { unavailable: true }.
    */
   async function getAsync({ refresh = false } = {}) {
-    const { value, fresh, counting, unavailable } = await background.getAsync({
+    const { value, fresh, unavailable } = await onRequest.getAsync({
       refresh,
     });
-    // Shutting down before the first count: no figures
     if (unavailable) return { unavailable: true };
-    return Object.assign(withLive(value, !fresh), { counting });
+    return withLive(value, !fresh);
+  }
+
+  /**
+   * The count of the Count statistics task: counts, and keeps the result
+   * when live() is still true. Resolves the run's summary, numbers only.
+   */
+  async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
+    const value = await computeAsync({ signal });
+    if (live()) await store.saveAsync({ at: value.computedAt, value, runId });
+    return {
+      accounts: value.accounts.total,
+      devices: value.devices.total,
+      countMs: value.computeMs,
+    };
+  }
+
+  /** The stored result with the live figures, or null when none is stored. */
+  async function storedAsync() {
+    const stored = await store.readAsync();
+    return stored ? withLive(stored.value, true) : null;
   }
 
   function withLive(value, fromCache) {
@@ -753,17 +776,15 @@ function createAdminStats({
     });
   }
 
-  function clearCache() {
-    background.clear();
-  }
-
   return {
     settings,
+    store,
     getAsync,
-    clearCache,
+    countAndSaveAsync,
+    storedAsync,
+    clearCache: onRequest.clear,
     computeAsync,
-    start: background.start,
-    stopAsync: background.stopAsync,
+    stopAsync: onRequest.stopAsync,
   };
 }
 

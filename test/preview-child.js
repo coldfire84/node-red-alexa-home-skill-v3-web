@@ -206,6 +206,19 @@ async function main() {
     out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);
     const post = (url, body) =>
       agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
+    // Statistics and Unused accounts count when opened, with nothing stored
+    const statsPage = await agent.get('/admin/stats').set('Accept', 'text/html');
+    const unusedPage = await agent.get('/admin/unused-accounts').set('Accept', 'text/html');
+    out.countPages = [statsPage, unusedPage].map((p) => ({
+      status: p.status,
+      counted: /Counted at <time/.test(p.text),
+      countAgainLink: /\?refresh=1">Count again<\/a>/.test(p.text),
+      countTaskButton: /data-count-task=/.test(p.text),
+    }));
+    out.countRun = {
+      stats: await post('/admin/tasks/count-statistics/run', { mode: 'apply' }),
+      unused: await post('/admin/tasks/count-unused-accounts/run', { mode: 'apply' }),
+    };
     out.taskChanges = {
       on: await post('/admin/tasks/inactive-accounts/enabled', { enabled: true, version: 0 }),
       off: await post('/admin/tasks/inactive-accounts/enabled', { enabled: false, version: 0 }),

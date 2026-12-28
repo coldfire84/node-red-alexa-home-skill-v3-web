@@ -17,8 +17,8 @@
   <header class="stats-head">
     <h1>Unused accounts</h1>
   </header>
-  <% if (report.counting) { %>
-  <p class="alert alert-info mt-4" role="status" data-counting>The app is counting again. <a href="/admin/unused-accounts">Reload the page</a> in a moment to see the new figures.</p>
+  <% if (count.busy) { %>
+  <%- include('../fragments/count-busy', { count }) %>
   <% } %>
 
   <section class="stats-section" aria-labelledby="summary-heading">
@@ -113,7 +113,12 @@
       <li>The Delete unused accounts task does not use these counts. It checks the last use of each account.</li>
     </ul>
   </details>
+  <% if (count.preview) { %>
   <p class="stats-note" data-cached="<%= report.cached ? '1' : '0' %>">Counted at <time datetime="<%= report.at.toISOString() %>"><%= view.when(report.at) %></time>. <a href="/admin/unused-accounts?refresh=1">Count again</a></p>
+  <% } else { %>
+  <%- include('../fragments/count-again', { count }) %>
+  <% } %>
 </div>
 </main>
+<% if (!count.preview) { %><script src="/static/js/admin-count.js"></script><% } %>
 <%- include('../fragments/footer'); -%>

@@ -116,7 +116,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = await fixtures.login(app, admin);
     const snapshot = async () => JSON.stringify(await Account.find({ _id: { $in: made.map((u) => u._id) } }).sort({ _id: 1 }).lean());
     const before = await snapshot();
-    const page = await agent.get('/admin/unused-accounts?refresh=1');
+    // The count of the Count unused accounts task, stored for the page
+    await reportModule.countAndSaveAsync();
+    const page = await agent.get('/admin/unused-accounts');
     assert.equal(page.status, 200);
     assert.match(page.text, /<h1>Unused accounts<\/h1>/);
     assert.match(page.text, /Never set up/);
@@ -127,7 +129,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const u of made)
       for (const value of [u.username, u.email, String(u._id)]) assert.ok(!page.text.includes(value), value);
     assert.equal(await snapshot(), before);
-    const again = await agent.get('/admin/unused-accounts');
-    assert.match(again.text, /data-cached="1"/);
+    assert.match(page.text, /Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-unused-accounts">Count unused accounts<\/a> task\./);
+    assert.match(page.text, /data-count-start>Count again<\/button>/);
   });
 };

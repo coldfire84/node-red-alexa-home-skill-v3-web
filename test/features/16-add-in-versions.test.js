@@ -176,6 +176,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
     const service = await Account.findOne({ username: process.env.MQTT_USER });
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
+    await adminStats.countAndSaveAsync();
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
     assert.match(res.text, /<caption>Accounts by add-in version, last 30 days<\/caption>/);
