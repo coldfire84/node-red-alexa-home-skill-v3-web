@@ -37,7 +37,7 @@ const ABOUT = {
   lastSeen:
     'The day (UTC, no time) the account was last used from each of: Alexa, Google, Node-RED and a sign-in to the website. Recorded since 24 December 2026; empty where not used since then. Used to find accounts no longer in use.',
   deletionWarning:
-    'Present only while a warning is outstanding that the account will be deleted because it has not been used for one year: when the warning and the reminder were sent, and the day of deletion.',
+    'Present only while a warning is outstanding that the account will be deleted because it has not been used for one year, or while such an email is being refused: when the warning and the reminder were sent, and the day of deletion. undeliverable: whether the warning or the reminder was recorded as sent after the mail server refused it for your address on three runs. refused: an email refused for your address on its way: which one, on how many runs, when it was first tried, the last use (or the warning) it was about, and a short fingerprint of the address it was refused for (not the address itself).',
   linkedServices:
     'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, and since when.',
   devices:
@@ -171,12 +171,27 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
     },
     devices: devices.map(exportDevice),
   };
-  const warning = account.inactivity;
-  if (warning && warning.warnedAt) {
+  const warning = account.inactivity || {};
+  const refused = warning.refused && warning.refused.kind ? warning.refused : null;
+  const undeliverable = warning.undeliverable || {};
+  if (warning.warnedAt || refused) {
     out.deletionWarning = {
       warnedAt: iso(warning.warnedAt),
       remindedAt: iso(warning.remindedAt),
       deleteOn: iso(warning.deleteOn),
+      undeliverable: {
+        warning: undeliverable.warning === true,
+        reminder: undeliverable.reminder === true,
+      },
+      refused: refused
+        ? {
+            email: refused.kind === 'warn' ? 'warning' : 'reminder',
+            runs: typeof refused.count === 'number' ? refused.count : null,
+            firstTriedAt: iso(refused.firstAt),
+            about: iso(refused.episode),
+            addressFingerprint: refused.address || null,
+          }
+        : null,
     };
   } else delete out.about.deletionWarning;
   return out;
