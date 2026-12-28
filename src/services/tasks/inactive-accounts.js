@@ -69,17 +69,17 @@ function facts({ limits }) {
   ];
   if (limits)
     lines.push(
-      'Emails sent ' +
+      'Emails go out from ' +
         pace.clockText(limits.windowStart) +
         ' to ' +
         pace.clockText(limits.windowEnd) +
-        ' UTC at ' +
+        ' UTC, ' +
         limits.perHour +
-        ' an hour (INACTIVE_SEND_WINDOW, INACTIVE_SEND_PER_HOUR), at most ' +
+        ' an hour: at most ' +
         limits.maxEmails +
-        ' a run; at most ' +
+        ' a run. At most ' +
         limits.maxDeletions +
-        ' deletions a run (INACTIVE_MAX_DELETIONS).'
+        ' deletions a run. The settings are in the operations guide.'
     );
   return lines;
 }

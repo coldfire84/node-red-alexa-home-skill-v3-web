@@ -90,8 +90,9 @@ defaults), which is well under the provider's daily limit. Reminders go
 first, then deletions, then new warnings (oldest last use first); the rest
 wait for the next run, and a late warning still gives 30 days' notice. A
 value that does not parse refuses the run ("bad limit"), shown on the
-Admin page. The run time should be inside the window; the page warns when
-it is not.
+Admin page, where the settings are named in words (the sending window,
+the emails an hour, the deletions a run). The run time should be inside
+the window; the page warns when it is not.
 
 What a failed send means (`src/services/mail-outcome.js`, from the SMTP
 codes only):
