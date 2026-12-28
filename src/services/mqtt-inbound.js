@@ -26,7 +26,8 @@ const logger = require('../loaders/logger');
 
 const KINDS = ['response', 'state', 'presence'];
 const MAX_BYTES = 64 * 1024;
-const MAX_PRESENCE_BYTES = 1024;
+// The presence format's limit (a device list of up to 1,000 IDs)
+const MAX_PRESENCE_BYTES = require('./presence-format').MAX_PAYLOAD_BYTES;
 const MAX_LEVEL_LENGTH = 256;
 const MAX_CLIENT_ID_LENGTH = 128;
 

@@ -218,7 +218,7 @@ const listen = async () => {
 ///////////////////////////////////////////////////////////////////////////
 // Not in preview mode: no broker connection, and the live app keeps the totals
 if (!preview.enabled()) {
-  nodeRedClients.attach(mqtt.mqttClient);
+  nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
   usage.start();
 }
 

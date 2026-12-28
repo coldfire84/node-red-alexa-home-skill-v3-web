@@ -232,24 +232,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       presenceAvailable: true,
       accountsOnline: 3,
       clientsOnline: 4,
+      // The version comes from the message only, never the client ID
       versions: [
         { version: '0.5.0', clients: 2 },
-        { version: '0.5.1', clients: 1 },
-        { version: 'unknown', clients: 1 },
+        { version: 'unknown', clients: 2 },
       ],
       activeAccounts24h: 2,
       answeredAccounts24h: 1,
+      answeredWithPresence24h: 1,
       withoutPresence24h: 1,
+      presenceSubscription: null,
     });
     // Retained messages come again after a reconnect
     nodeRed.reset();
     assert.equal(nodeRed.summary().clientsOnline, 0);
     // The default counter: presence is available when this build subscribes
-    // to it (the presence change), whichever order the changes merged in
-    assert.equal(
-      require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable,
-      Boolean(require(path.join(SRC, 'loaders', 'mqtt')).presence)
-    );
+    // to it (services/mqtt-topics.js)
+    assert.equal(require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable, true);
     // At most MAX_CLIENTS clients per account, the oldest dropped
     const { createNodeRedClients, MAX_CLIENTS } = require(path.join(SRC, 'services', 'node-red-clients'));
     const capped = createNodeRedClients({ presenceAvailable: () => true });
@@ -281,7 +280,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const send = (topic, payload) => counter.handle(topic, Buffer.from(payload), {});
     send('presence/m1/c1', 'not json');
     send('presence/m1/c2', '[1]');
-    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(2000) }));
+    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }));
     send('presence/m1/' + 'c'.repeat(200), JSON.stringify({ status: 'online', version: '0.5.0' }));
     send('presence/m1', JSON.stringify({ status: 'online' }));
     send('presence/m1/c4/x', JSON.stringify({ status: 'online' }));
@@ -297,16 +296,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       versions: [],
       activeAccounts24h: 0,
       answeredAccounts24h: 0,
+      answeredWithPresence24h: 0,
       withoutPresence24h: 0,
+      presenceSubscription: null,
     });
-    // A version read from the client ID is at most four digits a part
+    // The client ID's length is bounded; a version is never read from it
     send('presence/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));
     send('presence/m3/nrash-12345.0.0-x', JSON.stringify({ status: 'online' }));
     send('presence/m3/nrash-1234.0.0-x', JSON.stringify({ status: 'online' }));
-    assert.deepEqual(counter.summary().versions, [
-      { version: '1234.0.0', clients: 1 },
-      { version: 'unknown', clients: 1 },
-    ]);
+    assert.deepEqual(counter.summary().versions, [{ version: 'unknown', clients: 2 }]);
   });
 
   await t.test('results are cached for 10 minutes; refresh counts again', async () => {

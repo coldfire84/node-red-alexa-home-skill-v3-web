@@ -32,7 +32,7 @@ module.exports = async (t, { SRC }) => {
       devices: { total: devices, leftOutOfDiscovery: { total: leftOut } },
     };
   }
-  const online = { presenceAvailable: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50, answeredAccounts24h: 45 };
+  const online = { presenceAvailable: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50, answeredAccounts24h: 45, answeredWithPresence24h: 30 };
 
   await t.test('thresholds are named in one place and judged at their edges', () => {
     const T = health.THRESHOLDS;
@@ -142,13 +142,15 @@ module.exports = async (t, { SRC }) => {
     assert.match(tile.sub, /^Answered in time only/);
   });
 
-  await t.test('no client connected is critical only when Node-RED answered commands in the last 24 hours', () => {
+  await t.test('no client connected is critical only when Node-RED with presence answered commands in the last 24 hours', () => {
     const clientsTile = (nr) => health.tiles(statsWith({ current: figures(100, 99, 1, { ms: 300 }), previous: figures(0, 0, 0, null), nodeRed: Object.assign({ presenceAvailable: true, clientsOnline: 0, accountsOnline: 0 }, nr) }))[0];
     // State reports alone (activeAccounts24h) do not raise it
-    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0 }).status, 'ok');
-    const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3 });
+    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0, answeredWithPresence24h: 0 }).status, 'ok');
+    // Nor do add-ins before 0.5, which send no presence
+    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithPresence24h: 0 }).status, 'ok');
+    const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithPresence24h: 1 });
     assert.equal(critical.status, 'critical');
-    assert.equal(critical.statusText, 'None connected, though Node-RED answered commands in the last 24 hours');
+    assert.equal(critical.statusText, 'None connected, though Node-RED with presence answered commands in the last 24 hours');
     // The counter keeps answered commands apart from state reports
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
     const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => 0 });

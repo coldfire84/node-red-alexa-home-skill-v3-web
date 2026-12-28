@@ -2,7 +2,8 @@
 // MQTT topics and ACL patterns come from one module (src/services/
 // mqtt-topics.js): the pattern ACLs created at start-up, the topics document
 // saved for an account, the subscriptions and the topics the app publishes
-// to. The lists are the ones the broker has always had.
+// to. The lists are the ones the broker has always had, plus presence
+// (add-in 0.5 and later), which Node-RED publishes and the web app reads.
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -13,10 +14,14 @@ module.exports = async (t, { SRC, fixtures }) => {
   const Topics = fixtures.model('topics');
 
   await t.test('the lists are unchanged', async () => {
-    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#']);
+    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/#']);
     // Topics documents are matched by their whole list, in this order
-    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#']);
-    assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#']);
+    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'presence/ann/#']);
+    assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#', 'presence/+/+']);
+    assert.equal(topics.PRESENCE_SUBSCRIPTION, 'presence/+/+');
+    // Presence at QoS 1: the empty message saying an install went is not
+    // replayed later; the others as before
+    assert.deepEqual(topics.SUBSCRIPTIONS.map(topics.qosOf), [0, 0, 1]);
     assert.equal(topics.commandTopic('ann', 7), 'command/ann/7');
     assert.equal(topics.messageTopic('ann', '7'), 'message/ann/7');
   });
@@ -46,7 +51,7 @@ module.exports = async (t, { SRC, fixtures }) => {
     const mine = path.join(SRC, 'services', 'mqtt-topics.js');
     const found = files
       .filter((f) => f !== mine)
-      .filter((f) => /'(command|state|response|message)\/(%u\/#|' \+)/.test(fs.readFileSync(f, 'utf8')))
+      .filter((f) => /'(command|state|response|message|presence)\/(%u\/#|\+\/\+|' \+)/.test(fs.readFileSync(f, 'utf8')))
       .map((f) => path.relative(SRC, f));
     assert.deepEqual(found, []);
   });

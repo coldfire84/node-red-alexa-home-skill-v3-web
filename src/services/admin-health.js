@@ -85,12 +85,14 @@ function tiles(stats) {
   const out = [];
 
   // Node-RED clients: live, from this web process; no history is kept.
-  // None connected while some account's Node-RED answered a command in
-  // the last 24 hours (a response message seen by this web process; a
-  // state report alone does not count) means the web app has lost the
-  // broker or its presence subscription.
+  // None connected while some account whose Node-RED sends presence (add-in
+  // 0.5 and later, seen in the last 24 hours) answered a command in the
+  // last 24 hours (a response message seen by this web process; a state
+  // report alone does not count) means the web app has lost the broker or
+  // its presence subscription. Older add-ins send no presence, so they
+  // alone never make it fail.
   const counted = Boolean(nr && nr.presenceAvailable);
-  const clients = !counted ? 'none' : nr.clientsOnline === 0 && nr.answeredAccounts24h > 0 ? 'critical' : 'ok';
+  const clients = !counted ? 'none' : nr.clientsOnline === 0 && nr.answeredWithPresence24h > 0 ? 'critical' : 'ok';
   out.push({
     id: 'clients',
     label: 'Node-RED clients connected',
@@ -101,7 +103,7 @@ function tiles(stats) {
     trendNote: 'Counted live; no history is kept',
     status: clients,
     phrase: 'Node-RED clients connected',
-    statusText: clients === 'critical' ? 'None connected, though Node-RED answered commands in the last 24 hours' : STATUS_TEXT[clients],
+    statusText: clients === 'critical' ? 'None connected, though Node-RED with presence answered commands in the last 24 hours' : STATUS_TEXT[clients],
   });
 
   const share = level(enough ? now.acknowledgedShare : null, THRESHOLDS.acknowledgedShare, true);

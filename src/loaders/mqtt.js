@@ -66,13 +66,21 @@ mqttClient.on('message', function (topic, message, packet) {
 mqttClient.on('reconnect', function () {
   logger.log('warn', '[MQTT] MQTT reconnect event');
 });
+// Each subscription's grant, per connection (services/broker-subscriptions.js)
+const subscriptions = require('../services/broker-subscriptions').createSubscriptions(
+  mqttTopics.SUBSCRIPTIONS,
+  mqttTopics.qosOf
+);
 mqttClient.on('connect', function () {
   logger.log(
     'info',
     '[MQTT] MQTT connected, subscribing to ' +
       mqttTopics.SUBSCRIPTIONS.join(', ')
   );
-  for (const topic of mqttTopics.SUBSCRIPTIONS) mqttClient.subscribe(topic);
+  subscriptions.subscribe(mqttClient);
+});
+mqttClient.on('close', function () {
+  subscriptions.disconnected();
 });
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Message Handlers
@@ -275,4 +283,5 @@ module.exports = {
   ongoingCommands,
   alerts,
   stateMessages,
+  subscriptions,
 };
