@@ -119,6 +119,7 @@ async function accountStatsAsync(Account, at) {
         seen: seenProject,
         addInVersion: 1,
         lastPresenceAt: 1,
+        duplicateEmailAt: '$duplicateInstallNotice.at',
         usedSeen: { $max: USER_SOURCES.map(lastSeen) },
         automaticSeen: { $max: AUTOMATIC_SOURCES.map(lastSeen) },
       },
@@ -139,6 +140,13 @@ async function accountStatsAsync(Account, at) {
                 $and: [uses('Google'), { $not: [uses('Amazon')] }],
               }),
               both: countIf({ $and: [uses('Amazon'), uses('Google')] }),
+              // Emailed that two copies of one install replace each other
+              duplicateEmails: countIf({
+                $gte: [
+                  '$duplicateEmailAt',
+                  new Date(startOfToday - 29 * DAY_MS),
+                ],
+              }),
               ...activeCounts,
             },
           },
@@ -225,6 +233,8 @@ async function accountStatsAsync(Account, at) {
     verified: totals.verified,
     unverified: totals.total - totals.verified,
     disabled: totals.disabled,
+    // Last 30 days
+    duplicateEmails: totals.duplicateEmails || 0,
     linked: {
       alexaOnly: totals.alexa,
       googleOnly: totals.google,
@@ -645,6 +655,7 @@ function createAdminStats({
   models,
   nodeRedClients,
   addInVersions,
+  duplicateInstalls,
   now,
   cacheMs,
 } = {}) {
@@ -698,6 +709,8 @@ function createAdminStats({
       nodeRed: nodeRedClients ? nodeRedClients.summary() : null,
       // Whether add-in versions are recorded (RECORD_ADDIN_VERSIONS=1)
       addInRecording: addInVersions ? addInVersions.summary().enabled : null,
+      // Two copies of one install replacing each other: counts since start
+      duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
     });
   }
 
@@ -716,6 +729,7 @@ const defaultStats = createAdminStats({
   }),
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),
+  duplicateInstalls: require('./duplicate-installs'),
 });
 
 module.exports = Object.assign(defaultStats, {

@@ -646,6 +646,14 @@
       "deleted": "Din {{brand}}-konto med brugernavnet {{username}} havde ikke været brugt i to år, så vi har slettet den sammen med dens enheder og dens forbindelser til Alexa og Google Home.",
       "again": "Du kan til enhver tid oprette en ny konto på {{url}}.",
       "last": "Dette er den sidste e-mail, vi sender om denne konto."
+    },
+    "duplicate": {
+      "subject": "To kopier af din Node-RED er forbundet til {{brand}}",
+      "heading": "To kopier af din Node-RED bruger den samme forbindelse",
+      "problem": "To kopier af din Node-RED bruger den samme forbindelse og afløser hele tiden hinanden.",
+      "account": "Det gælder din {{brand}}-konto, brugernavn {{username}}. Så længe det står på, kan kommandoer fra Alexa og Google Home nå en af kopierne eller gå tabt.",
+      "fix": "Stop eller deaktiver den kopi, du ikke længere bruger.",
+      "after": "Den kopi, du beholder, forbinder igen af sig selv. Du behøver ikke at svare på denne e-mail."
     }
   },
   "legal": {

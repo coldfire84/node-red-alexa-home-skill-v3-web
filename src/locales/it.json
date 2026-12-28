@@ -651,6 +651,14 @@
       "deleted": "Il tuo account {{brand}}, nome utente {{username}}, non era stato utilizzato per due anni, quindi lo abbiamo eliminato insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home.",
       "again": "Puoi creare un nuovo account in qualsiasi momento su {{url}}.",
       "last": "Questa è l'ultima email che invieremo riguardo a questo account."
+    },
+    "duplicate": {
+      "subject": "Due copie del tuo Node-RED sono collegate a {{brand}}",
+      "heading": "Due copie del tuo Node-RED usano la stessa connessione",
+      "problem": "Due copie del tuo Node-RED usano la stessa connessione e continuano a sostituirsi a vicenda.",
+      "account": "Riguarda il tuo account {{brand}}, nome utente {{username}}. Finché continua, i comandi di Alexa e Google Home possono arrivare all'una o all'altra copia oppure andare persi.",
+      "fix": "Arresta o disattiva la copia che non usi più.",
+      "after": "La copia che tieni si ricollega da sola. Non devi rispondere a questa email."
     }
   },
   "legal": {

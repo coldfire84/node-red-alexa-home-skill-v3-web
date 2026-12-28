@@ -651,6 +651,14 @@
       "deleted": "Sua conta {{brand}}, nome de usuário {{username}}, não era usada havia dois anos, por isso a excluímos, junto com seus dispositivos e as vinculações com a Alexa e o Google Home.",
       "again": "Você pode criar uma nova conta quando quiser em {{url}}.",
       "last": "Este é o último e-mail que enviaremos sobre esta conta."
+    },
+    "duplicate": {
+      "subject": "Duas cópias do seu Node-RED estão conectadas ao {{brand}}",
+      "heading": "Duas cópias do seu Node-RED usam a mesma conexão",
+      "problem": "Duas cópias do seu Node-RED estão usando a mesma conexão e se substituem o tempo todo.",
+      "account": "Isso se refere à sua conta {{brand}}, nome de usuário {{username}}. Enquanto isso continuar, os comandos da Alexa e do Google Home podem ir para qualquer uma das cópias ou se perder.",
+      "fix": "Pare ou desative a cópia que você não usa mais.",
+      "after": "A cópia que você mantiver se reconecta sozinha. Você não precisa responder a este e-mail."
     }
   },
   "legal": {

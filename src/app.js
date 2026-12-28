@@ -17,6 +17,7 @@ var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
 const addInVersions = require('./services/add-in-versions');
+const duplicateInstalls = require('./services/duplicate-installs');
 // Daily jobs inside the app, with a lease so one process runs each
 const tasks = require('./services/scheduled-tasks');
 const notifications = require('./services/notifications');
@@ -234,6 +235,9 @@ if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
   // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
   addInVersions.attach(mqtt.mqttClient);
+  // Two copies of one install replacing each other (email off unless
+  // EMAIL_DUPLICATE_INSTALLS=1)
+  duplicateInstalls.attach(mqtt.mqttClient);
   usage.start();
 }
 

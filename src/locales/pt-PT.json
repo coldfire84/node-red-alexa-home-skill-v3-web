@@ -379,6 +379,14 @@
       "deletedHeading": "A sua conta foi eliminada",
       "deleted": "A sua conta {{brand}}, nome de utilizador {{username}}, não era utilizada há dois anos, por isso eliminámo-la, juntamente com os seus dispositivos e as ligações à Alexa e ao Google Home.",
       "again": "Pode criar uma nova conta em qualquer altura em {{url}}."
+    },
+    "duplicate": {
+      "subject": "Duas cópias do seu Node-RED estão ligadas ao {{brand}}",
+      "heading": "Duas cópias do seu Node-RED utilizam a mesma ligação",
+      "problem": "Duas cópias do seu Node-RED estão a utilizar a mesma ligação e substituem-se constantemente uma à outra.",
+      "account": "Isto diz respeito à sua conta {{brand}}, nome de utilizador {{username}}. Enquanto isto continuar, os comandos da Alexa e do Google Home podem ir para qualquer uma das cópias ou perder-se.",
+      "fix": "Pare ou desative a cópia que já não utiliza.",
+      "after": "A cópia que mantiver volta a ligar-se sozinha. Não precisa de responder a este e-mail."
     }
   },
   "legal": {

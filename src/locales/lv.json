@@ -651,6 +651,14 @@
       "deleted": "Jūsu {{brand}} konts ar lietotājvārdu {{username}} nebija izmantots divus gadus, tāpēc mēs to dzēsām kopā ar tā ierīcēm un savienojumiem ar Alexa un Google Home.",
       "again": "Jaunu kontu jebkurā laikā varat izveidot vietnē {{url}}.",
       "last": "Šis ir pēdējais e-pasts, ko sūtīsim par šo kontu."
+    },
+    "duplicate": {
+      "subject": "Divas jūsu Node-RED kopijas ir savienotas ar {{brand}}",
+      "heading": "Divas jūsu Node-RED kopijas izmanto vienu savienojumu",
+      "problem": "Divas jūsu Node-RED kopijas izmanto vienu un to pašu savienojumu un nepārtraukti aizstāj viena otru.",
+      "account": "Tas attiecas uz jūsu {{brand}} kontu, lietotājvārds {{username}}. Kamēr tas turpinās, Alexa un Google Home komandas var nonākt jebkurā no kopijām vai tikt pazaudētas.",
+      "fix": "Apturiet vai atspējojiet kopiju, kuru vairs neizmantojat.",
+      "after": "Kopija, kuru paturēsiet, atkal pieslēgsies pati. Uz šo e-pastu nav jāatbild."
     }
   },
   "legal": {

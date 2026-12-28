@@ -14,11 +14,31 @@ two things:
   limited per account (at most one an hour for the same group) in memory.
   **Off unless `RECORD_ADDIN_VERSIONS=1`.**
 
-## The setting
+## The settings
 
 | Variable | Values | Default |
 |---|---|---|
 | `RECORD_ADDIN_VERSIONS` | `1` to record the version group per account; anything else, or unset, records nothing | unset (off) |
+| `EMAIL_DUPLICATE_INSTALLS` | `1` to email an account's owner when two copies of one of its Node-RED installs keep replacing each other; anything else, or unset, only counts it | unset (off) |
+
+## Two copies of one install
+
+Two copies of one install (a restored backup, a copied folder) share its
+MQTT client ID, so the broker keeps dropping one for the other. The broker
+does not publish the dropped copy's Last Will, so presence alone stays
+"online". Each presence message carries a `runId`, new each time Node-RED
+starts. Two runIds taking turns on one install within 30 minutes open an
+incident (in memory); 15 minutes without a change close it.
+
+With `EMAIL_DUPLICATE_INSTALLS=1`, the owner gets one email per incident
+("Two copies of your Node-RED are using the same connection and keep
+replacing each other. Stop or disable the copy you no longer use."), at
+most one a day per account and 50 a day across the site. The account keeps
+when it was sent and a hash of the incident (`duplicateInstallNotice`), so
+a restart or a second web process does not send it again. Statistics, under
+Diagnostics, shows the counts. Before turning it on, check that the privacy
+notice covers service emails of this kind (it names verification and
+password reset emails).
 
 Turn it on only once the privacy notice describes it. Turning it off stops new
 writes; fields already written stay until the account is deleted.

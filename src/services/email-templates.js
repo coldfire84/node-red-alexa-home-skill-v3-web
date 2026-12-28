@@ -18,9 +18,10 @@ function template(name) {
 }
 
 /**
- * Render an email: kind is 'verifyEmail', 'resetPassword' or
- * 'inactiveAccount'; values are the template's values (brand, fqdn,
- * username, token or uuid; for inactiveAccount, date and subject). Links
+ * Render an email: kind is 'verifyEmail', 'resetPassword',
+ * 'inactiveAccount' or 'duplicateInstall'; values are the template's
+ * values (brand, fqdn, username, token or uuid; for inactiveAccount, date
+ * and subject; for duplicateInstall, subject). Links
  * go to the pages in the email's language.
  */
 function render(kind, values, text) {

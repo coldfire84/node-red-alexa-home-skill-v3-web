@@ -656,6 +656,14 @@
       "deleted": "Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, nebuvo naudojama dvejus metus, todėl ją ištrynėme kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home.",
       "again": "Naują paskyrą bet kada galite susikurti adresu {{url}}.",
       "last": "Tai paskutinis laiškas, kurį siunčiame dėl šios paskyros."
+    },
+    "duplicate": {
+      "subject": "Dvi jūsų Node-RED kopijos prijungtos prie {{brand}}",
+      "heading": "Dvi jūsų Node-RED kopijos naudoja tą patį ryšį",
+      "problem": "Dvi jūsų Node-RED kopijos naudoja tą patį ryšį ir nuolat pakeičia viena kitą.",
+      "account": "Tai susiję su jūsų {{brand}} paskyra, naudotojo vardas {{username}}. Kol taip yra, Alexa ir Google Home komandos gali pasiekti bet kurią kopiją arba būti prarastos.",
+      "fix": "Sustabdykite arba išjunkite kopiją, kurios nebenaudojate.",
+      "after": "Kopija, kurią paliksite, vėl prisijungs pati. Į šį laišką atsakyti nereikia."
     }
   },
   "legal": {

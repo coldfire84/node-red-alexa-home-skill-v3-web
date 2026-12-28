@@ -646,6 +646,14 @@
       "deleted": "{{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ollut käytetty kahteen vuoteen, joten poistimme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen.",
       "again": "Voit luoda uuden tilin milloin tahansa osoitteessa {{url}}.",
       "last": "Tämä on viimeinen tätä tiliä koskeva viesti, jonka lähetämme."
+    },
+    "duplicate": {
+      "subject": "Kaksi Node-RED-kopiotasi on yhteydessä palveluun {{brand}}",
+      "heading": "Kaksi Node-RED-kopiotasi käyttää samaa yhteyttä",
+      "problem": "Kaksi Node-RED-kopiotasi käyttää samaa yhteyttä ja korvaa jatkuvasti toisensa.",
+      "account": "Tämä koskee {{brand}}-tiliäsi, käyttäjätunnus {{username}}. Niin kauan kuin tilanne jatkuu, Alexan ja Google Homen komennot voivat mennä kumpaan tahansa kopioon tai kadota.",
+      "fix": "Pysäytä tai poista käytöstä kopio, jota et enää käytä.",
+      "after": "Kopio, jonka pidät, yhdistää uudelleen itsestään. Tähän sähköpostiin ei tarvitse vastata."
     }
   },
   "legal": {
