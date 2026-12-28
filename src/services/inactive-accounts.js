@@ -973,7 +973,10 @@ async function runAsync({
   // The confirmation of a deletion that is done, from the queue: sent
   // with a slot and a live lease (now, or on a later run), and removed
   // once sent or refused for good. One run at a time sends it (sending).
+  // Sent only once the account is gone: a notice queued for a deletion
+  // that then failed waits until a later run finishes that deletion.
   async function confirmAsync(notice) {
+    if (await Account.exists({ _id: notice._id })) return;
     const claim = clock();
     const claimed = await DeletionNotice.updateOne(
       {

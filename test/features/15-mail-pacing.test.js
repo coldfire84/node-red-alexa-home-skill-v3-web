@@ -471,6 +471,32 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(await DeletionNotice.countDocuments({ _id: id }), 0);
   });
 
+  await t.test('a deletion that fails after its confirmation is queued: nothing is sent until the account is gone', async () => {
+    const accountDeletion = require(path.join(SRC, 'services', 'account-deletion'));
+    const [id] = await unused(1, { deleting: { at: at('2028-05-31T00:00:00Z'), reason: 'inactive' } });
+    const finishAsync = accountDeletion.finishAsync;
+    accountDeletion.finishAsync = async () => {
+      throw new Error('database unavailable');
+    };
+    const m = mailer();
+    try {
+      const c = await runOn([id], '2028-06-01T03:00:00Z', m);
+      assert.equal(c.failedDeletions, 1);
+      assert.equal(c.confirmations, 0);
+    } finally {
+      accountDeletion.finishAsync = finishAsync;
+    }
+    assert.equal(m.sent.length, 0, 'no confirmation for an account that still exists');
+    assert.equal(await Account.countDocuments({ _id: id }), 1);
+    assert.ok(await DeletionNotice.findById(id).lean(), 'the queue keeps it');
+    const later = mailer();
+    const d = await runOn([id], '2028-06-02T03:00:00Z', later);
+    assert.equal(d.resumedDeletions, 1);
+    assert.equal(d.confirmations, 1);
+    assert.equal(later.sent.length, 1);
+    assert.equal(await DeletionNotice.countDocuments({ _id: id }), 0);
+  });
+
   await t.test('the forecast rounds to the 03:00 UTC run as the job does: a day due at 03:00 is that day', async () => {
     const [id] = await unused(1, {
       inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-04T03:00:00Z'), deleteOn: at('2028-06-11T03:00:00Z') },
