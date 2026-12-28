@@ -87,9 +87,15 @@ function createReads({ signal } = {}) {
     done.then(() => pending.delete(done));
     return run;
   }
+  // work: a promise, or a function that starts the read (so nothing starts
+  // once the count is stopped)
   function read(work) {
+    if (signal && signal.aborted && typeof work !== 'function') {
+      // Started already: keep it tracked and its failure handled
+      track(work).catch(noop);
+    }
     stopIfAborted(signal);
-    const run = track(work);
+    const run = track(typeof work === 'function' ? work() : work);
     if (!signal) return run;
     return new Promise((resolve, reject) => {
       const stop = () => reject(new CountStopped(signal.reason));
@@ -111,7 +117,7 @@ function createReads({ signal } = {}) {
     const it = cursor[Symbol.asyncIterator]();
     try {
       for (;;) {
-        const { value, done } = await read(it.next());
+        const { value, done } = await read(() => it.next());
         if (done) return;
         yield value;
       }

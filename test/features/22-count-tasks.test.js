@@ -729,4 +729,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       await conn.dropDatabase();
     }
   });
+  await t.test('a read after a stop never starts, and a started read is handled', async () => {
+    const ac = new AbortController();
+    const reads = pacer.createReads({ signal: ac.signal });
+    ac.abort();
+    let started = false;
+    await assert.rejects(async () => reads.read(() => { started = true; return Promise.resolve(1); }), pacer.CountStopped);
+    assert.equal(started, false, 'a function read does not start after the stop');
+    let unhandled = null;
+    const onUnhandled = (e) => { unhandled = e; };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const late = Promise.reject(new Error('late'));
+      await assert.rejects(async () => reads.read(late), pacer.CountStopped);
+      let calls = 0;
+      const cursor = { [Symbol.asyncIterator]: () => ({ next: () => { calls += 1; return Promise.reject(new Error('closed')); } }), close: () => {} };
+      await assert.rejects(async () => { for await (const x of reads.each(cursor)) void x; }, pacer.CountStopped);
+      assert.equal(calls, 0, 'a cursor is not read after the stop');
+      await sleep(20);
+      assert.equal(unhandled, null, 'no unhandled rejection');
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+  });
 };
