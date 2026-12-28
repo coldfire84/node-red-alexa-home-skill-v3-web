@@ -1,10 +1,11 @@
 /* A scheduled task's page (/admin/tasks/<name>): switch the task on or
    off, set its run time, Run now and Start test run. The page is drawn by the server; after an
    action, or when a poll sees that a run started or finished, it is
-   loaded again. While a run is going its progress is updated in place. */
+   loaded again. While a run is going its progress is updated in place.
+   The list (/admin/tasks) has no actions and is loaded again the same way. */
 (function () {
   'use strict';
-  var root = document.getElementById('admin-tasks');
+  var root = document.querySelector('[data-status-url]');
   if (!root) return;
   var dialog = document.getElementById('task-confirm');
   var busy = false;
@@ -141,7 +142,7 @@
         var changed = false;
         var running = false;
         data.status.tasks.forEach(function (task) {
-          // Only the task on this page
+          // Only the task on this page, or each row of the list
           var section = document.getElementById('task-' + task.name);
           if (!section) return;
           if (section.getAttribute('data-fingerprint') !== fingerprint(task))

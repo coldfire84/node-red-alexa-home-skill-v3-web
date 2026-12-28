@@ -198,7 +198,9 @@ async function main() {
     const ORIGIN = 'https://' + process.env.WEB_HOSTNAME;
     const agent = request.agent(app);
     out.adminLogin = (await agent.post('/login').set('Origin', ORIGIN).type('form').send({ username: admin.username, password: PASSWORD })).status;
-    out.adminTasksPage = (await agent.get('/admin/tasks').set('Accept', 'text/html')).status;
+    const tasksPage = await agent.get('/admin/tasks').set('Accept', 'text/html');
+    out.adminTasksPage = tasksPage.status;
+    out.adminTasksReadOnly = /This page is read-only in the preview/.test(tasksPage.text);
     const taskPage = await agent.get('/admin/tasks/inactive-accounts').set('Accept', 'text/html');
     out.adminTaskPage = taskPage.status;
     out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);

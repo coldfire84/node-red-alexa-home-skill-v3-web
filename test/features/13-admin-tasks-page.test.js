@@ -99,12 +99,18 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     await t.test('the list has a row per task linking to its page; the page links back', async () => {
       const list = await agent.get('/admin/tasks');
       assert.equal(list.status, 200);
-      const rows = list.text.match(/<tr data-task="[^"]+">/g) || [];
+      const rows = list.text.match(/<tr id="task-[^"]+" data-task="[^"]+"/g) || [];
       assert.equal(rows.length, (await tasks.statusAsync()).tasks.length, 'one row a task');
       assert.match(list.text, /<th scope="col">Task<\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col">Run time<\/th>\s*<th scope="col">Next run<\/th>\s*<th scope="col">Last run<\/th>/);
       assert.match(list.text, new RegExp('<a href="' + base + '">' + real.title + '</a>'));
       assert.match(list.text, /<span class="chip chip-line">Off<\/span>/);
-      assert.doesNotMatch(list.text, /data-action=|admin-tasks\.js/, 'no actions on the list');
+      assert.doesNotMatch(list.text, /data-action=/, 'no actions on the list');
+      // The status is polled, as on each task's page, so a finished run
+      // does not stay in progress on the list
+      assert.match(list.text, /<main id="main" class="[^"]*" data-status-url="\/admin\/tasks\/status" data-busy="0">/);
+      assert.match(list.text, new RegExp('<tr id="task-' + NAME + '" data-task="' + NAME + '" data-fingerprint="[^"]*">'));
+      assert.match(list.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
+      assert.doesNotMatch(list.text, /read-only in the preview/, 'live site');
       const page = await agent.get(taskPage);
       assert.equal(page.status, 200);
       assert.match(page.text, /<ol class="crumbs" aria-label="Breadcrumb"><li><a href="\/admin\/tasks">Scheduled tasks<\/a><\/li><\/ol>/);
@@ -114,6 +120,60 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         assert.ok(page.text.includes(action), action);
       assert.match(page.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
       assert.equal((await agent.get('/admin/tasks/no-such-task')).status, 404);
+    });
+
+    await t.test('the list loads again when a run starts or finishes, so a finished run leaves the list', async () => {
+      const vm = require('vm');
+      const fs = require('fs');
+      const js = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'js', 'admin-tasks.js'), 'utf8');
+      // The list's script, run on the page sent, with a stand-in for the
+      // browser: the main element, the rows and the status answer
+      const runScript = (html, answer) => {
+        const attr = (tag, name) => (tag.match(new RegExp(name + '="([^"]*)"')) || [])[1];
+        const main = html.match(/<main [^>]*>/)[0];
+        const attrs = { 'data-status-url': attr(main, 'data-status-url'), 'data-busy': attr(main, 'data-busy') };
+        const rows = {};
+        for (const m of html.matchAll(/<tr id="(task-[^"]+)"[^>]*data-fingerprint="([^"]*)"/g))
+          rows[m[1]] = { getAttribute: (n) => (n === 'data-fingerprint' ? m[2] : null), querySelector: () => null };
+        const root = { getAttribute: (n) => (n in attrs ? attrs[n] : null), setAttribute: (n, v) => { attrs[n] = String(v); }, addEventListener() {} };
+        const out = { timers: [], reloads: 0, attrs };
+        vm.runInNewContext(js, {
+          document: { querySelector: (s) => (s === '[data-status-url]' ? root : null), getElementById: (id) => rows[id] || null },
+          window: { location: { reload: () => { out.reloads += 1; } } },
+          fetch: async (url) => { out.url = url; return { ok: true, redirected: false, url, json: async () => answer }; },
+          setTimeout: (fn, ms) => out.timers.push({ fn, ms }),
+        });
+        return out;
+      };
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+      const answer = (await agent.get('/admin/tasks/status')).body;
+      // A run in progress: polled every 5 seconds
+      const realStatus = tasks.statusAsync;
+      tasks.statusAsync = async () => {
+        const s = await realStatus();
+        s.tasks.forEach((task) => { if (task.name === NAME) task.lease = { mode: 'apply', startedAt: new Date(), counts: {} }; });
+        return s;
+      };
+      let busyPage;
+      try {
+        busyPage = (await agent.get('/admin/tasks')).text;
+      } finally {
+        tasks.statusAsync = realStatus;
+      }
+      assert.match(busyPage, /<span class="chip chip-line">Run in progress<\/span>/);
+      const busy = runScript(busyPage, answer);
+      assert.deepEqual(busy.timers.map((x) => x.ms), [5000]);
+      busy.timers[0].fn();
+      await settle();
+      assert.equal(busy.url, '/admin/tasks/status');
+      assert.equal(busy.reloads, 1, 'the run finished: the list is loaded again');
+      // Nothing changed: no reload, polled every minute
+      const quiet = runScript((await agent.get('/admin/tasks')).text, answer);
+      assert.deepEqual(quiet.timers.map((x) => x.ms), [60000]);
+      quiet.timers[0].fn();
+      await settle();
+      assert.equal(quiet.reloads, 0);
+      assert.deepEqual(quiet.timers.map((x) => x.ms), [60000, 60000]);
     });
 
     await t.test('a failed run alert links to the task page', async () => {

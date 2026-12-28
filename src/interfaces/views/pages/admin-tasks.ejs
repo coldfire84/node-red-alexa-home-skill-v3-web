@@ -3,14 +3,20 @@
   // The scheduled tasks (services/scheduled-tasks.js), one row a task, each
   // linked to its page (admin-task.ejs) with the actions, runs and changes.
   // Built from the Admin list pages' parts: the lede, an admin table, chips.
+  // The page's script (admin-tasks.js) polls the status and loads the page
+  // again when a run starts or finishes, as on each task's page.
   const hh = (h) => String(h).padStart(2, '0') + ':00';
   const STATUS = { ok: 'Completed', failed: 'Failed', interrupted: 'Interrupted', refused: 'Refused' };
   const STATUS_CHIP = { ok: 'chip-ok', failed: 'chip-review', interrupted: 'chip-review', refused: 'chip-line' };
   const DASH = '—';
+  const fingerprint = (task) => [task.version, task.lease ? task.lease.startedAt && new Date(task.lease.startedAt).getTime() : '', task.request ? task.request.mode : '', task.runs[0] ? task.runs[0]._id : ''].join('|');
 -%>
-<main id="main" class="container main-content admin-page">
+<main id="main" class="container main-content admin-page" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>">
   <h1>Scheduled tasks</h1>
   <p class="admin-lede">Each task runs once a day at its run time. Times are UTC.</p>
+  <% if (status.preview) { %>
+  <p class="alert alert-info mt-4" role="status">Tasks run only on the live site. This page is read-only in the preview.</p>
+  <% } %>
   <div class="table-responsive admin-table-wrap">
     <table class="table table-sm admin-table" id="tblTasks">
       <caption>Tasks</caption>
@@ -28,7 +34,7 @@
              const state = task.applyBlocked ? { text: 'Test runs only', chip: 'chip-review' }
                : task.enabled ? { text: 'On', chip: 'chip-ok' } : { text: 'Off', chip: 'chip-line' };
         %>
-        <tr data-task="<%= task.name %>">
+        <tr id="task-<%= task.name %>" data-task="<%= task.name %>" data-fingerprint="<%= fingerprint(task) %>">
           <th scope="row" data-label="Task"><a href="/admin/tasks/<%= encodeURIComponent(task.name) %>"><%= task.title %></a></th>
           <td data-label="Status"><span class="badges">
             <span class="chip <%= state.chip %>"><%= state.text %></span>
@@ -43,4 +49,5 @@
     </table>
   </div>
 </main>
+<script src="/static/js/admin-tasks.js"></script>
 <%- include('../fragments/footer'); -%>
