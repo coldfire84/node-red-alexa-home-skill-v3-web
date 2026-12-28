@@ -139,6 +139,20 @@ var options = {
 
 Account.plugin(passportLocalMongoose, options);
 
+// One account at a time may hold an address as its last verified one while
+// a change is pending (services/email-change.js), ignoring case as the
+// account email index does. Only accounts with a pending change are in
+// the index.
+Account.index(
+  { 'emailChange.previous': 1 },
+  {
+    name: 'accounts_email_previous_ci_unique',
+    unique: true,
+    collation: { locale: 'en', strength: 2 },
+    partialFilterExpression: { 'emailChange.previous': { $type: 'string' } },
+  }
+);
+
 // A new address starts any refusal streak again (services/
 // inactive-accounts.js), so changing A to B and back to A cannot reuse
 // refusals counted for A before

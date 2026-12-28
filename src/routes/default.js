@@ -972,18 +972,30 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
     var email = req.body.email;
     // While a changed address is unverified, only the last verified
     // address can reset the password (services/email-change.js)
-    var user = isEmailAddress(email)
-      ? await Account.findOne({
+    var users = isEmailAddress(email)
+      ? await Account.find({
           $or: [
             { email: email, 'emailChange.previous': { $exists: false } },
             { 'emailChange.previous': email },
           ],
-        })
-      : null;
+        }).limit(2)
+      : [];
+    var user = users[0];
     if (!user)
       return res
         .status(400)
         .type('text/plain').send(req.t('api.userNotFoundEmail'));
+    // One account's address is another's last verified address (a rare
+    // race between two changes): send nothing, and point to support
+    if (users.length > 1) {
+      logger.log('warn', '[Lost Password] Address matches two accounts', {
+        accounts: users.map((u) => String(u._id)),
+      });
+      return res
+        .status(409)
+        .type('text/plain')
+        .send(req.t('api.resetFailed') + ' ' + emailChange.supportEmail());
+    }
     var lostPassword = new LostPassword({ user: user });
     await lostPassword.save();
     // In the account's language, else the page's

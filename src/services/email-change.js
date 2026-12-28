@@ -144,14 +144,15 @@ async function saveChange(account, newAddress, at, set = {}) {
 
 /**
  * A verification link for account's current address and revision. Links
- * of the account's other revisions are removed.
+ * of the account's older revisions are removed; a newer revision's links
+ * are left alone (a delayed send for an older change must not remove
+ * them).
  */
 async function newToken(account) {
   const revision = revisionOf(account);
-  await VerifyEmail.deleteMany({
-    user: account._id,
-    $or: [{ revision: { $ne: revision } }, { revision: { $exists: false } }],
-  });
+  const older = [{ revision: { $lt: revision } }];
+  if (revision > 0) older.push({ revision: { $exists: false } });
+  await VerifyEmail.deleteMany({ user: account._id, $or: older });
   return VerifyEmail.create({
     user: account._id,
     email: account.email,
@@ -168,6 +169,19 @@ async function sendVerification(account, { mailer, locale }) {
   try {
     const words = i18n.translator(account.language || locale);
     const token = await newToken(account);
+    // Still the account's address and revision? A newer change sends its
+    // own link: this one is removed and nothing is sent
+    const now = await Account.findById(account._id)
+      .select('email emailRevision')
+      .lean();
+    if (
+      !now ||
+      now.email !== account.email ||
+      revisionOf(now) !== revisionOf(account)
+    ) {
+      await VerifyEmail.deleteOne({ _id: token._id });
+      return false;
+    }
     const body = mailer.buildVerifyEmail(
       token.token,
       account.username,
