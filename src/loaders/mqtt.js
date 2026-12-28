@@ -70,7 +70,9 @@ mqttClient.on('reconnect', function () {
 const subscriptions =
   require('../services/broker-subscriptions').createSubscriptions(
     mqttTopics.SUBSCRIPTIONS,
-    mqttTopics.qosOf
+    mqttTopics.qosOf,
+    // Not before the pattern ACLs are set up (app.js calls allow())
+    { gated: true }
   );
 mqttClient.on('connect', function () {
   // Commands and acknowledgements are small packets sent one at a time:

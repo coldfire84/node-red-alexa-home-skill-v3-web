@@ -713,6 +713,8 @@ function createAdminStats({
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
       // Presence whose client ID names another account, dropped
       presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
+      // Whether start-up wrote the presence ACL (services/broker-acls.js)
+      presenceAcl: require('./broker-acls').presenceState(),
     });
   }
 

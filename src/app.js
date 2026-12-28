@@ -161,14 +161,14 @@ const createServer = async () => {
     // Retention index for the anonymous daily usage totals (400 days);
     // never fails start-up
     usage.ensureIndexAsync();
-    // Create MQTT ACLs
-    let errACLs = false;
-    for (let acl of require('./services/mqtt-topics').USER_PATTERNS) {
-      var topic = await createACL(acl);
-      if (topic == undefined) errACLs = true;
-    }
-    // If ACL creation fails API will not function, exit
-    if (errACLs == true) process.exit(1);
+    // Create MQTT ACLs (services/broker-acls.js): if a required one fails
+    // the API will not function, exit; the presence one never stops it
+    const acls = await require('./services/broker-acls').setupAsync({
+      createACL,
+    });
+    if (acls.required !== true) process.exit(1);
+    // Subscribe only now the ACLs are there
+    mqtt.subscriptions.allow();
     await listen();
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks them itself
