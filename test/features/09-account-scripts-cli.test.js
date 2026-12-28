@@ -52,8 +52,9 @@ module.exports = async (t, { SRC }) => {
     const stopped = { username: 'cli-stopped-owner', email: 'cli-stopped@example.test', created: new Date('2020-01-01'), deleting: { at: new Date('2026-01-01'), reason: 'inactive' } };
     await accounts.insertOne(stopped);
     await devices.insertOne({ username: stopped.username, endpointId: 434343, friendlyName: 'Stranded lamp' });
-    // An earlier tracking start is ignored: nothing is due before 2028
-    const env = Object.assign({ INACTIVE_TRACKING_START: '2020-01-01' }, db.env);
+    // An earlier tracking start is ignored: nothing is due before late
+    // 2027. The window takes the whole day so the test runs at any hour
+    const env = Object.assign({ INACTIVE_TRACKING_START: '2020-01-01', INACTIVE_SEND_WINDOW: '00:00-23:59' }, db.env);
     const noPii = (r) => {
       const all = r.stdout + r.stderr;
       for (const value of [old.username, old.email, stopped.username, stopped.email]) assert.ok(!all.includes(value), 'no personal data in the output');
@@ -67,24 +68,49 @@ module.exports = async (t, { SRC }) => {
       assert.match(r.stdout, /First warnings due: 0/, 'created in 2020, but tracking started 2026-12-24');
       assert.match(r.stdout, /Deletions due: 0/);
       assert.match(r.stdout, /Deletions stopped part way, to finish: 1/);
+      assert.match(r.stdout, /Due in 90 days: 0 warnings/);
+      assert.match(r.stdout, /Accounts due in the next 90 days: 0/);
       noPii(r);
+      assert.equal(await db.db.collection('taskruns').countDocuments(), 0, 'a dry run leaves no run record');
       assert.deepEqual(await accounts.find({}).sort({ _id: 1 }).toArray(), before);
     });
 
-    await t.test('--apply finishes a stopped deletion; a confirmation that cannot be sent is a failure, logged without the address or server text', async () => {
-      // Nothing listens on the mail port here: the real mailer fails at once
+    await t.test('--apply is refused until the one-year texts are live: recorded, nothing changed', async () => {
       const r = await runScript('inactive-accounts.js', ['--apply'], {
         cwd,
         env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
       });
       assert.equal(r.status, 1, r.stdout + r.stderr);
-      assert.match(r.stdout, /Deletions stopped part way, finished: 1/);
-      assert.match(r.stdout, /Failed: 0 warnings, 0 reminders, 0 deletions, 1 confirmations/);
-      assert.match(r.stdout + r.stderr, /Error sending email, subject: [^\n]*, error: (E[A-Z]+|Error)/);
+      assert.match(r.stdout, /Run refused \(notice not live\)/);
+      // The refusal is recorded like a scheduled run, and the lease released
+      const record = await db.db.collection('taskruns').findOne({ task: 'inactive-accounts' });
+      assert.equal(record.trigger, 'cli');
+      assert.equal(record.status, 'refused');
+      assert.deepEqual(record.counts || {}, {});
+      assert.equal((await db.db.collection('scheduledtasks').findOne({ _id: 'inactive-accounts' })).lease, null);
       noPii(r);
-      assert.equal(await accounts.countDocuments({ username: stopped.username }), 0);
-      assert.equal(await devices.countDocuments({ username: stopped.username }), 0);
-      assert.equal(await accounts.countDocuments({ username: old.username }), 1, 'not due: kept');
+      assert.equal(await accounts.countDocuments({ username: stopped.username }), 1, 'the stopped deletion waits');
+      assert.equal(await accounts.countDocuments({ username: old.username }), 1);
+    });
+
+    await t.test('--apply refuses while another run holds the lease, and never raises the caps', async () => {
+      const tasks = db.db.collection('scheduledtasks');
+      await tasks.updateOne({ _id: 'inactive-accounts' }, { $set: { lease: { owner: 'app:other', runId: 'abcdef0123456789', mode: 'apply', trigger: 'schedule', startedAt: new Date(), heartbeatAt: new Date(), expiresAt: new Date(Date.now() + 600000) } } });
+      try {
+        const r = await runScript('inactive-accounts.js', ['--apply'], {
+          cwd,
+          env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
+        });
+        assert.equal(r.status, 1);
+        assert.match(r.stderr, /another run is in progress/);
+        assert.equal(await db.db.collection('taskruns').countDocuments({ _id: 'abcdef0123456789' }), 0);
+      } finally {
+        await tasks.updateOne({ _id: 'inactive-accounts' }, { $set: { lease: null } });
+      }
+      const { lowered } = require('../../scripts/inactive-accounts');
+      const limits = { maxDeletions: 50, maxEmails: 160, perHour: 40, windowStart: 180, windowEnd: 420 };
+      assert.deepEqual(lowered(limits, { limit: 500, maxEmails: 1000 }), limits, 'never raised');
+      assert.deepEqual(lowered(limits, { limit: 5, maxEmails: 10 }), Object.assign({}, limits, { maxDeletions: 5, maxEmails: 10 }));
     });
 
     await t.test('the export is JSON alone on standard output, without secrets', async () => {

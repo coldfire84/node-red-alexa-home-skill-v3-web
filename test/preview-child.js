@@ -169,6 +169,24 @@ async function main() {
     out.publish = await new Promise((resolve) =>
       mqttClient.publish('command/previewuser/1', '{}', (e) => resolve(e ? e.name : 'published'))
     );
+    // Scheduled tasks and notifications: nothing starts, nothing is written
+    const tasks = require(srcFile('services/scheduled-tasks'));
+    const notifications = require(srcFile('services/notifications'));
+    tasks.start();
+    tasks.poke();
+    await tasks.tick();
+    out.taskRequest = await tasks.requestRunAsync('inactive-accounts', { mode: 'dry', by: 'previewuser' }).then(
+      () => 'requested',
+      (e) => e.status + ' ' + e.message
+    );
+    out.taskStatus = await tasks.statusAsync().then((s) => ({ preview: s.preview, tasks: s.tasks.length }));
+    await notifications.notify({
+      type: 'task.failed',
+      key: 'inactive-accounts',
+      facts: { task: 'inactive-accounts', status: 'failed', reason: 'bad limit', failures: 1, at: new Date() },
+    });
+    out.notices = await notifications.activeAsync();
+    out.collections = (await mongoose.connection.db.listCollections().toArray()).map((c) => c.name).sort();
     out.counts = Object.assign({}, preview.counts);
     // A timer set from the app's code on purpose, so the test can tell the
     // timer record works

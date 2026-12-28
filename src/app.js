@@ -17,6 +17,9 @@ var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
 const addInVersions = require('./services/add-in-versions');
+// Daily jobs inside the app, with a lease so one process runs each
+const tasks = require('./services/scheduled-tasks');
+const notifications = require('./services/notifications');
 const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
@@ -166,6 +169,9 @@ const createServer = async () => {
     // If ACL creation fails API will not function, exit
     if (errACLs == true) process.exit(1);
     await listen();
+    // The scheduled tasks' timer (first check two minutes from now). The
+    // test runner checks them itself
+    if (process.env.NODE_ENV !== 'test') tasks.start();
   } catch (e) {
     logger.log(
       'error',
@@ -215,6 +221,12 @@ const listen = async () => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
+// Scheduled tasks and the admins' alerts (Admin, Scheduled tasks)
+///////////////////////////////////////////////////////////////////////////
+tasks.register(require('./services/tasks/inactive-accounts').task);
+notifications.addChannel(notifications.emailChannel());
+
+///////////////////////////////////////////////////////////////////////////
 // Statistics: anonymous daily totals and Node-RED client counts
 ///////////////////////////////////////////////////////////////////////////
 // Not in preview mode: no broker connection, and the live app keeps the totals
@@ -243,6 +255,9 @@ require('./loaders/shutdown').onSignals({
     // A resend of device lists stops after the account it is sending and
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),
+    // A scheduled task's run is stopped, recorded as interrupted and left
+    // due for the next start
+    () => tasks.stopAsync(),
   ],
   budgetMs: 5000,
 });

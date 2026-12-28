@@ -1,23 +1,30 @@
 ///////////////////////////////////////////////////////////////////////////
-// Unused accounts: warn, remind, then delete accounts not used for two
-// years (src/services/inactive-accounts.js; docs/operations/
-// inactive-accounts.md). Run daily by the host's cron.
+// Unused accounts: warn, remind, then delete accounts not used for one
+// year (src/services/inactive-accounts.js; docs/operations/
+// inactive-accounts.md). The app runs it daily as a scheduled task (Admin,
+// Scheduled tasks); this script is for manual dry runs and runs.
 ///////////////////////////////////////////////////////////////////////////
 // Usage, inside the running container (it uses the app's .env, database
 // and mail settings):
-//   node scripts/inactive-accounts.js              dry run: what is due, counts only
+//   node scripts/inactive-accounts.js              dry run: what is due and
+//                                                  the forecast, counts only
 //   node scripts/inactive-accounts.js --apply      send the emails and delete
 // Options:
-//   --apply            act (without it nothing is changed and no email is sent)
-//   --limit <n>        delete at most n accounts in this run (default 50)
-//   --max-emails <n>   send at most n warnings and reminders in this run
-//                      (default 200); the rest are sent on later runs, and a
+//   --apply            act (without it nothing is changed and no email is
+//                      sent). Takes the scheduled task's lease, so it never
+//                      overlaps a scheduled run (refused while one is going),
+//                      sends at the task's pace and in its window, and leaves
+//                      a run record shown on the Admin page
+//   --limit <n>        delete at most n accounts in this run (only lowers
+//                      INACTIVE_MAX_DELETIONS)
+//   --max-emails <n>   send at most n emails in this run (only lowers the
+//                      day's budget); the rest are sent on later runs, and a
 //                      late warning still gives 30 days' notice
 // Refused in preview mode (PREVIEW_MODE=1), and --apply is refused without
 // the mail settings (MAIL_SERVER, MAIL_USER).
-// Exit status: 0 done; 1 something failed (see the counts) or the run was
-// refused; 2 usage error. Output is counts only: no user names, email
-// addresses or ids.
+// Exit status: 0 done; 1 something failed (see the counts), sending stopped
+// at a mail limit, or the run was refused; 2 usage error. Output is counts
+// only: no user names, email addresses or ids.
 'use strict';
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
@@ -36,8 +43,8 @@ function parse(argv) {
   });
   return {
     apply: o.apply,
-    limit: o.limit || 50,
-    maxEmails: o['max-emails'] || 200,
+    limit: o.limit,
+    maxEmails: o['max-emails'],
   };
 }
 
@@ -65,7 +72,12 @@ function report(counts, apply) {
       ? 'Deletions stopped part way, finished: '
       : 'Deletions stopped part way, to finish: ') + counts.resumedDeletions
   );
-  if (apply) lines.push('Deletion confirmations sent: ' + counts.confirmations);
+  if (apply)
+    lines.push(
+      'Deletion confirmations sent: ' + counts.confirmations,
+      'Deletion confirmations waiting for a later run: ' +
+        (counts.pendingConfirmations || 0)
+    );
   if (apply)
     lines.push(
       'Used again just before deletion (kept): ' + counts.becameActive,
@@ -77,10 +89,24 @@ function report(counts, apply) {
       : 'Warnings to clear (used again): ') + counts.cleared,
     'Due a warning but no email address (kept): ' + counts.noAddress,
     'Left for a later run (over the limits): ' +
-      counts.deferredWarnings +
+      (counts.deferredWarnings || 0) +
       ' warnings, ' +
+      (counts.deferredReminders || 0) +
+      ' reminders, ' +
       counts.deferredDeletions +
       ' deletions',
+    'Refused for the address (tried again next run): ' +
+      (counts.refusedWarnings || 0) +
+      ' warnings, ' +
+      (counts.refusedReminders || 0) +
+      ' reminders; ' +
+      (counts.refusedConfirmations || 0) +
+      ' confirmations (not retried)',
+    'Recorded as undeliverable after three refused runs: ' +
+      (counts.undeliverableWarnings || 0) +
+      ' warnings, ' +
+      (counts.undeliverableReminders || 0) +
+      ' reminders',
     'Failed: ' +
       counts.failedWarnings +
       ' warnings, ' +
@@ -92,6 +118,46 @@ function report(counts, apply) {
       ' confirmations'
   );
   return lines.join('\n');
+}
+
+/** The forecast lines of a dry run. */
+function forecastReport(forecast) {
+  const lines = [];
+  for (const days of [7, 30, 90]) {
+    const c = forecast.comingUp[days];
+    lines.push(
+      'Due in ' +
+        days +
+        ' days: ' +
+        c.warnings +
+        ' warnings, ' +
+        c.reminders +
+        ' reminders, ' +
+        c.deletions +
+        ' deletions'
+    );
+  }
+  const b = forecast.backlog;
+  lines.push(
+    'Accounts due in the next 90 days: ' + b.accounts,
+    b.warningsDue
+      ? 'Days until every due warning is sent, at the pace: ' + b.daysToWarnAll
+      : 'No warnings due in the next 90 days',
+    'Last deletion, at the pace: ' +
+      (b.lastDeletionDay === null ? 'none' : 'day ' + (b.lastDeletionDay + 1)),
+    'Emails on the busiest day: ' + b.busiestDayEmails
+  );
+  if (!b.finished)
+    lines.push('(the backlog does not drain within three years)');
+  return lines.join('\n');
+}
+
+/** The run's caps: the task's, lowered (never raised) by the options. */
+function lowered(limits, o) {
+  const out = Object.assign({}, limits);
+  if (o.limit) out.maxDeletions = Math.min(out.maxDeletions, o.limit);
+  if (o.maxEmails) out.maxEmails = Math.min(out.maxEmails, o.maxEmails);
+  return out;
 }
 
 const failures = (c) =>
@@ -116,25 +182,55 @@ async function main(o) {
     );
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
-  const Mailer = require('../src/services/sendemail');
-  const { runAsync } = require('../src/services/inactive-accounts');
+  const job = require('../src/services/inactive-accounts');
+  const {
+    task,
+    limitsFrom,
+  } = require('../src/services/tasks/inactive-accounts');
+  const {
+    createRunner,
+    TaskRequestError,
+  } = require('../src/services/scheduled-tasks');
+  // Throws a refusal when a cap does not parse
+  let limits;
+  try {
+    limits = lowered(limitsFrom(), o);
+  } catch (e) {
+    throw new Refused(e.message);
+  }
   db.connect();
   try {
     await mongoose.connection.asPromise();
-    const counts = await runAsync({
-      apply: o.apply,
-      limit: o.limit,
-      maxEmails: o.maxEmails,
-      mailer: new Mailer(),
-    });
-    console.log(report(counts, o.apply));
-    return failures(counts) > 0 ? 1 : 0;
+    if (!o.apply) {
+      // No lease and no run record: it changes nothing
+      const counts = await job.runAsync({ limits });
+      const forecast = await job.forecastAsync({ limits });
+      console.log(report(counts, false));
+      console.log(forecastReport(forecast));
+      return failures(counts) > 0 ? 1 : 0;
+    }
+    const runner = createRunner();
+    runner.register(task);
+    let run;
+    try {
+      run = await runner.runOnceAsync(task.name, {
+        adjustLimits: (taskLimits) => lowered(taskLimits, o),
+      });
+    } catch (e) {
+      if (e instanceof TaskRequestError) throw new Refused(e.message);
+      throw e;
+    }
+    console.log(report(Object.assign(job.newCounts(), run.counts), true));
+    console.log(
+      'Run ' + run.status + (run.reason ? ' (' + run.reason + ')' : '')
+    );
+    return run.status === 'ok' ? 0 : 1;
   } finally {
     await mongoose.disconnect();
   }
 }
 
-module.exports = { parse, report };
+module.exports = { parse, report, forecastReport, lowered };
 
 if (require.main === module) {
   let options;

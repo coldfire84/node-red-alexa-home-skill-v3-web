@@ -37,7 +37,7 @@ const ABOUT = {
   lastSeen:
     'The day (UTC, no time) the account was last used from each of: Alexa, Google, Node-RED and a sign-in to the website. Recorded since 24 December 2026; empty where not used since then. Used to find accounts no longer in use.',
   deletionWarning:
-    'Present only while a warning is outstanding that the account will be deleted because it has not been used for two years: when the warning and the reminder were sent, and the day of deletion.',
+    'Present only while a warning is outstanding that the account will be deleted because it has not been used for one year: when the warning and the reminder were sent, and the day of deletion.',
   linkedServices:
     'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, and since when.',
   devices:

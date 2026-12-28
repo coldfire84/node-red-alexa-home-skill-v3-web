@@ -91,4 +91,9 @@ async function deleteAccountAsync(account, { reason = 'self' } = {}) {
   return true;
 }
 
-module.exports = { deleteAccountAsync, markAsync, finishAsync };
+module.exports = {
+  deleteAccountAsync,
+  markAsync,
+  finishAsync,
+  removeRecordsAsync,
+};

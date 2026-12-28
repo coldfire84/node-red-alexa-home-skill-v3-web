@@ -168,6 +168,8 @@ const STATES = [
     run: "document.querySelectorAll('details').forEach((d) => { if (!d.closest('header, nav, footer')) d.open = true; }); await wait(300);",
   },
   { name: 'admin-resend', url: '/admin/resend', as: 'admin' },
+  { name: 'admin-tasks', url: '/admin/tasks', as: 'admin' },
+  { name: 'admin-unused-accounts', url: '/admin/unused-accounts', as: 'admin' },
   { name: 'not-found', url: '/a11y-no-such-page' },
   // A page in English (UK) opened by a browser in another language: the
   // link to that language's page, in that language

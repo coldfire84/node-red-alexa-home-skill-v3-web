@@ -1470,3 +1470,24 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 /* On the home page the header floats over the photo: below the notice */
 .has-notice .nav-slot{position:relative;top:0;height:0}
 .has-notice .nav-slot .wrap{padding-top:12px}
+
+/* Admin: scheduled tasks and alerts */
+.admin-notices{display:grid;gap:8px;margin-top:16px}
+.admin-notice{align-items:center}
+.admin-notice p{margin:0;flex:1}
+.admin-notice-dismiss{flex:none}
+.admin-notice-error{color:var(--review);font-size:14px;margin:0}
+.task-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.task-head h2{margin:0}
+.task-summary{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}
+.task-summary dt{font-size:13px;font-weight:600;color:var(--ink-3)}
+.task-summary dd{margin:0;font-variant-numeric:tabular-nums}
+.task-running,.task-warning{margin-top:16px}
+.task-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:20px}
+.task-hour{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.task-hour .form-label{width:100%;margin:0;font-size:13px;font-weight:600;color:var(--ink-3)}
+.task-hour .form-select{width:auto}
+.main-content .task-sub{margin-top:28px;margin-bottom:8px}
+.main-content .task-facts{margin:0;padding-left:20px;max-width:72ch;font-size:14px;color:var(--ink-2)}
+.task-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:480px;background:var(--sheet);color:var(--ink)}
+.task-dialog::backdrop{background:rgba(0,0,0,.4)}

@@ -70,20 +70,36 @@ var Account = new Schema({
   // on if it is still unused. Unset when no warning is outstanding.
   // sending: when a run claimed the account to send it a warning or
   // reminder (cleared once recorded or failed), so overlapping runs never
-  // send the same email twice.
+  // send the same email twice. refused: runs on which the warning or
+  // reminder (kind 'warn' or 'remind') was refused outright for the
+  // address at RCPT TO, and the first such attempt, for one address (a
+  // fingerprint of it) and one period of inactivity (episode: the last use
+  // for a warning, the warning for a reminder); undeliverable: the step
+  // recorded from its first attempt after three refused runs.
   inactivity: {
     warnedAt: Date,
     remindedAt: Date,
     deleteOn: Date,
     sending: Date,
+    refused: {
+      kind: String,
+      count: Number,
+      firstAt: Date,
+      address: String,
+      episode: Date,
+    },
+    undeliverable: { warning: Boolean, reminder: Boolean },
   },
   // Set when the account's deletion has started (services/
   // account-deletion.js): at, and reason ('self' from My Account,
   // 'inactive' from the unused-account job). Its records are removed, the
-  // account last; the unused-account job finishes any left part way.
+  // account last (for 'inactive', once its confirmation email is sent); the
+  // unused-account job finishes any left part way.
   deleting: {
     at: Date,
     reason: String,
+    // An unused-account deletion: while its confirmation email is sent
+    sending: Date,
   },
 });
 
@@ -98,5 +114,13 @@ var options = {
 };
 
 Account.plugin(passportLocalMongoose, options);
+
+// A new address starts any refusal streak again (services/
+// inactive-accounts.js), so changing A to B and back to A cannot reuse
+// refusals counted for A before
+Account.pre('save', function () {
+  if (this.isModified('email') && this.inactivity && this.inactivity.refused)
+    this.set('inactivity.refused', undefined);
+});
 
 module.exports = mongoose.model('Account', Account);

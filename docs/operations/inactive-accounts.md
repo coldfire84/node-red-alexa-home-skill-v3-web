@@ -1,38 +1,58 @@
 # Unused accounts and data requests
 
-Two maintenance scripts, both run inside the app's container (`red`) with
-the app's own settings and database.
+The unused-account task and two maintenance scripts, all run inside the
+app's container (`red`) with the app's own settings and database.
 
 ## What "last used" means
 
 An account counts as used on a day when any of these happened: a website sign-in, the add-in's editor calling the device or state API with the account's password, a message from the account's Node-RED on the broker (state, responses, its "online" message), or a call from Alexa or Google. MQTT logins themselves aren't recorded (the broker checks passwords in the database directly), so a Node-RED that connects counts from its first message. That mixes identity use and account activity; it is close enough to tell used accounts from unused ones, and it is not a last-login date.
 
-## Deleting accounts not used for two years
+## Deleting accounts not used for one year
 
-`scripts/inactive-accounts.js` deletes accounts that have not been used for
-24 months, after two email warnings.
+The app deletes accounts that have not been used for 12 months, after two
+email warnings. It runs as a scheduled task inside the app (**Admin,
+Scheduled tasks**); `scripts/inactive-accounts.js` is kept for manual dry
+runs and runs.
 
 **Last use** is the latest of the account's `lastSeen` days (Alexa, Google,
 Node-RED, a sign-in to the site). Tracking started with release 0.55
 (deployed 24 December 2026). An account with no `lastSeen` counts from
 that day, or from the moment it was created if that is later (a created
 date in the future counts as now). Older use is not inferred and nothing
-is rounded down, so nothing can be deleted before 24 December 2028.
+is rounded down, so nothing can be deleted before 24 December 2027.
+
+The period, the warning and reminder days and the tracking start are
+constants in `src/services/inactive-accounts.js` (`SETTINGS`), not
+settings: they are what the privacy notice and the emails promise.
+
+**Real runs are off for now.** The privacy notice and the emails in the
+locale files still state two years. Until the change that updates them
+also sets `NOTICE_LIVE` to `true` in `src/services/inactive-accounts.js`,
+the task cannot be switched on, **Run now** and `--apply` are refused
+(recorded as "notice not live"), and dry runs work as usual.
 
 **Timeline**
 
 | When | What happens |
 | --- | --- |
-| 30 days before two years without use | First warning email; the deletion day is set (`inactivity.deleteOn`) |
+| 30 days before one year without use | First warning email; the deletion day is set (`inactivity.deleteOn`) |
 | 7 days before the deletion day | Reminder email |
-| The deletion day | Account deleted, then a short confirmation email |
+| The deletion day, and 7 days after the reminder | Account deleted, then a short confirmation email |
+
+The deletion day is a time: the full notice period from when the mail
+server accepted the email, rounded up to the next 03:00 UTC (the run
+time). The email states that day, the account stores it, and the job
+deletes on the first run at or after it. If acceptance is delayed past a
+run time, the stored day moves on with it, never earlier than the day the
+email stated.
 
 - Every warning gives at least 30 days' notice, counted from when the mail
-  server accepted it. A deletion needs all three: two years since last use,
-  30 days since the warning, and the deletion day stated in the warning
-  (worked out again if it is missing). If the job has not run for a while
-  and finds an account already past two years, it sends the first warning
-  and deletes 30 days later.
+  server accepted it. A deletion needs all of: one year since last use,
+  30 days since the warning, the deletion day stated in the warning, and a
+  reminder sent at least 7 days before. If the job has not run for a while
+  and finds an account already past the year, it sends the first warning
+  and deletes 30 days later at the earliest. A reminder sent late moves the
+  deletion day to 7 days after it.
 - Before each email the job claims the account, reads the address again
   and records the email once sent, so overlapping runs send it once. A
   claim left by a run that stopped is taken over after a day.
@@ -46,8 +66,6 @@ is rounded down, so nothing can be deleted before 24 December 2028.
   unverified addresses too.
 - Superuser accounts are never warned or deleted. Accounts with no email
   address cannot be warned, so they are kept and counted.
-- A warning that fails to send is not recorded; the next run tries again,
-  and the 30 days start from the warning that was sent.
 - Deletion removes the same data as **Delete account** in My Account
   (`src/services/account-deletion.js`): its devices and their state, its
   Alexa and Google Home links and tokens, the Login with Amazon tokens, its
@@ -56,24 +74,131 @@ is rounded down, so nothing can be deleted before 24 December 2028.
   Account) leaves the account marked; the next run finishes it, 15 minutes
   or more after it started.
 
-### Running it
+### Sending pace and mail errors
 
-Try a dry run first. It changes nothing and sends nothing:
+Emails go out at a steady pace inside a daily sending window, so a backlog
+never meets the mail provider's limits:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `INACTIVE_SEND_WINDOW` | `03:00-07:00` | UTC window for emails; nothing is sent outside it |
+| `INACTIVE_SEND_PER_HOUR` | `40` | emails per hour (one every 90 seconds) |
+| `INACTIVE_MAX_DELETIONS` | `50` | deletions per run |
+
+A run sends at most the window's hours times the hourly pace (160 at the
+defaults), which is well under the provider's daily limit. Reminders go
+first, then deletions, then new warnings (oldest last use first); the rest
+wait for the next run, and a late warning still gives 30 days' notice. A
+value that does not parse refuses the run ("bad limit"), shown on the
+Admin page. The run time should be inside the window; the page warns when
+it is not.
+
+What a failed send means (`src/services/mail-outcome.js`, from the SMTP
+codes only):
+
+- **Limit** (a 4xx reply, or a 5xx such as a sending limit): sending stops
+  for the run at once; the run is recorded as failed ("mail limit") and
+  retried an hour later.
+- **Unavailable** (no connection, sign-in refused): the same, as "mail
+  unavailable".
+- **Refused for the address**: only a permanent failure for the recipient,
+  given in answer to `RCPT TO` (5.1.1 unknown mailbox, 5.1.2, 5.1.3,
+  5.1.6, 5.1.10 or 5.2.1). Any other 5xx (the sender, the message, a
+  policy, or no clear code) counts as a limit and stops the run. The
+  warning or reminder is tried again on the next run. After three refused
+  runs at the same address, for the same step and the same period of
+  inactivity, it is recorded as sent at the first attempt and marked
+  undeliverable (`inactivity.undeliverable`), so the account follows the
+  same timeline from that first attempt. A new address starts the count
+  again; a temporary error in between leaves it as it is. A refused
+  confirmation is counted and not retried, because the account is already
+  gone. Codes are read strictly (three parts, such as 5.1.1); anything
+  else counts as a limit.
+
+Just before each email goes to the mail server the account is read again
+(still due, the address as it is now), and the window is checked again at
+the hand-off; the next slot counts from the hand-off. For a refusal, the
+first attempt is the hand-off time.
+
+A deleted account's records go first; the account record, still marked as
+being deleted, holds the confirmation email until it is sent with a slot and
+while the run still holds its lease (on a later run if need be), and is
+removed then.
+
+### The scheduled task
+
+**Admin, Scheduled tasks** shows the task's state and lets a superuser:
+
+- switch it on or off (it starts off; switching on needs `MAIL_SERVER`
+  and `MAIL_USER`, and sets the first run for the next run time; it
+  never starts a run at once);
+- change the daily run time (UTC, on the hour; default 03:00);
+- **Run now** (only when on) and **Dry run** (any time; it changes nothing,
+  sends nothing, and records a forecast of what is coming up and how long
+  the backlog takes at the pace);
+- see the last 20 runs (counts only) and the last 20 changes, each with who
+  made it.
+
+How it runs:
+
+- Each app process checks once an hour (and two minutes after start). One
+  process at a time holds the task's lease in the database
+  (`scheduledtasks`), renewed every minute. Every write a run makes
+  matches its lease, so a process that lost it changes nothing. Before
+  each email and each deletion the run checks its own deadline and stops
+  if its lease could have expired, even if a renewal is still hanging.
+- A lease left by a process that stopped expires after 10 minutes; the
+  next check clears it, records that run as interrupted, and uses one
+  retry, in one update.
+- A run that fails, is refused or is interrupted is retried an hour later,
+  at most twice, then waits for the next daily run. A run interrupted by
+  the app stopping is not counted as a failure; the next check picks it up.
+  On shutdown a run stops before its next email or deletion; if it cannot
+  stop within 3 seconds, its lease is left to expire.
+- The next run time is worked out when a run ends, from the settings as
+  they are then (a change on the Admin page meanwhile is kept).
+- The send state (the last email, and the emails sent that UTC day) is
+  kept in the task's document and shared by every run, whether scheduled,
+  from **Run now** or from the script, so a restart or a second run keeps
+  the gap and the day's budget. The gap and the closing time are checked
+  just before each email goes to the mail server.
+- **Run now** and **Dry run** wait one at a time; a second click while one
+  waits does nothing.
+- Each run leaves a record in `taskruns` (counts only; the last 100 per
+  task, and none older than 400 days). Changes go to `adminaudits` (kept
+  two years).
+- A failed run sends one email to each superuser with an email address (at
+  most one a day while it keeps failing; the first failed send stops the
+  rest, and at a sending limit nothing more is tried that day; a run that
+  failed at the provider's sending limit sends no email, only the notice) and shows a notice on every Admin
+  page until a run succeeds or someone dismisses it. The email and the
+  notice name the task, the time and the reason only.
+- Preview mode (`PREVIEW_MODE=1`) starts no timer and changes nothing; the
+  Admin page shows the state read-only.
+
+**Admin, Unused accounts** is a read-only report of how many accounts are
+never set up, unused since tracking started, or silent for 3, 6, 9 and 12
+months, plus the add-in versions seen. Counts only; worked out again at
+most every 10 minutes.
+
+### Running it by hand
+
+A dry run changes nothing and sends nothing, and needs no lease:
 
 ```sh
 docker exec red node scripts/inactive-accounts.js
 ```
 
-It is not scheduled yet. Nothing can be due before late 2028 (tracking started on 2026-12-24), so 0.57 ships the job without a schedule. The next release runs it inside the app (a database-held daily run with a lease, so only one process runs it), with an Admin page to switch it on, see a dry-run forecast and recent runs, and change its settings within what the privacy notice promises. Until then, run it by hand as above if needed.
-
 Options:
 
-- `--apply`: send the emails and delete. Without it, the script only counts.
-- `--limit <n>`: delete at most n accounts in one run (default 50).
-- `--max-emails <n>`: send at most n warnings and reminders in one run
-  (default 200). The rest go on later runs, each still with 30 days'
-  notice. The first warnings for accounts with no `lastSeen` all fall due
-  on 24 November 2028, so this cap spreads them out.
+- `--apply`: send the emails and delete. It takes the task's lease, so it
+  is refused while a scheduled run is going, sends at the same pace and in
+  the same window, and leaves a run record shown on the Admin page. It
+  does not change the next run time or the failure count.
+- `--limit <n>`: delete at most n accounts in this run (only lowers
+  `INACTIVE_MAX_DELETIONS`).
+- `--max-emails <n>`: send at most n warnings and reminders in this run
+  (only lowers the run's budget).
 
 The script refuses to run in preview mode (`PREVIEW_MODE=1`), and refuses
 `--apply` when `MAIL_SERVER` or `MAIL_USER` is not set. Mail also goes
@@ -95,32 +220,35 @@ Reminders sent: 1
 Accounts deleted: 2
 Deletions stopped part way, finished: 0
 Deletion confirmations sent: 2
+Deletion confirmations waiting for a later run: 0
 Used again just before deletion (kept): 0
 Being emailed by another run (skipped): 0
 Warnings cleared (used again): 1
 Due a warning but no email address (kept): 0
-Left for a later run (over the limits): 0 warnings, 0 deletions
+Left for a later run (over the limits): 0 warnings, 0 reminders, 0 deletions
+Refused for the address (tried again next run): 0 warnings, 0 reminders; 0 confirmations (not retried)
+Recorded as undeliverable after three refused runs: 0 warnings, 0 reminders
 Failed: 0 warnings, 0 reminders, 0 deletions, 0 confirmations
 ```
 
 - **Accounts checked**: accounts that might have something due (warned, or
   old enough to be close). This is not the number of accounts on the site.
-- **Left for a later run**: over `--limit` or `--max-emails`. These are
-  handled on the next runs.
+- **Left for a later run**: over the pace, the window or the caps. These
+  are handled on the next runs.
 - **Being emailed by another run**: another run (or one that stopped less
   than a day ago) holds the account's email claim.
 - Mail log lines name the subject and, on failure, the error code only
   (such as `EENVELOPE, SMTP 550`), never the address or the server's text.
 - **Failed**: exit status 1. Failed warnings and reminders are retried on
   the next run. A failed deletion leaves the account in place and is
-  retried. A failed confirmation is not retried, because the account is
-  already gone. If failures repeat, check the mail settings and the app's
-  log.
+  retried. If failures repeat, check the mail settings and the app's log.
 
-In a dry run, the same lines read "due" instead of "sent" or "deleted".
+A dry run reads "due" instead of "sent" or "deleted", and adds the
+forecast: what falls due in the next 7, 30 and 90 days, and how long the
+backlog takes at the pace.
 
-Exit status: 0 done; 1 something failed, or the run was refused; 2 the
-arguments were wrong.
+Exit status: 0 done; 1 something failed, sending stopped at a mail limit,
+or the run was refused; 2 the arguments were wrong.
 
 ## Data export on request
 

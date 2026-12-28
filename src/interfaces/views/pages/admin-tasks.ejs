@@ -1,0 +1,168 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Scheduled tasks (services/scheduled-tasks.js): counts and fixed texts
+  // only; the only names here are the admins' own (who changed what).
+  const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+  const hh = (h) => String(h).padStart(2, '0') + ':00';
+  const words = (name) => name.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const STATUS = { ok: 'Done', failed: 'Failed', interrupted: 'Interrupted', refused: 'Refused' };
+  const TRIGGER = { schedule: 'Run time', retry: 'Retry', admin: 'Admin', cli: 'Script' };
+  const ACTIONS = { enable: 'Switched on', disable: 'Switched off', schedule: 'Run time changed', run: 'Run now', 'dry-run': 'Dry run' };
+  const duration = (r) => {
+    if (!r.startedAt || !r.finishedAt) return '';
+    const s = Math.round((new Date(r.finishedAt) - new Date(r.startedAt)) / 1000);
+    return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (Math.round(s / 360) / 10) + ' h';
+  };
+  const countList = (counts) => Object.entries(counts || {}).filter(([, v]) => v).map(([k, v]) => words(k) + ': ' + fmt(v));
+-%>
+<main id="main">
+<div class="container main-content admin-page" id="admin-tasks" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>">
+  <h1>Scheduled tasks</h1>
+  <p class="admin-lede">
+    Jobs the app runs by itself, daily at a set hour (UTC). Each is off until switched on here, and only one
+    process runs a task at a time. A failed run is tried again after an hour, at most twice, and the admins
+    are emailed (at most once a day per task). Counts only: no account is listed here.
+  </p>
+  <% if (status.preview) { %>
+  <p class="alert alert-info" role="status">Tasks run on the live site, not in the preview. This page is read-only.</p>
+  <% } %>
+  <div id="tasks-message" class="alert d-none" role="alert"></div>
+  <p id="tasks-live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <% status.tasks.forEach(function (task) {
+       const id = 'task-' + task.name;
+       const mailMissing = task.needsMail && !status.mailReady;
+       const busy = Boolean(task.lease) || Boolean(task.request);
+  %>
+  <section class="stats-section task" id="<%= id %>" aria-labelledby="<%= id %>-heading"
+    data-task="<%= task.name %>" data-version="<%= task.version %>" data-enabled="<%= task.enabled ? '1' : '0' %>"
+    data-fingerprint="<%= [task.version, task.lease ? task.lease.startedAt && new Date(task.lease.startedAt).getTime() : '', task.request ? task.request.mode : '', task.runs[0] ? task.runs[0]._id : ''].join('|') %>">
+    <div class="task-head">
+      <h2 id="<%= id %>-heading"><%= task.title %></h2>
+      <span class="chip <%= task.enabled ? 'chip-ok' : 'chip-line' %>"><%= task.enabled ? 'On' : 'Off' %></span>
+    </div>
+    <p class="stats-lede"><%= task.description %></p>
+    <dl class="task-summary">
+      <div><dt>Run time</dt><dd>Daily at <%= hh(task.hourUtc) %> UTC</dd></div>
+      <div><dt>Next run</dt><dd><%= task.enabled && task.nextRunAt ? view.when(task.nextRunAt) : 'None: the task is off' %></dd></div>
+      <div><dt>Last run</dt><dd><%= task.lastRun ? (STATUS[task.lastRun.status] || task.lastRun.status) + ', ' + view.when(task.lastRun.finishedAt) : 'Never' %></dd></div>
+      <% if (task.sent) { %><div><dt>Emails sent <%= view.dayText(task.sent.day) %></dt><dd><%= fmt(task.sent.count) %><%= task.sent.lastAt ? ', last at ' + view.timeText(task.sent.lastAt) : '' %></dd></div><% } %>
+      <% if (task.failures && task.failures.count) { %><div><dt>Failed runs in a row</dt><dd><%= fmt(task.failures.count) %></dd></div><% } %>
+    </dl>
+    <% if (task.lease) { %>
+    <p class="app-alert task-running" data-progress="<%= task.name %>">
+      <%- icon('clock') %><span>Running since <%= view.timeText(task.lease.startedAt) %> (<%= task.lease.mode === 'dry' ? 'dry run' : TRIGGER[task.lease.trigger] || task.lease.trigger %>,
+      <%= task.lease.here ? 'in this process' : 'in another process' %>).
+      <span data-progress-counts><%= countList(task.lease.counts).join(', ') || 'Starting.' %></span></span>
+    </p>
+    <% } else if (task.request) { %>
+    <p class="app-alert task-running"><%- icon('clock') %><span><%= task.request.mode === 'dry' ? 'A dry run' : 'A run' %> is waiting to start.</span></p>
+    <% } %>
+    <% task.warnings.forEach(function (w) { %><p class="alert alert-warning task-warning"><%= w %></p><% }) %>
+    <% if (task.limitError) { %><p class="alert alert-warning">A setting is not valid, so runs are refused: <%= task.limitError %>.</p><% } %>
+    <% if (task.applyBlocked) { %><p class="alert alert-info"><%= task.applyBlocked %></p><% } %>
+    <% if (mailMissing) { %><p class="alert alert-info">This task sends email: it cannot be switched on or run without the mail settings (MAIL_SERVER, MAIL_USER). A dry run works.</p><% } %>
+
+    <% if (!status.preview) { %>
+    <div class="task-controls">
+      <% if (task.enabled) { %>
+      <button type="button" class="btn btn-outline-secondary" data-action="enabled" data-value="false"
+        data-confirm="Switch off <%= task.title %>? Runs stop until it is switched on again.">Switch off</button>
+      <% } else { %>
+      <button type="button" class="btn btn-primary" data-action="enabled" data-value="true" <%= mailMissing || task.applyBlocked ? 'disabled' : '' %>
+        data-confirm="Switch on <%= task.title %>? The first run is at <%= view.timeText(task.nextIfOn) %> on <%= view.dayText(task.nextIfOn) %>. <%= task.confirm %>">Switch on</button>
+      <% } %>
+      <div class="task-hour">
+        <label class="form-label" for="<%= id %>-hour">Run time (UTC)</label>
+        <select class="form-select" id="<%= id %>-hour" data-hour>
+          <% for (let h = 0; h < 24; h++) { %><option value="<%= h %>"<%= h === task.hourUtc ? ' selected' : '' %>><%= hh(h) %></option><% } %>
+        </select>
+        <button type="button" class="btn btn-outline-secondary" data-action="schedule">Save run time</button>
+      </div>
+      <button type="button" class="btn btn-outline-primary" data-action="run" data-value="apply" <%= !task.enabled || busy || mailMissing || task.applyBlocked ? 'disabled' : '' %>
+        data-confirm="Run <%= task.title %> now? <%= task.confirm %>">Run now</button>
+      <button type="button" class="btn btn-outline-secondary" data-action="run" data-value="dry" <%= busy ? 'disabled' : '' %>>Dry run</button>
+    </div>
+    <p class="stats-note">Run now needs the task switched on and no run going. A dry run counts what a run would do now, with a forecast; it changes nothing and sends nothing.</p>
+    <% } %>
+
+    <h3 class="task-sub">About this task</h3>
+    <ul class="task-facts">
+      <% task.facts.forEach(function (f) { %><li><%= f %></li><% }) %>
+    </ul>
+
+    <h3 class="task-sub" id="<%= id %>-runs">Recent runs</h3>
+    <% if (!task.runs.length) { %>
+    <p class="stats-empty">No runs yet.</p>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table admin-table" aria-labelledby="<%= id %>-runs">
+        <thead><tr><th scope="col">Started</th><th scope="col">Trigger</th><th scope="col">Mode</th><th scope="col">Outcome</th><th scope="col">Took</th><th scope="col">Counts</th></tr></thead>
+        <tbody>
+          <% task.runs.forEach(function (r) { const counts = countList(r.counts); %>
+          <tr>
+            <td class="date"><%= view.when(r.startedAt) %></td>
+            <td><%= TRIGGER[r.trigger] || r.trigger %><%= r.by ? ' (' + r.by + ')' : '' %></td>
+            <td><%= r.mode === 'dry' ? 'Dry run' : 'Run' %></td>
+            <td><%= STATUS[r.status] || r.status %><%= r.reason ? ': ' + r.reason : '' %></td>
+            <td class="num"><%= duration(r) %></td>
+            <td>
+              <%= counts.length ? counts.join(', ') : 'Nothing to do' %>
+              <% if (r.forecast && r.forecast.backlog) { const b = r.forecast.backlog; %>
+              <details class="stats-table-toggle">
+                <summary>Forecast</summary>
+                <ul class="task-facts">
+                  <% [7, 30, 90].forEach(function (d) { const c = r.forecast.comingUp && r.forecast.comingUp[d]; if (!c) return; %>
+                  <li>Due in <%= d %> days: <%= fmt(c.warnings) %> warnings, <%= fmt(c.reminders) %> reminders, <%= fmt(c.deletions) %> deletions</li>
+                  <% }) %>
+                  <li>Accounts due in the next 90 days: <%= fmt(b.accounts) %></li>
+                  <li><%= b.warningsDue ? 'Every due warning sent within ' + fmt(b.daysToWarnAll) + ' days at the pace' : 'No warnings due in the next 90 days' %></li>
+                  <li>Last deletion: <%= b.lastDeletionDay === null || b.lastDeletionDay === undefined ? 'none' : 'day ' + fmt(b.lastDeletionDay + 1) %>; busiest day: <%= fmt(b.busiestDayEmails) %> emails</li>
+                  <% if (!b.finished) { %><li>The backlog does not drain within three years at this pace.</li><% } %>
+                </ul>
+                <p class="stats-note">Assumes nobody uses their account again and no send fails, so real runs delete fewer and may take longer.</p>
+              </details>
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+
+    <h3 class="task-sub" id="<%= id %>-changes">Changes</h3>
+    <% if (!task.changes.length) { %>
+    <p class="stats-empty">No changes yet.</p>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table admin-table" aria-labelledby="<%= id %>-changes">
+        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+        <tbody>
+          <% task.changes.forEach(function (c) { %>
+          <tr>
+            <td class="date"><%= view.when(c.at) %></td>
+            <td class="who"><%= c.by %></td>
+            <td><%= ACTIONS[c.action] || c.action %><%= c.action === 'schedule' ? ': ' + hh(c.from) + ' to ' + hh(c.to) + ' UTC' : '' %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+  <% }) %>
+
+  <dialog class="task-dialog" id="task-confirm" aria-labelledby="task-confirm-text">
+    <form method="dialog">
+      <p id="task-confirm-text"></p>
+      <div class="d-flex flex-wrap gap-2 justify-content-end">
+        <button type="submit" class="btn btn-outline-secondary" value="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" value="ok" id="task-confirm-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+</main>
+<script src="/static/js/admin-tasks.js"></script>
+<%- include('../fragments/footer'); -%>
