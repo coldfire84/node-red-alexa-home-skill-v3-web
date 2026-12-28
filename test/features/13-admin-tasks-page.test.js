@@ -53,7 +53,8 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     async function onlyStartedUntilLive() {
       assert.equal(real.applyBlocked, undefined, 'real runs are not refused');
       const page = await withMail(() => agent.get('/admin/tasks'));
-      assert.match(page.text, /after 1 year takes effect, a run only finishes deletions that have already started\./);
+      assert.match(page.text, /after 1 year takes effect, a run only finishes deletions that have already started, including accounts whose owners asked for deletion\. Warning emails and new deletions of unused accounts start with a later release/);
+      assert.match(page.text, /A run finishes deletions that have already started and sends their confirmation emails\./);
       // A deletion its owner started in My Account that stopped part way
       const owner = await fixtures.createUser();
       await fixtures.createDevice(owner);

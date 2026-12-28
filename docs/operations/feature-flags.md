@@ -4,12 +4,12 @@ Four settings control features that wait for the privacy notice or need a
 choice before they go live. The first 3 are off by default. `SUPPORT_EMAIL`
 has a default address.
 
-| Setting                    | Where                                           | Default                | What it does when on                                                                                                                                               |
-| -------------------------- | ----------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NOTICE_LIVE`              | Constant in `src/services/inactive-accounts.js` | `false`                | Allows runs of the unused-account task that send email and delete accounts. While it is `false`, only test runs work.                                              |
-| `RECORD_ADDIN_VERSIONS`    | Environment variable                            | Unset (off)            | Records the add-in version group and the time of the last presence message on each account. Set it to `1` to switch it on.                                         |
-| `EMAIL_DUPLICATE_INSTALLS` | Environment variable                            | Unset (off)            | Emails the owner when 2 copies of one Node-RED install keep replacing each other. Set it to `1` to switch it on. While it is off, the app only counts these cases. |
-| `SUPPORT_EMAIL`            | Environment variable                            | `support@cb-net.co.uk` | The address for help in the email sent to the old address after an email address change.                                                                           |
+| Setting                    | Where                                           | Default                | What it does when on                                                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NOTICE_LIVE`              | Constant in `src/services/inactive-accounts.js` | `false`                | Lets the unused-account task send warning emails and start new deletions of unused accounts. While it is `false`, real runs only finish deletions that have already started, including those owners asked for. |
+| `RECORD_ADDIN_VERSIONS`    | Environment variable                            | Unset (off)            | Records the add-in version group and the time of the last presence message on each account. Set it to `1` to switch it on.                                                                                     |
+| `EMAIL_DUPLICATE_INSTALLS` | Environment variable                            | Unset (off)            | Emails the owner when 2 copies of one Node-RED install keep replacing each other. Set it to `1` to switch it on. While it is off, the app only counts these cases.                                             |
+| `SUPPORT_EMAIL`            | Environment variable                            | `support@cb-net.co.uk` | The address for help in the email sent to the old address after an email address change.                                                                                                                       |
 
 ## When to switch them on
 

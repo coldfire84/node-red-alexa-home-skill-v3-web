@@ -56,7 +56,9 @@ policy takes effect. The switches are described in
 1. Set `RECORD_ADDIN_VERSIONS=1` and restart the web app.
 2. Set `EMAIL_DUPLICATE_INSTALLS=1` and restart the web app.
 3. Set `NOTICE_LIVE` to `true` in a code change and release it. Until then,
-   the unused-account task allows only test runs.
+   the unused-account task only finishes deletions that have already
+   started, including those owners asked for. Warning emails and new
+   deletions of unused accounts start with that release.
 
 ## Roll back
 

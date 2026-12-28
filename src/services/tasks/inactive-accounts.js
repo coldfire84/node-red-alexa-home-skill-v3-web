@@ -97,9 +97,10 @@ function warnings({ limits, hourUtc }) {
 
 // Until the privacy notice that states the one-year period takes effect
 // (NOTICE_LIVE in services/inactive-accounts.js), a real run only finishes
-// deletions already started, such as those their owners asked for
+// deletions already started, such as those their owners asked for: no
+// warnings and no new deletions of unused accounts
 const NOT_LIVE =
-  'Until the privacy notice about deleting unused accounts after 1 year takes effect, a run only finishes deletions that have already started.';
+  'Until the privacy notice about deleting unused accounts after 1 year takes effect, a run only finishes deletions that have already started, including accounts whose owners asked for deletion. Warning emails and new deletions of unused accounts start with a later release, on or after that date.';
 
 // The job's settings with the run hour saved for the task, so deletion
 // days are rounded up to the hour the task really runs at
@@ -118,7 +119,9 @@ const task = {
     'Deletes accounts not used for 1 year, after a warning email and a reminder email.',
   hourUtc: 3,
   needs: ['mail'],
-  confirm: 'A run sends warning emails and deletes accounts.',
+  confirm: job.NOTICE_LIVE
+    ? 'A run sends warning emails and deletes accounts.'
+    : 'A run finishes deletions that have already started and sends their confirmation emails.',
   reasons: ['mail limit', 'mail unavailable'],
   limits: () => limitsFrom(),
   facts,
