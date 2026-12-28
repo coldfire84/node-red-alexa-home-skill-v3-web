@@ -806,21 +806,17 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
           function (returnValue) {
             if (returnValue == true) {
               // ssendEventUid(req.path, "Security", "Send re-verification email", req.ip, account.username, req.headers['user-agent']);
-              logger.log(
-                'info',
-                '[Verify Resend] A new verification email has been sent to: ' +
-                  account.email
-              );
+              logger.log('info', '[Verify Resend] Verification email sent', {
+                account: String(account._id),
+              });
               return res
                 .status(202)
                 .type('text/plain')
                 .send(req.t('api.verificationResent', { email: account.email }) + preview.mailNote(req));
             } else {
-              logger.log(
-                'error',
-                '[Verify Resend] Failed to send verification email to: ' +
-                  account.email
-              );
+              logger.log('error', '[Verify Resend] Verification email not sent', {
+                account: String(account._id),
+              });
               return res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
             }
           }
