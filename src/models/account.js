@@ -66,14 +66,22 @@ var Account = new Schema({
   // reminder (cleared once recorded or failed), so overlapping runs never
   // send the same email twice. refused: runs on which the warning or
   // reminder (kind 'warn' or 'remind') was refused outright for the
-  // address, and the first such attempt; undeliverable: the step recorded
-  // from its first attempt after three refused runs.
+  // address at RCPT TO, and the first such attempt, for one address (a
+  // fingerprint of it) and one period of inactivity (episode: the last use
+  // for a warning, the warning for a reminder); undeliverable: the step
+  // recorded from its first attempt after three refused runs.
   inactivity: {
     warnedAt: Date,
     remindedAt: Date,
     deleteOn: Date,
     sending: Date,
-    refused: { kind: String, count: Number, firstAt: Date },
+    refused: {
+      kind: String,
+      count: Number,
+      firstAt: Date,
+      address: String,
+      episode: Date,
+    },
     undeliverable: { warning: Boolean, reminder: Boolean },
   },
   // Set when the account's deletion has started (services/

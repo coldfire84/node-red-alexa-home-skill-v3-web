@@ -61,16 +61,29 @@ module.exports = async (t, { fixtures, SRC }) => {
   }
   const scopeOf = (ids) => ({ _id: { $in: ids } });
 
-  await t.test('mail outcomes: 4xx is a limit, 5.1.x and 5.2.x refuse the address, login failures make mail unavailable', () => {
-    const o = (responseCode, response, code) => Mailer.outcomeOf({ responseCode, response, code });
-    assert.equal(o(421, '421 4.7.0 Try again later'), 'limit');
-    assert.equal(o(450, '450 4.2.1 Mailbox busy'), 'limit');
-    assert.equal(o(550, '550 5.1.1 User unknown'), 'refused');
-    assert.equal(o(552, '552 5.2.2 Mailbox full'), 'refused');
-    assert.equal(o(554, '554 5.7.1 Daily sending limit exceeded'), 'limit');
-    assert.equal(o(550, '550 Rejected'), 'limit');
-    assert.equal(o(550, '550 Rejected', 'EENVELOPE'), 'refused');
-    assert.equal(o(535, '535 5.7.8 Authentication failed', 'EAUTH'), 'unavailable');
+  await t.test('mail outcomes: only a recipient refused for good at RCPT TO counts; any other 5xx or 4xx stops the run', () => {
+    const o = (command, responseCode, response, code) => Mailer.outcomeOf({ command, responseCode, response, code });
+    // The recipient, refused for good, at RCPT TO
+    assert.equal(o('RCPT TO', 550, '550 5.1.1 User unknown', 'EENVELOPE'), 'refused');
+    assert.equal(o('RCPT TO', 550, '550-5.1.1 The email account does not exist'), 'refused');
+    assert.equal(o('RCPT TO', 553, '553 5.1.3 Bad address syntax'), 'refused');
+    assert.equal(o('RCPT TO', 550, '550 5.1.10 Null MX'), 'refused');
+    assert.equal(o('RCPT TO', 550, '550 5.2.1 Mailbox disabled'), 'refused');
+    // The same codes for another command: the sender or the message
+    assert.equal(o('MAIL FROM', 550, '550 5.1.1 Sender unknown'), 'limit');
+    assert.equal(o('DATA', 550, '550 5.1.1 User unknown'), 'limit');
+    assert.equal(o('', 550, '550 5.1.1 User unknown', 'EENVELOPE'), 'limit');
+    // At RCPT TO but not clearly this recipient for good
+    assert.equal(o('RCPT TO', 552, '552 5.2.2 Mailbox full'), 'limit');
+    assert.equal(o('RCPT TO', 550, '550 5.7.1 Relaying denied'), 'limit');
+    assert.equal(o('RCPT TO', 554, '554 5.7.1 Daily sending limit exceeded'), 'limit');
+    assert.equal(o('RCPT TO', 550, '550 Rejected', 'EENVELOPE'), 'limit');
+    assert.equal(o('RCPT TO', 452, '452 4.2.2 Mailbox full'), 'limit');
+    // Size, policy and limits
+    assert.equal(o('DATA', 552, '552 5.3.4 Message too big'), 'limit');
+    assert.equal(o('RCPT TO', 421, '421 4.7.0 Try again later'), 'limit');
+    // Sign-in and connection
+    assert.equal(o('AUTH PLAIN', 535, '535 5.7.8 Authentication failed', 'EAUTH'), 'unavailable');
     assert.equal(Mailer.outcomeOf({ code: 'ECONNECTION' }), 'unavailable');
     assert.equal(Mailer.outcomeOf(new Error('socket hang up')), 'unavailable');
     assert.equal(Mailer.outcomeOf(undefined), 'unavailable');
@@ -115,13 +128,35 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(slots[0], '2028-06-01T03:00:00.000Z', 'waits for the window');
     assert.equal(slots[1], '2028-06-01T03:01:30.000Z', '90 seconds apart');
     assert.ok(slots.at(-1) < '2028-06-01T07:00:00.000Z');
-    // A smaller cap; a slot given back
+    // A smaller cap for the run
     const q = pace.createPace(Object.assign({}, limits, { maxEmails: 2 }), fakeTime('2028-06-01T03:00:00Z'));
-    assert.equal(await q.slotAsync(), true);
-    q.giveBack();
     assert.equal(await q.slotAsync(), true);
     assert.equal(await q.slotAsync(), true);
     assert.equal(await q.slotAsync(), false);
+    // The send state is shared: a second run (a restart, a take-over, the
+    // script) keeps the gap and the day's budget of the first
+    const shared = pace.memoryStore();
+    const t1 = fakeTime('2028-06-01T03:00:00Z');
+    const first = pace.createPace(Object.assign({}, limits, { maxEmails: 2 }), Object.assign({ store: shared }, t1));
+    assert.equal(await first.slotAsync(), true);
+    assert.equal(await first.slotAsync(), true);
+    assert.equal(t1.now.toISOString(), '2028-06-01T03:01:30.000Z');
+    const t2 = fakeTime('2028-06-01T03:01:31Z');
+    const second = pace.createPace(limits, Object.assign({ store: shared }, t2));
+    assert.equal(await second.slotAsync(), true);
+    assert.equal(t2.now.toISOString(), '2028-06-01T03:03:00.000Z', 'the gap from the other run');
+    const small = { perHour: 40, windowStart: 180, windowEnd: 185, maxEmails: 160 };
+    const third = pace.createPace(small, Object.assign({ store: pace.memoryStore() }, fakeTime('2028-06-01T03:00:00Z')));
+    let n = 0;
+    while (await third.slotAsync()) n += 1;
+    assert.equal(n, 3, 'the day budget of a short window');
+    // A confirmation for a deletion made keeps the gap, not the window
+    const lateTime = fakeTime('2028-06-01T06:59:30Z');
+    const latePace = pace.createPace(limits, Object.assign({ store: shared }, lateTime));
+    assert.equal(await latePace.slotAsync(), true);
+    assert.equal(await latePace.slotAsync(), false, 'the next slot is after the window');
+    assert.equal(await latePace.slotAsync(null, { late: true }), true);
+    assert.equal(lateTime.now.toISOString(), '2028-06-01T07:01:00.000Z');
     // Started after the window: no slot
     const late = pace.createPace(limits, fakeTime('2028-06-01T07:00:00Z'));
     assert.equal(await late.slotAsync(), false);
@@ -149,8 +184,9 @@ module.exports = async (t, { fixtures, SRC }) => {
     // Each deletion day comes from that account's own warning time
     const warned = await Account.find({ _id: { $in: ids }, 'inactivity.warnedAt': { $exists: true } }).lean();
     for (const a of warned) {
-      const day = Math.ceil((a.inactivity.warnedAt.getTime() + 30 * DAY) / DAY) * DAY;
+      const day = job.ceilRun(a.inactivity.warnedAt.getTime() + 30 * DAY).getTime();
       assert.equal(a.inactivity.deleteOn.getTime(), Math.max(day, at('2028-06-02').getTime()));
+      assert.equal(a.inactivity.deleteOn.toISOString(), job.ceilRun(a.inactivity.warnedAt.getTime() + 30 * DAY).toISOString(), 'rounded up to the run time');
     }
     await Account.deleteMany({ _id: { $in: ids } });
   });
@@ -197,10 +233,123 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(c.undeliverableWarnings, 1);
     a = (await Account.findById(id).lean()).inactivity;
     assert.equal(a.warnedAt.toISOString(), '2028-06-01T03:00:00.000Z');
-    assert.equal(a.deleteOn.toISOString(), '2028-07-02T00:00:00.000Z', '30 days from the first attempt, rounded up');
+    assert.equal(a.deleteOn.toISOString(), '2028-07-01T03:00:00.000Z', '30 days from the first attempt, rounded up');
     assert.equal(a.undeliverable.warning, true);
     assert.equal(a.refused, undefined);
     await Account.deleteOne({ _id: id });
+  });
+
+  // Refusals as the mail server gives them: RCPT TO, 550 5.1.1
+  const gone = () => Mailer.outcomeOf({ command: 'RCPT TO', responseCode: 550, response: '550 5.1.1 User unknown', code: 'EENVELOPE' });
+  const runOn = (ids, when, m) => {
+    const time = fakeTime(when);
+    return job.runAsync({ apply: true, clock: time.clock, sleep: time.sleep, mailer: m, limits: task.limitsFrom({}), scope: scopeOf(ids) });
+  };
+  const inactivity = async (id) => ((await Account.findById(id).lean()) || {}).inactivity || {};
+
+  await t.test('a refusal for the sender, the message or a policy stops the run and counts nothing towards undeliverable', async () => {
+    const [id] = await unused(1);
+    const m = mailer(() => Mailer.outcomeOf({ command: 'MAIL FROM', responseCode: 550, response: '550 5.1.0 Sender rejected' }));
+    await assert.rejects(runOn([id], '2028-06-01T03:00:00Z', m), (e) => e.reason === 'mail limit');
+    const s = await inactivity(id);
+    assert.equal(s.refused, undefined);
+    assert.equal(s.warnedAt, undefined);
+    await Account.deleteOne({ _id: id });
+  });
+
+  await t.test('the refusal streak belongs to one address: a new address starts it again; a temporary error in between leaves it', async () => {
+    const [id] = await unused(1);
+    await runOn([id], '2028-06-01T03:00:00Z', mailer(gone));
+    await runOn([id], '2028-06-02T03:00:00Z', mailer(gone));
+    assert.equal((await inactivity(id)).refused.count, 2);
+    await Account.updateOne({ _id: id }, { $set: { email: 'new-address-' + id + '@example.test' } });
+    await runOn([id], '2028-06-03T03:00:00Z', mailer(gone));
+    let s = await inactivity(id);
+    assert.equal(s.refused.count, 1, 'a new address: a new streak');
+    assert.equal(s.refused.firstAt.toISOString(), '2028-06-03T03:00:00.000Z');
+    assert.ok(!JSON.stringify(s.refused).includes('example.test'), 'a fingerprint, not the address');
+    // A temporary error: the run stops, the streak stays
+    await assert.rejects(runOn([id], '2028-06-04T03:00:00Z', mailer(() => 'limit')), (e) => e.reason === 'mail limit');
+    assert.equal((await inactivity(id)).refused.count, 1);
+    await runOn([id], '2028-06-05T03:00:00Z', mailer(gone));
+    await runOn([id], '2028-06-06T03:00:00Z', mailer(gone));
+    s = await inactivity(id);
+    assert.equal(s.warnedAt.toISOString(), '2028-06-03T03:00:00.000Z', 'from the first refusal at this address');
+    assert.equal(s.undeliverable.warning, true);
+    await Account.deleteOne({ _id: id });
+  });
+
+  await t.test('an address changed while the email was being refused: the refusal is not counted', async () => {
+    const [id] = await unused(1);
+    const m = mailer(() => 'refused');
+    const send = m.send;
+    m.send = function (to, ...rest) {
+      Account.updateOne({ _id: id }, { $set: { email: 'changed-' + id + '@example.test' } }).then(() => send.call(this, to, ...rest));
+    };
+    await runOn([id], '2028-06-01T03:00:00Z', m);
+    const s = await inactivity(id);
+    assert.equal(s.refused, undefined);
+    assert.equal(s.sending, undefined, 'the claim is released');
+    await Account.deleteOne({ _id: id });
+  });
+
+  await t.test('a dead address all the way: warning and reminder recorded from their first attempts, then the deletion', async () => {
+    const [id] = await unused(1);
+    for (const day of ['01', '02', '03']) await runOn([id], '2028-06-' + day + 'T03:00:00Z', mailer(gone));
+    let s = await inactivity(id);
+    assert.equal(s.warnedAt.toISOString(), '2028-06-01T03:00:00.000Z');
+    assert.equal(s.deleteOn.toISOString(), '2028-07-01T03:00:00.000Z');
+    for (const day of ['24', '25']) {
+      const c = await runOn([id], '2028-06-' + day + 'T03:00:00Z', mailer(gone));
+      assert.equal(c.refusedReminders, 1);
+    }
+    const c = await runOn([id], '2028-06-26T03:00:00Z', mailer(gone));
+    assert.equal(c.undeliverableReminders, 1);
+    s = await inactivity(id);
+    assert.equal(s.remindedAt.toISOString(), '2028-06-24T03:00:00.000Z');
+    assert.equal(s.deleteOn.toISOString(), '2028-07-01T03:00:00.000Z');
+    assert.equal(s.undeliverable.reminder, true);
+    let d = await runOn([id], '2028-07-01T02:59:00Z', mailer(gone));
+    assert.equal(d.deletions, 0);
+    d = await runOn([id], '2028-07-01T03:00:00Z', mailer(gone));
+    assert.equal(d.deletions, 1);
+    assert.equal(d.refusedConfirmations, 1, 'counted, not retried');
+    assert.equal(await Account.countDocuments({ _id: id }), 0);
+  });
+
+  await t.test('send times across runs and confirmations keep the gap, from the shared send state', async () => {
+    const [due] = await unused(1, {
+      inactivity: { warnedAt: at('2028-05-01T03:00:00Z'), remindedAt: at('2028-05-25T03:00:00Z'), deleteOn: at('2028-06-01T03:00:00Z') },
+    });
+    const ids = (await unused(3)).concat(due);
+    const store = pace.memoryStore();
+    const time = fakeTime('2028-06-01T03:00:00Z');
+    const times = [];
+    const m = mailer(() => {
+      times.push(time.now.getTime());
+      return true;
+    });
+    const limits = Object.assign(task.limitsFrom({}), { maxEmails: 2 });
+    const runOnce = () => job.runAsync({ apply: true, clock: time.clock, sleep: time.sleep, mailer: m, limits, scope: scopeOf(ids), paceStore: store });
+    let c = await runOnce();
+    assert.equal(c.deletions + c.confirmations + c.warnings, 1 + 1 + 1);
+    // Straight after, another run (the script, or a process that took over)
+    c = await runOnce();
+    assert.equal(c.warnings, 2);
+    assert.equal(times.length, 4);
+    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 90 * 1000, 'gap ' + i + ': ' + (times[i] - times[i - 1]));
+    await Account.deleteMany({ _id: { $in: ids } });
+  });
+
+  await t.test('a stopped deletion is finished; a confirmation that cannot be sent stops the run (mail unavailable)', async () => {
+    const [id] = await unused(1, { deleting: { at: at('2028-05-31T00:00:00Z'), reason: 'inactive' } });
+    await assert.rejects(runOn([id], '2028-06-01T03:00:00Z', mailer(() => 'unavailable')), (e) => {
+      assert.equal(e.reason, 'mail unavailable');
+      assert.equal(e.counts.resumedDeletions, 1);
+      assert.equal(e.counts.failedConfirmations, 1);
+      return true;
+    });
+    assert.equal(await Account.countDocuments({ _id: id }), 0);
   });
 
   await t.test('the backlog forecast matches runs day by day within two days', async () => {

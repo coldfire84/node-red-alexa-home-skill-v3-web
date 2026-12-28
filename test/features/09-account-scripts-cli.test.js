@@ -75,27 +75,22 @@ module.exports = async (t, { SRC }) => {
       assert.deepEqual(await accounts.find({}).sort({ _id: 1 }).toArray(), before);
     });
 
-    await t.test('--apply finishes a stopped deletion; a confirmation that cannot be sent is a failure, logged without the address or server text', async () => {
-      // Nothing listens on the mail port here: the real mailer fails at once
+    await t.test('--apply is refused until the one-year texts are live: recorded, nothing changed', async () => {
       const r = await runScript('inactive-accounts.js', ['--apply'], {
         cwd,
         env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
       });
       assert.equal(r.status, 1, r.stdout + r.stderr);
-      assert.match(r.stdout, /Deletions stopped part way, finished: 1/);
-      assert.match(r.stdout, /Failed: 0 warnings, 0 reminders, 0 deletions, 1 confirmations/);
-      assert.match(r.stdout, /Run failed \(mail unavailable\)/, 'sending stops at the first mail error');
-      // The run is recorded like a scheduled one, and the lease released
+      assert.match(r.stdout, /Run refused \(notice not live\)/);
+      // The refusal is recorded like a scheduled run, and the lease released
       const record = await db.db.collection('taskruns').findOne({ task: 'inactive-accounts' });
       assert.equal(record.trigger, 'cli');
-      assert.equal(record.status, 'failed');
-      assert.equal(record.counts.resumedDeletions, 1);
+      assert.equal(record.status, 'refused');
+      assert.deepEqual(record.counts || {}, {});
       assert.equal((await db.db.collection('scheduledtasks').findOne({ _id: 'inactive-accounts' })).lease, null);
-      assert.match(r.stdout + r.stderr, /Error sending email, subject: [^\n]*, error: (E[A-Z]+|Error)/);
       noPii(r);
-      assert.equal(await accounts.countDocuments({ username: stopped.username }), 0);
-      assert.equal(await devices.countDocuments({ username: stopped.username }), 0);
-      assert.equal(await accounts.countDocuments({ username: old.username }), 1, 'not due: kept');
+      assert.equal(await accounts.countDocuments({ username: stopped.username }), 1, 'the stopped deletion waits');
+      assert.equal(await accounts.countDocuments({ username: old.username }), 1);
     });
 
     await t.test('--apply refuses while another run holds the lease, and never raises the caps', async () => {

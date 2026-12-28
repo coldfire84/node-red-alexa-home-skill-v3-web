@@ -65,59 +65,109 @@ function sleepAsync(ms, signal) {
 }
 
 /**
+ * The send state of a single process (tests, and runs without a shared
+ * one): { lastAt, day, used }, changed only when lastAt is as read.
+ */
+function memoryStore() {
+  let state = {};
+  const ms = (d) => (d ? new Date(d).getTime() : null);
+  return {
+    async readAsync() {
+      return state;
+    },
+    async takeAsync(expectedLastAt, next) {
+      if (ms(state.lastAt) !== ms(expectedLastAt)) return false;
+      state = next;
+      return true;
+    },
+  };
+}
+
+/**
  * The pace of one run. limits: { perHour, windowStart, windowEnd (minutes
- * of the UTC day), maxEmails (at most this many; the day's budget when
- * lower) }; clock: the time; sleep(ms, signal): waits (tests move a fake
- * clock instead). The window is the one of the day the run started.
+ * of the UTC day), maxEmails (at most this many in this run) }; clock: the
+ * time; sleep(ms, signal): waits (tests move a fake clock instead); store:
+ * where the send state lives ({ lastAt, day, used }: the last send, and
+ * the emails of that UTC day), shared by every run of the job (the task's
+ * document), so a restart, a take-over or a run from the script keeps the
+ * gap and the day's budget. The window is the one of the day the run
+ * started. A slot is taken just before each email is handed to the mail
+ * server: the gap and the closing time are checked then.
  */
 function createPace(
   limits,
-  { clock = () => new Date(), sleep = sleepAsync } = {}
+  { clock = () => new Date(), sleep = sleepAsync, store = memoryStore() } = {}
 ) {
   const gap = HOUR_MS / limits.perHour;
-  const budget = Math.min(
-    dayBudget(limits),
-    Number.isFinite(limits.maxEmails) ? limits.maxEmails : Infinity
-  );
+  const dayCap = dayBudget(limits);
+  const runCap = Number.isFinite(limits.maxEmails)
+    ? Math.min(limits.maxEmails, dayCap)
+    : dayCap;
   const day = Math.floor(clock().getTime() / DAY_MS) * DAY_MS;
   const open = day + limits.windowStart * 60 * 1000;
   const close = day + limits.windowEnd * 60 * 1000;
-  let last = null;
   let used = 0;
+  const usedToday = (state) =>
+    state.day && new Date(state.day).getTime() === day ? state.used || 0 : 0;
 
   /**
-   * Waits for the next slot. Resolves true when an email may be sent now;
-   * false when the budget is used up, the window has closed (or will
-   * before the next slot), or signal was aborted.
+   * Waits for the next slot and takes it. Resolves true when an email may
+   * be sent now; false when this run's or the day's budget is used up,
+   * the window has closed (or will before the next slot), or signal was
+   * aborted. late: a confirmation for a deletion already made, which
+   * keeps the gap but not the window or the budgets.
    */
-  async function slotAsync(signal) {
-    if (used >= budget || (signal && signal.aborted)) return false;
-    const now = clock().getTime();
-    const at = Math.max(now, open, last === null ? 0 : last + gap);
-    if (at >= close) return false;
-    if (at > now) {
-      await sleep(at - now, signal);
+  async function slotAsync(signal, { late = false } = {}) {
+    for (;;) {
       if (signal && signal.aborted) return false;
+      if (!late && used >= runCap) return false;
+      const state = (await store.readAsync()) || {};
+      const today = usedToday(state);
+      if (!late && today >= dayCap) return false;
+      const now = clock().getTime();
+      const last = state.lastAt ? new Date(state.lastAt).getTime() : null;
+      const at = Math.max(now, late ? 0 : open, last === null ? 0 : last + gap);
+      if (!late && at >= close) return false;
+      if (at > now) {
+        await sleep(at - now, signal);
+        continue;
+      }
+      const taken = await store.takeAsync(state.lastAt || null, {
+        lastAt: new Date(now),
+        day: new Date(day),
+        used: today + 1,
+      });
+      if (taken) {
+        used += 1;
+        return true;
+      }
+      // Another sender took it first: read again
     }
-    last = Math.max(at, clock().getTime());
-    used += 1;
-    return true;
   }
 
-  /** A slot taken but not used for an email: back to the budget. */
-  function giveBack() {
-    if (used > 0) used -= 1;
+  /** Whether an email could still go out in this run (no wait, no slot taken). */
+  async function roomAsync() {
+    if (used >= runCap) return false;
+    const state = (await store.readAsync()) || {};
+    if (usedToday(state) >= dayCap) return false;
+    const last = state.lastAt ? new Date(state.lastAt).getTime() : null;
+    const at = Math.max(
+      clock().getTime(),
+      open,
+      last === null ? 0 : last + gap
+    );
+    return at < close;
   }
 
   return {
     slotAsync,
-    giveBack,
-    budget,
+    roomAsync,
+    budget: runCap,
     get used() {
       return used;
     },
     get left() {
-      return budget - used;
+      return runCap - used;
     },
   };
 }
@@ -130,5 +180,6 @@ module.exports = {
   hourInWindow,
   sleepAsync,
   createPace,
+  memoryStore,
   PaceSettingError,
 };

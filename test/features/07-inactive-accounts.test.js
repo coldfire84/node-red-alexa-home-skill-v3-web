@@ -54,13 +54,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(c.warnings, 1);
     const s = await state(u);
     assert.equal(s.warnedAt.toISOString(), '2029-02-08T03:00:00.000Z');
-    // At least 30 days after the warning, on a day boundary
-    assert.equal(s.deleteOn.toISOString(), '2029-03-11T00:00:00.000Z');
+    // At least 30 days after the warning, rounded up to the run time
+    assert.equal(s.deleteOn.toISOString(), '2029-03-10T03:00:00.000Z');
     assert.equal(mailer.sent.length, 1);
     const warning = mailer.sent[0];
     assert.equal(warning.to, u.email);
     assert.deepEqual(warning.options, { hideAddress: true });
-    assert.match(warning.subject, /11\. März 2029/, 'in the account language, with the date');
+    assert.match(warning.subject, /10\. März 2029/, 'in the account language, with the date');
     assert.ok(warning.text.includes(u.username));
     assert.match(warning.text, /https:\/\/red\.example\.test\/de\/login/, 'how to keep it, in the account language');
     assert.match(warning.text, /Alexa, Google Home oder Node-RED/);
@@ -69,18 +69,19 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
     c = await go('2029-02-09T03:00Z');
     assert.equal(c.warnings + c.reminders, 0, 'each email once');
-    c = await go('2029-03-03T03:00Z');
+    c = await go('2029-03-02T03:00Z');
     assert.equal(c.reminders, 0, '8 days before: no reminder yet');
-    c = await go('2029-03-04T03:00Z');
+    c = await go('2029-03-03T03:00Z');
     assert.equal(c.reminders, 1);
+    assert.equal((await state(u)).deleteOn.toISOString(), '2029-03-10T03:00:00.000Z', 'on time: the day stays');
     assert.ok((await state(u)).remindedAt);
     assert.match(mailer.sent[1].subject, /^Erinnerung/);
-    c = await go('2029-03-05T03:00Z');
+    c = await go('2029-03-04T03:00Z');
     assert.equal(c.reminders, 0, 'one reminder');
-    c = await go('2029-03-10T23:59Z');
+    c = await go('2029-03-10T02:59Z');
     assert.equal(c.deletions, 0, 'not before the day');
     assert.ok(await Account.exists({ _id: u._id }));
-    c = await go('2029-03-11T03:00Z');
+    c = await go('2029-03-10T03:00Z');
     assert.equal(c.deletions, 1);
     assert.equal(c.confirmations, 1);
     assert.equal(await Account.exists({ _id: u._id }), null);
@@ -94,8 +95,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const u = await user({ lastSeen: { alexa: at('2028-03-10') } });
     const mailer = fakeMailer();
     await run([u], { apply: true, now: at('2029-02-10T03:00Z'), mailer });
-    assert.equal(mailer.sent[0].subject, 'Your Test Brand account will be deleted on 13 March 2029');
-    assert.match(mailer.sent[0].text, /Your Test Brand account, username \S+, is due to be deleted on 13 March 2029\./);
+    assert.equal(mailer.sent[0].subject, 'Your Test Brand account will be deleted on 12 March 2029');
+    assert.match(mailer.sent[0].text, /Your Test Brand account, username \S+, is due to be deleted on 12 March 2029\./);
     assert.match(mailer.sent[0].text, /open My Account and select Delete account/);
     assert.ok(!/&#39;|&amp;/.test(mailer.sent[0].text), 'plain text is not HTML-escaped');
   });
@@ -125,12 +126,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     let c = await go('2029-06-01T03:00Z');
     assert.equal(c.warnings, 1);
     assert.equal(c.deletions, 0);
-    assert.equal((await state(u)).deleteOn.toISOString(), '2029-07-02T00:00:00.000Z');
+    assert.equal((await state(u)).deleteOn.toISOString(), '2029-07-01T03:00:00.000Z');
     c = await go('2029-07-01T03:00Z');
     assert.equal(c.deletions, 0);
     assert.equal(c.reminders, 1, 'the reminder still comes');
     // Sent six days late: the day moves to 7 days after it
-    assert.equal((await state(u)).deleteOn.toISOString(), '2029-07-08T00:00:00.000Z');
+    assert.equal((await state(u)).deleteOn.toISOString(), '2029-07-08T03:00:00.000Z');
     // A deletion day set too early (by hand) does not shorten the notice
     await Account.updateOne({ _id: u._id }, { $set: { 'inactivity.deleteOn': at('2029-06-05') } });
     c = await go('2029-07-01T23:00Z');
@@ -176,12 +177,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // Nothing is deleted before tracking start plus one year
     const mailer = fakeMailer();
     await run([old], { apply: true, now: at('2027-11-24T03:00Z'), mailer });
-    assert.equal((await state(old)).deleteOn.toISOString(), '2027-12-25T00:00:00.000Z');
+    assert.equal((await state(old)).deleteOn.toISOString(), '2027-12-24T03:00:00.000Z');
     const c = await run([old], { apply: true, now: at('2027-12-23T23:59Z'), mailer });
     assert.equal(c.deletions, 0);
-    // The reminder came five days late, so the day moved on with it
+    // The reminder came late, so the day moved on with it: 7 days after
+    // it, rounded up to the run time
     assert.equal(c.reminders, 1);
-    assert.equal((await state(old)).deleteOn.toISOString(), '2027-12-30T00:00:00.000Z');
+    assert.equal((await state(old)).deleteOn.toISOString(), '2027-12-31T03:00:00.000Z');
   });
 
   await t.test('superusers are never warned or deleted', async () => {

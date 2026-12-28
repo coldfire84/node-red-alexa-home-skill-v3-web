@@ -1,7 +1,9 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
 // The unused-account job (services/inactive-accounts.js) as a scheduled
-// task: daily at 03:00 UTC by default, off until an admin switches it on.
+// task: daily at 03:00 UTC by default, off until an admin switches it on,
+// and real runs refused until the emails and the privacy notice state the
+// one-year period (NOTICE_LIVE).
 // Its caps come from the environment at each run, because they depend on
 // the mail provider's limits:
 //   INACTIVE_SEND_WINDOW    the UTC hours it sends in (03:00-07:00)
@@ -94,6 +96,11 @@ function warnings({ limits, hourUtc }) {
   ];
 }
 
+// Real runs wait for the emails and the privacy notice to state the
+// one-year period (NOTICE_LIVE in services/inactive-accounts.js)
+const NOT_LIVE =
+  'Real runs are off until the privacy notice and the emails state the one-year period; dry runs work.';
+
 const task = {
   name: 'inactive-accounts',
   title: 'Delete unused accounts',
@@ -101,6 +108,9 @@ const task = {
   hourUtc: 3,
   needs: ['mail'],
   confirm: 'It sends emails and deletes accounts.',
+  // Why a real run is not allowed now, or null
+  applyBlocked: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
+  reasons: ['mail limit', 'mail unavailable'],
   limits: () => limitsFrom(),
   facts,
   warnings,
@@ -112,6 +122,8 @@ const task = {
       limits: ctx.limits,
       signal: ctx.signal,
       progress: ctx.progress,
+      paceStore: ctx.paceStore,
+      live: ctx.live,
       mailer: ctx.apply ? new Mailer() : undefined,
     });
   },
@@ -120,4 +132,4 @@ const task = {
   },
 };
 
-module.exports = { task, limitsFrom, facts, warnings, DEFAULTS };
+module.exports = { task, limitsFrom, facts, warnings, DEFAULTS, NOT_LIVE };

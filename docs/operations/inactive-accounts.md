@@ -25,6 +25,12 @@ The period, the warning and reminder days and the tracking start are
 constants in `src/services/inactive-accounts.js` (`SETTINGS`), not
 settings: they are what the privacy notice and the emails promise.
 
+**Real runs are off for now.** The privacy notice and the emails in the
+locale files still state two years. Until the change that updates them
+also sets `NOTICE_LIVE` to `true` in `src/services/inactive-accounts.js`,
+the task cannot be switched on, **Run now** and `--apply` are refused
+(recorded as "notice not live"), and dry runs work as usual.
+
 **Timeline**
 
 | When | What happens |
@@ -32,6 +38,13 @@ settings: they are what the privacy notice and the emails promise.
 | 30 days before one year without use | First warning email; the deletion day is set (`inactivity.deleteOn`) |
 | 7 days before the deletion day | Reminder email |
 | The deletion day, and 7 days after the reminder | Account deleted, then a short confirmation email |
+
+The deletion day is a time: the full notice period from when the mail
+server accepted the email, rounded up to the next 03:00 UTC (the run
+time). The email states that day, the account stores it, and the job
+deletes on the first run at or after it. If acceptance is delayed past a
+run time, the stored day moves on with it, never earlier than the day the
+email stated.
 
 - Every warning gives at least 30 days' notice, counted from when the mail
   server accepted it. A deletion needs all of: one year since last use,
@@ -88,12 +101,18 @@ codes only):
   retried an hour later.
 - **Unavailable** (no connection, sign-in refused): the same, as "mail
   unavailable".
-- **Refused for the address** (5.1.x or 5.2.x, such as an unknown mailbox):
-  the warning or reminder is tried again on the next run. After three
-  refused runs it is recorded as sent at the first attempt and marked
+- **Refused for the address**: only a permanent failure for the recipient,
+  given in answer to `RCPT TO` (5.1.1 unknown mailbox, 5.1.2, 5.1.3,
+  5.1.6, 5.1.10 or 5.2.1). Any other 5xx (the sender, the message, a
+  policy, or no clear code) counts as a limit and stops the run. The
+  warning or reminder is tried again on the next run. After three refused
+  runs at the same address, for the same step and the same period of
+  inactivity, it is recorded as sent at the first attempt and marked
   undeliverable (`inactivity.undeliverable`), so the account follows the
-  same timeline from that first attempt. A refused confirmation is counted
-  and not retried, because the account is already gone.
+  same timeline from that first attempt. A new address starts the count
+  again; a temporary error in between leaves it as it is. A refused
+  confirmation is counted and not retried, because the account is already
+  gone.
 
 ### The scheduled task
 
@@ -113,17 +132,33 @@ How it runs:
 
 - Each app process checks once an hour (and two minutes after start). One
   process at a time holds the task's lease in the database
-  (`scheduledtasks`), renewed every minute; a lease left by a process that
-  stopped expires after 10 minutes and the next check records that run as
-  interrupted.
+  (`scheduledtasks`), renewed every minute. Every write a run makes
+  matches its lease, so a process that lost it changes nothing. Before
+  each email and each deletion the run checks its own deadline and stops
+  if its lease could have expired, even if a renewal is still hanging.
+- A lease left by a process that stopped expires after 10 minutes; the
+  next check clears it, records that run as interrupted, and uses one
+  retry, in one update.
 - A run that fails, is refused or is interrupted is retried an hour later,
   at most twice, then waits for the next daily run. A run interrupted by
   the app stopping is not counted as a failure; the next check picks it up.
+  On shutdown a run stops before its next email or deletion; if it cannot
+  stop within 3 seconds, its lease is left to expire.
+- The next run time is worked out when a run ends, from the settings as
+  they are then (a change on the Admin page meanwhile is kept).
+- The send state (the last email, and the emails sent that UTC day) is
+  kept in the task's document and shared by every run, whether scheduled,
+  from **Run now** or from the script, so a restart or a second run keeps
+  the gap and the day's budget. The gap and the closing time are checked
+  just before each email goes to the mail server.
+- **Run now** and **Dry run** wait one at a time; a second click while one
+  waits does nothing.
 - Each run leaves a record in `taskruns` (counts only; the last 100 per
   task, and none older than 400 days). Changes go to `adminaudits` (kept
   two years).
 - A failed run sends one email to each superuser with an email address (at
-  most one a day while it keeps failing) and shows a notice on every Admin
+  most one a day while it keeps failing; the first failed send stops the
+  rest, and at a sending limit nothing more is tried that day) and shows a notice on every Admin
   page until a run succeeds or someone dismisses it. The email and the
   notice name the task, the time and the reason only.
 - Preview mode (`PREVIEW_MODE=1`) starts no timer and changes nothing; the
