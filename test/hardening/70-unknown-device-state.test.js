@@ -181,6 +181,7 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
       invalid: 1,
       unknownDevice: 2,
       error: 0,
+      busy: 0,
       accountsWithUnknownDevicesToday: 1,
     });
     assert.doesNotMatch(JSON.stringify(lines), /ann/);

@@ -6,6 +6,7 @@ const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const usage = require('../services/usage');
 const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
+const { canonicalEndpointId } = require('../services/endpoint-id');
 // PREVIEW_MODE=1: no broker connection (services/preview.js)
 const preview = require('../services/preview');
 const mqttTopics = require('../services/mqtt-topics');
@@ -207,29 +208,38 @@ mqttClient.on('message', function (topic, message, packet) {
     // checked by updateDeviceState (invalid unless payload.state is an
     // object)
     payload = inbound.payload.payload;
+    // The device id as the lookup reads it ("007" is device 7), before the
+    // cache and the queues (services/endpoint-id.js); a topic level that is
+    // not one is invalid, and nothing is looked up for it
+    const deviceId = canonicalEndpointId(endpointId);
+    if (deviceId === null) {
+      stateMessages.record('invalid');
+      return;
+    }
     // A device the account does not have, seen in the last few minutes:
     // counted without looking it up again
-    if (stateMessages.knownMissing(username, endpointId)) {
-      stateMessages.record('unknownDevice', username, endpointId, true);
+    if (stateMessages.knownMissing(username, deviceId)) {
+      stateMessages.record('unknownDevice', username, deviceId, true);
       return;
     }
     // Call updateDeviceState to update state element in mongodb
-    updateDeviceState(username, endpointId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
+    updateDeviceState(username, deviceId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
       .then((result) => {
         // services/state.js: updated, unchanged, invalid (with alerts),
-        // unknownDevice, error (logged there) or merged (not counted)
-        stateMessages.record(result.outcome, username, endpointId);
+        // unknownDevice, error (logged there), busy (too many waiting) or
+        // merged (not counted)
+        stateMessages.record(result.outcome, username, deviceId);
         if (result.outcome === 'updated') {
           logger.log(
             'verbose',
             '[MQTT] Successfully updated state for user: ' +
               username +
               ', endpointId: ' +
-              endpointId
+              deviceId
           );
         } else if (result.outcome === 'invalid') {
           (result.alerts || []).forEach((message) => {
-            alerts(username, endpointId, message);
+            alerts(username, deviceId, message);
           });
         }
       })
@@ -239,7 +249,7 @@ mqttClient.on('message', function (topic, message, packet) {
           '[MQTT] Error trying to update state for user: ' +
             username +
             ', endpointId: ' +
-            endpointId +
+            deviceId +
             ', error' +
             e.stack
         );

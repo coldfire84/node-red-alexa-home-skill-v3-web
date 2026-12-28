@@ -20,7 +20,15 @@
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 
-const OUTCOMES = ['updated', 'unchanged', 'invalid', 'unknownDevice', 'error'];
+const OUTCOMES = [
+  'updated',
+  'unchanged',
+  'invalid',
+  'unknownDevice',
+  'error',
+  // Not read: too many updates waiting (services/state.js)
+  'busy',
+];
 const DEFAULTS = {
   negativeTtlMs: 5 * 60 * 1000,
   // Bounds. Cache: when full, the entry that expires first makes room.

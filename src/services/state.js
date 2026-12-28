@@ -48,6 +48,7 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 //   unknownDevice  the account has no such device
 //   error          the update failed (logged here)
 //   merged         added to an update already waiting (see below)
+//   busy           not read: too many updates waiting (see below)
 // Updates for one device are handled one at a time, in the order they
 // arrived: each reads the stored state after the previous one has saved
 // and started its reports, so 10, 60, 10 ends at 10 and is reported in
@@ -61,8 +62,60 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 // refused by the checks anyway: past the limit it is answered as invalid
 // without being read, and a waiting one is answered so when a state
 // update needs its place.
+// Before any database read, the updates waiting (and the one being
+// applied) are also capped for each account (perAccount: one for each of
+// the 300 devices an account may have) and for the whole app (total). An
+// update past a cap is merged into one waiting for its device, if there
+// is one, and otherwise answered 'busy' at once without being read.
+// Merging takes only the state fields this module reads (STATE_FIELDS),
+// and a merged update over mergedBytes (as JSON) is not made: the later
+// update is answered 'busy' instead. Endpoint ids are read as device ids
+// first (services/endpoint-id.js), so one device has one queue whatever
+// spelling of its id the topic used; an id that is not one is answered
+// as invalid without being read.
 const MAX_PENDING = 20;
+const LIMITS = { perAccount: 300, total: 10000, mergedBytes: 64 * 1024 };
+const STATE_FIELDS = [
+  'brightness',
+  'channel',
+  'colorBrightness',
+  'colorHue',
+  'colorSaturation',
+  'colorTemperature',
+  'contact',
+  'input',
+  'lock',
+  'mode',
+  'motion',
+  'mute',
+  'percentage',
+  'percentageDelta',
+  'playback',
+  'power',
+  'rangeValue',
+  'rangeValueDelta',
+  'targetSetpointDelta',
+  'temperature',
+  'thermostatMode',
+  'thermostatSetPoint',
+  'volume',
+  'volumeDelta',
+];
 const queues = new Map();
+// Updates waiting or being applied: all, and for each account
+let pendingCount = 0;
+const pendingByAccount = new Map();
+function admit(username) {
+  pendingCount += 1;
+  pendingByAccount.set(username, (pendingByAccount.get(username) || 0) + 1);
+}
+function release(username) {
+  pendingCount -= 1;
+  const left = (pendingByAccount.get(username) || 0) - 1;
+  if (left > 0) pendingByAccount.set(username, left);
+  else pendingByAccount.delete(username);
+}
+const { canonicalEndpointId } = require('./endpoint-id');
 // Devices whose last Alexa or Google report failed: their next state is
 // stored and reported even if it equals the stored state, so the
 // assistants catch up. reportSeq: the id of the latest report started per
@@ -79,35 +132,66 @@ const deviceKey = (username, endpointId) => username + '/' + endpointId;
 
 const mergeable = (payload) => Boolean(payload) && isPlainObject(payload.state);
 
-/** One payload with the fields of both, in order (later wins). */
+/** The state fields this module reads, of state. */
+function knownFields(state) {
+  const known = {};
+  for (const field of STATE_FIELDS)
+    if (Object.hasOwn(state, field)) known[field] = state[field];
+  return known;
+}
+
+/** The earlier payload with the later one's known state fields (later wins). */
 function mergePayloads(earlier, later) {
-  return Object.assign({}, earlier, later, {
-    state: Object.assign({}, earlier.state, later.state),
+  return Object.assign({}, earlier, {
+    state: Object.assign({}, earlier.state, knownFields(later.state)),
   });
 }
 
 const MERGED = Promise.resolve(Object.freeze({ outcome: 'merged' }));
+const BUSY = Promise.resolve(Object.freeze({ outcome: 'busy' }));
 const UNREAD = Object.freeze({ outcome: 'invalid', alerts: [] });
 
-const updateDeviceState = (username, endpointId, payload) => {
+/**
+ * Merges payload into the last update waiting in waiting that has a
+ * state object: MERGED, BUSY when the result would be over the size
+ * limit, or null when none of them has one.
+ */
+function mergeInto(waiting, payload) {
+  const into = waiting.findLast((item) => mergeable(item.payload));
+  if (!into) return null;
+  const merged = mergePayloads(into.payload, payload);
+  if (Buffer.byteLength(JSON.stringify(merged)) > LIMITS.mergedBytes)
+    return BUSY;
+  into.payload = merged;
+  return MERGED;
+}
+
+const updateDeviceState = (username, rawEndpointId, payload) => {
+  const endpointId = canonicalEndpointId(rawEndpointId);
+  if (endpointId === null) return Promise.resolve(UNREAD);
   const key = deviceKey(username, endpointId);
   let queue = queues.get(key);
-  if (!queue) {
-    queue = { waiting: [], running: false };
-    queues.set(key, queue);
-  }
-  const waiting = queue.waiting;
+  const waiting = queue ? queue.waiting : [];
+  const overCap =
+    pendingCount >= LIMITS.total ||
+    (pendingByAccount.get(username) || 0) >= LIMITS.perAccount;
   if (waiting.length >= MAX_PENDING) {
     if (!mergeable(payload)) return Promise.resolve(UNREAD);
-    const into = waiting.findLast((item) => mergeable(item.payload));
-    if (into) {
-      into.payload = mergePayloads(into.payload, payload);
-      return MERGED;
-    }
+    const merged = mergeInto(waiting, payload);
+    if (merged) return merged;
     // Every waiting one lacks a state object: the last gives its place
     const last = waiting.pop();
+    release(username);
     last.resolve(UNREAD);
+  } else if (overCap) {
+    if (!mergeable(payload)) return Promise.resolve(UNREAD);
+    return mergeInto(waiting, payload) || BUSY;
   }
+  if (!queue) {
+    queue = { waiting, running: false };
+    queues.set(key, queue);
+  }
+  admit(username);
   return new Promise((resolve) => {
     waiting.push({ payload, resolve });
     if (!queue.running) drainAsync(key, queue, username, endpointId);
@@ -125,6 +209,7 @@ async function drainAsync(key, queue, username, endpointId) {
     } catch (e) {
       result = { outcome: 'error' };
     }
+    release(username);
     item.resolve(result);
   }
   queue.running = false;
@@ -133,9 +218,17 @@ async function drainAsync(key, queue, username, endpointId) {
 
 /** Updates waiting for one device (tests). */
 const pendingFor = (username, endpointId) => {
-  const queue = queues.get(deviceKey(username, endpointId));
+  const queue = queues.get(deviceKey(username, canonicalEndpointId(endpointId)));
   return queue ? queue.waiting.length : 0;
 };
+/** Copies of the payloads waiting for one device (tests). */
+const waitingPayloads = (username, endpointId) => {
+  const queue = queues.get(deviceKey(username, canonicalEndpointId(endpointId)));
+  return queue ? queue.waiting.map((item) => structuredClone(item.payload)) : [];
+};
+/** Updates waiting or being applied, for the account and in all (tests). */
+const pendingForAccount = (username) => pendingByAccount.get(username) || 0;
+const pendingTotal = () => pendingCount;
 
 /** Starts the enabled reports for a stored change and notes how they end. */
 function startReports(key, user, device) {
@@ -877,5 +970,10 @@ module.exports = {
   updateDeviceState,
   reporters,
   pendingFor,
+  pendingForAccount,
+  pendingTotal,
+  waitingPayloads,
   MAX_PENDING,
+  LIMITS,
+  STATE_FIELDS,
 };

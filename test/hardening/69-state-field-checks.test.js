@@ -129,7 +129,17 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
     assert.deepEqual(await to({ state: { power: 'ON' } }, 999999), { outcome: 'unknownDevice' });
     const other = await fixtures.createUser();
     assert.deepEqual(await updateDeviceState(other.username, lamp.endpointId, { state: { power: 'OFF' } }), { outcome: 'unknownDevice' });
-    assert.deepEqual(await to({ state: { power: 'ON' } }, 'not-a-number'), { outcome: 'error' });
+    // An id that is not a device id is not read
+    assert.deepEqual(await to({ state: { power: 'ON' } }, 'not-a-number'), { outcome: 'invalid', alerts: [] });
+    const findOne = fixtures.Devices.findOne;
+    fixtures.Devices.findOne = () => {
+      throw new Error('database unavailable');
+    };
+    try {
+      assert.deepEqual(await to({ state: { power: 'OFF' } }), { outcome: 'error' });
+    } finally {
+      fixtures.Devices.findOne = findOne;
+    }
   });
 
   await t.test('over MQTT: refused state sends its alerts to Node-RED for that device', async () => {
