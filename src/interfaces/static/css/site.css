@@ -28,7 +28,7 @@
   --bs-font-monospace:var(--f-mono);
   color-scheme:light;
 }
-html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:96px;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 body{font-family:var(--f-text);font-size:17px;line-height:1.55;background:var(--ground);color:var(--ink);font-feature-settings:"ss01" 0;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--arrive-soft);color:var(--ink)}
 :focus-visible{outline:2px solid var(--arrive);outline-offset:3px;border-radius:8px}
@@ -74,7 +74,7 @@ p{margin:0}
 
 /* ---------- Site navigation: floating pill ---------- */
 .nav-float{position:relative;z-index:30;display:flex;align-items:center;gap:6px;height:60px;padding:0 8px 0 18px;background:var(--sheet);border-radius:var(--r-chip);box-shadow:var(--float)}
-.nav-slot{position:absolute;left:0;right:0;top:28px;z-index:30}
+.nav-slot{position:absolute;left:0;right:0;top:var(--nav-top);z-index:30}
 .nav-slot .wrap{display:flex;justify-content:center}
 .nav-sticky{position:sticky;top:0;z-index:30;padding:16px 0;background:linear-gradient(var(--ground) 70%,rgba(243,242,239,0))}
 .nav-sticky .nav-float{box-shadow:var(--lift);border:1px solid var(--line)}
@@ -92,7 +92,7 @@ p{margin:0}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font:600 13px/1 var(--f-text)}
 
 /* ---------- Landing: hero ---------- */
-.hero{position:relative;padding:16px 16px 0}
+.hero{position:relative;padding:max(0px,calc(var(--nav-top) - 12px)) 16px 0}
 .hero-photo{position:relative;height:min(860px,calc(100svh - 16px));min-height:640px;border-radius:var(--r-photo);overflow:hidden;background:#d9d4cc}
 .hero-photo picture,.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .hero-photo::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,rgba(24,25,27,.18),rgba(24,25,27,0));pointer-events:none}
@@ -380,9 +380,18 @@ body>main,body>.page-main{flex:1 0 auto}
 .text-nowrap{white-space:nowrap}
 
 /* ---------- Site navigation: Bootstrap's navbar drawn as the floating pill ---------- */
-.site-nav{position:relative;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:60px;padding:8px 8px 8px 18px;background:var(--sheet);border-radius:30px;box-shadow:var(--float)}
-.nav-sticky .site-nav{box-shadow:var(--lift);border:1px solid var(--line)}
-.nav-sticky{padding:16px 0 12px;background:linear-gradient(var(--ground) 70%,var(--nav-fade))}
+/* The header starts at the same place on every page: the landing page's
+   header over the photo (.nav-slot) and the sticky header (.nav-sticky).
+   The scrollbar's space is kept on short pages too (scrollbar-gutter on
+   html), so the header's width does not change with the page's length. */
+:root{--nav-top:16px}
+@media (max-width:900px){:root{--nav-top:10px}}
+/* Bootstrap pads the body by the scrollbar's width while a dialog is open;
+   the gutter is kept already, so that padding would move the page */
+body.modal-open{padding-right:0!important}
+.site-nav{position:relative;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:60px;padding:8px 8px 8px 18px;background:var(--sheet);border:1px solid transparent;border-radius:30px;box-shadow:var(--float)}
+.nav-sticky .site-nav{box-shadow:var(--lift);border-color:var(--line)}
+.nav-sticky{padding:var(--nav-top) 0 12px;background:linear-gradient(var(--ground) 70%,var(--nav-fade))}
 .nav-slot .wrap{display:block}
 .site-nav .navbar-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 16px/1 var(--f-display);letter-spacing:-.01em;margin:0 12px 0 0;padding:0;white-space:nowrap;min-width:0}
 .site-nav .navbar-brand:hover{color:var(--ink)}
@@ -748,8 +757,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .brand{margin-right:0;font-size:14.5px;gap:8px;min-width:0}
   .brand span{overflow:hidden;text-overflow:ellipsis}
   .nav-float{height:56px}
-  .nav-slot{top:20px}
-  .hero{padding:8px 8px 0}
+  .hero{padding:max(0px,calc(var(--nav-top) - 12px)) 8px 0}
   .hero-photo{height:auto;min-height:0;aspect-ratio:auto;border-radius:24px;padding-top:84px;display:flex;flex-direction:column}
   .hero-photo picture{position:absolute;inset:0;height:60%}
   .hero-photo picture img{object-position:78% 70%}
@@ -826,7 +834,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
   .site-nav{padding:6px 6px 6px 14px;min-height:56px}
   .site-nav .navbar-brand{font-size:14.5px;gap:8px;margin-right:0;flex:1 1 0}
   .lang-menu-code{display:none}
-  .nav-sticky{padding:10px 0 8px}
+  .nav-sticky{padding:var(--nav-top) 0 8px}
   .close-card{grid-template-columns:minmax(0,1fr)}
   .close-sheet{padding:28px 22px}
   .close-photo{aspect-ratio:4/3;max-height:none;order:-1}
@@ -1484,7 +1492,7 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 }
 /* On the home page the header floats over the photo: below the notice */
 .has-notice .nav-slot{position:relative;top:0;height:0}
-.has-notice .nav-slot .wrap{padding-top:12px}
+.has-notice .nav-slot .wrap{padding-top:var(--nav-top)}
 
 /* Admin: scheduled tasks and alerts */
 .admin-notices{display:grid;gap:8px;margin-top:16px}
