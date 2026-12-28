@@ -117,7 +117,9 @@
     "deleteAccount": "Eliminar conta",
     "detailsHeading": "Os seus dados",
     "passwordHeading": "Palavra-passe",
-    "deleteHeading": "Eliminar a sua conta"
+    "deleteHeading": "Eliminar a sua conta",
+    "emailNotVerified": "Este endereço não está verificado. Abra a ligação no e-mail que enviámos para ele.",
+    "sendNewLink": "Enviar uma nova ligação"
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -352,7 +354,9 @@
       "tooLate": "Se a ligação tiver expirado, peça uma nova em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se a ligação tiver expirado, peça uma nova em {{url}}",
       "heading": "Verifique o seu endereço de e-mail",
-      "button": "Verificar a minha conta"
+      "button": "Verificar a minha conta",
+      "changeSubject": "Verifique o novo endereço de e-mail da sua conta {{brand}}",
+      "changeIntro": "O endereço de e-mail da sua conta {{brand}} foi alterado para este endereço."
     },
     "reset": {
       "subject": "Reponha a sua palavra-passe do {{brand}}",
@@ -379,6 +383,14 @@
       "deletedHeading": "A sua conta foi eliminada",
       "deleted": "A sua conta {{brand}}, nome de utilizador {{username}}, não era utilizada há dois anos, por isso eliminámo-la, juntamente com os seus dispositivos e as ligações à Alexa e ao Google Home.",
       "again": "Pode criar uma nova conta em qualquer altura em {{url}}."
+    },
+    "changed": {
+      "subject": "O endereço de e-mail da sua conta {{brand}} foi alterado",
+      "heading": "O seu endereço de e-mail foi alterado",
+      "changed": "O endereço de e-mail da sua conta {{brand}}, nome de utilizador {{username}}, foi alterado a {{date}}.",
+      "ifYou": "Se fez esta alteração, pode ignorar este e-mail.",
+      "notYou": "Se não fez esta alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se não fez esta alteração, envie um e-mail para {{contact}}."
     }
   },
   "legal": {

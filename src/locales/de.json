@@ -195,7 +195,9 @@
     "detailsHeading": "Ihre Angaben",
     "passwordHeading": "Passwort",
     "tokensHeading": "Alexa und Google Home",
-    "deleteHeading": "Konto löschen"
+    "deleteHeading": "Konto löschen",
+    "emailNotVerified": "Diese Adresse ist nicht bestätigt. Öffnen Sie den Link in der E-Mail, die wir an diese Adresse gesendet haben.",
+    "sendNewLink": "Neuen Link senden"
   },
   "devices": {
     "warning": "Achtung!",
@@ -618,7 +620,10 @@
       "tooLate": "Falls der Link abgelaufen ist, fordern Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> einen neuen an.",
       "tooLateText": "Falls der Link abgelaufen ist, fordern Sie unter {{url}} einen neuen an.",
       "heading": "Bestätigen Sie Ihre E-Mail-Adresse",
-      "button": "Konto bestätigen"
+      "button": "Konto bestätigen",
+      "changeSubject": "Neue E-Mail-Adresse für Ihr {{brand}}-Konto bestätigen",
+      "changeIntro": "Die E-Mail-Adresse Ihres {{brand}}-Kontos wurde in diese Adresse geändert.",
+      "changeNeed": "Bestätigen Sie diese Adresse, um die Änderung abzuschließen."
     },
     "reset": {
       "subject": "{{brand}}-Passwort zurücksetzen",
@@ -646,6 +651,15 @@
       "deleted": "Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} wurde zwei Jahre lang nicht genutzt. Wir haben es daher gelöscht, zusammen mit seinen Geräten und seinen Verknüpfungen mit Alexa und Google Home.",
       "again": "Sie können jederzeit unter {{url}} ein neues Konto anlegen.",
       "last": "Dies ist die letzte E-Mail, die wir zu diesem Konto senden."
+    },
+    "changed": {
+      "subject": "Die E-Mail-Adresse Ihres {{brand}}-Kontos wurde geändert",
+      "heading": "Ihre E-Mail-Adresse wurde geändert",
+      "changed": "Die E-Mail-Adresse Ihres {{brand}}-Kontos mit dem Benutzernamen {{username}} wurde am {{date}} geändert.",
+      "newAddress": "Die neue Adresse ist {{masked}}.",
+      "ifYou": "Wenn Sie die Änderung vorgenommen haben, können Sie diese E-Mail ignorieren.",
+      "notYou": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an {{contact}}."
     }
   },
   "legal": {

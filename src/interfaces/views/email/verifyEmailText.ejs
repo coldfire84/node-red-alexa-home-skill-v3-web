@@ -1,10 +1,10 @@
 <%- t('email.verify.heading') %>
 
-<%- t('email.verify.thanks', { brand: brand }) %>
+<%- locals.change ? t('email.verify.changeIntro', { brand: brand }) : t('email.verify.thanks', { brand: brand }) %>
 
 <%- t('email.verify.username', { username: username }) %>
 
-<%- t('email.verify.need') %>
+<%- t(locals.change ? 'email.verify.changeNeed' : 'email.verify.need') %>
 
 <%- t('email.verify.followText', { url: site + '/verify/' + token }) %>
 

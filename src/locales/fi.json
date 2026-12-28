@@ -195,7 +195,9 @@
     "detailsHeading": "Tietosi",
     "passwordHeading": "Salasana",
     "tokensHeading": "Alexa ja Google Home",
-    "deleteHeading": "Poista tili"
+    "deleteHeading": "Poista tili",
+    "emailNotVerified": "Tätä osoitetta ei ole vahvistettu. Avaa linkki sähköpostiviestistä, jonka lähetimme tähän osoitteeseen.",
+    "sendNewLink": "Lähetä uusi linkki"
   },
   "devices": {
     "warning": "Varoitus!",
@@ -618,7 +620,10 @@
       "tooLate": "Jos linkki on vanhentunut, pyydä uusi osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Jos linkki on vanhentunut, pyydä uusi osoitteessa {{url}}",
       "heading": "Vahvista sähköpostiosoitteesi",
-      "button": "Vahvista tilisi"
+      "button": "Vahvista tilisi",
+      "changeSubject": "Vahvista {{brand}}-tilisi uusi sähköpostiosoite",
+      "changeIntro": "{{brand}}-tilisi sähköpostiosoitteeksi vaihdettiin tämä osoite.",
+      "changeNeed": "Vahvista tämä osoite, niin muutos on valmis."
     },
     "reset": {
       "subject": "Nollaa {{brand}}-salasanasi",
@@ -646,6 +651,15 @@
       "deleted": "{{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ollut käytetty kahteen vuoteen, joten poistimme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen.",
       "again": "Voit luoda uuden tilin milloin tahansa osoitteessa {{url}}.",
       "last": "Tämä on viimeinen tätä tiliä koskeva viesti, jonka lähetämme."
+    },
+    "changed": {
+      "subject": "{{brand}}-tilisi sähköpostiosoite vaihdettiin",
+      "heading": "Sähköpostiosoitteesi vaihdettiin",
+      "changed": "{{brand}}-tilisi (käyttäjänimi {{username}}) sähköpostiosoite vaihdettiin {{date}}.",
+      "newAddress": "Uusi osoite on {{masked}}.",
+      "ifYou": "Jos teit muutoksen itse, voit jättää tämän viestin huomiotta.",
+      "notYou": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen {{contact}}."
     }
   },
   "legal": {

@@ -195,7 +195,9 @@
     "detailsHeading": "登録情報",
     "passwordHeading": "パスワード",
     "tokensHeading": "Alexa と Google Home",
-    "deleteHeading": "アカウントを削除"
+    "deleteHeading": "アカウントを削除",
+    "emailNotVerified": "このメールアドレスは確認されていません。このアドレスに送信したメールのリンクを開いてください。",
+    "sendNewLink": "新しいリンクを送信"
   },
   "devices": {
     "warning": "警告！",
@@ -613,7 +615,10 @@
       "tooLate": "リンクの有効期限が切れた場合は、<a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>で新しいリンクをリクエストしてください。",
       "tooLateText": "リンクの有効期限が切れた場合は、{{url}} で新しいリンクをリクエストしてください。",
       "heading": "メールアドレスの確認",
-      "button": "アカウントを確認"
+      "button": "アカウントを確認",
+      "changeSubject": "{{brand}}アカウントの新しいメールアドレスの確認",
+      "changeIntro": "{{brand}}アカウントのメールアドレスがこのアドレスに変更されました。",
+      "changeNeed": "変更を完了するには、このアドレスを確認してください。"
     },
     "reset": {
       "subject": "{{brand}}のパスワードの再設定",
@@ -641,6 +646,15 @@
       "deleted": "{{brand}}のアカウント（ユーザー名{{username}}）は2年間使われていなかったため、デバイスおよび Alexa と Google Home とのリンクとともに削除しました。",
       "again": "新しいアカウントはいつでも {{url}} で作成できます。",
       "last": "このアカウントについてお送りするメールはこれが最後です。"
+    },
+    "changed": {
+      "subject": "{{brand}}アカウントのメールアドレスが変更されました",
+      "heading": "メールアドレスが変更されました",
+      "changed": "{{brand}}アカウント（ユーザー名{{username}}）のメールアドレスが{{date}}に変更されました。",
+      "newAddress": "新しいアドレスは{{masked}}です。",
+      "ifYou": "ご自身で変更した場合は、このメールは無視してください。",
+      "notYou": "変更に心当たりがない場合は、<a href=\"mailto:{{contact}}\">{{contact}}</a>までメールでご連絡ください。",
+      "notYouText": "変更に心当たりがない場合は、{{contact}}までメールでご連絡ください。"
     }
   },
   "legal": {

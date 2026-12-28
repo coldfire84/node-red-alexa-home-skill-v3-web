@@ -195,7 +195,9 @@
     "detailsHeading": "Your details",
     "passwordHeading": "Password",
     "tokensHeading": "Alexa and Google Home",
-    "deleteHeading": "Delete your account"
+    "deleteHeading": "Delete your account",
+    "emailNotVerified": "This address is not verified. Open the link in the email we sent to it.",
+    "sendNewLink": "Send a new link"
   },
   "devices": {
     "warning": "Warning!",
@@ -618,7 +620,10 @@
       "tooLate": "If the link has expired, request a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "If the link has expired, request a new one at {{url}}",
       "heading": "Verify your email address",
-      "button": "Verify your account"
+      "button": "Verify your account",
+      "changeSubject": "Verify the new email address for your {{brand}} account",
+      "changeIntro": "The email address for your {{brand}} account was changed to this address.",
+      "changeNeed": "Verify this address to finish the change."
     },
     "reset": {
       "subject": "Reset your {{brand}} password",
@@ -646,6 +651,15 @@
       "deleted": "Your {{brand}} account, username {{username}}, had not been used for two years, so we have deleted it, with its devices and its links to Alexa and Google Home.",
       "again": "You can create a new account at any time at {{url}}.",
       "last": "This is the last email we will send about this account."
+    },
+    "changed": {
+      "subject": "The email address for your {{brand}} account was changed",
+      "heading": "Your email address was changed",
+      "changed": "The email address for your {{brand}} account, username {{username}}, was changed on {{date}}.",
+      "newAddress": "The new address is {{masked}}.",
+      "ifYou": "If you made this change, you can ignore this email.",
+      "notYou": "If you did not make this change, email us at <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "If you did not make this change, email us at {{contact}}."
     }
   },
   "legal": {

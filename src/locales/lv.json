@@ -195,7 +195,9 @@
     "detailsHeading": "Jūsu dati",
     "passwordHeading": "Parole",
     "tokensHeading": "Alexa un Google Home",
-    "deleteHeading": "Dzēst kontu"
+    "deleteHeading": "Dzēst kontu",
+    "emailNotVerified": "Šī adrese nav verificēta. Atveriet saiti e-pastā, ko nosūtījām uz šo adresi.",
+    "sendNewLink": "Sūtīt jaunu saiti"
   },
   "devices": {
     "warning": "Brīdinājums!",
@@ -623,7 +625,10 @@
       "tooLate": "Ja saites derīgums ir beidzies, pieprasiet jaunu adresē <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Ja saites derīgums ir beidzies, pieprasiet jaunu adresē {{url}}",
       "heading": "Verificējiet savu e-pasta adresi",
-      "button": "Verificēt kontu"
+      "button": "Verificēt kontu",
+      "changeSubject": "Verificējiet sava {{brand}} konta jauno e-pasta adresi",
+      "changeIntro": "Jūsu {{brand}} konta e-pasta adrese tika nomainīta uz šo adresi.",
+      "changeNeed": "Verificējiet šo adresi, lai pabeigtu maiņu."
     },
     "reset": {
       "subject": "Atiestatiet savu {{brand}} paroli",
@@ -651,6 +656,15 @@
       "deleted": "Jūsu {{brand}} konts ar lietotājvārdu {{username}} nebija izmantots divus gadus, tāpēc mēs to dzēsām kopā ar tā ierīcēm un savienojumiem ar Alexa un Google Home.",
       "again": "Jaunu kontu jebkurā laikā varat izveidot vietnē {{url}}.",
       "last": "Šis ir pēdējais e-pasts, ko sūtīsim par šo kontu."
+    },
+    "changed": {
+      "subject": "Jūsu {{brand}} konta e-pasta adrese ir nomainīta",
+      "heading": "Jūsu e-pasta adrese ir nomainīta",
+      "changed": "Jūsu {{brand}} konta (lietotājvārds {{username}}) e-pasta adrese tika nomainīta {{date}}.",
+      "newAddress": "Jaunā adrese ir {{masked}}.",
+      "ifYou": "Ja maiņu veicāt jūs, varat šo e-pastu neņemt vērā.",
+      "notYou": "Ja maiņu neveicāt jūs, rakstiet mums uz <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Ja maiņu neveicāt jūs, rakstiet mums uz {{contact}}."
     }
   },
   "legal": {

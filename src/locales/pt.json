@@ -195,7 +195,9 @@
     "detailsHeading": "Seus dados",
     "passwordHeading": "Senha",
     "tokensHeading": "Alexa e Google Home",
-    "deleteHeading": "Excluir sua conta"
+    "deleteHeading": "Excluir sua conta",
+    "emailNotVerified": "Este endereço não está verificado. Abra o link no e-mail que enviamos para ele.",
+    "sendNewLink": "Enviar um novo link"
   },
   "devices": {
     "warning": "Atenção!",
@@ -623,7 +625,10 @@
       "tooLate": "Se o link tiver expirado, peça um novo em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se o link tiver expirado, peça um novo em {{url}}",
       "heading": "Verifique seu endereço de e-mail",
-      "button": "Verificar minha conta"
+      "button": "Verificar minha conta",
+      "changeSubject": "Verifique o novo endereço de e-mail da sua conta do {{brand}}",
+      "changeIntro": "O endereço de e-mail da sua conta do {{brand}} foi alterado para este endereço.",
+      "changeNeed": "Verifique este endereço para concluir a alteração."
     },
     "reset": {
       "subject": "Redefina sua senha do {{brand}}",
@@ -651,6 +656,15 @@
       "deleted": "Sua conta {{brand}}, nome de usuário {{username}}, não era usada havia dois anos, por isso a excluímos, junto com seus dispositivos e as vinculações com a Alexa e o Google Home.",
       "again": "Você pode criar uma nova conta quando quiser em {{url}}.",
       "last": "Este é o último e-mail que enviaremos sobre esta conta."
+    },
+    "changed": {
+      "subject": "O endereço de e-mail da sua conta do {{brand}} foi alterado",
+      "heading": "Seu endereço de e-mail foi alterado",
+      "changed": "O endereço de e-mail da sua conta do {{brand}}, nome de usuário {{username}}, foi alterado em {{date}}.",
+      "newAddress": "O novo endereço é {{masked}}.",
+      "ifYou": "Se você fez essa alteração, pode ignorar este e-mail.",
+      "notYou": "Se você não fez essa alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se você não fez essa alteração, envie um e-mail para {{contact}}."
     }
   },
   "legal": {

@@ -9,6 +9,13 @@ var logger = require('./logger');
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
 var withCallback = require('../services/with-callback');
+var { verifiedBeforeChange } = require('../services/email-change');
+
+// A verified account, or one whose changed email address is not verified
+// yet (services/email-change.js): it keeps signing in meanwhile
+function canSignIn(user) {
+  return user.isVerified === true || verifiedBeforeChange(user);
+}
 
 // Configure Passport Local Strategy, checking that account is enabled, with user feedback on account disabled
 const authenticate = Account.authenticate();
@@ -28,12 +35,10 @@ passport.use(
       //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
 
       // Check user is active and verified, if not send customised error depending on scenario
-      if (user && (!user.active || !user.isVerifed)) {
-        if (!user.active)
-          return cb(null, false, new Error('User account disabled!'));
-        if (!user.isVerified)
-          return cb(null, false, new Error('User account not verified!'));
-      }
+      if (user && !user.active)
+        return cb(null, false, new Error('User account disabled!'));
+      if (user && !canSignIn(user))
+        return cb(null, false, new Error('User account not verified!'));
       cb(null, user, error);
     });
   })
@@ -56,12 +61,10 @@ passport.use(
       //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
 
       // Check user is active and verified, if not send customised error depending on scenario
-      if (user && (!user.active || !user.isVerifed)) {
-        if (!user.active)
-          return cb(null, false, new Error('User account disabled!'));
-        if (!user.isVerified)
-          return cb(null, false, new Error('User account not verified!'));
-      }
+      if (user && !user.active)
+        return cb(null, false, new Error('User account disabled!'));
+      if (user && !canSignIn(user))
+        return cb(null, false, new Error('User account not verified!'));
       cb(null, user, error);
     });
   })

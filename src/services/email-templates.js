@@ -18,10 +18,11 @@ function template(name) {
 }
 
 /**
- * Render an email: kind is 'verifyEmail', 'resetPassword' or
- * 'inactiveAccount'; values are the template's values (brand, fqdn,
- * username, token or uuid; for inactiveAccount, date and subject). Links
- * go to the pages in the email's language.
+ * Render an email: kind is 'verifyEmail', 'resetPassword',
+ * 'inactiveAccount' or 'emailChanged'; values are the template's values
+ * (brand, fqdn, username, token or uuid; change for verifyEmail; for
+ * inactiveAccount, date and subject; for emailChanged, subject, date,
+ * masked and contact). Links go to the pages in the email's language.
  */
 function render(kind, values, text) {
   const words = text || i18n.translator(i18n.FALLBACK);

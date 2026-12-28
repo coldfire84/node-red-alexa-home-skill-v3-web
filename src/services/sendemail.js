@@ -109,17 +109,25 @@ Mailer.prototype.buildLostPasswordBody = function buildLostBody(
 
 /**
  * The verification email, as { text, html }, in the language of text (a
- * translator from services/i18n.js; English when not given).
+ * translator from services/i18n.js; English when not given). options.change:
+ * for a changed address instead of a new account.
  */
 Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
   token,
   userid,
   fqdn,
-  text
+  text,
+  options
 ) {
   return templates.render(
     'verifyEmail',
-    { token: token, username: userid, fqdn: fqdn, brand: process.env.BRAND },
+    {
+      token: token,
+      username: userid,
+      fqdn: fqdn,
+      brand: process.env.BRAND,
+      change: Boolean(options && options.change),
+    },
     text
   );
 };

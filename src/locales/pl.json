@@ -195,7 +195,9 @@
     "detailsHeading": "Twoje dane",
     "passwordHeading": "Hasło",
     "tokensHeading": "Alexa i Google Home",
-    "deleteHeading": "Usuń konto"
+    "deleteHeading": "Usuń konto",
+    "emailNotVerified": "Ten adres nie jest zweryfikowany. Otwórz link z wiadomości, którą wysłaliśmy na ten adres.",
+    "sendNewLink": "Wyślij nowy link"
   },
   "devices": {
     "warning": "Uwaga!",
@@ -628,7 +630,10 @@
       "tooLate": "Jeśli link wygasł, poproś o nowy na stronie <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Jeśli link wygasł, poproś o nowy na stronie {{url}}",
       "heading": "Zweryfikuj adres e-mail",
-      "button": "Zweryfikuj konto"
+      "button": "Zweryfikuj konto",
+      "changeSubject": "Zweryfikuj nowy adres e-mail konta {{brand}}",
+      "changeIntro": "Adres e-mail konta {{brand}} został zmieniony na ten adres.",
+      "changeNeed": "Zweryfikuj ten adres, aby zakończyć zmianę."
     },
     "reset": {
       "subject": "Zresetuj hasło do {{brand}}",
@@ -656,6 +661,15 @@
       "deleted": "Twoje konto {{brand}} o nazwie użytkownika {{username}} nie było używane przez dwa lata, więc usunęliśmy je razem z jego urządzeniami i połączeniami z Alexą i Google Home.",
       "again": "W każdej chwili możesz utworzyć nowe konto na {{url}}.",
       "last": "To ostatnia wiadomość, jaką wyślemy w sprawie tego konta."
+    },
+    "changed": {
+      "subject": "Adres e-mail konta {{brand}} został zmieniony",
+      "heading": "Adres e-mail został zmieniony",
+      "changed": "Adres e-mail konta {{brand}} o nazwie użytkownika {{username}} został zmieniony {{date}}.",
+      "newAddress": "Nowy adres to {{masked}}.",
+      "ifYou": "Jeśli ta zmiana pochodzi od Ciebie, możesz zignorować tę wiadomość.",
+      "notYou": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres {{contact}}."
     }
   },
   "legal": {

@@ -18,7 +18,10 @@
         </div>
         <div class="field">
           <label for="email"><%= t('account.email') %></label>
-          <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
+          <input type="email" class="form-control" id="email" value="<%= user.email %>" required<% if (!user.isVerified) { %> aria-describedby="email-note"<% } %>>
+          <% if (!user.isVerified) { %>
+          <p class="help" id="email-note"><%= t('account.emailNotVerified') %> <a href="<%= href('/verify-resend') %>"><%= t('account.sendNewLink') %></a></p>
+          <% } %>
         </div>
         <div class="field">
           <label for="country"><%= t('account.country') %></label>

@@ -47,6 +47,7 @@ const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
 const { deleteAccountAsync } = require('../services/account-deletion');
+const emailChange = require('../services/email-change');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -404,6 +405,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         //Generate Mail Verification Token
         var mailToken = new verifyEmail({
           user: account,
+          email: account.email,
           token: crypto.randomBytes(16).toString('hex'),
         });
         // Save Mail Verification Token
@@ -462,6 +464,14 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
     return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
   }
 });
+// Runs a rate limiter inside a route: true to go on, false when the limiter
+// has answered the request (too many requests)
+function passesLimiter(limiter, req, res) {
+  return new Promise((resolve, reject) => {
+    res.once('finish', () => resolve(false));
+    limiter(req, res, (err) => (err ? reject(err) : resolve(true)));
+  });
+}
 // An account with this username or email address exists, ignoring case
 async function usernameTaken(username) {
   return Account.exists({ username: username }).collation(CASE_INSENSITIVE);
@@ -533,6 +543,14 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       } else if (account.isVerified) {
         return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
+      // A link sent to an address the account no longer has
+      if (
+        token.email !== undefined &&
+        token.email !== null &&
+        !emailChange.sameAddress(token.email, account.email)
+      ) {
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      }
       // Find pattern-based ACL
       // Check for existing ACL
       var aclUser = await Topics.findOne({
@@ -556,6 +574,8 @@ router.post('/verify', defaultLimiter, async (req, res) => {
             topics: aclUser._id,
             isVerified: true,
           },
+          // A changed address is verified (services/email-change.js)
+          $unset: { emailChange: 1 },
         }
       );
       // Log success
@@ -620,9 +640,10 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
         !account.isVerified ||
         (account.isVerified && account.isVerified == false)
       ) {
-        // generate new Verification Token
+        // generate new Verification Token, for the account's address
         var mailToken = new verifyEmail({
           user: account,
+          email: account.email,
           token: crypto.randomBytes(16).toString('hex'),
         });
         // Save the verification token
@@ -1171,7 +1192,21 @@ router.post(
               req.params.user_id
           );
         }
-        account.email = user.email;
+        // A new address is unverified until its owner opens the link sent
+        // to it; the last verified address is told about the change. The
+        // same address in another case is kept verified.
+        var changed = !emailChange.sameAddress(account.email, user.email);
+        var notify = null;
+        if (changed) {
+          // The limit of the other route that sends a verification email
+          // to a new address (POST /new-user)
+          // (read when used, so a test can replace it)
+          var limiter = require('../loaders/limiter').restrictiveLimiter;
+          if (!(await passesLimiter(limiter, req, res))) return;
+          notify = emailChange.applyChange(account, user.email);
+        } else {
+          account.email = user.email;
+        }
         account.country = user.country.toUpperCase();
         account.region = region;
         try {
@@ -1186,6 +1221,12 @@ router.post(
               req.params.user_id
           );
           return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
+        }
+        if (changed) {
+          await emailChange.sendChangeEmails(account, notify, {
+            mailer,
+            locale: req.language.locale,
+          });
         }
         res.status(201).send(publicAccount(account));
       } else {

@@ -195,7 +195,9 @@
     "detailsHeading": "Dina uppgifter",
     "passwordHeading": "Lösenord",
     "tokensHeading": "Alexa och Google Home",
-    "deleteHeading": "Radera ditt konto"
+    "deleteHeading": "Radera ditt konto",
+    "emailNotVerified": "Den här adressen är inte verifierad. Öppna länken i e-postmeddelandet vi skickade till den.",
+    "sendNewLink": "Skicka en ny länk"
   },
   "devices": {
     "warning": "Varning!",
@@ -618,7 +620,10 @@
       "tooLate": "Om länken har gått ut kan du begära en ny på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Om länken har gått ut kan du begära en ny på {{url}}",
       "heading": "Verifiera din e-postadress",
-      "button": "Verifiera ditt konto"
+      "button": "Verifiera ditt konto",
+      "changeSubject": "Verifiera den nya e-postadressen för ditt {{brand}}-konto",
+      "changeIntro": "E-postadressen för ditt {{brand}}-konto har ändrats till den här adressen.",
+      "changeNeed": "Verifiera den här adressen för att slutföra ändringen."
     },
     "reset": {
       "subject": "Återställ ditt lösenord för {{brand}}",
@@ -646,6 +651,15 @@
       "deleted": "Ditt {{brand}}-konto med användarnamnet {{username}} hade inte använts på två år, så vi har raderat det tillsammans med dess enheter och dess kopplingar till Alexa och Google Home.",
       "again": "Du kan när som helst skapa ett nytt konto på {{url}}.",
       "last": "Det här är det sista mejlet vi skickar om det här kontot."
+    },
+    "changed": {
+      "subject": "E-postadressen för ditt {{brand}}-konto har ändrats",
+      "heading": "Din e-postadress har ändrats",
+      "changed": "E-postadressen för ditt {{brand}}-konto med användarnamnet {{username}} ändrades {{date}}.",
+      "newAddress": "Den nya adressen är {{masked}}.",
+      "ifYou": "Om du gjorde ändringen kan du bortse från det här meddelandet.",
+      "notYou": "Om du inte gjorde ändringen kan du skicka e-post till oss på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Om du inte gjorde ändringen kan du skicka e-post till oss på {{contact}}."
     }
   },
   "legal": {

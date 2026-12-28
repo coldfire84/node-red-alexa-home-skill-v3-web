@@ -36,6 +36,14 @@ var Account = new Schema({
   // one is chosen.
   language: String,
   isVerified: { type: Boolean, default: false },
+  // Set while a changed email address is unverified on an account that
+  // was verified before (services/email-change.js): previous, the last
+  // verified address, and at, when the address was last changed. The
+  // account can still sign in. Removed when the new address is verified.
+  emailChange: {
+    previous: String,
+    at: Date,
+  },
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.
