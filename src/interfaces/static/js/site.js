@@ -31,6 +31,16 @@
   document.addEventListener('click', function (e) {
     if (navbar && !e.target.closest('.site-nav')) closeNav(false);
   });
+  // Back and Forward can restore the page from the browser's cache as it
+  // was left, menu open: close it at once, without the animation
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !navbar || !navbar.classList.contains('show')) return;
+    navbar.classList.remove('show');
+    if (toggler) {
+      toggler.classList.add('collapsed');
+      toggler.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   // My devices: edit, delete and add use the page's own functions
   document.addEventListener('click', function (e) {

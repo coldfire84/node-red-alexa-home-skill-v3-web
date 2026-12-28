@@ -276,4 +276,51 @@ module.exports = async (t, { app, fixtures }) => {
       );
     }
   );
+  await t.test(
+    'Back from the browser cache closes the open header menu',
+    async () => {
+      const fs = require('fs');
+      const path = require('path');
+      const vm = require('vm');
+      const js = fs.readFileSync(
+        path.join(__dirname, '..', '..', 'src', 'interfaces', 'static', 'js', 'site.js'),
+        'utf8'
+      );
+      // site.js with a stand-in for the page: the collapsed menu and its button
+      const element = (classes, attrs) => {
+        const list = new Set(classes);
+        return {
+          classList: { add: (c) => list.add(c), remove: (c) => list.delete(c), contains: (c) => list.has(c) },
+          attrs: Object.assign({}, attrs),
+          setAttribute(n, v) { this.attrs[n] = String(v); },
+          getAttribute(n) { return n in this.attrs ? this.attrs[n] : null; },
+        };
+      };
+      const navbar = element(['collapse', 'navbar-collapse', 'show'], {});
+      const toggler = element(['navbar-toggler'], { 'aria-expanded': 'true' });
+      const on = {};
+      const document = {
+        body: { appendChild() {} },
+        createElement: () => element([], {}),
+        getElementById: (id) => (id === 'navbar' ? navbar : null),
+        querySelector: (s) => (s === '[data-bs-target="#navbar"]' ? toggler : null),
+        querySelectorAll: () => [],
+        addEventListener() {},
+      };
+      const window = {
+        addEventListener: (type, fn) => { on[type] = fn; },
+        location: { search: '', pathname: '/', hash: '' },
+      };
+      vm.runInNewContext(js, { document, window, sessionStorage: { getItem: () => null }, setTimeout, clearTimeout });
+      assert.equal(typeof on.pageshow, 'function');
+      // A first load leaves the menu as it is
+      on.pageshow({ persisted: false });
+      assert.equal(navbar.classList.contains('show'), true);
+      // Restored from the cache: closed, and the button says so
+      on.pageshow({ persisted: true });
+      assert.equal(navbar.classList.contains('show'), false);
+      assert.equal(toggler.getAttribute('aria-expanded'), 'false');
+      assert.equal(toggler.classList.contains('collapsed'), true);
+    }
+  );
 };
