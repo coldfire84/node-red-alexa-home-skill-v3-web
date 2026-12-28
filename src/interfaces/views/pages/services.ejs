@@ -8,10 +8,10 @@
 <main id="main">
 <div class="container main-content admin-page" id="admin-services">
   <h1>OAuth services</h1>
-  <p class="admin-lede"><%= services.length %> <%= services.length === 1 ? 'client' : 'clients' %> that Alexa and Google use to link accounts. In the order they were added.</p>
+  <p class="admin-lede"><%= services.length %> OAuth <%= services.length === 1 ? 'client' : 'clients' %> that Alexa and Google use to link accounts, oldest first.</p>
   <div class="table-responsive admin-table-wrap">
     <table class="table admin-table">
-      <caption>OAuth clients: title, client ID, secret (masked) and allowed redirect domains</caption>
+      <caption>OAuth clients</caption>
       <thead>
         <tr>
           <th scope="col">Title</th>
@@ -43,7 +43,7 @@
     </table>
   </div>
   <div class="resend-actions">
-    <button type="button" class="btn btn-primary" data-service-add>Add a service</button>
+    <button type="button" class="btn btn-primary" data-service-add>Add service</button>
   </div>
 </div>
 

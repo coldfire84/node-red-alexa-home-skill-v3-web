@@ -270,7 +270,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
-    assert.match(res.text, /Two copies of one install replacing each other: incidents since start/);
+    assert.match(res.text, /Two copies of one install, since the app started/);
     assert.match(res.text, /Accounts emailed about two copies, last 30 days/);
     assert.ok(!res.text.includes(RUN_A) && !res.text.includes(OTHER) && !res.text.includes(user.username));
   });

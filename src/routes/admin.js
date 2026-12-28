@@ -33,7 +33,7 @@ const dayText = (value) =>
 function lastSeenColumn(seen) {
   const latest = lastSeen.latestOf(seen);
   return {
-    lastSeenText: latest ? dayText(latest) : 'Not yet',
+    lastSeenText: latest ? dayText(latest) : '—',
     lastSeenTitle: lastSeen.SOURCES.map(
       (source) =>
         LAST_SEEN_LABELS[source] + ': ' + dayText(seen && seen[source])
@@ -78,7 +78,7 @@ router.get(
           services: apps,
           secretEnding,
           brand: process.env.BRAND,
-          title: 'OAuth Services | ' + process.env.BRAND,
+          title: 'OAuth services | ' + process.env.BRAND,
         });
       } else {
         res.redirect(403, '/');
@@ -145,7 +145,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
         users: usersAndDevs,
         usercount: count,
         brand: process.env.BRAND,
-        title: 'User Admin | ' + process.env.BRAND,
+        title: 'Accounts | ' + process.env.BRAND,
         current,
         pages,
       });
@@ -217,7 +217,7 @@ const resendAction = (action) => async (req, res) => {
     });
     return res
       .status(500)
-      .json({ error: 'the server had a problem; see the app log' });
+      .json({ error: 'The server had a problem. Check the app log.' });
   }
 };
 router.get(
@@ -389,7 +389,7 @@ router.get(
           devices: devices,
           devicecount: count,
           brand: process.env.BRAND,
-          title: 'Device Admin | ' + process.env.BRAND,
+          title: 'Devices | ' + process.env.BRAND,
           current,
           pages,
         });

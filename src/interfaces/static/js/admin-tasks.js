@@ -1,5 +1,5 @@
 /* Scheduled tasks (/admin/tasks): switch a task on or off, set its run
-   time, Run now and Dry run. The page is drawn by the server; after an
+   time, Run now and Start test run. The page is drawn by the server; after an
    action, or when a poll sees that a run started or finished, it is
    loaded again. While a run is going its progress is updated in place. */
 (function () {
@@ -19,12 +19,12 @@
   // What went wrong, in plain words, from the answer's status
   function problem(code) {
     if (code === 401 || code === 403)
-      return 'you are not signed in as an administrator any more; sign in again';
+      return 'You are no longer signed in as an admin. Sign in again.';
     if (code === 429)
-      return 'too many requests from this address; wait a while and try again';
+      return 'Too many requests from this address. Wait a few minutes and try again.';
     if (code >= 500)
-      return 'the server had a problem (error ' + code + '); see the app log';
-    return 'the request was refused (error ' + code + ')';
+      return 'The server returned error ' + code + '. Check the app log.';
+    return 'The server refused the request (error ' + code + ').';
   }
   function request(method, url, body) {
     return fetch(url, {
@@ -35,7 +35,7 @@
     }).then(
       function (r) {
         if (r.redirected && /\/login/.test(r.url))
-          throw new Error('your session has ended; sign in again');
+          throw new Error('Your session has ended. Sign in again.');
         return r.json().then(
           function (data) {
             if (!r.ok)
@@ -49,7 +49,7 @@
       },
       function () {
         throw new Error(
-          'the server could not be reached; check the connection and try again'
+          'The server could not be reached. Check the connection and try again.'
         );
       }
     );
@@ -104,7 +104,7 @@
           busy = false;
           button.disabled = false;
           $('tasks-live').textContent = '';
-          message('That did not work: ' + e.message + '.');
+          message(e.message);
         }
       );
     });
@@ -117,7 +117,10 @@
   });
 
   // Polls: every 5 seconds while a run is going, every minute otherwise
+  // Count names in words, as on the page (views/pages/admin-tasks.ejs)
+  var COUNT_WORDS = JSON.parse(root.getAttribute('data-count-words') || '{}');
   var words = function (name) {
+    if (COUNT_WORDS[name]) return COUNT_WORDS[name];
     var w = name.replace(/([A-Z])/g, ' $1').toLowerCase();
     return w.charAt(0).toUpperCase() + w.slice(1);
   };
@@ -160,7 +163,7 @@
                     Number(task.lease.counts[k]).toLocaleString('en-GB')
                   );
                 });
-              counts.textContent = parts.join(', ') || 'Starting.';
+              counts.textContent = parts.join(', ');
             }
           }
         });

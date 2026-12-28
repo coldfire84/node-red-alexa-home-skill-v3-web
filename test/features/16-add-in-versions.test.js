@@ -184,10 +184,10 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // Accounts without a group are not called old add-ins, and the page
     // says why versions may be missing: recording off, presence not granted
     // (the test broker answers no subscriptions)
-    assert.match(res.text, /No recent version recorded \(Node-RED seen\)/);
+    assert.match(res.text, /Node-RED seen, no version recorded/);
     assert.doesNotMatch(res.text, /are on older add-ins/);
     assert.match(res.text, /recording is off/);
-    assert.match(res.text, /The presence subscription is [a-z ]+, not granted/);
+    assert.match(res.text, /The broker has not granted the presence subscription \(state: [a-z ]+\)/);
     process.env.RECORD_ADDIN_VERSIONS = '1';
     try {
       adminStats.clearCache();

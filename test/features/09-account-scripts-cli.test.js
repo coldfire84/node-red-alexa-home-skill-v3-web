@@ -102,7 +102,7 @@ module.exports = async (t, { SRC }) => {
           env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
         });
         assert.equal(r.status, 1);
-        assert.match(r.stderr, /another run is in progress/);
+        assert.match(r.stderr, /another run is in progress/i);
         assert.equal(await db.db.collection('taskruns').countDocuments({ _id: 'abcdef0123456789' }), 0);
       } finally {
         await tasks.updateOne({ _id: 'inactive-accounts' }, { $set: { lease: null } });

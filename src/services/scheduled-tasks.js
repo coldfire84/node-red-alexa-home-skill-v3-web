@@ -74,6 +74,25 @@ const REASONS = new Set([
   'some items failed',
   'unexpected error',
 ]);
+// Each reason in words, for the Admin pages and the alerts. The stored
+// reason stays the short code above.
+const REASON_TEXT = {
+  'lease expired': 'The app process running it stopped responding',
+  'lease lost': 'Another app process took over the run',
+  'lease would expire': 'Stopped at its time limit',
+  'app stopped': 'The app stopped',
+  'bad limit': 'A sending setting is not valid',
+  'preview mode': 'Runs are blocked in the preview',
+  'no mail settings': 'Mail is not set up',
+  'notice not live': 'The privacy notice does not state the deletion period',
+  'some items failed': 'Some items failed',
+  'unexpected error': 'Unexpected error',
+  'mail limit': 'The mail provider limit was reached',
+  'mail unavailable': 'The mail server was unavailable',
+};
+const reasonText = (reason) =>
+  REASON_TEXT[reason] ||
+  (reason ? reason.charAt(0).toUpperCase() + reason.slice(1) : '');
 // Task titles by name, from the code (for the alerts)
 const TITLES = new Map();
 const COUNT_NAME = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
@@ -839,7 +858,7 @@ function createRunner({
     await ensureAsync(task);
     await sweepAsync(task);
     const claim = await claimAsync(task, { cli: true });
-    if (!claim) throw new TaskRequestError(409, 'another run is in progress');
+    if (!claim) throw new TaskRequestError(409, 'Another run is in progress.');
     return trackAsync(executeAsync(task, claim, { adjustLimits }));
   }
 
@@ -847,12 +866,9 @@ function createRunner({
 
   function taskOr404(name) {
     const task = registry.get(name);
-    if (!task) throw new TaskRequestError(404, 'no such task');
+    if (!task) throw new TaskRequestError(404, 'There is no task with this name.');
     if (preview.enabled())
-      throw new TaskRequestError(
-        409,
-        'Tasks run on the live site, not in the preview'
-      );
+      throw new TaskRequestError(409, 'Tasks run only on the live site.');
     return task;
   }
 
@@ -878,7 +894,7 @@ function createRunner({
   async function changeAsync(name, version, set, by) {
     const { ScheduledTask } = models();
     if (!Number.isInteger(version))
-      throw new TaskRequestError(400, 'version must be a whole number');
+      throw new TaskRequestError(400, 'The version must be a whole number.');
     const before = await ScheduledTask.findOneAndUpdate(
       { _id: name, version },
       {
@@ -887,18 +903,18 @@ function createRunner({
       }
     ).lean();
     if (!before)
-      throw new TaskRequestError(409, 'changed by someone else; reload');
+      throw new TaskRequestError(409, 'Another admin changed this task. Reload the page.');
     return before;
   }
 
   async function setEnabledAsync(name, { enabled, version, by }) {
     const task = taskOr404(name);
     if (typeof enabled !== 'boolean')
-      throw new TaskRequestError(400, 'enabled must be true or false');
+      throw new TaskRequestError(400, 'Enabled must be true or false.');
     if (enabled && task.needs.includes('mail') && !mailReady())
       throw new TaskRequestError(
         409,
-        'this task sends email: set MAIL_SERVER and MAIL_USER first'
+        'This task sends email. Set MAIL_SERVER and MAIL_USER first.'
       );
     const blocked = enabled && task.applyBlocked && task.applyBlocked();
     if (blocked) throw new TaskRequestError(409, blocked);
@@ -919,7 +935,7 @@ function createRunner({
     if (!Number.isInteger(hourUtc) || hourUtc < 0 || hourUtc > 23)
       throw new TaskRequestError(
         400,
-        'the hour must be a whole number from 0 to 23'
+        'The hour must be a whole number from 0 to 23.'
       );
     await ensureAsync(registry.get(name));
     const { ScheduledTask } = models();
@@ -939,11 +955,11 @@ function createRunner({
   async function requestRunAsync(name, { mode, by }) {
     const task = taskOr404(name);
     if (mode !== 'apply' && mode !== 'dry')
-      throw new TaskRequestError(400, 'mode must be apply or dry');
+      throw new TaskRequestError(400, 'The mode must be apply or dry.');
     if (mode === 'apply' && task.needs.includes('mail') && !mailReady())
       throw new TaskRequestError(
         409,
-        'this task sends email: set MAIL_SERVER and MAIL_USER first'
+        'This task sends email. Set MAIL_SERVER and MAIL_USER first.'
       );
     const blocked =
       mode === 'apply' && task.applyBlocked && task.applyBlocked();
@@ -964,8 +980,8 @@ function createRunner({
       const doc = await ScheduledTask.findById(name).lean();
       if (doc.request) return { waiting: true };
       if (mode === 'apply' && !doc.enabled)
-        throw new TaskRequestError(409, 'switch the task on first');
-      throw new TaskRequestError(409, 'a run is going; wait for it to finish');
+        throw new TaskRequestError(409, 'Switch the task on first.');
+      throw new TaskRequestError(409, 'A run is in progress. Wait for it to finish.');
     }
     await auditAsync(name, by, mode === 'dry' ? 'dry-run' : 'run');
     poke();
@@ -1119,7 +1135,7 @@ function createRunner({
   };
 }
 
-/** The alert raised when a real run fails (one email a day per task at most). */
+/** The alert raised when a run fails (one email a day per task at most). */
 function defineAlerts(notifications) {
   const { dayText, timeText } = require('./notifications');
   const words = {
@@ -1129,6 +1145,7 @@ function defineAlerts(notifications) {
   };
   const site = () => 'https://' + (process.env.WEB_HOSTNAME || 'localhost');
   const titleOf = (f) => TITLES.get(f.task) || 'A scheduled task';
+  const outcome = (f) => titleOf(f) + ' ' + (words[f.status] || f.status);
   notifications.defineType('task.failed', {
     severity: 'warning',
     // Code-owned values only: the title comes from the task's definition,
@@ -1141,43 +1158,33 @@ function defineAlerts(notifications) {
       at: 'date',
     },
     link: '/admin/tasks',
-    linkText: 'View tasks',
-    subject: (f) => 'Scheduled task failed: ' + titleOf(f),
+    linkText: 'Open scheduled tasks',
+    subject: (f) => outcome(f),
     summary: (f, streak) =>
-      titleOf(f) +
-      ' ' +
-      (words[f.status] || f.status) +
+      outcome(f) +
       ' at ' +
       timeText(f.at) +
-      ': ' +
-      f.reason +
+      '. ' +
+      reasonText(f.reason) +
       '.' +
       (streak.count > 1
-        ? ' ' +
-          streak.count +
-          ' failures since ' +
-          dayText(streak.firstAt) +
-          '.'
+        ? ' ' + streak.count + ' failures since ' + dayText(streak.firstAt) + '.'
         : ''),
-    text: (f, streak) =>
-      [
-        titleOf(f) +
-          ' ' +
-          (words[f.status] || f.status) +
-          ' at ' +
-          timeText(f.at) +
-          ' on ' +
-          dayText(f.at) +
-          ': ' +
-          f.reason +
-          '.',
-        'Failed runs in a row: ' + (f.failures || streak.count) + '.',
-        'A failed run is tried again after an hour, at most twice, then at its next run time.',
-        'See the runs and switch the task on or off at ' +
+    text: (f, streak) => {
+      const failures = f.failures || streak.count;
+      return [
+        outcome(f) + ' at ' + timeText(f.at) + ' on ' + dayText(f.at) + '.',
+        'Reason: ' + reasonText(f.reason) + '.',
+        failures === 1
+          ? 'This is the first failed run in a row.'
+          : failures + ' runs in a row have failed.',
+        'A failed run is retried after 1 hour, up to 2 times. After that, the task runs at its next run time.',
+        'To see the run history or switch the task off, go to ' +
           site() +
           '/admin/tasks',
-        'You get at most one email a day about this task while it keeps failing.',
-      ].join('\n\n'),
+        'While the task keeps failing, you get at most one email a day about it.',
+      ].join('\n\n');
+    },
   });
 }
 
@@ -1191,6 +1198,8 @@ module.exports = Object.assign(createRunner(), {
   countsOf,
   forecastOf,
   REASONS,
+  REASON_TEXT,
+  reasonText,
   hasFailures,
   afterRun,
   TaskError,

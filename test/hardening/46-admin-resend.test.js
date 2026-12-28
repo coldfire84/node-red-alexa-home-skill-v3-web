@@ -568,7 +568,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
             toSend: p2.figures.toSend,
           });
           assert.equal(again.status, 409);
-          assert.match(again.body.error, /already running/);
+          assert.match(again.body.error, /already in progress/);
           assert.equal(
             (await post(adminAgent, '/admin/resend/resume', {})).status,
             409
@@ -931,7 +931,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
             kind: 'retry',
           });
           assert.equal(early.status, 409);
-          assert.match(early.body.error, /resume/);
+          assert.match(early.body.error, /Resume the run/);
           fakes.on(fakes.GATEWAY.EU, { status: 202, data: '' });
           assert.equal(
             (await post(adminAgent, '/admin/resend/resume', {})).status,

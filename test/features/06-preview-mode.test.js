@@ -59,7 +59,7 @@ module.exports = async (t, { app, broker, SRC }) => {
 
   await t.test('preview mode: scheduled tasks do not start or run, and nothing about them is written', async () => {
     assert.ok(!preview.seen.timers.some((x) => x.from.includes('scheduled-tasks')), JSON.stringify(preview.seen.timers));
-    assert.equal(preview.taskRequest, '409 Tasks run on the live site, not in the preview');
+    assert.equal(preview.taskRequest, '409 Tasks run only on the live site.');
     assert.deepEqual(preview.taskStatus, { preview: true, tasks: 1 });
     assert.deepEqual(preview.notices, []);
     for (const name of ['scheduledtasks', 'taskruns', 'adminaudits', 'notifications'])
@@ -79,7 +79,7 @@ module.exports = async (t, { app, broker, SRC }) => {
     assert.equal(preview.outbound, 'PreviewError');
     assert.equal(preview.notifyStats, 0, 'no change recorded for sending');
     assert.equal(preview.counts.notificationsSkipped, 3);
-    for (const refusal of preview.resend) assert.match(refusal, /not available in preview/);
+    for (const refusal of preview.resend) assert.match(refusal, /not available in the preview/);
   });
 
   await t.test('preview mode: server API paths answer 503', async () => {

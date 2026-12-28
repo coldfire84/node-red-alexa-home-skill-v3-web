@@ -1,78 +1,116 @@
 <%- include('../fragments/header'); -%>
 <%
   // The Unused accounts report (services/unused-accounts-report.js): counts
-  // only, read-only. Nothing here names or lists an account.
+  // only, read-only. Nothing here names or lists an account. Built from the
+  // Statistics page's parts (tiles, admin tables, How this is counted).
   const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+  const DASH = '—';
   const r = report.rows;
   const start = view.dayText(report.trackingStart);
   const a = report.addIns;
+  const period = report.periods.find((p) => p.highlighted) || report.periods[0];
+  const unverified = (n) => 'Email not verified: ' + fmt(n);
+  const anyIncomplete = report.periods.some((p) => p.incomplete);
 -%>
 <main id="main">
 <div class="container main-content admin-page stats" id="admin-unused-accounts">
   <header class="stats-head">
     <h1>Unused accounts</h1>
-    <p class="stats-meta">
-      Counts to plan from: no account is listed here and nothing on this page acts on accounts. Superuser accounts
-      and accounts being deleted are left out. Use is recorded from <%= start %>, so nothing before then counts.
-      Counted at <time datetime="<%= report.at.toISOString() %>"><%= view.when(report.at) %></time><%= report.cached ? ', from the 10 minute cache' : '' %>.
-      <a href="/admin/unused-accounts?refresh=1">Count again</a>
-    </p>
   </header>
 
-  <section class="stats-section" aria-labelledby="unused-heading">
-    <h2 id="unused-heading">Accounts</h2>
-    <div class="table-responsive">
-      <table class="table admin-table" aria-labelledby="unused-heading">
-        <thead><tr><th scope="col">Accounts</th><th scope="col" class="num">Count</th><th scope="col" class="num">With an unverified email</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">All accounts</th><td class="num"><%= fmt(r.all.count) %></td><td class="num"><%= fmt(r.all.unverified) %></td></tr>
-          <tr><th scope="row">Never set up <span class="stats-note d-block">No devices, and never linked to Alexa or Google</span></th><td class="num"><%= fmt(r.neverSetUp.count) %></td><td class="num"><%= fmt(r.neverSetUp.unverified) %></td></tr>
-          <tr><th scope="row">No use at all since tracking started <span class="stats-note d-block">No sign-in, Node-RED, Alexa or Google use and no link renewed since <%= start %></span></th><td class="num"><%= fmt(r.noUse.count) %></td><td class="num"><%= fmt(r.noUse.unverified) %></td></tr>
-        </tbody>
-      </table>
-    </div>
+  <section class="stats-section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Summary</h2>
+    <p class="stats-verdict"><%- icon('info') %><span>Account use is recorded from <%= start %>.</span></p>
+    <ul class="tiles">
+      <li class="tile">
+        <p class="tile-label">All accounts</p>
+        <p class="tile-value"><%= fmt(r.all.count) %></p>
+        <p class="tile-sub"><%= unverified(r.all.unverified) %></p>
+      </li>
+      <li class="tile">
+        <p class="tile-label">Never set up</p>
+        <p class="tile-value"><%= fmt(r.neverSetUp.count) %></p>
+        <p class="tile-sub"><%= unverified(r.neverSetUp.unverified) %></p>
+      </li>
+      <li class="tile">
+        <p class="tile-label">No use since <%= start %></p>
+        <p class="tile-value"><%= fmt(r.noUse.count) %></p>
+        <p class="tile-sub"><%= unverified(r.noUse.unverified) %></p>
+      </li>
+      <% if (period) { %>
+      <li class="tile">
+        <p class="tile-label">Set up, no use for <%= period.months %> months</p>
+        <p class="tile-value"><%= fmt(period.count) %></p>
+        <p class="tile-sub"><%= unverified(period.unverified) %></p>
+        <% if (period.incomplete) { %><p class="tile-status"><%- icon('info') %><span>Incomplete period</span></p><% } %>
+      </li>
+      <% } %>
+      <li class="tile">
+        <p class="tile-label">Node-RED add-ins online</p>
+        <p class="tile-value"><%= a.counted ? fmt(a.clientsOnline) : DASH %></p>
+        <% if (a.counted) { %><p class="tile-sub"><%= fmt(a.accountsOnline) %> accounts</p><% } %>
+      </li>
+    </ul>
   </section>
 
   <section class="stats-section" aria-labelledby="silent-heading">
-    <h2 id="silent-heading">Set up but silent</h2>
-    <p class="stats-lede">Accounts with devices or a link, but no use of any kind and no link renewed by Alexa or Google within the period. Six months is the observation period.</p>
+    <h2 id="silent-heading">Set-up accounts with no use</h2>
+    <p class="stats-lede">Accounts that have devices or a link to Alexa or Google, and no use in the period.</p>
     <div class="table-responsive">
       <table class="table admin-table" aria-labelledby="silent-heading">
-        <thead><tr><th scope="col">Silent for</th><th scope="col">Since</th><th scope="col" class="num">Count</th><th scope="col" class="num">With an unverified email</th></tr></thead>
+        <thead><tr><th scope="col">No use for</th><th scope="col">Since</th><th scope="col" class="num">Accounts</th><th scope="col" class="num">Email not verified</th></tr></thead>
         <tbody>
           <% report.periods.forEach(function (p) { %>
-          <tr<%- p.highlighted ? ' class="table-active"' : '' %>>
-            <th scope="row"><%= p.months %> months<%= p.highlighted ? ' (observation period)' : '' %></th>
-            <td class="date"><%= view.dayText(p.since) %><% if (p.incomplete) { %><span class="stats-note d-block">Incomplete: tracking started on <%= start %></span><% } %></td>
-            <td class="num"><%= fmt(p.count) %></td>
-            <td class="num"><%= fmt(p.unverified) %></td>
+          <tr>
+            <th scope="row" data-label="No use for"><%= p.months %> months</th>
+            <td class="date" data-label="Since"><span class="task-cell"><%= view.dayText(p.since) %><% if (p.incomplete) { %> <span class="chip chip-line">Incomplete</span><% } %></span></td>
+            <td class="num" data-label="Accounts"><%= fmt(p.count) %></td>
+            <td class="num" data-label="Email not verified"><%= fmt(p.unverified) %></td>
           </tr>
           <% }) %>
         </tbody>
       </table>
     </div>
-    <p class="stats-note">A link renewal shows that Alexa or Google still holds the link, not that a person used it; it is one signal among the others. These counts decide nothing.</p>
+    <% if (anyIncomplete) { %><p class="stats-note">An incomplete period starts before <%= start %>. Use before that date is not known.</p><% } %>
   </section>
 
   <section class="stats-section" aria-labelledby="addin-heading">
-    <h2 id="addin-heading">Node-RED add-in</h2>
+    <h2 id="addin-heading">Node-RED add-ins</h2>
     <% if (!a.counted) { %>
-    <p class="stats-empty">Add-ins online: not counted in this build.</p>
+    <p class="stats-empty">The app does not read add-in presence messages, so it cannot count add-ins online.</p>
     <% } else { %>
-    <p class="stats-lede"><%= fmt(a.accountsOnline) %> accounts with an add-in online now (<%= fmt(a.clientsOnline) %> add-ins). Counted since the app started.</p>
+    <dl class="figures">
+      <div><dt>Accounts with an add-in online</dt><dd><%= fmt(a.accountsOnline) %></dd></div>
+      <div><dt>Add-ins online</dt><dd><%= fmt(a.clientsOnline) %></dd></div>
+    </dl>
     <% if (a.versions.length) { %>
     <div class="table-responsive">
       <table class="table admin-table" aria-labelledby="addin-heading">
         <thead><tr><th scope="col">Version</th><th scope="col" class="num">Add-ins online</th></tr></thead>
         <tbody>
-          <% a.versions.forEach(function (v) { %><tr><td class="mono"><%= v.version %></td><td class="num"><%= fmt(v.clients) %></td></tr><% }) %>
+          <% a.versions.forEach(function (v) { %><tr><td class="mono" data-label="Version"><%= v.version %></td><td class="num" data-label="Add-ins online"><%= fmt(v.clients) %></td></tr><% }) %>
         </tbody>
       </table>
     </div>
     <% } %>
     <% } %>
-    <p class="stats-lede">Older add-ins without presence: <%= fmt(a.withoutPresence24h) %> accounts whose Node-RED sent state or a response in the last 24 hours without any presence message.</p>
+    <dl class="figures">
+      <div><dt>Add-ins before version 0.5, active in the last 24 hours</dt><dd><%= fmt(a.withoutPresence24h) %></dd></div>
+    </dl>
+    <p class="stats-note">Add-ins before version 0.5 send no presence message. They are counted when Node-RED sends state or a response. The app keeps these counts in memory, so they start again from 0 when the app restarts.</p>
   </section>
+
+  <details class="stats-how">
+    <summary>How this is counted</summary>
+    <ul>
+      <li>Superuser accounts and accounts being deleted are left out.</li>
+      <li>Use is a sign-in, a message from Node-RED, or a call from Alexa or Google.</li>
+      <li>When Alexa or Google renews a link, that also counts as use, although a person may not have used the account.</li>
+      <li>Never set up means the account has no devices and was never linked to Alexa or Google.</li>
+      <li>The Delete unused accounts task does not use these counts. It checks the last use of each account.</li>
+    </ul>
+  </details>
+  <p class="stats-note" data-cached="<%= report.cached ? '1' : '0' %>">Counted at <time datetime="<%= report.at.toISOString() %>"><%= view.when(report.at) %></time>. <a href="/admin/unused-accounts?refresh=1">Count again</a></p>
 </div>
 </main>
 <%- include('../fragments/footer'); -%>

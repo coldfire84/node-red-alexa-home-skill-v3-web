@@ -21,7 +21,7 @@ const report = require('../services/unused-accounts-report');
 const preview = require('../services/preview');
 const { dayText, timeText } = notifications;
 
-const PREVIEW_REFUSAL = 'Tasks run on the live site, not in the preview';
+const PREVIEW_REFUSAL = 'Tasks run only on the live site.';
 
 const router = express.Router();
 
@@ -59,7 +59,7 @@ router.use(async (req, res, next) => {
 
 /** Dates and times as the Admin pages write them, in UTC. */
 const when = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
-const view = { when, dayText, timeText };
+const view = { when, dayText, timeText, reasonText: tasks.reasonText };
 
 // The change's own outcome is the answer; the status after it is extra
 // (null when it cannot be read), so a change that was made never looks
@@ -74,7 +74,7 @@ const action = (fn) => async (req, res) => {
     logger.log('error', '[Admin Tasks] Action failed', { error: e && e.name });
     return res
       .status(500)
-      .json({ error: 'the server had a problem; see the app log' });
+      .json({ error: 'The server had a problem. Check the app log.' });
   }
   let status = null;
   try {
@@ -110,7 +110,7 @@ router.get('/tasks/status', ...guard, async (req, res) => {
   } catch (e) {
     res
       .status(500)
-      .json({ error: 'the server had a problem; see the app log' });
+      .json({ error: 'The server had a problem. Check the app log.' });
   }
 });
 
@@ -161,12 +161,12 @@ router.post(
       return res.status(409).json({ error: PREVIEW_REFUSAL });
     try {
       if (!(await notifications.dismissAsync(req.params.id, req.user.username)))
-        return res.status(404).json({ error: 'no such notification' });
+        return res.status(404).json({ error: 'There is no alert with this ID.' });
       res.json({ dismissed: true });
     } catch (e) {
       res
         .status(500)
-        .json({ error: 'the server had a problem; see the app log' });
+        .json({ error: 'The server had a problem. Check the app log.' });
     }
   }
 );

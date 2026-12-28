@@ -449,7 +449,7 @@ body>main,body>.page-main{flex:1 0 auto}
 .btn-lg{--bs-btn-padding-x:24px;--bs-btn-padding-y:13px;--bs-btn-font-size:16px}
 .btn-primary,.btn-success,.btn-dark{--bs-btn-bg:var(--ink);--bs-btn-border-color:var(--ink);--bs-btn-color:var(--on-ink);--bs-btn-hover-bg:var(--on-ink-hover);--bs-btn-hover-border-color:var(--on-ink-hover);--bs-btn-hover-color:var(--on-ink);--bs-btn-active-bg:var(--on-ink-hover);--bs-btn-active-border-color:var(--on-ink-hover);--bs-btn-active-color:var(--on-ink);--bs-btn-disabled-bg:var(--ink-3);--bs-btn-disabled-border-color:var(--ink-3);--bs-btn-disabled-color:var(--on-ink)}
 .btn-secondary,.btn-light,.btn-outline-secondary,.btn-outline-primary,.btn-outline-dark{--bs-btn-bg:var(--sheet);--bs-btn-border-color:var(--line-2);--bs-btn-color:var(--ink);--bs-btn-hover-bg:var(--sheet-2);--bs-btn-hover-border-color:var(--ink-3);--bs-btn-hover-color:var(--ink);--bs-btn-active-bg:var(--well);--bs-btn-active-border-color:var(--ink-3);--bs-btn-active-color:var(--ink);--bs-btn-disabled-bg:var(--sheet);--bs-btn-disabled-color:var(--ink-3);--bs-btn-disabled-border-color:var(--line)}
-.btn-danger,.btn-outline-danger{--bs-btn-bg:transparent;--bs-btn-border-color:var(--danger);--bs-btn-color:var(--danger);--bs-btn-hover-bg:var(--danger-soft);--bs-btn-hover-border-color:var(--danger);--bs-btn-hover-color:var(--danger);--bs-btn-active-bg:var(--danger-soft);--bs-btn-active-color:var(--danger);--bs-btn-active-border-color:var(--danger)}
+.btn-danger,.btn-outline-danger{--bs-btn-bg:transparent;--bs-btn-border-color:var(--danger);--bs-btn-color:var(--danger);--bs-btn-hover-bg:var(--danger-soft);--bs-btn-hover-border-color:var(--danger);--bs-btn-hover-color:var(--danger);--bs-btn-active-bg:var(--danger-soft);--bs-btn-active-color:var(--danger);--bs-btn-active-border-color:var(--danger);--bs-btn-disabled-bg:var(--sheet);--bs-btn-disabled-color:var(--ink-3);--bs-btn-disabled-border-color:var(--line)}
 .btn-link{--bs-btn-color:var(--arrive-ink);--bs-btn-hover-color:var(--ink);font-weight:500}
 .btn-close{border-radius:50%}
 .form-control,.form-select{--bs-border-color:var(--line-2);border-radius:var(--r-field);min-height:48px;padding:10px 14px;font-size:16px;background-color:var(--sheet);color:var(--ink);border-color:var(--line-2)}
@@ -1477,17 +1477,31 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .admin-notice p{margin:0;flex:1}
 .admin-notice-dismiss{flex:none}
 .admin-notice-error{color:var(--review);font-size:14px;margin:0}
+/* A task: its heading and status chip, the status lines, the tiles (as on
+   Statistics), then three action blocks. Real runs sit apart on the right,
+   with the danger buttons, so a safe dry run is never next to them. */
 .task-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .task-head h2{margin:0}
-.task-summary{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}
-.task-summary dt{font-size:13px;font-weight:600;color:var(--ink-3)}
-.task-summary dd{margin:0;font-variant-numeric:tabular-nums}
-.task-running,.task-warning{margin-top:16px}
-.task-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:20px}
-.task-hour{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
-.task-hour .form-label{width:100%;margin:0;font-size:13px;font-weight:600;color:var(--ink-3)}
-.task-hour .form-select{width:auto}
-.main-content .task-sub{margin-top:28px;margin-bottom:8px}
-.main-content .task-facts{margin:0;padding-left:20px;max-width:72ch;font-size:14px;color:var(--ink-2)}
+.task-lines{display:grid;gap:10px;margin-top:20px}
+.task-progress{font-weight:400;color:var(--ink-2)}
+.task-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-bottom:1px solid var(--line-2)}
+.task-action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;border-left:1px solid var(--line-2)}
+.task-action:first-child{border-left:0;padding-left:4px}
+.main-content .task-action .stats-note{margin:0}
+.task-action h3{display:flex;align-items:center;gap:8px}
+.task-action-danger h3 .ic{flex:none;width:18px;height:18px;color:var(--danger)}
+.task-buttons,.task-hour-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.task-hour .form-select{width:auto;min-height:44px;padding-right:40px;background-position:right 14px center}
+.task .stats-part .table-responsive{max-width:none}
+.task-reason{font-size:13px;color:var(--ink-2)}
+/* A table cell holding a value and its chip: one line, wrapping as words */
+.task-cell{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;white-space:normal}
+.task .stats-part:first-of-type{margin-top:28px}
+.task .stats-how{margin-top:24px}
+@media (max-width:900px){
+  .task-actions{grid-template-columns:minmax(0,1fr)}
+  .task-action{border-left:0;padding:16px 4px;border-top:1px solid var(--line)}
+  .task-action:first-child{border-top:0}
+}
 .task-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:480px;background:var(--sheet);color:var(--ink)}
 .task-dialog::backdrop{background:rgba(0,0,0,.4)}

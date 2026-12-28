@@ -58,28 +58,26 @@ function limitsFrom(env = process.env) {
 function facts({ limits }) {
   const s = job.SETTINGS;
   const lines = [
-    'Deletes accounts not used for ' +
-      (s.months === 12 ? '1 year' : s.months + ' months') +
-      '. Warning ' +
+    'Sends the warning email ' +
       s.warnDays +
-      ' days before, reminder ' +
+      ' days before deletion and the reminder email ' +
       s.remindDays +
       ' days before.',
-    'Tracking started ' + dayText(s.trackingStart) + '.',
+    'Account use is recorded from ' + dayText(s.trackingStart) + '.',
   ];
   if (limits)
     lines.push(
-      'Emails sent ' +
+      'Sends email between ' +
         pace.clockText(limits.windowStart) +
-        ' to ' +
+        ' and ' +
         pace.clockText(limits.windowEnd) +
-        ' UTC at ' +
+        ' UTC, up to ' +
         limits.perHour +
-        ' an hour (INACTIVE_SEND_WINDOW, INACTIVE_SEND_PER_HOUR), at most ' +
+        ' an hour and ' +
         limits.maxEmails +
-        ' a run; at most ' +
-        limits.maxDeletions +
-        ' deletions a run (INACTIVE_MAX_DELETIONS).'
+        ' a run.',
+      'Deletes up to ' + limits.maxDeletions + ' accounts a run.',
+      'The operations guide lists the settings.'
     );
   return lines;
 }
@@ -88,26 +86,27 @@ function facts({ limits }) {
 function warnings({ limits, hourUtc }) {
   if (!limits || pace.hourInWindow(hourUtc, limits)) return [];
   return [
-    'The run time is outside the sending window (' +
+    'The run time is outside the sending window of ' +
       pace.clockText(limits.windowStart) +
       ' to ' +
       pace.clockText(limits.windowEnd) +
-      ' UTC): a run at this hour sends nothing.',
+      ' UTC. A run at this hour sends no email.',
   ];
 }
 
 // Real runs wait for the emails and the privacy notice to state the
 // one-year period (NOTICE_LIVE in services/inactive-accounts.js)
 const NOT_LIVE =
-  'Real runs are off until the privacy notice and the emails state the one-year period; dry runs work.';
+  'Runs are blocked until the privacy notice and the emails say that unused accounts are deleted after 1 year. You can start test runs.';
 
 const task = {
   name: 'inactive-accounts',
   title: 'Delete unused accounts',
-  description: 'Warns, reminds, then deletes accounts not used for a year.',
+  description:
+    'Deletes accounts not used for 1 year, after a warning email and a reminder email.',
   hourUtc: 3,
   needs: ['mail'],
-  confirm: 'It sends emails and deletes accounts.',
+  confirm: 'A run sends warning emails and deletes accounts.',
   // Why a real run is not allowed now, or null
   applyBlocked: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
   reasons: ['mail limit', 'mail unavailable'],
