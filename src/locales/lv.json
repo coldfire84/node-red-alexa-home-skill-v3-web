@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa un Google Home",
     "deleteHeading": "Dzēst kontu",
     "emailNotVerified": "Šī adrese nav verificēta. Atveriet saiti e-pastā, ko nosūtījām uz šo adresi.",
-    "sendNewLink": "Sūtīt jaunu saiti"
+    "sendNewLink": "Sūtīt jaunu saiti",
+    "currentPasswordHelp": "Nepieciešama, lai mainītu e-pasta adresi."
   },
   "devices": {
     "warning": "Brīdinājums!",
@@ -611,7 +612,8 @@
     "unsafeFields": "Lauku nosaukumi nedrīkst sākties ar $ vai saturēt punktu.",
     "duplicateInRequest": "Katra ierīce pieprasījumā var būt tikai vienu reizi.",
     "changedDuringUpdate": "Ierīce tika mainīta atjaunināšanas laikā, nosūtiet atjauninājumu vēlreiz.",
-    "sessionEnded": "Jūsu sesija ir beigusies. Pierakstieties vēlreiz un atkārtojiet izmaiņas."
+    "sessionEnded": "Jūsu sesija ir beigusies. Pierakstieties vēlreiz un atkārtojiet izmaiņas.",
+    "emailChangeNotSent": "Mēs nevarējām nosūtīt e-pastu uz jūsu pašreizējo adresi, tāpēc jūsu e-pasta adrese nav mainīta. Mēģiniet vēlreiz."
   },
   "email": {
     "verify": {

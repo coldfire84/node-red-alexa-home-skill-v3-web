@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa och Google Home",
     "deleteHeading": "Radera ditt konto",
     "emailNotVerified": "Den här adressen är inte verifierad. Öppna länken i e-postmeddelandet vi skickade till den.",
-    "sendNewLink": "Skicka en ny länk"
+    "sendNewLink": "Skicka en ny länk",
+    "currentPasswordHelp": "Behövs för att ändra din e-postadress."
   },
   "devices": {
     "warning": "Varning!",
@@ -606,7 +607,8 @@
     "unsafeFields": "Fältnamn får inte börja med $ eller innehålla en punkt.",
     "duplicateInRequest": "Varje enhet får bara förekomma en gång i en begäran.",
     "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen.",
-    "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt."
+    "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt.",
+    "emailChangeNotSent": "Vi kunde inte skicka e-post till din nuvarande adress, så din e-postadress har inte ändrats. Försök igen."
   },
   "email": {
     "verify": {

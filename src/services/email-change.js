@@ -2,45 +2,48 @@
 ///////////////////////////////////////////////////////////////////////////
 // Changing an account's email address (POST /account/:user_id). The new
 // address is not verified until its owner opens the link sent to it, with
-// the same verification tokens as sign-up (models/verifyEmail.js: 12 hours,
-// and refused once the account is verified). Each token is for one
-// address: a change removes the account's earlier tokens, and a token for
-// another address is refused (routes/default.js POST /verify).
+// the same verification links as sign-up (models/verifyEmail.js, 12
+// hours). Each link holds the account, the address and the account's
+// emailRevision when it was made. A change raises emailRevision. A link is
+// used up when opened, and verifies the account only while the account
+// still has that address and revision (routes/default.js POST /verify).
 //
 // The account keeps signing in while the new address is unverified.
 // account.emailChange records that the account was verified before the
 // change: previous is the last verified address and at is when the latest
-// change was made. Both are removed once the new address is verified. That
-// address gets a short email saying the address changed, with the new
-// address masked.
+// change was made. Both are removed once the new address is verified.
+// Password reset uses that address meanwhile. It is told about each
+// change, before the change is saved, with the new address masked.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const VerifyEmail = require('../models/verifyEmail');
+const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('./i18n');
 const templates = require('./email-templates');
 
-// Where the owner of the old address can ask for help
-const CONTACT_EMAIL = 'privacy@cb-net.co.uk';
-
-/** True when a and b are the same address, ignoring case. */
-function sameAddress(a, b) {
-  return (
-    typeof a === 'string' &&
-    typeof b === 'string' &&
-    a.trim().toLowerCase() === b.trim().toLowerCase()
-  );
-}
+// Where the owner of the old address can ask for help: SUPPORT_EMAIL, read
+// when an email is made (docs/operations/email-address-changes.md)
+const DEFAULT_SUPPORT_EMAIL = 'support@cb-net.co.uk';
+const supportEmail = () => process.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
+// How long a verification link works: the lifetime of its document
+const LINK_LIFETIME_MS =
+  VerifyEmail.schema.path('createdAt').options.expires * 1000;
 
 /**
- * An address with its local part hidden after the first character, for
- * an email to another address: "jane@example.com" is "j***@example.com".
+ * True when a and b are the same address. Only the same text counts: a
+ * mail server may treat a local part in other case as another mailbox.
  */
+function sameAddress(a, b) {
+  return typeof a === 'string' && a === b;
+}
+
+/** An address with its local part hidden: "***@example.com". */
 function maskAddress(address) {
   const text = String(address || '');
   const at = text.lastIndexOf('@');
   if (at < 1) return '***';
-  return text[0] + '***' + text.slice(at);
+  return '***' + text.slice(at);
 }
 
 /**
@@ -53,23 +56,16 @@ function verifiedBeforeChange(account) {
   );
 }
 
-/**
- * Applies a change of address to account (not saved): the address is
- * unverified, and a verified account records its verified address.
- * Returns the address to tell about the change, or null.
- */
-function applyChange(account, newAddress, now = new Date()) {
-  const previous = account.isVerified
-    ? account.email
-    : verifiedBeforeChange(account)
-      ? account.emailChange.previous
-      : null;
-  account.email = newAddress;
-  account.isVerified = false;
-  if (previous) account.emailChange = { previous, at: now };
-  // Back to the last verified address: its owner gets the link instead
-  return previous && !sameAddress(previous, newAddress) ? previous : null;
+/** The last verified address of account, or null. */
+function lastVerifiedAddress(account) {
+  if (verifiedBeforeChange(account)) return account.emailChange.previous;
+  return account.isVerified ? account.email : null;
 }
+
+/** The account's emailRevision (0 before its first change). */
+const revisionOf = (doc) => (doc && Number.isInteger(doc.emailRevision) ? doc.emailRevision : 0);
+// A filter for a revision: 0 also matches documents without the field
+const revisionFilter = (revision) => (revision === 0 ? { $in: [null, 0] } : revision);
 
 /** Sends one email; resolves true when the mailer accepted it. */
 function sendAsync(mailer, to, subject, body) {
@@ -91,49 +87,84 @@ function sendAsync(mailer, to, subject, body) {
 }
 
 /**
- * The verification token for account's current address. Earlier tokens
- * of the account are removed first, so only the latest link works.
+ * The email to the last verified address about a change to newAddress at
+ * the time at. Resolves true when sent. Never rejects.
  */
-async function newToken(account) {
-  await VerifyEmail.deleteMany({ user: account._id });
-  const token = new VerifyEmail({
-    user: account._id,
-    email: account.email,
-    token: crypto.randomBytes(16).toString('hex'),
-  });
-  await token.save();
-  return token;
-}
-
-/** The email to the old address: { subject, text, html }. */
-function buildNotice(account, previous, words, at) {
-  const brand = process.env.BRAND;
-  const subject = words.t('email.changed.subject', { brand });
-  const body = templates.render(
-    'emailChanged',
-    {
-      brand,
-      subject,
-      username: account.username,
-      date: words.formatDateTime(at),
-      masked: maskAddress(account.email),
-      contact: CONTACT_EMAIL,
-      fqdn: process.env.WEB_HOSTNAME,
-    },
-    words
-  );
-  return { subject, text: body.text, html: body.html };
+async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
+  try {
+    const words = i18n.translator(account.language || locale);
+    const brand = process.env.BRAND;
+    const subject = words.t('email.changed.subject', { brand });
+    const body = templates.render(
+      'emailChanged',
+      {
+        brand,
+        subject,
+        username: account.username,
+        date: words.formatDateTime(at),
+        masked: maskAddress(newAddress),
+        contact: supportEmail(),
+        fqdn: process.env.WEB_HOSTNAME,
+      },
+      words
+    );
+    return await sendAsync(mailer, to, subject, body);
+  } catch (e) {
+    logger.log('error', '[Update User] Address change notice not sent', {
+      error: e.name,
+    });
+    return false;
+  }
 }
 
 /**
- * After a change of address has been saved: a verification link to the
- * new address and, when notify is given, the notice to that address.
- * Resolves { verification, notice } (true when sent). Never rejects.
+ * Saves a change of address, with set (other fields to write), only while
+ * the account still has the address and revision it was read with.
+ * Resolves the updated account, or null when it changed meanwhile.
  */
-async function sendChangeEmails(account, notify, { mailer, locale }) {
-  const sent = { verification: false, notice: false };
-  const words = i18n.translator(account.language || locale);
+async function saveChange(account, newAddress, at, set = {}) {
+  const previous = lastVerifiedAddress(account);
+  const update = {
+    $set: Object.assign({}, set, { email: newAddress, isVerified: false }),
+    $inc: { emailRevision: 1 },
+  };
+  if (previous) update.$set.emailChange = { previous, at };
+  return Account.findOneAndUpdate(
+    {
+      _id: account._id,
+      email: account.email,
+      emailRevision: revisionFilter(revisionOf(account)),
+    },
+    update,
+    { returnDocument: 'after' }
+  );
+}
+
+/**
+ * A verification link for account's current address and revision. Links
+ * of the account's other revisions are removed.
+ */
+async function newToken(account) {
+  const revision = revisionOf(account);
+  await VerifyEmail.deleteMany({
+    user: account._id,
+    $or: [{ revision: { $ne: revision } }, { revision: { $exists: false } }],
+  });
+  return VerifyEmail.create({
+    user: account._id,
+    email: account.email,
+    revision,
+    token: crypto.randomBytes(16).toString('hex'),
+  });
+}
+
+/**
+ * After a change has been saved: a verification link to the new address.
+ * Resolves true when sent. Never rejects.
+ */
+async function sendVerification(account, { mailer, locale }) {
   try {
+    const words = i18n.translator(account.language || locale);
     const token = await newToken(account);
     const body = mailer.buildVerifyEmail(
       token.token,
@@ -142,7 +173,7 @@ async function sendChangeEmails(account, notify, { mailer, locale }) {
       words,
       { change: true }
     );
-    sent.verification = await sendAsync(
+    return await sendAsync(
       mailer,
       account.email,
       words.t('email.verify.changeSubject', { brand: process.env.BRAND }),
@@ -152,27 +183,49 @@ async function sendChangeEmails(account, notify, { mailer, locale }) {
     logger.log('error', '[Update User] Verification email not sent', {
       error: e.name,
     });
+    return false;
   }
-  if (notify) {
-    try {
-      const at = (account.emailChange && account.emailChange.at) || new Date();
-      const notice = buildNotice(account, notify, words, at);
-      sent.notice = await sendAsync(mailer, notify, notice.subject, notice);
-    } catch (e) {
-      logger.log('error', '[Update User] Address change notice not sent', {
-        error: e.name,
-      });
-    }
-  }
-  return sent;
+}
+
+/** True when the link is past its lifetime (it may not be removed yet). */
+function isExpired(token, now = Date.now()) {
+  return !token.createdAt || new Date(token.createdAt).getTime() + LINK_LIFETIME_MS <= now;
+}
+
+/**
+ * The filter that verifies account with token: the account as it was when
+ * the link was made, still unverified. null when the link cannot verify
+ * it: a link with no address (made before links held one) while a change
+ * is pending.
+ */
+function redeemFilter(account, token) {
+  const hasAddress = typeof token.email === 'string';
+  if (!hasAddress && verifiedBeforeChange(account)) return null;
+  const filter = {
+    _id: account._id,
+    isVerified: { $ne: true },
+    emailRevision: revisionFilter(
+      Number.isInteger(token.revision) ? token.revision : 0
+    ),
+  };
+  if (hasAddress) filter.email = token.email;
+  else filter['emailChange.previous'] = { $exists: false };
+  return filter;
 }
 
 module.exports = {
-  CONTACT_EMAIL,
+  DEFAULT_SUPPORT_EMAIL,
+  supportEmail,
+  LINK_LIFETIME_MS,
   sameAddress,
   maskAddress,
   verifiedBeforeChange,
-  applyChange,
+  lastVerifiedAddress,
+  revisionOf,
+  sendNotice,
+  saveChange,
   newToken,
-  sendChangeEmails,
+  sendVerification,
+  isExpired,
+  redeemFilter,
 };

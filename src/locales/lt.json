@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa ir Google Home",
     "deleteHeading": "Ištrinti paskyrą",
     "emailNotVerified": "Šis adresas nepatvirtintas. Atidarykite nuorodą laiške, kurį išsiuntėme šiuo adresu.",
-    "sendNewLink": "Siųsti naują nuorodą"
+    "sendNewLink": "Siųsti naują nuorodą",
+    "currentPasswordHelp": "Reikalingas norint pakeisti el. pašto adresą."
   },
   "devices": {
     "warning": "Įspėjimas!",
@@ -616,7 +617,8 @@
     "unsafeFields": "Laukų pavadinimai negali prasidėti simboliu $ arba turėti taško.",
     "duplicateInRequest": "Kiekvienas įrenginys užklausoje gali būti tik vieną kartą.",
     "changedDuringUpdate": "Įrenginys pasikeitė jį atnaujinant, išsiųskite atnaujinimą dar kartą.",
-    "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą."
+    "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą.",
+    "emailChangeNotSent": "Nepavyko išsiųsti laiško jūsų dabartiniu adresu, todėl el. pašto adresas nepakeistas. Bandykite dar kartą."
   },
   "email": {
     "verify": {

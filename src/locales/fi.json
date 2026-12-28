@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa ja Google Home",
     "deleteHeading": "Poista tili",
     "emailNotVerified": "Tätä osoitetta ei ole vahvistettu. Avaa linkki sähköpostiviestistä, jonka lähetimme tähän osoitteeseen.",
-    "sendNewLink": "Lähetä uusi linkki"
+    "sendNewLink": "Lähetä uusi linkki",
+    "currentPasswordHelp": "Tarvitaan sähköpostiosoitteen vaihtamiseen."
   },
   "devices": {
     "warning": "Varoitus!",
@@ -606,7 +607,8 @@
     "unsafeFields": "Kenttien nimet eivät voi alkaa merkillä $ eivätkä ne voi sisältää pistettä.",
     "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
     "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen.",
-    "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen."
+    "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen.",
+    "emailChangeNotSent": "Emme voineet lähettää viestiä nykyiseen osoitteeseesi, joten sähköpostiosoitettasi ei vaihdettu. Yritä uudelleen."
   },
   "email": {
     "verify": {

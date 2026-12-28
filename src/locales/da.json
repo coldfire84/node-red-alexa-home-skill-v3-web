@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa og Google Home",
     "deleteHeading": "Slet din konto",
     "emailNotVerified": "Denne adresse er ikke bekræftet. Åbn linket i den e-mail, vi har sendt til den.",
-    "sendNewLink": "Send et nyt link"
+    "sendNewLink": "Send et nyt link",
+    "currentPasswordHelp": "Skal bruges for at ændre din e-mailadresse."
   },
   "devices": {
     "warning": "Advarsel!",
@@ -606,7 +607,8 @@
     "unsafeFields": "Feltnavne må ikke begynde med $ eller indeholde et punktum.",
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
     "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen.",
-    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen."
+    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen.",
+    "emailChangeNotSent": "Vi kunne ikke sende en e-mail til din nuværende adresse, så din e-mailadresse er ikke ændret. Prøv igen."
   },
   "email": {
     "verify": {

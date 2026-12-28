@@ -74,6 +74,7 @@ stub(srcFile('loaders/limiter'), {
   assistantAddressLimiter: passThrough(),
   googleAccountLimiter: passThrough(),
   alexaGrantAccountLimiter: passThrough(),
+  emailChangeAccountLimiter: passThrough(),
 });
 // The log lines, to find the start-up line
 const logger = require(srcFile('loaders/logger'));

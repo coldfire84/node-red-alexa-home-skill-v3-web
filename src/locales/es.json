@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa y Google Home",
     "deleteHeading": "Eliminar tu cuenta",
     "emailNotVerified": "Esta dirección no está verificada. Abre el enlace del correo que te enviamos a esta dirección.",
-    "sendNewLink": "Enviar un enlace nuevo"
+    "sendNewLink": "Enviar un enlace nuevo",
+    "currentPasswordHelp": "Es necesaria para cambiar tu dirección de correo electrónico."
   },
   "devices": {
     "warning": "¡Atención!",
@@ -611,7 +612,8 @@
     "unsafeFields": "Los nombres de campo no pueden empezar por $ ni contener un punto.",
     "duplicateInRequest": "Cada dispositivo solo puede aparecer una vez por solicitud.",
     "changedDuringUpdate": "Un dispositivo ha cambiado mientras se actualizaba; vuelve a enviar la actualización.",
-    "sessionEnded": "Tu sesión ha caducado. Vuelve a iniciar sesión y repite el cambio."
+    "sessionEnded": "Tu sesión ha caducado. Vuelve a iniciar sesión y repite el cambio.",
+    "emailChangeNotSent": "No pudimos enviar un correo a tu dirección actual, así que tu dirección no ha cambiado. Inténtalo de nuevo."
   },
   "email": {
     "verify": {

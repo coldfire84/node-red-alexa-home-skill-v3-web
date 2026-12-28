@@ -24,6 +24,11 @@
           <% } %>
         </div>
         <div class="field">
+          <label for="currentPassword"><%= t('changePassword.current') %></label>
+          <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" aria-describedby="current-password-note">
+          <p class="help" id="current-password-note"><%= t('account.currentPasswordHelp') %></p>
+        </div>
+        <div class="field">
           <label for="country"><%= t('account.country') %></label>
           <input type="text" id="country" class="form-control" required>
           <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
@@ -87,6 +92,7 @@ function saveAccount() {
       var account = user;
       account.email = email;
       account.country = country;
+      account.currentPassword = $('#currentPassword').val();
       if (account.username && account.email && account.country) {
           //post update
           //console.log("Updating" + JSON.stringify(account));

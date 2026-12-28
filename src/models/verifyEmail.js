@@ -7,6 +7,9 @@ const verifyEmail = new Schema({
   // The address the link was sent to; the link is refused once the
   // account has another address. Unset on links sent before this field.
   email: { type: String },
+  // The account's emailRevision when the link was made
+  // (services/email-change.js). Unset (0) on links made before it.
+  revision: { type: Number },
   createdAt: { type: Date, required: true, default: Date.now, expires: 43200 },
 });
 

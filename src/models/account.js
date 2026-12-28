@@ -44,6 +44,10 @@ var Account = new Schema({
     previous: String,
     at: Date,
   },
+  // Raised by each change of email address (services/email-change.js);
+  // verification links hold the value they were made with. Unset (0) on
+  // accounts whose address has not changed.
+  emailRevision: Number,
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.

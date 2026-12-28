@@ -119,7 +119,8 @@
     "passwordHeading": "Palavra-passe",
     "deleteHeading": "Eliminar a sua conta",
     "emailNotVerified": "Este endereço não está verificado. Abra a ligação no e-mail que enviámos para ele.",
-    "sendNewLink": "Enviar uma nova ligação"
+    "sendNewLink": "Enviar uma nova ligação",
+    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail."
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -341,7 +342,8 @@
     "accountUpdateFailed": "Não foi possível atualizar a conta de utilizador!",
     "accountDeleted": "Conta eliminada",
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por pedido.",
-    "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração."
+    "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração.",
+    "emailChangeNotSent": "Não conseguimos enviar um e-mail para o seu endereço atual, por isso o seu endereço de e-mail não foi alterado. Tente novamente."
   },
   "email": {
     "verify": {

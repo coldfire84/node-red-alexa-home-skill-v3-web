@@ -11,7 +11,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "de": [
     "account.emailNotVerified",
@@ -25,7 +27,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "es": [
     "account.emailNotVerified",
@@ -39,7 +43,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "fi": [
     "account.emailNotVerified",
@@ -53,7 +59,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "fr": [
     "account.emailNotVerified",
@@ -67,7 +75,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "it": [
     "account.emailNotVerified",
@@ -81,7 +91,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "ja": [
     "account.emailNotVerified",
@@ -95,7 +107,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "lt": [
     "account.emailNotVerified",
@@ -109,7 +123,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "lv": [
     "account.emailNotVerified",
@@ -123,7 +139,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "nb": [
     "account.emailNotVerified",
@@ -137,7 +155,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "pl": [
     "account.emailNotVerified",
@@ -151,7 +171,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "pt": [
     "account.emailNotVerified",
@@ -165,7 +187,9 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "pt-PT": [
     "account.emailNotVerified",
@@ -177,7 +201,9 @@
     "email.changed.changed",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ],
   "sv": [
     "account.emailNotVerified",
@@ -191,6 +217,8 @@
     "email.changed.newAddress",
     "email.changed.ifYou",
     "email.changed.notYou",
-    "email.changed.notYouText"
+    "email.changed.notYouText",
+    "account.currentPasswordHelp",
+    "api.emailChangeNotSent"
   ]
 }

@@ -197,7 +197,8 @@
     "tokensHeading": "Alexa と Google Home",
     "deleteHeading": "アカウントを削除",
     "emailNotVerified": "このメールアドレスは確認されていません。このアドレスに送信したメールのリンクを開いてください。",
-    "sendNewLink": "新しいリンクを送信"
+    "sendNewLink": "新しいリンクを送信",
+    "currentPasswordHelp": "メールアドレスを変更するときに必要です。"
   },
   "devices": {
     "warning": "警告！",
@@ -601,7 +602,8 @@
     "unsafeFields": "フィールド名を$で始めたり、ドットを含めたりすることはできません。",
     "duplicateInRequest": "1つのリクエストに同じデバイスを複数回含めることはできません。",
     "changedDuringUpdate": "更新中にデバイスが変更されました。もう一度更新を送信してください。",
-    "sessionEnded": "セッションの有効期限が切れました。もう一度ログインしてから、変更をやり直してください。"
+    "sessionEnded": "セッションの有効期限が切れました。もう一度ログインしてから、変更をやり直してください。",
+    "emailChangeNotSent": "現在のアドレスにメールを送信できなかったため、メールアドレスは変更されていません。もう一度お試しください。"
   },
   "email": {
     "verify": {

@@ -1,0 +1,25 @@
+# Email address changes
+
+What happens when an account's email address is changed on the account
+page (`src/services/email-change.js`).
+
+## What happens
+
+- The user enters their current password. A superuser changing another
+  account's address does not.
+- The last verified address gets an email first. It says when the address
+  changed and shows the new address with its local part hidden
+  (`***@example.com`). If that email cannot be sent, the change is refused.
+- The account is then marked not verified and a verification link goes to
+  the new address. The link works once, for 12 hours.
+- The account can still sign in, link Alexa and Google Home, and use
+  Node-RED while the new address is unverified.
+- Password reset uses the last verified address until the new one is
+  verified.
+- Each account can change its address 3 times a day. The sign-up limit by
+  client address applies too.
+
+## Settings
+
+`SUPPORT_EMAIL` is the address the email to the old address gives for
+help. It defaults to `support@cb-net.co.uk`.
