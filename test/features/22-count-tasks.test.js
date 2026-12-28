@@ -665,4 +665,68 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
+  await t.test('the stored Statistics result has no names, addresses or ids, and stays small', async () => {
+    const conn = mongoose.connection.useDb('stats_privacy');
+    await conn.dropDatabase();
+    const model = (name, from, collection) => conn.models[name] || conn.model(name, from.schema, collection);
+    const A = model('PrivacyAccount', fixtures.Account, 'accounts');
+    const D = model('PrivacyDevice', require(path.join(SRC, 'models', 'devices')), 'devices');
+    const U = model('PrivacyUsage', require(path.join(SRC, 'models', 'usage-day')), 'usagedays');
+    const ACCOUNTS = 3000;
+    const DEVICES = 20000;
+    const day = (n) => new Date(Date.UTC(2026, 11, 28) - n * 24 * 60 * 60 * 1000);
+    const accounts = [];
+    for (let i = 0; i < ACCOUNTS; i++) {
+      accounts.push({
+        _id: new mongoose.Types.ObjectId(),
+        username: 'privuser' + i,
+        email: 'privmail' + i + '@example.test',
+        created: day(i % 900),
+        isVerified: i % 3 !== 0,
+        active: i % 50 !== 0,
+        activeServices: i % 2 ? ['Amazon'] : i % 5 ? ['Google'] : [],
+        lastSeen: { alexa: day(i % 120), nodeRed: day(i % 10) },
+        addInVersion: '1.' + (i % 7) + '.0',
+      });
+    }
+    const devices = [];
+    for (let i = 0; i < DEVICES; i++) {
+      devices.push({
+        username: 'privuser' + (i % ACCOUNTS),
+        endpointId: i,
+        friendlyName: 'privdevice' + i,
+        description: 'privdescription' + i,
+        displayCategories: ['LIGHT', 'PRIVCATEGORY' + i],
+        capabilities: ['PowerController', 'PrivCapability' + i],
+        reportState: i % 2 === 0,
+        attributes: {},
+      });
+    }
+    await A.collection.insertMany(accounts);
+    await D.collection.insertMany(devices);
+    const store = createCountStore({ id: 'statistics-fixture-test' });
+    const stats = adminStats.createAdminStats({
+      models: () => ({ Account: A, Devices: D, UsageDay: U }),
+      now: () => day(0),
+      store,
+    });
+    try {
+      await stats.countAndSaveAsync();
+      const doc = await CountResult.collection.findOne({ _id: 'statistics-fixture-test' });
+      assert.ok(doc && doc.value, 'stored');
+      assert.equal(doc.value.accounts.total, ACCOUNTS);
+      assert.equal(doc.value.devices.total, DEVICES);
+      const text = JSON.stringify(doc);
+      assert.doesNotMatch(text, /priv/i, 'no username, email, device name or description');
+      for (const a of accounts) {
+        if (text.includes(String(a._id))) assert.fail('an account id is in the stored result');
+      }
+      const bytes = mongoose.mongo.BSON.calculateObjectSize(doc);
+      console.log('# stored Statistics result for ' + ACCOUNTS + ' accounts and ' + DEVICES + ' devices: ' + bytes + ' bytes');
+      assert.ok(bytes < 512 * 1024, bytes + ' bytes, well under the 16 MB document limit');
+    } finally {
+      await store.clearAsync();
+      await conn.dropDatabase();
+    }
+  });
 };
