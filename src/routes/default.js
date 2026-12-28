@@ -908,7 +908,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         return res
           .status(400)
           .type('text/plain').send(req.t('api.passwordComplexity'));
-      var result = await resetPassword(req.user.username, req.body.password);
+      var result = await changePassword(req.user._id, req.body.password);
       //  Success, send 202 status
       if (result == true) {
         // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, req.user.username, req.headers['user-agent']);
@@ -948,29 +948,34 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
-        if (lostPassword) {
+        if (lostPassword && lostPassword.user) {
           // Check password meets complexity requirements (for programmatic consumers)
           if (passwordRegExp.test(req.body.password) == false)
             return res
               .status(400)
               .type('text/plain').send(req.t('api.passwordComplexity'));
-          // The link went to the last verified address: a pending change of
-          // address is cancelled, before the link is used up, so a failure
-          // here can be tried again with it
-          if (lostPassword.user)
-            await emailChange.cancelForResetAsync(lostPassword.user._id);
-          // Remove one-time use token
-          await lostPassword.deleteOne();
-          // Reset user password
-          var result = await resetPassword(
-            lostPassword.user.username,
-            req.body.password
-          );
+          // Remove one-time use token: of two requests with it, one goes on
+          var claimed = await LostPassword.findOneAndDelete({
+            _id: lostPassword._id,
+          });
+          if (!claimed)
+            return res
+              .status(400)
+              .type('text/plain').send(req.t('api.tokenUnknown'));
+          // Reset user password, only while the account has the
+          // emailRevision the link was made with; a pending change of
+          // address is cancelled with it (services/email-change.js)
+          var result = await resetWithLink(claimed, req.body.password);
           logger.log(
             'verbose',
-            '[Change Password] resetPassword result: ' + result
+            '[Change Password] Password reset outcome: ' + result
           );
-          if (result == true) {
+          if (result === 'stale') {
+            return res
+              .status(400)
+              .type('text/plain').send(req.t('api.tokenUnknown'));
+          }
+          if (result === 'reset') {
             // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
             return res.status(202).type('text/plain').send(req.t('api.passwordChanged'));
           } else {
@@ -1053,7 +1058,12 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
         .type('text/plain')
         .send(req.t('api.resetFailed') + ' ' + emailChange.supportEmail());
     }
-    var lostPassword = new LostPassword({ user: user });
+    // Bound to the account's emailRevision: a change of address started
+    // or verified after this makes the link reset nothing
+    var lostPassword = new LostPassword({
+      user: user,
+      revision: emailChange.revisionOf(user),
+    });
     await lostPassword.save();
     // In the account's language, else the page's
     var mailText = translator(user.language || req.language.locale);
@@ -1829,47 +1839,34 @@ const checkPassword = (username, password) =>
     });
   });
 
-// Async function for password reset
-const resetPassword = async (username, password) => {
+// A signed-in user's new password (services/email-change.js); true when
+// written. Never rejects.
+const changePassword = async (accountId, password) => {
   try {
-    // Find related user
-    var account = await Account.findOne({ username: username });
-    // Set password
-    await account.setPassword(password);
-    // Save Account
-    await account.save();
-    // Get updated user object, returning hash/ salt for use in PBKDF2 MQTT password
-    var account = await Account.findByUsername(username, true);
-    if (
-      !account.salt ||
-      account.salt == undefined ||
-      !account.hash ||
-      account.hash == undefined
-    ) {
-      logger.log(
-        'error',
-        '[Change Password] Unable to set MQTT password, hash / salt unavailable!'
-      );
-      return false;
-    }
-    // Set MQTT Password
-    var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
-    account.mqttPass = mqttPass;
-    account.password = mqttPass;
-    // Save Account
-    await account.save();
-    // Return Success
-    logger.log(
-      'verbose',
-      '[Change Password] Changed password for: ' + account.username
-    );
-    return true;
+    var written = await emailChange.changePasswordAsync(accountId, password);
+    if (written)
+      logger.log('verbose', '[Change Password] Changed password for: ' + accountId);
+    return written;
   } catch (e) {
     logger.log(
       'error',
       '[Change Password] Unable to change password for user, error: ' + e
     );
     return false;
+  }
+};
+
+// A password reset with a link: 'reset', 'stale' (the link no longer
+// matches the account) or 'failed'. Never rejects.
+const resetWithLink = async (link, password) => {
+  try {
+    return await emailChange.resetWithLinkAsync(link, password);
+  } catch (e) {
+    logger.log(
+      'error',
+      '[Change Password] Unable to reset password for user, error: ' + e
+    );
+    return 'failed';
   }
 };
 

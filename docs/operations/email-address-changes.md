@@ -15,7 +15,12 @@ page (`src/services/email-change.js`).
 - The account can still sign in, link Alexa and Google Home, and use
   Node-RED while the new address is unverified.
 - Password reset uses the last verified address until the new one is
-  verified.
+  verified. A reset cancels the change, and the account goes back to the
+  last verified address.
+- Starting a change, and verifying the new address, end the account's
+  password reset links. A reset link sent before then no longer works.
+- If the password is changed or reset while a change is being saved, the
+  change is refused and can be made again.
 - Each account can change its address 3 times a day. The sign-up limit by
   client address applies too.
 

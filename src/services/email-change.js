@@ -16,11 +16,20 @@
 // change: previous is the last verified address and at is when the latest
 // change was made. Both are removed once the new address is verified.
 // Password reset uses that address meanwhile, and a reset cancels the
-// change (cancelForResetAsync). It is told about each change, before the
+// change (resetWithLinkAsync). It is told about each change, before the
 // change is saved, with the new address masked.
+//
+// Password reset links (models/lostPassword.js) hold the account's
+// emailRevision too. Starting a change and verifying the new address both
+// raise it and remove the account's reset links, and a reset writes the
+// new password only while the account still has the link's revision. A
+// change is saved only while the account's passwordRevision (raised by
+// every password change and reset) is the one read before the current
+// password was checked.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const VerifyEmail = require('../models/verifyEmail');
+const LostPassword = require('../models/lostPassword');
 const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('./i18n');
@@ -69,6 +78,9 @@ function lastVerifiedAddress(account) {
 /** The account's emailRevision (0 before its first change). */
 const revisionOf = (doc) =>
   doc && Number.isInteger(doc.emailRevision) ? doc.emailRevision : 0;
+/** The account's passwordRevision (0 before its first password change). */
+const passwordRevisionOf = (doc) =>
+  doc && Number.isInteger(doc.passwordRevision) ? doc.passwordRevision : 0;
 // A filter for a revision: 0 also matches documents without the field
 const revisionFilter = (revision) =>
   revision === 0 ? { $in: [null, 0] } : revision;
@@ -125,8 +137,11 @@ async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
 
 /**
  * Saves a change of address, with set (other fields to write), only while
- * the account still has the address and revision it was read with.
- * Resolves the updated account, or null when it changed meanwhile.
+ * the account is as it was read: the same address, emailRevision,
+ * verification and last verified address, and the same passwordRevision
+ * (the password the change was allowed with). Resolves the updated
+ * account, or null when it changed meanwhile. The account's password
+ * reset links are removed: they went to an address it may no longer use.
  */
 async function saveChange(account, newAddress, at, set = {}) {
   const previous = lastVerifiedAddress(account);
@@ -135,15 +150,23 @@ async function saveChange(account, newAddress, at, set = {}) {
     $inc: { emailRevision: 1 },
   };
   if (previous) update.$set.emailChange = { previous, at };
-  return Account.findOneAndUpdate(
+  const pending = verifiedBeforeChange(account);
+  const saved = await Account.findOneAndUpdate(
     {
       _id: account._id,
       email: account.email,
       emailRevision: revisionFilter(revisionOf(account)),
+      isVerified: account.isVerified === true ? true : { $ne: true },
+      'emailChange.previous': pending
+        ? account.emailChange.previous
+        : { $exists: false },
+      passwordRevision: revisionFilter(passwordRevisionOf(account)),
     },
     update,
     { returnDocument: 'after' }
   );
+  if (saved) await LostPassword.deleteMany({ user: account._id });
+  return saved;
 }
 
 /**
@@ -212,43 +235,111 @@ async function sendVerification(account, { mailer, locale }) {
  * its own update, matched by filter (redeemFilter) while the change is
  * still pending. Only the address is promoted: the account's MQTT
  * password, its topics and every other credential are left as they are.
- * Resolves true when this call verified it.
+ * emailRevision is raised, so a request that read the account before
+ * cannot save a change from that state, and the account's password reset
+ * links (sent to the address it had before) are removed. Resolves true
+ * when this call verified it.
  */
 async function promoteAsync(filter) {
   const result = await Account.updateOne(
     Object.assign({}, filter, { 'emailChange.previous': { $exists: true } }),
-    { $set: { isVerified: true }, $unset: { emailChange: 1 } }
+    {
+      $set: { isVerified: true },
+      $unset: { emailChange: 1 },
+      $inc: { emailRevision: 1 },
+    }
   );
-  return result.matchedCount === 1;
+  if (result.matchedCount !== 1) return false;
+  await LostPassword.deleteMany({ user: filter._id });
+  return true;
+}
+
+// The MQTT password the broker checks, made from the account's password
+const mqttPasswordOf = (salt, hash) => 'PBKDF2$sha256$901$' + salt + '$' + hash;
+const PENDING = { $eq: [{ $type: '$emailChange.previous' }, 'string'] };
+const plusOne = (field) => ({ $add: [{ $ifNull: [field, 0] }, 1] });
+
+/**
+ * Writes a new password (the salt and hash passport-local-mongoose made
+ * for it) and the MQTT password made from them, raising passwordRevision,
+ * in one update matched by filter. With reset, a password reset by link:
+ * a pending change of address is cancelled in the same update (the link
+ * went to the last verified address), which gets the account the last
+ * verified address back, verified, without emailChange and with
+ * emailRevision raised, so no link made for the change can verify
+ * anything. Resolves the account as it was before the write, or null when
+ * filter matched nothing.
+ */
+async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
+  const mqttPass = mqttPasswordOf(salt, hash);
+  const set = {
+    salt,
+    hash,
+    password: mqttPass,
+    mqttPass,
+    passwordRevision: plusOne('$passwordRevision'),
+  };
+  if (reset) {
+    set.email = { $cond: [PENDING, '$emailChange.previous', '$email'] };
+    set.isVerified = { $cond: [PENDING, true, '$isVerified'] };
+    set.emailRevision = {
+      $cond: [PENDING, plusOne('$emailRevision'), '$emailRevision'],
+    };
+  }
+  const stages = [{ $set: set }];
+  if (reset) stages.push({ $unset: 'emailChange' });
+  return Account.findOneAndUpdate(filter, stages, {
+    updatePipeline: true,
+    returnDocument: 'before',
+    projection: { emailChange: 1, emailRevision: 1 },
+  }).lean();
 }
 
 /**
- * A password reset while a change is pending (the reset link went to the
- * last verified address): the change is cancelled in one update, matched
- * only while it is still pending. The account gets the last verified
- * address back, verified, without emailChange and with emailRevision
- * raised, so no link made for the change can verify anything; its
- * verification links are removed too. Resolves true when a change was
- * cancelled.
+ * A password reset with link (models/lostPassword.js) to password. The
+ * write applies only while the account still has the emailRevision the
+ * link was made with: a link made before the address changed (or before
+ * a changed address was verified) resets nothing. A pending change is
+ * cancelled with it (writePasswordAsync), and the account's verification
+ * links are then removed, and every reset link of the account (this one
+ * is already used up). Resolves 'reset', or 'stale' when the link no
+ * longer matches the account.
  */
-async function cancelForResetAsync(accountId) {
-  const result = await Account.updateOne(
-    { _id: accountId, 'emailChange.previous': { $type: 'string' } },
-    [
-      {
-        $set: {
-          email: '$emailChange.previous',
-          isVerified: true,
-          emailRevision: { $add: [{ $ifNull: ['$emailRevision', 0] }, 1] },
-        },
-      },
-      { $unset: 'emailChange' },
-    ],
-    { updatePipeline: true }
+async function resetWithLinkAsync(link, password) {
+  const accountId = link.user && link.user._id ? link.user._id : link.user;
+  const account = await Account.findById(accountId);
+  if (!account) return 'stale';
+  await account.setPassword(password);
+  const before = await writePasswordAsync(
+    {
+      _id: accountId,
+      emailRevision: revisionFilter(
+        Number.isInteger(link.revision) ? link.revision : 0
+      ),
+    },
+    { salt: account.get('salt'), hash: account.get('hash') },
+    { reset: true }
   );
-  if (result.matchedCount !== 1) return false;
-  await VerifyEmail.deleteMany({ user: accountId });
-  return true;
+  if (!before) return 'stale';
+  if (before.emailChange && typeof before.emailChange.previous === 'string')
+    await VerifyEmail.deleteMany({ user: accountId });
+  await LostPassword.deleteMany({ user: accountId });
+  return 'reset';
+}
+
+/**
+ * A password change by a signed-in user (who gave the current password).
+ * Resolves true when written.
+ */
+async function changePasswordAsync(accountId, password) {
+  const account = await Account.findById(accountId);
+  if (!account) return false;
+  await account.setPassword(password);
+  const before = await writePasswordAsync(
+    { _id: accountId },
+    { salt: account.get('salt'), hash: account.get('hash') }
+  );
+  return Boolean(before);
 }
 
 /** True when the link is past its lifetime (it may not be removed yet). */
@@ -289,6 +380,7 @@ module.exports = {
   verifiedBeforeChange,
   lastVerifiedAddress,
   revisionOf,
+  passwordRevisionOf,
   sendNotice,
   saveChange,
   newToken,
@@ -296,5 +388,6 @@ module.exports = {
   isExpired,
   redeemFilter,
   promoteAsync,
-  cancelForResetAsync,
+  resetWithLinkAsync,
+  changePasswordAsync,
 };

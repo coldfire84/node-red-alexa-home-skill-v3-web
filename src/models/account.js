@@ -48,6 +48,11 @@ var Account = new Schema({
   // verification links hold the value they were made with. Unset (0) on
   // accounts whose address has not changed.
   emailRevision: Number,
+  // Raised by each password change and reset (services/email-change.js
+  // writePasswordAsync). A change of email address is saved only while it
+  // is still what it was when the current password was checked. Unset (0)
+  // on accounts whose password has not changed since.
+  passwordRevision: Number,
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.
