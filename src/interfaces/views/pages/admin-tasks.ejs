@@ -46,6 +46,7 @@
       <div><dt>Run time</dt><dd>Daily at <%= hh(task.hourUtc) %> UTC</dd></div>
       <div><dt>Next run</dt><dd><%= task.enabled && task.nextRunAt ? view.when(task.nextRunAt) : 'None: the task is off' %></dd></div>
       <div><dt>Last run</dt><dd><%= task.lastRun ? (STATUS[task.lastRun.status] || task.lastRun.status) + ', ' + view.when(task.lastRun.finishedAt) : 'Never' %></dd></div>
+      <% if (task.sent) { %><div><dt>Emails sent <%= view.dayText(task.sent.day) %></dt><dd><%= fmt(task.sent.count) %><%= task.sent.lastAt ? ', last at ' + view.timeText(task.sent.lastAt) : '' %></dd></div><% } %>
       <% if (task.failures && task.failures.count) { %><div><dt>Failed runs in a row</dt><dd><%= fmt(task.failures.count) %></dd></div><% } %>
     </dl>
     <% if (task.lease) { %>
@@ -59,6 +60,7 @@
     <% } %>
     <% task.warnings.forEach(function (w) { %><p class="alert alert-warning task-warning"><%= w %></p><% }) %>
     <% if (task.limitError) { %><p class="alert alert-warning">A setting is not valid, so runs are refused: <%= task.limitError %>.</p><% } %>
+    <% if (task.applyBlocked) { %><p class="alert alert-info"><%= task.applyBlocked %></p><% } %>
     <% if (mailMissing) { %><p class="alert alert-info">This task sends email: it cannot be switched on or run without the mail settings (MAIL_SERVER, MAIL_USER). A dry run works.</p><% } %>
 
     <% if (!status.preview) { %>
@@ -67,7 +69,7 @@
       <button type="button" class="btn btn-outline-secondary" data-action="enabled" data-value="false"
         data-confirm="Switch off <%= task.title %>? Runs stop until it is switched on again.">Switch off</button>
       <% } else { %>
-      <button type="button" class="btn btn-primary" data-action="enabled" data-value="true" <%= mailMissing ? 'disabled' : '' %>
+      <button type="button" class="btn btn-primary" data-action="enabled" data-value="true" <%= mailMissing || task.applyBlocked ? 'disabled' : '' %>
         data-confirm="Switch on <%= task.title %>? The first run is at <%= view.timeText(task.nextIfOn) %> on <%= view.dayText(task.nextIfOn) %>. <%= task.confirm %>">Switch on</button>
       <% } %>
       <div class="task-hour">
@@ -77,7 +79,7 @@
         </select>
         <button type="button" class="btn btn-outline-secondary" data-action="schedule">Save run time</button>
       </div>
-      <button type="button" class="btn btn-outline-primary" data-action="run" data-value="apply" <%= !task.enabled || busy || mailMissing ? 'disabled' : '' %>
+      <button type="button" class="btn btn-outline-primary" data-action="run" data-value="apply" <%= !task.enabled || busy || mailMissing || task.applyBlocked ? 'disabled' : '' %>
         data-confirm="Run <%= task.title %> now? <%= task.confirm %>">Run now</button>
       <button type="button" class="btn btn-outline-secondary" data-action="run" data-value="dry" <%= busy ? 'disabled' : '' %>>Dry run</button>
     </div>

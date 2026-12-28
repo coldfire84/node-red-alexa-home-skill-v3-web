@@ -19,7 +19,13 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   let now = at('2027-11-24T03:00:00Z');
   const clock = () => new Date(now);
   let keyCount = 0;
-  const newKey = () => 'note-test-' + ++keyCount;
+  // Each key is a task with a title in the code, as the alerts need
+  const titles = tasks.createRunner({ owner: 'app:titles' });
+  const newKey = () => {
+    const key = 'note-test-' + ++keyCount;
+    titles.register({ name: key, title: 'Delete unused accounts', hourUtc: 3, run: async () => ({}) });
+    return key;
+  };
 
   /** A service as the app sets one up: the task alert and the email channel. */
   function service({ strict = true } = {}) {
@@ -29,7 +35,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     return s;
   }
   const facts = (key, extra = {}) =>
-    Object.assign({ task: key, title: 'Delete unused accounts', status: 'failed', reason: 'no mail settings', failures: 1, at: clock() }, extra);
+    Object.assign({ task: key, status: 'failed', reason: 'no mail settings', failures: 1, at: clock() }, extra);
   const withMail = async (fn) => {
     const saved = { MAIL_SERVER: process.env.MAIL_SERVER, MAIL_USER: process.env.MAIL_USER };
     process.env.MAIL_SERVER = 'mail.example.test';
@@ -170,6 +176,32 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(delivered.length, 1, 'the claim was put back');
     });
 
+    await t.test('the email channel stops at the first failed send: no other admin is tried against a limited provider', async () => {
+      await fixtures.createUser().then((u) => Account.updateOne({ _id: u._id }, { $set: { superuser: true } }));
+      assert.ok((await adminAddresses()).length >= 2);
+      let attempts = 0;
+      class LimitedMailer {
+        send(to, from, subject, text, html, callback) {
+          attempts += 1;
+          callback(false, { outcome: 'limit' });
+        }
+      }
+      const channel = notifications.emailChannel({ mailerClass: () => LimitedMailer });
+      const ok = await channel.deliverAsync({ subject: 'x', text: 'y' });
+      assert.equal(ok, 'hold', 'held back at a sending limit');
+      assert.equal(attempts, 1);
+      // A failure at a limit keeps the claim: the next failure today tries nothing
+      const s = notifications.createNotifications({ clock });
+      tasks.defineAlerts(s);
+      s.addChannel(Object.assign({}, channel, { available: () => true }));
+      const key = newKey();
+      attempts = 0;
+      await s.notify({ type: 'task.failed', key, facts: facts(key) });
+      now = new Date(now.getTime() + HOUR);
+      await s.notify({ type: 'task.failed', key, facts: facts(key, { failures: 2 }) });
+      assert.equal(attempts, 1, 'no retry against the limited provider');
+    });
+
     await t.test('no mail settings: no email attempted; the notice and the log line still carry it', async () => {
       const s = service();
       const key = newKey();
@@ -204,6 +236,14 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.deepEqual(r.facts, { title: 'Delete unused accounts' });
       assert.deepEqual(r.dropped.sort(), ['at', 'failures', 'task', 'username']);
       assert.deepEqual(cleanFacts(shape, { task: 'Has Space' }).facts, {});
+      // A fixed list: only its own values
+      const listed = { reason: new Set(['mail limit']), status: ['failed'] };
+      assert.deepEqual(cleanFacts(listed, { reason: 'mail limit', status: 'failed' }).facts, { reason: 'mail limit', status: 'failed' });
+      assert.deepEqual(cleanFacts(listed, { reason: 'for someone@example.test', status: 'odd' }).dropped.sort(), ['reason', 'status']);
+      // The task alert takes no free text: an unknown reason or a title is refused
+      const s = service({ strict: true });
+      await assert.rejects(s.notify({ type: 'task.failed', key: newKey(), facts: { reason: 'anything at all' } }), notifications.FactError);
+      await assert.rejects(s.notify({ type: 'task.failed', key: newKey(), facts: { title: 'Free text' } }), notifications.FactError);
       assert.throws(() => cleanFacts(shape, { username: 'x' }, { strict: true }), notifications.FactError);
       const strict = service({ strict: true });
       await assert.rejects(strict.notify({ type: 'task.failed', key: newKey(), facts: { username: 'someone' } }), notifications.FactError);
@@ -212,7 +252,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       await lenient.notify({ type: 'task.failed', key, facts: Object.assign(facts(key), { username: 'someone' }) });
       const saved = await Notification.findById('task.failed:' + key).lean();
       assert.equal(saved.facts.username, undefined);
-      assert.equal(saved.facts.title, 'Delete unused accounts');
+      assert.equal(saved.facts.reason, 'no mail settings');
     });
 
     await t.test('after a run that failed part way through accounts, the email, the notice and the log hold no account data', async () => {

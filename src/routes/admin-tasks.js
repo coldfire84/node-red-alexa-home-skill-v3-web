@@ -61,10 +61,13 @@ router.use(async (req, res, next) => {
 const when = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
 const view = { when, dayText, timeText };
 
+// The change's own outcome is the answer; the status after it is extra
+// (null when it cannot be read), so a change that was made never looks
+// failed and is not repeated
 const action = (fn) => async (req, res) => {
+  let result;
   try {
-    await fn(req);
-    res.json({ status: await tasks.statusAsync() });
+    result = (await fn(req)) || {};
   } catch (e) {
     if (e instanceof tasks.TaskRequestError)
       return res.status(e.status).json({ error: e.message });
@@ -73,6 +76,15 @@ const action = (fn) => async (req, res) => {
       .status(500)
       .json({ error: 'the server had a problem; see the app log' });
   }
+  let status = null;
+  try {
+    status = await tasks.statusAsync();
+  } catch (e) {
+    logger.log('warn', '[Admin Tasks] Status not read after a change', {
+      error: e && e.name,
+    });
+  }
+  res.json(Object.assign({ ok: true, status }, result));
 };
 
 router.get('/tasks', ...guard, async (req, res) => {

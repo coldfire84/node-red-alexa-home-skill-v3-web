@@ -40,8 +40,40 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     await AdminAudit.deleteMany({ subject: 'task:' + NAME });
   };
   await clean();
+  const real = tasks.get(NAME);
+  const blockedBy = real.applyBlocked;
 
   try {
+    await t.test('real runs are refused until the one-year texts are live; dry runs work', async () => {
+      try {
+        await refusedUntilLive();
+      } finally {
+        await clean();
+      }
+    });
+    async function refusedUntilLive() {
+      assert.ok(blockedBy(), 'the code says the texts are not live yet');
+      const page = await withMail(() => agent.get('/admin/tasks'));
+      assert.match(page.text, /Real runs are off until the privacy notice and the emails state the one-year period/);
+      assert.match(page.text, /data-action="enabled" data-value="true" disabled/);
+      let r = await withMail(() => post(agent, base + '/enabled', { enabled: true, version: 0 }));
+      assert.equal(r.status, 409);
+      assert.match(r.body.error, /one-year period/);
+      assert.ok(!(await doc()) || (await doc()).enabled === false);
+      r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
+      assert.equal(r.status, 409);
+      assert.match(r.body.error, /one-year period/);
+      // Even a task switched on by hand is refused at run time, and recorded
+      await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, nextRunAt: new Date(Date.now() - 1000) } }, { upsert: true });
+      await withMail(() => tasks.tick());
+      const run = await TaskRun.findOne({ task: NAME, mode: 'apply' }).lean();
+      assert.equal(run.status, 'refused');
+      assert.equal(run.reason, 'notice not live');
+      assert.deepEqual(run.counts || {}, {});
+    }
+    // The rest checks the page as it will work once the texts are live
+    real.applyBlocked = () => null;
+
     await t.test('signed out: to the sign-in page; signed in but not a superuser: 403; on every route', async () => {
       const gets = ['/admin/tasks', '/admin/tasks/status', '/admin/unused-accounts'];
       const posts = [base + '/enabled', base + '/schedule', base + '/run', '/admin/notifications/task.failed:x/dismiss'];
@@ -169,8 +201,13 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(r.status, 200, r.text);
       assert.equal((await doc()).request.mode, 'dry');
       assert.equal((await doc()).request.by, admin.username);
+      // A second click while it waits changes nothing
       r = await post(agent, base + '/run', { mode: 'dry' });
-      assert.equal(r.status, 409, 'one waiting at a time');
+      assert.equal(r.status, 200);
+      assert.equal(r.body.waiting, true);
+      r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
+      assert.equal(r.body.waiting, true, 'one request waits at a time');
+      assert.equal((await doc()).request.mode, 'dry');
       await tasks.tick();
       const run = await TaskRun.findOne({ task: NAME, mode: 'dry' }).lean();
       assert.equal(run.status, 'ok');
@@ -189,6 +226,31 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.match(page.text, /Forecast/);
     });
 
+    await t.test('a change that was made answers ok even if the status cannot be read after it', async () => {
+      const realStatus = tasks.statusAsync;
+      tasks.statusAsync = async () => {
+        throw new Error('database went away');
+      };
+      let r;
+      try {
+        r = await post(agent, base + '/schedule', { hourUtc: 4, version: (await doc()).version });
+      } finally {
+        tasks.statusAsync = realStatus;
+      }
+      assert.equal(r.status, 200);
+      assert.equal(r.body.ok, true);
+      assert.equal(r.body.status, null);
+      assert.equal((await doc()).hourUtc, 4);
+    });
+
+    await t.test('the status lists named fields only', async () => {
+      const task = (await agent.get('/admin/tasks/status')).body.status.tasks.find((x) => x.name === NAME);
+      const run = task.runs[0];
+      assert.deepEqual(Object.keys(run).sort(), ['_id', 'by', 'counts', 'finishedAt', 'forecast', 'limits', 'mode', 'startedAt', 'status', 'trigger'].sort());
+      assert.deepEqual(Object.keys(run.forecast).sort(), ['backlog', 'comingUp']);
+      for (const c of task.changes) assert.deepEqual(Object.keys(c).filter((k) => !['at', 'by', 'action', 'from', 'to'].includes(k)), []);
+    });
+
     await t.test('the page and the status hold no user names, addresses or ids but the admin\'s own', async () => {
       const others = [someone];
       for (let i = 0; i < 3; i++) others.push(await fixtures.createUser());
@@ -201,6 +263,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         }
     });
   } finally {
+    real.applyBlocked = blockedBy;
     await clean();
   }
 };

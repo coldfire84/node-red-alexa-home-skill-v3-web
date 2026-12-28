@@ -6,7 +6,7 @@
 //
 // - An event type declares its facts: name ([a-z0-9.-], up to 40
 //   characters), text (from code, such as a task's title), number (finite)
-//   or date. A fact not in the shape, or of the wrong kind, is dropped and
+//   or date, or one of a fixed list. A fact not in the shape, or of the wrong kind, is dropped and
 //   logged (tests make it throw), so no account data, address or id can
 //   reach an alert.
 // - One document per type and key (models/notification.js) holds the
@@ -20,7 +20,8 @@
 //   streaks and processes: a delivery is claimed with one findOneAndUpdate
 //   on sent.<channel>, and only the process that wins the claim sends. A
 //   failed delivery puts the claim back, so the next occurrence tries
-//   again.
+//   again, except at a sending limit: then the claim stays, and nothing
+//   more is tried against the provider for repeatAfterMs.
 // - notify and resolve never throw to the caller (other than for a fact
 //   that breaks its type's shape under the tests); in preview mode they
 //   only log.
@@ -37,8 +38,14 @@ class FactError extends Error {}
 
 const rank = (severity) => SEVERITIES.indexOf(severity);
 
-/** True when value is a fact of kind ('name', 'text', 'number', 'date'). */
+/**
+ * True when value is a fact of kind: 'name', 'text', 'number', 'date', or
+ * a Set or array of the allowed values (code-owned texts).
+ */
 function factOk(kind, value) {
+  if (kind instanceof Set) return typeof value === 'string' && kind.has(value);
+  if (Array.isArray(kind))
+    return typeof value === 'string' && kind.includes(value);
   if (kind === 'name') return typeof value === 'string' && NAME.test(value);
   if (kind === 'text')
     return typeof value === 'string' && value.length <= MAX_TEXT;
@@ -97,7 +104,7 @@ function emailChannel({
       const mailer = new Mailer();
       let sent = 0;
       for (const admin of admins) {
-        const ok = await new Promise((resolve) => {
+        const outcome = await new Promise((resolve) => {
           try {
             mailer.send(
               admin.email,
@@ -105,14 +112,25 @@ function emailChannel({
               notice.subject,
               notice.text,
               undefined,
-              (result) => resolve(result === true),
+              (result, info) =>
+                resolve(
+                  result === true ? 'sent' : (info && info.outcome) || 'failed'
+                ),
               { hideAddress: true }
             );
           } catch (e) {
-            resolve(false);
+            resolve('failed');
           }
         });
-        if (ok) sent += 1;
+        if (outcome === 'sent') {
+          sent += 1;
+          continue;
+        }
+        // A failure stops here: the other admins are not tried against the
+        // same provider now. At a sending limit the delivery is not tried
+        // again before repeatAfterMs either
+        if (sent === 0 && outcome === 'limit') return 'hold';
+        break;
       }
       return sent > 0;
     },
@@ -174,6 +192,7 @@ function createNotifications({
     // Sent recently, here or by another process
     if (!before) return false;
     const streak = streakOf(doc);
+    // true: delivered; 'hold': failed at a sending limit; else failed
     let ok = false;
     try {
       ok = await channel.deliverAsync({
@@ -187,6 +206,15 @@ function createNotifications({
       ok = false;
     }
     if (ok === true) return true;
+    // Failed at a sending limit: the claim stays, so no retry soon
+    if (ok === 'hold') {
+      log.log('warn', '[Notifications] Delivery held back (sending limit)', {
+        type: doc.type,
+        key: doc.key,
+        channel: channel.name,
+      });
+      return false;
+    }
     const previous = before.sent && before.sent[channel.name];
     await Notification.updateOne(
       { _id: doc._id, [field]: now },
