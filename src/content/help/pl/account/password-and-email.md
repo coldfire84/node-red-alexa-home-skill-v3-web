@@ -17,3 +17,5 @@ Wybierz **Zaloguj się**, potem link do resetowania hasła, i wpisz swój adres 
 ## Adres e-mail i kraj {#email}
 
 Zmień je w **Moje konto** i wybierz **Zapisz zmiany**. Nazwy użytkownika nie można zmienić.
+
+Gdy zmienisz adres e-mail, wyślemy link weryfikacyjny na nowy adres. Otwórz go w ciągu 12 godzin. Do czasu weryfikacji możesz nadal się logować, a Node-RED działa dalej. Na stary adres wyślemy też wiadomość o zmianie adresu.
