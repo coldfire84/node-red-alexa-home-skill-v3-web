@@ -72,6 +72,11 @@ const subscriptions = require('../services/broker-subscriptions').createSubscrip
   mqttTopics.qosOf
 );
 mqttClient.on('connect', function () {
+  // Commands and acknowledgements are small packets sent one at a time:
+  // turn off Nagle's algorithm, which with delayed acknowledgements can
+  // hold one back by up to about 40 ms. On every connect: each reconnect
+  // opens a new socket
+  noDelay(mqttClient.stream);
   logger.log(
     'info',
     '[MQTT] MQTT connected, subscribing to ' +
@@ -82,6 +87,17 @@ mqttClient.on('connect', function () {
 mqttClient.on('close', function () {
   subscriptions.disconnected();
 });
+
+// setNoDelay(true) on a TCP or TLS socket; anything else is left alone
+function noDelay(stream) {
+  try {
+    if (stream && typeof stream.setNoDelay === 'function') {
+      stream.setNoDelay(true);
+    }
+  } catch (e) {
+    logger.log('warn', '[MQTT] Could not turn off Nagle on the MQTT socket');
+  }
+}
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Message Handlers
 ///////////////////////////////////////////////////////////////////////////
