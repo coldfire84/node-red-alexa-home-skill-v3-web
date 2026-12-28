@@ -78,9 +78,14 @@
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
 //
-// Never: superuser accounts; accounts without an email address (they
-// cannot be warned, so they are counted and kept). Output and logs are
-// counts only.
+// Never: superuser accounts; accounts without a verified email address
+// (they cannot be warned, so they are counted and kept). Every email goes
+// to the account's last verified address (services/email-change.js): its
+// address once verified, or while a change is pending the address before
+// it. The warning records a fingerprint of the address it went to
+// (inactivity.warnedAddress); once the last verified address is another
+// one, the warning is cleared and the next run warns the new address.
+// Output and logs are counts only.
 ///////////////////////////////////////////////////////////////////////////
 const { setImmediate: yieldAsync } = require('node:timers/promises');
 const Account = require('../models/account');
@@ -93,6 +98,7 @@ const accountDeletion = require('./account-deletion');
 const DeletionNotice = require('../models/deletion-notice');
 const { createPace } = require('./mail-pace');
 const { TaskError } = require('./scheduled-tasks');
+const { lastVerifiedAddress } = require('./email-change');
 
 const DAY = 24 * 60 * 60 * 1000;
 // Before this, no lastSeen was recorded: tracking never starts earlier
@@ -109,10 +115,16 @@ const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
 const FIELDS =
-  'username email language created superuser lastSeen inactivity topics deleting';
+  'username email isVerified emailChange language created superuser lastSeen inactivity topics deleting';
 
 const time = (d) => new Date(d).getTime();
 const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
+
+/** The address the account's emails go to: its last verified one, or null. */
+function noticeAddress(account) {
+  const address = lastVerifiedAddress(account);
+  return typeof address === 'string' && address.trim() !== '' ? address : null;
+}
 
 /** Tracking start from INACTIVE_TRACKING_START (YYYY-MM-DD): never before the minimum. */
 function trackingStartFrom(value) {
@@ -184,9 +196,10 @@ const dueAt = (account, now, settings = SETTINGS) =>
 
 /**
  * What is due for account at now: { action, deleteOn }, action one of
- * 'none', 'clear' (used since the warning), 'warn', 'remind', 'delete',
+ * 'none', 'clear' (used since the warning, or warned at an address that
+ * is no longer its last verified one), 'warn', 'remind', 'delete',
  * 'excluded' (superuser), 'deleting' (a deletion has started) or
- * 'noAddress' (due a warning, no email address). deleteOn: the day a
+ * 'noAddress' (due a warning, no verified email address). deleteOn: the day a
  * warning or reminder sent now states, or the stored day.
  */
 function planFor(account, now, settings = SETTINGS) {
@@ -198,11 +211,18 @@ function planFor(account, now, settings = SETTINGS) {
   const seen = lastSeen.latestOf(account.lastSeen);
   if (warnedAt && seen && seen >= lastSeen.dayOf(warnedAt))
     return { action: 'clear' };
+  // Warned at an address that is no longer the last verified one (warnings
+  // recorded before the fingerprint have none, and stand)
+  if (
+    warnedAt &&
+    typeof state.warnedAddress === 'string' &&
+    state.warnedAddress !== addressKey(noticeAddress(account))
+  )
+    return { action: 'clear' };
   const due = dueAt(account, now, settings).getTime();
   if (!warnedAt) {
     if (time(now) < due - settings.warnDays * DAY) return { action: 'none' };
-    if (typeof account.email !== 'string' || account.email.trim() === '')
-      return { action: 'noAddress' };
+    if (!noticeAddress(account)) return { action: 'noAddress' };
     return { action: 'warn', deleteOn: warnDeleteOn(due, now, settings) };
   }
   // Every floor at once; a missing or broken deleteOn is worked out again.
@@ -305,11 +325,11 @@ function buildEmail(kind, account, deleteOn) {
  * what the failure means (services/sendemail.js outcomeOf): 'refused',
  * 'limit' or 'unavailable'.
  */
-function sendAsync(mailer, account, email) {
+function sendAsync(mailer, to, email) {
   return new Promise((resolve) => {
     try {
       mailer.send(
-        account.email,
+        to,
         process.env.MAIL_USER,
         email.subject,
         email.text,
@@ -483,8 +503,10 @@ async function sendClaimedAsync(
   }
   const stated = sendPlan.deleteOn;
   const email = buildEmail(warn ? 'warning' : 'reminder', current, stated);
+  // The last verified address (planFor has checked there is one)
+  const to = noticeAddress(current);
   const submittedAt = clock();
-  const outcome = await sendAsync(mailer, current, email);
+  const outcome = await sendAsync(mailer, to, email);
   if (outcome === 'refused') {
     await recordRefusedAsync(kind, current, {
       claim,
@@ -523,6 +545,7 @@ async function sendClaimedAsync(
         $set: {
           'inactivity.warnedAt': acceptedAt,
           'inactivity.deleteOn': deleteOn,
+          'inactivity.warnedAddress': addressKey(to),
         },
         $unset: {
           'inactivity.sending': 1,
@@ -565,7 +588,7 @@ async function recordRefusedAsync(
   const before = (fresh.inactivity && fresh.inactivity.refused) || {};
   // The streak's address and period of inactivity: a warning's from the
   // last use, a reminder's from its warning
-  const address = addressKey(fresh.email);
+  const address = addressKey(noticeAddress(fresh));
   const episode = warn
     ? lastUseOf(fresh, submittedAt, settings)
     : new Date(fresh.inactivity.warnedAt);
@@ -611,6 +634,7 @@ async function recordRefusedAsync(
             'inactivity.warnedAt': refused.firstAt,
             'inactivity.deleteOn': deleteOn,
             'inactivity.undeliverable.warning': true,
+            'inactivity.warnedAddress': address,
           },
           $unset: {
             'inactivity.sending': 1,
@@ -634,6 +658,10 @@ async function recordRefusedAsync(
       _id: fresh._id,
       'inactivity.sending': claim,
       email: fresh.email,
+      'emailChange.previous':
+        fresh.emailChange && fresh.emailChange.previous !== undefined
+          ? fresh.emailChange.previous
+          : null,
       'inactivity.warnedAt': warn ? null : fresh.inactivity.warnedAt,
     }),
     change
@@ -956,7 +984,8 @@ async function runAsync({
   async function queueNoticeAsync(account, at) {
     const notice = {
       _id: account._id,
-      email: account.email,
+      // The last verified address, as the warning and reminder had
+      email: noticeAddress(account) || undefined,
       language: account.language,
       username: account.username,
       deletedAt: at,
@@ -977,6 +1006,11 @@ async function runAsync({
   // that then failed waits until a later run finishes that deletion.
   async function confirmAsync(notice) {
     if (await Account.exists({ _id: notice._id })) return;
+    // No verified address to send it to
+    if (!notice.email) {
+      await DeletionNotice.deleteOne({ _id: notice._id });
+      return;
+    }
     const claim = clock();
     const claimed = await DeletionNotice.updateOne(
       {
@@ -1004,7 +1038,7 @@ async function runAsync({
     }
     const outcome = await sendAsync(
       mailer,
-      notice,
+      notice.email,
       buildEmail('deleted', notice)
     );
     if (outcome === 'sent' || outcome === 'refused') {

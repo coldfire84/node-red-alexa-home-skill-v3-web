@@ -68,10 +68,13 @@ email stated.
 - Any use after the warning (a sign-in, or a device used through Alexa,
   Google Home or Node-RED) keeps the account: the next run clears the
   warning.
-- Emails are in the account's chosen language (English if none) and go to
-  unverified addresses too.
-- Superuser accounts are never warned or deleted. Accounts with no email
-  address cannot be warned, so they are kept and counted.
+- Emails are in the account's chosen language (English if none). They go to
+  the last verified address. While a change of address is pending, that is
+  the address before the change.
+- If the last verified address changes after the warning, the next run
+  clears the warning. The run after that warns the new address.
+- Superuser accounts are never warned or deleted. Accounts with no verified
+  email address cannot be warned, so they are kept and counted.
 - Deletion removes the same data as **Delete account** in My Account
   (`src/services/account-deletion.js`): its devices and their state, its
   Alexa and Google Home links and tokens, the Login with Amazon tokens, its

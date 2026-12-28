@@ -761,7 +761,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       const { Account } = fixtures;
       const docs = [];
       for (let i = 0; i < 3000; i++)
-        docs.push({ username: 'loop-' + i + '-' + Date.now().toString(36), email: 'loop-' + i + '@example.test', created: at('2019-01-01'), active: true });
+        docs.push({ username: 'loop-' + i + '-' + Date.now().toString(36), email: 'loop-' + i + '@example.test', isVerified: true, created: at('2019-01-01'), active: true });
       const inserted = await Account.collection.insertMany(docs);
       const ids = Object.values(inserted.insertedIds);
       let worst = 0;

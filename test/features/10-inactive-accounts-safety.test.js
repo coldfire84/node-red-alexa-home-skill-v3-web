@@ -227,7 +227,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(mailer.sent.length, 1);
   });
 
-  await t.test('emails go to the address as it is when sent; the confirmation to the one read before deletion', async () => {
+  await t.test('emails go to the address as it is when sent; a new verified address clears the warning', async () => {
     const first = await user({ lastSeen: { portal: at('2028-01-01') } });
     const second = await user({ lastSeen: { portal: at('2028-01-01') } });
     const changed = 'changed-' + Date.now() + '@example.test';
@@ -245,12 +245,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await run([first], { apply: true, now: at('2029-01-03T03:00Z'), mailer: fakeMailer() });
     const toSecond = mailer.sent.find((m) => m.to !== first.email);
     assert.equal(toSecond.to, changed);
+    // The warning and reminder went to another address than the one the
+    // account has now: nothing is deleted, and the next run warns again
     const latest = 'latest-' + Date.now() + '@example.test';
     await Account.updateOne({ _id: first._id }, { $set: { email: latest } });
     const confirm = fakeMailer();
     const c = await run([first], { apply: true, now: at('2029-01-11T03:00Z'), mailer: confirm });
-    assert.equal(c.deletions, 1);
-    assert.deepEqual(confirm.sent.map((m) => m.to), [latest]);
+    assert.equal(c.deletions, 0);
+    assert.equal(c.cleared, 1);
+    assert.equal(confirm.sent.length, 0);
   });
 
   await t.test('a deletion that stops part way is finished by the next run; the account record goes last', async () => {

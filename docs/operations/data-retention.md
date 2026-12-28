@@ -21,6 +21,7 @@ Deleting the account removes the document, so they all go with it.
 | `lastPresenceAt` | When the add-in last reported its version | As `addInVersion` | `account.lastAddInPresence` |
 | `duplicateInstallNotice.sentAt` | When the email about two copies of one install was sent | While the account exists | `account.duplicateInstallEmail` |
 | `duplicateInstallNotice.reservedAt` | When a run started to send that email | While the account exists | Not exported. It is a lock for the sender. |
+| `inactivity.warnedAddress` | A short fingerprint of the address the unused-account warning went to | Until the warning is cleared or the account is deleted | Not exported. It holds no address. |
 | `inactivity.refused` | An unused-account email refused by the mail server for the address. It holds which email, on how many runs, the first attempt, the period of inactivity and a short fingerprint of the address. | Until the email is sent, the address changes or the account is used again | `deletionWarning.refused` |
 | `inactivity.undeliverable` | Whether the warning or reminder email was recorded as sent after three refused runs | Until the account is used again | `deletionWarning.undeliverable` |
 | `inactivity.sending` | When a run claimed the account to send it an email | Until the email is recorded or fails | Not exported. It is a lock for the sender. |

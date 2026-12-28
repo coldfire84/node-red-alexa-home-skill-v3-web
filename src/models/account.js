@@ -113,6 +113,9 @@ var Account = new Schema({
     remindedAt: Date,
     deleteOn: Date,
     sending: Date,
+    // A fingerprint of the address the warning went to
+    // (services/inactive-accounts.js addressKey)
+    warnedAddress: String,
     refused: {
       kind: String,
       count: Number,
