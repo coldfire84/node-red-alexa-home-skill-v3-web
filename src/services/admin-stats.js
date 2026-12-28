@@ -9,6 +9,7 @@
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
+const presenceFormat = require('./presence-format');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -116,6 +117,8 @@ async function accountStatsAsync(Account, at) {
         active: 1,
         activeServices: 1,
         seen: seenProject,
+        addInVersion: 1,
+        lastPresenceAt: 1,
         usedSeen: { $max: USER_SOURCES.map(lastSeen) },
         automaticSeen: { $max: AUTOMATIC_SOURCES.map(lastSeen) },
       },
@@ -155,6 +158,23 @@ async function accountStatsAsync(Account, at) {
           },
         ],
         seen: [{ $group: group }],
+        // Accounts by the add-in version group last reported, in the last
+        // 30 days; a value outside the fixed list counts as unknown
+        addIn: [
+          { $match: { lastPresenceAt: { $gte: new Date(startOfToday - 29 * DAY_MS) } } },
+          {
+            $group: {
+              _id: {
+                $cond: [
+                  { $in: ['$addInVersion', presenceFormat.BUCKETS] },
+                  '$addInVersion',
+                  'unknown',
+                ],
+              },
+              count: { $sum: 1 },
+            },
+          },
+        ],
       },
     },
   ]);
@@ -216,6 +236,11 @@ async function accountStatsAsync(Account, at) {
     createdEarlier: earlier,
     createdUnknown: unknownCreated,
     seen,
+    // Every group, in the fixed order
+    addInVersions: presenceFormat.BUCKETS.map((version) => {
+      const row = (result.addIn || []).find((r) => r._id === version);
+      return { version, accounts: row ? row.count : 0 };
+    }),
   };
 }
 

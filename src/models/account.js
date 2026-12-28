@@ -58,6 +58,12 @@ var Account = new Schema({
     nodeRed: Date,
     portal: Date,
   },
+  // The add-in version group its Node-RED last reported in a presence
+  // message (add-in 0.5 and later; "0.5.x", "later", "pre-release" or
+  // "unknown", never the version as sent), and when. Written by
+  // services/add-in-versions.js only, when RECORD_ADDIN_VERSIONS=1.
+  addInVersion: String,
+  lastPresenceAt: Date,
   // Warnings before an unused account is deleted, written by
   // services/inactive-accounts.js only: when the first warning and the
   // reminder were sent, and the day (UTC midnight) the account is deleted

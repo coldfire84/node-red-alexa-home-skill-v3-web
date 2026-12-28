@@ -16,6 +16,7 @@ var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
+const addInVersions = require('./services/add-in-versions');
 const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
@@ -219,6 +220,8 @@ const listen = async () => {
 // Not in preview mode: no broker connection, and the live app keeps the totals
 if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
+  // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
+  addInVersions.attach(mqtt.mqttClient);
   usage.start();
 }
 
