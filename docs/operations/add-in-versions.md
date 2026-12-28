@@ -16,6 +16,8 @@ two things:
 
 ## The settings
 
+All feature switches are listed together in [Feature switches](feature-flags.md).
+
 | Variable | Values | Default |
 |---|---|---|
 | `RECORD_ADDIN_VERSIONS` | `1` to record the version group per account; anything else, or unset, records nothing | unset (off) |

@@ -1,0 +1,55 @@
+# Release 0.58 checklist
+
+Steps for the 0.58 release of the web app, in order.
+
+## Before the release
+
+1. Take a backup with `scripts/backup/backup.sh`. Check that the run ends
+   with exit code 0 and that `SHA256SUMS` lists both encrypted files.
+2. Note the tag of the image that runs now (0.57.0). You need it to roll back.
+
+## Release
+
+1. Deploy the 0.58 image and restart the web app.
+2. Check the web app log for the broker subscriptions. Each of `state/#`,
+   `response/#` and `presence/+/+` should show as granted.
+
+## Add the presence topic to existing accounts
+
+Run the script inside the web app container.
+
+1. Run `node scripts/add-presence-topic.js` with no flag. This is a test run.
+   It changes nothing and prints counts.
+2. Check the counts. Accounts that share a topics document and accounts with
+   a missing document are left alone and counted.
+3. Run `node scripts/add-presence-topic.js --apply` to add the entries.
+4. Run the test run again. It should find nothing left to add.
+
+Details are in [Add-in versions and presence](add-in-versions.md).
+
+## Checks after the release
+
+1. Open Admin, Statistics. Node-RED add-ins connected should show a count.
+2. Open Admin, Unused accounts. The Node-RED add-ins section should show a
+   count.
+3. Change the email address of a test account. The old address gets an
+   email, and the new address gets a verification link.
+
+## After the privacy notice ships
+
+The switches are described in [Feature switches](feature-flags.md). Each is
+off in this release.
+
+1. Set `RECORD_ADDIN_VERSIONS=1` and restart the web app.
+2. Set `EMAIL_DUPLICATE_INSTALLS=1` and restart the web app.
+3. When the notice and the emails say one year, set `NOTICE_LIVE` to `true`
+   in a code change and release it. Until then, the unused-account task allows
+   only test runs.
+
+## Roll back
+
+1. Deploy the previous image (0.57.0) and restart the web app.
+2. Leave the database as it is. The presence topic entries and the new
+   account fields stay in place, and 0.57.0 does not use them.
+3. If the database needs to go back too, restore the backup taken before the
+   release.

@@ -22,4 +22,5 @@ page (`src/services/email-change.js`).
 ## Settings
 
 `SUPPORT_EMAIL` is the address the email to the old address gives for
-help. It defaults to `support@cb-net.co.uk`.
+help. It defaults to `support@cb-net.co.uk`. All feature switches are listed
+together in [Feature switches](feature-flags.md).

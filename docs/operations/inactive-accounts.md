@@ -29,7 +29,8 @@ settings: they are what the privacy notice and the emails promise.
 locale files still state two years. Until the change that updates them
 also sets `NOTICE_LIVE` to `true` in `src/services/inactive-accounts.js`,
 the task cannot be switched on, **Run now** and `--apply` are refused
-(recorded as "notice not live"), and dry runs work as usual.
+(recorded as "notice not live"), and dry runs work as usual. All feature
+switches are listed together in [Feature switches](feature-flags.md).
 
 **Timeline**
 
