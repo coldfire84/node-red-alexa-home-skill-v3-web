@@ -73,8 +73,7 @@ let lastReportId = 0;
 // Topic levels hold no "/", so this key is one device
 const deviceKey = (username, endpointId) => username + '/' + endpointId;
 
-const mergeable = (payload) =>
-  Boolean(payload) && isPlainObject(payload.state);
+const mergeable = (payload) => Boolean(payload) && isPlainObject(payload.state);
 
 /** One payload with the fields of both, in order (later wins). */
 function mergePayloads(earlier, later) {

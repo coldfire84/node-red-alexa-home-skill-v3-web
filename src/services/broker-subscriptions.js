@@ -75,12 +75,7 @@ function createSubscriptions(
       timers.delete(timer);
       if (current !== attempt) return;
       states[filter] = { state: 'pending', qos: null };
-      subscribeOne(
-        client,
-        filter,
-        current,
-        Math.min(delay * 2, retry.maxMs)
-      );
+      subscribeOne(client, filter, current, Math.min(delay * 2, retry.maxMs));
     }, delay);
     if (timer.unref) timer.unref();
     timers.add(timer);

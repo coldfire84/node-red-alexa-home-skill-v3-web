@@ -172,7 +172,8 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
     devices: devices.map(exportDevice),
   };
   const warning = account.inactivity || {};
-  const refused = warning.refused && warning.refused.kind ? warning.refused : null;
+  const refused =
+    warning.refused && warning.refused.kind ? warning.refused : null;
   const undeliverable = warning.undeliverable || {};
   if (warning.warnedAt || refused) {
     out.deletionWarning = {

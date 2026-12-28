@@ -46,7 +46,8 @@ const TOPICS = [
 const levelsOf = (t) => t.levels || '#';
 const USER_PATTERNS = TOPICS.map((t) => t.kind + '/%u/' + levelsOf(t));
 // The presence pattern: optional at start-up (services/broker-acls.js)
-const PRESENCE_PATTERN = USER_PATTERNS[TOPICS.findIndex((t) => t.kind === 'presence')];
+const PRESENCE_PATTERN =
+  USER_PATTERNS[TOPICS.findIndex((t) => t.kind === 'presence')];
 const subscriptionOf = (t) => t.subscription || t.kind + '/#';
 const SUBSCRIPTIONS = TOPICS.filter((t) => t.fromNodeRed).map(subscriptionOf);
 const PRESENCE_SUBSCRIPTION = subscriptionOf(

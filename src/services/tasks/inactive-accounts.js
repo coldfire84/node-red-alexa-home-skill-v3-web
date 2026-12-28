@@ -105,7 +105,9 @@ const NOT_LIVE =
 // days are rounded up to the hour the task really runs at
 function settingsFor(ctx) {
   return Number.isInteger(ctx.hourUtc)
-    ? Object.freeze(Object.assign({}, job.SETTINGS, { runHourUtc: ctx.hourUtc }))
+    ? Object.freeze(
+        Object.assign({}, job.SETTINGS, { runHourUtc: ctx.hourUtc })
+      )
     : job.SETTINGS;
 }
 

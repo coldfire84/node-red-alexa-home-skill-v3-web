@@ -850,7 +850,8 @@ async function runAsync({
     let notice = null;
     try {
       // The confirmation's details go to the queue first
-      if (confirm) notice = await queueNoticeAsync(account, account.deleting.at);
+      if (confirm)
+        notice = await queueNoticeAsync(account, account.deleting.at);
       await accountDeletion.finishAsync(account, account.deleting.at);
       counts.resumedDeletions += 1;
     } catch (e) {
