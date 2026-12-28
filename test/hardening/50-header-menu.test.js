@@ -193,4 +193,87 @@ module.exports = async (t, { app, fixtures }) => {
       );
     }
   );
+
+  // Every page a user or an administrator can open from the header marks
+  // one item as the current page: one address in the bar, the same one in
+  // the wide-screen menu and in the collapsed menu, never a neighbour too
+  const header = (html) => html.slice(0, html.indexOf('</header>'));
+  const marked = (html) =>
+    [...header(html).matchAll(/<(a|button)\b([^>]*)>/g)]
+      .filter((m) => /aria-current="page"/.test(m[2]))
+      .map((m) => (m[2].match(/href="([^"]+)"/) || [])[1]);
+  const checkPages = async (agent, pages) => {
+    for (const [url, expected, copies] of pages) {
+      const res = await agent.get(url).set('Accept', 'text/html');
+      assert.equal(res.status, 200, url);
+      const hrefs = marked(res.text);
+      assert.deepEqual([...new Set(hrefs)], [expected], url + ': one item marked');
+      assert.equal(hrefs.length, copies, url + ': once in each menu');
+    }
+  };
+
+  await t.test('every user page marks exactly one header item as current', async () => {
+    const agent = await loggedIn();
+    await checkPages(agent, [
+      ['/', '/', 1],
+      ['/devices', '/devices', 1],
+      ['/help', '/help', 1],
+      ['/help/start/first-device', '/help', 1],
+      ['/about', '/about', 1],
+      // My Account: in the wide-screen menu and in the collapsed menu
+      ['/my-account', '/my-account', 2],
+    ]);
+  });
+
+  await t.test('every Admin page marks exactly one header item as current', async () => {
+    const agent = await loggedIn({ superuser: true });
+    await checkPages(agent, [
+      ['/admin/stats', '/admin/stats', 2],
+      ['/admin/services', '/admin/services', 2],
+      ['/admin/users', '/admin/users', 2],
+      ['/admin/user-devices', '/admin/user-devices', 2],
+      ['/admin/resend', '/admin/resend', 2],
+      ['/admin/tasks', '/admin/tasks', 2],
+      ['/admin/tasks/inactive-accounts', '/admin/tasks', 2],
+      ['/admin/unused-accounts', '/admin/unused-accounts', 2],
+    ]);
+  });
+
+  await t.test(
+    'touch screens: hover fills only for a hovering pointer, focus is the ring, not the fill',
+    async () => {
+      const fs = require('fs');
+      const path = require('path');
+      const css = fs.readFileSync(
+        path.join(__dirname, '..', '..', 'src', 'interfaces', 'static', 'css', 'site.css'),
+        'utf8'
+      );
+      // The rules outside any (hover:hover) and (pointer:fine) block
+      const outside = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(
+        /@media \(hover:hover\) and \(pointer:fine\)\{(?:[^{}]*\{[^{}]*\})*\s*\}/g,
+        ''
+      );
+      const rules = [...outside.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+      const fills = (body) => /background(-color)?:(?!\s*transparent)/.test(body);
+      for (const [, selector, body] of rules) {
+        for (const s of selector.split(',')) {
+          const item = /(\.site-nav \.nav-link|\.site-nav-icon|\.dropdown-item|\.site-nav-cta)/.test(s);
+          if (!item || !fills(body)) continue;
+          assert.doesNotMatch(s, /:hover/, 'hover fill outside the hover query: ' + s.trim());
+          assert.doesNotMatch(s, /:focus(?!-visible)/, 'fill on plain :focus: ' + s.trim());
+          assert.doesNotMatch(s, /:focus-visible/, 'focus is the ring: ' + s.trim());
+        }
+      }
+      // Bootstrap fills a menu item on :hover and :focus; that is undone
+      assert.match(
+        css,
+        /\.dropdown-item:hover,\.dropdown-item:focus\{[^}]*background-color:transparent/
+      );
+      // The keyboard focus ring stays on the header's links, items and buttons
+      assert.match(
+        css,
+        /\.site-nav-icon:focus-visible,[^{]*\.nav-link:focus-visible,\.dropdown-item:focus-visible[^{]*\{outline:2px solid/
+      );
+    }
+  );
 };

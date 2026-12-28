@@ -400,19 +400,26 @@ body.modal-open{padding-right:0!important}
 .brand-tile{fill:var(--ink)}.brand-dot{fill:var(--sheet)}.brand-wire{stroke:var(--sheet)}
 .site-nav .navbar-nav{flex-direction:row;align-items:center;gap:2px;flex-wrap:wrap}
 .site-nav .nav-link{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px!important;border-radius:var(--r-chip);color:var(--ink-2);font:500 15px/1 var(--f-text);text-decoration:none;border:0;background:transparent}
-.site-nav .nav-link:hover,.site-nav .nav-link:focus-visible{color:var(--ink);background:var(--well)}
+/* Hover only where there is a pointer that hovers: a touch screen keeps
+   :hover (and :focus) on the last item tapped, also when the browser
+   restores the page on Back, so on a phone that item looked current too.
+   Keyboard focus is the ring (:focus-visible, below), never the surface */
+@media (hover:hover) and (pointer:fine){
+  .site-nav .nav-link:hover{color:var(--ink);background:var(--well)}
+  .site-nav .site-nav-cta:hover{background:var(--on-ink-hover);color:var(--on-ink)}
+}
 /* The current page, the same in the bar, the account menu and the
    collapsed menu: the well surface, ink text and a heavier weight */
 .site-nav .nav-link.active,.site-nav .nav-link[aria-current=page]{color:var(--ink);background:var(--well);font-weight:600}
 .site-nav .site-nav-cta,.site-nav .site-nav-cta.active{background:var(--ink);color:var(--on-ink);padding:0 20px!important;font-weight:600}
-.site-nav .site-nav-cta:hover{background:var(--on-ink-hover);color:var(--on-ink)}
 .site-nav-account{margin-left:auto}
 [data-site-user]{padding:0 6px 0 14px!important;border:1px solid var(--line)!important;background:var(--sheet)!important;color:var(--ink)!important}
 [data-site-user]::after{display:none}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font:600 13px/1 var(--f-text)}
 .site-nav-tools{display:flex;align-items:center;gap:4px;margin-left:auto}
 .site-nav-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;padding:0 10px;border-radius:var(--r-chip);border:0;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-text)}
-.site-nav-icon:hover,.site-nav-icon[aria-expanded=true]{background:var(--well);color:var(--ink)}
+.site-nav-icon[aria-expanded=true]{background:var(--well);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.site-nav-icon:hover{background:var(--well);color:var(--ink)}}
 .site-nav .navbar-toggler{border:0;box-shadow:none}
 .site-nav .navbar-toggler:focus{box-shadow:none}
 .lang-menu{position:relative}
@@ -444,6 +451,10 @@ body.modal-open{padding-right:0!important}
 /* Dropdowns */
 .dropdown-menu{--bs-dropdown-bg:var(--sheet);--bs-dropdown-color:var(--ink);--bs-dropdown-border-color:var(--line);--bs-dropdown-link-color:var(--ink);--bs-dropdown-link-hover-bg:var(--well);--bs-dropdown-link-hover-color:var(--ink);--bs-dropdown-link-active-bg:var(--well);--bs-dropdown-link-active-color:var(--ink);--bs-dropdown-divider-bg:var(--line);--bs-dropdown-header-color:var(--ink-3);border-radius:18px;padding:8px;box-shadow:var(--float);font-size:15px}
 .dropdown-item{border-radius:10px;padding:9px 12px;min-height:44px;display:flex;align-items:center}
+/* Bootstrap fills an item on :hover and on plain :focus, which stick after
+   a tap; the fill is for a hovering pointer only, focus is the ring */
+.dropdown-item:hover,.dropdown-item:focus{color:var(--bs-dropdown-link-color);background-color:transparent}
+@media (hover:hover) and (pointer:fine){.dropdown-item:hover{color:var(--bs-dropdown-link-hover-color);background-color:var(--bs-dropdown-link-hover-bg)}}
 .dropdown-item.active,.dropdown-item[aria-current=page]{font-weight:600;background:var(--well);color:var(--ink)}
 
 /* ---------- Footer ---------- */
