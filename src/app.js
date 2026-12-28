@@ -263,11 +263,12 @@ require('./loaders/shutdown').onSignals({
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),
     // A scheduled task's run is stopped, recorded as interrupted and left
-    // due for the next start. A count stops at its next pause; one that
-    // cannot stop in time keeps the database connection open
+    // due for the next start. A count stops at its next pause, and stops
+    // waiting for a read that does not answer (services/pacer.js)
     () => tasks.stopAsync(),
     // Preview mode: a Statistics or Unused accounts count started by a
-    // page finishes first, and no other starts
+    // page is stopped the same way, and the one waiting its turn and any
+    // later one do not start (one gate for both, count-results.js)
     () => require('./services/admin-stats').stopAsync(),
     () => require('./services/unused-accounts-report').stopAsync(),
   ],

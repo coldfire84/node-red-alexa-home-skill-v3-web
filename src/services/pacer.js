@@ -12,6 +12,13 @@
 // grouped row or an account about 4, so a stretch is about 1 ms there.
 // The longest pauses left in that run (3 to 5 ms) were garbage
 // collection. A server several times slower stays under about 20 ms.
+//
+// A pause only helps while the data keeps coming. A count's database
+// reads go through createReads: each read stops waiting when the signal
+// is aborted, and an open cursor is closed. The server gives a read at
+// most MAX_TIME_MS (maxTimeMS), so none runs on for long, and settledAsync
+// waits a short while for the reads still going before the count ends,
+// so shutdown can close the database connection within its budget.
 ///////////////////////////////////////////////////////////////////////////
 const { setImmediate: nextTurn } = require('node:timers/promises');
 
@@ -28,6 +35,12 @@ const STEPS = {
 };
 // Documents a cursor reads at a time: each batch is decoded in one go
 const BATCH_SIZE = 200;
+// The server time one read of a count may take (maxTimeMS); a whole count
+// takes seconds, so this only ends a read that is stuck
+const MAX_TIME_MS = 2 * 60 * 1000;
+// After a stop: how long a count waits for its reads still going
+const SETTLE_MS = 1000;
+const noop = () => {};
 
 class CountStopped extends Error {
   constructor(reason) {
@@ -57,6 +70,77 @@ function createPacer({ signal, every = STEPS.rows } = {}) {
   };
 }
 
+/**
+ * The database reads of one count. read(query): its result, or a
+ * CountStopped rejection as soon as signal is aborted. each(cursor): its
+ * documents, read the same way; the cursor is closed when the loop ends.
+ * settledAsync(ms): waits up to ms for the reads still going; true when
+ * none is left.
+ */
+function createReads({ signal } = {}) {
+  const pending = new Set();
+  // Kept until it settles; its outcome is left to the caller
+  function track(work) {
+    const run = Promise.resolve(work);
+    const done = run.then(noop, noop);
+    pending.add(done);
+    done.then(() => pending.delete(done));
+    return run;
+  }
+  function read(work) {
+    stopIfAborted(signal);
+    const run = track(work);
+    if (!signal) return run;
+    return new Promise((resolve, reject) => {
+      const stop = () => reject(new CountStopped(signal.reason));
+      signal.addEventListener('abort', stop, { once: true });
+      const end = () => signal.removeEventListener('abort', stop);
+      run.then(
+        (value) => {
+          end();
+          resolve(value);
+        },
+        (e) => {
+          end();
+          reject(e);
+        }
+      );
+    });
+  }
+  async function* each(cursor) {
+    const it = cursor[Symbol.asyncIterator]();
+    try {
+      for (;;) {
+        const { value, done } = await read(it.next());
+        if (done) return;
+        yield value;
+      }
+    } finally {
+      const close =
+        typeof cursor.close === 'function'
+          ? () => cursor.close()
+          : () => it.return && it.return();
+      const closing = track(Promise.resolve().then(close)).catch(noop);
+      // After a stop the close is not waited for here (settledAsync is)
+      if (!(signal && signal.aborted)) await closing;
+    }
+  }
+  async function settledAsync(ms = SETTLE_MS) {
+    if (pending.size === 0) return true;
+    let timer;
+    const late = await Promise.race([
+      Promise.all([...pending]).then(() => false),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(true), ms);
+        if (timer.unref) timer.unref();
+      }),
+    ]);
+    clearTimeout(timer);
+    return !late;
+  }
+  return { read, each, settledAsync, pending: () => pending.size };
+}
+
 /** Each item of an async iterable (a cursor), with a pause every few. */
 async function forEachAsync(iterable, fn, pacer) {
   for await (const item of iterable) {
@@ -68,8 +152,11 @@ async function forEachAsync(iterable, fn, pacer) {
 module.exports = {
   createPacer,
   forEachAsync,
+  createReads,
   stopIfAborted,
   CountStopped,
   STEPS,
   BATCH_SIZE,
+  MAX_TIME_MS,
+  SETTLE_MS,
 };

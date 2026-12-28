@@ -512,4 +512,157 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       await AdminAudit.deleteMany({ subject: 'task:count-stop-test' });
     }
   });
+
+  await t.test('at shutdown a count whose database read never answers stops within the budget', async () => {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const seen = { options: [], closed: 0 };
+    // A device cursor whose next batch never comes, and whose close waits too
+    const heldCursor = () => ({
+      [Symbol.asyncIterator]: () => ({ next: () => held.then(() => ({ done: true })) }),
+      close: () => { seen.closed += 1; return held; },
+    });
+    const heldModels = () => ({
+      Account: fixtures.Account,
+      Devices: { find: (filter, fields, options) => { seen.options.push(options); return { lean: () => ({ cursor: heldCursor }) }; } },
+      UsageDay: require(path.join(SRC, 'models', 'usage-day')),
+    });
+    let stored = 0;
+    const stats = adminStats.createAdminStats({ models: heldModels, store: { saveAsync: async () => { stored += 1; return true; }, readAsync: async () => null } });
+    const task = counts.countTask({ name: 'count-held-test', title: 'Held test', description: 'x', hourUtc: 1, page: { href: '/admin/stats', title: 'Statistics' }, facts: [], service: () => stats });
+    const runner = tasks.createRunner({ options: { firstCheckMs: 60000, heartbeatMs: 0, stopWaitMs: 3000 } });
+    runner.register(task);
+    try {
+      await runner.ensureAsync(task);
+      await runner.requestRunAsync('count-held-test', { mode: 'apply', by: 'tester' });
+      const checked = runner.tick();
+      for (let i = 0; i < 100 && seen.options.length === 0; i++) await sleep(5);
+      await sleep(20);
+      assert.ok(runner.running, 'a run is going');
+      assert.equal(seen.options[0].maxTimeMS, pacer.MAX_TIME_MS, 'the read has a server time limit');
+      const started = Date.now();
+      // The read stays held well past the deadline
+      assert.equal(await runner.stopAsync(), true, 'stopped and recorded in time');
+      const tookMs = Date.now() - started;
+      assert.ok(tookMs < 3000, 'within the budget: ' + tookMs + ' ms');
+      assert.ok(tookMs >= pacer.SETTLE_MS - 50, 'waited for the read to settle first: ' + tookMs + ' ms');
+      await checked;
+      assert.equal(seen.closed, 1, 'the open cursor was closed');
+      assert.equal(stored, 0, 'nothing stored');
+      const run = await TaskRun.findOne({ task: 'count-held-test' }).lean();
+      assert.deepEqual([run.status, run.reason], ['interrupted', 'app stopped']);
+
+      // Preview mode: the page's count is stopped the same way
+      const previewStats = adminStats.createAdminStats({ models: heldModels });
+      const page = previewStats.getAsync();
+      await sleep(20);
+      const previewStarted = Date.now();
+      await previewStats.stopAsync();
+      assert.ok(Date.now() - previewStarted < 3000, 'preview stop within the budget');
+      assert.deepEqual(await page, { unavailable: true });
+    } finally {
+      release();
+      await ScheduledTask.deleteOne({ _id: 'count-held-test' });
+      await TaskRun.deleteMany({ task: 'count-held-test' });
+      await AdminAudit.deleteMany({ subject: 'task:count-held-test' });
+    }
+  });
+
+  await t.test('preview mode: Statistics and Unused accounts count one at a time; a stop refuses the waiting count', async () => {
+    const { createCountGate, previewGate } = require(path.join(SRC, 'services', 'count-results'));
+    let running = 0;
+    let most = 0;
+    const reads = { stats: 0, unused: 0 };
+    // Each read takes a while and records how many counts read at once
+    const slow = (name, rows) => ({
+      [Symbol.asyncIterator]: async function* () {
+        reads[name] += 1;
+        running += 1;
+        most = Math.max(most, running);
+        try { await sleep(30); yield* rows; } finally { running -= 1; }
+      },
+      close: async () => {},
+    });
+    const grouping = { aggregate: () => ({ cursor: () => slow('unused', []) }) };
+    const statsModels = () => ({
+      Account: fixtures.Account,
+      Devices: { find: () => ({ lean: () => ({ cursor: () => slow('stats', []) }) }) },
+      UsageDay: { find: () => ({ lean: async () => [] }) },
+    });
+    const reportModels = () => ({
+      Account: { find: () => ({ select: () => ({ lean: () => ({ cursor: () => slow('unused', []) }) }) }) },
+      Devices: grouping,
+      linkModels: [grouping],
+      AccessToken: grouping,
+    });
+    const noClients = () => ({ summary: () => ({ versions: [] }) });
+    const make = (gate) => [
+      adminStats.createAdminStats({ models: statsModels, gate }),
+      report.createReport({ models: reportModels, nodeRedClients: noClients, gate }),
+    ];
+    let [stats, unused] = make(createCountGate());
+    const [a, b] = await Promise.all([stats.getAsync(), unused.getAsync()]);
+    assert.ok(!a.unavailable && !b.unavailable);
+    assert.equal(most, 1, 'one count read at a time');
+    assert.ok(reads.stats > 0 && reads.unused > 0);
+
+    // Stopped while one counts and the other waits: the waiting one never reads
+    [stats, unused] = make(createCountGate());
+    reads.stats = reads.unused = 0;
+    const first = stats.getAsync({ refresh: true });
+    const second = unused.getAsync({ refresh: true });
+    await sleep(10);
+    await stats.stopAsync();
+    assert.deepEqual(await first, { unavailable: true });
+    assert.deepEqual(await second, { unavailable: true });
+    assert.equal(reads.unused, 0, 'the waiting count did not start');
+    assert.deepEqual(await unused.getAsync({ refresh: true }), { unavailable: true });
+    assert.equal(reads.unused, 0, 'nor one asked for after the stop');
+    assert.equal(previewGate.stopped(), false, 'the app gate is untouched');
+
+    // The pages themselves (the app's own services): opened together, the
+    // second count waits for the first
+    const preview = require(path.join(SRC, 'services', 'preview'));
+    const Devices = require(path.join(SRC, 'models', 'devices'));
+    const { GrantCode } = require(path.join(SRC, 'models', 'oauth'));
+    const realEnabled = preview.enabled;
+    let releaseDevices;
+    const devicesHeld = new Promise((resolve) => { releaseDevices = resolve; });
+    let devicesAsked = 0;
+    let grantsAsked = 0;
+    const realGrantAggregate = GrantCode.aggregate;
+    // The device scan waits until released
+    Devices.find = () => {
+      devicesAsked += 1;
+      return { lean: () => ({ cursor: () => ({
+        [Symbol.asyncIterator]: () => ({ next: () => devicesHeld.then(() => ({ done: true })) }),
+        close: async () => {},
+      }) }) };
+    };
+    GrantCode.aggregate = function (...args) { grantsAsked += 1; return realGrantAggregate.apply(this, args); };
+    preview.enabled = () => true;
+    adminStats.clearCache();
+    report.clearCache();
+    try {
+      const statsPage = agent.get('/admin/stats').then((r) => r);
+      for (let i = 0; i < 100 && devicesAsked === 0; i++) await sleep(5);
+      assert.equal(devicesAsked, 1, 'the Statistics count is reading');
+      const unusedPage = agent.get('/admin/unused-accounts').then((r) => r);
+      await sleep(100);
+      assert.equal(grantsAsked, 0, 'the Unused accounts count waits its turn');
+      releaseDevices();
+      const [s, u] = await Promise.all([statsPage, unusedPage]);
+      assert.equal(s.status, 200);
+      assert.equal(u.status, 200);
+      assert.ok(grantsAsked > 0, 'then it counted');
+    } finally {
+      releaseDevices();
+      preview.enabled = realEnabled;
+      delete Devices.find;
+      GrantCode.aggregate = realGrantAggregate;
+      adminStats.clearCache();
+      report.clearCache();
+    }
+  });
+
 };

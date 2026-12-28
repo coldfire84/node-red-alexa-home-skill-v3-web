@@ -11,13 +11,20 @@
 // nothing.
 //
 // Preview mode writes nothing and runs no tasks: createOnRequestCount
-// counts when the page is opened, one count at a time (a request joins
-// the count in progress), and keeps the result in memory for cacheMs.
-// Once stopped (shutdown) it starts no count: a request gets the last
-// result, or unavailable when there is none, so nothing reads the
-// database after the shutdown hook has waited for the count in progress.
+// counts when the page is opened (a request joins the count in progress),
+// and keeps the result in memory for cacheMs. The two pages' counts share
+// one gate (previewGate), so only one of them reads the database at a
+// time; the other waits its turn. Once stopped (shutdown) the gate aborts
+// the count in progress (its reads stop waiting, pacer.js) and starts no
+// other, the queued ones included: a request gets the last result, or
+// unavailable when there is none, so nothing reads the database after
+// the shutdown hook has waited for the count in progress.
 ///////////////////////////////////////////////////////////////////////////
+const { CountStopped } = require('./pacer');
+
 const CACHE_MS = 10 * 60 * 1000;
+const STOPPED = 'app stopped';
+const noop = () => {};
 const isDuplicate = (e) => e && e.code === 11000;
 
 /** The stored result of the count named id. */
@@ -58,13 +65,45 @@ function createCountStore({
 }
 
 /**
- * A count worked out when asked (preview mode, tests). countAsync: works
- * out the value. clock(): a Date. cacheMs: a number, or a function giving
- * one. log: the app logger (loaders/logger.js).
+ * One count at a time: runAsync(fn) runs fn(signal) after the counts
+ * before it. stopAsync aborts the signal, refuses the counts still
+ * waiting and later ones (CountStopped), and waits for the one running.
+ */
+function createCountGate() {
+  const controller = new AbortController();
+  let tail = Promise.resolve();
+  let stopped = false;
+  function runAsync(fn) {
+    if (stopped) return Promise.reject(new CountStopped(STOPPED));
+    const turn = tail.then(() => {
+      if (stopped) throw new CountStopped(STOPPED);
+      return fn(controller.signal);
+    });
+    tail = turn.then(noop, noop);
+    return turn;
+  }
+  async function stopAsync() {
+    stopped = true;
+    controller.abort(STOPPED);
+    await tail;
+  }
+  return { runAsync, stopAsync, stopped: () => stopped };
+}
+
+// The gate of the Statistics and Unused accounts pages in preview mode
+const previewGate = createCountGate();
+
+/**
+ * A count worked out when asked (preview mode, tests). countAsync({
+ * signal }): works out the value, and stops when signal is aborted.
+ * clock(): a Date. cacheMs: a number, or a function giving one. log: the
+ * app logger (loaders/logger.js). gate: shared with other counts so only
+ * one runs at a time (createCountGate; its own by default).
  */
 function createOnRequestCount({
   name,
   countAsync,
+  gate = createCountGate(),
   clock = () => new Date(),
   cacheMs = CACHE_MS,
   log = () => require('../loaders/logger'),
@@ -77,17 +116,18 @@ function createOnRequestCount({
   function countNow() {
     if (!inflight) {
       const time = clock().getTime();
-      inflight = Promise.resolve()
-        .then(countAsync)
+      inflight = gate
+        .runAsync((signal) => countAsync({ signal }))
         .then(
           (value) => {
             last = { time, value };
             return value;
           },
           (e) => {
-            log().log('warn', '[' + name + '] Count failed', {
-              error: e && e.message,
-            });
+            if (!(e instanceof CountStopped))
+              log().log('warn', '[' + name + '] Count failed', {
+                error: e && e.message,
+              });
             throw e;
           }
         )
@@ -103,19 +143,30 @@ function createOnRequestCount({
    * nothing counted: { value: null, fresh: false, unavailable: true }.
    */
   async function getAsync({ refresh = false } = {}) {
-    if (stopped) {
-      if (last) return { value: last.value, fresh: false };
-      return { value: null, fresh: false, unavailable: true };
-    }
+    const kept = () =>
+      last
+        ? { value: last.value, fresh: false }
+        : { value: null, fresh: false, unavailable: true };
+    if (stopped || gate.stopped()) return kept();
     if (!refresh && last && clock().getTime() - last.time < maxAge())
       return { value: last.value, fresh: false };
-    return { value: await countNow(), fresh: true };
+    try {
+      return { value: await countNow(), fresh: true };
+    } catch (e) {
+      // Stopped while counting or waiting its turn
+      if (e instanceof CountStopped) return kept();
+      throw e;
+    }
   }
 
-  /** Waits for a count in progress. No count starts after this. */
+  /**
+   * Stops the gate (the count running there stops, the waiting ones do
+   * not start) and waits for this count. No count starts after this.
+   */
   async function stopAsync() {
     stopped = true;
-    if (inflight) await inflight.catch(() => {});
+    await gate.stopAsync();
+    if (inflight) await inflight.catch(noop);
   }
 
   return {
@@ -127,4 +178,10 @@ function createOnRequestCount({
   };
 }
 
-module.exports = { createCountStore, createOnRequestCount, CACHE_MS };
+module.exports = {
+  createCountStore,
+  createCountGate,
+  createOnRequestCount,
+  previewGate,
+  CACHE_MS,
+};

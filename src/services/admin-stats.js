@@ -10,9 +10,20 @@
 // MongoDB (count-results.js), and the page shows it. In preview mode they
 // are counted when the page is opened, and kept for ten minutes.
 // Each long pass pauses every few items (pacer.js), so other requests are
-// answered meanwhile, and stops at its next pause when the app stops.
-const { createCountStore, createOnRequestCount } = require('./count-results');
-const { createPacer, STEPS, BATCH_SIZE } = require('./pacer');
+// answered meanwhile, and stops at its next pause when the app stops. Its
+// database reads stop waiting then too, and each has a server time limit.
+const {
+  createCountStore,
+  createOnRequestCount,
+  previewGate,
+} = require('./count-results');
+const {
+  createPacer,
+  createReads,
+  STEPS,
+  BATCH_SIZE,
+  MAX_TIME_MS,
+} = require('./pacer');
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
@@ -93,7 +104,7 @@ const uses = (service) => ({
   $in: [service, { $ifNull: ['$activeServices', []] }],
 });
 
-async function accountStatsAsync(Account, at) {
+async function accountStatsAsync(Account, at, reads = createReads()) {
   const lastSeen = (source) => '$lastSeen.' + source;
   // "any": the latest of the sources
   const fields = { any: { $max: SOURCES.map(lastSeen) } };
@@ -130,7 +141,7 @@ async function accountStatsAsync(Account, at) {
       $and: [enabled, { $or: [used, automatic] }],
     });
   }
-  const [result] = await Account.aggregate([
+  const pipeline = [
     // Admin accounts are not users of the service
     { $match: { superuser: { $ne: true } } },
     {
@@ -209,7 +220,10 @@ async function accountStatsAsync(Account, at) {
         ],
       },
     },
-  ]);
+  ];
+  const [result] = await reads.read(
+    Account.aggregate(pipeline, { maxTimeMS: MAX_TIME_MS })
+  );
   const totals = result.totals[0] || {
     total: 0,
     verified: 0,
@@ -294,7 +308,16 @@ const sortedEntries = (map) =>
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1));
 
-async function deviceStatsAsync(Devices, { signal } = {}) {
+async function deviceStatsAsync(Devices, { signal, reads } = {}) {
+  if (!reads) {
+    // On its own: its reads settle before it ends
+    const own = createReads({ signal });
+    try {
+      return await deviceStatsAsync(Devices, { signal, reads: own });
+    } finally {
+      await own.settledAsync();
+    }
+  }
   const scan = createPacer({ signal, every: STEPS.devices });
   // account -> { devices, alexa: [{ endpointId, reasons, repaired }] }
   const perAccount = new Map();
@@ -304,10 +327,10 @@ async function deviceStatsAsync(Devices, { signal } = {}) {
   const reportState = { on: 0, off: 0 };
   let total = 0;
   let withProblems = 0;
-  const cursor = Devices.find({}, DEVICE_FIELDS)
+  const cursor = Devices.find({}, DEVICE_FIELDS, { maxTimeMS: MAX_TIME_MS })
     .lean()
     .cursor({ batchSize: BATCH_SIZE });
-  for await (const device of cursor) {
+  for await (const device of reads.each(cursor)) {
     total += 1;
     if (scan.due()) await scan.pause();
     let account = perAccount.get(device.username);
@@ -563,7 +586,7 @@ function healthOf(totals, deadlines = usageModule.DEADLINE_MS) {
   };
 }
 
-async function usageStatsAsync(UsageDay, at) {
+async function usageStatsAsync(UsageDay, at, reads = createReads()) {
   const days = [];
   for (let i = USAGE_DAYS - 1; i >= 0; i--) {
     days.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
@@ -573,9 +596,13 @@ async function usageStatsAsync(UsageDay, at) {
   for (let i = 2 * USAGE_DAYS - 1; i >= USAGE_DAYS; i--) {
     previousDays.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
   }
-  const docs = await UsageDay.find({
-    _id: { $gte: previousDays[0], $lte: days[days.length - 1] },
-  }).lean();
+  const docs = await reads.read(
+    UsageDay.find(
+      { _id: { $gte: previousDays[0], $lte: days[days.length - 1] } },
+      null,
+      { maxTimeMS: MAX_TIME_MS }
+    ).lean()
+  );
   const byDay = new Map(docs.map((d) => [String(d._id), d]));
   const platforms = usageModule.PLATFORMS;
   const blank = (fields) => Object.fromEntries(fields.map((f) => [f, 0]));
@@ -691,6 +718,7 @@ function createAdminStats({
   now,
   cacheMs,
   store = createCountStore({ id: 'statistics' }),
+  gate,
 } = {}) {
   const settings = {
     now: now || (() => new Date()),
@@ -702,13 +730,20 @@ function createAdminStats({
     const { Account, Devices, UsageDay } = models();
     const at = settings.now();
     const started = Date.now();
+    const reads = createReads({ signal });
     // Every part settles before the count ends, so a failed query never
-    // leaves the device scan running past the count (or past shutdown)
-    const parts = await Promise.allSettled([
-      accountStatsAsync(Account, at),
-      deviceStatsAsync(Devices, { signal }),
-      usageStatsAsync(UsageDay, at),
-    ]);
+    // leaves the device scan running past the count (or past shutdown).
+    // After a stop the reads still going get a short while to settle
+    let parts;
+    try {
+      parts = await Promise.allSettled([
+        accountStatsAsync(Account, at, reads),
+        deviceStatsAsync(Devices, { signal, reads }),
+        usageStatsAsync(UsageDay, at, reads),
+      ]);
+    } finally {
+      await reads.settledAsync();
+    }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
     const [accounts, devices, usage] = parts.map((p) => p.value);
@@ -724,9 +759,10 @@ function createAdminStats({
   // Preview mode: counted when the page is opened
   const onRequest = createOnRequestCount({
     name: 'Admin Stats',
-    countAsync: () => computeAsync(),
+    countAsync: ({ signal }) => computeAsync({ signal }),
     clock: () => settings.now(),
     cacheMs: () => settings.cacheMs,
+    gate,
   });
 
   /**
@@ -797,6 +833,8 @@ const defaultStats = createAdminStats({
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),
   duplicateInstalls: require('./duplicate-installs'),
+  // One preview count at a time, this one or Unused accounts
+  gate: previewGate,
 });
 
 module.exports = Object.assign(defaultStats, {
