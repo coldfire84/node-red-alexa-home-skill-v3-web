@@ -14,13 +14,17 @@ Steps for the 0.58 release of the web app, in order.
    30 days after it. `NOTICE_DAYS` in the same file sets both.
 2. Take a backup with `scripts/backup/backup.sh`. Check that the run ends
    with exit code 0 and that `SHA256SUMS` lists both encrypted files.
-3. Note the tag of the image that runs now (0.57.0). You need it to roll back.
+3. Note the tag of the image that runs now (0.57.1). You need it to roll back.
 
 ## Release
 
 1. Deploy the 0.58 image and restart the web app.
 2. Check the web app log for the broker subscriptions. Each of `state/#`,
    `response/#` and `presence/+/+` should show as granted.
+3. The web app builds a new unique index on the accounts, named
+   `accounts_addresses_ci_unique`, when it starts. No account has its field
+   yet, so the build is quick. In the MongoDB shell, `db.accounts.getIndexes()`
+   lists it.
 
 ## Add the presence topic to existing accounts
 
@@ -48,8 +52,9 @@ Details are in [Add-in versions and presence](add-in-versions.md).
    should show a count.
 4. Open the Count statistics task. The run history shows the runs from Count
    now, started by your username, with the accounts and devices counted.
-5. Change the email address of a test account. The old address gets an
-   email, and the new address gets a verification link.
+5. Ask for a password reset for a test account, then change its email
+   address. The old address gets an email, and the new address gets a
+   verification link. The reset link from before the change no longer works.
 6. Open the Privacy Policy. It shows the effective date and the list of
    changes under it.
 7. Sign in with a test account created before the release day. Every page
@@ -76,8 +81,12 @@ policy takes effect. The switches are described in
 
 ## Roll back
 
-1. Deploy the previous image (0.57.0) and restart the web app.
+1. Deploy the previous image (0.57.1) and restart the web app.
 2. Leave the database as it is. The presence topic entries and the new
-   account fields stay in place, and 0.57.0 does not use them.
-3. If the database needs to go back too, restore the backup taken before the
+   account fields stay in place, and 0.57.1 does not use them.
+3. 0.57.1 does not keep the `addresses` lists up to date. Before 0.58 is
+   released again, remove them with
+   `db.accounts.updateMany({}, { $unset: { addresses: 1 } })`, so that an
+   address an account no longer has does not stop another account using it.
+4. If the database needs to go back too, restore the backup taken before the
    release.
