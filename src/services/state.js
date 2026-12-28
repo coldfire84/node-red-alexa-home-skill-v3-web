@@ -47,7 +47,56 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 //                  the account's Node-RED
 //   unknownDevice  the account has no such device
 //   error          the update failed (logged here)
-const updateDeviceState = async (username, endpointId, payload) => {
+// Updates for one device are handled one at a time, in the order they
+// arrived: each reads the stored state after the previous one has saved
+// and started its reports, so 10, 60, 10 ends at 10 and is reported in
+// that order. The chain for a device is dropped once it is idle.
+const chains = new Map();
+// Devices whose last Alexa or Google report failed: their next state is
+// stored and reported even if it equals the stored state, so the
+// assistants catch up. reportSeq: the latest report started per device,
+// so an older report finishing late does not decide it.
+const MAX_FAILED_REPORTS = 10000;
+const reportFailed = new Set();
+const reportSeq = new Map();
+// Topic levels hold no "/", so this key is one device
+const deviceKey = (username, endpointId) => username + '/' + endpointId;
+
+const updateDeviceState = (username, endpointId, payload) => {
+  const key = deviceKey(username, endpointId);
+  const previous = chains.get(key) || Promise.resolve();
+  const run = () => applyDeviceState(username, endpointId, payload, key);
+  const next = previous.then(run, run);
+  chains.set(key, next);
+  next.then(() => {
+    if (chains.get(key) === next) chains.delete(key);
+  });
+  return next;
+};
+
+/** Starts the enabled reports for a stored change and notes how they end. */
+function startReports(key, user, device) {
+  const seq = (reportSeq.get(key) || 0) + 1;
+  reportSeq.set(key, seq);
+  const reports = [];
+  if (user.activeServices && user.activeServices.indexOf('Google') > -1) {
+    reports.push(reporters.google(user, device));
+  }
+  if (user.activeServices && user.activeServices.indexOf('Amazon') > -1) {
+    reports.push(reporters.alexa(user, device));
+  }
+  Promise.all(reports).then(
+    (results) => {
+      if (reportSeq.get(key) !== seq) return;
+      reportSeq.delete(key);
+      if (results.every((ok) => ok !== false)) reportFailed.delete(key);
+      else if (reportFailed.size < MAX_FAILED_REPORTS) reportFailed.add(key);
+    },
+    () => {}
+  );
+}
+
+const applyDeviceState = async (username, endpointId, payload, key) => {
   try {
     logger.log(
       'debug',
@@ -73,13 +122,30 @@ const updateDeviceState = async (username, endpointId, payload) => {
         ],
       };
     }
+    // Numbers must be finite (JSON can carry 1e999, read as Infinity)
+    if (
+      Object.values(payload.state).some(
+        (value) => typeof value === 'number' && !Number.isFinite(value)
+      )
+    ) {
+      return {
+        outcome: 'invalid',
+        alerts: [
+          '[' +
+            dev.friendlyName +
+            '] ' +
+            'Invalid state, numbers must be finite',
+        ],
+      };
+    }
     // Build state update
     var dt = new Date().toISOString();
     var deviceJSON = JSON.parse(JSON.stringify(dev));
     var alerts = [];
-    // The stored state as it was, without its time, to compare the result
-    // with: a message that changes nothing is a no-op for every field
-    var storedState = stateWithoutTime(deviceJSON.state);
+    // The stored state as it was (a copy that keeps each value's type),
+    // without its time, to compare the result with: a message that
+    // changes nothing is a no-op for every field
+    var storedState = stateWithoutTime(structuredClone(dev.toObject().state));
     // Start with existing state, if any
     dev.state = dev.state || {};
     dev.state.time = dt;
@@ -503,10 +569,8 @@ const updateDeviceState = async (username, endpointId, payload) => {
     // State unchanged (every field as stored), no need to update DB/ send
     // to Alexa/ Google
     else if (
-      util.isDeepStrictEqual(
-        stateWithoutTime(JSON.parse(JSON.stringify(dev.state))),
-        storedState
-      )
+      !reportFailed.has(key) &&
+      util.isDeepStrictEqual(stateWithoutTime(dev.state), storedState)
     ) {
       logger.log(
         'verbose',
@@ -534,14 +598,9 @@ const updateDeviceState = async (username, endpointId, payload) => {
       // report is sent, so Report State has its Google link generation
       // (googleLink) as it was then (func-ghome.js sendStateAsync)
       var user = await Account.findOne({ username: username });
-      // Send Google Home State Update, if user is Google Home-enabled
-      if (user.activeServices && user.activeServices.indexOf('Google') > -1) {
-        sendGoogleHomeState(user, device);
-      }
-      // Send Alexa State Update, if user is Alexa-enabled
-      if (user.activeServices && user.activeServices.indexOf('Amazon') > -1) {
-        sendAlexaState(user, device);
-      }
+      // Send Google Home and Alexa state updates, as enabled (not
+      // waited for; a failure is noted for the next message)
+      startReports(key, user, device);
       // Return Success
       return { outcome: 'updated' };
     }
@@ -629,12 +688,20 @@ const sendGoogleHomeState = async (user, device) => {
           );
           var gToken = await homegraph.getTokenAsync();
           if (gToken != undefined) {
-            gHomeSendState(gToken, stateReport, user.username, user.googleLink);
+            return (
+              (await gHomeSendState(
+                gToken,
+                stateReport,
+                user.username,
+                user.googleLink
+              )) !== false
+            );
           } else {
             logger.log(
               'verbose',
               '[State API] Unable to call GHome Send State, no gToken'
             );
+            return false;
           }
         }
       }
@@ -645,7 +712,10 @@ const sendGoogleHomeState = async (user, device) => {
     }
   } catch (e) {
     logger.log('debug', '[State API] GHome gHomeSendState error: ' + e.stack);
+    return false;
   }
+  // Nothing to report for this device, or reporting is off
+  return true;
 };
 
 const sendAlexaState = async (user, device) => {
@@ -686,7 +756,13 @@ const sendAlexaState = async (user, device) => {
       var state = await alexaQueryDeviceState(device);
       if (state != undefined) {
         var changeReport = buildChangeReport(device, state);
-        alexaSendState(user, changeReport);
+        var result = await alexaSendState(user, changeReport);
+        // A newer report replaced it (that one decides), or preview mode
+        return !(
+          result &&
+          result.ok === false &&
+          !['superseded', 'preview'].includes(result.outcome)
+        );
       }
     } else {
       if (alexaReportState == false) {
@@ -697,7 +773,11 @@ const sendAlexaState = async (user, device) => {
     logger.log('debug', '[State API] alexaSendState error: ' + e);
     return false;
   }
+  return true;
 };
+
+// The report senders (tests replace them)
+const reporters = { google: sendGoogleHomeState, alexa: sendAlexaState };
 
 /** A copy of a stored state object without its time; {} when there is none. */
 function stateWithoutTime(state) {
@@ -725,4 +805,5 @@ function getSafe(fn) {
 
 module.exports = {
   updateDeviceState,
+  reporters,
 };

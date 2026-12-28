@@ -15,10 +15,11 @@ const preview = require('./preview');
 // googleLink: the account's Google link generation (Account.googleLink),
 // read before the report is sent; a 404 removes Google only while it is
 // unchanged
+// Resolves false when the report failed, else true
 const sendStateAsync = async (token, response, username, googleLink) => {
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
-    return;
+    return true;
   }
   try {
     if (token != undefined) {
@@ -40,7 +41,9 @@ const sendStateAsync = async (token, response, username, googleLink) => {
             username
         );
       }
+      return true;
     }
+    return false;
   } catch (e) {
     // User has likely disabled Google Home link with service
     if (e.response && e.response.data && e.response.status) {
@@ -71,6 +74,7 @@ const sendStateAsync = async (token, response, username, googleLink) => {
           e.stack
       );
     }
+    return false;
   }
 };
 

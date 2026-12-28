@@ -58,6 +58,68 @@ module.exports = async (t, { SRC, fixtures }) => {
     assert.equal(off.outcome, 'updated');
   });
 
+  await t.test('updates for one device are handled in the order received', async () => {
+    const device = await fixtures.createDevice(user, { state: { brightness: 10 } });
+    const send = (brightness) => updateDeviceState(user.username, device.endpointId, { state: { brightness } });
+    // Not awaited one by one: each must see the one before it saved
+    const results = await Promise.all([send(60), send(10)]);
+    assert.deepEqual(results.map((r) => r.outcome), ['updated', 'updated']);
+    assert.equal((await Devices.findOne({ _id: device._id }).lean()).state.brightness, 10);
+  });
+
+  await t.test('after a failed report the same state is stored and reported again', async () => {
+    const { reporters } = require(path.join(SRC, 'services', 'state'));
+    const saved = Object.assign({}, reporters);
+    const linked = await fixtures.createUser();
+    await fixtures.Account.updateOne({ _id: linked._id }, { $set: { activeServices: ['Amazon'] } });
+    const device = await fixtures.createDevice(linked, { state: { brightness: 10 } });
+    const send = () => updateDeviceState(linked.username, device.endpointId, { state: { brightness: 20 } });
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+    let calls = 0;
+    try {
+      reporters.alexa = async () => {
+        calls += 1;
+        return false;
+      };
+      assert.equal((await send()).outcome, 'updated');
+      await tick();
+      // The report failed: not treated as unchanged
+      assert.equal((await send()).outcome, 'updated');
+      await tick();
+      reporters.alexa = async () => {
+        calls += 1;
+        return true;
+      };
+      assert.equal((await send()).outcome, 'updated');
+      await tick();
+      // Reported now: the same state again is unchanged
+      assert.equal((await send()).outcome, 'unchanged');
+      assert.equal(calls, 3);
+    } finally {
+      Object.assign(reporters, saved);
+    }
+  });
+
+  await t.test('values keep their type; numbers must be finite; partial colour changes and deltas', async () => {
+    // A number where a numeric string was stored is a change
+    const legacy = await fixtures.createDevice(user, { state: { channel: '7' } });
+    assert.equal((await updateDeviceState(user.username, legacy.endpointId, { state: { channel: 7 } })).outcome, 'updated');
+    assert.equal((await updateDeviceState(user.username, legacy.endpointId, { state: { channel: 7 } })).outcome, 'unchanged');
+    // Infinity (1e999 in JSON) is refused, never stored as null
+    const hot = await fixtures.createDevice(user, { state: { temperature: null } });
+    const r = await updateDeviceState(user.username, hot.endpointId, JSON.parse('{"state":{"temperature":1e999}}'));
+    assert.equal(r.outcome, 'invalid');
+    assert.match(r.alerts[0], /numbers must be finite/);
+    // One colour part changed
+    const lamp = await fixtures.createDevice(user, { state: { colorHue: 120, colorSaturation: 0.5, colorBrightness: 0.8 } });
+    assert.equal((await updateDeviceState(user.username, lamp.endpointId, { state: { colorHue: 121, colorSaturation: 0.5, colorBrightness: 0.8 } })).outcome, 'updated');
+    assert.equal((await Devices.findOne({ _id: lamp._id }).lean()).state.colorHue, 121);
+    // A delta with no stored value to add to changes nothing
+    const speaker = await fixtures.createDevice(user, { state: {} });
+    assert.equal((await updateDeviceState(user.username, speaker.endpointId, { state: { volumeDelta: 5 } })).outcome, 'unchanged');
+    assert.equal(((await Devices.findOne({ _id: speaker._id }).lean()).state || {}).volume, undefined);
+  });
+
   await t.test('deltas that change nothing, and an empty state, are unchanged', async () => {
     const device = await fixtures.createDevice(user, { state: { volume: 10, percentage: 50, rangeValue: 2 } });
     for (const state of [{ volumeDelta: 0 }, { percentageDelta: 0 }, { rangeValueDelta: 0 }, {}]) {
