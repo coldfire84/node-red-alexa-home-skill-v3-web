@@ -57,8 +57,8 @@ Details are in [Add-in versions and presence](add-in-versions.md).
    Accounts created from the release day on never see it. Select Dismiss.
    The notice does not come back in that browser. The browser now has a
    `privacy_notice` cookie holding the effective date, and the account is
-   unchanged. In another browser, opening the Privacy Policy also hides it.
-   Both work with JavaScript turned off.
+   unchanged. Opening the Privacy Policy does not hide the notice. Dismiss
+   works with JavaScript turned off.
 
 ## On or after the effective date
 

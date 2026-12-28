@@ -54,6 +54,6 @@ They show who changed a task, so they stay for that period even if the admin's a
 |---|---|---|
 | Retained presence messages on the MQTT broker (`presence/<username>/<install>`) | While the add-in is connected | The add-in clears its message when it disconnects, with an empty retained message on a clean close or its Last Will when the connection drops. The web app does not store them. |
 | Add-in presence counts in the web app | In memory until the app restarts | Counts only, shown on the Admin statistics page |
-| The `privacy_notice` cookie | 400 days in the browser | Set when a signed-in person closes the notice about the Privacy Policy change or opens the policy. It holds only the policy's effective date. Nothing is stored on the account. |
+| The `privacy_notice` cookie | 400 days in the browser | Set when a signed-in person closes the notice about the Privacy Policy change. It holds only the policy's effective date. Nothing is stored on the account. |
 | The sign-out token | Not stored | Worked out from the session ID each time |
 | The list of devices whose last Alexa or Google report failed | In memory until the app restarts | Lost on restart. The next change of state is reported as usual. |

@@ -2,8 +2,9 @@
 // The notice about a change to the Privacy Policy (services/privacy-notice.js,
 // header.ejs): shown on every page to signed-in users from 30 days before the
 // effective date until 30 days after it, to accounts created before it was
-// published, until they dismiss it or open the policy in that browser (a
-// cookie holding the effective date; nothing is stored on the account); never
+// published, until they dismiss it in that browser (a cookie holding the
+// effective date, set only by the CSRF-checked form; nothing is stored on
+// the account); not on the policy page itself; never
 // to visitors who are signed out, nor while linking an account. The policy
 // shows the date and the list of changes under it.
 const assert = require('assert/strict');
@@ -146,7 +147,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
   });
 
-  await t.test('opening the Privacy Policy hides it; the policy lists what changed', async () => {
+  await t.test('the Privacy Policy does not show it, and lists what changed', async () => {
     await withDate(async () => {
       const user = await oldUser();
       const agent = await fixtures.login(app, user);
@@ -160,12 +161,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         'When you change your email address, we email your previous address and keep it until you verify the new one.',
       ])
         assert.ok(policy.includes('<li>' + text + '</li>'), text);
-      assert.equal(shown((await page(agent, '/devices')).text), false);
+      // Only Dismiss hides it on the other pages
+      assert.equal(shown((await page(agent, '/devices')).text), true);
       assert.equal('privacyNoticeSeen' in (await Account.findById(user._id).lean()), false);
     });
   });
 
-  await t.test('opening the policy writes nothing to the account', async () => {
+  await t.test('opening the policy writes nothing to the account and sets no cookie', async () => {
     await withDate(async () => {
       const agent = await fixtures.login(app, await oldUser());
       await page(agent, '/devices');
@@ -174,7 +176,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         res = await page(agent, '/privacy');
       });
       assert.equal(writes.filter((w) => /privacy/i.test(w)).length, 0, writes.join('\n'));
-      assert.ok(res.headers['set-cookie'].some((c) => c.startsWith('privacy_notice=2027-01-27;')));
+      assert.ok(!(res.headers['set-cookie'] || []).some((c) => c.startsWith('privacy_notice=')));
     });
   });
 

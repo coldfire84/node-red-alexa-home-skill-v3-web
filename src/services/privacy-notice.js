@@ -10,9 +10,10 @@
 //
 // The notice is published NOTICE_DAYS before the effective date and shown
 // until NOTICE_DAYS after it, on every page, to signed-in users whose
-// account was created before it was published. Closing it, or opening the
-// Privacy Policy, sets a cookie holding EFFECTIVE in this browser. Nothing
-// is stored on the account. A later policy has a new date, so its notice
+// account was created before it was published. Closing it (its Dismiss
+// form, which checks the CSRF token) sets a cookie holding EFFECTIVE in
+// this browser. The policy page itself does not show it. Nothing is stored
+// on the account. A later policy has a new date, so its notice
 // shows again to people who closed an earlier one.
 ///////////////////////////////////////////////////////////////////////////
 const { readCookie } = require('./request-language');

@@ -165,8 +165,9 @@ router.get('/credits', defaultLimiter, async (req, res) => {
 router.get('/privacy', defaultLimiter, async (req, res) => {
   // ?lang=en: the English version, which prevails over the translations
   pageLanguage(req, res);
-  // Opening the policy counts as seeing the notice about its change
-  privacyNotice.markSeen(req, res);
+  // The notice about its change is not shown on the policy itself. It is
+  // hidden for good only by its Dismiss form (POST /privacy/notice), which
+  // checks the CSRF token: a GET from another site must not set the cookie
   res.locals.privacyNotice = false;
   // sendPageView(req.path, 'Privacy', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/privacy");
