@@ -50,50 +50,111 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 // Updates for one device are handled one at a time, in the order they
 // arrived: each reads the stored state after the previous one has saved
 // and started its reports, so 10, 60, 10 ends at 10 and is reported in
-// that order. The chain for a device is dropped once it is idle.
-const chains = new Map();
+// that order. The queue for a device is dropped once it is idle.
+// While the database is slow, at most MAX_PENDING updates wait for one
+// device. A further update is merged into the last one waiting: its
+// fields are added in order (a later value wins), so nothing is dropped
+// and the order holds; every caller merged into it gets its outcome. A
+// message without a state object cannot be merged: past the limit it is
+// answered as invalid without being read.
+const MAX_PENDING = 20;
+const queues = new Map();
 // Devices whose last Alexa or Google report failed: their next state is
 // stored and reported even if it equals the stored state, so the
-// assistants catch up. reportSeq: the latest report started per device,
-// so an older report finishing late does not decide it.
+// assistants catch up. reportSeq: the id of the latest report started per
+// device (unique for the process), so an older report finishing late does
+// not decide it. Both are kept in memory only: after a restart a device
+// whose last report failed is treated as reported, and an unchanged state
+// is not sent again until it changes (accepted).
 const MAX_FAILED_REPORTS = 10000;
 const reportFailed = new Set();
 const reportSeq = new Map();
+let lastReportId = 0;
 // Topic levels hold no "/", so this key is one device
 const deviceKey = (username, endpointId) => username + '/' + endpointId;
 
-const updateDeviceState = (username, endpointId, payload) => {
-  const key = deviceKey(username, endpointId);
-  const previous = chains.get(key) || Promise.resolve();
-  const run = () => applyDeviceState(username, endpointId, payload, key);
-  const next = previous.then(run, run);
-  chains.set(key, next);
-  next.then(() => {
-    if (chains.get(key) === next) chains.delete(key);
+const mergeable = (payload) =>
+  Boolean(payload) && isPlainObject(payload.state);
+
+/** One payload with the fields of both, in order (later wins). */
+function mergePayloads(earlier, later) {
+  return Object.assign({}, earlier, later, {
+    state: Object.assign({}, earlier.state, later.state),
   });
-  return next;
+}
+
+const updateDeviceState = (username, endpointId, payload) =>
+  new Promise((resolve) => {
+    const key = deviceKey(username, endpointId);
+    let queue = queues.get(key);
+    if (!queue) {
+      queue = { waiting: [], running: false };
+      queues.set(key, queue);
+    }
+    const last = queue.waiting[queue.waiting.length - 1];
+    if (queue.waiting.length >= MAX_PENDING) {
+      if (!mergeable(payload))
+        return resolve({ outcome: 'invalid', alerts: [] });
+      if (mergeable(last.payload)) {
+        last.payload = mergePayloads(last.payload, payload);
+        last.callers.push(resolve);
+        return;
+      }
+    }
+    queue.waiting.push({ payload, callers: [resolve] });
+    if (!queue.running) drainAsync(key, queue, username, endpointId);
+  });
+
+/** Applies the waiting updates of one device in order; never rejects. */
+async function drainAsync(key, queue, username, endpointId) {
+  queue.running = true;
+  while (queue.waiting.length) {
+    const item = queue.waiting.shift();
+    let result;
+    try {
+      result = await applyDeviceState(username, endpointId, item.payload, key);
+    } catch (e) {
+      result = { outcome: 'error' };
+    }
+    for (const resolve of item.callers) resolve(result);
+  }
+  queue.running = false;
+  if (queues.get(key) === queue) queues.delete(key);
+}
+
+/** Updates waiting for one device (tests). */
+const pendingFor = (username, endpointId) => {
+  const queue = queues.get(deviceKey(username, endpointId));
+  return queue ? queue.waiting.length : 0;
 };
 
 /** Starts the enabled reports for a stored change and notes how they end. */
 function startReports(key, user, device) {
-  const seq = (reportSeq.get(key) || 0) + 1;
+  const seq = ++lastReportId;
   reportSeq.set(key, seq);
   const reports = [];
+  // A reporter that throws counts as a failed report
+  const start = (report) => {
+    try {
+      return report(user, device);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  };
   if (user.activeServices && user.activeServices.indexOf('Google') > -1) {
-    reports.push(reporters.google(user, device));
+    reports.push(start(reporters.google));
   }
   if (user.activeServices && user.activeServices.indexOf('Amazon') > -1) {
-    reports.push(reporters.alexa(user, device));
+    reports.push(start(reporters.alexa));
   }
-  Promise.all(reports).then(
-    (results) => {
-      if (reportSeq.get(key) !== seq) return;
-      reportSeq.delete(key);
-      if (results.every((ok) => ok !== false)) reportFailed.delete(key);
-      else if (reportFailed.size < MAX_FAILED_REPORTS) reportFailed.add(key);
-    },
-    () => {}
-  );
+  // Every report settles here, a rejection counting as a failed report
+  Promise.allSettled(reports).then((results) => {
+    if (reportSeq.get(key) !== seq) return;
+    reportSeq.delete(key);
+    if (results.every((r) => r.status === 'fulfilled' && r.value !== false))
+      reportFailed.delete(key);
+    else if (reportFailed.size < MAX_FAILED_REPORTS) reportFailed.add(key);
+  });
 }
 
 const applyDeviceState = async (username, endpointId, payload, key) => {
@@ -806,4 +867,6 @@ function getSafe(fn) {
 module.exports = {
   updateDeviceState,
   reporters,
+  pendingFor,
+  MAX_PENDING,
 };
