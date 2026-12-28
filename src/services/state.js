@@ -47,16 +47,20 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 //                  the account's Node-RED
 //   unknownDevice  the account has no such device
 //   error          the update failed (logged here)
+//   merged         added to an update already waiting (see below)
 // Updates for one device are handled one at a time, in the order they
 // arrived: each reads the stored state after the previous one has saved
 // and started its reports, so 10, 60, 10 ends at 10 and is reported in
 // that order. The queue for a device is dropped once it is idle.
 // While the database is slow, at most MAX_PENDING updates wait for one
-// device. A further update is merged into the last one waiting: its
-// fields are added in order (a later value wins), so nothing is dropped
-// and the order holds; every caller merged into it gets its outcome. A
-// message without a state object cannot be merged: past the limit it is
-// answered as invalid without being read.
+// device, on every path. A further update is merged into the last one
+// waiting that has a state object: its fields are added in order (a later
+// value wins), so nothing is dropped and the order holds. A merged update
+// is answered at once with the outcome 'merged' (one shared answer, so
+// nothing is kept for each message). A message without a state object is
+// refused by the checks anyway: past the limit it is answered as invalid
+// without being read, and a waiting one is answered so when a state
+// update needs its place.
 const MAX_PENDING = 20;
 const queues = new Map();
 // Devices whose last Alexa or Google report failed: their next state is
@@ -82,27 +86,33 @@ function mergePayloads(earlier, later) {
   });
 }
 
-const updateDeviceState = (username, endpointId, payload) =>
-  new Promise((resolve) => {
-    const key = deviceKey(username, endpointId);
-    let queue = queues.get(key);
-    if (!queue) {
-      queue = { waiting: [], running: false };
-      queues.set(key, queue);
+const MERGED = Promise.resolve(Object.freeze({ outcome: 'merged' }));
+const UNREAD = Object.freeze({ outcome: 'invalid', alerts: [] });
+
+const updateDeviceState = (username, endpointId, payload) => {
+  const key = deviceKey(username, endpointId);
+  let queue = queues.get(key);
+  if (!queue) {
+    queue = { waiting: [], running: false };
+    queues.set(key, queue);
+  }
+  const waiting = queue.waiting;
+  if (waiting.length >= MAX_PENDING) {
+    if (!mergeable(payload)) return Promise.resolve(UNREAD);
+    const into = waiting.findLast((item) => mergeable(item.payload));
+    if (into) {
+      into.payload = mergePayloads(into.payload, payload);
+      return MERGED;
     }
-    const last = queue.waiting[queue.waiting.length - 1];
-    if (queue.waiting.length >= MAX_PENDING) {
-      if (!mergeable(payload))
-        return resolve({ outcome: 'invalid', alerts: [] });
-      if (mergeable(last.payload)) {
-        last.payload = mergePayloads(last.payload, payload);
-        last.callers.push(resolve);
-        return;
-      }
-    }
-    queue.waiting.push({ payload, callers: [resolve] });
+    // Every waiting one lacks a state object: the last gives its place
+    const last = waiting.pop();
+    last.resolve(UNREAD);
+  }
+  return new Promise((resolve) => {
+    waiting.push({ payload, resolve });
     if (!queue.running) drainAsync(key, queue, username, endpointId);
   });
+};
 
 /** Applies the waiting updates of one device in order; never rejects. */
 async function drainAsync(key, queue, username, endpointId) {
@@ -115,7 +125,7 @@ async function drainAsync(key, queue, username, endpointId) {
     } catch (e) {
       result = { outcome: 'error' };
     }
-    for (const resolve of item.callers) resolve(result);
+    item.resolve(result);
   }
   queue.running = false;
   if (queues.get(key) === queue) queues.delete(key);

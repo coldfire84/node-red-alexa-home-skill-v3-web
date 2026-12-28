@@ -1,8 +1,8 @@
 'use strict';
 // State from Node-RED while the database is slow (services/state.js): at
-// most MAX_PENDING updates wait for one device; later ones are merged into
-// the last one waiting, in order, so no field is lost and the last value
-// wins. Every report settles, a rejected one counting as failed, and each
+// most MAX_PENDING updates wait for one device, on every path; later ones
+// are merged into the last one waiting, in order, so no field is lost and
+// the last value wins, and are answered at once as merged. Every report settles, a rejected one counting as failed, and each
 // report has its own id, so a late answer to an older report never
 // decides a newer one.
 const assert = require('assert/strict');
@@ -37,9 +37,14 @@ module.exports = async (t, { SRC, fixtures }) => {
         sent.push(updateDeviceState(user.username, device.endpointId, { state: fields }));
         most = Math.max(most, pendingFor(user.username, device.endpointId));
       }
+      // Merged updates are answered before the backlog is read
+      const early = await Promise.race([Promise.all(sent.slice(MAX_PENDING + 1)), tick(1).then(() => null)]);
+      assert.ok(early, 'merged updates answered at once');
+      for (const r of early) assert.equal(r.outcome, 'merged');
       const results = await Promise.all(sent);
       assert.equal(results.length, 60);
-      for (const r of results) assert.ok(['updated', 'unchanged'].includes(r.outcome), r.outcome);
+      for (const r of results.slice(0, MAX_PENDING + 1))
+        assert.ok(['updated', 'unchanged'].includes(r.outcome), r.outcome);
     } finally {
       Devices.findOne = findOne;
     }
@@ -51,6 +56,41 @@ module.exports = async (t, { SRC, fixtures }) => {
     assert.equal(stored.brightness, 59);
     assert.equal(stored.volume, 7, 'a field from a merged update is kept');
     assert.equal(stored.power, 'ON');
+  });
+
+  await t.test('a backlog without state objects: a state update takes the last place, the cap holds', async () => {
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user, { state: { brightness: 0 } });
+    const findOne = Devices.findOne;
+    Devices.findOne = function () {
+      const query = findOne.apply(this, arguments);
+      const exec = query.exec.bind(query);
+      query.then = (ok, fail) => tick(5).then(exec).then(ok, fail);
+      return query;
+    };
+    const send = (payload) => updateDeviceState(user.username, device.endpointId, payload);
+    const sent = [];
+    let most = 0;
+    try {
+      sent.push(send({ state: { brightness: 1 } }));
+      for (let i = 0; i < MAX_PENDING; i++) sent.push(send({}));
+      for (let i = 2; i <= 6; i++) {
+        sent.push(send({ state: { brightness: i } }));
+        most = Math.max(most, pendingFor(user.username, device.endpointId));
+      }
+      const results = await Promise.all(sent);
+      assert.equal(results[MAX_PENDING].outcome, 'invalid', 'the last one without state gave its place');
+      assert.ok(['updated', 'merged'].includes(results[MAX_PENDING + 1].outcome));
+      assert.deepEqual(
+        results.slice(MAX_PENDING + 2).map((r) => r.outcome),
+        ['merged', 'merged', 'merged', 'merged']
+      );
+    } finally {
+      Devices.findOne = findOne;
+    }
+    assert.ok(most <= MAX_PENDING, 'at most ' + MAX_PENDING + ' waiting, saw ' + most);
+    const stored = (await Devices.findOne({ _id: device._id }).lean()).state;
+    assert.equal(stored.brightness, 6);
   });
 
   await t.test('a report that rejects is settled and counted as failed', async () => {

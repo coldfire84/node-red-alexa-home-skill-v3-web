@@ -217,7 +217,7 @@ mqttClient.on('message', function (topic, message, packet) {
     updateDeviceState(username, endpointId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
       .then((result) => {
         // services/state.js: updated, unchanged, invalid (with alerts),
-        // unknownDevice or error (logged there)
+        // unknownDevice, error (logged there) or merged (not counted)
         stateMessages.record(result.outcome, username, endpointId);
         if (result.outcome === 'updated') {
           logger.log(
