@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Rajaa ensin ongelma.
 
-- **Lakkasivatko kaikki laitteet toimimasta?** Aloita tilistä ja Node-RED-yhteydestä: tarkistukset 1–3.
-- **Yksi laite?** Aloita kyseisen laitteen työnkulusta: tarkistukset 4–6.
+- **Lakkasivatko kaikki laitteet toimimasta?** Aloita tarkistuksista 1–3, jotka koskevat tiliä ja Node-RED-yhteyttä.
+- **Yksi laite?** Aloita tarkistuksista 4–6, jotka koskevat kyseisen laitteen työnkulkua.
 - **Eikö se ole koskaan toiminut?** Käy [Aloitus](/help/start)-ohjeet uudelleen läpi vaihe kerrallaan.
 
 ## 1. Onko solmu yhdistetty? {#connected}
@@ -21,8 +21,8 @@ Katso Node-REDissä minkä tahansa **alexa-smart-home-v3**-solmun alle. Siinä p
 
 Lisää **debug**-solmu laitteen **alexa-smart-home-v3**-solmun perään, aseta se näyttämään koko viesti ja tee deploy. Anna äänikomento uudelleen ja seuraa debug-sivupalkkia.
 
-- Viesti saapuu: palvelu ja solmu toimivat. Siirry tarkistukseen 4.
-- Mitään ei saavu: siirry tarkistukseen 3.
+- Jos viesti saapuu, palvelu ja solmu toimivat. Siirry tarkistukseen 4.
+- Jos viestiä ei saavu, siirry tarkistukseen 3.
 
 ## 3. Onko tili linkitetty? {#linked}
 
@@ -34,7 +34,7 @@ Kun **Auto Acknowledge** on pois päältä, työnkulkusi on vastattava 2 sekunni
 
 ## 5. Onko Raportoi tila päällä, mutta tilaa ei lähetetä? {#report-state}
 
-Jos **Raportoi tila** on päällä, mutta työnkulkusi ei koskaan lähetä tilaa, Alexa saattaa näyttää, että laite ei vastaa. Lähetä tila tai kytke Raportoi tila pois päältä: katso [tilan raportointi](/help/state/report-state).
+Jos **Raportoi tila** on päällä, mutta työnkulkusi ei koskaan lähetä tilaa, Alexa saattaa näyttää, että laite ei vastaa. Lähetä tila tai kytke Raportoi tila pois päältä. Katso [tilan raportointi](/help/state/report-state).
 
 ## 6. Onko laite nimetty uudelleen tai sitä muutettu? {#renamed}
 

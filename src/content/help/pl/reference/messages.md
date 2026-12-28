@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Każda wiadomość z węzła **alexa-smart-home-v3** ma `msg.command` (polecenie) i `msg.payload` (jego wartość), takie same dla Alexy i Google, jeśli oboje wysyłają dane polecenie. Ma też `msg.name` (nazwę urządzenia) i `msg.acknowledge`.
 
-Wiadomości od Alexy mają też `msg.extraInfo` (zwykle puste); wiadomości od Google mają `msg.params` (własne parametry Google). Zachowaj `msg._messageId`, `msg._endpointId` i `msg._confId`, jeśli wysyłasz wiadomość do węzła odpowiedzi.
+Wiadomości od Alexy mają też `msg.extraInfo`, które zwykle jest puste. Wiadomości od Google mają `msg.params`, które zawiera własne parametry Google. Zachowaj `msg._messageId`, `msg._endpointId` i `msg._confId`, jeśli wysyłasz wiadomość do węzła odpowiedzi.
 
 | Interfejs | msg.command | msg.payload | Od kogo |
 |---|---|---|---|

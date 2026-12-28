@@ -48,7 +48,7 @@ Plūsmas apakšējā rinda klausās gaismas pašas tēmā. Ikreiz, kad Zigbee2MQ
 
 1. Izvēlieties **Kopēt plūsmu**, pēc tam Node-RED atveriet galveno izvēlni un izvēlieties **Import**. Ielīmējiet un izvēlieties **Import**.
 2. Veiciet dubultklikšķi uz katra mezgla **alexa-smart-home-v3** (un tā stāvokļa mezgla), izvēlieties savu kontu un ierīci, pēc tam izvēlieties **Done**.
-3. Abos MQTT mezglos izvēlieties savu brokeri. Plūsma izmanto tēmu [[topic]], kas veidota no jūsu ierīces nosaukuma. Zigbee2MQTT tā vietā izmanto ierīces draudzīgo nosaukumu (friendly name): ja tie atšķiras, nomainiet nosaukumu pirmajā funkcijā un mezglā **mqtt in**.
+3. Abos MQTT mezglos izvēlieties savu brokeri. Plūsma izmanto tēmu [[topic]], kas veidota no jūsu ierīces nosaukuma. Zigbee2MQTT tā vietā izmanto ierīces draudzīgo nosaukumu (friendly name). Ja abi nosaukumi atšķiras, nomainiet nosaukumu pirmajā funkcijā un mezglā **mqtt in**.
 4. Izvēlieties **Deploy**. Zem ierīces mezgla redzams **connected**.
 
 ## Izmēģiniet {#example}
@@ -66,9 +66,9 @@ Sakiet "Alexa, set [[device]] to 40 percent".
 4. Otrā funkcija nosūta stāvokļa mezglam `{ "power": "ON", "brightness": 40 }`, un Alexa un Google lietotnes parāda, ka gaisma ir ieslēgta ar 40%.
 
 ```check
-Atveriet atkļūdošanas sānjoslu un pēc mezgla **mqtt in** pievienojiet mezglu **debug**: tur parādās katras gaismas izmaiņas. Ja nekas nepienāk, pārbaudiet draudzīgo nosaukumu un to, vai abi MQTT mezgli izmanto to pašu brokeri, ko Zigbee2MQTT.
+Atveriet atkļūdošanas sānjoslu un pēc mezgla **mqtt in** pievienojiet mezglu **debug**. Tur parādās katras gaismas izmaiņas. Ja nekas nepienāk, pārbaudiet draudzīgo nosaukumu un to, vai abi MQTT mezgli izmanto to pašu brokeri, ko Zigbee2MQTT.
 ```
 
 ## Citas Zigbee ierīces {#other}
 
-Tāda pati uzbūve der kontaktdakšām, sensoriem un žalūzijām: nomainiet abas funkcijas. Zigbee2MQTT katras ierīces īpašības uzskaita tās lapā Zigbee2MQTT saskarnē, sadaļā **Exposes**. Nosaukumus, ko pieņem stāvokļa mezgls, skatiet [stāvokļa ziņojumos](/help/reference/state-messages).
+Tāda pati plūsma der kontaktdakšām, sensoriem un žalūzijām, ja nomaināt abas funkcijas. Zigbee2MQTT katras ierīces īpašības uzskaita tās lapā Zigbee2MQTT saskarnē, sadaļā **Exposes**. Nosaukumus, ko pieņem stāvokļa mezgls, skatiet [stāvokļa ziņojumos](/help/reference/state-messages).

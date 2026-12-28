@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Cada mensaje de un nodo **alexa-smart-home-v3** tiene `msg.command` (la orden) y `msg.payload` (su valor), iguales para Alexa y Google siempre que los dos envíen esa orden. También tiene `msg.name` (el nombre del dispositivo) y `msg.acknowledge`.
 
-Los mensajes de Alexa tienen además `msg.extraInfo` (normalmente vacío); los de Google tienen `msg.params` (los parámetros propios de Google). Conserva `msg._messageId`, `msg._endpointId` y `msg._confId` si envías el mensaje a un nodo de respuesta.
+Los mensajes de Alexa tienen además `msg.extraInfo`, que normalmente está vacío. Los de Google tienen `msg.params`, que contiene los parámetros propios de Google. Conserva `msg._messageId`, `msg._endpointId` y `msg._confId` si envías el mensaje a un nodo de respuesta.
 
 | Interfaz | msg.command | msg.payload | Origen |
 |---|---|---|---|

@@ -106,7 +106,7 @@ module.exports = async (t, { app, broker, SRC }) => {
       assert.match(text, /<link rel="stylesheet" href="\/static\/css\/preview.css">/, name);
     }
     assert.match(preview.home.text, /Preview 0\.57\. This preview uses live data and saves your changes\./);
-    assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.57 – echte Daten/);
+    assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.57\. Diese Vorschau verwendet Live-Daten/);
   });
 
   await t.test('preview mode: the models build no indexes and create no collections', async () => {

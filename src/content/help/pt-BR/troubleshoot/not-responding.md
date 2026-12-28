@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Primeiro, descubra o tamanho do problema.
 
-- **Todos os dispositivos pararam?** Comece pela conta e pela conexão do Node-RED: verificações 1 a 3.
-- **Só um dispositivo?** Comece pelo fluxo desse dispositivo: verificações 4 a 6.
+- **Todos os dispositivos pararam?** Comece pelas verificações 1 a 3, sobre a conta e a conexão do Node-RED.
+- **Só um dispositivo?** Comece pelas verificações 4 a 6, sobre o fluxo desse dispositivo.
 - **Nunca funcionou?** Refaça os [Primeiros passos](/help/start) desde o início.
 
 ## 1. O nó está conectado? {#connected}
@@ -21,8 +21,8 @@ No Node-RED, olhe embaixo de qualquer nó **alexa-smart-home-v3**. Ele deve most
 
 Adicione um nó **debug** depois do nó **alexa-smart-home-v3** do dispositivo, configure-o para mostrar a mensagem completa e faça o deploy. Dê o comando de voz de novo e observe a barra lateral de depuração.
 
-- Chega uma mensagem: o serviço e o nó estão funcionando. Vá para a verificação 4.
-- Não chega nada: vá para a verificação 3.
+- Se chegar uma mensagem, o serviço e o nó estão funcionando. Vá para a verificação 4.
+- Se não chegar nenhuma mensagem, vá para a verificação 3.
 
 ## 3. A conta está vinculada? {#linked}
 
@@ -34,7 +34,7 @@ Com **Auto Acknowledge** desligado, o seu fluxo precisa responder em até 2 segu
 
 ## 5. Informar estado está ativado sem nenhum estado enviado? {#report-state}
 
-Se **Informar estado** estiver ativado mas o seu fluxo nunca enviar estado, a Alexa pode mostrar o dispositivo como sem resposta. Envie o estado, ou desative Informar estado: veja [informar estado](/help/state/report-state).
+Se **Informar estado** estiver ativado mas o seu fluxo nunca enviar estado, a Alexa pode mostrar o dispositivo como sem resposta. Envie o estado, ou desative Informar estado. Veja [informar estado](/help/state/report-state).
 
 ## 6. O dispositivo foi renomeado ou alterado? {#renamed}
 

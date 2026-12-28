@@ -21,4 +21,4 @@ related: devices/needs-review, devices/naming, troubleshoot/limits
 
 Puslapyje **Mano įrenginiai** redaguokite įrenginį ir pasirinkite **Išsaugoti** nieko nekeisdami. Taip jis vėl nusiunčiamas į Alexa ir Google.
 
-Jei trūksta kelių įrenginių, Alexa programėlėje atsiekite Alexa įgūdį ir susiekite jį iš naujo: susiejant nusiunčiami visi jūsų įrenginiai.
+Jei trūksta kelių įrenginių, Alexa programėlėje atsiekite Alexa įgūdį ir susiekite jį iš naujo. Susiejant nusiunčiami visi jūsų įrenginiai.

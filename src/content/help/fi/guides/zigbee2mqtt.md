@@ -48,7 +48,7 @@ Työnkulun alarivi kuuntelee valon omaa topicia. Aina kun Zigbee2MQTT raportoi v
 
 1. Valitse **Kopioi työnkulku**, avaa sitten Node-REDissä päävalikko ja valitse **Import**. Liitä työnkulku ja valitse **Import**.
 2. Kaksoisnapsauta kutakin **alexa-smart-home-v3**-solmua (ja sen tilasolmua), valitse tilisi ja laitteesi ja valitse sitten **Done**.
-3. Valitse välittäjäsi kummassakin MQTT-solmussa. Työnkulku käyttää topicia [[topic]], joka on muodostettu laitteesi nimestä. Zigbee2MQTT käyttää sen sijaan laitteen friendly name -nimeä: jos ne eroavat, vaihda nimi ensimmäiseen funktioon ja **mqtt in** -solmuun.
+3. Valitse välittäjäsi kummassakin MQTT-solmussa. Työnkulku käyttää topicia [[topic]], joka on muodostettu laitteesi nimestä. Zigbee2MQTT käyttää sen sijaan laitteen friendly name -nimeä. Jos nämä kaksi nimeä eroavat, vaihda nimi ensimmäiseen funktioon ja **mqtt in** -solmuun.
 4. Valitse **Deploy**. Laitteen solmun alla näkyy **connected**.
 
 ## Kokeile {#example}
@@ -66,9 +66,9 @@ Sano "Alexa, set [[device]] to 40 percent".
 4. Toinen funktio lähettää tilasolmulle `{ "power": "ON", "brightness": 40 }`, ja Alexa- ja Google-sovellukset näyttävät valon päällä 40 %:n kirkkaudella.
 
 ```check
-Avaa debug-sivupalkki ja lisää **debug**-solmu **mqtt in** -solmun perään: jokainen valon muutos näkyy siellä. Jos mitään ei saavu, tarkista friendly name -nimi ja se, että molemmat MQTT-solmut käyttävät samaa välittäjää kuin Zigbee2MQTT.
+Avaa debug-sivupalkki ja lisää **debug**-solmu **mqtt in** -solmun perään. Jokainen valon muutos näkyy siellä. Jos mitään ei saavu, tarkista friendly name -nimi ja se, että molemmat MQTT-solmut käyttävät samaa välittäjää kuin Zigbee2MQTT.
 ```
 
 ## Muut Zigbee-laitteet {#other}
 
-Sama rakenne toimii pistokkeille, antureille ja kaihtimille: muuta vain kahta funktiota. Zigbee2MQTT luettelee kunkin laitteen ominaisuudet laitteen sivulla Zigbee2MQTT:n käyttöliittymässä kohdassa **Exposes**. Katso [tilaviestit](/help/reference/state-messages), niin näet nimet, jotka tilasolmu hyväksyy.
+Sama työnkulku toimii pistokkeille, antureille ja kaihtimille, jos muutat kahta funktiota. Zigbee2MQTT luettelee kunkin laitteen ominaisuudet laitteen sivulla Zigbee2MQTT:n käyttöliittymässä kohdassa **Exposes**. Katso [tilaviestit](/help/reference/state-messages), niin näet nimet, jotka tilasolmu hyväksyy.

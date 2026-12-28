@@ -18,4 +18,4 @@ Izvēlieties **Pierakstīties**, pēc tam paroles atiestatīšanas saiti, un iev
 
 Mainiet tās lapā **Mans konts** un izvēlieties **Saglabāt izmaiņas**. Lietotājvārdu nevar mainīt.
 
-Kad maināt e-pasta adresi, uz jauno adresi nosūtām verifikācijas saiti. Atveriet to 12 stundu laikā. Līdz verifikācijai varat turpināt pierakstīties, un Node-RED turpina darboties. Uz veco adresi arī nosūtām e-pastu, ka adrese ir nomainīta.
+Kad maināt e-pasta adresi, uz jauno adresi nosūtām verifikācijas saiti. Atveriet to 12 stundu laikā. Līdz verifikācijai varat turpināt pierakstīties, un Node-RED turpina darboties. Uz veco adresi arī nosūtām e-pastu, ka adrese ir nomainīta. Kamēr neesat verificējuši jauno adresi, paroles atiestatīšanas e-pasti tiek sūtīti uz veco adresi.

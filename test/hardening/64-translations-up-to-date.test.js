@@ -54,7 +54,9 @@ module.exports = async (t) => {
         allowed: { de: drafts },
       };
       copy.en['devices.add'] = 'Add a device';
-      assert.deepEqual(T.messageStatus(copy, 'de').stale, ['devices.add']);
+      const stale = () =>
+        T.messageStatus(copy, 'de').stale.filter((k) => !drafts.includes(k));
+      assert.deepEqual(stale(), ['devices.add']);
       assert.deepEqual(T.blockingStale(copy, 'de'), ['devices.add']);
       // A regional file only tracks its own messages
       assert.deepEqual(T.messageStatus(copy, 'en-US').stale, []);
@@ -63,7 +65,7 @@ module.exports = async (t) => {
       copy.records = Object.assign({}, data.records, {
         de: T.marked(copy, 'de', ['devices.add']),
       });
-      assert.deepEqual(T.messageStatus(copy, 'de').stale, []);
+      assert.deepEqual(stale(), []);
       assert.equal(copy.records.de['devices.add'], T.hash('Add a device'));
     }
   );

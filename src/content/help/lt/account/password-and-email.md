@@ -18,4 +18,4 @@ Pasirinkite **Prisijungti**, tada slaptažodžio atkūrimo nuorodą, ir įveskit
 
 Pakeiskite juos puslapyje **Mano paskyra** ir pasirinkite **Išsaugoti pakeitimus**. Naudotojo vardo pakeisti negalima.
 
-Pakeitus el. pašto adresą, naujuoju adresu išsiunčiame patvirtinimo nuorodą. Atidarykite ją per 12 valandų. Kol adreso nepatvirtinote, galite toliau prisijungti, o Node-RED veikia. Senuoju adresu taip pat išsiunčiame laišką, kad adresas pakeistas.
+Pakeitus el. pašto adresą, naujuoju adresu išsiunčiame patvirtinimo nuorodą. Atidarykite ją per 12 valandų. Kol adreso nepatvirtinote, galite toliau prisijungti, o Node-RED veikia. Senuoju adresu taip pat išsiunčiame laišką, kad adresas pakeistas. Kol naujojo adreso nepatvirtinote, slaptažodžio atkūrimo laiškai siunčiami senuoju adresu.

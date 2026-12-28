@@ -22,7 +22,7 @@ light-bulb | Seu dispositivo | Liga, e depois o seu fluxo pode informar o novo e
 
 - Node-RED, em um servidor doméstico, um pequeno computador de placa única ou qualquer computador que fique sempre ligado.
 - O app Alexa ou o app Google Home no seu celular.
-- Algo para controlar: tomadas inteligentes, lâmpadas ou qualquer coisa com que o Node-RED consiga se comunicar. Para começar, você não precisa de nenhum hardware: seu primeiro fluxo só mostra o comando no Node-RED.
+- Algo para controlar: tomadas inteligentes, lâmpadas ou qualquer coisa com que o Node-RED consiga se comunicar. Você pode começar sem nenhum hardware. Seu primeiro fluxo só mostra o comando no Node-RED.
 
 ## Os passos {#steps}
 

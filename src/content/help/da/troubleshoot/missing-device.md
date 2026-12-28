@@ -21,4 +21,4 @@ Enheder når frem til Alexa og Google få sekunder efter, at du har gemt dem, n�
 
 Rediger enheden under **Mine enheder**, og vælg **Gem** uden at ændre noget. Så sendes den til Alexa og Google igen.
 
-Hvis flere enheder mangler, så fjern forbindelsen til Alexa-skillen i Alexa-appen, og forbind den igen: forbindelsen sender alle dine enheder.
+Hvis flere enheder mangler, så fjern forbindelsen til Alexa-skillen i Alexa-appen, og forbind den igen. Når du forbinder den, sendes alle dine enheder.

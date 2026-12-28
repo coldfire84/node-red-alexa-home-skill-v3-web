@@ -18,4 +18,4 @@ Scegli **Accedi**, poi il link per reimpostare la password, e inserisci il tuo i
 
 Modificali in **Il mio account** e scegli **Salva modifiche**. Il nome utente non può essere modificato.
 
-Quando cambi indirizzo email, inviamo un link di verifica al nuovo indirizzo. Aprilo entro 12 ore. Fino alla verifica puoi comunque accedere e Node-RED continua a funzionare. Inviamo anche un'email al vecchio indirizzo per segnalare il cambio.
+Quando cambi indirizzo email, inviamo un link di verifica al nuovo indirizzo. Aprilo entro 12 ore. Fino alla verifica puoi comunque accedere e Node-RED continua a funzionare. Inviamo anche un'email al vecchio indirizzo per segnalare il cambio. Finché non verifichi il nuovo indirizzo, le email di reimpostazione della password vanno al vecchio indirizzo.

@@ -48,7 +48,7 @@ La fila de abajo del flujo escucha en el topic propio de la luz. Cada vez que Zi
 
 1. Elige **Copiar flujo** y, en Node-RED, abre el menú principal y elige **Import**. Pega el flujo y elige **Import**.
 2. Haz doble clic en cada nodo **alexa-smart-home-v3** (y en su nodo de estado), elige tu cuenta y tu dispositivo, y elige **Done**.
-3. Elige tu bróker en los dos nodos MQTT. El flujo usa el topic [[topic]], creado a partir del nombre de tu dispositivo. Zigbee2MQTT usa en su lugar el friendly name del dispositivo: si no coinciden, cambia el nombre en la primera función y en el nodo **mqtt in**.
+3. Elige tu bróker en los dos nodos MQTT. El flujo usa el topic [[topic]], creado a partir del nombre de tu dispositivo. Zigbee2MQTT usa en su lugar el friendly name del dispositivo. Si los dos nombres no coinciden, cambia el nombre en la primera función y en el nodo **mqtt in**.
 4. Elige **Deploy**. Debajo del nodo del dispositivo ves **connected**.
 
 ## Pruébalo {#example}
@@ -66,9 +66,9 @@ Di “Alexa, pon [[device]] al 40 por ciento”.
 4. La segunda función envía `{ "power": "ON", "brightness": 40 }` al nodo de estado, y las apps de Alexa y Google muestran la luz encendida al 40%.
 
 ```check
-Abre la barra lateral de depuración y agrega un nodo **debug** después del nodo **mqtt in**: ahí aparece cada cambio de la luz. Si no llega nada, comprueba el friendly name y que los dos nodos MQTT usan el mismo bróker que Zigbee2MQTT.
+Abre la barra lateral de depuración y agrega un nodo **debug** después del nodo **mqtt in**. Ahí aparece cada cambio de la luz. Si no llega nada, comprueba el friendly name y que los dos nodos MQTT usan el mismo bróker que Zigbee2MQTT.
 ```
 
 ## Otros dispositivos Zigbee {#other}
 
-La misma estructura sirve para contactos, sensores y persianas: cambia las dos funciones. Zigbee2MQTT muestra las propiedades de cada dispositivo en su página de la interfaz web de Zigbee2MQTT, en **Exposes**. Consulta [mensajes de estado](/help/reference/state-messages) para ver los nombres que acepta el nodo de estado.
+El mismo flujo sirve para contactos, sensores y persianas si cambias las dos funciones. Zigbee2MQTT muestra las propiedades de cada dispositivo en su página de la interfaz web de Zigbee2MQTT, en **Exposes**. Consulta [mensajes de estado](/help/reference/state-messages) para ver los nombres que acepta el nodo de estado.

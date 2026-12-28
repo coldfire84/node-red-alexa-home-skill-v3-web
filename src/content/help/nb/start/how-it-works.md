@@ -22,7 +22,7 @@ light-bulb | Enheten din | Slås på, og så kan flyten din rapportere den nye s
 
 - Node-RED på en hjemmeserver, en liten enkortsdatamaskin eller en annen datamaskin som alltid står på.
 - Alexa-appen eller Google Home-appen på telefonen.
-- Noe å styre: smartplugger, lys eller hva som helst Node-RED kan snakke med. For å komme i gang trenger du ingen maskinvare i det hele tatt: den første flyten din viser bare kommandoen i Node-RED.
+- Noe å styre: smartplugger, lys eller hva som helst Node-RED kan snakke med. Du kan begynne uten maskinvare. Den første flyten din viser bare kommandoen i Node-RED.
 
 ## Trinnene {#steps}
 

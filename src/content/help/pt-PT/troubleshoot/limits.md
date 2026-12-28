@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Os limites protegem o serviço e mantêm-no rápido e fiável para todos. No dia a dia é muito pouco provável que os atinja; pode acontecer durante testes.
+Os limites protegem o serviço e mantêm-no rápido e fiável para todos. É muito pouco provável que os atinja na utilização diária. Pode atingi-los durante testes.
 
 | O quê | Limite |
 |---|---|

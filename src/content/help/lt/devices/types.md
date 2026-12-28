@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Kiekvienas įrenginys turi **įrenginio tipą** (kas tai yra) ir vieną ar daugiau **sąsajų** (ką jis gali). Tipas lemia piktogramą ir žodžius, kuriuos supranta asistentai; sąsajos lemia, kurios komandos pasiekia jūsų srautą.
+Kiekvienas įrenginys turi **įrenginio tipą** (kas tai yra) ir vieną ar daugiau **sąsajų** (ką jis gali). Tipas lemia piktogramą ir žodžius, kuriuos supranta asistentai. Sąsajos lemia, kurios komandos pasiekia jūsų srautą.
 
 Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google funkcija, ir tik tų tipų įrenginiams, kuriuos Google palaiko. Atskirų įrenginių Alexa ir Google nereikia.
 
@@ -57,7 +57,7 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 ## Ką verta žinoti {#notes}
 
 - **Termostatams** reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
-- **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams – nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
+- **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
 - **Spalvos temperatūrai** reikia diapazono sveikaisiais kelvinais nuo 1000 iki 10000. Alexa įvardyti atspalviai yra nuo 2200 (šilta balta) iki 7000 (šalta balta).
 - **Jutikliai** komandų nepriima. Įjunkite **Pranešti būseną** ir siųskite jų būseną iš savo srauto.
 - Alexa funkcijos skiriasi pagal šalį ir kalbą. Amazon jas pateikia savo [sąsajų sąraše](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).

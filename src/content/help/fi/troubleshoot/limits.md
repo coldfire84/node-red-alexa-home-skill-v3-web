@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Rajat suojaavat palvelua ja pitävät sen nopeana ja luotettavana kaikille. Tavallisessa käytössä et todennäköisesti saavuta niitä; testatessa saatat saavuttaa.
+Rajat suojaavat palvelua ja pitävät sen nopeana ja luotettavana kaikille. On hyvin epätodennäköistä, että saavutat ne päivittäisessä käytössä. Saatat saavuttaa ne testatessasi.
 
 | Mikä | Raja |
 |---|---|

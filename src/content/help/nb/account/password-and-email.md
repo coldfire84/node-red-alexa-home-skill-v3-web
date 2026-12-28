@@ -18,4 +18,4 @@ Velg **Logg på**, deretter lenken for å tilbakestille passordet, og skriv inn 
 
 Endre dem under **Min konto** og velg **Lagre endringer**. Brukernavnet ditt kan ikke endres.
 
-Når du endrer e-postadressen din, sender vi en bekreftelseslenke til den nye adressen. Åpne den innen 12 timer. Du kan fortsatt logge på, og Node-RED virker, til du har bekreftet adressen. Vi sender også en e-post til den gamle adressen om at adressen er endret.
+Når du endrer e-postadressen din, sender vi en bekreftelseslenke til den nye adressen. Åpne den innen 12 timer. Du kan fortsatt logge på, og Node-RED virker, til du har bekreftet adressen. Vi sender også en e-post til den gamle adressen om at adressen er endret. Til du har bekreftet den nye adressen, går e-poster for tilbakestilling av passord til den gamle adressen din.

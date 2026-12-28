@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Grenzen Sie das Problem zuerst ein.
 
-- **Alle Geräte ausgefallen?** Beginnen Sie mit dem Konto und der Verbindung von Node-RED: Prüfungen 1 bis 3.
-- **Ein Gerät?** Beginnen Sie mit dem Flow dieses Geräts: Prüfungen 4 bis 6.
+- **Alle Geräte ausgefallen?** Beginnen Sie mit den Prüfungen 1 bis 3, für das Konto und die Verbindung von Node-RED.
+- **Ein Gerät?** Beginnen Sie mit den Prüfungen 4 bis 6, für den Flow dieses Geräts.
 - **Hat es nie funktioniert?** Gehen Sie [Erste Schritte](/help/start) noch einmal durch.
 
 ## 1. Ist der Node verbunden? {#connected}
@@ -21,8 +21,8 @@ Sehen Sie in Node-RED unter einen beliebigen **alexa-smart-home-v3**-Node. Dort 
 
 Fügen Sie hinter dem **alexa-smart-home-v3**-Node des Geräts einen **debug**-Node hinzu, stellen Sie ihn so ein, dass er die vollständige Nachricht zeigt, und wählen Sie Deploy. Geben Sie den Sprachbefehl erneut und beobachten Sie die Debug-Seitenleiste.
 
-- Eine Nachricht kommt an: Dienst und Node sind in Ordnung. Weiter mit Prüfung 4.
-- Nichts kommt an: weiter mit Prüfung 3.
+- Wenn eine Nachricht ankommt, funktionieren Dienst und Node. Gehen Sie zu Prüfung 4.
+- Wenn keine Nachricht ankommt, gehen Sie zu Prüfung 3.
 
 ## 3. Ist das Konto verknüpft? {#linked}
 
@@ -34,7 +34,7 @@ Bei ausgeschaltetem **Auto Acknowledge** muss Ihr Flow innerhalb von 2 Sekunden 
 
 ## 5. Ist Status melden an, ohne dass ein Status gesendet wird? {#report-state}
 
-Wenn **Status melden** eingeschaltet ist, Ihr Flow aber nie einen Status sendet, zeigt Alexa das Gerät möglicherweise als nicht reagierend an. Senden Sie einen Status, oder schalten Sie Status melden aus: siehe [Status melden](/help/state/report-state).
+Wenn **Status melden** eingeschaltet ist, Ihr Flow aber nie einen Status sendet, zeigt Alexa das Gerät möglicherweise als nicht reagierend an. Senden Sie einen Status, oder schalten Sie Status melden aus. Siehe [Status melden](/help/state/report-state).
 
 ## 6. Wurde das Gerät umbenannt oder geändert? {#renamed}
 

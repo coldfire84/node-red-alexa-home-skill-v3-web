@@ -22,7 +22,7 @@ light-bulb | Din enhed | Tænder, og derefter kan dit flow melde dens nye status
 
 - Node-RED på en hjemmeserver, en lille enkeltkortcomputer eller en anden computer, der altid er tændt.
 - Alexa-appen eller Google Home-appen på din telefon.
-- Noget at styre: smartstik, lamper eller alt andet, som Node-RED kan tale med. Til at begynde med behøver du slet ingen hardware: dit første flow viser kun kommandoen i Node-RED.
+- Noget at styre: smartstik, lamper eller alt andet, som Node-RED kan tale med. Du kan begynde uden hardware. Dit første flow viser kun kommandoen i Node-RED.
 
 ## Trinene {#steps}
 

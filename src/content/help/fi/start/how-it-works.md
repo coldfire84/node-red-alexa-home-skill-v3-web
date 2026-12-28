@@ -22,7 +22,7 @@ light-bulb | Laitteesi | Kytkeytyy päälle, ja työnkulkusi voi sitten raportoi
 
 - Node-RED kotipalvelimessa, pienessä yhden piirilevyn tietokoneessa tai missä tahansa tietokoneessa, joka on aina päällä.
 - Alexa-sovellus tai Google Home -sovellus puhelimessasi.
-- Jotain ohjattavaa: älypistokkeita, valoja tai mitä tahansa, minkä kanssa Node-RED osaa toimia. Aloittamiseen et tarvitse lainkaan laitteita: ensimmäinen työnkulkusi vain näyttää komennon Node-REDissä.
+- Jotain ohjattavaa: älypistokkeita, valoja tai mitä tahansa, minkä kanssa Node-RED osaa toimia. Voit aloittaa ilman laitteita. Ensimmäinen työnkulkusi vain näyttää komennon Node-REDissä.
 
 ## Vaiheet {#steps}
 

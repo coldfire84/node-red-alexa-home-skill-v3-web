@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Każde urządzenie ma **typ urządzenia** (czym jest) i co najmniej jeden **interfejs** (co potrafi). Typ decyduje o ikonie i słowach, które rozumieją asystenci; interfejsy decydują, które polecenia docierają do Twojego przepływu.
+Każde urządzenie ma **typ urządzenia** (czym jest) i co najmniej jeden **interfejs** (co potrafi). Typ decyduje o ikonie i słowach, które rozumieją asystenci. Interfejsy decydują, które polecenia docierają do Twojego przepływu.
 
 Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowiednią funkcję w Google, i tylko dla typów urządzeń obsługiwanych przez Google. Nie potrzebujesz osobnych urządzeń dla Alexy i Google.
 

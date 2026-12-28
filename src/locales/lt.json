@@ -47,14 +47,20 @@
     "link": "Skaityti šį puslapį lietuvių kalba",
     "close": "Uždaryti"
   },
+  "privacyNotice": {
+    "heading": "Mūsų Privatumo politika keičiasi {{date}}",
+    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje išvardyti visi pakeitimai.",
+    "link": "Skaityti Privatumo politiką",
+    "dismiss": "Uždaryti"
+  },
   "footer": {
     "legal": "Teisinė informacija",
     "privacy": "Privatumo politika",
     "terms": "Paslaugų teikimo sąlygos",
     "source": "Šaltinio kodas GitHub",
     "credits": "Nuotraukų autoriai",
-    "runBy": "{{brand}} valdo CB-Net. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Alexa yra Amazon, Google Home – Google, o Node-RED – OpenJS Foundation prekių ženklas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis.",
-    "runByLinking": "{{brand}} valdo CB-Net. Tai nepriklausoma paslauga, kurios nesukūrė ir nepatvirtino Amazon, Google ar Node-RED projektas. Šia paslauga naudojatės savo rizika: jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
+    "runBy": "{{brand}} yra nepriklausoma paslauga, kurią valdo CB-Net. Amazon, Google ir Node-RED projektas jos nekuria ir nepatvirtina. Alexa yra Amazon prekių ženklas, Google Home yra Google prekių ženklas, o Node-RED yra OpenJS Foundation prekių ženklas. Šia paslauga naudojatės savo rizika. Jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis.",
+    "runByLinking": "{{brand}} yra nepriklausoma paslauga, kurią valdo CB-Net. Amazon, Google ir Node-RED projektas jos nekuria ir nepatvirtina. Šia paslauga naudojatės savo rizika. Jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
   },
   "common": {
     "close": "Uždaryti"
@@ -126,7 +132,7 @@
   "register": {
     "heading": "Sukurkite paskyrą",
     "username": "Naudotojo vardas",
-    "usernameTitle": "Nuo 5 iki 15 simbolių: tik mažosios raidės a–z ir skaitmenys 0–9.",
+    "usernameTitle": "Naudokite nuo 5 iki 15 simbolių. Naudokite tik mažąsias raides a–z ir skaitmenis 0–9.",
     "usernameHelp": "Nuo 5 iki 15 simbolių, tik mažosios raidės a–z ir skaitmenys 0–9. Juo prisijungsite čia ir Node-RED.",
     "email": "El. pašto adresas",
     "emailTitle": "El. pašto adresas.",
@@ -535,7 +541,7 @@
     "signedIn": "Šioje svetainėje esate prisijungę kaip <strong translate=\"no\">{{name}}</strong>. Įveskite slaptažodį, kad susietumėte šią paskyrą.",
     "otherAccount": "Naudoti kitą paskyrą",
     "username": "Naudotojo vardas",
-    "signInHelp": "Naudokite {{brand}} naudotojo vardą ir slaptažodį, o ne „Amazon“ ar „Google“ paskyrą. Naudotojo varde skiriamos didžiosios ir mažosios raidės.",
+    "signInHelp": "Prisijunkite naudodami savo {{brand}} naudotojo vardą ir slaptažodį. Jūsų Amazon ar Google paskyra čia neveikia. Naudotojo varde skiriamos didžiosios ir mažosios raidės.",
     "password": "Slaptažodis",
     "submit": "Susieti paskyrą",
     "cancel": "Atšaukti",
@@ -575,7 +581,7 @@
     }
   },
   "api": {
-    "passwordComplexity": "Slaptažodis neatitinka reikalavimų: ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
+    "passwordComplexity": "Slaptažodyje turi būti ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "emailFormat": "Netinkamas el. pašto adreso formatas.",
     "usernameFormat": "Netinkamas naudotojo vardo formatas.",
     "verificationSent": "Patvirtinimo laiškas išsiųstas adresu {{email}}. Patvirtinkite paskyrą, kad galėtumėte naudotis paslauga.",
@@ -635,7 +641,10 @@
       "button": "Patvirtinti paskyrą",
       "changeSubject": "Patvirtinkite naują {{brand}} paskyros el. pašto adresą",
       "changeIntro": "Jūsų {{brand}} paskyros el. pašto adresas pakeistas į šį adresą.",
-      "changeNeed": "Patvirtinkite šį adresą, kad užbaigtumėte pakeitimą."
+      "changeNeed": "Patvirtinkite šį adresą, kad užbaigtumėte pakeitimą.",
+      "changeButton": "Patvirtinti šį adresą",
+      "changeMeanwhile": "Kol nepatvirtinsite šio adreso, galite prisijungti, o Node-RED veikia toliau.",
+      "changeNotYou": "Jei neturite {{brand}} paskyros, į šį laišką galite nekreipti dėmesio."
     },
     "reset": {
       "subject": "Atkurkite {{brand}} slaptažodį",
@@ -650,27 +659,30 @@
     },
     "inactive": {
       "warnSubject": "Jūsų {{brand}} paskyra bus ištrinta {{date}}",
-      "remindSubject": "Priminimas: jūsų {{brand}} paskyra bus ištrinta {{date}}",
+      "remindSubject": "Jūsų {{brand}} paskyra bus ištrinta {{date}}, jei ja nepasinaudosite",
       "deletedSubject": "Jūsų {{brand}} paskyra ištrinta",
       "warnHeading": "Jūsų paskyra bus ištrinta {{date}}",
-      "warning": "Ištriname paskyras, kurios nebuvo naudojamos dvejus metus. Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, bus ištrinta {{date}}.",
-      "reminder": "Primename, kad jūsų {{brand}} paskyra, naudotojo vardas {{username}}, nebuvo naudojama dvejus metus ir bus ištrinta {{date}}.",
+      "warning": "Ištriname paskyras, kurios nebuvo naudojamos 1 metus. Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, bus ištrinta {{date}}.",
+      "reminder": "Primename, kad jūsų {{brand}} paskyra, naudotojo vardas {{username}}, bus ištrinta {{date}}, nes ji nebuvo naudojama.",
       "what": "Ištrynus paskyrą, ištrinami ir jos įrenginiai bei ryšiai su Alexa ir Google Home.",
       "keep": "Jei norite paskyrą išsaugoti, iki {{date}} prisijunkite adresu {{url}} arba naudokite bet kurį savo įrenginį per Alexa, Google Home ar Node-RED. Į šį laišką atsakyti nereikia.",
       "button": "Prisijungti ir išsaugoti paskyrą",
-      "deleteNow": "Jei paskyros jums nebereikia, galite ją ištrinti dabar: prisijunkite, atidarykite {{page}} ir pasirinkite {{button}}.",
+      "deleteNow": "Jei paskyros jums nebereikia, galite ją ištrinti dabar. Prisijunkite, atidarykite {{page}} ir pasirinkite {{button}}.",
       "deletedHeading": "Jūsų paskyra ištrinta",
-      "deleted": "Jūsų {{brand}} paskyra, naudotojo vardas {{username}}, nebuvo naudojama dvejus metus, todėl ją ištrynėme kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home.",
+      "deleted": "Ištrynėme jūsų {{brand}} paskyrą, naudotojo vardas {{username}}, nes ji nebuvo naudojama 1 metus. Taip pat ištrynėme jos įrenginius ir ryšius su Alexa ir Google Home.",
+      "backups": "Kopijos mūsų atsarginėse kopijose ištrinamos per 30 dienų.",
       "again": "Naują paskyrą bet kada galite susikurti adresu {{url}}.",
       "last": "Tai paskutinis laiškas, kurį siunčiame dėl šios paskyros."
     },
     "duplicate": {
       "subject": "Dvi jūsų Node-RED kopijos prijungtos prie {{brand}}",
       "heading": "Dvi jūsų Node-RED kopijos naudoja tą patį ryšį",
-      "problem": "Dvi jūsų Node-RED kopijos naudoja tą patį ryšį ir nuolat pakeičia viena kitą.",
-      "account": "Tai susiję su jūsų {{brand}} paskyra, naudotojo vardas {{username}}. Kol taip yra, Alexa ir Google Home komandos gali pasiekti bet kurią kopiją arba būti prarastos.",
+      "problem": "Dvi jūsų Node-RED kopijos naudoja tą patį ryšį su {{brand}} ir nuolat pakeičia viena kitą.",
+      "account": "Tai susiję su jūsų {{brand}} paskyra, naudotojo vardas {{username}}. Kol to neištaisysite, Alexa ir Google Home komandos gali pasiekti bet kurią kopiją arba būti prarastos.",
+      "cause": "Taip dažnai nutinka, kai Node-RED atsarginė kopija atkuriama antrame kompiuteryje arba kai nukopijuojamas Node-RED aplankas.",
       "fix": "Sustabdykite arba išjunkite kopiją, kurios nebenaudojate.",
-      "after": "Kopija, kurią paliksite, vėl prisijungs pati. Į šį laišką atsakyti nereikia."
+      "after": "Kopija, kurią paliksite, vėl prisijungs pati. Į šį laišką atsakyti nereikia.",
+      "often": "Šį laišką siunčiame ne dažniau kaip kartą per savaitę."
     },
     "changed": {
       "subject": "Jūsų {{brand}} paskyros el. pašto adresas pakeistas",
@@ -678,43 +690,56 @@
       "changed": "Jūsų {{brand}} paskyros (naudotojo vardas {{username}}) el. pašto adresas pakeistas {{date}}.",
       "newAddress": "Naujas adresas yra {{masked}}.",
       "ifYou": "Jei pakeitimą atlikote jūs, šio laiško galite nepaisyti.",
+      "resetNew": "Kol naujas adresas nepatvirtintas, slaptažodį galite atkurti prisijungimo puslapyje. Atkūrimo laiškas ateis šiuo adresu.",
       "notYou": "Jei pakeitimo neatlikote, parašykite mums adresu <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Jei pakeitimo neatlikote, parašykite mums adresu {{contact}}."
     }
   },
   "legal": {
-    "translationNotice": "Šis puslapis yra vertimas, pateikiamas patogumo sumetimais. Privalomą galią turi tik versija anglų kalba; jei šis vertimas ir versija anglų kalba skiriasi, viršenybę turi versija anglų kalba.",
+    "translationNotice": "Šis puslapis yra vertimas, pateikiamas patogumo sumetimais. Privalomą galią turi tik versija anglų kalba. Jei šis vertimas ir versija anglų kalba skiriasi, viršenybę turi versija anglų kalba.",
     "englishVersion": "Skaityti <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">versiją anglų kalba</a>."
   },
   "privacy": {
     "heading": "Privatumo politika",
     "effective": "Įsigaliojimo data: {{date}}",
+    "whatChanged": {
+      "unused": "Ištriname paskyras, kurios nebuvo naudojamos 1 metus. Anksčiau tai buvo 2 metai. Įspėjimo laišką siunčiame prieš 30 dienų, o priminimo laišką prieš 7 dienas.",
+      "addIn": "Saugome jūsų Node-RED priedo versijų grupę ir laiką, kada jūsų Node-RED paskutinį kartą pranešė, kad yra prisijungęs.",
+      "problems": "Galime jums rašyti el. paštu apie problemas su jūsų paskyra ar jos Node-RED, ne dažniau kaip kartą per savaitę dėl kiekvienos rūšies problemos.",
+      "emailChange": "Kai pakeičiate el. pašto adresą, parašome jūsų ankstesniu adresu ir jį saugome, kol patvirtinsite naująjį."
+    },
     "intro": "Šiame pranešime paaiškinama, kokius jūsų asmens duomenis saugo {{brand}} (paslauga adresu {{fqdn}}), kodėl juos saugo, kiek laiko juos laiko ir kokias teises turite.",
     "whoHeading": "Kas mes esame",
-    "who": "CB-Net – tai pavadinimas, kuriuo privatus asmuo Chris Bradford nemokamai teikia šią paslaugą. CB-Net nėra įmonė. Chris Bradford yra jūsų asmens duomenų valdytojas: asmuo, kuris sprendžia, kaip jie naudojami, ir už juos atsako.",
+    "who": "CB-Net yra pavadinimas, kuriuo privatus asmuo Chris Bradford nemokamai teikia šią paslaugą. CB-Net nėra įmonė. Chris Bradford yra jūsų asmens duomenų valdytojas. Tai reiškia, kad jis sprendžia, kaip jie naudojami, ir už juos atsako.",
     "contact": "Klausimus, prašymus ir skundus dėl privatumo siųskite el. paštu <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Ką saugome ir kodėl",
     "colWhat": "Kas",
     "colWhy": "Kodėl",
     "colBasis": "Teisinis pagrindas",
-    "accountWhat": "Jūsų paskyra: naudotojo vardas, el. pašto adresas, šalis, pasirinkta kalba ir slaptažodis (saugomas tik kaip vienkryptė maiša)",
-    "accountWhy": "Kad galėtume sukurti jums paskyrą, jus prijungti, susieti jūsų Node-RED mazgus ir siųsti paskyros laiškus, pavyzdžiui, patvirtinimo ir slaptažodžio atkūrimo nuorodas",
-    "devicesWhat": "Jūsų pridėti įrenginiai: pavadinimai, aprašymai, tipai, galimybės, kambarys, nustatymai ir naujausia būsena, apie kurią praneša jūsų srautai",
+    "accountWhat": "Jūsų naudotojo vardas, el. pašto adresas, šalis, pasirinkta kalba ir slaptažodis. Slaptažodis saugomas tik kaip vienkryptė maiša.",
+    "accountWhy": "Kad galėtume sukurti jums paskyrą, jus prijungti, susieti jūsų Node-RED mazgus ir siųsti jums laiškus, aprašytus skyriuje „Laiškai, kuriuos siunčiame“",
+    "devicesWhat": "Kiekvieno jūsų pridėto įrenginio pavadinimas, aprašymas, tipas, galimybės, kambarys ir nustatymai bei naujausia būsena, apie kurią praneša jūsų srautai",
     "devicesWhy": "Kad galėtume aprašyti jūsų įrenginius Alexa ir Google Home ir perduoti jų komandas jūsų Node-RED srautams",
-    "linksWhat": "Susiejimai su Alexa ir Google Home: prieigos raktai, kuriuos šios paslaugos naudoja jūsų paskyrai, ir jūsų Alexa regionas",
+    "linksWhat": "Prieigos raktai, kuriuos Alexa ir Google Home naudoja jūsų paskyrai, ir jūsų Alexa regionas",
     "linksWhy": "Kad Alexa ir Google Home galėtų valdyti jūsų įrenginius ir gauti jų naujienas",
     "lastUsedWhat": "Data, kada jūsų paskyra paskutinį kartą naudota iš Alexa, Google Home, Node-RED ir šios svetainės, bei pirmoji diena, kai Node-RED atsakė (tik datos, be laiko)",
-    "lastUsedWhy": "Kad rastume nebenaudojamas paskyras ir pagalbos kontroliniame sąraše parodytume, kurie nustatymo žingsniai atlikti",
+    "lastUsedWhy": "Kad rastume nenaudojamas paskyras ir galėtume jas ištrinti, ir kad pagalbos kontroliniame sąraše parodytume, kurie nustatymo žingsniai atlikti",
+    "addInWhat": "Jūsų naudojamo Node-RED priedo versijų grupė (pavyzdžiui, 0.5.x), laikas, kada jūsų Node-RED paskutinį kartą pranešė, kad yra prisijungęs, ir kada paskutinį kartą rašėme jums apie problemą su jūsų Node-RED",
+    "addInWhy": "Kad prieš keisdami paslaugą matytume, kurios priedo versijos naudojamos, rastume jūsų Node-RED ryšio problemas ir ribotume, kaip dažnai jums apie jas rašome",
     "logsWhat": "Serverio ir tarpinio serverio žurnalai: IP adresas, laikas, užklaustas adresas ir naršyklės tipas",
     "logsWhy": "Kad paslauga būtų saugi, sustabdytume piktnaudžiavimą, pavyzdžiui, pakartotinius bandymus prisijungti, ir taisytume gedimus",
     "codesWhat": "Trumpalaikės nuorodos ir kodai el. pašto patvirtinimui, slaptažodžio atkūrimui ir Alexa ar Google Home susiejimui",
     "codesWhy": "Kad patikrintume jūsų el. pašto adresą, leistume atkurti slaptažodį ir susieti Alexa ar Google Home",
-    "basisContract": "Sutartis: paslaugos, kuria užsiregistravote naudotis, teikimas",
-    "basisInterests": "Teisėti interesai: saugus paslaugos teikimas ir pagalba ją nustatant",
-    "basisSecurity": "Teisėti interesai: saugumas ir patikimumas",
+    "basisContract": "Sutartis (kad teiktume paslaugą, kuria užsiregistravote naudotis)",
+    "basisInterests": "Teisėti interesai (kad paslauga veiktų saugiai ir kad padėtume jums ją nustatyti)",
+    "basisSecurity": "Teisėti interesai (kad paslauga būtų saugi ir patikima)",
+    "addInMemory": "Kiekvieną kartą, kai Node-RED paleidžiamas, priedas kartu su prisijungimo pranešimu siunčia atsitiktinį ID. Juo naudojamės, kad pastebėtume dvi vieno diegimo kopijas. Jį trumpai laikome atmintyje ir nesaugome.",
     "stats": "Taip pat saugome kasdienes paslaugos veiklos sumas, pavyzdžiui, kiek komandų buvo išsiųsta. Tai tik skaičiai, nesusieti nei su jumis, nei su jūsų įrenginiais. Šias sumas saugome ir nenaudojamas paskyras šaliname remdamiesi teisėtu interesu gerai teikti paslaugą.",
     "noMarketing": "Nenaudojame analitikos ar reklamos paslaugų ir neparduodame bei neperduodame jūsų duomenų rinkodarai. Nepriimame jokių automatizuotų sprendimų dėl jūsų.",
     "required": "Norėdami turėti paskyrą, turite nurodyti naudotojo vardą, el. pašto adresą ir slaptažodį. Be jų negalime teikti paslaugos.",
+    "emailsHeading": "Laiškai, kuriuos siunčiame",
+    "emails": "Siunčiame tik laiškus apie jūsų paskyrą. Tai patvirtinimo ir slaptažodžio atkūrimo nuorodos, laiškas jūsų ankstesniu adresu, kai pakeičiate el. pašto adresą, įspėjimo laiškai prieš ištrinant nenaudojamą paskyrą ir laiškai apie problemas su jūsų paskyra ar jos Node-RED. Problemos pavyzdys yra dvi vieno Node-RED diegimo kopijos, kurios nuolat pakeičia viena kitą. Dėl kiekvienos rūšies problemos siunčiame ne daugiau kaip vieną laišką per savaitę. Nesiunčiame naujienlaiškių ar rinkodaros laiškų.",
+    "emailChange": "Kai pakeičiate el. pašto adresą, parašome jūsų ankstesniu adresu, jei jis buvo patvirtintas. Tame laiške rodomas naujas adresas, kurio dalis prieš @ paslėpta. Naujuoju adresu siunčiame patvirtinimo nuorodą. Kol jo nepatvirtinsite, saugome jūsų ankstesnį patvirtintą adresą, o slaptažodžio atkūrimo laiškai siunčiami tuo adresu.",
     "cookiesHeading": "Slapukai ir naršyklės saugykla",
     "cookiesIntro": "Naudojame tik tai, ko reikia svetainei veikti. Niekas iš to neseka jūsų kitose svetainėse, todėl sutikimo neprašome.",
     "colName": "Pavadinimas",
@@ -739,8 +764,8 @@
     "emailRole": "Siunčia paskyros laiškus",
     "routingRole": "Gauna laiškus, siunčiamus mūsų adresais, ir juos persiunčia",
     "awsRole": "Vykdo Alexa įgūdžio kodą, kuris perduoda Alexa užklausas paslaugai. Jis nesaugo jokių asmens duomenų, išskyrus trumpalaikius žurnalus.",
-    "alexaRole": "Kai susiejate Alexa: gauna jūsų įrenginių sąrašą ir būseną bei siunčia jūsų komandas",
-    "googleRole": "Kai susiejate Google Home: gauna jūsų įrenginių sąrašą ir būseną bei siunčia jūsų komandas",
+    "alexaRole": "Gauna jūsų įrenginių sąrašą ir būseną bei siunčia jūsų komandas, kai susiejate Alexa",
+    "googleRole": "Gauna jūsų įrenginių sąrašą ir būseną bei siunčia jūsų komandas, kai susiejate Google Home",
     "whereUk": "Jungtinė Karalystė",
     "whereGlobal": "Pasaulinis tinklas, įskaitant Jungtines Valstijas",
     "whereZoho": "Zoho duomenų centras ES",
@@ -753,7 +778,11 @@
     "transfers": "Kai kurie iš šių paslaugų teikėjų tvarko duomenis už Jungtinės Karalystės ribų. Perdavimą į Europos ekonominę erdvę apima Jungtinės Karalystės tinkamumo reglamentai. Perdavimą į Jungtines Valstijas apima Jungtinės Karalystės ES ir JAV duomenų privatumo sistemos plėtinys, jei įmonė yra sertifikuota, o kitu atveju standartinės sutarčių sąlygos.",
     "keepHeading": "Kiek laiko saugome",
     "keepAccount": "Jūsų paskyra, įrenginiai ir susiejimai",
-    "keepAccountFor": "Kol ištrinsite paskyrą. Paskyra, nenaudota 2 metus, ištrinama, prieš 30 dienų išsiuntus įspėjimą el. paštu ir prieš 7 dienas priminimą.",
+    "keepAccountFor": "Kol ištrinsite paskyrą arba kol ji nebus naudojama 1 metus. Žr. „Nenaudojamos paskyros“ toliau.",
+    "keepAddIn": "Node-RED priedo versijų grupė, paskutinio prisijungimo laikas ir paskutinio laiško apie problemą data",
+    "keepAddInFor": "Kol ištrinsite paskyrą",
+    "keepPrevious": "Jūsų ankstesnis el. pašto adresas, kai jį pakeičiate",
+    "keepPreviousFor": "Kol patvirtinsite naująjį adresą arba ištrinsite paskyrą",
     "keepTokens": "Alexa ir Google Home prieigos raktai",
     "keepTokensFor": "Kol pašalinsite susiejimus arba ištrinsite paskyrą. Prieigos raktai taip pat baigia galioti ir yra atnaujinami.",
     "keepLogs": "Serverio ir tarpinio serverio žurnalai",
@@ -765,7 +794,9 @@
     "keepSessions": "Prisijungimo sesijos",
     "keepStats": "Kasdienės naudojimo sumos (anoniminės)",
     "keepStatsFor": "400 dienų",
-    "deleted": "Kai ištrinate paskyrą, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną ir Alexa bei Google Home susiejimus. Kopijos atsarginėse kopijose išnyksta, kai baigiasi tų atsarginių kopijų galiojimas.",
+    "deleted": "Kai ištrinate paskyrą, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną ir Alexa bei Google Home susiejimus. Tuos pačius duomenis ištriname, kai ištriname nenaudojamą paskyrą. Kopijos atsarginėse kopijose ištrinamos, kai baigiasi tų atsarginių kopijų galiojimas.",
+    "unusedHeading": "Nenaudojamos paskyros",
+    "unused": "Paskyra laikoma naudojama, kai prisijungiate prie šios svetainės, kai jūsų Node-RED siunčia pranešimą arba kai Alexa ar Google Home dėl jos kreipiasi į paslaugą. Kai Alexa ar Google Home atnaujina savo susiejimą, tai taip pat laikoma naudojimu. Jei paskyra nebuvo naudojama 1 metus, ištriname ją kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home. Įspėjimo laišką siunčiame likus 30 dienų iki ištrynimo dienos, o priminimo laišką likus 7 dienoms. Bet koks naudojimas iki ištrynimo dienos išsaugo paskyrą. Kiekvienas įspėjimo laiškas siunčiamas ne vėliau kaip prieš 30 dienų, todėl paskyra gali būti ištrinta vėliau nei praėjus 1 metams nuo paskutinio naudojimo. Naudojimą registruojame nuo 2026-12-24, todėl nė viena paskyra nebus ištrinta anksčiau nei 2027-12-24. Šiuos laiškus siunčiame net tada, kai jūsų adresas nepatvirtintas.",
     "rightsHeading": "Jūsų teisės",
     "rightsIntro": "Jūs turite teisę:",
     "rightAccess": "gauti savo asmens duomenų kopiją",
@@ -774,7 +805,7 @@
     "rightRestrict": "reikalauti apriboti jų naudojimą",
     "rightPortable": "gauti savo duomenis perkeliamu formatu",
     "rightComplain": "pateikti skundą mums ir ICO",
-    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais (paskutinio naudojimo datos, žurnalai ir naudojimo sumos). Parašykite mums ir mes nustosime, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
+    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais. Tai apima paskutinio naudojimo datas, Node-RED priedo duomenis, žurnalus ir naudojimo sumas. Parašykite mums ir mes nustosime, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
     "howTo": "Norėdami pasinaudoti bet kuria iš šių teisių, rašykite <a href=\"mailto:{{email}}\">{{email}}</a>. Atsakome per vieną mėnesį. Jei paprašysite savo duomenų kopijos, ją išsiųsime per tą patį mėnesį. Paskyrą galite ištrinti patys skiltyje Mano paskyra arba paprašyti, kad ją ištrintume mes.",
     "complaintsHeading": "Skundai",
     "complaints": "Jei esate nepatenkinti tuo, kaip naudojame jūsų duomenis, pirmiausia praneškite mums <a href=\"mailto:{{email}}\">{{email}}</a>. Skundo gavimą patvirtiname per 30 dienų.",
@@ -782,7 +813,7 @@
     "ageHeading": "Amžius",
     "age": "Paslauga skirta 18 metų ir vyresniems asmenims.",
     "changesHeading": "Šios Privatumo politikos pakeitimai",
-    "changesNotice": "Prieš įsigaliojant pakeitimui, informuosime jus gerai matomu pranešimu mūsų Paslaugoje ir atnaujinsime „įsigaliojimo datą“ šios Privatumo politikos viršuje."
+    "changesNotice": "Prieš įsigaliojant šios Privatumo politikos pakeitimui, svetainėje parodome pranešimą ir atnaujiname įsigaliojimo datą šio puslapio viršuje."
   },
   "terms": {
     "heading": "CB-Net paslaugų teikimo sąlygos",
@@ -966,7 +997,7 @@
       "frontDoor": "Lauko durys"
     },
     "photos": {
-      "hero": "Šviesi svetainė: balta sofa, rutulio formos toršeras ir platus langas į medžius",
+      "hero": "Šviesi svetainė su balta sofa, rutulio formos toršeru ir plačiu langu į medžius",
       "blinds": "Ryto saulė pro žaliuzes brėžia juostas ant baltos patalynės",
       "kitchen": "Šviesus virtuvės stalviršis su žalvariniu čiaupu, prieskoninėmis žolelėmis ir obuolių dubeniu",
       "evening": "Svetainė prieblandoje, prie kampinės sofos dega lempos",
@@ -1043,7 +1074,7 @@
     "signIn": "Prisijungti"
   },
   "preview": {
-    "bar": "Peržiūra {{version}} — tikri duomenys, pakeitimai išsaugomi",
+    "bar": "Peržiūra {{version}}. Ši peržiūra naudoja tikrus duomenis ir išsaugo jūsų pakeitimus.",
     "label": "Peržiūra",
     "noEmail": "Peržiūroje laiškai nesiunčiami."
   }

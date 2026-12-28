@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Gränserna skyddar tjänsten och håller den snabb och pålitlig för alla. I vardagen är det mycket osannolikt att du når dem; det kan hända när du testar.
+Gränserna skyddar tjänsten och håller den snabb och pålitlig för alla. Det är mycket osannolikt att du når dem i vardaglig användning. Det kan hända att du når dem när du testar.
 
 | Vad | Gräns |
 |---|---|

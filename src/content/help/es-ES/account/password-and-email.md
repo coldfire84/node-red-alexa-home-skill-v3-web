@@ -18,4 +18,4 @@ Elige **Iniciar sesión**, después el enlace para restablecer la contraseña, y
 
 Cámbialos en **Mi cuenta** y elige **Guardar cambios**. Tu nombre de usuario no se puede cambiar.
 
-Cuando cambias tu dirección de correo electrónico, enviamos un enlace de verificación a la nueva dirección. Ábrelo en las próximas 12 horas. Hasta que la verifiques, puedes seguir iniciando sesión y Node-RED sigue funcionando. También enviamos un correo a tu dirección anterior para avisar del cambio.
+Cuando cambias tu dirección de correo electrónico, enviamos un enlace de verificación a la nueva dirección. Ábrelo en las próximas 12 horas. Hasta que la verifiques, puedes seguir iniciando sesión y Node-RED sigue funcionando. También enviamos un correo a tu dirección anterior para avisar del cambio. Hasta que verifiques la nueva dirección, los correos para restablecer la contraseña van a tu dirección anterior.

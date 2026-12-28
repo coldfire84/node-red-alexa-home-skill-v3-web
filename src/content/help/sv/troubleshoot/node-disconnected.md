@@ -11,7 +11,7 @@ Node-RED-noderna ansluter till tjänsten med ditt användarnamn och lösenord, �
 1. **Verifierat konto?** Noderna kan inte ansluta förrän din e-postadress är verifierad.
 2. **Användarnamn och lösenord:** dubbelklicka på noden, öppna ditt konto med pennknappen och ange dem igen. Om du har bytt lösenord på den här webbplatsen anger du det nya här.
 3. **Värdnamn:** **MQTT Hostname** och **Web API Hostname** ska vara som de är.
-4. **Nätverk:** Node-RED behöver nå internet på port 8883 (MQTT över TLS) och port 443 (HTTPS). Om port 8883 är blockerad faller version 0.4.68 av noderna tillbaka till port 1883 utan kryptering; för att behålla en krypterad anslutning tillåter du 8883 och blockerar 1883.
+4. **Nätverk:** Node-RED behöver nå internet på port 8883 (MQTT över TLS) och port 443 (HTTPS). Om port 8883 är blockerad faller version 0.4.68 av noderna tillbaka till port 1883 utan kryptering. För att behålla en krypterad anslutning tillåter du 8883 och blockerar 1883.
 5. **Kontrollera ditt lösenord:** öppna [/api/v1/devices](/api/v1/devices) i webbläsaren och logga in med ditt användarnamn och lösenord. Du ska se en sida med text om dina enheter. Om du får ett fel, [återställ ditt lösenord](/lost-password).
 
-Node-RED-loggen visar vad noderna gör, inklusive deras version: se [be om hjälp](/help/troubleshoot/asking-for-help).
+Node-RED-loggen visar vad noderna gör, inklusive deras version. Se [be om hjälp](/help/troubleshoot/asking-for-help).

@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Commencez par cerner le problème.
 
-- **Tous les appareils sont arrêtés ?** Commencez par le compte et la connexion de Node-RED : vérifications 1 à 3.
-- **Un seul appareil ?** Commencez par le flux de cet appareil : vérifications 4 à 6.
+- **Tous les appareils sont arrêtés ?** Commencez par les vérifications 1 à 3, pour le compte et la connexion de Node-RED.
+- **Un seul appareil ?** Commencez par les vérifications 4 à 6, pour le flux de cet appareil.
 - **Cela n'a jamais fonctionné ?** Reprenez [Premiers pas](/help/start) depuis le début.
 
 ## 1. Le nœud est-il connecté ? {#connected}
@@ -21,8 +21,8 @@ Dans Node-RED, regardez sous n'importe quel nœud **alexa-smart-home-v3**. Il do
 
 Ajoutez un nœud **debug** après le nœud **alexa-smart-home-v3** de l'appareil, réglez-le pour afficher le message complet, puis faites un Deploy. Répétez la commande vocale et surveillez la barre latérale de debug.
 
-- Un message arrive : le service et le nœud fonctionnent. Passez à la vérification 4.
-- Rien n'arrive : passez à la vérification 3.
+- Si un message arrive, le service et le nœud fonctionnent. Passez à la vérification 4.
+- Si aucun message n'arrive, passez à la vérification 3.
 
 ## 3. Le compte est-il associé ? {#linked}
 
@@ -34,7 +34,7 @@ Quand **Auto Acknowledge** est désactivé, votre flux doit répondre dans les 2
 
 ## 5. Signaler l'état est-il activé sans qu'aucun état ne soit envoyé ? {#report-state}
 
-Si **Signaler l'état** est activé mais que votre flux n'envoie jamais d'état, Alexa peut afficher l'appareil comme ne répondant pas. Envoyez l'état, ou désactivez Signaler l'état : consultez [Signaler l'état](/help/state/report-state).
+Si **Signaler l'état** est activé mais que votre flux n'envoie jamais d'état, Alexa peut afficher l'appareil comme ne répondant pas. Envoyez l'état, ou désactivez Signaler l'état. Consultez [Signaler l'état](/help/state/report-state).
 
 ## 6. L'appareil a-t-il été renommé ou modifié ? {#renamed}
 

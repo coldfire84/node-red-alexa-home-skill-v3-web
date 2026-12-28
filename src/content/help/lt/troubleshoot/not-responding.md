@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Pirmiausia susiaurinkite problemą.
 
-- **Nustojo veikti visi įrenginiai?** Pradėkite nuo paskyros ir Node-RED ryšio: 1–3 patikros.
-- **Vienas įrenginys?** Pradėkite nuo to įrenginio srauto: 4–6 patikros.
+- **Nustojo veikti visi įrenginiai?** Pradėkite nuo 1–3 patikrų, skirtų paskyrai ir Node-RED ryšiui.
+- **Vienas įrenginys?** Pradėkite nuo 4–6 patikrų, skirtų to įrenginio srautui.
 - **Niekada neveikė?** Dar kartą nuosekliai pereikite [Pirmuosius žingsnius](/help/start).
 
 ## 1. Ar mazgas prijungtas? {#connected}
@@ -21,8 +21,8 @@ Node-RED pažiūrėkite po bet kuriuo mazgu **alexa-smart-home-v3**. Ten turi b�
 
 Po įrenginio mazgo **alexa-smart-home-v3** pridėkite mazgą **debug**, nustatykite jį rodyti visą pranešimą ir atlikite diegimą (Deploy). Dar kartą ištarkite balso komandą ir stebėkite derinimo šoninę juostą.
 
-- Pranešimas atkeliauja: paslauga ir mazgas veikia. Pereikite prie 4 patikros.
-- Niekas neatkeliauja: pereikite prie 3 patikros.
+- Jei pranešimas atkeliauja, paslauga ir mazgas veikia. Pereikite prie 4 patikros.
+- Jei pranešimas neatkeliauja, pereikite prie 3 patikros.
 
 ## 3. Ar paskyra susieta? {#linked}
 
@@ -34,7 +34,7 @@ Kai **Auto Acknowledge** išjungtas, jūsų srautas turi atsakyti per 2 sekundes
 
 ## 5. Ar Pranešti būseną įjungta, bet būsena nesiunčiama? {#report-state}
 
-Jei **Pranešti būseną** įjungta, bet jūsų srautas niekada nesiunčia būsenos, Alexa gali rodyti, kad įrenginys neatsako. Siųskite būseną arba išjunkite Pranešti būseną: žr. [būsenos pranešimai](/help/state/report-state).
+Jei **Pranešti būseną** įjungta, bet jūsų srautas niekada nesiunčia būsenos, Alexa gali rodyti, kad įrenginys neatsako. Siųskite būseną arba išjunkite Pranešti būseną. Žr. [būsenos pranešimai](/help/state/report-state).
 
 ## 6. Ar įrenginys buvo pervadintas ar pakeistas? {#renamed}
 

@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Prima restringi il problema.
 
-- **Si sono fermati tutti i dispositivi?** Parti dall'account e dalla connessione di Node-RED: controlli da 1 a 3.
-- **Un solo dispositivo?** Parti dal flow di quel dispositivo: controlli da 4 a 6.
+- **Si sono fermati tutti i dispositivi?** Parti dai controlli da 1 a 3, per l'account e la connessione di Node-RED.
+- **Un solo dispositivo?** Parti dai controlli da 4 a 6, per il flow di quel dispositivo.
 - **Non ha mai funzionato?** Ripercorri [Per iniziare](/help/start) dall'inizio.
 
 ## 1. Il nodo è connesso? {#connected}
@@ -21,8 +21,8 @@ In Node-RED guarda sotto un qualsiasi nodo **alexa-smart-home-v3**. Dovrebbe ind
 
 Aggiungi un nodo **debug** dopo il nodo **alexa-smart-home-v3** del dispositivo, impostalo per mostrare il messaggio completo ed esegui il Deploy. Ripeti il comando vocale e osserva la barra laterale di debug.
 
-- Arriva un messaggio: il servizio e il nodo funzionano. Passa al controllo 4.
-- Non arriva nulla: passa al controllo 3.
+- Se arriva un messaggio, il servizio e il nodo funzionano. Passa al controllo 4.
+- Se non arriva nessun messaggio, passa al controllo 3.
 
 ## 3. L'account è collegato? {#linked}
 
@@ -34,7 +34,7 @@ Con **Auto Acknowledge** disattivato, il tuo flow deve rispondere entro 2 second
 
 ## 5. Segnala stato è attivo ma non viene inviato alcuno stato? {#report-state}
 
-Se **Segnala stato** è attivo ma il tuo flow non invia mai lo stato, Alexa potrebbe mostrare il dispositivo come non raggiungibile. Invia lo stato, oppure disattiva Segnala stato: consulta [Segnalare lo stato](/help/state/report-state).
+Se **Segnala stato** è attivo ma il tuo flow non invia mai lo stato, Alexa potrebbe mostrare il dispositivo come non raggiungibile. Invia lo stato, oppure disattiva Segnala stato. Consulta [Segnalare lo stato](/help/state/report-state).
 
 ## 6. Il dispositivo è stato rinominato o modificato? {#renamed}
 

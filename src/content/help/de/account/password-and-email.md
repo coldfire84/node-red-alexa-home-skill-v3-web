@@ -18,4 +18,4 @@ Wählen Sie **Anmelden**, dann den Link zum Zurücksetzen des Passworts, und geb
 
 Ändern Sie beides unter **Mein Konto** und wählen Sie **Änderungen speichern**. Ihr Benutzername kann nicht geändert werden.
 
-Wenn Sie Ihre E-Mail-Adresse ändern, senden wir einen Bestätigungslink an die neue Adresse. Öffnen Sie ihn innerhalb von 12 Stunden. Bis Sie die Adresse bestätigt haben, können Sie sich weiter anmelden, und Node-RED funktioniert weiter. Außerdem senden wir eine E-Mail an Ihre alte Adresse, dass die Adresse geändert wurde.
+Wenn Sie Ihre E-Mail-Adresse ändern, senden wir einen Bestätigungslink an die neue Adresse. Öffnen Sie ihn innerhalb von 12 Stunden. Bis Sie die Adresse bestätigt haben, können Sie sich weiter anmelden, und Node-RED funktioniert weiter. Außerdem senden wir eine E-Mail an Ihre alte Adresse, dass die Adresse geändert wurde. Bis Sie die neue Adresse bestätigen, gehen E-Mails zum Zurücksetzen des Passworts an Ihre alte Adresse.

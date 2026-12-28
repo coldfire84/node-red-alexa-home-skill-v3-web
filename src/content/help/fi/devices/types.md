@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Jokaisella laitteella on **laitetyyppi** (mikä se on) ja yksi tai useampi **rajapinta** (mitä se osaa). Tyyppi määrää kuvakkeen ja sanat, jotka avustajat ymmärtävät; rajapinnat määräävät, mitkä komennot päätyvät työnkulkuusi.
+Jokaisella laitteella on **laitetyyppi** (mikä se on) ja yksi tai useampi **rajapinta** (mitä se osaa). Tyyppi määrää kuvakkeen ja sanat, jotka avustajat ymmärtävät. Rajapinnat määräävät, mitkä komennot päätyvät työnkulkuusi.
 
 Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Googlen ominaisuus, ja vain niille laitetyypeille, joita Google tukee. Et tarvitse erillisiä laitteita Alexalle ja Googlelle.
 
@@ -57,7 +57,7 @@ Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Google
 ## Hyvä tietää {#notes}
 
 - **Termostaatit** tarvitsevat tilan Lämmitys tai Jäähdytys (Alexa vaatii jommankumman). Google käyttää aina celsiusasteita asetetusta asteikosta riippumatta, joten käytä Celsiusta termostaatissa, jota ohjaat Googlella.
-- **Asteikko** on kaihtimilla 0 (kiinni) – 100 (auki) ja muilla laitteilla 0–10, jolloin matala on 1, keskitaso 5 ja korkea 10.
-- **Värilämpötila** tarvitsee alueen kokonaisina kelvineinä väliltä 1000–10000. Alexan nimetyt sävyt ovat välillä 2200 (lämmin valkoinen) – 7000 (kylmä valkoinen).
+- **Asteikko** on kaihtimilla 0:sta (kiinni) 100:aan (auki) ja muilla laitteilla 0–10, jolloin matala on 1, keskitaso 5 ja korkea 10.
+- **Värilämpötila** tarvitsee alueen kokonaisina kelvineinä väliltä 1000–10000. Alexan nimetyt sävyt ovat 2200:n (lämmin valkoinen) ja 7000:n (kylmä valkoinen) välillä.
 - **Anturit** eivät ota vastaan komentoja. Ota **Raportoi tila** käyttöön ja lähetä niiden tila työnkulustasi.
 - Alexan ominaisuudet vaihtelevat maan ja kielen mukaan. Amazon luettelee ne [rajapintaluettelossaan](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).

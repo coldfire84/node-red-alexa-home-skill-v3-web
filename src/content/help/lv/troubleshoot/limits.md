@@ -7,11 +7,11 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Ierobežojumi aizsargā pakalpojumu un uztur to ātru un uzticamu visiem. Ikdienā maz ticams, ka tos sasniegsiet; tas var notikt testēšanas laikā.
+Ierobežojumi aizsargā pakalpojumu un uztur to ātru un uzticamu visiem. Ikdienas lietošanā maz ticams, ka tos sasniegsiet. Jūs varat tos sasniegt testēšanas laikā.
 
 | Kas | Ierobežojums |
 |---|---|
-| Ierīces vienā kontā | 300 – tik, cik atļauj Alexa |
+| Ierīces vienā kontā | 300, tas ir maksimums, ko atļauj Alexa |
 | Alexa stāvokļa pieprasījumi (piemēram, ierīce atvērta Alexa lietotnē) | 250 vienai ierīcei stundā |
 | Google pieprasījumi (komandas un stāvoklis) | 1000 vienam kontam stundā |
 | Alexa prasmes sasaiste | 20 vienam kontam stundā |

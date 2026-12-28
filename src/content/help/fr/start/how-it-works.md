@@ -22,7 +22,7 @@ light-bulb | Votre appareil | S'allume, puis votre flux peut signaler son nouvel
 
 - Node-RED, sur un serveur domestique, un petit ordinateur monocarte ou tout ordinateur qui reste allumé.
 - L'application Alexa ou l'application Google Home sur votre téléphone.
-- Quelque chose à piloter : des prises connectées, des lampes ou tout ce avec quoi Node-RED peut communiquer. Pour commencer, vous n'avez besoin d'aucun matériel : votre premier flux affiche simplement la commande dans Node-RED.
+- Quelque chose à piloter : des prises connectées, des lampes ou tout ce avec quoi Node-RED peut communiquer. Vous pouvez commencer sans aucun matériel. Votre premier flux affiche seulement la commande dans Node-RED.
 
 ## Les étapes {#steps}
 

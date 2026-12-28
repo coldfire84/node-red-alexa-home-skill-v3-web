@@ -21,4 +21,4 @@ Os dispositivos chegam à Alexa e ao Google alguns segundos depois de os guardar
 
 Edite o dispositivo em **Os meus dispositivos** e escolha **Guardar** sem alterar nada. Isso envia-o de novo para a Alexa e o Google.
 
-Se faltarem vários dispositivos, desassocie a skill da Alexa na aplicação Alexa e volte a associá-la: a associação envia todos os seus dispositivos.
+Se faltarem vários dispositivos, desassocie a skill da Alexa na aplicação Alexa e volte a associá-la. A associação envia todos os seus dispositivos.

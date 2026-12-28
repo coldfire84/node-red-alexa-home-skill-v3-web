@@ -21,4 +21,4 @@ Enheter kommer fram til Alexa og Google noen sekunder etter at du har lagret dem
 
 Rediger enheten under **Mine enheter** og velg **Lagre** uten å endre noe. Da sendes den til Alexa og Google på nytt.
 
-Hvis flere enheter mangler, kobler du fra Alexa-skillen i Alexa-appen og kobler den til igjen: tilkoblingen sender alle enhetene dine.
+Hvis flere enheter mangler, kobler du fra Alexa-skillen i Alexa-appen og kobler den til igjen. Tilkoblingen sender alle enhetene dine.

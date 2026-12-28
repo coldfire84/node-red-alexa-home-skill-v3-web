@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-En enhet på dette nettstedet er en beskrivelse: navnet, hva slags enhet det er, og hva den kan gjøre. Den ekte enheten blir værende hjemme hos deg og styres av flyten din i Node-RED.
+En enhet på dette nettstedet er en beskrivelse av navnet, hva slags enhet det er, og hva den kan gjøre. Den ekte enheten blir værende hjemme hos deg og styres av flyten din i Node-RED.
 
 1. Åpne **Mine enheter** i menyen øverst på siden, og velg **Legg til enhet**.
 2. **Navn**: det du vil si, for eksempel *Stuelampe*. Bruk bare bokstaver, tall, mellomrom og apostrofer ([navngi enheter](/help/devices/naming)).

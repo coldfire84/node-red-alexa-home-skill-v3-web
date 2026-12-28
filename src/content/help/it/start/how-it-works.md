@@ -22,7 +22,7 @@ light-bulb | Il tuo dispositivo | Si accende, poi il tuo flow può segnalarne il
 
 - Node-RED, su un server di casa, un piccolo computer a scheda singola o qualsiasi computer che resta acceso.
 - L'app Alexa o l'app Google Home sul telefono.
-- Qualcosa da controllare: prese smart, luci o qualsiasi cosa con cui Node-RED possa comunicare. Per iniziare non ti serve nessun hardware: il tuo primo flow mostra solo il comando in Node-RED.
+- Qualcosa da controllare: prese smart, luci o qualsiasi cosa con cui Node-RED possa comunicare. Puoi iniziare senza alcun hardware. Il tuo primo flow mostra solo il comando in Node-RED.
 
 ## I passaggi {#steps}
 

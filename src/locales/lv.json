@@ -47,14 +47,20 @@
     "link": "Lasīt šo lapu latviešu valodā",
     "close": "Aizvērt"
   },
+  "privacyNotice": {
+    "heading": "Mūsu privātuma politika mainās {{date}}",
+    "text": "No šī datuma mēs dzēšam kontus, kas nav izmantoti 1 gadu, un varam jums rakstīt e-pastu par problēmām ar jūsu Node-RED. Politikā ir uzskaitītas visas izmaiņas.",
+    "link": "Lasīt privātuma politiku",
+    "dismiss": "Aizvērt"
+  },
   "footer": {
     "legal": "Juridiskā informācija",
     "privacy": "Privātuma politika",
     "terms": "Pakalpojuma noteikumi",
     "source": "Pirmkods GitHub",
     "credits": "Fotoattēlu autori",
-    "runBy": "{{brand}} uztur CB-Net. Tas ir neatkarīgs pakalpojums, ko nav izveidojis vai apstiprinājis Amazon, Google vai Node-RED projekts. Alexa ir Amazon, Google Home – Google un Node-RED – OpenJS Foundation preču zīme. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ.",
-    "runByLinking": "{{brand}} uztur CB-Net. Tas ir neatkarīgs pakalpojums, ko nav izveidojis vai apstiprinājis Amazon, Google vai Node-RED projekts. Jūs izmantojat šo pakalpojumu uz savu risku: tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
+    "runBy": "{{brand}} ir neatkarīgs pakalpojums, ko uztur CB-Net. Amazon, Google un Node-RED projekts to neveido un neapstiprina. Alexa ir Amazon preču zīme, Google Home ir Google preču zīme, un Node-RED ir OpenJS Foundation preču zīme. Jūs izmantojat šo pakalpojumu uz savu risku. Tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ.",
+    "runByLinking": "{{brand}} ir neatkarīgs pakalpojums, ko uztur CB-Net. Amazon, Google un Node-RED projekts to neveido un neapstiprina. Jūs izmantojat šo pakalpojumu uz savu risku. Tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
   },
   "common": {
     "close": "Aizvērt"
@@ -126,7 +132,7 @@
   "register": {
     "heading": "Izveidojiet kontu",
     "username": "Lietotājvārds",
-    "usernameTitle": "No 5 līdz 15 rakstzīmēm: tikai mazie burti a–z un cipari 0–9.",
+    "usernameTitle": "Izmantojiet no 5 līdz 15 rakstzīmēm. Izmantojiet tikai mazos burtus a–z un ciparus 0–9.",
     "usernameHelp": "No 5 līdz 15 rakstzīmēm, tikai mazie burti a–z un cipari 0–9. Ar to pierakstīsieties šeit un Node-RED.",
     "email": "E-pasta adrese",
     "emailTitle": "E-pasta adrese.",
@@ -530,7 +536,7 @@
     "signedIn": "Šajā vietnē esat pierakstījies kā <strong translate=\"no\">{{name}}</strong>. Ievadiet paroli, lai saistītu šo kontu.",
     "otherAccount": "Izmantot citu kontu",
     "username": "Lietotājvārds",
-    "signInHelp": "Izmantojiet {{brand}} lietotājvārdu un paroli, nevis Amazon vai Google kontu. Lietotājvārdā tiek nošķirti lielie un mazie burti.",
+    "signInHelp": "Piesakieties ar savu {{brand}} lietotājvārdu un paroli. Jūsu Amazon vai Google konts šeit nedarbojas. Lietotājvārdā tiek nošķirti lielie un mazie burti.",
     "password": "Parole",
     "submit": "Saistīt kontu",
     "cancel": "Atcelt",
@@ -570,7 +576,7 @@
     }
   },
   "api": {
-    "passwordComplexity": "Parole neatbilst noteikumiem: vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
+    "passwordComplexity": "Parolē jābūt vismaz 12 rakstzīmēm, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "emailFormat": "E-pasta adreses formāts nav pareizs.",
     "usernameFormat": "Lietotājvārda formāts nav pareizs.",
     "verificationSent": "Verifikācijas e-pasts ir nosūtīts uz {{email}}. Verificējiet kontu, lai izmantotu pakalpojumu.",
@@ -630,7 +636,10 @@
       "button": "Verificēt kontu",
       "changeSubject": "Verificējiet sava {{brand}} konta jauno e-pasta adresi",
       "changeIntro": "Jūsu {{brand}} konta e-pasta adrese tika nomainīta uz šo adresi.",
-      "changeNeed": "Verificējiet šo adresi, lai pabeigtu maiņu."
+      "changeNeed": "Verificējiet šo adresi, lai pabeigtu maiņu.",
+      "changeButton": "Verificēt šo adresi",
+      "changeMeanwhile": "Kamēr neesat verificējuši šo adresi, varat pieteikties, un Node-RED turpina darboties.",
+      "changeNotYou": "Ja jums nav {{brand}} konta, varat šo e-pastu neņemt vērā."
     },
     "reset": {
       "subject": "Atiestatiet savu {{brand}} paroli",
@@ -645,27 +654,30 @@
     },
     "inactive": {
       "warnSubject": "Jūsu {{brand}} konts tiks dzēsts {{date}}",
-      "remindSubject": "Atgādinājums: jūsu {{brand}} konts tiks dzēsts {{date}}",
+      "remindSubject": "Jūsu {{brand}} konts tiks dzēsts {{date}}, ja vien jūs to neizmantosiet",
       "deletedSubject": "Jūsu {{brand}} konts ir dzēsts",
       "warnHeading": "Jūsu konts tiks dzēsts {{date}}",
-      "warning": "Mēs dzēšam kontus, kas nav izmantoti divus gadus. Jūsu {{brand}} konts ar lietotājvārdu {{username}} tiks dzēsts {{date}}.",
-      "reminder": "Atgādinām, ka jūsu {{brand}} konts ar lietotājvārdu {{username}} nav izmantots divus gadus un tiks dzēsts {{date}}.",
+      "warning": "Mēs dzēšam kontus, kas nav izmantoti 1 gadu. Jūsu {{brand}} konts ar lietotājvārdu {{username}} tiks dzēsts {{date}}.",
+      "reminder": "Atgādinām, ka jūsu {{brand}} konts ar lietotājvārdu {{username}} tiks dzēsts {{date}}, jo tas nav izmantots.",
       "what": "Dzēšot kontu, tiek dzēstas arī tā ierīces un tā savienojumi ar Alexa un Google Home.",
       "keep": "Lai saglabātu kontu, pirms {{date}} piesakieties vietnē {{url}} vai izmantojiet kādu no savām ierīcēm ar Alexa, Google Home vai Node-RED. Uz šo e-pastu nav jāatbild.",
       "button": "Pieteikties un saglabāt kontu",
-      "deleteNow": "Ja konts jums vairs nav vajadzīgs, varat to dzēst tagad: piesakieties, atveriet {{page}} un izvēlieties {{button}}.",
+      "deleteNow": "Ja konts jums vairs nav vajadzīgs, varat to dzēst tagad. Piesakieties, atveriet {{page}} un izvēlieties {{button}}.",
       "deletedHeading": "Jūsu konts ir dzēsts",
-      "deleted": "Jūsu {{brand}} konts ar lietotājvārdu {{username}} nebija izmantots divus gadus, tāpēc mēs to dzēsām kopā ar tā ierīcēm un savienojumiem ar Alexa un Google Home.",
+      "deleted": "Mēs dzēsām jūsu {{brand}} kontu ar lietotājvārdu {{username}}, jo tas nebija izmantots 1 gadu. Mēs dzēsām arī tā ierīces un tā savienojumus ar Alexa un Google Home.",
+      "backups": "Kopijas mūsu rezerves kopijās tiek dzēstas 30 dienu laikā.",
       "again": "Jaunu kontu jebkurā laikā varat izveidot vietnē {{url}}.",
       "last": "Šis ir pēdējais e-pasts, ko sūtīsim par šo kontu."
     },
     "duplicate": {
       "subject": "Divas jūsu Node-RED kopijas ir savienotas ar {{brand}}",
       "heading": "Divas jūsu Node-RED kopijas izmanto vienu savienojumu",
-      "problem": "Divas jūsu Node-RED kopijas izmanto vienu un to pašu savienojumu un nepārtraukti aizstāj viena otru.",
-      "account": "Tas attiecas uz jūsu {{brand}} kontu, lietotājvārds {{username}}. Kamēr tas turpinās, Alexa un Google Home komandas var nonākt jebkurā no kopijām vai tikt pazaudētas.",
+      "problem": "Divas jūsu Node-RED kopijas izmanto vienu un to pašu savienojumu ar {{brand}} un nepārtraukti aizstāj viena otru.",
+      "account": "Tas attiecas uz jūsu {{brand}} kontu, lietotājvārds {{username}}. Kamēr to neizlabosiet, Alexa un Google Home komandas var nonākt jebkurā no kopijām vai tikt pazaudētas.",
+      "cause": "Tas bieži notiek, ja Node-RED rezerves kopija tiek atjaunota otrā datorā vai ja tiek nokopēta Node-RED mape.",
       "fix": "Apturiet vai atspējojiet kopiju, kuru vairs neizmantojat.",
-      "after": "Kopija, kuru paturēsiet, atkal pieslēgsies pati. Uz šo e-pastu nav jāatbild."
+      "after": "Kopija, kuru paturēsiet, atkal pieslēgsies pati. Uz šo e-pastu nav jāatbild.",
+      "often": "Šo e-pastu mēs sūtām ne biežāk kā reizi nedēļā."
     },
     "changed": {
       "subject": "Jūsu {{brand}} konta e-pasta adrese ir nomainīta",
@@ -673,43 +685,56 @@
       "changed": "Jūsu {{brand}} konta (lietotājvārds {{username}}) e-pasta adrese tika nomainīta {{date}}.",
       "newAddress": "Jaunā adrese ir {{masked}}.",
       "ifYou": "Ja maiņu veicāt jūs, varat šo e-pastu neņemt vērā.",
+      "resetNew": "Kamēr jaunā adrese nav verificēta, paroli varat atiestatīt pieteikšanās lapā. Atiestatīšanas e-pasts pienāks uz šo adresi.",
       "notYou": "Ja maiņu neveicāt jūs, rakstiet mums uz <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Ja maiņu neveicāt jūs, rakstiet mums uz {{contact}}."
     }
   },
   "legal": {
-    "translationNotice": "Šī lapa ir tulkojums, kas sniegts ērtības labad. Saistoša ir tikai angļu valodas versija; ja šis tulkojums un angļu valodas versija atšķiras, noteicošā ir angļu valodas versija.",
+    "translationNotice": "Šī lapa ir tulkojums, kas sniegts ērtības labad. Saistoša ir tikai angļu valodas versija. Ja šis tulkojums un angļu valodas versija atšķiras, noteicošā ir angļu valodas versija.",
     "englishVersion": "Izlasiet <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">angļu valodas versiju</a>."
   },
   "privacy": {
     "heading": "Privātuma politika",
     "effective": "Spēkā stāšanās datums: {{date}}",
+    "whatChanged": {
+      "unused": "Mēs dzēšam kontus, kas nav izmantoti 1 gadu. Iepriekš tie bija 2 gadi. Mēs sūtām brīdinājuma e-pastu 30 dienas iepriekš un atgādinājuma e-pastu 7 dienas iepriekš.",
+      "addIn": "Mēs glabājam jūsu Node-RED papildinājuma versiju grupu un laiku, kad jūsu Node-RED pēdējo reizi ziņoja, ka ir savienots.",
+      "problems": "Mēs varam jums rakstīt e-pastu par problēmām ar jūsu kontu vai tā Node-RED, ne biežāk kā reizi nedēļā par katru problēmas veidu.",
+      "emailChange": "Kad maināt e-pasta adresi, mēs rakstām uz jūsu iepriekšējo adresi un glabājam to, līdz jūs verificējat jauno."
+    },
     "intro": "Šajā paziņojumā ir paskaidrots, kādus jūsu personas datus glabā {{brand}} (pakalpojums adresē {{fqdn}}), kāpēc tos glabā, cik ilgi tos patur un kādas ir jūsu tiesības.",
     "whoHeading": "Kas mēs esam",
-    "who": "CB-Net ir nosaukums, ar kādu privātpersona Chris Bradford bez maksas uztur šo pakalpojumu. CB-Net nav uzņēmums. Chris Bradford ir jūsu personas datu pārzinis: persona, kas nosaka, kā tie tiek izmantoti, un par tiem atbild.",
+    "who": "CB-Net ir nosaukums, ar kādu privātpersona Chris Bradford bez maksas uztur šo pakalpojumu. CB-Net nav uzņēmums. Chris Bradford ir jūsu personas datu pārzinis. Tas nozīmē, ka viņš nosaka, kā tie tiek izmantoti, un par tiem atbild.",
     "contact": "Ar jautājumiem, pieprasījumiem un sūdzībām par privātumu rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Ko mēs glabājam un kāpēc",
     "colWhat": "Kas",
     "colWhy": "Kāpēc",
     "colBasis": "Tiesiskais pamats",
-    "accountWhat": "Jūsu konts: lietotājvārds, e-pasta adrese, valsts, izvēlētā valoda un parole (tiek glabāta tikai kā vienvirziena jaucējvērtība)",
-    "accountWhy": "Lai izveidotu jums kontu, ļautu jums pieteikties, savienotu jūsu Node-RED mezglus un sūtītu konta e-pastus, piemēram, verifikācijas un paroles atiestatīšanas saites",
-    "devicesWhat": "Jūsu pievienotās ierīces: nosaukumi, apraksti, veidi, iespējas, telpa, iestatījumi un jaunākais stāvoklis, ko ziņo jūsu plūsmas",
+    "accountWhat": "Jūsu lietotājvārds, e-pasta adrese, valsts, izvēlētā valoda un parole. Parole tiek glabāta tikai kā vienvirziena jaucējvērtība.",
+    "accountWhy": "Lai izveidotu jums kontu, ļautu jums pieteikties, savienotu jūsu Node-RED mezglus un sūtītu jums e-pastus, kas aprakstīti sadaļā \"E-pasti, ko mēs sūtām\"",
+    "devicesWhat": "Katras jūsu pievienotās ierīces nosaukums, apraksts, veids, iespējas, telpa un iestatījumi, kā arī jaunākais stāvoklis, ko ziņo jūsu plūsmas",
     "devicesWhy": "Lai aprakstītu jūsu ierīces Alexa un Google Home un nodotu to komandas jūsu Node-RED plūsmām",
-    "linksWhat": "Saites ar Alexa un Google Home: piekļuves pilnvaras, ko šie pakalpojumi izmanto jūsu kontam, un jūsu Alexa reģions",
+    "linksWhat": "Piekļuves pilnvaras, ko Alexa un Google Home izmanto jūsu kontam, un jūsu Alexa reģions",
     "linksWhy": "Lai Alexa un Google Home varētu vadīt jūsu ierīces un saņemt to jaunumus",
     "lastUsedWhat": "Datums, kad jūsu konts pēdējo reizi izmantots no Alexa, Google Home, Node-RED un šīs vietnes, un pirmā diena, kad Node-RED atbildēja (tikai datumi, bez laika)",
-    "lastUsedWhy": "Lai atrastu kontus, kas vairs netiek izmantoti, un palīdzības kontrolsarakstā parādītu, kuri iestatīšanas soļi ir paveikti",
+    "lastUsedWhy": "Lai atrastu neizmantotus kontus un varētu tos dzēst, un lai palīdzības kontrolsarakstā parādītu, kuri iestatīšanas soļi ir paveikti",
+    "addInWhat": "Jūsu izmantotā Node-RED papildinājuma versiju grupa (piemēram, 0.5.x), laiks, kad jūsu Node-RED pēdējo reizi ziņoja, ka ir savienots, un laiks, kad mēs pēdējo reizi rakstījām jums par problēmu ar jūsu Node-RED",
+    "addInWhy": "Lai pirms pakalpojuma maiņas redzētu, kuras papildinājuma versijas tiek izmantotas, lai atrastu problēmas ar jūsu Node-RED savienojumu un lai ierobežotu, cik bieži mēs jums par tām rakstām",
     "logsWhat": "Servera un starpniekservera žurnāli: IP adrese, laiks, pieprasītā adrese un pārlūkprogrammas veids",
     "logsWhy": "Lai pakalpojums būtu drošs, apturētu ļaunprātīgu izmantošanu, piemēram, atkārtotus pieteikšanās mēģinājumus, un novērstu kļūmes",
     "codesWhat": "Īslaicīgas saites un kodi e-pasta verifikācijai, paroles atiestatīšanai un Alexa vai Google Home saistīšanai",
     "codesWhy": "Lai pārbaudītu jūsu e-pasta adresi, ļautu jums atiestatīt paroli un saistītu Alexa vai Google Home",
-    "basisContract": "Līgums: pakalpojuma sniegšana, kuram jūs reģistrējāties",
-    "basisInterests": "Leģitīmās intereses: droša pakalpojuma darbība un palīdzība to iestatīt",
-    "basisSecurity": "Leģitīmās intereses: drošība un uzticamība",
+    "basisContract": "Līgums (lai sniegtu pakalpojumu, kuram jūs reģistrējāties)",
+    "basisInterests": "Leģitīmās intereses (lai pakalpojums darbotos droši un lai palīdzētu jums to iestatīt)",
+    "basisSecurity": "Leģitīmās intereses (lai pakalpojums būtu drošs un uzticams)",
+    "addInMemory": "Katru reizi, kad Node-RED tiek palaists, papildinājums kopā ar savienojuma ziņojumu nosūta nejaušu ID. Mēs to izmantojam, lai pamanītu divas vienas instalācijas kopijas. Mēs to īsu laiku turam atmiņā un neglabājam.",
     "stats": "Mēs glabājam arī dienas kopsummas par to, ko pakalpojums dara, piemēram, cik komandu tika nosūtīts. Tie ir tikai skaitļi, un tie nav saistīti ar jums vai jūsu ierīcēm. Šo kopsummu glabāšana un neizmantoto kontu dzēšana balstās uz mūsu leģitīmajām interesēm labi uzturēt pakalpojumu.",
     "noMarketing": "Mēs neizmantojam analītikas vai reklāmas pakalpojumus un nepārdodam un nenododam jūsu datus mārketingam. Mēs nepieņemam par jums nekādus automatizētus lēmumus.",
     "required": "Lai jums būtu konts, jānorāda lietotājvārds, e-pasta adrese un parole. Bez tiem mēs nevaram sniegt pakalpojumu.",
+    "emailsHeading": "E-pasti, ko mēs sūtām",
+    "emails": "Mēs sūtām e-pastus tikai par jūsu kontu. Tās ir verifikācijas un paroles atiestatīšanas saites, e-pasts uz jūsu iepriekšējo adresi, kad maināt e-pasta adresi, brīdinājuma e-pasti pirms neizmantota konta dzēšanas un e-pasti par problēmām ar jūsu kontu vai tā Node-RED. Problēmas piemērs ir divas vienas Node-RED instalācijas kopijas, kas nepārtraukti aizstāj viena otru. Par katru problēmas veidu mēs sūtām ne vairāk kā vienu e-pastu nedēļā. Mēs nesūtām jaunumu vēstules vai mārketinga e-pastus.",
+    "emailChange": "Kad maināt e-pasta adresi, mēs rakstām uz jūsu iepriekšējo adresi, ja tā bija verificēta. Šajā e-pastā ir redzama jaunā adrese, kurā daļa pirms @ ir paslēpta. Uz jauno adresi mēs nosūtām verifikācijas saiti. Kamēr jūs to neesat verificējuši, mēs glabājam jūsu iepriekšējo verificēto adresi, un paroles atiestatīšanas e-pasti tiek sūtīti uz to.",
     "cookiesHeading": "Sīkdatnes un pārlūkprogrammas krātuve",
     "cookiesIntro": "Mēs izmantojam tikai to, kas vietnei vajadzīgs darbībai. Nekas no tā neizseko jūs citās vietnēs, tāpēc mēs nelūdzam piekrišanu.",
     "colName": "Nosaukums",
@@ -734,8 +759,8 @@
     "emailRole": "Sūta konta e-pastus",
     "routingRole": "Saņem uz mūsu adresēm sūtītās vēstules un pārsūta tās",
     "awsRole": "Darbina Alexa prasmes kodu, kas nodod Alexa pieprasījumus pakalpojumam. Tas neglabā nekādus personas datus, izņemot īslaicīgus žurnālus.",
-    "alexaRole": "Kad saistāt Alexa: saņem jūsu ierīču sarakstu un stāvokli un sūta jūsu komandas",
-    "googleRole": "Kad saistāt Google Home: saņem jūsu ierīču sarakstu un stāvokli un sūta jūsu komandas",
+    "alexaRole": "Saņem jūsu ierīču sarakstu un stāvokli un sūta jūsu komandas, kad saistāt Alexa",
+    "googleRole": "Saņem jūsu ierīču sarakstu un stāvokli un sūta jūsu komandas, kad saistāt Google Home",
     "whereUk": "Apvienotā Karaliste",
     "whereGlobal": "Pasaules mēroga tīkls, tostarp Amerikas Savienotās Valstis",
     "whereZoho": "Zoho datu centrs ES",
@@ -748,7 +773,11 @@
     "transfers": "Daži no šiem pakalpojumu sniedzējiem apstrādā datus ārpus Apvienotās Karalistes. Nosūtīšanu uz Eiropas Ekonomikas zonu aptver Apvienotās Karalistes pietiekamības noteikumi. Nosūtīšanu uz Amerikas Savienotajām Valstīm aptver Apvienotās Karalistes paplašinājums ES un ASV datu privātuma regulējumam, ja uzņēmums ir sertificēts, un citos gadījumos līguma standartklauzulas.",
     "keepHeading": "Cik ilgi mēs glabājam",
     "keepAccount": "Jūsu konts, ierīces un saites",
-    "keepAccountFor": "Līdz jūs izdzēšat kontu. Konts, kas nav izmantots 2 gadus, tiek izdzēsts pēc brīdinājuma e-pasta 30 dienas iepriekš un atgādinājuma 7 dienas iepriekš.",
+    "keepAccountFor": "Līdz jūs izdzēšat kontu vai līdz tas nav izmantots 1 gadu. Skatiet \"Neizmantotie konti\" tālāk.",
+    "keepAddIn": "Node-RED papildinājuma versiju grupa, pēdējā savienojuma laiks un pēdējā e-pasta par problēmu datums",
+    "keepAddInFor": "Līdz jūs izdzēšat kontu",
+    "keepPrevious": "Jūsu iepriekšējā e-pasta adrese pēc tās maiņas",
+    "keepPreviousFor": "Līdz jūs verificējat jauno adresi vai izdzēšat kontu",
     "keepTokens": "Alexa un Google Home pilnvaras",
     "keepTokensFor": "Līdz jūs noņemat saites vai izdzēšat kontu. Pilnvaru derīgums arī beidzas, un tās tiek atjaunotas.",
     "keepLogs": "Servera un starpniekservera žurnāli",
@@ -760,7 +789,9 @@
     "keepSessions": "Pieteikšanās sesijas",
     "keepStats": "Dienas lietojuma kopsummas (anonīmas)",
     "keepStatsFor": "400 dienas",
-    "deleted": "Kad izdzēšat kontu, mēs nekavējoties izdzēšam jūsu kontu, ierīces, ierīču stāvokli un Alexa un Google Home saites. Kopijas rezerves kopijās izzūd, kad šo rezerves kopiju derīgums beidzas.",
+    "deleted": "Kad izdzēšat kontu, mēs nekavējoties izdzēšam jūsu kontu, ierīces, ierīču stāvokli un Alexa un Google Home saites. Tos pašus datus mēs dzēšam, kad dzēšam neizmantotu kontu. Kopijas rezerves kopijās tiek dzēstas, kad šo rezerves kopiju derīgums beidzas.",
+    "unusedHeading": "Neizmantotie konti",
+    "unused": "Konts tiek uzskatīts par izmantotu, kad jūs piesakāties šajā vietnē, kad jūsu Node-RED nosūta ziņojumu vai kad Alexa vai Google Home tā dēļ sazinās ar pakalpojumu. Ja Alexa vai Google Home atjauno savu saiti, arī tas tiek uzskatīts par izmantošanu. Ja konts nav izmantots 1 gadu, mēs to dzēšam kopā ar tā ierīcēm un tā savienojumiem ar Alexa un Google Home. Mēs sūtām brīdinājuma e-pastu 30 dienas pirms dzēšanas dienas un atgādinājuma e-pastu 7 dienas pirms tās. Jebkura izmantošana pirms dzēšanas dienas saglabā kontu. Katrs brīdinājuma e-pasts brīdina vismaz 30 dienas iepriekš, tāpēc konts var tikt dzēsts vēlāk nekā 1 gadu pēc pēdējās izmantošanas. Mēs reģistrējam izmantošanu no 2026. g. 24. dec., tāpēc neviens konts netiks dzēsts pirms 2027. g. 24. dec. Mēs sūtām šos e-pastus arī tad, ja jūsu adrese nav verificēta.",
     "rightsHeading": "Jūsu tiesības",
     "rightsIntro": "Jums ir tiesības:",
     "rightAccess": "saņemt savu personas datu kopiju",
@@ -769,7 +800,7 @@
     "rightRestrict": "panākt to izmantošanas ierobežošanu",
     "rightPortable": "saņemt savus datus pārnesamā formātā",
     "rightComplain": "iesniegt sūdzību mums un ICO",
-    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm (pēdējās izmantošanas datumi, žurnāli un lietojuma kopsummas). Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ļaunprātīgas izmantošanas izmeklēšana.",
+    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm. Tas attiecas uz pēdējās izmantošanas datumiem, Node-RED papildinājuma datiem, žurnāliem un lietojuma kopsummām. Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ļaunprātīgas izmantošanas izmeklēšana.",
     "howTo": "Lai izmantotu jebkuras no šīm tiesībām, rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a>. Mēs atbildam viena mēneša laikā. Ja lūdzat savu datu kopiju, mēs to nosūtām šī paša mēneša laikā. Kontu varat izdzēst paši sadaļā Mans konts vai lūgt, lai to izdzēšam mēs.",
     "complaintsHeading": "Sūdzības",
     "complaints": "Ja neesat apmierināti ar to, kā mēs izmantojam jūsu datus, lūdzu, vispirms pastāstiet mums, rakstot uz <a href=\"mailto:{{email}}\">{{email}}</a>. Mēs apstiprinām sūdzības saņemšanu 30 dienu laikā.",
@@ -777,7 +808,7 @@
     "ageHeading": "Vecums",
     "age": "Pakalpojums ir paredzēts personām no 18 gadu vecuma.",
     "changesHeading": "Izmaiņas šajā privātuma politikā",
-    "changesNotice": "Mēs jūs informēsim ar labi pamanāmu paziņojumu mūsu Pakalpojumā pirms izmaiņu stāšanās spēkā un atjaunināsim \"spēkā stāšanās datumu\" šīs privātuma politikas augšdaļā."
+    "changesNotice": "Pirms izmaiņas šajā privātuma politikā stājas spēkā, mēs vietnē parādām paziņojumu un atjauninām spēkā stāšanās datumu šīs lapas augšdaļā."
   },
   "terms": {
     "heading": "CB-Net pakalpojuma noteikumi",
@@ -956,7 +987,7 @@
       "frontDoor": "Ārdurvis"
     },
     "photos": {
-      "hero": "Gaiša dzīvojamā istaba: balts dīvāns, lodveida stāvlampa un plats logs uz kokiem",
+      "hero": "Gaiša dzīvojamā istaba ar baltu dīvānu, lodveida stāvlampu un platu logu uz kokiem",
       "blinds": "Rīta saule caur žalūzijām met svītras uz balto gultasveļu",
       "kitchen": "Gaiša virtuves darba virsma ar misiņa krānu, garšaugiem un ābolu bļodu",
       "evening": "Dzīvojamā istaba krēslā ar iedegtām lampām pie stūra dīvāna",
@@ -1033,7 +1064,7 @@
     "signIn": "Pierakstīties"
   },
   "preview": {
-    "bar": "Priekšskatījums {{version}} — īsti dati, izmaiņas tiek saglabātas",
+    "bar": "Priekšskatījums {{version}}. Šis priekšskatījums izmanto īstus datus un saglabā jūsu izmaiņas.",
     "label": "Priekšskatījums",
     "noEmail": "Priekšskatījumā e-pasti netiek sūtīti."
   }

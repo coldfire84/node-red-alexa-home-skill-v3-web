@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-En enhed på dette websted er en beskrivelse: dens navn, hvilken slags enhed det er, og hvad den kan. Den rigtige enhed bliver i dit hjem og styres af dit Node-RED-flow.
+En enhed på dette websted er en beskrivelse af dens navn, hvilken slags enhed det er, og hvad den kan. Den rigtige enhed bliver i dit hjem og styres af dit Node-RED-flow.
 
 1. Åbn **Mine enheder** i menuen øverst på siden, og vælg **Tilføj enhed**.
 2. **Navn**: det, du vil sige, for eksempel *Stuelampe*. Brug kun bogstaver, tal, mellemrum og apostroffer ([navngivning af enheder](/help/devices/naming)).

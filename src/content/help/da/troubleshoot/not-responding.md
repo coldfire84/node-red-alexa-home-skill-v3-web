@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Indkreds først problemet.
 
-- **Er alle enheder holdt op med at virke?** Start med kontoen og forbindelsen til Node-RED: tjek 1 til 3.
-- **Én enhed?** Start med den enheds flow: tjek 4 til 6.
+- **Er alle enheder holdt op med at virke?** Start med tjek 1 til 3 for kontoen og forbindelsen til Node-RED.
+- **Én enhed?** Start med tjek 4 til 6 for den enheds flow.
 - **Har det aldrig virket?** Gå [Kom godt i gang](/help/start) igennem igen.
 
 ## 1. Er noden forbundet? {#connected}
@@ -21,8 +21,8 @@ Kig under en hvilken som helst **alexa-smart-home-v3**-node i Node-RED. Der skal
 
 Tilføj en **debug**-node efter enhedens **alexa-smart-home-v3**-node, sæt den til at vise hele beskeden, og vælg Deploy. Giv stemmekommandoen igen, og hold øje med debug-sidepanelet.
 
-- Der kommer en besked: tjenesten og noden er i orden. Gå til tjek 4.
-- Der kommer ingenting: gå til tjek 3.
+- Hvis der kommer en besked, virker tjenesten og noden. Gå til tjek 4.
+- Hvis der ikke kommer nogen besked, så gå til tjek 3.
 
 ## 3. Er kontoen forbundet? {#linked}
 
@@ -34,7 +34,7 @@ Når **Auto Acknowledge** er slået fra, skal dit flow svare inden for 2 sekunde
 
 ## 5. Er Rapportér status slået til, uden at der sendes status? {#report-state}
 
-Hvis **Rapportér status** er slået til, men dit flow aldrig sender status, viser Alexa måske, at enheden ikke svarer. Send status, eller slå Rapportér status fra: se [rapportér status](/help/state/report-state).
+Hvis **Rapportér status** er slået til, men dit flow aldrig sender status, viser Alexa måske, at enheden ikke svarer. Send status, eller slå Rapportér status fra. Se [rapportér status](/help/state/report-state).
 
 ## 6. Er enheden blevet omdøbt eller ændret? {#renamed}
 

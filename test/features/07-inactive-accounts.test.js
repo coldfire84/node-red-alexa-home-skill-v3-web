@@ -75,7 +75,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(c.reminders, 1);
     assert.equal((await state(u)).deleteOn.toISOString(), '2029-03-10T03:00:00.000Z', 'on time: the day stays');
     assert.ok((await state(u)).remindedAt);
-    assert.match(mailer.sent[1].subject, /^Erinnerung/);
+    assert.match(mailer.sent[1].subject, /wenn Sie es nicht nutzen$/);
     c = await go('2029-03-04T03:00Z');
     assert.equal(c.reminders, 0, 'one reminder');
     c = await go('2029-03-10T02:59Z');

@@ -48,7 +48,7 @@ Den nederste raden i flyten lytter på lysets eget topic. Hver gang Zigbee2MQTT 
 
 1. Velg **Kopier flyt**, åpne deretter hovedmenyen i Node-RED og velg **Import**. Lim inn og velg **Import**.
 2. Dobbeltklikk på hver **alexa-smart-home-v3**-node (og statusnoden), velg kontoen din og enheten din, og velg deretter **Done**.
-3. Velg brokeren din i begge MQTT-nodene. Flyten bruker topic [[topic]], laget av navnet på enheten din. Zigbee2MQTT bruker i stedet enhetens friendly name: hvis de er forskjellige, endrer du navnet i den første funksjonen og i **mqtt in**-noden.
+3. Velg brokeren din i begge MQTT-nodene. Flyten bruker topic [[topic]], laget av navnet på enheten din. Zigbee2MQTT bruker i stedet enhetens friendly name. Hvis de to navnene er forskjellige, endrer du navnet i den første funksjonen og i **mqtt in**-noden.
 4. Velg **Deploy**. Under noden for enheten ser du **connected**.
 
 ## Prøv den {#example}
@@ -66,9 +66,9 @@ Si "Alexa, set [[device]] to 40 percent".
 4. Den andre funksjonen sender `{ "power": "ON", "brightness": 40 }` til statusnoden, og Alexa- og Google-appen viser at lyset er på med 40 %.
 
 ```check
-Åpne feilsøkingssidepanelet (debug), og legg til en **debug**-node etter **mqtt in**-noden: hver endring av lyset vises der. Hvis ingenting kommer fram, kontrollerer du friendly name, og at begge MQTT-nodene bruker samme broker som Zigbee2MQTT.
+Åpne feilsøkingssidepanelet (debug), og legg til en **debug**-node etter **mqtt in**-noden. Hver endring av lyset vises der. Hvis ingenting kommer fram, kontrollerer du friendly name, og at begge MQTT-nodene bruker samme broker som Zigbee2MQTT.
 ```
 
 ## Andre Zigbee-enheter {#other}
 
-Samme oppsett fungerer for plugger, sensorer og persienner: endre de to funksjonene. Zigbee2MQTT viser egenskapene til hver enhet på enhetens side i Zigbee2MQTT-grensesnittet, under **Exposes**. Se [statusmeldinger](/help/reference/state-messages) for navnene statusnoden godtar.
+Samme flyt fungerer for plugger, sensorer og persienner hvis du endrer de to funksjonene. Zigbee2MQTT viser egenskapene til hver enhet på enhetens side i Zigbee2MQTT-grensesnittet, under **Exposes**. Se [statusmeldinger](/help/reference/state-messages) for navnene statusnoden godtar.

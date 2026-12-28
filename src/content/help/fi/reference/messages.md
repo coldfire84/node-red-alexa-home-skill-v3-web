@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Jokaisessa **alexa-smart-home-v3**-solmun viestissä on `msg.command` (komento) ja `msg.payload` (sen arvo), samat Alexalle ja Googlelle aina, kun molemmat lähettävät komennon. Siinä on myös `msg.name` (laitteen nimi) ja `msg.acknowledge`.
 
-Alexan viesteissä on lisäksi `msg.extraInfo` (yleensä tyhjä); Googlen viesteissä on `msg.params` (Googlen omat parametrit). Säilytä `msg._messageId`, `msg._endpointId` ja `msg._confId`, jos lähetät viestin vastaussolmulle.
+Alexan viesteissä on lisäksi `msg.extraInfo`, joka on yleensä tyhjä. Googlen viesteissä on `msg.params`, joka sisältää Googlen omat parametrit. Säilytä `msg._messageId`, `msg._endpointId` ja `msg._confId`, jos lähetät viestin vastaussolmulle.
 
 | Rajapinta | msg.command | msg.payload | Lähettäjä |
 |---|---|---|---|

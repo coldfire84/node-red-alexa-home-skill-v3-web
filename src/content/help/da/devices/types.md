@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Hver enhed har en **enhedstype** (hvad den er) og en eller flere **grænseflader** (hvad den kan). Typen bestemmer ikonet og de ord, assistenterne forstår; grænsefladerne bestemmer, hvilke kommandoer der når frem til dit flow.
+Hver enhed har en **enhedstype** (hvad den er) og en eller flere **grænseflader** (hvad den kan). Typen bestemmer ikonet og de ord, assistenterne forstår. Grænsefladerne bestemmer, hvilke kommandoer der når frem til dit flow.
 
 Alexa får alle grænseflader. Google får de grænseflader, der har en tilsvarende funktion i Google, og kun for enhedstyper, som Google understøtter. Du behøver ikke separate enheder til Alexa og Google.
 

@@ -132,19 +132,26 @@
     "reset": {
       "request": "Recibimos una solicitud para restablecer la contraseña de tu cuenta de {{brand}}.",
       "ignore": "Si no lo solicitaste, ignora este correo. Tu contraseña no cambiará."
+    },
+    "inactive": {
+      "backups": "Las copias en nuestros respaldos se eliminan en un plazo de 30 días."
+    },
+    "duplicate": {
+      "cause": "Suele pasar cuando se restaura un respaldo de Node-RED en una segunda computadora o cuando se copia una carpeta de Node-RED."
     }
   },
   "privacy": {
     "contact": "Para preguntas, solicitudes y quejas sobre privacidad, escribe a <a href=\"mailto:{{email}}\">{{email}}</a>.",
-    "devicesWhat": "Los dispositivos que agregas: nombres, descripciones, tipos, funciones, habitación, configuración y el último estado que reportan tus flujos",
+    "devicesWhat": "El nombre, la descripción, el tipo, las funciones, la habitación y la configuración de cada dispositivo que agregas, y el último estado que reportan tus flujos",
     "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales estándar.",
     "keepTokensFor": "Hasta que quites los vínculos o elimines tu cuenta. Los tokens también vencen y se renuevan.",
     "keepBackups": "Respaldos",
-    "deleted": "Cuando eliminas tu cuenta, eliminamos de inmediato tu cuenta, tus dispositivos, su estado y los vínculos con Alexa y Google Home. Las copias en los respaldos desaparecen cuando esos respaldos vencen.",
+    "deleted": "Cuando eliminas tu cuenta, eliminamos de inmediato tu cuenta, tus dispositivos, su estado y los vínculos con Alexa y Google Home. Eliminamos los mismos datos cuando eliminamos una cuenta sin usar. Las copias en los respaldos se eliminan cuando esos respaldos vencen.",
     "rightComplain": "presentar una queja ante nosotros y ante la ICO",
     "complaintsHeading": "Quejas",
     "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",
-    "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113."
+    "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113.",
+    "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan al servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada."
   },
   "help": {
     "exampleDevice": "Lámpara de la sala",
@@ -188,8 +195,8 @@
     "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
   },
   "footer": {
-    "runBy": "{{brand}} lo administra CB-Net. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Alexa es una marca de Amazon, Google Home de Google y Node-RED de la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso.",
-    "runByLinking": "{{brand}} lo administra CB-Net. Es un servicio independiente: no lo crearon ni lo respaldan Amazon, Google ni el proyecto Node-RED. Usas este servicio bajo tu propia responsabilidad: sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
+    "runBy": "{{brand}} es un servicio independiente administrado por CB-Net. Amazon, Google y el proyecto Node-RED no lo crean ni lo respaldan. Alexa es una marca de Amazon, Google Home es una marca de Google y Node-RED es una marca de la OpenJS Foundation. Usas este servicio bajo tu propia responsabilidad. Sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso.",
+    "runByLinking": "{{brand}} es un servicio independiente administrado por CB-Net. Amazon, Google y el proyecto Node-RED no lo crean ni lo respaldan. Usas este servicio bajo tu propia responsabilidad. Sus creadores no se hacen responsables de ninguna pérdida o daño derivados de su uso."
   },
   "landing": {
     "names": {
@@ -197,7 +204,7 @@
       "bedroomLight": "Luz de la recámara"
     },
     "photos": {
-      "hero": "Una sala luminosa: un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
+      "hero": "Una sala luminosa con un sofá blanco, una lámpara de pie de globo y un ventanal que da a los árboles",
       "kitchen": "Una barra de cocina luminosa con una llave de latón, hierbas de olor y un tazón de manzanas",
       "evening": "Una sala al atardecer con lámparas encendidas junto a un sofá esquinero",
       "door": "Un vestíbulo con escaleras de madera y una puerta principal con vidrio",

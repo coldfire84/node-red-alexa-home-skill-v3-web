@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Kiekviename mazgo **alexa-smart-home-v3** pranešime yra `msg.command` (komanda) ir `msg.payload` (jos reikšmė), vienodi Alexa ir Google, kai abi siunčia tą komandą. Jame taip pat yra `msg.name` (įrenginio pavadinimas) ir `msg.acknowledge`.
 
-Alexa pranešimuose dar yra `msg.extraInfo` (paprastai tuščias); Google pranešimuose yra `msg.params` (pačios Google parametrai). Jei pranešimą siunčiate atsakymo mazgui, išsaugokite `msg._messageId`, `msg._endpointId` ir `msg._confId`.
+Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Google pranešimuose yra `msg.params`, kuriame yra pačios Google parametrai. Jei pranešimą siunčiate atsakymo mazgui, išsaugokite `msg._messageId`, `msg._endpointId` ir `msg._confId`.
 
 | Sąsaja | msg.command | msg.payload | Iš ko |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Alexa pranešimuose dar yra `msg.extraInfo` (paprastai tuščias); Google prane�
 | Kanalas | `ChangeChannel` | `"101"` arba pavadinimas, pavyzdžiui, `"BBC 1"` | Alexa |
 | Atkūrimas | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats kaip msg.command | Alexa |
 | Garsiakalbis | `SetVolume` | nuo 0 iki 100 | Abi |
-| Garsiakalbis, Garsiakalbis (paprastas) | `AdjustVolume` | pokytis; Garsiakalbis (paprastas) – žingsniais | Alexa |
+| Garsiakalbis, Garsiakalbis (paprastas) | `AdjustVolume` | pokytis; Garsiakalbis (paprastas) žingsniais | Alexa |
 | Garsiakalbis | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
 Alexa termostato komandose taip pat yra `msg.temperatureScale` (`CELSIUS` arba `FAHRENHEIT`). Google termostato komandos visada būna Celsijaus laipsniais.

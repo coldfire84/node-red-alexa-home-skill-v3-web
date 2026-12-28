@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-Urządzenie na tej stronie to opis: jego nazwa, rodzaj urządzenia i to, co potrafi. Prawdziwe urządzenie zostaje w Twoim domu i steruje nim Twój przepływ w Node-RED.
+Urządzenie na tej stronie to opis jego nazwy, rodzaju urządzenia i tego, co potrafi. Prawdziwe urządzenie zostaje w Twoim domu i steruje nim Twój przepływ w Node-RED.
 
 1. Otwórz **Moje urządzenia** z menu u góry strony i wybierz **Dodaj urządzenie**.
 2. **Nazwa**: to, co będziesz mówić, na przykład *Lampa w salonie*. Używaj tylko liter, cyfr, spacji i apostrofów ([nazywanie urządzeń](/help/devices/naming)).

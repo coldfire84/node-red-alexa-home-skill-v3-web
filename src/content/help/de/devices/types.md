@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Jedes Gerät hat einen **Gerätetyp** (was es ist) und eine oder mehrere **Schnittstellen** (was es kann). Der Typ bestimmt das Symbol und die Wörter, die die Assistenten verstehen; die Schnittstellen bestimmen, welche Befehle Ihren Flow erreichen.
+Jedes Gerät hat einen **Gerätetyp** (was es ist) und eine oder mehrere **Schnittstellen** (was es kann). Der Typ bestimmt das Symbol und die Wörter, die die Assistenten verstehen. Die Schnittstellen bestimmen, welche Befehle Ihren Flow erreichen.
 
 Alexa erhält jede Schnittstelle. Google erhält die Schnittstellen, für die es eine passende Google-Funktion gibt, und nur für Gerätetypen, die Google unterstützt. Sie brauchen keine getrennten Geräte für Alexa und Google.
 

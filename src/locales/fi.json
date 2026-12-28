@@ -47,14 +47,20 @@
     "link": "Lue tämä sivu suomeksi",
     "close": "Sulje"
   },
+  "privacyNotice": {
+    "heading": "Tietosuojakäytäntömme muuttuu {{date}}",
+    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Tietosuojakäytännössä luetellaan kaikki muutokset.",
+    "link": "Lue tietosuojakäytäntö",
+    "dismiss": "Sulje"
+  },
   "footer": {
     "legal": "Juridiset tiedot",
     "privacy": "Tietosuojakäytäntö",
     "terms": "Käyttöehdot",
     "source": "Lähdekoodi GitHubissa",
     "credits": "Kuvien tekijät",
-    "runBy": "{{brand}}-palvelua ylläpitää CB-Net. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Alexa on Amazonin, Google Home Googlen ja Node-RED OpenJS Foundationin tavaramerkki. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä.",
-    "runByLinking": "{{brand}}-palvelua ylläpitää CB-Net. Se on itsenäinen palvelu, jota eivät ole tehneet tai hyväksyneet Amazon, Google tai Node-RED-projekti. Käytät palvelua omalla vastuullasi: sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
+    "runBy": "{{brand}} on itsenäinen palvelu, jota ylläpitää CB-Net. Amazon, Google ja Node-RED-projekti eivät ole tehneet tai hyväksyneet sitä. Alexa on Amazonin tavaramerkki, Google Home on Googlen tavaramerkki ja Node-RED on OpenJS Foundationin tavaramerkki. Käytät palvelua omalla vastuullasi. Sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä.",
+    "runByLinking": "{{brand}} on itsenäinen palvelu, jota ylläpitää CB-Net. Amazon, Google ja Node-RED-projekti eivät ole tehneet tai hyväksyneet sitä. Käytät palvelua omalla vastuullasi. Sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
   },
   "common": {
     "close": "Sulje"
@@ -126,7 +132,7 @@
   "register": {
     "heading": "Luo tili",
     "username": "Käyttäjätunnus",
-    "usernameTitle": "5–15 merkkiä: vain pienet kirjaimet a–z ja numerot 0–9.",
+    "usernameTitle": "Käytä 5–15 merkkiä. Käytä vain pieniä kirjaimia a–z ja numeroita 0–9.",
     "usernameHelp": "5–15 merkkiä, vain pienet kirjaimet a–z ja numerot 0–9. Käytät sitä kirjautumiseen täällä ja Node-REDissä.",
     "email": "Sähköpostiosoite",
     "emailTitle": "Sähköpostiosoite.",
@@ -525,7 +531,7 @@
     "signedIn": "Olet kirjautunut tälle sivustolle käyttäjänä <strong translate=\"no\">{{name}}</strong>. Linkitä tämä tili antamalla salasana.",
     "otherAccount": "Käytä toista tiliä",
     "username": "Käyttäjätunnus",
-    "signInHelp": "Käytä palvelun {{brand}} käyttäjätunnusta ja salasanaa, älä Amazon- tai Google-tiliäsi. Käyttäjätunnuksen kirjainkoolla on merkitystä.",
+    "signInHelp": "Kirjaudu sisään palvelun {{brand}} käyttäjätunnuksella ja salasanalla. Amazon- tai Google-tilisi ei toimi tässä. Käyttäjätunnuksen kirjainkoolla on merkitystä.",
     "password": "Salasana",
     "submit": "Linkitä tili",
     "cancel": "Peruuta",
@@ -565,7 +571,7 @@
     }
   },
   "api": {
-    "passwordComplexity": "Salasana ei täytä vaatimuksia: vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
+    "passwordComplexity": "Salasanassa on oltava vähintään 12 merkkiä, ja siinä on oltava isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "emailFormat": "Sähköpostiosoitteen muoto on väärä.",
     "usernameFormat": "Käyttäjätunnuksen muoto on väärä.",
     "verificationSent": "Vahvistusviesti on lähetetty osoitteeseen {{email}}. Vahvista tilisi, jotta voit käyttää palvelua.",
@@ -625,7 +631,10 @@
       "button": "Vahvista tilisi",
       "changeSubject": "Vahvista {{brand}}-tilisi uusi sähköpostiosoite",
       "changeIntro": "{{brand}}-tilisi sähköpostiosoitteeksi vaihdettiin tämä osoite.",
-      "changeNeed": "Vahvista tämä osoite, niin muutos on valmis."
+      "changeNeed": "Vahvista tämä osoite, niin muutos on valmis.",
+      "changeButton": "Vahvista tämä osoite",
+      "changeMeanwhile": "Voit kirjautua sisään ja Node-RED toimii, kunnes vahvistat tämän osoitteen.",
+      "changeNotYou": "Jos sinulla ei ole {{brand}}-tiliä, voit jättää tämän viestin huomiotta."
     },
     "reset": {
       "subject": "Nollaa {{brand}}-salasanasi",
@@ -640,27 +649,30 @@
     },
     "inactive": {
       "warnSubject": "{{brand}}-tilisi poistetaan {{date}}",
-      "remindSubject": "Muistutus: {{brand}}-tilisi poistetaan {{date}}",
+      "remindSubject": "{{brand}}-tilisi poistetaan {{date}}, ellet käytä sitä",
       "deletedSubject": "{{brand}}-tilisi on poistettu",
       "warnHeading": "Tilisi poistetaan {{date}}",
-      "warning": "Poistamme tilit, joita ei ole käytetty kahteen vuoteen. {{brand}}-tilisi, käyttäjänimi {{username}}, poistetaan {{date}}.",
-      "reminder": "Muistutamme, että {{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ole käytetty kahteen vuoteen, ja se poistetaan {{date}}.",
+      "warning": "Poistamme tilit, joita ei ole käytetty 1 vuoteen. {{brand}}-tilisi, käyttäjänimi {{username}}, poistetaan {{date}}.",
+      "reminder": "Muistutamme, että {{brand}}-tilisi, käyttäjänimi {{username}}, poistetaan {{date}}, koska sitä ei ole käytetty.",
       "what": "Tilin poistaminen poistaa myös sen laitteet ja sen yhteydet Alexaan ja Google Homeen.",
       "keep": "Jos haluat säilyttää tilisi, kirjaudu sisään osoitteessa {{url}} tai käytä jotakin laitettasi Alexan, Google Homen tai Node-REDin kautta ennen päivää {{date}}. Tähän viestiin ei tarvitse vastata.",
       "button": "Kirjaudu sisään ja säilytä tili",
-      "deleteNow": "Jos et enää tarvitse tiliä, voit poistaa sen nyt: kirjaudu sisään, avaa {{page}} ja valitse {{button}}.",
+      "deleteNow": "Jos et enää tarvitse tiliä, voit poistaa sen nyt. Kirjaudu sisään, avaa {{page}} ja valitse {{button}}.",
       "deletedHeading": "Tilisi on poistettu",
-      "deleted": "{{brand}}-tiliäsi, käyttäjänimi {{username}}, ei ollut käytetty kahteen vuoteen, joten poistimme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen.",
+      "deleted": "Olemme poistaneet {{brand}}-tilisi, käyttäjänimi {{username}}, koska sitä ei ollut käytetty 1 vuoteen. Poistimme myös sen laitteet ja sen yhteydet Alexaan ja Google Homeen.",
+      "backups": "Varmuuskopioissamme olevat kopiot poistetaan 30 päivän kuluessa.",
       "again": "Voit luoda uuden tilin milloin tahansa osoitteessa {{url}}.",
       "last": "Tämä on viimeinen tätä tiliä koskeva viesti, jonka lähetämme."
     },
     "duplicate": {
       "subject": "Kaksi Node-RED-kopiotasi on yhteydessä palveluun {{brand}}",
       "heading": "Kaksi Node-RED-kopiotasi käyttää samaa yhteyttä",
-      "problem": "Kaksi Node-RED-kopiotasi käyttää samaa yhteyttä ja korvaa jatkuvasti toisensa.",
-      "account": "Tämä koskee {{brand}}-tiliäsi, käyttäjätunnus {{username}}. Niin kauan kuin tilanne jatkuu, Alexan ja Google Homen komennot voivat mennä kumpaan tahansa kopioon tai kadota.",
+      "problem": "Kaksi Node-RED-kopiotasi käyttää samaa yhteyttä palveluun {{brand}} ja korvaa jatkuvasti toisensa.",
+      "account": "Tämä koskee {{brand}}-tiliäsi, käyttäjätunnus {{username}}. Kunnes korjaat tilanteen, Alexan ja Google Homen komennot voivat mennä kumpaan tahansa kopioon tai kadota.",
+      "cause": "Näin käy usein, kun Node-RED-varmuuskopio palautetaan toiselle tietokoneelle tai kun Node-RED-kansio kopioidaan.",
       "fix": "Pysäytä tai poista käytöstä kopio, jota et enää käytä.",
-      "after": "Kopio, jonka pidät, yhdistää uudelleen itsestään. Tähän sähköpostiin ei tarvitse vastata."
+      "after": "Kopio, jonka pidät, yhdistää uudelleen itsestään. Tähän sähköpostiin ei tarvitse vastata.",
+      "often": "Lähetämme tämän sähköpostin enintään kerran viikossa."
     },
     "changed": {
       "subject": "{{brand}}-tilisi sähköpostiosoite vaihdettiin",
@@ -668,43 +680,56 @@
       "changed": "{{brand}}-tilisi (käyttäjänimi {{username}}) sähköpostiosoite vaihdettiin {{date}}.",
       "newAddress": "Uusi osoite on {{masked}}.",
       "ifYou": "Jos teit muutoksen itse, voit jättää tämän viestin huomiotta.",
+      "resetNew": "Kunnes uusi osoite on vahvistettu, voit nollata salasanasi kirjautumissivulta. Nollausviesti tulee tähän osoitteeseen.",
       "notYou": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen {{contact}}."
     }
   },
   "legal": {
-    "translationNotice": "Tämä sivu on käännös, joka tarjotaan lukemisen helpottamiseksi. Vain englanninkielinen versio on sitova; jos tämä käännös ja englanninkielinen versio poikkeavat toisistaan, englanninkielinen versio on ensisijainen.",
+    "translationNotice": "Tämä sivu on käännös, joka tarjotaan lukemisen helpottamiseksi. Vain englanninkielinen versio on sitova. Jos tämä käännös ja englanninkielinen versio poikkeavat toisistaan, englanninkielinen versio on ensisijainen.",
     "englishVersion": "Lue <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">englanninkielinen versio</a>."
   },
   "privacy": {
     "heading": "Tietosuojakäytäntö",
     "effective": "Voimaantulopäivä: {{date}}",
+    "whatChanged": {
+      "unused": "Poistamme tilit, joita ei ole käytetty 1 vuoteen. Aiemmin aika oli 2 vuotta. Lähetämme varoitusviestin 30 päivää etukäteen ja muistutuksen 7 päivää etukäteen.",
+      "addIn": "Tallennamme Node-RED-lisäosasi versioryhmän ja ajan, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty.",
+      "problems": "Voimme lähettää sinulle sähköpostia tiliisi tai sen Node-REDiin liittyvistä ongelmista, enintään kerran viikossa kustakin ongelmatyypistä.",
+      "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi ja säilytämme sen, kunnes vahvistat uuden osoitteen."
+    },
     "intro": "Tässä selosteessa kerrotaan, mitä henkilötietoja {{brand}} (palvelu osoitteessa {{fqdn}}) sinusta säilyttää, miksi, kuinka kauan ja mitkä ovat oikeutesi.",
     "whoHeading": "Keitä olemme",
-    "who": "CB-Net on nimi, jolla yksityishenkilö Chris Bradford ylläpitää tätä palvelua maksutta. CB-Net ei ole yritys. Chris Bradford on henkilötietojesi rekisterinpitäjä: henkilö, joka päättää niiden käytöstä ja vastaa niistä.",
+    "who": "CB-Net on nimi, jolla yksityishenkilö Chris Bradford ylläpitää tätä palvelua maksutta. CB-Net ei ole yritys. Chris Bradford on henkilötietojesi rekisterinpitäjä. Tämä tarkoittaa, että hän päättää niiden käytöstä ja vastaa niistä.",
     "contact": "Lähetä tietosuojaa koskevat kysymykset, pyynnöt ja valitukset sähköpostilla osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Mitä säilytämme ja miksi",
     "colWhat": "Mitä",
     "colWhy": "Miksi",
     "colBasis": "Käsittelyperuste",
-    "accountWhat": "Tilisi: käyttäjätunnus, sähköpostiosoite, maa, kielivalinta ja salasana (tallennettu vain yksisuuntaisina tiivisteinä)",
-    "accountWhy": "Jotta voimme antaa sinulle tilin, kirjata sinut sisään, yhdistää Node-RED-solmusi ja lähettää tiliin liittyviä sähköposteja, kuten vahvistus- ja salasanan nollauslinkkejä",
-    "devicesWhat": "Lisäämäsi laitteet: nimet, kuvaukset, tyypit, ominaisuudet, huone, asetukset ja viimeisin tila, jonka flow’si ilmoittavat",
+    "accountWhat": "Käyttäjätunnuksesi, sähköpostiosoitteesi, maa, kielivalinta ja salasana. Salasana tallennetaan vain yksisuuntaisina tiivisteinä.",
+    "accountWhy": "Jotta voimme antaa sinulle tilin, kirjata sinut sisään, yhdistää Node-RED-solmusi ja lähettää sinulle kohdassa ”Lähettämämme sähköpostit” kuvatut sähköpostit",
+    "devicesWhat": "Jokaisen lisäämäsi laitteen nimi, kuvaus, tyyppi, ominaisuudet, huone ja asetukset sekä viimeisin tila, jonka flow’si ilmoittavat",
     "devicesWhy": "Jotta voimme kuvata laitteesi Alexalle ja Google Homelle ja välittää niiden komennot Node-RED-flow’hisi",
-    "linksWhat": "Yhteydet Alexaan ja Google Homeen: käyttöoikeustunnukset, joita nämä palvelut käyttävät tilissäsi, ja Alexa-alueesi",
+    "linksWhat": "Käyttöoikeustunnukset, joita Alexa ja Google Home käyttävät tilissäsi, ja Alexa-alueesi",
     "linksWhy": "Jotta Alexa ja Google Home voivat ohjata laitteitasi ja saada niistä päivityksiä",
     "lastUsedWhat": "Päivä, jolloin tiliäsi viimeksi käytettiin Alexasta, Google Homesta, Node-REDistä ja tältä sivustolta, sekä ensimmäinen päivä, jolloin Node-RED vastasi (vain päivämäärät, ei kellonaikoja)",
-    "lastUsedWhy": "Jotta löydämme tilit, joita ei enää käytetä, ja voimme näyttää ohjeiden tarkistuslistassa, mitkä käyttöönoton vaiheet on tehty",
+    "lastUsedWhy": "Jotta löydämme käyttämättömät tilit ja voimme poistaa ne, ja jotta voimme näyttää ohjeiden tarkistuslistassa, mitkä käyttöönoton vaiheet on tehty",
+    "addInWhat": "Käyttämäsi Node-RED-lisäosan versioryhmä (esimerkiksi 0.5.x), aika, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
+    "addInWhy": "Jotta näemme ennen palvelun muuttamista, mitä lisäosan versioita on käytössä, jotta löydämme Node-RED-yhteytesi ongelmat ja jotta voimme rajoittaa, kuinka usein lähetämme sinulle niistä sähköpostia",
     "logsWhat": "Palvelimen ja välityspalvelimen lokit: IP-osoite, aika, pyydetty osoite ja selaimen tyyppi",
     "logsWhy": "Jotta palvelu pysyy turvallisena, väärinkäyttö kuten toistuvat kirjautumisyritykset estetään ja viat korjataan",
     "codesWhat": "Lyhytikäiset linkit ja koodit sähköpostin vahvistamiseen, salasanan nollaamiseen ja Alexan tai Google Homen yhdistämiseen",
     "codesWhy": "Jotta voimme tarkistaa sähköpostiosoitteesi, voit nollata salasanasi ja yhdistää Alexan tai Google Homen",
-    "basisContract": "Sopimus: palvelun tarjoaminen, johon olet rekisteröitynyt",
-    "basisInterests": "Oikeutettu etu: palvelun turvallinen ylläpito ja apu sen käyttöönotossa",
-    "basisSecurity": "Oikeutettu etu: turvallisuus ja luotettavuus",
+    "basisContract": "Sopimus (jotta voimme tarjota palvelun, johon olet rekisteröitynyt)",
+    "basisInterests": "Oikeutettu etu (jotta voimme ylläpitää palvelua turvallisesti ja auttaa sinua ottamaan sen käyttöön)",
+    "basisSecurity": "Oikeutettu etu (jotta palvelu pysyy turvallisena ja luotettavana)",
+    "addInMemory": "Aina kun Node-RED käynnistyy, lisäosa lähettää satunnaisen tunnisteen yhteysviestinsä mukana. Käytämme sitä havaitaksemme saman asennuksen kaksi kopiota. Pidämme sitä muistissa lyhyen aikaa emmekä tallenna sitä.",
     "stats": "Säilytämme myös päivittäisiä yhteismääriä siitä, mitä palvelu tekee, esimerkiksi kuinka monta komentoa lähetettiin. Ne ovat pelkkiä lukumääriä, eikä niitä ole yhdistetty sinuun tai laitteisiisi. Näiden yhteismäärien säilyttäminen ja käyttämättömien tilien poistaminen perustuvat oikeutettuun etuumme ylläpitää palvelua hyvin.",
     "noMarketing": "Emme käytä analytiikka- tai mainospalveluja emmekä myy tai jaa tietojasi markkinointia varten. Emme tee sinusta automaattisia päätöksiä.",
     "required": "Tiliä varten sinun on annettava käyttäjätunnus, sähköpostiosoite ja salasana. Ilman niitä emme voi tarjota palvelua.",
+    "emailsHeading": "Lähettämämme sähköpostit",
+    "emails": "Lähetämme sähköposteja vain tilistäsi. Näitä ovat vahvistus- ja salasanan nollauslinkit, aiempaan osoitteeseesi lähetettävä viesti, kun vaihdat sähköpostiosoitteesi, varoitusviestit ennen kuin poistamme käyttämättömän tilin sekä viestit tiliisi tai sen Node-REDiin liittyvistä ongelmista. Esimerkki ongelmasta on saman Node-RED-asennuksen kaksi kopiota, jotka korvaavat jatkuvasti toisensa. Lähetämme kustakin ongelmatyypistä enintään yhden viestin viikossa. Emme lähetä uutiskirjeitä emmekä markkinointiviestejä.",
+    "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi, jos se oli vahvistettu. Viestissä näkyy uusi osoite niin, että @-merkkiä edeltävä osa on piilotettu. Lähetämme vahvistuslinkin uuteen osoitteeseen. Kunnes vahvistat sen, säilytämme aiemman vahvistetun osoitteesi, ja salasanan nollausviestit menevät siihen osoitteeseen.",
     "cookiesHeading": "Evästeet ja selaimen tallennustila",
     "cookiesIntro": "Käytämme vain sitä, mitä sivusto tarvitsee toimiakseen. Mikään niistä ei seuraa sinua sivustolta toiselle, joten emme pyydä suostumusta.",
     "colName": "Nimi",
@@ -729,8 +754,8 @@
     "emailRole": "Lähettää tiliin liittyvät sähköpostit",
     "routingRole": "Vastaanottaa osoitteisiimme lähetetyt viestit ja välittää ne eteenpäin",
     "awsRole": "Suorittaa Alexa-taidon koodia, joka välittää Alexan pyynnöt palveluun. Se ei säilytä henkilötietoja lyhytikäisiä lokeja lukuun ottamatta.",
-    "alexaRole": "Kun yhdistät Alexan: vastaanottaa laiteluettelosi ja tilan ja lähettää komentosi",
-    "googleRole": "Kun yhdistät Google Homen: vastaanottaa laiteluettelosi ja tilan ja lähettää komentosi",
+    "alexaRole": "Vastaanottaa laiteluettelosi ja tilan ja lähettää komentosi, kun yhdistät Alexan",
+    "googleRole": "Vastaanottaa laiteluettelosi ja tilan ja lähettää komentosi, kun yhdistät Google Homen",
     "whereUk": "Yhdistynyt kuningaskunta",
     "whereGlobal": "Maailmanlaajuinen verkko, myös Yhdysvallat",
     "whereZoho": "Zohon EU:n datakeskus",
@@ -743,7 +768,11 @@
     "transfers": "Osa näistä palveluntarjoajista käsittelee tietoja Yhdistyneen kuningaskunnan ulkopuolella. Siirrot Euroopan talousalueelle perustuvat Yhdistyneen kuningaskunnan tietosuojan riittävyyttä koskeviin säännöksiin. Siirrot Yhdysvaltoihin perustuvat EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) Yhdistyneen kuningaskunnan laajennukseen, jos yritys on sertifioitu, ja muuten vakiosopimuslausekkeisiin.",
     "keepHeading": "Kuinka kauan säilytämme tietoja",
     "keepAccount": "Tilisi, laitteesi ja yhteydet",
-    "keepAccountFor": "Kunnes poistat tilisi. Tili, jota ei ole käytetty 2 vuoteen, poistetaan sen jälkeen, kun siitä on lähetetty varoitusviesti 30 päivää ja muistutus 7 päivää etukäteen.",
+    "keepAccountFor": "Kunnes poistat tilisi tai kunnes tiliä ei ole käytetty 1 vuoteen. Katso alla oleva kohta ”Käyttämättömät tilit”.",
+    "keepAddIn": "Node-RED-lisäosan versioryhmä, viimeisimmän yhteyden aika ja viimeisimmän ongelmaviestin päivämäärä",
+    "keepAddInFor": "Kunnes poistat tilisi",
+    "keepPrevious": "Aiempi sähköpostiosoitteesi sen vaihtamisen jälkeen",
+    "keepPreviousFor": "Kunnes vahvistat uuden osoitteen tai poistat tilisi",
     "keepTokens": "Alexan ja Google Homen tunnukset",
     "keepTokensFor": "Kunnes poistat yhteydet tai poistat tilisi. Tunnukset myös vanhenevat ja uusitaan.",
     "keepLogs": "Palvelimen ja välityspalvelimen lokit",
@@ -755,7 +784,9 @@
     "keepSessions": "Kirjautumisistunnot",
     "keepStats": "Päivittäiset käyttömäärät (anonyymit)",
     "keepStatsFor": "400 päivää",
-    "deleted": "Kun poistat tilisi, poistamme heti tilisi, laitteesi, laitteiden tilan sekä yhteydet Alexaan ja Google Homeen. Varmuuskopioissa olevat kopiot poistuvat, kun nämä varmuuskopiot vanhenevat.",
+    "deleted": "Kun poistat tilisi, poistamme heti tilisi, laitteesi, laitteiden tilan sekä yhteydet Alexaan ja Google Homeen. Poistamme samat tiedot, kun poistamme käyttämättömän tilin. Varmuuskopioissa olevat kopiot poistetaan, kun nämä varmuuskopiot vanhenevat.",
+    "unusedHeading": "Käyttämättömät tilit",
+    "unused": "Tiliä pidetään käytettynä, kun kirjaudut sisään tälle sivustolle, kun Node-REDisi lähettää viestin tai kun Alexa tai Google Home ottaa yhteyttä palveluun tilin puolesta. Myös se, että Alexa tai Google Home uusii yhteytensä, lasketaan käytöksi. Jos tiliä ei ole käytetty 1 vuoteen, poistamme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen. Lähetämme varoitusviestin 30 päivää ennen poistopäivää ja muistutuksen 7 päivää ennen sitä. Mikä tahansa käyttö ennen poistopäivää säilyttää tilin. Jokainen varoitusviesti ilmoittaa poistosta vähintään 30 päivää etukäteen, joten poisto voi tapahtua myöhemmin kuin 1 vuosi viimeisen käytön jälkeen. Kirjaamme käytön 24.12.2026 alkaen, joten yhtään tiliä ei poisteta ennen 24.12.2027. Lähetämme nämä viestit, vaikka osoitettasi ei olisi vahvistettu.",
     "rightsHeading": "Oikeutesi",
     "rightsIntro": "Sinulla on oikeus:",
     "rightAccess": "saada kopio henkilötiedoistasi",
@@ -764,7 +795,7 @@
     "rightRestrict": "saada niiden käyttöä rajoitetuksi",
     "rightPortable": "saada tietosi siirrettävässä muodossa",
     "rightComplain": "tehdä valitus meille ja ICO:lle",
-    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun (viimeisimmän käytön päivämäärät, lokit ja käyttömäärät). Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
+    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
     "howTo": "Jos haluat käyttää jotakin näistä oikeuksista, lähetä sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vastaamme kuukauden kuluessa. Jos pyydät kopiota tiedoistasi, lähetämme sen saman kuukauden aikana. Voit poistaa tilisi itse kohdassa Oma tili tai pyytää meitä poistamaan sen.",
     "complaintsHeading": "Valitukset",
     "complaints": "Jos olet tyytymätön siihen, miten käytämme tietojasi, kerro siitä ensin meille osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vahvistamme valitusten vastaanottamisen 30 päivän kuluessa.",
@@ -772,7 +803,7 @@
     "ageHeading": "Ikä",
     "age": "Palvelu on tarkoitettu 18 vuotta täyttäneille.",
     "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
-    "changesNotice": "Ilmoitamme sinulle näkyvällä ilmoituksella Palvelussamme ennen kuin muutos tulee voimaan, ja päivitämme ”voimaantulopäivän” tämän tietosuojakäytännön alkuun."
+    "changesNotice": "Ennen kuin tähän tietosuojakäytäntöön tehty muutos tulee voimaan, näytämme sivustolla ilmoituksen ja päivitämme tämän sivun alussa olevan voimaantulopäivän."
   },
   "terms": {
     "heading": "CB-Netin käyttöehdot",
@@ -946,7 +977,7 @@
       "frontDoor": "Ulko-ovi"
     },
     "photos": {
-      "hero": "Valoisa olohuone: valkoinen sohva, pallomainen lattiavalaisin ja leveä ikkuna puiden suuntaan",
+      "hero": "Valoisa olohuone, jossa on valkoinen sohva, pallomainen lattiavalaisin ja leveä ikkuna puiden suuntaan",
       "blinds": "Aamuaurinko paistaa sälekaihtimien läpi ja piirtää raitoja valkoisiin vuodevaatteisiin",
       "kitchen": "Valoisa keittiötaso, jossa on messinkihana, yrttejä ja kulhollinen omenoita",
       "evening": "Olohuone hämärässä, lamput palavat kulmasohvan vieressä",
@@ -1023,7 +1054,7 @@
     "signIn": "Kirjaudu sisään"
   },
   "preview": {
-    "bar": "Esikatselu {{version}} – oikeat tiedot, muutokset tallennetaan",
+    "bar": "Esikatselu {{version}}. Tämä esikatselu käyttää todellisia tietoja ja tallentaa muutoksesi.",
     "label": "Esikatselu",
     "noEmail": "Esikatselussa sähköpostia ei lähetetä."
   }

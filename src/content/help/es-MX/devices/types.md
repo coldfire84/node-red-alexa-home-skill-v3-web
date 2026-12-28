@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Cada dispositivo tiene un **tipo de dispositivo** (qué es) y una o más **interfaces** (qué puede hacer). El tipo decide el icono y las palabras que entienden los asistentes; las interfaces deciden qué órdenes llegan a tu flujo.
+Cada dispositivo tiene un **tipo de dispositivo** (qué es) y una o más **interfaces** (qué puede hacer). El tipo decide el icono y las palabras que entienden los asistentes. Las interfaces deciden qué órdenes llegan a tu flujo.
 
 Alexa recibe todas las interfaces. Google recibe las interfaces que tienen una función equivalente en Google, y solo en los tipos de dispositivo que Google admite. No necesitas dispositivos distintos para Alexa y para Google.
 

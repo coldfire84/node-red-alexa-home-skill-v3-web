@@ -21,4 +21,4 @@ Geräte erreichen Alexa und Google wenige Sekunden nach dem Speichern, sobald de
 
 Bearbeiten Sie das Gerät unter **Meine Geräte** und wählen Sie **Speichern**, ohne etwas zu ändern. Damit wird es erneut an Alexa und Google gesendet.
 
-Wenn mehrere Geräte fehlen, trennen Sie den Alexa Skill in der Alexa App und verknüpfen Sie ihn erneut: Beim Verknüpfen werden alle Ihre Geräte gesendet.
+Wenn mehrere Geräte fehlen, trennen Sie den Alexa Skill in der Alexa App und verknüpfen Sie ihn erneut. Beim Verknüpfen werden alle Ihre Geräte gesendet.

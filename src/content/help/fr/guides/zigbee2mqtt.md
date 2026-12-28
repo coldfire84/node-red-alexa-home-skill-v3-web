@@ -48,7 +48,7 @@ La rangée du bas du flux écoute le topic propre à la lumière. Chaque fois qu
 
 1. Choisissez **Copier le flux**, puis dans Node-RED ouvrez le menu principal et choisissez **Import**. Collez le flux et choisissez **Import**.
 2. Double-cliquez sur chaque nœud **alexa-smart-home-v3** (et sur son nœud d'état), choisissez votre compte et votre appareil, puis choisissez **Done**.
-3. Choisissez votre broker dans les deux nœuds MQTT. Le flux utilise le topic [[topic]], formé à partir du nom de votre appareil. Zigbee2MQTT utilise plutôt le nom convivial (friendly name) de l'appareil : s'ils diffèrent, changez le nom dans la première fonction et dans le nœud **mqtt in**.
+3. Choisissez votre broker dans les deux nœuds MQTT. Le flux utilise le topic [[topic]], formé à partir du nom de votre appareil. Zigbee2MQTT utilise plutôt le nom convivial (friendly name) de l'appareil. Si les deux noms diffèrent, changez le nom dans la première fonction et dans le nœud **mqtt in**.
 4. Choisissez **Deploy**. Sous le nœud de l'appareil, vous voyez **connected**.
 
 ## L'essayer {#example}
@@ -66,9 +66,9 @@ Dites « Alexa, mets [[device]] à 40 pour cent ».
 4. La seconde fonction envoie `{ "power": "ON", "brightness": 40 }` au nœud d'état, et les applications Alexa et Google affichent la lumière allumée à 40 %.
 
 ```check
-Ouvrez la barre latérale de débogage et ajoutez un nœud **debug** après le nœud **mqtt in** : chaque changement de la lumière s'y affiche. Si rien n'arrive, vérifiez le nom convivial et que les deux nœuds MQTT utilisent le même broker que Zigbee2MQTT.
+Ouvrez la barre latérale de débogage et ajoutez un nœud **debug** après le nœud **mqtt in**. Chaque changement de la lumière s'y affiche. Si rien n'arrive, vérifiez le nom convivial et que les deux nœuds MQTT utilisent le même broker que Zigbee2MQTT.
 ```
 
 ## Autres appareils Zigbee {#other}
 
-Le même schéma fonctionne pour les prises, les capteurs et les stores : il suffit de modifier les deux fonctions. Zigbee2MQTT liste les propriétés de chaque appareil sur sa page dans l'interface web de Zigbee2MQTT, sous **Exposes**. Consultez les [messages d'état](/help/reference/state-messages) pour les noms acceptés par le nœud d'état.
+Le même flux fonctionne pour les prises, les capteurs et les stores si vous modifiez les deux fonctions. Zigbee2MQTT liste les propriétés de chaque appareil sur sa page dans l'interface web de Zigbee2MQTT, sous **Exposes**. Consultez les [messages d'état](/help/reference/state-messages) pour les noms acceptés par le nœud d'état.

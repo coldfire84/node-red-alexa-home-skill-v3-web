@@ -21,4 +21,4 @@ Enheter når Alexa och Google några sekunder efter att du har sparat dem, när 
 
 Redigera enheten under **Mina enheter** och välj **Spara** utan att ändra något. Då skickas den till Alexa och Google igen.
 
-Om flera enheter saknas, avlänka Alexa-skillen i Alexa-appen och länka den igen: länkningen skickar alla dina enheter.
+Om flera enheter saknas, avlänka Alexa-skillen i Alexa-appen och länka den igen. Länkningen skickar alla dina enheter.
