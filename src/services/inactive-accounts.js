@@ -734,9 +734,13 @@ async function runAsync({
     return live() ? 'go' : 'stopped';
   };
   // At the hand-off to the mail server: the window is still open, and the
-  // next slot counts from now
-  const handoffAsync = async () =>
-    !pace || (await pace.handoffAsync()) ? 'go' : 'closed';
+  // next slot counts from now. After that wait (a database write), the
+  // lease and the stop signal are checked again: nothing is sent without
+  // them
+  const handoffAsync = async () => {
+    if (pace && !(await pace.handoffAsync())) return 'closed';
+    return !live() || aborted() ? 'stopped' : 'go';
+  };
   let deletions = 0;
   let stop = null;
   // No more slots in this run (budget, window): the rest waits

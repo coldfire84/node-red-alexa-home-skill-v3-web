@@ -58,6 +58,9 @@ const DEFAULTS = {
   retryMs: HOUR_MS,
   maxRetries: 2,
   keepRuns: 100,
+  // An alert (notifications.notify or resolve) is not waited for by the
+  // run; it is given up after this long
+  alertMs: 30 * 1000,
 };
 const NAME = /^[a-z0-9-]{1,40}$/;
 // The reasons a run record or an alert may give: the runner's own, and
@@ -308,7 +311,7 @@ function createRunner({
     try {
       await TaskRun.create(record);
     } catch (e) {
-      // Already recorded by a take-over
+      // Already recorded (by a take-over, or by an earlier copy)
       if (!isDuplicate(e)) throw e;
       return;
     }
@@ -321,6 +324,60 @@ function createRunner({
     if (old.length)
       await TaskRun.deleteMany({ _id: { $in: old.map((r) => r._id) } });
   }
+
+  /** The run history gets record; then the task's copy is removed. */
+  async function recordAsync(task, record) {
+    const { ScheduledTask } = models();
+    await insertRunAsync(record);
+    await ScheduledTask.updateOne(
+      { _id: task.name, 'unrecorded._id': record._id },
+      { $set: { unrecorded: null } }
+    );
+  }
+
+  /** A record left in the task's document by a process that stopped. */
+  async function recordLeftAsync(task) {
+    const { ScheduledTask } = models();
+    const doc = await ScheduledTask.findById(task.name, {
+      unrecorded: 1,
+    }).lean();
+    if (doc && doc.unrecorded && doc.unrecorded._id)
+      await recordAsync(task, doc.unrecorded);
+  }
+
+  // Alerts in flight: not waited for by the run, each with a time limit
+  const alerts = new Set();
+  function alertLater(task, run, failures) {
+    let timer;
+    const limit = new Promise((resolve, reject) => {
+      timer = setTimeout(
+        () => reject(new TaskError('alert timed out')),
+        settings.alertMs
+      );
+      if (timer.unref) timer.unref();
+    });
+    let work;
+    try {
+      work = Promise.resolve(alertAsync(task, run, failures));
+    } catch (e) {
+      work = Promise.reject(e);
+    }
+    const settled = Promise.race([work, limit])
+      .catch((e) =>
+        log.log('warn', '[Tasks] Alert not sent', {
+          task: task.name,
+          error: errorName(e),
+        })
+      )
+      .finally(() => {
+        clearTimeout(timer);
+        alerts.delete(settled);
+      });
+    alerts.add(settled);
+  }
+
+  /** Resolves once the alerts in flight have settled (or timed out). */
+  const alertsSettledAsync = () => Promise.all([...alerts]);
 
   async function alertAsync(task, run, failures) {
     if (run.mode !== 'apply' || run.trigger === 'cli') return;
@@ -363,7 +420,8 @@ function createRunner({
       },
       settings
     );
-    const set = { lease: null };
+    // The record, until it is in the run history (recordAsync)
+    const set = { lease: null, unrecorded: run };
     if (run.mode === 'apply')
       set.lastRun = {
         runId: run._id,
@@ -388,9 +446,12 @@ function createRunner({
 
   /**
    * Records run as ended, if this process still holds its lease: the end
-   * first (closeAsync, again if the settings changed meanwhile), then the
-   * record and the alert. Resolves false when the lease was lost: the
-   * process that took it over records the run.
+   * (closeAsync, again if the settings changed meanwhile), which also
+   * keeps the record in the task's document (unrecorded), then the record
+   * in the run history, then the alert, which is not waited for. A process
+   * that stops after the end leaves the record in the document, and the
+   * next check copies it (recordLeftAsync). Resolves false when the lease
+   * was lost: the process that took it over records the run.
    */
   async function endAsync(task, run, { expired = false } = {}) {
     const { ScheduledTask } = models();
@@ -400,8 +461,8 @@ function createRunner({
       if (expired && !(doc.lease.expiresAt < run.finishedAt)) return false;
       const closed = await closeAsync(task, doc, run, { expired });
       if (!closed) continue;
-      await insertRunAsync(run);
-      await alertAsync(
+      await recordAsync(task, run);
+      alertLater(
         task,
         run,
         closed.change ? closed.change.failures.count : doc.failures.count || 0
@@ -417,6 +478,7 @@ function createRunner({
   /** Clears a lease that expired, recording its run as interrupted. */
   async function sweepAsync(task) {
     const { ScheduledTask } = models();
+    await recordLeftAsync(task);
     const doc = await ScheduledTask.findById(task.name).lean();
     const lease = doc && doc.lease;
     if (!lease || !(lease.expiresAt < clock())) return;
@@ -832,7 +894,12 @@ function createRunner({
     if (timer) clearTimeout(timer);
     timer = null;
     if (current) current.controller.abort(STOPPED);
-    const pending = checking || active;
+    const running = checking || active;
+    const pending = running
+      ? running.then(alertsSettledAsync, alertsSettledAsync)
+      : alerts.size
+        ? alertsSettledAsync()
+        : null;
     if (!pending) return;
     let waited;
     const late = await Promise.race([
@@ -1132,6 +1199,7 @@ function createRunner({
     start,
     poke,
     stopAsync,
+    alertsSettledAsync,
     runOnceAsync,
     setEnabledAsync,
     setHourAsync,

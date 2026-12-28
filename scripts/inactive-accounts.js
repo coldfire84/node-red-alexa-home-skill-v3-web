@@ -219,6 +219,9 @@ async function main(o) {
     } catch (e) {
       if (e instanceof TaskRequestError) throw new Refused(e.message);
       throw e;
+    } finally {
+      // Before the database is closed below
+      await runner.stopAsync();
     }
     console.log(report(Object.assign(job.newCounts(), run.counts), true));
     console.log(

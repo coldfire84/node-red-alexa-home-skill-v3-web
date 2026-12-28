@@ -264,6 +264,9 @@ require('./loaders/shutdown').onSignals({
     () => tasks.stopAsync(),
   ],
   budgetMs: 5000,
+  // Once the tasks above have stopped (the scheduled task runner among
+  // them), so no run uses the database after it is closed
+  close: () => require('./models/mongoose').disconnect(),
 });
 
 createServer();

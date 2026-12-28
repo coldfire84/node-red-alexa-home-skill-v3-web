@@ -30,6 +30,11 @@ const ScheduledTask = new mongoose.Schema(
     pace: { type: mongoose.Schema.Types.Mixed, default: null },
     // { runId, status, finishedAt }
     lastRun: { type: mongoose.Schema.Types.Mixed, default: null },
+    // The record of the run just ended (models/task-run.js), written in
+    // the same update that releases the lease and removed once it is in
+    // the run history: a process that stops in between leaves it here,
+    // and the next check copies it to the history
+    unrecorded: { type: mongoose.Schema.Types.Mixed, default: null },
     // Failed real runs in a row, and retries used since the last run at
     // the run time
     failures: {
