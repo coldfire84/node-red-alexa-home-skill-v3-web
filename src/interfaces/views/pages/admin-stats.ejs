@@ -54,6 +54,9 @@
       <a class="chip chip-line" href="#diagnostics">Diagnostics</a>
     </nav>
   </header>
+  <% if (stats.counting) { %>
+  <p class="alert alert-info mt-4" role="status" data-counting>The app is counting again. <a href="/admin/stats">Reload the page</a> in a moment to see the new figures.</p>
+  <% } %>
 
   <section class="stats-section" id="health" aria-labelledby="health-heading">
     <h2 id="health-heading">Health</h2>

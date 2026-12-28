@@ -17,6 +17,9 @@
   <header class="stats-head">
     <h1>Unused accounts</h1>
   </header>
+  <% if (report.counting) { %>
+  <p class="alert alert-info mt-4" role="status" data-counting>The app is counting again. <a href="/admin/unused-accounts">Reload the page</a> in a moment to see the new figures.</p>
+  <% } %>
 
   <section class="stats-section" aria-labelledby="summary-heading">
     <h2 id="summary-heading">Summary</h2>

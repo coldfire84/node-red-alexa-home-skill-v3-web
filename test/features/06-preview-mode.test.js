@@ -59,6 +59,8 @@ module.exports = async (t, { app, broker, SRC }) => {
 
   await t.test('preview mode: scheduled tasks do not start or run, and nothing about them is written', async () => {
     assert.ok(!preview.seen.timers.some((x) => x.from.includes('scheduled-tasks')), JSON.stringify(preview.seen.timers));
+    // Statistics and Unused accounts are counted when opened, with no timer
+    assert.ok(!preview.seen.timers.some((x) => x.from.includes('background-count')), JSON.stringify(preview.seen.timers));
     assert.equal(preview.taskRequest, '409 Tasks run only on the live site.');
     assert.deepEqual(preview.taskStatus, { preview: true, tasks: 1 });
     assert.deepEqual(preview.notices, []);

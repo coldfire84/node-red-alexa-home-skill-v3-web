@@ -5,7 +5,11 @@
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). Results are cached in memory for ten minutes.
+// daily totals (usage.js). In the live app they are counted every ten
+// minutes in the background (background-count.js); otherwise when the page
+// is opened, and kept for ten minutes.
+const { setImmediate: yieldAsync } = require('node:timers/promises');
+const { createBackgroundCount } = require('./background-count');
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
@@ -40,6 +44,25 @@ const AUTOMATIC_SOURCES = ['nodeRed'];
 // typed by a user never reaches the page
 const KNOWN_CATEGORIES = new Set(deviceRules.DISPLAY_CATEGORIES);
 const KNOWN_CAPABILITIES = new Set(deviceRules.CAPABILITIES);
+// The device fields the counts and the rules read (device-rules.js
+// problems and alexaDefaults, alexa-inventory.js alexaEligibility)
+const DEVICE_FIELDS = {
+  _id: 0,
+  username: 1,
+  endpointId: 1,
+  friendlyName: 1,
+  description: 1,
+  displayCategories: 1,
+  capabilities: 1,
+  reportState: 1,
+  cookie: 1,
+  'attributes.temperatureScale': 1,
+  'attributes.thermostatModes': 1,
+  'attributes.temperatureRange': 1,
+  'attributes.colorTemperatureRange': 1,
+};
+// Devices read between pauses that let the app answer other requests
+const YIELD_EVERY = 500;
 const NONE = '(none)';
 const OTHER = '(other)';
 
@@ -279,11 +302,12 @@ async function deviceStatsAsync(Devices) {
   const reportState = { on: 0, off: 0 };
   let total = 0;
   let withProblems = 0;
-  const cursor = Devices.find({}, { state: 0, _id: 0, __v: 0 })
+  const cursor = Devices.find({}, DEVICE_FIELDS)
     .lean()
     .cursor({ batchSize: 2000 });
   for await (const device of cursor) {
     total += 1;
+    if (total % YIELD_EVERY === 0) await yieldAsync();
     let account = perAccount.get(device.username);
     if (!account) {
       account = { devices: 0, alexa: [] };
@@ -647,9 +671,9 @@ async function usageStatsAsync(UsageDay, at) {
 }
 
 /**
- * The statistics, cached. models(): { Account, Devices, UsageDay };
- * nodeRedClients: node-red-clients.js (counted live, not cached); now():
- * the clock, a Date.
+ * The statistics. models(): { Account, Devices, UsageDay };
+ * nodeRedClients: node-red-clients.js (counted live, not kept); now(): the
+ * clock, a Date. start() counts in the background (background-count.js).
  */
 function createAdminStats({
   models,
@@ -658,13 +682,14 @@ function createAdminStats({
   duplicateInstalls,
   now,
   cacheMs,
+  intervalMs,
+  firstDelayMs,
+  waitMs,
 } = {}) {
   const settings = {
     now: now || (() => new Date()),
     cacheMs: cacheMs === undefined ? CACHE_MS : cacheMs,
   };
-  let cached = null;
-  let inflight = null;
 
   async function computeAsync() {
     const { Account, Devices, UsageDay } = models();
@@ -684,23 +709,24 @@ function createAdminStats({
     };
   }
 
-  /** The statistics; recomputed when older than cacheMs, or on refresh. */
+  const background = createBackgroundCount({
+    name: 'Admin Stats',
+    countAsync: computeAsync,
+    clock: () => settings.now(),
+    cacheMs: () => settings.cacheMs,
+    intervalMs,
+    firstDelayMs,
+    waitMs,
+  });
+
+  /**
+   * The statistics. Started: the last count at once; refresh counts again
+   * in the background. Otherwise counted again when older than cacheMs, or
+   * on refresh. counting: a count is still in progress.
+   */
   async function getAsync({ refresh = false } = {}) {
-    const time = settings.now().getTime();
-    if (!refresh && cached && time - cached.at < settings.cacheMs) {
-      return withLive(cached.value, true);
-    }
-    if (!inflight) {
-      inflight = computeAsync()
-        .then((value) => {
-          cached = { at: time, value };
-          return value;
-        })
-        .finally(() => {
-          inflight = null;
-        });
-    }
-    return withLive(await inflight, false);
+    const { value, fresh, counting } = await background.getAsync({ refresh });
+    return Object.assign(withLive(value, !fresh), { counting });
   }
 
   function withLive(value, fromCache) {
@@ -719,10 +745,17 @@ function createAdminStats({
   }
 
   function clearCache() {
-    cached = null;
+    background.clear();
   }
 
-  return { settings, getAsync, clearCache, computeAsync };
+  return {
+    settings,
+    getAsync,
+    clearCache,
+    computeAsync,
+    start: background.start,
+    stopAsync: background.stopAsync,
+  };
 }
 
 const defaultStats = createAdminStats({
@@ -746,6 +779,7 @@ module.exports = Object.assign(defaultStats, {
   HEALTH_DAYS,
   PROBLEM_OUTCOMES,
   approximatePercentile,
+  deviceStatsAsync,
   dayTotals,
   healthOf,
   inTimePercentile,

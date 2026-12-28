@@ -170,9 +170,15 @@ const createServer = async () => {
     // Subscribe only now the ACLs are there
     mqtt.subscriptions.allow();
     await listen();
-    // The scheduled tasks' timer (first check two minutes from now). The
-    // test runner checks them itself
-    if (process.env.NODE_ENV !== 'test') tasks.start();
+    // The scheduled tasks' timer (first check two minutes from now), and
+    // the Statistics and Unused accounts counts every 10 minutes (the first
+    // a minute from now), so their pages open at once. The test runner
+    // checks them itself
+    if (process.env.NODE_ENV !== 'test') {
+      tasks.start();
+      require('./services/admin-stats').start();
+      require('./services/unused-accounts-report').start();
+    }
   } catch (e) {
     logger.log(
       'error',
@@ -262,6 +268,9 @@ require('./loaders/shutdown').onSignals({
     // A scheduled task's run is stopped, recorded as interrupted and left
     // due for the next start
     () => tasks.stopAsync(),
+    // A Statistics or Unused accounts count in progress finishes first
+    () => require('./services/admin-stats').stopAsync(),
+    () => require('./services/unused-accounts-report').stopAsync(),
   ],
   budgetMs: 5000,
   // Only once the tasks above have stopped (the scheduled task runner

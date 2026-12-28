@@ -30,11 +30,14 @@
 // The add-in counts come from services/node-red-clients.js: in memory since
 // the app started, so a count of now, not a history.
 //
-// Worked out when the page is opened, from one pass over the accounts and
-// one grouping per token collection, and kept for 10 minutes.
+// Worked out from one pass over the accounts and one grouping per token
+// collection: in the live app every 10 minutes in the background
+// (background-count.js), otherwise when the page is opened, and kept for
+// 10 minutes.
 ///////////////////////////////////////////////////////////////////////////
 const { setImmediate: yieldAsync } = require('node:timers/promises');
 const lastSeen = require('./last-seen');
+const { createBackgroundCount } = require('./background-count');
 const { SETTINGS, addMonths } = require('./inactive-accounts');
 
 const CACHE_MS = 10 * 60 * 1000;
@@ -66,9 +69,10 @@ function createReport({
   clock = () => new Date(),
   cacheMs = CACHE_MS,
   trackingStart = SETTINGS.trackingStart,
+  intervalMs,
+  firstDelayMs,
+  waitMs,
 } = {}) {
-  let cached = null;
-
   /** The add-in counts: online now by version, and older add-ins without presence. */
   function addIns() {
     const s = nodeRedClients().summary();
@@ -169,22 +173,35 @@ function createReport({
     };
   }
 
-  /** The report; counted again when older than cacheMs, or on refresh. */
+  const background = createBackgroundCount({
+    name: 'Unused Accounts',
+    countAsync: computeAsync,
+    clock,
+    cacheMs,
+    intervalMs,
+    firstDelayMs,
+    waitMs,
+  });
+
+  /**
+   * The report. Started: the last count at once; refresh counts again in
+   * the background. Otherwise counted again when older than cacheMs, or on
+   * refresh. counting: a count is still in progress.
+   */
   async function getAsync({ refresh = false } = {}) {
-    const time = clock().getTime();
-    if (refresh || !cached || time - cached.time >= cacheMs) {
-      cached = { time, value: await computeAsync() };
-    }
-    return Object.assign({ cached: time !== cached.time }, cached.value, {
+    const { value, fresh, counting } = await background.getAsync({ refresh });
+    return Object.assign({ cached: !fresh, counting }, value, {
       addIns: addIns(),
     });
   }
 
-  const clearCache = () => {
-    cached = null;
+  return {
+    getAsync,
+    computeAsync,
+    clearCache: background.clear,
+    start: background.start,
+    stopAsync: background.stopAsync,
   };
-
-  return { getAsync, computeAsync, clearCache };
 }
 
 module.exports = Object.assign(createReport(), {

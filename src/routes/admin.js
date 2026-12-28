@@ -161,7 +161,8 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   }
 });
 ///////////////////////////////////////////////////////////////////////////
-// Statistics: counts only, cached for 10 minutes (services/admin-stats.js)
+// Statistics: counts only, counted every 10 minutes in the live app
+// (services/admin-stats.js)
 ///////////////////////////////////////////////////////////////////////////
 router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
   if (req.user.superuser !== true) return res.redirect(403, '/');
