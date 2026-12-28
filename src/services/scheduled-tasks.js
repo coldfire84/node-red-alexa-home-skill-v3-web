@@ -8,11 +8,19 @@
 // - A run starts only by taking the task's lease: one findOneAndUpdate
 //   that matches when the task is due (or a Run now or Dry run is waiting)
 //   and no live lease is held. Of two processes only one gets it. The
-//   holder renews the lease every minute (the heartbeat) and every write
-//   names the run id, so a process that lost its lease aborts its run and
-//   changes nothing of the new holder's.
-// - A lease that expired (a process that stopped or stalled) is taken
-//   over: its run is recorded as interrupted.
+//   holder renews the lease every minute (the heartbeat). Every write a
+//   run makes (heartbeat, send state, run record, last run, next run)
+//   matches its run id, so a process that lost its lease changes nothing.
+//   Before each side effect (an email, a deletion) the run checks its own
+//   deadline: it stops when its lease could have expired, even if a
+//   heartbeat write hangs.
+// - A lease that expired (a process that stopped or stalled) is cleared,
+//   in the same update that records the run as interrupted and applies
+//   the retry rule once; only the process whose update matched writes its
+//   record.
+// - A run's end sets the next run time from the task's settings as they
+//   are then: the update matches the settings version it was worked out
+//   from, and is worked out again if an admin changed them meanwhile.
 // - Each run leaves one record (models/task-run.js) with its outcome and
 //   counts (finite numbers only); the newest 100 per task are kept.
 // - A real run that fails is retried after an hour, at most twice, then
@@ -21,11 +29,16 @@
 // - The timer is unref'd; it checks two minutes after start, then every
 //   hour or at the earliest due run if sooner. Tasks run one after
 //   another, never side by side in a process.
-// - Shutdown aborts the run, waits up to 3 seconds, records it as
-//   interrupted and releases the lease, leaving the task due.
+// - Shutdown aborts the run, which stops before its next side effect, and
+//   waits up to 3 seconds for it to be recorded as interrupted and the
+//   lease released (the task stays due). A run that cannot stop in time
+//   keeps its lease, which expires.
 // - Preview mode: nothing starts and nothing is written.
-// Tasks must stop between items when ctx.signal is aborted, never hold the
-// event loop, and be safe if a second run overlaps briefly.
+// Tasks must stop between items when ctx.signal is aborted, call
+// ctx.live() just before each side effect (and stop when it is false),
+// never hold the event loop, and be safe if a second run overlaps briefly.
+// A task can refuse real runs for now (applyBlocked: the reason, or null);
+// dry runs still work.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const logger = require('../loaders/logger');
@@ -47,8 +60,22 @@ const DEFAULTS = {
   keepRuns: 100,
 };
 const NAME = /^[a-z0-9-]{1,40}$/;
-// Fixed reason texts a task may give (TaskError)
-const REASON = /^[a-z][a-z ]{0,39}$/;
+// The reasons a run record or an alert may give: the runner's own, and
+// those tasks declare (task.reasons) for their TaskErrors
+const REASONS = new Set([
+  'lease expired',
+  'lease lost',
+  'lease would expire',
+  'app stopped',
+  'bad limit',
+  'preview mode',
+  'no mail settings',
+  'notice not live',
+  'some items failed',
+  'unexpected error',
+]);
+// Task titles by name, from the code (for the alerts)
+const TITLES = new Map();
 const COUNT_NAME = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 const STOPPED = 'app stopped';
 
@@ -138,13 +165,26 @@ const newId = () => crypto.randomBytes(8).toString('hex');
 const mailSettings = () =>
   Boolean(process.env.MAIL_SERVER && process.env.MAIL_USER);
 const isDuplicate = (e) => e && e.code === 11000;
-const reasonOf = (e) => {
-  if (e instanceof TaskError && REASON.test(String(e.reason))) return e.reason;
-  const name = e && e.name;
-  return typeof name === 'string' && /^[A-Za-z]{1,40}$/.test(name)
-    ? name
+const reasonOf = (e) =>
+  e instanceof TaskError && REASONS.has(e.reason)
+    ? e.reason
+    : 'unexpected error';
+const errorName = (e) =>
+  e && typeof e.name === 'string' && /^[A-Za-z]{1,40}$/.test(e.name)
+    ? e.name
     : 'Error';
-};
+
+/** A forecast with numbers only, in its known shape (or null). */
+function forecastOf(forecast) {
+  if (!forecast || typeof forecast !== 'object') return null;
+  const comingUp = {};
+  for (const days of [7, 30, 90])
+    comingUp[days] = countsOf(forecast.comingUp && forecast.comingUp[days]);
+  const backlog = countsOf(forecast.backlog);
+  if (forecast.backlog && typeof forecast.backlog.finished === 'boolean')
+    backlog.finished = forecast.backlog.finished;
+  return { comingUp, backlog };
+}
 
 /**
  * A runner. owner: this process (a random id); clock: the time;
@@ -171,9 +211,10 @@ function createRunner({
   let timer = null;
   let checking = null;
   let again = false;
-  // The run in progress in this process
+  // The run in progress in this process, and the promise of its whole
+  // execution (run, record, release)
   let current = null;
-  const finished = new Set();
+  let active = null;
 
   function register(task) {
     if (!NAME.test(String(task.name))) throw new Error('bad task name');
@@ -185,6 +226,8 @@ function createRunner({
     )
       throw new Error('bad task hour');
     if (typeof task.run !== 'function') throw new Error('a task needs run()');
+    for (const reason of task.reasons || []) REASONS.add(reason);
+    TITLES.set(task.name, task.title);
     registry.set(
       task.name,
       Object.assign({ needs: [], leaseMs: settings.leaseMs }, task)
@@ -250,57 +293,102 @@ function createRunner({
       key: task.name,
       facts: {
         task: task.name,
-        title: task.title,
         status: run.status,
-        reason: run.reason || 'failures',
+        reason: REASONS.has(run.reason) ? run.reason : 'unexpected error',
         failures: failures,
         at: run.finishedAt,
       },
     });
   }
 
-  /** A lease found expired: its run is recorded as interrupted. */
-  async function takenOverAsync(task, lease) {
-    const now = clock();
-    const run = {
+  /**
+   * Ends a run in one update that matches its run id and the settings
+   * version read in doc: releases the lease, sets the last run and, from
+   * the retry rule and the settings as they are in doc, the next run and
+   * the failures. Resolves the change made, or null when nothing matched.
+   */
+  async function closeAsync(task, doc, run) {
+    const { ScheduledTask } = models();
+    const change = afterRun(
+      {
+        status: run.status,
+        reason: run.reason,
+        mode: run.mode,
+        trigger: run.trigger,
+        failures: doc.failures,
+        hourUtc: doc.hourUtc,
+        finishedAt: run.finishedAt,
+      },
+      settings
+    );
+    const set = { lease: null };
+    if (run.mode === 'apply')
+      set.lastRun = {
+        runId: run._id,
+        status: run.status,
+        finishedAt: run.finishedAt,
+      };
+    if (change) {
+      // A task switched off stays without a next run
+      set.nextRunAt = doc.enabled ? change.nextRunAt : null;
+      set.failures = change.failures;
+    }
+    const result = await ScheduledTask.updateOne(
+      { _id: task.name, 'lease.runId': run._id, version: doc.version || 0 },
+      { $set: set }
+    );
+    return result.matchedCount === 1 ? { change } : null;
+  }
+
+  /**
+   * Records run as ended, if this process still holds its lease: the end
+   * first (closeAsync, again if the settings changed meanwhile), then the
+   * record and the alert. Resolves false when the lease was lost: the
+   * process that took it over records the run.
+   */
+  async function endAsync(task, run) {
+    const { ScheduledTask } = models();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const doc = await ScheduledTask.findById(task.name).lean();
+      if (!doc || !doc.lease || doc.lease.runId !== run._id) return false;
+      const closed = await closeAsync(task, doc, run);
+      if (!closed) continue;
+      await insertRunAsync(run);
+      await alertAsync(
+        task,
+        run,
+        closed.change ? closed.change.failures.count : doc.failures.count || 0
+      );
+      return true;
+    }
+    log.log('warn', '[Tasks] Could not record the end of a run', {
+      task: task.name,
+    });
+    return false;
+  }
+
+  /** Clears a lease that expired, recording its run as interrupted. */
+  async function sweepAsync(task) {
+    const { ScheduledTask } = models();
+    const doc = await ScheduledTask.findById(task.name).lean();
+    const lease = doc && doc.lease;
+    if (!lease || !(lease.expiresAt < clock())) return;
+    const ended = await endAsync(task, {
       _id: lease.runId,
       task: task.name,
       mode: lease.mode,
       trigger: lease.trigger,
+      by: lease.by,
       status: 'interrupted',
       reason: 'lease expired',
       startedAt: lease.startedAt,
-      finishedAt: now,
+      finishedAt: clock(),
       counts: countsOf(lease.counts),
-    };
-    await insertRunAsync(run);
-    log.log('warn', '[Tasks] Run cut off (lease expired)', {
-      task: task.name,
     });
-    if (lease.mode === 'apply' && lease.trigger !== 'cli') {
-      const { ScheduledTask } = models();
-      const doc = await ScheduledTask.findOneAndUpdate(
-        { _id: task.name },
-        {
-          $inc: { 'failures.count': 1 },
-          $set: {
-            lastRun: { runId: run._id, status: run.status, finishedAt: now },
-          },
-        },
-        { new: true }
-      ).lean();
-      await alertAsync(task, run, (doc && doc.failures.count) || 1);
-    }
-  }
-
-  /** Clears a lease that expired, recording its run. */
-  async function sweepAsync(task) {
-    const { ScheduledTask } = models();
-    const before = await ScheduledTask.findOneAndUpdate(
-      { _id: task.name, 'lease.expiresAt': { $lt: clock() } },
-      { $set: { lease: null } }
-    ).lean();
-    if (before && before.lease) await takenOverAsync(task, before.lease);
+    if (ended)
+      log.log('warn', '[Tasks] Run cut off (lease expired)', {
+        task: task.name,
+      });
   }
 
   /**
@@ -342,17 +430,12 @@ function createRunner({
       const before = await ScheduledTask.findOneAndUpdate(
         {
           _id: task.name,
-          $and: [
-            {
-              $or: [{ lease: null }, { 'lease.expiresAt': { $lt: now } }],
-            },
-            kind.when,
-          ],
+          // An expired lease is cleared and recorded first (sweepAsync)
+          $and: [{ lease: null }, kind.when],
         },
         { $set: set }
       ).lean();
       if (!before) continue;
-      if (before.lease) await takenOverAsync(task, before.lease);
       let trigger = kind.trigger;
       if (
         trigger === 'schedule' &&
@@ -378,67 +461,40 @@ function createRunner({
   }
 
   async function finishAsync(task, run) {
-    if (finished.has(run._id)) return false;
-    finished.add(run._id);
-    const { ScheduledTask } = models();
     run.finishedAt = clock();
-    const doc = await ScheduledTask.findById(task.name).lean();
-    const change =
-      doc && doc.lease && doc.lease.runId === run._id
-        ? afterRun(
-            {
-              status: run.status,
-              reason: run.reason,
-              mode: run.mode,
-              trigger: run.trigger,
-              failures: doc.failures,
-              hourUtc: doc.hourUtc,
-              finishedAt: run.finishedAt,
-            },
-            settings
-          )
-        : null;
-    const set = { lease: null };
-    if (run.mode === 'apply')
-      set.lastRun = {
-        runId: run._id,
-        status: run.status,
-        finishedAt: run.finishedAt,
-      };
-    if (change) {
-      // A task switched off meanwhile stays without a next run
-      set.nextRunAt = doc.enabled ? change.nextRunAt : null;
-      set.failures = change.failures;
-    }
-    const released = await ScheduledTask.updateOne(
-      { _id: task.name, 'lease.runId': run._id },
-      { $set: set }
-    );
-    // Lost to a take-over, which recorded this run already
-    await insertRunAsync(run);
+    const ended = await endAsync(task, run);
     log.log(
       'info',
       '[Tasks] ' + task.name + ' ' + run.mode + ' run: ' + run.status,
-      {
-        reason: run.reason,
-        counts: run.counts,
-      }
+      { reason: run.reason, counts: run.counts, recorded: ended }
     );
-    if (released.matchedCount === 1)
-      await alertAsync(
-        task,
-        run,
-        change ? change.failures.count : (doc && doc.failures.count) || 0
-      );
-    return released.matchedCount === 1;
+    return ended;
+  }
+
+  /**
+   * False, and the run stopped, when its lease could have expired by its
+   * own deadline (the last renewal plus leaseMs less the margin), whether
+   * or not a heartbeat is still waiting for the database.
+   */
+  function holds(run) {
+    if (run.controller.signal.aborted) return false;
+    if (
+      clock().getTime() >=
+      run.renewedAt + run.task.leaseMs - settings.marginMs
+    ) {
+      run.controller.abort('lease would expire');
+      return false;
+    }
+    return true;
   }
 
   /** Renews the lease of the run in progress (every heartbeatMs; tests call it). */
   async function beatAsync() {
     const run = current;
-    if (!run || run.controller.signal.aborted) return;
+    if (!run || !holds(run) || run.beating) return;
     const { ScheduledTask } = models();
     const now = clock();
+    run.beating = true;
     try {
       const result = await ScheduledTask.updateOne(
         { _id: run.task.name, 'lease.runId': run.record._id },
@@ -453,9 +509,42 @@ function createRunner({
       if (result.matchedCount === 0) run.controller.abort('lease lost');
       else run.renewedAt = now.getTime();
     } catch (e) {
-      if (now.getTime() - run.renewedAt >= run.task.leaseMs - settings.marginMs)
-        run.controller.abort('lease would expire');
+      holds(run);
+    } finally {
+      run.beating = false;
     }
+  }
+
+  /**
+   * The send state of a task's emails, kept in its document (pace) and
+   * shared by every run, whatever started it. Changed only by the run
+   * holding the lease; a run that finds it lost stops.
+   */
+  function paceStoreFor(task, runId, controller) {
+    const { ScheduledTask } = models();
+    return {
+      async readAsync() {
+        const doc = await ScheduledTask.findById(task.name, { pace: 1 }).lean();
+        return (doc && doc.pace) || {};
+      },
+      async takeAsync(expectedLastAt, nextState) {
+        const result = await ScheduledTask.updateOne(
+          {
+            _id: task.name,
+            'lease.runId': runId,
+            'pace.lastAt': expectedLastAt || null,
+          },
+          { $set: { pace: nextState } }
+        );
+        if (result.matchedCount === 1) return true;
+        const held = await ScheduledTask.countDocuments({
+          _id: task.name,
+          'lease.runId': runId,
+        });
+        if (!held) controller.abort('lease lost');
+        return false;
+      },
+    };
   }
 
   /** Runs a claimed task to its end and records it. Resolves the record. */
@@ -483,6 +572,14 @@ function createRunner({
     if (!record.status && preview.enabled()) {
       record.status = 'refused';
       record.reason = 'preview mode';
+    }
+    if (!record.status && apply && task.applyBlocked && task.applyBlocked()) {
+      record.status = 'refused';
+      record.reason = 'notice not live';
+    }
+    if (!record.status && stopping) {
+      record.status = 'interrupted';
+      record.reason = STOPPED;
     }
     if (
       !record.status &&
@@ -517,6 +614,9 @@ function createRunner({
         log: (level, message, ...rest) =>
           log.log(level, prefix + message, ...rest),
       },
+      // Call just before each side effect: false means stop now
+      live: () => holds(run),
+      paceStore: paceStoreFor(task, claim.runId, controller),
       progress: (counts) => {
         run.progress = countsOf(counts);
       },
@@ -531,7 +631,7 @@ function createRunner({
       try {
         result = await task.run(ctx);
         if (!apply && task.forecast && !controller.signal.aborted)
-          record.forecast = await task.forecast(ctx);
+          record.forecast = forecastOf(await task.forecast(ctx));
       } catch (e) {
         error = e;
       }
@@ -540,7 +640,6 @@ function createRunner({
     const { result, error } = await run.promise;
     if (beat) clearInterval(beat);
     if (current === run) current = null;
-    if (finished.has(record._id)) return record;
     if (controller.signal.aborted) {
       record.status = 'interrupted';
       record.reason = String(controller.signal.reason);
@@ -550,7 +649,7 @@ function createRunner({
       record.reason = reasonOf(error);
       record.counts = countsOf(error.counts || run.progress);
       if (!(error instanceof TaskError))
-        log.log('error', prefix + 'run failed', { error: record.reason });
+        log.log('error', prefix + 'run failed', { error: errorName(error) });
     } else {
       record.counts = countsOf(result);
       record.status = hasFailures(record.counts) ? 'failed' : 'ok';
@@ -567,7 +666,17 @@ function createRunner({
     for (let i = 0; i < 3 && !stopping; i++) {
       const claim = await claimAsync(task);
       if (!claim) return;
-      await executeAsync(task, claim);
+      await trackAsync(executeAsync(task, claim));
+    }
+  }
+
+  /** Keeps the promise of the execution in progress (shutdown waits for it). */
+  async function trackAsync(promise) {
+    active = promise;
+    try {
+      return await promise;
+    } finally {
+      if (active === promise) active = null;
     }
   }
 
@@ -588,7 +697,7 @@ function createRunner({
           } catch (e) {
             log.log('error', '[Tasks] Check failed', {
               task: task.name,
-              error: reasonOf(e),
+              error: errorName(e),
             });
           }
         }
@@ -651,29 +760,35 @@ function createRunner({
     if (started && !stopping) tick();
   }
 
-  /** On shutdown: no new runs; the run in progress is stopped and recorded. */
+  /**
+   * On shutdown: no new runs; the run in progress is stopped before its
+   * next side effect, and recorded and released if that happens within
+   * stopWaitMs. Otherwise its lease is left to expire.
+   */
   async function stopAsync() {
     stopping = true;
     if (timer) clearTimeout(timer);
     timer = null;
-    const run = current;
-    if (!run) return;
-    run.controller.abort(STOPPED);
+    if (current) current.controller.abort(STOPPED);
+    const pending = checking || active;
+    if (!pending) return;
     let waited;
-    await Promise.race([
-      run.promise,
+    const late = await Promise.race([
+      pending.then(
+        () => false,
+        () => false
+      ),
       new Promise((resolve) => {
-        waited = setTimeout(resolve, settings.stopWaitMs);
+        waited = setTimeout(() => resolve(true), settings.stopWaitMs);
         if (waited.unref) waited.unref();
       }),
     ]);
     clearTimeout(waited);
-    if (!finished.has(run.record._id)) {
-      run.record.status = 'interrupted';
-      run.record.reason = STOPPED;
-      run.record.counts = countsOf(run.progress);
-      await finishAsync(run.task, run.record);
-    }
+    if (late)
+      log.log(
+        'warn',
+        '[Tasks] A run did not stop in time; its lease will expire'
+      );
   }
 
   /** Run task now from the script: takes the lease or refuses. Resolves the record. */
@@ -686,7 +801,7 @@ function createRunner({
     await sweepAsync(task);
     const claim = await claimAsync(task, { cli: true });
     if (!claim) throw new TaskRequestError(409, 'another run is in progress');
-    return executeAsync(task, claim, { adjustLimits });
+    return trackAsync(executeAsync(task, claim, { adjustLimits }));
   }
 
   // Admin page ////////////////////////////////////////////////////////////
@@ -707,7 +822,17 @@ function createRunner({
     const entry = { subject: 'task:' + name, at: clock(), by, action };
     if (from !== undefined) entry.from = from;
     if (to !== undefined) entry.to = to;
-    await AdminAudit.create(entry);
+    // The change is made already: a failed audit write is logged, and
+    // does not make the change look failed
+    try {
+      await AdminAudit.create(entry);
+    } catch (e) {
+      log.log('error', '[Tasks] Could not write the audit entry', {
+        task: name,
+        action,
+        error: errorName(e),
+      });
+    }
   }
 
   /** A change matched on { _id, version }, raising version; 409 when stale. */
@@ -736,6 +861,8 @@ function createRunner({
         409,
         'this task sends email: set MAIL_SERVER and MAIL_USER first'
       );
+    const blocked = enabled && task.applyBlocked && task.applyBlocked();
+    if (blocked) throw new TaskRequestError(409, blocked);
     await ensureAsync(task);
     const { ScheduledTask } = models();
     const doc = await ScheduledTask.findById(name).lean();
@@ -765,6 +892,11 @@ function createRunner({
     poke();
   }
 
+  /**
+   * Run now (apply) or Dry run (dry): one request may wait at a time; a
+   * second while one waits changes nothing and is not an error (a double
+   * click). Resolves { waiting: true } then, else { requested: true }.
+   */
   async function requestRunAsync(name, { mode, by }) {
     const task = taskOr404(name);
     if (mode !== 'apply' && mode !== 'dry')
@@ -774,6 +906,9 @@ function createRunner({
         409,
         'this task sends email: set MAIL_SERVER and MAIL_USER first'
       );
+    const blocked =
+      mode === 'apply' && task.applyBlocked && task.applyBlocked();
+    if (blocked) throw new TaskRequestError(409, blocked);
     await ensureAsync(task);
     const { ScheduledTask } = models();
     const now = clock();
@@ -788,14 +923,14 @@ function createRunner({
     });
     if (result.matchedCount !== 1) {
       const doc = await ScheduledTask.findById(name).lean();
+      if (doc.request) return { waiting: true };
       if (mode === 'apply' && !doc.enabled)
         throw new TaskRequestError(409, 'switch the task on first');
-      if (doc.request)
-        throw new TaskRequestError(409, 'a run is already waiting to start');
       throw new TaskRequestError(409, 'a run is going; wait for it to finish');
     }
     await auditAsync(name, by, mode === 'dry' ? 'dry-run' : 'run');
     poke();
+    return { requested: true };
   }
 
   /** What the Admin page shows: tasks, leases, recent runs and changes. Reads only. */
@@ -846,22 +981,47 @@ function createRunner({
           ? { mode: doc.request.mode, at: doc.request.at }
           : null,
         lease,
-        lastRun: doc.lastRun || null,
-        failures: doc.failures || { count: 0, retries: 0 },
+        lastRun: doc.lastRun
+          ? { status: doc.lastRun.status, finishedAt: doc.lastRun.finishedAt }
+          : null,
+        failures: {
+          count: (doc.failures && doc.failures.count) || 0,
+          retries: (doc.failures && doc.failures.retries) || 0,
+        },
+        applyBlocked: (task.applyBlocked && task.applyBlocked()) || null,
+        // Emails sent today by any run of this task, and the last one
+        sent:
+          doc.pace && doc.pace.day
+            ? {
+                day: doc.pace.day,
+                count: Number(doc.pace.used) || 0,
+                lastAt: doc.pace.lastAt || null,
+              }
+            : null,
         facts: task.facts ? task.facts({ limits, hourUtc: doc.hourUtc }) : [],
         warnings: task.warnings
           ? task.warnings({ limits, hourUtc: doc.hourUtc })
           : [],
         limits: limits || null,
         limitError: limitError || null,
-        runs: await TaskRun.find({ task: task.name })
-          .sort({ startedAt: -1 })
-          .limit(runs)
-          .lean(),
-        changes: await AdminAudit.find({ subject: 'task:' + task.name })
-          .sort({ at: -1 })
-          .limit(audits)
-          .lean(),
+        runs: (
+          await TaskRun.find({ task: task.name })
+            .sort({ startedAt: -1 })
+            .limit(runs)
+            .lean()
+        ).map(runView),
+        changes: (
+          await AdminAudit.find({ subject: 'task:' + task.name })
+            .sort({ at: -1 })
+            .limit(audits)
+            .lean()
+        ).map((c) => ({
+          at: c.at,
+          by: c.by,
+          action: c.action,
+          from: typeof c.from === 'number' ? c.from : undefined,
+          to: typeof c.to === 'number' ? c.to : undefined,
+        })),
       });
     }
     return {
@@ -869,6 +1029,27 @@ function createRunner({
       preview: preview.enabled(),
       mailReady: mailReady(),
       tasks: out,
+    };
+  }
+
+  /** A run record as the Admin page shows it: named fields only. */
+  function runView(r) {
+    return {
+      _id: r._id,
+      mode: r.mode,
+      trigger: r.trigger,
+      by: r.by,
+      status: r.status,
+      reason: REASONS.has(r.reason)
+        ? r.reason
+        : r.reason
+          ? 'unexpected error'
+          : undefined,
+      startedAt: r.startedAt,
+      finishedAt: r.finishedAt,
+      counts: countsOf(r.counts),
+      limits: countsOf(r.limits),
+      forecast: forecastOf(r.forecast),
     };
   }
 
@@ -908,21 +1089,23 @@ function defineAlerts(notifications) {
     interrupted: 'was interrupted',
   };
   const site = () => 'https://' + (process.env.WEB_HOSTNAME || 'localhost');
+  const titleOf = (f) => TITLES.get(f.task) || 'A scheduled task';
   notifications.defineType('task.failed', {
     severity: 'warning',
+    // Code-owned values only: the title comes from the task's definition,
+    // the status and the reason from fixed lists
     facts: {
       task: 'name',
-      title: 'text',
-      status: 'name',
-      reason: 'text',
+      status: new Set(Object.keys(words)),
+      reason: REASONS,
       failures: 'number',
       at: 'date',
     },
     link: '/admin/tasks',
     linkText: 'View tasks',
-    subject: (f) => 'Scheduled task failed: ' + f.title,
+    subject: (f) => 'Scheduled task failed: ' + titleOf(f),
     summary: (f, streak) =>
-      f.title +
+      titleOf(f) +
       ' ' +
       (words[f.status] || f.status) +
       ' at ' +
@@ -939,7 +1122,7 @@ function defineAlerts(notifications) {
         : ''),
     text: (f, streak) =>
       [
-        f.title +
+        titleOf(f) +
           ' ' +
           (words[f.status] || f.status) +
           ' at ' +
@@ -967,6 +1150,8 @@ module.exports = Object.assign(createRunner(), {
   defineAlerts,
   next,
   countsOf,
+  forecastOf,
+  REASONS,
   hasFailures,
   afterRun,
   TaskError,

@@ -164,12 +164,10 @@ module.exports = async (t, { fixtures, SRC }) => {
       }
     });
 
-    await t.test('a lease expiring mid-run is taken over; the old holder aborts and changes nothing of the new one', async () => {
+    await t.test('a lease that expired is cleared and recorded once, with one retry used; the old holder then writes nothing', async () => {
       const name = newName();
       now = at('2027-04-01T03:00:00Z');
       const aStarted = deferred();
-      const bStarted = deferred();
-      const releaseB = deferred();
       let aReason;
       let call = 0;
       const def = task(name, async (ctx) => {
@@ -180,8 +178,6 @@ module.exports = async (t, { fixtures, SRC }) => {
           aReason = ctx.signal.reason;
           return { done: 2 };
         }
-        bStarted.resolve();
-        await releaseB.promise;
         return { done: 5 };
       });
       const a = runner('app:a');
@@ -193,31 +189,209 @@ module.exports = async (t, { fixtures, SRC }) => {
       const aTick = a.tick();
       await aStarted.promise;
       const aRunId = (await doc(name)).lease.runId;
-      // A stalls: no heartbeat, and the lease runs out
+      // A stalls: no heartbeat, and the lease runs out. B's check records it
       now = new Date(now.getTime() + 11 * MIN);
-      const bTick = b.tick();
-      await bStarted.promise;
-      const held = await doc(name);
-      assert.notEqual(held.lease.runId, aRunId, 'B holds the lease');
-      assert.equal(held.lease.owner, 'app:b');
+      notes.length = 0;
+      await b.tick();
+      let d = await doc(name);
+      assert.equal(d.lease, null);
+      assert.deepEqual(d.failures, { count: 1, retries: 1 }, 'one retry used');
+      assert.equal(d.nextRunAt.toISOString(), '2027-04-01T04:11:00.000Z');
+      assert.equal(d.lastRun.runId, aRunId);
       const cutOff = await TaskRun.findById(aRunId).lean();
       assert.equal(cutOff.status, 'interrupted');
       assert.equal(cutOff.reason, 'lease expired');
-      // A wakes up: its next heartbeat finds the lease gone
+      assert.equal(notes.filter((n) => n.kind === 'notify').length, 1);
+      // A wakes up: past its own deadline (or finding the lease gone) it
+      // stops, and its end matches nothing
       await a.beatAsync();
       await aTick;
-      assert.equal(aReason, 'lease lost');
-      const during = await doc(name);
-      assert.equal(during.lease.runId, held.lease.runId, "A's finish left B's lease");
-      assert.equal(String(during.nextRunAt), String(held.nextRunAt), "and B's next run");
-      assert.deepEqual(during.failures, held.failures);
-      releaseB.resolve();
-      await bTick;
+      assert.ok(['lease would expire', 'lease lost'].includes(aReason), aReason);
+      assert.deepEqual(await doc(name), d, 'nothing written by the old holder');
+      assert.equal((await TaskRun.findById(aRunId).lean()).reason, 'lease expired');
+      assert.equal(await TaskRun.countDocuments({ task: name }), 1);
+      // The retry, an hour later
+      now = at('2027-04-01T04:11:00Z');
+      await b.tick();
       const runs = await records(name);
-      assert.equal(runs.length, 2, 'one record per run id');
-      assert.equal(runs.find((r) => r._id === aRunId).reason, 'lease expired');
-      assert.equal(runs.find((r) => r._id !== aRunId).status, 'ok');
-      assert.equal((await doc(name)).lease, null);
+      assert.equal(runs.length, 2);
+      assert.equal(runs[1].trigger, 'retry');
+      assert.equal(runs[1].status, 'ok');
+      d = await doc(name);
+      assert.deepEqual(d.failures, { count: 0, retries: 0 });
+    });
+
+    await t.test('runs cut off again and again use the retries once each, then wait for the run time', async () => {
+      const name = newName();
+      now = at('2027-04-11T03:00:00Z');
+      const r = runner('app:a');
+      r.register(task(name, async () => ({})));
+      await r.ensureAsync(r.get(name));
+      await ScheduledTask.updateOne({ _id: name }, { $set: { enabled: true, nextRunAt: at('2027-04-12T03:00:00Z') } });
+      const crash = (runId) =>
+        ScheduledTask.updateOne({ _id: name }, { $set: { lease: { owner: 'app:gone', runId, mode: 'apply', trigger: 'schedule', startedAt: clock(), heartbeatAt: clock(), expiresAt: new Date(now.getTime() - 1) } } });
+      const seen = [];
+      for (const runId of ['c0ffee0000000001', 'c0ffee0000000002', 'c0ffee0000000003']) {
+        await crash(runId);
+        await r.tick();
+        const d = await doc(name);
+        seen.push([d.failures.count, d.failures.retries, d.nextRunAt.toISOString()]);
+        now = new Date(now.getTime() + MIN);
+      }
+      assert.deepEqual(seen, [
+        [1, 1, '2027-04-11T04:00:00.000Z'],
+        [2, 2, '2027-04-11T04:01:00.000Z'],
+        [3, 0, '2027-04-12T03:00:00.000Z'],
+      ]);
+      assert.equal(await TaskRun.countDocuments({ task: name, reason: 'lease expired' }), 3);
+    });
+
+    await t.test('the old holder finishing while the take-over is still writing its record: the record is the take-over\'s', async () => {
+      const name = newName();
+      now = at('2027-04-12T03:00:00Z');
+      const aStarted = deferred();
+      const aFinish = deferred();
+      const def = task(name, async (ctx) => {
+        aStarted.resolve();
+        await aFinish.promise;
+        return { done: 9 };
+      });
+      const a = runner('app:a');
+      const b = runner('app:b');
+      a.register(def);
+      b.register(def);
+      await a.ensureAsync(def);
+      await due(name);
+      const aTick = a.tick();
+      await aStarted.promise;
+      const aRunId = (await doc(name)).lease.runId;
+      now = new Date(now.getTime() + 11 * MIN);
+      // Hold the take-over's record insert until A has finished
+      const realCreate = TaskRun.create;
+      const insertGate = deferred();
+      TaskRun.create = async function (record, ...rest) {
+        if (record && record._id === aRunId && record.reason === 'lease expired') {
+          aFinish.resolve();
+          await aTick;
+          await insertGate.promise;
+        }
+        return realCreate.call(this, record, ...rest);
+      };
+      try {
+        const bTick = b.tick();
+        // A has finished; its end matched nothing
+        await aTick;
+        assert.equal(await TaskRun.countDocuments({ _id: aRunId }), 0, 'A wrote no record');
+        insertGate.resolve();
+        await bTick;
+      } finally {
+        TaskRun.create = realCreate;
+      }
+      const run = await TaskRun.findById(aRunId).lean();
+      assert.equal(run.status, 'interrupted');
+      assert.equal(run.reason, 'lease expired');
+      const d = await doc(name);
+      assert.equal(d.lastRun.status, 'interrupted');
+      assert.deepEqual(d.failures, { count: 1, retries: 1 });
+    });
+
+    await t.test('a heartbeat that hangs: the run stops by its own deadline before its next side effect', async () => {
+      const name = newName();
+      now = at('2027-04-13T03:00:00Z');
+      const started = deferred();
+      let effects = 0;
+      let stoppedAt = null;
+      const r = runner('app:a');
+      r.register(task(name, async (ctx) => {
+        started.resolve();
+        for (;;) {
+          await new Promise((res) => setTimeout(res, 2));
+          if (!ctx.live()) {
+            stoppedAt = clock();
+            return { effects };
+          }
+          effects += 1;
+        }
+      }));
+      await r.ensureAsync(r.get(name));
+      await due(name);
+      const real = ScheduledTask.updateOne;
+      const hung = [];
+      ScheduledTask.updateOne = function (filter, update, ...rest) {
+        if (update && update.$set && update.$set['lease.heartbeatAt']) return new Promise((res) => hung.push(res));
+        return real.call(this, filter, update, ...rest);
+      };
+      try {
+        const ticking = r.tick();
+        await started.promise;
+        now = new Date(now.getTime() + MIN);
+        r.beatAsync();
+        await new Promise((res) => setTimeout(res, 20));
+        assert.equal(stoppedAt, null, 'still running a minute in');
+        // Eight minutes since the last renewal: past leaseMs less the margin
+        now = new Date(now.getTime() + 7 * MIN);
+        await ticking;
+      } finally {
+        ScheduledTask.updateOne = real;
+        for (const res of hung) res({ matchedCount: 1 });
+      }
+      assert.equal(stoppedAt.toISOString(), '2027-04-13T03:08:00.000Z');
+      const [run] = await records(name);
+      assert.equal(run.status, 'interrupted');
+      assert.equal(run.reason, 'lease would expire');
+    });
+
+    await t.test('a schedule change, or off and on again, while a run ends: the next run follows the settings as they are', async () => {
+      for (const change of ['hour', 'off-on']) {
+        const name = newName();
+        now = at('2027-04-14T03:00:00Z');
+        const r = runner('app:a');
+        let armed = false;
+        r.register(task(name, async () => {
+          armed = true;
+          return { done: 1 };
+        }));
+        await r.ensureAsync(r.get(name));
+        await due(name);
+        const realFind = ScheduledTask.findById;
+        ScheduledTask.findById = function (...args) {
+          const query = realFind.apply(this, args);
+          if (!armed) return query;
+          armed = false;
+          return {
+            lean: async () => {
+              const stale = await query.lean();
+              // The admin acts after the end read the settings
+              if (change === 'hour') await r.setHourAsync(name, { hourUtc: 5, version: stale.version, by: 'admin-user' });
+              else {
+                await r.setEnabledAsync(name, { enabled: false, version: stale.version, by: 'admin-user' });
+                await r.setEnabledAsync(name, { enabled: true, version: stale.version + 1, by: 'admin-user' });
+              }
+              return stale;
+            },
+          };
+        };
+        try {
+          await r.tick();
+        } finally {
+          ScheduledTask.findById = realFind;
+        }
+        const d = await doc(name);
+        assert.equal(d.enabled, true, change);
+        assert.equal(d.lease, null, change);
+        assert.equal(d.nextRunAt.toISOString(), change === 'hour' ? '2027-04-14T05:00:00.000Z' : '2027-04-15T03:00:00.000Z', change);
+        assert.equal((await records(name))[0].status, 'ok');
+      }
+    });
+
+    await t.test('the run records and the audit entries expire: both TTL indexes exist', async () => {
+      const AdminAudit = require(path.join(SRC, 'models', 'admin-audit'));
+      await TaskRun.createIndexes();
+      await AdminAudit.createIndexes();
+      const ttl = async (model) =>
+        (await model.collection.indexes()).filter((i) => typeof i.expireAfterSeconds === 'number').map((i) => [Object.keys(i.key)[0], i.expireAfterSeconds]);
+      assert.deepEqual(await ttl(TaskRun), [['finishedAt', 400 * 24 * 60 * 60]]);
+      assert.deepEqual(await ttl(AdminAudit), [['at', 2 * 365 * 24 * 60 * 60]]);
     });
 
     await t.test('heartbeat writes failing: the run stops before its lease could expire', async () => {
@@ -332,6 +506,83 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.deepEqual((await records(name)).map((x) => x.status).sort(), ['interrupted', 'ok']);
     });
 
+    await t.test('shutdown while a run is being claimed: it is recorded as stopped before anything is done, and stays due', async () => {
+      const name = newName();
+      now = at('2027-04-15T03:00:00Z');
+      let calls = 0;
+      const a = runner('app:a');
+      a.register(task(name, async () => {
+        calls += 1;
+        return {};
+      }));
+      await a.ensureAsync(a.get(name));
+      await due(name);
+      const dueAt = (await doc(name)).nextRunAt;
+      const realClaim = ScheduledTask.findOneAndUpdate;
+      const claimed = deferred();
+      const gate = deferred();
+      ScheduledTask.findOneAndUpdate = function (...args) {
+        const query = realClaim.apply(this, args);
+        if (!(args[1] && args[1].$set && args[1].$set.lease)) return query;
+        return {
+          lean: async () => {
+            const before = await query.lean();
+            claimed.resolve();
+            await gate.promise;
+            return before;
+          },
+        };
+      };
+      try {
+        const ticking = a.tick();
+        await claimed.promise;
+        const stopping = a.stopAsync();
+        gate.resolve();
+        await stopping;
+        await ticking;
+      } finally {
+        ScheduledTask.findOneAndUpdate = realClaim;
+      }
+      assert.equal(calls, 0, 'the task never started');
+      const [run] = await records(name);
+      assert.equal(run.status, 'interrupted');
+      assert.equal(run.reason, 'app stopped');
+      const d = await doc(name);
+      assert.equal(d.lease, null);
+      assert.equal(d.nextRunAt.toISOString(), dueAt.toISOString());
+    });
+
+    await t.test('shutdown during an email or a deletion that cannot stop in time: the lease is left to expire, nothing more is done', async () => {
+      const name = newName();
+      now = at('2027-04-16T03:00:00Z');
+      const inFlight = deferred();
+      const finishSend = deferred();
+      let effects = 0;
+      const a = runner('app:a', { options: { stopWaitMs: 50 } });
+      a.register(task(name, async (ctx) => {
+        if (!ctx.live()) return {};
+        effects += 1;
+        inFlight.resolve();
+        // An SMTP submission (or a deletion) that does not listen to the signal
+        await finishSend.promise;
+        if (!ctx.live()) return { effects };
+        effects += 1;
+        return { effects };
+      }));
+      await a.ensureAsync(a.get(name));
+      await due(name);
+      const ticking = a.tick();
+      await inFlight.promise;
+      await a.stopAsync();
+      // Timed out: the lease is still held, nothing recorded yet
+      const held = await doc(name);
+      assert.ok(held.lease, 'not released while work is in flight');
+      assert.equal(await TaskRun.countDocuments({ task: name }), 0);
+      finishSend.resolve();
+      await ticking;
+      assert.equal(effects, 1, 'no side effect after the stop');
+    });
+
     await t.test('a failed run is retried after an hour, twice, then waits for its run time; each failure alerts', async () => {
       const name = newName();
       now = at('2027-04-05T03:00:00Z');
@@ -357,7 +608,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.deepEqual(d.failures, { count: 3, retries: 0 });
       const runs = await records(name);
       assert.deepEqual(runs.map((x) => x.trigger), ['schedule', 'retry', 'retry']);
-      assert.deepEqual(runs.map((x) => x.reason), ['TypeError', 'TypeError', 'TypeError'], 'the class name, never the message');
+      assert.deepEqual(runs.map((x) => x.reason), ['unexpected error', 'unexpected error', 'unexpected error'], 'a fixed text, never the message');
       assert.ok(!JSON.stringify(runs).includes('example.test'));
       assert.equal(notes.filter((n) => n.kind === 'notify').length, 3);
       assert.deepEqual(notes.map((n) => n.facts && n.facts.failures), [1, 2, 3]);

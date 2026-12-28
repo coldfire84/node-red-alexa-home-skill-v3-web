@@ -183,7 +183,7 @@ async function main() {
     await notifications.notify({
       type: 'task.failed',
       key: 'inactive-accounts',
-      facts: { task: 'inactive-accounts', title: 'Delete unused accounts', status: 'failed', reason: 'bad limit', failures: 1, at: new Date() },
+      facts: { task: 'inactive-accounts', status: 'failed', reason: 'bad limit', failures: 1, at: new Date() },
     });
     out.notices = await notifications.activeAsync();
     out.collections = (await mongoose.connection.db.listCollections().toArray()).map((c) => c.name).sort();

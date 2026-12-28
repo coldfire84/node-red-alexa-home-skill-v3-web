@@ -24,6 +24,10 @@ const ScheduledTask = new mongoose.Schema(
     // { owner, runId, mode, trigger, startedAt, heartbeatAt, expiresAt,
     // counts }
     lease: { type: mongoose.Schema.Types.Mixed, default: null },
+    // The send state shared by every run of the task (services/
+    // mail-pace.js): { lastAt, day, used }, the last email and the emails
+    // of that UTC day
+    pace: { type: mongoose.Schema.Types.Mixed, default: null },
     // { runId, status, finishedAt }
     lastRun: { type: mongoose.Schema.Types.Mixed, default: null },
     // Failed real runs in a row, and retries used since the last run at
