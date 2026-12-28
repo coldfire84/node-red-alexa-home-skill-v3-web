@@ -6,6 +6,7 @@ var Account = require('../models/account');
 var Devices = require('../models/devices');
 // Random (version 4) UUIDs from Node.js itself
 const { randomUUID: uuidv4 } = require('crypto');
+const util = require('util');
 const logger = require('../loaders/logger');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
@@ -76,11 +77,12 @@ const updateDeviceState = async (username, endpointId, payload) => {
     var dt = new Date().toISOString();
     var deviceJSON = JSON.parse(JSON.stringify(dev));
     var alerts = [];
+    // The stored state as it was, without its time, to compare the result
+    // with: a message that changes nothing is a no-op for every field
+    var storedState = stateWithoutTime(deviceJSON.state);
     // Start with existing state, if any
     dev.state = dev.state || {};
     dev.state.time = dt;
-    // Assume state update is not duplicate of existing state
-    var stateUnchanged = false;
     // Based on payload contents build revised state, keeping elements which have not changed
     if (payload.state.hasOwnProperty('brightness')) {
       // Brightness, with validation
@@ -319,13 +321,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
         typeof payload.state.power == 'string' &&
         (payload.state.power == 'ON' || payload.state.power == 'OFF')
       ) {
-        // Ensure we're only updating state if needed/ user sent payload is different from stored state
-        var storedPowerState = getSafe(() => dev.state.power);
-        if (storedPowerState == payload.state.power) {
-          stateUnchanged = true;
-        } else {
-          dev.state.power = payload.state.power;
-        }
+        dev.state.power = payload.state.power;
       } else {
         alerts.push(
           '[' +
@@ -451,13 +447,7 @@ const updateDeviceState = async (username, endpointId, payload) => {
     if (payload.state.hasOwnProperty('temperature')) {
       // Temperature, with basic validation
       if (typeof payload.state.temperature == 'number') {
-        // Ensure we're only updating state if needed/ user sent payload is different from stored state
-        var storedTemperatureState = getSafe(() => dev.state.temperature);
-        if (storedTemperatureState == payload.state.temperature) {
-          stateUnchanged = true;
-        } else {
-          dev.state.temperature = payload.state.temperature;
-        }
+        dev.state.temperature = payload.state.temperature;
       } else {
         alerts.push(
           '[' +
@@ -510,8 +500,14 @@ const updateDeviceState = async (username, endpointId, payload) => {
       // Return Array of Validation Error Messages
       return { outcome: 'invalid', alerts };
     }
-    // State unchanged, no need to update DB/ send to Alexa/ Google
-    else if (stateUnchanged == true) {
+    // State unchanged (every field as stored), no need to update DB/ send
+    // to Alexa/ Google
+    else if (
+      util.isDeepStrictEqual(
+        stateWithoutTime(JSON.parse(JSON.stringify(dev.state))),
+        storedState
+      )
+    ) {
       logger.log(
         'verbose',
         '[State] Dropped superfluous state update for user: ' +
@@ -702,6 +698,14 @@ const sendAlexaState = async (user, device) => {
     return false;
   }
 };
+
+/** A copy of a stored state object without its time; {} when there is none. */
+function stateWithoutTime(state) {
+  if (!isPlainObject(state)) return {};
+  const copy = Object.assign({}, state);
+  delete copy.time;
+  return copy;
+}
 
 // A JSON object (not null, not an array)
 function isPlainObject(value) {
