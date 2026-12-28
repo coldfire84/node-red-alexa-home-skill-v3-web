@@ -130,6 +130,8 @@ stub(srcFile('loaders/limiter'), {
   defaultLimiter: passThrough(),
   restrictiveLimiter: passThrough(),
   getStateLimiter: passThrough(),
+  getStateAddressLimiter: passThrough(),
+  getStateAccountLimiter: passThrough(),
   assistantAddressLimiter: passThrough(),
   googleAccountLimiter: passThrough(),
   alexaGrantAccountLimiter: passThrough(),

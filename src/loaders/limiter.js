@@ -53,6 +53,11 @@ const ASSISTANT_LIMITS = {
   // AcceptGrant for one account in an hour: it is sent once each time the
   // customer links the skill
   alexaGrantPerAccount: 20,
+  // GetState (GET /api/v1/getstate/:dev_id) for one account in an hour,
+  // all its devices together, ahead of the limit for each device
+  // (GETSTATE_LIMIT): 20 devices at that limit, an average of more than one
+  // request a second for the whole hour
+  getStatePerAccount: 5000,
 };
 // The limit key once the request is authenticated: the account
 function accountKey(req) {
@@ -147,8 +152,20 @@ module.exports.alexaGrantAccountLimiter = accountLimiter(
   'Alexa AcceptGrant per-account',
   ASSISTANT_LIMITS.alexaGrantPerAccount
 );
-// For tests: a failed-authentication limiter with its own limit and window
+// GetState: failed authentications by address before authentication (its
+// own count, the same figure as the assistant routes), then a budget for
+// the account ahead of the limit for each device
+module.exports.getStateAddressLimiter = failedAuthLimiter(
+  ASSISTANT_LIMITS.failedAuthPerAddress,
+  HOUR_MS
+);
+module.exports.getStateAccountLimiter = accountLimiter(
+  'GetState per-account',
+  ASSISTANT_LIMITS.getStatePerAccount
+);
+// For tests: limiters with their own limit and window
 module.exports.failedAuthLimiter = failedAuthLimiter;
+module.exports.accountLimiter = accountLimiter;
 module.exports.ASSISTANT_LIMITS = ASSISTANT_LIMITS;
 // Restrictive Limiter, used to prevent abuse on NewUser, Login, 10 reqs/ hr
 module.exports.restrictiveLimiter = rateLimit({
