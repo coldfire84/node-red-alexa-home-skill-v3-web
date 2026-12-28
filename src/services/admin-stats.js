@@ -119,7 +119,7 @@ async function accountStatsAsync(Account, at) {
         seen: seenProject,
         addInVersion: 1,
         lastPresenceAt: 1,
-        duplicateEmailAt: '$duplicateInstallNotice.at',
+        duplicateEmailAt: '$duplicateInstallNotice.sentAt',
         usedSeen: { $max: USER_SOURCES.map(lastSeen) },
         automaticSeen: { $max: AUTOMATIC_SOURCES.map(lastSeen) },
       },

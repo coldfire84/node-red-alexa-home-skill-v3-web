@@ -136,7 +136,7 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       addInVersion: account.addInVersion || null,
       lastAddInPresence: iso(account.lastPresenceAt),
       duplicateInstallEmail: iso(
-        account.duplicateInstallNotice && account.duplicateInstallNotice.at
+        account.duplicateInstallNotice && account.duplicateInstallNotice.sentAt
       ),
     },
     lastSeen: Object.fromEntries(

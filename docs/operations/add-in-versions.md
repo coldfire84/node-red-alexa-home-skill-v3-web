@@ -27,15 +27,19 @@ Two copies of one install (a restored backup, a copied folder) share its
 MQTT client ID, so the broker keeps dropping one for the other. The broker
 does not publish the dropped copy's Last Will, so presence alone stays
 "online". Each presence message carries a `runId`, new each time Node-RED
-starts. Two runIds taking turns on one install within 30 minutes open an
-incident (in memory); 15 minutes without a change close it.
+starts. One runId, another, then the first again (A, B, A) on one install
+within 30 minutes opens an incident (in memory); 15 minutes without a
+change close it. A, B, C, A is not one.
 
 With `EMAIL_DUPLICATE_INSTALLS=1`, the owner gets one email per incident
 ("Two copies of your Node-RED are using the same connection and keep
 replacing each other. Stop or disable the copy you no longer use."), at
-most one a day per account and 50 a day across the site. The account keeps
-when it was sent and a hash of the incident (`duplicateInstallNotice`), so
-a restart or a second web process does not send it again. Statistics, under
+most one every 7 days per account, only to an active account with a
+verified address, and at most 50 a day across the site (a counter per UTC
+day in `dailycounts`). The account keeps `duplicateInstallNotice.reservedAt`
+while it is being sent and `sentAt` once it was, so a restart or a second
+web process does not send it again. A send that may have reached the mail
+server counts as sent and is not tried again. Statistics, under
 Diagnostics, shows the counts. Before turning it on, check that the privacy
 notice covers service emails of this kind (it names verification and
 password reset emails).

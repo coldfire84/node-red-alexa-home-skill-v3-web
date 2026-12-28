@@ -65,13 +65,12 @@ var Account = new Schema({
   addInVersion: String,
   lastPresenceAt: Date,
   // The email about two copies of one Node-RED install replacing each
-  // other: when it was sent (or is being sent) and the incident it was for
-  // (a hash, not the add-in's own values). Written by
-  // services/duplicate-installs.js only, so one incident gets one email,
-  // across restarts and processes.
+  // other: reservedAt while one is being sent, sentAt once it was (or may
+  // have been). Written by services/duplicate-installs.js only, so an
+  // account gets at most one every 7 days, across restarts and processes.
   duplicateInstallNotice: {
-    at: Date,
-    key: String,
+    reservedAt: Date,
+    sentAt: Date,
   },
   // Warnings before an unused account is deleted, written by
   // services/inactive-accounts.js only: when the first warning and the

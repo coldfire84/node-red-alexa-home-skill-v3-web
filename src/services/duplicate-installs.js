@@ -8,30 +8,36 @@
 // taking over from each other. Each copy says, in its presence message,
 // a runId made when its Node-RED process started (presence-format.js).
 //
-// Detection, in memory per account and install: two or more runIds taking
-// turns (A, B, A) within WINDOW_MS opens an incident; it closes after
-// QUIET_MS without a change. One runId replacing another (a restart) is
-// not an incident. Retained messages (replays to a new subscription) are
-// left out. The map holds at most MAX_ENTRIES installs; an entry not seen
-// for WINDOW_MS, with no open incident, is dropped.
+// Detection, in memory per account and install: one runId, then another,
+// then the first again (A, B, A, repeats of one runId counted once) within
+// WINDOW_MS opens an incident; it closes after QUIET_MS without a change.
+// One runId replacing another (a restart) is not an incident, nor is A, B,
+// C, A. Retained messages (replays to a new subscription) are left out.
+// The map holds at most MAX_ENTRIES installs (new ones are not tracked
+// while it is full); a timer drops entries not seen for WINDOW_MS with no
+// open incident.
 //
-// Email, only when EMAIL_DUPLICATE_INSTALLS=1: one email to the account's
-// address per incident. Before sending, the account is claimed with one
-// findOneAndUpdate on duplicateInstallNotice (the incident key, a hash of
-// the install and the two runIds, and when): a claim only succeeds for a
-// new key and when no such email went to the account in the last
-// ACCOUNT_REPEAT_MS, so a restart or a second process never sends the same
-// email twice, and an account never gets more than one a day. At most
-// DAILY_MAX of these emails go out per UTC day across the site (counted
-// from the accounts), so they cannot use up the mail allowance the
-// verification and password emails share. The incident is checked again
-// just before sending; a failed send gives the claim back, and a sending
-// limit also holds these emails for HOLD_MS. No reminder is sent.
+// Email, only when EMAIL_DUPLICATE_INSTALLS=1: an account gets at most one
+// such email every REPEAT_MS (7 days), whatever the install or incident,
+// and only to an active account with a verified address. Each send:
+//   1. reserves the account: duplicateInstallNotice.reservedAt, set only
+//      when sentAt is over REPEAT_MS old (or unset) and no reservation is
+//      under RESERVATION_MS old, so a restart or a second process never
+//      sends it twice;
+//   2. builds the email, checks the incident is still open, and takes a
+//      slot of the day (models/daily-count.js: one $inc while under
+//      DAILY_MAX, so at most DAILY_MAX go out per UTC day across the site,
+//      leaving room for the verification and password emails);
+//   3. sends. Sent, or a failure that does not say the mail server
+//      refused it (it may have been sent): sentAt is set, never retried.
+//      Refused or a sending limit: the reservation is released (a limit
+//      also holds these emails for HOLD_MS). Any failure before the mailer
+//      is called also releases it.
+// One send at a time per account. No reminder is sent.
 //
-// Nothing here is stored but the claim; runIds stay in memory, and the
-// Admin pages get counts only (summary()).
+// Nothing here is stored but reservedAt and sentAt; runIds stay in memory,
+// and the Admin pages get counts only (summary()).
 ///////////////////////////////////////////////////////////////////////////
-const crypto = require('crypto');
 const logger = require('../loaders/logger');
 const parseInbound = require('./mqtt-inbound').parse;
 const format = require('./presence-format');
@@ -41,7 +47,8 @@ const WINDOW_MS = 30 * MINUTE_MS;
 const QUIET_MS = 15 * MINUTE_MS;
 const RETRY_MS = 5 * MINUTE_MS;
 const HOLD_MS = 60 * MINUTE_MS;
-const ACCOUNT_REPEAT_MS = 24 * 60 * MINUTE_MS;
+const REPEAT_MS = 7 * 24 * 60 * MINUTE_MS;
+const RESERVATION_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const DAILY_MAX = 50;
 const MAX_ENTRIES = 50000;
@@ -49,24 +56,15 @@ const MAX_RUNS = 8;
 
 const enabledFromEnv = () => process.env.EMAIL_DUPLICATE_INSTALLS === '1';
 
-/** The incident key: a short hash of the install and the two runIds. */
-function incidentKey(installId, runs) {
-  return crypto
-    .createHash('sha256')
-    .update(installId + ' ' + runs.slice().sort().join(' '))
-    .digest('hex')
-    .slice(0, 24);
-}
-
 /**
- * The two runIds taking turns in runs (oldest first, no two the same in a
- * row): the first that comes back and the one after it; null if none does.
+ * Whether runs (oldest first, no two the same in a row) has A, B, A one
+ * after the other.
  */
 function alternating(runs) {
-  for (let i = 0; i < runs.length; i += 1) {
-    if (runs.indexOf(runs[i], i + 1) !== -1) return [runs[i], runs[i + 1]];
+  for (let i = 0; i + 2 < runs.length; i += 1) {
+    if (runs[i] === runs[i + 2]) return true;
   }
-  return null;
+  return false;
 }
 
 /**
@@ -79,19 +77,23 @@ function createDuplicateInstalls({
   Mailer = () => require('./sendemail'),
   templates = () => require('./email-templates'),
   i18n = () => require('./i18n'),
+  DailyCount = () => require('../models/daily-count'),
   emailEnabled = enabledFromEnv,
   now = () => new Date(),
   maxEntries = MAX_ENTRIES,
   dailyMax = DAILY_MAX,
 } = {}) {
   // "username installId" -> { username, installId, last, runs: [{ run,
-  // at }], seenAt, open, lastChangeAt, key, notified, triedAt }
+  // at }], seenAt, open, lastChangeAt, notified, triedAt }
   const entries = new Map();
+  // Accounts with a send under way
+  const sending = new Set();
   const stats = {
     incidents: 0,
     closed: 0,
     emailsSent: 0,
     emailsFailed: 0,
+    emailsUncertain: 0,
     notEmailed: 0,
     full: 0,
   };
@@ -119,7 +121,6 @@ function createDuplicateInstalls({
     const id = username + ' ' + installId;
     let entry = entries.get(id);
     if (!entry) {
-      if (entries.size >= maxEntries) sweep(time);
       if (entries.size >= maxEntries) {
         stats.full += 1;
         return null;
@@ -132,7 +133,6 @@ function createDuplicateInstalls({
         seenAt: time,
         open: false,
         lastChangeAt: 0,
-        key: null,
         notified: false,
         triedAt: 0,
       };
@@ -147,17 +147,11 @@ function createDuplicateInstalls({
       .filter((r) => time - r.at < WINDOW_MS)
       .concat({ run, at: time })
       .slice(-MAX_RUNS);
-    const pair = alternating(entry.runs.map((r) => r.run));
-    if (pair && !entry.open) {
-      const key = incidentKey(installId, pair);
+    if (!entry.open && alternating(entry.runs.map((r) => r.run))) {
       entry.open = true;
+      entry.notified = false;
       entry.lastChangeAt = time;
       stats.incidents += 1;
-      // The same two copies again (after a quiet spell): same incident
-      if (entry.key !== key) {
-        entry.key = key;
-        entry.notified = false;
-      }
       logger.log(
         'warn',
         '[Presence] Two copies of one Node-RED install are replacing each other'
@@ -191,7 +185,8 @@ function createDuplicateInstalls({
           { hideAddress: true }
         );
       } catch (e) {
-        resolve('failed');
+        // Thrown before the mail server was reached
+        resolve('not sent');
       }
     });
   }
@@ -214,6 +209,33 @@ function createDuplicateInstalls({
     return { subject, text: body.text, html: body.html };
   }
 
+  /**
+   * Takes one of the day's DAILY_MAX slots; false when none is left. One
+   * update per try: the day's document is made by the first.
+   */
+  async function reserveSlotAsync(time) {
+    if (dailyMax <= 0) return false;
+    const day = new Date(Math.floor(time.getTime() / DAY_MS) * DAY_MS);
+    const _id = 'duplicate-install-email:' + day.toISOString().slice(0, 10);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const doc = await DailyCount()
+          .findOneAndUpdate(
+            { _id, count: { $lt: dailyMax } },
+            { $inc: { count: 1 }, $setOnInsert: { day } },
+            { upsert: true, new: true }
+          )
+          .lean();
+        return Boolean(doc);
+      } catch (e) {
+        // The day is full (the insert of a full day's document is refused),
+        // or another process made the document first: try once more
+        if (!(e && e.code === 11000)) throw e;
+      }
+    }
+    return false;
+  }
+
   /** Emails the account owner about entry's incident, at most once. */
   async function notifyAsync(entry) {
     const time = now();
@@ -222,72 +244,109 @@ function createDuplicateInstalls({
       return 'off';
     }
     if (time.getTime() < holdUntil) return 'held';
-    const Model = Account();
-    const dayStart = new Date(Math.floor(time.getTime() / DAY_MS) * DAY_MS);
-    const today = await Model.countDocuments({
-      'duplicateInstallNotice.at': { $gte: dayStart },
-    });
-    if (today >= dailyMax) {
-      stats.notEmailed += 1;
-      return 'daily limit';
-    }
-    if (!stillOpen(entry)) return 'closed';
-    const key = entry.key;
-    const before = await Model.findOneAndUpdate(
-      {
-        username: entry.username,
-        email: { $type: 'string', $ne: '' },
-        'duplicateInstallNotice.key': { $ne: key },
-        $or: [
-          { 'duplicateInstallNotice.at': null },
-          {
-            'duplicateInstallNotice.at': {
-              $lte: new Date(time.getTime() - ACCOUNT_REPEAT_MS),
+    if (sending.has(entry.username)) return 'in flight';
+    sending.add(entry.username);
+    try {
+      if (!stillOpen(entry)) return 'closed';
+      const Model = Account();
+      const claim = await Model.findOneAndUpdate(
+        {
+          username: entry.username,
+          active: { $ne: false },
+          isVerified: true,
+          email: { $type: 'string', $ne: '' },
+          $and: [
+            {
+              $or: [
+                { 'duplicateInstallNotice.sentAt': null },
+                {
+                  'duplicateInstallNotice.sentAt': {
+                    $lte: new Date(time.getTime() - REPEAT_MS),
+                  },
+                },
+              ],
             },
-          },
-        ],
-      },
-      { $set: { duplicateInstallNotice: { at: time, key } } },
-      {
-        projection: {
-          username: 1,
-          email: 1,
-          language: 1,
-          duplicateInstallNotice: 1,
+            {
+              $or: [
+                { 'duplicateInstallNotice.reservedAt': null },
+                {
+                  'duplicateInstallNotice.reservedAt': {
+                    $lte: new Date(time.getTime() - RESERVATION_MS),
+                  },
+                },
+              ],
+            },
+          ],
         },
+        { $set: { 'duplicateInstallNotice.reservedAt': time } },
+        { projection: { username: 1, email: 1, language: 1 } }
+      ).lean();
+      // Emailed in the last 7 days, being emailed, or not to be emailed
+      if (!claim) {
+        entry.notified = true;
+        return 'not claimed';
       }
-    ).lean();
-    // Sent for this incident already, or another email in the last day,
-    // or no address
-    if (!before) {
-      entry.notified = true;
-      return 'not claimed';
-    }
-    const giveBack = () =>
-      Model.updateOne(
-        { _id: before._id, 'duplicateInstallNotice.key': key },
-        before.duplicateInstallNotice && before.duplicateInstallNotice.at
-          ? { $set: { duplicateInstallNotice: before.duplicateInstallNotice } }
-          : { $unset: { duplicateInstallNotice: 1 } }
+      const release = () =>
+        Model.updateOne(
+          { _id: claim._id, 'duplicateInstallNotice.reservedAt': time },
+          { $unset: { 'duplicateInstallNotice.reservedAt': 1 } }
+        );
+      let email;
+      try {
+        email = buildEmail(claim);
+      } catch (e) {
+        await release();
+        throw e;
+      }
+      if (!stillOpen(entry)) {
+        await release();
+        return 'closed';
+      }
+      let slot;
+      try {
+        slot = await reserveSlotAsync(time);
+      } catch (e) {
+        await release();
+        throw e;
+      }
+      if (!slot) {
+        await release();
+        stats.notEmailed += 1;
+        return 'daily limit';
+      }
+      const outcome = await sendAsync(claim.email, email);
+      if (['refused', 'limit', 'not sent'].includes(outcome)) {
+        stats.emailsFailed += 1;
+        if (outcome === 'limit') holdUntil = time.getTime() + HOLD_MS;
+        await release();
+        logger.log(
+          'warn',
+          '[Presence] Could not send the two-copies email: ' + outcome
+        );
+        return outcome;
+      }
+      // Sent, or perhaps sent: never sent again
+      await Model.updateOne(
+        { _id: claim._id },
+        {
+          $set: { 'duplicateInstallNotice.sentAt': time },
+          $unset: { 'duplicateInstallNotice.reservedAt': 1 },
+        }
       );
-    if (!stillOpen(entry)) {
-      await giveBack();
-      return 'closed';
-    }
-    const outcome = await sendAsync(before.email, buildEmail(before));
-    if (outcome === 'sent') {
       entry.notified = true;
-      stats.emailsSent += 1;
-      return 'sent';
+      if (outcome === 'sent') {
+        stats.emailsSent += 1;
+        return 'sent';
+      }
+      stats.emailsUncertain += 1;
+      logger.log(
+        'warn',
+        '[Presence] The two-copies email may not have been sent: ' + outcome
+      );
+      return 'uncertain';
+    } finally {
+      sending.delete(entry.username);
     }
-    stats.emailsFailed += 1;
-    if (outcome === 'limit') holdUntil = time.getTime() + HOLD_MS;
-    await giveBack();
-    logger.log(
-      'warn',
-      '[Presence] Could not send the two-copies email: ' + outcome
-    );
-    return outcome;
   }
 
   /**
@@ -343,14 +402,15 @@ function createDuplicateInstalls({
     );
   }
 
-  return { handle, attach, sweep, summary, alternating };
+  return { handle, attach, sweep, summary, reserveSlotAsync };
 }
 
 module.exports = Object.assign(createDuplicateInstalls(), {
   createDuplicateInstalls,
-  incidentKey,
+  alternating,
   WINDOW_MS,
   QUIET_MS,
   RETRY_MS,
-  ACCOUNT_REPEAT_MS,
+  REPEAT_MS,
+  DAILY_MAX,
 });

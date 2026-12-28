@@ -9,7 +9,7 @@ const path = require('path');
 
 module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const dup = require(path.join(SRC, 'services', 'duplicate-installs'));
-  const { createDuplicateInstalls, WINDOW_MS, QUIET_MS, RETRY_MS, ACCOUNT_REPEAT_MS } = dup;
+  const { createDuplicateInstalls, alternating, WINDOW_MS, QUIET_MS, RETRY_MS, REPEAT_MS, DAILY_MAX } = dup;
   const { Account } = fixtures;
   const INSTALL = '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
   const OTHER = '9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a';
@@ -75,6 +75,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     s = detector.summary();
     assert.equal(s.open, 0);
     assert.equal(s.closed, 1);
+    // A, B, C, A is not two copies taking turns
+    assert.equal(alternating([RUN_A, RUN_B, RUN_C, RUN_A]), false);
+    assert.equal(alternating([RUN_A, RUN_B, RUN_A]), true);
+    const four = at(user, '7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918');
+    four(RUN_A);
+    four(RUN_B);
+    four(RUN_C);
+    four(RUN_A);
+    assert.equal(detector.summary().incidents, 1);
     // Turns spread over more than 30 minutes are not an incident
     const slow = at(user, OTHER);
     slow(RUN_A);
@@ -100,7 +109,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(detector.summary().full, 1);
   });
 
-  await t.test('one email per incident, in the account language, claimed on the account', async () => {
+  await t.test('one email per account every 7 days, in the account language', async () => {
     const user = await fixtures.createUser({ language: 'de' });
     const { detector, at, state } = setup({ email: true });
     const send = at(user);
@@ -110,62 +119,108 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(state.sent.length, 1);
     assert.equal(state.sent[0].to, user.email);
     assert.match(state.sent[0].subject, /Zwei Kopien Ihres Node-RED/);
+    assert.match(state.sent[0].text, /Zwei Kopien Ihres Node-RED nutzen dieselbe Verbindung/);
     assert.match(state.sent[0].text, /Beenden oder deaktivieren Sie die Kopie/);
+    assert.match(state.sent[0].html, /Beenden oder deaktivieren Sie die Kopie/);
     assert.ok(!state.sent[0].text.includes(RUN_A) && !state.sent[0].html.includes(INSTALL));
     const doc = await Account.findById(user._id).lean();
-    assert.equal(doc.duplicateInstallNotice.at.getTime(), state.time);
-    assert.match(doc.duplicateInstallNotice.key, /^[0-9a-f]{24}$/);
-    // More turns in the same incident: no more email
+    assert.deepEqual(doc.duplicateInstallNotice, { sentAt: new Date(state.time) });
+    // More turns: no more email
     send(RUN_B, { minutes: RETRY_MS / MINUTE });
     send(RUN_A);
     assert.equal(detector.summary().emailsSent, 1);
-    assert.equal(state.sent.length, 1);
-
-    // After a restart (a new detector, or a second process): the same two
-    // copies are the same incident, so the claim fails
-    const again = setup({ email: true });
-    again.state.time = state.time + 2 * ACCOUNT_REPEAT_MS;
-    const send2 = again.at(user);
-    send2(RUN_B);
+    // Another install, another process, six days later: not sent
+    const other = setup({ email: true });
+    other.state.time = state.time + 6 * 24 * 60 * MINUTE;
+    const send2 = other.at(user, OTHER);
+    send2(RUN_C);
     send2(RUN_A);
-    assert.equal(await send2(RUN_B), 'not claimed');
-    assert.equal(again.state.sent.length, 0);
-    // A different pair within a day of the last email: not sent either
-    const soon = setup({ email: true });
-    soon.state.time = state.time + 60 * MINUTE;
-    const send3 = soon.at(user);
-    send3(RUN_A);
+    assert.equal(await send2(RUN_C), 'not claimed');
+    assert.equal(other.state.sent.length, 0);
+    // After 7 days: sent
+    other.state.time = state.time + REPEAT_MS;
+    const send3 = other.at(user, INSTALL);
+    send3(RUN_B);
     send3(RUN_C);
-    assert.equal(await send3(RUN_A), 'not claimed');
-    // ... but after a day, a new incident gets its email
-    soon.state.time = state.time + ACCOUNT_REPEAT_MS + MINUTE;
-    const later = soon.at(user, OTHER);
-    later(RUN_A);
-    later(RUN_C);
-    assert.equal(await later(RUN_A), 'sent');
+    assert.equal(await send3(RUN_B), 'sent');
   });
 
-  await t.test('a failed send gives the claim back and is tried again later', async () => {
+  await t.test('only to an active account with a verified address', async () => {
+    for (const fields of [{ $set: { isVerified: false } }, { $set: { active: false } }, { $unset: { email: 1 } }]) {
+      const user = await fixtures.createUser();
+      await Account.updateOne({ _id: user._id }, fields);
+      const { at, state } = setup({ email: true });
+      const send = at(user);
+      send(RUN_A);
+      send(RUN_B);
+      assert.equal(await send(RUN_A), 'not claimed', JSON.stringify(fields));
+      assert.equal(state.sent.length, 0);
+    }
+  });
+
+  await t.test('refused: released and tried again later; unclear: counted as sent', async () => {
     const user = await fixtures.createUser();
-    let fail = true;
-    const { detector, at, state } = setup({ email: true, outcome: () => (fail ? 'unavailable' : true) });
+    let outcome = 'refused';
+    const { detector, at, state } = setup({ email: true, outcome: () => outcome });
     const send = at(user);
     send(RUN_A);
     send(RUN_B);
-    assert.equal(await send(RUN_A), 'unavailable');
-    assert.equal((await Account.findById(user._id).lean()).duplicateInstallNotice, undefined);
+    assert.equal(await send(RUN_A), 'refused');
+    assert.equal((await Account.findById(user._id).lean()).duplicateInstallNotice.reservedAt, undefined);
     assert.equal(detector.summary().emailsFailed, 1);
-    fail = false;
     // Within the retry gap: not tried
     assert.equal(send(RUN_B), null);
-    assert.equal(await send(RUN_A, { minutes: RETRY_MS / MINUTE }), 'sent');
+    // A dropped connection: it may have been sent, so never again
+    outcome = 'unavailable';
+    assert.equal(await send(RUN_A, { minutes: RETRY_MS / MINUTE }), 'uncertain');
+    const notice = (await Account.findById(user._id).lean()).duplicateInstallNotice;
+    assert.equal(notice.sentAt.getTime(), state.time);
+    assert.equal(notice.reservedAt, undefined);
+    assert.equal(detector.summary().emailsUncertain, 1);
     assert.equal(state.sent.length, 2);
-    // The English text, as written
-    assert.match(state.sent[1].text, /Two copies of your Node-RED are using the same connection and keep replacing each other\./);
-    assert.match(state.sent[1].text, /Stop or disable the copy you no longer use\./);
   });
 
-  await t.test('the daily limit across the site holds the email back', async () => {
+  await t.test('a failure before the mailer releases the reservation; the English text', async () => {
+    const user = await fixtures.createUser();
+    let broken = true;
+    const detector = createDuplicateInstalls({
+      emailEnabled: () => true,
+      now: () => new Date('2027-03-02T10:00:00Z'),
+      templates: () => (broken ? { render: () => { throw new Error('render'); } } : require(path.join(SRC, 'services', 'email-templates'))),
+      Mailer: () => class { send(to, from, subject, text, html, cb) { sent.push(text); setImmediate(() => cb(true)); } },
+    });
+    const sent = [];
+    const topic = 'presence/' + user.username + '/nrash-' + INSTALL;
+    detector.handle(topic, presence(RUN_A), {});
+    detector.handle(topic, presence(RUN_B), {});
+    assert.equal(await detector.handle(topic, presence(RUN_A), {}), 'error');
+    assert.equal((await Account.findById(user._id).lean()).duplicateInstallNotice.reservedAt, undefined);
+    broken = false;
+    const again = createDuplicateInstalls({
+      emailEnabled: () => true,
+      now: () => new Date('2027-03-02T10:00:00Z'),
+      Mailer: () => class { send(to, from, subject, text, html, cb) { sent.push(text); setImmediate(() => cb(true)); } },
+    });
+    again.handle(topic, presence(RUN_A), {});
+    again.handle(topic, presence(RUN_B), {});
+    assert.equal(await again.handle(topic, presence(RUN_A), {}), 'sent');
+    // The English email, as written
+    assert.match(sent[0], /Two copies of your Node-RED are using the same connection and keep replacing each other\./);
+    assert.match(sent[0], /Stop or disable the copy you no longer use\./);
+  });
+
+  await t.test('the site-wide daily limit: one slot left, many asking at once', async () => {
+    const DailyCount = require(path.join(SRC, 'models', 'daily-count'));
+    const day = new Date('2027-04-01T00:00:00Z');
+    await DailyCount.create({ _id: 'duplicate-install-email:2027-04-01', count: DAILY_MAX - 1, day });
+    const detector = createDuplicateInstalls({ now: () => new Date('2027-04-01T09:00:00Z') });
+    const got = await Promise.all(Array.from({ length: 6 }, () => detector.reserveSlotAsync(new Date('2027-04-01T09:00:00Z'))));
+    assert.equal(got.filter(Boolean).length, 1);
+    assert.equal((await DailyCount.findById('duplicate-install-email:2027-04-01').lean()).count, DAILY_MAX);
+    // A new day starts at zero, also when many ask for the first slot
+    const first = await Promise.all(Array.from({ length: 4 }, () => detector.reserveSlotAsync(new Date('2027-04-02T09:00:00Z'))));
+    assert.equal(first.filter(Boolean).length, 4);
+    // With the limit reached, the email is not sent and the account is released
     const user = await fixtures.createUser();
     const { at, state } = setup({ email: true, dailyMax: 0 });
     const send = at(user);
@@ -173,6 +228,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     send(RUN_B);
     assert.equal(await send(RUN_A), 'daily limit');
     assert.equal(state.sent.length, 0);
+    assert.equal((await Account.findById(user._id).lean()).duplicateInstallNotice.reservedAt, undefined);
   });
 
   await t.test('wired to the broker, and counted on the statistics page', async () => {
@@ -188,7 +244,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     } finally {
       if (before !== undefined) process.env.EMAIL_DUPLICATE_INSTALLS = before;
     }
-    await Account.updateOne({ _id: user._id }, { $set: { duplicateInstallNotice: { at: new Date(), key: 'k' } } });
+    await Account.updateOne({ _id: user._id }, { $set: { duplicateInstallNotice: { sentAt: new Date() } } });
     const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
     adminStats.clearCache();
     const stats = await adminStats.getAsync();
