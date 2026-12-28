@@ -85,6 +85,12 @@ const passwordRevisionOf = (doc) =>
 const revisionFilter = (revision) =>
   revision === 0 ? { $in: [null, 0] } : revision;
 
+// The MQTT password the broker checks, made from the account's password
+const mqttPasswordOf = (salt, hash) => 'PBKDF2$sha256$901$' + salt + '$' + hash;
+// Update pipeline expressions: a change is pending; a counter plus one
+const PENDING = { $eq: [{ $type: '$emailChange.previous' }, 'string'] };
+const plusOne = (field) => ({ $add: [{ $ifNull: [field, 0] }, 1] });
+
 /** Sends one email; resolves true when the mailer accepted it. */
 function sendAsync(mailer, to, subject, body) {
   return new Promise((resolve) => {
@@ -150,6 +156,9 @@ async function saveChange(account, newAddress, at, set = {}) {
     $inc: { emailRevision: 1 },
   };
   if (previous) update.$set.emailChange = { previous, at };
+  // Held by this account from now on: the unique index on addresses
+  // refuses the write if another account holds either
+  update.$set.addresses = [...new Set([newAddress, previous].filter(Boolean))];
   const pending = verifiedBeforeChange(account);
   const saved = await Account.findOneAndUpdate(
     {
@@ -241,23 +250,25 @@ async function sendVerification(account, { mailer, locale }) {
  * when this call verified it.
  */
 async function promoteAsync(filter) {
+  // The account holds its verified address only from now on
   const result = await Account.updateOne(
     Object.assign({}, filter, { 'emailChange.previous': { $exists: true } }),
-    {
-      $set: { isVerified: true },
-      $unset: { emailChange: 1 },
-      $inc: { emailRevision: 1 },
-    }
+    [
+      {
+        $set: {
+          isVerified: true,
+          emailRevision: plusOne('$emailRevision'),
+          addresses: ['$email'],
+        },
+      },
+      { $unset: 'emailChange' },
+    ],
+    { updatePipeline: true }
   );
   if (result.matchedCount !== 1) return false;
   await LostPassword.deleteMany({ user: filter._id });
   return true;
 }
-
-// The MQTT password the broker checks, made from the account's password
-const mqttPasswordOf = (salt, hash) => 'PBKDF2$sha256$901$' + salt + '$' + hash;
-const PENDING = { $eq: [{ $type: '$emailChange.previous' }, 'string'] };
-const plusOne = (field) => ({ $add: [{ $ifNull: [field, 0] }, 1] });
 
 /**
  * Writes a new password (the salt and hash passport-local-mongoose made
@@ -284,6 +295,9 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
     set.isVerified = { $cond: [PENDING, true, '$isVerified'] };
     set.emailRevision = {
       $cond: [PENDING, plusOne('$emailRevision'), '$emailRevision'],
+    };
+    set.addresses = {
+      $cond: [PENDING, ['$emailChange.previous'], '$addresses'],
     };
   }
   const stages = [{ $set: set }];

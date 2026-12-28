@@ -14,7 +14,9 @@ Deleting the account removes the document, so they all go with it.
 |---|---|---|---|
 | `emailChange.previous` | The last verified email address while a changed address is not verified | Until the new address is verified or the account is deleted | `account.emailChange.previousEmail` |
 | `emailChange.at` | When the address was last changed | As `emailChange.previous` | `account.emailChange.changedAt` |
-| `emailRevision` | A number raised by each change of address | While the account exists | Not exported. It is an internal counter and holds no personal data. |
+| `emailRevision` | A number raised by each change of address and each verification of a changed address | While the account exists | Not exported. It is an internal counter and holds no personal data. |
+| `passwordRevision` | A number raised by each password change and reset | While the account exists | Not exported. It is an internal counter and holds no personal data. |
+| `addresses` | The addresses the account holds, its address and, while a change is pending, its last verified address | Replaced by each change, verification and reset. Removed with the account. | Not exported on its own. It repeats `email` and `emailChange.previous`. |
 | `addInVersion` | The add-in version group, such as 0.5.x | While the account exists, replaced by each report | `account.addInVersion` |
 | `lastPresenceAt` | When the add-in last reported its version | As `addInVersion` | `account.lastAddInPresence` |
 | `duplicateInstallNotice.sentAt` | When the email about two copies of one install was sent | While the account exists | `account.duplicateInstallEmail` |
@@ -25,12 +27,14 @@ Deleting the account removes the document, so they all go with it.
 
 The previous email address is kept until the new address is verified or the account is deleted.
 The owner decided this, so that password reset keeps working with the last address the person proved they own.
-Only one account can hold an address as its previous address (a unique index, ignoring case).
+Only one account can hold an address, as its address or its previous address. A unique index on `addresses`, ignoring case, enforces this.
+Accounts get the field at sign-up and when they change their address. Accounts that have done neither since 0.58 do not have it.
 
 ## Collections
 
 | Collection | What it holds | Kept | Export | Deletion |
 |---|---|---|---|---|
+| `lostpasswords` (new field `revision`) | The account's `emailRevision` when a password reset link was made | 24 hours, removed by MongoDB. A link is also removed once used, and all the account's links when its address changes or a changed address is verified. | Not exported. Links are secrets. | Removed with the account |
 | `verifyemails` (new fields `email`, `revision`) | The address a verification link was sent to, and the change it belongs to | 12 hours, removed by MongoDB. A link is also removed once used. | Not exported. Links are secrets. | Removed with the account |
 | `deletionnotices` | The address, language and username for the email that confirms an unused-account deletion | Until the email is sent or refused, and 30 days at most (removed by MongoDB) | Not exported. The account no longer exists. Answer a request in that time from this collection by hand. | Removed when the email is sent, or after 30 days |
 | `adminaudits` | Changes made on the Admin page for scheduled tasks, with the admin's username | 2 years, removed by MongoDB | Not in the account export. An admin's entries can be listed by username. | Kept for the audit period, also after the admin's account is deleted |

@@ -409,6 +409,9 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               active: true,
               // The language picked in the language menu, if one was
               language: req.language.chosen,
+              // Held by this account (unique across accounts, with the
+              // addresses of changes: services/email-change.js)
+              addresses: [req.body.email],
             }),
             req.body.password
           );
