@@ -6,6 +6,8 @@ var logger = require('../loaders/logger');
 var Acls = require('../models/acls');
 var Topics = require('../models/topics');
 const { userTopics } = require('./mqtt-topics');
+// An account verified before its address changed (services/email-change.js)
+const { verifiedBeforeChange } = require('./email-change');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -159,18 +161,24 @@ const setupServiceAccount = async (username, password) => {
       logger.log('info', '[App] Created MQTT superuser account!');
       return true;
     }
-    // Super User set active
-    else if (account && (!account.active || !account.isVerified)) {
+    // Super User set active. Enabling the account is kept apart from
+    // email verification: while a change of address is pending
+    // (services/email-change.js) the account signs in anyway, and its new
+    // address stays unverified, so password reset still goes only to the
+    // last verified address
+    else if (
+      account &&
+      (!account.active || (!account.isVerified && !verifiedBeforeChange(account)))
+    ) {
       // Update Super User account
       logger.log(
         'info',
         '[App] Superuser MQTT found but needs updating, modifying account: ' +
           username
       );
-      await Account.updateOne(
-        { username: account.username },
-        { $set: { isVerified: true, active: true } }
-      );
+      var set = { active: true };
+      if (!verifiedBeforeChange(account)) set.isVerified = true;
+      await Account.updateOne({ _id: account._id }, { $set: set });
       logger.log('info', '[App] Updated superuser MQTT account!');
       return true;
     }
