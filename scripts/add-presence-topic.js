@@ -11,9 +11,15 @@
 // is removed, reordered or rewritten, and a document already holding it is
 // left alone, so running it again changes nothing.
 //
-// A document's username is read from its command/<username>/# entry; one
-// without that entry is not an account's list and is left alone (counted
-// as not recognised).
+// A document belongs to the account whose topics field refers to it
+// (accounts.topics, the document's _id); the entry uses that account's
+// username. A document referred to by more than one account is ambiguous
+// and left alone, as is one no account refers to; an account whose
+// document is missing is counted. Each is reported as a count only.
+//
+// The broker (go-auth's MongoDB backend) grants presence through the
+// presence/%u/+ pattern in "acls"; the topics documents keep the web app's
+// own lists consistent, so verification and topic reset still find them.
 //
 // Usage, inside the running container (it uses the app's .env and
 // database):
@@ -27,7 +33,6 @@ const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
 const USAGE = 'Usage: node scripts/add-presence-topic.js [--apply]';
-const COMMAND_ENTRY = /^command\/([^/#+]+)\/#$/;
 
 class Refused extends Error {
   constructor(message) {
@@ -53,10 +58,11 @@ async function migrateAsync(db, { apply }) {
   const entryFor = (username) =>
     'presence/' + username + '/' + (presence.levels || '#');
   const counts = {
-    checked: 0,
+    accounts: 0,
     alreadyHad: 0,
     added: 0,
-    notRecognised: 0,
+    shared: 0,
+    missing: 0,
     pattern: 'present',
   };
 
@@ -72,20 +78,40 @@ async function migrateAsync(db, { apply }) {
     }
   }
 
-  const topics = db.collection('topics');
-  const cursor = topics.find({}, { projection: { topics: 1 } });
-  for await (const doc of cursor) {
-    counts.checked += 1;
-    const list = Array.isArray(doc.topics) ? doc.topics : [];
-    const command = list
-      .map((entry) => COMMAND_ENTRY.exec(String(entry)))
-      .find(Boolean);
-    if (!command) {
-      counts.notRecognised += 1;
+  // topics _id -> the usernames of the accounts that refer to it
+  const owners = new Map();
+  const accounts = db
+    .collection('accounts')
+    .find(
+      { topics: { $exists: true, $ne: null } },
+      { projection: { username: 1, topics: 1 } }
+    );
+  for await (const account of accounts) {
+    if (typeof account.username !== 'string' || account.username === '') {
       continue;
     }
-    const entry = entryFor(command[1]);
-    if (list.includes(entry)) {
+    counts.accounts += 1;
+    const key = String(account.topics);
+    if (!owners.has(key)) owners.set(key, { id: account.topics, users: [] });
+    owners.get(key).users.push(account.username);
+  }
+
+  const topics = db.collection('topics');
+  for (const { id, users } of owners.values()) {
+    if (users.length > 1) {
+      counts.shared += users.length;
+      continue;
+    }
+    const doc = await topics.findOne(
+      { _id: id },
+      { projection: { topics: 1 } }
+    );
+    if (!doc) {
+      counts.missing += 1;
+      continue;
+    }
+    const entry = entryFor(users[0]);
+    if (Array.isArray(doc.topics) && doc.topics.includes(entry)) {
       counts.alreadyHad += 1;
       continue;
     }
@@ -95,7 +121,7 @@ async function migrateAsync(db, { apply }) {
     }
     // Guarded: a document that gained it meanwhile is not changed twice
     const result = await topics.updateOne(
-      { _id: doc._id, topics: { $ne: entry } },
+      { _id: id, topics: { $ne: entry } },
       { $push: { topics: entry } }
     );
     counts[result.modifiedCount ? 'added' : 'alreadyHad'] += 1;
@@ -110,10 +136,11 @@ function report(c, apply) {
       ? 'Run (--apply)'
       : 'Dry run: nothing changed (add --apply to add the entry)',
     'Presence pattern ACL: ' + c.pattern,
-    'Topics documents checked: ' + c.checked,
+    'Accounts with a topics document: ' + c.accounts,
     (apply ? 'Presence entry added: ' : 'Presence entry to add: ') + c.added,
     'Already had it: ' + c.alreadyHad,
-    'Not an account list (left alone): ' + c.notRecognised,
+    'Accounts sharing a topics document (left alone): ' + c.shared,
+    'Accounts whose topics document is missing: ' + c.missing,
   ].join('\n');
 }
 

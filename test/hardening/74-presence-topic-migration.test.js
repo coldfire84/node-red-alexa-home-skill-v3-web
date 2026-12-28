@@ -2,7 +2,8 @@
 // scripts/add-presence-topic.js gives topics documents saved before presence
 // the presence/<username>/+ entry, as an operator runs it: a dry run by
 // default, --apply to write, counts only, nothing else in a document
-// changed, and a second run changes nothing.
+// changed, and a second run changes nothing. A document belongs to the
+// account whose topics field refers to it; shared ones are left alone.
 const assert = require('assert/strict');
 const { tempDir, scriptDatabase, runScript } = require('../script-cli');
 
@@ -26,7 +27,9 @@ module.exports = async (t, { SRC }) => {
     const acls = db.db.collection('acls');
     // As production has them: numbered documents (__v from Mongoose), the
     // four pattern ACLs, an extra grant added by hand, one already done, the
-    // service account's list and one that is not an account's
+    // service account's list, one two accounts share, one no account refers
+    // to, an account whose document is gone, and a list whose entries name
+    // someone else (ownership comes from the account, not the entries)
     await acls.insertMany(['command', 'state', 'response', 'message'].map((kind) => ({ topic: kind + '/%u/#', acc: 3, __v: 0 })));
     const docs = [
       { _id: 1, topics: ['command/alice/#', 'state/alice/#', 'response/alice/#', 'message/alice/#'], __v: 0 },
@@ -35,11 +38,23 @@ module.exports = async (t, { SRC }) => {
       { _id: 4, topics: ['command/service-account/#', 'state/service-account/#', 'response/service-account/#', 'message/service-account/#'], __v: 0 },
       { _id: 5, topics: [], __v: 0 },
       { _id: 6, __v: 0 },
+      { _id: 7, topics: ['command/alice/#', 'state/alice/#'], __v: 0 },
     ];
     await topics.insertMany(docs);
+    const owners = [
+      ['alice', 1],
+      ['bob.smith', 2],
+      ['carol', 3],
+      ['service-account', 4],
+      ['dave', 5],
+      ['erin', 5],
+      ['frank', 99],
+      ['mallory', 7],
+    ];
+    await db.db.collection('accounts').insertMany(owners.map(([username, id]) => ({ username, topics: id })).concat({ username: 'no-topics' }));
     const all = () => topics.find({}).sort({ _id: 1 }).toArray();
     const noNames = (r) => {
-      for (const name of ['alice', 'bob.smith', 'carol', 'service-account']) assert.ok(!(r.stdout + r.stderr).includes(name), 'counts only');
+      for (const name of ['alice', 'bob.smith', 'carol', 'service-account', 'dave', 'mallory']) assert.ok(!(r.stdout + r.stderr).includes(name), 'counts only');
     };
 
     await t.test('a dry run counts and changes nothing', async () => {
@@ -48,10 +63,11 @@ module.exports = async (t, { SRC }) => {
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /Dry run: nothing changed/);
       assert.match(r.stdout, /Presence pattern ACL: missing/);
-      assert.match(r.stdout, /Topics documents checked: 6/);
-      assert.match(r.stdout, /Presence entry to add: 3/);
+      assert.match(r.stdout, /Accounts with a topics document: 8/);
+      assert.match(r.stdout, /Presence entry to add: 4/);
       assert.match(r.stdout, /Already had it: 1/);
-      assert.match(r.stdout, /Not an account list \(left alone\): 2/);
+      assert.match(r.stdout, /Accounts sharing a topics document \(left alone\): 2/);
+      assert.match(r.stdout, /Accounts whose topics document is missing: 1/);
       noNames(r);
       assert.deepEqual(await all(), before);
       assert.equal(await acls.countDocuments({ topic: 'presence/%u/+' }), 0);
@@ -61,7 +77,7 @@ module.exports = async (t, { SRC }) => {
       const r = await runScript('add-presence-topic.js', ['--apply'], { cwd, env: db.env });
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /Presence pattern ACL: created/);
-      assert.match(r.stdout, /Presence entry added: 3/);
+      assert.match(r.stdout, /Presence entry added: 4/);
       noNames(r);
       const after = await all();
       assert.deepEqual(after, [
@@ -71,6 +87,7 @@ module.exports = async (t, { SRC }) => {
         Object.assign({}, docs[3], { topics: docs[3].topics.concat('presence/service-account/+') }),
         docs[4],
         docs[5],
+        Object.assign({}, docs[6], { topics: docs[6].topics.concat('presence/mallory/+') }),
       ]);
       const pattern = await acls.findOne({ topic: 'presence/%u/+' }, { projection: { _id: 0 } });
       assert.deepEqual(pattern, { topic: 'presence/%u/+', acc: 3 });
@@ -84,7 +101,8 @@ module.exports = async (t, { SRC }) => {
       assert.equal(again.status, 0, again.stderr);
       assert.match(again.stdout, /Presence pattern ACL: present/);
       assert.match(again.stdout, /Presence entry added: 0/);
-      assert.match(again.stdout, /Already had it: 4/);
+      assert.match(again.stdout, /Already had it: 5/);
+      assert.match(again.stdout, /Accounts sharing a topics document \(left alone\): 2/);
       assert.deepEqual(await all(), after);
     });
   } finally {
