@@ -101,7 +101,11 @@ function createNodeRedClients(options = {}) {
           if (presenceSeen.size >= maxAccounts) return;
         }
         // One install is one client, whichever form its topic level takes
-        handlePresence(username, clientKey(message.clientId), message.payload);
+        handlePresence(
+          username,
+          clientKey(message.clientId, username),
+          message.payload
+        );
       } else {
         // An account already counted is always refreshed; a new one only
         // while there is room (after dropping the ones gone quiet)

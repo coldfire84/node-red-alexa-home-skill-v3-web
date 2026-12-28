@@ -155,9 +155,18 @@ module.exports = async (t, { broker, SRC }) => {
     // not installs
     assert.equal(format.installIdOf(INSTALL), INSTALL);
     assert.equal(format.installIdOf('nrash-' + INSTALL), INSTALL);
-    for (const level of ['nrash-0.5.0-1f2e', 'nrash-0.5.0-' + INSTALL, 'ann-' + INSTALL, 'nrash-', null]) {
+    for (const level of ['nrash-0.5.0-1f2e', 'nrash-0.5.0-' + INSTALL, 'ann-' + INSTALL, 'nrash-', '-nrash-' + INSTALL, 'ann-nrash-' + INSTALL.toUpperCase(), null]) {
       assert.equal(format.installIdOf(level), null, String(level));
     }
+    // With the username before it: <username>-nrash-<installId>
+    assert.equal(format.installIdOf('ann.b-nrash-' + INSTALL, 'ann.b'), INSTALL);
+    assert.equal(format.installIdOf('ann-nrash-x-nrash-' + INSTALL, 'ann-nrash-x'), INSTALL);
+    assert.deepEqual(format.readClientId('ann-nrash-' + INSTALL), { installId: INSTALL, username: 'ann' });
+    assert.equal(format.installIdOf('bob-nrash-' + INSTALL, 'ann'), null, 'another account');
+    assert.equal(format.namesOtherAccount('bob-nrash-' + INSTALL, 'ann'), true);
+    assert.equal(format.namesOtherAccount('ann-nrash-' + INSTALL, 'ann'), false);
+    assert.equal(format.namesOtherAccount('nrash-' + INSTALL, 'ann'), false);
+    assert.equal(format.namesOtherAccount('ann-' + INSTALL, 'ann'), false, 'the old form is not read');
   });
 
   await t.test('an install connected through the broker is counted, by version, and goes', async () => {
@@ -184,6 +193,27 @@ module.exports = async (t, { broker, SRC }) => {
     assert.equal(nodeRedClients.summary().clientsOnline, before);
     assert.equal(format.clientKey('nrash-' + INSTALL), INSTALL);
     assert.equal(format.clientKey('nrash-0.5.0-1f2e'), 'nrash-0.5.0-1f2e');
+    // The form with the username is the same install too
+    broker.emit('message', 'presence/presence-alias/presence-alias-nrash-' + INSTALL, online, {});
+    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, online, {});
+    assert.equal(nodeRedClients.summary().clientsOnline, before + 1);
+    broker.emit('message', 'presence/presence-alias/' + INSTALL, Buffer.alloc(0), {});
+    assert.equal(nodeRedClients.summary().clientsOnline, before);
+  });
+
+  await t.test('a client ID naming another account is counted and never read', async () => {
+    const inbound = require(path.join(SRC, 'services', 'mqtt-inbound'));
+    const before = nodeRedClients.summary().clientsOnline;
+    const dropped = inbound.stats.otherAccount;
+    const online = Buffer.from(JSON.stringify({ status: 'online', schema: 1, version: '0.5.0' }));
+    broker.emit('message', 'presence/presence-mine/presence-theirs-nrash-' + INSTALL, online, {});
+    assert.equal(inbound.stats.otherAccount, dropped + 1);
+    assert.equal(nodeRedClients.summary().clientsOnline, before, 'not counted as online');
+    assert.equal(inbound.parse('presence/presence-mine/presence-theirs-nrash-' + INSTALL, Buffer.from('{}'), {}), null);
+    // A 58-character client ID of the right account is read
+    const id = 'ann-user-abcdef-nrash-' + INSTALL;
+    assert.equal(id.length, 58);
+    assert.equal(inbound.parse('presence/ann-user-abcdef/' + id, Buffer.from('{}'), {}).clientId, id);
   });
 
   await t.test('each subscription answer is logged; Admin gets every subscription', async () => {

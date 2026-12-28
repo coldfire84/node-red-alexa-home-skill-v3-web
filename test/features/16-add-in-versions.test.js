@@ -93,9 +93,12 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const recorder = createAddInVersions({ enabled: () => true, now: () => clock, maxThrottled: 1 });
     // A development build's client ID is not an install
     recorder.handle('presence/' + one.username + '/nrash-0.5.0-1f2e', presence(), {});
+    // Nor one that names another account: never recorded
+    recorder.handle('presence/' + one.username + '/' + two.username + '-nrash-' + INSTALL, presence(), {});
     assert.equal(recorder.summary().remembered, 0);
-    // The install's MQTT client ID is (presence-format.js installIdOf)
-    recorder.handle('presence/' + one.username + '/nrash-' + INSTALL, presence(), {});
+    // The install's MQTT client ID is (presence-format.js installIdOf),
+    // with the account's username before it or not
+    recorder.handle('presence/' + one.username + '/' + one.username + '-nrash-' + INSTALL, presence(), {});
     await settled(recorder, 1);
     assert.equal((await stored(one)).addInVersion, '0.5.x');
     // Full: another account waits until the first entry is an hour old

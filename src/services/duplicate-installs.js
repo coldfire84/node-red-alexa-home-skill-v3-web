@@ -360,7 +360,7 @@ function createDuplicateInstalls({
       if (!inbound || inbound.kind !== 'presence' || !inbound.payload) {
         return null;
       }
-      const installId = format.installIdOf(inbound.clientId);
+      const installId = format.installIdOf(inbound.clientId, inbound.user);
       if (!installId) return null;
       const read = format.readOnline(inbound.payload);
       if (!read || read.type !== format.NODE_RED || !read.runId) return null;

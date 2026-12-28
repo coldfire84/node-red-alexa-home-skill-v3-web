@@ -711,6 +711,8 @@ function createAdminStats({
       addInRecording: addInVersions ? addInVersions.summary().enabled : null,
       // Two copies of one install replacing each other: counts since start
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
+      // Presence whose client ID names another account, dropped
+      presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
     });
   }
 

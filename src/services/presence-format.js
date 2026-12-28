@@ -10,9 +10,13 @@
 // through its MQTT Last Will when its connection drops.
 //   installId  a random UUID in lower case, one per account node of a
 //              Node-RED install, kept across restarts and upgrades. Its
-//              MQTT client ID is nrash-<installId>, with no version in it;
-//              older add-ins use other client IDs. installIdOf() is the one
-//              place a topic level is read as an install ID
+//              MQTT client ID is <username>-nrash-<installId>, or
+//              nrash-<installId> when the node has no username, with no
+//              version in it; older add-ins use other client IDs. Both
+//              forms are the same install. A client ID naming another
+//              account than the topic's is not read (mqtt-inbound.js
+//              counts it). installIdOf() is the one place a topic level is
+//              read as an install ID
 //   schema     the format number; a reader handles the numbers it knows
 //   type       optional; a message without one is from the Node-RED add-in
 //   version    1 to 32 letters, digits, dots and hyphens
@@ -51,6 +55,7 @@ const BUCKETS = RELEASE_LINES.map((line) => line + '.x').concat([
 const INSTALL_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CLIENT_ID_PREFIX = 'nrash-';
+const INSTALL_ID_LENGTH = 36;
 const CLIENT_TYPE = /^[a-z][a-z0-9-]{0,31}$/;
 const VERSION = /^[0-9A-Za-z.-]{1,32}$/;
 // major.minor.patch, at most four digits each, and an optional pre-release
@@ -61,24 +66,61 @@ const isInstallId = (value) =>
   typeof value === 'string' && INSTALL_ID.test(value);
 
 /**
- * The install ID a presence topic's last level names: the install ID
- * itself, or the install's MQTT client ID (nrash-<installId>); otherwise
- * null (development builds and other clients).
+ * A presence topic's last level read as an install: { installId, username }
+ * (username null when the level does not name one), or null. The forms:
+ *   <installId>                      the install ID itself
+ *   nrash-<installId>                its MQTT client ID (add-in 0.5)
+ *   <username>-nrash-<installId>     its MQTT client ID with the account's
+ *                                    username before it (add-in 0.5, when
+ *                                    the node has the username)
  */
-function installIdOf(level) {
-  if (isInstallId(level)) return level;
-  if (typeof level === 'string' && level.startsWith(CLIENT_ID_PREFIX)) {
-    const id = level.slice(CLIENT_ID_PREFIX.length);
-    if (isInstallId(id)) return id;
+function readClientId(level) {
+  if (typeof level !== 'string') return null;
+  if (isInstallId(level)) return { installId: level, username: null };
+  const id = level.slice(-INSTALL_ID_LENGTH);
+  if (!isInstallId(id)) return null;
+  const rest = level.slice(0, -INSTALL_ID_LENGTH);
+  if (rest === CLIENT_ID_PREFIX) return { installId: id, username: null };
+  const marker = '-' + CLIENT_ID_PREFIX;
+  if (rest.length > marker.length && rest.endsWith(marker)) {
+    return { installId: id, username: rest.slice(0, -marker.length) };
   }
   return null;
 }
 
 /**
- * A client's key for counting: its install ID when the level names one
- * (in either form), else the level itself, so one install is one client.
+ * Whether level is a client ID naming another account than username (the
+ * account whose topic it came on): such a message is not read at all.
  */
-const clientKey = (level) => installIdOf(level) || level;
+function namesOtherAccount(level, username) {
+  const read = readClientId(level);
+  return Boolean(read && read.username !== null && read.username !== username);
+}
+
+/**
+ * The install ID a presence topic's last level names (readClientId), or
+ * null (development builds and other clients). With username, a client ID
+ * naming another account is not an install either. The one place a topic
+ * level is read as an install ID.
+ */
+function installIdOf(level, username) {
+  const read = readClientId(level);
+  if (!read) return null;
+  if (
+    username !== undefined &&
+    read.username !== null &&
+    read.username !== username
+  ) {
+    return null;
+  }
+  return read.installId;
+}
+
+/**
+ * A client's key for counting: its install ID when the level names one
+ * (in any form), else the level itself, so one install is one client.
+ */
+const clientKey = (level, username) => installIdOf(level, username) || level;
 
 /** A version as one of BUCKETS. */
 function versionBucket(version) {
@@ -168,6 +210,8 @@ module.exports = {
   RELEASE_LINES,
   BUCKETS,
   isInstallId,
+  readClientId,
+  namesOtherAccount,
   installIdOf,
   clientKey,
   versionBucket,

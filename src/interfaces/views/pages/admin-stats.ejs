@@ -418,6 +418,7 @@
                   <tr><th scope="row">Emails about it sent since start</th><td class="num"><%= dup.emailEnabled ? fmt(dup.emailsSent) : 'off' %></td></tr>
                   <tr><th scope="row">Emails about it that failed since start</th><td class="num"><%= fmt(dup.emailsFailed) %></td></tr>
                 <% } %>
+                <tr><th scope="row">Presence ignored: client ID names another account, since start</th><td class="num"><%= fmt(stats.presenceOtherAccount || 0) %></td></tr>
                 <tr><th scope="row">Accounts emailed about two copies, last 30 days</th><td class="num"><%= fmt(a.duplicateEmails) %></td></tr>
                 <% Object.keys(nr.subscriptions || {}).forEach(function (filter) { %>
                   <tr><th scope="row">Subscription <code><%= filter %></code></th><td class="num"><%= nr.subscriptions[filter].state %></td></tr>

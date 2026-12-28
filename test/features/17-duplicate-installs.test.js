@@ -100,6 +100,22 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.ok(!text.includes(user.username));
   });
 
+  await t.test('both client ID forms are one install; another account\'s is ignored', async () => {
+    const user = await fixtures.createUser();
+    const detector = createDuplicateInstalls({ emailEnabled: () => false });
+    const plain = 'presence/' + user.username + '/nrash-' + INSTALL;
+    const named = 'presence/' + user.username + '/' + user.username + '-nrash-' + INSTALL;
+    const other = 'presence/' + user.username + '/someone-else-nrash-' + INSTALL;
+    detector.handle(plain, presence(RUN_A), {});
+    detector.handle(other, presence(RUN_B), {});
+    detector.handle(named, presence(RUN_A), {});
+    assert.equal(detector.summary().incidents, 0, 'the other account did not take a turn');
+    detector.handle(named, presence(RUN_B), {});
+    await detector.handle(plain, presence(RUN_A), {});
+    assert.equal(detector.summary().incidents, 1);
+    assert.equal(detector.summary().tracked, 1);
+  });
+
   await t.test('the map is capped', async () => {
     const user = await fixtures.createUser();
     const detector = createDuplicateInstalls({ maxEntries: 1, emailEnabled: () => false });

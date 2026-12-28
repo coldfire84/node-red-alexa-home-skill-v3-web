@@ -96,7 +96,7 @@ function createAddInVersions({
       if (!enabled()) return;
       const inbound = parseInbound(topic, message, packet);
       if (!inbound || inbound.kind !== 'presence' || !inbound.payload) return;
-      if (!format.installIdOf(inbound.clientId)) return;
+      if (!format.installIdOf(inbound.clientId, inbound.user)) return;
       const write = updateFor(inbound.user, inbound.payload);
       if (!write) return;
       if (!admit(inbound.user, write.bucket, write.at.getTime())) {
