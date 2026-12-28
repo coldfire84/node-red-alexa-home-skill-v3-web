@@ -1467,6 +1467,21 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .lang-notice-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .lang-notice-link svg{flex:none}
 .lang-notice-close{margin:0;flex:none}
+/* The notice about a change to the Privacy Policy (header.ejs): the same
+   band as the language link, with the date first and Dismiss at the end */
+.site-notice{background:var(--arrive-soft);border-bottom:1px solid var(--arrive-line);color:var(--ink)}
+.site-notice-inner{display:flex;align-items:flex-start;gap:12px;padding-block:12px}
+.site-notice-inner > .ic{flex:none;margin-top:3px;color:var(--arrive-ink)}
+.site-notice-body{flex:1;min-width:0}
+.site-notice-body p{margin:0;font-size:.9375rem;line-height:1.45}
+.site-notice-title{font-weight:600}
+.site-notice-text a{color:var(--arrive-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.site-notice-dismiss{margin:0;flex:none}
+.site-notice-dismiss .btn{min-height:44px;padding-inline:16px;border-radius:var(--r-chip)}
+@media (max-width:575.98px){
+  .site-notice-inner{flex-wrap:wrap}
+  .site-notice-dismiss{flex-basis:100%;padding-left:32px}
+}
 /* On the home page the header floats over the photo: below the notice */
 .has-notice .nav-slot{position:relative;top:0;height:0}
 .has-notice .nav-slot .wrap{padding-top:12px}

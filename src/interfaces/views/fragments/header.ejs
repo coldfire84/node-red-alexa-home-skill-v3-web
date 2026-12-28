@@ -85,7 +85,7 @@
 
 </head>
 
-<body class="<%= locals.home ? 'page-home' : 'page' %><%= locals.preview ? ' has-preview' : '' %><%= locals.languageNotice ? ' has-notice' : '' %>">
+<body class="<%= locals.home ? 'page-home' : 'page' %><%= locals.preview ? ' has-preview' : '' %><%= locals.languageNotice || (locals.privacyNotice && user && locals.linking !== true) ? ' has-notice' : '' %>">
   <%
     // The page's path (create-app.js) marks the current page in the menu
     var here = locals.navPath || '';
@@ -121,6 +121,25 @@
         <input type="hidden" name="next" value="<%= languageNext %>">
         <input type="hidden" name="lang" value="<%= notice.keep %>">
         <button type="submit" class="btn site-nav-icon" title="<%= notice.close %>"><%- icon('x') %><span class="visually-hidden"><%= notice.close %></span></button>
+      </form>
+    </div>
+  </aside>
+  <% } %>
+  <%# The notice about a change to the Privacy Policy, for signed-in users
+      until they dismiss it or open the policy (services/privacy-notice.js).
+      Not while linking an account. -%>
+  <% if (locals.privacyNotice && signedIn && !linking) { %>
+  <aside class="site-notice" aria-labelledby="privacy-notice-title">
+    <div class="wrap site-notice-inner">
+      <%- icon('shield-check') %>
+      <div class="site-notice-body">
+        <p class="site-notice-title" id="privacy-notice-title"><%= t('privacyNotice.heading', { date: formatDate(privacyEffective) }) %></p>
+        <p class="site-notice-text"><%= t('privacyNotice.text') %> <a href="<%= href('/privacy') %>"><%= t('privacyNotice.link') %></a></p>
+      </div>
+      <form method="post" action="/privacy/notice" class="site-notice-dismiss">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="next" value="<%= languageNext %>">
+        <button type="submit" class="btn btn-sm btn-outline-secondary"><%= t('privacyNotice.dismiss') %></button>
       </form>
     </div>
   </aside>

@@ -47,6 +47,12 @@
     "link": "Read this page in English",
     "close": "Close"
   },
+  "privacyNotice": {
+    "heading": "Our Privacy Policy changes on {{date}}",
+    "text": "From that date we delete accounts that have not been used for 1 year, and we may email you about problems with your Node-RED. The policy lists all the changes.",
+    "link": "Read the Privacy Policy",
+    "dismiss": "Dismiss"
+  },
   "footer": {
     "legal": "Legal",
     "privacy": "Privacy Policy",

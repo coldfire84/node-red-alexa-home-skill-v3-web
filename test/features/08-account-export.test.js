@@ -51,6 +51,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       firstNodeRedResponse: null,
       addInVersion: null,
       lastAddInPresence: null,
+      privacyNoticeSeen: null,
       duplicateInstallEmail: null,
     });
     assert.deepEqual(data.lastSeen, { alexa: '2027-02-01T00:00:00.000Z', google: null, nodeRed: null, portal: '2027-01-15T00:00:00.000Z' });

@@ -378,9 +378,11 @@ function createApp({ sessionStore, cookieSecret }) {
   // The page's language (services/request-language.js); server-to-server
   // calls stay in English
   app.use(requestLanguage({ serverPaths: API_PATHS }));
-  // The Privacy Policy's effective date (services/privacy-notice.js)
+  // The Privacy Policy's effective date, and whether this signed-in user has
+  // still to see the notice about its change (services/privacy-notice.js)
   app.use(function (req, res, next) {
     res.locals.privacyEffective = privacyNotice.effectiveDate();
+    res.locals.privacyNotice = privacyNotice.pending(req.user);
     next();
   });
   ///////////////////////////////////////////////////////////////////////////
