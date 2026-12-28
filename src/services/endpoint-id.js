@@ -19,4 +19,15 @@ function endpointIdOf(raw) {
   return Number(digits);
 }
 
-module.exports = { endpointIdOf };
+// The endpoint id of a request body (an Alexa directive, the device update
+// API): a decimal string read as endpointIdOf reads it, or a whole number
+// from JSON in the same range; null for anything else (a fraction, a
+// negative number, a list, an object, true)
+function canonicalEndpointId(raw) {
+  if (typeof raw === 'string') return endpointIdOf(raw);
+  if (typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 && raw < 1e15)
+    return raw;
+  return null;
+}
+
+module.exports = { endpointIdOf, canonicalEndpointId };

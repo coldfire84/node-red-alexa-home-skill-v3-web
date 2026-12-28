@@ -92,6 +92,9 @@ function sameOriginRequests({ allowedHosts = [], exemptPaths = [] } = {}) {
 // An email address as text: user@domain.tld, at most 254 characters, with
 // none of the characters that have a special meaning in mail headers.
 const EMAIL_ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
+// A MongoDB ObjectId as text: 24 hexadecimal digits
+const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
+
 // A request value used in a database lookup: the value itself when it is
 // non-empty text (and matches shape, when given), else undefined. A
 // parsed body or query can hold objects and arrays, which MongoDB would
@@ -155,4 +158,5 @@ module.exports = {
   sameOriginRequests,
   isEmailAddress,
   requireString,
+  OBJECT_ID,
 };

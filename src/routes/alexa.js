@@ -9,12 +9,14 @@ router.use(bodyParser.json());
 var Devices = require('../models/devices');
 var passport = require('passport');
 var logger = require('../loaders/logger');
-const { requireString } = require('../services/web-utils');
 var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
 const getStateLimiter = require('../loaders/limiter').getStateLimiter;
 // The same reading of the id as the limit's (services/endpoint-id.js)
-const { endpointIdOf } = require('../services/endpoint-id');
+const {
+  endpointIdOf,
+  canonicalEndpointId,
+} = require('../services/endpoint-id');
 const { commandTopic } = require('../services/mqtt-topics');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
@@ -177,18 +179,24 @@ router.post(
       var counts = usage.forUser(req.user);
       var commandName = usage.alexaName(req.body.directive.header);
       var commandKey = req.body.directive.header.messageId;
-      // An endpointId is text or a number; anything else is refused
-      // before a device is looked up or a command sent
-      var endpointId = req.body.directive.endpoint.endpointId;
-      if (!requireString(endpointId) && !Number.isFinite(endpointId)) {
+      // An endpointId is a device id: decimal text or a whole number
+      // (services/endpoint-id.js); anything else is refused before a
+      // device is looked up or a command sent
+      var endpointId = canonicalEndpointId(
+        req.body.directive.endpoint.endpointId
+      );
+      // Find matching device
+      var device =
+        endpointId === null
+          ? null
+          : await Devices.findOne({
+              username: req.user.username,
+              endpointId: endpointId,
+            });
+      if (!device) {
         counts.command('alexa', commandName, 'failed', commandKey);
         return res.status(404).send();
       }
-      // Find matching device
-      var device = await Devices.findOne({
-        username: req.user.username,
-        endpointId: endpointId,
-      });
       // Validate command against any limits set on devices
       var validation = await validateCommandAsync(device, req);
       // Validation returned false, check response code and send relevant failure back
@@ -215,11 +223,9 @@ router.post(
         return res.status(500).send();
       }
       //logger.log('debug', "[Alexa API] Command response: " + response);
-      // Generate MQTT topic
-      var topic = commandTopic(
-        req.user.username,
-        req.body.directive.endpoint.endpointId
-      );
+      // Generate MQTT topic, with the device's own id (not the spelling
+      // of it the request used)
+      var topic = commandTopic(req.user.username, device.endpointId);
       // Cleanup req.body prior to using as source for MQTT command message
       delete req.body.directive.header.correlationToken;
       delete req.body.directive.endpoint.scope.token;
@@ -260,7 +266,7 @@ router.post(
         user: req.user.username,
         userId: req.user._id,
         messageId: req.body.directive.header.messageId,
-        endpointId: req.body.directive.endpoint.endpointId,
+        endpointId: device.endpointId,
         res: res,
         response: response,
         source: 'Alexa',

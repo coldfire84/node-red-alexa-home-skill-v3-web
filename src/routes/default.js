@@ -37,7 +37,9 @@ const {
   isLocalPath,
   isEmailAddress,
   requireString,
+  OBJECT_ID,
 } = require('../services/web-utils');
+const { canonicalEndpointId } = require('../services/endpoint-id');
 // The links' tokens, as the app makes them: password reset links uid2(42)
 // (models/lostPassword.js), email verification links 16 random bytes in hex
 const RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
@@ -1231,6 +1233,10 @@ router.put(
       // Set username on device to match req.user.username
       device.username = user;
 
+      // A name is text: a list would be read as any of its names
+      if (typeof device.friendlyName !== 'string') {
+        return res.status(400).send(problemText(newProblems(device), req.t));
+      }
       // Check for duplicate device name
       var checkDevice = await Devices.findOne({
         username: user,
@@ -1326,7 +1332,10 @@ router.post(
         if (userCountry.statusCode != 200)
           return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
         var region = userCountry.data[0].region;
-        var account = await Account.findOne({ _id: req.params.user_id });
+        // Only an id that can name an account is looked up
+        var account = requireString(req.params.user_id, OBJECT_ID)
+          ? await Account.findOne({ _id: req.params.user_id })
+          : null;
         if (!account) return res.status(404).type('text/plain').send(req.t('api.accountNotFound'));
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
@@ -1397,8 +1406,12 @@ router.delete(
   async (req, res) => {
     try {
       var userId = req.params.user_id;
-      // Find user based on req.params.user_id
-      var userAccount = await Account.findOne({ _id: userId });
+      // Find user based on req.params.user_id (only an id that can name
+      // an account is looked up)
+      var userAccount = requireString(userId, OBJECT_ID)
+        ? await Account.findOne({ _id: userId })
+        : null;
+      if (!userAccount) return res.status(404).send();
       // Check requesting user matches req.params.user_id, or that user is SU
       if (
         userAccount.username == req.user.username ||
@@ -1446,8 +1459,12 @@ router.delete(
   async (req, res) => {
     try {
       var userId = req.params.user_id;
-      // Find user based on req.params.user_id
-      var userAccount = await Account.findOne({ _id: userId });
+      // Find user based on req.params.user_id (only an id that can name
+      // an account is looked up)
+      var userAccount = requireString(userId, OBJECT_ID)
+        ? await Account.findOne({ _id: userId })
+        : null;
+      if (!userAccount) return res.status(404).send();
       // Check requesting user matches req.params.user_id, or that user is SU
       if (
         userAccount.username == req.user.username ||
@@ -1504,11 +1521,12 @@ router.post(
       // Read data from POST
       var device = req.body;
       if (req.user.username === device.username) {
-        // Find related device in MongoDB (its id as text only)
-        var data = requireString(device._id)
+        // Find related device in MongoDB (an ObjectId as text only), of
+        // the signed-in account
+        var data = requireString(device._id, OBJECT_ID)
           ? await Devices.findOne({
               _id: device._id,
-              username: device.username,
+              username: req.user.username,
             })
           : null;
         if (!data) return res.status(404).send();
@@ -1601,6 +1619,8 @@ router.delete(
     try {
       var user = req.user.username;
       var id = req.params.dev_id;
+      // Only an id that can name a device is looked up
+      if (!requireString(id, OBJECT_ID)) return res.status(404).send();
       // Route for non-SU user, allow user to delete their own devices
       if (req.user.superuser !== true) {
         // Delete device, using req.user.username and _id; the deleted
@@ -1655,15 +1675,17 @@ router.post(
       if (hasUnsafeFieldNames(devices)) {
         return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
       }
+      // Each endpointId is checked as sent (decimal text or a whole
+      // number, services/endpoint-id.js) before it is read as a number
       var valid = devices.every(
         (d) =>
           d !== null &&
           typeof d == 'object' &&
           !Array.isArray(d) &&
-          /^[0-9]+$/.test(String(d.endpointId))
+          canonicalEndpointId(d.endpointId) !== null
       );
       if (!valid) return res.status(400).send();
-      var endpointIds = devices.map((d) => Number(d.endpointId));
+      var endpointIds = devices.map((d) => canonicalEndpointId(d.endpointId));
       // One update per device: two updates for the same device would each
       // be checked against the stored device, not against the result
       if (new Set(endpointIds).size !== endpointIds.length) {

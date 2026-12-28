@@ -22,6 +22,10 @@ function canSignIn(user) {
 const authenticate = Account.authenticate();
 passport.use(
   new LocalStrategy((username, password, cb) => {
+    // A form or JSON body can hold lists and objects: only non-empty text
+    // is looked up (the answer passport-local gives for missing fields)
+    if (!requireString(username) || !requireString(password))
+      return cb(null, false, { message: 'Missing credentials' });
     authenticate(username, password, (err, user, error) => {
       logger.log(
         'debug',
