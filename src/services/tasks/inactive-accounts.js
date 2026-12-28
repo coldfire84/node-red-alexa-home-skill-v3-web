@@ -1,9 +1,9 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
 // The unused-account job (services/inactive-accounts.js) as a scheduled
-// task: daily at 03:00 UTC by default, off until an admin switches it on,
-// and real runs refused until the privacy notice that states the one-year
-// period takes effect (NOTICE_LIVE).
+// task: daily at 03:00 UTC by default, off until an admin switches it on.
+// Until the privacy notice that states the one-year period takes effect
+// (NOTICE_LIVE), a real run only finishes deletions already started.
 // Its caps come from the environment at each run, because they depend on
 // the mail provider's limits:
 //   INACTIVE_SEND_WINDOW    the UTC hours it sends in (03:00-07:00)
@@ -57,14 +57,15 @@ function limitsFrom(env = process.env) {
 /** Read-only lines for the page, from the job's own values. */
 function facts({ limits }) {
   const s = job.SETTINGS;
-  const lines = [
+  const lines = job.NOTICE_LIVE ? [] : [NOT_LIVE];
+  lines.push(
     'Sends the warning email ' +
       s.warnDays +
       ' days before deletion and the reminder email ' +
       s.remindDays +
       ' days before.',
-    'Account use is recorded from ' + dayText(s.trackingStart) + '.',
-  ];
+    'Account use is recorded from ' + dayText(s.trackingStart) + '.'
+  );
   if (limits)
     lines.push(
       'Sends email between ' +
@@ -94,10 +95,11 @@ function warnings({ limits, hourUtc }) {
   ];
 }
 
-// Real runs wait for the privacy notice that states the one-year period to
-// take effect (NOTICE_LIVE in services/inactive-accounts.js)
+// Until the privacy notice that states the one-year period takes effect
+// (NOTICE_LIVE in services/inactive-accounts.js), a real run only finishes
+// deletions already started, such as those their owners asked for
 const NOT_LIVE =
-  'Runs are blocked until the privacy notice about deleting unused accounts after 1 year takes effect. You can start test runs.';
+  'Until the privacy notice about deleting unused accounts after 1 year takes effect, a run only finishes deletions that have already started.';
 
 // The job's settings with the run hour saved for the task, so deletion
 // days are rounded up to the hour the task really runs at
@@ -115,8 +117,6 @@ const task = {
   hourUtc: 3,
   needs: ['mail'],
   confirm: 'A run sends warning emails and deletes accounts.',
-  // Why a real run is not allowed now, or null
-  applyBlocked: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
   reasons: ['mail limit', 'mail unavailable'],
   limits: () => limitsFrom(),
   facts,
@@ -132,6 +132,7 @@ const task = {
       progress: ctx.progress,
       paceStore: ctx.paceStore,
       live: ctx.live,
+      newDeletions: job.NOTICE_LIVE,
       mailer: ctx.apply ? new Mailer() : undefined,
     });
   },

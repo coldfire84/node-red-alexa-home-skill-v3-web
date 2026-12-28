@@ -117,13 +117,12 @@ var Account = new Schema({
   // Set when the account's deletion has started (services/
   // account-deletion.js): at, and reason ('self' from My Account,
   // 'inactive' from the unused-account job). Its records are removed, the
-  // account last (for 'inactive', once its confirmation email is sent); the
-  // unused-account job finishes any left part way.
+  // account last; the unused-account job finishes any left part way. The
+  // confirmation of an 'inactive' deletion waits in its own queue
+  // (models/deletion-notice.js), not in the account.
   deleting: {
     at: Date,
     reason: String,
-    // An unused-account deletion: while its confirmation email is sent
-    sending: Date,
   },
 });
 

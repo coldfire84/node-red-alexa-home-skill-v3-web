@@ -12,6 +12,7 @@ module.exports = async (t, { fixtures, SRC }) => {
   const pace = require(path.join(SRC, 'services', 'mail-pace'));
   const Mailer = require(path.join(SRC, 'services', 'mail-outcome'));
   const { LimitError } = require(path.join(SRC, 'services', 'scheduled-tasks'));
+  const DeletionNotice = require(path.join(SRC, 'models', 'deletion-notice'));
   const { Account } = fixtures;
   const at = (s) => new Date(s);
   const MIN = 60 * 1000;
@@ -360,15 +361,16 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(e.counts.failedConfirmations, 1);
       return true;
     });
-    // The account record holds the confirmation until it is sent
-    const held = await Account.findById(id).lean();
-    assert.ok(held.deleting.at);
-    assert.equal(held.deleting.sending, undefined, 'released for a later run');
+    // The account is gone; the queue holds what the confirmation needs
+    assert.equal(await Account.countDocuments({ _id: id }), 0);
+    const held = await DeletionNotice.findById(id).lean();
+    assert.deepEqual(Object.keys(held).sort(), ['_id', 'deletedAt', 'email', 'expiresAt', 'username']);
+    assert.equal(held.expiresAt.toISOString(), '2028-06-30T00:00:00.000Z', '30 days after the deletion started');
     const m = mailer();
     const c = await runOn([id], '2028-06-02T03:00:00Z', m);
     assert.equal(c.confirmations, 1);
     assert.equal(m.sent.length, 1);
-    assert.equal(await Account.countDocuments({ _id: id }), 0);
+    assert.equal(await DeletionNotice.countDocuments({ _id: id }), 0, 'removed once sent');
   });
 
   await t.test('the backlog forecast matches runs day by day within two days', async () => {
@@ -447,7 +449,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(s.sending, undefined);
   });
 
-  await t.test('a deletion whose lease is lost before its confirmation: the record holds it; a later run sends it', async () => {
+  await t.test('a deletion whose lease is lost before its confirmation: the queue holds it; a later run sends it', async () => {
     const [id] = await unused(1, {
       inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-25T03:00:00Z'), deleteOn: at('2028-05-01T03:00:00Z') },
     });
@@ -460,13 +462,13 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(c.deletions, 1);
     assert.equal(c.pendingConfirmations, 1);
     assert.equal(m.sent.length, 0, 'nothing sent without the lease');
-    const held = await Account.findById(id).lean();
-    assert.ok(held.deleting.at, 'the record holds the confirmation');
+    assert.equal(await Account.countDocuments({ _id: id }), 0, 'the account is removed all the same');
+    assert.ok(await DeletionNotice.findById(id).lean(), 'the queue holds the confirmation');
     const later = mailer();
     const d = await runOn([id], '2028-06-02T03:00:00Z', later);
     assert.equal(d.confirmations, 1);
     assert.equal(later.sent.length, 1);
-    assert.equal(await Account.countDocuments({ _id: id }), 0);
+    assert.equal(await DeletionNotice.countDocuments({ _id: id }), 0);
   });
 
   await t.test('the forecast rounds to the 03:00 UTC run as the job does: a day due at 03:00 is that day', async () => {

@@ -41,38 +41,34 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   };
   await clean();
   const real = tasks.get(NAME);
-  const blockedBy = real.applyBlocked;
 
   try {
-    await t.test('real runs are refused until the one-year texts are live; dry runs work', async () => {
+    await t.test('until the one-year texts are live, a real run only finishes deletions already started', async () => {
       try {
-        await refusedUntilLive();
+        await onlyStartedUntilLive();
       } finally {
         await clean();
       }
     });
-    async function refusedUntilLive() {
-      assert.ok(blockedBy(), 'the code says the texts are not live yet');
+    async function onlyStartedUntilLive() {
+      assert.equal(real.applyBlocked, undefined, 'real runs are not refused');
       const page = await withMail(() => agent.get('/admin/tasks'));
-      assert.match(page.text, /Runs are blocked until the privacy notice about deleting unused accounts after 1 year takes effect/);
-      assert.match(page.text, /data-action="enabled" data-value="true" disabled/);
-      let r = await withMail(() => post(agent, base + '/enabled', { enabled: true, version: 0 }));
-      assert.equal(r.status, 409);
-      assert.match(r.body.error, /after 1 year takes effect/);
-      assert.ok(!(await doc()) || (await doc()).enabled === false);
-      r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
-      assert.equal(r.status, 409);
-      assert.match(r.body.error, /after 1 year takes effect/);
-      // Even a task switched on by hand is refused at run time, and recorded
-      await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, nextRunAt: new Date(Date.now() - 1000) } }, { upsert: true });
+      assert.match(page.text, /after 1 year takes effect, a run only finishes deletions that have already started\./);
+      // A deletion its owner started in My Account that stopped part way
+      const owner = await fixtures.createUser();
+      await fixtures.createDevice(owner);
+      await Account.updateOne({ _id: owner._id }, { $set: { deleting: { at: new Date(Date.now() - 24 * 60 * 60 * 1000), reason: 'self' } } });
+      const since = mail.length;
+      await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, hourUtc: 3, nextRunAt: new Date(Date.now() - 1000) } }, { upsert: true });
       await withMail(() => tasks.tick());
       const run = await TaskRun.findOne({ task: NAME, mode: 'apply' }).lean();
-      assert.equal(run.status, 'refused');
-      assert.equal(run.reason, 'notice not live');
-      assert.deepEqual(run.counts || {}, {});
+      assert.equal(run.status, 'ok');
+      assert.ok(run.counts.resumedDeletions >= 1);
+      assert.equal(run.counts.warnings, 0);
+      assert.equal(await Account.countDocuments({ _id: owner._id }), 0, 'finished');
+      assert.equal(await fixtures.Devices.countDocuments({ username: owner.username }), 0);
+      assert.equal(mail.length, since, 'no email');
     }
-    // The rest checks the page as it will work once the texts are live
-    real.applyBlocked = () => null;
 
     await t.test('signed out: to the sign-in page; signed in but not a superuser: 403; on every route', async () => {
       const gets = ['/admin/tasks', '/admin/tasks/status', '/admin/unused-accounts'];
@@ -263,7 +259,6 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         }
     });
   } finally {
-    real.applyBlocked = blockedBy;
     await clean();
   }
 };

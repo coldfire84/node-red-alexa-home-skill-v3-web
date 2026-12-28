@@ -12,9 +12,10 @@
 // emails in every language.
 // The privacy notice and the emails say one year from 0.58. The notice
 // takes effect on its effective date (services/privacy-notice.js). Until
-// then NOTICE_LIVE stays false and real runs are refused (dry runs work);
-// it is set to true in a change released on or after that date
-// (docs/operations/release-0.58.md).
+// then NOTICE_LIVE stays false, and real runs start no deletion for
+// inactivity and send no warning or reminder. They still finish deletions
+// already started (dry runs count everything). It is set to true in a
+// change released on or after that date (docs/operations/release-0.58.md).
 //
 // Last use: the latest of account.lastSeen (services/last-seen.js),
 // tracking start and the moment the account was created (a created date
@@ -64,11 +65,18 @@
 // Deletion: the account is re-read and checked, then marked as being
 // deleted only while what was checked (lastSeen, warnedAt) is unchanged;
 // if that no longer matches it became active, and nothing is touched.
-// Then services/account-deletion.js removes the same data as My Account.
-// The account record, still marked, holds the confirmation email until it
-// is sent (with a slot and a live lease, now or on a later run), and is
-// removed then. Accounts left marked (a deletion stopped part way, here
-// or in My Account) are finished on later runs.
+// Then what the confirmation email needs (address, language, username)
+// goes to a small queue (models/deletion-notice.js, kept 30 days at most),
+// and services/account-deletion.js removes the same data as My Account,
+// the account record included. The confirmation is sent from the queue
+// with a slot and a live lease, now or on a later run, and removed once
+// sent or refused for good. Accounts left marked (a deletion stopped part
+// way, here or in My Account) are finished on later runs.
+//
+// NOTICE_LIVE false (newDeletions): a real run starts no new deletion for
+// inactivity, and sends no warning or reminder. It still finishes the
+// deletions already started (by their owner in My Account, or by an
+// earlier run) and sends their queued confirmations.
 //
 // Never: superuser accounts; accounts without an email address (they
 // cannot be warned, so they are counted and kept). Output and logs are
@@ -82,6 +90,7 @@ const lastSeen = require('./last-seen');
 const preview = require('./preview');
 const templates = require('./email-templates');
 const accountDeletion = require('./account-deletion');
+const DeletionNotice = require('../models/deletion-notice');
 const { createPace } = require('./mail-pace');
 const { TaskError } = require('./scheduled-tasks');
 
@@ -94,8 +103,8 @@ const CLAIM_STALE_MS = DAY;
 const DELETION_STALE_MS = 15 * 60 * 1000;
 // Refused runs before a warning or reminder is recorded as undeliverable
 const REFUSED_RUNS = 3;
-// Real runs are refused until the privacy notice that states the one-year
-// period takes effect (see above)
+// Until the privacy notice that states the one-year period takes effect,
+// real runs start no deletion for inactivity (see above)
 const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
@@ -684,7 +693,9 @@ function boundedList(keep) {
  * a fixed time instead); sleep(ms, signal): waits for a send slot; mailer:
  * a services/sendemail.js Mailer; signal: stops between accounts (the
  * counts so far are returned); progress(counts): told after each account;
- * scope: a further account filter (tests). Resolves the counts; rejects
+ * scope: a further account filter by _id (tests); newDeletions: false
+ * for a real run that only finishes deletions already started and sends
+ * their confirmations (NOTICE_LIVE). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
  */
@@ -703,8 +714,11 @@ async function runAsync({
   settings = SETTINGS,
   paceStore,
   live = () => true,
+  newDeletions = true,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
+  // A real run before NOTICE_LIVE: no warnings, reminders or new deletions
+  const startsNew = !apply || newDeletions;
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);
@@ -756,7 +770,11 @@ async function runAsync({
     delete: boundedList(Math.max(1, Math.min(keep, maxDeletions))),
     warn: boundedList(keep),
   };
-  const cursor = Account.find(scoped(candidatesQuery(start, settings)))
+  const cursor = Account.find(
+    startsNew
+      ? scoped(candidatesQuery(start, settings))
+      : { _id: { $exists: false } }
+  )
     .select(FIELDS)
     .lean()
     .cursor();
@@ -829,17 +847,32 @@ async function runAsync({
       continue;
     }
     if (!live()) break;
+    let notice = null;
     try {
-      // The account record stays until its confirmation is sent
-      if (confirm) await accountDeletion.removeRecordsAsync(account);
-      else await accountDeletion.finishAsync(account, account.deleting.at);
+      // The confirmation's details go to the queue first
+      if (confirm) notice = await queueNoticeAsync(account, account.deleting.at);
+      await accountDeletion.finishAsync(account, account.deleting.at);
       counts.resumedDeletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       continue;
     }
-    if (!confirm) continue;
-    await confirmAsync(account, account.deleting.at);
+    if (notice) await confirmAsync(notice);
+    progress(counts);
+  }
+
+  // Confirmations of deletions already done, waiting in the queue
+  const queued = await DeletionNotice.find(scoped({}))
+    .sort({ deletedAt: 1 })
+    .limit(keep)
+    .lean();
+  for (const notice of queued) {
+    if (aborted() || stop || closed) break;
+    if (!apply) {
+      if (takeBudget()) counts.pendingConfirmations += 1;
+      continue;
+    }
+    await confirmAsync(notice);
     progress(counts);
   }
 
@@ -917,33 +950,45 @@ async function runAsync({
     return outcome;
   }
 
-  // The confirmation of a deletion whose records are gone. The account
-  // record, marked as being deleted, holds it until then: it is sent with
-  // a slot and a live lease (now, or on a later run), and the record is
-  // removed once the email is sent or refused for good. One run at a time
-  // sends it (deleting.sending).
-  async function confirmAsync(account, at) {
+  // The details the confirmation email needs, queued before the account
+  // is removed (one entry per account, whatever repeats it)
+  async function queueNoticeAsync(account, at) {
+    const notice = {
+      _id: account._id,
+      email: account.email,
+      language: account.language,
+      username: account.username,
+      deletedAt: at,
+      expiresAt: new Date(time(at) + DeletionNotice.KEEP_DAYS * DAY),
+    };
+    await DeletionNotice.updateOne(
+      { _id: account._id },
+      { $setOnInsert: notice },
+      { upsert: true }
+    );
+    return notice;
+  }
+
+  // The confirmation of a deletion that is done, from the queue: sent
+  // with a slot and a live lease (now, or on a later run), and removed
+  // once sent or refused for good. One run at a time sends it (sending).
+  async function confirmAsync(notice) {
     const claim = clock();
-    const claimed = await Account.updateOne(
+    const claimed = await DeletionNotice.updateOne(
       {
-        _id: account._id,
-        'deleting.at': at,
+        _id: notice._id,
         $or: [
-          { 'deleting.sending': null },
-          {
-            'deleting.sending': {
-              $lt: new Date(time(claim) - CLAIM_STALE_MS),
-            },
-          },
+          { sending: null },
+          { sending: { $lt: new Date(time(claim) - CLAIM_STALE_MS) } },
         ],
       },
-      { $set: { 'deleting.sending': claim } }
+      { $set: { sending: claim } }
     );
     if (claimed.matchedCount !== 1) return;
     const release = () =>
-      Account.updateOne(
-        { _id: account._id, 'deleting.sending': claim },
-        { $unset: { 'deleting.sending': 1 } }
+      DeletionNotice.updateOne(
+        { _id: notice._id, sending: claim },
+        { $unset: { sending: 1 } }
       );
     let go = await beforeSendAsync();
     if (go === 'go') go = await handoffAsync();
@@ -955,13 +1000,13 @@ async function runAsync({
     }
     const outcome = await sendAsync(
       mailer,
-      account,
-      buildEmail('deleted', account)
+      notice,
+      buildEmail('deleted', notice)
     );
     if (outcome === 'sent' || outcome === 'refused') {
       counts[outcome === 'sent' ? 'confirmations' : 'refusedConfirmations'] +=
         1;
-      await accountDeletion.finishAsync(account, at);
+      await DeletionNotice.deleteOne({ _id: notice._id, sending: claim });
       return;
     }
     counts.failedConfirmations += 1;
@@ -971,6 +1016,7 @@ async function runAsync({
 
   async function deleteOneAsync(account) {
     let fresh;
+    let notice;
     const at = clock();
     try {
       // Read and checked again, then marked only while unchanged: from
@@ -993,15 +1039,16 @@ async function runAsync({
       }
       // Still held after the mark? Else a later run finishes it
       if (!live()) return;
-      // Its records go now; the account record holds the confirmation
-      await accountDeletion.removeRecordsAsync(fresh);
+      // To the address read just before the deletion; then the account
+      // and its records go, whatever happens to the email
+      notice = await queueNoticeAsync(fresh, at);
+      await accountDeletion.finishAsync(fresh, at);
       counts.deletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       return;
     }
-    // To the address read just before the deletion
-    await confirmAsync(fresh, at);
+    await confirmAsync(notice);
   }
 
   function finish() {

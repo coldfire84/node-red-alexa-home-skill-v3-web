@@ -48,8 +48,9 @@ module.exports = async (t, { SRC }) => {
     const old = { username: 'cli-unused-owner', email: 'cli-unused@example.test', country: 'GB', created: new Date('2020-01-01'), hash: 'secret-hash-value', salt: 'secret-salt-value', mqttPass: 'secret-mqtt-pass' };
     await accounts.insertOne(old);
     await devices.insertOne({ username: old.username, endpointId: 424242, friendlyName: 'CLI lamp', capabilities: ['PowerController'], displayCategories: ['LIGHT'], state: { power: 'ON' } });
-    // A deletion by the job that stopped part way (its devices are left)
-    const stopped = { username: 'cli-stopped-owner', email: 'cli-stopped@example.test', created: new Date('2020-01-01'), deleting: { at: new Date('2026-01-01'), reason: 'inactive' } };
+    // A deletion its owner started in My Account that stopped part way
+    // (its devices are left)
+    const stopped = { username: 'cli-stopped-owner', email: 'cli-stopped@example.test', created: new Date('2020-01-01'), deleting: { at: new Date('2026-01-01'), reason: 'self' } };
     await accounts.insertOne(stopped);
     await devices.insertOne({ username: stopped.username, endpointId: 434343, friendlyName: 'Stranded lamp' });
     // An earlier tracking start is ignored: nothing is due before late
@@ -75,21 +76,23 @@ module.exports = async (t, { SRC }) => {
       assert.deepEqual(await accounts.find({}).sort({ _id: 1 }).toArray(), before);
     });
 
-    await t.test('--apply is refused until the one-year texts are live: recorded, nothing changed', async () => {
+    await t.test('--apply before the one-year texts are live: finishes the deletion already started, nothing else', async () => {
       const r = await runScript('inactive-accounts.js', ['--apply'], {
         cwd,
         env: Object.assign({ MAIL_SERVER: '127.0.0.1', MAIL_USER: 'sender@example.test', MAIL_PASSWORD: 'x' }, env),
       });
-      assert.equal(r.status, 1, r.stdout + r.stderr);
-      assert.match(r.stdout, /Run refused \(notice not live\)/);
-      // The refusal is recorded like a scheduled run, and the lease released
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      assert.match(r.stdout, /Run ok/);
+      // Recorded like a scheduled run, and the lease released
       const record = await db.db.collection('taskruns').findOne({ task: 'inactive-accounts' });
       assert.equal(record.trigger, 'cli');
-      assert.equal(record.status, 'refused');
-      assert.deepEqual(record.counts || {}, {});
+      assert.equal(record.status, 'ok');
+      assert.equal(record.counts.resumedDeletions, 1);
+      assert.equal(record.counts.warnings, 0);
       assert.equal((await db.db.collection('scheduledtasks').findOne({ _id: 'inactive-accounts' })).lease, null);
       noPii(r);
-      assert.equal(await accounts.countDocuments({ username: stopped.username }), 1, 'the stopped deletion waits');
+      assert.equal(await accounts.countDocuments({ username: stopped.username }), 0, 'the stopped deletion is finished');
+      assert.equal(await devices.countDocuments({ username: stopped.username }), 0);
       assert.equal(await accounts.countDocuments({ username: old.username }), 1);
     });
 
