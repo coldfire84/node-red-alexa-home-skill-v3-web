@@ -11,11 +11,18 @@
 // Accounts used recently with no lastPresenceAt, or an old group, are still
 // on older add-ins. Offline (empty) and unreadable messages store nothing.
 //
-// One guarded updateOne per message: it writes only when the group changed
-// or the last write is over WRITE_INTERVAL_MS old, so a deploy or a
-// reconnect does not write again. It is not awaited: nothing on the
-// command path waits for it, and an error is logged (without the username)
-// and dropped. The account's deletion removes the fields with it; the
+// Only a message whose topic names an install (presence-format.js
+// installIdOf(), the one place that reads it) counts. Writes are bounded
+// by a small in-memory throttle per account: none while the same group
+// was written in the last WRITE_INTERVAL_MS, and none within
+// MIN_INTERVAL_MS of the last even when the group changed; at most
+// MAX_THROTTLED accounts are remembered, entries older than an hour are
+// dropped, and when it is still full nothing more is written until room
+// frees. No queue: a write that is skipped is skipped. Each write is one
+// updateOne guarded by the stored lastPresenceAt being older than this
+// report (also when the group changes), so a late write never replaces a
+// newer one. It is not awaited: nothing on the command path waits for it,
+// and an error is logged (without the username) and dropped. The account's deletion removes the fields with it; the
 // account export includes them.
 //
 // Off unless RECORD_ADDIN_VERSIONS=1, so release can wait for the privacy
@@ -26,6 +33,8 @@ const parseInbound = require('./mqtt-inbound').parse;
 const format = require('./presence-format');
 
 const WRITE_INTERVAL_MS = 60 * 60 * 1000;
+const MIN_INTERVAL_MS = 60 * 1000;
+const MAX_THROTTLED = 100000;
 
 const enabledFromEnv = () => process.env.RECORD_ADDIN_VERSIONS === '1';
 
@@ -37,8 +46,34 @@ function createAddInVersions({
   Account = () => require('../models/account'),
   enabled = enabledFromEnv,
   now = () => new Date(),
+  maxThrottled = MAX_THROTTLED,
 } = {}) {
-  const stats = { written: 0, skipped: 0, failed: 0 };
+  const stats = { written: 0, skipped: 0, throttled: 0, failed: 0 };
+  // username -> { at (ms), bucket } of the last write started
+  const recent = new Map();
+
+  function prune(time) {
+    for (const [username, entry] of recent) {
+      if (time - entry.at >= WRITE_INTERVAL_MS) recent.delete(username);
+    }
+  }
+
+  /** Whether to write now for this account; notes the write if so. */
+  function admit(username, bucket, time) {
+    const last = recent.get(username);
+    if (last) {
+      const age = time - last.at;
+      if (age < MIN_INTERVAL_MS) return false;
+      if (age < WRITE_INTERVAL_MS && last.bucket === bucket) return false;
+    } else if (recent.size >= maxThrottled) {
+      prune(time);
+      if (recent.size >= maxThrottled) return false;
+    }
+    // Most recent last, so pruning meets the oldest first
+    recent.delete(username);
+    recent.set(username, { at: time, bucket });
+    return true;
+  }
 
   /** The update for a readable online payload, or null. */
   function updateFor(username, payload) {
@@ -47,17 +82,10 @@ function createAddInVersions({
     const bucket = format.versionBucket(read.version);
     const at = now();
     return {
-      filter: {
-        username,
-        $or: [
-          { addInVersion: { $ne: bucket } },
-          {
-            lastPresenceAt: {
-              $not: { $gt: new Date(at.getTime() - WRITE_INTERVAL_MS) },
-            },
-          },
-        ],
-      },
+      bucket,
+      at,
+      // Only over an older (or no) report, whatever the group
+      filter: { username, lastPresenceAt: { $not: { $gte: at } } },
       update: { $set: { addInVersion: bucket, lastPresenceAt: at } },
     };
   }
@@ -68,8 +96,13 @@ function createAddInVersions({
       if (!enabled()) return;
       const inbound = parseInbound(topic, message, packet);
       if (!inbound || inbound.kind !== 'presence' || !inbound.payload) return;
+      if (!format.installIdOf(inbound.clientId)) return;
       const write = updateFor(inbound.user, inbound.payload);
       if (!write) return;
+      if (!admit(inbound.user, write.bucket, write.at.getTime())) {
+        stats.throttled += 1;
+        return;
+      }
       Account()
         .updateOne(write.filter, write.update)
         .then((result) => {
@@ -77,6 +110,8 @@ function createAddInVersions({
         })
         .catch((e) => {
           stats.failed += 1;
+          // Free to try again on the next report
+          recent.delete(inbound.user);
           logger.log(
             'warn',
             '[Presence] Could not record the add-in version: ' +
@@ -93,7 +128,8 @@ function createAddInVersions({
     client.on('message', handle);
   }
 
-  const summary = () => Object.assign({ enabled: enabled() }, stats);
+  const summary = () =>
+    Object.assign({ enabled: enabled(), remembered: recent.size }, stats);
 
   return { handle, attach, updateFor, summary };
 }
@@ -101,4 +137,5 @@ function createAddInVersions({
 module.exports = Object.assign(createAddInVersions(), {
   createAddInVersions,
   WRITE_INTERVAL_MS,
+  MIN_INTERVAL_MS,
 });

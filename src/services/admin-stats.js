@@ -641,7 +641,13 @@ async function usageStatsAsync(UsageDay, at) {
  * nodeRedClients: node-red-clients.js (counted live, not cached); now():
  * the clock, a Date.
  */
-function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
+function createAdminStats({
+  models,
+  nodeRedClients,
+  addInVersions,
+  now,
+  cacheMs,
+} = {}) {
   const settings = {
     now: now || (() => new Date()),
     cacheMs: cacheMs === undefined ? CACHE_MS : cacheMs,
@@ -690,6 +696,8 @@ function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
     return Object.assign({}, value, {
       fromCache,
       nodeRed: nodeRedClients ? nodeRedClients.summary() : null,
+      // Whether add-in versions are recorded (RECORD_ADDIN_VERSIONS=1)
+      addInRecording: addInVersions ? addInVersions.summary().enabled : null,
     });
   }
 
@@ -707,6 +715,7 @@ const defaultStats = createAdminStats({
     UsageDay: require('../models/usage-day'),
   }),
   nodeRedClients: require('./node-red-clients'),
+  addInVersions: require('./add-in-versions'),
 });
 
 module.exports = Object.assign(defaultStats, {

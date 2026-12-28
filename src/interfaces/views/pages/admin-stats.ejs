@@ -157,6 +157,13 @@
           </table>
         </div>
         <% if (a.addInVersions) { %>
+          <% var versionsRecorded = a.addInVersions.reduce(function (sum, row) { return sum + row.accounts; }, 0); %>
+          <% if (stats.addInRecording === false) { %>
+            <p class="stats-note">Add-in versions are not recorded: recording is off (<code>RECORD_ADDIN_VERSIONS</code> is not 1).</p>
+          <% } %>
+          <% if (!nr || nr.presenceSubscription !== 'granted') { %>
+            <p class="stats-note">The presence subscription is <%= (nr && nr.presenceSubscription) || 'not known' %>, not granted: no add-in versions can arrive now.</p>
+          <% } %>
           <div class="table-responsive">
             <table class="table table-sm stat-table">
               <caption>Accounts by add-in version, last 30 days</caption>
@@ -164,6 +171,7 @@
                 <% a.addInVersions.forEach(function (row) { %>
                   <tr><th scope="row"><%= row.version %></th><td class="num"><%= fmt(row.accounts) %></td></tr>
                 <% }); %>
+                <tr><th scope="row">No recent version recorded (Node-RED seen)</th><td class="num"><%= fmt(Math.max(0, a.active.automatic.month - versionsRecorded)) %></td></tr>
               </tbody>
             </table>
           </div>
@@ -177,7 +185,7 @@
         <li>Accounts: every account except the superuser. No account carries a test flag, so none is left out as a test account. Verified: the email address was confirmed. Disabled: switched off on the users page. Created per month: from the account's creation date.</li>
         <li>Active accounts count each account once, from the day it was last seen per source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out. Today: seen on the current UTC day. Last 7 and 30 days: seen on that many UTC days, today included.</li>
         <li>Active accounts columns: Used, Node-RED (connected), Node-RED only (connected, not used) and Either (used or connected). Used: someone used the account. Alexa called the service (discovery, state, a command, account linking), Google called it (SYNC, QUERY, EXECUTE, unlink, or a Request Sync after the owner changed devices), or someone signed in to the portal. Node-RED: automatic traffic only (state and response messages, presence, the add-in's editor). Node-RED only: Node-RED was seen in the window but nobody used the account. Used slightly overcounts: it also includes the SYNC call Google makes after the service's own Request Sync when Node-RED changes devices through the devices API, and Alexa asking for a device's state (ReportState), which the Alexa app can do when someone only opens it.</li>
-        <li>Accounts by add-in version: accounts whose Node-RED sent a readable presence message in the last 30 days (add-in 0.5 and later), by the version group last reported (<code>accounts.addInVersion</code>: a known release line such as 0.5.x, later, pre-release or unknown; never the version as sent). Recorded only when <code>RECORD_ADDIN_VERSIONS=1</code>. Accounts seen from Node-RED in that time but not here are on older add-ins.</li>
+        <li>Accounts by add-in version: accounts whose Node-RED sent a readable presence message in the last 30 days (add-in 0.5 and later), by the version group last reported (<code>accounts.addInVersion</code>: a known release line such as 0.5.x, later, pre-release or unknown; never the version as sent). Recorded only when <code>RECORD_ADDIN_VERSIONS=1</code> and while the broker grants the presence subscription; the page says when either is not the case. No recent version recorded: accounts whose Node-RED was seen in the last 30 days, less those with a group. Most are on add-ins before 0.5, but it also counts 0.5 accounts whose report was not recorded (recording off, the subscription not granted, or an install connected before the window that sent nothing since), so it is not a count of old add-ins.</li>
       </ul>
     </details>
   </section>

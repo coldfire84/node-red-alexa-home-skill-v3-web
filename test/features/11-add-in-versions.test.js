@@ -8,7 +8,7 @@ const assert = require('assert/strict');
 const path = require('path');
 
 module.exports = async (t, { app, broker, fixtures, SRC }) => {
-  const { createAddInVersions, WRITE_INTERVAL_MS } = require(path.join(SRC, 'services', 'add-in-versions'));
+  const { createAddInVersions, WRITE_INTERVAL_MS, MIN_INTERVAL_MS } = require(path.join(SRC, 'services', 'add-in-versions'));
   const { Account } = fixtures;
   const INSTALL = '0f8e2a4c-1b3d-4e5f-8a9b-0c1d2e3f4a5b';
   let clock = new Date('2027-01-10T12:00:00Z');
@@ -42,32 +42,71 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   });
 
-  await t.test('on: the version group and when; at most hourly unless the group changes', async () => {
+  await t.test('on: the version group and when; a per-account throttle bounds the writes', async () => {
     const user = await fixtures.createUser();
     const recorder = createAddInVersions({ enabled: () => true, now: () => clock });
     const topic = 'presence/' + user.username + '/' + INSTALL;
     recorder.handle(topic, presence({ version: '0.5.2-secret-text' }), {});
     await settled(recorder, 1);
     assert.deepEqual(await stored(user), { addInVersion: 'pre-release', lastPresenceAt: clock });
-    // The same group again within the hour: no write
     const first = clock;
-    clock = new Date(first.getTime() + 60000);
+    // The same group within the hour: not even sent to the database
+    clock = new Date(first.getTime() + 2 * MIN_INTERVAL_MS);
     recorder.handle(topic, presence({ version: '0.5.3-other' }), { retain: true });
-    await settled(recorder, 2);
-    assert.equal(recorder.summary().skipped, 1);
-    assert.deepEqual(await stored(user), { addInVersion: 'pre-release', lastPresenceAt: first });
-    // A new group: written at once
+    // A new group within a minute of the last write: also held back
     recorder.handle(topic, presence({ version: '0.5.3' }), {});
-    await settled(recorder, 3);
+    clock = new Date(clock.getTime() - MIN_INTERVAL_MS - 1000);
+    recorder.handle(topic, presence({ version: '0.5.3' }), {});
+    assert.equal(recorder.summary().throttled, 2);
+    clock = new Date(first.getTime() + 2 * MIN_INTERVAL_MS);
+    // A new group, over a minute on: written
+    recorder.handle(topic, presence({ version: '0.5.3' }), {});
+    await settled(recorder, 2);
     assert.deepEqual(await stored(user), { addInVersion: '0.5.x', lastPresenceAt: clock });
     // The same group after the hour: written
     clock = new Date(clock.getTime() + WRITE_INTERVAL_MS);
     recorder.handle(topic, presence(), {});
-    await settled(recorder, 4);
+    await settled(recorder, 3);
     assert.deepEqual(await stored(user), { addInVersion: '0.5.x', lastPresenceAt: clock });
     // The version as sent is never stored
     const raw = JSON.stringify(await Account.findById(user._id).lean());
     assert.ok(!raw.includes('secret-text') && !raw.includes('0.5.3'));
+  });
+
+  await t.test('a write never replaces a newer report, also when the group differs', async () => {
+    const user = await fixtures.createUser();
+    const newer = new Date('2027-02-01T00:00:00Z');
+    await Account.collection.updateOne({ _id: user._id }, { $set: { addInVersion: '0.5.x', lastPresenceAt: newer } });
+    const late = createAddInVersions({ enabled: () => true, now: () => new Date('2027-01-31T00:00:00Z') });
+    late.handle('presence/' + user.username + '/' + INSTALL, presence({ version: '0.5.0-beta' }), {});
+    const s = await settled(late, 1);
+    assert.equal(s.skipped, 1);
+    assert.deepEqual(await stored(user), { addInVersion: '0.5.x', lastPresenceAt: newer });
+    // The same report time is not newer either
+    const same = createAddInVersions({ enabled: () => true, now: () => newer });
+    same.handle('presence/' + user.username + '/' + INSTALL, presence({ version: '0.5.0-beta' }), {});
+    assert.equal((await settled(same, 1)).skipped, 1);
+  });
+
+  await t.test('only topics that name an install count; the throttle map is capped', async () => {
+    const [one, two] = [await fixtures.createUser(), await fixtures.createUser()];
+    const recorder = createAddInVersions({ enabled: () => true, now: () => clock, maxThrottled: 1 });
+    // A development build's client ID is not an install
+    recorder.handle('presence/' + one.username + '/nrash-0.5.0-1f2e', presence(), {});
+    assert.equal(recorder.summary().remembered, 0);
+    // The install's MQTT client ID is (presence-format.js installIdOf)
+    recorder.handle('presence/' + one.username + '/nrash-' + INSTALL, presence(), {});
+    await settled(recorder, 1);
+    assert.equal((await stored(one)).addInVersion, '0.5.x');
+    // Full: another account waits until the first entry is an hour old
+    recorder.handle('presence/' + two.username + '/' + INSTALL, presence(), {});
+    assert.equal(recorder.summary().throttled, 1);
+    assert.equal(recorder.summary().remembered, 1);
+    clock = new Date(clock.getTime() + WRITE_INTERVAL_MS);
+    recorder.handle('presence/' + two.username + '/' + INSTALL, presence(), {});
+    await settled(recorder, 2);
+    assert.equal((await stored(two)).addInVersion, '0.5.x');
+    assert.equal(recorder.summary().remembered, 1, 'the hour-old entry was dropped');
   });
 
   await t.test('offline, unreadable and other clients store nothing; an error is logged, not thrown', async () => {
@@ -79,7 +118,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
     recorder.handle('state/' + user.username + '/1', Buffer.from('{}'), {});
     await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.deepEqual(recorder.summary(), { enabled: true, written: 0, skipped: 0, failed: 0 });
+    assert.deepEqual(recorder.summary(), { enabled: true, remembered: 0, written: 0, skipped: 0, throttled: 0, failed: 0 });
     assert.deepEqual(await stored(user), { addInVersion: undefined, lastPresenceAt: undefined });
 
     const logger = require(path.join(SRC, 'loaders', 'logger'));
@@ -139,5 +178,21 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.match(res.text, /<caption>Accounts by add-in version, last 30 days<\/caption>/);
     assert.doesNotMatch(res.text, /injected-text/);
     assert.doesNotMatch(res.text, new RegExp(user.username));
+    // Accounts without a group are not called old add-ins, and the page
+    // says why versions may be missing: recording off, presence not granted
+    // (the test broker answers no subscriptions)
+    assert.match(res.text, /No recent version recorded \(Node-RED seen\)/);
+    assert.doesNotMatch(res.text, /are on older add-ins/);
+    assert.match(res.text, /recording is off/);
+    assert.match(res.text, /The presence subscription is [a-z ]+, not granted/);
+    process.env.RECORD_ADDIN_VERSIONS = '1';
+    try {
+      adminStats.clearCache();
+      const on = await admin.get('/admin/stats');
+      assert.doesNotMatch(on.text, /recording is off/);
+    } finally {
+      if (before === undefined) delete process.env.RECORD_ADDIN_VERSIONS;
+      else process.env.RECORD_ADDIN_VERSIONS = before;
+    }
   });
 };

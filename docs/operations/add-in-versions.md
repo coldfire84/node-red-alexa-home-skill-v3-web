@@ -8,8 +8,10 @@ two things:
   group, counted in memory only. Always on.
 - **The version group per account**: `accounts.addInVersion` (`0.5.x`,
   `later`, `pre-release` or `unknown`, never the version as sent) and
-  `accounts.lastPresenceAt`. Used to find accounts still on older add-ins
-  (recent Node-RED activity and no recent `lastPresenceAt`, or an old group).
+  `accounts.lastPresenceAt`. Accounts with recent Node-RED activity and no
+  recent `lastPresenceAt` show as "No recent version recorded": mostly older
+  add-ins, but also 0.5 accounts whose report was not recorded. Writes are
+  limited per account (at most one an hour for the same group) in memory.
   **Off unless `RECORD_ADDIN_VERSIONS=1`.**
 
 ## The setting
@@ -27,18 +29,22 @@ versions count as `later`.
 
 ## Before release: the presence topic for existing accounts
 
-The broker only lets an account publish under topics in its topics document
-or the pattern ACLs. The web app adds the `presence/%u/+` pattern ACL at
-start-up and includes `presence/<username>/+` in new topics documents. For
-existing documents, run inside the web app container:
+The broker grants presence through the `presence/%u/+` pattern ACL (the
+go-auth MongoDB backend reads the `acls` collection, not the topics
+documents). The web app adds that pattern at start-up and includes
+`presence/<username>/+` in new topics documents, so its own lists stay
+consistent. For existing deployments, run inside the web app container:
 
 ```
 node scripts/add-presence-topic.js           # dry run: counts only
 node scripts/add-presence-topic.js --apply   # add the entry
 ```
 
-It adds the one entry to the end of each account's list and changes nothing
-else; running it again changes nothing. Output is counts only. Take a backup
+It adds the pattern ACL if missing, and the one entry to the end of each
+account's list, changing nothing else; running it again changes nothing. A
+topics document belongs to the account whose `topics` field refers to it;
+one shared by several accounts is left alone and counted, as are accounts
+whose document is missing. Output is counts only. Take a backup
 first, and check the dry-run counts before `--apply`.
 
 ## Checks after release
