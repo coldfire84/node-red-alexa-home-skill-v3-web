@@ -12,6 +12,8 @@ var logger = require('../loaders/logger');
 var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
 const getStateLimiter = require('../loaders/limiter').getStateLimiter;
+// The same reading of the id as the limit's (services/endpoint-id.js)
+const { endpointIdOf } = require('../services/endpoint-id');
 const { commandTopic } = require('../services/mqtt-topics');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
@@ -98,7 +100,9 @@ router.get(
   seenBy(alexaOrNodeRed),
   async (req, res) => {
     try {
-      var id = req.params.dev_id;
+      // Read as the limit reads it: an id it counts as "invalid" is not
+      // looked up, so no spelling reaches a device outside its own count
+      var id = endpointIdOf(req.params.dev_id);
       // ssendEventUid(req.path, "Get State", "GetState API Request, endpointId: " + id, req.ip, req.user.username, req.headers['user-agent']);
       // As user has authenticated, assume activeService (only while the
       // account has an Alexa grant, so this cannot undo an unlink)
@@ -112,11 +116,14 @@ router.get(
         // up the request
         markActiveIfLinkedAsync(req.user);
       }
-      // Fine Device using endpointId supplied in req.params.dev_id
-      var device = await Devices.findOne({
-        username: req.user.username,
-        endpointId: id,
-      });
+      // Find the device by the parsed endpointId
+      var device =
+        id === null
+          ? null
+          : await Devices.findOne({
+              username: req.user.username,
+              endpointId: id,
+            });
       // Generate state response
       if (device) var state = await queryDeviceStateAsync(device);
       // Success, return state as JSON

@@ -145,6 +145,18 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
     assert.equal((await getState(server, 'not-a-number', token)).status, 500);
   });
 
+  await t.test('the lookup reads the id as the limit does: a spelling the limit does not count is not looked up', async () => {
+    const { app: server } = realRoutes();
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    assert.equal((await getState(server, device.endpointId, token)).status, 200);
+    // MongoDB would read each of these as the device's number; the limit
+    // counts them as "invalid", so they must not reach the device
+    for (const spelling of ['%20' + device.endpointId, device.endpointId + '.0', device.endpointId + '%20'])
+      assert.equal((await getState(server, spelling, token)).status, 500, spelling);
+  });
+
   await t.test('a failure in the handler is answered with 500', async () => {
     const user = await fixtures.createUser();
     const token = await fixtures.bearerToken(user);
