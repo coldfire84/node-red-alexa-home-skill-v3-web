@@ -5,7 +5,8 @@
 // between. Alerts are not waited for by the run and have a time limit.
 // The unused-account job checks the lease and the stop signal after each
 // database wait before an email. On shutdown the runner stops before the
-// database connection is closed.
+// database connection is closed, and the connection is not closed at all
+// while the runner is still working.
 const assert = require('assert/strict');
 const path = require('path');
 
@@ -51,6 +52,49 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(doc.unrecorded, null);
     } finally {
       TaskRun.create = create;
+      await clean(name);
+    }
+  });
+
+  await t.test('a run record left just before a claim is saved first, never overwritten', async () => {
+    const name = newName();
+    const runner = tasks.createRunner({ clock, notifications: quiet, options: { heartbeatMs: 0 } });
+    runner.register({ name, title: 'T', description: 'T', hourUtc: 3, run: async () => ({ items: 2 }) });
+    const left = {
+      _id: 'left-' + name,
+      task: name,
+      mode: 'apply',
+      trigger: 'schedule',
+      status: 'ok',
+      startedAt: clock(),
+      finishedAt: clock(),
+      counts: { items: 9 },
+    };
+    const findById = ScheduledTask.findById;
+    try {
+      await runner.ensureAsync(runner.get(name));
+      await ScheduledTask.updateOne({ _id: name }, { $set: { lease: null, unrecorded: left } });
+      // Another process releases its lease, with its record, just after
+      // this one looked for a record left: the first look finds none
+      let hidden = false;
+      ScheduledTask.findById = function (id, projection) {
+        if (!hidden && projection && projection.unrecorded) {
+          hidden = true;
+          return { lean: async () => null };
+        }
+        return findById.apply(this, arguments);
+      };
+      const record = await runner.runOnceAsync(name);
+      assert.equal(record.status, 'ok');
+    } finally {
+      ScheduledTask.findById = findById;
+    }
+    try {
+      const runs = await TaskRun.find({ task: name }).sort({ _id: 1 }).lean();
+      assert.equal(runs.length, 2, 'both runs recorded');
+      assert.ok(runs.some((r) => r._id === left._id && r.counts.items === 9), 'the left record kept');
+      assert.equal((await ScheduledTask.findById(name).lean()).unrecorded, null);
+    } finally {
       await clean(name);
     }
   });
@@ -116,5 +160,33 @@ module.exports = async (t, { fixtures, SRC }) => {
       close: async () => order.push('database closed'),
     });
     assert.deepEqual(order, ['runner stopped', 'database closed']);
+  });
+
+  await t.test('shutdown: past the deadline, or with a run still going, the database is not closed', async () => {
+    let closed = 0;
+    const close = async () => closed++;
+    assert.equal(await shutdown.shutdownAsync({ tasks: [() => new Promise(() => {})], budgetMs: 30, close }), 'timeout');
+    assert.equal(await shutdown.shutdownAsync({ tasks: [async () => false, async () => undefined], budgetMs: 1000, close }), 'unfinished');
+    assert.equal(closed, 0);
+    // The runner reports a run it could not stop in time
+    const name = newName();
+    let release;
+    const runner = tasks.createRunner({ clock, notifications: quiet, options: { heartbeatMs: 0, stopWaitMs: 20 } });
+    runner.register({
+      name, title: 'T', description: 'T', hourUtc: 3,
+      run: () => new Promise((resolve) => { release = resolve; }),
+    });
+    try {
+      await runner.ensureAsync(runner.get(name));
+      await ScheduledTask.updateOne({ _id: name }, { $set: { enabled: true, nextRunAt: clock() } });
+      const ticking = runner.tick();
+      while (!release) await new Promise((resolve) => setTimeout(resolve, 5));
+      assert.equal(await runner.stopAsync(), false);
+      release({ items: 1 });
+      await ticking;
+      assert.equal(await runner.stopAsync(), true);
+    } finally {
+      await clean(name);
+    }
   });
 };

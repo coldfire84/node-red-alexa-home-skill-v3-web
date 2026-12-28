@@ -335,14 +335,18 @@ function createRunner({
     );
   }
 
-  /** A record left in the task's document by a process that stopped. */
+  /**
+   * A record left in the task's document by a process that stopped.
+   * Resolves true when there was one (now in the run history).
+   */
   async function recordLeftAsync(task) {
     const { ScheduledTask } = models();
     const doc = await ScheduledTask.findById(task.name, {
       unrecorded: 1,
     }).lean();
-    if (doc && doc.unrecorded && doc.unrecorded._id)
-      await recordAsync(task, doc.unrecorded);
+    if (!doc || !doc.unrecorded || !doc.unrecorded._id) return false;
+    await recordAsync(task, doc.unrecorded);
+    return true;
   }
 
   // Alerts in flight: not waited for by the run, each with a time limit
@@ -507,8 +511,17 @@ function createRunner({
   /**
    * Takes the lease when something is due: a waiting Run now, a waiting
    * Dry run (even when off), or the run time. Resolves the claim or null.
+   * The lease is taken only while no run record waits in the task's
+   * document, so the record is never overwritten: one that ended just
+   * before is copied to the history first, then the claim is tried again.
    */
-  async function claimAsync(task, { cli } = {}) {
+  async function claimAsync(task, options) {
+    const claim = await claimOnceAsync(task, options);
+    if (claim || !(await recordLeftAsync(task))) return claim;
+    return claimOnceAsync(task, options);
+  }
+
+  async function claimOnceAsync(task, { cli } = {}) {
     const { ScheduledTask } = models();
     const kinds = cli
       ? [{ mode: 'apply', trigger: 'cli', when: {} }]
@@ -544,7 +557,7 @@ function createRunner({
         {
           _id: task.name,
           // An expired lease is cleared and recorded first (sweepAsync)
-          $and: [{ lease: null }, kind.when],
+          $and: [{ lease: null }, { unrecorded: null }, kind.when],
         },
         { $set: set }
       ).lean();
@@ -887,7 +900,8 @@ function createRunner({
   /**
    * On shutdown: no new runs; the run in progress is stopped before its
    * next side effect, and recorded and released if that happens within
-   * stopWaitMs. Otherwise its lease is left to expire.
+   * stopWaitMs. Otherwise its lease is left to expire. Resolves true when
+   * nothing is left running, false when a run is still going.
    */
   async function stopAsync() {
     stopping = true;
@@ -900,7 +914,7 @@ function createRunner({
       : alerts.size
         ? alertsSettledAsync()
         : null;
-    if (!pending) return;
+    if (!pending) return true;
     let waited;
     const late = await Promise.race([
       pending.then(
@@ -918,6 +932,7 @@ function createRunner({
         'warn',
         '[Tasks] A run did not stop in time; its lease will expire'
       );
+    return !late;
   }
 
   /** Run task now from the script: takes the lease or refuses. Resolves the record. */

@@ -329,8 +329,12 @@ module.exports = async (t, { fixtures, SRC }) => {
       // Hold the take-over's record insert until A has finished
       const realCreate = TaskRun.create;
       const insertGate = deferred();
+      let held = false;
       TaskRun.create = async function (record, ...rest) {
-        if (record && record._id === aRunId && record.reason === 'lease expired') {
+        // Only the take-over's own insert is held: A may copy the same
+        // record from the task's document meanwhile
+        if (!held && record && record._id === aRunId && record.reason === 'lease expired') {
+          held = true;
           aFinish.resolve();
           await aTick;
           await insertGate.promise;
@@ -341,7 +345,9 @@ module.exports = async (t, { fixtures, SRC }) => {
         const bTick = b.tick();
         // A has finished; its end matched nothing
         await aTick;
-        assert.equal(await TaskRun.countDocuments({ _id: aRunId }), 0, 'A wrote no record');
+        // A may have copied the take-over's record from the task's document
+        const early = await TaskRun.findById(aRunId).lean();
+        assert.ok(!early || early.reason === 'lease expired', 'A wrote no record of its own');
         insertGate.resolve();
         await bTick;
       } finally {
