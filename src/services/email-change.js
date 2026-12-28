@@ -63,9 +63,11 @@ function lastVerifiedAddress(account) {
 }
 
 /** The account's emailRevision (0 before its first change). */
-const revisionOf = (doc) => (doc && Number.isInteger(doc.emailRevision) ? doc.emailRevision : 0);
+const revisionOf = (doc) =>
+  doc && Number.isInteger(doc.emailRevision) ? doc.emailRevision : 0;
 // A filter for a revision: 0 also matches documents without the field
-const revisionFilter = (revision) => (revision === 0 ? { $in: [null, 0] } : revision);
+const revisionFilter = (revision) =>
+  revision === 0 ? { $in: [null, 0] } : revision;
 
 /** Sends one email; resolves true when the mailer accepted it. */
 function sendAsync(mailer, to, subject, body) {
@@ -189,7 +191,10 @@ async function sendVerification(account, { mailer, locale }) {
 
 /** True when the link is past its lifetime (it may not be removed yet). */
 function isExpired(token, now = Date.now()) {
-  return !token.createdAt || new Date(token.createdAt).getTime() + LINK_LIFETIME_MS <= now;
+  return (
+    !token.createdAt ||
+    new Date(token.createdAt).getTime() + LINK_LIFETIME_MS <= now
+  );
 }
 
 /**

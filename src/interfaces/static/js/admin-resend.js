@@ -330,7 +330,13 @@
         'Sending did not start.'
       );
     else if (b.id === 'resend-resume')
-      act('/admin/resend/resume', {}, b, 'Resuming…', 'Sending did not resume.');
+      act(
+        '/admin/resend/resume',
+        {},
+        b,
+        'Resuming…',
+        'Sending did not resume.'
+      );
   });
   render();
 })();

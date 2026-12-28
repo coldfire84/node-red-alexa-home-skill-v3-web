@@ -67,10 +67,11 @@ mqttClient.on('reconnect', function () {
   logger.log('warn', '[MQTT] MQTT reconnect event');
 });
 // Each subscription's grant, per connection (services/broker-subscriptions.js)
-const subscriptions = require('../services/broker-subscriptions').createSubscriptions(
-  mqttTopics.SUBSCRIPTIONS,
-  mqttTopics.qosOf
-);
+const subscriptions =
+  require('../services/broker-subscriptions').createSubscriptions(
+    mqttTopics.SUBSCRIPTIONS,
+    mqttTopics.qosOf
+  );
 mqttClient.on('connect', function () {
   // Commands and acknowledgements are small packets sent one at a time:
   // turn off Nagle's algorithm, which with delayed acknowledgements can
@@ -291,8 +292,9 @@ const alerts = require('../services/node-red-alerts').createAlertPublisher(
 );
 // Counts of state messages, and devices the account does not have
 // (services/state-messages.js)
-const stateMessages =
-  require('../services/state-messages').createStateMessages({ alert: alerts });
+const stateMessages = require('../services/state-messages').createStateMessages(
+  { alert: alerts }
+);
 
 module.exports = {
   mqttClient,

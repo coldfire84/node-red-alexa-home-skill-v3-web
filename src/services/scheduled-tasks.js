@@ -866,7 +866,8 @@ function createRunner({
 
   function taskOr404(name) {
     const task = registry.get(name);
-    if (!task) throw new TaskRequestError(404, 'There is no task with this name.');
+    if (!task)
+      throw new TaskRequestError(404, 'There is no task with this name.');
     if (preview.enabled())
       throw new TaskRequestError(409, 'Tasks run only on the live site.');
     return task;
@@ -903,7 +904,10 @@ function createRunner({
       }
     ).lean();
     if (!before)
-      throw new TaskRequestError(409, 'Another admin changed this task. Reload the page.');
+      throw new TaskRequestError(
+        409,
+        'Another admin changed this task. Reload the page.'
+      );
     return before;
   }
 
@@ -981,7 +985,10 @@ function createRunner({
       if (doc.request) return { waiting: true };
       if (mode === 'apply' && !doc.enabled)
         throw new TaskRequestError(409, 'Switch the task on first.');
-      throw new TaskRequestError(409, 'A run is in progress. Wait for it to finish.');
+      throw new TaskRequestError(
+        409,
+        'A run is in progress. Wait for it to finish.'
+      );
     }
     await auditAsync(name, by, mode === 'dry' ? 'dry-run' : 'run');
     poke();
@@ -1168,7 +1175,11 @@ function defineAlerts(notifications) {
       reasonText(f.reason) +
       '.' +
       (streak.count > 1
-        ? ' ' + streak.count + ' failures since ' + dayText(streak.firstAt) + '.'
+        ? ' ' +
+          streak.count +
+          ' failures since ' +
+          dayText(streak.firstAt) +
+          '.'
         : ''),
     text: (f, streak) => {
       const failures = f.failures || streak.count;

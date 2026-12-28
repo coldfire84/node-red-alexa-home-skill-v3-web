@@ -172,7 +172,8 @@ async function statusAsync() {
  */
 async function previewAsync(kind) {
   if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
-  if (kind !== 'all' && kind !== 'retry') throw new ResendError('The test run type is not known.');
+  if (kind !== 'all' && kind !== 'retry')
+    throw new ResendError('The test run type is not known.');
   let ids;
   let platforms;
   const since = new Date(http.now() - options.days * DAY_MS);
@@ -185,7 +186,9 @@ async function previewAsync(kind) {
     await settleStaleAsync();
     const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
     if (run && run.state !== 'finished' && (run.failed || []).length)
-      throw new ResendError('Resume the run before you retry its failed accounts.');
+      throw new ResendError(
+        'Resume the run before you retry its failed accounts.'
+      );
     if (!run || !(run.failed || []).length)
       throw new ResendError('There are no failed accounts to retry.');
     ids = run.failed.map((f) => f.id);

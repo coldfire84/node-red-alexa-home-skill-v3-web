@@ -161,7 +161,9 @@ router.post(
       return res.status(409).json({ error: PREVIEW_REFUSAL });
     try {
       if (!(await notifications.dismissAsync(req.params.id, req.user.username)))
-        return res.status(404).json({ error: 'There is no alert with this ID.' });
+        return res
+          .status(404)
+          .json({ error: 'There is no alert with this ID.' });
       res.json({ dismissed: true });
     } catch (e) {
       res
