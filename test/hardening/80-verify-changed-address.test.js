@@ -113,6 +113,22 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal((await verify(link)).status, 400, 'used up once verified');
   });
 
+  await t.test('a failure to remove the used link after verifying still answers success', async () => {
+    const { user, link } = await changed();
+    const deleteOne = VerifyEmail.deleteOne;
+    VerifyEmail.deleteOne = () => Promise.reject(new mongoose.Error('database unavailable'));
+    try {
+      const res = await verify(link);
+      assert.equal(res.status, 202, res.text);
+    } finally {
+      VerifyEmail.deleteOne = deleteOne;
+    }
+    assert.equal((await Account.findById(user._id).lean()).isVerified, true);
+    // The link stays until it expires but cannot verify again
+    assert.equal(await VerifyEmail.countDocuments({ token: link }), 1);
+    assert.equal((await verify(link)).status, 400);
+  });
+
   await t.test('sign-up verification still sets up the MQTT topics and password', async () => {
     const user = await fixtures.createUser({ isVerified: false });
     await Account.updateOne({ _id: user._id }, { $set: { mqttPass: '', password: '' } });

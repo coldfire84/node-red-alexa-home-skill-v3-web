@@ -691,7 +691,13 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       // link is kept while it can still match the account
       if (!promoted)
         return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
-      await usedUp();
+      // The account is verified: removing the link is best effort. Should it
+      // fail, the link cannot verify again and expires with its lifetime
+      try {
+        await usedUp();
+      } catch (e) {
+        logger.log('warn', '[Verify] Could not remove a used link: ' + e.message);
+      }
       // Log success
       logger.log(
         'verbose',
