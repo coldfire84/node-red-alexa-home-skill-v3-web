@@ -8,12 +8,20 @@
 // (docs/operations/release-0.58.md). While it holds no date, the policy
 // page shows a dash for the date and the site notice is not shown.
 //
-// The notice is shown on every page to signed-in users until they dismiss
-// it or open the Privacy Policy. Either one stores EFFECTIVE on the account
-// (privacyNoticeSeen), so the notice comes back only when the date changes.
+// The notice is published NOTICE_DAYS before the effective date and shown
+// until NOTICE_DAYS after it, on every page, to signed-in users whose
+// account was created before it was published. Closing it, or opening the
+// Privacy Policy, sets a cookie holding EFFECTIVE in this browser. Nothing
+// is stored on the account. A later policy has a new date, so its notice
+// shows again to people who closed an earlier one.
 ///////////////////////////////////////////////////////////////////////////
+const { readCookie } = require('./request-language');
 
 const EFFECTIVE = 'YYYY-MM-DD';
+const NOTICE_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const COOKIE = 'privacy_notice';
+const COOKIE_MAX_AGE_MS = 400 * DAY_MS;
 
 /** The effective date as a Date (UTC midnight), or null while it is unset. */
 function effectiveDate() {
@@ -23,22 +31,54 @@ function effectiveDate() {
   return Number.isNaN(at.getTime()) ? null : at;
 }
 
-/** True when the signed-in user should see the notice. */
-function pending(user) {
-  if (!user || !effectiveDate()) return false;
-  return user.privacyNoticeSeen !== module.exports.EFFECTIVE;
+/** When the notice is published and when it stops, or null while unset. */
+function noticeWindow() {
+  const effective = effectiveDate();
+  if (!effective) return null;
+  return {
+    from: new Date(effective.getTime() - NOTICE_DAYS * DAY_MS),
+    until: new Date(effective.getTime() + NOTICE_DAYS * DAY_MS),
+  };
 }
 
-/** Records that the user has seen the notice for the current date. */
-async function markSeenAsync(Account, user) {
-  if (!pending(user)) return false;
-  const seen = module.exports.EFFECTIVE;
-  await Account.updateOne(
-    { _id: user._id },
-    { $set: { privacyNoticeSeen: seen } }
-  );
-  user.privacyNoticeSeen = seen;
+/** True when the signed-in user of req should see the notice. */
+function pending(req) {
+  const user = req && req.user;
+  const window = noticeWindow();
+  if (!user || !window) return false;
+  const now = module.exports.now();
+  if (now < window.from || now >= window.until) return false;
+  // Accounts created after it was published agreed to the new policy
+  if (user.created && new Date(user.created) > window.from) return false;
+  return readCookie(req.headers.cookie, COOKIE) !== module.exports.EFFECTIVE;
+}
+
+/** The cookie's options: a little over a year, sent to this site only. */
+function cookieOptions(production) {
+  return {
+    maxAge: COOKIE_MAX_AGE_MS,
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: production,
+    path: '/',
+  };
+}
+
+/** Hides the notice in this browser for the current policy. */
+function markSeen(req, res) {
+  if (!pending(req)) return false;
+  const production = req.app.get('env') === 'production';
+  res.cookie(COOKIE, module.exports.EFFECTIVE, cookieOptions(production));
   return true;
 }
 
-module.exports = { EFFECTIVE, effectiveDate, pending, markSeenAsync };
+module.exports = {
+  EFFECTIVE,
+  NOTICE_DAYS,
+  COOKIE,
+  now: () => new Date(),
+  effectiveDate,
+  noticeWindow,
+  pending,
+  markSeen,
+};

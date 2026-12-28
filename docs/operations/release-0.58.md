@@ -9,7 +9,9 @@ Steps for the 0.58 release of the web app, in order.
    to the day 30 days after the planned release day, for example
    `'2027-01-27'` for a release on 28 Dec 2026. Commit it and build the image
    from that commit. While the value is not a date, the policy page shows a
-   dash for the date and the site notice is not shown.
+   dash for the date and the site notice is not shown. The site notice is
+   published 30 days before that date, on the release day, and shows until
+   30 days after it. `NOTICE_DAYS` in the same file sets both.
 2. Take a backup with `scripts/backup/backup.sh`. Check that the run ends
    with exit code 0 and that `SHA256SUMS` lists both encrypted files.
 3. Note the tag of the image that runs now (0.57.0). You need it to roll back.
@@ -42,9 +44,13 @@ Details are in [Add-in versions and presence](add-in-versions.md).
    email, and the new address gets a verification link.
 4. Open the Privacy Policy. It shows the effective date and the list of
    changes under it.
-5. Sign in with a test account. Every page shows the notice that the Privacy
-   Policy changes on the effective date. Select Dismiss. The notice does not
-   come back for that account. Opening the Privacy Policy also hides it.
+5. Sign in with a test account created before the release day. Every page
+   shows the notice that the Privacy Policy changes on the effective date.
+   Accounts created from the release day on never see it. Select Dismiss.
+   The notice does not come back in that browser. The browser now has a
+   `privacy_notice` cookie holding the effective date, and the account is
+   unchanged. In another browser, opening the Privacy Policy also hides it.
+   Both work with JavaScript turned off.
 
 ## On or after the effective date
 

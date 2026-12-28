@@ -84,10 +84,6 @@ var Account = new Schema({
     reservedAt: Date,
     sentAt: Date,
   },
-  // The effective date (YYYY-MM-DD) of the Privacy Policy whose change
-  // notice this user dismissed, or read by opening the policy
-  // (services/privacy-notice.js). Unset until the first one.
-  privacyNoticeSeen: String,
   // Warnings before an unused account is deleted, written by
   // services/inactive-accounts.js only: when the first warning and the
   // reminder were sent, and the day (UTC midnight) the account is deleted

@@ -19,7 +19,6 @@ Deleting the account removes the document, so they all go with it.
 | `lastPresenceAt` | When the add-in last reported its version | As `addInVersion` | `account.lastAddInPresence` |
 | `duplicateInstallNotice.sentAt` | When the email about two copies of one install was sent | While the account exists | `account.duplicateInstallEmail` |
 | `duplicateInstallNotice.reservedAt` | When a run started to send that email | While the account exists | Not exported. It is a lock for the sender. |
-| `privacyNoticeSeen` | The effective date of the Privacy Policy whose change notice the person dismissed or read | While the account exists, replaced at the next policy change | `account.privacyNoticeSeen` |
 | `inactivity.refused` | An unused-account email refused by the mail server for the address. It holds which email, on how many runs, the first attempt, the period of inactivity and a short fingerprint of the address. | Until the email is sent, the address changes or the account is used again | `deletionWarning.refused` |
 | `inactivity.undeliverable` | Whether the warning or reminder email was recorded as sent after three refused runs | Until the account is used again | `deletionWarning.undeliverable` |
 | `inactivity.sending` | When a run claimed the account to send it an email | Until the email is recorded or fails | Not exported. It is a lock for the sender. |
@@ -49,5 +48,6 @@ They show who changed a task, so they stay for that period even if the admin's a
 |---|---|---|
 | Retained presence messages on the MQTT broker (`presence/<username>/<install>`) | While the add-in is connected | The add-in clears its message when it disconnects, with an empty retained message on a clean close or its Last Will when the connection drops. The web app does not store them. |
 | Add-in presence counts in the web app | In memory until the app restarts | Counts only, shown on the Admin statistics page |
+| The `privacy_notice` cookie | 400 days in the browser | Set when a signed-in person closes the notice about the Privacy Policy change or opens the policy. It holds only the policy's effective date. Nothing is stored on the account. |
 | The sign-out token | Not stored | Worked out from the session ID each time |
 | The list of devices whose last Alexa or Google report failed | In memory until the app restarts | Lost on restart. The next change of state is reported as usual. |

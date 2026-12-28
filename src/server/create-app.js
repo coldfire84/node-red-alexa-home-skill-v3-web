@@ -382,7 +382,7 @@ function createApp({ sessionStore, cookieSecret }) {
   // still to see the notice about its change (services/privacy-notice.js)
   app.use(function (req, res, next) {
     res.locals.privacyEffective = privacyNotice.effectiveDate();
-    res.locals.privacyNotice = privacyNotice.pending(req.user);
+    res.locals.privacyNotice = privacyNotice.pending(req);
     next();
   });
   ///////////////////////////////////////////////////////////////////////////

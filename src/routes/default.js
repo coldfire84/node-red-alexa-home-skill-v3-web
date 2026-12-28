@@ -159,11 +159,7 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
   // ?lang=en: the English version, which prevails over the translations
   pageLanguage(req, res);
   // Opening the policy counts as seeing the notice about its change
-  try {
-    await privacyNotice.markSeenAsync(Account, req.user);
-  } catch (e) {
-    logger.log('warn', '[Privacy] Could not record the notice as seen: ' + e.name);
-  }
+  privacyNotice.markSeen(req, res);
   res.locals.privacyNotice = false;
   // sendPageView(req.path, 'Privacy', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/privacy");
@@ -175,19 +171,13 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
     fqdn: process.env.WEB_HOSTNAME,
   });
 });
-// Dismiss on the notice about a change to the Privacy Policy (header.ejs):
-// it stays hidden for this user until the effective date changes. Then
-// back to the page it was on.
-router.post('/privacy/notice', defaultLimiter, async (req, res) => {
+// Dismiss on the notice about a change to the Privacy Policy (header.ejs,
+// a form, so it works without JavaScript): it stays hidden in this browser
+// until the effective date changes. Then back to the page it was on.
+router.post('/privacy/notice', defaultLimiter, (req, res) => {
   const target = req.body && req.body.next;
   const back = isLocalPath(target) ? target : req.href('/');
-  if (req.isAuthenticated() && csrf.valid(req)) {
-    try {
-      await privacyNotice.markSeenAsync(Account, req.user);
-    } catch (e) {
-      logger.log('warn', '[Privacy] Could not record the notice as dismissed: ' + e.name);
-    }
-  }
+  if (req.isAuthenticated() && csrf.valid(req)) privacyNotice.markSeen(req, res);
   res.redirect(303, back);
 });
 ///////////////////////////////////////////////////////////////////////////
