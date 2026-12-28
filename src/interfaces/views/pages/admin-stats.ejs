@@ -395,6 +395,21 @@
             </table>
           </div>
         <% } %>
+        <% if (stats.clients) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>Node-RED installs recorded (add-in 0.5 and later)</caption>
+              <tbody>
+                <tr><th scope="row">Recorded</th><td class="num"><%= fmt(stats.clients.recorded) %></td></tr>
+                <tr><th scope="row">Last reported online</th><td class="num"><%= fmt(stats.clients.online) %></td></tr>
+                <tr><th scope="row">Offline (removed 90 days after going offline)</th><td class="num"><%= fmt(stats.clients.offline) %></td></tr>
+                <% stats.clients.versions.forEach(function (v) { %>
+                  <tr><th scope="row">Online, add-in <%= v.version %></th><td class="num"><%= fmt(v.clients) %></td></tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
       </div>
     </details>
 
@@ -408,6 +423,7 @@
         <li>Discovery: Alexa discovery and Google SYNC requests, the devices sent, and the devices left out. Notifications: device change reports sent to Alexa and Request Sync calls to Google after a change. Skipped means the platform is not linked.</li>
         <li>Alexa discovery of the stored devices: each account's devices as discovery chooses them (<code>alexa-inventory.js</code>, the same function discovery, change notifications and the resend script use), for every account with devices, linked to Alexa or not. Devices are taken in endpointId order. Stored data Amazon's schema would reject is replaced by a safe default where one exists (a default or shortened description, the OTHER category, no cookie): those devices are sent, counted once in Sent with defaults applied and once per default. Invalid even with defaults: devices still left out (no usable name), once in the total and once per rule. Over the limit: devices that could be sent, past the first 300 of their account.</li>
         <li>Last seen: the latest day per source; Any is the latest of the four. Accounts with no date for a source count as Never for it. Without presence: accounts whose Node-RED answered a command or reported state in the last 24 hours, since this process started, and sent no presence message. These are add-ins before 0.5, which have no version to report. With presence: accounts whose Node-RED answered a command and sent presence in the last 24 hours. Presence subscription: the broker's answer to the web app's subscription to presence messages on its current connection (granted, refused, failed, pending or disconnected).</li>
+        <li>Node-RED installs recorded: one record per install of add-in 0.5 and later (<code>clients</code>), from its presence messages: online when it connected, offline when it went or when no presence came again within 10 minutes of the web app reconnecting to the broker. Removed 90 days after going offline, or with the account. Online versions are grouped as in Connected now. Cached with the rest of this page.</li>
       </ul>
     </details>
   </section>

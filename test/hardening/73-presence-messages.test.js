@@ -154,5 +154,6 @@ module.exports = async (t, { broker, SRC }) => {
     assert.ok(during.versions.some((v) => v.version === '0.5.3'));
     broker.emit('message', topic, Buffer.alloc(0), {});
     assert.equal(nodeRedClients.summary().clientsOnline, before.clientsOnline);
+    await require(path.join(SRC, 'services', 'clients')).idle();
   });
 };
