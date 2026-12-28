@@ -25,9 +25,10 @@ The period, the warning and reminder days and the tracking start are
 constants in `src/services/inactive-accounts.js` (`SETTINGS`), not
 settings: they are what the privacy notice and the emails promise.
 
-**Real runs are off for now.** The privacy notice and the emails in the
-locale files still state two years. Until the change that updates them
-also sets `NOTICE_LIVE` to `true` in `src/services/inactive-accounts.js`,
+**Real runs are off for now.** From 0.58 the privacy notice and the emails
+state one year, and the notice takes effect on its effective date
+(`src/services/privacy-notice.js`). Until a change released on or after
+that date sets `NOTICE_LIVE` to `true` in `src/services/inactive-accounts.js`,
 the task cannot be switched on, **Run now** and `--apply` are refused
 (recorded as "notice not live"), and dry runs work as usual. All feature
 switches are listed together in [Feature switches](feature-flags.md).

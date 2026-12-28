@@ -2,8 +2,8 @@
 ///////////////////////////////////////////////////////////////////////////
 // The unused-account job (services/inactive-accounts.js) as a scheduled
 // task: daily at 03:00 UTC by default, off until an admin switches it on,
-// and real runs refused until the emails and the privacy notice state the
-// one-year period (NOTICE_LIVE).
+// and real runs refused until the privacy notice that states the one-year
+// period takes effect (NOTICE_LIVE).
 // Its caps come from the environment at each run, because they depend on
 // the mail provider's limits:
 //   INACTIVE_SEND_WINDOW    the UTC hours it sends in (03:00-07:00)
@@ -94,10 +94,10 @@ function warnings({ limits, hourUtc }) {
   ];
 }
 
-// Real runs wait for the emails and the privacy notice to state the
-// one-year period (NOTICE_LIVE in services/inactive-accounts.js)
+// Real runs wait for the privacy notice that states the one-year period to
+// take effect (NOTICE_LIVE in services/inactive-accounts.js)
 const NOT_LIVE =
-  'Runs are blocked until the privacy notice and the emails say that unused accounts are deleted after 1 year. You can start test runs.';
+  'Runs are blocked until the privacy notice about deleting unused accounts after 1 year takes effect. You can start test runs.';
 
 const task = {
   name: 'inactive-accounts',

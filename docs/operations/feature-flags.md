@@ -13,12 +13,17 @@ has a default address.
 
 ## When to switch them on
 
-- `NOTICE_LIVE` changes in code. Set it to `true` in the same change that
-  updates the privacy notice and the emails to say one year. See
+The privacy notice in 0.58 describes all 3 features. It takes effect on its
+effective date, `EFFECTIVE` in `src/services/privacy-notice.js`, which the
+release sets to 30 days after the release day. Switch nothing on before that
+date. See [Release 0.58 checklist](release-0.58.md).
+
+- `NOTICE_LIVE` changes in code. Set it to `true` in a change released on or
+  after the effective date. See
   [Unused accounts and data requests](inactive-accounts.md).
 - `RECORD_ADDIN_VERSIONS` and `EMAIL_DUPLICATE_INSTALLS` need a restart of
-  the web app. Switch them on only after the privacy notice describes them.
-  See [Add-in versions and presence](add-in-versions.md).
+  the web app. Switch them on on or after the effective date. See
+  [Add-in versions and presence](add-in-versions.md).
 - `SUPPORT_EMAIL` needs no change if the default address receives mail. See
   [Email address changes](email-address-changes.md).
 

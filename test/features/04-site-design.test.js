@@ -428,13 +428,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const page = (await html(request(app), '/privacy')).text;
     assert.match(page, /Chris Bradford is the controller/);
     assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
-    assert.match(page, /Effective date: 27 December 2026/);
+    // The effective date is set by the release; a dash until then
+    assert.match(page, /Effective date: -/);
+    assert.match(page, /<li>We delete accounts that have not been used for 1 year\. Before this, it was 2 years\./);
     assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
-    for (const h of ['Who we are', 'What we hold and why', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
+    for (const h of ['Who we are', 'What we hold and why', 'Emails we send', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
       assert.match(page, new RegExp('<h2 id="section-\\d+">' + h + '</h2>'), h);
     }
     // Tables name their columns for narrow screens, where rows stack
-    assert.match(page, /<td data-label="Lawful basis">Contract: providing the service you signed up for<\/td>/);
+    assert.match(page, /<td data-label="Lawful basis">Contract \(to provide the service you signed up for\)<\/td>/);
+    assert.match(page, /<h3>Unused accounts<\/h3>/);
+    assert.match(page, /no account is deleted before 24 Dec 2027/);
     // Every language has the notice, with the English version linked
     for (const { code } of i18n.LANGUAGES) {
       const res = await html(request(app), '/privacy', code);

@@ -1326,7 +1326,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     "AL-PAGE-08: the page says to use this service's account, not Amazon or Google",
     async () => {
       const help = en.t('linking.signInHelp', { brand: 'Test Brand' });
-      assert.match(help, /not your Amazon or Google account/);
+      assert.match(help, /Your Amazon or Google account does not work here\./);
       for (const [name, page] of pages)
         assert.ok(bodyText(page.text).includes(help), name);
     }

@@ -1,8 +1,9 @@
 <%
   // The privacy notice in the page's language; the English version prevails
   // (legal notice below). Names, addresses and the date are not translated.
-  // EFFECTIVE is set by the release that changes this notice
-  var EFFECTIVE = '2026-12-27';
+  // The effective date is set by the release that changes this notice
+  // (services/privacy-notice.js); a dash while it is unset
+  var EFFECTIVE = locals.privacyEffective || null;
   var V_ = { brand: brand, fqdn: fqdn, email: 'privacy@cb-net.co.uk' };
   var P = function (key) { return t('privacy.' + key, V_); };
   var table = function (head, rows) {
@@ -24,7 +25,11 @@
     <p class="mb-0"><%- tHtml('legal.englishVersion', { url: '/privacy' }) %></p>
 </aside>
 <% } %>
-<p><small><%= t('privacy.effective', { date: formatDate(Date.parse(EFFECTIVE)) }) %></small></p>
+<p><small><%= t('privacy.effective', { date: EFFECTIVE ? formatDate(EFFECTIVE) : '-' }) %></small></p>
+<%# What changed in this version, until the next change -%>
+<ul class="policy-changes">
+  <% ['unused', 'addIn', 'problems', 'emailChange'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
+</ul>
 <p><%= P('intro') %></p>
 
 <h2><%= P('whoHeading') %></h2>
@@ -37,12 +42,18 @@
   [E('devicesWhat'), E('devicesWhy'), E('basisContract')],
   [E('linksWhat'), E('linksWhy'), E('basisContract')],
   [E('lastUsedWhat'), E('lastUsedWhy'), E('basisInterests')],
+  [E('addInWhat'), E('addInWhy'), E('basisInterests')],
   [E('logsWhat'), E('logsWhy'), E('basisSecurity')],
   [E('codesWhat'), E('codesWhy'), E('basisContract')]
 ]) %>
+<p><%= P('addInMemory') %></p>
 <p><%= P('stats') %></p>
 <p><%= P('noMarketing') %></p>
 <p><%= P('required') %></p>
+
+<h2><%= P('emailsHeading') %></h2>
+<p><%= P('emails') %></p>
+<p><%= P('emailChange') %></p>
 
 <h2><%= P('cookiesHeading') %></h2>
 <p><%= P('cookiesIntro') %></p>
@@ -71,10 +82,11 @@
 <h2><%= P('transfersHeading') %></h2>
 <p><%= P('transfers') %></p>
 
-<%# TODO(one year): privacy.keepAccountFor still says two years in the locale files; unused accounts are now deleted after one year. The wording changes in a separate change -%>
 <h2><%= P('keepHeading') %></h2>
 <%- table([E('colWhat'), E('colDuration')], [
   [E('keepAccount'), E('keepAccountFor')],
+  [E('keepAddIn'), E('keepAddInFor')],
+  [E('keepPrevious'), E('keepPreviousFor')],
   [E('keepTokens'), E('keepTokensFor')],
   [E('keepLogs'), E('keepLogsFor')],
   [E('keepBackups'), E('keepBackupsFor')],
@@ -83,6 +95,8 @@
   [E('keepStats'), E('keepStatsFor')]
 ]) %>
 <p><%= P('deleted') %></p>
+<h3><%= P('unusedHeading') %></h3>
+<p><%= P('unused') %></p>
 
 <h2><%= P('rightsHeading') %></h2>
 <p><%= P('rightsIntro') %></p>

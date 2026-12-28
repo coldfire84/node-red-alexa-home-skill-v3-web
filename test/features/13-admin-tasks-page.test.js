@@ -54,15 +54,15 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     async function refusedUntilLive() {
       assert.ok(blockedBy(), 'the code says the texts are not live yet');
       const page = await withMail(() => agent.get('/admin/tasks'));
-      assert.match(page.text, /Runs are blocked until the privacy notice and the emails say that unused accounts are deleted after 1 year/);
+      assert.match(page.text, /Runs are blocked until the privacy notice about deleting unused accounts after 1 year takes effect/);
       assert.match(page.text, /data-action="enabled" data-value="true" disabled/);
       let r = await withMail(() => post(agent, base + '/enabled', { enabled: true, version: 0 }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /deleted after 1 year/);
+      assert.match(r.body.error, /after 1 year takes effect/);
       assert.ok(!(await doc()) || (await doc()).enabled === false);
       r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /deleted after 1 year/);
+      assert.match(r.body.error, /after 1 year takes effect/);
       // Even a task switched on by hand is refused at run time, and recorded
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, nextRunAt: new Date(Date.now() - 1000) } }, { upsert: true });
       await withMail(() => tasks.tick());

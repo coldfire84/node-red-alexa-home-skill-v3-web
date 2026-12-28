@@ -389,7 +389,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const home = await request(app).get('/').set('Accept-Language', 'en');
       assert.match(
         home.text,
-        /It is an independent service, not made or endorsed by Amazon, Google or the Node-RED project\. Alexa is a trademark of Amazon, Google Home of Google, and Node-RED of the OpenJS Foundation\./
+        /is an independent service run by CB-Net\. Amazon, Google and the Node-RED project do not make or endorse it\. Alexa is a trademark of Amazon, Google Home is a trademark of Google, and Node-RED is a trademark of the OpenJS Foundation\./
       );
       const application = await fixtures.createApplication(
         'oauth-redirect.googleusercontent.com'
@@ -407,7 +407,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(linking.status, 200);
       assert.match(
         linking.text,
-        /It is an independent service, not made or endorsed by Amazon, Google or the Node-RED project\./
+        /is an independent service run by CB-Net\. Amazon, Google and the Node-RED project do not make or endorse it\./
       );
       assert.doesNotMatch(linking.text, /trademark|Google Home|OpenJS/);
     }

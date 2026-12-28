@@ -4,9 +4,15 @@ Steps for the 0.58 release of the web app, in order.
 
 ## Before the release
 
-1. Take a backup with `scripts/backup/backup.sh`. Check that the run ends
+1. Set the effective date of the Privacy Policy. In
+   `src/services/privacy-notice.js`, change `EFFECTIVE` from `'YYYY-MM-DD'`
+   to the day 30 days after the planned release day, for example
+   `'2027-01-27'` for a release on 28 Dec 2026. Commit it and build the image
+   from that commit. While the value is not a date, the policy page shows a
+   dash for the date and the site notice is not shown.
+2. Take a backup with `scripts/backup/backup.sh`. Check that the run ends
    with exit code 0 and that `SHA256SUMS` lists both encrypted files.
-2. Note the tag of the image that runs now (0.57.0). You need it to roll back.
+3. Note the tag of the image that runs now (0.57.0). You need it to roll back.
 
 ## Release
 
@@ -34,17 +40,23 @@ Details are in [Add-in versions and presence](add-in-versions.md).
    count.
 3. Change the email address of a test account. The old address gets an
    email, and the new address gets a verification link.
+4. Open the Privacy Policy. It shows the effective date and the list of
+   changes under it.
+5. Sign in with a test account. Every page shows the notice that the Privacy
+   Policy changes on the effective date. Select Dismiss. The notice does not
+   come back for that account. Opening the Privacy Policy also hides it.
 
-## After the privacy notice ships
+## On or after the effective date
 
-The switches are described in [Feature switches](feature-flags.md). Each is
-off in this release.
+The new Privacy Policy describes the add-in version group, the problem emails
+and the one-year limit for unused accounts. None of them starts before the
+policy takes effect. The switches are described in
+[Feature switches](feature-flags.md). Each is off in this release.
 
 1. Set `RECORD_ADDIN_VERSIONS=1` and restart the web app.
 2. Set `EMAIL_DUPLICATE_INSTALLS=1` and restart the web app.
-3. When the notice and the emails say one year, set `NOTICE_LIVE` to `true`
-   in a code change and release it. Until then, the unused-account task allows
-   only test runs.
+3. Set `NOTICE_LIVE` to `true` in a code change and release it. Until then,
+   the unused-account task allows only test runs.
 
 ## Roll back
 

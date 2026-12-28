@@ -10,10 +10,11 @@
 // notice (privacy.keepAccountFor) and the emails (email.inactive.*) state.
 // Changing one is a code change, made together with the notice and the
 // emails in every language.
-// TODO(one year): privacy.keepAccountFor and email.inactive.warning,
-// .reminder and .deleted still say two years in the locale files. Until
-// they say one year, NOTICE_LIVE stays false and real runs are refused
-// (dry runs work); set it to true in the change that updates them.
+// The privacy notice and the emails say one year from 0.58. The notice
+// takes effect on its effective date (services/privacy-notice.js). Until
+// then NOTICE_LIVE stays false and real runs are refused (dry runs work);
+// it is set to true in a change released on or after that date
+// (docs/operations/release-0.58.md).
 //
 // Last use: the latest of account.lastSeen (services/last-seen.js),
 // tracking start and the moment the account was created (a created date
@@ -93,8 +94,8 @@ const CLAIM_STALE_MS = DAY;
 const DELETION_STALE_MS = 15 * 60 * 1000;
 // Refused runs before a warning or reminder is recorded as undeliverable
 const REFUSED_RUNS = 3;
-// The emails and the privacy notice state the one-year period: real runs
-// are refused until they do (see the TODO above)
+// Real runs are refused until the privacy notice that states the one-year
+// period takes effect (see above)
 const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;

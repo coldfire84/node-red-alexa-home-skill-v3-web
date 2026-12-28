@@ -105,7 +105,7 @@ module.exports = async (t, { app, broker, SRC }) => {
       assert.match(text, /<aside class="preview-bar" aria-label="[^"]+"><p>[^<]+0\.57[^<]+<\/p><\/aside>\s*<header/, name);
       assert.match(text, /<link rel="stylesheet" href="\/static\/css\/preview.css">/, name);
     }
-    assert.match(preview.home.text, /Preview 0\.57 — real data, changes are saved/);
+    assert.match(preview.home.text, /Preview 0\.57\. This preview uses live data and saves your changes\./);
     assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.57 – echte Daten/);
   });
 

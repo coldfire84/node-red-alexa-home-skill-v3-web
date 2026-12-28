@@ -11,3 +11,9 @@
 <%- t('email.verify.validity') %>
 
 <%- t('email.verify.tooLateText', { url: site + '/verify-resend' }) %>
+<% if (locals.change) { -%>
+
+<%- t('email.verify.changeMeanwhile') %>
+
+<%- t('email.verify.changeNotYou', { brand: brand }) %>
+<% } -%>

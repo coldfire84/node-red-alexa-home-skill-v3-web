@@ -34,20 +34,21 @@ within 30 minutes opens an incident (in memory); 15 minutes without a
 change close it. A, B, C, A is not one.
 
 With `EMAIL_DUPLICATE_INSTALLS=1`, the owner gets one email per incident
-("Two copies of your Node-RED are using the same connection and keep
-replacing each other. Stop or disable the copy you no longer use."), at
+("Two copies of your Node-RED are using the same connection to {{brand}}
+and keep replacing each other. Stop or disable the copy you no longer
+use."), at
 most one every 7 days per account, only to an active account with a
 verified address, and at most 50 a day across the site (a counter per UTC
 day in `dailycounts`). The account keeps `duplicateInstallNotice.reservedAt`
 while it is being sent and `sentAt` once it was, so a restart or a second
 web process does not send it again. A send that may have reached the mail
 server counts as sent and is not tried again. Statistics, under
-Diagnostics, shows the counts. Before turning it on, check that the privacy
-notice covers service emails of this kind (it names verification and
-password reset emails).
+Diagnostics, shows the counts. From 0.58 the privacy notice describes the
+version group, the last connection time and these emails.
 
-Turn it on only once the privacy notice describes it. Turning it off stops new
-writes; fields already written stay until the account is deleted.
+Turn both settings on only once that notice has taken effect, on its
+effective date (`src/services/privacy-notice.js`). Turning them off stops
+new writes; fields already written stay until the account is deleted.
 
 When a new add-in release line ships (for example 0.6), add it to
 `RELEASE_LINES` in `src/services/presence-format.js`; until then its

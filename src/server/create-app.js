@@ -32,6 +32,7 @@ const {
 } = require('../services/request-language');
 const siteAddress = require('../services/site-address');
 const i18n = require('../services/i18n');
+const privacyNotice = require('../services/privacy-notice');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -377,6 +378,11 @@ function createApp({ sessionStore, cookieSecret }) {
   // The page's language (services/request-language.js); server-to-server
   // calls stay in English
   app.use(requestLanguage({ serverPaths: API_PATHS }));
+  // The Privacy Policy's effective date (services/privacy-notice.js)
+  app.use(function (req, res, next) {
+    res.locals.privacyEffective = privacyNotice.effectiveDate();
+    next();
+  });
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////

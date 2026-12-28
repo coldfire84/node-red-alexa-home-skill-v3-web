@@ -221,7 +221,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     again.handle(topic, presence(RUN_B), {});
     assert.equal(await again.handle(topic, presence(RUN_A), {}), 'sent');
     // The English email, as written
-    assert.match(sent[0], /Two copies of your Node-RED are using the same connection and keep replacing each other\./);
+    assert.match(sent[0], /Two copies of your Node-RED are using the same connection to Test Brand and keep replacing each other\./);
     assert.match(sent[0], /Stop or disable the copy you no longer use\./);
   });
 
