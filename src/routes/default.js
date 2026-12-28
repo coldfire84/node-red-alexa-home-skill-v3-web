@@ -1327,6 +1327,10 @@ router.post(
         // A new address is unverified until its owner opens the link sent
         // to it (services/email-change.js)
         if (!emailChange.sameAddress(account.email, user.email)) {
+          // Live releases before 0.58 would read a pending change as an
+          // unverified account and refuse its sign-in
+          if (preview.enabled())
+            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
           return changeAddress(req, res, account, user.email, {
             country: user.country.toUpperCase(),
             region: region,

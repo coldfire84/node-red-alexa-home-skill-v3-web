@@ -13,10 +13,11 @@ const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'
 for (const name of ['MQTT_USER', 'MQTT_PASSWORD', 'MQTT_PORT', 'MQTT_URL', 'MAIL_SERVER', 'MAIL_USER', 'MAIL_PASSWORD']) {
   delete process.env[name];
 }
+// The bar's version is the default (services/preview.js)
+delete process.env.PREVIEW_VERSION;
 Object.assign(process.env, {
   NODE_ENV: 'test',
   PREVIEW_MODE: '1',
-  PREVIEW_VERSION: '0.57',
   BRAND: 'Test Brand',
   WEB_HOSTNAME: 'red.example.test',
   MONGO_USER: 'unused',
@@ -187,6 +188,37 @@ async function main() {
       facts: { task: 'inactive-accounts', status: 'failed', reason: 'bad limit', failures: 1, at: new Date() },
     });
     out.notices = await notifications.activeAsync();
+    // Pages in preview: an admin sees the task page, and every change to a
+    // task or an alert is refused; a change of email address is refused
+    const PASSWORD = 'Correct-Horse-42';
+    const admin = await Account.register(
+      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, superuser: true }),
+      PASSWORD
+    );
+    const ORIGIN = 'https://' + process.env.WEB_HOSTNAME;
+    const agent = request.agent(app);
+    out.adminLogin = (await agent.post('/login').set('Origin', ORIGIN).type('form').send({ username: admin.username, password: PASSWORD })).status;
+    out.adminTasksPage = (await agent.get('/admin/tasks').set('Accept', 'text/html')).status;
+    const post = (url, body) =>
+      agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
+    out.taskChanges = {
+      on: await post('/admin/tasks/inactive-accounts/enabled', { enabled: true, version: 0 }),
+      off: await post('/admin/tasks/inactive-accounts/enabled', { enabled: false, version: 0 }),
+      hour: await post('/admin/tasks/inactive-accounts/schedule', { hourUtc: 4, version: 0 }),
+      run: await post('/admin/tasks/inactive-accounts/run', { mode: 'apply' }),
+      dry: await post('/admin/tasks/inactive-accounts/run', { mode: 'dry' }),
+      dismiss: await post('/admin/notifications/task.failed:inactive-accounts/dismiss', {}),
+    };
+    const before = await Account.findById(admin._id).lean();
+    const change = await agent
+      .post('/account/' + admin._id)
+      .set('Origin', ORIGIN)
+      .type('form')
+      .send({ email: 'changed@example.test', country: 'GB', currentPassword: PASSWORD });
+    out.emailChange = { status: change.status, text: change.text };
+    const after = await Account.findById(admin._id).lean();
+    out.emailChangeWrote = JSON.stringify(before) !== JSON.stringify(after);
+    out.emailChangeLinks = await mongoose.connection.db.collection('verifyemails').countDocuments({ email: 'changed@example.test' });
     out.collections = (await mongoose.connection.db.listCollections().toArray()).map((c) => c.name).sort();
     out.counts = Object.assign({}, preview.counts);
     // A timer set from the app's code on purpose, so the test can tell the

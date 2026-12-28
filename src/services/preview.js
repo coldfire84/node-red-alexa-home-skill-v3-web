@@ -16,14 +16,16 @@
 // - every answer says Cache-Control: no-store and X-Robots-Tag: noindex,
 //   nofollow, and every page shows a bar saying it is the preview.
 // Changes made through the pages (devices, accounts) are saved to the
-// shared database, as the bar says.
+// shared database, as the bar says, except those an older live release
+// cannot read: a change of email address (routes/default.js), and scheduled
+// tasks and admin alerts (routes/admin-tasks.js) are refused.
 // Off (unset or anything but 1): the app behaves as it always has.
 ///////////////////////////////////////////////////////////////////////////
 const { EventEmitter } = require('events');
 
 const ENABLED = process.env.PREVIEW_MODE === '1';
 // The release shown in the bar
-const VERSION = String(process.env.PREVIEW_VERSION || '0.57').slice(0, 20);
+const VERSION = String(process.env.PREVIEW_VERSION || '0.58').slice(0, 20);
 // Paths called by servers (Alexa Lambda, Google, Node-RED): not answered
 const SERVER_PATHS = ['/api', '/auth/exchange'];
 const UNAVAILABLE = 'Not available in preview';
