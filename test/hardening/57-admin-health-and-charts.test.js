@@ -57,14 +57,14 @@ module.exports = async (t, { SRC }) => {
     assert.deepEqual(tiles.map((x) => x.status), ['ok', 'ok', 'ok', 'ok', 'ok']);
     const byId = Object.fromEntries(tiles.map((x) => [x.id, x]));
     assert.equal(byId.acknowledged.value, '98.0%');
-    assert.equal(byId.acknowledged.delta, '+1 points on the 7 days before');
+    assert.equal(byId.acknowledged.delta, '+1 points against the previous 7 days');
     assert.equal(byId.p95.value, 'about 420 ms');
-    assert.equal(byId.p95.delta, '+20 ms on the 7 days before');
+    assert.equal(byId.p95.delta, '+20 ms against the previous 7 days');
     assert.equal(byId.problems.value, '0.8%');
     assert.equal(byId.clients.delta, null, 'live figures have no previous period');
     assert.equal(byId.clients.trend, null);
     assert.equal(byId.acknowledged.trend.length, 30);
-    assert.deepEqual(health.summary(tiles), { status: 'ok', text: 'Every figure with a limit is inside it.' });
+    assert.deepEqual(health.summary(tiles), { status: 'ok', text: 'All figures are within their limits.' });
   });
 
   await t.test('something is wrong: tiles past their thresholds and a summary that names them', () => {
@@ -84,8 +84,8 @@ module.exports = async (t, { SRC }) => {
     assert.equal(byId['left-out'].status, 'warning');
     const s = health.summary(tiles);
     assert.equal(s.status, 'critical');
-    assert.match(s.text, /^Over its limit: Node-RED clients connected, commands acknowledged, time to acknowledge, no answer or an error\./);
-    assert.match(s.text, /Needs a look: left out of Alexa discovery\.$/);
+    assert.match(s.text, /^Over the limit for Node-RED add-ins connected, commands acknowledged, time to acknowledge, no answer or error\./);
+    assert.match(s.text, /Near the limit for left out of Alexa discovery\.$/);
   });
 
   await t.test('too few commands are not judged; presence not read is not counted', () => {
@@ -95,7 +95,7 @@ module.exports = async (t, { SRC }) => {
       nodeRed: { presenceAvailable: false },
     }));
     assert.deepEqual(tiles.map((x) => x.status), ['none', 'none', 'none', 'none', 'ok']);
-    assert.equal(tiles[0].value, 'Not counted');
+    assert.equal(tiles[0].value, '—');
     assert.equal(tiles[1].statusText, 'Too few commands to judge');
     assert.equal(tiles[1].delta, null);
   });
@@ -139,7 +139,7 @@ module.exports = async (t, { SRC }) => {
     assert.deepEqual(adminStats.healthOf(adminStats.dayTotals(late), at1200).p95, { ms: 238 });
     const tile = health.tiles(statsWith({ current: figures(100, 90, 10, h.p95), previous: figures(0, 0, 0, null), nodeRed: online }))[2];
     assert.equal(tile.value, 'about 238 ms');
-    assert.match(tile.sub, /^Answered in time only/);
+    assert.match(tile.sub, /^Answers in time/);
   });
 
   await t.test('no client connected is critical only when Node-RED answered commands in the last 24 hours', () => {
@@ -148,7 +148,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0 }).status, 'ok');
     const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3 });
     assert.equal(critical.status, 'critical');
-    assert.equal(critical.statusText, 'None connected, though Node-RED answered commands in the last 24 hours');
+    assert.equal(critical.statusText, 'No add-in is connected, but Node-RED answered commands in the last 24 hours');
     // The counter keeps answered commands apart from state reports
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
     const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => 0 });

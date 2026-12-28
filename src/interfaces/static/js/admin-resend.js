@@ -47,7 +47,7 @@
   var STATES = {
     running: 'Sending',
     finished: 'Finished',
-    stopped: 'Stopped: too many failures',
+    stopped: 'Stopped after too many failures',
     interrupted: 'Interrupted',
   };
   function render() {
@@ -59,12 +59,12 @@
       var f = p.figures;
       $('resend-preview-intro').textContent =
         (p.kind === 'retry'
-          ? "The last run's failed accounts: "
-          : 'Accounts active since ' + day(p.since) + ': ') +
+          ? 'Failed accounts from the last run: '
+          : 'Accounts used since ' + day(p.since) + ': ') +
         fmt(f.accounts) +
-        '. About ' +
+        '. Sending takes about ' +
         fmt(f.seconds) +
-        ' s to send.';
+        ' s.';
       figures($('resend-preview-figures'), [
         ['To send', f.toSend],
         ['Alexa', f.alexa],
@@ -73,18 +73,19 @@
           'Alexa endpoints',
           f.endpoints,
           fmt(f.devices) +
-            ' devices; ' +
+            ' devices. ' +
             fmt(f.leftOut) +
-            ' left out by the Alexa builder (invalid or over the limit)',
+            ' left out as invalid or over the limit.',
         ],
-        ['Nothing to send', f.nothingToSend],
+        ['No devices to send', f.nothingToSend],
       ]);
       var notes = [];
       if (!f.alexaReady)
         notes.push(
-          'No Login with Amazon client id or secret: Alexa is skipped.'
+          'Alexa is skipped because the Login with Amazon client ID or secret is missing.'
         );
-      if (!f.googleReady) notes.push('No Home Graph key: Google is skipped.');
+      if (!f.googleReady)
+        notes.push('Google is skipped because the Home Graph key is missing.');
       $('resend-preview-notes').textContent = notes.join(' ');
       var start = $('resend-start');
       start.textContent = 'Send to ' + fmt(f.toSend) + ' accounts';
@@ -93,22 +94,23 @@
     show($('resend-run'), Boolean(run));
     if (run) {
       var c = run.counts;
+      var state = STATES[run.state] || run.state;
       $('resend-run-heading').textContent =
-        (p && !running ? 'Last run: ' : '') + (STATES[run.state] || run.state);
+        p && !running ? 'Last run ' + state.toLowerCase() : state;
       $('resend-run-intro').textContent =
         (run.kind === 'retry' ? 'Retry of failed accounts. ' : '') +
         'Started ' +
         day(run.startedAt) +
         (run.finishedAt
-          ? ', finished ' + day(run.finishedAt)
+          ? ' and finished ' + day(run.finishedAt)
           : run.updatedAt
-            ? ', last saved ' + day(run.updatedAt)
+            ? '. Progress saved ' + day(run.updatedAt)
             : '') +
-        '. ' +
+        '. Visited ' +
         fmt(c.visited) +
         ' of ' +
         fmt(run.total) +
-        ' accounts visited' +
+        ' accounts' +
         (run.reason ? ' (' + run.reason + ')' : '') +
         '.';
       var bar = $('resend-progress-bar');
@@ -128,8 +130,8 @@
           c.alexaUnlinked + c.googleUnlinked,
           'Alexa ' + fmt(c.alexaUnlinked) + ', Google ' + fmt(c.googleUnlinked),
         ],
-        ['Failed (to retry)', c.failed],
-        ['Skipped', c.skipped, 'Nothing to send any more'],
+        ['Failed', c.failed],
+        ['Skipped', c.skipped, 'No devices left to send'],
       ]);
     }
     show($('resend-count'), !running && !p);
@@ -140,7 +142,10 @@
       Boolean(run) && run.state === 'finished' && run.failedAccounts > 0
     );
     if (run)
-      retry.textContent = 'Retry failed (' + fmt(run.failedAccounts) + ')';
+      retry.textContent =
+        'Retry ' +
+        fmt(run.failedAccounts) +
+        (run.failedAccounts === 1 ? ' failed account' : ' failed accounts');
     show(
       $('resend-resume'),
       Boolean(run) && (run.state === 'interrupted' || run.state === 'stopped')
@@ -177,16 +182,16 @@
   // What went wrong, in plain words, from the answer's status
   function problem(code) {
     if (code === 401 || code === 403)
-      return 'you are not logged in as an administrator any more; log in again';
+      return 'You are no longer signed in as an admin. Sign in again.';
     if (code === 429)
-      return 'too many requests from this address; wait a while and try again';
+      return 'Too many requests from this address. Wait a few minutes and try again.';
     if (code >= 500)
-      return 'the server had a problem (error ' + code + '); see the app log';
-    return 'the request was refused (error ' + code + ')';
+      return 'The server returned error ' + code + '. Check the app log.';
+    return 'The server refused the request (error ' + code + ').';
   }
-  // How long an answer may take (a dry run reads every active account)
+  // How long an answer may take (a test run reads every active account)
   var TIMEOUT_MS = 60000;
-  var INCOMPLETE = 'the server sent an incomplete answer; reload the page';
+  var INCOMPLETE = 'The server sent an incomplete answer. Reload the page.';
   function request(method, url, body) {
     var abort = window.AbortController ? new AbortController() : null;
     var timer = abort
@@ -205,7 +210,7 @@
         function (r) {
           // A session that has ended is sent to the login page
           if (r.redirected && /\/login/.test(r.url))
-            throw new Error('your session has ended; log in again');
+            throw new Error('Your session has ended. Sign in again.');
           return r.json().then(
             function (data) {
               if (!r.ok)
@@ -222,14 +227,14 @@
         function (e) {
           if (e && e.name === 'AbortError') throw e;
           throw new Error(
-            'the server could not be reached; check the connection and try again'
+            'The server could not be reached. Check the connection and try again.'
           );
         }
       )
       .catch(function (e) {
         if (e && e.name === 'AbortError')
           throw new Error(
-            'the server did not answer in time; reload the page to see where things stand'
+            'The server did not answer in time. Reload the page to see the current state.'
           );
         throw e;
       })
@@ -254,7 +259,7 @@
       })
       .catch(function (e) {
         $('resend-live').textContent = '';
-        message(failText + ': ' + e.message + '.');
+        message(failText + ' ' + e.message);
       })
       .then(function () {
         busy = false;
@@ -290,9 +295,9 @@
           if (refreshFailures === 3 && !busy) {
             pollWarning = true;
             message(
-              'The progress could not be read: ' +
+              'The progress could not be read. ' +
                 e.message +
-                '. Sending goes on in the app; reload the page to check.',
+                ' Sending continues in the app. Reload the page to check.',
               'warning'
             );
           }
@@ -311,7 +316,7 @@
         { kind: b.getAttribute('data-dry-run') },
         b,
         'Counting…',
-        'The count failed'
+        'The test run failed.'
       );
     else if (b.id === 'resend-start')
       act(
@@ -322,10 +327,10 @@
         },
         b,
         'Starting…',
-        'Sending did not start'
+        'Sending did not start.'
       );
     else if (b.id === 'resend-resume')
-      act('/admin/resend/resume', {}, b, 'Resuming…', 'Resume failed');
+      act('/admin/resend/resume', {}, b, 'Resuming…', 'Sending did not resume.');
   });
   render();
 })();

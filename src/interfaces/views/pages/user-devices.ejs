@@ -5,11 +5,11 @@
   const to = (Number(current) - 1) * 100 + devices.length;
 -%>
 	<main id="main" class="container main-content admin-page">
-		<h1>User devices</h1>
-		<p class="admin-lede"><%= fmt(devicecount) %> devices. Showing <%= fmt(from) %> to <%= fmt(to) %>, 100 a page.</p>
+		<h1>Devices</h1>
+		<p class="admin-lede"><%= fmt(devicecount) %> devices. Showing <%= fmt(from) %> to <%= fmt(to) %>.</p>
 		<div class="table-responsive admin-table-wrap">
 		<table id="tblDevices" class="table table-sm admin-table">
-			<caption>Devices in the order they are stored</caption>
+			<caption>Devices in storage order</caption>
 			<thead>
 				<tr>
 				  <th scope="col" class="num">Endpoint ID</th>
@@ -43,7 +43,7 @@
 						</td>
 						<td data-label="Report state"><% if (device.reportState) { %><span class="chip">On</span><% } else { %><span class="chip chip-line">Off</span><% } %></td>
 						<td class="row-actions"><span class="actions">
-							<button type="button" class="btn btn-secondary btn-sm" onclick="viewState('<%= device._id %>')">State</button>
+							<button type="button" class="btn btn-secondary btn-sm" onclick="viewState('<%= device._id %>')">View state</button>
 							<button type="button" class="btn btn-danger btn-sm" onclick="deleteDevice('<%= device._id %>')">Delete</button>
 						</span></td>
 					</tr>
@@ -92,7 +92,7 @@
 				  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				</div>
 				<div class="modal-body">
-					<label for="state" class="form-label">Last state reported, as stored</label>
+					<label for="state" class="form-label">Last reported state</label>
 					<textarea id="state" class="form-control font-monospace" rows="6" readonly></textarea>
 				</div>
 				<div class="modal-footer">
@@ -132,7 +132,7 @@
 	}
 
 	function deleteDevice(id) {
-		var answer = confirm("Are you sure you want to delete this device?");
+		var answer = confirm("Delete this device? This cannot be undone.");
 		if(answer) {
 			$.ajax({
 				url:"/device/" + id,

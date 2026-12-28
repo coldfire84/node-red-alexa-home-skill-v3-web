@@ -1,6 +1,6 @@
 <%- include('../fragments/header'); -%>
 <%
-  // Counts only: nothing on this page names an account, an e-mail address
+  // Counts only. Nothing on this page names an account, an email address
   // or a device. Charts: services/svg-charts.js; tiles and thresholds:
   // services/admin-health.js; styles: .stats and .viz-* in site.css.
   const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
@@ -16,9 +16,9 @@
   const SOURCE_LABELS = { any: 'Any', alexa: 'Alexa', google: 'Google', nodeRed: 'Node-RED', portal: 'Portal' };
   const PLATFORMS = [{ key: 'alexa', name: 'Alexa', cls: 'viz-alexa' }, { key: 'google', name: 'Google', cls: 'viz-google' }];
   const PLATFORM_LABELS = { alexa: 'Alexa', google: 'Google' };
-  const OUTCOME_LABELS = { success: 'Acknowledged by Node-RED', nodeRedError: 'Node-RED reported an error', timeout: 'No answer within 2 s', late: 'Answered after Alexa stopped waiting', bridgeOffline: 'Node-RED offline', invalidValue: 'Value outside the device limits', challenge: 'PIN or confirmation requested', failed: 'Failed in the service' };
+  const OUTCOME_LABELS = { success: 'Acknowledged by Node-RED', nodeRedError: 'Node-RED reported an error', timeout: 'No answer within 2 s', late: 'Answered after the Alexa deadline', bridgeOffline: 'Node-RED offline', invalidValue: 'Value outside the device limits', challenge: 'PIN or confirmation requested', failed: 'Service error' };
   const LATENCY_LABELS = { lt250: 'Under 250 ms', lt500: '250 to 500 ms', lt1000: '500 ms to 1 s', lt1500: '1 to 1.5 s', lt2000: '1.5 to 2 s (too late for Alexa)', over2000: '2 s or more (too late)', timeout: 'No answer within 2 s' };
-  const NOTIFY_LABELS = { sent: 'Accepted', failed: 'Failed', skipped: 'Skipped (platform not linked)' };
+  const NOTIFY_LABELS = { sent: 'Notifications accepted', failed: 'Notifications failed', skipped: 'Notifications skipped (platform not linked)' };
   const STATUS_ICONS = { warning: 'warning', critical: 'warning-circle', ok: 'check-circle', none: 'info' };
   const a = stats.accounts, d = stats.devices, u = stats.usage, nr = stats.nodeRed;
   const tiles = health.tiles(stats);
@@ -47,14 +47,8 @@
 <div class="container main-content admin-page stats" id="admin-stats">
   <header class="stats-head">
     <h1>Statistics</h1>
-    <p class="stats-meta">
-      Counts only: no account or device is listed here (the users and devices pages list them). All days and months are UTC.
-      Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toISOString().slice(0, 16).replace('T', ' ') %> UTC</time>
-      in <%= fmt(stats.computeMs) %> ms<%= stats.fromCache ? ', from the 10 minute cache' : '' %>.
-      <a href="/admin/stats?refresh=1">Count again</a>
-    </p>
     <nav class="stats-nav" aria-label="Sections">
-      <a class="chip chip-line" href="#health">Health now</a>
+      <a class="chip chip-line" href="#health">Health</a>
       <a class="chip chip-line" href="#trends">Trends</a>
       <a class="chip chip-line" href="#breakdowns">Breakdowns</a>
       <a class="chip chip-line" href="#diagnostics">Diagnostics</a>
@@ -62,7 +56,7 @@
   </header>
 
   <section class="stats-section" id="health" aria-labelledby="health-heading">
-    <h2 id="health-heading">Health now</h2>
+    <h2 id="health-heading">Health</h2>
     <p class="stats-verdict stats-verdict-<%= verdict.status %>" role="status">
       <%- icon(STATUS_ICONS[verdict.status]) %><span><%= verdict.text %></span>
     </p>
@@ -87,12 +81,20 @@
     <details class="stats-how">
       <summary>How this is counted</summary>
       <ul>
-        <li>Commands acknowledged, time to acknowledge and no answer or an error cover the last <%= u.health.windowDays %> UTC days, today included, against the <%= u.health.windowDays %> days before. The lines show each of the last 30 days; a gap is a day with no commands.</li>
-        <li>Acknowledged: Node-RED confirmed the command in time, as a share of every command counted. No answer or an error: no answer within 2 s, an answer after Alexa stopped waiting, an error from Node-RED, or a failure in the service. Refusals by design (a value outside the device limits, a PIN asked for) and a Node-RED that reported it is offline count in neither.</li>
-        <li>Time to acknowledge, p95: of the commands Node-RED answered before the platform stopped waiting (Alexa 1.5 s, Google 2 s), 95 in 100 were answered within this time, across Alexa and Google. Answers after that and commands with no answer are left out here; they count in No answer or an error. An answer in time can still be an error from Node-RED. It is read from the fixed time buckets in Diagnostics, so it is about right, not exact. When a deadline is set between two bucket limits, a percentile that falls in that bucket shows as the deadline.</li>
-        <li>Connected now: add-in clients whose retained presence message on <code>presence/&lt;account&gt;/&lt;client&gt;</code> says online (add-in 0.5 and later). The version comes from the message, otherwise from the client ID (<code>nrash-&lt;version&gt;-…</code>). Counted live from this web process's memory, not cached.</li>
-        <li>Left out of Alexa discovery: stored devices that discovery would not send, because they are invalid even with defaults or past their account's first 300.</li>
-        <li>Limits: acknowledged below <%= health.THRESHOLDS.acknowledgedShare.warning * 100 %>% needs a look and below <%= health.THRESHOLDS.acknowledgedShare.critical * 100 %>% is over the limit; p95 at <%= fmt(health.THRESHOLDS.p95Ms.warning) %> ms or more needs a look and at <%= fmt(health.THRESHOLDS.p95Ms.critical) %> ms (when Alexa stops waiting) is over; no answer or an error at <%= health.THRESHOLDS.problemShare.warning * 100 %>% or more needs a look and at <%= health.THRESHOLDS.problemShare.critical * 100 %>% is over; left out at <%= health.THRESHOLDS.leftOutShare.warning * 100 %>% of devices needs a look and at <%= health.THRESHOLDS.leftOutShare.critical * 100 %>% is over; no Node-RED client connected while some account's Node-RED answered a command in the last 24 hours (a response message seen by this web process since it started; a state report alone does not count) is over. With fewer than <%= health.THRESHOLDS.minimumCommands %> commands in the window, the command figures are not judged.</li>
+        <li>The command figures cover the last <%= u.health.windowDays %> days, including today, and compare them with the <%= u.health.windowDays %> days before. Each line shows the last 30 days. A gap in a line is a day with no commands.</li>
+        <li>Commands acknowledged is the share of commands that Node-RED confirmed in time.</li>
+        <li>No answer or error counts commands with no answer within 2 s, an answer after the Alexa deadline, an error from Node-RED, or a service error.</li>
+        <li>Planned refusals, such as a value outside the device limits or a PIN request, count in neither figure. Commands to a Node-RED that reported itself offline count in neither figure.</li>
+        <li>Time to acknowledge, p95, covers commands that Node-RED answered before the platform deadline (Alexa 1.5 s, Google 2 s). 95 in 100 of these answers arrived within this time. An answer in time can still be an error from Node-RED.</li>
+        <li>The p95 comes from the time buckets in Diagnostics, so it is approximate. If a deadline falls inside a bucket, a percentile in that bucket shows as the deadline.</li>
+        <li>Node-RED add-ins connected counts add-ins whose retained presence message on <code>presence/&lt;account&gt;/&lt;client&gt;</code> says online. Add-ins send this message from version 0.5. The version comes from the message, or else from the client ID (<code>nrash-&lt;version&gt;-…</code>). This web process counts them live in memory.</li>
+        <li>Left out of Alexa discovery counts stored devices that discovery does not send. These devices are invalid even with defaults, or come after the first 300 devices of their account.</li>
+        <li>Commands acknowledged is near its limit below <%= health.THRESHOLDS.acknowledgedShare.warning * 100 %>% and over it below <%= health.THRESHOLDS.acknowledgedShare.critical * 100 %>%.</li>
+        <li>Time to acknowledge, p95, is near its limit at <%= fmt(health.THRESHOLDS.p95Ms.warning) %> ms and over it at <%= fmt(health.THRESHOLDS.p95Ms.critical) %> ms, the Alexa deadline.</li>
+        <li>No answer or error is near its limit at <%= health.THRESHOLDS.problemShare.warning * 100 %>% and over it at <%= health.THRESHOLDS.problemShare.critical * 100 %>%.</li>
+        <li>Left out of Alexa discovery is near its limit at <%= health.THRESHOLDS.leftOutShare.warning * 100 %>% of devices and over it at <%= health.THRESHOLDS.leftOutShare.critical * 100 %>%.</li>
+        <li>Node-RED add-ins connected is over its limit at 0 if Node-RED answered a command in the last 24 hours. This web process looks for response messages since it started. A state report does not count.</li>
+        <li>With fewer than <%= health.THRESHOLDS.minimumCommands %> commands in the period, the command figures have no status.</li>
       </ul>
     </details>
   </section>
@@ -106,15 +108,15 @@
           <% PLATFORMS.forEach(function (p) { const c = change(u.commands[p.key], u.previous.commands[p.key]); %>
             <li><span class="viz-key <%= p.cls %>" aria-hidden="true"></span><span class="viz-legend-name"><%= p.name %></span>
               <span class="viz-legend-figure"><%= fmt(u.commands[p.key]) %> commands</span>
-              <% if (c) { %><span class="viz-legend-change"><%= c %> on the 30 days before</span><% } %></li>
+              <% if (c) { %><span class="viz-legend-change"><%= c %> against the previous 30 days</span><% } %></li>
           <% }); %>
         </ul>
       </figcaption>
       <%- charts.lineChart({ id: 'commands-wide', rows: days, series: PLATFORMS, label: 'Commands per day, Alexa and Google, ' + commandRange, width: 1040, height: 280, variant: 'viz-wide' }) %>
       <%- charts.lineChart({ id: 'commands-narrow', rows: days, series: PLATFORMS, label: 'Commands per day, Alexa and Google, ' + commandRange, width: 360, height: 240, xEvery: 10, variant: 'viz-narrow' }) %>
-      <p class="stats-note">The last day is today so far. Days with totals: <%= fmt(u.daysWithData) %> of 30<% if (u.previous.daysWithData < 30) { %>; the 30 days before have totals for <%= fmt(u.previous.daysWithData) %><% } %>. State reports received: <%= fmt(u.stateReports) %>. Google commands count once per device.</p>
+      <p class="stats-note">Today is a partial day. <%= fmt(u.daysWithData) %> of the 30 days have totals<% if (u.previous.daysWithData < 30) { %>, and <%= fmt(u.previous.daysWithData) %> of the previous 30<% } %>. State reports received: <%= fmt(u.stateReports) %>. Google commands count once for each device.</p>
       <details class="stats-table-toggle">
-        <summary>Commands per day as a table</summary>
+        <summary>Table of commands per day</summary>
         <div class="table-responsive">
           <table class="table table-sm stat-table">
             <caption>Commands per day (UTC)</caption>
@@ -135,7 +137,7 @@
         <% const monthRows = a.createdByMonth.map(function (r) { return { label: r.month, value: r.count }; }); %>
         <%- charts.columnChart({ id: 'created-wide', rows: monthRows, label: 'Accounts created per month, ' + monthRows[0].label + ' to ' + monthRows[monthRows.length - 1].label, unit: 'accounts', width: 540, height: 220, variant: 'viz-wide' }) %>
         <%- charts.columnChart({ id: 'created-narrow', rows: monthRows, label: 'Accounts created per month, ' + monthRows[0].label + ' to ' + monthRows[monthRows.length - 1].label, unit: 'accounts', width: 360, height: 200, xEvery: 6, variant: 'viz-narrow' }) %>
-        <p class="stats-note">Earlier: <%= fmt(a.createdEarlier) %>. No creation date: <%= fmt(a.createdUnknown) %>.</p>
+        <p class="stats-note">Created earlier: <%= fmt(a.createdEarlier) %>. No creation date: <%= fmt(a.createdUnknown) %>.</p>
       </figure>
       <div class="stats-block">
         <h3>Accounts</h3>
@@ -147,8 +149,8 @@
         </dl>
         <div class="table-responsive">
           <table class="table table-sm stat-table">
-            <caption>Active accounts (unique, enabled accounts)</caption>
-            <thead><tr><th scope="col">UTC days</th><th scope="col" class="num">Used</th><th scope="col" class="num">Node-RED</th><th scope="col" class="num">Node-RED only</th><th scope="col" class="num">Either</th></tr></thead>
+            <caption>Active accounts</caption>
+            <thead><tr><th scope="col">Period</th><th scope="col" class="num">Used</th><th scope="col" class="num">Node-RED</th><th scope="col" class="num">Node-RED only</th><th scope="col" class="num">Either</th></tr></thead>
             <tbody>
               <% [['day', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].forEach(function (row) { %>
                 <tr><th scope="row"><%= row[1] %></th><td class="num"><%= fmt(a.active.used[row[0]]) %></td><td class="num"><%= fmt(a.active.automatic[row[0]]) %></td><td class="num"><%= fmt(a.active.automaticOnly[row[0]]) %></td><td class="num"><%= fmt(a.active.any[row[0]]) %></td></tr>
@@ -161,10 +163,16 @@
     <details class="stats-how">
       <summary>How this is counted</summary>
       <ul>
-        <li>Commands per day: from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process counts in memory and adds its counts once a minute, so the current minute is not shown yet and a crash can lose up to one minute. The change compares the last 30 days with the 30 before them.</li>
-        <li>Accounts: every account except the superuser. No account carries a test flag, so none is left out as a test account. Verified: the email address was confirmed. Disabled: switched off on the users page. Created per month: from the account's creation date.</li>
-        <li>Active accounts count each account once, from the day it was last seen per source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out. Today: seen on the current UTC day. Last 7 and 30 days: seen on that many UTC days, today included.</li>
-        <li>Active accounts columns: Used, Node-RED (connected), Node-RED only (connected, not used) and Either (used or connected). Used: someone used the account. Alexa called the service (discovery, state, a command, account linking), Google called it (SYNC, QUERY, EXECUTE, unlink, or a Request Sync after the owner changed devices), or someone signed in to the portal. Node-RED: automatic traffic only (state and response messages, presence, the add-in's editor). Node-RED only: Node-RED was seen in the window but nobody used the account. Used slightly overcounts: it also includes the SYNC call Google makes after the service's own Request Sync when Node-RED changes devices through the devices API, and Alexa asking for a device's state (ReportState), which the Alexa app can do when someone only opens it.</li>
+        <li>Commands per day come from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days).</li>
+        <li>Each web process counts in memory and saves its counts once a minute. The current minute is missing, and a crash can lose up to 1 minute of counts.</li>
+        <li>The change compares the last 30 days with the 30 days before them.</li>
+        <li>Accounts covers every account except the superuser. Test accounts have no flag, so they are included.</li>
+        <li>Verified means the email address was confirmed. Disabled means an admin switched the account off on the Accounts page. Created per month uses the creation date of each account.</li>
+        <li>Active accounts counts each account once, from the last day it was seen for each source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out.</li>
+        <li>Today is the current UTC day. Last 7 days and Last 30 days include today.</li>
+        <li>Used means a person used the account. Alexa called the service (discovery, state, a command, account linking), Google called it (SYNC, QUERY, EXECUTE, unlink, or a Request Sync after the owner changed devices), or someone signed in to the website.</li>
+        <li>Node-RED counts automatic traffic, such as state and response messages, presence, and the add-in's editor. Node-RED only means Node-RED was seen and nobody used the account. Either means used or seen from Node-RED.</li>
+        <li>Used counts slightly high. It includes the SYNC call that Google makes after a Request Sync when Node-RED changes devices through the devices API. It also includes ReportState calls, which the Alexa app can make when someone only opens it.</li>
       </ul>
     </details>
   </section>
@@ -192,16 +200,16 @@
           <figcaption><h3>Devices with problems, by rule</h3></figcaption>
           <% if (d.problems.length) { %>
             <%- charts.barChart({ id: 'problems', rows: countBars(fold(d.problems, 10)), series: neutral, label: 'Devices with problems, by rule, most first', unit: 'devices' }) %>
-          <% } else { %><p class="stats-empty">No device breaks a rule.</p><% } %>
+          <% } else { %><p class="stats-empty">No device has a problem.</p><% } %>
         </figure>
         <figure class="stats-figure" id="node-red">
-          <figcaption><h3>Add-in versions connected now</h3></figcaption>
+          <figcaption><h3>Connected add-ins by version</h3></figcaption>
           <% if (!nr || !nr.presenceAvailable) { %>
-            <p class="stats-empty">Connected clients are not counted yet: the web app does not subscribe to Node-RED presence messages (add-in 0.5 and later).</p>
+            <p class="stats-empty">The app does not read add-in presence messages, so it cannot count connected add-ins.</p>
           <% } else if (nr.versions.length === 0) { %>
-            <p class="stats-empty">None connected.</p>
+            <p class="stats-empty">No add-in is connected.</p>
           <% } else { %>
-            <%- charts.barChart({ id: 'versions', rows: fold(nr.versions.map(function (v) { return { name: v.version, count: v.clients }; }), 8).map(function (r) { return { name: r.name, values: [r.count] }; }), series: [{ name: 'Clients', cls: 'viz-neutral' }], label: 'Add-in versions connected now, most clients first', unit: 'clients' }) %>
+            <%- charts.barChart({ id: 'versions', rows: fold(nr.versions.map(function (v) { return { name: v.version, count: v.clients }; }), 8).map(function (r) { return { name: r.name, values: [r.count] }; }), series: [{ name: 'Add-ins', cls: 'viz-neutral' }], label: 'Connected add-ins by version, most first', unit: 'add-ins' }) %>
           <% } %>
         </figure>
         <figure class="stats-figure">
@@ -210,7 +218,7 @@
         </figure>
       </div>
       <details class="stats-table-toggle">
-        <summary>Every category and capability as a table</summary>
+        <summary>Table of all categories and capabilities</summary>
         <div class="stats-grid">
           <% [['Category', d.categories], ['Capability', d.capabilities]].forEach(function (list) { %>
             <div class="table-responsive">
@@ -229,24 +237,25 @@
     <details class="stats-how">
       <summary>How this is counted</summary>
       <ul>
-        <li>Every stored device, counted in one pass. Per account figures cover accounts with at least one device; the 90th percentile uses the nearest rank.</li>
-        <li>Categories and capabilities count each device once per value. Values outside Amazon's published lists count as (other), so text typed by a user never shows here. Past the first ten, the rest are summed in one row; the table has them all.</li>
-        <li>Problems: devices that break each rule in <code>device-rules.js</code>, the checks run when a device is saved. A device with several problems counts once per rule and once in the total.</li>
-        <li>Add-in versions: clients connected now, as in Health now. Linked to: the platforms the account has used since linking (<code>activeServices</code>).</li>
+        <li>Every stored device is counted. Figures per account cover accounts with at least 1 device. The 90th percentile uses the nearest rank.</li>
+        <li>Categories and capabilities count each device once for each value. Values outside Amazon's published lists count as (other), so text that users type does not appear.</li>
+        <li>Each chart shows the first 10 rows and adds the rest together in one row. The table lists them all.</li>
+        <li>Problems are devices that break a rule in <code>device-rules.js</code>. These rules run when a device is saved. A device with several problems counts once for each rule and once in the total.</li>
+        <li>Connected add-ins by version uses the same count as Health. Linked platform means a platform the account has used since linking (<code>activeServices</code>).</li>
       </ul>
     </details>
   </section>
 
   <section class="stats-section" id="diagnostics" aria-labelledby="diagnostics-heading">
     <h2 id="diagnostics-heading">Diagnostics</h2>
-    <p class="stats-lede">Last 30 days unless a part says otherwise. Each part opens on its own.</p>
+    <p class="stats-lede">Figures cover the last 30 days unless marked otherwise.</p>
     <ul class="viz-legend" aria-label="Series">
       <% PLATFORMS.forEach(function (p) { %><li><span class="viz-key <%= p.cls %>" aria-hidden="true"></span><span class="viz-legend-name"><%= p.name %></span></li><% }); %>
     </ul>
 
     <details class="stats-part" id="outcomes">
       <summary><h3>Command outcomes</h3><span class="stats-part-sum"><%= fmt(outcomeTotals.alexa + outcomeTotals.google) %> commands</span></summary>
-      <p class="stats-note">Acknowledged by Node-RED: Alexa <%= share(u.outcomes.alexa.success, outcomeTotals.alexa) %>, Google <%= share(u.outcomes.google.success, outcomeTotals.google) %>. The chart shows the other outcomes, as a share of each platform's commands, on a scale of their own so the small ones can be read.</p>
+      <p class="stats-note">Acknowledged by Node-RED: Alexa <%= share(u.outcomes.alexa.success, outcomeTotals.alexa) %>, Google <%= share(u.outcomes.google.success, outcomeTotals.google) %>. The chart shows the other outcomes as a share of each platform's commands, on an enlarged scale.</p>
       <%- charts.barChart({ id: 'outcomes-chart', rows: Object.keys(OUTCOME_LABELS).filter(function (k) { return k !== 'success'; }).map(function (k) { return { name: OUTCOME_LABELS[k], values: PLATFORMS.map(function (p) { return asShare(u.outcomes[p.key][k], outcomeTotals[p.key]); }) }; }), series: PLATFORMS, label: 'Command outcomes other than acknowledged, as a share of each platform\'s commands', format: shareText }) %>
       <div class="table-responsive">
         <table class="table table-sm stat-table">
@@ -266,7 +275,7 @@
       <summary><h3>Time to acknowledge</h3><span class="stats-part-sum">p95 Alexa <%= approx(u.latencyApprox.alexa.p95) %>, Google <%= approx(u.latencyApprox.google.p95) %></span></summary>
       <div class="table-responsive">
         <table class="table table-sm stat-table">
-          <caption>Acknowledgement time percentiles (approximate, from the buckets; every command sent, timeouts included)</caption>
+          <caption>Time to acknowledge, approximate percentiles of all commands sent</caption>
           <thead><tr><th scope="col">Percentile</th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
           <tbody>
             <% [['p50', 'Half of commands (p50)'], ['p95', '95 in 100 (p95)'], ['p99', '99 in 100 (p99)']].forEach(function (p) { %>
@@ -275,7 +284,7 @@
           </tbody>
         </table>
       </div>
-      <p class="stats-note">The buckets end at 250 ms, 500 ms, 1 s, 1.5 s and 2 s. A percentile is placed within its bucket by straight-line interpolation, so "about 620 ms" means somewhere between 500 ms and 1 s, most likely near 620 ms. Past each platform's wait (Alexa <%= fmt(u.deadlines.alexa / 1000) %> s, Google <%= fmt(u.deadlines.google / 1000) %> s) it shows as over.</p>
+      <p class="stats-note">The buckets end at 250 ms, 500 ms, 1 s, 1.5 s and 2 s. Each percentile is estimated within its bucket, so "about 620 ms" means between 500 ms and 1 s. A value after the platform deadline (Alexa <%= fmt(u.deadlines.alexa / 1000) %> s, Google <%= fmt(u.deadlines.google / 1000) %> s) shows as "over".</p>
       <%- charts.barChart({ id: 'latency-chart', rows: Object.keys(LATENCY_LABELS).map(function (k) { return { name: LATENCY_LABELS[k], values: PLATFORMS.map(function (p) { return asShare(u.latency[p.key][k], latencyTotals[p.key]); }) }; }), series: PLATFORMS, label: 'Time to Node-RED\'s acknowledgement, share of each platform\'s commands per time bucket', format: shareText, max: 1 }) %>
       <div class="table-responsive">
         <table class="table table-sm stat-table">
@@ -291,7 +300,7 @@
     </details>
 
     <details class="stats-part" id="directives">
-      <summary><h3>Top directives and commands</h3><span class="stats-part-sum"><%= fmt(u.top.length) %> shown</span></summary>
+      <summary><h3>Top directives and commands</h3><span class="stats-part-sum">Top <%= fmt(u.top.length) %></span></summary>
       <% if (u.top.length) { %>
         <%- charts.barChart({ id: 'top-chart', rows: u.top.map(function (r) { return { name: r.name, values: [r.count], cls: r.platform === 'google' ? 'viz-google' : 'viz-alexa', seriesName: PLATFORM_LABELS[r.platform] }; }), series: [{ name: 'Commands', cls: 'viz-alexa' }], label: 'Top directives and commands, most first, coloured by platform', unit: 'commands' }) %>
       <% } %>
@@ -303,7 +312,7 @@
             <% u.top.forEach(function (row) { %>
               <tr><th scope="row"><code><%= row.name %></code></th><td><span class="viz-key viz-<%= row.platform %>" aria-hidden="true"></span><%= PLATFORM_LABELS[row.platform] %></td><td class="num"><%= fmt(row.count) %></td><td class="num"><%= share(row.acknowledged, row.count) %></td></tr>
             <% }); %>
-            <% if (u.top.length === 0) { %><tr><td colspan="4">No commands counted yet</td></tr><% } %>
+            <% if (u.top.length === 0) { %><tr><td colspan="4">—</td></tr><% } %>
           </tbody>
         </table>
       </div>
@@ -320,26 +329,26 @@
             <tr><th scope="row">Devices sent</th><td class="num"><%= fmt(u.discovery.alexa.devices) %></td><td class="num"><%= fmt(u.discovery.google.devices) %></td></tr>
             <tr><th scope="row">Devices left out</th><td class="num"><%= fmt(u.discovery.alexa.leftOut) %></td><td class="num"><%= fmt(u.discovery.google.leftOut) %></td></tr>
             <% Object.keys(NOTIFY_LABELS).forEach(function (key) { %>
-              <tr><th scope="row">Notifications: <%= NOTIFY_LABELS[key] %></th><td class="num"><%= fmt(u.notifications.alexa[key]) %></td><td class="num"><%= fmt(u.notifications.google[key]) %></td></tr>
+              <tr><th scope="row"><%= NOTIFY_LABELS[key] %></th><td class="num"><%= fmt(u.notifications.alexa[key]) %></td><td class="num"><%= fmt(u.notifications.google[key]) %></td></tr>
             <% }); %>
           </tbody>
         </table>
       </div>
       <div class="table-responsive">
         <table class="table table-sm stat-table">
-          <caption>Alexa discovery of the stored devices, now</caption>
+          <caption>Alexa discovery of stored devices</caption>
           <tbody>
             <tr><th scope="row">Sent</th><td class="num"><%= fmt(d.sentToAlexa.devices) %></td></tr>
             <tr><th scope="row">Sent with defaults applied</th><td class="num"><%= fmt(d.sentToAlexa.withDefaults) %></td></tr>
             <% d.sentToAlexa.defaults.forEach(function (row) { %>
               <tr><th scope="row" class="sub">Default for <code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
             <% }); %>
-            <tr><th scope="row">Left out: invalid even with defaults</th><td class="num"><%= fmt(d.leftOutOfDiscovery.invalid) %></td></tr>
+            <tr><th scope="row">Left out as invalid with defaults applied</th><td class="num"><%= fmt(d.leftOutOfDiscovery.invalid) %></td></tr>
             <% d.leftOutOfDiscovery.reasons.forEach(function (row) { %>
               <tr><th scope="row" class="sub"><code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
             <% }); %>
             <tr><th scope="row">Accounts with invalid devices</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsWithInvalid) %></td></tr>
-            <tr><th scope="row">Left out: over the 300 device limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.overLimit) %></td></tr>
+            <tr><th scope="row">Left out as over the 300 device limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.overLimit) %></td></tr>
             <tr><th scope="row">Accounts over the limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsOverLimit) %></td></tr>
           </tbody>
         </table>
@@ -364,7 +373,7 @@
         </table>
       </div>
       <% if (seenNever && a.total > 0) { %>
-        <p class="stats-note">No last-seen dates are recorded yet, so every account counts as never seen.</p>
+        <p class="stats-note">No account has a last-seen date, so all accounts count as Never.</p>
       <% } %>
       <div class="stats-grid">
         <div class="table-responsive">
@@ -384,10 +393,10 @@
         <% if (nr) { %>
           <div class="table-responsive">
             <table class="table table-sm stat-table">
-              <caption>Node-RED since this web app started, last 24 hours</caption>
+              <caption>Node-RED in the last 24 hours</caption>
               <tbody>
                 <tr><th scope="row">Accounts whose Node-RED answered or reported state</th><td class="num"><%= fmt(nr.activeAccounts24h) %></td></tr>
-                <tr><th scope="row">Of those, without presence (add-in before 0.5, no version)</th><td class="num"><%= fmt(nr.withoutPresence24h) %></td></tr>
+                <tr><th scope="row">Of those, add-ins before version 0.5</th><td class="num"><%= fmt(nr.withoutPresence24h) %></td></tr>
                 <tr><th scope="row">Accounts whose Node-RED answered a command</th><td class="num"><%= fmt(nr.answeredAccounts24h) %></td></tr>
               </tbody>
             </table>
@@ -399,16 +408,25 @@
     <details class="stats-how">
       <summary>How this is counted</summary>
       <ul>
-        <li>From the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process counts in memory and adds its counts once a minute, so the current minute is not shown yet and a crash can lose up to one minute.</li>
-        <li>Not counted: the superuser and disabled accounts. A retry of the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once per device.</li>
-        <li>Outcome: Acknowledged means Node-RED confirmed it. Node-RED error means Node-RED answered that it failed. No answer within 2 s is a timeout. Answered after Alexa stopped waiting: Node-RED acknowledged an Alexa command after <%= fmt(u.deadlines.alexa / 1000) %> s, when the Lambda had already answered that the device is not responding, so it is not counted as acknowledged. Google waits up to <%= fmt(u.deadlines.google / 1000) %> s. Value outside the device limits and PIN requested mean the command was refused before it was sent. Failed in the service covers an unknown device or an internal error. Node-RED offline means the command was answered at once, without sending it, because the account's Node-RED reported that it is offline (add-in 0.5 and later). The chart shows each outcome as a share of that platform's commands, so the two platforms compare at any volume.</li>
-        <li>Acknowledgement time: from the web app publishing the command to it receiving Node-RED's answer, in fixed buckets. It is what the web app sees, not the time the person waits: the hop from Alexa or Google through the Lambda is not included. The percentiles are approximate: they are interpolated within a bucket, as Prometheus does, so they show which bucket a value is in, not the exact time. They cover every command sent, timeouts included; anything past the platform's wait (Alexa <%= fmt(u.deadlines.alexa / 1000) %> s, Google <%= fmt(u.deadlines.google / 1000) %> s) shows as "over".</li>
-        <li>Discovery: Alexa discovery and Google SYNC requests, the devices sent, and the devices left out. Notifications: device change reports sent to Alexa and Request Sync calls to Google after a change. Skipped means the platform is not linked.</li>
-        <li>Alexa discovery of the stored devices: each account's devices as discovery chooses them (<code>alexa-inventory.js</code>, the same function discovery, change notifications and the resend script use), for every account with devices, linked to Alexa or not. Devices are taken in endpointId order. Stored data Amazon's schema would reject is replaced by a safe default where one exists (a default or shortened description, the OTHER category, no cookie): those devices are sent, counted once in Sent with defaults applied and once per default. Invalid even with defaults: devices still left out (no usable name), once in the total and once per rule. Over the limit: devices that could be sent, past the first 300 of their account.</li>
-        <li>Last seen: the latest day per source; Any is the latest of the four. Accounts with no date for a source count as Never for it. Without presence: accounts whose Node-RED answered a command or reported state in the last 24 hours, since this process started, and sent no presence message. These are add-ins before 0.5, which have no version to report.</li>
+        <li>Figures come from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process saves its counts once a minute, so the current minute is missing and a crash can lose up to 1 minute.</li>
+        <li>The superuser and disabled accounts are left out. A retry with the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once for each device.</li>
+        <li>Acknowledged means Node-RED confirmed the command. Node-RED reported an error means Node-RED answered that the command failed. No answer within 2 s is a timeout.</li>
+        <li>Answered after the Alexa deadline means Node-RED acknowledged an Alexa command after <%= fmt(u.deadlines.alexa / 1000) %> s. By then the Lambda had told Alexa that the device is not responding, so the command does not count as acknowledged. Google waits up to <%= fmt(u.deadlines.google / 1000) %> s.</li>
+        <li>Value outside the device limits and PIN or confirmation requested mean the service refused the command before sending it. Service error covers an unknown device or an internal error.</li>
+        <li>Node-RED offline means the service answered at once without sending the command, because the account's Node-RED reported that it is offline. Add-ins report this from version 0.5.</li>
+        <li>The outcome chart shows each outcome as a share of the commands for that platform, so the 2 platforms compare at any volume.</li>
+        <li>Time to acknowledge runs from the moment the web app publishes the command to the moment it receives the answer from Node-RED. It leaves out the time from Alexa or Google through the Lambda, so a person waits longer.</li>
+        <li>The percentiles are estimated within fixed buckets, as Prometheus does. They show which bucket a value falls in. They cover every command sent, including timeouts.</li>
+        <li>Discovery counts Alexa discovery and Google SYNC requests, the devices sent and the devices left out. Notifications are device change reports to Alexa and Request Sync calls to Google after a change. Skipped means the platform is not linked.</li>
+        <li>Alexa discovery of stored devices takes the devices of every account with devices, linked to Alexa or not, the way discovery does (<code>alexa-inventory.js</code>). Discovery, change notifications and the resend script use the same function. Devices are taken in endpointId order.</li>
+        <li>Where Amazon's schema would reject stored data, a safe default replaces it if one exists, such as a default or shortened description, the OTHER category, or no cookie. These devices are sent. Each counts once in Sent with defaults applied and once for each default.</li>
+        <li>Invalid with defaults applied counts devices that are still left out, such as a device with no usable name. Each counts once in the total and once for each rule. Over the limit counts devices after the first 300 of their account.</li>
+        <li>Last seen is the latest day for each source. Any is the latest of the 4. An account with no date for a source counts as Never for that source.</li>
+        <li>Add-ins before version 0.5 send no presence message and report no version. The count covers accounts whose Node-RED answered a command or reported state in the last 24 hours, since this process started, and sent no presence message.</li>
       </ul>
     </details>
   </section>
+  <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/stats?refresh=1">Count again</a></p>
 </div>
 </main>
 <%- include('../fragments/footer'); -%>

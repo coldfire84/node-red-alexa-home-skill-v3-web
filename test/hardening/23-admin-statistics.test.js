@@ -340,7 +340,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
-    for (const heading of ['Health now', 'Trends', 'Breakdowns', 'Diagnostics']) {
+    for (const heading of ['Health', 'Trends', 'Breakdowns', 'Diagnostics']) {
       assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
     }
     // The section links, and the anchors the page had before
@@ -362,12 +362,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // answered or reported state), not under answered commands
     assert.match(
       res.text,
-      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, without presence[^<]*<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
+      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
     );
     assert.match(res.text, /<caption>Active accounts/);
     assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
-    assert.match(res.text, /All days and months are UTC/);
-    assert.match(res.text, /percentiles \(approximate/);
+    assert.match(res.text, /Dates are UTC/);
+    assert.match(res.text, /approximate percentiles/);
     // Every chart is an image with a title and a description
     const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
     assert.ok(svgs.length >= 10, svgs.length + ' charts');
@@ -382,8 +382,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
     // Second load comes from the cache
-    assert.match((await admin.get('/admin/stats')).text, /from the 10 minute cache/);
-    assert.doesNotMatch((await admin.get('/admin/stats?refresh=1')).text, /from the 10 minute cache/);
+    assert.match((await admin.get('/admin/stats')).text, /data-cached="1"/);
+    assert.match((await admin.get('/admin/stats?refresh=1')).text, /data-cached="0"/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {

@@ -57,7 +57,7 @@ const lists = require('./resend-device-lists');
 // changes it (services/preview.js)
 const previewMode = require('./preview');
 const PREVIEW_REFUSAL =
-  'not available in preview: the live site sends device lists';
+  'Only the live site sends device lists. This is not available in the preview.';
 
 const RUN = 'device-lists';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -172,22 +172,22 @@ async function statusAsync() {
  */
 async function previewAsync(kind) {
   if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
-  if (kind !== 'all' && kind !== 'retry') throw new ResendError('unknown kind');
+  if (kind !== 'all' && kind !== 'retry') throw new ResendError('The test run type is not known.');
   let ids;
   let platforms;
   const since = new Date(http.now() - options.days * DAY_MS);
   if (kind === 'all') {
     ids = [...(await lists.activeAccountIdsAsync(since))].sort();
     if (ids.length > options.maxAccounts)
-      throw new ResendError('too many active accounts');
+      throw new ResendError('There are too many active accounts.');
     platforms = ids.map(() => ALEXA | GOOGLE);
   } else {
     await settleStaleAsync();
     const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
     if (run && run.state !== 'finished' && (run.failed || []).length)
-      throw new ResendError('resume the run before retrying its failures');
+      throw new ResendError('Resume the run before you retry its failed accounts.');
     if (!run || !(run.failed || []).length)
-      throw new ResendError('no failed accounts to retry');
+      throw new ResendError('There are no failed accounts to retry.');
     ids = run.failed.map((f) => f.id);
     platforms = run.failed.map(
       (f) => (f.alexa ? ALEXA : 0) | (f.google ? GOOGLE : 0)
@@ -251,9 +251,9 @@ async function startAsync({ previewId, toSend }) {
   if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
   const p = preview;
   if (!p || p.expires <= http.now() || p.id !== previewId)
-    throw new ResendError('the dry run has expired: count again');
+    throw new ResendError('The test run has expired. Count again.');
   if (Number(toSend) !== p.figures.toSend)
-    throw new ResendError('the count to send does not match the dry run');
+    throw new ResendError('The number to send does not match the test run.');
   await settleStaleAsync();
   const now = new Date(http.now());
   const owner = newOwner();
@@ -283,7 +283,7 @@ async function startAsync({ previewId, toSend }) {
   } catch (e) {
     live.delete(owner);
     if (e && e.code === 11000)
-      throw new ResendError('a run is already running');
+      throw new ResendError('A run is already in progress.');
     throw e;
   }
   preview = undefined;
@@ -317,7 +317,7 @@ async function resumeAsync() {
   }
   if (done.modifiedCount !== 1) {
     live.delete(owner);
-    throw new ResendError('there is no interrupted run to resume');
+    throw new ResendError('There is no interrupted run to resume.');
   }
   begin(owner);
   logger.log('info', '[Admin Resend] Run resumed');

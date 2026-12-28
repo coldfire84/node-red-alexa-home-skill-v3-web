@@ -182,8 +182,8 @@ module.exports = async (t, { app, fixtures }) => {
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
         ['/admin/services', 'OAuth services'],
-        ['/admin/users', 'All users'],
-        ['/admin/user-devices', 'All devices'],
+        ['/admin/users', 'Accounts'],
+        ['/admin/user-devices', 'Devices'],
       ])
         assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
       assert.match(menu, /action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</);

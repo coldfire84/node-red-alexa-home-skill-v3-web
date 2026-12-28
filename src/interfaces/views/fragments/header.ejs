@@ -100,7 +100,7 @@
     var admin = signedIn && user.superuser === true;
     var accountHere = isHere('/my-account');
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
-    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'All users', 'users'], ['/admin/user-devices', 'All devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
+    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
     // My Devices sits in the main navigation, so the account menu holds the
     // account itself and Sign out
     var accountLinks = [['/my-account', t('nav.myAccount'), 'user-circle']];
