@@ -642,9 +642,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-03: wrong client credentials get invalid_client with HTTP 401',
-    {
-      todo: 'an unknown client or wrong secret is answered HTTP 500 server_error',
-    },
     async () => {
       const res = await request(app)
         .post('/auth/exchange')
