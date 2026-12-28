@@ -80,6 +80,10 @@ function memoryStore() {
       state = next;
       return true;
     },
+    async touchAsync(at) {
+      if (ms(at) > ms(state.lastAt))
+        state = Object.assign({}, state, { lastAt: at });
+    },
   };
 }
 
@@ -114,20 +118,19 @@ function createPace(
    * Waits for the next slot and takes it. Resolves true when an email may
    * be sent now; false when this run's or the day's budget is used up,
    * the window has closed (or will before the next slot), or signal was
-   * aborted. late: a confirmation for a deletion already made, which
-   * keeps the gap but not the window or the budgets.
+   * aborted. Call handoffAsync just before the email goes to the server.
    */
-  async function slotAsync(signal, { late = false } = {}) {
+  async function slotAsync(signal) {
     for (;;) {
       if (signal && signal.aborted) return false;
-      if (!late && used >= runCap) return false;
+      if (used >= runCap) return false;
       const state = (await store.readAsync()) || {};
       const today = usedToday(state);
-      if (!late && today >= dayCap) return false;
+      if (today >= dayCap) return false;
       const now = clock().getTime();
       const last = state.lastAt ? new Date(state.lastAt).getTime() : null;
-      const at = Math.max(now, late ? 0 : open, last === null ? 0 : last + gap);
-      if (!late && at >= close) return false;
+      const at = Math.max(now, open, last === null ? 0 : last + gap);
+      if (at >= close) return false;
       if (at > now) {
         await sleep(at - now, signal);
         continue;
@@ -143,6 +146,18 @@ function createPace(
       }
       // Another sender took it first: read again
     }
+  }
+
+  /**
+   * At the hand-off to the mail server, after the slot: false when the
+   * window has closed meanwhile (a slow database, a slow check). Else the
+   * last send becomes now, so the next slot counts from the hand-off.
+   */
+  async function handoffAsync() {
+    const now = clock();
+    if (now.getTime() >= close) return false;
+    await store.touchAsync(now);
+    return true;
   }
 
   /** Whether an email could still go out in this run (no wait, no slot taken). */
@@ -161,6 +176,7 @@ function createPace(
 
   return {
     slotAsync,
+    handoffAsync,
     roomAsync,
     budget: runCap,
     get used() {

@@ -112,7 +112,18 @@ codes only):
   same timeline from that first attempt. A new address starts the count
   again; a temporary error in between leaves it as it is. A refused
   confirmation is counted and not retried, because the account is already
-  gone.
+  gone. Codes are read strictly (three parts, such as 5.1.1); anything
+  else counts as a limit.
+
+Just before each email goes to the mail server the account is read again
+(still due, the address as it is now), and the window is checked again at
+the hand-off; the next slot counts from the hand-off. For a refusal, the
+first attempt is the hand-off time.
+
+A deleted account's records go first; the account record, still marked as
+being deleted, holds the confirmation email until it is sent with a slot and
+while the run still holds its lease (on a later run if need be), and is
+removed then.
 
 ### The scheduled task
 
@@ -158,7 +169,8 @@ How it runs:
   two years).
 - A failed run sends one email to each superuser with an email address (at
   most one a day while it keeps failing; the first failed send stops the
-  rest, and at a sending limit nothing more is tried that day) and shows a notice on every Admin
+  rest, and at a sending limit nothing more is tried that day; a run that
+  failed at the provider's sending limit sends no email, only the notice) and shows a notice on every Admin
   page until a run succeeds or someone dismisses it. The email and the
   notice name the task, the time and the reason only.
 - Preview mode (`PREVIEW_MODE=1`) starts no timer and changes nothing; the
@@ -208,6 +220,7 @@ Reminders sent: 1
 Accounts deleted: 2
 Deletions stopped part way, finished: 0
 Deletion confirmations sent: 2
+Deletion confirmations waiting for a later run: 0
 Used again just before deletion (kept): 0
 Being emailed by another run (skipped): 0
 Warnings cleared (used again): 1

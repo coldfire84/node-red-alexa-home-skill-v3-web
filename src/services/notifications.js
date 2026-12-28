@@ -269,9 +269,10 @@ function createNotifications({
   /**
    * Records an occurrence of type for key, then delivers it on each
    * available channel at or above the type's severity, unless that channel
-   * delivered for this key within repeatAfterMs.
+   * delivered for this key within repeatAfterMs. deliver: false records it
+   * (the Admin pages show it) without sending anything.
    */
-  async function notify({ type, key, facts }) {
+  async function notify({ type, key, facts, deliver = true }) {
     const definition = types.get(type);
     if (!definition || !NAME.test(String(key))) {
       if (strict) throw new FactError('unknown notification');
@@ -295,7 +296,7 @@ function createNotifications({
       const id = idOf(type, key);
       await recordAsync(id, type, key, definition, cleaned.facts, now);
       const doc = await model().findById(id).lean();
-      for (const channel of channels) {
+      for (const channel of deliver ? channels : []) {
         if (rank(definition.severity) < rank(channel.minSeverity)) continue;
         if (!channel.available()) continue;
         await deliverAsync(channel, definition, doc, now);

@@ -34,7 +34,7 @@ function outcomeOf(error) {
     error && typeof error.command === 'string' ? error.command : '';
   const response =
     error && typeof error.response === 'string' ? error.response : '';
-  const enhanced = /^\d{3}[ -](5\.\d{1,3}\.\d{1,3})\b/.exec(response);
+  const enhanced = /^\d{3}[ -](5\.\d{1,3}\.\d{1,3})(?=\s|$)/.exec(response);
   if (code === 'EAUTH') return 'unavailable';
   if (Number.isInteger(status) && status >= 400 && status < 500) return 'limit';
   if (Number.isInteger(status) && status >= 500 && status < 600) {

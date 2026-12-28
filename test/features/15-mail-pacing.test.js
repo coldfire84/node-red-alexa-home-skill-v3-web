@@ -69,6 +69,10 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(o('RCPT TO', 553, '553 5.1.3 Bad address syntax'), 'refused');
     assert.equal(o('RCPT TO', 550, '550 5.1.10 Null MX'), 'refused');
     assert.equal(o('RCPT TO', 550, '550 5.2.1 Mailbox disabled'), 'refused');
+    // Enhanced codes parsed strictly: exactly three parts
+    assert.equal(o('RCPT TO', 550, '550 5.1.1.9 User unknown'), 'limit');
+    assert.equal(o('RCPT TO', 550, '550 5.1.1x User unknown'), 'limit');
+    assert.equal(o('RCPT TO', 550, '550 5.1.1'), 'refused');
     // The same codes for another command: the sender or the message
     assert.equal(o('MAIL FROM', 550, '550 5.1.1 Sender unknown'), 'limit');
     assert.equal(o('DATA', 550, '550 5.1.1 User unknown'), 'limit');
@@ -150,13 +154,20 @@ module.exports = async (t, { fixtures, SRC }) => {
     let n = 0;
     while (await third.slotAsync()) n += 1;
     assert.equal(n, 3, 'the day budget of a short window');
-    // A confirmation for a deletion made keeps the gap, not the window
+    // At the hand-off to the mail server the window is checked again
     const lateTime = fakeTime('2028-06-01T06:59:30Z');
-    const latePace = pace.createPace(limits, Object.assign({ store: shared }, lateTime));
+    const latePace = pace.createPace(limits, Object.assign({ store: pace.memoryStore() }, lateTime));
     assert.equal(await latePace.slotAsync(), true);
-    assert.equal(await latePace.slotAsync(), false, 'the next slot is after the window');
-    assert.equal(await latePace.slotAsync(null, { late: true }), true);
-    assert.equal(lateTime.now.toISOString(), '2028-06-01T07:01:00.000Z');
+    lateTime.set('2028-06-01T07:00:00Z');
+    assert.equal(await latePace.handoffAsync(), false, 'the window closed meanwhile (a slow database)');
+    // and the next slot counts from the hand-off, not from the slot
+    const slow = fakeTime('2028-06-01T04:00:00Z');
+    const slowPace = pace.createPace(limits, Object.assign({ store: pace.memoryStore() }, slow));
+    assert.equal(await slowPace.slotAsync(), true);
+    slow.set('2028-06-01T04:00:40Z');
+    assert.equal(await slowPace.handoffAsync(), true);
+    assert.equal(await slowPace.slotAsync(), true);
+    assert.equal(slow.now.toISOString(), '2028-06-01T04:02:10.000Z', 'the gap from the hand-off');
     // Started after the window: no slot
     const late = pace.createPace(limits, fakeTime('2028-06-01T07:00:00Z'));
     assert.equal(await late.slotAsync(), false);
@@ -349,6 +360,14 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(e.counts.failedConfirmations, 1);
       return true;
     });
+    // The account record holds the confirmation until it is sent
+    const held = await Account.findById(id).lean();
+    assert.ok(held.deleting.at);
+    assert.equal(held.deleting.sending, undefined, 'released for a later run');
+    const m = mailer();
+    const c = await runOn([id], '2028-06-02T03:00:00Z', m);
+    assert.equal(c.confirmations, 1);
+    assert.equal(m.sent.length, 1);
     assert.equal(await Account.countDocuments({ _id: id }), 0);
   });
 
@@ -377,5 +396,89 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.ok(Math.abs(forecast.backlog.daysToWarnAll - (lastWarnDay + 1)) <= 2, 'warned: ' + forecast.backlog.daysToWarnAll + ' vs ' + (lastWarnDay + 1));
     assert.ok(Math.abs(forecast.backlog.lastDeletionDay - lastDeletionDay) <= 2, 'deleted: ' + forecast.backlog.lastDeletionDay + ' vs ' + lastDeletionDay);
     assert.equal(forecast.backlog.finished, true);
+  });
+
+  await t.test('after the wait for a slot the account is read again: the address now, and none if used meanwhile', async () => {
+    const [moved, used] = await unused(2);
+    const newAddress = 'moved-' + String(moved) + '@example.test';
+    // Before the window: each email waits for its slot
+    const time = fakeTime('2028-06-01T02:59:00Z');
+    let waits = 0;
+    const sleep = async (ms) => {
+      waits += 1;
+      await Account.collection.updateOne({ _id: moved }, { $set: { email: newAddress } });
+      await Account.collection.updateOne({ _id: used }, { $set: { 'lastSeen.portal': time.clock() } });
+      return time.sleep(ms);
+    };
+    const m = mailer();
+    await job.runAsync({ apply: true, clock: time.clock, sleep, mailer: m, limits: task.limitsFrom({}), scope: scopeOf([moved, used]) });
+    assert.ok(waits >= 1);
+    assert.deepEqual(m.sent.map((s) => s.to), [newAddress]);
+    assert.ok((await inactivity(moved)).warnedAt);
+    assert.deepEqual(await inactivity(used), {}, 'used during the wait: nothing sent, the claim released');
+  });
+
+  await t.test('a refusal: the first attempt is the hand-off time; a new address or use meanwhile starts again', async () => {
+    const [id] = await unused(1);
+    const time = fakeTime('2028-06-01T02:59:00Z');
+    await job.runAsync({ apply: true, clock: time.clock, sleep: time.sleep, mailer: mailer(() => 'refused'), limits: task.limitsFrom({}), scope: scopeOf([id]) });
+    let s = await inactivity(id);
+    assert.equal(s.refused.count, 1);
+    assert.equal(s.refused.firstAt.toISOString(), '2028-06-01T03:00:00.000Z', 'at the hand-off, not at the claim');
+    // A to B and back to A: the old refusals are not reused
+    const doc = await Account.findById(id);
+    const first = doc.email;
+    doc.email = 'other-' + String(id) + '@example.test';
+    await doc.save();
+    doc.email = first;
+    await doc.save();
+    assert.equal((await inactivity(id)).refused, undefined);
+    // Used while the email was with the mail server: the refusal is not counted
+    const usedMeanwhile = {
+      send(to, from, subject, text, html, callback) {
+        Account.collection
+          .updateOne({ _id: id }, { $set: { 'lastSeen.portal': at('2028-06-02T03:00:00Z') } })
+          .then(() => callback(false, { outcome: 'refused' }));
+      },
+    };
+    await runOn([id], '2028-06-02T03:00:00Z', usedMeanwhile);
+    s = await inactivity(id);
+    assert.equal(s.refused, undefined);
+    assert.equal(s.sending, undefined);
+  });
+
+  await t.test('a deletion whose lease is lost before its confirmation: the record holds it; a later run sends it', async () => {
+    const [id] = await unused(1, {
+      inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-25T03:00:00Z'), deleteOn: at('2028-05-01T03:00:00Z') },
+    });
+    const time = fakeTime('2028-06-01T03:00:00Z');
+    // The lease holds for the mark, then is lost
+    let checks = 0;
+    const live = () => ++checks <= 2;
+    const m = mailer();
+    const c = await job.runAsync({ apply: true, clock: time.clock, sleep: time.sleep, mailer: m, live, limits: task.limitsFrom({}), scope: scopeOf([id]) });
+    assert.equal(c.deletions, 1);
+    assert.equal(c.pendingConfirmations, 1);
+    assert.equal(m.sent.length, 0, 'nothing sent without the lease');
+    const held = await Account.findById(id).lean();
+    assert.ok(held.deleting.at, 'the record holds the confirmation');
+    const later = mailer();
+    const d = await runOn([id], '2028-06-02T03:00:00Z', later);
+    assert.equal(d.confirmations, 1);
+    assert.equal(later.sent.length, 1);
+    assert.equal(await Account.countDocuments({ _id: id }), 0);
+  });
+
+  await t.test('the forecast rounds to the 03:00 UTC run as the job does: a day due at 03:00 is that day', async () => {
+    const [id] = await unused(1, {
+      inactivity: { warnedAt: at('2028-04-01T03:00:00Z'), remindedAt: at('2028-04-04T03:00:00Z'), deleteOn: at('2028-06-11T03:00:00Z') },
+    });
+    const start = at('2028-06-01T03:00:00Z');
+    const limits = { perHour: 40, windowStart: 180, windowEnd: 420, maxEmails: 100, maxDeletions: 10 };
+    const f = await job.forecastAsync({ now: start, limits, scope: scopeOf([id]) });
+    assert.equal(f.backlog.lastDeletionDay, 10);
+    // and the job deletes it on that run
+    const c = await runOn([id], '2028-06-11T03:00:00Z', mailer());
+    assert.equal(c.deletions, 1);
   });
 };

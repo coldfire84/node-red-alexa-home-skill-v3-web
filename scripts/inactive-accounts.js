@@ -72,7 +72,12 @@ function report(counts, apply) {
       ? 'Deletions stopped part way, finished: '
       : 'Deletions stopped part way, to finish: ') + counts.resumedDeletions
   );
-  if (apply) lines.push('Deletion confirmations sent: ' + counts.confirmations);
+  if (apply)
+    lines.push(
+      'Deletion confirmations sent: ' + counts.confirmations,
+      'Deletion confirmations waiting for a later run: ' +
+        (counts.pendingConfirmations || 0)
+    );
   if (apply)
     lines.push(
       'Used again just before deletion (kept): ' + counts.becameActive,

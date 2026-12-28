@@ -309,8 +309,9 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(run.status, 'failed');
       assert.equal(run.reason, 'mail limit');
       assert.equal(run.counts.warnings, 2);
+      // At the provider's sending limit: the Admin notice only, no email
       const sent = alertMail(before);
-      assert.ok(sent.length >= 1);
+      assert.equal(sent.length, 0);
       const notice = (await s.activeAsync()).find((n) => n.id === 'task.failed:' + name);
       assert.match(notice.summary, /mail limit/);
       const all = JSON.stringify(sent) + JSON.stringify(notice) + lines.join('\n') + JSON.stringify(run);

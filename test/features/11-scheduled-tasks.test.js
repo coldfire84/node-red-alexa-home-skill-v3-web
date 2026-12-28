@@ -221,6 +221,66 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.deepEqual(d.failures, { count: 0, retries: 0 });
     });
 
+    await t.test('a recovery does not clear a lease renewed after it was read as expired', async () => {
+      const name = newName();
+      now = at('2027-04-03T03:00:00Z');
+      const aStarted = deferred();
+      const def = task(name, async (ctx) => {
+        aStarted.resolve();
+        await new Promise((r) => ctx.signal.addEventListener('abort', r, { once: true }));
+        return {};
+      });
+      const a = runner('app:a');
+      a.register(def);
+      await a.ensureAsync(def);
+      await due(name);
+      const aTick = a.tick();
+      await aStarted.promise;
+      const aRunId = (await doc(name)).lease.runId;
+      now = new Date(now.getTime() + 11 * MIN);
+      // B reads the lease as expired; the holder renews it just after
+      // B's last read, before B's update
+      let expiredReads = 0;
+      const findById = (id) => ({
+        lean: async () => {
+          const d = await ScheduledTask.findById(id).lean();
+          if (d && d.lease && d.lease.expiresAt < clock() && ++expiredReads === 2)
+            await ScheduledTask.updateOne({ _id: id }, { $set: { 'lease.expiresAt': new Date(now.getTime() + 10 * MIN) } });
+          return d;
+        },
+      });
+      const proxy = new Proxy(ScheduledTask, {
+        get: (target, prop) => (prop === 'findById' ? findById : typeof target[prop] === 'function' ? target[prop].bind(target) : target[prop]),
+      });
+      const b = createRunner({
+        owner: 'app:b',
+        clock,
+        notifications: fakeNotifications,
+        mailReady: () => true,
+        options: { heartbeatMs: 0 },
+        models: () => ({ ScheduledTask: proxy, TaskRun, AdminAudit: require(path.join(SRC, 'models', 'admin-audit')) }),
+      });
+      b.register(def);
+      await b.tick();
+      assert.equal(expiredReads, 2);
+      const d = await doc(name);
+      assert.equal(d.lease && d.lease.runId, aRunId, 'the renewed lease stays');
+      assert.equal(await TaskRun.countDocuments({ _id: aRunId }), 0, 'not recorded as cut off');
+      await a.stopAsync();
+      await aTick;
+    });
+
+    await t.test('the forecast shown holds the known fields only', () => {
+      const shown = tasks.forecastOf({
+        comingUp: { 7: { warnings: 1, 'someone@example.test': 2 }, 12345: { warnings: 9 } },
+        backlog: { accounts: 3, finished: true, extra: 4, busiestDayEmails: 'x' },
+      });
+      assert.deepEqual(Object.keys(shown.comingUp), ['7', '30', '90']);
+      assert.deepEqual(shown.comingUp[7], { warnings: 1 });
+      assert.deepEqual(shown.comingUp[30], {});
+      assert.deepEqual(shown.backlog, { accounts: 3, finished: true });
+    });
+
     await t.test('runs cut off again and again use the retries once each, then wait for the run time', async () => {
       const name = newName();
       now = at('2027-04-11T03:00:00Z');

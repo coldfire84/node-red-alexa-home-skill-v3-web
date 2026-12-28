@@ -87,10 +87,13 @@ var Account = new Schema({
   // Set when the account's deletion has started (services/
   // account-deletion.js): at, and reason ('self' from My Account,
   // 'inactive' from the unused-account job). Its records are removed, the
-  // account last; the unused-account job finishes any left part way.
+  // account last (for 'inactive', once its confirmation email is sent); the
+  // unused-account job finishes any left part way.
   deleting: {
     at: Date,
     reason: String,
+    // An unused-account deletion: while its confirmation email is sent
+    sending: Date,
   },
 });
 
@@ -105,5 +108,13 @@ var options = {
 };
 
 Account.plugin(passportLocalMongoose, options);
+
+// A new address starts any refusal streak again (services/
+// inactive-accounts.js), so changing A to B and back to A cannot reuse
+// refusals counted for A before
+Account.pre('save', function () {
+  if (this.isModified('email') && this.inactivity && this.inactivity.refused)
+    this.set('inactivity.refused', undefined);
+});
 
 module.exports = mongoose.model('Account', Account);

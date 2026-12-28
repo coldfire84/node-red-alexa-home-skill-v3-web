@@ -63,9 +63,11 @@
 // Deletion: the account is re-read and checked, then marked as being
 // deleted only while what was checked (lastSeen, warnedAt) is unchanged;
 // if that no longer matches it became active, and nothing is touched.
-// Then services/account-deletion.js removes the same data as My Account,
-// the account record last. Accounts left marked (a deletion stopped part
-// way, here or in My Account) are finished on later runs.
+// Then services/account-deletion.js removes the same data as My Account.
+// The account record, still marked, holds the confirmation email until it
+// is sent (with a slot and a live lease, now or on a later run), and is
+// removed then. Accounts left marked (a deletion stopped part way, here
+// or in My Account) are finished on later runs.
 //
 // Never: superuser accounts; accounts without an email address (they
 // cannot be warned, so they are counted and kept). Output and logs are
@@ -358,19 +360,26 @@ const newCounts = () => ({
   failedReminders: 0,
   failedDeletions: 0,
   failedConfirmations: 0,
+  // Deleted, the confirmation waiting for a slot on a later run
+  pendingConfirmations: 0,
 });
 
-/** The filter that matches account only while what was checked is unchanged. */
-function unchanged(account) {
-  const filter = {
-    superuser: { $ne: true },
-    'inactivity.warnedAt': account.inactivity.warnedAt,
-  };
+/** The filter that matches account only while its lastSeen days are unchanged. */
+function seenFilter(account) {
+  const filter = {};
   for (const source of lastSeen.SOURCES) {
     const value = account.lastSeen && account.lastSeen[source];
     filter['lastSeen.' + source] = value === undefined ? null : value;
   }
   return filter;
+}
+
+/** The filter that matches account only while what was checked is unchanged. */
+function unchanged(account) {
+  return Object.assign(seenFilter(account), {
+    superuser: { $ne: true },
+    'inactivity.warnedAt': account.inactivity.warnedAt,
+  });
 }
 
 /**
@@ -381,7 +390,14 @@ function unchanged(account) {
 async function sendClaimedAsync(
   kind,
   account,
-  { mailer, clock, counts, settings, beforeSendAsync = async () => 'go' }
+  {
+    mailer,
+    clock,
+    counts,
+    settings,
+    beforeSendAsync = async () => 'go',
+    handoffAsync = async () => 'go',
+  }
 ) {
   const warn = kind === 'warn';
   const claim = clock();
@@ -433,13 +449,39 @@ async function sendClaimedAsync(
     await release();
     return go;
   }
-  // The day is worked out again at the moment of sending
-  const sendPlan = planFor(fresh, clock(), settings);
-  const stated = sendPlan.action === kind ? sendPlan.deleteOn : plan.deleteOn;
-  const email = buildEmail(warn ? 'warning' : 'reminder', fresh, stated);
-  const outcome = await sendAsync(mailer, fresh, email);
+  // After the wait: the account as it is now, still claimed, still due,
+  // with its address now; the day is worked out again
+  const current = await Account.findOne({
+    _id: account._id,
+    'inactivity.sending': claim,
+    superuser: { $ne: true },
+    'deleting.at': null,
+  })
+    .select(FIELDS)
+    .lean();
+  const sendPlan = current ? planFor(current, clock(), settings) : null;
+  if (!sendPlan || sendPlan.action !== kind) {
+    await release();
+    if (sendPlan && sendPlan.action === 'noAddress') counts.noAddress += 1;
+    return 'skipped';
+  }
+  // The window, checked at the hand-off to the mail server
+  const handoff = await handoffAsync();
+  if (handoff !== 'go') {
+    await release();
+    return handoff;
+  }
+  const stated = sendPlan.deleteOn;
+  const email = buildEmail(warn ? 'warning' : 'reminder', current, stated);
+  const submittedAt = clock();
+  const outcome = await sendAsync(mailer, current, email);
   if (outcome === 'refused') {
-    await recordRefusedAsync(kind, fresh, { claim, counts, settings });
+    await recordRefusedAsync(kind, current, {
+      claim,
+      submittedAt,
+      counts,
+      settings,
+    });
     return 'refused';
   }
   if (outcome !== 'sent') {
@@ -457,7 +499,7 @@ async function sendClaimedAsync(
           time(stated),
           time(
             warnDeleteOn(
-              dueAt(fresh, acceptedAt, settings),
+              dueAt(current, acceptedAt, settings),
               acceptedAt,
               settings
             )
@@ -504,14 +546,18 @@ async function sendClaimedAsync(
  * account; on the third refused run the first attempt is recorded as sent,
  * marked undeliverable.
  */
-async function recordRefusedAsync(kind, fresh, { claim, counts, settings }) {
+async function recordRefusedAsync(
+  kind,
+  fresh,
+  { claim, submittedAt, counts, settings }
+) {
   const warn = kind === 'warn';
   const before = (fresh.inactivity && fresh.inactivity.refused) || {};
   // The streak's address and period of inactivity: a warning's from the
   // last use, a reminder's from its warning
   const address = addressKey(fresh.email);
   const episode = warn
-    ? lastUseOf(fresh, claim, settings)
+    ? lastUseOf(fresh, submittedAt, settings)
     : new Date(fresh.inactivity.warnedAt);
   const same =
     before.kind === kind &&
@@ -524,7 +570,8 @@ async function recordRefusedAsync(kind, fresh, { claim, counts, settings }) {
     address,
     episode,
     count: (same ? before.count || 0 : 0) + 1,
-    firstAt: same ? new Date(before.firstAt) : claim,
+    // The first attempt: when it was handed to the mail server
+    firstAt: same ? new Date(before.firstAt) : submittedAt,
   };
   let change;
   if (refused.count < REFUSED_RUNS) {
@@ -570,9 +617,15 @@ async function recordRefusedAsync(kind, fresh, { claim, counts, settings }) {
           $unset: { 'inactivity.sending': 1, 'inactivity.refused': 1 },
         };
   }
-  // Only while the address is the one refused
+  // Only while the address and the period of inactivity are the ones
+  // refused (the same warning, and no use since)
   await Account.updateOne(
-    { _id: fresh._id, 'inactivity.sending': claim, email: fresh.email },
+    Object.assign(seenFilter(fresh), {
+      _id: fresh._id,
+      'inactivity.sending': claim,
+      email: fresh.email,
+      'inactivity.warnedAt': warn ? null : fresh.inactivity.warnedAt,
+    }),
     change
   );
   // Address changed meanwhile: the claim is released, nothing counted
@@ -672,15 +725,17 @@ async function runAsync({
   };
   // Room for one more email, without taking it
   const roomAsync = async () => (pace ? pace.roomAsync() : budget > 0);
-  // Just before an email goes to the mail server: 'go', 'closed' (no
-  // slot) or 'stopped' (the lease may not hold, or the run was stopped)
-  const beforeSendAsync = async ({ late = false } = {}) => {
-    const slot = pace
-      ? await pace.slotAsync(signal, { late })
-      : late || takeBudget();
+  // Before an email: 'go', 'closed' (no slot) or 'stopped' (the lease may
+  // not hold, or the run was stopped)
+  const beforeSendAsync = async () => {
+    const slot = pace ? await pace.slotAsync(signal) : takeBudget();
     if (!slot) return aborted() ? 'stopped' : 'closed';
-    return late || live() ? 'go' : 'stopped';
+    return live() ? 'go' : 'stopped';
   };
+  // At the hand-off to the mail server: the window is still open, and the
+  // next slot counts from now
+  const handoffAsync = async () =>
+    !pace || (await pace.handoffAsync()) ? 'go' : 'closed';
   let deletions = 0;
   let stop = null;
   // No more slots in this run (budget, window): the rest waits
@@ -769,17 +824,17 @@ async function runAsync({
       continue;
     }
     if (!live()) break;
-    let removed;
     try {
-      removed = await accountDeletion.finishAsync(account, account.deleting.at);
+      // The account record stays until its confirmation is sent
+      if (confirm) await accountDeletion.removeRecordsAsync(account);
+      else await accountDeletion.finishAsync(account, account.deleting.at);
       counts.resumedDeletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       continue;
     }
-    // Confirmed only by the run that removed the account record
-    if (!confirm || !removed) continue;
-    await confirmAsync(account);
+    if (!confirm) continue;
+    await confirmAsync(account, account.deleting.at);
     progress(counts);
   }
 
@@ -846,6 +901,7 @@ async function runAsync({
         counts,
         settings,
         beforeSendAsync,
+        handoffAsync,
       });
     } catch (e) {
       counts[kind === 'warn' ? 'failedWarnings' : 'failedReminders'] += 1;
@@ -856,32 +912,65 @@ async function runAsync({
     return outcome;
   }
 
-  // A confirmation follows a deletion already made: it keeps the gap but
-  // may go after the window closes, and is sent even if the run was
-  // stopped meanwhile (it is the deletion's last step)
-  async function confirmAsync(account) {
-    await beforeSendAsync({ late: true });
+  // The confirmation of a deletion whose records are gone. The account
+  // record, marked as being deleted, holds it until then: it is sent with
+  // a slot and a live lease (now, or on a later run), and the record is
+  // removed once the email is sent or refused for good. One run at a time
+  // sends it (deleting.sending).
+  async function confirmAsync(account, at) {
+    const claim = clock();
+    const claimed = await Account.updateOne(
+      {
+        _id: account._id,
+        'deleting.at': at,
+        $or: [
+          { 'deleting.sending': null },
+          {
+            'deleting.sending': {
+              $lt: new Date(time(claim) - CLAIM_STALE_MS),
+            },
+          },
+        ],
+      },
+      { $set: { 'deleting.sending': claim } }
+    );
+    if (claimed.matchedCount !== 1) return;
+    const release = () =>
+      Account.updateOne(
+        { _id: account._id, 'deleting.sending': claim },
+        { $unset: { 'deleting.sending': 1 } }
+      );
+    let go = await beforeSendAsync();
+    if (go === 'go') go = await handoffAsync();
+    if (go !== 'go') {
+      if (go === 'closed') closed = true;
+      counts.pendingConfirmations += 1;
+      await release();
+      return;
+    }
     const outcome = await sendAsync(
       mailer,
       account,
       buildEmail('deleted', account)
     );
-    if (outcome === 'sent') counts.confirmations += 1;
-    else if (outcome === 'refused') counts.refusedConfirmations += 1;
-    else {
-      counts.failedConfirmations += 1;
-      stop = STOPS[outcome];
+    if (outcome === 'sent' || outcome === 'refused') {
+      counts[outcome === 'sent' ? 'confirmations' : 'refusedConfirmations'] +=
+        1;
+      await accountDeletion.finishAsync(account, at);
+      return;
     }
+    counts.failedConfirmations += 1;
+    await release();
+    stop = STOPS[outcome];
   }
 
   async function deleteOneAsync(account) {
     let fresh;
-    let removed;
+    const at = clock();
     try {
       // Read and checked again, then marked only while unchanged: from
       // the mark on, the account is deleted
       fresh = await Account.findById(account._id).select(FIELDS).lean();
-      const at = clock();
       if (!fresh || planFor(fresh, at, settings).action !== 'delete') {
         if (fresh) counts.becameActive += 1;
         return;
@@ -897,16 +986,17 @@ async function runAsync({
         counts.becameActive += 1;
         return;
       }
-      removed = await accountDeletion.finishAsync(fresh, at);
+      // Still held after the mark? Else a later run finishes it
+      if (!live()) return;
+      // Its records go now; the account record holds the confirmation
+      await accountDeletion.removeRecordsAsync(fresh);
       counts.deletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
       return;
     }
-    // Only from the run that removed the account record, to the address
-    // read just before the deletion
-    if (!removed) return;
-    await confirmAsync(fresh);
+    // To the address read just before the deletion
+    await confirmAsync(fresh, at);
   }
 
   function finish() {
@@ -944,7 +1034,12 @@ async function forecastAsync({
   for (const days of horizons)
     comingUp[days] = { warnings: 0, reminders: 0, deletions: 0 };
   const today = Math.floor(start.getTime() / DAY);
-  const dayIndex = (t) => Math.max(0, Math.ceil(t / DAY) - today);
+  // The run (03:00 UTC) a time falls to, as the live job rounds it
+  const dayIndex = (t) =>
+    Math.max(
+      0,
+      Math.floor(ceilRun(t, settings.runHourUtc).getTime() / DAY) - today
+    );
   // Queues of counts by day: { day: when due (day index), then: a later date }
   const warnQ = new Map(); // warn day -> Map(dueDay -> count)
   const remindQ = new Map(); // remind day -> Map(deleteDay -> count)

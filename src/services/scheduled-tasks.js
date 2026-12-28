@@ -175,12 +175,32 @@ const errorName = (e) =>
     : 'Error';
 
 /** A forecast with numbers only, in its known shape (or null). */
+// The forecast's known fields: nothing else is stored or shown
+const COMING_UP = ['warnings', 'reminders', 'deletions'];
+const BACKLOG = [
+  'accounts',
+  'warningsDue',
+  'daysToWarnAll',
+  'lastDeletionDay',
+  'busiestDayEmails',
+];
+const numbersOf = (source, names) => {
+  const out = {};
+  for (const name of names) {
+    const value = source && source[name];
+    if (typeof value === 'number' && isFinite(value)) out[name] = value;
+  }
+  return out;
+};
 function forecastOf(forecast) {
   if (!forecast || typeof forecast !== 'object') return null;
   const comingUp = {};
   for (const days of [7, 30, 90])
-    comingUp[days] = countsOf(forecast.comingUp && forecast.comingUp[days]);
-  const backlog = countsOf(forecast.backlog);
+    comingUp[days] = numbersOf(
+      forecast.comingUp && forecast.comingUp[days],
+      COMING_UP
+    );
+  const backlog = numbersOf(forecast.backlog, BACKLOG);
   if (forecast.backlog && typeof forecast.backlog.finished === 'boolean')
     backlog.finished = forecast.backlog.finished;
   return { comingUp, backlog };
@@ -289,6 +309,9 @@ function createRunner({
       return notifications.resolve({ type: 'task.failed', key: task.name });
     if (run.status === 'interrupted' && run.reason === STOPPED) return;
     return notifications.notify({
+      // At the provider's sending limit an email would meet the same
+      // limit: the Admin notice only
+      deliver: run.reason !== 'mail limit',
       type: 'task.failed',
       key: task.name,
       facts: {
@@ -307,7 +330,7 @@ function createRunner({
    * the retry rule and the settings as they are in doc, the next run and
    * the failures. Resolves the change made, or null when nothing matched.
    */
-  async function closeAsync(task, doc, run) {
+  async function closeAsync(task, doc, run, { expired = false } = {}) {
     const { ScheduledTask } = models();
     const change = afterRun(
       {
@@ -333,10 +356,14 @@ function createRunner({
       set.nextRunAt = doc.enabled ? change.nextRunAt : null;
       set.failures = change.failures;
     }
-    const result = await ScheduledTask.updateOne(
-      { _id: task.name, 'lease.runId': run._id, version: doc.version || 0 },
-      { $set: set }
-    );
+    const filter = {
+      _id: task.name,
+      'lease.runId': run._id,
+      version: doc.version || 0,
+    };
+    // A recovery: only while that lease is still expired (not renewed)
+    if (expired) filter['lease.expiresAt'] = { $lt: run.finishedAt };
+    const result = await ScheduledTask.updateOne(filter, { $set: set });
     return result.matchedCount === 1 ? { change } : null;
   }
 
@@ -346,12 +373,13 @@ function createRunner({
    * record and the alert. Resolves false when the lease was lost: the
    * process that took it over records the run.
    */
-  async function endAsync(task, run) {
+  async function endAsync(task, run, { expired = false } = {}) {
     const { ScheduledTask } = models();
     for (let attempt = 0; attempt < 5; attempt++) {
       const doc = await ScheduledTask.findById(task.name).lean();
       if (!doc || !doc.lease || doc.lease.runId !== run._id) return false;
-      const closed = await closeAsync(task, doc, run);
+      if (expired && !(doc.lease.expiresAt < run.finishedAt)) return false;
+      const closed = await closeAsync(task, doc, run, { expired });
       if (!closed) continue;
       await insertRunAsync(run);
       await alertAsync(
@@ -373,18 +401,22 @@ function createRunner({
     const doc = await ScheduledTask.findById(task.name).lean();
     const lease = doc && doc.lease;
     if (!lease || !(lease.expiresAt < clock())) return;
-    const ended = await endAsync(task, {
-      _id: lease.runId,
-      task: task.name,
-      mode: lease.mode,
-      trigger: lease.trigger,
-      by: lease.by,
-      status: 'interrupted',
-      reason: 'lease expired',
-      startedAt: lease.startedAt,
-      finishedAt: clock(),
-      counts: countsOf(lease.counts),
-    });
+    const ended = await endAsync(
+      task,
+      {
+        _id: lease.runId,
+        task: task.name,
+        mode: lease.mode,
+        trigger: lease.trigger,
+        by: lease.by,
+        status: 'interrupted',
+        reason: 'lease expired',
+        startedAt: lease.startedAt,
+        finishedAt: clock(),
+        counts: countsOf(lease.counts),
+      },
+      { expired: true }
+    );
     if (ended)
       log.log('warn', '[Tasks] Run cut off (lease expired)', {
         task: task.name,
@@ -543,6 +575,13 @@ function createRunner({
         });
         if (!held) controller.abort('lease lost');
         return false;
+      },
+      // The hand-off to the mail server: the next slot counts from it
+      async touchAsync(at) {
+        await ScheduledTask.updateOne(
+          { _id: task.name, 'lease.runId': runId },
+          { $max: { 'pace.lastAt': at } }
+        );
       },
     };
   }
