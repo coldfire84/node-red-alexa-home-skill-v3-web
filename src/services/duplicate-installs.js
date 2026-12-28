@@ -13,9 +13,11 @@
 // WINDOW_MS opens an incident; it closes after QUIET_MS without a change.
 // One runId replacing another (a restart) is not an incident, nor is A, B,
 // C, A. Retained messages (replays to a new subscription) are left out.
-// The map holds at most MAX_ENTRIES installs (new ones are not tracked
-// while it is full); a timer drops entries not seen for WINDOW_MS with no
-// open incident.
+// The map holds at most MAX_ENTRIES installs, and at most
+// MAX_PER_ACCOUNT for one account (any user may publish presence for any
+// client ID of their own), so one account cannot fill it; new ones are not
+// tracked while either is full. A timer drops entries not seen for
+// WINDOW_MS with no open incident.
 //
 // Email, only when EMAIL_DUPLICATE_INSTALLS=1: an account gets at most one
 // such email every REPEAT_MS (7 days), whatever the install or incident,
@@ -52,6 +54,8 @@ const RESERVATION_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const DAILY_MAX = 50;
 const MAX_ENTRIES = 50000;
+// As node-red-clients.js MAX_CLIENTS
+const MAX_PER_ACCOUNT = 20;
 const MAX_RUNS = 8;
 
 const enabledFromEnv = () => process.env.EMAIL_DUPLICATE_INSTALLS === '1';
@@ -81,11 +85,14 @@ function createDuplicateInstalls({
   emailEnabled = enabledFromEnv,
   now = () => new Date(),
   maxEntries = MAX_ENTRIES,
+  maxPerAccount = MAX_PER_ACCOUNT,
   dailyMax = DAILY_MAX,
 } = {}) {
   // "username installId" -> { username, installId, last, runs: [{ run,
   // at }], seenAt, open, lastChangeAt, notified, triedAt }
   const entries = new Map();
+  // username -> how many of its installs are in entries
+  const perAccount = new Map();
   // Accounts with a send under way
   const sending = new Set();
   const stats = {
@@ -96,6 +103,7 @@ function createDuplicateInstalls({
     emailsUncertain: 0,
     notEmailed: 0,
     full: 0,
+    accountFull: 0,
   };
   let holdUntil = 0;
   let timer = null;
@@ -112,7 +120,12 @@ function createDuplicateInstalls({
   function sweep(time = now().getTime()) {
     for (const [id, entry] of entries) {
       closeIfQuiet(entry, time);
-      if (!entry.open && time - entry.seenAt >= WINDOW_MS) entries.delete(id);
+      if (!entry.open && time - entry.seenAt >= WINDOW_MS) {
+        entries.delete(id);
+        const left = (perAccount.get(entry.username) || 1) - 1;
+        if (left > 0) perAccount.set(entry.username, left);
+        else perAccount.delete(entry.username);
+      }
     }
   }
 
@@ -125,6 +138,12 @@ function createDuplicateInstalls({
         stats.full += 1;
         return null;
       }
+      const tracked = perAccount.get(username) || 0;
+      if (tracked >= maxPerAccount) {
+        stats.accountFull += 1;
+        return null;
+      }
+      perAccount.set(username, tracked + 1);
       entry = {
         username,
         installId,
@@ -413,4 +432,5 @@ module.exports = Object.assign(createDuplicateInstalls(), {
   RETRY_MS,
   REPEAT_MS,
   DAILY_MAX,
+  MAX_PER_ACCOUNT,
 });
