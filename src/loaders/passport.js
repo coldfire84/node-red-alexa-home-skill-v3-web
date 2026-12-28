@@ -9,6 +9,7 @@ var logger = require('./logger');
 var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
 var withCallback = require('../services/with-callback');
+var { requireString } = require('../services/web-utils');
 
 // Configure Passport Local Strategy, checking that account is enabled, with user feedback on account disabled
 const authenticate = Account.authenticate();
@@ -70,6 +71,12 @@ passport.use(
 // Create OAuth Bearer Strategy, checking that account is enabled
 passport.use(
   new PassportOAuthBearer(function (token, done) {
+    // A token from a JSON body or a repeated query parameter can be an
+    // object or a list: only text is looked up
+    if (!requireString(token)) {
+      logger.log('warn', '[OAuth] OAuth Token failure, token is not text');
+      return done(null, false);
+    }
     withCallback(
       oauthModels.AccessToken.findOne({ token: token })
         .populate('user')
