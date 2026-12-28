@@ -494,28 +494,42 @@ function passesLimiter(limiter, req, res) {
     limiter(req, res, (err) => (err ? reject(err) : resolve(true)));
   });
 }
-// Changes the account's email address (services/email-change.js): the
-// limits, the current password (not asked of a superuser changing another
-// account), the email to the last verified address, then the change and
-// the link to the new address. set: other fields to save with it.
-async function changeAddress(req, res, account, newAddress, set) {
+// Before a change of email address is looked at further: the limit by
+// address, the current password (not asked of a superuser changing
+// another account), then the limit by account. The password comes before
+// the check that the address is free, so that check cannot be used
+// without it, and before the account's daily changes are counted, so a
+// wrong password does not use one up. True to go on; false when the
+// request has been answered.
+async function mayChangeAddress(req, res, account) {
   // Read when used, so a test can replace them
   const limiters = require('../loaders/limiter');
   // The limit of the other route that sends a verification email to a new
   // address (POST /new-user), by address
-  if (!(await passesLimiter(limiters.restrictiveLimiter, req, res))) return;
+  if (!(await passesLimiter(limiters.restrictiveLimiter, req, res))) return false;
   if (String(req.user._id) === String(account._id)) {
     const given = req.body.currentPassword;
-    if (typeof given !== 'string' || given.length == 0)
-      return res.status(400).type('text/plain').send(req.t('api.enterCurrentPassword'));
-    const current = await checkPassword(account.username, given);
-    if (current.tooSoon)
-      return res.status(429).type('text/plain').send(req.t('api.tooManyAttempts'));
-    if (!current.valid)
-      return res.status(400).type('text/plain').send(req.t('api.currentPasswordIncorrect'));
+    let refusal;
+    if (typeof given !== 'string' || given.length == 0) {
+      refusal = [400, 'api.enterCurrentPassword'];
+    } else {
+      const current = await checkPassword(account.username, given);
+      if (current.tooSoon) refusal = [429, 'api.tooManyAttempts'];
+      else if (!current.valid) refusal = [400, 'api.currentPasswordIncorrect'];
+    }
+    if (refusal) {
+      res.status(refusal[0]).type('text/plain').send(req.t(refusal[1]));
+      return false;
+    }
   }
   // By account
-  if (!(await passesLimiter(limiters.emailChangeAccountLimiter, req, res))) return;
+  return passesLimiter(limiters.emailChangeAccountLimiter, req, res);
+}
+// Changes the account's email address (services/email-change.js), once
+// mayChangeAddress has let the request through: the email to the last
+// verified address, then the change and the link to the new address.
+// set: other fields to save with it.
+async function changeAddress(req, res, account, newAddress, set) {
   const options = { mailer, locale: req.language.locale };
   const at = new Date();
   // First, so the owner of the last verified address always hears of it.
@@ -1319,6 +1333,12 @@ router.post(
         if (account.email !== user.email) {
           if (!isEmailAddress(user.email))
             return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
+          // Live releases before 0.58 would read a pending change as an
+          // unverified account and refuse its sign-in
+          if (preview.enabled())
+            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
+          // The limits and the current password first (mayChangeAddress)
+          if (!(await mayChangeAddress(req, res, account))) return;
           // Ignoring case, so another account's address can't be reused by
           // changing its case; changing the case of your own still works
           // An address another account is changing from stays theirs
@@ -1345,10 +1365,6 @@ router.post(
         // A new address is unverified until its owner opens the link sent
         // to it (services/email-change.js)
         if (!emailChange.sameAddress(account.email, user.email)) {
-          // Live releases before 0.58 would read a pending change as an
-          // unverified account and refuse its sign-in
-          if (preview.enabled())
-            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
           return changeAddress(req, res, account, user.email, {
             country: user.country.toUpperCase(),
             region: region,
