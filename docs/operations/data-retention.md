@@ -36,6 +36,7 @@ Only one account can hold an address as its previous address (a unique index, ig
 | `adminaudits` | Changes made on the Admin page for scheduled tasks, with the admin's username | 2 years, removed by MongoDB | Not in the account export. An admin's entries can be listed by username. | Kept for the audit period, also after the admin's account is deleted |
 | `taskruns` | One record per scheduled task run. It holds counts, fixed reason texts and, for a run an admin started, the admin's username. | The newest 100 per task, and 400 days at most | Not in the account export | Kept for that period |
 | `scheduledtasks` | One document per task with its settings and the run in progress. `updatedBy` and `request.by` hold an admin's username. | `updatedBy` until the next change. `request.by` until the run it asked for starts. | Not in the account export | Replaced by the next change |
+| `countresults` | The last result of the Statistics and Unused accounts counts, one document each. Counts only, no personal data. | Until the next count replaces it | Not exported | Not needed |
 | `notifications` | Alerts for admins about failed task runs. `dismissedBy` holds the admin who hid one. | While the alert exists. The next occurrence clears `dismissedBy`. | Not in the account export | Replaced by the next occurrence |
 | `dailycounts` | Counts per day, such as emails about duplicate installs. No personal data. | 40 days, removed by MongoDB | Not exported | Not needed |
 

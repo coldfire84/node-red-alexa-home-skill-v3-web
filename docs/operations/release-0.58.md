@@ -37,14 +37,22 @@ Details are in [Add-in versions and presence](add-in-versions.md).
 
 ## Checks after the release
 
-1. Open Admin, Statistics. Node-RED add-ins connected should show a count.
-2. Open Admin, Unused accounts. The Node-RED add-ins section should show a
-   count.
-3. Change the email address of a test account. The old address gets an
+1. Open Admin, Scheduled tasks. Count statistics (01:00 UTC) and Count unused
+   accounts (02:00 UTC) are listed and on. They only read data. Delete unused
+   accounts stays off.
+2. Open Admin, Statistics. Until the first count the page has no figures.
+   Select Count now, wait a minute and reload the page. Node-RED add-ins
+   connected should show a count, and the note at the bottom gives the time
+   of the count.
+3. Open Admin, Unused accounts and do the same. The Node-RED add-ins section
+   should show a count.
+4. Open the Count statistics task. The run history shows the runs from Count
+   now, started by your username, with the accounts and devices counted.
+5. Change the email address of a test account. The old address gets an
    email, and the new address gets a verification link.
-4. Open the Privacy Policy. It shows the effective date and the list of
+6. Open the Privacy Policy. It shows the effective date and the list of
    changes under it.
-5. Sign in with a test account created before the release day. Every page
+7. Sign in with a test account created before the release day. Every page
    shows the notice that the Privacy Policy changes on the effective date.
    Accounts created from the release day on never see it. Select Dismiss.
    The notice does not come back in that browser. The browser now has a
