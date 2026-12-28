@@ -608,64 +608,90 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
 router.post('/verify', defaultLimiter, async (req, res) => {
   try {
     if (req.body.token) {
-      // Use up the link: a link works once, and only one of two requests
-      // with it at the same moment gets it
+      // The link is used up only once the account is verified, so a
+      // failure on the way (the database, say) can be tried again with it.
+      // Of two requests with it at the same moment, only one verifies
+      // (the update below matches an unverified account only).
       var token = await verifyEmail
-        .findOneAndDelete({ token: req.body.token })
+        .findOne({ token: req.body.token })
         .populate('user')
         .exec();
-      // If no token return 400, bad request. Links past their lifetime may
-      // still be stored until MongoDB removes them.
-      if (!token || emailChange.isExpired(token))
+      if (!token)
         return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      const usedUp = () => verifyEmail.deleteOne({ _id: token._id });
+      // Links past their lifetime may still be stored until MongoDB
+      // removes them
+      if (emailChange.isExpired(token)) {
+        await usedUp();
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      }
       // Find related user, returning hash/ salt
       var account = token.user
         ? await Account.findByUsername(token.user.username, true)
         : null;
       // Check account is not already verified (no need to proceed if it is)
       if (!account) {
+        await usedUp();
         return res
           .status(400)
           .type('text/plain').send(req.t('api.tokenAccountNotFound'));
       } else if (account.isVerified) {
+        await usedUp();
         return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
       // Only for the address and revision the link was made for
       var verifiable = emailChange.redeemFilter(account, token);
       if (!verifiable) {
+        await usedUp();
         return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
       }
-      // Find pattern-based ACL
-      // Check for existing ACL
-      var aclUser = await Topics.findOne({
-        topics: userTopics(account.username),
-      });
-      // If does not exist, create user-specific ACL
-      if (!aclUser) {
-        var aclUser = new Topics({ topics: userTopics(account.username) });
-        // Save new user-specific MQTT topics
-        await aclUser.save();
-      }
-      // Create MQTT password based upon returned salt and hash
-      var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
-      // Update the user account with MQTT password and MQTT topics, set
-      // isVerified to true, while it still has the link's address
-      var promoted = await Account.updateOne(
-        verifiable,
-        {
-          $set: {
-            password: mqttPass,
-            mqttPass: mqttPass,
-            topics: aclUser._id,
-            isVerified: true,
-          },
-          // A changed address is verified (services/email-change.js)
-          $unset: { emailChange: 1 },
+      var promoted;
+      var aclUser;
+      if (emailChange.verifiedBeforeChange(account)) {
+        // A changed address of an account verified before: the address is
+        // promoted, and nothing else. Its MQTT password and topics stay as
+        // they are (services/email-change.js)
+        promoted = await emailChange.promoteAsync(verifiable);
+      } else {
+        // First verification (sign-up): the account's MQTT topics and
+        // password are set up here, and only here
+        // Check for existing ACL
+        aclUser = await Topics.findOne({
+          topics: userTopics(account.username),
+        });
+        // If does not exist, create user-specific ACL
+        if (!aclUser) {
+          aclUser = new Topics({ topics: userTopics(account.username) });
+          // Save new user-specific MQTT topics
+          await aclUser.save();
         }
-      );
-      // The address changed after the link was made
-      if (promoted.matchedCount !== 1)
+        // Create MQTT password based upon returned salt and hash
+        var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // Update the user account with MQTT password and MQTT topics, set
+        // isVerified to true, while it still has the link's address, no
+        // address change of a verified account, and the password the MQTT
+        // password was made from
+        var result = await Account.updateOne(
+          Object.assign({}, verifiable, {
+            'emailChange.previous': { $exists: false },
+            hash: account.hash,
+          }),
+          {
+            $set: {
+              password: mqttPass,
+              mqttPass: mqttPass,
+              topics: aclUser._id,
+              isVerified: true,
+            },
+          }
+        );
+        promoted = result.matchedCount === 1;
+      }
+      // The account changed after the link was made (or meanwhile): the
+      // link is kept while it can still match the account
+      if (!promoted)
         return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      await usedUp();
       // Log success
       logger.log(
         'verbose',
@@ -673,13 +699,14 @@ router.post('/verify', defaultLimiter, async (req, res) => {
           account.username +
           ' isVerified success'
       );
-      logger.log(
-        'verbose',
-        '[Verify] Update user account: ' +
-          account.username +
-          ' topics: ' +
-          JSON.stringify(aclUser)
-      );
+      if (aclUser)
+        logger.log(
+          'verbose',
+          '[Verify] Update user account: ' +
+            account.username +
+            ' topics: ' +
+            JSON.stringify(aclUser)
+        );
       // Send 200 response
       return res
         .status(202)

@@ -4,9 +4,12 @@
 // address is not verified until its owner opens the link sent to it, with
 // the same verification links as sign-up (models/verifyEmail.js, 12
 // hours). Each link holds the account, the address and the account's
-// emailRevision when it was made. A change raises emailRevision. A link is
-// used up when opened, and verifies the account only while the account
-// still has that address and revision (routes/default.js POST /verify).
+// emailRevision when it was made. A change raises emailRevision. A link
+// verifies the account only while the account still has that address and
+// revision, and is used up once it has (routes/default.js POST /verify).
+// Verifying a changed address promotes the address only (promoteAsync):
+// the account's MQTT password and topics, set up at its first
+// verification, are never touched by it.
 //
 // The account keeps signing in while the new address is unverified.
 // account.emailChange records that the account was verified before the
@@ -203,6 +206,21 @@ async function sendVerification(account, { mailer, locale }) {
   }
 }
 
+/**
+ * Verifies the changed address of an account verified before the change:
+ * its own update, matched by filter (redeemFilter) while the change is
+ * still pending. Only the address is promoted: the account's MQTT
+ * password, its topics and every other credential are left as they are.
+ * Resolves true when this call verified it.
+ */
+async function promoteAsync(filter) {
+  const result = await Account.updateOne(
+    Object.assign({}, filter, { 'emailChange.previous': { $exists: true } }),
+    { $set: { isVerified: true }, $unset: { emailChange: 1 } }
+  );
+  return result.matchedCount === 1;
+}
+
 /** True when the link is past its lifetime (it may not be removed yet). */
 function isExpired(token, now = Date.now()) {
   return (
@@ -247,4 +265,5 @@ module.exports = {
   sendVerification,
   isExpired,
   redeemFilter,
+  promoteAsync,
 };
