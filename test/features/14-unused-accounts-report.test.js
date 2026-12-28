@@ -109,13 +109,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(page.status, 200);
     assert.match(page.text, /<h1>Unused accounts<\/h1>/);
     assert.match(page.text, /Never set up/);
-    assert.match(page.text, /No use at all since tracking started/);
-    assert.match(page.text, /Incomplete: tracking started on 24 December 2026|6 months \(observation period\)/);
-    if (!nodeRedClients.summary().presenceAvailable) assert.match(page.text, /not counted in this build/);
+    assert.match(page.text, /No use since 24 Dec 2026/);
+    assert.match(page.text, /An incomplete period starts before 24 Dec 2026/);
+    if (!nodeRedClients.summary().presenceAvailable) assert.match(page.text, /cannot count add-ins online/);
     for (const u of made)
       for (const value of [u.username, u.email, String(u._id)]) assert.ok(!page.text.includes(value), value);
     assert.equal(await snapshot(), before);
     const again = await agent.get('/admin/unused-accounts');
-    assert.match(again.text, /from the 10 minute cache/);
+    assert.match(again.text, /data-cached="1"/);
   });
 };

@@ -71,11 +71,11 @@ function cleanFacts(shape, facts, { strict = false } = {}) {
   return { facts: kept, dropped };
 }
 
-/** A date as the Admin pages and emails write it: 24 November 2027. */
+/** A date as the Admin pages and emails write it: 24 Nov 2027. */
 const dayText = (d) =>
   new Date(d).toLocaleDateString('en-GB', {
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
   });
@@ -342,7 +342,7 @@ function createNotifications({
         count: doc.count,
         summary: definition
           ? definition.summary(doc.facts, streakOf(doc))
-          : 'Something needs attention: ' + doc.type,
+          : 'Alert of an unknown type (' + doc.type + ').',
         link: definition ? definition.link : '/admin',
         linkText: definition ? definition.linkText : 'View',
       };

@@ -1,7 +1,7 @@
 <%- include('../fragments/header'); -%>
 <%
   // Scheduled tasks (services/scheduled-tasks.js): counts and fixed texts
-  // only; the only names here are the admins' own (who changed what).
+  // only. The only names here are the admins' own (who changed what).
   // Built from the Statistics page's parts: the page head, one section a
   // task, status lines, tiles, admin tables and folding parts (site.css,
   // Admin). Setting names stay in docs/operations, not on the page.
@@ -9,25 +9,30 @@
   const hh = (h) => String(h).padStart(2, '0') + ':00';
   const shortWhen = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' + view.timeText(d).replace(/ UTC$/, '') : '';
   const words = (name) => name.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
-  const STATUS = { ok: 'Done', failed: 'Failed', interrupted: 'Interrupted', refused: 'Refused' };
+  const STATUS = { ok: 'Completed', failed: 'Failed', interrupted: 'Interrupted', refused: 'Refused' };
+  // The status after "The last run", for the warning line
+  const STATUS_PHRASE = { failed: 'failed', interrupted: 'was interrupted', refused: 'was refused' };
   const STATUS_CHIP = { ok: 'chip-ok', failed: 'chip-review', interrupted: 'chip-review', refused: 'chip-line' };
-  const TRIGGER = { schedule: 'Run time', retry: 'Retry', admin: 'Admin', cli: 'Script' };
-  const ACTIONS = { enable: 'Switched on', disable: 'Switched off', schedule: 'Run time changed', run: 'Run now', 'dry-run': 'Dry run' };
+  const TRIGGER = { schedule: 'Schedule', retry: 'Retry', admin: 'Admin', cli: 'Script' };
+  const ACTIONS = { enable: 'Switched on', disable: 'Switched off', schedule: 'Run time changed', run: 'Run started', 'dry-run': 'Test run started' };
+  const DASH = '—';
   // A setting that does not parse, in words (the names are in docs/operations)
-  const SETTING_WORDS = { INACTIVE_SEND_WINDOW: 'the sending window', INACTIVE_SEND_PER_HOUR: 'the emails an hour', INACTIVE_MAX_DELETIONS: 'the deletions a run' };
-  const settingText = (m) => String(m).replace(/\b[A-Z][A-Z0-9_]{3,}\b/g, (n) => SETTING_WORDS[n] || 'a setting');
+  const SETTING_WORDS = { INACTIVE_SEND_WINDOW: 'the sending window', INACTIVE_SEND_PER_HOUR: 'emails per hour', INACTIVE_MAX_DELETIONS: 'deletions per run' };
+  const settingText = (m) => String(m).replace(/\b[A-Z][A-Z0-9_]{3,}\b/g, (n) => SETTING_WORDS[n] || 'a setting').replace(/^./, (c) => c.toUpperCase());
   const duration = (r) => {
     if (!r.startedAt || !r.finishedAt) return '';
     const s = Math.round((new Date(r.finishedAt) - new Date(r.startedAt)) / 1000);
     return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (Math.round(s / 360) / 10) + ' h';
   };
-  const countList = (counts) => Object.entries(counts || {}).filter(([, v]) => v).map(([k, v]) => words(k) + ': ' + fmt(v));
+  // Count names in words; a name not listed is split at its capitals
+  const COUNT_WORDS = { checked: 'Accounts checked', deletions: 'Accounts deleted', claimedElsewhere: 'Handled by another run', noAddress: 'No email address', becameActive: 'Used again before deletion', pendingConfirmations: 'Deletion emails waiting', confirmations: 'Deletion emails sent', refusedConfirmations: 'Deletion emails refused', failedConfirmations: 'Deletion emails failed', cleared: 'Warnings cleared', warnings: 'Warning emails sent', reminders: 'Reminder emails sent', failedWarnings: 'Warning emails failed', failedReminders: 'Reminder emails failed', refusedWarnings: 'Warning emails refused', refusedReminders: 'Reminder emails refused', undeliverableWarnings: 'Warning emails undeliverable', undeliverableReminders: 'Reminder emails undeliverable', deferredWarnings: 'Warning emails for a later run', deferredReminders: 'Reminder emails for a later run', deferredDeletions: 'Deletions for a later run', resumedDeletions: 'Deletions resumed', failedDeletions: 'Deletions failed' };
+  const countList = (counts) => Object.entries(counts || {}).filter(([, v]) => v).map(([k, v]) => (COUNT_WORDS[k] || words(k)) + ': ' + fmt(v));
 -%>
 <main id="main">
-<div class="container main-content admin-page stats" id="admin-tasks" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>">
+<div class="container main-content admin-page stats" id="admin-tasks" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>" data-count-words="<%= JSON.stringify(COUNT_WORDS) %>">
   <header class="stats-head">
     <h1>Scheduled tasks</h1>
-    <p class="stats-meta">Jobs the app runs by itself, once a day at a set time. All times are UTC. Counts only: no account is listed here.</p>
+    <p class="stats-meta">Each task runs once a day at a set time. Times are UTC.</p>
     <% if (status.tasks.length > 1) { %>
     <nav class="stats-nav" aria-label="Tasks">
       <% status.tasks.forEach(function (task) { %><a class="chip chip-line" href="#task-<%= task.name %>"><%= task.title %></a><% }) %>
@@ -35,7 +40,7 @@
     <% } %>
   </header>
   <% if (status.preview) { %>
-  <p class="alert alert-info mt-4" role="status">Tasks run on the live site, not in the preview. This page is read-only.</p>
+  <p class="alert alert-info mt-4" role="status">Tasks run only on the live site. This page is read-only in the preview.</p>
   <% } %>
   <div id="tasks-message" class="alert d-none mt-4" role="alert"></div>
   <p id="tasks-live" class="visually-hidden" role="status" aria-live="polite"></p>
@@ -45,11 +50,11 @@
        const mailMissing = task.needsMail && !status.mailReady;
        const busy = Boolean(task.lease) || Boolean(task.request);
        const realBlocked = Boolean(task.applyBlocked || mailMissing || task.limitError);
-       const state = task.applyBlocked ? { text: 'Dry runs only', chip: 'chip-review' }
+       const state = task.applyBlocked ? { text: 'Test runs only', chip: 'chip-review' }
          : task.enabled ? { text: 'On', chip: 'chip-ok' } : { text: 'Off', chip: 'chip-line' };
-       const stateSub = task.applyBlocked ? 'Real runs are blocked for now'
-         : mailMissing ? 'Needs mail set up before it can run'
-         : task.enabled ? 'Runs every day' : 'Switched off';
+       const stateSub = task.applyBlocked ? 'Runs are blocked'
+         : mailMissing ? 'Needs mail settings'
+         : task.enabled ? 'Runs every day' : 'No runs scheduled';
        const lastDry = task.runs.find((r) => r.mode === 'dry' && r.finishedAt);
        const forecastRun = task.runs.find((r) => r.forecast && r.forecast.backlog);
        const lastFailed = task.lastRun && task.lastRun.status !== 'ok';
@@ -66,29 +71,28 @@
     <div class="task-lines">
       <% if (task.lease) { %>
       <p class="stats-verdict" data-progress="<%= task.name %>">
-        <%- icon('clock') %><span>Running since <%= view.timeText(task.lease.startedAt) %> (<%= task.lease.mode === 'dry' ? 'dry run' : TRIGGER[task.lease.trigger] || task.lease.trigger %>,
-        <%= task.lease.here ? 'in this process' : 'in another process' %>).
-        <span class="task-progress" data-progress-counts><%= countList(task.lease.counts).join(', ') || 'Starting.' %></span></span>
+        <%- icon('clock') %><span><%= task.lease.mode === 'dry' ? 'Test run' : 'Run' %> in progress since <%= view.timeText(task.lease.startedAt) %>, in <%= task.lease.here ? 'this' : 'another' %> app process.
+        <span class="task-progress" data-progress-counts><%= countList(task.lease.counts).join(', ') %></span></span>
       </p>
       <% } else if (task.request) { %>
-      <p class="stats-verdict"><%- icon('clock') %><span><%= task.request.mode === 'dry' ? 'A dry run' : 'A run' %> is waiting to start.</span></p>
+      <p class="stats-verdict"><%- icon('clock') %><span><%= task.request.mode === 'dry' ? 'A test run' : 'A run' %> is waiting to start.</span></p>
       <% } %>
       <% if (task.limitError) { %>
-      <p class="stats-verdict stats-verdict-critical"><%- icon('warning-circle') %><span>A sending setting is not valid, so runs are refused: <%= settingText(task.limitError) %>.</span></p>
+      <p class="stats-verdict stats-verdict-critical"><%- icon('warning-circle') %><span>Runs are refused because a sending setting is not valid. <%= settingText(task.limitError) %>.</span></p>
       <% } %>
       <% if (task.applyBlocked) { %>
       <p class="stats-verdict"><%- icon('info') %><span><%= task.applyBlocked %></span></p>
       <% } %>
       <% if (mailMissing) { %>
-      <p class="stats-verdict stats-verdict-warning"><%- icon('warning') %><span>This task sends email, so it cannot be switched on or run until mail is set up. Dry runs work.</span></p>
+      <p class="stats-verdict stats-verdict-warning"><%- icon('warning') %><span>This task sends email. Set up mail before you switch it on or run it. You can start test runs.</span></p>
       <% } %>
       <% task.warnings.forEach(function (w) { %>
       <p class="stats-verdict stats-verdict-warning"><%- icon('warning') %><span><%= w %></span></p>
       <% }) %>
       <% if (lastFailed) { %>
-      <p class="stats-verdict stats-verdict-warning"><%- icon('warning') %><span>The last real run <%= (STATUS[task.lastRun.status] || task.lastRun.status).toLowerCase() %> at <%= view.when(task.lastRun.finishedAt) %>.<%= task.enabled ? ' A failed run is tried again after an hour, at most twice.' : '' %></span></p>
+      <p class="stats-verdict stats-verdict-warning"><%- icon('warning') %><span>The last run <%= STATUS_PHRASE[task.lastRun.status] || task.lastRun.status %> at <%= view.when(task.lastRun.finishedAt) %>.<%= task.enabled ? ' A failed run is retried after 1 hour, up to 2 times.' : '' %></span></p>
       <% } else if (task.enabled && !task.applyBlocked && !task.limitError && !task.warnings.length) { %>
-      <p class="stats-verdict stats-verdict-ok"><%- icon('check-circle') %><span>On. Next run <%= view.when(task.nextRunAt) %>.</span></p>
+      <p class="stats-verdict stats-verdict-ok"><%- icon('check-circle') %><span>The next run is at <%= view.when(task.nextRunAt) %>.</span></p>
       <% } %>
     </div>
 
@@ -100,27 +104,27 @@
       </li>
       <li class="tile">
         <p class="tile-label">Next run</p>
-        <p class="tile-value"><%= task.enabled && task.nextRunAt ? shortWhen(task.nextRunAt) : 'None' %></p>
-        <p class="tile-sub">Daily at <%= hh(task.hourUtc) %> UTC<%= task.enabled ? '' : ' once switched on' %></p>
+        <p class="tile-value"><%= task.enabled && task.nextRunAt ? shortWhen(task.nextRunAt) : DASH %></p>
+        <p class="tile-sub">Daily at <%= hh(task.hourUtc) %> UTC<%= task.enabled ? '' : ' when switched on' %></p>
       </li>
       <li class="tile<%= lastFailed ? ' tile-warning' : '' %>">
-        <p class="tile-label">Last real run</p>
-        <p class="tile-value"><%= task.lastRun ? STATUS[task.lastRun.status] || task.lastRun.status : 'None yet' %></p>
-        <p class="tile-sub"><%= task.lastRun ? view.when(task.lastRun.finishedAt) : 'No real run so far' %></p>
+        <p class="tile-label">Last run</p>
+        <p class="tile-value"><%= task.lastRun ? STATUS[task.lastRun.status] || task.lastRun.status : DASH %></p>
+        <% if (task.lastRun) { %><p class="tile-sub"><%= view.when(task.lastRun.finishedAt) %></p><% } %>
         <% if (task.failures && task.failures.count) { %>
-        <p class="tile-status"><%- icon('warning') %><span><%= fmt(task.failures.count) %> failed in a row</span></p>
+        <p class="tile-status"><%- icon('warning') %><span><%= fmt(task.failures.count) %> <%= task.failures.count === 1 ? 'failure' : 'failures' %> in a row</span></p>
         <% } %>
       </li>
       <li class="tile">
-        <p class="tile-label">Last dry run</p>
-        <p class="tile-value"><%= lastDry ? STATUS[lastDry.status] || lastDry.status : 'None yet' %></p>
-        <p class="tile-sub"><%= lastDry ? view.when(lastDry.finishedAt) : 'A dry run sends nothing' %></p>
+        <p class="tile-label">Last test run</p>
+        <p class="tile-value"><%= lastDry ? STATUS[lastDry.status] || lastDry.status : DASH %></p>
+        <% if (lastDry) { %><p class="tile-sub"><%= view.when(lastDry.finishedAt) %></p><% } %>
       </li>
       <% if (task.needsMail) { %>
       <li class="tile">
         <p class="tile-label">Emails sent today</p>
         <p class="tile-value"><%= fmt(task.sent && task.sent.day && view.dayText(task.sent.day) === view.dayText(new Date()) ? task.sent.count : 0) %></p>
-        <p class="tile-sub"><%= task.sent && task.sent.lastAt ? 'Last at ' + view.timeText(task.sent.lastAt) + ' UTC' : 'None sent today' %><%= task.limits && task.limits.maxEmails ? '; at most ' + fmt(task.limits.maxEmails) + ' a day' : '' %></p>
+        <p class="tile-sub"><%= [task.sent && task.sent.lastAt ? 'Last sent at ' + view.timeText(task.sent.lastAt) : '', task.limits && task.limits.maxEmails ? 'Daily limit ' + fmt(task.limits.maxEmails) : ''].filter(Boolean).join('. ') %></p>
       </li>
       <% } %>
     </ul>
@@ -128,56 +132,56 @@
     <% if (!status.preview) { %>
     <div class="task-actions">
       <div class="task-action">
-        <h3>Dry run</h3>
-        <p class="stats-note">Counts what a run would do now and forecasts the next 90 days. Sends nothing and changes nothing.</p>
-        <button type="button" class="btn btn-primary" data-action="run" data-value="dry" <%= busy ? 'disabled' : '' %>>Dry run</button>
+        <h3>Test run</h3>
+        <p class="stats-note">Counts what a run would do now and forecasts the next 90 days. A test run only reads data.</p>
+        <button type="button" class="btn btn-primary" data-action="run" data-value="dry" <%= busy ? 'disabled' : '' %>>Start test run</button>
       </div>
       <div class="task-action task-hour">
         <h3><label for="<%= id %>-hour">Run time</label></h3>
-        <p class="stats-note">Every day at this hour, UTC.</p>
+        <p class="stats-note">The task runs daily at this hour (UTC).</p>
         <div class="task-hour-row">
           <select class="form-select" id="<%= id %>-hour" data-hour>
             <% for (let h = 0; h < 24; h++) { %><option value="<%= h %>"<%= h === task.hourUtc ? ' selected' : '' %>><%= hh(h) %></option><% } %>
           </select>
-          <button type="button" class="btn btn-outline-secondary" data-action="schedule">Save</button>
+          <button type="button" class="btn btn-outline-secondary" data-action="schedule">Save run time</button>
         </div>
       </div>
       <div class="task-action task-action-danger">
-        <h3><%- icon('warning') %><span>Real runs</span></h3>
-        <p class="stats-note"><%= task.confirm || 'It changes data.' %> <%= realBlocked ? 'Not available now: see above.' : 'You are asked to confirm.' %></p>
+        <h3><%- icon('warning') %><span>Run the task</span></h3>
+        <p class="stats-note"><%= task.confirm || 'A run changes data.' %><%= realBlocked ? ' These actions are unavailable for the reason above.' : '' %></p>
         <div class="task-buttons">
           <% if (task.enabled) { %>
           <button type="button" class="btn btn-outline-secondary" data-action="enabled" data-value="false"
-            data-confirm="Switch off <%= task.title %>? Runs stop until it is switched on again.">Switch off</button>
+            data-confirm="Switch off <%= task.title %>? It does not run again until you switch it on.">Switch off</button>
           <% } else { %>
           <button type="button" class="btn btn-danger" data-action="enabled" data-value="true" <%= mailMissing || task.applyBlocked ? 'disabled' : '' %>
-            data-confirm="Switch on <%= task.title %>? The first run is at <%= view.timeText(task.nextIfOn) %> on <%= view.dayText(task.nextIfOn) %>. <%= task.confirm %>">Switch on</button>
+            data-confirm="Switch on <%= task.title %>? The first run is on <%= view.dayText(task.nextIfOn) %> at <%= view.timeText(task.nextIfOn) %>. <%= task.confirm %>">Switch on</button>
           <% } %>
           <button type="button" class="btn btn-danger" data-action="run" data-value="apply" <%= !task.enabled || busy || mailMissing || task.applyBlocked ? 'disabled' : '' %>
             data-confirm="Run <%= task.title %> now? <%= task.confirm %>">Run now</button>
         </div>
-        <% if (!task.enabled && !realBlocked) { %><p class="stats-note">Run now needs the task switched on.</p><% } %>
+        <% if (!task.enabled && !realBlocked) { %><p class="stats-note">Switch the task on to use Run now.</p><% } %>
       </div>
     </div>
     <% } %>
 
     <details class="stats-part" open>
-      <summary><h3 id="<%= id %>-runs">Recent runs</h3><span class="stats-part-sum"><%= task.runs.length ? fmt(task.runs.length) + (task.runs.length === 1 ? ' run' : ' runs') + ', newest first' : 'None yet' %></span></summary>
+      <summary><h3 id="<%= id %>-runs">Run history</h3><span class="stats-part-sum"><%= fmt(task.runs.length) + (task.runs.length === 1 ? ' run' : ' runs') %></span></summary>
       <% if (!task.runs.length) { %>
-      <p class="stats-empty">No runs yet. A dry run is a safe first step.</p>
+      <p class="stats-empty">There are no runs.</p>
       <% } else { %>
       <div class="table-responsive">
         <table class="table admin-table" aria-labelledby="<%= id %>-runs">
-          <thead><tr><th scope="col">Finished</th><th scope="col">Type</th><th scope="col">Started by</th><th scope="col">Outcome</th><th scope="col" class="num">Took</th><th scope="col">Counts</th></tr></thead>
+          <thead><tr><th scope="col">Finished</th><th scope="col">Type</th><th scope="col">Started by</th><th scope="col">Outcome</th><th scope="col" class="num">Duration</th><th scope="col">Counts</th></tr></thead>
           <tbody>
             <% task.runs.forEach(function (r) { const counts = countList(r.counts); %>
             <tr>
               <td class="date" data-label="Finished"><%= r.finishedAt ? view.when(r.finishedAt) : 'Running' %></td>
-              <td data-label="Type"><%= r.mode === 'dry' ? 'Dry run' : 'Run' %></td>
+              <td data-label="Type"><%= r.mode === 'dry' ? 'Test run' : 'Run' %></td>
               <td data-label="Started by"><%= TRIGGER[r.trigger] || r.trigger %><%= r.by ? ' (' + r.by + ')' : '' %></td>
-              <td data-label="Outcome"><span class="task-cell"><span class="chip <%= STATUS_CHIP[r.status] || 'chip-line' %>"><%= STATUS[r.status] || r.status || 'Running' %></span><% if (r.reason) { %> <span class="task-reason"><%= r.reason %></span><% } %></span></td>
-              <td class="num" data-label="Took"><%= duration(r) %></td>
-              <td data-label="Counts"><span class="task-cell"><%= counts.length ? counts.join(', ') : 'Nothing to do' %></span></td>
+              <td data-label="Outcome"><span class="task-cell"><span class="chip <%= STATUS_CHIP[r.status] || 'chip-line' %>"><%= STATUS[r.status] || r.status || 'Running' %></span><% if (r.reason) { %> <span class="task-reason"><%= view.reasonText(r.reason) %></span><% } %></span></td>
+              <td class="num" data-label="Duration"><%= duration(r) || DASH %></td>
+              <td data-label="Counts"><span class="task-cell"><%= counts.length ? counts.join(', ') : DASH %></span></td>
             </tr>
             <% }) %>
           </tbody>
@@ -188,43 +192,43 @@
 
     <% if (forecastRun) { const f = forecastRun.forecast, b = f.backlog; %>
     <details class="stats-part">
-      <summary><h3 id="<%= id %>-forecast">Forecast</h3><span class="stats-part-sum">From the <%= forecastRun.mode === 'dry' ? 'dry run' : 'run' %> that finished <%= view.when(forecastRun.finishedAt) %></span></summary>
+      <summary><h3 id="<%= id %>-forecast">Forecast</h3><span class="stats-part-sum">From the <%= forecastRun.mode === 'dry' ? 'test run' : 'run' %> of <%= view.when(forecastRun.finishedAt) %></span></summary>
       <dl class="figures">
         <div><dt>Accounts due in 90 days</dt><dd><%= fmt(b.accounts) %></dd></div>
-        <div><dt>Days to send every due warning</dt><dd><%= b.warningsDue ? fmt(b.daysToWarnAll) : 'None due' %></dd></div>
+        <div><dt>Days to send all due warning emails</dt><dd><%= b.warningsDue ? fmt(b.daysToWarnAll) : DASH %></dd></div>
         <div><dt>Busiest day</dt><dd><%= fmt(b.busiestDayEmails) %> emails</dd></div>
-        <div><dt>Last deletion</dt><dd><%= b.lastDeletionDay === null || b.lastDeletionDay === undefined ? 'None' : 'Day ' + fmt(b.lastDeletionDay + 1) %></dd></div>
+        <div><dt>Last deletion</dt><dd><%= b.lastDeletionDay === null || b.lastDeletionDay === undefined ? DASH : 'Day ' + fmt(b.lastDeletionDay + 1) %></dd></div>
       </dl>
       <% if (f.comingUp) { %>
       <div class="table-responsive">
         <table class="table admin-table" aria-labelledby="<%= id %>-forecast">
-          <thead><tr><th scope="col">Due within</th><th scope="col" class="num">Warnings</th><th scope="col" class="num">Reminders</th><th scope="col" class="num">Deletions</th></tr></thead>
+          <thead><tr><th scope="col">Due within</th><th scope="col" class="num">Warning emails</th><th scope="col" class="num">Reminder emails</th><th scope="col" class="num">Deletions</th></tr></thead>
           <tbody>
             <% [7, 30, 90].forEach(function (d) { const c = f.comingUp[d]; if (!c) return; %>
-            <tr><th scope="row" data-label="Due within"><%= d %> days</th><td class="num" data-label="Warnings"><%= fmt(c.warnings) %></td><td class="num" data-label="Reminders"><%= fmt(c.reminders) %></td><td class="num" data-label="Deletions"><%= fmt(c.deletions) %></td></tr>
+            <tr><th scope="row" data-label="Due within"><%= d %> days</th><td class="num" data-label="Warning emails"><%= fmt(c.warnings) %></td><td class="num" data-label="Reminder emails"><%= fmt(c.reminders) %></td><td class="num" data-label="Deletions"><%= fmt(c.deletions) %></td></tr>
             <% }) %>
           </tbody>
         </table>
       </div>
       <% } %>
-      <p class="stats-note">Assumes nobody uses their account again and no send fails, so real runs delete fewer and may take longer.<%= b.finished ? '' : ' At this pace the backlog does not clear within three years.' %></p>
+      <p class="stats-note">The figures assume that no account is used again and that every email is sent. Runs usually delete fewer accounts and can take longer.<%= b.finished ? '' : ' At this pace the backlog takes more than 3 years to clear.' %></p>
     </details>
     <% } %>
 
     <details class="stats-part">
-      <summary><h3 id="<%= id %>-changes">Changes</h3><span class="stats-part-sum"><%= task.changes.length ? 'Last: ' + (ACTIONS[task.changes[0].action] || task.changes[0].action) + ' by ' + task.changes[0].by + ', ' + view.when(task.changes[0].at) : 'None yet' %></span></summary>
+      <summary><h3 id="<%= id %>-changes">Changes</h3><span class="stats-part-sum"><%= fmt(task.changes.length) + (task.changes.length === 1 ? ' change' : ' changes') %></span></summary>
       <% if (!task.changes.length) { %>
-      <p class="stats-empty">No changes yet.</p>
+      <p class="stats-empty">There are no changes.</p>
       <% } else { %>
       <div class="table-responsive">
         <table class="table admin-table" aria-labelledby="<%= id %>-changes">
-          <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+          <thead><tr><th scope="col">Date</th><th scope="col">Admin</th><th scope="col">Change</th></tr></thead>
           <tbody>
             <% task.changes.forEach(function (c) { %>
             <tr>
-              <td class="date" data-label="When"><%= view.when(c.at) %></td>
-              <td class="who" data-label="Who"><%= c.by %></td>
-              <td data-label="What"><%= ACTIONS[c.action] || c.action %><%= c.action === 'schedule' ? ': ' + hh(c.from) + ' to ' + hh(c.to) + ' UTC' : '' %></td>
+              <td class="date" data-label="Date"><%= view.when(c.at) %></td>
+              <td class="who" data-label="Admin"><%= c.by %></td>
+              <td data-label="Change"><%= ACTIONS[c.action] || c.action %><%= c.action === 'schedule' ? ' from ' + hh(c.from) + ' to ' + hh(c.to) + ' UTC' : '' %></td>
             </tr>
             <% }) %>
           </tbody>
@@ -234,11 +238,13 @@
     </details>
 
     <details class="stats-how">
-      <summary>How this task works</summary>
+      <summary>How the task works</summary>
       <ul>
         <% task.facts.forEach(function (f) { %><li><%= f %></li><% }) %>
-        <li>Each task is off until switched on here, and only one process runs a task at a time.</li>
-        <li>A failed run is tried again after an hour, at most twice. The admins are emailed about it, at most once a day per task.</li>
+        <li>A new task is off until an admin switches it on.</li>
+        <li>Only one app process runs a task at a time.</li>
+        <li>A failed run is retried after 1 hour, up to 2 times.</li>
+        <li>Admins get an email when a run fails, at most one a day for each task.</li>
       </ul>
     </details>
   </section>

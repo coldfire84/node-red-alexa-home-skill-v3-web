@@ -54,7 +54,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   const plain = await fixtures.createUser();
   const adminAddresses = async () =>
     (await Account.find({ superuser: true, email: { $type: 'string', $ne: '' } }).lean()).map((a) => a.email).sort();
-  const alertMail = (from) => mail.slice(from).filter((m) => /^Scheduled task failed/.test(m.subject));
+  const alertMail = (from) => mail.slice(from).filter((m) => / (failed|was refused|was interrupted)$/.test(m.subject));
 
   try {
     await t.test('one failed run: one email to each superuser with an address, none to others, and a notice on every Admin page', async () => {
@@ -65,7 +65,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const sent = alertMail(before);
       assert.deepEqual(sent.map((m) => m.to).sort(), await adminAddresses());
       assert.ok(sent.every((m) => m.to !== plain.email));
-      assert.match(sent[0].text, /Delete unused accounts failed at 03:00 UTC on 24 November 2027: no mail settings\./);
+      assert.match(sent[0].text, /Delete unused accounts failed at 03:00 UTC on 24 Nov 2027\.\n\nReason: Mail is not set up\./);
       assert.match(sent[0].text, /https:\/\/red\.example\.test\/admin\/tasks/);
       const active = await s.activeAsync();
       assert.ok(active.some((n) => n.id === 'task.failed:' + key));
@@ -76,7 +76,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         const page = await agent.get(url);
         assert.equal(page.status, 200, url);
         assert.match(page.text, /id="admin-notices"/, url);
-        assert.match(page.text, /Delete unused accounts failed at 03:00 UTC: no mail settings\./, url);
+        assert.match(page.text, /Delete unused accounts failed at 03:00 UTC\. Mail is not set up\./, url);
       }
       const userAgent = await fixtures.login(app, plain);
       assert.doesNotMatch((await userAgent.get('/devices')).text, /admin-notices/);
@@ -96,7 +96,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(alertMail(before).length, admins, 'one email each');
       const notice = (await s.activeAsync()).find((n) => n.id === 'task.failed:' + key);
       assert.equal(notice.count, 2);
-      assert.match(notice.summary, /2 failures since 24 November 2027/);
+      assert.match(notice.summary, /2 failures since 24 Nov 2027/);
       now = new Date(now.getTime() + 24 * HOUR);
       await withMail(() => s.notify({ type: 'task.failed', key, facts: facts(key, { failures: 3 }) }));
       assert.equal(alertMail(before).length, 2 * admins);
@@ -313,7 +313,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const sent = alertMail(before);
       assert.equal(sent.length, 0);
       const notice = (await s.activeAsync()).find((n) => n.id === 'task.failed:' + name);
-      assert.match(notice.summary, /mail limit/);
+      assert.match(notice.summary, /mail provider limit was reached/);
       const all = JSON.stringify(sent) + JSON.stringify(notice) + lines.join('\n') + JSON.stringify(run);
       for (const u of users)
         for (const value of [u.username, u.email, String(u._id)]) assert.ok(!all.includes(value), 'no account data');

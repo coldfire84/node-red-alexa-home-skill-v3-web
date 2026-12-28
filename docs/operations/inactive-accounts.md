@@ -134,9 +134,9 @@ removed then.
   and `MAIL_USER`, and sets the first run for the next run time; it
   never starts a run at once);
 - change the daily run time (UTC, on the hour; default 03:00);
-- **Run now** (only when on) and **Dry run** (any time; it changes nothing,
-  sends nothing, and records a forecast of what is coming up and how long
-  the backlog takes at the pace);
+- **Run now** (only when on) and **Start test run** (any time; it changes
+  nothing, sends nothing, and records a forecast of what is coming up and how
+  long the backlog takes at the pace);
 - see the last 20 runs (counts only) and the last 20 changes, each with who
   made it.
 
@@ -163,7 +163,7 @@ How it runs:
   from **Run now** or from the script, so a restart or a second run keeps
   the gap and the day's budget. The gap and the closing time are checked
   just before each email goes to the mail server.
-- **Run now** and **Dry run** wait one at a time; a second click while one
+- **Run now** and **Start test run** wait one at a time; a second click while one
   waits does nothing.
 - Each run leaves a record in `taskruns` (counts only; the last 100 per
   task, and none older than 400 days). Changes go to `adminaudits` (kept
@@ -178,8 +178,8 @@ How it runs:
   Admin page shows the state read-only.
 
 **Admin, Unused accounts** is a read-only report of how many accounts are
-never set up, unused since tracking started, or silent for 3, 6, 9 and 12
-months, plus the add-in versions seen. Counts only; worked out again at
+never set up, unused since tracking started, or set up with no use for 3, 6,
+9 and 12 months, plus the add-in versions seen. Counts only; worked out again at
 most every 10 minutes.
 
 ### Running it by hand

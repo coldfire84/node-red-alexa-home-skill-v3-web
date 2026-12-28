@@ -54,15 +54,15 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     async function refusedUntilLive() {
       assert.ok(blockedBy(), 'the code says the texts are not live yet');
       const page = await withMail(() => agent.get('/admin/tasks'));
-      assert.match(page.text, /Real runs are off until the privacy notice and the emails state the one-year period/);
+      assert.match(page.text, /Runs are blocked until the privacy notice and the emails say that unused accounts are deleted after 1 year/);
       assert.match(page.text, /data-action="enabled" data-value="true" disabled/);
       let r = await withMail(() => post(agent, base + '/enabled', { enabled: true, version: 0 }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /one-year period/);
+      assert.match(r.body.error, /deleted after 1 year/);
       assert.ok(!(await doc()) || (await doc()).enabled === false);
       r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /one-year period/);
+      assert.match(r.body.error, /deleted after 1 year/);
       // Even a task switched on by hand is refused at run time, and recorded
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, nextRunAt: new Date(Date.now() - 1000) } }, { upsert: true });
       await withMail(() => tasks.tick());
@@ -143,7 +143,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const n = await audits();
       const r = await post(agent, base + '/schedule', { hourUtc: 5, version: 0 });
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /changed by someone else/);
+      assert.match(r.body.error, /Another admin changed this task/);
       assert.deepEqual(await doc(), before);
       assert.equal(await audits(), n);
     });
@@ -166,7 +166,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(entry.from, 3);
       assert.equal(entry.to, 10);
       const page = await agent.get('/admin/tasks');
-      assert.match(page.text, /outside the sending window \(03:00 to 07:00 UTC\): a run at this hour sends nothing/);
+      assert.match(page.text, /outside the sending window of 03:00 to 07:00 UTC\. A run at this hour sends no email\./);
       assert.match(page.text, /Daily at 10:00 UTC/);
       await post(agent, base + '/schedule', { hourUtc: 3, version: d.version });
       assert.doesNotMatch((await agent.get('/admin/tasks')).text, /outside the sending window/);
@@ -176,11 +176,11 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { lease: { owner: 'app:other', runId: '00112233aabbccdd', mode: 'apply', trigger: 'schedule', startedAt: new Date(), heartbeatAt: new Date(), expiresAt: new Date(Date.now() + 600000) } } });
       let r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /a run is going/);
+      assert.match(r.body.error, /A run is in progress/);
       const status = (await agent.get('/admin/tasks/status')).body.status;
       const task = status.tasks.find((x) => x.name === NAME);
       assert.equal(task.lease.here, false);
-      assert.match((await agent.get('/admin/tasks')).text, /Running since[\s\S]*?in another process/);
+      assert.match((await agent.get('/admin/tasks')).text, /Run in progress since[\s\S]*?in another app process/);
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { lease: null } });
       const { version } = await doc();
       r = await post(agent, base + '/enabled', { enabled: false, version });
@@ -188,7 +188,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal((await doc()).nextRunAt, null);
       r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
       assert.equal(r.status, 409);
-      assert.match(r.body.error, /switch the task on first/);
+      assert.match(r.body.error, /Switch the task on first/);
       assert.equal((await doc()).request, null);
     });
 
@@ -222,7 +222,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal((await doc()).enabled, false, 'still off');
       assert.equal((await doc()).lastRun, null, 'a dry run is not the last run');
       const page = await agent.get('/admin/tasks');
-      assert.match(page.text, /Dry run/);
+      assert.match(page.text, /Last test run/);
       assert.match(page.text, /Forecast/);
     });
 
