@@ -938,6 +938,11 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
             return res
               .status(400)
               .type('text/plain').send(req.t('api.passwordComplexity'));
+          // The link went to the last verified address: a pending change of
+          // address is cancelled, before the link is used up, so a failure
+          // here can be tried again with it
+          if (lostPassword.user)
+            await emailChange.cancelForResetAsync(lostPassword.user._id);
           // Remove one-time use token
           await lostPassword.deleteOne();
           // Reset user password

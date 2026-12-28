@@ -15,8 +15,9 @@
 // account.emailChange records that the account was verified before the
 // change: previous is the last verified address and at is when the latest
 // change was made. Both are removed once the new address is verified.
-// Password reset uses that address meanwhile. It is told about each
-// change, before the change is saved, with the new address masked.
+// Password reset uses that address meanwhile, and a reset cancels the
+// change (cancelForResetAsync). It is told about each change, before the
+// change is saved, with the new address masked.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const VerifyEmail = require('../models/verifyEmail');
@@ -221,6 +222,35 @@ async function promoteAsync(filter) {
   return result.matchedCount === 1;
 }
 
+/**
+ * A password reset while a change is pending (the reset link went to the
+ * last verified address): the change is cancelled in one update, matched
+ * only while it is still pending. The account gets the last verified
+ * address back, verified, without emailChange and with emailRevision
+ * raised, so no link made for the change can verify anything; its
+ * verification links are removed too. Resolves true when a change was
+ * cancelled.
+ */
+async function cancelForResetAsync(accountId) {
+  const result = await Account.updateOne(
+    { _id: accountId, 'emailChange.previous': { $type: 'string' } },
+    [
+      {
+        $set: {
+          email: '$emailChange.previous',
+          isVerified: true,
+          emailRevision: { $add: [{ $ifNull: ['$emailRevision', 0] }, 1] },
+        },
+      },
+      { $unset: 'emailChange' },
+    ],
+    { updatePipeline: true }
+  );
+  if (result.matchedCount !== 1) return false;
+  await VerifyEmail.deleteMany({ user: accountId });
+  return true;
+}
+
 /** True when the link is past its lifetime (it may not be removed yet). */
 function isExpired(token, now = Date.now()) {
   return (
@@ -266,4 +296,5 @@ module.exports = {
   isExpired,
   redeemFilter,
   promoteAsync,
+  cancelForResetAsync,
 };
