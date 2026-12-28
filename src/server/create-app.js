@@ -380,7 +380,13 @@ function createApp({ sessionStore, cookieSecret }) {
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
-  app.use('/admin', englishOnly(), require('../routes/admin')); // Admin Interface (English)
+  // Admin Interface (English): scheduled tasks and reports, then the rest
+  app.use(
+    '/admin',
+    englishOnly(),
+    require('../routes/admin-tasks'),
+    require('../routes/admin')
+  );
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
   app.use('/language', require('../routes/language')); // Language menus
   app.use('/help', require('../routes/help')); // Help articles

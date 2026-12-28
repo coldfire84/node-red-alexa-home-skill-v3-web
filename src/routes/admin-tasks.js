@@ -1,0 +1,179 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// Admin: scheduled tasks (services/scheduled-tasks.js), the admins' alerts
+// (services/notifications.js) and the Unused accounts report
+// (services/unused-accounts-report.js). Mounted under /admin, in English
+// like the other Admin pages.
+//
+// Every route: signed in (else to the sign-in page) and superuser (else
+// 403). Actions are JSON from the page's script, with an Origin or Referer
+// (pageRequestOnly), and answer JSON with fixed texts. A change names the
+// task's version it was based on; a stale one is refused (409), so two
+// admins cannot overwrite each other. Each change writes an audit entry.
+// Preview mode: the pages are read-only and every action answers 409.
+///////////////////////////////////////////////////////////////////////////
+const express = require('express');
+const logger = require('../loaders/logger');
+const defaultLimiter = require('../loaders/limiter').defaultLimiter;
+const tasks = require('../services/scheduled-tasks');
+const notifications = require('../services/notifications');
+const report = require('../services/unused-accounts-report');
+const preview = require('../services/preview');
+const { dayText, timeText } = notifications;
+
+const PREVIEW_REFUSAL = 'Tasks run on the live site, not in the preview';
+
+const router = express.Router();
+
+function ensureAuthenticated(req, res, next) {
+  if (req.isAuthenticated()) return next();
+  return res.redirect('/login');
+}
+function superuserOnly(req, res, next) {
+  if (req.user && req.user.superuser === true) return next();
+  return res.status(403).send('Forbidden');
+}
+// JSON from a page on this site only (as /admin/resend): a plain HTML form
+// from another site cannot send JSON, and a request naming no origin at
+// all is not from a browser on this site
+function pageRequestOnly(req, res, next) {
+  if (!req.is('application/json'))
+    return res.status(415).json({ error: 'JSON only' });
+  if (!req.get('origin') && !req.get('referer'))
+    return res.status(403).json({ error: 'Request origin not allowed' });
+  return next();
+}
+const guard = [defaultLimiter, ensureAuthenticated, superuserOnly];
+
+// Every Admin page shows the alerts that are not resolved or dismissed
+router.use(async (req, res, next) => {
+  if (req.method === 'GET' && req.user && req.user.superuser === true) {
+    try {
+      res.locals.adminNotices = await notifications.activeAsync();
+    } catch (e) {
+      res.locals.adminNotices = [];
+    }
+  }
+  next();
+});
+
+/** Dates and times as the Admin pages write them, in UTC. */
+const when = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
+const view = { when, dayText, timeText };
+
+const action = (fn) => async (req, res) => {
+  try {
+    await fn(req);
+    res.json({ status: await tasks.statusAsync() });
+  } catch (e) {
+    if (e instanceof tasks.TaskRequestError)
+      return res.status(e.status).json({ error: e.message });
+    logger.log('error', '[Admin Tasks] Action failed', { error: e && e.name });
+    return res
+      .status(500)
+      .json({ error: 'the server had a problem; see the app log' });
+  }
+};
+
+router.get('/tasks', ...guard, async (req, res) => {
+  try {
+    res.render('pages/admin-tasks', {
+      user: req.user,
+      status: await tasks.statusAsync(),
+      view,
+      brand: process.env.BRAND,
+      title: 'Scheduled tasks | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Tasks] Error rendering page', {
+      error: e && e.name,
+    });
+    res.status(500).send('Error rendering page!');
+  }
+});
+
+router.get('/tasks/status', ...guard, async (req, res) => {
+  try {
+    res.json({ status: await tasks.statusAsync() });
+  } catch (e) {
+    res
+      .status(500)
+      .json({ error: 'the server had a problem; see the app log' });
+  }
+});
+
+router.post(
+  '/tasks/:name/enabled',
+  ...guard,
+  pageRequestOnly,
+  action((req) =>
+    tasks.setEnabledAsync(req.params.name, {
+      enabled: req.body.enabled,
+      version: req.body.version,
+      by: req.user.username,
+    })
+  )
+);
+
+router.post(
+  '/tasks/:name/schedule',
+  ...guard,
+  pageRequestOnly,
+  action((req) =>
+    tasks.setHourAsync(req.params.name, {
+      hourUtc: req.body.hourUtc,
+      version: req.body.version,
+      by: req.user.username,
+    })
+  )
+);
+
+router.post(
+  '/tasks/:name/run',
+  ...guard,
+  pageRequestOnly,
+  action((req) =>
+    tasks.requestRunAsync(req.params.name, {
+      mode: req.body.mode,
+      by: req.user.username,
+    })
+  )
+);
+
+router.post(
+  '/notifications/:id/dismiss',
+  ...guard,
+  pageRequestOnly,
+  async (req, res) => {
+    if (preview.enabled())
+      return res.status(409).json({ error: PREVIEW_REFUSAL });
+    try {
+      if (!(await notifications.dismissAsync(req.params.id, req.user.username)))
+        return res.status(404).json({ error: 'no such notification' });
+      res.json({ dismissed: true });
+    } catch (e) {
+      res
+        .status(500)
+        .json({ error: 'the server had a problem; see the app log' });
+    }
+  }
+);
+
+router.get('/unused-accounts', ...guard, async (req, res) => {
+  try {
+    res.render('pages/admin-unused-accounts', {
+      user: req.user,
+      report: await report.getAsync({ refresh: req.query.refresh === '1' }),
+      view,
+      brand: process.env.BRAND,
+      title: 'Unused accounts | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Unused Accounts] Error rendering page', {
+      error: e && e.name,
+    });
+    res.status(500).send('Error rendering page!');
+  }
+});
+
+module.exports = router;

@@ -117,6 +117,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       '/admin/user-devices',
       '/admin/stats',
       '/admin/resend',
+      '/admin/tasks',
+      '/admin/unused-accounts',
     ])
       landmarks(await page(admin, url), url);
   });
