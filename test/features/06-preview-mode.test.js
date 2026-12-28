@@ -57,6 +57,15 @@ module.exports = async (t, { app, broker, SRC }) => {
     assert.deepEqual(own.filter((x) => x.name === 'setInterval'), [], 'repeating timers');
   });
 
+  await t.test('preview mode: scheduled tasks do not start or run, and nothing about them is written', async () => {
+    assert.ok(!preview.seen.timers.some((x) => x.from.includes('scheduled-tasks')), JSON.stringify(preview.seen.timers));
+    assert.equal(preview.taskRequest, '409 Tasks run on the live site, not in the preview');
+    assert.deepEqual(preview.taskStatus, { preview: true, tasks: 1 });
+    assert.deepEqual(preview.notices, []);
+    for (const name of ['scheduledtasks', 'taskruns', 'adminaudits', 'notifications'])
+      assert.ok(!preview.collections.includes(name), name + ' created');
+  });
+
   await t.test('preview mode: email is counted, not sent, and the answer says so', async () => {
     assert.equal(preview.seen.transports, 0);
     assert.equal(preview.seen.mailsSent, 0);

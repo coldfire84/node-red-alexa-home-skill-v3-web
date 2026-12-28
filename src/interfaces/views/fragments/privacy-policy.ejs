@@ -71,6 +71,7 @@
 <h2><%= P('transfersHeading') %></h2>
 <p><%= P('transfers') %></p>
 
+<%# TODO(one year): privacy.keepAccountFor still says two years in the locale files; unused accounts are now deleted after one year. The wording changes in a separate change -%>
 <h2><%= P('keepHeading') %></h2>
 <%- table([E('colWhat'), E('colDuration')], [
   [E('keepAccount'), E('keepAccountFor')],

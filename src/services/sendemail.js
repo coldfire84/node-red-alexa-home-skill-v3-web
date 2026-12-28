@@ -1,5 +1,6 @@
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
+var outcomeOf = require('./mail-outcome').outcomeOf;
 // PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
 var preview = require('./preview');
 
@@ -40,6 +41,7 @@ function errorKind(error) {
 }
 
 // options.hideAddress: kept for callers; no email address is logged any more
+// callback(ok, info): info, on failure, is { outcome } (outcomeOf)
 Mailer.prototype.send = function send(
   to,
   from,
@@ -79,7 +81,7 @@ Mailer.prototype.send = function send(
           ', error: ' +
           errorKind(error)
       );
-      callback(false);
+      callback(false, { outcome: outcomeOf(error) });
     } else {
       logger.log(
         'info',
@@ -125,5 +127,6 @@ Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
 };
 
 Mailer.errorKind = errorKind;
+Mailer.outcomeOf = outcomeOf;
 
 module.exports = Mailer;

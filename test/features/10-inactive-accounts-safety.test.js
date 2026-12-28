@@ -69,7 +69,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('the 30 days run from when the mail server accepted the warning', async () => {
-    const u = await user({ lastSeen: { portal: at('2027-01-01') } });
+    const u = await user({ lastSeen: { portal: at('2028-01-01') } });
     let clockNow = at('2029-06-01T23:00Z');
     const clock = () => new Date(clockNow);
     // The mail server takes three hours to accept it
@@ -78,8 +78,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const s = (await raw(u)).inactivity;
     assert.equal(s.warnedAt.toISOString(), '2029-06-02T02:00:00.000Z');
     assert.equal(s.deleteOn.toISOString(), '2029-07-02T00:00:00.000Z', 'the day stated in the email');
-    clockNow = at('2029-07-02T12:00Z');
+    // The reminder, on its day (7 days before the 30 days are up)
+    clockNow = at('2029-06-26T00:00Z');
     let c = await run([u], { apply: true, clock, mailer: fakeMailer() });
+    assert.equal(c.reminders, 1);
+    clockNow = at('2029-07-02T12:00Z');
+    c = await run([u], { apply: true, clock, mailer: fakeMailer() });
     assert.equal(c.deletions, 0, 'under 30 days after acceptance (rounded up to the next day)');
     clockNow = at('2029-07-03T00:00Z');
     c = await run([u], { apply: true, clock, mailer: fakeMailer() });
@@ -92,30 +96,46 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(job.trackingStartFrom(undefined).toISOString(), '2026-12-24T00:00:00.000Z');
     assert.equal(job.trackingStartFrom('2027-02-01').toISOString(), '2027-02-01T00:00:00.000Z');
     const old = await user({ created: at('2019-01-01') }, ['lastSeen']);
-    const saved = job.options.trackingStart;
-    job.options.trackingStart = at('2019-01-01');
-    try {
-      assert.equal((await plan(old, '2028-11-23T23:59Z')).action, 'none', 'the minimum holds even if the option is moved earlier');
-    } finally {
-      job.options.trackingStart = saved;
-    }
+    const earlier = Object.assign({}, job.SETTINGS, { trackingStart: at('2019-01-01') });
+    const account = await Account.findById(old._id).lean();
+    assert.equal(job.planFor(account, at('2027-11-23T23:59Z'), earlier).action, 'none', 'the minimum holds even if the setting is moved earlier');
+    assert.equal(job.planFor(account, at('2027-11-24T00:00Z'), earlier).action, 'warn');
   });
 
-  await t.test('never before last use plus two years, whatever the warning state says', async () => {
-    // A warning and deletion day written by hand, long before the two years
-    const u = await user({ created: at('2028-03-01T12:00Z'), inactivity: { warnedAt: at('2028-01-01'), deleteOn: at('2028-02-01') } }, ['lastSeen']);
-    assert.notEqual((await plan(u, '2030-03-01T11:59Z')).action, 'delete');
-    assert.notEqual((await plan(u, '2030-03-01T23:59Z')).action, 'delete', 'the day after, rounded up');
-    assert.equal((await plan(u, '2030-03-02T00:00Z')).action, 'delete');
+  await t.test('never before last use plus one year, whatever the warning state says', async () => {
+    // A warning, reminder and deletion day written by hand, long before the year
+    const u = await user({ created: at('2028-03-01T12:00Z'), inactivity: { warnedAt: at('2028-01-01'), remindedAt: at('2028-01-25'), deleteOn: at('2028-02-01') } }, ['lastSeen']);
+    assert.notEqual((await plan(u, '2029-03-01T11:59Z')).action, 'delete');
+    assert.notEqual((await plan(u, '2029-03-01T23:59Z')).action, 'delete', 'the day after, rounded up');
+    assert.equal((await plan(u, '2029-03-02T00:00Z')).action, 'delete');
+  });
+
+  await t.test('never without both emails: no deletion before the reminder, and 7 days after it', async () => {
+    const u = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10') } });
+    // Long past the day: a reminder is due, not the deletion
+    let p = await plan(u, '2029-05-01T03:00Z');
+    assert.equal(p.action, 'remind');
+    assert.equal(p.deleteOn.toISOString(), '2029-05-08T00:00:00.000Z', 'the day moves to 7 days after the reminder');
+    await Account.updateOne({ _id: u._id }, { $set: { 'inactivity.remindedAt': at('2029-05-01T03:00Z'), 'inactivity.deleteOn': p.deleteOn } });
+    assert.equal((await plan(u, '2029-05-08T02:59Z')).action, 'none');
+    assert.equal((await plan(u, '2029-05-08T03:00Z')).action, 'delete');
+    // A reminder on its day keeps the day the warning stated
+    const v = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10') } });
+    p = await plan(v, '2029-01-03T03:00Z');
+    assert.equal(p.action, 'remind');
+    assert.equal(p.deleteOn.toISOString(), '2029-01-10T00:00:00.000Z');
   });
 
   await t.test('a warned account without a deletion day gets one worked out, never "due now"', async () => {
-    const u = await user({ lastSeen: { portal: at('2027-01-01') }, inactivity: { warnedAt: at('2029-01-01T05:00Z') } });
+    const u = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { warnedAt: at('2029-01-01T05:00Z') } });
     assert.equal((await plan(u, '2029-01-31T12:00Z')).action, 'remind', 'not delete');
-    const p = await plan(u, '2029-02-01T00:00Z');
+    let p = await plan(u, '2029-02-01T00:00Z');
+    assert.equal(p.action, 'remind', 'never deleted without the reminder');
+    await Account.updateOne({ _id: u._id }, { $set: { 'inactivity.remindedAt': at('2029-01-25T00:00Z') } });
+    p = await plan(u, '2029-02-01T00:00Z');
     assert.equal(p.action, 'delete');
     assert.equal(p.deleteOn.toISOString(), '2029-02-01T00:00:00.000Z');
-    const broken = await user({ lastSeen: { portal: at('2027-01-01') }, inactivity: { warnedAt: at('2029-01-01T05:00Z'), deleteOn: 'not a date' } });
+    const broken = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { warnedAt: at('2029-01-01T05:00Z'), deleteOn: 'not a date' } });
     assert.equal((await plan(broken, '2029-01-31T12:00Z')).action, 'remind');
   });
 
@@ -126,8 +146,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('used again just before the deletion: nothing is deleted, links included', async () => {
-    const u = await fullAccount({ lastSeen: { alexa: at('2027-01-01') } });
+    const u = await fullAccount({ lastSeen: { alexa: at('2028-01-01') } });
     await run([u], { apply: true, now: at('2028-12-10T03:00Z'), mailer: fakeMailer() });
+    await run([u], { apply: true, now: at('2029-01-03T03:00Z'), mailer: fakeMailer() });
     const before = await leftOf(u);
     const realMark = accountDeletion.markAsync;
     // A sign-in lands between the job's last check and its delete
@@ -148,7 +169,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('two runs at once send one warning', async () => {
-    const u = await user({ lastSeen: { portal: at('2027-01-01') } });
+    const u = await user({ lastSeen: { portal: at('2028-01-01') } });
     const mailer = fakeMailer({ delayMs: 30 });
     const now = at('2028-12-10T03:00Z');
     const [a, b] = await Promise.all([
@@ -161,8 +182,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('a claim left by a stopped run blocks a day, then is taken over', async () => {
-    const recent = await user({ lastSeen: { portal: at('2027-01-01') }, inactivity: { sending: at('2028-12-10T01:00Z') } });
-    const stale = await user({ lastSeen: { portal: at('2027-01-01') }, inactivity: { sending: at('2028-12-08T01:00Z') } });
+    const recent = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { sending: at('2028-12-10T01:00Z') } });
+    const stale = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { sending: at('2028-12-08T01:00Z') } });
     const mailer = fakeMailer();
     const c = await run([recent, stale], { apply: true, now: at('2028-12-10T03:00Z'), mailer });
     assert.equal(c.warnings, 1);
@@ -172,7 +193,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('warnedAt null counts as no warning', async () => {
-    const u = await user({ lastSeen: { portal: at('2027-01-01') }, inactivity: { warnedAt: null } });
+    const u = await user({ lastSeen: { portal: at('2028-01-01') }, inactivity: { warnedAt: null } });
     const mailer = fakeMailer();
     let c = await run([u], { apply: true, now: at('2028-12-10T03:00Z'), mailer });
     assert.equal(c.warnings, 1);
@@ -183,8 +204,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('emails go to the address as it is when sent; the confirmation to the one read before deletion', async () => {
-    const first = await user({ lastSeen: { portal: at('2027-01-01') } });
-    const second = await user({ lastSeen: { portal: at('2027-01-01') } });
+    const first = await user({ lastSeen: { portal: at('2028-01-01') } });
+    const second = await user({ lastSeen: { portal: at('2028-01-01') } });
     const changed = 'changed-' + Date.now() + '@example.test';
     // While the first is sent, the second account changes its address
     let done = false;
@@ -197,6 +218,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
     await run([first, second], { apply: true, now: at('2028-12-10T03:00Z'), mailer });
     assert.equal(mailer.sent.length, 2);
+    await run([first], { apply: true, now: at('2029-01-03T03:00Z'), mailer: fakeMailer() });
     const toSecond = mailer.sent.find((m) => m.to !== first.email);
     assert.equal(toSecond.to, changed);
     const latest = 'latest-' + Date.now() + '@example.test';
@@ -208,7 +230,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('a deletion that stops part way is finished by the next run; the account record goes last', async () => {
-    const u = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    const u = await fullAccount({ lastSeen: { portal: at('2028-01-01') } });
     const browser = await fixtures.login(app, u);
     const realDeleteMany = Devices.deleteMany;
     Devices.deleteMany = () => Promise.reject(new Error('database went away'));
@@ -235,7 +257,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('a deletion still in progress elsewhere is left alone', async () => {
-    const u = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    const u = await fullAccount({ lastSeen: { portal: at('2028-01-01') } });
     const mark = at('2029-01-01T00:00Z');
     assert.equal(await accountDeletion.markAsync(u, { reason: 'self', at: mark }), true);
     assert.equal(await accountDeletion.markAsync(u, { reason: 'self', at: mark }), false, 'marked once');
@@ -298,7 +320,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('a confirmation only from the run that removed the account record', async () => {
-    const u = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    const u = await fullAccount({ lastSeen: { portal: at('2028-01-01') } });
     const mark = at('2029-01-01T00:00Z');
     assert.equal(await accountDeletion.markAsync(u, { reason: 'inactive', at: mark }), true);
     // Two runs pick up the same stopped deletion at once
@@ -319,8 +341,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('use after a warning clears it past a stale send claim; a live claim waits a run', async () => {
-    const stale = await user({ lastSeen: { portal: at('2028-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-15T03:00Z') } });
-    const live = await user({ lastSeen: { portal: at('2028-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-20T02:00Z') } });
+    const stale = await user({ lastSeen: { portal: at('2029-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-15T03:00Z') } });
+    const live = await user({ lastSeen: { portal: at('2029-12-20') }, inactivity: { warnedAt: at('2028-12-10T03:00Z'), deleteOn: at('2029-01-10'), sending: at('2028-12-20T02:00Z') } });
     await run([stale, live], { apply: true, now: at('2028-12-20T03:00Z'), mailer: fakeMailer() });
     assert.equal((await raw(stale)).inactivity, undefined, 'cleared, claim and all');
     assert.ok((await raw(live)).inactivity.warnedAt, 'left while its claim is live');
@@ -352,8 +374,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   }
 
   await t.test('records created during the deletion are removed too (job and My Account)', async () => {
-    const byJob = await fullAccount({ lastSeen: { portal: at('2027-01-01') } });
+    const byJob = await fullAccount({ lastSeen: { portal: at('2028-01-01') } });
     await run([byJob], { apply: true, now: at('2028-12-10T03:00Z'), mailer: fakeMailer() });
+    await run([byJob], { apply: true, now: at('2029-01-03T03:00Z'), mailer: fakeMailer() });
     await withLateRecords(byJob, async () => {
       const c = await run([byJob], { apply: true, now: at('2029-01-11T03:00Z'), mailer: fakeMailer() });
       assert.equal(c.deletions, 1);

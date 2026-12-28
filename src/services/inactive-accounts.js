@@ -1,8 +1,18 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Unused accounts: an account not used for two years is deleted, after
-// email warnings (docs/operations/inactive-accounts.md). Run daily by
+// Unused accounts: an account not used for one year is deleted, after a
+// warning email 30 days before and a reminder 7 days before
+// (docs/operations/inactive-accounts.md). Run daily by the scheduled task
+// (services/tasks/inactive-accounts.js), or by hand with
 // scripts/inactive-accounts.js; a dry run unless apply is set.
+//
+// The values below (SETTINGS, MIN_TRACKING_START) are what the privacy
+// notice (privacy.keepAccountFor) and the emails (email.inactive.*) state.
+// Changing one is a code change, made together with the notice and the
+// emails in every language.
+// TODO(one year): privacy.keepAccountFor and email.inactive.warning,
+// .reminder and .deleted still say two years in the locale files; they
+// change to one year with the privacy notice update in this release.
 //
 // Last use: the latest of account.lastSeen (services/last-seen.js),
 // tracking start and the moment the account was created (a created date
@@ -11,24 +21,38 @@
 // INACTIVE_TRACKING_START can only move it later. Nothing older is
 // inferred, and nothing is rounded down.
 //
-// Timeline, for an account last used at L:
-//   L + 24 months - 30 days   first warning; inactivity.warnedAt is the
+// Each account's dates come from its own emails, never from a shared day,
+// so a backlog spread over many days by the pace is safe:
+//   L + 12 months - 30 days   first warning; inactivity.warnedAt is the
 //                             time the mail server accepted it, and
 //                             inactivity.deleteOn the day stated in it:
-//                             L + 24 months, or 30 days after the warning
+//                             L + 12 months, or 30 days after the warning
 //                             if that is later, rounded up to a midnight
-//   deleteOn - 7 days         reminder
+//   deleteOn - 7 days         reminder; one sent on a later day (held back
+//                             by the pace) states a new day, 7 days after
+//                             the day it is sent, and that is stored. The
+//                             day only ever moves later
 //   deleteOn                  deleted, then a short confirmation
-// A deletion needs all of: now >= L + 24 months, now >= warnedAt + 30
-// days, now >= deleteOn (worked out again from the first two when
-// missing). Any use after the warning (a lastSeen day on or after the
-// warning's day) clears the warning: nothing is needed on the request
-// paths. A warnedAt of null counts as no warning.
+// A deletion needs all of: now >= L + 12 months, now >= warnedAt + 30
+// days, now >= remindedAt + 7 days, now >= deleteOn. So no account is
+// deleted without both emails. Any use after the warning (a lastSeen day
+// on or after the warning's day) clears the warning: nothing is needed on
+// the request paths. A warnedAt of null counts as no warning.
 //
 // Emails: each run claims an account (inactivity.sending) before it sends,
 // reads the address then, and records the email once the mail server
 // accepted it; a claim is released when sending fails. A claim left by a
-// run that stopped is taken over after a day.
+// run that stopped is taken over after a day. Sending is paced
+// (services/mail-pace.js) and stops at the first limit or temporary error
+// (the rest waits for the next run). A warning or reminder refused outright
+// for its address is tried again on the next run; after the third refused
+// run the first attempt is recorded as sent (undeliverable), so an account
+// with a dead address is still deleted in time, with both steps recorded.
+//
+// Order within a run, all from the day's email budget: deletions stopped
+// part way, reminders (earliest day first), deletions (earliest day first;
+// each needs room for its confirmation), first warnings (earliest last use
+// first).
 //
 // Deletion: the account is re-read and checked, then marked as being
 // deleted only while what was checked (lastSeen, warnedAt) is unchanged;
@@ -41,6 +65,7 @@
 // cannot be warned, so they are counted and kept). Output and logs are
 // counts only.
 ///////////////////////////////////////////////////////////////////////////
+const { setImmediate: yieldAsync } = require('node:timers/promises');
 const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('./i18n');
@@ -48,6 +73,8 @@ const lastSeen = require('./last-seen');
 const preview = require('./preview');
 const templates = require('./email-templates');
 const accountDeletion = require('./account-deletion');
+const { createPace } = require('./mail-pace');
+const { TaskError } = require('./scheduled-tasks');
 
 const DAY = 24 * 60 * 60 * 1000;
 // Before this, no lastSeen was recorded: tracking never starts earlier
@@ -56,6 +83,10 @@ const MIN_TRACKING_START = new Date('2026-12-24T00:00:00Z');
 const CLAIM_STALE_MS = DAY;
 // A deletion mark older than this was left by a deletion that stopped
 const DELETION_STALE_MS = 15 * 60 * 1000;
+// Refused runs before a warning or reminder is recorded as undeliverable
+const REFUSED_RUNS = 3;
+// Yield to the event loop every this many accounts read
+const YIELD_EVERY = 200;
 const FIELDS =
   'username email language created superuser lastSeen inactivity topics deleting';
 
@@ -73,12 +104,13 @@ function trackingStartFrom(value) {
     : new Date(MIN_TRACKING_START);
 }
 
-const options = {
+// What the privacy notice and the emails state (see above)
+const SETTINGS = Object.freeze({
   trackingStart: trackingStartFrom(process.env.INACTIVE_TRACKING_START),
-  months: 24,
+  months: 12,
   warnDays: 30,
   remindDays: 7,
-};
+});
 
 /** date plus months, same time of day (a day that month lacks moves on). */
 function addMonths(date, months) {
@@ -103,13 +135,13 @@ function ceilDay(date) {
 }
 
 /** When the account was last used at the latest, as described above. */
-function lastUseOf(account, now) {
+function lastUseOf(account, now, settings = SETTINGS) {
   const created = validDate(account.created)
     ? Math.min(time(account.created), time(now))
     : undefined;
   const dates = [
     lastSeen.latestOf(account.lastSeen),
-    options.trackingStart,
+    settings.trackingStart,
     MIN_TRACKING_START,
     created,
   ].filter(validDate);
@@ -117,16 +149,17 @@ function lastUseOf(account, now) {
 }
 
 /** The earliest moment the account may be deleted for not being used. */
-const dueAt = (account, now) =>
-  addMonths(lastUseOf(account, now), options.months);
+const dueAt = (account, now, settings = SETTINGS) =>
+  addMonths(lastUseOf(account, now, settings), settings.months);
 
 /**
  * What is due for account at now: { action, deleteOn }, action one of
  * 'none', 'clear' (used since the warning), 'warn', 'remind', 'delete',
  * 'excluded' (superuser), 'deleting' (a deletion has started) or
- * 'noAddress' (due a warning, no email address).
+ * 'noAddress' (due a warning, no email address). deleteOn: the day a
+ * warning or reminder sent now states, or the stored day.
  */
-function planFor(account, now) {
+function planFor(account, now, settings = SETTINGS) {
   if (account.superuser === true) return { action: 'excluded' };
   if (account.deleting && validDate(account.deleting.at))
     return { action: 'deleting' };
@@ -135,24 +168,32 @@ function planFor(account, now) {
   const seen = lastSeen.latestOf(account.lastSeen);
   if (warnedAt && seen && seen >= lastSeen.dayOf(warnedAt))
     return { action: 'clear' };
-  const due = dueAt(account, now).getTime();
+  const due = dueAt(account, now, settings).getTime();
   if (!warnedAt) {
-    if (time(now) < due - options.warnDays * DAY) return { action: 'none' };
+    if (time(now) < due - settings.warnDays * DAY) return { action: 'none' };
     if (typeof account.email !== 'string' || account.email.trim() === '')
       return { action: 'noAddress' };
-    const notice = time(now) + options.warnDays * DAY;
+    const notice = time(now) + settings.warnDays * DAY;
     return { action: 'warn', deleteOn: ceilDay(Math.max(due, notice)) };
   }
   // Every floor at once; a missing or broken deleteOn is worked out again
-  const notice = warnedAt.getTime() + options.warnDays * DAY;
+  const notice = warnedAt.getTime() + settings.warnDays * DAY;
   const stated = validDate(state.deleteOn) ? time(state.deleteOn) : 0;
   const deleteOn = ceilDay(Math.max(due, notice, stated));
+  const remindDays = settings.remindDays * DAY;
+  if (!validDate(state.remindedAt)) {
+    if (time(now) < deleteOn.getTime() - remindDays)
+      return { action: 'none', deleteOn };
+    // Sent on a later day than due: the day moves to 7 days after it
+    const late = lastSeen.dayOf(new Date(now)).getTime() + remindDays;
+    return {
+      action: 'remind',
+      deleteOn: new Date(Math.max(deleteOn.getTime(), late)),
+    };
+  }
+  if (time(now) < time(state.remindedAt) + remindDays)
+    return { action: 'none', deleteOn };
   if (time(now) >= deleteOn.getTime()) return { action: 'delete', deleteOn };
-  if (
-    !validDate(state.remindedAt) &&
-    time(now) >= deleteOn.getTime() - options.remindDays * DAY
-  )
-    return { action: 'remind', deleteOn };
   return { action: 'none', deleteOn };
 }
 
@@ -162,19 +203,19 @@ function planFor(account, now) {
  * (the exact check is planFor's). Superusers and accounts being deleted
  * are left out.
  */
-function candidatesQuery(now) {
+function candidatesQuery(now, settings = SETTINGS) {
   const warned = { 'inactivity.warnedAt': { $exists: true } };
   // Last use on or after this cannot be due a warning yet (a day's margin
   // for the month arithmetic; planFor decides)
   const cutoff = new Date(
     addMonths(
-      new Date(time(now) + options.warnDays * DAY),
-      -options.months
+      new Date(time(now) + settings.warnDays * DAY),
+      -settings.months
     ).getTime() + DAY
   );
   const notAfter = (field) => ({ [field]: { $not: { $gte: cutoff } } });
   const branches = [warned];
-  if (options.trackingStart < cutoff && MIN_TRACKING_START < cutoff) {
+  if (settings.trackingStart < cutoff && MIN_TRACKING_START < cutoff) {
     branches.push({
       $and: lastSeen.SOURCES.map((s) => notAfter('lastSeen.' + s)).concat(
         notAfter('created')
@@ -210,7 +251,11 @@ function buildEmail(kind, account, deleteOn) {
   return { subject, text: body.text, html: body.html };
 }
 
-/** Sends one email; resolves true when the mailer accepted it. */
+/**
+ * Sends one email. Resolves 'sent' when the mail server accepted it, else
+ * what the failure means (services/sendemail.js outcomeOf): 'refused',
+ * 'limit' or 'unavailable'.
+ */
 function sendAsync(mailer, account, email) {
   return new Promise((resolve) => {
     try {
@@ -220,14 +265,24 @@ function sendAsync(mailer, account, email) {
         email.subject,
         email.text,
         email.html,
-        (ok) => resolve(ok === true),
+        (ok, info) =>
+          resolve(
+            ok === true
+              ? 'sent'
+              : ['refused', 'limit'].includes(info && info.outcome)
+                ? info.outcome
+                : 'unavailable'
+          ),
         { hideAddress: true }
       );
     } catch (e) {
-      resolve(false);
+      resolve('unavailable');
     }
   });
 }
+
+/** The run ends at the first of these: nothing more is sent. */
+const STOPS = { limit: 'mail limit', unavailable: 'mail unavailable' };
 
 class PreviewRefused extends Error {
   constructor() {
@@ -250,9 +305,18 @@ const newCounts = () => ({
   resumedDeletions: 0,
   // Another run held the account's send claim
   claimedElsewhere: 0,
-  // Due, but over this run's limits: done on a later run
+  // Due, but over this run's budget or caps, or after sending stopped:
+  // done on a later run
   deferredWarnings: 0,
+  deferredReminders: 0,
   deferredDeletions: 0,
+  // Refused outright for the address: tried again on the next run
+  refusedWarnings: 0,
+  refusedReminders: 0,
+  refusedConfirmations: 0,
+  // Refused on three runs: the first attempt recorded as sent
+  undeliverableWarnings: 0,
+  undeliverableReminders: 0,
   failedWarnings: 0,
   failedReminders: 0,
   failedDeletions: 0,
@@ -272,18 +336,24 @@ function unchanged(account) {
   return filter;
 }
 
-/** Claims, sends and records one warning ('warn') or reminder ('remind'). */
-async function sendClaimedAsync(kind, account, { mailer, clock, counts }) {
-  const sent = kind === 'warn' ? 'warnings' : 'reminders';
-  const failed = kind === 'warn' ? 'failedWarnings' : 'failedReminders';
+/**
+ * Claims, sends and records one warning ('warn') or reminder ('remind').
+ * Resolves what happened: 'sent', 'refused', 'skipped', or a stop
+ * ('limit', 'unavailable').
+ */
+async function sendClaimedAsync(
+  kind,
+  account,
+  { mailer, clock, counts, settings }
+) {
+  const warn = kind === 'warn';
   const claim = clock();
-  const expected =
-    kind === 'warn'
-      ? { 'inactivity.warnedAt': null }
-      : {
-          'inactivity.warnedAt': account.inactivity.warnedAt,
-          'inactivity.remindedAt': null,
-        };
+  const expected = warn
+    ? { 'inactivity.warnedAt': null }
+    : {
+        'inactivity.warnedAt': account.inactivity.warnedAt,
+        'inactivity.remindedAt': null,
+      };
   const fresh = await Account.findOneAndUpdate(
     Object.assign(
       { _id: account._id, superuser: { $ne: true }, 'deleting.at': null },
@@ -306,114 +376,258 @@ async function sendClaimedAsync(kind, account, { mailer, clock, counts }) {
     .lean();
   if (!fresh) {
     counts.claimedElsewhere += 1;
-    return;
+    return 'skipped';
   }
-  const release = () =>
+  const release = (more = {}) =>
     Account.updateOne(
       { _id: account._id, 'inactivity.sending': claim },
-      { $unset: { 'inactivity.sending': 1 } }
+      Object.assign({ $unset: { 'inactivity.sending': 1 } }, more)
     );
   // Still due, with the address as it is now
-  const plan = planFor(fresh, clock());
+  const plan = planFor(fresh, clock(), settings);
   if (plan.action !== kind) {
     await release();
     if (plan.action === 'noAddress') counts.noAddress += 1;
-    return;
+    return 'skipped';
   }
-  const email = buildEmail(
-    kind === 'warn' ? 'warning' : 'reminder',
-    fresh,
-    plan.deleteOn
-  );
-  if (!(await sendAsync(mailer, fresh, email))) {
-    counts[failed] += 1;
+  const email = buildEmail(warn ? 'warning' : 'reminder', fresh, plan.deleteOn);
+  const outcome = await sendAsync(mailer, fresh, email);
+  if (outcome === 'refused') {
+    await recordRefusedAsync(kind, fresh, { claim, counts, settings, plan });
+    return 'refused';
+  }
+  if (outcome !== 'sent') {
+    // Nothing recorded: sent on a later run
+    counts[warn ? 'failedWarnings' : 'failedReminders'] += 1;
     await release();
-    return;
+    return outcome;
   }
   // The notice runs from when the mail server accepted it
   const acceptedAt = clock();
-  counts[sent] += 1;
-  const change =
-    kind === 'warn'
-      ? {
-          $set: {
-            'inactivity.warnedAt': acceptedAt,
-            'inactivity.deleteOn': plan.deleteOn,
-          },
-          $unset: { 'inactivity.sending': 1, 'inactivity.remindedAt': 1 },
-        }
-      : {
-          $set: { 'inactivity.remindedAt': acceptedAt },
-          $unset: { 'inactivity.sending': 1 },
-        };
+  counts[warn ? 'warnings' : 'reminders'] += 1;
+  const change = warn
+    ? {
+        $set: {
+          'inactivity.warnedAt': acceptedAt,
+          'inactivity.deleteOn': plan.deleteOn,
+        },
+        $unset: {
+          'inactivity.sending': 1,
+          'inactivity.remindedAt': 1,
+          'inactivity.refused': 1,
+        },
+      }
+    : {
+        $set: {
+          'inactivity.remindedAt': acceptedAt,
+          'inactivity.deleteOn': plan.deleteOn,
+        },
+        $unset: { 'inactivity.sending': 1, 'inactivity.refused': 1 },
+      };
   try {
     const result = await Account.updateOne(
       { _id: account._id, 'inactivity.sending': claim },
       change
     );
-    if (result.matchedCount !== 1) counts[failed] += 1;
+    if (result.matchedCount !== 1)
+      counts[warn ? 'failedWarnings' : 'failedReminders'] += 1;
   } catch (e) {
     // Not recorded: the claim stays, so it is sent again only after a day
-    counts[failed] += 1;
+    counts[warn ? 'failedWarnings' : 'failedReminders'] += 1;
   }
+  return 'sent';
+}
+
+/**
+ * A warning or reminder refused outright for the address: counted on the
+ * account; on the third refused run the first attempt is recorded as sent,
+ * marked undeliverable.
+ */
+async function recordRefusedAsync(
+  kind,
+  fresh,
+  { claim, counts, settings, plan }
+) {
+  const warn = kind === 'warn';
+  const before = (fresh.inactivity && fresh.inactivity.refused) || {};
+  const same = before.kind === kind && validDate(before.firstAt);
+  const refused = {
+    kind,
+    count: (same ? before.count || 0 : 0) + 1,
+    firstAt: same ? new Date(before.firstAt) : claim,
+  };
+  let change;
+  if (refused.count < REFUSED_RUNS) {
+    counts[warn ? 'refusedWarnings' : 'refusedReminders'] += 1;
+    change = {
+      $set: { 'inactivity.refused': refused },
+      $unset: { 'inactivity.sending': 1 },
+    };
+  } else {
+    counts[warn ? 'undeliverableWarnings' : 'undeliverableReminders'] += 1;
+    // The countdown runs from the first attempt: the day it would have stated
+    const first = planFor(fresh, refused.firstAt, settings);
+    const deleteOn = first.action === kind ? first.deleteOn : plan.deleteOn;
+    change = warn
+      ? {
+          $set: {
+            'inactivity.warnedAt': refused.firstAt,
+            'inactivity.deleteOn': deleteOn,
+            'inactivity.undeliverable.warning': true,
+          },
+          $unset: {
+            'inactivity.sending': 1,
+            'inactivity.refused': 1,
+            'inactivity.remindedAt': 1,
+          },
+        }
+      : {
+          $set: {
+            'inactivity.remindedAt': refused.firstAt,
+            'inactivity.deleteOn': deleteOn,
+            'inactivity.undeliverable.reminder': true,
+          },
+          $unset: { 'inactivity.sending': 1, 'inactivity.refused': 1 },
+        };
+  }
+  await Account.updateOne(
+    { _id: fresh._id, 'inactivity.sending': claim },
+    change
+  );
+}
+
+/**
+ * Keeps at most keep items of the lowest key (bounded memory); counts the
+ * rest as dropped. Items are sorted by key once the scan is done.
+ */
+function boundedList(keep) {
+  let items = [];
+  let dropped = 0;
+  const trim = () => {
+    items.sort((a, b) => a.key - b.key);
+    if (items.length > keep) {
+      dropped += items.length - keep;
+      items = items.slice(0, keep);
+    }
+  };
+  return {
+    add(key, account) {
+      items.push({ key, account });
+      if (items.length >= Math.max(2 * keep, 1000)) trim();
+    },
+    done() {
+      trim();
+      return { items: items.map((i) => i.account), dropped };
+    },
+  };
 }
 
 /**
  * One run. apply: act (otherwise count what would be done, change
- * nothing, send nothing); limit: deletions at most; maxEmails: warnings
- * and reminders at most (reminders first); clock: a function returning
- * the time (now: a fixed time instead); mailer: a services/sendemail.js
- * Mailer; scope: a further account filter (tests). Resolves the counts.
- * Refuses in preview mode.
+ * nothing, send nothing). limits: { perHour, windowStart, windowEnd,
+ * maxEmails, maxDeletions } from the scheduled task (paced: emails only in
+ * the window, at the pace); without it, limit (deletions) and maxEmails
+ * cap the run, unpaced (tests). clock: a function returning the time (now:
+ * a fixed time instead); sleep(ms, signal): waits for a send slot; mailer:
+ * a services/sendemail.js Mailer; signal: stops between accounts (the
+ * counts so far are returned); progress(counts): told after each account;
+ * scope: a further account filter (tests). Resolves the counts; rejects
+ * with a TaskError ('mail limit', 'mail unavailable', with the counts)
+ * when sending had to stop. Refuses in preview mode.
  */
 async function runAsync({
   apply = false,
   limit = 50,
   maxEmails = 200,
+  limits,
   now,
   clock,
+  sleep,
   mailer,
   scope,
+  signal,
+  progress = () => {},
+  settings = SETTINGS,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);
+  const aborted = () => Boolean(signal && signal.aborted);
   const counts = newCounts();
   const start = clock();
-  let emails = 0;
+  const maxDeletions = limits ? limits.maxDeletions : limit;
+  // Paced in a real run with limits; a dry run only counts the budget
+  const pace =
+    limits && apply
+      ? createPace(limits, sleep ? { clock, sleep } : { clock })
+      : null;
+  let budget = limits ? createPace(limits, { clock }).budget : maxEmails;
+  const slotAsync = async () => {
+    if (pace) return pace.slotAsync(signal);
+    if (budget <= 0) return false;
+    budget -= 1;
+    return true;
+  };
+  const giveBack = () => (pace ? pace.giveBack() : (budget += 1));
   let deletions = 0;
-  const due = { warn: [], remind: [], delete: [] };
-  const cursor = Account.find(scoped(candidatesQuery(start)))
+  let stop = null;
+
+  // Only the accounts this run can handle are kept
+  const keep = Math.max(
+    1,
+    limits ? createPace(limits, { clock }).budget : maxEmails
+  );
+  const lists = {
+    remind: boundedList(keep),
+    delete: boundedList(Math.max(1, Math.min(keep, maxDeletions))),
+    warn: boundedList(keep),
+  };
+  const cursor = Account.find(scoped(candidatesQuery(start, settings)))
     .select(FIELDS)
     .lean()
     .cursor();
-  for await (const account of cursor) {
-    counts.checked += 1;
-    const plan = planFor(account, start);
-    if (plan.action === 'clear') {
-      counts.cleared += 1;
-      if (apply)
-        await Account.updateOne(
-          {
-            _id: account._id,
-            'inactivity.warnedAt': account.inactivity.warnedAt,
-            // A claim left by a stopped run does not hold it up; a live
-            // one is left to finish (cleared on the next run)
-            $or: [
-              { 'inactivity.sending': null },
-              {
-                'inactivity.sending': {
-                  $lt: new Date(time(start) - CLAIM_STALE_MS),
+  try {
+    for await (const account of cursor) {
+      if (aborted()) break;
+      counts.checked += 1;
+      if (counts.checked % YIELD_EVERY === 0) await yieldAsync();
+      const plan = planFor(account, start, settings);
+      if (plan.action === 'clear') {
+        counts.cleared += 1;
+        if (apply)
+          await Account.updateOne(
+            {
+              _id: account._id,
+              'inactivity.warnedAt': account.inactivity.warnedAt,
+              // A claim left by a stopped run does not hold it up; a live
+              // one is left to finish (cleared on the next run)
+              $or: [
+                { 'inactivity.sending': null },
+                {
+                  'inactivity.sending': {
+                    $lt: new Date(time(start) - CLAIM_STALE_MS),
+                  },
                 },
-              },
-            ],
-          },
-          { $unset: { inactivity: 1 } }
-        );
-    } else if (plan.action === 'noAddress') counts.noAddress += 1;
-    else if (due[plan.action]) due[plan.action].push(account);
+              ],
+            },
+            { $unset: { inactivity: 1 } }
+          );
+      } else if (plan.action === 'noAddress') counts.noAddress += 1;
+      else if (plan.action === 'warn')
+        lists.warn.add(lastUseOf(account, start, settings).getTime(), account);
+      else if (plan.action === 'remind' || plan.action === 'delete')
+        lists[plan.action].add(plan.deleteOn.getTime(), account);
+    }
+  } finally {
+    await cursor.close();
   }
+  const due = {};
+  for (const kind of Object.keys(lists)) due[kind] = lists[kind].done();
+  counts.deferredReminders += due.remind.dropped;
+  counts.deferredDeletions += due.delete.dropped;
+  counts.deferredWarnings += due.warn.dropped;
+  if (aborted()) return finish();
 
   // Deletions stopped part way: finished first
   const stopped = await Account.find(
@@ -422,10 +636,13 @@ async function runAsync({
     })
   )
     .select(FIELDS)
+    .limit(Math.max(1, maxDeletions))
     .lean();
   for (const account of stopped) {
+    if (aborted() || stop) break;
     counts.checked += 1;
-    if (deletions >= limit) {
+    const confirm = account.deleting.reason === 'inactive';
+    if (deletions >= maxDeletions || (confirm && !(await slotAsync()))) {
       counts.deferredDeletions += 1;
       continue;
     }
@@ -440,27 +657,98 @@ async function runAsync({
       counts.resumedDeletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
+      if (confirm) giveBack();
       continue;
     }
     // Confirmed only by the run that removed the account record
-    if (removed && account.deleting.reason === 'inactive') {
-      if (await sendAsync(mailer, account, buildEmail('deleted', account)))
-        counts.confirmations += 1;
-      else counts.failedConfirmations += 1;
+    if (!confirm) continue;
+    if (!removed) {
+      giveBack();
+      continue;
     }
+    await confirmAsync(account);
+    progress(counts);
   }
 
-  // Deletions: each was warned at least 30 days ago
-  for (const account of due.delete) {
-    if (deletions >= limit) {
-      counts.deferredDeletions += 1;
+  // Reminders, earliest day first
+  for (let i = 0; i < due.remind.items.length; i++) {
+    if (aborted()) break;
+    if (stop || !(await slotAsync())) {
+      counts.deferredReminders += due.remind.items.length - i;
+      break;
+    }
+    if (!apply) {
+      counts.reminders += 1;
       continue;
+    }
+    await sendOneAsync('remind', due.remind.items[i]);
+    progress(counts);
+  }
+
+  // Deletions, earliest day first; each needs room for its confirmation
+  for (let i = 0; i < due.delete.items.length; i++) {
+    if (aborted()) break;
+    if (stop || deletions >= maxDeletions || !(await slotAsync())) {
+      counts.deferredDeletions += due.delete.items.length - i;
+      break;
     }
     deletions += 1;
     if (!apply) {
       counts.deletions += 1;
       continue;
     }
+    await deleteOneAsync(due.delete.items[i]);
+    progress(counts);
+  }
+
+  // First warnings, earliest last use first, with what is left
+  for (let i = 0; i < due.warn.items.length; i++) {
+    if (aborted()) break;
+    if (stop || !(await slotAsync())) {
+      counts.deferredWarnings += due.warn.items.length - i;
+      break;
+    }
+    if (!apply) {
+      counts.warnings += 1;
+      continue;
+    }
+    await sendOneAsync('warn', due.warn.items[i]);
+    progress(counts);
+  }
+  return finish();
+
+  async function sendOneAsync(kind, account) {
+    let outcome;
+    try {
+      outcome = await sendClaimedAsync(kind, account, {
+        mailer,
+        clock,
+        counts,
+        settings,
+      });
+    } catch (e) {
+      counts[kind === 'warn' ? 'failedWarnings' : 'failedReminders'] += 1;
+      return;
+    }
+    if (outcome === 'skipped') giveBack();
+    if (STOPS[outcome]) stop = STOPS[outcome];
+  }
+
+  async function confirmAsync(account) {
+    const outcome = await sendAsync(
+      mailer,
+      account,
+      buildEmail('deleted', account)
+    );
+    if (outcome === 'sent') counts.confirmations += 1;
+    else if (outcome === 'refused') counts.refusedConfirmations += 1;
+    else {
+      counts.failedConfirmations += 1;
+      stop = STOPS[outcome];
+    }
+  }
+
+  async function deleteOneAsync(account) {
     let fresh;
     let removed;
     try {
@@ -468,9 +756,10 @@ async function runAsync({
       // the mark on, the account is deleted
       fresh = await Account.findById(account._id).select(FIELDS).lean();
       const at = clock();
-      if (!fresh || planFor(fresh, at).action !== 'delete') {
+      if (!fresh || planFor(fresh, at, settings).action !== 'delete') {
         if (fresh) counts.becameActive += 1;
-        continue;
+        giveBack();
+        return;
       }
       const marked = await accountDeletion.markAsync(fresh, {
         reason: 'inactive',
@@ -479,52 +768,219 @@ async function runAsync({
       });
       if (!marked) {
         counts.becameActive += 1;
-        continue;
+        giveBack();
+        return;
       }
       removed = await accountDeletion.finishAsync(fresh, at);
       counts.deletions += 1;
     } catch (e) {
       counts.failedDeletions += 1;
-      continue;
+      giveBack();
+      return;
     }
     // Only from the run that removed the account record, to the address
     // read just before the deletion
-    if (!removed) continue;
-    if (await sendAsync(mailer, fresh, buildEmail('deleted', fresh)))
-      counts.confirmations += 1;
-    else counts.failedConfirmations += 1;
+    if (!removed) {
+      giveBack();
+      return;
+    }
+    await confirmAsync(fresh);
   }
 
-  for (const kind of ['remind', 'warn']) {
-    for (const account of due[kind]) {
-      if (emails >= maxEmails) {
-        if (kind === 'warn') counts.deferredWarnings += 1;
-        continue;
+  function finish() {
+    logger.log(
+      stop ? 'warn' : 'info',
+      '[Inactive Accounts] ' +
+        (apply ? 'Run' : 'Dry run') +
+        (aborted() ? ' (stopped)' : '') +
+        (stop ? ' (sending stopped: ' + stop + ')' : ''),
+      counts
+    );
+    if (stop && !aborted()) throw new TaskError(stop, counts);
+    return counts;
+  }
+}
+
+/**
+ * The dry run's forecast, assuming nobody uses their account again and no
+ * send fails: what is due at 7, 30 and 90 days from now, and a day-by-day
+ * simulation of daily runs at the pace, window and deletion cap, from the
+ * dates of the accounts due in the next 90 days. Reads only; works on
+ * counts by day after the database read.
+ */
+async function forecastAsync({
+  now,
+  clock,
+  limits,
+  scope,
+  settings = SETTINGS,
+} = {}) {
+  const start = now ? new Date(now) : clock ? clock() : new Date();
+  const scoped = (query) => (scope ? { $and: [query, scope] } : query);
+  const horizons = [7, 30, 90];
+  const comingUp = {};
+  for (const days of horizons)
+    comingUp[days] = { warnings: 0, reminders: 0, deletions: 0 };
+  const today = Math.floor(start.getTime() / DAY);
+  const dayIndex = (t) => Math.max(0, Math.ceil(t / DAY) - today);
+  // Queues of counts by day: { day: when due (day index), then: a later date }
+  const warnQ = new Map(); // warn day -> Map(dueDay -> count)
+  const remindQ = new Map(); // remind day -> Map(deleteDay -> count)
+  const deleteQ = new Map(); // delete day -> count
+  const bump = (map, day, inner) => {
+    if (inner === undefined) return map.set(day, (map.get(day) || 0) + 1);
+    if (!map.has(day)) map.set(day, new Map());
+    const m = map.get(day);
+    m.set(inner, (m.get(inner) || 0) + 1);
+  };
+  const horizon = new Date(start.getTime() + 90 * DAY);
+  const cursor = Account.find(scoped(candidatesQuery(horizon, settings)))
+    .select(FIELDS)
+    .lean()
+    .cursor();
+  let read = 0;
+  try {
+    for await (const account of cursor) {
+      if (++read % YIELD_EVERY === 0) await yieldAsync();
+      for (const days of horizons) {
+        const plan = planFor(
+          account,
+          new Date(start.getTime() + days * DAY),
+          settings
+        );
+        const key = {
+          warn: 'warnings',
+          remind: 'reminders',
+          delete: 'deletions',
+        }[plan.action];
+        if (key) comingUp[days][key] += 1;
       }
-      emails += 1;
-      if (!apply) {
-        counts[kind === 'warn' ? 'warnings' : 'reminders'] += 1;
+      const state = account.inactivity || {};
+      const plan90 = planFor(account, horizon, settings);
+      if (
+        ['excluded', 'deleting', 'noAddress', 'clear', 'none'].includes(
+          plan90.action
+        )
+      )
         continue;
-      }
-      try {
-        await sendClaimedAsync(kind, account, { mailer, clock, counts });
-      } catch (e) {
-        counts[kind === 'warn' ? 'failedWarnings' : 'failedReminders'] += 1;
+      const due = dueAt(account, start, settings).getTime();
+      if (!validDate(state.warnedAt)) {
+        bump(warnQ, dayIndex(due - settings.warnDays * DAY), dayIndex(due));
+      } else if (!validDate(state.remindedAt)) {
+        const deleteOn =
+          planFor(account, start, settings).deleteOn || plan90.deleteOn;
+        const day = dayIndex(deleteOn.getTime());
+        bump(remindQ, Math.max(0, day - settings.remindDays), day);
+      } else {
+        const until = Math.max(
+          (plan90.deleteOn || start).getTime(),
+          time(state.remindedAt) + settings.remindDays * DAY
+        );
+        bump(deleteQ, dayIndex(until));
       }
     }
+  } finally {
+    await cursor.close();
   }
+  return {
+    comingUp,
+    backlog: simulate({ warnQ, remindQ, deleteQ, limits, settings }),
+  };
+}
 
-  logger.log(
-    'info',
-    '[Inactive Accounts] ' + (apply ? 'Run' : 'Dry run'),
-    counts
-  );
-  return counts;
+/**
+ * Daily runs over the queues (counts by day), in the job's order, at the
+ * day's budget and deletion cap. Resolves the days until every due warning
+ * is sent, the day index of the last deletion and the busiest day's emails.
+ */
+function simulate({
+  warnQ,
+  remindQ,
+  deleteQ,
+  limits,
+  settings = SETTINGS,
+  maxDays = 3 * 366,
+}) {
+  const budget = limits
+    ? createPace(limits, { clock: () => new Date(0) }).budget
+    : 0;
+  const cap = limits ? limits.maxDeletions : 0;
+  const total = (q) => {
+    let n = 0;
+    for (const v of q.values())
+      n += v instanceof Map ? [...v.values()].reduce((a, b) => a + b, 0) : v;
+    return n;
+  };
+  const accounts = total(warnQ) + total(remindQ) + total(deleteQ);
+  const result = {
+    accounts,
+    warningsDue: total(warnQ),
+    daysToWarnAll: 0,
+    lastDeletionDay: null,
+    busiestDayEmails: 0,
+    finished: accounts === 0,
+  };
+  if (!accounts || budget <= 0) return result;
+  // Take up to n from the queue entries due by day, earliest first
+  const take = (map, day, n, onTaken) => {
+    const days = [...map.keys()].filter((d) => d <= day).sort((a, b) => a - b);
+    let taken = 0;
+    for (const d of days) {
+      const value = map.get(d);
+      if (value instanceof Map) {
+        for (const inner of [...value.keys()].sort((a, b) => a - b)) {
+          const k = Math.min(value.get(inner), n - taken);
+          if (k <= 0) break;
+          onTaken(inner, k);
+          taken += k;
+          if (value.get(inner) === k) value.delete(inner);
+          else value.set(inner, value.get(inner) - k);
+        }
+        if (!value.size) map.delete(d);
+      } else {
+        const k = Math.min(value, n - taken);
+        if (k > 0) {
+          onTaken(d, k);
+          taken += k;
+          if (value === k) map.delete(d);
+          else map.set(d, value - k);
+        }
+      }
+      if (taken >= n) break;
+    }
+    return taken;
+  };
+  const warnDelay = settings.warnDays + 1; // a warning's day, rounded up
+  for (let day = 0; day <= maxDays; day++) {
+    let used = 0;
+    used += take(remindQ, day, budget - used, (deleteDay, k) => {
+      const until = Math.max(deleteDay, day + settings.remindDays);
+      deleteQ.set(until, (deleteQ.get(until) || 0) + k);
+    });
+    const deleted = take(deleteQ, day, Math.min(cap, budget - used), () => {});
+    used += deleted;
+    if (deleted) result.lastDeletionDay = day;
+    used += take(warnQ, day, budget - used, (dueDay, k) => {
+      const deleteDay = Math.max(dueDay, day + warnDelay);
+      const remindDay = deleteDay - settings.remindDays;
+      if (!remindQ.has(remindDay)) remindQ.set(remindDay, new Map());
+      const m = remindQ.get(remindDay);
+      m.set(deleteDay, (m.get(deleteDay) || 0) + k);
+      result.daysToWarnAll = day + 1;
+    });
+    result.busiestDayEmails = Math.max(result.busiestDayEmails, used);
+    if (!warnQ.size && !remindQ.size && !deleteQ.size) {
+      result.finished = true;
+      break;
+    }
+  }
+  return result;
 }
 
 module.exports = {
   MIN_TRACKING_START,
-  options,
+  SETTINGS,
+  REFUSED_RUNS,
   trackingStartFrom,
   addMonths,
   ceilDay,
@@ -534,5 +990,8 @@ module.exports = {
   candidatesQuery,
   buildEmail,
   runAsync,
+  forecastAsync,
+  simulate,
+  newCounts,
   PreviewRefused,
 };
