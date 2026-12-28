@@ -9,7 +9,6 @@
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
-const presenceFormat = require('./presence-format');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -613,49 +612,7 @@ async function usageStatsAsync(UsageDay, at) {
 }
 
 /**
- * Node-RED installs in the clients inventory (models/client.js): how many
- * are recorded, online and offline, and the online ones by add-in version,
- * grouped as the live counts are (presence-format.js versionBucket()), so
- * no reported text is shown. Counts only.
- */
-async function clientStatsAsync(Client) {
-  const rows = await Client.aggregate([
-    {
-      $group: {
-        _id: { status: '$reportedStatus', type: '$type', version: '$version' },
-        n: { $sum: 1 },
-      },
-    },
-  ]);
-  const out = { recorded: 0, online: 0, offline: 0, versions: [] };
-  const versions = new Map();
-  for (const row of rows) {
-    out.recorded += row.n;
-    if (row._id.status !== 'online') {
-      out.offline += row.n;
-      continue;
-    }
-    out.online += row.n;
-    const bucket =
-      row._id.type === presenceFormat.NODE_RED
-        ? presenceFormat.versionBucket(row._id.version)
-        : 'unknown';
-    versions.set(bucket, (versions.get(bucket) || 0) + row.n);
-  }
-  out.versions = [...versions]
-    .map(([version, clients]) => ({ version, clients }))
-    .sort(
-      (a, b) =>
-        b.clients - a.clients ||
-        (a.version === 'unknown') - (b.version === 'unknown') ||
-        (a.version < b.version ? 1 : a.version > b.version ? -1 : 0)
-    );
-  return out;
-}
-
-/**
- * The statistics, cached. models(): { Account, Devices, UsageDay, Client };
- * Client is optional (no inventory figures without it);
+ * The statistics, cached. models(): { Account, Devices, UsageDay };
  * nodeRedClients: node-red-clients.js (counted live, not cached); now():
  * the clock, a Date.
  */
@@ -671,12 +628,10 @@ function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
     const { Account, Devices, UsageDay } = models();
     const at = settings.now();
     const started = Date.now();
-    const { Client } = models();
-    const [accounts, devices, usage, clients] = await Promise.all([
+    const [accounts, devices, usage] = await Promise.all([
       accountStatsAsync(Account, at),
       deviceStatsAsync(Devices),
       usageStatsAsync(UsageDay, at),
-      Client ? clientStatsAsync(Client) : null,
     ]);
     return {
       computedAt: at,
@@ -684,7 +639,6 @@ function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
       accounts,
       devices,
       usage,
-      clients,
     };
   }
 
@@ -726,7 +680,6 @@ const defaultStats = createAdminStats({
     Account: require('../models/account'),
     Devices: require('../models/devices'),
     UsageDay: require('../models/usage-day'),
-    Client: require('../models/client'),
   }),
   nodeRedClients: require('./node-red-clients'),
 });
@@ -741,7 +694,6 @@ module.exports = Object.assign(defaultStats, {
   HEALTH_DAYS,
   PROBLEM_OUTCOMES,
   approximatePercentile,
-  clientStatsAsync,
   dayTotals,
   healthOf,
   inTimePercentile,

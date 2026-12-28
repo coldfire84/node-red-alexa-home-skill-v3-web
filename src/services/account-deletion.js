@@ -10,9 +10,8 @@
 //   2. what belongs to it is removed: the Login with Amazon grant and
 //      tokens (the Alexa event gateway), this site's OAuth grant codes,
 //      access and refresh tokens (the Alexa and Google Home links), its
-//      devices with their state, its MQTT topics document, the records of
-//      its Node-RED installs (services/clients.js), and any verification
-//      or password reset codes;
+//      devices with their state, its MQTT topics document, and any
+//      verification or password reset codes;
 //   3. the account record itself, last (with its MQTT password and
 //      lastSeen dates);
 //   4. step 2 once more, for anything created while it ran (by the ids
@@ -25,8 +24,6 @@ const Account = require('../models/account');
 const oauthModels = require('../models/oauth');
 const Devices = require('../models/devices');
 const Topics = require('../models/topics');
-const Client = require('../models/client');
-const clients = require('./clients');
 const VerifyEmail = require('../models/verifyEmail');
 const LostPassword = require('../models/lostPassword');
 const alexaGateway = require('./alexa-gateway');
@@ -51,14 +48,8 @@ async function removeRecordsAsync(account) {
   await oauthModels.GrantCode.deleteMany({ user: userId });
   await oauthModels.AccessToken.deleteMany({ user: userId });
   await oauthModels.RefreshToken.deleteMany({ user: userId });
-  if (typeof account.username === 'string' && account.username !== '') {
+  if (typeof account.username === 'string' && account.username !== '')
     await Devices.deleteMany({ username: account.username });
-    // Presence changes not written yet. A write that found the account
-    // before it went can still land: that record is marked offline after
-    // the web app next reconnects to the broker, and expires 90 days later
-    clients.forget(account.username);
-  }
-  await Client.deleteMany({ accountId: userId });
   // Unverified accounts have no topics document (an unset _id filter
   // would match any account's)
   if (account.topics !== undefined && account.topics !== null)

@@ -11,7 +11,6 @@ const Account = require('../models/account');
 const Devices = require('../models/devices');
 const oauthModels = require('../models/oauth');
 const alexaAuth = require('../models/alexa-auth');
-const Client = require('../models/client');
 const { CASE_INSENSITIVE } = require('./account-indexes');
 const lastSeen = require('./last-seen');
 
@@ -43,8 +42,6 @@ const ABOUT = {
     'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, and since when.',
   devices:
     'Every device on the account, as stored, with its last reported state. Device PINs are replaced by a note.',
-  nodeRedInstalls:
-    'Each Node-RED install that connected to the account with add-in 0.5 or later: the ID the install made for itself, the add-in version and the devices it reported, whether it was last online or offline, and when. Kept until 90 days after the install goes offline.',
   leftOut:
     'Not included because they are secrets: the password (stored only as a one-way hash), the MQTT password, the codes and tokens that link Alexa and Google Home, and device PINs.',
 };
@@ -70,22 +67,6 @@ function exportDevice(device) {
   return copy;
 }
 
-/** A Node-RED install's record (models/client.js), dates as ISO text. */
-function exportInstall(record) {
-  return {
-    installId: record.installId,
-    type: record.type || null,
-    version: record.version || null,
-    status: record.reportedStatus || null,
-    deviceList: record.inventoryStatus || null,
-    devices: record.devices || [],
-    lastReport: iso(record.observedAt),
-    lastOnlineLive: iso(record.lastLiveAt),
-    lastChange: iso(record.lastChangeAt),
-    offlineSince: iso(record.offlineAt),
-  };
-}
-
 /**
  * The export for the account with username (exact) or email (any letter
  * case; refused when more than one account has it). now: the export time.
@@ -108,20 +89,16 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
     );
   const account = accounts[0];
 
-  const [devices, grants, applications, eventGrants, installs] =
-    await Promise.all([
-      Devices.find({ username: account.username })
-        .sort({ endpointId: 1 })
-        .lean(),
-      oauthModels.GrantCode.find({ user: account._id })
-        .select('_id application')
-        .lean(),
-      oauthModels.Application.find({}).select('_id title domains').lean(),
-      alexaAuth.AlexaAuthGrantCode.find({ user: account._id })
-        .select('_id')
-        .lean(),
-      Client.find({ accountId: account._id }).sort({ installId: 1 }).lean(),
-    ]);
+  const [devices, grants, applications, eventGrants] = await Promise.all([
+    Devices.find({ username: account.username }).sort({ endpointId: 1 }).lean(),
+    oauthModels.GrantCode.find({ user: account._id })
+      .select('_id application')
+      .lean(),
+    oauthModels.Application.find({}).select('_id title domains').lean(),
+    alexaAuth.AlexaAuthGrantCode.find({ user: account._id })
+      .select('_id')
+      .lean(),
+  ]);
   const isGoogle = new Set(
     applications
       .filter((a) =>
@@ -178,7 +155,6 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       },
     },
     devices: devices.map(exportDevice),
-    nodeRedInstalls: installs.map(exportInstall),
   };
   const warning = account.inactivity;
   if (warning && warning.warnedAt) {

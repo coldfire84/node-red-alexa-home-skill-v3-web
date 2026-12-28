@@ -16,7 +16,6 @@ var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
-const clients = require('./services/clients'); // Clients inventory (presence)
 const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
@@ -215,13 +214,11 @@ const listen = async () => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
-// Statistics: anonymous daily totals, Node-RED client counts and the
-// clients inventory
+// Statistics: anonymous daily totals and Node-RED client counts
 ///////////////////////////////////////////////////////////////////////////
 // Not in preview mode: no broker connection, and the live app keeps the totals
 if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
-  clients.attach(mqtt.mqttClient);
   usage.start();
 }
 
@@ -243,11 +240,6 @@ require('./loaders/shutdown').onSignals({
     // A resend of device lists stops after the account it is sending and
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),
-    // Clients inventory writes already started or waiting
-    () => {
-      clients.stop();
-      return clients.idle({ timeoutMs: 4000 }).catch(() => {});
-    },
   ],
   budgetMs: 5000,
 });
