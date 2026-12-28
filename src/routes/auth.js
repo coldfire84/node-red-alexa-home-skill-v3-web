@@ -16,7 +16,11 @@ var oauthServer = require('../services/oauth');
 var withCallback = require('../services/with-callback');
 var logger = require('../loaders/logger');
 const crypto = require('crypto');
-const { isLocalPath, redirectMatchesDomains } = require('../services/web-utils');
+const {
+  isLocalPath,
+  redirectMatchesDomains,
+  requireString,
+} = require('../services/web-utils');
 const { isGoogleApplication } = require('../services/func-services');
 // Failed sign-ins on the consent page return to the authorisation request
 const AUTH_START_PATH = '/auth/start';
@@ -274,6 +278,19 @@ router.post(
   function (req, res, next) {
     var appID = req.body['client_id'];
     var appSecret = req.body['client_secret'];
+    // A client ID is digits (or a whole number in JSON) and a secret is
+    // text; anything else is answered like an unknown client
+    var idOk =
+      Number.isSafeInteger(appID) || Boolean(requireString(appID, /^[0-9]+$/));
+    if (!idOk || !requireString(appSecret)) {
+      logger.log(
+        'debug',
+        '[Oauth2] Exchange refused, client_id or client_secret is not text'
+      );
+      return next(
+        new Error('ERROR: Could not find service definition for this client')
+      );
+    }
 
     withCallback(
       oauthModels.Application.findOne({

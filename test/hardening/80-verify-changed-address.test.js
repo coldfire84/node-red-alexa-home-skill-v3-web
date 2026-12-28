@@ -6,6 +6,7 @@
 // verification. A link is used up only once the account is verified, so
 // a failure on the way can be tried again with the same link.
 const assert = require('assert/strict');
+const crypto = require('crypto');
 const path = require('path');
 const request = require('supertest');
 
@@ -132,7 +133,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   await t.test('sign-up verification still sets up the MQTT topics and password', async () => {
     const user = await fixtures.createUser({ isVerified: false });
     await Account.updateOne({ _id: user._id }, { $set: { mqttPass: '', password: '' } });
-    const link = await VerifyEmail.create({ user: user._id, email: user.email, revision: 0, token: 'signup-' + Date.now().toString(36) });
+    const link = await VerifyEmail.create({ user: user._id, email: user.email, revision: 0, token: crypto.randomBytes(16).toString('hex') });
     assert.equal((await verify(link.token)).status, 202);
     const after = await Account.findById(user._id).lean();
     assert.equal(after.isVerified, true);

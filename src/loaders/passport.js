@@ -10,6 +10,7 @@ var Account = require('../models/account');
 var oauthModels = require('../models/oauth');
 var withCallback = require('../services/with-callback');
 var { verifiedBeforeChange } = require('../services/email-change');
+var { requireString } = require('../services/web-utils');
 
 // A verified account, or one whose changed email address is not verified
 // yet (services/email-change.js): it keeps signing in meanwhile
@@ -73,6 +74,12 @@ passport.use(
 // Create OAuth Bearer Strategy, checking that account is enabled
 passport.use(
   new PassportOAuthBearer(function (token, done) {
+    // A token from a JSON body or a repeated query parameter can be an
+    // object or a list: only text is looked up
+    if (!requireString(token)) {
+      logger.log('warn', '[OAuth] OAuth Token failure, token is not text');
+      return done(null, false);
+    }
     withCallback(
       oauthModels.AccessToken.findOne({ token: token })
         .populate('user')

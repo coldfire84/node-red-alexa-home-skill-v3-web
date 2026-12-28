@@ -9,6 +9,7 @@ router.use(bodyParser.json());
 var Devices = require('../models/devices');
 var passport = require('passport');
 var logger = require('../loaders/logger');
+const { requireString } = require('../services/web-utils');
 var mqttClient = require('../loaders/mqtt').mqttClient;
 var ongoingCommands = require('../loaders/mqtt').ongoingCommands;
 const getStateLimiter = require('../loaders/limiter').getStateLimiter;
@@ -176,10 +177,17 @@ router.post(
       var counts = usage.forUser(req.user);
       var commandName = usage.alexaName(req.body.directive.header);
       var commandKey = req.body.directive.header.messageId;
+      // An endpointId is text or a number; anything else is refused
+      // before a device is looked up or a command sent
+      var endpointId = req.body.directive.endpoint.endpointId;
+      if (!requireString(endpointId) && !Number.isFinite(endpointId)) {
+        counts.command('alexa', commandName, 'failed', commandKey);
+        return res.status(404).send();
+      }
       // Find matching device
       var device = await Devices.findOne({
         username: req.user.username,
-        endpointId: req.body.directive.endpoint.endpointId,
+        endpointId: endpointId,
       });
       // Validate command against any limits set on devices
       var validation = await validateCommandAsync(device, req);

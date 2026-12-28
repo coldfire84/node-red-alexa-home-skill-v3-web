@@ -6,6 +6,7 @@
 // The account keeps signing in, and its Alexa and Google links keep
 // working, while the new address is unverified.
 const assert = require('assert/strict');
+const crypto = require('crypto');
 const path = require('path');
 const request = require('supertest');
 
@@ -228,13 +229,13 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal((await verify(link.token)).status, 400);
     assert.equal((await Account.findById(user._id)).isVerified, false);
     // Within its lifetime a link works
-    const fresh = await VerifyEmail.create({ user: user._id, email: to, revision: 1, token: 'fresh-' + user._id, createdAt: new Date(Date.now() - emailChange.LINK_LIFETIME_MS + 60000) });
+    const fresh = await VerifyEmail.create({ user: user._id, email: to, revision: 1, token: crypto.randomBytes(16).toString('hex'), createdAt: new Date(Date.now() - emailChange.LINK_LIFETIME_MS + 60000) });
     assert.equal((await verify(fresh.token)).status, 202);
   });
 
   await t.test('a sign-up link with no address still verifies an account never changed', async () => {
     const user = await fixtures.createUser({ isVerified: false });
-    const legacy = await VerifyEmail.create({ user: user._id, token: 'legacy-' + user._id });
+    const legacy = await VerifyEmail.create({ user: user._id, token: crypto.randomBytes(16).toString('hex') });
     assert.equal((await verify(legacy.token)).status, 202);
     assert.equal((await Account.findById(user._id)).isVerified, true);
   });

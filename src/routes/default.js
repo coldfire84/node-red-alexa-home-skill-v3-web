@@ -36,7 +36,12 @@ const {
   publicAccount,
   isLocalPath,
   isEmailAddress,
+  requireString,
 } = require('../services/web-utils');
+// The links' tokens, as the app makes them: password reset links uid2(42)
+// (models/lostPassword.js), email verification links 16 random bytes in hex
+const RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
+const VERIFY_TOKEN = /^[0-9a-f]{32}$/;
 const {
   CASE_INSENSITIVE,
   isDuplicateKeyError,
@@ -598,12 +603,15 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
 router.post('/verify', defaultLimiter, async (req, res) => {
   try {
     if (req.body.token) {
+      // Only a token of the shape the app makes is looked up
+      var given = requireString(req.body.token, VERIFY_TOKEN);
+      if (!given) return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
       // The link is used up only once the account is verified, so a
       // failure on the way (the database, say) can be tried again with it.
       // Of two requests with it at the same moment, only one verifies
       // (the update below matches an unverified account only).
       var token = await verifyEmail
-        .findOne({ token: req.body.token })
+        .findOne({ token: given })
         .populate('user')
         .exec();
       if (!token)
@@ -915,7 +923,12 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
       //logger.log('verbose' , "[Change Password] Anonymous user request, body: " + JSON.stringify(req.body));
       if (req.body.token) {
         // Validate a token exists to change password, if it does, and it matches log user in and reset password
-        var token = req.body.token;
+        // Only a token of the shape the app makes is looked up
+        var token = requireString(req.body.token, RESET_TOKEN);
+        if (!token)
+          return res
+            .status(400)
+            .type('text/plain').send(req.t('api.tokenUnknown'));
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
@@ -1470,11 +1483,13 @@ router.post(
       // Read data from POST
       var device = req.body;
       if (req.user.username === device.username) {
-        // Find related device in MongoDB
-        var data = await Devices.findOne({
-          _id: device._id,
-          username: device.username,
-        });
+        // Find related device in MongoDB (its id as text only)
+        var data = requireString(device._id)
+          ? await Devices.findOne({
+              _id: device._id,
+              username: device.username,
+            })
+          : null;
         if (!data) return res.status(404).send();
         // A dotted or $ field name in what is written would store something
         // other than what the rules below check

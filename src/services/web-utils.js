@@ -92,6 +92,16 @@ function sameOriginRequests({ allowedHosts = [], exemptPaths = [] } = {}) {
 // An email address as text: user@domain.tld, at most 254 characters, with
 // none of the characters that have a special meaning in mail headers.
 const EMAIL_ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
+// A request value used in a database lookup: the value itself when it is
+// non-empty text (and matches shape, when given), else undefined. A
+// parsed body or query can hold objects and arrays, which MongoDB would
+// read as query operators or a list of values.
+function requireString(value, shape) {
+  if (typeof value !== 'string' || value === '') return undefined;
+  if (shape && !shape.test(value)) return undefined;
+  return value;
+}
+
 function isEmailAddress(value) {
   return (
     typeof value === 'string' &&
@@ -144,4 +154,5 @@ module.exports = {
   isLocalPath,
   sameOriginRequests,
   isEmailAddress,
+  requireString,
 };
