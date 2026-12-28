@@ -3,6 +3,7 @@ var OAuth = require('../models/oauth');
 var withCallback = require('./with-callback');
 var { isGoogleApplication, activateGoogleAsync } = require('./func-services');
 var logger = require('../loaders/logger'); // Moved to own module
+var { requireString } = require('./web-utils');
 
 var server = oauth2orize.createServer();
 
@@ -87,6 +88,8 @@ server.exchange(
           );
         };
       }
+      // Codes are text; anything else matches no grant
+      if (!requireString(code)) return done(null, false);
       withCallback(
         OAuth.GrantCode.findOne({ code: code }),
         function (error, grant) {
@@ -264,6 +267,8 @@ server.exchange(
       userProperty: 'appl',
     },
     function (application, token, scope, done) {
+      // Refresh tokens are text; anything else matches none
+      if (!requireString(token)) return done(null, false);
       withCallback(
         OAuth.RefreshToken.findOne({ token: token }),
         function (error, refresh) {
