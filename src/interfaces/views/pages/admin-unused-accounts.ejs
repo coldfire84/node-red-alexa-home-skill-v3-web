@@ -46,7 +46,7 @@
       </li>
       <% } %>
       <li class="tile">
-        <p class="tile-label">Node-RED add-ins online</p>
+        <p class="tile-label">Node-RED add-ins connected</p>
         <p class="tile-value"><%= a.counted ? fmt(a.clientsOnline) : DASH %></p>
         <% if (a.counted) { %><p class="tile-sub"><%= fmt(a.accountsOnline) %> accounts</p><% } %>
       </li>
@@ -77,18 +77,18 @@
   <section class="stats-section" aria-labelledby="addin-heading">
     <h2 id="addin-heading">Node-RED add-ins</h2>
     <% if (!a.counted) { %>
-    <p class="stats-empty">The app does not read add-in presence messages, so it cannot count add-ins online.</p>
+    <p class="stats-empty">Connected add-ins are not counted because the broker has not granted the presence subscription. Its state is <%= a.subscription || 'not known' %>.</p>
     <% } else { %>
     <dl class="figures">
-      <div><dt>Accounts with an add-in online</dt><dd><%= fmt(a.accountsOnline) %></dd></div>
-      <div><dt>Add-ins online</dt><dd><%= fmt(a.clientsOnline) %></dd></div>
+      <div><dt>Accounts with an add-in connected</dt><dd><%= fmt(a.accountsOnline) %></dd></div>
+      <div><dt>Add-ins connected</dt><dd><%= fmt(a.clientsOnline) %></dd></div>
     </dl>
     <% if (a.versions.length) { %>
     <div class="table-responsive">
       <table class="table admin-table" aria-labelledby="addin-heading">
-        <thead><tr><th scope="col">Version</th><th scope="col" class="num">Add-ins online</th></tr></thead>
+        <thead><tr><th scope="col">Version</th><th scope="col" class="num">Add-ins connected</th></tr></thead>
         <tbody>
-          <% a.versions.forEach(function (v) { %><tr><td class="mono" data-label="Version"><%= v.version %></td><td class="num" data-label="Add-ins online"><%= fmt(v.clients) %></td></tr><% }) %>
+          <% a.versions.forEach(function (v) { %><tr><td class="mono" data-label="Version"><%= v.version %></td><td class="num" data-label="Add-ins connected"><%= fmt(v.clients) %></td></tr><% }) %>
         </tbody>
       </table>
     </div>

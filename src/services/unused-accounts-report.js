@@ -77,7 +77,11 @@ function createReport({
       .slice(TOP_VERSIONS)
       .reduce((n, v) => n + v.clients, 0);
     return {
-      counted: s.presenceAvailable === true,
+      // Counted only while the broker grants the presence subscription,
+      // as on the Statistics page (services/admin-health.js)
+      counted:
+        s.presenceAvailable === true && s.presenceSubscription === 'granted',
+      subscription: s.presenceSubscription || null,
       accountsOnline: s.accountsOnline,
       clientsOnline: s.clientsOnline,
       versions: other ? top.concat({ version: 'other', clients: other }) : top,

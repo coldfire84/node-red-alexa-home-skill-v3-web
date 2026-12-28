@@ -88,7 +88,7 @@
         <li>Time to acknowledge, p95, covers commands that Node-RED answered before the platform deadline (Alexa 1.5 s, Google 2 s). 95 in 100 of these answers arrived within this time. An answer in time can still be an error from Node-RED.</li>
         <li>The p95 comes from the time buckets in Diagnostics, so it is approximate. If a deadline falls inside a bucket, a percentile in that bucket shows as the deadline.</li>
         <li>Node-RED add-ins connected counts add-ins whose retained presence message on <code>presence/&lt;account&gt;/&lt;install&gt;</code> says online. Add-ins send this message from version 0.5. This web process counts them live in memory.</li>
-        <li>Each add-in reports its own version, so the version is counted only in fixed groups: each known release line such as 0.5.x, later releases, pre-releases and unknown. The version as sent is never shown.</li>
+        <li>Each add-in reports its own version, so the app counts it only in fixed groups. The groups are each known release line such as 0.5.x, later releases, pre-releases and unknown. The version as sent is never shown.</li>
         <li>Add-ins are counted only while the broker grants the presence subscription on the current connection. If the broker refuses it or the subscription fails, Node-RED add-ins connected is over its limit.</li>
         <li>Left out of Alexa discovery counts stored devices that discovery does not send. These devices are invalid even with defaults, or come after the first 300 devices of their account.</li>
         <li>Commands acknowledged is near its limit below <%= health.THRESHOLDS.acknowledgedShare.warning * 100 %>% and over it below <%= health.THRESHOLDS.acknowledgedShare.critical * 100 %>%.</li>
@@ -166,7 +166,7 @@
             <p class="stats-note">Add-in versions are not recorded because recording is off. Set <code>RECORD_ADDIN_VERSIONS</code> to 1 to record them.</p>
           <% } %>
           <% if (!nr || nr.presenceSubscription !== 'granted') { %>
-            <p class="stats-note">The broker has not granted the presence subscription (state: <%= (nr && nr.presenceSubscription) || 'not known' %>). New add-in versions arrive only after it does.</p>
+            <p class="stats-note">New add-in versions are not recorded because the broker has not granted the presence subscription. Its state is <%= (nr && nr.presenceSubscription) || 'not known' %>.</p>
           <% } %>
           <div class="table-responsive">
             <table class="table table-sm stat-table">
@@ -196,7 +196,7 @@
         <li>Node-RED counts automatic traffic, such as state and response messages, presence, and the add-in's editor. Node-RED only means Node-RED was seen and nobody used the account. Either means used or seen from Node-RED.</li>
         <li>Used counts slightly high. It includes the SYNC call that Google makes after a Request Sync when Node-RED changes devices through the devices API. It also includes ReportState calls, which the Alexa app can make when someone only opens it.</li>
         <li>Accounts by add-in version counts accounts whose Node-RED sent a valid presence message in the last 30 days, by the version group last reported (<code>accounts.addInVersion</code>). The groups are each known release line such as 0.5.x, later, pre-release and unknown.</li>
-        <li>Versions are recorded only when <code>RECORD_ADDIN_VERSIONS</code> is 1 and the broker grants the presence subscription. The page shows a note when either is missing.</li>
+        <li>Versions are recorded only when <code>RECORD_ADDIN_VERSIONS</code> is 1 and the broker grants the presence subscription.</li>
         <li>Node-RED seen, no version recorded counts accounts whose Node-RED was seen in the last 30 days and that have no version group. Most of these run add-ins before version 0.5. The row also counts accounts on version 0.5 or later whose version was not recorded, for example because recording was off or the add-in sent no presence message in the period.</li>
       </ul>
     </details>
@@ -230,7 +230,7 @@
         <figure class="stats-figure" id="node-red">
           <figcaption><h3>Connected add-ins by version</h3></figcaption>
           <% if (!nr || !nr.presenceAvailable || nr.presenceSubscription !== 'granted') { %>
-            <p class="stats-empty">The broker has not granted the presence subscription (state: <%= (nr && nr.presenceSubscription) || 'not known' %>), so connected add-ins are not counted.</p>
+            <p class="stats-empty">Connected add-ins are not counted because the broker has not granted the presence subscription. Its state is <%= (nr && nr.presenceSubscription) || 'not known' %>.</p>
           <% } else if (nr.versions.length === 0) { %>
             <p class="stats-empty">No add-in is connected.</p>
           <% } else { %>
@@ -466,7 +466,7 @@
         <li>Two copies of one install counts each time 2 copies of one install started replacing each other on the broker, for example after a backup was restored on a second machine. The count starts again from 0 when the app restarts. Still running counts the ones with a change in the last 15 minutes.</li>
         <li>Emails about two copies go out only when <code>EMAIL_DUPLICATE_INSTALLS</code> is 1. The row shows Off when it is not. An account gets at most 1 of these emails a week.</li>
         <li>Presence messages naming another account are messages whose client ID in the topic names another account. The app ignores them.</li>
-        <li>Broker subscriptions shows the answer of the broker to each subscription of the web app on its current connection: granted, refused, failed, pending or disconnected. The log shows the same answers.</li>
+        <li>Broker subscription shows the answer of the broker to each subscription of the web app on its current connection. The answer is granted, refused, failed, pending or disconnected. The log shows the same answers.</li>
         <li>Without <code>state/#</code> or <code>response/#</code>, state reports and command answers stop until the next connection. Without <code>presence/+/+</code>, connected add-ins are not counted and Health shows the problem.</li>
       </ul>
     </details>

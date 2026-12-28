@@ -75,12 +75,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(r.periods.map((p) => p.highlighted), [false, true, false, false]);
   });
 
-  await t.test('the add-in counts follow the Node-RED client counts, or say they are not counted in this build', async () => {
+  await t.test('the add-in counts follow the Node-RED client counts while the broker grants presence', async () => {
     const counted = reportModule.createReport({
       clock: () => new Date(NOW),
       nodeRedClients: () => ({
         summary: () => ({
           presenceAvailable: true,
+          presenceSubscription: 'granted',
           accountsOnline: 3,
           clientsOnline: 9,
           versions: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ version: '0.5.' + n, clients: 1 })).concat({ version: '0.4.0', clients: 2 }),
@@ -93,9 +94,19 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(r.addIns.versions.length, 6, 'the top five and other');
     assert.deepEqual(r.addIns.versions.at(-1), { version: 'other', clients: 4 });
     assert.equal(r.addIns.withoutPresence24h, 4);
+    // Not granted: not counted, and the state is passed on for the page
+    const waiting = reportModule.createReport({
+      clock: () => new Date(NOW),
+      nodeRedClients: () => ({
+        summary: () => ({ presenceAvailable: true, presenceSubscription: 'refused', accountsOnline: 0, clientsOnline: 0, versions: [], withoutPresence24h: 0 }),
+      }),
+    });
+    const w = (await waiting.getAsync()).addIns;
+    assert.equal(w.counted, false);
+    assert.equal(w.subscription, 'refused');
     const live = (await report.getAsync()).addIns;
     const summary = nodeRedClients.summary();
-    assert.equal(live.counted, summary.presenceAvailable);
+    assert.equal(live.counted, summary.presenceAvailable === true && summary.presenceSubscription === 'granted');
     assert.equal(live.withoutPresence24h, summary.withoutPresence24h);
   });
 
@@ -111,7 +122,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(page.text, /Never set up/);
     assert.match(page.text, /No use since 24 Dec 2026/);
     assert.match(page.text, /An incomplete period starts before 24 Dec 2026/);
-    if (!nodeRedClients.summary().presenceAvailable) assert.match(page.text, /cannot count add-ins online/);
+    // The test broker answers no subscriptions, so add-ins are not counted
+    if (nodeRedClients.summary().presenceSubscription !== 'granted') assert.match(page.text, /Connected add-ins are not counted because the broker has not granted the presence subscription/);
     for (const u of made)
       for (const value of [u.username, u.email, String(u._id)]) assert.ok(!page.text.includes(value), value);
     assert.equal(await snapshot(), before);
