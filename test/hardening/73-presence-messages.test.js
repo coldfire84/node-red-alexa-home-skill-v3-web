@@ -107,11 +107,17 @@ module.exports = async (t, { broker, SRC }) => {
 
   await t.test('versions are counted in a few fixed shapes; anything else is unknown', async () => {
     const cases = [
-      ['0.5.0', '0.5.0'],
-      ['0.5.12', '0.5.12'],
-      ['0.5.0-beta.1', '0.5.0-pre'],
-      ['0.5.0-anything-at-all', '0.5.0-pre'],
-      ['1234.0.0', '1234.0.0'],
+      ['0.5.0', '0.5.x'],
+      ['0.5.12', '0.5.x'],
+      ['0.5.1234', '0.5.x'],
+      ['0.5.0-beta.1', 'pre-release'],
+      ['0.6.0-rc.1', 'pre-release'],
+      ['0.5.0-anything-at-all', 'pre-release'],
+      ['0.6.0', 'later'],
+      ['1.0.0', 'later'],
+      ['1234.0.0', 'later'],
+      ['0.4.9', 'unknown'],
+      ['0.4.9-beta', 'unknown'],
       ['12345.0.0', 'unknown'],
       ['0.5', 'unknown'],
       ['0.5.0.1', 'unknown'],
@@ -123,11 +129,14 @@ module.exports = async (t, { broker, SRC }) => {
       [undefined, 'unknown'],
       [{ toString: () => '0.5.0' }, 'unknown'],
     ];
+    // A short fixed list: every case maps into it
+    assert.deepEqual(format.BUCKETS, ['0.5.x', 'later', 'pre-release', 'unknown']);
+    for (const [version] of cases) assert.ok(format.BUCKETS.includes(format.versionBucket(version)));
     for (const [version, bucket] of cases) assert.equal(format.versionBucket(version), bucket, String(version));
     // Counted only for the Node-RED add-in and the schema this app reads,
     // from the message only
-    assert.equal(format.countedVersion({ status: 'online', schema: 1, version: '0.5.1' }), '0.5.1');
-    assert.equal(format.countedVersion({ status: 'online', schema: 1, type: 'node-red', version: '0.5.1' }), '0.5.1');
+    assert.equal(format.countedVersion({ status: 'online', schema: 1, version: '0.5.1' }), '0.5.x');
+    assert.equal(format.countedVersion({ status: 'online', schema: 1, type: 'node-red', version: '0.5.1' }), '0.5.x');
     assert.equal(format.countedVersion({ status: 'online', schema: 1, type: 'other', version: '0.5.1' }), 'unknown');
     assert.equal(format.countedVersion({ status: 'online', schema: 2, version: '0.5.1' }), 'unknown');
     assert.equal(format.countedVersion({ status: 'online' }), 'unknown');
@@ -146,13 +155,56 @@ module.exports = async (t, { broker, SRC }) => {
     const before = nodeRedClients.summary();
     const topic = 'presence/presence-counted/' + INSTALL;
     const message = { status: 'online', schema: 1, type: 'node-red', version: '0.5.3', devices: ['1'] };
-    // Older client IDs as the last level are counted too, without a version
-    // unless the message has one
     broker.emit('message', topic, Buffer.from(JSON.stringify(message)), { retain: true });
     const during = nodeRedClients.summary();
     assert.equal(during.clientsOnline, before.clientsOnline + 1);
-    assert.ok(during.versions.some((v) => v.version === '0.5.3'));
+    assert.ok(during.versions.some((v) => v.version === '0.5.x'));
+    assert.ok(!JSON.stringify(during).includes('0.5.3'), 'never the version as sent');
     broker.emit('message', topic, Buffer.alloc(0), {});
     assert.equal(nodeRedClients.summary().clientsOnline, before.clientsOnline);
+  });
+
+  await t.test('one install is one client, whether named by its install ID or its MQTT client ID', async () => {
+    const before = nodeRedClients.summary().clientsOnline;
+    const online = Buffer.from(JSON.stringify({ status: 'online', schema: 1, version: '0.5.0' }));
+    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, online, {});
+    broker.emit('message', 'presence/presence-alias/' + INSTALL, online, {});
+    assert.equal(nodeRedClients.summary().clientsOnline, before + 1);
+    // Offline on the other form clears it
+    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, Buffer.alloc(0), {});
+    assert.equal(nodeRedClients.summary().clientsOnline, before);
+    assert.equal(format.clientKey('nrash-' + INSTALL), INSTALL);
+    assert.equal(format.clientKey('nrash-0.5.0-1f2e'), 'nrash-0.5.0-1f2e');
+  });
+
+  await t.test('each subscription answer is logged; Admin gets every subscription', async () => {
+    const logger = require(path.join(SRC, 'loaders', 'logger'));
+    const lines = [];
+    const log = logger.log;
+    const before = broker.subscribe;
+    const asked = [];
+    logger.log = (level, message) => lines.push([level, message]);
+    broker.subscribe = (filter, options, callback) => asked.push({ filter, callback });
+    try {
+      broker.emit('connect');
+      asked[0].callback(null, [{ topic: 'state/#', qos: 0 }]);
+      asked[1].callback(null, [{ topic: 'response/#', qos: 128 }]);
+      asked[2].callback(new Error('closed'));
+    } finally {
+      logger.log = log;
+      broker.subscribe = before;
+    }
+    const answers = lines.filter(([, m]) => /Subscription to/.test(m));
+    assert.deepEqual(answers, [
+      ['info', '[MQTT] Subscription to state/#: granted at QoS 0'],
+      ['error', '[MQTT] Subscription to response/#: refused'],
+      ['error', '[MQTT] Subscription to presence/+/+: failed'],
+    ]);
+    assert.deepEqual(
+      Object.fromEntries(Object.entries(nodeRedClients.summary().subscriptions).map(([f, s]) => [f, s.state])),
+      { 'state/#': 'granted', 'response/#': 'refused', 'presence/+/+': 'failed' }
+    );
+    // Later tests start from no connection
+    broker.emit('close');
   });
 };

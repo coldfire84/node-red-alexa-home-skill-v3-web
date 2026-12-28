@@ -7,13 +7,15 @@
 // payload when the install goes (services/presence-format.js). The web app
 // subscribes to presence/+/+ (services/mqtt-topics.js). presenceAvailable
 // is true when that subscription is in this build, so the page shows
-// connected clients; without it the page says they are not counted. The
-// clients inventory (services/clients.js) keeps what each install last
-// reported in MongoDB; these counters are this process's live view.
+// connected clients; without it the page says they are not counted. These
+// counters are this process's live view; services/add-in-versions.js keeps
+// the last version group per account.
 //
 // Versions are what each client says about itself: they are only counted,
-// grouped into a few fixed shapes ("0.5.0", "0.5.0-pre", "unknown"; see
-// presence-format.js countedVersion()), so no reported text is ever shown.
+// grouped into a short fixed list ("0.5.x", "later", "pre-release",
+// "unknown"; presence-format.js countedVersion()), so no reported text is
+// ever shown. One install is one client, whether its topic level is its
+// install ID or its MQTT client ID (presence-format.js clientKey()).
 //
 // Older add-ins send no presence. Accounts whose Node-RED answered a
 // command or reported state in the last 24 hours, without any presence
@@ -29,12 +31,12 @@
 // through services/mqtt-inbound.js (topic shape, payload size, client ID
 // length and JSON checked once); malformed ones are not counted.
 const parseInbound = require('./mqtt-inbound').parse;
-const { countedVersion } = require('./presence-format');
+const { countedVersion, clientKey, BUCKETS } = require('./presence-format');
 const mqttTopics = require('./mqtt-topics');
 const TRAFFIC_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_ACCOUNTS = 100000;
 // Any user may publish presence/<own username>/<anything>: at most this
-// many clients are kept per account, the oldest dropped (as presence.js)
+// many clients are kept per account, the oldest dropped
 const MAX_CLIENTS = 20;
 
 function createNodeRedClients(options = {}) {
@@ -98,7 +100,8 @@ function createNodeRedClients(options = {}) {
           prune();
           if (presenceSeen.size >= maxAccounts) return;
         }
-        handlePresence(username, message.clientId, message.payload);
+        // One install is one client, whichever form its topic level takes
+        handlePresence(username, clientKey(message.clientId), message.payload);
       } else {
         // An account already counted is always refreshed; a new one only
         // while there is room (after dropping the ones gone quiet)
@@ -172,7 +175,7 @@ function createNodeRedClients(options = {}) {
           (a, b) =>
             b.clients - a.clients ||
             (a.version === 'unknown') - (b.version === 'unknown') ||
-            compareVersions(b.version, a.version)
+            BUCKETS.indexOf(a.version) - BUCKETS.indexOf(b.version)
         ),
       activeAccounts24h: traffic.size,
       answeredAccounts24h: answers.size,
@@ -181,23 +184,12 @@ function createNodeRedClients(options = {}) {
       // pending, granted, refused, failed or disconnected; null when not
       // known (no broker connection yet, or not attached)
       presenceSubscription: presence ? presence.state : null,
+      // Every subscription's state: { filter: { state, qos } }, or null
+      subscriptions: states,
     };
   }
 
   return { handle, attach, reset, summary };
-}
-
-function compareVersions(a, b) {
-  const pa = String(a).split(/[.+-]/);
-  const pb = String(b).split(/[.+-]/);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const na = Number(pa[i]);
-    const nb = Number(pb[i]);
-    if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
-    if ((pa[i] || '') !== (pb[i] || ''))
-      return (pa[i] || '') < (pb[i] || '') ? -1 : 1;
-  }
-  return 0;
 }
 
 module.exports = Object.assign(createNodeRedClients(), {

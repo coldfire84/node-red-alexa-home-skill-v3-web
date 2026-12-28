@@ -14,9 +14,9 @@ module.exports = async (t, { SRC, fixtures }) => {
   const Topics = fixtures.model('topics');
 
   await t.test('the lists are unchanged', async () => {
-    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/#']);
+    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+']);
     // Topics documents are matched by their whole list, in this order
-    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'presence/ann/#']);
+    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'presence/ann/+']);
     assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#', 'presence/+/+']);
     assert.equal(topics.PRESENCE_SUBSCRIPTION, 'presence/+/+');
     // Presence at QoS 1: the empty message saying an install went is not

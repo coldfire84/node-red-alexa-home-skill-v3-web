@@ -91,19 +91,38 @@ function tiles(stats) {
   // report alone does not count) means the web app has lost the broker or
   // its presence subscription. Older add-ins send no presence, so they
   // alone never make it fail.
-  const counted = Boolean(nr && nr.presenceAvailable);
-  const clients = !counted ? 'none' : nr.clientsOnline === 0 && nr.answeredWithPresence24h > 0 ? 'critical' : 'ok';
+  // Counted only while the broker has granted the presence subscription on
+  // this connection; a refusal or failure is over the limit, as nothing
+  // connected can be seen.
+  const grant = nr && nr.presenceAvailable ? nr.presenceSubscription : null;
+  const counted = grant === 'granted';
+  const notGranted = grant === 'refused' || grant === 'failed';
+  const clients = notGranted
+    ? 'critical'
+    : !counted
+      ? 'none'
+      : nr.clientsOnline === 0 && nr.answeredWithPresence24h > 0
+        ? 'critical'
+        : 'ok';
   out.push({
     id: 'clients',
     label: 'Node-RED clients connected',
     value: counted ? fmt(nr.clientsOnline) : 'Not counted',
-    sub: counted ? fmt(nr.accountsOnline) + ' accounts, now' : 'Presence messages are not read yet',
+    sub: counted
+      ? fmt(nr.accountsOnline) + ' accounts, now'
+      : grant
+        ? 'Presence subscription ' + grant
+        : 'Presence messages are not read yet',
     delta: null,
     trend: null,
     trendNote: 'Counted live; no history is kept',
     status: clients,
     phrase: 'Node-RED clients connected',
-    statusText: clients === 'critical' ? 'None connected, though Node-RED with presence answered commands in the last 24 hours' : STATUS_TEXT[clients],
+    statusText: notGranted
+      ? 'The broker did not grant the presence subscription'
+      : clients === 'critical'
+        ? 'None connected, though Node-RED with presence answered commands in the last 24 hours'
+        : STATUS_TEXT[clients],
   });
 
   const share = level(enough ? now.acknowledgedShare : null, THRESHOLDS.acknowledgedShare, true);

@@ -232,9 +232,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       presenceAvailable: true,
       accountsOnline: 3,
       clientsOnline: 4,
-      // The version comes from the message only, never the client ID
+      // The version comes from the message only, never the client ID, and
+      // is counted in fixed groups
       versions: [
-        { version: '0.5.0', clients: 2 },
+        { version: '0.5.x', clients: 2 },
         { version: 'unknown', clients: 2 },
       ],
       activeAccounts24h: 2,
@@ -242,6 +243,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       answeredWithPresence24h: 1,
       withoutPresence24h: 1,
       presenceSubscription: null,
+      subscriptions: null,
     });
     // Retained messages come again after a reconnect
     nodeRed.reset();
@@ -299,6 +301,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       answeredWithPresence24h: 0,
       withoutPresence24h: 0,
       presenceSubscription: null,
+      subscriptions: null,
     });
     // The client ID's length is bounded; a version is never read from it
     send('presence/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));

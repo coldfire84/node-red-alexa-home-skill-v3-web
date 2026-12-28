@@ -7,9 +7,13 @@
 // and "granted", "refused" (a return code of 128: the broker's ACL said no)
 // or "failed" after it; "disconnected" once the connection closes, as a
 // grant does not outlive its connection. An answer for an earlier
-// connection is ignored. The admin statistics page shows the states;
-// nothing else depends on them.
+// connection is ignored. Each answer is logged (an error when the broker
+// did not grant it: without state/# or response/# commands and state do not
+// work until the next connect). The admin statistics page shows the states
+// and its connected clients figure uses the presence grant. No retries: the
+// next connect subscribes again.
 ///////////////////////////////////////////////////////////////////////////
+const logger = require('../loaders/logger');
 
 /** subscriptions: the topic filters; qosOf(filter): the QoS to ask for. */
 function createSubscriptions(subscriptions, qosOf = () => 0) {
@@ -24,7 +28,16 @@ function createSubscriptions(subscriptions, qosOf = () => 0) {
     for (const filter of subscriptions) {
       states[filter] = { state: 'pending', qos: null };
       const settle = (state, qos = null) => {
-        if (current === attempt) states[filter] = { state, qos };
+        if (current !== attempt) return;
+        states[filter] = { state, qos };
+        logger.log(
+          state === 'granted' ? 'info' : 'error',
+          '[MQTT] Subscription to ' +
+            filter +
+            ': ' +
+            state +
+            (state === 'granted' ? ' at QoS ' + qos : '')
+        );
       };
       try {
         client.subscribe(filter, { qos: qosOf(filter) }, (error, granted) => {
