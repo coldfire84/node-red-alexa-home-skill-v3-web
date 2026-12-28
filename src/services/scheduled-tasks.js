@@ -506,6 +506,8 @@ function createRunner({
         trigger,
         by: kind.trigger === 'admin' ? before.request.by : undefined,
         startedAt: now,
+        // The run hour saved for the task (the admin's setting)
+        hourUtc: before.hourUtc,
       };
     }
     return null;
@@ -665,6 +667,8 @@ function createRunner({
     const ctx = {
       apply,
       now: claim.startedAt,
+      // The saved run hour, UTC (the task's own default until one is saved)
+      hourUtc: Number.isInteger(claim.hourUtc) ? claim.hourUtc : task.hourUtc,
       clock,
       limits: Object.freeze(Object.assign({}, limits)),
       signal: controller.signal,

@@ -99,6 +99,14 @@ function warnings({ limits, hourUtc }) {
 const NOT_LIVE =
   'Runs are blocked until the privacy notice about deleting unused accounts after 1 year takes effect. You can start test runs.';
 
+// The job's settings with the run hour saved for the task, so deletion
+// days are rounded up to the hour the task really runs at
+function settingsFor(ctx) {
+  return Number.isInteger(ctx.hourUtc)
+    ? Object.freeze(Object.assign({}, job.SETTINGS, { runHourUtc: ctx.hourUtc }))
+    : job.SETTINGS;
+}
+
 const task = {
   name: 'inactive-accounts',
   title: 'Delete unused accounts',
@@ -116,6 +124,7 @@ const task = {
   async run(ctx) {
     const Mailer = require('../sendemail');
     return job.runAsync({
+      settings: settingsFor(ctx),
       apply: ctx.apply,
       clock: ctx.clock,
       limits: ctx.limits,
@@ -127,8 +136,21 @@ const task = {
     });
   },
   async forecast(ctx) {
-    return job.forecastAsync({ clock: ctx.clock, limits: ctx.limits });
+    return job.forecastAsync({
+      clock: ctx.clock,
+      limits: ctx.limits,
+      signal: ctx.signal,
+      settings: settingsFor(ctx),
+    });
   },
 };
 
-module.exports = { task, limitsFrom, facts, warnings, DEFAULTS, NOT_LIVE };
+module.exports = {
+  task,
+  limitsFrom,
+  facts,
+  warnings,
+  settingsFor,
+  DEFAULTS,
+  NOT_LIVE,
+};

@@ -1019,13 +1019,15 @@ async function runAsync({
  * send fails: what is due at 7, 30 and 90 days from now, and a day-by-day
  * simulation of daily runs at the pace, window and deletion cap, from the
  * dates of the accounts due in the next 90 days. Reads only; works on
- * counts by day after the database read.
+ * counts by day after the database read. signal: stops the read early
+ * (the result is then incomplete).
  */
 async function forecastAsync({
   now,
   clock,
   limits,
   scope,
+  signal,
   settings = SETTINGS,
 } = {}) {
   const start = now ? new Date(now) : clock ? clock() : new Date();
@@ -1059,6 +1061,9 @@ async function forecastAsync({
   let read = 0;
   try {
     for await (const account of cursor) {
+      // Stopped (shutdown, or the lease): the caller records the run as
+      // interrupted and discards this forecast
+      if (signal && signal.aborted) break;
       if (++read % YIELD_EVERY === 0) await yieldAsync();
       for (const days of horizons) {
         const plan = planFor(
