@@ -166,6 +166,44 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(bearer.headers['set-cookie'], undefined);
   });
 
+  await t.test('sign-in makes no second session write: it works when that write would fail', async () => {
+    const path = require('path');
+    const session = require(require.resolve('express-session', { paths: [SRC] }));
+    const createApp = require(path.join(SRC, 'server', 'create-app'));
+    // A store that refuses a second write to the same session: sign-in
+    // must need only Passport's own save of the new session
+    class OneWriteStore extends session.MemoryStore {
+      constructor() {
+        super();
+        this.writes = new Map();
+      }
+      set(sid, sess, cb) {
+        const n = (this.writes.get(sid) || 0) + 1;
+        this.writes.set(sid, n);
+        if (n > 1 && sess.passport && !this.allowMore) return cb(new Error('store unavailable'));
+        return super.set(sid, sess, cb);
+      }
+    }
+    const store = new OneWriteStore();
+    const small = createApp({ sessionStore: store, cookieSecret: 'one-write-secret' });
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(small, user);
+    assert.equal((await agent.get('/devices').redirects(0)).status, 200);
+    const token = tokenOf((await agent.get('/my-account')).text);
+    assert.match(token, /^[\w-]{43}$/);
+    // The token is the keyed HMAC of the session ID, not stored in it
+    const sid = [...store.writes.keys()].at(-1);
+    const expected = require('crypto').createHmac('sha256', 'one-write-secret').update('csrf:' + sid).digest('base64url');
+    assert.equal(token, expected);
+    const stored = await new Promise((resolve) => store.get(sid, (e, s) => resolve(s)));
+    assert.equal(stored.csrf, undefined);
+    // And it signs out
+    store.allowMore = true;
+    const out = await agent.post('/logout').set('Origin', SITE_ORIGIN).type('form').send({ _csrf: token }).redirects(0);
+    assert.equal(out.status, 302);
+    assert.equal(out.headers.location, '/');
+  });
+
   await t.test('a new token after signing in again', async () => {
     const { user, agent, token } = await session();
     await post(agent, { _csrf: token });

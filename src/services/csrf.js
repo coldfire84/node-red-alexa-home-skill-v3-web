@@ -2,16 +2,15 @@
 ///////////////////////////////////////////////////////////////////////////
 // A CSRF token for signed-in browser sessions
 ///////////////////////////////////////////////////////////////////////////
-// One random token per signed-in session (32 bytes, base64url), kept in the
-// session. It is created when sign-in completes (issueOnSignIn wraps
-// req.login), and saved with the new session before the answer, so the
-// pages after it all render the same token. A session from before this
-// change gets one on its first page; an existing token is never replaced,
-// and a request is checked against the session's token as it is then. Forms send it as
-// the _csrf field, scripts as the X-CSRF-Token header. Signed-out visitors
-// get no token, so no session is started for them (saveUninitialized
-// stays false). Passport starts a new session on sign-in and sign-out, so
-// the token changes with them.
+// The token is an HMAC-SHA256 of the session ID, keyed with the session
+// secret (COOKIE_SECRET), in base64url (43 characters). Nothing is stored:
+// sign-in makes no session write beyond Passport's own, so it cannot fail
+// on one. Passport starts a new session (a new ID) on sign-in and
+// sign-out, so the token changes with them, and every page of one session
+// renders the same token. A request is checked against the token of its
+// own session. Forms send it as the _csrf field, scripts as the
+// X-CSRF-Token header. Signed-out visitors get no token, so no session is
+// started for them (saveUninitialized stays false).
 //
 // Used for sign-out (routes/default.js). Other session POSTs rely on the
 // Origin/Referer check (services/web-utils.js sameOriginRequests).
@@ -20,21 +19,25 @@ const crypto = require('crypto');
 
 const FIELD = '_csrf';
 const HEADER = 'X-CSRF-Token';
+// The key, set on each request by keyedBy() (one per app)
+const KEY = Symbol('csrfKey');
 
 const signedIn = (req) =>
   Boolean(req.session && req.isAuthenticated && req.isAuthenticated());
 
-/** The session's token, created when needed; undefined when signed out. */
+/** The session's token; undefined when signed out. */
 function token(req) {
-  if (!signedIn(req)) return undefined;
-  if (typeof req.session.csrf !== 'string')
-    req.session.csrf = crypto.randomBytes(32).toString('base64url');
-  return req.session.csrf;
+  if (!signedIn(req) || typeof req.sessionID !== 'string' || !req[KEY])
+    return undefined;
+  return crypto
+    .createHmac('sha256', req[KEY])
+    .update('csrf:' + req.sessionID)
+    .digest('base64url');
 }
 
 /** True when the request carries the session's token. */
 function valid(req) {
-  const expected = req.session && req.session.csrf;
+  const expected = token(req);
   const given = (req.body && req.body[FIELD]) || req.get(HEADER);
   if (typeof expected !== 'string' || typeof given !== 'string') return false;
   const a = Buffer.from(expected);
@@ -42,28 +45,14 @@ function valid(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/**
- * Middleware (after passport.initialize): a sign-in that starts a session
- * (Passport regenerates it) creates the token in the new session and saves
- * it before the sign-in goes on. Sign-ins without a session (the API's
- * bearer and basic authentication) are left alone.
- */
-function issueOnSignIn(req, res, next) {
-  const logIn = req.logIn;
-  if (typeof logIn !== 'function') return next();
-  req.login = req.logIn = function (user, options, done) {
-    if (typeof options === 'function') {
-      done = options;
-      options = {};
-    }
-    options = options || {};
-    return logIn.call(this, user, options, function (err) {
-      if (err || options.session === false || !req.session) return done(err);
-      token(req);
-      req.session.save(done);
-    });
+/** Middleware: the key for this app's tokens (the session secret). */
+function keyedBy(secret) {
+  if (typeof secret !== 'string' || secret === '')
+    throw new Error('the CSRF token needs the session secret');
+  return function (req, res, next) {
+    req[KEY] = secret;
+    next();
   };
-  next();
 }
 
 /** Middleware: res.locals.csrfToken for the pages of signed-in sessions. */
@@ -72,4 +61,4 @@ function exposeToken(req, res, next) {
   next();
 }
 
-module.exports = { FIELD, HEADER, token, valid, issueOnSignIn, exposeToken };
+module.exports = { FIELD, HEADER, token, valid, keyedBy, exposeToken };

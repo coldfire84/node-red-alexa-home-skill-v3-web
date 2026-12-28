@@ -307,10 +307,10 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   app.use(passport.initialize());
   app.use(passport.session());
-  // The CSRF token: created at sign-in, and shown on signed-in pages
-  // (services/csrf.js)
+  // The CSRF token: derived from the session ID with the session secret,
+  // and shown on signed-in pages (services/csrf.js)
   const csrf = require('../services/csrf');
-  app.use(csrf.issueOnSignIn);
+  app.use(csrf.keyedBy(cookieSecret));
   app.use(csrf.exposeToken);
   // Configure static content
   // The device rules the server applies, for the portal's device form
