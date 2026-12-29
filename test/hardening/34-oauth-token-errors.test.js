@@ -112,6 +112,36 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(outcome.res.body.access_token, undefined);
     });
 
+    await t.test('a server fault answers 500 server_error, with no database detail', async () => {
+      const user = await fixtures.createUser();
+      const application = await fixtures.createApplication('fault.example.test');
+      await oauthModels.GrantCode.create({ user: user._id, application: application._id, active: true });
+      const refresh = await oauthModels.RefreshToken.create({ user: user._id, application: application._id });
+      const findOne = oauthModels.GrantCode.findOne;
+      oauthModels.GrantCode.findOne = () => {
+        const e = new Error('E11000 duplicate key error collection: users.grantcodes index: code_1 dup key');
+        e.name = 'MongoServerError';
+        e.code = 11000;
+        return Promise.reject(e);
+      };
+      let outcome;
+      try {
+        outcome = await catchingEscapes(() =>
+          exchange({
+            grant_type: 'refresh_token',
+            refresh_token: refresh.token,
+            client_id: String(application.oauth_id),
+            client_secret: application.oauth_secret,
+          })
+        );
+      } finally {
+        oauthModels.GrantCode.findOne = findOne;
+      }
+      assert.equal(outcome.res.status, 500);
+      assert.equal(outcome.res.body.error, 'server_error');
+      assert.doesNotMatch(JSON.stringify(outcome.res.body), /E11000|grantcodes|duplicate|11000/);
+    });
+
   } finally {
     // Exceptions from a revision without the fix can arrive a moment later
     await new Promise((resolve) => setTimeout(resolve, 200));

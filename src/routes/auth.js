@@ -314,9 +314,29 @@ const BAD_REQUEST_ERRORS = new Set([
   'unsupported_grant_type',
   'unauthorized_client',
 ]);
+// A server fault always answers 500 server_error with a fixed description:
+// a database error's code or message (which can hold stored values) is
+// logged here by its kind only, never sent
+const SERVER_ERROR = {
+  status: 500,
+  code: 'server_error',
+  message: 'The server could not complete the request',
+};
 function tokenErrorHandler(err, req, res, next) {
   if (err instanceof TokenError && BAD_REQUEST_ERRORS.has(err.code)) {
     err.status = 400;
+  }
+  var status = err && Number.isInteger(err.status) ? err.status : 500;
+  if (status < 400 || status >= 500) {
+    logger.log(
+      'error',
+      '[OAuth Server] Token endpoint fault: ' +
+        String((err && err.name) || 'Error').slice(0, 40) +
+        (err && err.code !== undefined
+          ? ', code ' + String(err.code).slice(0, 20)
+          : '')
+    );
+    return tokenErrors(SERVER_ERROR, req, res, next);
   }
   // RFC 6749 section 5.2: a failed Basic authentication is challenged
   if (err && err.code === 'invalid_client' && req.basicCredentials) {
