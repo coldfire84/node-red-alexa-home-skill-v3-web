@@ -145,6 +145,22 @@ module.exports = function fixtures(SRC) {
     }
   }
 
+  /**
+   * Waits for the mail work sign-up, lost password and verification resend
+   * do after answering (services/account-mail.js, 0.60). Nothing to wait
+   * for on revisions before it.
+   */
+  async function mailSettled() {
+    let accountMail;
+    try {
+      accountMail = require(path.join(SRC, 'services', 'account-mail'));
+    } catch (e) {
+      if (e.code === 'MODULE_NOT_FOUND') return;
+      throw e;
+    }
+    await accountMail.whenIdle();
+  }
+
   const basicAuth = (account, password = PASSWORD) =>
     'Basic ' + Buffer.from(account.username + ':' + password).toString('base64');
 
@@ -164,5 +180,6 @@ module.exports = function fixtures(SRC) {
     view,
     basicAuth,
     productionAccountIndexes,
+    mailSettled,
   };
 };

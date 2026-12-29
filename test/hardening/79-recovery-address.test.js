@@ -48,16 +48,20 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.deepEqual(links.map((l) => [l.token, l.revision]), [[link.token, 0]]);
   });
 
-  await t.test('a password reset that matches two accounts sends nothing and shows the support address', async () => {
+  await t.test('a password reset that matches two accounts sends no link, and emails the support address to it', async () => {
     const shared = 'shared-' + stamp + '@example.test';
     const holder = await fixtures.createUser({ email: shared });
     const other = await fixtures.createUser();
     await Account.updateOne({ _id: other._id }, { $set: { emailChange: { previous: shared, at: new Date() } } });
     const since = mail.length;
     const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: shared });
-    assert.equal(res.status, 409);
-    assert.equal(res.text, 'The password reset email could not be sent. support@cb-net.co.uk');
-    assert.equal(mail.length, since, 'no email');
+    // The same answer as any address (99-email-enumeration)
+    assert.equal(res.status, 202);
+    assert.match(res.text, /^If shared-.* belongs to an account/);
+    await fixtures.mailSettled();
+    const sent = mail.slice(since);
+    assert.deepEqual(sent.map((m) => m.to), [shared]);
+    assert.ok(sent[0].text.includes('support@cb-net.co.uk'), 'the support address');
     assert.equal(await LostPassword.countDocuments({ user: { $in: [holder._id, other._id] } }), 0);
   });
 };

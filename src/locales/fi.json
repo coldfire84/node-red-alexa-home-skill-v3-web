@@ -578,21 +578,15 @@
     "passwordComplexity": "Salasanassa on oltava vähintään 12 merkkiä, ja siinä on oltava isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "emailFormat": "Sähköpostiosoitteen muoto on väärä.",
     "usernameFormat": "Käyttäjätunnuksen muoto on väärä.",
-    "verificationSent": "Vahvistusviesti on lähetetty osoitteeseen {{email}}. Vahvista tilisi, jotta voit käyttää palvelua.",
-    "verificationFailed": "Vahvistusviestiä ei voitu lähettää.",
     "creationFailed": "Tiliä ei voitu luoda.",
     "requiredFields": "Täytä kaikki kentät.",
-    "emailExists": "Tällä sähköpostiosoitteella on jo tili.",
     "tokenNotFound": "Vahvistuskoodia ei löytynyt.",
     "tokenAccountNotFound": "Tähän vahvistuskoodiin ei liity tiliä.",
     "alreadyVerified": "Tili on jo vahvistettu.",
     "verified": "Tilisi on vahvistettu. Voit nyt kirjautua sisään.",
     "fillInToken": "Anna sähköpostissa saamasi koodi.",
     "updateFailed": "Tiliä ei voitu päivittää.",
-    "accountNotFoundEmail": "Tällä sähköpostiosoitteella ei löytynyt tiliä. Tarkista osoite.",
-    "verificationResent": "Vahvistusviesti on lähetetty osoitteeseen {{email}}.",
     "missingEmail": "Anna sähköpostiosoitteesi.",
-    "verificationTokenFailed": "Vahvistusviestiä ei voitu luoda ja lähettää.",
     "enterCurrentPassword": "Anna nykyinen salasanasi.",
     "tooManyAttempts": "Liian monta yritystä. Odota hetki ja yritä sitten uudelleen.",
     "currentPasswordIncorrect": "Nykyinen salasana on väärin.",
@@ -600,10 +594,6 @@
     "passwordProblem": "Uuden salasanan asettamisessa oli ongelma.",
     "passwordError": "Uutta salasanaa ei voitu asettaa.",
     "tokenUnknown": "Nollauskoodia ei tunnistettu. Se on ehkä vanhentunut tai jo käytetty.",
-    "userNotFoundEmail": "Tällä sähköpostiosoitteella ei löytynyt tiliä.",
-    "resetSent": "Salasanan nollausviesti on lähetetty osoitteeseen {{email}}.",
-    "resetFailed": "Salasanan nollausviestiä ei voitu lähettää.",
-    "resetError": "Salasanan nollausviestiä ei voitu luoda.",
     "renderFailed": "Sivun näyttäminen epäonnistui!",
     "uniqueNames": "Varmista, että laitteillasi on eri nimet!",
     "maxDevices": "Sinulla voi olla enintään {{max}} laitetta, eli enimmäismäärä, jonka Alexa sallii yhdelle tilille.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Kukin laite voi esiintyä pyynnössä vain kerran.",
     "changedDuringUpdate": "Laite muuttui päivityksen aikana, lähetä päivitys uudelleen.",
     "sessionEnded": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään ja tee muutos uudelleen.",
-    "emailChangeNotSent": "Emme voineet lähettää viestiä nykyiseen osoitteeseesi, joten sähköpostiosoitettasi ei vaihdettu. Yritä uudelleen."
+    "emailChangeNotSent": "Emme voineet lähettää viestiä nykyiseen osoitteeseesi, joten sähköpostiosoitettasi ei vaihdettu. Yritä uudelleen.",
+    "signUpSent": "Tarkista sähköpostisi. Lähetimme osoitteeseen {{email}} viestin, jossa on seuraava vaihe. Viestin saapuminen voi kestää muutaman minuutin, joten tarkista myös roskapostikansio.",
+    "resetMaybeSent": "Jos {{email}} kuuluu tiliin, salasanan vaihtolinkki on tulossa. Viestin saapuminen voi kestää muutaman minuutin, joten tarkista myös roskapostikansio.",
+    "verifyMaybeSent": "Jos {{email}} kuuluu tiliin, jota ei ole vielä vahvistettu, uusi linkki on tulossa. Onko tili jo vahvistettu? Kirjaudu sisään.",
+    "usernameExists": "Tämä käyttäjänimi on varattu. Valitse toinen."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Kunnes uusi osoite on vahvistettu, voit nollata salasanasi kirjautumissivulta. Nollausviesti tulee tähän osoitteeseen.",
       "notYou": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Jos et tehnyt muutosta, lähetä meille sähköpostia osoitteeseen {{contact}}."
+    },
+    "existing": {
+      "subject": "Sinulla on jo {{brand}}-tili",
+      "heading": "Sinulla on jo tili",
+      "tried": "Joku, luultavasti sinä, yritti luoda {{brand}}-tilin tällä sähköpostiosoitteella. Tällä osoitteella on jo tili.",
+      "username": "Käyttäjätunnuksesi on {{username}}.",
+      "signIn": "Kirjaudu sisään",
+      "signInText": "Kirjaudu sisään osoitteessa {{url}}",
+      "forgot": "Unohditko salasanasi? Valitse uusi osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Unohditko salasanasi? Valitse uusi osoitteessa {{url}}",
+      "unverified": "Tätä tiliä ei ole vielä vahvistettu. Viimeistele tili valitsemalla sille salasana alla olevalla linkillä ja pyydä sitten uusi vahvistusviesti.",
+      "setPassword": "Valitse salasana",
+      "setPasswordText": "Avaa tämä linkki ja valitse salasana: {{url}}",
+      "validity": "Linkki toimii kerran seuraavien 24 tunnin ajan.",
+      "thenVerify": "Pyydä sitten vahvistusviesti osoitteessa <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Pyydä sitten vahvistusviesti osoitteessa {{url}}",
+      "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jos tämä et ollut sinä, voit jättää tämän viestin huomiotta. Mitään ei ole muutettu."
+    },
+    "resetHelp": {
+      "subject": "{{brand}}-salasanasi vaihtaminen",
+      "heading": "Emme voineet lähettää vaihtolinkkiä",
+      "problem": "Saimme pyynnön vaihtaa salasana {{brand}}-tilille, jolla on tämä sähköpostiosoite. Osoite kuuluu useampaan kuin yhteen tiliin, joten emme lähettäneet linkkiä.",
+      "contact": "Kirjoita osoitteeseen {{contact}}, niin autamme sinua.",
+      "ignore": "Jos et pyytänyt tätä, voit jättää tämän viestin huomiotta. Salasanasi pysyy ennallaan."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Tarkista sähköpostisi",
-    "sentTo": "Lähetimme tilisi vahvistuslinkin osoitteeseen:",
-    "openLink": "Avaa sähköposti ja valitse linkki vahvistaaksesi tilisi. Linkki toimii 12 tunnin ajan.",
+    "sentTo": "Lähetimme viestin, jossa on seuraava vaihe, osoitteeseen:",
+    "openLink": "Avaa viesti ja seuraa sen linkkiä. Tilin vahvistuslinkki toimii 12 tuntia.",
     "checkSpam": "Jos sähköposti ei ole tullut muutamassa minuutissa, katso roskapostikansio tai lähetä viesti uudelleen.",
     "resend": "Lähetä viesti uudelleen",
     "signIn": "Kirjaudu sisään"

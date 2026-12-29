@@ -1,0 +1,336 @@
+'use strict';
+///////////////////////////////////////////////////////////////////////////
+// The account emails that answer a form: sign-up, lost password and
+// verification resend (routes/default.js)
+///////////////////////////////////////////////////////////////////////////
+// These forms must not tell whether an address has an account. Each route
+// gives one answer whatever the account state (answerAsync), never sooner
+// than settings.floorMs after the request arrived, so the time taken does
+// not tell either, and the mail work (looking accounts up where the answer
+// does not need it, making links, the limits, sending) runs after the
+// answer (later). An address with no account is never emailed, apart from
+// the verification email of a new account.
+//
+// Limits, per address (keyOf: an HMAC of the lower-cased address under a
+// server secret, stored in "mailsends" for a day, never the address): at
+// most one email of each kind every 15 minutes, and five of all kinds
+// together a day. Past them nothing is sent and the answer is the same.
+// The "you already have an account" email, new in 0.60, also has a
+// site-wide hourly cap (settings.existsPerHour), so it adds no capacity to
+// send mail to people who did not ask; all mail has an hourly ceiling too
+// (services/mail-budget.js).
+///////////////////////////////////////////////////////////////////////////
+const crypto = require('crypto');
+const logger = require('../loaders/logger');
+const Mailer = require('./sendemail');
+const templates = require('./email-templates');
+const { translator } = require('./i18n');
+const emailChange = require('./email-change');
+const MailSend = require('../models/mail-send');
+const VerifyEmail = require('../models/verifyEmail');
+const LostPassword = require('../models/lostPassword');
+
+const mailer = new Mailer();
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+const settings = {
+  // The soonest any of the three routes answers
+  floorMs: 400,
+  // One email of a kind per address in this time
+  kindGapMs: 15 * MINUTE_MS,
+  // Emails of all kinds per address a day
+  perAddressPerDay: 5,
+  // "You already have an account" emails a rolling hour, site-wide
+  existsPerHour: 20,
+};
+
+// Counts since the app started, for the Admin statistics page
+const stats = { sent: 0, failed: 0, limited: 0 };
+
+// The HMAC key: MAIL_LIMIT_SECRET or COOKIE_SECRET; without either, one
+// made for this process (the limits then start again after a restart)
+let secret;
+function secretOf() {
+  if (!secret)
+    secret =
+      process.env.MAIL_LIMIT_SECRET ||
+      process.env.COOKIE_SECRET ||
+      crypto.randomBytes(32).toString('hex');
+  return secret;
+}
+
+/** The key an address is limited by. */
+function keyOf(address) {
+  return crypto
+    .createHmac('sha256', secretOf())
+    .update(String(address).trim().toLowerCase())
+    .digest('hex');
+}
+
+// The site-wide count of "already have an account" emails
+let existsTimes = [];
+function takeSitePlace(now) {
+  existsTimes = existsTimes.filter((at) => at > now - HOUR_MS);
+  if (existsTimes.length >= settings.existsPerHour) return false;
+  existsTimes.push(now);
+  return true;
+}
+/** Starts the site-wide count again (tests). */
+function resetSiteCount() {
+  existsTimes = [];
+}
+
+/**
+ * True when an email of this kind may go to this address now, and it is
+ * counted; false when a limit is reached (nothing is counted). Two
+ * requests at the same moment may both be refused, never both sent past
+ * a limit.
+ */
+async function allowAsync(address, kind, now = new Date()) {
+  const key = keyOf(address);
+  const mine = await MailSend.create({ address: key, kind, at: now });
+  const [sameKind, today] = await Promise.all([
+    MailSend.countDocuments({
+      address: key,
+      kind,
+      at: { $gt: new Date(now.getTime() - settings.kindGapMs) },
+    }),
+    MailSend.countDocuments({
+      address: key,
+      at: { $gt: new Date(now.getTime() - DAY_MS) },
+    }),
+  ]);
+  let ok = sameKind <= 1 && today <= settings.perAddressPerDay;
+  if (ok && kind === 'exists' && !takeSitePlace(now.getTime())) ok = false;
+  if (!ok) {
+    await MailSend.deleteOne({ _id: mine._id });
+    stats.limited += 1;
+    logger.log('info', '[Account Mail] Not sent: a limit was reached', {
+      kind,
+    });
+  }
+  return ok;
+}
+
+// The email's name in the log
+const LABELS = {
+  verify: 'Verification email',
+  reset: 'Password reset email',
+  resetHelp: 'Password reset help email',
+  exists: 'Existing account email',
+};
+
+/**
+ * Sends one email; resolves true when the mail server took it. The log
+ * has the outcome and the account id, never the address.
+ */
+function sendAsync(to, subject, body, kind, account) {
+  const meta = account ? { account: String(account._id) } : {};
+  return new Promise((resolve) => {
+    mailer.send(
+      to,
+      process.env.MAIL_USER,
+      subject,
+      body.text,
+      body.html,
+      (ok) => {
+        if (ok) {
+          stats.sent += 1;
+          logger.log('info', '[Account Mail] ' + LABELS[kind] + ' sent', meta);
+        } else {
+          stats.failed += 1;
+          logger.log(
+            'error',
+            '[Account Mail] ' + LABELS[kind] + ' not sent',
+            meta
+          );
+        }
+        resolve(Boolean(ok));
+      }
+    );
+  });
+}
+
+// Mail work waiting or running after its answer
+let pending = 0;
+let idle = [];
+/** Runs job after the current answer has gone; its failure is logged. */
+function later(job) {
+  pending += 1;
+  setImmediate(async () => {
+    try {
+      await job();
+    } catch (e) {
+      logger.log('error', '[Account Mail] Mail work failed: ' + e.message);
+    } finally {
+      pending -= 1;
+      if (pending === 0) {
+        const waiting = idle;
+        idle = [];
+        waiting.forEach((resolve) => resolve());
+      }
+    }
+  });
+}
+/** Resolves once no mail work is waiting (tests). */
+function whenIdle() {
+  return pending === 0
+    ? Promise.resolve()
+    : new Promise((resolve) => idle.push(resolve));
+}
+
+/**
+ * Answers with status and text (plain text) no sooner than settings.floorMs
+ * after started (ms), then runs job, if given, after the answer.
+ */
+async function answerAsync(res, started, status, text, job) {
+  const wait = started + settings.floorMs - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  res.status(status).type('text/plain').send(text);
+  if (job) later(job);
+}
+
+const brand = () => process.env.BRAND;
+const host = () => process.env.WEB_HOSTNAME;
+
+/**
+ * The verification email for an account not yet verified, to its address,
+ * with a new link.
+ */
+async function verificationAsync(account, locale) {
+  if (!(await allowAsync(account.email, 'verify'))) return false;
+  const token = new VerifyEmail({
+    user: account,
+    email: account.email,
+    revision: emailChange.revisionOf(account),
+    token: crypto.randomBytes(16).toString('hex'),
+  });
+  await token.save();
+  const text = translator(locale);
+  const body = mailer.buildVerifyEmail(
+    token.token,
+    account.username,
+    host(),
+    text
+  );
+  return sendAsync(
+    account.email,
+    text.t('email.verify.subject', { brand: brand() }),
+    body,
+    'verify',
+    account
+  );
+}
+
+// The account's address that matches the one typed (ignoring case): its
+// address, or the one it is changing away from
+function storedAddress(account, typed) {
+  const want = String(typed).toLowerCase();
+  if (String(account.email).toLowerCase() === want) return account.email;
+  const previous = account.emailChange && account.emailChange.previous;
+  return typeof previous === 'string' && previous.toLowerCase() === want
+    ? previous
+    : account.email;
+}
+
+/**
+ * "You already have an account", for a sign-up with an address an account
+ * has, to the stored address. When the account is not verified the email
+ * carries a link to set its password instead of a verification link, so
+ * that whoever verifies the account also chose its password (someone else
+ * may have signed up with this address).
+ */
+async function existingAccountAsync(account, typed, locale) {
+  const to = storedAddress(account, typed);
+  if (!(await allowAsync(to, 'exists'))) return false;
+  let uuid = null;
+  // As the lost-password route allows: the account's own address, no
+  // change under way, and never an unverified superuser
+  if (
+    account.isVerified !== true &&
+    to === account.email &&
+    !(account.emailChange && account.emailChange.previous) &&
+    account.superuser !== true
+  ) {
+    const link = new LostPassword({
+      user: account,
+      revision: emailChange.revisionOf(account),
+    });
+    await link.save();
+    uuid = link.uuid;
+  }
+  const text = translator(account.language || locale);
+  const body = templates.render(
+    'existingAccount',
+    { username: account.username, fqdn: host(), brand: brand(), uuid },
+    text
+  );
+  return sendAsync(
+    to,
+    text.t('email.existing.subject', { brand: brand() }),
+    body,
+    'exists',
+    account
+  );
+}
+
+/** The password reset email, to the address asked for. */
+async function resetAsync(account, to, locale) {
+  if (!(await allowAsync(to, 'reset'))) return false;
+  const link = new LostPassword({
+    user: account,
+    revision: emailChange.revisionOf(account),
+  });
+  await link.save();
+  const text = translator(account.language || locale);
+  const body = mailer.buildLostPasswordBody(
+    link.uuid,
+    account.username,
+    host(),
+    text
+  );
+  return sendAsync(
+    to,
+    text.t('email.reset.subject', { brand: brand() }),
+    body,
+    'reset',
+    account
+  );
+}
+
+/**
+ * Lost password for an address two accounts share (one has it, the other
+ * is changing away from it): no link, a note with the support contact.
+ */
+async function resetHelpAsync(to, locale) {
+  if (!(await allowAsync(to, 'reset'))) return false;
+  const text = translator(locale);
+  const body = templates.render(
+    'resetHelp',
+    { fqdn: host(), brand: brand(), contact: emailChange.supportEmail() },
+    text
+  );
+  return sendAsync(
+    to,
+    text.t('email.resetHelp.subject', { brand: brand() }),
+    body,
+    'resetHelp'
+  );
+}
+
+module.exports = {
+  settings,
+  stats,
+  keyOf,
+  allowAsync,
+  answerAsync,
+  later,
+  whenIdle,
+  resetSiteCount,
+  verificationAsync,
+  existingAccountAsync,
+  resetAsync,
+  resetHelpAsync,
+};

@@ -583,21 +583,15 @@
     "passwordComplexity": "A senha deve ter no mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "emailFormat": "O endereço de e-mail não está em um formato válido.",
     "usernameFormat": "O nome de usuário não está em um formato válido.",
-    "verificationSent": "Um e-mail de verificação foi enviado para {{email}}. Verifique sua conta para usar o serviço.",
-    "verificationFailed": "Não foi possível enviar o e-mail de verificação.",
     "creationFailed": "Não foi possível criar a conta.",
     "requiredFields": "Preencha todos os campos.",
-    "emailExists": "Já existe uma conta com este endereço de e-mail.",
     "tokenNotFound": "Este código de verificação não foi encontrado.",
     "tokenAccountNotFound": "Nenhuma conta corresponde a este código de verificação.",
     "alreadyVerified": "Esta conta já está verificada.",
     "verified": "Sua conta foi verificada. Agora você pode entrar.",
     "fillInToken": "Digite o código do seu e-mail.",
     "updateFailed": "Não foi possível atualizar a conta.",
-    "accountNotFoundEmail": "Nenhuma conta foi encontrada com este endereço de e-mail. Confira o endereço.",
-    "verificationResent": "Um e-mail de verificação foi enviado para {{email}}.",
     "missingEmail": "Digite seu endereço de e-mail.",
-    "verificationTokenFailed": "Não foi possível criar e enviar o e-mail de verificação.",
     "enterCurrentPassword": "Digite sua senha atual.",
     "tooManyAttempts": "Muitas tentativas. Aguarde um momento e tente novamente.",
     "currentPasswordIncorrect": "A senha atual não está correta.",
@@ -605,10 +599,6 @@
     "passwordProblem": "Houve um problema ao definir a nova senha.",
     "passwordError": "Não foi possível definir a nova senha.",
     "tokenUnknown": "Este código de redefinição não foi reconhecido. Ele pode ter expirado ou já ter sido usado.",
-    "userNotFoundEmail": "Nenhuma conta foi encontrada com este endereço de e-mail.",
-    "resetSent": "Um e-mail de redefinição de senha foi enviado para {{email}}.",
-    "resetFailed": "Não foi possível enviar o e-mail de redefinição de senha.",
-    "resetError": "Não foi possível criar o e-mail de redefinição de senha.",
     "renderFailed": "Falha ao carregar a página!",
     "uniqueNames": "Seus dispositivos precisam ter nomes diferentes!",
     "maxDevices": "Você pode ter até {{max}} dispositivos, o máximo que a Alexa permite por conta.",
@@ -623,7 +613,11 @@
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por solicitação.",
     "changedDuringUpdate": "Um dispositivo foi alterado durante a atualização. Envie a atualização novamente.",
     "sessionEnded": "Sua sessão expirou. Entre de novo e repita a alteração.",
-    "emailChangeNotSent": "Não conseguimos enviar um e-mail para seu endereço atual, então seu endereço de e-mail não foi alterado. Tente novamente."
+    "emailChangeNotSent": "Não conseguimos enviar um e-mail para seu endereço atual, então seu endereço de e-mail não foi alterado. Tente novamente.",
+    "signUpSent": "Confira seu e-mail. Enviamos uma mensagem com o próximo passo para {{email}}. Pode levar alguns minutos, então confira também a pasta de spam.",
+    "resetMaybeSent": "Se {{email}} pertencer a uma conta, um link para redefinir a senha está a caminho. Pode levar alguns minutos, então confira também a pasta de spam.",
+    "verifyMaybeSent": "Se {{email}} pertencer a uma conta que ainda precisa ser verificada, um novo link está a caminho. Já verificou? Entre.",
+    "usernameExists": "Este nome de usuário já está em uso. Escolha outro."
   },
   "email": {
     "verify": {
@@ -692,6 +686,31 @@
       "resetNew": "Até o novo endereço ser verificado, você pode redefinir sua senha na página de login. O e-mail de redefinição chega a este endereço.",
       "notYou": "Se você não fez essa alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Se você não fez essa alteração, envie um e-mail para {{contact}}."
+    },
+    "existing": {
+      "subject": "Você já tem uma conta {{brand}}",
+      "heading": "Você já tem uma conta",
+      "tried": "Alguém, provavelmente você, tentou criar uma conta {{brand}} com este endereço de e-mail. Este endereço já tem uma conta.",
+      "username": "Seu nome de usuário é {{username}}.",
+      "signIn": "Entrar",
+      "signInText": "Entre em {{url}}",
+      "forgot": "Esqueceu a senha? Defina uma nova em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Esqueceu a senha? Defina uma nova em {{url}}",
+      "unverified": "Esta conta ainda não foi verificada. Para terminar de configurá-la, escolha uma senha com o link abaixo e depois peça um novo e-mail de verificação.",
+      "setPassword": "Escolher uma senha",
+      "setPasswordText": "Abra este link para escolher uma senha: {{url}}",
+      "validity": "O link funciona uma única vez, nas próximas 24 horas.",
+      "thenVerify": "Depois, peça um e-mail de verificação em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Depois, peça um e-mail de verificação em {{url}}",
+      "follow": "Se o botão não funcionar, copie este link no seu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Se não foi você, pode ignorar este e-mail. Nada foi alterado."
+    },
+    "resetHelp": {
+      "subject": "Redefinição da sua senha {{brand}}",
+      "heading": "Não conseguimos enviar um link de redefinição",
+      "problem": "Recebemos um pedido para redefinir a senha da conta {{brand}} com este endereço de e-mail. Este endereço pertence a mais de uma conta, então não enviamos nenhum link.",
+      "contact": "Escreva para {{contact}} e nós ajudaremos você.",
+      "ignore": "Se você não fez esta solicitação, ignore este e-mail. Sua senha continua a mesma."
     }
   },
   "legal": {
@@ -1061,8 +1080,8 @@
   },
   "registerDone": {
     "heading": "Confira seu e-mail",
-    "sentTo": "Enviamos um link para verificar sua conta para:",
-    "openLink": "Abra o e-mail e selecione o link para verificar sua conta. O link vale por 12 horas.",
+    "sentTo": "Enviamos um e-mail com o próximo passo para:",
+    "openLink": "Abra o e-mail e siga o link. Um link para verificar sua conta funciona por 12 horas.",
     "checkSpam": "Se o e-mail não chegou em alguns minutos, olhe a pasta de spam ou lixo eletrônico, ou envie de novo.",
     "resend": "Enviar o e-mail de novo",
     "signIn": "Entrar"

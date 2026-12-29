@@ -122,6 +122,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       const email = username + '@example.test';
       const created = await request(app).post('/new-user').set('Origin', SITE_ORIGIN).type('form').send({ username, email, country: 'GB', password: PASSWORD });
       assert.equal(created.status, 201);
+      await fixtures.mailSettled();
       const token = mail.filter((m) => m.to === email).at(-1).text;
       const n = since();
       const res = await request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });

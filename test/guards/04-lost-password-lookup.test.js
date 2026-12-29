@@ -16,6 +16,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       .set('Origin', SITE_ORIGIN)
       .send({ email: user.email });
     assert.equal(res.status, 202);
+    await fixtures.mailSettled();
     assert.equal(await lostPasswords(), before + 1);
   });
 };

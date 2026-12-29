@@ -32,7 +32,12 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const found = mail.slice(since).filter((m) => m.to === address && /^Verify/.test(m.subject));
     return found.length ? found[found.length - 1].text : undefined;
   };
-  const askReset = (email) => request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
+  // The link is made after the answer (services/account-mail.js)
+  const askReset = async (email) => {
+    const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
+    await fixtures.mailSettled();
+    return res;
+  };
   const useReset = (uuid) =>
     request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: uuid, password: NEW_PASSWORD });
   const passwordStill = async (user, password) => {

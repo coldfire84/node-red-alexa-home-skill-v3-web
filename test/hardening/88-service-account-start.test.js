@@ -40,7 +40,9 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.isVerified, false, 'the address stays unverified');
     const since = mail.length;
     const res = await request(app).post('/lost-password').set('Origin', fixtures.SITE_ORIGIN).type('form').send({ email: given });
-    assert.equal(res.status, 400);
+    // The same answer as any address (99-email-enumeration)
+    assert.equal(res.status, 202);
+    await fixtures.mailSettled();
     assert.equal(mail.length, since, 'nothing sent to an unverified address');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 0);
   });
@@ -61,6 +63,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const since = mail.length;
     const res = await request(app).post('/lost-password').set('Origin', fixtures.SITE_ORIGIN).type('form').send({ email: user.email });
     assert.notEqual(res.status, 400);
+    await fixtures.mailSettled();
     assert.equal(mail.length, since + 1, 'a reset link is sent to its own address');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 1);
   });

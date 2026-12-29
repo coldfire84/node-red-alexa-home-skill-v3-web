@@ -183,6 +183,19 @@
             </table>
           </div>
         <% } %>
+        <% if (stats.accountMail) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>Sign-up, password reset and verification emails, since the app started</caption>
+              <tbody>
+                <tr><th scope="row">Sent</th><td class="num"><%= fmt(stats.accountMail.sent) %></td></tr>
+                <tr><th scope="row">Failed</th><td class="num"><%= fmt(stats.accountMail.failed) %></td></tr>
+                <tr><th scope="row">Not sent: a limit per address or the site's hourly cap</th><td class="num"><%= fmt(stats.accountMail.limited) %></td></tr>
+                <tr><th scope="row">Emails of any kind not sent: the hourly ceiling on all mail</th><td class="num"><%= fmt(stats.mailCeilingRefused) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
       </div>
     </div>
     <details class="stats-how">

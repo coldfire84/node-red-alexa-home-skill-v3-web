@@ -583,21 +583,15 @@
     "passwordComplexity": "Parolē jābūt vismaz 12 rakstzīmēm, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "emailFormat": "E-pasta adreses formāts nav pareizs.",
     "usernameFormat": "Lietotājvārda formāts nav pareizs.",
-    "verificationSent": "Verifikācijas e-pasts ir nosūtīts uz {{email}}. Verificējiet kontu, lai izmantotu pakalpojumu.",
-    "verificationFailed": "Verifikācijas e-pastu nevarēja nosūtīt.",
     "creationFailed": "Kontu nevarēja izveidot.",
     "requiredFields": "Aizpildiet visus laukus.",
-    "emailExists": "Konts ar šo e-pasta adresi jau pastāv.",
     "tokenNotFound": "Šis verifikācijas kods netika atrasts.",
     "tokenAccountNotFound": "Ar šo verifikācijas kodu nav saistīts neviens konts.",
     "alreadyVerified": "Šis konts jau ir verificēts.",
     "verified": "Jūsu konts ir verificēts. Tagad varat pierakstīties.",
     "fillInToken": "Ievadiet kodu no e-pasta.",
     "updateFailed": "Kontu nevarēja atjaunināt.",
-    "accountNotFoundEmail": "Konts ar šo e-pasta adresi netika atrasts. Pārbaudiet adresi.",
-    "verificationResent": "Verifikācijas e-pasts ir nosūtīts uz {{email}}.",
     "missingEmail": "Ievadiet savu e-pasta adresi.",
-    "verificationTokenFailed": "Verifikācijas e-pastu nevarēja izveidot un nosūtīt.",
     "enterCurrentPassword": "Ievadiet pašreizējo paroli.",
     "tooManyAttempts": "Pārāk daudz mēģinājumu. Brīdi uzgaidiet un mēģiniet vēlreiz.",
     "currentPasswordIncorrect": "Pašreizējā parole nav pareiza.",
@@ -605,10 +599,6 @@
     "passwordProblem": "Iestatot jauno paroli, radās problēma.",
     "passwordError": "Jauno paroli nevarēja iestatīt.",
     "tokenUnknown": "Šis atiestatīšanas kods netika atpazīts. Iespējams, tā derīgums ir beidzies vai tas jau ir izmantots.",
-    "userNotFoundEmail": "Konts ar šo e-pasta adresi netika atrasts.",
-    "resetSent": "Paroles atiestatīšanas e-pasts ir nosūtīts uz {{email}}.",
-    "resetFailed": "Paroles atiestatīšanas e-pastu nevarēja nosūtīt.",
-    "resetError": "Paroles atiestatīšanas e-pastu nevarēja izveidot.",
     "renderFailed": "Neizdevās attēlot lapu!",
     "uniqueNames": "Lūdzu, pārliecinieties, ka jūsu ierīcēm ir unikāli nosaukumi!",
     "maxDevices": "Jums var būt līdz {{max}} ierīcēm – tas ir lielākais ierīču skaits, ko Alexa atļauj.",
@@ -623,7 +613,11 @@
     "duplicateInRequest": "Katra ierīce pieprasījumā var būt tikai vienu reizi.",
     "changedDuringUpdate": "Ierīce tika mainīta atjaunināšanas laikā, nosūtiet atjauninājumu vēlreiz.",
     "sessionEnded": "Jūsu sesija ir beigusies. Pierakstieties vēlreiz un atkārtojiet izmaiņas.",
-    "emailChangeNotSent": "Mēs nevarējām nosūtīt e-pastu uz jūsu pašreizējo adresi, tāpēc jūsu e-pasta adrese nav mainīta. Mēģiniet vēlreiz."
+    "emailChangeNotSent": "Mēs nevarējām nosūtīt e-pastu uz jūsu pašreizējo adresi, tāpēc jūsu e-pasta adrese nav mainīta. Mēģiniet vēlreiz.",
+    "signUpSent": "Pārbaudiet e-pastu. Uz {{email}} nosūtījām ziņu ar nākamo soli. Tas var aizņemt dažas minūtes, tāpēc pārbaudiet arī surogātpasta mapi.",
+    "resetMaybeSent": "Ja {{email}} pieder kontam, saite paroles atiestatīšanai ir ceļā. Tas var aizņemt dažas minūtes, tāpēc pārbaudiet arī surogātpasta mapi.",
+    "verifyMaybeSent": "Ja {{email}} pieder kontam, kas vēl jāapstiprina, jauna saite ir ceļā. Jau apstiprināts? Pierakstieties.",
+    "usernameExists": "Šis lietotājvārds ir aizņemts. Izvēlieties citu."
   },
   "email": {
     "verify": {
@@ -692,6 +686,31 @@
       "resetNew": "Kamēr jaunā adrese nav verificēta, paroli varat atiestatīt pieteikšanās lapā. Atiestatīšanas e-pasts pienāks uz šo adresi.",
       "notYou": "Ja maiņu neveicāt jūs, rakstiet mums uz <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Ja maiņu neveicāt jūs, rakstiet mums uz {{contact}}."
+    },
+    "existing": {
+      "subject": "Jums jau ir {{brand}} konts",
+      "heading": "Jums jau ir konts",
+      "tried": "Kāds, visticamāk, jūs, mēģināja izveidot {{brand}} kontu ar šo e-pasta adresi. Šai adresei jau ir konts.",
+      "username": "Jūsu lietotājvārds ir {{username}}.",
+      "signIn": "Pierakstīties",
+      "signInText": "Pierakstieties vietnē {{url}}",
+      "forgot": "Aizmirsāt paroli? Iestatiet jaunu vietnē <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Aizmirsāt paroli? Iestatiet jaunu vietnē {{url}}",
+      "unverified": "Šis konts vēl nav apstiprināts. Lai pabeigtu tā iestatīšanu, izvēlieties tam paroli, izmantojot zemāk esošo saiti, un pēc tam pieprasiet jaunu apstiprinājuma e-pastu.",
+      "setPassword": "Izvēlēties paroli",
+      "setPasswordText": "Atveriet šo saiti, lai izvēlētos paroli: {{url}}",
+      "validity": "Saite darbojas vienu reizi nākamo 24 stundu laikā.",
+      "thenVerify": "Pēc tam pieprasiet apstiprinājuma e-pastu vietnē <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Pēc tam pieprasiet apstiprinājuma e-pastu vietnē {{url}}",
+      "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Ja tas nebijāt jūs, šo e-pastu varat ignorēt. Nekas nav mainīts."
+    },
+    "resetHelp": {
+      "subject": "Jūsu {{brand}} paroles atiestatīšana",
+      "heading": "Mēs nevarējām nosūtīt atiestatīšanas saiti",
+      "problem": "Saņēmām pieprasījumu atiestatīt paroli {{brand}} kontam ar šo e-pasta adresi. Šī adrese pieder vairāk nekā vienam kontam, tāpēc saiti nenosūtījām.",
+      "contact": "Rakstiet uz {{contact}}, un mēs jums palīdzēsim.",
+      "ignore": "Ja to nepieprasījāt, neņemiet šo e-pastu vērā. Jūsu parole paliek nemainīga."
     }
   },
   "legal": {
@@ -1061,8 +1080,8 @@
   },
   "registerDone": {
     "heading": "Pārbaudiet e-pastu",
-    "sentTo": "Mēs nosūtījām konta apstiprināšanas saiti uz:",
-    "openLink": "Atveriet e-pastu un izvēlieties saiti, lai apstiprinātu kontu. Saite ir derīga 12 stundas.",
+    "sentTo": "Mēs nosūtījām e-pastu ar nākamo soli uz:",
+    "openLink": "Atveriet e-pastu un izmantojiet tajā esošo saiti. Konta apstiprināšanas saite darbojas 12 stundas.",
     "checkSpam": "Ja e-pasts pēc dažām minūtēm nav pienācis, pārbaudiet surogātpasta mapi vai nosūtiet to vēlreiz.",
     "resend": "Nosūtīt e-pastu vēlreiz",
     "signIn": "Pierakstīties"

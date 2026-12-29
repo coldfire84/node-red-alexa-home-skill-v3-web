@@ -103,6 +103,15 @@ Admin page, where the settings are named in words (the sending window,
 the emails an hour, the deletions a run). The run time should be inside
 the window; the page warns when it is not.
 
+All mail the web app sends also stays under one hourly ceiling,
+`MAIL_HOURLY_LIMIT` (45 by default, below the provider's lowest hourly
+limit). This job's emails count towards it with the site's own emails
+(sign-up, password reset, address changes). At the defaults that leaves at
+least 5 an hour for the site's emails while this job sends. An email past
+the ceiling is not sent and counts as a provider limit, so the run stops
+and the next run carries on. The Admin statistics page counts the emails
+held back.
+
 What a failed send means (`src/services/mail-outcome.js`, from the SMTP
 codes only):
 

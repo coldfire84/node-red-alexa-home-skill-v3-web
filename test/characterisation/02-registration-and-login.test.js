@@ -1,5 +1,10 @@
 'use strict';
-// Register, verify by email token, log in and out, recover a lost password
+// Register, verify by email token, log in and out, recover a lost password.
+// From 0.60 sign-up answers the same for an address that has an account
+// (201, and that address is emailed instead), and a taken username gets
+// 409 with its own message instead of the general failure: deliberate
+// changes (test/hardening/99-email-enumeration.test.js), so these two cases
+// fail on earlier revisions.
 const assert = require('assert/strict');
 const request = require('supertest');
 
@@ -15,6 +20,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
       .type('form')
       .send({ username, email, country: 'gb', password: PASSWORD });
     assert.equal(res.status, 201);
+    await fixtures.mailSettled();
     const account = await Account.findOne({ username });
     assert.ok(account);
     assert.equal(account.email, email);
@@ -24,23 +30,26 @@ module.exports = async (t, { app, mail, fixtures }) => {
     assert.equal(mail.at(-1).to, email);
   });
 
-  await t.test('register rejects a duplicate email with 409', async () => {
+  await t.test('register with an address in use creates nothing and answers as for a new one', async () => {
     const res = await request(app)
       .post('/new-user')
       .set('Origin', SITE_ORIGIN)
       .type('form')
       .send({ username: username + 'x', email, country: 'GB', password: PASSWORD });
-    assert.equal(res.status, 409);
+    assert.equal(res.status, 201);
+    await fixtures.mailSettled();
+    assert.equal(await Account.countDocuments({ username: username + 'x' }), 0);
+    assert.equal(await Account.countDocuments({ email }), 1);
   });
 
-  await t.test('register rejects an existing username with the general failure reply', async () => {
+  await t.test('register rejects an existing username with 409', async () => {
     const res = await request(app)
       .post('/new-user')
       .set('Origin', SITE_ORIGIN)
       .type('form')
       .send({ username, email: 'other-' + email, country: 'GB', password: PASSWORD });
-    assert.equal(res.status, 500);
-    assert.equal(res.text, 'The account could not be created.');
+    assert.equal(res.status, 409);
+    assert.equal(res.text, 'This username is taken. Choose another one.');
     assert.equal(await Account.countDocuments({ username }), 1);
   });
 
@@ -69,7 +78,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
   });
 
   await t.test('verifying with the emailed token sets the MQTT password and topics', async () => {
-    const token = mail.at(-1).text;
+    const token = mail.filter((m) => m.to === email && /^[0-9a-f]{32}$/.test(m.text)).at(-1).text;
     const res = await request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
     assert.equal(res.status, 202);
     const account = await Account.findOne({ username });
@@ -114,6 +123,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
   await t.test('lost password: emailed token resets the password and keeps MQTT in step', async () => {
     const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
     assert.equal(res.status, 202);
+    await fixtures.mailSettled();
     const token = mail.at(-1).text;
     const newPassword = 'Brand-New-Password-7';
     const change = await request(app)

@@ -419,8 +419,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('pseudo-language: emails and server messages come from the messages too', async () => {
     const templates = require(path.join(SRC, 'services', 'email-templates'));
     const text = i18n.translator(i18n.PSEUDO);
-    for (const kind of ['verifyEmail', 'resetPassword']) {
-      const mail = templates.render(kind, { brand: 'Brand', fqdn: 'red.example.test', username: 'someone', token: 'tok', uuid: 'uuid' }, text);
+    for (const [kind, uuid] of [['verifyEmail', 'uuid'], ['resetPassword', 'uuid'], ['existingAccount', 'uuid'], ['existingAccount', null], ['resetHelp', null]]) {
+      const mail = templates.render(kind, { brand: 'Brand', fqdn: 'red.example.test', username: 'someone', token: 'tok', uuid, contact: 'help@example.test' }, text);
       for (const line of mail.text.split('\n').map((l) => l.trim()).filter(Boolean)) {
         if (/^https:\/\/\S+$/.test(line)) continue;
         assert.ok(line.includes('⟦'), kind + ': ' + line);
@@ -430,7 +430,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const agent = request.agent(app);
     await choose(agent, i18n.PSEUDO, '/');
     const res = await agent.post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: 'nobody@example.test' });
-    assert.equal(res.status, 400);
+    assert.equal(res.status, 202);
     assert.match(res.text, /^⟦.*⟧$/);
     assert.match(res.headers['content-type'], /^text\/plain/, 'plain text, never HTML');
   });

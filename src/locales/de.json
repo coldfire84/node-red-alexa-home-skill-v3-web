@@ -578,21 +578,15 @@
     "passwordComplexity": "Das Passwort muss mindestens 12 Zeichen haben, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "emailFormat": "Die E-Mail-Adresse hat nicht das richtige Format.",
     "usernameFormat": "Der Benutzername hat nicht das richtige Format.",
-    "verificationSent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet. Bestätigen Sie Ihr Konto, um den Dienst zu nutzen.",
-    "verificationFailed": "Die Bestätigungs-E-Mail konnte nicht gesendet werden.",
     "creationFailed": "Das Konto konnte nicht erstellt werden.",
     "requiredFields": "Füllen Sie alle Felder aus.",
-    "emailExists": "Es gibt bereits ein Konto mit dieser E-Mail-Adresse.",
     "tokenNotFound": "Dieser Bestätigungscode wurde nicht gefunden.",
     "tokenAccountNotFound": "Zu diesem Bestätigungscode gehört kein Konto.",
     "alreadyVerified": "Dieses Konto ist bereits bestätigt.",
     "verified": "Ihr Konto ist bestätigt. Sie können sich jetzt anmelden.",
     "fillInToken": "Geben Sie den Code aus Ihrer E-Mail ein.",
     "updateFailed": "Das Konto konnte nicht aktualisiert werden.",
-    "accountNotFoundEmail": "Es wurde kein Konto mit dieser E-Mail-Adresse gefunden. Prüfen Sie die Adresse.",
-    "verificationResent": "Eine Bestätigungs-E-Mail wurde an {{email}} gesendet.",
     "missingEmail": "Geben Sie Ihre E-Mail-Adresse ein.",
-    "verificationTokenFailed": "Die Bestätigungs-E-Mail konnte nicht erstellt und gesendet werden.",
     "enterCurrentPassword": "Geben Sie Ihr aktuelles Passwort ein.",
     "tooManyAttempts": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es dann erneut.",
     "currentPasswordIncorrect": "Das aktuelle Passwort ist nicht richtig.",
@@ -600,10 +594,6 @@
     "passwordProblem": "Beim Festlegen des neuen Passworts ist ein Problem aufgetreten.",
     "passwordError": "Das neue Passwort konnte nicht festgelegt werden.",
     "tokenUnknown": "Dieser Code zum Zurücksetzen wird nicht erkannt. Er ist möglicherweise abgelaufen oder wurde bereits verwendet.",
-    "userNotFoundEmail": "Es wurde kein Konto mit dieser E-Mail-Adresse gefunden.",
-    "resetSent": "Eine E-Mail zum Zurücksetzen des Passworts wurde an {{email}} gesendet.",
-    "resetFailed": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.",
-    "resetError": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht erstellt werden.",
     "renderFailed": "Die Seite konnte nicht angezeigt werden!",
     "uniqueNames": "Bitte achten Sie darauf, dass Ihre Geräte eindeutige Namen haben!",
     "maxDevices": "Sie können bis zu {{max}} Geräte haben – die Höchstzahl, die Alexa für ein Konto zulässt.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Jedes Gerät darf in einer Anfrage nur einmal vorkommen.",
     "changedDuringUpdate": "Ein Gerät wurde während der Aktualisierung geändert. Senden Sie die Aktualisierung erneut.",
     "sessionEnded": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und wiederholen Sie dann die Änderung.",
-    "emailChangeNotSent": "Wir konnten keine E-Mail an Ihre bisherige Adresse senden. Ihre E-Mail-Adresse wurde daher nicht geändert. Versuchen Sie es erneut."
+    "emailChangeNotSent": "Wir konnten keine E-Mail an Ihre bisherige Adresse senden. Ihre E-Mail-Adresse wurde daher nicht geändert. Versuchen Sie es erneut.",
+    "signUpSent": "Prüfen Sie Ihr E-Mail-Postfach. Wir haben eine Nachricht mit dem nächsten Schritt an {{email}} gesendet. Das kann ein paar Minuten dauern, sehen Sie also auch im Spam-Ordner nach.",
+    "resetMaybeSent": "Wenn {{email}} zu einem Konto gehört, ist ein Link zum Zurücksetzen des Passworts unterwegs. Das kann ein paar Minuten dauern, sehen Sie also auch im Spam-Ordner nach.",
+    "verifyMaybeSent": "Wenn {{email}} zu einem Konto gehört, das noch bestätigt werden muss, ist ein neuer Link unterwegs. Schon bestätigt? Melden Sie sich an.",
+    "usernameExists": "Dieser Benutzername ist vergeben. Wählen Sie einen anderen."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Bis die neue Adresse bestätigt ist, können Sie Ihr Passwort auf der Anmeldeseite zurücksetzen. Die E-Mail zum Zurücksetzen kommt an diese Adresse.",
       "notYou": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Wenn Sie die Änderung nicht vorgenommen haben, schreiben Sie uns an {{contact}}."
+    },
+    "existing": {
+      "subject": "Sie haben bereits ein {{brand}}-Konto",
+      "heading": "Sie haben bereits ein Konto",
+      "tried": "Jemand, wahrscheinlich Sie, hat versucht, mit dieser E-Mail-Adresse ein {{brand}}-Konto zu erstellen. Zu dieser Adresse gibt es bereits ein Konto.",
+      "username": "Ihr Benutzername lautet {{username}}.",
+      "signIn": "Anmelden",
+      "signInText": "Melden Sie sich an unter {{url}}",
+      "forgot": "Passwort vergessen? Legen Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> ein neues fest.",
+      "forgotText": "Passwort vergessen? Legen Sie unter {{url}} ein neues fest.",
+      "unverified": "Dieses Konto ist noch nicht bestätigt. Um es einzurichten, wählen Sie über den Link unten ein Passwort und fordern Sie dann eine neue Bestätigungs-E-Mail an.",
+      "setPassword": "Passwort wählen",
+      "setPasswordText": "Öffnen Sie diesen Link, um ein Passwort zu wählen: {{url}}",
+      "validity": "Der Link funktioniert einmal und ist 24 Stunden gültig.",
+      "thenVerify": "Fordern Sie dann unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> eine Bestätigungs-E-Mail an.",
+      "thenVerifyText": "Fordern Sie dann unter {{url}} eine Bestätigungs-E-Mail an.",
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren. Es wurde nichts geändert."
+    },
+    "resetHelp": {
+      "subject": "Zurücksetzen Ihres {{brand}}-Passworts",
+      "heading": "Wir konnten keinen Link zum Zurücksetzen senden",
+      "problem": "Wir haben eine Anfrage erhalten, das Passwort für das {{brand}}-Konto mit dieser E-Mail-Adresse zurückzusetzen. Diese Adresse gehört zu mehr als einem Konto, daher haben wir keinen Link gesendet.",
+      "contact": "Schreiben Sie an {{contact}}, dann helfen wir Ihnen.",
+      "ignore": "Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Prüfen Sie Ihr E-Mail-Postfach",
-    "sentTo": "Wir haben einen Link zur Bestätigung Ihres Kontos gesendet an:",
-    "openLink": "Öffnen Sie die E-Mail und wählen Sie den Link, um Ihr Konto zu bestätigen. Der Link ist 12 Stunden lang gültig.",
+    "sentTo": "Wir haben eine E-Mail mit dem nächsten Schritt gesendet an:",
+    "openLink": "Öffnen Sie die E-Mail und folgen Sie dem Link. Ein Link zur Bestätigung Ihres Kontos ist 12 Stunden lang gültig.",
     "checkSpam": "Wenn die E-Mail nach ein paar Minuten nicht angekommen ist, sehen Sie im Spam- oder Junk-Ordner nach oder senden Sie sie erneut.",
     "resend": "E-Mail erneut senden",
     "signIn": "Anmelden"

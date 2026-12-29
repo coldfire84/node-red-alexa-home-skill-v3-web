@@ -58,6 +58,8 @@ const { deleteAccountAsync } = require('../services/account-deletion');
 const emailChange = require('../services/email-change');
 const { addressesOf } = require('../services/address-index');
 const privacyNotice = require('../services/privacy-notice');
+// The answers and emails of sign-up, lost password and verification resend
+const accountMail = require('../services/account-mail');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -361,140 +363,119 @@ router.get('/new-user', defaultLimiter, async (req, res) => {
 // Register/ Newuser (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
 router.post('/new-user', restrictiveLimiter, async (req, res) => {
+  // One answer for every address, whether it has an account or not, never
+  // sooner than the floor (services/account-mail.js). Every check that
+  // does not depend on the address comes before it is looked up, so no
+  // answer depends on it.
+  const started = Date.now();
+  const answer = (status, key, values, job) =>
+    accountMail.answerAsync(res, started, status, req.t(key, values), job);
+  const sent = (job) =>
+    accountMail.answerAsync(
+      res,
+      started,
+      201,
+      req.t('api.signUpSent', { email: req.body.email }) +
+        preview.mailNote(req),
+      job
+    );
   try {
     var body = JSON.parse(JSON.stringify(req.body));
     if (
-      body.hasOwnProperty('username') &&
-      body.hasOwnProperty('email') &&
-      body.hasOwnProperty('country') &&
-      body.hasOwnProperty('password')
-    ) {
-      // Check password meets complexity requirements (for programmatic consumers)
-      if (passwordRegExp.test(req.body.password) == false)
-        return res
-          .status(400)
-          .type('text/plain').send(req.t('api.passwordComplexity'));
-      // Check email address format (for programmatic consumers)
-      if (!isEmailAddress(req.body.email))
-        return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
-      // Check username format (for programmatic consumers)
-      if (usernameRegExp.test(req.body.username) == false)
-        return res.status(400).type('text/plain').send(req.t('api.usernameFormat'));
-      // Get country from user supplied entry
-      var userCountry = await countries.findByCountryCode(
-        req.body.country.toUpperCase()
+      !(
+        body.hasOwnProperty('username') &&
+        body.hasOwnProperty('email') &&
+        body.hasOwnProperty('country') &&
+        body.hasOwnProperty('password')
+      )
+    )
+      return answer(400, 'api.requiredFields');
+    // Check password meets complexity requirements (for programmatic consumers)
+    if (passwordRegExp.test(req.body.password) == false)
+      return answer(400, 'api.passwordComplexity');
+    // Check email address format (for programmatic consumers)
+    if (!isEmailAddress(req.body.email)) return answer(400, 'api.emailFormat');
+    // Check username format (for programmatic consumers)
+    if (usernameRegExp.test(req.body.username) == false)
+      return answer(400, 'api.usernameFormat');
+    // Get country from user supplied entry
+    var userCountry = await countries.findByCountryCode(
+      String(req.body.country).toUpperCase()
+    );
+    if (userCountry.statusCode != 200) {
+      logger.log(
+        'error',
+        '[New User] Creation failed, country status code: ' +
+          userCountry.statusCode
       );
-      // Check for any account that match given email address, ignoring case
-      // (also an address an account is changing from, which stays theirs)
-      var users = await Account.findOne({
+      return answer(500, 'api.creationFailed');
+    }
+    // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
+    var username = req.body.username.toLowerCase();
+    // Usernames are unique ignoring case (existing accounts may differ only by case)
+    if (await usernameTaken(username)) return usernameExists(answer);
+    // Any account with this email address, ignoring case (also an address
+    // an account is changing from, which stays theirs): the same answer,
+    // and that address is told it already has an account
+    var existing = await Account.findOne({
+      $or: [
+        { email: req.body.email },
+        { 'emailChange.previous': req.body.email },
+      ],
+    }).collation(CASE_INSENSITIVE);
+    const locale = req.language.locale;
+    const told = (account) => () =>
+      accountMail.existingAccountAsync(account, req.body.email, locale);
+    if (existing) return sent(told(existing));
+    // Lookup region from userCountry, used to route Alexa state reports
+    var region = userCountry.data[0].region;
+    // Generate random, temporary MQTT password
+    var mqttPass = crypto.randomBytes(16).toString('hex');
+    // Register new user, Passport will verify username is unique, MQTT password set to random in case of later failures
+    try {
+      var account = await Account.register(
+        new Account({
+          username: username,
+          email: req.body.email,
+          country: req.body.country.toUpperCase(),
+          region: region,
+          password: mqttPass,
+          mqttPass: mqttPass,
+          active: true,
+          // The language picked in the language menu, if one was
+          language: req.language.chosen,
+          // Held by this account (unique across accounts, with the
+          // addresses of changes: services/email-change.js)
+          addresses: addressesOf(req.body.email),
+        }),
+        req.body.password
+      );
+    } catch (e) {
+      // passport-local-mongoose also refuses a username or email it finds
+      // in use (UserExistsError)
+      if (!isDuplicateKeyError(e) && !(e && e.name === 'UserExistsError'))
+        throw e;
+      // A simultaneous registration was saved first and the unique
+      // indexes refused this one: answer as the checks above now would
+      logger.log(
+        'warn',
+        '[New User] Registration refused by a unique account index'
+      );
+      var winner = await Account.findOne({
         $or: [
           { email: req.body.email },
           { 'emailChange.previous': req.body.email },
         ],
       }).collation(CASE_INSENSITIVE);
-      // If no matching users and we have country information proceed to create account
-      if (!users && userCountry.statusCode == 200) {
-        // Lookup region from userCountry, used to route Alexa state reports
-        var region = userCountry.data[0].region;
-        // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
-        var username = req.body.username.toLowerCase();
-        // Usernames are unique ignoring case (existing accounts may differ only by case)
-        if (await usernameTaken(username)) return usernameExists(req, res);
-        // Generate random, temporary MQTT password
-        var mqttPass = crypto.randomBytes(16).toString('hex');
-        // Register new user, Passport will verify username is unique, MQTT password set to random in case of later failures
-        try {
-          var account = await Account.register(
-            new Account({
-              username: username,
-              email: req.body.email,
-              country: req.body.country.toUpperCase(),
-              region: region,
-              password: mqttPass,
-              mqttPass: mqttPass,
-              active: true,
-              // The language picked in the language menu, if one was
-              language: req.language.chosen,
-              // Held by this account (unique across accounts, with the
-              // addresses of changes: services/email-change.js)
-              addresses: addressesOf(req.body.email),
-            }),
-            req.body.password
-          );
-        } catch (e) {
-          // passport-local-mongoose also refuses a username or email it finds
-          // in use (UserExistsError)
-          if (!isDuplicateKeyError(e) && !(e && e.name === 'UserExistsError'))
-            throw e;
-          // A simultaneous registration was saved first and the unique
-          // indexes refused this one: answer as the checks above now would
-          logger.log(
-            'warn',
-            '[New User] Registration refused by a unique account index'
-          );
-          if (await emailTaken(req.body.email)) return emailExists(req, res);
-          return usernameExists(req, res);
-        }
-        //Generate Mail Verification Token
-        var mailToken = new verifyEmail({
-          user: account,
-          email: account.email,
-          token: crypto.randomBytes(16).toString('hex'),
-        });
-        // Save Mail Verification Token
-        await mailToken.save();
-        // Generate Verification Email
-        // In the language of the page the account was registered from
-        var mailText = translator(req.language.locale);
-        var body = mailer.buildVerifyEmail(
-          mailToken.token,
-          account.username,
-          process.env.WEB_HOSTNAME,
-          mailText
-        );
-        // Send  Verification Email
-        mailer.send(
-          req.body.email,
-          process.env.MAIL_USER,
-          mailText.t('email.verify.subject', { brand: process.env.BRAND }),
-          body.text,
-          body.html,
-          function (returnValue) {
-            // Success, 201 Created
-            if (returnValue == true) {
-              // ssendEventUid(req.path, "Security", "Create Account", req.ip, req.body.username, req.headers['user-agent']);
-              res
-                .status(201)
-                .type('text/plain')
-                .send(req.t('api.verificationSent', { email: req.body.email }) + preview.mailNote(req));
-            }
-            // Failed, 500 Internal Service Error
-            else {
-              res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
-            }
-          }
-        );
-      } else {
-        // User exists with this email address, 409 Conflict
-        if (users) return emailExists(req, res);
-        // Error occurred with userCountry, 500 Internal Service Error
-        else {
-          logger.log(
-            'error',
-            '[New User] Creation failed, country status code: ' +
-              userCountry.statusCode
-          );
-          return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
-        }
-      }
-    } else {
-      // Missing critical body elements, 400 Bad Request
-      return res.status(400).type('text/plain').send(req.t('api.requiredFields'));
+      if (winner) return sent(told(winner));
+      return usernameExists(answer);
     }
+    // The verification email, after the answer
+    return sent(() => accountMail.verificationAsync(account, locale));
   } catch (e) {
     // General failure, 500 Internal Service Error
     logger.log('error', '[New User] Cannot create new user, error: ' + e.stack);
-    return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
+    return answer(500, 'api.creationFailed');
   }
 });
 // Runs a rate limiter inside a route: true to go on, false when the limiter
@@ -576,26 +557,14 @@ async function changeAddress(req, res, account, newAddress, set) {
 async function usernameTaken(username) {
   return Account.exists({ username: username }).collation(CASE_INSENSITIVE);
 }
-async function emailTaken(email) {
-  return Account.exists({
-    $or: [{ email: email }, { 'emailChange.previous': email }],
-  }).collation(CASE_INSENSITIVE);
-}
-function emailExists(req, res) {
+// A taken username is reported, so the person can choose another (usernames
+// are not addresses): 409, before the address is looked up
+function usernameExists(answer) {
   logger.log(
-    'error',
-    '[New User] Cannot create new user, user with email address already exists!'
+    'info',
+    '[New User] Cannot create new user, user with username already exists'
   );
-  return res.status(409).type('text/plain').send(req.t('api.emailExists'));
-}
-// Same reply as an existing username has always had (Passport's
-// UserExistsError, handled as a general failure)
-function usernameExists(req, res) {
-  logger.log(
-    'error',
-    '[New User] Cannot create new user, user with username already exists!'
-  );
-  return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
+  return answer(409, 'api.usernameExists');
 }
 ///////////////////////////////////////////////////////////////////////////
 // Verify GET
@@ -775,87 +744,33 @@ router.get('/verify-resend', defaultLimiter, async (req, res) => {
 // Verify Resend POST
 ///////////////////////////////////////////////////////////////////////////
 router.post('/verify-resend', credentialLimiter, async (req, res) => {
-  try {
-    if (req.body.email) {
-      // Find related user
-      var account = isEmailAddress(req.body.email)
-        ? await Account.findOne({ email: req.body.email })
-        : null;
-      // Check account is not already verified
-      if (!account) {
-        return res
-          .status(400)
-          .type('text/plain').send(req.t('api.accountNotFoundEmail'));
-      }
-      if (
-        !account.isVerified ||
-        (account.isVerified && account.isVerified == false)
-      ) {
-        // generate new Verification Token, for the account's address
-        var mailToken = new verifyEmail({
-          user: account,
-          email: account.email,
-          revision: emailChange.revisionOf(account),
-          token: crypto.randomBytes(16).toString('hex'),
-        });
-        // Save the verification token
-        await mailToken.save();
-        // Generate Verification Email
-        // In the account's language, else the page's
-        var mailText = translator(account.language || req.language.locale);
-        var body = mailer.buildVerifyEmail(
-          mailToken.token,
-          account.username,
-          process.env.WEB_HOSTNAME,
-          mailText
-        );
-        // Send Verification Email
-        mailer.send(
-          account.email,
-          process.env.MAIL_USER,
-          mailText.t('email.verify.subject', { brand: process.env.BRAND }),
-          body.text,
-          body.html,
-          function (returnValue) {
-            if (returnValue == true) {
-              // ssendEventUid(req.path, "Security", "Send re-verification email", req.ip, account.username, req.headers['user-agent']);
-              logger.log('info', '[Verify Resend] Verification email sent', {
-                account: String(account._id),
-              });
-              return res
-                .status(202)
-                .type('text/plain')
-                .send(req.t('api.verificationResent', { email: account.email }) + preview.mailNote(req));
-            } else {
-              logger.log('error', '[Verify Resend] Verification email not sent', {
-                account: String(account._id),
-              });
-              return res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
-            }
-          }
-        );
-      }
-      // Account already verified
-      else if (account && account.isVerified && account.isVerified == true) {
-        return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
-      }
-    }
-    // Missing req.body.email
-    else {
-      logger.log('verbose', '[Verify Resend] Missing email address!');
-      return res.status(400).type('text/plain').send(req.t('api.missingEmail'));
-    }
-  } catch (e) {
-    // General error, send 500 status
-    logger.log(
-      'error',
-      '[Verify Resend] Save user email verification token failed, error: ' +
-        e.stack
-    );
-    return res
-      .status(500)
-      .type('text/plain').send(req.t('api.verificationTokenFailed'));
+  // One answer whether the address has an account or not, and whether it
+  // is verified; the lookup and the email come after it
+  // (services/account-mail.js)
+  const started = Date.now();
+  const email = req.body.email;
+  if (!email) {
+    logger.log('verbose', '[Verify Resend] Missing email address!');
+    return accountMail.answerAsync(res, started, 400, req.t('api.missingEmail'));
   }
+  if (!isEmailAddress(email))
+    return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
+  const locale = req.language.locale;
+  return accountMail.answerAsync(
+    res,
+    started,
+    202,
+    req.t('api.verifyMaybeSent', { email: email }) + preview.mailNote(req),
+    async () => {
+      var account = await Account.findOne({ email: email });
+      // Only an account that still needs verifying, in its language
+      if (!account || account.isVerified === true) return;
+      await accountMail.verificationAsync(
+        account,
+        account.language || locale
+      );
+    }
+  );
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -1042,83 +957,50 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 // lost-password (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
 router.post('/lost-password', credentialLimiter, async (req, res) => {
-  try {
-    var email = req.body.email;
-    // The account's own address can reset the password (opening the link
-    // shows the address is theirs), unless it is a changed address not yet
-    // verified: then only the last verified one can (services/
-    // email-change.js). A service account resets only from a verified one.
-    var users = isEmailAddress(email)
-      ? await Account.find({
-          $or: [
-            {
-              email: email,
-              'emailChange.previous': { $exists: false },
-              $or: [{ isVerified: true }, { superuser: { $ne: true } }],
-            },
-            { 'emailChange.previous': email },
-          ],
-        }).limit(2)
-      : [];
-    var user = users[0];
-    if (!user)
-      return res
-        .status(400)
-        .type('text/plain').send(req.t('api.userNotFoundEmail'));
-    // One account's address is another's last verified address (a rare
-    // race between two changes): send nothing, and point to support
-    if (users.length > 1) {
-      logger.log('warn', '[Lost Password] Address matches two accounts', {
-        accounts: users.map((u) => String(u._id)),
-      });
-      return res
-        .status(409)
-        .type('text/plain')
-        .send(req.t('api.resetFailed') + ' ' + emailChange.supportEmail());
-    }
-    // Bound to the account's emailRevision: once a new address is verified
-    // the link resets nothing (a change only started leaves it working)
-    var lostPassword = new LostPassword({
-      user: user,
-      revision: emailChange.revisionOf(user),
-    });
-    await lostPassword.save();
-    // In the account's language, else the page's
-    var mailText = translator(user.language || req.language.locale);
-    var body = mailer.buildLostPasswordBody(
-      lostPassword.uuid,
-      user.username,
-      process.env.WEB_HOSTNAME,
-      mailText
-    );
-    mailer.send(
-      req.body.email,
-      process.env.MAIL_USER,
-      mailText.t('email.reset.subject', { brand: process.env.BRAND }),
-      body.text,
-      body.html,
-      function (returnValue) {
-        // Success, 202 Accepted
-        if (returnValue == true) {
-          res
-            .status(202)
-            .type('text/plain').send(req.t('api.resetSent', { email: req.body.email }) + preview.mailNote(req));
-        }
-        // Failed, 500 Internal Service Error
-        else {
-          res.status(500).type('text/plain').send(req.t('api.resetFailed'));
-        }
+  // One answer whether the address has an account or not; the lookup and
+  // the email come after it (services/account-mail.js)
+  const started = Date.now();
+  var email = req.body.email;
+  if (!isEmailAddress(email))
+    return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
+  const locale = req.language.locale;
+  return accountMail.answerAsync(
+    res,
+    started,
+    202,
+    req.t('api.resetMaybeSent', { email: email }) + preview.mailNote(req),
+    async () => {
+      // The account's own address can reset the password (opening the
+      // link shows the address is theirs), unless it is a changed address
+      // not yet verified: then only the last verified one can (services/
+      // email-change.js). A service account resets only from a verified
+      // one.
+      var users = await Account.find({
+        $or: [
+          {
+            email: email,
+            'emailChange.previous': { $exists: false },
+            $or: [{ isVerified: true }, { superuser: { $ne: true } }],
+          },
+          { 'emailChange.previous': email },
+        ],
+      }).limit(2);
+      if (users.length === 0) return;
+      // One account's address is another's last verified address (a rare
+      // race between two changes): no link, a note with the support
+      // contact
+      if (users.length > 1) {
+        logger.log('warn', '[Lost Password] Address matches two accounts', {
+          accounts: users.map((u) => String(u._id)),
+        });
+        return accountMail.resetHelpAsync(email, locale);
       }
-    );
-  } catch (e) {
-    // General error, send 500 status
-    logger.log(
-      'error',
-      '[Lost Password] Error generating lost password token/ email, error: ' +
-        e.stack
-    );
-    res.status(500).type('text/plain').send(req.t('api.resetError'));
-  }
+      // Bound to the account's emailRevision: once a new address is
+      // verified the link resets nothing (a change only started leaves it
+      // working)
+      return accountMail.resetAsync(users[0], email, locale);
+    }
+  );
 });
 ///////////////////////////////////////////////////////////////////////////
 // My-Account

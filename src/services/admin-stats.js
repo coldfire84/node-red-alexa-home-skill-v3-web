@@ -821,6 +821,11 @@ function createAdminStats({
       // superusers other than the service account (services/broker-acls.js)
       brokerAccess: require('./broker-acls').accessState(),
       brokerSuperusers: require('./broker-acls').superuserCount(),
+      // Account emails sent, failed and held back by the limits, and any
+      // email held back by the hourly ceiling (services/account-mail.js,
+      // services/mail-budget.js)
+      accountMail: Object.assign({}, require('./account-mail').stats),
+      mailCeilingRefused: require('./mail-budget').shared().stats.refused,
     });
   }
 

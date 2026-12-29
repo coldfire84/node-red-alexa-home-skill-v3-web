@@ -67,15 +67,16 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('registration refuses a username that differs only by case from an existing one', async () => {
     const res = await register('mixed' + suffix, 'mixed-new-' + suffix + '@example.test');
-    assert.equal(res.status, 500);
-    assert.equal(res.text, 'The account could not be created.');
+    assert.equal(res.status, 409);
+    assert.equal(res.text, 'This username is taken. Choose another one.');
     assert.equal(await countAccounts({ username: 'mixed' + suffix }), 1);
   });
 
-  await t.test('registration refuses an email address that differs only by case from an existing one', async () => {
+  await t.test('registration with an email address that differs only by case from an existing one creates nothing', async () => {
+    // The same answer as for a new address (99-email-enumeration)
     const res = await register('newcase' + suffix, 'MIXED-' + suffix + '@legacy.TEST');
-    assert.equal(res.status, 409);
-    assert.equal(res.text, 'An account with this email address already exists.');
+    assert.equal(res.status, 201);
+    await fixtures.mailSettled();
     assert.equal(await accounts.countDocuments({ username: 'newcase' + suffix }), 0);
   });
 
@@ -135,8 +136,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const username = 'race1' + suffix;
     const email = username + '@example.test';
     const responses = await Promise.all([register(username, email), register(username, email)]);
-    assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
-    assert.equal(responses.find((r) => r.status === 409).text, 'An account with this email address already exists.');
+    // The second answers as the checks now would: the username is taken
+    // (409), or, if it lost at the indexes, as for an address in use (201)
+    assert.equal(responses.filter((r) => r.status === 201).length >= 1, true);
+    for (const r of responses) assert.ok([201, 409].includes(r.status), String(r.status));
+    await fixtures.mailSettled();
     assert.equal(await countAccounts({ username }), 1);
   });
 
@@ -147,8 +151,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       register(username, 'race2-a-' + suffix + '@example.test'),
       register(username, 'race2-b-' + suffix + '@example.test'),
     ]);
-    assert.deepEqual(responses.map((r) => r.status).sort(), [201, 500]);
-    assert.equal(responses.find((r) => r.status === 500).text, 'The account could not be created.');
+    assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
+    assert.equal(responses.find((r) => r.status === 409).text, 'This username is taken. Choose another one.');
+    await fixtures.mailSettled();
     assert.equal(await countAccounts({ username }), 1);
   });
 
@@ -156,7 +161,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await createIndexes();
     const email = 'race3-' + suffix + '@example.test';
     const responses = await Promise.all([register('race3a' + suffix, email), register('race3b' + suffix, email.toUpperCase())]);
-    assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
+    // The loser answers as for an address in use: the same 201
+    assert.deepEqual(responses.map((r) => r.status), [201, 201]);
+    assert.equal(responses[0].text.replace(email, '').replace(email.toUpperCase(), ''), responses[1].text.replace(email.toUpperCase(), '').replace(email, ''));
+    await fixtures.mailSettled();
     assert.equal(await countAccounts({ email }), 1);
   });
 

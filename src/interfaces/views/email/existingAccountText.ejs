@@ -1,0 +1,22 @@
+<%# Plain text: messages are written out as they are, not HTML-escaped -%>
+<%- t('email.existing.heading') %>
+
+<%- t('email.existing.tried', { brand: brand }) %>
+
+<%- t('email.existing.username', { username: username }) %>
+
+<% if (uuid) { -%>
+<%- t('email.existing.unverified') %>
+
+<%- t('email.existing.setPasswordText', { url: site + '/change-password/' + uuid }) %>
+
+<%- t('email.existing.validity') %>
+
+<%- t('email.existing.thenVerifyText', { url: site + '/verify-resend' }) %>
+<% } else { -%>
+<%- t('email.existing.signInText', { url: site + '/login' }) %>
+
+<%- t('email.existing.forgotText', { url: site + '/lost-password' }) %>
+<% } -%>
+
+<%- t('email.existing.ignore') %>

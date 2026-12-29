@@ -1,0 +1,248 @@
+'use strict';
+// Sign-up, lost password and verification resend no longer tell whether an
+// address has an account. Each route gives one answer whatever the account
+// state, never sooner than a fixed time after the request, and does the
+// mail work after it has answered. Checks that do not depend on the
+// address (password, address format, country, username) come before the
+// address is looked up, so their answers cannot depend on it either.
+//
+// Mail: a new address gets the verification email; an address that has an
+// account gets "you already have an account" (with a link to set a
+// password when the account is not verified, so whoever verifies it also
+// sets its password); lost password for an address two accounts share
+// gets a note with the support contact. Per address: one email of each
+// kind per 15 minutes and five of all kinds a day, keyed by an HMAC of the
+// address, never the address itself. The new "already have an account"
+// email also has a site-wide hourly cap (all mail also has an hourly
+// ceiling: 99-mail-ceiling).
+const assert = require('assert/strict');
+const crypto = require('crypto');
+const path = require('path');
+const request = require('supertest');
+
+module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  const { SITE_ORIGIN } = fixtures;
+  const accountMail = require(path.join(SRC, 'services', 'account-mail'));
+  const emailChange = require(path.join(SRC, 'services', 'email-change'));
+  const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+  const mailsends = () => mongoose.connection.db.collection('mailsends');
+  const PASSWORD = 'Test-Password-123';
+  const FLOOR = accountMail.settings.floorMs;
+  const tag = Date.now().toString(36).slice(-5);
+  let n = 0;
+  const fresh = () => 'enum' + tag + (++n) + '@example.test';
+  const name = () => 'enum' + tag + (++n);
+  const post = async (route, body) => {
+    const start = Date.now();
+    const res = await request(app).post(route).set('Origin', SITE_ORIGIN).type('form').send(body);
+    return { status: res.status, text: res.text, ms: Date.now() - start };
+  };
+  const signUp = (email, extra = {}) => post('/new-user', Object.assign({ username: name(), email, country: 'GB', password: PASSWORD }, extra));
+  // The answer with the address taken out
+  const shape = (r, email) => r.status + ' ' + r.text.split(email).join('<address>');
+  const mailTo = async (address) => {
+    await accountMail.whenIdle();
+    return mail.filter((m) => String(m.to).toLowerCase() === address.toLowerCase());
+  };
+  const clearLimits = () => mailsends().deleteMany({});
+
+  const verified = await fixtures.createUser();
+  const unverified = await fixtures.createUser({ isVerified: false });
+  // Two accounts on one address: one has it, the other is changing away
+  // from it (a rare race between two changes)
+  const shared = 'shared' + tag + '@example.test';
+  await fixtures.createUser({ email: shared });
+  const sharedB = await fixtures.createUser();
+  await fixtures.Account.updateOne({ _id: sharedB._id }, { $set: { emailChange: { previous: shared, at: new Date() } } });
+
+  await t.test('sign-up: one answer for a new address, a verified account, an unverified one, and an address being changed away from', async () => {
+    await clearLimits();
+    const cases = [fresh(), verified.email, unverified.email.toUpperCase(), shared];
+    const answers = [];
+    for (const email of cases) {
+      const r = await signUp(email);
+      assert.ok(r.ms >= FLOOR - 5, 'floor: ' + r.ms);
+      answers.push(shape(r, email));
+    }
+    assert.equal(answers[0].split(' ')[0], '201', answers[0]);
+    for (const a of answers) assert.equal(a, answers[0]);
+  });
+
+  await t.test('sign-up: the mail sent for each case', async () => {
+    await clearLimits();
+    const email = fresh();
+    await signUp(email);
+    const sent = await mailTo(email);
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].text, /^[0-9a-f]{32}$/, 'the verification email (its token)');
+    // A verified account: "already have an account", to the stored address
+    const before = mail.length;
+    await signUp(verified.email.toUpperCase());
+    await accountMail.whenIdle();
+    const ex = mail.slice(before);
+    assert.equal(ex.length, 1);
+    assert.equal(ex[0].to, verified.email, 'the stored address, not the typed one');
+    assert.match(ex[0].subject, /already have/i);
+    assert.ok(ex[0].text.includes(verified.username));
+    assert.match(ex[0].text, /\/lost-password/);
+    assert.doesNotMatch(ex[0].text, /\/change-password\//);
+    // An unverified account: a link to set its password, never a
+    // verification link
+    const before2 = mail.length;
+    const tokens = await mongoose.connection.db.collection('verifyemails').countDocuments({ user: unverified._id });
+    await signUp(unverified.email);
+    await accountMail.whenIdle();
+    const un = mail.slice(before2);
+    assert.equal(un.length, 1);
+    assert.match(un[0].subject, /already have/i);
+    const link = /\/change-password\/([A-Za-z0-9_-]{42})/.exec(un[0].text);
+    assert.ok(link, 'a reset link');
+    assert.ok(await mongoose.connection.db.collection('lostpasswords').findOne({ uuid: link[1], user: unverified._id }));
+    assert.equal(await mongoose.connection.db.collection('verifyemails').countDocuments({ user: unverified._id }), tokens, 'no verification link');
+    // No account was created for any of them
+    assert.equal(await fixtures.Account.countDocuments({ email: verified.email }), 1);
+  });
+
+  await t.test('sign-up: a taken username or a bad country answers the same, whatever the address', async () => {
+    await clearLimits();
+    const taken = { username: verified.username };
+    const known = await signUp(unverified.email, taken);
+    const unknown = await signUp(fresh(), taken);
+    assert.equal(known.status, 409);
+    assert.equal(shape(known, unverified.email), shape(unknown, 'x'));
+    assert.doesNotMatch(known.text, /email/i);
+    const badKnown = await signUp(verified.email, { country: 'ZZ' });
+    const badUnknown = await signUp(fresh(), { country: 'ZZ' });
+    assert.equal(badKnown.status, badUnknown.status);
+    assert.equal(badKnown.text, badUnknown.text);
+    assert.notEqual(badKnown.status, 201);
+    for (const r of [known, unknown, badKnown, badUnknown]) assert.ok(r.ms >= FLOOR - 5, 'floor: ' + r.ms);
+    await accountMail.whenIdle();
+  });
+
+  await t.test('sign-up: losing a race for the same address answers the same 201', async () => {
+    await clearLimits();
+    const email = fresh();
+    const register = fixtures.Account.register;
+    fixtures.Account.register = async function (account) {
+      fixtures.Account.register = register;
+      // Another request saved an account with the address first
+      await fixtures.createUser({ email: account.email });
+      const e = new Error('E11000 duplicate key error');
+      e.code = 11000;
+      throw e;
+    };
+    try {
+      const r = await signUp(email);
+      const plain = await signUp(fresh());
+      assert.equal(r.status, 201);
+      assert.equal(shape(r, email), shape(plain, plain.text.match(/\S+@example\.test/)[0]));
+    } finally {
+      fixtures.Account.register = register;
+    }
+    await accountMail.whenIdle();
+  });
+
+  await t.test('lost password: one answer for unknown, verified, unverified and shared addresses', async () => {
+    await clearLimits();
+    const before = mail.length;
+    const cases = [fresh(), verified.email, unverified.email, shared];
+    const answers = [];
+    for (const email of cases) {
+      const r = await post('/lost-password', { email });
+      assert.ok(r.ms >= FLOOR - 5, 'floor: ' + r.ms);
+      answers.push(shape(r, email));
+    }
+    assert.equal(answers[0].split(' ')[0], '202');
+    for (const a of answers) assert.equal(a, answers[0]);
+    await accountMail.whenIdle();
+    const sent = mail.slice(before);
+    assert.equal(sent.filter((m) => m.to === cases[0]).length, 0, 'never an address with no account');
+    assert.equal(sent.filter((m) => m.to === verified.email).length, 1);
+    assert.equal(sent.filter((m) => m.to === unverified.email).length, 1);
+    const help = sent.filter((m) => m.to === shared);
+    assert.equal(help.length, 1);
+    assert.ok(help[0].text.includes(emailChange.supportEmail()), 'the support contact');
+    assert.doesNotMatch(help[0].text, /change-password/);
+    // A malformed address is refused, as it reveals nothing
+    assert.equal((await post('/lost-password', { email: 'not-an-address' })).status, 400);
+  });
+
+  await t.test('verification resend: one answer; only an unverified account gets mail', async () => {
+    await clearLimits();
+    const before = mail.length;
+    const cases = [fresh(), verified.email, unverified.email];
+    const answers = [];
+    for (const email of cases) {
+      const r = await post('/verify-resend', { email });
+      assert.ok(r.ms >= FLOOR - 5, 'floor: ' + r.ms);
+      answers.push(shape(r, email));
+    }
+    assert.equal(answers[0].split(' ')[0], '202');
+    for (const a of answers) assert.equal(a, answers[0]);
+    await accountMail.whenIdle();
+    const sent = mail.slice(before);
+    assert.deepEqual(sent.map((m) => m.to), [unverified.email]);
+    assert.match(sent[0].text, /^[0-9a-f]{32}$/);
+  });
+
+  await t.test('per address: one of each kind per 15 minutes, five of all kinds a day, keyed by an HMAC', async () => {
+    await clearLimits();
+    const before = mail.length;
+    const limited = accountMail.stats.limited;
+    await post('/lost-password', { email: verified.email });
+    await accountMail.whenIdle();
+    await post('/lost-password', { email: verified.email });
+    await accountMail.whenIdle();
+    assert.equal(mail.slice(before).length, 1, 'one reset email per 15 minutes');
+    assert.equal(accountMail.stats.limited, limited + 1);
+    const docs = await mailsends().find({}).toArray();
+    assert.equal(docs.length, 1);
+    const plain = crypto.createHash('sha256').update(verified.email.toLowerCase()).digest('hex');
+    for (const d of docs) {
+      assert.ok(!JSON.stringify(d).includes(verified.email), 'no address stored');
+      assert.notEqual(d.address, plain, 'not a bare hash');
+    }
+    assert.ok((await mailsends().indexes()).some((i) => i.expireAfterSeconds === 86400), 'removed after a day');
+    // Four more today, of other kinds and earlier: the day's five are used
+    await clearLimits();
+    const key = accountMail.keyOf(unverified.email);
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    await mailsends().insertMany(['verify', 'exists', 'verify', 'exists'].map((kind) => ({ address: key, kind, at: hourAgo })));
+    const b2 = mail.length;
+    await post('/lost-password', { email: unverified.email });
+    await post('/verify-resend', { email: unverified.email });
+    await accountMail.whenIdle();
+    assert.equal(mail.slice(b2).length, 1, 'the fifth goes, the sixth does not');
+    assert.equal(accountMail.stats.limited, limited + 2);
+  });
+
+  await t.test('the "already have an account" email has a site-wide hourly cap', async () => {
+    await clearLimits();
+    const saved = accountMail.settings.existsPerHour;
+    accountMail.settings.existsPerHour = 1;
+    accountMail.resetSiteCount();
+    try {
+      const before = mail.length;
+      await signUp(verified.email);
+      await signUp(unverified.email);
+      const other = await fixtures.createUser();
+      await signUp(other.email);
+      await accountMail.whenIdle();
+      assert.equal(mail.slice(before).filter((m) => /already have/i.test(m.subject)).length, 1);
+    } finally {
+      accountMail.settings.existsPerHour = saved;
+      accountMail.resetSiteCount();
+    }
+  });
+
+  await t.test('the Admin statistics page counts the emails, and those not sent', async () => {
+    const admin = await fixtures.login(app, await fixtures.createUser({ superuser: true }));
+    await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
+    const page = await admin.get('/admin/stats');
+    assert.equal(page.status, 200);
+    assert.match(page.text, new RegExp('Not sent: a limit per address or the site\'s hourly cap</th><td class="num">' + accountMail.stats.limited + '<'));
+    assert.match(page.text, /Emails of any kind not sent: the hourly ceiling on all mail<\/th><td class="num">\d+</);
+  });
+
+};
