@@ -3,6 +3,8 @@ var logger = require('../loaders/logger');
 var outcomeOf = require('./mail-outcome').outcomeOf;
 // PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
 var preview = require('./preview');
+// The hourly ceiling on all mail (services/mail-budget.js)
+var mailBudget = require('./mail-budget');
 
 var smtpOptions = {
   host: process.env.MAIL_SERVER,
@@ -70,6 +72,15 @@ Mailer.prototype.send = function send(
       notSent: preview.counts.emailNotSent,
     });
     return callback(true);
+  }
+  // Over the hour's ceiling: nothing is sent, and a paced job stops
+  if (!mailBudget.shared().take()) {
+    logger.log(
+      'warn',
+      '[Send Email] Hourly mail limit reached, email not sent, subject: ' +
+        message.subject
+    );
+    return callback(false, { outcome: 'limit' });
   }
   if (!transporter) transporter = nodemailer.createTransport(smtpOptions);
   transporter.sendMail(message, function (error, info) {
