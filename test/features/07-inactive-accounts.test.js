@@ -59,7 +59,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(mailer.sent.length, 1);
     const warning = mailer.sent[0];
     assert.equal(warning.to, u.email);
-    assert.deepEqual(warning.options, { hideAddress: true });
+    assert.deepEqual(warning.options, { hideAddress: true, bulk: true });
     assert.match(warning.subject, /10\. März 2029/, 'in the account language, with the date');
     assert.ok(warning.text.includes(u.username));
     assert.match(warning.text, /https:\/\/red\.example\.test\/de\/login/, 'how to keep it, in the account language');
