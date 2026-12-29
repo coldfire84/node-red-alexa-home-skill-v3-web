@@ -67,6 +67,7 @@
   </script>
   <link rel="preload" href="/static/fonts/funnel-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <% if (locals.home) { %><%- photoPreload('hero', HERO_SIZES) %><% } %>
   <!-- Bootstrap, then the site's design system -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css">

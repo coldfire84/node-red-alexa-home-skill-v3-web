@@ -504,4 +504,93 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const i of manifest.icons) assert.equal((await request(app).get(i.src)).status, 200, i.src);
     assert.equal((await request(app).get('/favicon.ico')).status, 200);
   });
+  // The declarations of every rule for a selector in site.css, in order
+  const CSS = fs.readFileSync(path.join(STATIC, 'css', 'site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = (selector) =>
+    [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter((m) => m[1].split(',').map((s) => s.trim()).includes(selector))
+      .map((m) => m[2]);
+  const last = (selector, prop) => {
+    let value = null;
+    for (const body of rules(selector)) {
+      for (const d of body.split(';')) {
+        const i = d.indexOf(':');
+        if (i > 0 && d.slice(0, i).trim() === prop) value = d.slice(i + 1).trim();
+      }
+    }
+    return value;
+  };
+
+  await t.test('the landing photo fills the screen less a peek of the next section, under the usual header', async () => {
+    // 100svh less --peek, and never shorter than its text (min-height, text in the flow)
+    const peek = parseInt(last(':root', '--peek'), 10);
+    assert.equal(peek, 80);
+    assert.equal(last(':root', '--hero-h'), 'calc(100svh - var(--peek))');
+    assert.equal(last('.hero-photo', 'min-height'), 'var(--hero-h)');
+    assert.equal(last('.hero-photo', 'height'), 'auto');
+    assert.equal(last('.hero', 'padding'), '0');
+    // The next heading starts inside the peek, so its top shows
+    assert.ok(parseInt(last('.hero+.section', 'padding-top'), 10) < peek);
+    // The header over the photo is where the sticky header is on every other page
+    assert.equal(last('.nav-slot', 'top'), 'var(--nav-top)');
+    assert.equal(last('.nav-slot', 'position'), 'absolute');
+    assert.match(last('.nav-sticky', 'padding'), /^var\(--nav-top\) /);
+    const home = await html(request(app), '/');
+    const about = await html(request(app), '/about');
+    assert.match(home.text, /<header class="nav-slot">/);
+    assert.match(about.text, /<header class="nav-sticky">/);
+  });
+
+  await t.test('each screen fetches the landing photo at the size it is drawn', async () => {
+    const res = await html(request(app), '/');
+    const picture = res.text.match(/<div class="hero-photo">[\s\S]*?(<picture>[\s\S]*?<\/picture>)/)[1];
+    const attr = (tag, name) => (tag.match(new RegExp('\\s' + name + '="([^"]*)"')) || [])[1];
+    const sources = [...picture.matchAll(/<source [^>]+>/g)].map((m) => m[0]);
+    const peek = parseInt(last(':root', '--peek'), 10);
+    // The media and sizes forms used here, worked out as a browser would
+    const media = (q, v) => {
+      if (!q) return true;
+      const not = q.startsWith('not all and ');
+      const m = q.replace('not all and ', '').match(/^\(max-aspect-ratio: (\d+)\/(\d+)\)$/);
+      assert.ok(m, q);
+      return (v.w / v.h <= m[1] / m[2]) !== not;
+    };
+    const size = (s, v) => {
+      const m = s.match(/^max\(100vw, calc\((\d+)vh - (\d+)px\)\)$/);
+      assert.ok(m, s);
+      return Math.max(v.w, (m[1] / 100) * v.h - m[2]);
+    };
+    const pick = (srcset, sizes, v) => {
+      const set = srcset.split(', ').map((c) => ({ url: c.split(' ')[0], w: parseInt(c.split(' ')[1], 10) })).sort((a, b) => a.w - b.w);
+      const need = size(sizes, v) * v.dpr;
+      return (set.find((c) => c.w >= need) || set[set.length - 1]).url;
+    };
+    const choose = (v) => {
+      const s = sources.find((tag) => attr(tag, 'type') === 'image/avif' && media(attr(tag, 'media'), v));
+      // sizes is the width the photo is drawn at: the window's width, or the
+      // photo box's height (the window less the peek) times the crop's shape
+      const img = picture.match(/<img [^>]+>/)[0];
+      const shape = (attr(s, 'width') || attr(img, 'width')) / (attr(s, 'height') || attr(img, 'height'));
+      assert.ok(Math.abs(size(attr(s, 'sizes'), v) - Math.max(v.w, (v.h - peek) * shape)) < 1, JSON.stringify(v));
+      return pick(attr(s, 'srcset'), attr(s, 'sizes'), v);
+    };
+    const DIR = '/static/images/photos/';
+    assert.equal(choose({ w: 390, h: 844, dpr: 3 }), DIR + 'hero-v2-portrait-1280.avif');
+    assert.equal(choose({ w: 768, h: 1024, dpr: 2 }), DIR + 'hero-v2-portrait-1280.avif');
+    assert.equal(choose({ w: 1440, h: 900, dpr: 1 }), DIR + 'hero-v2-1920.avif');
+    // The preload asks for the same file: one link per crop, never both
+    const links = [...res.text.matchAll(/<link rel="preload" as="image"[^>]+>/g)].map((m) => m[0]);
+    assert.equal(links.length, 2);
+    for (const v of [{ w: 390, h: 844, dpr: 3 }, { w: 768, h: 1024, dpr: 2 }, { w: 1440, h: 900, dpr: 1 }, { w: 844, h: 390, dpr: 3 }]) {
+      const on = links.filter((l) => media(attr(l, 'media'), v));
+      assert.equal(on.length, 1, JSON.stringify(v));
+      assert.equal(pick(attr(on[0], 'imagesrcset'), attr(on[0], 'imagesizes'), v), choose(v), JSON.stringify(v));
+    }
+    // The JPEG fallback stays, and every file is on disk
+    assert.match(picture, /<img src="\/static\/images\/photos\/hero-v2-1280\.jpg"/);
+    assert.ok(sources.some((tag) => attr(tag, 'type') === 'image/jpeg'));
+    for (const m of picture.matchAll(/(\/static\/images\/photos\/[^ ",]+)/g)) {
+      assert.ok(fs.existsSync(path.join(STATIC, m[1].replace('/static/', ''))), m[1]);
+    }
+  });
 };
