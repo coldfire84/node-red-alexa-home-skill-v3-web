@@ -446,7 +446,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(page, /Chris Bradford is the controller/);
     assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
     // The effective date is set by the release; a dash until then
-    assert.match(page, /Effective date: -/);
+    const effective = require(path.join(SRC, 'services', 'privacy-notice')).effectiveDate();
+    assert.match(page, effective ? /Effective date: \d{1,2} [A-Z][a-z]+ \d{4}/ : /Effective date: -/);
     assert.match(page, /<li>We delete accounts that have not been used for 1 year\. Before this, it was 2 years\./);
     assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
     for (const h of ['Who we are', 'What we hold and why', 'Emails we send', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {

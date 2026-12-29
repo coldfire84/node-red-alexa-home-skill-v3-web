@@ -18,7 +18,7 @@
 ///////////////////////////////////////////////////////////////////////////
 const { readCookie } = require('./request-language');
 
-const EFFECTIVE = 'YYYY-MM-DD';
+const EFFECTIVE = '2027-01-28';
 const NOTICE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const COOKIE = 'privacy_notice';
