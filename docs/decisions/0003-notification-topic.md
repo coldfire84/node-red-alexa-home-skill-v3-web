@@ -46,11 +46,25 @@ Options considered:
   confirmed on a local broker before release.
 - The bridge is a third consumer of the existing device-change step in
   `notify.js`, beside Alexa and Google, with the same per-account debounce.
-  A per-account revision counter is increased after each device write. The
-  service records the revision it last published and republishes any that
-  are behind at start-up and after a broker reconnect, rate-limited. The
-  device list API returns the revision it was read at. Deleting an account
-  clears its retained `system/devices` message.
+  A per-account revision counter is increased once after each device write,
+  in its own update. Each account's messages go out one at a time and carry
+  the revision read when they are sent; a change during a publish is sent
+  after it. A publish the broker does not take is tried again, with a
+  growing wait, while the service stays connected. The device list API
+  reads the revision before the list and returns it, so a list is never
+  older than its label. Deleting an account clears its retained
+  `system/devices` message.
+- The broker keeps retained messages in memory only. At start-up and every
+  time the service connects to the broker again, it republishes the current
+  revision of every account that has one, rate-limited. Nothing is stored
+  about what was published, and nothing polls: there is no periodic sweep
+  on the service and no periodic fetch in the add-in.
+- Two rare cases are accepted: the service stopping between a device write
+  and its revision increase, and the broker silently dropping a delivery to
+  a client that stays connected. Either leaves an add-in on an older list
+  until the next device change, a Node-RED restart or the refresh button in
+  the editor. Closing them would need transactions or end-to-end
+  acknowledgements, which is more than they are worth.
 - User alerts are published on both `message/` (for 0.4) and
   `notification/.../user/` (for 0.5 and later). The service cannot tell
   whether an account still runs 0.4, so it sends both; each install reads

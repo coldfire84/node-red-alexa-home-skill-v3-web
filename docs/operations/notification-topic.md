@@ -101,13 +101,22 @@ message is replaced when the name is next verified.
 - After a device change, with the same short wait as the Alexa and Google
   updates, one retained message per account with its revision.
 - At start-up and after every reconnect to the broker, the revision of
-  every verified account that has one, and about every 10 minutes the
-  accounts whose latest revision has not been published yet, whose last
-  publish failed, or whose device write did not finish (those are raised
-  once more before they are published). Each account
-  is published once per sweep, and one account's messages are sent one at
-  a time, so an older revision never replaces a newer one. At most 100
+  every verified account that has one. The broker loses retained messages
+  when it restarts, and this puts them back. The web app reads the
+  accounts in one pass and has a bounded number of publishes waiting at a
+  time; a reconnect during a pass starts another when it ends.
+- A publish the broker does not take is tried again after a few seconds,
+  with the wait doubling up to five minutes, while the web app stays
+  connected. One due while disconnected is dropped, because the reconnect
+  republishes every account. Retries are held in memory only.
+- One account's messages are sent one at a time and carry the revision
+  current when they are sent, so an older revision never replaces a newer
+  one, and a change made during a publish is sent after it. At most 100
   system messages a second, for all of these together.
+- Nothing is published on a timer. If the web app stops between a device
+  write and its revision increase, or the broker drops a delivery to a
+  connected client, the add-in catches up at the next device change, a
+  Node-RED restart or the refresh button in the editor.
 - While the broker connection is down, alerts are dropped, not queued.
 - When an account is first verified, its revision (0) at once, so a
   message left for a name that is used again is replaced.
