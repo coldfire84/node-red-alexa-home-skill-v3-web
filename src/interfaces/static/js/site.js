@@ -63,16 +63,6 @@
     }
   });
 
-  // A device's menu: its row sits above the rows after it while open
-  document.addEventListener('show.bs.dropdown', function (e) {
-    var li = e.target.closest && e.target.closest('.grid-dev > li');
-    if (li) li.classList.add('menu-open');
-  });
-  document.addEventListener('hidden.bs.dropdown', function (e) {
-    var li = e.target.closest && e.target.closest('.grid-dev > li');
-    if (li) li.classList.remove('menu-open');
-  });
-
   // My devices: filter by type and find by name. The type is kept in the
   // address (?type=lights) so it survives a reload and the back button
   var typer = document.querySelector('[data-device-type]');
