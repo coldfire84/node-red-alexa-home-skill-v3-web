@@ -32,7 +32,12 @@
 //     first raises once more the accounts a device write left pending,
 //     so they are behind. The ids are
 //     read before anything is published, so one sweep publishes an account
-//     once. A reconnect during a sweep starts another when it ends.
+//     once. A reconnect during a sweep starts another when it ends. An
+//     account a sweep could not publish (its read, its publish, or the
+//     record of a failed publish failed) is kept in memory and published
+//     again by later sweeps, whatever its stored markers, waiting
+//     retryBaseMs, doubled for each failure up to retryMaxMs, until it
+//     succeeds.
 // clearAsync(), when an account is deleted: an empty retained message, in
 // the account's lane, tried clearAttempts times while the deletion waits.
 // If it still fails, the deletion carries on and the count is logged; a
@@ -67,6 +72,10 @@ const options = {
   sweepJitterMs: 60 * 1000,
   // Accounts a sweep hands to the rate limiter at once
   sweepBatch: 100,
+  // An account a sweep could not publish is tried again by the first sweep
+  // after retryBaseMs, doubled for each failure in a row, at most retryMaxMs
+  retryBaseMs: 10 * 60 * 1000,
+  retryMaxMs: 60 * 60 * 1000,
 };
 
 const stats = {
@@ -262,6 +271,30 @@ function clearAsync(account) {
   );
 }
 
+// account id (text) -> { id, tries, failedAt }: accounts a sweep could not
+// publish, tried again by later sweeps until they succeed
+const retries = new Map();
+
+function retryDue(entry, now) {
+  const wait = Math.min(
+    options.retryBaseMs * Math.pow(2, entry.tries - 1),
+    options.retryMaxMs
+  );
+  return now >= entry.failedAt + wait;
+}
+
+function noteResult(id, result) {
+  const key = String(id);
+  if (result !== 'failed') {
+    retries.delete(key);
+    return;
+  }
+  const entry = retries.get(key) || { id, tries: 0 };
+  entry.tries += 1;
+  entry.failedAt = Date.now();
+  retries.set(key, entry);
+}
+
 // One sweep: the ids first (those behind, then with all the rest, from
 // one read of the accounts), then each published once, in batches. Resolves the counts, and whether it
 // got to the end (false when the connection went)
@@ -310,13 +343,25 @@ async function sweepOnce(all) {
   } else {
     ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
   }
+  // Then those a sweep could not publish, whose wait is over
+  const now = Date.now();
+  const listed = new Set(ids.map(String));
+  for (const [key, entry] of retries)
+    if (!listed.has(key) && retryDue(entry, now)) ids.push(entry.id);
   const counts = { sent: 0, failed: 0, skipped: 0 };
   for (let i = 0; i < ids.length; i += options.sweepBatch) {
     if (!connected() || !allowed()) return { counts, complete: false };
     const results = await Promise.all(
       ids
         .slice(i, i + options.sweepBatch)
-        .map((id) => publishAccountAsync(id).catch(() => 'failed'))
+        .map((id) =>
+          publishAccountAsync(id)
+            .catch(() => 'failed')
+            .then((result) => {
+              noteResult(id, result);
+              return result;
+            })
+        )
     );
     for (const result of results) counts[result] += 1;
   }
@@ -357,7 +402,10 @@ function sweep(kind = 'all') {
             logger.log(
               'info',
               '[Bridge] Device-list revisions published',
-              Object.assign({ all: run === 'all' }, result.counts)
+              Object.assign(
+                { all: run === 'all', retrying: retries.size },
+                result.counts
+              )
             );
           if (!result.complete) {
             // Kept for the next reconnect or periodic sweep

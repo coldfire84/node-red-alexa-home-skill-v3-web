@@ -333,6 +333,56 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 2);
     });
 
+    await t.test('an account a full sweep could not publish is retried by later sweeps, with back-off, whatever its markers', async () => {
+      await bridge.whenIdle();
+      const readFails = await fixtures.createUser();
+      const unsetFails = await fixtures.createUser();
+      for (const u of [readFails, unsetFails])
+        await Account.updateOne({ _id: u._id }, { $set: { devicesRevision: 3, devicesRevisionPublished: 3 } });
+      const findOne = Account.findOne;
+      const updateOne = Account.updateOne;
+      const unsetTopic = systemTopic(unsetFails.username);
+      Account.findOne = function (filter) {
+        if (filter && String(filter._id) === String(readFails._id)) return { lean: () => Promise.reject(new Error('read failed')) };
+        return findOne.apply(this, arguments);
+      };
+      Account.updateOne = function (filter, update) {
+        if (filter && String(filter._id) === String(unsetFails._id) && update && update.$unset) return Promise.reject(new Error('write failed'));
+        return updateOne.apply(this, arguments);
+      };
+      broker.publishError = (t2) => (t2 === unsetTopic ? new Error('no ack') : null);
+      bridge.options.retryBaseMs = 60000;
+      try {
+        broker.emit('connect');
+        await bridge.whenIdle();
+      } finally {
+        Account.findOne = findOne;
+        Account.updateOne = updateOne;
+        broker.publishError = () => null;
+      }
+      const mine = (n) => publishedSince(n).filter((p) => p.topic === systemTopic(readFails.username) || p.topic === unsetTopic);
+      try {
+        // Not yet: the back-off has not passed
+        let n = since();
+        await bridge.sweep('behind');
+        await bridge.whenIdle();
+        assert.equal(mine(n).length, 0, 'waits for its back-off');
+        bridge.options.retryBaseMs = 0;
+        n = since();
+        await bridge.sweep('behind');
+        await bridge.whenIdle();
+        assert.deepEqual(revisions(n, systemTopic(readFails.username)), [3], 'read failure retried');
+        assert.deepEqual(revisions(n, unsetTopic), [3], 'failed publish retried');
+        // Done once it succeeded
+        n = since();
+        await bridge.sweep('behind');
+        await bridge.whenIdle();
+        assert.equal(mine(n).length, 0, 'not retried after it succeeded');
+      } finally {
+        bridge.options.retryBaseMs = savedBridge.retryBaseMs;
+      }
+    });
+
     await t.test('a full sweep reads the accounts in one pass', async () => {
       await bridge.whenIdle();
       const find = Account.find;
