@@ -1316,11 +1316,35 @@ router.put(
       // its insert and removes its own device if the account is over the
       // limit: the last insert's count sees every device kept, so no more
       // than MAX_DEVICES stay. Requests that overlap may all be refused.
-      if ((await Devices.countDocuments({ username: user })) > MAX_DEVICES) {
-        await Devices.deleteOne({ _id: dev._id });
-        // A list read meanwhile may have had it: Node-RED fetches again
-        notify.revised(req.user);
-        await devicesRevision.raiseAsync({ _id: req.user._id });
+      let total;
+      try {
+        total = await Devices.countDocuments({ username: user });
+      } catch (e) {
+        // The device is committed: raise and tell as for any create, then
+        // answer the error
+        try {
+          await devicesRevision.raiseAsync({ _id: req.user._id });
+        } finally {
+          notify.changed(req.user, dev.endpointId);
+        }
+        throw e;
+      }
+      if (total > MAX_DEVICES) {
+        // A list read meanwhile may have had it: raise, then tell Node-RED
+        // (or, if the device could not be removed, everyone) once the raise
+        // has been tried, so the publish reads the raised revision
+        let removed = false;
+        try {
+          await Devices.deleteOne({ _id: dev._id });
+          removed = true;
+        } finally {
+          try {
+            await devicesRevision.raiseAsync({ _id: req.user._id });
+          } finally {
+            if (removed) notify.revised(req.user);
+            else notify.changed(req.user, dev.endpointId);
+          }
+        }
         return res
           .status(400)
           .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));

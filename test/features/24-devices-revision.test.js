@@ -180,6 +180,65 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [1]);
   });
 
+  await t.test('a create whose count after the insert fails still raises it and tells everyone', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const count = Devices.countDocuments;
+    let counts = 0;
+    Devices.countDocuments = function (filter) {
+      if (filter && filter.username === user.username && ++counts === 2) return Promise.reject(new Error('database unavailable'));
+      return count.apply(this, arguments);
+    };
+    const calls = [];
+    const changed = notify.changed;
+    notify.changed = (u, ids) => calls.push(['changed', String(ids)]);
+    try {
+      const res = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Uncounted'));
+      assert.equal(res.status, 500);
+    } finally {
+      Devices.countDocuments = count;
+      notify.changed = changed;
+    }
+    const device = await Devices.findOne({ username: user.username }).lean();
+    assert.ok(device, 'the insert was committed');
+    assert.equal(await revision(user._id), 1, 'raised for the committed device');
+    assert.deepEqual(calls, [['changed', String(device.endpointId)]]);
+  });
+
+  await t.test('a create undone for the device limit tells Node-RED only after the raise was tried, even when it fails', async () => {
+    for (const raise of ['works', 'fails']) {
+      const user = await fixtures.createUser();
+      const agent = await fixtures.login(app, user);
+      const count = Devices.countDocuments;
+      let counts = 0;
+      Devices.countDocuments = function (filter) {
+        if (filter && filter.username === user.username) return Promise.resolve(++counts === 1 ? 299 : 301);
+        return count.apply(this, arguments);
+      };
+      const order = [];
+      const updateOne = Account.updateOne;
+      Account.updateOne = function (filter, update) {
+        if (update && update.$inc && update.$inc.devicesRevision && String(filter._id) === String(user._id)) {
+          order.push('raise');
+          if (raise === 'fails') return Promise.reject(new Error('database unavailable'));
+        }
+        return updateOne.apply(this, arguments);
+      };
+      const revised = notify.revised;
+      notify.revised = () => order.push('revised');
+      try {
+        const res = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Over Limit ' + raise));
+        assert.equal(res.status, raise === 'works' ? 400 : 500, raise);
+      } finally {
+        Devices.countDocuments = count;
+        Account.updateOne = updateOne;
+        notify.revised = revised;
+      }
+      assert.deepEqual(order, ['raise', 'revised'], raise);
+      assert.equal(await Devices.countDocuments({ username: user.username }), 0, raise);
+    }
+  });
+
   await t.test("an administrator's delete raises the owner's revision, not the administrator's", async () => {
     const owner = await fixtures.createUser();
     const device = await fixtures.createDevice(owner);
