@@ -74,8 +74,11 @@ node scripts/add-notification-topic.js --apply   # write
    account**. These accounts can publish anywhere on the broker, including
    on `notification/`. The count is for the record; this release does not
    change them.
-5. Run `--apply`. It writes the two documents (with a unique index, so
-   two runs at the same time cannot write either twice) and adds
+5. Run `--apply`. It removes any copies of the two documents that
+   earlier runs left (the dry run counts them as **Duplicate notification
+   pattern documents**; one per access value is kept), writes the two
+   documents (with a unique index, so two runs at the same time cannot
+   write either twice) and adds
    `notification/<username>/#` to the end of each account's topics
    document. Running it again changes nothing.
 6. Wait 30 seconds for the broker's access cache.
@@ -122,8 +125,10 @@ message is replaced when the name is next verified.
 3. Run `node scripts/add-notification-topic.js --rollback --apply`. It
    connects to the broker as the service account and clears every verified
    account's retained `system/devices` message first. Only if every clear
-   worked does it delete every `notification/` document in `acls`,
-   whatever its access value, and remove the topics entries.
+   worked does it delete the `notification/%u/#` documents in `acls`,
+   whatever their access value, and remove the topics entries. Other
+   `notification/` documents are counted and left alone; review them by
+   hand.
    If the broker cannot be reached it stops and deletes nothing.
 
 Add-in 0.5 installs then see their notification subscription refused on

@@ -117,6 +117,24 @@ module.exports = async (t, { SRC }) => {
       assert.deepEqual(await patternDocs(), [{ topic: PATTERN, acc: 1 }, { topic: PATTERN, acc: 4 }]);
     });
 
+    await t.test('duplicate pattern documents left by earlier runs are reported, and removed before the index on --apply', async () => {
+      await acls.dropIndex('notification_pattern_unique');
+      await acls.insertMany([{ topic: PATTERN, acc: 1 }, { topic: PATTERN, acc: 1 }, { topic: PATTERN, acc: 4 }]);
+      const before = await all();
+      const dry = await runScript(SCRIPT, [], { cwd, env });
+      assert.equal(dry.status, 0, dry.stderr);
+      assert.match(dry.stdout, /Duplicate notification pattern documents: 3/);
+      assert.equal(await acls.countDocuments({ topic: PATTERN }), 5, 'a dry run removes nothing');
+      const r = await runScript(SCRIPT, ['--apply'], { cwd, env });
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /Duplicate notification pattern documents removed: 3/);
+      assert.deepEqual(await patternDocs(), [{ topic: PATTERN, acc: 1 }, { topic: PATTERN, acc: 4 }]);
+      assert.ok((await acls.indexes()).some((i) => i.name === 'notification_pattern_unique' && i.unique));
+      assert.deepEqual(await all(), before);
+      const again = await runScript(SCRIPT, [], { cwd, env });
+      assert.match(again.stdout, /Duplicate notification pattern documents: 0/);
+    });
+
     await t.test('--apply is refused while a username is not one safe topic level', async () => {
       for (const bad of ['victim/user', 'victim+', 'victim#', '', 'vic\x00tim']) {
         const extra = await accounts.insertOne({ username: bad, topics: 50, isVerified: true });
@@ -177,9 +195,13 @@ module.exports = async (t, { SRC }) => {
       noNames(failed);
       assert.equal((await patternDocs()).length, 2);
       assert.deepEqual(await all(), before);
-      // In process, with a broker that takes every clear. A stray document
-      // on notification/ that lets accounts publish goes too
-      await acls.insertOne({ topic: 'notification/%u/system/+', acc: 2 });
+      // In process, with a broker that takes every clear. Other documents
+      // on notification/ are counted and left alone
+      const stray = await acls.insertOne({ topic: 'notification/%u/system/+', acc: 2 });
+      const custom = await acls.insertOne({ topic: 'notification/%u/custom', acc: 1 });
+      const dryOthers = await runScript(SCRIPT, ['--rollback'], { cwd, env });
+      assert.match(dryOthers.stdout, /Notification documents to delete: 2/);
+      assert.match(dryOthers.stdout, /Other notification\/ documents \(left alone\): 2/);
       const migration = require(path.join(SRC, '..', 'scripts', SCRIPT));
       const order = [];
       const counts = await migration.rollbackAsync(db.db, {
@@ -191,9 +213,11 @@ module.exports = async (t, { SRC }) => {
       });
       assert.ok(order.includes('alice') && order.includes('carol'));
       assert.ok(!order.includes(''), 'never an unsafe name');
-      assert.equal(counts.patternDocs, 3);
+      assert.equal(counts.patternDocs, 2);
+      assert.equal(counts.otherDocs, 2);
       assert.deepEqual(await patternDocs(), []);
-      assert.equal(await acls.countDocuments({ topic: /^notification\// }), 0);
+      assert.equal(await acls.countDocuments({ topic: /^notification\// }), 2);
+      assert.equal(await acls.countDocuments({ _id: { $in: [stray.insertedId, custom.insertedId] } }), 2, 'never other topics');
       assert.deepEqual(await all(), docs.map((d) => (d._id === 3 ? Object.assign({}, d, { topics: five('carol') }) : d)));
       // Running it again changes nothing
       const again = await migration.rollbackAsync(db.db, { apply: true, clear: async () => {} });

@@ -18,7 +18,9 @@
 //     3 on notification/ or a wildcard first level ("#", "+/..."). --apply
 //     is refused while one does; remove it first.
 // The two documents are written with a unique index on { topic, acc } for
-// the pattern, so runs that overlap cannot write either one twice.
+// the pattern, so runs that overlap cannot write either one twice. Copies
+// of a pattern document left by earlier runs (same acc) are counted, and
+// removed by --apply, one kept per acc, before the index is built.
 // It also adds notification/<username>/# to each account's topics document
 // (collection "topics", the list saved at verification), at the end of its
 // list where a new document has it, as scripts/add-presence-topic.js did
@@ -29,9 +31,10 @@
 // The way back (--rollback): first every account's retained
 // notification/<username>/system/devices message is cleared (an empty
 // retained message, as the service account, over MQTT), while accounts can
-// still read the tree; only if every clear worked are the documents on
-// notification/ deleted (any access value) and the entry taken out of the
-// topics documents. Switch the web
+// still read the tree; only if every clear worked are the pattern
+// documents (notification/%u/#, any access value) deleted and the entry
+// taken out of the topics documents. Other documents on notification/ are
+// counted and left alone. Switch the web
 // app's notifications off first (NODE_RED_NOTIFICATIONS=0 and a restart),
 // so it does not publish them again. See docs/operations/
 // notification-topic.md.
@@ -73,6 +76,30 @@ const topicsModule = () => require('../src/services/mqtt-topics');
 const entryFor = (username) => 'notification/' + username + '/#';
 // Every document on notification/, whatever its access value
 const ANY_NOTIFICATION_ACL = { topic: /^notification\// };
+// The pattern documents a dry run of --rollback counts and --apply deletes
+const patternAcls = () => ({ topic: topicsModule().NOTIFICATION_PATTERN });
+// The other documents on notification/: counted, never deleted
+const otherNotificationAcls = () => ({
+  $and: [
+    ANY_NOTIFICATION_ACL,
+    { topic: { $ne: topicsModule().NOTIFICATION_PATTERN } },
+  ],
+});
+
+/**
+ * The ids of the copies of each pattern document (same acc), all but the
+ * first of each acc.
+ */
+async function duplicatePatternIdsAsync(acls, pattern) {
+  const groups = await acls
+    .aggregate([
+      { $match: { topic: pattern } },
+      { $sort: { _id: 1 } },
+      { $group: { _id: '$acc', ids: { $push: '$_id' } } },
+    ])
+    .toArray();
+  return groups.flatMap((g) => g.ids.slice(1));
+}
 const UNIQUE_INDEX = 'notification_pattern_unique';
 
 /**
@@ -145,6 +172,7 @@ async function migrateAsync(db, { apply, serviceUser }) {
       .countDocuments(accountsWithWritableNotification()),
     unsafeUsernames: 0,
     superusers: 0,
+    duplicates: 0,
     accounts: 0,
     alreadyHad: 0,
     added: 0,
@@ -172,7 +200,12 @@ async function migrateAsync(db, { apply, serviceUser }) {
     );
   }
 
+  const duplicates = await duplicatePatternIdsAsync(acls, pattern);
+  counts.duplicates = duplicates.length;
   if (apply) {
+    // Copies left by earlier runs would stop the index being built
+    if (duplicates.length > 0)
+      await acls.deleteMany({ topic: pattern, _id: { $in: duplicates } });
     // Runs that overlap: the second insert of a document fails on this
     // index instead of writing it twice
     await acls.createIndex(
@@ -248,7 +281,8 @@ async function rollbackAsync(db, { apply, clear, serviceUser }) {
   const topics = db.collection('topics');
   const found = await readAccountsAsync(db, serviceUser);
   const counts = {
-    patternDocs: await acls.countDocuments(ANY_NOTIFICATION_ACL),
+    patternDocs: await acls.countDocuments(patternAcls()),
+    otherDocs: await acls.countDocuments(otherNotificationAcls()),
     clears: found.verified.length,
     removed: 0,
   };
@@ -262,8 +296,7 @@ async function rollbackAsync(db, { apply, clear, serviceUser }) {
     return counts;
   }
   for (const username of found.verified) await clear(username);
-  counts.patternDocs = (await acls.deleteMany(ANY_NOTIFICATION_ACL))
-    .deletedCount;
+  counts.patternDocs = (await acls.deleteMany(patternAcls())).deletedCount;
   for (const { id, users } of owned) {
     const result = await topics.updateOne(
       { _id: id, topics: entryFor(users[0]) },
@@ -288,6 +321,9 @@ function report(c, apply) {
     'Superuser accounts with an MQTT password, other than the service ' +
       'account: ' +
       c.superusers,
+    (apply
+      ? 'Duplicate notification pattern documents removed: '
+      : 'Duplicate notification pattern documents: ') + c.duplicates,
     'Accounts with a topics document: ' + c.accounts,
     (apply ? 'Notification entry added: ' : 'Notification entry to add: ') +
       c.added,
@@ -307,6 +343,7 @@ function rollbackReport(c, apply) {
     (apply
       ? 'Notification documents deleted: '
       : 'Notification documents to delete: ') + c.patternDocs,
+    'Other notification/ documents (left alone): ' + c.otherDocs,
     (apply ? 'Topics entries removed: ' : 'Topics entries to remove: ') +
       c.removed,
   ].join('\n');
