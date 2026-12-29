@@ -40,7 +40,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.isVerified, false, 'the address stays unverified');
     const since = mail.length;
     const res = await request(app).post('/lost-password').set('Origin', fixtures.SITE_ORIGIN).type('form').send({ email: given });
-    // The same answer as any address (99-email-enumeration)
+    // The same answer as any address (109-email-enumeration)
     assert.equal(res.status, 202);
     await fixtures.mailSettled();
     assert.equal(mail.length, since, 'nothing sent to an unverified address');

@@ -365,7 +365,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const { user, agent } = await signedIn();
     const to = unique('reset-pending');
     await save(agent, user, to);
-    // The same answer for every address (99-email-enumeration): what was
+    // The same answer for every address (109-email-enumeration): what was
     // sent tells which address can reset
     const reset = async (email) => {
       const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });

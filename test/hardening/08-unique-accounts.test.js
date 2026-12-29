@@ -73,7 +73,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('registration with an email address that differs only by case from an existing one creates nothing', async () => {
-    // The same answer as for a new address (99-email-enumeration)
+    // The same answer as for a new address (109-email-enumeration)
     const res = await register('newcase' + suffix, 'MIXED-' + suffix + '@legacy.TEST');
     assert.equal(res.status, 201);
     await fixtures.mailSettled();

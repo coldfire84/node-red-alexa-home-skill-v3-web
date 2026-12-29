@@ -14,7 +14,7 @@
 // kind per 15 minutes and five of all kinds a day, keyed by an HMAC of the
 // address, never the address itself. The new "already have an account"
 // email also has a site-wide hourly cap (all mail also has an hourly
-// ceiling: 99-mail-ceiling).
+// ceiling: 108-mail-ceiling).
 const assert = require('assert/strict');
 const crypto = require('crypto');
 const path = require('path');

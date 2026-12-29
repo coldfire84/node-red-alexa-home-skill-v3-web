@@ -3,7 +3,7 @@
 // From 0.60 sign-up answers the same for an address that has an account
 // (201, and that address is emailed instead), and a taken username gets
 // 409 with its own message instead of the general failure: deliberate
-// changes (test/hardening/99-email-enumeration.test.js), so these two cases
+// changes (test/hardening/109-email-enumeration.test.js), so these two cases
 // fail on earlier revisions.
 const assert = require('assert/strict');
 const request = require('supertest');

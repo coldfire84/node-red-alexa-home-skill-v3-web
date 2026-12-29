@@ -55,7 +55,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await Account.updateOne({ _id: other._id }, { $set: { emailChange: { previous: shared, at: new Date() } } });
     const since = mail.length;
     const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: shared });
-    // The same answer as any address (99-email-enumeration)
+    // The same answer as any address (109-email-enumeration)
     assert.equal(res.status, 202);
     assert.match(res.text, /^If shared-.* belongs to an account/);
     await fixtures.mailSettled();
