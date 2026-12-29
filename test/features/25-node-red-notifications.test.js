@@ -333,6 +333,29 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 2);
     });
 
+    await t.test('a full sweep reads the accounts in one pass', async () => {
+      await bridge.whenIdle();
+      const find = Account.find;
+      let reads = 0;
+      Account.find = function () {
+        reads += 1;
+        return find.apply(this, arguments);
+      };
+      try {
+        await bridge.sweep('all');
+        await bridge.whenIdle();
+      } finally {
+        Account.find = find;
+      }
+      assert.equal(reads, 1);
+    });
+
+    await t.test('the pending mark has a partial index', async () => {
+      const index = Account.schema.indexes().find(([fields]) => fields.devicesRevisionPending === 1);
+      assert.ok(index, 'declared');
+      assert.deepEqual(index[1].partialFilterExpression, { devicesRevisionPending: true });
+    });
+
     await t.test('one rate limiter for every system publish, clears included', async () => {
       await bridge.whenIdle();
       bridge.options.ratePerSecond = 20;

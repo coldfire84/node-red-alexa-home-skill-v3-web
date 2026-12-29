@@ -185,6 +185,17 @@ Account.index(
   }
 );
 
+// The sweep (services/bridge-notifications.js) finds the accounts a device
+// write left pending; only those accounts are in the index, so it stays
+// small.
+Account.index(
+  { devicesRevisionPending: 1 },
+  {
+    name: 'accounts_devices_revision_pending',
+    partialFilterExpression: { devicesRevisionPending: true },
+  }
+);
+
 // The unique index on addresses is not declared here, so Mongoose never
 // builds it at start-up: scripts/backfill-addresses.js builds it once every
 // account has its list (services/address-index.js).

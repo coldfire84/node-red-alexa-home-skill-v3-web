@@ -262,8 +262,8 @@ function clearAsync(account) {
   );
 }
 
-// One sweep: the ids first (those behind, then with all the rest), then
-// each published once, in batches. Resolves the counts, and whether it
+// One sweep: the ids first (those behind, then with all the rest, from
+// one read of the accounts), then each published once, in batches. Resolves the counts, and whether it
 // got to the end (false when the connection went)
 async function sweepOnce(all) {
   stats.sweeps += 1;
@@ -290,11 +290,25 @@ async function sweepOnce(all) {
       $unset: { devicesRevisionPending: 1 },
     }
   );
-  const ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
+  let ids;
   if (all) {
-    const seen = new Set(ids.map(String));
-    for (const id of await idsWhere({ $gte: [published, '$devicesRevision'] }))
-      if (!seen.has(String(id))) ids.push(id);
+    // One pass over the accounts, those behind put first
+    const accounts = await Account.find(base, {
+      devicesRevision: 1,
+      devicesRevisionPublished: 1,
+    }).lean();
+    const behind = [];
+    const rest = [];
+    for (const a of accounts) {
+      const at =
+        typeof a.devicesRevisionPublished === 'number'
+          ? a.devicesRevisionPublished
+          : -1;
+      (at < a.devicesRevision ? behind : rest).push(a._id);
+    }
+    ids = behind.concat(rest);
+  } else {
+    ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
   }
   const counts = { sent: 0, failed: 0, skipped: 0 };
   for (let i = 0; i < ids.length; i += options.sweepBatch) {
