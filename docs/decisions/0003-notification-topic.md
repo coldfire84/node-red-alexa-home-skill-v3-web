@@ -59,12 +59,16 @@ Options considered:
   revision of every account that has one, rate-limited. Nothing is stored
   about what was published, and nothing polls: there is no periodic sweep
   on the service and no periodic fetch in the add-in.
-- Two rare cases are accepted: the service stopping between a device write
-  and its revision increase, and the broker silently dropping a delivery to
-  a client that stays connected. Either leaves an add-in on an older list
-  until the next device change, a Node-RED restart or the refresh button in
-  the editor. Closing them would need transactions or end-to-end
-  acknowledgements, which is more than they are worth.
+- Three rare cases are accepted: the service stopping between a device
+  write and its revision increase; the revision increase failing after the
+  write is saved (the request answers an error, although the device was
+  saved); and the broker silently dropping a delivery to a client that
+  stays connected. In each, the add-in keeps treating its older list as
+  current. It holds back state for a device added in that window, and still
+  sends state for a device deleted in it, until the next device change, a
+  Node-RED restart or the Refresh button in the device node's editor.
+  Closing them would need transactions or end-to-end acknowledgements,
+  which is more than they are worth.
 - User alerts are published on both `message/` (for 0.4) and
   `notification/.../user/` (for 0.5 and later). The service cannot tell
   whether an account still runs 0.4, so it sends both; each install reads

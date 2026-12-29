@@ -113,10 +113,14 @@ message is replaced when the name is next verified.
   current when they are sent, so an older revision never replaces a newer
   one, and a change made during a publish is sent after it. At most 100
   system messages a second, for all of these together.
-- Nothing is published on a timer. If the web app stops between a device
-  write and its revision increase, or the broker drops a delivery to a
-  connected client, the add-in catches up at the next device change, a
-  Node-RED restart or the refresh button in the editor.
+- Nothing is published on a timer. Three rare cases leave an add-in
+  treating an older list as current: the web app stops between a device
+  write and its revision increase; the revision increase fails after the
+  write is saved (the request answers an error, although the device was
+  saved); or the broker drops a delivery to a connected client. The add-in
+  then holds back state for a device added in that window, and still sends
+  state for a device deleted in it, until the next device change, a
+  Node-RED restart or the Refresh button in the device node's editor.
 - While the broker connection is down, alerts are dropped, not queued.
 - When an account is first verified, its revision (0) at once, so a
   message left for a name that is used again is replaced.
