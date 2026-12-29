@@ -66,7 +66,10 @@ if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
 // applied) are also capped for each account (perAccount: one for each of
 // the 300 devices an account may have) and for the whole app (total). An
 // update past a cap is merged into one waiting for its device, if there
-// is one, and otherwise answered 'busy' at once without being read.
+// is one, and otherwise answered 'busy' at once without being read. A
+// device with a write running and nothing waiting is not held to the caps:
+// it always gets one place waiting, so its latest state is never dropped
+// (the counts can then pass a cap by at most the writes running).
 // Merging takes only the state fields this module reads (STATE_FIELDS),
 // and a merged update over mergedBytes (as JSON) is not made: the later
 // update is answered 'busy' instead. Endpoint ids are read as device ids
@@ -172,9 +175,15 @@ const updateDeviceState = (username, rawEndpointId, payload) => {
   const key = deviceKey(username, endpointId);
   let queue = queues.get(key);
   const waiting = queue ? queue.waiting : [];
+  // A device with a write running always has one place waiting behind it
+  // (later updates merge into it), so the caps apply only to devices with
+  // nothing in flight: after a reconnect every device ends on its latest
+  // state, however many write at once
+  const inFlight = Boolean(queue && queue.running);
   const overCap =
-    pendingCount >= LIMITS.total ||
-    (pendingByAccount.get(username) || 0) >= LIMITS.perAccount;
+    !(inFlight && waiting.length === 0) &&
+    (pendingCount >= LIMITS.total ||
+      (pendingByAccount.get(username) || 0) >= LIMITS.perAccount);
   if (waiting.length >= MAX_PENDING) {
     if (!mergeable(payload)) return Promise.resolve(UNREAD);
     const merged = mergeInto(waiting, payload);

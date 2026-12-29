@@ -124,6 +124,39 @@ module.exports = async (t, { SRC, broker, fixtures }) => {
     assert.equal(results.filter((r) => r.outcome === 'busy').length, 6);
   });
 
+  await t.test('after a reconnect, each device with a write running still takes its latest state', async () => {
+    const user = await fixtures.createUser();
+    const cap = state.LIMITS.perAccount;
+    const devices = await Promise.all(Array.from({ length: cap }, (_, i) => fixtures.createDevice(user, { friendlyName: 'Burst ' + i, state: { power: 'OFF' } })));
+    const db = slowDatabase();
+    const sent = [];
+    let fresh;
+    try {
+      // One write running for each device: the account is at its cap
+      for (const d of devices) sent.push(updateDeviceState(user.username, d.endpointId, { state: { power: 'ON', brightness: 10 } }));
+      assert.equal(state.pendingForAccount(user.username), cap);
+      // The fresh state for each device waits behind its running write
+      fresh = devices.map((d, i) => updateDeviceState(user.username, d.endpointId, { state: { power: 'OFF', brightness: i % 100 } }));
+      // A second fresh update merges into the one waiting (latest wins)
+      const merged = await updateDeviceState(user.username, devices[0].endpointId, { state: { brightness: 77 } });
+      assert.equal(merged.outcome, 'merged');
+      for (const d of devices) assert.equal(pendingFor(user.username, d.endpointId), 1);
+    } finally {
+      db.release();
+    }
+    const results = await Promise.all(fresh);
+    assert.equal(results.filter((r) => r.outcome === 'busy').length, 0);
+    await Promise.all(sent);
+    const stored = await Devices.find({ _id: { $in: devices.map((d) => d._id) } }).lean();
+    const byId = new Map(stored.map((d) => [String(d._id), d.state]));
+    devices.forEach((d, i) => {
+      const s = byId.get(String(d._id));
+      assert.equal(s.power, 'OFF', 'device ' + i);
+      assert.equal(s.brightness, i === 0 ? 77 : i % 100, 'device ' + i);
+    });
+    assert.equal(state.pendingTotal(), 0);
+  });
+
   await t.test('a merged update takes the known state fields only and stays under the size limit', async () => {
     const user = await fixtures.createUser();
     const device = await fixtures.createDevice(user, { state: { power: 'OFF' } });
