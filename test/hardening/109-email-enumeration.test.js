@@ -120,6 +120,35 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await accountMail.whenIdle();
   });
 
+  await t.test('sign-up with an address that has an account holds the username for a day, as a new account would take it', async () => {
+    await clearLimits();
+    const holds = () => mongoose.connection.db.collection('usernameholds');
+    // A new address: the username is then taken
+    const newName = name();
+    assert.equal((await signUp(fresh(), { username: newName })).status, 201);
+    const afterNew = await signUp(fresh(), { username: newName });
+    // An address with an account: the same 201, and the username is then
+    // taken just the same, so trying it again does not tell them apart
+    const heldName = name();
+    assert.equal((await signUp(verified.email, { username: heldName })).status, 201);
+    const afterHeld = await signUp(fresh(), { username: heldName });
+    assert.equal(afterNew.status, 409);
+    assert.equal(shape(afterHeld, 'x'), shape(afterNew, 'x'));
+    assert.equal(await fixtures.Account.countDocuments({ username: heldName }), 0, 'no account made');
+    // The hold keeps the username only, never the address, for a day
+    const doc = await holds().findOne({ username: heldName });
+    assert.ok(doc, 'a hold');
+    assert.ok(!JSON.stringify(doc).includes(verified.email.split('@')[0]), 'no address stored');
+    assert.deepEqual(Object.keys(doc).sort(), ['_id', 'at', 'username']);
+    assert.ok((await holds().indexes()).some((i) => i.expireAfterSeconds === 86400), 'removed after a day');
+    // The address owner's own account is not affected: it still signs in,
+    // and a hold on its own username changes nothing for it
+    assert.equal((await signUp(verified.email, { username: verified.username })).status, 409);
+    const agent = await fixtures.login(app, verified);
+    assert.equal((await agent.get('/my-account')).status, 200);
+    await accountMail.whenIdle();
+  });
+
   await t.test('sign-up: a field that is not text is refused the same, whatever the address (JSON)', async () => {
     await clearLimits();
     const json = async (body) => {

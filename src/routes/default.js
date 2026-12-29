@@ -12,6 +12,7 @@ var mailer = new sendemail();
 // PREVIEW_MODE=1: the answers say the email was not sent (services/preview.js)
 const preview = require('../services/preview');
 var Account = require('../models/account');
+const UsernameHold = require('../models/username-hold');
 var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
@@ -426,7 +427,12 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
     const locale = req.language.locale;
     const told = (account) => () =>
       accountMail.existingAccountAsync(account, req.body.email, locale);
-    if (existing) return sent(told(existing));
+    // The username is held as a new account would take it, so trying it
+    // again does not tell whether this address had an account
+    if (existing) {
+      await UsernameHold.holdAsync(username);
+      return sent(told(existing));
+    }
     // Lookup region from userCountry, used to route Alexa state reports
     var region = userCountry.data[0].region;
     // Generate random, temporary MQTT password
@@ -467,7 +473,10 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
           { 'emailChange.previous': req.body.email },
         ],
       }).collation(CASE_INSENSITIVE);
-      if (winner) return sent(told(winner));
+      if (winner) {
+        await UsernameHold.holdAsync(username);
+        return sent(told(winner));
+      }
       return usernameExists(answer);
     }
     // The verification email, after the answer
@@ -553,9 +562,13 @@ async function changeAddress(req, res, account, newAddress, set) {
   await emailChange.sendVerification(saved, options);
   return res.status(201).send(publicAccount(saved));
 }
-// An account with this username or email address exists, ignoring case
+// An account has this username, ignoring case, or a sign-up with an
+// address that has an account holds it (models/username-hold.js). A hold
+// is read here only, so it never affects an account that exists
 async function usernameTaken(username) {
-  return Account.exists({ username: username }).collation(CASE_INSENSITIVE);
+  if (await Account.exists({ username: username }).collation(CASE_INSENSITIVE))
+    return true;
+  return Boolean(await UsernameHold.exists({ username: username }));
 }
 // A taken username is reported, so the person can choose another (usernames
 // are not addresses): 409, before the address is looked up
