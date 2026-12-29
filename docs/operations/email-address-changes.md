@@ -20,9 +20,9 @@ page (`src/services/email-change.js`).
 - Starting or replacing a change does not end the account's password reset
   links. A reset link sent to the last verified address still works, and
   using it cancels the change.
-- Verifying the new address ends the reset links sent before it. A reset
-  ends the other reset links sent before it. A link asked for after either
-  still works.
+- Verifying the new address ends the reset links sent before it. A link
+  asked for after it still works. A reset ends every reset link of the
+  account, including one asked for while the reset was being saved.
 - A reset link sent by a release before 0.58 works only while no change is
   pending and the address has not changed since.
 - If the password is changed or reset while a change is being saved, the

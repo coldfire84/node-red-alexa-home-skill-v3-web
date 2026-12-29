@@ -26,7 +26,7 @@
 // account still has the link's revision. Starting or replacing a change
 // leaves the links to the last verified address working: they are
 // cancelled only when a new address is verified (links of a lower
-// revision) and by a reset (links made before it). A link made before
+// revision) and by a reset (every one of them). A link made before
 // links held a revision works only while no change is pending and the
 // account's revision is still the first one. A
 // change is saved only while the account's passwordRevision (raised by
@@ -374,7 +374,6 @@ async function resetWithLinkAsync(link, password) {
   const account = await Account.findById(accountId);
   if (!account) return 'stale';
   await account.setPassword(password);
-  const startedAt = new Date();
   const before = await writePasswordAsync(
     Object.assign({ _id: accountId }, linkFilter(link)),
     { salt: account.get('salt'), hash: account.get('hash') },
@@ -383,11 +382,9 @@ async function resetWithLinkAsync(link, password) {
   if (!before) return 'stale';
   if (before.emailChange && typeof before.emailChange.previous === 'string')
     await VerifyEmail.deleteMany({ user: accountId });
-  // The links made before this reset; one asked for after it is kept
-  await LostPassword.deleteMany({
-    user: accountId,
-    createdDate: { $lte: startedAt },
-  });
+  // Every reset link of the account, whenever it was made: a link made
+  // while this reset was being written would otherwise still work
+  await LostPassword.deleteMany({ user: accountId });
   return 'reset';
 }
 

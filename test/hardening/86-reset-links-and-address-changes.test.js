@@ -81,7 +81,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.ok(await passwordStill(moved, PASSWORD));
   });
 
-  await t.test('verification and a reset keep a reset link made after them', async () => {
+  await t.test('verification keeps a reset link made after it, and a reset removes them all', async () => {
     const user = await fixtures.createUser();
     const agent = await fixtures.login(app, user);
     const to = unique('kept');
@@ -103,10 +103,43 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       assert.equal(await LostPassword.countDocuments({ _id: late[0]._id }), 1, 'kept after verification');
       assert.equal((await useReset(late[0].uuid)).status, 202);
       assert.equal(late.length, 2);
-      assert.equal(await LostPassword.countDocuments({ _id: late[1]._id }), 1, 'kept after the reset');
+      assert.equal(await LostPassword.countDocuments({ _id: late[1]._id }), 0, 'removed by the reset');
     } finally {
       LostPassword.deleteMany = deleteMany;
     }
+  });
+
+  await t.test('a reset link made while a reset is written cannot reset the password again', async () => {
+    const user = await fixtures.createUser();
+    assert.equal((await askReset(user.email)).status, 202);
+    const link = await LostPassword.findOne({ user: user._id }).lean();
+    // Another link, made after the reset started and before its write
+    const findOneAndUpdate = Account.findOneAndUpdate;
+    let late;
+    Account.findOneAndUpdate = function () {
+      const args = arguments;
+      const query = findOneAndUpdate.apply(this, args);
+      const lean = query.lean.bind(query);
+      query.lean = function () {
+        const result = lean.apply(null, arguments);
+        return (async () => {
+          if (!late) late = await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(await Account.findById(user._id).lean()) });
+          return result;
+        })();
+      };
+      return query;
+    };
+    try {
+      assert.equal((await useReset(link.uuid)).status, 202);
+    } finally {
+      Account.findOneAndUpdate = findOneAndUpdate;
+    }
+    assert.ok(late, 'the late link was made');
+    assert.ok(late.createdDate > link.createdDate);
+    assert.equal(await LostPassword.countDocuments({ user: user._id }), 0, 'every link removed');
+    const again = await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: late.uuid, password: 'Third-Horse-88' });
+    assert.equal(again.status, 400);
+    assert.ok(await passwordStill(user, NEW_PASSWORD));
   });
 
   await t.test('verifying a changed address removes reset links sent to the old one', async () => {
