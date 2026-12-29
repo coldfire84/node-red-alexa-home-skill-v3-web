@@ -126,48 +126,69 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test(
-    'a user: My Devices in the main navigation; the account menu holds My Account and Sign out; the collapsed menu puts My Devices first',
+    'the main navigation: Help and About, the same signed in or out',
+    async () => {
+      const links = (html) =>
+        [...html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'))
+          .matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(links(await page(request(app), '/about')), ['/help', '/about']);
+      assert.deepEqual(links(await page(await loggedIn(), '/about')), ['/help', '/about']);
+      assert.deepEqual(
+        links(await page(await loggedIn({ superuser: true }), '/about')),
+        ['/help', '/about']
+      );
+    }
+  );
+
+  await t.test(
+    'a user: the account menu holds My Devices, My Account and Sign out, in the dropdown and the collapsed menu',
     async () => {
       const agent = await loggedIn();
       const html = await page(agent, '/devices');
-      // My Devices is a main navigation link, marked as the current page
+      // My Devices is not in the main navigation
       const links = html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'));
-      assert.match(links, /<li class="nav-item"><a class="nav-link active" aria-current="page" href="\/devices">My Devices</);
-      assert.ok(links.indexOf('href="/devices"') < links.indexOf('href="/help"'), 'My Devices before Help');
-      // The account menu: not current here, and no second My Devices link
-      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
-      assert.doesNotMatch(html, /id="account-menu" class="[^"]*active/);
+      assert.doesNotMatch(links, /href="\/devices"/);
+      // The account menu: current here, My Devices first and marked
+      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
       const menu = html.slice(
         html.indexOf('id="account-menu"'),
         html.indexOf('</ul>', html.indexOf('id="account-menu"'))
       );
       assert.match(menu, /Signed in as/);
-      assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
+      assert.ok(menu.indexOf('Signed in as') < menu.indexOf('href="/devices"'), 'Signed in as first');
+      assert.match(menu, /class="dropdown-item active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
       assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
+      assert.ok(menu.indexOf('/devices') < menu.indexOf('/my-account'), 'My Devices above My Account');
       // Sign out is a form (POST with the session's token), styled as an item
       assert.match(
         menu,
         /<form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</
       );
       assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Sign out last');
-      // The collapsed menu's account group: signed-in header, My Account, Sign out
+      // The collapsed menu's account group: signed-in header, My Devices, My Account, Sign out
       const gi = html.indexOf('site-nav-group');
       const group = html.slice(gi, html.indexOf('</ul>', gi));
       assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
       assert.match(group, /aria-labelledby="nav-account-h"/);
-      assert.doesNotMatch(group, /href="\/devices"/);
+      assert.match(group, /class="nav-link active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
+      assert.ok(group.indexOf('/devices') < group.indexOf('/my-account'), 'My Devices first');
       assert.match(group, /<li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="nav-link" type="submit">/);
       // On My Account, the same current-page marking in the dropdown and the collapsed menu
       const acc = await page(agent, '/my-account');
       assert.match(acc, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
       assert.match(acc, /class="dropdown-item active" aria-current="page" href="\/my-account"/);
       assert.match(acc, /class="nav-link active" aria-current="page" href="\/my-account"/);
+      assert.match(acc, /class="dropdown-item" href="\/devices"/);
+      // Elsewhere the account menu is not marked
+      const about = await page(agent, '/about');
+      assert.match(about, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
+      assert.doesNotMatch(about, /id="account-menu" class="[^"]*active/);
       assert.doesNotMatch(html, /href="\/admin\//, 'no admin items');
     }
   );
 
   await t.test(
-    'an administrator: the Manage menu, with the sync page and Sign out',
+    'an administrator: the Manage menu, My Devices first, then the Admin pages and Sign out',
     async () => {
       const agent = await loggedIn({ superuser: true });
       const html = await page(agent, '/admin/resend');
@@ -179,6 +200,8 @@ module.exports = async (t, { app, fixtures }) => {
         html.indexOf('id="manage-menu"'),
         html.indexOf('</ul>', html.indexOf('id="manage-menu"'))
       );
+      assert.match(menu, /class="dropdown-item" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
+      assert.ok(menu.indexOf('href="/devices"') < menu.indexOf('href="/admin/'), 'My Devices above the Admin items');
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
         ['/admin/services', 'OAuth services'],
@@ -216,11 +239,11 @@ module.exports = async (t, { app, fixtures }) => {
     const agent = await loggedIn();
     await checkPages(agent, [
       ['/', '/', 1],
-      ['/devices', '/devices', 1],
+      // My Devices and My Account: in the wide-screen menu and in the collapsed menu
+      ['/devices', '/devices', 2],
       ['/help', '/help', 1],
       ['/help/start/first-device', '/help', 1],
       ['/about', '/about', 1],
-      // My Account: in the wide-screen menu and in the collapsed menu
       ['/my-account', '/my-account', 2],
     ]);
   });
@@ -228,6 +251,7 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test('every Admin page marks exactly one header item as current', async () => {
     const agent = await loggedIn({ superuser: true });
     await checkPages(agent, [
+      ['/devices', '/devices', 2],
       ['/admin/stats', '/admin/stats', 2],
       ['/admin/services', '/admin/services', 2],
       ['/admin/users', '/admin/users', 2],
