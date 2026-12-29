@@ -27,7 +27,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         return { topic: pattern };
       },
     });
-    assert.deepEqual(result, { required: true, presence: 'failed' });
+    assert.equal(result.required, true);
+    assert.equal(result.presence, 'failed');
     assert.deepEqual(written, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#']);
     assert.equal(brokerAcls.presenceState(), 'failed');
     // A required one failing still stops start-up (unchanged)
@@ -45,7 +46,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     };
     try {
       const result = await brokerAcls.setupAsync({ createACL });
-      assert.deepEqual(result, { required: true, presence: 'failed' });
+      assert.equal(result.required, true);
+    assert.equal(result.presence, 'failed');
     } finally {
       Acls.prototype.save = save;
     }

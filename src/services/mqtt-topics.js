@@ -15,8 +15,21 @@
 // Adding a kind is one line in TOPICS. Topics documents are found by their
 // whole list (in this order), so a new kind goes at the end, and existing
 // documents gain it through a migration (scripts/add-presence-topic.js for
-// presence); otherwise an account keeps its old document until it is
-// verified again or its topics are reset.
+// presence, scripts/add-notification-topic.js for notification); otherwise
+// an account keeps its old document until it is verified again or its
+// topics are reset.
+//
+// Each kind states what accounts may do on it (access). The broker's auth
+// plugin (mosquitto-go-auth with its MongoDB backend) compares the access
+// value of a pattern with the check it makes by equality: 1 read (each
+// message delivered, retained ones included), 2 write (publish), 3 read
+// and write (and subscribe), 4 subscribe. So a read-only pattern is two
+// documents, acc 1 and acc 4, and never 3 (PATTERN_ACLS).
+//
+// %u in a pattern is replaced with the username as it is, so a username
+// with "/" in it would reach another account's levels, and "+" or "#"
+// would be read as wildcards. isSafeLevel() is the check, and the builders
+// for the notification topics refuse a username that fails it.
 ///////////////////////////////////////////////////////////////////////////
 const TOPICS = [
   // kind, and whether Node-RED publishes it (the web app subscribes); the
@@ -41,10 +54,32 @@ const TOPICS = [
     subscription: 'presence/+/+',
     qos: 1,
   },
+  // notification/<username>/user/<endpointId|account>: alerts for the
+  // person (as on message/), and notification/<username>/system/<name>:
+  // messages to the add-in, such as the device-list revision on
+  // system/devices (services/bridge-notifications.js). Only the service
+  // account publishes here; accounts may read and subscribe, nothing else.
+  // Add-in 0.4 never subscribes to it (docs/decisions/
+  // 0003-notification-topic.md). Not written at start-up: the migration
+  // writes it once it has checked every username
+  // (scripts/add-notification-topic.js).
+  { kind: 'notification', fromNodeRed: false, access: 'read' },
 ];
 
+// The access values (acc) a pattern is written with, by access
+const ACCESS = { readwrite: [3], read: [1, 4] };
+
 const levelsOf = (t) => t.levels || '#';
-const USER_PATTERNS = TOPICS.map((t) => t.kind + '/%u/' + levelsOf(t));
+const patternOf = (t) => t.kind + '/%u/' + levelsOf(t);
+const USER_PATTERNS = TOPICS.map(patternOf);
+// One { topic, acc } per document in "acls", in TOPICS order
+const PATTERN_ACLS = TOPICS.flatMap((t) =>
+  ACCESS[t.access || 'readwrite'].map((acc) => ({ topic: patternOf(t), acc }))
+);
+// The notification pattern: written by the migration, never at start-up
+const NOTIFICATION_PATTERN = patternOf(
+  TOPICS.find((t) => t.kind === 'notification')
+);
 // The presence pattern: optional at start-up (services/broker-acls.js)
 const PRESENCE_PATTERN =
   USER_PATTERNS[TOPICS.findIndex((t) => t.kind === 'presence')];
@@ -67,6 +102,36 @@ function userTopics(username) {
   return TOPICS.map((t) => t.kind + '/' + username + '/' + levelsOf(t));
 }
 
+// One topic level that %u (or a builder below) can hold without reaching
+// another level or being read as a wildcard: a non-empty string without
+// "/", "+", "#", "%" (go-auth's own placeholders), NUL or other control
+// characters
+function isSafeLevel(level) {
+  return (
+    typeof level === 'string' &&
+    level !== '' &&
+    !/[\/+#%\x00-\x1f\x7f]/.test(level)
+  );
+}
+
+// A notification to the add-in (system/<name>), or null when the username
+// or name is not one safe level
+function notificationSystemTopic(username, name) {
+  if (!isSafeLevel(username) || !isSafeLevel(name)) return null;
+  return 'notification/' + username + '/system/' + name;
+}
+
+// An alert for the person, on a device's node (user/<endpointId>) or for
+// the whole account (user/account), or null when not one safe level
+function notificationUserTopic(username, endpointId) {
+  const level =
+    endpointId === undefined || endpointId === null
+      ? 'account'
+      : String(endpointId);
+  if (!isSafeLevel(username) || !isSafeLevel(level)) return null;
+  return 'notification/' + username + '/user/' + level;
+}
+
 // A command for one device of the account
 function commandTopic(username, endpointId) {
   return 'command/' + username + '/' + endpointId;
@@ -80,11 +145,16 @@ function messageTopic(username, endpointId) {
 module.exports = {
   TOPICS,
   USER_PATTERNS,
+  PATTERN_ACLS,
   PRESENCE_PATTERN,
+  NOTIFICATION_PATTERN,
   SUBSCRIPTIONS,
   PRESENCE_SUBSCRIPTION,
   qosOf,
   userTopics,
+  isSafeLevel,
+  notificationSystemTopic,
+  notificationUserTopic,
   commandTopic,
   messageTopic,
 };
