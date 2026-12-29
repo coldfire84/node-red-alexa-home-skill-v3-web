@@ -1033,16 +1033,17 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 router.post('/lost-password', defaultLimiter, async (req, res) => {
   try {
     var email = req.body.email;
-    // Only a verified address can reset the password: while a changed
-    // address is unverified, the last verified one (services/
-    // email-change.js)
+    // The account's own address can reset the password (opening the link
+    // shows the address is theirs), unless it is a changed address not yet
+    // verified: then only the last verified one can (services/
+    // email-change.js). A service account resets only from a verified one.
     var users = isEmailAddress(email)
       ? await Account.find({
           $or: [
             {
               email: email,
-              isVerified: true,
               'emailChange.previous': { $exists: false },
+              $or: [{ isVerified: true }, { superuser: { $ne: true } }],
             },
             { 'emailChange.previous': email },
           ],

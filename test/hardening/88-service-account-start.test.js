@@ -2,8 +2,9 @@
 // At start-up the service account is enabled if it was disabled. Its
 // email address is marked verified only while it is blank (as the app
 // creates it): an address it was given since, with a change pending or
-// changed from blank, stays unverified, and password reset goes to a
-// verified address only.
+// changed from blank, stays unverified, and the service account resets its
+// password from a verified address only. Ordinary accounts can reset from
+// their own address whether or not they verified it.
 const assert = require('assert/strict');
 const path = require('path');
 
@@ -53,5 +54,14 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.active, true);
     // Its address back, so no other test account shares a blank one
     await Account.updateOne({ _id: user._id }, { $set: { email: user.email } });
+  });
+  await t.test('an ordinary account that never verified its address can still reset its password', async () => {
+    const user = await fixtures.createUser();
+    await Account.updateOne({ _id: user._id }, { $set: { isVerified: false } });
+    const since = mail.length;
+    const res = await request(app).post('/lost-password').set('Origin', fixtures.SITE_ORIGIN).type('form').send({ email: user.email });
+    assert.notEqual(res.status, 400);
+    assert.equal(mail.length, since + 1, 'a reset link is sent to its own address');
+    assert.equal(await LostPassword.countDocuments({ user: user._id }), 1);
   });
 };
