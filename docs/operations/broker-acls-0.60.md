@@ -116,7 +116,12 @@ node scripts/narrow-broker-acls.js --apply    # narrow
    service account (`MQTT_USER`) is not a superuser, or another
    `--apply` or `--rollback --apply` is running. The two take one lock (a
    document in `scriptlocks`), given back when the run ends, so they never
-   overlap; a lock left by a run that died is taken over after 30 minutes. If the broker
+   overlap; a lock left by a run that died is taken over after 30 minutes,
+   and the run that takes it over says so. Before each change a run checks
+   that it still holds the lock with a lease that has not run out, so a
+   run that stalled for longer than that stops with `this run no longer
+   holds the lock` before it changes anything more. Run a dry run then, to
+   see where the documents stand, before running again. If the broker
    stops taking messages part way through step 4, the access change is
    already done: run `--apply` again to handle the rest. Running it again
    changes nothing more.

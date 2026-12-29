@@ -31,7 +31,12 @@
 // delete the documents the other has just written. A run refuses, and
 // changes nothing, while another holds it; the lock is given back at the
 // end, also on a failure, and a lock older than LOCK_STALE_MS (left by a
-// run that died) is taken over. Dry runs do not take it.
+// run that died) is taken over, which is logged. Before each change (the
+// narrow or wide writes, the delete, each batch of retained clears) a run
+// checks, and in the same update renews, that it still holds the lock
+// with a lease that has not run out. If not (a run that stalled for longer
+// than LOCK_STALE_MS, whose lock another run may have taken), it stops
+// there without changing anything more. Dry runs do not take it.
 // Before anything is changed it connects to the broker, and refuses when
 // it cannot, or when the service account (MQTT_USER) is not a superuser
 // (its clears would be dropped).
@@ -90,6 +95,9 @@ const NEUTRAL = '{}';
 const LOCK_ID = 'narrow-broker-acls';
 const LOCK_STALE_MS = 30 * 60 * 1000;
 const LOCK_RENEW_EVERY = 100;
+// The age of a lock, in whole minutes, for the takeover line
+const minutesSince = (at) =>
+  Math.round((Date.now() - new Date(at).getTime()) / 60000);
 
 class Refused extends Error {
   constructor(message) {
@@ -117,10 +125,14 @@ const narrowAcls = () => {
 const wideAcls = () => topicsModule().WIDE_PATTERN_ACLS;
 
 /**
- * Takes the lock, or rejects with Refused while another run holds it.
- * Resolves { renewAsync(), releaseAsync() }.
+ * Takes the lock, or rejects with Refused while another run holds it. A
+ * stale lock is taken over and log(line) says so (its age, not its
+ * holder). Resolves { assertAsync(), releaseAsync() }: assertAsync renews
+ * the lease only while this run still holds the lock and its lease has
+ * not run out, and rejects with Refused otherwise; call it before every
+ * change.
  */
-async function takeLockAsync(db) {
+async function takeLockAsync(db, log = console.log) {
   const locks = db.collection('scriptlocks');
   const holder = crypto.randomBytes(8).toString('hex');
   const now = new Date();
@@ -135,6 +147,13 @@ async function takeLockAsync(db) {
       { $set: { at: now, holder } }
     );
     taken = Boolean(stale);
+    if (taken)
+      log(
+        'Took over a stale lock: the run holding it last renewed it ' +
+          minutesSince(stale.at) +
+          ' minutes ago. If that run is still going, stop it: it stops by ' +
+          'itself before its next change.'
+      );
   }
   if (!taken)
     throw new Refused(
@@ -142,15 +161,30 @@ async function takeLockAsync(db) {
         'Nothing was changed.'
     );
   return {
-    renewAsync: () =>
-      locks.updateOne({ _id: LOCK_ID, holder }, { $set: { at: new Date() } }),
+    async assertAsync() {
+      const at = new Date();
+      const result = await locks.updateOne(
+        {
+          _id: LOCK_ID,
+          holder,
+          at: { $gte: new Date(at.getTime() - LOCK_STALE_MS) },
+        },
+        { $set: { at } }
+      );
+      if (result.matchedCount !== 1)
+        throw new Refused(
+          'stopped: this run no longer holds the lock (its lease ran out, ' +
+            'and another run may have taken it). Nothing more was changed. ' +
+            'Check the counts with a dry run before running again.'
+        );
+    },
     releaseAsync: () => locks.deleteOne({ _id: LOCK_ID, holder }),
   };
 }
 
 /** Runs fn(lock) holding the lock, given back at the end in any case. */
-async function withLockAsync(db, fn) {
-  const lock = await takeLockAsync(db);
+async function withLockAsync(db, fn, log) {
+  const lock = await takeLockAsync(db, log);
   try {
     return await fn(lock);
   } finally {
@@ -237,13 +271,23 @@ function sortRetained(found, { clearState = false } = {}) {
  * broker: { scanAsync() resolving [{ topic, payload }] retained, and
  * clearAsync(topic, payload) }, or null when it could not be reached
  * (refused with apply); waitAsync(): the wait for the ACL cache;
- * clearState: also clear retained state/ and response/. Resolves
- * the counts; rejects with Refused, before changing anything, while a
- * check fails.
+ * clearState: also clear retained state/ and response/; log: where the
+ * takeover of a stale lock is reported; lockCheckEvery: clears per batch
+ * (for tests). Resolves the counts; rejects with Refused, before changing
+ * anything, while a check fails, and before the next change once this run
+ * no longer holds the lock.
  */
 async function narrowAsync(
   db,
-  { apply, clearState = false, serviceUser, broker, waitAsync }
+  {
+    apply,
+    clearState = false,
+    serviceUser,
+    broker,
+    waitAsync,
+    log,
+    lockCheckEvery = LOCK_RENEW_EVERY,
+  }
 ) {
   const { wideAcl } = topicsModule();
   const acls = db.collection('acls');
@@ -272,13 +316,17 @@ async function narrowAsync(
     if (broker) counts.retained = sortRetained(await broker.scanAsync()).counts;
     return counts;
   }
-  return withLockAsync(db, (lock) =>
-    applyNarrowAsync(db, counts, found, {
-      clearState,
-      broker,
-      waitAsync,
-      lock,
-    })
+  return withLockAsync(
+    db,
+    (lock) =>
+      applyNarrowAsync(db, counts, found, {
+        clearState,
+        broker,
+        waitAsync,
+        lock,
+        lockCheckEvery,
+      }),
+    log
   );
 }
 
@@ -287,7 +335,7 @@ async function applyNarrowAsync(
   db,
   counts,
   found,
-  { clearState, broker, waitAsync, lock }
+  { clearState, broker, waitAsync, lock, lockCheckEvery }
 ) {
   const acls = db.collection('acls');
   const wide = wideAcls();
@@ -301,7 +349,9 @@ async function applyNarrowAsync(
       'refused: the service account (MQTT_USER) is not a superuser, so the ' +
         'broker would drop its clears. Nothing was changed.'
     );
+  await lock.assertAsync();
   counts.narrowAdded = await upsertAllAsync(acls, narrow);
+  await lock.assertAsync();
   counts.wideDeleted = (await acls.deleteMany({ $or: wide })).deletedCount;
   await waitAsync();
   const { counts: retained, todo } = sortRetained(await broker.scanAsync(), {
@@ -311,7 +361,7 @@ async function applyNarrowAsync(
   // At most CLEARS_PER_SECOND a second
   let nextAt = 0;
   for (const [i, { topic, payload }] of todo.entries()) {
-    if (i > 0 && i % LOCK_RENEW_EVERY === 0) await lock.renewAsync();
+    if (i % lockCheckEvery === 0) await lock.assertAsync();
     const wait = Math.max(0, nextAt - Date.now());
     if (wait) await new Promise((r) => setTimeout(r, wait));
     nextAt = Date.now() + 1000 / CLEARS_PER_SECOND;
@@ -325,7 +375,7 @@ async function applyNarrowAsync(
  * The way back. Dry run: counts. apply: writes the acc 3 documents, then
  * deletes the narrow ones (never notification/).
  */
-async function rollbackAsync(db, { apply }) {
+async function rollbackAsync(db, { apply, log }) {
   const acls = db.collection('acls');
   const wide = wideAcls();
   const narrow = narrowAcls();
@@ -336,12 +386,18 @@ async function rollbackAsync(db, { apply }) {
     counts.narrowDeleted = await acls.countDocuments({ $or: narrow });
     return counts;
   }
-  return withLockAsync(db, async () => {
-    counts.wideAdded = await upsertAllAsync(acls, wide);
-    counts.narrowDeleted = (await acls.deleteMany({ $or: narrow }))
-      .deletedCount;
-    return counts;
-  });
+  return withLockAsync(
+    db,
+    async (lock) => {
+      await lock.assertAsync();
+      counts.wideAdded = await upsertAllAsync(acls, wide);
+      await lock.assertAsync();
+      counts.narrowDeleted = (await acls.deleteMany({ $or: narrow }))
+        .deletedCount;
+      return counts;
+    },
+    log
+  );
 }
 
 /** The report, one line per count. */

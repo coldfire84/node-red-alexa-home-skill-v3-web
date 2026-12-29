@@ -293,6 +293,97 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await locks.countDocuments({}), 0);
     });
 
+    await t.test('a run that no longer owns the lock stops before its next change', async () => {
+      const locks = db.db.collection('scriptlocks');
+      const LOCK = 'narrow-broker-acls';
+      const takeOver = () => locks.updateOne({ _id: LOCK }, { $set: { holder: 'another-run', at: new Date() } });
+      const opts = { apply: true, serviceUser: 'service-account', broker: fakeBroker };
+      const wideLeft = () => acls.countDocuments({ acc: 3 });
+
+      // Taken over between the narrow writes and the acc 3 delete (a
+      // stalled run whose lease ran out): the delete is not made
+      await migration.rollbackAsync(db.db, { apply: true });
+      await acls.deleteMany({ acc: { $in: [1, 2, 4] }, topic: { $not: /^notification/ } });
+      let tookOver = false;
+      const stalled = {
+        collection(name) {
+          const c = db.db.collection(name);
+          if (name !== 'acls') return c;
+          return new Proxy(c, {
+            get(target, prop) {
+              const v = target[prop];
+              if (typeof v !== 'function') return v;
+              return async (...args) => {
+                const result = await v.apply(target, args);
+                if (prop === 'updateOne' && !tookOver) {
+                  tookOver = true;
+                  await takeOver();
+                }
+                return result;
+              };
+            },
+          });
+        },
+      };
+      await assert.rejects(migration.narrowAsync(stalled, Object.assign({}, opts, { waitAsync: async () => {} })), /no longer holds the lock/);
+      assert.equal(await wideLeft(), 5, 'the acc 3 documents were not deleted');
+      assert.equal((await locks.findOne({ _id: LOCK })).holder, 'another-run', 'the new holder keeps its lock');
+      await locks.deleteMany({});
+
+      // Taken over during the wait: no retained message is touched
+      cleared.length = 0;
+      retained.set('command/alice/3', '{"directive":{"a":1}}');
+      await assert.rejects(migration.narrowAsync(db.db, Object.assign({}, opts, { waitAsync: takeOver })), /no longer holds the lock/);
+      assert.equal(cleared.length, 0);
+      await locks.deleteMany({});
+
+      // Its own lease ran out (nobody took it yet): it stops too
+      await migration.rollbackAsync(db.db, { apply: true });
+      await assert.rejects(
+        migration.narrowAsync(db.db, Object.assign({}, opts, { waitAsync: () => locks.updateOne({ _id: LOCK }, { $set: { at: new Date(Date.now() - 2 * 60 * 60 * 1000) } }) })),
+        /no longer holds the lock/
+      );
+      assert.equal(cleared.length, 0);
+      await locks.deleteMany({});
+
+      // Taken over between clear batches: renewing does not win it back
+      retained.set('command/alice/4', '{"directive":{"b":1}}');
+      retained.set('command/alice/5', '{"directive":{"c":1}}');
+      const broker = {
+        scanAsync: () => fakeBroker.scanAsync(),
+        async clearAsync(topic, payload) {
+          await fakeBroker.clearAsync(topic, payload);
+          await takeOver();
+        },
+      };
+      await assert.rejects(migration.narrowAsync(db.db, Object.assign({}, opts, { broker, lockCheckEvery: 1, waitAsync: async () => {} })), /no longer holds the lock/);
+      assert.equal(cleared.length, 1, 'stopped after the first batch');
+      assert.equal((await locks.findOne({ _id: LOCK })).holder, 'another-run');
+      await locks.deleteMany({});
+
+      // A rollback taken over before its delete leaves the narrow documents
+      await migration.narrowAsync(db.db, Object.assign({}, opts, { waitAsync: async () => {} }));
+      tookOver = false;
+      const narrowBefore = await acls.countDocuments({ acc: { $in: [1, 2, 4] } });
+      await assert.rejects(migration.rollbackAsync(stalled, { apply: true }), /no longer holds the lock/);
+      assert.equal(await acls.countDocuments({ acc: { $in: [1, 2, 4] } }), narrowBefore);
+      await locks.deleteMany({});
+    });
+
+    await t.test('taking over a stale lock is logged, without the holder id', async () => {
+      const locks = db.db.collection('scriptlocks');
+      await locks.insertOne({ _id: 'narrow-broker-acls', at: new Date(Date.now() - 2 * 60 * 60 * 1000), holder: 'deadbeefdeadbeef' });
+      const lines = [];
+      await migration.rollbackAsync(db.db, { apply: true, log: (l) => lines.push(l) });
+      assert.equal(lines.length, 1, lines.join('\n'));
+      assert.match(lines[0], /took over a stale lock.*120 minutes/i);
+      assert.ok(!lines[0].includes('deadbeef'));
+      const quiet = [];
+      await migration.rollbackAsync(db.db, { apply: true, log: (l) => quiet.push(l) });
+      assert.equal(quiet.length, 0, 'a free lock is not logged');
+      await migration.narrowAsync(db.db, { apply: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
+    });
+
     await t.test('copies of a document are not written twice', async () => {
       await migration.narrowAsync(db.db, { apply: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
       await migration.narrowAsync(db.db, { apply: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
