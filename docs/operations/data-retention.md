@@ -28,8 +28,8 @@ Deleting the account removes the document, so they all go with it.
 
 The previous email address is kept until the new address is verified or the account is deleted.
 The owner decided this, so that password reset keeps working with the last address the person proved they own.
-Only one account can hold an address, as its address or its previous address. A unique index on `addresses`, ignoring case, enforces this.
-Accounts get the field at sign-up and when they change their address. Accounts that have done neither since 0.58 do not have it.
+Only one account can hold an address, as its address or its previous address. A unique index on `addresses`, ignoring case, enforces this. The lists are in lower case.
+Accounts get the field at sign-up and when they change their address. `scripts/backfill-addresses.js` sets it for every other account and then builds the index.
 
 ## Collections
 

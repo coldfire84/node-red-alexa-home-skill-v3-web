@@ -55,6 +55,7 @@ const removeUserServices =
   require('../services/func-services').removeUserServices;
 const { deleteAccountAsync } = require('../services/account-deletion');
 const emailChange = require('../services/email-change');
+const { addressesOf } = require('../services/address-index');
 const privacyNotice = require('../services/privacy-notice');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
@@ -412,7 +413,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               language: req.language.chosen,
               // Held by this account (unique across accounts, with the
               // addresses of changes: services/email-change.js)
-              addresses: [req.body.email],
+              addresses: addressesOf(req.body.email),
             }),
             req.body.password
           );

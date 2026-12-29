@@ -33,7 +33,10 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       Account.exists = exists;
     }
   }
-  await Account.init();
+  // Built by scripts/backfill-addresses.js --apply in a release, never at
+  // start-up (services/address-index.js)
+  const addressIndex = require(path.join(SRC, 'services', 'address-index'));
+  if (!(await addressIndex.findIndexAsync(Account.db.db))) await addressIndex.buildIndexAsync(Account.db.db);
 
   await t.test('an address another account is changing from cannot be taken', async () => {
     const holder = await fixtures.createUser();
@@ -63,26 +66,26 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   await t.test('once the new address is verified, the old one is free', async () => {
     const holder = await fixtures.createUser();
     const agent = await fixtures.login(app, holder);
-    const to = unique('verified');
+    const to = unique('Verified');
     const since = mail.length;
     assert.equal((await save(agent, holder, to)).status, 201);
-    assert.deepEqual((await Account.findById(holder._id).lean()).addresses.sort(), [holder.email, to].sort());
+    assert.deepEqual((await Account.findById(holder._id).lean()).addresses.sort(), [holder.email, to.toLowerCase()].sort());
     assert.equal((await verify(linkTo(to, since))).status, 202);
-    assert.deepEqual((await Account.findById(holder._id).lean()).addresses, [to]);
+    assert.deepEqual((await Account.findById(holder._id).lean()).addresses, [to.toLowerCase()]);
     const other = await fixtures.createUser();
     const b = await fixtures.login(app, other);
     assert.equal((await save(b, other, holder.email)).status, 201);
   });
 
-  await t.test('a new account holds its address', async () => {
-    const email = unique('signup');
+  await t.test('a new account holds its address, in lower case', async () => {
+    const email = unique('Signup').replace('@new', '@New');
     const username = 'res' + Date.now().toString(36).slice(-8);
     const res = await request(app)
       .post('/new-user')
       .set('Origin', SITE_ORIGIN)
       .send({ username, email, country: 'GB', password: PASSWORD });
     assert.equal(res.status, 201);
-    assert.deepEqual((await Account.findOne({ username }).lean()).addresses, [email]);
+    assert.deepEqual((await Account.findOne({ username }).lean()).addresses, [email.toLowerCase()]);
     const other = await fixtures.createUser();
     const agent = await fixtures.login(app, other);
     const taken = await withCheckPassing(() => save(agent, other, email));

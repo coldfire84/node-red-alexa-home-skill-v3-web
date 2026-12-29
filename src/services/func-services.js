@@ -131,6 +131,8 @@ const setupServiceAccount = async (username, password) => {
         new Account({
           username: username,
           email: '',
+          // No address: none held (services/address-index.js)
+          addresses: [],
           password: '',
           mqttPass: '',
           superuser: true,

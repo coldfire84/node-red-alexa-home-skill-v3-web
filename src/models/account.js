@@ -53,12 +53,13 @@ var Account = new Schema({
   // is still what it was when the current password was checked. Unset (0)
   // on accounts whose password has not changed since.
   passwordRevision: Number,
-  // The addresses the account holds (services/email-change.js): its
-  // address, and while a change is pending its last verified address too.
-  // Set at sign-up and by each change, verification and reset that moves
-  // an address; unset on accounts that have done none of these since 0.58.
-  // One unique index over every account's list (below) keeps two accounts
-  // from holding one address, whichever field it is in.
+  // The addresses the account holds (services/address-index.js), in lower
+  // case: its address, and while a change is pending its last verified
+  // address too. Set at sign-up, for the service account, and by each
+  // change, verification and reset that moves an address; set for every
+  // other account by scripts/backfill-addresses.js. One unique index over
+  // every account's list keeps two accounts from holding one address,
+  // whichever field it is in.
   addresses: { type: [String], default: undefined },
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
@@ -163,18 +164,9 @@ Account.index(
   }
 );
 
-// One account at a time may hold an address in addresses, ignoring case
-// as the account email index does. Accounts without the list are not in
-// the index. Within one account the same address may appear twice.
-Account.index(
-  { addresses: 1 },
-  {
-    name: 'accounts_addresses_ci_unique',
-    unique: true,
-    collation: { locale: 'en', strength: 2 },
-    partialFilterExpression: { addresses: { $type: 'string' } },
-  }
-);
+// The unique index on addresses is not declared here, so Mongoose never
+// builds it at start-up: scripts/backfill-addresses.js builds it once every
+// account has its list (services/address-index.js).
 
 // A new address starts any refusal streak again (services/
 // inactive-accounts.js), so changing A to B and back to A cannot reuse

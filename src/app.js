@@ -149,6 +149,13 @@ const createServer = async () => {
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);
+    // The same for the unique index on the addresses accounts hold: built
+    // by scripts/backfill-addresses.js --apply, never here; a warning while
+    // it is missing
+    require('./services/address-index').logIndexStatusAsync(
+      require('mongoose').connection.db,
+      logger
+    );
     // Collapse duplicate Alexa token documents to one per account, before
     // the app takes requests. If it still fails after a few tries (logged,
     // see alexa-gateway.js), stop: the container restarts rather than run

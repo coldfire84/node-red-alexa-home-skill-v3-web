@@ -34,6 +34,7 @@ const Account = require('../models/account');
 const logger = require('../loaders/logger');
 const i18n = require('./i18n');
 const templates = require('./email-templates');
+const { addressesOf } = require('./address-index');
 
 // Where the owner of the old address can ask for help: SUPPORT_EMAIL, read
 // when an email is made (docs/operations/email-address-changes.md)
@@ -158,7 +159,7 @@ async function saveChange(account, newAddress, at, set = {}) {
   if (previous) update.$set.emailChange = { previous, at };
   // Held by this account from now on: the unique index on addresses
   // refuses the write if another account holds either
-  update.$set.addresses = [...new Set([newAddress, previous].filter(Boolean))];
+  update.$set.addresses = addressesOf(newAddress, previous);
   const pending = verifiedBeforeChange(account);
   const saved = await Account.findOneAndUpdate(
     {
@@ -258,7 +259,7 @@ async function promoteAsync(filter) {
         $set: {
           isVerified: true,
           emailRevision: plusOne('$emailRevision'),
-          addresses: ['$email'],
+          addresses: [{ $toLower: '$email' }],
         },
       },
       { $unset: 'emailChange' },
@@ -297,7 +298,7 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
       $cond: [PENDING, plusOne('$emailRevision'), '$emailRevision'],
     };
     set.addresses = {
-      $cond: [PENDING, ['$emailChange.previous'], '$addresses'],
+      $cond: [PENDING, [{ $toLower: '$emailChange.previous' }], '$addresses'],
     };
   }
   const stages = [{ $set: set }];

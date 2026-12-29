@@ -21,10 +21,30 @@ Steps for the 0.58 release of the web app, in order.
 1. Deploy the 0.58 image and restart the web app.
 2. Check the web app log for the broker subscriptions. Each of `state/#`,
    `response/#` and `presence/+/+` should show as granted.
-3. The web app builds a new unique index on the accounts, named
-   `accounts_addresses_ci_unique`, when it starts. No account has its field
-   yet, so the build is quick. In the MongoDB shell, `db.accounts.getIndexes()`
-   lists it.
+3. The web app log shows a warning that the address index
+   `accounts_addresses_ci_unique` is missing. The app does not build it. The
+   next section does.
+
+## Give every account its address list
+
+Each account now lists the addresses it holds in `addresses`, in lower case:
+its address and, while a change is pending, its previous address. A unique
+index on the lists keeps two accounts from holding one address. Run the
+script inside the web app container.
+
+1. Run `node scripts/backfill-addresses.js` with no flag. This is a test run.
+   It changes nothing and prints counts.
+2. Check the counts. "Addresses held by more than one account" must be 0. If
+   it is not, the line after it lists the ids of the accounts involved. No
+   address is printed. Resolve those accounts first, then run the test run
+   again.
+3. Run `node scripts/backfill-addresses.js --apply`. It sets the lists and
+   then builds the index. It ends with `Index accounts_addresses_ci_unique:
+   built`. If an address is still held by two accounts it sets the lists,
+   does not build the index and exits with status 1.
+4. Run the test run again. It should show `Lists to set: 0` and the index as
+   present. In the MongoDB shell, `db.accounts.getIndexes()` lists it, and on
+   the next restart the web app log shows it as present.
 
 ## Add the presence topic to existing accounts
 
@@ -84,9 +104,10 @@ policy takes effect. The switches are described in
 1. Deploy the previous image (0.57.1) and restart the web app.
 2. Leave the database as it is. The presence topic entries and the new
    account fields stay in place, and 0.57.1 does not use them.
-3. 0.57.1 does not keep the `addresses` lists up to date. Before 0.58 is
-   released again, remove them with
-   `db.accounts.updateMany({}, { $unset: { addresses: 1 } })`, so that an
-   address an account no longer has does not stop another account using it.
+3. 0.57.1 does not keep the `addresses` lists up to date, and the index stays
+   in place. When 0.58 is released again, run the steps in "Give every
+   account its address list" again. The script works out every list again,
+   so it also corrects the lists 0.57.1 left out of date. With `--apply` it
+   drops the index first and builds it again once the lists are correct.
 4. If the database needs to go back too, restore the backup taken before the
    release.
