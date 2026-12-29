@@ -21,4 +21,4 @@ Les appareils arrivent dans Alexa et Google quelques secondes après leur enregi
 
 Modifiez l'appareil dans **Mes appareils** et choisissez **Enregistrer** sans rien changer. Il est alors envoyé à nouveau à Alexa et Google.
 
-S'il manque plusieurs appareils, dissociez la skill Alexa dans l'application Alexa et associez-la à nouveau : l'association envoie tous vos appareils.
+S'il manque plusieurs appareils, dissociez la skill Alexa dans l'application Alexa et associez-la à nouveau. L'association envoie tous vos appareils.

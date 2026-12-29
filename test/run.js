@@ -133,6 +133,7 @@ stub(srcFile('loaders/limiter'), {
   assistantAddressLimiter: passThrough(),
   googleAccountLimiter: passThrough(),
   alexaGrantAccountLimiter: passThrough(),
+  emailChangeAccountLimiter: passThrough(),
 });
 const mail = [];
 function FakeMailer() {}

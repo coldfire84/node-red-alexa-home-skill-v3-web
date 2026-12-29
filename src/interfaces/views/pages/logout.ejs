@@ -1,0 +1,16 @@
+<%- include('../fragments/header'); -%>
+<%# Sign out: the button posts with the session's CSRF token (services/csrf.js) -%>
+<main id="main" class="auth-page">
+  <div class="auth" id="logout">
+    <form method="post" action="<%= href('/logout') %>">
+      <h1><%= t('nav.logout') %></h1>
+      <p class="auth-lead"><%- tHtml('nav.signedInAs', { user: user.username }) %></p>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% if (next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
+      <div class="auth-actions">
+        <button class="btn-pill btn-ink" type="submit"><%= t('nav.logout') %></button>
+      </div>
+    </form>
+  </div>
+</main>
+<%- include('../fragments/footer'); -%>

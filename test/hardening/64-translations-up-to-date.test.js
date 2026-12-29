@@ -45,23 +45,27 @@ module.exports = async (t) => {
   await t.test(
     'a change to the English makes its translations stale, and marking clears it',
     () => {
+      // Drafts waiting for review stay allowed (stale-allowed.json)
+      const drafts = data.allowed.de || [];
       const copy = {
         en: Object.assign({}, data.en),
         files: data.files,
         records: data.records,
-        allowed: {},
+        allowed: { de: drafts },
       };
       copy.en['devices.add'] = 'Add a device';
-      assert.deepEqual(T.messageStatus(copy, 'de').stale, ['devices.add']);
+      const stale = () =>
+        T.messageStatus(copy, 'de').stale.filter((k) => !drafts.includes(k));
+      assert.deepEqual(stale(), ['devices.add']);
       assert.deepEqual(T.blockingStale(copy, 'de'), ['devices.add']);
       // A regional file only tracks its own messages
       assert.deepEqual(T.messageStatus(copy, 'en-US').stale, []);
-      copy.allowed = { de: ['devices.add'] };
+      copy.allowed = { de: drafts.concat('devices.add') };
       assert.deepEqual(T.blockingStale(copy, 'de'), []);
       copy.records = Object.assign({}, data.records, {
         de: T.marked(copy, 'de', ['devices.add']),
       });
-      assert.deepEqual(T.messageStatus(copy, 'de').stale, []);
+      assert.deepEqual(stale(), []);
       assert.equal(copy.records.de['devices.add'], T.hash('Add a device'));
     }
   );
@@ -77,7 +81,12 @@ module.exports = async (t) => {
         { en: data.en, files: { de }, records: { de: record }, allowed: {} },
         'de'
       );
-      assert.deepEqual(s.unrecorded, ['nav.help']);
+      // Drafts waiting for review (stale-allowed.json) are unrecorded too
+      const drafts = new Set(data.allowed.de || []);
+      assert.deepEqual(
+        s.unrecorded.filter((k) => !drafts.has(k)),
+        ['nav.help']
+      );
       assert.deepEqual(s.missing, ['devices.edit']);
       assert.deepEqual(s.orphaned, ['devices.gone']);
       // Plural forms English does not have (Polish _few, _many) follow _other

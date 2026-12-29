@@ -7,6 +7,7 @@ const Account = require('../models/account');
 const oauthModels = require('../models/oauth');
 const Devices = require('../models/devices');
 const Topics = require('../models/topics');
+const { userTopics } = require('../services/mqtt-topics');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const crypto = require('crypto');
@@ -32,7 +33,7 @@ const dayText = (value) =>
 function lastSeenColumn(seen) {
   const latest = lastSeen.latestOf(seen);
   return {
-    lastSeenText: latest ? dayText(latest) : 'Not yet',
+    lastSeenText: latest ? dayText(latest) : '—',
     lastSeenTitle: lastSeen.SOURCES.map(
       (source) =>
         LAST_SEEN_LABELS[source] + ': ' + dayText(seen && seen[source])
@@ -77,7 +78,7 @@ router.get(
           services: apps,
           secretEnding,
           brand: process.env.BRAND,
-          title: 'OAuth Services | ' + process.env.BRAND,
+          title: 'OAuth services | ' + process.env.BRAND,
         });
       } else {
         res.redirect(403, '/');
@@ -144,7 +145,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
         users: usersAndDevs,
         usercount: count,
         brand: process.env.BRAND,
-        title: 'User Admin | ' + process.env.BRAND,
+        title: 'Accounts | ' + process.env.BRAND,
         current,
         pages,
       });
@@ -160,29 +161,22 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   }
 });
 ///////////////////////////////////////////////////////////////////////////
-// Statistics: counts only, cached for 10 minutes (services/admin-stats.js)
+// Statistics: counts only, the last count of the Count statistics task in
+// the live app (services/admin-stats.js, routes/count-page.js)
 ///////////////////////////////////////////////////////////////////////////
-router.get('/stats', defaultLimiter, ensureAuthenticated, async (req, res) => {
+const statsPage = require('./count-page').countPage({
+  service: adminStats,
+  task: 'count-statistics',
+  page: '/admin/stats',
+  heading: 'Statistics',
+  template: 'pages/admin-stats',
+  key: 'stats',
+  atOf: (s) => s.computedAt,
+  locals: () => ({ charts, health: adminHealth }),
+});
+router.get('/stats', defaultLimiter, ensureAuthenticated, (req, res) => {
   if (req.user.superuser !== true) return res.redirect(403, '/');
-  try {
-    const stats = await adminStats.getAsync({
-      refresh: req.query.refresh === '1',
-    });
-    res.render('pages/admin-stats', {
-      user: req.user,
-      stats,
-      charts,
-      health: adminHealth,
-      brand: process.env.BRAND,
-      title: 'Statistics | ' + process.env.BRAND,
-    });
-  } catch (e) {
-    logger.log(
-      'error',
-      '[Admin Stats] Error rendering page, error: ' + e.stack
-    );
-    res.status(500).send('Error rendering page!');
-  }
+  return statsPage(req, res);
 });
 ///////////////////////////////////////////////////////////////////////////
 // Sync devices to Alexa and Google, a resend of every active account's
@@ -216,7 +210,7 @@ const resendAction = (action) => async (req, res) => {
     });
     return res
       .status(500)
-      .json({ error: 'the server had a problem; see the app log' });
+      .json({ error: 'The server had a problem. Check the app log.' });
   }
 };
 router.get(
@@ -292,30 +286,19 @@ router.post(
       if (req.user.superuser === true) {
         if (!req.params.username)
           return res.status(400).send('Username not supplied!');
+        // The account first, so no topics are saved for a missing one
+        let account = await Account.findByUsername(req.params.username, true);
+        if (!account) return res.status(404).send('Account not found');
         // Get user-specific ACL
         let aclUser = await Topics.findOne({
-          topics: [
-            'command/' + req.params.username + '/#',
-            'state/' + req.params.username + '/#',
-            'response/' + req.params.username + '/#',
-            'message/' + req.params.username + '/#',
-          ],
+          topics: userTopics(req.params.username),
         });
         if (!aclUser) {
           // Generate user-specific MQTT topics
-          aclUser = new Topics({
-            topics: [
-              'command/' + req.params.username + '/#',
-              'state/' + req.params.username + '/#',
-              'response/' + req.params.username + '/#',
-              'message/' + req.params.username + '/#',
-            ],
-          });
+          aclUser = new Topics({ topics: userTopics(req.params.username) });
           // Save new user-specific MQTT topics
           await aclUser.save();
         }
-        // // Get User
-        let account = await Account.findByUsername(req.params.username, true);
         // Apply topic change
         await Account.updateOne(
           { username: account.username },
@@ -328,6 +311,7 @@ router.post(
             ', to: ' +
             JSON.stringify(aclUser)
         );
+        return res.status(200).send();
       }
       // Not superuser, redirect
       else {
@@ -398,7 +382,7 @@ router.get(
           devices: devices,
           devicecount: count,
           brand: process.env.BRAND,
-          title: 'Device Admin | ' + process.env.BRAND,
+          title: 'Devices | ' + process.env.BRAND,
           current,
           pages,
         });

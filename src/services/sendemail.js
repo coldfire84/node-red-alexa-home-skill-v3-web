@@ -1,5 +1,6 @@
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
+var outcomeOf = require('./mail-outcome').outcomeOf;
 // PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
 var preview = require('./preview');
 
@@ -40,6 +41,7 @@ function errorKind(error) {
 }
 
 // options.hideAddress: kept for callers; no email address is logged any more
+// callback(ok, info): info, on failure, is { outcome } (outcomeOf)
 Mailer.prototype.send = function send(
   to,
   from,
@@ -79,7 +81,7 @@ Mailer.prototype.send = function send(
           ', error: ' +
           errorKind(error)
       );
-      callback(false);
+      callback(false, { outcome: outcomeOf(error) });
     } else {
       logger.log(
         'info',
@@ -109,21 +111,30 @@ Mailer.prototype.buildLostPasswordBody = function buildLostBody(
 
 /**
  * The verification email, as { text, html }, in the language of text (a
- * translator from services/i18n.js; English when not given).
+ * translator from services/i18n.js; English when not given). options.change:
+ * for a changed address instead of a new account.
  */
 Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
   token,
   userid,
   fqdn,
-  text
+  text,
+  options
 ) {
   return templates.render(
     'verifyEmail',
-    { token: token, username: userid, fqdn: fqdn, brand: process.env.BRAND },
+    {
+      token: token,
+      username: userid,
+      fqdn: fqdn,
+      brand: process.env.BRAND,
+      change: Boolean(options && options.change),
+    },
     text
   );
 };
 
 Mailer.errorKind = errorKind;
+Mailer.outcomeOf = outcomeOf;
 
 module.exports = Mailer;

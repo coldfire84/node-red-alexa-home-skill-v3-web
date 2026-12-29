@@ -20,7 +20,9 @@ const {
   isLocalPath,
   redirectMatchesDomains,
   requireString,
+  parseClientId,
 } = require('../services/web-utils');
+const { TokenError } = require('oauth2orize');
 const { isGoogleApplication } = require('../services/func-services');
 // Failed sign-ins on the consent page return to the authorisation request
 const AUTH_START_PATH = '/auth/start';
@@ -66,10 +68,12 @@ function linkingPolicy(res) {
   );
 }
 // A request that cannot start linking (unknown client, a redirect address
-// not registered for it, an unsupported response type)
-function invalidRequest(message) {
+// not registered for it, an unsupported response type). code: the OAuth
+// error, logged with it
+function invalidRequest(message, code = 'invalid_request') {
   const error = new Error(message);
   error.status = 400;
+  error.code = code;
   error.linkingRequest = true;
   return error;
 }
@@ -108,21 +112,17 @@ function invalidRequest(message) {
 router.get(
   '/start',
   oauthServer.authorize(function (applicationID, redirectURI, done) {
-    // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not):
-    // anything else is refused like an unknown client
-    if (typeof applicationID == 'string' && /^[0-9]+$/.test(applicationID)) {
-      applicationID = Number(applicationID);
-    }
-    if (!Number.isSafeInteger(applicationID)) {
+    // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not),
+    // read as the token endpoint reads it
+    var clientId = parseClientId(applicationID);
+    if (clientId.error) {
       return done(
-        invalidRequest(
-          'ERROR: No service definition associated with oauth client_id'
-        ),
+        invalidRequest('ERROR: client_id is not a client ID'),
         false
       );
     }
     withCallback(
-      oauthModels.Application.findOne({ oauth_id: applicationID }),
+      oauthModels.Application.findOne({ oauth_id: clientId.id }),
       function (error, application) {
         if (application) {
           logger.log(
@@ -159,7 +159,8 @@ router.get(
         } else if (!error) {
           done(
             invalidRequest(
-              'ERROR: No service definition associated with oauth client_id'
+              'ERROR: No service definition associated with oauth client_id',
+              'invalid_client'
             ),
             false
           );
@@ -210,7 +211,13 @@ router.use('/start', function (err, req, res, next) {
   if (res.headersSent) return next(err);
   var invalid = err.linkingRequest || err.name === 'AuthorizationError';
   if (!invalid) return next(err);
-  logger.log('warn', '[Oauth2] Linking request refused: ' + err.message);
+  logger.log(
+    'warn',
+    '[Oauth2] Linking request refused (' +
+      (err.code || 'invalid_request') +
+      '): ' +
+      err.message
+  );
   linkingPolicy(res);
   res.status(400).render('pages/linking-error', {
     user: req.user,
@@ -276,21 +283,32 @@ router.post(
 router.post(
   '/exchange',
   function (req, res, next) {
-    var appID = req.body['client_id'];
-    var appSecret = req.body['client_secret'];
     // A client ID is digits (or a whole number in JSON) and a secret is
-    // text; anything else is answered like an unknown client
-    var idOk =
-      Number.isSafeInteger(appID) || Boolean(requireString(appID, /^[0-9]+$/));
-    if (!idOk || !requireString(appSecret)) {
+    // text (services/web-utils.js parseClientId). A field of another type
+    // or shape is a malformed request; no client credentials, an unknown
+    // client or a wrong secret fail client authentication
+    var clientId = parseClientId(req.body['client_id']);
+    var appSecret = req.body['client_secret'];
+    var secretSent = appSecret !== undefined && appSecret !== '';
+    if (
+      clientId.error === 'malformed' ||
+      (secretSent && !requireString(appSecret))
+    ) {
       logger.log(
         'debug',
-        '[Oauth2] Exchange refused, client_id or client_secret is not text'
+        '[Oauth2] Exchange refused, client_id or client_secret is malformed'
       );
       return next(
-        new Error('ERROR: Could not find service definition for this client')
+        new TokenError('client_id or client_secret is malformed', 'invalid_request')
       );
     }
+    var clientFailed = () =>
+      new TokenError('Client authentication failed', 'invalid_client');
+    if (clientId.error || !secretSent) {
+      logger.log('debug', '[Oauth2] Exchange refused, no client credentials');
+      return next(clientFailed());
+    }
+    var appID = clientId.id;
 
     withCallback(
       oauthModels.Application.findOne({
@@ -306,10 +324,7 @@ router.post(
           );
           next();
         } else if (!error) {
-          error = new Error(
-            'ERROR: Could not find service definition associated with applicationID: ' +
-              appID
-          );
+          error = clientFailed();
           logger.log(
             'debug',
             '[Oauth2] Could not find service definition associated with applicationID: ' +

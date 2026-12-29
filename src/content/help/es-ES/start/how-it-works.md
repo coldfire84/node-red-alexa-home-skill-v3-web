@@ -22,7 +22,7 @@ light-bulb | Tu dispositivo | Se enciende, y tu flujo puede informar de su nuevo
 
 - Node-RED, en un servidor doméstico, un pequeño ordenador de placa única o cualquier ordenador que esté siempre encendido.
 - La app de Alexa o la app Google Home en tu móvil.
-- Algo que controlar: enchufes inteligentes, luces o cualquier cosa con la que Node-RED pueda comunicarse. Para empezar no necesitas ningún hardware: tu primer flujo solo muestra la orden en Node-RED.
+- Algo que controlar: enchufes inteligentes, luces o cualquier cosa con la que Node-RED pueda comunicarse. Puedes empezar sin ningún hardware. Tu primer flujo solo muestra la orden en Node-RED.
 
 ## Los pasos {#steps}
 

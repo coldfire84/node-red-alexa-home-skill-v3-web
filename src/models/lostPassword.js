@@ -12,6 +12,11 @@ var LostPassword = new Schema({
     },
   },
   user: { type: Schema.Types.ObjectId, ref: 'Account' },
+  // The account's emailRevision when the link was made: the link resets
+  // the password only while the account still has it (services/
+  // email-change.js resetWithLinkAsync). Unset on links made before 0.58:
+  // they work only while no change is pending and the revision is 0.
+  revision: { type: Number },
   createdDate: {
     type: Date,
     expires: 86400,

@@ -214,7 +214,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       throw Object.assign(new Error('Request failed with status code 404'), { response: { status: 404, data: NOT_FOUND.data } });
     };
     try {
-      assert.equal(await stateService.updateDeviceState(user.username, device.endpointId, { state: { power: 'ON' } }), true);
+      assert.deepEqual(await stateService.updateDeviceState(user.username, device.endpointId, { state: { power: 'ON' } }), { outcome: 'updated' });
       await answered;
       await new Promise((resolve) => setTimeout(resolve, 100));
     } finally {

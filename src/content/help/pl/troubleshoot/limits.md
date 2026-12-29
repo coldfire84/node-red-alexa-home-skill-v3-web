@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Limity chronią usługę i sprawiają, że jest szybka i niezawodna dla wszystkich. Na co dzień bardzo mało prawdopodobne, że je osiągniesz; może się to zdarzyć podczas testów.
+Limity chronią usługę i sprawiają, że jest szybka i niezawodna dla wszystkich. Jest bardzo mało prawdopodobne, że osiągniesz je przy codziennym używaniu. Możesz je osiągnąć podczas testów.
 
 | Co | Limit |
 |---|---|

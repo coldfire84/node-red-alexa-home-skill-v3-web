@@ -122,47 +122,73 @@ module.exports = async (t, { app, fixtures }) => {
     const html = await page(request(app), '/about');
     assert.match(html, /href="\/login">Sign in</);
     assert.match(html, /href="\/new-user">Create account</);
-    assert.doesNotMatch(html, /href="\/logout"/);
+    assert.doesNotMatch(html, /\/logout"/);
   });
 
   await t.test(
-    'a user: My Devices in the main navigation; the account menu holds My Account and Sign out; the collapsed menu puts My Devices first',
+    'the main navigation: Help and About, the same signed in or out',
+    async () => {
+      const links = (html) =>
+        [...html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'))
+          .matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(links(await page(request(app), '/about')), ['/help', '/about']);
+      assert.deepEqual(links(await page(await loggedIn(), '/about')), ['/help', '/about']);
+      assert.deepEqual(
+        links(await page(await loggedIn({ superuser: true }), '/about')),
+        ['/help', '/about']
+      );
+    }
+  );
+
+  await t.test(
+    'a user: the account menu holds My Devices, My Account and Sign out, in the dropdown and the collapsed menu',
     async () => {
       const agent = await loggedIn();
       const html = await page(agent, '/devices');
-      // My Devices is a main navigation link, marked as the current page
+      // My Devices is not in the main navigation
       const links = html.slice(html.indexOf('site-nav-links'), html.indexOf('site-nav-account'));
-      assert.match(links, /<li class="nav-item"><a class="nav-link active" aria-current="page" href="\/devices">My Devices</);
-      assert.ok(links.indexOf('href="/devices"') < links.indexOf('href="/help"'), 'My Devices before Help');
-      // The account menu: not current here, and no second My Devices link
-      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
-      assert.doesNotMatch(html, /id="account-menu" class="[^"]*active/);
+      assert.doesNotMatch(links, /href="\/devices"/);
+      // The account menu: current here, My Devices first and marked
+      assert.match(html, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
       const menu = html.slice(
         html.indexOf('id="account-menu"'),
         html.indexOf('</ul>', html.indexOf('id="account-menu"'))
       );
       assert.match(menu, /Signed in as/);
-      assert.doesNotMatch(menu, /href="\/devices"/, 'no duplicate of the main navigation');
+      assert.ok(menu.indexOf('Signed in as') < menu.indexOf('href="/devices"'), 'Signed in as first');
+      assert.match(menu, /class="dropdown-item active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
       assert.match(menu, /class="dropdown-item" href="\/my-account">(<svg[^]*?<\/svg>)?<span>My Account</);
-      assert.match(menu, /href="\/logout">(<svg[^]*?<\/svg>)?<span>Sign out</);
+      assert.ok(menu.indexOf('/devices') < menu.indexOf('/my-account'), 'My Devices above My Account');
+      // Sign out is a form (POST with the session's token), styled as an item
+      assert.match(
+        menu,
+        /<form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</
+      );
       assert.ok(menu.indexOf('/my-account') < menu.indexOf('/logout'), 'Sign out last');
-      // The collapsed menu's account group: signed-in header, My Account, Sign out
+      // The collapsed menu's account group: signed-in header, My Devices, My Account, Sign out
       const gi = html.indexOf('site-nav-group');
       const group = html.slice(gi, html.indexOf('</ul>', gi));
       assert.match(group, /id="nav-account-h"[^>]*>[^]*Signed in as/);
       assert.match(group, /aria-labelledby="nav-account-h"/);
-      assert.doesNotMatch(group, /href="\/devices"/);
+      assert.match(group, /class="nav-link active" aria-current="page" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
+      assert.ok(group.indexOf('/devices') < group.indexOf('/my-account'), 'My Devices first');
+      assert.match(group, /<li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="nav-link" type="submit">/);
       // On My Account, the same current-page marking in the dropdown and the collapsed menu
       const acc = await page(agent, '/my-account');
       assert.match(acc, /<button id="account-menu" class="btn nav-link dropdown-toggle active"/);
       assert.match(acc, /class="dropdown-item active" aria-current="page" href="\/my-account"/);
       assert.match(acc, /class="nav-link active" aria-current="page" href="\/my-account"/);
+      assert.match(acc, /class="dropdown-item" href="\/devices"/);
+      // Elsewhere the account menu is not marked
+      const about = await page(agent, '/about');
+      assert.match(about, /<button id="account-menu" class="btn nav-link dropdown-toggle"/);
+      assert.doesNotMatch(about, /id="account-menu" class="[^"]*active/);
       assert.doesNotMatch(html, /href="\/admin\//, 'no admin items');
     }
   );
 
   await t.test(
-    'an administrator: the Manage menu, with the sync page and Sign out',
+    'an administrator: the Manage menu, My Devices first, then the Admin pages and Sign out',
     async () => {
       const agent = await loggedIn({ superuser: true });
       const html = await page(agent, '/admin/resend');
@@ -174,18 +200,151 @@ module.exports = async (t, { app, fixtures }) => {
         html.indexOf('id="manage-menu"'),
         html.indexOf('</ul>', html.indexOf('id="manage-menu"'))
       );
+      assert.match(menu, /class="dropdown-item" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
+      assert.ok(menu.indexOf('href="/devices"') < menu.indexOf('href="/admin/'), 'My Devices above the Admin items');
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
         ['/admin/services', 'OAuth services'],
-        ['/admin/users', 'All users'],
-        ['/admin/user-devices', 'All devices'],
-        ['/logout', 'Sign out'],
+        ['/admin/users', 'Accounts'],
+        ['/admin/user-devices', 'Devices'],
       ])
         assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
+      assert.match(menu, /action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</);
       assert.match(
         menu,
         /aria-current="page" href="\/admin\/resend">(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</
       );
+    }
+  );
+
+  // Every page a user or an administrator can open from the header marks
+  // one item as the current page: one address in the bar, the same one in
+  // the wide-screen menu and in the collapsed menu, never a neighbour too
+  const header = (html) => html.slice(0, html.indexOf('</header>'));
+  const marked = (html) =>
+    [...header(html).matchAll(/<(a|button)\b([^>]*)>/g)]
+      .filter((m) => /aria-current="page"/.test(m[2]))
+      .map((m) => (m[2].match(/href="([^"]+)"/) || [])[1]);
+  const checkPages = async (agent, pages) => {
+    for (const [url, expected, copies] of pages) {
+      const res = await agent.get(url).set('Accept', 'text/html');
+      assert.equal(res.status, 200, url);
+      const hrefs = marked(res.text);
+      assert.deepEqual([...new Set(hrefs)], [expected], url + ': one item marked');
+      assert.equal(hrefs.length, copies, url + ': once in each menu');
+    }
+  };
+
+  await t.test('every user page marks exactly one header item as current', async () => {
+    const agent = await loggedIn();
+    await checkPages(agent, [
+      ['/', '/', 1],
+      // My Devices and My Account: in the wide-screen menu and in the collapsed menu
+      ['/devices', '/devices', 2],
+      ['/help', '/help', 1],
+      ['/help/start/first-device', '/help', 1],
+      ['/about', '/about', 1],
+      ['/my-account', '/my-account', 2],
+    ]);
+  });
+
+  await t.test('every Admin page marks exactly one header item as current', async () => {
+    const agent = await loggedIn({ superuser: true });
+    await checkPages(agent, [
+      ['/devices', '/devices', 2],
+      ['/admin/stats', '/admin/stats', 2],
+      ['/admin/services', '/admin/services', 2],
+      ['/admin/users', '/admin/users', 2],
+      ['/admin/user-devices', '/admin/user-devices', 2],
+      ['/admin/resend', '/admin/resend', 2],
+      ['/admin/tasks', '/admin/tasks', 2],
+      ['/admin/tasks/inactive-accounts', '/admin/tasks', 2],
+      ['/admin/unused-accounts', '/admin/unused-accounts', 2],
+    ]);
+  });
+
+  await t.test(
+    'touch screens: hover fills only for a hovering pointer, focus is the ring, not the fill',
+    async () => {
+      const fs = require('fs');
+      const path = require('path');
+      const css = fs.readFileSync(
+        path.join(__dirname, '..', '..', 'src', 'interfaces', 'static', 'css', 'site.css'),
+        'utf8'
+      );
+      // The rules outside any (hover:hover) and (pointer:fine) block
+      const outside = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(
+        /@media \(hover:hover\) and \(pointer:fine\)\{(?:[^{}]*\{[^{}]*\})*\s*\}/g,
+        ''
+      );
+      const rules = [...outside.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+      const fills = (body) => /background(-color)?:(?!\s*transparent)/.test(body);
+      for (const [, selector, body] of rules) {
+        for (const s of selector.split(',')) {
+          const item = /(\.site-nav \.nav-link|\.site-nav-icon|\.dropdown-item|\.site-nav-cta)/.test(s);
+          if (!item || !fills(body)) continue;
+          assert.doesNotMatch(s, /:hover/, 'hover fill outside the hover query: ' + s.trim());
+          assert.doesNotMatch(s, /:focus(?!-visible)/, 'fill on plain :focus: ' + s.trim());
+          assert.doesNotMatch(s, /:focus-visible/, 'focus is the ring: ' + s.trim());
+        }
+      }
+      // Bootstrap fills a menu item on :hover and :focus; that is undone
+      assert.match(
+        css,
+        /\.dropdown-item:hover,\.dropdown-item:focus\{[^}]*background-color:transparent/
+      );
+      // The keyboard focus ring stays on the header's links, items and buttons
+      assert.match(
+        css,
+        /\.site-nav-icon:focus-visible,[^{]*\.nav-link:focus-visible,\.dropdown-item:focus-visible[^{]*\{outline:2px solid/
+      );
+    }
+  );
+  await t.test(
+    'Back from the browser cache closes the open header menu',
+    async () => {
+      const fs = require('fs');
+      const path = require('path');
+      const vm = require('vm');
+      const js = fs.readFileSync(
+        path.join(__dirname, '..', '..', 'src', 'interfaces', 'static', 'js', 'site.js'),
+        'utf8'
+      );
+      // site.js with a stand-in for the page: the collapsed menu and its button
+      const element = (classes, attrs) => {
+        const list = new Set(classes);
+        return {
+          classList: { add: (c) => list.add(c), remove: (c) => list.delete(c), contains: (c) => list.has(c) },
+          attrs: Object.assign({}, attrs),
+          setAttribute(n, v) { this.attrs[n] = String(v); },
+          getAttribute(n) { return n in this.attrs ? this.attrs[n] : null; },
+        };
+      };
+      const navbar = element(['collapse', 'navbar-collapse', 'show'], {});
+      const toggler = element(['navbar-toggler'], { 'aria-expanded': 'true' });
+      const on = {};
+      const document = {
+        body: { appendChild() {} },
+        createElement: () => element([], {}),
+        getElementById: (id) => (id === 'navbar' ? navbar : null),
+        querySelector: (s) => (s === '[data-bs-target="#navbar"]' ? toggler : null),
+        querySelectorAll: () => [],
+        addEventListener() {},
+      };
+      const window = {
+        addEventListener: (type, fn) => { on[type] = fn; },
+        location: { search: '', pathname: '/', hash: '' },
+      };
+      vm.runInNewContext(js, { document, window, sessionStorage: { getItem: () => null }, setTimeout, clearTimeout });
+      assert.equal(typeof on.pageshow, 'function');
+      // A first load leaves the menu as it is
+      on.pageshow({ persisted: false });
+      assert.equal(navbar.classList.contains('show'), true);
+      // Restored from the cache: closed, and the button says so
+      on.pageshow({ persisted: true });
+      assert.equal(navbar.classList.contains('show'), false);
+      assert.equal(toggler.getAttribute('aria-expanded'), 'false');
+      assert.equal(toggler.classList.contains('collapsed'), true);
     }
   );
 };

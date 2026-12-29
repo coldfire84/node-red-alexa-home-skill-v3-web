@@ -30,6 +30,12 @@ Devices.plugin(AutoIncrement, { inc_field: 'endpointId' });
 // 300-device limit). A database that already has this index (username_1,
 // ascending, not unique) is left as it is; one without it gets it.
 Devices.index({ username: 1 });
+// A saved device (added, edited or restored): state for the account's
+// devices is looked up again, not answered from the cache of devices it
+// did not have (services/state-messages.js)
+Devices.post('save', function (doc) {
+  require('../services/state-messages').forgetAccount(doc.username);
+});
 
 module.exports = mongoose.model('Devices', Devices);
 

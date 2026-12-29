@@ -5,10 +5,29 @@
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). Results are cached in memory for ten minutes.
+// daily totals (usage.js). In the live app the Count statistics task
+// (services/tasks/counts.js) counts them and keeps the last result in
+// MongoDB (count-results.js), and the page shows it. In preview mode they
+// are counted when the page is opened, and kept for ten minutes.
+// Each long pass pauses every few items (pacer.js), so other requests are
+// answered meanwhile, and stops at its next pause when the app stops. Its
+// database reads stop waiting then too, and each has a server time limit.
+const {
+  createCountStore,
+  createOnRequestCount,
+  previewGate,
+} = require('./count-results');
+const {
+  createPacer,
+  createReads,
+  STEPS,
+  BATCH_SIZE,
+  MAX_TIME_MS,
+} = require('./pacer');
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
+const presenceFormat = require('./presence-format');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -39,6 +58,23 @@ const AUTOMATIC_SOURCES = ['nodeRed'];
 // typed by a user never reaches the page
 const KNOWN_CATEGORIES = new Set(deviceRules.DISPLAY_CATEGORIES);
 const KNOWN_CAPABILITIES = new Set(deviceRules.CAPABILITIES);
+// The device fields the counts and the rules read (device-rules.js
+// problems and alexaDefaults, alexa-inventory.js alexaEligibility)
+const DEVICE_FIELDS = {
+  _id: 0,
+  username: 1,
+  endpointId: 1,
+  friendlyName: 1,
+  description: 1,
+  displayCategories: 1,
+  capabilities: 1,
+  reportState: 1,
+  cookie: 1,
+  'attributes.temperatureScale': 1,
+  'attributes.thermostatModes': 1,
+  'attributes.temperatureRange': 1,
+  'attributes.colorTemperatureRange': 1,
+};
 const NONE = '(none)';
 const OTHER = '(other)';
 
@@ -68,7 +104,7 @@ const uses = (service) => ({
   $in: [service, { $ifNull: ['$activeServices', []] }],
 });
 
-async function accountStatsAsync(Account, at) {
+async function accountStatsAsync(Account, at, reads = createReads()) {
   const lastSeen = (source) => '$lastSeen.' + source;
   // "any": the latest of the sources
   const fields = { any: { $max: SOURCES.map(lastSeen) } };
@@ -105,7 +141,7 @@ async function accountStatsAsync(Account, at) {
       $and: [enabled, { $or: [used, automatic] }],
     });
   }
-  const [result] = await Account.aggregate([
+  const pipeline = [
     // Admin accounts are not users of the service
     { $match: { superuser: { $ne: true } } },
     {
@@ -116,6 +152,9 @@ async function accountStatsAsync(Account, at) {
         active: 1,
         activeServices: 1,
         seen: seenProject,
+        addInVersion: 1,
+        lastPresenceAt: 1,
+        duplicateEmailAt: '$duplicateInstallNotice.sentAt',
         usedSeen: { $max: USER_SOURCES.map(lastSeen) },
         automaticSeen: { $max: AUTOMATIC_SOURCES.map(lastSeen) },
       },
@@ -136,6 +175,13 @@ async function accountStatsAsync(Account, at) {
                 $and: [uses('Google'), { $not: [uses('Amazon')] }],
               }),
               both: countIf({ $and: [uses('Amazon'), uses('Google')] }),
+              // Emailed that two copies of one install replace each other
+              duplicateEmails: countIf({
+                $gte: [
+                  '$duplicateEmailAt',
+                  new Date(startOfToday - 29 * DAY_MS),
+                ],
+              }),
               ...activeCounts,
             },
           },
@@ -155,9 +201,29 @@ async function accountStatsAsync(Account, at) {
           },
         ],
         seen: [{ $group: group }],
+        // Accounts by the add-in version group last reported, in the last
+        // 30 days; a value outside the fixed list counts as unknown
+        addIn: [
+          { $match: { lastPresenceAt: { $gte: new Date(startOfToday - 29 * DAY_MS) } } },
+          {
+            $group: {
+              _id: {
+                $cond: [
+                  { $in: ['$addInVersion', presenceFormat.BUCKETS] },
+                  '$addInVersion',
+                  'unknown',
+                ],
+              },
+              count: { $sum: 1 },
+            },
+          },
+        ],
       },
     },
-  ]);
+  ];
+  const [result] = await reads.read(
+    Account.aggregate(pipeline, { maxTimeMS: MAX_TIME_MS })
+  );
   const totals = result.totals[0] || {
     total: 0,
     verified: 0,
@@ -205,6 +271,8 @@ async function accountStatsAsync(Account, at) {
     verified: totals.verified,
     unverified: totals.total - totals.verified,
     disabled: totals.disabled,
+    // Last 30 days
+    duplicateEmails: totals.duplicateEmails || 0,
     linked: {
       alexaOnly: totals.alexa,
       googleOnly: totals.google,
@@ -216,6 +284,11 @@ async function accountStatsAsync(Account, at) {
     createdEarlier: earlier,
     createdUnknown: unknownCreated,
     seen,
+    // Every group, in the fixed order
+    addInVersions: presenceFormat.BUCKETS.map((version) => {
+      const row = (result.addIn || []).find((r) => r._id === version);
+      return { version, accounts: row ? row.count : 0 };
+    }),
   };
 }
 
@@ -235,7 +308,17 @@ const sortedEntries = (map) =>
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1));
 
-async function deviceStatsAsync(Devices) {
+async function deviceStatsAsync(Devices, { signal, reads } = {}) {
+  if (!reads) {
+    // On its own: its reads settle before it ends
+    const own = createReads({ signal });
+    try {
+      return await deviceStatsAsync(Devices, { signal, reads: own });
+    } finally {
+      await own.settledAsync();
+    }
+  }
+  const scan = createPacer({ signal, every: STEPS.devices });
   // account -> { devices, alexa: [{ endpointId, reasons, repaired }] }
   const perAccount = new Map();
   const categories = new Map();
@@ -244,11 +327,12 @@ async function deviceStatsAsync(Devices) {
   const reportState = { on: 0, off: 0 };
   let total = 0;
   let withProblems = 0;
-  const cursor = Devices.find({}, { state: 0, _id: 0, __v: 0 })
+  const cursor = Devices.find({}, DEVICE_FIELDS, { maxTimeMS: MAX_TIME_MS })
     .lean()
-    .cursor({ batchSize: 2000 });
-  for await (const device of cursor) {
+    .cursor({ batchSize: BATCH_SIZE });
+  for await (const device of reads.each(cursor)) {
     total += 1;
+    if (scan.due()) await scan.pause();
     let account = perAccount.get(device.username);
     if (!account) {
       account = { devices: 0, alexa: [] };
@@ -286,9 +370,6 @@ async function deviceStatsAsync(Devices) {
       repaired: fixes.repaired,
     });
   }
-  const sizes = [...perAccount.values()]
-    .map((a) => a.devices)
-    .sort((a, b) => a - b);
   const alexa = {
     sent: 0,
     withDefaults: 0,
@@ -299,7 +380,13 @@ async function deviceStatsAsync(Devices) {
     overLimit: 0,
     accountsOverLimit: 0,
   };
+  // One pass over the accounts, with pauses: their sizes, and what Alexa
+  // discovery would send for each
+  const sizes = [];
+  const pass = createPacer({ signal, every: STEPS.deviceAccounts });
   for (const account of perAccount.values()) {
+    if (pass.due()) await pass.pause();
+    sizes.push(account.devices);
     const { sent, invalid, overLimit } = alexaInventory.selectInventory(
       account.alexa
     );
@@ -316,9 +403,12 @@ async function deviceStatsAsync(Devices) {
     alexa.overLimit += overLimit.length;
     if (overLimit.length > 0) alexa.accountsOverLimit += 1;
   }
+  // Numbers only: a sort of one number per account is quick
+  sizes.sort((a, b) => a - b);
   const over = {};
-  for (const threshold of DEVICE_THRESHOLDS) {
-    over[threshold] = sizes.filter((n) => n > threshold).length;
+  for (const threshold of DEVICE_THRESHOLDS) over[threshold] = 0;
+  for (const n of sizes) {
+    for (const threshold of DEVICE_THRESHOLDS) if (n > threshold) over[threshold] += 1;
   }
   return {
     total,
@@ -496,7 +586,7 @@ function healthOf(totals, deadlines = usageModule.DEADLINE_MS) {
   };
 }
 
-async function usageStatsAsync(UsageDay, at) {
+async function usageStatsAsync(UsageDay, at, reads = createReads()) {
   const days = [];
   for (let i = USAGE_DAYS - 1; i >= 0; i--) {
     days.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
@@ -506,9 +596,13 @@ async function usageStatsAsync(UsageDay, at) {
   for (let i = 2 * USAGE_DAYS - 1; i >= USAGE_DAYS; i--) {
     previousDays.push(usageModule.dayOf(new Date(at.getTime() - i * DAY_MS)));
   }
-  const docs = await UsageDay.find({
-    _id: { $gte: previousDays[0], $lte: days[days.length - 1] },
-  }).lean();
+  const docs = await reads.read(
+    UsageDay.find(
+      { _id: { $gte: previousDays[0], $lte: days[days.length - 1] } },
+      null,
+      { maxTimeMS: MAX_TIME_MS }
+    ).lean()
+  );
   const byDay = new Map(docs.map((d) => [String(d._id), d]));
   const platforms = usageModule.PLATFORMS;
   const blank = (fields) => Object.fromEntries(fields.map((f) => [f, 0]));
@@ -612,27 +706,47 @@ async function usageStatsAsync(UsageDay, at) {
 }
 
 /**
- * The statistics, cached. models(): { Account, Devices, UsageDay };
- * nodeRedClients: node-red-clients.js (counted live, not cached); now():
- * the clock, a Date.
+ * The statistics. models(): { Account, Devices, UsageDay };
+ * nodeRedClients: node-red-clients.js (counted live, not kept); now(): the
+ * clock, a Date; store: where the last count is kept (count-results.js).
  */
-function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
+function createAdminStats({
+  models,
+  nodeRedClients,
+  addInVersions,
+  duplicateInstalls,
+  now,
+  cacheMs,
+  store = createCountStore({ id: 'statistics' }),
+  gate,
+} = {}) {
   const settings = {
     now: now || (() => new Date()),
     cacheMs: cacheMs === undefined ? CACHE_MS : cacheMs,
   };
-  let cached = null;
-  let inflight = null;
 
-  async function computeAsync() {
+  /** Counts everything; stops at its next pause when signal is aborted. */
+  async function computeAsync({ signal } = {}) {
     const { Account, Devices, UsageDay } = models();
     const at = settings.now();
     const started = Date.now();
-    const [accounts, devices, usage] = await Promise.all([
-      accountStatsAsync(Account, at),
-      deviceStatsAsync(Devices),
-      usageStatsAsync(UsageDay, at),
-    ]);
+    const reads = createReads({ signal });
+    // Every part settles before the count ends, so a failed query never
+    // leaves the device scan running past the count (or past shutdown).
+    // After a stop the reads still going get a short while to settle
+    let parts;
+    try {
+      parts = await Promise.allSettled([
+        accountStatsAsync(Account, at, reads),
+        deviceStatsAsync(Devices, { signal, reads }),
+        usageStatsAsync(UsageDay, at, reads),
+      ]);
+    } finally {
+      await reads.settledAsync();
+    }
+    const failed = parts.find((p) => p.status === 'rejected');
+    if (failed) throw failed.reason;
+    const [accounts, devices, usage] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
@@ -642,37 +756,72 @@ function createAdminStats({ models, nodeRedClients, now, cacheMs } = {}) {
     };
   }
 
-  /** The statistics; recomputed when older than cacheMs, or on refresh. */
+  // Preview mode: counted when the page is opened
+  const onRequest = createOnRequestCount({
+    name: 'Admin Stats',
+    countAsync: ({ signal }) => computeAsync({ signal }),
+    clock: () => settings.now(),
+    cacheMs: () => settings.cacheMs,
+    gate,
+  });
+
+  /**
+   * Counted when asked (preview mode), kept for cacheMs; refresh counts
+   * again. Once stopped with nothing counted: { unavailable: true }.
+   */
   async function getAsync({ refresh = false } = {}) {
-    const time = settings.now().getTime();
-    if (!refresh && cached && time - cached.at < settings.cacheMs) {
-      return withLive(cached.value, true);
-    }
-    if (!inflight) {
-      inflight = computeAsync()
-        .then((value) => {
-          cached = { at: time, value };
-          return value;
-        })
-        .finally(() => {
-          inflight = null;
-        });
-    }
-    return withLive(await inflight, false);
+    const { value, fresh, unavailable } = await onRequest.getAsync({
+      refresh,
+    });
+    if (unavailable) return { unavailable: true };
+    return withLive(value, !fresh);
+  }
+
+  /**
+   * The count of the Count statistics task: counts, and keeps the result
+   * when live() is still true. Resolves the run's summary, numbers only.
+   */
+  async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
+    const value = await computeAsync({ signal });
+    if (live()) await store.saveAsync({ at: value.computedAt, value, runId });
+    return {
+      accounts: value.accounts.total,
+      devices: value.devices.total,
+      countMs: value.computeMs,
+    };
+  }
+
+  /** The stored result with the live figures, or null when none is stored. */
+  async function storedAsync() {
+    const stored = await store.readAsync();
+    return stored ? withLive(stored.value, true) : null;
   }
 
   function withLive(value, fromCache) {
     return Object.assign({}, value, {
       fromCache,
       nodeRed: nodeRedClients ? nodeRedClients.summary() : null,
+      // Whether add-in versions are recorded (RECORD_ADDIN_VERSIONS=1)
+      addInRecording: addInVersions ? addInVersions.summary().enabled : null,
+      // Two copies of one install replacing each other: counts since start
+      duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
+      // Presence whose client ID names another account, dropped
+      presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
+      // Whether start-up wrote the presence ACL (services/broker-acls.js)
+      presenceAcl: require('./broker-acls').presenceState(),
     });
   }
 
-  function clearCache() {
-    cached = null;
-  }
-
-  return { settings, getAsync, clearCache, computeAsync };
+  return {
+    settings,
+    store,
+    getAsync,
+    countAndSaveAsync,
+    storedAsync,
+    clearCache: onRequest.clear,
+    computeAsync,
+    stopAsync: onRequest.stopAsync,
+  };
 }
 
 const defaultStats = createAdminStats({
@@ -682,6 +831,10 @@ const defaultStats = createAdminStats({
     UsageDay: require('../models/usage-day'),
   }),
   nodeRedClients: require('./node-red-clients'),
+  addInVersions: require('./add-in-versions'),
+  duplicateInstalls: require('./duplicate-installs'),
+  // One preview count at a time, this one or Unused accounts
+  gate: previewGate,
 });
 
 module.exports = Object.assign(defaultStats, {
@@ -694,6 +847,7 @@ module.exports = Object.assign(defaultStats, {
   HEALTH_DAYS,
   PROBLEM_OUTCOMES,
   approximatePercentile,
+  deviceStatsAsync,
   dayTotals,
   healthOf,
   inTimePercentile,

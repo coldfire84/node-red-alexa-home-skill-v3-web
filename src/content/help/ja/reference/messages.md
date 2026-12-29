@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 **alexa-smart-home-v3** ノードからのメッセージには、必ず `msg.command`（コマンド）と `msg.payload`（その値）があります。Alexa と Google の両方が送るコマンドでは、内容は同じです。`msg.name`（デバイスの名前）と `msg.acknowledge` もあります。
 
-Alexa のメッセージには `msg.extraInfo`（通常は空）もあり、Google のメッセージには `msg.params`（Google 独自のパラメーター）があります。メッセージをレスポンスノードに送る場合は、`msg._messageId`、`msg._endpointId`、`msg._confId` を残しておいてください。
+Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。Google のメッセージには `msg.params` があり、Google 独自のパラメーターが入っています。メッセージをレスポンスノードに送る場合は、`msg._messageId`、`msg._endpointId`、`msg._confId` を残しておいてください。
 
 | インターフェース | msg.command | msg.payload | 送信元 |
 |---|---|---|---|

@@ -258,6 +258,12 @@ function translator(locale) {
     dateStyle: 'long',
     timeZone: 'UTC',
   });
+  // A moment, in UTC: "28 Dec 2026, 15:10 UTC" in UK English
+  const moments = new Intl.DateTimeFormat(intlCode, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
   const result = {
     locale: code,
     t,
@@ -265,6 +271,8 @@ function translator(locale) {
     dir: messages().dir(code),
     formatNumber: (n) => numbers.format(n),
     formatDate: (d) => dates.format(d instanceof Date ? d : new Date(d)),
+    formatDateTime: (d) =>
+      moments.format(d instanceof Date ? d : new Date(d)) + ' UTC',
   };
   translators.set(code, result);
   return result;

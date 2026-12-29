@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Primero, acota el problema.
 
-- **¿Dejaron de funcionar todos los dispositivos?** Empieza por la cuenta y la conexión de Node-RED: comprobaciones 1 a 3.
-- **¿Solo uno?** Empieza por el flujo de ese dispositivo: comprobaciones 4 a 6.
+- **¿Dejaron de funcionar todos los dispositivos?** Empieza por las comprobaciones 1 a 3, para la cuenta y la conexión de Node-RED.
+- **¿Solo uno?** Empieza por las comprobaciones 4 a 6, para el flujo de ese dispositivo.
 - **¿No funcionó nunca?** Repasa de nuevo [Primeros pasos](/help/start).
 
 ## 1. ¿Está conectado el nodo? {#connected}
@@ -21,8 +21,8 @@ En Node-RED, mira debajo de cualquier nodo **alexa-smart-home-v3**. Debe decir *
 
 Agrega un nodo **debug** después del nodo **alexa-smart-home-v3** del dispositivo, configúralo para mostrar el mensaje completo y haz deploy. Repite la orden de voz y mira la barra lateral de depuración.
 
-- Llega un mensaje: el servicio y el nodo funcionan bien. Pasa a la comprobación 4.
-- No llega nada: pasa a la comprobación 3.
+- Si llega un mensaje, el servicio y el nodo funcionan. Pasa a la comprobación 4.
+- Si no llega ningún mensaje, pasa a la comprobación 3.
 
 ## 3. ¿Está vinculada la cuenta? {#linked}
 

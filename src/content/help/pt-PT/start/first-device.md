@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-Um dispositivo neste site é uma descrição: o nome, o tipo de dispositivo e o que faz. O dispositivo real fica em sua casa e é controlado pelo seu fluxo do Node-RED.
+Um dispositivo neste site é uma descrição do seu nome, do tipo de dispositivo e do que faz. O dispositivo real fica em sua casa e é controlado pelo seu fluxo do Node-RED.
 
 1. Abra **Os meus dispositivos** no menu no topo da página e escolha **Adicionar dispositivo**.
 2. **Nome**: o que vai dizer, por exemplo *Candeeiro da Sala*. Utilize apenas letras, números, espaços e apóstrofos ([dar nomes aos dispositivos](/help/devices/naming)).

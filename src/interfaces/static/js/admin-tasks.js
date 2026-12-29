@@ -1,0 +1,183 @@
+/* A scheduled task's page (/admin/tasks/<name>): switch the task on or
+   off, set its run time, Run now and Start test run. The page is drawn by the server; after an
+   action, or when a poll sees that a run started or finished, it is
+   loaded again. While a run is going its progress is updated in place.
+   The list (/admin/tasks) has no actions and is loaded again the same way. */
+(function () {
+  'use strict';
+  var root = document.querySelector('[data-status-url]');
+  if (!root) return;
+  var dialog = document.getElementById('task-confirm');
+  var busy = false;
+  var $ = function (id) {
+    return document.getElementById(id);
+  };
+  function message(text) {
+    var box = $('tasks-message');
+    box.className = 'alert alert-danger' + (text ? '' : ' d-none');
+    box.textContent = text;
+  }
+  // What went wrong, in plain words, from the answer's status
+  function problem(code) {
+    if (code === 401 || code === 403)
+      return 'You are no longer signed in as an admin. Sign in again.';
+    if (code === 429)
+      return 'Too many requests from this address. Wait a few minutes and try again.';
+    if (code >= 500)
+      return 'The server returned error ' + code + '. Check the app log.';
+    return 'The server refused the request (error ' + code + ').';
+  }
+  function request(method, url, body) {
+    return fetch(url, {
+      method: method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(
+      function (r) {
+        if (r.redirected && /\/login/.test(r.url))
+          throw new Error('Your session has ended. Sign in again.');
+        return r.json().then(
+          function (data) {
+            if (!r.ok)
+              throw new Error((data && data.error) || problem(r.status));
+            return data;
+          },
+          function () {
+            throw new Error(problem(r.status));
+          }
+        );
+      },
+      function () {
+        throw new Error(
+          'The server could not be reached. Check the connection and try again.'
+        );
+      }
+    );
+  }
+  // Asks with the page's dialog; resolves true when confirmed
+  function confirmed(text) {
+    if (!text) return Promise.resolve(true);
+    if (!dialog || typeof dialog.showModal !== 'function')
+      return Promise.resolve(window.confirm(text));
+    $('task-confirm-text').textContent = text;
+    dialog.returnValue = '';
+    dialog.showModal();
+    $('task-confirm-ok').focus();
+    return new Promise(function (resolve) {
+      dialog.addEventListener(
+        'close',
+        function () {
+          resolve(dialog.returnValue === 'ok');
+        },
+        { once: true }
+      );
+    });
+  }
+  function act(section, button) {
+    var name = section.getAttribute('data-task');
+    var version = Number(section.getAttribute('data-version'));
+    var kind = button.getAttribute('data-action');
+    var url = '/admin/tasks/' + encodeURIComponent(name) + '/' + kind;
+    var body;
+    if (kind === 'enabled')
+      body = {
+        enabled: button.getAttribute('data-value') === 'true',
+        version: version,
+      };
+    else if (kind === 'schedule')
+      body = {
+        hourUtc: Number(section.querySelector('[data-hour]').value),
+        version: version,
+      };
+    else body = { mode: button.getAttribute('data-value') };
+    return confirmed(button.getAttribute('data-confirm')).then(function (ok) {
+      if (!ok) return;
+      busy = true;
+      message('');
+      button.disabled = true;
+      $('tasks-live').textContent = 'Working…';
+      return request('POST', url, body).then(
+        function () {
+          window.location.reload();
+        },
+        function (e) {
+          busy = false;
+          button.disabled = false;
+          $('tasks-live').textContent = '';
+          message(e.message);
+        }
+      );
+    });
+  }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-action]');
+    if (!b || b.disabled || busy) return;
+    var section = b.closest('[data-task]');
+    if (section) act(section, b);
+  });
+
+  // Polls: every 5 seconds while a run is going, every minute otherwise
+  // Count names in words, as on the page (views/pages/admin-tasks.ejs)
+  var COUNT_WORDS = JSON.parse(root.getAttribute('data-count-words') || '{}');
+  var words = function (name) {
+    if (COUNT_WORDS[name]) return COUNT_WORDS[name];
+    var w = name.replace(/([A-Z])/g, ' $1').toLowerCase();
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  };
+  function fingerprint(task) {
+    return [
+      task.version,
+      task.lease && task.lease.startedAt
+        ? new Date(task.lease.startedAt).getTime()
+        : '',
+      task.request ? task.request.mode : '',
+      task.runs[0] ? task.runs[0]._id : '',
+    ].join('|');
+  }
+  function poll() {
+    if (busy) return schedule();
+    request('GET', root.getAttribute('data-status-url')).then(
+      function (data) {
+        var changed = false;
+        var running = false;
+        data.status.tasks.forEach(function (task) {
+          // Only the task on this page, or each row of the list
+          var section = document.getElementById('task-' + task.name);
+          if (!section) return;
+          if (section.getAttribute('data-fingerprint') !== fingerprint(task))
+            changed = true;
+          if (task.lease) {
+            running = true;
+            var counts =
+              section && section.querySelector('[data-progress-counts]');
+            if (counts) {
+              var parts = Object.keys(task.lease.counts || {})
+                .filter(function (k) {
+                  return task.lease.counts[k];
+                })
+                .map(function (k) {
+                  return (
+                    words(k) +
+                    ': ' +
+                    Number(task.lease.counts[k]).toLocaleString('en-GB')
+                  );
+                });
+              counts.textContent = parts.join(', ');
+            }
+          }
+        });
+        if (changed && !busy) return window.location.reload();
+        root.setAttribute('data-busy', running ? '1' : '0');
+        schedule();
+      },
+      function () {
+        schedule();
+      }
+    );
+  }
+  function schedule() {
+    setTimeout(poll, root.getAttribute('data-busy') === '1' ? 5000 : 60000);
+  }
+  schedule();
+})();

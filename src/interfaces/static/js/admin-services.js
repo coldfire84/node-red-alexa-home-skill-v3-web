@@ -42,12 +42,12 @@
   }
   function secretHint(button) {
     if (button.getAttribute('data-secret-set') !== 'yes') {
-      return 'No secret is set. Leave empty to keep it that way.';
+      return 'No secret is set. Leave the field empty to keep it unset.';
     }
     var end = button.getAttribute('data-secret-end');
     return end
-      ? 'Leave empty to keep the current secret (ending ' + end + ').'
-      : 'Leave empty to keep the current secret.';
+      ? 'Leave the field empty to keep the current secret (ending ' + end + ').'
+      : 'Leave the field empty to keep the current secret.';
   }
   root.addEventListener('click', function (e) {
     var add = e.target.closest('[data-service-add]');
@@ -65,7 +65,7 @@
       );
       modal().show();
     } else if (del) {
-      if (!window.confirm('Are you sure you want to delete this service?')) return;
+      if (!window.confirm('Delete the service ' + del.getAttribute('data-title') + '?')) return;
       send('/admin/service/' + encodeURIComponent(del.getAttribute('data-service-delete')), 'DELETE').then(function (res) {
         if (res.ok) document.location.reload();
         else window.alert('The service was not deleted.');

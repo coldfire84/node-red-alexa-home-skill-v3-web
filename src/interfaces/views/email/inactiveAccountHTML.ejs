@@ -19,6 +19,7 @@
 <% if (kind === 'deleted') { -%>
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;color:#18181b;"><%= t('email.inactive.deletedHeading') %></h1>
 <p style="margin:0 0 16px;"><%= t('email.inactive.deleted', { brand: brand, username: username }) %></p>
+<p style="margin:0 0 16px;"><%= t('email.inactive.backups') %></p>
 <p style="margin:0 0 16px;"><%= t('email.inactive.again', { url: site + '/new-user' }) %></p>
 <p style="margin:0 0 16px;"><%= t('email.inactive.last') %></p>
 <% } else { -%>

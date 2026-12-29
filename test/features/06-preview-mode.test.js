@@ -57,6 +57,46 @@ module.exports = async (t, { app, broker, SRC }) => {
     assert.deepEqual(own.filter((x) => x.name === 'setInterval'), [], 'repeating timers');
   });
 
+  await t.test('preview mode: scheduled tasks do not start or run, and nothing about them is written', async () => {
+    assert.ok(!preview.seen.timers.some((x) => x.from.includes('scheduled-tasks')), JSON.stringify(preview.seen.timers));
+    // Statistics and Unused accounts are counted when opened, with no timer
+    assert.ok(!preview.seen.timers.some((x) => x.from.includes('count-results')), JSON.stringify(preview.seen.timers));
+    assert.equal(preview.taskRequest, '409 Tasks run only on the live site.');
+    // Delete unused accounts and the two counts
+    assert.deepEqual(preview.taskStatus, { preview: true, tasks: 3 });
+    assert.deepEqual(preview.notices, []);
+    for (const name of ['scheduledtasks', 'taskruns', 'adminaudits', 'notifications', 'countresults'])
+      assert.ok(!preview.collections.includes(name), name + ' created');
+  });
+
+  await t.test('preview mode: Statistics and Unused accounts count when opened, and store nothing', async () => {
+    for (const page of preview.countPages)
+      assert.deepEqual(page, { status: 200, counted: true, countAgainLink: true, countTaskButton: false });
+    assert.deepEqual(preview.countRun, {
+      stats: '409 Tasks run only on the live site.',
+      unused: '409 Tasks run only on the live site.',
+    });
+    assert.ok(!preview.collections.includes('countresults'), 'countresults created');
+  });
+
+  await t.test('preview mode: the task page shows; every task change and alert dismissal is refused', async () => {
+    assert.equal(preview.adminLogin, 302);
+    assert.equal(preview.adminTasksPage, 200);
+    assert.equal(preview.adminTasksReadOnly, true, 'the list says it is read-only');
+    assert.equal(preview.adminTaskPage, 200);
+    assert.equal(preview.adminTaskReadOnly, true, 'the task page says it is read-only and has no actions');
+    for (const [name, answer] of Object.entries(preview.taskChanges))
+      assert.equal(answer, '409 Tasks run only on the live site.', name);
+    for (const name of ['scheduledtasks', 'adminaudits'])
+      assert.ok(!preview.collections.includes(name), name + ' created');
+  });
+
+  await t.test('preview mode: a change of email address is refused and nothing is written', async () => {
+    assert.deepEqual(preview.emailChange, { status: 409, text: 'Not available in preview' });
+    assert.equal(preview.emailChangeWrote, false);
+    assert.equal(preview.emailChangeLinks, 0);
+  });
+
   await t.test('preview mode: email is counted, not sent, and the answer says so', async () => {
     assert.equal(preview.seen.transports, 0);
     assert.equal(preview.seen.mailsSent, 0);
@@ -70,7 +110,7 @@ module.exports = async (t, { app, broker, SRC }) => {
     assert.equal(preview.outbound, 'PreviewError');
     assert.equal(preview.notifyStats, 0, 'no change recorded for sending');
     assert.equal(preview.counts.notificationsSkipped, 3);
-    for (const refusal of preview.resend) assert.match(refusal, /not available in preview/);
+    for (const refusal of preview.resend) assert.match(refusal, /not available in the preview/);
   });
 
   await t.test('preview mode: server API paths answer 503', async () => {
@@ -93,11 +133,11 @@ module.exports = async (t, { app, broker, SRC }) => {
     for (const name of pages) {
       const text = preview[name].text;
       assert.match(text, /<body class="[^"]*\bhas-preview\b/, name);
-      assert.match(text, /<aside class="preview-bar" aria-label="[^"]+"><p>[^<]+0\.57[^<]+<\/p><\/aside>\s*<header/, name);
+      assert.match(text, /<aside class="preview-bar" aria-label="[^"]+"><p>[^<]+0\.58[^<]+<\/p><\/aside>\s*<header/, name);
       assert.match(text, /<link rel="stylesheet" href="\/static\/css\/preview.css">/, name);
     }
-    assert.match(preview.home.text, /Preview 0\.57 — real data, changes are saved/);
-    assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.57 – echte Daten/);
+    assert.match(preview.home.text, /Preview 0\.58\. This preview uses live data and saves your changes\./);
+    assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.58\. Diese Vorschau verwendet Live-Daten/);
   });
 
   await t.test('preview mode: the models build no indexes and create no collections', async () => {

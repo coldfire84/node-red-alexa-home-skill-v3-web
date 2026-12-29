@@ -2,11 +2,11 @@
 title: Asking for help
 summary: Where to ask, what to include, and what to leave out.
 order: 7
-revision: 1
+revision: 2
 related: troubleshoot/not-responding
 ---
 
-Ask in the [GitHub repository](https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues) for this service. Search the existing issues first: someone may have asked already.
+Ask in the [GitHub repository](https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues) for this service. Search the existing issues first, because someone may have asked already.
 
 ## Include {#include}
 

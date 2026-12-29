@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-Įrenginys šioje svetainėje yra aprašas: jo pavadinimas, kokio tipo tai įrenginys ir ką jis gali. Tikrasis įrenginys lieka jūsų namuose, o jį valdo jūsų Node-RED srautas.
+Įrenginys šioje svetainėje yra aprašas, kuriame nurodytas jo pavadinimas, kokio tipo tai įrenginys ir ką jis gali. Tikrasis įrenginys lieka jūsų namuose, o jį valdo jūsų Node-RED srautas.
 
 1. Puslapio viršuje esančiame meniu atidarykite **Mano įrenginiai** ir pasirinkite **Pridėti įrenginį**.
 2. **Pavadinimas**: tai, ką sakysite, pavyzdžiui, *Lounge Lamp*. Naudokite tik raides, skaičius, tarpus ir apostrofus ([įrenginių pavadinimai](/help/devices/naming)).

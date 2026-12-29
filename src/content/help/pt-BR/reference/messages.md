@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Toda mensagem de um nó **alexa-smart-home-v3** tem `msg.command` (o comando) e `msg.payload` (o valor dele), iguais para a Alexa e o Google sempre que os dois enviam o comando. Ela também tem `msg.name` (o nome do dispositivo) e `msg.acknowledge`.
 
-As mensagens da Alexa também têm `msg.extraInfo` (normalmente vazio); as do Google têm `msg.params` (os parâmetros do próprio Google). Mantenha `msg._messageId`, `msg._endpointId` e `msg._confId` se for enviar a mensagem a um nó de resposta.
+As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio. As mensagens do Google têm `msg.params`, que contém os parâmetros do próprio Google. Mantenha `msg._messageId`, `msg._endpointId` e `msg._confId` se for enviar a mensagem a um nó de resposta.
 
 | Interface | msg.command | msg.payload | Origem |
 |---|---|---|---|

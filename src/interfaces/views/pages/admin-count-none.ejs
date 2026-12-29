@@ -1,0 +1,28 @@
+<%- include('../fragments/header'); -%>
+<%# Statistics or Unused accounts on the live site before the first count
+    is stored (services/count-results.js): Count now asks for a run of the
+    count's scheduled task, and the page counts nothing itself %>
+<main id="main">
+<div class="container main-content admin-page stats">
+  <header class="stats-head">
+    <h1><%= heading %></h1>
+  </header>
+  <% if (count.busy) { %>
+  <%- include('../fragments/count-busy', { count }) %>
+  <% } else { %>
+  <div class="count-again" data-count-task="<%= count.task %>" data-count-page="<%= count.page %>">
+    <p class="stats-lede" data-count-none>There are no figures. Start a count to see them.</p>
+    <button type="button" class="btn btn-primary" data-count-start>Count now</button>
+    <p class="stats-note d-none" data-count-message role="status"></p>
+  </div>
+  <% } %>
+  <% const taskLink = '<a href="/admin/tasks/' + encodeURIComponent(count.task) + '">' + count.title + '</a>'; %>
+  <% if (count.enabled) { %>
+  <p class="stats-note">The <%- taskLink %> task counts the figures every day at <%= String(count.hourUtc).padStart(2, '0') %>:00 UTC.</p>
+  <% } else { %>
+  <p class="stats-note">The <%- taskLink %> task is switched off. It counts the figures when you start a count.</p>
+  <% } %>
+</div>
+</main>
+<script src="/static/js/admin-count.js"></script>
+<%- include('../fragments/footer'); -%>

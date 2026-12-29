@@ -21,4 +21,4 @@ Ierīces nonāk Alexa un Google dažas sekundes pēc saglabāšanas, kad asisten
 
 Lapā **Manas ierīces** rediģējiet ierīci un izvēlieties **Saglabāt**, neko nemainot. Tā ierīce tiek atkal nosūtīta uz Alexa un Google.
 
-Ja trūkst vairāku ierīču, Alexa lietotnē atsaistiet Alexa prasmi un sasaistiet to vēlreiz: sasaistot tiek nosūtītas visas jūsu ierīces.
+Ja trūkst vairāku ierīču, Alexa lietotnē atsaistiet Alexa prasmi un sasaistiet to vēlreiz. Sasaistot tiek nosūtītas visas jūsu ierīces.

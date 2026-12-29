@@ -6,8 +6,10 @@ const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const usage = require('../services/usage');
 const logger = require('./logger'); // Moved to own module
 const updateDeviceState = require('../services/state').updateDeviceState;
+const { canonicalEndpointId } = require('../services/endpoint-id');
 // PREVIEW_MODE=1: no broker connection (services/preview.js)
 const preview = require('../services/preview');
+const mqttTopics = require('../services/mqtt-topics');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -65,14 +67,41 @@ mqttClient.on('message', function (topic, message, packet) {
 mqttClient.on('reconnect', function () {
   logger.log('warn', '[MQTT] MQTT reconnect event');
 });
+// Each subscription's grant, per connection (services/broker-subscriptions.js)
+const subscriptions =
+  require('../services/broker-subscriptions').createSubscriptions(
+    mqttTopics.SUBSCRIPTIONS,
+    mqttTopics.qosOf,
+    // Not before the pattern ACLs are set up (app.js calls allow())
+    { gated: true }
+  );
 mqttClient.on('connect', function () {
+  // Commands and acknowledgements are small packets sent one at a time:
+  // turn off Nagle's algorithm, which with delayed acknowledgements can
+  // hold one back by up to about 40 ms. On every connect: each reconnect
+  // opens a new socket
+  noDelay(mqttClient.stream);
   logger.log(
     'info',
-    "[MQTT] MQTT connected, subscribing to 'response/#' and 'state/#'"
+    '[MQTT] MQTT connected, subscribing to ' +
+      mqttTopics.SUBSCRIPTIONS.join(', ')
   );
-  mqttClient.subscribe('response/#');
-  mqttClient.subscribe('state/#');
+  subscriptions.subscribe(mqttClient);
 });
+mqttClient.on('close', function () {
+  subscriptions.disconnected();
+});
+
+// setNoDelay(true) on a TCP or TLS socket; anything else is left alone
+function noDelay(stream) {
+  try {
+    if (stream && typeof stream.setNoDelay === 'function') {
+      stream.setNoDelay(true);
+    }
+  } catch (e) {
+    logger.log('warn', '[MQTT] Could not turn off Nagle on the MQTT socket');
+  }
+}
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Message Handlers
 ///////////////////////////////////////////////////////////////////////////
@@ -82,7 +111,20 @@ mqttClient.on('connect', function () {
 const parseInbound = require('../services/mqtt-inbound').parse;
 mqttClient.on('message', function (topic, message, packet) {
   const inbound = parseInbound(topic, message, packet);
-  if (!inbound || inbound.kind === 'presence') return;
+  if (!inbound) {
+    // A state message that is not a JSON object (not JSON, or JSON null):
+    // dropped by parseInbound with a debug line, counted here as invalid.
+    // Empty ones (clearing a retained message) are not counted.
+    if (
+      typeof topic === 'string' &&
+      topic.startsWith('state/') &&
+      message &&
+      message.length > 0
+    )
+      stateMessages.record('invalid');
+    return;
+  }
+  if (inbound.kind === 'presence') return;
   const username = inbound.user;
   const endpointId = inbound.endpointId;
   var payload = inbound.payload;
@@ -155,40 +197,50 @@ mqttClient.on('message', function (topic, message, packet) {
   /// Start State Handler
   else if (topic.startsWith('state/')) {
     usage.stateReport(username);
-    //logger.log('info', "[State API] Acknowledged MQTT state message topic: " + topic);
     logger.log(
-      'info',
+      'debug',
       '[MQTT] Acknowledged MQTT State message for user: ' +
         username +
         ', message: ' +
         message
     );
-    // Split topic/ get username and endpointId
-    var messageJSON = JSON.parse(message);
-    var payload = messageJSON.payload;
+    // The message as parseInbound read it (a JSON object); its payload is
+    // checked by updateDeviceState (invalid unless payload.state is an
+    // object)
+    payload = inbound.payload.payload;
+    // The device id as the lookup reads it ("007" is device 7), before the
+    // cache and the queues (services/endpoint-id.js); a topic level that is
+    // not one is invalid, and nothing is looked up for it
+    const deviceId = canonicalEndpointId(endpointId);
+    if (deviceId === null) {
+      stateMessages.record('invalid');
+      return;
+    }
+    // A device the account does not have, seen in the last few minutes:
+    // counted without looking it up again
+    if (stateMessages.knownMissing(username, deviceId)) {
+      stateMessages.record('unknownDevice', username, deviceId, true);
+      return;
+    }
     // Call updateDeviceState to update state element in mongodb
-    updateDeviceState(username, endpointId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
+    updateDeviceState(username, deviceId, payload) //arrTopic[1] is username, arrTopic[2] is endpointId
       .then((result) => {
-        if (result == true) {
+        // services/state.js: updated, unchanged, invalid (with alerts),
+        // unknownDevice, error (logged there), busy (too many waiting) or
+        // merged (not counted)
+        stateMessages.record(result.outcome, username, deviceId);
+        if (result.outcome === 'updated') {
           logger.log(
             'verbose',
             '[MQTT] Successfully updated state for user: ' +
               username +
               ', endpointId: ' +
-              endpointId
+              deviceId
           );
-        } else if (Array.isArray(result)) {
-          result.forEach((message) => {
-            notifyUser('warn', username, endpointId, message);
+        } else if (result.outcome === 'invalid') {
+          (result.alerts || []).forEach((message) => {
+            alerts(username, deviceId, message);
           });
-        } else if (result == false) {
-          logger.log(
-            'warn',
-            '[MQTT] Failed to updated state for user: ' +
-              username +
-              ', endpointId: ' +
-              endpointId
-          );
         }
       })
       .catch((e) => {
@@ -197,7 +249,7 @@ mqttClient.on('message', function (topic, message, packet) {
           '[MQTT] Error trying to update state for user: ' +
             username +
             ', endpointId: ' +
-            endpointId +
+            deviceId +
             ', error' +
             e.stack
         );
@@ -246,41 +298,20 @@ function expireCommands() {
 }
 var timeout = preview.enabled() ? null : setInterval(expireCommands, 500);
 
-// Post MQTT message that users' Node-RED instance will display in GUI as warning
-function notifyUser(severity, username, endpointId, message) {
-  var topic = 'message/' + username + '/' + endpointId; // Prepare MQTT topic for client-side notifications
-  var alert = {
-    severity: severity,
-    message: message,
-  };
-  var alertString = JSON.stringify(alert);
-  try {
-    logger.log(
-      'debug',
-      '[MQTT] Publishing MQTT alert, topic: ' +
-        topic +
-        ', alert: ' +
-        alertString
-    );
-    mqttClient.publish(topic, alertString);
-    logger.log(
-      'warn',
-      '[MQTT] Published MQTT alert for user: ' +
-        username +
-        ' endpointId: ' +
-        endpointId +
-        ' message: ' +
-        alertString
-    );
-  } catch (err) {
-    logger.log(
-      'error',
-      '[MQTT] Failed to publish MQTT alert, error: ' + err.stack
-    );
-  }
-}
+// Alerts to the account's Node-RED (services/node-red-alerts.js)
+const alerts = require('../services/node-red-alerts').createAlertPublisher(
+  mqttClient
+);
+// Counts of state messages, and devices the account does not have
+// (services/state-messages.js)
+const stateMessages = require('../services/state-messages').createStateMessages(
+  { alert: alerts }
+);
 
 module.exports = {
   mqttClient,
   ongoingCommands,
+  alerts,
+  stateMessages,
+  subscriptions,
 };

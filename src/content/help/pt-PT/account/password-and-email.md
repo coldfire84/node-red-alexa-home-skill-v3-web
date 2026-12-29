@@ -17,3 +17,5 @@ Escolha **Iniciar sessão**, depois a ligação para repor a palavra-passe, e in
 ## Endereço de e-mail e país {#email}
 
 Altere-os em **A minha conta** e escolha **Guardar alterações**. O nome de utilizador não pode ser alterado.
+
+Quando altera o seu endereço de e-mail, enviamos uma ligação de verificação para o novo endereço. Abra-a nas próximas 12 horas. Até verificar o endereço, continua a poder iniciar sessão e o Node-RED continua a funcionar. Também enviamos um e-mail para o endereço antigo a avisar da alteração. Até verificar o novo endereço, os e-mails de reposição da palavra-passe são enviados para o endereço antigo.

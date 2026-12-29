@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-Sur ce site, un appareil est une description : son nom, son type et ce qu'il sait faire. Le vrai appareil reste chez vous et c'est votre flux Node-RED qui le pilote.
+Sur ce site, un appareil est une description de son nom, de son type et de ce qu'il sait faire. Le vrai appareil reste chez vous et c'est votre flux Node-RED qui le pilote.
 
 1. Ouvrez **Mes appareils** dans le menu en haut de la page et choisissez **Ajouter un appareil**.
 2. **Nom** : ce que vous direz, par exemple *Lampe du salon*. Utilisez uniquement des lettres, des chiffres, des espaces et des apostrophes ([nommer les appareils](/help/devices/naming)).

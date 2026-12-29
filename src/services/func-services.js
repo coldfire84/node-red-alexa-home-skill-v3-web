@@ -5,6 +5,9 @@ var Account = require('../models/account');
 var logger = require('../loaders/logger');
 var Acls = require('../models/acls');
 var Topics = require('../models/topics');
+const { userTopics } = require('./mqtt-topics');
+// An account verified before its address changed (services/email-change.js)
+const { verifiedBeforeChange } = require('./email-change');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -113,6 +116,10 @@ const createACL = async (pattern) => {
     return undefined;
   }
 };
+// The service account as created here: no address, and no change pending
+const blankAddress = (account) =>
+  !verifiedBeforeChange(account) &&
+  (typeof account.email !== 'string' || account.email.trim() === '');
 // Create/ modify the MQTT superuser account
 const setupServiceAccount = async (username, password) => {
   try {
@@ -128,6 +135,8 @@ const setupServiceAccount = async (username, password) => {
         new Account({
           username: username,
           email: '',
+          // No address: none held (services/address-index.js)
+          addresses: [],
           password: '',
           mqttPass: '',
           superuser: true,
@@ -137,14 +146,7 @@ const setupServiceAccount = async (username, password) => {
         password
       );
       // Generate MQTT topics/ ACL for Super User Account
-      var topics = new Topics({
-        topics: [
-          'command/' + account.username + '/#',
-          'state/' + account.username + '/#',
-          'response/' + account.username + '/#',
-          'message/' + account.username + '/#',
-        ],
-      });
+      var topics = new Topics({ topics: userTopics(account.username) });
       // Save topics/ ACL
       await topics.save();
       // Detect if account salt not returned by Account.register() helper function, if not use findByUsername to return/ this functionality is due to be removed form passport-local-mongoose
@@ -165,18 +167,24 @@ const setupServiceAccount = async (username, password) => {
       logger.log('info', '[App] Created MQTT superuser account!');
       return true;
     }
-    // Super User set active
-    else if (account && (!account.active || !account.isVerified)) {
+    // Super User set active. Enabling the account is kept apart from
+    // email verification: only a blank address (as the account is created
+    // here) is marked verified. An address given to it since, with a change
+    // pending (services/email-change.js) or changed from blank, stays
+    // unverified, so password reset never goes to it
+    else if (
+      account &&
+      (!account.active || (!account.isVerified && blankAddress(account)))
+    ) {
       // Update Super User account
       logger.log(
         'info',
         '[App] Superuser MQTT found but needs updating, modifying account: ' +
           username
       );
-      await Account.updateOne(
-        { username: account.username },
-        { $set: { isVerified: true, active: true } }
-      );
+      var set = { active: true };
+      if (blankAddress(account)) set.isVerified = true;
+      await Account.updateOne({ _id: account._id }, { $set: set });
       logger.log('info', '[App] Updated superuser MQTT account!');
       return true;
     }

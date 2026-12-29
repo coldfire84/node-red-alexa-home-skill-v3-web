@@ -17,3 +17,5 @@ Valitse **Kirjaudu sisään**, sitten salasanan palautuslinkki, ja anna sähköp
 ## Sähköpostiosoite ja maa {#email}
 
 Muuta ne **Oma tili** -sivulla ja valitse **Tallenna muutokset**. Käyttäjätunnusta ei voi muuttaa.
+
+Kun vaihdat sähköpostiosoitteesi, lähetämme vahvistuslinkin uuteen osoitteeseen. Avaa se 12 tunnin kuluessa. Voit kirjautua sisään ja Node-RED toimii, kunnes vahvistat osoitteen. Lähetämme myös vanhaan osoitteeseen viestin osoitteen vaihtumisesta. Kunnes vahvistat uuden osoitteen, salasanan nollausviestit menevät vanhaan osoitteeseesi.

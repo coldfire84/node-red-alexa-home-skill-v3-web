@@ -859,6 +859,8 @@ function clearDevice() {
 	$('#thermostatModeOptions').hide();
 	// Set default values
 	$('#devID').val("");
+	// Delete is shown for an existing device only (edit)
+	$('#deviceFormDelete').prop('hidden', true).removeAttr('data-device-delete');
 	$('#friendlyName').val("");
 	$('#description').val("");
 	$('#roomHint').val("");
@@ -915,6 +917,7 @@ function edit(id, options) {
 	// Load basic device data into modal
 	var device = devices[id];
 	$('#devID').val(device._id);
+	$('#deviceFormDelete').attr('data-device-delete', device._id).prop('hidden', false);
 	$('#friendlyName').val(device.friendlyName);
 	// Set friendlyName read-only on Edit
 	// $('#friendlyName').prop('readonly', true);

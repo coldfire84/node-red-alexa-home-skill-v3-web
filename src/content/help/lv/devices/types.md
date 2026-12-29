@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Katrai ierīcei ir **ierīces veids** (kas tā ir) un viena vai vairākas **saskarnes** (ko tā spēj). Veids nosaka ikonu un vārdus, ko saprot asistenti; saskarnes nosaka, kuras komandas nonāk jūsu plūsmā.
+Katrai ierīcei ir **ierīces veids** (kas tā ir) un viena vai vairākas **saskarnes** (ko tā spēj). Veids nosaka ikonu un vārdus, ko saprot asistenti. Saskarnes nosaka, kuras komandas nonāk jūsu plūsmā.
 
 Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Google funkcija, un tikai tiem ierīču veidiem, ko Google atbalsta. Atsevišķas ierīces Alexa un Google nav vajadzīgas.
 
@@ -57,7 +57,7 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 ## Kas jāzina {#notes}
 
 - **Termostatiem** vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
-- **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm – no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
+- **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
 - **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
 - Alexa funkcijas atšķiras atkarībā no valsts un valodas. Amazon tās uzskaita savā [saskarņu sarakstā](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).

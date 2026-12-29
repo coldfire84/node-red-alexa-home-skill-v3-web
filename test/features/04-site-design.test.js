@@ -382,6 +382,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // One menu a device (Edit, Delete); no pair of buttons on each row
     assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
     assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
+    // The Edit form has Delete too, at the start of its footer (bottom
+    // left), in the danger style: hidden until a device is edited, then
+    // the same prompt and request as Delete in the device's menu
+    const footer = page.split('<div class="modal-footer">')[1];
+    assert.match(footer, /^\s*<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden>.*?<span>Delete<\/span><\/button>/s);
+    assert.match(page, /\$\('#deviceFormDelete'\)\.attr\('data-device-delete', device\._id\)\.prop\('hidden', false\)/);
+    assert.match(page, /\$\('#deviceFormDelete'\)\.prop\('hidden', true\)\.removeAttr\('data-device-delete'\)/);
+    // The menu's button is named for screen readers, with a tooltip for a
+    // mouse; on a touch screen it rests filled, at least 44 by 44 px
+    assert.match(page, /class="row-menu" data-device-menu [^>]*aria-label="Actions for Kettle" title="Actions for Kettle"/);
+    const css = fs.readFileSync(path.join(STATIC, 'css', 'site.css'), 'utf8');
+    const touch = css.match(/@media \(pointer:coarse\)\{\.row-menu\{([^}]*)\}/);
+    assert.ok(touch, 'a touch-screen rule for the menu button');
+    for (const side of ['width', 'height'])
+      assert.ok(Number((touch[1].match(new RegExp('(?:^|;)' + side + ':(\\d+)px')) || [])[1]) >= 44, side);
+    assert.match(touch[1], /background:var\(--well\)/);
+    assert.doesNotMatch(css, /\.row-menu:hover,/, 'no hover fill left on a touch screen after a tap');
     // The rooms note and the donation line are gone from this page
     assert.doesNotMatch(page, /paypal|Rooms come from/i);
     // Each device carries its name, room, type and when it was added
@@ -428,13 +445,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const page = (await html(request(app), '/privacy')).text;
     assert.match(page, /Chris Bradford is the controller/);
     assert.match(page, /<a href="mailto:privacy@cb-net\.co\.uk">privacy@cb-net\.co\.uk<\/a>/);
-    assert.match(page, /Effective date: 27 December 2026/);
+    // The effective date is set by the release; a dash until then
+    const effective = require(path.join(SRC, 'services', 'privacy-notice')).effectiveDate();
+    assert.match(page, effective ? /Effective date: \d{1,2} [A-Z][a-z]+ \d{4}/ : /Effective date: -/);
+    assert.match(page, /<li>We delete accounts that have not been used for 1 year\. Before this, it was 2 years\./);
     assert.doesNotMatch(page, /freeprivacypolicy|Free Privacy Policy|postmaster@|Google Analytics/i);
-    for (const h of ['Who we are', 'What we hold and why', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
+    for (const h of ['Who we are', 'What we hold and why', 'Emails we send', 'Cookies and browser storage', 'Who else handles your data', 'Transfers outside the UK', 'How long we keep it', 'Your rights', 'Complaints', 'Age']) {
       assert.match(page, new RegExp('<h2 id="section-\\d+">' + h + '</h2>'), h);
     }
     // Tables name their columns for narrow screens, where rows stack
-    assert.match(page, /<td data-label="Lawful basis">Contract: providing the service you signed up for<\/td>/);
+    assert.match(page, /<td data-label="Lawful basis">Contract \(to provide the service you signed up for\)<\/td>/);
+    assert.match(page, /<h3>Unused accounts<\/h3>/);
+    assert.match(page, /no account is deleted before 24 Dec 2027/);
     // Every language has the notice, with the English version linked
     for (const { code } of i18n.LANGUAGES) {
       const res = await html(request(app), '/privacy', code);

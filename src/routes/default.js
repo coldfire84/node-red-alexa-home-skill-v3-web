@@ -16,6 +16,8 @@ var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
 var Topics = require('../models/topics');
+const { userTopics } = require('../services/mqtt-topics');
+const csrf = require('../services/csrf');
 var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
@@ -35,7 +37,9 @@ const {
   isLocalPath,
   isEmailAddress,
   requireString,
+  OBJECT_ID,
 } = require('../services/web-utils');
+const { canonicalEndpointId } = require('../services/endpoint-id');
 // The links' tokens, as the app makes them: password reset links uid2(42)
 // (models/lostPassword.js), email verification links 16 random bytes in hex
 const RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
@@ -50,6 +54,9 @@ const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
 const { deleteAccountAsync } = require('../services/account-deletion');
+const emailChange = require('../services/email-change');
+const { addressesOf } = require('../services/address-index');
+const privacyNotice = require('../services/privacy-notice');
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -159,6 +166,10 @@ router.get('/credits', defaultLimiter, async (req, res) => {
 router.get('/privacy', defaultLimiter, async (req, res) => {
   // ?lang=en: the English version, which prevails over the translations
   pageLanguage(req, res);
+  // The notice about its change is not shown on the policy itself. It is
+  // hidden for good only by its Dismiss form (POST /privacy/notice), which
+  // checks the CSRF token: a GET from another site must not set the cookie
+  res.locals.privacyNotice = false;
   // sendPageView(req.path, 'Privacy', req.ip, req.headers['user-agent']);
   //outputSessionID(req, "/privacy");
   res.render('pages/privacy', {
@@ -168,6 +179,15 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
     title: req.t('titles.privacy') + ' | ' + process.env.BRAND,
     fqdn: process.env.WEB_HOSTNAME,
   });
+});
+// Dismiss on the notice about a change to the Privacy Policy (header.ejs,
+// a form, so it works without JavaScript): it stays hidden in this browser
+// until the effective date changes. Then back to the page it was on.
+router.post('/privacy/notice', defaultLimiter, (req, res) => {
+  const target = req.body && req.body.next;
+  const back = isLocalPath(target) ? target : req.href('/');
+  if (req.isAuthenticated() && csrf.valid(req)) privacyNotice.markSeen(req, res);
+  res.redirect(303, back);
 });
 ///////////////////////////////////////////////////////////////////////////
 // TOS
@@ -253,25 +273,42 @@ async function syncLanguage(req, res) {
 ///////////////////////////////////////////////////////////////////////////
 // Logout
 ///////////////////////////////////////////////////////////////////////////
-router.get('/logout', defaultLimiter, function (req, res) {
-  // sendPageView(req.path, 'Logout', req.ip, req.headers['user-agent']);
-  req.logout(function (err) {
-    if (err) {
-      return next(err);
-    }
-    // "Use a different account" on the linking page signs out and comes
-    // back to the same linking request
-    var next = req.query.next;
-    res.redirect(isLocalPath(next, '/auth/start') ? next : req.href('/'));
+// Sign-out is a POST with the session's CSRF token (services/csrf.js), sent
+// by the header's Sign out button and the linking page's "Use a different
+// account". "next" returns to the same linking request (/auth/start...);
+// anything else goes to the home page.
+const signOutTarget = (req, next) =>
+  isLocalPath(next, '/auth/start') ? next : req.href('/');
+function signOutPage(req, res, back) {
+  res.render('pages/logout', {
+    user: req.user,
+    brand: process.env.BRAND,
+    title: req.t('titles.logout') + ' | ' + process.env.BRAND,
+    next: isLocalPath(back, '/auth/start') ? back : '',
   });
-  // req.logout();
-  // if (req.query.next) {
-  // 	//console.log(req.query.next);
-  // 	res.redirect(req.query.next);
-  // } else {
-  // 	res.redirect('/');
-  // }
-  //outputSessionID(req, "/logout");
+}
+// Old links and bookmarks: a page with the Sign out button. It does not
+// sign out by itself. Signed out already: on to where the link pointed.
+router.get('/logout', defaultLimiter, function (req, res) {
+  if (!req.isAuthenticated()) {
+    return res.redirect(signOutTarget(req, req.query.next));
+  }
+  signOutPage(req, res, req.query.next);
+});
+router.post('/logout', defaultLimiter, function (req, res, next) {
+  // No body at all is possible (a POST with no form): no next
+  const target = req.body ? req.body.next : undefined;
+  if (!req.isAuthenticated()) return res.redirect(signOutTarget(req, target));
+  // Without the token (a form from another site, or an old page): the
+  // page with the button, so the account owner can still sign out
+  if (!csrf.valid(req)) {
+    res.status(403);
+    return signOutPage(req, res, target);
+  }
+  req.logout(function (err) {
+    if (err) return next(err);
+    res.redirect(signOutTarget(req, target));
+  });
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -344,9 +381,13 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         req.body.country.toUpperCase()
       );
       // Check for any account that match given email address, ignoring case
-      var users = await Account.findOne({ email: req.body.email }).collation(
-        CASE_INSENSITIVE
-      );
+      // (also an address an account is changing from, which stays theirs)
+      var users = await Account.findOne({
+        $or: [
+          { email: req.body.email },
+          { 'emailChange.previous': req.body.email },
+        ],
+      }).collation(CASE_INSENSITIVE);
       // If no matching users and we have country information proceed to create account
       if (!users && userCountry.statusCode == 200) {
         // Lookup region from userCountry, used to route Alexa state reports
@@ -370,6 +411,9 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
               active: true,
               // The language picked in the language menu, if one was
               language: req.language.chosen,
+              // Held by this account (unique across accounts, with the
+              // addresses of changes: services/email-change.js)
+              addresses: addressesOf(req.body.email),
             }),
             req.body.password
           );
@@ -390,6 +434,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         //Generate Mail Verification Token
         var mailToken = new verifyEmail({
           user: account,
+          email: account.email,
           token: crypto.randomBytes(16).toString('hex'),
         });
         // Save Mail Verification Token
@@ -448,12 +493,89 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
     return res.status(500).type('text/plain').send(req.t('api.creationFailed'));
   }
 });
+// Runs a rate limiter inside a route: true to go on, false when the limiter
+// has answered the request (too many requests)
+function passesLimiter(limiter, req, res) {
+  return new Promise((resolve, reject) => {
+    res.once('finish', () => resolve(false));
+    limiter(req, res, (err) => (err ? reject(err) : resolve(true)));
+  });
+}
+// Before a change of email address is looked at further: the limit by
+// address, the current password (not asked of a superuser changing
+// another account), then the limit by account. The password comes before
+// the check that the address is free, so that check cannot be used
+// without it, and before the account's daily changes are counted, so a
+// wrong password does not use one up. True to go on; false when the
+// request has been answered.
+async function mayChangeAddress(req, res, account) {
+  // Read when used, so a test can replace them
+  const limiters = require('../loaders/limiter');
+  // The limit of the other route that sends a verification email to a new
+  // address (POST /new-user), by address
+  if (!(await passesLimiter(limiters.restrictiveLimiter, req, res))) return false;
+  if (String(req.user._id) === String(account._id)) {
+    const given = req.body.currentPassword;
+    let refusal;
+    if (typeof given !== 'string' || given.length == 0) {
+      refusal = [400, 'api.enterCurrentPassword'];
+    } else {
+      const current = await checkPassword(account.username, given);
+      if (current.tooSoon) refusal = [429, 'api.tooManyAttempts'];
+      else if (!current.valid) refusal = [400, 'api.currentPasswordIncorrect'];
+    }
+    if (refusal) {
+      res.status(refusal[0]).type('text/plain').send(req.t(refusal[1]));
+      return false;
+    }
+  }
+  // By account
+  return passesLimiter(limiters.emailChangeAccountLimiter, req, res);
+}
+// Changes the account's email address (services/email-change.js), once
+// mayChangeAddress has let the request through: the email to the last
+// verified address, then the change and the link to the new address.
+// set: other fields to save with it.
+async function changeAddress(req, res, account, newAddress, set) {
+  const options = { mailer, locale: req.language.locale };
+  const at = new Date();
+  // First, so the owner of the last verified address always hears of it.
+  // Changing back to it sends the link there instead.
+  const previous = emailChange.lastVerifiedAddress(account);
+  if (previous && previous !== newAddress) {
+    const told = await emailChange.sendNotice(account, previous, newAddress, at, options);
+    if (!told)
+      return res.status(503).type('text/plain').send(req.t('api.emailChangeNotSent'));
+  }
+  let saved;
+  try {
+    saved = await emailChange.saveChange(account, newAddress, at, set);
+  } catch (e) {
+    // A unique index refused the address (another account was given it
+    // at the same moment)
+    if (!isDuplicateKeyError(e)) throw e;
+    logger.log(
+      'warn',
+      '[Update User] Email change refused by a unique account index: ' + account._id
+    );
+    return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
+  }
+  // Changed by another request meanwhile
+  if (!saved)
+    return res.status(409).type('text/plain').send(req.t('api.accountUpdateFailed'));
+  // When this email fails, the account page shows the address as not
+  // verified, with the link to send a new one
+  await emailChange.sendVerification(saved, options);
+  return res.status(201).send(publicAccount(saved));
+}
 // An account with this username or email address exists, ignoring case
 async function usernameTaken(username) {
   return Account.exists({ username: username }).collation(CASE_INSENSITIVE);
 }
 async function emailTaken(email) {
-  return Account.exists({ email: email }).collation(CASE_INSENSITIVE);
+  return Account.exists({
+    $or: [{ email: email }, { 'emailChange.previous': email }],
+  }).collation(CASE_INSENSITIVE);
 }
 function emailExists(req, res) {
   logger.log(
@@ -505,61 +627,96 @@ router.post('/verify', defaultLimiter, async (req, res) => {
       // Only a token of the shape the app makes is looked up
       var given = requireString(req.body.token, VERIFY_TOKEN);
       if (!given) return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
-      // Find a matching token, populate user for use in findByUsername account lookup
+      // The link is used up only once the account is verified, so a
+      // failure on the way (the database, say) can be tried again with it.
+      // Of two requests with it at the same moment, only one verifies
+      // (the update below matches an unverified account only).
       var token = await verifyEmail
         .findOne({ token: given })
         .populate('user')
         .exec();
-      // If no token return 400, bad request
-      if (!token) return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      if (!token)
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      const usedUp = () => verifyEmail.deleteOne({ _id: token._id });
+      // Links past their lifetime may still be stored until MongoDB
+      // removes them
+      if (emailChange.isExpired(token)) {
+        await usedUp();
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      }
       // Find related user, returning hash/ salt
-      var account = await Account.findByUsername(token.user.username, true);
+      var account = token.user
+        ? await Account.findByUsername(token.user.username, true)
+        : null;
       // Check account is not already verified (no need to proceed if it is)
       if (!account) {
+        await usedUp();
         return res
           .status(400)
           .type('text/plain').send(req.t('api.tokenAccountNotFound'));
       } else if (account.isVerified) {
+        await usedUp();
         return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
       }
-      // Find pattern-based ACL
-      // var aclPattern = await Topics.findOne({topics:	['command/%u/#','state/%u/#','response/%u/#','message/%u/#']});
-      // Check for existing ACL
-      var aclUser = await Topics.findOne({
-        topics: [
-          'command/' + account.username + '/#',
-          'state/' + account.username + '/#',
-          'response/' + account.username + '/#',
-          'message/' + account.username + '/#',
-        ],
-      });
-      // If does not exist, create user-specific ACL
-      if (!aclUser) {
-        var aclUser = new Topics({
-          topics: [
-            'command/' + account.username + '/#',
-            'state/' + account.username + '/#',
-            'response/' + account.username + '/#',
-            'message/' + account.username + '/#',
-          ],
-        });
-        // Save new user-specific MQTT topics
-        await aclUser.save();
+      // Only for the address and revision the link was made for
+      var verifiable = emailChange.redeemFilter(account, token);
+      if (!verifiable) {
+        await usedUp();
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
       }
-      // Create MQTT password based upon returned salt and hash
-      var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
-      // Update the user account with MQTT password and MQTT topics, set isVerified to true
-      await Account.updateOne(
-        { username: account.username },
-        {
-          $set: {
-            password: mqttPass,
-            mqttPass: mqttPass,
-            topics: aclUser._id,
-            isVerified: true,
-          },
+      var promoted;
+      var aclUser;
+      if (emailChange.verifiedBeforeChange(account)) {
+        // A changed address of an account verified before: the address is
+        // promoted, and nothing else. Its MQTT password and topics stay as
+        // they are (services/email-change.js)
+        promoted = await emailChange.promoteAsync(verifiable);
+      } else {
+        // First verification (sign-up): the account's MQTT topics and
+        // password are set up here, and only here
+        // Check for existing ACL
+        aclUser = await Topics.findOne({
+          topics: userTopics(account.username),
+        });
+        // If does not exist, create user-specific ACL
+        if (!aclUser) {
+          aclUser = new Topics({ topics: userTopics(account.username) });
+          // Save new user-specific MQTT topics
+          await aclUser.save();
         }
-      );
+        // Create MQTT password based upon returned salt and hash
+        var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // Update the user account with MQTT password and MQTT topics, set
+        // isVerified to true, while it still has the link's address, no
+        // address change of a verified account, and the password the MQTT
+        // password was made from
+        var result = await Account.updateOne(
+          Object.assign({}, verifiable, {
+            'emailChange.previous': { $exists: false },
+            hash: account.hash,
+          }),
+          {
+            $set: {
+              password: mqttPass,
+              mqttPass: mqttPass,
+              topics: aclUser._id,
+              isVerified: true,
+            },
+          }
+        );
+        promoted = result.matchedCount === 1;
+      }
+      // The account changed after the link was made (or meanwhile): the
+      // link is kept while it can still match the account
+      if (!promoted)
+        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      // The account is verified: removing the link is best effort. Should it
+      // fail, the link cannot verify again and expires with its lifetime
+      try {
+        await usedUp();
+      } catch (e) {
+        logger.log('warn', '[Verify] Could not remove a used link: ' + e.message);
+      }
       // Log success
       logger.log(
         'verbose',
@@ -567,13 +724,14 @@ router.post('/verify', defaultLimiter, async (req, res) => {
           account.username +
           ' isVerified success'
       );
-      logger.log(
-        'verbose',
-        '[Verify] Update user account: ' +
-          account.username +
-          ' topics: ' +
-          JSON.stringify(aclUser)
-      );
+      if (aclUser)
+        logger.log(
+          'verbose',
+          '[Verify] Update user account: ' +
+            account.username +
+            ' topics: ' +
+            JSON.stringify(aclUser)
+        );
       // Send 200 response
       return res
         .status(202)
@@ -622,9 +780,11 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
         !account.isVerified ||
         (account.isVerified && account.isVerified == false)
       ) {
-        // generate new Verification Token
+        // generate new Verification Token, for the account's address
         var mailToken = new verifyEmail({
           user: account,
+          email: account.email,
+          revision: emailChange.revisionOf(account),
           token: crypto.randomBytes(16).toString('hex'),
         });
         // Save the verification token
@@ -648,21 +808,17 @@ router.post('/verify-resend', defaultLimiter, async (req, res) => {
           function (returnValue) {
             if (returnValue == true) {
               // ssendEventUid(req.path, "Security", "Send re-verification email", req.ip, account.username, req.headers['user-agent']);
-              logger.log(
-                'info',
-                '[Verify Resend] A new verification email has been sent to: ' +
-                  account.email
-              );
+              logger.log('info', '[Verify Resend] Verification email sent', {
+                account: String(account._id),
+              });
               return res
                 .status(202)
                 .type('text/plain')
                 .send(req.t('api.verificationResent', { email: account.email }) + preview.mailNote(req));
             } else {
-              logger.log(
-                'error',
-                '[Verify Resend] Failed to send verification email to: ' +
-                  account.email
-              );
+              logger.log('error', '[Verify Resend] Verification email not sent', {
+                account: String(account._id),
+              });
               return res.status(500).type('text/plain').send(req.t('api.verificationFailed'));
             }
           }
@@ -753,7 +909,7 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         return res
           .status(400)
           .type('text/plain').send(req.t('api.passwordComplexity'));
-      var result = await resetPassword(req.user.username, req.body.password);
+      var result = await changePassword(req.user._id, req.body.password);
       //  Success, send 202 status
       if (result == true) {
         // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, req.user.username, req.headers['user-agent']);
@@ -793,24 +949,34 @@ router.post('/change-password', defaultLimiter, async (req, res) => {
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
-        if (lostPassword) {
+        if (lostPassword && lostPassword.user) {
           // Check password meets complexity requirements (for programmatic consumers)
           if (passwordRegExp.test(req.body.password) == false)
             return res
               .status(400)
               .type('text/plain').send(req.t('api.passwordComplexity'));
-          // Remove one-time use token
-          await lostPassword.deleteOne();
-          // Reset user password
-          var result = await resetPassword(
-            lostPassword.user.username,
-            req.body.password
-          );
+          // Remove one-time use token: of two requests with it, one goes on
+          var claimed = await LostPassword.findOneAndDelete({
+            _id: lostPassword._id,
+          });
+          if (!claimed)
+            return res
+              .status(400)
+              .type('text/plain').send(req.t('api.tokenUnknown'));
+          // Reset user password, only while the account has the
+          // emailRevision the link was made with; a pending change of
+          // address is cancelled with it (services/email-change.js)
+          var result = await resetWithLink(claimed, req.body.password);
           logger.log(
             'verbose',
-            '[Change Password] resetPassword result: ' + result
+            '[Change Password] Password reset outcome: ' + result
           );
-          if (result == true) {
+          if (result === 'stale') {
+            return res
+              .status(400)
+              .type('text/plain').send(req.t('api.tokenUnknown'));
+          }
+          if (result === 'reset') {
             // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
             return res.status(202).type('text/plain').send(req.t('api.passwordChanged'));
           } else {
@@ -867,14 +1033,44 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 router.post('/lost-password', defaultLimiter, async (req, res) => {
   try {
     var email = req.body.email;
-    var user = isEmailAddress(email)
-      ? await Account.findOne({ email: email })
-      : null;
+    // The account's own address can reset the password (opening the link
+    // shows the address is theirs), unless it is a changed address not yet
+    // verified: then only the last verified one can (services/
+    // email-change.js). A service account resets only from a verified one.
+    var users = isEmailAddress(email)
+      ? await Account.find({
+          $or: [
+            {
+              email: email,
+              'emailChange.previous': { $exists: false },
+              $or: [{ isVerified: true }, { superuser: { $ne: true } }],
+            },
+            { 'emailChange.previous': email },
+          ],
+        }).limit(2)
+      : [];
+    var user = users[0];
     if (!user)
       return res
         .status(400)
         .type('text/plain').send(req.t('api.userNotFoundEmail'));
-    var lostPassword = new LostPassword({ user: user });
+    // One account's address is another's last verified address (a rare
+    // race between two changes): send nothing, and point to support
+    if (users.length > 1) {
+      logger.log('warn', '[Lost Password] Address matches two accounts', {
+        accounts: users.map((u) => String(u._id)),
+      });
+      return res
+        .status(409)
+        .type('text/plain')
+        .send(req.t('api.resetFailed') + ' ' + emailChange.supportEmail());
+    }
+    // Bound to the account's emailRevision: once a new address is verified
+    // the link resets nothing (a change only started leaves it working)
+    var lostPassword = new LostPassword({
+      user: user,
+      revision: emailChange.revisionOf(user),
+    });
     await lostPassword.save();
     // In the account's language, else the page's
     var mailText = translator(user.language || req.language.locale);
@@ -1054,6 +1250,10 @@ router.put(
       // Set username on device to match req.user.username
       device.username = user;
 
+      // A name is text: a list would be read as any of its names
+      if (typeof device.friendlyName !== 'string') {
+        return res.status(400).send(problemText(newProblems(device), req.t));
+      }
       // Check for duplicate device name
       var checkDevice = await Devices.findOne({
         username: user,
@@ -1149,17 +1349,27 @@ router.post(
         if (userCountry.statusCode != 200)
           return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
         var region = userCountry.data[0].region;
-        var account = await Account.findOne({ _id: req.params.user_id });
+        // Only an id that can name an account is looked up
+        var account = requireString(req.params.user_id, OBJECT_ID)
+          ? await Account.findOne({ _id: req.params.user_id })
+          : null;
         if (!account) return res.status(404).type('text/plain').send(req.t('api.accountNotFound'));
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
           if (!isEmailAddress(user.email))
             return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
+          // Live releases before 0.58 would read a pending change as an
+          // unverified account and refuse its sign-in
+          if (preview.enabled())
+            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
+          // The limits and the current password first (mayChangeAddress)
+          if (!(await mayChangeAddress(req, res, account))) return;
           // Ignoring case, so another account's address can't be reused by
           // changing its case; changing the case of your own still works
+          // An address another account is changing from stays theirs
           var emailInUse = await Account.exists({
-            email: user.email,
+            $or: [{ email: user.email }, { 'emailChange.previous': user.email }],
             _id: { $ne: account._id },
           }).collation(CASE_INSENSITIVE);
           if (emailInUse)
@@ -1178,22 +1388,17 @@ router.post(
               req.params.user_id
           );
         }
-        account.email = user.email;
+        // A new address is unverified until its owner opens the link sent
+        // to it (services/email-change.js)
+        if (!emailChange.sameAddress(account.email, user.email)) {
+          return changeAddress(req, res, account, user.email, {
+            country: user.country.toUpperCase(),
+            region: region,
+          });
+        }
         account.country = user.country.toUpperCase();
         account.region = region;
-        try {
-          await account.save();
-        } catch (e) {
-          // A unique index refused the address (another account was given it
-          // at the same moment)
-          if (!isDuplicateKeyError(e)) throw e;
-          logger.log(
-            'warn',
-            '[Update User] Email change refused by a unique account index: ' +
-              req.params.user_id
-          );
-          return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
-        }
+        await account.save();
         res.status(201).send(publicAccount(account));
       } else {
         // Access denied, send 401 status
@@ -1218,8 +1423,12 @@ router.delete(
   async (req, res) => {
     try {
       var userId = req.params.user_id;
-      // Find user based on req.params.user_id
-      var userAccount = await Account.findOne({ _id: userId });
+      // Find user based on req.params.user_id (only an id that can name
+      // an account is looked up)
+      var userAccount = requireString(userId, OBJECT_ID)
+        ? await Account.findOne({ _id: userId })
+        : null;
+      if (!userAccount) return res.status(404).send();
       // Check requesting user matches req.params.user_id, or that user is SU
       if (
         userAccount.username == req.user.username ||
@@ -1267,8 +1476,12 @@ router.delete(
   async (req, res) => {
     try {
       var userId = req.params.user_id;
-      // Find user based on req.params.user_id
-      var userAccount = await Account.findOne({ _id: userId });
+      // Find user based on req.params.user_id (only an id that can name
+      // an account is looked up)
+      var userAccount = requireString(userId, OBJECT_ID)
+        ? await Account.findOne({ _id: userId })
+        : null;
+      if (!userAccount) return res.status(404).send();
       // Check requesting user matches req.params.user_id, or that user is SU
       if (
         userAccount.username == req.user.username ||
@@ -1276,9 +1489,10 @@ router.delete(
       ) {
         var username = userAccount.username;
         // Delete Service Oauth Token data
-        await oauthModels.GrantCode.deleteMany({ user: userId });
-        await oauthModels.AccessToken.deleteMany({ user: userId });
-        await oauthModels.RefreshToken.deleteMany({ user: userId });
+        // Of the account loaded, by its own id (not the text from the path)
+        await oauthModels.GrantCode.deleteMany({ user: userAccount._id });
+        await oauthModels.AccessToken.deleteMany({ user: userAccount._id });
+        await oauthModels.RefreshToken.deleteMany({ user: userAccount._id });
         // Delete Alexa Auth Token Data
         await alexaGateway.unlinkAsync(userAccount._id);
         // Remove active services
@@ -1325,11 +1539,12 @@ router.post(
       // Read data from POST
       var device = req.body;
       if (req.user.username === device.username) {
-        // Find related device in MongoDB (its id as text only)
-        var data = requireString(device._id)
+        // Find related device in MongoDB (an ObjectId as text only), of
+        // the signed-in account
+        var data = requireString(device._id, OBJECT_ID)
           ? await Devices.findOne({
               _id: device._id,
-              username: device.username,
+              username: req.user.username,
             })
           : null;
         if (!data) return res.status(404).send();
@@ -1422,6 +1637,8 @@ router.delete(
     try {
       var user = req.user.username;
       var id = req.params.dev_id;
+      // Only an id that can name a device is looked up
+      if (!requireString(id, OBJECT_ID)) return res.status(404).send();
       // Route for non-SU user, allow user to delete their own devices
       if (req.user.superuser !== true) {
         // Delete device, using req.user.username and _id; the deleted
@@ -1476,15 +1693,17 @@ router.post(
       if (hasUnsafeFieldNames(devices)) {
         return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
       }
+      // Each endpointId is checked as sent (decimal text or a whole
+      // number, services/endpoint-id.js) before it is read as a number
       var valid = devices.every(
         (d) =>
           d !== null &&
           typeof d == 'object' &&
           !Array.isArray(d) &&
-          /^[0-9]+$/.test(String(d.endpointId))
+          canonicalEndpointId(d.endpointId) !== null
       );
       if (!valid) return res.status(400).send();
-      var endpointIds = devices.map((d) => Number(d.endpointId));
+      var endpointIds = devices.map((d) => canonicalEndpointId(d.endpointId));
       // One update per device: two updates for the same device would each
       // be checked against the stored device, not against the result
       if (new Set(endpointIds).size !== endpointIds.length) {
@@ -1628,47 +1847,34 @@ const checkPassword = (username, password) =>
     });
   });
 
-// Async function for password reset
-const resetPassword = async (username, password) => {
+// A signed-in user's new password (services/email-change.js); true when
+// written. Never rejects.
+const changePassword = async (accountId, password) => {
   try {
-    // Find related user
-    var account = await Account.findOne({ username: username });
-    // Set password
-    await account.setPassword(password);
-    // Save Account
-    await account.save();
-    // Get updated user object, returning hash/ salt for use in PBKDF2 MQTT password
-    var account = await Account.findByUsername(username, true);
-    if (
-      !account.salt ||
-      account.salt == undefined ||
-      !account.hash ||
-      account.hash == undefined
-    ) {
-      logger.log(
-        'error',
-        '[Change Password] Unable to set MQTT password, hash / salt unavailable!'
-      );
-      return false;
-    }
-    // Set MQTT Password
-    var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
-    account.mqttPass = mqttPass;
-    account.password = mqttPass;
-    // Save Account
-    await account.save();
-    // Return Success
-    logger.log(
-      'verbose',
-      '[Change Password] Changed password for: ' + account.username
-    );
-    return true;
+    var written = await emailChange.changePasswordAsync(accountId, password);
+    if (written)
+      logger.log('verbose', '[Change Password] Changed password for: ' + accountId);
+    return written;
   } catch (e) {
     logger.log(
       'error',
       '[Change Password] Unable to change password for user, error: ' + e
     );
     return false;
+  }
+};
+
+// A password reset with a link: 'reset', 'stale' (the link no longer
+// matches the account) or 'failed'. Never rejects.
+const resetWithLink = async (link, password) => {
+  try {
+    return await emailChange.resetWithLinkAsync(link, password);
+  } catch (e) {
+    logger.log(
+      'error',
+      '[Change Password] Unable to reset password for user, error: ' + e
+    );
+    return 'failed';
   }
 };
 

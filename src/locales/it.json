@@ -13,7 +13,8 @@
     "account": "Il mio account",
     "devices": "I miei dispositivi",
     "linking": "Collega account",
-    "credits": "Crediti fotografici"
+    "credits": "Crediti fotografici",
+    "logout": "Esci"
   },
   "nav": {
     "main": "Principale",
@@ -46,14 +47,20 @@
     "link": "Leggi questa pagina in italiano",
     "close": "Chiudi"
   },
+  "privacyNotice": {
+    "heading": "La nostra Informativa sulla privacy cambia il {{date}}",
+    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa elenca tutte le modifiche.",
+    "link": "Leggi l'Informativa sulla privacy",
+    "dismiss": "Ignora"
+  },
   "footer": {
     "legal": "Note legali",
     "privacy": "Informativa sulla privacy",
     "terms": "Termini di servizio",
     "source": "Codice sorgente su GitHub",
     "credits": "Crediti fotografici",
-    "runBy": "{{brand}} è gestito da CB-Net. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Alexa è un marchio di Amazon, Google Home di Google e Node-RED della OpenJS Foundation. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo.",
-    "runByLinking": "{{brand}} è gestito da CB-Net. È un servizio indipendente, non realizzato né approvato da Amazon, Google o dal progetto Node-RED. Utilizzi questo servizio a tuo rischio: i suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo."
+    "runBy": "{{brand}} è un servizio indipendente gestito da CB-Net. Amazon, Google e il progetto Node-RED non lo realizzano né lo approvano. Alexa è un marchio di Amazon, Google Home è un marchio di Google e Node-RED è un marchio della OpenJS Foundation. Utilizzi questo servizio a tuo rischio. I suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo.",
+    "runByLinking": "{{brand}} è un servizio indipendente gestito da CB-Net. Amazon, Google e il progetto Node-RED non lo realizzano né lo approvano. Utilizzi questo servizio a tuo rischio. I suoi creatori non sono responsabili di perdite o danni derivanti dal suo utilizzo."
   },
   "common": {
     "close": "Chiudi"
@@ -125,7 +132,7 @@
   "register": {
     "heading": "Crea un account",
     "username": "Nome utente",
-    "usernameTitle": "Da 5 a 15 caratteri: solo lettere minuscole a-z e numeri 0-9.",
+    "usernameTitle": "Usa da 5 a 15 caratteri. Usa solo lettere minuscole a-z e numeri 0-9.",
     "usernameHelp": "Da 5 a 15 caratteri, solo lettere minuscole a-z e numeri 0-9. Lo usi per accedere qui e in Node-RED.",
     "email": "Indirizzo email",
     "emailTitle": "Un indirizzo email.",
@@ -194,7 +201,10 @@
     "detailsHeading": "I tuoi dati",
     "passwordHeading": "Password",
     "tokensHeading": "Alexa e Google Home",
-    "deleteHeading": "Elimina il tuo account"
+    "deleteHeading": "Elimina il tuo account",
+    "emailNotVerified": "Questo indirizzo non è verificato. Apri il link nell'email che ti abbiamo inviato a questo indirizzo.",
+    "sendNewLink": "Invia un nuovo link",
+    "currentPasswordHelp": "Serve per cambiare il tuo indirizzo email."
   },
   "devices": {
     "warning": "Attenzione!",
@@ -526,7 +536,7 @@
     "signedIn": "Hai già effettuato l'accesso a questo sito come <strong translate=\"no\">{{name}}</strong>. Inserisci la password per collegare questo account.",
     "otherAccount": "Usa un altro account",
     "username": "Nome utente",
-    "signInHelp": "Usa nome utente e password di {{brand}}, non il tuo account Amazon o Google. Il nome utente distingue tra maiuscole e minuscole.",
+    "signInHelp": "Accedi con nome utente e password di {{brand}}. Il tuo account Amazon o Google qui non funziona. Il nome utente distingue tra maiuscole e minuscole.",
     "password": "Password",
     "submit": "Collega account",
     "cancel": "Annulla",
@@ -566,7 +576,7 @@
     }
   },
   "api": {
-    "passwordComplexity": "La password non rispetta le regole: almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
+    "passwordComplexity": "La password deve avere almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "emailFormat": "L'indirizzo email non è nel formato corretto.",
     "usernameFormat": "Il nome utente non è nel formato corretto.",
     "verificationSent": "È stata inviata un'email di verifica a {{email}}. Verifica il tuo account per usare il servizio.",
@@ -608,7 +618,8 @@
     "unsafeFields": "I nomi dei campi non possono iniziare con $ né contenere un punto.",
     "duplicateInRequest": "Ogni dispositivo può comparire una sola volta in una richiesta.",
     "changedDuringUpdate": "Un dispositivo è cambiato durante l'aggiornamento: invia di nuovo l'aggiornamento.",
-    "sessionEnded": "La sessione è scaduta. Accedi di nuovo, poi ripeti la modifica."
+    "sessionEnded": "La sessione è scaduta. Accedi di nuovo, poi ripeti la modifica.",
+    "emailChangeNotSent": "Non siamo riusciti a inviare un'email al tuo indirizzo attuale, quindi il tuo indirizzo email non è cambiato. Riprova."
   },
   "email": {
     "verify": {
@@ -622,7 +633,13 @@
       "tooLate": "Se il link è scaduto, richiedine uno nuovo su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Se il link è scaduto, richiedine uno nuovo su {{url}}",
       "heading": "Verifica il tuo indirizzo email",
-      "button": "Verifica il tuo account"
+      "button": "Verifica il tuo account",
+      "changeSubject": "Verifica il nuovo indirizzo email del tuo account {{brand}}",
+      "changeIntro": "L'indirizzo email del tuo account {{brand}} è stato cambiato con questo indirizzo.",
+      "changeNeed": "Verifica questo indirizzo per completare la modifica.",
+      "changeButton": "Verifica questo indirizzo",
+      "changeMeanwhile": "Puoi accedere e Node-RED continua a funzionare finché non verifichi questo indirizzo.",
+      "changeNotYou": "Se non hai un account {{brand}}, puoi ignorare questa email."
     },
     "reset": {
       "subject": "Reimposta la password di {{brand}}",
@@ -637,54 +654,87 @@
     },
     "inactive": {
       "warnSubject": "Il tuo account {{brand}} sarà eliminato il {{date}}",
-      "remindSubject": "Promemoria: il tuo account {{brand}} sarà eliminato il {{date}}",
+      "remindSubject": "Il tuo account {{brand}} sarà eliminato il {{date}} se non lo usi",
       "deletedSubject": "Il tuo account {{brand}} è stato eliminato",
       "warnHeading": "Il tuo account sarà eliminato il {{date}}",
-      "warning": "Eliminiamo gli account non utilizzati da due anni. Il tuo account {{brand}}, nome utente {{username}}, sarà eliminato il {{date}}.",
-      "reminder": "Ti ricordiamo che il tuo account {{brand}}, nome utente {{username}}, non è stato utilizzato per due anni e sarà eliminato il {{date}}.",
+      "warning": "Eliminiamo gli account non utilizzati da 1 anno. Il tuo account {{brand}}, nome utente {{username}}, sarà eliminato il {{date}}.",
+      "reminder": "Ti ricordiamo che il tuo account {{brand}}, nome utente {{username}}, sarà eliminato il {{date}} perché non è stato utilizzato.",
       "what": "Eliminando l'account vengono eliminati anche i suoi dispositivi e i collegamenti con Alexa e Google Home.",
       "keep": "Per mantenere l'account, accedi su {{url}} o usa uno qualsiasi dei tuoi dispositivi tramite Alexa, Google Home o Node-RED prima del {{date}}. Non è necessario rispondere a questa email.",
       "button": "Accedi per mantenere l'account",
-      "deleteNow": "Se l'account non ti serve più, puoi eliminarlo subito: accedi, apri {{page}} e seleziona {{button}}.",
+      "deleteNow": "Se l'account non ti serve più, puoi eliminarlo subito. Accedi, apri {{page}} e seleziona {{button}}.",
       "deletedHeading": "Il tuo account è stato eliminato",
-      "deleted": "Il tuo account {{brand}}, nome utente {{username}}, non era stato utilizzato per due anni, quindi lo abbiamo eliminato insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home.",
+      "deleted": "Abbiamo eliminato il tuo account {{brand}}, nome utente {{username}}, perché non era stato utilizzato per 1 anno. Abbiamo eliminato anche i suoi dispositivi e i collegamenti con Alexa e Google Home.",
+      "backups": "Le copie nei nostri backup vengono eliminate entro 30 giorni.",
       "again": "Puoi creare un nuovo account in qualsiasi momento su {{url}}.",
       "last": "Questa è l'ultima email che invieremo riguardo a questo account."
+    },
+    "duplicate": {
+      "subject": "Due copie del tuo Node-RED sono collegate a {{brand}}",
+      "heading": "Due copie del tuo Node-RED usano la stessa connessione",
+      "problem": "Due copie del tuo Node-RED usano la stessa connessione a {{brand}} e continuano a sostituirsi a vicenda.",
+      "account": "Riguarda il tuo account {{brand}}, nome utente {{username}}. Finché non risolvi il problema, i comandi di Alexa e Google Home possono arrivare all'una o all'altra copia oppure andare persi.",
+      "cause": "Succede spesso quando un backup di Node-RED viene ripristinato su un secondo computer, o quando viene copiata una cartella di Node-RED.",
+      "fix": "Arresta o disattiva la copia che non usi più.",
+      "after": "La copia che tieni si ricollega da sola. Non devi rispondere a questa email.",
+      "often": "Inviamo questa email al massimo una volta alla settimana."
+    },
+    "changed": {
+      "subject": "L'indirizzo email del tuo account {{brand}} è stato cambiato",
+      "heading": "Il tuo indirizzo email è stato cambiato",
+      "changed": "L'indirizzo email del tuo account {{brand}}, nome utente {{username}}, è stato cambiato il {{date}}.",
+      "newAddress": "Il nuovo indirizzo è {{masked}}.",
+      "ifYou": "Se hai fatto tu questa modifica, puoi ignorare questa email.",
+      "resetNew": "Finché il nuovo indirizzo non è verificato, puoi reimpostare la password dalla pagina di accesso. L'email di reimpostazione arriva a questo indirizzo.",
+      "notYou": "Se non hai fatto tu questa modifica, scrivici a <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Se non hai fatto tu questa modifica, scrivici a {{contact}}."
     }
   },
   "legal": {
-    "translationNotice": "Questa pagina è una traduzione fornita per comodità. Solo la versione inglese è vincolante; in caso di differenze tra questa traduzione e la versione inglese, prevale la versione inglese.",
+    "translationNotice": "Questa pagina è una traduzione fornita per comodità. Solo la versione inglese è vincolante. In caso di differenze tra questa traduzione e la versione inglese, prevale la versione inglese.",
     "englishVersion": "Leggi la <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">versione inglese</a>."
   },
   "privacy": {
     "heading": "Informativa sulla privacy",
     "effective": "Data di entrata in vigore: {{date}}",
+    "whatChanged": {
+      "unused": "Eliminiamo gli account non utilizzati da 1 anno. Prima erano 2 anni. Inviamo un'email di avviso 30 giorni prima e un'email di promemoria 7 giorni prima.",
+      "addIn": "Conserviamo il gruppo di versioni della tua estensione Node-RED e il momento in cui il tuo Node-RED ha comunicato per l'ultima volta di essere connesso.",
+      "problems": "Potremmo inviarti email sui problemi del tuo account o del suo Node-RED, al massimo una volta alla settimana per ogni tipo di problema.",
+      "emailChange": "Quando cambi indirizzo email, inviamo un'email al tuo indirizzo precedente e lo conserviamo finché non verifichi quello nuovo."
+    },
     "intro": "Questa informativa spiega quali dati personali {{brand}} (il servizio su {{fqdn}}) conserva su di te, perché, per quanto tempo e quali sono i tuoi diritti.",
     "whoHeading": "Chi siamo",
-    "who": "CB-Net è il nome con cui Chris Bradford, un privato, gestisce gratuitamente questo servizio. CB-Net non è un’azienda. Chris Bradford è il titolare del trattamento dei tuoi dati personali: la persona che decide come vengono usati e ne è responsabile.",
+    "who": "CB-Net è il nome con cui Chris Bradford, un privato, gestisce gratuitamente questo servizio. CB-Net non è un’azienda. Chris Bradford è il titolare del trattamento dei tuoi dati personali. Questo significa che decide come vengono usati e ne è responsabile.",
     "contact": "Per domande, richieste e reclami sulla privacy, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Cosa conserviamo e perché",
     "colWhat": "Cosa",
     "colWhy": "Perché",
     "colBasis": "Base giuridica",
-    "accountWhat": "Il tuo account: nome utente, indirizzo email, paese, lingua scelta e password (conservata solo come hash non reversibile)",
-    "accountWhy": "Per fornirti un account, farti accedere, collegare i tuoi nodi Node-RED e inviarti le email dell'account, come i link di verifica e di reimpostazione della password",
-    "devicesWhat": "I dispositivi che aggiungi: nomi, descrizioni, tipi, funzionalità, stanza, impostazioni e l'ultimo stato comunicato dai tuoi flow",
+    "accountWhat": "Il tuo nome utente, indirizzo email, paese, lingua scelta e password. La password è conservata solo come hash non reversibile.",
+    "accountWhy": "Per fornirti un account, farti accedere, collegare i tuoi nodi Node-RED e inviarti le email descritte in “Email che inviamo”",
+    "devicesWhat": "Il nome, la descrizione, il tipo, le funzionalità, la stanza e le impostazioni di ogni dispositivo che aggiungi, e l'ultimo stato comunicato dai tuoi flow",
     "devicesWhy": "Per descrivere i tuoi dispositivi ad Alexa e Google Home e trasmettere i loro comandi ai tuoi flow Node-RED",
-    "linksWhat": "Collegamenti ad Alexa e Google Home: i token di accesso che questi servizi usano per il tuo account e la tua regione Alexa",
+    "linksWhat": "I token di accesso che Alexa e Google Home usano per il tuo account e la tua regione Alexa",
     "linksWhy": "Per permettere ad Alexa e Google Home di controllare i tuoi dispositivi e di ricevere aggiornamenti su di essi",
     "lastUsedWhat": "La data dell'ultimo utilizzo del tuo account da Alexa, Google Home, Node-RED e questo sito, e il primo giorno in cui Node-RED ha risposto (solo date, senza orari)",
-    "lastUsedWhy": "Per individuare gli account non più usati e mostrare nella checklist della guida quali passaggi di configurazione sono completati",
+    "lastUsedWhy": "Per individuare gli account inutilizzati in modo da poterli eliminare, e mostrare nella checklist della guida quali passaggi di configurazione sono completati",
+    "addInWhat": "Il gruppo di versioni dell'estensione Node-RED che usi (ad esempio 0.5.x), il momento in cui il tuo Node-RED ha comunicato per l'ultima volta di essere connesso e la data della nostra ultima email su un problema del tuo Node-RED",
+    "addInWhy": "Per vedere quali versioni dell'estensione sono in uso prima di modificare il servizio, per individuare problemi con la connessione del tuo Node-RED e per limitare quanto spesso ti scriviamo al riguardo",
     "logsWhat": "Log del server e del proxy: indirizzo IP, ora, indirizzo richiesto e tipo di browser",
     "logsWhy": "Per mantenere sicuro il servizio, fermare gli abusi come i tentativi di accesso ripetuti e risolvere i guasti",
     "codesWhat": "Link e codici temporanei per la verifica dell'email, la reimpostazione della password e il collegamento di Alexa o Google Home",
     "codesWhy": "Per verificare il tuo indirizzo email, permetterti di reimpostare la password e collegare Alexa o Google Home",
-    "basisContract": "Contratto: fornire il servizio a cui ti sei iscritto",
-    "basisInterests": "Legittimo interesse: gestire il servizio in modo sicuro e aiutarti a configurarlo",
-    "basisSecurity": "Legittimo interesse: sicurezza e affidabilità",
+    "basisContract": "Contratto (per fornire il servizio a cui ti sei iscritto)",
+    "basisInterests": "Legittimo interesse (per gestire il servizio in modo sicuro e aiutarti a configurarlo)",
+    "basisSecurity": "Legittimo interesse (per mantenere il servizio sicuro e affidabile)",
+    "addInMemory": "Ogni volta che Node-RED si avvia, l'estensione invia un ID casuale con il suo messaggio di connessione. Lo usiamo per riconoscere due copie della stessa installazione. Lo teniamo in memoria per poco tempo e non lo salviamo.",
     "stats": "Conserviamo anche totali giornalieri di ciò che fa il servizio, ad esempio quanti comandi sono stati inviati. Sono solo conteggi e non sono collegati a te o ai tuoi dispositivi. La conservazione di questi totali e la cancellazione degli account inutilizzati si basano sul nostro legittimo interesse a gestire bene il servizio.",
     "noMarketing": "Non usiamo servizi di analisi o pubblicità e non vendiamo né condividiamo i tuoi dati a fini di marketing. Non prendiamo decisioni automatizzate che ti riguardano.",
     "required": "Per avere un account devi fornire un nome utente, un indirizzo email e una password. Senza questi dati non possiamo fornire il servizio.",
+    "emailsHeading": "Email che inviamo",
+    "emails": "Inviamo solo email che riguardano il tuo account. Sono i link di verifica e di reimpostazione della password, un'email al tuo indirizzo precedente quando cambi indirizzo email, le email di avviso prima di eliminare un account inutilizzato e le email sui problemi del tuo account o del suo Node-RED. Un esempio di problema sono due copie della stessa installazione di Node-RED che continuano a sostituirsi a vicenda. Inviamo al massimo un'email alla settimana per ogni tipo di problema. Non inviamo newsletter né email di marketing.",
+    "emailChange": "Quando cambi indirizzo email, inviamo un'email al tuo indirizzo precedente se era verificato. Quell'email mostra il nuovo indirizzo con la parte prima della @ nascosta. Inviamo un link di verifica al nuovo indirizzo. Finché non lo verifichi, conserviamo il tuo indirizzo verificato precedente e le email di reimpostazione della password vanno a quell'indirizzo.",
     "cookiesHeading": "Cookie e archiviazione del browser",
     "cookiesIntro": "Usiamo solo ciò che serve al funzionamento del sito. Niente di tutto questo ti traccia tra siti diversi, quindi non chiediamo il consenso.",
     "colName": "Nome",
@@ -709,8 +759,8 @@
     "emailRole": "Invia le email dell'account",
     "routingRole": "Riceve le email inviate ai nostri indirizzi e le inoltra",
     "awsRole": "Esegue il codice della skill Alexa, che inoltra le richieste di Alexa al servizio. Non conserva dati personali oltre a log di breve durata.",
-    "alexaRole": "Se colleghi Alexa: riceve l'elenco e lo stato dei tuoi dispositivi e invia i tuoi comandi",
-    "googleRole": "Se colleghi Google Home: riceve l'elenco e lo stato dei tuoi dispositivi e invia i tuoi comandi",
+    "alexaRole": "Riceve l'elenco e lo stato dei tuoi dispositivi e invia i tuoi comandi, se colleghi Alexa",
+    "googleRole": "Riceve l'elenco e lo stato dei tuoi dispositivi e invia i tuoi comandi, se colleghi Google Home",
     "whereUk": "Regno Unito",
     "whereGlobal": "Rete mondiale, Stati Uniti inclusi",
     "whereZoho": "Data center di Zoho nell'UE",
@@ -723,7 +773,11 @@
     "transfers": "Alcuni di questi fornitori trattano dati fuori dal Regno Unito. I trasferimenti verso lo Spazio economico europeo sono coperti dai regolamenti di adeguatezza del Regno Unito. I trasferimenti verso gli Stati Uniti sono coperti dall'estensione del Regno Unito al Data Privacy Framework UE-USA quando l'azienda è certificata, altrimenti da clausole contrattuali standard.",
     "keepHeading": "Per quanto tempo li conserviamo",
     "keepAccount": "Il tuo account, i dispositivi e i collegamenti",
-    "keepAccountFor": "Finché non elimini l'account. Un account non usato per 2 anni viene eliminato, dopo un'email di avviso 30 giorni prima e un promemoria 7 giorni prima.",
+    "keepAccountFor": "Finché non elimini l'account, o finché non resta inutilizzato per 1 anno. Vedi “Account inutilizzati” più sotto.",
+    "keepAddIn": "Gruppo di versioni dell'estensione Node-RED, ora dell'ultima connessione e data dell'ultima email su un problema",
+    "keepAddInFor": "Finché non elimini l'account",
+    "keepPrevious": "Il tuo indirizzo email precedente, dopo che lo hai cambiato",
+    "keepPreviousFor": "Finché non verifichi il nuovo indirizzo o elimini l'account",
     "keepTokens": "Token di Alexa e Google Home",
     "keepTokensFor": "Finché non rimuovi i collegamenti o elimini l'account. I token inoltre scadono e vengono rinnovati.",
     "keepLogs": "Log del server e del proxy",
@@ -735,7 +789,9 @@
     "keepSessions": "Sessioni di accesso",
     "keepStats": "Totali di utilizzo giornalieri (anonimi)",
     "keepStatsFor": "400 giorni",
-    "deleted": "Quando elimini l'account, eliminiamo subito l'account, i dispositivi, il loro stato e i collegamenti ad Alexa e Google Home. Le copie nei backup spariscono quando quei backup scadono.",
+    "deleted": "Quando elimini l'account, eliminiamo subito l'account, i dispositivi, il loro stato e i collegamenti ad Alexa e Google Home. Eliminiamo gli stessi dati quando eliminiamo un account inutilizzato. Le copie nei backup vengono eliminate quando quei backup scadono.",
+    "unusedHeading": "Account inutilizzati",
+    "unused": "Un account conta come usato quando accedi a questo sito, quando il tuo Node-RED invia un messaggio o quando Alexa o Google Home contatta il servizio per quell'account. Anche il rinnovo del collegamento da parte di Alexa o Google Home conta come uso. Se un account non è stato usato per 1 anno, lo eliminiamo insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home. Inviamo un'email di avviso 30 giorni prima del giorno dell'eliminazione e un'email di promemoria 7 giorni prima. Qualsiasi uso prima del giorno dell'eliminazione mantiene l'account. Ogni email di avviso dà un preavviso di almeno 30 giorni, quindi un'eliminazione può avvenire più di 1 anno dopo l'ultimo uso. Registriamo l'uso dal 24 dic 2026, quindi nessun account viene eliminato prima del 24 dic 2027. Inviamo queste email anche se il tuo indirizzo non è verificato.",
     "rightsHeading": "I tuoi diritti",
     "rightsIntro": "Hai il diritto di:",
     "rightAccess": "ottenere una copia dei tuoi dati personali",
@@ -744,7 +800,7 @@
     "rightRestrict": "farne limitare l'utilizzo",
     "rightPortable": "ricevere i tuoi dati in un formato portabile",
     "rightComplain": "presentare un reclamo a noi e all'ICO",
-    "object": "<strong>Hai il diritto di opporti</strong> all'uso dei tuoi dati quando ci basiamo sul legittimo interesse (date di ultimo utilizzo, log e totali di utilizzo). Scrivici e smetteremo, a meno che non ci sia un motivo cogente, come indagare su un abuso.",
+    "object": "<strong>Hai il diritto di opporti</strong> all'uso dei tuoi dati quando ci basiamo sul legittimo interesse. Questo riguarda le date di ultimo utilizzo, i dati sull'estensione Node-RED, i log e i totali di utilizzo. Scrivici e smetteremo, a meno che non ci sia un motivo cogente, come indagare su un abuso.",
     "howTo": "Per esercitare uno di questi diritti, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a>. Rispondiamo entro un mese. Se chiedi una copia dei tuoi dati, te la inviamo entro quel mese. Puoi eliminare l'account da solo in Il mio account, oppure chiederci di farlo.",
     "complaintsHeading": "Reclami",
     "complaints": "Se non sei soddisfatto di come usiamo i tuoi dati, diccelo prima a <a href=\"mailto:{{email}}\">{{email}}</a>. Confermiamo la ricezione dei reclami entro 30 giorni.",
@@ -752,7 +808,7 @@
     "ageHeading": "Età",
     "age": "Il servizio è riservato alle persone dai 18 anni in su.",
     "changesHeading": "Modifiche alla presente Informativa sulla privacy",
-    "changesNotice": "Ti informeremo tramite un avviso ben visibile sul nostro Servizio prima che la modifica entri in vigore e aggiorneremo la \"data di entrata in vigore\" in cima alla presente Informativa sulla privacy."
+    "changesNotice": "Prima che una modifica alla presente Informativa sulla privacy entri in vigore, mostriamo un avviso sul sito e aggiorniamo la data di entrata in vigore in cima a questa pagina."
   },
   "terms": {
     "heading": "Termini di servizio di CB-Net",
@@ -931,7 +987,7 @@
       "frontDoor": "Porta di casa"
     },
     "photos": {
-      "hero": "Un soggiorno luminoso: un divano bianco, una lampada da terra a globo e un'ampia finestra sugli alberi",
+      "hero": "Un soggiorno luminoso con un divano bianco, una lampada da terra a globo e un'ampia finestra sugli alberi",
       "blinds": "Il sole del mattino filtra da una tenda e disegna strisce sulle lenzuola bianche",
       "kitchen": "Un piano di lavoro luminoso con un rubinetto in ottone, erbe aromatiche e una ciotola di mele",
       "evening": "Un soggiorno al tramonto con le lampade accese accanto a un divano ad angolo",
@@ -1008,7 +1064,7 @@
     "signIn": "Accedi"
   },
   "preview": {
-    "bar": "Anteprima {{version}} — dati reali, le modifiche vengono salvate",
+    "bar": "Anteprima {{version}}. Questa anteprima usa dati reali e salva le tue modifiche.",
     "label": "Anteprima",
     "noEmail": "Nell'anteprima le email non vengono inviate."
   }

@@ -7,7 +7,7 @@ source: 1
 contexts: devices, device-form
 ---
 
-Ierīce šajā vietnē ir apraksts: tās nosaukums, kāda veida ierīce tā ir un ko tā spēj. Īstā ierīce paliek jūsu mājās, un to vada jūsu Node-RED plūsma.
+Ierīce šajā vietnē ir apraksts, kurā norādīts tās nosaukums, kāda veida ierīce tā ir un ko tā spēj. Īstā ierīce paliek jūsu mājās, un to vada jūsu Node-RED plūsma.
 
 1. Izvēlnē lapas augšdaļā atveriet **Manas ierīces** un izvēlieties **Pievienot ierīci**.
 2. **Nosaukums**: tas, ko jūs teiksiet, piemēram, *Lounge Lamp*. Izmantojiet tikai burtus, ciparus, atstarpes un apostrofus ([ierīču nosaukumi](/help/devices/naming)).

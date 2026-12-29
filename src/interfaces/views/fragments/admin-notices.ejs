@@ -1,0 +1,14 @@
+<%# The admins' alerts that are not resolved or dismissed (services/
+    notifications.js): counts and fixed texts only. Dismiss hides one until
+    it happens again. -%>
+<aside class="admin-notices wrap" aria-label="Alerts" id="admin-notices">
+  <% adminNotices.forEach(function (n) { %>
+  <div class="app-alert admin-notice" data-notice="<%= n.id %>">
+    <%- icon(n.severity === 'critical' ? 'warning-circle' : 'warning') %>
+    <p><%= n.summary %> <a href="<%= n.link %>"><%= n.linkText || 'View' %></a></p>
+    <button type="button" class="btn btn-sm btn-outline-secondary admin-notice-dismiss" data-dismiss-notice="<%= n.id %>">Dismiss</button>
+  </div>
+  <% }) %>
+  <p class="admin-notice-error d-none" role="alert" id="admin-notice-error"></p>
+</aside>
+<script src="/static/js/admin-notices.js"></script>

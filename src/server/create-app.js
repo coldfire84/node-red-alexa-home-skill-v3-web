@@ -32,6 +32,7 @@ const {
 } = require('../services/request-language');
 const siteAddress = require('../services/site-address');
 const i18n = require('../services/i18n');
+const privacyNotice = require('../services/privacy-notice');
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const INTERFACES_DIR = path.join(__dirname, '../interfaces');
@@ -306,6 +307,11 @@ function createApp({ sessionStore, cookieSecret }) {
   });
   app.use(passport.initialize());
   app.use(passport.session());
+  // The CSRF token: derived from the session ID with the session secret,
+  // and shown on signed-in pages (services/csrf.js)
+  const csrf = require('../services/csrf');
+  app.use(csrf.keyedBy(cookieSecret));
+  app.use(csrf.exposeToken);
   // Configure static content
   // The device rules the server applies, for the portal's device form
   app.get(deviceRulesBrowser.PATH, (req, res) => {
@@ -372,10 +378,23 @@ function createApp({ sessionStore, cookieSecret }) {
   // The page's language (services/request-language.js); server-to-server
   // calls stay in English
   app.use(requestLanguage({ serverPaths: API_PATHS }));
+  // The Privacy Policy's effective date, and whether this signed-in user has
+  // still to see the notice about its change (services/privacy-notice.js)
+  app.use(function (req, res, next) {
+    res.locals.privacyEffective = privacyNotice.effectiveDate();
+    res.locals.privacyNotice = privacyNotice.pending(req);
+    next();
+  });
   ///////////////////////////////////////////////////////////////////////////
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
-  app.use('/admin', englishOnly(), require('../routes/admin')); // Admin Interface (English)
+  // Admin Interface (English): scheduled tasks and reports, then the rest
+  app.use(
+    '/admin',
+    englishOnly(),
+    require('../routes/admin-tasks'),
+    require('../routes/admin')
+  );
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
   app.use('/language', require('../routes/language')); // Language menus
   app.use('/help', require('../routes/help')); // Help articles

@@ -16,6 +16,11 @@ var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
+const addInVersions = require('./services/add-in-versions');
+const duplicateInstalls = require('./services/duplicate-installs');
+// Daily jobs inside the app, with a lease so one process runs each
+const tasks = require('./services/scheduled-tasks');
+const notifications = require('./services/notifications');
 const redisSessions = require('./loaders/redis-sessions'); // Session store connection
 ///////////////////////////////////////////////////////////////////////////
 // Schema
@@ -144,6 +149,13 @@ const createServer = async () => {
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);
+    // The same for the unique index on the addresses accounts hold: built
+    // by scripts/backfill-addresses.js --apply, never here; a warning while
+    // it is missing
+    require('./services/address-index').logIndexStatusAsync(
+      require('mongoose').connection.db,
+      logger
+    );
     // Collapse duplicate Alexa token documents to one per account, before
     // the app takes requests. If it still fails after a few tries (logged,
     // see alexa-gateway.js), stop: the container restarts rather than run
@@ -156,21 +168,18 @@ const createServer = async () => {
     // Retention index for the anonymous daily usage totals (400 days);
     // never fails start-up
     usage.ensureIndexAsync();
-    // Create MQTT ACLs
-    let arrayACLs = [
-      'command/%u/#',
-      'message/%u/#',
-      'state/%u/#',
-      'response/%u/#',
-    ];
-    let errACLs = false;
-    for (let acl of arrayACLs) {
-      var topic = await createACL(acl);
-      if (topic == undefined) errACLs = true;
-    }
-    // If ACL creation fails API will not function, exit
-    if (errACLs == true) process.exit(1);
+    // Create MQTT ACLs (services/broker-acls.js): if a required one fails
+    // the API will not function, exit; the presence one never stops it
+    const acls = await require('./services/broker-acls').setupAsync({
+      createACL,
+    });
+    if (acls.required !== true) process.exit(1);
+    // Subscribe only now the ACLs are there
+    mqtt.subscriptions.allow();
     await listen();
+    // The scheduled tasks' timer (first check two minutes from now). The
+    // test runner checks the tasks itself
+    if (process.env.NODE_ENV !== 'test') tasks.start();
   } catch (e) {
     logger.log(
       'error',
@@ -220,11 +229,25 @@ const listen = async () => {
 };
 
 ///////////////////////////////////////////////////////////////////////////
+// Scheduled tasks and the admins' alerts (Admin, Scheduled tasks)
+///////////////////////////////////////////////////////////////////////////
+tasks.register(require('./services/tasks/inactive-accounts').task);
+// The counts behind Statistics and Unused accounts (read-only)
+tasks.register(require('./services/tasks/counts').statistics);
+tasks.register(require('./services/tasks/counts').unusedAccounts);
+notifications.addChannel(notifications.emailChannel());
+
+///////////////////////////////////////////////////////////////////////////
 // Statistics: anonymous daily totals and Node-RED client counts
 ///////////////////////////////////////////////////////////////////////////
 // Not in preview mode: no broker connection, and the live app keeps the totals
 if (!preview.enabled()) {
-  nodeRedClients.attach(mqtt.mqttClient);
+  nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
+  // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
+  addInVersions.attach(mqtt.mqttClient);
+  // Two copies of one install replacing each other (email off unless
+  // EMAIL_DUPLICATE_INSTALLS=1)
+  duplicateInstalls.attach(mqtt.mqttClient);
   usage.start();
 }
 
@@ -246,8 +269,20 @@ require('./loaders/shutdown').onSignals({
     // A resend of device lists stops after the account it is sending and
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),
+    // A scheduled task's run is stopped, recorded as interrupted and left
+    // due for the next start. A count stops at its next pause, and stops
+    // waiting for a read that does not answer (services/pacer.js)
+    () => tasks.stopAsync(),
+    // Preview mode: a Statistics or Unused accounts count started by a
+    // page is stopped the same way, and the one waiting its turn and any
+    // later one do not start (one gate for both, count-results.js)
+    () => require('./services/admin-stats').stopAsync(),
+    () => require('./services/unused-accounts-report').stopAsync(),
   ],
   budgetMs: 5000,
+  // Only once the tasks above have stopped (the scheduled task runner
+  // among them). If one has not, the process ends without closing it
+  close: () => require('./models/mongoose').disconnect(),
 });
 
 createServer();

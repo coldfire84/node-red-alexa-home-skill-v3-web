@@ -22,7 +22,7 @@ light-bulb | Jūsu ierīce | Ieslēdzas, un pēc tam jūsu plūsma var ziņot t�
 
 - Node-RED, kas darbojas mājas serverī, nelielā vienplates datorā vai jebkurā datorā, kas vienmēr ir ieslēgts.
 - Alexa lietotne vai Google Home lietotne jūsu tālrunī.
-- Kaut kas, ko vadīt: viedās kontaktdakšas, gaismas vai jebkas, ar ko Node-RED var sazināties. Sākumam aparatūra nemaz nav vajadzīga: jūsu pirmā plūsma tikai parāda komandu Node-RED.
+- Kaut kas, ko vadīt: viedās kontaktdakšas, gaismas vai jebkas, ar ko Node-RED var sazināties. Sākt varat bez jebkādas aparatūras. Jūsu pirmā plūsma tikai parāda komandu Node-RED.
 
 ## Soļi {#steps}
 

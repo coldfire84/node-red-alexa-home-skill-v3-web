@@ -2,12 +2,12 @@
 title: Device types and what each assistant supports
 summary: Choose the right type and interfaces, and see what Alexa and Google do with them.
 order: 1
-revision: 1
+revision: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Each device has a **device type** (what it is) and one or more **interfaces** (what it can do). The type decides the icon and the words the assistants understand; the interfaces decide which commands reach your flow.
+Each device has a **device type** (what it is) and one or more **interfaces** (what it can do). The type decides the icon and the words the assistants understand. The interfaces decide which commands reach your flow.
 
 Alexa gets every interface. Google gets the interfaces that have a matching Google feature, and only for device types Google supports. You do not need separate devices for Alexa and Google.
 

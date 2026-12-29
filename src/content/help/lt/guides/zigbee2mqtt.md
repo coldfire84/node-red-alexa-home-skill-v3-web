@@ -6,7 +6,7 @@ source: 1
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
 ---
 
-[Zigbee2MQTT](https://www.zigbee2mqtt.io/) kiekvieną Zigbee įrenginį perkelia į jūsų namų MQTT tarpininką. Node-RED jungiasi prie to paties tarpininko, todėl srautas gali balso komandą paversti Zigbee2MQTT pranešimu, o įrenginio atnaujinimus – būsena Alexa ir Google programėlėms.
+[Zigbee2MQTT](https://www.zigbee2mqtt.io/) kiekvieną Zigbee įrenginį perkelia į jūsų namų MQTT tarpininką. Node-RED jungiasi prie to paties tarpininko, todėl srautas gali balso komandą paversti Zigbee2MQTT pranešimu, o įrenginio atnaujinimus paversti būsena Alexa ir Google programėlėms.
 
 ```note
 Zigbee2MQTT ir jūsų įrenginiai bendrauja tik su jūsų pačių tarpininku. Node-RED mazgai yra vienintelė dalis, kuri jungiasi prie šios paslaugos.
@@ -48,7 +48,7 @@ Apatinė srauto eilė klausosi paties šviestuvo temos. Kai tik Zigbee2MQTT pran
 
 1. Pasirinkite **Kopijuoti srautą**, tada Node-RED atidarykite pagrindinį meniu ir pasirinkite **Import**. Įklijuokite ir pasirinkite **Import**.
 2. Dukart spustelėkite kiekvieną mazgą **alexa-smart-home-v3** (ir jo būsenos mazgą), pasirinkite savo paskyrą ir įrenginį, tada pasirinkite **Done**.
-3. Abiejuose MQTT mazguose pasirinkite savo tarpininką. Srautas naudoja temą [[topic]], sudarytą iš jūsų įrenginio pavadinimo. Zigbee2MQTT vietoj jos naudoja įrenginio draugišką pavadinimą (friendly name): jei jie skiriasi, pakeiskite pavadinimą pirmojoje funkcijoje ir mazge **mqtt in**.
+3. Abiejuose MQTT mazguose pasirinkite savo tarpininką. Srautas naudoja temą [[topic]], sudarytą iš jūsų įrenginio pavadinimo. Zigbee2MQTT vietoj jos naudoja įrenginio draugišką pavadinimą (friendly name). Jei šie du pavadinimai skiriasi, pakeiskite pavadinimą pirmojoje funkcijoje ir mazge **mqtt in**.
 4. Pasirinkite **Deploy**. Po įrenginio mazgu matysite **connected**.
 
 ## Išbandykite {#example}
@@ -66,9 +66,9 @@ Pasakykite „Alexa, set [[device]] to 40 percent“.
 4. Antroji funkcija būsenos mazgui siunčia `{ "power": "ON", "brightness": 40 }`, o Alexa ir Google programėlės rodo, kad šviestuvas įjungtas 40 %.
 
 ```check
-Atidarykite derinimo šoninę juostą ir po mazgo **mqtt in** pridėkite mazgą **debug**: ten matysite kiekvieną šviestuvo pokytį. Jei niekas neatkeliauja, patikrinkite draugišką pavadinimą ir ar abu MQTT mazgai naudoja tą patį tarpininką kaip Zigbee2MQTT.
+Atidarykite derinimo šoninę juostą ir po mazgo **mqtt in** pridėkite mazgą **debug**. Ten matysite kiekvieną šviestuvo pokytį. Jei niekas neatkeliauja, patikrinkite draugišką pavadinimą ir ar abu MQTT mazgai naudoja tą patį tarpininką kaip Zigbee2MQTT.
 ```
 
 ## Kiti Zigbee įrenginiai {#other}
 
-Ta pati struktūra tinka kištukams, jutikliams ir žaliuzėms: pakeiskite abi funkcijas. Zigbee2MQTT kiekvieno įrenginio savybes pateikia jo puslapyje Zigbee2MQTT sąsajoje, skiltyje **Exposes**. Pavadinimus, kuriuos priima būsenos mazgas, rasite [būsenos pranešimuose](/help/reference/state-messages).
+Tas pats srautas tinka kištukams, jutikliams ir žaliuzėms, jei pakeisite abi funkcijas. Zigbee2MQTT kiekvieno įrenginio savybes pateikia jo puslapyje Zigbee2MQTT sąsajoje, skiltyje **Exposes**. Pavadinimus, kuriuos priima būsenos mazgas, rasite [būsenos pranešimuose](/help/reference/state-messages).

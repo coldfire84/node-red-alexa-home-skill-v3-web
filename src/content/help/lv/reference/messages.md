@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Katrā mezgla **alexa-smart-home-v3** ziņojumā ir `msg.command` (komanda) un `msg.payload` (tās vērtība), vienādi Alexa un Google visur, kur abi sūta šo komandu. Tajā ir arī `msg.name` (ierīces nosaukums) un `msg.acknowledge`.
 
-Alexa ziņojumos ir arī `msg.extraInfo` (parasti tukšs); Google ziņojumos ir `msg.params` (Google pašas parametri). Ja sūtāt ziņojumu atbildes mezglam, saglabājiet `msg._messageId`, `msg._endpointId` un `msg._confId`.
+Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojumos ir `msg.params`, kurā ir Google pašas parametri. Ja sūtāt ziņojumu atbildes mezglam, saglabājiet `msg._messageId`, `msg._endpointId` un `msg._confId`.
 
 | Saskarne | msg.command | msg.payload | No kā |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Alexa ziņojumos ir arī `msg.extraInfo` (parasti tukšs); Google ziņojumos ir 
 | Kanāls | `ChangeChannel` | `"101"` vai nosaukums, piemēram, `"BBC 1"` | Alexa |
 | Atskaņošana | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats, kas msg.command | Alexa |
 | Skaļrunis | `SetVolume` | no 0 līdz 100 | Abi |
-| Skaļrunis, Skaļrunis (vienkāršs) | `AdjustVolume` | izmaiņa; Skaļrunis (vienkāršs) – soļos | Alexa |
+| Skaļrunis, Skaļrunis (vienkāršs) | `AdjustVolume` | izmaiņa; Skaļrunis (vienkāršs) soļos | Alexa |
 | Skaļrunis | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
 Alexa termostata komandās ir arī `msg.temperatureScale` (`CELSIUS` vai `FAHRENHEIT`). Google termostata komandas vienmēr ir Celsija grādos.

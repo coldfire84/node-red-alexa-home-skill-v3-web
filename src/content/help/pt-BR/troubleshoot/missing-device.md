@@ -21,4 +21,4 @@ Os dispositivos chegam à Alexa e ao Google alguns segundos depois que você os 
 
 Edite o dispositivo em **Meus dispositivos** e escolha **Salvar** sem mudar nada. Isso o envia de novo à Alexa e ao Google.
 
-Se faltarem vários dispositivos, desvincule a skill da Alexa no app Alexa e vincule de novo: a vinculação envia todos os seus dispositivos.
+Se faltarem vários dispositivos, desvincule a skill da Alexa no app Alexa e vincule de novo. A vinculação envia todos os seus dispositivos.

@@ -138,6 +138,13 @@ const STATES = [
       '[data-bs-target="#newDeviceModal"], [data-device-edit], .device-edit, [data-edit]'
     ),
   },
+  // The Edit form of a device, with Delete at the bottom
+  {
+    name: 'device-form-edit',
+    url: '/devices',
+    as: 'user',
+    run: openModal('.dev-open[data-device-edit]'),
+  },
   { name: 'my-account', url: '/account', as: 'user' },
   { name: 'admin-services', url: '/admin/services', as: 'admin' },
   {
@@ -168,6 +175,32 @@ const STATES = [
     run: "document.querySelectorAll('details').forEach((d) => { if (!d.closest('header, nav, footer')) d.open = true; }); await wait(300);",
   },
   { name: 'admin-resend', url: '/admin/resend', as: 'admin' },
+  { name: 'admin-tasks', url: '/admin/tasks', as: 'admin' },
+  { name: 'admin-task', url: '/admin/tasks/inactive-accounts', as: 'admin' },
+  {
+    name: 'admin-task-count-statistics',
+    url: '/admin/tasks/count-statistics',
+    as: 'admin',
+  },
+  {
+    name: 'admin-task-count-unused-accounts',
+    url: '/admin/tasks/count-unused-accounts',
+    as: 'admin',
+  },
+  { name: 'admin-unused-accounts', url: '/admin/unused-accounts', as: 'admin' },
+  // Count again: asks the local stack for a run, and the page says so
+  {
+    name: 'admin-stats-count-again',
+    url: '/admin/stats',
+    as: 'admin',
+    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
+  },
+  {
+    name: 'admin-unused-accounts-count-again',
+    url: '/admin/unused-accounts',
+    as: 'admin',
+    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
+  },
   { name: 'not-found', url: '/a11y-no-such-page' },
   // A page in English (UK) opened by a browser in another language: the
   // link to that language's page, in that language

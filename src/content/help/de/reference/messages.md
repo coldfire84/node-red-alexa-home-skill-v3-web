@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Jede Nachricht von einem **alexa-smart-home-v3**-Node enthält `msg.command` (den Befehl) und `msg.payload` (seinen Wert), für Alexa und Google gleich, wo immer beide den Befehl senden. Sie enthält außerdem `msg.name` (den Namen des Geräts) und `msg.acknowledge`.
 
-Nachrichten von Alexa enthalten außerdem `msg.extraInfo` (meist leer); Nachrichten von Google enthalten `msg.params` (die eigenen Parameter von Google). Behalten Sie `msg._messageId`, `msg._endpointId` und `msg._confId` bei, wenn Sie die Nachricht an einen Antwort-Node senden.
+Nachrichten von Alexa enthalten außerdem `msg.extraInfo`, das meist leer ist. Nachrichten von Google enthalten `msg.params`, das die eigenen Parameter von Google enthält. Behalten Sie `msg._messageId`, `msg._endpointId` und `msg._confId` bei, wenn Sie die Nachricht an einen Antwort-Node senden.
 
 | Schnittstelle | msg.command | msg.payload | Von |
 |---|---|---|---|

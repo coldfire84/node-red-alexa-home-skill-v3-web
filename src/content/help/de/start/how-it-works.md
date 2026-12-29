@@ -22,7 +22,7 @@ light-bulb | Ihr Gerät | Schaltet sich ein, dann kann Ihr Flow den neuen Status
 
 - Node-RED, auf einem Heimserver, einem kleinen Einplatinencomputer oder einem anderen Computer, der immer läuft.
 - Die Alexa App oder die Google Home App auf Ihrem Smartphone.
-- Etwas zum Steuern: smarte Steckdosen, Lampen oder alles, womit Node-RED sprechen kann. Für den Anfang brauchen Sie gar keine Hardware: Ihr erster Flow zeigt den Befehl nur in Node-RED an.
+- Etwas zum Steuern: smarte Steckdosen, Lampen oder alles, womit Node-RED sprechen kann. Sie können ohne Hardware beginnen. Ihr erster Flow zeigt den Befehl nur in Node-RED an.
 
 ## Die Schritte {#steps}
 

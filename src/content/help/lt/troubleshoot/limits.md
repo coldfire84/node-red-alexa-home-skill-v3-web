@@ -7,11 +7,11 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Apribojimai saugo paslaugą ir padeda ją išlaikyti greitą bei patikimą visiems. Kasdien jų pasiekti beveik neįmanoma; tai gali nutikti testuojant.
+Apribojimai saugo paslaugą ir padeda ją išlaikyti greitą bei patikimą visiems. Kasdien naudojantis jų pasiekti beveik neįmanoma. Juos galite pasiekti testuodami.
 
 | Kas | Apribojimas |
 |---|---|
-| Įrenginių vienoje paskyroje | 300 – tiek, kiek leidžia Alexa |
+| Įrenginių vienoje paskyroje | 300, tai daugiausia, kiek leidžia Alexa |
 | Alexa būsenos užklausos (pavyzdžiui, įrenginys atidarytas Alexa programėlėje) | 250 vienam įrenginiui per valandą |
 | Google užklausos (komandos ir būsena) | 1 000 vienai paskyrai per valandą |
 | Alexa įgūdžio susiejimas | 20 vienai paskyrai per valandą |

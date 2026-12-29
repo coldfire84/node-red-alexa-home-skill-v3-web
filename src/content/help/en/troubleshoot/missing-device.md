@@ -2,7 +2,7 @@
 title: A device is missing from Alexa or Google
 summary: Why a device does not appear in the app, and how to send it again.
 order: 2
-revision: 1
+revision: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---
@@ -21,4 +21,4 @@ Devices reach Alexa and Google a few seconds after you save them, once the assis
 
 Edit the device in **My Devices** and choose **Save** without changing anything. That sends it to Alexa and Google again.
 
-If several devices are missing, unlink the Alexa skill in the Alexa app and link it again: linking sends all your devices.
+If several devices are missing, unlink the Alexa skill in the Alexa app and link it again. Linking sends all your devices.

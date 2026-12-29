@@ -113,7 +113,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const js = (await admin.get('/static/js/admin-services.js')).text;
     assert.match(js, /field\('secret'\)\.value = '';/);
     assert.match(js, /delete service\.oauth_secret/);
-    assert.match(js, /Leave empty to keep the current secret \(ending ' \+ end \+ '\)\./);
+    assert.match(js, /Leave the field empty to keep the current secret \(ending ' \+ end \+ '\)\./);
     assert.doesNotMatch(js, /data-secret['"]/);
   });
 

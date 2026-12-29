@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Hver besked fra en **alexa-smart-home-v3**-node har `msg.command` (kommandoen) og `msg.payload` (dens værdi), ens for Alexa og Google overalt, hvor begge sender kommandoen. Den har også `msg.name` (enhedens navn) og `msg.acknowledge`.
 
-Beskeder fra Alexa har også `msg.extraInfo` (som regel tom); beskeder fra Google har `msg.params` (Googles egne parametre). Behold `msg._messageId`, `msg._endpointId` og `msg._confId`, hvis du sender beskeden til en svar-node.
+Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra Google har `msg.params`, som indeholder Googles egne parametre. Behold `msg._messageId`, `msg._endpointId` og `msg._confId`, hvis du sender beskeden til en svar-node.
 
 | Grænseflade | msg.command | msg.payload | Fra |
 |---|---|---|---|

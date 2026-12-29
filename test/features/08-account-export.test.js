@@ -49,6 +49,9 @@ module.exports = async (t, { fixtures, SRC }) => {
       verified: true,
       active: true,
       firstNodeRedResponse: null,
+      addInVersion: null,
+      lastAddInPresence: null,
+      duplicateInstallEmail: null,
     });
     assert.deepEqual(data.lastSeen, { alexa: '2027-02-01T00:00:00.000Z', google: null, nodeRed: null, portal: '2027-01-15T00:00:00.000Z' });
     assert.equal(data.linkedServices.alexa.linked, true);
@@ -95,7 +98,48 @@ module.exports = async (t, { fixtures, SRC }) => {
   await t.test('a deletion warning, when there is one', async () => {
     await Account.collection.updateOne({ _id: u._id }, { $set: { inactivity: { warnedAt: new Date('2029-01-01T03:00Z'), deleteOn: new Date('2029-02-01') } } });
     const data = await exportAccountAsync({ username: u.username }, now);
-    assert.deepEqual(data.deletionWarning, { warnedAt: '2029-01-01T03:00:00.000Z', remindedAt: null, deleteOn: '2029-02-01T00:00:00.000Z' });
+    assert.deepEqual(data.deletionWarning, {
+      warnedAt: '2029-01-01T03:00:00.000Z',
+      remindedAt: null,
+      deleteOn: '2029-02-01T00:00:00.000Z',
+      undeliverable: { warning: false, reminder: false },
+      refused: null,
+    });
     assert.equal(typeof data.about.deletionWarning, 'string');
+  });
+
+  await t.test('the warning steps recorded as undeliverable, and a refused email, are in the export', async () => {
+    const u = await fixtures.createUser();
+    await Account.collection.updateOne(
+      { _id: u._id },
+      {
+        $set: {
+          inactivity: {
+            warnedAt: new Date('2029-01-01T03:00Z'),
+            deleteOn: new Date('2029-02-01T03:00Z'),
+            undeliverable: { warning: true },
+            refused: { kind: 'remind', count: 2, firstAt: new Date('2029-01-25T03:00Z'), address: '0123456789abcdef', episode: new Date('2029-01-01T03:00Z') },
+          },
+        },
+      }
+    );
+    const data = await exportAccountAsync({ username: u.username }, now);
+    assert.deepEqual(data.deletionWarning.undeliverable, { warning: true, reminder: false });
+    assert.deepEqual(data.deletionWarning.refused, {
+      email: 'reminder',
+      runs: 2,
+      firstTriedAt: '2029-01-25T03:00:00.000Z',
+      about: '2029-01-01T03:00:00.000Z',
+      addressFingerprint: '0123456789abcdef',
+    });
+    // A first warning refused before any was sent: present as well
+    await Account.collection.updateOne(
+      { _id: u._id },
+      { $set: { inactivity: { refused: { kind: 'warn', count: 1, firstAt: new Date('2029-01-01T03:00Z'), address: 'fedcba9876543210', episode: new Date('2028-01-01') } } } }
+    );
+    const first = await exportAccountAsync({ username: u.username }, now);
+    assert.equal(first.deletionWarning.warnedAt, null);
+    assert.equal(first.deletionWarning.refused.email, 'warning');
+    assert.match(first.about.deletionWarning, /refused/);
   });
 };

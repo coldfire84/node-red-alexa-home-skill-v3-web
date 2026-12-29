@@ -21,4 +21,4 @@ Urządzenia docierają do Alexy i Google kilka sekund po zapisaniu, o ile asyste
 
 Edytuj urządzenie w **Moje urządzenia** i wybierz **Zapisz**, niczego nie zmieniając. To wysyła je ponownie do Alexy i Google.
 
-Jeśli brakuje kilku urządzeń, odłącz skill Alexa w aplikacji Alexa i połącz go ponownie: łączenie wysyła wszystkie Twoje urządzenia.
+Jeśli brakuje kilku urządzeń, odłącz skill Alexa w aplikacji Alexa i połącz go ponownie. Łączenie wysyła wszystkie Twoje urządzenia.

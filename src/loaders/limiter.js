@@ -1,9 +1,8 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-const mqttClient = require('../loaders/mqtt').mqttClient;
+const nodeRedAlerts = require('../loaders/mqtt').alerts;
 const logger = require('../loaders/logger');
-const client = require('../loaders/redis-limiter');
 const Devices = require('../models/devices');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { userRef } = require('../services/platform-http');
@@ -168,109 +167,87 @@ module.exports.restrictiveLimiter = rateLimit({
     tooManyRequests(req, res, next, options);
   },
 });
-// GetState Limiter, by device (dev_id): 250 an hour
+// Email address changes, for each account (POST /account/:user_id): each
+// one sends two emails. By the account changed, as well as the address
+// limit (restrictiveLimiter).
+const EMAIL_CHANGE_LIMITS = { perAccount: 3, windowMs: 24 * HOUR_MS };
+module.exports.EMAIL_CHANGE_LIMITS = EMAIL_CHANGE_LIMITS;
+module.exports.emailChangeAccountLimiter = rateLimit({
+  windowMs: EMAIL_CHANGE_LIMITS.windowMs,
+  limit: EMAIL_CHANGE_LIMITS.perAccount,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => 'account:' + String(req.params.user_id),
+  handler: function (req, res, next, options) {
+    logger.log('warn', '[Rate Limiter] Email change limit reached', {
+      user: String(req.params.user_id),
+    });
+    tooManyRequests(req, res, next, options);
+  },
+});
+// GetState Limiter, after authentication: 250 an hour for each device of
+// an account. Keyed by the account and the device, so one account's
+// requests never use up another's.
+const GETSTATE_LIMIT = 250;
+// The endpoint id as the device lookup reads it (services/endpoint-id.js)
+const { endpointIdOf } = require('../services/endpoint-id');
+function stateKey(req) {
+  const id = req.user ? req.user._id : undefined;
+  const endpointId = endpointIdOf(req.params['dev_id']);
+  return (
+    'account:' +
+    String(id) +
+    ':device:' +
+    (endpointId === null ? 'invalid' : String(endpointId))
+  );
+}
+module.exports.endpointIdOf = endpointIdOf;
+module.exports.GETSTATE_LIMIT = GETSTATE_LIMIT;
 module.exports.getStateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  limit: 250, // per device
+  limit: GETSTATE_LIMIT, // per account and device
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  keyGenerator: (req, res) => req.params['dev_id'],
+  keyGenerator: stateKey,
   handler: (req, res, next, options) =>
     handleGetStateLimitReached(req, res, next, options),
 });
-// Handler for GetState
+// Handler for GetState: refused with 429. Once per account and device in
+// each window, not for every refusal, a log line and an alert to the
+// account's Node-RED for that device.
 function handleGetStateLimitReached(req, res, next, options) {
-  logger.log(
-    'warn',
-    '[Rate Limiter] GetState rate-limit exceeded for IP address: ' + req.ip
-  );
-  // MQTT message code, will provide client-side notification in Node-RED console
-  var endpointId = req.params.dev_id || 0;
-  if (endpointId != 0) {
-    // New Redis hash-based lookup
-    var strAlert;
-    client.hGetAll(endpointId, function (err, object) {
-      // No endpointId:username match in Redis, query MongoDB
-      if (!err && object == undefined) {
-        var pDevice = Devices.findOne({ endpointId: endpointId });
-        Promise.all([pDevice]).then(([device]) => {
-          var username = getSafe(() => device.username);
-          if (username != undefined) {
-            strAlert =
-              '[' +
-              device.friendlyName +
-              '] ' +
-              'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' + process.env.WEB_HOSTNAME + '/help/troubleshoot/limits for more information.';
-            // Add endpointId : username | friendlyName hash to Redis as its likely we'll get repeat hits!
-            client.hSet(
-              endpointId,
-              'username',
-              device.username,
-              'deviceFriendlyName',
-              device.friendlyName
-            );
-            notifyUser('warn', username, endpointId, strAlert);
-          } else {
-            logger.log(
-              'warn',
-              '[Rate Limiter] GetState rate-limit unable to lookup username'
-            );
-          }
-        });
-      }
-      // Matched endpointId hash in Redis, saved MongoDB query
-      else if (!err) {
-        strAlert =
-          '[' +
-          object.deviceFriendlyName +
-          '] ' +
-          'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' + process.env.WEB_HOSTNAME + '/help/troubleshoot/limits for more information.';
-        notifyUser('warn', object.username, endpointId, strAlert);
-      }
-      // An error occurred on Redis client.get
-      else {
-        logger.log(
-          'warn',
-          '[Rate Limiter] Redis get failed with error: ' + err
-        );
-      }
+  if (req.rateLimit && req.rateLimit.used === GETSTATE_LIMIT + 1) {
+    const endpointId = endpointIdOf(req.params.dev_id);
+    logger.log('warn', '[Rate Limiter] GetState limit reached', {
+      user: userRef(req.user),
+      endpointId: endpointId === null ? 'invalid' : String(endpointId),
     });
-  } else {
-    logger.log(
-      'verbose',
-      '[Rate Limiter] GetState rate-limit unable to lookup dev_id param'
-    );
+    if (endpointId !== null)
+      alertStateLimitReached(req.user.username, endpointId);
   }
   res.status(options.statusCode).send(options.message);
 }
-
-// Post MQTT message that users' Node-RED instance will display in GUI as warning
-function notifyUser(severity, username, endpointId, message) {
-  const topic = 'message/' + username + '/' + endpointId; // Prepare MQTT topic for client-side notifiations
-  const alert = {
-    severity,
-    message,
-  };
+// In the background: never rejects
+async function alertStateLimitReached(username, endpointId) {
   try {
-    mqttClient.publish(topic, JSON.stringify(alert));
-    logger.log(
-      'warn',
-      '[Limiter] Published MQTT alert for user: ' +
-        username +
-        ' endpointId: ' +
-        endpointId +
-        ' message: ' +
-        message
+    const device = await Devices.findOne(
+      { username, endpointId },
+      { friendlyName: 1 }
+    ).lean();
+    if (!device) return;
+    nodeRedAlerts(
+      username,
+      endpointId,
+      '[' +
+        device.friendlyName +
+        '] ' +
+        'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' +
+        process.env.WEB_HOSTNAME +
+        '/help/troubleshoot/limits for more information.'
     );
-  } catch (err) {
-    logger.log('warn', '[Limiter] Failed to publish MQTT alert, error: ' + err);
-  }
-}
-// Nested attribute/ element tester
-function getSafe(fn) {
-  try {
-    return fn();
   } catch (e) {
-    return undefined;
+    logger.log('warn', '[Rate Limiter] GetState alert not sent', {
+      error: e.name,
+    });
   }
 }

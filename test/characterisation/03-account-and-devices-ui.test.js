@@ -81,7 +81,7 @@ module.exports = async (t, { app, fixtures }) => {
     const res = await agent
       .post('/account/' + user._id)
       .set('Origin', SITE_ORIGIN)
-      .send({ username: user.username, email: 'changed-' + user.email, country: 'us' });
+      .send({ username: user.username, email: 'changed-' + user.email, country: 'us', currentPassword: fixtures.PASSWORD });
     assert.equal(res.status, 201);
     assert.equal(res.body.email, 'changed-' + user.email);
     const saved = await Account.findById(user._id);
@@ -107,7 +107,7 @@ module.exports = async (t, { app, fixtures }) => {
     const res = await ownerAgent
       .post('/account/' + owner._id)
       .set('Origin', SITE_ORIGIN)
-      .send({ username: owner.username, email: owner.email.toUpperCase(), country: 'GB' });
+      .send({ username: owner.username, email: owner.email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD });
     assert.equal(res.status, 201);
     assert.equal((await Account.findById(owner._id)).email, owner.email.toUpperCase());
   });

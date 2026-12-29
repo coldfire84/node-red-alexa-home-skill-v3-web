@@ -221,7 +221,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('links in pages, articles, scripts and emails keep the language', async () => {
     const page = (await request(app).get('/de/help/start/first-device')).text;
-    const article = page.slice(page.indexOf('<article'), page.indexOf('</article>'));
+    // A translation behind the English links to the English article on
+    // purpose (hreflang="en"); every other link stays in German
+    const article = page
+      .slice(page.indexOf('<article'), page.indexOf('</article>'))
+      .replace(/<a href="[^"]*" hreflang="en">/g, '');
     assert.match(article, /href="\/de\/help\//, 'article links');
     assert.doesNotMatch(article, /href="\/help\/(?!flows\/)/, 'no English page links in a German article');
     const header = page.slice(page.indexOf('<header'), page.indexOf('</header>'));

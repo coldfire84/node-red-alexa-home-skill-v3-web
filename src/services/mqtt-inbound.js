@@ -20,18 +20,24 @@
 // sends) is ignored without being parsed. Other topics, topic levels over
 // MAX_LEVEL_LENGTH (MAX_CLIENT_ID_LENGTH for presence client IDs), payloads
 // over their limit and payloads that are not a JSON object are dropped
-// with one debug log line, without the username.
+// with one debug log line, without the username, as is presence whose
+// client ID names another account than its topic (counted in
+// stats.otherAccount).
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 
 const KINDS = ['response', 'state', 'presence'];
 const MAX_BYTES = 64 * 1024;
-const MAX_PRESENCE_BYTES = 1024;
+// The presence format's limit (a device list of up to 1,000 IDs)
+const MAX_PRESENCE_BYTES = require('./presence-format').MAX_PAYLOAD_BYTES;
 const MAX_LEVEL_LENGTH = 256;
 const MAX_CLIENT_ID_LENGTH = 128;
 
+const presenceFormat = require('./presence-format');
+
 const checked = new WeakMap(); // message Buffer -> { topic, result }
-const stats = { dropped: 0 };
+// otherAccount: presence whose client ID names another account (dropped)
+const stats = { dropped: 0, otherAccount: 0 };
 
 function drop(kind, reason) {
   stats.dropped += 1;
@@ -59,6 +65,14 @@ function check(topic, message) {
   const maxId = kind === 'presence' ? MAX_CLIENT_ID_LENGTH : MAX_LEVEL_LENGTH;
   if (levels[1].length > MAX_LEVEL_LENGTH || levels[2].length > maxId) {
     return drop(kind, 'topic level too long');
+  }
+  // <username>-nrash-<installId> must name the account it came from
+  if (
+    kind === 'presence' &&
+    presenceFormat.namesOtherAccount(levels[2], levels[1])
+  ) {
+    stats.otherAccount += 1;
+    return drop(kind, 'client ID of another account');
   }
   const bytes = sizeOf(message);
   const limit = kind === 'presence' ? MAX_PRESENCE_BYTES : MAX_BYTES;

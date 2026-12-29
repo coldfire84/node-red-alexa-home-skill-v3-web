@@ -22,7 +22,7 @@ light-bulb | Din enhet | Slås på, och sedan kan ditt flöde rapportera dess ny
 
 - Node-RED på en hemserver, en liten enkortsdator eller någon annan dator som alltid är på.
 - Alexa-appen eller Google Home-appen i telefonen.
-- Något att styra: smarta kontakter, lampor eller vad som helst som Node-RED kan prata med. Till att börja med behöver du ingen hårdvara alls: ditt första flöde visar bara kommandot i Node-RED.
+- Något att styra: smarta kontakter, lampor eller vad som helst som Node-RED kan prata med. Du kan börja utan någon hårdvara. Ditt första flöde visar bara kommandot i Node-RED.
 
 ## Stegen {#steps}
 

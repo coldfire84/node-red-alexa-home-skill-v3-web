@@ -48,7 +48,7 @@ A fila de baixo do fluxo escuta o tópico da própria luz. Sempre que o Zigbee2M
 
 1. Escolha **Copiar fluxo** e, a seguir, no Node-RED, abra o menu principal e escolha **Import**. Cole e escolha **Import**.
 2. Faça duplo clique em cada nó **alexa-smart-home-v3** (e no respetivo nó de estado), escolha a sua conta e o seu dispositivo e depois escolha **Done**.
-3. Escolha o seu broker nos dois nós MQTT. O fluxo utiliza o tópico [[topic]], criado a partir do nome do seu dispositivo. O Zigbee2MQTT utiliza, em vez disso, o friendly name do dispositivo: se forem diferentes, altere o nome na primeira função e no nó **mqtt in**.
+3. Escolha o seu broker nos dois nós MQTT. O fluxo utiliza o tópico [[topic]], criado a partir do nome do seu dispositivo. O Zigbee2MQTT utiliza, em vez disso, o friendly name do dispositivo. Se os dois nomes forem diferentes, altere o nome na primeira função e no nó **mqtt in**.
 4. Escolha **Deploy**. Por baixo do nó do dispositivo vê **connected**.
 
 ## Experimentar {#example}
@@ -66,9 +66,9 @@ Diga "Alexa, põe [[device]] a 40 por cento".
 4. A segunda função envia `{ "power": "ON", "brightness": 40 }` para o nó de estado, e as aplicações da Alexa e do Google mostram a luz ligada a 40%.
 
 ```check
-Abra a barra lateral de depuração e adicione um nó **debug** a seguir ao nó **mqtt in**: cada alteração da luz aparece aí. Se não chegar nada, verifique o friendly name e se os dois nós MQTT utilizam o mesmo broker que o Zigbee2MQTT.
+Abra a barra lateral de depuração e adicione um nó **debug** a seguir ao nó **mqtt in**. Cada alteração da luz aparece aí. Se não chegar nada, verifique o friendly name e se os dois nós MQTT utilizam o mesmo broker que o Zigbee2MQTT.
 ```
 
 ## Outros dispositivos Zigbee {#other}
 
-A mesma estrutura funciona para tomadas, sensores e estores: basta alterar as duas funções. O Zigbee2MQTT lista as propriedades de cada dispositivo na respetiva página do frontend do Zigbee2MQTT, em **Exposes**. Consulte [mensagens de estado](/help/reference/state-messages) para ver os nomes que o nó de estado aceita.
+O mesmo fluxo funciona para tomadas, sensores e estores se alterar as duas funções. O Zigbee2MQTT lista as propriedades de cada dispositivo na respetiva página do frontend do Zigbee2MQTT, em **Exposes**. Consulte [mensagens de estado](/help/reference/state-messages) para ver os nomes que o nó de estado aceita.

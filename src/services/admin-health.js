@@ -38,9 +38,10 @@ const THRESHOLDS = {
 
 const MINUS = '−';
 const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+const DASH = '—';
 const percent = (share, digits = 1) =>
   share === null || share === undefined
-    ? 'no commands'
+    ? DASH
     : (Math.round(share * 100 * 10 ** digits) / 10 ** digits).toLocaleString('en-GB', {
         minimumFractionDigits: digits,
       }) + '%';
@@ -49,7 +50,7 @@ const signed = (value, unit) =>
 const points = (delta) => signed(Math.round(delta * 1000) / 10, ' points');
 /** An approximate percentile ({ ms } or { over }) as page text. */
 function about(q) {
-  if (!q) return 'no commands';
+  if (!q) return DASH;
   if (q.over) return 'over ' + (q.over / 1000).toLocaleString('en-GB') + ' s';
   return 'about ' + fmt(q.ms) + ' ms';
 }
@@ -69,9 +70,9 @@ function level(value, limits, lower) {
   return 'ok';
 }
 
-const STATUS_TEXT = { ok: 'Inside its limit', warning: 'Needs a look', critical: 'Over its limit', none: '' };
+const STATUS_TEXT = { ok: 'Within limit', warning: 'Near limit', critical: 'Over limit', none: '' };
 const judged = (status, commands) =>
-  status === 'none' ? (commands ? 'Too few commands to judge' : 'No commands yet') : STATUS_TEXT[status];
+  status === 'none' ? (commands ? 'Too few commands to judge' : 'No commands') : STATUS_TEXT[status];
 
 /** The five tiles, in page order. */
 function tiles(stats) {
@@ -79,29 +80,46 @@ function tiles(stats) {
   const now = h.current;
   const before = h.previous;
   const enough = now.commands >= THRESHOLDS.minimumCommands;
-  const vs = 'on the ' + h.windowDays + ' days before';
+  const vs = 'against the previous ' + h.windowDays + ' days';
   const nr = stats.nodeRed;
   const d = stats.devices;
   const out = [];
 
   // Node-RED clients: live, from this web process; no history is kept.
-  // None connected while some account's Node-RED answered a command in
-  // the last 24 hours (a response message seen by this web process; a
-  // state report alone does not count) means the web app has lost the
-  // broker or its presence subscription.
-  const counted = Boolean(nr && nr.presenceAvailable);
-  const clients = !counted ? 'none' : nr.clientsOnline === 0 && nr.answeredAccounts24h > 0 ? 'critical' : 'ok';
+  // None connected while some account whose Node-RED sends presence (add-in
+  // 0.5 and later, seen in the last 24 hours) answered a command in the
+  // last 24 hours (a response message seen by this web process; a state
+  // report alone does not count) means the web app has lost the broker or
+  // its presence subscription. Older add-ins send no presence, so they
+  // alone never make it fail.
+  // Counted only while the broker has granted the presence subscription on
+  // this connection; a refusal or failure is over the limit, as nothing
+  // connected can be seen.
+  const grant = nr && nr.presenceAvailable ? nr.presenceSubscription : null;
+  const counted = grant === 'granted';
+  const notGranted = grant === 'refused' || grant === 'failed';
+  const clients = notGranted
+    ? 'critical'
+    : !counted
+      ? 'none'
+      : nr.clientsOnline === 0 && nr.answeredWithPresence24h > 0
+        ? 'critical'
+        : 'ok';
   out.push({
     id: 'clients',
-    label: 'Node-RED clients connected',
-    value: counted ? fmt(nr.clientsOnline) : 'Not counted',
-    sub: counted ? fmt(nr.accountsOnline) + ' accounts, now' : 'Presence messages are not read yet',
+    label: 'Node-RED add-ins connected',
+    value: counted ? fmt(nr.clientsOnline) : DASH,
+    sub: counted ? fmt(nr.accountsOnline) + ' accounts' : 'Presence subscription ' + (grant || 'not known'),
     delta: null,
     trend: null,
-    trendNote: 'Counted live; no history is kept',
+    trendNote: 'Live count. No history is kept.',
     status: clients,
-    phrase: 'Node-RED clients connected',
-    statusText: clients === 'critical' ? 'None connected, though Node-RED answered commands in the last 24 hours' : STATUS_TEXT[clients],
+    phrase: 'Node-RED add-ins connected',
+    statusText: notGranted
+      ? 'The broker did not grant the presence subscription'
+      : clients === 'critical'
+        ? 'No add-in is connected, but add-ins from version 0.5 answered commands in the last 24 hours'
+        : STATUS_TEXT[clients],
   });
 
   const share = level(enough ? now.acknowledgedShare : null, THRESHOLDS.acknowledgedShare, true);
@@ -127,7 +145,7 @@ function tiles(stats) {
     id: 'p95',
     label: 'Time to acknowledge, p95',
     value: about(now.p95),
-    sub: 'Answered in time only, last ' + h.windowDays + ' days',
+    sub: 'Answers in time, last ' + h.windowDays + ' days',
     delta: p95Delta === null ? null : signed(p95Delta, ' ms') + ' ' + vs,
     trend: h.daily.map((r) => ({ day: r.day, value: msOf(r.p95), text: 'p95 ' + about(r.p95) })),
     status: p95,
@@ -138,16 +156,16 @@ function tiles(stats) {
   const problems = level(enough ? now.problemShare : null, THRESHOLDS.problemShare, false);
   out.push({
     id: 'problems',
-    label: 'No answer or an error',
+    label: 'No answer or error',
     value: percent(now.problemShare),
     sub: fmt(now.problems) + ' commands, last ' + h.windowDays + ' days',
     delta:
       now.problemShare !== null && before.problemShare !== null
         ? points(now.problemShare - before.problemShare) + ' ' + vs
         : null,
-    trend: h.daily.map((r) => ({ day: r.day, value: r.problemShare, text: percent(r.problemShare) + ' no answer or an error' })),
+    trend: h.daily.map((r) => ({ day: r.day, value: r.problemShare, text: percent(r.problemShare) + ' no answer or error' })),
     status: problems,
-    phrase: 'no answer or an error',
+    phrase: 'no answer or error',
     statusText: judged(problems, now.commands),
   });
 
@@ -158,10 +176,10 @@ function tiles(stats) {
     id: 'left-out',
     label: 'Left out of Alexa discovery',
     value: fmt(leftOut),
-    sub: (leftOutShare === null ? 'No devices' : (leftOut ? percent(leftOutShare, 2) + ' of ' : 'None of ') + fmt(d.total) + ' devices') + ', now',
+    sub: leftOutShare === null ? 'No devices' : (leftOut ? percent(leftOutShare, 2) : '0') + ' of ' + fmt(d.total) + ' devices',
     delta: null,
     trend: null,
-    trendNote: 'Counted from the stored devices; no history is kept',
+    trendNote: 'Counted from stored devices. No history is kept.',
     status: left,
     phrase: 'left out of Alexa discovery',
     statusText: STATUS_TEXT[left],
@@ -177,13 +195,13 @@ function summary(list) {
   if (critical.length) {
     return {
       status: 'critical',
-      text: 'Over its limit: ' + names(critical) + '.' + (warning.length ? ' Needs a look: ' + names(warning) + '.' : ''),
+      text: 'Over the limit for ' + names(critical) + '.' + (warning.length ? ' Near the limit for ' + names(warning) + '.' : ''),
     };
   }
-  if (warning.length) return { status: 'warning', text: 'Needs a look: ' + names(warning) + '.' };
+  if (warning.length) return { status: 'warning', text: 'Near the limit for ' + names(warning) + '.' };
   return list.some((t) => t.status === 'ok')
-    ? { status: 'ok', text: 'Every figure with a limit is inside it.' }
-    : { status: 'none', text: 'Not enough data yet to judge.' };
+    ? { status: 'ok', text: 'All figures are within their limits.' }
+    : { status: 'none', text: 'There is not enough data to judge the figures.' };
 }
 
 module.exports = { THRESHOLDS, tiles, summary, level, about, percent };

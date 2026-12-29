@@ -22,7 +22,7 @@ light-bulb | Twoje urządzenie | Włącza się, a potem Twój przepływ może zg
 
 - Node-RED na serwerze domowym, małym komputerze jednopłytkowym lub dowolnym komputerze, który jest stale włączony.
 - Aplikację Alexa lub aplikację Google Home na telefonie.
-- Coś do sterowania: inteligentne wtyczki, światła lub cokolwiek, z czym Node-RED potrafi się komunikować. Na początek nie potrzebujesz żadnego sprzętu: Twój pierwszy przepływ tylko pokazuje polecenie w Node-RED.
+- Coś do sterowania: inteligentne wtyczki, światła lub cokolwiek, z czym Node-RED potrafi się komunikować. Możesz zacząć bez żadnego sprzętu. Twój pierwszy przepływ tylko pokazuje polecenie w Node-RED.
 
 ## Kroki {#steps}
 

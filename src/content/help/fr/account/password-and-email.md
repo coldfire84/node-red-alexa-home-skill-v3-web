@@ -17,3 +17,5 @@ Choisissez **Se connecter**, puis le lien pour réinitialiser votre mot de passe
 ## Adresse e-mail et pays {#email}
 
 Modifiez-les dans **Mon compte** et choisissez **Enregistrer**. Votre nom d'utilisateur ne peut pas être modifié.
+
+Quand vous changez votre adresse e-mail, nous envoyons un lien de vérification à la nouvelle adresse. Ouvrez-le dans les 12 heures. En attendant, vous pouvez toujours vous connecter et Node-RED continue de fonctionner. Nous envoyons aussi un e-mail à votre ancienne adresse pour signaler le changement. Tant que vous n'avez pas vérifié la nouvelle adresse, les e-mails de réinitialisation du mot de passe sont envoyés à votre ancienne adresse.

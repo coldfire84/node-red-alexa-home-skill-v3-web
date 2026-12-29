@@ -13,10 +13,11 @@ const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'
 for (const name of ['MQTT_USER', 'MQTT_PASSWORD', 'MQTT_PORT', 'MQTT_URL', 'MAIL_SERVER', 'MAIL_USER', 'MAIL_PASSWORD']) {
   delete process.env[name];
 }
+// The bar's version is the default (services/preview.js)
+delete process.env.PREVIEW_VERSION;
 Object.assign(process.env, {
   NODE_ENV: 'test',
   PREVIEW_MODE: '1',
-  PREVIEW_VERSION: '0.57',
   BRAND: 'Test Brand',
   WEB_HOSTNAME: 'red.example.test',
   MONGO_USER: 'unused',
@@ -74,6 +75,7 @@ stub(srcFile('loaders/limiter'), {
   assistantAddressLimiter: passThrough(),
   googleAccountLimiter: passThrough(),
   alexaGrantAccountLimiter: passThrough(),
+  emailChangeAccountLimiter: passThrough(),
 });
 // The log lines, to find the start-up line
 const logger = require(srcFile('loaders/logger'));
@@ -169,6 +171,73 @@ async function main() {
     out.publish = await new Promise((resolve) =>
       mqttClient.publish('command/previewuser/1', '{}', (e) => resolve(e ? e.name : 'published'))
     );
+    // Scheduled tasks and notifications: nothing starts, nothing is written
+    const tasks = require(srcFile('services/scheduled-tasks'));
+    const notifications = require(srcFile('services/notifications'));
+    tasks.start();
+    tasks.poke();
+    await tasks.tick();
+    out.taskRequest = await tasks.requestRunAsync('inactive-accounts', { mode: 'dry', by: 'previewuser' }).then(
+      () => 'requested',
+      (e) => e.status + ' ' + e.message
+    );
+    out.taskStatus = await tasks.statusAsync().then((s) => ({ preview: s.preview, tasks: s.tasks.length }));
+    await notifications.notify({
+      type: 'task.failed',
+      key: 'inactive-accounts',
+      facts: { task: 'inactive-accounts', status: 'failed', reason: 'bad limit', failures: 1, at: new Date() },
+    });
+    out.notices = await notifications.activeAsync();
+    // Pages in preview: an admin sees the task page, and every change to a
+    // task or an alert is refused; a change of email address is refused
+    const PASSWORD = 'Correct-Horse-42';
+    const admin = await Account.register(
+      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, superuser: true }),
+      PASSWORD
+    );
+    const ORIGIN = 'https://' + process.env.WEB_HOSTNAME;
+    const agent = request.agent(app);
+    out.adminLogin = (await agent.post('/login').set('Origin', ORIGIN).type('form').send({ username: admin.username, password: PASSWORD })).status;
+    const tasksPage = await agent.get('/admin/tasks').set('Accept', 'text/html');
+    out.adminTasksPage = tasksPage.status;
+    out.adminTasksReadOnly = /This page is read-only in the preview/.test(tasksPage.text);
+    const taskPage = await agent.get('/admin/tasks/inactive-accounts').set('Accept', 'text/html');
+    out.adminTaskPage = taskPage.status;
+    out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);
+    const post = (url, body) =>
+      agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
+    // Statistics and Unused accounts count when opened, with nothing stored
+    const statsPage = await agent.get('/admin/stats').set('Accept', 'text/html');
+    const unusedPage = await agent.get('/admin/unused-accounts').set('Accept', 'text/html');
+    out.countPages = [statsPage, unusedPage].map((p) => ({
+      status: p.status,
+      counted: /Counted at <time/.test(p.text),
+      countAgainLink: /\?refresh=1">Count again<\/a>/.test(p.text),
+      countTaskButton: /data-count-task=/.test(p.text),
+    }));
+    out.countRun = {
+      stats: await post('/admin/tasks/count-statistics/run', { mode: 'apply' }),
+      unused: await post('/admin/tasks/count-unused-accounts/run', { mode: 'apply' }),
+    };
+    out.taskChanges = {
+      on: await post('/admin/tasks/inactive-accounts/enabled', { enabled: true, version: 0 }),
+      off: await post('/admin/tasks/inactive-accounts/enabled', { enabled: false, version: 0 }),
+      hour: await post('/admin/tasks/inactive-accounts/schedule', { hourUtc: 4, version: 0 }),
+      run: await post('/admin/tasks/inactive-accounts/run', { mode: 'apply' }),
+      dry: await post('/admin/tasks/inactive-accounts/run', { mode: 'dry' }),
+      dismiss: await post('/admin/notifications/task.failed:inactive-accounts/dismiss', {}),
+    };
+    const before = await Account.findById(admin._id).lean();
+    const change = await agent
+      .post('/account/' + admin._id)
+      .set('Origin', ORIGIN)
+      .type('form')
+      .send({ email: 'changed@example.test', country: 'GB', currentPassword: PASSWORD });
+    out.emailChange = { status: change.status, text: change.text };
+    const after = await Account.findById(admin._id).lean();
+    out.emailChangeWrote = JSON.stringify(before) !== JSON.stringify(after);
+    out.emailChangeLinks = await mongoose.connection.db.collection('verifyemails').countDocuments({ email: 'changed@example.test' });
+    out.collections = (await mongoose.connection.db.listCollections().toArray()).map((c) => c.name).sort();
     out.counts = Object.assign({}, preview.counts);
     // A timer set from the app's code on purpose, so the test can tell the
     // timer record works

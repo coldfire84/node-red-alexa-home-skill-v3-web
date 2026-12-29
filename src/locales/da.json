@@ -13,7 +13,8 @@
     "account": "Min konto",
     "devices": "Mine enheder",
     "linking": "Tilknyt konto",
-    "credits": "Fotokreditering"
+    "credits": "Fotokreditering",
+    "logout": "Log ud"
   },
   "nav": {
     "main": "Hovednavigation",
@@ -46,14 +47,20 @@
     "link": "Læs denne side på dansk",
     "close": "Luk"
   },
+  "privacyNotice": {
+    "heading": "Vores privatlivspolitik ændres den {{date}}",
+    "text": "Fra den dato sletter vi konti, der ikke har været brugt i 1 år, og vi kan sende dig en e-mail om problemer med din Node-RED. Politikken viser alle ændringerne.",
+    "link": "Læs privatlivspolitikken",
+    "dismiss": "Luk"
+  },
   "footer": {
     "legal": "Juridisk",
     "privacy": "Privatlivspolitik",
     "terms": "Servicevilkår",
     "source": "Kildekode på GitHub",
     "credits": "Fotokreditering",
-    "runBy": "{{brand}} drives af CB-Net. Det er en uafhængig tjeneste, som hverken er lavet eller godkendt af Amazon, Google eller Node-RED-projektet. Alexa er et varemærke tilhørende Amazon, Google Home tilhørende Google og Node-RED tilhørende OpenJS Foundation. Du bruger tjenesten på egen risiko: dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den.",
-    "runByLinking": "{{brand}} drives af CB-Net. Det er en uafhængig tjeneste, som hverken er lavet eller godkendt af Amazon, Google eller Node-RED-projektet. Du bruger tjenesten på egen risiko: dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den."
+    "runBy": "{{brand}} er en uafhængig tjeneste, der drives af CB-Net. Amazon, Google og Node-RED-projektet har ikke lavet den og godkender den ikke. Alexa er et varemærke tilhørende Amazon, Google Home er et varemærke tilhørende Google, og Node-RED er et varemærke tilhørende OpenJS Foundation. Du bruger tjenesten på egen risiko. Dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den.",
+    "runByLinking": "{{brand}} er en uafhængig tjeneste, der drives af CB-Net. Amazon, Google og Node-RED-projektet har ikke lavet den og godkender den ikke. Du bruger tjenesten på egen risiko. Dens skabere er ikke ansvarlige for tab eller skade, der opstår ved brugen af den."
   },
   "common": {
     "close": "Luk"
@@ -125,7 +132,7 @@
   "register": {
     "heading": "Opret en konto",
     "username": "Brugernavn",
-    "usernameTitle": "5 til 15 tegn: kun små bogstaver a-z og tal 0-9.",
+    "usernameTitle": "Brug 5 til 15 tegn. Brug kun små bogstaver a-z og tal 0-9.",
     "usernameHelp": "5 til 15 tegn, kun små bogstaver a-z og tal 0-9. Du bruger det til at logge ind her og i Node-RED.",
     "email": "E-mailadresse",
     "emailTitle": "En e-mailadresse.",
@@ -194,7 +201,10 @@
     "detailsHeading": "Dine oplysninger",
     "passwordHeading": "Adgangskode",
     "tokensHeading": "Alexa og Google Home",
-    "deleteHeading": "Slet din konto"
+    "deleteHeading": "Slet din konto",
+    "emailNotVerified": "Denne adresse er ikke bekræftet. Åbn linket i den e-mail, vi har sendt til den.",
+    "sendNewLink": "Send et nyt link",
+    "currentPasswordHelp": "Skal bruges for at ændre din e-mailadresse."
   },
   "devices": {
     "warning": "Advarsel!",
@@ -521,7 +531,7 @@
     "signedIn": "Du er logget ind på dette websted som <strong translate=\"no\">{{name}}</strong>. Indtast adgangskoden for at tilknytte denne konto.",
     "otherAccount": "Brug en anden konto",
     "username": "Brugernavn",
-    "signInHelp": "Brug dit brugernavn og din adgangskode til {{brand}}, ikke din Amazon- eller Google-konto. Der skelnes mellem store og små bogstaver i brugernavnet.",
+    "signInHelp": "Log ind med dit brugernavn og din adgangskode til {{brand}}. Din Amazon- eller Google-konto virker ikke her. Der skelnes mellem store og små bogstaver i brugernavnet.",
     "password": "Adgangskode",
     "submit": "Tilknyt konto",
     "cancel": "Annuller",
@@ -561,7 +571,7 @@
     }
   },
   "api": {
-    "passwordComplexity": "Adgangskoden opfylder ikke kravene: mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
+    "passwordComplexity": "Adgangskoden skal have mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
     "emailFormat": "E-mailadressen har ikke det rigtige format.",
     "usernameFormat": "Brugernavnet har ikke det rigtige format.",
     "verificationSent": "Der er sendt en bekræftelsesmail til {{email}}. Bekræft din konto for at bruge tjenesten.",
@@ -603,7 +613,8 @@
     "unsafeFields": "Feltnavne må ikke begynde med $ eller indeholde et punktum.",
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
     "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen.",
-    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen."
+    "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen.",
+    "emailChangeNotSent": "Vi kunne ikke sende en e-mail til din nuværende adresse, så din e-mailadresse er ikke ændret. Prøv igen."
   },
   "email": {
     "verify": {
@@ -617,7 +628,13 @@
       "tooLate": "Hvis linket er udløbet, kan du bede om et nyt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "tooLateText": "Hvis linket er udløbet, kan du bede om et nyt på {{url}}",
       "heading": "Bekræft din e-mailadresse",
-      "button": "Bekræft din konto"
+      "button": "Bekræft din konto",
+      "changeSubject": "Bekræft den nye e-mailadresse til din {{brand}}-konto",
+      "changeIntro": "E-mailadressen til din {{brand}}-konto er ændret til denne adresse.",
+      "changeNeed": "Bekræft denne adresse for at fuldføre ændringen.",
+      "changeButton": "Bekræft denne adresse",
+      "changeMeanwhile": "Du kan logge ind, og Node-RED bliver ved med at virke, indtil du bekræfter denne adresse.",
+      "changeNotYou": "Hvis du ikke har en {{brand}}-konto, kan du se bort fra denne e-mail."
     },
     "reset": {
       "subject": "Nulstil din {{brand}}-adgangskode",
@@ -632,54 +649,87 @@
     },
     "inactive": {
       "warnSubject": "Din {{brand}}-konto bliver slettet den {{date}}",
-      "remindSubject": "Påmindelse: Din {{brand}}-konto bliver slettet den {{date}}",
+      "remindSubject": "Din {{brand}}-konto bliver slettet den {{date}}, hvis du ikke bruger den",
       "deletedSubject": "Din {{brand}}-konto er slettet",
       "warnHeading": "Din konto bliver slettet den {{date}}",
-      "warning": "Vi sletter konti, der ikke har været brugt i to år. Din {{brand}}-konto med brugernavnet {{username}} bliver slettet den {{date}}.",
-      "reminder": "Dette er en påmindelse om, at din {{brand}}-konto med brugernavnet {{username}} ikke har været brugt i to år og bliver slettet den {{date}}.",
+      "warning": "Vi sletter konti, der ikke har været brugt i 1 år. Din {{brand}}-konto med brugernavnet {{username}} bliver slettet den {{date}}.",
+      "reminder": "Dette er en påmindelse om, at din {{brand}}-konto med brugernavnet {{username}} bliver slettet den {{date}}, fordi den ikke er blevet brugt.",
       "what": "Når kontoen slettes, slettes dens enheder også, og dens forbindelser til Alexa og Google Home fjernes.",
       "keep": "Hvis du vil beholde din konto, skal du logge ind på {{url}} eller bruge en af dine enheder via Alexa, Google Home eller Node-RED før den {{date}}. Du behøver ikke at svare på denne e-mail.",
       "button": "Log ind og behold din konto",
-      "deleteNow": "Hvis du ikke længere har brug for kontoen, kan du slette den nu: Log ind, åbn {{page}}, og vælg {{button}}.",
+      "deleteNow": "Hvis du ikke længere har brug for kontoen, kan du slette den nu. Log ind, åbn {{page}}, og vælg {{button}}.",
       "deletedHeading": "Din konto er slettet",
-      "deleted": "Din {{brand}}-konto med brugernavnet {{username}} havde ikke været brugt i to år, så vi har slettet den sammen med dens enheder og dens forbindelser til Alexa og Google Home.",
+      "deleted": "Vi har slettet din {{brand}}-konto med brugernavnet {{username}}, fordi den ikke havde været brugt i 1 år. Vi har også slettet dens enheder og dens forbindelser til Alexa og Google Home.",
+      "backups": "Kopier i vores sikkerhedskopier bliver slettet inden for 30 dage.",
       "again": "Du kan til enhver tid oprette en ny konto på {{url}}.",
       "last": "Dette er den sidste e-mail, vi sender om denne konto."
+    },
+    "duplicate": {
+      "subject": "To kopier af din Node-RED er forbundet til {{brand}}",
+      "heading": "To kopier af din Node-RED bruger den samme forbindelse",
+      "problem": "To kopier af din Node-RED bruger den samme forbindelse til {{brand}} og afløser hele tiden hinanden.",
+      "account": "Det gælder din {{brand}}-konto, brugernavn {{username}}. Indtil du har løst det, kan kommandoer fra Alexa og Google Home nå en af kopierne eller gå tabt.",
+      "cause": "Det sker ofte, når en sikkerhedskopi af Node-RED bliver gendannet på en anden computer, eller når en Node-RED-mappe bliver kopieret.",
+      "fix": "Stop eller deaktiver den kopi, du ikke længere bruger.",
+      "after": "Den kopi, du beholder, forbinder igen af sig selv. Du behøver ikke at svare på denne e-mail.",
+      "often": "Vi sender højst denne e-mail én gang om ugen."
+    },
+    "changed": {
+      "subject": "E-mailadressen til din {{brand}}-konto er ændret",
+      "heading": "Din e-mailadresse er ændret",
+      "changed": "E-mailadressen til din {{brand}}-konto med brugernavnet {{username}} blev ændret {{date}}.",
+      "newAddress": "Den nye adresse er {{masked}}.",
+      "ifYou": "Hvis du selv har foretaget ændringen, kan du se bort fra denne e-mail.",
+      "resetNew": "Indtil den nye adresse er bekræftet, kan du nulstille din adgangskode fra loginsiden. E-mailen til nulstilling kommer til denne adresse.",
+      "notYou": "Hvis du ikke har foretaget ændringen, så skriv til os på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Hvis du ikke har foretaget ændringen, så skriv til os på {{contact}}."
     }
   },
   "legal": {
-    "translationNotice": "Denne side er en oversættelse, der stilles til rådighed af hensyn til brugervenligheden. Kun den engelske version er bindende; hvis denne oversættelse og den engelske version afviger fra hinanden, har den engelske version forrang.",
+    "translationNotice": "Denne side er en oversættelse, der stilles til rådighed af hensyn til brugervenligheden. Kun den engelske version er bindende. Hvis denne oversættelse og den engelske version afviger fra hinanden, har den engelske version forrang.",
     "englishVersion": "Læs den <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">engelske version</a>."
   },
   "privacy": {
     "heading": "Privatlivspolitik",
     "effective": "Ikrafttrædelsesdato: {{date}}",
+    "whatChanged": {
+      "unused": "Vi sletter konti, der ikke har været brugt i 1 år. Før var det 2 år. Vi sender en advarselsmail 30 dage før og en påmindelsesmail 7 dage før.",
+      "addIn": "Vi gemmer versionsgruppen for din Node-RED-tilføjelse og tidspunktet, hvor din Node-RED sidst meldte, at den var forbundet.",
+      "problems": "Vi kan sende dig en e-mail om problemer med din konto eller dens Node-RED, højst én gang om ugen for hver slags problem.",
+      "emailChange": "Når du ændrer din e-mailadresse, sender vi en e-mail til din tidligere adresse og beholder den, indtil du bekræfter den nye."
+    },
     "intro": "Denne erklæring forklarer, hvilke personoplysninger {{brand}} (tjenesten på {{fqdn}}) har om dig, hvorfor, hvor længe de gemmes, og hvilke rettigheder du har.",
     "whoHeading": "Hvem vi er",
-    "who": "CB-Net er det navn, som Chris Bradford, en privatperson, driver denne tjeneste under uden betaling. CB-Net er ikke en virksomhed. Chris Bradford er dataansvarlig for dine personoplysninger: den person, der bestemmer, hvordan de bruges, og som har ansvaret for dem.",
+    "who": "CB-Net er det navn, som Chris Bradford, en privatperson, driver denne tjeneste under uden betaling. CB-Net er ikke en virksomhed. Chris Bradford er dataansvarlig for dine personoplysninger. Det betyder, at han bestemmer, hvordan de bruges, og har ansvaret for dem.",
     "contact": "Send spørgsmål, anmodninger og klager om privatliv til <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "holdHeading": "Hvad vi gemmer og hvorfor",
     "colWhat": "Hvad",
     "colWhy": "Hvorfor",
     "colBasis": "Retsgrundlag",
-    "accountWhat": "Din konto: brugernavn, e-mailadresse, land, valg af sprog og adgangskode (gemt kun som envejs-hash)",
-    "accountWhy": "For at give dig en konto, logge dig ind, forbinde dine Node-RED-noder og sende kontomails som links til bekræftelse og nulstilling af adgangskode",
-    "devicesWhat": "De enheder, du tilføjer: navne, beskrivelser, typer, funktioner, rum, indstillinger og den seneste tilstand, dine flows rapporterer",
+    "accountWhat": "Dit brugernavn, din e-mailadresse, dit land, dit valg af sprog og din adgangskode. Adgangskoden gemmes kun som envejs-hash.",
+    "accountWhy": "For at give dig en konto, logge dig ind, forbinde dine Node-RED-noder og sende dig de e-mails, der er beskrevet under »E-mails, vi sender«",
+    "devicesWhat": "Navn, beskrivelse, type, funktioner, rum og indstillinger for hver enhed, du tilføjer, og den seneste tilstand, dine flows rapporterer",
     "devicesWhy": "For at beskrive dine enheder over for Alexa og Google Home og sende deres kommandoer videre til dine Node-RED-flows",
-    "linksWhat": "Forbindelser til Alexa og Google Home: de adgangstokens, de tjenester bruger til din konto, og din Alexa-region",
+    "linksWhat": "De adgangstokens, som Alexa og Google Home bruger til din konto, og din Alexa-region",
     "linksWhy": "For at Alexa og Google Home kan styre dine enheder og få opdateringer om dem",
     "lastUsedWhat": "Den dato, din konto sidst blev brugt fra Alexa, Google Home, Node-RED og dette website, og den første dag, Node-RED svarede (kun datoer, uden klokkeslæt)",
-    "lastUsedWhy": "For at finde konti, der ikke bruges længere, og for at vise, hvilke opsætningstrin der er klaret, i hjælpens tjekliste",
+    "lastUsedWhy": "For at finde ubrugte konti, så vi kan slette dem, og for at vise, hvilke opsætningstrin der er klaret, i hjælpens tjekliste",
+    "addInWhat": "Versionsgruppen for den Node-RED-tilføjelse, du bruger (fx 0.5.x), tidspunktet, hvor din Node-RED sidst meldte, at den var forbundet, og hvornår vi sidst sendte dig en e-mail om et problem med din Node-RED",
+    "addInWhy": "For at se, hvilke versioner af tilføjelsen der er i brug, før vi ændrer tjenesten, for at finde problemer med din Node-RED-forbindelse og for at begrænse, hvor ofte vi sender dig e-mails om dem",
     "logsWhat": "Server- og proxylogs: IP-adresse, tidspunkt, den adresse, der blev hentet, og browsertype",
     "logsWhy": "For at holde tjenesten sikker, stoppe misbrug som gentagne loginforsøg og rette fejl",
     "codesWhat": "Kortlivede links og koder til bekræftelse af e-mail, nulstilling af adgangskode og forbindelse til Alexa eller Google Home",
     "codesWhy": "For at bekræfte din e-mailadresse, lade dig nulstille din adgangskode og forbinde Alexa eller Google Home",
-    "basisContract": "Kontrakt: levering af den tjeneste, du har tilmeldt dig",
-    "basisInterests": "Legitime interesser: sikker drift af tjenesten og hjælp til at sætte den op",
-    "basisSecurity": "Legitime interesser: sikkerhed og pålidelighed",
+    "basisContract": "Kontrakt (for at levere den tjeneste, du har tilmeldt dig)",
+    "basisInterests": "Legitime interesser (for at drive tjenesten sikkert og hjælpe dig med at sætte den op)",
+    "basisSecurity": "Legitime interesser (for at holde tjenesten sikker og pålidelig)",
+    "addInMemory": "Hver gang Node-RED starter, sender tilføjelsen et tilfældigt id med sin forbindelsesbesked. Vi bruger det til at opdage to kopier af den samme installation. Vi holder det i hukommelsen i kort tid og gemmer det ikke.",
     "stats": "Vi gemmer også daglige totaler for, hvad tjenesten laver, fx hvor mange kommandoer der blev sendt. Det er kun optællinger, og de er ikke knyttet til dig eller dine enheder. At gemme disse totaler og slette ubrugte konti bygger på vores legitime interesse i at drive tjenesten godt.",
     "noMarketing": "Vi bruger ikke analyse- eller annoncetjenester, og vi sælger eller deler ikke dine data til markedsføring. Vi træffer ingen automatiske afgørelser om dig.",
     "required": "Du skal oplyse brugernavn, e-mailadresse og adgangskode for at have en konto. Uden dem kan vi ikke levere tjenesten.",
+    "emailsHeading": "E-mails, vi sender",
+    "emails": "Vi sender kun e-mails om din konto. Det er links til bekræftelse og nulstilling af adgangskode, en e-mail til din tidligere adresse, når du ændrer din e-mailadresse, advarselsmails, før vi sletter en ubrugt konto, og e-mails om problemer med din konto eller dens Node-RED. Et eksempel på et problem er to kopier af den samme Node-RED-installation, der hele tiden afløser hinanden. Vi sender højst én e-mail om ugen om hver slags problem. Vi sender ingen nyhedsbreve eller markedsføring.",
+    "emailChange": "Når du ændrer din e-mailadresse, sender vi en e-mail til din tidligere adresse, hvis den var bekræftet. Den e-mail viser den nye adresse med delen før @ skjult. Vi sender et bekræftelseslink til den nye adresse. Indtil du bekræfter den, beholder vi din tidligere bekræftede adresse, og e-mails til nulstilling af adgangskode går til den adresse.",
     "cookiesHeading": "Cookies og lagring i browseren",
     "cookiesIntro": "Vi bruger kun det, sitet skal bruge for at virke. Intet af det sporer dig på tværs af websites, så vi beder ikke om samtykke.",
     "colName": "Navn",
@@ -704,8 +754,8 @@
     "emailRole": "Sender kontomails",
     "routingRole": "Modtager mails sendt til vores adresser og videresender dem",
     "awsRole": "Kører Alexa-skillens kode, som sender Alexa-anmodninger videre til tjenesten. Den gemmer ingen personoplysninger ud over kortlivede logs.",
-    "alexaRole": "Når du forbinder Alexa: modtager din enhedsliste og tilstand og sender dine kommandoer",
-    "googleRole": "Når du forbinder Google Home: modtager din enhedsliste og tilstand og sender dine kommandoer",
+    "alexaRole": "Modtager din enhedsliste og tilstand og sender dine kommandoer, når du forbinder Alexa",
+    "googleRole": "Modtager din enhedsliste og tilstand og sender dine kommandoer, når du forbinder Google Home",
     "whereUk": "Storbritannien",
     "whereGlobal": "Verdensomspændende netværk, også i USA",
     "whereZoho": "Zohos datacenter i EU",
@@ -718,7 +768,11 @@
     "transfers": "Nogle af disse leverandører håndterer data uden for Storbritannien. Overførsler til Det Europæiske Økonomiske Samarbejdsområde er dækket af Storbritanniens regler om tilstrækkeligt beskyttelsesniveau. Overførsler til USA er dækket af den britiske udvidelse af EU-US Data Privacy Framework, hvis virksomheden er certificeret, og ellers af standardkontraktbestemmelser.",
     "keepHeading": "Hvor længe vi gemmer det",
     "keepAccount": "Din konto, dine enheder og forbindelser",
-    "keepAccountFor": "Indtil du sletter din konto. En konto, der ikke er brugt i 2 år, slettes efter en advarsel på mail 30 dage før og en påmindelse 7 dage før.",
+    "keepAccountFor": "Indtil du sletter din konto, eller indtil den ikke har været brugt i 1 år. Se »Ubrugte konti« nedenfor.",
+    "keepAddIn": "Versionsgruppe for Node-RED-tilføjelsen, tidspunkt for seneste forbindelse og dato for den seneste e-mail om et problem",
+    "keepAddInFor": "Indtil du sletter din konto",
+    "keepPrevious": "Din tidligere e-mailadresse, efter du har ændret den",
+    "keepPreviousFor": "Indtil du bekræfter den nye adresse eller sletter din konto",
     "keepTokens": "Tokens til Alexa og Google Home",
     "keepTokensFor": "Indtil du fjerner forbindelserne eller sletter din konto. Tokens udløber også og fornyes.",
     "keepLogs": "Server- og proxylogs",
@@ -730,7 +784,9 @@
     "keepSessions": "Loginsessioner",
     "keepStats": "Daglige brugstotaler (anonyme)",
     "keepStatsFor": "400 dage",
-    "deleted": "Når du sletter din konto, sletter vi straks din konto, dine enheder, enhedernes tilstand og forbindelserne til Alexa og Google Home. Kopier i sikkerhedskopier forsvinder, når de sikkerhedskopier udløber.",
+    "deleted": "Når du sletter din konto, sletter vi straks din konto, dine enheder, enhedernes tilstand og forbindelserne til Alexa og Google Home. Vi sletter de samme data, når vi sletter en ubrugt konto. Kopier i sikkerhedskopier bliver slettet, når de sikkerhedskopier udløber.",
+    "unusedHeading": "Ubrugte konti",
+    "unused": "En konto tæller som brugt, når du logger ind på dette websted, når din Node-RED sender en besked, eller når Alexa eller Google Home kontakter tjenesten for den. Når Alexa eller Google Home fornyer deres forbindelse, tæller det også som brug. Hvis en konto ikke har været brugt i 1 år, sletter vi den sammen med dens enheder og dens forbindelser til Alexa og Google Home. Vi sender en advarselsmail 30 dage før sletningsdagen og en påmindelsesmail 7 dage før den. Al brug før sletningsdagen bevarer kontoen. Hver advarselsmail giver mindst 30 dages varsel, så en sletning kan ske senere end 1 år efter den seneste brug. Vi registrerer brug fra 24. dec. 2026, så ingen konto bliver slettet før 24. dec. 2027. Vi sender disse e-mails, også selvom din adresse ikke er bekræftet.",
     "rightsHeading": "Dine rettigheder",
     "rightsIntro": "Du har ret til at:",
     "rightAccess": "få en kopi af dine personoplysninger",
@@ -739,7 +795,7 @@
     "rightRestrict": "få brugen af dem begrænset",
     "rightPortable": "modtage dine data i et overførbart format",
     "rightComplain": "klage til os og til ICO",
-    "object": "<strong>Du har ret til at gøre indsigelse</strong> mod vores brug af dine data, hvor vi bygger på legitime interesser (datoerne for seneste brug, logs og brugstotaler). Send os en mail, så stopper vi, medmindre vi har en tvingende grund, fx at undersøge misbrug.",
+    "object": "<strong>Du har ret til at gøre indsigelse</strong> mod vores brug af dine data, hvor vi bygger på legitime interesser. Det gælder datoerne for seneste brug, oplysningerne om Node-RED-tilføjelsen, logs og brugstotaler. Send os en mail, så stopper vi, medmindre vi har en tvingende grund, fx at undersøge misbrug.",
     "howTo": "Send en mail til <a href=\"mailto:{{email}}\">{{email}}</a> for at bruge en af disse rettigheder. Vi svarer inden for en måned. Hvis du beder om en kopi af dine data, sender vi den inden for samme måned. Du kan selv slette din konto under Min konto eller bede os om at slette den.",
     "complaintsHeading": "Klager",
     "complaints": "Hvis du er utilfreds med, hvordan vi bruger dine data, så fortæl os det først på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekræfter modtagelsen af klager inden for 30 dage.",
@@ -747,7 +803,7 @@
     "ageHeading": "Alder",
     "age": "Tjenesten er for personer på 18 år og derover.",
     "changesHeading": "Ændringer af denne privatlivspolitik",
-    "changesNotice": "Vi giver dig besked med en tydelig meddelelse på vores Tjeneste, før ændringen træder i kraft, og opdaterer \"ikrafttrædelsesdatoen\" øverst i denne privatlivspolitik."
+    "changesNotice": "Før en ændring af denne privatlivspolitik træder i kraft, viser vi en meddelelse på sitet og opdaterer ikrafttrædelsesdatoen øverst på denne side."
   },
   "terms": {
     "heading": "CB-Net-servicevilkår",
@@ -921,7 +977,7 @@
       "frontDoor": "Hoveddør"
     },
     "photos": {
-      "hero": "En lys stue: en hvid sofa, en standerlampe med kugleskærm og et bredt vindue ud mod træer",
+      "hero": "En lys stue med en hvid sofa, en standerlampe med kugleskærm og et bredt vindue ud mod træer",
       "blinds": "Morgensol gennem persienner, der kaster striber på hvidt sengetøj",
       "kitchen": "Et lyst køkkenbord med en messinghane, krydderurter og en skål æbler",
       "evening": "En stue i skumringen med tændte lamper ved en hjørnesofa",
@@ -998,7 +1054,7 @@
     "signIn": "Log ind"
   },
   "preview": {
-    "bar": "Forhåndsvisning {{version}} — rigtige data, ændringer gemmes",
+    "bar": "Forhåndsvisning {{version}}. Denne forhåndsvisning bruger rigtige data og gemmer dine ændringer.",
     "label": "Forhåndsvisning",
     "noEmail": "Der sendes ingen mails i forhåndsvisningen."
   }

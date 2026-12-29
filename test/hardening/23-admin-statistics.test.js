@@ -232,24 +232,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       presenceAvailable: true,
       accountsOnline: 3,
       clientsOnline: 4,
+      // The version comes from the message only, never the client ID, and
+      // is counted in fixed groups
       versions: [
-        { version: '0.5.0', clients: 2 },
-        { version: '0.5.1', clients: 1 },
-        { version: 'unknown', clients: 1 },
+        { version: '0.5.x', clients: 2 },
+        { version: 'unknown', clients: 2 },
       ],
       activeAccounts24h: 2,
       answeredAccounts24h: 1,
+      answeredWithPresence24h: 1,
       withoutPresence24h: 1,
+      presenceSubscription: null,
+      subscriptions: null,
     });
     // Retained messages come again after a reconnect
     nodeRed.reset();
     assert.equal(nodeRed.summary().clientsOnline, 0);
     // The default counter: presence is available when this build subscribes
-    // to it (the presence change), whichever order the changes merged in
-    assert.equal(
-      require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable,
-      Boolean(require(path.join(SRC, 'loaders', 'mqtt')).presence)
-    );
+    // to it (services/mqtt-topics.js)
+    assert.equal(require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable, true);
     // At most MAX_CLIENTS clients per account, the oldest dropped
     const { createNodeRedClients, MAX_CLIENTS } = require(path.join(SRC, 'services', 'node-red-clients'));
     const capped = createNodeRedClients({ presenceAvailable: () => true });
@@ -281,7 +282,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const send = (topic, payload) => counter.handle(topic, Buffer.from(payload), {});
     send('presence/m1/c1', 'not json');
     send('presence/m1/c2', '[1]');
-    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(2000) }));
+    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }));
     send('presence/m1/' + 'c'.repeat(200), JSON.stringify({ status: 'online', version: '0.5.0' }));
     send('presence/m1', JSON.stringify({ status: 'online' }));
     send('presence/m1/c4/x', JSON.stringify({ status: 'online' }));
@@ -297,16 +298,16 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       versions: [],
       activeAccounts24h: 0,
       answeredAccounts24h: 0,
+      answeredWithPresence24h: 0,
       withoutPresence24h: 0,
+      presenceSubscription: null,
+      subscriptions: null,
     });
-    // A version read from the client ID is at most four digits a part
+    // The client ID's length is bounded; a version is never read from it
     send('presence/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));
     send('presence/m3/nrash-12345.0.0-x', JSON.stringify({ status: 'online' }));
     send('presence/m3/nrash-1234.0.0-x', JSON.stringify({ status: 'online' }));
-    assert.deepEqual(counter.summary().versions, [
-      { version: '1234.0.0', clients: 1 },
-      { version: 'unknown', clients: 1 },
-    ]);
+    assert.deepEqual(counter.summary().versions, [{ version: 'unknown', clients: 2 }]);
   });
 
   await t.test('results are cached for 10 minutes; refresh counts again', async () => {
@@ -336,11 +337,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await fixtures.createDevice(member, { friendlyName: 'Statistics Lamp' });
 
   await t.test('superuser sees the page; it lists no account or device', async () => {
-    adminStats.clearCache();
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
+    // The page shows the stored count of the Count statistics task
+    await adminStats.countAndSaveAsync();
     const res = await admin.get('/admin/stats');
     assert.equal(res.status, 200);
-    for (const heading of ['Health now', 'Trends', 'Breakdowns', 'Diagnostics']) {
+    for (const heading of ['Health', 'Trends', 'Breakdowns', 'Diagnostics']) {
       assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
     }
     // The section links, and the anchors the page had before
@@ -354,20 +356,21 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(res.text.split('<li class="tile').length - 1, 5);
     assert.equal(res.text.split('<details class="stats-part"').length - 1, 5, 'diagnostics parts are closed');
     assert.doesNotMatch(res.text, /<details class="stats-part"[^>]* open/);
-    // No inline styles or scripts in the page body
+    // No inline styles or scripts in the page body (Count again has its
+    // own script file)
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
-    assert.doesNotMatch(body, /<style|style="|<script/);
+    assert.doesNotMatch(body, /<style|style="|<script(?! src="\/static\/js\/admin-count\.js"><\/script>)/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
     // "Without presence" sits under the count it is taken from (accounts that
     // answered or reported state), not under answered commands
     assert.match(
       res.text,
-      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, without presence[^<]*<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
+      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
     );
     assert.match(res.text, /<caption>Active accounts/);
     assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
-    assert.match(res.text, /All days and months are UTC/);
-    assert.match(res.text, /percentiles \(approximate/);
+    assert.match(res.text, /Dates are UTC/);
+    assert.match(res.text, /approximate percentiles/);
     // Every chart is an image with a title and a description
     const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
     assert.ok(svgs.length >= 10, svgs.length + ' charts');
@@ -381,9 +384,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
-    // Second load comes from the cache
-    assert.match((await admin.get('/admin/stats')).text, /from the 10 minute cache/);
-    assert.doesNotMatch((await admin.get('/admin/stats?refresh=1')).text, /from the 10 minute cache/);
+    // When it was counted, and Count again, which starts the task
+    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-statistics">Count statistics<\/a> task\./);
+    assert.match(res.text, /data-count-task="count-statistics" data-count-page="\/admin\/stats"/);
+    assert.match(res.text, /data-count-start>Count again<\/button>/);
+    assert.match(res.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {

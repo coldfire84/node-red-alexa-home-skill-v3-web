@@ -21,4 +21,4 @@ I dispositivi arrivano ad Alexa e Google pochi secondi dopo il salvataggio, una 
 
 Modifica il dispositivo in **I miei dispositivi** e scegli **Salva** senza cambiare nulla. In questo modo viene inviato di nuovo ad Alexa e Google.
 
-Se mancano più dispositivi, scollega la skill Alexa nell'app Alexa e collegala di nuovo: il collegamento invia tutti i tuoi dispositivi.
+Se mancano più dispositivi, scollega la skill Alexa nell'app Alexa e collegala di nuovo. Il collegamento invia tutti i tuoi dispositivi.

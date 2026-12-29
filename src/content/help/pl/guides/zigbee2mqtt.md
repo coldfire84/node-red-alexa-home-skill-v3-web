@@ -48,7 +48,7 @@ Dolny rząd przepływu nasłuchuje na własnym temacie światła. Za każdym raz
 
 1. Wybierz **Kopiuj przepływ**, a potem w Node-RED otwórz menu główne i wybierz **Import**. Wklej przepływ i wybierz **Import**.
 2. Kliknij dwukrotnie każdy węzeł **alexa-smart-home-v3** (i jego węzeł stanu), wybierz swoje konto i urządzenie, a potem wybierz **Done**.
-3. W obu węzłach MQTT wybierz swój broker. Przepływ używa tematu [[topic]], utworzonego z nazwy Twojego urządzenia. Zigbee2MQTT używa zamiast tego przyjaznej nazwy (friendly name) urządzenia: jeśli się różnią, zmień nazwę w pierwszej funkcji i w węźle **mqtt in**.
+3. W obu węzłach MQTT wybierz swój broker. Przepływ używa tematu [[topic]], utworzonego z nazwy Twojego urządzenia. Zigbee2MQTT używa zamiast tego przyjaznej nazwy (friendly name) urządzenia. Jeśli te dwie nazwy się różnią, zmień nazwę w pierwszej funkcji i w węźle **mqtt in**.
 4. Wybierz **Deploy**. Pod węzłem urządzenia widać **connected**.
 
 ## Wypróbuj {#example}
@@ -66,9 +66,9 @@ Powiedz „Alexa, set [[device]] to 40 percent”.
 4. Druga funkcja wysyła `{ "power": "ON", "brightness": 40 }` do węzła stanu, a aplikacje Alexa i Google pokazują światło włączone na 40%.
 
 ```check
-Otwórz pasek boczny debugowania i dodaj węzeł **debug** za węzłem **mqtt in**: każda zmiana światła pojawi się tam. Jeśli nic nie dociera, sprawdź przyjazną nazwę i to, czy oba węzły MQTT używają tego samego brokera co Zigbee2MQTT.
+Otwórz pasek boczny debugowania i dodaj węzeł **debug** za węzłem **mqtt in**. Każda zmiana światła pojawi się tam. Jeśli nic nie dociera, sprawdź przyjazną nazwę i to, czy oba węzły MQTT używają tego samego brokera co Zigbee2MQTT.
 ```
 
 ## Inne urządzenia Zigbee {#other}
 
-Ten sam układ działa dla wtyczek, czujników i rolet: wystarczy zmienić obie funkcje. Zigbee2MQTT wymienia właściwości każdego urządzenia na jego stronie we frontendzie Zigbee2MQTT, w sekcji **Exposes**. W [wiadomościach stanu](/help/reference/state-messages) znajdziesz nazwy, które przyjmuje węzeł stanu.
+Ten sam przepływ działa dla wtyczek, czujników i rolet, jeśli zmienisz obie funkcje. Zigbee2MQTT wymienia właściwości każdego urządzenia na jego stronie we frontendzie Zigbee2MQTT, w sekcji **Exposes**. W [wiadomościach stanu](/help/reference/state-messages) znajdziesz nazwy, które przyjmuje węzeł stanu.

@@ -22,7 +22,7 @@ light-bulb | Jūsų įrenginys | Įsijungia, o tada jūsų srautas gali pranešt
 
 - Node-RED, veikiančio namų serveryje, nedideliame vienos plokštės kompiuteryje ar bet kuriame nuolat įjungtame kompiuteryje.
 - Alexa arba Google Home programėlės telefone.
-- Ko nors, ką valdysite: išmaniųjų kištukų, šviestuvų ar bet ko, su kuo Node-RED gali susikalbėti. Pradžiai jokios įrangos nereikia: pirmasis srautas tik parodo komandą Node-RED.
+- Ko nors, ką valdysite: išmaniųjų kištukų, šviestuvų ar bet ko, su kuo Node-RED gali susikalbėti. Pradėti galite be jokios įrangos. Pirmasis srautas tik parodo komandą Node-RED.
 
 ## Žingsniai {#steps}
 

@@ -8,7 +8,7 @@ related: reference/state-messages, devices/types
 
 Chaque message d'un nœud **alexa-smart-home-v3** contient `msg.command` (la commande) et `msg.payload` (sa valeur), identiques pour Alexa et Google chaque fois que les deux envoient la commande. Il contient aussi `msg.name` (le nom de l'appareil) et `msg.acknowledge`.
 
-Les messages d'Alexa contiennent aussi `msg.extraInfo` (généralement vide) ; ceux de Google contiennent `msg.params` (les paramètres propres à Google). Conservez `msg._messageId`, `msg._endpointId` et `msg._confId` si vous envoyez le message à un nœud de réponse.
+Les messages d'Alexa contiennent aussi `msg.extraInfo`, qui est généralement vide. Les messages de Google contiennent `msg.params`, qui contient les paramètres propres à Google. Conservez `msg._messageId`, `msg._endpointId` et `msg._confId` si vous envoyez le message à un nœud de réponse.
 
 | Interface | msg.command | msg.payload | Source |
 |---|---|---|---|

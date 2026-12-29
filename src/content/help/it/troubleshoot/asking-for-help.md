@@ -6,7 +6,7 @@ source: 1
 related: troubleshoot/not-responding
 ---
 
-Chiedi nel [repository GitHub](https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues) di questo servizio. Prima cerca tra le issue esistenti: qualcuno potrebbe aver già chiesto.
+Chiedi nel [repository GitHub](https://github.com/coldfire84/node-red-alexa-home-skill-v3-web/issues) di questo servizio. Prima cerca tra le issue esistenti, perché qualcuno potrebbe aver già chiesto.
 
 ## Includi {#include}
 

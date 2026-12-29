@@ -48,7 +48,7 @@ Die untere Reihe des Flows hört auf das eigene Topic des Lichts. Jedes Mal, wen
 
 1. Wählen Sie **Flow kopieren**, öffnen Sie dann in Node-RED das Hauptmenü und wählen Sie **Import**. Fügen Sie den Flow ein und wählen Sie **Import**.
 2. Doppelklicken Sie auf jeden **alexa-smart-home-v3**-Node (und seinen Status-Node), wählen Sie Ihr Konto und Ihr Gerät und dann **Done**.
-3. Wählen Sie in beiden MQTT-Nodes Ihren Broker. Der Flow verwendet das Topic [[topic]], gebildet aus dem Namen Ihres Geräts. Zigbee2MQTT verwendet stattdessen den Friendly Name des Geräts: Wenn sich die beiden unterscheiden, ändern Sie den Namen in der ersten Funktion und im **mqtt in**-Node.
+3. Wählen Sie in beiden MQTT-Nodes Ihren Broker. Der Flow verwendet das Topic [[topic]], gebildet aus dem Namen Ihres Geräts. Zigbee2MQTT verwendet stattdessen den Friendly Name des Geräts. Wenn sich die beiden Namen unterscheiden, ändern Sie den Namen in der ersten Funktion und im **mqtt in**-Node.
 4. Wählen Sie **Deploy**. Unter dem Node des Geräts sehen Sie **connected**.
 
 ## Ausprobieren {#example}
@@ -66,9 +66,9 @@ Sagen Sie „Alexa, stelle [[device]] auf 40 Prozent“.
 4. Die zweite Funktion sendet `{ "power": "ON", "brightness": 40 }` an den Status-Node, und die Alexa und Google Apps zeigen das Licht als eingeschaltet mit 40 % an.
 
 ```check
-Öffnen Sie die Debug-Seitenleiste und fügen Sie hinter dem **mqtt in**-Node einen **debug**-Node hinzu: Jede Änderung des Lichts erscheint dort. Wenn nichts ankommt, prüfen Sie den Friendly Name und ob beide MQTT-Nodes denselben Broker wie Zigbee2MQTT verwenden.
+Öffnen Sie die Debug-Seitenleiste und fügen Sie hinter dem **mqtt in**-Node einen **debug**-Node hinzu. Jede Änderung des Lichts erscheint dort. Wenn nichts ankommt, prüfen Sie den Friendly Name und ob beide MQTT-Nodes denselben Broker wie Zigbee2MQTT verwenden.
 ```
 
 ## Andere Zigbee-Geräte {#other}
 
-Dasselbe Muster funktioniert für Steckdosen, Sensoren und Jalousien: Ändern Sie die beiden Funktionen. Zigbee2MQTT listet die Eigenschaften jedes Geräts auf dessen Seite im Zigbee2MQTT-Frontend unter **Exposes** auf. Unter [Statusnachrichten](/help/reference/state-messages) finden Sie die Namen, die der Status-Node akzeptiert.
+Derselbe Flow funktioniert für Steckdosen, Sensoren und Jalousien, wenn Sie die beiden Funktionen ändern. Zigbee2MQTT listet die Eigenschaften jedes Geräts auf dessen Seite im Zigbee2MQTT-Frontend unter **Exposes** auf. Unter [Statusnachrichten](/help/reference/state-messages) finden Sie die Namen, die der Status-Node akzeptiert.

@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Grensene beskytter tjenesten og holder den rask og pålitelig for alle. Til daglig er det svært lite sannsynlig at du når dem; det kan skje mens du tester.
+Grensene beskytter tjenesten og holder den rask og pålitelig for alle. Det er svært lite sannsynlig at du når dem ved vanlig bruk. Du kan nå dem mens du tester.
 
 | Hva | Grense |
 |---|---|

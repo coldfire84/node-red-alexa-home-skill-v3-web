@@ -92,6 +92,9 @@ function sameOriginRequests({ allowedHosts = [], exemptPaths = [] } = {}) {
 // An email address as text: user@domain.tld, at most 254 characters, with
 // none of the characters that have a special meaning in mail headers.
 const EMAIL_ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
+// A MongoDB ObjectId as text: 24 hexadecimal digits
+const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
+
 // A request value used in a database lookup: the value itself when it is
 // non-empty text (and matches shape, when given), else undefined. A
 // parsed body or query can hold objects and arrays, which MongoDB would
@@ -144,7 +147,28 @@ function redirectMatchesDomains(uri, domains) {
   );
 }
 
+// An OAuth client_id as sent (the token endpoint's body, the query of the
+// start of linking): decimal text, or a whole number from JSON, within the
+// safe integer range. { id } with it as a number; { error: 'missing' }
+// when none was sent; { error: 'malformed' } for any other type or shape
+// ("42junk", " 42", "4.2e1", a list, an object, a fraction).
+function parseClientId(raw) {
+  if (raw === undefined || raw === null || raw === '') return { error: 'missing' };
+  let id;
+  if (typeof raw === 'string') {
+    if (!/^[0-9]{1,16}$/.test(raw)) return { error: 'malformed' };
+    id = Number(raw);
+  } else if (typeof raw === 'number') {
+    id = raw;
+  } else {
+    return { error: 'malformed' };
+  }
+  if (!Number.isSafeInteger(id) || id < 0) return { error: 'malformed' };
+  return { id };
+}
+
 module.exports = {
+  parseClientId,
   redirectAuthority,
   redirectMatchesDomains,
   PRIVATE_ACCOUNT_FIELDS,
@@ -155,4 +179,5 @@ module.exports = {
   sameOriginRequests,
   isEmailAddress,
   requireString,
+  OBJECT_ID,
 };

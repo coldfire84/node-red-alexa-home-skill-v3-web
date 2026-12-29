@@ -18,7 +18,15 @@
         </div>
         <div class="field">
           <label for="email"><%= t('account.email') %></label>
-          <input type="email" class="form-control" id="email" value="<%= user.email %>" required>
+          <input type="email" class="form-control" id="email" value="<%= user.email %>" required<% if (!user.isVerified) { %> aria-describedby="email-note"<% } %>>
+          <% if (!user.isVerified) { %>
+          <p class="help" id="email-note"><%= t('account.emailNotVerified') %> <a href="<%= href('/verify-resend') %>"><%= t('account.sendNewLink') %></a></p>
+          <% } %>
+        </div>
+        <div class="field">
+          <label for="currentPassword"><%= t('changePassword.current') %></label>
+          <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" aria-describedby="current-password-note">
+          <p class="help" id="current-password-note"><%= t('account.currentPasswordHelp') %></p>
         </div>
         <div class="field">
           <label for="country"><%= t('account.country') %></label>
@@ -84,6 +92,7 @@ function saveAccount() {
       var account = user;
       account.email = email;
       account.country = country;
+      account.currentPassword = $('#currentPassword').val();
       if (account.username && account.email && account.country) {
           //post update
           //console.log("Updating" + JSON.stringify(account));

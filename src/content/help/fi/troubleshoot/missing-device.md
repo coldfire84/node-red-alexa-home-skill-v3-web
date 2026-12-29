@@ -21,4 +21,4 @@ Laitteet päätyvät Alexaan ja Googleen muutama sekunti tallentamisen jälkeen,
 
 Muokkaa laitetta **Omat laitteet** -sivulla ja valitse **Tallenna** muuttamatta mitään. Laite lähetetään silloin uudelleen Alexalle ja Googlelle.
 
-Jos useita laitteita puuttuu, pura Alexa-taidon linkitys Alexa-sovelluksessa ja linkitä se uudelleen: linkitys lähettää kaikki laitteesi.
+Jos useita laitteita puuttuu, pura Alexa-taidon linkitys Alexa-sovelluksessa ja linkitä se uudelleen. Linkitys lähettää kaikki laitteesi.

@@ -350,7 +350,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       ['state/' + user.username, Buffer.from('{}')],
       [state + '/extra', Buffer.from('{}')],
       ['response/' + user.username + '/' + 'x'.repeat(300), Buffer.from('{}')],
-      [presence, Buffer.from(JSON.stringify({ status: 'online', pad: 'x'.repeat(2000) }))],
+      [presence, Buffer.from(JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }))],
       [presence, Buffer.from('not json')],
       ['presence/' + user.username + '/' + 'c'.repeat(200), Buffer.from('{"status":"online"}')],
     ];

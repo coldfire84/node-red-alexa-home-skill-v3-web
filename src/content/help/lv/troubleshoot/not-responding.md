@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Vispirms sašauriniet problēmu.
 
-- **Pārstājušas darboties visas ierīces?** Sāciet ar kontu un Node-RED savienojumu: 1.–3. pārbaude.
-- **Viena ierīce?** Sāciet ar šīs ierīces plūsmu: 4.–6. pārbaude.
+- **Pārstājušas darboties visas ierīces?** Sāciet ar 1.–3. pārbaudi, kas attiecas uz kontu un Node-RED savienojumu.
+- **Viena ierīce?** Sāciet ar 4.–6. pārbaudi, kas attiecas uz šīs ierīces plūsmu.
 - **Nekad nav darbojies?** Vēlreiz secīgi izejiet cauri sadaļai [Darba sākšana](/help/start).
 
 ## 1. Vai mezgls ir savienots? {#connected}
@@ -21,8 +21,8 @@ Node-RED paskatieties zem jebkura mezgla **alexa-smart-home-v3**. Tur jābūt **
 
 Pēc ierīces mezgla **alexa-smart-home-v3** pievienojiet mezglu **debug**, iestatiet to rādīt visu ziņojumu un veiciet izvietošanu (Deploy). Vēlreiz izrunājiet balss komandu un vērojiet atkļūdošanas sānjoslu.
 
-- Ziņojums pienāk: pakalpojums un mezgls darbojas. Pārejiet uz 4. pārbaudi.
-- Nekas nepienāk: pārejiet uz 3. pārbaudi.
+- Ja ziņojums pienāk, pakalpojums un mezgls darbojas. Pārejiet uz 4. pārbaudi.
+- Ja ziņojums nepienāk, pārejiet uz 3. pārbaudi.
 
 ## 3. Vai konts ir sasaistīts? {#linked}
 
@@ -34,7 +34,7 @@ Kad **Auto Acknowledge** ir izslēgts, jūsu plūsmai jāatbild 2 sekunžu laik�
 
 ## 5. Vai Ziņot stāvokli ir ieslēgts, bet stāvoklis netiek sūtīts? {#report-state}
 
-Ja **Ziņot stāvokli** ir ieslēgts, bet jūsu plūsma nekad nesūta stāvokli, Alexa var rādīt, ka ierīce neatbild. Sūtiet stāvokli vai izslēdziet Ziņot stāvokli: skatiet [stāvokļa ziņošana](/help/state/report-state).
+Ja **Ziņot stāvokli** ir ieslēgts, bet jūsu plūsma nekad nesūta stāvokli, Alexa var rādīt, ka ierīce neatbild. Sūtiet stāvokli vai izslēdziet Ziņot stāvokli. Skatiet [stāvokļa ziņošana](/help/state/report-state).
 
 ## 6. Vai ierīce tika pārdēvēta vai mainīta? {#renamed}
 

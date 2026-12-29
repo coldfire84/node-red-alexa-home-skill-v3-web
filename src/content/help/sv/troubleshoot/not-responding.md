@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Ringa först in problemet.
 
-- **Har alla enheter slutat fungera?** Börja med kontot och anslutningen till Node-RED: kontroll 1 till 3.
-- **En enhet?** Börja med den enhetens flöde: kontroll 4 till 6.
+- **Har alla enheter slutat fungera?** Börja med kontroll 1 till 3, för kontot och anslutningen till Node-RED.
+- **En enhet?** Börja med kontroll 4 till 6, för den enhetens flöde.
 - **Har det aldrig fungerat?** Gå igenom [Kom igång](/help/start) igen.
 
 ## 1. Är noden ansluten? {#connected}
@@ -21,8 +21,8 @@ Titta under valfri **alexa-smart-home-v3**-nod i Node-RED. Där ska det stå **c
 
 Lägg till en **debug**-nod efter enhetens **alexa-smart-home-v3**-nod, ställ in den på att visa hela meddelandet och välj Deploy. Ge röstkommandot igen och håll ögonen på felsökningspanelen.
 
-- Ett meddelande kommer fram: tjänsten och noden fungerar. Gå till kontroll 4.
-- Inget kommer fram: gå till kontroll 3.
+- Om ett meddelande kommer fram fungerar tjänsten och noden. Gå till kontroll 4.
+- Om inget meddelande kommer fram, gå till kontroll 3.
 
 ## 3. Är kontot länkat? {#linked}
 
@@ -34,7 +34,7 @@ När **Auto Acknowledge** är avstängt måste ditt flöde svara inom 2 sekunder
 
 ## 5. Är Rapportera status på utan att status skickas? {#report-state}
 
-Om **Rapportera status** är på men ditt flöde aldrig skickar status, kan Alexa visa att enheten inte svarar. Skicka status, eller stäng av Rapportera status: se [rapportera status](/help/state/report-state).
+Om **Rapportera status** är på men ditt flöde aldrig skickar status, kan Alexa visa att enheten inte svarar. Skicka status, eller stäng av Rapportera status. Se [rapportera status](/help/state/report-state).
 
 ## 6. Har enheten bytt namn eller ändrats? {#renamed}
 

@@ -36,6 +36,36 @@ var Account = new Schema({
   // one is chosen.
   language: String,
   isVerified: { type: Boolean, default: false },
+  // Set while a changed email address is unverified on an account that
+  // was verified before (services/email-change.js): previous, the last
+  // verified address, and at, when the address was last changed. The
+  // account can still sign in. Removed when the new address is verified.
+  emailChange: {
+    previous: String,
+    at: Date,
+  },
+  // Raised by each change of email address (services/email-change.js);
+  // verification links hold the value they were made with. Unset (0) on
+  // accounts whose address has not changed.
+  emailRevision: Number,
+  // Raised by each password change and reset (services/email-change.js
+  // writePasswordAsync). A change of email address is saved only while it
+  // is still what it was when the current password was checked. Unset (0)
+  // on accounts whose password has not changed since.
+  passwordRevision: Number,
+  // The addresses the account holds (services/address-index.js), in lower
+  // case: its address, and while a change is pending its last verified
+  // address too. Set at sign-up, for the service account, and by each
+  // change, verification and reset that moves an address; set for every
+  // other account by scripts/backfill-addresses.js. One unique index over
+  // every account's list keeps two accounts from holding one address,
+  // whichever field it is in.
+  addresses: { type: [String], default: undefined },
+  // Addresses (lower case) the account shares with another account from
+  // before the cutoff of the account email index: left out of addresses,
+  // so the index can be built, by scripts/backfill-addresses.js. Removed
+  // once a changed address is verified.
+  sharedAddresses: { type: [String], default: undefined },
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.
@@ -58,23 +88,59 @@ var Account = new Schema({
     nodeRed: Date,
     portal: Date,
   },
+  // The add-in version group its Node-RED last reported in a presence
+  // message (add-in 0.5 and later; "0.5.x", "later", "pre-release" or
+  // "unknown", never the version as sent), and when. Written by
+  // services/add-in-versions.js only, when RECORD_ADDIN_VERSIONS=1.
+  addInVersion: String,
+  lastPresenceAt: Date,
+  // The email about two copies of one Node-RED install replacing each
+  // other: reservedAt while one is being sent, sentAt once it was (or may
+  // have been). Written by services/duplicate-installs.js only, so an
+  // account gets at most one every 7 days, across restarts and processes.
+  duplicateInstallNotice: {
+    reservedAt: Date,
+    sentAt: Date,
+  },
   // Warnings before an unused account is deleted, written by
   // services/inactive-accounts.js only: when the first warning and the
   // reminder were sent, and the day (UTC midnight) the account is deleted
   // on if it is still unused. Unset when no warning is outstanding.
   // sending: when a run claimed the account to send it a warning or
   // reminder (cleared once recorded or failed), so overlapping runs never
-  // send the same email twice.
+  // send the same email twice. refused: runs on which the warning or
+  // reminder (kind 'warn' or 'remind') was refused outright for the
+  // address at RCPT TO, and the first such attempt, for one address (a
+  // fingerprint of it) and one period of inactivity (episode: the last use
+  // for a warning, the warning for a reminder); undeliverable: the step
+  // recorded from its first attempt after three refused runs.
   inactivity: {
     warnedAt: Date,
     remindedAt: Date,
     deleteOn: Date,
     sending: Date,
+    // A fingerprint of the address the warning went to
+    // (services/inactive-accounts.js addressKey)
+    warnedAddress: String,
+    // The account's emailRevision when the warning was recorded: a warning
+    // from before a verified change (or a reset that cancelled one) is
+    // cleared, so A to B and back to A does not keep it
+    warnedRevision: Number,
+    refused: {
+      kind: String,
+      count: Number,
+      firstAt: Date,
+      address: String,
+      episode: Date,
+    },
+    undeliverable: { warning: Boolean, reminder: Boolean },
   },
   // Set when the account's deletion has started (services/
   // account-deletion.js): at, and reason ('self' from My Account,
   // 'inactive' from the unused-account job). Its records are removed, the
-  // account last; the unused-account job finishes any left part way.
+  // account last; the unused-account job finishes any left part way. The
+  // confirmation of an 'inactive' deletion waits in its own queue
+  // (models/deletion-notice.js), not in the account.
   deleting: {
     at: Date,
     reason: String,
@@ -92,5 +158,31 @@ var options = {
 };
 
 Account.plugin(passportLocalMongoose, options);
+
+// One account at a time may hold an address as its last verified one while
+// a change is pending (services/email-change.js), ignoring case as the
+// account email index does. Only accounts with a pending change are in
+// the index.
+Account.index(
+  { 'emailChange.previous': 1 },
+  {
+    name: 'accounts_email_previous_ci_unique',
+    unique: true,
+    collation: { locale: 'en', strength: 2 },
+    partialFilterExpression: { 'emailChange.previous': { $type: 'string' } },
+  }
+);
+
+// The unique index on addresses is not declared here, so Mongoose never
+// builds it at start-up: scripts/backfill-addresses.js builds it once every
+// account has its list (services/address-index.js).
+
+// A new address starts any refusal streak again (services/
+// inactive-accounts.js), so changing A to B and back to A cannot reuse
+// refusals counted for A before
+Account.pre('save', function () {
+  if (this.isModified('email') && this.inactivity && this.inactivity.refused)
+    this.set('inactivity.refused', undefined);
+});
 
 module.exports = mongoose.model('Account', Account);

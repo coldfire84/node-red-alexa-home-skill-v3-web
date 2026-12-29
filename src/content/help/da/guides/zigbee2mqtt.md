@@ -48,7 +48,7 @@ Flowets nederste række lytter på lysets eget topic. Hver gang Zigbee2MQTT meld
 
 1. Vælg **Kopiér flow**, åbn derefter hovedmenuen i Node-RED, og vælg **Import**. Indsæt, og vælg **Import**.
 2. Dobbeltklik på hver **alexa-smart-home-v3**-node (og dens status-node), vælg din konto og din enhed, og vælg derefter **Done**.
-3. Vælg din broker i begge MQTT-noder. Flowet bruger topic [[topic]], som er dannet ud fra din enheds navn. Zigbee2MQTT bruger i stedet enhedens friendly name: hvis de er forskellige, så ret navnet i den første funktion og i **mqtt in**-noden.
+3. Vælg din broker i begge MQTT-noder. Flowet bruger topic [[topic]], som er dannet ud fra din enheds navn. Zigbee2MQTT bruger i stedet enhedens friendly name. Hvis de to navne er forskellige, så ret navnet i den første funktion og i **mqtt in**-noden.
 4. Vælg **Deploy**. Under enhedens node ser du **connected**.
 
 ## Prøv det {#example}
@@ -66,9 +66,9 @@ Sig "Alexa, set [[device]] to 40 percent".
 4. Den anden funktion sender `{ "power": "ON", "brightness": 40 }` til status-noden, og Alexa- og Google-appen viser lyset som tændt på 40 %.
 
 ```check
-Åbn debug-sidepanelet, og tilføj en **debug**-node efter **mqtt in**-noden: hver ændring af lyset vises der. Hvis der ikke kommer noget, så tjek friendly name, og at begge MQTT-noder bruger den samme broker som Zigbee2MQTT.
+Åbn debug-sidepanelet, og tilføj en **debug**-node efter **mqtt in**-noden. Hver ændring af lyset vises der. Hvis der ikke kommer noget, så tjek friendly name, og at begge MQTT-noder bruger den samme broker som Zigbee2MQTT.
 ```
 
 ## Andre Zigbee-enheder {#other}
 
-Det samme mønster virker til stik, sensorer og persienner: ret de to funktioner. Zigbee2MQTT viser hver enheds egenskaber på enhedens side i Zigbee2MQTT-frontenden under **Exposes**. Se [statusbeskeder](/help/reference/state-messages) for de navne, status-noden accepterer.
+Det samme flow virker til stik, sensorer og persienner, hvis du retter de to funktioner. Zigbee2MQTT viser hver enheds egenskaber på enhedens side i Zigbee2MQTT-frontenden under **Exposes**. Se [statusbeskeder](/help/reference/state-messages) for de navne, status-noden accepterer.

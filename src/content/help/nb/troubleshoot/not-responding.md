@@ -9,8 +9,8 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 
 Snevre inn problemet først.
 
-- **Har alle enheter sluttet å virke?** Begynn med kontoen og tilkoblingen til Node-RED: sjekk 1 til 3.
-- **Én enhet?** Begynn med flyten for den enheten: sjekk 4 til 6.
+- **Har alle enheter sluttet å virke?** Begynn med sjekk 1 til 3, for kontoen og tilkoblingen til Node-RED.
+- **Én enhet?** Begynn med sjekk 4 til 6, for flyten til den enheten.
 - **Har det aldri virket?** Gå gjennom [Kom i gang](/help/start) på nytt.
 
 ## 1. Er noden tilkoblet? {#connected}
@@ -21,8 +21,8 @@ Se under en hvilken som helst **alexa-smart-home-v3**-node i Node-RED. Der skal 
 
 Legg til en **debug**-node etter **alexa-smart-home-v3**-noden for enheten, sett den til å vise hele meldingen, og velg Deploy. Gi talekommandoen på nytt og følg med på feilsøkingssidepanelet.
 
-- En melding kommer fram: tjenesten og noden er i orden. Gå til sjekk 4.
-- Ingenting kommer fram: gå til sjekk 3.
+- Hvis en melding kommer fram, fungerer tjenesten og noden. Gå til sjekk 4.
+- Hvis ingen melding kommer fram, gå til sjekk 3.
 
 ## 3. Er kontoen koblet til? {#linked}
 
@@ -34,7 +34,7 @@ Når **Auto Acknowledge** er av, må flyten din svare innen 2 sekunder, ellers s
 
 ## 5. Er Rapporter status på uten at det sendes status? {#report-state}
 
-Hvis **Rapporter status** er på, men flyten din aldri sender status, kan Alexa vise at enheten ikke svarer. Send status, eller slå av Rapporter status: se [rapportere status](/help/state/report-state).
+Hvis **Rapporter status** er på, men flyten din aldri sender status, kan Alexa vise at enheten ikke svarer. Send status, eller slå av Rapporter status. Se [rapportere status](/help/state/report-state).
 
 ## 6. Har enheten fått nytt navn eller blitt endret? {#renamed}
 

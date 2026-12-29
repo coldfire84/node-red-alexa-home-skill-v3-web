@@ -48,7 +48,7 @@ La riga in basso del flow ascolta il topic della luce. Ogni volta che Zigbee2MQT
 
 1. Scegli **Copia flow**, poi in Node-RED apri il menu principale e scegli **Import**. Incolla e scegli **Import**.
 2. Fai doppio clic su ogni nodo **alexa-smart-home-v3** (e sul suo nodo di stato), scegli il tuo account e il tuo dispositivo, poi scegli **Done**.
-3. Scegli il tuo broker in entrambi i nodi MQTT. Il flow usa il topic [[topic]], ricavato dal nome del tuo dispositivo. Zigbee2MQTT usa invece il friendly name del dispositivo: se sono diversi, cambia il nome nella prima function e nel nodo **mqtt in**.
+3. Scegli il tuo broker in entrambi i nodi MQTT. Il flow usa il topic [[topic]], ricavato dal nome del tuo dispositivo. Zigbee2MQTT usa invece il friendly name del dispositivo. Se i due nomi sono diversi, cambia il nome nella prima function e nel nodo **mqtt in**.
 4. Scegli **Deploy**. Sotto il nodo del dispositivo vedi **connected**.
 
 ## Provalo {#example}
@@ -66,9 +66,9 @@ Di' "Alexa, imposta [[device]] al 40 percento".
 4. La seconda function invia `{ "power": "ON", "brightness": 40 }` al nodo di stato, e le app Alexa e Google mostrano la luce accesa al 40%.
 
 ```check
-Apri la barra laterale di debug e aggiungi un nodo **debug** dopo il nodo **mqtt in**: ogni modifica della luce compare lì. Se non arriva nulla, controlla il friendly name e che entrambi i nodi MQTT usino lo stesso broker di Zigbee2MQTT.
+Apri la barra laterale di debug e aggiungi un nodo **debug** dopo il nodo **mqtt in**. Ogni modifica della luce compare lì. Se non arriva nulla, controlla il friendly name e che entrambi i nodi MQTT usino lo stesso broker di Zigbee2MQTT.
 ```
 
 ## Altri dispositivi Zigbee {#other}
 
-Lo stesso schema funziona per prese, sensori e tende: basta cambiare le due function. Zigbee2MQTT elenca le proprietà di ogni dispositivo nella sua pagina del frontend di Zigbee2MQTT, sotto **Exposes**. Consulta i [messaggi di stato](/help/reference/state-messages) per i nomi accettati dal nodo di stato.
+Lo stesso flow funziona per prese, sensori e tende se cambi le due function. Zigbee2MQTT elenca le proprietà di ogni dispositivo nella sua pagina del frontend di Zigbee2MQTT, sotto **Exposes**. Consulta i [messaggi di stato](/help/reference/state-messages) per i nomi accettati dal nodo di stato.

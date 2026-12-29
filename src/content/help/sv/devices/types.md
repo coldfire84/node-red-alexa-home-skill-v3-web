@@ -7,7 +7,7 @@ contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
 
-Varje enhet har en **enhetstyp** (vad den är) och ett eller flera **gränssnitt** (vad den kan göra). Typen avgör ikonen och vilka ord assistenterna förstår; gränssnitten avgör vilka kommandon som når ditt flöde.
+Varje enhet har en **enhetstyp** (vad den är) och ett eller flera **gränssnitt** (vad den kan göra). Typen avgör ikonen och vilka ord assistenterna förstår. Gränssnitten avgör vilka kommandon som når ditt flöde.
 
 Alexa får alla gränssnitt. Google får de gränssnitt som har en motsvarande funktion i Google, och bara för enhetstyper som Google stöder. Du behöver inte separata enheter för Alexa och Google.
 

@@ -7,7 +7,7 @@ contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
 
-Grenzen schützen den Dienst und halten ihn für alle schnell und zuverlässig. Im Alltag erreichen Sie sie sehr wahrscheinlich nicht; beim Testen schon eher.
+Grenzen schützen den Dienst und halten ihn für alle schnell und zuverlässig. Im täglichen Gebrauch erreichen Sie sie sehr wahrscheinlich nicht. Beim Testen können Sie sie erreichen.
 
 | Was | Grenze |
 |---|---|
