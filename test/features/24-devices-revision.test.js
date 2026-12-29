@@ -36,6 +36,23 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       Account.updateOne = updateOne;
     }
   }
+  // As failingRaise, but the nth raise matches no account
+  async function unmatchedRaise(id, nth, fn) {
+    const updateOne = Account.updateOne;
+    const { username } = await Account.findById(id).lean();
+    let seen = 0;
+    Account.updateOne = function (filter, update) {
+      const mine = String(filter._id) === String(id) || (filter._id === undefined && filter.username === username);
+      if (update && update.$inc && update.$inc.devicesRevision && mine && ++seen === nth)
+        return Promise.resolve({ acknowledged: true, matchedCount: 0, modifiedCount: 0 });
+      return updateOne.apply(this, arguments);
+    };
+    try {
+      return await fn();
+    } finally {
+      Account.updateOne = updateOne;
+    }
+  }
   const revision = async (id) => (await Account.findById(id).lean()).devicesRevision || 0;
   const body = (name) => ({
     friendlyName: name,
@@ -245,6 +262,57 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       ]);
     assert.equal(res.status, 202, res.text);
     assert.equal(await revision(user._id), 2);
+  });
+
+  await t.test('the bulk update answers 500 when a raise fails, before or after its writes', async () => {
+    const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    for (const nth of [1, 2]) {
+      const res = await failingRaise(user._id, nth, () =>
+        request(app).post('/api/v1/devices').set('Authorization', 'Bearer ' + token).send([{ endpointId: device.endpointId, description: 'Bulk ' + nth }])
+      );
+      assert.equal(res.status, 500, 'raise ' + nth);
+    }
+  });
+
+  await t.test('a raise that matches no account is a failure in every device route', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const token = await fixtures.bearerToken(user);
+    // Create: nothing written when the first raise matches nothing
+    const created = await unmatchedRaise(user._id, 1, () => agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Unmatched')));
+    assert.equal(created.status, 500, 'create');
+    assert.equal(await Devices.countDocuments({ username: user.username }), 0);
+    const createdLate = await unmatchedRaise(user._id, 2, () => agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Unmatched Late')));
+    assert.equal(createdLate.status, 500, 'create, second raise');
+    const device = await fixtures.createDevice(user);
+    const edited = await unmatchedRaise(user._id, 1, () =>
+      agent
+        .post('/device/' + device._id)
+        .set('Origin', SITE_ORIGIN)
+        .send(Object.assign(body('Unmatched Edit'), { _id: device._id, username: user.username }))
+    );
+    assert.equal(edited.status, 500, 'edit');
+    const bulk = await unmatchedRaise(user._id, 1, () =>
+      request(app).post('/api/v1/devices').set('Authorization', 'Bearer ' + token).send([{ endpointId: device.endpointId, description: 'Unmatched Bulk' }])
+    );
+    assert.equal(bulk.status, 500, 'bulk');
+    const deleted = await unmatchedRaise(user._id, 1, () => agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN));
+    assert.equal(deleted.status, 500, 'delete');
+    assert.equal(await Devices.countDocuments({ _id: device._id }), 1, 'not deleted');
+    const admin = await fixtures.createUser({ superuser: true });
+    const adminAgent = await fixtures.login(app, admin);
+    const byAdmin = await unmatchedRaise(user._id, 1, () => adminAgent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN));
+    assert.equal(byAdmin.status, 500, 'administrator delete');
+    assert.equal(await Devices.countDocuments({ _id: device._id }), 1, 'not deleted by the administrator');
+    // A device whose owner account is gone has no revision to raise: an
+    // administrator can still delete it
+    const orphan = await fixtures.createDevice(user);
+    await Devices.updateOne({ _id: orphan._id }, { $set: { username: 'gone' + Date.now().toString(36) } });
+    const orphanDeleted = await adminAgent.delete('/device/' + orphan._id).set('Origin', SITE_ORIGIN);
+    assert.equal(orphanDeleted.status, 202);
+    assert.equal(await Devices.countDocuments({ _id: orphan._id }), 0);
   });
 
   await t.test('state from Node-RED does not raise it', async () => {

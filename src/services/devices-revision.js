@@ -18,8 +18,9 @@
 // write, the account keeps the mark: the sweep (services/
 // bridge-notifications.js) raises it once more, clears the mark and
 // publishes, so a revision a reader saw before the write is always
-// followed by a newer one. If either raise fails, the route answers an
-// error, but still tells Alexa and Google about a committed write.
+// followed by a newer one. If either raise fails, or matches no account,
+// the route answers 500, but still tells Alexa and Google about a
+// committed write.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
@@ -32,20 +33,33 @@ async function raise(filter, pending) {
   return result.matchedCount === 1;
 }
 
+// As raise, but an account that did not match is a failure too
+async function raiseOrThrow(filter, pending) {
+  if (!(await raise(filter, pending))) {
+    const e = new Error('Device-list revision not raised: no account matched');
+    e.name = 'RevisionNotRaised';
+    throw e;
+  }
+}
+
 /**
  * Before a device write: raises the revision of the account filter names
- * ({ _id } or { username }) and marks it pending. Resolves whether an
- * account matched; rejects when the database fails.
+ * ({ _id } or { username }) and marks it pending. Rejects when the
+ * database fails or no account matched.
  */
-const beginAsync = (filter) => raise(filter, true);
+const beginAsync = (filter) => raiseOrThrow(filter, true);
 
 /** After a device write: raises it again and clears the mark. As beginAsync. */
-const endAsync = (filter) => raise(filter, false);
+const endAsync = (filter) => raiseOrThrow(filter, false);
 
-/** As endAsync, but never rejects: a failure is logged (resolves false). */
+/**
+ * As endAsync, but never rejects: resolves whether an account matched (an
+ * account already removed is not an error); a database failure is logged
+ * and resolves false.
+ */
 async function bumpAsync(filter) {
   try {
-    return await endAsync(filter);
+    return await raise(filter, false);
   } catch (e) {
     logger.log('error', '[Devices] Device-list revision not raised', {
       error: e.name,

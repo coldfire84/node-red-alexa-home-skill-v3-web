@@ -1693,9 +1693,17 @@ router.delete(
         // never the administrator's, raised before and after the delete
         var removedByAdmin = null;
         var target = await Devices.findOne({ _id: id }, { username: 1 }).lean();
-        if (target && typeof target.username !== 'string') {
+        // A device whose owner account is gone has no revision to raise
+        var owned =
+          target &&
+          typeof target.username === 'string' &&
+          (await Account.exists({ username: target.username }));
+        if (target && !owned) {
           // No owner to raise it for
-          removedByAdmin = await Devices.findOneAndDelete({ _id: id });
+          removedByAdmin = await Devices.findOneAndDelete({
+            _id: id,
+            username: target.username,
+          });
         } else if (target) {
           await devicesRevision.beginAsync({ username: target.username });
           removedByAdmin = await Devices.findOneAndDelete({
@@ -1709,7 +1717,7 @@ router.delete(
         // account has no one to tell.
         if (removedByAdmin) {
           try {
-            if (typeof removedByAdmin.username === 'string')
+            if (owned)
               await devicesRevision.endAsync({
                 username: removedByAdmin.username,
               });
@@ -1769,6 +1777,13 @@ router.post(
           .type('text/plain').send(req.t('api.duplicateInRequest'));
       }
       var written = [];
+      // A failed raise answers 500, as in the other device routes
+      var raiseFailed = false;
+      var raised = (promise) =>
+        promise.catch((e) => {
+          raiseFailed = true;
+          throw e;
+        });
       try {
         var stored = await Devices.find({
           username: req.user.username,
@@ -1823,7 +1838,7 @@ router.post(
         }
         // Raised before the first write and after the last
         // (services/devices-revision.js)
-        await devicesRevision.beginAsync({ _id: req.user._id });
+        await raised(devicesRevision.beginAsync({ _id: req.user._id }));
         // Each write applies only if the fields the check read are still as
         // read (another request may have changed the device meanwhile).
         // MongoDB here has no multi-document transactions, so a conflict
@@ -1844,7 +1859,7 @@ router.post(
             );
             if (written.length > 0) {
               try {
-                await devicesRevision.endAsync({ _id: req.user._id });
+                await raised(devicesRevision.endAsync({ _id: req.user._id }));
               } finally {
                 notify.changed(req.user, written);
               }
@@ -1864,7 +1879,7 @@ router.post(
           await devicesRevision.bumpAsync({ _id: req.user._id });
           notify.changed(req.user, written);
         }
-        return res.status(400).send();
+        return res.status(raiseFailed ? 500 : 400).send();
       }
       try {
         await devicesRevision.endAsync({ _id: req.user._id });
