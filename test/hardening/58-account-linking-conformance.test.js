@@ -1174,11 +1174,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           /target="_blank"|window\.open\(|\balert\(|\bconfirm\(|\bprompt\(/,
           name
         );
+        // The site's dialogs (site.js) use the browser's confirm and alert
+        // boxes only in a browser without showModal(), and only when a page
+        // opens one: no page in the linking flow does
+        assert.doesNotMatch(page.text, /siteDialog/, name);
         for (const src of ownScripts(page.text)) {
-          const code = fs.readFileSync(
+          let code = fs.readFileSync(
             path.join(STATIC, src.replace(/^\/static\//, '')),
             'utf8'
           );
+          if (/site\.js$/.test(src)) {
+            const fallback =
+              /if \(typeof dialog\.showModal !== 'function'\) \{[^}]*\}/.exec(code);
+            assert.ok(fallback, 'the dialog fallback in site.js');
+            code = code.replace(fallback[0], '');
+          } else {
+            assert.doesNotMatch(code, /siteDialog/, name + ': ' + src);
+          }
           assert.doesNotMatch(
             code,
             /window\.open\(|\balert\(|\bconfirm\(|\bprompt\(|_blank/,
