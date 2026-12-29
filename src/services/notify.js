@@ -1,6 +1,7 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Tells Alexa and Google when an account's devices change.
+// Tells Alexa, Google and the account's Node-RED when an account's devices
+// change.
 //
 // Routes call changed() or deleted() after the database write. Changes are
 // collected per account for a short time (debounce, 3 s by default; at
@@ -8,6 +9,11 @@
 // - Alexa: DeleteReport for deleted endpoints, then AddOrUpdateReport for
 //   added or changed ones (alexa-discovery.js), when Amazon is active.
 // - Google: one Request Sync (homegraph.js), when Google is active.
+// - Node-RED (the bridge): the account's device-list revision, one
+//   retained message (bridge-notifications.js), whether or not Alexa or
+//   Google are linked. After a first verification it is sent at once
+//   (verified()); when the account is deleted, what is pending is dropped
+//   and the retained message cleared (accountDeletedAsync()).
 // After the Alexa skill is linked (AcceptGrant, linked()), the account's
 // whole Alexa inventory is sent as well, through the same path as the
 // superuser's resend (resend-device-lists.js planAccountAsync): discovery
@@ -50,6 +56,7 @@ const alexaDiscovery = require('./alexa-discovery');
 const alexaInventory = require('./alexa-inventory');
 const homegraph = require('./homegraph');
 const lastSeen = require('./last-seen');
+const bridgeNotifications = require('./bridge-notifications');
 const usage = require('./usage');
 // PREVIEW_MODE=1: nothing is sent to Alexa or Google (services/preview.js)
 const preview = require('./preview');
@@ -83,6 +90,7 @@ const stats = {
   abandoned: 0,
   alexa: newCounts(),
   google: newCounts(),
+  bridge: newCounts(),
 };
 
 // account id -> { id, timer, linkTimer, firstAt, alexa: {...}, google: {...} }
@@ -125,6 +133,7 @@ function entryFor(id) {
         failures: 0,
       },
       google: { pending: false, byOwner: false, inflight: null, failures: 0 },
+      bridge: { pending: false, inflight: null, failures: 0 },
     };
     accounts.set(key, entry);
   }
@@ -165,7 +174,12 @@ function record(user, endpointIds, isDelete, opts) {
     .filter((id) => id !== undefined && id !== null)
     .map(Number);
   stats.changes += 1;
-  if (entry.timer || alexaPending(entry.alexa) || entry.google.pending) {
+  if (
+    entry.timer ||
+    alexaPending(entry.alexa) ||
+    entry.google.pending ||
+    entry.bridge.pending
+  ) {
     stats.coalesced += 1;
   }
   for (const id of ids) {
@@ -178,6 +192,7 @@ function record(user, endpointIds, isDelete, opts) {
   }
   entry.google.pending = true;
   if (!opts || opts.byOwner !== false) entry.google.byOwner = true;
+  entry.bridge.pending = true;
   schedule(entry);
 }
 
@@ -190,6 +205,45 @@ const changed = (user, endpointIds, opts) =>
 /** Devices were deleted; pass the endpointIds read before the delete. */
 const deleted = (user, endpointIds, opts) =>
   record(user, endpointIds, true, opts);
+
+/**
+ * The account was verified for the first time: its revision goes to
+ * Node-RED at once, replacing any message left for the name before.
+ */
+function verified(user) {
+  if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
+  bridgeNotifications.unblock(user.username);
+  const entry = entryFor(user._id);
+  entry.bridge.pending = true;
+  schedule(entry, 0);
+}
+
+/**
+ * The account is being deleted (account-deletion.js, before its record is
+ * removed): its name is blocked, a pending Node-RED send is dropped and
+ * one in flight waited for, then the retained message is cleared
+ * (bridge-notifications.js clearAsync). Never rejects.
+ */
+async function accountDeletedAsync(account) {
+  try {
+    bridgeNotifications.block(account.username);
+    const entry = accounts.get(String(account._id));
+    if (entry) {
+      entry.bridge.pending = false;
+      if (entry.bridge.inflight) await entry.bridge.inflight;
+    }
+    return await bridgeNotifications.clearAsync(account.username);
+  } catch (e) {
+    logger.log('error', '[Notify] Retained notification not cleared', {
+      error: e.name,
+    });
+    return 'failed';
+  }
+}
 
 /**
  * The Alexa skill was linked (AcceptGrant exchanged a new code): send the
@@ -258,6 +312,18 @@ function flush(entry) {
       { requestSync: 1 }
     );
   }
+  if (!entry.bridge.inflight && entry.bridge.pending) {
+    entry.bridge.pending = false;
+    entry.bridge.inflight = run(
+      entry,
+      'bridge',
+      () => sendBridge(entry.id),
+      () => {
+        entry.bridge.pending = true;
+      },
+      { revision: 1 }
+    );
+  }
 }
 
 // Puts a failed Alexa send's changes back with those recorded since
@@ -324,14 +390,18 @@ function run(entry, platform, send, keep, size) {
     })
     .finally(() => {
       entry[platform].inflight = null;
-      const more = alexaPending(entry.alexa) || entry.google.pending;
+      const more =
+        alexaPending(entry.alexa) ||
+        entry.google.pending ||
+        entry.bridge.pending;
       if (more && !entry.timer) schedule(entry);
       if (
         !more &&
         !entry.timer &&
         !entry.linkTimer &&
         !entry.alexa.inflight &&
-        !entry.google.inflight
+        !entry.google.inflight &&
+        !entry.bridge.inflight
       ) {
         accounts.delete(String(entry.id));
       }
@@ -446,6 +516,19 @@ async function sendAlexaFull(id, work) {
   return ok ? 'sent' : 'failed';
 }
 
+// The account's current revision to its Node-RED; nothing for an account
+// that is gone or being deleted
+async function sendBridge(id) {
+  const account = await read(
+    Account.findOne(
+      { _id: id, 'deleting.at': null },
+      { username: 1, devicesRevision: 1 }
+    ).lean()
+  );
+  if (!account) return 'skipped';
+  return bridgeNotifications.publishDevicesAsync(account);
+}
+
 async function sendGoogle(id, byOwner) {
   const account = await read(
     Account.findById(id, {
@@ -514,7 +597,12 @@ function deletedForOwner(username, endpointIds) {
 async function whenIdle() {
   for (;;) {
     const busy = [...accounts.values()].filter(
-      (e) => e.timer || e.linkTimer || e.alexa.inflight || e.google.inflight
+      (e) =>
+        e.timer ||
+        e.linkTimer ||
+        e.alexa.inflight ||
+        e.google.inflight ||
+        e.bridge.inflight
     );
     if (busy.length === 0 && lookups.size === 0) return;
     await Promise.all(
@@ -523,6 +611,7 @@ async function whenIdle() {
           (e) =>
             e.alexa.inflight ||
             e.google.inflight ||
+            e.bridge.inflight ||
             new Promise((r) => setTimeout(r, 5))
         )
         .concat([...lookups])
@@ -560,6 +649,7 @@ const SUMMARY_INTERVAL_MS = 60 * 60 * 1000;
 const summary = preview.enabled() ? null : setInterval(() => {
   logger.log('info', '[Notify] Counters', {
     notify: stats,
+    bridge: bridgeNotifications.stats,
     alexaGateway: require('./alexa-gateway').stats,
     homeGraph: homegraph.stats,
   });
@@ -572,6 +662,8 @@ module.exports = {
   changed,
   deleted,
   linked,
+  verified,
+  accountDeletedAsync,
   deletedForOwner,
   whenIdle,
   drainAsync,

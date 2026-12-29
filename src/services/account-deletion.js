@@ -6,7 +6,10 @@
 // same end state:
 //   1. the account is marked as being deleted (deleting.at, .reason): the
 //      point of no return. The job marks it only while the state it
-//      checked is unchanged (markAsync's guard);
+//      checked is unchanged (markAsync's guard). Nothing more is published
+//      to its Node-RED: a pending notification is dropped and the retained
+//      one cleared (notify.js accountDeletedAsync), tried again in the
+//      background if the broker does not take it;
 //   2. what belongs to it is removed: the Login with Amazon grant and
 //      tokens (the Alexa event gateway), this site's OAuth grant codes,
 //      access and refresh tokens (the Alexa and Google Home links), its
@@ -18,7 +21,8 @@
 //      read before the mark).
 // A deletion stopped part way leaves the account marked; the unused-account
 // job finishes it (finishAsync). MQTT ACLs are shared patterns (%u), not
-// per account, so there is nothing of the account's in them.
+// per account, so there is nothing of the account's in them; its retained
+// notification is cleared in step 1.
 ///////////////////////////////////////////////////////////////////////////
 const Account = require('../models/account');
 const oauthModels = require('../models/oauth');
@@ -28,6 +32,7 @@ const VerifyEmail = require('../models/verifyEmail');
 const LostPassword = require('../models/lostPassword');
 const alexaGateway = require('./alexa-gateway');
 const devicesRevision = require('./devices-revision');
+const notify = require('./notify');
 
 /**
  * Marks account as being deleted, only while it is not already marked and
@@ -70,6 +75,9 @@ async function removeRecordsAsync(account) {
  * Repeating it is harmless.
  */
 async function finishAsync(account, at) {
+  // First, while the record is still there: drop the account's pending
+  // Node-RED notification and clear the retained one (notify.js)
+  await notify.accountDeletedAsync(account);
   await removeRecordsAsync(account);
   const result = await Account.deleteOne({
     _id: account._id,

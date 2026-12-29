@@ -706,6 +706,10 @@ router.post('/verify', credentialLimiter, async (req, res) => {
               topics: aclUser._id,
               isVerified: true,
             },
+            // Its device-list revision starts at 0 (services/
+            // devices-revision.js), so it is published again after a
+            // broker restart
+            $max: { devicesRevision: 0 },
           }
         );
         promoted = result.matchedCount === 1;
@@ -714,6 +718,9 @@ router.post('/verify', credentialLimiter, async (req, res) => {
       // link is kept while it can still match the account
       if (!promoted)
         return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      // First verification: the revision goes to its Node-RED at once,
+      // replacing any message left for the name before (notify.js)
+      if (aclUser) notify.verified(account);
       // The account is verified: removing the link is best effort. Should it
       // fail, the link cannot verify again and expires with its lifetime
       try {

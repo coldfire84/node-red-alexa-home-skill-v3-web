@@ -96,8 +96,13 @@ var Account = new Schema({
   lastPresenceAt: Date,
   // The device-list revision: raised by one after every write to the
   // account's devices (services/devices-revision.js), never by state
-  // updates. Unset on accounts whose devices have not changed since 0.59.
+  // updates. Set to 0 at first verification; unset on accounts verified
+  // before 0.59 whose devices have not changed since.
+  // devicesRevisionPublished: the highest revision the broker has taken
+  // on notification/<username>/system/devices
+  // (services/bridge-notifications.js).
   devicesRevision: Number,
+  devicesRevisionPublished: Number,
   // The email about two copies of one Node-RED install replacing each
   // other: reservedAt while one is being sent, sentAt once it was (or may
   // have been). Written by services/duplicate-installs.js only, so an
