@@ -73,6 +73,26 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await grants.countDocuments({ code: { $in: before.map((g) => g.code) } }), 0);
     });
 
+    await t.test('a code issued while it runs (a 0.60 process still serving) fails the run', async () => {
+      const script = require(path.join(__dirname, '..', '..', 'scripts', SCRIPT));
+      const counts = await script.retireAsync(db.db, {
+        apply: true,
+        // A 0.60 worker answering a linking request after the sweep passed
+        beforeCheck: () =>
+          grants.insertOne({ code: 'codeissuedduringrundddd', user: 'u4', application: 'a1', active: true, codeExpires: soon, codeUsedAt: null }),
+      });
+      assert.equal(counts.unused, 1);
+      assert.equal(script.exitStatus(counts, true), 1);
+      const text = script.report(counts, true);
+      assert.match(text, /still issuing codes/);
+      assert.ok(!text.includes('codeissuedduringrundddd'), 'counts only');
+      // Run again once nothing issues codes: it succeeds and says so
+      const r = await runScript(SCRIPT, ['--apply'], { cwd, env });
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /No usable code is left/);
+      await grants.deleteOne({ user: 'u4' });
+    });
+
     await t.test('running it again replaces the codes again, and nothing else', async () => {
       const first = await grants.find({}).sort({ _id: 1 }).toArray();
       const r = await runScript(SCRIPT, ['--apply'], { cwd, env });

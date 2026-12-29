@@ -101,22 +101,55 @@ test AL-AUTHZ-13 stays a todo until then.
 - **A redirect URL is missing or wrong.** Edit the client's list on
   Admin, Services, or empty it to go back to the host match (https only).
   No deploy is needed. Existing links are not affected either way.
-- **Anything else.** Roll the image back to 0.59.0, with one step first.
-  0.59 ignores the new fields and goes back to handing out and accepting
-  the code stored on each grant, with no expiry. Left as it is, the last
-  code 0.60 wrote on a grant would work again under 0.59, even one already
-  used or issued with PKCE. So, inside the running 0.60 container, just
-  before the image is switched:
+- **Anything else.** Roll the image back to 0.59.0, with the linking
+  codes retired in between. 0.59 ignores the new fields and goes back to
+  handing out and accepting the code stored on each grant, with no expiry.
+  Left as it is, the last code 0.60 wrote on a grant would work again under
+  0.59, even one already used or issued with PKCE. The codes must be
+  retired while no web process can issue a new one, so the order is: stop
+  0.60, retire the codes, then start 0.59. On the service host, in the
+  Compose directory that holds the web service (the one the switch script
+  of the platform repository uses):
 
-  ```
-  node scripts/retire-linking-codes.js            # dry run: counts only
-  node scripts/retire-linking-codes.js --apply    # replace the codes
-  ```
+  1. Stop the 0.60 web container. Linking and the site are down from here
+     until step 4.
 
-  It gives every grant a new random code that nobody holds, marked used.
+     ```
+     cd <compose-dir>
+     docker compose stop red
+     docker compose ps red          # must show no running container
+     ```
+
+  2. Run the script as a one-off container from the 0.60 image (the
+     Compose file still names it), with the web container's `.env` and
+     network. First the dry run, then the change:
+
+     ```
+     docker compose run --rm --no-deps red node scripts/retire-linking-codes.js
+     docker compose run --rm --no-deps red node scripts/retire-linking-codes.js --apply
+     ```
+
+  3. Check the `--apply` run. It must exit with status 0 and end with
+     `No usable code is left: 0.59 can start`. It gives every grant a new
+     random code that nobody holds, marked used, then checks that no grant
+     holds an unused code. If one does, a web process issued it while the
+     script ran, and the run ends with `A web process is still issuing
+     codes` and status 1. Find and stop that process (`docker ps`; the
+     preview container counts too), run step 2 again, and do not go on
+     until a run succeeds. The script cannot tell on its own whether a web
+     process is serving; this check only catches one that issued a code
+     during the run, so step 1 is what keeps codes from being issued.
+
+  4. Start 0.59. The script for the switch recreates the stopped service
+     on the old image, waits until it is ready and reloads nginx:
+
+     ```
+     switch-web-image.sh --from 0.60.0 --to 0.59.0
+     ```
+
   Grant ids, scopes and refresh tokens are not touched, so existing links
-  keep refreshing, and a new linking under 0.59 gets the new code as
-  usual. Output is counts only. Then switch the image straight away; a
-  linking that starts in between fails once and the person links again.
-  Tokens 0.60 issued live out their hour. Basic credentials, PKCE, scope
-  strings and the 400 statuses go back to their 0.59 behaviour.
+  keep refreshing, and a new linking under 0.59 gets a new code as usual.
+  Output is counts only. A linking that was in progress when 0.60 stopped
+  fails once and the person links again. Tokens 0.60 issued live out their
+  hour. Basic credentials, PKCE, scope strings and the 400 statuses go back
+  to their 0.59 behaviour.
