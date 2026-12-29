@@ -22,10 +22,10 @@ module.exports = async (t, { SRC, fixtures }) => {
     assert.equal(topics.NOTIFICATION_PATTERN, PATTERN);
     const notification = topics.PATTERN_ACLS.filter((a) => a.topic === PATTERN);
     assert.deepEqual(notification.map((a) => a.acc).sort(), [1, 4]);
-    // Every other pattern keeps read and write (3), as before
-    for (const acl of topics.PATTERN_ACLS.filter((a) => a.topic !== PATTERN)) assert.equal(acl.acc, 3, acl.topic);
+    // No pattern is read and write (3) any more (99-broker-access-narrow)
+    for (const acl of topics.PATTERN_ACLS) assert.notEqual(acl.acc, 3, acl.topic);
     assert.deepEqual(
-      topics.PATTERN_ACLS.filter((a) => a.topic !== PATTERN).map((a) => a.topic),
+      [...new Set(topics.PATTERN_ACLS.filter((a) => a.topic !== PATTERN).map((a) => a.topic))],
       ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+']
     );
     // The account's topics document gains the entry at the end

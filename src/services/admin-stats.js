@@ -817,6 +817,10 @@ function createAdminStats({
       presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
       // Whether start-up wrote the presence ACL (services/broker-acls.js)
       presenceAcl: require('./broker-acls').presenceState(),
+      // Whether accounts have only the narrow broker access, and the
+      // superusers other than the service account (services/broker-acls.js)
+      brokerAccess: require('./broker-acls').accessState(),
+      brokerSuperusers: require('./broker-acls').superuserCount(),
     });
   }
 

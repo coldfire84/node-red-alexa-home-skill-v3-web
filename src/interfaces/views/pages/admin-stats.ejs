@@ -439,6 +439,8 @@
                 <% Object.keys(nr.subscriptions || {}).forEach(function (filter) { %>
                   <tr><th scope="row">Broker subscription <code><%= filter %></code></th><td class="num"><%= nr.subscriptions[filter].state %></td></tr>
                 <% }); %>
+                <tr><th scope="row">Broker access for accounts</th><td class="num"><%= stats.brokerAccess === 'narrow' ? 'Narrow' : stats.brokerAccess === 'wide' ? 'Wide: run scripts/narrow-broker-acls.js' : stats.brokerAccess === 'failed' ? 'Not checked' : '—' %></td></tr>
+                <tr><th scope="row">Superusers with an MQTT password, other than the service account</th><td class="num"><%= stats.brokerSuperusers == null ? '—' : fmt(stats.brokerSuperusers) %></td></tr>
                 <tr><th scope="row">Presence ACL</th><td class="num"><%= stats.presenceAcl === 'failed' ? 'Not written: presence is not counted' : (stats.presenceAcl || '—') %></td></tr>
                 <% if (!nr.subscriptions) { %><tr><th scope="row">Broker subscriptions</th><td class="num">—</td></tr><% } %>
               </tbody>

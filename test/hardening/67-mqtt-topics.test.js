@@ -27,9 +27,11 @@ module.exports = async (t, { SRC, fixtures }) => {
     assert.equal(topics.messageTopic('ann', '7'), 'message/ann/7');
   });
 
-  await t.test('start-up created one ACL for each pattern, except notification (the migration writes it)', async () => {
+  await t.test('start-up created one ACL for each pattern and access value, except notification (the migration writes it)', async () => {
+    for (const { topic, acc } of topics.PATTERN_ACLS.filter((a) => a.topic !== topics.NOTIFICATION_PATTERN))
+      assert.equal(await Acls.countDocuments({ topic, acc }), 1, topic + ' acc ' + acc);
     for (const pattern of topics.USER_PATTERNS.filter((p) => p !== topics.NOTIFICATION_PATTERN))
-      assert.equal(await Acls.countDocuments({ topic: pattern }), 1, pattern);
+      assert.equal(await Acls.countDocuments({ topic: pattern, acc: 3 }), 0, pattern + ' never read and write');
   });
 
   await t.test("the service account's topics document is the module's list", async () => {

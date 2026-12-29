@@ -1,0 +1,119 @@
+'use strict';
+// Broker access for accounts, narrowed (docs/operations/broker-acls-0.60.md):
+// accounts may only read and subscribe on command/ and message/ (acc 1 and
+// 4), and only publish on state/, response/ and presence/ (acc 2). Start-up
+// writes these documents beside any older read-and-write (acc 3) ones, so
+// nothing changes until scripts/narrow-broker-acls.js removes those. It
+// reports 'narrow' or 'wide', and counts superusers with an MQTT password
+// other than the service account; the Admin statistics page shows both.
+const assert = require('assert/strict');
+const path = require('path');
+
+module.exports = async (t, { app, SRC, fixtures }) => {
+  const topics = require(path.join(SRC, 'services', 'mqtt-topics'));
+  const brokerAcls = require(path.join(SRC, 'services', 'broker-acls'));
+  const { createACL } = require(path.join(SRC, 'services', 'func-services'));
+  const Acls = fixtures.model('acls');
+  const NARROW = [
+    { topic: 'command/%u/#', acc: 1 },
+    { topic: 'command/%u/#', acc: 4 },
+    { topic: 'state/%u/#', acc: 2 },
+    { topic: 'response/%u/#', acc: 2 },
+    { topic: 'message/%u/#', acc: 1 },
+    { topic: 'message/%u/#', acc: 4 },
+    { topic: 'presence/%u/+', acc: 2 },
+  ];
+  const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+'];
+
+  await t.test('the table: read only on command/ and message/, write only on state/, response/ and presence/', () => {
+    const byTopic = topics.PATTERN_ACLS.filter((a) => a.topic !== topics.NOTIFICATION_PATTERN);
+    assert.deepEqual(byTopic, NARROW);
+    assert.ok(!topics.PATTERN_ACLS.some((a) => a.acc === 3), 'never read and write');
+    // The older documents the migration removes
+    assert.deepEqual(topics.WIDE_PATTERN_ACLS, WIDE.map((topic) => ({ topic, acc: 3 })));
+  });
+
+  await t.test('start-up writes the narrow documents, presence last and optional, and never acc 3', async () => {
+    const asked = [];
+    const result = await brokerAcls.setupAsync({
+      createACL: async (pattern, acc) => {
+        asked.push({ topic: pattern, acc });
+        return { topic: pattern, acc };
+      },
+    });
+    assert.equal(result.required, true);
+    assert.equal(result.presence, 'created');
+    assert.deepEqual(asked, NARROW);
+  });
+
+  await t.test('start-up leaves older acc 3 documents where they are, and reports wide until they go', async () => {
+    await Acls.insertMany(WIDE.map((topic) => ({ topic, acc: 3 })));
+    try {
+      const result = await brokerAcls.setupAsync({ createACL });
+      assert.equal(result.access, 'wide');
+      assert.equal(brokerAcls.accessState(), 'wide');
+      for (const topic of WIDE) assert.equal(await Acls.countDocuments({ topic, acc: 3 }), 1, topic);
+      for (const doc of NARROW) assert.equal(await Acls.countDocuments(doc), 1, doc.topic + ' ' + doc.acc);
+    } finally {
+      await Acls.deleteMany({ topic: { $in: WIDE }, acc: 3 });
+    }
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    assert.equal(brokerAcls.accessState(), 'narrow');
+  });
+
+  await t.test('any document or own rule that lets accounts publish commands or read state is wide', async () => {
+    for (const doc of [
+      { topic: 'command/%u/#', acc: 2 },
+      { topic: 'message/%u/+', acc: 3 },
+      { topic: 'state/%u/#', acc: 3 },
+      { topic: 'presence/%u/+', acc: 3 },
+      { topic: '#', acc: 2 },
+      { topic: '+/%u/#', acc: 3 },
+    ]) {
+      const extra = await Acls.create(doc);
+      try {
+        assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'wide', doc.topic + ' ' + doc.acc);
+      } finally {
+        await Acls.deleteOne({ _id: extra._id });
+      }
+    }
+    const user = await fixtures.createUser();
+    const accounts = fixtures.Account.collection;
+    try {
+      await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'state/' + user.username + '/#', acc: 1 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow', 'reading is not reading state for others');
+      await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'command/' + user.username + '/#', acc: 3 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'wide', "an account's own rule");
+    } finally {
+      await accounts.updateOne({ _id: user._id }, { $unset: { acls: 1 } });
+    }
+    const count = Acls.countDocuments;
+    Acls.countDocuments = () => Promise.reject(new Error('read refused'));
+    try {
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'failed');
+    } finally {
+      Acls.countDocuments = count;
+    }
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+  });
+
+  await t.test('superusers with an MQTT password, other than the service account, are counted and shown on Admin', async () => {
+    const before = (await brokerAcls.setupAsync({ createACL })).superusers;
+    const admin = await fixtures.createUser({ superuser: true });
+    await fixtures.Account.updateOne({ _id: admin._id }, { $set: { password: 'PBKDF2$sha256$901$x$y' } });
+    try {
+      const result = await brokerAcls.setupAsync({ createACL });
+      assert.equal(result.superusers, before + 1);
+      assert.equal(brokerAcls.superuserCount(), before + 1);
+      const session = await fixtures.login(app, admin);
+      await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
+      const page = await session.get('/admin/stats');
+      assert.equal(page.status, 200);
+      assert.match(page.text, /Broker access for accounts<\/th><td class="num">Narrow/);
+      assert.match(page.text, new RegExp('Superusers with an MQTT password, other than the service account</th><td class="num">' + (before + 1) + '<'));
+    } finally {
+      await fixtures.Account.updateOne({ _id: admin._id }, { $set: { superuser: false } });
+      await brokerAcls.setupAsync({ createACL });
+    }
+  });
+};

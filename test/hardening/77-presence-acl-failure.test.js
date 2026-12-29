@@ -21,15 +21,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('a presence ACL write failure: start-up goes on, the required ACLs are made', async () => {
     const written = [];
     const result = await brokerAcls.setupAsync({
-      createACL: async (pattern) => {
+      createACL: async (pattern, acc) => {
         if (pattern === mqttTopics.PRESENCE_PATTERN) throw new Error('write refused');
-        written.push(pattern);
+        written.push(pattern + ' ' + acc);
         return { topic: pattern };
       },
     });
     assert.equal(result.required, true);
     assert.equal(result.presence, 'failed');
-    assert.deepEqual(written, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#']);
+    assert.deepEqual(written, ['command/%u/# 1', 'command/%u/# 4', 'state/%u/# 2', 'response/%u/# 2', 'message/%u/# 1', 'message/%u/# 4']);
     assert.equal(brokerAcls.presenceState(), 'failed');
     // A required one failing still stops start-up (unchanged)
     const required = await brokerAcls.setupAsync({ createACL: async (p) => (p.startsWith('state/') ? undefined : {}) });
@@ -91,7 +91,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(page.status, 200);
     assert.match(page.text, /Presence ACL<\/th><td class="num">Not written: presence is not counted/);
     // Put the pattern back for later tests
-    assert.ok(await createACL(mqttTopics.PRESENCE_PATTERN));
+    assert.ok(await createACL(mqttTopics.PRESENCE_PATTERN, 2));
   });
 
   await t.test('nothing is subscribed before the ACLs are set up; a connect before then subscribes at allow()', () => {
