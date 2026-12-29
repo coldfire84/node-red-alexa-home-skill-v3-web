@@ -8,12 +8,32 @@ const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { userRef } = require('../services/platform-http');
 const { tooManyRequests } = require('../services/too-many-requests');
 ///////////////////////////////////////////////////////////////////////////
-// Default Limiter, used on majority of routers ex. OAuth2-related and Command API
-module.exports.defaultLimiter = rateLimit({
+// The service's admin, signed in: a browser session that passport has
+// already restored from the server's session store (a forged or expired
+// cookie restores none), whose account, read from the database on this
+// request, is a superuser. The Admin pages poll status routes while they
+// are open, so the admin's pages are not limited at all.
+function signedInAdmin(req) {
+  return (
+    typeof req.isAuthenticated === 'function' &&
+    req.isAuthenticated() === true &&
+    Boolean(req.user) &&
+    req.user.superuser === true
+  );
+}
+// Routes that check a password or send mail keep the limit for everyone
+const LIMIT_EVERYONE = Symbol('limit everyone');
+// Default Limiter, used on majority of routers ex. OAuth2-related and Command API.
+// A signed-in admin's requests are skipped: express-rate-limit then calls
+// next() before it computes a key or adds to the count, so the address's
+// count holds only other requests, and switching accounts on one address
+// starts from that count.
+const defaultLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   limit: 100, // 100 requests
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+  skip: (req) => req[LIMIT_EVERYONE] !== true && signedInAdmin(req),
   handler: function (req, res, next, options) {
     logger.log(
       'warn',
@@ -25,6 +45,14 @@ module.exports.defaultLimiter = rateLimit({
     tooManyRequests(req, res, next, options);
   },
 });
+module.exports.defaultLimiter = defaultLimiter;
+// The same limit and count, with no admin exception: sign-in, password
+// change and reset, and the e-mail verification routes
+module.exports.credentialLimiter = function credentialLimiter(req, res, next) {
+  req[LIMIT_EVERYONE] = true;
+  return defaultLimiter(req, res, next);
+};
+module.exports.signedInAdmin = signedInAdmin;
 ///////////////////////////////////////////////////////////////////////////
 // Assistant routes: Google's fulfilment (POST /api/ghome/action) and the
 // Alexa skill's AcceptGrant (POST /api/v1/authorization) come from Google's

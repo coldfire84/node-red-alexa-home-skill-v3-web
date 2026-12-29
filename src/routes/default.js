@@ -50,6 +50,7 @@ const {
 } = require('../services/account-indexes');
 // const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
+const credentialLimiter = require('../loaders/limiter').credentialLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
@@ -312,11 +313,11 @@ router.post('/logout', defaultLimiter, function (req, res, next) {
 });
 
 ///////////////////////////////////////////////////////////////////////////
-// Login (Post) - restrictiveLimiter
+// Login (Post) - credentialLimiter: limited for everyone
 ///////////////////////////////////////////////////////////////////////////
 router.post(
   '/login',
-  defaultLimiter,
+  credentialLimiter,
   // Back to the sign-in page in the language it was in
   (req, res, next) =>
     passport.authenticate('local', {
@@ -621,7 +622,7 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // Verify Status
 ///////////////////////////////////////////////////////////////////////////
-router.post('/verify', defaultLimiter, async (req, res) => {
+router.post('/verify', credentialLimiter, async (req, res) => {
   try {
     if (req.body.token) {
       // Only a token of the shape the app makes is looked up
@@ -763,7 +764,7 @@ router.get('/verify-resend', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // Verify Resend POST
 ///////////////////////////////////////////////////////////////////////////
-router.post('/verify-resend', defaultLimiter, async (req, res) => {
+router.post('/verify-resend', credentialLimiter, async (req, res) => {
   try {
     if (req.body.email) {
       // Find related user
@@ -879,7 +880,7 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 // change-password (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
-router.post('/change-password', defaultLimiter, async (req, res) => {
+router.post('/change-password', credentialLimiter, async (req, res) => {
   // Authenticated user, accessing via "My Account" page, no token required
   if (req.isAuthenticated()) {
     try {
@@ -1030,7 +1031,7 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////
 // lost-password (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
-router.post('/lost-password', defaultLimiter, async (req, res) => {
+router.post('/lost-password', credentialLimiter, async (req, res) => {
   try {
     var email = req.body.email;
     // The account's own address can reset the password (opening the link
