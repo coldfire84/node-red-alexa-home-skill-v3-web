@@ -198,8 +198,35 @@ async function publishCurrentAsync(id) {
 }
 
 // account id (text) -> { id, tries, timer }: accounts whose last publish
-// failed, tried again while connected until one succeeds
+// failed, tried again while connected until one succeeds. timer is set
+// while a back-off is waiting and cleared when it ends
 const retries = new Map();
+
+// A retry whose back-off ended: queued in the account's lane, and checked
+// again when its turn comes. A publish before it in the lane may have
+// succeeded (the entry is gone) or failed and set a later back-off (the
+// entry has a timer again); either way this retry has nothing to do
+function retryAsync(key, entry) {
+  return inLane(
+    entry.id,
+    async () => {
+      if (retries.get(key) !== entry || entry.timer) return 'skipped';
+      // Disconnected: the reconnect republishes every account
+      if (!connected() || !allowed()) {
+        retries.delete(key);
+        return 'skipped';
+      }
+      let result = 'failed';
+      try {
+        result = await publishCurrentAsync(entry.id);
+        return result;
+      } finally {
+        noteResult(entry.id, result);
+      }
+    },
+    false
+  );
+}
 
 function noteResult(id, result) {
   const key = String(id);
@@ -226,7 +253,10 @@ function noteResult(id, result) {
       retries.delete(key);
       return;
     }
-    publishAccountAsync(id).catch(ignore);
+    // A publish already waiting in the lane covers this one
+    const lane = lanes.get(key);
+    if (lane && lane.waiting) return;
+    retryAsync(key, next).catch(ignore);
   }, wait);
   if (next.timer.unref) next.timer.unref();
   retries.set(key, next);
@@ -297,17 +327,18 @@ async function republishOnce() {
   const counts = { sent: 0, failed: 0, skipped: 0 };
   const inFlight = new Set();
   let complete = true;
-  const cursor = Account.find(
-    {
-      isVerified: true,
-      'deleting.at': null,
-      devicesRevision: { $exists: true },
-    },
-    { _id: 1 }
-  )
-    .lean()
-    .cursor({ batchSize: options.republishInFlight });
+  let cursor = null;
   try {
+    cursor = Account.find(
+      {
+        isVerified: true,
+        'deleting.at': null,
+        devicesRevision: { $exists: true },
+      },
+      { _id: 1 }
+    )
+      .lean()
+      .cursor({ batchSize: options.republishInFlight });
     for await (const account of cursor) {
       if (!connected() || !allowed()) {
         complete = false;
@@ -329,6 +360,15 @@ async function republishOnce() {
     });
     complete = false;
   } finally {
+    // Closed here whether the read ended, stopped early or failed; the
+    // publishes already handed to the lanes are waited for either way
+    try {
+      if (cursor) await cursor.close();
+    } catch (e) {
+      logger.log('warn', '[Bridge] Account cursor not closed', {
+        error: e.name,
+      });
+    }
     await Promise.all(inFlight);
   }
   return { counts, complete };
@@ -340,37 +380,50 @@ let again = false;
 let readRetry = null;
 let readFailures = 0;
 
+// The republishes asked for, one after another, until none is asked for
+// again. Runs only after republishAll() has stored its promise, so the
+// finally below always clears the pass it belongs to
+async function republishLoop() {
+  try {
+    do {
+      again = false;
+      if (!connected() || !allowed()) break;
+      const { counts, complete } = await republishOnce();
+      logger.log(
+        'info',
+        '[Bridge] Device-list revisions republished',
+        Object.assign({ complete, retrying: retries.size }, counts)
+      );
+      if (complete) {
+        // Every account went out: an earlier pass's retry has nothing to do
+        readFailures = 0;
+        clearTimeout(readRetry);
+        readRetry = null;
+      } else if (connected() && !again) scheduleReadRetry();
+    } while (again);
+  } catch (e) {
+    logger.log('error', '[Bridge] Republish failed', { error: e.name });
+    if (connected()) scheduleReadRetry();
+  } finally {
+    republishing = null;
+    again = false;
+  }
+}
+
 /**
  * Publishes the current revision of every verified account that has one.
  * One runs at a time; one asked for meanwhile runs when it ends. Resolves
- * when no republish is left to run now.
+ * when no republish is left to run now. Does nothing while disconnected:
+ * the next connect asks again.
  */
 function republishAll() {
-  if (!started || !allowed()) return Promise.resolve();
+  if (!started || !allowed() || !connected()) return Promise.resolve();
   if (republishing) {
     again = true;
     return republishing;
   }
-  republishing = track(
-    (async () => {
-      try {
-        do {
-          again = false;
-          if (!connected() || !allowed()) break;
-          const { counts, complete } = await republishOnce();
-          logger.log(
-            'info',
-            '[Bridge] Device-list revisions republished',
-            Object.assign({ complete, retrying: retries.size }, counts)
-          );
-          if (complete) readFailures = 0;
-          else if (connected() && !again) scheduleReadRetry();
-        } while (again);
-      } finally {
-        republishing = null;
-      }
-    })()
-  );
+  again = false;
+  republishing = track(Promise.resolve().then(republishLoop));
   return republishing;
 }
 

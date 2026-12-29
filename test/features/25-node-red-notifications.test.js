@@ -404,6 +404,196 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.deepEqual(revisions(n, topic), [2]);
     });
 
+    await t.test('a republish asked for while disconnected leaves nothing behind: the next connect republishes', async () => {
+      await bridge.whenIdle();
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 8 } });
+      const republishes = bridge.stats.republishes;
+      const n = since();
+      broker.connected = false;
+      try {
+        await bridge.republishAll();
+        await bridge.republishAll();
+      } finally {
+        broker.connected = true;
+      }
+      assert.equal(bridge.stats.republishes, republishes, 'nothing while disconnected');
+      broker.emit('connect');
+      await bridge.whenIdle();
+      assert.equal(bridge.stats.republishes, republishes + 1);
+      assert.deepEqual(revisions(n, topic), [8]);
+    });
+
+    await t.test('a retry that reaches its turn after a later back-off was set waits for that back-off', async () => {
+      await bridge.whenIdle();
+      bridge.options.retryBaseMs = 40;
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 3 } });
+      const publish = broker.publish;
+      const attempts = [];
+      let gate = null;
+      let fail = true;
+      broker.publish = (t2, message, options, callback) => {
+        if (t2 !== topic) return publish(t2, message, options, callback);
+        attempts.push(Date.now());
+        const finish = () => (fail ? callback(new Error('no ack')) : publish(t2, message, options, callback));
+        if (gate) gate.push(finish);
+        else setImmediate(finish);
+      };
+      const n = since();
+      try {
+        assert.equal(await bridge.publishAccountAsync(user._id), 'failed');
+        // A fresh publish is in flight when the 40 ms back-off ends, so the
+        // retry queues behind it
+        gate = [];
+        const fresh = bridge.publishAccountAsync(user._id);
+        assert.ok(await until(() => attempts.length === 2), 'fresh publish in flight');
+        await tick(80);
+        // The fresh publish fails too and sets an 80 ms back-off
+        const held = gate;
+        gate = null;
+        for (const done of held) done();
+        assert.equal(await fresh, 'failed');
+        await tick(30);
+        assert.equal(attempts.length, 2, 'the queued retry did not run before the new back-off');
+        fail = false;
+        assert.ok(await until(() => publishedSince(n, topic).length === 1), 'published in the end');
+      } finally {
+        broker.publish = publish;
+        bridge.options.retryBaseMs = savedBridge.retryBaseMs;
+      }
+      await bridge.whenIdle();
+      assert.equal(attempts.length, 3);
+      assert.deepEqual(revisions(n, topic), [3]);
+      assert.equal(bridge.retrying(), 0);
+    });
+
+    await t.test('a republish that completes cancels the retry an earlier failed read set', async () => {
+      await bridge.whenIdle();
+      bridge.options.retryBaseMs = 150;
+      const find = Account.find;
+      let failNext = true;
+      Account.find = function () {
+        if (!failNext) return find.apply(this, arguments);
+        failNext = false;
+        const cursor = {
+          [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error('read failed')), return: async () => ({ done: true }) }),
+          close: async () => {},
+        };
+        return { lean: () => ({ cursor: () => cursor }) };
+      };
+      const republishes = bridge.stats.republishes;
+      try {
+        broker.emit('connect');
+        await bridge.whenIdle();
+        broker.emit('connect');
+        await bridge.whenIdle();
+        await tick(300);
+        await bridge.whenIdle();
+        assert.equal(bridge.stats.republishes, republishes + 2, 'the failed pass and the one that completed, no more');
+      } finally {
+        Account.find = find;
+        bridge.options.retryBaseMs = savedBridge.retryBaseMs;
+      }
+    });
+
+    await t.test('a republish whose cursor cannot be set up is tried again', async () => {
+      await bridge.whenIdle();
+      bridge.options.retryBaseMs = 50;
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 6 } });
+      const find = Account.find;
+      let failNext = true;
+      Account.find = function () {
+        if (failNext) {
+          failNext = false;
+          throw new Error('setup failed');
+        }
+        return find.apply(this, arguments);
+      };
+      const republishes = bridge.stats.republishes;
+      const n = since();
+      try {
+        broker.emit('connect');
+        await bridge.whenIdle();
+        assert.ok(await until(() => revisions(n, topic).length === 1), 'published by the retry');
+        await bridge.whenIdle();
+      } finally {
+        Account.find = find;
+        bridge.options.retryBaseMs = savedBridge.retryBaseMs;
+      }
+      assert.equal(bridge.stats.republishes, republishes + 2);
+      assert.deepEqual(revisions(n, topic), [6]);
+    });
+
+    await t.test('a republish closes its cursor and waits for its publishes even when closing fails', async () => {
+      await bridge.whenIdle();
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 9 } });
+      const find = Account.find;
+      let closes = 0;
+      Account.find = function () {
+        const query = find.apply(this, arguments);
+        const cursorOf = query.cursor.bind(query);
+        query.cursor = (o) => {
+          const cursor = cursorOf(o);
+          const close = cursor.close.bind(cursor);
+          cursor.close = async () => {
+            closes += 1;
+            await close();
+            throw new Error('close failed');
+          };
+          return cursor;
+        };
+        return query;
+      };
+      const held = hold(topic);
+      const n = since();
+      let settled = false;
+      try {
+        const pass = bridge.republishAll();
+        pass.then(
+          () => (settled = 'resolved'),
+          () => (settled = 'rejected')
+        );
+        assert.ok(await until(() => closes >= 1), 'closed');
+        await tick(50);
+        assert.equal(settled, false, 'waits for the publish in flight');
+        held.release();
+        await pass;
+      } finally {
+        held.release();
+        Account.find = find;
+      }
+      await tick();
+      assert.equal(settled, 'resolved');
+      assert.deepEqual(revisions(n, topic), [9]);
+    });
+
+    await t.test('a republish goes through the shared rate limiter', async () => {
+      await bridge.whenIdle();
+      bridge.options.ratePerSecond = 50;
+      const at = [];
+      broker.publishError = (topic) => {
+        if (topic.startsWith('notification/')) at.push(Date.now());
+        return null;
+      };
+      try {
+        broker.emit('connect');
+        await bridge.whenIdle();
+      } finally {
+        broker.publishError = () => null;
+        bridge.options.ratePerSecond = 1000;
+      }
+      assert.ok(at.length >= 3, 'accounts republished: ' + at.length);
+      const span = at[at.length - 1] - at[0];
+      assert.ok(span >= (at.length - 1) * 20 * 0.9, at.length + ' publishes in ' + span + ' ms');
+    });
+
     await t.test('one rate limiter for every system publish, clears included', async () => {
       await bridge.whenIdle();
       bridge.options.ratePerSecond = 20;
