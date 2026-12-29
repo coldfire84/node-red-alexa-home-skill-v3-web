@@ -757,6 +757,9 @@ h3.dev-name{margin:0}
 [data-bs-theme=dark] .issues a{color:var(--review)}
 [data-bs-theme=dark] img{filter:brightness(.92)}
 [data-bs-theme=dark] .code-sheet{background:#0E0F10;border:1px solid var(--line)}
+/* A checked box is filled with --ink, light in this theme, so its tick is
+   drawn in --on-ink (#121315) rather than Bootstrap's white */
+[data-bs-theme=dark] .form-check-input:checked[type=checkbox]{--bs-form-check-bg-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23121315' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e")}
 [data-bs-theme=dark] .form-select{--bs-form-select-bg-img:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ECEBE8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e")}
 @media (forced-colors:active){.site-nav,.article,.topic,.main-content,.auth{border:1px solid CanvasText}}
 
@@ -1204,6 +1207,9 @@ p,li,figcaption{text-wrap:pretty}
 @media (forced-colors:active){
   :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
   .form-control,.form-select,.form-check-input,.search input,.btn,.btn-pill,.chip,.seg button,.seg a,.site-nav-icon{border:1px solid ButtonText}
+  /* The system check box: its tick takes the system colours, where the
+     drawn tick is a fixed colour that can match the forced background */
+  .form-check-input{appearance:auto}
   .seg [aria-pressed=true],.seg [aria-selected=true],.type-pill.is-filtered{outline:2px solid Highlight}
   .sw span{border:1px solid ButtonText}
   .sw input:checked+span{background:Highlight}
