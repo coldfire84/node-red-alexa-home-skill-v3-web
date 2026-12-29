@@ -117,6 +117,10 @@ var Account = new Schema({
     // A fingerprint of the address the warning went to
     // (services/inactive-accounts.js addressKey)
     warnedAddress: String,
+    // The account's emailRevision when the warning was recorded: a warning
+    // from before a verified change (or a reset that cancelled one) is
+    // cleared, so A to B and back to A does not keep it
+    warnedRevision: Number,
     refused: {
       kind: String,
       count: Number,

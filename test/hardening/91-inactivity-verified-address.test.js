@@ -69,6 +69,35 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.deepEqual(mailer.sent.map((m) => m.to), [u.email, moved]);
   });
 
+  await t.test('changing A to B and back to A clears the warning sent to A before', async () => {
+    const u = await user();
+    const mailer = fakeMailer();
+    assert.equal((await run([u], { apply: true, now: at(WARN), mailer })).warnings, 1);
+    assert.equal((await Account.findById(u._id).lean()).inactivity.warnedRevision, 0);
+    // Two verified changes later the account is back on A
+    await Account.collection.updateOne({ _id: u._id }, { $set: { emailRevision: 2 } });
+    const next = await run([u], { apply: true, now: at(REMIND), mailer });
+    assert.equal(next.reminders, 0);
+    assert.equal(next.cleared, 1);
+  });
+
+  await t.test('a warning recorded without a revision stands only while its address still matches', async () => {
+    const legacy = async (inactivity, fields = {}) => {
+      const u = await user();
+      await Account.collection.updateOne({ _id: u._id }, { $set: Object.assign({ inactivity: Object.assign({ warnedAt: at('2029-02-08T03:00Z'), deleteOn: at('2029-03-10T00:00Z') }, inactivity) }, fields) });
+      return Account.findById(u._id);
+    };
+    const mailer = fakeMailer();
+    const matching = await legacy({ warnedAddress: job.addressKey('placeholder') });
+    await Account.collection.updateOne({ _id: matching._id }, { $set: { 'inactivity.warnedAddress': job.addressKey(matching.email), emailRevision: 2 } });
+    const unchanged = await legacy({});
+    const changed = await legacy({}, { emailRevision: 1 });
+    const c = await run([matching, unchanged, changed], { apply: true, now: at(REMIND), mailer });
+    assert.equal(c.reminders, 2, 'the matching fingerprint and the unchanged address stand');
+    assert.equal(c.cleared, 1, 'no fingerprint and a changed address: cleared');
+    assert.equal((await Account.findById(changed._id).lean()).inactivity, undefined);
+  });
+
   await t.test('the deletion confirmation goes to the last verified address', async () => {
     const u = await user();
     const verified = u.email;

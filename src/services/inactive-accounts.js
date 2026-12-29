@@ -83,8 +83,10 @@
 // to the account's last verified address (services/email-change.js): its
 // address once verified, or while a change is pending the address before
 // it. The warning records a fingerprint of the address it went to
-// (inactivity.warnedAddress); once the last verified address is another
-// one, the warning is cleared and the next run warns the new address.
+// (inactivity.warnedAddress) and the account's emailRevision then
+// (inactivity.warnedRevision); once the last verified address is another
+// one, or the revision has moved on, the warning is cleared and the next
+// run warns the address the account has now.
 // Output and logs are counts only.
 ///////////////////////////////////////////////////////////////////////////
 const { setImmediate: yieldAsync } = require('node:timers/promises');
@@ -98,7 +100,7 @@ const accountDeletion = require('./account-deletion');
 const DeletionNotice = require('../models/deletion-notice');
 const { createPace } = require('./mail-pace');
 const { TaskError } = require('./scheduled-tasks');
-const { lastVerifiedAddress } = require('./email-change');
+const { lastVerifiedAddress, revisionOf } = require('./email-change');
 
 const DAY = 24 * 60 * 60 * 1000;
 // Before this, no lastSeen was recorded: tracking never starts earlier
@@ -115,7 +117,7 @@ const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
 const FIELDS =
-  'username email isVerified emailChange language created superuser lastSeen inactivity topics deleting';
+  'username email isVerified emailChange emailRevision language created superuser lastSeen inactivity topics deleting';
 
 const time = (d) => new Date(d).getTime();
 const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
@@ -211,14 +213,8 @@ function planFor(account, now, settings = SETTINGS) {
   const seen = lastSeen.latestOf(account.lastSeen);
   if (warnedAt && seen && seen >= lastSeen.dayOf(warnedAt))
     return { action: 'clear' };
-  // Warned at an address that is no longer the last verified one (warnings
-  // recorded before the fingerprint have none, and stand)
-  if (
-    warnedAt &&
-    typeof state.warnedAddress === 'string' &&
-    state.warnedAddress !== addressKey(noticeAddress(account))
-  )
-    return { action: 'clear' };
+  // Warned at an address that is no longer the last verified one
+  if (warnedAt && warnedElsewhere(state, account)) return { action: 'clear' };
   const due = dueAt(account, now, settings).getTime();
   if (!warnedAt) {
     if (time(now) < due - settings.warnDays * DAY) return { action: 'none' };
@@ -546,6 +542,7 @@ async function sendClaimedAsync(
           'inactivity.warnedAt': acceptedAt,
           'inactivity.deleteOn': deleteOn,
           'inactivity.warnedAddress': addressKey(to),
+          'inactivity.warnedRevision': revisionOf(current),
         },
         $unset: {
           'inactivity.sending': 1,
@@ -635,6 +632,7 @@ async function recordRefusedAsync(
             'inactivity.deleteOn': deleteOn,
             'inactivity.undeliverable.warning': true,
             'inactivity.warnedAddress': address,
+            'inactivity.warnedRevision': revisionOf(fresh),
           },
           $unset: {
             'inactivity.sending': 1,
@@ -671,6 +669,23 @@ async function recordRefusedAsync(
     { _id: fresh._id, 'inactivity.sending': claim },
     { $unset: { 'inactivity.sending': 1 } }
   );
+}
+
+/**
+ * True when the recorded warning went to an address that is no longer the
+ * account's last verified one: another fingerprint, or another
+ * emailRevision (so changing A to B and back to A does not keep the
+ * warning sent to A before). A warning recorded before the revision was
+ * kept stands while its fingerprint matches; one with neither stands only
+ * while the account's address has never been changed (revision 0).
+ */
+function warnedElsewhere(state, account) {
+  const fingerprint = addressKey(noticeAddress(account));
+  const hasFingerprint = typeof state.warnedAddress === 'string';
+  if (hasFingerprint && state.warnedAddress !== fingerprint) return true;
+  if (Number.isInteger(state.warnedRevision))
+    return state.warnedRevision !== revisionOf(account);
+  return !hasFingerprint && revisionOf(account) !== 0;
 }
 
 /** A short fingerprint of an address (the streak's, not the address itself). */
