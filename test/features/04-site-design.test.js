@@ -163,8 +163,38 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal((await request(app).get('/static/icons.svg')).status, 200);
     const sprite = { text: fs.readFileSync(path.join(STATIC, 'icons.svg'), 'utf8') };
     const page = await html(request(app), '/help');
-    for (const m of page.text.matchAll(/<use href="\/static\/icons\.svg#([\w-]+)"/g)) {
+    for (const m of page.text.matchAll(/<use href="\/static\/icons\.svg\?v=[0-9a-f]+#([\w-]+)"/g)) {
       assert.ok(sprite.text.includes('id="' + m[1] + '"'), 'icon ' + m[1]);
+    }
+  });
+
+  await t.test('the icon sprite has a new address whenever its icons change', async () => {
+    // A copy of the sprite kept by a browser or Cloudflare must never be used
+    // for icons it does not have: the My Devices menu button once showed no
+    // dots because a kept copy from before the dots icon was added was used.
+    const icons = require(path.join(SRC, 'services', 'icons'));
+    const text = fs.readFileSync(path.join(STATIC, 'icons.svg'));
+    const hash = require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 12);
+    assert.equal(icons.URL, '/static/icons.svg?v=' + hash);
+    assert.match(icons.icon('dots-three'), /<use href="\/static\/icons\.svg\?v=[0-9a-f]{12}#i-dots-three">/);
+    // Every icon on a page points at the sprite's current address, and the
+    // sprite served there has it
+    const page = await html(request(app), '/');
+    const uses = [...page.text.matchAll(/<use href="([^"#]+)#([\w-]+)"/g)];
+    assert.ok(uses.length > 0, 'icons on the landing page');
+    const res = await request(app)
+      .get(icons.URL)
+      .buffer(true)
+      .parse((r, done) => {
+        let body = '';
+        r.setEncoding('utf8');
+        r.on('data', (chunk) => (body += chunk));
+        r.on('end', () => done(null, body));
+      });
+    assert.equal(res.status, 200);
+    for (const [, url, id] of uses) {
+      assert.equal(url, icons.URL, 'icon ' + id + ' address');
+      assert.ok(res.body.includes('id="' + id + '"'), 'icon ' + id + ' in the served sprite');
     }
   });
 
