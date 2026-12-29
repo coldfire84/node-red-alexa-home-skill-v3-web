@@ -1275,8 +1275,10 @@ router.put(
           'warn',
           '[Create Device] User tried to create a device with duplicate friendly name'
         );
+        // A request that clashes with a stored device: a conflict, not a
+        // server fault
         return res
-          .status(500)
+          .status(409)
           .type('text/plain').send(req.t('api.uniqueNames'));
       }
       // Alexa's and Google's rules (device-rules.js), and Amazon's limit
@@ -1303,7 +1305,7 @@ router.put(
           '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
         );
         return res
-          .status(500)
+          .status(400)
           .type('text/plain').send(req.t('api.lockPin'));
       }
 
@@ -1643,7 +1645,7 @@ router.post(
             '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
           );
           return res
-            .status(500)
+            .status(400)
             .type('text/plain').send(req.t('api.lockPin'));
         }
 

@@ -45,7 +45,8 @@ module.exports = async (t, { app, fixtures }) => {
       .put('/devices')
       .set('Origin', SITE_ORIGIN)
       .send({ friendlyName: 'Kitchen Blind', capabilities: ['PowerController'], displayCategories: ['SWITCH'] });
-    assert.equal(res.status, 500);
+    // 409 Conflict from 0.60; a server error before
+    assert.ok([409, 500].includes(res.status), String(res.status));
   });
 
   await t.test('edit a device (POST /device/:id)', async () => {

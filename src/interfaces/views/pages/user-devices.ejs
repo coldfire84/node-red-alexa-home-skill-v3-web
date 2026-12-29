@@ -132,8 +132,8 @@
 	}
 
 	function deleteDevice(id) {
-		var answer = confirm("Delete this device? This cannot be undone.");
-		if(answer) {
+		siteDialog.confirm("Delete this device? This cannot be undone.", { ok: "Delete device" }).then(function (answer) {
+			if (!answer) return;
 			$.ajax({
 				url:"/device/" + id,
 				type: 'DELETE',
@@ -141,7 +141,7 @@
 					document.location.reload();
 				}
 			});
-		}
+		});
 	}
 
 	var devices = {};

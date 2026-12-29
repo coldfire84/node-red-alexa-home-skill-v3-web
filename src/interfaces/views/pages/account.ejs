@@ -79,76 +79,70 @@ $(document).ready(function() {
 
 });
 
+// The site's dialogs (site.js), with this page's labels
+var dialogLabels = <%- safeJson({ cancel: t('account.cancel'), save: t('account.save'), tokens: t('account.deleteTokens'), remove: t('account.deleteAccount'), close: t('common.close') }) %>;
+function tell(text) {
+  return siteDialog.alert(text, { ok: dialogLabels.close });
+}
+
 function saveAccount() {
-  // Check for changes against data passed to client on page load
-  // If no differences alert user, do nothing
-  // If differences, prompt user to confirm, then save account
-  var answer = confirm(siteText.t('client.confirmSaveAccount'));
-  if (answer) {
-		var userId = $('#userId').val();
-    var email = $('#email').val();
-    var country = $("#country_code").val().trim();
-    if (user.email != email || user.country != country) {
-      var account = user;
-      account.email = email;
-      account.country = country;
-      account.currentPassword = $('#currentPassword').val();
-      if (account.username && account.email && account.country) {
-          //post update
-          //console.log("Updating" + JSON.stringify(account));
-          $.ajax({
-            url: '/account/' + account._id,
-            type: 'POST',
-            data: JSON.stringify(account),
-            dataType: 'json',
-            contentType: "application/json",
-            success: function(data){
-              //console.log("post response");
-              //console.log(data);
-              //reload
-              document.location.reload();
-            },
-            error: function(xhr){
-              alert(xhr.responseText || siteText.t('client.accountSaveFailed'));
-            },
-          });
-          //console.log(JSON.stringify(account));
-      } else {
-        alert(siteText.t('client.emailCountryRequired'));
-      }
-    }
-    else {
-      alert(siteText.t('client.nothingChanged'))
-    }
+  // Nothing to save, or a field missing: say so; else ask, then save
+  var email = $('#email').val();
+  var country = $("#country_code").val().trim();
+  if (user.email == email && user.country == country) {
+    tell(siteText.t('client.nothingChanged'));
+    return;
   }
+  if (!user.username || !email || !country) {
+    tell(siteText.t('client.emailCountryRequired'));
+    return;
+  }
+  siteDialog.confirm(siteText.t('client.confirmSaveAccount'), { ok: dialogLabels.save, cancel: dialogLabels.cancel }).then(function (answer) {
+    if (!answer) return;
+    var account = user;
+    account.email = email;
+    account.country = country;
+    account.currentPassword = $('#currentPassword').val();
+    $.ajax({
+      url: '/account/' + account._id,
+      type: 'POST',
+      data: JSON.stringify(account),
+      dataType: 'json',
+      contentType: "application/json",
+      success: function(data){
+        document.location.reload();
+      },
+      error: function(xhr){
+        tell(xhr.responseText || siteText.t('client.accountSaveFailed'));
+      },
+    });
+  });
 }
 
 function deleteOAuthTokens(id) {
-  var answer = confirm(siteText.t('client.confirmDeleteTokens'));
-  if (answer) {
-    // Delete oauthTokens
+  siteDialog.confirm(siteText.t('client.confirmDeleteTokens'), { ok: dialogLabels.tokens, cancel: dialogLabels.cancel }).then(function (answer) {
+    if (!answer) return;
     $.ajax({
-				url:"/tokens/" + id,
-				type: 'DELETE',
-				success: function(data){
-					document.location.reload();
-				}
+      url:"/tokens/" + id,
+      type: 'DELETE',
+      success: function(data){
+        document.location.reload();
+      }
     });
-  }
+  });
 }
 
 function deleteAccount(id) {
-  var answer = confirm(siteText.t('client.confirmDeleteAccount'));
-  if (answer) {
-    // Delete user account
+  siteDialog.confirm(siteText.t('client.confirmDeleteAccount'), { ok: dialogLabels.remove, cancel: dialogLabels.cancel }).then(function (answer) {
+    if (!answer) return;
     $.ajax({
-				url:"/account/" + id,
-				type: 'DELETE',
-				success: function(data){
-					document.location.reload();
-				}
+      url:"/account/" + id,
+      type: 'DELETE',
+      success: function(data){
+        document.location.reload();
+      }
     });
-  }
+  });
 }
 
 var user = {};

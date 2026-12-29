@@ -59,11 +59,18 @@ function createNodeRedClients(options = {}) {
   // username -> last presence message of any kind (ms); not cleared on
   // connect, unlike withPresence
   const presenceSeen = new Map();
+  // traffic, answers and presenceSeen are kept oldest first (a time is
+  // moved to the end when it changes), so prune() stops at the first entry
+  // still inside the window instead of reading every account
+  function stamp(map, username) {
+    map.delete(username);
+    map.set(username, now());
+  }
 
   // message: the parsed payload, or null for an empty one (offline)
   function handlePresence(username, clientId, message) {
     withPresence.add(username);
-    presenceSeen.set(username, now());
+    stamp(presenceSeen, username);
     if (message === null) {
       const clients = online.get(username);
       if (clients) {
@@ -111,11 +118,11 @@ function createNodeRedClients(options = {}) {
         // while there is room (after dropping the ones gone quiet)
         const known = traffic.has(username);
         if (!known && traffic.size >= maxAccounts) prune();
-        if (known || traffic.size < maxAccounts) traffic.set(username, now());
+        if (known || traffic.size < maxAccounts) stamp(traffic, username);
         if (message.kind === 'response') {
           const answered = answers.has(username);
           if (!answered && answers.size >= maxAccounts) prune();
-          if (answered || answers.size < maxAccounts) answers.set(username, now());
+          if (answered || answers.size < maxAccounts) stamp(answers, username);
         }
       }
     } catch (e) {
@@ -127,7 +134,8 @@ function createNodeRedClients(options = {}) {
     const since = now() - TRAFFIC_WINDOW_MS;
     for (const map of [traffic, answers, presenceSeen]) {
       for (const [username, at] of map) {
-        if (at < since) map.delete(username);
+        if (at >= since) break;
+        map.delete(username);
       }
     }
   }

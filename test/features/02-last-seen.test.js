@@ -81,13 +81,16 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   });
 
-  await t.test('the cache is bounded: when full it is cleared, and writing again is harmless', async () => {
+  await t.test('the cache is bounded: when full the oldest entry goes, and writing again is harmless', async () => {
     const users = [await fixtures.createUser(), await fixtures.createUser(), await fixtures.createUser()];
     const saved = lastSeen.options.maxEntries;
     lastSeen.options.maxEntries = 2;
     try {
       for (const user of users) assert.equal(await lastSeen.touch(user, 'portal'), true);
-      // users[0] was dropped when the third entry cleared the set
+      // The third entry made room by dropping users[0] only: the others
+      // are still remembered, so they are not written again
+      assert.equal(await lastSeen.touch(users[1], 'portal'), false);
+      assert.equal(await lastSeen.touch(users[2], 'portal'), false);
       assert.equal(await lastSeen.touch(users[0], 'portal'), true);
       for (const user of users) assert.ok(sameDay(await seen(user, 'portal'), today()));
     } finally {

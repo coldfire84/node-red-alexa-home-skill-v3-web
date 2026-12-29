@@ -546,7 +546,15 @@ function inTimePercentile(latency, p, deadlines) {
     for (const [field, low, high] of BUCKET_BOUNDS) {
       if (high === Infinity || low >= deadline) continue;
       const n = Number(latency[platform + '.' + field]) || 0;
-      if (n > 0) parts.push({ low, high: Math.min(high, deadline), capped: high > deadline, n });
+      if (n === 0) continue;
+      // The platforms' counts for the same range are one bucket, so a rank
+      // is placed across all of it, not within one platform's share
+      const top = Math.min(high, deadline);
+      const same = parts.find((x) => x.low === low && x.high === top);
+      if (same) {
+        same.n += n;
+        same.capped = same.capped || high > deadline;
+      } else parts.push({ low, high: top, capped: high > deadline, n });
     }
   }
   const total = parts.reduce((s, x) => s + x.n, 0);

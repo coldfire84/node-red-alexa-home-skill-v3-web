@@ -1081,7 +1081,10 @@ function deleteDevice(id) {
 		});
 	};
 	if (!box || !$('#newDeviceModal').hasClass('show')) {
-		if (confirm(siteText.t('client.confirmDeleteDevice'))) go();
+		siteDialog.confirm(siteText.t('client.confirmDeleteDevice'), {
+			ok: siteText.t('client.deleteDevice', {}, 'Delete device'),
+			cancel: siteText.t('client.keepDevice', {}, 'Keep device'),
+		}).then(function (answer) { if (answer) go(); });
 		return;
 	}
 	var name = (devices[id] && devices[id].friendlyName) || '';

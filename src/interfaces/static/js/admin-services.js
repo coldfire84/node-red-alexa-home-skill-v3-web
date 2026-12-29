@@ -65,10 +65,17 @@
       );
       modal().show();
     } else if (del) {
-      if (!window.confirm('Delete the service ' + del.getAttribute('data-title') + '?')) return;
-      send('/admin/service/' + encodeURIComponent(del.getAttribute('data-service-delete')), 'DELETE').then(function (res) {
-        if (res.ok) document.location.reload();
-        else window.alert('The service was not deleted.');
+      var id = del.getAttribute('data-service-delete');
+      window.siteDialog.confirm('Delete the service ' + del.getAttribute('data-title') + '?', { ok: 'Delete service' }).then(function (answer) {
+        if (!answer) return;
+        var failed = function () {
+          window.siteDialog.alert('The service was not deleted. Check the connection and try again.');
+        };
+        // A refusal and a request that never reached the server both say so
+        send('/admin/service/' + encodeURIComponent(id), 'DELETE').then(function (res) {
+          if (res.ok) document.location.reload();
+          else failed();
+        }, failed);
       });
     }
   });

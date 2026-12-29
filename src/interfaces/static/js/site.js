@@ -14,6 +14,66 @@
   };
   window.siteAnnounce = announce;
 
+  // The site's own dialogs, in place of the browser's alert and confirm
+  // boxes: drawn like the rest of the site, labelled in the page's
+  // language by the caller, and closed with Escape (which cancels).
+  // siteDialog.confirm, given the text and labels { ok, cancel }, resolves
+  // true when confirmed; siteDialog.alert, given the text and { ok },
+  // resolves once it is closed.
+  var dialogCount = 0;
+  function openDialog(text, buttons) {
+    var dialog = document.createElement('dialog');
+    var id = 'site-dialog-text-' + ++dialogCount;
+    dialog.className = 'site-dialog';
+    dialog.setAttribute('aria-labelledby', id);
+    var form = document.createElement('form');
+    form.method = 'dialog';
+    var p = document.createElement('p');
+    p.id = id;
+    p.textContent = text;
+    var actions = document.createElement('div');
+    actions.className = 'site-dialog-actions';
+    buttons.forEach(function (b) {
+      var button = document.createElement('button');
+      button.type = 'submit';
+      button.value = b.value;
+      button.className = b.className;
+      button.textContent = b.label;
+      actions.appendChild(button);
+    });
+    form.appendChild(p);
+    form.appendChild(actions);
+    dialog.appendChild(form);
+    document.body.appendChild(dialog);
+    var opener = document.activeElement;
+    return new Promise(function (resolve) {
+      dialog.addEventListener('close', function () {
+        var value = dialog.returnValue;
+        dialog.remove();
+        if (opener && document.body.contains(opener) && typeof opener.focus === 'function') opener.focus();
+        resolve(value);
+      }, { once: true });
+      dialog.showModal();
+      // The first button: Cancel for a question, so a slip of Enter keeps things as they are
+      actions.firstChild.focus();
+    });
+  }
+  window.siteDialog = {
+    confirm: function (text, labels) {
+      labels = labels || {};
+      return openDialog(text, [
+        { value: 'cancel', label: labels.cancel || 'Cancel', className: 'btn-pill btn-quiet' },
+        { value: 'ok', label: labels.ok || 'OK', className: 'btn-pill btn-ink' },
+      ]).then(function (value) { return value === 'ok'; });
+    },
+    alert: function (text, labels) {
+      labels = labels || {};
+      return openDialog(text, [
+        { value: 'ok', label: labels.ok || 'OK', className: 'btn-pill btn-ink' },
+      ]).then(function () {});
+    },
+  };
+
   // The collapsed menu on narrow screens closes like the dropdowns do:
   // Escape closes it and returns focus to its button, and so does a click
   // or tap outside it

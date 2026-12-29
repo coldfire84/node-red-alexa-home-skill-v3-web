@@ -59,7 +59,7 @@
   function confirmed(text) {
     if (!text) return Promise.resolve(true);
     if (!dialog || typeof dialog.showModal !== 'function')
-      return Promise.resolve(window.confirm(text));
+      return window.siteDialog.confirm(text, { ok: 'Confirm' });
     $('task-confirm-text').textContent = text;
     dialog.returnValue = '';
     dialog.showModal();

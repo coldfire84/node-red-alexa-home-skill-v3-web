@@ -133,63 +133,75 @@ function headers() {
   });
 }
 
+// The sitemap, gzipped: built once, by the first request; requests that
+// arrive while it is being built wait for the same build
+function buildSitemap() {
+  const smStream = new SitemapStream({
+    hostname: 'https://' + process.env.WEB_HOSTNAME + '/',
+  });
+  const pipeline = smStream.pipe(createGzip());
+  const built = streamToPromise(pipeline);
+  try {
+    // Every language's address of a page, each listing all of them
+    // (site-address.js): the same hreflang values as the pages' own links
+    const all = i18n.LANGUAGES.map((l) => l.code);
+    const page = (path, options, codes = all) => {
+      const links = siteAddress
+        .alternates(path, codes)
+        .map((a) => ({ lang: a.hreflang, hreflang: a.hreflang, url: a.href }));
+      for (const code of codes) {
+        smStream.write(Object.assign({ url: siteAddress.absolute(code, path), links }, options));
+      }
+    };
+    page('/', { changefreq: 'weekly', priority: 0.5 });
+    page('/about', { changefreq: 'weekly', priority: 0.5 });
+    // The help: its home, sections and articles (an article only in the
+    // languages it is written in; elsewhere its English text points to
+    // the English address)
+    page('/help', { changefreq: 'weekly', priority: 0.6 });
+    for (const section of help.sections('en')) {
+      page('/help/' + section.id, { changefreq: 'weekly', priority: 0.5 });
+      for (const article of section.articles) {
+        const written = all.filter((code) => {
+          const found = help.article(code, article.section, article.slug);
+          return found && !found.fallback;
+        });
+        page(article.url, { changefreq: 'monthly', priority: 0.5 }, written);
+      }
+    }
+    page('/login', { changefreq: 'monthly', priority: 0.3 });
+    page('/new-user', { changefreq: 'monthly', priority: 0.3 });
+    page('/privacy', { changefreq: 'monthly', priority: 0.3 });
+    page('/tos', { changefreq: 'monthly', priority: 0.3 });
+    smStream.end();
+  } catch (e) {
+    smStream.destroy();
+    pipeline.destroy();
+    built.catch(() => {});
+    return Promise.reject(e);
+  }
+  return built;
+}
+
 function sitemapHandler() {
   let sitemap;
   return function (req, res) {
-    res.header('Content-Type', 'application/xml');
-    res.header('Content-Encoding', 'gzip');
-    // if we have a cached entry send it
-    if (sitemap) {
-      res.send(sitemap);
-      return;
+    // A failed build is tried again by the next request
+    if (!sitemap) {
+      sitemap = buildSitemap();
+      sitemap.catch(() => (sitemap = undefined));
     }
-    try {
-      const smStream = new SitemapStream({
-        hostname: 'https://' + process.env.WEB_HOSTNAME + '/',
-      });
-      const pipeline = smStream.pipe(createGzip());
-      // Every language's address of a page, each listing all of them
-      // (site-address.js): the same hreflang values as the pages' own links
-      const all = i18n.LANGUAGES.map((l) => l.code);
-      const page = (path, options, codes = all) => {
-        const links = siteAddress
-          .alternates(path, codes)
-          .map((a) => ({ lang: a.hreflang, hreflang: a.hreflang, url: a.href }));
-        for (const code of codes) {
-          smStream.write(Object.assign({ url: siteAddress.absolute(code, path), links }, options));
-        }
-      };
-      page('/', { changefreq: 'weekly', priority: 0.5 });
-      page('/about', { changefreq: 'weekly', priority: 0.5 });
-      // The help: its home, sections and articles (an article only in the
-      // languages it is written in; elsewhere its English text points to
-      // the English address)
-      page('/help', { changefreq: 'weekly', priority: 0.6 });
-      for (const section of help.sections('en')) {
-        page('/help/' + section.id, { changefreq: 'weekly', priority: 0.5 });
-        for (const article of section.articles) {
-          const written = all.filter((code) => {
-            const found = help.article(code, article.section, article.slug);
-            return found && !found.fallback;
-          });
-          page(article.url, { changefreq: 'monthly', priority: 0.5 }, written);
-        }
+    sitemap.then(
+      (body) => {
+        res.header('Content-Type', 'application/xml');
+        res.header('Content-Encoding', 'gzip');
+        res.send(body);
+      },
+      (e) => {
+        logger.log('error', '[Sitemap] Building the sitemap failed: ' + e.message);
+        res.status(500).end();
       }
-      page('/login', { changefreq: 'monthly', priority: 0.3 });
-      page('/new-user', { changefreq: 'monthly', priority: 0.3 });
-      page('/privacy', { changefreq: 'monthly', priority: 0.3 });
-      page('/tos', { changefreq: 'monthly', priority: 0.3 });
-      smStream.end();
-      // cache the response
-      streamToPromise(pipeline).then((sm) => (sitemap = sm));
-      // stream the response
-      pipeline.pipe(res).on('error', (e) => {
-        throw e;
-      });
-    } catch (e) {
-      console.error(e);
-      res.status(500).end();
-    }
+    );
   };
 }
 

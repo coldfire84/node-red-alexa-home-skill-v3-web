@@ -1466,8 +1466,11 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   .task-action{border-left:0;padding:16px 4px;border-top:1px solid var(--line)}
   .task-action:first-child{border-top:0}
 }
-.task-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:480px;background:var(--sheet);color:var(--ink)}
-.task-dialog::backdrop{background:rgba(0,0,0,.4)}
+.task-dialog,.site-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:min(480px,calc(100% - 32px));background:var(--sheet);color:var(--ink)}
+.task-dialog::backdrop,.site-dialog::backdrop{background:rgba(0,0,0,.4)}
+.site-dialog p{margin:0 0 20px;font-size:16px;line-height:1.5}
+.site-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.site-dialog-actions .btn-pill{min-height:44px}
 
 /* ---------- Landing: the photo fills the first screen ----------
    Edge to edge from the top of the window, all of the screen's small

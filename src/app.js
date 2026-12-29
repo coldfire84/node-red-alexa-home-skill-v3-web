@@ -218,6 +218,13 @@ const listen = async () => {
       app_uri = process.env.WEB_HOSTNAME || 'localhost';
       app_id = 'https://' + app_uri;
     }
+    // Read and render the help articles before taking requests, so the
+    // first visit to a help page (or the sitemap) does not wait for it
+    try {
+      require('./services/help').load();
+    } catch (e) {
+      logger.log('error', '[App] Loading the help articles failed: ' + e.message);
+    }
     // Create HTTP Server, to be proxied
     var server = app.listen(port, function () {
       logger.log('info', '[Core] App listening on: ' + host + ':' + port);

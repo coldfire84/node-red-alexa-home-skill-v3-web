@@ -187,7 +187,9 @@ router.get(
       response_type: req.query.response_type,
       errors: req.flash('error'),
       typedUsername: req.flash('linkingUsername')[0] || '',
-      scopes: req.oauth2.req.scope,
+      // Scope is optional in a linking request (RFC 6749 3.3): none is an
+      // empty list, not a page that fails to render
+      scopes: req.oauth2.req.scope || [],
       application: req.oauth2.client,
       platform: platform,
       // Named as each platform asks: Google, not Google Home or Assistant

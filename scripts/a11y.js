@@ -147,6 +147,13 @@ const STATES = [
     run: openModal('.dev-open[data-device-edit]'),
   },
   { name: 'my-account', url: '/account', as: 'user' },
+  // The site's own dialog (site.js siteDialog), asking before a deletion
+  {
+    name: 'my-account-dialog',
+    url: '/my-account',
+    as: 'user',
+    run: "document.querySelector('#delete').click(); await wait(300);",
+  },
   { name: 'admin-services', url: '/admin/services', as: 'admin' },
   {
     name: 'admin-services-dialog',

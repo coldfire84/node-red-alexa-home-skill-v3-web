@@ -269,6 +269,17 @@ function languageAddress() {
     if (asked) {
       params.delete('lang');
       const left = params.toString();
+      // An old link or bookmark to the English version, opened by someone
+      // who chose another language: the address without a prefix would send
+      // them back to their own language, so the page is shown here, in
+      // English
+      const choice = explicitChoice(req);
+      if (asked === i18n.FALLBACK && choice && choice !== i18n.FALLBACK) {
+        req.addressLanguage = i18n.FALLBACK;
+        req.url = path + (left ? '?' + left : '');
+        res.vary('Cookie');
+        return next();
+      }
       return res.redirect(301, address.localPath(asked, path) + (left ? '?' + left : ''));
     }
     if (!split) {

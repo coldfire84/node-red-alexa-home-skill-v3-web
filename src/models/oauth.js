@@ -77,6 +77,12 @@ var RefreshTokenSchema = new Schema({
 });
 
 ApplicationSchema.plugin(AutoIncrement, { inc_field: 'oauth_id' });
+// An account's grant codes and tokens are found and deleted by user (token
+// removal in My Account and the admin pages, account deletion), so each
+// collection has an index on it rather than reading every document
+GrantCodeSchema.index({ user: 1 });
+AccessTokenSchema.index({ user: 1 });
+RefreshTokenSchema.index({ user: 1 });
 
 var Application = mongoose.model('Application', ApplicationSchema);
 var GrantCode = mongoose.model('GrantCode', GrantCodeSchema);
