@@ -10,32 +10,42 @@
 // its label) and from the retained notification the service publishes
 // when it changes (services/bridge-notifications.js).
 //
-// Without transactions, the routes raise it twice (raiseAsync): before
-// the write, so that if the process stops after the write the account is
-// still behind devicesRevisionPublished and the next sweep publishes it,
-// and after the write, so that a list read after the first raise is never
-// labelled with the newest revision. If either raise fails, the route
-// answers an error.
+// Without transactions, the routes raise it twice: before the write
+// (beginAsync), which also marks the account devicesRevisionPending, and
+// after it (endAsync), which clears the mark in the same update, so that
+// a list read after the first raise is never labelled with the newest
+// revision. If the process stops, or the second raise fails, after the
+// write, the account keeps the mark: the sweep (services/
+// bridge-notifications.js) raises it once more, clears the mark and
+// publishes, so a revision a reader saw before the write is always
+// followed by a newer one. If either raise fails, the route answers an
+// error, but still tells Alexa and Google about a committed write.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
 
-/**
- * Raises the revision of the account filter names ({ _id } or
- * { username }). Resolves whether an account matched; rejects when the
- * database fails.
- */
-async function raiseAsync(filter) {
-  const result = await Account.updateOne(filter, {
-    $inc: { devicesRevision: 1 },
-  });
+async function raise(filter, pending) {
+  const update = pending
+    ? { $inc: { devicesRevision: 1 }, $set: { devicesRevisionPending: true } }
+    : { $inc: { devicesRevision: 1 }, $unset: { devicesRevisionPending: 1 } };
+  const result = await Account.updateOne(filter, update);
   return result.matchedCount === 1;
 }
 
-/** As raiseAsync, but never rejects: a failure is logged (resolves false). */
+/**
+ * Before a device write: raises the revision of the account filter names
+ * ({ _id } or { username }) and marks it pending. Resolves whether an
+ * account matched; rejects when the database fails.
+ */
+const beginAsync = (filter) => raise(filter, true);
+
+/** After a device write: raises it again and clears the mark. As beginAsync. */
+const endAsync = (filter) => raise(filter, false);
+
+/** As endAsync, but never rejects: a failure is logged (resolves false). */
 async function bumpAsync(filter) {
   try {
-    return await raiseAsync(filter);
+    return await endAsync(filter);
   } catch (e) {
     logger.log('error', '[Devices] Device-list revision not raised', {
       error: e.name,
@@ -56,4 +66,4 @@ const revisionOf = (account) =>
     ? Math.max(0, account.devicesRevision)
     : 0;
 
-module.exports = { raiseAsync, bumpAsync, readAsync, revisionOf };
+module.exports = { beginAsync, endAsync, bumpAsync, readAsync, revisionOf };

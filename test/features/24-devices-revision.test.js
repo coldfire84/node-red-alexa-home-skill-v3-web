@@ -22,9 +22,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   // $inc devicesRevision) while fn runs
   async function failingRaise(id, nth, fn) {
     const updateOne = Account.updateOne;
+    const { username } = await Account.findById(id).lean();
     let seen = 0;
     Account.updateOne = function (filter, update) {
-      if (update && update.$inc && update.$inc.devicesRevision && String(filter._id) === String(id) && ++seen === nth)
+      const mine = String(filter._id) === String(id) || (filter._id === undefined && filter.username === username);
+      if (update && update.$inc && update.$inc.devicesRevision && mine && ++seen === nth)
         return Promise.reject(new Error('database unavailable'));
       return updateOne.apply(this, arguments);
     };
@@ -84,14 +86,18 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(await Devices.countDocuments({ username: user.username }), 1);
     const stored = await Account.findById(user._id).lean();
     assert.equal(stored.devicesRevision, 1);
+    assert.equal(stored.devicesRevisionPending, true, 'left pending');
     assert.equal(stored.devicesRevisionPublished, undefined);
-    // The sweep of the accounts behind publishes it
+    // The sweep of the accounts behind raises it once more, clears the
+    // mark and publishes it
     const n = broker.published.length;
     await bridge.sweep('behind');
     await bridge.whenIdle();
     const sent = broker.published.slice(n).filter((p) => p.topic === 'notification/' + user.username + '/system/devices');
-    assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [1]);
-    assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 1);
+    assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [2]);
+    const swept = await Account.findById(user._id).lean();
+    assert.equal(swept.devicesRevisionPublished, 2);
+    assert.equal(swept.devicesRevisionPending, undefined);
     // The bulk update and an edit answer an error too
     const device = await fixtures.createDevice(user);
     const token = await fixtures.bearerToken(user);
@@ -106,6 +112,81 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         .send(Object.assign(body('Raise Edit'), { _id: device._id, username: user.username }))
     );
     assert.equal(edit.status, 500);
+  });
+
+  await t.test('a revision seen before a write whose second raise failed is always followed by a newer one', async () => {
+    for (const kind of ['behind', 'all']) {
+      const user = await fixtures.createUser();
+      const agent = await fixtures.login(app, user);
+      await fixtures.createDevice(user);
+      // A sweep (or a GET) saw the first raise before the delete: 1 is published
+      const res = await failingRaise(user._id, 2, async () => {
+        const device = await Devices.findOne({ username: user.username }).lean();
+        const find = Devices.findOneAndDelete;
+        Devices.findOneAndDelete = function () {
+          const query = find.apply(this, arguments);
+          return Account.updateOne({ _id: user._id }, { $set: { devicesRevisionPublished: 1 } }).then(() => query);
+        };
+        try {
+          return await agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN);
+        } finally {
+          Devices.findOneAndDelete = find;
+        }
+      });
+      assert.equal(res.status, 500);
+      assert.equal(await Devices.countDocuments({ username: user.username }), 0);
+      const stored = await Account.findById(user._id).lean();
+      assert.equal(stored.devicesRevision, 1);
+      assert.equal(stored.devicesRevisionPublished, 1);
+      const n = broker.published.length;
+      if (kind === 'all') broker.emit('connect');
+      else await bridge.sweep('behind');
+      await bridge.whenIdle();
+      const sent = broker.published.slice(n).filter((p) => p.topic === 'notification/' + user.username + '/system/devices');
+      assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [2], kind);
+      const after = await Account.findById(user._id).lean();
+      assert.equal(after.devicesRevisionPending, undefined, kind);
+      // A later sweep has nothing more to do for it
+      const m = broker.published.length;
+      await bridge.sweep('behind');
+      await bridge.whenIdle();
+      assert.equal(broker.published.slice(m).filter((p) => p.topic === 'notification/' + user.username + '/system/devices').length, 0);
+    }
+  });
+
+  await t.test('Alexa and Google hear about a committed write even when the second raise fails', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const calls = [];
+    const saved = { changed: notify.changed, deleted: notify.deleted, deletedForOwner: notify.deletedForOwner };
+    notify.changed = (u, ids) => calls.push(['changed', ids]);
+    notify.deleted = (u, ids) => calls.push(['deleted', ids]);
+    notify.deletedForOwner = (name, ids) => calls.push(['deletedForOwner', ids]);
+    try {
+      const created = await failingRaise(user._id, 2, () => agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Told Lamp')));
+      assert.equal(created.status, 500);
+      const device = await Devices.findOne({ username: user.username }).lean();
+      assert.ok(device, 'the create was committed');
+      const edited = await failingRaise(user._id, 2, () =>
+        agent
+          .post('/device/' + device._id)
+          .set('Origin', SITE_ORIGIN)
+          .send(Object.assign(body('Told Lamp Two'), { _id: device._id, username: user.username }))
+      );
+      assert.equal(edited.status, 500);
+      const deleted = await failingRaise(user._id, 2, () => agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN));
+      assert.equal(deleted.status, 500);
+      const other = await fixtures.createDevice(user);
+      const admin = await fixtures.createUser({ superuser: true });
+      const adminAgent = await fixtures.login(app, admin);
+      const byAdmin = await failingRaise(user._id, 2, () => adminAgent.delete('/device/' + other._id).set('Origin', SITE_ORIGIN));
+      assert.equal(byAdmin.status, 500);
+      assert.equal(await Devices.countDocuments({ username: user.username }), 0);
+      assert.deepEqual(calls.map((c) => c[0]), ['changed', 'changed', 'deleted', 'deletedForOwner']);
+      assert.deepEqual(calls.map((c) => String(c[1])), [device.endpointId, device.endpointId, device.endpointId, other.endpointId].map(String));
+    } finally {
+      Object.assign(notify, saved);
+    }
   });
 
   await t.test('a create undone for the device limit raises it again and tells Node-RED', async () => {

@@ -28,7 +28,9 @@
 //     restored from an old file, or a database restored from a backup, can
 //     hold another value); and while connected, about every sweepEveryMs,
 //     the accounts that are behind (a publish that failed, or a device
-//     write whose process stopped before it was published). The ids are
+//     write whose process stopped before it was published); a sweep
+//     first raises once more the accounts a device write left pending,
+//     so they are behind. The ids are
 //     read before anything is published, so one sweep publishes an account
 //     once. A reconnect during a sweep starts another when it ends.
 // clearAsync(), when an account is deleted: an empty retained message, in
@@ -264,6 +266,18 @@ async function sweepOnce(all) {
       await Account.find(Object.assign({ $expr: expr }, base), { _id: 1 })
         .lean()
     ).map((a) => a._id);
+  // A device write that never got its second raise (the process stopped,
+  // or the raise failed) left its account pending (services/
+  // devices-revision.js): raised once more and the mark cleared, so it is
+  // behind and the revision published is newer than any a reader saw
+  // before the write
+  await Account.updateMany(
+    Object.assign({ devicesRevisionPending: true }, base),
+    {
+      $inc: { devicesRevision: 1 },
+      $unset: { devicesRevisionPending: 1 },
+    }
+  );
   const ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
   if (all) {
     const seen = new Set(ids.map(String));

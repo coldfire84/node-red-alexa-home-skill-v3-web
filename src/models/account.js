@@ -103,6 +103,9 @@ var Account = new Schema({
   // (services/bridge-notifications.js).
   devicesRevision: Number,
   devicesRevisionPublished: Number,
+  // devicesRevisionPending: set by the raise before a device write and
+  // cleared by the raise after it (services/devices-revision.js)
+  devicesRevisionPending: Boolean,
   // The email about two copies of one Node-RED install replacing each
   // other: reservedAt while one is being sent, sentAt once it was (or may
   // have been). Written by services/duplicate-installs.js only, so an
