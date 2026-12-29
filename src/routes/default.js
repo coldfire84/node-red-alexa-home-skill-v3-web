@@ -63,6 +63,9 @@ const privacyNotice = require('../services/privacy-notice');
 ///////////////////////////////////////////////////////////////////////////
 // Tells Alexa and Google about added, changed and deleted devices
 const notify = require('../services/notify');
+// The device-list revision, raised after each device write, before the
+// answer (services/devices-revision.js)
+const devicesRevision = require('../services/devices-revision');
 const lastSeen = require('../services/last-seen');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line, in the request's
@@ -1308,10 +1311,12 @@ router.put(
       // than MAX_DEVICES stay. Requests that overlap may all be refused.
       if ((await Devices.countDocuments({ username: user })) > MAX_DEVICES) {
         await Devices.deleteOne({ _id: dev._id });
+        await devicesRevision.bumpAsync({ _id: req.user._id });
         return res
           .status(400)
           .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
       }
+      await devicesRevision.bumpAsync({ _id: req.user._id });
       // Success, send 201 status
       res.status(201).send(dev);
       logger.log('debug', '[Devices] New device created: ' + dev.endpointId);
@@ -1606,6 +1611,7 @@ router.post(
 
         // Save updated device
         await data.save();
+        await devicesRevision.bumpAsync({ _id: req.user._id });
         // Return 201 status
         res.status(201).send(data);
         logger.log(
@@ -1648,6 +1654,7 @@ router.delete(
           _id: id,
           username: user,
         });
+        if (removed) await devicesRevision.bumpAsync({ _id: req.user._id });
         res.status(202).send();
         if (removed) notify.deleted(req.user, removed.endpointId);
       }
@@ -1655,6 +1662,11 @@ router.delete(
       else if (req.user.superuser === true) {
         // Delete device, using _id only, SU limited
         var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
+        // The owner's revision, never the administrator's
+        if (removedByAdmin)
+          await devicesRevision.bumpAsync({
+            username: removedByAdmin.username,
+          });
         // Tell the platforms on behalf of the device's owner. The owner is
         // looked up in the background, retried if the database fails
         // (notify.js); a device with no owner account has no one to tell.
@@ -1783,7 +1795,10 @@ router.post(
               '[Devices API] Device changed during an update: ' +
                 current.endpointId
             );
-            if (written.length > 0) notify.changed(req.user, written);
+            if (written.length > 0) {
+              await devicesRevision.bumpAsync({ _id: req.user._id });
+              notify.changed(req.user, written);
+            }
             return res
               .status(409)
               .type('text/plain').send(req.t('api.changedDuringUpdate'));
@@ -1795,9 +1810,13 @@ router.post(
           'warn',
           '[Devices API] Unable to update devices, error: ' + e.message
         );
-        if (written.length > 0) notify.changed(req.user, written);
+        if (written.length > 0) {
+          await devicesRevision.bumpAsync({ _id: req.user._id });
+          notify.changed(req.user, written);
+        }
         return res.status(400).send();
       }
+      await devicesRevision.bumpAsync({ _id: req.user._id });
       res.status(202).send();
       notify.changed(req.user, endpointIds);
     } else {

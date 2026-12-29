@@ -47,6 +47,7 @@ const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
 const alexaWithBearer = (req) =>
   alexaOrNodeRed(req) === 'alexa' ? 'alexa' : undefined;
 const usage = require('../services/usage');
+const devicesRevision = require('../services/devices-revision');
 ///////////////////////////////////////////////////////////////////////////
 // Discovery API, can be tested via credentials of an account/ browsing to http://<hostname>/api/v1/devices
 ///////////////////////////////////////////////////////////////////////////
@@ -58,12 +59,18 @@ router.get(
     try {
       // ssendEventUid(req.path, "Discovery", "Running device discovery", req.ip, req.user.username, req.headers['user-agent']);
       var user = req.user.username;
-      var devices = await Devices.find({ username: user }).sort({
-        endpointId: 1,
-      });
       // Alexa (bearer) gets only endpoints its schema accepts, at most 300.
       // The Node-RED add-in (basic) lists every device in its editor.
       var basic = /^basic /i.test(req.headers.authorization || '');
+      // The add-in's device-list revision (services/devices-revision.js),
+      // read before the list: every write raises it after it is done, so
+      // the list is at least as new as its label
+      var revision = basic
+        ? await devicesRevision.readAsync(req.user._id)
+        : undefined;
+      var devices = await Devices.find({ username: user }).sort({
+        endpointId: 1,
+      });
       var devs = await buildEndpointsAsync(devices, {
         all: basic,
         user: req.user,
@@ -79,6 +86,12 @@ router.get(
         devices: devices.length,
         endpoints: devs.length,
       });
+      // One account's list: never kept in a shared cache, and checked
+      // again before a private one reuses it (a 304 carries the revision)
+      res.set('Cache-Control', 'private, no-cache');
+      res.vary('Authorization');
+      if (revision !== undefined)
+        res.set('X-Devices-Revision', String(revision));
       res.send(devs);
     } catch (e) {
       logger.log(

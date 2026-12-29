@@ -27,6 +27,7 @@ const Topics = require('../models/topics');
 const VerifyEmail = require('../models/verifyEmail');
 const LostPassword = require('../models/lostPassword');
 const alexaGateway = require('./alexa-gateway');
+const devicesRevision = require('./devices-revision');
 
 /**
  * Marks account as being deleted, only while it is not already marked and
@@ -48,8 +49,12 @@ async function removeRecordsAsync(account) {
   await oauthModels.GrantCode.deleteMany({ user: userId });
   await oauthModels.AccessToken.deleteMany({ user: userId });
   await oauthModels.RefreshToken.deleteMany({ user: userId });
-  if (typeof account.username === 'string' && account.username !== '')
+  if (typeof account.username === 'string' && account.username !== '') {
     await Devices.deleteMany({ username: account.username });
+    // After every device write (services/devices-revision.js); nothing
+    // once the account record is gone
+    await devicesRevision.bumpAsync({ _id: userId });
+  }
   // Unverified accounts have no topics document (an unset _id filter
   // would match any account's)
   if (account.topics !== undefined && account.topics !== null)
