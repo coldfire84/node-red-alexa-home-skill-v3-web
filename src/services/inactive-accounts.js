@@ -338,7 +338,8 @@ function sendAsync(mailer, to, email) {
                 ? info.outcome
                 : 'unavailable'
           ),
-        { hideAddress: true }
+        // Bulk: it leaves the places kept for account mail free
+        { hideAddress: true, bulk: true }
       );
     } catch (e) {
       resolve('unavailable');

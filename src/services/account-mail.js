@@ -83,10 +83,10 @@ function resetSiteCount() {
 }
 
 /**
- * True when an email of this kind may go to this address now, and it is
- * counted; false when a limit is reached (nothing is counted). Two
- * requests at the same moment may both be refused, never both sent past
- * a limit.
+ * The reservation (truthy, its id) when an email of this kind may go to
+ * this address now, and it is counted; false when a limit is reached
+ * (nothing is counted). Two requests at the same moment may both be
+ * refused, never both sent past a limit.
  */
 async function allowAsync(address, kind, now = new Date()) {
   const key = keyOf(address);
@@ -111,7 +111,15 @@ async function allowAsync(address, kind, now = new Date()) {
       kind,
     });
   }
-  return ok;
+  return ok ? mine._id : false;
+}
+
+// A send that certainly did not go (the hourly ceiling, or a refusal from
+// the mail server) gives its place in the address limits back, so the
+// person can ask again; one that may have gone (no answer) keeps it
+const NOT_SENT = new Set(['limit', 'refused']);
+async function releaseAsync(reservation) {
+  if (reservation) await MailSend.deleteOne({ _id: reservation });
 }
 
 // The email's name in the log
@@ -124,9 +132,15 @@ const LABELS = {
 
 /**
  * Sends one email; resolves true when the mail server took it. The log
- * has the outcome and the account id, never the address.
+ * has the outcome and the account id, never the address. reservation:
+ * allowAsync's, given back when the email certainly did not go.
  */
-function sendAsync(to, subject, body, kind, account) {
+async function sendAsync(to, subject, body, kind, account, reservation) {
+  const sent = await deliverAsync(to, subject, body, kind, account);
+  if (!sent.ok && NOT_SENT.has(sent.outcome)) await releaseAsync(reservation);
+  return sent.ok;
+}
+function deliverAsync(to, subject, body, kind, account) {
   const meta = account ? { account: String(account._id) } : {};
   return new Promise((resolve) => {
     mailer.send(
@@ -135,7 +149,7 @@ function sendAsync(to, subject, body, kind, account) {
       subject,
       body.text,
       body.html,
-      (ok) => {
+      (ok, info) => {
         if (ok) {
           stats.sent += 1;
           logger.log('info', '[Account Mail] ' + LABELS[kind] + ' sent', meta);
@@ -147,7 +161,7 @@ function sendAsync(to, subject, body, kind, account) {
             meta
           );
         }
-        resolve(Boolean(ok));
+        resolve({ ok: Boolean(ok), outcome: info && info.outcome });
       }
     );
   });
@@ -200,7 +214,8 @@ const host = () => process.env.WEB_HOSTNAME;
  * with a new link.
  */
 async function verificationAsync(account, locale) {
-  if (!(await allowAsync(account.email, 'verify'))) return false;
+  const reservation = await allowAsync(account.email, 'verify');
+  if (!reservation) return false;
   const token = new VerifyEmail({
     user: account,
     email: account.email,
@@ -220,7 +235,8 @@ async function verificationAsync(account, locale) {
     text.t('email.verify.subject', { brand: brand() }),
     body,
     'verify',
-    account
+    account,
+    reservation
   );
 }
 
@@ -244,7 +260,8 @@ function storedAddress(account, typed) {
  */
 async function existingAccountAsync(account, typed, locale) {
   const to = storedAddress(account, typed);
-  if (!(await allowAsync(to, 'exists'))) return false;
+  const reservation = await allowAsync(to, 'exists');
+  if (!reservation) return false;
   let uuid = null;
   // As the lost-password route allows: the account's own address, no
   // change under way, and never an unverified superuser
@@ -272,13 +289,15 @@ async function existingAccountAsync(account, typed, locale) {
     text.t('email.existing.subject', { brand: brand() }),
     body,
     'exists',
-    account
+    account,
+    reservation
   );
 }
 
 /** The password reset email, to the address asked for. */
 async function resetAsync(account, to, locale) {
-  if (!(await allowAsync(to, 'reset'))) return false;
+  const reservation = await allowAsync(to, 'reset');
+  if (!reservation) return false;
   const link = new LostPassword({
     user: account,
     revision: emailChange.revisionOf(account),
@@ -296,7 +315,8 @@ async function resetAsync(account, to, locale) {
     text.t('email.reset.subject', { brand: brand() }),
     body,
     'reset',
-    account
+    account,
+    reservation
   );
 }
 
@@ -305,7 +325,8 @@ async function resetAsync(account, to, locale) {
  * is changing away from it): no link, a note with the support contact.
  */
 async function resetHelpAsync(to, locale) {
-  if (!(await allowAsync(to, 'reset'))) return false;
+  const reservation = await allowAsync(to, 'reset');
+  if (!reservation) return false;
   const text = translator(locale);
   const body = templates.render(
     'resetHelp',
@@ -316,7 +337,9 @@ async function resetHelpAsync(to, locale) {
     to,
     text.t('email.resetHelp.subject', { brand: brand() }),
     body,
-    'resetHelp'
+    'resetHelp',
+    null,
+    reservation
   );
 }
 

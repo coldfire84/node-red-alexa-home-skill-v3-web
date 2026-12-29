@@ -7,7 +7,8 @@
 // Its caps come from the environment at each run, because they depend on
 // the mail provider's limits:
 //   INACTIVE_SEND_WINDOW    the UTC hours it sends in (03:00-07:00)
-//   INACTIVE_SEND_PER_HOUR  emails an hour, evenly spaced (40)
+//   INACTIVE_SEND_PER_HOUR  emails an hour, evenly spaced (30; at most
+//                           MAIL_HOURLY_LIMIT less MAIL_ACCOUNT_RESERVE)
 //   INACTIVE_MAX_DELETIONS  deletions a run (50)
 // A value that does not parse refuses the run (bad limit), rather than
 // falling back to a value nobody chose. The pace must sit well below the
@@ -21,7 +22,7 @@ const { dayText } = require('../notifications');
 
 const DEFAULTS = {
   INACTIVE_SEND_WINDOW: '03:00-07:00',
-  INACTIVE_SEND_PER_HOUR: '40',
+  INACTIVE_SEND_PER_HOUR: '30',
   INACTIVE_MAX_DELETIONS: '50',
 };
 

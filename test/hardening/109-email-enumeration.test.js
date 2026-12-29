@@ -267,6 +267,33 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(accountMail.stats.limited, limited + 2);
   });
 
+  await t.test('an email the ceiling refuses, or that fails for good, does not use up the address limits', async () => {
+    await clearLimits();
+    const Mailer = require(require.resolve(path.join(SRC, 'services', 'sendemail')));
+    const real = Mailer.prototype.send;
+    const before = mail.length;
+    try {
+      for (const outcome of ['limit', 'refused']) {
+        Mailer.prototype.send = (to, from, subject, text, html, cb) => cb(false, { outcome });
+        await post('/lost-password', { email: verified.email });
+        await accountMail.whenIdle();
+        assert.equal(await mailsends().countDocuments({}), 0, outcome + ': released');
+      }
+      // A send that may have gone (no answer from the server) is counted
+      Mailer.prototype.send = (to, from, subject, text, html, cb) => cb(false, { outcome: 'unavailable' });
+      await post('/lost-password', { email: verified.email });
+      await accountMail.whenIdle();
+      assert.equal(await mailsends().countDocuments({}), 1, 'unavailable: kept');
+      await clearLimits();
+    } finally {
+      Mailer.prototype.send = real;
+    }
+    // Once mail goes again the person can retry at once
+    await post('/lost-password', { email: verified.email });
+    await accountMail.whenIdle();
+    assert.equal(mail.slice(before).filter((m) => m.to === verified.email).length, 1);
+  });
+
   await t.test('the "already have an account" email has a site-wide hourly cap', async () => {
     await clearLimits();
     const saved = accountMail.settings.existsPerHour;

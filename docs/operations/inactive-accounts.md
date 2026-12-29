@@ -91,10 +91,10 @@ never meets the mail provider's limits:
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `INACTIVE_SEND_WINDOW` | `03:00-07:00` | UTC window for emails; nothing is sent outside it |
-| `INACTIVE_SEND_PER_HOUR` | `40` | emails per hour (one every 90 seconds) |
+| `INACTIVE_SEND_PER_HOUR` | `30` | emails per hour (one every 2 minutes) |
 | `INACTIVE_MAX_DELETIONS` | `50` | deletions per run |
 
-A run sends at most the window's hours times the hourly pace (160 at the
+A run sends at most the window's hours times the hourly pace (120 at the
 defaults), which is well under the provider's daily limit. Reminders go
 first, then deletions, then new warnings (oldest last use first); the rest
 wait for the next run, and a late warning still gives 30 days' notice. A
@@ -106,10 +106,15 @@ the window; the page warns when it is not.
 All mail the web app sends also stays under one hourly ceiling,
 `MAIL_HOURLY_LIMIT` (45 by default, below the provider's lowest hourly
 limit). This job's emails count towards it with the site's own emails
-(sign-up, password reset, address changes). At the defaults that leaves at
-least 5 an hour for the site's emails while this job sends. An email past
-the ceiling is not sent and counts as a provider limit, so the run stops
-and the next run carries on. The Admin statistics page counts the emails
+(sign-up, password reset, address changes), but the job may not use the
+last `MAIL_ACCOUNT_RESERVE` places of the hour (15 by default): those are
+kept for the site's emails, so this job cannot starve them. Keep
+`INACTIVE_SEND_PER_HOUR` at or below `MAIL_HOURLY_LIMIT` less
+`MAIL_ACCOUNT_RESERVE` (30 at the defaults). An email past the ceiling is
+not sent and counts as a provider limit, so the run stops and the next run
+carries on. A sign-up, verification or reset email the ceiling refuses,
+or that the mail server refuses, does not count towards the limits per
+address, so the person can ask again. The Admin statistics page counts the emails
 held back.
 
 What a failed send means (`src/services/mail-outcome.js`, from the SMTP

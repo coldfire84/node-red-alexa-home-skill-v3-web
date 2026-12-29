@@ -43,6 +43,8 @@ function errorKind(error) {
 }
 
 // options.hideAddress: kept for callers; no email address is logged any more
+// options.bulk: bulk mail (the unused-account job), which leaves the places
+// kept for account mail free (services/mail-budget.js)
 // callback(ok, info): info, on failure, is { outcome } (outcomeOf)
 Mailer.prototype.send = function send(
   to,
@@ -74,7 +76,8 @@ Mailer.prototype.send = function send(
     return callback(true);
   }
   // Over the hour's ceiling: nothing is sent, and a paced job stops
-  if (!mailBudget.shared().take()) {
+  var bulk = Boolean(options && options.bulk);
+  if (!mailBudget.shared().take(Date.now(), { bulk: bulk })) {
     logger.log(
       'warn',
       '[Send Email] Hourly mail limit reached, email not sent, subject: ' +
