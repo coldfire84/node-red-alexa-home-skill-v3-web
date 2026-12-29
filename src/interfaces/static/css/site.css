@@ -1431,7 +1431,11 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .dev-count+.dev-list-head{padding-top:14px}
 .dev-foot .dev-actions{margin-left:auto}
 .row-menu{appearance:none;width:40px;height:40px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}
-.row-menu:hover,.row-menu[aria-expanded=true]{background:var(--well);color:var(--ink)}
+.row-menu[aria-expanded=true]{background:var(--well);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.row-menu:hover{background:var(--well);color:var(--ink)}}
+/* Touch screens have no hover to show the menu is there: it rests as a filled
+   44 px button, darker while open */
+@media (pointer:coarse){.row-menu{width:44px;height:44px;margin:-6px -8px -6px 0;background:var(--well);color:var(--ink)}.row-menu[aria-expanded=true]{background:var(--line-2)}}
 .row-menu:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .row-menu .ic{width:22px;height:22px}
 .row-menu-list{min-width:176px}

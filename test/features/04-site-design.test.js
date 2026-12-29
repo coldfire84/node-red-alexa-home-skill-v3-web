@@ -382,6 +382,16 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // One menu a device (Edit, Delete); no pair of buttons on each row
     assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
     assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
+    // The menu's button is named for screen readers, with a tooltip for a
+    // mouse; on a touch screen it rests filled, at least 44 by 44 px
+    assert.match(page, /class="row-menu" data-device-menu [^>]*aria-label="Actions for Kettle" title="Actions for Kettle"/);
+    const css = fs.readFileSync(path.join(STATIC, 'css', 'site.css'), 'utf8');
+    const touch = css.match(/@media \(pointer:coarse\)\{\.row-menu\{([^}]*)\}/);
+    assert.ok(touch, 'a touch-screen rule for the menu button');
+    for (const side of ['width', 'height'])
+      assert.ok(Number((touch[1].match(new RegExp('(?:^|;)' + side + ':(\\d+)px')) || [])[1]) >= 44, side);
+    assert.match(touch[1], /background:var\(--well\)/);
+    assert.doesNotMatch(css, /\.row-menu:hover,/, 'no hover fill left on a touch screen after a tap');
     // The rooms note and the donation line are gone from this page
     assert.doesNotMatch(page, /paypal|Rooms come from/i);
     // Each device carries its name, room, type and when it was added
