@@ -18,11 +18,14 @@
 //   3. it waits for the broker's ACL cache (BROKER_ACL_CACHE_SECONDS, 30
 //      by default, plus 5 s), so accounts can no longer publish there
 //   4. retained messages are handled, as the service account, at most 50
-//      a second: on state/ and response/ an empty retained message clears
-//      them; on command/ and message/ they are overwritten with a retained
-//      {} instead, never an empty message, because add-in 0.4 stops when it
-//      receives one there. {} matches no device and carries no alert, and
-//      add-in 0.5 ignores retained commands. Messages already {} are left.
+//      a second: on command/ and message/ they are overwritten with a
+//      retained {}, never an empty message, because add-in 0.4 stops when
+//      it receives one there. {} matches no device and carries no alert,
+//      and add-in 0.5 ignores retained commands. Messages already {} are
+//      left. Retained state/ and response/ messages are left as they are:
+//      Node-RED may publish a newer one between the scan and a clear, and
+//      a clear would erase it. --clear-state clears them too, with an empty
+//      retained message, for a coordinated maintenance window only.
 // Before anything is changed it connects to the broker, and refuses when
 // it cannot, or when the service account (MQTT_USER) is not a superuser
 // (its clears would be dropped).
@@ -44,6 +47,9 @@
 // and MQTT settings):
 //   node scripts/narrow-broker-acls.js                       dry run
 //   node scripts/narrow-broker-acls.js --apply               narrow
+//   node scripts/narrow-broker-acls.js --apply --clear-state also clear
+//                                                            retained state/
+//                                                            and response/
 //   node scripts/narrow-broker-acls.js --rollback            dry run of the
 //                                                            way back
 //   node scripts/narrow-broker-acls.js --rollback --apply    widen again
@@ -83,7 +89,12 @@ class Refused extends Error {
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
-  return parseArgs(argv, { flags: ['--apply', '--rollback'] });
+  const o = parseArgs(argv, {
+    flags: ['--apply', '--rollback', '--clear-state'],
+  });
+  if (o.rollback && o['clear-state'])
+    throw new UsageError('--clear-state does not go with --rollback');
+  return o;
 }
 
 const topicsModule = () => require('../src/services/mqtt-topics');
@@ -135,23 +146,33 @@ async function readAccountsAsync(db, serviceUser) {
 
 /**
  * Sorts the retained messages a scan found ([{ topic, payload }]) by kind:
- * { counts: { command, message, state, response, neutral }, todo: [{
- * topic, payload }] }, payload being what replaces each.
+ * { counts: { command, message, state, response, neutral, kept }, todo: [{
+ * topic, payload }] }, payload being what replaces each. state/ and
+ * response/ are kept (counted, not in todo) unless clearState.
  */
-function sortRetained(found) {
-  const counts = { command: 0, message: 0, state: 0, response: 0, neutral: 0 };
+function sortRetained(found, { clearState = false } = {}) {
+  const counts = {
+    command: 0,
+    message: 0,
+    state: 0,
+    response: 0,
+    neutral: 0,
+    kept: 0,
+  };
   const todo = [];
   for (const { topic, payload } of found) {
     const kind = String(topic).split('/')[0];
-    if (!(kind in counts) || kind === 'neutral') continue;
+    if (!(kind in counts) || kind === 'neutral' || kind === 'kept') continue;
     if (READ_KINDS.includes(kind)) {
       if (String(payload) === NEUTRAL) {
         counts.neutral += 1;
         continue;
       }
       todo.push({ topic, payload: NEUTRAL });
-    } else {
+    } else if (clearState) {
       todo.push({ topic, payload: '' });
+    } else {
+      counts.kept += 1;
     }
     counts[kind] += 1;
   }
@@ -162,11 +183,15 @@ function sortRetained(found) {
  * Narrows (apply) or counts. db: a MongoDB database (the driver's Db);
  * broker: { scanAsync() resolving [{ topic, payload }] retained, and
  * clearAsync(topic, payload) }, or null when it could not be reached
- * (refused with apply); waitAsync(): the wait for the ACL cache. Resolves
+ * (refused with apply); waitAsync(): the wait for the ACL cache;
+ * clearState: also clear retained state/ and response/. Resolves
  * the counts; rejects with Refused, before changing anything, while a
  * check fails.
  */
-async function narrowAsync(db, { apply, serviceUser, broker, waitAsync }) {
+async function narrowAsync(
+  db,
+  { apply, clearState = false, serviceUser, broker, waitAsync }
+) {
   const { wideAcl } = topicsModule();
   const acls = db.collection('acls');
   const wide = wideAcls();
@@ -206,7 +231,9 @@ async function narrowAsync(db, { apply, serviceUser, broker, waitAsync }) {
   counts.narrowAdded = await upsertAllAsync(acls, narrow);
   counts.wideDeleted = (await acls.deleteMany({ $or: wide })).deletedCount;
   await waitAsync();
-  const { counts: retained, todo } = sortRetained(await broker.scanAsync());
+  const { counts: retained, todo } = sortRetained(await broker.scanAsync(), {
+    clearState,
+  });
   counts.retained = retained;
   // At most CLEARS_PER_SECOND a second
   let nextAt = 0;
@@ -274,6 +301,8 @@ function report(c, apply) {
       'Narrow pattern documents added: ' + c.narrowAdded,
       'Read and write pattern documents deleted: ' + c.wideDeleted,
       'Retained state/ and response/ messages cleared: ' + c.cleared,
+      'Retained state/ and response/ messages left as they are: ' +
+        c.retained.kept,
       'Retained command/ and message/ messages overwritten with {}: ' +
         c.overwritten
     );
@@ -431,6 +460,7 @@ async function main(o) {
     const waitMs = cacheWaitMs();
     const counts = await narrowAsync(mongoose.connection.db, {
       apply: o.apply,
+      clearState: o['clear-state'],
       serviceUser: process.env.MQTT_USER,
       broker,
       waitAsync: () => {

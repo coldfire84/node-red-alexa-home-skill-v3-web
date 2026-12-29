@@ -96,14 +96,21 @@ node scripts/narrow-broker-acls.js --apply    # narrow
    2. It deletes the five `acc: 3` documents.
    3. It waits for the ACL cache (`BROKER_ACL_CACHE_SECONDS`, 30 by
       default, plus 5 s).
-   4. It handles retained messages, at most 50 a second. On `state/` and
-      `response/` an empty retained message clears them. On `command/`
-      and `message/` it publishes a retained `{}` over them instead.
-      Never send an empty message on `command/` or `message/`: add-in 0.4
-      reads every message there with `JSON.parse` and Node-RED stops on
-      an empty one. `{}` matches no device and carries no alert, and
-      add-in 0.5 ignores retained commands. Messages already `{}` are
-      left alone.
+   4. It handles retained messages, at most 50 a second. On `command/`
+      and `message/` it publishes a retained `{}` over them. Never send
+      an empty message on `command/` or `message/`: add-in 0.4 reads
+      every message there with `JSON.parse` and Node-RED stops on an
+      empty one. `{}` matches no device and carries no alert, and add-in
+      0.5 ignores retained commands. Messages already `{}` are left
+      alone. Retained `state/` and `response/` messages are left as they
+      are (the report counts them): Node-RED keeps publishing there while
+      the script runs, and a clear after the scan would erase a newer
+      message. Accounts can no longer read them, so they do no harm.
+
+   Only in a coordinated maintenance window, when a retained `state/` or
+   `response/` message must go, add `--clear-state`: it also clears them
+   with an empty retained message. A retained update a client publishes
+   during the run can then be lost, and nothing brings it back.
 
    It refuses, and changes nothing, if the broker cannot be reached or
    the service account (`MQTT_USER`) is not a superuser. If the broker

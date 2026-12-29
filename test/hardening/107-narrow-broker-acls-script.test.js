@@ -7,9 +7,11 @@
 // any acc 3 document is deleted, and the way back writes acc 3 before it
 // deletes the narrow ones, so accounts never lose access on the way. After
 // the broker's ACL cache has had time to expire, retained messages are
-// handled: an empty retained message clears state/ and response/, and
-// command/ and message/ are overwritten with {} instead, because add-in
-// 0.4 stops on an empty message there. Running either twice changes
+// handled: command/ and message/ are overwritten with {}, never an empty
+// message, because add-in 0.4 stops on an empty message there. Retained
+// state/ and response/ are left as they are, since Node-RED may publish a
+// newer one while the script runs; --clear-state clears them, for a
+// coordinated maintenance window only. Running either twice changes
 // nothing more.
 const assert = require('assert/strict');
 const path = require('path');
@@ -30,7 +32,7 @@ module.exports = async (t, { SRC }) => {
   ];
 
   await t.test('mistakes in the arguments stop it before it connects', async () => {
-    for (const args of [['--all'], ['--apply', '--apply'], ['--apply=1'], ['--rollback=1'], ['x']]) {
+    for (const args of [['--all'], ['--apply', '--apply'], ['--apply=1'], ['--rollback=1'], ['x'], ['--clear-state=1'], ['--rollback', '--clear-state']]) {
       const r = await runScript(SCRIPT, args, { cwd });
       assert.equal(r.status, 2, args.join(' '));
     }
@@ -145,7 +147,7 @@ module.exports = async (t, { SRC }) => {
 
     await t.test('the dry run with a broker counts retained messages by kind, never their topics', async () => {
       const counts = await migration.narrowAsync(db.db, { apply: false, serviceUser: 'service-account', broker: fakeBroker });
-      assert.deepEqual(counts.retained, { command: 1, message: 1, state: 1, response: 1, neutral: 1 });
+      assert.deepEqual(counts.retained, { command: 1, message: 1, state: 1, response: 1, neutral: 1, kept: 2 });
       const text = migration.report(counts, false);
       assert.match(text, /Retained command\/ messages: 1/);
       assert.match(text, /Retained command\/ and message\/ messages already \{\}: 1/);
@@ -173,16 +175,17 @@ module.exports = async (t, { SRC }) => {
       // At the wait: narrow, nothing cleared yet
       assert.equal(atWait.cleared, 0);
       assert.ok(!atWait.docs.some((d) => d.acc === 3));
-      // The retained messages: {} on command/ and message/, empty on state/
-      // and response/, none twice, at most 50 a second
+      // The retained messages: {} on command/ and message/, none twice, at
+      // most 50 a second; state/ and response/ left as they are
       assert.deepEqual(
         cleared.map((c) => [c.topic, c.payload]).sort(),
-        [['command/alice/1', '{}'], ['message/alice/1', '{}'], ['response/alice/1', ''], ['state/alice/1', '']]
+        [['command/alice/1', '{}'], ['message/alice/1', '{}']]
       );
       assert.ok(!cleared.some((c) => c.topic.startsWith('command/') && c.payload === ''), 'never empty on command/');
-      assert.ok(cleared.at(-1).at - cleared[0].at >= 50, 'paced');
-      assert.equal(counts.cleared, 2);
+      assert.ok(cleared.at(-1).at - cleared[0].at >= 15, 'paced');
+      assert.equal(counts.cleared, 0);
       assert.equal(counts.overwritten, 2);
+      assert.ok(retained.has('state/alice/1') && retained.has('response/alice/1'), 'state/ and response/ kept');
       assert.deepEqual(await all(), [
         { topic: 'command/%u/#', acc: 1 },
         { topic: 'command/%u/#', acc: 4 },
@@ -196,8 +199,17 @@ module.exports = async (t, { SRC }) => {
       ]);
       const text = migration.report(counts, true);
       assert.match(text, /Read and write pattern documents deleted: 5/);
+      assert.match(text, /Retained state\/ and response\/ messages left as they are: 2/);
       assert.match(text, /warning: 1 account\(s\) keep wider access through their own ACL list/i);
       assert.match(text, /warning: 1 superuser account\(s\)/i);
+    });
+
+    await t.test('--clear-state also clears retained state/ and response/ with an empty message', async () => {
+      cleared.length = 0;
+      const counts = await migration.narrowAsync(db.db, { apply: true, clearState: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
+      assert.deepEqual(cleared.map((c) => [c.topic, c.payload]).sort(), [['response/alice/1', ''], ['state/alice/1', '']]);
+      assert.equal(counts.cleared, 2);
+      assert.equal(counts.overwritten, 0);
     });
 
     await t.test('a second --apply changes nothing', async () => {
