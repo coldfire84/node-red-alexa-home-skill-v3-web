@@ -611,7 +611,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-02: client credentials in an HTTP Basic header are accepted',
-    { todo: 'only credentials in the body are read' },
     async () => {
       const res = await request(app)
         .post('/auth/exchange')
@@ -685,7 +684,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-06: scope, when returned, is a space-separated string',
-    { todo: 'scope is returned as a JSON array' },
     async () => {
       const res = await exchangeCode(
         (await authorize(await fixtures.createUser())).code
@@ -904,7 +902,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-17 (recommended): access tokens last an hour (expires_in >= 3600)',
-    { todo: 'access tokens last 30 minutes (expires_in 1800)' },
     async () => {
       const res = await exchange({
         grant_type: 'refresh_token',

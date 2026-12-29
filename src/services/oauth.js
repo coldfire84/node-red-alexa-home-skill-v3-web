@@ -26,6 +26,12 @@ function inGrantTurn(key, fn) {
   });
   return run;
 }
+// Scope in a token response: one space-separated string (RFC 6749
+// section 3.3), left out when the grant has none
+function scopeOf(scope) {
+  var list = Array.isArray(scope) ? scope.filter(Boolean) : [];
+  return list.length ? { scope: list.join(' ') } : {};
+}
 const idOf = (x) => String(x && x._id !== undefined ? x._id : x);
 
 // An authorisation code lasts 10 minutes and works once
@@ -235,10 +241,15 @@ server.exchange(
                         var expires = Math.round(
                           (token.expires - new Date().getTime()) / 1000
                         );
-                        done(null, token.token, refreshToken.token, {
-                          token_type: 'Bearer',
-                          expires_in: expires,
-                        });
+                        done(
+                          null,
+                          token.token,
+                          refreshToken.token,
+                          Object.assign(
+                            { token_type: 'Bearer', expires_in: expires },
+                            scopeOf(token.scope)
+                          )
+                        );
                         logger.log(
                           'debug',
                           '[OAuth Server] AccessToken sent expires_in: ' +
@@ -307,11 +318,10 @@ server.exchange(
                             refreshToken.token,
                             error
                               ? null
-                              : {
-                                  token_type: 'Bearer',
-                                  expires_in: expires,
-                                  scope: token.scope,
-                                }
+                              : Object.assign(
+                                  { token_type: 'Bearer', expires_in: expires },
+                                  scopeOf(token.scope)
+                                )
                           );
                         } else if (!error) {
                           var refreshToken = new OAuth.RefreshToken({
@@ -345,11 +355,10 @@ server.exchange(
                               refreshToken.token,
                               error
                                 ? null
-                                : {
-                                    token_type: 'Bearer',
-                                    expires_in: expires,
-                                    scope: token.scope,
-                                  }
+                                : Object.assign(
+                                    { token_type: 'Bearer', expires_in: expires },
+                                    scopeOf(token.scope)
+                                  )
                             );
                           });
                         } else {
@@ -436,11 +445,15 @@ server.exchange(
                         '[OAuth Server] AccessToken:' + newToken._id
                       );
                       logger.log('debug', '[OAuth Server] AccessToken saved');
-                      done(null, newToken.token, refresh.token, {
-                        token_type: 'Bearer',
-                        expires_in: expires,
-                        scope: newToken.scope,
-                      });
+                      done(
+                        null,
+                        newToken.token,
+                        refresh.token,
+                        Object.assign(
+                          { token_type: 'Bearer', expires_in: expires },
+                          scopeOf(newToken.scope)
+                        )
+                      );
                     } else {
                       logger.log(
                         'debug',

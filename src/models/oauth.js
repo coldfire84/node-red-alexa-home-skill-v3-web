@@ -58,8 +58,8 @@ var AccessTokenSchema = new Schema({
     type: Date,
     default: function () {
       var today = new Date();
-      var length = 30; // Length (in minutes) of our access token
-      // var length = 60 * 24 * 90; // Length (in minutes) of our access token
+      // An hour, as Amazon and Google recommend (30 minutes before 0.60)
+      var length = 60; // Length (in minutes) of our access token
       return new Date(today.getTime() + length * 60000);
     },
   },
