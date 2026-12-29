@@ -67,13 +67,13 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.email, to);
     assert.equal(account.isVerified, false);
     assert.equal(account.emailChange.previous, user.email);
-    assert.equal(account.emailRevision, 1);
+    assert.equal(account.emailRevision, undefined, 'raised only when a new address is verified');
     const sent = mailTo(to, since);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].subject, 'Verify the new email address for your Test Brand account');
     const tokens = await VerifyEmail.find({ user: user._id }).lean();
     assert.equal(tokens.length, 1);
-    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].text, to, 1]);
+    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].text, to, 0]);
   });
 
   await t.test('the current password is needed; a superuser changing another account is exempt', async () => {
@@ -204,7 +204,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await save(agent, user, to);
     // Made after the change, for the old address (a resend that crossed
     // it), and one with no address
-    const crossed = await VerifyEmail.create({ user: user._id, email: user.email, revision: 1, token: 'crossed-' + user._id });
+    const crossed = await VerifyEmail.create({ user: user._id, email: user.email, revision: 0, token: 'crossed-' + user._id });
     const bare = await VerifyEmail.create({ user: user._id, token: 'bare-' + user._id });
     for (const token of [old.token, older.token, crossed.token, bare.token]) {
       assert.equal((await verify(token)).status, 400, token);
@@ -229,7 +229,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal((await verify(link.token)).status, 400);
     assert.equal((await Account.findById(user._id)).isVerified, false);
     // Within its lifetime a link works
-    const fresh = await VerifyEmail.create({ user: user._id, email: to, revision: 1, token: crypto.randomBytes(16).toString('hex'), createdAt: new Date(Date.now() - emailChange.LINK_LIFETIME_MS + 60000) });
+    const fresh = await VerifyEmail.create({ user: user._id, email: to, revision: 0, token: crypto.randomBytes(16).toString('hex'), createdAt: new Date(Date.now() - emailChange.LINK_LIFETIME_MS + 60000) });
     assert.equal((await verify(fresh.token)).status, 202);
   });
 
@@ -323,7 +323,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(mailTo(typo, since).length, 0);
     const account = await Account.findById(user._id);
     assert.equal(account.isVerified, false);
-    assert.equal(account.emailRevision, 2);
+    assert.equal(await VerifyEmail.countDocuments({ _id: signUp._id }), 0, 'removed by the change');
     assert.equal((await verify(signUp.token)).status, 400);
     assert.equal((await verify(linkTo(user.email, since))).status, 202);
   });

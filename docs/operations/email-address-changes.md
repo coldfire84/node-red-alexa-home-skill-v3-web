@@ -17,8 +17,14 @@ page (`src/services/email-change.js`).
 - Password reset uses the last verified address until the new one is
   verified. A reset cancels the change, and the account goes back to the
   last verified address.
-- Starting a change, and verifying the new address, end the account's
-  password reset links. A reset link sent before then no longer works.
+- Starting or replacing a change does not end the account's password reset
+  links. A reset link sent to the last verified address still works, and
+  using it cancels the change.
+- Verifying the new address ends the reset links sent before it. A reset
+  ends the other reset links sent before it. A link asked for after either
+  still works.
+- A reset link sent by a release before 0.58 works only while no change is
+  pending and the address has not changed since.
 - If the password is changed or reset while a change is being saved, the
   change is refused and can be made again.
 - Each account can change its address 3 times a day. The sign-up limit by

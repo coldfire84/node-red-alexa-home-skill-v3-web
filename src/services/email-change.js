@@ -4,9 +4,11 @@
 // address is not verified until its owner opens the link sent to it, with
 // the same verification links as sign-up (models/verifyEmail.js, 12
 // hours). Each link holds the account, the address and the account's
-// emailRevision when it was made. A change raises emailRevision. A link
-// verifies the account only while the account still has that address and
-// revision, and is used up once it has (routes/default.js POST /verify).
+// emailRevision when it was made. emailRevision is raised only when a
+// new address is verified (promotion) and by a reset that cancels a
+// change. A link verifies the account only while the account still has
+// that address and revision, and is used up once it has (routes/
+// default.js POST /verify).
 // Verifying a changed address promotes the address only (promoteAsync):
 // the account's MQTT password and topics, set up at its first
 // verification, are never touched by it.
@@ -20,9 +22,13 @@
 // change is saved, with the new address masked.
 //
 // Password reset links (models/lostPassword.js) hold the account's
-// emailRevision too. Starting a change and verifying the new address both
-// raise it and remove the account's reset links, and a reset writes the
-// new password only while the account still has the link's revision. A
+// emailRevision too, and a reset writes the new password only while the
+// account still has the link's revision. Starting or replacing a change
+// leaves the links to the last verified address working: they are
+// cancelled only when a new address is verified (links of a lower
+// revision) and by a reset (links made before it). A link made before
+// links held a revision works only while no change is pending and the
+// account's revision is still the first one. A
 // change is saved only while the account's passwordRevision (raised by
 // every password change and reset) is the one read before the current
 // password was checked.
@@ -147,14 +153,17 @@ async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
  * the account is as it was read: the same address, emailRevision,
  * verification and last verified address, and the same passwordRevision
  * (the password the change was allowed with). Resolves the updated
- * account, or null when it changed meanwhile. The account's password
- * reset links are removed: they went to an address it may no longer use.
+ * account, or null when it changed meanwhile. emailRevision is not
+ * raised, and reset links sent to the last verified address keep working
+ * (a reset cancels the change). The account's verification links made
+ * before the save are removed, and so are its reset links when it has no
+ * verified address (they went to an address it no longer holds).
  */
 async function saveChange(account, newAddress, at, set = {}) {
   const previous = lastVerifiedAddress(account);
+  const startedAt = new Date();
   const update = {
     $set: Object.assign({}, set, { email: newAddress, isVerified: false }),
-    $inc: { emailRevision: 1 },
   };
   if (previous) update.$set.emailChange = { previous, at };
   // Held by this account from now on: the unique index on addresses
@@ -175,7 +184,18 @@ async function saveChange(account, newAddress, at, set = {}) {
     update,
     { returnDocument: 'after' }
   );
-  if (saved) await LostPassword.deleteMany({ user: account._id });
+  if (!saved) return saved;
+  // Verification links made before this change are for an address the
+  // account no longer has pending; a link made after it is kept
+  await VerifyEmail.deleteMany({
+    user: account._id,
+    createdAt: { $lte: startedAt },
+  });
+  if (!previous)
+    await LostPassword.deleteMany({
+      user: account._id,
+      createdDate: { $lte: startedAt },
+    });
   return saved;
 }
 
@@ -247,8 +267,9 @@ async function sendVerification(account, { mailer, locale }) {
  * password, its topics and every other credential are left as they are.
  * emailRevision is raised, so a request that read the account before
  * cannot save a change from that state, and the account's password reset
- * links (sent to the address it had before) are removed. Resolves true
- * when this call verified it.
+ * links made before it (sent to the address it had before, of a lower
+ * revision) are removed; a link made after it is kept. Resolves true when
+ * this call verified it.
  */
 async function promoteAsync(filter) {
   // The account holds its verified address only from now on
@@ -267,8 +288,21 @@ async function promoteAsync(filter) {
     { updatePipeline: true }
   );
   if (result.matchedCount !== 1) return false;
-  await LostPassword.deleteMany({ user: filter._id });
+  const now = await Account.findById(filter._id).select('emailRevision').lean();
+  await LostPassword.deleteMany(olderLinks(filter._id, revisionOf(now)));
   return true;
+}
+
+/** The account's reset links of a revision below revision (or none). */
+function olderLinks(accountId, revision) {
+  return {
+    user: accountId,
+    $or: [
+      { revision: { $lt: revision } },
+      { revision: { $exists: false } },
+      { revision: null },
+    ],
+  };
 }
 
 /**
@@ -311,6 +345,21 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
 }
 
 /**
+ * The account state a reset link works for: the emailRevision it was made
+ * with. A link made before links held a revision (before 0.58) works only
+ * while the account has no change pending and its revision is still the
+ * first one (0, or none).
+ */
+function linkFilter(link) {
+  if (Number.isInteger(link.revision))
+    return { emailRevision: revisionFilter(link.revision) };
+  return {
+    emailRevision: revisionFilter(0),
+    'emailChange.previous': { $exists: false },
+  };
+}
+
+/**
  * A password reset with link (models/lostPassword.js) to password. The
  * write applies only while the account still has the emailRevision the
  * link was made with: a link made before the address changed (or before
@@ -325,20 +374,20 @@ async function resetWithLinkAsync(link, password) {
   const account = await Account.findById(accountId);
   if (!account) return 'stale';
   await account.setPassword(password);
+  const startedAt = new Date();
   const before = await writePasswordAsync(
-    {
-      _id: accountId,
-      emailRevision: revisionFilter(
-        Number.isInteger(link.revision) ? link.revision : 0
-      ),
-    },
+    Object.assign({ _id: accountId }, linkFilter(link)),
     { salt: account.get('salt'), hash: account.get('hash') },
     { reset: true }
   );
   if (!before) return 'stale';
   if (before.emailChange && typeof before.emailChange.previous === 'string')
     await VerifyEmail.deleteMany({ user: accountId });
-  await LostPassword.deleteMany({ user: accountId });
+  // The links made before this reset; one asked for after it is kept
+  await LostPassword.deleteMany({
+    user: accountId,
+    createdDate: { $lte: startedAt },
+  });
   return 'reset';
 }
 

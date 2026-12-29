@@ -14,7 +14,7 @@ Deleting the account removes the document, so they all go with it.
 |---|---|---|---|
 | `emailChange.previous` | The last verified email address while a changed address is not verified | Until the new address is verified or the account is deleted | `account.emailChange.previousEmail` |
 | `emailChange.at` | When the address was last changed | As `emailChange.previous` | `account.emailChange.changedAt` |
-| `emailRevision` | A number raised by each change of address and each verification of a changed address | While the account exists | Not exported. It is an internal counter and holds no personal data. |
+| `emailRevision` | A number raised by each verification of a changed address and by a reset that cancels a change | While the account exists | Not exported. It is an internal counter and holds no personal data. |
 | `passwordRevision` | A number raised by each password change and reset | While the account exists | Not exported. It is an internal counter and holds no personal data. |
 | `addresses` | The addresses the account holds, its address and, while a change is pending, its last verified address | Replaced by each change, verification and reset. Removed with the account. | Not exported on its own. It repeats `email` and `emailChange.previous`. |
 | `addInVersion` | The add-in version group, such as 0.5.x | While the account exists, replaced by each report | `account.addInVersion` |

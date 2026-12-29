@@ -52,7 +52,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.email, user.email);
     assert.equal(account.isVerified, true);
     assert.equal(account.emailChange, undefined);
-    assert.equal(account.emailRevision, 2);
+    assert.equal(account.emailRevision, 1, 'raised by the reset that cancels the change');
     assert.equal(await VerifyEmail.countDocuments({ user: user._id }), 0);
     // The pending link no longer verifies anything
     assert.equal((await verify(link)).status, 400);

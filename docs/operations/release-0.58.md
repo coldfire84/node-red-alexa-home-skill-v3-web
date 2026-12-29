@@ -74,7 +74,9 @@ Details are in [Add-in versions and presence](add-in-versions.md).
    now, started by your username, with the accounts and devices counted.
 5. Ask for a password reset for a test account, then change its email
    address. The old address gets an email, and the new address gets a
-   verification link. The reset link from before the change no longer works.
+   verification link. The reset link from before the change still works,
+   and using it cancels the change. Change the address again and verify the
+   new one. A reset link from before the verification no longer works.
 6. Open the Privacy Policy. It shows the effective date and the list of
    changes under it.
 7. Sign in with a test account created before the release day. Every page

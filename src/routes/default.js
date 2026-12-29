@@ -1059,8 +1059,8 @@ router.post('/lost-password', defaultLimiter, async (req, res) => {
         .type('text/plain')
         .send(req.t('api.resetFailed') + ' ' + emailChange.supportEmail());
     }
-    // Bound to the account's emailRevision: a change of address started
-    // or verified after this makes the link reset nothing
+    // Bound to the account's emailRevision: once a new address is verified
+    // the link resets nothing (a change only started leaves it working)
     var lostPassword = new LostPassword({
       user: user,
       revision: emailChange.revisionOf(user),

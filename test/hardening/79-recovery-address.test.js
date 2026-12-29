@@ -45,7 +45,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(await emailChange.sendVerification(older, { mailer: new Mailer(), locale: 'en' }), false);
     assert.equal(mail.length, since, 'nothing sent');
     const links = await VerifyEmail.find({ user: user._id }).lean();
-    assert.deepEqual(links.map((l) => [l.token, l.revision]), [[link.token, 2]]);
+    assert.deepEqual(links.map((l) => [l.token, l.revision]), [[link.token, 0]]);
   });
 
   await t.test('a password reset that matches two accounts sends nothing and shows the support address', async () => {

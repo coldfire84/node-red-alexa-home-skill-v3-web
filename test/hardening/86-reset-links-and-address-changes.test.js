@@ -1,9 +1,12 @@
 'use strict';
 // Password reset links and changes of email address. A reset link is
-// bound to the account and its emailRevision: once a change of address is
-// started or verified, the account's links are removed and an older link
-// resets nothing (the revision is checked in the same write as the new
-// password). A reset that lands between the current-password check and
+// bound to the account and its emailRevision, checked in the same write as
+// the new password. Starting or replacing a change keeps the links sent to
+// the last verified address working (a reset cancels the change); once a
+// new address is verified, the links made before are removed and an older
+// link resets nothing, while a link made after is kept. A link made before
+// links held a revision works only while no change is pending and the
+// revision is still the first one. A reset that lands between the current-password check and
 // the save of an address change stops that save (passwordRevision). An
 // edit that read the account before a changed address was verified cannot
 // bring back the address that verification replaced.
@@ -37,21 +40,73 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     return res.status === 302 && !/\/login$/.test(res.headers.location);
   };
 
-  await t.test('starting an address change removes reset links; an older link resets nothing', async () => {
+  await t.test('starting and replacing an address change keep reset links to the verified address', async () => {
     const user = await fixtures.createUser();
     assert.equal((await askReset(user.email)).status, 202);
     const link = await LostPassword.findOne({ user: user._id }).lean();
     assert.equal(link.revision, 0);
     const agent = await fixtures.login(app, user);
     assert.equal((await save(agent, user, unique('moved'))).status, 201);
-    assert.equal(await LostPassword.countDocuments({ user: user._id }), 0, 'links removed');
-    // A link of the old revision, as one made at the same moment would be
-    await LostPassword.create({ uuid: link.uuid, user: user._id, revision: 0 });
+    assert.equal((await save(agent, user, unique('moved-again'))).status, 201);
+    assert.equal((await Account.findById(user._id).lean()).emailRevision || 0, 0, 'no revision raised');
+    assert.equal(await LostPassword.countDocuments({ user: user._id }), 1, 'the link is kept');
     const used = await useReset(link.uuid);
-    assert.equal(used.status, 400);
-    assert.ok(await passwordStill(user, PASSWORD), 'the password did not change');
+    assert.equal(used.status, 202);
+    assert.ok(await passwordStill(user, NEW_PASSWORD));
     const account = await Account.findById(user._id).lean();
-    assert.ok(account.emailChange, 'the change is still pending');
+    assert.equal(account.emailChange, undefined, 'the reset cancelled the change');
+    assert.equal(account.email, user.email);
+    assert.equal(account.isVerified, true);
+  });
+
+  await t.test('a link made before links held a revision works only with no change pending and the first revision', async () => {
+    const uuid = () => require('crypto').randomBytes(21).toString('hex');
+    // No change: it works
+    const plain = await fixtures.createUser();
+    const a = await LostPassword.create({ uuid: uuid(), user: plain._id });
+    assert.equal(a.revision, undefined);
+    assert.equal((await useReset(a.uuid)).status, 202);
+    // A change pending: refused
+    const pending = await fixtures.createUser();
+    const agent = await fixtures.login(app, pending);
+    assert.equal((await save(agent, pending, unique('pending'))).status, 201);
+    const b = await LostPassword.create({ uuid: uuid(), user: pending._id });
+    assert.equal((await useReset(b.uuid)).status, 400);
+    assert.ok(await passwordStill(pending, PASSWORD));
+    // A revision raised since (a verified change): refused
+    const moved = await fixtures.createUser();
+    await Account.collection.updateOne({ _id: moved._id }, { $set: { emailRevision: 1 } });
+    const c = await LostPassword.create({ uuid: uuid(), user: moved._id });
+    assert.equal((await useReset(c.uuid)).status, 400);
+    assert.ok(await passwordStill(moved, PASSWORD));
+  });
+
+  await t.test('verification and a reset keep a reset link made after them', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    const to = unique('kept');
+    const since = mail.length;
+    assert.equal((await save(agent, user, to)).status, 201);
+    // A link asked for just before the cleanup that follows the write
+    const deleteMany = LostPassword.deleteMany;
+    const late = [];
+    LostPassword.deleteMany = async function (filter) {
+      if (filter && String(filter.user) === String(user._id)) {
+        const now = await Account.findById(user._id).lean();
+        late.push(await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(now), createdDate: new Date(Date.now() + 1000) }));
+      }
+      return deleteMany.apply(this, arguments);
+    };
+    try {
+      assert.equal((await verify(linkTo(to, since))).status, 202);
+      assert.equal(late.length, 1);
+      assert.equal(await LostPassword.countDocuments({ _id: late[0]._id }), 1, 'kept after verification');
+      assert.equal((await useReset(late[0].uuid)).status, 202);
+      assert.equal(late.length, 2);
+      assert.equal(await LostPassword.countDocuments({ _id: late[1]._id }), 1, 'kept after the reset');
+    } finally {
+      LostPassword.deleteMany = deleteMany;
+    }
   });
 
   await t.test('verifying a changed address removes reset links sent to the old one', async () => {
@@ -66,7 +121,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal((await verify(linkTo(to, since))).status, 202);
     const account = await Account.findById(user._id).lean();
     assert.equal(account.email, to);
-    assert.equal(account.emailRevision, 2, 'verification raises emailRevision');
+    assert.equal(account.emailRevision, 1, 'verification raises emailRevision');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 0, 'links removed');
     await LostPassword.create({ uuid: link.uuid, user: user._id, revision: link.revision });
     assert.equal((await useReset(link.uuid)).status, 400);
