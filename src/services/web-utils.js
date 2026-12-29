@@ -208,9 +208,22 @@ function parseRedirectUrls(value) {
   for (const entry of entries.map((e) => e.trim()).filter(Boolean)) {
     const problem = redirectUrlProblem(entry);
     if (problem) return { error: 'The redirect URL ' + entry + ' ' + problem };
-    if (!uris.includes(entry)) uris.push(entry);
+    const uri = withPlainHost(entry);
+    if (!uris.includes(uri)) uris.push(uri);
   }
   return { uris };
+}
+
+// A redirect URL (one redirectUrlProblem passed) with its host as clients
+// send it: lower case, without the default port (:443). Linking compares
+// redirect URLs character for character, so an entry written otherwise
+// would never match. The path and query are kept as written
+function withPlainHost(uri) {
+  const rest = uri.slice('https://'.length);
+  const end = rest.search(/[/?]/);
+  return (
+    'https://' + new URL(uri).host + (end === -1 ? '' : rest.slice(end))
+  );
 }
 
 // An OAuth client_id as sent (the token endpoint's body, the query of the

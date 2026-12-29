@@ -99,6 +99,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/OTHER')).status, 200);
   });
 
+  await t.test('an entry is saved with its host in lower case and without the default port', async () => {
+    const application = await fixtures.createApplication('layla.amazon.com');
+    const res = await admin
+      .post('/admin/service/' + application._id)
+      .set('Origin', SITE_ORIGIN)
+      .send({ title: application.title, redirect_uris: ['https://Layla.Amazon.COM:443/api/skill/link/M2Case', 'https://layla.amazon.com/api/skill/link/M2Case', 'https://a.example.test:8443/Cb?x=Y'] });
+    assert.equal(res.status, 201);
+    assert.deepEqual((await stored(application._id)).redirect_uris, ['https://layla.amazon.com/api/skill/link/M2Case', 'https://a.example.test:8443/Cb?x=Y']);
+    assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/M2Case')).status, 200);
+  });
+
   await t.test('entries must be absolute https URLs with no fragment, wildcard or spaces', async () => {
     const application = await fixtures.createApplication('layla.amazon.com', [VENDOR]);
     for (const bad of [
