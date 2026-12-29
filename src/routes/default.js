@@ -380,13 +380,13 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
       job
     );
   try {
-    var body = JSON.parse(JSON.stringify(req.body));
+    // Each field is text: a list or an object (JSON, or form fields such
+    // as country[]) is refused here, before the address is looked up, so
+    // a later step cannot fail on it for a new address only
+    var body = req.body || {};
     if (
-      !(
-        body.hasOwnProperty('username') &&
-        body.hasOwnProperty('email') &&
-        body.hasOwnProperty('country') &&
-        body.hasOwnProperty('password')
+      !['username', 'email', 'country', 'password'].every(
+        (field) => typeof body[field] === 'string'
       )
     )
       return answer(400, 'api.requiredFields');

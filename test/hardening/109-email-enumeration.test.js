@@ -120,6 +120,27 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await accountMail.whenIdle();
   });
 
+  await t.test('sign-up: a field that is not text is refused the same, whatever the address (JSON)', async () => {
+    await clearLimits();
+    const json = async (body) => {
+      const start = Date.now();
+      const res = await request(app).post('/new-user').set('Origin', SITE_ORIGIN).send(body);
+      return { status: res.status, text: res.text, ms: Date.now() - start };
+    };
+    const base = (email) => ({ username: name(), email, country: 'GB', password: PASSWORD });
+    for (const [field, value] of [['country', ['GB']], ['password', [PASSWORD]], ['username', [name()]], ['country', { a: 'GB' }], ['password', 12345678]]) {
+      const known = await json(Object.assign(base(verified.email), { [field]: value }));
+      const unknown = await json(Object.assign(base(fresh()), { [field]: value }));
+      assert.equal(known.status, 400, field + ' ' + JSON.stringify(value) + ': ' + known.status);
+      assert.equal(unknown.status, 400, field + ' ' + JSON.stringify(value) + ': ' + unknown.status);
+      assert.equal(known.text, unknown.text, field);
+      for (const r of [known, unknown]) assert.ok(r.ms >= FLOOR - 5, 'floor: ' + r.ms);
+    }
+    const arrayEmail = await json(base([fresh()]));
+    assert.equal(arrayEmail.status, 400);
+    await accountMail.whenIdle();
+  });
+
   await t.test('sign-up: losing a race for the same address answers the same 201', async () => {
     await clearLimits();
     const email = fresh();
