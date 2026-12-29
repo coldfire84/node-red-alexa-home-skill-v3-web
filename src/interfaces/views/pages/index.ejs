@@ -18,7 +18,7 @@
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-photo">
       <%# On phones the photo is its own block above the text, drawn full width -%>
-      <%- photo('hero', { sizes: '100vw', alt: t('landing.photos.hero'), eager: true }) %>
+      <%- photo('hero', { sizes: HERO_SIZES, alt: t('landing.photos.hero'), eager: true }) %>
       <div class="hero-sheet">
         <h1 id="hero-h"><%- keep(t('landing.heading')) %></h1>
         <p class="lead"><%- keep(t('landing.lead')) %></p>

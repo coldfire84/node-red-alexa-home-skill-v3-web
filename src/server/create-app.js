@@ -216,6 +216,8 @@ function createApp({ sessionStore, cookieSecret }) {
   app.locals.icon = icon;
   // A photo from static/images/photos (services/photos.js)
   app.locals.photo = require('../services/photos').photo;
+  app.locals.photoPreload = require('../services/photos').preload;
+  app.locals.HERO_SIZES = require('../services/photos').HERO_SIZES;
   // The site icon. Image files get a new name whenever they change (the CDN
   // keeps images for a long time whatever the headers say); /favicon.ico is
   // for browsers that ask for it without reading the page
