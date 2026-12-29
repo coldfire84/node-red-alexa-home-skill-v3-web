@@ -28,7 +28,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const files = walk(path.join(SRC, 'interfaces', 'views')).concat(walk(STATIC_JS)).filter((f) => !/countrySelect/.test(f));
     const found = [];
     for (const file of files) {
-      const text = withoutComments(fs.readFileSync(file, 'utf8'));
+      let text = withoutComments(fs.readFileSync(file, 'utf8'));
+      // The one place they are used: the dialogs' fallback for a browser
+      // without showModal()
+      if (path.basename(file) === 'site.js') {
+        const fallback = /if \(typeof dialog\.showModal !== 'function'\) \{[^}]*\}/.exec(text);
+        assert.ok(fallback, 'the fallback in site.js');
+        text = text.replace(fallback[0], '');
+      }
       if (/(^|[^.\w$])(alert|confirm)\(|window\.(alert|confirm)\(/.test(text)) found.push(path.relative(SRC, file));
     }
     assert.deepEqual(found, []);
@@ -36,6 +43,34 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(site, /window\.siteDialog = \{/);
     assert.match(site, /document\.createElement\('dialog'\)/);
     assert.match(site, /showModal\(\)/);
+  });
+
+  await t.test('without showModal() the site\'s dialogs fall back to the browser\'s own', async () => {
+    const vm = require('vm');
+    const el = (tag) => ({
+      tagName: tag, className: '', children: [], style: {},
+      setAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; },
+      appendChild(c) { this.children.push(c); return c; }, get firstChild() { return this.children[0]; },
+      addEventListener() {}, remove() {}, focus() {}, querySelector() { return null; }, querySelectorAll() { return []; },
+      classList: { add() {}, remove() {}, contains() { return false; } },
+    });
+    const document = { body: el('body'), createElement: el, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, activeElement: null };
+    document.body.contains = () => false;
+    const calls = [];
+    let answer = true;
+    const window = {
+      addEventListener() {},
+      confirm(text) { calls.push(['confirm', text]); return answer; },
+      alert(text) { calls.push(['alert', text]); },
+    };
+    const ctx = vm.createContext({ window, document, setTimeout, clearTimeout });
+    vm.runInContext(fs.readFileSync(path.join(STATIC_JS, 'site.js'), 'utf8'), ctx);
+    const within = (p) => Promise.race([p, new Promise((resolve, reject) => setTimeout(() => reject(new Error('no answer')), 500))]);
+    assert.equal(await within(window.siteDialog.confirm('Delete it?', {})), true);
+    answer = false;
+    assert.equal(await within(window.siteDialog.confirm('Delete it?', {})), false);
+    await within(window.siteDialog.alert('Done', {}));
+    assert.deepEqual(calls, [['confirm', 'Delete it?'], ['confirm', 'Delete it?'], ['alert', 'Done']]);
   });
 
   await t.test('My Account labels its dialogs in the page\'s language', async () => {

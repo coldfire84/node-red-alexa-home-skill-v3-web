@@ -19,10 +19,16 @@
   // language by the caller, and closed with Escape (which cancels).
   // siteDialog.confirm, given the text and labels { ok, cancel }, resolves
   // true when confirmed; siteDialog.alert, given the text and { ok },
-  // resolves once it is closed.
+  // resolves once it is closed. A browser without showModal() gets its own
+  // confirm and alert boxes instead, with the same answers.
   var dialogCount = 0;
   function openDialog(text, buttons) {
     var dialog = document.createElement('dialog');
+    if (typeof dialog.showModal !== 'function') {
+      if (buttons.length > 1) return Promise.resolve(window.confirm(text) ? 'ok' : 'cancel');
+      window.alert(text);
+      return Promise.resolve('ok');
+    }
     var id = 'site-dialog-text-' + ++dialogCount;
     dialog.className = 'site-dialog';
     dialog.setAttribute('aria-labelledby', id);
