@@ -373,7 +373,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const admin = await fixtures.createUser();
       await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
       const agent = await fixtures.login(app, admin);
-      const restore = failing('findOne', 2, (filter) => filter && filter.username === owner.username);
+      // Only notify.js's owner lookup (with a projection) fails, not the
+      // route's check that the owner exists before raising its revision
+      const restore = failing('findOne', 2, (filter, projection) => projection !== undefined && filter && filter.username === owner.username);
       try {
         const res = await agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN);
         assert.equal(res.status, 202);

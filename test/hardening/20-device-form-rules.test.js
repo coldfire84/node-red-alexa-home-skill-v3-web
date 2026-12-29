@@ -241,7 +241,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       );
       const chips = page.text.match(/class="chip chip-review"/g) || [];
       assert.equal(chips.length, 1, 'one device is marked for review');
-      assert.match(page.text, /Needs review<span class="vh">: 1 issue<\/span>/);
+      assert.match(page.text, /Needs review<\/span> <span class="dev-flag-fields">1 issue: Name<\/span>/);
       const script = await request(app).get('/static/js/device-form.js');
       assert.equal(script.status, 200);
     }

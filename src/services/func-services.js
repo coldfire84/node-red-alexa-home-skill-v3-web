@@ -87,12 +87,15 @@ const removeGoogleIfSameLinkAsync = async (filter, googleLink) => {
   );
   return result.modifiedCount === 1;
 };
-// Create a new MQTT ACL object for mosquitto-go-auth plugin
-const createACL = async (pattern) => {
+// Create a pattern ACL for the mosquitto-go-auth plugin: one document per
+// pattern and access value (acc: 1 read, 2 write, 3 read and write, 4
+// subscribe; services/mqtt-topics.js), found by both, so a pattern can have
+// a document for each value it needs. Without acc: 3, as before.
+const createACL = async (pattern, acc = 3) => {
   try {
-    var acl = await Acls.findOne({ topic: pattern.toString() });
+    var acl = await Acls.findOne({ topic: pattern.toString(), acc: acc });
     if (!acl) {
-      var topic = new Acls({ topic: pattern.toString(), acc: 3 });
+      var topic = new Acls({ topic: pattern.toString(), acc: acc });
       await topic.save();
       logger.log(
         'debug',

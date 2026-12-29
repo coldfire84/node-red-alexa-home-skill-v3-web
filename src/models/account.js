@@ -94,6 +94,11 @@ var Account = new Schema({
   // services/add-in-versions.js only, when RECORD_ADDIN_VERSIONS=1.
   addInVersion: String,
   lastPresenceAt: Date,
+  // The device-list revision: raised by one after every write to the
+  // account's devices (services/devices-revision.js), never by state
+  // updates. Set to 0 at first verification; unset on accounts verified
+  // before 0.59 whose devices have not changed since.
+  devicesRevision: Number,
   // The email about two copies of one Node-RED install replacing each
   // other: reservedAt while one is being sent, sentAt once it was (or may
   // have been). Written by services/duplicate-installs.js only, so an

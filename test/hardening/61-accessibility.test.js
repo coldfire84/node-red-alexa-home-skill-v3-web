@@ -80,6 +80,31 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     );
   };
 
+  // Colours in site.css and their contrast ratio (WCAG relative luminance)
+  const css = fs.readFileSync(
+    path.join(SRC, 'interfaces', 'static', 'css', 'site.css'),
+    'utf8'
+  );
+  const value = (block, name) => {
+    const m = new RegExp('--' + name + ':(#[0-9A-Fa-f]{6})').exec(block);
+    assert.ok(m, '--' + name);
+    return m[1];
+  };
+  const lum = (hex) => {
+    const c = hex
+      .slice(1)
+      .match(/../g)
+      .map((x) => parseInt(x, 16) / 255)
+      .map((v) =>
+        v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+      );
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
   await t.test(
     'public pages: skip link, header, main, footer and one h1',
     async () => {
@@ -264,29 +289,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test(
     'chart lines and field edges: at least 3:1 (WCAG 1.4.11)',
     async () => {
-      const css = fs.readFileSync(
-        path.join(SRC, 'interfaces', 'static', 'css', 'site.css'),
-        'utf8'
-      );
-      const value = (block, name) => {
-        const m = new RegExp('--' + name + ':(#[0-9A-Fa-f]{6})').exec(block);
-        assert.ok(m, '--' + name);
-        return m[1];
-      };
-      const lum = (hex) => {
-        const c = hex
-          .slice(1)
-          .match(/../g)
-          .map((x) => parseInt(x, 16) / 255)
-          .map((v) =>
-            v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-          );
-        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-      };
-      const ratio = (a, b) => {
-        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-        return (x + 0.05) / (y + 0.05);
-      };
       const light = css.slice(css.indexOf(':root{--viz-alexa'));
       const dark = css.slice(css.indexOf('[data-bs-theme=dark]{--viz-alexa'));
       for (const name of ['viz-alexa', 'viz-google']) {
@@ -314,6 +316,47 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           ratio(fieldDark, ground) >= 3,
           'dark field edge on ' + ground
         );
+    }
+  );
+
+  await t.test(
+    'a ticked check box: the tick at least 3:1 on its fill in both themes, the system box in forced colours',
+    async () => {
+      // Light: Bootstrap's white tick on --ink
+      assert.match(
+        css,
+        /\.form-check-input:checked\{background-color:var\(--ink\)/
+      );
+      assert.ok(
+        ratio('#FFFFFF', value(css, 'ink')) >= 3,
+        'white tick on light --ink'
+      );
+      // Dark: --ink is light, so the tick is drawn in --on-ink
+      const dark = css.slice(css.indexOf('[data-bs-theme=dark]{\n  --ground'));
+      const rule =
+        /\[data-bs-theme=dark\] \.form-check-input:checked\[type=checkbox\]\{--bs-form-check-bg-image:url\("[^"]*stroke='%23([0-9A-Fa-f]{6})'[^"]*d='m6 10 3 3 6-6'/.exec(
+          css
+        );
+      assert.ok(rule, 'a dark-theme tick for checked check boxes');
+      const stroke = '#' + rule[1];
+      assert.equal(
+        stroke.toUpperCase(),
+        value(dark, 'on-ink').toUpperCase(),
+        'the tick is --on-ink'
+      );
+      assert.ok(
+        ratio(stroke, value(dark, 'ink')) >= 3,
+        'dark tick on dark --ink'
+      );
+      // Forced colours: the box is the system check box, so the tick follows
+      // the system colours instead of a fixed white or dark image
+      const forced = css.slice(
+        css.indexOf('@media (forced-colors:active){\n  :focus-visible')
+      );
+      assert.match(
+        forced.slice(0, forced.indexOf('\n}')),
+        /\.form-check-input\{appearance:auto\}/
+      );
     }
   );
 };

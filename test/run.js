@@ -9,6 +9,7 @@
 //   SRC_DIR=/path/to/src npm test run against another checkout's src/
 //   SUITES=characterisation       run one suite (characterisation, guards, hardening,
 //                                 features)
+//   TEST_FILES=97-,24-            only the files whose names contain one of these
 //
 // Suites:
 //   characterisation  existing behaviour users rely on; must pass on every revision
@@ -24,6 +25,9 @@ const { test } = require('node:test');
 
 const SRC = path.resolve(process.env.SRC_DIR || path.join(__dirname, '..', 'src'));
 const SUITES = (process.env.SUITES || 'characterisation,guards,hardening,features').split(',');
+// Optional: only the test files whose names contain one of these parts
+// (TEST_FILES=97-,98- runs those two), for a quick run while working
+const FILES = process.env.TEST_FILES ? process.env.TEST_FILES.split(',') : null;
 // Optional JSON file with one {name, ok} entry per test (used by compare-baseline.js)
 const RESULTS_FILE = process.env.RESULTS_FILE;
 const results = [];
@@ -89,10 +93,23 @@ function stub(resolvedPath, exports) {
 }
 const srcFile = (relative) => require.resolve(path.join(SRC, relative));
 
-// MQTT broker: records publishes; tests emit 'message' to simulate Node-RED
+// MQTT broker: records publishes (with their options); tests emit 'message'
+// to simulate Node-RED. A publish's callback runs on the next turn, with the
+// error broker.publishError(topic) returns (none by default), as the client
+// does once the broker acknowledges it.
 const broker = new EventEmitter();
 broker.published = [];
-broker.publish = (topic, message) => broker.published.push({ topic, message: String(message) });
+broker.connected = true;
+broker.publishError = () => null;
+broker.publish = (topic, message, options, callback) => {
+  if (typeof options === 'function') {
+    callback = options;
+    options = {};
+  }
+  const error = broker.publishError(topic);
+  if (!error) broker.published.push({ topic, message: String(message), options: options || {} });
+  if (typeof callback === 'function') setImmediate(() => callback(error || undefined));
+};
 broker.subscribe = () => {};
 stub(fromSrc('mqtt'), {
   connect: (url, options) => {
@@ -178,7 +195,11 @@ test('web app (' + SRC + ')', async (t) => {
     for (const suite of SUITES) {
       const dir = path.join(__dirname, suite);
       if (!fs.existsSync(dir)) continue;
-      const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.js')).sort();
+      const files = fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith('.test.js'))
+        .filter((f) => !FILES || FILES.some((part) => f.includes(part)))
+        .sort();
       await t.test(suite, async (st) => {
         for (const file of files) {
           // A test file that hangs fails after two minutes instead of

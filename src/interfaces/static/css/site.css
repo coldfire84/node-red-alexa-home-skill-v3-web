@@ -311,7 +311,8 @@ details.json summary::-webkit-details-marker{display:none}
 .dev-state.none{color:var(--ink-3);font-weight:400;font-size:14px}
 .dev-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .dev-foot .who{margin-left:auto;font-size:13px;color:var(--ink-3)}
-.dev-flag{display:flex;gap:6px}
+.dev-flag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.dev-flag-fields{font-size:13px;line-height:1.3;color:var(--ink-2);min-width:0}
 .app-note{margin-top:28px;font-size:14px;color:var(--ink-3);max-width:80ch}
 
 /* Edit sheet */
@@ -704,9 +705,7 @@ h3.dev-name{margin:0}
 #newDeviceModal .modal-footer>*{margin:0}
 #newDeviceModal #deviceFormDelete:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin-right:auto}
 #newDeviceModal h5.modal-title{font:600 15px/1.2 var(--f-text);letter-spacing:0;margin:22px 0 10px}
-#newDeviceModal .row{margin:0;--bs-gutter-x:16px}
-#newDeviceModal .row>[class^=col]{padding-left:0;padding-right:0}
-#newDeviceModal fieldset{border-top:1px solid var(--line);padding-top:4px;margin-top:8px}
+#newDeviceModal .device-section{border-top:1px solid var(--line);padding-top:4px;margin-top:8px}
 #newDeviceModal .form-check{display:flex;align-items:center;gap:10px;min-height:40px;padding-left:0;margin:0}
 #newDeviceModal .form-check-input{float:none;margin:0;width:20px;height:20px;flex:none}
 #newDeviceModal .form-check br{display:none}
@@ -758,6 +757,9 @@ h3.dev-name{margin:0}
 [data-bs-theme=dark] .issues a{color:var(--review)}
 [data-bs-theme=dark] img{filter:brightness(.92)}
 [data-bs-theme=dark] .code-sheet{background:#0E0F10;border:1px solid var(--line)}
+/* A checked box is filled with --ink, light in this theme, so its tick is
+   drawn in --on-ink (#121315) rather than Bootstrap's white */
+[data-bs-theme=dark] .form-check-input:checked[type=checkbox]{--bs-form-check-bg-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23121315' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e")}
 [data-bs-theme=dark] .form-select{--bs-form-select-bg-img:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ECEBE8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e")}
 @media (forced-colors:active){.site-nav,.article,.topic,.main-content,.auth{border:1px solid CanvasText}}
 
@@ -1205,6 +1207,9 @@ p,li,figcaption{text-wrap:pretty}
 @media (forced-colors:active){
   :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
   .form-control,.form-select,.form-check-input,.search input,.btn,.btn-pill,.chip,.seg button,.seg a,.site-nav-icon{border:1px solid ButtonText}
+  /* The system check box: its tick takes the system colours, where the
+     drawn tick is a fixed colour that can match the forced background */
+  .form-check-input{appearance:auto}
   .seg [aria-pressed=true],.seg [aria-selected=true],.type-pill.is-filtered{outline:2px solid Highlight}
   .sw span{border:1px solid ButtonText}
   .sw input:checked+span{background:Highlight}

@@ -16,6 +16,7 @@ var redis = require('./loaders/redis-limiter'); // Load Limiter Redis connection
 var state = require('./services/state'); // Load State API
 const usage = require('./services/usage'); // Anonymous daily totals
 const nodeRedClients = require('./services/node-red-clients');
+const bridgeNotifications = require('./services/bridge-notifications');
 const addInVersions = require('./services/add-in-versions');
 const duplicateInstalls = require('./services/duplicate-installs');
 // Daily jobs inside the app, with a lease so one process runs each
@@ -176,6 +177,10 @@ const createServer = async () => {
     if (acls.required !== true) process.exit(1);
     // Subscribe only now the ACLs are there
     mqtt.subscriptions.allow();
+    // Device-list revisions to Node-RED, now the notification ACL is
+    // checked: published again for every account, then after each
+    // reconnect (services/bridge-notifications.js)
+    bridgeNotifications.start();
     await listen();
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks the tasks itself
@@ -243,6 +248,7 @@ notifications.addChannel(notifications.emailChannel());
 // Not in preview mode: no broker connection, and the live app keeps the totals
 if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
+  bridgeNotifications.attach(mqtt.mqttClient);
   // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
   addInVersions.attach(mqtt.mqttClient);
   // Two copies of one install replacing each other (email off unless
