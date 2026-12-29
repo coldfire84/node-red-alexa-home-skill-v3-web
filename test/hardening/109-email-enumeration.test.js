@@ -319,7 +319,12 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const page = await admin.get('/admin/stats');
     assert.equal(page.status, 200);
     assert.match(page.text, new RegExp('Not sent: a limit per address or the site\'s hourly cap</th><td class="num">' + accountMail.stats.limited + '<'));
-    assert.match(page.text, /Emails of any kind not sent: the hourly ceiling on all mail<\/th><td class="num">\d+</);
+    // All mail by lane: sent and held back by the hourly ceiling
+    const lanes = require(path.join(SRC, 'services', 'mail-budget')).shared().stats.lanes;
+    assert.match(page.text, new RegExp('Account emails held back by the hourly limit</th><td class="num">' + lanes.account.refused + '<'));
+    assert.match(page.text, new RegExp('Service emails held back by the hourly limit</th><td class="num">' + lanes.operational.refused + '<'));
+    assert.match(page.text, /Account emails sent<\/th><td class="num">\d+</);
+    assert.match(page.text, /Service emails sent<\/th><td class="num">\d+</);
   });
 
 };

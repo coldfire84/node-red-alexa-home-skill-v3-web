@@ -42,7 +42,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       send(to, from, subject, text, html, callback, options) {
         const n = sent.length + 1;
         const r = answer(to, n);
-        sent.push({ to, subject, ok: r === true, bulk: Boolean(options && options.bulk) });
+        sent.push({ to, subject, ok: r === true, lane: options && options.lane });
         if (r === true) callback(true);
         else callback(false, { outcome: r });
       },
@@ -191,7 +191,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(counts.warnings, 120);
     assert.equal(counts.deferredWarnings, 80);
     assert.equal(m.sent.length, 120);
-    assert.ok(m.sent.every((s) => s.bulk), 'sent as bulk mail, outside the reserve for account mail');
+    assert.ok(m.sent.every((s) => s.lane === 'operational'), 'sent in the operational lane, so account mail keeps its room');
     assert.ok(time.now < at('2028-06-01T07:00:00Z'));
     assert.equal(await Account.countDocuments({ _id: { $in: ids }, 'inactivity.warnedAt': { $exists: true } }), 120);
     // Each deletion day comes from that account's own warning time

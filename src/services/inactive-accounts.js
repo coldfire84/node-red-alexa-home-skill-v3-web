@@ -338,8 +338,9 @@ function sendAsync(mailer, to, email) {
                 ? info.outcome
                 : 'unavailable'
           ),
-        // Bulk: it leaves the places kept for account mail free
-        { hideAddress: true, bulk: true }
+        // Operational lane: it may use only its share of the hourly
+        // ceiling, so account mail keeps its room (services/mail-budget.js)
+        { hideAddress: true, lane: 'operational' }
       );
     } catch (e) {
       resolve('unavailable');

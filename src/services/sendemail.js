@@ -3,7 +3,7 @@ var logger = require('../loaders/logger');
 var outcomeOf = require('./mail-outcome').outcomeOf;
 // PREVIEW_MODE=1: no email is sent, only counted (services/preview.js)
 var preview = require('./preview');
-// The hourly ceiling on all mail (services/mail-budget.js)
+// The hourly ceiling on all mail, in two lanes (services/mail-budget.js)
 var mailBudget = require('./mail-budget');
 
 var smtpOptions = {
@@ -43,8 +43,10 @@ function errorKind(error) {
 }
 
 // options.hideAddress: kept for callers; no email address is logged any more
-// options.bulk: bulk mail (the unused-account job), which leaves the places
-// kept for account mail free (services/mail-budget.js)
+// options.lane: 'account' (the default: mail a person asked for) or
+// 'operational' (mail the service sends on its own, such as the
+// unused-account job), which may use only its share of the hourly ceiling
+// (services/mail-budget.js)
 // callback(ok, info): info, on failure, is { outcome } (outcomeOf)
 Mailer.prototype.send = function send(
   to,
@@ -76,11 +78,13 @@ Mailer.prototype.send = function send(
     return callback(true);
   }
   // Over the hour's ceiling: nothing is sent, and a paced job stops
-  var bulk = Boolean(options && options.bulk);
-  if (!mailBudget.shared().take(Date.now(), { bulk: bulk })) {
+  var lane = (options && options.lane) || 'account';
+  if (!mailBudget.shared().take(Date.now(), { lane: lane })) {
     logger.log(
       'warn',
-      '[Send Email] Hourly mail limit reached, email not sent, subject: ' +
+      '[Send Email] Hourly mail limit reached, email not sent, lane: ' +
+        lane +
+        ', subject: ' +
         message.subject
     );
     return callback(false, { outcome: 'limit' });

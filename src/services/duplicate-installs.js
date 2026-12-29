@@ -201,7 +201,8 @@ function createDuplicateInstalls({
           email.html,
           (ok, info) =>
             resolve(ok === true ? 'sent' : (info && info.outcome) || 'failed'),
-          { hideAddress: true }
+          // Service mail: the operational lane (services/mail-budget.js)
+          { hideAddress: true, lane: 'operational' }
         );
       } catch (e) {
         // Thrown before the mail server was reached

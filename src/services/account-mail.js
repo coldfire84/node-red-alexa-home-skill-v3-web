@@ -17,8 +17,8 @@
 // together a day. Past them nothing is sent and the answer is the same.
 // The "you already have an account" email, new in 0.60, also has a
 // site-wide hourly cap (settings.existsPerHour), so it adds no capacity to
-// send mail to people who did not ask; all mail has an hourly ceiling too
-// (services/mail-budget.js).
+// send mail to people who did not ask; all mail has an hourly ceiling too,
+// and these emails are in its account lane (services/mail-budget.js).
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 const logger = require('../loaders/logger');

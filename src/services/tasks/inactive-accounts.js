@@ -8,7 +8,8 @@
 // the mail provider's limits:
 //   INACTIVE_SEND_WINDOW    the UTC hours it sends in (03:00-07:00)
 //   INACTIVE_SEND_PER_HOUR  emails an hour, evenly spaced (30; at most
-//                           MAIL_HOURLY_LIMIT less MAIL_ACCOUNT_RESERVE)
+//                           MAIL_OPERATIONAL_PER_HOUR, the operational
+//                           lane's share of the hourly mail ceiling)
 //   INACTIVE_MAX_DELETIONS  deletions a run (50)
 // A value that does not parse refuses the run (bad limit), rather than
 // falling back to a value nobody chose. The pace must sit well below the

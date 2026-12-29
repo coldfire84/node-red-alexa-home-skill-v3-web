@@ -54,6 +54,18 @@ const ACTIVE_WINDOWS = { day: 0, week: 6, month: 29 };
 // something, or a sign-in to the portal); Node-RED messages are automatic
 const USER_SOURCES = ['alexa', 'google', 'portal'];
 const AUTOMATIC_SOURCES = ['nodeRed'];
+
+/** Mail by lane since start, and the hourly limits (services/mail-budget.js). */
+function mailLanes() {
+  const budget = require('./mail-budget').shared();
+  return {
+    perHour: budget.perHour,
+    operationalPerHour: budget.operationalPerHour,
+    account: Object.assign({}, budget.stats.lanes.account),
+    operational: Object.assign({}, budget.stats.lanes.operational),
+  };
+}
+
 // Stored values outside the published lists are counted together, so text
 // typed by a user never reaches the page
 const KNOWN_CATEGORIES = new Set(deviceRules.DISPLAY_CATEGORIES);
@@ -821,11 +833,11 @@ function createAdminStats({
       // superusers other than the service account (services/broker-acls.js)
       brokerAccess: require('./broker-acls').accessState(),
       brokerSuperusers: require('./broker-acls').superuserCount(),
-      // Account emails sent, failed and held back by the limits, and any
-      // email held back by the hourly ceiling (services/account-mail.js,
-      // services/mail-budget.js)
+      // Account emails sent, failed and held back by the limits, and all
+      // mail by lane: let through and held back by the hourly ceiling
+      // (services/account-mail.js, services/mail-budget.js)
       accountMail: Object.assign({}, require('./account-mail').stats),
-      mailCeilingRefused: require('./mail-budget').shared().stats.refused,
+      mailLanes: mailLanes(),
     });
   }
 

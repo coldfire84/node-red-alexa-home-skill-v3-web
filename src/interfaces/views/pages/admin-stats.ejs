@@ -191,7 +191,19 @@
                 <tr><th scope="row">Sent</th><td class="num"><%= fmt(stats.accountMail.sent) %></td></tr>
                 <tr><th scope="row">Failed</th><td class="num"><%= fmt(stats.accountMail.failed) %></td></tr>
                 <tr><th scope="row">Not sent: a limit per address or the site's hourly cap</th><td class="num"><%= fmt(stats.accountMail.limited) %></td></tr>
-                <tr><th scope="row">Emails of any kind not sent: the hourly ceiling on all mail</th><td class="num"><%= fmt(stats.mailCeilingRefused) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+        <% if (stats.mailLanes) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>All mail, since the app started: at most <%= fmt(stats.mailLanes.perHour) %> an hour, of which service emails may use <%= fmt(stats.mailLanes.operationalPerHour) %></caption>
+              <tbody>
+                <tr><th scope="row">Account emails sent</th><td class="num"><%= fmt(stats.mailLanes.account.sent) %></td></tr>
+                <tr><th scope="row">Account emails held back by the hourly limit</th><td class="num"><%= fmt(stats.mailLanes.account.refused) %></td></tr>
+                <tr><th scope="row">Service emails sent</th><td class="num"><%= fmt(stats.mailLanes.operational.sent) %></td></tr>
+                <tr><th scope="row">Service emails held back by the hourly limit</th><td class="num"><%= fmt(stats.mailLanes.operational.refused) %></td></tr>
               </tbody>
             </table>
           </div>

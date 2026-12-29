@@ -103,19 +103,34 @@ Admin page, where the settings are named in words (the sending window,
 the emails an hour, the deletions a run). The run time should be inside
 the window; the page warns when it is not.
 
-All mail the web app sends also stays under one hourly ceiling,
-`MAIL_HOURLY_LIMIT` (45 by default, below the provider's lowest hourly
-limit). This job's emails count towards it with the site's own emails
-(sign-up, password reset, address changes), but the job may not use the
-last `MAIL_ACCOUNT_RESERVE` places of the hour (15 by default): those are
-kept for the site's emails, so this job cannot starve them. Keep
-`INACTIVE_SEND_PER_HOUR` at or below `MAIL_HOURLY_LIMIT` less
-`MAIL_ACCOUNT_RESERVE` (30 at the defaults). An email past the ceiling is
-not sent and counts as a provider limit, so the run stops and the next run
-carries on. A sign-up, verification or reset email the ceiling refuses,
+All mail the web app sends also stays under one hourly limit, shared by
+two lanes:
+
+- **Account emails**: the emails a person asked for (sign-up,
+  verification, password reset, "you already have an account", address
+  changes).
+- **Service emails**: the emails the service sends on its own, such as
+  this job's warnings, reminders and confirmations, and the emails about
+  two copies of one Node-RED install.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MAIL_HOURLY_LIMIT` | `45` | all emails in any hour, both lanes together (below the provider's lowest hourly limit) |
+| `MAIL_OPERATIONAL_PER_HOUR` | `30` | the most service emails in any hour; it must be below `MAIL_HOURLY_LIMIT` |
+
+Service emails may use at most their share. Account emails may use
+everything the service emails have not used, so they always have at least
+15 an hour at the defaults, and all 45 when nothing else is sending. A
+share at or above the total is lowered to one below it, and the log says
+so once at start-up. `MAIL_ACCOUNT_RESERVE`, used before 0.60, is no
+longer read: if it is still set, the log says once that it is ignored, and
+it can be removed. Keep `INACTIVE_SEND_PER_HOUR` at or below
+`MAIL_OPERATIONAL_PER_HOUR` (30 at the defaults). An email past the limit
+is not sent and counts as a provider limit, so the run stops and the next
+run carries on. A sign-up, verification or reset email the ceiling refuses,
 or that the mail server refuses, does not count towards the limits per
-address, so the person can ask again. The Admin statistics page counts the emails
-held back.
+address, so the person can ask again. The Admin statistics page counts the
+emails sent and held back in each lane.
 
 What a failed send means (`src/services/mail-outcome.js`, from the SMTP
 codes only):
