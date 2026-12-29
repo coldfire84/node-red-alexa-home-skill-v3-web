@@ -98,9 +98,22 @@ test AL-AUTHZ-13 stays a todo until then.
 - **A redirect URL is missing or wrong.** Edit the client's list on
   Admin, Services, or empty it to go back to the host match (https only).
   No deploy is needed. Existing links are not affected either way.
-- **Anything else.** Roll the image back to 0.59.0. It ignores the new
-  fields and goes back to handing out the code stored on each grant (the
-  latest one 0.60 wrote), with no expiry. Tokens 0.60 issued live out
-  their hour. Basic credentials, PKCE, scope strings and the 400 statuses
-  go back to their 0.59 behaviour. No data needs changing, and existing
-  links keep working.
+- **Anything else.** Roll the image back to 0.59.0, with one step first.
+  0.59 ignores the new fields and goes back to handing out and accepting
+  the code stored on each grant, with no expiry. Left as it is, the last
+  code 0.60 wrote on a grant would work again under 0.59, even one already
+  used or issued with PKCE. So, inside the running 0.60 container, just
+  before the image is switched:
+
+  ```
+  node scripts/retire-linking-codes.js            # dry run: counts only
+  node scripts/retire-linking-codes.js --apply    # replace the codes
+  ```
+
+  It gives every grant a new random code that nobody holds, marked used.
+  Grant ids, scopes and refresh tokens are not touched, so existing links
+  keep refreshing, and a new linking under 0.59 gets the new code as
+  usual. Output is counts only. Then switch the image straight away; a
+  linking that starts in between fails once and the person links again.
+  Tokens 0.60 issued live out their hour. Basic credentials, PKCE, scope
+  strings and the 400 statuses go back to their 0.59 behaviour.
