@@ -138,6 +138,13 @@ const STATES = [
       '[data-bs-target="#newDeviceModal"], [data-device-edit], .device-edit, [data-edit]'
     ),
   },
+  // The Edit form of a device, with Delete at the bottom
+  {
+    name: 'device-form-edit',
+    url: '/devices',
+    as: 'user',
+    run: openModal('.dev-open[data-device-edit]'),
+  },
   { name: 'my-account', url: '/account', as: 'user' },
   { name: 'admin-services', url: '/admin/services', as: 'admin' },
   {

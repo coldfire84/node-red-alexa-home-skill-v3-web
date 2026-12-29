@@ -376,6 +376,8 @@
 						</div>
 					</div>
 					<div class="modal-footer">
+						<%# Edit only: the same prompt and request as Delete in the device's menu %>
+						<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden><%- icon('trash') %><span><%= t('devices.delete') %></span></button>
 						<div id="deviceFormSummary" class="text-danger small me-auto" role="status" aria-live="polite" hidden></div>
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><%= t('common.close') %></button>
 						<button class="btn btn-primary" id="submit" type="submit" value="submit" aria-describedby="deviceFormSummary"><%= t('deviceForm.save') %></button>

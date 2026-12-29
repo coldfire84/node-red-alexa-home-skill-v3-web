@@ -382,6 +382,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // One menu a device (Edit, Delete); no pair of buttons on each row
     assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
     assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
+    // The Edit form has Delete too, at the start of its footer (bottom
+    // left), in the danger style: hidden until a device is edited, then
+    // the same prompt and request as Delete in the device's menu
+    const footer = page.split('<div class="modal-footer">')[1];
+    assert.match(footer, /^\s*<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden>.*?<span>Delete<\/span><\/button>/s);
+    assert.match(page, /\$\('#deviceFormDelete'\)\.attr\('data-device-delete', device\._id\)\.prop\('hidden', false\)/);
+    assert.match(page, /\$\('#deviceFormDelete'\)\.prop\('hidden', true\)\.removeAttr\('data-device-delete'\)/);
     // The menu's button is named for screen readers, with a tooltip for a
     // mouse; on a touch screen it rests filled, at least 44 by 44 px
     assert.match(page, /class="row-menu" data-device-menu [^>]*aria-label="Actions for Kettle" title="Actions for Kettle"/);

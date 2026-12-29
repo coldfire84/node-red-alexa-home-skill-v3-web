@@ -695,6 +695,7 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 #newDeviceModal .modal-body{flex:1;overflow-y:auto;padding:8px 24px 24px}
 #newDeviceModal .modal-footer{padding:14px 24px;gap:8px}
 #newDeviceModal .modal-footer>*{margin:0}
+#newDeviceModal #deviceFormDelete:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin-right:auto}
 #newDeviceModal h5.modal-title{font:600 15px/1.2 var(--f-text);letter-spacing:0;margin:22px 0 10px}
 #newDeviceModal .row{margin:0;--bs-gutter-x:16px}
 #newDeviceModal .row>[class^=col]{padding-left:0;padding-right:0}
