@@ -111,7 +111,7 @@
           <span class="dev-top"><span class="ico<%= st.on ? ' on' : '' %>"><%- icon(kind[1]) %></span><span><h3 class="dev-name"><button type="button" class="dev-open" data-device-edit="<%= device._id %>"<% if (review) { %> data-review="<%= device._id %>" aria-describedby="rev-<%= device._id %>"<% } %> aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><span id="dev-<%= device._id %>" translate="no"><%= device.friendlyName %></span></button></h3><span class="dev-desc"><%= device.description %></span></span></span>
           <span class="dev-meta"><span class="dev-type"><%= typeLabel %></span><span class="dev-room"><%= room || t('devices.noRoom') %></span></span>
           <% if (review) { %>
-          <span class="dev-flag"><span class="chip chip-review" id="rev-<%= device._id %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %><span class="vh">: <%= issues %></span></span></span>
+          <span class="dev-flag" id="rev-<%= device._id %>"><span class="chip chip-review"><%= t('devices.needsReview') %></span> <span class="dev-flag-fields"><%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %></span></span>
           <% } %>
           <% if (st.none) { %><span class="dev-state none"><%= st.none %></span><% } else { %><span class="dev-state num"><%= st.main %><% if (st.more) { %> <small><%= st.more %></small><% } %></span><% } %>
           <span class="dev-foot">
@@ -1061,18 +1061,25 @@ function edit(id, options) {
 }
 
 // Delete, from the Edit form: the form's footer asks first, naming the
-// device, with Keep device focused (a slip of Enter keeps it)
+// device, with Keep device focused (a slip of Enter keeps it). Delete
+// device is disabled while its request runs (a double click sends one
+// DELETE) and enabled again if the request fails
 function deleteDevice(id) {
+	var box = document.getElementById('deviceDeleteConfirm');
+	var button = box ? box.querySelector('[data-delete-go]') : null;
 	var go = function () {
+		if (button && button.disabled) return;
+		if (button) button.disabled = true;
 		$.ajax({
 			url:"/device/" + id,
 			type: 'DELETE',
 			success: function(data){
 				document.location.reload();
 			}
+		}).fail(function () {
+			if (button) button.disabled = false;
 		});
 	};
-	var box = document.getElementById('deviceDeleteConfirm');
 	if (!box || !$('#newDeviceModal').hasClass('show')) {
 		if (confirm(siteText.t('client.confirmDeleteDevice'))) go();
 		return;
@@ -1089,7 +1096,7 @@ function deleteDevice(id) {
 	box.hidden = false;
 	box.querySelector('[data-delete-keep]').focus();
 	box.querySelector('[data-delete-keep]').onclick = function () { closeDeleteConfirm(true); };
-	box.querySelector('[data-delete-go]').onclick = go;
+	button.onclick = go;
 }
 function closeDeleteConfirm(refocus) {
 	var box = document.getElementById('deviceDeleteConfirm');

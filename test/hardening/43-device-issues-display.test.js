@@ -1,8 +1,9 @@
 'use strict';
 // How stored device problems are shown. My Devices marks a device saved
-// before the checks with one compact "Needs review" chip next to its name
-// (text: the device's own button opens the Edit form at its issues), never
-// the problems' text, so rows keep their height. The
+// before the checks with one compact "Needs review" chip and, beside it in
+// plain text, the number of issues and the fields they are in (the
+// device's own button opens the Edit form at its issues), never the
+// problems' text, so rows keep their height. The
 // Edit form lists the issues at the top, what stops a save apart from what
 // only needs review, each naming its field (device-form.js issues()).
 // Rendering in a browser is checked by hand and with screenshots (see the
@@ -86,7 +87,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   };
   const chipOf = (device) =>
     (row(device).match(
-      /<span class="chip chip-review"[^>]*>Needs review<span class="vh">[^<]*<\/span><\/span>/
+      /<span class="dev-flag"[^>]*><span class="chip chip-review">Needs review<\/span> <span class="dev-flag-fields">[^<]*<\/span><\/span>/
     ) || [])[0];
   const buttonOf = (device) =>
     (row(device).match(/<button type="button" class="dev-open"[^>]*>/) || [])[0];
@@ -104,20 +105,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   );
 
   await t.test(
-    'the chip is text with a summary of the issues, and describes the device\'s button',
+    'the chip and the fields it names are visible text, and describe the device\'s button',
     async () => {
       const chip = chipOf(flagged.name);
-      assert.match(chip, /^<span class="chip chip-review" id="rev-[0-9a-f]{24}"/);
-      assert.match(chip, /<span class="vh">: 1 issue<\/span><\/span>$/);
-      assert.match(chip, /title="1 issue: Name"/);
+      assert.match(chip, /^<span class="dev-flag" id="rev-[0-9a-f]{24}">/);
+      assert.match(chip, /<span class="dev-flag-fields">1 issue: Name<\/span><\/span>$/);
+      // Not only on hover: a title under the tile's button could not be reached
+      assert.doesNotMatch(chip, /title=/);
       // Not a control of its own: the device's one button names it
       assert.doesNotMatch(chip, /<button/);
       const button = buttonOf(flagged.name);
       assert.ok(button.includes('data-review="' + flagged.name._id + '"'), 'the button opens the issues');
       assert.ok(button.includes('aria-describedby="rev-' + flagged.name._id + '"'), 'described by the chip');
-      assert.match(chipOf(flagged.many), /<span class="vh">: 4 issues<\/span>/);
-      assert.match(chipOf(flagged.many), /title="4 issues: Name, Description, Temperature scale, Thermostat modes"/);
-      assert.match(chipOf(flagged.kelvin), /title="1 issue: Colour temperature range"/);
+      assert.match(chipOf(flagged.many), />4 issues: Name, Description, Temperature scale, Thermostat modes</);
+      assert.match(chipOf(flagged.kelvin), />1 issue: Colour temperature range</);
       for (const device of clean) assert.doesNotMatch(buttonOf(device), /data-review|aria-describedby/);
     }
   );

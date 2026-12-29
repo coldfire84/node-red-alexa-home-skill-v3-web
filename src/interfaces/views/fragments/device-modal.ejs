@@ -356,7 +356,7 @@
 				</div>
 				<div class="modal-footer">
 					<%# Edit only: Delete asks in this footer first (deleteDevice, devices.ejs) %>
-					<div class="del-confirm" id="deviceDeleteConfirm" hidden><p id="deviceDeleteText" role="alert"></p><span class="del-confirm-actions"><button type="button" class="btn btn-secondary" data-delete-keep></button><button type="button" class="btn btn-danger" data-delete-go></button></span></div>
+					<div class="del-confirm" id="deviceDeleteConfirm" hidden><p id="deviceDeleteText" role="alert"></p><span class="del-confirm-actions"><button type="button" class="btn btn-secondary" data-delete-keep aria-describedby="deviceDeleteText"></button><button type="button" class="btn btn-danger" data-delete-go aria-describedby="deviceDeleteText"></button></span></div>
 					<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden><%- icon('trash') %><span><%= t('devices.delete') %></span></button>
 					<div id="deviceFormSummary" class="text-danger small me-auto" role="status" aria-live="polite" hidden></div>
 					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><%= t('common.close') %></button>

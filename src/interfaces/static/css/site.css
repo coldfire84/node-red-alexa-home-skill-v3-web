@@ -311,7 +311,8 @@ details.json summary::-webkit-details-marker{display:none}
 .dev-state.none{color:var(--ink-3);font-weight:400;font-size:14px}
 .dev-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .dev-foot .who{margin-left:auto;font-size:13px;color:var(--ink-3)}
-.dev-flag{display:flex;gap:6px}
+.dev-flag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.dev-flag-fields{font-size:13px;line-height:1.3;color:var(--ink-2);min-width:0}
 .app-note{margin-top:28px;font-size:14px;color:var(--ink-3);max-width:80ch}
 
 /* Edit sheet */
