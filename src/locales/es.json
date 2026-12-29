@@ -436,6 +436,10 @@
   "client": {
     "fixBeforeSaving": "Corrige antes de guardar",
     "needsReview": "Requiere revisión",
+    "deleteNamed": "¿Eliminar {{name}}?",
+    "deleteEffect": "Tus asistentes de voz vinculados dejarán de verlo.",
+    "keepDevice": "Conservar dispositivo",
+    "deleteDevice": "Eliminar dispositivo",
     "reviewLead": "Este dispositivo se guardó antes de que se añadieran estas comprobaciones. Puedes guardar otros cambios ahora y corregir esto cuando quieras.",
     "needsReviewItem": "Requiere revisión: {{message}}",
     "fixToSave_one": "Para guardar, corrige el problema indicado arriba.",

@@ -409,26 +409,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // While filtered: how many are shown, and one way to clear the filters
     assert.match(page, /<p class="dev-count" data-device-count data-of="\{\{shown\}\} of 2 devices" hidden><span data-device-count-text><\/span> <button type="button" class="link-btn" data-device-clear>Clear filters<\/button><\/p>/);
     assert.doesNotMatch(page, /data-f=|class="filters"/);
-    // One menu a device (Edit, Delete); no pair of buttons on each row
-    assert.equal((page.match(/data-device-menu data-bs-toggle="dropdown"/g) || []).length, 2);
-    assert.doesNotMatch(page, /class="btn-pill btn-quiet btn-danger-quiet" data-device-delete/);
-    // The Edit form has Delete too, at the start of its footer (bottom
-    // left), in the danger style: hidden until a device is edited, then
-    // the same prompt and request as Delete in the device's menu
+    // One control a device: its name, the button that opens the Edit form,
+    // with a hit area over the whole tile; no menu and no Delete on the tile
+    assert.equal((page.match(/<h3 class="dev-name"><button type="button" class="dev-open" data-device-edit="[0-9a-f]{24}"/g) || []).length, 2);
+    assert.doesNotMatch(page, /data-device-menu|class="row-menu"/);
+    assert.match(page, /aria-label="Edit Kettle"><span id="dev-[0-9a-f]{24}" translate="no">Kettle<\/span><\/button><\/h3>/);
+    // Delete is in the Edit form, at the start of its footer, in the danger
+    // style: hidden until a device is edited, and it asks in the footer first
     const footer = page.split('<div class="modal-footer">')[1];
-    assert.match(footer, /^\s*<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden>.*?<span>Delete<\/span><\/button>/s);
+    assert.match(footer, /^\s*<div class="del-confirm" id="deviceDeleteConfirm" hidden><p id="deviceDeleteText" role="alert"><\/p>/);
+    assert.match(footer, /<button type="button" class="btn btn-danger" id="deviceFormDelete" hidden>.*?<span>Delete<\/span><\/button>/s);
     assert.match(page, /\$\('#deviceFormDelete'\)\.attr\('data-device-delete', device\._id\)\.prop\('hidden', false\)/);
     assert.match(page, /\$\('#deviceFormDelete'\)\.prop\('hidden', true\)\.removeAttr\('data-device-delete'\)/);
-    // The menu's button is named for screen readers, with a tooltip for a
-    // mouse; on a touch screen it rests filled, at least 44 by 44 px
-    assert.match(page, /class="row-menu" data-device-menu [^>]*aria-label="Actions for Kettle" title="Actions for Kettle"/);
+    // Hover and press shade the tile as a menu item is shaded; keyboard focus
+    // is a ring round the tile; no border marks a tile
     const css = fs.readFileSync(path.join(STATIC, 'css', 'site.css'), 'utf8');
-    const touch = css.match(/@media \(pointer:coarse\)\{\.row-menu\{([^}]*)\}/);
-    assert.ok(touch, 'a touch-screen rule for the menu button');
-    for (const side of ['width', 'height'])
-      assert.ok(Number((touch[1].match(new RegExp('(?:^|;)' + side + ':(\\d+)px')) || [])[1]) >= 44, side);
-    assert.match(touch[1], /background:var\(--well\)/);
-    assert.doesNotMatch(css, /\.row-menu:hover,/, 'no hover fill left on a touch screen after a tap');
+    assert.match(css, /@media \(hover:hover\) and \(pointer:fine\)\{\.dev:hover\{background:var\(--well\)\}\}/);
+    assert.match(css, /\.dev:has\(\.dev-open:active\)\{background:var\(--well\)\}/);
+    assert.match(css, /\.dev-open:focus-visible::after\{outline:2px solid var\(--arrive\)/);
+    assert.doesNotMatch(css, /\.dev:focus-within/);
     // The rooms note and the donation line are gone from this page
     assert.doesNotMatch(page, /paypal|Rooms come from/i);
     // Each device carries its name, room, type and when it was added

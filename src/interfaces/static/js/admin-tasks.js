@@ -135,10 +135,17 @@
       task.runs[0] ? task.runs[0]._id : '',
     ].join('|');
   }
+  // One check at a time, and none while the tab is hidden: the next is
+  // asked for when the tab is shown again
+  var timer = null;
+  var checking = false;
   function poll() {
+    timer = null;
     if (busy) return schedule();
+    checking = true;
     request('GET', root.getAttribute('data-status-url')).then(
       function (data) {
+        checking = false;
         var changed = false;
         var running = false;
         data.status.tasks.forEach(function (task) {
@@ -172,12 +179,29 @@
         schedule();
       },
       function () {
+        checking = false;
         schedule();
       }
     );
   }
   function schedule() {
-    setTimeout(poll, root.getAttribute('data-busy') === '1' ? 5000 : 60000);
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (document.hidden === true) return;
+    timer = setTimeout(
+      poll,
+      root.getAttribute('data-busy') === '1' ? 5000 : 60000
+    );
+  }
+  if (document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden === true) {
+        if (timer) clearTimeout(timer);
+        timer = null;
+      } else if (!timer && !checking) {
+        poll();
+      }
+    });
   }
   schedule();
 })();

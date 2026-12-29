@@ -436,6 +436,10 @@
   "client": {
     "fixBeforeSaving": "Correggi prima di salvare",
     "needsReview": "Da controllare",
+    "deleteNamed": "Eliminare {{name}}?",
+    "deleteEffect": "I tuoi assistenti vocali collegati non lo vedranno più.",
+    "keepDevice": "Mantieni dispositivo",
+    "deleteDevice": "Elimina dispositivo",
     "reviewLead": "Questo dispositivo è stato salvato prima dell'introduzione di questi controlli. Puoi salvare ora altre modifiche e correggere questi punti quando vuoi.",
     "needsReviewItem": "Da controllare: {{message}}",
     "fixToSave_one": "Per salvare, correggi il problema indicato sopra.",

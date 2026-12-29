@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Korjaa ennen tallentamista",
     "needsReview": "Tarkistettava",
+    "deleteNamed": "Poistetaanko {{name}}?",
+    "deleteEffect": "Linkitetyt ääniavustajasi eivät enää näe sitä.",
+    "keepDevice": "Säilytä laite",
+    "deleteDevice": "Poista laite",
     "reviewLead": "Tämä laite tallennettiin ennen näiden tarkistusten lisäämistä. Voit tallentaa muut muutokset nyt ja korjata nämä, kun olet valmis.",
     "needsReviewItem": "Tarkistettava: {{message}}",
     "fixToSave_one": "Korjaa yllä mainittu ongelma, jotta voit tallentaa.",

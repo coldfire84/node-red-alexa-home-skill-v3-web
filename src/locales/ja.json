@@ -430,6 +430,10 @@
   "client": {
     "fixBeforeSaving": "保存する前に修正してください",
     "needsReview": "要確認",
+    "deleteNamed": "「{{name}}」を削除しますか？",
+    "deleteEffect": "リンクした音声アシスタントには表示されなくなります。",
+    "keepDevice": "デバイスを残す",
+    "deleteDevice": "デバイスを削除",
     "reviewLead": "このデバイスは、これらのチェックが追加される前に保存されました。ほかの変更は今すぐ保存でき、これらの問題は準備ができたときに修正できます。",
     "needsReviewItem": "要確認: {{message}}",
     "fixToSave_other": "保存するには、上に表示された{{count}}件の問題を修正してください。",

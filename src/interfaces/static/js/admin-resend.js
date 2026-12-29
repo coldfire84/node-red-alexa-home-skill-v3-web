@@ -274,8 +274,9 @@
   var reading = false;
   var refreshFailures = 0;
   var pollWarning = false;
+  // None while the tab is hidden; one at once when it is shown again
   function refresh() {
-    if (reading) return;
+    if (reading || document.hidden === true) return;
     reading = true;
     var asked = version;
     request('GET', '/admin/resend/status')
@@ -306,6 +307,11 @@
       .then(function () {
         reading = false;
       });
+  }
+  if (document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden !== true && poll) refresh();
+    });
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');

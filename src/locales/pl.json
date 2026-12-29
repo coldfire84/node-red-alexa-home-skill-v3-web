@@ -439,6 +439,10 @@
   "client": {
     "fixBeforeSaving": "Popraw przed zapisaniem",
     "needsReview": "Do sprawdzenia",
+    "deleteNamed": "Usunąć {{name}}?",
+    "deleteEffect": "Połączeni asystenci głosowi przestaną widzieć to urządzenie.",
+    "keepDevice": "Zachowaj urządzenie",
+    "deleteDevice": "Usuń urządzenie",
     "reviewLead": "To urządzenie zostało zapisane, zanim dodano te kontrole. Możesz teraz zapisać inne zmiany, a te poprawić, gdy zechcesz.",
     "needsReviewItem": "Do sprawdzenia: {{message}}",
     "fixToSave_one": "Aby zapisać, popraw problem wymieniony powyżej.",

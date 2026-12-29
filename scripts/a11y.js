@@ -124,11 +124,12 @@ const STATES = [
     as: 'user',
     run: "const q = document.querySelector('#fq'); q.value = 'living'; q.dispatchEvent(new Event('input')); await wait(300);",
   },
+  // Delete from the Edit form: the question in the form's footer
   {
-    name: 'my-devices-menu',
+    name: 'my-devices-delete',
     url: '/devices',
     as: 'user',
-    run: "document.querySelector('[data-view=list]').click(); document.querySelector('[data-device-menu]').click(); await wait(300);",
+    run: "document.querySelector('.dev-open[data-device-edit]').click(); await wait(900); document.querySelector('#deviceFormDelete').click(); await wait(300);",
   },
   {
     name: 'device-form',

@@ -103,17 +103,20 @@
       <% byRoom[room].forEach(function (device) { var kind = kindOf(device); var st = stateOf(device); var review = locals.reviews && locals.reviews[device._id]; var issues = review && t('devices.issueCount', { count: review.count }); %>
       <% var typeLabel = t('deviceForm.types.' + ((device.displayCategories || [])[0] || 'OTHER'), { defaultValue: (device.displayCategories || [])[0] || '' }); var created = parseInt(String(device._id).slice(0, 8), 16) || 0; %>
       <li data-k="<%= kind[0] %>" data-name="<%= (device.friendlyName + ' ' + (device.description || '') + ' ' + room).toLowerCase() %>" data-sort-name="<%= device.friendlyName %>" data-room="<%= room || '' %>" data-type="<%= typeLabel %>" data-created="<%= created %>">
+        <%# One action a device: its name is the button that opens the Edit form,
+            and its hit area covers the whole tile or row (.dev-open::after).
+            Delete is in the Edit form, so nothing else in the tile is a
+            control; a device that needs review opens the form at its issues -%>
         <article class="dev device-tile" aria-labelledby="dev-<%= device._id %>">
-          <button type="button" class="dev-open" data-device-edit="<%= device._id %>" aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"></button>
-          <span class="dev-top"><span class="ico<%= st.on ? ' on' : '' %>"><%- icon(kind[1]) %></span><span><span class="dev-name" id="dev-<%= device._id %>" translate="no"><%= device.friendlyName %></span><span class="dev-desc"><%= device.description %></span></span></span>
+          <span class="dev-top"><span class="ico<%= st.on ? ' on' : '' %>"><%- icon(kind[1]) %></span><span><h3 class="dev-name"><button type="button" class="dev-open" data-device-edit="<%= device._id %>"<% if (review) { %> data-review="<%= device._id %>" aria-describedby="rev-<%= device._id %>"<% } %> aria-label="<%= t('devices.editLabel', { name: device.friendlyName }) %>"><span id="dev-<%= device._id %>" translate="no"><%= device.friendlyName %></span></button></h3><span class="dev-desc"><%= device.description %></span></span></span>
           <span class="dev-meta"><span class="dev-type"><%= typeLabel %></span><span class="dev-room"><%= room || t('devices.noRoom') %></span></span>
           <% if (review) { %>
-          <span class="dev-flag"><button type="button" class="chip chip-review device-review" data-review="<%= device._id %>" aria-label="<%= t('devices.reviewLabel', { name: device.friendlyName, issues: issues }) %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %></button></span>
+          <span class="dev-flag"><span class="chip chip-review" id="rev-<%= device._id %>" title="<%= t('devices.reviewTitle', { issues: issues, fields: review.fields.map(function (f) { return t('fields.' + f); }).join(', ') }) %>"><%= t('devices.needsReview') %><span class="vh">: <%= issues %></span></span></span>
           <% } %>
           <% if (st.none) { %><span class="dev-state none"><%= st.none %></span><% } else { %><span class="dev-state num"><%= st.main %><% if (st.more) { %> <small><%= st.more %></small><% } %></span><% } %>
           <span class="dev-foot">
             <span class="dev-caps"><% device.capabilities.forEach(function (cap, ci) { %><span class="chip<%= ci >= 2 ? ' cap-extra' : '' %>"><%= t('deviceForm.caps.' + cap + '.label', { defaultValue: cap }) %></span><% }) %><% if (device.capabilities.length > 2) { %><span class="chip cap-more" aria-hidden="true">+<%= formatNumber(device.capabilities.length - 2) %></span><% } %></span>
-            <span class="dev-actions device-manage dropdown"><button type="button" class="row-menu" data-device-menu data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="<%= t('devices.actionsLabel', { name: device.friendlyName }) %>" title="<%= t('devices.actionsLabel', { name: device.friendlyName }) %>"><%- icon('dots-three') %></button><ul class="dropdown-menu dropdown-menu-end row-menu-list"><li><button type="button" class="dropdown-item" data-device-edit="<%= device._id %>"><%- icon('pencil-simple') %><span><%= t('devices.edit') %></span></button></li><li><button type="button" class="dropdown-item item-danger" data-device-delete="<%= device._id %>"><%- icon('trash') %><span><%= t('devices.delete') %></span></button></li></ul></span>
+            <span class="dev-go" aria-hidden="true"><%- icon('caret-right') %></span>
           </span>
         </article>
       </li>
@@ -155,11 +158,8 @@ $('#newDeviceModal').on('show.bs.modal', function () {
 	deviceModalOpener = null;
 });
 
-// "Needs review": open the device's Edit form at its list of issues
-$(document).on('click', '.device-review', function () {
-	deviceModalOpener = this;
-	edit($(this).attr('data-review'), { review: true });
-});
+// "Needs review": a device's button carries data-review, and site.js opens
+// its Edit form at the list of issues
 
 // The rules the server applies, checked as the form changes (device-form.js)
 var deviceForm = DeviceForm.attach($, {
@@ -861,6 +861,7 @@ function clearDevice() {
 	$('#devID').val("");
 	// Delete is shown for an existing device only (edit)
 	$('#deviceFormDelete').prop('hidden', true).removeAttr('data-device-delete');
+	closeDeleteConfirm(false);
 	$('#friendlyName').val("");
 	$('#description').val("");
 	$('#roomHint').val("");
@@ -1059,9 +1060,10 @@ function edit(id, options) {
 	deviceForm.reset();
 }
 
+// Delete, from the Edit form: the form's footer asks first, naming the
+// device, with Keep device focused (a slip of Enter keeps it)
 function deleteDevice(id) {
-	var answer = confirm(siteText.t('client.confirmDeleteDevice'));
-	if(answer) {
+	var go = function () {
 		$.ajax({
 			url:"/device/" + id,
 			type: 'DELETE',
@@ -1069,7 +1071,32 @@ function deleteDevice(id) {
 				document.location.reload();
 			}
 		});
+	};
+	var box = document.getElementById('deviceDeleteConfirm');
+	if (!box || !$('#newDeviceModal').hasClass('show')) {
+		if (confirm(siteText.t('client.confirmDeleteDevice'))) go();
+		return;
 	}
+	var name = (devices[id] && devices[id].friendlyName) || '';
+	document.getElementById('deviceDeleteText').innerHTML = '';
+	var strong = document.createElement('strong');
+	strong.textContent = siteText.t('client.deleteNamed', { name: name }, 'Delete ' + name + '?');
+	document.getElementById('deviceDeleteText').appendChild(strong);
+	document.getElementById('deviceDeleteText').appendChild(document.createTextNode(' ' + siteText.t('client.deleteEffect', {}, 'Your linked voice assistants will no longer see it.')));
+	box.querySelector('[data-delete-keep]').textContent = siteText.t('client.keepDevice', {}, 'Keep device');
+	box.querySelector('[data-delete-go]').textContent = siteText.t('client.deleteDevice', {}, 'Delete device');
+	$('#newDeviceModal .modal-footer').addClass('is-confirming');
+	box.hidden = false;
+	box.querySelector('[data-delete-keep]').focus();
+	box.querySelector('[data-delete-keep]').onclick = function () { closeDeleteConfirm(true); };
+	box.querySelector('[data-delete-go]').onclick = go;
+}
+function closeDeleteConfirm(refocus) {
+	var box = document.getElementById('deviceDeleteConfirm');
+	if (!box || box.hidden) return;
+	box.hidden = true;
+	$('#newDeviceModal .modal-footer').removeClass('is-confirming');
+	if (refocus) $('#deviceFormDelete').trigger('focus');
 }
 
 ///////////////////////////////////////////////////////////////////////////

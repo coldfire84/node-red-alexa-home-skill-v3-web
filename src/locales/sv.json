@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Åtgärda innan du sparar",
     "needsReview": "Behöver granskas",
+    "deleteNamed": "Radera {{name}}?",
+    "deleteEffect": "Dina länkade röstassistenter kommer inte längre att se den.",
+    "keepDevice": "Behåll enheten",
+    "deleteDevice": "Radera enheten",
     "reviewLead": "Enheten sparades innan de här kontrollerna lades till. Du kan spara andra ändringar nu och åtgärda de här när du är redo.",
     "needsReviewItem": "Behöver granskas: {{message}}",
     "fixToSave_one": "Åtgärda problemet ovan för att spara.",
