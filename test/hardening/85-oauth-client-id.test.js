@@ -61,6 +61,39 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
+  await t.test('repeated form fields and numbers where text is due are refused with an exact error', async () => {
+    const id = String(application.oauth_id);
+    const secret = application.oauth_secret;
+    const form = (text) => request(app).post('/auth/exchange').timeout(3000).type('form').send(text);
+    const base = 'grant_type=refresh_token&refresh_token=' + refresh.token;
+    const tries = [
+      [form(base + '&client_id=' + id + '&client_id=' + id + '&client_secret=' + secret), 400, 'invalid_request'],
+      [form(base + '&client_id=' + id + '&client_secret=' + secret + '&client_secret=' + secret), 400, 'invalid_request'],
+      [form(base + '&refresh_token=' + refresh.token + '&client_id=' + id + '&client_secret=' + secret), 403, 'invalid_grant'],
+      [exchange({ client_id: id, client_secret: 12345 }, false), 400, 'invalid_request'],
+      [exchange({ client_id: id, client_secret: secret, refresh_token: 12345 }, false), 403, 'invalid_grant'],
+      [exchange({ client_id: id, client_secret: secret, grant_type: 'authorization_code', code: 12345, redirect_uri: REDIRECT }, false), 403, 'invalid_grant'],
+    ];
+    for (const [pending, status, error] of tries) {
+      const res = await pending;
+      assert.equal(res.status, status, error);
+      assert.equal(res.body.error, error);
+      assert.equal(res.body.access_token, undefined);
+    }
+  });
+
+  await t.test('an access token works in the header, the query and the body; a number or a repeat does not', async () => {
+    const token = await fixtures.bearerToken(user);
+    const device = await fixtures.createDevice(user);
+    const url = '/api/v1/getstate/' + device.endpointId;
+    assert.equal((await request(app).get(url).set('Authorization', 'Bearer ' + token).timeout(3000)).status, 200);
+    assert.equal((await request(app).get(url + '?access_token=' + token).timeout(3000)).status, 200);
+    assert.equal((await request(app).get(url).send({ access_token: token }).timeout(3000)).status, 200);
+    assert.equal((await request(app).get(url).type('form').send('access_token=' + token).timeout(3000)).status, 200);
+    assert.equal((await request(app).get(url).send({ access_token: 12345 }).timeout(3000)).status, 401);
+    assert.equal((await request(app).get(url + '?access_token=' + token + '&access_token=' + token).timeout(3000)).status, 401);
+  });
+
   await t.test('a client_id as text or as a JSON number still works', async () => {
     for (const [client_id, form] of [[String(application.oauth_id), true], [application.oauth_id, false]]) {
       const res = await exchange({ client_id, client_secret: application.oauth_secret }, form);
