@@ -18,33 +18,54 @@ Steps for the 0.58 release of the web app, in order.
 
 ## Release
 
-1. Deploy the 0.58 image and restart the web app.
-2. Check the web app log for the broker subscriptions. Each of `state/#`,
+1. Give every account its address list, as the next section describes,
+   before you start 0.58.
+2. Deploy the 0.58 image and restart the web app.
+3. Check the web app log for the broker subscriptions. Each of `state/#`,
    `response/#` and `presence/+/+` should show as granted.
-3. The web app log shows a warning that the address index
-   `accounts_addresses_ci_unique` is missing. The app does not build it. The
-   next section does.
+4. The web app log shows the address index `accounts_addresses_ci_unique`
+   as present.
 
 ## Give every account its address list
 
 Each account now lists the addresses it holds in `addresses`, in lower case:
 its address and, while a change is pending, its previous address. A unique
-index on the lists keeps two accounts from holding one address. Run the
-script inside the web app container.
+index on the lists keeps two accounts from holding one address. The script
+compares addresses as the index does (ignoring case and character width).
+
+Older accounts, created before the cutoff of the account email index
+`accounts_email_ci_unique_new`, can already share an address with another
+account. They keep working. The script moves that address to the account's
+`sharedAddresses` and leaves it out of the index, and counts these accounts.
+Nobody else can take the address: the app checks every account's address
+before a change. If the account email index does not exist, every shared
+address counts as a clash.
+
+Run the script from the 0.58 image, in a one-off container with the same
+`.env` and network as the web container, before the web container runs 0.58.
 
 1. Run `node scripts/backfill-addresses.js` with no flag. This is a test run.
    It changes nothing and prints counts.
-2. Check the counts. "Addresses held by more than one account" must be 0. If
-   it is not, the line after it lists the ids of the accounts involved. No
-   address is printed. Resolve those accounts first, then run the test run
-   again.
+2. Check the counts. "Older accounts sharing an address, left out of the
+   index" is a count only and needs nothing. "Addresses held by more than one
+   account" must be 0. If it is not, the line after it lists the ids of the
+   accounts involved. No address is printed. Resolve those accounts first,
+   then run the test run again.
 3. Run `node scripts/backfill-addresses.js --apply`. It sets the lists and
    then builds the index. It ends with `Index accounts_addresses_ci_unique:
    built`. If an address is still held by two accounts it sets the lists,
-   does not build the index and exits with status 1.
+   does not build the index and exits with status 1. If the database refuses
+   the index, it prints the ids of the accounts involved and exits with
+   status 1.
 4. Run the test run again. It should show `Lists to set: 0` and the index as
-   present. In the MongoDB shell, `db.accounts.getIndexes()` lists it, and on
-   the next restart the web app log shows it as present.
+   present. In the MongoDB shell, `db.accounts.getIndexes()` lists it.
+
+Once the index exists, the script corrects lists only with the web app
+stopped, because it has to drop the index to do so. Without `--app-stopped`
+it refuses, changes nothing and says to stop the web container first. With
+`--apply --app-stopped` it drops the index, corrects the lists and builds the
+index again. If that build fails, it puts the lists back, builds the index
+as it was and exits with status 1.
 
 ## Add the presence topic to existing accounts
 
@@ -107,9 +128,12 @@ policy takes effect. The switches are described in
 2. Leave the database as it is. The presence topic entries and the new
    account fields stay in place, and 0.57.1 does not use them.
 3. 0.57.1 does not keep the `addresses` lists up to date, and the index stays
-   in place. When 0.58 is released again, run the steps in "Give every
-   account its address list" again. The script works out every list again,
-   so it also corrects the lists 0.57.1 left out of date. With `--apply` it
-   drops the index first and builds it again once the lists are correct.
+   in place. Before you upgrade to 0.58 again:
+   1. Stop the web container.
+   2. Run the test run, then `node scripts/backfill-addresses.js --apply
+      --app-stopped` from the 0.58 image, in a one-off container as above.
+      It works out every list again, so it also corrects the lists 0.57.1
+      left out of date.
+   3. Start the web container on 0.58.
 4. If the database needs to go back too, restore the backup taken before the
    release.

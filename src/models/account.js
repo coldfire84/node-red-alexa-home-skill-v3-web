@@ -61,6 +61,11 @@ var Account = new Schema({
   // every account's list keeps two accounts from holding one address,
   // whichever field it is in.
   addresses: { type: [String], default: undefined },
+  // Addresses (lower case) the account shares with another account from
+  // before the cutoff of the account email index: left out of addresses,
+  // so the index can be built, by scripts/backfill-addresses.js. Removed
+  // once a changed address is verified.
+  sharedAddresses: { type: [String], default: undefined },
   // The day (UTC midnight) each source last used the account, to find
   // accounts no longer in use; written by services/last-seen.js only.
   // Accounts not seen since this was added have no lastSeen.

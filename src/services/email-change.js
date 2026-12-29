@@ -167,8 +167,13 @@ async function saveChange(account, newAddress, at, set = {}) {
   };
   if (previous) update.$set.emailChange = { previous, at };
   // Held by this account from now on: the unique index on addresses
-  // refuses the write if another account holds either
-  update.$set.addresses = addressesOf(newAddress, previous);
+  // refuses the write if another account holds either. An address it
+  // shares from before the email index cutoff stays left out
+  update.$set.addresses = addressesOf(
+    newAddress,
+    previous,
+    account.sharedAddresses
+  );
   const pending = verifiedBeforeChange(account);
   const saved = await Account.findOneAndUpdate(
     {
@@ -283,7 +288,8 @@ async function promoteAsync(filter) {
           addresses: [{ $toLower: '$email' }],
         },
       },
-      { $unset: 'emailChange' },
+      // The account no longer holds an address it shared
+      { $unset: ['emailChange', 'sharedAddresses'] },
     ],
     { updatePipeline: true }
   );
@@ -331,8 +337,19 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
     set.emailRevision = {
       $cond: [PENDING, plusOne('$emailRevision'), '$emailRevision'],
     };
+    // Back to the last verified address, left out when the account
+    // shares it from before the email index cutoff (address-index.js)
     set.addresses = {
-      $cond: [PENDING, [{ $toLower: '$emailChange.previous' }], '$addresses'],
+      $cond: [
+        PENDING,
+        {
+          $setDifference: [
+            [{ $toLower: { $trim: { input: '$emailChange.previous' } } }],
+            { $ifNull: ['$sharedAddresses', []] },
+          ],
+        },
+        '$addresses',
+      ],
     };
   }
   const stages = [{ $set: set }];

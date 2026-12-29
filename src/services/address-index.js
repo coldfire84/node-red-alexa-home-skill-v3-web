@@ -11,6 +11,15 @@
 // account has its list, never at start-up: the model does not declare it,
 // so Mongoose does not build it. The app only reports whether it exists.
 // Without it the address checks before a change still apply.
+//
+// Accounts created before the cutoff of the account email index
+// (services/account-indexes.js) may already share an address with another
+// account, ignoring case. Such an address is listed in the account's
+// sharedAddresses instead (set by the backfill script) and left out of its
+// addresses, so those accounts keep working and the index can be built.
+// Every other address they take is listed as usual, and the address checks
+// before a change still look at email and emailChange.previous of every
+// account, so nobody can take an address a left-out account holds.
 'use strict';
 
 const NAME = 'accounts_addresses_ci_unique';
@@ -25,14 +34,17 @@ const SPEC = {
 
 /**
  * The addresses list for an address and, while a change is pending, the
- * last verified address: lower case, blank ones left out, each once.
+ * last verified address: lower case, blank ones left out, each once, and
+ * none of shared (an account's sharedAddresses).
  */
-function addressesOf(email, previous) {
+function addressesOf(email, previous, shared) {
   const out = [];
+  const skip = Array.isArray(shared) ? shared : [];
   for (const value of [email, previous]) {
     if (typeof value !== 'string') continue;
     const lower = value.trim().toLowerCase();
-    if (lower !== '' && !out.includes(lower)) out.push(lower);
+    if (lower !== '' && !out.includes(lower) && !skip.includes(lower))
+      out.push(lower);
   }
   return out;
 }
@@ -42,7 +54,11 @@ function addressesFor(account) {
   const change = account && account.emailChange;
   const previous =
     change && typeof change.previous === 'string' ? change.previous : undefined;
-  return addressesOf(account && account.email, previous);
+  return addressesOf(
+    account && account.email,
+    previous,
+    account && account.sharedAddresses
+  );
 }
 
 /** The index as it exists, or null. db: the driver's Db. */
