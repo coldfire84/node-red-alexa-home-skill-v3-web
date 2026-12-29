@@ -31,6 +31,15 @@ var GrantCodeSchema = new Schema({
   application: { type: Schema.Types.ObjectId, ref: 'Application' },
   scope: [{ type: String }],
   active: { type: Boolean, default: true },
+  // The current authorisation code (code above): replaced on every
+  // authorisation, usable once until codeExpires, for the redirect URL and
+  // PKCE challenge it was issued with. Grants made before these fields
+  // existed have no codeExpires, so their codes cannot be exchanged
+  codeExpires: { type: Date },
+  codeUsedAt: { type: Date, default: null },
+  codeRedirectUri: { type: String },
+  codeChallenge: { type: String },
+  codeChallengeMethod: { type: String },
 });
 
 var AccessTokenSchema = new Schema({

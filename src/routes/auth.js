@@ -111,7 +111,9 @@ function invalidRequest(message, code = 'invalid_request') {
 ///////////////////////////////////////////////////////////////////////////
 router.get(
   '/start',
-  oauthServer.authorize(function (applicationID, redirectURI, done) {
+  oauthServer.authorize(function (areq, done) {
+    var applicationID = areq.clientID;
+    var redirectURI = areq.redirectURI;
     // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not),
     // read as the token endpoint reads it
     var clientId = parseClientId(applicationID);
@@ -142,7 +144,10 @@ router.get(
                 application.title
             );
           }
-          if (check.allowed) {
+          var pkce = check.allowed && oauthServer.pkceProblem(areq);
+          if (pkce) {
+            done(invalidRequest('ERROR: ' + pkce), false);
+          } else if (check.allowed) {
             done(null, application, redirectURI);
           } else {
             done(
@@ -278,6 +283,22 @@ router.post(
 ///////////////////////////////////////////////////////////////////////////
 // Access Token URI
 ///////////////////////////////////////////////////////////////////////////
+// Token endpoint errors as RFC 6749 section 5.2 and both platforms expect
+// them: a refused code or refresh token, an unsupported grant type and an
+// unauthorised client are HTTP 400 (oauth2orize sends 403 and 501). Server
+// faults stay 5xx, and nothing else becomes invalid_grant, which unlinks
+const tokenErrors = oauthServer.errorHandler();
+const BAD_REQUEST_ERRORS = new Set([
+  'invalid_grant',
+  'unsupported_grant_type',
+  'unauthorized_client',
+]);
+function tokenErrorHandler(err, req, res, next) {
+  if (err instanceof TokenError && BAD_REQUEST_ERRORS.has(err.code)) {
+    err.status = 400;
+  }
+  return tokenErrors(err, req, res, next);
+}
 router.post(
   '/exchange',
   function (req, res, next) {
@@ -337,7 +358,7 @@ router.post(
     );
   },
   oauthServer.token(),
-  oauthServer.errorHandler()
+  tokenErrorHandler
 );
 
 module.exports = router;

@@ -39,7 +39,7 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test("a revoked grant for A refuses A's refresh while B's grant is active", async () => {
     const s = await twoAccounts('revoked.example.test', { active: false });
     const res = await refreshAs(s.application, s.refresh);
-    assert.equal(res.status, 403);
+    assert.equal(res.status, 400);
     assert.equal(res.body.error, 'invalid_grant');
     assert.equal(await oauthModels.AccessToken.countDocuments({ user: s.a._id }), 0);
   });
@@ -47,7 +47,7 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test("no grant for A refuses A's refresh while B's grant is active", async () => {
     const s = await twoAccounts('nogrant.example.test', null);
     const res = await refreshAs(s.application, s.refresh);
-    assert.equal(res.status, 403);
+    assert.equal(res.status, 400);
     assert.equal(await oauthModels.AccessToken.countDocuments({ user: s.a._id }), 0);
   });
 
@@ -99,12 +99,12 @@ module.exports = async (t, { app, fixtures }) => {
     assert.equal(linked.status, 200);
     assert.notEqual(linked.body.refresh_token, old.token, 'a new refresh token, not the earlier one');
     const refused = await refreshAs(application, old);
-    assert.equal(refused.status, 403, 'the earlier refresh token is refused');
+    assert.equal(refused.status, 400, 'the earlier refresh token is refused');
     const fresh = await refreshAs(application, { token: linked.body.refresh_token });
     assert.equal(fresh.status, 200, 'the new one works');
   });
 
-  await t.test('two authorizations at once for one account and application end with one grant, and the link keeps its tokens', async () => {
+  await t.test('two authorizations at once for one account and application end with one grant; the later code links and keeps its tokens', async () => {
     const { SITE_ORIGIN, PASSWORD } = fixtures;
     const application = await fixtures.createApplication('concurrent.example.test');
     const redirect = 'https://concurrent.example.test/callback';
@@ -150,23 +150,29 @@ module.exports = async (t, { app, fixtures }) => {
       return query;
     };
     let finishedFirst;
-    let linked;
     let finishedSecond;
     try {
       const timer = setTimeout(release, 300);
       [finishedFirst, finishedSecond] = await Promise.all([first(), second()]);
       clearTimeout(timer);
-      linked = await exchange(new URL(finishedFirst.headers.location).searchParams.get('code'));
     } finally {
       release();
       oauthModels.GrantCode.findOne = findOne;
     }
     assert.equal(finishedFirst.status, 302);
     assert.equal(finishedSecond.status, 302);
-    assert.equal(linked.status, 200);
     assert.equal(await oauthModels.GrantCode.countDocuments({ user: user._id, application: application._id }), 1, 'one grant');
+    // Each authorization writes a new code on the one grant: the later code
+    // links, and the earlier one is refused cleanly, not with a server error
     const codes = [finishedFirst, finishedSecond].map((r) => new URL(r.headers.location).searchParams.get('code'));
-    assert.equal(codes[0], codes[1], 'the second authorization is given the same grant');
+    assert.notEqual(codes[0], codes[1], 'a new code for each authorization');
+    const current = (await oauthModels.GrantCode.findOne({ user: user._id, application: application._id }).lean()).code;
+    const earlier = codes.find((c) => c !== current);
+    const refusedEarlier = await exchange(earlier);
+    assert.equal(refusedEarlier.status, 400);
+    assert.equal(refusedEarlier.body.error, 'invalid_grant');
+    const linked = await exchange(current);
+    assert.equal(linked.status, 200);
     const refreshed = await refreshAs(application, { token: linked.body.refresh_token });
     assert.equal(refreshed.status, 200, "the completed link's refresh token still works");
     assert.ok(await oauthModels.AccessToken.exists({ token: linked.body.access_token }), 'and its access token is kept');

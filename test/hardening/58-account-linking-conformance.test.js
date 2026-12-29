@@ -347,9 +347,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-10: a code can be used once, and each authorisation gets a new code',
-    {
-      todo: 'one grant code per account and client is kept, returned again on every authorisation and never marked used',
-    },
     async () => {
       const user = await fixtures.createUser();
       const first = await authorize(user);
@@ -370,12 +367,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-11: a code expires within 10 minutes of being issued',
-    { todo: 'grant codes have no issue time or expiry' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user);
       const grant = await oauthModels.GrantCode.findOne({ code }).lean();
-      const expires = grant.expires || grant.expiresAt;
+      const expires = grant.codeExpires || grant.expires || grant.expiresAt;
       assert.ok(expires, 'the code has an expiry');
       assert.ok(new Date(expires).getTime() - Date.now() <= 10 * 60 * 1000);
     }
@@ -396,7 +392,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test(
     'AL-AUTHZ-13: the token request redirect_uri must be the one in the authorisation request',
     {
-      todo: 'the redirect address is not stored with the code, so the exchange cannot compare it',
+      todo: 'log-only in 0.60: a different redirect_uri at the token endpoint is logged and still answered; the 0.60.1 patch release enforces it',
     },
     async () => {
       const user = await fixtures.createUser();
@@ -431,7 +427,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256';
   await t.test(
     'AL-AUTHZ-15: PKCE: a wrong code_verifier gets invalid_grant',
-    { todo: 'PKCE parameters are ignored' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user, alexa, ALEXA_REDIRECT, {
@@ -447,7 +442,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-16: a code_verifier for a code issued without code_challenge is refused',
-    { todo: 'PKCE parameters are ignored, so a downgrade is not noticed' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user);
@@ -709,7 +703,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-07: an unknown code or refresh token gets HTTP 400 invalid_grant',
-    { todo: 'invalid_grant is sent with HTTP 403' },
     async () => {
       for (const fields of [
         {
@@ -728,7 +721,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-08: an unsupported grant_type gets HTTP 400 unsupported_grant_type',
-    { todo: 'answered HTTP 501' },
     async () => {
       const res = await exchange({
         grant_type: 'password',
