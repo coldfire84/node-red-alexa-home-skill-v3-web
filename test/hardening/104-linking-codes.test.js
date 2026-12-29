@@ -160,6 +160,19 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
+  await t.test('PKCE: a failed verifier check does not use up the code', async () => {
+    const code = await authorize(await fixtures.createUser(), { extra: '&code_challenge=' + CHALLENGE + '&code_challenge_method=S256' });
+    refusedGrant(await exchangeCode(code, {}), 'missing');
+    refusedGrant(await exchangeCode(code, { code_verifier: 'x'.repeat(43) }), 'wrong');
+    assert.equal((await oauthModels.GrantCode.findOne({ code }).lean()).codeUsedAt, null, 'not claimed');
+    assert.equal((await exchangeCode(code, { code_verifier: VERIFIER })).status, 200);
+    refusedGrant(await exchangeCode(code, { code_verifier: VERIFIER }), 'used once');
+    // A downgrade attempt does not use up a code issued without a challenge
+    const plain = await authorize(await fixtures.createUser());
+    refusedGrant(await exchangeCode(plain, { code_verifier: VERIFIER }), 'downgrade');
+    assert.equal((await exchangeCode(plain)).status, 200);
+  });
+
   await t.test('PKCE: a verifier for a code issued without a challenge is invalid_grant', async () => {
     const code = await authorize(await fixtures.createUser());
     refusedGrant(await exchangeCode(code, { code_verifier: VERIFIER }), 'downgrade');

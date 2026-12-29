@@ -145,6 +145,45 @@ server.grant(
   )
 );
 
+// The grant whose code this is, claimed (codeUsedAt set), or null when the
+// code is not usable or a check fails; a failed check leaves it unused
+async function claimCodeAsync(application, code, redirectURI, body) {
+  var usable = {
+    code: code,
+    application: application._id,
+    active: true,
+    codeUsedAt: null,
+    codeExpires: { $gt: new Date() },
+  };
+  var grant = await OAuth.GrantCode.findOne(usable);
+  if (!grant) return null;
+  if (!pkceVerified(grant, body && body.code_verifier)) {
+    logger.log(
+      'info',
+      '[OAuth Server] Code refused, PKCE code_verifier does not match, client: ' +
+        application.title
+    );
+    return null;
+  }
+  // TODO(0.60.1): log-only in 0.60. The follow-up patch release refuses a
+  // redirect_uri that differs (invalid_grant), once the logs show what
+  // Amazon and Google send here
+  if (redirectURI !== grant.codeRedirectUri) {
+    logger.log(
+      'warn',
+      '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (not enforced yet), client: ' +
+        application.title
+    );
+  }
+  var now = new Date();
+  usable.codeExpires = { $gt: now };
+  return OAuth.GrantCode.findOneAndUpdate(
+    Object.assign({ _id: grant._id }, usable),
+    { $set: { codeUsedAt: now } },
+    { returnDocument: 'after' }
+  );
+}
+
 server.exchange(
   oauth2orize.exchange.code(
     {
@@ -172,44 +211,14 @@ server.exchange(
       }
       // Codes are text; anything else matches no grant
       if (!requireString(code)) return done(null, false);
-      // The code is claimed in one step: only an unused, unexpired code of
-      // this client's active grant, so it works once, also when two
-      // requests bring it at the same time, and a code shown by another
-      // client is not used up
-      var now = new Date();
+      // The code is checked first (PKCE, the redirect URL), then claimed in
+      // one step: only an unused, unexpired code of this client's active
+      // grant, so it works once, also when two requests bring it at the
+      // same time. A code shown by another client, or a failed check, does
+      // not use it up
       withCallback(
-        OAuth.GrantCode.findOneAndUpdate(
-          {
-            code: code,
-            application: application._id,
-            active: true,
-            codeUsedAt: null,
-            codeExpires: { $gt: now },
-          },
-          { $set: { codeUsedAt: now } },
-          { returnDocument: 'after' }
-        ),
+        claimCodeAsync(application, code, redirectURI, body),
         function (error, grant) {
-          if (grant && !pkceVerified(grant, body && body.code_verifier)) {
-            logger.log(
-              'info',
-              '[OAuth Server] Code refused, PKCE code_verifier does not match, client: ' +
-                application.title
-            );
-            return done(null, false);
-          }
-          if (grant) {
-            // TODO(0.60.1): log-only in 0.60. The follow-up patch release
-            // refuses a redirect_uri that differs (invalid_grant), once the
-            // logs show what Amazon and Google send here
-            if (redirectURI !== grant.codeRedirectUri) {
-              logger.log(
-                'warn',
-                '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (not enforced yet), client: ' +
-                  application.title
-              );
-            }
-          }
           if (grant) {
             linkedUser = grant.user;
             var now = new Date().getTime();
