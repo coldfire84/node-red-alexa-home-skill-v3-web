@@ -143,14 +143,16 @@ router.get(
               username: req.user.username,
               endpointId: id,
             });
-      // Generate state response
-      if (device) var state = await queryDeviceStateAsync(device);
+      // Not a device of this account (or not a device number): 404. The
+      // Alexa skill answers BRIDGE_UNREACHABLE for any status but 200, so
+      // Alexa users see what a 500 gave them
+      if (!device) return res.status(404).send();
+      var state = await queryDeviceStateAsync(device);
       // Success, return state as JSON
-      if (state && state != undefined) {
-        //logger.log('debug', "[State API] Callback returned: " + JSON.stringify(state));
+      if (state) {
         res.status(200).json(state);
       }
-      // Failure, return 500 error
+      // No state to report: 500, as before
       else {
         res.status(500).send();
       }

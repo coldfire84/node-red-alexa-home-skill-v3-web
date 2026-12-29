@@ -2,8 +2,9 @@
 // GET /api/v1/getstate/:dev_id (state in the Alexa app, and Node-RED's
 // state lookups): the limit of 250 an hour applies after authentication,
 // to one device of one account. Requests that fail authentication never
-// count, and one account never uses up another's. A failure in the handler
-// is answered.
+// count, and one account never uses up another's. An id that is not a
+// device number is answered 404, as an unknown device is; a failure in the
+// handler is answered 500.
 //
 // The test runner stubs the rate limiters, so these checks load the real
 // limiter (src/loaders/limiter.js) and a fresh copy of the Alexa routes on a
@@ -138,11 +139,11 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
       assert.equal(endpointIdOf(raw), id, JSON.stringify(raw));
   });
 
-  await t.test('an id that is not a number is answered as before', async () => {
+  await t.test('an id that is not a number is answered 404, as an unknown device is', async () => {
     const { app: server } = realRoutes();
     const user = await fixtures.createUser();
     const token = await fixtures.bearerToken(user);
-    assert.equal((await getState(server, 'not-a-number', token)).status, 500);
+    assert.equal((await getState(server, 'not-a-number', token)).status, 404);
   });
 
   await t.test('the lookup reads the id as the limit does: a spelling the limit does not count is not looked up', async () => {
@@ -154,16 +155,24 @@ module.exports = async (t, { app, broker, SRC, fixtures }) => {
     // MongoDB would read each of these as the device's number; the limit
     // counts them as "invalid", so they must not reach the device
     for (const spelling of ['%20' + device.endpointId, device.endpointId + '.0', device.endpointId + '%20'])
-      assert.equal((await getState(server, spelling, token)).status, 500, spelling);
+      assert.equal((await getState(server, spelling, token)).status, 404, spelling);
   });
 
   await t.test('a failure in the handler is answered with 500', async () => {
     const user = await fixtures.createUser();
+    const device = await fixtures.createDevice(user);
     const token = await fixtures.bearerToken(user);
-    const res = await request(app)
-      .get('/api/v1/getstate/not-a-number')
-      .set('Authorization', 'Bearer ' + token)
-      .timeout(5000);
+    const findOne = fixtures.Devices.findOne;
+    fixtures.Devices.findOne = () => Promise.reject(new Error('lookup failed'));
+    let res;
+    try {
+      res = await request(app)
+        .get('/api/v1/getstate/' + device.endpointId)
+        .set('Authorization', 'Bearer ' + token)
+        .timeout(5000);
+    } finally {
+      fixtures.Devices.findOne = findOne;
+    }
     assert.equal(res.status, 500);
   });
 };
