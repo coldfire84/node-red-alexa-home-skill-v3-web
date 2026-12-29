@@ -1094,26 +1094,40 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     };
     return { sent, axios };
   }
-  /** Stop every database write after the first n, as a crash would. */
+  /**
+   * Stop every database write after the first n, as a crash would. Only
+   * the writes of the code that runs after this call (the call under test,
+   * through every await it makes) count and stop: a write the rest of the
+   * app makes meanwhile (a last-seen date, a timer) is let through, so a
+   * busy machine cannot move the crash to another write.
+   */
+  const { AsyncLocalStorage } = require('async_hooks');
+  const crashScope = new AsyncLocalStorage();
   function crashAfter(n) {
     const models = [AlexaAuth.AlexaAuthGrantCode, AlexaAuth.AlexaAuthRefreshToken, AlexaAuth.AlexaAuthAccessToken, Account];
     const methods = ['create', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'findOneAndUpdate', 'insertMany'];
     const saved = [];
+    const scope = {};
     let writes = 0;
     for (const Model of models) {
       for (const name of methods) {
         const original = Model[name];
         saved.push([Model, name, original]);
         Model[name] = function () {
+          if (crashScope.getStore() !== scope) return original.apply(this, arguments);
           writes += 1;
           if (writes > n) throw new Error('crashed');
           return original.apply(this, arguments);
         };
       }
     }
+    crashScope.enterWith(scope);
     return {
       writes: () => writes,
-      restore: () => saved.reverse().forEach(([Model, name, original]) => (Model[name] = original)),
+      restore: () => {
+        crashScope.enterWith(undefined);
+        saved.reverse().forEach(([Model, name, original]) => (Model[name] = original));
+      },
     };
   }
   /** 0.54 reads the account (resolves its token, if any); then, with the access token expired, tries to renew it with the stored refresh token. */
