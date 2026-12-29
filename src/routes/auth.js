@@ -18,7 +18,7 @@ var logger = require('../loaders/logger');
 const crypto = require('crypto');
 const {
   isLocalPath,
-  redirectMatchesDomains,
+  redirectAllowed,
   requireString,
   parseClientId,
 } = require('../services/web-utils');
@@ -129,29 +129,25 @@ router.get(
             'debug',
             '[Oauth2] Starting Auth for application:' + application.title
           );
-          var match = false;
-          for (var i = 0; i < application.domains.length; i++) {
+          // The exact redirect URLs registered for the client, or while
+          // it has none, its redirect hosts with https only
+          var check = redirectAllowed(application, redirectURI);
+          if (check.allowed && check.hostOnly) {
+            // TODO(0.60.1): the follow-up patch that enforces the redirect
+            // check at the token endpoint also ends this host match: a
+            // client with no redirect URLs then cannot start linking
             logger.log(
-              'info',
-              '[Oauth2] Checking OAuth redirectURI against defined service domain: ' +
-                application.domains[i]
+              'warn',
+              '[Oauth2] Redirect checked by host only: no redirect URLs are registered for ' +
+                application.title
             );
-            if (redirectMatchesDomains(redirectURI || '', [application.domains[i]])) {
-              match = true;
-              logger.log(
-                'info',
-                '[Oauth2] Found Service definition associated with redirectURI: ' +
-                  redirectURI
-              );
-              break;
-            }
           }
-          if (match && redirectURI && redirectURI.length > 0) {
+          if (check.allowed) {
             done(null, application, redirectURI);
           } else {
             done(
               invalidRequest(
-                'ERROR: Could not find service definition associated with redirectURI'
+                'ERROR: redirect_uri is not registered for this client'
               ),
               false
             );

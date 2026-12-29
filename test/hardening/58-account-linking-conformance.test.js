@@ -81,9 +81,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const AlexaAuth = require(path.join(SRC, 'models', 'alexa-auth'));
   const i18n = require(path.join(SRC, 'services', 'i18n'));
   const en = i18n.translator('en');
-  const alexa = await fixtures.createApplication('pitangui.amazon.com');
+  const alexa = await fixtures.createApplication('pitangui.amazon.com', [
+    ALEXA_REDIRECT,
+  ]);
   const google = await fixtures.createApplication(
-    'oauth-redirect.googleusercontent.com'
+    'oauth-redirect.googleusercontent.com',
+    [GOOGLE_REDIRECT]
   );
 
   const startUrl = (application, redirect, extra = '') =>
@@ -251,9 +254,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-05: redirect_uri must match a registered redirect URL exactly',
-    {
-      todo: 'redirect addresses are matched by host only: any path on a registered host is accepted',
-    },
     async () => {
       const { page } = await consent(
         alexa,
@@ -265,9 +265,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-06: an http redirect URL is refused',
-    {
-      todo: 'the host match ignores the scheme, so http on a registered host is accepted',
-    },
     async () => {
       const { page } = await consent(
         alexa,

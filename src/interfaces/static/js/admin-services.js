@@ -15,7 +15,7 @@
   }
   // The secret field always starts empty: the page never holds a stored
   // secret. When editing, an empty field keeps the current secret.
-  function fill(id, title, hint, domains) {
+  function fill(id, title, hint, domains, redirects) {
     field('servID').value = id || '';
     field('title').value = title || '';
     field('secret').value = '';
@@ -23,6 +23,7 @@
     help.textContent = hint || '';
     help.classList.toggle('d-none', !hint);
     field('domains').value = domains || '';
+    field('redirectUris').value = redirects || '';
     var error = field('serviceError');
     error.textContent = '';
     error.classList.add('d-none');
@@ -54,14 +55,15 @@
     var edit = e.target.closest('[data-service-edit]');
     var del = e.target.closest('[data-service-delete]');
     if (add) {
-      fill('', '', '', '');
+      fill('', '', '', '', '');
       modal().show();
     } else if (edit) {
       fill(
         edit.getAttribute('data-service-edit'),
         edit.getAttribute('data-title'),
         secretHint(edit),
-        edit.getAttribute('data-domains')
+        edit.getAttribute('data-domains'),
+        edit.getAttribute('data-redirects')
       );
       modal().show();
     } else if (del) {
@@ -85,6 +87,7 @@
       title: field('title').value,
       oauth_secret: field('secret').value,
       domains: field('domains').value.split(','),
+      redirect_uris: field('redirectUris').value.split('\n'),
     };
     // Editing: leave the secret out when the field is empty, so the server
     // keeps the stored one
@@ -94,6 +97,7 @@
       : send('/admin/service/' + encodeURIComponent(id), 'POST', service);
     request.then(function (res) {
       if (res.ok) document.location.reload();
+      else if (res.status === 400) res.text().then(fail);
       else fail('The service was not saved.');
     }, function () {
       fail('The service was not saved.');

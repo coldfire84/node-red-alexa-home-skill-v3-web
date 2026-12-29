@@ -14,6 +14,9 @@ var ApplicationSchema = new Schema({
     },
   },
   domains: [{ type: String }],
+  // The exact redirect URLs linking may use (Admin, Services). While the
+  // list is empty, a redirect is matched by its host in domains, https only
+  redirect_uris: [{ type: String }],
 });
 
 var GrantCodeSchema = new Schema({
