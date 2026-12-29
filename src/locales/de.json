@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Vor dem Speichern beheben",
     "needsReview": "Prüfen",
+    "deleteNamed": "{{name}} löschen?",
+    "deleteEffect": "Ihre verknüpften Sprachassistenten sehen das Gerät dann nicht mehr.",
+    "keepDevice": "Gerät behalten",
+    "deleteDevice": "Gerät löschen",
     "reviewLead": "Dieses Gerät wurde gespeichert, bevor diese Prüfungen eingeführt wurden. Sie können andere Änderungen jetzt speichern und diese Punkte beheben, wenn es Ihnen passt.",
     "needsReviewItem": "Prüfen: {{message}}",
     "fixToSave_one": "Beheben Sie zum Speichern das oben aufgeführte Problem.",

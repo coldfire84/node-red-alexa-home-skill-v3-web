@@ -436,6 +436,10 @@
   "client": {
     "fixBeforeSaving": "À corriger avant d'enregistrer",
     "needsReview": "À vérifier",
+    "deleteNamed": "Supprimer {{name}} ?",
+    "deleteEffect": "Vos assistants vocaux associés ne le verront plus.",
+    "keepDevice": "Garder l'appareil",
+    "deleteDevice": "Supprimer l'appareil",
     "reviewLead": "Cet appareil a été enregistré avant l'ajout de ces contrôles. Vous pouvez enregistrer d'autres modifications dès maintenant et corriger ces points quand vous le souhaitez.",
     "needsReviewItem": "À vérifier : {{message}}",
     "fixToSave_one": "Pour enregistrer, corrigez le problème indiqué ci-dessus.",

@@ -439,6 +439,10 @@
   "client": {
     "fixBeforeSaving": "Ištaisykite prieš išsaugodami",
     "needsReview": "Reikia peržiūrėti",
+    "deleteNamed": "Ištrinti {{name}}?",
+    "deleteEffect": "Jūsų susieti balso asistentai jo nebematys.",
+    "keepDevice": "Palikti įrenginį",
+    "deleteDevice": "Ištrinti įrenginį",
     "reviewLead": "Šis įrenginys buvo išsaugotas dar prieš įdiegiant šiuos patikrinimus. Kitus pakeitimus galite išsaugoti dabar, o šiuos ištaisyti, kai būsite pasiruošę.",
     "needsReviewItem": "Reikia peržiūrėti: {{message}}",
     "fixToSave_one": "Kad galėtumėte išsaugoti, ištaisykite aukščiau nurodytą problemą.",

@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Ret før du gemmer",
     "needsReview": "Skal gennemgås",
+    "deleteNamed": "Slet {{name}}?",
+    "deleteEffect": "Dine forbundne stemmeassistenter kan ikke længere se den.",
+    "keepDevice": "Behold enheden",
+    "deleteDevice": "Slet enheden",
     "reviewLead": "Denne enhed blev gemt, før disse kontroller blev tilføjet. Du kan gemme andre ændringer nu og rette disse, når du er klar.",
     "needsReviewItem": "Skal gennemgås: {{message}}",
     "fixToSave_one": "Ret problemet ovenfor for at gemme.",

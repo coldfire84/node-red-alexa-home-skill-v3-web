@@ -436,6 +436,10 @@
   "client": {
     "fixBeforeSaving": "Novērsiet pirms saglabāšanas",
     "needsReview": "Jāpārskata",
+    "deleteNamed": "Dzēst {{name}}?",
+    "deleteEffect": "Jūsu sasaistītie balss asistenti to vairs neredzēs.",
+    "keepDevice": "Paturēt ierīci",
+    "deleteDevice": "Dzēst ierīci",
     "reviewLead": "Šī ierīce tika saglabāta, pirms tika ieviestas šīs pārbaudes. Citas izmaiņas varat saglabāt jau tagad, bet šīs problēmas novērst, kad būsiet gatavi.",
     "needsReviewItem": "Jāpārskata: {{message}}",
     "fixToSave_zero": "Lai saglabātu, novērsiet {{count}} iepriekš norādīto problēmu.",

@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Rett opp før lagring",
     "needsReview": "Må gjennomgås",
+    "deleteNamed": "Slette {{name}}?",
+    "deleteEffect": "De tilkoblede taleassistentene dine vil ikke lenger se den.",
+    "keepDevice": "Behold enheten",
+    "deleteDevice": "Slett enheten",
     "reviewLead": "Denne enheten ble lagret før disse kontrollene ble lagt til. Du kan lagre andre endringer nå og rette opp dette når det passer deg.",
     "needsReviewItem": "Må gjennomgås: {{message}}",
     "fixToSave_one": "Rett opp problemet som står over, for å lagre.",

@@ -436,6 +436,10 @@
   "client": {
     "fixBeforeSaving": "Corrija antes de salvar",
     "needsReview": "Precisa de revisão",
+    "deleteNamed": "Excluir {{name}}?",
+    "deleteEffect": "Seus assistentes de voz vinculados não vão mais vê-lo.",
+    "keepDevice": "Manter dispositivo",
+    "deleteDevice": "Excluir dispositivo",
     "reviewLead": "Este dispositivo foi salvo antes de essas verificações existirem. Você pode salvar outras alterações agora e corrigir estes itens quando quiser.",
     "needsReviewItem": "Precisa de revisão: {{message}}",
     "fixToSave_one": "Para salvar, corrija o {{count}} problema listado acima.",
