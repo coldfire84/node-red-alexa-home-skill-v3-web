@@ -51,10 +51,12 @@
     var opener = menu && el.closest('.dropdown-menu') ? menu.querySelector('[data-device-menu]') : el;
     if (el.hasAttribute('data-device-edit') && typeof window.edit === 'function') {
       window.deviceModalOpener = opener;
-      window.edit(el.getAttribute('data-device-edit'));
+      window.edit(el.getAttribute('data-device-edit'), el.hasAttribute('data-review') ? { review: true } : undefined);
     } else if (el.hasAttribute('data-device-delete') && typeof window.deleteDevice === 'function') {
       window.deleteDevice(el.getAttribute('data-device-delete'));
-      if (opener && document.contains(opener)) opener.focus();
+      // From a menu, the focus goes back to its button; the Edit form's own
+      // Delete asks in the form, which places the focus itself
+      if (menu && opener && document.contains(opener)) opener.focus();
     } else if (el.hasAttribute('data-device-add') && typeof window.addDevice === 'function') {
       window.deviceModalOpener = el;
       window.addDevice();

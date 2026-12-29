@@ -1,8 +1,8 @@
 'use strict';
 // How stored device problems are shown. My Devices marks a device saved
 // before the checks with one compact "Needs review" chip next to its name
-// (a button that opens the Edit form at its issues), never the problems'
-// text, so rows keep their height and the Manage buttons their place. The
+// (text: the device's own button opens the Edit form at its issues), never
+// the problems' text, so rows keep their height. The
 // Edit form lists the issues at the top, what stops a save apart from what
 // only needs review, each naming its field (device-form.js issues()).
 // Rendering in a browser is checked by hand and with screenshots (see the
@@ -86,8 +86,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   };
   const chipOf = (device) =>
     (row(device).match(
-      /<button[^>]*class="[^"]*device-review[^"]*"[^>]*>[^<]*<\/button>/
+      /<span class="chip chip-review"[^>]*>Needs review<span class="vh">[^<]*<\/span><\/span>/
     ) || [])[0];
+  const buttonOf = (device) =>
+    (row(device).match(/<button type="button" class="dev-open"[^>]*>/) || [])[0];
 
   await t.test(
     'only devices with stored problems get a chip, one each',
@@ -95,70 +97,54 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       for (const device of clean)
         assert.equal(chipOf(device), undefined, device.friendlyName);
       for (const [kind, device] of Object.entries(flagged)) {
-        const chips = row(device).match(/device-review/g) || [];
+        const chips = row(device).match(/chip-review/g) || [];
         assert.equal(chips.length, 1, kind);
       }
     }
   );
 
   await t.test(
-    'the chip is a button with text, an accessible name and a summary of the issues',
+    'the chip is text with a summary of the issues, and describes the device\'s button',
     async () => {
       const chip = chipOf(flagged.name);
-      assert.match(chip, /^<button type="button"/);
-      assert.match(chip, />Needs review<\/button>$/);
-      assert.match(chip, /data-review="[0-9a-f]{24}"/);
-      assert.ok(
-        chip.includes('data-review="' + flagged.name._id + '"'),
-        'it names the device it opens'
-      );
-      assert.match(chip, /aria-label="Needs review: Hall #2, 1 issue"/);
+      assert.match(chip, /^<span class="chip chip-review" id="rev-[0-9a-f]{24}"/);
+      assert.match(chip, /<span class="vh">: 1 issue<\/span><\/span>$/);
       assert.match(chip, /title="1 issue: Name"/);
-      const many = chipOf(flagged.many);
-      assert.match(
-        many,
-        /aria-label="Needs review: Garage &lt;b&gt;&#34;Heater&#34;&lt;\/b&gt;!, 4 issues"/
-      );
-      assert.match(
-        many,
-        /title="4 issues: Name, Description, Temperature scale, Thermostat modes"/
-      );
-      assert.match(
-        chipOf(flagged.kelvin),
-        /title="1 issue: Colour temperature range"/
-      );
+      // Not a control of its own: the device's one button names it
+      assert.doesNotMatch(chip, /<button/);
+      const button = buttonOf(flagged.name);
+      assert.ok(button.includes('data-review="' + flagged.name._id + '"'), 'the button opens the issues');
+      assert.ok(button.includes('aria-describedby="rev-' + flagged.name._id + '"'), 'described by the chip');
+      assert.match(chipOf(flagged.many), /<span class="vh">: 4 issues<\/span>/);
+      assert.match(chipOf(flagged.many), /title="4 issues: Name, Description, Temperature scale, Thermostat modes"/);
+      assert.match(chipOf(flagged.kelvin), /title="1 issue: Colour temperature range"/);
+      for (const device of clean) assert.doesNotMatch(buttonOf(device), /data-review|aria-describedby/);
     }
   );
 
   await t.test(
-    'the tile shows no problem text, and Edit and Delete sit in one menu',
+    'the tile shows no problem text and has one control: its name opens the Edit form',
     async () => {
-      for (const device of Object.values(flagged)) {
+      for (const device of [...clean, ...Object.values(flagged)]) {
         const r = row(device);
         for (const p of rules.problems(device.toJSON())) {
-          assert.ok(
-            !r.includes(p.message),
-            'no message in the row: ' + p.message
-          );
+          assert.ok(!r.includes(p.message), 'no message in the row: ' + p.message);
         }
-        assert.match(
-          r,
-          /<span class="dev-actions device-manage dropdown"><button type="button" class="row-menu" data-device-menu data-bs-toggle="dropdown"[^>]*aria-expanded="false" aria-label="Actions for [^"]+"[^>]*>.*?<\/button><ul class="dropdown-menu dropdown-menu-end row-menu-list"><li><button type="button" class="dropdown-item" data-device-edit="[^"]+">.*?<span>Edit<\/span><\/button><\/li><li><button type="button" class="dropdown-item item-danger" data-device-delete="[^"]+">.*?<span>Delete<\/span><\/button><\/li><\/ul><\/span>/
-        );
+        assert.equal((r.match(/<button\b/g) || []).length, 1, device.friendlyName);
+        assert.doesNotMatch(r, /data-device-menu|data-device-delete|dropdown/);
       }
-      // The whole tile opens the Edit form; its menu is named for the device
-      assert.match(row(clean[0]), /class="dev-open" data-device-edit="[^"]+" aria-label="Edit Kitchen Light"/);
-      assert.match(row(clean[0]), /aria-label="Actions for Kitchen Light"/);
+      assert.match(
+        row(clean[0]),
+        /<h3 class="dev-name"><button type="button" class="dev-open" data-device-edit="[0-9a-f]{24}" aria-label="Edit Kitchen Light"><span id="dev-[0-9a-f]{24}" translate="no">Kitchen Light<\/span><\/button><\/h3>/
+      );
     }
   );
 
   await t.test(
-    'the chip opens the Edit form at its list of issues',
+    'the device\'s button opens the Edit form at its list of issues',
     async () => {
-      assert.match(
-        page.text,
-        /\$\(document\)\.on\('click', '\.device-review', function \(\) \{\s*deviceModalOpener = this;\s*edit\(\$\(this\)\.attr\('data-review'\), \{ review: true \}\);/
-      );
+      const site = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'js', 'site.js'), 'utf8');
+      assert.match(site, /window\.edit\(el\.getAttribute\('data-device-edit'\), el\.hasAttribute\('data-review'\) \? \{ review: true \} : undefined\)/);
       assert.match(
         page.text,
         /options\.review[\s\S]{0,200}#deviceIssues'\)\.trigger\('focus'\)/

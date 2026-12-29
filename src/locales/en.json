@@ -433,6 +433,10 @@
   "client": {
     "fixBeforeSaving": "Fix before saving",
     "needsReview": "Needs review",
+    "deleteNamed": "Delete {{name}}?",
+    "deleteEffect": "Your linked voice assistants will no longer see it.",
+    "keepDevice": "Keep device",
+    "deleteDevice": "Delete device",
     "reviewLead": "This device was saved before these checks were added. You can save other changes now and fix these when you are ready.",
     "needsReviewItem": "Needs review: {{message}}",
     "fixToSave_one": "To save, fix the issue listed above.",

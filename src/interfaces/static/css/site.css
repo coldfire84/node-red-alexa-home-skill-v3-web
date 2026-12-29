@@ -294,8 +294,12 @@ details.json summary::-webkit-details-marker{display:none}
 .room h2 small{font-weight:400;color:var(--ink-3)}
 .grid-dev{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
 .grid-dev>li{display:flex}
-.dev{height:100%;position:relative;background:var(--sheet);border-radius:var(--r-card);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;border:1px solid transparent;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s;width:100%;font:inherit;color:inherit}
-.dev:hover{border-color:var(--line-2);box-shadow:var(--lift)}
+.dev{height:100%;position:relative;background:var(--sheet);border-radius:var(--r-card);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;text-align:left;transition:background-color .15s;width:100%;font:inherit;color:inherit}
+/* A device shows it can be opened the way a menu item does: shaded
+   (--well) under a mouse, and while pressed on a touch screen. Keyboard
+   focus is the ring round the whole tile (.dev-open::after), never a border */
+@media (hover:hover) and (pointer:fine){.dev:hover{background:var(--well)}}
+.dev:has(.dev-open:active){background:var(--well)}
 .dev[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .dev-top{display:flex;align-items:flex-start;gap:12px}
 .dev .ico{width:44px;height:44px;border-radius:50%;background:var(--ground);display:grid;place-items:center;flex:none}
@@ -676,12 +680,15 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 .app-alert .ic{flex:none;margin-top:2px}
 .app-alert a{color:inherit}
 .dev-actions{display:flex;gap:6px;margin-left:auto}
-.dev-open{position:absolute;inset:0;border-radius:var(--r-card);border:0;background:transparent;cursor:pointer;z-index:0}
-.dev>*:not(.dev-open){position:relative;z-index:1;pointer-events:none}
-.dev .dev-actions,.dev .dev-flag button,.dev a{pointer-events:auto}
-.dev:focus-within{border-color:var(--ink-3)}
-.dev{cursor:default}
-.dev-flag .chip-review{cursor:pointer;border:1px solid var(--review-line)}
+/* The device's name is its one button; ::after stretches its hit area over
+   the tile (the tile is the positioned box), so the tile has no other target */
+h3.dev-name{margin:0}
+.dev-open{appearance:none;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dev-open::after{content:"";position:absolute;inset:0;border-radius:var(--r-card);z-index:1}
+.dev-open:focus-visible{outline:none}
+.dev-open:focus-visible::after{outline:2px solid var(--arrive);outline-offset:2px}
+.dev-go{display:none}
+.dev-flag .chip-review{border:1px solid var(--review-line)}
 .dev-empty{margin-top:28px;padding:40px;border-radius:var(--r-photo);background:var(--sheet);text-align:center;color:var(--ink-2)}
 .dev-empty h2{font-size:26px;color:var(--ink);margin-bottom:8px}
 .no-match{margin-top:24px;color:var(--ink-3)}
@@ -1372,8 +1379,8 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .dev-list-head{display:none}
 .room-flat{margin-top:28px}
 /* The list: one row a device, the columns lined up under the heading row */
-[data-devices-view=list] .devices-page{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 44px}
-[data-devices-view=list] .devices-page[data-sort=flat]{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 44px}
+[data-devices-view=list] .devices-page{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 20px}
+[data-devices-view=list] .devices-page[data-sort=flat]{--dev-cols:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 20px}
 [data-devices-view=list] .dev-list-head{display:grid;grid-template-columns:var(--dev-cols);gap:0 16px;padding:22px 17px 0;font:600 12px/1.2 var(--f-text);letter-spacing:.02em;color:var(--ink-3)}
 [data-devices-view=list] .dev-list-head .lh-room{display:none}
 [data-devices-view=list] .devices-page[data-sort=flat] .dev-list-head .lh-room{display:block}
@@ -1383,17 +1390,22 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 [data-devices-view=list] .grid-dev>li+li{border-top:1px solid var(--line)}
 [data-devices-view=list] .dev{display:grid;grid-template-columns:var(--dev-cols);grid-template-areas:"name type caps state act";align-items:center;gap:4px 16px;padding:10px 16px;border-radius:0;min-height:64px;background:transparent}
 [data-devices-view=list] .devices-page[data-sort=flat] .dev{grid-template-areas:"name type room caps state act"}
-[data-devices-view=list] .dev:hover{box-shadow:none;border-color:transparent;background:var(--well)}
-[data-devices-view=list] .dev:focus-within{border-color:var(--ink-3)}
-[data-devices-view=list] .dev-open{border-radius:0}
+@media (hover:hover) and (pointer:fine){[data-devices-view=list] .dev:hover{background:var(--well)}}
+[data-devices-view=list] .dev:has(.dev-open:active){background:var(--well)}
+/* Rows: the ring sits inside the row, with the list's own corners at its
+   ends, so the list's rounded box never cuts it */
+[data-devices-view=list] .dev-open::after{border-radius:0;outline-offset:-2px}
+[data-devices-view=list] .grid-dev>li:first-child .dev-open::after{border-radius:var(--r-card) var(--r-card) 0 0}
+[data-devices-view=list] .grid-dev>li:last-child .dev-open::after{border-radius:0 0 var(--r-card) var(--r-card)}
+[data-devices-view=list] .grid-dev>li:only-child .dev-open::after{border-radius:var(--r-card)}
+[data-devices-view=list] .dev-go{display:flex;grid-area:act;justify-content:flex-end;color:var(--ink-3)}
+[data-devices-view=list] .dev-go .ic{width:18px;height:18px}
 [data-devices-view=list] .dev-top{grid-area:name;align-items:center;gap:12px;min-width:0}
 [data-devices-view=list] .dev-top>span:last-child{min-width:0}
 [data-devices-view=list] .dev .ico{width:36px;height:36px}
 [data-devices-view=list] .dev-name{font-size:15px}
 [data-devices-view=list] .dev-desc{font-size:13px}
 [data-devices-view=list] .dev-meta,[data-devices-view=list] .dev-foot{display:contents}
-[data-devices-view=list] .dev-meta>*,[data-devices-view=list] .dev-foot>*{position:relative;z-index:1;pointer-events:none}
-[data-devices-view=list] .dev .dev-actions{pointer-events:auto}
 [data-devices-view=list] .dev-type{display:block;grid-area:type;font-size:14px;color:var(--ink-2)}
 [data-devices-view=list] .dev-room{display:none}
 [data-devices-view=list] .devices-page[data-sort=flat] .dev-room{display:block;grid-area:room;font-size:14px;color:var(--ink-2)}
@@ -1404,7 +1416,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 [data-devices-view=list] .cap-extra{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
 [data-devices-view=list] .cap-more{display:inline-flex}
 [data-devices-view=list] .dev-state{grid-area:state;font-size:14px}
-[data-devices-view=list] .dev-actions{grid-area:act;justify-content:flex-end;margin-left:0}
 [data-devices-view=list] .dev-flag{grid-column:1/-1;grid-row:2;padding-left:48px}
 @media (max-width:900px){
   [data-devices-view=list] .dev-list-head{display:none}
@@ -1599,3 +1610,12 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   .hero-actions{flex-direction:row;margin-top:16px}
   .hero-actions>.btn-pill{width:auto}
 }
+
+/* Delete, asked in the Edit form's footer: the question, then Keep device
+   and Delete device; the footer's other buttons wait */
+#newDeviceModal .modal-footer.is-confirming>*:not(.del-confirm),#newDeviceModal .modal-footer.is-confirming #deviceFormDelete{display:none}
+.del-confirm[hidden]{display:none}
+.del-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;width:100%}
+.del-confirm p{margin:0;flex:1 1 260px;color:var(--ink-2);font-size:15px}
+.del-confirm p strong{color:var(--ink)}
+.del-confirm-actions{display:flex;gap:8px;margin-left:auto}
