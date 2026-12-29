@@ -116,6 +116,10 @@ const createACL = async (pattern) => {
     return undefined;
   }
 };
+// The service account as created here: no address, and no change pending
+const blankAddress = (account) =>
+  !verifiedBeforeChange(account) &&
+  (typeof account.email !== 'string' || account.email.trim() === '');
 // Create/ modify the MQTT superuser account
 const setupServiceAccount = async (username, password) => {
   try {
@@ -164,13 +168,13 @@ const setupServiceAccount = async (username, password) => {
       return true;
     }
     // Super User set active. Enabling the account is kept apart from
-    // email verification: while a change of address is pending
-    // (services/email-change.js) the account signs in anyway, and its new
-    // address stays unverified, so password reset still goes only to the
-    // last verified address
+    // email verification: only a blank address (as the account is created
+    // here) is marked verified. An address given to it since, with a change
+    // pending (services/email-change.js) or changed from blank, stays
+    // unverified, so password reset never goes to it
     else if (
       account &&
-      (!account.active || (!account.isVerified && !verifiedBeforeChange(account)))
+      (!account.active || (!account.isVerified && blankAddress(account)))
     ) {
       // Update Super User account
       logger.log(
@@ -179,7 +183,7 @@ const setupServiceAccount = async (username, password) => {
           username
       );
       var set = { active: true };
-      if (!verifiedBeforeChange(account)) set.isVerified = true;
+      if (blankAddress(account)) set.isVerified = true;
       await Account.updateOne({ _id: account._id }, { $set: set });
       logger.log('info', '[App] Updated superuser MQTT account!');
       return true;

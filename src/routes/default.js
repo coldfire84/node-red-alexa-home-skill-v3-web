@@ -1033,12 +1033,17 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
 router.post('/lost-password', defaultLimiter, async (req, res) => {
   try {
     var email = req.body.email;
-    // While a changed address is unverified, only the last verified
-    // address can reset the password (services/email-change.js)
+    // Only a verified address can reset the password: while a changed
+    // address is unverified, the last verified one (services/
+    // email-change.js)
     var users = isEmailAddress(email)
       ? await Account.find({
           $or: [
-            { email: email, 'emailChange.previous': { $exists: false } },
+            {
+              email: email,
+              isVerified: true,
+              'emailChange.previous': { $exists: false },
+            },
             { 'emailChange.previous': email },
           ],
         }).limit(2)
