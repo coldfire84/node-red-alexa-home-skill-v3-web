@@ -8,9 +8,10 @@
 // when they are sent, so an older one never lands after a newer one. Every
 // system publish goes through one rate limiter. After a broker reconnect
 // (and at start-up) every account with a revision is published again, each
-// once; while connected, the accounts behind are published again from time
-// to time. A first verification publishes the current revision at once, so
-// an old message for a reused name is replaced. Deleting an account cancels
+// once, and a publish that failed is tried again while connected; there
+// is no periodic sweep and nothing is stored about what was published. A
+// first verification publishes the current revision at once, so an old
+// message for a reused name is replaced. Deleting an account cancels
 // its pending publish and clears the retained message before the account
 // record goes, with a few tries it waits for. Nothing goes to notification/
 // while it is switched off or its access rule is unsafe, and alerts are
@@ -94,11 +95,9 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.deepEqual(Object.keys(payload).sort(), ['revision', 'schema', 'time', 'type']);
       assert.equal(payload.schema, 1);
       assert.equal(payload.type, 'devices.changed');
-      // Raised before and after each write
-      assert.equal(payload.revision, 6);
+      // Raised once after each write
+      assert.equal(payload.revision, 3);
       assert.ok(!Number.isNaN(Date.parse(payload.time)));
-      const stored = await Account.findById(user._id).lean();
-      assert.equal(stored.devicesRevisionPublished, 6);
       // Nothing else: no device data, and nothing on command/ or message/
       assert.ok(!sent[0].message.includes('Burst'));
       assert.equal(publishedSince(n).filter((p) => p.topic.includes(user.username)).length, 1);
@@ -113,7 +112,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       held.release();
       await draining;
       await notify.drainAsync();
-      assert.deepEqual(revisions(m, systemTopic(user.username)), [8, 10]);
+      assert.deepEqual(revisions(m, systemTopic(user.username)), [4, 5]);
     });
     notify.options.debounceMs = 30;
     notify.options.maxWaitMs = 300;
@@ -213,7 +212,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       const n = since();
       assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Reused'))).status, 201);
       await notify.drainAsync();
-      assert.deepEqual(revisions(n, systemTopic(fresh.username)), [2]);
+      assert.deepEqual(revisions(n, systemTopic(fresh.username)), [1]);
       notify.options.debounceMs = 30;
       notify.options.maxWaitMs = 300;
     });
@@ -222,57 +221,82 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       await bridge.whenIdle();
       const user = await fixtures.createUser();
       const topic = systemTopic(user.username);
-      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 7, devicesRevisionPublished: 6 } });
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 7 } });
       const held = hold(topic);
       const n = since();
       const first = bridge.publishAccountAsync(user._id);
       assert.ok(await until(() => publishedSince(n, topic).length === 1), 'in flight');
       await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 8 } });
-      // A change, the sweep and another change, all while 7 is in flight
-      const later = [bridge.publishAccountAsync(user._id), bridge.sweep('all'), bridge.publishAccountAsync(user._id)];
+      // A change, a republish and another change, all while 7 is in flight
+      const later = [bridge.publishAccountAsync(user._id), bridge.republishAll(), bridge.publishAccountAsync(user._id)];
       await tick(50);
       assert.equal(publishedSince(n, topic).length, 1, 'nothing else while one is in flight');
       held.release();
       await Promise.all([first, ...later]);
       await bridge.whenIdle();
       assert.deepEqual(revisions(n, topic), [7, 8]);
-      assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 8);
     });
 
-    await t.test('after a broker reconnect every account with a revision is published again once, those behind first', async () => {
+    await t.test('a revision raised while a republish of the account is in flight is published after it', async () => {
       await bridge.whenIdle();
-      const behind = await fixtures.createUser();
-      const current = await fixtures.createUser();
-      const unverified = await fixtures.createUser({ isVerified: false });
-      const unsafe = await fixtures.createUser();
-      await Account.updateOne({ _id: behind._id }, { $set: { devicesRevision: 5, devicesRevisionPublished: 4 } });
-      await Account.updateOne({ _id: current._id }, { $set: { devicesRevision: 2, devicesRevisionPublished: 2 } });
-      await Account.updateOne({ _id: unverified._id }, { $set: { devicesRevision: 2 } });
-      await Account.collection.updateOne({ _id: unsafe._id }, { $set: { username: unsafe.username + '/x', devicesRevision: 2 } });
-      const sweeps = bridge.stats.sweeps;
+      const user = await fixtures.createUser();
+      const agent = await fixtures.login(app, user);
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 1 } });
+      const held = hold(topic);
       const n = since();
       broker.emit('connect');
+      assert.ok(await until(() => publishedSince(n, topic).length === 1), 'in flight');
+      // A device write raises it to 2 while 1 waits for the broker
+      assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('In Flight'))).status, 201);
+      const draining = notify.drainAsync();
+      await tick(50);
+      assert.equal(publishedSince(n, topic).length, 1, 'waits for the one in flight');
+      held.release();
+      await draining;
       await bridge.whenIdle();
-      assert.equal(bridge.stats.sweeps, sweeps + 1);
-      const topics = publishedSince(n).map((p) => p.topic);
-      const i = topics.indexOf(systemTopic(behind.username));
-      const j = topics.indexOf(systemTopic(current.username));
-      assert.ok(i > -1 && j > -1, 'both published');
-      assert.ok(i < j, 'the account behind first');
-      assert.equal(publishedSince(n, systemTopic(behind.username)).length, 1, 'once in a sweep');
-      assert.deepEqual(revisions(n, systemTopic(current.username)), [2]);
-      assert.ok(!topics.includes(systemTopic(unverified.username)), 'not an unverified account');
-      assert.ok(!topics.some((x) => x.startsWith('notification/' + unsafe.username + '/')), 'not an unsafe name');
-      assert.equal((await Account.findById(behind._id).lean()).devicesRevisionPublished, 5);
+      assert.deepEqual(revisions(n, topic), [1, 2]);
+    });
+
+    await t.test('at start-up and after every broker reconnect every verified account with a revision is published again, and nothing is stored', async () => {
+      await bridge.whenIdle();
+      const plain = await fixtures.createUser();
+      const other = await fixtures.createUser();
+      const unverified = await fixtures.createUser({ isVerified: false });
+      const unsafe = await fixtures.createUser();
+      const none = await fixtures.createUser();
+      await Account.updateOne({ _id: plain._id }, { $set: { devicesRevision: 5 } });
+      await Account.updateOne({ _id: other._id }, { $set: { devicesRevision: 2 } });
+      await Account.updateOne({ _id: unverified._id }, { $set: { devicesRevision: 2 } });
+      await Account.collection.updateOne({ _id: unsafe._id }, { $set: { username: unsafe.username + '/x', devicesRevision: 2 } });
+      await Account.updateOne({ _id: none._id }, { $unset: { devicesRevision: 1 } });
+      for (const how of ['start-up', 'reconnect', 'reconnect again']) {
+        const republishes = bridge.stats.republishes;
+        const n = since();
+        if (how === 'start-up') bridge.start();
+        else broker.emit('connect');
+        await bridge.whenIdle();
+        assert.equal(bridge.stats.republishes, republishes + 1, how);
+        const topics = publishedSince(n).map((p) => p.topic);
+        assert.deepEqual(revisions(n, systemTopic(plain.username)), [5], how);
+        assert.deepEqual(revisions(n, systemTopic(other.username)), [2], how);
+        assert.ok(!topics.includes(systemTopic(unverified.username)), 'not an unverified account');
+        assert.ok(!topics.includes(systemTopic(none.username)), 'not an account without a revision');
+        assert.ok(!topics.some((x) => x.startsWith('notification/' + unsafe.username + '/')), 'not an unsafe name');
+      }
+      for (const u of [plain, other]) {
+        const stored = await Account.findById(u._id).lean();
+        assert.equal(stored.devicesRevisionPublished, undefined, 'nothing recorded about the publish');
+      }
       await Account.deleteOne({ _id: unsafe._id });
     });
 
-    await t.test('a reconnect during a sweep starts another when it ends', async () => {
+    await t.test('a reconnect during a republish starts another when it ends', async () => {
       await bridge.whenIdle();
       const user = await fixtures.createUser();
-      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 3, devicesRevisionPublished: 2 } });
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 3 } });
       const held = hold(systemTopic(user.username));
-      const sweeps = bridge.stats.sweeps;
+      const republishes = bridge.stats.republishes;
       const n = since();
       broker.emit('connect');
       assert.ok(await until(() => publishedSince(n, systemTopic(user.username)).length === 1), 'in flight');
@@ -280,14 +304,85 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       broker.emit('connect');
       held.release();
       await bridge.whenIdle();
-      assert.equal(bridge.stats.sweeps, sweeps + 2, 'one more, for both reconnects');
+      assert.equal(bridge.stats.republishes, republishes + 2, 'one more, for both reconnects');
     });
 
-    await t.test('while connected, an account whose publish failed is published again by the periodic sweep', async () => {
+    await t.test('a republish reads the accounts with one cursor and keeps a bounded number in flight', async () => {
       await bridge.whenIdle();
+      for (let k = 0; k < 4; k++) {
+        const u = await fixtures.createUser();
+        await Account.updateOne({ _id: u._id }, { $set: { devicesRevision: 1 } });
+      }
+      bridge.options.republishInFlight = 2;
+      // Every system publish waits for its acknowledgement until released
+      const publish = broker.publish;
+      const held = [];
+      broker.publish = (t2, message, options, callback) =>
+        t2.startsWith('notification/') ? publish(t2, message, options, (err) => held.push(() => callback(err))) : publish(t2, message, options, callback);
+      const find = Account.find;
+      let reads = 0;
+      Account.find = function () {
+        reads += 1;
+        return find.apply(this, arguments);
+      };
+      const n = since();
+      try {
+        broker.emit('connect');
+        assert.ok(await until(() => publishedSince(n).length === 2), 'two in flight');
+        await tick(100);
+        assert.equal(publishedSince(n).length, 2, 'no more than two in flight');
+      } finally {
+        broker.publish = publish;
+        for (const done of held.splice(0)) done();
+        bridge.options.republishInFlight = savedBridge.republishInFlight;
+      }
+      await bridge.whenIdle();
+      Account.find = find;
+      assert.equal(reads, 1, 'one read of the accounts');
+      assert.ok(publishedSince(n).length >= 4, 'then the rest');
+    });
+
+    await t.test('a publish that fails is tried again with back-off while connected, with no periodic sweep', async () => {
+      await bridge.whenIdle();
+      bridge.options.retryBaseMs = 40;
       const user = await fixtures.createUser();
       const topic = systemTopic(user.username);
-      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 4, devicesRevisionPublished: 3 } });
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 4 } });
+      const tries = [];
+      broker.publishError = (t2) => (t2 === topic && tries.push(Date.now()) <= 2 ? new Error('no ack') : null);
+      // The account's read fails once as well
+      const findOne = Account.findOne;
+      let reads = 0;
+      Account.findOne = function (filter) {
+        if (filter && String(filter._id) === String(user._id) && ++reads === 3) return { lean: () => Promise.reject(new Error('read failed')) };
+        return findOne.apply(this, arguments);
+      };
+      const n = since();
+      try {
+        assert.equal(await bridge.publishAccountAsync(user._id), 'failed');
+        assert.equal(bridge.retrying(), 1);
+        assert.ok(await until(() => publishedSince(n, topic).length === 1), 'published in the end');
+      } finally {
+        broker.publishError = () => null;
+        Account.findOne = findOne;
+        bridge.options.retryBaseMs = savedBridge.retryBaseMs;
+      }
+      assert.deepEqual(revisions(n, topic), [4]);
+      assert.equal(tries.length, 3, 'two refused, the read failure, then sent');
+      assert.equal(reads, 4);
+      // Waits of 40, 80 and 160 ms between the tries (the read failed on the second)
+      assert.ok(tries[1] - tries[0] >= 35, 'first wait: ' + (tries[1] - tries[0]));
+      assert.ok(tries[2] - tries[1] >= 80 + 160 - 20, 'back-off doubled: ' + (tries[2] - tries[1]));
+      await bridge.whenIdle();
+      assert.equal(bridge.retrying(), 0, 'nothing left to retry');
+    });
+
+    await t.test('a retry due while disconnected is dropped, and the reconnect publishes the account', async () => {
+      await bridge.whenIdle();
+      bridge.options.retryBaseMs = 30;
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 2 } });
       broker.publishError = (t2) => (t2 === topic ? new Error('no ack') : null);
       try {
         assert.equal(await bridge.publishAccountAsync(user._id), 'failed');
@@ -295,115 +390,18 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
         broker.publishError = () => null;
       }
       const n = since();
-      bridge.options.sweepEveryMs = 30;
-      bridge.options.sweepJitterMs = 0;
-      // Restarted while disconnected, so only the periodic sweep runs
       broker.connected = false;
-      bridge.start();
-      broker.connected = true;
       try {
-        assert.ok(await until(() => publishedSince(n, topic).length === 1), 'published again');
-        await bridge.whenIdle();
-        assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 4);
+        await tick(100);
+        assert.equal(bridge.retrying(), 0, 'dropped');
+        assert.equal(publishedSince(n, topic).length, 0);
       } finally {
-        bridge.options.sweepEveryMs = savedBridge.sweepEveryMs;
-        bridge.options.sweepJitterMs = savedBridge.sweepJitterMs;
-        broker.connected = false;
-        bridge.start();
         broker.connected = true;
-      }
-    });
-
-    await t.test('a publish that fails in a reconnect sweep is retried by the periodic sweep, even for an account already current', async () => {
-      await bridge.whenIdle();
-      const user = await fixtures.createUser();
-      const topic = systemTopic(user.username);
-      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 2, devicesRevisionPublished: 2 } });
-      broker.publishError = (t2) => (t2 === topic ? new Error('no ack') : null);
-      try {
-        broker.emit('connect');
-        await bridge.whenIdle();
-      } finally {
-        broker.publishError = () => null;
-      }
-      const n = since();
-      await bridge.sweep('behind');
-      await bridge.whenIdle();
-      assert.deepEqual(revisions(n, topic), [2], 'published again');
-      assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 2);
-    });
-
-    await t.test('an account a full sweep could not publish is retried by later sweeps, with back-off, whatever its markers', async () => {
-      await bridge.whenIdle();
-      const readFails = await fixtures.createUser();
-      const unsetFails = await fixtures.createUser();
-      for (const u of [readFails, unsetFails])
-        await Account.updateOne({ _id: u._id }, { $set: { devicesRevision: 3, devicesRevisionPublished: 3 } });
-      const findOne = Account.findOne;
-      const updateOne = Account.updateOne;
-      const unsetTopic = systemTopic(unsetFails.username);
-      Account.findOne = function (filter) {
-        if (filter && String(filter._id) === String(readFails._id)) return { lean: () => Promise.reject(new Error('read failed')) };
-        return findOne.apply(this, arguments);
-      };
-      Account.updateOne = function (filter, update) {
-        if (filter && String(filter._id) === String(unsetFails._id) && update && update.$unset) return Promise.reject(new Error('write failed'));
-        return updateOne.apply(this, arguments);
-      };
-      broker.publishError = (t2) => (t2 === unsetTopic ? new Error('no ack') : null);
-      bridge.options.retryBaseMs = 60000;
-      try {
-        broker.emit('connect');
-        await bridge.whenIdle();
-      } finally {
-        Account.findOne = findOne;
-        Account.updateOne = updateOne;
-        broker.publishError = () => null;
-      }
-      const mine = (n) => publishedSince(n).filter((p) => p.topic === systemTopic(readFails.username) || p.topic === unsetTopic);
-      try {
-        // Not yet: the back-off has not passed
-        let n = since();
-        await bridge.sweep('behind');
-        await bridge.whenIdle();
-        assert.equal(mine(n).length, 0, 'waits for its back-off');
-        bridge.options.retryBaseMs = 0;
-        n = since();
-        await bridge.sweep('behind');
-        await bridge.whenIdle();
-        assert.deepEqual(revisions(n, systemTopic(readFails.username)), [3], 'read failure retried');
-        assert.deepEqual(revisions(n, unsetTopic), [3], 'failed publish retried');
-        // Done once it succeeded
-        n = since();
-        await bridge.sweep('behind');
-        await bridge.whenIdle();
-        assert.equal(mine(n).length, 0, 'not retried after it succeeded');
-      } finally {
         bridge.options.retryBaseMs = savedBridge.retryBaseMs;
       }
-    });
-
-    await t.test('a full sweep reads the accounts in one pass', async () => {
+      broker.emit('connect');
       await bridge.whenIdle();
-      const find = Account.find;
-      let reads = 0;
-      Account.find = function () {
-        reads += 1;
-        return find.apply(this, arguments);
-      };
-      try {
-        await bridge.sweep('all');
-        await bridge.whenIdle();
-      } finally {
-        Account.find = find;
-      }
-      assert.equal(reads, 1);
-    });
-
-    await t.test('the pending mark has a partial index', async () => {
-      const index = Account.schema.indexes().find(([fields]) => fields.devicesRevisionPending === 1);
-      assert.ok(index, 'declared');
-      assert.deepEqual(index[1].partialFilterExpression, { devicesRevisionPending: true });
+      assert.deepEqual(revisions(n, topic), [2]);
     });
 
     await t.test('one rate limiter for every system publish, clears included', async () => {

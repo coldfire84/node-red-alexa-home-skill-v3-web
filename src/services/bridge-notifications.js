@@ -15,29 +15,26 @@
 // waits for the one before it (its lane), and a publish reads the
 // account's revision from the database when its turn comes, so an older
 // revision can never land after a newer one. A publish asked for while
-// another waits in the lane shares it.
+// another waits in the lane shares it; one asked for while another is in
+// flight runs after it, so a revision raised meanwhile is sent too.
 //
 // What publishes (publishAccountAsync):
 //   - notify.js, after a device change, with the same per-account debounce
 //     as Alexa and Google, and at once after a first verification, so a
 //     message left for a name that is used again is replaced before any
 //     install can connect;
-//   - the sweep (sweep()): at start-up and every reconnect of the web
-//     app's MQTT client, every verified account with a revision, those
-//     whose stored devicesRevisionPublished is behind first (a broker
-//     restored from an old file, or a database restored from a backup, can
-//     hold another value); and while connected, about every sweepEveryMs,
-//     the accounts that are behind (a publish that failed, or a device
-//     write whose process stopped before it was published); a sweep
-//     first raises once more the accounts a device write left pending,
-//     so they are behind. The ids are
-//     read before anything is published, so one sweep publishes an account
-//     once. A reconnect during a sweep starts another when it ends. An
-//     account a sweep could not publish (its read, its publish, or the
-//     record of a failed publish failed) is kept in memory and published
-//     again by later sweeps, whatever its stored markers, waiting
-//     retryBaseMs, doubled for each failure up to retryMaxMs, until it
-//     succeeds.
+//   - republishAll(): at start-up and every time the web app's MQTT client
+//     (re)connects, the current revision of every verified account that
+//     has one, read with one streamed cursor and at most republishInFlight
+//     at a time. The broker keeps retained messages in memory only, so a
+//     broker restart loses them; this puts them back. A reconnect during a
+//     republish starts another when it ends.
+// A publish the broker did not take, or whose account could not be read,
+// is kept in memory and tried again while connected, after retryBaseMs,
+// doubled for each failure in a row up to retryMaxMs, until it succeeds.
+// One due while disconnected is dropped: the reconnect republishes every
+// account. There is no periodic sweep and nothing is stored about what was
+// published.
 // clearAsync(), when an account is deleted: an empty retained message, in
 // the account's lane, tried clearAttempts times while the deletion waits.
 // If it still fails, the deletion carries on and the count is logged; a
@@ -58,7 +55,7 @@ const { revisionOf } = require('./devices-revision');
 const options = {
   // NODE_RED_NOTIFICATIONS=0 switches publishing on notification/ off
   enabled: process.env.NODE_RED_NOTIFICATIONS !== '0',
-  // Every system publish (change, sweep, clear), at most this many a second
+  // Every system publish (change, republish, clear), at most this many a second
   ratePerSecond: 100,
   // The wait for the broker to acknowledge one publish
   ackTimeoutMs: 10000,
@@ -66,16 +63,12 @@ const options = {
   // the second (doubled for each try after it)
   clearAttempts: 3,
   clearRetryMs: 500,
-  // While connected, the accounts behind are published again every
-  // sweepEveryMs plus up to sweepJitterMs
-  sweepEveryMs: 10 * 60 * 1000,
-  sweepJitterMs: 60 * 1000,
-  // Accounts a sweep hands to the rate limiter at once
-  sweepBatch: 100,
-  // An account a sweep could not publish is tried again by the first sweep
-  // after retryBaseMs, doubled for each failure in a row, at most retryMaxMs
-  retryBaseMs: 10 * 60 * 1000,
-  retryMaxMs: 60 * 60 * 1000,
+  // A republish of every account hands at most this many to the lanes at once
+  republishInFlight: 100,
+  // A failed publish is tried again after retryBaseMs, doubled for each
+  // failure in a row, at most retryMaxMs, while connected
+  retryBaseMs: 5 * 1000,
+  retryMaxMs: 5 * 60 * 1000,
 };
 
 const stats = {
@@ -84,12 +77,12 @@ const stats = {
   skipped: 0,
   cleared: 0,
   clearFailed: 0,
-  sweeps: 0,
+  republishes: 0,
 };
 
 let client = null;
 let started = false;
-// Work in progress (publishes, clears, sweeps), for whenIdle()
+// Work in progress (publishes, clears, republishes), for whenIdle()
 const work = new Set();
 
 const sleep = (ms) =>
@@ -198,45 +191,69 @@ async function publishCurrentAsync(id) {
   if (!(await send(topic, payload))) {
     stats.failed += 1;
     logger.log('verbose', '[Bridge] Device-list revision not published');
-    // Behind again, so the periodic sweep tries it (the broker may have
-    // lost the message it held)
-    try {
-      await Account.updateOne(
-        { _id: id },
-        { $unset: { devicesRevisionPublished: 1 } }
-      );
-    } catch (e) {
-      logger.log('warn', '[Bridge] Failed publish not recorded', {
-        error: e.name,
-      });
-    }
     return 'failed';
   }
   stats.published += 1;
-  try {
-    await Account.updateOne(
-      { _id: id },
-      { $max: { devicesRevisionPublished: revision } }
-    );
-  } catch (e) {
-    // Still behind: the next sweep publishes it again
-    logger.log('warn', '[Bridge] Published revision not recorded', {
-      error: e.name,
-    });
-  }
   return 'sent';
+}
+
+// account id (text) -> { id, tries, timer }: accounts whose last publish
+// failed, tried again while connected until one succeeds
+const retries = new Map();
+
+function noteResult(id, result) {
+  const key = String(id);
+  const entry = retries.get(key);
+  if (result !== 'failed') {
+    if (entry) {
+      clearTimeout(entry.timer);
+      retries.delete(key);
+    }
+    return;
+  }
+  const next = entry || { id, tries: 0, timer: null };
+  next.tries += 1;
+  clearTimeout(next.timer);
+  const wait = Math.min(
+    options.retryBaseMs * Math.pow(2, next.tries - 1),
+    options.retryMaxMs
+  );
+  next.timer = setTimeout(() => {
+    next.timer = null;
+    if (retries.get(key) !== next) return;
+    // Disconnected: the reconnect republishes every account
+    if (!connected() || !allowed()) {
+      retries.delete(key);
+      return;
+    }
+    publishAccountAsync(id).catch(ignore);
+  }, wait);
+  if (next.timer.unref) next.timer.unref();
+  retries.set(key, next);
 }
 
 /**
  * Publishes the current revision of the account with this id on its
- * system/devices topic, in the account's lane, and records it as
- * published. Resolves 'sent', 'failed' (not taken by the broker) or
+ * system/devices topic, in the account's lane; a failure is tried again
+ * later while connected. Resolves 'sent', 'failed' (not taken by the broker) or
  * 'skipped' (not allowed, not one safe name, or the account is unverified,
  * being deleted or gone); rejects when the account cannot be read.
  */
 function publishAccountAsync(id) {
   if (!allowed()) return Promise.resolve(skip());
-  return inLane(id, () => publishCurrentAsync(id), true);
+  return inLane(
+    id,
+    async () => {
+      let result = 'failed';
+      try {
+        result = await publishCurrentAsync(id);
+        return result;
+      } finally {
+        noteResult(id, result);
+      }
+    },
+    true
+  );
 }
 
 /**
@@ -271,189 +288,124 @@ function clearAsync(account) {
   );
 }
 
-// account id (text) -> { id, tries, failedAt }: accounts a sweep could not
-// publish, tried again by later sweeps until they succeed
-const retries = new Map();
-
-function retryDue(entry, now) {
-  const wait = Math.min(
-    options.retryBaseMs * Math.pow(2, entry.tries - 1),
-    options.retryMaxMs
-  );
-  return now >= entry.failedAt + wait;
-}
-
-function noteResult(id, result) {
-  const key = String(id);
-  if (result !== 'failed') {
-    retries.delete(key);
-    return;
-  }
-  const entry = retries.get(key) || { id, tries: 0 };
-  entry.tries += 1;
-  entry.failedAt = Date.now();
-  retries.set(key, entry);
-}
-
-// One sweep: the ids first (those behind, then with all the rest, from
-// one read of the accounts), then each published once, in batches. Resolves the counts, and whether it
-// got to the end (false when the connection went)
-async function sweepOnce(all) {
-  stats.sweeps += 1;
-  const base = {
-    isVerified: true,
-    'deleting.at': null,
-    devicesRevision: { $exists: true },
-  };
-  const published = { $ifNull: ['$devicesRevisionPublished', -1] };
-  const idsWhere = async (expr) =>
-    (
-      await Account.find(Object.assign({ $expr: expr }, base), { _id: 1 })
-        .lean()
-    ).map((a) => a._id);
-  // A device write that never got its second raise (the process stopped,
-  // or the raise failed) left its account pending (services/
-  // devices-revision.js): raised once more and the mark cleared, so it is
-  // behind and the revision published is newer than any a reader saw
-  // before the write
-  await Account.updateMany(
-    Object.assign({ devicesRevisionPending: true }, base),
-    {
-      $inc: { devicesRevision: 1 },
-      $unset: { devicesRevisionPending: 1 },
-    }
-  );
-  let ids;
-  if (all) {
-    // One pass over the accounts, those behind put first
-    const accounts = await Account.find(base, {
-      devicesRevision: 1,
-      devicesRevisionPublished: 1,
-    }).lean();
-    const behind = [];
-    const rest = [];
-    for (const a of accounts) {
-      const at =
-        typeof a.devicesRevisionPublished === 'number'
-          ? a.devicesRevisionPublished
-          : -1;
-      (at < a.devicesRevision ? behind : rest).push(a._id);
-    }
-    ids = behind.concat(rest);
-  } else {
-    ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
-  }
-  // Then those a sweep could not publish, whose wait is over
-  const now = Date.now();
-  const listed = new Set(ids.map(String));
-  for (const [key, entry] of retries)
-    if (!listed.has(key) && retryDue(entry, now)) ids.push(entry.id);
+// One republish: every verified account with a revision, read with one
+// streamed cursor, at most republishInFlight in the lanes at once. Resolves
+// the counts, and whether it got to the end (false when the connection
+// went or the read failed)
+async function republishOnce() {
+  stats.republishes += 1;
   const counts = { sent: 0, failed: 0, skipped: 0 };
-  for (let i = 0; i < ids.length; i += options.sweepBatch) {
-    if (!connected() || !allowed()) return { counts, complete: false };
-    const results = await Promise.all(
-      ids
-        .slice(i, i + options.sweepBatch)
-        .map((id) =>
-          publishAccountAsync(id)
-            .catch(() => 'failed')
-            .then((result) => {
-              noteResult(id, result);
-              return result;
-            })
-        )
-    );
-    for (const result of results) counts[result] += 1;
+  const inFlight = new Set();
+  let complete = true;
+  const cursor = Account.find(
+    {
+      isVerified: true,
+      'deleting.at': null,
+      devicesRevision: { $exists: true },
+    },
+    { _id: 1 }
+  )
+    .lean()
+    .cursor({ batchSize: options.republishInFlight });
+  try {
+    for await (const account of cursor) {
+      if (!connected() || !allowed()) {
+        complete = false;
+        break;
+      }
+      const publish = publishAccountAsync(account._id)
+        .catch(() => 'failed')
+        .then((result) => {
+          counts[result] += 1;
+          inFlight.delete(publish);
+        });
+      inFlight.add(publish);
+      if (inFlight.size >= options.republishInFlight)
+        await Promise.race(inFlight);
+    }
+  } catch (e) {
+    logger.log('error', '[Bridge] Accounts not read for a republish', {
+      error: e.name,
+    });
+    complete = false;
+  } finally {
+    await Promise.all(inFlight);
   }
-  return { counts, complete: true };
+  return { counts, complete };
 }
 
-// The sweep asked for and not yet run: null, 'behind' or 'all'
-let requested = null;
-let sweeping = null;
-const wider = (a, b) => (a === 'all' || b === 'all' ? 'all' : a || b);
+let republishing = null;
+let again = false;
+// A republish whose read failed is tried again while connected
+let readRetry = null;
+let readFailures = 0;
 
 /**
- * Asks for a sweep: 'all' (start-up, reconnect) or 'behind' (the periodic
- * one). One runs at a time; one asked for meanwhile runs when it ends, and
- * one that could not finish is kept for the next. Resolves when no sweep
- * is left to run now.
+ * Publishes the current revision of every verified account that has one.
+ * One runs at a time; one asked for meanwhile runs when it ends. Resolves
+ * when no republish is left to run now.
  */
-function sweep(kind = 'all') {
+function republishAll() {
   if (!started || !allowed()) return Promise.resolve();
-  requested = wider(requested, kind);
-  if (sweeping) return sweeping;
-  sweeping = track(
+  if (republishing) {
+    again = true;
+    return republishing;
+  }
+  republishing = track(
     (async () => {
       try {
-        while (requested && connected() && allowed()) {
-          const run = requested;
-          requested = null;
-          let result;
-          try {
-            result = await sweepOnce(run === 'all');
-          } catch (e) {
-            logger.log('error', '[Bridge] Sweep of revisions failed', {
-              error: e.name,
-            });
-            result = { complete: false };
-          }
-          if (result.counts)
-            logger.log(
-              'info',
-              '[Bridge] Device-list revisions published',
-              Object.assign(
-                { all: run === 'all', retrying: retries.size },
-                result.counts
-              )
-            );
-          if (!result.complete) {
-            // Kept for the next reconnect or periodic sweep
-            requested = wider(requested, run);
-            break;
-          }
-        }
+        do {
+          again = false;
+          if (!connected() || !allowed()) break;
+          const { counts, complete } = await republishOnce();
+          logger.log(
+            'info',
+            '[Bridge] Device-list revisions republished',
+            Object.assign({ complete, retrying: retries.size }, counts)
+          );
+          if (complete) readFailures = 0;
+          else if (connected() && !again) scheduleReadRetry();
+        } while (again);
       } finally {
-        sweeping = null;
+        republishing = null;
       }
     })()
   );
-  return sweeping;
+  return republishing;
 }
 
-// The periodic sweep of the accounts behind
-let periodic = null;
-function schedulePeriodic() {
-  if (periodic) clearTimeout(periodic);
-  const wait =
-    options.sweepEveryMs + Math.floor(Math.random() * options.sweepJitterMs);
-  periodic = setTimeout(() => {
-    periodic = null;
-    if (connected()) sweep('behind');
-    schedulePeriodic();
+function scheduleReadRetry() {
+  if (readRetry) return;
+  readFailures += 1;
+  const wait = Math.min(
+    options.retryBaseMs * Math.pow(2, readFailures - 1),
+    options.retryMaxMs
+  );
+  readRetry = setTimeout(() => {
+    readRetry = null;
+    if (connected()) republishAll();
   }, wait);
-  if (periodic.unref) periodic.unref();
+  if (readRetry.unref) readRetry.unref();
 }
 
-/** The web app's MQTT client: every reconnect sweeps every account. */
+/** The web app's MQTT client: every (re)connect republishes every account. */
 function attach(mqttClient) {
   client = mqttClient;
   client.on('connect', () => {
-    if (started) sweep('all');
+    if (started) republishAll();
   });
 }
 
-/**
- * Start-up has checked the ACLs (app.js): sweep every account now, and
- * those behind from time to time.
- */
+/** Start-up has checked the ACLs (app.js): republish every account now. */
 function start() {
   started = true;
-  schedulePeriodic();
-  if (connected()) sweep('all');
+  if (connected()) republishAll();
 }
 
-/** Resolves once no publish, clear or sweep is left (tests). */
+/** The number of accounts waiting to be published again (tests, logs). */
+const retrying = () => retries.size;
+
+/** Resolves once no publish, clear or republish is left (tests). */
 async function whenIdle() {
   while (work.size > 0) await Promise.allSettled([...work]);
 }
@@ -466,6 +418,7 @@ module.exports = {
   start,
   publishAccountAsync,
   clearAsync,
-  sweep,
+  republishAll,
+  retrying,
   whenIdle,
 };

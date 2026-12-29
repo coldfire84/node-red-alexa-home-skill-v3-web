@@ -98,14 +98,7 @@ var Account = new Schema({
   // account's devices (services/devices-revision.js), never by state
   // updates. Set to 0 at first verification; unset on accounts verified
   // before 0.59 whose devices have not changed since.
-  // devicesRevisionPublished: the highest revision the broker has taken
-  // on notification/<username>/system/devices
-  // (services/bridge-notifications.js).
   devicesRevision: Number,
-  devicesRevisionPublished: Number,
-  // devicesRevisionPending: set by the raise before a device write and
-  // cleared by the raise after it (services/devices-revision.js)
-  devicesRevisionPending: Boolean,
   // The email about two copies of one Node-RED install replacing each
   // other: reservedAt while one is being sent, sentAt once it was (or may
   // have been). Written by services/duplicate-installs.js only, so an
@@ -182,17 +175,6 @@ Account.index(
     unique: true,
     collation: { locale: 'en', strength: 2 },
     partialFilterExpression: { 'emailChange.previous': { $type: 'string' } },
-  }
-);
-
-// The sweep (services/bridge-notifications.js) finds the accounts a device
-// write left pending; only those accounts are in the index, so it stays
-// small.
-Account.index(
-  { devicesRevisionPending: 1 },
-  {
-    name: 'accounts_devices_revision_pending',
-    partialFilterExpression: { devicesRevisionPending: true },
   }
 );
 

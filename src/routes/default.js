@@ -1307,10 +1307,9 @@ router.put(
           .type('text/plain').send(req.t('api.lockPin'));
       }
 
-      // Create new device; the revision is raised before and after the
-      // write (services/devices-revision.js)
+      // Create new device; the revision is raised after the write
+      // (services/devices-revision.js)
       var dev = new Devices(device);
-      await devicesRevision.beginAsync({ _id: req.user._id });
       await dev.save();
       // The count above and this insert are separate steps, so requests
       // made at the same time can all pass it. Each one counts again after
@@ -1321,7 +1320,7 @@ router.put(
         await Devices.deleteOne({ _id: dev._id });
         // A list read meanwhile may have had it: Node-RED fetches again
         notify.revised(req.user);
-        await devicesRevision.endAsync({ _id: req.user._id });
+        await devicesRevision.raiseAsync({ _id: req.user._id });
         return res
           .status(400)
           .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
@@ -1329,7 +1328,7 @@ router.put(
       // Alexa and Google hear of the committed device even if the raise
       // fails (the route then answers an error)
       try {
-        await devicesRevision.endAsync({ _id: req.user._id });
+        await devicesRevision.raiseAsync({ _id: req.user._id });
       } finally {
         notify.changed(req.user, dev.endpointId);
       }
@@ -1624,11 +1623,10 @@ router.post(
             .type('text/plain').send(req.t('api.lockPin'));
         }
 
-        // Save updated device, with the revision raised before and after
-        await devicesRevision.beginAsync({ _id: req.user._id });
+        // Save updated device, then raise the revision
         await data.save();
         try {
-          await devicesRevision.endAsync({ _id: req.user._id });
+          await devicesRevision.raiseAsync({ _id: req.user._id });
         } finally {
           notify.changed(req.user, data.endpointId);
         }
@@ -1669,20 +1667,16 @@ router.delete(
       if (req.user.superuser !== true) {
         // Delete device, using req.user.username and _id; the deleted
         // document gives the endpointId to remove from Alexa. The revision
-        // is raised before and after the delete
-        var removed = null;
-        if (await Devices.exists({ _id: id, username: user })) {
-          await devicesRevision.beginAsync({ _id: req.user._id });
-          removed = await Devices.findOneAndDelete({
-            _id: id,
-            username: user,
-          });
-          if (removed) {
-            try {
-              await devicesRevision.endAsync({ _id: req.user._id });
-            } finally {
-              notify.deleted(req.user, removed.endpointId);
-            }
+        // is raised after the delete
+        var removed = await Devices.findOneAndDelete({
+          _id: id,
+          username: user,
+        });
+        if (removed) {
+          try {
+            await devicesRevision.raiseAsync({ _id: req.user._id });
+          } finally {
+            notify.deleted(req.user, removed.endpointId);
           }
         }
         res.status(202).send();
@@ -1690,35 +1684,19 @@ router.delete(
       // User is SU, can delete any device
       else if (req.user.superuser === true) {
         // Delete device, using _id only, SU limited. The owner's revision,
-        // never the administrator's, raised before and after the delete
-        var removedByAdmin = null;
-        var target = await Devices.findOne({ _id: id }, { username: 1 }).lean();
-        // A device whose owner account is gone has no revision to raise
-        var owned =
-          target &&
-          typeof target.username === 'string' &&
-          (await Account.exists({ username: target.username }));
-        if (target && !owned) {
-          // No owner to raise it for
-          removedByAdmin = await Devices.findOneAndDelete({
-            _id: id,
-            username: target.username,
-          });
-        } else if (target) {
-          await devicesRevision.beginAsync({ username: target.username });
-          removedByAdmin = await Devices.findOneAndDelete({
-            _id: id,
-            username: target.username,
-          });
-        }
+        // never the administrator's, raised after the delete
+        var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
         // Tell the platforms on behalf of the device's owner, even if the
         // raise fails. The owner is looked up in the background, retried
         // if the database fails (notify.js); a device with no owner
-        // account has no one to tell.
+        // account has no one to tell, and no revision to raise.
         if (removedByAdmin) {
           try {
-            if (owned)
-              await devicesRevision.endAsync({
+            if (
+              typeof removedByAdmin.username === 'string' &&
+              (await Account.exists({ username: removedByAdmin.username }))
+            )
+              await devicesRevision.raiseAsync({
                 username: removedByAdmin.username,
               });
           } finally {
@@ -1777,13 +1755,8 @@ router.post(
           .type('text/plain').send(req.t('api.duplicateInRequest'));
       }
       var written = [];
-      // A failed raise answers 500, as in the other device routes
-      var raiseFailed = false;
-      var raised = (promise) =>
-        promise.catch((e) => {
-          raiseFailed = true;
-          throw e;
-        });
+      var failed = false;
+      var conflict = false;
       try {
         var stored = await Devices.find({
           username: req.user.username,
@@ -1836,9 +1809,6 @@ router.post(
             .status(400)
             .type('text/plain').send(req.t('api.uniqueNames'));
         }
-        // Raised before the first write and after the last
-        // (services/devices-revision.js)
-        await raised(devicesRevision.beginAsync({ _id: req.user._id }));
         // Each write applies only if the fields the check read are still as
         // read (another request may have changed the device meanwhile).
         // MongoDB here has no multi-document transactions, so a conflict
@@ -1857,16 +1827,8 @@ router.post(
               '[Devices API] Device changed during an update: ' +
                 current.endpointId
             );
-            if (written.length > 0) {
-              try {
-                await raised(devicesRevision.endAsync({ _id: req.user._id }));
-              } finally {
-                notify.changed(req.user, written);
-              }
-            }
-            return res
-              .status(409)
-              .type('text/plain').send(req.t('api.changedDuringUpdate'));
+            conflict = true;
+            break;
           }
           written.push(current.endpointId);
         }
@@ -1875,23 +1837,31 @@ router.post(
           'warn',
           '[Devices API] Unable to update devices, error: ' + e.message
         );
-        if (written.length > 0) {
-          await devicesRevision.bumpAsync({ _id: req.user._id });
-          notify.changed(req.user, written);
-        }
-        return res.status(raiseFailed ? 500 : 400).send();
+        failed = true;
       }
-      try {
-        await devicesRevision.endAsync({ _id: req.user._id });
-      } catch (e) {
-        logger.log('error', '[Devices API] Device-list revision not raised', {
-          error: e.name,
-        });
-        notify.changed(req.user, endpointIds);
-        return res.status(500).send();
+      // Whatever was written: the revision raised once after the last write
+      // (services/devices-revision.js), and Alexa and Google told even if
+      // the raise fails, which answers 500 as in the other device routes
+      var raiseFailed = false;
+      if (written.length > 0) {
+        try {
+          await devicesRevision.raiseAsync({ _id: req.user._id });
+        } catch (e) {
+          logger.log('error', '[Devices API] Device-list revision not raised', {
+            error: e.name,
+          });
+          raiseFailed = true;
+        }
+        notify.changed(req.user, written);
+      }
+      if (raiseFailed) return res.status(500).send();
+      if (failed) return res.status(400).send();
+      if (conflict) {
+        return res
+          .status(409)
+          .type('text/plain').send(req.t('api.changedDuringUpdate'));
       }
       res.status(202).send();
-      notify.changed(req.user, endpointIds);
     } else {
       res.status(500).send();
     }
