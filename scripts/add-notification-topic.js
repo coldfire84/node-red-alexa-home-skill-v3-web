@@ -13,8 +13,12 @@
 //     or other control characters, not empty): %u is replaced as it is, so
 //     an account named "victim/user" would read another account's
 //     notifications. --apply is refused while any account fails this.
-//   - no notification/ document has acc 2 or 3. --apply is refused while
-//     one does; remove it first.
+//   - no ACL lets accounts publish on notification/: no document in "acls",
+//     and no entry in an account's own list (accounts.acls), with acc 2 or
+//     3 on notification/ or a wildcard first level ("#", "+/..."). --apply
+//     is refused while one does; remove it first.
+// The two documents are written with a unique index on { topic, acc } for
+// the pattern, so runs that overlap cannot write either one twice.
 // It also adds notification/<username>/# to each account's topics document
 // (collection "topics", the list saved at verification), at the end of its
 // list where a new document has it, as scripts/add-presence-topic.js did
@@ -25,8 +29,9 @@
 // The way back (--rollback): first every account's retained
 // notification/<username>/system/devices message is cleared (an empty
 // retained message, as the service account, over MQTT), while accounts can
-// still read the tree; only if every clear worked are the two documents
-// deleted and the entry taken out of the topics documents. Switch the web
+// still read the tree; only if every clear worked are the documents on
+// notification/ deleted (any access value) and the entry taken out of the
+// topics documents. Switch the web
 // app's notifications off first (NODE_RED_NOTIFICATIONS=0 and a restart),
 // so it does not publish them again. See docs/operations/
 // notification-topic.md.
@@ -66,6 +71,9 @@ function parse(argv) {
 
 const topicsModule = () => require('../src/services/mqtt-topics');
 const entryFor = (username) => 'notification/' + username + '/#';
+// Every document on notification/, whatever its access value
+const ANY_NOTIFICATION_ACL = { topic: /^notification\// };
+const UNIQUE_INDEX = 'notification_pattern_unique';
 
 /**
  * Reads accounts once: the topics documents they own (topics _id -> the
@@ -122,15 +130,19 @@ async function readAccountsAsync(db, serviceUser) {
  * Refused, before writing anything, while a check fails.
  */
 async function migrateAsync(db, { apply, serviceUser }) {
-  const { NOTIFICATION_PATTERN: pattern } = topicsModule();
+  const {
+    NOTIFICATION_PATTERN: pattern,
+    writableNotificationAcl,
+    accountsWithWritableNotification,
+  } = topicsModule();
   const acls = db.collection('acls');
   const counts = {
     read: 'present',
     subscribe: 'present',
-    unsafeAcls: await acls.countDocuments({
-      topic: /^notification\//,
-      acc: { $in: [2, 3] },
-    }),
+    unsafeAcls: await acls.countDocuments(writableNotificationAcl()),
+    unsafeAccountAcls: await db
+      .collection('accounts')
+      .countDocuments(accountsWithWritableNotification()),
     unsafeUsernames: 0,
     superusers: 0,
     accounts: 0,
@@ -148,29 +160,46 @@ async function migrateAsync(db, { apply, serviceUser }) {
   ]) {
     if (!(await acls.findOne({ topic: pattern, acc }))) counts[key] = 'missing';
   }
-  if (apply && (counts.unsafeAcls > 0 || counts.unsafeUsernames > 0)) {
+  const unsafeAcls = counts.unsafeAcls + counts.unsafeAccountAcls;
+  if (apply && (unsafeAcls > 0 || counts.unsafeUsernames > 0)) {
     console.log(report(counts, false));
     throw new Refused(
       'refused: ' +
         (counts.unsafeUsernames > 0
           ? 'some usernames are not one safe topic level'
-          : 'a notification/ ACL lets accounts publish') +
+          : 'an ACL lets accounts publish on notification/') +
         '. Nothing was changed.'
     );
   }
 
   if (apply) {
+    // Runs that overlap: the second insert of a document fails on this
+    // index instead of writing it twice
+    await acls.createIndex(
+      { topic: 1, acc: 1 },
+      {
+        name: UNIQUE_INDEX,
+        unique: true,
+        partialFilterExpression: { topic: pattern },
+      }
+    );
     for (const [key, acc] of [
       ['read', 1],
       ['subscribe', 4],
     ]) {
       if (counts[key] !== 'missing') continue;
-      await acls.updateOne(
-        { topic: pattern, acc },
-        { $setOnInsert: { topic: pattern, acc } },
-        { upsert: true }
-      );
-      counts[key] = 'created';
+      try {
+        await acls.updateOne(
+          { topic: pattern, acc },
+          { $setOnInsert: { topic: pattern, acc } },
+          { upsert: true }
+        );
+        counts[key] = 'created';
+      } catch (e) {
+        // Another run wrote it meanwhile
+        if (e.code !== 11000) throw e;
+        counts[key] = 'present';
+      }
     }
   }
 
@@ -215,12 +244,11 @@ async function migrateAsync(db, { apply, serviceUser }) {
  * documents and takes each owner's entry out of its topics document.
  */
 async function rollbackAsync(db, { apply, clear, serviceUser }) {
-  const { NOTIFICATION_PATTERN: pattern } = topicsModule();
   const acls = db.collection('acls');
   const topics = db.collection('topics');
   const found = await readAccountsAsync(db, serviceUser);
   const counts = {
-    patternDocs: await acls.countDocuments({ topic: pattern }),
+    patternDocs: await acls.countDocuments(ANY_NOTIFICATION_ACL),
     clears: found.verified.length,
     removed: 0,
   };
@@ -234,7 +262,8 @@ async function rollbackAsync(db, { apply, clear, serviceUser }) {
     return counts;
   }
   for (const username of found.verified) await clear(username);
-  await acls.deleteMany({ topic: pattern });
+  counts.patternDocs = (await acls.deleteMany(ANY_NOTIFICATION_ACL))
+    .deletedCount;
   for (const { id, users } of owned) {
     const result = await topics.updateOne(
       { _id: id, topics: entryFor(users[0]) },
@@ -253,6 +282,8 @@ function report(c, apply) {
     'Notification pattern (subscribe, acc 4): ' + c.subscribe,
     'Notification documents that let accounts publish (acc 2 or 3): ' +
       c.unsafeAcls,
+    'Accounts whose own ACL lets them publish on notification/: ' +
+      c.unsafeAccountAcls,
     'Usernames that are not one safe topic level: ' + c.unsafeUsernames,
     'Superuser accounts with an MQTT password, other than the service ' +
       'account: ' +
@@ -274,8 +305,8 @@ function rollbackReport(c, apply) {
     (apply ? 'Retained messages cleared: ' : 'Retained messages to clear: ') +
       c.clears,
     (apply
-      ? 'Notification pattern documents deleted: '
-      : 'Notification pattern documents to delete: ') + c.patternDocs,
+      ? 'Notification documents deleted: '
+      : 'Notification documents to delete: ') + c.patternDocs,
     (apply ? 'Topics entries removed: ' : 'Topics entries to remove: ') +
       c.removed,
   ].join('\n');

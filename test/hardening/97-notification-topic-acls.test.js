@@ -93,6 +93,33 @@ module.exports = async (t, { SRC, fixtures }) => {
         await Acls.deleteOne({ _id: extra._id });
       }
     }
+    // A wildcard first level with acc 2 or 3, in "acls" or in an account's
+    // own list, would let accounts publish on notification/ too
+    for (const doc of [{ topic: '#', acc: 3 }, { topic: '+/%u/#', acc: 2 }, { topic: '+/#', acc: 3 }]) {
+      const extra = await Acls.create(doc);
+      try {
+        assert.equal((await brokerAcls.setupAsync({ createACL })).notification, 'unsafe', doc.topic);
+      } finally {
+        await Acls.deleteOne({ _id: extra._id });
+      }
+    }
+    const user = await fixtures.createUser();
+    const accounts = fixtures.Account.collection;
+    try {
+      await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'command/x/#', acc: 3 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).notification, 'present', 'another topic is fine');
+      await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'notification/' + user.username + '/#', acc: 3 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).notification, 'unsafe', "an account's own rule");
+    } finally {
+      await accounts.updateOne({ _id: user._id }, { $unset: { acls: 1 } });
+    }
+    // Read-only wildcards are not a problem
+    const reader = await Acls.create({ topic: '#', acc: 1 });
+    try {
+      assert.equal((await brokerAcls.setupAsync({ createACL })).notification, 'present');
+    } finally {
+      await Acls.deleteOne({ _id: reader._id });
+    }
     // A check that cannot read the collection publishes nothing either
     const count = Acls.countDocuments;
     Acls.countDocuments = () => Promise.reject(new Error('read refused'));

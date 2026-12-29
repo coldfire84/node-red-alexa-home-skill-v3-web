@@ -114,6 +114,19 @@ function isSafeLevel(level) {
   );
 }
 
+// The ACL entries that would let an account publish on notification/:
+// write or read and write (acc 2 or 3) on a topic whose first level is
+// notification or a wildcard ("#", "+/..."). For documents in "acls" and
+// for an account's own list (accounts.acls, which go-auth reads before the
+// patterns): accountsWithWritableNotification()
+const writableNotificationAcl = () => ({
+  topic: /^(notification|\+|#)(\/|$)/,
+  acc: { $in: [2, 3] },
+});
+const accountsWithWritableNotification = () => ({
+  acls: { $elemMatch: writableNotificationAcl() },
+});
+
 // A notification to the add-in (system/<name>), or null when the username
 // or name is not one safe level
 function notificationSystemTopic(username, name) {
@@ -153,6 +166,8 @@ module.exports = {
   qosOf,
   userTopics,
   isSafeLevel,
+  writableNotificationAcl,
+  accountsWithWritableNotification,
   notificationSystemTopic,
   notificationUserTopic,
   commandTopic,

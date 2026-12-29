@@ -19,10 +19,12 @@
 //   'present'  both documents, acc 1 and acc 4
 //   'missing'  not (yet) both: accounts cannot read it, so publishing there
 //              is harmless and the messages are ready once it is written
-//   'unsafe'   a notification/ document with acc 2 or 3, which would let
-//              accounts publish there (forged revisions and alerts): an
-//              error is logged and the service publishes nothing on
-//              notification/ until it is removed and the app restarted
+//   'unsafe'   a document with acc 2 or 3 on notification/ or on a
+//              wildcard first level ("#", "+/..."), in "acls" or in an
+//              account's own list, which would let accounts publish there
+//              (forged revisions and alerts): an error is logged and the
+//              service publishes nothing on notification/ until it is
+//              removed and the app restarted
 //   'failed'   the check could not read the ACLs: nothing is published
 //              either
 ///////////////////////////////////////////////////////////////////////////
@@ -39,19 +41,22 @@ const isOptional = (pattern) =>
   pattern === mqttTopics.NOTIFICATION_PATTERN;
 
 // What is stored for the notification pattern (see above)
-async function checkNotificationAsync(Acls) {
+async function checkNotificationAsync(Acls, accounts) {
   try {
-    const unsafe = await Acls.countDocuments({
-      topic: /^notification\//,
-      acc: { $in: [2, 3] },
-    });
-    if (unsafe > 0) {
+    const unsafe = await Acls.countDocuments(
+      mqttTopics.writableNotificationAcl()
+    );
+    // The driver's collection: the Account schema has no acls field
+    const unsafeAccounts = await accounts.countDocuments(
+      mqttTopics.accountsWithWritableNotification()
+    );
+    if (unsafe > 0 || unsafeAccounts > 0) {
       logger.log(
         'error',
-        '[MQTT] An ACL on notification/ lets accounts publish there (acc 2 ' +
-          'or 3). Nothing is published on notification/ until it is removed ' +
-          'and the app restarted.',
-        { documents: unsafe }
+        '[MQTT] An ACL lets accounts publish on notification/ (acc 2 or 3). ' +
+          'Nothing is published on notification/ until it is removed and ' +
+          'the app restarted.',
+        { documents: unsafe, accounts: unsafeAccounts }
       );
       return 'unsafe';
     }
@@ -83,7 +88,11 @@ async function checkNotificationAsync(Acls) {
  * when a required pattern failed; presence 'created' or 'failed';
  * notification as above. Never rejects for the optional patterns.
  */
-async function setupAsync({ createACL, Acls = require('../models/acls') }) {
+async function setupAsync({
+  createACL,
+  Acls = require('../models/acls'),
+  accounts = require('../models/account').collection,
+}) {
   let required = true;
   for (const { topic, acc } of mqttTopics.PATTERN_ACLS) {
     if (isOptional(topic)) continue;
@@ -102,7 +111,7 @@ async function setupAsync({ createACL, Acls = require('../models/acls') }) {
       '[MQTT] The presence ACL could not be written. Add-in presence is not ' +
         'counted; commands, responses and state are not affected.'
     );
-  notification = await checkNotificationAsync(Acls);
+  notification = await checkNotificationAsync(Acls, accounts);
   return { required, presence, notification };
 }
 
