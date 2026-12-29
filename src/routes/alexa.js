@@ -143,14 +143,16 @@ router.get(
       }
     } catch (e) {
       // General failure
+      // Whatever was thrown (not always an Error), the response is ended
       logger.log(
         'error',
         '[Alexa State API] Error getting state for endpointId: ' +
           req.params.dev_id +
           ', error: ' +
-          e.stack
+          (e && e.stack ? e.stack : String(e))
       );
       if (!res.headersSent) res.status(500).send();
+      else res.end();
     }
   }
 );

@@ -1483,9 +1483,10 @@ router.delete(
       ) {
         var username = userAccount.username;
         // Delete Service Oauth Token data
-        await oauthModels.GrantCode.deleteMany({ user: userId });
-        await oauthModels.AccessToken.deleteMany({ user: userId });
-        await oauthModels.RefreshToken.deleteMany({ user: userId });
+        // Of the account loaded, by its own id (not the text from the path)
+        await oauthModels.GrantCode.deleteMany({ user: userAccount._id });
+        await oauthModels.AccessToken.deleteMany({ user: userAccount._id });
+        await oauthModels.RefreshToken.deleteMany({ user: userAccount._id });
         // Delete Alexa Auth Token Data
         await alexaGateway.unlinkAsync(userAccount._id);
         // Remove active services
