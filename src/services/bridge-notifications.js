@@ -11,27 +11,36 @@
 // 0003-notification-topic.md). Only the service account publishes here;
 // accounts may only read (services/mqtt-topics.js).
 //
-// What publishes:
+// One publisher per account topic: every publish and clear for an account
+// waits for the one before it (its lane), and a publish reads the
+// account's revision from the database when its turn comes, so an older
+// revision can never land after a newer one. A publish asked for while
+// another waits in the lane shares it.
+//
+// What publishes (publishAccountAsync):
 //   - notify.js, after a device change, with the same per-account debounce
 //     as Alexa and Google, and at once after a first verification, so a
 //     message left for a name that is used again is replaced before any
 //     install can connect;
-//   - start() at start-up and every reconnect of the web app's MQTT
-//     client: every verified account with a revision, those whose stored
-//     devicesRevisionPublished is behind first, whether or not they look
-//     behind (a broker restored from an old file, or a database restored
-//     from a backup, can hold another value);
-//   - clearAsync() when an account is deleted: an empty retained message,
-//     tried again in the background until it works, the name is in use
-//     again, or clearAttempts is reached.
-// Every one of these goes through one rate limiter (ratePerSecond).
+//   - the sweep (sweep()): at start-up and every reconnect of the web
+//     app's MQTT client, every verified account with a revision, those
+//     whose stored devicesRevisionPublished is behind first (a broker
+//     restored from an old file, or a database restored from a backup, can
+//     hold another value); and while connected, about every sweepEveryMs,
+//     the accounts that are behind (a publish that failed, or a device
+//     write whose process stopped before it was published). The ids are
+//     read before anything is published, so one sweep publishes an account
+//     once. A reconnect during a sweep starts another when it ends.
+// clearAsync(), when an account is deleted: an empty retained message, in
+// the account's lane, tried clearAttempts times while the deletion waits.
+// If it still fails, the deletion carries on and the count is logged; a
+// first verification of the name later replaces the message.
+// Every publish and clear goes through one rate limiter (ratePerSecond).
 //
 // Nothing is published on notification/ while NODE_RED_NOTIFICATIONS=0,
 // or while start-up found an unsafe or unreadable notification ACL
 // (services/broker-acls.js), or for a username that is not one safe topic
-// level. A name whose account is being deleted is blocked from then on,
-// so a publish already on its way cannot land after the clear; a first
-// verification of the name lifts it.
+// level, or for an account that is unverified, being deleted or gone.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
@@ -42,15 +51,20 @@ const { revisionOf } = require('./devices-revision');
 const options = {
   // NODE_RED_NOTIFICATIONS=0 switches publishing on notification/ off
   enabled: process.env.NODE_RED_NOTIFICATIONS !== '0',
-  // Every system publish (change, republish, clear), at most this many a
-  // second
+  // Every system publish (change, sweep, clear), at most this many a second
   ratePerSecond: 100,
   // The wait for the broker to acknowledge one publish
   ackTimeoutMs: 10000,
-  // Clears that fail: tries in all, and the wait before the second
-  // (doubled for each try after it)
-  clearAttempts: 6,
-  clearRetryMs: 1000,
+  // Clearing when an account is deleted: tries in all, and the wait before
+  // the second (doubled for each try after it)
+  clearAttempts: 3,
+  clearRetryMs: 500,
+  // While connected, the accounts behind are published again every
+  // sweepEveryMs plus up to sweepJitterMs
+  sweepEveryMs: 10 * 60 * 1000,
+  sweepJitterMs: 60 * 1000,
+  // Accounts a sweep hands to the rate limiter at once
+  sweepBatch: 100,
 };
 
 const stats = {
@@ -59,14 +73,12 @@ const stats = {
   skipped: 0,
   cleared: 0,
   clearFailed: 0,
-  republishRuns: 0,
+  sweeps: 0,
 };
 
 let client = null;
 let started = false;
-// Usernames whose account is being or was deleted
-const blocked = new Set();
-// Background work (republish runs, clear retries), for whenIdle()
+// Work in progress (publishes, clears, sweeps), for whenIdle()
 const work = new Set();
 
 const sleep = (ms) =>
@@ -124,27 +136,48 @@ function send(topic, payload) {
   });
 }
 
-/**
- * Publishes account's revision ({ _id, username, devicesRevision }) on its
- * system/devices topic and records it as published. Resolves 'sent',
- * 'failed' (not taken by the broker) or 'skipped' (not allowed, blocked or
- * not a safe name).
- */
-async function publishDevicesAsync(account) {
-  const username = account && account.username;
-  const topic = notificationSystemTopic(username, 'devices');
-  const mayPublish = () => topic && allowed() && !blocked.has(username);
-  if (!mayPublish()) {
-    stats.skipped += 1;
-    return 'skipped';
+// account id -> { tail, waiting, size }: the account's lane. job runs once
+// every job queued before it has settled; share: a publish, which joins
+// one already waiting instead of queuing another
+const lanes = new Map();
+const ignore = () => {};
+function inLane(id, job, share) {
+  const key = String(id);
+  let lane = lanes.get(key);
+  if (!lane) {
+    lane = { tail: Promise.resolve(), waiting: null, size: 0 };
+    lanes.set(key, lane);
   }
-  const revision = revisionOf(account);
+  if (share && lane.waiting) return lane.waiting;
+  lane.size += 1;
+  const run = lane.tail.then(() => {
+    if (lane.waiting === run) lane.waiting = null;
+    return job();
+  });
+  lane.waiting = share ? run : null;
+  lane.tail = run.then(ignore, ignore).then(() => {
+    lane.size -= 1;
+    if (lane.size === 0 && lanes.get(key) === lane) lanes.delete(key);
+  });
+  return track(run);
+}
+
+function skip() {
+  stats.skipped += 1;
+  return 'skipped';
+}
+
+// The account's current revision, read at its turn, to its topic
+async function publishCurrentAsync(id) {
+  if (!allowed()) return skip();
   await takeTurn();
-  // Checked again just before the publish: a deletion may have started
-  if (!mayPublish()) {
-    stats.skipped += 1;
-    return 'skipped';
-  }
+  const account = await Account.findOne(
+    { _id: id, isVerified: true, 'deleting.at': null },
+    { username: 1, devicesRevision: 1 }
+  ).lean();
+  const topic = account && notificationSystemTopic(account.username, 'devices');
+  if (!topic || !allowed()) return skip();
+  const revision = revisionOf(account);
   const payload = JSON.stringify({
     schema: 1,
     type: 'devices.changed',
@@ -159,11 +192,11 @@ async function publishDevicesAsync(account) {
   stats.published += 1;
   try {
     await Account.updateOne(
-      { _id: account._id },
+      { _id: id },
       { $max: { devicesRevisionPublished: revision } }
     );
   } catch (e) {
-    // Published again at the next reconnect or start-up
+    // Still behind: the next sweep publishes it again
     logger.log('warn', '[Bridge] Published revision not recorded', {
       error: e.name,
     });
@@ -171,134 +204,170 @@ async function publishDevicesAsync(account) {
   return 'sent';
 }
 
-async function clearOnce(topic) {
-  await takeTurn();
-  const ok = await send(topic, '');
-  stats[ok ? 'cleared' : 'clearFailed'] += 1;
-  return ok;
-}
-
-async function retryClear(username, topic) {
-  for (let attempt = 2; attempt <= options.clearAttempts; attempt++) {
-    await sleep(options.clearRetryMs * Math.pow(2, attempt - 2));
-    let inUse;
-    try {
-      inUse = await Account.exists({ username });
-    } catch (e) {
-      inUse = null;
-    }
-    // The name is used again: its own messages replace the old one
-    if (inUse) return;
-    if (!allowed()) return;
-    if (await clearOnce(topic)) return;
-  }
-  logger.log('error', '[Bridge] Gave up clearing a retained notification', {
-    attempts: options.clearAttempts,
-  });
+/**
+ * Publishes the current revision of the account with this id on its
+ * system/devices topic, in the account's lane, and records it as
+ * published. Resolves 'sent', 'failed' (not taken by the broker) or
+ * 'skipped' (not allowed, not one safe name, or the account is unverified,
+ * being deleted or gone); rejects when the account cannot be read.
+ */
+function publishAccountAsync(id) {
+  if (!allowed()) return Promise.resolve(skip());
+  return inLane(id, () => publishCurrentAsync(id), true);
 }
 
 /**
- * The account with this username is being deleted: blocks the name and
- * clears its retained system/devices message. Resolves 'cleared',
- * 'retrying' (the first try failed; tried again in the background) or
- * 'skipped'. Never rejects.
+ * The account ({ _id, username }) is being deleted, and is already marked
+ * (account-deletion.js): clears its retained system/devices message, after
+ * any publish before it in its lane, trying clearAttempts times. Resolves
+ * 'cleared', 'failed' or 'skipped'. Never rejects.
  */
-async function clearAsync(username) {
-  blocked.add(username);
-  const topic = notificationSystemTopic(username, 'devices');
-  if (!topic || !allowed()) return 'skipped';
-  if (await clearOnce(topic)) return 'cleared';
-  track(retryClear(username, topic));
-  return 'retrying';
+function clearAsync(account) {
+  const topic = notificationSystemTopic(account && account.username, 'devices');
+  if (!topic || !allowed()) return Promise.resolve('skipped');
+  return inLane(
+    account._id,
+    async () => {
+      for (let attempt = 1; ; attempt++) {
+        await takeTurn();
+        if (await send(topic, '')) {
+          stats.cleared += 1;
+          return 'cleared';
+        }
+        if (attempt >= options.clearAttempts) break;
+        await sleep(options.clearRetryMs * Math.pow(2, attempt - 1));
+      }
+      stats.clearFailed += 1;
+      logger.log('warn', '[Bridge] Retained notification not cleared', {
+        attempts: options.clearAttempts,
+        notCleared: stats.clearFailed,
+      });
+      return 'failed';
+    },
+    false
+  );
 }
 
-/** Blocks the name from now on (its account is being deleted). */
-const block = (username) => blocked.add(username);
-/** A first verification of the name: it may be published again. */
-const unblock = (username) => blocked.delete(username);
-
-// Every verified account with a revision, those behind first, one run at a
-// time; a reconnect during a run starts another when it ends
-let republishing = null;
-let again = false;
-async function republishRun() {
-  stats.republishRuns += 1;
+// One sweep: the ids first (those behind, then with all the rest), then
+// each published once, in batches. Resolves the counts, and whether it
+// got to the end (false when the connection went)
+async function sweepOnce(all) {
+  stats.sweeps += 1;
   const base = {
     isVerified: true,
     'deleting.at': null,
     devicesRevision: { $exists: true },
   };
   const published = { $ifNull: ['$devicesRevisionPublished', -1] };
-  const counts = { sent: 0, failed: 0, skipped: 0 };
-  for (const expr of [
-    { $lt: [published, '$devicesRevision'] },
-    { $gte: [published, '$devicesRevision'] },
-  ]) {
-    const cursor = Account.find(Object.assign({ $expr: expr }, base), {
-      username: 1,
-      devicesRevision: 1,
-    })
-      .lean()
-      .cursor();
-    for await (const account of cursor) {
-      // Disconnected: the next connect starts again
-      if (!connected() || !allowed()) {
-        await cursor.close();
-        return counts;
-      }
-      counts[await publishDevicesAsync(account)] += 1;
-    }
+  const idsWhere = async (expr) =>
+    (
+      await Account.find(Object.assign({ $expr: expr }, base), { _id: 1 })
+        .lean()
+    ).map((a) => a._id);
+  const ids = await idsWhere({ $lt: [published, '$devicesRevision'] });
+  if (all) {
+    const seen = new Set(ids.map(String));
+    for (const id of await idsWhere({ $gte: [published, '$devicesRevision'] }))
+      if (!seen.has(String(id))) ids.push(id);
   }
-  return counts;
+  const counts = { sent: 0, failed: 0, skipped: 0 };
+  for (let i = 0; i < ids.length; i += options.sweepBatch) {
+    if (!connected() || !allowed()) return { counts, complete: false };
+    const results = await Promise.all(
+      ids
+        .slice(i, i + options.sweepBatch)
+        .map((id) => publishAccountAsync(id).catch(() => 'failed'))
+    );
+    for (const result of results) counts[result] += 1;
+  }
+  return { counts, complete: true };
 }
 
-function republish() {
+// The sweep asked for and not yet run: null, 'behind' or 'all'
+let requested = null;
+let sweeping = null;
+const wider = (a, b) => (a === 'all' || b === 'all' ? 'all' : a || b);
+
+/**
+ * Asks for a sweep: 'all' (start-up, reconnect) or 'behind' (the periodic
+ * one). One runs at a time; one asked for meanwhile runs when it ends, and
+ * one that could not finish is kept for the next. Resolves when no sweep
+ * is left to run now.
+ */
+function sweep(kind = 'all') {
   if (!started || !allowed()) return Promise.resolve();
-  if (republishing) {
-    again = true;
-    return republishing;
-  }
-  republishing = track(
+  requested = wider(requested, kind);
+  if (sweeping) return sweeping;
+  sweeping = track(
     (async () => {
       try {
-        do {
-          again = false;
-          const counts = await republishRun();
-          logger.log(
-            'info',
-            '[Bridge] Device-list revisions published',
-            counts
-          );
-        } while (again && connected());
-      } catch (e) {
-        logger.log('error', '[Bridge] Republishing revisions failed', {
-          error: e.name,
-        });
+        while (requested && connected() && allowed()) {
+          const run = requested;
+          requested = null;
+          let result;
+          try {
+            result = await sweepOnce(run === 'all');
+          } catch (e) {
+            logger.log('error', '[Bridge] Sweep of revisions failed', {
+              error: e.name,
+            });
+            result = { complete: false };
+          }
+          if (result.counts)
+            logger.log(
+              'info',
+              '[Bridge] Device-list revisions published',
+              Object.assign({ all: run === 'all' }, result.counts)
+            );
+          if (!result.complete) {
+            // Kept for the next reconnect or periodic sweep
+            requested = wider(requested, run);
+            break;
+          }
+        }
       } finally {
-        republishing = null;
+        sweeping = null;
       }
     })()
   );
-  return republishing;
+  return sweeping;
 }
 
-/** The web app's MQTT client: every reconnect publishes again. */
+// The periodic sweep of the accounts behind
+let periodic = null;
+function schedulePeriodic() {
+  if (periodic) clearTimeout(periodic);
+  const wait =
+    options.sweepEveryMs + Math.floor(Math.random() * options.sweepJitterMs);
+  periodic = setTimeout(() => {
+    periodic = null;
+    if (connected()) sweep('behind');
+    schedulePeriodic();
+  }, wait);
+  if (periodic.unref) periodic.unref();
+}
+
+/** The web app's MQTT client: every reconnect sweeps every account. */
 function attach(mqttClient) {
   client = mqttClient;
   client.on('connect', () => {
-    if (started) republish();
+    if (started) sweep('all');
   });
 }
 
-/** Start-up has checked the ACLs (app.js): publish what is there. */
+/**
+ * Start-up has checked the ACLs (app.js): sweep every account now, and
+ * those behind from time to time.
+ */
 function start() {
   started = true;
-  if (connected()) republish();
+  schedulePeriodic();
+  if (connected()) sweep('all');
 }
 
-/** Resolves once no republish run or clear retry is left (tests). */
+/** Resolves once no publish, clear or sweep is left (tests). */
 async function whenIdle() {
-  while (work.size > 0) await Promise.all([...work]);
+  while (work.size > 0) await Promise.allSettled([...work]);
 }
 
 module.exports = {
@@ -307,10 +376,8 @@ module.exports = {
   allowed,
   attach,
   start,
-  publishDevicesAsync,
+  publishAccountAsync,
   clearAsync,
-  block,
-  unblock,
-  republish,
+  sweep,
   whenIdle,
 };

@@ -8,8 +8,8 @@
 //      point of no return. The job marks it only while the state it
 //      checked is unchanged (markAsync's guard). Nothing more is published
 //      to its Node-RED: a pending notification is dropped and the retained
-//      one cleared (notify.js accountDeletedAsync), tried again in the
-//      background if the broker does not take it;
+//      one cleared (notify.js accountDeletedAsync), with a few tries the
+//      deletion waits for; if all fail it carries on (logged as a count);
 //   2. what belongs to it is removed: the Login with Amazon grant and
 //      tokens (the Alexa event gateway), this site's OAuth grant codes,
 //      access and refresh tokens (the Alexa and Google Home links), its

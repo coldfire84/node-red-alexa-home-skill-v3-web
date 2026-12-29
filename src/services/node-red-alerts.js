@@ -21,14 +21,18 @@
 // (services/bridge-notifications.js allowed()), or for a username that is
 // not one safe topic level.
 //
-// A publish never throws: a failure (no broker connection, preview mode)
-// is logged and the result is false.
+// While the broker connection is down, alerts are dropped (counted in
+// stats.dropped), not queued: one delivered after the reconnect would be
+// out of date. A publish never throws: a failure (preview mode, a refused
+// publish) is logged and the result is false.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const { messageTopic, notificationUserTopic } = require('./mqtt-topics');
 const bridgeNotifications = require('./bridge-notifications');
 
 const MAX_TEXT = 1000;
+
+const stats = { dropped: 0 };
 const SEVERITIES = ['info', 'warn', 'error'];
 
 // One line of at most MAX_TEXT characters: control characters (terminal
@@ -61,6 +65,10 @@ function createAlertPublisher(client) {
   // endpointId: the device's, or none for the whole account; code: an
   // optional fixed code for the add-in (notification/ only)
   return function publishAlert(username, endpointId, message, severity, code) {
+    if (client.connected === false) {
+      stats.dropped += 1;
+      return false;
+    }
     const text = cleanText(message);
     const level = SEVERITIES.includes(severity) ? severity : 'warn';
     const forAccount = endpointId === undefined || endpointId === null;
@@ -85,4 +93,4 @@ function createAlertPublisher(client) {
   };
 }
 
-module.exports = { createAlertPublisher, cleanText };
+module.exports = { createAlertPublisher, cleanText, stats };

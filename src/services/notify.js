@@ -216,27 +216,38 @@ function verified(user) {
     preview.counts.notificationsSkipped += 1;
     return;
   }
-  bridgeNotifications.unblock(user.username);
   const entry = entryFor(user._id);
   entry.bridge.pending = true;
   schedule(entry, 0);
 }
 
 /**
- * The account is being deleted (account-deletion.js, before its record is
- * removed): its name is blocked, a pending Node-RED send is dropped and
- * one in flight waited for, then the retained message is cleared
- * (bridge-notifications.js clearAsync). Never rejects.
+ * The device list changed with nothing for Alexa or Google to hear (a
+ * device removed again before anyone was told of it): only Node-RED gets
+ * the revision, with the same debounce.
+ */
+function revised(user) {
+  if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
+  const entry = entryFor(user._id);
+  entry.bridge.pending = true;
+  schedule(entry);
+}
+
+/**
+ * The account is being deleted and already marked (account-deletion.js,
+ * before its record is removed): a pending Node-RED send is dropped and
+ * the retained message cleared, after any publish already in the
+ * account's lane (bridge-notifications.js clearAsync). Never rejects.
  */
 async function accountDeletedAsync(account) {
   try {
-    bridgeNotifications.block(account.username);
     const entry = accounts.get(String(account._id));
-    if (entry) {
-      entry.bridge.pending = false;
-      if (entry.bridge.inflight) await entry.bridge.inflight;
-    }
-    return await bridgeNotifications.clearAsync(account.username);
+    if (entry) entry.bridge.pending = false;
+    return await bridgeNotifications.clearAsync(account);
   } catch (e) {
     logger.log('error', '[Notify] Retained notification not cleared', {
       error: e.name,
@@ -516,18 +527,10 @@ async function sendAlexaFull(id, work) {
   return ok ? 'sent' : 'failed';
 }
 
-// The account's current revision to its Node-RED; nothing for an account
-// that is gone or being deleted
-async function sendBridge(id) {
-  const account = await read(
-    Account.findOne(
-      { _id: id, 'deleting.at': null },
-      { username: 1, devicesRevision: 1 }
-    ).lean()
-  );
-  if (!account) return 'skipped';
-  return bridgeNotifications.publishDevicesAsync(account);
-}
+// The account's current revision to its Node-RED, read when it is sent
+// (bridge-notifications.js); nothing for an account that is gone or being
+// deleted
+const sendBridge = (id) => read(bridgeNotifications.publishAccountAsync(id));
 
 async function sendGoogle(id, byOwner) {
   const account = await read(
@@ -663,6 +666,7 @@ module.exports = {
   deleted,
   linked,
   verified,
+  revised,
   accountDeletedAsync,
   deletedForOwner,
   whenIdle,

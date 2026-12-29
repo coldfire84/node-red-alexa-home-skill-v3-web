@@ -1,9 +1,11 @@
 'use strict';
-// Each account has a device-list revision (devicesRevision), raised by one
-// after every write to its devices and before the request is answered:
+// Each account has a device-list revision (devicesRevision), raised before
+// and after every write to its devices and before the request is answered:
 // create, edit, delete, a delete by an administrator (on the owner, never on
-// the administrator), the devices API's bulk update and account deletion.
-// State updates never raise it. GET /api/v1/devices reads it before the
+// the administrator) and the devices API's bulk update; account deletion
+// raises it once. If a raise fails, the request is answered with an error,
+// and a write whose second raise failed leaves the account behind, so the
+// sweep publishes it. State updates never raise it. GET /api/v1/devices reads it before the
 // list and returns it to the add-in as X-Devices-Revision, so the list is
 // always at least as new as its label; the answer is private to the caller.
 const assert = require('assert/strict');
@@ -15,6 +17,23 @@ const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const { Account, Devices, SITE_ORIGIN } = fixtures;
   const notify = require(path.join(SRC, 'services', 'notify'));
+  const bridge = require(path.join(SRC, 'services', 'bridge-notifications'));
+  // Fails the nth raise of this account's revision (Account.updateOne with
+  // $inc devicesRevision) while fn runs
+  async function failingRaise(id, nth, fn) {
+    const updateOne = Account.updateOne;
+    let seen = 0;
+    Account.updateOne = function (filter, update) {
+      if (update && update.$inc && update.$inc.devicesRevision && String(filter._id) === String(id) && ++seen === nth)
+        return Promise.reject(new Error('database unavailable'));
+      return updateOne.apply(this, arguments);
+    };
+    try {
+      return await fn();
+    } finally {
+      Account.updateOne = updateOne;
+    }
+  }
   const revision = async (id) => (await Account.findById(id).lean()).devicesRevision || 0;
   const body = (name) => ({
     friendlyName: name,
@@ -25,26 +44,99 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     attributes: {},
   });
 
-  await t.test('create, edit and delete each raise it once, before the answer', async () => {
+  await t.test('create, edit and delete each raise it before and after the write, before the answer', async () => {
     const user = await fixtures.createUser();
     const agent = await fixtures.login(app, user);
     assert.equal(await revision(user._id), 0);
     const created = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Rev Lamp'));
     assert.equal(created.status, 201);
-    assert.equal(await revision(user._id), 1);
+    assert.equal(await revision(user._id), 2);
     const edited = await agent
       .post('/device/' + created.body._id)
       .set('Origin', SITE_ORIGIN)
       .send(Object.assign(body('Rev Lamp Two'), { _id: created.body._id, username: user.username }));
     assert.equal(edited.status, 201);
-    assert.equal(await revision(user._id), 2);
+    assert.equal(await revision(user._id), 4);
     const deleted = await agent.delete('/device/' + created.body._id).set('Origin', SITE_ORIGIN);
     assert.equal(deleted.status, 202);
-    assert.equal(await revision(user._id), 3);
+    assert.equal(await revision(user._id), 6);
     // A refused write changes nothing
     const refused = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(Object.assign(body('Bad'), { description: '' }));
     assert.equal(refused.status, 400);
-    assert.equal(await revision(user._id), 3);
+    assert.equal(await revision(user._id), 6);
+    // Deleting a device that is not there changes nothing
+    const missing = await agent.delete('/device/' + created.body._id).set('Origin', SITE_ORIGIN);
+    assert.equal(missing.status, 202);
+    assert.equal(await revision(user._id), 6);
+  });
+
+  await t.test('a raise that fails answers an error; one after the write leaves the account for the sweep', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    // Before the write: nothing written
+    const before = await failingRaise(user._id, 1, () => agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Raise One')));
+    assert.equal(before.status, 500);
+    assert.equal(await Devices.countDocuments({ username: user.username }), 0);
+    assert.equal(await revision(user._id), 0);
+    // After the write: an error, and the account is behind what was published
+    const after = await failingRaise(user._id, 2, () => agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Raise Two')));
+    assert.equal(after.status, 500);
+    assert.equal(await Devices.countDocuments({ username: user.username }), 1);
+    const stored = await Account.findById(user._id).lean();
+    assert.equal(stored.devicesRevision, 1);
+    assert.equal(stored.devicesRevisionPublished, undefined);
+    // The sweep of the accounts behind publishes it
+    const n = broker.published.length;
+    await bridge.sweep('behind');
+    await bridge.whenIdle();
+    const sent = broker.published.slice(n).filter((p) => p.topic === 'notification/' + user.username + '/system/devices');
+    assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [1]);
+    assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 1);
+    // The bulk update and an edit answer an error too
+    const device = await fixtures.createDevice(user);
+    const token = await fixtures.bearerToken(user);
+    const bulk = await failingRaise(user._id, 2, () =>
+      request(app).post('/api/v1/devices').set('Authorization', 'Bearer ' + token).send([{ endpointId: device.endpointId, description: 'Bulk' }])
+    );
+    assert.ok(bulk.status >= 400, 'bulk: ' + bulk.status);
+    const edit = await failingRaise(user._id, 1, () =>
+      agent
+        .post('/device/' + device._id)
+        .set('Origin', SITE_ORIGIN)
+        .send(Object.assign(body('Raise Edit'), { _id: device._id, username: user.username }))
+    );
+    assert.equal(edit.status, 500);
+  });
+
+  await t.test('a create undone for the device limit raises it again and tells Node-RED', async () => {
+    const user = await fixtures.createUser();
+    const agent = await fixtures.login(app, user);
+    // Another request filled the account between the count and the insert
+    const count = Devices.countDocuments;
+    let calls = 0;
+    Devices.countDocuments = function (filter) {
+      if (filter && filter.username === user.username) return Promise.resolve(++calls === 1 ? 299 : 301);
+      return count.apply(this, arguments);
+    };
+    const saved = Object.assign({}, notify.options);
+    notify.options.debounceMs = 60000;
+    notify.options.maxWaitMs = 120000;
+    const n = broker.published.length;
+    try {
+      const res = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Over Limit'));
+      assert.equal(res.status, 400);
+    } finally {
+      Devices.countDocuments = count;
+    }
+    try {
+      assert.equal(await Devices.countDocuments({ username: user.username }), 0);
+      assert.equal(await revision(user._id), 2);
+      await notify.drainAsync();
+    } finally {
+      Object.assign(notify.options, saved);
+    }
+    const sent = broker.published.slice(n).filter((p) => p.topic === 'notification/' + user.username + '/system/devices');
+    assert.deepEqual(sent.map((p) => JSON.parse(p.message).revision), [2]);
   });
 
   await t.test("an administrator's delete raises the owner's revision, not the administrator's", async () => {
@@ -54,11 +146,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const agent = await fixtures.login(app, admin);
     const res = await agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN);
     assert.equal(res.status, 202);
-    assert.equal(await revision(owner._id), 1);
+    assert.equal(await revision(owner._id), 2);
     assert.equal(await revision(admin._id), 0);
   });
 
-  await t.test('the bulk update raises it once', async () => {
+  await t.test('the bulk update raises it before and after its writes', async () => {
     const user = await fixtures.createUser();
     const a = await fixtures.createDevice(user);
     const b = await fixtures.createDevice(user);
@@ -71,7 +163,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         { endpointId: b.endpointId, description: 'Second' },
       ]);
     assert.equal(res.status, 202, res.text);
-    assert.equal(await revision(user._id), 1);
+    assert.equal(await revision(user._id), 2);
   });
 
   await t.test('state from Node-RED does not raise it', async () => {

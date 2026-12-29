@@ -2,29 +2,40 @@
 ///////////////////////////////////////////////////////////////////////////
 // The device-list revision of an account (accounts.devicesRevision)
 ///////////////////////////////////////////////////////////////////////////
-// A counter raised by one after every write to an account's devices, by
-// the code that made the write and before it answers: create, edit and
-// delete in the portal, a delete by an administrator (on the owner), the
-// devices API's bulk update and account deletion. State updates never
-// raise it. The add-in learns it from GET /api/v1/devices (read before
-// the list, so the list is at least as new as its label) and from the
-// retained notification the service publishes when it changes
-// (services/bridge-notifications.js). A raise that fails is logged; the
-// add-in then refreshes its list at the next change.
+// A counter raised by the code that writes an account's devices, before it
+// answers: create, edit and delete in the portal, a delete by an
+// administrator (on the owner), the devices API's bulk update and account
+// deletion. State updates never raise it. The add-in learns it from GET
+// /api/v1/devices (read before the list, so the list is at least as new as
+// its label) and from the retained notification the service publishes
+// when it changes (services/bridge-notifications.js).
+//
+// Without transactions, the routes raise it twice (raiseAsync): before
+// the write, so that if the process stops after the write the account is
+// still behind devicesRevisionPublished and the next sweep publishes it,
+// and after the write, so that a list read after the first raise is never
+// labelled with the newest revision. If either raise fails, the route
+// answers an error.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const Account = require('../models/account');
 
 /**
  * Raises the revision of the account filter names ({ _id } or
- * { username }). Never rejects; resolves whether it was raised.
+ * { username }). Resolves whether an account matched; rejects when the
+ * database fails.
  */
+async function raiseAsync(filter) {
+  const result = await Account.updateOne(filter, {
+    $inc: { devicesRevision: 1 },
+  });
+  return result.matchedCount === 1;
+}
+
+/** As raiseAsync, but never rejects: a failure is logged (resolves false). */
 async function bumpAsync(filter) {
   try {
-    const result = await Account.updateOne(filter, {
-      $inc: { devicesRevision: 1 },
-    });
-    return result.matchedCount === 1;
+    return await raiseAsync(filter);
   } catch (e) {
     logger.log('error', '[Devices] Device-list revision not raised', {
       error: e.name,
@@ -45,4 +56,4 @@ const revisionOf = (account) =>
     ? Math.max(0, account.devicesRevision)
     : 0;
 
-module.exports = { bumpAsync, readAsync, revisionOf };
+module.exports = { raiseAsync, bumpAsync, readAsync, revisionOf };
