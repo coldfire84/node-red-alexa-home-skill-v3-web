@@ -314,6 +314,25 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       }
     });
 
+    await t.test('a publish that fails in a reconnect sweep is retried by the periodic sweep, even for an account already current', async () => {
+      await bridge.whenIdle();
+      const user = await fixtures.createUser();
+      const topic = systemTopic(user.username);
+      await Account.updateOne({ _id: user._id }, { $set: { devicesRevision: 2, devicesRevisionPublished: 2 } });
+      broker.publishError = (t2) => (t2 === topic ? new Error('no ack') : null);
+      try {
+        broker.emit('connect');
+        await bridge.whenIdle();
+      } finally {
+        broker.publishError = () => null;
+      }
+      const n = since();
+      await bridge.sweep('behind');
+      await bridge.whenIdle();
+      assert.deepEqual(revisions(n, topic), [2], 'published again');
+      assert.equal((await Account.findById(user._id).lean()).devicesRevisionPublished, 2);
+    });
+
     await t.test('one rate limiter for every system publish, clears included', async () => {
       await bridge.whenIdle();
       bridge.options.ratePerSecond = 20;

@@ -99,7 +99,9 @@ message is replaced when the name is next verified.
   updates, one retained message per account with its revision.
 - At start-up and after every reconnect to the broker, the revision of
   every verified account that has one, and about every 10 minutes the
-  accounts whose latest revision has not been published yet. Each account
+  accounts whose latest revision has not been published yet, whose last
+  publish failed, or whose device write did not finish (those are raised
+  once more before they are published). Each account
   is published once per sweep, and one account's messages are sent one at
   a time, so an older revision never replaces a newer one. At most 100
   system messages a second, for all of these together.

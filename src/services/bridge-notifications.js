@@ -189,6 +189,18 @@ async function publishCurrentAsync(id) {
   if (!(await send(topic, payload))) {
     stats.failed += 1;
     logger.log('verbose', '[Bridge] Device-list revision not published');
+    // Behind again, so the periodic sweep tries it (the broker may have
+    // lost the message it held)
+    try {
+      await Account.updateOne(
+        { _id: id },
+        { $unset: { devicesRevisionPublished: 1 } }
+      );
+    } catch (e) {
+      logger.log('warn', '[Bridge] Failed publish not recorded', {
+        error: e.name,
+      });
+    }
     return 'failed';
   }
   stats.published += 1;
