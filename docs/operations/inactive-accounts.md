@@ -109,17 +109,17 @@ two lanes:
 - **Account emails**: the emails a person asked for (sign-up,
   verification, password reset, "you already have an account", address
   changes).
-- **Service emails**: the emails the service sends on its own, such as
+- **Operational emails**: the emails the service sends on its own, such as
   this job's warnings, reminders and confirmations, and the emails about
   two copies of one Node-RED install.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `MAIL_HOURLY_LIMIT` | `45` | all emails in any hour, both lanes together (below the provider's lowest hourly limit) |
-| `MAIL_OPERATIONAL_PER_HOUR` | `30` | the most service emails in any hour; it must be below `MAIL_HOURLY_LIMIT` |
+| `MAIL_OPERATIONAL_PER_HOUR` | `30` | the most operational emails in any hour; it must be below `MAIL_HOURLY_LIMIT` |
 
-Service emails may use at most their share. Account emails may use
-everything the service emails have not used, so they always have at least
+Operational emails may use at most their share. Account emails may use
+everything the operational emails have not used, so they always have at least
 15 an hour at the defaults, and all 45 when nothing else is sending. A
 share at or above the total is lowered to one below it, and the log says
 so once at start-up. `MAIL_ACCOUNT_RESERVE`, used before 0.60, is no
