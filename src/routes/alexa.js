@@ -96,18 +96,12 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 // Get State API res.status(200).json(properties);
 ///////////////////////////////////////////////////////////////////////////
-// Read when used, so a test can replace them
-const getStateAddressLimiter = (req, res, next) =>
-  require('../loaders/limiter').getStateAddressLimiter(req, res, next);
-const getStateAccountLimiter = (req, res, next) =>
-  require('../loaders/limiter').getStateAccountLimiter(req, res, next);
+// Only the limit for each device applies: Alexa sends these from Amazon's
+// shared addresses, so a limit by address would refuse every customer at
+// once, and a large setup reads all its devices many times an hour
 router.get(
   '/getstate/:dev_id',
-  // Failed authentications by address first, then the account's budget,
-  // then the limit for each device of the account (loaders/limiter.js)
-  getStateAddressLimiter,
   passport.authenticate(['bearer', 'basic'], { session: false }),
-  getStateAccountLimiter,
   getStateLimiter,
   seenBy(alexaOrNodeRed),
   async (req, res) => {

@@ -1,7 +1,8 @@
 'use strict';
-// GetState has a budget of failed authentications for each address, ahead
-// of authentication, and a budget for each account across its devices,
-// ahead of the limit for each device (loaders/limiter.js).
+// GetState has the limit for each device only. Alexa sends these requests
+// from Amazon's shared addresses, so no limit by address applies before
+// authentication, and no budget for the whole account applies after it:
+// a large setup reads every device many times an hour.
 const assert = require('assert/strict');
 const path = require('path');
 const request = require('supertest');
@@ -18,57 +19,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   } finally {
     require.cache[limiterFile] = saved;
   }
-  const HOUR = 60 * 60 * 1000;
-  const stubs = { address: limiters.getStateAddressLimiter, account: limiters.getStateAccountLimiter };
-  const restore = () => {
-    limiters.getStateAddressLimiter = stubs.address;
-    limiters.getStateAccountLimiter = stubs.account;
-  };
   const getState = (auth, id) => request(app).get('/api/v1/getstate/' + id).set('Authorization', auth).timeout(3000);
 
-  await t.test('the real module has both budgets', async () => {
-    assert.equal(typeof real.getStateAddressLimiter, 'function');
-    assert.equal(typeof real.getStateAccountLimiter, 'function');
-    assert.ok(real.ASSISTANT_LIMITS.getStatePerAccount >= real.GETSTATE_LIMIT);
+  await t.test('the real module has the limit for each device and no other GetState budget', async () => {
+    assert.equal(typeof real.getStateLimiter, 'function');
+    assert.equal(real.getStateAddressLimiter, undefined);
+    assert.equal(real.getStateAccountLimiter, undefined);
+    assert.equal(real.ASSISTANT_LIMITS.getStatePerAccount, undefined);
   });
 
-  await t.test('failed authentications use up the address budget before any lookup', async () => {
+  await t.test('GetState does not pass through an address or account budget', async () => {
     const user = await fixtures.createUser();
     const device = await fixtures.createDevice(user);
-    limiters.getStateAddressLimiter = real.failedAuthLimiter(3, HOUR);
+    const refuse = (req, res) => res.status(429).send();
+    const before = { address: limiters.getStateAddressLimiter, account: limiters.getStateAccountLimiter };
+    limiters.getStateAddressLimiter = refuse;
+    limiters.getStateAccountLimiter = refuse;
     try {
-      for (let i = 0; i < 3; i++) assert.equal((await getState(fixtures.basicAuth(user, 'Wrong-Password-1'), device.endpointId)).status, 401);
-      assert.equal((await getState(fixtures.basicAuth(user), device.endpointId)).status, 429);
+      for (let i = 0; i < 3; i++) assert.equal((await getState(fixtures.basicAuth(user), device.endpointId)).status, 200);
     } finally {
-      restore();
-    }
-  });
-
-  await t.test('authenticated requests do not count toward the address budget', async () => {
-    const user = await fixtures.createUser();
-    const device = await fixtures.createDevice(user);
-    limiters.getStateAddressLimiter = real.failedAuthLimiter(2, HOUR);
-    limiters.getStateAccountLimiter = real.accountLimiter('test', 100);
-    try {
-      for (let i = 0; i < 4; i++) assert.equal((await getState(fixtures.basicAuth(user), device.endpointId)).status, 200);
-    } finally {
-      restore();
-    }
-  });
-
-  await t.test('an account has one budget across its devices', async () => {
-    const user = await fixtures.createUser();
-    const other = await fixtures.createUser();
-    const devices = [];
-    for (let i = 0; i < 4; i++) devices.push(await fixtures.createDevice(user));
-    const theirs = await fixtures.createDevice(other);
-    limiters.getStateAccountLimiter = real.accountLimiter('test', 3);
-    try {
-      for (let i = 0; i < 3; i++) assert.equal((await getState(fixtures.basicAuth(user), devices[i].endpointId)).status, 200);
-      assert.equal((await getState(fixtures.basicAuth(user), devices[3].endpointId)).status, 429);
-      assert.equal((await getState(fixtures.basicAuth(other), theirs.endpointId)).status, 200);
-    } finally {
-      restore();
+      limiters.getStateAddressLimiter = before.address;
+      limiters.getStateAccountLimiter = before.account;
     }
   });
 };

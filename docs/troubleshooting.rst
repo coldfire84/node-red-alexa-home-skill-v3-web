@@ -97,10 +97,9 @@ Yes, throttling. In order to limit potential costs and ensure a good service exp
 The main limits for assistant requests, each over a one-hour window:
 
 * Alexa state requests (for example viewing a device in the Alexa app): 250 per device. Once exceeded you will be unable to request state data on that device until the window ends, and the service tries to show a warning in the Node-RED debug sidebar.
-* Alexa state requests for all the devices of an account together: 5,000 per account.
 * Google Assistant requests (commands and state queries): 1,000 per account.
 * Linking the Alexa skill to your account: 20 per account.
 
-Commands do not count towards the Alexa state limit. Sign-in, registration, other web pages and repeated failed sign-ins from assistant services and to the Alexa state requests also have limits per address, to protect against abuse.
+Commands do not count towards the Alexa state limit. Sign-in, registration, other web pages and repeated failed sign-ins from assistant services also have limits per address, to protect against abuse.
 
 .. note:: These limits are subject to change at any time, without warning.
