@@ -704,9 +704,7 @@ h3.dev-name{margin:0}
 #newDeviceModal .modal-footer>*{margin:0}
 #newDeviceModal #deviceFormDelete:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin-right:auto}
 #newDeviceModal h5.modal-title{font:600 15px/1.2 var(--f-text);letter-spacing:0;margin:22px 0 10px}
-#newDeviceModal .row{margin:0;--bs-gutter-x:16px}
-#newDeviceModal .row>[class^=col]{padding-left:0;padding-right:0}
-#newDeviceModal fieldset{border-top:1px solid var(--line);padding-top:4px;margin-top:8px}
+#newDeviceModal .device-section{border-top:1px solid var(--line);padding-top:4px;margin-top:8px}
 #newDeviceModal .form-check{display:flex;align-items:center;gap:10px;min-height:40px;padding-left:0;margin:0}
 #newDeviceModal .form-check-input{float:none;margin:0;width:20px;height:20px;flex:none}
 #newDeviceModal .form-check br{display:none}
