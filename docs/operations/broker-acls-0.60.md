@@ -112,8 +112,11 @@ node scripts/narrow-broker-acls.js --apply    # narrow
    with an empty retained message. A retained update a client publishes
    during the run can then be lost, and nothing brings it back.
 
-   It refuses, and changes nothing, if the broker cannot be reached or
-   the service account (`MQTT_USER`) is not a superuser. If the broker
+   It refuses, and changes nothing, if the broker cannot be reached, the
+   service account (`MQTT_USER`) is not a superuser, or another
+   `--apply` or `--rollback --apply` is running. The two take one lock (a
+   document in `scriptlocks`), given back when the run ends, so they never
+   overlap; a lock left by a run that died is taken over after 30 minutes. If the broker
    stops taking messages part way through step 4, the access change is
    already done: run `--apply` again to handle the rest. Running it again
    changes nothing more.

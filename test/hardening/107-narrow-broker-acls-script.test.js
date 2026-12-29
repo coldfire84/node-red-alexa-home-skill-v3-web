@@ -257,6 +257,42 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await acls.countDocuments({}), 7);
     });
 
+    await t.test('apply and rollback take one lock: a second run is refused while it is held, and a stale lock is taken over', async () => {
+      const locks = db.db.collection('scriptlocks');
+      const opts = { apply: true, serviceUser: 'service-account', broker: fakeBroker };
+      // While an apply runs (here, during its wait), a rollback and a
+      // second apply are refused and change nothing
+      let during;
+      await migration.narrowAsync(db.db, Object.assign({}, opts, {
+        waitAsync: async () => {
+          const before = await all();
+          during = {
+            held: await locks.countDocuments({}),
+            rollback: await migration.rollbackAsync(db.db, { apply: true }).then(() => 'ran', (e) => e.message),
+            apply: await migration.narrowAsync(db.db, Object.assign({}, opts, { waitAsync: async () => {} })).then(() => 'ran', (e) => e.message),
+            unchanged: JSON.stringify(await all()) === JSON.stringify(before),
+          };
+        },
+      }));
+      assert.equal(during.held, 1);
+      assert.match(during.rollback, /another .* is running.*Nothing was changed/);
+      assert.match(during.apply, /another .* is running.*Nothing was changed/);
+      assert.ok(during.unchanged);
+      assert.equal(await locks.countDocuments({}), 0, 'released at the end');
+      // A dry run does not need the lock
+      await locks.insertOne({ _id: 'narrow-broker-acls', at: new Date(), holder: 'x' });
+      await migration.narrowAsync(db.db, { apply: false, serviceUser: 'service-account', broker: fakeBroker });
+      await migration.rollbackAsync(db.db, { apply: false });
+      await assert.rejects(migration.rollbackAsync(db.db, { apply: true }), /another .* is running/);
+      // A lock left by a run that died is taken over once it is stale
+      await locks.updateOne({ _id: 'narrow-broker-acls' }, { $set: { at: new Date(Date.now() - 2 * 60 * 60 * 1000) } });
+      await migration.narrowAsync(db.db, Object.assign({}, opts, { waitAsync: async () => {} }));
+      assert.equal(await locks.countDocuments({}), 0);
+      // Released after a refusal too
+      await assert.rejects(migration.narrowAsync(db.db, Object.assign({}, opts, { broker: null, waitAsync: async () => {} })), /Nothing was changed/);
+      assert.equal(await locks.countDocuments({}), 0);
+    });
+
     await t.test('copies of a document are not written twice', async () => {
       await migration.narrowAsync(db.db, { apply: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
       await migration.narrowAsync(db.db, { apply: true, serviceUser: 'service-account', broker: fakeBroker, waitAsync: async () => {} });
