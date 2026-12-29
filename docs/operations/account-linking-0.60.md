@@ -20,10 +20,11 @@ grant each link refreshes against is kept as it is.
 
 The Services page has a new **Redirect URLs** field per client, one URL
 per line. Entries must start with `https://`, and cannot have a
-fragment (`#`), a wildcard, a user name or spaces. Each is saved with its
-host in lower case and without the default port (`:443`), as clients send
-it. Linking accepts a redirect_uri only when it is one of these, character
-for character. A
+fragment (`#`), a wildcard, a user name or spaces. The host must be
+written as clients send it: an entry with capital letters in the host, or
+with the default port (`:443`), is refused with a message saying what to
+change. Entries are saved exactly as entered, and linking accepts a
+redirect_uri only when it is one of these, character for character. A
 client with no list shows **Host match only**.
 
 The field exists only from 0.60, so fill it in after the deploy. Leave

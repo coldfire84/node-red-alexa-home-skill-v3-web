@@ -99,14 +99,24 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/OTHER')).status, 200);
   });
 
-  await t.test('an entry is saved with its host in lower case and without the default port', async () => {
-    const application = await fixtures.createApplication('layla.amazon.com');
-    const res = await admin
-      .post('/admin/service/' + application._id)
-      .set('Origin', SITE_ORIGIN)
-      .send({ title: application.title, redirect_uris: ['https://Layla.Amazon.COM:443/api/skill/link/M2Case', 'https://layla.amazon.com/api/skill/link/M2Case', 'https://a.example.test:8443/Cb?x=Y'] });
+  await t.test('an entry with capitals in the host or the default port is refused, not rewritten', async () => {
+    const application = await fixtures.createApplication('layla.amazon.com', [VENDOR]);
+    for (const [bad, hint] of [
+      ['https://Layla.Amazon.COM/api/skill/link/M2Case', /lower case/],
+      ['https://layla.amazon.com:443/api/skill/link/M2Case', /:443/],
+      ['https://layla.amazon.com:443', /:443/],
+      ['https://layla.amazon.com:/api/skill/link/M2Case', /port/],
+    ]) {
+      const res = await admin.post('/admin/service/' + application._id).set('Origin', SITE_ORIGIN).send({ title: application.title, redirect_uris: [bad] });
+      assert.equal(res.status, 400, bad);
+      assert.ok(res.text.includes(bad), 'names the entry: ' + bad);
+      assert.match(res.text, hint, bad);
+      assert.deepEqual((await stored(application._id)).redirect_uris, [VENDOR], 'nothing saved: ' + bad);
+    }
+    const kept = ['https://layla.amazon.com/api/skill/link/M2Case', 'https://a.example.test:8443/Cb?x=Y'];
+    const res = await admin.post('/admin/service/' + application._id).set('Origin', SITE_ORIGIN).send({ title: application.title, redirect_uris: kept });
     assert.equal(res.status, 201);
-    assert.deepEqual((await stored(application._id)).redirect_uris, ['https://layla.amazon.com/api/skill/link/M2Case', 'https://a.example.test:8443/Cb?x=Y']);
+    assert.deepEqual((await stored(application._id)).redirect_uris, kept, 'stored exactly as entered');
     assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/M2Case')).status, 200);
   });
 
