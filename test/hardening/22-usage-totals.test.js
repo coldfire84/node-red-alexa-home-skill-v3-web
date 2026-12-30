@@ -392,175 +392,182 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // One device with no name Alexa can use: left out of discovery
     await fixtures.createDevice(user, { friendlyName: 'N'.repeat(129) });
     const token = await fixtures.bearerToken(user);
-    await usage.flushAsync();
-    const today = () => usage.pendingCounts()[usage.dayOf(new Date())] || {};
-    const count = (key) => today()[key] || 0;
+    // The app's once-a-minute writer would empty the counts in memory
+    // between a command and the reads below: stopped for this test, which
+    // writes when it means to (stopAsync writes what is pending first)
+    await usage.stopAsync();
+    try {
+      const today = () => usage.pendingCounts()[usage.dayOf(new Date())] || {};
+      const count = (key) => today()[key] || 0;
 
-    // Alexa discovery
-    const discovery = await request(app).get('/api/v1/devices').set('Authorization', 'Bearer ' + token);
-    assert.equal(discovery.status, 200);
-    assert.equal(count('discovery.alexa.calls'), 1);
-    assert.equal(count('discovery.alexa.devices'), 1);
-    assert.equal(count('discovery.alexa.leftOut'), 1);
+      // Alexa discovery
+      const discovery = await request(app).get('/api/v1/devices').set('Authorization', 'Bearer ' + token);
+      assert.equal(discovery.status, 200);
+      assert.equal(count('discovery.alexa.calls'), 1);
+      assert.equal(count('discovery.alexa.devices'), 1);
+      assert.equal(count('discovery.alexa.leftOut'), 1);
 
-    // An acknowledged Alexa command
-    const alexaCommand = (messageId) =>
-      request(app)
-        .post('/api/v1/command2')
-        .set('Authorization', 'Bearer ' + token)
-        .send({
-          directive: {
-            header: { namespace: 'Alexa.PowerController', name: 'TurnOn', payloadVersion: '3', messageId, correlationToken: 'c' },
-            endpoint: { scope: { type: 'BearerToken', token }, endpointId: String(plug.endpointId), cookie: {} },
-            payload: {},
-          },
-        })
-        .then((res) => res);
-    const topic = 'command/' + user.username + '/' + plug.endpointId;
-    const published = () => broker.published.filter((p) => p.topic === topic).length;
-    let before = published();
-    const acked = alexaCommand('usage-ack');
-    while (published() === before) await tick(5);
-    broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: 'usage-ack', success: true })));
-    assert.equal((await acked).status, 200);
-    assert.equal(count('commands.alexa.PowerController:TurnOn.success'), 1);
-    assert.equal(count('latency.alexa.lt250'), 1);
+      // An acknowledged Alexa command
+      const alexaCommand = (messageId) =>
+        request(app)
+          .post('/api/v1/command2')
+          .set('Authorization', 'Bearer ' + token)
+          .send({
+            directive: {
+              header: { namespace: 'Alexa.PowerController', name: 'TurnOn', payloadVersion: '3', messageId, correlationToken: 'c' },
+              endpoint: { scope: { type: 'BearerToken', token }, endpointId: String(plug.endpointId), cookie: {} },
+              payload: {},
+            },
+          })
+          .then((res) => res);
+      const topic = 'command/' + user.username + '/' + plug.endpointId;
+      const published = () => broker.published.filter((p) => p.topic === topic).length;
+      let before = published();
+      const acked = alexaCommand('usage-ack');
+      while (published() === before) await tick(5);
+      broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: 'usage-ack', success: true })));
+      assert.equal((await acked).status, 200);
+      assert.equal(count('commands.alexa.PowerController:TurnOn.success'), 1);
+      assert.equal(count('latency.alexa.lt250'), 1);
 
-    // An Alexa command Node-RED never answers: counted once, as a timeout
-    before = published();
-    const unanswered = alexaCommand('usage-timeout');
-    while (published() === before) await tick(5);
-    assert.equal((await unanswered).status, 504);
-    broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: 'usage-timeout', success: true })));
-    assert.equal(count('commands.alexa.PowerController:TurnOn.timeout'), 1);
-    assert.equal(count('latency.alexa.timeout'), 1);
-    assert.equal(count('commands.alexa.PowerController:TurnOn.success'), 1, 'a late answer is not counted again');
-
-    // Google SYNC and EXECUTE
-    const google = (body) =>
-      request(app).post('/api/ghome/action').set('Authorization', 'Bearer ' + token).send(body).then((res) => res);
-    const sync = await google({ requestId: 'usage-sync', inputs: [{ intent: 'action.devices.SYNC' }] });
-    assert.equal(sync.status, 200);
-    assert.equal(count('discovery.google.calls'), 1);
-    assert.equal(count('discovery.google.devices'), sync.body.payload.devices.length);
-    // Google retrying the same SYNC counts once
-    await google({ requestId: 'usage-sync', inputs: [{ intent: 'action.devices.SYNC' }] });
-    assert.equal(count('discovery.google.calls'), 1);
-    before = published();
-    const execute = google({
-      requestId: 'usage-exec',
-      inputs: [{
-        intent: 'action.devices.EXECUTE',
-        payload: { commands: [{ devices: [{ id: String(plug.endpointId) }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }] },
-      }],
-    });
-    while (published() === before) await tick(5);
-    // Node-RED echoes the id each message carries
-    const lastId = () => JSON.parse(broker.published.filter((p) => p.topic === topic).pop().message).requestId;
-    broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: lastId(), success: false })));
-    assert.equal((await execute).status, 200);
-    assert.equal(count('commands.google.OnOff.nodeRedError'), 1);
-    // Two executions for one device: counted once, by the device's final
-    // result, not by the first acknowledgement
-    const successBefore = count('commands.google.OnOff.success');
-    before = published();
-    const twoSteps = google({
-      requestId: 'usage-exec-2',
-      inputs: [{ intent: 'action.devices.EXECUTE', payload: { commands: [{ devices: [{ id: String(plug.endpointId) }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }, { command: 'action.devices.commands.OnOff', params: { on: false } }] }] } }],
-    });
-    while (published() < before + 2) await tick(5);
-    const [first, second] = broker.published.filter((p) => p.topic === topic).slice(-2).map((p) => JSON.parse(p.message).requestId);
-    broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: first, success: true })));
-    broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: second, success: false })));
-    assert.equal((await twoSteps).body.payload.commands[0].errorCode, 'transientError');
-    assert.equal(count('commands.google.OnOff.success'), successBefore);
-    assert.equal(count('commands.google.OnOff.nodeRedError'), 2);
-
-    // Node-RED reported it is offline (presence, when this build has it):
-    // answered at once and counted as bridgeOffline, per Alexa message and
-    // per Google device
-    const { presence } = require(path.join(SRC, 'loaders', 'mqtt'));
-    if (presence) {
-      const ONLINE = Buffer.from(JSON.stringify({ status: 'online', version: '0.5.0' }));
-      broker.emit('message', 'presence/' + user.username + '/nrash-0.5.0-usage', ONLINE);
-      broker.emit('message', 'presence/' + user.username + '/nrash-0.5.0-usage', Buffer.alloc(0));
-      assert.equal(presence.statusOf(user.username), 'offline');
-      // The first command after going offline may be sent as a probe
-      presence.shouldFailFast(user.username);
+      // An Alexa command Node-RED never answers: counted once, as a timeout
       before = published();
-      assert.equal((await alexaCommand('usage-offline')).status, 504);
-      await alexaCommand('usage-offline');
-      assert.equal(count('commands.alexa.PowerController:TurnOn.bridgeOffline'), 1, 'a retry counts once');
-      const offlineExec = await google({
-        requestId: 'usage-offline-exec',
+      const unanswered = alexaCommand('usage-timeout');
+      while (published() === before) await tick(5);
+      assert.equal((await unanswered).status, 504);
+      broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: 'usage-timeout', success: true })));
+      assert.equal(count('commands.alexa.PowerController:TurnOn.timeout'), 1);
+      assert.equal(count('latency.alexa.timeout'), 1);
+      assert.equal(count('commands.alexa.PowerController:TurnOn.success'), 1, 'a late answer is not counted again');
+
+      // Google SYNC and EXECUTE
+      const google = (body) =>
+        request(app).post('/api/ghome/action').set('Authorization', 'Bearer ' + token).send(body).then((res) => res);
+      const sync = await google({ requestId: 'usage-sync', inputs: [{ intent: 'action.devices.SYNC' }] });
+      assert.equal(sync.status, 200);
+      assert.equal(count('discovery.google.calls'), 1);
+      assert.equal(count('discovery.google.devices'), sync.body.payload.devices.length);
+      // Google retrying the same SYNC counts once
+      await google({ requestId: 'usage-sync', inputs: [{ intent: 'action.devices.SYNC' }] });
+      assert.equal(count('discovery.google.calls'), 1);
+      before = published();
+      const execute = google({
+        requestId: 'usage-exec',
         inputs: [{
           intent: 'action.devices.EXECUTE',
           payload: { commands: [{ devices: [{ id: String(plug.endpointId) }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }] },
         }],
       });
-      assert.equal(offlineExec.body.payload.commands[0].errorCode, 'deviceOffline');
-      assert.equal(count('commands.google.OnOff.bridgeOffline'), 1);
-      assert.equal(published(), before, 'nothing sent');
-      // Back to unknown for later tests
+      while (published() === before) await tick(5);
+      // Node-RED echoes the id each message carries
+      const lastId = () => JSON.parse(broker.published.filter((p) => p.topic === topic).pop().message).requestId;
+      broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: lastId(), success: false })));
+      assert.equal((await execute).status, 200);
+      assert.equal(count('commands.google.OnOff.nodeRedError'), 1);
+      // Two executions for one device: counted once, by the device's final
+      // result, not by the first acknowledgement
+      const successBefore = count('commands.google.OnOff.success');
+      before = published();
+      const twoSteps = google({
+        requestId: 'usage-exec-2',
+        inputs: [{ intent: 'action.devices.EXECUTE', payload: { commands: [{ devices: [{ id: String(plug.endpointId) }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }, { command: 'action.devices.commands.OnOff', params: { on: false } }] }] } }],
+      });
+      while (published() < before + 2) await tick(5);
+      const [first, second] = broker.published.filter((p) => p.topic === topic).slice(-2).map((p) => JSON.parse(p.message).requestId);
+      broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: first, success: true })));
+      broker.emit('message', 'response/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ messageId: second, success: false })));
+      assert.equal((await twoSteps).body.payload.commands[0].errorCode, 'transientError');
+      assert.equal(count('commands.google.OnOff.success'), successBefore);
+      assert.equal(count('commands.google.OnOff.nodeRedError'), 2);
+
+      // Node-RED reported it is offline (presence, when this build has it):
+      // answered at once and counted as bridgeOffline, per Alexa message and
+      // per Google device
+      const { presence } = require(path.join(SRC, 'loaders', 'mqtt'));
+      if (presence) {
+        const ONLINE = Buffer.from(JSON.stringify({ status: 'online', version: '0.5.0' }));
+        broker.emit('message', 'presence/' + user.username + '/nrash-0.5.0-usage', ONLINE);
+        broker.emit('message', 'presence/' + user.username + '/nrash-0.5.0-usage', Buffer.alloc(0));
+        assert.equal(presence.statusOf(user.username), 'offline');
+        // The first command after going offline may be sent as a probe
+        presence.shouldFailFast(user.username);
+        before = published();
+        assert.equal((await alexaCommand('usage-offline')).status, 504);
+        await alexaCommand('usage-offline');
+        assert.equal(count('commands.alexa.PowerController:TurnOn.bridgeOffline'), 1, 'a retry counts once');
+        const offlineExec = await google({
+          requestId: 'usage-offline-exec',
+          inputs: [{
+            intent: 'action.devices.EXECUTE',
+            payload: { commands: [{ devices: [{ id: String(plug.endpointId) }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }] },
+          }],
+        });
+        assert.equal(offlineExec.body.payload.commands[0].errorCode, 'deviceOffline');
+        assert.equal(count('commands.google.OnOff.bridgeOffline'), 1);
+        assert.equal(published(), before, 'nothing sent');
+        // Back to unknown for later tests
+        broker.emit('message', 'state/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })));
+      }
+
+      // A state report
       broker.emit('message', 'state/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })));
-    }
+      assert.equal(count('stateReports.received'), presence ? 2 : 1);
 
-    // A state report
-    broker.emit('message', 'state/' + user.username + '/' + plug.endpointId, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })));
-    assert.equal(count('stateReports.received'), presence ? 2 : 1);
+      // Malformed messages from the broker: ignored, not counted, and later
+      // messages still work
+      const countsBefore = JSON.stringify(today());
+      const state = 'state/' + user.username + '/' + plug.endpointId;
+      const response = 'response/' + user.username + '/' + plug.endpointId;
+      for (const [badTopic, payload] of [
+        [state, Buffer.from('not json')],
+        [state, Buffer.from('null')],
+        [state, Buffer.alloc(0)],
+        [state, Buffer.from(JSON.stringify({ payload: { pad: 'x'.repeat(70 * 1024) } }))],
+        [state + '/extra', Buffer.from('{}')],
+        [response, Buffer.from('{"messageId":')],
+        [response, Buffer.alloc(0)],
+        ['response/' + user.username, Buffer.from('{}')],
+      ]) {
+        assert.doesNotThrow(() => broker.emit('message', badTopic, payload, {}), badTopic.slice(0, 40));
+      }
+      assert.equal(JSON.stringify(today()), countsBefore, 'nothing counted');
+      broker.emit('message', state, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })), {});
+      assert.equal(count('stateReports.received'), presence ? 3 : 2);
 
-    // Malformed messages from the broker: ignored, not counted, and later
-    // messages still work
-    const countsBefore = JSON.stringify(today());
-    const state = 'state/' + user.username + '/' + plug.endpointId;
-    const response = 'response/' + user.username + '/' + plug.endpointId;
-    for (const [badTopic, payload] of [
-      [state, Buffer.from('not json')],
-      [state, Buffer.from('null')],
-      [state, Buffer.alloc(0)],
-      [state, Buffer.from(JSON.stringify({ payload: { pad: 'x'.repeat(70 * 1024) } }))],
-      [state + '/extra', Buffer.from('{}')],
-      [response, Buffer.from('{"messageId":')],
-      [response, Buffer.alloc(0)],
-      ['response/' + user.username, Buffer.from('{}')],
-    ]) {
-      assert.doesNotThrow(() => broker.emit('message', badTopic, payload, {}), badTopic.slice(0, 40));
-    }
-    assert.equal(JSON.stringify(today()), countsBefore, 'nothing counted');
-    broker.emit('message', state, Buffer.from(JSON.stringify({ payload: { state: { power: 'ON' } } })), {});
-    assert.equal(count('stateReports.received'), presence ? 3 : 2);
-
-    // Written: counters only, nothing about the account or its devices
-    await usage.flushAsync();
-    const doc = await db.collection('usagedays').findOne({ _id: usage.dayOf(new Date()) });
-    const text = JSON.stringify(doc);
-    for (const secret of [user.username, user.email, String(user._id), 'Usage Plug', 'usage-ack', token]) {
-      assert.ok(!text.includes(secret), 'must not contain ' + secret);
-    }
-    const allowed = new RegExp(
-      '^(_id|day|stateReports\\.received' +
-        '|commands\\.(alexa|google)\\.[A-Za-z][A-Za-z0-9]*(:[A-Za-z][A-Za-z0-9]*)?\\.(' + usage.OUTCOMES.join('|') + ')' +
-        '|latency\\.(alexa|google)\\.(' + usage.LATENCY_FIELDS.join('|') + ')' +
-        '|discovery\\.(alexa|google)\\.(calls|devices|leftOut)' +
-        '|notifications\\.(alexa|google)\\.(' + usage.NOTIFICATION_OUTCOMES.join('|') + ')' +
-        // From 0.62: commands per hour, command times by part, minutes up
-        // and offline, Request Sync calls, days marked incomplete
-        '|hours\\.(alexa|google)\\.\\d{2}' +
-        '|lat\\.(alexa|google)\\.(total|service|node_red|relay)\\.(le\\d+|inf)' +
-        '|lat\\.(alexa|google)\\.avg\\.(r|n)\\.(n|total|service|node_red|relay)' +
-        '|lat\\.(alexa|google)\\.flow\\.(n|ms)|lat\\.alexa\\.relayDropped' +
-        '|avail\\.(upMinutes|offlineMinutes)|gsync\\.(calls|failed)' +
-        '|gaps\\.(uncleanStop|dropped|capped))$'
-    );
-    const leaves = [];
-    (function walk(value, prefix) {
-      if (value && typeof value === 'object' && !(value instanceof Date)) {
-        for (const [k, v] of Object.entries(value)) walk(v, prefix ? prefix + '.' + k : k);
-      } else leaves.push([prefix, value]);
-    })(doc, '');
-    for (const [key, value] of leaves) {
-      assert.match(key, allowed);
-      if (key !== '_id' && key !== 'day') assert.equal(typeof value, 'number', key);
+      // Written: counters only, nothing about the account or its devices
+      await usage.flushAsync();
+      const doc = await db.collection('usagedays').findOne({ _id: usage.dayOf(new Date()) });
+      const text = JSON.stringify(doc);
+      for (const secret of [user.username, user.email, String(user._id), 'Usage Plug', 'usage-ack', token]) {
+        assert.ok(!text.includes(secret), 'must not contain ' + secret);
+      }
+      const allowed = new RegExp(
+        '^(_id|day|stateReports\\.received' +
+          '|commands\\.(alexa|google)\\.[A-Za-z][A-Za-z0-9]*(:[A-Za-z][A-Za-z0-9]*)?\\.(' + usage.OUTCOMES.join('|') + ')' +
+          '|latency\\.(alexa|google)\\.(' + usage.LATENCY_FIELDS.join('|') + ')' +
+          '|discovery\\.(alexa|google)\\.(calls|devices|leftOut)' +
+          '|notifications\\.(alexa|google)\\.(' + usage.NOTIFICATION_OUTCOMES.join('|') + ')' +
+          // From 0.62: commands per hour, command times by part, minutes up
+          // and offline, Request Sync calls, days marked incomplete
+          '|hours\\.(alexa|google)\\.\\d{2}' +
+          '|lat\\.(alexa|google)\\.(total|service|node_red|relay)\\.(le\\d+|inf)' +
+          '|lat\\.(alexa|google)\\.avg\\.(r|n)\\.(n|total|service|node_red|relay)' +
+          '|lat\\.(alexa|google)\\.flow\\.(n|ms)|lat\\.alexa\\.relayDropped' +
+          '|avail\\.(upMinutes|offlineMinutes)|gsync\\.(calls|failed)' +
+          '|gaps\\.(uncleanStop|dropped|capped))$'
+      );
+      const leaves = [];
+      (function walk(value, prefix) {
+        if (value && typeof value === 'object' && !(value instanceof Date)) {
+          for (const [k, v] of Object.entries(value)) walk(v, prefix ? prefix + '.' + k : k);
+        } else leaves.push([prefix, value]);
+      })(doc, '');
+      for (const [key, value] of leaves) {
+        assert.match(key, allowed);
+        if (key !== '_id' && key !== 'day') assert.equal(typeof value, 'number', key);
+      }
+    } finally {
+      usage.start();
     }
   });
 };
