@@ -21,9 +21,8 @@ const mqtt = require('mqtt');
 const { byId } = require('./principals');
 
 const SRC = path.join(__dirname, '..', '..', 'src');
-// A replay under the broker's per-client queue (120 QoS 1 messages by
-// default), and one far over it
-const REPLAYED = 90;
+// Retained messages replayed at once, far over the broker's per-client
+// queue for QoS 1 (120 by default)
 const CUT = Number(process.env.BROKER_TEST_REPLAYED || 3000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const installId = () => crypto.randomUUID();
@@ -165,44 +164,31 @@ async function availabilityChecksAsync({ url, judge, log, restartBrokerAsync }) 
         await Promise.all(list.slice(i, i + 200).map((topic) => publish(alice, topic, '')));
     };
 
-    // Far over the queue: the broker cuts the replay, and the view must
-    // not take the installs past the cut for gone
+    // A replay far over the broker's per-client queue for QoS 1 (120
+    // messages in Mosquitto 1.6): the app subscribes at QoS 0, so it must
+    // arrive in full, with availability/platform's retained message after it
     log('  publishing ' + CUT + ' retained availability messages');
-    const many = await retainAll(CUT);
-    const cut = await webAsync(url, new Set(many));
-    // A plain subscriber at QoS 0, for comparison (recorded, not judged)
-    const plain = await connect(url, 'service');
-    let plainCount = 0;
-    plain.on('message', (topic, m, packet) => {
-      if (packet.retain && topic.startsWith('availability/alice/')) plainCount += 1;
+    const replayed = await retainAll(CUT);
+    // A subscriber at QoS 1, for comparison (recorded, not judged)
+    const qos1 = await connect(url, 'service');
+    let qos1Count = 0;
+    qos1.on('message', (topic, m, packet) => {
+      if (packet.retain && topic.startsWith('availability/alice/')) qos1Count += 1;
     });
-    plain.subscribe('availability/alice/+', { qos: 0 });
-    // Settled by the 30 s fallback when the marker was dropped too (a
-    // decision reads the quiet period)
-    await until(() => cut.rule('alice', 2) === 'wait' && cut.fa.summary().settled, 45000);
-    await sleep(1000);
-    log('  replay of ' + CUT + ': ' + cut.ours.size + ' arrived at QoS 1 before availability/platform (marker ' + (cut.marker ? 'seen' : 'not seen') + '), ' + plainCount + ' at QoS 0');
-    judge(
-      'a replay the broker may have cut is detected: rules 3 to 5 wait',
-      cut.fa.summary().replayCut && cut.ours.size >= 100 && cut.rule('alice', 2) === 'wait',
-      'replayed ' + cut.fa.summary().replayed
-    );
-    await end(plain);
-    await cut.end();
-    await clearAll(many);
-
-    // Under the queue: availability/platform's retained message comes
-    // after the whole replay
-    const replayed = await retainAll(REPLAYED);
+    qos1.subscribe('availability/alice/+', { qos: 1 });
     const started = Date.now();
     web = await webAsync(url, new Set(replayed));
     await until(() => web.marker, 60000);
+    await sleep(1000);
+    log('  replay of ' + CUT + ': ' + web.ours.size + ' before availability/platform at the app\'s QoS, ' + qos1Count + ' to a QoS 1 subscriber');
+    await end(qos1);
     judge(
-      'availability/platform arrives after the whole availability replay (' + REPLAYED + ' retained messages)',
-      web.marker && web.ours.size === REPLAYED,
+      'availability/platform arrives after the whole availability replay (' + CUT + ' retained messages)',
+      web.marker && web.ours.size === CUT,
       'replayed before it: ' + web.ours.size + ', marker after ' + (web.markerAt ? web.markerAt - started : '-') + ' ms'
     );
-    judge('the view settles on that message, before the 30 s fallback', web.fa.summary().settled && !web.fa.summary().replayCut && web.markerAt - web.connectAt < 30000);
+    web.rule('nobody', 1); // a decision reads the view
+    judge('the view settles on that message, before the 30 s fallback', web.fa.summary().settled && web.markerAt - web.connectAt < 30000);
     await until(() => web.fa.summary().brokerUptimeRead, 5000);
     judge('the service account reads $SYS/broker/uptime', web.fa.summary().brokerUptimeRead);
     await clearAll(replayed);

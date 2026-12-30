@@ -58,11 +58,9 @@
 // once availability/+/+ is granted, 30 s have passed since the connect and
 // no retained availability message came for 5 s. On settling, an install
 // that was online before the connect and was not replayed becomes unknown
-// (never offline). The broker keeps at most 120 QoS 1 messages queued for
-// one client by default (Mosquitto 1.6: 20 in flight, 100 queued) and drops
-// the rest, retained replays included: a replay of MAX_REPLAY (100) or more
-// messages may have been cut, so rules 3 to 5 wait until the next connect
-// (FAST_ANSWERS_MAX_REPLAY raises the limit once the broker keeps more).
+// (never offline). Both subscriptions are QoS 0, so the broker's
+// per-client queue (120 QoS 1 messages in Mosquitto 1.6) cannot cut the
+// replay (mqtt-topics.js; test/broker/availability.js replays 3,000).
 //
 // Broker start. The broker saves retained messages on an interval, so a
 // device list replayed soon after a broker start can be older than what
@@ -183,15 +181,6 @@ function modeFromEnv(name) {
   return 'off';
 }
 
-// A replay of this many retained availability messages may have been cut
-// by the broker's per-client queue (settle()). FAST_ANSWERS_MAX_REPLAY
-// raises it once the broker holds more (max_queued_messages)
-const MAX_REPLAY = 100;
-function replayLimitFromEnv() {
-  const n = Number(process.env.FAST_ANSWERS_MAX_REPLAY);
-  return Number.isInteger(n) && n > 0 ? n : MAX_REPLAY;
-}
-
 /** A device id as the lists and commands are compared: canonical text. */
 function deviceKey(id) {
   const canonical = canonicalEndpointId(id);
@@ -214,9 +203,6 @@ function createFastAnswers(options = {}) {
       serviceUser: () => process.env.MQTT_USER,
       maxAccounts: MAX_ACCOUNTS,
       maxRecords: MAX_RECORDS,
-      // Retained availability messages in one replay at which it may have
-      // been cut (see settle())
-      maxReplay: replayLimitFromEnv(),
     },
     options
   );
@@ -455,8 +441,8 @@ function createFastAnswers(options = {}) {
       if (off()) return;
       if (topic === mqttTopics.PLATFORM_AVAILABILITY) return onPlatform();
       if (topic === mqttTopics.BROKER_UPTIME) return onUptime(message);
-      // Every retained availability packet takes a place in the broker's
-      // queue for this client, whatever it holds
+      // Every retained availability packet is part of the replay (the quiet
+      // period of the fallback), whatever it holds
       if (
         packet &&
         packet.retain &&
@@ -504,16 +490,6 @@ function createFastAnswers(options = {}) {
     view.settled = true;
     const pending = [...unmarked];
     unmarked.clear();
-    // Mosquitto 1.6 holds at most max_inflight_messages plus
-    // max_queued_messages QoS 1 messages for a client (20 + 100 by
-    // default) and drops the rest, retained replays included: a replay that
-    // long may have been cut, and the installs past the cut are not known
-    if (replayCut())
-      logger.log(
-        'warn',
-        '[Fast answers] The availability replay may have been cut by the broker: rules 3 to 5 wait until the next connect',
-        { replayed: view.replayed }
-      );
     let unknown = 0;
     for (const account of accounts.values()) {
       for (const install of account.installs.values()) {
@@ -532,9 +508,6 @@ function createFastAnswers(options = {}) {
       notReconfirmed: unknown,
     });
   }
-
-  // Latched for the connection once the count reaches the limit
-  const replayCut = () => view.replayed >= settings.maxReplay;
 
   function isSettled(time) {
     if (!view.connected) return false;
@@ -631,10 +604,9 @@ function createFastAnswers(options = {}) {
     const account = accounts.get(username);
     const hasInstalls =
       Boolean(account) && (account.installs.size > 0 || account.overflow);
-    // A cut replay, or install records not loaded yet: which installs an
-    // account has is not known
-    const membershipKnown =
-      !replayCut() && (recordsLoaded || !settings.installRecords.enabled());
+    // Install records not loaded yet: which installs an account has is not
+    // known
+    const membershipKnown = recordsLoaded || !settings.installRecords.enabled();
     if (!hasInstalls) {
       if (silent === 'off' || full || !membershipKnown) return null;
       return circuitAnswers(username, time) ? 'not_answering' : null;
@@ -880,7 +852,6 @@ function createFastAnswers(options = {}) {
       // Whether $SYS/broker/uptime was read on this connection
       brokerUptimeRead: Boolean(view.uptimeRead),
       replayed: view.replayed || 0,
-      replayCut: replayCut(),
       accounts: accounts.size,
       installs,
       legacyAccounts: legacy,
@@ -956,5 +927,4 @@ module.exports = Object.assign(createFastAnswers(), {
   SILENT,
   RECORD_MS,
   MAX_INSTALLS,
-  MAX_REPLAY,
 });

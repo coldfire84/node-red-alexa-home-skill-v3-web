@@ -25,7 +25,7 @@ module.exports = async (t, { SRC }) => {
   const topics = require(path.join(SRC, 'services', 'mqtt-topics'));
 
   // One view with its own clock, client, install records and switches
-  function setup({ fast = 'on', silent = 'off', records = true, list = [], incident = () => false, maxAccounts, maxRecords, maxReplay } = {}) {
+  function setup({ fast = 'on', silent = 'off', records = true, list = [], incident = () => false, maxAccounts, maxRecords } = {}) {
     const s = { time: 1e12, fast, silent, granted: true, legacyWrites: [], list };
     const client = new EventEmitter();
     client.connected = false;
@@ -51,7 +51,6 @@ module.exports = async (t, { SRC }) => {
       serviceUser: () => 'service-account',
       ...(maxAccounts ? { maxAccounts } : {}),
       ...(maxRecords ? { maxRecords } : {}),
-      ...(maxReplay ? { maxReplay } : {}),
     });
     fa.attach(client);
     const send = (topic, payload, retain = false) =>
@@ -353,30 +352,6 @@ module.exports = async (t, { SRC }) => {
     assert.equal(v.rule('alice', 2), 'device_not_listed', 'A back online at once');
   });
 
-  await t.test('a replay long enough to have been cut by the broker keeps rules 3 to 5 waiting', async () => {
-    const v = setup({ maxReplay: 3 });
-    await v.fa.loadRecordsAsync();
-    v.connect();
-    v.uptime(3600);
-    v.online('alice', A, ['1'], { retain: true });
-    v.online('bob', A, ['1'], { retain: true });
-    v.online('carol', A, ['1'], { retain: true });
-    v.marker();
-    assert.equal(v.fa.summary().replayCut, true);
-    assert.equal(v.rule('alice', 2), 'wait', 'installs past the cut are not known');
-    // Rule 1 still applies
-    assert.equal(v.rule('alice', 2, { connected: false }), 'not_connected');
-    // The next connect with a shorter replay: usable again
-    v.connect();
-    v.uptime(3600);
-    v.online('alice', A, ['1'], { retain: true });
-    v.online('bob', A, ['1'], { retain: true });
-    v.marker();
-    assert.equal(v.fa.summary().replayCut, false);
-    assert.equal(v.rule('alice', 2), 'device_not_listed');
-    assert.equal(fastAnswers.MAX_REPLAY, 100, 'under the 120 Mosquitto 1.6 keeps by default');
-  });
-
   await t.test('older add-ins: unmarked traffic marks the account for 90 days', async () => {
     const v = await ready();
     v.online('alice', A, ['1']);
@@ -479,19 +454,6 @@ module.exports = async (t, { SRC }) => {
     assert.equal(x.rule('dave', 1), 'wait');
     await x.fa.loadRecordsAsync();
     assert.equal(x.rule('dave', 1), 'not_answering');
-    // A cut replay: rule 7 waits too (an install past the cut is not known)
-    const y = await ready({ fast: 'off', silent: 'on', maxReplay: 2 });
-    y.connect();
-    y.uptime(3600);
-    y.online('u1', A, ['1'], { retain: true });
-    y.online('u2', A, ['1'], { retain: true });
-    y.marker();
-    y.advance(10 * MINUTE);
-    for (let i = 0; i < 3; i += 1) {
-      y.fa.timedOut('erin');
-      y.advance(15000);
-    }
-    assert.equal(y.rule('erin', 1), 'wait');
   });
 
   await t.test('restart: offline and older add-in records are loaded, online ones are not', async () => {

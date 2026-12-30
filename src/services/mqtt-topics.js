@@ -75,9 +75,15 @@ const TOPICS = [
   // retained message on a clean close, its Last Will when the connection
   // drops), so the broker keeps one per install while it is connected.
   // The web app reads at most 16 KB of one (services/mqtt-inbound.js).
-  // QoS 1: the empty message that says an install went is not replayed
-  // later, so one lost on the way would leave it counted as connected.
-  // Write only: the add-in never reads its own (acc 2 covers its retained
+  // The add-in publishes at QoS 1; the web app subscribes at QoS 0. Mosquitto
+  // 1.6 holds at most 120 QoS 1 messages for one client (20 in flight, 100
+  // queued) and drops the rest, retained replays included, so at QoS 1 the
+  // replay after each connect was cut past 120 installs (found by the
+  // broker suite, test/broker/availability.js). QoS 0 messages are sent at
+  // once, not queued. A QoS 0 message is lost only when the connection
+  // drops, and every connect replays the retained messages again, so an
+  // empty message lost that way cannot leave an install counted as
+  // connected. Write only: the add-in never reads its own (acc 2 covers its retained
   // messages and its Last Will), and never acc 3
   {
     kind: 'availability',
@@ -85,7 +91,6 @@ const TOPICS = [
     access: 'write',
     levels: '+',
     subscription: 'availability/+/+',
-    qos: 1,
   },
 ];
 
@@ -157,9 +162,12 @@ const SUBSCRIBE_AFTER = {
   [PLATFORM_AVAILABILITY]: AVAILABILITY_SUBSCRIPTION,
 };
 
-// The QoS the web app subscribes to a subscription at
+// The QoS the web app subscribes to a subscription at: 0 for all, so no
+// retained replay is cut by the broker's per-client queue (availability
+// above); availability/platform the same, its retained message then marks
+// the end of the availability replay (services/fast-answers.js)
 function qosOf(subscription) {
-  if (subscription === PLATFORM_AVAILABILITY) return 1;
+  if (subscription === PLATFORM_AVAILABILITY) return 0;
   const entry = READ_TOPICS.find((t) => subscriptionOf(t) === subscription);
   return (entry && entry.qos) || 0;
 }

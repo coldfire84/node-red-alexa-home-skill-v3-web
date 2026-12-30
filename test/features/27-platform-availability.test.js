@@ -88,9 +88,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(JSON.parse(options.will.payload), { schema: 1, status: 'offline' });
   });
 
-  await t.test('the web app subscribes to availability/platform at QoS 1; it is not an inbound account message', () => {
+  await t.test('the web app subscribes to availability/platform at QoS 0; it is not an inbound account message', () => {
     assert.ok(topics.SUBSCRIPTIONS.includes(TOPIC));
-    assert.equal(topics.qosOf(TOPIC), 1);
+    assert.equal(topics.qosOf(TOPIC), 0);
     assert.deepEqual(topics.REQUIRED_SUBSCRIPTIONS, ['state/#', 'response/#']);
     const dropped = inbound.stats.dropped;
     assert.equal(inbound.parse(TOPIC, Buffer.from('{"schema":1,"status":"online"}'), {}), null);

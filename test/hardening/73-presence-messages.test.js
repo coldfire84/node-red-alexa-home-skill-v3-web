@@ -13,7 +13,7 @@ module.exports = async (t, { broker, SRC }) => {
   const { subscriptions } = require(path.join(SRC, 'loaders', 'mqtt'));
   const INSTALL = '0f8e2a4c-1b3d-4e5f-8a9b-0c1d2e3f4a5b';
 
-  await t.test('availability is subscribed at QoS 1 and its grant is recorded per connection', async () => {
+  await t.test('availability is subscribed at QoS 0 and its grant is recorded per connection', async () => {
     const before = broker.subscribe;
     const asked = [];
     broker.subscribe = (filter, options, callback) => asked.push({ filter, options, callback });
@@ -24,14 +24,14 @@ module.exports = async (t, { broker, SRC }) => {
         [
           ['state/#', 0],
           ['response/#', 0],
-          ['availability/+/+', 1],
-          ['availability/platform', 1],
+          ['availability/+/+', 0],
+          ['availability/platform', 0],
         ]
       );
       const availability = asked[2];
       assert.equal(subscriptions.state()['availability/+/+'].state, 'pending');
-      availability.callback(null, [{ topic: 'availability/+/+', qos: 1 }]);
-      assert.deepEqual(subscriptions.state()['availability/+/+'], { state: 'granted', qos: 1 });
+      availability.callback(null, [{ topic: 'availability/+/+', qos: 0 }]);
+      assert.deepEqual(subscriptions.state()['availability/+/+'], { state: 'granted', qos: 0 });
       assert.equal(nodeRedClients.summary().availabilitySubscription, 'granted');
       // The broker's ACL refuses it (return code 128)
       asked.length = 0;
