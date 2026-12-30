@@ -18,6 +18,11 @@ function canSignIn(user) {
   return user.isVerified === true || verifiedBeforeChange(user);
 }
 
+// Marked for deletion (services/account-deletion.js)
+function beingDeleted(user) {
+  return Boolean(user.deleting && user.deleting.at);
+}
+
 // Configure Passport Local Strategy, checking that account is enabled, with user feedback on account disabled
 const authenticate = Account.authenticate();
 passport.use(
@@ -101,7 +106,8 @@ passport.use(
             token.grant &&
             token.grant.active &&
             token.user &&
-            token.user.active
+            token.user.active &&
+            !beingDeleted(token.user)
           ) {
             logger.log(
               'verbose',
@@ -156,6 +162,16 @@ passport.use(
             );
             done(null, false);
           }
+          // The account is being deleted (its tokens go early in the
+          // deletion; refused until then too)
+          else {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, account being deleted: ' +
+                token._id
+            );
+            done(null, false);
+          }
         }
         // No OAuth token found
         else if (!token) {
@@ -178,6 +194,16 @@ passport.use(
   })
 );
 passport.serializeUser(Account.serializeUser());
-passport.deserializeUser(Account.deserializeUser());
+// A session signs in only while its account may: one disabled (active
+// false) or being deleted is signed out on its next request
+const deserialize = Account.deserializeUser();
+passport.deserializeUser((username, done) =>
+  deserialize(username, (err, user) => {
+    if (err) return done(err);
+    if (user && (user.active === false || beingDeleted(user)))
+      return done(null, false);
+    return done(null, user);
+  })
+);
 
 module.exports = passport;
