@@ -58,8 +58,9 @@ answer never stops a device.
 
 A line `The availability replay may have been cut by the broker` means the
 broker held back part of the availability messages after a connect. It
-keeps 120 QoS 1 messages per client by default. Until the next connect, the
-rules for offline installs and devices wait. Once the broker keeps more
+keeps 120 QoS 1 messages per client by default. Until the next connect,
+every rule but the one for a lost broker connection waits, as the installs
+past the cut are not known. Once the broker keeps more
 (`max_queued_messages`), set `FAST_ANSWERS_MAX_REPLAY` below the new limit.
 
 To roll back, set both to `off` and restart. Nothing is stored.

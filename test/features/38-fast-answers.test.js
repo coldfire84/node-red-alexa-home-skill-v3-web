@@ -302,6 +302,21 @@ module.exports = async (t, { SRC }) => {
     assert.equal(w.rule('u0', 2), 'wait', '40 s, but a retained message 2 s ago');
     w.advance(3000);
     assert.equal(w.rule('u0', 2), 'device_not_listed', '5 s quiet after 30 s');
+    // A grant first seen late is quiet for 5 s from then
+    const late = setup();
+    await late.fa.loadRecordsAsync();
+    late.s.granted = false;
+    late.connect();
+    late.uptime(3600);
+    late.advance(MINUTE);
+    assert.equal(late.rule('bob', 2), 'wait');
+    late.s.granted = true;
+    assert.equal(late.rule('bob', 2), 'wait', 'granted just now');
+    late.online('bob', A, ['1'], { retain: true });
+    late.advance(4999);
+    assert.equal(late.rule('bob', 2), 'wait');
+    late.advance(1);
+    assert.equal(late.rule('bob', 2), 'device_not_listed');
     // Under 30 s: not settled however quiet
     const x = setup();
     await x.fa.loadRecordsAsync();
@@ -426,6 +441,59 @@ module.exports = async (t, { SRC }) => {
     assert.equal(z.rule('erin', 2), 'device_not_listed');
   });
 
+  await t.test('fixes: traffic during the replay, rule 7 evidence and records not loaded', async () => {
+    // Unmarked traffic while not settled is judged when the view settles
+    const v = setup();
+    await v.fa.loadRecordsAsync();
+    v.connect();
+    v.uptime(3600);
+    v.state('alice', 1);
+    v.online('bob', A, ['1'], { retain: true });
+    v.state('bob', 1);
+    v.marker();
+    v.online('alice', A, ['1']);
+    assert.equal(v.rule('alice', 2), 'wait', 'alice had no install online: older add-in');
+    assert.equal(v.rule('bob', 2), 'device_not_listed', 'bob: taken to be the install');
+    // Timeouts before a reconnect do not count for rule 7
+    const w = await ready({ fast: 'off', silent: 'on' });
+    w.advance(10 * MINUTE);
+    w.fa.timedOut('carol');
+    w.advance(15000);
+    w.fa.timedOut('carol');
+    w.connect();
+    w.uptime(3600);
+    w.marker();
+    w.advance(10 * MINUTE);
+    w.fa.timedOut('carol');
+    assert.equal(w.rule('carol', 1), 'wait', 'one timeout on this connection');
+    // Rule 7 waits until the install records are loaded
+    const x = setup({ fast: 'off', silent: 'on' });
+    x.connect();
+    x.uptime(3600);
+    x.marker();
+    x.advance(10 * MINUTE);
+    for (let i = 0; i < 3; i += 1) {
+      x.fa.timedOut('dave');
+      x.advance(15000);
+    }
+    assert.equal(x.rule('dave', 1), 'wait');
+    await x.fa.loadRecordsAsync();
+    assert.equal(x.rule('dave', 1), 'not_answering');
+    // A cut replay: rule 7 waits too (an install past the cut is not known)
+    const y = await ready({ fast: 'off', silent: 'on', maxReplay: 2 });
+    y.connect();
+    y.uptime(3600);
+    y.online('u1', A, ['1'], { retain: true });
+    y.online('u2', A, ['1'], { retain: true });
+    y.marker();
+    y.advance(10 * MINUTE);
+    for (let i = 0; i < 3; i += 1) {
+      y.fa.timedOut('erin');
+      y.advance(15000);
+    }
+    assert.equal(y.rule('erin', 1), 'wait');
+  });
+
   await t.test('restart: offline and older add-in records are loaded, online ones are not', async () => {
     const v = setup({
       list: [
@@ -479,8 +547,9 @@ module.exports = async (t, { SRC }) => {
     open = true;
     v.offline('alice', A);
     v.advance(MINUTE);
-    assert.equal(v.rule('alice', 2), 'device_not_listed', 'still online, list still read');
+    assert.equal(v.rule('alice', 2), 'wait', 'two copies: status and list are ambiguous');
     open = false;
+    assert.equal(v.rule('alice', 2), 'device_not_listed', 'still online, list still read');
     v.offline('alice', A);
     recent = true;
     v.advance(MINUTE);

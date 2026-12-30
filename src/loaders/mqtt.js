@@ -87,7 +87,12 @@ const subscriptions =
     {
       gated: true,
       onChange: () => availability.update(),
-      after: mqttTopics.SUBSCRIBE_AFTER,
+      // Only with early answers: their view reads the end of the replay
+      after:
+        fastAnswers.modeFromEnv('FAST_ANSWERS') === 'off' &&
+        fastAnswers.modeFromEnv('FAST_ANSWERS_SILENT') === 'off'
+          ? {}
+          : mqttTopics.SUBSCRIBE_AFTER,
     }
   );
 // Online once the required subscriptions are granted and the database is

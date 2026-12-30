@@ -126,6 +126,8 @@ const MAX_RECORDS = 10000;
 // Caps, as node-red-clients.js
 const MAX_INSTALLS = 20;
 const MAX_ACCOUNTS = 100000;
+// Device ids held in all device lists together (memory)
+const MAX_DEVICE_IDS = 2000000;
 const SUMMARY_MS = 60 * MINUTE_MS;
 
 /** What each rule answers, and which switch it follows. */
@@ -244,6 +246,10 @@ function createFastAnswers(options = {}) {
   let heardFullUntil = 0;
   // username -> { timeouts, firstAt, openUntil, probeAt }
   const circuits = new Map();
+  // Accounts with unmarked traffic while the view was not settled
+  const unmarked = new Set();
+  // Device ids held in all lists, at most MAX_DEVICE_IDS
+  let deviceIds = 0;
   // key -> { rule, mode, at }, oldest first
   const records = new Map();
   // rule|mode|result -> n; rule|mode -> n records that saw no answer
@@ -257,6 +263,12 @@ function createFastAnswers(options = {}) {
   const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
   const recordKey = (username, messageId, endpointId) =>
     JSON.stringify([String(username), String(messageId), String(endpointId)]);
+
+  function setDevices(install, devices) {
+    if (install.devices) deviceIds -= install.devices.size;
+    install.devices = devices;
+    if (devices) deviceIds += devices.size;
+  }
 
   function accountOf(username, create) {
     let account = accounts.get(username);
@@ -314,7 +326,6 @@ function createFastAnswers(options = {}) {
 
   /** message: the parsed payload, or null for an empty one (offline). */
   function onAvailability(username, level, payload, retained, time) {
-    if (retained && !view.settled) view.replayed += 1;
     const account = accountOf(username, true);
     if (!account) return;
     const key = format.clientKey(level, username);
@@ -326,26 +337,31 @@ function createFastAnswers(options = {}) {
       if (safeIncident(username, key)) return;
       install.status = 'offline';
       install.since = time;
-      install.devices = null;
+      setDevices(install, null);
       install.listLive = false;
       install.confirmed = true;
       return;
     }
-    if (retained) view.lastRetainedAt = time;
     install.confirmed = true;
     if (payload.status !== 'online') {
       install.status = 'unknown';
       install.since = time;
-      install.devices = null;
+      setDevices(install, null);
       return;
     }
     if (install.status !== 'online') install.since = time;
     install.status = 'online';
     const read = format.readOnline(payload);
-    install.devices =
-      read && read.inventory === 'valid'
-        ? new Set(read.devices.map(deviceKey))
-        : null;
+    setDevices(install, null);
+    // Only rule 5 reads lists; past the budget an install has no list
+    // (its account waits)
+    if (
+      settings.fastMode() !== 'off' &&
+      read &&
+      read.inventory === 'valid' &&
+      deviceIds + read.devices.length <= MAX_DEVICE_IDS
+    )
+      setDevices(install, new Set(read.devices.map(deviceKey)));
     install.listLive = !retained;
   }
 
@@ -358,8 +374,17 @@ function createFastAnswers(options = {}) {
       if (install) install.marks = true;
       return;
     }
-    // Before the replay is complete an online install may not be known yet
-    if (!isSettled(time)) return;
+    // Before the replay is complete an online install may not be known
+    // yet: judged when the view settles
+    if (!isSettled(time)) {
+      if (unmarked.size < settings.maxAccounts) unmarked.add(username);
+      return;
+    }
+    judgeUnmarked(username, time);
+  }
+
+  function judgeUnmarked(username, time) {
+    const account = accounts.get(username);
     const online = account
       ? [...account.installs.values()].filter((i) => i.status === 'online')
       : [];
@@ -430,6 +455,20 @@ function createFastAnswers(options = {}) {
       if (off()) return;
       if (topic === mqttTopics.PLATFORM_AVAILABILITY) return onPlatform();
       if (topic === mqttTopics.BROKER_UPTIME) return onUptime(message);
+      // Every retained availability packet takes a place in the broker's
+      // queue for this client, whatever it holds
+      if (
+        packet &&
+        packet.retain &&
+        view.connected &&
+        typeof topic === 'string' &&
+        topic.startsWith('availability/')
+      ) {
+        view.replayed += 1;
+        view.lastRetainedAt = now();
+        if (!view.grantSeenAt && availabilityGranted())
+          view.grantSeenAt = view.lastRetainedAt;
+      }
       const inbound = parseInbound(topic, message, packet);
       if (!inbound || inbound.user === settings.serviceUser()) return;
       const time = now();
@@ -463,12 +502,13 @@ function createFastAnswers(options = {}) {
 
   function settle(time, how) {
     view.settled = true;
+    const pending = [...unmarked];
+    unmarked.clear();
     // Mosquitto 1.6 holds at most max_inflight_messages plus
     // max_queued_messages QoS 1 messages for a client (20 + 100 by
     // default) and drops the rest, retained replays included: a replay that
     // long may have been cut, and the installs past the cut are not known
-    view.replayCut = view.replayed >= settings.maxReplay;
-    if (view.replayCut)
+    if (replayCut())
       logger.log(
         'warn',
         '[Fast answers] The availability replay may have been cut by the broker: rules 3 to 5 wait until the next connect',
@@ -480,11 +520,12 @@ function createFastAnswers(options = {}) {
         if (install.status === 'online' && !install.confirmed) {
           install.status = 'unknown';
           install.since = view.disconnectAt;
-          install.devices = null;
+          setDevices(install, null);
           unknown += 1;
         }
       }
     }
+    for (const username of pending) judgeUnmarked(username, time);
     logger.log('verbose', '[Fast answers] Availability view settled', {
       by: how,
       ms: time - view.connectAt,
@@ -492,12 +533,22 @@ function createFastAnswers(options = {}) {
     });
   }
 
+  // Latched for the connection once the count reaches the limit
+  const replayCut = () => view.replayed >= settings.maxReplay;
+
   function isSettled(time) {
     if (!view.connected) return false;
     if (view.settled) return true;
-    if (!availabilityGranted()) return false;
+    if (!availabilityGranted()) {
+      view.grantSeenAt = 0;
+      return false;
+    }
+    // The quiet period counts from when the grant was first seen, so a
+    // grant that came late is not settled before its replay
+    if (!view.grantSeenAt) view.grantSeenAt = time;
     if (
       time - view.connectAt >= SETTLE_MIN_MS &&
+      time - view.grantSeenAt >= SETTLE_QUIET_MS &&
       time - view.lastRetainedAt >= SETTLE_QUIET_MS
     ) {
       settle(time, 'quiet period');
@@ -527,8 +578,10 @@ function createFastAnswers(options = {}) {
     view.brokerStartedAt = null;
     view.uptimeRead = false;
     view.replayed = 0;
-    view.replayCut = false;
+    view.grantSeenAt = 0;
     full = false;
+    // Timeouts before this connection are not evidence (rule 7)
+    circuits.clear();
     // Each online install must be replayed again to stay online
     for (const account of accounts.values())
       for (const install of account.installs.values())
@@ -578,14 +631,17 @@ function createFastAnswers(options = {}) {
     const account = accounts.get(username);
     const hasInstalls =
       Boolean(account) && (account.installs.size > 0 || account.overflow);
+    // A cut replay, or install records not loaded yet: which installs an
+    // account has is not known
+    const membershipKnown =
+      !replayCut() && (recordsLoaded || !settings.installRecords.enabled());
     if (!hasInstalls) {
-      if (silent === 'off' || full) return null;
+      if (silent === 'off' || full || !membershipKnown) return null;
       return circuitAnswers(username, time) ? 'not_answering' : null;
     }
     if (
       fast === 'off' ||
-      view.replayCut ||
-      !recordsLoaded ||
+      !membershipKnown ||
       !settings.installRecords.enabled()
     )
       return null;
@@ -598,10 +654,11 @@ function createFastAnswers(options = {}) {
     let listsTrusted = true;
     let listed = false;
     for (const [key, install] of account.installs) {
+      // Two copies of one install: its status and list are ambiguous
+      if (safeIncident(username, key)) return null;
       if (install.status === 'offline') {
-        // Inside the grace period, or a recent duplicate incident: wait
-        if (time - install.since < GRACE_MS || safeIncident(username, key))
-          return null;
+        // Inside the grace period: wait
+        if (time - install.since < GRACE_MS) return null;
       } else if (install.status === 'online') {
         anyOnline = true;
         if (!install.devices || !trusted(install, time)) listsTrusted = false;
@@ -756,12 +813,14 @@ function createFastAnswers(options = {}) {
           );
           continue;
         }
-        if (r.status !== 'offline' || typeof r.installId !== 'string') continue;
+        if (typeof r.installId !== 'string') continue;
         // What this process saw since it started wins
         if (account.installs.has(r.installId)) continue;
         const install = installOf(account, r.installId, true);
         if (!install) continue;
-        install.status = 'offline';
+        // An online or unknown record is known as unknown until the
+        // replay confirms it, so it keeps its account waiting
+        install.status = r.status === 'offline' ? 'offline' : 'unknown';
         install.since = Number.isFinite(at) ? at : now();
       }
       recordsLoaded = true;
@@ -778,7 +837,12 @@ function createFastAnswers(options = {}) {
 
   /** The account is being deleted: nothing about it stays in memory. */
   function forgetAccount(username) {
+    const account = accounts.get(username);
+    if (account)
+      for (const install of account.installs.values())
+        setDevices(install, null);
     accounts.delete(username);
+    unmarked.delete(username);
     heard.delete(username);
     circuits.delete(username);
     for (const key of [...records.keys()])
@@ -816,7 +880,7 @@ function createFastAnswers(options = {}) {
       // Whether $SYS/broker/uptime was read on this connection
       brokerUptimeRead: Boolean(view.uptimeRead),
       replayed: view.replayed || 0,
-      replayCut: Boolean(view.replayCut),
+      replayCut: replayCut(),
       accounts: accounts.size,
       installs,
       legacyAccounts: legacy,
