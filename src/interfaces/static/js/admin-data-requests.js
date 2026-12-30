@@ -50,11 +50,10 @@
   };
   // The email confirming an erasure
   var MAIL = {
-    sent: 'Account erased. Confirmation email sent.',
+    sent: 'Confirmation email sent.',
     'not sent':
-      'Account erased. The confirmation email failed, so reply from the privacy mailbox.',
-    skipped:
-      'Account erased. The address was not verified, so no confirmation email was sent.',
+      'The confirmation email failed, so reply from the privacy mailbox.',
+    skipped: 'The address was not verified, so no confirmation email was sent.',
   };
   var STATUS = {
     active: ['Active', 'ok'],
