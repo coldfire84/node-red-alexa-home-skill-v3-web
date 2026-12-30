@@ -1073,6 +1073,32 @@ p,li,figcaption{text-wrap:pretty}
 .resend-section .progress{--bs-progress-height:10px;--bs-progress-bg:var(--well);--bs-progress-bar-bg:var(--ink);--bs-progress-border-radius:999px}
 .resend-actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
 
+/* Admin, Data requests */
+.main-content.admin-page#admin-data-requests{max-width:880px}
+.dr-find{margin-top:24px;max-width:600px}
+.dr-find-row{display:flex;gap:8px;align-items:stretch}
+.dr-find-row .form-control{flex:1 1 auto;min-width:0}
+.dr-find-row .btn{flex:none;white-space:nowrap}
+#dr-protected{margin-bottom:24px}
+.dr-facts{display:grid;grid-template-columns:minmax(9rem,max-content) minmax(0,1fr);gap:6px 24px;margin:12px 0 24px;font-size:15px}
+.dr-facts dt{font-weight:500;color:var(--ink-3)}
+.dr-facts dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.dr-holds{max-width:560px;margin-top:12px}
+.admin-table td.dr-zero{color:var(--ink-3)}
+.dr-kept{margin:10px 0 0;padding-left:1.2em;max-width:72ch}
+.dr-kept li{margin-bottom:6px}
+.dr-actions{margin-top:28px}
+.dr-address{font-weight:600;overflow-wrap:anywhere}
+.dr-actions .btn,.dr-confirm .btn{display:inline-flex;align-items:center;gap:8px}
+.dr-confirm{margin-top:20px;padding:20px 22px;border:1px solid var(--danger);border-radius:16px;background:var(--danger-soft)}
+.dr-confirm .form-control{max-width:360px;background-color:var(--sheet)}
+.main-content .dr-confirm .btn-danger{--bs-btn-bg:var(--danger);--bs-btn-color:var(--sheet);--bs-btn-border-color:var(--danger);--bs-btn-hover-bg:var(--danger);--bs-btn-hover-color:var(--sheet);--bs-btn-hover-border-color:var(--danger);--bs-btn-active-bg:var(--danger);--bs-btn-active-color:var(--sheet)}
+@media (max-width:560px){
+  .dr-find-row{flex-direction:column}
+  .dr-facts{grid-template-columns:minmax(0,1fr);gap:2px}
+  .dr-facts dd{margin-bottom:10px}
+}
+
 /* =====================================================================
    Code highlighting and less monospace on the landing page.
    Code is highlighted on the server (services/code-highlight.js) with

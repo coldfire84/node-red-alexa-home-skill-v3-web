@@ -1,0 +1,46 @@
+# Data requests
+
+How to answer a request about a person's data: a copy of it, or its deletion.
+The page is **Admin, Data requests** (`/admin/data-requests`). What is held where, and how each part is exported, deleted or kept, is declared in `src/services/personal-data.js` (decision 0004).
+
+## Before anything
+
+1. Find the account by the username or email address in the request.
+2. Compare the sender of the request with the account's email address on the page. If they differ, ask the person to write from the account's address, or to sign in and use My Account.
+3. Tick "The request came from ..." only when they match.
+
+## A copy of the data
+
+1. Select **Download data**. The file is `data-export-<date>-<time>Z.json`.
+2. Reply to the account's email address with the file attached. Do not send it to any other address.
+3. Delete the downloaded file once it is sent.
+
+The file holds the account, last-used days, linked services, devices with their state, and a list of what is not in the file and why.
+Logs are not in the file. If the person asks for them, search the logs of the last 30 days by hand for their username and IP address.
+
+## Deleting an account
+
+1. Select **Delete account**, type the username, and select **Delete account and data**.
+2. The page shows what was removed. Reply to the person from the privacy mailbox to confirm.
+
+This is the same deletion as My Account and the unused-account task.
+An account shown as "Being deleted" had a deletion stopped part way. **Finish deletion** completes it. The unused-account task also finishes these on its next run.
+
+Admin and service accounts cannot be exported or deleted on this page.
+
+## Restoring a database backup
+
+A backup from before a deletion has the account again. The database keeps the id of every deleted account for 60 days, longer than backups are kept.
+
+1. Before the restore, save the list from the live database:
+   `(umask 077; docker exec red node scripts/reapply-deletions.js --list > deleted.json)`
+2. Restore the backup. Do not open the site yet.
+3. Count, then delete again:
+   `docker exec -i red node scripts/reapply-deletions.js --from /dev/stdin < deleted.json`
+   `docker exec -i red node scripts/reapply-deletions.js --from /dev/stdin --apply < deleted.json`
+4. Delete `deleted.json`.
+
+## Records
+
+Each download and deletion is recorded with the date, the admin and the outcome, under **Recent requests**.
+The record holds no username, address or id of the person, and is kept for 2 years.

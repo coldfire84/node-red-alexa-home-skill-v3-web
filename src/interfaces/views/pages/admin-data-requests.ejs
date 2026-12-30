@@ -1,0 +1,116 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Admin, Data requests (routes/admin-data-requests.js): find an account,
+  // download its data or delete it. The account details come from the
+  // page's script (admin-data-requests.js), never from a URL. Built from
+  // the Admin parts in site.css: the page head, sections, admin tables.
+  const when = (d) => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' : '—';
+  const ACTIONS = { export: 'Data downloaded', delete: 'Account deleted' };
+  const OUTCOMES = { done: 'Done', failed: 'Failed' };
+-%>
+<main id="main">
+<div class="container main-content admin-page" id="admin-data-requests" data-csrf="<%= csrfToken %>" data-admin="<%= user.username %>" data-preview="<%= livePreview ? '1' : '0' %>">
+  <h1>Data requests</h1>
+  <p class="admin-lede">Find an account to send its owner a copy of their data, or to delete it at their request. Before either, check that the request came from the account's email address.</p>
+
+  <form id="dr-find" class="dr-find" novalidate>
+    <label for="dr-query" class="form-label">Username or email address</label>
+    <div class="dr-find-row">
+      <input id="dr-query" name="query" class="form-control" type="text" autocomplete="off" spellcheck="false" maxlength="254" aria-describedby="dr-query-help">
+      <button type="submit" class="btn btn-primary" id="dr-find-button">Find account</button>
+    </div>
+    <p id="dr-query-help" class="form-text">Any letter case. A previous address waiting for a change to be verified is found too.</p>
+  </form>
+
+  <div id="dr-message" class="alert alert-danger d-none mt-3" role="alert"></div>
+  <p id="dr-live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <section id="dr-none" class="resend-section d-none" aria-labelledby="dr-none-heading">
+    <h2 id="dr-none-heading" tabindex="-1">No account found</h2>
+    <p>No account has this username or email address. Check the spelling, or search for the other one.</p>
+  </section>
+
+  <section id="dr-matches" class="resend-section d-none" aria-labelledby="dr-matches-heading">
+    <h2 id="dr-matches-heading" tabindex="-1">Accounts found</h2>
+    <p>More than one account has this address. Choose the one the request is about.</p>
+    <div class="table-responsive">
+      <table class="table admin-table">
+        <thead><tr><th scope="col">Username</th><th scope="col">Email address</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody id="dr-match-rows"></tbody>
+      </table>
+    </div>
+    <p id="dr-more" class="stats-note d-none">Only the first 10 are shown. Search by username to find another.</p>
+  </section>
+
+  <section id="dr-account" class="resend-section d-none" aria-labelledby="dr-account-heading">
+    <h2 id="dr-account-heading" tabindex="-1"></h2>
+    <dl class="dr-facts" id="dr-facts"></dl>
+    <div id="dr-protected" class="app-alert d-none"><%- icon('warning-circle') %><span>Admin and service accounts cannot be exported or deleted here.</span></div>
+
+    <h3>What we hold</h3>
+    <div class="table-responsive dr-holds">
+      <table class="table admin-table">
+        <thead><tr><th scope="col">Data</th><th scope="col" class="num">Items</th></tr></thead>
+        <tbody id="dr-hold-rows"></tbody>
+      </table>
+    </div>
+    <details class="stats-how">
+      <summary>Kept after a deletion</summary>
+      <ul class="dr-kept" id="dr-kept"></ul>
+    </details>
+
+    <div id="dr-actions" class="dr-actions">
+      <div class="form-check dr-check">
+        <input class="form-check-input" type="checkbox" id="dr-checked" aria-describedby="dr-check-help">
+        <label class="form-check-label" for="dr-checked">The request came from <span id="dr-check-address" class="dr-address"></span></label>
+      </div>
+      <p class="form-text" id="dr-check-help">Compare the sender of the request with this address. Send the file and your reply to this address only.</p>
+      <div class="resend-actions">
+        <button type="button" class="btn btn-primary" id="dr-export" disabled aria-describedby="dr-actions-help"><%- icon('download-simple') %><span>Download data</span></button>
+        <button type="button" class="btn btn-outline-danger" id="dr-delete-open" disabled aria-expanded="false" aria-controls="dr-confirm" aria-describedby="dr-actions-help"><%- icon('trash') %><span id="dr-delete-open-text">Delete account</span></button>
+      </div>
+      <p class="form-text" id="dr-actions-help">Tick the box above to download or delete.</p>
+    </div>
+
+    <section id="dr-confirm" class="dr-confirm d-none" aria-labelledby="dr-confirm-heading">
+      <h3 id="dr-confirm-heading" tabindex="-1">Delete this account</h3>
+      <p>The account and everything listed under "What we hold" are removed straight away. This cannot be undone.</p>
+      <label for="dr-confirm-username" class="form-label">Type the username to confirm</label>
+      <input id="dr-confirm-username" class="form-control" type="text" autocomplete="off" spellcheck="false" aria-describedby="dr-confirm-help">
+      <p class="form-text" id="dr-confirm-help">Letter case must match.</p>
+      <div class="resend-actions">
+        <button type="button" class="btn btn-danger" id="dr-delete" disabled>Delete account and data</button>
+        <button type="button" class="btn btn-outline-secondary" id="dr-cancel">Cancel</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="dr-result" class="resend-section d-none" aria-labelledby="dr-result-heading">
+    <h2 id="dr-result-heading" tabindex="-1">Account deleted</h2>
+    <p id="dr-result-text"></p>
+    <div class="table-responsive dr-holds">
+      <table class="table admin-table">
+        <thead><tr><th scope="col">Removed</th><th scope="col" class="num">Items</th></tr></thead>
+        <tbody id="dr-removed-rows"></tbody>
+      </table>
+    </div>
+    <p>Reply to the person from the privacy mailbox to confirm the deletion.</p>
+  </section>
+
+  <section class="resend-section" aria-labelledby="dr-recent-heading">
+    <h2 id="dr-recent-heading">Recent requests</h2>
+    <p id="dr-recent-empty" class="stats-note<%= recent.length ? ' d-none' : '' %>">No data requests have been handled in the last 2 years.</p>
+    <div class="table-responsive<%= recent.length ? '' : ' d-none' %>" id="dr-recent-table">
+      <table class="table admin-table">
+        <caption>The latest 20. Records hold no details of the person who asked and are kept for 2 years.</caption>
+        <thead><tr><th scope="col">Date</th><th scope="col">Request</th><th scope="col">Admin</th><th scope="col">Outcome</th></tr></thead>
+        <tbody id="dr-recent-rows">
+          <% recent.forEach(function (r) { %><tr><td class="date" data-label="Date"><%= when(r.at) %></td><td data-label="Request"><%= ACTIONS[r.action] || r.action %></td><td data-label="Admin"><%= r.by %></td><td data-label="Outcome"><%= OUTCOMES[r.outcome] || r.outcome || '—' %></td></tr><% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</main>
+<script src="/static/js/admin-data-requests.js"></script>
+<%- include('../fragments/footer'); -%>

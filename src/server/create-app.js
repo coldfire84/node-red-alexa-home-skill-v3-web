@@ -409,6 +409,7 @@ function createApp({ sessionStore, cookieSecret }) {
     '/admin',
     englishOnly(),
     require('../routes/admin-tasks'),
+    require('../routes/admin-data-requests'),
     require('../routes/admin')
   );
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
