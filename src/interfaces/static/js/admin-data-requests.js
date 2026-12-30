@@ -43,7 +43,7 @@
       : Number(n).toLocaleString('en-GB');
   };
   var ACTIONS = { export: 'Data downloaded', delete: 'Account deleted' };
-  var OUTCOMES = { done: 'Done', failed: 'Failed' };
+  var OUTCOMES = { done: 'Done', failed: 'Failed', started: 'Not finished' };
   var STATUS = {
     active: 'Active',
     disabled: 'Disabled',
@@ -271,7 +271,7 @@
     busy = true;
     syncButtons();
     message('');
-    post('export', { id: current.id })
+    post('export', { id: current.id, email: current.email })
       .then(function (res) {
         var name = /filename="([^"]+)"/.exec(
           res.headers.get('Content-Disposition') || ''
@@ -327,7 +327,11 @@
     message('');
     var username = $('dr-confirm-username').value;
     var name = current.username;
-    postJson('delete', { id: current.id, username: username })
+    postJson('delete', {
+      id: current.id,
+      username: username,
+      email: current.email,
+    })
       .then(function (out) {
         hideResults();
         $('dr-result-text').textContent =

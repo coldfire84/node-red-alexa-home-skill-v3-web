@@ -6,17 +6,17 @@
   // the Admin parts in site.css: the page head, sections, admin tables.
   const when = (d) => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' : '—';
   const ACTIONS = { export: 'Data downloaded', delete: 'Account deleted' };
-  const OUTCOMES = { done: 'Done', failed: 'Failed' };
+  const OUTCOMES = { done: 'Done', failed: 'Failed', started: 'Not finished' };
 -%>
 <main id="main">
 <div class="container main-content admin-page" id="admin-data-requests" data-csrf="<%= csrfToken %>" data-admin="<%= user.username %>" data-preview="<%= livePreview ? '1' : '0' %>">
   <h1>Data requests</h1>
   <p class="admin-lede">Find an account to send its owner a copy of their data, or to delete it at their request. Before either, check that the request came from the account's email address.</p>
 
-  <form id="dr-find" class="dr-find" novalidate>
+  <form id="dr-find" class="dr-find" method="post" action="/admin/data-requests" novalidate>
     <label for="dr-query" class="form-label">Username or email address</label>
     <div class="dr-find-row">
-      <input id="dr-query" name="query" class="form-control" type="text" autocomplete="off" spellcheck="false" maxlength="254" aria-describedby="dr-query-help">
+      <input id="dr-query" class="form-control" type="text" autocomplete="off" spellcheck="false" maxlength="254" aria-describedby="dr-query-help">
       <button type="submit" class="btn btn-primary" id="dr-find-button">Find account</button>
     </div>
     <p id="dr-query-help" class="form-text">Any letter case. A previous address waiting for a change to be verified is found too.</p>

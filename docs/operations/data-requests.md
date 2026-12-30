@@ -42,5 +42,5 @@ A backup from before a deletion has the account again. The database keeps the id
 
 ## Records
 
-Each download and deletion is recorded with the date, the admin and the outcome, under **Recent requests**.
+Each download and deletion is recorded with the date, the admin and the outcome, under **Recent requests**. The record is written before the action. "Not finished" means the action stopped part way. Find the account again to check.
 The record holds no username, address or id of the person, and is kept for 2 years.

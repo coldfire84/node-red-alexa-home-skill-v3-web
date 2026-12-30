@@ -34,6 +34,9 @@ module.exports = async (t, { fixtures, SRC }) => {
     const dry = await deleted.reapplyAsync(list.concat([{ id: 'bad' }, { id: '0123456789abcdef01234567' }]));
     assert.deepEqual(dry, { listed: 3, invalid: 1, present: 1, deleted: 0, failed: 0 });
     assert.ok(await Account.exists({ _id: u._id }));
+    await assert.rejects(deleted.reapplyAsync({ id: list[0].id }, { apply: true }), /not an array/);
+    await assert.rejects(deleted.reapplyAsync(list.concat([{ id: 'bad' }]), { apply: true }), /Nothing was deleted/);
+    assert.ok(await Account.exists({ _id: u._id }));
     const applied = await deleted.reapplyAsync(list, { apply: true });
     assert.equal(applied.deleted, 1);
     assert.equal(await Account.exists({ _id: u._id }), null);

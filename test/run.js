@@ -110,7 +110,16 @@ broker.publish = (topic, message, options, callback) => {
   if (!error) broker.published.push({ topic, message: String(message), options: options || {} });
   if (typeof callback === 'function') setImmediate(() => callback(error || undefined));
 };
-broker.subscribe = () => {};
+// The app's own subscriptions (kind/+/...) are never answered here. One for
+// a single account (availability/<username>/+, account deletion) is.
+broker.subscribed = [];
+broker.subscribe = (filter, options, callback) => {
+  broker.subscribed.push(filter);
+  const levels = String(filter).split('/');
+  if (typeof callback === 'function' && levels[0] === 'availability' && levels[1] !== '+')
+    setImmediate(() => callback(null, [{ topic: filter, qos: 0 }]));
+};
+broker.unsubscribe = () => {};
 stub(fromSrc('mqtt'), {
   connect: (url, options) => {
     broker.connectOptions = options;

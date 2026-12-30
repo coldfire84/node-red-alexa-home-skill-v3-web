@@ -15,7 +15,11 @@
 //      docker exec -i red node scripts/reapply-deletions.js --from /dev/stdin --apply < deleted.json
 // Without --apply it only counts the accounts it would delete.
 // --list writes JSON (ids, dates, reasons) to standard output; the other
-// modes print counts only. Exit status: 0 done; 1 failed; 2 usage error.
+// modes print counts only. Exit status: 0 done; 1 failed, or the list has
+// entries without a valid id (with --apply nothing is then deleted); 2
+// usage error. Sessions and broker messages are not in a database backup,
+// so a restore does not bring them back; the script removes the database
+// records only.
 'use strict';
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
@@ -64,7 +68,7 @@ async function main(o, writeOut) {
         resolve
       )
     );
-    return counts.failed ? 1 : 0;
+    return counts.failed || counts.invalid ? 1 : 0;
   } finally {
     await mongoose.disconnect();
   }

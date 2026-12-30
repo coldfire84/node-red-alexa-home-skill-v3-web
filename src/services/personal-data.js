@@ -192,11 +192,13 @@ const STORES = [
     notExported: 'They hold the username only. They expire after 24 hours.',
     stage: 'records',
     // A session left behind would sign in as a new account that takes the
-    // same username before it expires
-    remove: (account) =>
-      hasUsername(account)
-        ? sessions().removeForUsernameAsync(account.username)
-        : 0,
+    // same username before it expires. A store failure stops the first
+    // pass, so the account is not removed with its sessions still there.
+    remove: (account, { again = false } = {}) => {
+      if (!hasUsername(account)) return 0;
+      const removing = sessions().removeForUsernameAsync(account.username);
+      return again ? removing.catch(() => 0) : removing;
+    },
     count: (account) =>
       hasUsername(account)
         ? sessions().countForUsernameAsync(account.username)

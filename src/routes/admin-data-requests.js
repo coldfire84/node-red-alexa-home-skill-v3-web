@@ -116,6 +116,7 @@ router.post(
   action('Export', async (req, res) => {
     const out = await dataRequests.exportAsync({
       id: body(req).id,
+      email: body(req).email,
       by: req.user.username,
     });
     res.set(
@@ -133,6 +134,7 @@ router.post(
     const out = await dataRequests.deleteAsync({
       id: body(req).id,
       username: body(req).username,
+      email: body(req).email,
       by: req.user.username,
     });
     res.json(Object.assign(out, { recent: await dataRequests.recentAsync() }));

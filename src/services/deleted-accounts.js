@@ -22,20 +22,33 @@ async function listAsync() {
   }));
 }
 
+const validId = (entry) =>
+  Boolean(entry) && typeof entry.id === 'string' && OBJECT_ID.test(entry.id);
+
 /**
  * For each entry of list ({ id, reason }), the account with that id, if
  * the database has it, is deleted again (apply) or counted (apply false).
- * Resolves { listed, invalid, present, deleted, failed }.
+ * Resolves { listed, invalid, present, deleted, failed }. A list that is
+ * not an array is refused, and so is any entry without a valid id when
+ * applying: then nothing is deleted.
  */
 async function reapplyAsync(list, { apply = false } = {}) {
+  if (!Array.isArray(list)) throw new TypeError('The list is not an array');
+  const invalid = list.filter((entry) => !validId(entry)).length;
+  if (apply && invalid > 0)
+    throw new TypeError(
+      'The list has ' +
+        invalid +
+        ' entries without a valid id. Nothing was deleted.'
+    );
   const counts = { listed: 0, invalid: 0, present: 0, deleted: 0, failed: 0 };
-  for (const entry of Array.isArray(list) ? list : []) {
+  for (const entry of list) {
     counts.listed += 1;
-    const id = entry && entry.id;
-    if (typeof id !== 'string' || !OBJECT_ID.test(id)) {
+    if (!validId(entry)) {
       counts.invalid += 1;
       continue;
     }
+    const id = entry.id;
     const account = await Account.findById(id).select('_id username').lean();
     if (!account) continue;
     counts.present += 1;

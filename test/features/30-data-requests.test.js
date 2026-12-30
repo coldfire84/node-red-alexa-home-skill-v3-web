@@ -125,7 +125,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .post('/admin/data-requests/delete')
       .set('Origin', fixtures.OTHER_ORIGIN)
       .set('X-CSRF-Token', csrf)
-      .send({ id: String(u._id), username: u.username });
+      .send({ id: String(u._id), username: u.username, email: u.email });
     assert.equal(other.status, 403);
     assert.ok(await Account.exists({ _id: u._id }));
   });
@@ -163,7 +163,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('download: one JSON file, no address in its name, no secrets, a record with no details', async () => {
     const s = await seed();
     const stored = await Account.collection.findOne({ _id: s.account._id });
-    const res = await call('export', { id: String(s.account._id) }).buffer(true).parse((r, cb) => {
+    const res = await call('export', { id: String(s.account._id), email: s.account.email }).buffer(true).parse((r, cb) => {
       let text = '';
       r.on('data', (c) => (text += c));
       r.on('end', () => cb(null, text));
@@ -187,11 +187,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('admin and service accounts are refused', async () => {
     const other = await fixtures.createUser({ superuser: true });
-    assert.equal((await call('export', { id: String(other._id) })).status, 403);
-    assert.equal((await call('delete', { id: String(other._id), username: other.username })).status, 403);
+    assert.equal((await call('export', { id: String(other._id), email: other.email })).status, 403);
+    assert.equal((await call('delete', { id: String(other._id), username: other.username, email: other.email })).status, 403);
     assert.ok(await Account.exists({ _id: other._id }));
     const service = await Account.findOne({ username: process.env.MQTT_USER }).lean();
-    if (service) assert.equal((await call('export', { id: String(service._id) })).status, 403);
+    if (service) assert.equal((await call('export', { id: String(service._id), email: service.email })).status, 403);
     assert.equal(dataRequests.protectedReason({ username: process.env.MQTT_USER.toUpperCase(), superuser: false }), 'service');
     const detail = await call('detail', { id: String(other._id) });
     assert.equal(detail.body.account.protected, 'admin');
@@ -200,7 +200,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('delete needs the username typed exactly', async () => {
     const u = await fixtures.createUser();
     for (const username of [undefined, '', u.username.toUpperCase(), u.username + ' ']) {
-      const res = await call('delete', { id: String(u._id), username });
+      const res = await call('delete', { id: String(u._id), username, email: u.email });
       assert.equal(res.status, 400);
     }
     assert.ok(await Account.exists({ _id: u._id }));
@@ -222,7 +222,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(await accountDeletion.markAsync(job.account, { reason: 'inactive', at }), true);
     assert.equal(await accountDeletion.finishAsync(job.account, at), true);
 
-    const res = await call('delete', { id: String(adminCase.account._id), username: adminCase.account.username });
+    const res = await call('delete', { id: String(adminCase.account._id), username: adminCase.account.username, email: adminCase.account.email });
     assert.equal(res.status, 200);
     assert.equal(res.body.removed.find((h) => h.name === 'devices').count, 2);
     await tick();
@@ -265,15 +265,74 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     await Account.updateOne({ _id: s.account._id }, { $set: { deleting: { at, reason: 'self' } } });
     const detail = await call('detail', { id: String(s.account._id) });
     assert.equal(detail.body.account.status, 'deleting');
-    assert.equal((await call('export', { id: String(s.account._id) })).status, 409);
+    assert.equal((await call('export', { id: String(s.account._id), email: s.account.email })).status, 409);
     const signIn = await request(app).post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: s.account.username, password: fixtures.PASSWORD });
     assert.equal(signIn.headers.location, '/login');
-    const res = await call('delete', { id: String(s.account._id), username: s.account.username });
+    const res = await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
     assert.equal(res.status, 200);
     assert.equal(await Account.exists({ _id: s.account._id }), null);
     const record = await DeletedAccount.findById(s.account._id).lean();
     assert.equal(record.reason, 'self', 'the first reason stays');
-    assert.equal((await call('delete', { id: String(s.account._id), username: s.account.username })).status, 404);
+    assert.equal((await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email })).status, 404);
+  });
+
+  await t.test('an address changed since the page was shown: no download or deletion', async () => {
+    const s = await seed();
+    const id = String(s.account._id);
+    assert.equal((await call('export', { id, email: 'other@example.test' })).status, 409);
+    assert.equal((await call('export', { id })).status, 409);
+    const del = await call('delete', { id, username: s.account.username, email: 'other@example.test' });
+    assert.equal(del.status, 409);
+    assert.ok(await Account.exists({ _id: s.account._id }));
+  });
+
+  await t.test('the request record is written first; without it nothing happens', async () => {
+    const s = await seed();
+    const create = AdminAudit.create;
+    AdminAudit.create = async () => {
+      throw new Error('write refused');
+    };
+    try {
+      const res = await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
+      assert.equal(res.status, 500);
+      assert.ok(await Account.exists({ _id: s.account._id }));
+      assert.equal((await call('export', { id: String(s.account._id), email: s.account.email })).status, 500);
+    } finally {
+      AdminAudit.create = create;
+    }
+  });
+
+  await t.test('a session store failure stops the deletion before the account goes', async () => {
+    const s = await seed();
+    const original = sessions.removeForUsernameAsync;
+    sessions.removeForUsernameAsync = async () => {
+      throw new Error('store down');
+    };
+    try {
+      const res = await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
+      assert.equal(res.status, 500);
+      const left = await Account.findById(s.account._id).lean();
+      assert.ok(left && left.deleting && left.deleting.at, 'still there, marked');
+    } finally {
+      sessions.removeForUsernameAsync = original;
+    }
+    const finish = await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
+    assert.equal(finish.status, 200);
+    assert.equal(await sessions.countForUsernameAsync(s.account.username), 0);
+    const records = await AdminAudit.find({ subject: 'data-request', action: 'delete' }).sort({ at: -1 }).limit(2).lean();
+    assert.deepEqual(records.map((r) => r.outcome), ['done', 'failed']);
+  });
+
+  await t.test('the broker is asked again for the account\'s retained availability messages', async () => {
+    const s = await seed();
+    broker.subscribed.length = 0;
+    await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
+    assert.ok(broker.subscribed.includes('availability/' + s.account.username + '/+'));
+  });
+
+  await t.test('the find form never puts the query in a URL', () => {
+    assert.match(pageRes.text, /<form id="dr-find"[^>]*method="post"/);
+    assert.doesNotMatch(pageRes.text, /name="query"/);
   });
 
   await t.test('no username, address or exported value in the logs', async () => {
@@ -296,8 +355,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       lines.length = 0;
       await call('find', { query: s.account.email });
       await call('detail', { id: String(s.account._id) });
-      await call('export', { id: String(s.account._id) });
-      await call('delete', { id: String(s.account._id), username: s.account.username });
+      await call('export', { id: String(s.account._id), email: s.account.email });
+      await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
       const ownDeleted = await own.agent.delete('/account/' + own.account._id).set('Origin', SITE_ORIGIN);
       assert.equal(ownDeleted.status, 202);
       await tick();

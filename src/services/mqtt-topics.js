@@ -302,6 +302,12 @@ function availabilityTopic(username, level) {
   return 'availability/' + username + '/' + level;
 }
 
+// The account's availability messages (availability/<username>/+), or null
+function availabilityFilter(username) {
+  if (!isSafeLevel(username)) return null;
+  return 'availability/' + username + '/+';
+}
+
 // A command for one device of the account
 function commandTopic(username, endpointId) {
   return 'command/' + username + '/' + endpointId;
@@ -339,6 +345,7 @@ module.exports = {
   notificationSystemTopic,
   notificationUserTopic,
   availabilityTopic,
+  availabilityFilter,
   commandTopic,
   messageTopic,
 };

@@ -63,6 +63,8 @@ function createNodeRedClients(options = {}) {
   // The web app's MQTT client (attach())
   let mqttClient = null;
   const clearTimeoutMs = options.clearTimeoutMs || 5000;
+  // How long the retained messages take to arrive after a subscription
+  const retainedWaitMs = options.retainedWaitMs || 300;
   // usernames that sent any availability message since the last connect
   let withAvailability = new Set();
   // username -> last response or state message (ms)
@@ -193,13 +195,52 @@ function createNodeRedClients(options = {}) {
     });
   }
 
+  // Subscribes to the account's availability topics on their own for a
+  // moment: the broker sends each retained message on them again, so the
+  // list above also has any this process missed or dropped. Never rejects.
+  function refreshAsync(username) {
+    const filter = mqttTopics.availabilityFilter(username);
+    if (!filter || typeof mqttClient.subscribe !== 'function')
+      return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      let wait = null;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        clearTimeout(wait);
+        try {
+          // The web app's own availability/+/+ subscription stays
+          mqttClient.unsubscribe(filter);
+        } catch (e) {
+          // Nothing to undo
+        }
+        resolve();
+      };
+      const timer = setTimeout(finish, clearTimeoutMs);
+      if (timer.unref) timer.unref();
+      try {
+        mqttClient.subscribe(filter, { qos: 0 }, (err) => {
+          if (err) return finish();
+          wait = setTimeout(finish, retainedWaitMs);
+          if (wait.unref) wait.unref();
+        });
+      } catch (e) {
+        finish();
+      }
+    });
+  }
+
   /**
    * The account is being deleted: clears the retained availability message
    * of each of its installs. Resolves how many were cleared; never rejects.
    */
   async function clearAccountAsync(username) {
+    if (!mqttClient || preview.enabled()) return 0;
+    await refreshAsync(username);
     const topics = installTopics(username);
-    if (topics.length === 0 || !mqttClient || preview.enabled()) return 0;
+    if (topics.length === 0) return 0;
     let cleared = 0;
     for (const topic of topics) {
       if (!(await publishEmpty(topic))) continue;

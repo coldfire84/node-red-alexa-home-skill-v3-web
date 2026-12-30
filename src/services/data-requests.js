@@ -150,20 +150,48 @@ async function detailAsync(id) {
   };
 }
 
-async function auditAsync(by, action, outcome) {
+// The request record is written before the action ('started'): when it
+// cannot be written, nothing is exported or deleted
+async function startAsync(by, action) {
+  const record = await AdminAudit.create({
+    subject: SUBJECT,
+    at: new Date(),
+    by,
+    action,
+    outcome: 'started',
+  });
+  return record._id;
+}
+
+// Never rejects: the record then stays 'started', shown as not finished
+async function endAsync(recordId, outcome) {
   try {
-    await AdminAudit.create({
-      subject: SUBJECT,
-      at: new Date(),
-      by,
-      action,
-      outcome,
-    });
+    await AdminAudit.updateOne({ _id: recordId }, { $set: { outcome } });
   } catch (e) {
-    logger.log('warn', '[Data requests] Record not written', {
+    logger.log('warn', '[Data requests] Record not updated', {
       error: e && e.name,
     });
   }
+}
+
+// The address the admin checked the request against is still the
+// account's (the page sends the one it showed)
+function sameAddress(account, email) {
+  return (account.email || null) === (typeof email === 'string' ? email : null);
+}
+
+// The account, read again, may still be exported: not protected, not being
+// deleted, the same address
+async function stillExportableAsync(account) {
+  const now = await Account.findById(account._id)
+    .select('username email superuser deleting')
+    .lean();
+  return Boolean(
+    now &&
+    !protectedReason(now) &&
+    !(now.deleting && now.deleting.at) &&
+    sameAddress(now, account.email)
+  );
 }
 
 const fileName = (at) =>
@@ -171,20 +199,38 @@ const fileName = (at) =>
   at.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-') +
   'Z.json';
 
-/** The account's data and a file name: { data, fileName }. by: the admin. */
-async function exportAsync({ id, by }, now = new Date()) {
+/**
+ * The account's data and a file name: { data, fileName }. email: the
+ * address the page showed; by: the admin.
+ */
+async function exportAsync({ id, email, by }, now = new Date()) {
   const account = await readAsync(id);
   if (protectedReason(account)) throw new RequestError(403, TEXT.protected);
   if (account.deleting && account.deleting.at)
     throw new RequestError(409, TEXT.deleting);
+  if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
+  const record = await startAsync(by, 'export');
+  let data;
   try {
-    const data = await exportAccountAsync({ id: String(account._id) }, now);
-    await auditAsync(by, 'export', 'done');
-    return { data, fileName: fileName(now) };
+    data = await exportAccountAsync({ id: String(account._id) }, now);
   } catch (e) {
-    await auditAsync(by, 'export', 'failed');
+    await endAsync(record, 'failed');
     throw e;
   }
+  // Changed while it was read: no file
+  let still = false;
+  try {
+    still = await stillExportableAsync(account);
+  } catch (e) {
+    await endAsync(record, 'failed');
+    throw e;
+  }
+  if (!still) {
+    await endAsync(record, 'failed');
+    throw new RequestError(409, TEXT.changed);
+  }
+  await endAsync(record, 'done');
+  return { data, fileName: fileName(now) };
 }
 
 /**
@@ -193,25 +239,34 @@ async function exportAsync({ id, by }, now = new Date()) {
  * marked). An account being deleted is finished. Resolves { at, removed }:
  * what each store held just before.
  */
-async function deleteAsync({ id, username, by }) {
+async function deleteAsync({ id, username, email, by }) {
   if (preview.enabled()) throw new RequestError(409, TEXT.preview);
   const account = await readAsync(id);
   if (protectedReason(account)) throw new RequestError(403, TEXT.protected);
   if (typeof username !== 'string' || username !== account.username)
     throw new RequestError(400, TEXT.confirm);
+  if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
   const removed = await personalData.countsAsync(account);
+  const record = await startAsync(by, 'delete');
   let deleted;
   try {
     deleted = await accountDeletion.deleteAccountAsync(account, {
       reason: 'admin',
-      guard: { username: account.username, superuser: { $ne: true } },
+      guard: {
+        username: account.username,
+        email: account.email || null,
+        superuser: { $ne: true },
+      },
     });
   } catch (e) {
-    await auditAsync(by, 'delete', 'failed');
+    await endAsync(record, 'failed');
     throw e;
   }
-  if (!deleted) throw new RequestError(409, TEXT.changed);
-  await auditAsync(by, 'delete', 'done');
+  if (!deleted) {
+    await endAsync(record, 'failed');
+    throw new RequestError(409, TEXT.changed);
+  }
+  await endAsync(record, 'done');
   return { at: new Date().toISOString(), removed };
 }
 

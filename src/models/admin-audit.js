@@ -16,7 +16,8 @@ const AdminAudit = new mongoose.Schema(
     by: String,
     // enable, disable, schedule, run, dry-run; export, delete
     action: String,
-    // Data requests: done or failed
+    // Data requests: started (written before the action), then done or
+    // failed. Still started: the action did not finish.
     outcome: String,
     // For schedule: the old and new hour
     from: mongoose.Schema.Types.Mixed,

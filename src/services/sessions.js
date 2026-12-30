@@ -74,7 +74,11 @@ async function countForUsernameAsync(username) {
   }
 }
 
-/** Removes every session signed in as username; resolves how many. */
+/**
+ * Removes every session signed in as username; resolves how many. Rejects
+ * when the store fails, so the deletion stops while the account is still
+ * there and is finished later (services/account-deletion.js).
+ */
 async function removeForUsernameAsync(username) {
   let removed = 0;
   try {
@@ -87,6 +91,7 @@ async function removeForUsernameAsync(username) {
       error: e && e.name,
       removed,
     });
+    throw e;
   }
   return removed;
 }
