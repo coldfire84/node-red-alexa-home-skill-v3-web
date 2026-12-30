@@ -48,6 +48,14 @@
     failed: ['Failed', 'crit'],
     started: ['Not finished', 'warn'],
   };
+  // The email confirming an erasure
+  var MAIL = {
+    sent: 'Confirmation email sent. Searching again finds nothing.',
+    'not sent':
+      'Confirmation email not sent. Reply to the requester from the privacy mailbox.',
+    skipped:
+      'No confirmation email, as the address was not verified. Reply from the privacy mailbox.',
+  };
   var STATUS = {
     active: ['Active', 'ok'],
     disabled: ['Disabled', 'off'],
@@ -374,6 +382,8 @@
         hideResults();
         $('dr-result-text').textContent =
           name + ' was erased at ' + when(out.at) + '.';
+        $('dr-result-mail').textContent =
+          MAIL[out.confirmation] || MAIL.skipped;
         holdRows($('dr-removed-rows'), out.removed);
         renderRecent(out.recent);
         current = null;

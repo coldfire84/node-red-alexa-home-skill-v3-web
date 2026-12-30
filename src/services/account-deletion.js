@@ -193,8 +193,48 @@ async function deleteAccountAsync(
   return true;
 }
 
+// Loaded when first used: it loads the mail settings
+const accountMail = () => require('./account-mail');
+
+/**
+ * deleteAccountAsync, then the email confirming it to the account's
+ * verified address (My Account, Admin). The address is read before the
+ * deletion and held only in memory. confirm: 'wait' (resolves once sent
+ * or given up) or 'later' (sent after the answer). Resolves { deleted,
+ * confirmation }: confirmation is 'sent', 'not sent', 'later' or 'skipped'
+ * (no verified address, or nothing deleted). onlyTo (Admin): the address
+ * the admin confirmed the request came from; the email goes only when it
+ * is the verified address.
+ */
+async function deleteAndConfirmAsync(account, options = {}) {
+  const { confirm = 'wait', onlyTo } = options;
+  const before = await Account.findById(account._id)
+    .select('username email isVerified emailChange language superuser')
+    .lean();
+  let snapshot =
+    before && !protectedReason(before)
+      ? accountMail().deletedSnapshot(before)
+      : null;
+  if (
+    snapshot &&
+    onlyTo !== undefined &&
+    String(onlyTo || '').toLowerCase() !== snapshot.to.toLowerCase()
+  )
+    snapshot = null;
+  const deleted = await deleteAccountAsync(account, options);
+  // Sent only once the account record is gone
+  if (!deleted || !snapshot || (await Account.exists({ _id: account._id })))
+    return { deleted, confirmation: 'skipped' };
+  if (confirm === 'later') {
+    accountMail().later(() => accountMail().deletedAsync(snapshot));
+    return { deleted, confirmation: 'later' };
+  }
+  return { deleted, confirmation: await accountMail().deletedAsync(snapshot) };
+}
+
 module.exports = {
   protectedReason,
+  deleteAndConfirmAsync,
   notProtected,
   CASE_INSENSITIVE,
   deleteAccountAsync,

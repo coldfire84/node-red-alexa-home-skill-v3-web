@@ -44,10 +44,15 @@ const settings = {
   perAddressPerDay: 5,
   // "You already have an account" emails a rolling hour, site-wide
   existsPerHour: 20,
+  // Waits between tries of the deletion confirmation
+  deletedRetryMs: [1000, 3000],
 };
 
 // Counts since the app started, for the Admin statistics page
-const stats = { sent: 0, failed: 0, limited: 0 };
+const stats = { sent: 0, failed: 0, limited: 0, deletedNotSent: 0 };
+
+// The privacy mailbox, named in the deletion confirmation
+const PRIVACY_ADDRESS = 'privacy@cb-net.co.uk';
 
 // The HMAC key: MAIL_LIMIT_SECRET or COOKIE_SECRET; without either, one
 // made for this process (the limits then start again after a restart)
@@ -128,6 +133,7 @@ const LABELS = {
   reset: 'Password reset email',
   resetHelp: 'Password reset help email',
   exists: 'Existing account email',
+  deleted: 'Deletion confirmation email',
 };
 
 /**
@@ -170,6 +176,54 @@ function deliverAsync(to, subject, body, kind, account) {
 // Mail work waiting or running after its answer
 let pending = 0;
 let idle = [];
+/**
+ * What the confirmation of a deletion needs, read before the deletion
+ * starts and held in memory only: { to, username, language }, or null when
+ * the account has no verified address.
+ */
+function deletedSnapshot(account) {
+  const to = account && emailChange.lastVerifiedAddress(account);
+  if (typeof to !== 'string' || to.trim() === '') return null;
+  return { to, username: account.username, language: account.language };
+}
+
+/**
+ * "Your account has been deleted", once the account record is gone (My
+ * Account, Admin): resolves 'sent', 'not sent' or 'skipped' (no verified
+ * address). Writes nothing: no send record, no queue, so no address is
+ * kept. A few tries a little apart; then only a count is logged.
+ */
+async function deletedAsync(snapshot, at = new Date()) {
+  if (!snapshot) return 'skipped';
+  const text = translator(snapshot.language || 'en');
+  const subject = text.t('email.inactive.deletedSubject', { brand: brand() });
+  const body = templates.render(
+    'inactiveAccount',
+    {
+      kind: 'erased',
+      subject,
+      brand: brand(),
+      username: snapshot.username,
+      date: text.formatDate(at),
+      privacy: PRIVACY_ADDRESS,
+      fqdn: host(),
+    },
+    text
+  );
+  for (let attempt = 0; ; attempt += 1) {
+    const sent = await deliverAsync(snapshot.to, subject, body, 'deleted');
+    if (sent.ok) return 'sent';
+    const wait = settings.deletedRetryMs[attempt];
+    if (wait === undefined || sent.outcome === 'refused') break;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  stats.deletedNotSent += 1;
+  logger.log('warn', '[Account Mail] Deletion confirmation not sent', {
+    notSent: stats.deletedNotSent,
+  });
+  return 'not sent';
+}
+
 /** Runs job after the current answer has gone; its failure is logged. */
 function later(job) {
   pending += 1;
@@ -351,6 +405,8 @@ module.exports = {
   answerAsync,
   later,
   whenIdle,
+  deletedSnapshot,
+  deletedAsync,
   resetSiteCount,
   verificationAsync,
   existingAccountAsync,

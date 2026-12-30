@@ -21,7 +21,7 @@ Logs are not in the file. If the person asks for them, search the logs of the la
 ## Erasing an account
 
 1. Select **Erase account**, type the username, and select **Erase account** again.
-2. The page shows what was removed. Reply to the person from the privacy mailbox to confirm. No confirmation email is sent by the service, and the address is not kept for one.
+2. The page shows what was removed and whether the confirmation email went. The service emails the account's verified address once the account has gone, reading the address before the deletion and keeping no copy afterwards. If the page says it was not sent, or the address was not verified, reply to the person from the privacy mailbox.
 
 Afterwards a search by the username or email address finds nothing. The account, its email send records and any queued deletion email are gone. Only the deleted account's internal ID (60 days) and the request record (2 years, no details of the person) are kept. Email send records are keyed by a keyed hash of the address and expire within 24 hours, so records for a former address, or one written in a race with an erasure, disappear within a day; this is accepted.
 

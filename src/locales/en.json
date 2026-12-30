@@ -659,6 +659,9 @@
       "deleteNow": "If you no longer need the account, you can delete it now. Sign in, open {{page}} and select {{button}}.",
       "deletedHeading": "Your account has been deleted",
       "deleted": "We have deleted your {{brand}} account, username {{username}}, because it had not been used for 1 year. We also deleted its devices and its links to Alexa and Google Home.",
+      "erased": "We have deleted your {{brand}} account, username {{username}}, and all its data on {{date}}, as you asked.",
+      "notYou": "If you did not ask for this, reply to {{email}}.",
+      "erasedBackups": "Copies in our backups are not used and are deleted within 30 days.",
       "backups": "Copies in our backups are deleted within 30 days.",
       "again": "You can create a new account at any time at {{url}}.",
       "last": "This is the last email we will send about this account."
@@ -818,7 +821,7 @@
     "keepDeletedId": "The internal ID of a deleted account",
     "keepDeletedIdFor": "60 days",
     "keepStatsFor": "400 days",
-    "deleted": "When you delete your account in My Account, or ask us to delete it, we delete your account, devices, device state, Alexa and Google Home links, verification and password links, sign-in sessions and records of emails sent to you straight away. We also clear the messages the service keeps for your Node-RED on the MQTT broker. Apart from server logs and backups, which are deleted after 30 days, nothing we keep can then be found by your username or email address. When we delete an unused account, we delete the same data in the same way, but keep your email address for up to 30 days to confirm the deletion. We keep the internal ID of a deleted account for 60 days, so that we can delete the account again if we ever restore a backup. It holds no username or email address.",
+    "deleted": "When you delete your account in My Account, or ask us to delete it, we delete your account, devices, device state, Alexa and Google Home links, verification and password links, sign-in sessions and records of emails sent to you straight away. We then send one email to confirm the deletion, because we must tell you what we did. We keep no copy of your address afterwards, though our email provider keeps its own delivery logs for its usual period. We also clear the messages the service keeps for your Node-RED on the MQTT broker. Apart from server logs and backups, which are deleted after 30 days, nothing we keep can then be found by your username or email address. When we delete an unused account, we delete the same data in the same way, but keep your email address for up to 30 days to confirm the deletion. We keep the internal ID of a deleted account for 60 days, so that we can delete the account again if we ever restore a backup. It holds no username or email address.",
     "unusedHeading": "Unused accounts",
     "unused": "An account counts as used when you sign in to this site, when your Node-RED sends a message, or when Alexa or Google Home contacts the service for it. Alexa or Google Home renewing their link also counts as use. If an account has not been used for 1 year, we delete it with its devices and its links to Alexa and Google Home. We send a warning email 30 days before the deletion day and a reminder email 7 days before it. Any use before the deletion day keeps the account. Every warning email gives at least 30 days' notice, so a deletion can happen later than 1 year after the last use. We record use from 24 Dec 2026, so no account is deleted before 24 Dec 2027. We send these emails even if your address is not verified. After we delete an unused account, we keep your email address for up to 30 days to send you an email confirming the deletion.",
     "rightsHeading": "Your rights",

@@ -111,7 +111,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "de": [
     "account.emailNotVerified",
@@ -225,7 +228,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "es": [
     "account.emailNotVerified",
@@ -339,7 +345,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "es-MX": [
     "footer.runBy",
@@ -464,7 +473,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "fr": [
     "account.emailNotVerified",
@@ -578,7 +590,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "it": [
     "account.emailNotVerified",
@@ -692,7 +707,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "ja": [
     "account.emailNotVerified",
@@ -806,7 +824,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "lt": [
     "account.emailNotVerified",
@@ -920,7 +941,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "lv": [
     "account.emailNotVerified",
@@ -1034,7 +1058,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "nb": [
     "account.emailNotVerified",
@@ -1148,7 +1175,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "pl": [
     "account.emailNotVerified",
@@ -1262,7 +1292,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "pt": [
     "account.emailNotVerified",
@@ -1376,7 +1409,10 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "pt-PT": [
     "account.emailNotVerified",
@@ -1452,7 +1488,10 @@
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
     "privacy.keepDeletedId",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ],
   "sv": [
     "account.emailNotVerified",
@@ -1566,6 +1605,9 @@
     "privacy.keepActivity",
     "privacy.keepActivityFor",
     "privacy.whatChanged.activity",
-    "api.pageExpired"
+    "api.pageExpired",
+    "email.inactive.erased",
+    "email.inactive.notYou",
+    "email.inactive.erasedBackups"
   ]
 }

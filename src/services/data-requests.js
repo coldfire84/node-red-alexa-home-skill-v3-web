@@ -46,7 +46,8 @@ const TEXT = {
   query: 'Enter a username or email address.',
   id: 'No account has this ID. It may have been erased.',
   protected: 'Admin and service accounts cannot be exported or erased.',
-  deleting: 'This account is part way through a deletion. Finish the erasure instead.',
+  deleting:
+    'This account is part way through a deletion. Finish the erasure instead.',
   confirm: 'The username does not match.',
   changed: 'The account has changed since you opened it. Search again.',
   preview: 'Accounts can only be erased on the live site.',
@@ -240,15 +241,21 @@ async function deleteAsync({ id, username, email, by }) {
   const removed = await personalData.countsAsync(account);
   const record = await startAsync(by, 'delete');
   let deleted;
+  let confirmation;
   try {
-    deleted = await accountDeletion.deleteAccountAsync(account, {
-      reason: 'admin',
-      guard: {
-        username: account.username,
-        email: account.email || null,
-        superuser: { $ne: true },
-      },
-    });
+    ({ deleted, confirmation } = await accountDeletion.deleteAndConfirmAsync(
+      account,
+      {
+        reason: 'admin',
+        // The address the admin ticked: the request came from it
+        onlyTo: email || null,
+        guard: {
+          username: account.username,
+          email: account.email || null,
+          superuser: { $ne: true },
+        },
+      }
+    ));
   } catch (e) {
     await endAsync(record, 'failed');
     throw e;
@@ -258,7 +265,7 @@ async function deleteAsync({ id, username, email, by }) {
     throw new RequestError(409, TEXT.changed);
   }
   await endAsync(record, 'done');
-  return { at: new Date().toISOString(), removed };
+  return { at: new Date().toISOString(), removed, confirmation };
 }
 
 /** The latest data requests handled: [{ at, by, action, outcome }]. */
