@@ -1,14 +1,16 @@
 # Broker permission tests (test/broker/README.md): the production broker
-# image in Docker, the permission matrix in every state. An integration
-# test, so it runs only when broker related files change; the last job
-# reports the result and can be a required check.
+# image in Docker, the permission matrix in every state, with a 2 s and
+# the production 30 s ACL cache. An integration test, so it runs only when
+# broker related files change; the last job reports the result and can be
+# a required check.
 name: Broker permissions
 
 on:
   pull_request:
     branches: [main, 'release/**']
   push:
-    branches: [main]
+    branches: [main, 'release/**']
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -33,27 +35,40 @@ jobs:
       - id: diff
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BEFORE: ${{ github.event.before }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          if [ "$EVENT" = workflow_dispatch ]; then
-            echo "broker=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
+          # The commit checked out: on a pull request, the merge commit
+          case "$EVENT" in
+            workflow_dispatch) echo "broker=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            pull_request) BASE=$(git rev-parse HEAD^1) ;;
+            merge_group) BASE=$QUEUE_BASE ;;
+            *) BASE=$BEFORE ;;
+          esac
           # A new branch or a base that cannot be found: run
-          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "broker=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          changed=$(git diff --name-only "$BASE" "$HEAD" -- \
+          changed=$(git diff --name-only "$BASE" HEAD -- \
+            src/app.js \
+            src/routes/default.js \
+            src/models \
+            src/loaders/db.js \
+            src/loaders/mqtt.js \
             src/services/mqtt-topics.js \
             src/services/broker-acls.js \
             src/services/broker-subscriptions.js \
+            src/services/func-services.js \
             src/services/platform-availability.js \
-            src/loaders/mqtt.js \
             src/services/mqtt-inbound.js \
             'scripts/*acl*' \
             'scripts/*topic*' \
-            scripts/narrow-broker-acls.js \
+            scripts/lib \
             test/broker \
+            test/run.js \
+            test/fixtures.js \
+            test/guards/05-username-topic-level.test.js \
+            test/features/28-broker-policy-table.test.js \
             package.json \
             package-lock.json \
             .github/workflows/broker-permissions.yml)
@@ -61,11 +76,15 @@ jobs:
           if [ -n "$changed" ]; then echo "broker=true"; else echo "broker=false"; fi >> "$GITHUB_OUTPUT"
 
   broker:
-    name: Broker permission tests
+    name: Broker permission tests (ACL cache ${{ matrix.cache }} s)
     needs: changes
     if: needs.changes.outputs.broker == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cache: [2, 30]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +96,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Run the broker permission tests
         env:
+          BROKER_CACHE_SECONDS: ${{ matrix.cache }}
           BROKER_REPORT: ${{ runner.temp }}/broker-report.json
           BROKER_TEST_COMPOSE: docker compose
         run: npm run test:broker 2>&1 | tee "$RUNNER_TEMP/broker-test.log"
@@ -85,7 +105,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: broker-permission-report
+          name: broker-permission-report-${{ matrix.cache }}
           path: |
             ${{ runner.temp }}/broker-report.json
             ${{ runner.temp }}/broker-test.log
@@ -101,8 +121,13 @@ jobs:
     steps:
       - env:
           CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.broker }}
           BROKER: ${{ needs.broker.result }}
         run: |
-          echo "changes: $CHANGES, tests: $BROKER"
+          echo "filter: $CHANGES, broker files changed: $NEEDED, tests: $BROKER"
           if [ "$CHANGES" != success ]; then exit 1; fi
-          if [ "$BROKER" = failure ] || [ "$BROKER" = cancelled ]; then exit 1; fi
+          case "$NEEDED:$BROKER" in
+            true:success) exit 0 ;;
+            false:skipped) exit 0 ;;
+            *) exit 1 ;;
+          esac

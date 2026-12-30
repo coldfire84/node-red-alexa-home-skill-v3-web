@@ -135,13 +135,15 @@ barrier.
 
 ## In CI
 
-`.github/workflows/broker-permissions.yml` runs the suite on pull
-requests to `main` and `release/**`, on pushes to `main`, and on
-demand. It runs only when a broker related file changes (the topic table,
-the start-up ACL writer, the broker subscriptions, the platform
-availability, the MQTT loader and inbound handler, the ACL and topic
-scripts, this folder, the package files or the workflow); otherwise the
-job is skipped. A final job reports the result, so it can be a required
-check without holding up unrelated pull requests. On a failure the
-matrix report and log are uploaded. It needs no secrets and only reads
-the repository.
+`.github/workflows/broker-permissions.yml` runs the suite, with the 2 s
+and the 30 s cache, on pull requests to `main` and `release/**`, on
+pushes to those branches, in a merge queue, and on demand. On a pull
+request it compares the merge commit with its first parent and runs only
+when a broker related file changed: the topic table, the start-up ACL
+writer, account creation and sign-up, the models, the database and MQTT
+loaders, the broker subscriptions, platform availability and the inbound
+handler, the ACL and topic scripts, this folder, the tests it runs, the
+package files or the workflow. A final job is the check to require: it
+passes when the tests passed, or when the filter ran and found no such
+change, and fails otherwise. On a failure the matrix report and log are
+uploaded. It needs no secrets and only reads the repository.
