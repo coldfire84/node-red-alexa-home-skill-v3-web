@@ -102,7 +102,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     subs.subscribe(client);
     assert.deepEqual(asked, []);
     subs.allow();
-    assert.deepEqual(asked, ['state/#', 'response/#', 'availability/+/+']);
+    assert.deepEqual(asked, ['state/#', 'response/#', 'availability/+/+', 'availability/platform']);
   });
 
   await t.test('a refused or failed subscription is tried again, each delay double the last up to the limit', async () => {

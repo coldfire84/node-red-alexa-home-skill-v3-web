@@ -63,6 +63,8 @@
     <p class="stats-verdict stats-verdict-<%= verdict.status %>" role="status">
       <%- icon(STATUS_ICONS[verdict.status]) %><span><%= verdict.text %></span>
     </p>
+    <% var platform = stats.platformAvailability; %>
+    <p class="stats-note" id="platform-availability">Service availability on the broker, as this web process last published it: <%= !platform ? 'not published yet' : platform.status === 'online' ? 'online since ' + platform.since : 'offline, published ' + platform.at %>.</p>
     <ul class="tiles">
       <% tiles.forEach(function (tile) { %>
         <li class="tile<%= tile.status === 'warning' || tile.status === 'critical' ? ' tile-' + tile.status : '' %>" id="tile-<%= tile.id %>">
@@ -93,6 +95,7 @@
         <li>Node-RED add-ins connected counts add-ins whose retained availability message on <code>availability/&lt;account&gt;/&lt;install&gt;</code> says online. Add-ins send this message from version 0.5. This web process counts them live in memory.</li>
         <li>Each add-in reports its own version, so the app counts it only in fixed groups. The groups are each known release line such as 0.5.x, later releases, pre-releases and unknown. The version as sent is never shown.</li>
         <li>Add-ins are counted only while the broker grants the availability subscription on the current connection. If the broker refuses it or the subscription fails, Node-RED add-ins connected is over its limit.</li>
+        <li>Service availability is the retained message on <code>availability/platform</code> that tells add-ins from version 0.5 whether the service can take state and send commands. This web process publishes online once the broker has granted <code>state/#</code> and <code>response/#</code> and the database is connected, and offline when it stops, when the database disconnects, or through its Last Will when its connection drops. Times are UTC.</li>
         <li>Left out of Alexa discovery counts stored devices that discovery does not send. These devices are invalid even with defaults, or come after the first 300 devices of their account.</li>
         <li>Commands acknowledged is near its limit below <%= health.THRESHOLDS.acknowledgedShare.warning * 100 %>% and over it below <%= health.THRESHOLDS.acknowledgedShare.critical * 100 %>%.</li>
         <li>Time to acknowledge, p95, is near its limit at <%= fmt(health.THRESHOLDS.p95Ms.warning) %> ms and over it at <%= fmt(health.THRESHOLDS.p95Ms.critical) %> ms, the Alexa deadline.</li>

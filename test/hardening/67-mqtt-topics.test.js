@@ -20,11 +20,11 @@ module.exports = async (t, { SRC, fixtures }) => {
     // Topics documents are matched by their whole list, in this order
     assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'presence/ann/+', 'notification/ann/#', 'availability/ann/+']);
     // presence/+/+ is no longer subscribed
-    assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#', 'availability/+/+']);
+    assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#', 'availability/+/+', 'availability/platform']);
     assert.equal(topics.AVAILABILITY_SUBSCRIPTION, 'availability/+/+');
     // Availability at QoS 1: the empty message saying an install went is
     // not replayed later; the others as before
-    assert.deepEqual(topics.SUBSCRIPTIONS.map(topics.qosOf), [0, 0, 1]);
+    assert.deepEqual(topics.SUBSCRIPTIONS.map(topics.qosOf), [0, 0, 1, 1]);
     assert.equal(topics.commandTopic('ann', 7), 'command/ann/7');
     assert.equal(topics.messageTopic('ann', '7'), 'message/ann/7');
   });

@@ -827,6 +827,9 @@ function createAdminStats({
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
       // Availability whose client ID names another account, dropped
       availabilityOtherAccount: require('./mqtt-inbound').stats.otherAccount,
+      // The service's availability message as this process last published
+      // it (services/platform-availability.js)
+      platformAvailability: require('./platform-availability').record(),
       // Whether start-up wrote the availability ACL (services/broker-acls.js)
       availabilityAcl: require('./broker-acls').availabilityState(),
       // Whether accounts have only the narrow broker access, and the

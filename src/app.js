@@ -273,6 +273,10 @@ if (!preview.enabled()) {
 require('./loaders/shutdown').onSignals({
   signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
   tasks: [
+    // Tell add-ins the service is going: "offline" on availability/platform,
+    // acknowledged by the broker within 2 s, then the MQTT client ends
+    // (services/platform-availability.js)
+    () => mqtt.availability.stopAsync(),
     // Then write what the sends added to the totals
     () =>
       require('./services/notify')

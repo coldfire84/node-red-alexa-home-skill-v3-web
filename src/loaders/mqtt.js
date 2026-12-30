@@ -27,12 +27,21 @@ const ongoingCommands =
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Client Configuration
 ///////////////////////////////////////////////////////////////////////////
+// The service's own availability message (services/platform-availability.js)
+const platformAvailability = require('../services/platform-availability');
 const mqttOptions = {
   connectTimeout: 30 * 1000,
   reconnectPeriod: 1000,
-  keepAlive: 10,
+  // MQTT.js reads keepalive (lower case), in seconds; keepAlive was ignored
+  // and the default (60 s) applied
+  keepalive: 10,
   clean: true,
-  resubscribe: true,
+  // Not resubscribed by MQTT.js: the tracker below subscribes on every
+  // connect and follows each grant, which the availability message waits
+  // for
+  resubscribe: false,
+  // "offline", retained, when the connection drops
+  will: platformAvailability.WILL,
   // Keep retrying when the broker refuses the connection (for example while
   // the broker's auth backend, MongoDB, is restarting). mqtt 5.16+ no longer
   // retries after a refused CONNACK by default; mqtt 4 always did.
@@ -73,8 +82,15 @@ const subscriptions =
     mqttTopics.SUBSCRIPTIONS,
     mqttTopics.qosOf,
     // Not before the pattern ACLs are set up (app.js calls allow())
-    { gated: true }
+    { gated: true, onChange: () => availability.update() }
   );
+// Online once the required subscriptions are granted and the database is
+// connected; offline on SIGTERM (app.js) and as the Last Will
+const availability = platformAvailability.createPlatformAvailability({
+  subscriptions: () => subscriptions,
+  database: require('../models/mongoose').connection,
+});
+if (!preview.enabled()) availability.attach(mqttClient);
 mqttClient.on('connect', function () {
   // Commands and acknowledgements are small packets sent one at a time:
   // turn off Nagle's algorithm, which with delayed acknowledgements can
@@ -314,4 +330,5 @@ module.exports = {
   alerts,
   stateMessages,
   subscriptions,
+  availability,
 };

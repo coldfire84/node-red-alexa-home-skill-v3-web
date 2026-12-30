@@ -18,6 +18,10 @@
 // same connection after retry.firstMs, doubling up to retry.maxMs (5
 // seconds to 5 minutes), until it is granted or the connection closes; a
 // new connection starts again from the first delay.
+//
+// onChange() is called after every change of state (an answer, the
+// connection closing), so services/platform-availability.js can tell when
+// every required subscription is granted on the current connection.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 
@@ -27,7 +31,7 @@ const RETRY = { firstMs: 5000, maxMs: 5 * 60 * 1000 };
 function createSubscriptions(
   subscriptions,
   qosOf = () => 0,
-  { gated = false, retry = RETRY } = {}
+  { gated = false, retry = RETRY, onChange = () => {} } = {}
 ) {
   // filter -> { state, qos }; null before the first connect
   let states = null;
@@ -36,6 +40,16 @@ function createSubscriptions(
   // A connect that came before allow()
   let waiting = null;
   const timers = new Set();
+
+  function changed() {
+    try {
+      onChange();
+    } catch (e) {
+      logger.log('error', '[MQTT] Subscription change handler failed', {
+        error: e.message,
+      });
+    }
+  }
 
   function clearRetries() {
     for (const timer of timers) clearTimeout(timer);
@@ -55,6 +69,7 @@ function createSubscriptions(
           (state === 'granted' ? ' at QoS ' + qos : '')
       );
       if (state !== 'granted') retryLater(client, filter, current, delay);
+      changed();
     };
     try {
       client.subscribe(filter, { qos: qosOf(filter) }, (error, granted) => {
@@ -113,6 +128,7 @@ function createSubscriptions(
     for (const filter of Object.keys(states)) {
       states[filter] = { state: 'disconnected', qos: null };
     }
+    changed();
   }
 
   /** filter -> { state, qos }, or null before the first connect. */

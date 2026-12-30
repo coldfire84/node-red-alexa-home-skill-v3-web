@@ -25,6 +25,7 @@ module.exports = async (t, { broker, SRC }) => {
           ['state/#', 0],
           ['response/#', 0],
           ['availability/+/+', 1],
+          ['availability/platform', 1],
         ]
       );
       const availability = asked[2];
@@ -241,7 +242,7 @@ module.exports = async (t, { broker, SRC }) => {
     ]);
     assert.deepEqual(
       Object.fromEntries(Object.entries(nodeRedClients.summary().subscriptions).map(([f, s]) => [f, s.state])),
-      { 'state/#': 'granted', 'response/#': 'refused', 'availability/+/+': 'failed' }
+      { 'state/#': 'granted', 'response/#': 'refused', 'availability/+/+': 'failed', 'availability/platform': 'pending' }
     );
     // Later tests start from no connection
     broker.emit('close');

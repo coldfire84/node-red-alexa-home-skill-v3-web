@@ -35,6 +35,10 @@ const MAX_CLIENT_ID_LENGTH = 128;
 
 const availabilityFormat = require('./presence-format');
 
+// The service's own availability message: read by
+// services/platform-availability.js only, never counted as dropped
+const PLATFORM_AVAILABILITY = require('./mqtt-topics').PLATFORM_AVAILABILITY;
+
 const checked = new WeakMap(); // message Buffer -> { topic, result }
 // otherAccount: availability whose client ID names another account (dropped)
 const stats = { dropped: 0, otherAccount: 0 };
@@ -56,6 +60,7 @@ function sizeOf(message) {
 
 function check(topic, message) {
   if (typeof topic !== 'string') return drop(null, 'topic');
+  if (topic === PLATFORM_AVAILABILITY) return null;
   const levels = topic.split('/');
   const kind = levels[0];
   if (!KINDS.includes(kind)) return drop(null, 'topic');

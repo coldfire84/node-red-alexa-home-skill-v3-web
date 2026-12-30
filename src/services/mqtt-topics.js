@@ -9,7 +9,8 @@
 //   userTopics()    the per-account topics document saved at verification,
 //                   for the service account and by the admin topic reset
 //   SUBSCRIPTIONS   what the web app subscribes to (loaders/mqtt.js): the
-//                   kinds Node-RED publishes, each at its QoS (qosOf())
+//                   kinds Node-RED publishes, each at its QoS (qosOf()),
+//                   and the service's own availability message
 // and the topic builders for what the web app publishes.
 //
 // Adding a kind is one line in TOPICS. Topics documents are found by their
@@ -133,13 +134,23 @@ const AVAILABILITY_PATTERN =
 const subscriptionOf = (t) => t.subscription || t.kind + '/#';
 // The kinds the web app reads: those Node-RED publishes, but not retired
 const READ_TOPICS = TOPICS.filter((t) => t.fromNodeRed && !t.retired);
-const SUBSCRIPTIONS = READ_TOPICS.map(subscriptionOf);
+// And availability/platform, the service's own message (it republishes
+// "online" when it reads a stale one: services/platform-availability.js)
+const SUBSCRIPTIONS = READ_TOPICS.map(subscriptionOf).concat(
+  PLATFORM_AVAILABILITY
+);
+// The subscriptions commands and state need: the service announces itself
+// online only while these are granted
+const REQUIRED_SUBSCRIPTIONS = READ_TOPICS.filter((t) =>
+  ['state', 'response'].includes(t.kind)
+).map(subscriptionOf);
 const AVAILABILITY_SUBSCRIPTION = subscriptionOf(
   TOPICS.find((t) => t.kind === 'availability')
 );
 
 // The QoS the web app subscribes to a subscription at
 function qosOf(subscription) {
+  if (subscription === PLATFORM_AVAILABILITY) return 1;
   const entry = READ_TOPICS.find((t) => subscriptionOf(t) === subscription);
   return (entry && entry.qos) || 0;
 }
@@ -279,6 +290,7 @@ module.exports = {
   PLATFORM_AVAILABILITY,
   COMMON_ACLS,
   SUBSCRIPTIONS,
+  REQUIRED_SUBSCRIPTIONS,
   AVAILABILITY_SUBSCRIPTION,
   qosOf,
   userTopics,
