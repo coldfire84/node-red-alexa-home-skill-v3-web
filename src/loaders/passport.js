@@ -44,10 +44,12 @@ passport.use(
       // Check user is active, if not send customised error
       //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
 
+      // An account being deleted (services/account-deletion.js) fails as
+      // a wrong password does: nothing tells that it is still there
+      if (user && beingDeleted(user))
+        return cb(null, false, new Error('Password or username is incorrect'));
       // Check user is active and verified, if not send customised error depending on scenario
-      // An account being deleted (services/account-deletion.js) counts
-      // as disabled
-      if (user && (!user.active || (user.deleting && user.deleting.at)))
+      if (user && !user.active)
         return cb(null, false, new Error('User account disabled!'));
       if (user && !canSignIn(user))
         return cb(null, false, new Error('User account not verified!'));
@@ -72,10 +74,12 @@ passport.use(
       // Check user is active, if not send customised error
       //if (user && user.active == false ) {return cb(null, false, new Error("User account disabled!"))};
 
+      // An account being deleted (services/account-deletion.js) fails as
+      // a wrong password does: nothing tells that it is still there
+      if (user && beingDeleted(user))
+        return cb(null, false, new Error('Password or username is incorrect'));
       // Check user is active and verified, if not send customised error depending on scenario
-      // An account being deleted (services/account-deletion.js) counts
-      // as disabled
-      if (user && (!user.active || (user.deleting && user.deleting.at)))
+      if (user && !user.active)
         return cb(null, false, new Error('User account disabled!'));
       if (user && !canSignIn(user))
         return cb(null, false, new Error('User account not verified!'));
@@ -167,8 +171,7 @@ passport.use(
           else {
             logger.log(
               'warn',
-              '[OAuth] OAuth Token failure, account being deleted: ' +
-                token._id
+              '[OAuth] OAuth Token failure, account being deleted: ' + token._id
             );
             done(null, false);
           }

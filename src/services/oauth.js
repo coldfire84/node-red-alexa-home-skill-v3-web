@@ -6,6 +6,20 @@ var withCallback = require('./with-callback');
 var { isGoogleApplication, activateGoogleAsync } = require('./func-services');
 var logger = require('../loaders/logger'); // Moved to own module
 var { requireString } = require('./web-utils');
+var Account = require('../models/account');
+
+// An account that may still link and hold tokens: not disabled and not
+// being deleted (services/account-deletion.js)
+async function accountUsableAsync(id) {
+  if (!id) return false;
+  return Boolean(
+    await Account.exists({
+      _id: id,
+      active: { $ne: false },
+      'deleting.at': null,
+    })
+  );
+}
 
 var server = oauth2orize.createServer();
 
@@ -60,8 +74,10 @@ function pkceProblem(areq) {
   var challenge = areq.codeChallenge;
   var method = areq.codeChallengeMethod;
   if (challenge === undefined && method === undefined) return null;
-  if (challenge === undefined) return 'code_challenge_method without code_challenge';
-  if (method !== 'S256') return 'only the S256 code_challenge_method is supported';
+  if (challenge === undefined)
+    return 'code_challenge_method without code_challenge';
+  if (method !== 'S256')
+    return 'only the S256 code_challenge_method is supported';
   if (typeof challenge !== 'string' || !PKCE_CHALLENGE.test(challenge)) {
     return 'code_challenge is malformed';
   }
@@ -73,12 +89,16 @@ function pkceProblem(areq) {
 function pkceVerified(grant, verifier) {
   var sent = verifier !== undefined && verifier !== '';
   if (!grant.codeChallenge) return !sent;
-  if (typeof verifier !== 'string' || !PKCE_VERIFIER.test(verifier)) return false;
+  if (typeof verifier !== 'string' || !PKCE_VERIFIER.test(verifier))
+    return false;
   var digest = Buffer.from(
     crypto.createHash('sha256').update(verifier, 'ascii').digest('base64url')
   );
   var expected = Buffer.from(String(grant.codeChallenge));
-  return digest.length === expected.length && crypto.timingSafeEqual(digest, expected);
+  return (
+    digest.length === expected.length &&
+    crypto.timingSafeEqual(digest, expected)
+  );
 }
 
 // A new code on the grant for this authorisation, with what the exchange
@@ -103,6 +123,11 @@ server.grant(
       var key = idOf(application) + '/' + idOf(user);
       withCallback(
         inGrantTurn(key, async function () {
+          if (!(await accountUsableAsync(idOf(user))))
+            throw new oauth2orize.AuthorizationError(
+              'The account cannot be linked',
+              'access_denied'
+            );
           var fields = codeFields(redirectURI, areq || {});
           var existing = await OAuth.GrantCode.findOne({
             application: application,
@@ -157,6 +182,7 @@ async function claimCodeAsync(application, code, redirectURI, body) {
   };
   var grant = await OAuth.GrantCode.findOne(usable);
   if (!grant) return null;
+  if (!(await accountUsableAsync(grant.user))) return null;
   if (!pkceVerified(grant, body && body.code_verifier)) {
     logger.log(
       'info',
@@ -365,7 +391,10 @@ server.exchange(
                               error
                                 ? null
                                 : Object.assign(
-                                    { token_type: 'Bearer', expires_in: expires },
+                                    {
+                                      token_type: 'Bearer',
+                                      expires_in: expires,
+                                    },
                                     scopeOf(token.scope)
                                   )
                             );
@@ -398,8 +427,12 @@ server.exchange(
     function (application, token, scope, done) {
       // Refresh tokens are text; anything else matches none
       if (!requireString(token)) return done(null, false);
+      // Only for an account that is not disabled or being deleted
       withCallback(
-        OAuth.RefreshToken.findOne({ token: token }),
+        (async function () {
+          var found = await OAuth.RefreshToken.findOne({ token: token });
+          return found && (await accountUsableAsync(found.user)) ? found : null;
+        })(),
         function (error, refresh) {
           if (refresh && refresh.application == application.id) {
             // The grant of the refresh token's own account for this

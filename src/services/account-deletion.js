@@ -132,6 +132,9 @@ async function finishAsync(account, at, { requested } = {}) {
   if (!full || !full.deleting || !sameTime(full.deleting.at, at)) return false;
   // A protected account is never deleted, even if marked before this rule
   if (protectedReason(full)) return false;
+  // A deletion asked for (the mark's reason, or the caller's) keeps no
+  // address: also when the unused-account task resumes it
+  requested = requested || full.deleting.reason;
   await DeletedAccount.updateOne(
     { _id: full._id },
     { $setOnInsert: { at, reason: full.deleting.reason || null } },
@@ -170,6 +173,19 @@ async function deleteAccountAsync(
       .lean();
     if (!marked || !marked.deleting || !marked.deleting.at) return false;
     at = marked.deleting.at;
+    // Taking over a deletion the unused-account task started: the mark
+    // now carries this reason, so a resume after a stop is an erasure too
+    // (no confirmation email, no address kept)
+    if (marked.deleting.reason === 'inactive' && reason !== 'inactive') {
+      await Account.updateOne(
+        {
+          _id: account._id,
+          'deleting.at': at,
+          'deleting.reason': marked.deleting.reason,
+        },
+        { $set: { 'deleting.reason': reason } }
+      );
+    }
   }
   // requested: the reason asked for now, so a deletion asked for keeps no
   // address even when it finishes one the unused-account task started
