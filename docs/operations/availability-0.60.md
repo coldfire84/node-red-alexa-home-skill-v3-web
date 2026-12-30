@@ -36,6 +36,10 @@ published it.
 
 ## Deploy
 
+Before the release, run the broker permission tests on the release
+commit (`npm run test:broker`, see [test/broker](../../test/broker/README.md)):
+every row must pass in all three states.
+
 1. Deploy 0.60 as usual. At start-up it writes the `availability/%u/+`
    pattern (write only) and the two `availability/platform` documents (read
    and subscribe for every account). See

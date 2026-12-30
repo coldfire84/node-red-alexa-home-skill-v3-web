@@ -50,6 +50,21 @@ lists it.
 Someone's own MQTT client that uses the account password to watch
 `state/` or to send commands stops working. That is intended.
 
+## Before the release
+
+Run the broker permission tests on the release commit, on a machine with
+Docker or Podman:
+
+```
+npm run test:broker
+```
+
+They start the production broker image with its configuration (no TLS)
+and a test database, seed them through the app's own code and these
+scripts, and check every row of the permission matrix before narrowing,
+after `--apply` and after `--rollback --apply`. Every row must pass.
+See [test/broker](../../test/broker/README.md).
+
 ## In two steps
 
 1. **The deploy.** At start-up 0.60 writes the narrow documents beside the
