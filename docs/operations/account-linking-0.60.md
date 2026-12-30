@@ -140,12 +140,25 @@ test AL-AUTHZ-13 stays a todo until then.
      process is serving; this check only catches one that issued a code
      during the run, so step 1 is what keeps codes from being issued.
 
-  4. Start 0.59. The script for the switch recreates the stopped service
-     on the old image, waits until it is ready and reloads nginx:
+  4. Start 0.59 and clear the service's availability message. The script
+     for the switch recreates the stopped service on the old image, waits
+     until it is ready, then, with `--clear-availability`, waits until
+     0.59 logs its `state/#` subscription grant, clears the retained
+     `availability/platform` message (0.60 left it `offline` when it
+     stopped, and 0.59 never publishes it) and checks with a fresh
+     subscription that nothing is retained, and reloads nginx:
 
      ```
-     switch-web-image.sh --from 0.60.0 --to 0.59.0
+     switch-web-image.sh --from 0.60.0 --to 0.59.0 --clear-availability
      ```
+
+     It must print `availability/platform cleared and checked empty`.
+     Until then add-ins 0.5 hold their state; the clear releases it, and
+     0.59 receives it. If it prints `NOT cleared`, fix the cause (the
+     broker, or a 0.60 process still running: `docker ps`) and run
+     `switch-web-image.sh --from 0.59.0 --to 0.59.0 --clear-availability`:
+     with the same tag it changes no image and only clears again. See
+     [Availability messages](availability-0.60.md).
 
   Grant ids, scopes and refresh tokens are not touched, so existing links
   keep refreshing, and a new linking under 0.59 gets a new code as usual.
@@ -153,3 +166,8 @@ test AL-AUTHZ-13 stays a todo until then.
   fails once and the person links again. Tokens 0.60 issued live out their
   hour. Basic credentials, PKCE, scope strings and the 400 statuses go back
   to their 0.59 behaviour.
+
+  Release note: the rollback to 0.59 loses only the statistics and the
+  version view of 0.5 add-ins (0.59 reads `presence/`, which 0.5 no longer
+  publishes). Commands, responses and state keep working for 0.4 and 0.5
+  add-ins.

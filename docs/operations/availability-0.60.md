@@ -60,8 +60,9 @@ repository's `switch-web-image.sh --from 0.60.0 --to 0.59.0
 --clear-availability` waits for 0.59 to log its `state/#` subscription
 grant, publishes an empty retained message there as the service account,
 and checks with a fresh subscription that nothing is retained. If it says
-`NOT cleared`, run it again once the cause is fixed: until then add-ins 0.5
-hold their state. The full order is in the Rollback section of
+`NOT cleared`, fix the cause and run it with `--from 0.59.0 --to 0.59.0
+--clear-availability` (the same tag changes no image): until then add-ins
+0.5 hold their state. The full order is in the Rollback section of
 [account-linking-0.60.md](account-linking-0.60.md).
 
 Release note: rolling back to 0.59 loses only the statistics and the
