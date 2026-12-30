@@ -129,27 +129,45 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(ours().map((m) => m.status), ['online']);
   });
 
-  await t.test('granted while the database is down: online only once it connects; a disconnect publishes offline, the return online', async () => {
+  await t.test('granted while the database is down: offline, then online once it connects; a disconnect publishes offline, the return online', async () => {
     const { client, database, ours, grantAll } = setup({ db: 0 });
     client.connect();
     grantAll();
-    assert.deepEqual(ours(), []);
+    assert.deepEqual(ours().map((m) => m.status), ['offline']);
     database.readyState = 1;
     database.emit('connected');
-    assert.deepEqual(ours().map((m) => m.status), ['online']);
-    const first = ours()[0].since;
+    assert.deepEqual(ours().map((m) => m.status), ['offline', 'online']);
+    const first = ours()[1].since;
     await sleep(5);
     database.readyState = 0;
     database.emit('disconnected');
-    assert.deepEqual(ours().map((m) => m.status), ['online', 'offline']);
-    assert.equal('since' in ours()[1], false, 'offline has no since');
+    assert.deepEqual(ours().map((m) => m.status), ['offline', 'online', 'offline']);
+    assert.equal('since' in ours()[2], false, 'offline has no since');
     database.emit('disconnected');
-    assert.equal(ours().length, 2, 'once');
+    assert.equal(ours().length, 3, 'once');
     database.readyState = 1;
     database.emit('reconnected');
-    assert.deepEqual(ours().map((m) => m.status), ['online', 'offline', 'online']);
-    assert.notEqual(ours()[2].since, first, 'a new since');
+    assert.deepEqual(ours().map((m) => m.status), ['offline', 'online', 'offline', 'online']);
+    assert.notEqual(ours()[3].since, first, 'a new since');
   });
+
+  await t.test('a connection made while the database is down publishes offline once, before any grant; online once it returns', () => {
+      const { client, database, ours, grantAll } = setup({ db: 0 });
+      client.connect();
+      assert.deepEqual(ours().map((m) => m.status), ['offline'], 'at once, nothing announced yet');
+      assert.equal('since' in ours()[0], false);
+      grantAll();
+      database.emit('disconnected');
+      assert.equal(ours().length, 1, 'once per connection');
+      // A broker restart: the connection drops and comes back
+      client.drop();
+      client.connect();
+      assert.deepEqual(ours().map((m) => m.status), ['offline', 'offline'], 'again on the new connection');
+      grantAll();
+      database.readyState = 1;
+      database.emit('connected');
+      assert.deepEqual(ours().map((m) => m.status), ['offline', 'offline', 'online']);
+    });
 
   await t.test('reading offline or an empty message while ready publishes online again; online, other topics, or not ready do not', () => {
     const { client, database, ours, grantAll } = setup();

@@ -14,9 +14,10 @@
 //       began.
 //   {"schema":1,"status":"offline"}
 //       as the connection's Last Will (WILL, fixed at CONNECT, so no
-//       since), on SIGTERM before the client ends (stopAsync), and when
-//       the database disconnects while online. online follows again once
-//       both conditions hold.
+//       since), on SIGTERM before the client ends (stopAsync), when the
+//       database disconnects while online, and once on a connection made
+//       while the database is down. online follows again once both
+//       conditions hold.
 // No message, or an empty one, means unknown to the add-in, never offline:
 // the broker keeps no retained messages across a restart, and 0.59 never
 // publishes here (the rollback clears it).
@@ -131,7 +132,14 @@ function createPlatformAvailability({
       if (announced === 'online') return;
       since = now().toISOString();
       publish('online');
-    } else if (announced === 'online') {
+    } else if (
+      announced === 'online' ||
+      (announced === null && !databaseUp())
+    ) {
+      // Once per connection while the database is down, even before
+      // anything was announced on it: a broker restart clears the record,
+      // and add-ins reconnecting would read nothing (online) and send state
+      // the service cannot store
       publish('offline');
     }
   }
