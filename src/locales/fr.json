@@ -839,7 +839,7 @@
     "changesHeading": "Modifications de la présente Politique de confidentialité",
     "changesNotice": "Avant qu'une modification de la présente Politique de confidentialité ne prenne effet, nous affichons un avis sur le site et mettons à jour la date d'entrée en vigueur en haut de cette page.",
     "keepRequests": "Traces des demandes concernant vos données",
-    "keepRequestsFor": "2 ans. Elles contiennent la date, le type de demande et le résultat, et aucune information sur vous.",
+    "keepRequestsFor": "2 ans. Elles contiennent l'identifiant interne de votre compte, la date, le type de demande et le résultat, mais ni nom d'utilisateur ni adresse e-mail.",
     "keepDeletedId": "L'identifiant interne d'un compte supprimé",
     "keepDeletedIdFor": "60 jours",
     "activityWhat": "L'historique d'activité de votre compte : le nombre de commandes, de mises à jour d'état et de demandes de liste d'appareils traitées chaque jour et, pour les commandes récentes, leur heure d'exécution, si elles ont reçu une réponse et leur durée. Jamais le contenu de vos flux ou de vos messages.",

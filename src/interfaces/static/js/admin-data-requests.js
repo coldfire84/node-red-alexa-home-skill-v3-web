@@ -162,6 +162,41 @@
     row.appendChild(dd);
     dl.appendChild(row);
   }
+  // The account's internal ID: the key for this request, with a copy button
+  function idFact(dl, id) {
+    var row = document.createElement('div');
+    var dt = document.createElement('dt');
+    dt.textContent = 'Account ID';
+    var dd = document.createElement('dd');
+    dd.className = 'dr-id-row';
+    var code = document.createElement('code');
+    code.className = 'dr-id';
+    code.id = 'dr-account-id';
+    code.textContent = id;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-c sm ghost';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-describedby', 'dr-account-id');
+    button.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(id).then(
+        function () {
+          button.textContent = 'Copied';
+          announce('Account ID copied.');
+          setTimeout(function () {
+            button.textContent = 'Copy';
+          }, 2000);
+        },
+        function () {}
+      );
+    });
+    dd.appendChild(code);
+    dd.appendChild(button);
+    row.appendChild(dt);
+    row.appendChild(dd);
+    dl.appendChild(row);
+  }
   function chip(el, pair) {
     el.className = 'sp ' + pair[1];
     el.textContent = pair[0];
@@ -270,6 +305,7 @@
         a.previousEmail,
         'Until the new address is verified'
       );
+    idFact(dl, a.id);
     fact(dl, 'Created', day(a.created));
     fact(dl, 'Last used', day(a.lastUsed));
     if (a.status === 'deleting')
@@ -337,6 +373,7 @@
             by: admin,
             action: 'export',
             outcome: 'done',
+            accountId: current ? current.id : null,
           });
         });
       })
@@ -404,6 +441,7 @@
     var tr = document.createElement('tr');
     tr.appendChild(cell('td', when(r.at), 'tnum'));
     tr.appendChild(cell('td', ACTIONS[r.action] || r.action));
+    tr.appendChild(cell('td', r.accountId || '-', 'dr-id'));
     tr.appendChild(cell('td', r.by || DASH));
     var td = document.createElement('td');
     td.appendChild(

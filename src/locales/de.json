@@ -834,7 +834,7 @@
     "changesHeading": "Änderungen dieser Datenschutzerklärung",
     "changesNotice": "Bevor eine Änderung dieser Datenschutzerklärung wirksam wird, zeigen wir einen Hinweis auf der Website an und aktualisieren das Gültigkeitsdatum oben auf dieser Seite.",
     "keepRequests": "Aufzeichnungen über Anfragen zu Ihren Daten",
-    "keepRequestsFor": "2 Jahre. Sie enthalten das Datum, die Art der Anfrage und das Ergebnis und keine Angaben über Sie.",
+    "keepRequestsFor": "2 Jahre. Sie enthalten die interne ID Ihres Kontos, das Datum, die Art der Anfrage und das Ergebnis, aber keinen Benutzernamen und keine E-Mail-Adresse.",
     "keepDeletedId": "Die interne ID eines gelöschten Kontos",
     "keepDeletedIdFor": "60 Tage",
     "activityWhat": "Der Aktivitätsverlauf Ihres Kontos: wie viele Befehle, Statusaktualisierungen und Abrufe der Geräteliste es pro Tag verarbeitet hat, und bei neueren Befehlen, wann sie ausgeführt wurden, ob sie beantwortet wurden und wie lange sie gedauert haben. Niemals der Inhalt Ihrer Flows oder Nachrichten.",

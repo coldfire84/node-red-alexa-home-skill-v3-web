@@ -844,7 +844,7 @@
     "changesHeading": "Zmiany niniejszej Polityki prywatności",
     "changesNotice": "Zanim zmiana niniejszej Polityki prywatności wejdzie w życie, pokażemy powiadomienie na stronie i zaktualizujemy datę wejścia w życie na górze tej strony.",
     "keepRequests": "Zapisy próśb dotyczących Twoich danych",
-    "keepRequestsFor": "2 lata. Zawierają datę, rodzaj prośby i wynik, a żadnych informacji o Tobie.",
+    "keepRequestsFor": "2 lata. Zawierają wewnętrzny identyfikator Twojego konta, datę, rodzaj prośby i wynik, ale nie nazwę użytkownika ani adres e-mail.",
     "keepDeletedId": "Wewnętrzny identyfikator usuniętego konta",
     "keepDeletedIdFor": "60 dni",
     "activityWhat": "Historia aktywności Twojego konta: ile poleceń, aktualizacji stanu i żądań listy urządzeń obsłużyło każdego dnia, a dla ostatnich poleceń kiedy zostały wykonane, czy otrzymały odpowiedź i ile trwały. Nigdy treść Twoich przepływów ani wiadomości.",

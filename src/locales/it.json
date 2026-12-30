@@ -839,7 +839,7 @@
     "changesHeading": "Modifiche alla presente Informativa sulla privacy",
     "changesNotice": "Prima che una modifica alla presente Informativa sulla privacy entri in vigore, mostriamo un avviso sul sito e aggiorniamo la data di entrata in vigore in cima a questa pagina.",
     "keepRequests": "Registrazioni delle richieste sui tuoi dati",
-    "keepRequestsFor": "2 anni. Contengono la data, il tipo di richiesta e l'esito, e nessun dato su di te.",
+    "keepRequestsFor": "2 anni. Contengono l'ID interno del tuo account, la data, il tipo di richiesta e l'esito, ma non il nome utente né l'indirizzo email.",
     "keepDeletedId": "L'ID interno di un account eliminato",
     "keepDeletedIdFor": "60 giorni",
     "activityWhat": "La cronologia delle attività del tuo account: quanti comandi, aggiornamenti di stato e richieste dell'elenco dei dispositivi ha gestito ogni giorno e, per i comandi recenti, quando sono stati eseguiti, se hanno ricevuto risposta e quanto tempo hanno richiesto. Mai il contenuto dei tuoi flow o dei tuoi messaggi.",

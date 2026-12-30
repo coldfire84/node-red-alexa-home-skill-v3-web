@@ -834,7 +834,7 @@
     "changesHeading": "Ändringar i denna integritetspolicy",
     "changesNotice": "Innan en ändring av den här integritetspolicyn träder i kraft visar vi ett meddelande på webbplatsen och uppdaterar datumet då den gäller från högst upp på den här sidan.",
     "keepRequests": "Anteckningar om förfrågningar om dina uppgifter",
-    "keepRequestsFor": "2 år. De innehåller datum, typ av förfrågan och resultat, och inga uppgifter om dig.",
+    "keepRequestsFor": "2 år. De innehåller ditt kontos interna ID, datum, typ av förfrågan och resultat, men inget användarnamn eller någon e-postadress.",
     "keepDeletedId": "Det interna ID:t för ett raderat konto",
     "keepDeletedIdFor": "60 dagar",
     "activityWhat": "Ditt kontos aktivitetshistorik: hur många kommandon, tillståndsuppdateringar och förfrågningar om enhetslistan det hanterade varje dag, och för nyliga kommandon när de kördes, om de besvarades och hur lång tid de tog. Aldrig innehållet i dina flöden eller meddelanden.",

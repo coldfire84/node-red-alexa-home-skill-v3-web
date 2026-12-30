@@ -5,7 +5,8 @@
 // case; download the data; delete with the username typed again. The
 // deletion is the one My Account and the unused-account task make: all
 // three leave the same end state. Nothing logs a username or address, and
-// the request record holds no detail of the person.
+// the request record holds the account's internal ID and no other detail
+// of the person.
 const assert = require('assert/strict');
 const path = require('path');
 const { Writable } = require('stream');
@@ -181,8 +182,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const audit = await AdminAudit.findOne({ subject: 'data-request', action: 'export' }).sort({ at: -1 }).lean();
     assert.equal(audit.by, admin.username);
     assert.equal(audit.outcome, 'done');
+    assert.equal(audit.accountId, String(s.account._id));
+    // The account's internal ID, and nothing else about the person
     const text = JSON.stringify(audit);
-    assert.ok(!text.includes(s.account.username) && !text.includes(s.account.email) && !text.includes(String(s.account._id)));
+    assert.ok(!text.includes(s.account.username) && !text.includes(s.account.email));
+    assert.deepEqual(Object.keys(audit).sort(), ['_id', 'accountId', 'action', 'at', 'by', 'outcome', 'subject']);
   });
 
   await t.test('admin and service accounts are refused', async () => {
@@ -255,7 +259,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(after.status, 302);
     const audit = await AdminAudit.findOne({ subject: 'data-request', action: 'delete' }).sort({ at: -1 }).lean();
     assert.equal(audit.outcome, 'done');
-    assert.ok(!JSON.stringify(audit).includes(String(adminCase.account._id)));
+    assert.equal(audit.accountId, String(adminCase.account._id));
+    assert.ok(!JSON.stringify(audit).includes(adminCase.account.username));
+    assert.ok(!JSON.stringify(audit).includes(adminCase.account.email));
     assert.ok(res.body.recent.some((r) => r.action === 'delete'));
   });
 

@@ -834,7 +834,7 @@
     "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
     "changesNotice": "Ennen kuin tähän tietosuojakäytäntöön tehty muutos tulee voimaan, näytämme sivustolla ilmoituksen ja päivitämme tämän sivun alussa olevan voimaantulopäivän.",
     "keepRequests": "Tiedot tietojasi koskevista pyynnöistä",
-    "keepRequestsFor": "2 vuotta. Niissä on päivämäärä, pyynnön tyyppi ja lopputulos, eikä mitään tietoja sinusta.",
+    "keepRequestsFor": "2 vuotta. Niissä on tilisi sisäinen tunniste, päivämäärä, pyynnön tyyppi ja lopputulos, mutta ei käyttäjätunnusta eikä sähköpostiosoitetta.",
     "keepDeletedId": "Poistetun tilin sisäinen tunniste",
     "keepDeletedIdFor": "60 päivää",
     "activityWhat": "Tilisi toimintahistoria: kuinka monta komentoa, tilapäivitystä ja laiteluettelopyyntöä se käsitteli kunakin päivänä, sekä viimeaikaisista komennoista, milloin ne suoritettiin, saivatko ne vastauksen ja kuinka kauan niihin kului. Ei koskaan flow’desi tai viestiesi sisältöä.",

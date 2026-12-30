@@ -144,9 +144,9 @@
     <p id="dr-recent-empty" class="pnl-b dr-empty-line<%= recent.length ? ' d-none' : '' %>">No requests yet.</p>
     <div class="dt-wrap<%= recent.length ? '' : ' d-none' %>" id="dr-recent-table" tabindex="0" role="region" aria-label="Recent requests">
       <table class="dt">
-        <thead><tr><th scope="col">Date</th><th scope="col">Request</th><th scope="col">Admin</th><th scope="col">Outcome</th></tr></thead>
+        <thead><tr><th scope="col">Date</th><th scope="col">Request</th><th scope="col">Account ID</th><th scope="col">Admin</th><th scope="col">Outcome</th></tr></thead>
         <tbody id="dr-recent-rows">
-          <% recent.forEach(function (r) { const o = OUTCOMES[r.outcome] || [r.outcome || '—', 'unk']; %><tr><td class="tnum"><%= when(r.at) %></td><td><%= ACTIONS[r.action] || r.action %></td><td><%= r.by %></td><td><span class="sp <%= o[1] %>"><%= o[0] %></span></td></tr><% }) %>
+          <% recent.forEach(function (r) { const o = OUTCOMES[r.outcome] || [r.outcome || '—', 'unk']; %><tr><td class="tnum"><%= when(r.at) %></td><td><%= ACTIONS[r.action] || r.action %></td><td class="dr-id"><%= r.accountId || '-' %></td><td><%= r.by %></td><td><span class="sp <%= o[1] %>"><%= o[0] %></span></td></tr><% }) %>
         </tbody>
       </table>
     </div>

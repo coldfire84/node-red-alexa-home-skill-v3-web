@@ -817,7 +817,7 @@
     "keepSessions": "Sign-in sessions",
     "keepStats": "Daily usage totals (anonymous)",
     "keepRequests": "Records of requests about your data",
-    "keepRequestsFor": "2 years. They hold the date, the type of request and the outcome, and no details about you.",
+    "keepRequestsFor": "2 years. They hold your account's internal ID, the date, the type of request and the outcome, and no username or email address.",
     "keepDeletedId": "The internal ID of a deleted account",
     "keepDeletedIdFor": "60 days",
     "keepStatsFor": "400 days",

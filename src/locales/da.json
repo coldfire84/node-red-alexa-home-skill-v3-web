@@ -834,7 +834,7 @@
     "changesHeading": "Ændringer af denne privatlivspolitik",
     "changesNotice": "Før en ændring af denne privatlivspolitik træder i kraft, viser vi en meddelelse på sitet og opdaterer ikrafttrædelsesdatoen øverst på denne side.",
     "keepRequests": "Registreringer af anmodninger om dine data",
-    "keepRequestsFor": "2 år. De indeholder datoen, typen af anmodning og resultatet, og ingen oplysninger om dig.",
+    "keepRequestsFor": "2 år. De indeholder din kontos interne ID, datoen, typen af anmodning og resultatet, men intet brugernavn eller e-mailadresse.",
     "keepDeletedId": "Det interne ID for en slettet konto",
     "keepDeletedIdFor": "60 dage",
     "activityWhat": "Din kontos aktivitetshistorik: hvor mange kommandoer, tilstandsopdateringer og anmodninger om enhedslisten den håndterede hver dag, og for nylige kommandoer hvornår de blev kørt, om de blev besvaret, og hvor lang tid de tog. Aldrig indholdet af dine flows eller beskeder.",

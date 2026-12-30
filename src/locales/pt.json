@@ -839,7 +839,7 @@
     "changesHeading": "Alterações nesta Política de Privacidade",
     "changesNotice": "Antes que uma alteração nesta Política de Privacidade entre em vigor, mostramos um aviso no site e atualizamos a data de vigência no topo desta página.",
     "keepRequests": "Registros de pedidos sobre seus dados",
-    "keepRequestsFor": "2 anos. Eles contêm a data, o tipo de pedido e o resultado, e nenhum dado sobre você.",
+    "keepRequestsFor": "2 anos. Eles contêm o ID interno da sua conta, a data, o tipo de pedido e o resultado, mas não o nome de usuário nem o endereço de e-mail.",
     "keepDeletedId": "O ID interno de uma conta excluída",
     "keepDeletedIdFor": "60 dias",
     "activityWhat": "O histórico de atividade da sua conta: quantos comandos, atualizações de estado e solicitações da lista de dispositivos ela processou por dia e, para os comandos recentes, quando foram executados, se tiveram resposta e quanto tempo levaram. Nunca o conteúdo dos seus fluxos ou mensagens.",

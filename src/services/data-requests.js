@@ -144,13 +144,14 @@ async function detailAsync(id) {
 
 // The request record is written before the action ('started'): when it
 // cannot be written, nothing is exported or deleted
-async function startAsync(by, action) {
+async function startAsync(by, action, accountId) {
   const record = await AdminAudit.create({
     subject: SUBJECT,
     at: new Date(),
     by,
     action,
     outcome: 'started',
+    accountId: String(accountId),
   });
   return record._id;
 }
@@ -201,7 +202,7 @@ async function exportAsync({ id, email, by }, now = new Date()) {
   if (account.deleting && account.deleting.at)
     throw new RequestError(409, TEXT.deleting);
   if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
-  const record = await startAsync(by, 'export');
+  const record = await startAsync(by, 'export', account._id);
   let data;
   try {
     data = await exportAccountAsync({ id: String(account._id) }, now);
@@ -239,7 +240,7 @@ async function deleteAsync({ id, username, email, by }) {
     throw new RequestError(400, TEXT.confirm);
   if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
   const removed = await personalData.countsAsync(account);
-  const record = await startAsync(by, 'delete');
+  const record = await startAsync(by, 'delete', account._id);
   let deleted;
   let confirmation;
   try {
@@ -279,7 +280,58 @@ async function recentAsync() {
     by: r.by,
     action: r.action,
     outcome: r.outcome,
+    accountId: r.accountId || null,
   }));
+}
+
+/**
+ * For erasure records written before they held the account id: the id of
+ * the account deleted by an admin within 2 seconds of the record, when
+ * exactly one was. apply false: counts only. Resolves { checked, matched,
+ * ambiguous, unmatched, updated }.
+ */
+async function backfillAccountIdsAsync({ apply = false } = {}) {
+  const DeletedAccount = require('../models/deleted-account');
+  const WINDOW_MS = 2000;
+  const counts = {
+    checked: 0,
+    matched: 0,
+    ambiguous: 0,
+    unmatched: 0,
+    updated: 0,
+  };
+  const records = await AdminAudit.find({
+    subject: SUBJECT,
+    action: 'delete',
+    accountId: { $exists: false },
+  }).lean();
+  for (const record of records) {
+    counts.checked += 1;
+    const at = new Date(record.at).getTime();
+    const found = await DeletedAccount.find({
+      reason: 'admin',
+      at: { $gte: new Date(at - WINDOW_MS), $lte: new Date(at + WINDOW_MS) },
+    })
+      .select('_id')
+      .limit(2)
+      .lean();
+    if (found.length === 0) {
+      counts.unmatched += 1;
+      continue;
+    }
+    if (found.length > 1) {
+      counts.ambiguous += 1;
+      continue;
+    }
+    counts.matched += 1;
+    if (!apply) continue;
+    const res = await AdminAudit.updateOne(
+      { _id: record._id, accountId: { $exists: false } },
+      { $set: { accountId: String(found[0]._id) } }
+    );
+    counts.updated += res.modifiedCount;
+  }
+  return counts;
 }
 
 module.exports = {
@@ -292,4 +344,5 @@ module.exports = {
   exportAsync,
   deleteAsync,
   recentAsync,
+  backfillAccountIdsAsync,
 };

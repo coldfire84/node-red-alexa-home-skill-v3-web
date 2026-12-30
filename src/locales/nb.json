@@ -834,7 +834,7 @@
     "changesHeading": "Endringer i denne personvernerklæringen",
     "changesNotice": "Før en endring i denne personvernerklæringen trer i kraft, viser vi et varsel på nettstedet og oppdaterer datoen den gjelder fra, øverst på denne siden.",
     "keepRequests": "Oppføringer om forespørsler om dataene dine",
-    "keepRequestsFor": "2 år. De inneholder datoen, typen forespørsel og utfallet, og ingen opplysninger om deg.",
+    "keepRequestsFor": "2 år. De inneholder den interne ID-en til kontoen din, datoen, typen forespørsel og utfallet, men ikke brukernavn eller e-postadresse.",
     "keepDeletedId": "Den interne ID-en til en slettet konto",
     "keepDeletedIdFor": "60 dager",
     "activityWhat": "Aktivitetshistorikken til kontoen din: hvor mange kommandoer, tilstandsoppdateringer og forespørsler om enhetslisten den håndterte hver dag, og for nylige kommandoer når de ble kjørt, om de fikk svar, og hvor lang tid de tok. Aldri innholdet i flowene eller meldingene dine.",
