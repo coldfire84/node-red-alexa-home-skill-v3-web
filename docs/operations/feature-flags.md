@@ -16,6 +16,7 @@ gives each default.
 | `RECORD_TRAFFIC`           | Environment variable                            | Unset (off)            | Records account history: per account and day, commands by result, state updates and other requests, and command times, written once an hour to `accountdays` (kept 30 days), running totals on the account, and the last 20 commands in memory. Set it to `1` to switch it on. |
 | `METRICS_PORT`             | Environment variable                            | `9464`                 | The port of the internal metrics endpoint. `0` turns it off. Never publish it. See [Service metrics](metrics.md).                                                                                              |
 | `METRICS_HOST`             | Environment variable                            | `127.0.0.1`            | The address the internal metrics endpoint binds to. Leave it at `127.0.0.1`. See [Service metrics](metrics.md).                                                                                                |
+| `MAIL_FROM`                | Environment variable                            | Unset (`MAIL_USER`)    | The From address of the service's email. `MAIL_USER` stays the SMTP login. Unset, email goes from `MAIL_USER` as before.                                                                                     |
 
 ## When to switch them on
 
@@ -86,3 +87,10 @@ The export and the deletion of an account cover all three
 restart. Documents already written expire within 30 days; running totals
 stay until the account is deleted.
 
+## Mail sender
+
+`MAIL_FROM` sets the From address, for example a support address, while
+`MAIL_USER` and `MAIL_PASSWORD` stay the SMTP login. The mail server must
+allow the login to send as that address (an alias or a verified sender);
+otherwise it refuses the email. Unset or blank, the From address is
+`MAIL_USER`, exactly as before, so an existing set-up needs no change.

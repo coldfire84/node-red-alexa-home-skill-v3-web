@@ -104,7 +104,7 @@ function sendAsync(mailer, to, subject, body) {
     try {
       mailer.send(
         to,
-        process.env.MAIL_USER,
+        require('./mail-from').fromAddress(),
         subject,
         body.text,
         body.html,

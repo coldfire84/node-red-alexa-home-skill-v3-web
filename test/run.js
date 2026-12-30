@@ -165,7 +165,7 @@ stub(srcFile('loaders/limiter'), {
 const mail = [];
 function FakeMailer() {}
 FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
-  mail.push({ to, subject, text });
+  mail.push({ to, from, subject, text });
   cb(true);
 };
 FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });

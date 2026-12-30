@@ -6,6 +6,8 @@ var preview = require('./preview');
 // The hourly ceiling on all mail, in two lanes (services/mail-budget.js)
 var mailBudget = require('./mail-budget');
 
+// MAIL_USER is the SMTP login; the From address callers pass is MAIL_FROM,
+// or MAIL_USER when MAIL_FROM is unset (services/mail-from.js)
 var smtpOptions = {
   host: process.env.MAIL_SERVER,
   port: 465,
