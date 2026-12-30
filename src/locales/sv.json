@@ -196,6 +196,7 @@
     "tokensIntro": "När du tar bort kopplingarna kan Alexa och Google Home inte längre använda ditt konto. Dina enheter finns kvar här. Koppla Alexa eller Google Home igen för att använda röststyrning.",
     "deleteTokens": "Ta bort kopplingarna",
     "deleteIntro": "Det här raderar ditt konto och dina enheter. Det går inte att ångra.",
+    "deleteData": "När du raderar ditt konto tas alla dess data bort direkt, som det står i <a href=\"{{privacy}}\">integritetspolicyn</a>, och du kan göra det själv när som helst utan att fråga oss. Vill du ha en kopia av dina data först, mejla <a href=\"mailto:{{email}}\">{{email}}</a> från ditt kontos e-postadress.",
     "deleteAccount": "Radera konto",
     "tokensHelp": "Vad gör det här?",
     "detailsHeading": "Dina uppgifter",

@@ -196,6 +196,7 @@
     "tokensIntro": "Kun poistat yhteydet, Alexa ja Google Home eivät enää käytä tiliäsi. Laitteesi jäävät tänne. Yhdistä Alexa tai Google Home uudelleen, jos haluat käyttää ääniohjausta.",
     "deleteTokens": "Poista yhteydet",
     "deleteIntro": "Tämä poistaa tilisi ja laitteesi. Toimintoa ei voi perua.",
+    "deleteData": "Kun poistat tilisi, kaikki sen tiedot poistetaan heti <a href=\"{{privacy}}\">tietosuojakäytännön</a> mukaisesti, ja voit tehdä sen itse milloin tahansa kysymättä meiltä. Jos haluat ensin kopion tiedoistasi, lähetä tilisi sähköpostiosoitteesta sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>.",
     "deleteAccount": "Poista tili",
     "tokensHelp": "Mitä tämä tekee",
     "detailsHeading": "Tietosi",

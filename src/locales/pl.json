@@ -196,6 +196,7 @@
     "tokensIntro": "Po usunięciu połączeń Alexa i Google Home nie mogą już korzystać z Twojego konta. Twoje urządzenia zostają tutaj. Aby znów sterować głosem, połącz ponownie Alexę lub Google Home.",
     "deleteTokens": "Usuń połączenia",
     "deleteIntro": "Spowoduje to usunięcie konta i urządzeń. Tego nie da się cofnąć.",
+    "deleteData": "Usunięcie konta od razu usuwa wszystkie jego dane, jak opisano w <a href=\"{{privacy}}\">polityce prywatności</a>, i możesz to zrobić sam w dowolnej chwili, bez pytania nas. Jeśli najpierw chcesz kopię swoich danych, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a> z adresu e-mail swojego konta.",
     "deleteAccount": "Usuń konto",
     "tokensHelp": "Co to robi",
     "detailsHeading": "Twoje dane",

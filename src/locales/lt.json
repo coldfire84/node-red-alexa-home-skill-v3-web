@@ -196,6 +196,7 @@
     "tokensIntro": "Pašalinus ryšius, Alexa ir Google Home nebegali naudoti jūsų paskyros. Jūsų įrenginiai lieka čia. Norėdami vėl valdyti balsu, iš naujo susiekite Alexa arba Google Home.",
     "deleteTokens": "Pašalinti ryšius",
     "deleteIntro": "Bus ištrinta jūsų paskyra ir įrenginiai. To atšaukti negalima.",
+    "deleteData": "Ištrynus paskyrą, visi jos duomenys iš karto pašalinami, kaip aprašyta <a href=\"{{privacy}}\">privatumo politikoje</a>, ir tai galite padaryti patys bet kada, mūsų neprašydami. Jei pirmiau norite savo duomenų kopijos, rašykite <a href=\"mailto:{{email}}\">{{email}}</a> iš savo paskyros el. pašto adreso.",
     "deleteAccount": "Ištrinti paskyrą",
     "tokensHelp": "Ką tai daro",
     "detailsHeading": "Jūsų duomenys",

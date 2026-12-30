@@ -196,6 +196,7 @@
     "tokensIntro": "Al quitar las conexiones, Alexa y Google Home dejan de usar tu cuenta. Tus dispositivos se quedan aquí. Para volver a usar la voz, conecta de nuevo Alexa o Google Home.",
     "deleteTokens": "Quitar las conexiones",
     "deleteIntro": "Esto elimina tu cuenta y tus dispositivos. No se puede deshacer.",
+    "deleteData": "Al eliminar tu cuenta se borran todos sus datos al momento, como se explica en la <a href=\"{{privacy}}\">política de privacidad</a>, y puedes hacerlo tú mismo cuando quieras sin pedírnoslo. Si antes quieres una copia de tus datos, escribe a <a href=\"mailto:{{email}}\">{{email}}</a> desde la dirección de correo de tu cuenta.",
     "deleteAccount": "Eliminar cuenta",
     "tokensHelp": "Para qué sirve",
     "detailsHeading": "Tus datos",

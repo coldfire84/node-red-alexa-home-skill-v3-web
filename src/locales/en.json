@@ -196,6 +196,7 @@
     "tokensIntro": "Removing the links stops Alexa and Google Home using your account. Your devices stay here. To use voice control again, link Alexa or Google Home again.",
     "deleteTokens": "Remove the links",
     "deleteIntro": "This deletes your account and your devices. It cannot be undone.",
+    "deleteData": "Deleting your account removes all its data straight away, as set out in the <a href=\"{{privacy}}\">privacy notice</a>, and you can do it yourself at any time without asking us. To get a copy of your data first, email <a href=\"mailto:{{email}}\">{{email}}</a> from your account's email address.",
     "deleteAccount": "Delete account",
     "tokensHelp": "What this does",
     "detailsHeading": "Your details",

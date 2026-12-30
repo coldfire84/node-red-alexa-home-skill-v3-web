@@ -196,6 +196,7 @@
     "tokensIntro": "Retirer les liaisons empêche Alexa et Google Home d'utiliser votre compte. Vos appareils restent ici. Pour retrouver la commande vocale, liez à nouveau Alexa ou Google Home.",
     "deleteTokens": "Retirer les liaisons",
     "deleteIntro": "Cela supprime votre compte et vos appareils. Impossible de revenir en arrière.",
+    "deleteData": "Supprimer votre compte efface toutes ses données immédiatement, comme le décrit la <a href=\"{{privacy}}\">politique de confidentialité</a>, et vous pouvez le faire vous-même à tout moment sans nous le demander. Pour obtenir d'abord une copie de vos données, écrivez à <a href=\"mailto:{{email}}\">{{email}}</a> depuis l'adresse e-mail de votre compte.",
     "deleteAccount": "Supprimer le compte",
     "tokensHelp": "À quoi cela sert",
     "detailsHeading": "Vos informations",

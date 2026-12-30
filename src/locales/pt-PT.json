@@ -120,6 +120,7 @@
     "tokensIntro": "Ao remover as ligações, a Alexa e o Google Home deixam de usar a sua conta. Os seus dispositivos ficam aqui. Para voltar a usar a voz, ligue de novo a Alexa ou o Google Home.",
     "deleteTokens": "Remover as ligações",
     "deleteIntro": "Isto elimina a sua conta e os seus dispositivos. Não pode ser anulado.",
+    "deleteData": "Eliminar a sua conta remove de imediato todos os dados dela, como descrito na <a href=\"{{privacy}}\">Política de Privacidade</a>, e pode fazê-lo a qualquer momento sem nos pedir. Para receber antes uma cópia dos seus dados, envie um e-mail para <a href=\"mailto:{{email}}\">{{email}}</a> a partir do endereço de e-mail da sua conta.",
     "deleteAccount": "Eliminar conta",
     "detailsHeading": "Os seus dados",
     "passwordHeading": "Palavra-passe",

@@ -196,6 +196,7 @@
     "tokensIntro": "Når du fjerner forbindelserne, kan Alexa og Google Home ikke længere bruge din konto. Dine enheder bliver her. Forbind Alexa eller Google Home igen for at bruge stemmestyring.",
     "deleteTokens": "Fjern forbindelserne",
     "deleteIntro": "Det sletter din konto og dine enheder. Det kan ikke fortrydes.",
+    "deleteData": "Når du sletter din konto, fjernes alle dens data med det samme, som beskrevet i <a href=\"{{privacy}}\">privatlivspolitikken</a>, og du kan selv gøre det når som helst uden at spørge os. Vil du have en kopi af dine data først, så send en mail til <a href=\"mailto:{{email}}\">{{email}}</a> fra din kontos e-mailadresse.",
     "deleteAccount": "Slet konto",
     "tokensHelp": "Hvad gør det?",
     "detailsHeading": "Dine oplysninger",

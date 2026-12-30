@@ -335,6 +335,19 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.doesNotMatch(pageRes.text, /name="query"/);
   });
 
+  await t.test('My Account says deleting removes the data, links the notice and says how to get a copy', async () => {
+    const { agent } = await seed();
+    const page = await agent.get('/my-account');
+    assert.equal(page.status, 200);
+    assert.match(page.text, /Deleting your account removes all its data straight away/);
+    // Section 7 of the notice is "How long we keep it" (pages/privacy.ejs
+    // numbers the sections); this fails if the sections move
+    assert.match(page.text, /href="\/privacy#section-7"/);
+    assert.match(page.text, /href="mailto:privacy@cb-net\.co\.uk"/);
+    const notice = await request(app).get('/privacy');
+    assert.match(notice.text, /<h2 id="section-7">How long we keep it<\/h2>/);
+  });
+
   await t.test('no username, address or exported value in the logs', async () => {
     const lines = [];
     const capture = new winston.transports.Stream({

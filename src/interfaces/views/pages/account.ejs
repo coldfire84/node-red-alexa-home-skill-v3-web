@@ -59,6 +59,7 @@
       <div>
         <h2 id="acc-delete-h"><span class="ico"><%- icon('trash') %></span><%= t('account.deleteHeading') %></h2>
         <p><%= t('account.deleteIntro') %></p>
+        <p><%- tHtml('account.deleteData', { privacy: href('/privacy') + '#section-7', email: 'privacy@cb-net.co.uk' }) %></p>
       </div>
       <button class="btn-pill btn-quiet account-danger" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button>
     </section>

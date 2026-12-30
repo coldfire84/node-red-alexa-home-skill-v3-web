@@ -196,6 +196,7 @@
     "tokensIntro": "Rimuovendo i collegamenti, Alexa e Google Home non usano più il tuo account. I tuoi dispositivi restano qui. Per usare di nuovo la voce, collega di nuovo Alexa o Google Home.",
     "deleteTokens": "Rimuovi i collegamenti",
     "deleteIntro": "Elimina il tuo account e i tuoi dispositivi. Non si può annullare.",
+    "deleteData": "Eliminando l'account ne cancelli subito tutti i dati, come descritto nell'<a href=\"{{privacy}}\">informativa sulla privacy</a>, e puoi farlo da solo in qualsiasi momento senza chiedercelo. Per avere prima una copia dei tuoi dati, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a> dall'indirizzo email del tuo account.",
     "deleteAccount": "Elimina account",
     "tokensHelp": "A cosa serve",
     "detailsHeading": "I tuoi dati",

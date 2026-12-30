@@ -196,6 +196,7 @@
     "tokensIntro": "Noņemot savienojumus, Alexa un Google Home vairs nevar izmantot jūsu kontu. Jūsu ierīces paliek šeit. Lai atkal lietotu balss vadību, vēlreiz savienojiet Alexa vai Google Home.",
     "deleteTokens": "Noņemt savienojumus",
     "deleteIntro": "Tiks dzēsts jūsu konts un ierīces. To nevar atsaukt.",
+    "deleteData": "Dzēšot kontu, visi tā dati tiek nekavējoties noņemti, kā aprakstīts <a href=\"{{privacy}}\">privātuma politikā</a>, un to varat izdarīt pats jebkurā laikā, mums neprasot. Ja vispirms vēlaties savu datu kopiju, rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a> no sava konta e-pasta adreses.",
     "deleteAccount": "Dzēst kontu",
     "tokensHelp": "Ko tas dara",
     "detailsHeading": "Jūsu dati",
