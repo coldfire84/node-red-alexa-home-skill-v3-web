@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Our Privacy Policy changes on {{date}}",
-    "text": "From that date we delete accounts that have not been used for 1 year, and we may email you about problems with your Node-RED. The policy lists all the changes.",
+    "text": "From that date we delete accounts that have not been used for 1 year, and we may email you about problems with your Node-RED. It also says exactly what deleting your account removes, and how to get a copy of your data.",
     "link": "Read the Privacy Policy",
     "dismiss": "Dismiss"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Change password",
     "tokensIntro": "Removing the links stops Alexa and Google Home using your account. Your devices stay here. To use voice control again, link Alexa or Google Home again.",
     "deleteTokens": "Remove the links",
-    "deleteIntro": "This deletes your account and your devices. It cannot be undone.",
-    "deleteData": "Deleting your account removes all its data straight away, as set out in the <a href=\"{{privacy}}\">privacy notice</a>, and you can do it yourself at any time without asking us. To get a copy of your data first, email <a href=\"mailto:{{email}}\">{{email}}</a> from your account's email address.",
+    "deleteData": "This deletes your account, your devices and all your other data straight away, as the <a href=\"{{privacy}}\">privacy notice</a> explains. It cannot be undone.",
     "deleteAccount": "Delete account",
     "tokensHelp": "What this does",
     "detailsHeading": "Your details",
@@ -613,7 +612,8 @@
     "signUpSent": "Check your email. We've sent a message to {{email}} with the next step. It can take a few minutes, so check your spam folder too.",
     "resetMaybeSent": "If {{email}} belongs to an account, a link to reset the password is on its way. It can take a few minutes, so check your spam folder too.",
     "verifyMaybeSent": "If {{email}} belongs to an account that still needs verifying, a new link is on its way. Already verified? Sign in.",
-    "usernameExists": "This username is taken. Choose another one."
+    "usernameExists": "This username is taken. Choose another one.",
+    "pageExpired": "This page has expired. Reload it and try again."
   },
   "email": {
     "verify": {
@@ -815,10 +815,10 @@
     "keepStats": "Daily usage totals (anonymous)",
     "keepRequests": "Records of requests about your data",
     "keepRequestsFor": "2 years. They hold the date, the type of request and the outcome, and no details about you.",
-    "keepDeletedId": "The ID of a deleted account",
+    "keepDeletedId": "The internal ID of a deleted account",
     "keepDeletedIdFor": "60 days",
     "keepStatsFor": "400 days",
-    "deleted": "When you delete your account in My Account, or ask us to delete it, we delete your account, devices, device state, Alexa and Google Home links, verification and password links, and sign-in sessions straight away. We also clear the messages the service keeps for your Node-RED on the MQTT broker. When we delete an unused account, we delete the same data in the same way. Server logs are kept for up to 30 days and backups for 30 days, and are then deleted. We keep the ID of a deleted account for 60 days, so that we can delete the account again if we ever restore a backup. The ID is a random number and holds no username or email address.",
+    "deleted": "When you delete your account in My Account, or ask us to delete it, we delete your account, devices, device state, Alexa and Google Home links, verification and password links, sign-in sessions and records of emails sent to you straight away. We also clear the messages the service keeps for your Node-RED on the MQTT broker. Apart from server logs and backups, which are deleted after 30 days, nothing we keep can then be found by your username or email address. When we delete an unused account, we delete the same data in the same way, but keep your email address for up to 30 days to confirm the deletion. We keep the internal ID of a deleted account for 60 days, so that we can delete the account again if we ever restore a backup. It holds no username or email address.",
     "unusedHeading": "Unused accounts",
     "unused": "An account counts as used when you sign in to this site, when your Node-RED sends a message, or when Alexa or Google Home contacts the service for it. Alexa or Google Home renewing their link also counts as use. If an account has not been used for 1 year, we delete it with its devices and its links to Alexa and Google Home. We send a warning email 30 days before the deletion day and a reminder email 7 days before it. Any use before the deletion day keeps the account. Every warning email gives at least 30 days' notice, so a deletion can happen later than 1 year after the last use. We record use from 24 Dec 2026, so no account is deleted before 24 Dec 2027. We send these emails even if your address is not verified. After we delete an unused account, we keep your email address for up to 30 days to send you an email confirming the deletion.",
     "rightsHeading": "Your rights",

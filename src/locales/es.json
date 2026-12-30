@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nuestra Política de privacidad cambia el {{date}}",
-    "text": "A partir de esa fecha eliminamos las cuentas que no se han usado durante 1 año, y podemos enviarte correos sobre problemas con tu Node-RED. La política enumera todos los cambios.",
+    "text": "A partir de esa fecha eliminamos las cuentas que no se han usado durante 1 año, y podemos enviarte correos sobre problemas con tu Node-RED. La política también explica exactamente qué se borra al eliminar tu cuenta y cómo obtener una copia de tus datos.",
     "link": "Leer la Política de privacidad",
     "dismiss": "Descartar"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Cambiar contraseña",
     "tokensIntro": "Al quitar las conexiones, Alexa y Google Home dejan de usar tu cuenta. Tus dispositivos se quedan aquí. Para volver a usar la voz, conecta de nuevo Alexa o Google Home.",
     "deleteTokens": "Quitar las conexiones",
-    "deleteIntro": "Esto elimina tu cuenta y tus dispositivos. No se puede deshacer.",
-    "deleteData": "Al eliminar tu cuenta se borran todos sus datos al momento, como se explica en la <a href=\"{{privacy}}\">política de privacidad</a>, y puedes hacerlo tú mismo cuando quieras sin pedírnoslo. Si antes quieres una copia de tus datos, escribe a <a href=\"mailto:{{email}}\">{{email}}</a> desde la dirección de correo de tu cuenta.",
+    "deleteData": "Esto elimina al momento tu cuenta, tus dispositivos y todos tus demás datos, como explica la <a href=\"{{privacy}}\">política de privacidad</a>. No se puede deshacer.",
     "deleteAccount": "Eliminar cuenta",
     "tokensHelp": "Para qué sirve",
     "detailsHeading": "Tus datos",
@@ -618,7 +617,8 @@
     "signUpSent": "Revisa tu correo. Hemos enviado un mensaje con el siguiente paso a {{email}}. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
     "resetMaybeSent": "Si {{email}} pertenece a una cuenta, te llegará un enlace para restablecer la contraseña. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
     "verifyMaybeSent": "Si {{email}} pertenece a una cuenta que aún no está verificada, te llegará un enlace nuevo. ¿Ya está verificada? Inicia sesión.",
-    "usernameExists": "Este nombre de usuario ya está en uso. Elige otro."
+    "usernameExists": "Este nombre de usuario ya está en uso. Elige otro.",
+    "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo."
   },
   "email": {
     "verify": {
@@ -815,7 +815,7 @@
     "keepSessions": "Sesiones iniciadas",
     "keepStats": "Totales diarios de uso (anónimos)",
     "keepStatsFor": "400 días",
-    "deleted": "Cuando eliminas tu cuenta en Mi cuenta o nos pides que la eliminemos, eliminamos al momento tu cuenta, tus dispositivos, su estado, los vínculos con Alexa y Google Home, los enlaces de verificación y de contraseña y las sesiones iniciadas. También borramos los mensajes que el servicio conserva para tu Node-RED en el bróker MQTT. Cuando eliminamos una cuenta sin usar, eliminamos los mismos datos de la misma forma. Los registros del servidor se conservan hasta 30 días y las copias de seguridad 30 días, y después se eliminan. Conservamos el ID de una cuenta eliminada durante 60 días, para poder volver a eliminar la cuenta si alguna vez restauramos una copia de seguridad. El ID es un número aleatorio y no contiene ningún nombre de usuario ni dirección de correo electrónico.",
+    "deleted": "Cuando eliminas tu cuenta en Mi cuenta o nos pides que la eliminemos, eliminamos al momento tu cuenta, tus dispositivos, su estado, los vínculos con Alexa y Google Home, los enlaces de verificación y de contraseña, las sesiones iniciadas y el historial de los correos que te hemos enviado. También borramos los mensajes que el servicio conserva para tu Node-RED en el bróker MQTT. Salvo los registros del servidor y las copias de seguridad, que se eliminan a los 30 días, a partir de entonces nada de lo que conservamos se puede encontrar por tu nombre de usuario o tu dirección de correo electrónico. Cuando eliminamos una cuenta sin usar, eliminamos los mismos datos de la misma forma, pero conservamos tu dirección de correo electrónico hasta 30 días para confirmar la eliminación. Conservamos el ID interno de una cuenta eliminada durante 60 días, para poder volver a eliminar la cuenta si alguna vez restauramos una copia de seguridad. No contiene ningún nombre de usuario ni dirección de correo electrónico.",
     "unusedHeading": "Cuentas sin usar",
     "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan con el servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada. Después de eliminar una cuenta sin usar, conservamos tu dirección de correo electrónico hasta 30 días para enviarte un correo que confirme la eliminación.",
     "rightsHeading": "Tus derechos",
@@ -837,7 +837,7 @@
     "changesNotice": "Antes de que un cambio en esta Política de privacidad entre en vigor, mostramos un aviso en el sitio y actualizamos la fecha de entrada en vigor que aparece al principio de esta página.",
     "keepRequests": "Registros de las solicitudes sobre tus datos",
     "keepRequestsFor": "2 años. Contienen la fecha, el tipo de solicitud y el resultado, y ningún dato sobre ti.",
-    "keepDeletedId": "El ID de una cuenta eliminada",
+    "keepDeletedId": "El ID interno de una cuenta eliminada",
     "keepDeletedIdFor": "60 días",
     "activityWhat": "El historial de actividad de tu cuenta: cuántas órdenes, actualizaciones de estado y solicitudes de la lista de dispositivos gestionó cada día y, para las órdenes recientes, cuándo se ejecutaron, si recibieron respuesta y cuánto tardaron. Nunca el contenido de tus flujos ni de tus mensajes.",
     "activityWhy": "Para mostrarte lo que el servicio ha hecho por tu cuenta, ayudarte a resolver órdenes lentas o perdidas, y encontrar fallos y entender el tráfico para poder gestionar el servicio",

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Unsere Datenschutzerklärung ändert sich am {{date}}",
-    "text": "Ab diesem Datum löschen wir Konten, die 1 Jahr lang nicht genutzt wurden, und wir senden Ihnen möglicherweise E-Mails zu Problemen mit Ihrem Node-RED. Die Datenschutzerklärung nennt alle Änderungen.",
+    "text": "Ab diesem Datum löschen wir Konten, die 1 Jahr lang nicht genutzt wurden, und wir senden Ihnen möglicherweise E-Mails zu Problemen mit Ihrem Node-RED. Die Datenschutzerklärung sagt auch genau, was beim Löschen Ihres Kontos entfernt wird und wie Sie eine Kopie Ihrer Daten erhalten.",
     "link": "Datenschutzerklärung lesen",
     "dismiss": "Ausblenden"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Passwort ändern",
     "tokensIntro": "Wenn Sie die Verbindungen entfernen, können Alexa und Google Home Ihr Konto nicht mehr nutzen. Ihre Geräte bleiben hier. Für die Sprachsteuerung verbinden Sie Alexa oder Google Home danach neu.",
     "deleteTokens": "Verbindungen entfernen",
-    "deleteIntro": "Damit werden Ihr Konto und Ihre Geräte gelöscht. Das lässt sich nicht rückgängig machen.",
-    "deleteData": "Wenn Sie Ihr Konto löschen, werden alle seine Daten sofort entfernt, wie in der <a href=\"{{privacy}}\">Datenschutzerklärung</a> beschrieben. Sie können das jederzeit selbst tun, ohne uns zu fragen. Für eine Kopie Ihrer Daten vorher schreiben Sie von der E-Mail-Adresse Ihres Kontos an <a href=\"mailto:{{email}}\">{{email}}</a>.",
+    "deleteData": "Damit werden Ihr Konto, Ihre Geräte und alle Ihre anderen Daten sofort gelöscht, wie in der <a href=\"{{privacy}}\">Datenschutzerklärung</a> beschrieben. Das lässt sich nicht rückgängig machen.",
     "deleteAccount": "Konto löschen",
     "tokensHelp": "Was das bewirkt",
     "detailsHeading": "Ihre Angaben",
@@ -613,7 +612,8 @@
     "signUpSent": "Prüfen Sie Ihr E-Mail-Postfach. Wir haben eine Nachricht mit dem nächsten Schritt an {{email}} gesendet. Das kann ein paar Minuten dauern, sehen Sie also auch im Spam-Ordner nach.",
     "resetMaybeSent": "Wenn {{email}} zu einem Konto gehört, ist ein Link zum Zurücksetzen des Passworts unterwegs. Das kann ein paar Minuten dauern, sehen Sie also auch im Spam-Ordner nach.",
     "verifyMaybeSent": "Wenn {{email}} zu einem Konto gehört, das noch bestätigt werden muss, ist ein neuer Link unterwegs. Schon bestätigt? Melden Sie sich an.",
-    "usernameExists": "Dieser Benutzername ist vergeben. Wählen Sie einen anderen."
+    "usernameExists": "Dieser Benutzername ist vergeben. Wählen Sie einen anderen.",
+    "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal."
   },
   "email": {
     "verify": {
@@ -810,7 +810,7 @@
     "keepSessions": "Anmeldesitzungen",
     "keepStats": "Tägliche Nutzungssummen (anonym)",
     "keepStatsFor": "400 Tage",
-    "deleted": "Wenn Sie Ihr Konto unter Mein Konto löschen oder uns bitten, es zu löschen, löschen wir Ihr Konto, Ihre Geräte, den Gerätezustand, die Verknüpfungen mit Alexa und Google Home, Bestätigungs- und Passwort-Links und Anmeldesitzungen sofort. Wir löschen auch die Nachrichten, die der Dienst auf dem MQTT-Broker für Ihr Node-RED aufbewahrt. Wenn wir ein ungenutztes Konto löschen, löschen wir dieselben Daten auf dieselbe Weise. Server-Protokolle werden bis zu 30 Tage und Backups 30 Tage lang aufbewahrt und dann gelöscht. Die ID eines gelöschten Kontos bewahren wir 60 Tage lang auf, damit wir das Konto erneut löschen können, falls wir jemals ein Backup wiederherstellen. Die ID ist eine Zufallszahl und enthält weder Benutzernamen noch E-Mail-Adresse.",
+    "deleted": "Wenn Sie Ihr Konto unter Mein Konto löschen oder uns bitten, es zu löschen, löschen wir sofort Ihr Konto, Ihre Geräte, den Gerätezustand, die Verknüpfungen mit Alexa und Google Home, Bestätigungs- und Passwort-Links, Anmeldesitzungen und die Aufzeichnungen über E-Mails, die wir Ihnen gesendet haben. Wir löschen auch die Nachrichten, die der Dienst auf dem MQTT-Broker für Ihr Node-RED aufbewahrt. Abgesehen von Server-Protokollen und Backups, die nach 30 Tagen gelöscht werden, lässt sich danach nichts, was wir aufbewahren, über Ihren Benutzernamen oder Ihre E-Mail-Adresse finden. Wenn wir ein ungenutztes Konto löschen, löschen wir dieselben Daten auf dieselbe Weise, bewahren Ihre E-Mail-Adresse aber bis zu 30 Tage auf, um die Löschung zu bestätigen. Die interne ID eines gelöschten Kontos bewahren wir 60 Tage lang auf, damit wir das Konto erneut löschen können, falls wir jemals ein Backup wiederherstellen. Sie enthält weder Benutzernamen noch E-Mail-Adresse.",
     "unusedHeading": "Ungenutzte Konten",
     "unused": "Ein Konto gilt als genutzt, wenn Sie sich auf dieser Website anmelden, wenn Ihr Node-RED eine Nachricht sendet oder wenn Alexa oder Google Home den Dienst für das Konto kontaktiert. Wenn Alexa oder Google Home ihre Verknüpfung erneuert, gilt das ebenfalls als Nutzung. Wenn ein Konto 1 Jahr lang nicht genutzt wurde, löschen wir es mit seinen Geräten und seinen Verknüpfungen mit Alexa und Google Home. Wir senden 30 Tage vor dem Löschtag eine Warn-E-Mail und 7 Tage vorher eine Erinnerungs-E-Mail. Jede Nutzung vor dem Löschtag erhält das Konto. Jede Warn-E-Mail kündigt die Löschung mindestens 30 Tage vorher an, sodass eine Löschung später als 1 Jahr nach der letzten Nutzung erfolgen kann. Wir erfassen die Nutzung ab dem 24. Dez. 2026, sodass kein Konto vor dem 24. Dez. 2027 gelöscht wird. Wir senden diese E-Mails auch dann, wenn Ihre Adresse nicht bestätigt ist. Nachdem wir ein ungenutztes Konto gelöscht haben, bewahren wir Ihre E-Mail-Adresse bis zu 30 Tage lang auf, um Ihnen eine E-Mail zur Bestätigung der Löschung zu senden.",
     "rightsHeading": "Ihre Rechte",
@@ -832,7 +832,7 @@
     "changesNotice": "Bevor eine Änderung dieser Datenschutzerklärung wirksam wird, zeigen wir einen Hinweis auf der Website an und aktualisieren das Gültigkeitsdatum oben auf dieser Seite.",
     "keepRequests": "Aufzeichnungen über Anfragen zu Ihren Daten",
     "keepRequestsFor": "2 Jahre. Sie enthalten das Datum, die Art der Anfrage und das Ergebnis und keine Angaben über Sie.",
-    "keepDeletedId": "Die ID eines gelöschten Kontos",
+    "keepDeletedId": "Die interne ID eines gelöschten Kontos",
     "keepDeletedIdFor": "60 Tage",
     "activityWhat": "Der Aktivitätsverlauf Ihres Kontos: wie viele Befehle, Statusaktualisierungen und Abrufe der Geräteliste es pro Tag verarbeitet hat, und bei neueren Befehlen, wann sie ausgeführt wurden, ob sie beantwortet wurden und wie lange sie gedauert haben. Niemals der Inhalt Ihrer Flows oder Nachrichten.",
     "activityWhy": "Um Ihnen zu zeigen, was der Dienst für Ihr Konto getan hat, um Ihnen bei der Fehlersuche bei langsamen oder verlorenen Befehlen zu helfen und um Fehler zu finden und den Datenverkehr zu verstehen, damit wir den Dienst betreiben können",

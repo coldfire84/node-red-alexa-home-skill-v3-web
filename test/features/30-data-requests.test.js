@@ -98,7 +98,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('the page is under Admin, with the menu link, and not cached', async () => {
     assert.equal(pageRes.status, 200);
-    assert.match(pageRes.text, /<h1>Data requests<\/h1>/);
+    assert.match(pageRes.text, /<h1>Privacy requests<\/h1>/);
     assert.match(pageRes.text, /href="\/admin\/data-requests"/);
     assert.equal(pageRes.headers['cache-control'], 'no-store');
     assert.ok(csrf && csrf.length > 20);
@@ -215,7 +215,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(before.sessions, 1);
     assert.equal(before.retainedInstalls, 1);
 
-    const own = await self.agent.delete('/account/' + self.account._id).set('Origin', SITE_ORIGIN);
+    const own = await fixtures.deleteAccount(self.agent, self.account._id);
     assert.equal(own.status, 202);
 
     const at = new Date();
@@ -335,15 +335,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.doesNotMatch(pageRes.text, /name="query"/);
   });
 
-  await t.test('My Account says deleting removes the data, links the notice and says how to get a copy', async () => {
+  await t.test('My Account says deleting removes all the data, in one line linking the notice', async () => {
     const { agent } = await seed();
     const page = await agent.get('/my-account');
     assert.equal(page.status, 200);
-    assert.match(page.text, /Deleting your account removes all its data straight away/);
+    assert.match(page.text, /This deletes your account, your devices and all your other data straight away/);
+    assert.equal((page.text.match(/<section class="account-card account-delete"[\s\S]*?<\/section>/)[0].match(/<p>/g) || []).length, 1);
     // Section 7 of the notice is "How long we keep it" (pages/privacy.ejs
     // numbers the sections); this fails if the sections move
     assert.match(page.text, /href="\/privacy#section-7"/);
-    assert.match(page.text, /href="mailto:privacy@cb-net\.co\.uk"/);
     const notice = await request(app).get('/privacy');
     assert.match(notice.text, /<h2 id="section-7">How long we keep it<\/h2>/);
   });
@@ -370,7 +370,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       await call('detail', { id: String(s.account._id) });
       await call('export', { id: String(s.account._id), email: s.account.email });
       await call('delete', { id: String(s.account._id), username: s.account.username, email: s.account.email });
-      const ownDeleted = await own.agent.delete('/account/' + own.account._id).set('Origin', SITE_ORIGIN);
+      const ownDeleted = await fixtures.deleteAccount(own.agent, own.account._id);
       assert.equal(ownDeleted.status, 202);
       await tick();
       const text = lines.join('\n');

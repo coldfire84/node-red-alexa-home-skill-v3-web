@@ -28,9 +28,7 @@
   "verifyResend": {
     "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
-  "account": {
-    "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
-  },
+  "account": {},
   "devices": {
     "add": "Agregar dispositivo",
     "state": {
@@ -113,7 +111,8 @@
     "accountNotFound": "¡No se encontró la cuenta!",
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
     "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
-    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio."
+    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio.",
+    "pageExpired": "Esta página expiró. Recárgala e inténtalo de nuevo."
   },
   "email": {
     "verify": {
@@ -137,7 +136,7 @@
     "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales estándar.",
     "keepTokensFor": "Hasta que quites los vínculos o elimines tu cuenta. Los tokens también vencen y se renuevan.",
     "keepBackups": "Respaldos",
-    "deleted": "Cuando eliminas tu cuenta en Mi cuenta o nos pides que la eliminemos, eliminamos de inmediato tu cuenta, tus dispositivos, su estado, los vínculos con Alexa y Google Home, los enlaces de verificación y de contraseña y las sesiones iniciadas. También borramos los mensajes que el servicio conserva para tu Node-RED en el bróker MQTT. Cuando eliminamos una cuenta sin usar, eliminamos los mismos datos de la misma forma. Los registros del servidor se conservan hasta 30 días y los respaldos 30 días, y después se eliminan. Conservamos el ID de una cuenta eliminada durante 60 días, para poder volver a eliminar la cuenta si alguna vez restauramos un respaldo. El ID es un número aleatorio y no contiene ningún nombre de usuario ni dirección de correo electrónico.",
+    "deleted": "Cuando eliminas tu cuenta en Mi cuenta o nos pides que la eliminemos, eliminamos de inmediato tu cuenta, tus dispositivos, su estado, los vínculos con Alexa y Google Home, los enlaces de verificación y de contraseña, las sesiones iniciadas y el historial de los correos que te enviamos. También borramos los mensajes que el servicio conserva para tu Node-RED en el bróker MQTT. Salvo los registros del servidor y los respaldos, que se eliminan a los 30 días, a partir de entonces nada de lo que conservamos se puede encontrar por tu nombre de usuario o tu dirección de correo electrónico. Cuando eliminamos una cuenta sin usar, eliminamos los mismos datos de la misma forma, pero conservamos tu dirección de correo electrónico hasta 30 días para confirmar la eliminación. Conservamos el ID interno de una cuenta eliminada durante 60 días, para poder volver a eliminar la cuenta si alguna vez restauramos un respaldo. No contiene ningún nombre de usuario ni dirección de correo electrónico.",
     "rightComplain": "presentar una queja ante nosotros y ante la ICO",
     "complaintsHeading": "Quejas",
     "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",

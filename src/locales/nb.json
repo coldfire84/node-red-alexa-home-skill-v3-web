@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Personvernerklæringen vår endres {{date}}",
-    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Erklæringen viser alle endringene.",
+    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Erklæringen forklarer også nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
     "link": "Les personvernerklæringen",
     "dismiss": "Lukk"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Endre passord",
     "tokensIntro": "Når du fjerner koblingene, kan ikke Alexa og Google Home lenger bruke kontoen din. Enhetene dine blir her. Koble til Alexa eller Google Home på nytt for å bruke stemmestyring igjen.",
     "deleteTokens": "Fjern koblingene",
-    "deleteIntro": "Dette sletter kontoen og enhetene dine. Det kan ikke angres.",
-    "deleteData": "Når du sletter kontoen, fjernes alle dataene dens med en gang, slik det står i <a href=\"{{privacy}}\">personvernerklæringen</a>, og du kan gjøre det selv når som helst uten å spørre oss. Vil du ha en kopi av dataene dine først, send en e-post til <a href=\"mailto:{{email}}\">{{email}}</a> fra e-postadressen til kontoen din.",
+    "deleteData": "Dette sletter kontoen din, enhetene dine og alle de andre dataene dine med en gang, slik <a href=\"{{privacy}}\">personvernerklæringen</a> forklarer. Det kan ikke angres.",
     "deleteAccount": "Slett konto",
     "tokensHelp": "Hva gjør dette?",
     "detailsHeading": "Opplysningene dine",
@@ -613,7 +612,8 @@
     "signUpSent": "Sjekk e-posten din. Vi har sendt en melding med neste steg til {{email}}. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
     "resetMaybeSent": "Hvis {{email}} hører til en konto, er en lenke for å tilbakestille passordet på vei. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
     "verifyMaybeSent": "Hvis {{email}} hører til en konto som fortsatt må bekreftes, er en ny lenke på vei. Allerede bekreftet? Logg inn.",
-    "usernameExists": "Dette brukernavnet er tatt. Velg et annet."
+    "usernameExists": "Dette brukernavnet er tatt. Velg et annet.",
+    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen."
   },
   "email": {
     "verify": {
@@ -810,7 +810,7 @@
     "keepSessions": "Påloggingsøkter",
     "keepStats": "Daglige brukstotaler (anonyme)",
     "keepStatsFor": "400 dager",
-    "deleted": "Når du sletter kontoen din under Min konto, eller ber oss om å slette den, sletter vi kontoen, enhetene, enhetenes tilstand, koblingene til Alexa og Google Home, lenker for bekreftelse og passord, og påloggingsøktene med en gang. Vi tømmer også meldingene som tjenesten oppbevarer for din Node-RED på MQTT-brokeren. Når vi sletter en ubrukt konto, sletter vi de samme dataene på samme måte. Serverlogger oppbevares i opptil 30 dager og sikkerhetskopier i 30 dager, og så slettes de. Vi oppbevarer ID-en til en slettet konto i 60 dager, slik at vi kan slette kontoen på nytt hvis vi noen gang gjenoppretter en sikkerhetskopi. ID-en er et tilfeldig tall og inneholder verken brukernavn eller e-postadresse.",
+    "deleted": "Når du sletter kontoen din under Min konto, eller ber oss om å slette den, sletter vi med en gang kontoen, enhetene, enhetenes tilstand, koblingene til Alexa og Google Home, lenker for bekreftelse og passord, påloggingsøktene og oversikten over e-poster vi har sendt deg. Vi tømmer også meldingene som tjenesten oppbevarer for din Node-RED på MQTT-brokeren. Bortsett fra serverlogger og sikkerhetskopier, som slettes etter 30 dager, kan ingenting vi oppbevarer, deretter finnes ut fra brukernavnet eller e-postadressen din. Når vi sletter en ubrukt konto, sletter vi de samme dataene på samme måte, men oppbevarer e-postadressen din i opptil 30 dager for å bekrefte slettingen. Vi oppbevarer den interne ID-en til en slettet konto i 60 dager, slik at vi kan slette kontoen på nytt hvis vi noen gang gjenoppretter en sikkerhetskopi. Den inneholder verken brukernavn eller e-postadresse.",
     "unusedHeading": "Ubrukte kontoer",
     "unused": "En konto regnes som brukt når du logger på dette nettstedet, når Node-RED-en din sender en melding, eller når Alexa eller Google Home kontakter tjenesten for den. At Alexa eller Google Home fornyer koblingen sin, regnes også som bruk. Hvis en konto ikke har vært brukt på 1 år, sletter vi den sammen med enhetene og koblingene til Alexa og Google Home. Vi sender en varsel-e-post 30 dager før slettedagen og en påminnelses-e-post 7 dager før den. All bruk før slettedagen gjør at kontoen beholdes. Hver varsel-e-post gir minst 30 dagers varsel, så en sletting kan skje senere enn 1 år etter siste bruk. Vi registrerer bruk fra 24. des. 2026, så ingen konto slettes før 24. des. 2027. Vi sender disse e-postene selv om adressen din ikke er bekreftet. Etter at vi har slettet en ubrukt konto, oppbevarer vi e-postadressen din i opptil 30 dager for å sende deg en e-post som bekrefter slettingen.",
     "rightsHeading": "Rettighetene dine",
@@ -832,7 +832,7 @@
     "changesNotice": "Før en endring i denne personvernerklæringen trer i kraft, viser vi et varsel på nettstedet og oppdaterer datoen den gjelder fra, øverst på denne siden.",
     "keepRequests": "Oppføringer om forespørsler om dataene dine",
     "keepRequestsFor": "2 år. De inneholder datoen, typen forespørsel og utfallet, og ingen opplysninger om deg.",
-    "keepDeletedId": "ID-en til en slettet konto",
+    "keepDeletedId": "Den interne ID-en til en slettet konto",
     "keepDeletedIdFor": "60 dager",
     "activityWhat": "Aktivitetshistorikken til kontoen din: hvor mange kommandoer, tilstandsoppdateringer og forespørsler om enhetslisten den håndterte hver dag, og for nylige kommandoer når de ble kjørt, om de fikk svar, og hvor lang tid de tok. Aldri innholdet i flowene eller meldingene dine.",
     "activityWhy": "For å vise deg hva tjenesten har gjort for kontoen din, hjelpe deg med å feilsøke trege eller tapte kommandoer, og finne feil og forstå trafikken slik at vi kan drive tjenesten",

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nasza Polityka prywatności zmienia się {{date}}",
-    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. W polityce znajdziesz wszystkie zmiany.",
+    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. W polityce znajdziesz też, co dokładnie znika po usunięciu konta i jak uzyskać kopię swoich danych.",
     "link": "Przeczytaj Politykę prywatności",
     "dismiss": "Zamknij"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Zmień hasło",
     "tokensIntro": "Po usunięciu połączeń Alexa i Google Home nie mogą już korzystać z Twojego konta. Twoje urządzenia zostają tutaj. Aby znów sterować głosem, połącz ponownie Alexę lub Google Home.",
     "deleteTokens": "Usuń połączenia",
-    "deleteIntro": "Spowoduje to usunięcie konta i urządzeń. Tego nie da się cofnąć.",
-    "deleteData": "Usunięcie konta od razu usuwa wszystkie jego dane, jak opisano w <a href=\"{{privacy}}\">polityce prywatności</a>, i możesz to zrobić sam w dowolnej chwili, bez pytania nas. Jeśli najpierw chcesz kopię swoich danych, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a> z adresu e-mail swojego konta.",
+    "deleteData": "Spowoduje to natychmiastowe usunięcie konta, urządzeń i wszystkich pozostałych danych, jak wyjaśnia <a href=\"{{privacy}}\">polityka prywatności</a>. Tego nie da się cofnąć.",
     "deleteAccount": "Usuń konto",
     "tokensHelp": "Co to robi",
     "detailsHeading": "Twoje dane",
@@ -623,7 +622,8 @@
     "signUpSent": "Sprawdź pocztę. Wysłaliśmy na adres {{email}} wiadomość z kolejnym krokiem. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
     "resetMaybeSent": "Jeśli {{email}} należy do konta, link do zresetowania hasła jest już w drodze. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
     "verifyMaybeSent": "Jeśli {{email}} należy do konta, które wciąż wymaga weryfikacji, nowy link jest już w drodze. Konto już zweryfikowane? Zaloguj się.",
-    "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną."
+    "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną.",
+    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie."
   },
   "email": {
     "verify": {
@@ -820,7 +820,7 @@
     "keepSessions": "Sesje logowania",
     "keepStats": "Dzienne sumy użycia (anonimowe)",
     "keepStatsFor": "400 dni",
-    "deleted": "Gdy usuniesz konto na stronie Moje konto albo poprosisz nas o jego usunięcie, od razu usuwamy Twoje konto, urządzenia, stan urządzeń, połączenia z Alexą i Google Home, linki weryfikacyjne i linki do hasła oraz sesje logowania. Czyścimy też wiadomości, które usługa przechowuje dla Twojego Node-RED na brokerze MQTT. Gdy usuwamy nieużywane konto, usuwamy te same dane w ten sam sposób. Logi serwera przechowujemy do 30 dni, a kopie zapasowe przez 30 dni, po czym są usuwane. Identyfikator usuniętego konta przechowujemy przez 60 dni, abyśmy mogli ponownie usunąć konto, gdybyśmy kiedyś przywrócili kopię zapasową. Identyfikator to losowa liczba i nie zawiera nazwy użytkownika ani adresu e-mail.",
+    "deleted": "Gdy usuniesz konto na stronie Moje konto albo poprosisz nas o jego usunięcie, od razu usuwamy Twoje konto, urządzenia, stan urządzeń, połączenia z Alexą i Google Home, linki weryfikacyjne i linki do hasła, sesje logowania oraz zapisy wysłanych do Ciebie e-maili. Czyścimy też wiadomości, które usługa przechowuje dla Twojego Node-RED na brokerze MQTT. Poza logami serwera i kopiami zapasowymi, które są usuwane po 30 dniach, niczego, co przechowujemy, nie da się potem znaleźć po Twojej nazwie użytkownika ani adresie e-mail. Gdy usuwamy nieużywane konto, usuwamy te same dane w ten sam sposób, ale przechowujemy Twój adres e-mail do 30 dni, aby potwierdzić usunięcie. Wewnętrzny identyfikator usuniętego konta przechowujemy przez 60 dni, abyśmy mogli ponownie usunąć konto, gdybyśmy kiedyś przywrócili kopię zapasową. Nie zawiera on nazwy użytkownika ani adresu e-mail.",
     "unusedHeading": "Nieużywane konta",
     "unused": "Konto uznajemy za używane, gdy logujesz się na tej stronie, gdy Twój Node-RED wysyła wiadomość albo gdy Alexa lub Google Home kontaktuje się z usługą w sprawie tego konta. Odnowienie połączenia przez Alexę lub Google Home też liczy się jako użycie. Jeśli konto nie było używane przez 1 rok, usuwamy je razem z jego urządzeniami i połączeniami z Alexą i Google Home. Wysyłamy e-mail z ostrzeżeniem 30 dni przed dniem usunięcia i e-mail z przypomnieniem 7 dni przed nim. Każde użycie przed dniem usunięcia zachowuje konto. Każdy e-mail z ostrzeżeniem daje co najmniej 30 dni wyprzedzenia, więc usunięcie może nastąpić później niż 1 rok po ostatnim użyciu. Rejestrujemy użycie od 24.12.2026, więc żadne konto nie zostanie usunięte przed 24.12.2027. Wysyłamy te e-maile, nawet jeśli Twój adres nie jest zweryfikowany. Po usunięciu nieużywanego konta przechowujemy Twój adres e-mail do 30 dni, aby wysłać Ci e-mail z potwierdzeniem usunięcia.",
     "rightsHeading": "Twoje prawa",
@@ -842,7 +842,7 @@
     "changesNotice": "Zanim zmiana niniejszej Polityki prywatności wejdzie w życie, pokażemy powiadomienie na stronie i zaktualizujemy datę wejścia w życie na górze tej strony.",
     "keepRequests": "Zapisy próśb dotyczących Twoich danych",
     "keepRequestsFor": "2 lata. Zawierają datę, rodzaj prośby i wynik, a żadnych informacji o Tobie.",
-    "keepDeletedId": "Identyfikator usuniętego konta",
+    "keepDeletedId": "Wewnętrzny identyfikator usuniętego konta",
     "keepDeletedIdFor": "60 dni",
     "activityWhat": "Historia aktywności Twojego konta: ile poleceń, aktualizacji stanu i żądań listy urządzeń obsłużyło każdego dnia, a dla ostatnich poleceń kiedy zostały wykonane, czy otrzymały odpowiedź i ile trwały. Nigdy treść Twoich przepływów ani wiadomości.",
     "activityWhy": "Aby pokazać Ci, co usługa zrobiła dla Twojego konta, pomóc Ci rozwiązywać problemy z wolnymi lub utraconymi poleceniami oraz wykrywać błędy i rozumieć ruch, abyśmy mogli prowadzić usługę",

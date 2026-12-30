@@ -1,5 +1,5 @@
-/* Admin, Data requests (/admin/data-requests): find an account, show what
-   is held about it, download its data or delete it. Every request is a
+/* Admin, Privacy requests (/admin/data-requests): find an account, show
+   what is held about it, export its data or erase it. Every request is a
    JSON POST with the session's CSRF token in the X-CSRF-Token header.
    Account details are written with textContent only. */
 (function () {
@@ -42,12 +42,16 @@
       ? DASH
       : Number(n).toLocaleString('en-GB');
   };
-  var ACTIONS = { export: 'Data downloaded', delete: 'Account deleted' };
-  var OUTCOMES = { done: 'Done', failed: 'Failed', started: 'Not finished' };
+  var ACTIONS = { export: 'Export', delete: 'Erasure' };
+  var OUTCOMES = {
+    done: ['Done', 'ok'],
+    failed: ['Failed', 'crit'],
+    started: ['Not finished', 'warn'],
+  };
   var STATUS = {
-    active: 'Active',
-    disabled: 'Disabled',
-    deleting: 'Being deleted',
+    active: ['Active', 'ok'],
+    disabled: ['Disabled', 'off'],
+    deleting: ['Being erased', 'warn'],
   };
   var current = null;
   var busy = false;
@@ -99,29 +103,56 @@
     if (tag === 'th') el.scope = 'row';
     return el;
   }
+  // Rows with something in them (or not counted); the empty ones are
+  // named in one line below the table
   function holdRows(tbody, rows) {
     tbody.textContent = '';
+    var empty = rows.filter(function (row) {
+      return row.count === 0;
+    });
+    rows = rows.filter(function (row) {
+      return row.count !== 0;
+    });
+    var foot = tbody.closest('.pnl').querySelector('.dr-empty-stores');
+    foot.textContent = empty.length
+      ? 'Nothing in ' +
+        empty
+          .map(function (row) {
+            return row.label;
+          })
+          .join(', ') +
+        '.'
+      : '';
+    show(foot, empty.length > 0);
     rows.forEach(function (row) {
       var tr = document.createElement('tr');
-      tr.appendChild(cell('th', row.label, 'who', 'Data'));
+      tr.appendChild(cell('th', row.label));
       tr.appendChild(
-        cell(
-          'td',
-          fmt(row.count),
-          row.count === 0 ? 'num dr-zero' : 'num',
-          'Items'
-        )
+        cell('td', fmt(row.count), row.count === 0 ? 'n dr-zero' : 'n')
       );
       tbody.appendChild(tr);
     });
   }
-  function fact(dl, term, value) {
+  function fact(dl, term, value, note) {
+    var row = document.createElement('div');
     var dt = document.createElement('dt');
     dt.textContent = term;
     var dd = document.createElement('dd');
     dd.textContent = value;
-    dl.appendChild(dt);
-    dl.appendChild(dd);
+    if (note) {
+      var sec = document.createElement('span');
+      sec.className = 'sec';
+      sec.textContent = note;
+      dd.appendChild(sec);
+    }
+    row.appendChild(dt);
+    row.appendChild(dd);
+    dl.appendChild(row);
+  }
+  function chip(el, pair) {
+    el.className = 'sp ' + pair[1];
+    el.textContent = pair[0];
+    return el;
   }
 
   function hideResults() {
@@ -168,13 +199,13 @@
     tbody.textContent = '';
     out.matches.forEach(function (m) {
       var tr = document.createElement('tr');
-      tr.appendChild(cell('th', m.username, 'who', 'Username'));
-      tr.appendChild(cell('td', m.email || DASH, 'mail', 'Email address'));
-      tr.appendChild(cell('td', day(m.created), 'date', 'Created'));
-      var td = cell('td', '', 'row-actions');
+      tr.appendChild(cell('th', m.username, 'pri'));
+      tr.appendChild(cell('td', m.email || DASH));
+      tr.appendChild(cell('td', day(m.created), 'tnum'));
+      var td = cell('td', '', 'n');
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn btn-sm btn-outline-secondary';
+      button.className = 'btn-c sm';
       button.textContent = 'Open';
       var hidden = document.createElement('span');
       hidden.className = 'visually-hidden';
@@ -209,33 +240,34 @@
   function render(out) {
     var a = out.account;
     current = a;
-    $('dr-account-heading').textContent = a.username;
+    $('dr-account-name').textContent = a.username;
+    chip($('dr-status'), STATUS[a.status] || [a.status, 'unk']);
     var dl = $('dr-facts');
     dl.textContent = '';
-    fact(dl, 'Email address', a.email || DASH);
+    fact(
+      dl,
+      'Email address',
+      a.email || DASH,
+      a.verified ? 'Verified' : 'Not verified'
+    );
     if (a.previousEmail)
       fact(
         dl,
-        'Previous email address',
-        a.previousEmail + ' (until the new one is verified)'
+        'Previous address',
+        a.previousEmail,
+        'Kept until the new one is verified'
       );
     fact(dl, 'Created', day(a.created));
-    fact(dl, 'Email verified', a.verified ? 'Yes' : 'No');
-    fact(
-      dl,
-      'Status',
-      a.status === 'deleting'
-        ? 'Being deleted since ' + when(a.deletingSince)
-        : STATUS[a.status]
-    );
     fact(dl, 'Last used', day(a.lastUsed));
+    if (a.status === 'deleting')
+      fact(dl, 'Erasure started', when(a.deletingSince), 'Not finished');
     holdRows($('dr-hold-rows'), out.holds);
     var kept = $('dr-kept');
     kept.textContent = '';
     out.kept.forEach(function (k) {
       var li = document.createElement('li');
       var strong = document.createElement('strong');
-      strong.textContent = k.label + '. ';
+      strong.textContent = k.label + ' ';
       li.appendChild(strong);
       li.appendChild(document.createTextNode(k.kept));
       kept.appendChild(li);
@@ -243,10 +275,11 @@
     show($('dr-protected'), Boolean(a.protected));
     show($('dr-actions'), !a.protected);
     var deleting = a.status === 'deleting';
-    show($('dr-export'), !deleting);
+    show($('dr-export-row'), !deleting);
     $('dr-delete-open-text').textContent = deleting
-      ? 'Finish deletion'
-      : 'Delete account';
+      ? 'Finish erasure'
+      : 'Erase account';
+    $('dr-confirm-name').textContent = a.username;
     $('dr-check-address').textContent = a.email || a.username;
     $('dr-checked').checked = false;
     $('dr-confirm-username').value = '';
@@ -258,8 +291,8 @@
     $('dr-export').disabled = !checked || busy;
     $('dr-delete-open').disabled = !checked || busy;
     $('dr-actions-help').textContent = checked
-      ? 'The file holds personal data. Send it to the address above only.'
-      : 'Tick the box above to download or delete.';
+      ? 'The export holds personal data. Send it to the address above only.'
+      : 'Tick the box first.';
     var typed = $('dr-confirm-username').value;
     $('dr-delete').disabled =
       !checked || busy || !current || typed !== current.username;
@@ -288,7 +321,7 @@
           setTimeout(function () {
             URL.revokeObjectURL(url);
           }, 1000);
-          announce('Downloaded ' + name + '.');
+          announce('Exported ' + name + '.');
           addRecent({
             at: new Date().toISOString(),
             by: admin,
@@ -335,7 +368,7 @@
       .then(function (out) {
         hideResults();
         $('dr-result-text').textContent =
-          'The account ' + name + ' was deleted at ' + when(out.at) + '.';
+          name + ' was erased at ' + when(out.at) + '.';
         holdRows($('dr-removed-rows'), out.removed);
         renderRecent(out.recent);
         current = null;
@@ -354,12 +387,17 @@
 
   function recentRow(r) {
     var tr = document.createElement('tr');
-    tr.appendChild(cell('td', when(r.at), 'date', 'Date'));
-    tr.appendChild(cell('td', ACTIONS[r.action] || r.action, '', 'Request'));
-    tr.appendChild(cell('td', r.by || DASH, '', 'Admin'));
-    tr.appendChild(
-      cell('td', OUTCOMES[r.outcome] || r.outcome || DASH, '', 'Outcome')
+    tr.appendChild(cell('td', when(r.at), 'tnum'));
+    tr.appendChild(cell('td', ACTIONS[r.action] || r.action));
+    tr.appendChild(cell('td', r.by || DASH));
+    var td = document.createElement('td');
+    td.appendChild(
+      chip(
+        document.createElement('span'),
+        OUTCOMES[r.outcome] || [r.outcome || DASH, 'unk']
+      )
     );
+    tr.appendChild(td);
     return tr;
   }
   function renderRecent(list) {

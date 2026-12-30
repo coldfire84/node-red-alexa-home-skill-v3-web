@@ -1,6 +1,6 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Admin, Data requests (services/data-requests.js): find an account, show
+// Admin, Privacy requests (services/data-requests.js): find an account, show
 // what is held about it, download its data and delete it. Mounted under
 // /admin, in English like the other Admin pages.
 //
@@ -84,7 +84,7 @@ router.get('/data-requests', ...guard, async (req, res) => {
       recent: await dataRequests.recentAsync(),
       livePreview: preview.enabled(),
       brand: process.env.BRAND,
-      title: 'Data requests | ' + process.env.BRAND,
+      title: 'Privacy requests | ' + process.env.BRAND,
     });
   } catch (e) {
     logger.log('error', '[Data requests] Error rendering page', {

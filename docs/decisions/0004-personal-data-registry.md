@@ -6,7 +6,7 @@
 ## Context
 
 Personal data is held in several MongoDB collections, in retained broker messages, in Redis sessions and in logs and backups.
-Three routes delete an account: My Account, the unused-account task and, from 0.61, the Admin data requests page.
+Three routes delete an account: My Account, the unused-account task and, from 0.61, the Admin privacy requests page.
 The export (`src/services/account-export.js`) and the deletion (`src/services/account-deletion.js`) each name the stores they handle, and `docs/operations/data-retention.md` lists them again in prose.
 Nothing fails when a new collection holds personal data and none of these three is updated. 0.62 adds several such stores (pending registrations, install records, traffic counters, an email queue).
 

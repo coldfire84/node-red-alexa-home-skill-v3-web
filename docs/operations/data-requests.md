@@ -1,7 +1,7 @@
-# Data requests
+# Privacy requests
 
 How to answer a request about a person's data: a copy of it, or its deletion.
-The page is **Admin, Data requests** (`/admin/data-requests`). What is held where, and how each part is exported, deleted or kept, is declared in `src/services/personal-data.js` (decision 0004).
+The page is **Admin, Privacy requests** (`/admin/data-requests`). What is held where, and how each part is exported, deleted or kept, is declared in `src/services/personal-data.js` (decision 0004).
 
 ## Before anything
 
@@ -11,22 +11,24 @@ The page is **Admin, Data requests** (`/admin/data-requests`). What is held wher
 
 ## A copy of the data
 
-1. Select **Download data**. The file is `data-export-<date>-<time>Z.json`.
+1. Select **Export JSON**. The file is `data-export-<date>-<time>Z.json`.
 2. Reply to the account's email address with the file attached. Do not send it to any other address.
 3. Delete the downloaded file once it is sent.
 
 The file holds the account, last-used days, linked services, devices with their state, and a list of what is not in the file and why.
 Logs are not in the file. If the person asks for them, search the logs of the last 30 days by hand for their username and IP address.
 
-## Deleting an account
+## Erasing an account
 
-1. Select **Delete account**, type the username, and select **Delete account and data**.
-2. The page shows what was removed. Reply to the person from the privacy mailbox to confirm.
+1. Select **Erase account**, type the username, and select **Erase account** again.
+2. The page shows what was removed. Reply to the person from the privacy mailbox to confirm. No confirmation email is sent by the service, and the address is not kept for one.
+
+Afterwards a search by the username or email address finds nothing. The account, its email send records and any queued deletion email are gone. Only the deleted account's internal ID (60 days) and the request record (2 years, no details of the person) are kept.
 
 This is the same deletion as My Account and the unused-account task.
-An account shown as "Being deleted" had a deletion stopped part way. **Finish deletion** completes it. The unused-account task also finishes these on its next run.
+An account shown as "Being erased" had a deletion stopped part way. **Finish erasure** completes it. The unused-account task also finishes these on its next run.
 
-Admin and service accounts cannot be exported or deleted on this page.
+Admin and service accounts cannot be exported or erased on this page.
 
 ## Restoring a database backup
 

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nossa Política de Privacidade muda em {{date}}",
-    "text": "A partir dessa data, excluímos contas que não são usadas há 1 ano e podemos enviar e-mails sobre problemas com seu Node-RED. A política lista todas as alterações.",
+    "text": "A partir dessa data, excluímos contas que não são usadas há 1 ano e podemos enviar e-mails sobre problemas com seu Node-RED. A política também explica exatamente o que a exclusão da conta remove e como obter uma cópia dos seus dados.",
     "link": "Ler a Política de Privacidade",
     "dismiss": "Dispensar"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Alterar senha",
     "tokensIntro": "Ao remover as conexões, a Alexa e o Google Home deixam de usar sua conta. Seus dispositivos continuam aqui. Para voltar a usar a voz, conecte a Alexa ou o Google Home de novo.",
     "deleteTokens": "Remover as conexões",
-    "deleteIntro": "Isto exclui sua conta e seus dispositivos. Não dá para desfazer.",
-    "deleteData": "Excluir sua conta remove todos os dados dela na hora, como descrito na <a href=\"{{privacy}}\">Política de Privacidade</a>, e você pode fazer isso sozinho a qualquer momento, sem nos pedir. Para receber antes uma cópia dos seus dados, envie um e-mail para <a href=\"mailto:{{email}}\">{{email}}</a> a partir do endereço de e-mail da sua conta.",
+    "deleteData": "Isto exclui na hora sua conta, seus dispositivos e todos os seus outros dados, como explica a <a href=\"{{privacy}}\">Política de Privacidade</a>. Não dá para desfazer.",
     "deleteAccount": "Excluir conta",
     "tokensHelp": "O que isto faz",
     "detailsHeading": "Seus dados",
@@ -618,7 +617,8 @@
     "signUpSent": "Confira seu e-mail. Enviamos uma mensagem com o próximo passo para {{email}}. Pode levar alguns minutos, então confira também a pasta de spam.",
     "resetMaybeSent": "Se {{email}} pertencer a uma conta, um link para redefinir a senha está a caminho. Pode levar alguns minutos, então confira também a pasta de spam.",
     "verifyMaybeSent": "Se {{email}} pertencer a uma conta que ainda precisa ser verificada, um novo link está a caminho. Já verificou? Entre.",
-    "usernameExists": "Este nome de usuário já está em uso. Escolha outro."
+    "usernameExists": "Este nome de usuário já está em uso. Escolha outro.",
+    "pageExpired": "Esta página expirou. Recarregue e tente de novo."
   },
   "email": {
     "verify": {
@@ -815,7 +815,7 @@
     "keepSessions": "Sessões de login",
     "keepStats": "Totais diários de uso (anônimos)",
     "keepStatsFor": "400 dias",
-    "deleted": "Quando você exclui sua conta em Minha conta, ou pede que a excluamos, excluímos na hora sua conta, seus dispositivos, o estado deles, os vínculos com a Alexa e o Google Home, os links de verificação e de senha e as sessões de login. Também limpamos as mensagens que o serviço guarda para o seu Node-RED no broker MQTT. Quando excluímos uma conta sem uso, excluímos os mesmos dados da mesma forma. Os logs do servidor são guardados por até 30 dias e os backups por 30 dias, e depois são excluídos. Guardamos o ID de uma conta excluída por 60 dias, para podermos excluir a conta novamente caso um dia restauremos um backup. O ID é um número aleatório e não contém nome de usuário nem endereço de e-mail.",
+    "deleted": "Quando você exclui sua conta em Minha conta, ou pede que a excluamos, excluímos na hora sua conta, seus dispositivos, o estado deles, os vínculos com a Alexa e o Google Home, os links de verificação e de senha, as sessões de login e o histórico dos e-mails enviados a você. Também limpamos as mensagens que o serviço guarda para o seu Node-RED no broker MQTT. Fora os logs do servidor e os backups, que são excluídos após 30 dias, nada do que guardamos pode então ser encontrado pelo seu nome de usuário ou endereço de e-mail. Quando excluímos uma conta sem uso, excluímos os mesmos dados da mesma forma, mas guardamos seu endereço de e-mail por até 30 dias para confirmar a exclusão. Guardamos o ID interno de uma conta excluída por 60 dias, para podermos excluir a conta novamente caso um dia restauremos um backup. Ele não contém nome de usuário nem endereço de e-mail.",
     "unusedHeading": "Contas sem uso",
     "unused": "Uma conta é considerada em uso quando você entra neste site, quando seu Node-RED envia uma mensagem ou quando a Alexa ou o Google Home acessam o serviço para ela. A renovação do vínculo pela Alexa ou pelo Google Home também conta como uso. Se uma conta ficar 1 ano sem uso, nós a excluímos com seus dispositivos e os vínculos com a Alexa e o Google Home. Enviamos um e-mail de aviso 30 dias antes do dia da exclusão e um e-mail de lembrete 7 dias antes. Qualquer uso antes do dia da exclusão mantém a conta. Todo e-mail de aviso dá pelo menos 30 dias de antecedência, por isso uma exclusão pode acontecer mais de 1 ano depois do último uso. Registramos o uso a partir de 24 de dez. de 2026, por isso nenhuma conta é excluída antes de 24 de dez. de 2027. Enviamos esses e-mails mesmo que seu endereço não esteja verificado. Depois de excluirmos uma conta sem uso, guardamos seu endereço de e-mail por até 30 dias para enviar um e-mail confirmando a exclusão.",
     "rightsHeading": "Seus direitos",
@@ -837,7 +837,7 @@
     "changesNotice": "Antes que uma alteração nesta Política de Privacidade entre em vigor, mostramos um aviso no site e atualizamos a data de vigência no topo desta página.",
     "keepRequests": "Registros de pedidos sobre seus dados",
     "keepRequestsFor": "2 anos. Eles contêm a data, o tipo de pedido e o resultado, e nenhum dado sobre você.",
-    "keepDeletedId": "O ID de uma conta excluída",
+    "keepDeletedId": "O ID interno de uma conta excluída",
     "keepDeletedIdFor": "60 dias",
     "activityWhat": "O histórico de atividade da sua conta: quantos comandos, atualizações de estado e solicitações da lista de dispositivos ela processou por dia e, para os comandos recentes, quando foram executados, se tiveram resposta e quanto tempo levaram. Nunca o conteúdo dos seus fluxos ou mensagens.",
     "activityWhy": "Para mostrar a você o que o serviço fez pela sua conta, ajudar você a resolver comandos lentos ou perdidos, e encontrar falhas e entender o tráfego para podermos operar o serviço",

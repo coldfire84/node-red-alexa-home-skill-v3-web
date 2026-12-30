@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Mūsų Privatumo politika keičiasi {{date}}",
-    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje išvardyti visi pakeitimai.",
+    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje taip pat tiksliai nurodyta, kas pašalinama ištrynus paskyrą ir kaip gauti savo duomenų kopiją.",
     "link": "Skaityti Privatumo politiką",
     "dismiss": "Uždaryti"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Keisti slaptažodį",
     "tokensIntro": "Pašalinus ryšius, Alexa ir Google Home nebegali naudoti jūsų paskyros. Jūsų įrenginiai lieka čia. Norėdami vėl valdyti balsu, iš naujo susiekite Alexa arba Google Home.",
     "deleteTokens": "Pašalinti ryšius",
-    "deleteIntro": "Bus ištrinta jūsų paskyra ir įrenginiai. To atšaukti negalima.",
-    "deleteData": "Ištrynus paskyrą, visi jos duomenys iš karto pašalinami, kaip aprašyta <a href=\"{{privacy}}\">privatumo politikoje</a>, ir tai galite padaryti patys bet kada, mūsų neprašydami. Jei pirmiau norite savo duomenų kopijos, rašykite <a href=\"mailto:{{email}}\">{{email}}</a> iš savo paskyros el. pašto adreso.",
+    "deleteData": "Taip iš karto ištrinama jūsų paskyra, įrenginiai ir visi kiti jūsų duomenys, kaip paaiškinta <a href=\"{{privacy}}\">privatumo politikoje</a>. To atšaukti negalima.",
     "deleteAccount": "Ištrinti paskyrą",
     "tokensHelp": "Ką tai daro",
     "detailsHeading": "Jūsų duomenys",
@@ -623,7 +622,8 @@
     "signUpSent": "Patikrinkite el. paštą. Išsiuntėme laišką su kitu žingsniu adresu {{email}}. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
     "resetMaybeSent": "Jei {{email}} priklauso paskyrai, slaptažodžio atkūrimo nuoroda jau siunčiama. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
     "verifyMaybeSent": "Jei {{email}} priklauso paskyrai, kurios dar reikia patvirtinti, nauja nuoroda jau siunčiama. Jau patvirtinta? Prisijunkite.",
-    "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą."
+    "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą.",
+    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą."
   },
   "email": {
     "verify": {
@@ -820,7 +820,7 @@
     "keepSessions": "Prisijungimo sesijos",
     "keepStats": "Kasdienės naudojimo sumos (anoniminės)",
     "keepStatsFor": "400 dienų",
-    "deleted": "Kai ištrinate paskyrą skiltyje Mano paskyra arba paprašote, kad ją ištrintume, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną, Alexa bei Google Home susiejimus, patvirtinimo ir slaptažodžio nuorodas ir prisijungimo seansus. Taip pat išvalome pranešimus, kuriuos paslauga saugo jūsų Node-RED MQTT tarpininke. Kai ištriname nenaudojamą paskyrą, tuos pačius duomenis ištriname taip pat. Serverio žurnalai saugomi iki 30 dienų, o atsarginės kopijos 30 dienų, tada jie ištrinami. Ištrintos paskyros ID saugome 60 dienų, kad galėtume dar kartą ištrinti paskyrą, jei kada nors atkurtume atsarginę kopiją. ID yra atsitiktinis skaičius ir jame nėra nei naudotojo vardo, nei el. pašto adreso.",
+    "deleted": "Kai ištrinate paskyrą skiltyje Mano paskyra arba paprašote, kad ją ištrintume, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną, Alexa bei Google Home susiejimus, patvirtinimo ir slaptažodžio nuorodas, prisijungimo seansus ir įrašus apie jums išsiųstus el. laiškus. Taip pat išvalome pranešimus, kuriuos paslauga saugo jūsų Node-RED MQTT tarpininke. Išskyrus serverio žurnalus ir atsargines kopijas, kurie ištrinami po 30 dienų, nieko, ką saugome, nebegalima rasti pagal jūsų naudotojo vardą ar el. pašto adresą. Kai ištriname nenaudojamą paskyrą, tuos pačius duomenis ištriname taip pat, bet jūsų el. pašto adresą saugome iki 30 dienų, kad patvirtintume ištrynimą. Ištrintos paskyros vidinį ID saugome 60 dienų, kad galėtume dar kartą ištrinti paskyrą, jei kada nors atkurtume atsarginę kopiją. Jame nėra nei naudotojo vardo, nei el. pašto adreso.",
     "unusedHeading": "Nenaudojamos paskyros",
     "unused": "Paskyra laikoma naudojama, kai prisijungiate prie šios svetainės, kai jūsų Node-RED siunčia pranešimą arba kai Alexa ar Google Home dėl jos kreipiasi į paslaugą. Kai Alexa ar Google Home atnaujina savo susiejimą, tai taip pat laikoma naudojimu. Jei paskyra nebuvo naudojama 1 metus, ištriname ją kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home. Įspėjimo laišką siunčiame likus 30 dienų iki ištrynimo dienos, o priminimo laišką likus 7 dienoms. Bet koks naudojimas iki ištrynimo dienos išsaugo paskyrą. Kiekvienas įspėjimo laiškas siunčiamas ne vėliau kaip prieš 30 dienų, todėl paskyra gali būti ištrinta vėliau nei praėjus 1 metams nuo paskutinio naudojimo. Naudojimą registruojame nuo 2026-12-24, todėl nė viena paskyra nebus ištrinta anksčiau nei 2027-12-24. Šiuos laiškus siunčiame net tada, kai jūsų adresas nepatvirtintas. Ištrynę nenaudojamą paskyrą, jūsų el. pašto adresą saugome iki 30 dienų, kad atsiųstume laišką, patvirtinantį ištrynimą.",
     "rightsHeading": "Jūsų teisės",
@@ -842,7 +842,7 @@
     "changesNotice": "Prieš įsigaliojant šios Privatumo politikos pakeitimui, svetainėje parodome pranešimą ir atnaujiname įsigaliojimo datą šio puslapio viršuje.",
     "keepRequests": "Prašymų dėl jūsų duomenų įrašai",
     "keepRequestsFor": "2 metus. Juose nurodoma data, prašymo tipas ir rezultatas, bet jokių duomenų apie jus.",
-    "keepDeletedId": "Ištrintos paskyros ID",
+    "keepDeletedId": "Ištrintos paskyros vidinis ID",
     "keepDeletedIdFor": "60 dienų",
     "activityWhat": "Jūsų paskyros veiklos istorija: kiek komandų, būsenos atnaujinimų ir įrenginių sąrašo užklausų ji apdorojo kiekvieną dieną, o naujausių komandų atveju – kada jos buvo vykdytos, ar į jas buvo atsakyta ir kiek laiko jos užtruko. Niekada ne jūsų srautų ar pranešimų turinys.",
     "activityWhy": "Kad parodytume, ką paslauga atliko jūsų paskyrai, padėtume išsiaiškinti lėtas ar neįvykdytas komandas, rastume gedimus ir suprastume srautą, kad galėtume teikti paslaugą",

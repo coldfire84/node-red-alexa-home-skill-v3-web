@@ -110,7 +110,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "de": [
     "account.emailNotVerified",
@@ -223,7 +224,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "es": [
     "account.emailNotVerified",
@@ -336,7 +338,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "es-MX": [
     "footer.runBy",
@@ -346,7 +349,8 @@
     "landing.photos.hero",
     "email.inactive.backups",
     "email.duplicate.cause",
-    "privacy.unused"
+    "privacy.unused",
+    "api.pageExpired"
   ],
   "fi": [
     "account.emailNotVerified",
@@ -459,7 +463,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "fr": [
     "account.emailNotVerified",
@@ -572,7 +577,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "it": [
     "account.emailNotVerified",
@@ -685,7 +691,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "ja": [
     "account.emailNotVerified",
@@ -798,7 +805,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "lt": [
     "account.emailNotVerified",
@@ -911,7 +919,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "lv": [
     "account.emailNotVerified",
@@ -1024,7 +1033,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "nb": [
     "account.emailNotVerified",
@@ -1137,7 +1147,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "pl": [
     "account.emailNotVerified",
@@ -1250,7 +1261,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "pt": [
     "account.emailNotVerified",
@@ -1363,7 +1375,8 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ],
   "pt-PT": [
     "account.emailNotVerified",
@@ -1437,7 +1450,9 @@
     "privacy.activityWhat",
     "privacy.activityWhy",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "privacy.keepDeletedId",
+    "api.pageExpired"
   ],
   "sv": [
     "account.emailNotVerified",
@@ -1550,6 +1565,7 @@
     "privacy.activityWhy",
     "privacy.keepActivity",
     "privacy.keepActivityFor",
-    "privacy.whatChanged.activity"
+    "privacy.whatChanged.activity",
+    "api.pageExpired"
   ]
 }

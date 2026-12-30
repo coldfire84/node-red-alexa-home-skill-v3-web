@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "La nostra Informativa sulla privacy cambia il {{date}}",
-    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa elenca tutte le modifiche.",
+    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa spiega anche cosa viene rimosso esattamente quando elimini l'account e come ottenere una copia dei tuoi dati.",
     "link": "Leggi l'Informativa sulla privacy",
     "dismiss": "Ignora"
   },
@@ -195,8 +195,7 @@
     "changePassword": "Cambia password",
     "tokensIntro": "Rimuovendo i collegamenti, Alexa e Google Home non usano più il tuo account. I tuoi dispositivi restano qui. Per usare di nuovo la voce, collega di nuovo Alexa o Google Home.",
     "deleteTokens": "Rimuovi i collegamenti",
-    "deleteIntro": "Elimina il tuo account e i tuoi dispositivi. Non si può annullare.",
-    "deleteData": "Eliminando l'account ne cancelli subito tutti i dati, come descritto nell'<a href=\"{{privacy}}\">informativa sulla privacy</a>, e puoi farlo da solo in qualsiasi momento senza chiedercelo. Per avere prima una copia dei tuoi dati, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a> dall'indirizzo email del tuo account.",
+    "deleteData": "Elimina subito il tuo account, i tuoi dispositivi e tutti gli altri tuoi dati, come spiega l'<a href=\"{{privacy}}\">informativa sulla privacy</a>. Non si può annullare.",
     "deleteAccount": "Elimina account",
     "tokensHelp": "A cosa serve",
     "detailsHeading": "I tuoi dati",
@@ -618,7 +617,8 @@
     "signUpSent": "Controlla la tua email. Abbiamo inviato a {{email}} un messaggio con il passo successivo. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
     "resetMaybeSent": "Se {{email}} appartiene a un account, è in arrivo un link per reimpostare la password. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
     "verifyMaybeSent": "Se {{email}} appartiene a un account ancora da verificare, è in arrivo un nuovo link. Già verificato? Accedi.",
-    "usernameExists": "Questo nome utente è già in uso. Scegline un altro."
+    "usernameExists": "Questo nome utente è già in uso. Scegline un altro.",
+    "pageExpired": "Questa pagina è scaduta. Ricaricala e riprova."
   },
   "email": {
     "verify": {
@@ -815,7 +815,7 @@
     "keepSessions": "Sessioni di accesso",
     "keepStats": "Totali di utilizzo giornalieri (anonimi)",
     "keepStatsFor": "400 giorni",
-    "deleted": "Quando elimini l'account in Il mio account, o ci chiedi di eliminarlo, eliminiamo subito l'account, i dispositivi, il loro stato, i collegamenti ad Alexa e Google Home, i link di verifica e della password e le sessioni di accesso. Cancelliamo anche i messaggi che il servizio conserva per il tuo Node-RED sul broker MQTT. Quando eliminiamo un account inutilizzato, eliminiamo gli stessi dati nello stesso modo. I log del server vengono conservati fino a 30 giorni e i backup per 30 giorni, poi vengono eliminati. Conserviamo l'ID di un account eliminato per 60 giorni, così da poter eliminare di nuovo l'account se dovessimo mai ripristinare un backup. L'ID è un numero casuale e non contiene nomi utente né indirizzi email.",
+    "deleted": "Quando elimini l'account in Il mio account, o ci chiedi di eliminarlo, eliminiamo subito l'account, i dispositivi, il loro stato, i collegamenti ad Alexa e Google Home, i link di verifica e della password, le sessioni di accesso e lo storico delle email che ti abbiamo inviato. Cancelliamo anche i messaggi che il servizio conserva per il tuo Node-RED sul broker MQTT. A parte i log del server e i backup, che vengono eliminati dopo 30 giorni, da quel momento nulla di ciò che conserviamo può essere ritrovato tramite il tuo nome utente o indirizzo email. Quando eliminiamo un account inutilizzato, eliminiamo gli stessi dati nello stesso modo, ma conserviamo il tuo indirizzo email fino a 30 giorni per confermare l'eliminazione. Conserviamo l'ID interno di un account eliminato per 60 giorni, così da poter eliminare di nuovo l'account se dovessimo mai ripristinare un backup. Non contiene nomi utente né indirizzi email.",
     "unusedHeading": "Account inutilizzati",
     "unused": "Un account conta come usato quando accedi a questo sito, quando il tuo Node-RED invia un messaggio o quando Alexa o Google Home contatta il servizio per quell'account. Anche il rinnovo del collegamento da parte di Alexa o Google Home conta come uso. Se un account non è stato usato per 1 anno, lo eliminiamo insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home. Inviamo un'email di avviso 30 giorni prima del giorno dell'eliminazione e un'email di promemoria 7 giorni prima. Qualsiasi uso prima del giorno dell'eliminazione mantiene l'account. Ogni email di avviso dà un preavviso di almeno 30 giorni, quindi un'eliminazione può avvenire più di 1 anno dopo l'ultimo uso. Registriamo l'uso dal 24 dic 2026, quindi nessun account viene eliminato prima del 24 dic 2027. Inviamo queste email anche se il tuo indirizzo non è verificato. Dopo aver eliminato un account inutilizzato, conserviamo il tuo indirizzo email fino a 30 giorni per inviarti un'email che conferma l'eliminazione.",
     "rightsHeading": "I tuoi diritti",
@@ -837,7 +837,7 @@
     "changesNotice": "Prima che una modifica alla presente Informativa sulla privacy entri in vigore, mostriamo un avviso sul sito e aggiorniamo la data di entrata in vigore in cima a questa pagina.",
     "keepRequests": "Registrazioni delle richieste sui tuoi dati",
     "keepRequestsFor": "2 anni. Contengono la data, il tipo di richiesta e l'esito, e nessun dato su di te.",
-    "keepDeletedId": "L'ID di un account eliminato",
+    "keepDeletedId": "L'ID interno di un account eliminato",
     "keepDeletedIdFor": "60 giorni",
     "activityWhat": "La cronologia delle attività del tuo account: quanti comandi, aggiornamenti di stato e richieste dell'elenco dei dispositivi ha gestito ogni giorno e, per i comandi recenti, quando sono stati eseguiti, se hanno ricevuto risposta e quanto tempo hanno richiesto. Mai il contenuto dei tuoi flow o dei tuoi messaggi.",
     "activityWhy": "Per mostrarti cosa ha fatto il servizio per il tuo account, aiutarti a risolvere comandi lenti o persi, e individuare guasti e capire il traffico per poter gestire il servizio",

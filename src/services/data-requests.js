@@ -44,12 +44,12 @@ class RequestError extends Error {
 
 const TEXT = {
   query: 'Enter a username or email address.',
-  id: 'There is no account with this ID. It may have been deleted.',
-  protected: 'Admin and service accounts cannot be exported or deleted here.',
-  deleting: 'This account is being deleted. Finish the deletion instead.',
-  confirm: 'The username you typed does not match this account.',
-  changed: 'This account was deleted or changed. Find it again.',
-  preview: 'Accounts can be deleted only on the live site.',
+  id: 'No account has this ID. It may have been erased.',
+  protected: 'Admin and service accounts cannot be exported or erased.',
+  deleting: 'This account is part way through a deletion. Finish the erasure instead.',
+  confirm: 'The username does not match.',
+  changed: 'The account has changed since you opened it. Search again.',
+  preview: 'Accounts can only be erased on the live site.',
 };
 
 const iso = (d) =>
