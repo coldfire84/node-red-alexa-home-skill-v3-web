@@ -323,7 +323,8 @@ async function existingAccountAsync(account, typed, locale) {
     account.isVerified !== true &&
     to === account.email &&
     !(account.emailChange && account.emailChange.previous) &&
-    account.superuser !== true
+    account.superuser !== true &&
+    account.admin !== true
   ) {
     const link = new LostPassword({
       user: account,

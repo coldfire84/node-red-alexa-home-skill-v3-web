@@ -12,10 +12,10 @@ module.exports = async (t, { app, fixtures }) => {
     (await agent.get(url).set('Accept', 'text/html')).text;
   const loggedIn = async (overrides) => {
     const user = await fixtures.createUser(overrides);
-    if (overrides && overrides.superuser)
+    if (overrides && overrides.admin)
       await fixtures.Account.updateOne(
         { _id: user._id },
-        { $set: { superuser: true } }
+        { $set: { admin: true } }
       );
     const agent = request.agent(app);
     await agent
@@ -134,7 +134,7 @@ module.exports = async (t, { app, fixtures }) => {
       assert.deepEqual(links(await page(request(app), '/about')), ['/help', '/about']);
       assert.deepEqual(links(await page(await loggedIn(), '/about')), ['/help', '/about']);
       assert.deepEqual(
-        links(await page(await loggedIn({ superuser: true }), '/about')),
+        links(await page(await loggedIn({ admin: true }), '/about')),
         ['/help', '/about']
       );
     }
@@ -188,9 +188,9 @@ module.exports = async (t, { app, fixtures }) => {
   );
 
   await t.test(
-    'an administrator: the Manage menu, My Devices first, then the Admin pages and Sign out',
+    'an administrator: the Manage menu with the Admin pages and Sign out, and no My Devices',
     async () => {
-      const agent = await loggedIn({ superuser: true });
+      const agent = await loggedIn({ admin: true });
       const html = await page(agent, '/admin/resend');
       assert.match(
         html,
@@ -200,8 +200,8 @@ module.exports = async (t, { app, fixtures }) => {
         html.indexOf('id="manage-menu"'),
         html.indexOf('</ul>', html.indexOf('id="manage-menu"'))
       );
-      assert.match(menu, /class="dropdown-item" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
-      assert.ok(menu.indexOf('href="/devices"') < menu.indexOf('href="/admin/'), 'My Devices above the Admin items');
+      // An admin account has no devices (services/admin-role.js)
+      assert.doesNotMatch(html.slice(0, html.indexOf('</header>')), /href="\/devices"/);
       for (const [href, text] of [
         ['/admin/stats', 'Statistics'],
         ['/admin/services', 'OAuth services'],
@@ -249,9 +249,8 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test('every Admin page marks exactly one header item as current', async () => {
-    const agent = await loggedIn({ superuser: true });
+    const agent = await loggedIn({ admin: true });
     await checkPages(agent, [
-      ['/devices', '/devices', 2],
       ['/admin/stats', '/admin/stats', 2],
       ['/admin/services', '/admin/services', 2],
       ['/admin/users', '/admin/users', 2],

@@ -577,6 +577,10 @@
     "tooMany": {
       "heading": "Pārāk daudz pieprasījumu",
       "text": "No šī savienojuma pēdējās stundas laikā nosūtīts pārāk daudz pieprasījumu. Mazliet uzgaidiet un mēģiniet vēlreiz."
+    },
+    "operator": {
+      "heading": "Šim kontam nav pieejams",
+      "text": "Administratora un pakalpojuma kontiem nevar būt ierīču, un tos nevar saistīt ar Alexa vai Google."
     }
   },
   "api": {

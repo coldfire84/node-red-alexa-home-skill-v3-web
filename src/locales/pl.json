@@ -582,6 +582,10 @@
     "tooMany": {
       "heading": "Zbyt wiele żądań",
       "text": "To połączenie wysłało zbyt wiele żądań w ciągu ostatniej godziny. Odczekaj chwilę i spróbuj ponownie."
+    },
+    "operator": {
+      "heading": "Niedostępne dla tego konta",
+      "text": "Konta administratora i konta usługi nie mogą mieć urządzeń ani być połączone z Alexą lub Google."
     }
   },
   "api": {

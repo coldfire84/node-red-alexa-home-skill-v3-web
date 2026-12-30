@@ -14,7 +14,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const DeletedAccount = fixtures.model('deleted-account');
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const pageRes = await adminAgent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(pageRes.text) || [])[1];

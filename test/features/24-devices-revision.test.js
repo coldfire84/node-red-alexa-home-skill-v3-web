@@ -137,7 +137,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       const deleted = await failingRaise(user._id, 1, () => agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN));
       assert.equal(deleted.status, 500);
       const other = await fixtures.createDevice(user);
-      const admin = await fixtures.createUser({ superuser: true });
+      const admin = await fixtures.createUser({ admin: true });
       const adminAgent = await fixtures.login(app, admin);
       const byAdmin = await failingRaise(user._id, 1, () => adminAgent.delete('/device/' + other._id).set('Origin', SITE_ORIGIN));
       assert.equal(byAdmin.status, 500);
@@ -242,7 +242,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test("an administrator's delete raises the owner's revision, not the administrator's", async () => {
     const owner = await fixtures.createUser();
     const device = await fixtures.createDevice(owner);
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     const agent = await fixtures.login(app, admin);
     const res = await agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN);
     assert.equal(res.status, 202);
@@ -341,7 +341,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(deleted.status, 500, 'delete');
     assert.equal(await Devices.countDocuments({ _id: device._id }), 0, 'deleted');
     const another = await fixtures.createDevice(user);
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     const adminAgent = await fixtures.login(app, admin);
     const byAdmin = await unmatchedRaise(user._id, 1, () => adminAgent.delete('/device/' + another._id).set('Origin', SITE_ORIGIN));
     assert.equal(byAdmin.status, 500, 'administrator delete');

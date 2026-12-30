@@ -314,7 +314,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('the Admin statistics page counts the emails, and those not sent', async () => {
-    const admin = await fixtures.login(app, await fixtures.createUser({ superuser: true }));
+    const admin = await fixtures.login(app, await fixtures.createUser({ admin: true }));
     await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
     const page = await admin.get('/admin/stats');
     assert.equal(page.status, 200);

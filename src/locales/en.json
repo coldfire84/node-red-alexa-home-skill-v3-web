@@ -572,6 +572,10 @@
     "tooMany": {
       "heading": "Too many requests",
       "text": "This connection sent too many requests in the last hour. Wait a little while, then try again."
+    },
+    "operator": {
+      "heading": "Not available for this account",
+      "text": "Admin and service accounts cannot have devices or link to Alexa or Google."
     }
   },
   "api": {

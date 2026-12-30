@@ -113,7 +113,9 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       const result = await brokerAcls.setupAsync({ createACL });
       assert.equal(result.superusers, before + 1);
       assert.equal(brokerAcls.superuserCount(), before + 1);
-      const session = await fixtures.login(app, admin);
+      // A superuser other than the service account is not an admin: an
+      // admin account reads the page
+      const session = await fixtures.login(app, await fixtures.createUser({ admin: true }));
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
       const page = await session.get('/admin/stats');
       assert.equal(page.status, 200);

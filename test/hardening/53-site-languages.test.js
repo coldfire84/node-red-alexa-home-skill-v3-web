@@ -147,7 +147,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('the admin pages stay English, header included', async () => {
     const admin = await fixtures.createUser();
-    await fixtures.Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+    await fixtures.Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
     const agent = await fixtures.login(app, admin);
     const res = await agent.get('/admin/resend').set('Accept-Language', 'de');
     assert.equal(res.status, 200);

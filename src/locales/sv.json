@@ -572,6 +572,10 @@
     "tooMany": {
       "heading": "För många förfrågningar",
       "text": "Den här anslutningen har skickat för många förfrågningar den senaste timmen. Vänta en stund och försök sedan igen."
+    },
+    "operator": {
+      "heading": "Inte tillgängligt för det här kontot",
+      "text": "Administratörs- och tjänstekonton kan inte ha enheter eller länkas till Alexa eller Google."
     }
   },
   "api": {

@@ -98,13 +98,17 @@
     // Account linking (the Alexa and Google apps' in-app browser): the brand
     // and the language and theme menus only, no links away from the flow
     var linking = locals.linking === true;
-    var admin = signedIn && user.superuser === true;
+    // services/admin-role.js; no Admin menu without the helper
+    var admin = signedIn && typeof locals.isAdmin === 'function' && locals.isAdmin(user) === true;
+    var operator = signedIn && typeof locals.isOperator === 'function' && locals.isOperator(user) === true;
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
     var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/data-requests', 'Privacy requests', 'file-text'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
-    // The account menu: My Devices first, then My Account (an administrator:
-    // the Admin pages), then Sign out. The main navigation is the same for all
+    // The account menu: My Devices first, then My Account (an admin: the
+    // Admin pages, with no My Devices), then Sign out. The main navigation
+    // is the same for all
     var devicesLink = ['/devices', t('nav.myDevices'), 'lightbulb'];
-    var accountLinks = [devicesLink, ['/my-account', t('nav.myAccount'), 'user-circle']];
+    // Admin and service accounts have no devices: no My Devices
+    var accountLinks = (operator ? [] : [devicesLink]).concat([['/my-account', t('nav.myAccount'), 'user-circle']]);
     var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
@@ -182,7 +186,7 @@
             <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="<%= href('/login') %>"><%= t('nav.login') %></a></li>
             <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="<%= href('/new-user') %>"><%= t('nav.register') %></a></li>
           <% } else { %>
-            <% var menuLinks = admin ? [devicesLink].concat(adminLinks) : accountLinks; var menuHere = isHere('/devices') || (admin ? isHere('/admin') : isHere('/my-account')); %>
+            <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = isHere('/devices') || (admin ? isHere('/admin') : isHere('/my-account')); %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
             <li class="nav-item dropdown d-none d-xl-block">
               <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" data-site-user type="button" data-bs-toggle="dropdown" aria-expanded="false">

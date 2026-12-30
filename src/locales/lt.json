@@ -582,6 +582,10 @@
     "tooMany": {
       "heading": "Per daug užklausų",
       "text": "Iš šio ryšio per pastarąją valandą gauta per daug užklausų. Šiek tiek palaukite ir bandykite dar kartą."
+    },
+    "operator": {
+      "heading": "Šiai paskyrai nepasiekiama",
+      "text": "Administratoriaus ir paslaugos paskyros negali turėti įrenginių ir negali būti susietos su Alexa ar Google."
     }
   },
   "api": {

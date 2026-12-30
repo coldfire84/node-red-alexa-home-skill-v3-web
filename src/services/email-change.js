@@ -323,7 +323,15 @@ function olderLinks(accountId, revision) {
  * filter matched nothing.
  */
 async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
-  const mqttPass = mqttPasswordOf(salt, hash);
+  // An admin account keeps an empty broker password (services/
+  // admin-role.js), decided in the same update
+  const mqttPass = {
+    $cond: [
+      { $eq: ['$admin', true] },
+      '',
+      { $literal: mqttPasswordOf(salt, hash) },
+    ],
+  };
   const set = {
     salt,
     hash,

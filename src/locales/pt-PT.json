@@ -323,6 +323,9 @@
     "tooMany": {
       "heading": "Demasiados pedidos",
       "text": "Esta ligação enviou demasiados pedidos na última hora. Aguarde um pouco e tente novamente."
+    },
+    "operator": {
+      "text": "As contas de administrador e de serviço não podem ter dispositivos nem ser associadas à Alexa ou ao Google."
     }
   },
   "api": {

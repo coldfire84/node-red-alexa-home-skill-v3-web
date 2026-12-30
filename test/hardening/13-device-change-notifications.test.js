@@ -167,7 +167,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const owner = await linked();
       const device = await fixtures.createDevice(owner, { friendlyName: 'Owned' });
       const admin = await fixtures.createUser();
-      await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+      await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
       const agent = await fixtures.login(app, admin);
       const res = await agent.delete('/device/' + device._id).set('Origin', SITE_ORIGIN);
       assert.equal(res.status, 202);
@@ -371,7 +371,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const owner = await linked();
       const device = await fixtures.createDevice(owner, { friendlyName: 'Owned Retry' });
       const admin = await fixtures.createUser();
-      await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+      await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
       const agent = await fixtures.login(app, admin);
       // Only notify.js's owner lookup (with a projection) fails, not the
       // route's check that the owner exists before raising its revision

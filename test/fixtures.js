@@ -35,7 +35,11 @@ module.exports = function fixtures(SRC) {
       overrides.passwordText || PASSWORD
     );
     const withHash = await Account.findByUsername(account.username, true);
-    const mqttPass = 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
+    // An admin account has no broker password (services/admin-role.js)
+    const mqttPass =
+      overrides.admin === true
+        ? ''
+        : 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
     await Account.updateOne(
       { _id: account._id },
       { $set: { mqttPass, password: mqttPass } }

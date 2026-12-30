@@ -21,7 +21,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     if (superuser)
       await fixtures.Account.updateOne(
         { _id: user._id },
-        { $set: { superuser: true } }
+        { $set: { admin: true } }
       );
     const agent = request.agent(app);
     await agent

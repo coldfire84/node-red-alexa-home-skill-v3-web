@@ -8,16 +8,23 @@ var logger = require('../loaders/logger'); // Moved to own module
 var { requireString } = require('./web-utils');
 var Account = require('../models/account');
 
-// An account that may still link and hold tokens: not disabled and not
-// being deleted (services/account-deletion.js)
+// An account that may still link and hold tokens: not disabled, not
+// being deleted (services/account-deletion.js), and neither an admin nor
+// the service account
 async function accountUsableAsync(id) {
   if (!id) return false;
   return Boolean(
-    await Account.exists({
-      _id: id,
-      active: { $ne: false },
-      'deleting.at': null,
-    })
+    await Account.exists(
+      Object.assign(
+        {
+          _id: id,
+          active: { $ne: false },
+          'deleting.at': null,
+        },
+        // Admin and service accounts cannot link (services/admin-role.js)
+        require('./admin-role').notOperatorFilter()
+      )
+    )
   );
 }
 

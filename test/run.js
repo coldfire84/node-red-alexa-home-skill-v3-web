@@ -190,6 +190,17 @@ function loadApp() {
   });
 }
 
+// Revisions with the admin role store the end of the admin cutover; the
+// suites start each file with it open
+async function resetAdminCutoverAsync(mongoose) {
+  const roleFile = path.join(SRC, 'services', 'admin-role.js');
+  if (!fs.existsSync(roleFile)) return;
+  await mongoose.connection.db
+    .collection('settings')
+    .deleteOne({ _id: 'admin-cutover' });
+  require(roleFile).resetForTests();
+}
+
 test('web app (' + SRC + ')', async (t) => {
   const { MongoMemoryServer } = require('mongodb-memory-server');
   const mongoose = require(fromSrc('mongoose'));
@@ -214,6 +225,10 @@ test('web app (' + SRC + ')', async (t) => {
           // A test file that hangs fails after two minutes instead of
           // stalling the whole run
           await st.test(file, { timeout: 120000 }, async (ft) => {
+            // Each file starts with the admin cutover open (services/
+            // admin-role.js), so the service account can sign in as an
+            // admin: a file that signs in with an admin account ends it
+            await resetAdminCutoverAsync(mongoose);
             try {
               await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
             } catch (e) {

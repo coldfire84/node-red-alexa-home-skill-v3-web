@@ -112,7 +112,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('the page holds counts only and writes nothing', async () => {
     const admin = await fixtures.createUser();
-    await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+    await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
     const agent = await fixtures.login(app, admin);
     const snapshot = async () => JSON.stringify(await Account.find({ _id: { $in: made.map((u) => u._id) } }).sort({ _id: 1 }).lean());
     const before = await snapshot();

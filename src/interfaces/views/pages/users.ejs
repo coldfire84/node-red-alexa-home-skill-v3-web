@@ -29,7 +29,7 @@
 						<th scope="row" class="who" data-label="Username"><%= account.username %></th>
 						<td class="mail" data-label="Email"><%= account.email %></td>
 						<td data-label="Status"><span class="badges">
-							<% if (account.superuser) { %><span class="chip chip-line">Superuser</span><% } %>
+							<% if (account.role === 'service') { %><span class="chip chip-line">Service</span><% } else if (account.role === 'admin') { %><span class="chip chip-line">Admin</span><% } else if (account.role === 'superuser') { %><span class="chip chip-line">Superuser</span><% } %>
 							<% if (account.isVerified) { %><span class="chip">Verified</span><% } else { %><span class="chip chip-line">Not verified</span><% } %>
 							<% if (account.active == false) { %><span class="chip chip-review">Disabled</span><% } %>
 						</span></td>
@@ -38,6 +38,7 @@
 						<td data-label="Region"><%= account.region %></td>
 						<td class="num" data-label="Devices"><%= fmt(account.countDevices) %></td>
 						<td class="row-actions"><span class="actions">
+							<% if (account.role !== 'service') { %>
 							<button type="button" class="btn btn-secondary btn-sm" onclick="editAccount('<%= account._id %>')">Edit</button>
 							<% if (account.active == false) { %>
 							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', true)">Enable</button>
@@ -46,6 +47,7 @@
 							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', false)">Disable</button>
 							<% } %>
 							<button type="button" class="btn btn-danger btn-sm" onclick="deleteAccount('<%= account._id %>')">Delete</button>
+							<% } %>
 						</span></td>
 					</tr>
 				<% }); %>
@@ -172,7 +174,7 @@
 		var account = users[id];
 		$('#userId').val(account._id);
 		$('#username').prop('readonly', true);
-		if  (account.superuser != true) {
+		if  (account.role === 'user' || account.role === 'admin') {
 			$('#username').val(account.username);
 			$('#email').val(account.email);
 			if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
@@ -180,7 +182,7 @@
 			$("#userModal").modal('show');
 		}
 		else {
-			siteDialog.alert("The superuser account cannot be edited here.");
+			siteDialog.alert("The service account and superuser accounts cannot be edited here.");
 		}
 	}
 
@@ -252,6 +254,7 @@
 			var objUser = {
 				"_id": user._id,
 				"superuser": user.superuser,
+				"role": user.role,
 				"username": user.username,
 				"email": user.email,
 				"country": user.country,

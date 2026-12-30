@@ -78,7 +78,7 @@
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
 //
-// Never: superuser accounts; accounts without a verified email address
+// Never: superuser, admin and service accounts; accounts without a verified email address
 // (they cannot be warned, so they are counted and kept). Every email goes
 // to the account's last verified address (services/email-change.js): its
 // address once verified, or while a change is pending the address before
@@ -117,7 +117,7 @@ const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
 const FIELDS =
-  'username email isVerified emailChange emailRevision language created superuser lastSeen inactivity topics deleting';
+  'username email isVerified emailChange emailRevision language created superuser admin type lastSeen inactivity topics deleting';
 
 const time = (d) => new Date(d).getTime();
 const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
@@ -287,7 +287,7 @@ function candidatesQuery(now, settings = SETTINGS) {
       ),
     });
   }
-  return { superuser: { $ne: true }, 'deleting.at': null, $or: branches };
+  return { superuser: { $ne: true }, admin: { $ne: true }, 'deleting.at': null, $or: branches };
 }
 
 /** The email for kind ('warning', 'reminder' or 'deleted'): { subject, text, html }. */
@@ -407,7 +407,7 @@ function seenFilter(account) {
 /** The filter that matches account only while what was checked is unchanged. */
 function unchanged(account) {
   return Object.assign(seenFilter(account), {
-    superuser: { $ne: true },
+    superuser: { $ne: true }, admin: { $ne: true },
     'inactivity.warnedAt': account.inactivity.warnedAt,
   });
 }
@@ -439,7 +439,7 @@ async function sendClaimedAsync(
       };
   const fresh = await Account.findOneAndUpdate(
     Object.assign(
-      { _id: account._id, superuser: { $ne: true }, 'deleting.at': null },
+      { _id: account._id, superuser: { $ne: true }, admin: { $ne: true }, 'deleting.at': null },
       expected,
       {
         $or: [
@@ -484,7 +484,7 @@ async function sendClaimedAsync(
   const current = await Account.findOne({
     _id: account._id,
     'inactivity.sending': claim,
-    superuser: { $ne: true },
+    superuser: { $ne: true }, admin: { $ne: true },
     'deleting.at': null,
   })
     .select(FIELDS)

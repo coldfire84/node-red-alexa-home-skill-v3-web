@@ -228,6 +228,10 @@ function createApp({ sessionStore, cookieSecret }) {
   // An icon from the site's sprite (services/icons.js), hidden from screen
   // readers: the text next to it names it
   app.locals.icon = icon;
+  // Who sees the Admin menu and who has no My Devices (services/
+  // admin-role.js)
+  app.locals.isAdmin = require('../services/admin-role').isAdmin;
+  app.locals.isOperator = require('../services/admin-role').isOperator;
   // A photo from static/images/photos (services/photos.js)
   app.locals.photo = require('../services/photos').photo;
   app.locals.photoPreload = require('../services/photos').preload;

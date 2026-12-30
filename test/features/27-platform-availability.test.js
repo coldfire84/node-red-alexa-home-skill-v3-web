@@ -243,7 +243,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     grantAll();
     const record = availability.record();
     assert.equal(record.status, 'online');
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     try {
       const session = await fixtures.login(app, admin);
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();

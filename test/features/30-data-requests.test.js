@@ -28,7 +28,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const logger = require(path.join(SRC, 'loaders', 'logger'));
   const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const pageRes = await adminAgent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(pageRes.text) || [])[1];
@@ -186,7 +186,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // The account's internal ID, and nothing else about the person
     const text = JSON.stringify(audit);
     assert.ok(!text.includes(s.account.username) && !text.includes(s.account.email));
-    assert.deepEqual(Object.keys(audit).sort(), ['_id', 'accountId', 'action', 'at', 'by', 'outcome', 'subject']);
+    assert.deepEqual(Object.keys(audit).sort(), ['_id', 'accountId', 'action', 'at', 'by', 'byId', 'outcome', 'subject']);
+    assert.equal(audit.byId, String(admin._id), "the admin's own account id");
   });
 
   await t.test('admin and service accounts are refused', async () => {

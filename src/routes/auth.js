@@ -2,6 +2,7 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 var express = require('express');
+var adminRole = require('../services/admin-role');
 var router = express.Router();
 var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
@@ -171,6 +172,9 @@ router.get(
     // Oauth Scopes
   }),
   function (req, res) {
+    // Signed in as an admin or service account: no linking
+    if (req.user && adminRole.isOperator(req.user))
+      return adminRole.refuse(req, res, { linking: true });
     var scopeMap = {
       // ... display strings for all scope variables ...
       access_devices: 'access your devices',
@@ -247,7 +251,13 @@ router.post(
       },
       function (error, user, info) {
         //console.log("/auth/finish authenticating");
-        if (user) {
+        if (user && adminRole.isOperator(user)) {
+          // Admin and service accounts cannot link (services/
+          // admin-role.js)
+          logger.log('warn', '[Oauth2] Linking refused: an admin or service account');
+          req.user = user;
+          return adminRole.refuse(req, res, { linking: true });
+        } else if (user) {
           logger.log('info', '[Oauth2] Authenticated: ' + user.username);
           req.user = user;
           next();

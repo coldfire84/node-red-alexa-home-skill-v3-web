@@ -6,7 +6,7 @@
 // (services/unused-accounts-report.js). Mounted under /admin, in English
 // like the other Admin pages.
 //
-// Every route: signed in (else to the sign-in page) and superuser (else
+// Every route: signed in (else to the sign-in page) and an admin (else
 // 403). Actions are JSON from the page's script, with an Origin or Referer
 // (pageRequestOnly), and answer JSON with fixed texts. A change names the
 // task's version it was based on; a stale one is refused (409), so two
@@ -25,14 +25,15 @@ const { dayText, timeText } = notifications;
 
 const PREVIEW_REFUSAL = 'Tasks run only on the live site.';
 
+const adminRole = require('../services/admin-role');
 const router = express.Router();
 
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) return next();
   return res.redirect('/login');
 }
-function superuserOnly(req, res, next) {
-  if (req.user && req.user.superuser === true) return next();
+function adminOnly(req, res, next) {
+  if (req.user && adminRole.isAdmin(req.user)) return next();
   return res.status(403).send('Forbidden');
 }
 // JSON from a page on this site only (as /admin/resend): a plain HTML form
@@ -45,11 +46,11 @@ function pageRequestOnly(req, res, next) {
     return res.status(403).json({ error: 'Request origin not allowed' });
   return next();
 }
-const guard = [defaultLimiter, ensureAuthenticated, superuserOnly];
+const guard = [defaultLimiter, ensureAuthenticated, adminOnly];
 
 // Every Admin page shows the alerts that are not resolved or dismissed
 router.use(async (req, res, next) => {
-  if (req.method === 'GET' && req.user && req.user.superuser === true) {
+  if (req.method === 'GET' && req.user && adminRole.isAdmin(req.user)) {
     try {
       res.locals.adminNotices = await notifications.activeAsync();
     } catch (e) {
@@ -149,6 +150,7 @@ router.post(
       enabled: req.body.enabled,
       version: req.body.version,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );
@@ -162,6 +164,7 @@ router.post(
       hourUtc: req.body.hourUtc,
       version: req.body.version,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );
@@ -174,6 +177,7 @@ router.post(
     tasks.requestRunAsync(req.params.name, {
       mode: req.body.mode,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );

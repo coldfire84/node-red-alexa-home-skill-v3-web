@@ -324,7 +324,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const agent = await fixtures.login(app, admin);
   const someone = await fixtures.login(app, await fixtures.createUser());
   const post = (a, url, body) => a.post(url).set('Origin', SITE_ORIGIN).send(body);

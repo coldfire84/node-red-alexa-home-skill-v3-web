@@ -50,7 +50,7 @@ const fastAnswers = lazy('./fast-answers');
 const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
-const FIELDS = 'username email emailChange topics superuser deleting';
+const FIELDS = 'username email emailChange topics superuser admin type deleting';
 
 // The account's addresses: its email and a previous one still held
 const addressesOf = (account) =>
@@ -86,7 +86,7 @@ const STORES = [
     label: 'Account',
     collections: ['accounts'],
     holds:
-      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, password hash and MQTT password',
+      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, admin role, password hash and MQTT password',
     exported: ['account', 'lastSeen', 'deletionWarning'],
     // Removed by account-deletion.js, last, while it carries the mark
     stage: 'account',
@@ -290,7 +290,7 @@ const STORES = [
     label: 'Admin records',
     collections: ['adminaudits'],
     holds:
-      "Admin changes, and data requests handled (when, export or deletion, outcome, the account's internal ID), with the admin's username",
+      "Admin changes, and data requests handled (when, export or deletion, outcome, the account's internal ID), with the admin's username and account ID; admin role changes made by the grant script",
     notExported:
       "They hold the account's internal ID and no username or email address.",
     kept: '2 years.',
@@ -324,6 +324,10 @@ const NO_PERSONAL_DATA = [
     why: 'Broker permission patterns shared by every account',
   },
   { collection: 'applications', why: 'The OAuth clients (Alexa and Google)' },
+  {
+    collection: 'settings',
+    why: 'Service-wide settings, such as when the admin cutover ended',
+  },
 ];
 
 // Kept outside the service's database, or outside its control

@@ -50,7 +50,7 @@ module.exports = async (t, { SRC, fixtures }) => {
     }
   }
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const user = await fixtures.createUser();
   // Admin pages, their status checks, and the admin's own account page
   const ADMIN_PAGES = [
@@ -207,12 +207,12 @@ module.exports = async (t, { SRC, fixtures }) => {
   });
 
   await t.test(
-    'an account that is no longer a superuser is limited at once',
+    'an account that is no longer an admin is limited at once',
     async () => {
       const other = await fixtures.createUser();
       await Account.updateOne(
         { _id: other._id },
-        { $set: { superuser: true } }
+        { $set: { admin: true } }
       );
       const { app } = realApp();
       const agent = await signIn(app, other);
@@ -220,7 +220,7 @@ module.exports = async (t, { SRC, fixtures }) => {
       // The account is read from the database on each request
       await Account.updateOne(
         { _id: other._id },
-        { $set: { superuser: false } }
+        { $set: { admin: false } }
       );
       assert.equal(
         await untilRefused(() => agent.get('/my-account')),

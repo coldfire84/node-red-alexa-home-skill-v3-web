@@ -219,7 +219,7 @@
         <li>Commands per day come from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days).</li>
         <li>Each web process counts in memory and saves its counts once a minute. The current minute is missing, and a crash can lose up to 1 minute of counts.</li>
         <li>The change compares the last 30 days with the 30 days before them.</li>
-        <li>Accounts covers every account except the superuser. Test accounts have no flag, so they are included.</li>
+        <li>Accounts covers every account except superusers, admin accounts and the service account. Test accounts have no flag, so they are included.</li>
         <li>Verified means the email address was confirmed. Disabled means an admin switched the account off on the Accounts page. Created per month uses the creation date of each account.</li>
         <li>Active accounts counts each account once, from the last day it was seen for each source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out.</li>
         <li>Today is the current UTC day. Last 7 days and Last 30 days include today.</li>
@@ -469,6 +469,9 @@
                 <% }); %>
                 <tr><th scope="row">Broker access for accounts</th><td class="num"><%= stats.brokerAccess === 'narrow' ? 'Narrow' : stats.brokerAccess === 'wide' ? 'Wide: run scripts/narrow-broker-acls.js' : stats.brokerAccess === 'failed' ? 'Not checked' : '—' %></td></tr>
                 <tr><th scope="row">Superusers with an MQTT password, other than the service account</th><td class="num"><%= stats.brokerSuperusers == null ? '—' : fmt(stats.brokerSuperusers) %></td></tr>
+                <tr><th scope="row">Admin accounts</th><td class="num"><%= stats.roles ? fmt(stats.roles.admins) : '—' %></td></tr>
+                <tr><th scope="row">Admin or service accounts with devices, links, tokens or a broker password (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.holding) : '—' %></td></tr>
+                <tr><th scope="row">Accounts whose type and superuser flag disagree (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.typeMismatch) : '—' %></td></tr>
                 <tr><th scope="row">Availability ACL</th><td class="num"><%= stats.availabilityAcl === 'failed' ? 'Not written: availability is not counted' : (stats.availabilityAcl || '—') %></td></tr>
                 <% if (!nr.subscriptions) { %><tr><th scope="row">Broker subscriptions</th><td class="num">—</td></tr><% } %>
               </tbody>
@@ -482,7 +485,7 @@
       <summary>How this is counted</summary>
       <ul>
         <li>Figures come from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process saves its counts once a minute, so the current minute is missing and a crash can lose up to 1 minute.</li>
-        <li>The superuser and disabled accounts are left out. A retry with the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once for each device.</li>
+        <li>Superusers, admin and service accounts and disabled accounts are left out. A retry with the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once for each device.</li>
         <li>Acknowledged means Node-RED confirmed the command. Node-RED reported an error means Node-RED answered that the command failed. No answer within 2 s is a timeout.</li>
         <li>Answered after the Alexa deadline means Node-RED acknowledged an Alexa command after <%= fmt(u.deadlines.alexa / 1000) %> s. By then the Lambda had told Alexa that the device is not responding, so the command does not count as acknowledged. Google waits up to <%= fmt(u.deadlines.google / 1000) %> s.</li>
         <li>Value outside the device limits and PIN or confirmation requested mean the service refused the command before sending it. Service error covers an unknown device or an internal error.</li>
