@@ -55,6 +55,17 @@ and check is as expected.
    before (nothing cached for it) must be refused at once; its login,
    publish and next answer must all succeed for that to count. With the production cache both kept working for
    about 30 s.
+6. **Availability and early answers** (`availability.js`): a web app set
+   up as `src/loaders/mqtt.js` sets it up, with the early-answer view of
+   `src/services/fast-answers.js`, and accounts acting as add-in 0.5
+   installs. `availability/platform`'s retained message must arrive after a
+   whole replay of 90 retained messages; a replay of 3,000 is cut by the
+   broker (it holds 120 QoS 1 messages per client by default) and must be
+   detected, so rules 3 to 5 wait; the service account reads
+   `$SYS/broker/uptime`; a clean close and the Last Will set an install
+   offline; a reconnect inside the grace period and a same-client-ID
+   takeover never answer early; after a broker restart an install that does
+   not come back keeps its account waiting. Last, as it restarts the broker.
 
 ## How outcomes are judged
 

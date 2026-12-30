@@ -39,6 +39,7 @@ const {
   token,
 } = require('./probe');
 const { byId, ORDINARY } = require('./principals');
+const { availabilityChecksAsync } = require('./availability');
 
 const REPO = path.join(__dirname, '..', '..');
 const CACHE_SECONDS = Number(process.env.BROKER_CACHE_SECONDS || 2);
@@ -741,6 +742,16 @@ async function main() {
       probe.log.dropped.length === 0,
       probe.log.dropped.slice(0, 3).join(' | ') || 'none'
     );
+    log('Availability and early answers (src/services/fast-answers.js)');
+    await availabilityChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      judge,
+      log,
+      restartBrokerAsync: async () => {
+        composeRun('restart', 'broker');
+        await waitFor('The broker', brokerUp);
+      },
+    });
   } catch (e) {
     log('Broker permission tests could not finish: ' + (e && e.stack));
     failures += 1;
