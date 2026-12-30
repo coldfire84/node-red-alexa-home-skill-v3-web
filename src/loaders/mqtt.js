@@ -174,14 +174,14 @@ mqttClient.on('message', function (topic, message, packet) {
   // time (a Google device is counted when its result is known, in
   // services/google-execute.js)
   for (const waiting of alexaWaiting) {
-    usage.settle(waiting, acknowledged ? 'success' : 'nodeRedError');
+    usage.settle(waiting, acknowledged ? 'success' : 'nodeRedError', payload);
   }
 
   if (googleWaiting.length > 0) {
     // One answer per Google request, once every execution of every device
     // has an answer or the time limit passes (services/google-execute.js)
     for (const waiting of googleWaiting) {
-      googleExecute.acknowledge(ongoingCommands, waiting, acknowledged);
+      googleExecute.acknowledge(ongoingCommands, waiting, acknowledged, payload);
     }
   }
   /// End GHome Response

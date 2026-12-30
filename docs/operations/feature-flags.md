@@ -1,9 +1,8 @@
 # Feature switches
 
-Seven settings control features that wait for the privacy notice or need a
-choice before they go live. The first 3 and the last 2 are off by default.
-`SUPPORT_EMAIL` has a default address. `NODE_RED_NOTIFICATIONS` is on by
-default.
+These settings control features that wait for the privacy notice or need a
+choice before they go live, and a few related service settings. The table
+gives each default.
 
 | Setting                    | Where                                           | Default                | What it does when on                                                                                                                                                                                           |
 | -------------------------- | ----------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,6 +13,9 @@ default.
 | `NODE_RED_NOTIFICATIONS`   | Environment variable                            | Unset (on)             | Publishes device-list revisions and a second copy of each alert for add-in 0.5 and later on `notification/`. Set it to `0` to switch it off, for example before rolling the notification topic back.           |
 | `FAST_ANSWERS`             | Environment variable                            | Unset (`off`)          | Answers a command at once when it will fail: the web is not connected to the broker, every install of the account is offline, or no online install has the device. `log` only counts what it would answer. `on` answers. |
 | `FAST_ANSWERS_SILENT`      | Environment variable                            | Unset (`off`)          | The same for accounts with no add-in 0.5 install whose Node-RED has not answered 3 commands and sent nothing for 10 minutes. `log` only counts. `on` answers, and still sends one command a minute.        |
+| `RECORD_TRAFFIC`           | Environment variable                            | Unset (off)            | Records account history: per account and day, commands by result, state updates and other requests, and command times, written once an hour to `accountdays` (kept 30 days), running totals on the account, and the last 20 commands in memory. Set it to `1` to switch it on. |
+| `METRICS_PORT`             | Environment variable                            | `9464`                 | The port of the internal metrics endpoint. `0` turns it off. Never publish it. See [Service metrics](metrics.md).                                                                                              |
+| `METRICS_HOST`             | Environment variable                            | `127.0.0.1`            | The address the internal metrics endpoint binds to. Leave it at `127.0.0.1`. See [Service metrics](metrics.md).                                                                                                |
 
 ## When to switch them on
 
@@ -57,3 +59,30 @@ answer never stops a device.
    installs and devices stay off, in both modes.
 
 To roll back, set both to `off` and restart. Nothing is stored.
+
+## Account history
+
+`RECORD_TRAFFIC=1` records personal data, so it stays off until the privacy
+notice text that describes account history is in force. Then set it and
+restart the web app. What it records:
+
+- Per account and UTC day, in `accountdays` (`<account id>:<day>`):
+  commands by result, state updates from Node-RED, state reports sent to
+  Alexa and Google, state queries, discovery requests, device list requests
+  from the add-in, device change notifications, and command times in the
+  same buckets as the metrics endpoint. Counts only: never device names,
+  ids or message content. Held in memory and written once an hour as one
+  bulk write, and on a normal stop. A crash loses at most the hour; the
+  next start marks the days since the last write as possibly incomplete
+  (`usagedays`, `gaps.uncleanStop`). A TTL index removes each document 30
+  days after its day.
+- Running totals on the account record (`lifetime`: commands and state
+  updates since the first day), added once a day after 04:00 UTC.
+- The last 20 commands of each account, in memory only (at most 5,000
+  accounts, dropped after 24 hours with no command, empty after a restart).
+
+The export and the deletion of an account cover all three
+(`src/services/personal-data.js`). To stop recording, unset it and
+restart. Documents already written expire within 30 days; running totals
+stay until the account is deleted.
+

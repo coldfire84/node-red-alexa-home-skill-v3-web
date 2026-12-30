@@ -205,6 +205,25 @@ function sitemapHandler() {
   };
 }
 
+/** Stamps req.receivedAt and req.receivedWall; counts the request when it ends. */
+function requestTiming() {
+  const metrics = require('../services/metrics');
+  const { performance } = require('perf_hooks');
+  return function (req, res, next) {
+    req.receivedAt = performance.now();
+    req.receivedWall = Date.now();
+    res.once('finish', () => {
+      metrics.httpRequest({
+        method: req.method,
+        route: metrics.routeOf(req),
+        status: res.statusCode,
+        seconds: (performance.now() - req.receivedAt) / 1000,
+      });
+    });
+    next();
+  };
+}
+
 /**
  * Build the Express app.
  * @param {object} options
@@ -217,6 +236,11 @@ function createApp({ sessionStore, cookieSecret }) {
   const app = express();
   const production = app.get('env') === 'production';
   app.disable('x-powered-by');
+  // First of all: when the request reached the app (a monotonic clock, for
+  // command times, and the wall clock, for the skill relay's header), and
+  // one count and time per request for the internal metrics endpoint
+  // (services/metrics.js: method, route template, status class only)
+  app.use(requestTiming());
   // Preview mode: before everything else, so every answer (static files,
   // errors) is neither kept nor indexed, and server API paths get a 503
   if (preview.enabled()) app.use(preview.middleware());

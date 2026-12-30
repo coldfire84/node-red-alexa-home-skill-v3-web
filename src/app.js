@@ -169,6 +169,12 @@ const createServer = async () => {
     // Retention index for the anonymous daily usage totals (400 days);
     // never fails start-up
     usage.ensureIndexAsync();
+    // Account history: its retention index (30 days), the hourly write and
+    // the check for a stop without the final write. Only with
+    // RECORD_TRAFFIC=1; never fails start-up
+    require('./services/activity')
+      .startAsync()
+      .catch(() => {});
     // Create MQTT ACLs (services/broker-acls.js): if a required one fails
     // the API will not function, exit; the availability one never stops it
     const acls = await require('./services/broker-acls').setupAsync({
@@ -266,7 +272,63 @@ if (!preview.enabled()) {
   require('./services/fast-answers').attach(mqtt.mqttClient, {
     subscriptions: mqtt.subscriptions,
   });
-  usage.start();
+  // Each minute the process runs is counted, and each one it was not
+  // announcing itself online (services/platform-availability.js)
+  usage.start({ online: serviceOnline });
+  // The internal metrics endpoint (services/metrics.js,
+  // services/metrics-server.js): what it reads, and the runtime sampler
+  startMetrics();
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Service metrics: the runtime sampler and the internal metrics endpoint
+///////////////////////////////////////////////////////////////////////////
+function serviceOnline() {
+  const latest = require('./services/platform-availability').record();
+  return Boolean(latest && latest.status === 'online');
+}
+function startMetrics() {
+  const metrics = require('./services/metrics');
+  const sampler = require('./services/runtime-sampler');
+  const mongoose = require('mongoose');
+  Object.assign(metrics.providers, {
+    inFlight: () => {
+      const counts = { alexa: 0, google: 0 };
+      for (const waiting of mqtt.ongoingCommands.values())
+        if (waiting.platform in counts) counts[waiting.platform] += 1;
+      return counts;
+    },
+    ready: serviceOnline,
+    earlyAnswers: () =>
+      require('./services/fast-answers').summary().earlyAnswers,
+    fleet: () =>
+      nodeRedClients.summary().versions.map((v) => ({
+        status: 'online',
+        version: v.version,
+        count: v.clients,
+      })),
+    eventLoop: () => sampler.latest(),
+  });
+  metrics.attachMqtt(mqtt.mqttClient);
+  const attachPool = () => {
+    try {
+      metrics.attachPool(mongoose.connection.getClient());
+    } catch (e) {
+      // No pool figures
+    }
+  };
+  if (mongoose.connection.readyState === 1) attachPool();
+  else mongoose.connection.once('open', attachPool);
+  sampler.start();
+  // The last-commands ring's sweep of idle accounts
+  require('./services/recent-commands').start();
+  // The listener: internal only, never under the test runner
+  if (process.env.NODE_ENV === 'test') return;
+  const server = require('./services/metrics-server');
+  const { port, host } = server.settingsFromEnv();
+  if (port === null) return;
+  metrics.collectDefaults();
+  server.startAsync({ metrics, port, host });
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -288,6 +350,8 @@ require('./loaders/shutdown').onSignals({
         .drainAsync()
         .then(() => usage.flushAsync()),
     () => usage.stopAsync(),
+    // The hour's account history, and a record that the stop was clean
+    () => require('./services/activity').stopAsync(),
     // A resend of device lists stops after the account it is sending and
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),

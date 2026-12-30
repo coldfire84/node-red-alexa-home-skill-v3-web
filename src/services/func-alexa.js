@@ -16,6 +16,8 @@ const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
+// Per-account history (only with RECORD_TRAFFIC=1), loaded when used
+const activity = () => require('./activity');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -506,6 +508,15 @@ const sendStateAsync = (user, state) => {
           },
           { kind: 'ChangeReport' }
         )
+        .then((result) => {
+          // A state report sent, for the account's history
+          if (result && result.ok === true)
+            activity().stateReport(
+              { id: user && user._id !== undefined ? user._id : user },
+              'alexa'
+            );
+          return result;
+        })
         .catch((e) => {
           // Callers do not wait for this; nothing may reject unhandled
           logger.log(

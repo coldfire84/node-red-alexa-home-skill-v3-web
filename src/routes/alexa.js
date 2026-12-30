@@ -20,6 +20,9 @@ const {
 const { commandTopic } = require('../services/mqtt-topics');
 // Early answers for commands that will obviously fail
 const fastAnswers = require('../services/fast-answers');
+// Per-account history (only with RECORD_TRAFFIC=1)
+const activity = require('../services/activity');
+const { performance } = require('perf_hooks');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
 // only for requests that fail authentication
@@ -82,6 +85,10 @@ router.get(
           devices: devs.length,
           leftOut: devices.length - devs.length,
         });
+      } else {
+        // The add-in asked for its device list
+        const account = usage.forUser(req.user).account;
+        if (account) activity.deviceList(account);
       }
       logger.log('debug', '[Alexa Discovery] Discovery response', {
         user: userRef(req.user),
@@ -149,6 +156,11 @@ router.get(
       // Alexa skill answers BRIDGE_UNREACHABLE for any status but 200, so
       // Alexa users see what a 500 gave them
       if (!device) return res.status(404).send();
+      // An Alexa ReportState (the add-in reads with basic authentication)
+      if (!/^basic /i.test(req.headers.authorization || '')) {
+        const account = usage.forUser(req.user).account;
+        if (account) activity.query(account, 'alexa');
+      }
       var state = await queryDeviceStateAsync(device);
       // Success, return state as JSON
       if (state) {
@@ -201,6 +213,11 @@ router.post(
       var counts = usage.forUser(req.user);
       var commandName = usage.alexaName(req.body.directive.header);
       var commandKey = req.body.directive.header.messageId;
+      // Where the time goes: from the request reaching the web app, and
+      // the skill relay's start when the Lambda sends it
+      var timing = usage.timing(req, {
+        relayHeader: req.headers['x-relay-start'],
+      });
       // An endpointId is a device id: decimal text or a whole number
       // (services/endpoint-id.js); anything else is refused before a
       // device is looked up or a command sent
@@ -216,9 +233,12 @@ router.post(
               endpointId: endpointId,
             });
       if (!device) {
-        counts.command('alexa', commandName, 'failed', commandKey);
+        counts.command('alexa', commandName, 'failed', commandKey, {
+          endpointId: endpointId,
+        });
         return res.status(404).send();
       }
+      var where = { endpointId: device.endpointId };
       // Validate command against any limits set on devices
       var validation = await validateCommandAsync(device, req);
       // Validation returned false, check response code and send relevant failure back
@@ -229,7 +249,8 @@ router.post(
           validation.response == 416 || validation.response == 417
             ? 'invalidValue'
             : 'failed',
-          commandKey
+          commandKey,
+          where
         );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
@@ -241,7 +262,7 @@ router.post(
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status
       if (response == undefined) {
-        counts.command('alexa', commandName, 'failed', commandKey);
+        counts.command('alexa', commandName, 'failed', commandKey, where);
         return res.status(500).send();
       }
       //logger.log('debug', "[Alexa API] Command response: " + response);
@@ -283,7 +304,7 @@ router.post(
       });
       if (early && early.act && early.rule === 'not_connected') {
         // Not published: the MQTT client would queue it and send it late
-        counts.command('alexa', commandName, early.outcome, commandKey);
+        counts.command('alexa', commandName, early.outcome, commandKey, where);
         logger.log(
           'warn',
           '[Alexa Command] Not connected to the broker, answered at once'
@@ -291,6 +312,7 @@ router.post(
         return res.status(503).json({ error: early.alexa });
       }
       // Send Command to MQTT broker
+      timing.c = performance.now();
       mqttClient.publish(topic, message);
       logger.log(
         'info',
@@ -301,7 +323,7 @@ router.post(
       );
       // Still published, so a wrong view never stops the device acting
       if (early && early.act) {
-        counts.command('alexa', commandName, early.outcome, commandKey);
+        counts.command('alexa', commandName, early.outcome, commandKey, where);
         logger.log('info', '[Alexa Command] Answered at once', {
           rule: early.rule,
         });
@@ -321,7 +343,11 @@ router.post(
         source: 'Alexa',
         timestamp: Date.now(),
         // Counted when it ends (anonymous daily totals)
-        usage: counts.tracker('alexa', commandName, commandKey),
+        usage: counts.tracker('alexa', commandName, commandKey, {
+          endpointId: device.endpointId,
+          timing: timing,
+          res: res,
+        }),
       });
       //client.hset(req.body.directive.header.messageId, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
     } catch (e) {
@@ -333,7 +359,9 @@ router.post(
           e.stack
       );
       if (counts)
-        counts.command('alexa', commandName || 'other', 'failed', commandKey);
+        counts.command('alexa', commandName || 'other', 'failed', commandKey, {
+          endpointId: endpointId,
+        });
       res.status(404).send();
     }
   }

@@ -47,6 +47,8 @@ const nodeRedClients = lazy('./node-red-clients');
 const sessions = lazy('./sessions');
 const stateMessages = lazy('./state-messages');
 const fastAnswers = lazy('./fast-answers');
+const activity = lazy('./activity');
+const recentCommands = lazy('./recent-commands');
 const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
@@ -86,7 +88,7 @@ const STORES = [
     label: 'Account',
     collections: ['accounts'],
     holds:
-      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, password hash and MQTT password',
+      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, running totals of commands and state updates, password hash and MQTT password',
     exported: ['account', 'lastSeen', 'deletionWarning'],
     // Removed by account-deletion.js, last, while it carries the mark
     stage: 'account',
@@ -128,6 +130,46 @@ const STORES = [
       stateMessages().forgetAccount(account.username);
       fastAnswers().forgetAccount(account.username);
     },
+  },
+  {
+    name: 'activityPending',
+    label: 'Account history not yet written',
+    collections: [],
+    holds:
+      "The current hour's counts of commands, state updates and other requests for the account, and command times, kept in memory before the hourly write",
+    // The export writes them first, then reads the account history
+    exported: ['activity'],
+    stage: 'before',
+    // Dropped by id and by username, and anything new for the account is
+    // refused for an hour; the hourly write also checks the deletion
+    // record (services/activity.js)
+    remove: async (account) => activity().forgetAccount(account),
+  },
+  {
+    name: 'recentCommands',
+    label: 'Last commands',
+    collections: [],
+    holds:
+      "The account's last 20 commands in memory: when, the device's endpoint id, the command, Alexa or Google, the result and how long it took",
+    exported: ['recentCommands'],
+    stage: 'before',
+    remove: async (account) => recentCommands().forget(account._id),
+  },
+  {
+    name: 'activity',
+    label: 'Account history',
+    collections: ['accountdays'],
+    holds:
+      'Daily counts of commands by result, state updates, state reports, queries, discovery, device list requests and device change notifications, and command times, for the last 30 days',
+    exported: ['activity'],
+    stage: 'records',
+    // The second pass waits (at most 10 s) for an hourly write already
+    // under way, so nothing written before the fence lands after it
+    remove: async (account, { again } = {}) => {
+      if (again) await activity().idleAsync(10000);
+      await activity().removeAsync(account._id);
+    },
+    count: (account) => activity().countAsync(account._id),
   },
   {
     name: 'alexaEvents',
@@ -318,6 +360,10 @@ const NO_PERSONAL_DATA = [
   { collection: 'countresults', why: 'Counts for the Admin pages' },
   { collection: 'dailycounts', why: 'Counts per day' },
   { collection: 'usagedays', why: 'Anonymous daily usage totals' },
+  {
+    collection: 'activitystate',
+    why: 'When account history was last written, and whether the last stop was clean',
+  },
   { collection: 'counters', why: 'Sequence numbers for new documents' },
   {
     collection: 'acls',
@@ -384,6 +430,18 @@ function notExported() {
     .concat(OUTSIDE.map((o) => ({ label: o.label, why: '', kept: o.kept })));
 }
 
+// Kept in memory with no personal data, and why
+const NO_PERSONAL_DATA_IN_MEMORY = [
+  {
+    name: 'metrics',
+    why: 'The internal metrics endpoint: service-wide counters, gauges and histograms, with no account, username, device or install label',
+  },
+  {
+    name: 'runtime',
+    why: 'The runtime summary: event loop, CPU and memory of the web process over the last 5 minutes',
+  },
+];
+
 /** Every collection the registry names. */
 const declaredCollections = () =>
   new Set(
@@ -398,6 +456,7 @@ const readAsync = (id) => Account.findById(id).select(FIELDS).lean();
 module.exports = {
   STORES,
   NO_PERSONAL_DATA,
+  NO_PERSONAL_DATA_IN_MEMORY,
   OUTSIDE,
   FIELDS,
   removeStageAsync,

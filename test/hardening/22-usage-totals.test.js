@@ -79,6 +79,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       discovery: { alexa: { calls: 1, devices: 4, leftOut: 1 } },
       notifications: { google: { sent: 1 } },
       stateReports: { received: 1 },
+      // Commands per UTC hour (from 0.62)
+      hours: { alexa: { 12: 3 }, google: { 12: 2 } },
     });
   });
 
@@ -105,6 +107,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       'latency.google.lt2000': 1,
       'commands.alexa.PowerController:TurnOn.timeout': 1,
       'latency.alexa.timeout': 1,
+      'hours.alexa.12': 6,
+      'hours.google.12': 1,
     });
     // The Alexa deadline is configurable; nonsense keeps 1.5 s
     assert.equal(usage.msFromEnv('1200', 1500), 1200);
@@ -212,6 +216,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       'latency.alexa.lt250': 2,
       'commands.google.OnOff.success': 1,
       'latency.google.lt250': 1,
+      'hours.alexa.12': 3,
+      'hours.google.12': 1,
       'discovery.google.calls': 1,
       'discovery.google.devices': 2,
     });
@@ -233,6 +239,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     counter.stateReport('someone');
     assert.deepEqual(counter.pendingCounts()['2026-03-01'], {
       'commands.alexa.PowerController:TurnOn.failed': 1,
+      'hours.alexa.12': 1,
       'stateReports.received': 1,
     });
   });
@@ -535,7 +542,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         '|commands\\.(alexa|google)\\.[A-Za-z][A-Za-z0-9]*(:[A-Za-z][A-Za-z0-9]*)?\\.(' + usage.OUTCOMES.join('|') + ')' +
         '|latency\\.(alexa|google)\\.(' + usage.LATENCY_FIELDS.join('|') + ')' +
         '|discovery\\.(alexa|google)\\.(calls|devices|leftOut)' +
-        '|notifications\\.(alexa|google)\\.(' + usage.NOTIFICATION_OUTCOMES.join('|') + '))$'
+        '|notifications\\.(alexa|google)\\.(' + usage.NOTIFICATION_OUTCOMES.join('|') + ')' +
+        // From 0.62: commands per hour, command times by part, minutes up
+        // and offline, Request Sync calls, days marked incomplete
+        '|hours\\.(alexa|google)\\.\\d{2}' +
+        '|lat\\.(alexa|google)\\.(total|service|node_red|relay)\\.(le\\d+|inf)' +
+        '|lat\\.(alexa|google)\\.avg\\.(r|n)\\.(n|total|service|node_red|relay)' +
+        '|lat\\.(alexa|google)\\.flow\\.(n|ms)|lat\\.alexa\\.relayDropped' +
+        '|avail\\.(upMinutes|offlineMinutes)|gsync\\.(calls|failed)' +
+        '|gaps\\.(uncleanStop|dropped|capped))$'
     );
     const leaves = [];
     (function walk(value, prefix) {

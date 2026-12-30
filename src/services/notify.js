@@ -58,6 +58,8 @@ const homegraph = require('./homegraph');
 const lastSeen = require('./last-seen');
 const bridgeNotifications = require('./bridge-notifications');
 const usage = require('./usage');
+// Per-account history (only with RECORD_TRAFFIC=1)
+const activity = require('./activity');
 // PREVIEW_MODE=1: nothing is sent to Alexa or Google (services/preview.js)
 const preview = require('./preview');
 
@@ -358,6 +360,8 @@ function run(entry, platform, send, keep, size) {
       entry[platform].failures = 0;
       stats[platform][outcome] += 1;
       usage.notification(platform, outcome);
+      // A device change notification sent, for the account's history
+      if (outcome === 'sent') activity.deviceChange({ id: entry.id }, platform);
     })
     .catch((e) => {
       if (e instanceof DatabaseError) {
