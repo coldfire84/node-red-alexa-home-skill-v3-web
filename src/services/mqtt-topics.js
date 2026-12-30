@@ -91,6 +91,19 @@ const TOPICS = [
 // The access values (acc) a pattern is written with, by access
 const ACCESS = { read: [1, 4], write: [2] };
 
+// availability/platform: the service's own retained availability message
+// (services/platform-availability.js). Two levels, so no account's
+// availability/%u/+ pattern reaches it, a username "platform" included
+// (that account gets availability/platform/<installId>). Every account
+// may read and subscribe: COMMON_ACLS, one document each for acc 1 and
+// acc 4 with no %u, written at start-up. No account may publish it; only
+// the service account, a superuser, does. No topics document lists it
+const PLATFORM_AVAILABILITY = 'availability/platform';
+const COMMON_ACLS = ACCESS.read.map((acc) => ({
+  topic: PLATFORM_AVAILABILITY,
+  acc,
+}));
+
 const levelsOf = (t) => t.levels || '#';
 const patternOf = (t) => t.kind + '/%u/' + levelsOf(t);
 const USER_PATTERNS = TOPICS.map(patternOf);
@@ -164,16 +177,67 @@ const accountsWithWritableNotification = () => ({
 // The ACL entries that give accounts more than the narrow table: write or
 // read and write (acc 2 or 3) on command/, message/ or a wildcard first
 // level, or read and write (acc 3) on state/, response/, presence/ or
-// availability/. For
-// documents in "acls" and for an account's own list:
-// accountsWithWideAcls()
-const wideAcl = () => ({
+// availability/. And on availability/, write (acc 2) anywhere but an
+// account's own topics: availability/platform, or another account's
+// topic. In "acls" that is any availability/ document not under
+// availability/%u (wideAcl()); in an account's own list (accounts.acls,
+// which go-auth reads before the patterns), one whose second level is not
+// the account's username (accountsWithWideAcls())
+const ownWideAcl = () => ({
   $or: [
     { topic: /^(command|message|\+|#)(\/|$)/, acc: { $in: [2, 3] } },
     { topic: /^(state|response|presence|availability)(\/|$)/, acc: 3 },
   ],
 });
-const accountsWithWideAcls = () => ({ acls: { $elemMatch: wideAcl() } });
+const wideAcl = () => ({
+  $or: ownWideAcl().$or.concat({
+    $and: [
+      { topic: /^availability(\/|$)/ },
+      { topic: { $not: /^availability\/%u(\/|$)/ } },
+      { acc: { $in: [2, 3] } },
+    ],
+  }),
+});
+// An entry in an account's own list that writes on availability/ under
+// another name than the account's own
+const writesOthersAvailability = {
+  $anyElementTrue: [
+    {
+      $map: {
+        input: { $cond: [{ $isArray: '$acls' }, '$acls', []] },
+        as: 'acl',
+        in: {
+          $and: [
+            { $in: ['$$acl.acc', [2, 3]] },
+            {
+              $regexMatch: {
+                input: { $ifNull: [{ $toString: '$$acl.topic' }, ''] },
+                regex: '^availability(/|$)',
+              },
+            },
+            {
+              $ne: [
+                {
+                  $arrayElemAt: [
+                    { $split: [{ $toString: '$$acl.topic' }, '/'] },
+                    1,
+                  ],
+                },
+                '$username',
+              ],
+            },
+          ],
+        },
+      },
+    },
+  ],
+};
+const accountsWithWideAcls = () => ({
+  $or: [
+    { acls: { $elemMatch: ownWideAcl() } },
+    { $expr: writesOthersAvailability },
+  ],
+});
 
 // A notification to the add-in (system/<name>), or null when the username
 // or name is not one safe level
@@ -212,6 +276,8 @@ module.exports = {
   PRESENCE_PATTERN,
   AVAILABILITY_PATTERN,
   NOTIFICATION_PATTERN,
+  PLATFORM_AVAILABILITY,
+  COMMON_ACLS,
   SUBSCRIPTIONS,
   AVAILABILITY_SUBSCRIPTION,
   qosOf,

@@ -7,9 +7,10 @@
 ///////////////////////////////////////////////////////////////////////////
 // The command, state, response and message patterns are required: if one
 // cannot be written the app stops, as before, because commands and state
-// cannot work without them. The availability pattern is not (nor the
-// retired presence one): add-ins before 0.5 never use it, and commands,
-// responses and state do not depend on it. If one cannot be written, this
+// cannot work without them. The availability documents are not (the
+// availability/%u/+ pattern, availability/platform for every account, and
+// the retired presence pattern): add-ins before 0.5 never use them, and
+// commands, responses and state do not depend on them. If one cannot be written, this
 // is logged and shown on the Admin statistics page, and the app carries
 // on. They are written after the required ones, and the app subscribes
 // only once this has finished.
@@ -22,9 +23,10 @@
 // for accounts, and rolling the image back works. accessState():
 //   'narrow'   nothing gives accounts more than the narrow table
 //   'wide'     a document in "acls", or an account's own list, still lets
-//              accounts publish on command/ or message/, or read state/,
-//              response/, presence/ or availability/ (mqtt-topics.js
-//              wideAcl()): logged
+//              accounts publish on command/ or message/, read state/,
+//              response/, presence/ or availability/, or publish on
+//              availability/platform or another account's availability/
+//              topic (mqtt-topics.js wideAcl()): logged
 //              once at start-up and shown on the Admin statistics page
 //   'failed'   the check could not read the ACLs
 // superuserCount(): accounts with the superuser flag and an MQTT password,
@@ -114,9 +116,11 @@ async function checkAccessAsync(Acls, accounts) {
     if (documents === 0 && own === 0) return 'narrow';
     logger.log(
       'info',
-      '[MQTT] Accounts can still publish on command/ or message/, or read ' +
-        'state/, response/, presence/ or availability/. See docs/operations/' +
-        'broker-acls-0.60.md (scripts/narrow-broker-acls.js).',
+      '[MQTT] Accounts can still publish on command/ or message/, read ' +
+        'state/, response/, presence/ or availability/, or publish on ' +
+        "availability/platform or another account's availability/ topic. " +
+        'See docs/operations/broker-acls-0.60.md ' +
+        '(scripts/narrow-broker-acls.js).',
       { documents, accounts: own }
     );
     return 'wide';
@@ -170,8 +174,10 @@ async function setupAsync({
     if ((await createACL(topic, acc)) == undefined) required = false;
   }
   let made = true;
-  for (const { topic, acc } of mqttTopics.PATTERN_ACLS) {
-    if (!OPTIONAL.includes(topic)) continue;
+  const optional = mqttTopics.PATTERN_ACLS.filter((a) =>
+    OPTIONAL.includes(a.topic)
+  ).concat(mqttTopics.COMMON_ACLS);
+  for (const { topic, acc } of optional) {
     try {
       if ((await createACL(topic, acc)) == undefined) made = false;
     } catch (e) {

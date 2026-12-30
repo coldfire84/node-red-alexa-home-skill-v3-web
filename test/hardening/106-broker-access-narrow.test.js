@@ -46,7 +46,11 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     });
     assert.equal(result.required, true);
     assert.equal(result.availability, 'created');
-    assert.deepEqual(asked, NARROW);
+    // Then availability/platform for every account, read only
+    assert.deepEqual(asked, NARROW.concat([
+      { topic: 'availability/platform', acc: 1 },
+      { topic: 'availability/platform', acc: 4 },
+    ]));
   });
 
   await t.test('start-up leaves older acc 3 documents where they are, and reports wide until they go', async () => {

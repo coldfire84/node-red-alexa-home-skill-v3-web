@@ -16,6 +16,7 @@ accounts get only what the add-ins use:
 | `presence/%u/+`     | publish (no longer read) | `acc: 2`            |
 | `notification/%u/#` | read and subscribe       | unchanged (0.59)    |
 | `availability/%u/+` | publish (retained, Will) | `acc: 2` (new)      |
+| `availability/platform` | read and subscribe   | `acc: 1`, `acc: 4` (new, no `%u`) |
 
 go-auth grants a check when a document has the access value asked for, or 3. So `acc: 1` plus `acc: 4` is read only, and `acc: 2` alone is write
 only. The service account is a superuser and is not affected, so Alexa
@@ -37,6 +38,15 @@ message on `presence/`, which 0.60 no longer reads. It never had an
 narrowing below and a rollback to 0.59 work as before; a later release
 removes it.
 
+`availability/platform` is the service's own retained availability
+message (see [Availability in 0.60](availability-0.60.md)). The two
+documents have no `%u`, so every account may read and subscribe to it,
+and no account may publish it; only the service account, a superuser,
+does. It has two levels, so no account's `availability/%u/+` reaches it,
+whatever the username (an account named `platform` gets
+`availability/platform/<install>`, three levels). No topics document
+lists it.
+
 Someone's own MQTT client that uses the account password to watch
 `state/` or to send commands stops working. That is intended.
 
@@ -52,7 +62,9 @@ Someone's own MQTT client that uses the account password to watch
 
 Admin, Statistics, Node-RED shows **Broker access for accounts**:
 **Narrow** once step 2 is done, **Wide** before it or while any other rule
-still gives accounts more. It also shows **Superusers with an MQTT
+still gives accounts more. A document in `acls`, or an entry in an
+account's own list, that lets accounts publish on `availability/platform`
+or on another account's `availability/` topic also counts as wide. It also shows **Superusers with an MQTT
 password, other than the service account**. The website's admin flag is
 the broker's superuser flag, so such an account has unrestricted broker
 access. Keep it at 0.
