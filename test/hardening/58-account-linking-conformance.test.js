@@ -81,9 +81,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const AlexaAuth = require(path.join(SRC, 'models', 'alexa-auth'));
   const i18n = require(path.join(SRC, 'services', 'i18n'));
   const en = i18n.translator('en');
-  const alexa = await fixtures.createApplication('pitangui.amazon.com');
+  const alexa = await fixtures.createApplication('pitangui.amazon.com', [
+    ALEXA_REDIRECT,
+  ]);
   const google = await fixtures.createApplication(
-    'oauth-redirect.googleusercontent.com'
+    'oauth-redirect.googleusercontent.com',
+    [GOOGLE_REDIRECT]
   );
 
   const startUrl = (application, redirect, extra = '') =>
@@ -251,9 +254,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-05: redirect_uri must match a registered redirect URL exactly',
-    {
-      todo: 'redirect addresses are matched by host only: any path on a registered host is accepted',
-    },
     async () => {
       const { page } = await consent(
         alexa,
@@ -265,9 +265,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-06: an http redirect URL is refused',
-    {
-      todo: 'the host match ignores the scheme, so http on a registered host is accepted',
-    },
     async () => {
       const { page } = await consent(
         alexa,
@@ -350,9 +347,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-10: a code can be used once, and each authorisation gets a new code',
-    {
-      todo: 'one grant code per account and client is kept, returned again on every authorisation and never marked used',
-    },
     async () => {
       const user = await fixtures.createUser();
       const first = await authorize(user);
@@ -373,12 +367,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-11: a code expires within 10 minutes of being issued',
-    { todo: 'grant codes have no issue time or expiry' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user);
       const grant = await oauthModels.GrantCode.findOne({ code }).lean();
-      const expires = grant.expires || grant.expiresAt;
+      const expires = grant.codeExpires || grant.expires || grant.expiresAt;
       assert.ok(expires, 'the code has an expiry');
       assert.ok(new Date(expires).getTime() - Date.now() <= 10 * 60 * 1000);
     }
@@ -399,7 +392,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test(
     'AL-AUTHZ-13: the token request redirect_uri must be the one in the authorisation request',
     {
-      todo: 'the redirect address is not stored with the code, so the exchange cannot compare it',
+      todo: 'log-only in 0.60: a different redirect_uri at the token endpoint is logged and still answered; the 0.60.1 patch release enforces it',
     },
     async () => {
       const user = await fixtures.createUser();
@@ -434,7 +427,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256';
   await t.test(
     'AL-AUTHZ-15: PKCE: a wrong code_verifier gets invalid_grant',
-    { todo: 'PKCE parameters are ignored' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user, alexa, ALEXA_REDIRECT, {
@@ -450,7 +442,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-16: a code_verifier for a code issued without code_challenge is refused',
-    { todo: 'PKCE parameters are ignored, so a downgrade is not noticed' },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user);
@@ -620,7 +611,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-02: client credentials in an HTTP Basic header are accepted',
-    { todo: 'only credentials in the body are read' },
     async () => {
       const res = await request(app)
         .post('/auth/exchange')
@@ -694,7 +684,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-06: scope, when returned, is a space-separated string',
-    { todo: 'scope is returned as a JSON array' },
     async () => {
       const res = await exchangeCode(
         (await authorize(await fixtures.createUser())).code
@@ -712,7 +701,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-07: an unknown code or refresh token gets HTTP 400 invalid_grant',
-    { todo: 'invalid_grant is sent with HTTP 403' },
     async () => {
       for (const fields of [
         {
@@ -731,7 +719,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-08: an unsupported grant_type gets HTTP 400 unsupported_grant_type',
-    { todo: 'answered HTTP 501' },
     async () => {
       const res = await exchange({
         grant_type: 'password',
@@ -915,7 +902,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-TOKEN-17 (recommended): access tokens last an hour (expires_in >= 3600)',
-    { todo: 'access tokens last 30 minutes (expires_in 1800)' },
     async () => {
       const res = await exchange({
         grant_type: 'refresh_token',
@@ -1188,11 +1174,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           /target="_blank"|window\.open\(|\balert\(|\bconfirm\(|\bprompt\(/,
           name
         );
+        // The site's dialogs (site.js) use the browser's confirm and alert
+        // boxes only in a browser without showModal(), and only when a page
+        // opens one: no page in the linking flow does
+        assert.doesNotMatch(page.text, /siteDialog/, name);
         for (const src of ownScripts(page.text)) {
-          const code = fs.readFileSync(
+          let code = fs.readFileSync(
             path.join(STATIC, src.replace(/^\/static\//, '')),
             'utf8'
           );
+          if (/site\.js$/.test(src)) {
+            const fallback =
+              /if \(typeof dialog\.showModal !== 'function'\) \{[^}]*\}/.exec(code);
+            assert.ok(fallback, 'the dialog fallback in site.js');
+            code = code.replace(fallback[0], '');
+          } else {
+            assert.doesNotMatch(code, /siteDialog/, name + ': ' + src);
+          }
           assert.doesNotMatch(
             code,
             /window\.open\(|\balert\(|\bconfirm\(|\bprompt\(|_blank/,

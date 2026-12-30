@@ -76,17 +76,21 @@
    * it being saved (all problems for a new device; for an edit, problems
    * the stored device did not have). notices: problems the stored device
    * already has, which an edit may keep, each with a hint when there is
-   * one.
+   * one. Notices come from the stored device, as the "Needs review" chip
+   * in My Devices does, while the field keeps its stored value.
    */
   function check(device, previous) {
     var errors = rules.newProblems(device, previous);
     var notices = previous
       ? rules
-          .problems(device)
+          .problems(previous)
           .filter(function (p) {
-            return !errors.some(function (e) {
-              return e.code === p.code;
-            });
+            return (
+              rules.unchanged(p.field, device, previous) &&
+              !errors.some(function (e) {
+                return e.code === p.code;
+              })
+            );
           })
           .map(function (p) {
             return {

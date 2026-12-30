@@ -7,7 +7,7 @@ has a default address. `NODE_RED_NOTIFICATIONS` is on by default.
 | Setting                    | Where                                           | Default                | What it does when on                                                                                                                                                                                           |
 | -------------------------- | ----------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NOTICE_LIVE`              | Constant in `src/services/inactive-accounts.js` | `false`                | Lets the unused-account task send warning emails and start new deletions of unused accounts. While it is `false`, real runs only finish deletions that have already started, including those owners asked for. |
-| `RECORD_ADDIN_VERSIONS`    | Environment variable                            | Unset (off)            | Records the add-in version group and the time of the last presence message on each account. Set it to `1` to switch it on.                                                                                     |
+| `RECORD_ADDIN_VERSIONS`    | Environment variable                            | Unset (off)            | Records the add-in version group and the time of the last availability message on each account. Set it to `1` to switch it on.                                                                                 |
 | `EMAIL_DUPLICATE_INSTALLS` | Environment variable                            | Unset (off)            | Emails the owner when 2 copies of one Node-RED install keep replacing each other. Set it to `1` to switch it on. While it is off, the app only counts these cases.                                             |
 | `SUPPORT_EMAIL`            | Environment variable                            | `support@cb-net.co.uk` | The address for help in the email sent to the old address after an email address change.                                                                                                                       |
 | `NODE_RED_NOTIFICATIONS`   | Environment variable                            | Unset (on)             | Publishes device-list revisions and a second copy of each alert for add-in 0.5 and later on `notification/`. Set it to `0` to switch it off, for example before rolling the notification topic back.           |
@@ -24,7 +24,7 @@ date. See [Release 0.58 checklist](release-0.58.md).
   [Unused accounts and data requests](inactive-accounts.md).
 - `RECORD_ADDIN_VERSIONS` and `EMAIL_DUPLICATE_INSTALLS` need a restart of
   the web app. Switch them on on or after the effective date. See
-  [Add-in versions and presence](add-in-versions.md).
+  [Add-in versions and availability](add-in-versions.md).
 - `SUPPORT_EMAIL` needs no change if the default address receives mail. See
   [Email address changes](email-address-changes.md).
 - `NODE_RED_NOTIFICATIONS` needs no change. Set it to `0` and restart the

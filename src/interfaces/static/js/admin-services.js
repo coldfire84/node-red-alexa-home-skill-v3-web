@@ -15,7 +15,7 @@
   }
   // The secret field always starts empty: the page never holds a stored
   // secret. When editing, an empty field keeps the current secret.
-  function fill(id, title, hint, domains) {
+  function fill(id, title, hint, domains, redirects) {
     field('servID').value = id || '';
     field('title').value = title || '';
     field('secret').value = '';
@@ -23,6 +23,7 @@
     help.textContent = hint || '';
     help.classList.toggle('d-none', !hint);
     field('domains').value = domains || '';
+    field('redirectUris').value = redirects || '';
     var error = field('serviceError');
     error.textContent = '';
     error.classList.add('d-none');
@@ -54,21 +55,29 @@
     var edit = e.target.closest('[data-service-edit]');
     var del = e.target.closest('[data-service-delete]');
     if (add) {
-      fill('', '', '', '');
+      fill('', '', '', '', '');
       modal().show();
     } else if (edit) {
       fill(
         edit.getAttribute('data-service-edit'),
         edit.getAttribute('data-title'),
         secretHint(edit),
-        edit.getAttribute('data-domains')
+        edit.getAttribute('data-domains'),
+        edit.getAttribute('data-redirects')
       );
       modal().show();
     } else if (del) {
-      if (!window.confirm('Delete the service ' + del.getAttribute('data-title') + '?')) return;
-      send('/admin/service/' + encodeURIComponent(del.getAttribute('data-service-delete')), 'DELETE').then(function (res) {
-        if (res.ok) document.location.reload();
-        else window.alert('The service was not deleted.');
+      var id = del.getAttribute('data-service-delete');
+      window.siteDialog.confirm('Delete the service ' + del.getAttribute('data-title') + '?', { ok: 'Delete service' }).then(function (answer) {
+        if (!answer) return;
+        var failed = function () {
+          window.siteDialog.alert('The service was not deleted. Check the connection and try again.');
+        };
+        // A refusal and a request that never reached the server both say so
+        send('/admin/service/' + encodeURIComponent(id), 'DELETE').then(function (res) {
+          if (res.ok) document.location.reload();
+          else failed();
+        }, failed);
       });
     }
   });
@@ -78,6 +87,7 @@
       title: field('title').value,
       oauth_secret: field('secret').value,
       domains: field('domains').value.split(','),
+      redirect_uris: field('redirectUris').value.split('\n'),
     };
     // Editing: leave the secret out when the field is empty, so the server
     // keeps the stored one
@@ -87,6 +97,7 @@
       : send('/admin/service/' + encodeURIComponent(id), 'POST', service);
     request.then(function (res) {
       if (res.ok) document.location.reload();
+      else if (res.status === 400) res.text().then(fail);
       else fail('The service was not saved.');
     }, function () {
       fail('The service was not saved.');

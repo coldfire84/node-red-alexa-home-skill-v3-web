@@ -588,21 +588,15 @@
     "passwordComplexity": "Hasło musi mieć co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfrę lub symbol.",
     "emailFormat": "Adres e-mail ma nieprawidłowy format.",
     "usernameFormat": "Nazwa użytkownika ma nieprawidłowy format.",
-    "verificationSent": "E-mail weryfikacyjny został wysłany na adres {{email}}. Zweryfikuj konto, aby korzystać z usługi.",
-    "verificationFailed": "Nie udało się wysłać e-maila weryfikacyjnego.",
     "creationFailed": "Nie udało się utworzyć konta.",
     "requiredFields": "Wypełnij wszystkie pola.",
-    "emailExists": "Konto z tym adresem e-mail już istnieje.",
     "tokenNotFound": "Nie znaleziono tego kodu weryfikacyjnego.",
     "tokenAccountNotFound": "Z tym kodem weryfikacyjnym nie jest powiązane żadne konto.",
     "alreadyVerified": "To konto jest już zweryfikowane.",
     "verified": "Twoje konto jest zweryfikowane. Możesz się teraz zalogować.",
     "fillInToken": "Wpisz kod z e-maila.",
     "updateFailed": "Nie udało się zaktualizować konta.",
-    "accountNotFoundEmail": "Nie znaleziono konta z tym adresem e-mail. Sprawdź adres.",
-    "verificationResent": "E-mail weryfikacyjny został wysłany na adres {{email}}.",
     "missingEmail": "Wpisz adres e-mail.",
-    "verificationTokenFailed": "Nie udało się utworzyć i wysłać e-maila weryfikacyjnego.",
     "enterCurrentPassword": "Wpisz obecne hasło.",
     "tooManyAttempts": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
     "currentPasswordIncorrect": "Obecne hasło jest nieprawidłowe.",
@@ -610,10 +604,6 @@
     "passwordProblem": "Wystąpił problem podczas ustawiania nowego hasła.",
     "passwordError": "Nie udało się ustawić nowego hasła.",
     "tokenUnknown": "Nie rozpoznano tego kodu resetowania. Mógł wygasnąć lub został już użyty.",
-    "userNotFoundEmail": "Nie znaleziono konta z tym adresem e-mail.",
-    "resetSent": "E-mail do resetowania hasła został wysłany na adres {{email}}.",
-    "resetFailed": "Nie udało się wysłać e-maila do resetowania hasła.",
-    "resetError": "Nie udało się utworzyć e-maila do resetowania hasła.",
     "renderFailed": "Nie udało się wyświetlić strony!",
     "uniqueNames": "Upewnij się, że Twoje urządzenia mają unikalne nazwy!",
     "maxDevices": "Możesz mieć maksymalnie {{max}} urządzeń – tyle Alexa pozwala na jednym koncie.",
@@ -628,7 +618,11 @@
     "duplicateInRequest": "Każde urządzenie może wystąpić w żądaniu tylko raz.",
     "changedDuringUpdate": "Urządzenie zmieniło się w trakcie aktualizacji – wyślij aktualizację ponownie.",
     "sessionEnded": "Sesja wygasła. Zaloguj się ponownie i powtórz zmianę.",
-    "emailChangeNotSent": "Nie udało się wysłać wiadomości na Twój obecny adres, więc adres e-mail nie został zmieniony. Spróbuj ponownie."
+    "emailChangeNotSent": "Nie udało się wysłać wiadomości na Twój obecny adres, więc adres e-mail nie został zmieniony. Spróbuj ponownie.",
+    "signUpSent": "Sprawdź pocztę. Wysłaliśmy na adres {{email}} wiadomość z kolejnym krokiem. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
+    "resetMaybeSent": "Jeśli {{email}} należy do konta, link do zresetowania hasła jest już w drodze. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
+    "verifyMaybeSent": "Jeśli {{email}} należy do konta, które wciąż wymaga weryfikacji, nowy link jest już w drodze. Konto już zweryfikowane? Zaloguj się.",
+    "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną."
   },
   "email": {
     "verify": {
@@ -697,6 +691,31 @@
       "resetNew": "Do czasu weryfikacji nowego adresu możesz zresetować hasło na stronie logowania. Wiadomość do resetowania hasła przyjdzie na ten adres.",
       "notYou": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Jeśli ta zmiana nie pochodzi od Ciebie, napisz do nas na adres {{contact}}."
+    },
+    "existing": {
+      "subject": "Masz już konto {{brand}}",
+      "heading": "Masz już konto",
+      "tried": "Ktoś, prawdopodobnie Ty, próbował utworzyć konto {{brand}} z tym adresem e-mail. Ten adres ma już konto.",
+      "username": "Twoja nazwa użytkownika to {{username}}.",
+      "signIn": "Zaloguj się",
+      "signInText": "Zaloguj się na {{url}}",
+      "forgot": "Nie pamiętasz hasła? Ustaw nowe na <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Nie pamiętasz hasła? Ustaw nowe na {{url}}",
+      "unverified": "To konto nie jest jeszcze zweryfikowane. Aby dokończyć jego konfigurację, wybierz hasło za pomocą linku poniżej, a potem poproś o nowy e-mail weryfikacyjny.",
+      "setPassword": "Wybierz hasło",
+      "setPasswordText": "Otwórz ten link, aby wybrać hasło: {{url}}",
+      "validity": "Link działa jeden raz przez najbliższe 24 godziny.",
+      "thenVerify": "Następnie poproś o e-mail weryfikacyjny na <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Następnie poproś o e-mail weryfikacyjny na {{url}}",
+      "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jeśli to nie Ty, możesz zignorować tę wiadomość. Nic się nie zmieniło."
+    },
+    "resetHelp": {
+      "subject": "Resetowanie hasła {{brand}}",
+      "heading": "Nie mogliśmy wysłać linku do resetowania",
+      "problem": "Otrzymaliśmy prośbę o zresetowanie hasła do konta {{brand}} z tym adresem e-mail. Ten adres należy do więcej niż jednego konta, więc nie wysłaliśmy linku.",
+      "contact": "Napisz na {{contact}}, a pomożemy.",
+      "ignore": "Jeśli to nie Twoja prośba, zignoruj tę wiadomość. Hasło pozostanie bez zmian."
     }
   },
   "legal": {
@@ -1071,8 +1090,8 @@
   },
   "registerDone": {
     "heading": "Sprawdź pocztę e-mail",
-    "sentTo": "Wysłaliśmy link do weryfikacji konta na adres:",
-    "openLink": "Otwórz wiadomość i wybierz link, aby zweryfikować konto. Link jest ważny przez 12 godzin.",
+    "sentTo": "Wysłaliśmy e-mail z kolejnym krokiem na adres:",
+    "openLink": "Otwórz wiadomość i kliknij link. Link do weryfikacji konta działa przez 12 godzin.",
     "checkSpam": "Jeśli e-mail nie dotarł w ciągu kilku minut, sprawdź folder spamu lub wyślij go ponownie.",
     "resend": "Wyślij wiadomość ponownie",
     "signIn": "Zaloguj się"

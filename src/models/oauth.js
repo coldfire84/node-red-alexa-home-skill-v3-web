@@ -14,6 +14,9 @@ var ApplicationSchema = new Schema({
     },
   },
   domains: [{ type: String }],
+  // The exact redirect URLs linking may use (Admin, Services). While the
+  // list is empty, a redirect is matched by its host in domains, https only
+  redirect_uris: [{ type: String }],
 });
 
 var GrantCodeSchema = new Schema({
@@ -28,6 +31,15 @@ var GrantCodeSchema = new Schema({
   application: { type: Schema.Types.ObjectId, ref: 'Application' },
   scope: [{ type: String }],
   active: { type: Boolean, default: true },
+  // The current authorisation code (code above): replaced on every
+  // authorisation, usable once until codeExpires, for the redirect URL and
+  // PKCE challenge it was issued with. Grants made before these fields
+  // existed have no codeExpires, so their codes cannot be exchanged
+  codeExpires: { type: Date },
+  codeUsedAt: { type: Date, default: null },
+  codeRedirectUri: { type: String },
+  codeChallenge: { type: String },
+  codeChallengeMethod: { type: String },
 });
 
 var AccessTokenSchema = new Schema({
@@ -46,8 +58,8 @@ var AccessTokenSchema = new Schema({
     type: Date,
     default: function () {
       var today = new Date();
-      var length = 30; // Length (in minutes) of our access token
-      // var length = 60 * 24 * 90; // Length (in minutes) of our access token
+      // An hour, as Amazon and Google recommend (30 minutes before 0.60)
+      var length = 60; // Length (in minutes) of our access token
       return new Date(today.getTime() + length * 60000);
     },
   },
@@ -77,6 +89,12 @@ var RefreshTokenSchema = new Schema({
 });
 
 ApplicationSchema.plugin(AutoIncrement, { inc_field: 'oauth_id' });
+// An account's grant codes and tokens are found and deleted by user (token
+// removal in My Account and the admin pages, account deletion), so each
+// collection has an index on it rather than reading every document
+GrantCodeSchema.index({ user: 1 });
+AccessTokenSchema.index({ user: 1 });
+RefreshTokenSchema.index({ user: 1 });
 
 var Application = mongoose.model('Application', ApplicationSchema);
 var GrantCode = mongoose.model('GrantCode', GrantCodeSchema);

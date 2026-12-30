@@ -97,26 +97,17 @@
     }
   },
   "api": {
-    "verificationSent": "Se envió un correo de verificación a {{email}}. Verifica tu cuenta para usar el servicio.",
-    "verificationFailed": "No se pudo enviar el correo de verificación.",
     "creationFailed": "No se pudo crear la cuenta.",
     "requiredFields": "Completa todos los campos.",
     "tokenNotFound": "No se encontró este código de verificación.",
     "fillInToken": "Ingresa el código de tu correo.",
     "updateFailed": "No se pudo actualizar la cuenta.",
-    "accountNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico. Revisa la dirección.",
-    "verificationResent": "Se envió un correo de verificación a {{email}}.",
     "missingEmail": "Ingresa tu dirección de correo electrónico.",
-    "verificationTokenFailed": "No se pudo crear ni enviar el correo de verificación.",
     "enterCurrentPassword": "Ingresa tu contraseña actual.",
     "passwordChanged": "Se cambió tu contraseña.",
     "passwordProblem": "Hubo un problema al establecer la nueva contraseña.",
     "passwordError": "No se pudo establecer la nueva contraseña.",
     "tokenUnknown": "No se reconoce este código de restablecimiento. Puede que haya expirado o que ya se haya usado.",
-    "userNotFoundEmail": "No se encontró ninguna cuenta con esta dirección de correo electrónico.",
-    "resetSent": "Se envió un correo para restablecer la contraseña a {{email}}.",
-    "resetFailed": "No se pudo enviar el correo para restablecer la contraseña.",
-    "resetError": "No se pudo crear el correo para restablecer la contraseña.",
     "renderFailed": "¡No se pudo mostrar la página!",
     "createFailed": "¡No se pudo crear el dispositivo!",
     "accountNotFound": "¡No se encontró la cuenta!",
@@ -239,7 +230,7 @@
     "intro": "Ingresa tu dirección de correo electrónico y el código de restablecimiento del correo. Después, elige una nueva contraseña."
   },
   "registerDone": {
-    "sentTo": "Enviamos un enlace para verificar tu cuenta a:",
+    "sentTo": "Enviamos un correo con el siguiente paso a:",
     "checkSpam": "¿No llegó en unos minutos? Revisa la carpeta de spam o correo no deseado, o vuelve a enviar el correo."
   }
 }

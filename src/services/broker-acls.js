@@ -1,16 +1,37 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// The pattern ACLs created at start-up (app.js), one per topic kind
-// (services/mqtt-topics.js PATTERN_ACLS), and the check of the
-// notification pattern
+// The pattern ACLs created at start-up (app.js), one per topic kind and
+// access value (services/mqtt-topics.js PATTERN_ACLS), the check of the
+// notification pattern, and the check that accounts have no more than the
+// narrow access
 ///////////////////////////////////////////////////////////////////////////
 // The command, state, response and message patterns are required: if one
 // cannot be written the app stops, as before, because commands and state
-// cannot work without them. The presence pattern is not: add-ins before
-// 0.5 never use it, and commands, responses and state do not depend on
-// it. If it cannot be written, this is logged and shown on the Admin
-// statistics page, and the app carries on. It is written after the
-// required ones, and the app subscribes only once this has finished.
+// cannot work without them. The availability documents are not (the
+// availability/%u/+ pattern, availability/platform for every account, and
+// the retired presence pattern): add-ins before 0.5 never use them, and
+// commands, responses and state do not depend on them. If one cannot be written, this
+// is logged and shown on the Admin statistics page, and the app carries
+// on. They are written after the required ones, and the app subscribes
+// only once this has finished.
+//
+// Start-up writes only the narrow documents (read only on command/ and
+// message/, write only on state/, response/, presence/ and availability/).
+// It never
+// deletes: older read-and-write (acc 3) documents stay until
+// scripts/narrow-broker-acls.js removes them, so deploying changes nothing
+// for accounts, and rolling the image back works. accessState():
+//   'narrow'   nothing gives accounts more than the narrow table
+//   'wide'     a document in "acls", or an account's own list, still lets
+//              accounts publish on command/ or message/, read state/,
+//              response/, presence/ or availability/, or publish on
+//              availability/platform or another account's availability/
+//              topic (mqtt-topics.js isWideAcl()): logged
+//              once at start-up and shown on the Admin statistics page
+//   'failed'   the check could not read the ACLs
+// superuserCount(): accounts with the superuser flag and an MQTT password,
+// other than the service account. The website's admin flag is the
+// broker's superuser flag, so these have unrestricted broker access.
 //
 // The notification pattern (notification/%u/#, read only) is never written
 // here: scripts/add-notification-topic.js writes it, once it has checked
@@ -31,14 +52,18 @@
 const logger = require('../loaders/logger');
 const mqttTopics = require('./mqtt-topics');
 
-// 'created' or 'failed' once start-up has tried; null before
-let presence = null;
+// The optional patterns: 'created' or 'failed' once start-up has tried;
+// null before
+let availability = null;
 // See above; null before start-up checked
 let notification = null;
+let access = null;
+let superusers = null;
 
+// Written after the required ones, and never stopping start-up
+const OPTIONAL = [mqttTopics.PRESENCE_PATTERN, mqttTopics.AVAILABILITY_PATTERN];
 const isOptional = (pattern) =>
-  pattern === mqttTopics.PRESENCE_PATTERN ||
-  pattern === mqttTopics.NOTIFICATION_PATTERN;
+  OPTIONAL.includes(pattern) || pattern === mqttTopics.NOTIFICATION_PATTERN;
 
 // What is stored for the notification pattern (see above)
 async function checkNotificationAsync(Acls, accounts) {
@@ -81,12 +106,72 @@ async function checkNotificationAsync(Acls, accounts) {
   }
 }
 
+// Whether accounts have more than the narrow access (see above)
+async function checkAccessAsync(Acls, accounts) {
+  try {
+    // Every write entry, judged by topic filter matching (mqtt-topics.js
+    // isWideAcl()); there are few of them
+    const documents = (
+      await Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
+        .lean()
+        .exec()
+    ).filter((acl) => mqttTopics.isWideAcl(acl)).length;
+    const own = (
+      await accounts
+        .find(mqttTopics.ACCOUNTS_WITH_WRITE_ACL(), {
+          projection: { username: 1, acls: 1 },
+        })
+        .toArray()
+    ).filter(mqttTopics.accountHasWideAcl).length;
+    if (documents === 0 && own === 0) return 'narrow';
+    logger.log(
+      'info',
+      '[MQTT] Accounts can still publish on command/ or message/, read ' +
+        'state/, response/, presence/ or availability/, or publish on ' +
+        "availability/platform or another account's availability/ topic. " +
+        'See docs/operations/broker-acls-0.60.md ' +
+        '(scripts/narrow-broker-acls.js).',
+      { documents, accounts: own }
+    );
+    return 'wide';
+  } catch (e) {
+    logger.log('error', '[MQTT] The broker access could not be checked.', {
+      error: e.name,
+    });
+    return 'failed';
+  }
+}
+
+// Superusers with an MQTT password other than the service account, or
+// null when they could not be counted
+async function countSuperusersAsync(accounts) {
+  try {
+    const count = await accounts.countDocuments({
+      superuser: true,
+      password: { $type: 'string', $ne: '' },
+      username: { $ne: process.env.MQTT_USER },
+    });
+    if (count > 0)
+      logger.log(
+        'warn',
+        '[MQTT] Accounts other than the service account have the superuser ' +
+          'flag and an MQTT password: the broker gives them unrestricted ' +
+          'access.',
+        { accounts: count }
+      );
+    return count;
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * Writes the pattern ACLs with createACL(pattern, acc) (resolves the ACL,
  * or undefined when it could not be written) and checks the notification
- * pattern. Resolves { required, presence, notification }: required false
- * when a required pattern failed; presence 'created' or 'failed';
- * notification as above. Never rejects for the optional patterns.
+ * pattern and the access. Resolves { required, availability,
+ * notification, access, superusers }: required false when a required
+ * pattern failed; availability 'created' or 'failed' (the optional
+ * patterns); the others as above. Never rejects for the optional patterns.
  */
 async function setupAsync({
   createACL,
@@ -98,26 +183,43 @@ async function setupAsync({
     if (isOptional(topic)) continue;
     if ((await createACL(topic, acc)) == undefined) required = false;
   }
-  let made;
-  try {
-    made = await createACL(mqttTopics.PRESENCE_PATTERN, 3);
-  } catch (e) {
-    made = undefined;
+  let made = true;
+  const optional = mqttTopics.PATTERN_ACLS.filter((a) =>
+    OPTIONAL.includes(a.topic)
+  ).concat(mqttTopics.COMMON_ACLS);
+  for (const { topic, acc } of optional) {
+    try {
+      if ((await createACL(topic, acc)) == undefined) made = false;
+    } catch (e) {
+      made = false;
+    }
   }
-  presence = made == undefined ? 'failed' : 'created';
-  if (presence === 'failed')
+  availability = made ? 'created' : 'failed';
+  if (availability === 'failed')
     logger.log(
       'error',
-      '[MQTT] The presence ACL could not be written. Add-in presence is not ' +
-        'counted; commands, responses and state are not affected.'
+      '[MQTT] The availability ACL could not be written. Add-in availability ' +
+        'is not counted; commands, responses and state are not affected.'
     );
   notification = await checkNotificationAsync(Acls, accounts);
-  return { required, presence, notification };
+  access = await checkAccessAsync(Acls, accounts);
+  superusers = await countSuperusersAsync(accounts);
+  return { required, availability, notification, access, superusers };
 }
 
 /** 'created', 'failed', or null before start-up tried. */
-const presenceState = () => presence;
+const availabilityState = () => availability;
 /** 'present', 'missing', 'unsafe', 'failed', or null before start-up. */
 const notificationState = () => notification;
+/** 'narrow', 'wide', 'failed', or null before start-up. */
+const accessState = () => access;
+/** A count, or null before start-up or when it could not be counted. */
+const superuserCount = () => superusers;
 
-module.exports = { setupAsync, presenceState, notificationState };
+module.exports = {
+  setupAsync,
+  availabilityState,
+  notificationState,
+  accessState,
+  superuserCount,
+};

@@ -65,6 +65,27 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.ok((await resend.activeAccountIdsAsync(new Date(Date.now() - 7 * DAY))).has(String(quiet._id)));
   });
 
+  await t.test('activity counts tokens issued in the window, for 30-minute and one-hour tokens alike', async () => {
+    const MIN = 60000;
+    const since = new Date(Date.now() - 7 * DAY);
+    // A token issued at a time, lasting 30 minutes (before 0.60) or an hour
+    async function withToken(issuedAt, minutes) {
+      const user = await fixtures.createUser();
+      const application = await fixtures.createApplication();
+      await OAuth.AccessToken.create({ user: user._id, application: application._id, expires: new Date(issuedAt + minutes * MIN) });
+      return String(user._id);
+    }
+    const inside30 = await withToken(since.getTime() + 5 * MIN, 30);
+    const inside60 = await withToken(since.getTime() + 5 * MIN, 60);
+    const before30 = await withToken(since.getTime() - 5 * MIN, 30);
+    const before60 = await withToken(since.getTime() - 45 * MIN, 60);
+    const ids = await resend.activeAccountIdsAsync(since);
+    assert.ok(ids.has(inside30), 'a 30-minute token issued in the window');
+    assert.ok(ids.has(inside60), 'a one-hour token issued in the window');
+    assert.ok(!ids.has(before30), 'a 30-minute token issued before the window');
+    assert.ok(!ids.has(before60), 'a one-hour token issued well before the window');
+  });
+
   await t.test('the dry run prints counts only and sends nothing', async () => {
     fakes.install();
     homegraph.setServiceAccount({ client_email: 'sa@test.iam.gserviceaccount.test', private_key: privateKey });

@@ -578,21 +578,15 @@
     "passwordComplexity": "The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "emailFormat": "The email address is not in the right format.",
     "usernameFormat": "The username is not in the right format.",
-    "verificationSent": "A verification email has been sent to {{email}}. Verify your account to use the service.",
-    "verificationFailed": "The verification email could not be sent.",
     "creationFailed": "The account could not be created.",
     "requiredFields": "Fill in all the fields.",
-    "emailExists": "An account with this email address already exists.",
     "tokenNotFound": "This verification code was not found.",
     "tokenAccountNotFound": "No account goes with this verification code.",
     "alreadyVerified": "This account is already verified.",
     "verified": "Your account is verified. You can now sign in.",
     "fillInToken": "Enter the code from your email.",
     "updateFailed": "The account could not be updated.",
-    "accountNotFoundEmail": "No account was found with this email address. Check the address.",
-    "verificationResent": "A verification email has been sent to {{email}}.",
     "missingEmail": "Enter your email address.",
-    "verificationTokenFailed": "The verification email could not be created and sent.",
     "enterCurrentPassword": "Enter your current password.",
     "tooManyAttempts": "Too many attempts. Wait a moment, then try again.",
     "currentPasswordIncorrect": "The current password is not right.",
@@ -600,10 +594,6 @@
     "passwordProblem": "There was a problem setting the new password.",
     "passwordError": "The new password could not be set.",
     "tokenUnknown": "This reset code is not recognised. It may have expired or been used already.",
-    "userNotFoundEmail": "No account was found with this email address.",
-    "resetSent": "A password reset email has been sent to {{email}}.",
-    "resetFailed": "The password reset email could not be sent.",
-    "resetError": "The password reset email could not be created.",
     "renderFailed": "Failed to render page!",
     "uniqueNames": "Please ensure your devices have unique names!",
     "maxDevices": "You can have up to {{max}} devices, the most Alexa allows for one account.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Each device can appear only once in a request.",
     "changedDuringUpdate": "A device changed while it was being updated, send the update again.",
     "sessionEnded": "Your session has ended. Sign in again, then repeat the change.",
-    "emailChangeNotSent": "We could not email your current address, so your email address has not changed. Try again."
+    "emailChangeNotSent": "We could not email your current address, so your email address has not changed. Try again.",
+    "signUpSent": "Check your email. We've sent a message to {{email}} with the next step. It can take a few minutes, so check your spam folder too.",
+    "resetMaybeSent": "If {{email}} belongs to an account, a link to reset the password is on its way. It can take a few minutes, so check your spam folder too.",
+    "verifyMaybeSent": "If {{email}} belongs to an account that still needs verifying, a new link is on its way. Already verified? Sign in.",
+    "usernameExists": "This username is taken. Choose another one."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Until the new address is verified, you can reset your password from the sign-in page. The reset email comes to this address.",
       "notYou": "If you did not make this change, email us at <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "If you did not make this change, email us at {{contact}}."
+    },
+    "existing": {
+      "subject": "You already have a {{brand}} account",
+      "heading": "You already have an account",
+      "tried": "Someone, probably you, tried to create a {{brand}} account with this email address. This address already has an account.",
+      "username": "Your username is {{username}}.",
+      "signIn": "Sign in",
+      "signInText": "Sign in at {{url}}",
+      "forgot": "Forgotten your password? Set a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Forgotten your password? Set a new one at {{url}}",
+      "unverified": "This account is not verified yet. To finish setting it up, choose a password for it with the link below, then ask for a new verification email.",
+      "setPassword": "Choose a password",
+      "setPasswordText": "Open this link to choose a password: {{url}}",
+      "validity": "The link works once, for the next 24 hours.",
+      "thenVerify": "Then ask for a verification email at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Then ask for a verification email at {{url}}",
+      "follow": "If the button does not work, copy this link into your browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "If this was not you, you can ignore this email. Nothing has changed."
+    },
+    "resetHelp": {
+      "subject": "Resetting your {{brand}} password",
+      "heading": "We could not send a reset link",
+      "problem": "We received a request to reset the password for the {{brand}} account with this email address. This address belongs to more than one account, so we have not sent a link.",
+      "contact": "Email {{contact}} and we will help you.",
+      "ignore": "If you did not ask for this, ignore this email. Your password stays the same."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Check your email",
-    "sentTo": "We sent a link to verify your account to:",
-    "openLink": "Open the email and select the link to verify your account. The link works for 12 hours.",
+    "sentTo": "We sent an email with the next step to:",
+    "openLink": "Open the email and follow its link. A link to verify your account works for 12 hours.",
     "checkSpam": "If the email has not arrived after a few minutes, check your spam or junk folder, or send it again.",
     "resend": "Send the email again",
     "signIn": "Sign in"

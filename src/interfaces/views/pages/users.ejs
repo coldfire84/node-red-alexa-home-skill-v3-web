@@ -163,7 +163,7 @@
 				});
 				//console.log(JSON.stringify(account));
 		} else {
-			alert("Enter an email address and a country.");
+			siteDialog.alert("Enter an email address and a country.");
 		}
 	}
 
@@ -180,15 +180,16 @@
 			$("#userModal").modal('show');
 		}
 		else {
-			alert("The superuser account cannot be edited here.")
+			siteDialog.alert("The superuser account cannot be edited here.");
 		}
 	}
 
 	function deleteTokens() {
 		var username = $('#username').val();
 		var id = $('#userId').val();
-		var answer = confirm("Delete the OAuth tokens of " + username + "?");
-		if(answer & id != undefined) {
+		if (!id) return;
+		siteDialog.confirm("Delete the OAuth tokens of " + username + "?", { ok: "Delete tokens" }).then(function (answer) {
+			if (!answer) return;
 			$.ajax({
 				url:"/tokens/" + id,
 				type: 'DELETE',
@@ -196,13 +197,14 @@
 					document.location.reload();
 				}
 			});
-		}
+		});
 	}
 
 	function resetTopics() {
 		var username = $('#username').val();
-		var answer = confirm("Reset the MQTT topics of " + username + "?");
-		if(answer & username != undefined) {
+		if (!username) return;
+		siteDialog.confirm("Reset the MQTT topics of " + username + "?", { ok: "Reset topics" }).then(function (answer) {
+			if (!answer) return;
 			$.ajax({
 				url:"/admin/toggle-topics/" + username,
 				type: 'POST',
@@ -210,12 +212,12 @@
 					document.location.reload();
 				}
 			});
-		}
+		});
 	}
 
 	function deleteAccount(id) {
-		var answer = confirm("Delete this account? This cannot be undone.");
-		if(answer) {
+		siteDialog.confirm("Delete this account? This cannot be undone.", { ok: "Delete account" }).then(function (answer) {
+			if (!answer) return;
 			$.ajax({
 				url:"/account/" + id,
 				type: 'DELETE',
@@ -223,12 +225,12 @@
 					document.location.reload();
 				}
 			});
-		}
+		});
 	}
 
 	function toggleActive(id, state) {
-		var answer = confirm(state ? "Enable this account?" : "Disable this account?");
-		if(answer) {
+		siteDialog.confirm(state ? "Enable this account?" : "Disable this account?", { ok: state ? "Enable" : "Disable" }).then(function (answer) {
+			if (!answer) return;
 			$.ajax({
 				url:"/admin/user/" + id + "/" + state,
 				type: 'POST',
@@ -236,7 +238,7 @@
 					document.location.reload();
 				}
 			});
-		}
+		});
 	}
 
 	// Generate javascript object for use in JS code only

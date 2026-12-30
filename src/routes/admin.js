@@ -18,6 +18,7 @@ const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
 const adminResend = require('../services/admin-resend');
+const { parseRedirectUrls } = require('../services/web-utils');
 const LAST_SEEN_LABELS = {
   alexa: 'Alexa',
   google: 'Google',
@@ -408,7 +409,13 @@ router.put(
   async (req, res) => {
     try {
       if (req.user.superuser == true) {
-        let application = oauthModels.Application(req.body);
+        const redirects = parseRedirectUrls(req.body && req.body.redirect_uris);
+        if (redirects.error) {
+          return res.status(400).type('text/plain').send(redirects.error);
+        }
+        let application = oauthModels.Application(
+          Object.assign({}, req.body, { redirect_uris: redirects.uris })
+        );
         await application.save();
         res.status(201).send(serviceReply(application));
       } else {
@@ -433,8 +440,16 @@ router.post(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      let service = req.body;
+      let service = req.body || {};
       if (req.user.superuser === true) {
+        // The redirect URL list is checked before anything is changed
+        const redirects =
+          service.redirect_uris === undefined
+            ? null
+            : parseRedirectUrls(service.redirect_uris);
+        if (redirects && redirects.error) {
+          return res.status(400).type('text/plain').send(redirects.error);
+        }
         var data = await oauthModels.Application.findOne({
           _id: req.params.id,
         });
@@ -447,7 +462,9 @@ router.post(
         ) {
           data.oauth_secret = service.oauth_secret;
         }
-        data.domains = service.domains;
+        // Fields left out keep their stored values
+        if (service.domains !== undefined) data.domains = service.domains;
+        if (redirects) data.redirect_uris = redirects.uris;
         await data.save();
         res.status(201).send(serviceReply(data));
       } else {

@@ -52,5 +52,11 @@
   },
   "linking": {
     "forgot": "Forgot your password?"
+  },
+  "email": {
+    "existing": {
+      "forgot": "Forgot your password? Set a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Forgot your password? Set a new one at {{url}}"
+    }
   }
 }

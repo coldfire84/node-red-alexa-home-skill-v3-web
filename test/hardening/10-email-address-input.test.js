@@ -18,13 +18,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(await lostPasswords(), before);
   });
 
-  await t.test('resending verification with an email field that is not text finds no account', async () => {
+  await t.test('resending verification with an email field that is not text is refused', async () => {
     const res = await request(app)
       .post('/verify-resend')
       .set('Origin', SITE_ORIGIN)
       .send({ email: { $gt: '' } });
-    assert.notEqual(res.status, 200);
-    assert.match(res.text, /No account was found with this email address/);
+    assert.equal(res.status, 400);
+    assert.match(res.text, /The email address is not in the right format/);
   });
 
 

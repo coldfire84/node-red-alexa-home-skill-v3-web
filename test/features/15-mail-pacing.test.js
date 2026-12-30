@@ -39,10 +39,10 @@ module.exports = async (t, { fixtures, SRC }) => {
     const sent = [];
     return {
       sent,
-      send(to, from, subject, text, html, callback) {
+      send(to, from, subject, text, html, callback, options) {
         const n = sent.length + 1;
         const r = answer(to, n);
-        sent.push({ to, subject, ok: r === true });
+        sent.push({ to, subject, ok: r === true, lane: options && options.lane });
         if (r === true) callback(true);
         else callback(false, { outcome: r });
       },
@@ -95,7 +95,7 @@ module.exports = async (t, { fixtures, SRC }) => {
   });
 
   await t.test('caps from the environment: defaults, overrides, and values that refuse the run', () => {
-    assert.deepEqual(task.limitsFrom({}), { windowStart: 180, windowEnd: 420, perHour: 40, maxDeletions: 50, maxEmails: 160 });
+    assert.deepEqual(task.limitsFrom({}), { windowStart: 180, windowEnd: 420, perHour: 30, maxDeletions: 50, maxEmails: 120 });
     assert.deepEqual(task.limitsFrom({ INACTIVE_SEND_WINDOW: '01:30-02:30', INACTIVE_SEND_PER_HOUR: '10', INACTIVE_MAX_DELETIONS: '5' }), {
       windowStart: 90,
       windowEnd: 150,
@@ -182,17 +182,18 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(pace.hourInWindow(2, limits), false);
   });
 
-  await t.test('a full backlog: 160 warnings sent through the window, the rest wait, nothing sent outside it', async () => {
+  await t.test('a full backlog: 120 warnings sent through the window, the rest wait, nothing sent outside it', async () => {
     const ids = await unused(200);
     const time = fakeTime('2028-06-01T03:00:00Z');
     const m = mailer();
     const limits = task.limitsFrom({});
     const counts = await job.runAsync({ apply: true, clock: time.clock, sleep: time.sleep, mailer: m, limits, scope: scopeOf(ids) });
-    assert.equal(counts.warnings, 160);
-    assert.equal(counts.deferredWarnings, 40);
-    assert.equal(m.sent.length, 160);
+    assert.equal(counts.warnings, 120);
+    assert.equal(counts.deferredWarnings, 80);
+    assert.equal(m.sent.length, 120);
+    assert.ok(m.sent.every((s) => s.lane === 'operational'), 'sent in the operational lane, so account mail keeps its room');
     assert.ok(time.now < at('2028-06-01T07:00:00Z'));
-    assert.equal(await Account.countDocuments({ _id: { $in: ids }, 'inactivity.warnedAt': { $exists: true } }), 160);
+    assert.equal(await Account.countDocuments({ _id: { $in: ids }, 'inactivity.warnedAt': { $exists: true } }), 120);
     // Each deletion day comes from that account's own warning time
     const warned = await Account.find({ _id: { $in: ids }, 'inactivity.warnedAt': { $exists: true } }).lean();
     for (const a of warned) {

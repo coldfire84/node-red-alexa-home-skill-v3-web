@@ -47,8 +47,12 @@ async function markAsync(account, { reason, at = new Date(), guard = {} }) {
   return result.matchedCount === 1;
 }
 
-/** Removes what belongs to account (step 2). Repeating it is harmless. */
-async function removeRecordsAsync(account) {
+/**
+ * Removes what belongs to account (step 2). Repeating it is harmless.
+ * again: the pass after the account record has gone (step 4), which has
+ * no revision to raise.
+ */
+async function removeRecordsAsync(account, { again = false } = {}) {
   const userId = account._id;
   await alexaGateway.unlinkAsync(userId);
   await oauthModels.GrantCode.deleteMany({ user: userId });
@@ -58,7 +62,7 @@ async function removeRecordsAsync(account) {
     await Devices.deleteMany({ username: account.username });
     // After every device write (services/devices-revision.js); nothing
     // once the account record is gone
-    await devicesRevision.bumpAsync({ _id: userId });
+    if (!again) await devicesRevision.bumpAsync({ _id: userId });
   }
   // Unverified accounts have no topics document (an unset _id filter
   // would match any account's)
@@ -72,7 +76,9 @@ async function removeRecordsAsync(account) {
  * Removes what belongs to a marked account, then the account record if it
  * still carries the mark at (deleting.at), then what belongs to it once
  * more. Resolves true only when this call removed the account record.
- * Repeating it is harmless.
+ * Repeating it is harmless. The second pass is made only by the call that
+ * removed the record: another call that finds it gone (two deletions of
+ * the same account at once) leaves it to that one.
  */
 async function finishAsync(account, at) {
   // First, while the record is still there: drop the account's pending
@@ -83,8 +89,9 @@ async function finishAsync(account, at) {
     _id: account._id,
     'deleting.at': at,
   });
-  await removeRecordsAsync(account);
-  return result.deletedCount === 1;
+  if (result.deletedCount !== 1) return false;
+  await removeRecordsAsync(account, { again: true });
+  return true;
 }
 
 /**

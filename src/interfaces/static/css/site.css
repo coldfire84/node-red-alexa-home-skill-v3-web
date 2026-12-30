@@ -55,17 +55,11 @@ p{margin:0}
 .btn-ink:hover{background:#2E3033;color:var(--on-ink)}
 .btn-quiet{background:var(--sheet);color:var(--ink);border-color:var(--line-2)}
 .btn-quiet:hover{background:var(--sheet-2);color:var(--ink);border-color:var(--ink-3)}
-.btn-ghost{background:transparent;color:var(--ink);padding:0 14px}
-.btn-ghost:hover{background:var(--well);color:var(--ink)}
-.btn-danger-text{background:transparent;color:var(--danger);padding:0 12px}
-.btn-danger-text:hover{background:var(--danger-soft);color:var(--danger)}
 .btn-sm{min-height:36px;padding:0 14px;font-size:14px}
-.btn-icon{width:44px;min-height:44px;padding:0}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:var(--r-chip);background:var(--well);color:var(--ink-2);font:500 13px/1 var(--f-text);white-space:nowrap}
 .chip .ic{width:14px;height:14px}
 .chip-review{background:var(--review-soft);color:var(--review);border:1px solid var(--review-line)}
 .chip-ok{background:var(--ok-soft);color:var(--ok)}
-.chip-arrive{background:var(--arrive-soft);color:var(--arrive-ink)}
 .chip-line{background:transparent;border:1px solid var(--line-2);color:var(--ink-2)}
 .seg{display:inline-flex;gap:2px;padding:4px;background:var(--well);border-radius:var(--r-chip)}
 .seg button,.seg a{appearance:none;border:0;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-text);height:36px;padding:0 14px;border-radius:var(--r-chip);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
@@ -73,22 +67,12 @@ p{margin:0}
 .seg [aria-pressed=true],.seg [aria-selected=true],.seg [aria-current=true]{background:var(--sheet);color:var(--ink);box-shadow:var(--lift)}
 
 /* ---------- Site navigation: floating pill ---------- */
-.nav-float{position:relative;z-index:30;display:flex;align-items:center;gap:6px;height:60px;padding:0 8px 0 18px;background:var(--sheet);border-radius:var(--r-chip);box-shadow:var(--float)}
 .nav-slot{position:absolute;left:0;right:0;top:var(--nav-top);z-index:30}
 .nav-slot .wrap{display:flex;justify-content:center}
 .nav-sticky{position:sticky;top:0;z-index:30;padding:16px 0;background:linear-gradient(var(--ground) 70%,rgba(243,242,239,0))}
-.nav-sticky .nav-float{box-shadow:var(--lift);border:1px solid var(--line)}
-.nav-sticky .nav-links.push{margin-left:auto}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 16px/1 var(--f-display);letter-spacing:-.01em;margin-right:18px;white-space:nowrap}
 .brand:hover{color:var(--ink)}
 .brand-mark{width:28px;height:28px;flex:none}
-.nav-links{display:flex;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
-.nav-links a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--r-chip);color:var(--ink-2);font:500 15px/1 var(--f-text);text-decoration:none}
-.nav-links a:hover{color:var(--ink);background:var(--well)}
-.nav-links a[aria-current=page]{color:var(--ink);background:var(--well)}
-.nav-float .btn-pill{min-height:44px;margin-left:6px}
-.nav-menu-btn{display:none}
-.nav-user{margin-left:auto!important;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 12px;border-radius:var(--r-chip);border:1px solid var(--line);background:var(--sheet);font:500 14px/1 var(--f-text);color:var(--ink);cursor:pointer;margin-left:6px}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font:600 13px/1 var(--f-text)}
 
 /* ---------- Landing: hero ---------- */
@@ -141,7 +125,6 @@ p{margin:0}
 .foot a{color:var(--ink-2);text-decoration:none}
 .foot a:hover{color:var(--ink);text-decoration:underline}
 .foot-tools{display:flex;gap:10px;align-items:center}
-.select-pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--r-chip);border:1px solid var(--line-2);background:var(--sheet);color:var(--ink);font:500 14px/1 var(--f-text)}
 .foot .fine{grid-column:1/-1;font-size:13px;color:var(--ink-3);max-width:90ch}
 
 /* ---------- Help ---------- */
@@ -187,7 +170,7 @@ p{margin:0}
 .topic li a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
 .topic li a:hover{color:var(--arrive-ink)}
 .topic li a .ic{color:var(--ink-3)}
-.t-6{grid-column:span 6}.t-4{grid-column:span 4}.t-8{grid-column:span 8}.t-12{grid-column:span 12}
+.t-6{grid-column:span 6}.t-4{grid-column:span 4}.t-8{grid-column:span 8}
 .topic.side{flex-direction:row}
 .topic.side .topic-photo{aspect-ratio:auto;width:42%;flex:none}
 .help-foot{margin-top:28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px;color:var(--ink-2)}
@@ -219,9 +202,6 @@ p{margin:0}
 .prose>*+*{margin-top:16px}
 .prose h2{margin-top:44px;font:500 26px/1.2 var(--f-display);letter-spacing:-.015em}
 .prose code{background:var(--well);border-radius:6px;padding:2px 6px;font-size:.86em;color:var(--ink)}
-.prose ol.num-steps{list-style:none;padding:0;counter-reset:n;display:grid;gap:14px}
-.prose ol.num-steps li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;gap:12px}
-.prose ol.num-steps li::before{content:counter(n);width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font:600 13px/1 var(--f-text);color:var(--ink)}
 .flow-box{margin:28px 0 0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;max-width:none}
 .flow-canvas{padding:36px 24px;display:flex;justify-content:safe center;background:#FCFCFB;background-image:radial-gradient(#E4E3E0 1px,transparent 1px);background-size:16px 16px;overflow-x:auto}
 .flow-canvas svg{font:500 14px/1 var(--f-text)}
@@ -253,9 +233,6 @@ details.json summary::-webkit-details-marker{display:none}
 .toc a{display:block;padding:6px 0;color:var(--ink-2);text-decoration:none}
 .toc a:hover,.toc a[aria-current=true]{color:var(--ink)}
 .toc a[aria-current=true]{font-weight:600}
-.helpful{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
-.helpful p{font-weight:600;color:var(--ink);margin-bottom:10px}
-.helpful .yn{display:flex;gap:8px}
 .lang-note{margin-top:20px;font-size:13px;color:var(--ink-3);display:flex;gap:8px}
 
 /* ---------- Policy ---------- */
@@ -267,7 +244,6 @@ details.json summary::-webkit-details-marker{display:none}
 .policy .prose h3{font:600 18px/1.3 var(--f-text);margin-top:28px}
 .policy .prose ul{padding-left:1.2em}
 .policy .prose li+li{margin-top:6px}
-.policy-meta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
 
 /* ---------- App: My devices ---------- */
 .app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:12px;flex-wrap:wrap}
@@ -313,21 +289,8 @@ details.json summary::-webkit-details-marker{display:none}
 .dev-foot .who{margin-left:auto;font-size:13px;color:var(--ink-3)}
 .dev-flag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 .dev-flag-fields{font-size:13px;line-height:1.3;color:var(--ink-2);min-width:0}
-.app-note{margin-top:28px;font-size:14px;color:var(--ink-3);max-width:80ch}
 
 /* Edit sheet */
-.scrim{position:fixed;inset:0;background:rgba(24,25,27,.28);z-index:40}
-.sheet{position:fixed;z-index:41;top:12px;right:12px;bottom:12px;width:520px;max-width:calc(100% - 24px);background:var(--sheet);border-radius:var(--r-photo);box-shadow:var(--float);display:flex;flex-direction:column;overflow:hidden}
-[data-sheet-for]{display:flex;flex-direction:column;flex:1;min-height:0}
-[data-sheet-for][hidden]{display:none}
-.sheet-head{display:flex;align-items:flex-start;gap:14px;padding:24px 24px 18px;border-bottom:1px solid var(--line)}
-.sheet-head .ico{width:48px;height:48px;border-radius:50%;background:var(--ground);display:grid;place-items:center;flex:none}
-.sheet-head h2{font:500 26px/1.1 var(--f-display);letter-spacing:-.02em}
-.sheet-head p{font-size:14px;color:var(--ink-3);margin-top:4px}
-.sheet-head .btn-icon{margin-left:auto}
-.sheet-body{flex:1;overflow-y:auto;padding:8px 24px 24px}
-.sheet-foot{display:flex;align-items:center;gap:8px;padding:16px 24px;border-top:1px solid var(--line)}
-.sheet-foot .grow{flex:1}
 .fs{padding:20px 0;border-bottom:1px solid var(--line)}
 .fs:last-child{border-bottom:0}
 .fs>h3{font:600 15px/1.2 var(--f-text);display:flex;justify-content:space-between;align-items:baseline}
@@ -340,37 +303,16 @@ details.json summary::-webkit-details-marker{display:none}
 .field input:focus,.field select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px var(--arrive-soft)}
 .field .help{font-size:13px;color:var(--ink-3);margin-top:6px}
 .field.err input{border-color:var(--danger)}
-.field .msg-err{font-size:13px;color:var(--danger);margin-top:6px;display:flex;gap:6px;align-items:center}
 .types{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .types label{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line-2);cursor:pointer;font:500 14px/1.25 var(--f-text);min-height:84px}
 .types label small{font-weight:400;font-size:12px;color:var(--ink-3);margin-top:auto}
 .types input{position:absolute;opacity:0;pointer-events:none}
 .types label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--sheet-2)}
 .types label:has(input:focus-visible){outline:2px solid var(--arrive);outline-offset:2px}
-.toggles{margin-top:10px;display:grid}
-.tog{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
-.tog:first-child{border-top:0}
-.tog b{display:block;font-weight:500;font-size:15px}
-.tog small{display:block;font-size:13px;color:var(--ink-3)}
-.tog .sw{margin-left:auto}
-.sw{position:relative;width:46px;height:28px;flex:none}
-.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
-.sw span{position:absolute;inset:0;border-radius:var(--r-chip);background:var(--line-2);transition:background .2s}
-.sw span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s var(--ease-out)}
-.sw input:checked+span{background:var(--ink)}
-.sw input:checked+span::after{transform:translateX(18px)}
-.sw input:focus-visible+span{outline:2px solid var(--arrive);outline-offset:2px}
 .issues{margin-top:16px;border-radius:16px;background:var(--review-soft);border:1px solid var(--review-line);padding:14px 16px;font-size:14px;color:#6E2E12}
 .issues b{display:flex;gap:8px;align-items:center;color:var(--review);font-weight:600;margin-bottom:6px}
 .issues ul{margin:0;padding-left:1.2em}
 .issues a{color:#6E2E12}
-.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.modes label{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-chip);border:1px solid var(--line-2);font-size:14px;cursor:pointer}
-.modes input{accent-color:var(--ink)}
-.modes label:has(input:checked){border-color:var(--ink);background:var(--sheet-2)}
-.modes .need{border-color:var(--review)}
-.range-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
 
 /* =====================================================================
    The app: the shell around every page, Bootstrap components in the
@@ -378,7 +320,7 @@ details.json summary::-webkit-details-marker{display:none}
    ===================================================================== */
 :root{--on-ink-hover:#2E3033;--photo-bg:#d9d4cc;--nav-fade:rgba(243,242,239,0);--code-bg:#1B1C1F}
 body{min-height:100vh;display:flex;flex-direction:column}
-body>main,body>.page-main{flex:1 0 auto}
+body>main{flex:1 0 auto}
 .btn-ink:hover{background:var(--on-ink-hover)}
 .ic{vertical-align:-.15em}
 [hidden]{display:none!important}
@@ -464,8 +406,6 @@ body.modal-open{padding-right:0!important}
 
 /* ---------- Footer ---------- */
 .foot .site-footer-language{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.foot .site-footer-label{color:var(--ink-3);display:inline-flex}
-.foot select.select-pill{height:40px;padding:0 36px 0 14px;width:auto;font-size:14px;border-radius:var(--r-chip);background-color:var(--sheet);border-color:var(--line-2);color:var(--ink)}
 .foot .fine{max-width:64ch}
 
 /* ---------- Bootstrap in the site's tokens ---------- */
@@ -513,9 +453,8 @@ h4,h5,h6,.h4,.h5,.h6{font-family:var(--f-text);font-weight:600;letter-spacing:0}
 hr{border-color:var(--line);opacity:1}
 
 /* ---------- Pages without a design of their own: one white sheet ---------- */
-.page-main{padding-top:8px}
 .container.main-content,.main-content{max-width:880px;margin:8px auto 0;background:var(--sheet);border-radius:var(--r-photo);padding:44px 52px 48px;box-shadow:none}
-.main-content.main-wide,.main-content.admin-page{max-width:1240px}
+.main-content.admin-page{max-width:1240px}
 .main-content>h1:first-child,.main-content>*:first-child>h1:first-child{margin-top:0}
 .main-content h1{margin-bottom:12px}
 .main-content h2{margin-top:36px;margin-bottom:10px}
@@ -580,10 +519,7 @@ hr{border-color:var(--line);opacity:1}
 .bridge-note .ic{flex:none;margin-top:2px;color:var(--ink-3)}
 
 /* ---------- Help: the parts the Markdown produces ---------- */
-.help-wrap{margin-top:8px}
 .search{margin-top:28px}
-.search .help-search-submit{position:absolute;right:8px;top:8px;height:44px;border-radius:var(--r-chip);padding:0 18px}
-.search.has-kbd .help-search-submit{display:none}
 .search input.form-control{min-height:0}
 .search input[type=search]::-webkit-search-cancel-button{display:none}
 .help-search-results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:var(--float);padding:8px;max-height:60vh;overflow:auto}
@@ -646,17 +582,14 @@ hr{border-color:var(--line);opacity:1}
 .help-related a:hover{border-color:var(--ink-3)}
 .toc .lang-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;color:var(--ink-3);font-size:13px}
 .toc .help-print{margin-top:12px}
-.toc-block{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .toc a:hover{color:var(--ink)}
 /* Flows */
-.flow-box .help-flow-picture{margin:0}
 .flow-canvas svg{max-width:none;width:auto;height:auto;flex:none}
 .flow-bar .field-pill{position:relative}
 .flow-bar .field-pill select{border:0;background:transparent;font:inherit;color:inherit;padding:0 22px 0 4px;margin-right:-22px;min-height:0;height:32px;appearance:none;-webkit-appearance:none;cursor:pointer;position:relative;z-index:1}
 .flow-note{margin:0;padding:0 16px 14px;background:var(--sheet);font-size:14px;color:var(--ink-3)}
 .flow-bar .field-pill select:focus{outline:none;box-shadow:none}
 .flow-bar .field-pill:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px var(--arrive-soft)}
-.flow-hint{padding:0 16px 14px;font-size:13px;color:var(--ink-3);background:var(--sheet)}
 details.json pre{margin:0;padding:0 16px 16px;font:13px/1.6 var(--f-mono);max-height:300px;overflow:auto;background:transparent;color:var(--ink);border-radius:0}
 details.json[open] summary .ic{transform:rotate(90deg)}
 .btn-pill.copied{background:var(--arrive);color:#fff}
@@ -676,11 +609,9 @@ details.json[open] summary .ic{transform:rotate(90deg)}
 .help-search-count{margin-top:18px;color:var(--ink-2)}
 
 /* ---------- My devices: the parts around the design's tiles ---------- */
-.app-alerts{display:grid;gap:10px;margin-bottom:8px}
 .app-alert{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:16px;background:var(--review-soft);border:1px solid var(--review-line);color:var(--review);font-size:15px}
 .app-alert .ic{flex:none;margin-top:2px}
 .app-alert a{color:inherit}
-.dev-actions{display:flex;gap:6px;margin-left:auto}
 /* The device's name is its one button; ::after stretches its hit area over
    the tile (the tile is the positioned box), so the tile has no other target */
 h3.dev-name{margin:0}
@@ -692,7 +623,6 @@ h3.dev-name{margin:0}
 .dev-flag .chip-review{border:1px solid var(--review-line)}
 .dev-empty{margin-top:28px;padding:40px;border-radius:var(--r-photo);background:var(--sheet);text-align:center;color:var(--ink-2)}
 .dev-empty h2{font-size:26px;color:var(--ink);margin-bottom:8px}
-.no-match{margin-top:24px;color:var(--ink-3)}
 /* The device form: Bootstrap's modal drawn as the edit sheet */
 #newDeviceModal .modal-dialog{position:fixed;top:12px;right:12px;bottom:12px;margin:0;width:560px;max-width:calc(100% - 24px);height:auto;transform:translateX(24px);transition:transform .28s var(--ease-out)}
 #newDeviceModal.show .modal-dialog{transform:none}
@@ -725,7 +655,6 @@ h3.dev-name{margin:0}
 .policy{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start;margin-top:12px}
 .policy .article{max-width:900px}
 .policy .doc-nav a{font-size:14px}
-.policy-meta{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .legal-translation{margin-top:20px}
 .policy .prose h2{font-size:24px}
 .policy .prose h3{font-size:17px}
@@ -734,7 +663,6 @@ h3.dev-name{margin:0}
 .credits-list img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .credits-list div{padding:14px 16px 16px;font-size:14px;color:var(--ink-2)}
 .credits-list b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-.about-page .about-credits{list-style:none;padding:0}
 
 /* ---------- Dark theme: the same system on a dark ground ---------- */
 [data-bs-theme=dark]{
@@ -771,13 +699,8 @@ h3.dev-name{margin:0}
 }
 @media (max-width:900px){
   .wrap,.wrap-narrow{padding:0 20px}
-  .nav-links,.nav-float .btn-pill.d-desk,.nav-user.d-desk{display:none}
-  .nav-menu-btn{display:inline-flex;margin-left:auto;width:44px;padding:0}
-  .nav-menu-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-  .nav-float{width:100%;padding:0 6px 0 16px}
   .brand{margin-right:0;font-size:14.5px;gap:8px;min-width:0}
   .brand span{overflow:hidden;text-overflow:ellipsis}
-  .nav-float{height:56px}
   .hero{padding:max(0px,calc(var(--nav-top) - 12px)) 8px 0}
   .hero-photo{height:auto;min-height:0;aspect-ratio:auto;border-radius:24px;padding-top:84px;display:flex;flex-direction:column}
   .hero-photo picture{position:absolute;inset:0;height:60%}
@@ -793,7 +716,6 @@ h3.dev-name{margin:0}
   .hero-actions>.btn-pill{width:100%}
   .section{padding-top:var(--s-8)}
   .how,.works{grid-template-columns:minmax(0,1fr)}
-  .sheet-foot{padding:12px 16px;gap:6px}.sheet-foot .btn-pill{padding-inline:16px}.sheet-foot .btn-danger-text{padding-inline:8px}
   .works-photo{height:280px}
   .works-list{padding:6px 18px 20px}
   .type-row{grid-template-columns:36px 1fr;}
@@ -816,7 +738,7 @@ h3.dev-name{margin:0}
   .path li a{flex-direction:row;align-items:center;padding:12px 14px}
   .path .s{margin:0 0 0 auto}
   .topics{grid-template-columns:1fr;gap:14px}
-  .t-6,.t-4,.t-8,.t-12{grid-column:auto}
+  .t-6,.t-4,.t-8{grid-column:auto}
   .topic.side{flex-direction:column}
   .topic.side .topic-photo{width:auto;aspect-ratio:16/9}
   .topic-body{padding:20px 20px 18px}
@@ -834,10 +756,9 @@ h3.dev-name{margin:0}
   .link-card{padding:12px 14px}
   .toolbar .search{flex:1 1 100%}
   .grid-dev{grid-template-columns:1fr;gap:8px}
-  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:92svh;border-radius:24px 24px 0 0}
   .types{grid-template-columns:repeat(2,1fr)}
 }
-@media print{.nav-slot,.nav-sticky,.foot,.doc-nav,.toc,.helpful{display:none}.article{padding:0}}
+@media print{.nav-slot,.nav-sticky,.foot,.doc-nav,.toc{display:none}.article{padding:0}}
 
 @media (max-width:1199.98px){
   .site-nav .navbar-collapse{flex-basis:100%;order:3}
@@ -873,11 +794,9 @@ h3.dev-name{margin:0}
   .help-diagram li span:last-child{grid-column:2}
   #newDeviceModal .modal-dialog{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:92svh;transform:translateY(24px)}
   #newDeviceModal .modal-content{border-radius:24px 24px 0 0}
-  .dev-actions{margin-left:0}
   .credits-list{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){#newDeviceModal .modal-dialog{transition:none}}
-
 
 /* My devices, as built */
 .grid-dev{list-style:none;margin:0;padding:0}
@@ -913,7 +832,7 @@ body>main{min-width:0;width:100%;align-self:stretch}
 
 .main-content.auth{max-width:560px;padding:40px 40px 36px}
 .auth h1.h3,.auth h1{font:500 clamp(30px,3vw,38px)/1.1 var(--f-display);letter-spacing:-.025em;margin-bottom:18px}
-.auth .btn-block,.auth .btn-lg{width:100%}
+.auth .btn-lg{width:100%}
 .auth .form-text{font-size:14px}
 .auth .input-group{margin-bottom:14px!important}
 
@@ -1182,7 +1101,6 @@ p,li,figcaption{text-wrap:pretty}
 [data-bs-theme=dark]{--field-line:#74767C}
 .form-control,.form-select,.form-check-input{--bs-border-color:var(--field-line);border-color:var(--field-line)}
 .search input{border-color:var(--field-line)}
-.sw span{background:var(--field-line)}
 /* A visible focus ring on every control (2.4.7), Bootstrap's buttons and
    the header's icon buttons included */
 .btn:focus-visible,.site-nav-icon:focus-visible,summary:focus-visible,.nav-link:focus-visible,.dropdown-item:focus-visible,.page-link:focus-visible{outline:2px solid var(--arrive);outline-offset:2px;box-shadow:none}
@@ -1211,9 +1129,6 @@ p,li,figcaption{text-wrap:pretty}
      drawn tick is a fixed colour that can match the forced background */
   .form-check-input{appearance:auto}
   .seg [aria-pressed=true],.seg [aria-selected=true],.type-pill.is-filtered{outline:2px solid Highlight}
-  .sw span{border:1px solid ButtonText}
-  .sw input:checked+span{background:Highlight}
-  .sw span::after{background:ButtonText}
 }
 
 /* Reflow at 320 px in every language (1.4.10): a word too long for the
@@ -1446,22 +1361,7 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .link-btn{appearance:none;border:0;background:none;padding:0;min-height:24px;font:600 14px/1.4 var(--f-text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .link-btn:hover{text-decoration-thickness:2px}
 .dev-count+.dev-list-head{padding-top:14px}
-.dev-foot .dev-actions{margin-left:auto}
-.row-menu{appearance:none;width:40px;height:40px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}
-.row-menu[aria-expanded=true]{background:var(--well);color:var(--ink)}
-@media (hover:hover) and (pointer:fine){.row-menu:hover{background:var(--well);color:var(--ink)}}
-/* Touch screens have no hover to show the menu is there: it rests as a filled
-   44 px button, darker while open */
-@media (pointer:coarse){.row-menu{width:44px;height:44px;margin:-6px -8px -6px 0;background:var(--well);color:var(--ink)}.row-menu[aria-expanded=true]{background:var(--line-2)}}
-.row-menu:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.row-menu .ic{width:22px;height:22px}
-.row-menu-list{min-width:176px}
-.row-menu-list .dropdown-item{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;font-weight:500}
-.row-menu-list .ic{width:18px;height:18px;color:var(--ink-3)}
-.row-menu-list .item-danger,.row-menu-list .item-danger .ic,.row-menu-list .item-danger:hover{color:var(--danger)}
-.grid-dev>li.menu-open{position:relative;z-index:5}
 .dev-caps .chip{height:24px;padding:0 9px;font-size:12px;background:transparent;border:1px solid var(--line-2);color:var(--ink-2)}
-[data-devices-view=list] .dev-foot .dev-actions{margin-left:0}
 @media (max-width:700px){
   .toolbar .search{order:0;flex:1 1 55%;max-width:none;min-width:0}
   .seg-icons{order:1}
@@ -1566,8 +1466,11 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
   .task-action{border-left:0;padding:16px 4px;border-top:1px solid var(--line)}
   .task-action:first-child{border-top:0}
 }
-.task-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:480px;background:var(--sheet);color:var(--ink)}
-.task-dialog::backdrop{background:rgba(0,0,0,.4)}
+.task-dialog,.site-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:min(480px,calc(100% - 32px));background:var(--sheet);color:var(--ink)}
+.task-dialog::backdrop,.site-dialog::backdrop{background:rgba(0,0,0,.4)}
+.site-dialog p{margin:0 0 20px;font-size:16px;line-height:1.5}
+.site-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.site-dialog-actions .btn-pill{min-height:44px}
 
 /* ---------- Landing: the photo fills the first screen ----------
    Edge to edge from the top of the window, all of the screen's small

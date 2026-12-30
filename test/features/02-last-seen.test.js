@@ -81,13 +81,16 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   });
 
-  await t.test('the cache is bounded: when full it is cleared, and writing again is harmless', async () => {
+  await t.test('the cache is bounded: when full the oldest entry goes, and writing again is harmless', async () => {
     const users = [await fixtures.createUser(), await fixtures.createUser(), await fixtures.createUser()];
     const saved = lastSeen.options.maxEntries;
     lastSeen.options.maxEntries = 2;
     try {
       for (const user of users) assert.equal(await lastSeen.touch(user, 'portal'), true);
-      // users[0] was dropped when the third entry cleared the set
+      // The third entry made room by dropping users[0] only: the others
+      // are still remembered, so they are not written again
+      assert.equal(await lastSeen.touch(users[1], 'portal'), false);
+      assert.equal(await lastSeen.touch(users[2], 'portal'), false);
       assert.equal(await lastSeen.touch(users[0], 'portal'), true);
       for (const user of users) assert.ok(sameDay(await seen(user, 'portal'), today()));
     } finally {
@@ -289,12 +292,12 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.ok(sameDay(await seen(other, 'nodeRed'), today()));
   });
 
-  await t.test('firstResponse: set once by the first state or response message, not by presence', async () => {
+  await t.test('firstResponse: set once by the first state or response message, not by availability', async () => {
     const user = await fixtures.createUser();
     const online = Buffer.from(JSON.stringify({ status: 'online' }));
-    await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', online, { retain: false });
+    await lastSeen.noteBrokerMessage('availability/' + user.username + '/c1', online, { retain: false });
     await settle();
-    assert.equal((await Account.findById(user._id).lean()).firstResponse, undefined, 'presence only: nodes installed, no flow yet');
+    assert.equal((await Account.findById(user._id).lean()).firstResponse, undefined, 'availability only: nodes installed, no flow yet');
     const light = await fixtures.createDevice(user);
     await lastSeen.noteBrokerMessage('response/' + user.username + '/' + light.endpointId, Buffer.from(JSON.stringify({ messageId: 'r1', success: true })), {});
     await settle();
@@ -321,15 +324,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(await doneSlugs(), ['install-nodes', 'first-flow']);
   });
 
-  await t.test('nodeRed: a live presence "online" message; not a retained, offline or other one', async () => {
+  await t.test('nodeRed: a live availability "online" message; not a retained, offline or other one', async () => {
     const user = await fixtures.createUser();
     const online = Buffer.from(JSON.stringify({ status: 'online' }));
-    assert.equal(await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', online, { retain: true }), false, 'retained');
-    assert.equal(await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', Buffer.from(''), {}), false, 'offline');
-    assert.equal(await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', Buffer.from('not json'), {}), false);
+    assert.equal(await lastSeen.noteBrokerMessage('availability/' + user.username + '/c1', online, { retain: true }), false, 'retained');
+    assert.equal(await lastSeen.noteBrokerMessage('availability/' + user.username + '/c1', Buffer.from(''), {}), false, 'offline');
+    assert.equal(await lastSeen.noteBrokerMessage('availability/' + user.username + '/c1', Buffer.from('not json'), {}), false);
     assert.equal(await lastSeen.noteBrokerMessage('command/' + user.username + '/1', online, {}), false, 'sent by the web app');
     assert.equal((await Account.findById(user._id).lean()).lastSeen, undefined);
-    assert.equal(await lastSeen.noteBrokerMessage('presence/' + user.username + '/c1', online, { retain: false }), true);
+    assert.equal(await lastSeen.noteBrokerMessage('availability/' + user.username + '/c1', online, { retain: false }), true);
     assert.ok(sameDay(await seen(user, 'nodeRed'), today()));
   });
 
@@ -338,7 +341,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const light = await fixtures.createDevice(user);
     const state = 'state/' + user.username + '/' + light.endpointId;
     const response = 'response/' + user.username + '/' + light.endpointId;
-    const presence = 'presence/' + user.username + '/c1';
+    const availability = 'availability/' + user.username + '/c1';
     const bad = [
       [state, Buffer.from('not json')],
       [state, Buffer.from('null')],
@@ -350,9 +353,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       ['state/' + user.username, Buffer.from('{}')],
       [state + '/extra', Buffer.from('{}')],
       ['response/' + user.username + '/' + 'x'.repeat(300), Buffer.from('{}')],
-      [presence, Buffer.from(JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }))],
-      [presence, Buffer.from('not json')],
-      ['presence/' + user.username + '/' + 'c'.repeat(200), Buffer.from('{"status":"online"}')],
+      [availability, Buffer.from(JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }))],
+      [availability, Buffer.from('not json')],
+      ['availability/' + user.username + '/' + 'c'.repeat(200), Buffer.from('{"status":"online"}')],
     ];
     for (const [topic, payload, packet] of bad) {
       assert.doesNotThrow(() => broker.emit('message', topic, payload, packet || {}), topic);

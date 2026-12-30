@@ -14,7 +14,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const INSTALL = '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
   const OTHER = '9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a';
   const MINUTE = 60 * 1000;
-  const presence = (runId, extra) =>
+  const availability = (runId, extra) =>
     Buffer.from(JSON.stringify(Object.assign({ status: 'online', schema: 1, version: '0.5.0', runId }, extra)));
   const RUN_A = 'aaaaaaaa-1111-4111-8111-111111111111';
   const RUN_B = 'bbbbbbbb-2222-4222-8222-222222222222';
@@ -38,7 +38,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     });
     const at = (user, install = INSTALL) => (run, { minutes = 1, retain = false } = {}) => {
       state.time += minutes * MINUTE;
-      return detector.handle('presence/' + user.username + '/nrash-' + install, presence(run), { retain });
+      return detector.handle('availability/' + user.username + '/nrash-' + install, availability(run), { retain });
     };
     return { state, detector, at };
   }
@@ -55,8 +55,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     send(RUN_B, { retain: true });
     assert.equal(detector.summary().incidents, 0);
     // Another client ID form, or no runId: not counted
-    detector.handle('presence/' + user.username + '/nrash-0.5.0-1f2e', presence(RUN_A), {});
-    detector.handle('presence/' + user.username + '/' + INSTALL, presence(undefined), {});
+    detector.handle('availability/' + user.username + '/nrash-0.5.0-1f2e', availability(RUN_A), {});
+    detector.handle('availability/' + user.username + '/' + INSTALL, availability(undefined), {});
     assert.equal(detector.summary().incidents, 0);
     // B, C, B: taking turns
     const result = await send(RUN_B);
@@ -103,15 +103,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('both client ID forms are one install; another account\'s is ignored', async () => {
     const user = await fixtures.createUser();
     const detector = createDuplicateInstalls({ emailEnabled: () => false });
-    const plain = 'presence/' + user.username + '/nrash-' + INSTALL;
-    const named = 'presence/' + user.username + '/' + user.username + '-nrash-' + INSTALL;
-    const other = 'presence/' + user.username + '/someone-else-nrash-' + INSTALL;
-    detector.handle(plain, presence(RUN_A), {});
-    detector.handle(other, presence(RUN_B), {});
-    detector.handle(named, presence(RUN_A), {});
+    const plain = 'availability/' + user.username + '/nrash-' + INSTALL;
+    const named = 'availability/' + user.username + '/' + user.username + '-nrash-' + INSTALL;
+    const other = 'availability/' + user.username + '/someone-else-nrash-' + INSTALL;
+    detector.handle(plain, availability(RUN_A), {});
+    detector.handle(other, availability(RUN_B), {});
+    detector.handle(named, availability(RUN_A), {});
     assert.equal(detector.summary().incidents, 0, 'the other account did not take a turn');
-    detector.handle(named, presence(RUN_B), {});
-    await detector.handle(plain, presence(RUN_A), {});
+    detector.handle(named, availability(RUN_B), {});
+    await detector.handle(plain, availability(RUN_A), {});
     assert.equal(detector.summary().incidents, 1);
     assert.equal(detector.summary().tracked, 1);
   });
@@ -119,8 +119,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('the map is capped', async () => {
     const user = await fixtures.createUser();
     const detector = createDuplicateInstalls({ maxEntries: 1, emailEnabled: () => false });
-    detector.handle('presence/' + user.username + '/' + INSTALL, presence(RUN_A), {});
-    detector.handle('presence/' + user.username + '/' + OTHER, presence(RUN_A), {});
+    detector.handle('availability/' + user.username + '/' + INSTALL, availability(RUN_A), {});
+    detector.handle('availability/' + user.username + '/' + OTHER, availability(RUN_A), {});
     assert.equal(detector.summary().tracked, 1);
     assert.equal(detector.summary().full, 1);
   });
@@ -206,10 +206,10 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       Mailer: () => class { send(to, from, subject, text, html, cb) { sent.push(text); setImmediate(() => cb(true)); } },
     });
     const sent = [];
-    const topic = 'presence/' + user.username + '/nrash-' + INSTALL;
-    detector.handle(topic, presence(RUN_A), {});
-    detector.handle(topic, presence(RUN_B), {});
-    assert.equal(await detector.handle(topic, presence(RUN_A), {}), 'error');
+    const topic = 'availability/' + user.username + '/nrash-' + INSTALL;
+    detector.handle(topic, availability(RUN_A), {});
+    detector.handle(topic, availability(RUN_B), {});
+    assert.equal(await detector.handle(topic, availability(RUN_A), {}), 'error');
     assert.equal((await Account.findById(user._id).lean()).duplicateInstallNotice.reservedAt, undefined);
     broken = false;
     const again = createDuplicateInstalls({
@@ -217,9 +217,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       now: () => new Date('2027-03-02T10:00:00Z'),
       Mailer: () => class { send(to, from, subject, text, html, cb) { sent.push(text); setImmediate(() => cb(true)); } },
     });
-    again.handle(topic, presence(RUN_A), {});
-    again.handle(topic, presence(RUN_B), {});
-    assert.equal(await again.handle(topic, presence(RUN_A), {}), 'sent');
+    again.handle(topic, availability(RUN_A), {});
+    again.handle(topic, availability(RUN_B), {});
+    assert.equal(await again.handle(topic, availability(RUN_A), {}), 'sent');
     // The English email, as written
     assert.match(sent[0], /Two copies of your Node-RED are using the same connection to Test Brand and keep replacing each other\./);
     assert.match(sent[0], /Stop or disable the copy you no longer use\./);
@@ -254,7 +254,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const start = dup.summary().incidents;
     try {
       for (const run of [RUN_A, RUN_B, RUN_A]) {
-        broker.emit('message', 'presence/' + user.username + '/nrash-' + OTHER, presence(run), { retain: false });
+        broker.emit('message', 'availability/' + user.username + '/nrash-' + OTHER, availability(run), { retain: false });
       }
       assert.equal(dup.summary().incidents, start + 1);
     } finally {

@@ -77,7 +77,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal((await req).status, 200, name);
     }
     const posted = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).set('Cookie', 'lang=fr').type('form').send({ email: 'nobody@example.test' });
-    assert.equal(posted.status, 400, 'forms are never moved');
+    assert.equal(posted.status, 202, 'forms are never moved');
     // The account's language, signed in
     const user = await fixtures.createUser();
     await fixtures.Account.updateOne({ _id: user._id }, { $set: { language: 'ja' } });
@@ -246,7 +246,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('forms answer in the language of the page they were sent from', async () => {
-    const t = (lang) => i18n.translator(lang).t('api.userNotFoundEmail');
+    const t = (lang) => i18n.translator(lang).t('api.resetMaybeSent', { email: 'nobody@example.test' });
     const send = (referer) => {
       const req = request(app).post('/lost-password').set('Origin', SITE_ORIGIN).set('Accept-Language', 'fr').type('form');
       if (referer) req.set('Referer', referer);

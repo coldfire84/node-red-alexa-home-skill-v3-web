@@ -338,7 +338,9 @@ function sendAsync(mailer, to, email) {
                 ? info.outcome
                 : 'unavailable'
           ),
-        { hideAddress: true }
+        // Operational lane: it may use only its share of the hourly
+        // ceiling, so account mail keeps its room (services/mail-budget.js)
+        { hideAddress: true, lane: 'operational' }
       );
     } catch (e) {
       resolve('unavailable');

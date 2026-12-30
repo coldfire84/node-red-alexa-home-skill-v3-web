@@ -28,6 +28,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .set('Origin', SITE_ORIGIN)
       .send({ email: user.email });
     assert.equal(res.status, 202);
+    await fixtures.mailSettled();
     return LostPassword.findOne({ user: user._id });
   }
 
@@ -121,6 +122,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       user: user._id,
       application: application._id,
       active: true,
+      codeExpires: new Date(Date.now() + 60000),
+      codeRedirectUri: 'https://' + domain + '/cb',
     });
     const refresh = await oauthModels.RefreshToken.create({
       user: user._id,

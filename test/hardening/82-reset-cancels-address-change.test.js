@@ -42,6 +42,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       .type('form')
       .send({ email: user.email });
     assert.equal(asked.status, 202);
+    await fixtures.mailSettled();
     const reset = await LostPassword.findOne({ user: user._id });
     const used = await request(app)
       .post('/change-password')
@@ -65,6 +66,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   await t.test('a reset with no change pending leaves the address alone', async () => {
     const user = await fixtures.createUser();
     await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
+    await fixtures.mailSettled();
     const reset = await LostPassword.findOne({ user: user._id });
     const used = await request(app)
       .post('/change-password')

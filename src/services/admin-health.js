@@ -86,37 +86,37 @@ function tiles(stats) {
   const out = [];
 
   // Node-RED clients: live, from this web process; no history is kept.
-  // None connected while some account whose Node-RED sends presence (add-in
+  // None connected while some account whose Node-RED sends availability (add-in
   // 0.5 and later, seen in the last 24 hours) answered a command in the
   // last 24 hours (a response message seen by this web process; a state
   // report alone does not count) means the web app has lost the broker or
-  // its presence subscription. Older add-ins send no presence, so they
+  // its availability subscription. Older add-ins send no availability, so they
   // alone never make it fail.
-  // Counted only while the broker has granted the presence subscription on
+  // Counted only while the broker has granted the availability subscription on
   // this connection; a refusal or failure is over the limit, as nothing
   // connected can be seen.
-  const grant = nr && nr.presenceAvailable ? nr.presenceSubscription : null;
+  const grant = nr && nr.availabilityRead ? nr.availabilitySubscription : null;
   const counted = grant === 'granted';
   const notGranted = grant === 'refused' || grant === 'failed';
   const clients = notGranted
     ? 'critical'
     : !counted
       ? 'none'
-      : nr.clientsOnline === 0 && nr.answeredWithPresence24h > 0
+      : nr.clientsOnline === 0 && nr.answeredWithAvailability24h > 0
         ? 'critical'
         : 'ok';
   out.push({
     id: 'clients',
     label: 'Node-RED add-ins connected',
     value: counted ? fmt(nr.clientsOnline) : DASH,
-    sub: counted ? fmt(nr.accountsOnline) + ' accounts' : 'Presence subscription ' + (grant || 'not known'),
+    sub: counted ? fmt(nr.accountsOnline) + ' accounts' : 'Availability subscription ' + (grant || 'not known'),
     delta: null,
     trend: null,
     trendNote: 'Live count. No history is kept.',
     status: clients,
     phrase: 'Node-RED add-ins connected',
     statusText: notGranted
-      ? 'The broker did not grant the presence subscription'
+      ? 'The broker did not grant the availability subscription'
       : clients === 'critical'
         ? 'No add-in is connected, but add-ins from version 0.5 answered commands in the last 24 hours'
         : STATUS_TEXT[clients],

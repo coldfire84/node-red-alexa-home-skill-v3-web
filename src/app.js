@@ -170,7 +170,7 @@ const createServer = async () => {
     // never fails start-up
     usage.ensureIndexAsync();
     // Create MQTT ACLs (services/broker-acls.js): if a required one fails
-    // the API will not function, exit; the presence one never stops it
+    // the API will not function, exit; the availability one never stops it
     const acls = await require('./services/broker-acls').setupAsync({
       createACL,
     });
@@ -217,6 +217,13 @@ const listen = async () => {
     } else {
       app_uri = process.env.WEB_HOSTNAME || 'localhost';
       app_id = 'https://' + app_uri;
+    }
+    // Read and render the help articles before taking requests, so the
+    // first visit to a help page (or the sitemap) does not wait for it
+    try {
+      require('./services/help').load();
+    } catch (e) {
+      logger.log('error', '[App] Loading the help articles failed: ' + e.message);
     }
     // Create HTTP Server, to be proxied
     var server = app.listen(port, function () {
@@ -266,6 +273,10 @@ if (!preview.enabled()) {
 require('./loaders/shutdown').onSignals({
   signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
   tasks: [
+    // Tell add-ins the service is going: "offline" on availability/platform,
+    // acknowledged by the broker within 2 s, then the MQTT client ends
+    // (services/platform-availability.js)
+    () => mqtt.availability.stopAsync(),
     // Then write what the sends added to the totals
     () =>
       require('./services/notify')

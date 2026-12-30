@@ -309,8 +309,8 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(run.trigger, 'admin');
       assert.equal(run.by, admin.username);
       assert.ok(run.forecast && run.forecast.backlog && run.forecast.comingUp, 'a forecast');
-      assert.equal(run.limits.perHour, 40);
-      assert.equal(run.limits.maxEmails, 160);
+      assert.equal(run.limits.perHour, 30);
+      assert.equal(run.limits.maxEmails, 120);
       assert.deepEqual(await snapshot(), before);
       assert.equal(mail.length, mails, 'no email');
       assert.equal(await audits(), n + 1, 'one audit entry');

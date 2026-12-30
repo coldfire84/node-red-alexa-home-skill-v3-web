@@ -1,0 +1,27 @@
+# The broker permission test stack (test/broker/run.js starts and removes
+# it). Images are pinned by digest: the broker is the image production runs
+# (iegomez/mosquitto-go-auth 1.9.1-mosquitto_1.6.14), MongoDB holds the
+# accounts and ACL documents it reads. Ports are on 127.0.0.1 only.
+services:
+  mongo:
+    # mongo:5.0.11
+    image: docker.io/library/mongo@sha256:e7a7fdda54cdfdb217d82af7f63cb6e0506bb010208aae7e5a99331ced7de9ed
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root-test-password
+    volumes:
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    # In memory: nothing is left behind
+    tmpfs:
+      - /data/db
+      - /data/configdb
+    ports:
+      - 127.0.0.1:${BROKER_TEST_MONGO_PORT:-27118}:27017
+  broker:
+    # iegomez/mosquitto-go-auth:1.9.1-mosquitto_1.6.14
+    image: docker.io/iegomez/mosquitto-go-auth@sha256:a977d285baa61b9bd740030546317bf2756673cbe004f80007db1249015f5eb1
+    volumes:
+      - ${BROKER_TEST_CONF}:/etc/mosquitto/mosquitto.conf:ro
+      - ${BROKER_TEST_LOG_DIR}:/mosquitto/log
+    ports:
+      - 127.0.0.1:${BROKER_TEST_MQTT_PORT:-18883}:1883

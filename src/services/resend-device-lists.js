@@ -53,6 +53,11 @@ const homegraph = require('./homegraph');
 const { ProgressFile, ProgressFileError } = require('./progress-file');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Our access tokens last an hour (30 minutes before 0.60). Activity is
+// read from token expiry with the shorter lifetime: a token issued in the
+// window is never missed, whichever lifetime it has, and a one-hour token
+// issued up to 30 minutes before the window may count too (sending a
+// device list again is harmless)
 const OAUTH_TOKEN_LIFETIME_MS = 30 * 60 * 1000;
 const LWA_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
 const STATE = { kind: 'resend-device-lists', version: 2 };

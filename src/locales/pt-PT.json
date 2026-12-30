@@ -329,11 +329,8 @@
     "passwordComplexity": "A palavra-passe tem de ter pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "emailFormat": "O endereço de e-mail não tem um formato válido.",
     "usernameFormat": "O nome de utilizador não tem um formato válido.",
-    "verificationSent": "Foi enviado um e-mail de verificação para {{email}}. Verifique a sua conta para utilizar o serviço.",
     "verified": "A sua conta foi verificada. Já pode iniciar sessão.",
     "fillInToken": "Introduza o código do seu e-mail.",
-    "accountNotFoundEmail": "Não foi encontrada nenhuma conta com este endereço de e-mail. Verifique o endereço.",
-    "verificationResent": "Foi enviado um e-mail de verificação para {{email}}.",
     "missingEmail": "Introduza o seu endereço de e-mail.",
     "enterCurrentPassword": "Introduza a sua palavra-passe atual.",
     "tooManyAttempts": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
@@ -342,17 +339,17 @@
     "passwordProblem": "Ocorreu um problema ao definir a nova palavra-passe.",
     "passwordError": "Não foi possível definir a nova palavra-passe.",
     "tokenUnknown": "Este código de reposição não foi reconhecido. Pode ter expirado ou já ter sido utilizado.",
-    "userNotFoundEmail": "Não foi encontrada nenhuma conta com este endereço de e-mail.",
-    "resetSent": "Foi enviado um e-mail de reposição da palavra-passe para {{email}}.",
-    "resetFailed": "Não foi possível enviar o e-mail de reposição da palavra-passe.",
-    "resetError": "Não foi possível criar o e-mail de reposição da palavra-passe.",
     "uniqueNames": "Os seus dispositivos têm de ter nomes diferentes!",
     "lockPin": "Como utilizador do Google Home, tem de definir um PIN para a sua fechadura!",
     "accountUpdateFailed": "Não foi possível atualizar a conta de utilizador!",
     "accountDeleted": "Conta eliminada",
     "duplicateInRequest": "Cada dispositivo só pode aparecer uma vez por pedido.",
     "sessionEnded": "A sua sessão terminou. Inicie sessão novamente e repita a alteração.",
-    "emailChangeNotSent": "Não conseguimos enviar um e-mail para o seu endereço atual, por isso o seu endereço de e-mail não foi alterado. Tente novamente."
+    "emailChangeNotSent": "Não conseguimos enviar um e-mail para o seu endereço atual, por isso o seu endereço de e-mail não foi alterado. Tente novamente.",
+    "signUpSent": "Veja o seu e-mail. Enviámos uma mensagem com o passo seguinte para {{email}}. Pode demorar alguns minutos, por isso veja também a pasta de spam.",
+    "resetMaybeSent": "Se {{email}} pertencer a uma conta, vai receber uma ligação para repor a palavra-passe. Pode demorar alguns minutos, por isso veja também a pasta de spam.",
+    "verifyMaybeSent": "Se {{email}} pertencer a uma conta que ainda precisa de ser verificada, vai receber uma nova ligação. Já verificou? Inicie sessão.",
+    "usernameExists": "Este nome de utilizador já está a ser usado. Escolha outro."
   },
   "email": {
     "verify": {
@@ -415,6 +412,27 @@
       "resetNew": "Até o novo endereço ser verificado, pode repor a sua palavra-passe a partir da página de início de sessão. O e-mail de reposição chega a este endereço.",
       "notYou": "Se não fez esta alteração, envie um e-mail para <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Se não fez esta alteração, envie um e-mail para {{contact}}."
+    },
+    "existing": {
+      "subject": "Já tem uma conta {{brand}}",
+      "heading": "Já tem uma conta",
+      "username": "O seu nome de utilizador é {{username}}.",
+      "signIn": "Iniciar sessão",
+      "signInText": "Inicie sessão em {{url}}",
+      "forgot": "Esqueceu-se da palavra-passe? Defina uma nova em <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Esqueceu-se da palavra-passe? Defina uma nova em {{url}}",
+      "unverified": "Esta conta ainda não foi verificada. Para terminar de a configurar, escolha uma palavra-passe com a ligação abaixo e depois peça um novo e-mail de verificação.",
+      "setPassword": "Escolher uma palavra-passe",
+      "setPasswordText": "Abra esta ligação para escolher uma palavra-passe: {{url}}",
+      "validity": "A ligação funciona uma única vez, nas próximas 24 horas.",
+      "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>"
+    },
+    "resetHelp": {
+      "subject": "Repor a sua palavra-passe do {{brand}}",
+      "heading": "Não conseguimos enviar uma ligação para repor a palavra-passe",
+      "problem": "Recebemos um pedido para repor a palavra-passe da conta {{brand}} com este endereço de e-mail. Este endereço pertence a mais de uma conta, por isso não enviámos nenhuma ligação.",
+      "contact": "Escreva para {{contact}} e ajudamos.",
+      "ignore": "Se não fez este pedido, ignore este e-mail. A sua palavra-passe continua a mesma."
     }
   },
   "legal": {
@@ -666,8 +684,8 @@
   },
   "registerDone": {
     "heading": "Verifique o seu e-mail",
-    "sentTo": "Enviámos uma ligação para verificar a sua conta para:",
-    "openLink": "Abra o e-mail e selecione a ligação para verificar a sua conta. A ligação é válida durante 12 horas.",
+    "sentTo": "Enviámos um e-mail com o passo seguinte para:",
+    "openLink": "Abra o e-mail e siga a ligação. Uma ligação para verificar a sua conta é válida durante 12 horas.",
     "checkSpam": "Se o e-mail não chegou ao fim de alguns minutos, veja a pasta de spam ou de lixo, ou envie-o de novo.",
     "resend": "Enviar o e-mail novamente",
     "signIn": "Iniciar sessão"

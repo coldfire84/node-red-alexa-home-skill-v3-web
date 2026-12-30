@@ -80,7 +80,7 @@
   <section class="stats-section" aria-labelledby="addin-heading">
     <h2 id="addin-heading">Node-RED add-ins</h2>
     <% if (!a.counted) { %>
-    <p class="stats-empty">Connected add-ins are not counted because the broker has not granted the presence subscription. Its state is <%= a.subscription || 'not known' %>.</p>
+    <p class="stats-empty">Connected add-ins are not counted because the broker has not granted the availability subscription. Its state is <%= a.subscription || 'not known' %>.</p>
     <% } else { %>
     <dl class="figures">
       <div><dt>Accounts with an add-in connected</dt><dd><%= fmt(a.accountsOnline) %></dd></div>
@@ -98,9 +98,9 @@
     <% } %>
     <% } %>
     <dl class="figures">
-      <div><dt>Add-ins before version 0.5, active in the last 24 hours</dt><dd><%= fmt(a.withoutPresence24h) %></dd></div>
+      <div><dt>Add-ins before version 0.5, active in the last 24 hours</dt><dd><%= fmt(a.withoutAvailability24h) %></dd></div>
     </dl>
-    <p class="stats-note">Add-ins before version 0.5 send no presence message. They are counted when Node-RED sends state or a response. The app keeps these counts in memory, so they start again from 0 when the app restarts.</p>
+    <p class="stats-note">Add-ins before version 0.5 send no availability message. They are counted when Node-RED sends state or a response. The app keeps these counts in memory, so they start again from 0 when the app restarts.</p>
   </section>
 
   <details class="stats-how">

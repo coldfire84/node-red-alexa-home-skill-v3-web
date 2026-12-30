@@ -10,15 +10,16 @@
 //                     DISCONNECT) or a Request Sync after the account owner
 //                     changed devices
 //   lastSeen.nodeRed  a state or response message from the account's
-//                     Node-RED on the broker, its presence "online" message,
-//                     or a call to the device or state API with the
+//                     Node-RED on the broker, its availability "online"
+//                     message, or a call to the device or state API with the
 //                     account's password (the add-in's editor)
 //   lastSeen.portal   a successful sign-in to the website
 // Nothing else is stored with it: no IP address, browser or device detail.
 //
 // Writes are kept to at most one per account, source and day in each
 // process: an in-memory set remembers what was written today and is
-// cleared when the UTC day changes (or, as a bound, when it gets large).
+// cleared when the UTC day changes. As a bound, when it is full the oldest
+// entry makes room for the new one, so the rest are still remembered.
 // A write is a single updateOne with $max, so it never moves a date
 // backwards and repeating it (after a restart, or from another process)
 // changes nothing. It is fire-and-forget: nothing is read on the request
@@ -43,6 +44,26 @@ const stats = { written: 0, skipped: 0, failed: 0 };
 let currentDay = null; // time value of today's UTC midnight
 let written = new Set(); // source + '/' + username, written today
 let lastWarnAt = 0;
+
+/**
+ * Remembers key for today. Returns false when it was already remembered.
+ * A new day starts an empty set; a full set forgets its oldest entry (the
+ * first in insertion order) rather than all of them, so a busy day does
+ * not bring every account's write back at once.
+ */
+function remember(key) {
+  const day = dayOf(options.now()).getTime();
+  if (day !== currentDay) {
+    currentDay = day;
+    written = new Set();
+  }
+  if (written.has(key)) return false;
+  while (written.size >= options.maxEntries) {
+    written.delete(written.values().next().value);
+  }
+  written.add(key);
+  return true;
+}
 
 /** UTC midnight of date's day. */
 function dayOf(date) {
@@ -75,17 +96,11 @@ function touch(account, source) {
       return Promise.resolve(false);
     }
     const day = dayOf(options.now());
-    if (day.getTime() !== currentDay || written.size >= options.maxEntries) {
-      currentDay = day.getTime();
-      written = new Set();
-    }
-    const key = source + '/' + username;
-    if (written.has(key)) {
+    // Marked before the write: a failed write is not retried today
+    if (!remember(source + '/' + username)) {
       stats.skipped += 1;
       return Promise.resolve(false);
     }
-    // Marked before the write: a failed write is not retried today
-    written.add(key);
     const filter =
       account._id !== undefined ? { _id: account._id } : { username };
     return Account.updateOne(filter, { $max: { ['lastSeen.' + source]: day } })
@@ -121,8 +136,8 @@ const alexaOrNodeRed = (req) =>
 /**
  * A message from the broker: state/<username>/<endpointId> and
  * response/<username>/<endpointId> come from the account's Node-RED, as
- * does presence/<username>/<client> with status "online" (add-in 0.5 and
- * later). Retained presence messages are skipped: they may be older than
+ * does availability/<username>/<client> with status "online" (add-in 0.5 and
+ * later). Retained availability messages are skipped: they may be older than
  * today. Messages services/mqtt-inbound.js rejects (wrong topic shape,
  * oversized, not a JSON object, an empty state message) are not activity.
  */
@@ -130,11 +145,11 @@ function noteBrokerMessage(topic, payload, packet) {
   try {
     const message = parseInbound(topic, payload, packet);
     if (!message) return Promise.resolve(false);
-    if (message.kind === 'presence') {
+    if (message.kind === 'availability') {
       const online = message.payload && message.payload.status === 'online';
       if (message.retained || !online) return Promise.resolve(false);
     }
-    if (message.kind !== 'presence') firstResponse(message.user);
+    if (message.kind !== 'availability') firstResponse(message.user);
     return touch({ username: message.user }, 'nodeRed');
   } catch (e) {
     return Promise.resolve(false);
@@ -152,13 +167,8 @@ function firstResponse(username) {
       return Promise.resolve(false);
     }
     const day = dayOf(options.now());
-    if (day.getTime() !== currentDay || written.size >= options.maxEntries) {
-      currentDay = day.getTime();
-      written = new Set();
-    }
     const key = 'firstResponse/' + username;
-    if (written.has(key)) return Promise.resolve(false);
-    written.add(key);
+    if (!remember(key)) return Promise.resolve(false);
     return Account.updateOne(
       { username, firstResponse: { $exists: false } },
       { $set: { firstResponse: day } }

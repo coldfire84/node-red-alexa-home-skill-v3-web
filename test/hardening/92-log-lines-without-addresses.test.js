@@ -29,6 +29,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const text = await logsOf(async () => {
       const res = await request(app).post('/verify-resend').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
       assert.equal(res.status, 202);
+      await fixtures.mailSettled();
     });
     assert.ok(!text.includes(user.email), 'no address in the log');
     assert.match(text, /Verification email sent/);
@@ -47,6 +48,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(changed.status, 201);
       const asked = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
       assert.equal(asked.status, 202);
+      await fixtures.mailSettled();
     });
     assert.ok(!text.includes(user.email), 'no old address in the log');
     assert.ok(!text.includes(to), 'no new address in the log');

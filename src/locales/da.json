@@ -578,21 +578,15 @@
     "passwordComplexity": "Adgangskoden skal have mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
     "emailFormat": "E-mailadressen har ikke det rigtige format.",
     "usernameFormat": "Brugernavnet har ikke det rigtige format.",
-    "verificationSent": "Der er sendt en bekræftelsesmail til {{email}}. Bekræft din konto for at bruge tjenesten.",
-    "verificationFailed": "Bekræftelsesmailen kunne ikke sendes.",
     "creationFailed": "Kontoen kunne ikke oprettes.",
     "requiredFields": "Udfyld alle felterne.",
-    "emailExists": "Der findes allerede en konto med denne e-mailadresse.",
     "tokenNotFound": "Bekræftelseskoden blev ikke fundet.",
     "tokenAccountNotFound": "Der hører ingen konto til denne bekræftelseskode.",
     "alreadyVerified": "Kontoen er allerede bekræftet.",
     "verified": "Din konto er bekræftet. Du kan nu logge ind.",
     "fillInToken": "Indtast koden fra din e-mail.",
     "updateFailed": "Kontoen kunne ikke opdateres.",
-    "accountNotFoundEmail": "Der blev ikke fundet en konto med denne e-mailadresse. Tjek adressen.",
-    "verificationResent": "Der er sendt en bekræftelsesmail til {{email}}.",
     "missingEmail": "Indtast din e-mailadresse.",
-    "verificationTokenFailed": "Bekræftelsesmailen kunne ikke oprettes og sendes.",
     "enterCurrentPassword": "Indtast din nuværende adgangskode.",
     "tooManyAttempts": "For mange forsøg. Vent et øjeblik, og prøv så igen.",
     "currentPasswordIncorrect": "Den nuværende adgangskode er forkert.",
@@ -600,10 +594,6 @@
     "passwordProblem": "Der opstod et problem med at angive den nye adgangskode.",
     "passwordError": "Den nye adgangskode kunne ikke angives.",
     "tokenUnknown": "Nulstillingskoden blev ikke genkendt. Den er måske udløbet eller allerede brugt.",
-    "userNotFoundEmail": "Der blev ikke fundet en konto med denne e-mailadresse.",
-    "resetSent": "Der er sendt en mail om nulstilling af adgangskoden til {{email}}.",
-    "resetFailed": "Mailen om nulstilling af adgangskoden kunne ikke sendes.",
-    "resetError": "Mailen om nulstilling af adgangskoden kunne ikke oprettes.",
     "renderFailed": "Siden kunne ikke vises!",
     "uniqueNames": "Sørg for, at dine enheder har forskellige navne!",
     "maxDevices": "Du kan have op til {{max}} enheder, hvilket er det maksimale antal, Alexa tillader pr. konto.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Hver enhed må kun forekomme én gang i en anmodning.",
     "changedDuringUpdate": "En enhed blev ændret, mens den blev opdateret. Send opdateringen igen.",
     "sessionEnded": "Din session er udløbet. Log ind igen, og gentag ændringen.",
-    "emailChangeNotSent": "Vi kunne ikke sende en e-mail til din nuværende adresse, så din e-mailadresse er ikke ændret. Prøv igen."
+    "emailChangeNotSent": "Vi kunne ikke sende en e-mail til din nuværende adresse, så din e-mailadresse er ikke ændret. Prøv igen.",
+    "signUpSent": "Tjek din e-mail. Vi har sendt en besked med næste trin til {{email}}. Det kan tage et par minutter, så tjek også din spammappe.",
+    "resetMaybeSent": "Hvis {{email}} hører til en konto, er et link til at nulstille adgangskoden på vej. Det kan tage et par minutter, så tjek også din spammappe.",
+    "verifyMaybeSent": "Hvis {{email}} hører til en konto, der stadig skal bekræftes, er et nyt link på vej. Allerede bekræftet? Log ind.",
+    "usernameExists": "Dette brugernavn er optaget. Vælg et andet."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Indtil den nye adresse er bekræftet, kan du nulstille din adgangskode fra loginsiden. E-mailen til nulstilling kommer til denne adresse.",
       "notYou": "Hvis du ikke har foretaget ændringen, så skriv til os på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Hvis du ikke har foretaget ændringen, så skriv til os på {{contact}}."
+    },
+    "existing": {
+      "subject": "Du har allerede en {{brand}}-konto",
+      "heading": "Du har allerede en konto",
+      "tried": "Nogen, sandsynligvis dig, prøvede at oprette en {{brand}}-konto med denne e-mailadresse. Der findes allerede en konto med denne adresse.",
+      "username": "Dit brugernavn er {{username}}.",
+      "signIn": "Log ind",
+      "signInText": "Log ind på {{url}}",
+      "forgot": "Glemt din adgangskode? Vælg en ny på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Glemt din adgangskode? Vælg en ny på {{url}}",
+      "unverified": "Denne konto er ikke bekræftet endnu. For at gøre den klar skal du vælge en adgangskode med linket nedenfor og derefter bede om en ny bekræftelsesmail.",
+      "setPassword": "Vælg en adgangskode",
+      "setPasswordText": "Åbn dette link for at vælge en adgangskode: {{url}}",
+      "validity": "Linket virker én gang i de næste 24 timer.",
+      "thenVerify": "Bed derefter om en bekræftelsesmail på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Bed derefter om en bekræftelsesmail på {{url}}",
+      "follow": "Hvis knappen ikke virker, så kopiér dette link ind i din browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Hvis det ikke var dig, kan du se bort fra denne e-mail. Intet er ændret."
+    },
+    "resetHelp": {
+      "subject": "Nulstilling af din {{brand}}-adgangskode",
+      "heading": "Vi kunne ikke sende et nulstillingslink",
+      "problem": "Vi har modtaget en anmodning om at nulstille adgangskoden til {{brand}}-kontoen med denne e-mailadresse. Adressen hører til mere end én konto, så vi har ikke sendt et link.",
+      "contact": "Skriv til {{contact}}, så hjælper vi dig.",
+      "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail. Din adgangskode forbliver den samme."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Tjek din e-mail",
-    "sentTo": "Vi har sendt et link til at bekræfte din konto til:",
-    "openLink": "Åbn e-mailen, og vælg linket for at bekræfte din konto. Linket virker i 12 timer.",
+    "sentTo": "Vi har sendt en e-mail med næste trin til:",
+    "openLink": "Åbn e-mailen, og følg linket. Et link til at bekræfte din konto virker i 12 timer.",
     "checkSpam": "Hvis e-mailen ikke er kommet efter et par minutter, så tjek din spam- eller uønsket post-mappe, eller send den igen.",
     "resend": "Send e-mailen igen",
     "signIn": "Log ind"

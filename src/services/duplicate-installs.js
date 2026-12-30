@@ -5,7 +5,7 @@
 // Two copies of an install (a restored backup, a copied folder) share its
 // MQTT client ID. The broker keeps the newest connection and drops the
 // other without publishing its Last Will, so both keep reconnecting and
-// taking over from each other. Each copy says, in its presence message,
+// taking over from each other. Each copy says, in its availability message,
 // a runId made when its Node-RED process started (presence-format.js).
 //
 // Detection, in memory per account and install: one runId, then another,
@@ -14,7 +14,7 @@
 // One runId replacing another (a restart) is not an incident, nor is A, B,
 // C, A. Retained messages (replays to a new subscription) are left out.
 // The map holds at most MAX_ENTRIES installs, and at most
-// MAX_PER_ACCOUNT for one account (any user may publish presence for any
+// MAX_PER_ACCOUNT for one account (any user may publish availability for any
 // client ID of their own), so one account cannot fill it; new ones are not
 // tracked while either is full. A timer drops entries not seen for
 // WINDOW_MS with no open incident.
@@ -129,7 +129,7 @@ function createDuplicateInstalls({
     }
   }
 
-  /** One presence report: username, installId, runId, at (ms). */
+  /** One availability report: username, installId, runId, at (ms). */
   function observe(username, installId, run, time) {
     const id = username + ' ' + installId;
     let entry = entries.get(id);
@@ -173,7 +173,7 @@ function createDuplicateInstalls({
       stats.incidents += 1;
       logger.log(
         'warn',
-        '[Presence] Two copies of one Node-RED install are replacing each other'
+        '[Availability] Two copies of one Node-RED install are replacing each other'
       );
     }
     return entry;
@@ -201,7 +201,8 @@ function createDuplicateInstalls({
           email.html,
           (ok, info) =>
             resolve(ok === true ? 'sent' : (info && info.outcome) || 'failed'),
-          { hideAddress: true }
+          // Service mail: the operational lane (services/mail-budget.js)
+          { hideAddress: true, lane: 'operational' }
         );
       } catch (e) {
         // Thrown before the mail server was reached
@@ -340,7 +341,7 @@ function createDuplicateInstalls({
         await release();
         logger.log(
           'warn',
-          '[Presence] Could not send the two-copies email: ' + outcome
+          '[Availability] Could not send the two-copies email: ' + outcome
         );
         return outcome;
       }
@@ -360,7 +361,7 @@ function createDuplicateInstalls({
       stats.emailsUncertain += 1;
       logger.log(
         'warn',
-        '[Presence] The two-copies email may not have been sent: ' + outcome
+        '[Availability] The two-copies email may not have been sent: ' + outcome
       );
       return 'uncertain';
     } finally {
@@ -376,7 +377,7 @@ function createDuplicateInstalls({
     try {
       if (packet && packet.retain) return null;
       const inbound = parseInbound(topic, message, packet);
-      if (!inbound || inbound.kind !== 'presence' || !inbound.payload) {
+      if (!inbound || inbound.kind !== 'availability' || !inbound.payload) {
         return null;
       }
       const installId = format.installIdOf(inbound.clientId, inbound.user);
@@ -392,7 +393,7 @@ function createDuplicateInstalls({
         stats.emailsFailed += 1;
         logger.log(
           'warn',
-          '[Presence] Could not send the two-copies email: ' +
+          '[Availability] Could not send the two-copies email: ' +
             ((e && e.name) || 'error')
         );
         return 'error';

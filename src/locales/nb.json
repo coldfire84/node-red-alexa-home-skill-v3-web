@@ -578,21 +578,15 @@
     "passwordComplexity": "Passordet må ha minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "emailFormat": "E-postadressen har feil format.",
     "usernameFormat": "Brukernavnet har feil format.",
-    "verificationSent": "En bekreftelses-e-post er sendt til {{email}}. Bekreft kontoen din for å bruke tjenesten.",
-    "verificationFailed": "Bekreftelses-e-posten kunne ikke sendes.",
     "creationFailed": "Kontoen kunne ikke opprettes.",
     "requiredFields": "Fyll ut alle feltene.",
-    "emailExists": "Det finnes allerede en konto med denne e-postadressen.",
     "tokenNotFound": "Fant ikke denne bekreftelseskoden.",
     "tokenAccountNotFound": "Ingen konto hører til denne bekreftelseskoden.",
     "alreadyVerified": "Kontoen er allerede bekreftet.",
     "verified": "Kontoen din er bekreftet. Nå kan du logge på.",
     "fillInToken": "Skriv inn koden fra e-posten.",
     "updateFailed": "Kontoen kunne ikke oppdateres.",
-    "accountNotFoundEmail": "Fant ingen konto med denne e-postadressen. Sjekk adressen.",
-    "verificationResent": "En bekreftelses-e-post er sendt til {{email}}.",
     "missingEmail": "Skriv inn e-postadressen din.",
-    "verificationTokenFailed": "Bekreftelses-e-posten kunne ikke opprettes og sendes.",
     "enterCurrentPassword": "Skriv inn det nåværende passordet ditt.",
     "tooManyAttempts": "For mange forsøk. Vent litt, og prøv igjen.",
     "currentPasswordIncorrect": "Det nåværende passordet er feil.",
@@ -600,10 +594,6 @@
     "passwordProblem": "Det oppstod et problem da det nye passordet skulle angis.",
     "passwordError": "Det nye passordet kunne ikke angis.",
     "tokenUnknown": "Tilbakestillingskoden ble ikke gjenkjent. Den kan ha utløpt eller allerede være brukt.",
-    "userNotFoundEmail": "Fant ingen konto med denne e-postadressen.",
-    "resetSent": "En e-post for tilbakestilling av passord er sendt til {{email}}.",
-    "resetFailed": "E-posten for tilbakestilling av passord kunne ikke sendes.",
-    "resetError": "E-posten for tilbakestilling av passord kunne ikke opprettes.",
     "renderFailed": "Kunne ikke vise siden!",
     "uniqueNames": "Sørg for at enhetene dine har unike navn!",
     "maxDevices": "Du kan ha opptil {{max}} enheter, som er det maksimale antallet Alexa tillater for én konto.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Hver enhet kan bare forekomme én gang i en forespørsel.",
     "changedDuringUpdate": "En enhet ble endret mens den ble oppdatert. Send oppdateringen på nytt.",
     "sessionEnded": "Økten din er utløpt. Logg på igjen, og gjenta endringen.",
-    "emailChangeNotSent": "Vi kunne ikke sende e-post til den nåværende adressen din, så e-postadressen din er ikke endret. Prøv igjen."
+    "emailChangeNotSent": "Vi kunne ikke sende e-post til den nåværende adressen din, så e-postadressen din er ikke endret. Prøv igjen.",
+    "signUpSent": "Sjekk e-posten din. Vi har sendt en melding med neste steg til {{email}}. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
+    "resetMaybeSent": "Hvis {{email}} hører til en konto, er en lenke for å tilbakestille passordet på vei. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
+    "verifyMaybeSent": "Hvis {{email}} hører til en konto som fortsatt må bekreftes, er en ny lenke på vei. Allerede bekreftet? Logg inn.",
+    "usernameExists": "Dette brukernavnet er tatt. Velg et annet."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Til den nye adressen er bekreftet, kan du tilbakestille passordet ditt fra påloggingssiden. E-posten for tilbakestilling kommer til denne adressen.",
       "notYou": "Hvis du ikke gjorde denne endringen, send e-post til oss på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Hvis du ikke gjorde denne endringen, send e-post til oss på {{contact}}."
+    },
+    "existing": {
+      "subject": "Du har allerede en {{brand}}-konto",
+      "heading": "Du har allerede en konto",
+      "tried": "Noen, sannsynligvis du, prøvde å opprette en {{brand}}-konto med denne e-postadressen. Denne adressen har allerede en konto.",
+      "username": "Brukernavnet ditt er {{username}}.",
+      "signIn": "Logg på",
+      "signInText": "Logg inn på {{url}}",
+      "forgot": "Glemt passordet? Velg et nytt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Glemt passordet? Velg et nytt på {{url}}",
+      "unverified": "Denne kontoen er ikke bekreftet ennå. For å gjøre den ferdig, velg et passord med lenken nedenfor, og be deretter om en ny bekreftelses-e-post.",
+      "setPassword": "Velg et passord",
+      "setPasswordText": "Åpne denne lenken for å velge et passord: {{url}}",
+      "validity": "Lenken virker én gang i løpet av de neste 24 timene.",
+      "thenVerify": "Be deretter om en bekreftelses-e-post på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Be deretter om en bekreftelses-e-post på {{url}}",
+      "follow": "Hvis knappen ikke virker, kopierer du denne lenken inn i nettleseren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Hvis dette ikke var deg, kan du se bort fra denne e-posten. Ingenting er endret."
+    },
+    "resetHelp": {
+      "subject": "Tilbakestilling av {{brand}}-passordet ditt",
+      "heading": "Vi kunne ikke sende en lenke for tilbakestilling",
+      "problem": "Vi har mottatt en forespørsel om å tilbakestille passordet til {{brand}}-kontoen med denne e-postadressen. Adressen hører til mer enn én konto, så vi har ikke sendt noen lenke.",
+      "contact": "Skriv til {{contact}}, så hjelper vi deg.",
+      "ignore": "Hvis du ikke ba om dette, kan du se bort fra denne e-posten. Passordet ditt forblir det samme."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Sjekk e-posten din",
-    "sentTo": "Vi har sendt en lenke for å bekrefte kontoen din til:",
-    "openLink": "Åpne e-posten og velg lenken for å bekrefte kontoen din. Lenken virker i 12 timer.",
+    "sentTo": "Vi har sendt en e-post med neste steg til:",
+    "openLink": "Åpne e-posten og følg lenken. En lenke for å bekrefte kontoen din virker i 12 timer.",
     "checkSpam": "Hvis e-posten ikke har kommet etter noen minutter, sjekk søppelpostmappen, eller send den på nytt.",
     "resend": "Send e-posten på nytt",
     "signIn": "Logg på"

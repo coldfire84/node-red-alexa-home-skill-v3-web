@@ -583,21 +583,15 @@
     "passwordComplexity": "La contraseña debe tener al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "emailFormat": "La dirección de correo electrónico no tiene un formato válido.",
     "usernameFormat": "El nombre de usuario no tiene un formato válido.",
-    "verificationSent": "Se ha enviado un correo de verificación a {{email}}. Verifica tu cuenta para usar el servicio.",
-    "verificationFailed": "No se ha podido enviar el correo de verificación.",
     "creationFailed": "No se ha podido crear la cuenta.",
     "requiredFields": "Rellena todos los campos.",
-    "emailExists": "Ya existe una cuenta con esta dirección de correo electrónico.",
     "tokenNotFound": "No se ha encontrado este código de verificación.",
     "tokenAccountNotFound": "No hay ninguna cuenta asociada a este código de verificación.",
     "alreadyVerified": "Esta cuenta ya está verificada.",
     "verified": "Tu cuenta está verificada. Ya puedes iniciar sesión.",
     "fillInToken": "Introduce el código de tu correo.",
     "updateFailed": "No se ha podido actualizar la cuenta.",
-    "accountNotFoundEmail": "No se ha encontrado ninguna cuenta con esta dirección de correo electrónico. Revisa la dirección.",
-    "verificationResent": "Se ha enviado un correo de verificación a {{email}}.",
     "missingEmail": "Introduce tu dirección de correo electrónico.",
-    "verificationTokenFailed": "No se ha podido crear ni enviar el correo de verificación.",
     "enterCurrentPassword": "Introduce tu contraseña actual.",
     "tooManyAttempts": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
     "currentPasswordIncorrect": "La contraseña actual no es correcta.",
@@ -605,10 +599,6 @@
     "passwordProblem": "Ha habido un problema al establecer la nueva contraseña.",
     "passwordError": "No se ha podido establecer la nueva contraseña.",
     "tokenUnknown": "No se reconoce este código de restablecimiento. Puede que haya caducado o que ya se haya usado.",
-    "userNotFoundEmail": "No se ha encontrado ninguna cuenta con esta dirección de correo electrónico.",
-    "resetSent": "Se ha enviado un correo para restablecer la contraseña a {{email}}.",
-    "resetFailed": "No se ha podido enviar el correo para restablecer la contraseña.",
-    "resetError": "No se ha podido crear el correo para restablecer la contraseña.",
     "renderFailed": "¡No se ha podido mostrar la página!",
     "uniqueNames": "¡Asegúrate de que tus dispositivos tengan nombres únicos!",
     "maxDevices": "Puedes tener hasta {{max}} dispositivos, el máximo que Alexa permite por cuenta.",
@@ -623,7 +613,11 @@
     "duplicateInRequest": "Cada dispositivo solo puede aparecer una vez por solicitud.",
     "changedDuringUpdate": "Un dispositivo ha cambiado mientras se actualizaba; vuelve a enviar la actualización.",
     "sessionEnded": "Tu sesión ha caducado. Vuelve a iniciar sesión y repite el cambio.",
-    "emailChangeNotSent": "No pudimos enviar un correo a tu dirección actual, así que tu dirección no ha cambiado. Inténtalo de nuevo."
+    "emailChangeNotSent": "No pudimos enviar un correo a tu dirección actual, así que tu dirección no ha cambiado. Inténtalo de nuevo.",
+    "signUpSent": "Revisa tu correo. Hemos enviado un mensaje con el siguiente paso a {{email}}. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
+    "resetMaybeSent": "Si {{email}} pertenece a una cuenta, te llegará un enlace para restablecer la contraseña. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
+    "verifyMaybeSent": "Si {{email}} pertenece a una cuenta que aún no está verificada, te llegará un enlace nuevo. ¿Ya está verificada? Inicia sesión.",
+    "usernameExists": "Este nombre de usuario ya está en uso. Elige otro."
   },
   "email": {
     "verify": {
@@ -692,6 +686,31 @@
       "resetNew": "Hasta que se verifique la nueva dirección, puedes restablecer tu contraseña desde la página de inicio de sesión. El correo para restablecerla llega a esta dirección.",
       "notYou": "Si no hiciste este cambio, escríbenos a <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Si no hiciste este cambio, escríbenos a {{contact}}."
+    },
+    "existing": {
+      "subject": "Ya tienes una cuenta de {{brand}}",
+      "heading": "Ya tienes una cuenta",
+      "tried": "Alguien, probablemente tú, ha intentado crear una cuenta de {{brand}} con esta dirección de correo. Esta dirección ya tiene una cuenta.",
+      "username": "Tu nombre de usuario es {{username}}.",
+      "signIn": "Iniciar sesión",
+      "signInText": "Inicia sesión en {{url}}",
+      "forgot": "¿Has olvidado la contraseña? Elige una nueva en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "¿Has olvidado la contraseña? Elige una nueva en {{url}}",
+      "unverified": "Esta cuenta aún no está verificada. Para terminar de configurarla, elige una contraseña con el enlace de abajo y después pide un nuevo correo de verificación.",
+      "setPassword": "Elegir una contraseña",
+      "setPasswordText": "Abre este enlace para elegir una contraseña: {{url}}",
+      "validity": "El enlace funciona una sola vez durante las próximas 24 horas.",
+      "thenVerify": "Después, pide un correo de verificación en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Después, pide un correo de verificación en {{url}}",
+      "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Si no has sido tú, puedes ignorar este correo. No ha cambiado nada."
+    },
+    "resetHelp": {
+      "subject": "Restablecer tu contraseña de {{brand}}",
+      "heading": "No hemos podido enviar un enlace para restablecerla",
+      "problem": "Hemos recibido una solicitud para restablecer la contraseña de la cuenta de {{brand}} con esta dirección de correo. Esta dirección pertenece a más de una cuenta, así que no hemos enviado ningún enlace.",
+      "contact": "Escribe a {{contact}} y te ayudaremos.",
+      "ignore": "Si no lo has solicitado, ignora este correo. Tu contraseña no cambiará."
     }
   },
   "legal": {
@@ -1061,8 +1080,8 @@
   },
   "registerDone": {
     "heading": "Revisa tu correo",
-    "sentTo": "Hemos enviado un enlace para verificar tu cuenta a:",
-    "openLink": "Abre el correo y selecciona el enlace para verificar tu cuenta. El enlace es válido durante 12 horas.",
+    "sentTo": "Hemos enviado un correo con el siguiente paso a:",
+    "openLink": "Abre el correo y sigue su enlace. Un enlace para verificar tu cuenta funciona durante 12 horas.",
     "checkSpam": "Si el correo no ha llegado en unos minutos, revisa la carpeta de spam o correo no deseado, o envíalo de nuevo.",
     "resend": "Volver a enviar el correo",
     "signIn": "Iniciar sesión"

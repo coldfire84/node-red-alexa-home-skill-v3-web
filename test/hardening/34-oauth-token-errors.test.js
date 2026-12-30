@@ -48,7 +48,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await t.test('an access token that cannot be saved is not handed out', async () => {
       const user = await fixtures.createUser();
       const application = await fixtures.createApplication('save.example.test');
-      const grant = await oauthModels.GrantCode.create({ user: user._id, application: application._id, active: true });
+      const grant = await oauthModels.GrantCode.create({ user: user._id, application: application._id, active: true, codeExpires: new Date(Date.now() + 60000), codeRedirectUri: 'https://save.example.test/callback' });
       const save = oauthModels.AccessToken.prototype.save;
       oauthModels.AccessToken.prototype.save = function () {
         return Promise.reject(new Error('save failed'));
@@ -83,7 +83,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         })
       );
       assert.deepEqual(escaped, [], 'no exception escapes to the process');
-      assert.equal(res.status, 403);
+      assert.equal(res.status, 400);
       assert.equal(res.body.error, 'invalid_grant');
     });
 
@@ -110,6 +110,36 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.deepEqual(outcome.escaped, [], 'no exception escapes to the process');
       assert.equal(outcome.res.status, 500);
       assert.equal(outcome.res.body.access_token, undefined);
+    });
+
+    await t.test('a server fault answers 500 server_error, with no database detail', async () => {
+      const user = await fixtures.createUser();
+      const application = await fixtures.createApplication('fault.example.test');
+      await oauthModels.GrantCode.create({ user: user._id, application: application._id, active: true });
+      const refresh = await oauthModels.RefreshToken.create({ user: user._id, application: application._id });
+      const findOne = oauthModels.GrantCode.findOne;
+      oauthModels.GrantCode.findOne = () => {
+        const e = new Error('E11000 duplicate key error collection: users.grantcodes index: code_1 dup key');
+        e.name = 'MongoServerError';
+        e.code = 11000;
+        return Promise.reject(e);
+      };
+      let outcome;
+      try {
+        outcome = await catchingEscapes(() =>
+          exchange({
+            grant_type: 'refresh_token',
+            refresh_token: refresh.token,
+            client_id: String(application.oauth_id),
+            client_secret: application.oauth_secret,
+          })
+        );
+      } finally {
+        oauthModels.GrantCode.findOne = findOne;
+      }
+      assert.equal(outcome.res.status, 500);
+      assert.equal(outcome.res.body.error, 'server_error');
+      assert.doesNotMatch(JSON.stringify(outcome.res.body), /E11000|grantcodes|duplicate|11000/);
     });
 
   } finally {

@@ -69,10 +69,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const tries = [
       [form(base + '&client_id=' + id + '&client_id=' + id + '&client_secret=' + secret), 400, 'invalid_request'],
       [form(base + '&client_id=' + id + '&client_secret=' + secret + '&client_secret=' + secret), 400, 'invalid_request'],
-      [form(base + '&refresh_token=' + refresh.token + '&client_id=' + id + '&client_secret=' + secret), 403, 'invalid_grant'],
+      [form(base + '&refresh_token=' + refresh.token + '&client_id=' + id + '&client_secret=' + secret), 400, 'invalid_grant'],
       [exchange({ client_id: id, client_secret: 12345 }, false), 400, 'invalid_request'],
-      [exchange({ client_id: id, client_secret: secret, refresh_token: 12345 }, false), 403, 'invalid_grant'],
-      [exchange({ client_id: id, client_secret: secret, grant_type: 'authorization_code', code: 12345, redirect_uri: REDIRECT }, false), 403, 'invalid_grant'],
+      [exchange({ client_id: id, client_secret: secret, refresh_token: 12345 }, false), 400, 'invalid_grant'],
+      [exchange({ client_id: id, client_secret: secret, grant_type: 'authorization_code', code: 12345, redirect_uri: REDIRECT }, false), 400, 'invalid_grant'],
     ];
     for (const [pending, status, error] of tries) {
       const res = await pending;

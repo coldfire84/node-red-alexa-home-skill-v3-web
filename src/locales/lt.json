@@ -588,21 +588,15 @@
     "passwordComplexity": "Slaptažodyje turi būti ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "emailFormat": "Netinkamas el. pašto adreso formatas.",
     "usernameFormat": "Netinkamas naudotojo vardo formatas.",
-    "verificationSent": "Patvirtinimo laiškas išsiųstas adresu {{email}}. Patvirtinkite paskyrą, kad galėtumėte naudotis paslauga.",
-    "verificationFailed": "Nepavyko išsiųsti patvirtinimo laiško.",
     "creationFailed": "Nepavyko sukurti paskyros.",
     "requiredFields": "Užpildykite visus laukus.",
-    "emailExists": "Paskyra su šiuo el. pašto adresu jau yra.",
     "tokenNotFound": "Šis patvirtinimo kodas nerastas.",
     "tokenAccountNotFound": "Su šiuo patvirtinimo kodu nesusieta jokia paskyra.",
     "alreadyVerified": "Ši paskyra jau patvirtinta.",
     "verified": "Jūsų paskyra patvirtinta. Dabar galite prisijungti.",
     "fillInToken": "Įveskite kodą iš laiško.",
     "updateFailed": "Nepavyko atnaujinti paskyros.",
-    "accountNotFoundEmail": "Paskyra su šiuo el. pašto adresu nerasta. Patikrinkite adresą.",
-    "verificationResent": "Patvirtinimo laiškas išsiųstas adresu {{email}}.",
     "missingEmail": "Įveskite el. pašto adresą.",
-    "verificationTokenFailed": "Nepavyko sukurti ir išsiųsti patvirtinimo laiško.",
     "enterCurrentPassword": "Įveskite dabartinį slaptažodį.",
     "tooManyAttempts": "Per daug bandymų. Palaukite akimirką ir bandykite dar kartą.",
     "currentPasswordIncorrect": "Neteisingas dabartinis slaptažodis.",
@@ -610,10 +604,6 @@
     "passwordProblem": "Nustatant naują slaptažodį kilo problema.",
     "passwordError": "Nepavyko nustatyti naujo slaptažodžio.",
     "tokenUnknown": "Šis atkūrimo kodas neatpažintas. Galbūt jo galiojimas baigėsi arba jis jau panaudotas.",
-    "userNotFoundEmail": "Paskyra su šiuo el. pašto adresu nerasta.",
-    "resetSent": "Slaptažodžio atkūrimo laiškas išsiųstas adresu {{email}}.",
-    "resetFailed": "Nepavyko išsiųsti slaptažodžio atkūrimo laiško.",
-    "resetError": "Nepavyko sukurti slaptažodžio atkūrimo laiško.",
     "renderFailed": "Nepavyko atvaizduoti puslapio!",
     "uniqueNames": "Įsitikinkite, kad jūsų įrenginių pavadinimai nesikartoja!",
     "maxDevices": "Galite turėti iki {{max}} įrenginių – tai didžiausias Alexa vienai paskyrai leidžiamas skaičius.",
@@ -628,7 +618,11 @@
     "duplicateInRequest": "Kiekvienas įrenginys užklausoje gali būti tik vieną kartą.",
     "changedDuringUpdate": "Įrenginys pasikeitė jį atnaujinant, išsiųskite atnaujinimą dar kartą.",
     "sessionEnded": "Jūsų seansas baigėsi. Prisijunkite iš naujo ir pakartokite pakeitimą.",
-    "emailChangeNotSent": "Nepavyko išsiųsti laiško jūsų dabartiniu adresu, todėl el. pašto adresas nepakeistas. Bandykite dar kartą."
+    "emailChangeNotSent": "Nepavyko išsiųsti laiško jūsų dabartiniu adresu, todėl el. pašto adresas nepakeistas. Bandykite dar kartą.",
+    "signUpSent": "Patikrinkite el. paštą. Išsiuntėme laišką su kitu žingsniu adresu {{email}}. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
+    "resetMaybeSent": "Jei {{email}} priklauso paskyrai, slaptažodžio atkūrimo nuoroda jau siunčiama. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
+    "verifyMaybeSent": "Jei {{email}} priklauso paskyrai, kurios dar reikia patvirtinti, nauja nuoroda jau siunčiama. Jau patvirtinta? Prisijunkite.",
+    "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą."
   },
   "email": {
     "verify": {
@@ -697,6 +691,31 @@
       "resetNew": "Kol naujas adresas nepatvirtintas, slaptažodį galite atkurti prisijungimo puslapyje. Atkūrimo laiškas ateis šiuo adresu.",
       "notYou": "Jei pakeitimo neatlikote, parašykite mums adresu <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Jei pakeitimo neatlikote, parašykite mums adresu {{contact}}."
+    },
+    "existing": {
+      "subject": "Jūs jau turite {{brand}} paskyrą",
+      "heading": "Jūs jau turite paskyrą",
+      "tried": "Kažkas, tikriausiai jūs, bandė sukurti {{brand}} paskyrą šiuo el. pašto adresu. Šiuo adresu paskyra jau yra.",
+      "username": "Jūsų naudotojo vardas: {{username}}.",
+      "signIn": "Prisijungti",
+      "signInText": "Prisijunkite adresu {{url}}",
+      "forgot": "Pamiršote slaptažodį? Nustatykite naują adresu <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Pamiršote slaptažodį? Nustatykite naują adresu {{url}}",
+      "unverified": "Ši paskyra dar nepatvirtinta. Kad užbaigtumėte jos kūrimą, pasirinkite slaptažodį naudodami toliau esančią nuorodą, tada paprašykite naujo patvirtinimo laiško.",
+      "setPassword": "Pasirinkti slaptažodį",
+      "setPasswordText": "Atidarykite šią nuorodą ir pasirinkite slaptažodį: {{url}}",
+      "validity": "Nuoroda veikia vieną kartą per artimiausias 24 valandas.",
+      "thenVerify": "Tada paprašykite patvirtinimo laiško adresu <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Tada paprašykite patvirtinimo laiško adresu {{url}}",
+      "follow": "Jei mygtukas neveikia, nukopijuokite šią nuorodą į naršyklę: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jei tai buvote ne jūs, šio laiško galite nepaisyti. Niekas nepakeista."
+    },
+    "resetHelp": {
+      "subject": "{{brand}} slaptažodžio atkūrimas",
+      "heading": "Negalėjome išsiųsti atkūrimo nuorodos",
+      "problem": "Gavome prašymą atkurti {{brand}} paskyros, susietos su šiuo el. pašto adresu, slaptažodį. Šis adresas priklauso daugiau nei vienai paskyrai, todėl nuorodos neišsiuntėme.",
+      "contact": "Parašykite adresu {{contact}} ir mes jums padėsime.",
+      "ignore": "Jei to neprašėte, nekreipkite dėmesio į šį laišką. Jūsų slaptažodis nesikeis."
     }
   },
   "legal": {
@@ -1071,8 +1090,8 @@
   },
   "registerDone": {
     "heading": "Patikrinkite el. paštą",
-    "sentTo": "Paskyros patvirtinimo nuorodą išsiuntėme adresu:",
-    "openLink": "Atidarykite laišką ir pasirinkite nuorodą, kad patvirtintumėte paskyrą. Nuoroda galioja 12 valandų.",
+    "sentTo": "Išsiuntėme laišką su kitu žingsniu adresu:",
+    "openLink": "Atidarykite laišką ir spustelėkite jame esančią nuorodą. Paskyros patvirtinimo nuoroda galioja 12 valandų.",
     "checkSpam": "Jei laiškas neatėjo per kelias minutes, patikrinkite šlamšto aplanką arba išsiųskite jį dar kartą.",
     "resend": "Išsiųsti laišką dar kartą",
     "signIn": "Prisijungti"

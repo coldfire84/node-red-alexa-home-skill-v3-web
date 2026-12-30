@@ -210,18 +210,26 @@
       input.setAttribute('aria-expanded', results.length ? 'true' : 'false');
       status.textContent = results.length ? say('helpClient.resultsFound', String(results.length), { count: results.length }) : say('helpClient.noResults', '');
     }
+    // Each search has a turn; Escape or a click elsewhere ends the current
+    // one, so a search still waiting (its timer, or the index loading)
+    // does not open the list again once it is closed
     var timer;
+    var turn = 0;
+    function dismiss() { clearTimeout(timer); turn += 1; close(); }
     input.addEventListener('input', function () {
       clearTimeout(timer);
       var query = input.value.trim();
+      var mine = ++turn;
       timer = setTimeout(function () {
-        loadIndex().then(function (data) { show(window.helpSearch.search(data, query, 30), query); });
+        loadIndex().then(function (data) {
+          if (mine === turn) show(window.helpSearch.search(data, query, 30), query);
+        });
       }, 120);
     });
     input.addEventListener('focus', loadIndex);
     input.addEventListener('keydown', function (e) {
       var options = box.querySelectorAll('[role="option"]');
-      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Escape') { dismiss(); return; }
       if (box.hidden || !options.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -233,6 +241,6 @@
         window.location.href = options[active].href;
       }
     });
-    document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) dismiss(); });
   });
 })();

@@ -583,21 +583,15 @@
     "passwordComplexity": "La password deve avere almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "emailFormat": "L'indirizzo email non è nel formato corretto.",
     "usernameFormat": "Il nome utente non è nel formato corretto.",
-    "verificationSent": "È stata inviata un'email di verifica a {{email}}. Verifica il tuo account per usare il servizio.",
-    "verificationFailed": "Non è stato possibile inviare l'email di verifica.",
     "creationFailed": "Non è stato possibile creare l'account.",
     "requiredFields": "Compila tutti i campi.",
-    "emailExists": "Esiste già un account con questo indirizzo email.",
     "tokenNotFound": "Questo codice di verifica non è stato trovato.",
     "tokenAccountNotFound": "Nessun account corrisponde a questo codice di verifica.",
     "alreadyVerified": "Questo account è già verificato.",
     "verified": "Il tuo account è verificato. Ora puoi accedere.",
     "fillInToken": "Inserisci il codice ricevuto via email.",
     "updateFailed": "Non è stato possibile aggiornare l'account.",
-    "accountNotFoundEmail": "Nessun account trovato con questo indirizzo email. Controlla l'indirizzo.",
-    "verificationResent": "È stata inviata un'email di verifica a {{email}}.",
     "missingEmail": "Inserisci il tuo indirizzo email.",
-    "verificationTokenFailed": "Non è stato possibile creare e inviare l'email di verifica.",
     "enterCurrentPassword": "Inserisci la password attuale.",
     "tooManyAttempts": "Troppi tentativi. Attendi un momento, poi riprova.",
     "currentPasswordIncorrect": "La password attuale non è corretta.",
@@ -605,10 +599,6 @@
     "passwordProblem": "Si è verificato un problema durante l'impostazione della nuova password.",
     "passwordError": "Non è stato possibile impostare la nuova password.",
     "tokenUnknown": "Questo codice di reimpostazione non è riconosciuto. Potrebbe essere scaduto o essere già stato usato.",
-    "userNotFoundEmail": "Nessun account trovato con questo indirizzo email.",
-    "resetSent": "È stata inviata un'email per reimpostare la password a {{email}}.",
-    "resetFailed": "Non è stato possibile inviare l'email per reimpostare la password.",
-    "resetError": "Non è stato possibile creare l'email per reimpostare la password.",
     "renderFailed": "Impossibile mostrare la pagina!",
     "uniqueNames": "Assicurati che i tuoi dispositivi abbiano nomi diversi!",
     "maxDevices": "Puoi avere fino a {{max}} dispositivi, il massimo consentito da Alexa per un account.",
@@ -623,7 +613,11 @@
     "duplicateInRequest": "Ogni dispositivo può comparire una sola volta in una richiesta.",
     "changedDuringUpdate": "Un dispositivo è cambiato durante l'aggiornamento: invia di nuovo l'aggiornamento.",
     "sessionEnded": "La sessione è scaduta. Accedi di nuovo, poi ripeti la modifica.",
-    "emailChangeNotSent": "Non siamo riusciti a inviare un'email al tuo indirizzo attuale, quindi il tuo indirizzo email non è cambiato. Riprova."
+    "emailChangeNotSent": "Non siamo riusciti a inviare un'email al tuo indirizzo attuale, quindi il tuo indirizzo email non è cambiato. Riprova.",
+    "signUpSent": "Controlla la tua email. Abbiamo inviato a {{email}} un messaggio con il passo successivo. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
+    "resetMaybeSent": "Se {{email}} appartiene a un account, è in arrivo un link per reimpostare la password. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
+    "verifyMaybeSent": "Se {{email}} appartiene a un account ancora da verificare, è in arrivo un nuovo link. Già verificato? Accedi.",
+    "usernameExists": "Questo nome utente è già in uso. Scegline un altro."
   },
   "email": {
     "verify": {
@@ -692,6 +686,31 @@
       "resetNew": "Finché il nuovo indirizzo non è verificato, puoi reimpostare la password dalla pagina di accesso. L'email di reimpostazione arriva a questo indirizzo.",
       "notYou": "Se non hai fatto tu questa modifica, scrivici a <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Se non hai fatto tu questa modifica, scrivici a {{contact}}."
+    },
+    "existing": {
+      "subject": "Hai già un account {{brand}}",
+      "heading": "Hai già un account",
+      "tried": "Qualcuno, probabilmente tu, ha provato a creare un account {{brand}} con questo indirizzo email. Questo indirizzo ha già un account.",
+      "username": "Il tuo nome utente è {{username}}.",
+      "signIn": "Accedi",
+      "signInText": "Accedi su {{url}}",
+      "forgot": "Hai dimenticato la password? Scegline una nuova su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Hai dimenticato la password? Scegline una nuova su {{url}}",
+      "unverified": "Questo account non è ancora verificato. Per completarne la configurazione, scegli una password con il link qui sotto, poi chiedi una nuova email di verifica.",
+      "setPassword": "Scegli una password",
+      "setPasswordText": "Apri questo link per scegliere una password: {{url}}",
+      "validity": "Il link funziona una sola volta, per le prossime 24 ore.",
+      "thenVerify": "Poi chiedi un’email di verifica su <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Poi chiedi un’email di verifica su {{url}}",
+      "follow": "Se il pulsante non funziona, copia questo link nel browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Se non sei stato tu, puoi ignorare questa email. Non è cambiato nulla."
+    },
+    "resetHelp": {
+      "subject": "Reimpostare la password di {{brand}}",
+      "heading": "Non abbiamo potuto inviare un link di reimpostazione",
+      "problem": "Abbiamo ricevuto una richiesta di reimpostare la password dell’account {{brand}} con questo indirizzo email. L’indirizzo appartiene a più di un account, quindi non abbiamo inviato alcun link.",
+      "contact": "Scrivi a {{contact}} e ti aiuteremo.",
+      "ignore": "Se non hai fatto tu questa richiesta, ignora questa email. La tua password resta invariata."
     }
   },
   "legal": {
@@ -1061,8 +1080,8 @@
   },
   "registerDone": {
     "heading": "Controlla la tua email",
-    "sentTo": "Abbiamo inviato un link per verificare il tuo account a:",
-    "openLink": "Apri l'email e seleziona il link per verificare il tuo account. Il link è valido per 12 ore.",
+    "sentTo": "Abbiamo inviato un’email con il passo successivo a:",
+    "openLink": "Apri l’email e segui il link. Un link per verificare l’account funziona per 12 ore.",
     "checkSpam": "Se l'email non è arrivata dopo qualche minuto, controlla la cartella spam o posta indesiderata, oppure inviala di nuovo.",
     "resend": "Invia di nuovo l'email",
     "signIn": "Accedi"

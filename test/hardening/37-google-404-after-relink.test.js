@@ -32,15 +32,21 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   // Google links the account (again): the code exchange at our OAuth
   // server, as Google makes it. The grant step keeps one grant per account
-  // and application, and with a token still valid our server hands the same
-  // one out again: nothing new is stored then.
+  // and application and gives it a new code each time (as here), and with a
+  // token still valid our server hands the same one out again: nothing new
+  // is stored then.
   async function googleLinks(user) {
     const grant =
       (await oauthModels.GrantCode.findOne({ user: user._id, application: google._id })) ||
       (await oauthModels.GrantCode.create({ user: user._id, application: google._id, active: true }));
+    const code = 'relink-' + crypto.randomBytes(12).toString('hex');
+    await oauthModels.GrantCode.updateOne(
+      { _id: grant._id },
+      { $set: { code, codeExpires: new Date(Date.now() + 60000), codeUsedAt: null, codeRedirectUri: 'https://oauth-redirect.googleusercontent.com/r/test' } }
+    );
     const res = await request(app).post('/auth/exchange').type('form').send({
       grant_type: 'authorization_code',
-      code: grant.code,
+      code,
       redirect_uri: 'https://oauth-redirect.googleusercontent.com/r/test',
       client_id: String(google.oauth_id),
       client_secret: google.oauth_secret,

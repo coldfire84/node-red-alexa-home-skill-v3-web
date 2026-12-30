@@ -363,20 +363,23 @@ const FIELD_VALUES = {
 // A value written so that what the portal's form sends back for an
 // unchanged field compares equal to what is stored: numbers as text (form
 // inputs are text), array order and object key order ignored, and an
-// empty value ('', null or missing) the same as any other empty value.
+// empty value ('', null or missing) the same as any other empty value. An
+// object's empty values count as missing, so a range the form reads back
+// from empty inputs ({ temperatureMinK: '', temperatureMaxK: '' }) equals
+// no range stored, and one with every value empty is itself empty.
 function comparable(value) {
   if (value === undefined || value === null || value === '') return '-';
   if (typeof value === 'number') return 's' + JSON.stringify(String(value));
   if (typeof value === 'string') return 's' + JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(comparable).sort() + ']';
   if (typeof value === 'object') {
+    const entries = Object.keys(value)
+      .sort()
+      .map((k) => [k, comparable(value[k])])
+      .filter(([, v]) => v !== '-');
+    if (entries.length === 0) return '-';
     return (
-      '{' +
-      Object.keys(value)
-        .sort()
-        .map((k) => JSON.stringify(k) + ':' + comparable(value[k]))
-        .join(',') +
-      '}'
+      '{' + entries.map(([k, v]) => JSON.stringify(k) + ':' + v).join(',') + '}'
     );
   }
   return String(value);
@@ -538,6 +541,7 @@ module.exports = {
   hasHeatOrCool,
   problems,
   newProblems,
+  unchanged,
   unsendable,
   alexaDefaults,
   trimDescription,

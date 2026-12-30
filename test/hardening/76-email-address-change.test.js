@@ -190,6 +190,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const since = mail.length;
     const resend = await request(app).post('/verify-resend').set('Origin', SITE_ORIGIN).type('form').send({ email: to });
     assert.equal(resend.status, 202);
+    await fixtures.mailSettled();
     assert.equal((await verify(linkTo(to, since))).status, 202);
   });
 
@@ -364,9 +365,15 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const { user, agent } = await signedIn();
     const to = unique('reset-pending');
     await save(agent, user, to);
-    const reset = (email) => request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
+    // The same answer for every address (109-email-enumeration): what was
+    // sent tells which address can reset
+    const reset = async (email) => {
+      const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
+      await fixtures.mailSettled();
+      return res;
+    };
     let since = mail.length;
-    assert.equal((await reset(to)).status, 400);
+    assert.equal((await reset(to)).status, 202);
     assert.equal(mail.length, since);
     assert.equal((await reset(user.email)).status, 202);
     assert.equal(mailTo(user.email, since).length, 1);
@@ -374,11 +381,14 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     since = mail.length;
     const resend = await request(app).post('/verify-resend').set('Origin', SITE_ORIGIN).type('form').send({ email: to });
     assert.equal(resend.status, 202);
+    await fixtures.mailSettled();
     assert.equal((await verify(linkTo(to, since))).status, 202);
     since = mail.length;
     assert.equal((await reset(to)).status, 202);
     assert.equal(mailTo(to, since).length, 1);
-    assert.equal((await reset(user.email)).status, 400);
+    since = mail.length;
+    assert.equal((await reset(user.email)).status, 202);
+    assert.equal(mailTo(user.email, since).length, 0);
   });
 
   await t.test('the address an account is changing from stays reserved', async () => {

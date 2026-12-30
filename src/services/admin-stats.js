@@ -27,7 +27,7 @@ const {
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
-const presenceFormat = require('./presence-format');
+const availabilityFormat = require('./presence-format');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -54,6 +54,18 @@ const ACTIVE_WINDOWS = { day: 0, week: 6, month: 29 };
 // something, or a sign-in to the portal); Node-RED messages are automatic
 const USER_SOURCES = ['alexa', 'google', 'portal'];
 const AUTOMATIC_SOURCES = ['nodeRed'];
+
+/** Mail by lane since start, and the hourly limits (services/mail-budget.js). */
+function mailLanes() {
+  const budget = require('./mail-budget').shared();
+  return {
+    perHour: budget.perHour,
+    operationalPerHour: budget.operationalPerHour,
+    account: Object.assign({}, budget.stats.lanes.account),
+    operational: Object.assign({}, budget.stats.lanes.operational),
+  };
+}
+
 // Stored values outside the published lists are counted together, so text
 // typed by a user never reaches the page
 const KNOWN_CATEGORIES = new Set(deviceRules.DISPLAY_CATEGORIES);
@@ -209,7 +221,7 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
             $group: {
               _id: {
                 $cond: [
-                  { $in: ['$addInVersion', presenceFormat.BUCKETS] },
+                  { $in: ['$addInVersion', availabilityFormat.BUCKETS] },
                   '$addInVersion',
                   'unknown',
                 ],
@@ -285,7 +297,7 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
     createdUnknown: unknownCreated,
     seen,
     // Every group, in the fixed order
-    addInVersions: presenceFormat.BUCKETS.map((version) => {
+    addInVersions: availabilityFormat.BUCKETS.map((version) => {
       const row = (result.addIn || []).find((r) => r._id === version);
       return { version, accounts: row ? row.count : 0 };
     }),
@@ -546,7 +558,15 @@ function inTimePercentile(latency, p, deadlines) {
     for (const [field, low, high] of BUCKET_BOUNDS) {
       if (high === Infinity || low >= deadline) continue;
       const n = Number(latency[platform + '.' + field]) || 0;
-      if (n > 0) parts.push({ low, high: Math.min(high, deadline), capped: high > deadline, n });
+      if (n === 0) continue;
+      // The platforms' counts for the same range are one bucket, so a rank
+      // is placed across all of it, not within one platform's share
+      const top = Math.min(high, deadline);
+      const same = parts.find((x) => x.low === low && x.high === top);
+      if (same) {
+        same.n += n;
+        same.capped = same.capped || high > deadline;
+      } else parts.push({ low, high: top, capped: high > deadline, n });
     }
   }
   const total = parts.reduce((s, x) => s + x.n, 0);
@@ -805,10 +825,22 @@ function createAdminStats({
       addInRecording: addInVersions ? addInVersions.summary().enabled : null,
       // Two copies of one install replacing each other: counts since start
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
-      // Presence whose client ID names another account, dropped
-      presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
-      // Whether start-up wrote the presence ACL (services/broker-acls.js)
-      presenceAcl: require('./broker-acls').presenceState(),
+      // Availability whose client ID names another account, dropped
+      availabilityOtherAccount: require('./mqtt-inbound').stats.otherAccount,
+      // The service's availability message as this process last published
+      // it (services/platform-availability.js)
+      platformAvailability: require('./platform-availability').record(),
+      // Whether start-up wrote the availability ACL (services/broker-acls.js)
+      availabilityAcl: require('./broker-acls').availabilityState(),
+      // Whether accounts have only the narrow broker access, and the
+      // superusers other than the service account (services/broker-acls.js)
+      brokerAccess: require('./broker-acls').accessState(),
+      brokerSuperusers: require('./broker-acls').superuserCount(),
+      // Account emails sent, failed and held back by the limits, and all
+      // mail by lane: let through and held back by the hourly ceiling
+      // (services/account-mail.js, services/mail-budget.js)
+      accountMail: Object.assign({}, require('./account-mail').stats),
+      mailLanes: mailLanes(),
     });
   }
 

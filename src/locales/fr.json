@@ -583,21 +583,15 @@
     "passwordComplexity": "Le mot de passe doit comporter au moins 12 caractères, avec des majuscules, des minuscules et un chiffre ou un symbole.",
     "emailFormat": "L'adresse e-mail n'est pas au bon format.",
     "usernameFormat": "Le nom d'utilisateur n'est pas au bon format.",
-    "verificationSent": "Un e-mail de vérification a été envoyé à {{email}}. Vérifiez votre compte pour utiliser le service.",
-    "verificationFailed": "L'e-mail de vérification n'a pas pu être envoyé.",
     "creationFailed": "Le compte n'a pas pu être créé.",
     "requiredFields": "Remplissez tous les champs.",
-    "emailExists": "Un compte avec cette adresse e-mail existe déjà.",
     "tokenNotFound": "Ce code de vérification est introuvable.",
     "tokenAccountNotFound": "Aucun compte ne correspond à ce code de vérification.",
     "alreadyVerified": "Ce compte est déjà vérifié.",
     "verified": "Votre compte est vérifié. Vous pouvez maintenant vous connecter.",
     "fillInToken": "Saisissez le code reçu par e-mail.",
     "updateFailed": "Le compte n'a pas pu être mis à jour.",
-    "accountNotFoundEmail": "Aucun compte n'a été trouvé avec cette adresse e-mail. Vérifiez l'adresse.",
-    "verificationResent": "Un e-mail de vérification a été envoyé à {{email}}.",
     "missingEmail": "Saisissez votre adresse e-mail.",
-    "verificationTokenFailed": "L'e-mail de vérification n'a pas pu être créé et envoyé.",
     "enterCurrentPassword": "Saisissez votre mot de passe actuel.",
     "tooManyAttempts": "Trop de tentatives. Patientez un instant, puis réessayez.",
     "currentPasswordIncorrect": "Le mot de passe actuel est incorrect.",
@@ -605,10 +599,6 @@
     "passwordProblem": "Un problème est survenu lors de la définition du nouveau mot de passe.",
     "passwordError": "Le nouveau mot de passe n'a pas pu être défini.",
     "tokenUnknown": "Ce code de réinitialisation n'est pas reconnu. Il a peut-être expiré ou déjà été utilisé.",
-    "userNotFoundEmail": "Aucun compte n'a été trouvé avec cette adresse e-mail.",
-    "resetSent": "Un e-mail de réinitialisation du mot de passe a été envoyé à {{email}}.",
-    "resetFailed": "L'e-mail de réinitialisation du mot de passe n'a pas pu être envoyé.",
-    "resetError": "L'e-mail de réinitialisation du mot de passe n'a pas pu être créé.",
     "renderFailed": "Impossible d'afficher la page !",
     "uniqueNames": "Veuillez donner un nom unique à chacun de vos appareils !",
     "maxDevices": "Vous pouvez avoir jusqu'à {{max}} appareils, le maximum autorisé par Alexa pour un compte.",
@@ -623,7 +613,11 @@
     "duplicateInRequest": "Chaque appareil ne peut apparaître qu'une seule fois par demande.",
     "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour.",
     "sessionEnded": "Votre session a expiré. Reconnectez-vous, puis refaites la modification.",
-    "emailChangeNotSent": "Nous n'avons pas pu envoyer d'e-mail à votre adresse actuelle. Votre adresse e-mail n'a donc pas changé. Réessayez."
+    "emailChangeNotSent": "Nous n'avons pas pu envoyer d'e-mail à votre adresse actuelle. Votre adresse e-mail n'a donc pas changé. Réessayez.",
+    "signUpSent": "Consultez vos e-mails. Nous avons envoyé un message avec l’étape suivante à {{email}}. Cela peut prendre quelques minutes, pensez aussi à vérifier vos courriers indésirables.",
+    "resetMaybeSent": "Si {{email}} correspond à un compte, un lien pour réinitialiser le mot de passe est en route. Cela peut prendre quelques minutes, pensez aussi à vérifier vos courriers indésirables.",
+    "verifyMaybeSent": "Si {{email}} correspond à un compte qui reste à vérifier, un nouveau lien est en route. Déjà vérifié ? Connectez-vous.",
+    "usernameExists": "Ce nom d’utilisateur est déjà pris. Choisissez-en un autre."
   },
   "email": {
     "verify": {
@@ -692,6 +686,31 @@
       "resetNew": "Tant que la nouvelle adresse n'est pas vérifiée, vous pouvez réinitialiser votre mot de passe depuis la page de connexion. L'e-mail de réinitialisation arrive à cette adresse.",
       "notYou": "Si vous n'avez pas fait ce changement, écrivez-nous à <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Si vous n'avez pas fait ce changement, écrivez-nous à {{contact}}."
+    },
+    "existing": {
+      "subject": "Vous avez déjà un compte {{brand}}",
+      "heading": "Vous avez déjà un compte",
+      "tried": "Quelqu’un, probablement vous, a essayé de créer un compte {{brand}} avec cette adresse e-mail. Cette adresse a déjà un compte.",
+      "username": "Votre nom d'utilisateur est {{username}}.",
+      "signIn": "Se connecter",
+      "signInText": "Connectez-vous sur {{url}}",
+      "forgot": "Mot de passe oublié ? Choisissez-en un nouveau sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Mot de passe oublié ? Choisissez-en un nouveau sur {{url}}",
+      "unverified": "Ce compte n’est pas encore vérifié. Pour finir de le configurer, choisissez un mot de passe avec le lien ci-dessous, puis demandez un nouvel e-mail de vérification.",
+      "setPassword": "Choisir un mot de passe",
+      "setPasswordText": "Ouvrez ce lien pour choisir un mot de passe : {{url}}",
+      "validity": "Le lien fonctionne une seule fois, pendant les 24 prochaines heures.",
+      "thenVerify": "Demandez ensuite un e-mail de vérification sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Demandez ensuite un e-mail de vérification sur {{url}}",
+      "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Si ce n’était pas vous, vous pouvez ignorer cet e-mail. Rien n’a été modifié."
+    },
+    "resetHelp": {
+      "subject": "Réinitialisation de votre mot de passe {{brand}}",
+      "heading": "Nous n’avons pas pu envoyer de lien de réinitialisation",
+      "problem": "Nous avons reçu une demande de réinitialisation du mot de passe du compte {{brand}} associé à cette adresse e-mail. Cette adresse correspond à plus d’un compte, nous n’avons donc pas envoyé de lien.",
+      "contact": "Écrivez à {{contact}} et nous vous aiderons.",
+      "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe reste inchangé."
     }
   },
   "legal": {
@@ -1061,8 +1080,8 @@
   },
   "registerDone": {
     "heading": "Consultez vos e-mails",
-    "sentTo": "Nous avons envoyé un lien pour vérifier votre compte à :",
-    "openLink": "Ouvrez l'e-mail et sélectionnez le lien pour vérifier votre compte. Le lien est valable 12 heures.",
+    "sentTo": "Nous avons envoyé un e-mail avec l’étape suivante à :",
+    "openLink": "Ouvrez l’e-mail et suivez son lien. Un lien de vérification de votre compte fonctionne pendant 12 heures.",
     "checkSpam": "Si l'e-mail n'est pas arrivé après quelques minutes, regardez dans le dossier des spams ou des indésirables, ou renvoyez-le.",
     "resend": "Renvoyer l'e-mail",
     "signIn": "Se connecter"

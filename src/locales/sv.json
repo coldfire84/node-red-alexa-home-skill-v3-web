@@ -578,21 +578,15 @@
     "passwordComplexity": "Lösenordet måste ha minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "emailFormat": "E-postadressen har fel format.",
     "usernameFormat": "Användarnamnet har fel format.",
-    "verificationSent": "Ett verifieringsmejl har skickats till {{email}}. Verifiera ditt konto för att använda tjänsten.",
-    "verificationFailed": "Det gick inte att skicka verifieringsmejlet.",
     "creationFailed": "Det gick inte att skapa kontot.",
     "requiredFields": "Fyll i alla fält.",
-    "emailExists": "Det finns redan ett konto med den här e-postadressen.",
     "tokenNotFound": "Verifieringskoden hittades inte.",
     "tokenAccountNotFound": "Inget konto hör till den här verifieringskoden.",
     "alreadyVerified": "Kontot är redan verifierat.",
     "verified": "Ditt konto är verifierat. Nu kan du logga in.",
     "fillInToken": "Ange koden från mejlet.",
     "updateFailed": "Det gick inte att uppdatera kontot.",
-    "accountNotFoundEmail": "Inget konto med den här e-postadressen hittades. Kontrollera adressen.",
-    "verificationResent": "Ett verifieringsmejl har skickats till {{email}}.",
     "missingEmail": "Ange din e-postadress.",
-    "verificationTokenFailed": "Det gick inte att skapa och skicka verifieringsmejlet.",
     "enterCurrentPassword": "Ange ditt nuvarande lösenord.",
     "tooManyAttempts": "För många försök. Vänta en stund och försök sedan igen.",
     "currentPasswordIncorrect": "Det nuvarande lösenordet är fel.",
@@ -600,10 +594,6 @@
     "passwordProblem": "Det uppstod ett problem när det nya lösenordet skulle anges.",
     "passwordError": "Det gick inte att ange det nya lösenordet.",
     "tokenUnknown": "Återställningskoden känns inte igen. Den kan ha gått ut eller redan använts.",
-    "userNotFoundEmail": "Inget konto med den här e-postadressen hittades.",
-    "resetSent": "Ett mejl om återställning av lösenordet har skickats till {{email}}.",
-    "resetFailed": "Det gick inte att skicka mejlet om återställning av lösenordet.",
-    "resetError": "Det gick inte att skapa mejlet om återställning av lösenordet.",
     "renderFailed": "Det gick inte att visa sidan!",
     "uniqueNames": "Se till att dina enheter har unika namn!",
     "maxDevices": "Du kan ha upp till {{max}} enheter, vilket är det högsta antal Alexa tillåter för ett konto.",
@@ -618,7 +608,11 @@
     "duplicateInRequest": "Varje enhet får bara förekomma en gång i en begäran.",
     "changedDuringUpdate": "En enhet ändrades medan den uppdaterades. Skicka uppdateringen igen.",
     "sessionEnded": "Din session har gått ut. Logga in igen och gör ändringen på nytt.",
-    "emailChangeNotSent": "Vi kunde inte skicka e-post till din nuvarande adress, så din e-postadress har inte ändrats. Försök igen."
+    "emailChangeNotSent": "Vi kunde inte skicka e-post till din nuvarande adress, så din e-postadress har inte ändrats. Försök igen.",
+    "signUpSent": "Kolla din e-post. Vi har skickat ett meddelande med nästa steg till {{email}}. Det kan ta några minuter, så kolla även skräppostmappen.",
+    "resetMaybeSent": "Om {{email}} hör till ett konto är en länk för att återställa lösenordet på väg. Det kan ta några minuter, så kolla även skräppostmappen.",
+    "verifyMaybeSent": "Om {{email}} hör till ett konto som fortfarande behöver verifieras är en ny länk på väg. Redan verifierat? Logga in.",
+    "usernameExists": "Det här användarnamnet är upptaget. Välj ett annat."
   },
   "email": {
     "verify": {
@@ -687,6 +681,31 @@
       "resetNew": "Tills den nya adressen har verifierats kan du återställa ditt lösenord från inloggningssidan. Mejlet för återställning kommer till den här adressen.",
       "notYou": "Om du inte gjorde ändringen kan du skicka e-post till oss på <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
       "notYouText": "Om du inte gjorde ändringen kan du skicka e-post till oss på {{contact}}."
+    },
+    "existing": {
+      "subject": "Du har redan ett {{brand}}-konto",
+      "heading": "Du har redan ett konto",
+      "tried": "Någon, troligen du, försökte skapa ett {{brand}}-konto med den här e-postadressen. Adressen har redan ett konto.",
+      "username": "Ditt användarnamn är {{username}}.",
+      "signIn": "Logga in",
+      "signInText": "Logga in på {{url}}",
+      "forgot": "Glömt lösenordet? Välj ett nytt på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "Glömt lösenordet? Välj ett nytt på {{url}}",
+      "unverified": "Det här kontot är inte verifierat än. För att göra klart det väljer du ett lösenord med länken nedan och ber sedan om ett nytt verifieringsmejl.",
+      "setPassword": "Välj ett lösenord",
+      "setPasswordText": "Öppna den här länken för att välja ett lösenord: {{url}}",
+      "validity": "Länken fungerar en gång under de närmaste 24 timmarna.",
+      "thenVerify": "Be sedan om ett verifieringsmejl på <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "thenVerifyText": "Be sedan om ett verifieringsmejl på {{url}}",
+      "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Om det inte var du kan du strunta i det här mejlet. Inget har ändrats."
+    },
+    "resetHelp": {
+      "subject": "Återställa ditt {{brand}}-lösenord",
+      "heading": "Vi kunde inte skicka en återställningslänk",
+      "problem": "Vi har fått en begäran om att återställa lösenordet för {{brand}}-kontot med den här e-postadressen. Adressen hör till mer än ett konto, så vi har inte skickat någon länk.",
+      "contact": "Skriv till {{contact}} så hjälper vi dig.",
+      "ignore": "Om du inte har bett om detta kan du ignorera mejlet. Ditt lösenord förblir detsamma."
     }
   },
   "legal": {
@@ -1051,8 +1070,8 @@
   },
   "registerDone": {
     "heading": "Kolla din e-post",
-    "sentTo": "Vi har skickat en länk för att verifiera ditt konto till:",
-    "openLink": "Öppna e-postmeddelandet och välj länken för att verifiera ditt konto. Länken gäller i 12 timmar.",
+    "sentTo": "Vi har skickat ett mejl med nästa steg till:",
+    "openLink": "Öppna mejlet och följ länken. En länk för att verifiera ditt konto fungerar i 12 timmar.",
     "checkSpam": "Om mejlet inte har kommit efter några minuter, titta i skräppostmappen eller skicka det igen.",
     "resend": "Skicka e-postmeddelandet igen",
     "signIn": "Logga in"

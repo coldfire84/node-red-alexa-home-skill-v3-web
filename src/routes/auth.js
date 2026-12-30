@@ -18,7 +18,7 @@ var logger = require('../loaders/logger');
 const crypto = require('crypto');
 const {
   isLocalPath,
-  redirectMatchesDomains,
+  redirectAllowed,
   requireString,
   parseClientId,
 } = require('../services/web-utils');
@@ -111,7 +111,9 @@ function invalidRequest(message, code = 'invalid_request') {
 ///////////////////////////////////////////////////////////////////////////
 router.get(
   '/start',
-  oauthServer.authorize(function (applicationID, redirectURI, done) {
+  oauthServer.authorize(function (areq, done) {
+    var applicationID = areq.clientID;
+    var redirectURI = areq.redirectURI;
     // Only digits make a client ID ("42junk", " 42" or "4.2e1" do not),
     // read as the token endpoint reads it
     var clientId = parseClientId(applicationID);
@@ -129,29 +131,28 @@ router.get(
             'debug',
             '[Oauth2] Starting Auth for application:' + application.title
           );
-          var match = false;
-          for (var i = 0; i < application.domains.length; i++) {
+          // The exact redirect URLs registered for the client, or while
+          // it has none, its redirect hosts with https only
+          var check = redirectAllowed(application, redirectURI);
+          if (check.allowed && check.hostOnly) {
+            // TODO(0.60.1): the follow-up patch that enforces the redirect
+            // check at the token endpoint also ends this host match: a
+            // client with no redirect URLs then cannot start linking
             logger.log(
-              'info',
-              '[Oauth2] Checking OAuth redirectURI against defined service domain: ' +
-                application.domains[i]
+              'warn',
+              '[Oauth2] Redirect checked by host only: no redirect URLs are registered for ' +
+                application.title
             );
-            if (redirectMatchesDomains(redirectURI || '', [application.domains[i]])) {
-              match = true;
-              logger.log(
-                'info',
-                '[Oauth2] Found Service definition associated with redirectURI: ' +
-                  redirectURI
-              );
-              break;
-            }
           }
-          if (match && redirectURI && redirectURI.length > 0) {
+          var pkce = check.allowed && oauthServer.pkceProblem(areq);
+          if (pkce) {
+            done(invalidRequest('ERROR: ' + pkce), false);
+          } else if (check.allowed) {
             done(null, application, redirectURI);
           } else {
             done(
               invalidRequest(
-                'ERROR: Could not find service definition associated with redirectURI'
+                'ERROR: redirect_uri is not registered for this client'
               ),
               false
             );
@@ -187,7 +188,9 @@ router.get(
       response_type: req.query.response_type,
       errors: req.flash('error'),
       typedUsername: req.flash('linkingUsername')[0] || '',
-      scopes: req.oauth2.req.scope,
+      // Scope is optional in a linking request (RFC 6749 3.3): none is an
+      // empty list, not a page that fails to render
+      scopes: req.oauth2.req.scope || [],
       application: req.oauth2.client,
       platform: platform,
       // Named as each platform asks: Google, not Google Home or Assistant
@@ -280,33 +283,134 @@ router.post(
 ///////////////////////////////////////////////////////////////////////////
 // Access Token URI
 ///////////////////////////////////////////////////////////////////////////
+// Client credentials from an HTTP Basic header: { id, secret }, each
+// form-urlencoded (RFC 6749 section 2.3.1); { error } for a Basic header
+// that cannot be read; null without one
+function basicCredentials(header) {
+  if (typeof header !== 'string' || !/^Basic(\s|$)/i.test(header)) return null;
+  var m = /^Basic +([A-Za-z0-9+/]+={0,2}) *$/i.exec(header);
+  if (!m) return { error: 'malformed' };
+  var decoded = Buffer.from(m[1], 'base64').toString('utf8');
+  var colon = decoded.indexOf(':');
+  if (colon < 1) return { error: 'malformed' };
+  var formDecode = (s) => decodeURIComponent(s.replace(/\+/g, ' '));
+  try {
+    return {
+      id: formDecode(decoded.slice(0, colon)),
+      secret: formDecode(decoded.slice(colon + 1)),
+    };
+  } catch (e) {
+    return { error: 'malformed' };
+  }
+}
+
+// Token endpoint errors as RFC 6749 section 5.2 and both platforms expect
+// them: a refused code or refresh token, an unsupported grant type and an
+// unauthorised client are HTTP 400 (oauth2orize sends 403 and 501). Server
+// faults stay 5xx, and nothing else becomes invalid_grant, which unlinks
+const tokenErrors = oauthServer.errorHandler();
+const BAD_REQUEST_ERRORS = new Set([
+  'invalid_grant',
+  'unsupported_grant_type',
+  'unauthorized_client',
+]);
+// A server fault always answers 500 server_error with a fixed description:
+// a database error's code or message (which can hold stored values) is
+// logged here by its kind only, never sent
+const SERVER_ERROR = {
+  status: 500,
+  code: 'server_error',
+  message: 'The server could not complete the request',
+};
+function tokenErrorHandler(err, req, res, next) {
+  if (err instanceof TokenError && BAD_REQUEST_ERRORS.has(err.code)) {
+    err.status = 400;
+  }
+  var status = err && Number.isInteger(err.status) ? err.status : 500;
+  if (status < 400 || status >= 500) {
+    logger.log(
+      'error',
+      '[OAuth Server] Token endpoint fault: ' +
+        String((err && err.name) || 'Error').slice(0, 40) +
+        (err && err.code !== undefined
+          ? ', code ' + String(err.code).slice(0, 20)
+          : '')
+    );
+    return tokenErrors(SERVER_ERROR, req, res, next);
+  }
+  // RFC 6749 section 5.2: a failed Basic authentication is challenged
+  if (err && err.code === 'invalid_client' && req.basicCredentials) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="token"');
+  }
+  return tokenErrors(err, req, res, next);
+}
 router.post(
   '/exchange',
   function (req, res, next) {
-    // A client ID is digits (or a whole number in JSON) and a secret is
-    // text (services/web-utils.js parseClientId). A field of another type
-    // or shape is a malformed request; no client credentials, an unknown
-    // client or a wrong secret fail client authentication
-    var clientId = parseClientId(req.body['client_id']);
-    var appSecret = req.body['client_secret'];
-    var secretSent = appSecret !== undefined && appSecret !== '';
-    if (
-      clientId.error === 'malformed' ||
-      (secretSent && !requireString(appSecret))
-    ) {
-      logger.log(
-        'debug',
-        '[Oauth2] Exchange refused, client_id or client_secret is malformed'
-      );
-      return next(
-        new TokenError('client_id or client_secret is malformed', 'invalid_request')
-      );
-    }
+    // Client credentials come from an HTTP Basic header (RFC 6749 section
+    // 2.3.1) or from the body, not both: the body may repeat the same
+    // client_id, but a secret there too, or another client_id, is a
+    // malformed request. A client ID is digits (or a whole number in JSON)
+    // and a secret is text (services/web-utils.js parseClientId). A field
+    // of another type or shape is a malformed request; no client
+    // credentials, an unknown client or a wrong secret fail client
+    // authentication (with a Basic challenge when Basic was used)
+    var basic = basicCredentials(req.headers.authorization);
+    req.basicCredentials = Boolean(basic);
     var clientFailed = () =>
       new TokenError('Client authentication failed', 'invalid_client');
-    if (clientId.error || !secretSent) {
-      logger.log('debug', '[Oauth2] Exchange refused, no client credentials');
-      return next(clientFailed());
+    var clientId;
+    var appSecret;
+    if (basic) {
+      var bodyId = req.body['client_id'];
+      var bodySecret = req.body['client_secret'];
+      if (basic.error) {
+        logger.log('debug', '[Oauth2] Exchange refused, malformed Basic credentials');
+        return next(clientFailed());
+      }
+      clientId = parseClientId(basic.id);
+      appSecret = basic.secret;
+      var bodyClient = parseClientId(bodyId);
+      if (
+        (bodySecret !== undefined && bodySecret !== '') ||
+        (bodyClient.error !== 'missing' &&
+          (bodyClient.error || clientId.error || bodyClient.id !== clientId.id))
+      ) {
+        logger.log(
+          'debug',
+          '[Oauth2] Exchange refused, client credentials in the header and the body'
+        );
+        return next(
+          new TokenError(
+            'Client credentials must be sent once, in the Authorization header or the body',
+            'invalid_request'
+          )
+        );
+      }
+      if (clientId.error || !requireString(appSecret)) {
+        logger.log('debug', '[Oauth2] Exchange refused, malformed Basic credentials');
+        return next(clientFailed());
+      }
+    } else {
+      clientId = parseClientId(req.body['client_id']);
+      appSecret = req.body['client_secret'];
+      var secretSent = appSecret !== undefined && appSecret !== '';
+      if (
+        clientId.error === 'malformed' ||
+        (secretSent && !requireString(appSecret))
+      ) {
+        logger.log(
+          'debug',
+          '[Oauth2] Exchange refused, client_id or client_secret is malformed'
+        );
+        return next(
+          new TokenError('client_id or client_secret is malformed', 'invalid_request')
+        );
+      }
+      if (clientId.error || !secretSent) {
+        logger.log('debug', '[Oauth2] Exchange refused, no client credentials');
+        return next(clientFailed());
+      }
     }
     var appID = clientId.id;
 
@@ -339,7 +443,7 @@ router.post(
     );
   },
   oauthServer.token(),
-  oauthServer.errorHandler()
+  tokenErrorHandler
 );
 
 module.exports = router;

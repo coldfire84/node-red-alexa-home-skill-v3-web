@@ -147,6 +147,83 @@ function redirectMatchesDomains(uri, domains) {
   );
 }
 
+// The redirect URLs registered for an OAuth client (Admin, Services)
+function registeredRedirects(application) {
+  return ((application && application.redirect_uris) || []).filter(
+    (uri) => typeof uri === 'string' && uri !== ''
+  );
+}
+
+/**
+ * Whether linking may send a code to this redirect address. With a list of
+ * redirect URLs, the address must be one of them exactly as written. With
+ * none yet, its host must be one of the client's domains and its scheme
+ * https. { allowed, hostOnly }: hostOnly says the host match was used.
+ */
+function redirectAllowed(application, uri) {
+  if (typeof uri !== 'string' || uri === '') return { allowed: false, hostOnly: false };
+  const list = registeredRedirects(application);
+  if (list.length) return { allowed: list.includes(uri), hostOnly: false };
+  const { protocol } = redirectAuthority(uri);
+  return {
+    allowed: protocol === 'https:' && redirectMatchesDomains(uri, (application && application.domains) || []),
+    hostOnly: true,
+  };
+}
+
+// Why a redirect URL typed on Admin, Services cannot be registered, or
+// null: it must be an absolute https URL with a host, no user name or
+// password, no fragment, no wildcard and no spaces, written in lower-case
+// "https://" as clients send it
+function redirectUrlProblem(uri) {
+  if (typeof uri !== 'string' || uri === '') return 'is empty';
+  if (uri.length > 2000) return 'is too long';
+  if (/\s/.test(uri)) return 'contains a space';
+  if (uri.includes('*')) return 'contains a wildcard';
+  if (uri.includes('#')) return 'contains a fragment (#)';
+  if (!uri.startsWith('https://')) return 'does not start with https://';
+  let parsed;
+  try {
+    parsed = new URL(uri);
+  } catch (e) {
+    return 'is not a URL';
+  }
+  if (!parsed.hostname) return 'has no host';
+  if (parsed.username || parsed.password || uri.includes('@')) return 'contains a user name or password';
+  // Linking compares redirect URLs character for character, so the host
+  // must be written as clients send it: an entry is refused, not rewritten
+  const rest = uri.slice('https://'.length);
+  const end = rest.search(/[/?]/);
+  const host = end === -1 ? rest : rest.slice(0, end);
+  if (/[A-Z]/.test(host)) return 'has capital letters in the host; enter the host in lower case';
+  if (host !== parsed.host) {
+    if (/:0*443$/.test(host)) return 'has the default port (:443); leave the port out';
+    if (host.endsWith(':')) return 'has an empty port; leave the colon out';
+    return 'is not written as clients send it; enter the host as ' + parsed.host;
+  }
+  return null;
+}
+
+/**
+ * The redirect URL list sent from Admin, Services: a list of strings (or
+ * one string, one URL per line). Entries are trimmed, empty ones dropped
+ * and repeats removed. { uris } or { error } naming the first bad entry.
+ */
+function parseRedirectUrls(value) {
+  if (value === undefined || value === null) return { uris: [] };
+  const entries = typeof value === 'string' ? value.split('\n') : value;
+  if (!Array.isArray(entries) || entries.some((e) => typeof e !== 'string')) {
+    return { error: 'Redirect URLs must be a list of text' };
+  }
+  const uris = [];
+  for (const entry of entries.map((e) => e.trim()).filter(Boolean)) {
+    const problem = redirectUrlProblem(entry);
+    if (problem) return { error: 'The redirect URL ' + entry + ' ' + problem };
+    if (!uris.includes(entry)) uris.push(entry);
+  }
+  return { uris };
+}
+
 // An OAuth client_id as sent (the token endpoint's body, the query of the
 // start of linking): decimal text, or a whole number from JSON, within the
 // safe integer range. { id } with it as a number; { error: 'missing' }
@@ -180,4 +257,8 @@ module.exports = {
   isEmailAddress,
   requireString,
   OBJECT_ID,
+  registeredRedirects,
+  redirectAllowed,
+  redirectUrlProblem,
+  parseRedirectUrls,
 };

@@ -1,6 +1,7 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// The account emails (verification, password reset) as text and HTML,
+// The account emails (verification, password reset and the others below)
+// as text and HTML,
 // from views/email, in the language of the translator given
 // (services/i18n.js translator()).
 ///////////////////////////////////////////////////////////////////////////
@@ -19,11 +20,12 @@ function template(name) {
 
 /**
  * Render an email: kind is 'verifyEmail', 'resetPassword',
- * 'inactiveAccount', 'duplicateInstall' or 'emailChanged'; values are the
- * template's values (brand, fqdn, username, token or uuid; change for
- * verifyEmail; for inactiveAccount, date and subject; for duplicateInstall,
- * subject; for emailChanged, subject, date, masked and contact). Links go to
- * the pages in the email's language.
+ * 'inactiveAccount', 'duplicateInstall', 'emailChanged', 'existingAccount'
+ * or 'resetHelp'; values are the template's values (brand, fqdn, username,
+ * token or uuid; change for verifyEmail; for inactiveAccount, date and
+ * subject; for duplicateInstall, subject; for emailChanged, subject, date,
+ * masked and contact; for existingAccount, uuid or null; for resetHelp,
+ * contact). Links go to the pages in the email's language.
  */
 function render(kind, values, text) {
   const words = text || i18n.translator(i18n.FALLBACK);

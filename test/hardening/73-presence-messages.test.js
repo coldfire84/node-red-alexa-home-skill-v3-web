@@ -1,5 +1,5 @@
 'use strict';
-// Presence (add-in 0.5 and later): the web app subscribes to presence/+/+
+// Availability (add-in 0.5 and later): the web app subscribes to availability/+/+
 // at QoS 1 and records the broker's answer; messages of up to 16 KB (a
 // device list) are read; install IDs as the last topic level; the format
 // read strictly; versions counted in a few fixed shapes only.
@@ -13,7 +13,7 @@ module.exports = async (t, { broker, SRC }) => {
   const { subscriptions } = require(path.join(SRC, 'loaders', 'mqtt'));
   const INSTALL = '0f8e2a4c-1b3d-4e5f-8a9b-0c1d2e3f4a5b';
 
-  await t.test('presence is subscribed at QoS 1 and its grant is recorded per connection', async () => {
+  await t.test('availability is subscribed at QoS 1 and its grant is recorded per connection', async () => {
     const before = broker.subscribe;
     const asked = [];
     broker.subscribe = (filter, options, callback) => asked.push({ filter, options, callback });
@@ -24,55 +24,56 @@ module.exports = async (t, { broker, SRC }) => {
         [
           ['state/#', 0],
           ['response/#', 0],
-          ['presence/+/+', 1],
+          ['availability/+/+', 1],
+          ['availability/platform', 1],
         ]
       );
-      const presence = asked[2];
-      assert.equal(subscriptions.state()['presence/+/+'].state, 'pending');
-      presence.callback(null, [{ topic: 'presence/+/+', qos: 1 }]);
-      assert.deepEqual(subscriptions.state()['presence/+/+'], { state: 'granted', qos: 1 });
-      assert.equal(nodeRedClients.summary().presenceSubscription, 'granted');
+      const availability = asked[2];
+      assert.equal(subscriptions.state()['availability/+/+'].state, 'pending');
+      availability.callback(null, [{ topic: 'availability/+/+', qos: 1 }]);
+      assert.deepEqual(subscriptions.state()['availability/+/+'], { state: 'granted', qos: 1 });
+      assert.equal(nodeRedClients.summary().availabilitySubscription, 'granted');
       // The broker's ACL refuses it (return code 128)
       asked.length = 0;
       broker.emit('connect');
-      asked[2].callback(null, [{ topic: 'presence/+/+', qos: 128 }]);
-      assert.equal(subscriptions.state()['presence/+/+'].state, 'refused');
+      asked[2].callback(null, [{ topic: 'availability/+/+', qos: 128 }]);
+      assert.equal(subscriptions.state()['availability/+/+'].state, 'refused');
       // An error, or no grant for it
       asked.length = 0;
       broker.emit('connect');
       asked[2].callback(new Error('closed'));
-      assert.equal(subscriptions.state()['presence/+/+'].state, 'failed');
+      assert.equal(subscriptions.state()['availability/+/+'].state, 'failed');
       // A grant does not outlive its connection; a late answer is ignored
       asked.length = 0;
       broker.emit('connect');
       const late = asked[2];
       broker.emit('close');
-      late.callback(null, [{ topic: 'presence/+/+', qos: 1 }]);
-      assert.equal(subscriptions.state()['presence/+/+'].state, 'disconnected');
+      late.callback(null, [{ topic: 'availability/+/+', qos: 1 }]);
+      assert.equal(subscriptions.state()['availability/+/+'].state, 'disconnected');
       // A subscribe that throws counts as failed
       broker.subscribe = () => {
         throw new Error('not connected');
       };
       assert.doesNotThrow(() => broker.emit('connect'));
-      assert.equal(subscriptions.state()['presence/+/+'].state, 'failed');
+      assert.equal(subscriptions.state()['availability/+/+'].state, 'failed');
     } finally {
       broker.subscribe = before;
     }
   });
 
-  await t.test('presence messages up to 16 KB are read: a full device list fits', async () => {
+  await t.test('availability messages up to 16 KB are read: a full device list fits', async () => {
     const devices = Array.from({ length: 1000 }, (_, i) => String(1000000 + i));
     const full = Buffer.from(JSON.stringify({ status: 'online', schema: 1, version: '0.5.0', devices }));
     assert.ok(full.length > 1024 && full.length <= 16 * 1024);
-    const read = inbound.parse('presence/ann/' + INSTALL, full, {});
-    assert.equal(read.kind, 'presence');
+    const read = inbound.parse('availability/ann/' + INSTALL, full, {});
+    assert.equal(read.kind, 'availability');
     assert.equal(read.clientId, INSTALL);
     assert.equal(format.readOnline(read.payload).devices.length, 1000);
     const over = Buffer.from(JSON.stringify({ status: 'online', pad: 'x'.repeat(16 * 1024) }));
-    assert.equal(inbound.parse('presence/ann/' + INSTALL, over, {}), null);
+    assert.equal(inbound.parse('availability/ann/' + INSTALL, over, {}), null);
   });
 
-  await t.test('the presence format is read strictly', async () => {
+  await t.test('the availability format is read strictly', async () => {
     const online = { status: 'online', schema: 1, version: '0.5.0' };
     assert.deepEqual(format.readOnline(online), { type: 'node-red', version: '0.5.0', schema: 1, inventory: 'omitted', devices: [], runId: null });
     // The optional runId: a lower-case UUID, made per process start
@@ -150,7 +151,7 @@ module.exports = async (t, { broker, SRC }) => {
     assert.equal(format.countedVersion({ status: 'online', schema: 2, version: '0.5.1' }), 'unknown');
     assert.equal(format.countedVersion({ status: 'online' }), 'unknown');
     assert.equal(format.countedVersion(null), 'unknown');
-    // A presence topic's last level: the install ID, or the install's MQTT
+    // An availability topic's last level: the install ID, or the install's MQTT
     // client ID (nrash-<installId>, no version in it); other client IDs are
     // not installs
     assert.equal(format.installIdOf(INSTALL), INSTALL);
@@ -171,7 +172,7 @@ module.exports = async (t, { broker, SRC }) => {
 
   await t.test('an install connected through the broker is counted, by version, and goes', async () => {
     const before = nodeRedClients.summary();
-    const topic = 'presence/presence-counted/' + INSTALL;
+    const topic = 'availability/availability-counted/' + INSTALL;
     const message = { status: 'online', schema: 1, type: 'node-red', version: '0.5.3', devices: ['1'] };
     broker.emit('message', topic, Buffer.from(JSON.stringify(message)), { retain: true });
     const during = nodeRedClients.summary();
@@ -185,19 +186,19 @@ module.exports = async (t, { broker, SRC }) => {
   await t.test('one install is one client, whether named by its install ID or its MQTT client ID', async () => {
     const before = nodeRedClients.summary().clientsOnline;
     const online = Buffer.from(JSON.stringify({ status: 'online', schema: 1, version: '0.5.0' }));
-    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, online, {});
-    broker.emit('message', 'presence/presence-alias/' + INSTALL, online, {});
+    broker.emit('message', 'availability/availability-alias/nrash-' + INSTALL, online, {});
+    broker.emit('message', 'availability/availability-alias/' + INSTALL, online, {});
     assert.equal(nodeRedClients.summary().clientsOnline, before + 1);
     // Offline on the other form clears it
-    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, Buffer.alloc(0), {});
+    broker.emit('message', 'availability/availability-alias/nrash-' + INSTALL, Buffer.alloc(0), {});
     assert.equal(nodeRedClients.summary().clientsOnline, before);
     assert.equal(format.clientKey('nrash-' + INSTALL), INSTALL);
     assert.equal(format.clientKey('nrash-0.5.0-1f2e'), 'nrash-0.5.0-1f2e');
     // The form with the username is the same install too
-    broker.emit('message', 'presence/presence-alias/presence-alias-nrash-' + INSTALL, online, {});
-    broker.emit('message', 'presence/presence-alias/nrash-' + INSTALL, online, {});
+    broker.emit('message', 'availability/availability-alias/availability-alias-nrash-' + INSTALL, online, {});
+    broker.emit('message', 'availability/availability-alias/nrash-' + INSTALL, online, {});
     assert.equal(nodeRedClients.summary().clientsOnline, before + 1);
-    broker.emit('message', 'presence/presence-alias/' + INSTALL, Buffer.alloc(0), {});
+    broker.emit('message', 'availability/availability-alias/' + INSTALL, Buffer.alloc(0), {});
     assert.equal(nodeRedClients.summary().clientsOnline, before);
   });
 
@@ -206,14 +207,14 @@ module.exports = async (t, { broker, SRC }) => {
     const before = nodeRedClients.summary().clientsOnline;
     const dropped = inbound.stats.otherAccount;
     const online = Buffer.from(JSON.stringify({ status: 'online', schema: 1, version: '0.5.0' }));
-    broker.emit('message', 'presence/presence-mine/presence-theirs-nrash-' + INSTALL, online, {});
+    broker.emit('message', 'availability/availability-mine/availability-theirs-nrash-' + INSTALL, online, {});
     assert.equal(inbound.stats.otherAccount, dropped + 1);
     assert.equal(nodeRedClients.summary().clientsOnline, before, 'not counted as online');
-    assert.equal(inbound.parse('presence/presence-mine/presence-theirs-nrash-' + INSTALL, Buffer.from('{}'), {}), null);
+    assert.equal(inbound.parse('availability/availability-mine/availability-theirs-nrash-' + INSTALL, Buffer.from('{}'), {}), null);
     // A 58-character client ID of the right account is read
     const id = 'ann-user-abcdef-nrash-' + INSTALL;
     assert.equal(id.length, 58);
-    assert.equal(inbound.parse('presence/ann-user-abcdef/' + id, Buffer.from('{}'), {}).clientId, id);
+    assert.equal(inbound.parse('availability/ann-user-abcdef/' + id, Buffer.from('{}'), {}).clientId, id);
   });
 
   await t.test('each subscription answer is logged; Admin gets every subscription', async () => {
@@ -237,11 +238,11 @@ module.exports = async (t, { broker, SRC }) => {
     assert.deepEqual(answers, [
       ['info', '[MQTT] Subscription to state/#: granted at QoS 0'],
       ['error', '[MQTT] Subscription to response/#: refused'],
-      ['error', '[MQTT] Subscription to presence/+/+: failed'],
+      ['error', '[MQTT] Subscription to availability/+/+: failed'],
     ]);
     assert.deepEqual(
       Object.fromEntries(Object.entries(nodeRedClients.summary().subscriptions).map(([f, s]) => [f, s.state])),
-      { 'state/#': 'granted', 'response/#': 'refused', 'presence/+/+': 'failed' }
+      { 'state/#': 'granted', 'response/#': 'refused', 'availability/+/+': 'failed', 'availability/platform': 'pending' }
     );
     // Later tests start from no connection
     broker.emit('close');
