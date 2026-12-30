@@ -108,8 +108,11 @@ const sameTime = (a, b) =>
  * Removes what belongs to account (step 3). Repeating it is harmless.
  * again: the pass after the account record has gone (step 5).
  */
-function removeRecordsAsync(account, { again = false } = {}) {
-  return personalData.removeStageAsync('records', account, { again });
+function removeRecordsAsync(account, { again = false, requested } = {}) {
+  return personalData.removeStageAsync('records', account, {
+    again,
+    requested,
+  });
 }
 
 /**
@@ -120,7 +123,7 @@ function removeRecordsAsync(account, { again = false } = {}) {
  * removed the record: another call that finds it gone (two deletions of
  * the same account at once) leaves it to that one.
  */
-async function finishAsync(account, at) {
+async function finishAsync(account, at, { requested } = {}) {
   // Every field the registry reads, whatever the caller selected. A record
   // that has gone, or no longer carries this mark, was deleted by another
   // call: nothing is removed by username here, as the name may already
@@ -135,7 +138,7 @@ async function finishAsync(account, at) {
     { upsert: true }
   );
   await personalData.removeStageAsync('before', full);
-  await removeRecordsAsync(full);
+  await removeRecordsAsync(full, { requested });
   // Checked again in the delete itself: an account made a superuser or
   // renamed since it was read is not removed
   const result = await Account.deleteOne(
@@ -143,7 +146,7 @@ async function finishAsync(account, at) {
     COLLATION
   );
   if (result.deletedCount !== 1) return false;
-  await removeRecordsAsync(full, { again: true });
+  await removeRecordsAsync(full, { again: true, requested });
   return true;
 }
 
@@ -168,7 +171,9 @@ async function deleteAccountAsync(
     if (!marked || !marked.deleting || !marked.deleting.at) return false;
     at = marked.deleting.at;
   }
-  await finishAsync(account, at);
+  // requested: the reason asked for now, so a deletion asked for keeps no
+  // address even when it finishes one the unused-account task started
+  await finishAsync(account, at, { requested: reason });
   return true;
 }
 

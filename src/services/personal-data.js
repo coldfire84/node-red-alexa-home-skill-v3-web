@@ -33,6 +33,9 @@ const VerifyEmail = require('../models/verifyEmail');
 const LostPassword = require('../models/lostPassword');
 const oauthModels = require('../models/oauth');
 const alexaAuth = require('../models/alexa-auth');
+const { CASE_INSENSITIVE } = require('./account-indexes');
+const MailSend = require('../models/mail-send');
+const DeletionNotice = require('../models/deletion-notice');
 
 // Loaded when first used: these load the MQTT client and mail settings,
 // which scripts that only read the registry do not need
@@ -43,9 +46,34 @@ const notify = lazy('./notify');
 const nodeRedClients = lazy('./node-red-clients');
 const sessions = lazy('./sessions');
 const stateMessages = lazy('./state-messages');
+const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
-const FIELDS = 'username email topics superuser deleting';
+const FIELDS = 'username email emailChange topics superuser deleting';
+
+// The account's addresses: its email and a previous one still held
+const addressesOf = (account) =>
+  [account.email, account.emailChange && account.emailChange.previous].filter(
+    (a) => typeof a === 'string' && a !== ''
+  );
+// Its email send records, by the keyed hash they are stored under. An
+// address another account also holds (older accounts may share one in
+// another letter case) keeps its records, so its limits stay in place
+async function sendsOfAsync(account) {
+  const own = [];
+  for (const address of addressesOf(account)) {
+    const shared = await Account.exists({
+      _id: { $ne: account._id },
+      $or: [{ email: address }, { 'emailChange.previous': address }],
+    }).collation(CASE_INSENSITIVE);
+    if (!shared) own.push(accountMail().keyOf(address));
+  }
+  return { address: { $in: own } };
+}
+// The deletion was asked for (My Account, Admin), not made by the
+// unused-account task, which keeps the address to confirm it
+const onRequest = (options) =>
+  Boolean(options && options.requested && options.requested !== 'inactive');
 
 const hasUsername = (account) =>
   typeof account.username === 'string' && account.username !== '';
@@ -210,8 +238,16 @@ const STORES = [
     collections: ['deletionnotices'],
     holds:
       'The address, language and username for the email confirming an unused-account deletion',
-    notExported: 'It is written when the account is deleted.',
-    kept: 'Until the confirmation email is sent, 30 days at most. The unused-account task sends it after the deletion.',
+    notExported:
+      'Written only when the unused-account task deletes an account, and removed once the email is sent (30 days at most).',
+    stage: 'records',
+    // A deletion asked for removes it at once: the reply comes from the
+    // privacy mailbox, and no address is kept for a confirmation
+    remove: (account, options) =>
+      onRequest(options)
+        ? DeletionNotice.deleteOne({ _id: account._id })
+        : null,
+    count: (account) => DeletionNotice.countDocuments({ _id: account._id }),
   },
   {
     name: 'usernameHolds',
@@ -229,9 +265,13 @@ const STORES = [
     holds:
       'One record per account email, for the limits per address, keyed by a keyed hash of the address',
     notExported: 'They hold no address.',
-    // Keyed by address, not account: an address another account shares
-    // keeps its limits
-    kept: '1 day.',
+    stage: 'records',
+    // Keyed by address, so nothing is left that a search by address could
+    // match. Otherwise removed by MongoDB after 1 day
+    remove: async (account) =>
+      MailSend.deleteMany(await sendsOfAsync(account)),
+    count: async (account) =>
+      MailSend.countDocuments(await sendsOfAsync(account)),
   },
   {
     name: 'deletedAccounts',

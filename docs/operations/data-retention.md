@@ -5,8 +5,8 @@ From 0.61 the list of every store that holds personal data, with how each is exp
 
 This page lists each collection and field that release 0.58 adds to the database.
 For each one it says how long the data is kept, how it gets into a data export, and how it is removed.
-The export is made on Admin, Data requests or with `scripts/export-account.js` (`services/account-export.js`).
-Deleting an account, in My Account, by the unused-account task or on Admin, Data requests, runs `services/account-deletion.js`.
+The export is made on Admin, Privacy requests or with `scripts/export-account.js` (`services/account-export.js`).
+Deleting an account, in My Account, by the unused-account task or on Admin, Privacy requests, runs `services/account-deletion.js`.
 
 ## Account fields
 
@@ -41,7 +41,8 @@ Accounts get the field at sign-up and when they change their address. `scripts/b
 |---|---|---|---|---|
 | `lostpasswords` (new field `revision`) | The account's `emailRevision` when a password reset link was made | 24 hours, removed by MongoDB. A link is also removed once used, and all the account's links when its address changes or a changed address is verified. | Not exported. Links are secrets. | Removed with the account |
 | `verifyemails` (new fields `email`, `revision`) | The address a verification link was sent to, and the change it belongs to | 12 hours, removed by MongoDB. A link is also removed once used. | Not exported. Links are secrets. | Removed with the account |
-| `deletionnotices` | The address, language and username for the email that confirms an unused-account deletion | Until the email is sent or refused, and 30 days at most (removed by MongoDB) | Not exported. The account no longer exists. Answer a request in that time from this collection by hand. | Removed when the email is sent, or after 30 days |
+| `deletionnotices` | The address, language and username for the email that confirms an unused-account deletion | Until the email is sent or refused, and 30 days at most (removed by MongoDB) | Not exported. The account no longer exists. Answer a request in that time from this collection by hand. | Removed when the email is sent, or after 30 days. A deletion asked for (My Account, Admin, Privacy requests) removes it at once. |
+| `mailsends` | One record per account email, keyed by an HMAC of the address, for the limits per address | 1 day, removed by MongoDB | Not exported. It holds no address. | Removed with the account, unless another account still holds the address |
 | `adminaudits` | Changes made on the Admin page for scheduled tasks, with the admin's username | 2 years, removed by MongoDB | Not in the account export. An admin's entries can be listed by username. | Kept for the audit period, also after the admin's account is deleted |
 | `taskruns` | One record per scheduled task run. It holds counts, fixed reason texts and, for a run an admin started, the admin's username. | The newest 100 per task, and 400 days at most | Not in the account export | Kept for that period |
 | `scheduledtasks` | One document per task with its settings and the run in progress. `updatedBy` and `request.by` hold an admin's username. | `updatedBy` until the next change. `request.by` until the run it asked for starts. | Not in the account export | Replaced by the next change |
