@@ -1,9 +1,12 @@
 # Data retention for release 0.58
 
+From 0.61 the list of every store that holds personal data, with how each is exported, deleted or kept, is in code: `src/services/personal-data.js` (docs/decisions/0004-personal-data-registry.md). A test fails when a collection is missing from it. The sections below describe the 0.58 additions in more detail.
+0.61 adds `deletedaccounts`: the id of each deleted account, when and why, for 60 days, to delete it again after a backup restore (docs/operations/data-requests.md).
+
 This page lists each collection and field that release 0.58 adds to the database.
 For each one it says how long the data is kept, how it gets into a data export, and how it is removed.
-The export is made with `scripts/export-account.js` (`services/account-export.js`).
-Deleting an account, in My Account or by the unused-account task, runs `services/account-deletion.js`.
+The export is made on Admin, Data requests or with `scripts/export-account.js` (`services/account-export.js`).
+Deleting an account, in My Account, by the unused-account task or on Admin, Data requests, runs `services/account-deletion.js`.
 
 ## Account fields
 

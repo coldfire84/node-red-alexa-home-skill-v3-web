@@ -58,7 +58,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal(data.linkedServices.google.linked, true);
     assert.equal(data.linkedServices.google.since, googleGrant._id.getTimestamp().toISOString());
     assert.match(data.linkedServices.alexa.since, /^\d{4}-/);
-    assert.deepEqual(data.linkedServices.alexaEvents, { allowed: true, since: lwa._id.getTimestamp().toISOString() });
+    assert.deepEqual(data.linkedServices.alexaEvents, { allowed: true, since: lwa._id.getTimestamp().toISOString(), region: null });
     assert.equal(data.devices.length, 2);
     const exportedLamp = data.devices.find((d) => d.endpointId === lamp.endpointId);
     assert.equal(exportedLamp.friendlyName, lamp.friendlyName);

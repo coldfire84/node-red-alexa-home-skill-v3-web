@@ -1375,24 +1375,18 @@ router.delete(
         userAccount.username == req.user.username ||
         req.user.superuser === true
       ) {
-        var username = userAccount.username;
-        // Delete all account data, the stored Login with Amazon tokens too
-        // (the same steps as the unused-account job)
+        // Delete all account data: the same deletion as the unused-account
+        // task and Admin, Data requests (services/account-deletion.js)
         await deleteAccountAsync(userAccount);
         // Success send 200 status
         res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
-        if (req.user.superuser === true) {
-          logger.log(
-            'info',
-            '[Delete User] Superuser deleted user account: ' + username
-          );
-        } else {
-          logger.log(
-            'info',
-            '[Delete User] Self-service account deletion, user account: ' +
-              username
-          );
-        }
+        // No username: a deleted account's name stays out of the logs
+        logger.log(
+          'info',
+          req.user.superuser === true
+            ? '[Delete User] Superuser deleted an account'
+            : '[Delete User] Self-service account deletion'
+        );
       } else {
         // Access denied, send 401 status
         res.status(401).send('Unauthorized');

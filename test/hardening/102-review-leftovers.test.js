@@ -189,8 +189,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(await accountDeletion.finishAsync(user, mark), true);
       assert.equal(passes, 2, 'before and after the record');
       passes = 0;
+      // The record has gone: this call removes nothing, by username or
+      // otherwise, as the name may already belong to a new account
       assert.equal(await accountDeletion.finishAsync(user, mark), false);
-      assert.equal(passes, 1, 'the record was already gone');
+      assert.equal(passes, 0, 'the record was already gone');
     } finally {
       alexaGateway.unlinkAsync = real;
     }

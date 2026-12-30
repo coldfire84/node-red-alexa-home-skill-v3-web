@@ -13,6 +13,7 @@ const oauthModels = require('../models/oauth');
 const alexaAuth = require('../models/alexa-auth');
 const { CASE_INSENSITIVE } = require('./account-indexes');
 const lastSeen = require('./last-seen');
+const personalData = require('./personal-data');
 
 class ExportError extends Error {
   constructor(message) {
@@ -39,11 +40,13 @@ const ABOUT = {
   deletionWarning:
     'Present only while a warning is outstanding that the account will be deleted because it has not been used for one year, or while such an email is being refused: when the warning and the reminder were sent, and the day of deletion. undeliverable: whether the warning or the reminder was recorded as sent after the mail server refused it for your address on three runs. refused: an email refused for your address on its way: which one, on how many runs, when it was first tried, the last use (or the warning) it was about, and a short fingerprint of the address it was refused for (not the address itself).',
   linkedServices:
-    'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, and since when.',
+    'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, since when, and the Alexa region Amazon gave for it.',
   devices:
     'Every device on the account, as stored, with its last reported state. Device PINs are replaced by a note.',
   leftOut:
     'Not included because they are secrets: the password (stored only as a one-way hash), the MQTT password, the codes and tokens that link Alexa and Google Home, and device PINs.',
+  notIncluded:
+    'Other data we hold or held about the account that is not in this file, why, and how long it is kept.',
 };
 
 const isSet = (value) => value !== undefined && value !== null && value !== '';
@@ -68,15 +71,18 @@ function exportDevice(device) {
 }
 
 /**
- * The export for the account with username (exact) or email (any letter
- * case; refused when more than one account has it). now: the export time.
- * Rejects with an ExportError when no single account matches.
+ * The export for the account with id (Admin, Data requests), username
+ * (exact) or email (any letter case; refused when more than one account
+ * has it). now: the export time. Rejects with an ExportError when no
+ * single account matches.
  */
-async function exportAccountAsync({ username, email }, now = new Date()) {
-  if (!username === !email)
+async function exportAccountAsync({ username, email, id }, now = new Date()) {
+  if ([username, email, id].filter(Boolean).length !== 1)
     throw new ExportError('give either a username or an email address');
   let accounts;
-  if (username) accounts = await Account.find({ username }).limit(2).lean();
+  if (id) accounts = await Account.find({ _id: id }).limit(1).lean();
+  else if (username)
+    accounts = await Account.find({ username }).limit(2).lean();
   else
     accounts = await Account.find({ email })
       .collation(CASE_INSENSITIVE)
@@ -96,7 +102,7 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       .lean(),
     oauthModels.Application.find({}).select('_id title domains').lean(),
     alexaAuth.AlexaAuthGrantCode.find({ user: account._id })
-      .select('_id')
+      .select('_id region')
       .lean(),
   ]);
   const isGoogle = new Set(
@@ -166,9 +172,13 @@ async function exportAccountAsync({ username, email }, now = new Date()) {
       alexaEvents: {
         allowed: eventGrants.length > 0,
         since: earliest(eventGrants),
+        region:
+          (eventGrants.find((g) => typeof g.region === 'string') || {})
+            .region || null,
       },
     },
     devices: devices.map(exportDevice),
+    notIncluded: personalData.notExported(),
   };
   const warning = account.inactivity || {};
   const refused =
