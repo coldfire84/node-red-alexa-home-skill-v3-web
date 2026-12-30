@@ -25,13 +25,16 @@ module.exports = async (t, { broker, SRC }) => {
           ['state/#', 0],
           ['response/#', 0],
           ['availability/+/+', 1],
-          ['availability/platform', 1],
         ]
       );
       const availability = asked[2];
       assert.equal(subscriptions.state()['availability/+/+'].state, 'pending');
+      assert.equal(subscriptions.state()['availability/platform'].state, 'pending');
       availability.callback(null, [{ topic: 'availability/+/+', qos: 1 }]);
       assert.deepEqual(subscriptions.state()['availability/+/+'], { state: 'granted', qos: 1 });
+      // availability/platform once availability/+/+ has its answer, so its
+      // retained message comes after the whole availability replay
+      assert.deepEqual(asked.slice(3).map((a) => [a.filter, a.options.qos]), [['availability/platform', 1]]);
       assert.equal(nodeRedClients.summary().availabilitySubscription, 'granted');
       // The broker's ACL refuses it (return code 128)
       asked.length = 0;

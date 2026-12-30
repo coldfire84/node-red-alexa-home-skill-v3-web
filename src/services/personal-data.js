@@ -46,6 +46,7 @@ const notify = lazy('./notify');
 const nodeRedClients = lazy('./node-red-clients');
 const sessions = lazy('./sessions');
 const stateMessages = lazy('./state-messages');
+const fastAnswers = lazy('./fast-answers');
 const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
@@ -118,11 +119,14 @@ const STORES = [
     name: 'caches',
     label: 'Cached state in the web app',
     collections: [],
-    holds: "The last state of the account's devices, kept in memory",
+    holds:
+      "The last state of the account's devices, and whether its Node-RED is online and answering, kept in memory",
     notExported: 'The same state is exported with the devices.',
     stage: 'before',
     remove: async (account) => {
-      if (hasUsername(account)) stateMessages().forgetAccount(account.username);
+      if (!hasUsername(account)) return;
+      stateMessages().forgetAccount(account.username);
+      fastAnswers().forgetAccount(account.username);
     },
   },
   {

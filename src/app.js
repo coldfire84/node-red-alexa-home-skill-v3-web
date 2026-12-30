@@ -261,6 +261,11 @@ if (!preview.enabled()) {
   // Two copies of one install replacing each other (email off unless
   // EMAIL_DUPLICATE_INSTALLS=1)
   duplicateInstalls.attach(mqtt.mqttClient);
+  // Early answers for commands that will obviously fail (off unless
+  // FAST_ANSWERS or FAST_ANSWERS_SILENT is log or on)
+  require('./services/fast-answers').attach(mqtt.mqttClient, {
+    subscriptions: mqtt.subscriptions,
+  });
   usage.start();
 }
 

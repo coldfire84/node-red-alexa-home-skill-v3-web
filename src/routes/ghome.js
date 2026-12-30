@@ -17,6 +17,8 @@ const gHomeFunc = require('../services/func-ghome');
 const buildSyncDeviceAsync =
   require('../services/func-ghome').buildSyncDeviceAsync;
 const googleExecute = require('../services/google-execute');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
 const asyncRoute = require('../services/async-route');
 const validateCommandAsync =
   require('../services/func-ghome').validateCommandAsync;
@@ -203,6 +205,18 @@ router.post(
             ongoingCommands: ongoingCommands,
             publish: (topic, message, callback) =>
               mqttClient.publish(topic, message, callback),
+            // Answer a device at once when its command will obviously fail
+            // (services/fast-answers.js), in the same synchronous step as
+            // the publish
+            early: (entry, messageIds) =>
+              fastAnswers.decide({
+                platform: 'google',
+                username: req.user.username,
+                endpointId: entry.id,
+                messageIds: messageIds,
+                connected: mqttClient.connected,
+              }),
+            onTimeout: () => fastAnswers.timedOut(req.user.username),
             entryFields: (entry) => ({
               usage: counts.tracker(
                 'google',

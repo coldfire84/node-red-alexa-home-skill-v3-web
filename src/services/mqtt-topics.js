@@ -104,6 +104,9 @@ const COMMON_ACLS = ACCESS.read.map((acc) => ({
   topic: PLATFORM_AVAILABILITY,
   acc,
 }));
+// The broker's uptime in seconds, read by the service account (a
+// superuser) on each connect (services/fast-answers.js)
+const BROKER_UPTIME = '$SYS/broker/uptime';
 
 const levelsOf = (t) => t.levels || '#';
 const patternOf = (t) => t.kind + '/%u/' + levelsOf(t);
@@ -147,6 +150,12 @@ const REQUIRED_SUBSCRIPTIONS = READ_TOPICS.filter((t) =>
 const AVAILABILITY_SUBSCRIPTION = subscriptionOf(
   TOPICS.find((t) => t.kind === 'availability')
 );
+// availability/platform is subscribed once availability/+/+ has its SUBACK,
+// so its retained message marks the end of the availability replay
+// (broker-subscriptions.js after, services/fast-answers.js)
+const SUBSCRIBE_AFTER = {
+  [PLATFORM_AVAILABILITY]: AVAILABILITY_SUBSCRIPTION,
+};
 
 // The QoS the web app subscribes to a subscription at
 function qosOf(subscription) {
@@ -328,6 +337,8 @@ module.exports = {
   AVAILABILITY_PATTERN,
   NOTIFICATION_PATTERN,
   PLATFORM_AVAILABILITY,
+  BROKER_UPTIME,
+  SUBSCRIBE_AFTER,
   COMMON_ACLS,
   SUBSCRIPTIONS,
   REQUIRED_SUBSCRIPTIONS,

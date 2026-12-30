@@ -52,6 +52,8 @@ const OUTCOMES = [
   'timeout', // no answer in time
   'late', // answered after the platform stopped waiting (Alexa: 1.5 s)
   'bridgeOffline', // answered at once: the account's Node-RED is offline
+  'deviceOffline', // answered at once: no online install has the device
+  'notAnswering', // answered at once: the account's Node-RED is not answering
   'invalidValue', // refused before sending: outside the device's limits
   'challenge', // Google asked for a PIN or a confirmation first
   'failed', // refused or failed in the service itself

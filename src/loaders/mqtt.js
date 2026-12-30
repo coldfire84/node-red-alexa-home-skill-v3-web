@@ -10,6 +10,8 @@ const { canonicalEndpointId } = require('../services/endpoint-id');
 // PREVIEW_MODE=1: no broker connection (services/preview.js)
 const preview = require('../services/preview');
 const mqttTopics = require('../services/mqtt-topics');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -82,7 +84,11 @@ const subscriptions =
     mqttTopics.SUBSCRIPTIONS,
     mqttTopics.qosOf,
     // Not before the pattern ACLs are set up (app.js calls allow())
-    { gated: true, onChange: () => availability.update() }
+    {
+      gated: true,
+      onChange: () => availability.update(),
+      after: mqttTopics.SUBSCRIBE_AFTER,
+    }
   );
 // Online once the required subscriptions are granted and the database is
 // connected; offline on SIGTERM (app.js) and as the Last Will
@@ -293,6 +299,9 @@ function expireCommands() {
         ongoingCommands.remove(waiting);
         // Counted once as timed out (anonymous daily totals)
         usage.settle(waiting, 'timeout');
+        // No answer at all: the account's Node-RED may not be there
+        // (services/fast-answers.js rule 7)
+        fastAnswers.timedOut(waiting.user);
         try {
           waiting.res.status(504).send('{"error": "timeout"}');
           logger.log(

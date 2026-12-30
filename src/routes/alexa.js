@@ -18,6 +18,8 @@ const {
   canonicalEndpointId,
 } = require('../services/endpoint-id');
 const { commandTopic } = require('../services/mqtt-topics');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
 // only for requests that fail authentication
@@ -269,6 +271,25 @@ router.post(
           ' command: ' +
           message
       );
+      // Answer at once when it will obviously fail
+      // (services/fast-answers.js): decided in the same synchronous step
+      // as the publish. Only in on mode; log mode only counts
+      var early = fastAnswers.decide({
+        platform: 'alexa',
+        username: req.user.username,
+        endpointId: device.endpointId,
+        messageIds: [req.body.directive.header.messageId],
+        connected: mqttClient.connected,
+      });
+      if (early && early.act && early.rule === 'not_connected') {
+        // Not published: the MQTT client would queue it and send it late
+        counts.command('alexa', commandName, early.outcome, commandKey);
+        logger.log(
+          'warn',
+          '[Alexa Command] Not connected to the broker, answered at once'
+        );
+        return res.status(503).json({ error: early.alexa });
+      }
       // Send Command to MQTT broker
       mqttClient.publish(topic, message);
       logger.log(
@@ -278,6 +299,14 @@ router.post(
           ' topic: ' +
           topic
       );
+      // Still published, so a wrong view never stops the device acting
+      if (early && early.act) {
+        counts.command('alexa', commandName, early.outcome, commandKey);
+        logger.log('info', '[Alexa Command] Answered at once', {
+          rule: early.rule,
+        });
+        return res.status(503).json({ error: early.alexa });
+      }
       // Track the command until Node-RED acknowledges it on
       // response/<username>/<endpointId> with this messageId
       // (services/command-tracker.js)

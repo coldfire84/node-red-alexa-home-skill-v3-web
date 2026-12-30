@@ -16,7 +16,7 @@
   const SOURCE_LABELS = { any: 'Any', alexa: 'Alexa', google: 'Google', nodeRed: 'Node-RED', portal: 'Portal' };
   const PLATFORMS = [{ key: 'alexa', name: 'Alexa', cls: 'viz-alexa' }, { key: 'google', name: 'Google', cls: 'viz-google' }];
   const PLATFORM_LABELS = { alexa: 'Alexa', google: 'Google' };
-  const OUTCOME_LABELS = { success: 'Acknowledged by Node-RED', nodeRedError: 'Node-RED reported an error', timeout: 'No answer within 2 s', late: 'Answered after the Alexa deadline', bridgeOffline: 'Node-RED offline', invalidValue: 'Value outside the device limits', challenge: 'PIN or confirmation requested', failed: 'Service error' };
+  const OUTCOME_LABELS = { success: 'Acknowledged by Node-RED', nodeRedError: 'Node-RED reported an error', timeout: 'No answer within 2 s', late: 'Answered after the Alexa deadline', bridgeOffline: 'Node-RED offline, answered at once', deviceOffline: 'Device not in Node-RED, answered at once', notAnswering: 'Node-RED not answering, answered at once', invalidValue: 'Value outside the device limits', challenge: 'PIN or confirmation requested', failed: 'Service error' };
   const LATENCY_LABELS = { lt250: 'Under 250 ms', lt500: '250 to 500 ms', lt1000: '500 ms to 1 s', lt1500: '1 to 1.5 s', lt2000: '1.5 to 2 s (too late for Alexa)', over2000: '2 s or more (too late)', timeout: 'No answer within 2 s' };
   const NOTIFY_LABELS = { sent: 'Notifications accepted', failed: 'Notifications failed', skipped: 'Notifications skipped (platform not linked)' };
   const STATUS_ICONS = { warning: 'warning', critical: 'warning-circle', ok: 'check-circle', none: 'info' };
@@ -486,7 +486,7 @@
         <li>Acknowledged means Node-RED confirmed the command. Node-RED reported an error means Node-RED answered that the command failed. No answer within 2 s is a timeout.</li>
         <li>Answered after the Alexa deadline means Node-RED acknowledged an Alexa command after <%= fmt(u.deadlines.alexa / 1000) %> s. By then the Lambda had told Alexa that the device is not responding, so the command does not count as acknowledged. Google waits up to <%= fmt(u.deadlines.google / 1000) %> s.</li>
         <li>Value outside the device limits and PIN or confirmation requested mean the service refused the command before sending it. Service error covers an unknown device or an internal error.</li>
-        <li>Node-RED offline means the service answered at once without sending the command, because the account's Node-RED reported that it is offline. Add-ins report this from version 0.5.</li>
+        <li>Answered at once means the service did not wait for Node-RED: every install of the account reported it is offline, no online install has the device, or Node-RED has not answered for a while. The command is still sent. Add-ins report whether they are online from version 0.5.</li>
         <li>The outcome chart shows each outcome as a share of the commands for that platform, so the 2 platforms compare at any volume.</li>
         <li>Time to acknowledge runs from the moment the web app publishes the command to the moment it receives the answer from Node-RED. It leaves out the time from Alexa or Google through the Lambda, so a person waits longer.</li>
         <li>The percentiles are estimated within fixed buckets, as Prometheus does. They show which bucket a value falls in. They cover every command sent, including timeouts.</li>

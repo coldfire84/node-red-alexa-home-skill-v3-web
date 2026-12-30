@@ -22,6 +22,13 @@
 // onChange() is called after every change of state (an answer, the
 // connection closing), so services/platform-availability.js can tell when
 // every required subscription is granted on the current connection.
+//
+// after: { filter: prerequisite }: that filter is subscribed only once the
+// broker has answered the prerequisite's SUBSCRIBE on this connection (its
+// first answer, granted or not). Mosquitto sends a subscription's retained
+// messages while it handles the SUBSCRIBE, so the dependent subscription's
+// retained message arrives after all of the prerequisite's
+// (services/fast-answers.js reads availability/platform that way).
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 
@@ -31,8 +38,21 @@ const RETRY = { firstMs: 5000, maxMs: 5 * 60 * 1000 };
 function createSubscriptions(
   subscriptions,
   qosOf = () => 0,
-  { gated = false, retry = RETRY, onChange = () => {} } = {}
+  { gated = false, retry = RETRY, onChange = () => {}, after = {} } = {}
 ) {
+  // prerequisite -> the filters waiting for its first answer
+  const dependents = new Map();
+  for (const [filter, first] of Object.entries(after)) {
+    if (!subscriptions.includes(filter) || !subscriptions.includes(first))
+      continue;
+    if (!dependents.has(first)) dependents.set(first, []);
+    dependents.get(first).push(filter);
+  }
+  const waitsFor = (filter) =>
+    Object.prototype.hasOwnProperty.call(after, filter) &&
+    subscriptions.includes(after[filter]);
+  // The dependent filters already sent on this connection
+  let started = new Set();
   // filter -> { state, qos }; null before the first connect
   let states = null;
   let attempt = 0;
@@ -69,6 +89,11 @@ function createSubscriptions(
           (state === 'granted' ? ' at QoS ' + qos : '')
       );
       if (state !== 'granted') retryLater(client, filter, current, delay);
+      for (const next of dependents.get(filter) || []) {
+        if (started.has(next)) continue;
+        started.add(next);
+        subscribeOne(client, next, current, retry.firstMs);
+      }
       changed();
     };
     try {
@@ -103,12 +128,14 @@ function createSubscriptions(
     states = {};
     for (const filter of subscriptions)
       states[filter] = { state: 'pending', qos: null };
+    started = new Set();
     if (!allowed) {
       waiting = client;
       return;
     }
     for (const filter of subscriptions)
-      subscribeOne(client, filter, current, retry.firstMs);
+      if (!waitsFor(filter))
+        subscribeOne(client, filter, current, retry.firstMs);
   }
 
   /** Subscribing may start (gated): the pattern ACLs are set up. */

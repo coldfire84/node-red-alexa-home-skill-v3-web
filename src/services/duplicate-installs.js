@@ -95,6 +95,9 @@ function createDuplicateInstalls({
   const perAccount = new Map();
   // Accounts with a send under way
   const sending = new Set();
+  // username + installId -> when its last incident closed (ms), oldest
+  // first, kept for WINDOW_MS (recentIncident())
+  const closedAt = new Map();
   const stats = {
     incidents: 0,
     closed: 0,
@@ -113,11 +116,37 @@ function createDuplicateInstalls({
       entry.open = false;
       entry.runs = [];
       stats.closed += 1;
+      const id = entry.username + ' ' + entry.installId;
+      closedAt.delete(id);
+      while (closedAt.size >= maxEntries)
+        closedAt.delete(closedAt.keys().next().value);
+      closedAt.set(id, time);
     }
+  }
+
+  /**
+   * Whether the install has an incident open, or had one that closed in the
+   * last WINDOW_MS (services/fast-answers.js: its empty messages may be one
+   * copy's close, not the install going).
+   */
+  function recentIncident(username, installId) {
+    const time = now().getTime();
+    const id = username + ' ' + installId;
+    const entry = entries.get(id);
+    if (entry) {
+      closeIfQuiet(entry, time);
+      if (entry.open) return true;
+    }
+    const at = closedAt.get(id);
+    return at !== undefined && time - at < WINDOW_MS;
   }
 
   /** Closes quiet incidents and drops entries not seen for WINDOW_MS. */
   function sweep(time = now().getTime()) {
+    for (const [id, at] of closedAt) {
+      if (time - at < WINDOW_MS) break;
+      closedAt.delete(id);
+    }
     for (const [id, entry] of entries) {
       closeIfQuiet(entry, time);
       if (!entry.open && time - entry.seenAt >= WINDOW_MS) {
@@ -422,7 +451,7 @@ function createDuplicateInstalls({
     );
   }
 
-  return { handle, attach, sweep, summary, reserveSlotAsync };
+  return { handle, attach, sweep, summary, reserveSlotAsync, recentIncident };
 }
 
 module.exports = Object.assign(createDuplicateInstalls(), {
