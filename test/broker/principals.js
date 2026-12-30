@@ -1,18 +1,21 @@
 'use strict';
 // The accounts the matrix connects as. Test names and passwords only.
+// Ordinary names follow the sign-up rule (5 to 15 lower case letters and
+// digits).
 //   service   the service account (MQTT_USER), a superuser
 //   admin     an account with the website's admin flag, which is the
 //             broker's superuser flag: rows record what it can do
 //   alice     an ordinary account
-//   bob       a second account
-//   ali       a username that is a prefix of alice
+//   bobby     a second account, the other account in every row
+//   alice2    a username that alice is a prefix of
 //   platform  an account named like the service's availability level
+//   carolyn   an account with its own ACL list (accounts.acls), which
+//             go-auth reads as written: %u and %c are not replaced there
 //   slash, plus, hash: usernames with "/", "+" and "#". Sign-up refuses
-//             them (5 to 15 lower case letters and digits), and
-//             scripts/add-notification-topic.js refuses to run while one
-//             exists; the account model itself can hold them, so the
-//             rows record what the broker does with them. They are
-//             created after the notification migration has run
+//             them (test/guards/05-username-topic-level.test.js); the
+//             account model can hold them. They are created after the
+//             migrations, and run.js checks the notification migration
+//             then refuses to run
 const SERVICE_USER = 'service-account';
 const PRINCIPALS = [
   {
@@ -29,12 +32,21 @@ const PRINCIPALS = [
     superuser: true,
   },
   { id: 'alice', username: 'alice', password: 'Alice-Test-Password-1' },
-  { id: 'bob', username: 'bob', password: 'Bob-Test-Password-1' },
-  { id: 'ali', username: 'ali', password: 'Ali-Test-Password-1' },
+  { id: 'bobby', username: 'bobby', password: 'Bobby-Test-Password-1' },
+  { id: 'alice2', username: 'alice2', password: 'Alice2-Test-Password-1' },
   {
     id: 'platform',
     username: 'platform',
     password: 'Platform-Test-Password-1',
+  },
+  {
+    id: 'carolyn',
+    username: 'carolyn',
+    password: 'Carolyn-Test-Password-1',
+    acls: [
+      { topic: 'extra/%u/x', acc: 3 },
+      { topic: 'extra/%c/y', acc: 3 },
+    ],
   },
   {
     id: 'slash',
@@ -69,4 +81,6 @@ const PRINCIPALS = [
   },
 ];
 const byId = Object.fromEntries(PRINCIPALS.map((p) => [p.id, p]));
-module.exports = { PRINCIPALS, SERVICE_USER, byId };
+// The accounts the self-check runs: those with ordinary access
+const ORDINARY = ['alice', 'bobby', 'alice2', 'platform', 'carolyn'];
+module.exports = { PRINCIPALS, SERVICE_USER, ORDINARY, byId };

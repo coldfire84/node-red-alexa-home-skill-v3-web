@@ -3,54 +3,80 @@
 // Broker permission tests: npm run test:broker
 ///////////////////////////////////////////////////////////////////////////
 // Starts the stack in compose.yaml (the production broker image and
-// MongoDB, on 127.0.0.1), seeds it through the app's own code
-// (seed.js) and migrations, runs every row of matrix.js in each
-// permission state, checks that the matrix notices a loosened rule, and
-// measures how long the ACL cache keeps a removed permission working.
-// Removes the stack at the end. See README.md.
+// MongoDB, on 127.0.0.1), seeds it through the app's own code (seed.js)
+// and migrations, checks the guards in front of the broker, runs every
+// row of matrix.js in each permission state, checks that the matrix
+// notices loosened rules exactly, and checks that a removed permission
+// stops working within the ACL cache time. Removes the stack at the end.
+// See README.md.
 //
-//   npm run test:broker                        ACL cache 2 s
+//   npm run test:broker                          ACL cache 2 s
 //   BROKER_CACHE_SECONDS=30 npm run test:broker  the production cache
-//   node test/broker/run.js --list             print the matrix only
-//   node test/broker/run.js --keep             leave the stack running
-// Optional: BROKER_TEST_MQTT_PORT (18883), BROKER_TEST_MONGO_PORT (27118),
-// BROKER_TEST_COMPOSE (the compose command, found by default: docker
-// compose, podman compose or podman-compose), BROKER_REPORT (a file for
-// every row's result as JSON).
-// Exit status: 0 every judged row as expected; 1 otherwise.
-const { spawnSync } = require('child_process');
+//   node test/broker/run.js --list               print the matrix only
+//   node test/broker/run.js --keep               leave the stack running
+// Optional: BROKER_TEST_MQTT_PORT and BROKER_TEST_MONGO_PORT (free ports
+// by default), BROKER_TEST_COMPOSE (the compose command, found by
+// default: docker compose, podman compose or podman-compose),
+// BROKER_REPORT (a file for every row's result as JSON, written also when
+// a later step fails).
+// Exit status: 0 every judged check as expected; 1 otherwise.
+const { spawn, spawnSync } = require('child_process');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const net = require('net');
 const { STATES, rows } = require('./matrix');
-const { Probe, publish, subscribe, end, sleep, token } = require('./probe');
-const { byId } = require('./principals');
+const { checkPolicy } = require('./policy');
+const {
+  Probe,
+  open,
+  close,
+  subscribe,
+  barrier,
+  send,
+  sleep,
+  token,
+} = require('./probe');
+const { byId, ORDINARY } = require('./principals');
 
 const REPO = path.join(__dirname, '..', '..');
 const CACHE_SECONDS = Number(process.env.BROKER_CACHE_SECONDS || 2);
-const MQTT_PORT = process.env.BROKER_TEST_MQTT_PORT || '18883';
-const MONGO_PORT = process.env.BROKER_TEST_MONGO_PORT || '27118';
-const PROJECT = 'broker-acl-test';
-const CONCURRENCY = 24;
+const PROJECT = 'broker-acl-test-' + crypto.randomBytes(3).toString('hex');
+const CONCURRENCY = 12;
 const args = process.argv.slice(2);
-
-// The app's settings, as its container has them
-const APP_ENV = {
-  PATH: process.env.PATH,
-  HOME: process.env.HOME || os.tmpdir(),
-  NODE_ENV: 'production',
-  MONGO_USER: 'app',
-  MONGO_PASSWORD: 'app-test-password',
-  MONGO_HOST: '127.0.0.1',
-  MONGO_PORT,
-  MQTT_USER: byId.service.username,
-  MQTT_PASSWORD: byId.service.password,
-  MQTT_URL: 'mqtt://127.0.0.1:' + MQTT_PORT,
-  MQTT_PORT,
-  BROKER_ACL_CACHE_SECONDS: String(CACHE_SECONDS),
-};
 const log = (line) => console.log(line);
+
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.unref();
+    s.on('error', reject);
+    s.listen(0, '127.0.0.1', () => {
+      const { port } = s.address();
+      s.close(() => resolve(String(port)));
+    });
+  });
+
+let MQTT_PORT;
+let MONGO_PORT;
+let APP_ENV;
+function appEnv() {
+  return {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME || os.tmpdir(),
+    NODE_ENV: 'production',
+    MONGO_USER: 'app',
+    MONGO_PASSWORD: 'app-test-password',
+    MONGO_HOST: '127.0.0.1',
+    MONGO_PORT,
+    MQTT_USER: byId.service.username,
+    MQTT_PASSWORD: byId.service.password,
+    MQTT_URL: 'mqtt://127.0.0.1:' + MQTT_PORT,
+    MQTT_PORT,
+    BROKER_ACL_CACHE_SECONDS: String(CACHE_SECONDS),
+  };
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // The stack
@@ -74,7 +100,8 @@ function composeCommand() {
 }
 
 let compose;
-let confDir;
+let workDir;
+const logFile = () => path.join(workDir, 'log', 'mosquitto.log');
 function composeRun(...extra) {
   const r = spawnSync(
     compose[0],
@@ -86,7 +113,8 @@ function composeRun(...extra) {
       ),
     {
       env: Object.assign({}, process.env, {
-        BROKER_TEST_CONF: path.join(confDir, 'mosquitto.conf'),
+        BROKER_TEST_CONF: path.join(workDir, 'mosquitto.conf'),
+        BROKER_TEST_LOG_DIR: path.join(workDir, 'log'),
         BROKER_TEST_MQTT_PORT: MQTT_PORT,
         BROKER_TEST_MONGO_PORT: MONGO_PORT,
       }),
@@ -122,14 +150,13 @@ async function waitFor(what, fn, seconds = 90) {
 const brokerUp = () =>
   new Promise((resolve) => {
     const s = net.connect(Number(MQTT_PORT), '127.0.0.1');
-    s.on('connect', () => {
-      // CONNECT, MQTT 3.1.1, client id "up", no login
+    s.on('connect', () =>
       s.write(
         Buffer.from([
           0x10, 14, 0, 4, 0x4d, 0x51, 0x54, 0x54, 4, 2, 0, 10, 0, 2, 0x75, 0x70,
         ])
-      );
-    });
+      )
+    );
     s.on('data', (d) => {
       s.destroy();
       resolve(d[0] === 0x20);
@@ -143,12 +170,20 @@ const brokerUp = () =>
 
 async function upAsync() {
   compose = composeCommand();
-  confDir = fs.mkdtempSync(path.join(os.tmpdir(), 'broker-test-'));
+  MQTT_PORT = process.env.BROKER_TEST_MQTT_PORT || (await freePort());
+  MONGO_PORT = process.env.BROKER_TEST_MONGO_PORT || (await freePort());
+  APP_ENV = appEnv();
+  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'broker-test-'));
+  fs.mkdirSync(path.join(workDir, 'log'));
+  // The broker runs as its own user in the container
+  fs.chmodSync(path.join(workDir, 'log'), 0o777);
+  // Created here so the test can read it: the broker appends to it
+  fs.writeFileSync(logFile(), '');
+  fs.chmodSync(logFile(), 0o666);
   const conf = fs
     .readFileSync(path.join(__dirname, 'mosquitto.conf'), 'utf8')
     .replace(/CACHE_SECONDS/g, String(CACHE_SECONDS));
-  fs.writeFileSync(path.join(confDir, 'mosquitto.conf'), conf);
-  downQuiet();
+  fs.writeFileSync(path.join(workDir, 'mosquitto.conf'), conf);
   composeRun('up', '-d', 'mongo');
   const { MongoClient } = require(
     require.resolve('mongodb', { paths: [REPO] })
@@ -169,11 +204,12 @@ async function upAsync() {
   return { client, db: client.db('users') };
 }
 
-function downQuiet() {
+function down() {
+  if (!compose) return;
   try {
     composeRun('down', '-v');
   } catch (e) {
-    // nothing to remove
+    log('  could not remove the stack: ' + e.message.split('\n')[0]);
   }
   // podman-compose leaves the project network behind
   if (compose.join(' ').startsWith('podman'))
@@ -185,13 +221,22 @@ function downQuiet() {
 ///////////////////////////////////////////////////////////////////////////
 // Seeding and migrations, as the app and an operator run them
 ///////////////////////////////////////////////////////////////////////////
-function node(file, ...argv) {
-  const r = spawnSync(process.execPath, [file].concat(argv), {
-    cwd: REPO,
-    env: APP_ENV,
-    encoding: 'utf8',
+// Asynchronous, so the observer keeps reading (and acknowledging) while a
+// script waits for the ACL cache
+function node(file, argv, env = APP_ENV) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [file].concat(argv), {
+      cwd: REPO,
+      env,
+    });
+    let out = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (out += d));
+    child.on('close', (status) => resolve({ status, out }));
   });
-  const out = (r.stdout || '') + (r.stderr || '');
+}
+async function must(file, ...argv) {
+  const r = await node(file, argv);
   if (r.status !== 0)
     throw new Error(
       path.basename(file) +
@@ -200,35 +245,135 @@ function node(file, ...argv) {
         ' exited ' +
         r.status +
         ':\n' +
-        out
+        r.out
     );
-  return out;
+  return r.out;
 }
-const seed = (step) =>
+const seed = async (step) =>
   log(
     '  ' +
-      node(path.join(__dirname, 'seed.js'), step)
+      (await must(path.join(__dirname, 'seed.js'), step))
         .split('\n')
         .find((l) => l.startsWith('seed '))
   );
-const script = (name, ...argv) => {
-  node(path.join(REPO, 'scripts', name), ...argv);
+const scriptPath = (name) => path.join(REPO, 'scripts', name);
+const script = async (name, ...argv) => {
+  await must(scriptPath(name), ...argv);
   log('  ' + name + ' ' + argv.join(' ') + ': done');
 };
 const cacheWait = () => sleep((CACHE_SECONDS + 1) * 1000);
 
 ///////////////////////////////////////////////////////////////////////////
+// Checks outside the matrix
+///////////////////////////////////////////////////////////////////////////
+const checks = [];
+function judge(name, ok, detail = '') {
+  checks.push({ name, ok });
+  log(
+    '  ' + (ok ? 'ok   ' : 'FAIL ') + name + (detail ? ' (' + detail + ')' : '')
+  );
+  return ok;
+}
+const line = (out, label) =>
+  (out.split('\n').find((l) => l.includes(label)) || '').trim();
+
+// The guards in front of the broker, with the unsafe usernames present
+async function boundariesAsync(db) {
+  const npmTest = await node(
+    path.join(REPO, 'test', 'run.js'),
+    [],
+    Object.assign({}, process.env, {
+      SUITES: 'guards,features',
+      TEST_FILES: '05-username-topic-level,28-broker-policy-table',
+    })
+  );
+  judge(
+    'sign-up refuses usernames that are not one safe topic level, and the policy table matches TOPICS (npm test files)',
+    npmTest.status === 0 &&
+      /pass [1-9]/.test(npmTest.out) &&
+      /fail 0/.test(npmTest.out),
+    line(npmTest.out, 'pass ') + ', ' + line(npmTest.out, 'fail ')
+  );
+  const acls = await db
+    .collection('acls')
+    .find({}, { projection: { _id: 0, topic: 1, acc: 1 } })
+    .toArray();
+  const dry = await node(scriptPath('add-notification-topic.js'), []);
+  judge(
+    'the notification migration counts the unsafe usernames',
+    dry.status === 0 && /not one safe topic level: 3/.test(dry.out),
+    line(dry.out, 'not one safe topic level')
+  );
+  const apply = await node(scriptPath('add-notification-topic.js'), [
+    '--apply',
+  ]);
+  const after = await db
+    .collection('acls')
+    .find({}, { projection: { _id: 0, topic: 1, acc: 1 } })
+    .toArray();
+  judge(
+    'the notification migration --apply refuses while one exists, and changes no ACL document',
+    apply.status === 1 &&
+      /refused/i.test(apply.out) &&
+      JSON.stringify(after) === JSON.stringify(acls),
+    'exit ' + apply.status
+  );
+  const avail = await node(scriptPath('add-availability-topic.js'), [
+    '--apply',
+  ]);
+  const after2 = await db
+    .collection('acls')
+    .find({}, { projection: { _id: 0, topic: 1, acc: 1 } })
+    .toArray();
+  judge(
+    'the availability migration neither refuses nor skips them, and changes no ACL document: it writes topics documents only, which the broker does not read',
+    avail.status === 0 && JSON.stringify(after2) === JSON.stringify(acls),
+    line(avail.out, 'Accounts with a topics document') +
+      ', ' +
+      line(avail.out, 'entry added')
+  );
+}
+
+///////////////////////////////////////////////////////////////////////////
 // Running rows
 ///////////////////////////////////////////////////////////////////////////
-async function runRowsAsync(probe, list, state) {
+// Rows run a batch at a time; two rows that touch the same topic never run
+// together (retained messages)
+function batches(list) {
+  const out = [];
+  let pending = list.slice();
+  while (pending.length) {
+    const batch = [];
+    const topics = new Set();
+    const rest = [];
+    for (const row of pending) {
+      const touched = [row.topic, row.probe].filter(Boolean);
+      if (batch.length < CONCURRENCY && !touched.some((t) => topics.has(t))) {
+        batch.push(row);
+        touched.forEach((t) => topics.add(t));
+      } else rest.push(row);
+    }
+    out.push(batch);
+    pending = rest;
+  }
+  return out;
+}
+
+const all = [];
+async function runRowsAsync(
+  probe,
+  list,
+  state,
+  expectOf = (row) => row.expect[state]
+) {
   const results = [];
-  for (let i = 0; i < list.length; i += CONCURRENCY) {
-    const batch = list.slice(i, i + CONCURRENCY);
+  for (const batch of batches(list)) {
     const got = await Promise.all(batch.map((row) => probe.runAsync(row)));
     batch.forEach((row, j) => {
-      const expected = row.expect[state];
+      const expected = expectOf(row);
       const { outcome, detail } = got[j];
-      const ok = expected === 'record' || outcome === expected;
+      const ok =
+        outcome !== 'error' && (expected === 'record' || outcome === expected);
       results.push({
         n: row.n,
         state,
@@ -243,6 +388,7 @@ async function runRowsAsync(probe, list, state) {
       });
     });
   }
+  results.sort((a, b) => a.n - b.n);
   return results;
 }
 
@@ -275,19 +421,22 @@ function report(state, results) {
       (results.length - failed.length) +
       ' as expected, ' +
       failed.length +
-      ' not' +
-      ' (' +
+      ' not (' +
       recorded.length +
       ' recorded only)'
   );
   for (const r of failed) log('    FAIL ' + rowText(r));
-  for (const r of recorded) log('    record ' + rowText(r));
+  if (state === 'narrowed')
+    for (const r of recorded) log('    record ' + rowText(r));
   return failed.length;
 }
 
-// The rows a loosened rule must change: run with the narrowed
-// expectations; it must make rows fail
+// Each loosened rule must turn exactly the rows it predicts from deny to
+// allow, leave the others as they are, and be gone again once undone
 async function selfCheckAsync(probe, db, matrix) {
+  const list = matrix.filter(
+    (r) => ORDINARY.includes(r.principal) && r.expect.narrowed !== 'record'
+  );
   const experiments = [
     {
       name: 'a pattern document command/%u/# acc 3',
@@ -295,6 +444,15 @@ async function selfCheckAsync(probe, db, matrix) {
         db.collection('acls').insertOne({ topic: 'command/%u/#', acc: 3 }),
       undo: () =>
         db.collection('acls').deleteOne({ topic: 'command/%u/#', acc: 3 }),
+      // The policy with command/ read and write: every row predicted
+      expect: (() => {
+        const loose = rows({ command: { pub: true, sub: true } });
+        return (row) => loose[row.n - 1].expect.narrowed;
+      })(),
+      mustFlip: (row) =>
+        row.principal === 'alice' &&
+        row.topic.startsWith('command/alice/') &&
+        row.expect.narrowed === 'deny',
     },
     {
       name: "# acc 3 in alice's own list",
@@ -309,104 +467,176 @@ async function selfCheckAsync(probe, db, matrix) {
         db
           .collection('accounts')
           .updateOne({ username: 'alice' }, { $unset: { acls: '' } }),
+      // Alice may then do anything: her rows on bobby's topics must turn
+      // to allow; her other rows may; nobody else's change
+      expect: (row) =>
+        row.principal === 'alice'
+          ? row.topic.includes('bobby') && !row.topic.includes('l149')
+            ? 'allow'
+            : 'allow-or-as-before'
+          : row.expect.narrowed,
+      mustFlip: (row) =>
+        row.principal === 'alice' &&
+        row.topic.includes('bobby') &&
+        !row.topic.includes('l149') &&
+        row.expect.narrowed === 'deny',
     },
   ];
-  const list = matrix.filter(
-    (r) => r.principal === 'alice' && r.expect.narrowed !== 'record'
-  );
-  let missed = 0;
   for (const x of experiments) {
     await x.apply();
     await cacheWait();
-    const failed = (await runRowsAsync(probe, list, 'narrowed')).filter(
-      (r) => !r.ok
-    );
-    await x.undo();
-    await cacheWait();
-    log(
-      '  self-check, ' +
+    const results = await runRowsAsync(probe, list, 'narrowed', (row) => {
+      const e = x.expect(row);
+      return e === 'allow-or-as-before' ? row.expect.narrowed : e;
+    });
+    const wrong = results.filter((r, i) => {
+      const row = list[i];
+      const e = x.expect(row);
+      if (r.outcome === 'error') return true;
+      if (e === 'allow-or-as-before')
+        return !(r.outcome === 'allow' || r.outcome === row.expect.narrowed);
+      return r.outcome !== e;
+    });
+    const flipped = results.filter(
+      (r, i) => x.mustFlip(list[i]) && r.outcome === 'allow'
+    ).length;
+    const predicted = list.filter(x.mustFlip).length;
+    judge(
+      'self-check, ' +
         x.name +
         ': ' +
-        failed.length +
+        flipped +
         ' of ' +
-        list.length +
-        ' rows fail, as they must' +
-        (failed.length ? '' : ' NOT')
+        predicted +
+        ' predicted rows turn from deny to allow, ' +
+        wrong.length +
+        ' rows otherwise wrong',
+      predicted > 0 && flipped === predicted && wrong.length === 0
     );
-    for (const r of failed.slice(0, 6)) log('    caught ' + rowText(r));
-    if (failed.length > 6) log('    ... and ' + (failed.length - 6) + ' more');
-    if (failed.length === 0) missed += 1;
+    for (const r of wrong.slice(0, 8)) log('    unexpected ' + rowText(r));
+    await x.undo();
+    await cacheWait();
+    const back = (await runRowsAsync(probe, list, 'narrowed')).filter(
+      (r) => !r.ok
+    );
+    judge(
+      'self-check, ' + x.name + ' undone: every row as before',
+      back.length === 0,
+      back.length + ' rows not'
+    );
+    for (const r of back.slice(0, 8)) log('    FAIL ' + rowText(r));
   }
-  const clean = (await runRowsAsync(probe, list, 'narrowed')).filter(
-    (r) => !r.ok
-  );
-  log('  self-check, rules restored: ' + clean.length + ' rows fail');
-  return missed + clean.length;
 }
 
-// How long a removed permission keeps working: alice publishes on
-// command/ (granted by the acc 3 document) and receives on state/ (an
-// existing subscription, granted by acc 3) once a second; both documents
-// are deleted at t = 0. A new connection is checked too.
-async function cacheMeasureAsync(probe, db) {
-  const pub = await probe.connect('alice');
-  const sub = await probe.connect('alice');
-  const got = new Set();
-  sub.on('message', (t, p) => got.add(String(p)));
-  await subscribe(sub, 'state/alice/#');
+// A removed permission must stop working within the cache time on
+// connections that already used it: alice publishes on command/ (acc 3)
+// and receives on an existing state/ subscription (acc 3) once a second;
+// both documents are deleted at t = 0
+async function cacheCheckAsync(probe, db) {
+  const url = 'mqtt://127.0.0.1:' + MQTT_PORT;
+  const pub = await open(url, 'alice');
+  const sub = await open(url, 'alice');
+  if (pub.connackCode !== 0 || sub.connackCode !== 0)
+    return judge('cache: alice logs in', false);
+  if ((await subscribe(sub, 'state/alice/#')) !== 1)
+    return judge('cache: alice subscribes to state/ before the removal', false);
   const tick = async () => {
     const a = token();
     const b = token();
-    await publish(pub, 'command/alice/1', a, { qos: 1 });
-    await probe.asServiceAsync((s) =>
-      publish(s, 'state/alice/1', b, { qos: 1 })
-    );
-    let fresh = 'n/a';
-    const c = await probe.connect('alice');
+    if (
+      (await send(pub, 'command/alice/1', a, { qos: 1 })) !== true ||
+      (await barrier(pub)) !== true
+    )
+      throw new Error('the warm connection stopped answering');
+    await probe.servicePublishAsync('state/alice/1', b, {});
+    if ((await barrier(sub)) !== true)
+      throw new Error('the subscribed connection stopped answering');
+    await probe.syncAsync();
+    const fresh = await open(url, 'alice');
     const f = token();
-    await publish(c, 'command/alice/1', f, { qos: 1 });
-    await sleep(400);
-    await end(c);
-    fresh = probe.seen.has(f);
-    return { publish: probe.seen.has(a), deliver: got.has(b), fresh };
+    await send(fresh, 'command/alice/1', f, { qos: 1 });
+    await barrier(fresh);
+    await close(fresh);
+    await probe.syncAsync();
+    return {
+      publish: probe.seen.has(a),
+      deliver: sub.received.some((m) => m.payload === b),
+      fresh: probe.seen.has(f),
+    };
   };
   const warm = await tick();
-  if (!warm.publish || !warm.deliver) {
-    log('  cache: not measured, the permission did not work before removal');
+  if (
+    !judge(
+      'cache: the permissions work before the removal',
+      warm.publish && warm.deliver
+    )
+  )
     return;
-  }
   await db
     .collection('acls')
     .deleteMany({ topic: { $in: ['command/%u/#', 'state/%u/#'] }, acc: 3 });
   const t0 = Date.now();
   const last = { publish: null, deliver: null, fresh: null };
-  while (Date.now() - t0 < (CACHE_SECONDS + 15) * 1000) {
+  let deniedAfter = { publish: false, deliver: false };
+  while (Date.now() - t0 < (CACHE_SECONDS + 10) * 1000) {
     const r = await tick();
     const at = (Date.now() - t0) / 1000;
-    for (const k of Object.keys(last)) if (r[k] === true) last[k] = at;
-    await sleep(600);
+    for (const k of Object.keys(last)) if (r[k]) last[k] = at;
+    if (at > CACHE_SECONDS + 2) {
+      deniedAfter.publish = deniedAfter.publish || !r.publish;
+      deniedAfter.deliver = deniedAfter.deliver || !r.deliver;
+    }
+    await sleep(500);
   }
-  await end(pub);
-  await end(sub);
+  await close(pub);
+  await close(sub);
+  const deadline = CACHE_SECONDS + 2;
   const say = (v) =>
     v === null
       ? 'stopped at once'
-      : 'still worked ' + v.toFixed(1) + ' s after removal';
-  log(
-    '  cache (' +
+      : 'last worked ' + v.toFixed(1) + ' s after removal';
+  judge(
+    'cache (' +
       CACHE_SECONDS +
-      ' s): a publish on a connected client ' +
+      ' s): a publish on a warm connection stops by ' +
+      deadline +
+      ' s (' +
       say(last.publish) +
-      '; delivery on an existing subscription ' +
+      ')',
+    (last.publish === null || last.publish <= deadline) && deniedAfter.publish
+  );
+  judge(
+    'cache (' +
+      CACHE_SECONDS +
+      ' s): delivery on an existing subscription stops by ' +
+      deadline +
+      ' s (' +
       say(last.deliver) +
-      '; a new connection ' +
-      say(last.fresh)
+      ')',
+    (last.deliver === null || last.deliver <= deadline) && deniedAfter.deliver
+  );
+  judge(
+    'cache: a new connection is refused at once (' + say(last.fresh) + ')',
+    last.fresh === null
   );
 }
 
 ///////////////////////////////////////////////////////////////////////////
 async function main() {
   const matrix = rows();
+  const problems = checkPolicy(
+    require(path.join(REPO, 'src', 'services', 'mqtt-topics'))
+  );
+  if (problems.length) {
+    log(
+      'test/broker/policy.js does not match src/services/mqtt-topics.js:\n  ' +
+        problems.join('\n  ')
+    );
+    log(
+      'Change policy.js on purpose to the access you expect, then run again.'
+    );
+    return 1;
+  }
   if (args.includes('--list')) {
     for (const r of matrix)
       log(
@@ -429,19 +659,23 @@ async function main() {
       CACHE_SECONDS +
       ' s'
   );
-  const { client, db } = await upAsync();
-  const all = [];
   let failures = 0;
   let probe;
+  let client;
   try {
+    const stack = await upAsync();
+    client = stack.client;
+    const db = stack.db;
     log('Seeding as 0.59 had it, then 0.60 start-up and migrations');
-    seed('accounts');
-    seed('0.59');
-    script('add-notification-topic.js', '--apply');
-    seed('0.60');
-    script('add-availability-topic.js', '--apply');
-    seed('awkward-accounts');
-    probe = new Probe('mqtt://127.0.0.1:' + MQTT_PORT);
+    await seed('accounts');
+    await seed('0.59');
+    await script('add-notification-topic.js', '--apply');
+    await seed('0.60');
+    await script('add-availability-topic.js', '--apply');
+    await seed('awkward-accounts');
+    log('Guards in front of the broker');
+    await boundariesAsync(db);
+    probe = new Probe('mqtt://127.0.0.1:' + MQTT_PORT, logFile());
     await probe.startAsync();
     await cacheWait();
     const runState = async (state) => {
@@ -452,24 +686,41 @@ async function main() {
     log('State before: 0.60 started, acc 3 documents of 0.59 still there');
     await runState('before');
     log('State narrowed: narrow-broker-acls.js --apply');
-    script('narrow-broker-acls.js', '--apply');
+    await script('narrow-broker-acls.js', '--apply');
     await runState('narrowed');
-    failures += await selfCheckAsync(probe, db, matrix);
+    log('Self-check');
+    await selfCheckAsync(probe, db, matrix);
     log('State rolled-back: narrow-broker-acls.js --rollback --apply');
-    script('narrow-broker-acls.js', '--rollback', '--apply');
+    await script('narrow-broker-acls.js', '--rollback', '--apply');
     await cacheWait();
     await runState('rolled-back');
-    log('ACL cache measurement');
-    await cacheMeasureAsync(probe, db);
+    log('ACL cache');
+    await cacheCheckAsync(probe, db);
+    probe.log.poll();
+    judge(
+      'the broker dropped no outgoing messages to a test connection',
+      probe.log.dropped.length === 0,
+      probe.log.dropped.slice(0, 3).join(' | ') || 'none'
+    );
+  } catch (e) {
+    log('Broker permission tests could not finish: ' + (e && e.stack));
+    failures += 1;
   } finally {
+    if (process.env.BROKER_REPORT)
+      fs.writeFileSync(
+        process.env.BROKER_REPORT,
+        JSON.stringify({ rows: all, checks }, null, 1)
+      );
     if (probe) await probe.stopAsync().catch(() => {});
-    await client.close();
-    if (args.includes('--keep')) log('Stack left running (' + PROJECT + ')');
-    else downQuiet();
-    fs.rmSync(confDir, { recursive: true, force: true });
+    if (client) await client.close();
+    if (args.includes('--keep'))
+      log('Stack left running (' + PROJECT + '), files in ' + workDir);
+    else {
+      down();
+      if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
+    }
   }
-  if (process.env.BROKER_REPORT)
-    fs.writeFileSync(process.env.BROKER_REPORT, JSON.stringify(all, null, 1));
+  failures += checks.filter((c) => !c.ok).length;
   log(
     failures === 0
       ? 'Broker permission tests passed'
@@ -478,11 +729,17 @@ async function main() {
   return failures === 0 ? 0 : 1;
 }
 
+// Ctrl-C or a CI cancel: remove the stack
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.on(signal, () => {
+    if (!args.includes('--keep')) down();
+    process.exit(130);
+  });
+
 main().then(
   (code) => process.exit(code),
   (e) => {
-    console.error('Broker permission tests could not run: ' + (e && e.stack));
-    if (!args.includes('--keep') && compose) downQuiet();
+    console.error(e);
     process.exit(1);
   }
 );

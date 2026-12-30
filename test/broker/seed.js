@@ -69,6 +69,13 @@ async function accountsAsync() {
     // The website's admin flag is the broker's superuser flag
     if (p.superuser) set.superuser = true;
     await Account.updateOne({ _id: found._id }, { $set: set });
+    // An account's own ACL list (go-auth reads accounts.acls before the
+    // pattern documents); the Account schema has no field for it
+    if (p.acls)
+      await Account.collection.updateOne(
+        { _id: found._id },
+        { $set: { acls: p.acls } }
+      );
   }
   return made.join(', ');
 }

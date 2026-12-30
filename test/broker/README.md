@@ -13,16 +13,18 @@ You need Docker or Podman with compose (`docker compose`, `podman
 compose` or `podman-compose`) and the repository's `npm ci`.
 
 ```
-npm run test:broker                           # ACL cache 2 s, about 2 minutes
-BROKER_CACHE_SECONDS=30 npm run test:broker   # the production cache, about 6 minutes
+npm run test:broker                           # ACL cache 2 s, about 1 minute
+BROKER_CACHE_SECONDS=30 npm run test:broker   # the production cache, about 5 minutes
 node test/broker/run.js --list                # print the matrix, start nothing
-node test/broker/run.js --keep                # leave the stack running afterwards
+node test/broker/run.js --keep                # leave the stack and its files
 ```
 
-The run starts its own stack on 127.0.0.1 (MQTT 18883, MongoDB 27118;
-`BROKER_TEST_MQTT_PORT` and `BROKER_TEST_MONGO_PORT` change them) and
-removes it at the end. `BROKER_REPORT=file.json` writes every row's
-result. The exit status is 0 when every judged row is as expected.
+Each run starts its own stack (a compose project of its own, on free
+ports on 127.0.0.1; `BROKER_TEST_MQTT_PORT` and `BROKER_TEST_MONGO_PORT`
+fix them) and removes it at the end, also on Ctrl-C.
+`BROKER_REPORT=file.json` writes every row's result and every check,
+also when a later step fails. The exit status is 0 when every judged row
+and check is as expected.
 
 ## What it does
 
@@ -31,67 +33,94 @@ result. The exit status is 0 when every judged row is as expected.
    make them, the pattern documents 0.59 wrote at start-up, then
    `scripts/add-notification-topic.js --apply`, 0.60 start-up
    (`src/services/broker-acls.js`) and `scripts/add-availability-topic.js
-   --apply`, run as an operator runs them. The accounts whose names sign-up
-   refuses are added last, because the notification migration refuses to
-   run while one exists.
-2. **Runs the matrix in three states**: `before` (0.60 started, the acc 3
+   --apply`, run as an operator runs them.
+2. **Checks the guards in front of the broker**, with accounts whose
+   names are not one safe topic level present: sign-up refuses such
+   names (`test/guards/05-username-topic-level.test.js`, run from here);
+   the notification migration counts them and its `--apply` refuses and
+   changes nothing; the availability migration changes no ACL document
+   (it writes topics documents only, which the broker does not read).
+3. **Runs the matrix in three states**: `before` (0.60 started, the acc 3
    documents of 0.59 still there), `narrowed` (after
    `scripts/narrow-broker-acls.js --apply`, the 0.60 target) and
    `rolled-back` (after its `--rollback --apply`).
-3. **Self-check**: in the narrowed state it adds a wide rule, first a
-   pattern document `command/%u/# acc 3`, then `# acc 3` in one
-   account's own list, and runs that account's rows again. Rows must fail;
-   the run fails if a loosened rule goes unnoticed. The rule is removed
-   again and the rows must pass.
-4. **Cache measurement**: deletes two acc 3 documents and reports how long
-   a connected client can still publish, how long an existing subscription
-   still receives, and whether a new connection is refused at once. It
-   is reported, not asserted. With the production cache (30 s) both kept
-   working for about 30 s; a new connection was refused at once.
+4. **Self-check**: in the narrowed state it adds a wide rule, first a
+   pattern document `command/%u/# acc 3`, then `# acc 3` in alice's own
+   list. Each must turn exactly the rows it predicts from deny to allow
+   and change nothing else; once it is removed, every row must be as
+   before.
+5. **ACL cache**: deletes two acc 3 documents while alice is connected.
+   A publish on her connection and delivery on her existing subscription
+   must stop within the cache time plus 2 s, and a new connection must be
+   refused at once. With the production cache both kept working for
+   about 30 s.
 
 ## How outcomes are judged
 
 MQTT 3.1.1 acknowledges a publish the broker refuses: the message is
-dropped, not answered with an error. So a publish is judged by an
-observer, the service account subscribed to `#` and `$SYS/#`, and a
-retained publish also by what a new subscriber finds retained
-afterwards. A subscription is judged by its SUBACK and by whether a
-message the service then publishes is delivered. Every row uses new
-connections and a payload of its own.
+dropped, not answered. So a publish is judged by an observer, the service
+account subscribed to `#` and `$SYS/#` (both subscriptions checked, and
+a control message witnessed before any row runs). Silence counts only
+after a barrier the broker has processed: the account's next packet is
+answered, then a service control message reaches the observer, so
+anything accepted before it has been delivered. A Will is sent when the
+broker handles the dropped connection, so its barrier starts with the
+broker's log line for that client. A retained publish is also judged by
+what a new subscriber finds retained.
+
+A subscription is judged by its SUBACK code and by whether a message the
+service publishes (witnessed by the observer) reaches the account before
+its next answer. `replay` rows keep a retained message first, so the
+account's own subscription is what is judged; `clear-retained` and
+`clear-will` rows keep a retained message and check whether an empty
+retained publish or Will from the account removed it.
+
+A failed login, a missing answer or a timeout is an error, never a deny.
+A connection the broker closes is `protocol` (a malformed packet), also
+never a deny. A filter the client library will not send is written to
+the socket as it is, so the broker's answer is judged.
 
 ## The matrix
 
 `matrix.js` is the expected behaviour, one row per check: principal,
 action, topic, the expected result in each state (`allow`, `deny`,
-`partial` for a subscription granted whose message is not delivered, or
-`record`, reported but not judged) and a reason.
+`protocol`, `granted-undelivered`, or `record`, reported but not
+judged) and a reason.
 
-- **Per kind rows** are generated from `TOPICS` in
-  `src/services/mqtt-topics.js`: publish at QoS 0 and 1, retained and as
-  a Will, and subscribe exactly, with `+` and with `#`, on an account's
-  own topics, a level deeper, and another account's; a username that is a
-  prefix of another (`ali`, `alice`); and the two superusers. A new kind
-  gets rows without editing the matrix.
-- **Edge rows** are written by hand in `EDGE_ROWS`:
-  `availability/platform` and `availability/platform/x`, an account
-  named `platform`, root `#`, `$SYS/#`, leading, trailing and double
-  slashes, case variants, wildcards and `%u` inside topics, very long and
-  very deep topics, logins, and usernames with `/`, `+` and `#`.
+- **Per kind rows** are generated for every kind in `policy.js`, the
+  access the tests expect, written by hand. It must match `TOPICS` in
+  `src/services/mqtt-topics.js` (checked at the start of a run and by
+  `test/features/28-broker-policy-table.test.js`), so a change to the
+  topic table cannot move the ACL documents and the expected results
+  together: `policy.js` has to be changed on purpose too. For each kind:
+  publish at QoS 0 and 1, retained, as a Will and a retained Will, empty
+  retained clears, subscribe exactly, with `+` and with `#`, and
+  retained replay, on an account's own topics, a level deeper and the
+  other account's (with its username and with wildcards at that level);
+  both ways round for names where one is a prefix of the other (`alice`,
+  `alice2`); and the two superusers.
+- **Edge rows** are written by hand in `edgeRows()`: logins for every
+  ordinary account, QoS 2, `availability/platform` (with retained Wills
+  and clears from accounts and from `platform`, and the service's own),
+  root `#`, `$SYS` (judged on `$SYS/broker/version`), leading, trailing
+  and double slashes, case, wildcards and `%u` or `%c` inside topics,
+  very long and very deep topics, an account's own ACL list (go-auth
+  matches it as written: `%u` and `%c` are not replaced, and it grants
+  only its owner), and usernames with `/`, `+` and `#`.
 
-Principals are in `principals.js`. The admin account has the website's
-admin flag, which is the broker's superuser flag: its rows document that
-it can read every account and publish anywhere.
+Principals are in `principals.js`; ordinary names follow the sign-up rule.
+The admin account has the website's admin flag, which is the broker's
+superuser flag: its rows document that it can read every account and
+publish anywhere.
 
-To add a row, add an object to `EDGE_ROWS` with `principal`, `action`,
-`topic`, `expect` (`all('deny')`, or one value per state) and `reason`;
-for a subscription, `probe` is the topic the service publishes on.
+To add a row, add an object to `edgeRows()` with `principal`, `action`,
+`topic`, `expect` (`deny`, `all('allow')`, or one value per state) and
+`reason`; for a subscription, the last argument is the topic the service
+publishes on.
 
-What the broker does with some inputs is recorded rather than judged:
-an account named `alice/x` reaches topics under `alice`'s
-`state/alice/x/` and `command/alice/x/`, which is why sign-up allows
-only lower case letters and digits and the notification migration
-refuses to run while such a name exists; a published topic with `+` or
-`#`, or 302 levels deep, closes the connection (152 levels is accepted).
+What the broker does with some inputs is recorded rather than judged: an
+account named `alice/x` reaches topics under alice's `state/alice/x/`
+and `command/alice/x/`. That is why the guards above are judged.
 
 ## Why TLS is not part of it
 
@@ -100,7 +129,9 @@ authorisation (`per_listener_settings` is not set), so the same plugin
 and the same documents decide every check whichever port a client uses.
 TLS protects the connection itself, which is a separate concern from who
 may do what, and testing it here would need certificates without testing
-any permission. These tests use the plain listener.
+any permission. These tests use the plain listener. The only other
+difference from production is a log file the tests read for the Will
+barrier.
 
 ## In CI
 

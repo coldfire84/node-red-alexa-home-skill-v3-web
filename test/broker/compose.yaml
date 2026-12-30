@@ -22,5 +22,6 @@ services:
     image: docker.io/iegomez/mosquitto-go-auth@sha256:a977d285baa61b9bd740030546317bf2756673cbe004f80007db1249015f5eb1
     volumes:
       - ${BROKER_TEST_CONF}:/etc/mosquitto/mosquitto.conf:ro
+      - ${BROKER_TEST_LOG_DIR}:/mosquitto/log
     ports:
       - 127.0.0.1:${BROKER_TEST_MQTT_PORT:-18883}:1883
