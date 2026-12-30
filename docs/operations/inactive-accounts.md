@@ -291,6 +291,9 @@ or the run was refused; 2 the arguments were wrong.
 
 ## Data export on request
 
+From 0.61 use **Admin, Privacy requests** (docs/operations/data-requests.md).
+The script below makes the same export from the command line.
+
 `scripts/export-account.js` writes one person's data as JSON to standard
 output. Write it to a file only you can read:
 

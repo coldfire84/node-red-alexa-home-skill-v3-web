@@ -55,7 +55,10 @@ const credentialLimiter = require('../loaders/limiter').credentialLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
-const { deleteAccountAsync } = require('../services/account-deletion');
+const {
+  deleteAndConfirmAsync,
+  protectedReason,
+} = require('../services/account-deletion');
 const emailChange = require('../services/email-change');
 const { addressesOf } = require('../services/address-index');
 const privacyNotice = require('../services/privacy-notice');
@@ -143,7 +146,8 @@ router.get('/docs', defaultLimiter, async (req, res) => {
 // The photographers of the site's photos (content/image-credits.json)
 const imageCredits = require('../content/image-credits.json').images.map((c) =>
   Object.assign({}, c, {
-    thumb: '/' + c.file.replace(/^src\/interfaces\//, '').replace(/\*$/, '640.webp'),
+    thumb:
+      '/' + c.file.replace(/^src\/interfaces\//, '').replace(/\*$/, '640.webp'),
   })
 );
 router.get('/about', defaultLimiter, async (req, res) => {
@@ -193,7 +197,8 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
 router.post('/privacy/notice', defaultLimiter, (req, res) => {
   const target = req.body && req.body.next;
   const back = isLocalPath(target) ? target : req.href('/');
-  if (req.isAuthenticated() && csrf.valid(req)) privacyNotice.markSeen(req, res);
+  if (req.isAuthenticated() && csrf.valid(req))
+    privacyNotice.markSeen(req, res);
   res.redirect(303, back);
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -252,7 +257,9 @@ const SIGN_IN_ADVICE = {
   missing: 'linking.signInMissing',
 };
 function signInError(message, t) {
-  const key = Object.hasOwn(SIGN_IN_ERRORS, message) ? SIGN_IN_ERRORS[message] : undefined;
+  const key = Object.hasOwn(SIGN_IN_ERRORS, message)
+    ? SIGN_IN_ERRORS[message]
+    : undefined;
   if (key && SIGN_IN_ADVICE[key]) return t(SIGN_IN_ADVICE[key]);
   return key ? t('signInErrors.' + key) : message;
 }
@@ -266,10 +273,14 @@ async function syncLanguage(req, res) {
   const pending = supported(readCookie(req.headers.cookie, PENDING_COOKIE));
   const chosen = req.language && req.language.chosen;
   const save = pending || (!saved && chosen);
-  if (pending) res.clearCookie(PENDING_COOKIE, pendingCookieOptions(production));
+  if (pending)
+    res.clearCookie(PENDING_COOKIE, pendingCookieOptions(production));
   if (save && save !== saved) {
     try {
-      await Account.updateOne({ _id: req.user._id }, { $set: { language: save } }).exec();
+      await Account.updateOne(
+        { _id: req.user._id },
+        { $set: { language: save } }
+      ).exec();
     } catch (e) {
       logger.log('warn', '[Login] Could not save the language: ' + e.name);
     }
@@ -507,7 +518,8 @@ async function mayChangeAddress(req, res, account) {
   const limiters = require('../loaders/limiter');
   // The limit of the other route that sends a verification email to a new
   // address (POST /new-user), by address
-  if (!(await passesLimiter(limiters.restrictiveLimiter, req, res))) return false;
+  if (!(await passesLimiter(limiters.restrictiveLimiter, req, res)))
+    return false;
   if (String(req.user._id) === String(account._id)) {
     const given = req.body.currentPassword;
     let refusal;
@@ -537,9 +549,18 @@ async function changeAddress(req, res, account, newAddress, set) {
   // Changing back to it sends the link there instead.
   const previous = emailChange.lastVerifiedAddress(account);
   if (previous && previous !== newAddress) {
-    const told = await emailChange.sendNotice(account, previous, newAddress, at, options);
+    const told = await emailChange.sendNotice(
+      account,
+      previous,
+      newAddress,
+      at,
+      options
+    );
     if (!told)
-      return res.status(503).type('text/plain').send(req.t('api.emailChangeNotSent'));
+      return res
+        .status(503)
+        .type('text/plain')
+        .send(req.t('api.emailChangeNotSent'));
   }
   let saved;
   try {
@@ -550,13 +571,17 @@ async function changeAddress(req, res, account, newAddress, set) {
     if (!isDuplicateKeyError(e)) throw e;
     logger.log(
       'warn',
-      '[Update User] Email change refused by a unique account index: ' + account._id
+      '[Update User] Email change refused by a unique account index: ' +
+        account._id
     );
     return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
   }
   // Changed by another request meanwhile
   if (!saved)
-    return res.status(409).type('text/plain').send(req.t('api.accountUpdateFailed'));
+    return res
+      .status(409)
+      .type('text/plain')
+      .send(req.t('api.accountUpdateFailed'));
   // When this email fails, the account page shows the address as not
   // verified, with the link to send a new one
   await emailChange.sendVerification(saved, options);
@@ -612,7 +637,11 @@ router.post('/verify', credentialLimiter, async (req, res) => {
     if (req.body.token) {
       // Only a token of the shape the app makes is looked up
       var given = requireString(req.body.token, VERIFY_TOKEN);
-      if (!given) return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+      if (!given)
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.tokenNotFound'));
       // The link is used up only once the account is verified, so a
       // failure on the way (the database, say) can be tried again with it.
       // Of two requests with it at the same moment, only one verifies
@@ -622,13 +651,19 @@ router.post('/verify', credentialLimiter, async (req, res) => {
         .populate('user')
         .exec();
       if (!token)
-        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.tokenNotFound'));
       const usedUp = () => verifyEmail.deleteOne({ _id: token._id });
       // Links past their lifetime may still be stored until MongoDB
       // removes them
       if (emailChange.isExpired(token)) {
         await usedUp();
-        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.tokenNotFound'));
       }
       // Find related user, returning hash/ salt
       var account = token.user
@@ -639,16 +674,23 @@ router.post('/verify', credentialLimiter, async (req, res) => {
         await usedUp();
         return res
           .status(400)
-          .type('text/plain').send(req.t('api.tokenAccountNotFound'));
+          .type('text/plain')
+          .send(req.t('api.tokenAccountNotFound'));
       } else if (account.isVerified) {
         await usedUp();
-        return res.status(400).type('text/plain').send(req.t('api.alreadyVerified'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.alreadyVerified'));
       }
       // Only for the address and revision the link was made for
       var verifiable = emailChange.redeemFilter(account, token);
       if (!verifiable) {
         await usedUp();
-        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.tokenNotFound'));
       }
       var promoted;
       var aclUser;
@@ -699,7 +741,10 @@ router.post('/verify', credentialLimiter, async (req, res) => {
       // The account changed after the link was made (or meanwhile): the
       // link is kept while it can still match the account
       if (!promoted)
-        return res.status(400).type('text/plain').send(req.t('api.tokenNotFound'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.tokenNotFound'));
       // First verification: the revision goes to its Node-RED at once,
       // replacing any message left for the name before (notify.js)
       if (aclUser) notify.verified(account);
@@ -708,7 +753,10 @@ router.post('/verify', credentialLimiter, async (req, res) => {
       try {
         await usedUp();
       } catch (e) {
-        logger.log('warn', '[Verify] Could not remove a used link: ' + e.message);
+        logger.log(
+          'warn',
+          '[Verify] Could not remove a used link: ' + e.message
+        );
       }
       // Log success
       logger.log(
@@ -726,13 +774,14 @@ router.post('/verify', credentialLimiter, async (req, res) => {
             JSON.stringify(aclUser)
         );
       // Send 200 response
-      return res
-        .status(202)
-        .type('text/plain').send(req.t('api.verified'));
+      return res.status(202).type('text/plain').send(req.t('api.verified'));
     } else {
       // Token not supplied, send 400 status
       if (!req.body.token) {
-        return res.status(400).type('text/plain').send(req.t('api.fillInToken'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.fillInToken'));
       }
     }
   } catch (e) {
@@ -764,7 +813,12 @@ router.post('/verify-resend', credentialLimiter, async (req, res) => {
   const email = req.body.email;
   if (!email) {
     logger.log('verbose', '[Verify Resend] Missing email address!');
-    return accountMail.answerAsync(res, started, 400, req.t('api.missingEmail'));
+    return accountMail.answerAsync(
+      res,
+      started,
+      400,
+      req.t('api.missingEmail')
+    );
   }
   if (!isEmailAddress(email))
     return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
@@ -778,10 +832,7 @@ router.post('/verify-resend', credentialLimiter, async (req, res) => {
       var account = await Account.findOne({ email: email });
       // Only an account that still needs verifying, in its language
       if (!account || account.isVerified === true) return;
-      await accountMail.verificationAsync(
-        account,
-        account.language || locale
-      );
+      await accountMail.verificationAsync(account, account.language || locale);
     }
   );
 });
@@ -832,7 +883,10 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
         typeof req.body.currentPassword !== 'string' ||
         req.body.currentPassword.length == 0
       )
-        return res.status(400).type('text/plain').send(req.t('api.enterCurrentPassword'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.enterCurrentPassword'));
       var currentPassword = await checkPassword(
         req.user.username,
         req.body.currentPassword
@@ -840,14 +894,19 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
       if (currentPassword.tooSoon)
         return res
           .status(429)
-          .type('text/plain').send(req.t('api.tooManyAttempts'));
+          .type('text/plain')
+          .send(req.t('api.tooManyAttempts'));
       if (!currentPassword.valid)
-        return res.status(400).type('text/plain').send(req.t('api.currentPasswordIncorrect'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.currentPasswordIncorrect'));
       // Check password meets complexity requirements (for programmatic consumers)
       if (passwordRegExp.test(req.body.password) == false)
         return res
           .status(400)
-          .type('text/plain').send(req.t('api.passwordComplexity'));
+          .type('text/plain')
+          .send(req.t('api.passwordComplexity'));
       var result = await changePassword(req.user._id, req.body.password);
       //  Success, send 202 status
       if (result == true) {
@@ -884,7 +943,8 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
         if (!token)
           return res
             .status(400)
-            .type('text/plain').send(req.t('api.tokenUnknown'));
+            .type('text/plain')
+            .send(req.t('api.tokenUnknown'));
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
@@ -893,7 +953,8 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           if (passwordRegExp.test(req.body.password) == false)
             return res
               .status(400)
-              .type('text/plain').send(req.t('api.passwordComplexity'));
+              .type('text/plain')
+              .send(req.t('api.passwordComplexity'));
           // Remove one-time use token: of two requests with it, one goes on
           var claimed = await LostPassword.findOneAndDelete({
             _id: lostPassword._id,
@@ -901,7 +962,8 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           if (!claimed)
             return res
               .status(400)
-              .type('text/plain').send(req.t('api.tokenUnknown'));
+              .type('text/plain')
+              .send(req.t('api.tokenUnknown'));
           // Reset user password, only while the account has the
           // emailRevision the link was made with; a pending change of
           // address is cancelled with it (services/email-change.js)
@@ -913,22 +975,33 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           if (result === 'stale') {
             return res
               .status(400)
-              .type('text/plain').send(req.t('api.tokenUnknown'));
+              .type('text/plain')
+              .send(req.t('api.tokenUnknown'));
           }
           if (result === 'reset') {
             // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
-            return res.status(202).type('text/plain').send(req.t('api.passwordChanged'));
+            return res
+              .status(202)
+              .type('text/plain')
+              .send(req.t('api.passwordChanged'));
           } else {
             // ssendEventUid(req.path, "Security", "Failed to Changed Password", req.ip, lostPassword.user.username, req.headers['user-agent']);
-            return res.status(500).type('text/plain').send(req.t('api.passwordError'));
+            return res
+              .status(500)
+              .type('text/plain')
+              .send(req.t('api.passwordError'));
           }
         } else {
           return res
             .status(400)
-            .type('text/plain').send(req.t('api.tokenUnknown'));
+            .type('text/plain')
+            .send(req.t('api.tokenUnknown'));
         }
       } else {
-        return res.status(400).type('text/plain').send(req.t('api.fillInToken'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.fillInToken'));
       }
     } catch (e) {
       // General error, send 500 status
@@ -1146,7 +1219,10 @@ router.put(
       // A dotted or $ field name would store something other than what the
       // rules below check
       if (hasUnsafeFieldNames(req.body)) {
-        return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.unsafeFields'));
       }
       var device = Object.assign({}, req.body);
       // Server-assigned fields
@@ -1174,7 +1250,8 @@ router.put(
         // server fault
         return res
           .status(409)
-          .type('text/plain').send(req.t('api.uniqueNames'));
+          .type('text/plain')
+          .send(req.t('api.uniqueNames'));
       }
       // Alexa's and Google's rules (device-rules.js), and Amazon's limit
       // of 300 devices per account
@@ -1185,7 +1262,8 @@ router.put(
       if ((await Devices.countDocuments({ username: user })) >= MAX_DEVICES) {
         return res
           .status(400)
-          .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
+          .type('text/plain')
+          .send(req.t('api.maxDevices', { max: MAX_DEVICES }));
       }
       // Require 2FA PIN on Google Home-enabled user Smart Lock
       if (
@@ -1199,9 +1277,7 @@ router.put(
           'warn',
           '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
         );
-        return res
-          .status(400)
-          .type('text/plain').send(req.t('api.lockPin'));
+        return res.status(400).type('text/plain').send(req.t('api.lockPin'));
       }
 
       // Create new device; the revision is raised after the write
@@ -1244,7 +1320,8 @@ router.put(
         }
         return res
           .status(400)
-          .type('text/plain').send(req.t('api.maxDevices', { max: MAX_DEVICES }));
+          .type('text/plain')
+          .send(req.t('api.maxDevices', { max: MAX_DEVICES }));
       }
       // Alexa and Google hear of the committed device even if the raise
       // fails (the route then answers an error)
@@ -1281,25 +1358,41 @@ router.post(
       var isOwnAccount = String(req.user._id) === String(req.params.user_id);
       if (req.user.superuser === true || isOwnAccount) {
         if (typeof user.email !== 'string')
-          return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
+          return res
+            .status(400)
+            .type('text/plain')
+            .send(req.t('api.emailFormat'));
         if (typeof user.country !== 'string')
-          return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
+          return res
+            .status(400)
+            .type('text/plain')
+            .send(req.t('api.selectCountry'));
         const userCountry = await countries.findByCountryCode(
           user.country.toUpperCase()
         );
         if (userCountry.statusCode != 200)
-          return res.status(400).type('text/plain').send(req.t('api.selectCountry'));
+          return res
+            .status(400)
+            .type('text/plain')
+            .send(req.t('api.selectCountry'));
         var region = userCountry.data[0].region;
         // Only an id that can name an account is looked up
         var account = requireString(req.params.user_id, OBJECT_ID)
           ? await Account.findOne({ _id: req.params.user_id })
           : null;
-        if (!account) return res.status(404).type('text/plain').send(req.t('api.accountNotFound'));
+        if (!account)
+          return res
+            .status(404)
+            .type('text/plain')
+            .send(req.t('api.accountNotFound'));
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
           if (!isEmailAddress(user.email))
-            return res.status(400).type('text/plain').send(req.t('api.emailFormat'));
+            return res
+              .status(400)
+              .type('text/plain')
+              .send(req.t('api.emailFormat'));
           // Live releases before 0.58 would read a pending change as an
           // unverified account and refuse its sign-in
           if (preview.enabled())
@@ -1310,11 +1403,17 @@ router.post(
           // changing its case; changing the case of your own still works
           // An address another account is changing from stays theirs
           var emailInUse = await Account.exists({
-            $or: [{ email: user.email }, { 'emailChange.previous': user.email }],
+            $or: [
+              { email: user.email },
+              { 'emailChange.previous': user.email },
+            ],
             _id: { $ne: account._id },
           }).collation(CASE_INSENSITIVE);
           if (emailInUse)
-            return res.status(400).type('text/plain').send(req.t('api.emailUnusable'));
+            return res
+              .status(400)
+              .type('text/plain')
+              .send(req.t('api.emailUnusable'));
         }
         if (req.user.superuser === true) {
           logger.log(
@@ -1361,6 +1460,13 @@ router.delete(
   '/account/:user_id',
   defaultLimiter,
   ensureAuthenticated,
+  // Only from this site's own pages (My Account, Admin, Accounts): the
+  // session's token in the X-CSRF-Token header. Nothing is changed without it
+  function (req, res, next) {
+    if (typeof req.get(csrf.HEADER) !== 'string' || !csrf.valid(req))
+      return res.status(403).type('text/plain').send(req.t('api.pageExpired'));
+    next();
+  },
   async (req, res) => {
     try {
       var userId = req.params.user_id;
@@ -1375,24 +1481,28 @@ router.delete(
         userAccount.username == req.user.username ||
         req.user.superuser === true
       ) {
-        var username = userAccount.username;
-        // Delete all account data, the stored Login with Amazon tokens too
-        // (the same steps as the unused-account job)
-        await deleteAccountAsync(userAccount);
+        // Admin and service accounts are never deleted, whoever asks
+        if (protectedReason(userAccount))
+          return res
+            .status(403)
+            .type('text/plain')
+            .send('Admin and service accounts cannot be deleted.');
+        // Delete all account data: the same deletion as the unused-account
+        // task and Admin, Data requests (services/account-deletion.js)
+        // Then an email to confirm it, after the answer
+        const { deleted } = await deleteAndConfirmAsync(userAccount, {
+          confirm: 'later',
+        });
+        if (!deleted) return res.status(404).send();
         // Success send 200 status
         res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
-        if (req.user.superuser === true) {
-          logger.log(
-            'info',
-            '[Delete User] Superuser deleted user account: ' + username
-          );
-        } else {
-          logger.log(
-            'info',
-            '[Delete User] Self-service account deletion, user account: ' +
-              username
-          );
-        }
+        // No username: a deleted account's name stays out of the logs
+        logger.log(
+          'info',
+          req.user.superuser === true
+            ? '[Delete User] Superuser deleted an account'
+            : '[Delete User] Self-service account deletion'
+        );
       } else {
         // Access denied, send 401 status
         res.status(401).send('Unauthorized');
@@ -1499,7 +1609,10 @@ router.post(
             state: device.state,
           })
         ) {
-          return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
+          return res
+            .status(400)
+            .type('text/plain')
+            .send(req.t('api.unsafeFields'));
         }
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
@@ -1539,9 +1652,7 @@ router.post(
             'warn',
             '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
           );
-          return res
-            .status(400)
-            .type('text/plain').send(req.t('api.lockPin'));
+          return res.status(400).type('text/plain').send(req.t('api.lockPin'));
         }
 
         // Save updated device, then raise the revision
@@ -1655,7 +1766,10 @@ router.post(
       // path (attributes.temperatureScale) are refused: the update would
       // store something other than what the rules check.
       if (hasUnsafeFieldNames(devices)) {
-        return res.status(400).type('text/plain').send(req.t('api.unsafeFields'));
+        return res
+          .status(400)
+          .type('text/plain')
+          .send(req.t('api.unsafeFields'));
       }
       // Each endpointId is checked as sent (decimal text or a whole
       // number, services/endpoint-id.js) before it is read as a number
@@ -1673,7 +1787,8 @@ router.post(
       if (new Set(endpointIds).size !== endpointIds.length) {
         return res
           .status(400)
-          .type('text/plain').send(req.t('api.duplicateInRequest'));
+          .type('text/plain')
+          .send(req.t('api.duplicateInRequest'));
       }
       var written = [];
       var failed = false;
@@ -1728,7 +1843,8 @@ router.post(
         if (duplicateName) {
           return res
             .status(400)
-            .type('text/plain').send(req.t('api.uniqueNames'));
+            .type('text/plain')
+            .send(req.t('api.uniqueNames'));
         }
         // Each write applies only if the fields the check read are still as
         // read (another request may have changed the device meanwhile).
@@ -1780,7 +1896,8 @@ router.post(
       if (conflict) {
         return res
           .status(409)
-          .type('text/plain').send(req.t('api.changedDuringUpdate'));
+          .type('text/plain')
+          .send(req.t('api.changedDuringUpdate'));
       }
       res.status(202).send();
     } else {
@@ -1837,7 +1954,10 @@ const changePassword = async (accountId, password) => {
   try {
     var written = await emailChange.changePasswordAsync(accountId, password);
     if (written)
-      logger.log('verbose', '[Change Password] Changed password for: ' + accountId);
+      logger.log(
+        'verbose',
+        '[Change Password] Changed password for: ' + accountId
+      );
     return written;
   } catch (e) {
     logger.log(

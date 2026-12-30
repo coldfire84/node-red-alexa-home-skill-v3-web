@@ -76,6 +76,20 @@ module.exports = function fixtures(SRC) {
     return agent;
   }
 
+  // The session's CSRF token, from the sign-out form every signed-in page has
+  async function csrfToken(agent) {
+    const res = await agent.get('/');
+    const token = (/name="_csrf" value="([^"]+)"/.exec(res.text) || [])[1];
+    if (!token) throw new Error('no CSRF token on the page');
+    return token;
+  }
+
+  /** DELETE /account/:id as the page sends it, with the session's token. */
+  async function deleteAccount(agent, id, origin = SITE_ORIGIN) {
+    const token = await csrfToken(agent);
+    return agent.delete('/account/' + id).set('Origin', origin).set('X-CSRF-Token', token);
+  }
+
   /**
    * An OAuth application (Alexa/ Google skill) with a known secret, and
    * optionally its exact redirect URLs (none: redirects match by host).
@@ -177,6 +191,8 @@ module.exports = function fixtures(SRC) {
     login,
     createApplication,
     bearerToken,
+    csrfToken,
+    deleteAccount,
     view,
     basicAuth,
     productionAccountIndexes,

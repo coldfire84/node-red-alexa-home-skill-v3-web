@@ -158,7 +158,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       assert.equal((await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body('Pending'))).status, 201);
       const n = since();
       await deleteMarked(async () => {
-        const res = await agent.delete('/account/' + user._id).set('Origin', SITE_ORIGIN);
+        const res = await fixtures.deleteAccount(agent, user._id);
         assert.equal(res.status, 202);
       });
       notify.options.debounceMs = 30;

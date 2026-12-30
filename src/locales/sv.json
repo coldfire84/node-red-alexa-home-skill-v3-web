@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Vår integritetspolicy ändras den {{date}}",
-    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Policyn listar alla ändringar.",
+    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Policyn förklarar också exakt vad som tas bort när du raderar ditt konto och hur du får en kopia av dina data.",
     "link": "Läs integritetspolicyn",
     "dismiss": "Stäng"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Byt lösenord",
     "tokensIntro": "När du tar bort kopplingarna kan Alexa och Google Home inte längre använda ditt konto. Dina enheter finns kvar här. Koppla Alexa eller Google Home igen för att använda röststyrning.",
     "deleteTokens": "Ta bort kopplingarna",
-    "deleteIntro": "Det här raderar ditt konto och dina enheter. Det går inte att ångra.",
+    "deleteData": "Det här raderar ditt konto, dina enheter och alla dina andra data direkt, som <a href=\"{{privacy}}\">integritetspolicyn</a> förklarar. Det går inte att ångra.",
     "deleteAccount": "Radera konto",
     "tokensHelp": "Vad gör det här?",
     "detailsHeading": "Dina uppgifter",
@@ -612,7 +612,8 @@
     "signUpSent": "Kolla din e-post. Vi har skickat ett meddelande med nästa steg till {{email}}. Det kan ta några minuter, så kolla även skräppostmappen.",
     "resetMaybeSent": "Om {{email}} hör till ett konto är en länk för att återställa lösenordet på väg. Det kan ta några minuter, så kolla även skräppostmappen.",
     "verifyMaybeSent": "Om {{email}} hör till ett konto som fortfarande behöver verifieras är en ny länk på väg. Redan verifierat? Logga in.",
-    "usernameExists": "Det här användarnamnet är upptaget. Välj ett annat."
+    "usernameExists": "Det här användarnamnet är upptaget. Välj ett annat.",
+    "pageExpired": "Sidan har gått ut. Ladda om den och försök igen."
   },
   "email": {
     "verify": {
@@ -658,6 +659,9 @@
       "deleteNow": "Om du inte längre behöver kontot kan du radera det nu. Logga in, öppna {{page}} och välj {{button}}.",
       "deletedHeading": "Ditt konto har raderats",
       "deleted": "Vi har raderat ditt {{brand}}-konto med användarnamnet {{username}} eftersom det inte hade använts på 1 år. Vi raderade också dess enheter och dess kopplingar till Alexa och Google Home.",
+      "erased": "Som du bad om har vi raderat ditt {{brand}}-konto med användarnamnet {{username}} och alla dess uppgifter den {{date}}.",
+      "notYou": "Om du inte har bett om det här kan du svara till {{email}}.",
+      "erasedBackups": "Kopior i våra säkerhetskopior används inte och raderas inom 30 dagar.",
       "backups": "Kopior i våra säkerhetskopior raderas inom 30 dagar.",
       "again": "Du kan när som helst skapa ett nytt konto på {{url}}.",
       "last": "Det här är det sista mejlet vi skickar om det här kontot."
@@ -717,9 +721,11 @@
     "effective": "Gäller från: {{date}}",
     "whatChanged": {
       "unused": "Vi raderar konton som inte har använts på 1 år. Tidigare var det 2 år. Vi skickar ett varningsmejl 30 dagar innan och ett påminnelsemejl 7 dagar innan.",
-      "addIn": "Vi sparar versionsgruppen för ditt Node-RED-tillägg och tiden då din Node-RED senast meddelade att den var ansluten.",
+      "addIn": "Vi sparar den version av tillägget som var och en av dina Node-RED-installationer använder och när var och en senast var online.",
       "problems": "Vi kan mejla dig om problem med ditt konto eller dess Node-RED, högst en gång i veckan för varje typ av problem.",
-      "emailChange": "När du ändrar din e-postadress mejlar vi din tidigare adress och behåller den tills du verifierar den nya."
+      "emailChange": "När du ändrar din e-postadress mejlar vi din tidigare adress och behåller den tills du verifierar den nya.",
+      "deletion": "Vi beskriver nu exakt vad vi raderar när du eller vi raderar ditt konto, vad vi sparar en kort tid därefter och hur du ber om en kopia av dina uppgifter.",
+      "activity": "Vi sparar en historik över ditt kontos aktivitet i upp till 30 dagar, för att visa dig vad tjänsten har gjort för dig och hjälpa dig att felsöka problem."
     },
     "intro": "Den här informationen förklarar vilka personuppgifter {{brand}} (tjänsten på {{fqdn}}) har om dig, varför, hur länge de sparas och vilka rättigheter du har.",
     "whoHeading": "Vilka vi är",
@@ -737,9 +743,9 @@
     "linksWhy": "För att Alexa och Google Home ska kunna styra dina enheter och få uppdateringar om dem",
     "lastUsedWhat": "Datumet då ditt konto senast användes från Alexa, Google Home, Node-RED och den här webbplatsen, och den första dagen Node-RED svarade (endast datum, utan klockslag)",
     "lastUsedWhy": "För att hitta oanvända konton så att vi kan radera dem, och för att visa vilka installationssteg som är klara i hjälpens checklista",
-    "addInWhat": "Versionsgruppen för det Node-RED-tillägg du använder (till exempel 0.5.x), tiden då din Node-RED senast meddelade att den var ansluten, och när vi senast mejlade dig om ett problem med din Node-RED",
+    "addInWhat": "Den version av tillägget som var och en av dina Node-RED-installationer använder, när var och en senast var online, och när vi senast mejlade dig om ett problem med din Node-RED",
     "addInWhy": "För att se vilka versioner av tillägget som används innan vi ändrar tjänsten, för att hitta problem med din Node-RED-anslutning och för att begränsa hur ofta vi mejlar dig om dem",
-    "logsWhat": "Server- och proxyloggar: IP-adress, tid, den begärda adressen och webbläsartyp",
+    "logsWhat": "Loggar från server, proxy och MQTT-broker: IP-adress, tid, den begärda adressen, webbläsartyp och på vissa rader ditt användarnamn",
     "logsWhy": "För att hålla tjänsten säker, stoppa missbruk som upprepade inloggningsförsök och åtgärda fel",
     "codesWhat": "Kortlivade länkar och koder för verifiering av e-post, återställning av lösenord och koppling av Alexa eller Google Home",
     "codesWhy": "För att kontrollera din e-postadress, låta dig återställa ditt lösenord och koppla Alexa eller Google Home",
@@ -807,9 +813,9 @@
     "keepSessions": "Inloggningssessioner",
     "keepStats": "Dagliga användningssummor (anonyma)",
     "keepStatsFor": "400 dagar",
-    "deleted": "När du raderar ditt konto raderar vi direkt ditt konto, dina enheter, enheternas tillstånd och kopplingarna till Alexa och Google Home. Vi raderar samma uppgifter när vi raderar ett oanvänt konto. Kopior i säkerhetskopior raderas när de säkerhetskopiorna löper ut.",
+    "deleted": "När du raderar ditt konto under Mitt konto, eller ber oss att radera det, raderar vi direkt ditt konto, dina enheter, enheternas tillstånd, kopplingarna till Alexa och Google Home, länkar för verifiering och lösenord, inloggningssessioner och uppgifter om mejl vi har skickat till dig. Sedan skickar vi ett mejl för att bekräfta raderingen, eftersom vi måste berätta för dig vad vi har gjort. Vi sparar därefter ingen kopia av din adress, men vår e-postleverantör sparar sina egna leveransloggar under sin vanliga period. Vi rensar också meddelandena som tjänsten sparar åt din Node-RED på MQTT-brokern. Förutom serverloggar och säkerhetskopior, som raderas efter 30 dagar, går sedan inget av det vi sparar att hitta via ditt användarnamn eller din e-postadress. När vi raderar ett oanvänt konto raderar vi samma uppgifter på samma sätt, men sparar din e-postadress i upp till 30 dagar för att bekräfta raderingen. Vi sparar det interna ID:t för ett raderat konto i 60 dagar, så att vi kan radera kontot igen om vi någon gång återställer en säkerhetskopia. Det innehåller varken användarnamn eller e-postadress.",
     "unusedHeading": "Oanvända konton",
-    "unused": "Ett konto räknas som använt när du loggar in på den här webbplatsen, när din Node-RED skickar ett meddelande, eller när Alexa eller Google Home kontaktar tjänsten för kontot. Att Alexa eller Google Home förnyar sin koppling räknas också som användning. Om ett konto inte har använts på 1 år raderar vi det tillsammans med dess enheter och dess kopplingar till Alexa och Google Home. Vi skickar ett varningsmejl 30 dagar före raderingsdagen och ett påminnelsemejl 7 dagar före den. All användning före raderingsdagen gör att kontot behålls. Varje varningsmejl ger minst 30 dagars varsel, så en radering kan ske senare än 1 år efter den senaste användningen. Vi registrerar användning från 24 dec. 2026, så inget konto raderas före 24 dec. 2027. Vi skickar dessa mejl även om din adress inte är verifierad.",
+    "unused": "Ett konto räknas som använt när du loggar in på den här webbplatsen, när din Node-RED skickar ett meddelande, eller när Alexa eller Google Home kontaktar tjänsten för kontot. Att Alexa eller Google Home förnyar sin koppling räknas också som användning. Om ett konto inte har använts på 1 år raderar vi det tillsammans med dess enheter och dess kopplingar till Alexa och Google Home. Vi skickar ett varningsmejl 30 dagar före raderingsdagen och ett påminnelsemejl 7 dagar före den. All användning före raderingsdagen gör att kontot behålls. Varje varningsmejl ger minst 30 dagars varsel, så en radering kan ske senare än 1 år efter den senaste användningen. Vi registrerar användning från 24 dec. 2026, så inget konto raderas före 24 dec. 2027. Vi skickar dessa mejl även om din adress inte är verifierad. När vi har raderat ett oanvänt konto sparar vi din e-postadress i upp till 30 dagar för att skicka dig ett mejl som bekräftar raderingen.",
     "rightsHeading": "Dina rättigheter",
     "rightsIntro": "Du har rätt att:",
     "rightAccess": "få en kopia av dina personuppgifter",
@@ -818,15 +824,23 @@
     "rightRestrict": "få användningen av dem begränsad",
     "rightPortable": "få dina uppgifter i ett överförbart format",
     "rightComplain": "klaga till oss och till ICO",
-    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
-    "howTo": "Mejla <a href=\"mailto:{{email}}\">{{email}}</a> för att använda någon av dessa rättigheter. Vi svarar inom en månad. Om du ber om en kopia av dina uppgifter skickar vi den inom samma månad. Du kan själv radera ditt konto under Mitt konto, eller be oss att radera det.",
+    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, ditt kontos aktivitetshistorik, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
+    "howTo": "Mejla <a href=\"mailto:{{email}}\">{{email}}</a> från ditt kontos e-postadress för att använda någon av dessa rättigheter. Vi svarar inom en månad. Om du ber om en kopia av dina uppgifter skickar vi den till den adressen inom samma månad, som en JSON-fil. Du kan själv radera ditt konto under Mitt konto, eller be oss att radera det.",
     "complaintsHeading": "Klagomål",
     "complaints": "Om du är missnöjd med hur vi använder dina uppgifter, berätta det först för oss på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekräftar klagomål inom 30 dagar.",
     "ico": "Du kan också klaga till Information Commissioner's Office (Storbritanniens dataskyddsmyndighet) på <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> eller på 0303 123 1113.",
     "ageHeading": "Ålder",
     "age": "Tjänsten är till för personer som är 18 år eller äldre.",
     "changesHeading": "Ändringar i denna integritetspolicy",
-    "changesNotice": "Innan en ändring av den här integritetspolicyn träder i kraft visar vi ett meddelande på webbplatsen och uppdaterar datumet då den gäller från högst upp på den här sidan."
+    "changesNotice": "Innan en ändring av den här integritetspolicyn träder i kraft visar vi ett meddelande på webbplatsen och uppdaterar datumet då den gäller från högst upp på den här sidan.",
+    "keepRequests": "Anteckningar om förfrågningar om dina uppgifter",
+    "keepRequestsFor": "2 år. De innehåller datum, typ av förfrågan och resultat, och inga uppgifter om dig.",
+    "keepDeletedId": "Det interna ID:t för ett raderat konto",
+    "keepDeletedIdFor": "60 dagar",
+    "activityWhat": "Ditt kontos aktivitetshistorik: hur många kommandon, tillståndsuppdateringar och förfrågningar om enhetslistan det hanterade varje dag, och för nyliga kommandon när de kördes, om de besvarades och hur lång tid de tog. Aldrig innehållet i dina flöden eller meddelanden.",
+    "activityWhy": "För att visa dig vad tjänsten har gjort för ditt konto, hjälpa dig att felsöka långsamma eller uteblivna kommandon, och hitta fel och förstå trafiken så att vi kan driva tjänsten",
+    "keepActivity": "Kontots aktivitetshistorik",
+    "keepActivityFor": "Upp till 30 dagar, därefter bara som en del av anonyma dagliga summor"
   },
   "terms": {
     "heading": "Användarvillkor för CB-Net",

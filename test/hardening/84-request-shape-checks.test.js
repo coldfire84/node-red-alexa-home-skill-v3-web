@@ -140,7 +140,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     for (const id of ['not-an-id', 'abc', '0'.repeat(23)]) {
       const send = (agent, method, path, body) => agent[method](path).set('Origin', SITE_ORIGIN).send(body || {});
       assert.equal((await send(asAdmin, 'post', '/account/' + id, { email: user.email, country: 'GB' })).status, 404, 'POST /account ' + id);
-      assert.equal((await send(asAdmin, 'delete', '/account/' + id)).status, 404, 'DELETE /account ' + id);
+      assert.equal((await fixtures.deleteAccount(asAdmin, id)).status, 404, 'DELETE /account ' + id);
       assert.equal((await send(asAdmin, 'delete', '/tokens/' + id)).status, 404, 'DELETE /tokens ' + id);
       assert.equal((await send(asAdmin, 'delete', '/device/' + id)).status, 404, 'DELETE /device (superuser) ' + id);
       assert.equal((await send(asUser, 'delete', '/device/' + id)).status, 404, 'DELETE /device ' + id);

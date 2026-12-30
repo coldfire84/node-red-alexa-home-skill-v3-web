@@ -295,6 +295,19 @@ function notificationUserTopic(username, endpointId) {
   return 'notification/' + username + '/user/' + level;
 }
 
+// An install's availability message (availability/<username>/<level>), or
+// null when either is not one safe level
+function availabilityTopic(username, level) {
+  if (!isSafeLevel(username) || !isSafeLevel(level)) return null;
+  return 'availability/' + username + '/' + level;
+}
+
+// The account's availability messages (availability/<username>/+), or null
+function availabilityFilter(username) {
+  if (!isSafeLevel(username)) return null;
+  return 'availability/' + username + '/+';
+}
+
 // A command for one device of the account
 function commandTopic(username, endpointId) {
   return 'command/' + username + '/' + endpointId;
@@ -331,6 +344,8 @@ module.exports = {
   ACCOUNTS_WITH_WRITE_ACL,
   notificationSystemTopic,
   notificationUserTopic,
+  availabilityTopic,
+  availabilityFilter,
   commandTopic,
   messageTopic,
 };

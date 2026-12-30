@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Personvernerklæringen vår endres {{date}}",
-    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Erklæringen viser alle endringene.",
+    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Erklæringen forklarer også nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
     "link": "Les personvernerklæringen",
     "dismiss": "Lukk"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Endre passord",
     "tokensIntro": "Når du fjerner koblingene, kan ikke Alexa og Google Home lenger bruke kontoen din. Enhetene dine blir her. Koble til Alexa eller Google Home på nytt for å bruke stemmestyring igjen.",
     "deleteTokens": "Fjern koblingene",
-    "deleteIntro": "Dette sletter kontoen og enhetene dine. Det kan ikke angres.",
+    "deleteData": "Dette sletter kontoen din, enhetene dine og alle de andre dataene dine med en gang, slik <a href=\"{{privacy}}\">personvernerklæringen</a> forklarer. Det kan ikke angres.",
     "deleteAccount": "Slett konto",
     "tokensHelp": "Hva gjør dette?",
     "detailsHeading": "Opplysningene dine",
@@ -612,7 +612,8 @@
     "signUpSent": "Sjekk e-posten din. Vi har sendt en melding med neste steg til {{email}}. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
     "resetMaybeSent": "Hvis {{email}} hører til en konto, er en lenke for å tilbakestille passordet på vei. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
     "verifyMaybeSent": "Hvis {{email}} hører til en konto som fortsatt må bekreftes, er en ny lenke på vei. Allerede bekreftet? Logg inn.",
-    "usernameExists": "Dette brukernavnet er tatt. Velg et annet."
+    "usernameExists": "Dette brukernavnet er tatt. Velg et annet.",
+    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen."
   },
   "email": {
     "verify": {
@@ -658,6 +659,9 @@
       "deleteNow": "Hvis du ikke lenger trenger kontoen, kan du slette den nå. Logg på, åpne {{page}} og velg {{button}}.",
       "deletedHeading": "Kontoen din er slettet",
       "deleted": "Vi har slettet {{brand}}-kontoen din med brukernavnet {{username}} fordi den ikke hadde vært brukt på 1 år. Vi slettet også enhetene og koblingene til Alexa og Google Home.",
+      "erased": "Som du ba om, slettet vi {{brand}}-kontoen din med brukernavnet {{username}} og alle tilhørende data den {{date}}.",
+      "notYou": "Hvis du ikke ba om dette, kan du svare til {{email}}.",
+      "erasedBackups": "Kopier i sikkerhetskopiene våre brukes ikke og slettes innen 30 dager.",
       "backups": "Kopier i sikkerhetskopiene våre slettes innen 30 dager.",
       "again": "Du kan når som helst opprette en ny konto på {{url}}.",
       "last": "Dette er den siste e-posten vi sender om denne kontoen."
@@ -717,9 +721,11 @@
     "effective": "Gjelder fra: {{date}}",
     "whatChanged": {
       "unused": "Vi sletter kontoer som ikke har vært brukt på 1 år. Før var det 2 år. Vi sender en varsel-e-post 30 dager før og en påminnelses-e-post 7 dager før.",
-      "addIn": "Vi lagrer versjonsgruppen til Node-RED-tillegget ditt og tidspunktet da Node-RED-en din sist meldte at den var tilkoblet.",
+      "addIn": "Vi lagrer versjonen av tillegget som hver av Node-RED-installasjonene dine bruker, og når hver av dem sist var på nett.",
       "problems": "Vi kan sende deg e-post om problemer med kontoen din eller kontoens Node-RED, høyst én gang i uken for hver type problem.",
-      "emailChange": "Når du endrer e-postadressen din, sender vi en e-post til den forrige adressen din og beholder den til du bekrefter den nye."
+      "emailChange": "Når du endrer e-postadressen din, sender vi en e-post til den forrige adressen din og beholder den til du bekrefter den nye.",
+      "deletion": "Vi sier nå nøyaktig hva vi sletter når du eller vi sletter kontoen din, hva vi oppbevarer en kort stund etterpå, og hvordan du ber om en kopi av dataene dine.",
+      "activity": "Vi lagrer en historikk over aktiviteten på kontoen din i opptil 30 dager, for å vise deg hva tjenesten har gjort for deg og hjelpe deg med å feilsøke problemer."
     },
     "intro": "Denne erklæringen forklarer hvilke personopplysninger {{brand}} (tjenesten på {{fqdn}}) har om deg, hvorfor, hvor lenge de lagres og hvilke rettigheter du har.",
     "whoHeading": "Hvem vi er",
@@ -737,9 +743,9 @@
     "linksWhy": "For at Alexa og Google Home skal kunne styre enhetene dine og få oppdateringer om dem",
     "lastUsedWhat": "Datoen kontoen din sist ble brukt fra Alexa, Google Home, Node-RED og dette nettstedet, og den første dagen Node-RED svarte (bare datoer, uten klokkeslett)",
     "lastUsedWhy": "For å finne ubrukte kontoer slik at vi kan slette dem, og for å vise hvilke oppsettstrinn som er gjort, i sjekklisten i hjelpen",
-    "addInWhat": "Versjonsgruppen til Node-RED-tillegget du bruker (for eksempel 0.5.x), tidspunktet da Node-RED-en din sist meldte at den var tilkoblet, og når vi sist sendte deg e-post om et problem med Node-RED-en din",
+    "addInWhat": "Versjonen av tillegget som hver av Node-RED-installasjonene dine bruker, når hver av dem sist var på nett, og når vi sist sendte deg e-post om et problem med Node-RED-en din",
     "addInWhy": "For å se hvilke versjoner av tillegget som er i bruk før vi endrer tjenesten, for å finne problemer med Node-RED-tilkoblingen din og for å begrense hvor ofte vi sender deg e-post om dem",
-    "logsWhat": "Server- og proxylogger: IP-adresse, tidspunkt, adressen som ble forespurt og nettlesertype",
+    "logsWhat": "Logger fra server, proxy og MQTT-broker: IP-adresse, tidspunkt, adressen som ble forespurt, nettlesertype og, i noen linjer, brukernavnet ditt",
     "logsWhy": "For å holde tjenesten sikker, stoppe misbruk som gjentatte påloggingsforsøk og rette feil",
     "codesWhat": "Kortvarige lenker og koder for bekreftelse av e-post, tilbakestilling av passord og kobling av Alexa eller Google Home",
     "codesWhy": "For å bekrefte e-postadressen din, la deg tilbakestille passordet og koble til Alexa eller Google Home",
@@ -807,9 +813,9 @@
     "keepSessions": "Påloggingsøkter",
     "keepStats": "Daglige brukstotaler (anonyme)",
     "keepStatsFor": "400 dager",
-    "deleted": "Når du sletter kontoen din, sletter vi kontoen, enhetene, enhetenes tilstand og koblingene til Alexa og Google Home med en gang. Vi sletter de samme dataene når vi sletter en ubrukt konto. Kopier i sikkerhetskopier slettes når disse sikkerhetskopiene utløper.",
+    "deleted": "Når du sletter kontoen din under Min konto, eller ber oss om å slette den, sletter vi med en gang kontoen, enhetene, enhetenes tilstand, koblingene til Alexa og Google Home, lenker for bekreftelse og passord, påloggingsøktene og oversikten over e-poster vi har sendt deg. Deretter sender vi én e-post for å bekrefte slettingen, fordi vi må fortelle deg hva vi har gjort. Vi oppbevarer ingen kopi av adressen din etterpå, men e-postleverandøren vår oppbevarer sine egne leveringslogger i den vanlige perioden. Vi tømmer også meldingene som tjenesten oppbevarer for din Node-RED på MQTT-brokeren. Bortsett fra serverlogger og sikkerhetskopier, som slettes etter 30 dager, kan ingenting vi oppbevarer, deretter finnes ut fra brukernavnet eller e-postadressen din. Når vi sletter en ubrukt konto, sletter vi de samme dataene på samme måte, men oppbevarer e-postadressen din i opptil 30 dager for å bekrefte slettingen. Vi oppbevarer den interne ID-en til en slettet konto i 60 dager, slik at vi kan slette kontoen på nytt hvis vi noen gang gjenoppretter en sikkerhetskopi. Den inneholder verken brukernavn eller e-postadresse.",
     "unusedHeading": "Ubrukte kontoer",
-    "unused": "En konto regnes som brukt når du logger på dette nettstedet, når Node-RED-en din sender en melding, eller når Alexa eller Google Home kontakter tjenesten for den. At Alexa eller Google Home fornyer koblingen sin, regnes også som bruk. Hvis en konto ikke har vært brukt på 1 år, sletter vi den sammen med enhetene og koblingene til Alexa og Google Home. Vi sender en varsel-e-post 30 dager før slettedagen og en påminnelses-e-post 7 dager før den. All bruk før slettedagen gjør at kontoen beholdes. Hver varsel-e-post gir minst 30 dagers varsel, så en sletting kan skje senere enn 1 år etter siste bruk. Vi registrerer bruk fra 24. des. 2026, så ingen konto slettes før 24. des. 2027. Vi sender disse e-postene selv om adressen din ikke er bekreftet.",
+    "unused": "En konto regnes som brukt når du logger på dette nettstedet, når Node-RED-en din sender en melding, eller når Alexa eller Google Home kontakter tjenesten for den. At Alexa eller Google Home fornyer koblingen sin, regnes også som bruk. Hvis en konto ikke har vært brukt på 1 år, sletter vi den sammen med enhetene og koblingene til Alexa og Google Home. Vi sender en varsel-e-post 30 dager før slettedagen og en påminnelses-e-post 7 dager før den. All bruk før slettedagen gjør at kontoen beholdes. Hver varsel-e-post gir minst 30 dagers varsel, så en sletting kan skje senere enn 1 år etter siste bruk. Vi registrerer bruk fra 24. des. 2026, så ingen konto slettes før 24. des. 2027. Vi sender disse e-postene selv om adressen din ikke er bekreftet. Etter at vi har slettet en ubrukt konto, oppbevarer vi e-postadressen din i opptil 30 dager for å sende deg en e-post som bekrefter slettingen.",
     "rightsHeading": "Rettighetene dine",
     "rightsIntro": "Du har rett til å:",
     "rightAccess": "få en kopi av personopplysningene dine",
@@ -818,15 +824,23 @@
     "rightRestrict": "få bruken av dem begrenset",
     "rightPortable": "motta dataene dine i et format som kan overføres",
     "rightComplain": "klage til oss og til ICO",
-    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
-    "howTo": "Send en e-post til <a href=\"mailto:{{email}}\">{{email}}</a> for å bruke noen av disse rettighetene. Vi svarer innen én måned. Hvis du ber om en kopi av dataene dine, sender vi den innen den samme måneden. Du kan slette kontoen din selv under Min konto, eller be oss om å slette den.",
+    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, aktivitetshistorikken til kontoen din, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
+    "howTo": "Send en e-post til <a href=\"mailto:{{email}}\">{{email}}</a> fra e-postadressen til kontoen din for å bruke noen av disse rettighetene. Vi svarer innen én måned. Hvis du ber om en kopi av dataene dine, sender vi den til den adressen innen den samme måneden, som en JSON-fil. Du kan slette kontoen din selv under Min konto, eller be oss om å slette den.",
     "complaintsHeading": "Klager",
     "complaints": "Hvis du er misfornøyd med hvordan vi bruker dataene dine, si fra til oss først på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekrefter mottak av klager innen 30 dager.",
     "ico": "Du kan også klage til Information Commissioner's Office (det britiske datatilsynet) på <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> eller på 0303 123 1113.",
     "ageHeading": "Alder",
     "age": "Tjenesten er for personer som er 18 år eller eldre.",
     "changesHeading": "Endringer i denne personvernerklæringen",
-    "changesNotice": "Før en endring i denne personvernerklæringen trer i kraft, viser vi et varsel på nettstedet og oppdaterer datoen den gjelder fra, øverst på denne siden."
+    "changesNotice": "Før en endring i denne personvernerklæringen trer i kraft, viser vi et varsel på nettstedet og oppdaterer datoen den gjelder fra, øverst på denne siden.",
+    "keepRequests": "Oppføringer om forespørsler om dataene dine",
+    "keepRequestsFor": "2 år. De inneholder datoen, typen forespørsel og utfallet, og ingen opplysninger om deg.",
+    "keepDeletedId": "Den interne ID-en til en slettet konto",
+    "keepDeletedIdFor": "60 dager",
+    "activityWhat": "Aktivitetshistorikken til kontoen din: hvor mange kommandoer, tilstandsoppdateringer og forespørsler om enhetslisten den håndterte hver dag, og for nylige kommandoer når de ble kjørt, om de fikk svar, og hvor lang tid de tok. Aldri innholdet i flowene eller meldingene dine.",
+    "activityWhy": "For å vise deg hva tjenesten har gjort for kontoen din, hjelpe deg med å feilsøke trege eller tapte kommandoer, og finne feil og forstå trafikken slik at vi kan drive tjenesten",
+    "keepActivity": "Aktivitetshistorikk for kontoen",
+    "keepActivityFor": "Opptil 30 dager, deretter bare som del av anonyme daglige totaler"
   },
   "terms": {
     "heading": "Vilkår for bruk for CB-Net",

@@ -221,8 +221,12 @@
 			$.ajax({
 				url:"/account/" + id,
 				type: 'DELETE',
+				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.responseText || "The account was not deleted. Try again.");
 				}
 			});
 		});

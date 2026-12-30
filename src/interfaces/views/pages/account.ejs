@@ -58,7 +58,7 @@
     <section class="account-card account-delete" aria-labelledby="acc-delete-h">
       <div>
         <h2 id="acc-delete-h"><span class="ico"><%- icon('trash') %></span><%= t('account.deleteHeading') %></h2>
-        <p><%= t('account.deleteIntro') %></p>
+        <p><%- tHtml('account.deleteData', { privacy: href('/privacy') + '#section-7' }) %></p>
       </div>
       <button class="btn-pill btn-quiet account-danger" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button>
     </section>
@@ -138,8 +138,12 @@ function deleteAccount(id) {
     $.ajax({
       url:"/account/" + id,
       type: 'DELETE',
+      headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
       success: function(data){
         document.location.reload();
+      },
+      error: function(xhr){
+        if (xhr.responseText) tell(xhr.responseText);
       }
     });
   });

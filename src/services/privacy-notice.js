@@ -14,11 +14,16 @@
 // form, which checks the CSRF token) sets a cookie holding EFFECTIVE in
 // this browser. The policy page itself does not show it. Nothing is stored
 // on the account. A later policy has a new date, so its notice
-// shows again to people who closed an earlier one.
+// shows again to people who closed an earlier one. REVISION counts
+// corrections made to a policy before it takes effect, keeping its date:
+// above 1 the cookie holds EFFECTIVE and ".<REVISION>", so the notice shows
+// again to people who closed it before the correction.
 ///////////////////////////////////////////////////////////////////////////
 const { readCookie } = require('./request-language');
 
 const EFFECTIVE = '2027-01-05';
+// 2: account activity history and add-in installs added before 5 Jan 2027
+const REVISION = 2;
 const NOTICE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const COOKIE = 'privacy_notice';
@@ -42,6 +47,12 @@ function noticeWindow() {
   };
 }
 
+/** What the dismiss cookie holds for the current notice. */
+function noticeVersion() {
+  const revision = Number(module.exports.REVISION) || 1;
+  return module.exports.EFFECTIVE + (revision > 1 ? '.' + revision : '');
+}
+
 /** True when the signed-in user of req should see the notice. */
 function pending(req) {
   const user = req && req.user;
@@ -51,7 +62,7 @@ function pending(req) {
   if (now < window.from || now >= window.until) return false;
   // Accounts created after it was published agreed to the new policy
   if (user.created && new Date(user.created) > window.from) return false;
-  return readCookie(req.headers.cookie, COOKIE) !== module.exports.EFFECTIVE;
+  return readCookie(req.headers.cookie, COOKIE) !== noticeVersion();
 }
 
 /** The cookie's options: a little over a year, sent to this site only. */
@@ -69,16 +80,18 @@ function cookieOptions(production) {
 function markSeen(req, res) {
   if (!pending(req)) return false;
   const production = req.app.get('env') === 'production';
-  res.cookie(COOKIE, module.exports.EFFECTIVE, cookieOptions(production));
+  res.cookie(COOKIE, noticeVersion(), cookieOptions(production));
   return true;
 }
 
 module.exports = {
   EFFECTIVE,
+  REVISION,
   NOTICE_DAYS,
   COOKIE,
   now: () => new Date(),
   effectiveDate,
+  noticeVersion,
   noticeWindow,
   pending,
   markSeen,

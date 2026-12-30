@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nasza Polityka prywatności zmienia się {{date}}",
-    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. W polityce znajdziesz wszystkie zmiany.",
+    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. W polityce znajdziesz też, co dokładnie znika po usunięciu konta i jak uzyskać kopię swoich danych.",
     "link": "Przeczytaj Politykę prywatności",
     "dismiss": "Zamknij"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Zmień hasło",
     "tokensIntro": "Po usunięciu połączeń Alexa i Google Home nie mogą już korzystać z Twojego konta. Twoje urządzenia zostają tutaj. Aby znów sterować głosem, połącz ponownie Alexę lub Google Home.",
     "deleteTokens": "Usuń połączenia",
-    "deleteIntro": "Spowoduje to usunięcie konta i urządzeń. Tego nie da się cofnąć.",
+    "deleteData": "Spowoduje to natychmiastowe usunięcie konta, urządzeń i wszystkich pozostałych danych, jak wyjaśnia <a href=\"{{privacy}}\">polityka prywatności</a>. Tego nie da się cofnąć.",
     "deleteAccount": "Usuń konto",
     "tokensHelp": "Co to robi",
     "detailsHeading": "Twoje dane",
@@ -622,7 +622,8 @@
     "signUpSent": "Sprawdź pocztę. Wysłaliśmy na adres {{email}} wiadomość z kolejnym krokiem. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
     "resetMaybeSent": "Jeśli {{email}} należy do konta, link do zresetowania hasła jest już w drodze. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
     "verifyMaybeSent": "Jeśli {{email}} należy do konta, które wciąż wymaga weryfikacji, nowy link jest już w drodze. Konto już zweryfikowane? Zaloguj się.",
-    "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną."
+    "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną.",
+    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie."
   },
   "email": {
     "verify": {
@@ -668,6 +669,9 @@
       "deleteNow": "Jeśli konto nie jest Ci już potrzebne, możesz usunąć je teraz. Zaloguj się, otwórz {{page}} i wybierz {{button}}.",
       "deletedHeading": "Twoje konto zostało usunięte",
       "deleted": "Usunęliśmy Twoje konto {{brand}} o nazwie użytkownika {{username}}, ponieważ nie było używane przez 1 rok. Usunęliśmy też jego urządzenia i połączenia z Alexą i Google Home.",
+      "erased": "Zgodnie z Twoją prośbą {{date}} usunęliśmy Twoje konto {{brand}} o nazwie użytkownika {{username}} i wszystkie jego dane.",
+      "notYou": "Jeśli to nie była Twoja prośba, odpisz na adres {{email}}.",
+      "erasedBackups": "Kopie w naszych kopiach zapasowych nie są używane i są usuwane w ciągu 30 dni.",
       "backups": "Kopie w naszych kopiach zapasowych są usuwane w ciągu 30 dni.",
       "again": "W każdej chwili możesz utworzyć nowe konto na {{url}}.",
       "last": "To ostatnia wiadomość, jaką wyślemy w sprawie tego konta."
@@ -727,9 +731,11 @@
     "effective": "Data wejścia w życie: {{date}}",
     "whatChanged": {
       "unused": "Usuwamy konta, które nie były używane przez 1 rok. Wcześniej były to 2 lata. Wysyłamy e-mail z ostrzeżeniem 30 dni wcześniej i e-mail z przypomnieniem 7 dni wcześniej.",
-      "addIn": "Przechowujemy grupę wersji Twojego dodatku Node-RED i czas, w którym Twój Node-RED ostatnio zgłosił, że jest połączony.",
+      "addIn": "Przechowujemy wersję dodatku używaną przez każdą z Twoich instalacji Node-RED i czas, w którym każda z nich była ostatnio online.",
       "problems": "Możemy wysyłać Ci e-maile o problemach z Twoim kontem lub jego Node-RED, najwyżej raz w tygodniu dla każdego rodzaju problemu.",
-      "emailChange": "Gdy zmienisz adres e-mail, wysyłamy wiadomość na Twój poprzedni adres i przechowujemy go do czasu weryfikacji nowego."
+      "emailChange": "Gdy zmienisz adres e-mail, wysyłamy wiadomość na Twój poprzedni adres i przechowujemy go do czasu weryfikacji nowego.",
+      "deletion": "Teraz dokładnie opisujemy, co usuwamy, gdy Ty lub my usuwamy Twoje konto, co przechowujemy jeszcze przez krótki czas i jak poprosić o kopię swoich danych.",
+      "activity": "Przechowujemy historię aktywności Twojego konta do 30 dni, aby pokazać Ci, co usługa dla Ciebie zrobiła, i pomóc Ci rozwiązywać problemy."
     },
     "intro": "Ta informacja wyjaśnia, jakie dane osobowe o Tobie przechowuje {{brand}} (usługa pod adresem {{fqdn}}), dlaczego je przechowuje, jak długo je przechowuje i jakie masz prawa.",
     "whoHeading": "Kim jesteśmy",
@@ -747,9 +753,9 @@
     "linksWhy": "Aby Alexa i Google Home mogły sterować Twoimi urządzeniami i otrzymywać informacje o ich zmianach",
     "lastUsedWhat": "Data ostatniego użycia Twojego konta z Alexy, Google Home, Node-RED i tej strony oraz pierwszy dzień, w którym Node-RED odpowiedział (tylko daty, bez godzin)",
     "lastUsedWhy": "Aby znaleźć nieużywane konta i móc je usunąć oraz pokazać na liście kontrolnej w pomocy, które kroki konfiguracji są wykonane",
-    "addInWhat": "Grupa wersji dodatku Node-RED, którego używasz (na przykład 0.5.x), czas, w którym Twój Node-RED ostatnio zgłosił, że jest połączony, oraz data ostatniego e-maila do Ciebie o problemie z Twoim Node-RED",
+    "addInWhat": "Wersja dodatku używana przez każdą z Twoich instalacji Node-RED, czas, w którym każda z nich była ostatnio online, oraz data ostatniego e-maila do Ciebie o problemie z Twoim Node-RED",
     "addInWhy": "Aby przed zmianą usługi sprawdzić, które wersje dodatku są używane, znaleźć problemy z połączeniem Twojego Node-RED i ograniczyć to, jak często wysyłamy Ci e-maile na ich temat",
-    "logsWhat": "Logi serwera i serwera proxy: adres IP, czas, żądany adres i typ przeglądarki",
+    "logsWhat": "Logi serwera, serwera proxy i brokera MQTT: adres IP, czas, żądany adres, typ przeglądarki oraz, w niektórych wierszach, Twoja nazwa użytkownika",
     "logsWhy": "Aby chronić usługę, powstrzymywać nadużycia, takie jak powtarzane próby logowania, i naprawiać błędy",
     "codesWhat": "Krótkotrwałe linki i kody do weryfikacji adresu e-mail, resetowania hasła i łączenia Alexy lub Google Home",
     "codesWhy": "Aby sprawdzić Twój adres e-mail, umożliwić Ci zresetowanie hasła i połączyć Alexę lub Google Home",
@@ -817,9 +823,9 @@
     "keepSessions": "Sesje logowania",
     "keepStats": "Dzienne sumy użycia (anonimowe)",
     "keepStatsFor": "400 dni",
-    "deleted": "Gdy usuniesz konto, od razu usuwamy Twoje konto, urządzenia, stan urządzeń oraz połączenia z Alexą i Google Home. Te same dane usuwamy, gdy usuwamy nieużywane konto. Kopie w kopiach zapasowych są usuwane, gdy te kopie zapasowe wygasną.",
+    "deleted": "Gdy usuniesz konto na stronie Moje konto albo poprosisz nas o jego usunięcie, od razu usuwamy Twoje konto, urządzenia, stan urządzeń, połączenia z Alexą i Google Home, linki weryfikacyjne i linki do hasła, sesje logowania oraz zapisy wysłanych do Ciebie e-maili. Następnie wysyłamy jeden e-mail z potwierdzeniem usunięcia, ponieważ musimy Cię poinformować, co zrobiliśmy. Potem nie przechowujemy żadnej kopii Twojego adresu, ale nasz dostawca poczty e-mail przechowuje własne logi dostarczania przez swój zwykły okres. Czyścimy też wiadomości, które usługa przechowuje dla Twojego Node-RED na brokerze MQTT. Poza logami serwera i kopiami zapasowymi, które są usuwane po 30 dniach, niczego, co przechowujemy, nie da się potem znaleźć po Twojej nazwie użytkownika ani adresie e-mail. Gdy usuwamy nieużywane konto, usuwamy te same dane w ten sam sposób, ale przechowujemy Twój adres e-mail do 30 dni, aby potwierdzić usunięcie. Wewnętrzny identyfikator usuniętego konta przechowujemy przez 60 dni, abyśmy mogli ponownie usunąć konto, gdybyśmy kiedyś przywrócili kopię zapasową. Nie zawiera on nazwy użytkownika ani adresu e-mail.",
     "unusedHeading": "Nieużywane konta",
-    "unused": "Konto uznajemy za używane, gdy logujesz się na tej stronie, gdy Twój Node-RED wysyła wiadomość albo gdy Alexa lub Google Home kontaktuje się z usługą w sprawie tego konta. Odnowienie połączenia przez Alexę lub Google Home też liczy się jako użycie. Jeśli konto nie było używane przez 1 rok, usuwamy je razem z jego urządzeniami i połączeniami z Alexą i Google Home. Wysyłamy e-mail z ostrzeżeniem 30 dni przed dniem usunięcia i e-mail z przypomnieniem 7 dni przed nim. Każde użycie przed dniem usunięcia zachowuje konto. Każdy e-mail z ostrzeżeniem daje co najmniej 30 dni wyprzedzenia, więc usunięcie może nastąpić później niż 1 rok po ostatnim użyciu. Rejestrujemy użycie od 24.12.2026, więc żadne konto nie zostanie usunięte przed 24.12.2027. Wysyłamy te e-maile, nawet jeśli Twój adres nie jest zweryfikowany.",
+    "unused": "Konto uznajemy za używane, gdy logujesz się na tej stronie, gdy Twój Node-RED wysyła wiadomość albo gdy Alexa lub Google Home kontaktuje się z usługą w sprawie tego konta. Odnowienie połączenia przez Alexę lub Google Home też liczy się jako użycie. Jeśli konto nie było używane przez 1 rok, usuwamy je razem z jego urządzeniami i połączeniami z Alexą i Google Home. Wysyłamy e-mail z ostrzeżeniem 30 dni przed dniem usunięcia i e-mail z przypomnieniem 7 dni przed nim. Każde użycie przed dniem usunięcia zachowuje konto. Każdy e-mail z ostrzeżeniem daje co najmniej 30 dni wyprzedzenia, więc usunięcie może nastąpić później niż 1 rok po ostatnim użyciu. Rejestrujemy użycie od 24.12.2026, więc żadne konto nie zostanie usunięte przed 24.12.2027. Wysyłamy te e-maile, nawet jeśli Twój adres nie jest zweryfikowany. Po usunięciu nieużywanego konta przechowujemy Twój adres e-mail do 30 dni, aby wysłać Ci e-mail z potwierdzeniem usunięcia.",
     "rightsHeading": "Twoje prawa",
     "rightsIntro": "Masz prawo do:",
     "rightAccess": "otrzymania kopii swoich danych osobowych",
@@ -828,15 +834,23 @@
     "rightRestrict": "ograniczenia ich wykorzystywania",
     "rightPortable": "otrzymania swoich danych w przenośnym formacie",
     "rightComplain": "złożenia skargi do nas i do ICO",
-    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, logów i sum użycia. Napisz do nas, a przestaniemy, chyba że mamy ważny powód, na przykład wyjaśnianie nadużyć.",
-    "howTo": "Aby skorzystać z któregokolwiek z tych praw, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a>. Odpowiadamy w ciągu miesiąca. Jeśli poprosisz o kopię swoich danych, wyślemy ją w tym samym miesiącu. Możesz samodzielnie usunąć konto na stronie Moje konto albo poprosić nas o jego usunięcie.",
+    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, historii aktywności Twojego konta, logów i sum użycia. Napisz do nas, a przestaniemy, chyba że mamy ważny powód, na przykład wyjaśnianie nadużyć.",
+    "howTo": "Aby skorzystać z któregokolwiek z tych praw, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a> z adresu e-mail swojego konta. Odpowiadamy w ciągu miesiąca. Jeśli poprosisz o kopię swoich danych, wyślemy ją na ten adres w tym samym miesiącu, jako plik JSON. Możesz samodzielnie usunąć konto na stronie Moje konto albo poprosić nas o jego usunięcie.",
     "complaintsHeading": "Skargi",
     "complaints": "Jeśli nie podoba Ci się, jak wykorzystujemy Twoje dane, najpierw daj nam znać na adres <a href=\"mailto:{{email}}\">{{email}}</a>. Potwierdzamy otrzymanie skargi w ciągu 30 dni.",
     "ico": "Możesz też złożyć skargę do Information Commissioner's Office (brytyjskiego organu ochrony danych) na stronie <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> lub pod numerem 0303 123 1113.",
     "ageHeading": "Wiek",
     "age": "Usługa jest przeznaczona dla osób w wieku 18 lat i starszych.",
     "changesHeading": "Zmiany niniejszej Polityki prywatności",
-    "changesNotice": "Zanim zmiana niniejszej Polityki prywatności wejdzie w życie, pokażemy powiadomienie na stronie i zaktualizujemy datę wejścia w życie na górze tej strony."
+    "changesNotice": "Zanim zmiana niniejszej Polityki prywatności wejdzie w życie, pokażemy powiadomienie na stronie i zaktualizujemy datę wejścia w życie na górze tej strony.",
+    "keepRequests": "Zapisy próśb dotyczących Twoich danych",
+    "keepRequestsFor": "2 lata. Zawierają datę, rodzaj prośby i wynik, a żadnych informacji o Tobie.",
+    "keepDeletedId": "Wewnętrzny identyfikator usuniętego konta",
+    "keepDeletedIdFor": "60 dni",
+    "activityWhat": "Historia aktywności Twojego konta: ile poleceń, aktualizacji stanu i żądań listy urządzeń obsłużyło każdego dnia, a dla ostatnich poleceń kiedy zostały wykonane, czy otrzymały odpowiedź i ile trwały. Nigdy treść Twoich przepływów ani wiadomości.",
+    "activityWhy": "Aby pokazać Ci, co usługa zrobiła dla Twojego konta, pomóc Ci rozwiązywać problemy z wolnymi lub utraconymi poleceniami oraz wykrywać błędy i rozumieć ruch, abyśmy mogli prowadzić usługę",
+    "keepActivity": "Historia aktywności konta",
+    "keepActivityFor": "Do 30 dni, potem tylko jako część anonimowych sum dziennych"
   },
   "terms": {
     "heading": "Warunki korzystania z usługi CB-Net",

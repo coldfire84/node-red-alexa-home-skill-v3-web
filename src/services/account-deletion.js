@@ -1,75 +1,118 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Deleting an account, for a person deleting their own account in My
-// Account (routes/default.js, DELETE /account/:user_id) and for the
-// unused-account job (services/inactive-accounts.js), so both reach the
-// same end state:
-//   1. the account is marked as being deleted (deleting.at, .reason): the
-//      point of no return. The job marks it only while the state it
-//      checked is unchanged (markAsync's guard). Nothing more is published
-//      to its Node-RED: a pending notification is dropped and the retained
-//      one cleared (notify.js accountDeletedAsync), with a few tries the
-//      deletion waits for; if all fail it carries on (logged as a count);
-//   2. what belongs to it is removed: the Login with Amazon grant and
-//      tokens (the Alexa event gateway), this site's OAuth grant codes,
-//      access and refresh tokens (the Alexa and Google Home links), its
-//      devices with their state, its MQTT topics document, and any
-//      verification or password reset codes;
-//   3. the account record itself, last (with its MQTT password and
-//      lastSeen dates);
-//   4. step 2 once more, for anything created while it ran (by the ids
-//      read before the mark).
+// Deleting an account: one deletion for a person deleting their own
+// account in My Account (routes/default.js, DELETE /account/:user_id), the
+// unused-account task (services/inactive-accounts.js) and Admin, Data
+// requests (services/data-requests.js), so all three reach the same end
+// state. What is removed is declared in the personal-data registry
+// (services/personal-data.js):
+//   1. the account is marked as being deleted (deleting.at, .reason:
+//      'self', 'inactive' or 'admin'): the point of no return. The task
+//      marks it only while the state it checked is unchanged (markAsync's
+//      guard);
+//   2. the registry's 'before' stores, while the record is still there:
+//      nothing more is published to its Node-RED, the retained
+//      notification is cleared (notify.js accountDeletedAsync) and so are
+//      the retained availability messages of its installs
+//      (node-red-clients.js). Each is tried a few times and the deletion
+//      carries on if they fail (logged as a count);
+//   3. the registry's 'records' stores: the Login with Amazon grant and
+//      tokens, this site's OAuth codes and tokens, devices with their
+//      state, the MQTT topics document, verification and password reset
+//      links, email send records and sign-in sessions;
+//   4. the account record itself, last (with its MQTT password and
+//      lastSeen dates), only while it carries this deletion's mark;
+//   5. step 3 once more, for anything created while it ran (with the
+//      account as read before the mark was checked).
 // A deletion stopped part way leaves the account marked; the unused-account
-// job finishes it (finishAsync). MQTT ACLs are shared patterns (%u), not
-// per account, so there is nothing of the account's in them; its retained
-// notification is cleared in step 1.
+// task finishes it (finishAsync), and so can Admin, Data requests. MQTT
+// ACLs are shared patterns (%u), not per account.
+// Before step 2 the account's id is recorded (models/deleted-account.js),
+// so a backup restored later can have the deletion made again.
 ///////////////////////////////////////////////////////////////////////////
 const Account = require('../models/account');
-const oauthModels = require('../models/oauth');
-const Devices = require('../models/devices');
-const Topics = require('../models/topics');
-const VerifyEmail = require('../models/verifyEmail');
-const LostPassword = require('../models/lostPassword');
-const alexaGateway = require('./alexa-gateway');
-const devicesRevision = require('./devices-revision');
-const notify = require('./notify');
+const DeletedAccount = require('../models/deleted-account');
+const personalData = require('./personal-data');
+const { CASE_INSENSITIVE } = require('./account-indexes');
+
+// The MQTT service account's username (MQTT_USER), or null
+function serviceUsername() {
+  const name = process.env.MQTT_USER;
+  return typeof name === 'string' && name !== '' ? name : null;
+}
 
 /**
- * Marks account as being deleted, only while it is not already marked and
- * matches guard (a further filter: the state the caller checked). Resolves
- * true when marked.
+ * Why account may never be deleted, or null: 'admin' (a superuser) or
+ * 'service' (the MQTT service account, its username in any letter case).
+ * Every deletion checks it, whoever asks, so the web app never loses its
+ * own broker login.
+ */
+function protectedReason(account) {
+  if (!account) return null;
+  if (account.superuser === true) return 'admin';
+  if (isServiceUsername(account.username)) return 'service';
+  return null;
+}
+
+// The comparison the account indexes make (CASE_INSENSITIVE: locale en,
+// strength 2, so letter case is ignored and accents are not), here and in
+// MongoDB alike, so the two never disagree on a lookalike name
+function isServiceUsername(username) {
+  const service = serviceUsername();
+  return (
+    Boolean(service) &&
+    typeof username === 'string' &&
+    username.localeCompare(service, CASE_INSENSITIVE.locale, {
+      sensitivity: 'accent',
+    }) === 0
+  );
+}
+
+/**
+ * The same rule as a database filter. Every query that uses it runs with
+ * the CASE_INSENSITIVE collation (COLLATION below).
+ */
+function notProtected() {
+  const filter = { superuser: { $ne: true } };
+  const service = serviceUsername();
+  if (service) filter.username = { $ne: service };
+  return filter;
+}
+const COLLATION = { collation: CASE_INSENSITIVE };
+
+// filter, the caller's guard and the protected-account rule, all at once
+const guarded = (guard, filter) => ({
+  $and: [guard || {}, notProtected(), filter],
+});
+
+/**
+ * Marks account as being deleted, only while it is not already marked, is
+ * not protected (protectedReason) and matches guard (a further filter: the
+ * state the caller checked). Resolves true when marked.
  */
 async function markAsync(account, { reason, at = new Date(), guard = {} }) {
   const result = await Account.updateOne(
-    Object.assign({}, guard, { _id: account._id, 'deleting.at': null }),
-    { $set: { deleting: { at, reason } } }
+    guarded(guard, { _id: account._id, 'deleting.at': null }),
+    { $set: { deleting: { at, reason } } },
+    COLLATION
   );
   return result.matchedCount === 1;
 }
 
+const sameTime = (a, b) =>
+  a instanceof Date && b instanceof Date
+    ? a.getTime() === b.getTime()
+    : String(a) === String(b);
+
 /**
- * Removes what belongs to account (step 2). Repeating it is harmless.
- * again: the pass after the account record has gone (step 4), which has
- * no revision to raise.
+ * Removes what belongs to account (step 3). Repeating it is harmless.
+ * again: the pass after the account record has gone (step 5).
  */
-async function removeRecordsAsync(account, { again = false } = {}) {
-  const userId = account._id;
-  await alexaGateway.unlinkAsync(userId);
-  await oauthModels.GrantCode.deleteMany({ user: userId });
-  await oauthModels.AccessToken.deleteMany({ user: userId });
-  await oauthModels.RefreshToken.deleteMany({ user: userId });
-  if (typeof account.username === 'string' && account.username !== '') {
-    await Devices.deleteMany({ username: account.username });
-    // After every device write (services/devices-revision.js); nothing
-    // once the account record is gone
-    if (!again) await devicesRevision.bumpAsync({ _id: userId });
-  }
-  // Unverified accounts have no topics document (an unset _id filter
-  // would match any account's)
-  if (account.topics !== undefined && account.topics !== null)
-    await Topics.deleteOne({ _id: account.topics });
-  await VerifyEmail.deleteMany({ user: userId });
-  await LostPassword.deleteMany({ user: userId });
+function removeRecordsAsync(account, { again = false, requested } = {}) {
+  return personalData.removeStageAsync('records', account, {
+    again,
+    requested,
+  });
 }
 
 /**
@@ -80,38 +123,120 @@ async function removeRecordsAsync(account, { again = false } = {}) {
  * removed the record: another call that finds it gone (two deletions of
  * the same account at once) leaves it to that one.
  */
-async function finishAsync(account, at) {
-  // First, while the record is still there: drop the account's pending
-  // Node-RED notification and clear the retained one (notify.js)
-  await notify.accountDeletedAsync(account);
-  await removeRecordsAsync(account);
-  const result = await Account.deleteOne({
-    _id: account._id,
-    'deleting.at': at,
-  });
+async function finishAsync(account, at, { requested } = {}) {
+  // Every field the registry reads, whatever the caller selected. A record
+  // that has gone, or no longer carries this mark, was deleted by another
+  // call: nothing is removed by username here, as the name may already
+  // belong to a new account
+  const full = await personalData.readAsync(account._id);
+  if (!full || !full.deleting || !sameTime(full.deleting.at, at)) return false;
+  // A protected account is never deleted, even if marked before this rule
+  if (protectedReason(full)) return false;
+  // A deletion asked for (the mark's reason, or the caller's) keeps no
+  // address: also when the unused-account task resumes it
+  requested = requested || full.deleting.reason;
+  await DeletedAccount.updateOne(
+    { _id: full._id },
+    { $setOnInsert: { at, reason: full.deleting.reason || null } },
+    { upsert: true }
+  );
+  await personalData.removeStageAsync('before', full);
+  await removeRecordsAsync(full, { requested });
+  // Checked again in the delete itself: an account made a superuser or
+  // renamed since it was read is not removed
+  const result = await Account.deleteOne(
+    Object.assign(notProtected(), { _id: account._id, 'deleting.at': at }),
+    COLLATION
+  );
   if (result.deletedCount !== 1) return false;
-  await removeRecordsAsync(account, { again: true });
+  await removeRecordsAsync(full, { again: true, requested });
   return true;
 }
 
 /**
- * Deletes account (an account document) now, as My Account does: marks
- * it (or takes the mark of a deletion stopped part way) and finishes.
+ * Deletes account (an account document) now: marks it with reason (or
+ * takes the mark of a deletion stopped part way) and finishes. guard: a
+ * further filter the account must still match to be marked or finished
+ * (Admin: the username confirmed, not a superuser). Resolves false when
+ * the account had gone already, no longer matches guard, or is protected
+ * (a superuser or the MQTT service account: never deleted, whoever asks).
  */
-async function deleteAccountAsync(account, { reason = 'self' } = {}) {
+async function deleteAccountAsync(
+  account,
+  { reason = 'self', guard = {} } = {}
+) {
   let at = new Date();
-  if (!(await markAsync(account, { reason, at }))) {
-    const marked = await Account.findById(account._id)
+  if (!(await markAsync(account, { reason, at, guard }))) {
+    const marked = await Account.findOne(guarded(guard, { _id: account._id }))
+      .collation(CASE_INSENSITIVE)
       .select('deleting')
       .lean();
     if (!marked || !marked.deleting || !marked.deleting.at) return false;
     at = marked.deleting.at;
+    // Taking over a deletion the unused-account task started: the mark
+    // now carries this reason, so a resume after a stop is an erasure too
+    // (no confirmation email, no address kept)
+    if (marked.deleting.reason === 'inactive' && reason !== 'inactive') {
+      await Account.updateOne(
+        {
+          _id: account._id,
+          'deleting.at': at,
+          'deleting.reason': marked.deleting.reason,
+        },
+        { $set: { 'deleting.reason': reason } }
+      );
+    }
   }
-  await finishAsync(account, at);
+  // requested: the reason asked for now, so a deletion asked for keeps no
+  // address even when it finishes one the unused-account task started
+  await finishAsync(account, at, { requested: reason });
   return true;
 }
 
+// Loaded when first used: it loads the mail settings
+const accountMail = () => require('./account-mail');
+
+/**
+ * deleteAccountAsync, then the email confirming it to the account's
+ * verified address (My Account, Admin). The address is read before the
+ * deletion and held only in memory. confirm: 'wait' (resolves once sent
+ * or given up) or 'later' (sent after the answer). Resolves { deleted,
+ * confirmation }: confirmation is 'sent', 'not sent', 'later' or 'skipped'
+ * (no verified address, or nothing deleted). onlyTo (Admin): the address
+ * the admin confirmed the request came from; the email goes only when it
+ * is the verified address.
+ */
+async function deleteAndConfirmAsync(account, options = {}) {
+  const { confirm = 'wait', onlyTo } = options;
+  const before = await Account.findById(account._id)
+    .select('username email isVerified emailChange language superuser')
+    .lean();
+  let snapshot =
+    before && !protectedReason(before)
+      ? accountMail().deletedSnapshot(before)
+      : null;
+  if (
+    snapshot &&
+    onlyTo !== undefined &&
+    String(onlyTo || '').toLowerCase() !== snapshot.to.toLowerCase()
+  )
+    snapshot = null;
+  const deleted = await deleteAccountAsync(account, options);
+  // Sent only once the account record is gone
+  if (!deleted || !snapshot || (await Account.exists({ _id: account._id })))
+    return { deleted, confirmation: 'skipped' };
+  if (confirm === 'later') {
+    accountMail().later(() => accountMail().deletedAsync(snapshot));
+    return { deleted, confirmation: 'later' };
+  }
+  return { deleted, confirmation: await accountMail().deletedAsync(snapshot) };
+}
+
 module.exports = {
+  protectedReason,
+  deleteAndConfirmAsync,
+  notProtected,
+  CASE_INSENSITIVE,
   deleteAccountAsync,
   markAsync,
   finishAsync,

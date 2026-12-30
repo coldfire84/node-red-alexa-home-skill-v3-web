@@ -212,6 +212,8 @@ function sitemapHandler() {
  * @param {string} options.cookieSecret session cookie secret
  */
 function createApp({ sessionStore, cookieSecret }) {
+  // Account deletion removes the account's sessions (services/sessions.js)
+  require('../services/sessions').use(sessionStore);
   const app = express();
   const production = app.get('env') === 'production';
   app.disable('x-powered-by');
@@ -407,6 +409,7 @@ function createApp({ sessionStore, cookieSecret }) {
     '/admin',
     englishOnly(),
     require('../routes/admin-tasks'),
+    require('../routes/admin-data-requests'),
     require('../routes/admin')
   );
   app.use('/auth', require('../routes/auth')); // OAuth endpoints

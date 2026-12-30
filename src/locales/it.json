@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "La nostra Informativa sulla privacy cambia il {{date}}",
-    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa elenca tutte le modifiche.",
+    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa spiega anche cosa viene rimosso esattamente quando elimini l'account e come ottenere una copia dei tuoi dati.",
     "link": "Leggi l'Informativa sulla privacy",
     "dismiss": "Ignora"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Cambia password",
     "tokensIntro": "Rimuovendo i collegamenti, Alexa e Google Home non usano più il tuo account. I tuoi dispositivi restano qui. Per usare di nuovo la voce, collega di nuovo Alexa o Google Home.",
     "deleteTokens": "Rimuovi i collegamenti",
-    "deleteIntro": "Elimina il tuo account e i tuoi dispositivi. Non si può annullare.",
+    "deleteData": "Elimina subito il tuo account, i tuoi dispositivi e tutti gli altri tuoi dati, come spiega l'<a href=\"{{privacy}}\">informativa sulla privacy</a>. Non si può annullare.",
     "deleteAccount": "Elimina account",
     "tokensHelp": "A cosa serve",
     "detailsHeading": "I tuoi dati",
@@ -617,7 +617,8 @@
     "signUpSent": "Controlla la tua email. Abbiamo inviato a {{email}} un messaggio con il passo successivo. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
     "resetMaybeSent": "Se {{email}} appartiene a un account, è in arrivo un link per reimpostare la password. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
     "verifyMaybeSent": "Se {{email}} appartiene a un account ancora da verificare, è in arrivo un nuovo link. Già verificato? Accedi.",
-    "usernameExists": "Questo nome utente è già in uso. Scegline un altro."
+    "usernameExists": "Questo nome utente è già in uso. Scegline un altro.",
+    "pageExpired": "Questa pagina è scaduta. Ricaricala e riprova."
   },
   "email": {
     "verify": {
@@ -663,6 +664,9 @@
       "deleteNow": "Se l'account non ti serve più, puoi eliminarlo subito. Accedi, apri {{page}} e seleziona {{button}}.",
       "deletedHeading": "Il tuo account è stato eliminato",
       "deleted": "Abbiamo eliminato il tuo account {{brand}}, nome utente {{username}}, perché non era stato utilizzato per 1 anno. Abbiamo eliminato anche i suoi dispositivi e i collegamenti con Alexa e Google Home.",
+      "erased": "Come richiesto, il {{date}} abbiamo eliminato il tuo account {{brand}}, nome utente {{username}}, e tutti i suoi dati.",
+      "notYou": "Se non hai fatto tu questa richiesta, rispondi a {{email}}.",
+      "erasedBackups": "Le copie nei nostri backup non vengono usate e vengono eliminate entro 30 giorni.",
       "backups": "Le copie nei nostri backup vengono eliminate entro 30 giorni.",
       "again": "Puoi creare un nuovo account in qualsiasi momento su {{url}}.",
       "last": "Questa è l'ultima email che invieremo riguardo a questo account."
@@ -722,9 +726,11 @@
     "effective": "Data di entrata in vigore: {{date}}",
     "whatChanged": {
       "unused": "Eliminiamo gli account non utilizzati da 1 anno. Prima erano 2 anni. Inviamo un'email di avviso 30 giorni prima e un'email di promemoria 7 giorni prima.",
-      "addIn": "Conserviamo il gruppo di versioni della tua estensione Node-RED e il momento in cui il tuo Node-RED ha comunicato per l'ultima volta di essere connesso.",
+      "addIn": "Conserviamo la versione dell'estensione usata da ciascuna delle tue installazioni di Node-RED e quando ciascuna è stata online l'ultima volta.",
       "problems": "Potremmo inviarti email sui problemi del tuo account o del suo Node-RED, al massimo una volta alla settimana per ogni tipo di problema.",
-      "emailChange": "Quando cambi indirizzo email, inviamo un'email al tuo indirizzo precedente e lo conserviamo finché non verifichi quello nuovo."
+      "emailChange": "Quando cambi indirizzo email, inviamo un'email al tuo indirizzo precedente e lo conserviamo finché non verifichi quello nuovo.",
+      "deletion": "Ora diciamo con precisione cosa eliminiamo quando tu o noi eliminiamo il tuo account, cosa conserviamo per un breve periodo dopo e come chiedere una copia dei tuoi dati.",
+      "activity": "Conserviamo una cronologia delle attività del tuo account per un massimo di 30 giorni, per mostrarti cosa ha fatto il servizio per te e aiutarti a risolvere i problemi."
     },
     "intro": "Questa informativa spiega quali dati personali {{brand}} (il servizio su {{fqdn}}) conserva su di te, perché, per quanto tempo e quali sono i tuoi diritti.",
     "whoHeading": "Chi siamo",
@@ -742,9 +748,9 @@
     "linksWhy": "Per permettere ad Alexa e Google Home di controllare i tuoi dispositivi e di ricevere aggiornamenti su di essi",
     "lastUsedWhat": "La data dell'ultimo utilizzo del tuo account da Alexa, Google Home, Node-RED e questo sito, e il primo giorno in cui Node-RED ha risposto (solo date, senza orari)",
     "lastUsedWhy": "Per individuare gli account inutilizzati in modo da poterli eliminare, e mostrare nella checklist della guida quali passaggi di configurazione sono completati",
-    "addInWhat": "Il gruppo di versioni dell'estensione Node-RED che usi (ad esempio 0.5.x), il momento in cui il tuo Node-RED ha comunicato per l'ultima volta di essere connesso e la data della nostra ultima email su un problema del tuo Node-RED",
+    "addInWhat": "La versione dell'estensione usata da ciascuna delle tue installazioni di Node-RED, quando ciascuna è stata online l'ultima volta e la data della nostra ultima email su un problema del tuo Node-RED",
     "addInWhy": "Per vedere quali versioni dell'estensione sono in uso prima di modificare il servizio, per individuare problemi con la connessione del tuo Node-RED e per limitare quanto spesso ti scriviamo al riguardo",
-    "logsWhat": "Log del server e del proxy: indirizzo IP, ora, indirizzo richiesto e tipo di browser",
+    "logsWhat": "Log del server, del proxy e del broker MQTT: indirizzo IP, ora, indirizzo richiesto, tipo di browser e, in alcune righe, il tuo nome utente",
     "logsWhy": "Per mantenere sicuro il servizio, fermare gli abusi come i tentativi di accesso ripetuti e risolvere i guasti",
     "codesWhat": "Link e codici temporanei per la verifica dell'email, la reimpostazione della password e il collegamento di Alexa o Google Home",
     "codesWhy": "Per verificare il tuo indirizzo email, permetterti di reimpostare la password e collegare Alexa o Google Home",
@@ -812,9 +818,9 @@
     "keepSessions": "Sessioni di accesso",
     "keepStats": "Totali di utilizzo giornalieri (anonimi)",
     "keepStatsFor": "400 giorni",
-    "deleted": "Quando elimini l'account, eliminiamo subito l'account, i dispositivi, il loro stato e i collegamenti ad Alexa e Google Home. Eliminiamo gli stessi dati quando eliminiamo un account inutilizzato. Le copie nei backup vengono eliminate quando quei backup scadono.",
+    "deleted": "Quando elimini l'account in Il mio account, o ci chiedi di eliminarlo, eliminiamo subito l'account, i dispositivi, il loro stato, i collegamenti ad Alexa e Google Home, i link di verifica e della password, le sessioni di accesso e lo storico delle email che ti abbiamo inviato. Poi ti inviamo un'email per confermare l'eliminazione, perché dobbiamo dirti cosa abbiamo fatto. In seguito non conserviamo alcuna copia del tuo indirizzo, ma il nostro fornitore di email conserva i propri log di consegna per il periodo abituale. Cancelliamo anche i messaggi che il servizio conserva per il tuo Node-RED sul broker MQTT. A parte i log del server e i backup, che vengono eliminati dopo 30 giorni, da quel momento nulla di ciò che conserviamo può essere ritrovato tramite il tuo nome utente o indirizzo email. Quando eliminiamo un account inutilizzato, eliminiamo gli stessi dati nello stesso modo, ma conserviamo il tuo indirizzo email fino a 30 giorni per confermare l'eliminazione. Conserviamo l'ID interno di un account eliminato per 60 giorni, così da poter eliminare di nuovo l'account se dovessimo mai ripristinare un backup. Non contiene nomi utente né indirizzi email.",
     "unusedHeading": "Account inutilizzati",
-    "unused": "Un account conta come usato quando accedi a questo sito, quando il tuo Node-RED invia un messaggio o quando Alexa o Google Home contatta il servizio per quell'account. Anche il rinnovo del collegamento da parte di Alexa o Google Home conta come uso. Se un account non è stato usato per 1 anno, lo eliminiamo insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home. Inviamo un'email di avviso 30 giorni prima del giorno dell'eliminazione e un'email di promemoria 7 giorni prima. Qualsiasi uso prima del giorno dell'eliminazione mantiene l'account. Ogni email di avviso dà un preavviso di almeno 30 giorni, quindi un'eliminazione può avvenire più di 1 anno dopo l'ultimo uso. Registriamo l'uso dal 24 dic 2026, quindi nessun account viene eliminato prima del 24 dic 2027. Inviamo queste email anche se il tuo indirizzo non è verificato.",
+    "unused": "Un account conta come usato quando accedi a questo sito, quando il tuo Node-RED invia un messaggio o quando Alexa o Google Home contatta il servizio per quell'account. Anche il rinnovo del collegamento da parte di Alexa o Google Home conta come uso. Se un account non è stato usato per 1 anno, lo eliminiamo insieme ai suoi dispositivi e ai collegamenti con Alexa e Google Home. Inviamo un'email di avviso 30 giorni prima del giorno dell'eliminazione e un'email di promemoria 7 giorni prima. Qualsiasi uso prima del giorno dell'eliminazione mantiene l'account. Ogni email di avviso dà un preavviso di almeno 30 giorni, quindi un'eliminazione può avvenire più di 1 anno dopo l'ultimo uso. Registriamo l'uso dal 24 dic 2026, quindi nessun account viene eliminato prima del 24 dic 2027. Inviamo queste email anche se il tuo indirizzo non è verificato. Dopo aver eliminato un account inutilizzato, conserviamo il tuo indirizzo email fino a 30 giorni per inviarti un'email che conferma l'eliminazione.",
     "rightsHeading": "I tuoi diritti",
     "rightsIntro": "Hai il diritto di:",
     "rightAccess": "ottenere una copia dei tuoi dati personali",
@@ -823,15 +829,23 @@
     "rightRestrict": "farne limitare l'utilizzo",
     "rightPortable": "ricevere i tuoi dati in un formato portabile",
     "rightComplain": "presentare un reclamo a noi e all'ICO",
-    "object": "<strong>Hai il diritto di opporti</strong> all'uso dei tuoi dati quando ci basiamo sul legittimo interesse. Questo riguarda le date di ultimo utilizzo, i dati sull'estensione Node-RED, i log e i totali di utilizzo. Scrivici e smetteremo, a meno che non ci sia un motivo cogente, come indagare su un abuso.",
-    "howTo": "Per esercitare uno di questi diritti, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a>. Rispondiamo entro un mese. Se chiedi una copia dei tuoi dati, te la inviamo entro quel mese. Puoi eliminare l'account da solo in Il mio account, oppure chiederci di farlo.",
+    "object": "<strong>Hai il diritto di opporti</strong> all'uso dei tuoi dati quando ci basiamo sul legittimo interesse. Questo riguarda le date di ultimo utilizzo, i dati sull'estensione Node-RED, la cronologia delle attività del tuo account, i log e i totali di utilizzo. Scrivici e smetteremo, a meno che non ci sia un motivo cogente, come indagare su un abuso.",
+    "howTo": "Per esercitare uno di questi diritti, scrivi a <a href=\"mailto:{{email}}\">{{email}}</a> dall'indirizzo email del tuo account. Rispondiamo entro un mese. Se chiedi una copia dei tuoi dati, la inviamo a quell'indirizzo entro quel mese, come file JSON. Puoi eliminare l'account da solo in Il mio account, oppure chiederci di farlo.",
     "complaintsHeading": "Reclami",
     "complaints": "Se non sei soddisfatto di come usiamo i tuoi dati, diccelo prima a <a href=\"mailto:{{email}}\">{{email}}</a>. Confermiamo la ricezione dei reclami entro 30 giorni.",
     "ico": "Puoi anche presentare un reclamo all'Information Commissioner's Office (l'autorità britannica per la protezione dei dati) su <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al numero 0303 123 1113.",
     "ageHeading": "Età",
     "age": "Il servizio è riservato alle persone dai 18 anni in su.",
     "changesHeading": "Modifiche alla presente Informativa sulla privacy",
-    "changesNotice": "Prima che una modifica alla presente Informativa sulla privacy entri in vigore, mostriamo un avviso sul sito e aggiorniamo la data di entrata in vigore in cima a questa pagina."
+    "changesNotice": "Prima che una modifica alla presente Informativa sulla privacy entri in vigore, mostriamo un avviso sul sito e aggiorniamo la data di entrata in vigore in cima a questa pagina.",
+    "keepRequests": "Registrazioni delle richieste sui tuoi dati",
+    "keepRequestsFor": "2 anni. Contengono la data, il tipo di richiesta e l'esito, e nessun dato su di te.",
+    "keepDeletedId": "L'ID interno di un account eliminato",
+    "keepDeletedIdFor": "60 giorni",
+    "activityWhat": "La cronologia delle attività del tuo account: quanti comandi, aggiornamenti di stato e richieste dell'elenco dei dispositivi ha gestito ogni giorno e, per i comandi recenti, quando sono stati eseguiti, se hanno ricevuto risposta e quanto tempo hanno richiesto. Mai il contenuto dei tuoi flow o dei tuoi messaggi.",
+    "activityWhy": "Per mostrarti cosa ha fatto il servizio per il tuo account, aiutarti a risolvere comandi lenti o persi, e individuare guasti e capire il traffico per poter gestire il servizio",
+    "keepActivity": "Cronologia delle attività dell'account",
+    "keepActivityFor": "Fino a 30 giorni, poi solo all'interno di totali giornalieri anonimi"
   },
   "terms": {
     "heading": "Termini di servizio di CB-Net",

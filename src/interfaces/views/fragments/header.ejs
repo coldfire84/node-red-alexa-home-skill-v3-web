@@ -100,7 +100,7 @@
     var linking = locals.linking === true;
     var admin = signedIn && user.superuser === true;
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
-    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
+    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/data-requests', 'Privacy requests', 'file-text'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
     // The account menu: My Devices first, then My Account (an administrator:
     // the Admin pages), then Sign out. The main navigation is the same for all
     var devicesLink = ['/devices', t('nav.myDevices'), 'lightbulb'];

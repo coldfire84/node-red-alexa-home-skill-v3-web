@@ -28,9 +28,7 @@
   "verifyResend": {
     "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
-  "account": {
-    "deleteIntro": "¿Decidiste eliminar tu cuenta? Haz clic en el botón de abajo para eliminar tu cuenta y todos los datos asociados."
-  },
+  "account": {},
   "devices": {
     "add": "Agregar dispositivo",
     "state": {
@@ -113,7 +111,8 @@
     "accountNotFound": "¡No se encontró la cuenta!",
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
     "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
-    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio."
+    "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio.",
+    "pageExpired": "Esta página expiró. Recárgala e inténtalo de nuevo."
   },
   "email": {
     "verify": {
@@ -137,12 +136,12 @@
     "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales estándar.",
     "keepTokensFor": "Hasta que quites los vínculos o elimines tu cuenta. Los tokens también vencen y se renuevan.",
     "keepBackups": "Respaldos",
-    "deleted": "Cuando eliminas tu cuenta, eliminamos de inmediato tu cuenta, tus dispositivos, su estado y los vínculos con Alexa y Google Home. Eliminamos los mismos datos cuando eliminamos una cuenta sin usar. Las copias en los respaldos se eliminan cuando esos respaldos vencen.",
+    "deleted": "Cuando eliminas tu cuenta en Mi cuenta o nos pides que la eliminemos, eliminamos de inmediato tu cuenta, tus dispositivos, su estado, los vínculos con Alexa y Google Home, los enlaces de verificación y de contraseña, las sesiones iniciadas y el historial de los correos que te enviamos. Después te enviamos un correo para confirmar la eliminación, porque debemos informarte lo que hicimos. Luego no conservamos ninguna copia de tu dirección, aunque nuestro proveedor de correo conserva sus propios registros de envío durante su plazo habitual. También borramos los mensajes que el servicio conserva para tu Node-RED en el bróker MQTT. Salvo los registros del servidor y los respaldos, que se eliminan a los 30 días, a partir de entonces nada de lo que conservamos se puede encontrar por tu nombre de usuario o tu dirección de correo electrónico. Cuando eliminamos una cuenta sin usar, eliminamos los mismos datos de la misma forma, pero conservamos tu dirección de correo electrónico hasta 30 días para confirmar la eliminación. Conservamos el ID interno de una cuenta eliminada durante 60 días, para poder volver a eliminar la cuenta si alguna vez restauramos un respaldo. No contiene ningún nombre de usuario ni dirección de correo electrónico.",
     "rightComplain": "presentar una queja ante nosotros y ante la ICO",
     "complaintsHeading": "Quejas",
     "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",
     "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113.",
-    "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan al servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada."
+    "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan al servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada. Después de eliminar una cuenta sin usar, conservamos tu dirección de correo electrónico hasta 30 días para enviarte un correo que confirme la eliminación."
   },
   "help": {
     "exampleDevice": "Lámpara de la sala",

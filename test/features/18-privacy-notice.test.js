@@ -122,14 +122,24 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(res.status, 303);
       assert.equal(res.headers.location, '/devices');
       assert.deepEqual(writes, [], 'nothing written to the account');
-      // A cookie holding the effective date, for this site only
+      // A cookie holding the effective date and the revision, for this site only
       const cookie = res.headers['set-cookie'].find((c) => c.startsWith('privacy_notice='));
-      assert.match(cookie, /^privacy_notice=2027-01-27; Max-Age=34560000; Path=\/; Expires=[^;]+; HttpOnly; SameSite=Lax$/);
+      assert.match(cookie, /^privacy_notice=2027-01-27\.2; Max-Age=34560000; Path=\/; Expires=[^;]+; HttpOnly; SameSite=Lax$/);
       assert.equal(shown((await page(agent, '/devices')).text), false);
       assert.equal('privacyNoticeSeen' in (await Account.findById(user._id).lean()), false);
       // Another browser of the same user, and another user: still shown
       assert.ok(shown((await page(await fixtures.login(app, user), '/')).text));
       assert.ok(shown((await page(await fixtures.login(app, await oldUser()), '/')).text));
+      // A correction of the same policy before it takes effect shows it
+      // again to whoever closed it, with the same date
+      const revision = notice.REVISION;
+      notice.REVISION = revision + 1;
+      try {
+        assert.ok(shown((await page(agent, '/devices')).text), 'shown again after a correction');
+      } finally {
+        notice.REVISION = revision;
+      }
+      assert.equal(shown((await page(agent, '/devices')).text), false);
       // A new policy version shows it again to whoever closed the old one
       notice.EFFECTIVE = '2027-06-01';
       now = new Date('2027-05-15T00:00:00Z');
@@ -156,11 +166,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(policy, /Effective date: 27 Jan(uary)? 2027/);
       for (const text of [
         'We delete accounts that have not been used for 1 year. Before this, it was 2 years. We send a warning email 30 days before and a reminder email 7 days before.',
-        'We store the version group of your Node-RED add-in and the time your Node-RED last said it was connected.',
+        'We store the version of the add-in each of your Node-RED installs uses and when each was last online.',
         'We may email you about problems with your account or its Node-RED, at most once a week for each kind of problem.',
         'When you change your email address, we email your previous address and keep it until you verify the new one.',
       ])
         assert.ok(policy.includes('<li>' + text + '</li>'), text);
+      assert.match(policy, /<li>We keep a history of your account(&#39;|')s activity for up to 30 days/);
+      // Account activity history: what, why and how long, never monitoring
+      assert.match(policy, /Never the content of your flows or messages\./);
+      assert.match(policy, /Account activity history<\/t[dh]>\s*<td[^>]*>Up to 30 days, then only as part of anonymous daily totals/);
       // Only Dismiss hides it on the other pages
       assert.equal(shown((await page(agent, '/devices')).text), true);
       assert.equal('privacyNoticeSeen' in (await Account.findById(user._id).lean()), false);

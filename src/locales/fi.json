@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Tietosuojakäytäntömme muuttuu {{date}}",
-    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Tietosuojakäytännössä luetellaan kaikki muutokset.",
+    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Tietosuojakäytännössä kerrotaan myös tarkalleen, mitä tilin poistaminen poistaa ja miten saat kopion tiedoistasi.",
     "link": "Lue tietosuojakäytäntö",
     "dismiss": "Sulje"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Vaihda salasana",
     "tokensIntro": "Kun poistat yhteydet, Alexa ja Google Home eivät enää käytä tiliäsi. Laitteesi jäävät tänne. Yhdistä Alexa tai Google Home uudelleen, jos haluat käyttää ääniohjausta.",
     "deleteTokens": "Poista yhteydet",
-    "deleteIntro": "Tämä poistaa tilisi ja laitteesi. Toimintoa ei voi perua.",
+    "deleteData": "Tämä poistaa heti tilisi, laitteesi ja kaikki muut tietosi, kuten <a href=\"{{privacy}}\">tietosuojakäytännössä</a> kerrotaan. Toimintoa ei voi perua.",
     "deleteAccount": "Poista tili",
     "tokensHelp": "Mitä tämä tekee",
     "detailsHeading": "Tietosi",
@@ -612,7 +612,8 @@
     "signUpSent": "Tarkista sähköpostisi. Lähetimme osoitteeseen {{email}} viestin, jossa on seuraava vaihe. Viestin saapuminen voi kestää muutaman minuutin, joten tarkista myös roskapostikansio.",
     "resetMaybeSent": "Jos {{email}} kuuluu tiliin, salasanan vaihtolinkki on tulossa. Viestin saapuminen voi kestää muutaman minuutin, joten tarkista myös roskapostikansio.",
     "verifyMaybeSent": "Jos {{email}} kuuluu tiliin, jota ei ole vielä vahvistettu, uusi linkki on tulossa. Onko tili jo vahvistettu? Kirjaudu sisään.",
-    "usernameExists": "Tämä käyttäjänimi on varattu. Valitse toinen."
+    "usernameExists": "Tämä käyttäjänimi on varattu. Valitse toinen.",
+    "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä sitten uudestaan."
   },
   "email": {
     "verify": {
@@ -658,6 +659,9 @@
       "deleteNow": "Jos et enää tarvitse tiliä, voit poistaa sen nyt. Kirjaudu sisään, avaa {{page}} ja valitse {{button}}.",
       "deletedHeading": "Tilisi on poistettu",
       "deleted": "Olemme poistaneet {{brand}}-tilisi, käyttäjänimi {{username}}, koska sitä ei ollut käytetty 1 vuoteen. Poistimme myös sen laitteet ja sen yhteydet Alexaan ja Google Homeen.",
+      "erased": "Olemme poistaneet {{brand}}-tilisi, käyttäjänimi {{username}}, ja kaikki sen tiedot {{date}} pyyntösi mukaisesti.",
+      "notYou": "Jos et pyytänyt tätä, vastaa osoitteeseen {{email}}.",
+      "erasedBackups": "Varmuuskopioissamme olevia kopioita ei käytetä, ja ne poistetaan 30 päivän kuluessa.",
       "backups": "Varmuuskopioissamme olevat kopiot poistetaan 30 päivän kuluessa.",
       "again": "Voit luoda uuden tilin milloin tahansa osoitteessa {{url}}.",
       "last": "Tämä on viimeinen tätä tiliä koskeva viesti, jonka lähetämme."
@@ -717,9 +721,11 @@
     "effective": "Voimaantulopäivä: {{date}}",
     "whatChanged": {
       "unused": "Poistamme tilit, joita ei ole käytetty 1 vuoteen. Aiemmin aika oli 2 vuotta. Lähetämme varoitusviestin 30 päivää etukäteen ja muistutuksen 7 päivää etukäteen.",
-      "addIn": "Tallennamme Node-RED-lisäosasi versioryhmän ja ajan, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty.",
+      "addIn": "Tallennamme lisäosan version, jota kukin Node-RED-asennuksesi käyttää, ja ajan, jolloin kukin asennus oli viimeksi verkossa.",
       "problems": "Voimme lähettää sinulle sähköpostia tiliisi tai sen Node-REDiin liittyvistä ongelmista, enintään kerran viikossa kustakin ongelmatyypistä.",
-      "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi ja säilytämme sen, kunnes vahvistat uuden osoitteen."
+      "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi ja säilytämme sen, kunnes vahvistat uuden osoitteen.",
+      "deletion": "Kerromme nyt tarkasti, mitä poistamme, kun sinä tai me poistamme tilisi, mitä säilytämme vielä lyhyen aikaa sen jälkeen ja miten voit pyytää kopion tiedoistasi.",
+      "activity": "Säilytämme tilisi toimintahistoriaa enintään 30 päivää, jotta voimme näyttää, mitä palvelu on tehnyt hyväksesi, ja auttaa sinua selvittämään ongelmia."
     },
     "intro": "Tässä selosteessa kerrotaan, mitä henkilötietoja {{brand}} (palvelu osoitteessa {{fqdn}}) sinusta säilyttää, miksi, kuinka kauan ja mitkä ovat oikeutesi.",
     "whoHeading": "Keitä olemme",
@@ -737,9 +743,9 @@
     "linksWhy": "Jotta Alexa ja Google Home voivat ohjata laitteitasi ja saada niistä päivityksiä",
     "lastUsedWhat": "Päivä, jolloin tiliäsi viimeksi käytettiin Alexasta, Google Homesta, Node-REDistä ja tältä sivustolta, sekä ensimmäinen päivä, jolloin Node-RED vastasi (vain päivämäärät, ei kellonaikoja)",
     "lastUsedWhy": "Jotta löydämme käyttämättömät tilit ja voimme poistaa ne, ja jotta voimme näyttää ohjeiden tarkistuslistassa, mitkä käyttöönoton vaiheet on tehty",
-    "addInWhat": "Käyttämäsi Node-RED-lisäosan versioryhmä (esimerkiksi 0.5.x), aika, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
+    "addInWhat": "Lisäosan versio, jota kukin Node-RED-asennuksesi käyttää, milloin kukin asennus oli viimeksi verkossa, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
     "addInWhy": "Jotta näemme ennen palvelun muuttamista, mitä lisäosan versioita on käytössä, jotta löydämme Node-RED-yhteytesi ongelmat ja jotta voimme rajoittaa, kuinka usein lähetämme sinulle niistä sähköpostia",
-    "logsWhat": "Palvelimen ja välityspalvelimen lokit: IP-osoite, aika, pyydetty osoite ja selaimen tyyppi",
+    "logsWhat": "Palvelimen, välityspalvelimen ja MQTT-välittäjän lokit: IP-osoite, aika, pyydetty osoite, selaimen tyyppi ja joillakin riveillä käyttäjänimesi",
     "logsWhy": "Jotta palvelu pysyy turvallisena, väärinkäyttö kuten toistuvat kirjautumisyritykset estetään ja viat korjataan",
     "codesWhat": "Lyhytikäiset linkit ja koodit sähköpostin vahvistamiseen, salasanan nollaamiseen ja Alexan tai Google Homen yhdistämiseen",
     "codesWhy": "Jotta voimme tarkistaa sähköpostiosoitteesi, voit nollata salasanasi ja yhdistää Alexan tai Google Homen",
@@ -807,9 +813,9 @@
     "keepSessions": "Kirjautumisistunnot",
     "keepStats": "Päivittäiset käyttömäärät (anonyymit)",
     "keepStatsFor": "400 päivää",
-    "deleted": "Kun poistat tilisi, poistamme heti tilisi, laitteesi, laitteiden tilan sekä yhteydet Alexaan ja Google Homeen. Poistamme samat tiedot, kun poistamme käyttämättömän tilin. Varmuuskopioissa olevat kopiot poistetaan, kun nämä varmuuskopiot vanhenevat.",
+    "deleted": "Kun poistat tilisi kohdassa Oma tili tai pyydät meitä poistamaan sen, poistamme heti tilisi, laitteesi, laitteiden tilan, yhteydet Alexaan ja Google Homeen, vahvistus- ja salasanalinkit, kirjautumisistunnot sekä tiedot sinulle lähettämistämme sähköposteista. Sen jälkeen lähetämme yhden sähköpostiviestin, joka vahvistaa poiston, koska meidän on kerrottava sinulle, mitä teimme. Emme säilytä osoitteestasi kopiota, mutta sähköpostipalvelumme tarjoaja säilyttää omat toimituslokinsa tavanomaisen ajan. Tyhjennämme myös viestit, joita palvelu säilyttää Node-REDiäsi varten MQTT-välittäjässä. Palvelimen lokeja ja varmuuskopioita lukuun ottamatta, jotka poistetaan 30 päivän kuluttua, mitään säilyttämäämme ei sen jälkeen voi löytää käyttäjänimesi tai sähköpostiosoitteesi perusteella. Kun poistamme käyttämättömän tilin, poistamme samat tiedot samalla tavalla, mutta säilytämme sähköpostiosoitteesi enintään 30 päivää, jotta voimme vahvistaa poiston. Säilytämme poistetun tilin sisäisen tunnisteen 60 päivää, jotta voimme poistaa tilin uudelleen, jos joskus palautamme varmuuskopion. Se ei sisällä käyttäjänimeä eikä sähköpostiosoitetta.",
     "unusedHeading": "Käyttämättömät tilit",
-    "unused": "Tiliä pidetään käytettynä, kun kirjaudut sisään tälle sivustolle, kun Node-REDisi lähettää viestin tai kun Alexa tai Google Home ottaa yhteyttä palveluun tilin puolesta. Myös se, että Alexa tai Google Home uusii yhteytensä, lasketaan käytöksi. Jos tiliä ei ole käytetty 1 vuoteen, poistamme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen. Lähetämme varoitusviestin 30 päivää ennen poistopäivää ja muistutuksen 7 päivää ennen sitä. Mikä tahansa käyttö ennen poistopäivää säilyttää tilin. Jokainen varoitusviesti ilmoittaa poistosta vähintään 30 päivää etukäteen, joten poisto voi tapahtua myöhemmin kuin 1 vuosi viimeisen käytön jälkeen. Kirjaamme käytön 24.12.2026 alkaen, joten yhtään tiliä ei poisteta ennen 24.12.2027. Lähetämme nämä viestit, vaikka osoitettasi ei olisi vahvistettu.",
+    "unused": "Tiliä pidetään käytettynä, kun kirjaudut sisään tälle sivustolle, kun Node-REDisi lähettää viestin tai kun Alexa tai Google Home ottaa yhteyttä palveluun tilin puolesta. Myös se, että Alexa tai Google Home uusii yhteytensä, lasketaan käytöksi. Jos tiliä ei ole käytetty 1 vuoteen, poistamme sen laitteineen ja sen yhteydet Alexaan ja Google Homeen. Lähetämme varoitusviestin 30 päivää ennen poistopäivää ja muistutuksen 7 päivää ennen sitä. Mikä tahansa käyttö ennen poistopäivää säilyttää tilin. Jokainen varoitusviesti ilmoittaa poistosta vähintään 30 päivää etukäteen, joten poisto voi tapahtua myöhemmin kuin 1 vuosi viimeisen käytön jälkeen. Kirjaamme käytön 24.12.2026 alkaen, joten yhtään tiliä ei poisteta ennen 24.12.2027. Lähetämme nämä viestit, vaikka osoitettasi ei olisi vahvistettu. Kun olemme poistaneet käyttämättömän tilin, säilytämme sähköpostiosoitteesi enintään 30 päivää lähettääksemme sinulle viestin, joka vahvistaa poiston.",
     "rightsHeading": "Oikeutesi",
     "rightsIntro": "Sinulla on oikeus:",
     "rightAccess": "saada kopio henkilötiedoistasi",
@@ -818,15 +824,23 @@
     "rightRestrict": "saada niiden käyttöä rajoitetuksi",
     "rightPortable": "saada tietosi siirrettävässä muodossa",
     "rightComplain": "tehdä valitus meille ja ICO:lle",
-    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
-    "howTo": "Jos haluat käyttää jotakin näistä oikeuksista, lähetä sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vastaamme kuukauden kuluessa. Jos pyydät kopiota tiedoistasi, lähetämme sen saman kuukauden aikana. Voit poistaa tilisi itse kohdassa Oma tili tai pyytää meitä poistamaan sen.",
+    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, tilisi toimintahistoriaa, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
+    "howTo": "Jos haluat käyttää jotakin näistä oikeuksista, lähetä tilisi sähköpostiosoitteesta sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vastaamme kuukauden kuluessa. Jos pyydät kopiota tiedoistasi, lähetämme sen kyseiseen osoitteeseen saman kuukauden aikana JSON-tiedostona. Voit poistaa tilisi itse kohdassa Oma tili tai pyytää meitä poistamaan sen.",
     "complaintsHeading": "Valitukset",
     "complaints": "Jos olet tyytymätön siihen, miten käytämme tietojasi, kerro siitä ensin meille osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vahvistamme valitusten vastaanottamisen 30 päivän kuluessa.",
     "ico": "Voit myös tehdä valituksen Information Commissioner's Officelle (Yhdistyneen kuningaskunnan tietosuojaviranomainen) osoitteessa <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> tai numerossa 0303 123 1113.",
     "ageHeading": "Ikä",
     "age": "Palvelu on tarkoitettu 18 vuotta täyttäneille.",
     "changesHeading": "Muutokset tähän tietosuojakäytäntöön",
-    "changesNotice": "Ennen kuin tähän tietosuojakäytäntöön tehty muutos tulee voimaan, näytämme sivustolla ilmoituksen ja päivitämme tämän sivun alussa olevan voimaantulopäivän."
+    "changesNotice": "Ennen kuin tähän tietosuojakäytäntöön tehty muutos tulee voimaan, näytämme sivustolla ilmoituksen ja päivitämme tämän sivun alussa olevan voimaantulopäivän.",
+    "keepRequests": "Tiedot tietojasi koskevista pyynnöistä",
+    "keepRequestsFor": "2 vuotta. Niissä on päivämäärä, pyynnön tyyppi ja lopputulos, eikä mitään tietoja sinusta.",
+    "keepDeletedId": "Poistetun tilin sisäinen tunniste",
+    "keepDeletedIdFor": "60 päivää",
+    "activityWhat": "Tilisi toimintahistoria: kuinka monta komentoa, tilapäivitystä ja laiteluettelopyyntöä se käsitteli kunakin päivänä, sekä viimeaikaisista komennoista, milloin ne suoritettiin, saivatko ne vastauksen ja kuinka kauan niihin kului. Ei koskaan flow’desi tai viestiesi sisältöä.",
+    "activityWhy": "Jotta voimme näyttää, mitä palvelu on tehnyt tilisi hyväksi, auttaa sinua selvittämään hitaita tai perille menemättömiä komentoja sekä löytää vikoja ja ymmärtää liikennettä palvelun ylläpitämiseksi",
+    "keepActivity": "Tilin toimintahistoria",
+    "keepActivityFor": "Enintään 30 päivää, sen jälkeen vain osana anonyymejä päivittäisiä yhteismääriä"
   },
   "terms": {
     "heading": "CB-Netin käyttöehdot",

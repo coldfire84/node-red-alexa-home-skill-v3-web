@@ -1,5 +1,15 @@
 <%# Plain text: messages are written out as they are, not HTML-escaped -%>
-<% if (kind === 'deleted') { -%>
+<% if (kind === 'erased') { -%>
+<%- t('email.inactive.deletedHeading') %>
+
+<%- t('email.inactive.erased', { brand: brand, username: username, date: date }) %>
+
+<%- t('email.inactive.erasedBackups') %>
+
+<%- t('email.inactive.notYou', { email: privacy }) %>
+
+<%- t('email.inactive.last') %>
+<% } else if (kind === 'deleted') { -%>
 <%- t('email.inactive.deletedHeading') %>
 
 <%- t('email.inactive.deleted', { brand: brand, username: username }) %>

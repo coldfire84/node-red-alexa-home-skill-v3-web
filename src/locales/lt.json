@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Mūsų Privatumo politika keičiasi {{date}}",
-    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje išvardyti visi pakeitimai.",
+    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje taip pat tiksliai nurodyta, kas pašalinama ištrynus paskyrą ir kaip gauti savo duomenų kopiją.",
     "link": "Skaityti Privatumo politiką",
     "dismiss": "Uždaryti"
   },
@@ -195,7 +195,7 @@
     "changePassword": "Keisti slaptažodį",
     "tokensIntro": "Pašalinus ryšius, Alexa ir Google Home nebegali naudoti jūsų paskyros. Jūsų įrenginiai lieka čia. Norėdami vėl valdyti balsu, iš naujo susiekite Alexa arba Google Home.",
     "deleteTokens": "Pašalinti ryšius",
-    "deleteIntro": "Bus ištrinta jūsų paskyra ir įrenginiai. To atšaukti negalima.",
+    "deleteData": "Taip iš karto ištrinama jūsų paskyra, įrenginiai ir visi kiti jūsų duomenys, kaip paaiškinta <a href=\"{{privacy}}\">privatumo politikoje</a>. To atšaukti negalima.",
     "deleteAccount": "Ištrinti paskyrą",
     "tokensHelp": "Ką tai daro",
     "detailsHeading": "Jūsų duomenys",
@@ -622,7 +622,8 @@
     "signUpSent": "Patikrinkite el. paštą. Išsiuntėme laišką su kitu žingsniu adresu {{email}}. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
     "resetMaybeSent": "Jei {{email}} priklauso paskyrai, slaptažodžio atkūrimo nuoroda jau siunčiama. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
     "verifyMaybeSent": "Jei {{email}} priklauso paskyrai, kurios dar reikia patvirtinti, nauja nuoroda jau siunčiama. Jau patvirtinta? Prisijunkite.",
-    "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą."
+    "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą.",
+    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą."
   },
   "email": {
     "verify": {
@@ -668,6 +669,9 @@
       "deleteNow": "Jei paskyros jums nebereikia, galite ją ištrinti dabar. Prisijunkite, atidarykite {{page}} ir pasirinkite {{button}}.",
       "deletedHeading": "Jūsų paskyra ištrinta",
       "deleted": "Ištrynėme jūsų {{brand}} paskyrą, naudotojo vardas {{username}}, nes ji nebuvo naudojama 1 metus. Taip pat ištrynėme jos įrenginius ir ryšius su Alexa ir Google Home.",
+      "erased": "Kaip prašėte, {{date}} ištrynėme jūsų {{brand}} paskyrą, naudotojo vardas {{username}}, ir visus jos duomenis.",
+      "notYou": "Jei to neprašėte, atsakykite adresu {{email}}.",
+      "erasedBackups": "Kopijos mūsų atsarginėse kopijose nenaudojamos ir ištrinamos per 30 dienų.",
       "backups": "Kopijos mūsų atsarginėse kopijose ištrinamos per 30 dienų.",
       "again": "Naują paskyrą bet kada galite susikurti adresu {{url}}.",
       "last": "Tai paskutinis laiškas, kurį siunčiame dėl šios paskyros."
@@ -727,9 +731,11 @@
     "effective": "Įsigaliojimo data: {{date}}",
     "whatChanged": {
       "unused": "Ištriname paskyras, kurios nebuvo naudojamos 1 metus. Anksčiau tai buvo 2 metai. Įspėjimo laišką siunčiame prieš 30 dienų, o priminimo laišką prieš 7 dienas.",
-      "addIn": "Saugome jūsų Node-RED priedo versijų grupę ir laiką, kada jūsų Node-RED paskutinį kartą pranešė, kad yra prisijungęs.",
+      "addIn": "Saugome priedo versiją, kurią naudoja kiekvienas jūsų Node-RED diegimas, ir kada kiekvienas jų paskutinį kartą buvo prisijungęs.",
       "problems": "Galime jums rašyti el. paštu apie problemas su jūsų paskyra ar jos Node-RED, ne dažniau kaip kartą per savaitę dėl kiekvienos rūšies problemos.",
-      "emailChange": "Kai pakeičiate el. pašto adresą, parašome jūsų ankstesniu adresu ir jį saugome, kol patvirtinsite naująjį."
+      "emailChange": "Kai pakeičiate el. pašto adresą, parašome jūsų ankstesniu adresu ir jį saugome, kol patvirtinsite naująjį.",
+      "deletion": "Dabar tiksliai nurodome, ką ištriname, kai jūs ar mes ištriname jūsų paskyrą, ką po to dar trumpai saugome ir kaip paprašyti savo duomenų kopijos.",
+      "activity": "Saugome jūsų paskyros veiklos istoriją iki 30 dienų, kad parodytume, ką paslauga atliko jums, ir padėtume išspręsti problemas."
     },
     "intro": "Šiame pranešime paaiškinama, kokius jūsų asmens duomenis saugo {{brand}} (paslauga adresu {{fqdn}}), kodėl juos saugo, kiek laiko juos laiko ir kokias teises turite.",
     "whoHeading": "Kas mes esame",
@@ -747,9 +753,9 @@
     "linksWhy": "Kad Alexa ir Google Home galėtų valdyti jūsų įrenginius ir gauti jų naujienas",
     "lastUsedWhat": "Data, kada jūsų paskyra paskutinį kartą naudota iš Alexa, Google Home, Node-RED ir šios svetainės, bei pirmoji diena, kai Node-RED atsakė (tik datos, be laiko)",
     "lastUsedWhy": "Kad rastume nenaudojamas paskyras ir galėtume jas ištrinti, ir kad pagalbos kontroliniame sąraše parodytume, kurie nustatymo žingsniai atlikti",
-    "addInWhat": "Jūsų naudojamo Node-RED priedo versijų grupė (pavyzdžiui, 0.5.x), laikas, kada jūsų Node-RED paskutinį kartą pranešė, kad yra prisijungęs, ir kada paskutinį kartą rašėme jums apie problemą su jūsų Node-RED",
+    "addInWhat": "Priedo versija, kurią naudoja kiekvienas jūsų Node-RED diegimas, kada kiekvienas jų paskutinį kartą buvo prisijungęs ir kada paskutinį kartą rašėme jums apie problemą su jūsų Node-RED",
     "addInWhy": "Kad prieš keisdami paslaugą matytume, kurios priedo versijos naudojamos, rastume jūsų Node-RED ryšio problemas ir ribotume, kaip dažnai jums apie jas rašome",
-    "logsWhat": "Serverio ir tarpinio serverio žurnalai: IP adresas, laikas, užklaustas adresas ir naršyklės tipas",
+    "logsWhat": "Serverio, tarpinio serverio ir MQTT tarpininko žurnalai: IP adresas, laikas, užklaustas adresas, naršyklės tipas ir kai kuriose eilutėse jūsų naudotojo vardas",
     "logsWhy": "Kad paslauga būtų saugi, sustabdytume piktnaudžiavimą, pavyzdžiui, pakartotinius bandymus prisijungti, ir taisytume gedimus",
     "codesWhat": "Trumpalaikės nuorodos ir kodai el. pašto patvirtinimui, slaptažodžio atkūrimui ir Alexa ar Google Home susiejimui",
     "codesWhy": "Kad patikrintume jūsų el. pašto adresą, leistume atkurti slaptažodį ir susieti Alexa ar Google Home",
@@ -817,9 +823,9 @@
     "keepSessions": "Prisijungimo sesijos",
     "keepStats": "Kasdienės naudojimo sumos (anoniminės)",
     "keepStatsFor": "400 dienų",
-    "deleted": "Kai ištrinate paskyrą, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną ir Alexa bei Google Home susiejimus. Tuos pačius duomenis ištriname, kai ištriname nenaudojamą paskyrą. Kopijos atsarginėse kopijose ištrinamos, kai baigiasi tų atsarginių kopijų galiojimas.",
+    "deleted": "Kai ištrinate paskyrą skiltyje Mano paskyra arba paprašote, kad ją ištrintume, iš karto ištriname jūsų paskyrą, įrenginius, įrenginių būseną, Alexa bei Google Home susiejimus, patvirtinimo ir slaptažodžio nuorodas, prisijungimo seansus ir įrašus apie jums išsiųstus el. laiškus. Tada išsiunčiame vieną el. laišką, kad patvirtintume ištrynimą, nes privalome jums pranešti, ką padarėme. Vėliau jūsų adreso kopijos nebesaugome, tačiau mūsų el. pašto paslaugų teikėjas savo pristatymo žurnalus saugo įprastą laikotarpį. Taip pat išvalome pranešimus, kuriuos paslauga saugo jūsų Node-RED MQTT tarpininke. Išskyrus serverio žurnalus ir atsargines kopijas, kurie ištrinami po 30 dienų, nieko, ką saugome, nebegalima rasti pagal jūsų naudotojo vardą ar el. pašto adresą. Kai ištriname nenaudojamą paskyrą, tuos pačius duomenis ištriname taip pat, bet jūsų el. pašto adresą saugome iki 30 dienų, kad patvirtintume ištrynimą. Ištrintos paskyros vidinį ID saugome 60 dienų, kad galėtume dar kartą ištrinti paskyrą, jei kada nors atkurtume atsarginę kopiją. Jame nėra nei naudotojo vardo, nei el. pašto adreso.",
     "unusedHeading": "Nenaudojamos paskyros",
-    "unused": "Paskyra laikoma naudojama, kai prisijungiate prie šios svetainės, kai jūsų Node-RED siunčia pranešimą arba kai Alexa ar Google Home dėl jos kreipiasi į paslaugą. Kai Alexa ar Google Home atnaujina savo susiejimą, tai taip pat laikoma naudojimu. Jei paskyra nebuvo naudojama 1 metus, ištriname ją kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home. Įspėjimo laišką siunčiame likus 30 dienų iki ištrynimo dienos, o priminimo laišką likus 7 dienoms. Bet koks naudojimas iki ištrynimo dienos išsaugo paskyrą. Kiekvienas įspėjimo laiškas siunčiamas ne vėliau kaip prieš 30 dienų, todėl paskyra gali būti ištrinta vėliau nei praėjus 1 metams nuo paskutinio naudojimo. Naudojimą registruojame nuo 2026-12-24, todėl nė viena paskyra nebus ištrinta anksčiau nei 2027-12-24. Šiuos laiškus siunčiame net tada, kai jūsų adresas nepatvirtintas.",
+    "unused": "Paskyra laikoma naudojama, kai prisijungiate prie šios svetainės, kai jūsų Node-RED siunčia pranešimą arba kai Alexa ar Google Home dėl jos kreipiasi į paslaugą. Kai Alexa ar Google Home atnaujina savo susiejimą, tai taip pat laikoma naudojimu. Jei paskyra nebuvo naudojama 1 metus, ištriname ją kartu su jos įrenginiais ir ryšiais su Alexa ir Google Home. Įspėjimo laišką siunčiame likus 30 dienų iki ištrynimo dienos, o priminimo laišką likus 7 dienoms. Bet koks naudojimas iki ištrynimo dienos išsaugo paskyrą. Kiekvienas įspėjimo laiškas siunčiamas ne vėliau kaip prieš 30 dienų, todėl paskyra gali būti ištrinta vėliau nei praėjus 1 metams nuo paskutinio naudojimo. Naudojimą registruojame nuo 2026-12-24, todėl nė viena paskyra nebus ištrinta anksčiau nei 2027-12-24. Šiuos laiškus siunčiame net tada, kai jūsų adresas nepatvirtintas. Ištrynę nenaudojamą paskyrą, jūsų el. pašto adresą saugome iki 30 dienų, kad atsiųstume laišką, patvirtinantį ištrynimą.",
     "rightsHeading": "Jūsų teisės",
     "rightsIntro": "Jūs turite teisę:",
     "rightAccess": "gauti savo asmens duomenų kopiją",
@@ -828,15 +834,23 @@
     "rightRestrict": "reikalauti apriboti jų naudojimą",
     "rightPortable": "gauti savo duomenis perkeliamu formatu",
     "rightComplain": "pateikti skundą mums ir ICO",
-    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais. Tai apima paskutinio naudojimo datas, Node-RED priedo duomenis, žurnalus ir naudojimo sumas. Parašykite mums ir mes nustosime, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
-    "howTo": "Norėdami pasinaudoti bet kuria iš šių teisių, rašykite <a href=\"mailto:{{email}}\">{{email}}</a>. Atsakome per vieną mėnesį. Jei paprašysite savo duomenų kopijos, ją išsiųsime per tą patį mėnesį. Paskyrą galite ištrinti patys skiltyje Mano paskyra arba paprašyti, kad ją ištrintume mes.",
+    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais. Tai apima paskutinio naudojimo datas, Node-RED priedo duomenis, jūsų paskyros veiklos istoriją, žurnalus ir naudojimo sumas. Parašykite mums ir mes nustosime, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
+    "howTo": "Norėdami pasinaudoti bet kuria iš šių teisių, rašykite <a href=\"mailto:{{email}}\">{{email}}</a> iš savo paskyros el. pašto adreso. Atsakome per vieną mėnesį. Jei paprašysite savo duomenų kopijos, ją išsiųsime tuo adresu per tą patį mėnesį kaip JSON failą. Paskyrą galite ištrinti patys skiltyje Mano paskyra arba paprašyti, kad ją ištrintume mes.",
     "complaintsHeading": "Skundai",
     "complaints": "Jei esate nepatenkinti tuo, kaip naudojame jūsų duomenis, pirmiausia praneškite mums <a href=\"mailto:{{email}}\">{{email}}</a>. Skundo gavimą patvirtiname per 30 dienų.",
     "ico": "Taip pat galite pateikti skundą Information Commissioner's Office (Jungtinės Karalystės duomenų apsaugos priežiūros institucijai) adresu <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> arba telefonu 0303 123 1113.",
     "ageHeading": "Amžius",
     "age": "Paslauga skirta 18 metų ir vyresniems asmenims.",
     "changesHeading": "Šios Privatumo politikos pakeitimai",
-    "changesNotice": "Prieš įsigaliojant šios Privatumo politikos pakeitimui, svetainėje parodome pranešimą ir atnaujiname įsigaliojimo datą šio puslapio viršuje."
+    "changesNotice": "Prieš įsigaliojant šios Privatumo politikos pakeitimui, svetainėje parodome pranešimą ir atnaujiname įsigaliojimo datą šio puslapio viršuje.",
+    "keepRequests": "Prašymų dėl jūsų duomenų įrašai",
+    "keepRequestsFor": "2 metus. Juose nurodoma data, prašymo tipas ir rezultatas, bet jokių duomenų apie jus.",
+    "keepDeletedId": "Ištrintos paskyros vidinis ID",
+    "keepDeletedIdFor": "60 dienų",
+    "activityWhat": "Jūsų paskyros veiklos istorija: kiek komandų, būsenos atnaujinimų ir įrenginių sąrašo užklausų ji apdorojo kiekvieną dieną, o naujausių komandų atveju – kada jos buvo vykdytos, ar į jas buvo atsakyta ir kiek laiko jos užtruko. Niekada ne jūsų srautų ar pranešimų turinys.",
+    "activityWhy": "Kad parodytume, ką paslauga atliko jūsų paskyrai, padėtume išsiaiškinti lėtas ar neįvykdytas komandas, rastume gedimus ir suprastume srautą, kad galėtume teikti paslaugą",
+    "keepActivity": "Paskyros veiklos istorija",
+    "keepActivityFor": "Iki 30 dienų, vėliau tik kaip anoniminių kasdienių sumų dalis"
   },
   "terms": {
     "heading": "CB-Net paslaugų teikimo sąlygos",
