@@ -28,7 +28,9 @@
   "verifyResend": {
     "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
-  "account": {},
+  "account": {
+    "deleteData": "Esto elimina de inmediato tu cuenta, tus dispositivos y todos tus demás datos, como explica la <a href=\"{{privacy}}\">política de privacidad</a>. No se puede deshacer."
+  },
   "devices": {
     "add": "Agregar dispositivo",
     "state": {
@@ -112,22 +114,47 @@
     "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
     "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
     "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio.",
-    "pageExpired": "Esta página expiró. Recárgala e inténtalo de nuevo."
+    "pageExpired": "Esta página expiró. Recárgala e inténtalo de nuevo.",
+    "emailChangeNotSent": "No pudimos enviar un correo a tu dirección actual, así que tu dirección de correo electrónico no cambió. Inténtalo de nuevo.",
+    "signUpSent": "Revisa tu correo. Enviamos un mensaje con el siguiente paso a {{email}}. Puede tardar unos minutos, así que revisa también la carpeta de spam."
   },
   "email": {
     "verify": {
       "tooLate": "Si el enlace expiró, solicita uno nuevo en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
-      "tooLateText": "Si el enlace expiró, solicita uno nuevo en {{url}}"
+      "tooLateText": "Si el enlace expiró, solicita uno nuevo en {{url}}",
+      "changeIntro": "La dirección de correo electrónico de tu cuenta de {{brand}} se cambió a esta dirección."
     },
     "reset": {
       "request": "Recibimos una solicitud para restablecer la contraseña de tu cuenta de {{brand}}.",
       "ignore": "Si no lo solicitaste, ignora este correo. Tu contraseña no cambiará."
     },
     "inactive": {
-      "backups": "Las copias en nuestros respaldos se eliminan en un plazo de 30 días."
+      "backups": "Los datos que queden en nuestros respaldos se eliminan en un plazo de 30 días.",
+      "deleted": "Eliminamos tu cuenta de {{brand}}, con el nombre de usuario {{username}}, porque no se había usado durante 1 año. También eliminamos sus dispositivos y sus vínculos con Alexa y Google Home.",
+      "erased": "Eliminamos tu cuenta de {{brand}}, con el nombre de usuario {{username}}, y todos sus datos el {{date}}, como nos pediste.",
+      "notYou": "Si no lo pediste tú, responde a {{email}}.",
+      "erasedBackups": "Los datos que queden en nuestros respaldos no se usan y se eliminan en un plazo de 30 días."
     },
     "duplicate": {
       "cause": "Suele pasar cuando se restaura un respaldo de Node-RED en una segunda computadora o cuando se copia una carpeta de Node-RED."
+    },
+    "changed": {
+      "subject": "Se cambió la dirección de correo electrónico de tu cuenta de {{brand}}",
+      "heading": "Se cambió tu dirección de correo electrónico",
+      "ifYou": "Si hiciste este cambio, puedes ignorar este correo.",
+      "notYou": "Si no hiciste este cambio, escríbenos a <a href=\"mailto:{{contact}}\">{{contact}}</a>.",
+      "notYouText": "Si no hiciste este cambio, escríbenos a {{contact}}."
+    },
+    "existing": {
+      "tried": "Alguien, probablemente tú, intentó crear una cuenta de {{brand}} con esta dirección de correo. Esta dirección ya tiene una cuenta.",
+      "forgot": "¿Olvidaste tu contraseña? Elige una nueva en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
+      "forgotText": "¿Olvidaste tu contraseña? Elige una nueva en {{url}}",
+      "ignore": "Si no fuiste tú, puedes ignorar este correo. No cambió nada."
+    },
+    "resetHelp": {
+      "heading": "No pudimos enviar un enlace para restablecer la contraseña",
+      "problem": "Recibimos una solicitud para restablecer la contraseña de la cuenta de {{brand}} con esta dirección de correo. Esta dirección pertenece a más de una cuenta, así que no enviamos ningún enlace.",
+      "ignore": "Si no lo solicitaste, ignora este correo. Tu contraseña no cambiará."
     }
   },
   "privacy": {
@@ -141,7 +168,12 @@
     "complaintsHeading": "Quejas",
     "complaints": "Si no estás conforme con cómo usamos tus datos, dínoslo primero en <a href=\"mailto:{{email}}\">{{email}}</a>. Acusamos recibo de las quejas en un plazo de 30 días.",
     "ico": "También puedes presentar una queja ante la Information Commissioner's Office (la autoridad de protección de datos del Reino Unido) en <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> o al 0303 123 1113.",
-    "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan al servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada. Después de eliminar una cuenta sin usar, conservamos tu dirección de correo electrónico hasta 30 días para enviarte un correo que confirme la eliminación."
+    "unused": "Consideramos que una cuenta se usa cuando inicias sesión en este sitio, cuando tu Node-RED envía un mensaje o cuando Alexa o Google Home contactan al servicio para ella. Que Alexa o Google Home renueven su vínculo también cuenta como uso. Si una cuenta no se ha usado durante 1 año, la eliminamos junto con sus dispositivos y sus vínculos con Alexa y Google Home. Enviamos un correo de aviso 30 días antes del día de eliminación y un correo de recordatorio 7 días antes. Cualquier uso antes del día de eliminación conserva la cuenta. Cada correo de aviso da al menos 30 días de preaviso, así que una eliminación puede producirse más de 1 año después del último uso. Registramos el uso desde el 24 dic 2026, así que ninguna cuenta se elimina antes del 24 dic 2027. Enviamos estos correos aunque tu dirección no esté verificada. Después de eliminar una cuenta sin usar, conservamos tu dirección de correo electrónico hasta 30 días para enviarte un correo que confirme la eliminación.",
+    "lastUsedWhy": "Para encontrar las cuentas sin usar y poder eliminarlas, y para mostrar qué pasos de configuración están hechos en la lista de verificación de la ayuda",
+    "basisContract": "Contrato (para prestarte el servicio en el que te registraste)",
+    "basisInterests": "Intereses legítimos (para administrar el servicio de forma segura y ayudarte a configurarlo)",
+    "basisSecurity": "Intereses legítimos (para mantener el servicio seguro y confiable)",
+    "activityWhy": "Para mostrarte lo que el servicio hizo por tu cuenta, ayudarte a resolver problemas con órdenes lentas o perdidas, y encontrar fallas y entender el tráfico para poder administrar el servicio"
   },
   "help": {
     "exampleDevice": "Lámpara de la sala",

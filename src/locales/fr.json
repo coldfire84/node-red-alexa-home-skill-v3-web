@@ -51,7 +51,7 @@
     "heading": "Notre Politique de confidentialité change le {{date}}",
     "text": "À partir de cette date, nous supprimons les comptes qui n'ont pas été utilisés depuis 1 an, et nous pouvons vous envoyer des e-mails sur des problèmes avec votre Node-RED. La politique indique aussi précisément ce que la suppression de votre compte efface, et comment obtenir une copie de vos données.",
     "link": "Lire la Politique de confidentialité",
-    "dismiss": "Ignorer"
+    "dismiss": "Fermer"
   },
   "footer": {
     "legal": "Mentions légales",
@@ -195,7 +195,7 @@
     "changePassword": "Changer le mot de passe",
     "tokensIntro": "Retirer les liaisons empêche Alexa et Google Home d'utiliser votre compte. Vos appareils restent ici. Pour retrouver la commande vocale, liez à nouveau Alexa ou Google Home.",
     "deleteTokens": "Retirer les liaisons",
-    "deleteData": "Cela supprime immédiatement votre compte, vos appareils et toutes vos autres données, comme l'explique la <a href=\"{{privacy}}\">politique de confidentialité</a>. Impossible de revenir en arrière.",
+    "deleteData": "Cela supprime immédiatement votre compte, vos appareils et toutes vos autres données, comme l'explique la <a href=\"{{privacy}}\">politique de confidentialité</a>. Cette action est irréversible.",
     "deleteAccount": "Supprimer le compte",
     "tokensHelp": "À quoi cela sert",
     "detailsHeading": "Vos informations",
@@ -614,10 +614,10 @@
     "changedDuringUpdate": "Un appareil a été modifié pendant sa mise à jour, envoyez à nouveau la mise à jour.",
     "sessionEnded": "Votre session a expiré. Reconnectez-vous, puis refaites la modification.",
     "emailChangeNotSent": "Nous n'avons pas pu envoyer d'e-mail à votre adresse actuelle. Votre adresse e-mail n'a donc pas changé. Réessayez.",
-    "signUpSent": "Consultez vos e-mails. Nous avons envoyé un message avec l’étape suivante à {{email}}. Cela peut prendre quelques minutes, pensez aussi à vérifier vos courriers indésirables.",
-    "resetMaybeSent": "Si {{email}} correspond à un compte, un lien pour réinitialiser le mot de passe est en route. Cela peut prendre quelques minutes, pensez aussi à vérifier vos courriers indésirables.",
+    "signUpSent": "Consultez vos e-mails. Nous avons envoyé un message avec l'étape suivante à {{email}}. Cela peut prendre quelques minutes. Pensez aussi à vérifier vos courriers indésirables.",
+    "resetMaybeSent": "Si {{email}} correspond à un compte, un lien pour réinitialiser le mot de passe est en route. Cela peut prendre quelques minutes. Pensez aussi à vérifier vos courriers indésirables.",
     "verifyMaybeSent": "Si {{email}} correspond à un compte qui reste à vérifier, un nouveau lien est en route. Déjà vérifié ? Connectez-vous.",
-    "usernameExists": "Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.",
+    "usernameExists": "Ce nom d'utilisateur est déjà pris. Choisissez-en un autre.",
     "pageExpired": "Cette page a expiré. Rechargez-la et réessayez."
   },
   "email": {
@@ -665,7 +665,7 @@
       "deletedHeading": "Votre compte a été supprimé",
       "deleted": "Nous avons supprimé votre compte {{brand}}, nom d'utilisateur {{username}}, parce qu'il n'avait pas été utilisé depuis 1 an. Nous avons aussi supprimé ses appareils et ses liaisons avec Alexa et Google Home.",
       "erased": "Comme vous l'avez demandé, nous avons supprimé le {{date}} votre compte {{brand}}, nom d'utilisateur {{username}}, ainsi que toutes ses données.",
-      "notYou": "Si vous n'êtes pas à l'origine de cette demande, répondez à {{email}}.",
+      "notYou": "Si vous n'êtes pas à l'origine de cette demande, écrivez-nous à {{email}}.",
       "erasedBackups": "Les copies dans nos sauvegardes ne sont pas utilisées et sont supprimées sous 30 jours.",
       "backups": "Les copies dans nos sauvegardes sont supprimées sous 30 jours.",
       "again": "Vous pouvez créer un nouveau compte à tout moment sur {{url}}.",
@@ -694,25 +694,25 @@
     "existing": {
       "subject": "Vous avez déjà un compte {{brand}}",
       "heading": "Vous avez déjà un compte",
-      "tried": "Quelqu’un, probablement vous, a essayé de créer un compte {{brand}} avec cette adresse e-mail. Cette adresse a déjà un compte.",
+      "tried": "Quelqu'un, probablement vous, a essayé de créer un compte {{brand}} avec cette adresse e-mail. Cette adresse a déjà un compte.",
       "username": "Votre nom d'utilisateur est {{username}}.",
       "signIn": "Se connecter",
       "signInText": "Connectez-vous sur {{url}}",
       "forgot": "Mot de passe oublié ? Choisissez-en un nouveau sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "forgotText": "Mot de passe oublié ? Choisissez-en un nouveau sur {{url}}",
-      "unverified": "Ce compte n’est pas encore vérifié. Pour finir de le configurer, choisissez un mot de passe avec le lien ci-dessous, puis demandez un nouvel e-mail de vérification.",
+      "unverified": "Ce compte n'est pas encore vérifié. Pour finir de le configurer, choisissez un mot de passe avec le lien ci-dessous, puis demandez un nouvel e-mail de vérification.",
       "setPassword": "Choisir un mot de passe",
       "setPasswordText": "Ouvrez ce lien pour choisir un mot de passe : {{url}}",
       "validity": "Le lien fonctionne une seule fois, pendant les 24 prochaines heures.",
       "thenVerify": "Demandez ensuite un e-mail de vérification sur <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "thenVerifyText": "Demandez ensuite un e-mail de vérification sur {{url}}",
       "follow": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
-      "ignore": "Si ce n’était pas vous, vous pouvez ignorer cet e-mail. Rien n’a été modifié."
+      "ignore": "Si ce n'était pas vous, vous pouvez ignorer cet e-mail. Rien n'a été modifié."
     },
     "resetHelp": {
       "subject": "Réinitialisation de votre mot de passe {{brand}}",
-      "heading": "Nous n’avons pas pu envoyer de lien de réinitialisation",
-      "problem": "Nous avons reçu une demande de réinitialisation du mot de passe du compte {{brand}} associé à cette adresse e-mail. Cette adresse correspond à plus d’un compte, nous n’avons donc pas envoyé de lien.",
+      "heading": "Nous n'avons pas pu envoyer de lien de réinitialisation",
+      "problem": "Nous avons reçu une demande de réinitialisation du mot de passe du compte {{brand}} associé à cette adresse e-mail. Cette adresse correspond à plus d'un compte, nous n'avons donc pas envoyé de lien.",
       "contact": "Écrivez à {{contact}} et nous vous aiderons.",
       "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe reste inchangé."
     }
@@ -1094,8 +1094,8 @@
   },
   "registerDone": {
     "heading": "Consultez vos e-mails",
-    "sentTo": "Nous avons envoyé un e-mail avec l’étape suivante à :",
-    "openLink": "Ouvrez l’e-mail et suivez son lien. Un lien de vérification de votre compte fonctionne pendant 12 heures.",
+    "sentTo": "Nous avons envoyé un e-mail avec l'étape suivante à :",
+    "openLink": "Ouvrez l'e-mail et suivez son lien. Un lien de vérification de votre compte fonctionne pendant 12 heures.",
     "checkSpam": "Si l'e-mail n'est pas arrivé après quelques minutes, regardez dans le dossier des spams ou des indésirables, ou renvoyez-le.",
     "resend": "Renvoyer l'e-mail",
     "signIn": "Se connecter"

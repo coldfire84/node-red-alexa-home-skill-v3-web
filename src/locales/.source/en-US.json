@@ -5,6 +5,8 @@
   "deviceForm.caps.ColorTemperatureController.label": "e51766dd4123",
   "deviceForm.caps.ColorTemperatureController.tip": "6b024bbf26a5",
   "deviceForm.types.SMARTPLUG": "40b25bec0368",
+  "email.existing.forgot": "322db39e7a0c",
+  "email.existing.forgotText": "71734dd5de74",
   "fields.colorTemperatureRange": "0c698519ec3f",
   "help.exampleDevice": "e7efa015f6bb",
   "interfaces.ColorController": "297dd0c9ba17",

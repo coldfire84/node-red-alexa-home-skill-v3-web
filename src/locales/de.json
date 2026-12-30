@@ -660,7 +660,7 @@
       "deletedHeading": "Ihr Konto wurde gelöscht",
       "deleted": "Wir haben Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} gelöscht, weil es 1 Jahr lang nicht genutzt wurde. Wir haben auch seine Geräte und seine Verknüpfungen mit Alexa und Google Home gelöscht.",
       "erased": "Wir haben Ihr {{brand}}-Konto mit dem Benutzernamen {{username}} und alle zugehörigen Daten am {{date}} gelöscht, wie Sie es gewünscht haben.",
-      "notYou": "Wenn Sie das nicht veranlasst haben, antworten Sie bitte an {{email}}.",
+      "notYou": "Wenn Sie das nicht veranlasst haben, schreiben Sie an {{email}}.",
       "erasedBackups": "Kopien in unseren Backups werden nicht verwendet und innerhalb von 30 Tagen gelöscht.",
       "backups": "Kopien in unseren Backups werden innerhalb von 30 Tagen gelöscht.",
       "again": "Sie können jederzeit unter {{url}} ein neues Konto anlegen.",
@@ -670,7 +670,7 @@
       "subject": "Zwei Kopien Ihres Node-RED sind mit {{brand}} verbunden",
       "heading": "Zwei Kopien Ihres Node-RED nutzen dieselbe Verbindung",
       "problem": "Zwei Kopien Ihres Node-RED nutzen dieselbe Verbindung zu {{brand}} und lösen sich ständig gegenseitig ab.",
-      "account": "Es geht um Ihr {{brand}}-Konto, Benutzername {{username}}. Bis Sie das Problem beheben, können Befehle von Alexa und Google Home bei einer der beiden Kopien ankommen oder verloren gehen.",
+      "account": "Es geht um Ihr {{brand}}-Konto mit dem Benutzernamen {{username}}. Bis Sie das Problem beheben, können Befehle von Alexa und Google Home bei einer der beiden Kopien ankommen oder verloren gehen.",
       "cause": "Das passiert oft, wenn ein Node-RED-Backup auf einem zweiten Computer wiederhergestellt oder ein Node-RED-Ordner kopiert wird.",
       "fix": "Beenden oder deaktivieren Sie die Kopie, die Sie nicht mehr verwenden.",
       "after": "Die Kopie, die Sie behalten, verbindet sich von selbst wieder. Sie müssen auf diese E-Mail nicht antworten.",
@@ -692,10 +692,10 @@
       "tried": "Jemand, wahrscheinlich Sie, hat versucht, mit dieser E-Mail-Adresse ein {{brand}}-Konto zu erstellen. Zu dieser Adresse gibt es bereits ein Konto.",
       "username": "Ihr Benutzername lautet {{username}}.",
       "signIn": "Anmelden",
-      "signInText": "Melden Sie sich an unter {{url}}",
+      "signInText": "Melden Sie sich unter {{url}} an",
       "forgot": "Passwort vergessen? Legen Sie unter <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a> ein neues fest.",
       "forgotText": "Passwort vergessen? Legen Sie unter {{url}} ein neues fest.",
-      "unverified": "Dieses Konto ist noch nicht bestätigt. Um es einzurichten, wählen Sie über den Link unten ein Passwort und fordern Sie dann eine neue Bestätigungs-E-Mail an.",
+      "unverified": "Dieses Konto ist noch nicht bestätigt. Um die Einrichtung abzuschließen, wählen Sie über den Link unten ein Passwort und fordern Sie dann eine neue Bestätigungs-E-Mail an.",
       "setPassword": "Passwort wählen",
       "setPasswordText": "Öffnen Sie diesen Link, um ein Passwort zu wählen: {{url}}",
       "validity": "Der Link funktioniert einmal und ist 24 Stunden gültig.",
@@ -713,7 +713,7 @@
     }
   },
   "legal": {
-    "translationNotice": "Diese Seite ist eine Übersetzung, die zur besseren Verständlichkeit bereitgestellt wird. Verbindlich ist allein die englische Fassung. Weichen diese Übersetzung und die englische Fassung voneinander ab, gilt die englische Fassung.",
+    "translationNotice": "Diese Seite ist eine Übersetzung, die nur zur Information bereitgestellt wird. Verbindlich ist allein die englische Fassung. Weichen diese Übersetzung und die englische Fassung voneinander ab, gilt die englische Fassung.",
     "englishVersion": "Lesen Sie die <a href=\"{{url}}\" lang=\"en\" hreflang=\"en\">englische Fassung</a>."
   },
   "privacy": {
@@ -757,7 +757,7 @@
     "noMarketing": "Wir nutzen keine Analyse- oder Werbedienste und verkaufen oder teilen Ihre Daten nicht zu Marketingzwecken. Wir treffen keine automatisierten Entscheidungen über Sie.",
     "required": "Für ein Konto müssen Sie einen Benutzernamen, eine E-Mail-Adresse und ein Passwort angeben. Ohne diese können wir den Dienst nicht bereitstellen.",
     "emailsHeading": "E-Mails, die wir senden",
-    "emails": "Wir senden nur E-Mails zu Ihrem Konto. Das sind Bestätigungs- und Passwort-Links, eine E-Mail an Ihre bisherige Adresse, wenn Sie Ihre E-Mail-Adresse ändern, Warn-E-Mails, bevor wir ein ungenutztes Konto löschen, und E-Mails zu Problemen mit Ihrem Konto oder dessen Node-RED. Ein Beispiel für ein Problem sind zwei Kopien einer Node-RED-Installation, die sich ständig gegenseitig ablösen. Wir senden höchstens eine E-Mail pro Woche zu jeder Art von Problem. Wir senden keine Newsletter und keine Werbung.",
+    "emails": "Wir senden nur E-Mails zu Ihrem Konto. Das sind Bestätigungslinks und Links zum Zurücksetzen des Passworts, eine E-Mail an Ihre bisherige Adresse, wenn Sie Ihre E-Mail-Adresse ändern, Warn-E-Mails, bevor wir ein ungenutztes Konto löschen, und E-Mails zu Problemen mit Ihrem Konto oder dessen Node-RED. Ein Beispiel für ein Problem sind zwei Kopien einer Node-RED-Installation, die sich ständig gegenseitig ablösen. Wir senden höchstens eine E-Mail pro Woche zu jeder Art von Problem. Wir senden keine Newsletter und keine Werbung.",
     "emailChange": "Wenn Sie Ihre E-Mail-Adresse ändern, senden wir eine E-Mail an Ihre bisherige Adresse, sofern sie bestätigt war. Diese E-Mail zeigt die neue Adresse, wobei der Teil vor dem @ verborgen ist. An die neue Adresse senden wir einen Bestätigungslink. Bis Sie sie bestätigen, behalten wir Ihre bisherige bestätigte Adresse, und E-Mails zum Zurücksetzen des Passworts gehen an diese Adresse.",
     "cookiesHeading": "Cookies und Browserspeicher",
     "cookiesIntro": "Wir verwenden nur, was die Website zum Funktionieren braucht. Nichts davon verfolgt Sie über andere Websites hinweg, daher fragen wir nicht nach Ihrer Einwilligung.",
