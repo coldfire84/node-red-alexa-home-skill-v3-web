@@ -97,7 +97,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "de": [
     "account.emailNotVerified",
@@ -197,7 +204,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "es": [
     "account.emailNotVerified",
@@ -297,7 +311,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "es-MX": [
     "footer.runBy",
@@ -407,7 +428,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "fr": [
     "account.emailNotVerified",
@@ -507,7 +535,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "it": [
     "account.emailNotVerified",
@@ -607,7 +642,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "ja": [
     "account.emailNotVerified",
@@ -707,7 +749,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "lt": [
     "account.emailNotVerified",
@@ -807,7 +856,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "lv": [
     "account.emailNotVerified",
@@ -907,7 +963,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "nb": [
     "account.emailNotVerified",
@@ -1007,7 +1070,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "pl": [
     "account.emailNotVerified",
@@ -1107,7 +1177,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "pt": [
     "account.emailNotVerified",
@@ -1207,7 +1284,14 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ],
   "pt-PT": [
     "account.emailNotVerified",
@@ -1274,7 +1358,9 @@
     "privacy.keepPrevious",
     "privacy.keepPreviousFor",
     "privacy.unusedHeading",
-    "privacy.unused"
+    "privacy.unused",
+    "privacy.logsWhat",
+    "privacy.howTo"
   ],
   "sv": [
     "account.emailNotVerified",
@@ -1374,6 +1460,13 @@
     "email.resetHelp.contact",
     "email.resetHelp.ignore",
     "registerDone.sentTo",
-    "registerDone.openLink"
+    "registerDone.openLink",
+    "privacy.logsWhat",
+    "privacy.howTo",
+    "privacy.whatChanged.deletion",
+    "privacy.keepRequests",
+    "privacy.keepRequestsFor",
+    "privacy.keepDeletedId",
+    "privacy.keepDeletedIdFor"
   ]
 }

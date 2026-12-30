@@ -28,7 +28,7 @@
 <p><small><%= t('privacy.effective', { date: EFFECTIVE ? formatDate(EFFECTIVE) : '-' }) %></small></p>
 <%# What changed in this version, until the next change -%>
 <ul class="policy-changes">
-  <% ['unused', 'addIn', 'problems', 'emailChange'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
+  <% ['unused', 'addIn', 'problems', 'emailChange', 'deletion'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
 </ul>
 <p><%= P('intro') %></p>
 
@@ -92,7 +92,9 @@
   [E('keepBackups'), E('keepBackupsFor')],
   [E('keepCodes'), E('keepCodesFor')],
   [E('keepSessions'), E('hours24')],
-  [E('keepStats'), E('keepStatsFor')]
+  [E('keepStats'), E('keepStatsFor')],
+  [E('keepRequests'), E('keepRequestsFor')],
+  [E('keepDeletedId'), E('keepDeletedIdFor')]
 ]) %>
 <p><%= P('deleted') %></p>
 <h3><%= P('unusedHeading') %></h3>
