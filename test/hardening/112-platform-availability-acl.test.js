@@ -57,6 +57,12 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       { topic: '%u/#', acc: 2 },
       { topic: '%u/+/+', acc: 2 },
       { topic: '%c/#', acc: 2 },
+      // Placeholders in forms the check does not model: reported
+      { topic: 'availability/%u/+/+', acc: 2 },
+      { topic: 'availability/%u/%c', acc: 2 },
+      { topic: 'availability/x%u/+', acc: 2 },
+      { topic: 'state/%u-x/#', acc: 2 },
+      { topic: 'state/%c/#', acc: 2 },
     ]) {
       const extra = await Acls.create(doc);
       try {
@@ -122,10 +128,16 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     // Own lists of an account named platform
     assert.equal(topics.isWideAcl({ topic: 'availability/platform/+', acc: 2 }, 'platform'), false, 'its own installs');
     assert.equal(topics.isWideAcl({ topic: 'availability/platform/#', acc: 2 }, 'platform'), true, 'reaches availability/platform');
-    assert.equal(topics.isWideAcl({ topic: 'availability/%u/#', acc: 2 }, 'platform'), true);
+    // Own lists are matched literally (go-auth substitutes nothing there)
+    assert.equal(topics.isWideAcl({ topic: 'availability/%u/#', acc: 2 }, 'platform'), true, 'a literal %u level is another name');
+    assert.equal(topics.isWideAcl({ topic: 'availability/%u/+', acc: 2 }, 'alice'), true, 'not the own topic of alice');
+    assert.equal(topics.isWideAcl({ topic: 'state/%u/#', acc: 2 }, 'alice'), false);
     assert.equal(topics.isWideAcl({ topic: 'availability/platform', acc: 2 }, 'platform'), true);
-    assert.equal(topics.isWideAcl({ topic: '%u/#', acc: 2 }, 'availability'), true, 'an account named availability');
-    assert.equal(topics.isWideAcl({ topic: '%u/#', acc: 2 }, 'alice'), false, 'its own alice/ tree');
+    assert.equal(topics.isWideAcl({ topic: '%u/#', acc: 2 }, 'availability'), false, 'the literal %u/ tree, not availability/');
+    assert.equal(topics.isWideAcl({ topic: 'availability/#', acc: 2 }, 'availability'), true);
+    // The shipped write pattern is exempt in "acls" only at acc 2
+    assert.equal(topics.isWideAcl({ topic: 'availability/%u/+', acc: 2 }), false);
+    assert.equal(topics.isWideAcl({ topic: 'availability/%u/+', acc: 3 }), true);
     // Both stores through the start-up check: an account named platform
     const accounts = fixtures.Account.collection;
     const platform = await fixtures.createUser({ username: 'platform' }).catch(() => null);

@@ -209,17 +209,15 @@ function reachesOthersAvailability(filter, username) {
   return f.length >= 3 && f[1] !== username;
 }
 
-// The names %u (the username) and %c (the client id) are tried with in a
-// document in "acls", where they stand for any account: the kinds and the
-// platform's own level, which a username could equal, and any other name
+// The names %u (the username) is tried with in a document in "acls",
+// where it stands for any account: the kinds and the platform's own level,
+// which a username could equal, and any other name
 const PLACEHOLDER_NAMES = TOPICS.map((t) => t.kind).concat([
   'platform',
   'someone-else',
 ]);
-const expand = (topic, name, client) =>
-  topic.split('%u').join(name).split('%c').join(client);
 
-// One expanded write filter (acc 2 or 3) of the account username: wide on
+// One write filter (acc 2 or 3) of the account username: wide on
 // command/, message/ or a wildcard first level, read and write (acc 3) on
 // state/, response/, presence/ or availability/, or reaching
 // availability/platform or another account's availability/ topic
@@ -234,27 +232,37 @@ function isWideFilter(topic, acc, username) {
   return reachesOthersAvailability(topic, username);
 }
 
+// A pattern in "acls" whose placeholders the check does not model exactly,
+// so it is reported rather than judged: %c anywhere, %u inside a level
+// with other characters, or %u in any pattern on availability/ (or at the
+// first level, where it could be availability) but the shipped one
+function unmodelledPlaceholder(topic) {
+  if (topic.includes('%c')) return true;
+  if (!topic.includes('%u')) return false;
+  const levels = topic.split('/');
+  if (levels.some((level) => level.includes('%u') && level !== '%u'))
+    return true;
+  return ['availability', '%u', '+', '#'].includes(levels[0]);
+}
+
 /**
  * Whether one ACL entry gives accounts more than the narrow table (see
  * isWideFilter). username: the account an entry of its own list
- * (accounts.acls, which go-auth reads before the patterns) belongs to;
- * left out for a document in "acls", whose %u and %c then stand for every
- * account. The shipped availability/%u/+ write pattern is the one
- * availability/ document that is not wide.
+ * (accounts.acls, which go-auth reads before the patterns) belongs to; its
+ * topic is matched literally, as go-auth does, with no %u or %c. Left out
+ * for a document in "acls", whose %u stands for every account. The shipped
+ * availability/%u/+ write pattern is the one availability/ document that
+ * is not wide.
  */
 function isWideAcl(acl, username) {
   if (!acl || typeof acl.topic !== 'string' || ![2, 3].includes(acl.acc))
     return false;
-  if (username === undefined) {
-    if (acl.topic === AVAILABILITY_PATTERN && acl.acc === 2) return false;
-    return PLACEHOLDER_NAMES.some((name) =>
-      PLACEHOLDER_NAMES.some((client) =>
-        isWideFilter(expand(acl.topic, name, client), acl.acc, name)
-      )
-    );
-  }
-  return PLACEHOLDER_NAMES.some((client) =>
-    isWideFilter(expand(acl.topic, String(username), client), acl.acc, username)
+  if (username !== undefined)
+    return isWideFilter(acl.topic, acl.acc, String(username));
+  if (acl.topic === AVAILABILITY_PATTERN && acl.acc === 2) return false;
+  if (unmodelledPlaceholder(acl.topic)) return true;
+  return PLACEHOLDER_NAMES.some((name) =>
+    isWideFilter(acl.topic.split('%u').join(name), acl.acc, name)
   );
 }
 
