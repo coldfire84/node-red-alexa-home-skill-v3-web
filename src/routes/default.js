@@ -1067,9 +1067,12 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
       // The account's own address can reset the password (opening the
       // link shows the address is theirs), unless it is a changed address
       // not yet verified: then only the last verified one can (services/
-      // email-change.js). A service account resets only from a verified
-      // one.
+      // email-change.js). A superuser resets only from a verified one,
+      // and the service account never (its password is changed with
+      // scripts/rotate-service-password.js)
       var users = await Account.find({
+        type: { $ne: 'service' },
+        username: { $ne: process.env.MQTT_USER },
         $or: [
           {
             email: email,
@@ -1396,6 +1399,19 @@ router.post(
             .status(404)
             .type('text/plain')
             .send(req.t('api.accountNotFound'));
+        // An admin cannot change the service account or a superuser: a new
+        // address there would let a password reset set a broker superuser
+        // password (services/admin-role.js)
+        if (
+          !isOwnAccount &&
+          (adminRole.isServiceAccount(account) || account.superuser === true)
+        ) {
+          logger.log(
+            'warn',
+            '[Account] Change refused: the service account or a superuser, by another account'
+          );
+          return res.status(403).type('text/plain').send('Forbidden');
+        }
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {

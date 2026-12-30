@@ -553,7 +553,10 @@ const toggleUser = async (id, enabled) => {
     } else if (
       enabled == false &&
       account.username != mqtt_user &&
-      !adminRole.isServiceAccount(account)
+      !adminRole.isServiceAccount(account) &&
+      // Admin accounts are managed with scripts/grant-admin.js, so the
+      // last admin cannot be disabled by mistake
+      account.admin !== true
     ) {
       // Disable account
       account.active = false;

@@ -202,9 +202,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(fields.password, fields.mqttPass);
   });
 
-  await t.test('enabling an admin account on Admin gives it no broker password; the service account cannot be disabled', async () => {
+  await t.test('enabling an admin account on Admin gives it no broker password; neither an admin nor the service account can be disabled there', async () => {
     const other = await fixtures.createUser({ admin: true });
-    assert.equal((await asAdmin.post('/admin/user/' + other._id + '/false').set('Origin', SITE_ORIGIN)).status, 200);
+    assert.equal((await asAdmin.post('/admin/user/' + other._id + '/false').set('Origin', SITE_ORIGIN)).status, 400);
+    assert.equal((await asAdmin.post('/admin/user/' + admin._id + '/false').set('Origin', SITE_ORIGIN)).status, 400, 'not itself');
+    assert.equal((await Account.findById(admin._id).lean()).active, true);
+    await Account.updateOne({ _id: other._id }, { $set: { active: false } });
     assert.equal((await asAdmin.post('/admin/user/' + other._id + '/true').set('Origin', SITE_ORIGIN)).status, 200);
     assert.deepEqual(await brokerFields(other._id), { password: '', mqttPass: '', superuser: false });
     assert.equal((await asAdmin.post('/admin/user/' + service._id + '/false').set('Origin', SITE_ORIGIN)).status, 400);
@@ -223,6 +226,41 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(await brokerFields(legacy._id), legacyBefore);
     assert.deepEqual(await brokerFields(ordinary._id), ordinaryBefore);
     assert.equal((await Account.findById(service._id).lean()).type, 'service');
+  });
+
+  await t.test('an admin cannot change the service account or a superuser; it can change an ordinary account', async () => {
+    const token = await fixtures.csrfToken(asAdmin);
+    const save = (id, email) =>
+      asAdmin.post('/account/' + id).set('Origin', SITE_ORIGIN).set('X-CSRF-Token', token).send({ email, country: 'GB' });
+    for (const target of [service, legacy]) {
+      const before = await Account.findById(target._id).lean();
+      const res = await save(target._id, 'taken-' + Date.now() + '@new.example');
+      assert.equal(res.status, 403);
+      const after = await Account.findById(target._id).lean();
+      assert.equal(after.email, before.email, 'address unchanged');
+      assert.equal(after.emailChange, before.emailChange);
+    }
+    const plain = await fixtures.createUser();
+    const res = await save(plain._id, plain.email);
+    assert.equal(res.status, 201);
+  });
+
+  await t.test('the service account gets no password reset link, even with a verified address', async () => {
+    const address = 'svc-' + Date.now() + '@new.example';
+    await Account.updateOne({ _id: service._id }, { $set: { email: address, isVerified: true } });
+    try {
+      const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: address });
+      assert.equal(res.status, 202);
+      await fixtures.mailSettled();
+      assert.equal(await LostPassword.countDocuments({ user: service._id }), 0);
+      // An ordinary account still gets one
+      const user = await fixtures.createUser();
+      await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
+      await fixtures.mailSettled();
+      assert.equal(await LostPassword.countDocuments({ user: user._id }), 1);
+    } finally {
+      await Account.updateOne({ _id: service._id }, { $set: { email: service.email || '' } });
+    }
   });
 
   await t.test('an admin account with the superuser flag as well is not an admin', async () => {

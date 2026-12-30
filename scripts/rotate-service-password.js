@@ -178,9 +178,20 @@ async function main(o, writeOut) {
     const secret = require('crypto').randomBytes(24).toString('base64url');
     await account.setPassword(secret);
     const broker = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+    // Each side is put back even if the other cannot be
     const restoreAsync = async () => {
-      await Account.updateOne({ _id: account._id }, { $set: before });
-      writeAtomic(fs, envFile, original);
+      let failed = false;
+      try {
+        writeAtomic(fs, envFile, original);
+      } catch (e) {
+        failed = true;
+      }
+      try {
+        await Account.updateOne({ _id: account._id }, { $set: before });
+      } catch (e) {
+        failed = true;
+      }
+      if (failed) throw new Error('restore incomplete');
     };
     try {
       await Account.updateOne(

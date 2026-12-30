@@ -243,6 +243,10 @@ async function grantAsync(o, out) {
   const refusal = grantRefusal(account, held);
   if (refusal) throw new Refusal('refused: ' + refusal);
   const typeChanges = await setServiceTypeAsync(false);
+  // The broker password as it is now, put back if the grant is taken back
+  const brokerBefore = await Account.findById(account._id)
+    .select('password mqttPass')
+    .lean();
   if (!o.apply) {
     out('Test run (nothing changed). Would set: admin role 1, broker password cleared 1, service account type ' + typeChanges);
     return 0;
@@ -250,6 +254,9 @@ async function grantAsync(o, out) {
   const res = await Account.updateOne(
     {
       _id: account._id,
+      // Still the address that was checked, with no change started since
+      email: account.email,
+      'emailChange.previous': { $exists: false },
       admin: { $ne: true },
       superuser: { $ne: true },
       type: { $ne: 'service' },
@@ -265,10 +272,18 @@ async function grantAsync(o, out) {
   // back, so an admin account never keeps devices or links
   const after = await holdingsAsync(account);
   if (grantRefusal(Object.assign({}, account, { superuser: false }), after)) {
+    // The broker password back as it was, unless it was changed meanwhile
     await Account.updateOne(
-      { _id: account._id },
-      { $unset: { admin: '' } }
+      { _id: account._id, admin: true, password: '', mqttPass: '' },
+      {
+        $unset: { admin: '' },
+        $set: {
+          password: brokerBefore ? brokerBefore.password : '',
+          mqttPass: brokerBefore ? brokerBefore.mqttPass : '',
+        },
+      }
     );
+    await Account.updateOne({ _id: account._id }, { $unset: { admin: '' } });
     throw new Refusal('devices or links were added while the script ran: role not granted');
   }
   await auditAsync('grant', account._id);
