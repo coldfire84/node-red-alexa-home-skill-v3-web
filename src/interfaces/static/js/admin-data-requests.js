@@ -50,11 +50,11 @@
   };
   // The email confirming an erasure
   var MAIL = {
-    sent: 'Confirmation email sent. Searching again finds nothing.',
+    sent: 'Account erased. Confirmation email sent.',
     'not sent':
-      'Confirmation email not sent. Reply to the requester from the privacy mailbox.',
+      'Account erased. The confirmation email failed, so reply from the privacy mailbox.',
     skipped:
-      'No confirmation email, as the address was not verified. Reply from the privacy mailbox.',
+      'Account erased. The address was not verified, so no confirmation email was sent.',
   };
   var STATUS = {
     active: ['Active', 'ok'],
@@ -268,7 +268,7 @@
         dl,
         'Previous address',
         a.previousEmail,
-        'Kept until the new one is verified'
+        'Until the new address is verified'
       );
     fact(dl, 'Created', day(a.created));
     fact(dl, 'Last used', day(a.lastUsed));
