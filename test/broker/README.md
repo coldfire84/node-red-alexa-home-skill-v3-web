@@ -66,7 +66,15 @@ and check is as expected.
    `$SYS/broker/uptime`; a clean close and the Last Will set an install
    offline; a reconnect inside the grace period and a same-client-ID
    takeover never answer early; after a broker restart an install that does
-   not come back keeps its account waiting. Last, as it restarts the broker.
+   not come back keeps its account waiting. It restarts the broker.
+7. **Admin role and the service password** (`admin-role.js`), last, as it
+   changes the service account's password: an ordinary account that
+   connects is refused once `scripts/grant-admin.js --apply` has made it an
+   admin, and still refused after `--legacy-superuser` (the superuser flag
+   with an empty password). `scripts/rotate-service-password.js`: a failed
+   broker check puts back the database credential and the env file; a
+   rotation gives a password that connects, the old one is refused once
+   the auth cache has expired, and no password is printed.
 
 ## How outcomes are judged
 

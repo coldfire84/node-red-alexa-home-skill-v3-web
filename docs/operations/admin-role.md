@@ -58,6 +58,35 @@ What changes:
    disabled, and that Node-RED and Alexa still work (the broker is
    unchanged).
 
+## The service account's password
+
+Once the cutover has ended, the service account's password is used by the
+web app's broker login only. Change it without showing it, on its own day
+or in a broker maintenance window:
+
+1. Back up .env (mode 0600).
+2. In a one-off container with the web app's .env and network, the
+   directory holding .env mounted:
+
+   ```
+   node scripts/rotate-service-password.js --env-path <path to .env>
+   node scripts/rotate-service-password.js --env-path <path to .env> --apply
+   ```
+
+   The first is a test run. The second makes a new random password, sets
+   it on the service account (website and broker together), writes .env
+   through a temporary file renamed over it, then signs in to the broker
+   with it and subscribes to `availability/platform`. If any of that fails
+   it puts back the database credential and .env, and exits 1. Output shows
+   a short hash of the old and new password, never the password.
+3. `docker compose up -d red`. The running web app keeps its broker
+   connection until it restarts. The old password stops working at the
+   broker when its auth cache entry expires, or at once after a broker
+   restart.
+
+Changing MQTT_PASSWORD in .env by hand does not work: start-up sets the
+service account's password only when it creates the account.
+
 ## Break glass
 
 If the admin account cannot sign in (lost password, lost mailbox): reset its

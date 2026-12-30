@@ -3,8 +3,10 @@
 // Ordinary names follow the sign-up rule (5 to 15 lower case letters and
 // digits).
 //   service   the service account (MQTT_USER), a superuser
-//   admin     an account with the website's admin flag, which is the
-//             broker's superuser flag: rows record what it can do
+//   admin     an account with the broker's superuser flag other than the
+//             service account (a legacy superuser; from 0.62 the website's
+//             admin role is a separate flag, services/admin-role.js): rows
+//             record what it can do
 //   alice     an ordinary account
 //   bobby     a second account, the other account in every row
 //   alice2    a username that alice is a prefix of
@@ -85,6 +87,13 @@ const PRINCIPALS = [
   },
 ];
 const byId = Object.fromEntries(PRINCIPALS.map((p) => [p.id, p]));
+// An ordinary account that admin-role.js (run.js) makes an admin with
+// scripts/grant-admin.js: not in the matrix
+const GRANT_CANDIDATE = {
+  id: 'granted',
+  username: 'ownernew',
+  password: 'Owner-Test-Password-1',
+};
 // The accounts the self-check runs: those with ordinary access
 const ORDINARY = ['alice', 'bobby', 'alice2', 'platform', 'carolyn'];
-module.exports = { PRINCIPALS, SERVICE_USER, ORDINARY, byId };
+module.exports = { PRINCIPALS, SERVICE_USER, ORDINARY, byId, GRANT_CANDIDATE };
