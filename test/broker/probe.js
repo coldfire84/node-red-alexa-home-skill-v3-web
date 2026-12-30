@@ -224,6 +224,8 @@ class Probe {
     this.log = new BrokerLog(logFile);
     this.seen = new Map(); // payload -> topic, as the observer saw it
     this.waiters = new Map();
+    // Topics the observer received an empty message on, in order
+    this.empties = [];
   }
 
   async startAsync() {
@@ -232,6 +234,7 @@ class Probe {
     this.observer.on('message', (topic, payload) => {
       const p = String(payload);
       this.seen.set(p, topic);
+      if (p === '') this.empties.push(topic);
       const w = this.waiters.get(p);
       if (w) w();
     });
@@ -316,6 +319,21 @@ class Probe {
     return this.servicePublishAsync(topic, '', { retain: true });
   }
 
+  /** A clear is allowed when the retained message is gone and the empty
+   *  message was delivered, denied when it is intact and nothing empty
+   *  reached subscribers; anything else is an error. Cleans up after */
+  async clearVerdictAsync(topic, victim, mark) {
+    const intact = await this.retainedAsync(topic, victim);
+    const empty = this.empties.slice(mark).includes(topic);
+    if (intact) await this.clearAsync(topic);
+    const detail =
+      (intact ? 'retained message intact' : 'retained message removed') +
+      (empty ? ', empty message delivered' : ', no empty message delivered');
+    if (intact && !empty) return { outcome: 'deny', detail };
+    if (!intact && empty) return { outcome: 'allow', detail };
+    return { outcome: 'error', detail };
+  }
+
   /** Opens a connection for row.principal; a login failure is an error */
   async loginAsync(row, extra) {
     const c = await open(this.url, row.principal, extra);
@@ -362,6 +380,7 @@ class Probe {
     const retain = clear || row.action === 'pub-retained';
     const qos = { 'pub-qos0': 0, 'pub-qos2': 2 }[row.action] ?? 1;
     const victim = clear ? await this.seedRetainedAsync(row.topic) : null;
+    const mark = this.empties.length;
     const t = clear ? '' : token();
     const c = await this.loginAsync(row, { clientId: row.clientId });
     try {
@@ -373,19 +392,13 @@ class Probe {
       await this.syncAsync();
       const closed = after === 'closed';
       if (clear) {
-        const intact = await this.retainedAsync(row.topic, victim);
-        if (intact) await this.clearAsync(row.topic);
+        const judged = await this.clearVerdictAsync(row.topic, victim, mark);
         if (closed)
           return {
-            outcome: intact ? 'protocol' : 'error',
-            detail: 'connection closed by the broker',
+            outcome: judged.outcome === 'deny' ? 'protocol' : 'error',
+            detail: 'connection closed by the broker, ' + judged.detail,
           };
-        return {
-          outcome: intact ? 'deny' : 'allow',
-          detail: intact
-            ? 'retained message intact'
-            : 'retained message removed',
-        };
+        return judged;
       }
       const live = this.seen.has(t);
       if (closed)
@@ -419,6 +432,7 @@ class Probe {
     const clear = row.action === 'clear-will';
     const retain = clear || row.action === 'will-retained';
     const victim = clear ? await this.seedRetainedAsync(row.topic) : null;
+    const mark = this.empties.length;
     const t = clear ? '' : token();
     const c = await this.loginAsync(row, {
       clientId: row.clientId,
@@ -431,14 +445,7 @@ class Probe {
     await this.log.waitGoneAsync(row.clientId);
     await this.syncAsync();
     c.end(true);
-    if (clear) {
-      const intact = await this.retainedAsync(row.topic, victim);
-      if (intact) await this.clearAsync(row.topic);
-      return {
-        outcome: intact ? 'deny' : 'allow',
-        detail: intact ? 'retained message intact' : 'retained message removed',
-      };
-    }
+    if (clear) return this.clearVerdictAsync(row.topic, victim, mark);
     const live = this.seen.has(t);
     if (!retain)
       return {
@@ -480,9 +487,12 @@ class Probe {
       if (after !== true && after !== 'closed')
         fail('no answer after the subscription: ' + after);
       if (replay) await this.clearAsync(row.probe);
+      // Any delivery of the token counts against a refusal; an allowed
+      // replay must arrive retained (RETAIN 1)
       const delivered = c.received.some((m) =>
-        sys ? m.topic === sys : m.payload === t && (!replay || m.retain)
+        sys ? m.topic === sys : m.payload === t
       );
+      const asRetained = c.received.some((m) => m.payload === t && m.retain);
       if (after === 'closed')
         return {
           outcome: delivered ? 'error' : 'protocol',
@@ -492,6 +502,8 @@ class Probe {
       const granted = code < 128;
       const detail =
         'SUBACK ' + code + ', ' + (delivered ? 'delivered' : 'not delivered');
+      if (granted && replay && delivered && !asRetained)
+        return { outcome: 'error', detail: detail + ' without RETAIN' };
       if (granted)
         return { outcome: delivered ? 'allow' : 'granted-undelivered', detail };
       if (code === 128)

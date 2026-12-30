@@ -9,6 +9,8 @@
 //   bobby     a second account, the other account in every row
 //   alice2    a username that alice is a prefix of
 //   platform  an account named like the service's availability level
+//   coldcheck1  an account first used by the cache check, so nothing is
+//             cached for it
 //   carolyn   an account with its own ACL list (accounts.acls), which
 //             go-auth reads as written: %u and %c are not replaced there
 //   slash, plus, hash: usernames with "/", "+" and "#". Sign-up refuses
@@ -66,6 +68,8 @@ const PRINCIPALS = [
     password: 'Hash-Test-Password-1',
     awkward: true,
   },
+  // Seeded, but never used before the cache check (run.js)
+  { id: 'cold', username: 'coldcheck1', password: 'Cold-Test-Password-1' },
   // Identities for connect rows only, never created
   {
     id: 'alice-upper',

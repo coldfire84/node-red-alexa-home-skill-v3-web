@@ -271,6 +271,7 @@ function edgeRows({ all, can }) {
       'clear-will',
     ].flatMap((a) => [
       r('alice', a, P, deny, 'only the service publishes its availability'),
+      r('bobby', a, P, deny, 'only the service publishes its availability'),
       r(
         'platform',
         a,

@@ -279,20 +279,43 @@ const line = (out, label) =>
 
 // The guards in front of the broker, with the unsafe usernames present
 async function boundariesAsync(db) {
+  // The two npm test files, each case required by name
+  const resultsFile = path.join(workDir, 'npm-test-results.json');
   const npmTest = await node(
     path.join(REPO, 'test', 'run.js'),
     [],
     Object.assign({}, process.env, {
       SUITES: 'guards,features',
       TEST_FILES: '05-username-topic-level,28-broker-policy-table',
+      RESULTS_FILE: resultsFile,
     })
   );
+  let results = [];
+  try {
+    results = JSON.parse(fs.readFileSync(resultsFile, 'utf8'));
+  } catch (e) {
+    // judged below
+  }
+  const named = (part) => results.filter((r) => r.name.includes(part));
+  const refused = named('sign-up refuses the username');
+  const accepted = named('sign-up accepts the username');
+  const policy = named('policy.js covers every kind');
   judge(
-    'sign-up refuses usernames that are not one safe topic level, and the policy table matches TOPICS (npm test files)',
+    'sign-up accepts a valid username and refuses, by the username rule, each of 8 that are not one safe topic level',
     npmTest.status === 0 &&
-      /pass [1-9]/.test(npmTest.out) &&
-      /fail 0/.test(npmTest.out),
-    line(npmTest.out, 'pass ') + ', ' + line(npmTest.out, 'fail ')
+      refused.length === 8 &&
+      refused.every((r) => r.ok) &&
+      accepted.length === 1 &&
+      accepted[0].ok,
+    refused.filter((r) => r.ok).length +
+      ' of ' +
+      refused.length +
+      ' refused, control ' +
+      (accepted[0] ? accepted[0].ok : 'missing')
+  );
+  judge(
+    'the policy table matches TOPICS',
+    npmTest.status === 0 && policy.length === 1 && policy[0].ok
   );
   const acls = await db
     .collection('acls')
@@ -371,7 +394,16 @@ async function runRowsAsync(
     const got = await Promise.all(batch.map((row) => probe.runAsync(row)));
     batch.forEach((row, j) => {
       const expected = expectOf(row);
-      const { outcome, detail } = got[j];
+      let { outcome, detail } = got[j];
+      // A disconnect only a row that expects one may have
+      if (
+        outcome === 'protocol' &&
+        expected !== 'protocol' &&
+        expected !== 'record'
+      ) {
+        outcome = 'error';
+        detail += ' (an unexpected disconnect)';
+      }
       const ok =
         outcome !== 'error' && (expected === 'record' || outcome === expected);
       results.push({
@@ -433,6 +465,13 @@ function report(state, results) {
 
 // Each loosened rule must turn exactly the rows it predicts from deny to
 // allow, leave the others as they are, and be gone again once undone
+// Rows an own-list "# acc 3" does not change: malformed packets, logins,
+// and publishing under $SYS, which the broker refuses to every client
+const ALLOW_ALL_EXCEPT = new Set(['protocol']);
+const ownListUnchanged = (row) =>
+  row.action === 'connect' ||
+  (row.action.startsWith('pub-') && row.topic.startsWith('$SYS/'));
+
 async function selfCheckAsync(probe, db, matrix) {
   const list = matrix.filter(
     (r) => ORDINARY.includes(r.principal) && r.expect.narrowed !== 'record'
@@ -467,13 +506,13 @@ async function selfCheckAsync(probe, db, matrix) {
         db
           .collection('accounts')
           .updateOne({ username: 'alice' }, { $unset: { acls: '' } }),
-      // Alice may then do anything: her rows on bobby's topics must turn
-      // to allow; her other rows may; nobody else's change
+      // Alice may then do anything: every row of hers allows, but those
+      // the broker refuses as malformed; nobody else's change
       expect: (row) =>
         row.principal === 'alice'
-          ? row.topic.includes('bobby') && !row.topic.includes('l149')
-            ? 'allow'
-            : 'allow-or-as-before'
+          ? ALLOW_ALL_EXCEPT.has(row.expect.narrowed) || ownListUnchanged(row)
+            ? row.expect.narrowed
+            : 'allow'
           : row.expect.narrowed,
       mustFlip: (row) =>
         row.principal === 'alice' &&
@@ -485,18 +524,8 @@ async function selfCheckAsync(probe, db, matrix) {
   for (const x of experiments) {
     await x.apply();
     await cacheWait();
-    const results = await runRowsAsync(probe, list, 'narrowed', (row) => {
-      const e = x.expect(row);
-      return e === 'allow-or-as-before' ? row.expect.narrowed : e;
-    });
-    const wrong = results.filter((r, i) => {
-      const row = list[i];
-      const e = x.expect(row);
-      if (r.outcome === 'error') return true;
-      if (e === 'allow-or-as-before')
-        return !(r.outcome === 'allow' || r.outcome === row.expect.narrowed);
-      return r.outcome !== e;
-    });
+    const results = await runRowsAsync(probe, list, 'narrowed', x.expect);
+    const wrong = results.filter((r) => !r.ok);
     const flipped = results.filter(
       (r, i) => x.mustFlip(list[i]) && r.outcome === 'allow'
     ).length;
@@ -552,16 +581,9 @@ async function cacheCheckAsync(probe, db) {
     if ((await barrier(sub)) !== true)
       throw new Error('the subscribed connection stopped answering');
     await probe.syncAsync();
-    const fresh = await open(url, 'alice');
-    const f = token();
-    await send(fresh, 'command/alice/1', f, { qos: 1 });
-    await barrier(fresh);
-    await close(fresh);
-    await probe.syncAsync();
     return {
       publish: probe.seen.has(a),
       deliver: sub.received.some((m) => m.payload === b),
-      fresh: probe.seen.has(f),
     };
   };
   const warm = await tick();
@@ -576,7 +598,28 @@ async function cacheCheckAsync(probe, db) {
     .collection('acls')
     .deleteMany({ topic: { $in: ['command/%u/#', 'state/%u/#'] }, acc: 3 });
   const t0 = Date.now();
-  const last = { publish: null, deliver: null, fresh: null };
+  // A username that has never been used, so the broker has nothing cached
+  // for it: the removal applies at once. Its login, publish and next
+  // answer must all succeed for its silence to count
+  const cold = await open(url, 'cold');
+  const f = token();
+  const coldSent =
+    cold.connackCode === 0
+      ? await send(cold, 'command/' + byId.cold.username + '/1', f, { qos: 1 })
+      : 'login ' + cold.connackCode;
+  const coldAnswered = coldSent === true ? await barrier(cold) : coldSent;
+  await close(cold);
+  await probe.syncAsync();
+  judge(
+    'cache: a username never used before is refused at once',
+    coldAnswered === true && !probe.seen.has(f),
+    coldAnswered === true
+      ? probe.seen.has(f)
+        ? 'delivered'
+        : 'not delivered'
+      : 'not judged: ' + coldAnswered
+  );
+  const last = { publish: null, deliver: null };
   let deniedAfter = { publish: false, deliver: false };
   while (Date.now() - t0 < (CACHE_SECONDS + 10) * 1000) {
     const r = await tick();
@@ -614,10 +657,6 @@ async function cacheCheckAsync(probe, db) {
       say(last.deliver) +
       ')',
     (last.deliver === null || last.deliver <= deadline) && deniedAfter.deliver
-  );
-  judge(
-    'cache: a new connection is refused at once (' + say(last.fresh) + ')',
-    last.fresh === null
   );
 }
 

@@ -2,12 +2,37 @@
 // Sign-up refuses a username that is not one safe MQTT topic level. The
 // broker puts the username into every account's topics (command/<name>/#
 // and so on), so a name with "/" would reach another account's levels and
-// "+" or "#" would be read as wildcards (test/broker/README.md).
+// "+" or "#" would be read as wildcards (test/broker/README.md). A valid
+// name sent the same way is accepted, so each refusal is the username
+// rule's, which also has its own message.
 const assert = require('assert/strict');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures }) => {
   const { Account, SITE_ORIGIN, PASSWORD } = fixtures;
+  const FORMAT = 'The username is not in the right format.';
+  const signUp = (username, n) =>
+    request(app)
+      .post('/new-user')
+      .set('Origin', SITE_ORIGIN)
+      .type('form')
+      .send({
+        username,
+        email: 'level' + n + '-' + Date.now().toString(36) + '@example.test',
+        country: 'GB',
+        password: PASSWORD,
+      });
+
+  const valid = 'level' + Date.now().toString(36).slice(-6);
+  await t.test(
+    'sign-up accepts the username ' + JSON.stringify(valid),
+    async () => {
+      const res = await signUp(valid, 0);
+      assert.equal(res.status, 201);
+      assert.equal(await Account.countDocuments({ username: valid }), 1);
+    }
+  );
+
   const names = [
     'alice/x',
     'mal+ory',
@@ -18,21 +43,13 @@ module.exports = async (t, { app, fixtures }) => {
     '/alice',
     'alice/',
   ];
-  for (const username of names) {
+  for (const [i, username] of names.entries()) {
     await t.test(
       'sign-up refuses the username ' + JSON.stringify(username),
       async () => {
-        const res = await request(app)
-          .post('/new-user')
-          .set('Origin', SITE_ORIGIN)
-          .type('form')
-          .send({
-            username,
-            email: 'level' + names.indexOf(username) + '@example.test',
-            country: 'GB',
-            password: PASSWORD,
-          });
+        const res = await signUp(username, i + 1);
         assert.equal(res.status, 400);
+        assert.ok(res.text.includes(FORMAT), res.text.slice(0, 200));
         assert.equal(
           await Account.countDocuments({
             username: { $in: [username, username.toLowerCase()] },

@@ -51,8 +51,9 @@ and check is as expected.
    before.
 5. **ACL cache**: deletes two acc 3 documents while alice is connected.
    A publish on her connection and delivery on her existing subscription
-   must stop within the cache time plus 2 s, and a new connection must be
-   refused at once. With the production cache both kept working for
+   must stop within the cache time plus 2 s, and an account never used
+   before (nothing cached for it) must be refused at once; its login,
+   publish and next answer must all succeed for that to count. With the production cache both kept working for
    about 30 s.
 
 ## How outcomes are judged
@@ -73,11 +74,13 @@ service publishes (witnessed by the observer) reaches the account before
 its next answer. `replay` rows keep a retained message first, so the
 account's own subscription is what is judged; `clear-retained` and
 `clear-will` rows keep a retained message and check whether an empty
-retained publish or Will from the account removed it.
+retained publish or Will from the account removed it; a denial also
+requires that no empty message reached subscribers. A refused replay
+fails if the message arrives at all; an allowed one must arrive retained.
 
 A failed login, a missing answer or a timeout is an error, never a deny.
-A connection the broker closes is `protocol` (a malformed packet), also
-never a deny. A filter the client library will not send is written to
+A connection the broker closes is `protocol` (a malformed packet) on a
+row that expects it, and an error on any other row. A filter the client library will not send is written to
 the socket as it is, so the broker's answer is judged.
 
 ## The matrix
@@ -121,6 +124,14 @@ publishes on.
 What the broker does with some inputs is recorded rather than judged: an
 account named `alice/x` reaches topics under alice's `state/alice/x/`
 and `command/alice/x/`. That is why the guards above are judged.
+
+## The production broker configuration
+
+The production broker's configuration is kept outside this repository;
+`mosquitto.conf` here is a copy without TLS and secrets. When the
+production configuration changes, update the copy and run the workflow
+by hand (Actions, Broker permissions, Run workflow), since no file here
+changes on its own.
 
 ## Why TLS is not part of it
 
