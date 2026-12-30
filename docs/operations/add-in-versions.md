@@ -55,25 +55,32 @@ When a new add-in release line ships (for example 0.6), add it to
 `RELEASE_LINES` in `src/services/presence-format.js`; until then its
 versions count as `later`.
 
-## Before release: the presence topic for existing accounts
+## Before release: the availability topic for existing accounts
 
-The broker grants presence through the `presence/%u/+` pattern ACL (the
-go-auth MongoDB backend reads the `acls` collection, not the topics
-documents). The web app adds that pattern at start-up and includes
-`presence/<username>/+` in new topics documents, so its own lists stay
-consistent. For existing deployments, run inside the web app container:
+The broker grants availability through the `availability/%u/+` pattern
+ACL (write only, `acc: 2`; the go-auth MongoDB backend reads the `acls`
+collection, not the topics documents). The web app writes that pattern at
+start-up and includes `availability/<username>/+` at the end of new topics
+documents, so its own lists stay consistent. For existing deployments, once
+0.60 has started, run inside the web app container:
 
 ```
-node scripts/add-presence-topic.js           # dry run: counts only
-node scripts/add-presence-topic.js --apply   # add the entry
+node scripts/add-availability-topic.js           # dry run: counts only
+node scripts/add-availability-topic.js --apply   # add the entry
 ```
 
-It adds the pattern ACL if missing, and the one entry to the end of each
-account's list, changing nothing else; running it again changes nothing. A
-topics document belongs to the account whose `topics` field refers to it;
-one shared by several accounts is left alone and counted, as are accounts
-whose document is missing. Output is counts only. Take a backup
-first, and check the dry-run counts before `--apply`.
+It adds the one entry to the end of each account's list (after
+`notification/`, so `scripts/add-notification-topic.js` must have run),
+changing nothing else; the `presence/` entry stays, so a rollback to 0.59
+finds its lists. It never writes to `acls`, and says whether the pattern is
+there yet. Running it again changes nothing. A topics document belongs to
+the account whose `topics` field refers to it; one shared by several
+accounts is left alone and counted, as are accounts whose document is
+missing. Output is counts only. Take a backup first, and check the dry-run
+counts before `--apply`.
+
+`scripts/add-presence-topic.js` gave the documents their `presence/`
+entry before 0.60 and is kept for the record; it is not needed again.
 
 ## Checks after release
 
