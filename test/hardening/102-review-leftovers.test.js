@@ -200,7 +200,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
     const HOUR = 60 * 60 * 1000;
     let time = 0;
-    const counter = createNodeRedClients({ now: () => time, maxAccounts: 2, presenceAvailable: () => true });
+    const counter = createNodeRedClients({ now: () => time, maxAccounts: 2, availabilityRead: () => true });
     const state = (user) => counter.handle('state/' + user + '/1', Buffer.from('{"power":"ON"}'), {});
     state('first');
     time = 1 * HOUR;

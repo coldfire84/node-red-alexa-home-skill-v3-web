@@ -86,7 +86,10 @@ function createReport({
   store = createCountStore({ id: 'unused-accounts' }),
   gate,
 } = {}) {
-  /** The add-in counts: online now by version, and older add-ins without presence. */
+  /**
+   * The add-in counts: online now by version, and older add-ins without
+   * availability messages.
+   */
   function addIns() {
     const s = nodeRedClients().summary();
     const top = s.versions.slice(0, TOP_VERSIONS);
@@ -94,15 +97,15 @@ function createReport({
       .slice(TOP_VERSIONS)
       .reduce((n, v) => n + v.clients, 0);
     return {
-      // Counted only while the broker grants the presence subscription,
+      // Counted only while the broker grants the availability subscription,
       // as on the Statistics page (services/admin-health.js)
       counted:
-        s.presenceAvailable === true && s.presenceSubscription === 'granted',
-      subscription: s.presenceSubscription || null,
+        s.availabilityRead === true && s.availabilitySubscription === 'granted',
+      subscription: s.availabilitySubscription || null,
       accountsOnline: s.accountsOnline,
       clientsOnline: s.clientsOnline,
       versions: other ? top.concat({ version: 'other', clients: other }) : top,
-      withoutPresence24h: s.withoutPresence24h,
+      withoutAvailability24h: s.withoutAvailability24h,
     };
   }
 

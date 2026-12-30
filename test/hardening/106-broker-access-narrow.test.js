@@ -1,7 +1,8 @@
 'use strict';
 // Broker access for accounts, narrowed (docs/operations/broker-acls-0.60.md):
 // accounts may only read and subscribe on command/ and message/ (acc 1 and
-// 4), and only publish on state/, response/ and presence/ (acc 2). Start-up
+// 4), and only publish on state/, response/, presence/ (retired) and
+// availability/ (acc 2). Start-up
 // writes these documents beside any older read-and-write (acc 3) ones, so
 // nothing changes until scripts/narrow-broker-acls.js removes those. It
 // reports 'narrow' or 'wide', and counts superusers with an MQTT password
@@ -22,18 +23,20 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     { topic: 'message/%u/#', acc: 1 },
     { topic: 'message/%u/#', acc: 4 },
     { topic: 'presence/%u/+', acc: 2 },
+    { topic: 'availability/%u/+', acc: 2 },
   ];
   const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+'];
 
-  await t.test('the table: read only on command/ and message/, write only on state/, response/ and presence/', () => {
+  await t.test('the table: read only on command/ and message/, write only on state/, response/, presence/ and availability/', () => {
     const byTopic = topics.PATTERN_ACLS.filter((a) => a.topic !== topics.NOTIFICATION_PATTERN);
     assert.deepEqual(byTopic, NARROW);
     assert.ok(!topics.PATTERN_ACLS.some((a) => a.acc === 3), 'never read and write');
-    // The older documents the migration removes
+    // The older documents the migration removes; availability never had one
     assert.deepEqual(topics.WIDE_PATTERN_ACLS, WIDE.map((topic) => ({ topic, acc: 3 })));
+    assert.ok(!topics.WIDE_PATTERN_ACLS.some((a) => a.topic.startsWith('availability/')));
   });
 
-  await t.test('start-up writes the narrow documents, presence last and optional, and never acc 3', async () => {
+  await t.test('start-up writes the narrow documents, presence and availability last and optional, and never acc 3', async () => {
     const asked = [];
     const result = await brokerAcls.setupAsync({
       createACL: async (pattern, acc) => {
@@ -42,7 +45,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       },
     });
     assert.equal(result.required, true);
-    assert.equal(result.presence, 'created');
+    assert.equal(result.availability, 'created');
     assert.deepEqual(asked, NARROW);
   });
 
@@ -67,6 +70,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       { topic: 'message/%u/+', acc: 3 },
       { topic: 'state/%u/#', acc: 3 },
       { topic: 'presence/%u/+', acc: 3 },
+      { topic: 'availability/%u/+', acc: 3 },
       { topic: '#', acc: 2 },
       { topic: '+/%u/#', acc: 3 },
     ]) {

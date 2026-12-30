@@ -1,5 +1,5 @@
 'use strict';
-// The presence ACL is optional at start-up (services/broker-acls.js): if
+// The availability ACL is optional at start-up (services/broker-acls.js): if
 // it cannot be written the app logs it, shows it on the Admin statistics
 // page and carries on. Commands, responses and state keep working. The
 // app subscribes only after the ACLs are set up, and a subscription the
@@ -18,36 +18,36 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const { createSubscriptions } = require(path.join(SRC, 'services', 'broker-subscriptions'));
   const Acls = require(path.join(SRC, 'models', 'acls'));
 
-  await t.test('a presence ACL write failure: start-up goes on, the required ACLs are made', async () => {
+  await t.test('an availability ACL write failure: start-up goes on, the required ACLs are made', async () => {
     const written = [];
     const result = await brokerAcls.setupAsync({
       createACL: async (pattern, acc) => {
-        if (pattern === mqttTopics.PRESENCE_PATTERN) throw new Error('write refused');
+        if (pattern === mqttTopics.AVAILABILITY_PATTERN) throw new Error('write refused');
         written.push(pattern + ' ' + acc);
         return { topic: pattern };
       },
     });
     assert.equal(result.required, true);
-    assert.equal(result.presence, 'failed');
-    assert.deepEqual(written, ['command/%u/# 1', 'command/%u/# 4', 'state/%u/# 2', 'response/%u/# 2', 'message/%u/# 1', 'message/%u/# 4']);
-    assert.equal(brokerAcls.presenceState(), 'failed');
+    assert.equal(result.availability, 'failed');
+    assert.deepEqual(written, ['command/%u/# 1', 'command/%u/# 4', 'state/%u/# 2', 'response/%u/# 2', 'message/%u/# 1', 'message/%u/# 4', 'presence/%u/+ 2']);
+    assert.equal(brokerAcls.availabilityState(), 'failed');
     // A required one failing still stops start-up (unchanged)
     const required = await brokerAcls.setupAsync({ createACL: async (p) => (p.startsWith('state/') ? undefined : {}) });
     assert.equal(required.required, false);
   });
 
-  await t.test('with the presence ACL write failing in the database: commands, responses and state work; Admin shows it', async () => {
-    // The ACL collection refuses the presence pattern, as a broken write would
-    await Acls.deleteOne({ topic: mqttTopics.PRESENCE_PATTERN });
+  await t.test('with the availability ACL write failing in the database: commands, responses and state work; Admin shows it', async () => {
+    // The ACL collection refuses the availability pattern, as a broken write would
+    await Acls.deleteOne({ topic: mqttTopics.AVAILABILITY_PATTERN });
     const save = Acls.prototype.save;
     Acls.prototype.save = function () {
-      if (this.topic === mqttTopics.PRESENCE_PATTERN) return Promise.reject(new Error('write refused'));
+      if (this.topic === mqttTopics.AVAILABILITY_PATTERN) return Promise.reject(new Error('write refused'));
       return save.apply(this, arguments);
     };
     try {
       const result = await brokerAcls.setupAsync({ createACL });
       assert.equal(result.required, true);
-    assert.equal(result.presence, 'failed');
+    assert.equal(result.availability, 'failed');
     } finally {
       Acls.prototype.save = save;
     }
@@ -89,9 +89,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
     const page = await admin.get('/admin/stats');
     assert.equal(page.status, 200);
-    assert.match(page.text, /Presence ACL<\/th><td class="num">Not written: presence is not counted/);
+    assert.match(page.text, /Availability ACL<\/th><td class="num">Not written: availability is not counted/);
     // Put the pattern back for later tests
-    assert.ok(await createACL(mqttTopics.PRESENCE_PATTERN, 2));
+    assert.ok(await createACL(mqttTopics.AVAILABILITY_PATTERN, 2));
   });
 
   await t.test('nothing is subscribed before the ACLs are set up; a connect before then subscribes at allow()', () => {
@@ -102,7 +102,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     subs.subscribe(client);
     assert.deepEqual(asked, []);
     subs.allow();
-    assert.deepEqual(asked, ['state/#', 'response/#', 'presence/+/+']);
+    assert.deepEqual(asked, ['state/#', 'response/#', 'availability/+/+']);
   });
 
   await t.test('a refused or failed subscription is tried again, each delay double the last up to the limit', async () => {

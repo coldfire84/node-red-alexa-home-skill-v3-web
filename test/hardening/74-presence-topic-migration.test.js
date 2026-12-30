@@ -94,9 +94,10 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await acls.countDocuments({}), 5, 'the other ACLs are untouched');
       // The documents the web app saves now are the same list in the same
       // order, so verification and topic reset still find them (once the
-      // notification migration has added its entry after presence)
+      // notification and availability migrations have added their entries
+      // after presence)
       const { userTopics } = require(require('path').join(SRC, 'services', 'mqtt-topics'));
-      assert.deepEqual(after[0].topics, userTopics('alice').filter((t) => !t.startsWith('notification/')));
+      assert.deepEqual(after[0].topics, userTopics('alice').filter((t) => !t.startsWith('notification/') && !t.startsWith('availability/')));
 
       const again = await runScript('add-presence-topic.js', ['--apply'], { cwd, env: db.env });
       assert.equal(again.status, 0, again.stderr);

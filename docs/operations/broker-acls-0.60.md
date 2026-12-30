@@ -13,8 +13,9 @@ accounts get only what the add-ins use:
 | `message/%u/#`      | read and subscribe       | `acc: 1`, `acc: 4`  |
 | `state/%u/#`        | publish                  | `acc: 2`            |
 | `response/%u/#`     | publish                  | `acc: 2`            |
-| `presence/%u/+`     | publish (retained, Will) | `acc: 2`            |
+| `presence/%u/+`     | publish (no longer read) | `acc: 2`            |
 | `notification/%u/#` | read and subscribe       | unchanged (0.59)    |
+| `availability/%u/+` | publish (retained, Will) | `acc: 2` (new)      |
 
 go-auth grants a check when a document has the access value asked for, or 3. So `acc: 1` plus `acc: 4` is read only, and `acc: 2` alone is write
 only. The service account is a superuser and is not affected, so Alexa
@@ -26,8 +27,15 @@ What the add-ins do, checked against a local broker of the same versions
 - Add-in 0.4 subscribes to `command/` and `message/` and publishes on
   `state/` and `response/`. Nothing it does is refused.
 - Add-in 0.5 subscribes to `command/` and `notification/`, and publishes
-  on `state/`, `response/` and `presence/` (retained, with a retained Last
-  Will). It never reads `presence/`. Nothing it does is refused.
+  on `state/`, `response/` and `availability/` (retained, with a retained
+  Last Will). It never reads its own `availability/` topic. Nothing it
+  does is refused.
+
+`availability/` is new in 0.60: the 0.5 pre-releases published the same
+message on `presence/`, which 0.60 no longer reads. It never had an
+`acc: 3` document. `presence/%u/+` keeps its narrow document so the
+narrowing below and a rollback to 0.59 work as before; a later release
+removes it.
 
 Someone's own MQTT client that uses the account password to watch
 `state/` or to send commands stops working. That is intended.
@@ -55,14 +63,15 @@ The mosquitto log keeps only about 12 minutes. To find out whether anyone
 relies on the old access, sample it every 10 minutes for a day:
 
 ```
-docker logs --since 10m mosquitto 2>&1 | grep -cE "^[0-9]+:[[:space:]]+(state|response|presence)/"
+docker logs --since 10m mosquitto 2>&1 | grep -cE "^[0-9]+:[[:space:]]+(state|response|presence|availability)/"
 docker logs --since 10m mosquitto 2>&1 | grep -v "from NRSmartHome_" | grep -cE "Received PUBLISH .*'(command|message)/"
 ```
 
 Mosquitto 1.6 logs each subscription filter on its own line after
-`Received SUBSCRIBE`; the first line counts the filters on these three
-trees (the web app subscribes to `state/#`, `response/#` and
-`presence/+/+` only when it connects). The second counts publishes on
+`Received SUBSCRIBE`; the first line counts the filters on these four
+trees (the web app subscribes to `state/#`, `response/#`,
+`availability/+/+` and `availability/platform` only when it connects;
+0.59 subscribed to `presence/+/+` instead). The second counts publishes on
 `command/` and `message/` from clients other than the web app (its client
 ids start with `NRSmartHome_`). Anything above 0, beyond the web app's own
 subscriptions, means someone's own client uses today's access. Do not copy
@@ -84,7 +93,8 @@ node scripts/narrow-broker-acls.js --apply    # narrow
    for a few seconds, and publishes nothing.
 2. Check:
    - **Read and write pattern documents (acc 3)**: 5 before, 0 after.
-   - **Narrow pattern documents missing**: 0 once 0.60 has started.
+   - **Narrow pattern documents missing**: 0 once 0.60 has started
+     (`availability/%u/+` among them, which has no `acc: 3` document).
    - **Other documents that give accounts wider access** and **Of those,
      giving wider access** (accounts with their own ACL list): narrowing
      does not change these. Review them by hand.
@@ -138,7 +148,9 @@ Either of these restores the old access, without a broker restart:
 
 - `node scripts/narrow-broker-acls.js --rollback` (dry run), then
   `--rollback --apply`. It writes the five `acc: 3` documents first, then
-  deletes the narrow ones. `notification/` is left as it is. Retained
+  deletes the narrow ones of those five kinds. `notification/` and
+  `availability/` are left as they are: neither had an `acc: 3` document,
+  so deleting theirs would take access away rather than give it back. Retained
   messages that were cleared stay cleared, which is harmless. Running it
   again changes nothing. A later start of 0.60 writes the narrow documents
   again beside them, which changes nothing.

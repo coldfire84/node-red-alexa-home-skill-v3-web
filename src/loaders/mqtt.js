@@ -59,7 +59,7 @@ mqttClient.on('error', function (err) {
   console.log(err);
 });
 // The account's Node-RED is in use (at most one write a day). Its own
-// listener, so it sees every message, presence included, before or after
+// listener, so it sees every message, availability included, before or after
 // the handler below and whatever that handler does with it.
 mqttClient.on('message', function (topic, message, packet) {
   noteBrokerMessage(topic, message, packet);
@@ -124,7 +124,7 @@ mqttClient.on('message', function (topic, message, packet) {
       stateMessages.record('invalid');
     return;
   }
-  if (inbound.kind === 'presence') return;
+  if (inbound.kind === 'availability') return;
   const username = inbound.user;
   const endpointId = inbound.endpointId;
   var payload = inbound.payload;

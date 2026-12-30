@@ -27,7 +27,7 @@ const {
 const deviceRules = require('./device-rules');
 const alexaInventory = require('./alexa-inventory');
 const usageModule = require('./usage');
-const presenceFormat = require('./presence-format');
+const availabilityFormat = require('./presence-format');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -221,7 +221,7 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
             $group: {
               _id: {
                 $cond: [
-                  { $in: ['$addInVersion', presenceFormat.BUCKETS] },
+                  { $in: ['$addInVersion', availabilityFormat.BUCKETS] },
                   '$addInVersion',
                   'unknown',
                 ],
@@ -297,7 +297,7 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
     createdUnknown: unknownCreated,
     seen,
     // Every group, in the fixed order
-    addInVersions: presenceFormat.BUCKETS.map((version) => {
+    addInVersions: availabilityFormat.BUCKETS.map((version) => {
       const row = (result.addIn || []).find((r) => r._id === version);
       return { version, accounts: row ? row.count : 0 };
     }),
@@ -825,10 +825,10 @@ function createAdminStats({
       addInRecording: addInVersions ? addInVersions.summary().enabled : null,
       // Two copies of one install replacing each other: counts since start
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,
-      // Presence whose client ID names another account, dropped
-      presenceOtherAccount: require('./mqtt-inbound').stats.otherAccount,
-      // Whether start-up wrote the presence ACL (services/broker-acls.js)
-      presenceAcl: require('./broker-acls').presenceState(),
+      // Availability whose client ID names another account, dropped
+      availabilityOtherAccount: require('./mqtt-inbound').stats.otherAccount,
+      // Whether start-up wrote the availability ACL (services/broker-acls.js)
+      availabilityAcl: require('./broker-acls').availabilityState(),
       // Whether accounts have only the narrow broker access, and the
       // superusers other than the service account (services/broker-acls.js)
       brokerAccess: require('./broker-acls').accessState(),

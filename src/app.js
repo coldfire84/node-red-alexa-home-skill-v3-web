@@ -170,7 +170,7 @@ const createServer = async () => {
     // never fails start-up
     usage.ensureIndexAsync();
     // Create MQTT ACLs (services/broker-acls.js): if a required one fails
-    // the API will not function, exit; the presence one never stops it
+    // the API will not function, exit; the availability one never stops it
     const acls = await require('./services/broker-acls').setupAsync({
       createACL,
     });

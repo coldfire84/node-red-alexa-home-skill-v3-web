@@ -1,9 +1,12 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// The presence message format, read strictly
+// The add-in's availability message format, read strictly
 ///////////////////////////////////////////////////////////////////////////
+// The topic was presence/ before 0.60 (renamed availability/ while no
+// published add-in used it); this file keeps its old name. The format is
+// unchanged.
 // Add-in 0.5 and later keep one retained message per install on
-// presence/<username>/<installId> while connected:
+// availability/<username>/<installId> while connected:
 //   {"status":"online","schema":1,"type":"node-red","version":"0.5.0",
 //    "devices":["<endpointId>", ...]}
 // and clear it with an empty retained message when the install closes, or
@@ -29,8 +32,8 @@
 //              install mean two copies share its connection
 //              (duplicate-installs.js); it is kept in memory only, never
 //              stored or shown
-// Everything in a presence message is what the client says about itself:
-// none of it is trusted. The version is read from the message only, never
+// Everything in an availability message is what the client says about
+// itself: none of it is trusted. The version is read from the message only, never
 // from a topic level or client ID, and is never stored or shown as sent:
 // versionBucket() maps it to one of BUCKETS, a short fixed list.
 ///////////////////////////////////////////////////////////////////////////
@@ -66,8 +69,8 @@ const isInstallId = (value) =>
   typeof value === 'string' && INSTALL_ID.test(value);
 
 /**
- * A presence topic's last level read as an install: { installId, username }
- * (username null when the level does not name one), or null. The forms:
+ * An availability topic's last level read as an install: { installId,
+ * username } (username null when the level does not name one), or null. The forms:
  *   <installId>                      the install ID itself
  *   nrash-<installId>                its MQTT client ID (add-in 0.5)
  *   <username>-nrash-<installId>     its MQTT client ID with the account's
@@ -98,8 +101,8 @@ function namesOtherAccount(level, username) {
 }
 
 /**
- * The install ID a presence topic's last level names (readClientId), or
- * null (development builds and other clients). With username, a client ID
+ * The install ID an availability topic's last level names (readClientId),
+ * or null (development builds and other clients). With username, a client ID
  * naming another account is not an install either. The one place a topic
  * level is read as an install ID.
  */
@@ -141,8 +144,8 @@ function versionBucket(version) {
 }
 
 /**
- * An "online" presence payload (a parsed JSON object) checked against the
- * format: { type, version, schema, inventory, devices, runId }, inventory
+ * An "online" availability payload (a parsed JSON object) checked against
+ * the format: { type, version, schema, inventory, devices, runId }, inventory
  * "valid" (devices is the whole list) or "omitted" (no list sent), runId
  * null when not sent; null when it cannot be read: not online, another
  * schema, unknown fields, a bad type, version, runId or device list.
@@ -189,8 +192,8 @@ function readOnline(payload) {
 }
 
 /**
- * The add-in version to count for an online presence message (its parsed
- * payload), as one of BUCKETS: "unknown" for another client type, another
+ * The add-in version to count for an online availability message (its
+ * parsed payload), as one of BUCKETS: "unknown" for another client type, another
  * schema number, no version, or a version that does not read as one.
  */
 function countedVersion(payload) {

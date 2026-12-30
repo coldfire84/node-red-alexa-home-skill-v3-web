@@ -1,8 +1,9 @@
-# Add-in versions and presence
+# Add-in versions and availability
 
-Add-in 0.5 and later keep a retained presence message per install on
-`presence/<username>/<installId>` while connected. The web app reads it for
-two things:
+Add-in 0.5 and later keep a retained availability message per install on
+`availability/<username>/<installId>` while connected. Before 0.60 the
+topic was `presence/`; only 0.5 pre-releases used it, and the web app no
+longer reads it. The web app reads it for two things:
 
 - **Connected now** on the statistics page: installs connected, by version
   group, counted in memory only. Always on.
@@ -27,8 +28,8 @@ All feature switches are listed together in [Feature switches](feature-flags.md)
 
 Two copies of one install (a restored backup, a copied folder) share its
 MQTT client ID, so the broker keeps dropping one for the other. The broker
-does not publish the dropped copy's Last Will, so presence alone stays
-"online". Each presence message carries a `runId`, new each time Node-RED
+does not publish the dropped copy's Last Will, so availability alone stays
+"online". Each availability message carries a `runId`, new each time Node-RED
 starts. One runId, another, then the first again (A, B, A) on one install
 within 30 minutes opens an incident (in memory); 15 minutes without a
 change close it. A, B, C, A is not one.
@@ -78,6 +79,7 @@ first, and check the dry-run counts before `--apply`.
 
 The statistics page (Diagnostics, Node-RED) shows the broker's answer to each
 of the web app's subscriptions (`state/#`, `response/#`,
-`presence/+/+`); the log has the same lines (`[MQTT] Subscription to ...`).
-Health now shows connected clients only while the presence subscription is
-granted, and is over its limit when the broker refuses it.
+`availability/+/+`, `availability/platform`); the log has the same lines
+(`[MQTT] Subscription to ...`). Health now shows connected clients only
+while the availability subscription is granted, and is over its limit when
+the broker refuses it.

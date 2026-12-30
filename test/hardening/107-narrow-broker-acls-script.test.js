@@ -12,7 +12,8 @@
 // state/ and response/ are left as they are, since Node-RED may publish a
 // newer one while the script runs; --clear-state clears them, for a
 // coordinated maintenance window only. Running either twice changes
-// nothing more.
+// nothing more. availability/ (new in 0.60, never acc 3) gets its narrow
+// document like the others, and the way back leaves it.
 const assert = require('assert/strict');
 const path = require('path');
 const { tempDir, scriptDatabase, runScript } = require('../script-cli');
@@ -29,6 +30,7 @@ module.exports = async (t, { SRC }) => {
     ['message/%u/#', 1],
     ['message/%u/#', 4],
     ['presence/%u/+', 2],
+    ['availability/%u/+', 2],
   ];
 
   await t.test('mistakes in the arguments stop it before it connects', async () => {
@@ -113,7 +115,7 @@ module.exports = async (t, { SRC }) => {
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /Dry run: nothing changed/);
       assert.match(r.stdout, /Read and write pattern documents \(acc 3\): 5/);
-      assert.match(r.stdout, /Narrow pattern documents missing: 5/);
+      assert.match(r.stdout, /Narrow pattern documents missing: 6/);
       assert.match(r.stdout, /Other documents that give accounts wider access: 0/);
       assert.match(r.stdout, /Accounts with their own ACL list: 2/);
       assert.match(r.stdout, /Of those, giving wider access \(narrowing does not change them\): 1/);
@@ -166,7 +168,7 @@ module.exports = async (t, { SRC }) => {
           atWait = { docs: await all(), cleared: cleared.length };
         },
       });
-      assert.equal(counts.narrowAdded, 5);
+      assert.equal(counts.narrowAdded, 6);
       assert.equal(counts.wideDeleted, 5);
       // Every narrow write comes before the first delete
       const firstDelete = recorded.findIndex((r) => r.op.startsWith('delete'));
@@ -187,6 +189,7 @@ module.exports = async (t, { SRC }) => {
       assert.equal(counts.overwritten, 2);
       assert.ok(retained.has('state/alice/1') && retained.has('response/alice/1'), 'state/ and response/ kept');
       assert.deepEqual(await all(), [
+        { topic: 'availability/%u/+', acc: 2 },
         { topic: 'command/%u/#', acc: 1 },
         { topic: 'command/%u/#', acc: 4 },
         { topic: 'message/%u/#', acc: 1 },
@@ -226,7 +229,7 @@ module.exports = async (t, { SRC }) => {
       assert.match(dry.stdout, /Narrow pattern documents missing: 0/);
     });
 
-    await t.test('the way back: acc 3 written before the narrow documents go; notification untouched; twice is safe', async () => {
+    await t.test('the way back: acc 3 written before the narrow documents go; notification and availability untouched; twice is safe', async () => {
       const dry = await runScript(SCRIPT, ['--rollback'], { cwd, env });
       assert.equal(dry.status, 0, dry.stderr);
       assert.match(dry.stdout, /Rollback dry run: nothing changed/);
@@ -241,6 +244,7 @@ module.exports = async (t, { SRC }) => {
       const lastUpsert = recorded.map((r) => r.op).lastIndexOf('updateOne');
       assert.ok(firstDelete > lastUpsert, JSON.stringify(recorded.map((r) => r.op)));
       assert.deepEqual(await all(), [
+        { topic: 'availability/%u/+', acc: 2 },
         { topic: 'command/%u/#', acc: 3 },
         { topic: 'message/%u/#', acc: 3 },
         { topic: 'notification/%u/#', acc: 1 },
@@ -254,7 +258,7 @@ module.exports = async (t, { SRC }) => {
       assert.match(again.stdout, /Read and write pattern documents added: 0/);
       assert.match(again.stdout, /Narrow pattern documents deleted: 0/);
       noNames(again);
-      assert.equal(await acls.countDocuments({}), 7);
+      assert.equal(await acls.countDocuments({}), 8);
     });
 
     await t.test('apply and rollback take one lock: a second run is refused while it is held, and a stale lock is taken over', async () => {

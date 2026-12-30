@@ -10,7 +10,7 @@
 // connection is ignored. Each answer is logged (an error when the broker
 // did not grant it: without state/# or response/# commands and state do not
 // work). The admin statistics page shows the states and its connected
-// clients figure uses the presence grant.
+// clients figure uses the availability grant.
 //
 // gated: nothing is subscribed until allow() is called (app.js calls it
 // once the pattern ACLs are set up); a connect before then subscribes at

@@ -84,7 +84,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     { _id: day(40), commands: { alexa: { 'PowerController:TurnOff': { success: 100 } } } },
   ]);
 
-  const nodeRed = createNodeRedClients({ now: () => at.getTime(), presenceAvailable: () => true });
+  const nodeRed = createNodeRedClients({ now: () => at.getTime(), availabilityRead: () => true });
   let clock = at;
   const stats = adminStats.createAdminStats({ models: () => models, nodeRedClients: nodeRed, now: () => clock });
 
@@ -216,20 +216,20 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(adminStats.PROBLEM_OUTCOMES, ['timeout', 'late', 'nodeRedError', 'failed']);
   });
 
-  await t.test('Node-RED: clients online, add-in versions and clients without presence', async () => {
+  await t.test('Node-RED: clients online, add-in versions and clients without availability', async () => {
     const message = (topic, payload) => nodeRed.handle(topic, Buffer.from(payload));
-    message('presence/u1/nrash-0.5.0-aaaa', JSON.stringify({ status: 'online', version: '0.5.0' }));
-    message('presence/u1/nrash-0.5.1-bbbb', JSON.stringify({ status: 'online' }));
-    message('presence/u2/client-c', JSON.stringify({ status: 'online', version: '0.5.0' }));
-    message('presence/u3/client-d', JSON.stringify({ status: 'online', version: '0.5.0' }));
-    message('presence/u3/client-d', '');
-    message('presence/u5/client-e', JSON.stringify({ status: 'online', version: '<script>' }));
-    message('presence/u6/client-f', 'not json');
+    message('availability/u1/nrash-0.5.0-aaaa', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('availability/u1/nrash-0.5.1-bbbb', JSON.stringify({ status: 'online' }));
+    message('availability/u2/client-c', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('availability/u3/client-d', JSON.stringify({ status: 'online', version: '0.5.0' }));
+    message('availability/u3/client-d', '');
+    message('availability/u5/client-e', JSON.stringify({ status: 'online', version: '<script>' }));
+    message('availability/u6/client-f', 'not json');
     message('response/u1/7', '{}');
     message('state/u4/8', '{}');
     const summary = nodeRed.summary();
     assert.deepEqual(summary, {
-      presenceAvailable: true,
+      availabilityRead: true,
       accountsOnline: 3,
       clientsOnline: 4,
       // The version comes from the message only, never the client ID, and
@@ -240,25 +240,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ],
       activeAccounts24h: 2,
       answeredAccounts24h: 1,
-      answeredWithPresence24h: 1,
-      withoutPresence24h: 1,
-      presenceSubscription: null,
+      answeredWithAvailability24h: 1,
+      withoutAvailability24h: 1,
+      availabilitySubscription: null,
       subscriptions: null,
     });
     // Retained messages come again after a reconnect
     nodeRed.reset();
     assert.equal(nodeRed.summary().clientsOnline, 0);
-    // The default counter: presence is available when this build subscribes
+    // The default counter: availability is available when this build subscribes
     // to it (services/mqtt-topics.js)
-    assert.equal(require(path.join(SRC, 'services', 'node-red-clients')).summary().presenceAvailable, true);
+    assert.equal(require(path.join(SRC, 'services', 'node-red-clients')).summary().availabilityRead, true);
     // At most MAX_CLIENTS clients per account, the oldest dropped
     const { createNodeRedClients, MAX_CLIENTS } = require(path.join(SRC, 'services', 'node-red-clients'));
-    const capped = createNodeRedClients({ presenceAvailable: () => true });
+    const capped = createNodeRedClients({ availabilityRead: () => true });
     const online = Buffer.from(JSON.stringify({ status: 'online', version: '0.5.0' }));
-    for (let i = 0; i < MAX_CLIENTS + 5; i++) capped.handle('presence/flood/c' + i, online);
+    for (let i = 0; i < MAX_CLIENTS + 5; i++) capped.handle('availability/flood/c' + i, online);
     assert.equal(MAX_CLIENTS, 20);
     assert.equal(capped.summary().clientsOnline, MAX_CLIENTS);
-    capped.handle('presence/flood/c0', Buffer.alloc(0));
+    capped.handle('availability/flood/c0', Buffer.alloc(0));
     assert.equal(capped.summary().clientsOnline, MAX_CLIENTS, 'c0 was the oldest and had been dropped');
   });
 
@@ -266,7 +266,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
     const HOUR = 60 * 60 * 1000;
     let at = Date.UTC(2026, 0, 1);
-    const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => at, maxAccounts: 3 });
+    const counter = createNodeRedClients({ availabilityRead: () => true, now: () => at, maxAccounts: 3 });
     const state = (user) => counter.handle('state/' + user + '/1', Buffer.from('{}'), {});
     ['full1', 'full2', 'full3'].forEach(state);
     at += 23 * HOUR;
@@ -278,35 +278,35 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('Node-RED: malformed messages are not counted; client ID and version lengths are bounded', async () => {
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
-    const counter = createNodeRedClients({ presenceAvailable: () => true });
+    const counter = createNodeRedClients({ availabilityRead: () => true });
     const send = (topic, payload) => counter.handle(topic, Buffer.from(payload), {});
-    send('presence/m1/c1', 'not json');
-    send('presence/m1/c2', '[1]');
-    send('presence/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }));
-    send('presence/m1/' + 'c'.repeat(200), JSON.stringify({ status: 'online', version: '0.5.0' }));
-    send('presence/m1', JSON.stringify({ status: 'online' }));
-    send('presence/m1/c4/x', JSON.stringify({ status: 'online' }));
+    send('availability/m1/c1', 'not json');
+    send('availability/m1/c2', '[1]');
+    send('availability/m1/c3', JSON.stringify({ status: 'online', pad: 'x'.repeat(17 * 1024) }));
+    send('availability/m1/' + 'c'.repeat(200), JSON.stringify({ status: 'online', version: '0.5.0' }));
+    send('availability/m1', JSON.stringify({ status: 'online' }));
+    send('availability/m1/c4/x', JSON.stringify({ status: 'online' }));
     send('state/m2/1', 'not json');
     send('state/m2/1', '');
     send('response/m2/1', '{"messageId":');
     send('response/m2/1', JSON.stringify({ messageId: 'big', pad: 'x'.repeat(70 * 1024) }));
     send('state/m2/1/extra', '{}');
     assert.deepEqual(counter.summary(), {
-      presenceAvailable: true,
+      availabilityRead: true,
       accountsOnline: 0,
       clientsOnline: 0,
       versions: [],
       activeAccounts24h: 0,
       answeredAccounts24h: 0,
-      answeredWithPresence24h: 0,
-      withoutPresence24h: 0,
-      presenceSubscription: null,
+      answeredWithAvailability24h: 0,
+      withoutAvailability24h: 0,
+      availabilitySubscription: null,
       subscriptions: null,
     });
     // The client ID's length is bounded; a version is never read from it
-    send('presence/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));
-    send('presence/m3/nrash-12345.0.0-x', JSON.stringify({ status: 'online' }));
-    send('presence/m3/nrash-1234.0.0-x', JSON.stringify({ status: 'online' }));
+    send('availability/m3/nrash-' + '9'.repeat(5000) + '.0.0-x', JSON.stringify({ status: 'online' }));
+    send('availability/m3/nrash-12345.0.0-x', JSON.stringify({ status: 'online' }));
+    send('availability/m3/nrash-1234.0.0-x', JSON.stringify({ status: 'online' }));
     assert.deepEqual(counter.summary().versions, [{ version: 'unknown', clients: 2 }]);
   });
 
@@ -361,7 +361,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
     assert.doesNotMatch(body, /<style|style="|<script(?! src="\/static\/js\/admin-count\.js"><\/script>)/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
-    // "Without presence" sits under the count it is taken from (accounts that
+    // "Without availability" sits under the count it is taken from (accounts that
     // answered or reported state), not under answered commands
     assert.match(
       res.text,

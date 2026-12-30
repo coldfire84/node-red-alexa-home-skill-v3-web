@@ -10,8 +10,8 @@
 //                     DISCONNECT) or a Request Sync after the account owner
 //                     changed devices
 //   lastSeen.nodeRed  a state or response message from the account's
-//                     Node-RED on the broker, its presence "online" message,
-//                     or a call to the device or state API with the
+//                     Node-RED on the broker, its availability "online"
+//                     message, or a call to the device or state API with the
 //                     account's password (the add-in's editor)
 //   lastSeen.portal   a successful sign-in to the website
 // Nothing else is stored with it: no IP address, browser or device detail.
@@ -136,8 +136,8 @@ const alexaOrNodeRed = (req) =>
 /**
  * A message from the broker: state/<username>/<endpointId> and
  * response/<username>/<endpointId> come from the account's Node-RED, as
- * does presence/<username>/<client> with status "online" (add-in 0.5 and
- * later). Retained presence messages are skipped: they may be older than
+ * does availability/<username>/<client> with status "online" (add-in 0.5 and
+ * later). Retained availability messages are skipped: they may be older than
  * today. Messages services/mqtt-inbound.js rejects (wrong topic shape,
  * oversized, not a JSON object, an empty state message) are not activity.
  */
@@ -145,11 +145,11 @@ function noteBrokerMessage(topic, payload, packet) {
   try {
     const message = parseInbound(topic, payload, packet);
     if (!message) return Promise.resolve(false);
-    if (message.kind === 'presence') {
+    if (message.kind === 'availability') {
       const online = message.payload && message.payload.status === 'online';
       if (message.retained || !online) return Promise.resolve(false);
     }
-    if (message.kind !== 'presence') firstResponse(message.user);
+    if (message.kind !== 'availability') firstResponse(message.user);
     return touch({ username: message.user }, 'nodeRed');
   } catch (e) {
     return Promise.resolve(false);

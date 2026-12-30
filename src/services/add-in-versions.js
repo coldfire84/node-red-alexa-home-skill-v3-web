@@ -2,7 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // The add-in version each account last reported, for the upgrade campaign
 ///////////////////////////////////////////////////////////////////////////
-// On a readable online presence message (add-in 0.5 and later,
+// On a readable online availability message (add-in 0.5 and later,
 // services/presence-format.js), two fields of the account are set:
 //   addInVersion    the version group last reported (presence-format.js
 //                   BUCKETS: "0.5.x", "later", "pre-release" or "unknown"),
@@ -95,7 +95,8 @@ function createAddInVersions({
     try {
       if (!enabled()) return;
       const inbound = parseInbound(topic, message, packet);
-      if (!inbound || inbound.kind !== 'presence' || !inbound.payload) return;
+      if (!inbound || inbound.kind !== 'availability' || !inbound.payload)
+        return;
       if (!format.installIdOf(inbound.clientId, inbound.user)) return;
       const write = updateFor(inbound.user, inbound.payload);
       if (!write) return;
@@ -114,7 +115,7 @@ function createAddInVersions({
           recent.delete(inbound.user);
           logger.log(
             'warn',
-            '[Presence] Could not record the add-in version: ' +
+            '[Availability] Could not record the add-in version: ' +
               ((e && e.name) || 'error')
           );
         });

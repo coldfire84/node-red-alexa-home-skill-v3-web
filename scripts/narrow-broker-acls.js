@@ -9,8 +9,10 @@
 // reconnect) and read its own state/, response/ and presence/. From 0.60
 // the app writes the narrow documents at start-up, beside the old ones
 // (src/services/mqtt-topics.js PATTERN_ACLS): command/ and message/ read
-// and subscribe (acc 1 and 4); state/, response/ and presence/ publish
-// only (acc 2). This script removes the acc 3 ones.
+// and subscribe (acc 1 and 4); state/, response/, presence/ and
+// availability/ publish only (acc 2). This script removes the acc 3 ones.
+// availability/ is new in 0.60 and never had an acc 3 document: its narrow
+// document is written like the others, and the way back leaves it.
 //
 // --apply, in this order, so accounts never lose access on the way:
 //   1. the narrow documents are written where missing
@@ -42,8 +44,10 @@
 // (its clears would be dropped).
 //
 // The way back (--rollback --apply): the acc 3 documents are written
-// first, then the narrow ones deleted (not notification/, which is left
-// as it is). Retained messages that were cleared stay cleared.
+// first, then the narrow ones of the five kinds deleted (not
+// notification/ or availability/, which are left as they are: neither had
+// an acc 3 document to go back to). Retained messages that were cleared
+// stay cleared.
 //
 // The dry run also counts what narrowing does not change: other documents
 // that give accounts wider access, accounts with their own ACL list (go-
@@ -117,12 +121,18 @@ function parse(argv) {
 }
 
 const topicsModule = () => require('../src/services/mqtt-topics');
-// The narrow documents of the five kinds (not notification)
+// The narrow documents --apply writes: every kind but notification
 const narrowAcls = () => {
   const { PATTERN_ACLS, NOTIFICATION_PATTERN } = topicsModule();
   return PATTERN_ACLS.filter((a) => a.topic !== NOTIFICATION_PATTERN);
 };
 const wideAcls = () => topicsModule().WIDE_PATTERN_ACLS;
+// The narrow documents the way back deletes: those of the five kinds that
+// had an acc 3 document (not availability)
+const rollbackAcls = () => {
+  const wide = wideAcls().map((a) => a.topic);
+  return narrowAcls().filter((a) => wide.includes(a.topic));
+};
 
 /**
  * Takes the lock, or rejects with Refused while another run holds it. A
@@ -373,12 +383,13 @@ async function applyNarrowAsync(
 
 /**
  * The way back. Dry run: counts. apply: writes the acc 3 documents, then
- * deletes the narrow ones (never notification/).
+ * deletes the narrow ones of the five kinds (never notification/ or
+ * availability/).
  */
 async function rollbackAsync(db, { apply, log }) {
   const acls = db.collection('acls');
   const wide = wideAcls();
-  const narrow = narrowAcls();
+  const narrow = rollbackAcls();
   const counts = { wideAdded: 0, narrowDeleted: 0 };
   if (!apply) {
     for (const doc of wide)

@@ -32,7 +32,7 @@ module.exports = async (t, { SRC }) => {
       devices: { total: devices, leftOutOfDiscovery: { total: leftOut } },
     };
   }
-  const online = { presenceAvailable: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50, answeredAccounts24h: 45, answeredWithPresence24h: 30, presenceSubscription: 'granted' };
+  const online = { availabilityRead: true, clientsOnline: 40, accountsOnline: 35, activeAccounts24h: 50, answeredAccounts24h: 45, answeredWithAvailability24h: 30, availabilitySubscription: 'granted' };
 
   await t.test('thresholds are named in one place and judged at their edges', () => {
     const T = health.THRESHOLDS;
@@ -88,11 +88,11 @@ module.exports = async (t, { SRC }) => {
     assert.match(s.text, /Near the limit for left out of Alexa discovery\.$/);
   });
 
-  await t.test('too few commands are not judged; presence not read is not counted', () => {
+  await t.test('too few commands are not judged; availability not read is not counted', () => {
     const tiles = health.tiles(statsWith({
       current: figures(10, 5, 5, { ms: 1800 }),
       previous: figures(0, 0, 0, null),
-      nodeRed: { presenceAvailable: false },
+      nodeRed: { availabilityRead: false },
     }));
     assert.deepEqual(tiles.map((x) => x.status), ['none', 'none', 'none', 'none', 'ok']);
     assert.equal(tiles[0].value, '—');
@@ -142,40 +142,40 @@ module.exports = async (t, { SRC }) => {
     assert.match(tile.sub, /^Answers in time/);
   });
 
-  await t.test('no client connected is critical only when Node-RED with presence answered commands in the last 24 hours', () => {
-    const clientsTile = (nr) => health.tiles(statsWith({ current: figures(100, 99, 1, { ms: 300 }), previous: figures(0, 0, 0, null), nodeRed: Object.assign({ presenceAvailable: true, presenceSubscription: 'granted', clientsOnline: 0, accountsOnline: 0 }, nr) }))[0];
+  await t.test('no client connected is critical only when Node-RED with availability answered commands in the last 24 hours', () => {
+    const clientsTile = (nr) => health.tiles(statsWith({ current: figures(100, 99, 1, { ms: 300 }), previous: figures(0, 0, 0, null), nodeRed: Object.assign({ availabilityRead: true, availabilitySubscription: 'granted', clientsOnline: 0, accountsOnline: 0 }, nr) }))[0];
     // State reports alone (activeAccounts24h) do not raise it
-    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0, answeredWithPresence24h: 0 }).status, 'ok');
-    // Nor do add-ins before 0.5, which send no presence
-    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithPresence24h: 0 }).status, 'ok');
-    const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithPresence24h: 1 });
+    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 0, answeredWithAvailability24h: 0 }).status, 'ok');
+    // Nor do add-ins before 0.5, which send no availability
+    assert.equal(clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithAvailability24h: 0 }).status, 'ok');
+    const critical = clientsTile({ activeAccounts24h: 12, answeredAccounts24h: 3, answeredWithAvailability24h: 1 });
     assert.equal(critical.status, 'critical');
     assert.equal(critical.statusText, 'No add-in is connected, but add-ins from version 0.5 answered commands in the last 24 hours');
-    // The broker's actual answer to the presence subscription decides
+    // The broker's actual answer to the availability subscription decides
     // whether clients are counted at all
     for (const grant of ['refused', 'failed']) {
-      const refused = clientsTile({ presenceSubscription: grant, clientsOnline: 3, answeredWithPresence24h: 0 });
+      const refused = clientsTile({ availabilitySubscription: grant, clientsOnline: 3, answeredWithAvailability24h: 0 });
       assert.equal(refused.status, 'critical', grant);
       assert.equal(refused.value, '—');
-      assert.equal(refused.sub, 'Presence subscription ' + grant);
-      assert.equal(refused.statusText, 'The broker did not grant the presence subscription');
+      assert.equal(refused.sub, 'Availability subscription ' + grant);
+      assert.equal(refused.statusText, 'The broker did not grant the availability subscription');
     }
     for (const grant of ['pending', 'disconnected', null]) {
-      const waiting = clientsTile({ presenceSubscription: grant, clientsOnline: 3 });
+      const waiting = clientsTile({ availabilitySubscription: grant, clientsOnline: 3 });
       assert.equal(waiting.status, 'none', String(grant));
-      assert.equal(waiting.sub, 'Presence subscription ' + (grant || 'not known'));
+      assert.equal(waiting.sub, 'Availability subscription ' + (grant || 'not known'));
       assert.equal(waiting.value, '—');
     }
     // The counter keeps answered commands apart from state reports
     const { createNodeRedClients } = require(path.join(SRC, 'services', 'node-red-clients'));
-    const counter = createNodeRedClients({ presenceAvailable: () => true, now: () => 0 });
+    const counter = createNodeRedClients({ availabilityRead: () => true, now: () => 0 });
     counter.handle('state/s1/1', Buffer.from('{}'), {});
     assert.equal(counter.summary().activeAccounts24h, 1);
     assert.equal(counter.summary().answeredAccounts24h, 0);
-    // One state-only account with no presence: it is in the active count and
-    // in "without presence" (counted from those), not in answered commands
+    // One state-only account with no availability: it is in the active count and
+    // in "without availability" (counted from those), not in answered commands
     assert.deepEqual(
-      [counter.summary().activeAccounts24h, counter.summary().withoutPresence24h, counter.summary().answeredAccounts24h],
+      [counter.summary().activeAccounts24h, counter.summary().withoutAvailability24h, counter.summary().answeredAccounts24h],
       [1, 1, 0]
     );
     counter.handle('response/s2/1', Buffer.from('{}'), {});

@@ -2,10 +2,10 @@
 ///////////////////////////////////////////////////////////////////////////
 // Node-RED clients, counted for the admin statistics page
 ///////////////////////////////////////////////////////////////////////////
-// Add-in 0.5 and later keep a retained presence message on
-// presence/<username>/<installId> while connected, replaced by an empty
+// Add-in 0.5 and later keep a retained availability message on
+// availability/<username>/<installId> while connected, replaced by an empty
 // payload when the install goes (services/presence-format.js). The web app
-// subscribes to presence/+/+ (services/mqtt-topics.js). presenceAvailable
+// subscribes to availability/+/+ (services/mqtt-topics.js). availabilityRead
 // is true when that subscription is in this build, so the page shows
 // connected clients; without it the page says they are not counted. These
 // counters are this process's live view; services/add-in-versions.js keeps
@@ -17,13 +17,13 @@
 // ever shown. One install is one client, whether its topic level is its
 // install ID or its MQTT client ID (presence-format.js clientKey()).
 //
-// Older add-ins send no presence. Accounts whose Node-RED answered a
-// command or reported state in the last 24 hours, without any presence
+// Older add-ins send no availability. Accounts whose Node-RED answered a
+// command or reported state in the last 24 hours, without any availability
 // message, are counted as running an add-in without a version. Accounts
 // whose Node-RED answered a command (a response message) in the last 24
 // hours are counted on their own too, for the health check on the
 // statistics page: a state report alone does not count there, and only
-// accounts that have sent presence in the last 24 hours (add-in 0.5 and
+// accounts that have sent availability in the last 24 hours (add-in 0.5 and
 // later) can make it fail, as older add-ins are never counted as connected.
 //
 // Everything is in memory and only counts leave this module: usernames and
@@ -35,31 +35,32 @@ const { countedVersion, clientKey, BUCKETS } = require('./presence-format');
 const mqttTopics = require('./mqtt-topics');
 const TRAFFIC_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_ACCOUNTS = 100000;
-// Any user may publish presence/<own username>/<anything>: at most this
+// Any user may publish availability/<own username>/<anything>: at most this
 // many clients are kept per account, the oldest dropped
 const MAX_CLIENTS = 20;
 
 function createNodeRedClients(options = {}) {
   const now = options.now || Date.now;
   const maxAccounts = options.maxAccounts || MAX_ACCOUNTS;
-  // Whether the web app subscribes to presence messages
-  const presenceAvailable =
-    options.presenceAvailable ||
-    (() => mqttTopics.SUBSCRIPTIONS.includes(mqttTopics.PRESENCE_SUBSCRIPTION));
+  // Whether the web app subscribes to availability messages
+  const availabilityRead =
+    options.availabilityRead ||
+    (() =>
+      mqttTopics.SUBSCRIPTIONS.includes(mqttTopics.AVAILABILITY_SUBSCRIPTION));
   // The broker's answer to that subscription (attach() sets it)
   let subscriptionState = options.subscriptionState || (() => null);
   // username -> Map of clientId -> version
   let online = new Map();
-  // usernames that sent any presence message since the last connect
-  let withPresence = new Set();
+  // usernames that sent any availability message since the last connect
+  let withAvailability = new Set();
   // username -> last response or state message (ms)
   const traffic = new Map();
   // username -> last response message, a command answered (ms)
   const answers = new Map();
-  // username -> last presence message of any kind (ms); not cleared on
-  // connect, unlike withPresence
-  const presenceSeen = new Map();
-  // traffic, answers and presenceSeen are kept oldest first (a time is
+  // username -> last availability message of any kind (ms); not cleared on
+  // connect, unlike withAvailability
+  const availabilitySeen = new Map();
+  // traffic, answers and availabilitySeen are kept oldest first (a time is
   // moved to the end when it changes), so prune() stops at the first entry
   // still inside the window instead of reading every account
   function stamp(map, username) {
@@ -68,9 +69,9 @@ function createNodeRedClients(options = {}) {
   }
 
   // message: the parsed payload, or null for an empty one (offline)
-  function handlePresence(username, clientId, message) {
-    withPresence.add(username);
-    stamp(presenceSeen, username);
+  function handleAvailability(username, clientId, message) {
+    withAvailability.add(username);
+    stamp(availabilitySeen, username);
     if (message === null) {
       const clients = online.get(username);
       if (clients) {
@@ -99,16 +100,22 @@ function createNodeRedClients(options = {}) {
       const message = parseInbound(topic, payload, packet);
       if (!message) return;
       const username = message.user;
-      if (message.kind === 'presence') {
-        if (!withPresence.has(username) && withPresence.size >= maxAccounts) {
+      if (message.kind === 'availability') {
+        if (
+          !withAvailability.has(username) &&
+          withAvailability.size >= maxAccounts
+        ) {
           return;
         }
-        if (!presenceSeen.has(username) && presenceSeen.size >= maxAccounts) {
+        if (
+          !availabilitySeen.has(username) &&
+          availabilitySeen.size >= maxAccounts
+        ) {
           prune();
-          if (presenceSeen.size >= maxAccounts) return;
+          if (availabilitySeen.size >= maxAccounts) return;
         }
         // One install is one client, whichever form its topic level takes
-        handlePresence(
+        handleAvailability(
           username,
           clientKey(message.clientId, username),
           message.payload
@@ -132,7 +139,7 @@ function createNodeRedClients(options = {}) {
 
   function prune() {
     const since = now() - TRAFFIC_WINDOW_MS;
-    for (const map of [traffic, answers, presenceSeen]) {
+    for (const map of [traffic, answers, availabilitySeen]) {
       for (const [username, at] of map) {
         if (at >= since) break;
         map.delete(username);
@@ -140,15 +147,15 @@ function createNodeRedClients(options = {}) {
     }
   }
 
-  /** Retained presence messages arrive again after each connect. */
+  /** Retained availability messages arrive again after each connect. */
   function reset() {
     online = new Map();
-    withPresence = new Set();
+    withAvailability = new Set();
   }
 
   /**
    * Listen to the web app's MQTT client. subscriptions: its
-   * broker-subscriptions.js, whose presence grant summary() reports.
+   * broker-subscriptions.js, whose availability grant summary() reports.
    */
   function attach(client, { subscriptions } = {}) {
     client.on('message', handle);
@@ -167,18 +174,18 @@ function createNodeRedClients(options = {}) {
         versions.set(version, (versions.get(version) || 0) + 1);
       }
     }
-    let withoutPresence = 0;
+    let withoutAvailability = 0;
     for (const username of traffic.keys()) {
-      if (!withPresence.has(username)) withoutPresence += 1;
+      if (!withAvailability.has(username)) withoutAvailability += 1;
     }
-    let answeredWithPresence = 0;
+    let answeredWithAvailability = 0;
     for (const username of answers.keys()) {
-      if (presenceSeen.has(username)) answeredWithPresence += 1;
+      if (availabilitySeen.has(username)) answeredWithAvailability += 1;
     }
     const states = subscriptionState();
-    const presence = states && states[mqttTopics.PRESENCE_SUBSCRIPTION];
+    const availability = states && states[mqttTopics.AVAILABILITY_SUBSCRIPTION];
     return {
-      presenceAvailable: presenceAvailable(),
+      availabilityRead: availabilityRead(),
       accountsOnline: online.size,
       clientsOnline: clients,
       versions: [...versions]
@@ -191,11 +198,11 @@ function createNodeRedClients(options = {}) {
         ),
       activeAccounts24h: traffic.size,
       answeredAccounts24h: answers.size,
-      answeredWithPresence24h: answeredWithPresence,
-      withoutPresence24h: withoutPresence,
+      answeredWithAvailability24h: answeredWithAvailability,
+      withoutAvailability24h: withoutAvailability,
       // pending, granted, refused, failed or disconnected; null when not
       // known (no broker connection yet, or not attached)
-      presenceSubscription: presence ? presence.state : null,
+      availabilitySubscription: availability ? availability.state : null,
       // Every subscription's state: { filter: { state, qos } }, or null
       subscriptions: states,
     };
