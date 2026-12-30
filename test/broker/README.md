@@ -101,3 +101,16 @@ and the same documents decide every check whichever port a client uses.
 TLS protects the connection itself, which is a separate concern from who
 may do what, and testing it here would need certificates without testing
 any permission. These tests use the plain listener.
+
+## In CI
+
+`.github/workflows/broker-permissions.yml` runs the suite on pull
+requests to `main` and `release/**`, on pushes to `main`, and on
+demand. It runs only when a broker related file changes (the topic table,
+the start-up ACL writer, the broker subscriptions, the platform
+availability, the MQTT loader and inbound handler, the ACL and topic
+scripts, this folder, the package files or the workflow); otherwise the
+job is skipped. A final job reports the result, so it can be a required
+check without holding up unrelated pull requests. On a failure the
+matrix report and log are uploaded. It needs no secrets and only reads
+the repository.
