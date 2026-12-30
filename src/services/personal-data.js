@@ -89,7 +89,7 @@ const STORES = [
     collections: ['accounts'],
     holds:
       'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, running totals of commands and state updates, password hash and MQTT password',
-    exported: ['account', 'lastSeen', 'deletionWarning'],
+    exported: ['account', 'lastSeen', 'deletionWarning', 'lifetime'],
     // Removed by account-deletion.js, last, while it carries the mark
     stage: 'account',
     count: async () => 1,

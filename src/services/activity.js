@@ -131,8 +131,10 @@ const defaultDeleted = async (ids) => {
 function failedIndexes(error, count) {
   const list =
     error && (error.writeErrors || (error.result && error.result.writeErrors));
-  if (!list) return Array.from({ length: count }, (_, i) => i);
-  const errors = Array.isArray(list) ? list : [list];
+  const errors = !list ? [] : Array.isArray(list) ? list : [list];
+  // No detail about which operations failed: none is confirmed, so all
+  // are tried again (each is idempotent through its flush id)
+  if (errors.length === 0) return Array.from({ length: count }, (_, i) => i);
   return errors
     .filter(
       (e) => (e.code !== undefined ? e.code : e.err && e.err.code) !== 11000
@@ -297,16 +299,14 @@ function createActivity(options = {}) {
 
   async function markGapAsync(day, reason) {
     try {
-      await settings
-        .usageCollection()
-        .updateOne(
-          { _id: day },
-          {
-            $inc: { ['gaps.' + reason]: 1 },
-            $setOnInsert: { day: dayDate(day) },
-          },
-          { upsert: true }
-        );
+      await settings.usageCollection().updateOne(
+        { _id: day },
+        {
+          $inc: { ['gaps.' + reason]: 1 },
+          $setOnInsert: { day: dayDate(day) },
+        },
+        { upsert: true }
+      );
     } catch (e) {
       logger.log('warn', '[Activity] Could not mark a day as incomplete', {
         error: e.message,
@@ -406,6 +406,34 @@ function createActivity(options = {}) {
         // Checked again after the write (step 4)
       }
     }
+    // Eligibility before the write: gone, being deleted, a superuser or a
+    // disabled account is not written (counts made by id)
+    const ids2 = [...all.keys()];
+    for (let i = 0; i < ids2.length; i += settings.batch) {
+      const part = ids2.slice(i, i + settings.batch);
+      try {
+        const rows = await settings.accounts.findByIdsAsync(part);
+        const ok = new Set(
+          (rows || [])
+            .filter(
+              (r) =>
+                !(r.deleting && r.deleting.at) &&
+                r.superuser !== true &&
+                r.active !== false
+            )
+            .map((r) => String(r._id))
+        );
+        for (const id of part)
+          if (!ok.has(id)) {
+            all.delete(id);
+            stats.removedAfter += 1;
+          }
+      } catch (e) {
+        // Checked again after the write
+      }
+    }
+    for (const map of [fenceIds, fenceNames])
+      for (const key of [...map.keys()]) fenced(map, key);
     const flushId = crypto.randomBytes(8).toString('hex');
     const since = time();
     const list = [];
@@ -433,8 +461,19 @@ function createActivity(options = {}) {
       }
     }
     // Earlier failures (with their own flush ids), unless fenced since
-    const again = retries.filter((r) => !fenced(fenceIds, r.id));
+    let again = retries.filter((r) => !fenced(fenceIds, r.id));
     retries = [];
+    const retryIds = [...new Set(again.map((r) => r.id))];
+    for (let i = 0; i < retryIds.length; i += settings.batch) {
+      try {
+        const gone = await settings.deletedAsync(
+          retryIds.slice(i, i + settings.batch)
+        );
+        if (gone && gone.size) again = again.filter((r) => !gone.has(r.id));
+      } catch (e) {
+        // Checked again after the write
+      }
+    }
     stats.retried += again.length;
     const { applied, failed } = await sendAsync(again.concat(list));
     stats.written += applied.length;
@@ -444,6 +483,14 @@ function createActivity(options = {}) {
         stats.dropped += 1;
         await markGapAsync(r.day, 'dropped');
       } else retries.push(r);
+    }
+    // Bounded like the counts in memory: the oldest dropped first
+    if (retries.length > settings.maxEntries) {
+      retries.sort((x, y) => x.since - y.since);
+      const over = retries.splice(0, retries.length - settings.maxEntries);
+      stats.dropped += over.length;
+      for (const day of new Set(over.map((r) => r.day)))
+        await markGapAsync(day, 'dropped');
     }
     await checkWrittenAsync(applied);
     if (retries.length > 0 && !retryTimer && started) {
@@ -458,7 +505,7 @@ function createActivity(options = {}) {
         .stateCollection()
         .updateOne(
           { _id: STATE_ID },
-          { $set: { lastFlushAt: settings.now() } },
+          { $set: { lastFlushAt: unwrittenSince() } },
           { upsert: true }
         );
     } catch (e) {
@@ -479,20 +526,20 @@ function createActivity(options = {}) {
       const part = ids.slice(i, i + settings.batch);
       try {
         const rows = await settings.accounts.findByIdsAsync(part);
-        // Gone, being deleted, or not counted (a superuser or a disabled
-        // account, for counts made by id)
+        // Gone or being deleted meanwhile (also by the durable record)
         const live = new Set(
           (rows || [])
-            .filter(
-              (r) =>
-                !(r.deleting && r.deleting.at) &&
-                r.superuser !== true &&
-                r.active !== false
-            )
+            .filter((r) => !(r.deleting && r.deleting.at))
             .map((r) => String(r._id))
         );
+        let gone = new Set();
+        try {
+          gone = (await settings.deletedAsync(part)) || new Set();
+        } catch (e) {
+          // The account lookup above still applies
+        }
         const remove = part.filter(
-          (id) => !live.has(id) || fenced(fenceIds, id)
+          (id) => !live.has(id) || gone.has(id) || fenced(fenceIds, id)
         );
         if (remove.length === 0) continue;
         const docs = [].concat(...remove.map((id) => byAccount.get(id)));
@@ -588,7 +635,11 @@ function createActivity(options = {}) {
       day <= through;
       day = dayOf(dayDate(day).getTime() + DAY_MS)
     ) {
-      await addLifetimeDayAsync(day);
+      // Not past a day whose counts are still to be written, nor past a
+      // failed update: the next run adds them (accounts already added are
+      // skipped by their own lifetime.through)
+      if (retries.some((r) => r.day <= day)) break;
+      if (!(await addLifetimeDayAsync(day))) break;
       await settings
         .stateCollection()
         .updateOne(
@@ -607,6 +658,7 @@ function createActivity(options = {}) {
       .collection()
       .find({ d: date }, { projection: { a: 1, c: 1, su: 1 } });
     let ops = [];
+    let ok = true;
     const send = async () => {
       if (ops.length === 0) return;
       const batch = ops;
@@ -615,6 +667,7 @@ function createActivity(options = {}) {
         await settings.accounts.bulkAsync(batch);
       } catch (e) {
         // A failed update stays before through and is added by a rerun
+        ok = false;
         logger.log(
           'warn',
           '[Activity] Some running totals could not be added',
@@ -651,6 +704,7 @@ function createActivity(options = {}) {
       if (ops.length >= settings.batch) await send();
     }
     await send();
+    return ok;
   }
 
   // ------------------------------------------------------------ the rest
@@ -661,7 +715,7 @@ function createActivity(options = {}) {
    * is refused for an hour.
    */
   function forgetAccount(account) {
-    if (!account) return;
+    if (!account || !settings.enabled()) return;
     const until = time() + settings.fenceMs;
     if (account._id !== undefined && account._id !== null) {
       const id = String(account._id);
@@ -773,6 +827,13 @@ function createActivity(options = {}) {
     hourTimer = retryTimer = null;
     if (!wasStarted) return;
     await flushAsync();
+    // What the final write could not write is lost: its days are marked
+    const lost = new Set(retries.map((r) => r.day));
+    for (const days of byName.values())
+      for (const day of days.keys()) lost.add(day);
+    for (const day of lost) await markGapAsync(day, 'dropped');
+    retries = [];
+    byName = new Map();
     try {
       await settings
         .stateCollection()
@@ -784,6 +845,19 @@ function createActivity(options = {}) {
     } catch (e) {
       // The next start marks the days
     }
+  }
+
+  // The earliest time with counts not yet written (now when none)
+  function unwrittenSince() {
+    let since = time();
+    for (const r of retries) if (r.since < since) since = r.since;
+    return new Date(since);
+  }
+
+  /** Whether counts for the account wait for a retry (the export says so). */
+  function waiting(accountId) {
+    const id = String(accountId);
+    return retries.some((r) => r.id === id);
   }
 
   /** Counts held in memory, as { by: { key: { day: { field: n } } } } (tests). */
@@ -823,6 +897,7 @@ function createActivity(options = {}) {
     startAsync,
     stopAsync,
     pending,
+    waiting,
     size: () => byId.size + byName.size,
     /** When the next hourly write is due (ms), or null when not started. */
     nextFlushAt: () => (started ? nextAt : null),

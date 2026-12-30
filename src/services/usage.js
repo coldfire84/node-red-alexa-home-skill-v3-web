@@ -375,16 +375,16 @@ function createUsage(options = {}) {
    * ends the timed span).
    */
   function command(platform, name, outcome, latencyMs, key, context = {}) {
-    if (!PLATFORMS.includes(platform) || !OUTCOMES.includes(outcome)) return;
-    if (!firstTime(key && platform + ':' + key)) return;
-    // Only known names become part of a field path
-    const counted = knownName(platform, name);
-    add('commands.' + platform + '.' + counted + '.' + outcome);
-    if (outcome === 'timeout') add('latency.' + platform + '.timeout');
-    else if (typeof latencyMs === 'number' && latencyMs >= 0) {
-      add('latency.' + platform + '.' + latencyField(latencyMs));
-    }
     try {
+      if (!PLATFORMS.includes(platform) || !OUTCOMES.includes(outcome)) return;
+      if (!firstTime(key && platform + ':' + key)) return;
+      // Only known names become part of a field path
+      const counted = knownName(platform, name);
+      add('commands.' + platform + '.' + counted + '.' + outcome);
+      if (outcome === 'timeout') add('latency.' + platform + '.timeout');
+      else if (typeof latencyMs === 'number' && latencyMs >= 0) {
+        add('latency.' + platform + '.' + latencyField(latencyMs));
+      }
       add(
         'hours.' +
           platform +
@@ -445,7 +445,10 @@ function createUsage(options = {}) {
       return;
     const totalMs = t.e - t.b;
     if (!(totalMs >= 0)) return;
-    const answered = metrics.ANSWERED_OUTCOMES.has(outcome) && t.d !== undefined;
+    // A Google request where another device was not answered: its parts
+    // would charge that wait to the service, so only its total is kept
+    const answered =
+      metrics.ANSWERED_OUTCOMES.has(outcome) && t.d !== undefined && !t.partial;
     const parts = {};
     if (answered) {
       parts.service = Math.max(0, t.c - t.b) + Math.max(0, t.e - t.d);
@@ -510,6 +513,8 @@ function createUsage(options = {}) {
     const usage = waiting && waiting.usage;
     if (!usage || usage.counted) return;
     usage.counted = true;
+    if (usage.timing && outcome !== 'success' && outcome !== 'nodeRedError')
+      usage.timing.partial = true;
     if (usage.timing && (outcome === 'success' || outcome === 'nodeRedError')) {
       usage.timing.d = settings.clock();
       const handled = answer && answer.handledMs;

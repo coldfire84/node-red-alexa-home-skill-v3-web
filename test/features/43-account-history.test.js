@@ -182,6 +182,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(activity.failedIndexes(e, 3), [2], 'a duplicate key means already applied');
     assert.deepEqual(activity.failedIndexes(new Error('down'), 3), [0, 1, 2], 'no detail: all of them');
     assert.deepEqual(activity.failedIndexes({ writeErrors: { index: 1, code: 6 } }, 3), [1]);
+    assert.deepEqual(activity.failedIndexes({ writeErrors: [] }, 2), [0, 1], 'an empty list confirms nothing');
   });
 
   await t.test('a write that keeps failing is kept for 3 hours, then dropped and the day marked', async () => {
@@ -339,6 +340,58 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(writes.length, 10, '10 batches of 1,000');
     assert.equal((await days()).length, 10000);
     assert.ok(ms < 30000, 'took ' + ms + ' ms');
+  });
+
+  await t.test('an account disabled later keeps the days already written', async () => {
+    const { a, days } = isolated();
+    const user = await fixtures.createUser();
+    a.command({ id: String(user._id) }, 'alexa', 'success');
+    await a.flushAsync();
+    await Account.updateOne({ _id: user._id }, { $set: { active: false } });
+    a.command({ id: String(user._id) }, 'alexa', 'success');
+    await a.flushAsync();
+    const [doc] = await days();
+    assert.equal(doc.c.a.ok, 1, 'the new count is not written, the old one stays');
+  });
+
+  await t.test('a stop whose final write fails marks the day, and the next start marks from the earliest unwritten count', async () => {
+    const { a, gaps, names } = isolated({
+      failWrite: async () => {
+        throw new Error('down');
+      },
+    });
+    const user = await fixtures.createUser();
+    await a.startAsync();
+    a.command({ id: String(user._id) }, 'alexa', 'success');
+    await a.flushAsync();
+    const state = await db.collection(names.state).findOne({ _id: 'activity' });
+    assert.deepEqual(state.lastFlushAt, new Date('2026-03-01T10:15:00Z'));
+    await a.stopAsync();
+    assert.equal((await gaps())[0].gaps.dropped, 1);
+    assert.equal(a.pending().retries, 0);
+  });
+
+  await t.test('running totals do not pass a failed update or a day still to be written', async () => {
+    let fail = true;
+    const { a, clock, names } = isolated({
+      settings: {
+        accounts: Object.assign({}, activity.settings.accounts, {
+          bulkAsync: async (ops) => {
+            if (fail) throw new Error('down');
+            return activity.settings.accounts.bulkAsync(ops);
+          },
+        }),
+      },
+    });
+    const user = await fixtures.createUser();
+    clock.now = new Date('2026-03-01T10:00:00Z');
+    a.command({ id: String(user._id) }, 'alexa', 'success');
+    await a.flushAsync();
+    assert.deepEqual(await a.addLifetimeAsync('2026-03-01'), []);
+    assert.notEqual((await db.collection(names.state).findOne({ _id: 'activity' })).lifetimeThrough, '2026-03-01');
+    fail = false;
+    assert.deepEqual(await a.addLifetimeAsync('2026-03-01'), ['2026-03-01']);
+    assert.equal((await Account.findById(user._id).lean()).lifetime.commands, 1);
   });
 
   await t.test('the TTL index removes days after 30 days', async () => {

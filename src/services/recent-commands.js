@@ -21,6 +21,7 @@ const PER_ACCOUNT = 20;
 const MAX_ACCOUNTS = 5000;
 const IDLE_MS = 24 * 60 * 60 * 1000;
 const SWEEP_MS = 10 * 60 * 1000;
+const FENCE_MS = 60 * 60 * 1000;
 
 const enabledFromEnv = (env = process.env) => env.RECORD_TRAFFIC === '1';
 
@@ -38,6 +39,8 @@ function createRecentCommands(options = {}) {
   );
   // account id -> { last, entries }, least recently used first
   const rings = new Map();
+  // Accounts being deleted: nothing recorded for them for an hour
+  const fences = new Map();
   let timer = null;
 
   /**
@@ -50,9 +53,16 @@ function createRecentCommands(options = {}) {
       if (!settings.enabled() || !accountId) return null;
       const key = String(accountId);
       const at = settings.now();
+      const until = fences.get(key);
+      if (until !== undefined) {
+        if (until > at) return null;
+        fences.delete(key);
+      }
       let ring = rings.get(key);
       if (ring) rings.delete(key);
-      else {
+      // Idle past its expiry: starts again, as after the sweep
+      if (ring && at - ring.last > settings.idleMs) ring = null;
+      if (!ring) {
         ring = { last: at, entries: [] };
         while (rings.size >= settings.maxAccounts)
           rings.delete(rings.keys().next().value);
@@ -97,11 +107,14 @@ function createRecentCommands(options = {}) {
     const time = settings.now();
     for (const [key, ring] of rings)
       if (time - ring.last > settings.idleMs) rings.delete(key);
+    for (const [key, until] of fences) if (until <= time) fences.delete(key);
   }
 
   function forget(accountId) {
-    if (accountId !== undefined && accountId !== null)
-      rings.delete(String(accountId));
+    if (accountId === undefined || accountId === null) return;
+    rings.delete(String(accountId));
+    if (settings.enabled())
+      fences.set(String(accountId), settings.now() + FENCE_MS);
   }
 
   function start() {

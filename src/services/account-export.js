@@ -208,6 +208,8 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
     },
     devices: devices.map(exportDevice),
     activity: days.map(activity.exportDay),
+    // Some counts could not be written yet and are not in activity
+    activityIncomplete: activity.waiting(account._id),
     recentCommands: recent,
     lifetime: {
       since: iso(lifetime.since),

@@ -69,10 +69,23 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     clock.now += 25 * HOUR;
     r.sweep();
     assert.equal(r.size(), 0);
+    // A command after the expiry, before the sweep, starts a new ring
+    clock.now += 0;
+    r.add('a', cmd(9));
+    assert.deepEqual(r.read('a').map((e) => e.endpointId), ['9']);
     // The sweep timer starts once and stops
     r.start();
     r.start();
     r.stop();
+  });
+
+  await t.test('after forget, a command still under way is not recorded for an hour', () => {
+    const { r, clock } = ring();
+    r.add('a', cmd(1));
+    r.forget('a');
+    assert.equal(r.add('a', cmd(2)), null);
+    clock.now += 61 * 60 * 1000;
+    assert.ok(r.add('a', cmd(3)));
   });
 
   await t.test('nothing without RECORD_TRAFFIC=1, and empty after a restart', () => {
