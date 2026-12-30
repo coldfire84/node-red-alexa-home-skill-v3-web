@@ -105,6 +105,11 @@
   }
   // Rows with something in them (or not counted); the empty ones are
   // named in one line below the table
+  // "Add-in availability on the MQTT broker" -> "Add-in availability",
+  // "Alexa event link (Login with Amazon)" -> "Alexa event link"
+  function shortLabel(label) {
+    return label.replace(/ \([^)]*\)$/, '').replace(/ on the MQTT broker$/, '');
+  }
   function holdRows(tbody, rows) {
     tbody.textContent = '';
     var empty = rows.filter(function (row) {
@@ -115,10 +120,10 @@
     });
     var foot = tbody.closest('.pnl').querySelector('.dr-empty-stores');
     foot.textContent = empty.length
-      ? 'Nothing in ' +
+      ? 'Empty: ' +
         empty
           .map(function (row) {
-            return row.label;
+            return shortLabel(row.label);
           })
           .join(', ') +
         '.'
@@ -290,9 +295,6 @@
     var checked = $('dr-checked').checked;
     $('dr-export').disabled = !checked || busy;
     $('dr-delete-open').disabled = !checked || busy;
-    $('dr-actions-help').textContent = checked
-      ? 'The export holds personal data. Send it to the address above only.'
-      : 'Tick the box first.';
     var typed = $('dr-confirm-username').value;
     $('dr-delete').disabled =
       !checked || busy || !current || typed !== current.username;
@@ -342,11 +344,14 @@
   function openConfirm() {
     show($('dr-confirm'), true);
     $('dr-delete-open').setAttribute('aria-expanded', 'true');
+    // One Erase button at a time: the one in the box
+    show($('dr-delete-open'), false);
     focus($('dr-confirm-heading'));
   }
   function closeConfirm(returnFocus) {
     var wasOpen = !$('dr-confirm').classList.contains('d-none');
     show($('dr-confirm'), false);
+    show($('dr-delete-open'), true);
     $('dr-delete-open').setAttribute('aria-expanded', 'false');
     $('dr-confirm-username').value = '';
     $('dr-delete').disabled = true;
