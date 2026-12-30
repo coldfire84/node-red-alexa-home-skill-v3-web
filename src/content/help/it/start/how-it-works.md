@@ -2,7 +2,7 @@
 title: Come funziona
 summary: Cosa succede tra "Alexa, accendi la lampada" e il tuo flow Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Questo sito collega Alexa e Google Home al tuo Node-RED. Qui descrivi i tuoi dispositivi, colleghi il tuo account Alexa o Google, e Node-RED riceve ogni comando come un messaggio a cui il tuo flow può rispondere.

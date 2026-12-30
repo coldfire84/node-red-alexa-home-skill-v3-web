@@ -2,7 +2,7 @@
 title: Hai raggiunto un limite
 summary: I limiti per account e per dispositivo, e quando si azzerano.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

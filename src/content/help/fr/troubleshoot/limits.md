@@ -2,7 +2,7 @@
 title: Vous avez atteint une limite
 summary: Les limites par compte et par appareil, et quand elles sont réinitialisées.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

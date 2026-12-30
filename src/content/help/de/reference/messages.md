@@ -2,7 +2,7 @@
 title: Nachrichten für jede Schnittstelle
 summary: Was msg.command und msg.payload bei jedem Befehl enthalten.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

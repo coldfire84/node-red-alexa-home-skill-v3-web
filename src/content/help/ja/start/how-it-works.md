@@ -2,7 +2,7 @@
 title: しくみ
 summary: 「Alexa、ランプをつけて」からあなたの Node-RED フローまでの間に何が起きるかを説明します。
 order: 1
-source: 2
+source: 3
 ---
 
 このサイトは、Alexa と Google Home をあなた自身の Node-RED につなぎます。ここでデバイスの内容を登録し、Alexa または Google のアカウントをリンクすると、Node-RED は各コマンドをメッセージとして受け取り、フローでそれに応じた処理ができます。

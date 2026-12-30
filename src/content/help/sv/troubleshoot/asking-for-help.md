@@ -2,7 +2,7 @@
 title: Be om hjälp
 summary: Var du frågar, vad du ska ta med och vad du ska utelämna.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

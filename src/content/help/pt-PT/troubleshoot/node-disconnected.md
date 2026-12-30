@@ -2,7 +2,7 @@
 title: O nó indica disconnected
 summary: Quando o Node-RED não consegue ligar-se ao serviço.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

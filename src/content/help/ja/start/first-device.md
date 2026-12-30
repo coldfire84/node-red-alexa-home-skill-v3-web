@@ -3,7 +3,7 @@ title: 最初のデバイスを追加する
 summary: デバイスの内容を登録して、何ができるかを Alexa と Google に伝えます。
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

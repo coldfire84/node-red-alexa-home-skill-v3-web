@@ -2,7 +2,7 @@
 title: Types d'appareils et ce que chaque assistant prend en charge
 summary: Choisissez le bon type et les bonnes interfaces, et voyez ce qu'Alexa et Google en font.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

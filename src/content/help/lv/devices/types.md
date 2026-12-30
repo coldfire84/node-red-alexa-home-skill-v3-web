@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

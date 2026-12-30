@@ -2,7 +2,7 @@
 title: Como funciona
 summary: O que acontece entre "Alexa, ligue a luminária" e o seu fluxo do Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Este site conecta a Alexa e o Google Home ao seu próprio Node-RED. Você descreve seus dispositivos aqui, vincula sua conta da Alexa ou do Google, e o Node-RED recebe cada comando como uma mensagem que o seu fluxo pode usar.

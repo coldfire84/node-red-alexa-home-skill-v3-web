@@ -2,7 +2,7 @@
 title: Chiedere aiuto
 summary: Dove chiedere, cosa includere e cosa lasciare fuori.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

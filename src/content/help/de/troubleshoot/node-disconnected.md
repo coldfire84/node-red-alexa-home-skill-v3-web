@@ -2,7 +2,7 @@
 title: "Der Node zeigt „disconnected“"
 summary: Wenn Node-RED keine Verbindung zum Dienst herstellen kann.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

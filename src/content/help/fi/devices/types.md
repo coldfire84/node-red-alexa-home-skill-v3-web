@@ -2,7 +2,7 @@
 title: Laitetyypit ja mitä kukin avustaja tukee
 summary: Valitse oikea tyyppi ja rajapinnat ja katso, mitä Alexa ja Google tekevät niillä.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

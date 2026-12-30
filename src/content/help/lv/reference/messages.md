@@ -2,7 +2,7 @@
 title: Katras saskarnes ziņojumi
 summary: Ko katrai komandai satur msg.command un msg.payload.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

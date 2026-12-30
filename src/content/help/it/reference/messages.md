@@ -2,7 +2,7 @@
 title: Messaggi per ogni interfaccia
 summary: Cosa contengono msg.command e msg.payload per ogni comando.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

@@ -2,7 +2,7 @@
 title: Bed om hjælp
 summary: Hvor du spørger, hvad du skal have med, og hvad du skal udelade.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

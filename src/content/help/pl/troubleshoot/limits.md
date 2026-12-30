@@ -2,7 +2,7 @@
 title: "Osiągnięto limit"
 summary: Limity na konto i na urządzenie oraz kiedy się odnawiają.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

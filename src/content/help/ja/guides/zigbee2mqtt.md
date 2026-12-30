@@ -2,7 +2,7 @@
 title: Zigbee2MQTT
 summary: Zigbee2MQTT で動かしている Zigbee デバイスを、Node-RED の MQTT ノードを使って Alexa と Google Home で使います。
 order: 2
-source: 1
+source: 2
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
 ---
 

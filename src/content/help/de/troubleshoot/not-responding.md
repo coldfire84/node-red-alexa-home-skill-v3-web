@@ -2,7 +2,7 @@
 title: "Alexa sagt „Gerät reagiert nicht“"
 summary: Prüfungen der Reihe nach, für ein Gerät oder für alle.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -11,7 +11,7 @@ Grenzen Sie das Problem zuerst ein.
 
 - **Alle Geräte ausgefallen?** Beginnen Sie mit den Prüfungen 1 bis 3, für das Konto und die Verbindung von Node-RED.
 - **Ein Gerät?** Beginnen Sie mit den Prüfungen 4 bis 6, für den Flow dieses Geräts.
-- **Hat es nie funktioniert?** Gehen Sie [Erste Schritte](/help/start) noch einmal durch.
+- **Hat es nie funktioniert?** Gehen Sie [Erste Schritte](/help/start) noch einmal Schritt für Schritt durch.
 
 ## 1. Ist der Node verbunden? {#connected}
 

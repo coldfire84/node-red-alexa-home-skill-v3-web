@@ -2,7 +2,7 @@
 title: Um Hilfe bitten
 summary: Wo Sie fragen, was Sie angeben und was Sie weglassen.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

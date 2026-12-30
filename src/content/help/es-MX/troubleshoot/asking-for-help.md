@@ -2,7 +2,7 @@
 title: Pedir ayuda
 summary: Dónde preguntar, qué incluir y qué dejar fuera.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

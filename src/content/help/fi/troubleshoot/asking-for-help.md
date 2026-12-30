@@ -2,7 +2,7 @@
 title: Avun pyytäminen
 summary: Mistä kysyä, mitä kertoa ja mitä jättää pois.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

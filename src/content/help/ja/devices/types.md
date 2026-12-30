@@ -2,7 +2,7 @@
 title: "デバイスの種類と各アシスタントの対応"
 summary: 適切な種類とインターフェースを選び、Alexa と Google がそれをどう扱うかを確認します。
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

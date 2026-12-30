@@ -2,7 +2,7 @@
 title: "Um dispositivo não aparece na Alexa ou no Google"
 summary: Por que um dispositivo não aparece no app, e como enviá-lo de novo.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

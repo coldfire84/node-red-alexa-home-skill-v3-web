@@ -2,7 +2,7 @@
 title: Kā tas darbojas
 summary: Kas notiek starp "Alexa, turn on the lamp" un jūsu Node-RED plūsmu.
 order: 1
-source: 2
+source: 3
 ---
 
 Šī vietne savieno Alexa un Google Home ar jūsu Node-RED. Šeit jūs aprakstāt savas ierīces, sasaistāt savu Alexa vai Google kontu, un Node-RED katru komandu saņem kā ziņojumu, uz kuru jūsu plūsma var reaģēt.

@@ -2,7 +2,7 @@
 title: Kā lūgt palīdzību
 summary: Kur jautāt, ko norādīt un ko neiekļaut.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

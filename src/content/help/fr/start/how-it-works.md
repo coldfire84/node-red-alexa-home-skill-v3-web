@@ -2,7 +2,7 @@
 title: Comment ça marche
 summary: Ce qui se passe entre « Alexa, allume la lampe » et votre flux Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Ce site relie Alexa et Google Home à votre propre Node-RED. Vous décrivez ici vos appareils, vous associez votre compte Alexa ou Google, et Node-RED reçoit chaque commande sous forme de message auquel votre flux peut réagir.

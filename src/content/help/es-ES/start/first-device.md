@@ -3,7 +3,7 @@ title: Añade tu primer dispositivo
 summary: Describe un dispositivo para que Alexa y Google sepan lo que puede hacer.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

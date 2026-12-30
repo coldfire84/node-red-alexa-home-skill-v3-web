@@ -2,7 +2,7 @@
 title: Lösenord och e-postadress
 summary: Byt lösenord eller e-postadress, eller kom in på ditt konto igen.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

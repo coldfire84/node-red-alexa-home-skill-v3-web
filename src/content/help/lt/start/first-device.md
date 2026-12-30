@@ -3,7 +3,7 @@ title: Pridėkite pirmąjį įrenginį
 summary: Aprašykite įrenginį, kad Alexa ir Google žinotų, ką jis gali.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

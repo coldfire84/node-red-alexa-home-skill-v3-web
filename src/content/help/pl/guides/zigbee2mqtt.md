@@ -2,7 +2,7 @@
 title: Zigbee2MQTT
 summary: Używaj Alexy i Google Home z urządzeniami Zigbee obsługiwanymi przez Zigbee2MQTT, za pomocą węzłów MQTT w Node-RED.
 order: 2
-source: 1
+source: 2
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
 ---
 

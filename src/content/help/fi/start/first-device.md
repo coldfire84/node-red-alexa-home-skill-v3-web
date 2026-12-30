@@ -3,7 +3,7 @@ title: Lisää ensimmäinen laitteesi
 summary: Kuvaa laite, jotta Alexa ja Google tietävät, mitä se osaa.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

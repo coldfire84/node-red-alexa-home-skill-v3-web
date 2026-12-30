@@ -2,7 +2,7 @@
 title: Passord og e-postadresse
 summary: Endre passordet eller e-postadressen din, eller kom inn på kontoen din igjen.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

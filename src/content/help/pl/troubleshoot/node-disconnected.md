@@ -2,7 +2,7 @@
 title: "Węzeł pokazuje disconnected"
 summary: Gdy Node-RED nie może połączyć się z usługą.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

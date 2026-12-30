@@ -2,7 +2,7 @@
 title: A Alexa diz que o dispositivo não está a responder
 summary: Verificações por ordem, para um dispositivo ou para todos.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -11,7 +11,7 @@ Primeiro, delimite o problema.
 
 - **Todos os dispositivos pararam?** Comece pelas verificações 1 a 3, sobre a conta e a ligação do Node-RED.
 - **Só um dispositivo?** Comece pelas verificações 4 a 6, sobre o fluxo desse dispositivo.
-- **Nunca funcionou?** Volte a seguir os [Primeiros passos](/help/start).
+- **Nunca funcionou?** Volte a seguir os [Primeiros passos](/help/start), passo a passo.
 
 ## 1. O nó está ligado? {#connected}
 

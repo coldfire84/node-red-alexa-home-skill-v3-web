@@ -2,7 +2,7 @@
 title: "Le nœud affiche « disconnected »"
 summary: Quand Node-RED ne parvient pas à se connecter au service.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

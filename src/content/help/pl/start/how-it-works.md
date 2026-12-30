@@ -2,7 +2,7 @@
 title: Jak to działa
 summary: Co dzieje się między „Alexa, włącz lampę” a Twoim przepływem w Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Ta strona łączy Alexę i Google Home z Twoim własnym Node-RED. Opisujesz tutaj swoje urządzenia, łączysz konto Alexa lub Google, a Node-RED odbiera każde polecenie jako wiadomość, na którą może zareagować Twój przepływ.

@@ -2,7 +2,7 @@
 title: "助けを求める"
 summary: どこで質問するか、何を含めるか、何を省くか。
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

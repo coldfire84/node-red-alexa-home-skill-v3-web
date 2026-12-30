@@ -2,7 +2,7 @@
 title: Parole un e-pasta adrese
 summary: Mainiet paroli vai e-pasta adresi vai atgūstiet piekļuvi savam kontam.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

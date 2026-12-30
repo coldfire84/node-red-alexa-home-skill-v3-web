@@ -2,7 +2,7 @@
 title: "制限に達した"
 summary: アカウントとデバイスごとの制限と、それがリセットされるタイミング。
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

@@ -2,7 +2,7 @@
 title: Un dispositivo non compare in Alexa o Google
 summary: Perché un dispositivo non compare nell'app, e come inviarlo di nuovo.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

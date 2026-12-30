@@ -2,7 +2,7 @@
 title: En enhet saknas i Alexa eller Google
 summary: Varför en enhet inte visas i appen, och hur du skickar den igen.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

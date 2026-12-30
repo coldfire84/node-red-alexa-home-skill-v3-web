@@ -2,7 +2,7 @@
 title: Kiekvienos sąsajos pranešimai
 summary: Ką kiekvienai komandai turi msg.command ir msg.payload.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

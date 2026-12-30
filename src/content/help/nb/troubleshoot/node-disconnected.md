@@ -2,7 +2,7 @@
 title: Noden sier disconnected
 summary: Når Node-RED ikke kan koble seg til tjenesten.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

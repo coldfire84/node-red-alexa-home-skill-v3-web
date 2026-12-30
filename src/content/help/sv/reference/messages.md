@@ -2,7 +2,7 @@
 title: Meddelanden för varje gränssnitt
 summary: Vad msg.command och msg.payload innehåller för varje kommando.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

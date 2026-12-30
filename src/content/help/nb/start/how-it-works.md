@@ -2,7 +2,7 @@
 title: Slik fungerer det
 summary: Hva som skjer mellom "Alexa, turn on the lamp" og flyten din i Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Dette nettstedet kobler Alexa og Google Home til ditt eget Node-RED. Du beskriver enhetene dine her, kobler til Alexa- eller Google-kontoen din, og Node-RED mottar hver kommando som en melding som flyten din kan reagere på.

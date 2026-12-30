@@ -2,7 +2,7 @@
 title: Alexa sier at enheten ikke svarer
 summary: Sjekker i rekkefølge, for én enhet eller for alle.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -11,7 +11,7 @@ Snevre inn problemet først.
 
 - **Har alle enheter sluttet å virke?** Begynn med sjekk 1 til 3, for kontoen og tilkoblingen til Node-RED.
 - **Én enhet?** Begynn med sjekk 4 til 6, for flyten til den enheten.
-- **Har det aldri virket?** Gå gjennom [Kom i gang](/help/start) på nytt.
+- **Har det aldri virket?** Gå gjennom [Kom i gang](/help/start) på nytt, steg for steg.
 
 ## 1. Er noden tilkoblet? {#connected}
 

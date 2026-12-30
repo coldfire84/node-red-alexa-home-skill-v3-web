@@ -2,7 +2,7 @@
 title: "インターフェースごとのメッセージ"
 summary: 各コマンドで msg.command と msg.payload に入る内容。
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

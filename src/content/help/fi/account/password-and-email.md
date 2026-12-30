@@ -2,7 +2,7 @@
 title: Salasana ja sähköpostiosoite
 summary: Vaihda salasanasi tai sähköpostiosoitteesi tai pääse takaisin tilillesi.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

@@ -2,7 +2,7 @@
 title: Atingiu um limite
 summary: Os limites por conta e por dispositivo, e quando são repostos.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---
