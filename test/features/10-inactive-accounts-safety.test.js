@@ -263,7 +263,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     Devices.deleteMany = () => Promise.reject(new Error('database went away'));
     let res;
     try {
-      res = await browser.delete('/account/' + u._id).set('Origin', SITE_ORIGIN);
+      res = await fixtures.deleteAccount(browser, u._id);
     } finally {
       Devices.deleteMany = realDeleteMany;
     }
@@ -298,7 +298,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const unverified = await user({}, ['topics']);
     const topicsBefore = await Topics.countDocuments({});
     const browser = await fixtures.login(app, unverified);
-    const res = await browser.delete('/account/' + unverified._id).set('Origin', SITE_ORIGIN);
+    const res = await fixtures.deleteAccount(browser, unverified._id);
     assert.equal(res.status, 202);
     assert.equal(await Topics.countDocuments({}), topicsBefore);
     assert.equal(await Topics.countDocuments({ _id: other.topics }), 1);
@@ -413,7 +413,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const bySelf = await fullAccount();
     const browser = await fixtures.login(app, bySelf);
     await withLateRecords(bySelf, async () => {
-      const res = await browser.delete('/account/' + bySelf._id).set('Origin', SITE_ORIGIN);
+      const res = await fixtures.deleteAccount(browser, bySelf._id);
       assert.equal(res.status, 202);
     });
     assert.deepEqual(Object.values(await leftOf(bySelf)), [0, 0, 0, 0, 0, 0, 0]);

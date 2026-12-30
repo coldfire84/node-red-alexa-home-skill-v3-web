@@ -1364,6 +1364,13 @@ router.delete(
   '/account/:user_id',
   defaultLimiter,
   ensureAuthenticated,
+  // Only from this site's own pages (My Account, Admin, Accounts): the
+  // session's token in the X-CSRF-Token header. Nothing is changed without it
+  function (req, res, next) {
+    if (typeof req.get(csrf.HEADER) !== 'string' || !csrf.valid(req))
+      return res.status(403).type('text/plain').send(req.t('api.pageExpired'));
+    next();
+  },
   async (req, res) => {
     try {
       var userId = req.params.user_id;

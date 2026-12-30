@@ -1092,9 +1092,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const a = await link(user, alexa, ALEXA_REDIRECT);
       await withGatewayTokens(user);
       const browser = await fixtures.login(app, user);
-      const res = await browser
-        .delete('/account/' + user._id)
-        .set('Origin', SITE_ORIGIN);
+      const res = await fixtures.deleteAccount(browser, user._id);
       assert.equal(res.status, 202);
       assert.equal((await devices(a.access_token)).status, 401);
       for (const model of [

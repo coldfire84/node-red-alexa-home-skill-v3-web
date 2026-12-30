@@ -12,7 +12,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const accountDeletion = require(path.join(SRC, 'services', 'account-deletion'));
   const deleted = require(path.join(SRC, 'services', 'deleted-accounts'));
   const inactive = require(path.join(SRC, 'services', 'inactive-accounts'));
-  const remove = (agent, account) => agent.delete('/account/' + account._id).set('Origin', SITE_ORIGIN);
+  const remove = (agent, account) => fixtures.deleteAccount(agent, account._id);
 
   const admin = await fixtures.createUser({ superuser: true });
   const adminAgent = await fixtures.login(app, admin);

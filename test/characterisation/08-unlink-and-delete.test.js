@@ -19,7 +19,7 @@ module.exports = async (t, { app, fixtures }) => {
   await t.test('users cannot delete another user\'s account', async () => {
     const victim = await fixtures.createUser();
     const agent = await fixtures.login(app, await fixtures.createUser());
-    const res = await agent.delete('/account/' + victim._id).set('Origin', SITE_ORIGIN);
+    const res = await fixtures.deleteAccount(agent, victim._id);
     assert.equal(res.status, 401);
     assert.ok(await Account.findById(victim._id));
   });
@@ -29,7 +29,7 @@ module.exports = async (t, { app, fixtures }) => {
     await fixtures.createDevice(user);
     await fixtures.bearerToken(user);
     const agent = await fixtures.login(app, user);
-    const res = await agent.delete('/account/' + user._id).set('Origin', SITE_ORIGIN);
+    const res = await fixtures.deleteAccount(agent, user._id);
     assert.equal(res.status, 202);
     assert.equal(await Account.findById(user._id), null);
     assert.equal(await Devices.countDocuments({ username: user.username }), 0);

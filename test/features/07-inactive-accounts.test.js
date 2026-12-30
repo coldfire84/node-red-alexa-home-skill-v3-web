@@ -243,7 +243,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(await footprint(unused), before);
     assert.ok(Object.values(before).every((n) => n > 0), 'something of each kind to delete');
     const browser = await fixtures.login(app, self);
-    const res = await browser.delete('/account/' + self._id).set('Origin', SITE_ORIGIN);
+    const res = await fixtures.deleteAccount(browser, self._id);
     assert.equal(res.status, 202);
     const mailer = fakeMailer();
     await run([unused], { apply: true, now: at('2028-12-10T03:00Z'), mailer });

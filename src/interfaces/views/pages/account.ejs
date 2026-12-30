@@ -138,8 +138,12 @@ function deleteAccount(id) {
     $.ajax({
       url:"/account/" + id,
       type: 'DELETE',
+      headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
       success: function(data){
         document.location.reload();
+      },
+      error: function(xhr){
+        if (xhr.responseText) tell(xhr.responseText);
       }
     });
   });
