@@ -317,6 +317,8 @@ module.exports = async (t, { SRC }) => {
             get(target, prop) {
               const v = target[prop];
               if (typeof v !== 'function') return v;
+              // Cursors as they are
+              if (prop === 'find') return v.bind(target);
               return async (...args) => {
                 const result = await v.apply(target, args);
                 if (prop === 'updateOne' && !tookOver) {

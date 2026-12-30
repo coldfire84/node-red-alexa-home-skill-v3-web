@@ -26,7 +26,7 @@
 //              accounts publish on command/ or message/, read state/,
 //              response/, presence/ or availability/, or publish on
 //              availability/platform or another account's availability/
-//              topic (mqtt-topics.js wideAcl()): logged
+//              topic (mqtt-topics.js isWideAcl()): logged
 //              once at start-up and shown on the Admin statistics page
 //   'failed'   the check could not read the ACLs
 // superuserCount(): accounts with the superuser flag and an MQTT password,
@@ -109,10 +109,20 @@ async function checkNotificationAsync(Acls, accounts) {
 // Whether accounts have more than the narrow access (see above)
 async function checkAccessAsync(Acls, accounts) {
   try {
-    const documents = await Acls.countDocuments(mqttTopics.wideAcl());
-    const own = await accounts.countDocuments(
-      mqttTopics.accountsWithWideAcls()
-    );
+    // Every write entry, judged by topic filter matching (mqtt-topics.js
+    // isWideAcl()); there are few of them
+    const documents = (
+      await Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
+        .lean()
+        .exec()
+    ).filter((acl) => mqttTopics.isWideAcl(acl)).length;
+    const own = (
+      await accounts
+        .find(mqttTopics.ACCOUNTS_WITH_WRITE_ACL(), {
+          projection: { username: 1, acls: 1 },
+        })
+        .toArray()
+    ).filter(mqttTopics.accountHasWideAcl).length;
     if (documents === 0 && own === 0) return 'narrow';
     logger.log(
       'info',

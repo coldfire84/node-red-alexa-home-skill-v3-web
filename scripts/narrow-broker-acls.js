@@ -218,8 +218,14 @@ async function upsertAllAsync(acls, docs) {
 
 /** Counts from the accounts, read once. */
 async function readAccountsAsync(db, serviceUser) {
-  const { isSafeLevel, accountsWithWideAcls } = topicsModule();
-  const found = { unsafe: 0, superusers: 0, ownAcls: 0, service: false };
+  const { isSafeLevel, accountHasWideAcl } = topicsModule();
+  const found = {
+    unsafe: 0,
+    superusers: 0,
+    ownAcls: 0,
+    ownWide: 0,
+    service: false,
+  };
   const cursor = db
     .collection('accounts')
     .find(
@@ -230,14 +236,12 @@ async function readAccountsAsync(db, serviceUser) {
     if (!isSafeLevel(account.username)) found.unsafe += 1;
     if (Array.isArray(account.acls) && account.acls.length > 0)
       found.ownAcls += 1;
+    if (accountHasWideAcl(account)) found.ownWide += 1;
     if (account.superuser !== true) continue;
     if (account.username === serviceUser) found.service = true;
     else if (typeof account.password === 'string' && account.password !== '')
       found.superusers += 1;
   }
-  found.ownWide = await db
-    .collection('accounts')
-    .countDocuments(accountsWithWideAcls());
   return found;
 }
 
@@ -299,7 +303,7 @@ async function narrowAsync(
     lockCheckEvery = LOCK_RENEW_EVERY,
   }
 ) {
-  const { wideAcl } = topicsModule();
+  const { isWideAcl, WRITE_ACL } = topicsModule();
   const acls = db.collection('acls');
   const wide = wideAcls();
   const narrow = narrowAcls();
@@ -307,9 +311,10 @@ async function narrowAsync(
   const counts = {
     wideDocs: await acls.countDocuments({ $or: wide }),
     narrowMissing: 0,
-    otherWide: await acls.countDocuments({
-      $and: [wideAcl(), { $nor: wide }],
-    }),
+    // Judged by topic filter matching (mqtt-topics.js isWideAcl())
+    otherWide: (
+      await acls.find({ $and: [WRITE_ACL(), { $nor: wide }] }).toArray()
+    ).filter((acl) => isWideAcl(acl)).length,
     ownAcls: found.ownAcls,
     ownWide: found.ownWide,
     unsafeUsernames: found.unsafe,
@@ -403,8 +408,9 @@ async function rollbackAsync(db, { apply, log }) {
       await lock.assertAsync();
       counts.wideAdded = await upsertAllAsync(acls, wide);
       await lock.assertAsync();
-      counts.narrowDeleted = (await acls.deleteMany({ $or: narrow }))
-        .deletedCount;
+      counts.narrowDeleted = (
+        await acls.deleteMany({ $or: narrow })
+      ).deletedCount;
       return counts;
     },
     log

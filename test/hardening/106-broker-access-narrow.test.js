@@ -95,12 +95,12 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     } finally {
       await accounts.updateOne({ _id: user._id }, { $unset: { acls: 1 } });
     }
-    const count = Acls.countDocuments;
-    Acls.countDocuments = () => Promise.reject(new Error('read refused'));
+    const find = Acls.find;
+    Acls.find = () => ({ lean: () => ({ exec: () => Promise.reject(new Error('read refused')) }) });
     try {
       assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'failed');
     } finally {
-      Acls.countDocuments = count;
+      Acls.find = find;
     }
     assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
   });

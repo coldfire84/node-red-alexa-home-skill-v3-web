@@ -49,6 +49,14 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       { topic: 'availability/alice/+', acc: 2 },
       { topic: 'availability/%u/+', acc: 3 },
       { topic: '+/platform', acc: 2 },
+      // Under availability/%u, but a user named platform reaches the
+      // platform's topic (a/# matches a)
+      { topic: 'availability/%u/#', acc: 2 },
+      { topic: 'availability/%u', acc: 2 },
+      // Placeholders at the first level: a username can be "availability"
+      { topic: '%u/#', acc: 2 },
+      { topic: '%u/+/+', acc: 2 },
+      { topic: '%c/#', acc: 2 },
     ]) {
       const extra = await Acls.create(doc);
       try {
@@ -57,8 +65,13 @@ module.exports = async (t, { app, SRC, fixtures }) => {
         await Acls.deleteOne({ _id: extra._id });
       }
     }
-    // Reading it is not wide, nor an account's own availability pattern
-    for (const doc of [{ topic: 'availability/%u/#', acc: 2 }]) {
+    // Reading it is not wide; only the exact shipped write pattern is
+    // exempt, and other kinds' write patterns stay narrow
+    for (const doc of [
+      { topic: 'availability/platform', acc: 4 },
+      { topic: 'availability/%u/+', acc: 2 },
+      { topic: 'state/%u/#', acc: 2 },
+    ]) {
       const extra = await Acls.create(doc);
       try {
         assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow', doc.topic + ' ' + doc.acc);
@@ -82,6 +95,9 @@ module.exports = async (t, { app, SRC, fixtures }) => {
         [{ topic: 'availability/someone-else/+', acc: 2 }],
         [{ topic: 'availability/+/+', acc: 2 }],
         [{ topic: 'state/' + user.username + '/#', acc: 2 }, { topic: 'availability/platform', acc: 3 }],
+        [{ topic: 'availability/#', acc: 2 }],
+        [{ topic: '+/+', acc: 2 }],
+        [{ topic: '#', acc: 2 }],
       ]) {
         await own(acls);
         assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'wide', JSON.stringify(acls));
@@ -98,15 +114,52 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
   });
 
-  await t.test('the narrowing script counts the same own lists as wide', async () => {
+  await t.test('topic filter matching decides; an account named platform cannot reach the platform topic through its own list', async () => {
+    assert.equal(topics.filterMatches('availability/platform/#', 'availability/platform'), true);
+    assert.equal(topics.filterMatches('availability/platform/+', 'availability/platform'), false);
+    assert.equal(topics.filterMatches('availability/+', 'availability/platform'), true);
+    assert.equal(topics.filterMatches('+/+/+', 'availability/platform'), false);
+    // Own lists of an account named platform
+    assert.equal(topics.isWideAcl({ topic: 'availability/platform/+', acc: 2 }, 'platform'), false, 'its own installs');
+    assert.equal(topics.isWideAcl({ topic: 'availability/platform/#', acc: 2 }, 'platform'), true, 'reaches availability/platform');
+    assert.equal(topics.isWideAcl({ topic: 'availability/%u/#', acc: 2 }, 'platform'), true);
+    assert.equal(topics.isWideAcl({ topic: 'availability/platform', acc: 2 }, 'platform'), true);
+    assert.equal(topics.isWideAcl({ topic: '%u/#', acc: 2 }, 'availability'), true, 'an account named availability');
+    assert.equal(topics.isWideAcl({ topic: '%u/#', acc: 2 }, 'alice'), false, 'its own alice/ tree');
+    // Both stores through the start-up check: an account named platform
+    const accounts = fixtures.Account.collection;
+    const platform = await fixtures.createUser({ username: 'platform' }).catch(() => null);
+    const owner = platform || (await fixtures.createUser());
+    const name = platform ? 'platform' : owner.username;
+    try {
+      await accounts.updateOne({ _id: owner._id }, { $set: { username: 'platform', acls: [{ topic: 'availability/platform/#', acc: 2 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'wide', 'own list of platform');
+      await accounts.updateOne({ _id: owner._id }, { $set: { acls: [{ topic: 'availability/platform/+', acc: 2 }] } });
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    } finally {
+      await accounts.updateOne({ _id: owner._id }, { $set: { username: name }, $unset: { acls: 1 } });
+    }
+  });
+
+  await t.test('the narrowing script counts the same documents and own lists as wide', async () => {
+    const path = require('path');
+    const narrow = require(path.join(SRC, '..', 'scripts', 'narrow-broker-acls.js'));
+    const db = fixtures.Account.db.db;
     const user = await fixtures.createUser();
     const accounts = fixtures.Account.collection;
+    const extra = await Acls.create({ topic: '%u/#', acc: 2 });
     try {
       await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'availability/platform', acc: 2 }] } });
-      assert.equal(await accounts.countDocuments(topics.accountsWithWideAcls()), 1);
+      let counts = await narrow.narrowAsync(db, { apply: false, serviceUser: process.env.MQTT_USER, broker: null });
+      assert.equal(counts.otherWide, 1);
+      assert.equal(counts.ownWide, 1);
       await accounts.updateOne({ _id: user._id }, { $set: { acls: [{ topic: 'availability/' + user.username + '/+', acc: 2 }] } });
-      assert.equal(await accounts.countDocuments(topics.accountsWithWideAcls()), 0);
+      await Acls.deleteOne({ _id: extra._id });
+      counts = await narrow.narrowAsync(db, { apply: false, serviceUser: process.env.MQTT_USER, broker: null });
+      assert.equal(counts.otherWide, 0);
+      assert.equal(counts.ownWide, 0);
     } finally {
+      await Acls.deleteOne({ _id: extra._id });
       await accounts.updateOne({ _id: user._id }, { $unset: { acls: 1 } });
     }
   });

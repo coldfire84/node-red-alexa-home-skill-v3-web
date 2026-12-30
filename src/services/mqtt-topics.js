@@ -185,70 +185,89 @@ const accountsWithWritableNotification = () => ({
   acls: { $elemMatch: writableNotificationAcl() },
 });
 
-// The ACL entries that give accounts more than the narrow table: write or
-// read and write (acc 2 or 3) on command/, message/ or a wildcard first
-// level, or read and write (acc 3) on state/, response/, presence/ or
-// availability/. And on availability/, write (acc 2) anywhere but an
-// account's own topics: availability/platform, or another account's
-// topic. In "acls" that is any availability/ document not under
-// availability/%u (wideAcl()); in an account's own list (accounts.acls,
-// which go-auth reads before the patterns), one whose second level is not
-// the account's username (accountsWithWideAcls())
-const ownWideAcl = () => ({
-  $or: [
-    { topic: /^(command|message|\+|#)(\/|$)/, acc: { $in: [2, 3] } },
-    { topic: /^(state|response|presence|availability)(\/|$)/, acc: 3 },
-  ],
-});
-const wideAcl = () => ({
-  $or: ownWideAcl().$or.concat({
-    $and: [
-      { topic: /^availability(\/|$)/ },
-      { topic: { $not: /^availability\/%u(\/|$)/ } },
-      { acc: { $in: [2, 3] } },
-    ],
-  }),
-});
-// An entry in an account's own list that writes on availability/ under
-// another name than the account's own
-const writesOthersAvailability = {
-  $anyElementTrue: [
-    {
-      $map: {
-        input: { $cond: [{ $isArray: '$acls' }, '$acls', []] },
-        as: 'acl',
-        in: {
-          $and: [
-            { $in: ['$$acl.acc', [2, 3]] },
-            {
-              $regexMatch: {
-                input: { $ifNull: [{ $toString: '$$acl.topic' }, ''] },
-                regex: '^availability(/|$)',
-              },
-            },
-            {
-              $ne: [
-                {
-                  $arrayElemAt: [
-                    { $split: [{ $toString: '$$acl.topic' }, '/'] },
-                    1,
-                  ],
-                },
-                '$username',
-              ],
-            },
-          ],
-        },
-      },
-    },
-  ],
-};
-const accountsWithWideAcls = () => ({
-  $or: [
-    { acls: { $elemMatch: ownWideAcl() } },
-    { $expr: writesOthersAvailability },
-  ],
-});
+// Whether an MQTT topic filter matches a topic: "+" is one level, "#" the
+// level it stands at and every level below (so a/# matches a too)
+function filterMatches(filter, topic) {
+  const f = String(filter).split('/');
+  const t = String(topic).split('/');
+  for (let i = 0; i < f.length; i += 1) {
+    if (f[i] === '#') return i === f.length - 1;
+    if (i >= t.length || (f[i] !== '+' && f[i] !== t[i])) return false;
+  }
+  return f.length === t.length;
+}
+
+// Whether a filter (placeholders already replaced) written by the account
+// username can match availability/platform, or a topic under another
+// account's availability/<name>/: a wildcard or another name at the
+// second level with a level below it
+function reachesOthersAvailability(filter, username) {
+  if (filterMatches(filter, PLATFORM_AVAILABILITY)) return true;
+  const f = String(filter).split('/');
+  if (!['availability', '+', '#'].includes(f[0])) return false;
+  if (f[0] === '#' || f[1] === '#' || f[1] === '+') return true;
+  return f.length >= 3 && f[1] !== username;
+}
+
+// The names %u (the username) and %c (the client id) are tried with in a
+// document in "acls", where they stand for any account: the kinds and the
+// platform's own level, which a username could equal, and any other name
+const PLACEHOLDER_NAMES = TOPICS.map((t) => t.kind).concat([
+  'platform',
+  'someone-else',
+]);
+const expand = (topic, name, client) =>
+  topic.split('%u').join(name).split('%c').join(client);
+
+// One expanded write filter (acc 2 or 3) of the account username: wide on
+// command/, message/ or a wildcard first level, read and write (acc 3) on
+// state/, response/, presence/ or availability/, or reaching
+// availability/platform or another account's availability/ topic
+function isWideFilter(topic, acc, username) {
+  const first = topic.split('/')[0];
+  if (['command', 'message', '+', '#'].includes(first)) return true;
+  if (
+    acc === 3 &&
+    ['state', 'response', 'presence', 'availability'].includes(first)
+  )
+    return true;
+  return reachesOthersAvailability(topic, username);
+}
+
+/**
+ * Whether one ACL entry gives accounts more than the narrow table (see
+ * isWideFilter). username: the account an entry of its own list
+ * (accounts.acls, which go-auth reads before the patterns) belongs to;
+ * left out for a document in "acls", whose %u and %c then stand for every
+ * account. The shipped availability/%u/+ write pattern is the one
+ * availability/ document that is not wide.
+ */
+function isWideAcl(acl, username) {
+  if (!acl || typeof acl.topic !== 'string' || ![2, 3].includes(acl.acc))
+    return false;
+  if (username === undefined) {
+    if (acl.topic === AVAILABILITY_PATTERN && acl.acc === 2) return false;
+    return PLACEHOLDER_NAMES.some((name) =>
+      PLACEHOLDER_NAMES.some((client) =>
+        isWideFilter(expand(acl.topic, name, client), acl.acc, name)
+      )
+    );
+  }
+  return PLACEHOLDER_NAMES.some((client) =>
+    isWideFilter(expand(acl.topic, String(username), client), acl.acc, username)
+  );
+}
+
+/** Whether an account ({ username, acls }) has a wide entry of its own. */
+const accountHasWideAcl = (account) =>
+  Boolean(account) &&
+  Array.isArray(account.acls) &&
+  account.acls.some((acl) => isWideAcl(acl, account.username));
+
+// The queries that find every candidate (any write entry); isWideAcl() and
+// accountHasWideAcl() decide
+const WRITE_ACL = () => ({ acc: { $in: [2, 3] } });
+const ACCOUNTS_WITH_WRITE_ACL = () => ({ 'acls.acc': { $in: [2, 3] } });
 
 // A notification to the add-in (system/<name>), or null when the username
 // or name is not one safe level
@@ -297,8 +316,11 @@ module.exports = {
   isSafeLevel,
   writableNotificationAcl,
   accountsWithWritableNotification,
-  wideAcl,
-  accountsWithWideAcls,
+  filterMatches,
+  isWideAcl,
+  accountHasWideAcl,
+  WRITE_ACL,
+  ACCOUNTS_WITH_WRITE_ACL,
   notificationSystemTopic,
   notificationUserTopic,
   commandTopic,
