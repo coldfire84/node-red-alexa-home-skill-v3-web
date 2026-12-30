@@ -131,24 +131,22 @@ router.get(
             'debug',
             '[Oauth2] Starting Auth for application:' + application.title
           );
-          // The exact redirect URLs registered for the client, or while
-          // it has none, its redirect hosts with https only
+          // One of the exact redirect URLs registered for the client. A
+          // client with none cannot start linking
           var check = redirectAllowed(application, redirectURI);
-          if (check.allowed && check.hostOnly) {
-            // TODO(0.60.1): the follow-up patch that enforces the redirect
-            // check at the token endpoint also ends this host match: a
-            // client with no redirect URLs then cannot start linking
-            logger.log(
-              'warn',
-              '[Oauth2] Redirect checked by host only: no redirect URLs are registered for ' +
-                application.title
-            );
-          }
           var pkce = check.allowed && oauthServer.pkceProblem(areq);
           if (pkce) {
             done(invalidRequest('ERROR: ' + pkce), false);
           } else if (check.allowed) {
             done(null, application, redirectURI);
+          } else if (check.noList) {
+            done(
+              invalidRequest(
+                'ERROR: no redirect URLs are registered for ' +
+                  application.title
+              ),
+              false
+            );
           } else {
             done(
               invalidRequest(

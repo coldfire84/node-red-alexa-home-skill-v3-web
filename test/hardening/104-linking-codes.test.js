@@ -130,14 +130,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     refusedGrant(await exchangeCode(grant.code), 'the old code');
   });
 
-  await t.test('a different redirect_uri at the token endpoint is logged, without the code, and still answered', async () => {
+  await t.test('a different redirect_uri at the token endpoint is refused and logged, without the code; the code stays usable', async () => {
     const code = await authorize(await fixtures.createUser());
     const { result, lines } = await logged(() => exchangeCode(code, { redirect_uri: 'https://pitangui.amazon.com/api/skill/link/OTHER' }));
-    assert.equal(result.status, 200);
+    refusedGrant(result, 'a different redirect_uri');
     const warnings = lines.filter((l) => l.startsWith('warn') && /redirect_uri/.test(l));
     assert.equal(warnings.length, 1, lines.join(' | '));
     assert.ok(!warnings[0].includes(code), 'the code is not logged');
     assert.ok(warnings[0].includes(alexa.title));
+    assert.match(warnings[0], /\(refused\)/);
+    assert.equal((await oauthModels.GrantCode.findOne({ code }).lean()).codeUsedAt, null, 'not used up');
+    assert.equal((await exchangeCode(code)).status, 200, 'the right redirect_uri still exchanges it');
     // The same redirect logs no warning
     const again = await authorize(await fixtures.createUser());
     const same = await logged(() => exchangeCode(again));
