@@ -2,7 +2,7 @@
 title: Mazgas rodo „disconnected“
 summary: Kai Node-RED negali prisijungti prie paslaugos.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

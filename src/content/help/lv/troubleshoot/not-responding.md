@@ -2,7 +2,7 @@
 title: Alexa saka, ka ierīce neatbild
 summary: Pārbaudes secībā – vienai ierīcei vai visām.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

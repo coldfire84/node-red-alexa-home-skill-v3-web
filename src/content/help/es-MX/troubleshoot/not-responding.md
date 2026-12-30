@@ -2,7 +2,7 @@
 title: Alexa dice que el dispositivo no responde
 summary: Comprobaciones en orden, para un dispositivo o para todos.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -11,7 +11,7 @@ Primero, acota el problema.
 
 - **¿Dejaron de funcionar todos los dispositivos?** Empieza por las comprobaciones 1 a 3, para la cuenta y la conexión de Node-RED.
 - **¿Solo uno?** Empieza por las comprobaciones 4 a 6, para el flujo de ese dispositivo.
-- **¿No funcionó nunca?** Repasa de nuevo [Primeros pasos](/help/start).
+- **¿No funcionó nunca?** Repasa de nuevo [Primeros pasos](/help/start), paso a paso.
 
 ## 1. ¿Está conectado el nodo? {#connected}
 
@@ -34,7 +34,7 @@ Con **Auto Acknowledge** desactivado, tu flujo debe responder en menos de 2 segu
 
 ## 5. ¿Está activado Informar del estado sin que se envíe estado? {#report-state}
 
-Si **Informar del estado** está activado pero tu flujo nunca envía estado, Alexa puede mostrar el dispositivo como que no responde. Envía el estado o desactiva Informar del estado: consulta [informar del estado](/help/state/report-state).
+Si **Informar del estado** está activado pero tu flujo nunca envía estado, Alexa puede mostrar el dispositivo como que no responde. Envía el estado o desactiva Informar del estado. Consulta [informar del estado](/help/state/report-state).
 
 ## 6. ¿Se cambió el nombre del dispositivo o se modificó? {#renamed}
 

@@ -1,8 +1,9 @@
 'use strict';
 // Who changed what on the Admin pages that keep an audit (the scheduled
 // tasks page, and the data requests handled on Admin, Data requests): one
-// document per change, kept for two years. A data request record holds no
-// detail of the person who asked: no username, address or account id.
+// document per change, kept for two years. A data request record holds the
+// account's internal id and no other detail of the person who asked: no
+// username or address.
 const mongoose = require('./mongoose');
 
 const RETENTION_DAYS = 2 * 365;
@@ -19,6 +20,9 @@ const AdminAudit = new mongoose.Schema(
     // Data requests: started (written before the action), then done or
     // failed. Still started: the action did not finish.
     outcome: String,
+    // Data requests: the account's internal id (24 hex characters); records
+    // from before 0.61.1 may lack it
+    accountId: String,
     // For schedule: the old and new hour
     from: mongoose.Schema.Types.Mixed,
     to: mongoose.Schema.Types.Mixed,

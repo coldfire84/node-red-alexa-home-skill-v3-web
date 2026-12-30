@@ -2,7 +2,7 @@
 title: "A Alexa diz que o dispositivo não está respondendo"
 summary: Verificações em ordem, para um dispositivo ou para todos.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

@@ -2,7 +2,7 @@
 title: Jūs esat sasniedzis ierobežojumu
 summary: Ierobežojumi kontam un ierīcei un kad tie tiek atiestatīti.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

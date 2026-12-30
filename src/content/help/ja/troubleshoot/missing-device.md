@@ -2,7 +2,7 @@
 title: "Alexa または Google にデバイスが表示されない"
 summary: デバイスがアプリに表示されない理由と、もう一度送る方法。
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

@@ -2,7 +2,7 @@
 title: Password e indirizzo email
 summary: Cambia la password o l'indirizzo email, o rientra nel tuo account.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

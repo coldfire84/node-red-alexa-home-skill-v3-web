@@ -2,7 +2,7 @@
 title: Näin se toimii
 summary: Mitä tapahtuu lauseen "Alexa, turn on the lamp" ja Node-RED-työnkulkusi välillä.
 order: 1
-source: 2
+source: 3
 ---
 
 Tämä sivusto yhdistää Alexan ja Google Homen omaan Node-REDiisi. Kuvaat laitteesi täällä, linkität Alexa- tai Google-tilisi, ja Node-RED saa jokaisen komennon viestinä, johon työnkulkusi voi reagoida.

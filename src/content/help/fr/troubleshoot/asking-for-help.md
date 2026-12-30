@@ -2,7 +2,7 @@
 title: Demander de l'aide
 summary: Où demander, quoi indiquer et quoi laisser de côté.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

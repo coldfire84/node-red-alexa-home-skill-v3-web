@@ -2,7 +2,7 @@
 title: "Hasło i adres e-mail"
 summary: Zmień hasło lub adres e-mail albo odzyskaj dostęp do konta.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

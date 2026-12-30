@@ -1126,6 +1126,9 @@ p,li,figcaption{text-wrap:pretty}
 .admin-console [tabindex="-1"]:focus{outline:none}
 .dt-wrap:focus-visible{outline:2px solid var(--arrive);outline-offset:-2px}
 .dr-empty-stores{font-size:12.5px}
+.dr-id{font:500 13px var(--f-mono);color:var(--ink);letter-spacing:0;overflow-wrap:anywhere}
+.dt td.dr-id{font-size:12.5px;color:var(--ink-2)}
+.kv dd.dr-id-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:7px;padding-bottom:7px}
 .dr-find-label{display:block;font:600 14px var(--f-text);color:var(--ink);margin-bottom:8px}
 .dr-find-row{display:flex;gap:8px;max-width:720px}
 .dr-find-field{position:relative;flex:1 1 auto;min-width:0}

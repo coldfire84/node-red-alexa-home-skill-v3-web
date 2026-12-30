@@ -2,7 +2,7 @@
 title: Viestit rajapinnoittain
 summary: Mitä msg.command ja msg.payload sisältävät kunkin komennon kohdalla.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

@@ -2,7 +2,7 @@
 title: Du har nått en gräns
 summary: Gränserna per konto och enhet, och när de återställs.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

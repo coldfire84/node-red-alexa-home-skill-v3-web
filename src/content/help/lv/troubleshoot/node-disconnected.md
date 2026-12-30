@@ -2,7 +2,7 @@
 title: Mezgls rāda "disconnected"
 summary: Kad Node-RED nevar savienoties ar pakalpojumu.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

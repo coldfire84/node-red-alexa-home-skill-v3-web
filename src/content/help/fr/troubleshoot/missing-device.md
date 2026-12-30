@@ -2,7 +2,7 @@
 title: Un appareil manque dans Alexa ou Google
 summary: Pourquoi un appareil n'apparaît pas dans l'application, et comment l'envoyer à nouveau.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

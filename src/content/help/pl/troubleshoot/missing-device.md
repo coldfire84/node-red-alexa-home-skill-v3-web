@@ -2,7 +2,7 @@
 title: "Urządzenia brakuje w Aleksie lub Google"
 summary: Dlaczego urządzenie nie pojawia się w aplikacji i jak wysłać je ponownie.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

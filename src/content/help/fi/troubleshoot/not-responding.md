@@ -2,7 +2,7 @@
 title: Alexa sanoo, että laite ei vastaa
 summary: Tarkistukset järjestyksessä yhdelle laitteelle tai kaikille.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

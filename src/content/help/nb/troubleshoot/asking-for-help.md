@@ -2,7 +2,7 @@
 title: Be om hjelp
 summary: Hvor du spør, hva du tar med, og hva du utelater.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

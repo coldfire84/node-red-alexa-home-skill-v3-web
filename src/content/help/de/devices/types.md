@@ -2,7 +2,7 @@
 title: Gerätetypen und was jeder Assistent unterstützt
 summary: Wählen Sie den richtigen Typ und die richtigen Schnittstellen, und sehen Sie, was Alexa und Google damit machen.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

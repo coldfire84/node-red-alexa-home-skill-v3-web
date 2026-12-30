@@ -2,7 +2,7 @@
 title: "Alexa mówi, że urządzenie nie odpowiada"
 summary: Kontrole po kolei, dla jednego urządzenia lub dla wszystkich.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

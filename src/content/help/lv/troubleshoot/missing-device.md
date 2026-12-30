@@ -2,7 +2,7 @@
 title: Ierīce nav redzama Alexa vai Google
 summary: Kāpēc ierīce neparādās lietotnē un kā to nosūtīt vēlreiz.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

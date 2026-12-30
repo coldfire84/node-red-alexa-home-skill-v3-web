@@ -3,7 +3,7 @@ title: Lägg till din första enhet
 summary: Beskriv en enhet så att Alexa och Google vet vad den kan göra.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

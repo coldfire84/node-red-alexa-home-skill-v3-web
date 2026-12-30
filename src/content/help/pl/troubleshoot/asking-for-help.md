@@ -2,7 +2,7 @@
 title: "Prośba o pomoc"
 summary: Gdzie pytać, co podać i czego nie podawać.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

@@ -2,7 +2,7 @@
 title: Įrenginių tipai ir ką palaiko kiekvienas asistentas
 summary: Pasirinkite tinkamą tipą ir sąsajas ir sužinokite, ką su jais daro Alexa ir Google.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

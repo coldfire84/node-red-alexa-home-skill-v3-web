@@ -2,7 +2,7 @@
 title: Passwort und E-Mail-Adresse
 summary: Ändern Sie Ihr Passwort oder Ihre E-Mail-Adresse, oder kommen Sie wieder in Ihr Konto.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

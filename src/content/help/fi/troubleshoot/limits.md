@@ -2,7 +2,7 @@
 title: Olet saavuttanut rajan
 summary: Tili- ja laitekohtaiset rajat ja milloin ne nollautuvat.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

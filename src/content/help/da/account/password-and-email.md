@@ -2,7 +2,7 @@
 title: Adgangskode og e-mailadresse
 summary: Skift din adgangskode eller e-mailadresse, eller kom ind på din konto igen.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

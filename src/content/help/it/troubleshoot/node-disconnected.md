@@ -2,7 +2,7 @@
 title: "Il nodo indica "disconnected""
 summary: Quando Node-RED non riesce a connettersi al servizio.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

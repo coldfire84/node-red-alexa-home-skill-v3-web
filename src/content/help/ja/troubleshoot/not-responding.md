@@ -2,7 +2,7 @@
 title: "Alexa が「デバイスが応答しません」と言う"
 summary: 1 台のデバイスでも、すべてのデバイスでも、順番に確認します。
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

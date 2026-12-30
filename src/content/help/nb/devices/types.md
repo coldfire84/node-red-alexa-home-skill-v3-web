@@ -2,7 +2,7 @@
 title: Enhetstyper og hva hver assistent støtter
 summary: Velg riktig type og riktige grensesnitt, og se hva Alexa og Google gjør med dem.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

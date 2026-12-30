@@ -2,7 +2,7 @@
 title: Meldinger for hvert grensesnitt
 summary: Hva msg.command og msg.payload inneholder for hver kommando.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

@@ -2,7 +2,7 @@
 title: "Tipos de dispositivo e o que cada assistente aceita"
 summary: Escolha o tipo e as interfaces certos e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 1
+source: 2
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---

@@ -3,7 +3,7 @@ title: Ihr erstes Gerät hinzufügen
 summary: Beschreiben Sie ein Gerät, damit Alexa und Google wissen, was es kann.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

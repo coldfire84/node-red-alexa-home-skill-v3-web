@@ -2,7 +2,7 @@
 title: "Alexa dit « l'appareil ne répond pas »"
 summary: Les vérifications dans l'ordre, pour un appareil ou pour tous.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

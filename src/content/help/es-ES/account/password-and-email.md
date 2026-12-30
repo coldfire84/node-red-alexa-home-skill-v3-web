@@ -2,7 +2,7 @@
 title: Contraseña y correo electrónico
 summary: Cambia tu contraseña o tu correo electrónico, o recupera el acceso a tu cuenta.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

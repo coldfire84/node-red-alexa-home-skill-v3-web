@@ -2,7 +2,7 @@
 title: "Senha e endereço de e-mail"
 summary: Altere sua senha ou seu e-mail, ou recupere o acesso à sua conta.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

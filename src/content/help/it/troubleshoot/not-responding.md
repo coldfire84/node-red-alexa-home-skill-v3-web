@@ -2,7 +2,7 @@
 title: "Alexa dice "il dispositivo non risponde""
 summary: I controlli in ordine, per un dispositivo o per tutti.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

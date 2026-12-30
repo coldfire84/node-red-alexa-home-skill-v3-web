@@ -12,9 +12,7 @@
 <div id="admin-data-requests" data-csrf="<%= csrfToken %>" data-admin="<%= user.username %>" data-preview="<%= livePreview ? '1' : '0' %>">
   <header class="con-head">
     <div>
-      <h1>Privacy requests</h1>
-      <p class="scope">Export or erase an account's data when its owner asks.</p>
-    </div>
+      <h1>Privacy requests</h1>    </div>
   </header>
 
   <section class="pnl" aria-labelledby="dr-find-heading">
@@ -24,12 +22,10 @@
         <div class="dr-find-row">
           <span class="dr-find-field">
             <%- icon('magnifying-glass') %>
-            <input id="dr-query" type="text" autocomplete="off" spellcheck="false" maxlength="254" aria-describedby="dr-query-help">
+            <input id="dr-query" type="text" autocomplete="off" spellcheck="false" maxlength="254">
           </span>
           <button type="submit" class="btn-c primary" id="dr-find-button">Find</button>
-        </div>
-        <p id="dr-query-help" class="dr-hint">Any letter case. Erased accounts are not found.</p>
-      </form>
+        </div>      </form>
     </div>
   </section>
 
@@ -39,14 +35,14 @@
   <section id="dr-none" class="pnl d-none" aria-labelledby="dr-none-heading">
     <div class="pnl-b dr-empty">
       <h2 id="dr-none-heading" tabindex="-1">No account found</h2>
-      <p>Check the spelling, or search by the username or email address instead.</p>
+      <p>No account matches that username or email address.</p>
     </div>
   </section>
 
   <section id="dr-matches" class="pnl d-none" aria-labelledby="dr-matches-heading">
     <div class="pnl-h">
       <h2 id="dr-matches-heading" tabindex="-1">Choose an account</h2>
-      <span class="ctx">These accounts share the address</span>
+      <span class="ctx">These accounts use this email address</span>
     </div>
     <div class="dt-wrap" tabindex="0" role="region" aria-label="Accounts found">
       <table class="dt">
@@ -54,7 +50,7 @@
         <tbody id="dr-match-rows"></tbody>
       </table>
     </div>
-    <p id="dr-more" class="tbl-foot d-none">Showing the first 10. Search by username to find another.</p>
+    <p id="dr-more" class="tbl-foot d-none">Showing 10. Search by username for the others.</p>
   </section>
 
   <div id="dr-account" class="d-none">
@@ -69,9 +65,7 @@
 
       <section class="pnl" aria-labelledby="dr-holds-heading">
         <div class="pnl-h">
-          <h2 id="dr-holds-heading">Data held</h2>
-          <span class="ctx">Items per store</span>
-        </div>
+          <h2 id="dr-holds-heading">Data held</h2>        </div>
         <div class="dt-wrap" tabindex="0" role="region" aria-label="Data held">
           <table class="dt compact">
             <thead><tr><th scope="col">Data</th><th scope="col" class="n">Items</th></tr></thead>
@@ -88,37 +82,35 @@
 
     <section class="pnl" id="dr-actions-panel" aria-labelledby="dr-actions-heading">
       <div class="pnl-h">
-        <h2 id="dr-actions-heading">Act on the request</h2>
+        <h2 id="dr-actions-heading">Request</h2>
       </div>
       <div id="dr-protected" class="pnl-b dr-protected d-none"><%- icon('shield-check') %><p>Admin and service accounts cannot be exported or erased.</p></div>
       <div id="dr-actions">
         <div class="pnl-b dr-check">
           <input type="checkbox" id="dr-checked" aria-describedby="dr-check-help">
           <div>
-            <label for="dr-checked">The request came from <span id="dr-check-address" class="dr-address"></span></label>
-            <p class="dr-hint" id="dr-check-help">Compare it with the sender. Reply to this address only.</p>
+            <label for="dr-checked">Sent from <span id="dr-check-address" class="dr-address"></span></label>
+            <p class="dr-hint" id="dr-check-help">Check this matches the sender of the request.</p>
             <span class="visually-hidden" id="dr-actions-help">Tick the box above first.</span>
           </div>
         </div>
         <div class="dr-act" id="dr-export-row">
           <div>
             <h3>Export</h3>
-            <p>A JSON file of the data held. Send it to the address above.</p>
+            <p>Download the account's data as a JSON file.</p>
           </div>
           <button type="button" class="btn-c" id="dr-export" disabled aria-describedby="dr-actions-help"><%- icon('download-simple') %><span>Export JSON</span></button>
         </div>
         <div class="dr-act dr-danger">
           <div>
             <h3>Erase</h3>
-            <p>Removes the account and the data held straight away. This cannot be undone.</p>
+            <p>Delete the account and all its data. This cannot be undone.</p>
           </div>
           <button type="button" class="btn-c danger" id="dr-delete-open" disabled aria-expanded="false" aria-controls="dr-confirm" aria-describedby="dr-actions-help"><%- icon('trash') %><span id="dr-delete-open-text">Erase account</span></button>
           <section id="dr-confirm" class="dr-confirm d-none" aria-labelledby="dr-confirm-heading">
             <h4 id="dr-confirm-heading" tabindex="-1">Confirm erasure</h4>
             <label for="dr-confirm-username">Type <code id="dr-confirm-name"></code> to confirm</label>
-            <input id="dr-confirm-username" type="text" autocomplete="off" spellcheck="false" aria-describedby="dr-confirm-help">
-            <p class="dr-hint" id="dr-confirm-help">Letter case must match.</p>
-            <div class="dr-confirm-row">
+            <input id="dr-confirm-username" type="text" autocomplete="off" spellcheck="false">            <div class="dr-confirm-row">
               <button type="button" class="btn-c danger solid" id="dr-delete" disabled>Erase account</button>
               <button type="button" class="btn-c ghost" id="dr-cancel">Cancel</button>
             </div>
@@ -148,15 +140,13 @@
 
   <section class="pnl" aria-labelledby="dr-recent-heading">
     <div class="pnl-h">
-      <h2 id="dr-recent-heading"><%- icon('clock-counter-clockwise') %>Recent requests</h2>
-      <span class="ctx">Latest 20, kept 2 years. No details of the person who asked.</span>
-    </div>
-    <p id="dr-recent-empty" class="pnl-b dr-empty-line<%= recent.length ? ' d-none' : '' %>">None in the last 2 years.</p>
+      <h2 id="dr-recent-heading"><%- icon('clock-counter-clockwise') %>Recent requests</h2>    </div>
+    <p id="dr-recent-empty" class="pnl-b dr-empty-line<%= recent.length ? ' d-none' : '' %>">No requests yet.</p>
     <div class="dt-wrap<%= recent.length ? '' : ' d-none' %>" id="dr-recent-table" tabindex="0" role="region" aria-label="Recent requests">
       <table class="dt">
-        <thead><tr><th scope="col">Date</th><th scope="col">Request</th><th scope="col">Admin</th><th scope="col">Outcome</th></tr></thead>
+        <thead><tr><th scope="col">Date</th><th scope="col">Request</th><th scope="col">Account ID</th><th scope="col">Admin</th><th scope="col">Outcome</th></tr></thead>
         <tbody id="dr-recent-rows">
-          <% recent.forEach(function (r) { const o = OUTCOMES[r.outcome] || [r.outcome || '—', 'unk']; %><tr><td class="tnum"><%= when(r.at) %></td><td><%= ACTIONS[r.action] || r.action %></td><td><%= r.by %></td><td><span class="sp <%= o[1] %>"><%= o[0] %></span></td></tr><% }) %>
+          <% recent.forEach(function (r) { const o = OUTCOMES[r.outcome] || [r.outcome || '—', 'unk']; %><tr><td class="tnum"><%= when(r.at) %></td><td><%= ACTIONS[r.action] || r.action %></td><td class="dr-id"><%= r.accountId || '-' %></td><td><%= r.by %></td><td><span class="sp <%= o[1] %>"><%= o[0] %></span></td></tr><% }) %>
         </tbody>
       </table>
     </div>

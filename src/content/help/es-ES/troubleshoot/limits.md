@@ -2,7 +2,7 @@
 title: Has llegado a un límite
 summary: Los límites por cuenta y por dispositivo, y cuándo se reinician.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

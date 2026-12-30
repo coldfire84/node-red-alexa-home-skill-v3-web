@@ -2,7 +2,7 @@
 title: Beskeder for hver grænseflade
 summary: Hvad msg.command og msg.payload indeholder for hver kommando.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

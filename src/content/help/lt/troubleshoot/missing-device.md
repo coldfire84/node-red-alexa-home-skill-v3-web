@@ -2,7 +2,7 @@
 title: Įrenginio nėra Alexa arba Google
 summary: Kodėl įrenginys nerodomas programėlėje ir kaip jį nusiųsti iš naujo.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

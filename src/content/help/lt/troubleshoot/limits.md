@@ -2,7 +2,7 @@
 title: Pasiekėte apribojimą
 summary: Paskyros ir įrenginio apribojimai ir kada jie atsinaujina.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

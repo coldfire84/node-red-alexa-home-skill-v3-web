@@ -2,7 +2,7 @@
 title: "Wiadomości dla każdego interfejsu"
 summary: Co zawierają msg.command i msg.payload dla każdego polecenia.
 order: 1
-source: 1
+source: 2
 related: reference/state-messages, devices/types
 ---
 

@@ -2,7 +2,7 @@
 title: Slaptažodis ir el. pašto adresas
 summary: Pakeiskite slaptažodį ar el. pašto adresą arba atgaukite prieigą prie paskyros.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

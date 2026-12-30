@@ -2,7 +2,7 @@
 title: "ノードに disconnected と表示される"
 summary: Node-RED がサービスに接続できないとき。
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

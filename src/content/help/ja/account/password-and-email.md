@@ -2,7 +2,7 @@
 title: "パスワードとメールアドレス"
 summary: パスワードやメールアドレスを変更したり、アカウントに入れなくなったときに戻ったりします。
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

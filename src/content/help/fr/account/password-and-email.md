@@ -2,7 +2,7 @@
 title: Mot de passe et adresse e-mail
 summary: Changez votre mot de passe ou votre adresse e-mail, ou retrouvez l'accès à votre compte.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

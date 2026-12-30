@@ -2,7 +2,7 @@
 title: Falta un dispositivo en Alexa o Google
 summary: Por qué un dispositivo no aparece en la app y cómo enviarlo de nuevo.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---

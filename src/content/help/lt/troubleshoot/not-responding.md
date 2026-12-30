@@ -2,7 +2,7 @@
 title: Alexa sako, kad įrenginys neatsako
 summary: Patikros eilės tvarka – vienam įrenginiui arba visiems.
 order: 1
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---

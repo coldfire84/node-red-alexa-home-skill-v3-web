@@ -2,7 +2,7 @@
 title: Sie haben eine Grenze erreicht
 summary: Die Grenzen pro Konto und Gerät, und wann sie zurückgesetzt werden.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

@@ -2,7 +2,7 @@
 title: Solmu näyttää tilan disconnected
 summary: Kun Node-RED ei saa yhteyttä palveluun.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

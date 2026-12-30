@@ -2,7 +2,7 @@
 title: Du har nået en grænse
 summary: Grænserne pr. konto og enhed, og hvornår de nulstilles.
 order: 5
-source: 2
+source: 3
 contexts: limits
 related: troubleshoot/not-responding, devices/change-and-delete
 ---

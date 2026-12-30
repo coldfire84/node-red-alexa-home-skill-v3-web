@@ -2,7 +2,7 @@
 title: Noden visar disconnected
 summary: När Node-RED inte kan ansluta till tjänsten.
 order: 6
-source: 1
+source: 2
 related: start/install-nodes, troubleshoot/linking-fails
 ---
 

@@ -2,7 +2,7 @@
 title: Como funciona
 summary: O que acontece entre "Alexa, liga o candeeiro" e o seu fluxo do Node-RED.
 order: 1
-source: 2
+source: 3
 ---
 
 Este site liga a Alexa e o Google Home ao seu próprio Node-RED. Descreve aqui os seus dispositivos, associa a sua conta Alexa ou Google, e o Node-RED recebe cada comando como uma mensagem que o seu fluxo pode utilizar.

@@ -2,7 +2,7 @@
 title: Zigbee2MQTT
 summary: Käytä Alexaa ja Google Homea Zigbee-laitteiden kanssa, joita käytät Zigbee2MQTT:n kautta, Node-REDin MQTT-solmujen avulla.
 order: 2
-source: 1
+source: 2
 related: guides/mqtt-tasmota, guides/home-assistant, recipes/lights
 ---
 

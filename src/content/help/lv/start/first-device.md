@@ -3,7 +3,7 @@ title: Pievienojiet savu pirmo ierīci
 summary: Aprakstiet ierīci, lai Alexa un Google zinātu, ko tā spēj.
 order: 3
 step: 2
-source: 1
+source: 2
 contexts: devices, device-form
 ---
 

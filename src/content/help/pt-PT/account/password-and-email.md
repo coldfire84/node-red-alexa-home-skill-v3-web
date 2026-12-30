@@ -2,7 +2,7 @@
 title: Palavra-passe e endereço de e-mail
 summary: Altere a sua palavra-passe ou o seu endereço de e-mail, ou recupere o acesso à sua conta.
 order: 2
-source: 1
+source: 3
 related: troubleshoot/node-disconnected, troubleshoot/linking-fails
 ---
 

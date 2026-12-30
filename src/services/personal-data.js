@@ -268,8 +268,7 @@ const STORES = [
     stage: 'records',
     // Keyed by address, so nothing is left that a search by address could
     // match. Otherwise removed by MongoDB after 1 day
-    remove: async (account) =>
-      MailSend.deleteMany(await sendsOfAsync(account)),
+    remove: async (account) => MailSend.deleteMany(await sendsOfAsync(account)),
     count: async (account) =>
       MailSend.countDocuments(await sendsOfAsync(account)),
   },
@@ -287,8 +286,9 @@ const STORES = [
     label: 'Admin records',
     collections: ['adminaudits'],
     holds:
-      "Admin changes, and data requests handled (when, export or deletion, outcome), with the admin's username",
-    notExported: 'They hold no details of the person who asked.',
+      "Admin changes, and data requests handled (when, export or deletion, outcome, the account's internal ID), with the admin's username",
+    notExported:
+      "They hold the account's internal ID and no username or email address.",
     kept: '2 years.',
   },
   {

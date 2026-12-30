@@ -2,7 +2,7 @@
 title: Kaip paprašyti pagalbos
 summary: Kur klausti, ką nurodyti ir ko nerašyti.
 order: 7
-source: 1
+source: 2
 related: troubleshoot/not-responding
 ---
 

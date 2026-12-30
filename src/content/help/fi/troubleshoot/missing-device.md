@@ -2,7 +2,7 @@
 title: Laite puuttuu Alexasta tai Googlesta
 summary: Miksi laite ei näy sovelluksessa ja miten sen voi lähettää uudelleen.
 order: 2
-source: 1
+source: 2
 contexts: link-warning
 related: devices/needs-review, devices/naming, troubleshoot/limits
 ---
