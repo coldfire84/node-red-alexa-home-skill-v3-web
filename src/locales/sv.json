@@ -718,10 +718,11 @@
     "effective": "Gäller från: {{date}}",
     "whatChanged": {
       "unused": "Vi raderar konton som inte har använts på 1 år. Tidigare var det 2 år. Vi skickar ett varningsmejl 30 dagar innan och ett påminnelsemejl 7 dagar innan.",
-      "addIn": "Vi sparar versionsgruppen för ditt Node-RED-tillägg och tiden då din Node-RED senast meddelade att den var ansluten.",
+      "addIn": "Vi sparar den version av tillägget som var och en av dina Node-RED-installationer använder och när var och en senast var online.",
       "problems": "Vi kan mejla dig om problem med ditt konto eller dess Node-RED, högst en gång i veckan för varje typ av problem.",
       "emailChange": "När du ändrar din e-postadress mejlar vi din tidigare adress och behåller den tills du verifierar den nya.",
-      "deletion": "Vi beskriver nu exakt vad vi raderar när du eller vi raderar ditt konto, vad vi sparar en kort tid därefter och hur du ber om en kopia av dina uppgifter."
+      "deletion": "Vi beskriver nu exakt vad vi raderar när du eller vi raderar ditt konto, vad vi sparar en kort tid därefter och hur du ber om en kopia av dina uppgifter.",
+      "activity": "Vi sparar en historik över ditt kontos aktivitet i upp till 30 dagar, för att visa dig vad tjänsten har gjort för dig och hjälpa dig att felsöka problem."
     },
     "intro": "Den här informationen förklarar vilka personuppgifter {{brand}} (tjänsten på {{fqdn}}) har om dig, varför, hur länge de sparas och vilka rättigheter du har.",
     "whoHeading": "Vilka vi är",
@@ -739,7 +740,7 @@
     "linksWhy": "För att Alexa och Google Home ska kunna styra dina enheter och få uppdateringar om dem",
     "lastUsedWhat": "Datumet då ditt konto senast användes från Alexa, Google Home, Node-RED och den här webbplatsen, och den första dagen Node-RED svarade (endast datum, utan klockslag)",
     "lastUsedWhy": "För att hitta oanvända konton så att vi kan radera dem, och för att visa vilka installationssteg som är klara i hjälpens checklista",
-    "addInWhat": "Versionsgruppen för det Node-RED-tillägg du använder (till exempel 0.5.x), tiden då din Node-RED senast meddelade att den var ansluten, och när vi senast mejlade dig om ett problem med din Node-RED",
+    "addInWhat": "Den version av tillägget som var och en av dina Node-RED-installationer använder, när var och en senast var online, och när vi senast mejlade dig om ett problem med din Node-RED",
     "addInWhy": "För att se vilka versioner av tillägget som används innan vi ändrar tjänsten, för att hitta problem med din Node-RED-anslutning och för att begränsa hur ofta vi mejlar dig om dem",
     "logsWhat": "Loggar från server, proxy och MQTT-broker: IP-adress, tid, den begärda adressen, webbläsartyp och på vissa rader ditt användarnamn",
     "logsWhy": "För att hålla tjänsten säker, stoppa missbruk som upprepade inloggningsförsök och åtgärda fel",
@@ -820,7 +821,7 @@
     "rightRestrict": "få användningen av dem begränsad",
     "rightPortable": "få dina uppgifter i ett överförbart format",
     "rightComplain": "klaga till oss och till ICO",
-    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
+    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, ditt kontos aktivitetshistorik, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
     "howTo": "Mejla <a href=\"mailto:{{email}}\">{{email}}</a> från ditt kontos e-postadress för att använda någon av dessa rättigheter. Vi svarar inom en månad. Om du ber om en kopia av dina uppgifter skickar vi den till den adressen inom samma månad, som en JSON-fil. Du kan själv radera ditt konto under Mitt konto, eller be oss att radera det.",
     "complaintsHeading": "Klagomål",
     "complaints": "Om du är missnöjd med hur vi använder dina uppgifter, berätta det först för oss på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekräftar klagomål inom 30 dagar.",
@@ -832,7 +833,11 @@
     "keepRequests": "Anteckningar om förfrågningar om dina uppgifter",
     "keepRequestsFor": "2 år. De innehåller datum, typ av förfrågan och resultat, och inga uppgifter om dig.",
     "keepDeletedId": "ID:t för ett raderat konto",
-    "keepDeletedIdFor": "60 dagar"
+    "keepDeletedIdFor": "60 dagar",
+    "activityWhat": "Ditt kontos aktivitetshistorik: hur många kommandon, tillståndsuppdateringar och förfrågningar om enhetslistan det hanterade varje dag, och för nyliga kommandon när de kördes, om de besvarades och hur lång tid de tog. Aldrig innehållet i dina flöden eller meddelanden.",
+    "activityWhy": "För att visa dig vad tjänsten har gjort för ditt konto, hjälpa dig att felsöka långsamma eller uteblivna kommandon, och hitta fel och förstå trafiken så att vi kan driva tjänsten",
+    "keepActivity": "Kontots aktivitetshistorik",
+    "keepActivityFor": "Upp till 30 dagar, därefter bara som en del av anonyma dagliga summor"
   },
   "terms": {
     "heading": "Användarvillkor för CB-Net",

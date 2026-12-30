@@ -723,10 +723,11 @@
     "effective": "Date d'entrée en vigueur : {{date}}",
     "whatChanged": {
       "unused": "Nous supprimons les comptes qui n'ont pas été utilisés depuis 1 an. Auparavant, c'était 2 ans. Nous envoyons un e-mail d'avertissement 30 jours avant et un e-mail de rappel 7 jours avant.",
-      "addIn": "Nous conservons le groupe de versions de votre extension Node-RED et le moment où votre Node-RED a indiqué pour la dernière fois qu'il était connecté.",
+      "addIn": "Nous conservons la version de l'extension utilisée par chacune de vos installations Node-RED et le moment où chacune était en ligne pour la dernière fois.",
       "problems": "Nous pouvons vous envoyer des e-mails sur des problèmes avec votre compte ou son Node-RED, au maximum une fois par semaine pour chaque type de problème.",
       "emailChange": "Lorsque vous changez votre adresse e-mail, nous envoyons un e-mail à votre ancienne adresse et la conservons jusqu'à ce que vous vérifiiez la nouvelle.",
-      "deletion": "Nous indiquons désormais précisément ce que nous supprimons lorsque vous ou nous supprimons votre compte, ce que nous conservons pendant une courte période ensuite, et comment demander une copie de vos données."
+      "deletion": "Nous indiquons désormais précisément ce que nous supprimons lorsque vous ou nous supprimons votre compte, ce que nous conservons pendant une courte période ensuite, et comment demander une copie de vos données.",
+      "activity": "Nous conservons un historique de l'activité de votre compte pendant 30 jours au maximum, pour vous montrer ce que le service a fait pour vous et vous aider à résoudre les problèmes."
     },
     "intro": "Cette notice explique quelles données personnelles {{brand}} (le service disponible sur {{fqdn}}) détient à votre sujet, pourquoi, combien de temps elles sont conservées et quels sont vos droits.",
     "whoHeading": "Qui nous sommes",
@@ -744,7 +745,7 @@
     "linksWhy": "Pour permettre à Alexa et Google Home de contrôler vos appareils et de recevoir leurs mises à jour",
     "lastUsedWhat": "La date de dernière utilisation de votre compte depuis Alexa, Google Home, Node-RED et ce site, ainsi que le premier jour où Node-RED a répondu (dates seulement, sans heure)",
     "lastUsedWhy": "Pour repérer les comptes inutilisés afin de pouvoir les supprimer, et indiquer, dans la liste de contrôle de l'aide, quelles étapes de configuration sont terminées",
-    "addInWhat": "Le groupe de versions de l'extension Node-RED que vous utilisez (par exemple 0.5.x), le moment où votre Node-RED a indiqué pour la dernière fois qu'il était connecté, et la date de notre dernier e-mail sur un problème avec votre Node-RED",
+    "addInWhat": "La version de l'extension utilisée par chacune de vos installations Node-RED, le moment où chacune était en ligne pour la dernière fois, et la date de notre dernier e-mail sur un problème avec votre Node-RED",
     "addInWhy": "Pour voir quelles versions de l'extension sont utilisées avant de modifier le service, pour repérer les problèmes de connexion de votre Node-RED et pour limiter la fréquence de nos e-mails à ce sujet",
     "logsWhat": "Journaux du serveur, du proxy et du broker MQTT : adresse IP, heure, adresse demandée, type de navigateur et, sur certaines lignes, votre nom d'utilisateur",
     "logsWhy": "Pour assurer la sécurité du service, bloquer les abus comme les tentatives de connexion répétées et corriger les pannes",
@@ -825,7 +826,7 @@
     "rightRestrict": "en faire limiter l'utilisation",
     "rightPortable": "recevoir vos données dans un format portable",
     "rightComplain": "déposer une réclamation auprès de nous et de l'ICO",
-    "object": "<strong>Vous avez le droit de vous opposer</strong> à l'utilisation de vos données lorsque nous nous fondons sur nos intérêts légitimes. Cela couvre les dates de dernière utilisation, les informations sur l'extension Node-RED, les journaux et les totaux d'utilisation. Écrivez-nous et nous arrêterons, sauf motif impérieux, comme une enquête sur un abus.",
+    "object": "<strong>Vous avez le droit de vous opposer</strong> à l'utilisation de vos données lorsque nous nous fondons sur nos intérêts légitimes. Cela couvre les dates de dernière utilisation, les informations sur l'extension Node-RED, l'historique d'activité de votre compte, les journaux et les totaux d'utilisation. Écrivez-nous et nous arrêterons, sauf motif impérieux, comme une enquête sur un abus.",
     "howTo": "Pour exercer l'un de ces droits, écrivez à <a href=\"mailto:{{email}}\">{{email}}</a> depuis l'adresse e-mail de votre compte. Nous répondons dans un délai d'un mois. Si vous demandez une copie de vos données, nous l'envoyons à cette adresse dans ce même mois, sous forme de fichier JSON. Vous pouvez supprimer votre compte vous-même dans Mon compte, ou nous demander de le faire.",
     "complaintsHeading": "Réclamations",
     "complaints": "Si vous n'êtes pas satisfait de la façon dont nous utilisons vos données, dites-le-nous d'abord à <a href=\"mailto:{{email}}\">{{email}}</a>. Nous accusons réception des réclamations sous 30 jours.",
@@ -837,7 +838,11 @@
     "keepRequests": "Traces des demandes concernant vos données",
     "keepRequestsFor": "2 ans. Elles contiennent la date, le type de demande et le résultat, et aucune information sur vous.",
     "keepDeletedId": "L'identifiant d'un compte supprimé",
-    "keepDeletedIdFor": "60 jours"
+    "keepDeletedIdFor": "60 jours",
+    "activityWhat": "L'historique d'activité de votre compte : le nombre de commandes, de mises à jour d'état et de demandes de liste d'appareils traitées chaque jour et, pour les commandes récentes, leur heure d'exécution, si elles ont reçu une réponse et leur durée. Jamais le contenu de vos flux ou de vos messages.",
+    "activityWhy": "Pour vous montrer ce que le service a fait pour votre compte, vous aider à diagnostiquer les commandes lentes ou perdues, et repérer les pannes et comprendre le trafic afin d'exploiter le service",
+    "keepActivity": "Historique d'activité du compte",
+    "keepActivityFor": "Jusqu'à 30 jours, puis uniquement dans des totaux quotidiens anonymes"
   },
   "terms": {
     "heading": "Conditions d'utilisation de CB-Net",

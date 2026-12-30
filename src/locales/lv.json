@@ -723,10 +723,11 @@
     "effective": "Spēkā stāšanās datums: {{date}}",
     "whatChanged": {
       "unused": "Mēs dzēšam kontus, kas nav izmantoti 1 gadu. Iepriekš tie bija 2 gadi. Mēs sūtām brīdinājuma e-pastu 30 dienas iepriekš un atgādinājuma e-pastu 7 dienas iepriekš.",
-      "addIn": "Mēs glabājam jūsu Node-RED papildinājuma versiju grupu un laiku, kad jūsu Node-RED pēdējo reizi ziņoja, ka ir savienots.",
+      "addIn": "Mēs glabājam papildinājuma versiju, ko izmanto katra jūsu Node-RED instalācija, un laiku, kad katra no tām pēdējo reizi bija tiešsaistē.",
       "problems": "Mēs varam jums rakstīt e-pastu par problēmām ar jūsu kontu vai tā Node-RED, ne biežāk kā reizi nedēļā par katru problēmas veidu.",
       "emailChange": "Kad maināt e-pasta adresi, mēs rakstām uz jūsu iepriekšējo adresi un glabājam to, līdz jūs verificējat jauno.",
-      "deletion": "Tagad mēs precīzi norādām, ko dzēšam, kad jūs vai mēs izdzēšam jūsu kontu, ko pēc tam vēl īsu laiku glabājam un kā lūgt savu datu kopiju."
+      "deletion": "Tagad mēs precīzi norādām, ko dzēšam, kad jūs vai mēs izdzēšam jūsu kontu, ko pēc tam vēl īsu laiku glabājam un kā lūgt savu datu kopiju.",
+      "activity": "Mēs glabājam jūsu konta darbību vēsturi līdz 30 dienām, lai parādītu, ko pakalpojums ir paveicis jūsu labā, un palīdzētu jums novērst problēmas."
     },
     "intro": "Šajā paziņojumā ir paskaidrots, kādus jūsu personas datus glabā {{brand}} (pakalpojums adresē {{fqdn}}), kāpēc tos glabā, cik ilgi tos patur un kādas ir jūsu tiesības.",
     "whoHeading": "Kas mēs esam",
@@ -744,7 +745,7 @@
     "linksWhy": "Lai Alexa un Google Home varētu vadīt jūsu ierīces un saņemt to jaunumus",
     "lastUsedWhat": "Datums, kad jūsu konts pēdējo reizi izmantots no Alexa, Google Home, Node-RED un šīs vietnes, un pirmā diena, kad Node-RED atbildēja (tikai datumi, bez laika)",
     "lastUsedWhy": "Lai atrastu neizmantotus kontus un varētu tos dzēst, un lai palīdzības kontrolsarakstā parādītu, kuri iestatīšanas soļi ir paveikti",
-    "addInWhat": "Jūsu izmantotā Node-RED papildinājuma versiju grupa (piemēram, 0.5.x), laiks, kad jūsu Node-RED pēdējo reizi ziņoja, ka ir savienots, un laiks, kad mēs pēdējo reizi rakstījām jums par problēmu ar jūsu Node-RED",
+    "addInWhat": "Papildinājuma versija, ko izmanto katra jūsu Node-RED instalācija, kad katra no tām pēdējo reizi bija tiešsaistē, un laiks, kad mēs pēdējo reizi rakstījām jums par problēmu ar jūsu Node-RED",
     "addInWhy": "Lai pirms pakalpojuma maiņas redzētu, kuras papildinājuma versijas tiek izmantotas, lai atrastu problēmas ar jūsu Node-RED savienojumu un lai ierobežotu, cik bieži mēs jums par tām rakstām",
     "logsWhat": "Servera, starpniekservera un MQTT brokera žurnāli: IP adrese, laiks, pieprasītā adrese, pārlūkprogrammas veids un dažās rindās jūsu lietotājvārds",
     "logsWhy": "Lai pakalpojums būtu drošs, apturētu ļaunprātīgu izmantošanu, piemēram, atkārtotus pieteikšanās mēģinājumus, un novērstu kļūmes",
@@ -825,7 +826,7 @@
     "rightRestrict": "panākt to izmantošanas ierobežošanu",
     "rightPortable": "saņemt savus datus pārnesamā formātā",
     "rightComplain": "iesniegt sūdzību mums un ICO",
-    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm. Tas attiecas uz pēdējās izmantošanas datumiem, Node-RED papildinājuma datiem, žurnāliem un lietojuma kopsummām. Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ļaunprātīgas izmantošanas izmeklēšana.",
+    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm. Tas attiecas uz pēdējās izmantošanas datumiem, Node-RED papildinājuma datiem, jūsu konta darbību vēsturi, žurnāliem un lietojuma kopsummām. Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ļaunprātīgas izmantošanas izmeklēšana.",
     "howTo": "Lai izmantotu jebkuras no šīm tiesībām, rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a> no sava konta e-pasta adreses. Mēs atbildam viena mēneša laikā. Ja lūdzat savu datu kopiju, mēs to nosūtām uz šo adresi šī paša mēneša laikā kā JSON failu. Kontu varat izdzēst paši sadaļā Mans konts vai lūgt, lai to izdzēšam mēs.",
     "complaintsHeading": "Sūdzības",
     "complaints": "Ja neesat apmierināti ar to, kā mēs izmantojam jūsu datus, lūdzu, vispirms pastāstiet mums, rakstot uz <a href=\"mailto:{{email}}\">{{email}}</a>. Mēs apstiprinām sūdzības saņemšanu 30 dienu laikā.",
@@ -837,7 +838,11 @@
     "keepRequests": "Ieraksti par pieprasījumiem saistībā ar jūsu datiem",
     "keepRequestsFor": "2 gadus. Tajos ir datums, pieprasījuma veids un rezultāts, bet nav nekādu ziņu par jums.",
     "keepDeletedId": "Izdzēsta konta ID",
-    "keepDeletedIdFor": "60 dienas"
+    "keepDeletedIdFor": "60 dienas",
+    "activityWhat": "Jūsu konta darbību vēsture: cik komandu, stāvokļa atjauninājumu un ierīču saraksta pieprasījumu tas apstrādāja katru dienu, un par nesenām komandām – kad tās tika izpildītas, vai uz tām tika atbildēts un cik ilgi tās aizņēma. Nekad ne jūsu plūsmu vai ziņojumu saturs.",
+    "activityWhy": "Lai parādītu, ko pakalpojums ir paveicis jūsu kontam, palīdzētu jums noskaidrot lēnu vai pazudušu komandu cēloni, kā arī lai atrastu kļūmes un izprastu datplūsmu, lai varētu uzturēt pakalpojumu",
+    "keepActivity": "Konta darbību vēsture",
+    "keepActivityFor": "Līdz 30 dienām, pēc tam tikai kā daļa no anonīmām dienas kopsummām"
   },
   "terms": {
     "heading": "CB-Net pakalpojuma noteikumi",

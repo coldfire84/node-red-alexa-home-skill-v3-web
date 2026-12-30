@@ -728,10 +728,11 @@
     "effective": "Data wejścia w życie: {{date}}",
     "whatChanged": {
       "unused": "Usuwamy konta, które nie były używane przez 1 rok. Wcześniej były to 2 lata. Wysyłamy e-mail z ostrzeżeniem 30 dni wcześniej i e-mail z przypomnieniem 7 dni wcześniej.",
-      "addIn": "Przechowujemy grupę wersji Twojego dodatku Node-RED i czas, w którym Twój Node-RED ostatnio zgłosił, że jest połączony.",
+      "addIn": "Przechowujemy wersję dodatku używaną przez każdą z Twoich instalacji Node-RED i czas, w którym każda z nich była ostatnio online.",
       "problems": "Możemy wysyłać Ci e-maile o problemach z Twoim kontem lub jego Node-RED, najwyżej raz w tygodniu dla każdego rodzaju problemu.",
       "emailChange": "Gdy zmienisz adres e-mail, wysyłamy wiadomość na Twój poprzedni adres i przechowujemy go do czasu weryfikacji nowego.",
-      "deletion": "Teraz dokładnie opisujemy, co usuwamy, gdy Ty lub my usuwamy Twoje konto, co przechowujemy jeszcze przez krótki czas i jak poprosić o kopię swoich danych."
+      "deletion": "Teraz dokładnie opisujemy, co usuwamy, gdy Ty lub my usuwamy Twoje konto, co przechowujemy jeszcze przez krótki czas i jak poprosić o kopię swoich danych.",
+      "activity": "Przechowujemy historię aktywności Twojego konta do 30 dni, aby pokazać Ci, co usługa dla Ciebie zrobiła, i pomóc Ci rozwiązywać problemy."
     },
     "intro": "Ta informacja wyjaśnia, jakie dane osobowe o Tobie przechowuje {{brand}} (usługa pod adresem {{fqdn}}), dlaczego je przechowuje, jak długo je przechowuje i jakie masz prawa.",
     "whoHeading": "Kim jesteśmy",
@@ -749,7 +750,7 @@
     "linksWhy": "Aby Alexa i Google Home mogły sterować Twoimi urządzeniami i otrzymywać informacje o ich zmianach",
     "lastUsedWhat": "Data ostatniego użycia Twojego konta z Alexy, Google Home, Node-RED i tej strony oraz pierwszy dzień, w którym Node-RED odpowiedział (tylko daty, bez godzin)",
     "lastUsedWhy": "Aby znaleźć nieużywane konta i móc je usunąć oraz pokazać na liście kontrolnej w pomocy, które kroki konfiguracji są wykonane",
-    "addInWhat": "Grupa wersji dodatku Node-RED, którego używasz (na przykład 0.5.x), czas, w którym Twój Node-RED ostatnio zgłosił, że jest połączony, oraz data ostatniego e-maila do Ciebie o problemie z Twoim Node-RED",
+    "addInWhat": "Wersja dodatku używana przez każdą z Twoich instalacji Node-RED, czas, w którym każda z nich była ostatnio online, oraz data ostatniego e-maila do Ciebie o problemie z Twoim Node-RED",
     "addInWhy": "Aby przed zmianą usługi sprawdzić, które wersje dodatku są używane, znaleźć problemy z połączeniem Twojego Node-RED i ograniczyć to, jak często wysyłamy Ci e-maile na ich temat",
     "logsWhat": "Logi serwera, serwera proxy i brokera MQTT: adres IP, czas, żądany adres, typ przeglądarki oraz, w niektórych wierszach, Twoja nazwa użytkownika",
     "logsWhy": "Aby chronić usługę, powstrzymywać nadużycia, takie jak powtarzane próby logowania, i naprawiać błędy",
@@ -830,7 +831,7 @@
     "rightRestrict": "ograniczenia ich wykorzystywania",
     "rightPortable": "otrzymania swoich danych w przenośnym formacie",
     "rightComplain": "złożenia skargi do nas i do ICO",
-    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, logów i sum użycia. Napisz do nas, a przestaniemy, chyba że mamy ważny powód, na przykład wyjaśnianie nadużyć.",
+    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, historii aktywności Twojego konta, logów i sum użycia. Napisz do nas, a przestaniemy, chyba że mamy ważny powód, na przykład wyjaśnianie nadużyć.",
     "howTo": "Aby skorzystać z któregokolwiek z tych praw, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a> z adresu e-mail swojego konta. Odpowiadamy w ciągu miesiąca. Jeśli poprosisz o kopię swoich danych, wyślemy ją na ten adres w tym samym miesiącu, jako plik JSON. Możesz samodzielnie usunąć konto na stronie Moje konto albo poprosić nas o jego usunięcie.",
     "complaintsHeading": "Skargi",
     "complaints": "Jeśli nie podoba Ci się, jak wykorzystujemy Twoje dane, najpierw daj nam znać na adres <a href=\"mailto:{{email}}\">{{email}}</a>. Potwierdzamy otrzymanie skargi w ciągu 30 dni.",
@@ -842,7 +843,11 @@
     "keepRequests": "Zapisy próśb dotyczących Twoich danych",
     "keepRequestsFor": "2 lata. Zawierają datę, rodzaj prośby i wynik, a żadnych informacji o Tobie.",
     "keepDeletedId": "Identyfikator usuniętego konta",
-    "keepDeletedIdFor": "60 dni"
+    "keepDeletedIdFor": "60 dni",
+    "activityWhat": "Historia aktywności Twojego konta: ile poleceń, aktualizacji stanu i żądań listy urządzeń obsłużyło każdego dnia, a dla ostatnich poleceń kiedy zostały wykonane, czy otrzymały odpowiedź i ile trwały. Nigdy treść Twoich przepływów ani wiadomości.",
+    "activityWhy": "Aby pokazać Ci, co usługa zrobiła dla Twojego konta, pomóc Ci rozwiązywać problemy z wolnymi lub utraconymi poleceniami oraz wykrywać błędy i rozumieć ruch, abyśmy mogli prowadzić usługę",
+    "keepActivity": "Historia aktywności konta",
+    "keepActivityFor": "Do 30 dni, potem tylko jako część anonimowych sum dziennych"
   },
   "terms": {
     "heading": "Warunki korzystania z usługi CB-Net",

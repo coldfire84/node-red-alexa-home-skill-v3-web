@@ -718,10 +718,11 @@
     "effective": "Gjelder fra: {{date}}",
     "whatChanged": {
       "unused": "Vi sletter kontoer som ikke har vært brukt på 1 år. Før var det 2 år. Vi sender en varsel-e-post 30 dager før og en påminnelses-e-post 7 dager før.",
-      "addIn": "Vi lagrer versjonsgruppen til Node-RED-tillegget ditt og tidspunktet da Node-RED-en din sist meldte at den var tilkoblet.",
+      "addIn": "Vi lagrer versjonen av tillegget som hver av Node-RED-installasjonene dine bruker, og når hver av dem sist var på nett.",
       "problems": "Vi kan sende deg e-post om problemer med kontoen din eller kontoens Node-RED, høyst én gang i uken for hver type problem.",
       "emailChange": "Når du endrer e-postadressen din, sender vi en e-post til den forrige adressen din og beholder den til du bekrefter den nye.",
-      "deletion": "Vi sier nå nøyaktig hva vi sletter når du eller vi sletter kontoen din, hva vi oppbevarer en kort stund etterpå, og hvordan du ber om en kopi av dataene dine."
+      "deletion": "Vi sier nå nøyaktig hva vi sletter når du eller vi sletter kontoen din, hva vi oppbevarer en kort stund etterpå, og hvordan du ber om en kopi av dataene dine.",
+      "activity": "Vi lagrer en historikk over aktiviteten på kontoen din i opptil 30 dager, for å vise deg hva tjenesten har gjort for deg og hjelpe deg med å feilsøke problemer."
     },
     "intro": "Denne erklæringen forklarer hvilke personopplysninger {{brand}} (tjenesten på {{fqdn}}) har om deg, hvorfor, hvor lenge de lagres og hvilke rettigheter du har.",
     "whoHeading": "Hvem vi er",
@@ -739,7 +740,7 @@
     "linksWhy": "For at Alexa og Google Home skal kunne styre enhetene dine og få oppdateringer om dem",
     "lastUsedWhat": "Datoen kontoen din sist ble brukt fra Alexa, Google Home, Node-RED og dette nettstedet, og den første dagen Node-RED svarte (bare datoer, uten klokkeslett)",
     "lastUsedWhy": "For å finne ubrukte kontoer slik at vi kan slette dem, og for å vise hvilke oppsettstrinn som er gjort, i sjekklisten i hjelpen",
-    "addInWhat": "Versjonsgruppen til Node-RED-tillegget du bruker (for eksempel 0.5.x), tidspunktet da Node-RED-en din sist meldte at den var tilkoblet, og når vi sist sendte deg e-post om et problem med Node-RED-en din",
+    "addInWhat": "Versjonen av tillegget som hver av Node-RED-installasjonene dine bruker, når hver av dem sist var på nett, og når vi sist sendte deg e-post om et problem med Node-RED-en din",
     "addInWhy": "For å se hvilke versjoner av tillegget som er i bruk før vi endrer tjenesten, for å finne problemer med Node-RED-tilkoblingen din og for å begrense hvor ofte vi sender deg e-post om dem",
     "logsWhat": "Logger fra server, proxy og MQTT-broker: IP-adresse, tidspunkt, adressen som ble forespurt, nettlesertype og, i noen linjer, brukernavnet ditt",
     "logsWhy": "For å holde tjenesten sikker, stoppe misbruk som gjentatte påloggingsforsøk og rette feil",
@@ -820,7 +821,7 @@
     "rightRestrict": "få bruken av dem begrenset",
     "rightPortable": "motta dataene dine i et format som kan overføres",
     "rightComplain": "klage til oss og til ICO",
-    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
+    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, aktivitetshistorikken til kontoen din, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
     "howTo": "Send en e-post til <a href=\"mailto:{{email}}\">{{email}}</a> fra e-postadressen til kontoen din for å bruke noen av disse rettighetene. Vi svarer innen én måned. Hvis du ber om en kopi av dataene dine, sender vi den til den adressen innen den samme måneden, som en JSON-fil. Du kan slette kontoen din selv under Min konto, eller be oss om å slette den.",
     "complaintsHeading": "Klager",
     "complaints": "Hvis du er misfornøyd med hvordan vi bruker dataene dine, si fra til oss først på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekrefter mottak av klager innen 30 dager.",
@@ -832,7 +833,11 @@
     "keepRequests": "Oppføringer om forespørsler om dataene dine",
     "keepRequestsFor": "2 år. De inneholder datoen, typen forespørsel og utfallet, og ingen opplysninger om deg.",
     "keepDeletedId": "ID-en til en slettet konto",
-    "keepDeletedIdFor": "60 dager"
+    "keepDeletedIdFor": "60 dager",
+    "activityWhat": "Aktivitetshistorikken til kontoen din: hvor mange kommandoer, tilstandsoppdateringer og forespørsler om enhetslisten den håndterte hver dag, og for nylige kommandoer når de ble kjørt, om de fikk svar, og hvor lang tid de tok. Aldri innholdet i flowene eller meldingene dine.",
+    "activityWhy": "For å vise deg hva tjenesten har gjort for kontoen din, hjelpe deg med å feilsøke trege eller tapte kommandoer, og finne feil og forstå trafikken slik at vi kan drive tjenesten",
+    "keepActivity": "Aktivitetshistorikk for kontoen",
+    "keepActivityFor": "Opptil 30 dager, deretter bare som del av anonyme daglige totaler"
   },
   "terms": {
     "heading": "Vilkår for bruk for CB-Net",

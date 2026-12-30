@@ -105,7 +105,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "de": [
     "account.emailNotVerified",
@@ -213,7 +218,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "es": [
     "account.emailNotVerified",
@@ -321,7 +331,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "es-MX": [
     "footer.runBy",
@@ -439,7 +454,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "fr": [
     "account.emailNotVerified",
@@ -547,7 +567,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "it": [
     "account.emailNotVerified",
@@ -655,7 +680,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "ja": [
     "account.emailNotVerified",
@@ -763,7 +793,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "lt": [
     "account.emailNotVerified",
@@ -871,7 +906,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "lv": [
     "account.emailNotVerified",
@@ -979,7 +1019,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "nb": [
     "account.emailNotVerified",
@@ -1087,7 +1132,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "pl": [
     "account.emailNotVerified",
@@ -1195,7 +1245,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "pt": [
     "account.emailNotVerified",
@@ -1303,7 +1358,12 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "pt-PT": [
     "account.emailNotVerified",
@@ -1373,7 +1433,11 @@
     "privacy.unused",
     "privacy.logsWhat",
     "privacy.howTo",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ],
   "sv": [
     "account.emailNotVerified",
@@ -1481,6 +1545,11 @@
     "privacy.keepRequestsFor",
     "privacy.keepDeletedId",
     "privacy.keepDeletedIdFor",
-    "account.deleteData"
+    "account.deleteData",
+    "privacy.activityWhat",
+    "privacy.activityWhy",
+    "privacy.keepActivity",
+    "privacy.keepActivityFor",
+    "privacy.whatChanged.activity"
   ]
 }

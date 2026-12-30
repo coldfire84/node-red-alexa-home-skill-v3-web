@@ -28,7 +28,7 @@
 <p><small><%= t('privacy.effective', { date: EFFECTIVE ? formatDate(EFFECTIVE) : '-' }) %></small></p>
 <%# What changed in this version, until the next change -%>
 <ul class="policy-changes">
-  <% ['unused', 'addIn', 'problems', 'emailChange', 'deletion'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
+  <% ['unused', 'addIn', 'problems', 'emailChange', 'deletion', 'activity'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
 </ul>
 <p><%= P('intro') %></p>
 
@@ -43,6 +43,7 @@
   [E('linksWhat'), E('linksWhy'), E('basisContract')],
   [E('lastUsedWhat'), E('lastUsedWhy'), E('basisInterests')],
   [E('addInWhat'), E('addInWhy'), E('basisInterests')],
+  [E('activityWhat'), E('activityWhy'), E('basisInterests')],
   [E('logsWhat'), E('logsWhy'), E('basisSecurity')],
   [E('codesWhat'), E('codesWhy'), E('basisContract')]
 ]) %>
@@ -86,6 +87,7 @@
 <%- table([E('colWhat'), E('colDuration')], [
   [E('keepAccount'), E('keepAccountFor')],
   [E('keepAddIn'), E('keepAddInFor')],
+  [E('keepActivity'), E('keepActivityFor')],
   [E('keepPrevious'), E('keepPreviousFor')],
   [E('keepTokens'), E('keepTokensFor')],
   [E('keepLogs'), E('keepLogsFor')],

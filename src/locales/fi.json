@@ -718,10 +718,11 @@
     "effective": "Voimaantulopäivä: {{date}}",
     "whatChanged": {
       "unused": "Poistamme tilit, joita ei ole käytetty 1 vuoteen. Aiemmin aika oli 2 vuotta. Lähetämme varoitusviestin 30 päivää etukäteen ja muistutuksen 7 päivää etukäteen.",
-      "addIn": "Tallennamme Node-RED-lisäosasi versioryhmän ja ajan, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty.",
+      "addIn": "Tallennamme lisäosan version, jota kukin Node-RED-asennuksesi käyttää, ja ajan, jolloin kukin asennus oli viimeksi verkossa.",
       "problems": "Voimme lähettää sinulle sähköpostia tiliisi tai sen Node-REDiin liittyvistä ongelmista, enintään kerran viikossa kustakin ongelmatyypistä.",
       "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi ja säilytämme sen, kunnes vahvistat uuden osoitteen.",
-      "deletion": "Kerromme nyt tarkasti, mitä poistamme, kun sinä tai me poistamme tilisi, mitä säilytämme vielä lyhyen aikaa sen jälkeen ja miten voit pyytää kopion tiedoistasi."
+      "deletion": "Kerromme nyt tarkasti, mitä poistamme, kun sinä tai me poistamme tilisi, mitä säilytämme vielä lyhyen aikaa sen jälkeen ja miten voit pyytää kopion tiedoistasi.",
+      "activity": "Säilytämme tilisi toimintahistoriaa enintään 30 päivää, jotta voimme näyttää, mitä palvelu on tehnyt hyväksesi, ja auttaa sinua selvittämään ongelmia."
     },
     "intro": "Tässä selosteessa kerrotaan, mitä henkilötietoja {{brand}} (palvelu osoitteessa {{fqdn}}) sinusta säilyttää, miksi, kuinka kauan ja mitkä ovat oikeutesi.",
     "whoHeading": "Keitä olemme",
@@ -739,7 +740,7 @@
     "linksWhy": "Jotta Alexa ja Google Home voivat ohjata laitteitasi ja saada niistä päivityksiä",
     "lastUsedWhat": "Päivä, jolloin tiliäsi viimeksi käytettiin Alexasta, Google Homesta, Node-REDistä ja tältä sivustolta, sekä ensimmäinen päivä, jolloin Node-RED vastasi (vain päivämäärät, ei kellonaikoja)",
     "lastUsedWhy": "Jotta löydämme käyttämättömät tilit ja voimme poistaa ne, ja jotta voimme näyttää ohjeiden tarkistuslistassa, mitkä käyttöönoton vaiheet on tehty",
-    "addInWhat": "Käyttämäsi Node-RED-lisäosan versioryhmä (esimerkiksi 0.5.x), aika, jolloin Node-REDisi viimeksi ilmoitti olevansa yhdistetty, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
+    "addInWhat": "Lisäosan versio, jota kukin Node-RED-asennuksesi käyttää, milloin kukin asennus oli viimeksi verkossa, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
     "addInWhy": "Jotta näemme ennen palvelun muuttamista, mitä lisäosan versioita on käytössä, jotta löydämme Node-RED-yhteytesi ongelmat ja jotta voimme rajoittaa, kuinka usein lähetämme sinulle niistä sähköpostia",
     "logsWhat": "Palvelimen, välityspalvelimen ja MQTT-välittäjän lokit: IP-osoite, aika, pyydetty osoite, selaimen tyyppi ja joillakin riveillä käyttäjänimesi",
     "logsWhy": "Jotta palvelu pysyy turvallisena, väärinkäyttö kuten toistuvat kirjautumisyritykset estetään ja viat korjataan",
@@ -820,7 +821,7 @@
     "rightRestrict": "saada niiden käyttöä rajoitetuksi",
     "rightPortable": "saada tietosi siirrettävässä muodossa",
     "rightComplain": "tehdä valitus meille ja ICO:lle",
-    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
+    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, tilisi toimintahistoriaa, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
     "howTo": "Jos haluat käyttää jotakin näistä oikeuksista, lähetä tilisi sähköpostiosoitteesta sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vastaamme kuukauden kuluessa. Jos pyydät kopiota tiedoistasi, lähetämme sen kyseiseen osoitteeseen saman kuukauden aikana JSON-tiedostona. Voit poistaa tilisi itse kohdassa Oma tili tai pyytää meitä poistamaan sen.",
     "complaintsHeading": "Valitukset",
     "complaints": "Jos olet tyytymätön siihen, miten käytämme tietojasi, kerro siitä ensin meille osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vahvistamme valitusten vastaanottamisen 30 päivän kuluessa.",
@@ -832,7 +833,11 @@
     "keepRequests": "Tiedot tietojasi koskevista pyynnöistä",
     "keepRequestsFor": "2 vuotta. Niissä on päivämäärä, pyynnön tyyppi ja lopputulos, eikä mitään tietoja sinusta.",
     "keepDeletedId": "Poistetun tilin tunniste",
-    "keepDeletedIdFor": "60 päivää"
+    "keepDeletedIdFor": "60 päivää",
+    "activityWhat": "Tilisi toimintahistoria: kuinka monta komentoa, tilapäivitystä ja laiteluettelopyyntöä se käsitteli kunakin päivänä, sekä viimeaikaisista komennoista, milloin ne suoritettiin, saivatko ne vastauksen ja kuinka kauan niihin kului. Ei koskaan flow’desi tai viestiesi sisältöä.",
+    "activityWhy": "Jotta voimme näyttää, mitä palvelu on tehnyt tilisi hyväksi, auttaa sinua selvittämään hitaita tai perille menemättömiä komentoja sekä löytää vikoja ja ymmärtää liikennettä palvelun ylläpitämiseksi",
+    "keepActivity": "Tilin toimintahistoria",
+    "keepActivityFor": "Enintään 30 päivää, sen jälkeen vain osana anonyymejä päivittäisiä yhteismääriä"
   },
   "terms": {
     "heading": "CB-Netin käyttöehdot",
