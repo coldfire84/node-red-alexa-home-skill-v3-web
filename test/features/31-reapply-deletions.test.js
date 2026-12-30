@@ -32,7 +32,7 @@ module.exports = async (t, { fixtures, SRC }) => {
     // The restore brings the account back
     await Account.collection.insertOne(saved);
     const dry = await deleted.reapplyAsync(list.concat([{ id: 'bad' }, { id: '0123456789abcdef01234567' }]));
-    assert.deepEqual(dry, { listed: 3, invalid: 1, present: 1, deleted: 0, failed: 0 });
+    assert.deepEqual(dry, { listed: 3, invalid: 1, present: 1, protected: 0, deleted: 0, failed: 0 });
     assert.ok(await Account.exists({ _id: u._id }));
     await assert.rejects(deleted.reapplyAsync({ id: list[0].id }, { apply: true }), /not an array/);
     await assert.rejects(deleted.reapplyAsync(list.concat([{ id: 'bad' }]), { apply: true }), /Nothing was deleted/);

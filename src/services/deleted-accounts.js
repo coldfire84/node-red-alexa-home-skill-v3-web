@@ -28,7 +28,8 @@ const validId = (entry) =>
 /**
  * For each entry of list ({ id, reason }), the account with that id, if
  * the database has it, is deleted again (apply) or counted (apply false).
- * Resolves { listed, invalid, present, deleted, failed }. A list that is
+ * Resolves { listed, invalid, present, protected, deleted, failed }:
+ * protected counts admin and service accounts, never deleted. A list that is
  * not an array is refused, and so is any entry without a valid id when
  * applying: then nothing is deleted.
  */
@@ -41,7 +42,14 @@ async function reapplyAsync(list, { apply = false } = {}) {
         invalid +
         ' entries without a valid id. Nothing was deleted.'
     );
-  const counts = { listed: 0, invalid: 0, present: 0, deleted: 0, failed: 0 };
+  const counts = {
+    listed: 0,
+    invalid: 0,
+    present: 0,
+    protected: 0,
+    deleted: 0,
+    failed: 0,
+  };
   for (const entry of list) {
     counts.listed += 1;
     if (!validId(entry)) {
@@ -49,8 +57,15 @@ async function reapplyAsync(list, { apply = false } = {}) {
       continue;
     }
     const id = entry.id;
-    const account = await Account.findById(id).select('_id username').lean();
+    const account = await Account.findById(id)
+      .select('_id username superuser')
+      .lean();
     if (!account) continue;
+    // Admin and service accounts are never deleted (account-deletion.js)
+    if (accountDeletion.protectedReason(account)) {
+      counts.protected += 1;
+      continue;
+    }
     counts.present += 1;
     if (!apply) continue;
     try {

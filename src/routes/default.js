@@ -55,7 +55,10 @@ const credentialLimiter = require('../loaders/limiter').credentialLimiter;
 const restrictiveLimiter = require('../loaders/limiter').restrictiveLimiter;
 const removeUserServices =
   require('../services/func-services').removeUserServices;
-const { deleteAccountAsync } = require('../services/account-deletion');
+const {
+  deleteAccountAsync,
+  protectedReason,
+} = require('../services/account-deletion');
 const emailChange = require('../services/email-change');
 const { addressesOf } = require('../services/address-index');
 const privacyNotice = require('../services/privacy-notice');
@@ -1375,9 +1378,16 @@ router.delete(
         userAccount.username == req.user.username ||
         req.user.superuser === true
       ) {
+        // Admin and service accounts are never deleted, whoever asks
+        if (protectedReason(userAccount))
+          return res
+            .status(403)
+            .type('text/plain')
+            .send('Admin and service accounts cannot be deleted.');
         // Delete all account data: the same deletion as the unused-account
         // task and Admin, Data requests (services/account-deletion.js)
-        await deleteAccountAsync(userAccount);
+        if (!(await deleteAccountAsync(userAccount)))
+          return res.status(404).send();
         // Success send 200 status
         res.status(202).type('text/plain').send(req.t('api.accountDeleted'));
         // No username: a deleted account's name stays out of the logs

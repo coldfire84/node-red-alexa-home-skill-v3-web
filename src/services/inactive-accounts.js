@@ -200,12 +200,12 @@ const dueAt = (account, now, settings = SETTINGS) =>
  * What is due for account at now: { action, deleteOn }, action one of
  * 'none', 'clear' (used since the warning, or warned at an address that
  * is no longer its last verified one), 'warn', 'remind', 'delete',
- * 'excluded' (superuser), 'deleting' (a deletion has started) or
+ * 'excluded' (superuser or the MQTT service account), 'deleting' (a deletion has started) or
  * 'noAddress' (due a warning, no verified email address). deleteOn: the day a
  * warning or reminder sent now states, or the stored day.
  */
 function planFor(account, now, settings = SETTINGS) {
-  if (account.superuser === true) return { action: 'excluded' };
+  if (accountDeletion.protectedReason(account)) return { action: 'excluded' };
   if (account.deleting && validDate(account.deleting.at))
     return { action: 'deleting' };
   const state = account.inactivity || {};
@@ -366,6 +366,8 @@ const newCounts = () => ({
   confirmations: 0,
   cleared: 0,
   noAddress: 0,
+  // Admin or service accounts found marked for deletion: left alone
+  protectedAccounts: 0,
   // Due when checked, used again before the deletion: kept
   becameActive: 0,
   // Deletions stopped part way (here or in My Account), finished now
@@ -866,17 +868,27 @@ async function runAsync({
   if (aborted()) return finish();
 
   // Deletions stopped part way: finished first
+  // Admin and service accounts left out here, so they never fill the batch
   const stopped = await Account.find(
     scoped({
-      'deleting.at': { $lt: new Date(time(start) - DELETION_STALE_MS) },
+      $and: [
+        accountDeletion.notProtected(),
+        { 'deleting.at': { $lt: new Date(time(start) - DELETION_STALE_MS) } },
+      ],
     })
   )
+    .collation(accountDeletion.CASE_INSENSITIVE)
     .select(FIELDS)
     .limit(Math.max(1, maxDeletions))
     .lean();
   for (const account of stopped) {
     if (aborted() || stop) break;
     counts.checked += 1;
+    // Never deleted, whoever marked them (counted, not named)
+    if (accountDeletion.protectedReason(account)) {
+      counts.protectedAccounts += 1;
+      continue;
+    }
     const confirm = account.deleting.reason === 'inactive';
     if (
       deletions >= maxDeletions ||

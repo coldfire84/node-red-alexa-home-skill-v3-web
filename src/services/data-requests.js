@@ -56,17 +56,8 @@ const iso = (d) =>
   d && !isNaN(new Date(d)) ? new Date(d).toISOString() : null;
 
 /** Why export and deletion are refused for account, or null. */
-function protectedReason(account) {
-  if (account.superuser === true) return 'admin';
-  const service = process.env.MQTT_USER;
-  if (
-    typeof service === 'string' &&
-    service !== '' &&
-    String(account.username).toLowerCase() === service.toLowerCase()
-  )
-    return 'service';
-  return null;
-}
+// Admin and service accounts: the rule every deletion applies
+const { protectedReason } = accountDeletion;
 
 function cleanQuery(query) {
   if (typeof query !== 'string') throw new RequestError(400, TEXT.query);

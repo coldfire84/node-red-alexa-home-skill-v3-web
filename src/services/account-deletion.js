@@ -33,16 +33,68 @@
 const Account = require('../models/account');
 const DeletedAccount = require('../models/deleted-account');
 const personalData = require('./personal-data');
+const { CASE_INSENSITIVE } = require('./account-indexes');
+
+// The MQTT service account's username (MQTT_USER), or null
+function serviceUsername() {
+  const name = process.env.MQTT_USER;
+  return typeof name === 'string' && name !== '' ? name : null;
+}
 
 /**
- * Marks account as being deleted, only while it is not already marked and
- * matches guard (a further filter: the state the caller checked). Resolves
- * true when marked.
+ * Why account may never be deleted, or null: 'admin' (a superuser) or
+ * 'service' (the MQTT service account, its username in any letter case).
+ * Every deletion checks it, whoever asks, so the web app never loses its
+ * own broker login.
+ */
+function protectedReason(account) {
+  if (!account) return null;
+  if (account.superuser === true) return 'admin';
+  if (isServiceUsername(account.username)) return 'service';
+  return null;
+}
+
+// The comparison the account indexes make (CASE_INSENSITIVE: locale en,
+// strength 2, so letter case is ignored and accents are not), here and in
+// MongoDB alike, so the two never disagree on a lookalike name
+function isServiceUsername(username) {
+  const service = serviceUsername();
+  return (
+    Boolean(service) &&
+    typeof username === 'string' &&
+    username.localeCompare(service, CASE_INSENSITIVE.locale, {
+      sensitivity: 'accent',
+    }) === 0
+  );
+}
+
+/**
+ * The same rule as a database filter. Every query that uses it runs with
+ * the CASE_INSENSITIVE collation (COLLATION below).
+ */
+function notProtected() {
+  const filter = { superuser: { $ne: true } };
+  const service = serviceUsername();
+  if (service) filter.username = { $ne: service };
+  return filter;
+}
+const COLLATION = { collation: CASE_INSENSITIVE };
+
+// filter, the caller's guard and the protected-account rule, all at once
+const guarded = (guard, filter) => ({
+  $and: [guard || {}, notProtected(), filter],
+});
+
+/**
+ * Marks account as being deleted, only while it is not already marked, is
+ * not protected (protectedReason) and matches guard (a further filter: the
+ * state the caller checked). Resolves true when marked.
  */
 async function markAsync(account, { reason, at = new Date(), guard = {} }) {
   const result = await Account.updateOne(
-    Object.assign({}, guard, { _id: account._id, 'deleting.at': null }),
-    { $set: { deleting: { at, reason } } }
+    guarded(guard, { _id: account._id, 'deleting.at': null }),
+    { $set: { deleting: { at, reason } } },
+    COLLATION
   );
   return result.matchedCount === 1;
 }
@@ -75,6 +127,8 @@ async function finishAsync(account, at) {
   // belong to a new account
   const full = await personalData.readAsync(account._id);
   if (!full || !full.deleting || !sameTime(full.deleting.at, at)) return false;
+  // A protected account is never deleted, even if marked before this rule
+  if (protectedReason(full)) return false;
   await DeletedAccount.updateOne(
     { _id: full._id },
     { $setOnInsert: { at, reason: full.deleting.reason || null } },
@@ -82,10 +136,12 @@ async function finishAsync(account, at) {
   );
   await personalData.removeStageAsync('before', full);
   await removeRecordsAsync(full);
-  const result = await Account.deleteOne({
-    _id: account._id,
-    'deleting.at': at,
-  });
+  // Checked again in the delete itself: an account made a superuser or
+  // renamed since it was read is not removed
+  const result = await Account.deleteOne(
+    Object.assign(notProtected(), { _id: account._id, 'deleting.at': at }),
+    COLLATION
+  );
   if (result.deletedCount !== 1) return false;
   await removeRecordsAsync(full, { again: true });
   return true;
@@ -96,7 +152,8 @@ async function finishAsync(account, at) {
  * takes the mark of a deletion stopped part way) and finishes. guard: a
  * further filter the account must still match to be marked or finished
  * (Admin: the username confirmed, not a superuser). Resolves false when
- * the account had gone already or no longer matches guard.
+ * the account had gone already, no longer matches guard, or is protected
+ * (a superuser or the MQTT service account: never deleted, whoever asks).
  */
 async function deleteAccountAsync(
   account,
@@ -104,9 +161,8 @@ async function deleteAccountAsync(
 ) {
   let at = new Date();
   if (!(await markAsync(account, { reason, at, guard }))) {
-    const marked = await Account.findOne(
-      Object.assign({}, guard, { _id: account._id })
-    )
+    const marked = await Account.findOne(guarded(guard, { _id: account._id }))
+      .collation(CASE_INSENSITIVE)
       .select('deleting')
       .lean();
     if (!marked || !marked.deleting || !marked.deleting.at) return false;
@@ -117,6 +173,9 @@ async function deleteAccountAsync(
 }
 
 module.exports = {
+  protectedReason,
+  notProtected,
+  CASE_INSENSITIVE,
   deleteAccountAsync,
   markAsync,
   finishAsync,
