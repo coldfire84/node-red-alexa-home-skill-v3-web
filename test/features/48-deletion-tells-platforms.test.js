@@ -694,4 +694,58 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.deepEqual(calls, [String(user._id)]);
     }
   );
+  await t.test(
+    'a send already under way is waited for, inside the wait, so the DeleteReport comes last',
+    async () => {
+      const user = await linkedUser(['Amazon'], 1);
+      const order = [];
+      let asked = null;
+      // The send under way settles after 400 ms: the DeleteReport follows it
+      const settles = setup({
+        waitMs: 3000,
+        callMs: 500,
+        callMinMs: 300,
+        forgetQueuedAsync: async (account, ms) => {
+          asked = ms;
+          await new Promise((r) => setTimeout(r, 400));
+          order.push('earlier send settled');
+          return { idle: true, deleted: [] };
+        },
+        sendAlexaAsync: async () => {
+          order.push('DeleteReport');
+          return { ok: true };
+        },
+      });
+      assert.equal((await settles.u.tellAsync(user)).alexa, 'sent');
+      assert.deepEqual(order, ['earlier send settled', 'DeleteReport']);
+      assert.ok(asked > 1500, 'waits up to the wait less one try: ' + asked);
+      // Still under way when a try must start: no DeleteReport, no Home Graph call
+      const both = await linkedUser(['Amazon', 'Google'], 1);
+      const calls = [];
+      const stuck = setup({
+        waitMs: 1200,
+        callMs: 300,
+        callMinMs: 300,
+        forgetQueuedAsync: async (account, ms) => {
+          await new Promise((r) => setTimeout(r, ms));
+          return { idle: false, deleted: [] };
+        },
+        sendAlexaAsync: async () => {
+          calls.push('alexa');
+          return { ok: true };
+        },
+        deleteGoogleAsync: async () => {
+          calls.push('google');
+          return { ok: true, outcome: 'deleted' };
+        },
+      });
+      const started = Date.now();
+      assert.deepEqual(await stuck.u.tellAsync(both), {
+        alexa: 'waiting',
+        google: 'waiting',
+      });
+      assert.ok(Date.now() - started < 1200, 'inside the wait');
+      assert.deepEqual(calls, []);
+    }
+  );
 };

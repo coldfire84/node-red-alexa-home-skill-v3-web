@@ -25,7 +25,8 @@
 //   1. what notify.js has queued for the account's Alexa and Google is
 //      dropped and nothing more is queued (notify.js forgetAccountAsync),
 //      so nothing reaches Alexa after the DeleteReport; a send already
-//      under way gets up to INFLIGHT_MS to finish first;
+//      under way is waited for while the wait still leaves CALL_MIN_MS,
+//      and if it is still going then, neither call is made;
 //   2. the two calls, at once. Each try has CALL_MS, and every request it
 //      makes ends by then (platform-http.js withDeadline), token refreshes
 //      included. A try that fails is made once more if CALL_MIN_MS is still
@@ -40,7 +41,6 @@ const TRIES = 2;
 const WAIT_MS = 8000;
 const CALL_MS = 3000;
 const CALL_MIN_MS = 1500;
-const INFLIGHT_MS = 1500;
 const RETRY_MS = 250;
 // Kept free at the end of the wait, for the log line and the return
 const MARGIN_MS = 100;
@@ -71,7 +71,6 @@ function createPlatformUnlink(options = {}) {
       waitMs: WAIT_MS,
       callMs: CALL_MS,
       callMinMs: CALL_MIN_MS,
-      inflightMs: INFLIGHT_MS,
     },
     options
   );
@@ -83,8 +82,8 @@ function createPlatformUnlink(options = {}) {
     timedOut: 0,
     // Home Graph deletes noted to be tried again
     googlePending: 0,
-    // A send queued before the deletion was still under way after
-    // INFLIGHT_MS
+    // A send queued before the deletion was still under way when the
+    // calls had to start
     sendsInFlight: 0,
   };
 
@@ -303,13 +302,17 @@ function createPlatformUnlink(options = {}) {
     // Nothing queued for Alexa or Google goes after the DeleteReport:
     // fenced first, before the account is read, so a read that fails or is
     // late still leaves the account fenced (notify.js forgetAccountAsync)
+    // A send already under way is waited for, as long as the wait still
+    // leaves time for one try, so the DeleteReport is the last thing Alexa
+    // hears for the account
+    const settleMs = Math.max(0, end - started - settings.callMinMs);
     let forgetting;
     try {
       forgetting = Promise.resolve(
-        settings.forgetQueuedAsync(account, settings.inflightMs)
-      ).catch(() => ({ idle: false, deleted: [] }));
+        settings.forgetQueuedAsync(account, settleMs)
+      ).catch(() => ({ idle: true, deleted: [] }));
     } catch (e) {
-      forgetting = Promise.resolve({ idle: false, deleted: [] });
+      forgetting = Promise.resolve({ idle: true, deleted: [] });
     }
     try {
       let timer;
@@ -332,9 +335,14 @@ function createPlatformUnlink(options = {}) {
         // Devices deleted here that Alexa was not told about yet go in the
         // DeleteReport
         const forgotten = await forgetting;
-        if (!forgotten || !forgotten.idle) stats.sendsInFlight += 1;
         const removed = (forgotten && forgotten.deleted) || [];
         if (!live()) return null;
+        // A send still under way: neither call is made, so nothing reaches
+        // Alexa after the DeleteReport; Google is left to the hourly retry
+        if (!forgotten || !forgotten.idle) {
+          stats.sendsInFlight += 1;
+          return [{ outcome: 'waiting', endpoints: 0 }, { outcome: 'waiting' }];
+        }
         return Promise.all([
           alexaAsync(full, services, end, removed, live).catch(() => ({
             outcome: 'error',
