@@ -151,9 +151,14 @@ const queryDeviceStateAsync = async (device) => {
           dev.thermostatTemperatureAmbient = device.state.temperature;
         }
       }
-      if (trait == 'action.devices.traits.Volume') {
+      // Volume: currentVolume and isMuted together (isMuted is required as
+      // volumeCanMuteAndUnmute is true), and only with a stored volume:
+      // Home Graph "overwrites all data for that trait" with each report
+      if (
+        trait == 'action.devices.traits.Volume' &&
+        Number.isInteger(device.state.volume)
+      ) {
         dev.currentVolume = device.state.volume;
-        // Required, as volumeCanMuteAndUnmute is true
         dev.isMuted = device.state.mute === true;
       }
       if (
