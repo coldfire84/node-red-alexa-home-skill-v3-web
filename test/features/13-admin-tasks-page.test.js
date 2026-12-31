@@ -186,6 +186,33 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       }
     });
 
+    await t.test('a task page: the run history is a table that stacks on narrow screens, with no sideways scroll', async () => {
+      const run = { _id: 'b0000000000000b1', task: 'refresh-analytics', mode: 'apply', trigger: 'admin', by: admin.username, status: 'ok', startedAt: new Date(Date.now() - 3600e3), finishedAt: new Date(Date.now() - 3590e3), counts: { accounts: 3, devices: 9 } };
+      await TaskRun.create(run);
+      try {
+        for (const [name, numbers] of [['refresh-analytics', ['Duration']], [NAME, ['Warned', 'Deleted']]]) {
+          const html = (await agent.get('/admin/tasks/' + name)).text;
+          const box = html.slice(html.indexOf('-runs">Run history'), html.indexOf('</section>', html.indexOf('-runs">Run history')));
+          assert.doesNotMatch(box, /class="dt-wrap"/, name);
+          assert.match(box, /<table class="dt runlog hist" aria-labelledby="task-[a-z-]+-runs">/, name);
+          for (const n of numbers) assert.match(box, new RegExp('<th scope="col" class="n">' + n + '</th>'), name);
+          if (name === NAME) {
+            assert.ok(box.includes('No runs yet.') || /data-label="Warned"/.test(box), name);
+          } else {
+            assert.match(box, /<td class="c-time num"><time datetime="[^"]+Z">\d{1,2} [A-Z][a-z]{2}, \d\d:\d\d<\/time><\/td>/);
+            assert.match(box, /<td class="n c-n1">\d+ s<\/td>/);
+            assert.match(box, /<td class="c-res"><span class="sp ok">Succeeded<\/span><span class="sec">3 accounts, 9 devices<\/span><\/td>/);
+          }
+        }
+        const css = require('fs').readFileSync(path.join(SRC, 'interfaces', 'static', 'css', 'admin.css'), 'utf8');
+        const narrow = css.slice(css.lastIndexOf('@media (max-width:720px){'));
+        assert.match(narrow, /\.runlog\.hist tbody tr\{grid-template-columns:/);
+        assert.match(narrow, /\.runlog\.hist td\[data-label\]::before\{content:attr\(data-label\)/);
+      } finally {
+        await TaskRun.deleteOne({ _id: run._id });
+      }
+    });
+
     await t.test('with no runs in the last 7 days the list says so, without an empty table', async () => {
       const list = await agent.get('/admin/tasks');
       const recent = list.text.slice(list.text.indexOf('<section class="pnl" aria-labelledby="recent-h">'));

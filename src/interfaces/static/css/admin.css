@@ -341,6 +341,20 @@ button.switch{border:0;background:transparent;padding:0}
 .runlog td.c-by{grid-area:by}
 .runlog td.c-dur{grid-area:dur;text-align:right}
 }
+/* Run history on a task's page: the same stacking as Recent runs */
+.runlog.hist td.c-res .sec{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:720px){
+.runlog.hist tbody tr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"time n1 n2" "type type type" "res res res";gap:4px 14px}
+.runlog.hist tbody tr.empty-row{display:block}
+.runlog.hist td.c-time{grid-area:time;font-weight:600;color:var(--ink)}
+.runlog.hist td.c-type{grid-area:type;font-size:13px}
+.runlog.hist td.c-type .sec{display:inline;margin-left:6px}
+.runlog.hist td.c-n1{grid-area:n1;text-align:right}
+.runlog.hist td.c-n2{grid-area:n2;text-align:right}
+.runlog.hist td[data-label]::before{content:attr(data-label) " ";color:var(--ink-3);font-size:12px}
+.runlog.hist td.c-res{grid-area:res}
+.runlog.hist td.c-res .sec{display:block;margin-top:4px}
+}
 
 /* Hover fills only for a hovering pointer */
 @media (hover:hover) and (pointer:fine){
