@@ -573,7 +573,9 @@ const statesAfterCommand = (execution, syncDevice) => {
     states.currentFanSpeedSetting = params.fanSpeed;
   if (typeof params.thermostatTemperatureSetpoint == 'number')
     states.thermostatTemperatureSetpoint = params.thermostatTemperatureSetpoint;
-  if (typeof params.thermostatMode == 'string')
+  // "on" asks to "restore the previous mode of the device", which the
+  // service does not know: no mode is given
+  if (typeof params.thermostatMode == 'string' && params.thermostatMode != 'on')
     states.thermostatMode = params.thermostatMode;
   if (Number.isInteger(params.volumeLevel))
     states.currentVolume = params.volumeLevel;
