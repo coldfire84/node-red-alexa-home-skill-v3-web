@@ -80,9 +80,10 @@ function settingModel() {
 async function cutoverEndedAsync() {
   if (cutoverEnded === true) return true;
   const doc = await settingModel().findById(CUTOVER_ID).lean();
-  const ended = Boolean(doc && doc.endedAt);
-  cutoverEnded = ended;
-  return ended;
+  // An end recorded meanwhile (endCutoverAsync) is never undone by a read
+  // that started before it
+  cutoverEnded = cutoverEnded === true || Boolean(doc && doc.endedAt);
+  return cutoverEnded;
 }
 
 /**

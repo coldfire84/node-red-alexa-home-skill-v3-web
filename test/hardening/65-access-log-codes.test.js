@@ -31,4 +31,13 @@ module.exports = async (t, { app, SRC }) => {
     assert.ok(!line.includes('secret-code-123') && !line.includes('other-code-9'), line);
     assert.ok(line.includes('/verify/[code]') && line.includes('/change-password/[code]'));
   });
+  await t.test('Admin search terms are replaced, other query values kept', () => {
+    assert.equal(redactCodes('/admin/users?q=a%40b.test&view=all'), '/admin/users?q=[search]&view=all');
+    assert.equal(
+      redactCodes('https://red.example.test/admin/user-devices?view=all&q=bob&account=a%40b.test&page=2'),
+      'https://red.example.test/admin/user-devices?view=all&q=[search]&account=[search]&page=2'
+    );
+    assert.equal(redactCodes('/admin/users?xq=1'), '/admin/users?xq=1');
+    assert.equal(redactCodes('/help?q=lamp'), '/help?q=lamp', 'not an Admin page');
+  });
 };
