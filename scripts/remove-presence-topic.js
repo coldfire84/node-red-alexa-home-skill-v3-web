@@ -34,8 +34,7 @@
 //   node scripts/remove-presence-topic.js --rollback          dry run of
 //                                                             the way back
 //   node scripts/remove-presence-topic.js --rollback --apply  put back
-// Refused in preview mode (PREVIEW_MODE=1). See docs/operations/
-// housekeeping-0.62.md.
+// Refused in preview mode (PREVIEW_MODE=1).
 // Exit status: 0 done; 1 failed or refused; 2 usage error. Output is counts
 // only: no user names or ids.
 'use strict';

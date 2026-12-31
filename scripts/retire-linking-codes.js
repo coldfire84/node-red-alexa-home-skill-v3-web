@@ -10,7 +10,7 @@
 // random code that nobody holds, marked used, so no earlier code can be
 // exchanged. Grant ids, scopes and refresh tokens are not touched, so
 // existing links keep refreshing; a new linking under 0.59 gets the new
-// code as usual. See docs/operations/account-linking-0.60.md, Rollback.
+// code as usual. Used only when rolling back to an image before 0.60.
 //
 // Usage, in a one-off container from the 0.60 image, after the 0.60 web
 // container is stopped and before 0.59 starts (no process may issue codes

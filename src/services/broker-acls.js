@@ -159,8 +159,7 @@ async function checkAccessAsync(
         logger.log(
           'info',
           '[MQTT] The retired presence/ ACL is still in acls. Nothing reads ' +
-            'it; scripts/remove-presence-topic.js --apply deletes it. See ' +
-            'docs/operations/housekeeping-0.62.md.',
+            'it; scripts/remove-presence-topic.js --apply deletes it.',
           { documents: retired }
         );
       return 'retired';

@@ -16,7 +16,7 @@ const config = require('../config/settings');
 // then NOTICE_LIVE stays false, and real runs start no deletion for
 // inactivity and send no warning or reminder. They still finish deletions
 // already started (dry runs count everything). It is set to true in a
-// change released on or after that date (docs/operations/release-0.58.md).
+// change released on or after that date.
 //
 // Last use: the latest of account.lastSeen (services/last-seen.js),
 // tracking start and the moment the account was created (a created date

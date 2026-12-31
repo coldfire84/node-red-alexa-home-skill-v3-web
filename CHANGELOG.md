@@ -35,8 +35,6 @@ Released 31 December 2026.
 
 ## 0.62.0
 
-Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0.62.md).
-
 ### Users
 
 - My Devices lists each Node-RED bridge with its status, add-in version and
@@ -272,8 +270,7 @@ Released 29 December 2026.
 
 ## 0.58.0
 
-Released 29 December 2026. Release steps:
-[Release 0.58](docs/operations/release-0.58.md).
+Released 29 December 2026.
 
 ### Users
 

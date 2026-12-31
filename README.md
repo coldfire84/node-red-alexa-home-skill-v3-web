@@ -48,7 +48,7 @@ Please do not report a security problem in a public issue. Email support@cb-net.
 | `src/config/` | Settings, feature flags and the add-in release list. |
 | `test/` | Tests. |
 | `docs/decisions/` | Records of design decisions. |
-| `docs/operations/` | How each feature runs, with release and rollback steps. |
+| `docs/operations/` | How each feature runs and how to operate it. |
 
 [CHANGELOG.md](CHANGELOG.md) lists the changes in each release.
 
