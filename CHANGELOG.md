@@ -15,6 +15,8 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
 - Deleting an account tells Alexa and Google Home, inside the deletion's
   wait. What the web app has queued for the account is dropped first, and
   a Google Home delete not done in time is tried again every hour.
+- Every change on the Admin pages needs the session's CSRF token, as well
+  as the same-site origin check.
 - Admin searches are sent in the form, so an email address stays out of
   URLs and logs. `METRICS_HOST` accepts only a loopback address.
 - Devices deleted here that Alexa still lists are sent to Alexa again.

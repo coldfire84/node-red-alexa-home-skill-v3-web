@@ -9,6 +9,8 @@
   <% var metaText = locals.metaDescription || (locals.linking === true ? '' : t('landing.lead')); %>
   <% if (metaText) { %><meta name="description" content="<%= metaText %>"><% } %>
   <meta name="color-scheme" content="light dark">
+  <%# The session's CSRF token, for the page's scripts (services/csrf.js) -%>
+  <% if (locals.csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
   <link rel="icon" href="/static/favicon-v2-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/static/favicon-v2.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon-v2.png">

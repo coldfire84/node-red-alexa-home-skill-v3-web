@@ -77,6 +77,28 @@ module.exports = function fixtures(SRC) {
       .send({ username: account.username, password });
     if (res.status !== 302 || res.headers.location === '/login')
       throw new Error('login failed for ' + account.username);
+    return withAdminToken(agent);
+  }
+
+  // Changes on /admin need the session's CSRF token (services/csrf.js): the
+  // agent sends it as the page's scripts do, unless the test set its own
+  // header or turned it off (agent.csrf = false)
+  function withAdminToken(agent) {
+    let token = null;
+    for (const method of ['post', 'put', 'patch', 'delete', 'del']) {
+      const send = agent[method].bind(agent);
+      agent[method] = (url, ...rest) => {
+        const test = send(url, ...rest);
+        if (agent.csrf === false || typeof url !== 'string' || !url.startsWith('/admin')) return test;
+        const then = test.then.bind(test);
+        test.then = (ok, bad) =>
+          (token ? Promise.resolve(token) : csrfToken(agent).then((t) => (token = t))).then((t) => {
+            if (!test._header['x-csrf-token']) test.set('X-CSRF-Token', t);
+            return then(ok, bad);
+          }, bad);
+        return test;
+      };
+    }
     return agent;
   }
 
@@ -209,6 +231,7 @@ module.exports = function fixtures(SRC) {
     createApplication,
     bearerToken,
     csrfToken,
+    withAdminToken,
     deleteAccount,
     view,
     basicAuth,

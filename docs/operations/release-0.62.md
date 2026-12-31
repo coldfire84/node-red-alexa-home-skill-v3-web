@@ -50,7 +50,9 @@ under. The web container is `red`, as on the other operations pages.
   Devices have views, search, sorting and, on Accounts, an open row per
   account with its last 30 days and its bridges. A search is sent in the
   form, not the address bar, so an email address stays out of URLs and
-  proxy logs. OAuth services shows the
+  proxy logs. Every change on the Admin pages needs the session's CSRF
+  token as well as the same-site origin check; after the release, reload
+  any Admin page left open from before. OAuth services shows the
   linked accounts per client. The scheduled tasks are renamed (Refresh
   analytics, Find unused accounts, Delete unused accounts) and the Unused
   accounts page is now the Delete unused accounts task page.

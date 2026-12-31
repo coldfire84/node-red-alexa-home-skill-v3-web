@@ -46,7 +46,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const signIn = (account, password = PASSWORD) =>
     request(app).post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: account.username, password });
   const agentFor = async (account, password = PASSWORD) => {
-    const agent = request.agent(app);
+    const agent = fixtures.withAdminToken(request.agent(app));
     const res = await agent.post('/login').set('Origin', SITE_ORIGIN).type('form').send({ username: account.username, password });
     return { agent, res };
   };

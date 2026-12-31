@@ -6,6 +6,13 @@
    again. While a run is going its progress is updated in place. */
 (function () {
   'use strict';
+  // The session's CSRF token, sent with every change (services/csrf.js)
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  function withToken(headers) {
+    if (csrfMeta) headers['X-CSRF-Token'] = csrfMeta.getAttribute('content');
+    return headers;
+  }
+
   var root = document.querySelector('[data-status-url]');
   if (!root) return;
   var dialog = document.getElementById('task-confirm');
@@ -32,7 +39,7 @@
     return fetch(url, {
       method: method,
       credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers: withToken(body ? { 'Content-Type': 'application/json' } : {}),
       body: body ? JSON.stringify(body) : undefined,
     }).then(
       function (r) {

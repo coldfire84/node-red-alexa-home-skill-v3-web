@@ -4,6 +4,13 @@
    when the count finishes, with a link to load the page again. */
 (function () {
   'use strict';
+  // The session's CSRF token, sent with every change (services/csrf.js)
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  function withToken(headers) {
+    if (csrfMeta) headers['X-CSRF-Token'] = csrfMeta.getAttribute('content');
+    return headers;
+  }
+
   var box = document.querySelector('[data-count-task]');
   if (!box) return;
   var button = box.querySelector('[data-count-start]');
@@ -43,7 +50,7 @@
     fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: withToken({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ mode: 'apply' }),
     })
       .then(

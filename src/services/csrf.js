@@ -12,8 +12,10 @@
 // X-CSRF-Token header. Signed-out visitors get no token, so no session is
 // started for them (saveUninitialized stays false).
 //
-// Used for sign-out (routes/default.js). Other session POSTs rely on the
-// Origin/Referer check (services/web-utils.js sameOriginRequests).
+// Used for sign-out (routes/default.js) and for every change on the Admin
+// pages (requireForChanges, on /admin in server/create-app.js). Other
+// session POSTs rely on the Origin/Referer check (services/web-utils.js
+// sameOriginRequests), which runs for Admin as well.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 
@@ -61,4 +63,30 @@ function exposeToken(req, res, next) {
   next();
 }
 
-module.exports = { FIELD, HEADER, token, valid, keyedBy, exposeToken };
+// Methods that change something: the token is needed for them
+const CHANGES = ['POST', 'PUT', 'PATCH', 'DELETE'];
+// The answer to a change without the session's token
+const REFUSED =
+  'This page is out of date or was not opened from this site. Reload it and try again.';
+
+/** Middleware: a change without the session's token is refused (403). */
+// Signed out, there is no session to act for: the route sends the visitor
+// to sign in.
+function requireForChanges(req, res, next) {
+  if (!CHANGES.includes(req.method) || !signedIn(req) || valid(req))
+    return next();
+  res.set('X-CSRF-Refused', '1');
+  return res.status(403).type('text/plain').send(REFUSED);
+}
+
+module.exports = {
+  FIELD,
+  HEADER,
+  CHANGES,
+  REFUSED,
+  token,
+  valid,
+  keyedBy,
+  exposeToken,
+  requireForChanges,
+};

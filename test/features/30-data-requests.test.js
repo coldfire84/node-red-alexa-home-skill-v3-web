@@ -107,6 +107,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('actions need JSON, an origin and the CSRF token in the header', async () => {
     const u = await fixtures.createUser();
+    // Only the tokens this test sets
+    adminAgent.csrf = false;
     const noToken = await call('find', { query: u.username }, adminAgent, null);
     assert.equal(noToken.status, 403);
     const bodyToken = await call('find', { query: u.username, _csrf: csrf }, adminAgent, null);
@@ -129,6 +131,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .send({ id: String(u._id), username: u.username, email: u.email });
     assert.equal(other.status, 403);
     assert.ok(await Account.exists({ _id: u._id }));
+    adminAgent.csrf = undefined;
   });
 
   await t.test('find by username or email address in any letter case', async () => {

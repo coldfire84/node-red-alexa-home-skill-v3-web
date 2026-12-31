@@ -203,10 +203,12 @@ async function main() {
     out.adminTasksPage = tasksPage.status;
     out.adminTasksReadOnly = /This page is read-only in the preview/.test(tasksPage.text);
     const taskPage = await agent.get('/admin/tasks/inactive-accounts').set('Accept', 'text/html');
+    // The session's CSRF token, as the page's scripts send it
+    const token = (/<meta name="csrf-token" content="([^"]+)">/.exec(taskPage.text) || [])[1];
     out.adminTaskPage = taskPage.status;
     out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);
     const post = (url, body) =>
-      agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
+      agent.post(url).set('Origin', ORIGIN).set('X-CSRF-Token', token || '').set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
     // Service analytics counts when opened, with nothing stored
     const statsPage = await agent.get('/admin/analytics').set('Accept', 'text/html');
     out.countPages = [statsPage].map((p) => ({

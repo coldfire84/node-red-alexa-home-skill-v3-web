@@ -433,9 +433,12 @@ function createApp({ sessionStore, cookieSecret }) {
   // Load Routes
   ///////////////////////////////////////////////////////////////////////////
   // Admin Interface (English): scheduled tasks and reports, then the rest
+  // Every change needs the session's CSRF token, on top of the
+  // Origin/Referer check and the SameSite cookie
   app.use(
     '/admin',
     englishOnly(),
+    csrf.requireForChanges,
     require('../routes/admin-tasks'),
     require('../routes/admin-data-requests'),
     require('../routes/admin')

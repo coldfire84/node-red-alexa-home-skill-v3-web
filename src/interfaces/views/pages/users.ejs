@@ -75,6 +75,7 @@
       <% for (const [key, label] of VIEWS) { %><a href="<%= qs({ view: key, page: 1 }) %>"<%- L.view === key ? ' aria-current="page"' : '' %>><%= label %> <span class="ct"><%= fmt(counts[key]) %></span></a><% } %>
     </nav>
     <form class="filters" method="post" action="/admin/users" role="search">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <% if (L.view !== 'all') { %><input type="hidden" name="view" value="<%= L.view %>"><% } %>
       <input type="hidden" name="sort" value="<%= L.sort %>"><input type="hidden" name="dir" value="<%= L.dir %>">
       <% if (L.compact) { %><input type="hidden" name="density" value="compact"><% } %>
@@ -388,6 +389,7 @@
 			$.ajax({
 				url:"/admin/toggle-topics/" + username,
 				type: 'POST',
+				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
 				}
@@ -418,6 +420,7 @@
 			$.ajax({
 				url:"/admin/user/" + id + "/" + state,
 				type: 'POST',
+				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
 				}
