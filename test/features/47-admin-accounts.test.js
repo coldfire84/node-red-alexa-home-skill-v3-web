@@ -90,8 +90,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const days = mongoose.connection.collection('accountdays');
     const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
     await days.insertMany([
-      { a: String(zed._id), d: today, c: { a: { ok: 7, timeout: 2 }, g: { ok: 1 } }, l: { a: { t: { le300: 9 } } } },
-      { a: String(zed._id), d: new Date(today - 40 * 864e5), c: { a: { ok: 500 } } },
+      // a as activity.js writes it: the account's ObjectId
+      { a: zed._id, d: today, c: { a: { ok: 7, timeout: 2 }, g: { ok: 1 } }, l: { a: { t: { le300: 9 } } } },
+      { a: zed._id, d: new Date(today - 40 * 864e5), c: { a: { ok: 500 } } },
     ]);
     try {
       const map = await accountDays.pageAsync([String(zed._id)], new Date());

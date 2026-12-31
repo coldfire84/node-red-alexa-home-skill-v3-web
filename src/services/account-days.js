@@ -23,8 +23,12 @@ async function pageAsync(ids, now = new Date(), collection = () => mongoose.conn
   const from = new Date(today - (DAYS - 1) * DAY_MS);
   const days = [];
   for (let t = from.getTime(); t <= today; t += DAY_MS) days.push(new Date(t).toISOString().slice(0, 10));
+  // activity.js writes a as an ObjectId when the id is one
+  const keys = ids.flatMap((id) =>
+    /^[0-9a-f]{24}$/i.test(String(id)) ? [String(id), new mongoose.Types.ObjectId(String(id))] : [String(id)]
+  );
   const docs = await collection()
-    .find({ a: { $in: ids }, d: { $gte: from, $lt: new Date(today + DAY_MS) } }, { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, maxTimeMS: 10000 })
+    .find({ a: { $in: keys }, d: { $gte: from, $lt: new Date(today + DAY_MS) } }, { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, maxTimeMS: 10000 })
     .toArray();
   for (const doc of docs) {
     const id = String(doc.a);
