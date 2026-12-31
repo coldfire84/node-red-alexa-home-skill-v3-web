@@ -148,7 +148,8 @@ const queryDeviceStateAsync = async (device) => {
           if (contact == 'DETECTED') dev.openPercent = 100;
           else if (contact == 'NOT_DETECTED') dev.openPercent = 0;
         } else {
-          dev.openPercent = device.state.rangeValue;
+          var position = openPercentOf((device.state || {}).rangeValue);
+          if (position !== undefined) dev.openPercent = position;
         }
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
@@ -560,15 +561,30 @@ const buildSyncDeviceAsync = async (device) => {
 // EXECUTE: the states a command's parameters set, for the response's
 // "states" ("the states after execution, if available"), limited to state
 // fields of the device's traits. Parameters with no state are left out.
-const statesAfterCommand = (execution, syncDevice) => {
+// dbDevice (optional): the stored device, for the states of a relative
+// command (OpenCloseRelative: the stored position plus the change)
+const statesAfterCommand = (execution, syncDevice, dbDevice) => {
   var params = (execution && execution.params) || {};
   var states = {};
+  var stored = (dbDevice && dbDevice.state) || {};
+  // "openRelativePercent ... Value must be between -100 and 100"
+  if (
+    execution &&
+    execution.command == 'action.devices.commands.OpenCloseRelative' &&
+    typeof params.openRelativePercent == 'number' &&
+    params.openRelativePercent >= -100 &&
+    params.openRelativePercent <= 100 &&
+    typeof stored.rangeValue == 'number'
+  ) {
+    var opened = openPercentOf(stored.rangeValue + params.openRelativePercent);
+    if (opened !== undefined) states.openPercent = opened;
+  }
   if (typeof params.on == 'boolean') states.on = params.on;
   if (Number.isInteger(params.brightness))
     states.brightness = params.brightness;
   if (typeof params.lock == 'boolean') states.isLocked = params.lock;
-  if (typeof params.openPercent == 'number')
-    states.openPercent = params.openPercent;
+  if (openPercentOf(params.openPercent) !== undefined)
+    states.openPercent = openPercentOf(params.openPercent);
   if (typeof params.fanSpeed == 'string')
     states.currentFanSpeedSetting = params.fanSpeed;
   if (typeof params.thermostatTemperatureSetpoint == 'number')
@@ -611,6 +627,14 @@ const statesAfterCommand = (execution, syncDevice) => {
   }
   return states;
 };
+
+// openPercent: "the percentage that a device is opened, where 0 is closed
+// and 100 is fully open" (traits/openclose). A number is kept within 0 to
+// 100, whatever Node-RED reported; anything else is undefined
+function openPercentOf(value) {
+  if (typeof value != 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(100, Math.max(0, value));
+}
 
 // Convert Alexa Device Capabilities to Google Home-compatible
 const gHomeReplaceCapability = async (capability, type) => {
