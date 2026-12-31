@@ -109,6 +109,50 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(taken2.text, 'This username is taken. Choose another one.');
   });
 
+  await t.test('other clients: the first problem in the order they had before', async () => {
+    // password, email address, username, country
+    const bad = { username: '-x-', email: 'nope', country: 'ZZ', password: 'short' };
+    const text = (fields) => signUp(fields, false).then((res) => {
+      assert.equal(res.status, 400);
+      assert.match(res.headers['content-type'], /^text\/plain/);
+      return res.text;
+    });
+    const complexity = 'The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.';
+    assert.equal(await text(bad), complexity);
+    assert.equal(await text(Object.assign({}, bad, { password: PASSWORD })), 'The email address is not in the right format.');
+    assert.equal(await text({ username: '-x-', country: 'ZZ' }), 'The username is not in the right format.');
+    assert.equal(await text({ country: 'ZZ' }), 'Choose a country.');
+  });
+
+  await t.test('the page: every problem, in the form\'s order', async () => {
+    const res = await signUp({ username: '-x-', email: 'nope', country: 'ZZ', password: 'short' });
+    assert.equal(res.status, 400);
+    assert.deepEqual(
+      res.body.errors.map((e) => e.field),
+      ['username', 'email', 'country', 'password']
+    );
+  });
+
+  await t.test('a failed country lookup: problems with the fields first, then a failure', async () => {
+    const countries = require(require.resolve('countries-api', { paths: [SRC] }));
+    const original = countries.findByCountryCode;
+    try {
+      for (const fail of [async () => ({ statusCode: 500 }), async () => { throw new Error('store down'); }]) {
+        countries.findByCountryCode = fail;
+        const page = await signUp({ username: '-x-', password: 'short' });
+        assert.equal(page.status, 400);
+        assert.deepEqual(page.body.errors.map((e) => e.field), ['username', 'password']);
+        const other = await signUp({ email: 'nope' }, false);
+        assert.equal(other.status, 400);
+        assert.equal(other.text, 'The email address is not in the right format.');
+        const none = await signUp({});
+        assert.equal(none.status, 500);
+      }
+    } finally {
+      countries.findByCountryCode = original;
+    }
+  });
+
   await t.test('the form: a summary at the top, a place above each field, no checks in the page', async () => {
     const res = await request(app).get('/new-user');
     assert.equal(res.status, 200);

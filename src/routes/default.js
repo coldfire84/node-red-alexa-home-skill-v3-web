@@ -447,44 +447,60 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
       )
     )
       return answer(400, 'api.requiredFields');
-    // Every field, in the form's order: username, email address, country,
-    // password
-    const found = [];
+    // The format of each field first, then the country, which is looked up
+    const found = {};
     const usernameKey = usernameProblem(value('username'));
     if (usernameKey)
-      found.push({
+      found.username = {
         field: 'username',
         key: usernameKey,
         legacy: 'api.usernameFormat',
-      });
+      };
     if (!isEmailAddress(value('email')))
-      found.push({
+      found.email = {
         field: 'email',
         key: value('email') ? 'api.signUpEmailFormat' : 'api.missingEmail',
         legacy: 'api.emailFormat',
-      });
-    // Get country from user supplied entry
-    var userCountry = await countries.findByCountryCode(
-      value('country').toUpperCase()
-    );
-    // No country with that code (or none chosen)
-    if (userCountry.statusCode == 404)
-      found.push({ field: 'country', key: 'api.selectCountry' });
-    else if (userCountry.statusCode != 200) {
-      logger.log(
-        'error',
-        '[New User] Creation failed, country status code: ' +
-          userCountry.statusCode
-      );
-      return answer(500, 'api.creationFailed');
-    }
+      };
     if (passwordRegExp.test(value('password')) == false)
-      found.push({
+      found.password = {
         field: 'password',
         key: value('password') ? 'api.passwordComplexity' : 'api.passwordMissing',
         legacy: 'api.passwordComplexity',
-      });
-    if (found.length) return problems(400, found);
+      };
+    // Get country from user supplied entry
+    var userCountry;
+    try {
+      userCountry = await countries.findByCountryCode(
+        value('country').toUpperCase()
+      );
+    } catch (e) {
+      userCountry = { statusCode: 'error ' + (e && e.message) };
+    }
+    // No country with that code (or none chosen)
+    if (userCountry && userCountry.statusCode == 404)
+      found.country = { field: 'country', key: 'api.selectCountry' };
+    else if (!userCountry || userCountry.statusCode != 200) {
+      logger.log(
+        'error',
+        '[New User] Creation failed, country status code: ' +
+          (userCountry && userCountry.statusCode)
+      );
+      // Problems with the fields are answered first, as for any other
+      // request with them
+      if (Object.keys(found).length === 0)
+        return answer(500, 'api.creationFailed');
+    }
+    // The page gets every problem in the form's order (username, email
+    // address, country, password); other clients get the first one in the
+    // order they had before (password, email address, username, country)
+    const order = wantsJson
+      ? ['username', 'email', 'country', 'password']
+      : ['password', 'email', 'username', 'country'];
+    const list = order
+      .filter((field) => found[field])
+      .map((field) => found[field]);
+    if (list.length) return problems(400, list);
     // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
     var username = req.body.username.toLowerCase();
     // Usernames are unique ignoring case (existing accounts may differ only by case)
