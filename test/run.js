@@ -212,7 +212,7 @@ test('web app (' + SRC + ')', async (t) => {
   const { MongoMemoryServer } = require('mongodb-memory-server');
   const mongoose = require(fromSrc('mongoose'));
   // TEST_MONGO_URI: a MongoDB server of the caller's, empty, such as the
-  // one test/prod-mongo.sh starts with the live version and feature
+  // one test/prod-mongo.sh starts at a chosen version and feature
   // compatibility; otherwise an in-memory server
   const mongo = process.env.TEST_MONGO_URI
     ? { getUri: (db) => withDb(process.env.TEST_MONGO_URI, db), stop: async () => {} }

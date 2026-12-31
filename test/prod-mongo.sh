@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Runs the test suite against the MongoDB the live service runs: the
-# server version and feature compatibility below, in a throwaway
-# container with no published port beyond localhost. The in-memory server
-# that npm test uses is newer and accepts queries the live database
-# refuses.
+# Runs the test suite against a chosen MongoDB server version and feature
+# compatibility, in a throwaway container with no published port beyond
+# localhost. Set PROD_MONGO_VERSION and PROD_MONGO_FCV to match the server
+# you deploy to: the in-memory server that npm test uses may be newer and
+# accept queries an older server or feature compatibility refuses.
 #
 # The server runs with access control. The suite connects as a user with
 # data rights on any database but no server or user administration
 # (the tests make scratch databases of their own); then the app-user
-# suite runs as a user with only readWrite on users, as the web app
-# connects in production.
+# suite runs as a user with only readWrite on users, the narrowest role
+# the web app needs.
 #
 # Usage: test/prod-mongo.sh [TEST_FILES pattern]
 #   PROD_MONGO_VERSION  server image tag (default 5.0.11)

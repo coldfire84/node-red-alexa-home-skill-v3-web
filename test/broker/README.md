@@ -20,9 +20,10 @@ node test/broker/run.js --keep                # leave the stack and its files
 BROKER_TEST_MONGO_IMAGE=docker.io/library/mongo:8.0.40 npm run test:broker   # another MongoDB
 ```
 
-MongoDB is the production version (5.0.11, pinned by digest) unless
-`BROKER_TEST_MONGO_IMAGE` names another image, for a server upgrade:
-go-auth reads the documents with its own, older Go driver.
+MongoDB is the image pinned by digest in `compose.yaml` (5.0.11) unless
+`BROKER_TEST_MONGO_IMAGE` names another image: set it to match the
+server you deploy to, or to check a server upgrade. go-auth reads the
+documents with its own, older Go driver.
 
 Each run starts its own stack (a compose project of its own, on free
 ports on 127.0.0.1; `BROKER_TEST_MQTT_PORT` and `BROKER_TEST_MONGO_PORT`

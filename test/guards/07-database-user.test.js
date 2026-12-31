@@ -2,7 +2,7 @@
 // test/prod-mongo.sh runs the suite with access control on, as a user
 // with data rights only (TEST_MONGO_ROLES names the roles it gave: no
 // server or user administration), and then the app-user suite as a user
-// with only readWrite on users, as the web app connects in production.
+// with only readWrite on users, the narrowest role the web app needs.
 // Checks the connection has exactly the roles named, so a pass means no
 // test relied on more.
 const assert = require('assert/strict');

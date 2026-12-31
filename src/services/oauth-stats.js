@@ -44,9 +44,8 @@ async function oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads
     read(() =>
       Account.aggregate([
         { $match: { activeServices: { $in: PLATFORMS } } },
-        // $lookup with let and pipeline, not localField with pipeline: the
-        // live database runs at feature compatibility 4.4, which refuses
-        // the shorter form
+        // $lookup with let and pipeline, not localField with pipeline:
+        // servers before feature compatibility 5.0 refuse the shorter form
         {
           $lookup: {
             from: RefreshToken.collection.name,

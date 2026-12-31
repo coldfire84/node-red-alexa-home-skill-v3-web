@@ -3,8 +3,8 @@
 // - every aggregation pipeline written in src/ ran at least once, so a
 //   server version or feature compatibility that refuses one of them
 //   fails a test run with test/prod-mongo.sh instead of a page or task
-//   in production (a $lookup form the live server refused once passed
-//   every test on a newer in-memory server);
+//   once deployed (a $lookup form an older feature compatibility refuses
+//   passes every test on a newer in-memory server);
 // - the server refused no command, apart from the refusals the app
 //   expects and handles (a duplicate key from a unique index, for
 //   example). A refusal caught and logged by the app still shows here.
