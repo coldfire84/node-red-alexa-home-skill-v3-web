@@ -149,7 +149,7 @@
 
       <section class="pnl" aria-labelledby="<%= id %>-runs">
         <div class="pnl-h"><h2 id="<%= id %>-runs">Run history<% if (task.runs.length) { %> <span class="ctx">Last <%= task.runs.length %></span><% } %></h2></div>
-        <div class="dt-wrap">
+        <div class="dt-wrap" tabindex="0" role="region" aria-label="Run history">
           <table class="dt">
             <thead><tr><th scope="col" aria-sort="descending">Started</th><th scope="col">Type</th><% if (confirmTask) { %><th scope="col" class="n">Warned</th><th scope="col" class="n">Deleted</th><% } else { %><th scope="col" class="n">Duration</th><% } %><th scope="col">Result</th></tr></thead>
             <tbody>
@@ -172,7 +172,7 @@
     <% if (forecastRun) { const f = forecastRun.forecast, b = f.backlog; %>
     <section class="pnl" aria-labelledby="<%= id %>-forecast">
       <div class="pnl-h"><h2 id="<%= id %>-forecast">Forecast <span class="ctx">From the dry run of <%= F.at(forecastRun.finishedAt) %>. Assumes no account is used again and every email is sent</span></h2></div>
-      <div class="dt-wrap">
+      <div class="dt-wrap" tabindex="0" role="region" aria-label="Forecast">
         <table class="dt">
           <thead><tr><th scope="col">Due within</th><th scope="col" class="n">First warnings</th><th scope="col" class="n">Final warnings</th><th scope="col" class="n">Deletions</th></tr></thead>
           <tbody>

@@ -91,7 +91,7 @@
         <a href="<%= qs({ density: '', page: 1 }) %>"<%- L.compact ? '' : ' aria-current="page"' %>>Comfortable</a><a href="<%= qs({ density: 'compact', page: 1 }) %>"<%- L.compact ? ' aria-current="page"' : '' %>>Compact</a>
       </nav>
     </form>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Accounts">
     <table class="dt<%= L.compact ? ' compact' : '' %> accounts" id="tblUsers">
       <caption class="visually-hidden">Accounts, <%= SORT_NAMES[L.sort].toLowerCase() %> <%= L.dir === 'asc' ? 'ascending' : 'descending' %></caption>
       <thead><tr>

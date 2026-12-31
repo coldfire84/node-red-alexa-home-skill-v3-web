@@ -82,7 +82,7 @@
       </nav>
     </form>
     <% if (L.account) { %><p class="filter-note">Devices of <b translate="no"><%= L.account %></b>.</p><% } %>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Devices">
     <table class="dt<%= L.compact ? ' compact' : '' %> devices" id="tblDevices">
       <caption class="visually-hidden">Devices, <%= SORT_NAMES[L.sort].toLowerCase() %> <%= L.dir === 'asc' ? 'ascending' : 'descending' %></caption>
       <thead><tr>

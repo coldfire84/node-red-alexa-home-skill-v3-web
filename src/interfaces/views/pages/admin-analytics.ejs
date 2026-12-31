@@ -188,7 +188,7 @@
         <ul class="mini-legend tnum"><li><b class="lg-h">User side, not counted:</b></li><% for (const x of g.filter((y) => y.side === 'user')) { %><li><span class="key <%= OCLS[x.key] %>"></span><%= x.label %> <%= shareText(x.share) %></li><% } %></ul>
         <details class="tbl-toggle">
           <summary>Figures as a table</summary>
-          <div class="dt-wrap"><table class="dt compact">
+          <div class="dt-wrap" tabindex="0" role="region" aria-label="<%= p.name %>: latency and outcomes"><table class="dt compact">
             <caption class="visually-hidden"><%= p.name %>: latency and outcomes</caption>
             <thead><tr><th scope="col">Day</th><th scope="col" class="n">Requests</th><th scope="col" class="n">p50</th><th scope="col" class="n">p95</th><th scope="col" class="n">p99</th></tr></thead>
             <tbody>
@@ -197,7 +197,7 @@
               <% }); %>
             </tbody>
           </table></div>
-          <div class="dt-wrap"><table class="dt compact">
+          <div class="dt-wrap" tabindex="0" role="region" aria-label="<%= p.name %>: outcomes, <%= CTX.toLowerCase() %>"><table class="dt compact">
             <caption class="visually-hidden"><%= p.name %>: outcomes, <%= CTX.toLowerCase() %></caption>
             <thead><tr><th scope="col">Outcome</th><th scope="col">Side</th><th scope="col" class="n">Requests</th><th scope="col" class="n">Share</th></tr></thead>
             <tbody>
@@ -244,7 +244,7 @@
         <%- viz.trafficChart({ id: 'traffic-narrow', rows: v.traffic, width: 360, height: 220, xEvery: v.traffic.length > 10 ? 10 : 2, variant: 'viz-narrow' }) %>
         <details class="tbl-toggle">
           <summary>Figures as a table</summary>
-          <div class="dt-wrap"><table class="dt compact">
+          <div class="dt-wrap" tabindex="0" role="region" aria-label="Requests per day"><table class="dt compact">
             <caption class="visually-hidden">Requests per day</caption>
             <thead><tr><th scope="col">Day</th><th scope="col" class="n">Alexa</th><th scope="col" class="n">Google Home</th></tr></thead>
             <tbody><% v.traffic.slice().reverse().forEach(function (row) { %><tr><th scope="row"><%= F.day(row.day + 'T00:00:00Z') %></th><td class="n"><%= row.none ? '–' : fmt(row.alexa) %></td><td class="n"><%= row.none ? '–' : fmt(row.google) %></td></tr><% }); %></tbody>
@@ -256,7 +256,7 @@
         <% if (top.length === 0) { %>
           <p class="part-empty pad">No account figures for this range.</p>
         <% } else { const most = Math.max(...top.map((r) => r.n)); %>
-        <div class="dt-wrap"><table class="dt compact">
+        <div class="dt-wrap" tabindex="0" role="region" aria-label="Top accounts"><table class="dt compact">
           <caption class="visually-hidden">Accounts with the most requests, <%= CTX.toLowerCase() %></caption>
           <thead><tr><th scope="col">Account</th><th scope="col">Platforms</th>
             <% for (const key of ['requests', 'failed', 'p95']) { %><th scope="col" class="n"<%- sort === key ? ' aria-sort="descending"' : '' %>><a href="<%= sortLink(key) %>"><%= SORT_WORDS[key] %><% if (sort === key) { %><span aria-hidden="true">↓</span><% } %></a></th><% } %>
@@ -295,7 +295,7 @@
       </div></section>
       <section class="flush">
         <% if (versions.length === 0) { %><p class="part-empty pad">No bridge is connected.</p><% } else { const most = Math.max(...versions.map((x) => x.clients)); %>
-        <div class="dt-wrap"><table class="dt compact">
+        <div class="dt-wrap" tabindex="0" role="region" aria-label="Bridges online by add-in version"><table class="dt compact">
           <caption class="visually-hidden">Bridges online by add-in version</caption>
           <thead><tr><th scope="col">Add-in version</th><th scope="col" class="n" aria-sort="descending">Bridges online</th></tr></thead>
           <tbody><% versions.sort((x, y) => y.clients - x.clients).forEach(function (x) { %><tr><td><b><%= x.version %></b><% if (newest && x.version === newest.version) { %> <span class="sec inl">Newest</span><% } %></td><td class="n"><span class="bar-cell"><svg class="bar-i" width="<%= Math.max(2, Math.round(x.clients / most * 90)) %>" height="6" aria-hidden="true"><rect width="100%" height="6" rx="3"/></svg><%= fmt(x.clients) %></span></td></tr><% }); %></tbody>

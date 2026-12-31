@@ -16,7 +16,7 @@
 
   <section class="pnl" aria-labelledby="flags-h">
     <div class="pnl-h"><h2 id="flags-h">Feature flags <span class="ctx"><%= flagRows.length %> flags, from src/config/flags.json</span></h2></div>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Feature flags">
       <table class="dt" id="tblFlags">
         <thead>
           <tr>
@@ -48,7 +48,7 @@
 
   <section class="pnl" aria-labelledby="releases-h">
     <div class="pnl-h"><h2 id="releases-h">Add-in versions <span class="ctx">from src/config/add-in-releases.json, updated <%= day(releases.updated) %></span></h2></div>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Add-in versions">
       <table class="dt" id="tblReleases">
         <tbody>
           <tr><th scope="row">Latest</th><td><%= releases.latest %></td></tr>
@@ -64,7 +64,7 @@
   <section class="pnl" aria-labelledby="retired-h">
     <div class="pnl-h"><h2 id="retired-h">Ignored environment variables <span class="ctx"><%= retired.length %> still set</span></h2></div>
     <p class="statusline"><span class="sp warn">Ignored</span><span>These are no longer read. Keep them until 0.63 only if you may need to roll back to 0.61.1.</span></p>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Ignored environment variables">
       <table class="dt" id="tblRetired">
         <thead><tr><th scope="col">Variable</th><th scope="col">Now</th></tr></thead>
         <tbody>
@@ -77,7 +77,7 @@
 
   <section class="pnl" aria-labelledby="settings-h">
     <div class="pnl-h"><h2 id="settings-h">Settings <span class="ctx"><%= settingsRows.length %> environment variables</span></h2></div>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Settings">
       <table class="dt" id="tblSettings">
         <thead>
           <tr>

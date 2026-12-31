@@ -34,7 +34,7 @@
 
   <section class="pnl" aria-labelledby="tasks-h">
     <div class="pnl-h"><h2 id="tasks-h">Tasks <span class="ctx"><%= status.tasks.length %> tasks</span></h2></div>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Tasks">
       <table class="dt" id="tblTasks">
         <thead>
           <tr>
@@ -96,7 +96,7 @@
 
   <section class="pnl" aria-labelledby="recent-h">
     <div class="pnl-h"><h2 id="recent-h">Recent runs <span class="ctx">All tasks, last 7 days</span></h2></div>
-    <div class="dt-wrap">
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Recent runs">
       <table class="dt">
         <thead>
           <tr><th scope="col" aria-sort="descending">Started</th><th scope="col">Task</th><th scope="col">Started by</th><th scope="col">Result</th><th scope="col" class="n">Duration</th><th scope="col">Summary</th></tr>
