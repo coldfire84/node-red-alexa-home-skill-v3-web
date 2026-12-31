@@ -44,6 +44,8 @@ const INFLIGHT_MS = 1500;
 const RETRY_MS = 250;
 // Kept free at the end of the wait, for the log line and the return
 const MARGIN_MS = 100;
+// The most the Google retry note may take, after the calls and inside the wait
+const NOTE_MS = 300;
 
 function createPlatformUnlink(options = {}) {
   const settings = Object.assign(
@@ -146,17 +148,27 @@ function createPlatformUnlink(options = {}) {
 
   // Home Graph outcomes that leave the delete to be tried again
   const UNSETTLED = ['error', 'failed', 'retry', 'waiting'];
+  // The note is bounded by NOTE_MS, kept out of the wait (see tellAsync)
   async function notePendingAsync(account) {
-    if (!settings.googleConfigured()) return;
+    if (!settings.googleConfigured() || !account) return;
+    let timer;
     try {
-      await settings
+      const write = settings
         .DeletedAccount()
-        .updateOne({ _id: account._id }, { $set: { google: 'pending' } });
+        .updateOne({ _id: account._id }, { $set: { google: 'pending' } })
+        .maxTimeMS(NOTE_MS);
+      const late = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), NOTE_MS);
+        if (timer.unref) timer.unref();
+      });
+      await Promise.race([write, late]);
       stats.googlePending += 1;
     } catch (e) {
       logger.log('warn', '[Account deletion] Google retry not noted', {
         error: (e && (e.code || e.name)) || 'error',
       });
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -171,6 +183,8 @@ function createPlatformUnlink(options = {}) {
     const rows = await settings
       .DeletedAccount()
       .find({ google: 'pending' }, { _id: 1 })
+      // The least recently tried first, so every record gets its turn
+      .sort({ googleTriedAt: 1, _id: 1 })
       .limit(limit)
       .maxTimeMS(10000)
       .lean();
@@ -190,10 +204,20 @@ function createPlatformUnlink(options = {}) {
       ) {
         await settings
           .DeletedAccount()
-          .updateOne({ _id: row._id }, { $unset: { google: '' } })
+          .updateOne(
+            { _id: row._id },
+            { $unset: { google: '', googleTriedAt: '' } }
+          )
           .catch(() => {});
         counts.done += 1;
-      }
+      } else
+        await settings
+          .DeletedAccount()
+          .updateOne(
+            { _id: row._id },
+            { $set: { googleTriedAt: new Date(settings.now()) } }
+          )
+          .catch(() => {});
     }
     if (counts.tried)
       logger.log(
@@ -224,7 +248,8 @@ function createPlatformUnlink(options = {}) {
    */
   async function tellAsync(account) {
     const started = settings.now();
-    const end = started + settings.waitMs - MARGIN_MS;
+    // NOTE_MS is kept for the Google retry note after the calls
+    const end = started + settings.waitMs - MARGIN_MS - NOTE_MS;
     // The account as read inside the wait, for the log lines
     let full = null;
     try {
@@ -271,8 +296,11 @@ function createPlatformUnlink(options = {}) {
             user: userRef(full || account),
           }
         );
-        if (full && (full.activeServices || []).includes('Google'))
-          await notePendingAsync(full);
+        // Not known to be done: noted, also when the account was not read
+        // in time (a retry of an account Google never had is answered as
+        // not linked and clears it)
+        if (!full || (full.activeServices || []).includes('Google'))
+          await notePendingAsync(full || account);
         return { alexa: 'waiting', google: 'waiting' };
       }
       const [alexa, google] = done;
@@ -288,6 +316,7 @@ function createPlatformUnlink(options = {}) {
       logger.log('warn', '[Account deletion] Could not tell Alexa and Google', {
         error: (e && (e.code || e.name)) || 'error',
       });
+      await notePendingAsync(full || account);
       return { alexa: 'error', google: 'error' };
     }
   }

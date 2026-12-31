@@ -467,4 +467,64 @@ module.exports = async (t, { fixtures, SRC }) => {
       );
     }
   );
+  await t.test(
+    'pending Home Graph deletes each get a turn, and one not read in time is noted',
+    async () => {
+      const DeletedAccount = require(
+        path.join(SRC, 'models', 'deleted-account')
+      );
+      const ids = [];
+      for (let i = 0; i < 2; i += 1) {
+        const u = await linkedUser(['Google'], 0);
+        ids.push(String(u._id));
+        await DeletedAccount.updateOne(
+          { _id: u._id },
+          { $set: { at: new Date(), reason: 'self', google: 'pending' } },
+          { upsert: true }
+        );
+      }
+      await DeletedAccount.updateMany(
+        { google: 'pending', _id: { $nin: ids } },
+        { $unset: { google: '' } }
+      );
+      const tried = [];
+      const s = setup({
+        deleteGoogleAsync: async (account) => {
+          tried.push(String(account._id));
+          return { ok: false, outcome: 'retry' };
+        },
+      });
+      await s.u.retryGoogleAsync({ limit: 1 });
+      await s.u.retryGoogleAsync({ limit: 1 });
+      assert.deepEqual(tried.sort(), ids.sort());
+      // The account read does not finish in the wait: the delete is noted
+      const slow = await linkedUser(['Google'], 0);
+      await DeletedAccount.updateOne(
+        { _id: slow._id },
+        { $setOnInsert: { at: new Date(), reason: 'self' } },
+        { upsert: true }
+      );
+      const never = {
+        select: () => never,
+        maxTimeMS: () => never,
+        lean: () => new Promise(() => {}),
+      };
+      const late = setup({
+        waitMs: 600,
+        Account: () => ({ findById: () => never }),
+      });
+      assert.deepEqual(await late.u.tellAsync(slow), {
+        alexa: 'waiting',
+        google: 'waiting',
+      });
+      assert.equal(
+        (await DeletedAccount.findById(slow._id).lean()).google,
+        'pending'
+      );
+      await DeletedAccount.updateMany(
+        { _id: { $in: [...ids, String(slow._id)] } },
+        { $unset: { google: '' } }
+      );
+    }
+  );
 };

@@ -431,7 +431,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('nothing is written until the TTL index exists; the counts wait for it', async () => {
     let broken = true;
-    const { a } = isolated({
+    const { a, clock, gaps } = isolated({
       settings: {
         collection: () => {
           const c = db.collection('accountdays_ttl_' + n);
@@ -453,6 +453,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     await a.flushAsync();
     assert.equal((await db.collection('accountdays_ttl_' + n).find({}).toArray()).length, 0);
     assert.equal(Object.keys(a.pending().byId).length, 1);
+    // Held for the index at most a day after their own day
+    const before = clock.now;
+    clock.now = new Date(before.getTime() + 2 * 864e5);
+    await a.flushAsync();
+    assert.equal(Object.keys(a.pending().byId).length, 0);
+    assert.ok((await gaps()).some((g) => g.gaps && g.gaps.dropped >= 1));
+    clock.now = before;
+    a.command({ id: String(user._id) }, 'alexa', 'success');
     broken = false;
     await a.flushAsync();
     assert.equal((await db.collection('accountdays_ttl_' + n).find({}).toArray()).length, 1);

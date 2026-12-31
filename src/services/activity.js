@@ -357,7 +357,12 @@ function createActivity(options = {}) {
       await lifetimeIfDueAsync();
       return;
     }
-    if (!(await ensureIndexAsync())) return;
+    if (!(await ensureIndexAsync())) {
+      // Held for the index, within the cap of accounts and for at most a
+      // day after their own day, as after a failed lookup
+      await ageHeldAsync();
+      return;
+    }
     const ids = byId;
     const names = byName;
     const cappedDays = capped;
@@ -675,6 +680,24 @@ function createActivity(options = {}) {
       added.push(day);
     }
     return added;
+  }
+
+  async function ageHeldAsync() {
+    const oldest = dayOf(settings.now().getTime() - DAY_MS);
+    const lost = new Set();
+    for (const map of [byId, byName])
+      for (const [key, days] of [...map]) {
+        for (const day of [...days.keys()])
+          if (day < oldest) {
+            days.delete(day);
+            lost.add(day);
+          }
+        if (days.size === 0) map.delete(key);
+      }
+    for (const day of lost) {
+      stats.dropped += 1;
+      await markGapAsync(day, 'dropped');
+    }
   }
 
   // Counts still in memory (an account lookup that failed keeps them) for

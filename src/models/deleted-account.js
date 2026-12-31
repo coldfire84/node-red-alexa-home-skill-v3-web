@@ -18,6 +18,8 @@ const DeletedAccount = new mongoose.Schema(
     // 'pending' while the Home Graph delete is still to be done
     // (services/platform-unlink.js retryGoogleAsync)
     google: String,
+    // When the pending delete was last tried, so the oldest go first
+    googleTriedAt: Date,
   },
   { collection: 'deletedaccounts', versionKey: false }
 );

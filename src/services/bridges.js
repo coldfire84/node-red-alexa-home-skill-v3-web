@@ -660,6 +660,18 @@ function createBridges(options = {}) {
       )
       .batchSize(1000);
     for await (const doc of cursor) out.push(doc);
+    // A full read only: with records left out, a bridge stored as online
+    // could be missed, so early answers stay off (they throw here)
+    if (out.length >= LOAD_MAX) {
+      logger.log(
+        'warn',
+        '[Bridges] Too many records to load for early answers',
+        {
+          limit: LOAD_MAX,
+        }
+      );
+      throw new Error('bridge records over the load limit');
+    }
     return out;
   }
 
@@ -768,6 +780,8 @@ function createBridges(options = {}) {
 
   /** Online bridges keep their records; deleted accounts lose theirs. */
   async function dailyAsync() {
+    // Nothing renewed or written before the TTL index is known to exist
+    if (!(await ttlOkAsync())) return { moved: 0, trimmed: 0, removed: 0 };
     const collection = settings.collection();
     const at = now();
     // Only while the web can see the broker: a bridge marked online is
