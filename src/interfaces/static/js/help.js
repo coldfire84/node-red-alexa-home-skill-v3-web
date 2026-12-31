@@ -152,7 +152,7 @@
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (!loading) {
-      loading = fetch('/help/search-index.json' + (pageLang ? '?lang=' + encodeURIComponent(pageLang) : ''), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      loading = (window.siteFetch || fetch)('/help/search-index.json' + (pageLang ? '?lang=' + encodeURIComponent(pageLang) : ''), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (data) { index = data; return data; })
         .catch(function () { loading = null; return []; });

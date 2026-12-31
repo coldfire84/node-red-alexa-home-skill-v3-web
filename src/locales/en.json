@@ -626,7 +626,12 @@
     "passwordsDontMatch": "The passwords do not match.",
     "reviewHelp": "What each issue means",
     "sortedBy": "Sorted by {{order}}",
-    "viewShown": "{{view}} view"
+    "viewShown": "{{view}} view",
+    "noAnswer": "The service did not answer. Check your connection and try again.",
+    "tokensDeleteFailed": "Your OAuth tokens could not be deleted. Try again.",
+    "accountDeleteFailed": "Your account could not be deleted. Try again.",
+    "deviceDeleteFailed": "The device could not be deleted. Try again.",
+    "close": "Close"
   },
   "rules": {
     "friendlyName": {

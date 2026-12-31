@@ -75,7 +75,7 @@
   }
 
   function post(path, data) {
-    return fetch('/admin/data-requests/' + path, {
+    return (window.siteFetch || fetch)('/admin/data-requests/' + path, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {

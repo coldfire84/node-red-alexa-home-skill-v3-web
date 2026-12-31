@@ -635,7 +635,12 @@
     "passwordsDontMatch": "Les mots de passe ne correspondent pas.",
     "reviewHelp": "Ce que signifie chaque problème",
     "sortedBy": "Trié par {{order}}",
-    "viewShown": "Affichage : {{view}}"
+    "viewShown": "Affichage : {{view}}",
+    "noAnswer": "Le service n'a pas répondu. Vérifiez votre connexion et réessayez.",
+    "tokensDeleteFailed": "Impossible de retirer les liaisons. Réessayez.",
+    "accountDeleteFailed": "Impossible de supprimer votre compte. Réessayez.",
+    "deviceDeleteFailed": "Impossible de supprimer l'appareil. Réessayez.",
+    "close": "Fermer"
   },
   "rules": {
     "friendlyName": {

@@ -626,7 +626,12 @@
     "passwordsDontMatch": "Passordene er ikke like.",
     "reviewHelp": "Hva hvert problem betyr",
     "sortedBy": "Sortert etter {{order}}",
-    "viewShown": "Visning: {{view}}"
+    "viewShown": "Visning: {{view}}",
+    "noAnswer": "Tjenesten svarte ikke. Sjekk tilkoblingen og prøv igjen.",
+    "tokensDeleteFailed": "Koblingene kunne ikke fjernes. Prøv igjen.",
+    "accountDeleteFailed": "Kontoen din kunne ikke slettes. Prøv igjen.",
+    "deviceDeleteFailed": "Enheten kunne ikke slettes. Prøv igjen.",
+    "close": "Lukk"
   },
   "rules": {
     "friendlyName": {

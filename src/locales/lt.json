@@ -644,7 +644,12 @@
     "passwordsDontMatch": "Slaptažodžiai nesutampa.",
     "reviewHelp": "Ką reiškia kiekviena problema",
     "sortedBy": "Surikiuota: {{order}}",
-    "viewShown": "Rodinys: {{view}}"
+    "viewShown": "Rodinys: {{view}}",
+    "noAnswer": "Paslauga neatsakė. Patikrinkite ryšį ir bandykite dar kartą.",
+    "tokensDeleteFailed": "Ryšių pašalinti nepavyko. Bandykite dar kartą.",
+    "accountDeleteFailed": "Paskyros ištrinti nepavyko. Bandykite dar kartą.",
+    "deviceDeleteFailed": "Įrenginio ištrinti nepavyko. Bandykite dar kartą.",
+    "close": "Uždaryti"
   },
   "rules": {
     "friendlyName": {

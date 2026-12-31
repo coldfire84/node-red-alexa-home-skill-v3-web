@@ -30,6 +30,34 @@
       jqXHR.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     });
 
+  // Requests from this site's scripts give up after 30 seconds, so a lost
+  // connection ends in a message instead of a button that waits for ever:
+  // siteRequestTimeoutMs for XMLHttpRequest, a default for the pages'
+  // $.ajax calls, and siteFetch, which is fetch with the same limit (and
+  // the caller's own signal). siteNoAnswer() is the message for a request
+  // that got no answer, timed out or with no connection.
+  var REQUEST_TIMEOUT_MS = 30000;
+  window.siteRequestTimeoutMs = REQUEST_TIMEOUT_MS;
+  window.siteNoAnswer = function () {
+    return window.siteText
+      ? window.siteText.t('client.noAnswer', {}, 'The service did not answer. Check your connection and try again.')
+      : 'The service did not answer. Check your connection and try again.';
+  };
+  if (window.jQuery) window.jQuery.ajaxSetup({ timeout: REQUEST_TIMEOUT_MS });
+  window.siteFetch = function (url, options) {
+    options = Object.assign({}, options);
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      var limit = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+      if (!options.signal) options.signal = limit;
+      else if (typeof AbortSignal.any === 'function') options.signal = AbortSignal.any([options.signal, limit]);
+    }
+    return fetch(url, options).catch(function (e) {
+      // The caller's own stop (AbortError) is passed on as it is
+      if (e && (e.name === 'TimeoutError' || e.name === 'TypeError')) throw new Error(window.siteNoAnswer());
+      throw e;
+    });
+  };
+
   // The site's own dialogs, in place of the browser's alert and confirm
   // boxes: drawn like the rest of the site, labelled in the page's
   // language by the caller, and closed with Escape (which cancels).

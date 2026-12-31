@@ -626,7 +626,12 @@
     "passwordsDontMatch": "Adgangskoderne er ikke ens.",
     "reviewHelp": "Hvad hvert problem betyder",
     "sortedBy": "Sorteret efter {{order}}",
-    "viewShown": "Visning: {{view}}"
+    "viewShown": "Visning: {{view}}",
+    "noAnswer": "Tjenesten svarede ikke. Tjek din forbindelse, og prøv igen.",
+    "tokensDeleteFailed": "Forbindelserne kunne ikke fjernes. Prøv igen.",
+    "accountDeleteFailed": "Din konto kunne ikke slettes. Prøv igen.",
+    "deviceDeleteFailed": "Enheden kunne ikke slettes. Prøv igen.",
+    "close": "Luk"
   },
   "rules": {
     "friendlyName": {

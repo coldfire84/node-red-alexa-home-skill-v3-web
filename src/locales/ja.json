@@ -617,7 +617,12 @@
     "passwordsDontMatch": "パスワードが一致しません。",
     "reviewHelp": "各問題の意味",
     "sortedBy": "{{order}}で並べ替えました",
-    "viewShown": "{{view}}表示"
+    "viewShown": "{{view}}表示",
+    "noAnswer": "サービスから応答がありませんでした。接続を確認して、もう一度お試しください。",
+    "tokensDeleteFailed": "リンクを解除できませんでした。もう一度お試しください。",
+    "accountDeleteFailed": "アカウントを削除できませんでした。もう一度お試しください。",
+    "deviceDeleteFailed": "デバイスを削除できませんでした。もう一度お試しください。",
+    "close": "閉じる"
   },
   "rules": {
     "friendlyName": {

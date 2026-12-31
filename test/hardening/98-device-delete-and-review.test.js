@@ -46,6 +46,8 @@ module.exports = async (t, { app, fixtures }) => {
       siteText: { t: (k, v, english) => english || k },
       devices: { d1: { friendlyName: 'Hall Lamp' } },
       confirm: () => true,
+      siteDialog: { alert: (text) => { requests.alerts = (requests.alerts || []).concat(text); } },
+      siteNoAnswer: () => 'No answer',
     };
     vm.runInNewContext(source[0], ctx);
     return { ctx, go, requests };

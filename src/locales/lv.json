@@ -635,7 +635,12 @@
     "passwordsDontMatch": "Paroles nesakrīt.",
     "reviewHelp": "Ko nozīmē katra problēma",
     "sortedBy": "Sakārtots: {{order}}",
-    "viewShown": "Skats: {{view}}"
+    "viewShown": "Skats: {{view}}",
+    "noAnswer": "Pakalpojums neatbildēja. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "tokensDeleteFailed": "Savienojumus neizdevās noņemt. Mēģiniet vēlreiz.",
+    "accountDeleteFailed": "Jūsu kontu neizdevās dzēst. Mēģiniet vēlreiz.",
+    "deviceDeleteFailed": "Ierīci neizdevās dzēst. Mēģiniet vēlreiz.",
+    "close": "Aizvērt"
   },
   "rules": {
     "friendlyName": {

@@ -635,7 +635,12 @@
     "passwordsDontMatch": "Le password non corrispondono.",
     "reviewHelp": "Cosa significa ogni problema",
     "sortedBy": "Ordinati per {{order}}",
-    "viewShown": "Vista: {{view}}"
+    "viewShown": "Vista: {{view}}",
+    "noAnswer": "Il servizio non ha risposto. Controlla la connessione e riprova.",
+    "tokensDeleteFailed": "Impossibile rimuovere i collegamenti. Riprova.",
+    "accountDeleteFailed": "Impossibile eliminare il tuo account. Riprova.",
+    "deviceDeleteFailed": "Impossibile eliminare il dispositivo. Riprova.",
+    "close": "Chiudi"
   },
   "rules": {
     "friendlyName": {

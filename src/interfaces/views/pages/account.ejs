@@ -123,7 +123,7 @@ function saveAccount() {
         document.location.reload();
       },
       error: function(xhr){
-        tell(xhr.responseText || siteText.t('client.accountSaveFailed'));
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.accountSaveFailed'));
       },
     });
   });
@@ -137,6 +137,9 @@ function deleteOAuthTokens(id) {
       type: 'DELETE',
       success: function(data){
         document.location.reload();
+      },
+      error: function(xhr){
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.tokensDeleteFailed'));
       }
     });
   });
@@ -153,7 +156,7 @@ function deleteAccount(id) {
         document.location.reload();
       },
       error: function(xhr){
-        if (xhr.responseText) tell(xhr.responseText);
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.accountDeleteFailed'));
       }
     });
   });

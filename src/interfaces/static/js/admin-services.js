@@ -41,7 +41,7 @@
     error.classList.remove('d-none');
   }
   function send(url, method, body) {
-    return fetch(url, {
+    return (window.siteFetch || fetch)(url, {
       method: method,
       credentials: 'same-origin',
       headers: withToken(body ? { 'Content-Type': 'application/json' } : {}),

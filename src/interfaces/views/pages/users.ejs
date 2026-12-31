@@ -378,6 +378,9 @@
 				type: 'DELETE',
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The tokens were not deleted. Try again.");
 				}
 			});
 		});
@@ -394,6 +397,9 @@
 				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The topics were not reset. Try again.");
 				}
 			});
 		});
@@ -410,7 +416,7 @@
 					document.location.reload();
 				},
 				error: function(xhr){
-					siteDialog.alert(xhr.responseText || "The account was not deleted. Try again.");
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The account was not deleted. Try again.");
 				}
 			});
 		});
@@ -425,6 +431,9 @@
 				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The account was not changed. Try again.");
 				}
 			});
 		});

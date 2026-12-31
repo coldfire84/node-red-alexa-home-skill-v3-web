@@ -635,7 +635,12 @@
     "passwordsDontMatch": "Las contraseñas no coinciden.",
     "reviewHelp": "Qué significa cada problema",
     "sortedBy": "Ordenado por {{order}}",
-    "viewShown": "Vista: {{view}}"
+    "viewShown": "Vista: {{view}}",
+    "noAnswer": "El servicio no ha respondido. Comprueba tu conexión y vuelve a intentarlo.",
+    "tokensDeleteFailed": "No se han podido quitar las conexiones. Vuelve a intentarlo.",
+    "accountDeleteFailed": "No se ha podido eliminar tu cuenta. Vuelve a intentarlo.",
+    "deviceDeleteFailed": "No se ha podido eliminar el dispositivo. Vuelve a intentarlo.",
+    "close": "Cerrar"
   },
   "rules": {
     "friendlyName": {

@@ -626,7 +626,12 @@
     "passwordsDontMatch": "Die Passwörter stimmen nicht überein.",
     "reviewHelp": "Was die einzelnen Probleme bedeuten",
     "sortedBy": "Sortiert nach {{order}}",
-    "viewShown": "Ansicht: {{view}}"
+    "viewShown": "Ansicht: {{view}}",
+    "noAnswer": "Der Dienst hat nicht geantwortet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "tokensDeleteFailed": "Die Verbindungen konnten nicht entfernt werden. Versuchen Sie es erneut.",
+    "accountDeleteFailed": "Ihr Konto konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "deviceDeleteFailed": "Das Gerät konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "close": "Schließen"
   },
   "rules": {
     "friendlyName": {

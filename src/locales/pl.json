@@ -644,7 +644,12 @@
     "passwordsDontMatch": "Hasła nie są zgodne.",
     "reviewHelp": "Co oznacza każdy problem",
     "sortedBy": "Posortowano: {{order}}",
-    "viewShown": "Widok: {{view}}"
+    "viewShown": "Widok: {{view}}",
+    "noAnswer": "Usługa nie odpowiedziała. Sprawdź połączenie i spróbuj ponownie.",
+    "tokensDeleteFailed": "Nie udało się usunąć połączeń. Spróbuj ponownie.",
+    "accountDeleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
+    "deviceDeleteFailed": "Nie udało się usunąć urządzenia. Spróbuj ponownie.",
+    "close": "Zamknij"
   },
   "rules": {
     "friendlyName": {

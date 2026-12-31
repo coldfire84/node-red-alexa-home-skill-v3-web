@@ -310,7 +310,11 @@
     "confirmDeleteAccount": "Eliminar a sua conta e todos os respetivos dados? Esta ação não pode ser anulada.",
     "registerFailed": "Falha ao criar a conta de utilizador. Resposta: {{response}}",
     "passwordsDontMatch": "As palavras-passe não coincidem.",
-    "viewShown": "Vista: {{view}}"
+    "viewShown": "Vista: {{view}}",
+    "noAnswer": "O serviço não respondeu. Verifique a sua ligação e tente novamente.",
+    "tokensDeleteFailed": "Não foi possível remover as ligações. Tente novamente.",
+    "accountDeleteFailed": "Não foi possível eliminar a sua conta. Tente novamente.",
+    "deviceDeleteFailed": "Não foi possível eliminar o dispositivo. Tente novamente."
   },
   "rules": {
     "friendlyName": {

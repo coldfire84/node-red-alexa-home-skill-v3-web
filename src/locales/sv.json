@@ -626,7 +626,12 @@
     "passwordsDontMatch": "Lösenorden matchar inte.",
     "reviewHelp": "Vad varje problem betyder",
     "sortedBy": "Sorterat efter {{order}}",
-    "viewShown": "Visning: {{view}}"
+    "viewShown": "Visning: {{view}}",
+    "noAnswer": "Tjänsten svarade inte. Kontrollera anslutningen och försök igen.",
+    "tokensDeleteFailed": "Kopplingarna kunde inte tas bort. Försök igen.",
+    "accountDeleteFailed": "Ditt konto kunde inte raderas. Försök igen.",
+    "deviceDeleteFailed": "Enheten kunde inte raderas. Försök igen.",
+    "close": "Stäng"
   },
   "rules": {
     "friendlyName": {

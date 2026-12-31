@@ -31,14 +31,20 @@
     region.appendChild(p);
   }
 
+  function noAnswer() {
+    return window.siteNoAnswer ? window.siteNoAnswer() : 'The service did not answer. Check your connection and try again.';
+  }
+
   function post(url, params, then) {
     var xhr = new XMLHttpRequest();
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
     xhr.setRequestHeader('Accept', 'application/json');
     if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
+    // No answer in time, or no connection: status 0 (site.js)
+    xhr.timeout = window.siteRequestTimeoutMs || 30000;
     xhr.onreadystatechange = function () {
-      if (xhr.readyState === 4) then(xhr.status, xhr.responseText);
+      if (xhr.readyState === 4) then(xhr.status, xhr.status === 0 ? noAnswer() : xhr.responseText);
     };
     xhr.send(params);
   }

@@ -626,7 +626,12 @@
     "passwordsDontMatch": "Salasanat eivät täsmää.",
     "reviewHelp": "Mitä kukin ongelma tarkoittaa",
     "sortedBy": "Järjestys: {{order}}",
-    "viewShown": "Näkymä: {{view}}"
+    "viewShown": "Näkymä: {{view}}",
+    "noAnswer": "Palvelu ei vastannut. Tarkista yhteys ja yritä uudelleen.",
+    "tokensDeleteFailed": "Yhteyksiä ei voitu poistaa. Yritä uudelleen.",
+    "accountDeleteFailed": "Tiliäsi ei voitu poistaa. Yritä uudelleen.",
+    "deviceDeleteFailed": "Laitetta ei voitu poistaa. Yritä uudelleen.",
+    "close": "Sulje"
   },
   "rules": {
     "friendlyName": {

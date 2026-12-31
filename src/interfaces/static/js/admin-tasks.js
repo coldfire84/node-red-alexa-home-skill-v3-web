@@ -36,7 +36,7 @@
     return 'The server refused the request (error ' + code + ').';
   }
   function request(method, url, body) {
-    return fetch(url, {
+    return (window.siteFetch || fetch)(url, {
       method: method,
       credentials: 'same-origin',
       headers: withToken(body ? { 'Content-Type': 'application/json' } : {}),

@@ -206,7 +206,7 @@
           abort.abort();
         }, TIMEOUT_MS)
       : null;
-    return fetch(url, {
+    return (window.siteFetch || fetch)(url, {
       method: method,
       credentials: 'same-origin',
       headers: withToken(body ? { 'Content-Type': 'application/json' } : {}),

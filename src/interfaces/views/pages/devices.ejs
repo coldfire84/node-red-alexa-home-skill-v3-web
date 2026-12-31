@@ -814,7 +814,7 @@ function saveDevice(form) {
 		document.location.reload();
 	};
 	var failed = function(jqXHR) {
-		deviceForm.failed(jqXHR.responseText);
+		deviceForm.failed(jqXHR.status === 0 ? siteNoAnswer() : jqXHR.responseText);
 	};
 	// Add New Device
 	if ( devID === "") {
@@ -1085,8 +1085,9 @@ function deleteDevice(id) {
 			success: function(data){
 				document.location.reload();
 			}
-		}).fail(function () {
+		}).fail(function (jqXHR) {
 			if (button) button.disabled = false;
+			siteDialog.alert(jqXHR.status === 0 ? siteNoAnswer() : jqXHR.responseText || siteText.t('client.deviceDeleteFailed'), { ok: siteText.t('client.close', {}, 'Close') });
 		});
 	};
 	if (!box || !$('#newDeviceModal').hasClass('show')) {
