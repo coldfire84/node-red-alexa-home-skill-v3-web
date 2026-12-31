@@ -767,9 +767,21 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       var motionWrite = motionFields(dev, storedState);
       var write = { $set: Object.assign({ state: dev.state }, motionWrite.set) };
       if (motionWrite.unset) write.$unset = motionWrite.unset;
+      // A no motion due time: an update pipeline, so the server reads the
+      // stored motion time in the same write
+      if (motionWrite.due)
+        write = [
+          {
+            $set: {
+              state: { $literal: plainState(dev.state) },
+              alexaMotionDue: motionWrite.due,
+            },
+          },
+        ];
       await Devices.updateOne(
         { username: username, endpointId: endpointId },
-        write
+        write,
+        Array.isArray(write) ? { updatePipeline: true } : {}
       );
       // Get up-to-date device
       var device = await Devices.findOne({
@@ -887,13 +899,23 @@ const sendGoogleHomeState = async (user, device) => {
 // replaced or dropped report's changes go into the next one, until one
 // that holds them is delivered (Alexa.ChangeReport: a change must be in
 // the payload, not only in context, or routines miss it).
-const undelivered = new Map();
+// Each owed property has the version of the newest report that holds it,
+// so an older report delivered late clears only what no newer report
+// changed since.
+const undelivered = new Map(); // key -> Map(property key -> version)
 const MAX_UNDELIVERED = 10000;
+let lastVersion = 0;
 const propertyKey = (p) => p.namespace + '/' + (p.instance || '') + '/' + p.name;
 
+/** Owes the properties to Alexa; resolves the versions this report holds. */
 function owe(key, properties) {
-  const owed = undelivered.get(key) || new Set();
-  for (const p of properties) owed.add(propertyKey(p));
+  const owed = undelivered.get(key) || new Map();
+  const version = ++lastVersion;
+  const held = new Map();
+  for (const p of properties) {
+    owed.set(propertyKey(p), version);
+    held.set(propertyKey(p), version);
+  }
   undelivered.delete(key);
   undelivered.set(key, owed);
   // Map order is oldest first; past the bound the oldest is forgotten
@@ -901,70 +923,70 @@ function owe(key, properties) {
     if (undelivered.size <= MAX_UNDELIVERED) break;
     undelivered.delete(k);
   }
+  return held;
 }
 
-function delivered(key, properties) {
+/** A report was delivered: what it held, unless a newer report holds it. */
+function delivered(key, held) {
   const owed = undelivered.get(key);
   if (!owed) return;
-  for (const p of properties) owed.delete(propertyKey(p));
+  for (const [k, version] of held) if (owed.get(k) === version) owed.delete(k);
   if (!owed.size) undelivered.delete(key);
 }
 
-const sendAlexaState = async (user, device, previousState) => {
+// Alexa reports of one account and endpoint are prepared one at a time,
+// in the order they were started, up to the moment they are handed to the
+// motion gap (motion-report-gap.js): a no motion report checks the saved
+// state just before, and a restarted timer cannot interleave with a newer
+// motion report
+const reportLocks = new Map();
+function inOrder(key, fn) {
+  const before = reportLocks.get(key) || Promise.resolve();
+  const run = before.then(fn, fn);
+  const tail = run.then(
+    () => {},
+    () => {}
+  );
+  reportLocks.set(key, tail);
+  tail.then(() => {
+    if (reportLocks.get(key) === tail) reportLocks.delete(key);
+  });
+  return run;
+}
+
+// The stored motion and saved due time, read just before a no motion
+// report goes to the gap
+function motionNow(device) {
+  return Devices.findOne(
+    { username: device.username, endpointId: device.endpointId },
+    { 'state.motion': 1, alexaMotionDue: 1 }
+  ).lean();
+}
+
+/**
+ * Sends the change report for a stored change. onlyDue (ms): a restarted
+ * no motion report, sent only if that due time is still the one saved.
+ */
+const sendAlexaState = async (user, device, previousState, onlyDue) => {
   try {
     if (alexaReporting.enabled == false) {
       logger.log('debug', '[State API] Alexa Report State DISABLED');
       return true;
     }
-    // Every device type with Report state on (reportable.alexa)
-    var state = await reportable.alexa(device);
-    if (state === undefined) return true;
-    // Changed properties in the report, the others in its context
-    var before =
-      previousState === undefined
-        ? undefined
-        : (await alexaQueryDeviceState(withState(device, previousState))) ||
-          [];
-    var { changed, unchanged } = splitChanged(state, before);
     var key =
       String(user && user._id !== undefined ? user._id : user) +
       '/' +
       device.endpointId;
-    // What earlier reports changed and Alexa has not received yet stays a
-    // change in this one
-    var owed = undelivered.get(key);
-    if (owed) {
-      changed = changed.concat(unchanged.filter((p) => owed.has(propertyKey(p))));
-      unchanged = unchanged.filter((p) => !owed.has(propertyKey(p)));
-    }
-    // While no motion waits for Alexa's 30 seconds, motion stays a
-    // change in every newer report (motion-report-gap.js)
-    if (motionGap.holding(key)) {
-      var waiting = unchanged.filter(isMotion);
-      changed = changed.concat(waiting);
-      unchanged = unchanged.filter((p) => !isMotion(p));
-    }
-    // Nothing Alexa is told about changed (such as the volume)
-    if (!changed.length) return true;
-    owe(key, changed);
-    var changeReport = buildChangeReport(device, changed, unchanged);
-    var motion = changed.find(isMotion);
-    // A no motion report waits until the due time saved with the state
-    // (alexaMotionDue, written with it in applyDeviceState)
-    var savedDue =
-      motion && motion.value === 'NOT_DETECTED' && device.alexaMotionDue
-        ? new Date(device.alexaMotionDue).getTime()
-        : undefined;
-    var result = await motionGap.schedule(
-      key,
-      motion && motion.value,
-      () => alexaReporting.send(user, changeReport),
-      savedDue
+    var prepared = await inOrder(key, () =>
+      prepareAlexaReport(user, device, previousState, key, onlyDue)
     );
+    if (prepared === true || prepared === false) return prepared;
+    var { result, held, savedDue } = prepared;
+    result = await result;
     var done =
       result && (result.ok === true || result.outcome === 'preview');
     if (done) {
-      delivered(key, changed);
+      delivered(key, held);
       // Delivered: the saved no motion report is done, if it is still
       // the one this report sent
       if (savedDue !== undefined) await clearMotionDue(device, savedDue);
@@ -981,6 +1003,64 @@ const sendAlexaState = async (user, device, previousState) => {
   }
 };
 
+// In order for the key (inOrder): true or false when nothing is sent,
+// else { result, held, savedDue } with the report handed to the gap
+async function prepareAlexaReport(user, device, previousState, key, onlyDue) {
+  // Every device type with Report state on (reportable.alexa)
+  var state = await reportable.alexa(device);
+  if (state === undefined) return true;
+  // Changed properties in the report, the others in its context
+  var before =
+    previousState === undefined
+      ? undefined
+      : (await alexaQueryDeviceState(withState(device, previousState))) || [];
+  var { changed, unchanged } = splitChanged(state, before);
+  // What earlier reports changed and Alexa has not received yet stays a
+  // change in this one
+  var owed = undelivered.get(key);
+  if (owed) {
+    changed = changed.concat(unchanged.filter((p) => owed.has(propertyKey(p))));
+    unchanged = unchanged.filter((p) => !owed.has(propertyKey(p)));
+  }
+  // While no motion waits for Alexa's 30 seconds, motion stays a
+  // change in every newer report (motion-report-gap.js)
+  if (motionGap.holding(key)) {
+    var waiting = unchanged.filter(isMotion);
+    changed = changed.concat(waiting);
+    unchanged = unchanged.filter((p) => !isMotion(p));
+  }
+  // Nothing Alexa is told about changed (such as the volume)
+  if (!changed.length) return true;
+  var motion = changed.find(isMotion);
+  var savedDue;
+  if (motion && motion.value === 'NOT_DETECTED') {
+    // The saved state now, not as it was read: newer motion stored since
+    // ends this report (its own report follows), and the due time saved
+    // with the state (alexaMotionDue, applyDeviceState) is the one waited
+    // for
+    var now = await motionNow(device);
+    var due =
+      now && now.alexaMotionDue
+        ? new Date(now.alexaMotionDue).getTime()
+        : undefined;
+    if (onlyDue !== undefined && due !== onlyDue) return true;
+    if (!now || !now.state || now.state.motion !== 'NOT_DETECTED') {
+      owe(key, changed);
+      return true;
+    }
+    savedDue = due;
+  } else if (onlyDue !== undefined) return true;
+  var held = owe(key, changed);
+  var changeReport = buildChangeReport(device, changed, unchanged);
+  var result = motionGap.schedule(
+    key,
+    motion && motion.value,
+    () => alexaReporting.send(user, changeReport),
+    savedDue
+  );
+  return { result, held, savedDue };
+}
+
 // The motion fields written with a new state (one write, waited for), so
 // a restart loses neither Alexa's 30 seconds after motion nor a no motion
 // report not yet delivered: motion saves when it started and ends any
@@ -996,14 +1076,23 @@ function motionFields(dev, storedState, now = Date.now()) {
       set: { alexaMotionDetectedAt: new Date(now) },
       unset: { alexaMotionDue: 1 },
     };
-  if (is === 'NOT_DETECTED') {
-    const since = dev.alexaMotionDetectedAt
-      ? new Date(dev.alexaMotionDetectedAt).getTime()
-      : undefined;
-    const due =
-      since === undefined ? now : Math.max(now, since + motionGap.options.gapMs);
-    return { set: { alexaMotionDue: new Date(due) } };
-  }
+  // Worked out by the server from the motion time stored then, not as it
+  // was read, so motion stored meanwhile (by another process) still holds
+  // the report for its 30 seconds
+  if (is === 'NOT_DETECTED')
+    return {
+      due: {
+        $max: [
+          new Date(now),
+          {
+            $add: [
+              { $ifNull: ['$alexaMotionDetectedAt', new Date(0)] },
+              motionGap.options.gapMs,
+            ],
+          },
+        ],
+      },
+    };
   return {};
 }
 
@@ -1054,30 +1143,30 @@ const resumeMotionReportsAsync = async () => {
 
 async function resumeOneAsync(item) {
   const due = item.alexaMotionDue.getTime();
+  const user = await Account.findOne({ username: item.username });
   const device = await Devices.findOne({
     username: item.username,
     endpointId: item.endpointId,
   });
-  // Only the report this timer was for: fresh motion removed it, and a
-  // newer no motion report saved its own time (and has its own timer)
   if (
-    !device ||
-    !device.alexaMotionDue ||
-    new Date(device.alexaMotionDue).getTime() !== due
-  )
+    device &&
+    user &&
+    (user.activeServices || []).includes('Amazon') &&
+    device.state &&
+    device.state.motion === 'NOT_DETECTED'
+  ) {
+    // Reported as a change from motion: only motion is in change. Sent
+    // only if this timer's due time is still the one saved, checked in
+    // order with the endpoint's other reports just before it goes
+    // (sendAlexaState onlyDue): fresh motion removed it, and a newer no
+    // motion report saved its own time (and has its own timer). Its saved
+    // time is cleared once Alexa has it; a failed report keeps it for the
+    // next start
+    const before = Object.assign(stateWithoutTime(device.state), {
+      motion: 'DETECTED',
+    });
+    await sendAlexaState(user, device, before, due);
     return;
-  if (device.state && device.state.motion === 'NOT_DETECTED') {
-    const user = await Account.findOne({ username: item.username });
-    if (user && (user.activeServices || []).includes('Amazon')) {
-      // Reported as a change from motion: only motion is in change. Its
-      // saved time is cleared once Alexa has it (sendAlexaState); a failed
-      // report keeps it for the next start
-      const before = Object.assign(stateWithoutTime(device.state), {
-        motion: 'DETECTED',
-      });
-      await sendAlexaState(user, device, before);
-      return;
-    }
   }
   // Nothing to tell Alexa
   await clearMotionDue(item, due);
@@ -1108,6 +1197,13 @@ function withState(device, state) {
   return copy;
 }
 
+// A state object as stored (a plain copy, for an update pipeline)
+function plainState(state) {
+  return state && typeof state.toObject === 'function'
+    ? state.toObject()
+    : JSON.parse(JSON.stringify(state));
+}
+
 /** A copy of a stored state object without its time; {} when there is none. */
 function stateWithoutTime(state) {
   if (!isPlainObject(state)) return {};
@@ -1127,6 +1223,7 @@ module.exports = {
   alexaReporting,
   sendAlexaState,
   resumeMotionReportsAsync,
+  resumeOneAsync,
   reportable,
   pendingFor,
   pendingForAccount,

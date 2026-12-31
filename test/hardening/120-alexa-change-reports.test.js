@@ -372,6 +372,110 @@ module.exports = async (t, { SRC, fixtures }) => {
       }
     });
 
+    await t.test('an older report delivered late does not clear a newer change of the same property', async () => {
+      const lamp = await device('LIGHT', ['PowerController', 'BrightnessController'], { power: 'OFF', brightness: 10 });
+      const send = state.alexaReporting.send;
+      let releaseFirst;
+      const calls = [];
+      state.alexaReporting.send = (u, report) => {
+        calls.push(report);
+        // 1: in flight until released; 2: replaced in the queue
+        if (calls.length === 1) return new Promise((resolve) => { releaseFirst = resolve; });
+        if (calls.length === 2) return Promise.resolve({ ok: false, outcome: 'superseded' });
+        return send(u, report);
+      };
+      try {
+        await update(lamp, { brightness: 30 });
+        await update(lamp, { brightness: 40 });
+        assert.equal(calls.length, 2);
+        // The first (brightness 30) is delivered only now
+        releaseFirst({ ok: true, outcome: 'accepted' });
+        await tick();
+        await update(lamp, { power: 'ON' });
+        const third = calls[2];
+        assert.deepEqual(names(third.event.payload.change.properties), ['Alexa.BrightnessController.brightness', 'Alexa.PowerController.powerState'], 'brightness 40 still owed');
+        assert.equal(third.event.payload.change.properties.find((p) => p.name === 'brightness').value, 40);
+      } finally {
+        state.alexaReporting.send = send;
+      }
+    });
+
+    await t.test('no motion stored while another process stores motion: the due time comes from the stored motion time', async () => {
+      const GAP = 400;
+      const savedGap = gap.options.gapMs;
+      gap.options.gapMs = GAP;
+      const Devices = require(path.join(SRC, 'models', 'devices'));
+      const findOne = Devices.findOne;
+      try {
+        const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'DETECTED' });
+        await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDetectedAt: new Date(Date.now() - 60000) } });
+        let motionAt;
+        let first = true;
+        // Between this process's read and its write, another process
+        // stores fresh motion (its motion time)
+        Devices.findOne = function (...args) {
+          const query = findOne.apply(this, args);
+          if (!first || !args[0] || args[0].endpointId !== sensor.endpointId) return query;
+          first = false;
+          return query.then(async (doc) => {
+            motionAt = Date.now();
+            await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDetectedAt: new Date(motionAt) } });
+            return doc;
+          });
+        };
+        await state.updateDeviceState(user.username, sensor.endpointId, { state: { motion: 'NOT_DETECTED' } });
+        Devices.findOne = findOne;
+        const saved = (await fixtures.Devices.findById(sensor._id).lean()).alexaMotionDue;
+        assert.ok(saved && saved.getTime() >= motionAt + GAP, 'held 30 seconds after the motion stored meanwhile');
+      } finally {
+        Devices.findOne = findOne;
+        gap.options.gapMs = savedGap;
+      }
+    });
+
+    await t.test('a restarted no motion report is not sent once newer motion started while it looked up the account', async () => {
+      const value = (report) => report.event.payload.change.properties.find((p) => p.name === 'detectionState').value;
+      const Account = require(path.join(SRC, 'models', 'account'));
+      const findOne = Account.findOne;
+      const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED', time: new Date().toISOString() });
+      // Without newer motion, a restarted report is sent
+      const control = new Date(Date.now() - 2000);
+      await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDue: control } });
+      const before = sent.length;
+      await state.resumeOneAsync({ username: user.username, endpointId: sensor.endpointId, alexaMotionDue: control });
+      assert.equal(sent.length, before + 1, 'sent');
+      assert.equal(value(last()), 'NOT_DETECTED');
+      const due = new Date(Date.now() - 1000);
+      await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDue: due } });
+      let releaseLookup;
+      let lookupStarted;
+      const atLookup = new Promise((resolve) => { lookupStarted = resolve; });
+      let held = false;
+      Account.findOne = function (...args) {
+        const query = findOne.apply(this, args);
+        if (held) return query;
+        held = true;
+        // The restarted timer's account lookup waits until released
+        lookupStarted();
+        return new Promise((resolve) => { releaseLookup = resolve; }).then(() => query);
+      };
+      try {
+        const from = sent.length;
+        const resuming = state.resumeOneAsync({ username: user.username, endpointId: sensor.endpointId, alexaMotionDue: due });
+        await atLookup;
+        // Meanwhile fresh motion is stored and reported
+        await update(sensor, { motion: 'DETECTED' });
+        assert.equal(value(last()), 'DETECTED');
+        releaseLookup();
+        await resuming;
+        await tick();
+        const mine = sent.slice(from).filter((r) => r.event.endpoint.endpointId === String(sensor.endpointId));
+        assert.deepEqual(mine.map(value), ['DETECTED'], 'the old no motion report is not sent after the new motion');
+      } finally {
+        Account.findOne = findOne;
+      }
+    });
+
     await t.test('the gap module keeps a bounded number of endpoints', async () => {
       const saved = gap.options.maxTracked;
       gap.options.maxTracked = 3;
