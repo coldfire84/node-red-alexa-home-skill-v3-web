@@ -903,39 +903,12 @@ const sendGoogleHomeState = async (user, device) => {
 
 const sendAlexaState = async (user, device, previousState) => {
   try {
-    // Limit state reporting to specific device types
-    var enableDevTypeStateReport = false;
-    var sendAlexaStateUpdate = true; // ALL state-supporting devices by default send updates to Alexa
-    var hasdisplayCategories = getSafe(() => device.displayCategories);
-    if (hasdisplayCategories != undefined) {
-      // Per-device type send-state configuration, can enable/ disable Alexa and/ or Google Home
-      if (device.displayCategories.indexOf('CONTACT_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('INTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('EXTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('FAN') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('LIGHT') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('MOTION_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('THERMOSTAT') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('SMARTPLUG') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('SMARTLOCK') > -1) {
-        enableDevTypeStateReport = true;
-      } else {
-        // Unless device type specifically defined above, state updates will NOT be sent
-      }
-    }
-    if (
-      alexaReporting.enabled == true &&
-      sendAlexaStateUpdate == true &&
-      enableDevTypeStateReport == true
-    ) {
+    // Every device type: discovery marks its properties proactively
+    // reported when Report state is on, and then "you must send Alexa an
+    // Alexa.ChangeReport event whenever a property value changes"
+    // (Alexa.ChangeReport). queryDeviceStateAsync gives nothing for a
+    // device with Report state off.
+    if (alexaReporting.enabled == true) {
       var state = await alexaQueryDeviceState(device);
       if (state != undefined) {
         // Changed properties in the report, the others in its context

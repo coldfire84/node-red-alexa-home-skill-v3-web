@@ -125,6 +125,32 @@ module.exports = async (t, { SRC, fixtures }) => {
       valid(last());
     });
 
+    await t.test('every device type with Report state on is reported: sensors on any type, switches', async () => {
+      for (const [type, capabilities, before, after, property] of [
+        ['OTHER', ['MotionSensor'], { motion: 'NOT_DETECTED' }, { motion: 'DETECTED' }, 'Alexa.MotionSensor.detectionState'],
+        ['OTHER', ['ContactSensor'], { contact: 'NOT_DETECTED' }, { contact: 'DETECTED' }, 'Alexa.ContactSensor.detectionState'],
+        ['TEMPERATURE_SENSOR', ['TemperatureSensor'], { temperature: 18 }, { temperature: 18.5 }, 'Alexa.TemperatureSensor.temperature'],
+        ['SWITCH', ['PowerController'], { power: 'OFF' }, { power: 'ON' }, 'Alexa.PowerController.powerState'],
+      ]) {
+        const d = await device(type, capabilities, before);
+        const from = sent.length;
+        await update(d, after);
+        assert.equal(sent.length, from + 1, type + ' ' + capabilities);
+        valid(last());
+        assert.deepEqual(names(last().event.payload.change.properties), [property]);
+      }
+      // Report state off: nothing
+      const quiet = await fixtures.createDevice(user, {
+        displayCategories: ['MOTION_SENSOR'],
+        capabilities: ['MotionSensor'],
+        reportState: false,
+        state: { motion: 'NOT_DETECTED' },
+      });
+      const from = sent.length;
+      await update(quiet, { motion: 'DETECTED' });
+      assert.equal(sent.length, from);
+    });
+
     await t.test('splitChanged: new and different values are changed; no previous means all', async () => {
       const p = (name, value) => ({ namespace: 'Alexa.X', name, value });
       assert.deepEqual(alexa.splitChanged([p('a', 1), p('b', { v: 2 })], [p('a', 1), p('b', { v: 3 })]), {
