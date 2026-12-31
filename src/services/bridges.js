@@ -641,7 +641,7 @@ function createBridges(options = {}) {
    * Records for early answers (fast-answers.js): every record, so a bridge
    * stored as online or unknown keeps its account waiting until the replay
    * confirms it. At most LOAD_MAX, the newest by expiry, read in batches,
-   * within LOAD_MS; past that the rest is left to the replay.
+   * within LOAD_MS; past that the list is marked incomplete.
    */
   async function loadAsync() {
     if (!settings.enabled()) return [];
@@ -667,15 +667,18 @@ function createBridges(options = {}) {
       )
       .batchSize(1000);
     for await (const doc of cursor) out.push(doc);
-    // Over the limit: the newest loadMax are used, and the rest are left
-    // to the replay after the connect (they are older, so likely offline)
+    // Over the limit: a record left out could be a bridge stored as online,
+    // so the list is marked incomplete and early answers keep the rules
+    // that need every record off (fast-answers.js), without trying again
+    // every minute. Logged once.
     if (out.length > settings.loadMax) {
       out.length = settings.loadMax;
+      out.incomplete = true;
       if (!overLoadLogged) {
         overLoadLogged = true;
         logger.log(
           'warn',
-          '[Bridges] More records than early answers load: the newest are used',
+          '[Bridges] More records than early answers load: the rules for offline bridges and devices stay off',
           { limit: settings.loadMax }
         );
       }

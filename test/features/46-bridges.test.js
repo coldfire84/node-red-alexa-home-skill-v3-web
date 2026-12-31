@@ -623,6 +623,9 @@ module.exports = async (t, { fixtures, SRC }) => {
         'load-3',
         'load-4',
       ]);
+      // Marked incomplete: early answers keep the rules that need every
+      // record off (fast-answers.js)
+      assert.equal(list.incomplete, true);
       // Again: the same, with no error
       assert.equal((await s.b.loadAsync()).length, 3);
       await collection.drop();

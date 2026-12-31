@@ -768,6 +768,9 @@ function createFastAnswers(options = {}) {
     if (!settings.bridgeRecords.enabled()) return;
     try {
       const list = await settings.bridgeRecords.loadAsync();
+      // More records than are loaded (bridges.js): a bridge left out could
+      // be online, so the rules that need every record stay off
+      if (list && list.incomplete) return;
       for (const r of list || []) {
         if (!r || typeof r.username !== 'string') continue;
         const account = accountOf(r.username, true);
