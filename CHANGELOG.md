@@ -16,13 +16,15 @@ Released 31 December 2026.
 
 ### Operator
 
-- My Account no longer offers Delete account to an admin account, which
-  the server refuses to delete. It says that this is an admin account,
-  and how to close one: take the role away first with
-  `scripts/grant-admin.js --rollback`.
-- `scripts/grant-admin.js --rollback` refuses to take the role from the
-  last admin account that can sign in, unless `--allow-no-admin` is
-  given. See docs/operations/admin-role.md.
+- My Account shows no Delete your account box for an admin account, which
+  the server refuses to delete. One line says it is an admin account that
+  cannot be deleted while it has the role, and names the operations guide.
+- `scripts/admin-role.js` lists, adds and removes admins, a dry run unless
+  `--apply`. `remove` refuses for the last admin account that can sign
+  in, unless `--allow-no-admin` is given. Only one change to the admin
+  role runs at a time. `scripts/grant-admin.js` keeps the one-off 0.62
+  cutover modes. See Add or remove an admin in
+  docs/operations/admin-role.md, which now starts with the everyday steps.
 - Refresh analytics checks the broker access again, so "Broker access for
   accounts" on Service analytics is current after
   `scripts/remove-presence-topic.js` or `scripts/narrow-broker-acls.js`,
