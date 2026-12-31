@@ -85,20 +85,22 @@ function fakePage() {
   const dispatch = (type, e) => {
     for (const l of (docListeners[type] || []).filter((l) => l.capture)) l.fn(e);
     if (e.atTarget) e.atTarget(e);
+    if (e.stopped) return;
     for (const l of (docListeners[type] || []).filter((l) => !l.capture)) l.fn(e);
   };
-  const event = (target, extra = {}) => Object.assign({ target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }, extra);
+  const event = (target, extra = {}) => Object.assign({ target, defaultPrevented: false, stopped: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; } }, extra);
   return {
     context, button, form, actions, timers, field,
     // A submit event as the browser sends it, after its own checks.
     // prevented: a page script on the form stops it; held: it arrives
     // stopped already (a listener outside the page ran first)
     // late: a listener after this script's stops it
-    submit(prevented = false, { held = false, page, late = false } = {}) {
+    // stopped: a listener on the form stops it going further
+    submit(prevented = false, { held = false, page, late = false, stopped = false } = {}) {
       const e = event(form, {
         submitter: button,
         defaultPrevented: held,
-        atTarget: (ev) => { if (page) page(ev); if (prevented) ev.preventDefault(); },
+        atTarget: (ev) => { if (page) page(ev); if (prevented) ev.preventDefault(); if (stopped) ev.stopPropagation(); },
       });
       dispatch('submit', e);
       if (late) e.preventDefault();
@@ -188,7 +190,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
   await t.test('no timer ends a wait: only end-of-task checks after a click and a submit', () => {
     assert.doesNotMatch(script, /setInterval/);
     const timers = script.match(/setTimeout\([\s\S]*?\}, (\d+)\)/g) || [];
-    assert.equal(timers.length, 2);
+    assert.equal(timers.length, 3);
     for (const timer of timers) assert.match(timer, /\}, 0\)$/);
   });
 
@@ -276,6 +278,23 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(page.click({ then: () => page.submit() }).submitStopped, false, 'it can be sent again');
     page.endTask();
     assert.equal(page.button.textContent, 'Signing in…', 'a submit that goes ahead stays busy');
+  });
+
+  await t.test('a listener that stops the submit and its propagation: released at the end of the task', () => {
+    const page = load();
+    page.click({ then: () => page.submit(true, { stopped: true }) });
+    assert.equal(page.button.textContent, 'Signing in…', 'this script never saw the submit after the listener');
+    page.endTask();
+    assert.equal(page.button.textContent, 'Sign in');
+    assert.equal(page.button.getAttribute('aria-disabled'), null);
+    assert.equal(page.click({ then: () => page.submit() }).submitStopped, false, 'it can be sent again');
+  });
+
+  await t.test('stopped propagation only (the browser still sends it): stays busy', () => {
+    const page = load();
+    page.click({ then: () => page.submit(false, { stopped: true }) });
+    page.endTask();
+    assert.equal(page.button.textContent, 'Signing in…');
   });
 
   await t.test('a page script that takes the form over keeps it busy until its own stop', () => {

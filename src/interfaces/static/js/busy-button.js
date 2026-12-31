@@ -137,12 +137,21 @@
     }, 0);
   });
 
-  // The submit event that follows the click
+  // The submit event that follows the click. Once every listener has run
+  // (the end of the task), a submit that was stopped and that nothing took
+  // over (no start(), so no page script or send by the browser) sends
+  // nothing: the button is released. Checked from here, so a listener
+  // that also stops the event going further still gets it released.
   document.addEventListener(
     'submit',
     function (e) {
       var button = buttonOf(e.target, e.submitter);
-      if (button && waiting(button)) button._busyClick.seen = true;
+      if (!button || !waiting(button)) return;
+      var click = button._busyClick;
+      click.seen = true;
+      setTimeout(function () {
+        if (button._busyClick === click && e.defaultPrevented) stop(button);
+      }, 0);
     },
     true
   );
