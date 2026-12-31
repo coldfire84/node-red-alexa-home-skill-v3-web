@@ -804,7 +804,7 @@ function createAdminStats({
 
   /** Counts everything; stops at its next pause when signal is aborted. */
   async function computeAsync({ signal } = {}) {
-    const { Account, Devices, UsageDay, accountDays } = models();
+    const { Account, Devices, UsageDay, accountDays, RefreshToken, AccessToken } = models();
     const at = settings.now();
     const started = Date.now();
     const reads = createReads({ signal });
@@ -819,13 +819,16 @@ function createAdminStats({
         usageStatsAsync(UsageDay, at, reads),
         roleStatsAsync(Account, Devices),
         require('./analytics').collectAsync({ UsageDay, accountDays, at, reads }),
+        RefreshToken && AccessToken
+          ? require('./oauth-stats').oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads)
+          : null,
       ]);
     } finally {
       await reads.settledAsync();
     }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
-    const [accounts, devices, usage, roles, analytics] = parts.map((p) => p.value);
+    const [accounts, devices, usage, roles, analytics, oauth] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
@@ -834,6 +837,7 @@ function createAdminStats({
       usage,
       roles,
       analytics,
+      oauth,
     };
   }
 
@@ -924,6 +928,9 @@ const defaultStats = createAdminStats({
     UsageDay: require('../models/usage-day'),
     // The per-account days (activity.js), for the busiest accounts
     accountDays: () => require('mongoose').connection.collection('accountdays'),
+    // The OAuth clients' tokens, for OAuth services
+    RefreshToken: require('../models/oauth').RefreshToken,
+    AccessToken: require('../models/oauth').AccessToken,
   }),
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),

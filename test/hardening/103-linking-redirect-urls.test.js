@@ -163,10 +163,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const hostOnly = await fixtures.createApplication('host-only.example.test', []);
     const page = await admin.get('/admin/services');
     assert.equal(page.status, 200);
-    assert.match(page.text, /<th scope="col">Redirect URLs<\/th>/);
-    assert.ok(page.text.includes('<li>https://listed.example.test/cb/1</li>'));
-    const row = (title) => page.text.slice(page.text.indexOf('>' + title + '<'), page.text.indexOf('</tr>', page.text.indexOf('>' + title + '<')));
-    assert.match(row(hostOnly.title), /<span class="chip chip-review">No redirect URLs\. Linking is refused\.<\/span>/);
+    assert.match(page.text, /<dt>Redirect URLs<\/dt>/);
+    assert.ok(page.text.includes('<li><code>https://listed.example.test/cb/1</code></li>'));
+    const row = (title) => page.text.slice(page.text.indexOf('>' + title + ' <'), page.text.indexOf('</section>', page.text.indexOf('>' + title + ' <')));
+    assert.match(row(hostOnly.title), /<span class="sp crit">No redirect URLs: linking is refused<\/span>/);
+    assert.match(row(listed.title), /<span class="sp ok">Exact redirect URLs<\/span>/);
     assert.doesNotMatch(row(listed.title), /Linking is refused/);
     assert.doesNotMatch(page.text, /Host match only|match by redirect domain/);
     assert.match(page.text, /<textarea class="form-control font-monospace" id="redirectUris"/);

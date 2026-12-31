@@ -980,41 +980,8 @@ p,li,figcaption{text-wrap:pretty}
   .figures dd{font-size:19px}
 }
 
-/* Users and a user's devices: ordered tables; stacked rows on phones */
+/* Admin pages: the opening line */
 .admin-lede{font-size:15px}
-.admin-table{font-size:14px}
-.admin-table caption{caption-side:top;padding:12px 14px 6px;color:var(--ink-3);font-size:13.5px}
-.main-content .admin-table th,.main-content .admin-table td{vertical-align:middle}
-.admin-table thead th{font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;border-bottom-color:var(--line-2)}
-.admin-table td.num,.admin-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.admin-table .who{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.admin-table .mail{overflow-wrap:anywhere}
-.admin-table .date{font-variant-numeric:tabular-nums;white-space:nowrap}
-.admin-table .chip{height:24px;padding:0 9px;font-size:12.5px}
-.admin-table .actions{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-end}
-.admin-table .actions .btn{white-space:nowrap}
-.admin-table .caps{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}
-.main-content .admin-table .caps li{font:500 12px/1.6 var(--f-mono);color:var(--ink-2);background:var(--well);border-radius:6px;padding:0 6px}
-.main-content .admin-table .secret-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.main-content .admin-table .secret-mask{font:500 12.5px/1 var(--f-mono);color:var(--ink-3)}
-#admin-services .admin-table .caps{min-width:0}
-#admin-services .admin-table .caps li{padding:2px 8px;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
-@media (max-width:760px){
-  .main-content .admin-table-wrap{border:0}
-  .admin-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-  .admin-table,.admin-table tbody,.admin-table tr,.admin-table td,.admin-table tbody th{display:block;width:100%}
-  .admin-table caption{display:block;padding:0 0 10px}
-  .admin-table tr{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding:12px 0}
-  .main-content .admin-table tbody th.who{order:-1}
-  .admin-table td>.chip{justify-self:start}
-  .main-content .admin-table td,.main-content .admin-table tbody th{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:10px;padding:4px 0;border:0;text-align:left}
-  .admin-table td::before,.admin-table tbody th::before{content:attr(data-label);font:500 12.5px/1.6 var(--f-text);color:var(--ink-3)}
-  .main-content .admin-table tbody th.who{display:block;font-size:16px;padding:2px 0 6px}
-  .admin-table tbody th.who::before,.admin-table td.row-actions::before{content:none}
-  .main-content .admin-table td.row-actions{display:block;padding-top:10px}
-  .admin-table td.num{text-align:left}
-  .admin-table .actions{justify-content:flex-start;flex-wrap:wrap}
-}
 
 /* Sync devices to Alexa and Google */
 .main-content.admin-page#admin-resend{max-width:880px}
@@ -1174,8 +1141,6 @@ p,li,figcaption{text-wrap:pretty}
 @media (max-width:900px){.policy{align-items:stretch}.policy>*{min-width:0}}
 .policy-text{overflow-wrap:break-word}
 .country-select input.form-control{box-sizing:border-box;max-width:100%}
-.admin-table .caps{min-width:0}
-.admin-table .caps li{max-width:100%;overflow-wrap:anywhere}
 @media (max-width:600px){.site-nav .navbar-brand{white-space:normal;line-height:1.15}.site-nav .navbar-brand span{text-overflow:clip}}
 .pagination{flex-wrap:wrap}
 /* Reduced motion (2.3.3): no hover lifts, slides or smooth scrolling */

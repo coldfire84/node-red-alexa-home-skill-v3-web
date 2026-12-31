@@ -53,10 +53,15 @@ router.get(
     try {
       if (adminRole.isAdmin(req.user)) {
         // sendPageViewUid(req.path, 'Services Admin', req.ip, req.user.username, req.headers['user-agent']);
-        let apps = await oauthModels.Application.find({});
+        const [apps, stored] = await Promise.all([
+          oauthModels.Application.find({}),
+          adminStats.storedAsync(),
+        ]);
         res.render('pages/services', {
           user: req.user,
           services: apps,
+          oauth: stored && stored.oauth ? Object.assign({ at: stored.computedAt }, stored.oauth) : null,
+          F: require('../services/admin-format'),
           secretEnding,
           brand: process.env.BRAND,
           title: 'OAuth services | ' + process.env.BRAND,
