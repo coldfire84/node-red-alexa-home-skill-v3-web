@@ -13,7 +13,10 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
 - The Privacy Policy, revision 3, describes bridge records and account
   history.
 - Deleting an account tells Alexa and Google Home, inside the deletion's
-  wait, and nothing queued for the account reaches them afterwards.
+  wait. What the web app has queued for the account is dropped first, and
+  a Google Home delete not done in time is tried again every hour.
+- Admin searches are sent in the form, so an email address stays out of
+  URLs and logs. `METRICS_HOST` accepts only a loopback address.
 - Devices deleted here that Alexa still lists are sent to Alexa again.
 - Account linking needs an exact redirect URL match.
 - Clearer messages in all 15 languages.
