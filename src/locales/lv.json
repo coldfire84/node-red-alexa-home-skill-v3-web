@@ -630,11 +630,12 @@
     "reviewHelp": "Ko nozīmē katra problēma",
     "sortedBy": "Sakārtots: {{order}}",
     "viewShown": "Skats: {{view}}",
-    "noAnswer": "Pakalpojums neatbildēja. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "noAnswer": "Ar pakalpojumu neizdevās sazināties. Pirms mēģināt vēlreiz, pārlādējiet lapu un pārbaudiet, vai izmaiņas ir saglabātas.",
     "tokensDeleteFailed": "Savienojumus neizdevās noņemt. Mēģiniet vēlreiz.",
     "accountDeleteFailed": "Jūsu kontu neizdevās dzēst. Mēģiniet vēlreiz.",
     "deviceDeleteFailed": "Ierīci neizdevās dzēst. Mēģiniet vēlreiz.",
-    "close": "Aizvērt"
+    "close": "Aizvērt",
+    "slowAnswer": "Pakalpojumam vajag vairāk laika nekā parasti. Pirms mēģināt vēlreiz, sagaidiet atbildi."
   },
   "rules": {
     "friendlyName": {

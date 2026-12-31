@@ -30,32 +30,76 @@
       jqXHR.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     });
 
-  // Requests from this site's scripts give up after 30 seconds, so a lost
-  // connection ends in a message instead of a button that waits for ever:
-  // siteRequestTimeoutMs for XMLHttpRequest, a default for the pages'
-  // $.ajax calls, and siteFetch, which is fetch with the same limit (and
-  // the caller's own signal). siteNoAnswer() is the message for a request
-  // that got no answer, timed out or with no connection.
-  var REQUEST_TIMEOUT_MS = 30000;
-  window.siteRequestTimeoutMs = REQUEST_TIMEOUT_MS;
+  // Requests from this site's scripts are never given up on: a change the
+  // server makes late must still be shown, and must not be sent twice. A
+  // request with no answer after 30 seconds shows a notice that it is slow
+  // (a status region at the foot of the page) while the form stays locked
+  // and the answer is still handled when it comes. Only a request that
+  // failed (no connection) ends with siteNoAnswer(), which asks to check
+  // whether the change was made before trying again.
+  // siteSlow() starts the wait for one request and answers done(), called
+  // when its answer (or failure) comes. siteFetch is fetch with that wait;
+  // the pages' $.ajax calls get it too.
+  var SLOW_MS = 30000;
+  window.siteRequestSlowMs = SLOW_MS;
   window.siteNoAnswer = function () {
-    return window.siteText
-      ? window.siteText.t('client.noAnswer', {}, 'The service did not answer. Check your connection and try again.')
-      : 'The service did not answer. Check your connection and try again.';
+    var english = 'The service could not be reached. Reload the page to see whether your change was saved before you try again.';
+    return window.siteText ? window.siteText.t('client.noAnswer', {}, english) : english;
   };
-  if (window.jQuery) window.jQuery.ajaxSetup({ timeout: REQUEST_TIMEOUT_MS });
-  window.siteFetch = function (url, options) {
-    options = Object.assign({}, options);
-    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-      var limit = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-      if (!options.signal) options.signal = limit;
-      else if (typeof AbortSignal.any === 'function') options.signal = AbortSignal.any([options.signal, limit]);
+  window.siteSlowAnswer = function () {
+    var english = 'The service is taking longer than usual. Wait for its answer before you try again.';
+    return window.siteText ? window.siteText.t('client.slowAnswer', {}, english) : english;
+  };
+  var slowBox = null;
+  var slowCount = 0;
+  function slowNotice() {
+    if (!slowBox && document.body) {
+      slowBox = document.createElement('div');
+      slowBox.className = 'site-slow';
+      slowBox.setAttribute('role', 'status');
+      document.body.appendChild(slowBox);
     }
-    return fetch(url, options).catch(function (e) {
-      // The caller's own stop (AbortError) is passed on as it is
-      if (e && (e.name === 'TimeoutError' || e.name === 'TypeError')) throw new Error(window.siteNoAnswer());
-      throw e;
-    });
+    if (slowBox) slowBox.textContent = slowCount > 0 ? window.siteSlowAnswer() : '';
+  }
+  slowNotice();
+  window.siteSlow = function () {
+    var shown = false;
+    var timer = setTimeout(function () {
+      shown = true;
+      slowCount += 1;
+      slowNotice();
+    }, SLOW_MS);
+    return function done() {
+      clearTimeout(timer);
+      if (!shown) return;
+      shown = false;
+      slowCount -= 1;
+      slowNotice();
+    };
+  };
+  if (window.jQuery) {
+    window.jQuery(document)
+      .ajaxSend(function (e, jqXHR) {
+        jqXHR.siteSlowDone = window.siteSlow();
+      })
+      .ajaxComplete(function (e, jqXHR) {
+        if (jqXHR.siteSlowDone) jqXHR.siteSlowDone();
+      });
+  }
+  window.siteFetch = function (url, options) {
+    var done = window.siteSlow();
+    return fetch(url, options).then(
+      function (r) {
+        done();
+        return r;
+      },
+      function (e) {
+        done();
+        // No connection; the caller's own stop (AbortError) is passed on
+        if (e && e.name === 'TypeError') throw new Error(window.siteNoAnswer());
+        throw e;
+      }
+    );
   };
 
   // The site's own dialogs, in place of the browser's alert and confirm

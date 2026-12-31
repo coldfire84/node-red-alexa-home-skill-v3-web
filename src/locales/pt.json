@@ -630,11 +630,12 @@
     "reviewHelp": "O que cada problema significa",
     "sortedBy": "Ordenado por {{order}}",
     "viewShown": "Visualização: {{view}}",
-    "noAnswer": "O serviço não respondeu. Verifique sua conexão e tente novamente.",
+    "noAnswer": "Não foi possível acessar o serviço. Recarregue a página para ver se a sua alteração foi salva antes de tentar novamente.",
     "tokensDeleteFailed": "Não foi possível remover as conexões. Tente novamente.",
     "accountDeleteFailed": "Não foi possível excluir sua conta. Tente novamente.",
     "deviceDeleteFailed": "Não foi possível excluir o dispositivo. Tente novamente.",
-    "close": "Fechar"
+    "close": "Fechar",
+    "slowAnswer": "O serviço está demorando mais do que o normal. Aguarde a resposta antes de tentar novamente."
   },
   "rules": {
     "friendlyName": {

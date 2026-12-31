@@ -31,8 +31,10 @@
 - A form's busy label shows as soon as its button is clicked. The form is
   still sent once, and the button goes back to normal if the form is not
   sent.
-- When the service does not answer within 30 seconds, the page says so and
-  the button can be used again, instead of waiting without end.
+- When the service takes more than 30 seconds to answer, the page says so
+  and keeps waiting, so a slow change is shown when it is made and is not
+  sent twice. If the service cannot be reached, the page asks you to reload
+  and check before you try again.
 - The help says what Google now does with contact sensors, playback and
   curtains, in every language.
 - Removed the donation links.

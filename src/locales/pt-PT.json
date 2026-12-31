@@ -307,10 +307,11 @@
     "registerFailed": "Falha ao criar a conta de utilizador. Resposta: {{response}}",
     "passwordsDontMatch": "As palavras-passe não coincidem.",
     "viewShown": "Vista: {{view}}",
-    "noAnswer": "O serviço não respondeu. Verifique a sua ligação e tente novamente.",
+    "noAnswer": "Não foi possível contactar o serviço. Recarregue a página para ver se a sua alteração foi guardada antes de tentar novamente.",
     "tokensDeleteFailed": "Não foi possível remover as ligações. Tente novamente.",
     "accountDeleteFailed": "Não foi possível eliminar a sua conta. Tente novamente.",
-    "deviceDeleteFailed": "Não foi possível eliminar o dispositivo. Tente novamente."
+    "deviceDeleteFailed": "Não foi possível eliminar o dispositivo. Tente novamente.",
+    "slowAnswer": "O serviço está a demorar mais do que o habitual. Aguarde a resposta antes de tentar novamente."
   },
   "rules": {
     "friendlyName": {

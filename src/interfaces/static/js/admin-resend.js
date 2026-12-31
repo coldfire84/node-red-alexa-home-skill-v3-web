@@ -196,22 +196,15 @@
       return 'The server returned error ' + code + '. Check the app log.';
     return 'The server refused the request (error ' + code + ').';
   }
-  // How long an answer may take (a test run reads every active account)
-  var TIMEOUT_MS = 60000;
   var INCOMPLETE = 'The server sent an incomplete answer. Reload the page.';
   function request(method, url, body) {
-    var abort = window.AbortController ? new AbortController() : null;
-    var timer = abort
-      ? setTimeout(function () {
-          abort.abort();
-        }, TIMEOUT_MS)
-      : null;
+    // No time limit (a test run reads every active account): a slow
+    // answer shows a notice and is still handled when it comes (site.js)
     return (window.siteFetch || fetch)(url, {
       method: method,
       credentials: 'same-origin',
       headers: withToken(body ? { 'Content-Type': 'application/json' } : {}),
       body: body ? JSON.stringify(body) : undefined,
-      signal: abort ? abort.signal : undefined,
     })
       .then(
         function (r) {
@@ -234,20 +227,10 @@
         function (e) {
           if (e && e.name === 'AbortError') throw e;
           throw new Error(
-            'The server could not be reached. Check the connection and try again.'
+            'The server could not be reached. Reload the page to see the current state before you try again.'
           );
         }
-      )
-      .catch(function (e) {
-        if (e && e.name === 'AbortError')
-          throw new Error(
-            'The server did not answer in time. Reload the page to see the current state.'
-          );
-        throw e;
-      })
-      .finally(function () {
-        if (timer) clearTimeout(timer);
-      });
+      );
   }
   // An action: the button shows it is working at once, and a failure is
   // said plainly

@@ -621,11 +621,12 @@
     "reviewHelp": "Vad varje problem betyder",
     "sortedBy": "Sorterat efter {{order}}",
     "viewShown": "Visning: {{view}}",
-    "noAnswer": "Tjänsten svarade inte. Kontrollera anslutningen och försök igen.",
+    "noAnswer": "Det gick inte att nå tjänsten. Läs in sidan igen och kontrollera om ändringen sparades innan du försöker igen.",
     "tokensDeleteFailed": "Kopplingarna kunde inte tas bort. Försök igen.",
     "accountDeleteFailed": "Ditt konto kunde inte raderas. Försök igen.",
     "deviceDeleteFailed": "Enheten kunde inte raderas. Försök igen.",
-    "close": "Stäng"
+    "close": "Stäng",
+    "slowAnswer": "Tjänsten tar längre tid än vanligt. Vänta på svaret innan du försöker igen."
   },
   "rules": {
     "friendlyName": {

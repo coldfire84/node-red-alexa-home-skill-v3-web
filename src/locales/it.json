@@ -630,11 +630,12 @@
     "reviewHelp": "Cosa significa ogni problema",
     "sortedBy": "Ordinati per {{order}}",
     "viewShown": "Vista: {{view}}",
-    "noAnswer": "Il servizio non ha risposto. Controlla la connessione e riprova.",
+    "noAnswer": "Il servizio non è raggiungibile. Ricarica la pagina per vedere se la modifica è stata salvata prima di riprovare.",
     "tokensDeleteFailed": "Impossibile rimuovere i collegamenti. Riprova.",
     "accountDeleteFailed": "Impossibile eliminare il tuo account. Riprova.",
     "deviceDeleteFailed": "Impossibile eliminare il dispositivo. Riprova.",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "slowAnswer": "Il servizio sta impiegando più tempo del solito. Attendi la risposta prima di riprovare."
   },
   "rules": {
     "friendlyName": {

@@ -621,11 +621,12 @@
     "reviewHelp": "What each issue means",
     "sortedBy": "Sorted by {{order}}",
     "viewShown": "{{view}} view",
-    "noAnswer": "The service did not answer. Check your connection and try again.",
+    "noAnswer": "The service could not be reached. Reload the page to see whether your change was saved before you try again.",
     "tokensDeleteFailed": "Your OAuth tokens could not be deleted. Try again.",
     "accountDeleteFailed": "Your account could not be deleted. Try again.",
     "deviceDeleteFailed": "The device could not be deleted. Try again.",
-    "close": "Close"
+    "close": "Close",
+    "slowAnswer": "The service is taking longer than usual. Wait for its answer before you try again."
   },
   "rules": {
     "friendlyName": {

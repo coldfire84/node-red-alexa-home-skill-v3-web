@@ -621,11 +621,12 @@
     "reviewHelp": "Mitä kukin ongelma tarkoittaa",
     "sortedBy": "Järjestys: {{order}}",
     "viewShown": "Näkymä: {{view}}",
-    "noAnswer": "Palvelu ei vastannut. Tarkista yhteys ja yritä uudelleen.",
+    "noAnswer": "Palveluun ei saatu yhteyttä. Lataa sivu uudelleen ja tarkista, tallentuiko muutoksesi, ennen kuin yrität uudelleen.",
     "tokensDeleteFailed": "Yhteyksiä ei voitu poistaa. Yritä uudelleen.",
     "accountDeleteFailed": "Tiliäsi ei voitu poistaa. Yritä uudelleen.",
     "deviceDeleteFailed": "Laitetta ei voitu poistaa. Yritä uudelleen.",
-    "close": "Sulje"
+    "close": "Sulje",
+    "slowAnswer": "Palvelulla kestää tavallista kauemmin. Odota vastausta ennen kuin yrität uudelleen."
   },
   "rules": {
     "friendlyName": {

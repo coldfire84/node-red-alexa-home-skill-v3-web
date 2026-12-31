@@ -621,11 +621,12 @@
     "reviewHelp": "Hva hvert problem betyr",
     "sortedBy": "Sortert etter {{order}}",
     "viewShown": "Visning: {{view}}",
-    "noAnswer": "Tjenesten svarte ikke. Sjekk tilkoblingen og prøv igjen.",
+    "noAnswer": "Tjenesten kunne ikke nås. Last inn siden på nytt for å se om endringen ble lagret før du prøver igjen.",
     "tokensDeleteFailed": "Koblingene kunne ikke fjernes. Prøv igjen.",
     "accountDeleteFailed": "Kontoen din kunne ikke slettes. Prøv igjen.",
     "deviceDeleteFailed": "Enheten kunne ikke slettes. Prøv igjen.",
-    "close": "Lukk"
+    "close": "Lukk",
+    "slowAnswer": "Tjenesten bruker lengre tid enn vanlig. Vent på svaret før du prøver igjen."
   },
   "rules": {
     "friendlyName": {

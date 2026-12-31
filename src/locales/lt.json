@@ -639,11 +639,12 @@
     "reviewHelp": "Ką reiškia kiekviena problema",
     "sortedBy": "Surikiuota: {{order}}",
     "viewShown": "Rodinys: {{view}}",
-    "noAnswer": "Paslauga neatsakė. Patikrinkite ryšį ir bandykite dar kartą.",
+    "noAnswer": "Nepavyko susisiekti su paslauga. Prieš bandydami dar kartą, įkelkite puslapį iš naujo ir patikrinkite, ar pakeitimas išsaugotas.",
     "tokensDeleteFailed": "Ryšių pašalinti nepavyko. Bandykite dar kartą.",
     "accountDeleteFailed": "Paskyros ištrinti nepavyko. Bandykite dar kartą.",
     "deviceDeleteFailed": "Įrenginio ištrinti nepavyko. Bandykite dar kartą.",
-    "close": "Uždaryti"
+    "close": "Uždaryti",
+    "slowAnswer": "Paslauga atsako ilgiau nei įprastai. Prieš bandydami dar kartą, palaukite atsakymo."
   },
   "rules": {
     "friendlyName": {

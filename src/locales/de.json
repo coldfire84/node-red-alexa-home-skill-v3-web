@@ -621,11 +621,12 @@
     "reviewHelp": "Was die einzelnen Probleme bedeuten",
     "sortedBy": "Sortiert nach {{order}}",
     "viewShown": "Ansicht: {{view}}",
-    "noAnswer": "Der Dienst hat nicht geantwortet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "noAnswer": "Der Dienst war nicht erreichbar. Laden Sie die Seite neu, um zu sehen, ob Ihre Änderung gespeichert wurde, bevor Sie es erneut versuchen.",
     "tokensDeleteFailed": "Die Verbindungen konnten nicht entfernt werden. Versuchen Sie es erneut.",
     "accountDeleteFailed": "Ihr Konto konnte nicht gelöscht werden. Versuchen Sie es erneut.",
     "deviceDeleteFailed": "Das Gerät konnte nicht gelöscht werden. Versuchen Sie es erneut.",
-    "close": "Schließen"
+    "close": "Schließen",
+    "slowAnswer": "Der Dienst braucht länger als sonst. Warten Sie auf die Antwort, bevor Sie es erneut versuchen."
   },
   "rules": {
     "friendlyName": {

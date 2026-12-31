@@ -639,11 +639,12 @@
     "reviewHelp": "Co oznacza każdy problem",
     "sortedBy": "Posortowano: {{order}}",
     "viewShown": "Widok: {{view}}",
-    "noAnswer": "Usługa nie odpowiedziała. Sprawdź połączenie i spróbuj ponownie.",
+    "noAnswer": "Nie udało się połączyć z usługą. Zanim spróbujesz ponownie, odśwież stronę i sprawdź, czy zmiana została zapisana.",
     "tokensDeleteFailed": "Nie udało się usunąć połączeń. Spróbuj ponownie.",
     "accountDeleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
     "deviceDeleteFailed": "Nie udało się usunąć urządzenia. Spróbuj ponownie.",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "slowAnswer": "Usługa odpowiada dłużej niż zwykle. Zanim spróbujesz ponownie, poczekaj na odpowiedź."
   },
   "rules": {
     "friendlyName": {
