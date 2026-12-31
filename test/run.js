@@ -219,11 +219,16 @@ test('web app (' + SRC + ')', async (t) => {
     : await MongoMemoryServer.create({
         binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
       });
+  // What the app asks of the server, for features/99-server-calls.test.js
+  const calls = require('./server-calls').start(SRC);
   try {
-    await mongoose.connect(mongo.getUri('users'));
+    await mongoose.connect(mongo.getUri('users'), { monitorCommands: true });
+    calls.watch(mongoose.connection.getClient());
     const app = await loadApp();
     const fixtures = require('./fixtures')(SRC);
-    const ctx = { app, broker, mail, fixtures, SRC };
+    // Every suite and every file: a check over the whole run can judge it
+    const fullRun = !FILES && ['characterisation', 'guards', 'hardening', 'features'].every((s) => SUITES.includes(s));
+    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun };
     for (const suite of SUITES) {
       const dir = path.join(__dirname, suite);
       if (!fs.existsSync(dir)) continue;
