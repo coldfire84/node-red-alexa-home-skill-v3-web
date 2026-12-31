@@ -1,7 +1,7 @@
-# Privacy requests
+# Data requests
 
 How to answer a request about a person's data: a copy of it, or its deletion.
-The page is **Admin, Privacy requests** (`/admin/data-requests`). What is held where, and how each part is exported, deleted or kept, is declared in `src/services/personal-data.js` (decision 0004).
+The page is **Admin, Data requests** (`/admin/data-requests`). What is held where, and how each part is exported, deleted or kept, is declared in `src/services/personal-data.js` (decision 0004).
 
 ## Before anything
 

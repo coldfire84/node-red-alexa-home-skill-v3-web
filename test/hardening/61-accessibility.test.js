@@ -140,11 +140,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       '/admin/services',
       '/admin/users',
       '/admin/user-devices',
-      '/admin/stats',
+      '/admin/analytics',
       '/admin/resend',
       '/admin/tasks',
       '/admin/tasks/inactive-accounts',
-      '/admin/unused-accounts',
     ])
       landmarks(await page(admin, url), url);
   });

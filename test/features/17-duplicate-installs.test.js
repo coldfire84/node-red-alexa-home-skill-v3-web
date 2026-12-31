@@ -269,7 +269,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const service = await Account.findOne({ username: process.env.MQTT_USER });
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     await adminStats.countAndSaveAsync();
-    const res = await admin.get('/admin/stats');
+    const res = await admin.get('/admin/analytics');
     assert.equal(res.status, 200);
     assert.match(res.text, /Two copies of one install, since the app started/);
     assert.match(res.text, /Accounts emailed about two copies, last 30 days/);

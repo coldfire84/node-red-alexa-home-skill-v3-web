@@ -1,5 +1,5 @@
 'use strict';
-// The superuser statistics page (/admin/stats, services/admin-stats.js):
+// The superuser statistics page (/admin/analytics, services/admin-stats.js):
 // counts only, each section checked against fixtures in a database of its
 // own, the ten-minute cache, access, and the time to count 40,000 accounts
 // and 160,000 devices.
@@ -338,9 +338,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('superuser sees the page; it lists no account or device', async () => {
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
-    // The page shows the stored count of the Count statistics task
+    // The page shows the stored count of the Refresh analytics task
     await adminStats.countAndSaveAsync();
-    const res = await admin.get('/admin/stats');
+    const res = await admin.get('/admin/analytics');
     assert.equal(res.status, 200);
     for (const heading of ['Health', 'Trends', 'Breakdowns', 'Diagnostics']) {
       assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
@@ -380,21 +380,21 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       for (const id of ids.split(' ')) assert.match(res.text, new RegExp('<(title|desc) id="' + id + '">[^<]+</'));
     }
     assert.match(res.text, /percentiles are approximate|about \d|over 2 s/);
-    assert.match(res.text, /href="\/admin\/stats"/, 'linked from the Manage menu');
+    assert.match(res.text, /href="\/admin\/analytics"/, 'linked from the Manage menu');
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
     // When it was counted, and Count again, which starts the task
-    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-statistics">Count statistics<\/a> task\./);
-    assert.match(res.text, /data-count-task="count-statistics" data-count-page="\/admin\/stats"/);
+    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/refresh-analytics">Refresh analytics<\/a> task\./);
+    assert.match(res.text, /data-count-task="refresh-analytics" data-count-page="\/admin\/analytics"/);
     assert.match(res.text, /data-count-start>Count again<\/button>/);
     assert.match(res.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {
     const agent = await fixtures.login(app, member);
-    assert.equal((await agent.get('/admin/stats')).status, 403);
-    const visitor = await request(app).get('/admin/stats');
+    assert.equal((await agent.get('/admin/analytics')).status, 403);
+    const visitor = await request(app).get('/admin/analytics');
     assert.equal(visitor.status, 302);
     assert.equal(visitor.headers.location, '/login');
   });

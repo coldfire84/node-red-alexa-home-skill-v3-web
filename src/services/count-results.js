@@ -3,7 +3,7 @@
 // The counts behind Statistics and Unused accounts, which read whole
 // collections and take a while.
 //
-// The live app: the scheduled tasks Count statistics and Count unused
+// The live app: the scheduled tasks Refresh analytics and Find unused
 // accounts (services/tasks/counts.js) count them and keep the last result
 // here, one document per count in MongoDB (models/count-result.js), so a
 // restart keeps the figures. The pages show the stored result. A result

@@ -742,7 +742,9 @@ function boundedList(keep) {
  * counts so far are returned); progress(counts): told after each account;
  * scope: a further account filter by _id (tests); newDeletions: false
  * for a real run that only finishes deletions already started and sends
- * their confirmations (NOTICE_LIVE). Resolves the counts; rejects
+ * their confirmations (NOTICE_LIVE); asReal: with apply false, count what
+ * a real run would do now, newDeletions included (the counts Run now
+ * confirms, and the preview from Find unused accounts). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
  */
@@ -762,10 +764,11 @@ async function runAsync({
   paceStore,
   live = () => true,
   newDeletions = true,
+  asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
   // A real run before NOTICE_LIVE: no warnings, reminders or new deletions
-  const startsNew = !apply || newDeletions;
+  const startsNew = apply || asReal ? newDeletions : true;
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);

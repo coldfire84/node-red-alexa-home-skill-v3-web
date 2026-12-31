@@ -117,7 +117,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       // admin account reads the page
       const session = await fixtures.login(app, await fixtures.createUser({ admin: true }));
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-      const page = await session.get('/admin/stats');
+      const page = await session.get('/admin/analytics');
       assert.equal(page.status, 200);
       assert.match(page.text, /Broker access for accounts<\/th><td class="num">Narrow/);
       assert.match(page.text, new RegExp('Superusers with an MQTT password, other than the service account</th><td class="num">' + (before + 1) + '<'));

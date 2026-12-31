@@ -172,22 +172,27 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   }
 });
 ///////////////////////////////////////////////////////////////////////////
-// Statistics: counts only, the last count of the Count statistics task in
-// the live app (services/admin-stats.js, routes/count-page.js)
+// Service analytics: counts only, the last result of the Refresh analytics
+// task in the live app (services/admin-stats.js, routes/count-page.js).
+// Admin opens on it; the old Statistics address redirects to it
 ///////////////////////////////////////////////////////////////////////////
 const statsPage = require('./count-page').countPage({
   service: adminStats,
-  task: 'count-statistics',
-  page: '/admin/stats',
-  heading: 'Statistics',
+  task: 'refresh-analytics',
+  page: '/admin/analytics',
+  heading: 'Service analytics',
   template: 'pages/admin-stats',
   key: 'stats',
   atOf: (s) => s.computedAt,
   locals: () => ({ charts, health: adminHealth }),
 });
-router.get('/stats', defaultLimiter, ensureAuthenticated, (req, res) => {
+router.get('/analytics', defaultLimiter, ensureAuthenticated, (req, res) => {
   if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
   return statsPage(req, res);
+});
+router.get(['/', '/stats'], defaultLimiter, ensureAuthenticated, (req, res) => {
+  if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+  return res.redirect(req.path === '/' ? 302 : 301, '/admin/analytics');
 });
 ///////////////////////////////////////////////////////////////////////////
 // Sync devices to Alexa and Google, a resend of every active account's

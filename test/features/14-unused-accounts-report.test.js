@@ -110,26 +110,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(live.withoutAvailability24h, summary.withoutAvailability24h);
   });
 
-  await t.test('the page holds counts only and writes nothing', async () => {
-    const admin = await fixtures.createUser();
-    await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
-    const agent = await fixtures.login(app, admin);
+  await t.test('the stored report holds counts only and writes nothing', async () => {
     const snapshot = async () => JSON.stringify(await Account.find({ _id: { $in: made.map((u) => u._id) } }).sort({ _id: 1 }).lean());
     const before = await snapshot();
-    // The count of the Count unused accounts task, stored for the page
-    await reportModule.countAndSaveAsync();
-    const page = await agent.get('/admin/unused-accounts');
-    assert.equal(page.status, 200);
-    assert.match(page.text, /<h1>Unused accounts<\/h1>/);
-    assert.match(page.text, /Never set up/);
-    assert.match(page.text, /No use since 24 Dec 2026/);
-    assert.match(page.text, /An incomplete period starts before 24 Dec 2026/);
-    // The test broker answers no subscriptions, so add-ins are not counted
-    if (nodeRedClients.summary().availabilitySubscription !== 'granted') assert.match(page.text, /Connected add-ins are not counted because the broker has not granted the availability subscription/);
+    // The count of the Find unused accounts task, with what Delete unused
+    // accounts would do now
+    const summary = await reportModule.countAndSaveAsync({ previewAsync: async () => ({ warnings: 2, reminders: 1, deletions: 0 }) });
+    assert.deepEqual([summary.warnings, summary.reminders, summary.deletions], [2, 1, 0]);
+    assert.ok(Number.isInteger(summary.unusedForAYear));
+    const stored = JSON.stringify(await reportModule.store.readAsync());
+    assert.match(stored, /"deletionPreview":\{"warnings":2,"reminders":1,"deletions":0\}/);
     for (const u of made)
-      for (const value of [u.username, u.email, String(u._id)]) assert.ok(!page.text.includes(value), value);
+      for (const value of [u.username, u.email, String(u._id)]) assert.ok(!stored.includes(value), value);
     assert.equal(await snapshot(), before);
-    assert.match(page.text, /Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-unused-accounts">Count unused accounts<\/a> task\./);
-    assert.match(page.text, /data-count-start>Count again<\/button>/);
   });
 };

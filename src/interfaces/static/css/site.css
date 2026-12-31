@@ -35,7 +35,7 @@ body{font-family:var(--f-text);font-size:17px;line-height:1.55;background:var(--
 a{color:var(--arrive-ink);text-decoration-thickness:1px;text-underline-offset:.2em}
 a:hover{color:var(--ink)}
 img{max-width:100%;height:auto;display:block}
-code,kbd,.mono{font-family:var(--f-mono);font-size:.9em;color:inherit}
+code,kbd{font-family:var(--f-mono);font-size:.9em;color:inherit}
 h1,h2,h3,h4{font-family:var(--f-display);color:var(--ink);margin:0;text-wrap:balance}
 p{margin:0}
 .num{font-variant-numeric:tabular-nums}
@@ -392,6 +392,10 @@ body.modal-open{padding-right:0!important}
 .account-menu .dropdown-item .ic,.site-nav-group .nav-link .ic{color:var(--ink-3)}
 .account-menu .account-out{color:var(--ink-2)}
 .sign-out-form{margin:0}
+/* Admin menu: group headings above their links */
+.account-menu .menu-group{display:block;padding:12px 12px 4px;font:600 12px/1.3 var(--f-text);color:var(--ink-3)}
+.account-menu .dropdown-item{min-height:40px}
+.site-nav-subhead{padding:12px 14px 2px;font:600 12px/1.3 var(--f-text);color:var(--ink-3)}
 .site-nav-heading{display:flex;align-items:center;gap:12px;margin:0;padding:4px 14px 8px}
 .site-nav-heading .site-nav-signed-in{min-width:0;overflow-wrap:anywhere}
 
@@ -929,7 +933,6 @@ p,li,figcaption{text-wrap:pretty}
 
 .main-content.admin-page h2{font-size:28px}
 .admin-page h3{font:600 17px/1.3 var(--f-text);letter-spacing:0;margin:0}
-.stats-meta{font-size:14px;color:var(--ink-3)!important;max-width:62ch}
 .admin-page .table-responsive{border:0;border-radius:0;border-top:1px solid var(--line-2)}
 .main-content .admin-lede{max-width:64ch}
 .stats-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -941,9 +944,6 @@ p,li,figcaption{text-wrap:pretty}
 .stats-verdict{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink)!important;max-width:72ch}
 .stats-verdict .ic{margin-top:2px}
 .stats-verdict .ic{flex:none;width:20px;height:20px}
-.stats-verdict-ok .ic{color:var(--ok)}
-.stats-verdict-warning{color:var(--review)!important}
-.stats-verdict-critical{color:var(--danger)!important}
 .main-content .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
 .tile{display:flex;flex-direction:column;min-width:0;padding:18px 18px 16px;border-left:1px solid var(--line-2)}
 .tile:first-child{border-left:0;padding-left:4px}
@@ -1032,8 +1032,7 @@ p,li,figcaption{text-wrap:pretty}
 .admin-table thead th{font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;border-bottom-color:var(--line-2)}
 .admin-table td.num,.admin-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .admin-table .who{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.admin-table .mail,.admin-table .mono{overflow-wrap:anywhere}
-.admin-table .mono{font-family:var(--f-mono);font-size:13px}
+.admin-table .mail{overflow-wrap:anywhere}
 .admin-table .date{font-variant-numeric:tabular-nums;white-space:nowrap}
 .admin-table .badges{display:flex;flex-wrap:wrap;gap:4px}
 .admin-table .chip{height:24px;padding:0 9px;font-size:12.5px}
@@ -1073,7 +1072,7 @@ p,li,figcaption{text-wrap:pretty}
 .resend-section .progress{--bs-progress-height:10px;--bs-progress-bg:var(--well);--bs-progress-bar-bg:var(--ink);--bs-progress-border-radius:999px}
 .resend-actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
 
-/* Admin panels (Admin, Privacy requests): a page head, then panels with a
+/* Admin panels (Admin, Data requests): a page head, then panels with a
    header row; key and value rows, data tables, status chips, buttons */
 .admin-console{max-width:1240px;margin:8px auto 0;padding:0 0 48px}
 .admin-console .con-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:20px 4px 18px}
@@ -1122,7 +1121,7 @@ p,li,figcaption{text-wrap:pretty}
 .btn-c[disabled]{opacity:.45;cursor:not-allowed}
 .btn-c.sm{height:30px;padding:0 10px;font-size:13px;border-radius:8px}
 
-/* Admin, Privacy requests */
+/* Admin, Data requests */
 .admin-console [tabindex="-1"]:focus{outline:none}
 .dt-wrap:focus-visible{outline:2px solid var(--arrive);outline-offset:-2px}
 .dr-empty-stores{font-size:12.5px}
@@ -1544,37 +1543,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .admin-notice p{margin:0;flex:1}
 .admin-notice-dismiss{flex:none}
 .admin-notice-error{color:var(--review);font-size:14px;margin:0}
-/* A task: its heading and status chip, the status lines, the tiles (as on
-   Statistics), then three action blocks. Real runs sit apart on the right,
-   with the danger buttons, so a safe dry run is never next to them. */
-.task-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.task-head h1,.task-head h2{margin:0}
-/* A task's own page: the h1 is the task, so its parts' headings are h2s,
-   at the size of the h3s on the other Admin pages */
-.main-content.admin-page.task-page h2{font:600 17px/1.3 var(--f-text);letter-spacing:0;margin:0}
-.main-content.task-page .crumbs{margin-bottom:12px;padding-left:0}
-.task-lines{display:grid;gap:10px;margin-top:20px}
-.task-progress{font-weight:400;color:var(--ink-2)}
-.task-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-bottom:1px solid var(--line-2)}
-.task-actions-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.task-action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;border-left:1px solid var(--line-2)}
-.task-action:first-child{border-left:0;padding-left:4px}
-.main-content .task-action .stats-note{margin:0}
-.task-action :is(h2,h3){display:flex;align-items:center;gap:8px}
-.task-action-danger :is(h2,h3) .ic{flex:none;width:18px;height:18px;color:var(--danger)}
-.task-buttons,.task-hour-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.task-hour .form-select{width:auto;min-height:44px;padding-right:40px;background-position:right 14px center}
-.task .stats-part .table-responsive{max-width:none}
-.task-reason{font-size:13px;color:var(--ink-2)}
-/* A table cell holding a value and its chip: one line, wrapping as words */
-.task-cell{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;white-space:normal}
-.task .stats-part:first-of-type{margin-top:28px}
-.task .stats-how{margin-top:24px}
-@media (max-width:900px){
-  .task-actions{grid-template-columns:minmax(0,1fr)}
-  .task-action{border-left:0;padding:16px 4px;border-top:1px solid var(--line)}
-  .task-action:first-child{border-top:0}
-}
 .task-dialog,.site-dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:min(480px,calc(100% - 32px));background:var(--sheet);color:var(--ink)}
 .task-dialog::backdrop,.site-dialog::backdrop{background:rgba(0,0,0,.4)}
 .site-dialog p{margin:0 0 20px;font-size:16px;line-height:1.5}

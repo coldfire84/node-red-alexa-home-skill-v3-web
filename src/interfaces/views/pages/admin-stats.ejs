@@ -46,7 +46,7 @@
 <main id="main">
 <div class="container main-content admin-page stats" id="admin-stats">
   <header class="stats-head">
-    <h1>Statistics</h1>
+    <h1>Service analytics</h1>
     <nav class="stats-nav" aria-label="Sections">
       <a class="chip chip-line" href="#health">Health</a>
       <a class="chip chip-line" href="#trends">Trends</a>
@@ -509,7 +509,7 @@
     </details>
   </section>
   <% if (count.preview) { %>
-  <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/stats?refresh=1">Count again</a></p>
+  <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/analytics?refresh=1">Count again</a></p>
   <% } else { %>
   <%- include('../fragments/count-again', { count: Object.assign({ prefix: 'Dates are UTC. ' }, count) }) %>
   <% } %>

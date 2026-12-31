@@ -72,7 +72,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       // The app's own service shows it on the Admin pages
       await notifications.notify({ type: 'task.failed', key, facts: facts(key) });
       const agent = await fixtures.login(app, admin);
-      for (const url of ['/admin/tasks', '/admin/stats', '/admin/users', '/admin/unused-accounts']) {
+      for (const url of ['/admin/tasks', '/admin/analytics', '/admin/users']) {
         const page = await agent.get(url);
         assert.equal(page.status, 200, url);
         assert.match(page.text, /id="admin-notices"/, url);

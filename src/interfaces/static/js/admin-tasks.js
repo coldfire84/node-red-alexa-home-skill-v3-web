@@ -1,8 +1,9 @@
-/* A scheduled task's page (/admin/tasks/<name>): switch the task on or
-   off, set its run time, Run now and Start test run. The page is drawn by the server; after an
-   action, or when a poll sees that a run started or finished, it is
-   loaded again. While a run is going its progress is updated in place.
-   The list (/admin/tasks) has no actions and is loaded again the same way. */
+/* Scheduled tasks (/admin/tasks) and a task's page (/admin/tasks/<name>):
+   turn a task on or off, set its run time, Run now and Dry run. Run now of
+   Delete unused accounts opens a typed confirmation and sends the counts
+   it confirmed. The pages are drawn by the server; after an action, or
+   when a poll sees that a run started or finished, the page is loaded
+   again. While a run is going its progress is updated in place. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-status-url]');
@@ -90,7 +91,11 @@
         hourUtc: Number(section.querySelector('[data-hour]').value),
         version: version,
       };
-    else body = { mode: button.getAttribute('data-value') };
+    else {
+      body = { mode: button.getAttribute('data-value') };
+      if (button.getAttribute('data-expect'))
+        body.expect = JSON.parse(button.getAttribute('data-expect'));
+    }
     return confirmed(button.getAttribute('data-confirm')).then(function (ok) {
       if (!ok) return;
       busy = true;
@@ -111,10 +116,44 @@
     });
   }
   root.addEventListener('click', function (e) {
+    var open = e.target.closest('[data-open-confirm]');
+    var close = e.target.closest('[data-close-confirm]');
+    var box = root.querySelector('[data-confirm-box]');
+    if (open && box && !open.disabled) {
+      box.hidden = false;
+      box.querySelector('[data-typed]').focus();
+      return;
+    }
+    if (close && box) {
+      box.hidden = true;
+      box.querySelector('[data-typed]').value = '';
+      box.querySelector('[data-expect]').disabled = true;
+      var opener = root.querySelector('[data-open-confirm]');
+      if (opener) opener.focus();
+      return;
+    }
     var b = e.target.closest('button[data-action]');
     if (!b || b.disabled || busy) return;
     var section = b.closest('[data-task]');
     if (section) act(section, b);
+  });
+  // The typed confirmation: the button works once the text matches
+  root.addEventListener('input', function (e) {
+    var input = e.target.closest('[data-typed]');
+    if (!input) return;
+    var box = input.closest('[data-confirm-box]');
+    box.querySelector('[data-expect]').disabled =
+      input.value.trim().replace(/\s+/g, ' ') !== input.getAttribute('data-typed');
+  });
+  // A switch: the change is made by the server, so the box goes back to
+  // its state until the page is loaded again
+  root.addEventListener('change', function (e) {
+    var input = e.target.closest('input[data-action="enabled"]');
+    if (!input) return;
+    input.checked = !input.checked;
+    if (busy) return;
+    var section = input.closest('[data-task]');
+    if (section) act(section, input);
   });
 
   // Polls: every 5 seconds while a run is going, every minute otherwise

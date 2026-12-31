@@ -5,7 +5,7 @@
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). In the live app the Count statistics task
+// daily totals (usage.js). In the live app the Refresh analytics task
 // (services/tasks/counts.js) counts them and keeps the last result in
 // MongoDB (count-results.js), and the page shows it. In preview mode they
 // are counted when the page is opened, and kept for ten minutes.
@@ -857,7 +857,7 @@ function createAdminStats({
   }
 
   /**
-   * The count of the Count statistics task: counts, and keeps the result
+   * The count of the Refresh analytics task: counts, and keeps the result
    * when live() is still true. Resolves the run's summary, numbers only.
    */
   async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {

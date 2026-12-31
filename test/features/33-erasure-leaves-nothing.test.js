@@ -1,6 +1,6 @@
 'use strict';
 // After an account is deleted at its owner's request (My Account) or by an
-// admin on request (Admin, Privacy requests), nothing is left that a
+// admin on request (Admin, Data requests), nothing is left that a
 // search by its username or email address could find: the account, its
 // email send records and any queued deletion email are gone. Only records
 // with no personal details stay (the deleted id, the request record).

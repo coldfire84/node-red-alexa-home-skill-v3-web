@@ -33,7 +33,7 @@
 // Worked out from one pass over the accounts and one grouping per token
 // collection, with a pause every few rows (pacer.js); each read stops
 // waiting when the count stops, and has a server time limit. In the live app the
-// Count unused accounts task (services/tasks/counts.js) counts it and
+// Find unused accounts task (services/tasks/counts.js) counts it and
 // keeps the last result in MongoDB (count-results.js), and the page shows
 // it. In preview mode it is counted when the page is opened, and kept for
 // 10 minutes.
@@ -242,15 +242,32 @@ function createReport({
   }
 
   /**
-   * The count of the Count unused accounts task: counts, and keeps the
+   * The count of the Find unused accounts task: counts, and keeps the
    * result when live() is still true. Resolves the run's summary.
    */
-  async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
+  async function countAndSaveAsync({
+    signal,
+    live = () => true,
+    runId,
+    previewAsync,
+  } = {}) {
     const started = Date.now();
     const value = await computeAsync({ signal });
+    // What Delete unused accounts would do now (Find unused accounts):
+    // { warnings, reminders, deletions }, counts only
+    if (previewAsync) value.deletionPreview = await previewAsync();
     const countMs = Date.now() - started;
     if (live()) await store.saveAsync({ at: value.at, value, runId });
-    return { accounts: value.rows.all.count, countMs };
+    const summary = { accounts: value.rows.all.count, countMs };
+    if (value.deletionPreview)
+      Object.assign(summary, {
+        unusedForAYear:
+          (value.periods.find((p) => p.months === 12) || {}).count || 0,
+        warnings: value.deletionPreview.warnings,
+        reminders: value.deletionPreview.reminders,
+        deletions: value.deletionPreview.deletions,
+      });
+    return summary;
   }
 
   /** The stored report with the add-in counts, or null when none is stored. */

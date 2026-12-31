@@ -71,6 +71,7 @@
   <!-- Bootstrap, then the site's design system -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css">
+  <% if (String(locals.navPath || '').indexOf('/admin') === 0) { %><link rel="stylesheet" href="/static/css/admin.css"><% } %>
   <% if (locals.preview) { %><link rel="stylesheet" href="/static/css/preview.css">
   <meta name="robots" content="noindex, nofollow"><% } %>
   <% if (locals.newuser || locals.acc) { %><link rel="stylesheet" href="/static/css/countrySelect.css"><% } %>
@@ -102,7 +103,15 @@
     var admin = signedIn && typeof locals.isAdmin === 'function' && locals.isAdmin(user) === true;
     var operator = signedIn && typeof locals.isOperator === 'function' && locals.isOperator(user) === true;
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
-    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/data-requests', 'Privacy requests', 'file-text'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
+    // The Admin menu (English only): Service analytics alone first, as the
+    // landing page, then the pages grouped by the job; My Account last
+    var adminGroups = [
+      [null, [['/admin/analytics', 'Service analytics', 'chart-bar']]],
+      ['Accounts and devices', [['/admin/users', 'Accounts', 'users'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/data-requests', 'Data requests', 'shield-check']]],
+      ['Alexa and Google', [['/admin/services', 'OAuth services', 'key'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise']]],
+      ['Operations', [['/admin/tasks', 'Scheduled tasks', 'clock']]],
+      [null, [['/my-account', t('nav.myAccount'), 'user-circle']]]
+    ];
     // The account menu: My Devices first, then My Account (an admin: the
     // Admin pages, with no My Devices), then Sign out. The main navigation
     // is the same for all
@@ -186,7 +195,7 @@
             <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="<%= href('/login') %>"><%= t('nav.login') %></a></li>
             <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="<%= href('/new-user') %>"><%= t('nav.register') %></a></li>
           <% } else { %>
-            <% var menuLinks = admin ? adminLinks : accountLinks; var menuHere = isHere('/devices') || (admin ? isHere('/admin') : isHere('/my-account')); %>
+            <% var menuGroups = admin ? adminGroups : [[null, accountLinks]]; var menuHere = isHere('/devices') || isHere('/admin') || isHere('/my-account'); %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
             <li class="nav-item dropdown d-none d-xl-block">
               <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" data-site-user type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -195,8 +204,11 @@
               <ul class="dropdown-menu dropdown-menu-end account-menu">
                 <li class="account-who"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
                 <li><hr class="dropdown-divider"></li>
-                <% menuLinks.forEach(function (l) { %>
-                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% menuGroups.forEach(function (g, gi) { %>
+                <% if (g[0]) { %><li role="presentation"><span class="dropdown-header menu-group" id="menu-g<%= gi %>"><%= g[0] %></span></li><% } else if (gi > 0) { %><li><hr class="dropdown-divider"></li><% } %>
+                <% g[1].forEach(function (l) { %>
+                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"<%- g[0] ? ' aria-describedby="menu-g' + gi + '"' : '' %>><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% }) %>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
                 <li><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item account-out" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
@@ -205,8 +217,11 @@
             <li class="nav-item d-xl-none site-nav-group">
               <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></p>
               <ul class="navbar-nav" aria-labelledby="nav-account-h">
-                <% menuLinks.forEach(function (l) { %>
-                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% menuGroups.forEach(function (g, gi) { %>
+                <% if (g[0]) { %><li class="nav-item site-nav-subhead" role="presentation"><span id="nav-g<%= gi %>"><%= g[0] %></span></li><% } %>
+                <% g[1].forEach(function (l) { %>
+                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"<%- g[0] ? ' aria-describedby="nav-g' + gi + '"' : '' %>><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% }) %>
                 <% }) %>
                 <li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="nav-link" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
               </ul>
