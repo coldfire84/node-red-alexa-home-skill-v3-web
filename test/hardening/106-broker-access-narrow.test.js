@@ -243,4 +243,36 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     await assert.rejects(brokerAcls.recheckAccessAsync({ accounts: before, signal: AbortSignal.abort('stopping') }), { name: 'CountStopped' });
     assert.equal(before.seen.read, 0);
   });
+
+  await t.test('the ACL reads stop with the signal too, and a stopped check never sets the state', async () => {
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    // The first read (the write entries) is slow: stopped while it runs
+    const slow = new AbortController();
+    let late;
+    const slowAcls = {
+      find: () => ({ lean: () => ({ exec: () => new Promise((resolve) => { late = setTimeout(() => resolve([]), 2000); }) }) }),
+      countDocuments: async () => 0,
+    };
+    const started = Date.now();
+    setTimeout(() => slow.abort('stopping'), 20);
+    try {
+      await assert.rejects(brokerAcls.recheckAccessAsync({ Acls: slowAcls, accounts: fakeAccounts(0), signal: slow.signal }), { name: 'CountStopped' });
+    } finally {
+      clearTimeout(late);
+    }
+    assert.ok(Date.now() - started < 1800, 'stopped without waiting for the read (only the bounded settle wait): ' + (Date.now() - started) + ' ms');
+    assert.equal(brokerAcls.accessState(), 'narrow', 'unchanged');
+    // The retired presence/ count finishes just as the task is stopped:
+    // its answer is not used
+    const stop = new AbortController();
+    const countingAcls = {
+      find: () => ({ lean: () => ({ exec: async () => [] }) }),
+      countDocuments: async () => {
+        stop.abort('stopping');
+        return 1;
+      },
+    };
+    await assert.rejects(brokerAcls.recheckAccessAsync({ Acls: countingAcls, accounts: fakeAccounts(0), signal: stop.signal }), { name: 'CountStopped' });
+    assert.equal(brokerAcls.accessState(), 'narrow', 'not retired: the stopped check set nothing');
+  });
 };

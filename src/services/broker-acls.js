@@ -62,6 +62,7 @@ const {
   createPacer,
   createReads,
   CountStopped,
+  stopIfAborted,
   STEPS,
   BATCH_SIZE,
   MAX_TIME_MS,
@@ -133,9 +134,11 @@ async function checkAccessAsync(
     // Every write entry, judged by topic filter matching (mqtt-topics.js
     // isWideAcl()); there are few of them
     const documents = (
-      await Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
-        .lean()
-        .exec()
+      await reads.read(() =>
+        Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
+          .lean()
+          .exec()
+      )
     ).filter((acl) => mqttTopics.isWideAcl(acl)).length;
     // The accounts with write entries of their own: read in batches, with
     // a pause every few, and stopped when signal is aborted (pacer.js)
@@ -151,9 +154,11 @@ async function checkAccessAsync(
       if (pass.due()) await pass.pause();
     }
     if (documents === 0 && own === 0) {
-      const retired = await Acls.countDocuments({
-        topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
-      });
+      const retired = await reads.read(() =>
+        Acls.countDocuments({
+          topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
+        })
+      );
       if (retired === 0) return 'narrow';
       if (log)
         logger.log(
@@ -268,7 +273,11 @@ async function recheckAccessAsync({
 } = {}) {
   if (access === null) return null;
   const before = access;
-  access = await checkAccessAsync(Acls, accounts, { log: false, signal });
+  const now = await checkAccessAsync(Acls, accounts, { log: false, signal });
+  // A stopped task leaves the state as it was, even if its last read
+  // finished as it was stopped
+  stopIfAborted(signal);
+  access = now;
   if (access !== before)
     logger.log('info', '[MQTT] Broker access for accounts checked again', {
       before,
