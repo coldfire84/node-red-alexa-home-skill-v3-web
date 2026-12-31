@@ -2,12 +2,12 @@
 title: Commands are slow or fail
 summary: What the Activity section in My Account shows, and what to change.
 order: 8
-revision: 1
+revision: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**My Account** has an **Activity** section with your last 20 commands and where the time goes for an average command. Alexa stops waiting after 1.5 seconds and Google Home after 2 seconds, so a slow answer and a failed one often have the same cause.
+**My Account** has an **Activity** section with your last 20 commands and where the time goes for an average command. Commands should be answered within 1 second. Alexa stops waiting after about 1.5 seconds and Google Home after 2 seconds, so a slow answer and a failed one often have the same cause.
 
 ## Where the time goes {#parts}
 

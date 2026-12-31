@@ -53,6 +53,8 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   form is sent. Password fields are no longer spell-checked or
   capitalised, and tell password managers whether they want a new
   password or the current one.
+- The help now matches version 0.5.0 of the Node-RED nodes, in every
+  language.
 
 ### Operator
 

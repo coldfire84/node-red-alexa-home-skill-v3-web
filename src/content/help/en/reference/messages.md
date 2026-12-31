@@ -2,11 +2,11 @@
 title: Messages for each interface
 summary: What msg.command and msg.payload hold for every command.
 order: 1
-revision: 2
+revision: 3
 related: reference/state-messages, devices/types
 ---
 
-Every message from an **alexa-smart-home-v3** node has `msg.command` (the command) and `msg.payload` (its value), the same for Alexa and Google wherever both send the command. It also has `msg.name` (the device's name) and `msg.acknowledge`.
+Every message from an **alexa-smart-home-v3** node has `msg.command` (the command) and `msg.payload` (its value), the same for Alexa and Google wherever both send the command. It also has `msg.name` (the device's name), `msg.topic` (the node's Topic setting, empty unless you set one) and `msg.acknowledge`.
 
 Alexa messages also have `msg.extraInfo`, which is usually empty. Google messages have `msg.params`, which holds Google's own parameters. Keep `msg._messageId`, `msg._endpointId` and `msg._confId` if you send the message to a response node.
 
@@ -26,19 +26,30 @@ Alexa messages also have `msg.extraInfo`, which is usually empty. Google message
 | Thermostat | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Both |
 | Lock | `Lock`, `Unlock` | the same as msg.command | Both |
 | Scene | `Activate` | `"ON"` | Both |
-| Input | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Channel | `ChangeChannel` | `"101"` or a name such as `"BBC 1"` | Alexa |
+| Scene | `Deactivate` | `"OFF"` | Both |
+| Input | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Both |
+| Channel | `ChangeChannel` | `"101"` or a name such as `"BBC 1"` | Both |
+| Channel | `SkipChannels` | how many channels to move, such as 1 or -1 | Both |
 | Playback | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | the same as msg.command | Alexa |
 | Speaker | `SetVolume` | 0 to 100 | Both |
-| Speaker, Speaker (basic) | `AdjustVolume` | a change; steps for Speaker (basic) | Alexa |
-| Speaker | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Speaker | `AdjustVolume` | a change, such as 10 or -10; from Google, a number of steps | Both |
+| Speaker (basic) | `AdjustVolume` | a number of steps, such as 10 or -10 | Alexa |
+| Speaker | `SetMute` | `"ON"`, `"OFF"` | Both |
+| Speaker (basic) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Alexa thermostat commands also have `msg.temperatureScale` (`CELSIUS` or `FAHRENHEIT`). Google thermostat commands are always in degrees Celsius.
+Thermostat temperature commands also have `msg.temperatureScale`: `CELSIUS` or `FAHRENHEIT` from Alexa, always `CELSIUS` from Google.
+
+- `ON` comes from Google only. It asks the thermostat to go back to the mode it had before it was turned off. The state node does not accept `ON` as state: switch your heating back to its last mode and report that mode, such as `HEAT`. See [thermostats](/help/recipes/thermostats#on).
+- Google changes channels by number. Alexa also gives a channel's name.
+- When you do not say how much, Alexa usually changes the volume by 10.
+- The nodes pass on `Deactivate` when Alexa or Google sends it. This service sets up scenes as ones that cannot be turned off, so it does not normally arrive.
+- A command the nodes do not support is answered as failed straight away, and the node shows a warning that names it.
 
 An example, for "Alexa, set Bedroom Light to 80%":
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

@@ -2,7 +2,7 @@
 title: Asking for help
 summary: Where to ask, what to include, and what to leave out.
 order: 7
-revision: 2
+revision: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Ask in the [GitHub repository](https://github.com/coldfire84/node-red-alexa-home
 ## Include {#include}
 
 - What you said or did, what you expected, and what happened.
-- The versions of Node-RED and of the nodes (the Node-RED log shows them when it starts).
+- The versions of Node-RED and of the nodes. The edit dialog of each node shows its version at the bottom, and the Node-RED log shows both.
 - The message from a debug node set to show the complete message.
 - Warnings from the Node-RED debug sidebar and log.
 
