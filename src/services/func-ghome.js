@@ -630,10 +630,11 @@ const statesAfterCommand = (execution, syncDevice, dbDevice) => {
 
 // openPercent: "the percentage that a device is opened, where 0 is closed
 // and 100 is fully open" (traits/openclose). A number is kept within 0 to
-// 100, whatever Node-RED reported; anything else is undefined
+// 100 and rounded to a whole percent, as in Google's examples, whatever
+// Node-RED reported; anything else is undefined
 function openPercentOf(value) {
   if (typeof value != 'number' || !Number.isFinite(value)) return undefined;
-  return Math.min(100, Math.max(0, value));
+  return Math.min(100, Math.max(0, Math.round(value)));
 }
 
 // Convert Alexa Device Capabilities to Google Home-compatible

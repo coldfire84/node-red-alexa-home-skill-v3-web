@@ -49,6 +49,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(await answer(lounge, set(-3)), { openPercent: 0 });
   });
 
+  await t.test('a fractional position is answered as a whole percent', async () => {
+    const half = await blind('Landing Blind', {}, 42.5);
+    assert.deepEqual(await answer(half, relative(5)), { openPercent: 48 }, 'relative: 47.5 rounds to 48');
+    assert.deepEqual(await answer(half, { command: 'action.devices.commands.OpenClose', params: { openPercent: 33.3 } }), { openPercent: 33 });
+    const states = await ghome.queryDeviceStateAsync(half);
+    assert.equal(states.openPercent, 43, 'QUERY and Report State: 42.5 rounds to 43');
+    assert.ok(Number.isInteger(states.openPercent));
+  });
+
   await t.test('QUERY and Report State keep a stored position within 0 to 100', async () => {
     const high = await blind('Bedroom Blind', {}, 150);
     const low = await blind('Study Blind', {}, -5);
