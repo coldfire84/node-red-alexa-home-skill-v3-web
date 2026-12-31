@@ -8,6 +8,6 @@
   <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (locals.message && message.length) { %> aria-describedby="login-error" aria-invalid="true"<% } %>>
 </div>
 <div class="auth-actions">
-  <button class="btn-pill btn-ink" type="submit" value="login"><%= t('login.submit') %></button>
+  <button class="btn-pill btn-ink" type="submit" value="login" data-busy-label="<%= t('login.busy') %>"><%= t('login.submit') %></button>
   <a href="<%= href('/new-user') %>" class="btn-pill btn-quiet"><%= t('login.register') %></a>
 </div>

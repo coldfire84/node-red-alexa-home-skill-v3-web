@@ -112,6 +112,7 @@
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
     "submit": "Se connecter",
+    "busy": "Connexion en cours…",
     "lostPassword": "Mot de passe oublié ?",
     "resendVerification": "Renvoyer l'e-mail de vérification",
     "register": "Créer un compte",
@@ -144,6 +145,7 @@
     "passwordTitle": "Au moins 12 caractères, avec des majuscules, des minuscules et un chiffre ou un symbole.",
     "passwordHelp": "Au moins 12 caractères, avec des majuscules, des minuscules et un chiffre ou un symbole.",
     "submit": "Créer le compte",
+    "busy": "Création du compte…",
     "intro": "Vous vérifierez ensuite votre adresse e-mail, puis ajouterez vos appareils.",
     "signIn": "Se connecter à un compte existant"
   },
@@ -164,6 +166,7 @@
     "heading": "Réinitialiser votre mot de passe",
     "email": "Adresse e-mail",
     "submit": "Envoyer le lien de réinitialisation",
+    "busy": "Envoi du lien…",
     "intro": "Saisissez l'adresse e-mail de votre compte. Nous vous enverrons un lien pour définir un nouveau mot de passe.",
     "backToLinking": "Revenir à l'association du compte",
     "backToSignIn": "Revenir à la connexion"
@@ -179,6 +182,7 @@
     "confirmTitle": "Saisissez à nouveau le nouveau mot de passe.",
     "help": "Au moins 12 caractères, avec des majuscules, des minuscules et un chiffre ou un symbole.",
     "submit": "Enregistrer le mot de passe",
+    "busy": "Enregistrement du mot de passe…",
     "headingSignedIn": "Modifier votre mot de passe",
     "intro": "Saisissez votre adresse e-mail et le code de réinitialisation reçu par e-mail, puis choisissez un nouveau mot de passe.",
     "cancel": "Retour à Mon compte"

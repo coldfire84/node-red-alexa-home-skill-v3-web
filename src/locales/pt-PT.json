@@ -59,6 +59,7 @@
     "username": "Nome de utilizador",
     "password": "Palavra-passe",
     "submit": "Iniciar sessão",
+    "busy": "A iniciar sessão…",
     "lostPassword": "Esqueceu-se da palavra-passe?"
   },
   "signInErrors": {
@@ -78,7 +79,8 @@
     "countryHelp": "Tem de corresponder ao país da conta Amazon que utiliza com a Alexa.",
     "password": "Palavra-passe",
     "intro": "A seguir, verifica o seu endereço de e-mail e, depois, adiciona os seus dispositivos.",
-    "signIn": "Iniciar sessão numa conta existente"
+    "signIn": "Iniciar sessão numa conta existente",
+    "busy": "A criar a sua conta…"
   },
   "verify": {
     "heading": "Verifique a sua conta",
@@ -91,6 +93,7 @@
   "lostPassword": {
     "heading": "Reponha a sua palavra-passe",
     "submit": "Enviar a ligação de reposição",
+    "busy": "A enviar a ligação…",
     "intro": "Introduza o endereço de e-mail da sua conta. Vamos enviar-lhe uma ligação para definir uma nova palavra-passe.",
     "backToLinking": "Voltar à associação da conta",
     "backToSignIn": "Voltar ao início de sessão"
@@ -104,6 +107,7 @@
     "confirm": "Confirmar nova palavra-passe",
     "confirmTitle": "Introduza novamente a nova palavra-passe.",
     "submit": "Guardar palavra-passe",
+    "busy": "A guardar a palavra-passe…",
     "headingSignedIn": "Altere a sua palavra-passe",
     "intro": "Introduza o seu endereço de e-mail e o código de reposição do e-mail. Depois, escolha uma nova palavra-passe.",
     "cancel": "Voltar à minha conta"

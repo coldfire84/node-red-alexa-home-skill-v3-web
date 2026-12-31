@@ -112,6 +112,7 @@
     "username": "Nazwa użytkownika",
     "password": "Hasło",
     "submit": "Zaloguj się",
+    "busy": "Logowanie…",
     "lostPassword": "Nie pamiętasz hasła?",
     "resendVerification": "Wyślij ponownie e-mail weryfikacyjny",
     "register": "Załóż konto",
@@ -144,6 +145,7 @@
     "passwordTitle": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "passwordHelp": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Załóż konto",
+    "busy": "Zakładanie konta…",
     "intro": "Potem zweryfikujesz adres e-mail i dodasz swoje urządzenia.",
     "signIn": "Zaloguj się na istniejące konto"
   },
@@ -164,6 +166,7 @@
     "heading": "Zresetuj hasło",
     "email": "Adres e-mail",
     "submit": "Wyślij link do resetowania",
+    "busy": "Wysyłanie linku…",
     "intro": "Wpisz adres e-mail swojego konta. Wyślemy link, za pomocą którego ustawisz nowe hasło.",
     "backToLinking": "Wróć do łączenia konta",
     "backToSignIn": "Wróć do logowania"
@@ -179,6 +182,7 @@
     "confirmTitle": "Wpisz nowe hasło ponownie.",
     "help": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Zapisz hasło",
+    "busy": "Zapisywanie hasła…",
     "headingSignedIn": "Zmień hasło",
     "intro": "Podaj adres e-mail i kod resetowania z e-maila, a potem wybierz nowe hasło.",
     "cancel": "Wróć do strony Moje konto"

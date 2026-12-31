@@ -1,5 +1,6 @@
 // Password reset request (pages/lost-password.ejs): sends the form and shows
-// the answer on the page, in a live region, instead of a pop-up
+// the answer on the page, in a live region, instead of a pop-up. While it
+// is sent, the button says so (busy-button.js)
 (function () {
   'use strict';
   var form = document.getElementById('form-lostPassword');
@@ -20,7 +21,9 @@
       return;
     }
     var button = document.getElementById('submit');
-    button.disabled = true;
+    var busy = window.siteBusy;
+    if (busy && !busy.start(button)) return;
+    button.disabled = !busy;
     var xhr = new XMLHttpRequest();
     xhr.open('POST', form.getAttribute('action') || '/lost-password', true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
@@ -28,6 +31,7 @@
       xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
+      if (busy) busy.stop(button);
       button.disabled = false;
       show(xhr.responseText || String(xhr.status), xhr.status === 202);
     };

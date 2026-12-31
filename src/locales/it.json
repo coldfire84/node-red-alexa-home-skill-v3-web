@@ -112,6 +112,7 @@
     "username": "Nome utente",
     "password": "Password",
     "submit": "Accedi",
+    "busy": "Accesso in corso…",
     "lostPassword": "Password dimenticata?",
     "resendVerification": "Reinvia l'email di verifica",
     "register": "Crea un account",
@@ -144,6 +145,7 @@
     "passwordTitle": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "passwordHelp": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "submit": "Crea account",
+    "busy": "Creazione dell'account…",
     "intro": "Poi verifichi il tuo indirizzo email e aggiungi i tuoi dispositivi.",
     "signIn": "Accedi con un account esistente"
   },
@@ -164,6 +166,7 @@
     "heading": "Reimposta la password",
     "email": "Indirizzo email",
     "submit": "Invia il link di reimpostazione",
+    "busy": "Invio del link…",
     "intro": "Inserisci l'indirizzo email del tuo account. Ti invieremo un link per impostare una nuova password.",
     "backToLinking": "Torna al collegamento dell'account",
     "backToSignIn": "Torna all'accesso"
@@ -179,6 +182,7 @@
     "confirmTitle": "Inserisci di nuovo la nuova password.",
     "help": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "submit": "Salva password",
+    "busy": "Salvataggio della password…",
     "headingSignedIn": "Cambia la password",
     "intro": "Inserisci il tuo indirizzo email e il codice di reimpostazione ricevuto via email, poi scegli una nuova password.",
     "cancel": "Torna al mio account"

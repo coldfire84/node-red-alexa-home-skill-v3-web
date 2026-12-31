@@ -112,6 +112,7 @@
     "username": "Brugernavn",
     "password": "Adgangskode",
     "submit": "Log ind",
+    "busy": "Logger ind…",
     "lostPassword": "Glemt din adgangskode?",
     "resendVerification": "Send bekræftelsesmailen igen",
     "register": "Opret en konto",
@@ -144,6 +145,7 @@
     "passwordTitle": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
     "passwordHelp": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
     "submit": "Opret konto",
+    "busy": "Opretter din konto…",
     "intro": "Derefter bekræfter du din e-mailadresse og tilføjer dine enheder.",
     "signIn": "Log ind på en eksisterende konto"
   },
@@ -164,6 +166,7 @@
     "heading": "Nulstil din adgangskode",
     "email": "E-mailadresse",
     "submit": "Send link til nulstilling",
+    "busy": "Sender linket…",
     "intro": "Indtast e-mailadressen til din konto. Vi sender dig et link, så du kan vælge en ny adgangskode.",
     "backToLinking": "Tilbage til tilknytning af kontoen",
     "backToSignIn": "Tilbage til login"
@@ -179,6 +182,7 @@
     "confirmTitle": "Indtast den nye adgangskode igen.",
     "help": "Mindst 12 tegn med store og små bogstaver og et tal eller symbol.",
     "submit": "Gem adgangskode",
+    "busy": "Gemmer din adgangskode…",
     "headingSignedIn": "Skift din adgangskode",
     "intro": "Indtast din e-mailadresse og nulstillingskoden fra e-mailen, og vælg derefter en ny adgangskode.",
     "cancel": "Tilbage til Min konto"

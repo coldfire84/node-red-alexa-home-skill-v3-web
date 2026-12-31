@@ -112,6 +112,7 @@
     "username": "Nome de usuário",
     "password": "Senha",
     "submit": "Entrar",
+    "busy": "Entrando…",
     "lostPassword": "Esqueceu a senha?",
     "resendVerification": "Reenviar o e-mail de verificação",
     "register": "Criar uma conta",
@@ -144,6 +145,7 @@
     "passwordTitle": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "passwordHelp": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "submit": "Criar conta",
+    "busy": "Criando sua conta…",
     "intro": "Depois disso, você verifica seu endereço de e-mail e adiciona seus dispositivos.",
     "signIn": "Entrar com uma conta existente"
   },
@@ -164,6 +166,7 @@
     "heading": "Redefina sua senha",
     "email": "Endereço de e-mail",
     "submit": "Enviar o link de redefinição",
+    "busy": "Enviando o link…",
     "intro": "Digite o endereço de e-mail da sua conta. Vamos enviar um link para você definir uma nova senha.",
     "backToLinking": "Voltar ao vínculo da conta",
     "backToSignIn": "Voltar ao login"
@@ -179,6 +182,7 @@
     "confirmTitle": "Digite a nova senha novamente.",
     "help": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "submit": "Salvar senha",
+    "busy": "Salvando sua senha…",
     "headingSignedIn": "Altere sua senha",
     "intro": "Digite seu endereço de e-mail e o código de redefinição do e-mail. Depois, escolha uma nova senha.",
     "cancel": "Voltar para Minha conta"

@@ -79,6 +79,12 @@ const STATES = [
     run: "const q = document.querySelector('input[type=search]'); q.focus(); q.value = 'lamp'; q.dispatchEvent(new Event('input', { bubbles: true })); await wait(900);",
   },
   { name: 'sign-in', url: '/login' },
+  // The button while the form is sent (busy-button.js)
+  {
+    name: 'sign-in-busy',
+    url: '/login',
+    run: "window.siteBusy.start(document.querySelector('[data-busy-label]')); await wait(300);",
+  },
   { name: 'register', url: '/new-user' },
   {
     // The form sent empty: the summary of problems and one above each field
