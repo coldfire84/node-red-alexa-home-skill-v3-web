@@ -157,10 +157,9 @@ function searchOf(req) {
   const s = String(req.query.s || '');
   const kept = (req.session && req.session.adminSearches) || {};
   if (SEARCH_ID.test(s) && ownKey(kept, s)) return { s, q: String(kept[s]) };
-  // A q= typed in the address bar: kept the same way, so the page's own
-  // links carry the id, not the term
-  const q = String(req.query.q || '').trim().slice(0, 100);
-  return { s: searchIdFor(req, q), q };
+  // A q= typed in the address bar is used as it is: a GET writes nothing
+  // to the session, so the page's links carry q= (the form posts instead)
+  return { s: '', q: String(req.query.q || '').trim().slice(0, 100) };
 }
 function searchPost(path, keep) {
   return (req, res) => {

@@ -72,10 +72,13 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const dev = await agent.post('/admin/user-devices').type('form').send({ q: 'zz-acct' });
     assert.equal(dev.status, 303);
     assert.match(dev.headers.location, /^\/admin\/user-devices\?s=[0-9a-f]{16}$/);
-    // A q= typed in the address bar: the page's links carry an id instead
-    const typed = await page('?q=' + encodeURIComponent('zz-acct-one@example.test'));
-    const typedLinks = typed.match(/href="\/admin\/users\?[^"]*"/g) || [];
-    assert.ok(typedLinks.length > 0 && typedLinks.every((l) => !/[?&]q=/.test(l) && !l.includes('example.test')), typedLinks.join(' '));
+    // A q= typed in the address bar is used, and a GET writes nothing to
+    // the session: 21 of them leave the posted search's id in place
+    for (let i = 0; i < 21; i += 1) {
+      const typed = await page('?q=' + encodeURIComponent('zz-acct-' + i));
+      if (i === 0) assert.match(typed, /id="acct-q" type="search" name="q" value="zz-acct-0"/);
+    }
+    assert.match((await agent.get('/admin/users?s=' + id)).text, /id="acct-q" type="search" name="q" value="zz-acct-one@example.test"/);
     const plainUser = await fixtures.login(app, plain);
     assert.equal((await plainUser.post('/admin/users').type('form').send({ q: 'x' })).status, 403);
   });
