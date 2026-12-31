@@ -277,7 +277,8 @@
       "seenToday": "Seen today",
       "seen": "Last seen {{date}}",
       "notSeen": "Not seen yet",
-      "howToConnect": "How to connect"
+      "howToConnect": "How to connect",
+      "linking": "Account linking"
     },
     "empty": {
       "heading": "No devices yet",
@@ -301,6 +302,62 @@
       "type": "Type",
       "room": "Room",
       "state": "State"
+    },
+    "bridges": {
+      "count_one": "{{count}} bridge",
+      "count_other": "{{count}} bridges",
+      "listLabel": "Node-RED bridges",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
+      "colStatus": "Status",
+      "colAddIn": "Add-in",
+      "colDevices": "Devices",
+      "colFirstSeen": "First seen",
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Unknown",
+      "checking": "checking",
+      "since": "since {{date}}",
+      "notReported": "Not reported",
+      "offlineNote": "Alexa and Google Home cannot reach your devices until Node-RED reconnects.",
+      "whatToCheck": "What to check",
+      "update": "Add-in {{version}} is available.",
+      "howToUpdate": "How to update",
+      "legacyName": "Older add-in",
+      "legacyVersion": "Before 0.5",
+      "lastAnswered": "last answered {{date}}",
+      "legacyNote": "Add-ins before 0.5 do not report whether Node-RED is online. Update to {{version}} to see it here.",
+      "legacyNoteAny": "Add-ins before 0.5 do not report whether Node-RED is online. Update the add-in to see it here.",
+      "seenNote": "Its status shows here once Node-RED connects with add-in 0.5 or later.",
+      "never": {
+        "title": "Not connected yet",
+        "body": "Install the add-in in Node-RED and sign in with this account. Your bridges will be listed here.",
+        "action": "Set up Node-RED"
+      },
+      "history": {
+        "open": "Connection history",
+        "title": "Connection history",
+        "range": "Last 7 days, UTC",
+        "close": "Close",
+        "online": "Online",
+        "offline": "Offline",
+        "chartLabel": "Online periods of your Node-RED bridges over the last 7 days",
+        "allWeek": "{{name}} was online all week.",
+        "sinceFirst": "{{name}} has not been offline since it first connected on {{date}}.",
+        "notOnline": "{{name}} was not online in the last 7 days.",
+        "offlineTimes_one": "{{name}} was offline once, for {{duration}}.",
+        "offlineTimes_other": "{{name}} was offline {{count}} times, for {{duration}} in all.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "showTable": "Show as a table",
+        "caption": "Online periods of your Node-RED bridges, last 7 days",
+        "from": "Online from",
+        "to": "Until",
+        "now": "Now",
+        "noPeriods": "Not online in the last 7 days"
+      }
     }
   },
   "deviceForm": {

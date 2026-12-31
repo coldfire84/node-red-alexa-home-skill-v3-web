@@ -38,6 +38,21 @@ devices (`FAST_ANSWERS`) read the offline and `legacy` records at start.
   A daily job moves it on for online bridges, and removes records whose
   account id is in `deletedaccounts`. A TTL index removes expired records.
 
+## What My Devices shows
+
+The Node-RED panel on My Devices lists the account's bridges in the order they were first seen, named "Bridge"
+and the first 4 characters of the bridge ID (`src/services/bridge-view.js`). Each row shows the status in words,
+the add-in version, the device count and the first-seen date.
+
+- A bridge offline for less than 2 minutes shows as Unknown, checking, so a Node-RED restart does not show as
+  offline.
+- An offline bridge gets the line "Alexa and Google Home cannot reach your devices until Node-RED reconnects."
+  with a link to the help article about a disconnected node.
+- An account with only an older add-in shows one row, "Older add-in", with a line asking to update.
+- With `ADD_IN_LATEST` set, a bridge on an older version shows an update line.
+- The connection history opens from the panel header: the last 7 days, gaps under 2 minutes joined.
+- With `RECORD_BRIDGES` off, the panel shows only when Node-RED was last seen.
+
 ## Switching it on
 
 1. The privacy notice text that describes bridge records must be in force

@@ -3,7 +3,7 @@ title: Installa i nodi Node-RED
 summary: Aggiungi i nodi a Node-RED e accedi con il tuo account.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Lascia **MQTT Hostname** e **Web API Hostname** come sono. Aggiungi il tuo accou
 ## Verifica che funzioni {#check}
 
 Sotto il nodo vedi un punto verde e **connected**. Se indica **disconnected**, consulta [Il nodo indica disconnected](/help/troubleshoot/node-disconnected).
+
+## Aggiornare {#update}
+
+1. In Node-RED, apri il menu principale e scegli **Manage palette**.
+2. Nella scheda **Nodes**, trova `node-red-contrib-alexa-smart-home` e scegli **update to** con il nuovo numero di versione.
+3. Riavvia Node-RED quando te lo chiede. La nuova versione è attiva dopo il riavvio.
+
+Quando Node-RED si riconnette, **I miei dispositivi** mostra la nuova versione sotto **Estensione**.

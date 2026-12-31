@@ -3,7 +3,7 @@ title: Zainstaluj węzły Node-RED
 summary: Dodaj węzły do Node-RED i zaloguj się na swoje konto.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Zostaw **MQTT Hostname** i **Web API Hostname** bez zmian. Konto dodajesz raz i 
 ## Sprawdź, czy działa {#check}
 
 Pod węzłem widać zieloną kropkę i napis **connected**. Jeśli widzisz **disconnected**, zajrzyj do [Węzeł pokazuje disconnected](/help/troubleshoot/node-disconnected).
+
+## Aktualizacja {#update}
+
+1. W Node-RED otwórz menu główne i wybierz **Manage palette**.
+2. Na karcie **Nodes** znajdź `node-red-contrib-alexa-smart-home` i wybierz **update to** z numerem nowej wersji.
+3. Uruchom ponownie Node-RED, gdy o to poprosi. Nowa wersja działa po ponownym uruchomieniu.
+
+Gdy Node-RED połączy się ponownie, na stronie **Moje urządzenia** w kolumnie **Dodatek** pojawi się nowa wersja.

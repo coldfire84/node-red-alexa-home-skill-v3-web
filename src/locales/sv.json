@@ -277,7 +277,8 @@
       "seenToday": "Sedd i dag",
       "seen": "Senast sedd {{date}}",
       "notSeen": "Inte sedd än",
-      "howToConnect": "Så ansluter du"
+      "howToConnect": "Så ansluter du",
+      "linking": "Kontolänkning"
     },
     "empty": {
       "heading": "Inga enheter än",
@@ -301,6 +302,62 @@
       "type": "Typ",
       "room": "Rum",
       "state": "Läge"
+    },
+    "bridges": {
+      "count_one": "{{count}} brygga",
+      "count_other": "{{count}} bryggor",
+      "listLabel": "Node-RED-bryggor",
+      "name": "Brygga {{id}}",
+      "colBridge": "Brygga",
+      "colStatus": "Status",
+      "colAddIn": "Tillägg",
+      "colDevices": "Enheter",
+      "colFirstSeen": "Först sedd",
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Okänd",
+      "checking": "kontrollerar",
+      "since": "sedan {{date}}",
+      "notReported": "Inte rapporterat",
+      "offlineNote": "Alexa och Google Home kan inte nå dina enheter förrän Node-RED ansluter igen.",
+      "whatToCheck": "Vad du ska kontrollera",
+      "update": "Tillägget {{version}} finns tillgängligt.",
+      "howToUpdate": "Så uppdaterar du",
+      "legacyName": "Äldre tillägg",
+      "legacyVersion": "Före 0.5",
+      "lastAnswered": "svarade senast {{date}}",
+      "legacyNote": "Tillägg före 0.5 rapporterar inte om Node-RED är online. Uppdatera till {{version}} för att se det här.",
+      "legacyNoteAny": "Tillägg före 0.5 rapporterar inte om Node-RED är online. Uppdatera tillägget för att se det här.",
+      "seenNote": "Statusen visas här när Node-RED ansluter med tillägget 0.5 eller senare.",
+      "never": {
+        "title": "Inte ansluten än",
+        "body": "Installera tillägget i Node-RED och logga in med det här kontot. Dina bryggor visas här.",
+        "action": "Konfigurera Node-RED"
+      },
+      "history": {
+        "open": "Anslutningshistorik",
+        "title": "Anslutningshistorik",
+        "range": "Senaste 7 dagarna, UTC",
+        "close": "Stäng",
+        "online": "Online",
+        "offline": "Offline",
+        "chartLabel": "När dina Node-RED-bryggor var online under de senaste 7 dagarna",
+        "allWeek": "{{name}} var online hela veckan.",
+        "sinceFirst": "{{name}} har inte varit offline sedan den först anslöt {{date}}.",
+        "notOnline": "{{name}} var inte online under de senaste 7 dagarna.",
+        "offlineTimes_one": "{{name}} var offline en gång, i {{duration}}.",
+        "offlineTimes_other": "{{name}} var offline {{count}} gånger, i {{duration}} totalt.",
+        "minutes_one": "{{count}} minut",
+        "minutes_other": "{{count}} minuter",
+        "hours_one": "{{count}} timme",
+        "hours_other": "{{count}} timmar",
+        "showTable": "Visa som tabell",
+        "caption": "När dina Node-RED-bryggor var online, senaste 7 dagarna",
+        "from": "Online från",
+        "to": "Till",
+        "now": "Nu",
+        "noPeriods": "Inte online under de senaste 7 dagarna"
+      }
     }
   },
   "deviceForm": {

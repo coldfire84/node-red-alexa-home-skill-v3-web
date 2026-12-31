@@ -274,7 +274,8 @@
       "seenToday": "今日接続あり",
       "seen": "最終接続 {{date}}",
       "notSeen": "まだ接続がありません",
-      "howToConnect": "接続の方法"
+      "howToConnect": "接続の方法",
+      "linking": "アカウントリンク"
     },
     "empty": {
       "heading": "まだデバイスがありません",
@@ -298,6 +299,58 @@
       "type": "種類",
       "room": "部屋",
       "state": "状態"
+    },
+    "bridges": {
+      "count_other": "ブリッジ {{count}} 台",
+      "listLabel": "Node-RED ブリッジ",
+      "name": "ブリッジ {{id}}",
+      "colBridge": "ブリッジ",
+      "colStatus": "状態",
+      "colAddIn": "アドイン",
+      "colDevices": "デバイス",
+      "colFirstSeen": "初回接続",
+      "online": "オンライン",
+      "offline": "オフライン",
+      "unknown": "不明",
+      "checking": "確認中",
+      "since": "{{date}} から",
+      "notReported": "報告なし",
+      "offlineNote": "Node-RED が再接続するまで、Alexa と Google Home はお使いのデバイスにアクセスできません。",
+      "whatToCheck": "確認すること",
+      "update": "アドイン {{version}} が利用できます。",
+      "howToUpdate": "更新の方法",
+      "legacyName": "旧バージョンのアドイン",
+      "legacyVersion": "0.5 より前",
+      "lastAnswered": "最終応答 {{date}}",
+      "legacyNote": "0.5 より前のアドインは、Node-RED がオンラインかどうかを報告しません。ここに表示するには {{version}} に更新してください。",
+      "legacyNoteAny": "0.5 より前のアドインは、Node-RED がオンラインかどうかを報告しません。ここに表示するにはアドインを更新してください。",
+      "seenNote": "Node-RED がアドイン 0.5 以降で接続すると、状態がここに表示されます。",
+      "never": {
+        "title": "まだ接続されていません",
+        "body": "Node-RED にアドインをインストールし、このアカウントでログインしてください。ブリッジがここに一覧表示されます。",
+        "action": "Node-RED を設定"
+      },
+      "history": {
+        "open": "接続履歴",
+        "title": "接続履歴",
+        "range": "過去7日間 (UTC)",
+        "close": "閉じる",
+        "online": "オンライン",
+        "offline": "オフライン",
+        "chartLabel": "過去7日間の Node-RED ブリッジのオンライン期間",
+        "allWeek": "{{name}} は1週間ずっとオンラインでした。",
+        "sinceFirst": "{{name}} は {{date}} に初めて接続してから一度もオフラインになっていません。",
+        "notOnline": "{{name}} は過去7日間オンラインではありませんでした。",
+        "offlineTimes_other": "{{name}} は {{count}} 回、合計 {{duration}} オフラインでした。",
+        "minutes_other": "{{count}} 分",
+        "hours_other": "{{count}} 時間",
+        "showTable": "表で表示",
+        "caption": "Node-RED ブリッジのオンライン期間（過去7日間）",
+        "from": "オンライン開始",
+        "to": "終了",
+        "now": "現在",
+        "noPeriods": "過去7日間オンラインではありません"
+      }
     }
   },
   "deviceForm": {

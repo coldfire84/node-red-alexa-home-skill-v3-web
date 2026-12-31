@@ -277,7 +277,8 @@
       "seenToday": "Set i dag",
       "seen": "Sidst set {{date}}",
       "notSeen": "Ikke set endnu",
-      "howToConnect": "Sådan opretter du forbindelse"
+      "howToConnect": "Sådan opretter du forbindelse",
+      "linking": "Kontoforbindelse"
     },
     "empty": {
       "heading": "Ingen enheder endnu",
@@ -301,6 +302,62 @@
       "type": "Type",
       "room": "Rum",
       "state": "Tilstand"
+    },
+    "bridges": {
+      "count_one": "{{count}} bro",
+      "count_other": "{{count}} broer",
+      "listLabel": "Node-RED-broer",
+      "name": "Bro {{id}}",
+      "colBridge": "Bro",
+      "colStatus": "Status",
+      "colAddIn": "Tilføjelse",
+      "colDevices": "Enheder",
+      "colFirstSeen": "Først set",
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Ukendt",
+      "checking": "kontrollerer",
+      "since": "siden {{date}}",
+      "notReported": "Ikke rapporteret",
+      "offlineNote": "Alexa og Google Home kan ikke nå dine enheder, før Node-RED har forbindelse igen.",
+      "whatToCheck": "Hvad du skal tjekke",
+      "update": "Version {{version}} af tilføjelsen er tilgængelig.",
+      "howToUpdate": "Sådan opdaterer du",
+      "legacyName": "Ældre tilføjelse",
+      "legacyVersion": "Før 0.5",
+      "lastAnswered": "svarede sidst {{date}}",
+      "legacyNote": "Tilføjelser før 0.5 rapporterer ikke, om Node-RED er online. Opdatér til {{version}} for at se det her.",
+      "legacyNoteAny": "Tilføjelser før 0.5 rapporterer ikke, om Node-RED er online. Opdatér tilføjelsen for at se det her.",
+      "seenNote": "Dens status vises her, når Node-RED opretter forbindelse med tilføjelse 0.5 eller nyere.",
+      "never": {
+        "title": "Ikke forbundet endnu",
+        "body": "Installer tilføjelsen i Node-RED, og log ind med denne konto. Dine broer bliver vist her.",
+        "action": "Opsæt Node-RED"
+      },
+      "history": {
+        "open": "Forbindelseshistorik",
+        "title": "Forbindelseshistorik",
+        "range": "Seneste 7 dage, UTC",
+        "close": "Luk",
+        "online": "Online",
+        "offline": "Offline",
+        "chartLabel": "Onlineperioder for dine Node-RED-broer i de seneste 7 dage",
+        "allWeek": "{{name}} var online hele ugen.",
+        "sinceFirst": "{{name}} har ikke været offline, siden den første gang fik forbindelse den {{date}}.",
+        "notOnline": "{{name}} var ikke online i de seneste 7 dage.",
+        "offlineTimes_one": "{{name}} var offline én gang i {{duration}}.",
+        "offlineTimes_other": "{{name}} var offline {{count}} gange, i alt {{duration}}.",
+        "minutes_one": "{{count}} minut",
+        "minutes_other": "{{count}} minutter",
+        "hours_one": "{{count}} time",
+        "hours_other": "{{count}} timer",
+        "showTable": "Vis som tabel",
+        "caption": "Onlineperioder for dine Node-RED-broer, seneste 7 dage",
+        "from": "Online fra",
+        "to": "Indtil",
+        "now": "Nu",
+        "noPeriods": "Ikke online i de seneste 7 dage"
+      }
     }
   },
   "deviceForm": {

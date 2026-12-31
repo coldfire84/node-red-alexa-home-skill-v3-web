@@ -156,6 +156,9 @@ function applyLanguage(req, res, only) {
     tHtml: text.tHtml,
     formatNumber: text.formatNumber,
     formatDate: text.formatDate,
+    formatDateTime: text.formatDateTime,
+    formatDay: text.formatDay,
+    formatShort: text.formatShort,
     languages: i18n.LANGUAGES,
     languageNext: next,
     // Links to the site's pages in this language (site-address.js)

@@ -52,7 +52,9 @@
       "Context Store",
       "Auto Acknowledge",
       "connected",
-      "disconnected"
+      "disconnected",
+      "Nodes",
+      "update to"
     ]
   },
   "appLabels": {
@@ -66,7 +68,11 @@
       "Routines",
       "Disable Skill"
     ],
-    "googleHomeApp": ["Works with Google", "Set up device", "Devices"],
+    "googleHomeApp": [
+      "Works with Google",
+      "Set up device",
+      "Devices"
+    ],
     "homeAssistant": [
       "Settings",
       "Add-ons",
@@ -77,8 +83,13 @@
       "Events: state",
       "Configuration"
     ],
-    "zigbee2mqtt": ["Exposes"],
-    "tasmota": ["Configuration", "MQTT"]
+    "zigbee2mqtt": [
+      "Exposes"
+    ],
+    "tasmota": [
+      "Configuration",
+      "MQTT"
+    ]
   },
   "uiTerms": [
     {
@@ -248,11 +259,19 @@
     {
       "key": "help.flow.download",
       "note": "Downloads an example flow as a file."
+    },
+    {
+      "key": "devices.bridges.colAddIn",
+      "note": "The add-in version column of the Node-RED bridges on My Devices."
     }
   ],
   "notLabels": {
     "$comment": "Bold text in the English help that is emphasis or a category, not a label of this site (so the label check does not warn about it).",
-    "terms": ["EN", "Thermostats", "Is Report state on"]
+    "terms": [
+      "EN",
+      "Thermostats",
+      "Is Report state on"
+    ]
   },
   "conventions": {
     "$comment": "Per-language conventions, as the current translations use them. Keep to them in new text.",

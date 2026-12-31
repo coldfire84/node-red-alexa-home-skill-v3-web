@@ -156,7 +156,8 @@
       "notLinked": "Não associado",
       "howToLink": "Como associar",
       "seen": "Visto pela última vez a {{date}}",
-      "howToConnect": "Como ligar"
+      "howToConnect": "Como ligar",
+      "linking": "Associação de contas"
     },
     "empty": {
       "text": "Adicione aqui um dispositivo, depois associe a Alexa ou o Google Home e adicione o respetivo nó ao Node-RED.",
@@ -170,6 +171,31 @@
     },
     "list": {
       "room": "Divisão"
+    },
+    "bridges": {
+      "colStatus": "Estado",
+      "checking": "a verificar",
+      "notReported": "Não comunicado",
+      "offlineNote": "A Alexa e o Google Home não conseguem aceder aos seus dispositivos até o Node-RED voltar a ligar-se.",
+      "lastAnswered": "última resposta a {{date}}",
+      "legacyNote": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize para a {{version}} para o ver aqui.",
+      "legacyNoteAny": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize o complemento para o ver aqui.",
+      "seenNote": "O estado aparece aqui quando o Node-RED se ligar com o complemento 0.5 ou posterior.",
+      "never": {
+        "title": "Ainda não ligado",
+        "body": "Instale o complemento no Node-RED e inicie sessão com esta conta. As suas pontes vão aparecer aqui."
+      },
+      "history": {
+        "open": "Histórico de ligação",
+        "title": "Histórico de ligação",
+        "allWeek": "{{name}} esteve online toda a semana.",
+        "sinceFirst": "{{name}} não esteve offline desde que se ligou pela primeira vez, a {{date}}.",
+        "notOnline": "{{name}} não esteve online nos últimos 7 dias.",
+        "offlineTimes_one": "{{name}} esteve offline uma vez, durante {{duration}}.",
+        "offlineTimes_many": "{{name}} esteve offline {{count}} de vezes, durante {{duration}} no total.",
+        "offlineTimes_other": "{{name}} esteve offline {{count}} vezes, durante {{duration}} no total.",
+        "noPeriods": "Não esteve online nos últimos 7 dias"
+      }
     }
   },
   "deviceForm": {

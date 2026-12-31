@@ -277,7 +277,8 @@
       "seenToday": "Sett i dag",
       "seen": "Sist sett {{date}}",
       "notSeen": "Ikke sett ennå",
-      "howToConnect": "Slik oppretter du tilkobling"
+      "howToConnect": "Slik oppretter du tilkobling",
+      "linking": "Kontokobling"
     },
     "empty": {
       "heading": "Ingen enheter ennå",
@@ -301,6 +302,62 @@
       "type": "Type",
       "room": "Rom",
       "state": "Tilstand"
+    },
+    "bridges": {
+      "count_one": "{{count}} bro",
+      "count_other": "{{count}} broer",
+      "listLabel": "Node-RED-broer",
+      "name": "Bro {{id}}",
+      "colBridge": "Bro",
+      "colStatus": "Status",
+      "colAddIn": "Tillegg",
+      "colDevices": "Enheter",
+      "colFirstSeen": "Først sett",
+      "online": "Tilkoblet",
+      "offline": "Frakoblet",
+      "unknown": "Ukjent",
+      "checking": "sjekker",
+      "since": "siden {{date}}",
+      "notReported": "Ikke rapportert",
+      "offlineNote": "Alexa og Google Home kan ikke nå enhetene dine før Node-RED kobler seg til igjen.",
+      "whatToCheck": "Hva du bør sjekke",
+      "update": "Tillegget {{version}} er tilgjengelig.",
+      "howToUpdate": "Slik oppdaterer du",
+      "legacyName": "Eldre tillegg",
+      "legacyVersion": "Før 0.5",
+      "lastAnswered": "svarte sist {{date}}",
+      "legacyNote": "Tillegg før 0.5 rapporterer ikke om Node-RED er tilkoblet. Oppdater til {{version}} for å se det her.",
+      "legacyNoteAny": "Tillegg før 0.5 rapporterer ikke om Node-RED er tilkoblet. Oppdater tillegget for å se det her.",
+      "seenNote": "Statusen vises her når Node-RED kobler seg til med tillegget 0.5 eller nyere.",
+      "never": {
+        "title": "Ikke tilkoblet ennå",
+        "body": "Installer tillegget i Node-RED, og logg på med denne kontoen. Broene dine vises her.",
+        "action": "Sett opp Node-RED"
+      },
+      "history": {
+        "open": "Tilkoblingshistorikk",
+        "title": "Tilkoblingshistorikk",
+        "range": "Siste 7 dager, UTC",
+        "close": "Lukk",
+        "online": "Tilkoblet",
+        "offline": "Frakoblet",
+        "chartLabel": "Når Node-RED-broene dine var tilkoblet de siste 7 dagene",
+        "allWeek": "{{name}} var tilkoblet hele uken.",
+        "sinceFirst": "{{name}} har ikke vært frakoblet siden den første gang koblet seg til {{date}}.",
+        "notOnline": "{{name}} var ikke tilkoblet de siste 7 dagene.",
+        "offlineTimes_one": "{{name}} var frakoblet én gang, i {{duration}}.",
+        "offlineTimes_other": "{{name}} var frakoblet {{count}} ganger, i {{duration}} til sammen.",
+        "minutes_one": "{{count}} minutt",
+        "minutes_other": "{{count}} minutter",
+        "hours_one": "{{count}} time",
+        "hours_other": "{{count}} timer",
+        "showTable": "Vis som tabell",
+        "caption": "Når Node-RED-broene dine var tilkoblet, siste 7 dager",
+        "from": "Tilkoblet fra",
+        "to": "Til",
+        "now": "Nå",
+        "noPeriods": "Ikke tilkoblet de siste 7 dagene"
+      }
     }
   },
   "deviceForm": {

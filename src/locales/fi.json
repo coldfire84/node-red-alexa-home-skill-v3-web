@@ -277,7 +277,8 @@
       "seenToday": "Nähty tänään",
       "seen": "Nähty viimeksi {{date}}",
       "notSeen": "Ei vielä nähty",
-      "howToConnect": "Näin yhdistät"
+      "howToConnect": "Näin yhdistät",
+      "linking": "Tilin linkitys"
     },
     "empty": {
       "heading": "Ei vielä laitteita",
@@ -301,6 +302,62 @@
       "type": "Tyyppi",
       "room": "Huone",
       "state": "Tila"
+    },
+    "bridges": {
+      "count_one": "{{count}} silta",
+      "count_other": "{{count}} siltaa",
+      "listLabel": "Node-RED-sillat",
+      "name": "Silta {{id}}",
+      "colBridge": "Silta",
+      "colStatus": "Tila",
+      "colAddIn": "Lisäosa",
+      "colDevices": "Laitteet",
+      "colFirstSeen": "Nähty ensimmäisen kerran",
+      "online": "Verkossa",
+      "offline": "Ei verkossa",
+      "unknown": "Tuntematon",
+      "checking": "tarkistetaan",
+      "since": "{{date}} lähtien",
+      "notReported": "Ei ilmoitettu",
+      "offlineNote": "Alexa ja Google Home eivät tavoita laitteitasi, ennen kuin Node-RED muodostaa yhteyden uudelleen.",
+      "whatToCheck": "Mitä tarkistaa",
+      "update": "Lisäosan versio {{version}} on saatavilla.",
+      "howToUpdate": "Näin päivität",
+      "legacyName": "Vanhempi lisäosa",
+      "legacyVersion": "Ennen 0.5:tä",
+      "lastAnswered": "vastasi viimeksi {{date}}",
+      "legacyNote": "Lisäosan versiot ennen 0.5:tä eivät ilmoita, onko Node-RED verkossa. Päivitä versioon {{version}}, niin näet sen tässä.",
+      "legacyNoteAny": "Lisäosan versiot ennen 0.5:tä eivät ilmoita, onko Node-RED verkossa. Päivitä lisäosa, niin näet sen tässä.",
+      "seenNote": "Sen tila näkyy tässä, kun Node-RED muodostaa yhteyden lisäosan versiolla 0.5 tai uudemmalla.",
+      "never": {
+        "title": "Ei vielä yhdistetty",
+        "body": "Asenna lisäosa Node-REDiin ja kirjaudu sisään tällä tilillä. Siltasi näkyvät sitten tässä.",
+        "action": "Ota Node-RED käyttöön"
+      },
+      "history": {
+        "open": "Yhteyshistoria",
+        "title": "Yhteyshistoria",
+        "range": "Viimeiset 7 päivää, UTC",
+        "close": "Sulje",
+        "online": "Verkossa",
+        "offline": "Ei verkossa",
+        "chartLabel": "Node-RED-siltojesi verkossaoloajat viimeisten 7 päivän aikana",
+        "allWeek": "{{name}} oli verkossa koko viikon.",
+        "sinceFirst": "{{name}} ei ole ollut poissa verkosta sen jälkeen, kun se muodosti yhteyden ensimmäisen kerran {{date}}.",
+        "notOnline": "{{name}} ei ollut verkossa viimeisten 7 päivän aikana.",
+        "offlineTimes_one": "{{name}} oli poissa verkosta kerran, kestoltaan {{duration}}.",
+        "offlineTimes_other": "{{name}} oli poissa verkosta {{count}} kertaa, yhteensä {{duration}}.",
+        "minutes_one": "{{count}} minuutti",
+        "minutes_other": "{{count}} minuuttia",
+        "hours_one": "{{count}} tunti",
+        "hours_other": "{{count}} tuntia",
+        "showTable": "Näytä taulukkona",
+        "caption": "Node-RED-siltojesi verkossaoloajat, viimeiset 7 päivää",
+        "from": "Verkossa alkaen",
+        "to": "Asti",
+        "now": "Nyt",
+        "noPeriods": "Ei verkossa viimeisten 7 päivän aikana"
+      }
     }
   },
   "deviceForm": {

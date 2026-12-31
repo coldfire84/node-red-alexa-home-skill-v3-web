@@ -74,6 +74,8 @@ const notify = require('../services/notify');
 // answer (services/devices-revision.js)
 const devicesRevision = require('../services/devices-revision');
 const lastSeen = require('../services/last-seen');
+const bridges = require('../services/bridges');
+const bridgeView = require('../services/bridge-view');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
@@ -1195,10 +1197,28 @@ router.get(
           };
         }
       });
+      // The account's Node-RED bridges (services/bridge-view.js); the
+      // last-seen line when bridges are not recorded or cannot be read
+      var bridgesOn = bridges.settings.enabled();
+      var records = [];
+      if (bridgesOn) {
+        try {
+          records = await bridges.forAccountAsync(req.user);
+        } catch (e) {
+          bridgesOn = false;
+          logger.log('warn', '[Devices] Could not read bridge records');
+        }
+      }
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
         devices: devices,
+        bridgeView: bridgeView.viewOf({
+          records,
+          enabled: bridgesOn,
+          lastSeen: req.user.lastSeen && req.user.lastSeen.nodeRed,
+        }),
+        timelineSvg: bridgeView.timelineSvg,
         reviews: reviews,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
