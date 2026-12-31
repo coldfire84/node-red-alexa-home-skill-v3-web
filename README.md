@@ -61,7 +61,7 @@ npm ci
 npm test
 ```
 
-`npm test` starts the app with MongoDB in memory and the broker, Redis and email replaced by stubs, so it needs nothing else running. `npm run test:broker` checks the broker's permissions against a real broker in Docker.
+`npm test` starts the app with MongoDB in memory and the broker, Redis and email replaced by stubs, so it needs nothing else running. `npm run test:broker` checks the broker's permissions against a real broker in Docker. `npm run test:prod-mongo` runs the suite against a MongoDB container of the live version and feature compatibility (`PROD_MONGO_VERSION`, `PROD_MONGO_FCV`, `DOCKER=podman`), with access control on, then the app-user checks (`test/app-user`) as a user with only readWrite on users, as the app connects in production.
 
 Translations are welcome too. [docs/translation.md](docs/translation.md) explains where the text is and how to translate it.
 
