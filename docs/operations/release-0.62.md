@@ -19,8 +19,11 @@ under. The web container is `red`, as on the other operations pages.
   last commands in plain words ("Turn on", "Set brightness"). Shown once
   `RECORD_TRAFFIC` is on.
 - **Privacy Policy** revision 3 describes the bridge records and account
-  history. The notice at the top of each page shows again to people who
-  closed it.
+  history, and takes effect on 5 January 2027, the same date as revision
+  2. The notice at the top of each page shows again to every signed-in
+  user, also those who closed it, and now says that from that date the
+  service keeps a record of their Node-RED bridges and 30 days of their
+  account's activity, and shows them both.
 - **Deleting an account** now tells Alexa (a DeleteReport for each device)
   and Google Home (the account is removed from Home Graph), so the devices
   leave the person's Alexa and Google Home apps. What the web app has
@@ -75,8 +78,8 @@ Each is described in [Feature switches](feature-flags.md).
 | `ADD_IN_LATEST` | `0.5.0` | Raise it when a newer add-in is published on npm. |
 | `FAST_ANSWERS` | `log` | `on` after a week in `log` with `contradicted` at or near 0, with `RECORD_BRIDGES=1` and the Lambda change that reads the web's error field. |
 | `FAST_ANSWERS_SILENT` | `log` | `on` after the same week in `log`. |
-| `RECORD_BRIDGES` | Unset (off) | `1` once Privacy Policy revision 3 is in force. |
-| `RECORD_TRAFFIC` | Unset (off) | `1` once Privacy Policy revision 3 is in force. |
+| `RECORD_BRIDGES` | Unset (off) | `1` from 5 January 2027, not before. |
+| `RECORD_TRAFFIC` | Unset (off) | `1` from 5 January 2027, not before. |
 | `OAUTH_REDIRECT_CHECK` | Unset (refuse) | `log` only if a platform's linking is refused (see [Account linking](account-linking-0.60.md)). |
 | `MAIL_FROM` | Unset | Optional. |
 | `METRICS_PORT`, `METRICS_HOST` | Unset (`9464`, `127.0.0.1`) | Leave as they are. |
@@ -86,14 +89,15 @@ are unchanged by 0.62.
 
 ## Before the release
 
-1. **Owner decision: the Privacy Policy effective date.** `EFFECTIVE` in
-   `src/services/privacy-notice.js` is still `2027-01-05`, the date of
-   revision 2. Revision 3 adds the bridge records and account history.
-   Decide whether revision 3 keeps that date or gets a later one, for
-   example 30 days after the release day as in
-   [Release 0.58 checklist](release-0.58.md). `RECORD_BRIDGES` and
-   `RECORD_TRAFFIC` wait for the date chosen. Commit the change and build
-   the image from that commit.
+1. **The Privacy Policy effective date stays 5 January 2027.** `EFFECTIVE`
+   in `src/services/privacy-notice.js` is `2027-01-05` and `REVISION` is
+   `3`. The new revision changes the notice's cookie value, so the notice
+   shows again to everyone who closed it, and to accounts created since the
+   first notice. `RECORD_BRIDGES` and `RECORD_TRAFFIC` stay off until 5
+   January 2027. The notice is shown until 30 days after that date, to 4
+   February 2027: if the removal of the notice, its Dismiss route and its
+   cookie code was planned for an earlier date, move it to 4 February 2027
+   or later.
 2. Create the admin account as [The admin role](admin-role.md), "Before the
    release", describes: a new account with a service address, verified, with
    no devices and no links. Do not use your everyday account.
@@ -137,10 +141,11 @@ are unchanged by 0.62.
 6. After an hour, the web log has a `[Fast answers] Counts since start`
    line.
 
-## Once Privacy Policy revision 3 is in force
+## From 5 January 2027 (Privacy Policy revision 3 in force)
 
-1. Set `RECORD_BRIDGES=1` and `RECORD_TRAFFIC=1` in the web's `.env` and
-   restart: `docker compose up -d red`.
+1. On or after 5 January 2027, not before, set `RECORD_BRIDGES=1` and
+   `RECORD_TRAFFIC=1` in the web's `.env` and restart:
+   `docker compose up -d red`.
 2. Check: My Devices lists the test account's bridges. After the next hour,
    My Account shows Activity for the test account, and Service analytics
    shows the stored bridge records.

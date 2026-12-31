@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Unsere Datenschutzerklärung ändert sich am {{date}}",
-    "text": "Ab diesem Datum löschen wir Konten, die 1 Jahr lang nicht genutzt wurden, und wir senden Ihnen möglicherweise E-Mails zu Problemen mit Ihrem Node-RED. Die Datenschutzerklärung sagt auch genau, was beim Löschen Ihres Kontos entfernt wird und wie Sie eine Kopie Ihrer Daten erhalten.",
+    "text": "Ab diesem Datum löschen wir Konten, die 1 Jahr lang nicht genutzt wurden, und wir senden Ihnen möglicherweise E-Mails zu Problemen mit Ihrem Node-RED. Außerdem speichern wir ab dann Angaben zu den Node-RED-Bridges Ihres Kontos und die Aktivität Ihres Kontos der letzten 30 Tage, und wir zeigen Ihnen beides an. Die Datenschutzerklärung sagt genau, was beim Löschen Ihres Kontos entfernt wird und wie Sie eine Kopie Ihrer Daten erhalten.",
     "link": "Datenschutzerklärung lesen",
     "dismiss": "Ausblenden"
   },

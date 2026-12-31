@@ -11,7 +11,9 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
 - My Account shows the account's activity for the last 30 days and its last
   commands in plain words (with `RECORD_TRAFFIC=1`).
 - The Privacy Policy, revision 3, describes bridge records and account
-  history.
+  history, and takes effect on 5 January 2027. Its notice shows again to
+  every signed-in user and says what changes on that date. Bridge records
+  and account history start on that date.
 - Deleting an account tells Alexa and Google Home, inside the deletion's
   wait. What the web app has queued for the account is dropped first, and
   a Google Home delete not done in time is tried again every hour.

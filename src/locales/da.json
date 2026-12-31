@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Vores privatlivspolitik ændres den {{date}}",
-    "text": "Fra den dato sletter vi konti, der ikke har været brugt i 1 år, og vi kan sende dig en e-mail om problemer med din Node-RED. Politikken forklarer også præcis, hvad sletning af din konto fjerner, og hvordan du får en kopi af dine data.",
+    "text": "Fra den dato sletter vi konti, der ikke er brugt i 1 år, og vi kan sende dig en e-mail om problemer med din Node-RED. Vi begynder også at gemme oplysninger om Node-RED-broerne på din konto og 30 dages aktivitet på din konto, og vi viser dig begge dele. Politikken forklarer præcis, hvad sletning af din konto fjerner, og hvordan du får en kopi af dine data.",
     "link": "Læs privatlivspolitikken",
     "dismiss": "Luk"
   },

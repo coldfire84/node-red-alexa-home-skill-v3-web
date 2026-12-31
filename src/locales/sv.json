@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Vår integritetspolicy ändras den {{date}}",
-    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Policyn förklarar också exakt vad som tas bort när du raderar ditt konto och hur du får en kopia av dina data.",
+    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Vi börjar också spara uppgifter om Node-RED-bryggorna på ditt konto och 30 dagars aktivitet på ditt konto, och vi visar dig båda. Policyn förklarar exakt vad som tas bort när du raderar ditt konto och hur du får en kopia av dina data.",
     "link": "Läs integritetspolicyn",
     "dismiss": "Stäng"
   },

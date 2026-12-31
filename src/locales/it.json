@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "La nostra Informativa sulla privacy cambia il {{date}}",
-    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. L'informativa spiega anche cosa viene rimosso esattamente quando elimini l'account e come ottenere una copia dei tuoi dati.",
+    "text": "Da quella data eliminiamo gli account non utilizzati da 1 anno e potremmo inviarti email sui problemi del tuo Node-RED. Iniziamo anche a conservare un registro dei bridge Node-RED del tuo account e 30 giorni di attività del tuo account, e ti mostriamo entrambi. L'informativa spiega cosa viene rimosso esattamente quando elimini l'account e come ottenere una copia dei tuoi dati.",
     "link": "Leggi l'Informativa sulla privacy",
     "dismiss": "Chiudi"
   },

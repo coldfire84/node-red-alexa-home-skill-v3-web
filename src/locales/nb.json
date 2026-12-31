@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Personvernerklæringen vår endres {{date}}",
-    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Erklæringen forklarer også nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
+    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Vi begynner også å lagre opplysninger om Node-RED-broene på kontoen din og 30 dager med aktivitet på kontoen, og vi viser deg begge deler. Erklæringen forklarer nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
     "link": "Les personvernerklæringen",
     "dismiss": "Lukk"
   },

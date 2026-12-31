@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Mūsu privātuma politika mainās {{date}}",
-    "text": "No šī datuma mēs dzēšam kontus, kas nav izmantoti 1 gadu, un varam jums rakstīt e-pastu par problēmām ar jūsu Node-RED. Politikā arī precīzi aprakstīts, kas tiek noņemts, dzēšot kontu, un kā saņemt savu datu kopiju.",
+    "text": "No šī datuma mēs dzēšam kontus, kas nav izmantoti 1 gadu, un varam jums rakstīt e-pastu par problēmām ar jūsu Node-RED. Mēs arī sākam glabāt ierakstus par jūsu konta Node-RED tiltiem un jūsu konta darbībām 30 dienu garumā, un rādām jums abus. Politikā precīzi aprakstīts, kas tiek noņemts, dzēšot kontu, un kā saņemt savu datu kopiju.",
     "link": "Lasīt privātuma politiku",
     "dismiss": "Aizvērt"
   },

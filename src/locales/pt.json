@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nossa Política de Privacidade muda em {{date}}",
-    "text": "A partir dessa data, excluímos contas que não são usadas há 1 ano e podemos enviar e-mails sobre problemas com seu Node-RED. A política também explica exatamente o que a exclusão da conta remove e como obter uma cópia dos seus dados.",
+    "text": "A partir dessa data, excluímos contas que não são usadas há 1 ano e podemos enviar e-mails sobre problemas com seu Node-RED. Também começamos a guardar um registro das pontes do Node-RED da sua conta e 30 dias de atividade da sua conta, e mostramos os dois para você. A política explica exatamente o que a exclusão da conta remove e como obter uma cópia dos seus dados.",
     "link": "Ler a Política de Privacidade",
     "dismiss": "Dispensar"
   },

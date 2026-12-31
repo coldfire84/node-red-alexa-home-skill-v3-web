@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Tietosuojakäytäntömme muuttuu {{date}}",
-    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Tietosuojakäytännössä kerrotaan myös tarkalleen, mitä tilin poistaminen poistaa ja miten saat kopion tiedoistasi.",
+    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Alamme myös tallentaa tiedot tilisi Node-RED-silloista ja tilisi toiminnasta 30 päivän ajalta, ja näytämme molemmat sinulle. Tietosuojakäytännössä kerrotaan tarkalleen, mitä tilin poistaminen poistaa ja miten saat kopion tiedoistasi.",
     "link": "Lue tietosuojakäytäntö",
     "dismiss": "Sulje"
   },

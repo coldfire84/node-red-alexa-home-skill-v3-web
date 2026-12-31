@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Our Privacy Policy changes on {{date}}",
-    "text": "From that date we delete accounts that have not been used for 1 year, and we may email you about problems with your Node-RED. It also says exactly what deleting your account removes, and how to get a copy of your data.",
+    "text": "From that date we delete accounts not used for 1 year, and we may email you about problems with your Node-RED. We also start keeping a record of the Node-RED bridges on your account and 30 days of your account's activity, and we show you both. The policy says exactly what deleting your account removes, and how to get a copy of your data.",
     "link": "Read the Privacy Policy",
     "dismiss": "Dismiss"
   },

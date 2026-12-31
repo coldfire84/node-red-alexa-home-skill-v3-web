@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Notre Politique de confidentialité change le {{date}}",
-    "text": "À partir de cette date, nous supprimons les comptes qui n'ont pas été utilisés depuis 1 an, et nous pouvons vous envoyer des e-mails sur des problèmes avec votre Node-RED. La politique indique aussi précisément ce que la suppression de votre compte efface, et comment obtenir une copie de vos données.",
+    "text": "À partir de cette date, nous supprimons les comptes inutilisés depuis 1 an, et nous pouvons vous envoyer des e-mails sur des problèmes avec votre Node-RED. Nous commençons aussi à conserver un relevé des passerelles Node-RED de votre compte et 30 jours d'activité de votre compte, et nous vous montrons les deux. La politique indique précisément ce que la suppression de votre compte efface, et comment obtenir une copie de vos données.",
     "link": "Lire la Politique de confidentialité",
     "dismiss": "Fermer"
   },

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nasza Polityka prywatności zmienia się {{date}}",
-    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. W polityce znajdziesz też, co dokładnie zostaje usunięte wraz z kontem i jak uzyskać kopię swoich danych.",
+    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. Zaczynamy też przechowywać zapis mostków Node-RED na Twoim koncie oraz 30 dni aktywności konta i pokazujemy Ci jedno i drugie. W polityce znajdziesz, co dokładnie zostaje usunięte wraz z kontem i jak uzyskać kopię swoich danych.",
     "link": "Przeczytaj Politykę prywatności",
     "dismiss": "Zamknij"
   },

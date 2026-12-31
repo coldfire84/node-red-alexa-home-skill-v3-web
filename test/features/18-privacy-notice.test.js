@@ -77,7 +77,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         const html = (await page(agent, url)).text;
         assert.ok(shown(html), url);
         assert.match(html, /<p class="site-notice-title" id="privacy-notice-title">Our Privacy Policy changes on 27 Jan(uary)? 2027<\/p>/, url);
-        assert.match(html, /From that date we delete accounts that have not been used for 1 year/, url);
+        assert.match(html, /From that date we delete accounts not used for 1 year/, url);
+        assert.match(html, /a record of the Node-RED bridges on your account and 30 days of your account(&#39;|')s activity/, url);
         assert.match(html, /<a href="\/privacy">Read the Privacy Policy<\/a>/, url);
         assert.match(html, /<form method="post" action="\/privacy\/notice" class="site-notice-dismiss">/, url);
       }
@@ -209,12 +210,35 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
   });
 
-  await t.test('never to accounts created after the notice was published', async () => {
+  await t.test('a first notice is never shown to accounts created after it was published; a correction is shown to everyone', async () => {
     await withDate(async () => {
+      const revision = notice.REVISION;
+      notice.REVISION = 1;
+      try {
+        const newer = await fixtures.login(app, await fixtures.createUser({ created: new Date('2027-01-02T00:00:00Z') }));
+        assert.equal(shown((await page(newer, '/devices')).text), false);
+        const atPublish = await fixtures.login(app, await fixtures.createUser({ created: new Date('2026-12-28T00:00:00Z') }));
+        assert.ok(shown((await page(atPublish, '/devices')).text));
+      } finally {
+        notice.REVISION = revision;
+      }
+      assert.ok(notice.REVISION > 1);
       const newer = await fixtures.login(app, await fixtures.createUser({ created: new Date('2027-01-02T00:00:00Z') }));
-      assert.equal(shown((await page(newer, '/devices')).text), false);
-      const atPublish = await fixtures.login(app, await fixtures.createUser({ created: new Date('2026-12-28T00:00:00Z') }));
-      assert.ok(shown((await page(atPublish, '/devices')).text));
+      assert.ok(shown((await page(newer, '/devices')).text), 'revision 3 is shown to every signed-in user');
     });
+  });
+
+  await t.test('the notice says what changes: bridge records and account activity, in every language', async () => {
+    const fs = require('fs');
+    const dir = path.join(SRC, 'locales');
+    const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8')).privacyNotice.text;
+    assert.match(en, /Node-RED bridges/);
+    assert.match(en, /30 days of your account's activity/);
+    for (const name of fs.readdirSync(dir).filter((f) => /^[a-z]{2}(-[A-Z]{2})?\.json$/.test(f))) {
+      const text = (JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')).privacyNotice || {}).text;
+      if (text === undefined) continue;
+      assert.match(text, /Node-RED/, name);
+      assert.match(text, /30/, name);
+    }
   });
 };

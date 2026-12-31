@@ -21,7 +21,7 @@
   },
   "privacyNotice": {
     "heading": "A nossa Política de Privacidade muda a {{date}}",
-    "text": "A partir dessa data, eliminamos as contas que não são utilizadas há 1 ano e podemos enviar-lhe e-mails sobre problemas com o seu Node-RED. A política indica também exatamente o que a eliminação da conta remove e como obter uma cópia dos seus dados.",
+    "text": "A partir dessa data, eliminamos as contas que não são utilizadas há 1 ano e podemos enviar-lhe e-mails sobre problemas com o seu Node-RED. Também começamos a guardar um registo das pontes do Node-RED da sua conta e 30 dias de atividade da sua conta, e mostramos-lhe ambos. A política indica exatamente o que a eliminação da conta remove e como obter uma cópia dos seus dados.",
     "dismiss": "Fechar"
   },
   "home": {

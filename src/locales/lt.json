@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Mūsų Privatumo politika keičiasi {{date}}",
-    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Politikoje taip pat tiksliai nurodyta, kas pašalinama ištrynus paskyrą ir kaip gauti savo duomenų kopiją.",
+    "text": "Nuo tos dienos ištriname paskyras, kurios nebuvo naudojamos 1 metus, ir galime jums rašyti el. paštu apie problemas su jūsų Node-RED. Taip pat pradedame saugoti jūsų paskyros Node-RED tiltų įrašus ir 30 dienų paskyros veiklą, ir abu jums rodome. Politikoje tiksliai nurodyta, kas pašalinama ištrynus paskyrą ir kaip gauti savo duomenų kopiją.",
     "link": "Skaityti Privatumo politiką",
     "dismiss": "Uždaryti"
   },

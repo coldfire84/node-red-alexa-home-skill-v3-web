@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nuestra Política de privacidad cambia el {{date}}",
-    "text": "A partir de esa fecha eliminamos las cuentas que no se han usado durante 1 año, y podemos enviarte correos sobre problemas con tu Node-RED. La política también explica exactamente qué se borra al eliminar tu cuenta y cómo obtener una copia de tus datos.",
+    "text": "A partir de esa fecha eliminamos las cuentas que no se han usado durante 1 año, y podemos enviarte correos sobre problemas con tu Node-RED. También empezamos a guardar un registro de los puentes de Node-RED de tu cuenta y 30 días de actividad de tu cuenta, y te mostramos ambos. La política explica exactamente qué se borra al eliminar tu cuenta y cómo obtener una copia de tus datos.",
     "link": "Leer la Política de privacidad",
     "dismiss": "Descartar"
   },
