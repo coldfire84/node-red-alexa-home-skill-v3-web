@@ -2,7 +2,7 @@
 title: Sovellus näyttää väärän tilan
 summary: Kun Alexa- tai Google-sovellus näyttää valon pois päältä, vaikka se on päällä, tai vanhan lämpötilan.
 order: 3
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -10,7 +10,7 @@ Sovellukset näyttävät viimeisimmän tilan, jonka työnkulkusi raportoi. Jos t
 
 1. **Onko Raportoi tila päällä** laitteessa? Katso [tilan raportointi](/help/state/report-state).
 2. **Saako tilasolmu muutoksen?** Lisää debug-solmu ennen tilasolmua. Laitteessa itsessään tehdyt muutokset (sen painike, ajastin) vaativat työnkulultasi kaistan ulkopuolisen päivityksen (out-of-band).
-3. **Onko viesti oikeassa muodossa?** Sen on oltava `msg.payload.state` oikeilla nimillä ja arvoilla. Katso [tilaviestit](/help/reference/state-messages). Etsi varoituksia Node-REDin debug-sivupalkista.
+3. **Onko viesti oikeassa muodossa?** Sen on oltava `msg.payload.state` oikeilla nimillä ja arvoilla. Katso [tilaviestit](/help/reference/state-messages). Etsi varoituksia Node-REDin debug-sivupalkista: tilasolmu kertoo, mitä pitää korjata, esimerkiksi `brightness must be a whole number from 0 to 100; got 500`.
 4. **Onko `msg.acknowledge` true?** Kun Auto Acknowledge on pois päältä, komennot saapuvat arvolla `false`, eikä niiden tilaa raportoida.
-5. **Suhteelliset muutokset:** "brighter" tai "raise the temperature" ei muutu tilaksi. Raportoi sen sijaan tuloksena syntyvä arvo.
-6. **Sama arvo kahdesti:** päivitys, joka on sama kuin edellinen, jätetään pois, joten toistuvat pienet muutokset voivat kadota. Raportoi tulos (`volume: 40`), älä muutosta (`volumeDelta: 5`).
+5. **Suhteelliset muutokset:** komennoilla "brighter" tai "raise the temperature" tilasolmu lisää muutoksen viimeisimpään tilaan, jonka se raportoi. Kun Node-RED käynnistyy tai käyttöönotto käynnistää solmut uudelleen, se ei vielä tiedä tätä tilaa. Lähetä laitteen todellinen tila työnkulustasi kerran ja aina, kun laitetta on muutettu laitteessa itsessään.
+6. **Sama arvo kahdesti:** toisto viimeisimmästä tilasta, jonka työnkulkusi lähetti, jätetään pois, ja puolen sekunnin sisällä toisistaan tulevat päivitykset yhdistetään. Raportoi mahdollisuuksien mukaan tulos (`volume: 40`) muutoksen (`volumeDelta: 5`) sijaan, jotta sovellus näyttää todellisen arvon.

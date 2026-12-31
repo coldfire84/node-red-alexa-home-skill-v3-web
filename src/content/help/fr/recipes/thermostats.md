@@ -2,11 +2,11 @@
 title: "Thermostats : température et mode"
 summary: Réglez une température de consigne et un mode, et affichez la température de la pièce.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Type d'appareil :** Thermostat / CVC. **Interface :** Thermostat (ajoutez Capteur de température pour signaler la température de la pièce). Choisissez les modes de votre chauffage ; Chauffage ou Climatisation est obligatoire. Activez **Signaler l'état**.
+**Type d'appareil :** Thermostat / CVC. **Interface :** Thermostat (ajoutez Capteur de température pour signaler la température de la pièce). Choisissez les modes de votre chauffage ; Chauffage ou Climatisation est obligatoire. Activez **Signaler l'état**. Un thermostat a une seule température de consigne : les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge.
 
 ```warning
 Google utilise toujours les degrés Celsius, quelle que soit l'unité réglée sur l'appareil. Utilisez Celsius pour un thermostat que vous pilotez avec Google.
@@ -42,4 +42,8 @@ La fonction garde en mémoire la température de consigne et le mode, les signal
 | « augmente la température » (Alexa uniquement) | `AdjustTargetTemperature` | `1` ou `-1` |
 | « mets en mode chauffage » | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` ou `ON` (Google uniquement) |
 
-Les commandes Alexa contiennent aussi `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Une température en dehors de la plage définie pour l'appareil est refusée avant d'arriver dans votre flux ; les changements relatifs ne sont pas vérifiés : respectez donc les limites de votre chauffage dans la fonction.
+Les commandes de température contiennent aussi `msg.temperatureScale` : `CELSIUS` ou `FAHRENHEIT` venant d'Alexa, toujours `CELSIUS` venant de Google. Une température en dehors de la plage définie pour l'appareil est refusée avant d'arriver dans votre flux ; les changements relatifs ne sont pas vérifiés : respectez donc les limites de votre chauffage dans la fonction.
+
+## Le mode Marche {#on}
+
+Marche est un mode de Google. Quand Google met un thermostat en marche, votre flux reçoit `SetThermostatMode` avec `ON`. Google veut dire « revenir au mode d'avant l'arrêt ». Le nœud d'état n'accepte pas `ON` comme `thermostatMode` : ne le signalez donc pas. Remettez votre chauffage dans son dernier mode et signalez ce mode, par exemple `HEAT`. Le flux ci-dessus le fait.

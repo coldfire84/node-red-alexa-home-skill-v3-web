@@ -2,8 +2,8 @@
 // MQTT topics and ACL patterns come from one module (src/services/
 // mqtt-topics.js): the pattern ACLs created at start-up, the topics document
 // saved for an account, the subscriptions and the topics the app publishes
-// to. The lists are the ones the broker has always had, plus presence
-// (add-in 0.5 pre-releases before 0.60, no longer read), notification,
+// to. The lists are the ones the broker has always had, without presence
+// (add-in 0.5 pre-releases before 0.60, retired in 0.62), plus notification,
 // which only the web app publishes, and availability (add-in 0.5 and
 // later), which Node-RED publishes and the web app reads.
 const assert = require('assert/strict');
@@ -16,15 +16,16 @@ module.exports = async (t, { SRC, fixtures }) => {
   const Topics = fixtures.model('topics');
 
   await t.test('the lists are unchanged', async () => {
-    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+', 'notification/%u/#', 'availability/%u/+']);
+    assert.deepEqual(topics.USER_PATTERNS, ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'notification/%u/#', 'availability/%u/+']);
     // Topics documents are matched by their whole list, in this order
-    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'presence/ann/+', 'notification/ann/#', 'availability/ann/+']);
-    // presence/+/+ is no longer subscribed
+    assert.deepEqual(topics.userTopics('ann'), ['command/ann/#', 'state/ann/#', 'response/ann/#', 'message/ann/#', 'notification/ann/#', 'availability/ann/+']);
+    // presence/ is retired: neither listed nor subscribed
     assert.deepEqual(topics.SUBSCRIPTIONS, ['state/#', 'response/#', 'availability/+/+', 'availability/platform']);
     assert.equal(topics.AVAILABILITY_SUBSCRIPTION, 'availability/+/+');
-    // Availability at QoS 1: the empty message saying an install went is
-    // not replayed later; the others as before
-    assert.deepEqual(topics.SUBSCRIPTIONS.map(topics.qosOf), [0, 0, 1, 1]);
+    // Every subscription at QoS 0: at QoS 1 the broker's per-client queue
+    // cut the retained availability replay past 120 installs
+    // (test/broker/availability.js)
+    assert.deepEqual(topics.SUBSCRIPTIONS.map(topics.qosOf), [0, 0, 0, 0]);
     assert.equal(topics.commandTopic('ann', 7), 'command/ann/7');
     assert.equal(topics.messageTopic('ann', '7'), 'message/ann/7');
   });

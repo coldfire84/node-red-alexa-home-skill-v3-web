@@ -2,7 +2,7 @@
 title: "Fechaduras, cenas e mídia"
 summary: Tranque e destranque, execute cenas e controle TVs e receivers.
 order: 7
-source: 1
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-O comando é `Activate` com `msg.payload` `"ON"`. Cenas não têm estado: não as ligue a um nó de estado.
+O comando é `Activate` com `msg.payload` `"ON"`. Cenas não têm estado: um nó de estado as ignora.
 
 ## Fechaduras {#locks}
 
@@ -33,8 +33,22 @@ O Google exige PIN para fechaduras: veja [cômodos e códigos PIN](/help/devices
 | Interface | msg.command | msg.payload |
 |---|---|---|
 | Entrada | `SelectInput` | `HDMI1` a `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Canal | `ChangeChannel` | o número ou o nome, como texto: `"101"`, `"BBC 1"` |
+| Canal | `ChangeChannel`, `SkipChannels` | o número ou o nome, como texto: `"101"`, `"BBC 1"`; para `SkipChannels`, quantos canais avançar ou voltar: `1`, `-1` |
 | Reprodução | `Play`, `Pause`, `Stop`, `Next` e outros | o mesmo que msg.command |
 | Alto-falante | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` ou `-10`, `"ON"` ou `"OFF"` |
 
-Entrada, canal, reprodução e mudo funcionam só com a Alexa; o Google pode definir e alterar o volume.
+Entrada, canal, volume e mudo funcionam com a Alexa e o Google. O Google muda de canal pelo número. Reprodução funciona só com a Alexa.
+
+Alto-falante (básico) não tem `SetVolume`. A Alexa aumenta ou diminui o volume em passos.
+
+### Entradas {#inputs}
+
+| Você fala | msg.payload |
+|---|---|
+| "HDMI 1" a "HDMI 4" | `HDMI1` a `HDMI4` |
+| "Phono" (no Google também "record player") | `phono` |
+| "Aux 1" (no Google também "audio 1") | `audio1` |
+| "Aux 2" (no Google também "audio 2") | `audio2` |
+| "Media player" (no Google também "Chromecast") | `chromecast` |
+
+O Google recebe esses nomes só em inglês. Informe a entrada como estado com o mesmo valor, como `{ "input": "HDMI1" }`.

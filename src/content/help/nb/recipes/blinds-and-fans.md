@@ -2,7 +2,7 @@
 title: "Persienner og vifter"
 summary: Åpne, lukk og still inn persienner; still inn viftehastigheter.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Denne flyten er for en persienne med Tasmota-styring (shutter). Den husker posis
 
 ## Vifter {#fans}
 
-Med Google kommer hastigheten til en vifte som tekst fra `"S1"` til `"S10"`; gjør den om til et tall før du rapporterer den som `rangeValue`. Hvis viften har grensesnittet Strøm, rapporterer du en vifte som er av med `power`, ikke med hastigheten 0.
+Med Google kommer hastigheten til en vifte som tekst fra `"S1"` til `"S10"`. Koblet rett til statusnoden blir den rapportert som `rangeValue` 1 til 10. I status som flyten din bygger selv, gjør du den om til et tall først. Hvis viften har grensesnittet Strøm, rapporterer du en vifte som er av med `power`, ikke med hastigheten 0.

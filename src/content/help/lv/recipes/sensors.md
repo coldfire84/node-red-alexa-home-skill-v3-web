@@ -2,7 +2,7 @@
 title: "Sensori: temperatūra, kustība un kontakts"
 summary: Sūtiet sensoru rādījumus uz Alexa, lai varētu tos pajautāt vai palaist Alexa rutīnas.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Trīs rindas, pa vienai katram sensoram. Katra klausās Tasmota tēmā un sūta 
 | Temperatūra | `{ "temperature": 21.5 }` ierīces skalā |
 | Kustība | `{ "motion": "DETECTED" }` vai `"NOT_DETECTED"` |
 | Kontakts | `{ "contact": "DETECTED" }` (atvērts) vai `"NOT_DETECTED"` (aizvērts) |
+
+Amazon prasa vismaz 30 sekundes starp kustības sensora `DETECTED` un tā `NOT_DETECTED` (skatiet [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Daudzi sensori tik ilgi nogaida paši. Ja jūsējais atiestatās ātrāk, aizturiet `NOT_DETECTED` savā plūsmā, piemēram, ar mezglu trigger.
 
 Lielākajai daļai automatizāciju pats Node-RED ir ātrāks un uzticamāks nekā Alexa rutīna: izmantojiet Alexa, ja vēlaties, lai tā runātu vai vadītu ierīces, ko zina tikai Alexa.

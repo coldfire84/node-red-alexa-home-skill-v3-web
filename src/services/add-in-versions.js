@@ -36,7 +36,8 @@ const WRITE_INTERVAL_MS = 60 * 60 * 1000;
 const MIN_INTERVAL_MS = 60 * 1000;
 const MAX_THROTTLED = 100000;
 
-const enabledFromEnv = () => process.env.RECORD_ADDIN_VERSIONS === '1';
+// The flag notice-recording (config/features.js); never in preview mode
+const enabledFromEnv = () => require('../config/features').recordNoticeData();
 
 /**
  * Account(): the account model; enabled(): whether to record; now(): the

@@ -65,11 +65,7 @@
     </div>
   </div>
 
-  <section class="links" aria-label="<%= t('devices.links.label') %>">
-    <div class="link-card"><span class="ico"><%- icon('microphone') %></span><div><b>Alexa</b><span class="st"><span class="dot <%= services.indexOf('Amazon') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Amazon') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Amazon') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/connect-alexa') %>"><%= t('devices.links.howToLink') %></a><% } %></div>
-    <div class="link-card"><span class="ico"><%- icon('house-simple') %></span><div><b translate="no">Google Home</b><span class="st"><span class="dot <%= services.indexOf('Google') >= 0 ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= t(services.indexOf('Google') >= 0 ? 'devices.links.linked' : 'devices.links.notLinked') %></span></div><% if (services.indexOf('Google') < 0) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/connect-google') %>"><%= t('devices.links.howToLink') %></a><% } %></div>
-    <div class="link-card"><span class="ico"><%- icon('flow-arrow') %></span><div><b>Node-RED</b><span class="st"><span class="dot <%= seen ? 'dot-ok' : 'dot-off' %>" aria-hidden="true"></span><%= !seen ? t('devices.links.notSeen') : (seen.getTime() >= today ? t('devices.links.seenToday') : t('devices.links.seen', { date: formatDate(seen) })) %></span></div><% if (!seen) { %><a class="btn-pill btn-quiet btn-sm" href="<%= href('/help/start/install-nodes') %>"><%= t('devices.links.howToConnect') %></a><% } %></div>
-  </section>
+  <%- include('../fragments/bridges') %>
 
   <% if (devices.length) { %>
   <%# One toolbar: find, filter by type, sort and choose the view. The

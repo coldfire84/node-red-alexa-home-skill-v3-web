@@ -2,7 +2,7 @@
 title: "Prośba o pomoc"
 summary: Gdzie pytać, co podać i czego nie podawać.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Pytaj w [repozytorium GitHub](https://github.com/coldfire84/node-red-alexa-home-
 ## Podaj {#include}
 
 - Co powiedziałeś lub zrobiłeś, czego się spodziewałeś i co się stało.
-- Wersje Node-RED i węzłów (log Node-RED pokazuje je przy starcie).
+- Wersje Node-RED i węzłów. Okno edycji każdego węzła pokazuje jego wersję na dole, a log Node-RED pokazuje obie.
 - Wiadomość z węzła debug ustawionego na pokazywanie całej wiadomości.
 - Ostrzeżenia z paska bocznego debugowania i logu Node-RED.
 

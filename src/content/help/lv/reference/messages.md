@@ -2,11 +2,11 @@
 title: Katras saskarnes ziņojumi
 summary: Ko katrai komandai satur msg.command un msg.payload.
 order: 1
-source: 2
+source: 4
 related: reference/state-messages, devices/types
 ---
 
-Katrā mezgla **alexa-smart-home-v3** ziņojumā ir `msg.command` (komanda) un `msg.payload` (tās vērtība), vienādi Alexa un Google visur, kur abi sūta šo komandu. Tajā ir arī `msg.name` (ierīces nosaukums) un `msg.acknowledge`.
+Katrā mezgla **alexa-smart-home-v3** ziņojumā ir `msg.command` (komanda) un `msg.payload` (tās vērtība), vienādi Alexa un Google visur, kur abi sūta šo komandu. Tajā ir arī `msg.name` (ierīces nosaukums), `msg.topic` (mezgla iestatījums Topic, tukšs, ja to neiestatāt) un `msg.acknowledge`.
 
 Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojumos ir `msg.params`, kurā ir Google pašas parametri. Ja sūtāt ziņojumu atbildes mezglam, saglabājiet `msg._messageId`, `msg._endpointId` un `msg._confId`.
 
@@ -26,19 +26,29 @@ Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojum
 | Termostats | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Abi |
 | Slēdzene | `Lock`, `Unlock` | tas pats, kas msg.command | Abi |
 | Aina | `Activate` | `"ON"` | Abi |
-| Ievade | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Kanāls | `ChangeChannel` | `"101"` vai nosaukums, piemēram, `"BBC 1"` | Alexa |
+| Aina | `Deactivate` | `"OFF"` | Abi |
+| Ievade | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Abi |
+| Kanāls | `ChangeChannel` | `"101"` vai nosaukums, piemēram, `"BBC 1"` | Abi |
+| Kanāls | `SkipChannels` | par cik kanāliem pārslēgties, piemēram, 1 vai -1 | Abi |
 | Atskaņošana | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats, kas msg.command | Alexa |
 | Skaļrunis | `SetVolume` | no 0 līdz 100 | Abi |
-| Skaļrunis, Skaļrunis (vienkāršs) | `AdjustVolume` | izmaiņa; Skaļrunis (vienkāršs) soļos | Alexa |
-| Skaļrunis | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Skaļrunis | `AdjustVolume` | izmaiņa, piemēram, 10 vai -10; no Google soļu skaits | Abi |
+| Skaļrunis (vienkāršs) | `AdjustVolume` | soļu skaits, piemēram, 10 vai -10 | Alexa |
+| Skaļrunis | `SetMute` | `"ON"`, `"OFF"` | Abi |
+| Skaļrunis (vienkāršs) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Alexa termostata komandās ir arī `msg.temperatureScale` (`CELSIUS` vai `FAHRENHEIT`). Google termostata komandas vienmēr ir Celsija grādos.
+Termostata temperatūras komandās ir arī `msg.temperatureScale`: no Alexa `CELSIUS` vai `FAHRENHEIT`, no Google vienmēr `CELSIUS`.
+
+- `ON` nāk tikai no Google. Tā lūdz termostatam atgriezties režīmā, kāds tam bija pirms izslēgšanas. Stāvokļa mezgls nepieņem `ON` kā stāvokli: pārslēdziet apkuri atpakaļ uz tās pēdējo režīmu un ziņojiet šo režīmu, piemēram, `HEAT`. Skatiet [termostati](/help/recipes/thermostats#on).
+- Google pārslēdz kanālus pēc numura. Alexa sniedz arī kanāla nosaukumu.
+- Mezgli nodod `Deactivate`, kad to sūta Alexa vai Google. Šis pakalpojums iestata ainas kā tādas, kuras nevar izslēgt, tāpēc tā parasti nepienāk.
+- Uz komandu, ko mezgli neatbalsta, uzreiz tiek atbildēts kā uz neizdevušos, un mezgls rāda brīdinājumu, kurā tā nosaukta.
 
 Piemērs frāzei "Alexa, set Bedroom Light to 80%":
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

@@ -14,7 +14,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const inactive = require(path.join(SRC, 'services', 'inactive-accounts'));
   const remove = (agent, account) => fixtures.deleteAccount(agent, account._id);
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const service = await Account.findOne({ username: process.env.MQTT_USER });
   assert.ok(service, 'the test database has the service account');

@@ -2,7 +2,7 @@
 title: "Sensori: temperatura, movimento e contatto"
 summary: Invia le letture dei sensori ad Alexa, per chiederle o per avviare routine di Alexa.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Tre righe, una per sensore. Ognuna ascolta un topic Tasmota e invia la lettura a
 | Temperatura | `{ "temperature": 21.5 }` nella scala del dispositivo |
 | Movimento | `{ "motion": "DETECTED" }` o `"NOT_DETECTED"` |
 | Contatto | `{ "contact": "DETECTED" }` (aperto) o `"NOT_DETECTED"` (chiuso) |
+
+Amazon chiede almeno 30 secondi tra il `DETECTED` e il `NOT_DETECTED` di un sensore di movimento (consulta [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Molti sensori aspettano già così a lungo da soli. Se il tuo torna prima, trattieni `NOT_DETECTED` nel tuo flow, ad esempio con un nodo trigger.
 
 Per la maggior parte delle automazioni Node-RED stesso è più rapido e affidabile di una routine di Alexa: usa Alexa quando vuoi che parli o che controlli dispositivi che conosce solo lei.

@@ -21,7 +21,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     if (superuser)
       await fixtures.Account.updateOne(
         { _id: user._id },
-        { $set: { superuser: true } }
+        { $set: { admin: true } }
       );
     const agent = request.agent(app);
     await agent
@@ -140,11 +140,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       '/admin/services',
       '/admin/users',
       '/admin/user-devices',
-      '/admin/stats',
+      '/admin/analytics',
       '/admin/resend',
       '/admin/tasks',
       '/admin/tasks/inactive-accounts',
-      '/admin/unused-accounts',
     ])
       landmarks(await page(admin, url), url);
   });

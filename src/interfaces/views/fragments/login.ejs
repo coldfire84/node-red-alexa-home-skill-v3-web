@@ -5,7 +5,7 @@
 </div>
 <div class="field">
   <label for="password"><%= t('login.password') %></label>
-  <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (locals.message && message.length) { %> aria-describedby="login-error" aria-invalid="true"<% } %>>
+  <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (locals.message && message.length) { %> aria-describedby="login-error" aria-invalid="true"<% } %>>
 </div>
 <div class="auth-actions">
   <button class="btn-pill btn-ink" type="submit" value="login"><%= t('login.submit') %></button>

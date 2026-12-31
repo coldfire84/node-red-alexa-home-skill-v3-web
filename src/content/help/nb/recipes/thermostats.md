@@ -2,11 +2,11 @@
 title: "Termostater: temperatur og modus"
 summary: Still inn en måltemperatur og en modus, og vis romtemperaturen.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhetstype:** Termostat/varmepumpe. **Grensesnitt:** Termostat (legg til Temperatursensor for å rapportere romtemperaturen). Velg modusene oppvarmingen din har; Varme eller Kjøling er påkrevd. Slå på **Rapporter status**.
+**Enhetstype:** Termostat/varmepumpe. **Grensesnitt:** Termostat (legg til Temperatursensor for å rapportere romtemperaturen). Velg modusene oppvarmingen din har; Varme eller Kjøling er påkrevd. Slå på **Rapporter status**. En termostat har én måltemperatur: termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke.
 
 ```warning
 Google bruker alltid grader Celsius, uansett hvilken skala enheten er satt til. Bruk Celsius for en termostat du styrer med Google.
@@ -42,4 +42,8 @@ Funksjonen husker måltemperaturen og modusen, rapporterer dem som status og sen
 | "raise the temperature" (bare Alexa) | `AdjustTargetTemperature` | `1` eller `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` eller `ON` (bare Google) |
 
-Kommandoer fra Alexa har også `msg.temperatureScale` (`CELSIUS` eller `FAHRENHEIT`). En temperatur utenfor området som er satt for enheten, blir avvist før den når flyten din; relative endringer blir ikke kontrollert, så hold deg innenfor grensene til oppvarmingen din i funksjonen.
+Temperaturkommandoer har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, alltid `CELSIUS` fra Google. En temperatur utenfor området som er satt for enheten, blir avvist før den når flyten din; relative endringer blir ikke kontrollert, så hold deg innenfor grensene til oppvarmingen din i funksjonen.
+
+## Modusen On {#on}
+
+On er en modus i Google. Når Google setter en termostat til on, får flyten din `SetThermostatMode` med `ON`. Google mener "gå tilbake til modusen fra før den ble slått av". Statusnoden godtar ikke `ON` som `thermostatMode`, så ikke rapporter den. Sett oppvarmingen tilbake til den siste modusen, og rapporter den modusen, for eksempel `HEAT`. Flyten over gjør dette.

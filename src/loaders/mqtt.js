@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const mqtt = require('mqtt');
 const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const usage = require('../services/usage');
@@ -10,14 +11,16 @@ const { canonicalEndpointId } = require('../services/endpoint-id');
 // PREVIEW_MODE=1: no broker connection (services/preview.js)
 const preview = require('../services/preview');
 const mqttTopics = require('../services/mqtt-topics');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
 // MQTT ENV variables========================
-const mqtt_user = process.env.MQTT_USER;
-const mqtt_password = process.env.MQTT_PASSWORD;
-const mqtt_port = process.env.MQTT_PORT || '1883';
-const mqtt_url = process.env.MQTT_URL || 'mqtt://mosquitto:' + mqtt_port;
+const mqtt_user = config.get().MQTT_USER;
+const mqtt_password = config.get().MQTT_PASSWORD;
+const mqtt_port = config.get().MQTT_PORT || '1883';
+const mqtt_url = config.get().MQTT_URL || 'mqtt://mosquitto:' + mqtt_port;
 // Google EXECUTE requests waiting for Node-RED's answers
 const googleExecute = require('../services/google-execute');
 // Alexa and Google commands waiting for Node-RED's acknowledgement
@@ -82,7 +85,16 @@ const subscriptions =
     mqttTopics.SUBSCRIPTIONS,
     mqttTopics.qosOf,
     // Not before the pattern ACLs are set up (app.js calls allow())
-    { gated: true, onChange: () => availability.update() }
+    {
+      gated: true,
+      onChange: () => availability.update(),
+      // Only with early answers: their view reads the end of the replay
+      after:
+        fastAnswers.modesFromFlag().offline === 'off' &&
+        fastAnswers.modesFromFlag().silent === 'off'
+          ? {}
+          : mqttTopics.SUBSCRIBE_AFTER,
+    }
   );
 // Online once the required subscriptions are granted and the database is
 // connected; offline on SIGTERM (app.js) and as the Last Will
@@ -163,14 +175,14 @@ mqttClient.on('message', function (topic, message, packet) {
   // time (a Google device is counted when its result is known, in
   // services/google-execute.js)
   for (const waiting of alexaWaiting) {
-    usage.settle(waiting, acknowledged ? 'success' : 'nodeRedError');
+    usage.settle(waiting, acknowledged ? 'success' : 'nodeRedError', payload);
   }
 
   if (googleWaiting.length > 0) {
     // One answer per Google request, once every execution of every device
     // has an answer or the time limit passes (services/google-execute.js)
     for (const waiting of googleWaiting) {
-      googleExecute.acknowledge(ongoingCommands, waiting, acknowledged);
+      googleExecute.acknowledge(ongoingCommands, waiting, acknowledged, payload);
     }
   }
   /// End GHome Response
@@ -293,6 +305,9 @@ function expireCommands() {
         ongoingCommands.remove(waiting);
         // Counted once as timed out (anonymous daily totals)
         usage.settle(waiting, 'timeout');
+        // No answer at all: the account's Node-RED may not be there
+        // (services/fast-answers.js rule 7)
+        fastAnswers.timedOut(waiting.user);
         try {
           waiting.res.status(504).send('{"error": "timeout"}');
           logger.log(

@@ -2,7 +2,7 @@
 title: "Potwierdzanie poleceń"
 summary: Przekaż Alexie i Google, czy polecenie się udało, zamiast zakładać, że tak.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Jeśli chcesz sprawdzić, czy urządzenie naprawdę zrobiło to, o co je poprosz
 3. Wyślij ją do węzła **alexa-smart-home-v3-resp**.
 
 ```warning
-Odpowiedź musi dotrzeć do usługi w ciągu 2 sekund od polecenia. Jeśli dotrze później, Alexa lub Google powie, że urządzenie nie odpowiada.
+Odpowiedz w ciągu 1 sekundy od polecenia. Alexa przestaje czekać po około 1,5 sekundy, a Google po 2 sekundach, i wtedy mówi, że urządzenie nie odpowiada. Węzeł odpowiedzi, który dostanie spóźnioną odpowiedź, pokazuje ostrzeżenie w Node-RED.
 ```
 
 Przy wyłączonym Auto Acknowledge wiadomości przychodzą z `msg.acknowledge` ustawionym na `false`. Ustaw je na `true`, zanim trafią też do węzła stanu, bo inaczej ich stan nie zostanie zgłoszony.

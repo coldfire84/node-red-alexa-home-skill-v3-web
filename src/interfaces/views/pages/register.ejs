@@ -4,7 +4,7 @@
 
   <main id="main" class="auth-page">
     <div class="auth" id="register">
-      <form class="form-register" id="form-register" novalidate>
+      <form class="form-register" id="form-register" method="post" action="<%= href('/new-user') %>" novalidate>
         <%- include('../fragments/register'); -%>
       </form>
       <div class="auth-links" id="register-links">

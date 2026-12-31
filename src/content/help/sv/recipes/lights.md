@@ -2,7 +2,7 @@
 title: "Lampor: på, av och ljusstyrka"
 summary: Tänd och släck en lampa, ställ in ljusstyrkan och visa dess status i Alexa- och Google-apparna.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Varje meddelande har också `msg.name` (enhetens namn) och `msg.acknowledge`. Se
 
 ## Visa lampans status {#state}
 
-Flödet skickar varje kommando även till statusnoden, så att Alexa- och Google-apparna visar lampan som tänd eller släckt och med den ljusstyrka du ställde in. Relativa ändringar ("brighter") blir inte status: för att visa dem rapporterar du lampans verkliga ljusstyrka från ditt flöde (se [rapportera status](/help/state/report-state)).
+Flödet skickar varje kommando även till statusnoden, så att Alexa- och Google-apparna visar lampan som tänd eller släckt och med den ljusstyrka du ställde in. För "brighter" och "dim" lägger statusnoden till ändringen på den ljusstyrka den senast rapporterade. När Node-RED har startat känner den inte till ljusstyrkan än, så rapportera lampans verkliga ljusstyrka från ditt flöde när du kan (se [rapportera status](/help/state/report-state)).

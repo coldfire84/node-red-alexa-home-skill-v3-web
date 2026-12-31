@@ -2,7 +2,7 @@
 title: Tende e ventilatori
 summary: Apri, chiudi e posiziona le tende; imposta la velocità dei ventilatori.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Questo flow è per una tenda comandata da un modulo per tapparelle Tasmota. Rico
 
 ## Ventilatori {#fans}
 
-Con Google la velocità di un ventilatore arriva come testo, da `"S1"` a `"S10"`; convertila in un numero prima di segnalarla come `rangeValue`. Se il ventilatore ha l'interfaccia Accensione, segnala un ventilatore spento con `power`, non con una velocità pari a 0.
+Con Google la velocità di un ventilatore arriva come testo, da `"S1"` a `"S10"`. Se colleghi direttamente il nodo di stato, viene segnalata come `rangeValue` da 1 a 10. Nello stato che costruisce il tuo flow, convertila prima in un numero. Se il ventilatore ha l'interfaccia Accensione, segnala un ventilatore spento con `power`, non con una velocità pari a 0.

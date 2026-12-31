@@ -2,11 +2,11 @@
 title: "Termóstatos: temperatura e modo"
 summary: Defina uma temperatura pretendida e um modo, e mostre a temperatura da divisão.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termóstato/climatização. **Interface:** Termóstato (adicione Sensor de temperatura para comunicar a temperatura da divisão). Escolha os modos que o seu aquecimento tem; Aquecer ou Arrefecer é obrigatório. Ative **Informar estado**.
+**Tipo de dispositivo:** Termóstato/climatização. **Interface:** Termóstato (adicione Sensor de temperatura para comunicar a temperatura da divisão). Escolha os modos que o seu aquecimento tem; Aquecer ou Arrefecer é obrigatório. Ative **Informar estado**. Um termóstato tem uma temperatura pretendida: os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados.
 
 ```warning
 O Google usa sempre graus Celsius, seja qual for a escala definida no dispositivo. Utilize Celsius num termóstato que controle com o Google.
@@ -42,4 +42,8 @@ A função guarda a temperatura pretendida e o modo, comunica-os como estado e p
 | "aumenta a temperatura" (só Alexa) | `AdjustTargetTemperature` | `1` ou `-1` |
 | "põe em aquecimento" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` ou `ON` (só Google) |
 
-Os comandos da Alexa trazem também `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; as alterações relativas não são verificadas, por isso respeite na função os limites do seu aquecimento.
+Os comandos de temperatura trazem também `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google. Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; as alterações relativas não são verificadas, por isso respeite na função os limites do seu aquecimento.
+
+## O modo Ligado {#on}
+
+Ligado é um modo do Google. Quando o Google liga um termóstato, o seu fluxo recebe `SetThermostatMode` com `ON`. O Google quer dizer "volta ao modo de antes de ser desligado". O nó de estado não aceita `ON` como `thermostatMode`, por isso não o comunique. Volte a pôr o aquecimento no último modo e comunique esse modo, como `HEAT`. O fluxo acima faz isto.

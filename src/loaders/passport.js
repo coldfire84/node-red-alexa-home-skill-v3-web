@@ -11,6 +11,7 @@ var oauthModels = require('../models/oauth');
 var withCallback = require('../services/with-callback');
 var { verifiedBeforeChange } = require('../services/email-change');
 var { requireString } = require('../services/web-utils');
+var adminRole = require('../services/admin-role');
 
 // A verified account, or one whose changed email address is not verified
 // yet (services/email-change.js): it keeps signing in meanwhile
@@ -53,6 +54,15 @@ passport.use(
         return cb(null, false, new Error('User account disabled!'));
       if (user && !canSignIn(user))
         return cb(null, false, new Error('User account not verified!'));
+      // The service account signs in to the website only until an admin
+      // account has (services/admin-role.js)
+      if (user && adminRole.isServiceAccount(user)) {
+        return adminRole.serviceSignInAllowedAsync().then((allowed) =>
+          allowed
+            ? cb(null, user, error)
+            : cb(null, false, new Error('User account disabled!'))
+        );
+      }
       cb(null, user, error);
     });
   })
@@ -83,6 +93,14 @@ passport.use(
         return cb(null, false, new Error('User account disabled!'));
       if (user && !canSignIn(user))
         return cb(null, false, new Error('User account not verified!'));
+      // Admin and service accounts have no devices or Node-RED
+      if (user && adminRole.isOperator(user)) {
+        logger.log(
+          'warn',
+          '[Auth] Device API refused: an admin or service account'
+        );
+        return cb(null, false);
+      }
       cb(null, user, error);
     });
   })
@@ -111,7 +129,8 @@ passport.use(
             token.grant.active &&
             token.user &&
             token.user.active &&
-            !beingDeleted(token.user)
+            !beingDeleted(token.user) &&
+            !adminRole.isOperator(token.user)
           ) {
             logger.log(
               'verbose',
@@ -166,6 +185,15 @@ passport.use(
             );
             done(null, false);
           }
+          // Admin and service accounts have no devices or links
+          else if (adminRole.isOperator(token.user)) {
+            logger.log(
+              'warn',
+              '[OAuth] OAuth Token failure, an admin or service account: ' +
+                token._id
+            );
+            done(null, false);
+          }
           // The account is being deleted (its tokens go early in the
           // deletion; refused until then too)
           else {
@@ -198,13 +226,19 @@ passport.use(
 );
 passport.serializeUser(Account.serializeUser());
 // A session signs in only while its account may: one disabled (active
-// false) or being deleted is signed out on its next request
+// false) or being deleted is signed out on its next request, and so is
+// the service account's once the admin cutover has ended (services/
+// admin-role.js; read again on each of its requests)
 const deserialize = Account.deserializeUser();
 passport.deserializeUser((username, done) =>
   deserialize(username, (err, user) => {
     if (err) return done(err);
     if (user && (user.active === false || beingDeleted(user)))
       return done(null, false);
+    if (user && adminRole.isServiceAccount(user))
+      return adminRole
+        .serviceSignInAllowedAsync()
+        .then((allowed) => done(null, allowed ? user : false));
     return done(null, user);
   })
 );

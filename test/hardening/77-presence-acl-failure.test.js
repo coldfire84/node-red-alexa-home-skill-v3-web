@@ -29,7 +29,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     });
     assert.equal(result.required, true);
     assert.equal(result.availability, 'failed');
-    assert.deepEqual(written, ['command/%u/# 1', 'command/%u/# 4', 'state/%u/# 2', 'response/%u/# 2', 'message/%u/# 1', 'message/%u/# 4', 'presence/%u/+ 2', 'availability/platform 1', 'availability/platform 4']);
+    assert.deepEqual(written, ['command/%u/# 1', 'command/%u/# 4', 'state/%u/# 2', 'response/%u/# 2', 'message/%u/# 1', 'message/%u/# 4', 'availability/platform 1', 'availability/platform 4']);
     assert.equal(brokerAcls.availabilityState(), 'failed');
     // A required one failing still stops start-up (unchanged)
     const required = await brokerAcls.setupAsync({ createACL: async (p) => (p.startsWith('state/') ? undefined : {}) });
@@ -85,9 +85,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
     assert.equal(stored.power, 'ON');
     // The Admin statistics page says so
-    const admin = await fixtures.login(app, await fixtures.createUser({ superuser: true }));
+    const admin = await fixtures.login(app, await fixtures.createUser({ admin: true }));
     await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-    const page = await admin.get('/admin/stats');
+    const page = await admin.get('/admin/analytics');
     assert.equal(page.status, 200);
     assert.match(page.text, /Availability ACL<\/th><td class="num">Not written: availability is not counted/);
     // Put the pattern back for later tests

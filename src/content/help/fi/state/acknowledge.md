@@ -2,7 +2,7 @@
 title: Komentojen kuittaaminen
 summary: Kerro Alexalle ja Googlelle, onnistuiko komento, sen sijaan että oletetaan sen onnistuneen.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Jos haluat tarkistaa, että laite todella teki pyydetyn asian (esimerkiksi autot
 3. Lähetä viesti **alexa-smart-home-v3-resp**-solmulle.
 
 ```warning
-Vastauksen on saavuttava palveluun 2 sekunnin kuluessa komennosta. Jos se tulee myöhemmin, Alexa tai Google sanoo, että laite ei vastaa.
+Vastaa 1 sekunnin kuluessa komennosta. Alexa lakkaa odottamasta noin 1,5 sekunnin ja Google 2 sekunnin jälkeen, ja sitten ne sanovat, että laite ei vastaa. Vastaussolmu, joka saa myöhästyneen vastauksen, näyttää varoituksen Node-REDissä.
 ```
 
 Kun Auto Acknowledge on pois päältä, viestien `msg.acknowledge` on `false`. Aseta se arvoon `true` myös ennen kuin viestit saapuvat tilasolmulle, muuten niiden tilaa ei raportoida.

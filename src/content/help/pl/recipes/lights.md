@@ -2,7 +2,7 @@
 title: "Światła: włączanie, wyłączanie i jasność"
 summary: Włączaj i wyłączaj światło, ustawiaj jego jasność i pokazuj jego stan w aplikacjach Alexa i Google.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Każda wiadomość ma też `msg.name` (nazwę urządzenia) i `msg.acknowledge`. 
 
 ## Pokazywanie stanu światła {#state}
 
-Przepływ wysyła każde polecenie także do węzła stanu, więc aplikacje Alexa i Google pokazują, czy światło jest włączone, i ustawioną jasność. Zmiany względne („brighter”) nie są zamieniane na stan: aby je pokazać, zgłaszaj ze swojego przepływu rzeczywistą jasność światła (zobacz [raportowanie stanu](/help/state/report-state)).
+Przepływ wysyła każde polecenie także do węzła stanu, więc aplikacje Alexa i Google pokazują, czy światło jest włączone, i ustawioną jasność. Dla „brighter” i „dim” węzeł stanu dodaje zmianę do ostatnio zgłoszonej jasności. Po starcie Node-RED nie zna jeszcze jasności, więc gdy możesz, zgłaszaj ze swojego przepływu rzeczywistą jasność światła (zobacz [raportowanie stanu](/help/state/report-state)).

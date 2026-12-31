@@ -201,9 +201,9 @@ function finishIfDone(tracker, request) {
  * options: usage.settle with the device's first tracker entry, whose
  * timestamp gives the time to the result).
  */
-function settleDevice(request, entry, outcome) {
+function settleDevice(request, entry, outcome, answer) {
   if (request.settle && entry.pending && entry.first) {
-    request.settle(entry.first, outcome);
+    request.settle(entry.first, outcome, answer);
   }
 }
 
@@ -222,7 +222,12 @@ function failDevice(tracker, request, entry, outcome) {
 
 /**
  * Step 2. Tracks every execution to wait for, then publishes, and answers
- * when every device has a result or after timeoutMs. publish(topic,
+ * when every device has a result or after timeoutMs. early(entry,
+ * messageIds): services/fast-answers.js decide() for a device (optional):
+ * when it acts, the device gets its ERROR result at once and is counted
+ * with its outcome, and its messages are still published but not waited
+ * for (rule not_connected: not published either). onTimeout(): called once
+ * when devices of the request time out (optional). publish(topic,
  * message, callback) may throw or call back with an error: that device
  * fails, the others go on, and there is still exactly one answer. Answers
  * at once when nothing is sent (every device refused). entryFields(entry):
@@ -239,6 +244,8 @@ function dispatch(
     publish,
     entryFields,
     settle,
+    early,
+    onTimeout,
     timeoutMs = TIME_LIMIT_MS,
     now = Date.now,
   }
@@ -253,11 +260,30 @@ function dispatch(
     deadline: timestamp + timeoutMs,
     now,
     settle,
+    onTimeout,
   };
   const sending = plan.filter((entry) => !entry.result);
   const messages = [];
+  let answeredAtOnce = 0;
   for (const entry of sending) {
     entry.pending = new Set();
+    const messageIds = entry.sends.map(() => newMessageId());
+    const decision = early ? early(entry, messageIds) : null;
+    if (decision && decision.act) {
+      answeredAtOnce += 1;
+      entry.result = { status: 'ERROR', errorCode: decision.google };
+      if (settle) {
+        const fields = entryFields ? entryFields(entry) : {};
+        settle({ usage: fields.usage }, decision.outcome);
+      }
+      // Still published (a wrong view never stops a device acting), not
+      // waited for; nothing at all when the broker is not connected
+      if (decision.rule !== 'not_connected')
+        entry.sends.forEach((send, index) =>
+          messages.push({ entry, send, messageId: messageIds[index] })
+        );
+      continue;
+    }
     entry.sends.forEach((send, index) => {
       const waiting = tracker.add(
         Object.assign(
@@ -266,7 +292,7 @@ function dispatch(
             source: 'Google',
             user: user.username,
             userId: user._id,
-            messageId: newMessageId(),
+            messageId: messageIds[index],
             endpointId: entry.id,
             requestId: requestId,
             deviceId: entry.id,
@@ -281,11 +307,11 @@ function dispatch(
       entry.pending.add(waiting);
       if (!entry.first) entry.first = waiting;
       request.waiting.push(waiting);
-      messages.push({ entry, send, waiting });
+      messages.push({ entry, send, waiting, messageId: waiting.messageId });
     });
   }
   // The time limit runs on its own; mqtt.js's timer is a fallback
-  if (sending.length > 0) {
+  if (request.waiting.length > 0) {
     request.timer = setTimeout(
       () => expire(tracker, request, request.deadline),
       timeoutMs
@@ -293,7 +319,25 @@ function dispatch(
     if (request.timer.unref) request.timer.unref();
   }
   let unpublished = 0;
-  for (const { entry, send, waiting } of messages) {
+  for (const { entry, send, waiting, messageId } of messages) {
+    const message = () =>
+      JSON.stringify({
+        requestId: messageId,
+        id: entry.id,
+        execution: Object.assign({}, send.command, {
+          devices: [send.target],
+          execution: [send.execution],
+        }),
+      });
+    if (!waiting) {
+      // Answered at once: sent, not waited for
+      try {
+        publish(commandTopic(user.username, entry.id), message(), () => {});
+      } catch (e) {
+        unpublished += 1;
+      }
+      continue;
+    }
     if (entry.result) continue; // an earlier message for it failed
     const failed = () => {
       unpublished += 1;
@@ -301,20 +345,9 @@ function dispatch(
       finishIfDone(tracker, request);
     };
     try {
-      publish(
-        commandTopic(user.username, entry.id),
-        JSON.stringify({
-          requestId: waiting.messageId,
-          id: entry.id,
-          execution: Object.assign({}, send.command, {
-            devices: [send.target],
-            execution: [send.execution],
-          }),
-        }),
-        (err) => {
-          if (err && tracker.has(waiting)) failed();
-        }
-      );
+      publish(commandTopic(user.username, entry.id), message(), (err) => {
+        if (err && tracker.has(waiting)) failed();
+      });
     } catch (e) {
       failed();
     }
@@ -330,6 +363,7 @@ function dispatch(
     devices: sending.length,
     messages: messages.length,
     refused: plan.length - sending.length,
+    ...(answeredAtOnce > 0 ? { answeredAtOnce } : {}),
     commands: Array.from(
       new Set(
         [].concat(
@@ -345,9 +379,10 @@ function dispatch(
 /**
  * Node-RED's acknowledgement of one execution (waiting: a tracker entry
  * the MQTT handler matched). A duplicate finds its entry gone and counts
- * once; one after the time limit counts as none.
+ * once; one after the time limit counts as none. answer: the add-in's
+ * message (its handledMs is read for the timing).
  */
-function acknowledge(tracker, waiting, success) {
+function acknowledge(tracker, waiting, success, answer) {
   const request = waiting && waiting.google;
   if (!request || request.answered) return;
   if (!tracker.remove(waiting)) return;
@@ -361,7 +396,7 @@ function acknowledge(tracker, waiting, success) {
     failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {
     entry.result = { status: 'SUCCESS', states: entry.states };
-    settleDevice(request, entry, 'success');
+    settleDevice(request, entry, 'success', answer);
   }
   finishIfDone(tracker, request);
 }
@@ -374,10 +409,19 @@ function acknowledge(tracker, waiting, success) {
 function expire(tracker, request, at) {
   if (!request || request.answered) return;
   if ((at === undefined ? request.now() : at) < request.deadline) return;
+  let timedOut = 0;
   for (const entry of request.plan) {
     if (!entry.result) {
+      timedOut += 1;
       request.timedOut = (request.timedOut || 0) + 1;
       failDevice(tracker, request, entry, 'timeout');
+    }
+  }
+  if (timedOut > 0 && request.onTimeout) {
+    try {
+      request.onTimeout();
+    } catch (e) {
+      // Never in the way of the answer
     }
   }
   finishIfDone(tracker, request);

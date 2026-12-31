@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The account emails that answer a form: sign-up, lost password and
 // verification resend (routes/default.js)
@@ -60,8 +61,8 @@ let secret;
 function secretOf() {
   if (!secret)
     secret =
-      process.env.MAIL_LIMIT_SECRET ||
-      process.env.COOKIE_SECRET ||
+      config.get().MAIL_LIMIT_SECRET ||
+      config.get().COOKIE_SECRET ||
       crypto.randomBytes(32).toString('hex');
   return secret;
 }
@@ -151,7 +152,7 @@ function deliverAsync(to, subject, body, kind, account) {
   return new Promise((resolve) => {
     mailer.send(
       to,
-      process.env.MAIL_USER,
+      require('./mail-from').fromAddress(),
       subject,
       body.text,
       body.html,
@@ -250,18 +251,20 @@ function whenIdle() {
 }
 
 /**
- * Answers with status and text (plain text) no sooner than settings.floorMs
- * after started (ms), then runs job, if given, after the answer.
+ * Answers with status and text (plain text, or JSON when text is an
+ * object) no sooner than settings.floorMs after started (ms), then runs
+ * job, if given, after the answer.
  */
 async function answerAsync(res, started, status, text, job) {
   const wait = started + settings.floorMs - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  res.status(status).type('text/plain').send(text);
+  if (text && typeof text === 'object') res.status(status).json(text);
+  else res.status(status).type('text/plain').send(text);
   if (job) later(job);
 }
 
-const brand = () => process.env.BRAND;
-const host = () => process.env.WEB_HOSTNAME;
+const brand = () => config.get().BRAND;
+const host = () => config.get().WEB_HOSTNAME;
 
 /**
  * The verification email for an account not yet verified, to its address,
@@ -323,11 +326,13 @@ async function existingAccountAsync(account, typed, locale) {
     account.isVerified !== true &&
     to === account.email &&
     !(account.emailChange && account.emailChange.previous) &&
-    account.superuser !== true
+    account.superuser !== true &&
+    account.admin !== true
   ) {
     const link = new LostPassword({
       user: account,
       revision: emailChange.revisionOf(account),
+      passwordRevision: emailChange.passwordRevisionOf(account),
     });
     await link.save();
     uuid = link.uuid;
@@ -355,6 +360,7 @@ async function resetAsync(account, to, locale) {
   const link = new LostPassword({
     user: account,
     revision: emailChange.revisionOf(account),
+    passwordRevision: emailChange.passwordRevisionOf(account),
   });
   await link.save();
   const text = translator(account.language || locale);

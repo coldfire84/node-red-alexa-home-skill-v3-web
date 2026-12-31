@@ -89,7 +89,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(mail.length, since);
     // A country change needs no password
     assert.equal((await save(agent, user, user.email, { country: 'FR', currentPassword: undefined })).status, 201);
-    const admin = await signedIn({ superuser: true });
+    const admin = await signedIn({ admin: true });
     const to = unique('by-admin');
     assert.equal((await save(admin.agent, user, to, { currentPassword: undefined })).status, 201);
     assert.equal((await Account.findById(user._id)).email, to);
@@ -409,7 +409,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
 
   await t.test('an account never verified gets the link and no notice', async () => {
     const never = await fixtures.createUser({ isVerified: false });
-    const admin = await signedIn({ superuser: true });
+    const admin = await signedIn({ admin: true });
     const to = unique('never');
     const since = mail.length;
     assert.equal((await save(admin.agent, never, to, { currentPassword: undefined })).status, 201);

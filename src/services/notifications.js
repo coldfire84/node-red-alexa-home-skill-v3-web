@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Notifications: telling the admins that something needs them. The
 // scheduled tasks are its first user (task.failed); later features define
@@ -83,7 +84,7 @@ const dayText = (d) =>
 const timeText = (d) => new Date(d).toISOString().slice(11, 16) + ' UTC';
 
 /**
- * The email channel: one email to each superuser account with an address,
+ * The email channel: one email to each admin account with an address,
  * read when sending, through the app's mailer (no address is logged).
  * Unavailable without the mail settings.
  */
@@ -94,10 +95,18 @@ function emailChannel({
   return {
     name: 'email',
     minSeverity: 'warning',
-    available: () => Boolean(process.env.MAIL_SERVER && process.env.MAIL_USER),
+    available: () => Boolean(config.get().MAIL_SERVER && config.get().MAIL_USER),
     async deliverAsync(notice) {
       const admins = await accountModel()
-        .find({ superuser: true, email: { $type: 'string', $ne: '' } })
+        .find({
+          // Admin accounts (services/admin-role.js): not a superuser and
+          // not the service account
+          admin: true,
+          superuser: { $ne: true },
+          type: { $ne: 'service' },
+          username: { $ne: config.get().MQTT_USER },
+          email: { $type: 'string', $ne: '' },
+        })
         .select('email')
         .lean();
       const Mailer = mailerClass();
@@ -108,7 +117,7 @@ function emailChannel({
           try {
             mailer.send(
               admin.email,
-              process.env.MAIL_USER,
+              require('./mail-from').fromAddress(),
               notice.subject,
               notice.text,
               undefined,
@@ -144,7 +153,7 @@ function emailChannel({
 function createNotifications({
   model = () => require('../models/notification'),
   clock = () => new Date(),
-  strict = process.env.NODE_ENV === 'test',
+  strict = config.get().NODE_ENV === 'test',
   log = logger,
 } = {}) {
   const types = new Map();

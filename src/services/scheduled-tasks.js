@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Scheduled tasks: a small runner inside the app (docs/decisions/
 // 0002-scheduled-tasks.md, docs/design/0.58-scheduled-tasks.md).
@@ -39,6 +40,16 @@
 // never hold the event loop, and be safe if a second run overlaps briefly.
 // A task can refuse real runs for now (applyBlocked: the reason, or null);
 // dry runs still work.
+// A task with confirmCounts (Delete unused accounts) takes Run now from
+// the Admin page only with the counts the admin confirmed (expect). The
+// run first works them out again under its lease (task.preflight, which
+// changes nothing); when they differ it stops before any change, as
+// refused with the reason 'counts changed', and records the new counts
+// for a fresh confirmation. Scheduled runs and runs from the script have
+// no expected counts.
+// A task renamed keeps its former names (formerNames): its document and
+// run history are moved to the new name once (ensureAsync). Audit entries
+// keep the name they were written with.
 // A read-only task (readOnly: true, such as the counts in tasks/counts.js)
 // writes no user data: it has no dry run, and Run now works while it is
 // switched off (the switch is for the daily run). onByDefault: true
@@ -80,7 +91,9 @@ const REASONS = new Set([
   'notice not live',
   'some items failed',
   'unexpected error',
+  'counts changed',
 ]);
+const COUNTS_CHANGED = 'counts changed';
 // Each reason in words, for the Admin pages and the alerts. The stored
 // reason stays the short code above.
 const REASON_TEXT = {
@@ -94,6 +107,7 @@ const REASON_TEXT = {
   'notice not live': 'The privacy notice does not state the deletion period',
   'some items failed': 'Some items failed',
   'unexpected error': 'Unexpected error',
+  'counts changed': 'The counts changed before the run started. Nothing was changed. Run Find unused accounts again, then confirm the new counts',
   'mail limit': 'The mail provider limit was reached',
   'mail unavailable': 'The mail server was unavailable',
 };
@@ -169,6 +183,9 @@ function afterRun(
 ) {
   if (mode !== 'apply' || trigger === 'cli') return null;
   if (status === 'interrupted' && reason === STOPPED) return null;
+  // Stopped before any change, for a fresh confirmation: the schedule and
+  // the failures stay as they were
+  if (status === 'refused' && reason === COUNTS_CHANGED) return null;
   const count = (failures && failures.count) || 0;
   const retries = (failures && failures.retries) || 0;
   if (status === 'ok')
@@ -189,7 +206,7 @@ function afterRun(
 
 const newId = () => crypto.randomBytes(8).toString('hex');
 const mailSettings = () =>
-  Boolean(process.env.MAIL_SERVER && process.env.MAIL_USER);
+  Boolean(config.get().MAIL_SERVER && config.get().MAIL_USER);
 const isDuplicate = (e) => e && e.code === 11000;
 const reasonOf = (e) =>
   e instanceof TaskError && REASONS.has(e.reason)
@@ -284,10 +301,41 @@ function createRunner({
   const get = (name) => registry.get(name);
   const list = () => [...registry.values()];
 
+  /**
+   * Moves a renamed task's document and run history to its new name, once:
+   * only while the new name has no document. A lease or a waiting request
+   * of the old document is dropped (the run under the old name ended with
+   * the old release).
+   */
+  async function renameAsync(task) {
+    const { ScheduledTask, TaskRun } = models();
+    for (const old of task.formerNames || []) {
+      const before = await ScheduledTask.findById(old).lean();
+      if (!before) continue;
+      if (!(await ScheduledTask.exists({ _id: task.name }))) {
+        const moved = Object.assign({}, before, {
+          _id: task.name,
+          lease: null,
+          request: null,
+          unrecorded: null,
+        });
+        try {
+          await ScheduledTask.create(moved);
+        } catch (e) {
+          if (!isDuplicate(e)) throw e;
+        }
+      }
+      await TaskRun.updateMany({ task: old }, { $set: { task: task.name } });
+      await ScheduledTask.deleteOne({ _id: old });
+      log.log('info', '[Tasks] Renamed ' + old + ' to ' + task.name);
+    }
+  }
+
   /** Creates the task's document if missing; never resets it. */
   async function ensureAsync(task) {
     if (preview.enabled()) return;
     const { ScheduledTask } = models();
+    if (task.formerNames && task.formerNames.length) await renameAsync(task);
     const on = task.onByDefault === true;
     try {
       await ScheduledTask.updateOne(
@@ -393,6 +441,7 @@ function createRunner({
     if (run.status === 'ok')
       return notifications.resolve({ type: 'task.failed', key: task.name });
     if (run.status === 'interrupted' && run.reason === STOPPED) return;
+    if (run.status === 'refused' && run.reason === COUNTS_CHANGED) return;
     return notifications.notify({
       // At the provider's sending limit an email would meet the same
       // limit: the Admin notice only
@@ -588,6 +637,11 @@ function createRunner({
         mode: kind.mode,
         trigger,
         by: kind.trigger === 'admin' ? before.request.by : undefined,
+        // The counts the admin confirmed (confirmCounts tasks)
+        expect:
+          kind.trigger === 'admin' && kind.mode === 'apply'
+            ? countsOf(before.request.expect)
+            : null,
         startedAt: now,
         // The run hour saved for the task (the admin's setting)
         hourUtc: before.hourUtc,
@@ -775,6 +829,19 @@ function createRunner({
       let result;
       let error;
       try {
+        // Counts confirmed on the Admin page: worked out again under the
+        // lease first; when they differ the run stops before any change
+        if (apply && task.confirmCounts && claim.expect && task.preflight) {
+          const now = countsOf(await task.preflight(ctx));
+          const differ = Object.keys(now).some(
+            (k) => (claim.expect[k] || 0) !== now[k]
+          );
+          if (differ) {
+            const e = new TaskError(COUNTS_CHANGED, now);
+            e.refused = true;
+            throw e;
+          }
+        }
         result = await task.run(ctx);
         if (!apply && task.forecast && !controller.signal.aborted)
           record.forecast = forecastOf(await task.forecast(ctx));
@@ -790,6 +857,10 @@ function createRunner({
       record.status = 'interrupted';
       record.reason = String(controller.signal.reason);
       record.counts = countsOf(error ? error.counts || run.progress : result);
+    } else if (error && error.refused) {
+      record.status = 'refused';
+      record.reason = COUNTS_CHANGED;
+      record.counts = countsOf(error.counts);
     } else if (error) {
       record.status = 'failed';
       record.reason = reasonOf(error);
@@ -968,9 +1039,13 @@ function createRunner({
     return task;
   }
 
-  async function auditAsync(name, by, action, from, to) {
+  // who: the admin's username, or { by, byId } with the account id too
+  async function auditAsync(name, who, action, from, to) {
     const { AdminAudit } = models();
+    const { by, byId } =
+      who && typeof who === 'object' ? who : { by: who, byId: undefined };
     const entry = { subject: 'task:' + name, at: clock(), by, action };
+    if (byId) entry.byId = String(byId);
     if (from !== undefined) entry.from = from;
     if (to !== undefined) entry.to = to;
     // The change is made already: a failed audit write is logged, and
@@ -1006,7 +1081,7 @@ function createRunner({
     return before;
   }
 
-  async function setEnabledAsync(name, { enabled, version, by }) {
+  async function setEnabledAsync(name, { enabled, version, by, byId }) {
     const task = taskOr404(name);
     if (typeof enabled !== 'boolean')
       throw new TaskRequestError(400, 'Enabled must be true or false.');
@@ -1025,11 +1100,11 @@ function createRunner({
       : { enabled: false, nextRunAt: null, request: null };
     const before = await changeAsync(name, version, set, by);
     if (before.enabled !== enabled)
-      await auditAsync(name, by, enabled ? 'enable' : 'disable');
+      await auditAsync(name, { by, byId }, enabled ? 'enable' : 'disable');
     poke();
   }
 
-  async function setHourAsync(name, { hourUtc, version, by }) {
+  async function setHourAsync(name, { hourUtc, version, by, byId }) {
     taskOr404(name);
     if (!Number.isInteger(hourUtc) || hourUtc < 0 || hourUtc > 23)
       throw new TaskRequestError(
@@ -1042,7 +1117,7 @@ function createRunner({
     const set = { hourUtc };
     if (doc.enabled) set.nextRunAt = next(hourUtc, clock());
     const before = await changeAsync(name, version, set, by);
-    await auditAsync(name, by, 'schedule', before.hourUtc, hourUtc);
+    await auditAsync(name, { by, byId }, 'schedule', before.hourUtc, hourUtc);
     poke();
   }
 
@@ -1051,7 +1126,7 @@ function createRunner({
    * second while one waits changes nothing and is not an error (a double
    * click). Resolves { waiting: true } then, else { requested: true }.
    */
-  async function requestRunAsync(name, { mode, by }) {
+  async function requestRunAsync(name, { mode, by, byId, expect }) {
     const task = taskOr404(name);
     if (mode !== 'apply' && mode !== 'dry')
       throw new TaskRequestError(400, 'The mode must be apply or dry.');
@@ -1065,6 +1140,23 @@ function createRunner({
     const blocked =
       mode === 'apply' && task.applyBlocked && task.applyBlocked();
     if (blocked) throw new TaskRequestError(409, blocked);
+    // Run now of a confirmCounts task names the counts it confirmed
+    let expected = null;
+    if (mode === 'apply' && task.confirmCounts) {
+      expected = countsOf(expect);
+      const names = task.confirmCounts;
+      if (!names.every((n) => Number.isInteger(expected[n]) && expected[n] >= 0)) {
+        // The task's state answers first, as for any Run now
+        await ensureAsync(task);
+        const doc = await models().ScheduledTask.findById(name).lean();
+        if (doc && doc.request) return { waiting: true };
+        if (doc && doc.lease && doc.lease.expiresAt >= clock())
+          throw new TaskRequestError(409, 'A run is in progress. Wait for it to finish.');
+        if (doc && !doc.enabled)
+          throw new TaskRequestError(409, 'Switch the task on first.');
+        throw new TaskRequestError(400, 'Confirm the counts on the task page first.');
+      }
+    }
     await ensureAsync(task);
     const { ScheduledTask } = models();
     const now = clock();
@@ -1075,7 +1167,11 @@ function createRunner({
     };
     if (mode === 'apply' && !task.readOnly) filter.enabled = true;
     const result = await ScheduledTask.updateOne(filter, {
-      $set: { request: { mode, by, at: now } },
+      $set: {
+        request: expected
+          ? { mode, by, at: now, expect: expected }
+          : { mode, by, at: now },
+      },
     });
     if (result.matchedCount !== 1) {
       const doc = await ScheduledTask.findById(name).lean();
@@ -1087,7 +1183,7 @@ function createRunner({
         'A run is in progress. Wait for it to finish.'
       );
     }
-    await auditAsync(name, by, mode === 'dry' ? 'dry-run' : 'run');
+    await auditAsync(name, { by, byId }, mode === 'dry' ? 'dry-run' : 'run');
     poke();
     return { requested: true };
   }
@@ -1155,6 +1251,8 @@ function createRunner({
         description: task.description,
         needsMail: task.needs.includes('mail'),
         readOnly: task.readOnly === true,
+        // The counts Run now confirms (Delete unused accounts), or null
+        confirmCounts: task.confirmCounts || null,
         onByDefault: task.onByDefault === true,
         // The Admin page that shows what the task counts: { href, title }
         page: task.page || null,
@@ -1190,6 +1288,10 @@ function createRunner({
         warnings: task.warnings
           ? task.warnings({ limits, hourUtc: doc.hourUtc })
           : [],
+        // A limit on what a real run does now (Delete unused accounts), or null
+        notice: task.notice ? task.notice() : null,
+        // Rules set in code, shown read-only: [{ label, value, note }]
+        rules: task.rules ? task.rules({ limits, hourUtc: doc.hourUtc }) : [],
         limits: limits || null,
         limitError: limitError || null,
         runs: (
@@ -1278,7 +1380,7 @@ function defineAlerts(notifications) {
     refused: 'was refused',
     interrupted: 'was interrupted',
   };
-  const site = () => 'https://' + (process.env.WEB_HOSTNAME || 'localhost');
+  const site = () => 'https://' + (config.get().WEB_HOSTNAME || 'localhost');
   const titleOf = (f) => TITLES.get(f.task) || 'A scheduled task';
   const outcome = (f) => titleOf(f) + ' ' + (words[f.status] || f.status);
   notifications.defineType('task.failed', {

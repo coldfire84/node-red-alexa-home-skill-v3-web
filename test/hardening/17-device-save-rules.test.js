@@ -418,7 +418,7 @@ module.exports = async (t, { app, fixtures }) => {
         { endpointId: b.endpointId, friendlyName: 'Den Lamp' },
       ]);
       assert.equal(taken.status, 400);
-      assert.match(taken.text, /unique names/);
+      assert.match(taken.text, /a different name/);
       const swapped = await post([
         { endpointId: a.endpointId, friendlyName: 'Den Light' },
         { endpointId: b.endpointId, friendlyName: 'Den Light' },

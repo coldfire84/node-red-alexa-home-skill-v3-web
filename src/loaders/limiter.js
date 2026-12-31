@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const nodeRedAlerts = require('../loaders/mqtt').alerts;
 const logger = require('../loaders/logger');
 const Devices = require('../models/devices');
@@ -11,14 +12,15 @@ const { tooManyRequests } = require('../services/too-many-requests');
 // The service's admin, signed in: a browser session that passport has
 // already restored from the server's session store (a forged or expired
 // cookie restores none), whose account, read from the database on this
-// request, is a superuser. The Admin pages poll status routes while they
-// are open, so the admin's pages are not limited at all.
+// request, is an admin (services/admin-role.js). The Admin pages poll
+// status routes while they are open, so the admin's pages are not limited
+// at all.
 function signedInAdmin(req) {
   return (
     typeof req.isAuthenticated === 'function' &&
     req.isAuthenticated() === true &&
     Boolean(req.user) &&
-    req.user.superuser === true
+    require('../services/admin-role').isAdmin(req.user)
   );
 }
 // Routes that check a password or send mail keep the limit for everyone
@@ -270,7 +272,7 @@ async function alertStateLimitReached(username, endpointId) {
         device.friendlyName +
         '] ' +
         'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' +
-        process.env.WEB_HOSTNAME +
+        config.get().WEB_HOSTNAME +
         '/help/troubleshoot/limits for more information.'
     );
   } catch (e) {

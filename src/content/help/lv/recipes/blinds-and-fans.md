@@ -2,7 +2,7 @@
 title: "Žalūzijas un ventilatori"
 summary: Atveriet, aizveriet un novietojiet žalūzijas; iestatiet ventilatora ātrumu.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ related: devices/types, reference/messages
 
 ## Ventilatori {#fans}
 
-Ar Google ventilatora ātrums pienāk kā teksts no `"S1"` līdz `"S10"`; pirms ziņojat to kā `rangeValue`, pārvērtiet to par skaitli. Ja ventilatoram ir saskarne Barošana, izslēgtu ventilatoru ziņojiet ar `power`, nevis ar ātrumu 0.
+Ar Google ventilatora ātrums pienāk kā teksts no `"S1"` līdz `"S10"`. Ja tas ir savienots tieši ar stāvokļa mezglu, tas tiek ziņots kā `rangeValue` no 1 līdz 10. Stāvoklī, ko veido jūsu plūsma, vispirms pārvērtiet to par skaitli. Ja ventilatoram ir saskarne Barošana, izslēgtu ventilatoru ziņojiet ar `power`, nevis ar ātrumu 0.

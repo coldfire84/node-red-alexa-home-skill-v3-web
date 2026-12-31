@@ -81,6 +81,30 @@ const STATES = [
   { name: 'sign-in', url: '/login' },
   { name: 'register', url: '/new-user' },
   {
+    // The form sent empty: the summary of problems and one above each field
+    name: 'register-problems',
+    url: '/new-user',
+    run: "document.getElementById('submit').click(); await wait(1500);",
+  },
+  {
+    // A password typed and shown with the field's Show button
+    name: 'register-password-shown',
+    url: '/new-user',
+    run: "document.getElementById('password').value = 'Typed-Password-1'; document.getElementById('password-toggle').click(); await wait(300);",
+  },
+  {
+    // A taken username (the admin test account's), so no account is
+    // created
+    name: 'register-username-taken',
+    url: '/new-user',
+    run:
+      "const v = (id, x) => { document.getElementById(id).value = x; }; v('username', " +
+      JSON.stringify(ADMIN) +
+      "); v('email', 'a11y-check@example.test'); jQuery('#country').countrySelect('selectCountry', 'gb'); v('password', " +
+      JSON.stringify(PASSWORD) +
+      "); document.getElementById('submit').click(); await wait(1500);",
+  },
+  {
     // The "Check your email" state the page shows once the account is made
     // (as register.js shows it; no account is created by this check)
     name: 'register-done',
@@ -169,11 +193,13 @@ const STATES = [
     run: openModal('[data-user-edit], button[onclick^="editAccount"]'),
   },
   { name: 'admin-user-devices', url: '/admin/user-devices', as: 'admin' },
+  // The site's dialog asking before a device is deleted (the page's only
+  // dialog since the View state window was removed)
   {
     name: 'admin-user-devices-dialog',
     url: '/admin/user-devices',
     as: 'admin',
-    run: openModal('[data-device-state], button[onclick^="viewState"]'),
+    run: "document.querySelector('button[onclick^=\"deleteDevice\"]').click(); await wait(300); if (!document.querySelector('dialog[open]')) throw new Error('no dialog');",
   },
   { name: 'admin-stats', url: '/admin/stats', as: 'admin' },
   {
@@ -186,16 +212,24 @@ const STATES = [
   { name: 'admin-tasks', url: '/admin/tasks', as: 'admin' },
   { name: 'admin-task', url: '/admin/tasks/inactive-accounts', as: 'admin' },
   {
-    name: 'admin-task-count-statistics',
-    url: '/admin/tasks/count-statistics',
+    name: 'admin-task-refresh-analytics',
+    url: '/admin/tasks/refresh-analytics',
     as: 'admin',
   },
+  // Find unused accounts replaces the Unused accounts page: its figures are
+  // on Delete unused accounts (admin-task)
   {
-    name: 'admin-task-count-unused-accounts',
-    url: '/admin/tasks/count-unused-accounts',
+    name: 'admin-task-find-unused-accounts',
+    url: '/admin/tasks/find-unused-accounts',
     as: 'admin',
   },
-  { name: 'admin-unused-accounts', url: '/admin/unused-accounts', as: 'admin' },
+  // The page's dialog asking before a task is turned on or off
+  {
+    name: 'admin-task-switch-dialog',
+    url: '/admin/tasks/find-unused-accounts',
+    as: 'admin',
+    run: "document.querySelector('input[role=switch][data-action=enabled]').click(); await wait(300); if (!document.querySelector('dialog[open]')) throw new Error('no dialog');",
+  },
   // Count again: asks the local stack for a run, and the page says so
   {
     name: 'admin-stats-count-again',
@@ -203,11 +237,15 @@ const STATES = [
     as: 'admin',
     run: "document.querySelector('[data-count-start]').click(); await wait(800);",
   },
+  // Run now on Find unused accounts (the count Unused accounts had): asks
+  // the local stack for a run; the page loads again and says it is running.
+  // Once a run is under way the button is off and the page already says so
   {
     name: 'admin-unused-accounts-count-again',
-    url: '/admin/unused-accounts',
+    url: '/admin/tasks/find-unused-accounts',
     as: 'admin',
-    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
+    reloads: true,
+    run: "const b = document.querySelector('button[data-action=run][data-value=apply]'); if (!b.disabled) b.click();",
   },
   { name: 'not-found', url: '/a11y-no-such-page' },
   // A page in English (UK) opened by a browser in another language: the
@@ -354,8 +392,9 @@ async function openTab(cdp, { width, theme, lang, cookies, error, notice }) {
   });
   const tab = {
     s,
-    async goto(url) {
-      const loaded = new Promise((resolve) => {
+    // Resolves when the page next fires load, or after ms
+    nextLoad(ms) {
+      return new Promise((resolve) => {
         const l = (msg) => {
           if (
             msg.sessionId === sessionId &&
@@ -366,8 +405,14 @@ async function openTab(cdp, { width, theme, lang, cookies, error, notice }) {
           }
         };
         cdp.listeners.add(l);
-        setTimeout(resolve, 15000);
+        setTimeout(() => {
+          cdp.listeners.delete(l);
+          resolve();
+        }, ms);
       });
+    },
+    async goto(url) {
+      const loaded = tab.nextLoad(15000);
       await s('Page.navigate', { url: BASE + url });
       await loaded;
       await tab.eval('document.fonts.ready.then(() => true)');
@@ -431,12 +476,20 @@ async function check(cdp, sessions, state, variant) {
     await tab.eval(
       '(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } window.scrollTo(0, 0); return true; })()'
     );
-    if (state.run)
+    if (state.run) {
+      // A state that loads the page again (reloads) is checked once the
+      // new page has loaded, or after 5 s when it does not load again
+      const loaded = state.reloads ? tab.nextLoad(5000) : null;
       await tab.eval(
         '(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); ' +
           state.run +
           ' return true; })()'
       );
+      if (loaded) {
+        await loaded;
+        await tab.eval('document.fonts.ready.then(() => true)');
+      }
+    }
     await tab.eval(AXE + ';true');
     return await tab.eval(RUN_AXE);
   } finally {

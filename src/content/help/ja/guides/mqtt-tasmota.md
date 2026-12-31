@@ -2,7 +2,7 @@
 title: "MQTT デバイスと Tasmota"
 summary: Tasmota ファームウェアのデバイスのために、家で小さな MQTT ブローカーを動かします。
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/light
 - ユーザー名とパスワードを必須にする（`allow_anonymous false` を設定する）。
 - デバイスごとに別のユーザー名を使い、1 台をほかに影響させずに外せるようにする。
 - 家のネットワーク内にとどめ、インターネットからポートを転送しない。
+
+あるデバイスが別のデバイスのトピックを読んだり変更したりできないようにするには、ACL ファイルを追加します（`mosquitto.conf` の `acl_file`。[Mosquitto のドキュメント](https://mosquitto.org/man/mosquitto-conf-5.html) を参照）。Node-RED にはすべてのトピックを、各デバイスには自分のトピックだけを許可します。
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto は、起動時か、再読み込みを指示されたときにこのファイルを読み込みます。
 
 ## Tasmota {#tasmota}
 

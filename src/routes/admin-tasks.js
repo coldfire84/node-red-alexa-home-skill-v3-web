@@ -1,12 +1,14 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Admin: scheduled tasks (services/scheduled-tasks.js), a list with a page
 // for each task, the admins' alerts
-// (services/notifications.js) and the Unused accounts report
-// (services/unused-accounts-report.js). Mounted under /admin, in English
+// (services/notifications.js). Delete unused accounts shows what it would
+// do now from the last Find unused accounts run (services/
+// unused-accounts-report.js). Mounted under /admin, in English
 // like the other Admin pages.
 //
-// Every route: signed in (else to the sign-in page) and superuser (else
+// Every route: signed in (else to the sign-in page) and an admin (else
 // 403). Actions are JSON from the page's script, with an Origin or Referer
 // (pageRequestOnly), and answer JSON with fixed texts. A change names the
 // task's version it was based on; a stale one is refused (409), so two
@@ -20,19 +22,19 @@ const tasks = require('../services/scheduled-tasks');
 const notifications = require('../services/notifications');
 const report = require('../services/unused-accounts-report');
 const preview = require('../services/preview');
-const { countPage } = require('./count-page');
 const { dayText, timeText } = notifications;
 
 const PREVIEW_REFUSAL = 'Tasks run only on the live site.';
 
+const adminRole = require('../services/admin-role');
 const router = express.Router();
 
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) return next();
   return res.redirect('/login');
 }
-function superuserOnly(req, res, next) {
-  if (req.user && req.user.superuser === true) return next();
+function adminOnly(req, res, next) {
+  if (req.user && adminRole.isAdmin(req.user)) return next();
   return res.status(403).send('Forbidden');
 }
 // JSON from a page on this site only (as /admin/resend): a plain HTML form
@@ -45,11 +47,11 @@ function pageRequestOnly(req, res, next) {
     return res.status(403).json({ error: 'Request origin not allowed' });
   return next();
 }
-const guard = [defaultLimiter, ensureAuthenticated, superuserOnly];
+const guard = [defaultLimiter, ensureAuthenticated, adminOnly];
 
 // Every Admin page shows the alerts that are not resolved or dismissed
 router.use(async (req, res, next) => {
-  if (req.method === 'GET' && req.user && req.user.superuser === true) {
+  if (req.method === 'GET' && req.user && adminRole.isAdmin(req.user)) {
     try {
       res.locals.adminNotices = await notifications.activeAsync();
     } catch (e) {
@@ -61,7 +63,12 @@ router.use(async (req, res, next) => {
 
 /** Dates and times as the Admin pages write them, in UTC. */
 const when = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
-const view = { when, dayText, timeText, reasonText: tasks.reasonText };
+const view = Object.assign({}, require('../services/admin-format'), {
+  when,
+  dayText,
+  timeText,
+  reasonText: tasks.reasonText,
+});
 
 // The change's own outcome is the answer; the status after it is extra
 // (null when it cannot be read), so a change that was made never looks
@@ -94,10 +101,10 @@ router.get('/tasks', ...guard, async (req, res) => {
   try {
     res.render('pages/admin-tasks', {
       user: req.user,
-      status: await tasks.statusAsync(),
+      status: await tasks.statusAsync({ runs: 10 }),
       view,
-      brand: process.env.BRAND,
-      title: 'Scheduled tasks | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Scheduled tasks | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Tasks] Error rendering page', {
@@ -124,13 +131,29 @@ router.get('/tasks/:name', ...guard, async (req, res, next) => {
     const status = await tasks.statusAsync();
     const task = status.tasks.find((t) => t.name === req.params.name);
     if (!task) return next();
+    // Delete unused accounts: what it would do now, from the last Find
+    // unused accounts run (counts only)
+    let found = null;
+    if (task.confirmCounts) {
+      const stored = await report.store.readAsync();
+      const finder = status.tasks.find((t) => t.name === 'find-unused-accounts');
+      const { SETTINGS } = require('../services/inactive-accounts');
+      found = {
+        warnDays: SETTINGS.warnDays,
+        remindDays: SETTINGS.remindDays,
+        at: stored ? stored.at : null,
+        preview: stored && stored.value ? stored.value.deletionPreview || null : null,
+        task: finder || null,
+      };
+    }
     res.render('pages/admin-task', {
       user: req.user,
       status,
       task,
+      found,
       view,
-      brand: process.env.BRAND,
-      title: task.title + ' | Scheduled tasks | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: task.title + ' | Scheduled tasks | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Tasks] Error rendering page', {
@@ -149,6 +172,7 @@ router.post(
       enabled: req.body.enabled,
       version: req.body.version,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );
@@ -162,6 +186,7 @@ router.post(
       hourUtc: req.body.hourUtc,
       version: req.body.version,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );
@@ -173,7 +198,9 @@ router.post(
   action((req) =>
     tasks.requestRunAsync(req.params.name, {
       mode: req.body.mode,
+      expect: req.body.expect,
       by: req.user.username,
+      byId: String(req.user._id),
     })
   )
 );
@@ -199,20 +226,5 @@ router.post(
   }
 );
 
-// The last count of the Count unused accounts task (routes/count-page.js)
-router.get(
-  '/unused-accounts',
-  ...guard,
-  countPage({
-    service: report,
-    task: 'count-unused-accounts',
-    page: '/admin/unused-accounts',
-    heading: 'Unused accounts',
-    template: 'pages/admin-unused-accounts',
-    key: 'report',
-    atOf: (r) => r.at,
-    locals: () => ({ view }),
-  })
-);
 
 module.exports = router;

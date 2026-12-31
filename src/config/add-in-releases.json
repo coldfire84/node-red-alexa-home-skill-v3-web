@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-31",
+  "latest": "0.5.0",
+  "oldestSupported": "0.5.0",
+  "releaseLines": [
+    "0.5"
+  ],
+  "knownProblems": []
+}

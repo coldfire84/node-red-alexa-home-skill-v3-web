@@ -1,6 +1,6 @@
 <%- include('../fragments/header'); -%>
 <%
-  // Admin, Privacy requests (routes/admin-data-requests.js): find an
+  // Admin, Data requests (routes/admin-data-requests.js): find an
   // account, export its data or erase it when its owner asks. The account
   // details come from the page's script (admin-data-requests.js), never
   // from a URL. Panels: site.css, "Admin panels".
@@ -12,7 +12,7 @@
 <div id="admin-data-requests" data-csrf="<%= csrfToken %>" data-admin="<%= user.username %>" data-preview="<%= livePreview ? '1' : '0' %>">
   <header class="con-head">
     <div>
-      <h1>Privacy requests</h1>    </div>
+      <h1>Data requests</h1>    </div>
   </header>
 
   <section class="pnl" aria-labelledby="dr-find-heading">

@@ -41,8 +41,7 @@
 // first verification of the name later replaces the message.
 // Every publish and clear goes through one rate limiter (ratePerSecond).
 //
-// Nothing is published on notification/ while NODE_RED_NOTIFICATIONS=0,
-// or while start-up found an unsafe or unreadable notification ACL
+// Nothing is published on notification/ while start-up found an unsafe or unreadable notification ACL
 // (services/broker-acls.js), or for a username that is not one safe topic
 // level, or for an account that is unverified, being deleted or gone.
 ///////////////////////////////////////////////////////////////////////////
@@ -53,8 +52,8 @@ const { notificationSystemTopic } = require('./mqtt-topics');
 const { revisionOf } = require('./devices-revision');
 
 const options = {
-  // NODE_RED_NOTIFICATIONS=0 switches publishing on notification/ off
-  enabled: process.env.NODE_RED_NOTIFICATIONS !== '0',
+  // Publishing on notification/ (tests switch it off)
+  enabled: true,
   // Every system publish (change, republish, clear), at most this many a second
   ratePerSecond: 100,
   // The wait for the broker to acknowledge one publish

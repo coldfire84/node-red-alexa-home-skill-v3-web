@@ -2,7 +2,7 @@
 title: "Gaismas: ieslēgt, izslēgt un spilgtums"
 summary: Ieslēdziet un izslēdziet gaismu, iestatiet tās spilgtumu un rādiet tās stāvokli Alexa un Google lietotnēs.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Katrā ziņojumā ir arī `msg.name` (ierīces nosaukums) un `msg.acknowledge`. 
 
 ## Gaismas stāvokļa rādīšana {#state}
 
-Plūsma katru komandu sūta arī stāvokļa mezglam, tāpēc Alexa un Google lietotnes rāda, vai gaisma ir ieslēgta vai izslēgta un kādu spilgtumu iestatījāt. Relatīvas izmaiņas ("brighter") netiek pārvērstas par stāvokli: lai tās rādītu, ziņojiet gaismas patieso spilgtumu no savas plūsmas (skatiet [stāvokļa ziņošana](/help/state/report-state)).
+Plūsma katru komandu sūta arī stāvokļa mezglam, tāpēc Alexa un Google lietotnes rāda, vai gaisma ir ieslēgta vai izslēgta un kādu spilgtumu iestatījāt. Komandām "brighter" un "dim" stāvokļa mezgls pieskaita izmaiņu pēdējam spilgtumam, ko tas ziņoja. Pēc Node-RED startēšanas tas spilgtumu vēl nezina, tāpēc, kad varat, ziņojiet gaismas patieso spilgtumu no savas plūsmas (skatiet [stāvokļa ziņošana](/help/state/report-state)).

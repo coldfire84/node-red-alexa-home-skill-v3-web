@@ -2,8 +2,8 @@
 // Account linking starts only for a redirect URL registered for the client.
 // Each client has an exact list of redirect URLs, kept on Admin, Services:
 // a redirect_uri must be one of them, character for character. A client
-// whose list is still empty falls back to its redirect hosts, https only,
-// and every such start is logged so the list can be filled in.
+// whose list is empty cannot start linking: its redirect hosts are not a
+// fallback.
 const assert = require('assert/strict');
 const path = require('path');
 const request = require('supertest');
@@ -57,22 +57,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
-  await t.test('with an empty list, an https address on a redirect host starts and is logged', async () => {
-    const application = await fixtures.createApplication('layla.amazon.com');
-    const { result, lines } = await logged(() => start(application, VENDOR));
-    assert.equal(result.status, 200);
-    const warnings = lines.filter((l) => l.startsWith('warn') && /host only/.test(l));
-    assert.equal(warnings.length, 1, 'one warning per start: ' + lines.join(' | '));
-    assert.ok(warnings[0].includes(application.title), 'names the client');
+  await t.test('with an empty list, nothing starts linking, an address on a redirect host included', async () => {
+    const application = await fixtures.createApplication('layla.amazon.com', []);
+    for (const redirect of [VENDOR, 'http://layla.amazon.com/api/skill/link/M2REDIRECTTEST', 'ftp://layla.amazon.com/x']) {
+      const { result, lines } = await logged(() => start(application, redirect));
+      assert.equal(result.status, 400, redirect);
+      assert.equal(result.headers.location, undefined, redirect);
+      assert.match(result.text, /<main id="main" class="auth-page">/, 'the linking error page: ' + redirect);
+      const refused = lines.filter((l) => l.startsWith('warn') && /Linking request refused/.test(l));
+      assert.equal(refused.length, 1, 'one warning per start: ' + lines.join(' | '));
+      assert.ok(refused[0].includes('no redirect URLs are registered for ' + application.title), 'names the client');
+    }
   });
 
-  await t.test('with an empty list, http and other schemes are refused', async () => {
-    const application = await fixtures.createApplication('layla.amazon.com');
-    for (const redirect of ['http://layla.amazon.com/api/skill/link/M2REDIRECTTEST', 'ftp://layla.amazon.com/x']) {
-      const res = await start(application, redirect);
-      assert.equal(res.status, 400, redirect);
-      assert.equal(res.headers.location, undefined, redirect);
-    }
+  await t.test('a list in the database with only empty entries counts as no list', async () => {
+    const application = await fixtures.createApplication('layla.amazon.com', ['']);
+    assert.equal((await start(application, VENDOR)).status, 400);
+    assert.equal((await start(application, '')).status, 400);
   });
 
   const service = await Account.findOne({ username: process.env.MQTT_USER });
@@ -80,7 +81,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const stored = async (id) => (await oauthModels.Application.findById(id).lean()) || {};
 
   await t.test('Admin, Services edits the list; the redirect hosts stay as they are', async () => {
-    const application = await fixtures.createApplication('layla.amazon.com');
+    const application = await fixtures.createApplication('layla.amazon.com', []);
     const res = await admin
       .post('/admin/service/' + application._id)
       .set('Origin', SITE_ORIGIN)
@@ -92,11 +93,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(doc.oauth_secret, application.oauth_secret);
     assert.equal((await start(application, VENDOR)).status, 200);
     assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/OTHER')).status, 400);
-    // Emptying the list goes back to the host match
+    // Emptying the list stops linking for the client: no host match
     const cleared = await admin.post('/admin/service/' + application._id).set('Origin', SITE_ORIGIN).send({ title: application.title, redirect_uris: [] });
     assert.equal(cleared.status, 201);
     assert.deepEqual((await stored(application._id)).redirect_uris, []);
-    assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/OTHER')).status, 200);
+    assert.equal((await start(application, 'https://layla.amazon.com/api/skill/link/OTHER')).status, 400);
+    assert.equal((await start(application, VENDOR)).status, 400);
   });
 
   await t.test('an entry with capitals in the host or the default port is refused, not rewritten', async () => {
@@ -156,16 +158,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual((await stored(application._id)).redirect_uris, [VENDOR]);
   });
 
-  await t.test('the Services page shows each list, and says when a client matches by host only', async () => {
+  await t.test('the Services page shows each list, and says when a client cannot link', async () => {
     const listed = await fixtures.createApplication('listed.example.test', ['https://listed.example.test/cb/1']);
-    const hostOnly = await fixtures.createApplication('host-only.example.test');
+    const hostOnly = await fixtures.createApplication('host-only.example.test', []);
     const page = await admin.get('/admin/services');
     assert.equal(page.status, 200);
-    assert.match(page.text, /<th scope="col">Redirect URLs<\/th>/);
-    assert.ok(page.text.includes('<li>https://listed.example.test/cb/1</li>'));
-    const row = (title) => page.text.slice(page.text.indexOf('>' + title + '<'), page.text.indexOf('</tr>', page.text.indexOf('>' + title + '<')));
-    assert.match(row(hostOnly.title), /<span class="chip chip-review">Host match only<\/span>/);
-    assert.doesNotMatch(row(listed.title), /Host match only/);
+    assert.match(page.text, /<dt>Redirect URLs<\/dt>/);
+    assert.ok(page.text.includes('<li><code>https://listed.example.test/cb/1</code></li>'));
+    const row = (title) => page.text.slice(page.text.indexOf('>' + title + ' <'), page.text.indexOf('</section>', page.text.indexOf('>' + title + ' <')));
+    assert.match(row(hostOnly.title), /<span class="sp crit">No redirect URLs: linking is refused<\/span>/);
+    assert.match(row(listed.title), /<span class="sp ok">Exact redirect URLs<\/span>/);
+    assert.doesNotMatch(row(listed.title), /Linking is refused/);
+    assert.doesNotMatch(page.text, /Host match only|match by redirect domain/);
     assert.match(page.text, /<textarea class="form-control font-monospace" id="redirectUris"/);
     const js = (await admin.get('/static/js/admin-services.js')).text;
     assert.match(js, /redirect_uris: field\('redirectUris'\)\.value\.split\('\\n'\)/);

@@ -71,7 +71,7 @@ function batches(endpoints) {
  */
 async function sendDiscoveryReportsAsync(
   user,
-  { devices = [], deleted = [], readOnly = false }
+  { devices = [], deleted = [], readOnly = false, cancelled }
 ) {
   const results = [];
   const events = [];
@@ -86,10 +86,21 @@ async function sendDiscoveryReportsAsync(
     events.push(['AddOrUpdateReport', endpoints]);
   }
   for (const [name, endpoints] of events) {
+    // cancelled(): the account is being deleted (notify.js); nothing more
+    // goes to Amazon
+    if (cancelled && cancelled())
+      return {
+        ok: false,
+        results: results.concat({
+          kind: name,
+          ok: false,
+          outcome: 'cancelled',
+        }),
+      };
     const result = await gateway.sendEventAsync(
       user,
       discoveryEvent(name, endpoints),
-      { kind: name, readOnly }
+      { kind: name, readOnly, cancelled }
     );
     results.push(
       Object.assign({ kind: name, endpoints: endpoints.length }, result)

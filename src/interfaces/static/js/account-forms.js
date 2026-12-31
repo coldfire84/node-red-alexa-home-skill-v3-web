@@ -56,6 +56,7 @@
     var xhr = new XMLHttpRequest();
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+    if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
       button.disabled = false;

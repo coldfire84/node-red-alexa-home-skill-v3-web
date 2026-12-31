@@ -17,6 +17,8 @@ const gHomeFunc = require('../services/func-ghome');
 const buildSyncDeviceAsync =
   require('../services/func-ghome').buildSyncDeviceAsync;
 const googleExecute = require('../services/google-execute');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
 const asyncRoute = require('../services/async-route');
 const validateCommandAsync =
   require('../services/func-ghome').validateCommandAsync;
@@ -24,6 +26,11 @@ const servicesFunc = require('../services/func-services');
 const { userRef } = require('../services/platform-http');
 const { seenBy } = require('../services/last-seen');
 const usage = require('../services/usage');
+// Per-account history (only with RECORD_TRAFFIC=1)
+const activity = require('../services/activity');
+// Devices Alexa or Google still lists after they were deleted here
+const staleDevices = require('../services/stale-devices');
+const { performance } = require('perf_hooks');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
 // Google's servers send for many customers: limited per account once
 // authenticated, and by address only for requests that fail authentication
@@ -39,7 +46,6 @@ const removeUserServices = servicesFunc.removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
 ///////////////////////////////////////////////////////////////////////////
 // Main GHome Action API
 ///////////////////////////////////////////////////////////////////////////
@@ -186,28 +192,57 @@ router.post(
           var refusals = {
             challengeNeeded: 'challenge',
             valueOutOfRange: 'invalidValue',
+            // Google still lists a device deleted here: one Request Sync
+            // (services/stale-devices.js), counted on the user's side
+            deviceNotFound: 'unknownDevice',
           };
+          if (
+            plan.some(
+              (entry) =>
+                entry.result && entry.result.errorCode === 'deviceNotFound'
+            )
+          )
+            staleDevices.google(req.user);
           for (let entry of plan) {
             if (!entry.result) continue;
             counts.command(
               'google',
               nameFor(entry.id),
               refusals[entry.result.errorCode] || 'failed',
-              requestId + ':' + entry.id
+              requestId + ':' + entry.id,
+              { endpointId: entry.id }
             );
           }
+          // Where the time goes: one timing for the request, to the last
+          // device's answer
+          var timing = usage.timing(req);
           googleExecute.dispatch(plan, {
             requestId: requestId,
             user: req.user,
             res: res,
             ongoingCommands: ongoingCommands,
-            publish: (topic, message, callback) =>
-              mqttClient.publish(topic, message, callback),
+            publish: (topic, message, callback) => {
+              if (timing.c === undefined) timing.c = performance.now();
+              return mqttClient.publish(topic, message, callback);
+            },
+            // Answer a device at once when its command will obviously fail
+            // (services/fast-answers.js), in the same synchronous step as
+            // the publish
+            early: (entry, messageIds) =>
+              fastAnswers.decide({
+                platform: 'google',
+                username: req.user.username,
+                endpointId: entry.id,
+                messageIds: messageIds,
+                connected: mqttClient.connected,
+              }),
+            onTimeout: () => fastAnswers.timedOut(req.user.username),
             entryFields: (entry) => ({
               usage: counts.tracker(
                 'google',
                 nameFor(entry.id),
-                requestId + ':' + entry.id
+                requestId + ':' + entry.id,
+                { endpointId: entry.id, timing: timing, res: res }
               ),
             }),
             // Counted once per device, when its result is known
@@ -229,6 +264,9 @@ router.post(
               req.user.username
           );
           // ssendEventUid(req.path, "QUERY", "GHome QUERY Event", req.ip, req.user.username, req.headers['user-agent']);
+          // A state query, for the account's history
+          var queried = usage.forUser(req.user).account;
+          if (queried) activity.query(queried, 'google');
           // Find associated user for command
           var user = await Account.find({ username: req.user.username });
           // Find users devices
@@ -261,6 +299,9 @@ router.post(
                   status: 'ERROR',
                   errorCode: 'deviceNotFound',
                 };
+                // Google still lists a device deleted here
+                // (services/stale-devices.js)
+                staleDevices.google(req.user);
               }
             })
           );

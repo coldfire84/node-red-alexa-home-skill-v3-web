@@ -1,10 +1,11 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
-// Admin, Privacy requests (services/data-requests.js): find an account, show
+// Admin, Data requests (services/data-requests.js): find an account, show
 // what is held about it, download its data and delete it. Mounted under
 // /admin, in English like the other Admin pages.
 //
-// Every route: signed in (else to the sign-in page) and superuser (else
+// Every route: signed in (else to the sign-in page) and an admin (else
 // 403). Searches and actions are POSTs, so no username or address is in a
 // URL or the access log. They are JSON from this site's page (Origin or
 // Referer, as the other Admin actions) and carry the session's CSRF token
@@ -18,14 +19,15 @@ const preview = require('../services/preview');
 const dataRequests = require('../services/data-requests');
 const notifications = require('../services/notifications');
 
+const adminRole = require('../services/admin-role');
 const router = express.Router();
 
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) return next();
   return res.redirect('/login');
 }
-function superuserOnly(req, res, next) {
-  if (req.user && req.user.superuser === true) return next();
+function adminOnly(req, res, next) {
+  if (req.user && adminRole.isAdmin(req.user)) return next();
   return res.status(403).send('Forbidden');
 }
 function noStore(req, res, next) {
@@ -50,7 +52,7 @@ function pageRequestOnly(req, res, next) {
       .json({ error: 'This page has expired. Reload it and try again.' });
   return next();
 }
-const guard = [defaultLimiter, ensureAuthenticated, superuserOnly, noStore];
+const guard = [defaultLimiter, ensureAuthenticated, adminOnly, noStore];
 const post = [...guard, pageRequestOnly];
 
 const SERVER_ERROR = 'The server had a problem. Check the app log.';
@@ -83,8 +85,8 @@ router.get('/data-requests', ...guard, async (req, res) => {
       adminNotices,
       recent: await dataRequests.recentAsync(),
       livePreview: preview.enabled(),
-      brand: process.env.BRAND,
-      title: 'Privacy requests | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Data requests | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Data requests] Error rendering page', {
@@ -118,6 +120,7 @@ router.post(
       id: body(req).id,
       email: body(req).email,
       by: req.user.username,
+      byId: String(req.user._id),
     });
     res.set(
       'Content-Disposition',
@@ -136,6 +139,7 @@ router.post(
       username: body(req).username,
       email: body(req).email,
       by: req.user.username,
+      byId: String(req.user._id),
     });
     res.json(Object.assign(out, { recent: await dataRequests.recentAsync() }));
   })

@@ -9,14 +9,17 @@
 // reconnect) and read its own state/, response/ and presence/. From 0.60
 // the app writes the narrow documents at start-up, beside the old ones
 // (src/services/mqtt-topics.js PATTERN_ACLS): command/ and message/ read
-// and subscribe (acc 1 and 4); state/, response/, presence/ and
-// availability/ publish only (acc 2). This script removes the acc 3 ones.
+// and subscribe (acc 1 and 4); state/, response/ and availability/
+// publish only (acc 2). This script removes the acc 3 ones. presence/ had
+// an acc 3 document too; it is retired, and scripts/remove-presence-
+// topic.js deletes its documents whatever their access value, so this
+// script no longer touches it.
 // availability/ is new in 0.60 and never had an acc 3 document: its narrow
 // document is written like the others, and the way back leaves it.
 //
 // --apply, in this order, so accounts never lose access on the way:
 //   1. the narrow documents are written where missing
-//   2. the acc 3 documents of the five patterns are deleted
+//   2. the acc 3 documents of the four patterns are deleted
 //   3. it waits for the broker's ACL cache (BROKER_ACL_CACHE_SECONDS, 30
 //      by default, plus 5 s), so accounts can no longer publish there
 //   4. retained messages are handled, as the service account, at most 50
@@ -44,7 +47,7 @@
 // (its clears would be dropped).
 //
 // The way back (--rollback --apply): the acc 3 documents are written
-// first, then the narrow ones of the five kinds deleted (not
+// first, then the narrow ones of the four kinds deleted (not
 // notification/ or availability/, which are left as they are: neither had
 // an acc 3 document to go back to). Retained messages that were cleared
 // stay cleared.
@@ -73,6 +76,7 @@
 // Exit status: 0 done; 1 failed or refused; 2 usage error. Output is counts
 // only: no usernames, ids or topics. Running it again changes nothing.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const crypto = require('crypto');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
@@ -127,7 +131,7 @@ const narrowAcls = () => {
   return PATTERN_ACLS.filter((a) => a.topic !== NOTIFICATION_PATTERN);
 };
 const wideAcls = () => topicsModule().WIDE_PATTERN_ACLS;
-// The narrow documents the way back deletes: those of the five kinds that
+// The narrow documents the way back deletes: those of the four kinds that
 // had an acc 3 document (not availability)
 const rollbackAcls = () => {
   const wide = wideAcls().map((a) => a.topic);
@@ -388,7 +392,7 @@ async function applyNarrowAsync(
 
 /**
  * The way back. Dry run: counts. apply: writes the acc 3 documents, then
- * deletes the narrow ones of the five kinds (never notification/ or
+ * deletes the narrow ones of the four kinds (never notification/ or
  * availability/).
  */
 async function rollbackAsync(db, { apply, log }) {
@@ -502,12 +506,12 @@ function rollbackReport(c, apply) {
  */
 async function connectBroker() {
   const mqtt = require('mqtt');
-  const port = process.env.MQTT_PORT || '1883';
+  const port = config.get().MQTT_PORT || '1883';
   const client = mqtt.connect(
-    process.env.MQTT_URL || 'mqtt://mosquitto:' + port,
+    config.get().MQTT_URL || 'mqtt://mosquitto:' + port,
     {
-      username: process.env.MQTT_USER,
-      password: process.env.MQTT_PASSWORD,
+      username: config.get().MQTT_USER,
+      password: config.get().MQTT_PASSWORD,
       clientId: 'NRSmartHome_narrow_' + crypto.randomBytes(4).toString('hex'),
       clean: true,
       reconnectPeriod: 0,
@@ -578,7 +582,7 @@ async function connectBroker() {
 
 /** The wait for the broker's ACL cache, in ms. */
 function cacheWaitMs() {
-  const seconds = Number(process.env.BROKER_ACL_CACHE_SECONDS || 30);
+  const seconds = Number(config.get().BROKER_ACL_CACHE_SECONDS);
   return (
     (Number.isFinite(seconds) && seconds >= 0 ? seconds : 30) * 1000 + 5000
   );
@@ -589,6 +593,7 @@ async function main(o) {
     path: path.join(__dirname, '..', '.env'),
     quiet: true,
   });
+  config.reload();
   if (require('../src/services/preview').enabled())
     throw new Refused(
       'refused in preview mode (PREVIEW_MODE=1): run it in the live app'
@@ -611,7 +616,7 @@ async function main(o) {
     const counts = await narrowAsync(mongoose.connection.db, {
       apply: o.apply,
       clearState: o['clear-state'],
-      serviceUser: process.env.MQTT_USER,
+      serviceUser: config.get().MQTT_USER,
       broker,
       waitAsync: () => {
         console.log(

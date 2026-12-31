@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The site's languages: message files in src/locales (one per language,
 // regional files holding only what differs from their base language), read
@@ -48,7 +49,7 @@ const REGIONAL_FILES = { 'en-US': 'en', 'es-MX': 'es', 'pt-PT': 'pt' };
 // A pseudo-language for tests only: every message marked and accented, so a
 // page in it shows any text that does not come from the message files
 const PSEUDO = 'en-XA';
-const pseudoEnabled = () => process.env.NODE_ENV === 'test';
+const pseudoEnabled = () => config.get().NODE_ENV === 'test';
 
 // Values put into messages: escaped in tHtml only
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -264,6 +265,21 @@ function translator(locale) {
     timeStyle: 'short',
     timeZone: 'UTC',
   });
+  // A day in the week's charts: "Thu 24" in UK English
+  const days = new Intl.DateTimeFormat(intlCode, {
+    weekday: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  // A recent moment in a table: "31 Dec, 01:09" in UK English (UTC)
+  const shortMoments = new Intl.DateTimeFormat(intlCode, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+  });
   const result = {
     locale: code,
     t,
@@ -273,6 +289,8 @@ function translator(locale) {
     formatDate: (d) => dates.format(d instanceof Date ? d : new Date(d)),
     formatDateTime: (d) =>
       moments.format(d instanceof Date ? d : new Date(d)) + ' UTC',
+    formatDay: (d) => days.format(d instanceof Date ? d : new Date(d)),
+    formatShort: (d) => shortMoments.format(d instanceof Date ? d : new Date(d)),
   };
   translators.set(code, result);
   return result;

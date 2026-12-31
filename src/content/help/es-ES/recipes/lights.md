@@ -2,7 +2,7 @@
 title: "Luces: encender, apagar y brillo"
 summary: Enciende y apaga una luz, ajusta su brillo y muestra su estado en las apps de Alexa y Google.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Cada mensaje lleva también `msg.name` (el nombre del dispositivo) y `msg.acknow
 
 ## Mostrar el estado de la luz {#state}
 
-El flujo envía cada orden también al nodo de estado, así que las apps de Alexa y Google muestran la luz encendida o apagada y con el brillo que pediste. Los cambios relativos («sube») no se convierten en estado: para mostrarlos, informa desde tu flujo del brillo real de la luz (consulta [informar del estado](/help/state/report-state)).
+El flujo envía cada orden también al nodo de estado, así que las apps de Alexa y Google muestran la luz encendida o apagada y con el brillo que pediste. Para «sube» y «baja», el nodo de estado suma el cambio al último brillo del que informó. Después de arrancar Node-RED todavía no conoce el brillo, así que, cuando puedas, informa desde tu flujo del brillo real de la luz (consulta [informar del estado](/help/state/report-state)).

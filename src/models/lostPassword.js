@@ -17,6 +17,11 @@ var LostPassword = new Schema({
   // email-change.js resetWithLinkAsync). Unset on links made before 0.58:
   // they work only while no change is pending and the revision is 0.
   revision: { type: Number },
+  // The account's passwordRevision when the link was made: the link resets
+  // the password only while the account still has it, so once any reset
+  // or change has been written every older link is dead. Unset on links
+  // made before 0.62: they are refused.
+  passwordRevision: { type: Number },
   createdDate: {
     type: Date,
     expires: 86400,

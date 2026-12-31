@@ -2,11 +2,11 @@
 title: "Termostaty: temperatura i tryb"
 summary: Ustawiaj temperaturę docelową i tryb oraz pokazuj temperaturę w pomieszczeniu.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Typ urządzenia:** Termostat/ HVAC. **Interfejs:** Termostat (dodaj Czujnik temperatury, aby raportować temperaturę w pomieszczeniu). Wybierz tryby, które ma Twoje ogrzewanie; Grzanie lub Chłodzenie jest wymagane. Włącz **Raportuj stan**.
+**Typ urządzenia:** Termostat/ HVAC. **Interfejs:** Termostat (dodaj Czujnik temperatury, aby raportować temperaturę w pomieszczeniu). Wybierz tryby, które ma Twoje ogrzewanie; Grzanie lub Chłodzenie jest wymagane. Włącz **Raportuj stan**. Termostat ma jedną temperaturę docelową: termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane.
 
 ```warning
 Google zawsze używa stopni Celsjusza, niezależnie od skali ustawionej dla urządzenia. Dla termostatu sterowanego przez Google używaj stopni Celsjusza.
@@ -42,4 +42,8 @@ Funkcja zapamiętuje temperaturę docelową i tryb, raportuje je jako stan i prz
 | „raise the temperature” (tylko Alexa) | `AdjustTargetTemperature` | `1` lub `-1` |
 | „set to heat” | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` lub `ON` (tylko Google) |
 
-Polecenia Alexy zawierają też `msg.temperatureScale` (`CELSIUS` lub `FAHRENHEIT`). Temperatura spoza zakresu ustawionego dla urządzenia jest odrzucana, zanim dotrze do Twojego przepływu; zmiany względne nie są sprawdzane, więc pilnuj limitów swojego ogrzewania w funkcji.
+Polecenia temperatury zawierają też `msg.temperatureScale`: `CELSIUS` lub `FAHRENHEIT` od Alexy, zawsze `CELSIUS` od Google. Temperatura spoza zakresu ustawionego dla urządzenia jest odrzucana, zanim dotrze do Twojego przepływu; zmiany względne nie są sprawdzane, więc pilnuj limitów swojego ogrzewania w funkcji.
+
+## Tryb Wł. {#on}
+
+Wł. to tryb Google. Gdy Google włącza termostat, Twój przepływ dostaje `SetThermostatMode` z `ON`. Google ma na myśli „wróć do trybu sprzed wyłączenia”. Węzeł stanu nie przyjmuje `ON` jako `thermostatMode`, więc go nie zgłaszaj. Przełącz ogrzewanie z powrotem na ostatni tryb i zgłoś ten tryb, np. `HEAT`. Przepływ powyżej tak robi.

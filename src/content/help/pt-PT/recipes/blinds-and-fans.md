@@ -2,7 +2,7 @@
 title: "Estores e ventoinhas"
 summary: Abra, feche e posicione estores; defina a velocidade das ventoinhas.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Este fluxo é para um estore com um módulo de estores Tasmota. Guarda a posiç�
 
 ## Ventoinhas {#fans}
 
-Com o Google, a velocidade de uma ventoinha chega como texto, de `"S1"` a `"S10"`; converta-a num número antes de a comunicar como `rangeValue`. Se a ventoinha tiver a interface Energia, comunique uma ventoinha desligada com `power`, e não com uma velocidade de 0.
+Com o Google, a velocidade de uma ventoinha chega como texto, de `"S1"` a `"S10"`. Ligada diretamente ao nó de estado, é comunicada como `rangeValue` de 1 a 10. No estado que o seu fluxo cria, converta-a primeiro num número. Se a ventoinha tiver a interface Energia, comunique uma ventoinha desligada com `power`, e não com uma velocidade de 0.

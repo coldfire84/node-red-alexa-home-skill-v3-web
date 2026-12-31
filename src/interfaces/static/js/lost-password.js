@@ -24,6 +24,8 @@
     var xhr = new XMLHttpRequest();
     xhr.open('POST', form.getAttribute('action') || '/lost-password', true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+    if (window.siteCsrf && window.siteCsrf())
+      xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
       button.disabled = false;

@@ -1,4 +1,4 @@
-/* Admin, Privacy requests (/admin/data-requests): find an account, show
+/* Admin, Data requests (/admin/data-requests): find an account, show
    what is held about it, export its data or erase it. Every request is a
    JSON POST with the session's CSRF token in the X-CSRF-Token header.
    Account details are written with textContent only. */

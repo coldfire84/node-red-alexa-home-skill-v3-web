@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Anonymous daily usage totals
 ///////////////////////////////////////////////////////////////////////////
@@ -7,7 +8,8 @@
 // names, ids or values are stored. Command names are counted only when
 // they are on the lists of directives and commands the service supports
 // (ALEXA_DIRECTIVES, GOOGLE_COMMANDS); any other name counts as "other".
-// Commands from the superuser and from disabled accounts are not counted.
+// Commands from superusers, admin and service accounts and from disabled
+// accounts are not counted.
 // A retry of the same Alexa messageId or Google requestId (and device)
 // within DEDUPE_MS counts once.
 //
@@ -41,8 +43,48 @@
 //       counter {platform, result: sent | left_out}
 //   notifications.<platform>.<outcome>       smarthome.device_changes.notifications
 //   stateReports.received                    smarthome.state_reports
+//   hours.<platform>.<00-23>                 commands per UTC hour
+//   lat.<platform>.<part>.<bucket>           smarthome_command_duration_seconds
+//       (part total) and smarthome_command_stage_duration_seconds (parts
+//       service, node_red, relay), in the buckets of services/metrics.js
+//       (le5 ... le2000, inf: inclusive upper bounds in ms). total: from
+//       the request reaching the web app to its reply handed to the
+//       network, for commands sent to Node-RED and waited for (answers at
+//       once and refusals before sending are left out). service: the
+//       web's own time, before the publish and after the answer; node_red:
+//       publish to the answer handled (answered commands only); relay
+//       (Alexa): the skill's X-Relay-Start to the request reaching the
+//       web, across two clocks, rounded to 10 ms
+//   lat.<platform>.avg.<r|n>.{n,total,service,node_red,relay}
+//       count and sums of ms for one cohort: commands answered in time
+//       with every part measured, r with a valid relay time, n without
+//   lat.<platform>.flow.{n,ms}               the add-in's own handling time
+//       (handledMs in its answer, later add-ins), count and sum of ms
+//   lat.alexa.relayDropped                   smarthome_relay_header_rejected_total
+//   avail.upMinutes, avail.offlineMinutes    each minute the process ran,
+//       and each one it ran but was not announcing itself online
+//   gsync.calls, gsync.failed                Google Request Sync calls
+//   gaps.<reason>                            per-account history for the
+//       day may be incomplete (services/activity.js)
+// The older latency.<platform>.<bucket> fields above are still written
+// for the current Statistics page; days from this release on also have
+// lat.*, which measures a different span (see services/metrics.js).
+//
+// One count, every reader: command() is the one place a command is
+// counted. In the same call it updates the metrics endpoint
+// (services/metrics.js), the account's history (services/activity.js, only
+// with RECORD_TRAFFIC=1) and its last commands (services/recent-commands.js,
+// the same switch), with the same outcome and the same bucket, so the
+// figures agree. Counting never throws into the command path.
 const mongoose = require('mongoose');
+const { performance } = require('perf_hooks');
 const logger = require('../loaders/logger');
+// The service metrics (/metrics), per-account history and last commands:
+// fed from the same calls as the daily totals (see "One count, every
+// reader" below)
+const metrics = require('./metrics');
+const activity = require('./activity');
+const recentCommands = require('./recent-commands');
 
 const PLATFORMS = ['alexa', 'google'];
 /** How a command ended. */
@@ -52,6 +94,9 @@ const OUTCOMES = [
   'timeout', // no answer in time
   'late', // answered after the platform stopped waiting (Alexa: 1.5 s)
   'bridgeOffline', // answered at once: the account's Node-RED is offline
+  'deviceOffline', // answered at once: no online install has the device
+  'notAnswering', // answered at once: the account's Node-RED is not answering
+  'unknownDevice', // the account has no such device: Alexa or Google still lists it
   'invalidValue', // refused before sending: outside the device's limits
   'challenge', // Google asked for a PIN or a confirmation first
   'failed', // refused or failed in the service itself
@@ -83,7 +128,7 @@ function msFromEnv(value, fallback) {
 }
 /** How long each platform waits for an answer (see the comment above). */
 const DEADLINE_MS = {
-  alexa: msFromEnv(process.env.ALEXA_COMMAND_DEADLINE_MS, 1500),
+  alexa: 1500,
   google: 2000,
 };
 // Retries of one request (same messageId or requestId) count once. When
@@ -212,6 +257,23 @@ const knownName = (platform, name) =>
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const dayOf = (date) => date.toISOString().slice(0, 10);
+const MINUTE_MS = 60 * 1000;
+
+// The skill relay's clock check (Alexa only): the header must be a whole
+// number of ms since the epoch, and the request must reach the web app
+// between 50 ms before and 3 s after it, or it is dropped (counted)
+const RELAY_MIN_MS = -50;
+const RELAY_MAX_MS = 3000;
+/** The relay time in ms (rounded to 10 ms, at least 0), or null. */
+function relayMs(header, receivedWall) {
+  const text = Array.isArray(header) ? header[0] : header;
+  if (typeof text !== 'string' || !/^\d{1,15}$/.test(text.trim())) return null;
+  const start = Number(text.trim());
+  const at = Number.isFinite(receivedWall) ? receivedWall : Date.now();
+  const ms = at - start;
+  if (!(ms >= RELAY_MIN_MS && ms <= RELAY_MAX_MS)) return null;
+  return Math.max(0, Math.round(ms / 10) * 10);
+}
 
 const NAME_PART = /^[A-Za-z][A-Za-z0-9]{0,39}$/;
 /**
@@ -262,6 +324,8 @@ function createUsage(options = {}) {
     maxPendingDays: MAX_PENDING_DAYS,
     deadlines: DEADLINE_MS,
     now: () => new Date(),
+    // The monotonic clock for command times (ms)
+    clock: () => performance.now(),
     collection: () => mongoose.connection.collection('usagedays'),
   };
   Object.assign(settings, options);
@@ -295,7 +359,7 @@ function createUsage(options = {}) {
   }
 
   function add(path, n = 1) {
-    if (!(n > 0)) return;
+    if (!(n > 0) || !Number.isFinite(n)) return;
     const day = dayOf(settings.now());
     let counts = pending.get(day);
     if (!counts) {
@@ -308,28 +372,158 @@ function createUsage(options = {}) {
   /**
    * Count one command. latencyMs: time to the answer from Node-RED, when
    * there was one. key: the request's id (Alexa messageId, Google
-   * requestId and device), so a retry counts once.
+   * requestId and device), so a retry counts once. context (from
+   * forUser): account ({ id, username }), endpointId, and for a command
+   * sent to Node-RED timing (timing()) and res (the response, whose finish
+   * ends the timed span).
    */
-  function command(platform, name, outcome, latencyMs, key) {
-    if (!PLATFORMS.includes(platform) || !OUTCOMES.includes(outcome)) return;
-    if (!firstTime(key && platform + ':' + key)) return;
-    // Only known names become part of a field path
-    const counted = knownName(platform, name);
-    add('commands.' + platform + '.' + counted + '.' + outcome);
-    if (outcome === 'timeout') add('latency.' + platform + '.timeout');
-    else if (typeof latencyMs === 'number' && latencyMs >= 0) {
-      add('latency.' + platform + '.' + latencyField(latencyMs));
+  function command(platform, name, outcome, latencyMs, key, context = {}) {
+    try {
+      if (!PLATFORMS.includes(platform) || !OUTCOMES.includes(outcome)) return;
+      if (!firstTime(key && platform + ':' + key)) return;
+      // Only known names become part of a field path
+      const counted = knownName(platform, name);
+      add('commands.' + platform + '.' + counted + '.' + outcome);
+      if (outcome === 'timeout') add('latency.' + platform + '.timeout');
+      else if (typeof latencyMs === 'number' && latencyMs >= 0) {
+        add('latency.' + platform + '.' + latencyField(latencyMs));
+      }
+      add(
+        'hours.' +
+          platform +
+          '.' +
+          String(settings.now().getUTCHours()).padStart(2, '0')
+      );
+      metrics.commandEnded(platform, outcome);
+      const account = context.account;
+      if (account) activity.command(account, platform, outcome);
+      const entry = account
+        ? recentCommands.add(account.id, {
+            platform,
+            endpointId: context.endpointId,
+            name: displayName(counted),
+            outcome,
+          })
+        : null;
+      if (context.timing && context.res) {
+        whenFinished(context.timing, context.res, () =>
+          timed(platform, outcome, context, entry)
+        );
+      }
+    } catch (e) {
+      // Never in the way of the command
     }
+  }
+
+  // Calls back once res has finished (one listener per response, however
+  // many devices of a Google request wait on it)
+  function whenFinished(timing, res, callback) {
+    if (timing.e !== undefined) return callback();
+    if (!timing.waiters) {
+      timing.waiters = [];
+      const done = () => {
+        if (timing.e !== undefined) return;
+        timing.e = settings.clock();
+        const waiters = timing.waiters;
+        timing.waiters = [];
+        for (const cb of waiters) {
+          try {
+            cb();
+          } catch (e) {
+            // One reader failing leaves the others
+          }
+        }
+      };
+      if (res.writableFinished) setImmediate(done);
+      else if (typeof res.once === 'function') res.once('finish', done);
+    }
+    timing.waiters.push(callback);
+  }
+
+  // A command sent to Node-RED has ended and its reply has left the web
+  // app: its times, into every reader with the same buckets
+  function timed(platform, outcome, context, entry) {
+    const t = context.timing;
+    if (t.c === undefined || t.b === undefined || metrics.EARLY_OUTCOMES.has(outcome))
+      return;
+    const totalMs = t.e - t.b;
+    if (!(totalMs >= 0)) return;
+    // A Google request where another device was not answered: its parts
+    // would charge that wait to the service, so only its total is kept
+    const answered =
+      metrics.ANSWERED_OUTCOMES.has(outcome) && t.d !== undefined && !t.partial;
+    const parts = {};
+    if (answered) {
+      parts.service = Math.max(0, t.c - t.b) + Math.max(0, t.e - t.d);
+      parts.node_red = Math.max(0, t.d - t.c);
+    }
+    if (Number.isFinite(t.relayMs)) parts.relay = t.relayMs;
+    const base = 'lat.' + platform + '.';
+    add(base + 'total.' + metrics.bucketField(totalMs));
+    for (const part of metrics.STAGES)
+      if (Number.isFinite(parts[part])) add(base + part + '.' + metrics.bucketField(parts[part]));
+    // Averages: answered in time, every shown part measured
+    const cohort =
+      answered && (outcome === 'success' || outcome === 'nodeRedError')
+        ? Number.isFinite(parts.relay)
+          ? 'r'
+          : 'n'
+        : null;
+    if (cohort) {
+      add(base + 'avg.' + cohort + '.n');
+      add(base + 'avg.' + cohort + '.total', Math.round(totalMs));
+      for (const part of metrics.STAGES)
+        if (Number.isFinite(parts[part]))
+          add(base + 'avg.' + cohort + '.' + part, Math.round(parts[part]));
+      if (Number.isFinite(t.h) && t.h >= 0 && t.h <= parts.node_red) {
+        add(base + 'flow.n');
+        add(base + 'flow.ms', Math.round(t.h));
+      }
+    }
+    metrics.commandTimed(platform, { totalMs, parts });
+    if (context.account)
+      activity.timed(context.account, platform, { totalMs, cohort, parts });
+    if (entry) entry.ms = Math.round(totalMs);
+  }
+
+  /**
+   * The timing of one command request: b, when the request reached the
+   * web app (createApp's first middleware); relayMs, the skill relay time
+   * from the X-Relay-Start header (Alexa /command2 only: relayHeader), or
+   * undefined. The caller sets c just before the publish; settle() sets d
+   * when Node-RED's answer is handled; the response's finish sets e.
+   */
+  function timing(req, { relayHeader } = {}) {
+    const t = {
+      b: req && Number.isFinite(req.receivedAt) ? req.receivedAt : settings.clock(),
+    };
+    if (relayHeader !== undefined) {
+      const ms = relayMs(relayHeader, req && req.receivedWall);
+      if (ms === null) {
+        add('lat.alexa.relayDropped');
+        metrics.relayRejected();
+      } else t.relayMs = ms;
+    }
+    return t;
   }
 
   /**
    * Count a command waiting for Node-RED (an ongoingCommands entry with a
-   * usage field, from forUser().tracker) once, when it ends.
+   * usage field, from forUser().tracker) once, when it ends. answer: the
+   * add-in's answer, when there was one (its handledMs is read).
    */
-  function settle(waiting, outcome) {
+  function settle(waiting, outcome, answer) {
     const usage = waiting && waiting.usage;
     if (!usage || usage.counted) return;
     usage.counted = true;
+    if (usage.timing && outcome !== 'success' && outcome !== 'nodeRedError')
+      usage.timing.partial = true;
+    if (usage.timing && (outcome === 'success' || outcome === 'nodeRedError')) {
+      usage.timing.d = settings.clock();
+      const handled = answer && answer.handledMs;
+      if (typeof handled === 'number' && Number.isFinite(handled) && handled >= 0)
+        usage.timing.h = handled;
+    }
     const answered = outcome === 'success' || outcome === 'nodeRedError';
     const latencyMs =
       answered && typeof waiting.timestamp === 'number'
@@ -346,36 +540,71 @@ function createUsage(options = {}) {
       usage.name,
       late ? 'late' : outcome,
       latencyMs,
-      usage.key
+      usage.key,
+      usage
     );
   }
 
-  /** Whether an account's activity is counted: not the superuser, not disabled. */
+  /** Whether an account's activity is counted: not a superuser, admin or service account, not disabled. */
   function countable(user) {
-    return Boolean(user) && user.superuser !== true && user.active !== false;
+    return (
+      Boolean(user) &&
+      user.superuser !== true &&
+      user.admin !== true &&
+      user.type !== 'service' &&
+      user.active !== false
+    );
   }
 
-  /** Counting for a request by user; does nothing for accounts not counted. */
+  /** The account as the per-account readers key it. */
+  const accountOf = (user) =>
+    user._id !== undefined && user._id !== null
+      ? { id: String(user._id), username: user.username }
+      : null;
+
+  /**
+   * Counting for a request by user; does nothing for accounts not counted.
+   * extra (command, tracker): endpointId, and for a command sent to
+   * Node-RED timing and res.
+   */
   function forUser(user) {
     const counted = countable(user);
+    const account = counted ? accountOf(user) : null;
     return {
-      command: (platform, name, outcome, key) =>
-        counted && command(platform, name, outcome, undefined, key),
-      discovery: (platform, counts, key) =>
-        counted && discovery(platform, counts, key),
+      command: (platform, name, outcome, key, extra = {}) =>
+        counted &&
+        command(platform, name, outcome, undefined, key, Object.assign({ account }, extra)),
+      discovery: (platform, counts, key) => {
+        if (counted && discovery(platform, counts, key) && account)
+          activity.discovery(account, platform);
+      },
       /** The usage field of an ongoingCommands entry. */
-      tracker: (platform, name, key) =>
-        counted ? { platform, name, key } : undefined,
+      tracker: (platform, name, key, extra = {}) =>
+        counted
+          ? Object.assign({ platform, name, key }, account ? { account } : {}, extra)
+          : undefined,
+      /** The account, for the per-account readers (null when not counted). */
+      account,
     };
   }
 
-  /** A discovery (Alexa) or SYNC (Google) answered with devices, leaving out leftOut. */
+  /**
+   * A discovery (Alexa) or SYNC (Google) answered with devices, leaving
+   * out leftOut. True when counted (not a repeat).
+   */
   function discovery(platform, { devices = 0, leftOut = 0 } = {}, key) {
-    if (!PLATFORMS.includes(platform)) return;
-    if (!firstTime(key && 'discovery:' + platform + ':' + key)) return;
+    if (!PLATFORMS.includes(platform)) return false;
+    if (!firstTime(key && 'discovery:' + platform + ':' + key)) return false;
     add('discovery.' + platform + '.calls');
     add('discovery.' + platform + '.devices', devices);
     add('discovery.' + platform + '.leftOut', leftOut);
+    return true;
+  }
+
+  /** A Google Request Sync call and whether Google accepted it. */
+  function requestSync(ok) {
+    add('gsync.calls');
+    if (!ok) add('gsync.failed');
   }
 
   /** A device change notification to Alexa or Google and how it went. */
@@ -387,8 +616,10 @@ function createUsage(options = {}) {
 
   /** A state report from an account's Node-RED (not the service account). */
   function stateReport(username) {
-    if (username && username === process.env.MQTT_USER) return;
+    if (username && username === config.get().MQTT_USER) return;
     add('stateReports.received');
+    metrics.stateUpdate();
+    if (typeof username === 'string') activity.stateUpdate(username);
   }
 
   async function writeAsync() {
@@ -480,18 +711,42 @@ function createUsage(options = {}) {
     return queued;
   }
 
-  function start() {
+  // Each minute the process runs: one minute up, and one offline when it
+  // was not announcing itself online (online() false)
+  let minuteTimer = null;
+  function minute() {
+    add('avail.upMinutes');
+    let up;
+    try {
+      up = settings.online();
+    } catch (e) {
+      up = false;
+    }
+    if (up === false) add('avail.offlineMinutes');
+  }
+
+  /**
+   * Start the once-a-minute write. options.online(): whether the service
+   * is announcing itself online now (counted each minute).
+   */
+  function start(options = {}) {
     if (timer) return;
+    if (typeof options.online === 'function') settings.online = options.online;
     timer = setInterval(() => {
       if (pending.size > 0) flushAsync();
     }, settings.flushIntervalMs);
     if (timer.unref) timer.unref();
+    if (typeof settings.online === 'function') {
+      minuteTimer = setInterval(minute, MINUTE_MS);
+      if (minuteTimer.unref) minuteTimer.unref();
+    }
   }
 
   /** Stop the timer and write what is pending (on shutdown). */
   async function stopAsync() {
     if (timer) clearInterval(timer);
-    timer = null;
+    if (minuteTimer) clearInterval(minuteTimer);
+    timer = minuteTimer = null;
     await flushAsync();
   }
 
@@ -508,6 +763,9 @@ function createUsage(options = {}) {
     settle,
     countable,
     forUser,
+    timing,
+    minute,
+    requestSync,
     discovery,
     ensureIndexAsync,
     notification,
@@ -538,4 +796,7 @@ module.exports = Object.assign(createUsage(), {
   METRICS,
   DEADLINE_MS,
   msFromEnv,
+  relayMs,
+  RELAY_MIN_MS,
+  RELAY_MAX_MS,
 });

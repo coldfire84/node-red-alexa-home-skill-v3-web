@@ -12,10 +12,10 @@ module.exports = async (t, { app, fixtures }) => {
     (await agent.get(url).set('Accept', 'text/html')).text;
   const loggedIn = async (overrides) => {
     const user = await fixtures.createUser(overrides);
-    if (overrides && overrides.superuser)
+    if (overrides && overrides.admin)
       await fixtures.Account.updateOne(
         { _id: user._id },
-        { $set: { superuser: true } }
+        { $set: { admin: true } }
       );
     const agent = request.agent(app);
     await agent
@@ -134,7 +134,7 @@ module.exports = async (t, { app, fixtures }) => {
       assert.deepEqual(links(await page(request(app), '/about')), ['/help', '/about']);
       assert.deepEqual(links(await page(await loggedIn(), '/about')), ['/help', '/about']);
       assert.deepEqual(
-        links(await page(await loggedIn({ superuser: true }), '/about')),
+        links(await page(await loggedIn({ admin: true }), '/about')),
         ['/help', '/about']
       );
     }
@@ -188,9 +188,9 @@ module.exports = async (t, { app, fixtures }) => {
   );
 
   await t.test(
-    'an administrator: the Manage menu, My Devices first, then the Admin pages and Sign out',
+    'an administrator: the Manage menu with the Admin pages and Sign out, and no My Devices',
     async () => {
-      const agent = await loggedIn({ superuser: true });
+      const agent = await loggedIn({ admin: true });
       const html = await page(agent, '/admin/resend');
       assert.match(
         html,
@@ -200,19 +200,37 @@ module.exports = async (t, { app, fixtures }) => {
         html.indexOf('id="manage-menu"'),
         html.indexOf('</ul>', html.indexOf('id="manage-menu"'))
       );
-      assert.match(menu, /class="dropdown-item" href="\/devices">(<svg[^]*?<\/svg>)?<span>My Devices</);
-      assert.ok(menu.indexOf('href="/devices"') < menu.indexOf('href="/admin/'), 'My Devices above the Admin items');
-      for (const [href, text] of [
-        ['/admin/stats', 'Statistics'],
-        ['/admin/services', 'OAuth services'],
+      // An admin account has no devices (services/admin-role.js)
+      assert.doesNotMatch(html.slice(0, html.indexOf('</header>')), /href="\/devices"/);
+      // Service analytics first and alone, then the groups in order, then
+      // My Account (design 2.3)
+      const order = [
+        ['/admin/analytics', 'Service analytics'],
+        ['Accounts and devices'],
         ['/admin/users', 'Accounts'],
         ['/admin/user-devices', 'Devices'],
-      ])
-        assert.match(menu, new RegExp('href="' + href + '">(<svg[^]*?</svg>)?<span>' + text + '<'));
+        ['/admin/data-requests', 'Data requests'],
+        ['Alexa and Google'],
+        ['/admin/services', 'OAuth services'],
+        ['/admin/resend', 'Sync devices to Alexa and Google'],
+        ['Operations'],
+        ['/admin/tasks', 'Scheduled tasks'],
+        ['/my-account', 'My Account'],
+      ];
+      let at = 0;
+      for (const [href, text] of order) {
+        const re = text
+          ? new RegExp('href="' + href + '"( aria-describedby="menu-g\\d")?>(<svg[^]*?</svg>)?<span>' + text + '<')
+          : new RegExp('class="dropdown-header menu-group" id="menu-g\\d">' + href + '<');
+        const m = re.exec(menu.slice(at));
+        assert.ok(m, 'in order: ' + (text || href));
+        at += m.index + m[0].length;
+      }
+      assert.doesNotMatch(menu, /unused-accounts|admin\/stats/, 'retired items');
       assert.match(menu, /action="\/logout"><input type="hidden" name="_csrf" value="[\w-]{43}"><button class="dropdown-item account-out" type="submit">(<svg[^]*?<\/svg>)?<span>Sign out</);
       assert.match(
         menu,
-        /aria-current="page" href="\/admin\/resend">(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</
+        /aria-current="page" href="\/admin\/resend"( aria-describedby="menu-g\d")?>(<svg[^]*?<\/svg>)?<span>Sync devices to Alexa and Google</
       );
     }
   );
@@ -249,18 +267,25 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test('every Admin page marks exactly one header item as current', async () => {
-    const agent = await loggedIn({ superuser: true });
+    const agent = await loggedIn({ admin: true });
     await checkPages(agent, [
-      ['/devices', '/devices', 2],
-      ['/admin/stats', '/admin/stats', 2],
+      ['/admin/analytics', '/admin/analytics', 2],
       ['/admin/services', '/admin/services', 2],
       ['/admin/users', '/admin/users', 2],
       ['/admin/user-devices', '/admin/user-devices', 2],
       ['/admin/resend', '/admin/resend', 2],
       ['/admin/tasks', '/admin/tasks', 2],
       ['/admin/tasks/inactive-accounts', '/admin/tasks', 2],
-      ['/admin/unused-accounts', '/admin/unused-accounts', 2],
+      ['/admin/data-requests', '/admin/data-requests', 2],
+      ['/my-account', '/my-account', 2],
     ]);
+    // The old addresses: Admin opens on Service analytics, Statistics
+    // redirects to it, Unused accounts is gone
+    assert.equal((await agent.get('/admin')).headers.location, '/admin/analytics');
+    const old = await agent.get('/admin/stats');
+    assert.equal(old.status, 301);
+    assert.equal(old.headers.location, '/admin/analytics');
+    assert.equal((await agent.get('/admin/unused-accounts')).status, 404);
   });
 
   await t.test(

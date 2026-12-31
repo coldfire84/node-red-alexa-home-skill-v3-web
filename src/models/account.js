@@ -12,6 +12,14 @@ var Account = new Schema({
   region: String,
   mqttPass: { type: String, default: '' },
   superuser: { type: Boolean, default: false },
+  // The admin role (services/admin-role.js), set and removed only by
+  // scripts/grant-admin.js. The broker never reads it. An admin account has
+  // no superuser flag and an empty broker password (password and mqttPass)
+  admin: Boolean,
+  // What the account is: 'user' (a person's account) or 'service' (the web
+  // app's own broker login, the MQTT_USER account, set at every start by
+  // services/func-services.js). Unset reads as 'user'
+  type: { type: String, enum: ['user', 'service'], default: 'user' },
   topics: { type: Number },
   created: {
     type: Date,
@@ -53,6 +61,11 @@ var Account = new Schema({
   // is still what it was when the current password was checked. Unset (0)
   // on accounts whose password has not changed since.
   passwordRevision: Number,
+  // The audit entries (models/admin-audit.js) of the admin password
+  // resets, each added in the same update as its password: the
+  // alert sweep reads them to tell a reset that was written from one that
+  // stopped before the write (services/admin-alerts.js)
+  passwordResetAudits: [String],
   // The addresses the account holds (services/address-index.js), in lower
   // case: its address, and while a change is pending its last verified
   // address too. Set at sign-up, for the service account, and by each
@@ -147,6 +160,16 @@ var Account = new Schema({
   // account last; the unused-account job finishes any left part way. The
   // confirmation of an 'inactive' deletion waits in its own queue
   // (models/deletion-notice.js), not in the account.
+  // Running totals since account history began (services/activity.js,
+  // only with RECORD_TRAFFIC=1): since, the first day added; commands and
+  // stateUpdates, the totals; through, the last day added (a day is added
+  // only once). Kept until the account is deleted.
+  lifetime: {
+    since: Date,
+    commands: Number,
+    stateUpdates: Number,
+    through: Date,
+  },
   deleting: {
     at: Date,
     reason: String,

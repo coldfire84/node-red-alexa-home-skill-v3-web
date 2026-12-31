@@ -23,6 +23,11 @@ For anyone translating this site, people or machine translation. English
   in bold where the English has them in bold. Many people run Node-RED in
   English. Node names in the example flows (`src/content/help/flows`)
   also stay as they are.
+- `neverTranslate.terms`: Bridge, the word for one Node-RED install with
+  the add-in. It stays in English in every language, as Philips Hue keeps
+  Hue Bridge. Translate the words around it and inflect it as your
+  language does an English loanword. `conventions.all.bridge` gives the
+  gender and endings for each language.
 - `appLabels`: labels in the Alexa and Google Home apps, Home Assistant,
   Zigbee2MQTT and Tasmota. Use the label the app shows in your language
   only if you are sure of it. Otherwise keep the English one in bold.

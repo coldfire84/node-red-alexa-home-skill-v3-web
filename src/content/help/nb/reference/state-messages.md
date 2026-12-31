@@ -2,7 +2,7 @@
 title: Statusmeldinger
 summary: Statusnavnene og verdiene statusnoden godtar, og hvilke grensesnitt som viser status.
 order: 2
-source: 1
+source: 2
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -11,22 +11,26 @@ Send status til en **alexa-smart-home-v3-state**-node som `msg.payload.state`, m
 | Navn | Verdi |
 |---|---|
 | `power` | `"ON"` eller `"OFF"` |
-| `brightness` | 0 til 100 |
+| `brightness` | et heltall, 0 til 100 |
 | `colorHue`, `colorSaturation`, `colorBrightness` | 0 til 360, 0 til 1, 0 til 1 (send alle tre) |
-| `colorTemperature` | kelvin |
-| `percentage`, `percentageDelta` | 0 til 100, -100 til 100 |
+| `colorTemperature` | kelvin, et heltall fra 1000 til 10000 |
+| `percentage`, `percentageDelta` | et heltall fra 0 til 100, en endring fra -100 til 100 |
 | `rangeValue`, `rangeValueDelta` | et tall |
 | `temperature` | et tall, i enhetens skala |
-| `thermostatSetPoint`, `targetSetpointDelta` | et tall |
-| `thermostatMode` | én av modusene til enheten, med store bokstaver: `HEAT` |
+| `thermostatSetPoint`, `targetSetpointDelta` | -100 til 100, et tall |
+| `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` eller `OFF`, én av modusene til enheten |
 | `lock` | `"LOCKED"` eller `"UNLOCKED"` |
 | `motion`, `contact` | `"DETECTED"` eller `"NOT_DETECTED"` |
 | `input` | en inngang, for eksempel `HDMI1` |
-| `volume`, `volumeDelta`, `mute` | et tall, en endring, `"ON"` eller `"OFF"` |
+| `volume`, `volumeDelta`, `mute` | et heltall fra 0 til 100, en endring fra -100 til 100, `"ON"` eller `"OFF"` |
 
 ```json
-{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+{ "payload": { "state": { "power": "ON", "brightness": 80 } } }
 ```
+
+En melding som flyten din bygger selv, uten `msg.command`, trenger ingen `msg.acknowledge`: statusnoden behandler den som bekreftet. Statusnoden bruker bare `msg.payload`, pluss `msg.command` og `msg.acknowledge` når meldingen kommer fra en kommandonode. Den ignorerer `msg.topic`.
+
+Statusnoden sjekker hver verdi før den sender den. En verdi utenfor disse reglene blir ikke sendt, og noden advarer med hva som må rettes, for eksempel `brightness must be a whole number from 0 to 100; got 500`. Et navn som ikke står i listen, blir heller ikke sendt. `thermostatMode` `ON` blir avvist: rapporter heller modusen termostaten er i.
 
 Navnene som slutter på Delta, endrer den lagrede verdien, så tjenesten trenger en verdi først.
 

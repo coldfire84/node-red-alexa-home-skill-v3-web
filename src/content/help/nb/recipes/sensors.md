@@ -2,7 +2,7 @@
 title: "Sensorer: temperatur, bevegelse og kontakt"
 summary: Send sensormålinger til Alexa, for å spørre etter dem eller starte rutiner i Alexa.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Tre rader, én per sensor. Hver rad lytter på et Tasmota-topic og sender målin
 | Temperatur | `{ "temperature": 21.5 }` i enhetens skala |
 | Bevegelse | `{ "motion": "DETECTED" }` eller `"NOT_DETECTED"` |
 | Kontakt | `{ "contact": "DETECTED" }` (åpen) eller `"NOT_DETECTED"` (lukket) |
+
+Amazon ber om minst 30 sekunder mellom `DETECTED` og `NOT_DETECTED` fra en bevegelsessensor (se [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Mange sensorer venter så lenge av seg selv. Hvis din går tilbake tidligere, holder du `NOT_DETECTED` tilbake i flyten din, for eksempel med en trigger-node.
 
 For de fleste automatiseringer er Node-RED selv raskere og mer pålitelig enn en rutine i Alexa: bruk Alexa når du vil at den skal si noe eller styre enheter som bare Alexa kjenner.

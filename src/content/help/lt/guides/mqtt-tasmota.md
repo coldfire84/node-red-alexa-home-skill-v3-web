@@ -2,7 +2,7 @@
 title: MQTT įrenginiai ir Tasmota
 summary: Namuose paleiskite nedidelį MQTT tarpininką įrenginiams su Tasmota programine įranga.
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ Jūsų įrenginiai jungiasi prie jūsų pačių tarpininko, niekada prie šios p
 - reikalaukite naudotojo vardo ir slaptažodžio (nustatykite `allow_anonymous false`),
 - kiekvienam įrenginiui suteikite atskirą naudotojo vardą, kad galėtumėte vieną pašalinti nepaveikdami kitų,
 - laikykite jį savo namų tinkle: neperadresuokite jo prievado iš interneto.
+
+Kad vienas įrenginys negalėtų skaityti ar keisti kito įrenginio temų, pridėkite ACL failą (`acl_file` faile `mosquitto.conf`, žr. [Mosquitto dokumentaciją](https://mosquitto.org/man/mosquitto-conf-5.html)). Suteikite Node-RED visas temas, o kiekvienam įrenginiui tik jo paties:
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto failą nuskaito paleidžiamas arba gavęs nurodymą įkelti nustatymus iš naujo.
 
 ## Tasmota {#tasmota}
 

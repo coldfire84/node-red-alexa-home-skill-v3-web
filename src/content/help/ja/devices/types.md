@@ -2,7 +2,7 @@
 title: "デバイスの種類と各アシスタントの対応"
 summary: 適切な種類とインターフェースを選び、Alexa と Google がそれをどう扱うかを確認します。
 order: 1
-source: 2
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -43,21 +43,46 @@ Alexa にはすべてのインターフェースが送られます。Google に�
 | サーモスタット | 「サーモスタットを 21 度にして」 | はい | はい |
 | ロック | 「玄関のドアを施錠して」 | はい | はい、PIN は任意 |
 | シーン | 「映画の時間をつけて」 | はい | はい |
-| 入力 | 「AV レシーバーの入力を HDMI 1 にして」 | はい | Node-RED には渡されません |
-| チャンネル | 「リビングのテレビのチャンネルを 101 にして」 | はい | Node-RED には渡されません |
+| 入力 | 「AV レシーバーの入力を HDMI 1 にして」 | はい | はい |
+| チャンネル | 「リビングのテレビのチャンネルを 101 にして」 | はい | 番号で |
 | 再生 | 「キッチンのテレビを一時停止して」 | はい | いいえ |
-| スピーカー | 「AV レシーバーの音量を 50 にして」 | はい | 音量のみ |
+| スピーカー | 「AV レシーバーの音量を 50 にして」 | はい | 音量とミュート |
 | スピーカー（ベーシック） | 「AV レシーバーの音量を上げて」 | はい | いいえ |
 | 開閉センサー | 「キッチンの窓は開いてる？」 | はい | いいえ |
 | 人感センサー | Alexa の定型アクションを開始 | はい | いいえ |
 | 温度センサー | 「リビングの温度は？」 | はい | いいえ |
 
-「Node-RED には渡されません」：サービスはこれらの Google のコマンドを受け取りますが、現在の Node-RED のノード（バージョン 0.4.68）はフローに渡さず、代わりに「Google Assistant command unsupported!」という警告を表示します。これらには Alexa を使ってください。
+Node-RED のノードのバージョン 0.5.0 は、この表のすべてのコマンドを、どちらのアシスタントから送られてもフローに渡します。何が届くかは [インターフェースごとのメッセージ](/help/reference/messages) を参照してください。入力の名前は [テレビと AV レシーバー](/help/recipes/locks-scenes-media#inputs) にあります。
 
 ## 知っておきたいこと {#notes}
 
-- **サーモスタット** には暖房か冷房のモードが必要です（Alexa はどちらかを必須としています）。Google は、設定した単位にかかわらず常に摂氏を使います。Google で操作するサーモスタットには摂氏を使ってください。
+- **サーモスタット** の目標温度は 1 つです。暖房と冷房で別々の目標温度を持つサーモスタットには対応していません。暖房か冷房のモードが必要です（Alexa はどちらかを必須としています）。Google は、設定した単位にかかわらず常に摂氏を使います。Google で操作するサーモスタットには摂氏を使ってください。
 - **範囲** は、ブラインドでは 0（閉）から 100（開）、そのほかのデバイスでは 0 から 10 で、弱（1）、中（5）、強（10）です。
 - **色温度** には、1000〜10000 の整数のケルビンで範囲を指定する必要があります。Alexa の名前付きの色合いは 2200（電球色）から 7000（昼光色）までです。
+- **スピーカー（ベーシック）** は音量を指定できません。Alexa は段階的に上げ下げします。
 - **センサー** はコマンドを受け取りません。「状態を報告」をオンにして、フローから状態を送ってください。
 - Alexa の機能は国と言語によって異なります。Amazon は [インターフェースの一覧](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) で公開しています。
+
+## Alexa と Google のドキュメントでの名前 {#names}
+
+Amazon と Google は、それぞれのインターフェースに独自の名前を付けています。[Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) と [Google](https://developers.home.google.com/cloud-to-cloud/traits) の開発者向けドキュメントで調べるときは、これらの名前を使ってください。
+
+| インターフェース | Alexa のインターフェース | Google のトレイト |
+|---|---|---|
+| 電源 | `Alexa.PowerController` | `OnOff` |
+| 明るさ | `Alexa.BrightnessController` | `Brightness` |
+| 色 | `Alexa.ColorController` | `ColorSetting` |
+| 色温度 | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| パーセント | `Alexa.PercentageController` | なし |
+| 範囲 | `Alexa.RangeController` | `OpenClose`（ブラインド）、`FanSpeed`（扇風機とサーモスタット） |
+| サーモスタット | `Alexa.ThermostatController`、目標温度 1 つ | `TemperatureSetting` |
+| ロック | `Alexa.LockController` | `LockUnlock` |
+| シーン | `Alexa.SceneController` | `Scene` |
+| 入力 | `Alexa.InputController` | `InputSelector` |
+| チャンネル | `Alexa.ChannelController` | `Channel` |
+| 再生 | `Alexa.PlaybackController` | `MediaState`（コマンドなし） |
+| スピーカー | `Alexa.Speaker` | `Volume` |
+| スピーカー（ベーシック） | `Alexa.StepSpeaker` | なし |
+| 開閉センサー | `Alexa.ContactSensor` | なし |
+| 人感センサー | `Alexa.MotionSensor` | なし |
+| 温度センサー | `Alexa.TemperatureSensor` | なし |

@@ -8,16 +8,23 @@ var logger = require('../loaders/logger'); // Moved to own module
 var { requireString } = require('./web-utils');
 var Account = require('../models/account');
 
-// An account that may still link and hold tokens: not disabled and not
-// being deleted (services/account-deletion.js)
+// An account that may still link and hold tokens: not disabled, not
+// being deleted (services/account-deletion.js), and neither an admin nor
+// the service account
 async function accountUsableAsync(id) {
   if (!id) return false;
   return Boolean(
-    await Account.exists({
-      _id: id,
-      active: { $ne: false },
-      'deleting.at': null,
-    })
+    await Account.exists(
+      Object.assign(
+        {
+          _id: id,
+          active: { $ne: false },
+          'deleting.at': null,
+        },
+        // Admin and service accounts cannot link (services/admin-role.js)
+        require('./admin-role').notOperatorFilter()
+      )
+    )
   );
 }
 
@@ -191,15 +198,16 @@ async function claimCodeAsync(application, code, redirectURI, body) {
     );
     return null;
   }
-  // TODO(0.60.1): log-only in 0.60. The follow-up patch release refuses a
-  // redirect_uri that differs (invalid_grant), once the logs show what
-  // Amazon and Google send here
+  // The redirect_uri must be the one the code was issued for, and is
+  // required (RFC 6749 4.1.3): a difference is refused (invalid_grant) and
+  // leaves the code unused
   if (redirectURI !== grant.codeRedirectUri) {
     logger.log(
       'warn',
-      '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (not enforced yet), client: ' +
+      '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (refused), client: ' +
         application.title
     );
+    return null;
   }
   var now = new Date();
   usable.codeExpires = { $gt: now };

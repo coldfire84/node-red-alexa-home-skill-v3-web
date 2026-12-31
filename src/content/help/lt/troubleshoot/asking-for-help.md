@@ -2,7 +2,7 @@
 title: Kaip paprašyti pagalbos
 summary: Kur klausti, ką nurodyti ir ko nerašyti.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Klauskite šios paslaugos [GitHub saugykloje](https://github.com/coldfire84/node
 ## Nurodykite {#include}
 
 - Ką pasakėte ar padarėte, ko tikėjotės ir kas įvyko.
-- Node-RED ir mazgų versijas (Node-RED žurnalas jas rodo paleidžiant).
+- Node-RED ir mazgų versijas. Kiekvieno mazgo redagavimo lango apačioje rodoma jo versija, o Node-RED žurnalas rodo abi.
 - Pranešimą iš debug mazgo, nustatyto rodyti visą pranešimą.
 - Įspėjimus iš Node-RED derinimo šoninės juostos ir žurnalo.
 

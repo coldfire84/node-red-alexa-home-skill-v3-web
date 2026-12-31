@@ -1,5 +1,5 @@
 'use strict';
-// The Statistics and Unused accounts counts as scheduled tasks
+// Refresh analytics and Find unused accounts as scheduled tasks
 // (services/tasks/counts.js): daily, read-only, the last result stored in
 // MongoDB (services/count-results.js) and shown by the pages, Count again
 // through the task's Run now, a clean stop at shutdown, and short pauses
@@ -26,7 +26,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const CountResult = require(path.join(SRC, 'models', 'count-result'));
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
   const { Account, SITE_ORIGIN } = fixtures;
-  const NAMES = ['count-statistics', 'count-unused-accounts'];
+  const NAMES = ['refresh-analytics', 'find-unused-accounts'];
   const clean = async () => {
     await ScheduledTask.deleteMany({ _id: { $in: NAMES } });
     await TaskRun.deleteMany({ task: { $in: NAMES } });
@@ -308,41 +308,57 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('two daily read-only tasks, on from the start, at 01:00 and 02:00 UTC', async () => {
     assert.deepEqual(
       NAMES.map((name) => { const task = tasks.get(name); return [task.title, task.hourUtc, task.readOnly, task.onByDefault, task.needs.length]; }),
-      [['Count statistics', 1, true, true, 0], ['Count unused accounts', 2, true, true, 0]]
+      [['Refresh analytics', 1, true, true, 0], ['Find unused accounts', 2, true, true, 0]]
     );
     assert.equal(tasks.get('inactive-accounts').hourUtc, 3, 'after both counts');
     for (const name of NAMES) await tasks.ensureAsync(tasks.get(name));
     const docs = await ScheduledTask.find({ _id: { $in: NAMES } }).sort({ _id: 1 }).lean();
     assert.deepEqual(docs.map((d) => [d._id, d.enabled, d.hourUtc, d.nextRunAt.getUTCHours(), d.nextRunAt > new Date()]), [
-      ['count-statistics', true, 1, 1, true],
-      ['count-unused-accounts', true, 2, 2, true],
+      ['find-unused-accounts', true, 2, 2, true],
+      ['refresh-analytics', true, 1, 1, true],
     ]);
     const status = await tasks.statusAsync();
-    const shown = status.tasks.find((x) => x.name === 'count-statistics');
-    assert.deepEqual([shown.readOnly, shown.page], [true, { href: '/admin/stats', title: 'Statistics' }]);
+    const shown = status.tasks.find((x) => x.name === 'refresh-analytics');
+    assert.deepEqual([shown.readOnly, shown.page], [true, { href: '/admin/analytics', title: 'Service analytics' }]);
+    await clean();
+  });
+
+  await t.test('the renamed tasks: the old document and run history move to the new name once', async () => {
+    await clean();
+    const OLD = ['count-statistics', 'count-unused-accounts'];
+    await ScheduledTask.deleteMany({ _id: { $in: OLD } });
+    await ScheduledTask.create({ _id: 'count-statistics', enabled: false, hourUtc: 5, nextRunAt: null, version: 3, request: null, lease: null, lastRun: null, failures: { count: 1, retries: 0 } });
+    await TaskRun.create({ _id: 'aabbccdd00112233', task: 'count-statistics', mode: 'apply', trigger: 'schedule', status: 'ok', startedAt: new Date(), finishedAt: new Date(), counts: { accounts: 1 } });
+    await tasks.ensureAsync(tasks.get('refresh-analytics'));
+    const moved = await ScheduledTask.findById('refresh-analytics').lean();
+    assert.deepEqual([moved.enabled, moved.hourUtc, moved.version, moved.failures.count], [false, 5, 3, 1], 'the settings kept');
+    assert.equal(await ScheduledTask.countDocuments({ _id: { $in: OLD } }), 0, 'the old document is gone');
+    assert.equal(await TaskRun.countDocuments({ task: 'refresh-analytics', _id: 'aabbccdd00112233' }), 1, 'the run history moved');
+    // Once only: a second start changes nothing
+    await tasks.ensureAsync(tasks.get('refresh-analytics'));
+    assert.equal((await ScheduledTask.findById('refresh-analytics').lean()).hourUtc, 5);
+    await TaskRun.deleteMany({ _id: 'aabbccdd00112233' });
     await clean();
   });
 
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const agent = await fixtures.login(app, admin);
   const someone = await fixtures.login(app, await fixtures.createUser());
   const post = (a, url, body) => a.post(url).set('Origin', SITE_ORIGIN).send(body);
 
   await t.test('a task page says what it counts, with no test run and nothing about email', async () => {
-    for (const [name, page, title] of [['count-statistics', '/admin/stats', 'Statistics'], ['count-unused-accounts', '/admin/unused-accounts', 'Unused accounts']]) {
+    for (const [name, page, title] of [['refresh-analytics', '/admin/analytics', 'Service analytics'], ['find-unused-accounts', '/admin/tasks/inactive-accounts', 'Delete unused accounts']]) {
       const res = await agent.get('/admin/tasks/' + name);
       assert.equal(res.status, 200);
-      assert.ok(res.text.includes('The <a href="' + page + '">' + title + '</a> page shows the figures from the last run.'), name);
-      assert.ok(res.text.includes('A run only reads data.'), name);
-      assert.ok(res.text.includes('Run now works while the task is switched off.'), name);
-      assert.doesNotMatch(res.text, /data-value="dry"|Test run|Last test run|Emails sent today|Set up mail/, name);
-      assert.doesNotMatch(res.text, /task-action-danger/, name);
-      assert.match(res.text, /<span class="chip chip-ok">On<\/span>/, name);
-      assert.match(res.text, /The task is on from the start\. An admin can switch it off\./);
+      assert.ok(res.text.includes('<a class="btn-c ghost" href="' + page + '">' + title + ' '), name);
+      assert.ok(res.text.includes('A run counts again and replaces the figures on ' + title + '.'), name);
+      assert.doesNotMatch(res.text, /data-value="dry"|Dry run|Emails sent today|No mail/, name);
+      assert.doesNotMatch(res.text, /data-open-confirm/, name);
+      assert.match(res.text, /<span class="sp ok">On<\/span>/, name);
     }
     // A test run is refused
-    const dry = await post(agent, '/admin/tasks/count-statistics/run', { mode: 'dry' });
+    const dry = await post(agent, '/admin/tasks/refresh-analytics/run', { mode: 'dry' });
     assert.deepEqual([dry.status, dry.body.error], [409, 'This task has no test run.']);
     await clean();
   });
@@ -354,14 +370,14 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     let counted = 0;
     adminStats.computeAsync = report.computeAsync = async () => { counted += 1; throw new Error('counted during the request'); };
     try {
-      for (const [url, heading, name] of [['/admin/stats', 'Statistics', 'count-statistics'], ['/admin/unused-accounts', 'Unused accounts', 'count-unused-accounts']]) {
+      for (const [url, heading, name] of [['/admin/analytics', 'Service analytics', 'refresh-analytics']]) {
         const page = await agent.get(url);
         assert.equal(page.status, 200, url);
         assert.match(page.text, new RegExp('<h1>' + heading + '</h1>'));
         assert.match(page.text, /There are no figures\. Start a count to see them\./);
         assert.match(page.text, /data-count-start>Count now<\/button>/);
         assert.ok(page.text.includes('data-count-task="' + name + '" data-count-page="' + url + '"'), url);
-        assert.match(page.text, /task counts the figures every day at 0[12]:00 UTC\./);
+        assert.match(page.text, /task counts the figures every day at 01:00 UTC\./);
         assert.match(page.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
       }
     } finally {
@@ -376,42 +392,44 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await adminStats.countAndSaveAsync();
     const first = await CountResult.findById('statistics').lean();
     // Same checks as every task action: superuser, JSON, from this site
-    assert.equal((await post(someone, '/admin/tasks/count-statistics/run', { mode: 'apply' })).status, 403);
-    assert.equal((await agent.post('/admin/tasks/count-statistics/run').send({ mode: 'apply' })).status, 403, 'no origin');
-    assert.equal((await agent.post('/admin/tasks/count-statistics/run').set('Origin', SITE_ORIGIN).type('form').send('mode=apply')).status, 415);
+    assert.equal((await post(someone, '/admin/tasks/refresh-analytics/run', { mode: 'apply' })).status, 403);
+    assert.equal((await agent.post('/admin/tasks/refresh-analytics/run').send({ mode: 'apply' })).status, 403, 'no origin');
+    assert.equal((await agent.post('/admin/tasks/refresh-analytics/run').set('Origin', SITE_ORIGIN).type('form').send('mode=apply')).status, 415);
     // Switched off: Run now still works for a read-only task
-    await tasks.ensureAsync(tasks.get('count-statistics'));
-    await ScheduledTask.updateOne({ _id: 'count-statistics' }, { $set: { enabled: false, nextRunAt: null } });
-    const asked = await post(agent, '/admin/tasks/count-statistics/run', { mode: 'apply' });
+    await tasks.ensureAsync(tasks.get('refresh-analytics'));
+    await ScheduledTask.updateOne({ _id: 'refresh-analytics' }, { $set: { enabled: false, nextRunAt: null } });
+    const asked = await post(agent, '/admin/tasks/refresh-analytics/run', { mode: 'apply' });
     assert.equal(asked.status, 200, JSON.stringify(asked.body));
     assert.equal(asked.body.requested, true);
     // Waiting: the page says a count is in progress, and Count again waits
-    let page = await agent.get('/admin/stats');
-    assert.match(page.text, /A count is in progress\. The new figures show when it finishes\. <a href="\/admin\/stats">Reload the page<\/a> to see them\./);
+    let page = await agent.get('/admin/analytics');
+    assert.match(page.text, /A count is in progress\. The new figures show when it finishes\. <a href="\/admin\/analytics">Reload the page<\/a> to see them\./);
     assert.match(page.text, /data-count-start disabled>Count again<\/button>/);
     await tasks.tick();
-    const run = await TaskRun.findOne({ task: 'count-statistics' }).lean();
+    const run = await TaskRun.findOne({ task: 'refresh-analytics' }).lean();
     assert.deepEqual([run.mode, run.trigger, run.by, run.status], ['apply', 'admin', admin.username, 'ok']);
     assert.deepEqual(Object.keys(run.counts).sort(), ['accounts', 'countMs', 'devices']);
     assert.ok(run.counts.accounts >= 1 && run.counts.devices >= 0 && run.counts.countMs >= 0);
-    assert.equal(await AdminAudit.countDocuments({ subject: 'task:count-statistics', action: 'run', by: admin.username }), 1);
+    assert.equal(await AdminAudit.countDocuments({ subject: 'task:refresh-analytics', action: 'run', by: admin.username }), 1);
     const second = await CountResult.findById('statistics').lean();
     assert.equal(second.runId, run._id);
     assert.ok(second.at >= first.at);
-    page = await agent.get('/admin/stats');
+    page = await agent.get('/admin/analytics');
     assert.doesNotMatch(page.text, /data-counting/);
     assert.ok(page.text.includes('<time datetime="' + second.at.toISOString() + '">'));
     // The run history on the task page has the summary in words
-    const taskPage = await agent.get('/admin/tasks/count-statistics');
-    assert.match(taskPage.text, /Accounts counted: [\d,]+, Devices counted: [\d,]+/);
-    assert.ok(taskPage.text.includes('Admin (' + admin.username + ')'));
+    const taskPage = await agent.get('/admin/tasks/refresh-analytics');
+    assert.match(taskPage.text, /<span class="sec">[\d,]+ accounts?, [\d,]+ devices?<\/span>/);
+    assert.ok(taskPage.text.includes('Run now<span class="sec">' + admin.username + '</span>'));
     // Unused accounts the same way
-    await post(agent, '/admin/tasks/count-unused-accounts/run', { mode: 'apply' });
+    await post(agent, '/admin/tasks/find-unused-accounts/run', { mode: 'apply' });
     await tasks.tick();
-    const unusedRun = await TaskRun.findOne({ task: 'count-unused-accounts' }).lean();
-    assert.deepEqual([unusedRun.status, unusedRun.by, Object.keys(unusedRun.counts).sort()], ['ok', admin.username, ['accounts', 'countMs']]);
-    page = await agent.get('/admin/unused-accounts');
-    assert.match(page.text, /Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-unused-accounts">Count unused accounts<\/a> task\./);
+    const unusedRun = await TaskRun.findOne({ task: 'find-unused-accounts' }).lean();
+    assert.deepEqual([unusedRun.status, unusedRun.by, Object.keys(unusedRun.counts).sort()], ['ok', admin.username, ['accounts', 'countMs', 'deletions', 'reminders', 'unusedForAYear', 'warnings']]);
+    // Its counts are what Delete unused accounts shows before a run
+    page = await agent.get('/admin/tasks/inactive-accounts');
+    assert.match(page.text, /From Find unused accounts, \d+ \w{3}, \d\d:\d\d/);
+    assert.match(page.text, /<div class="kpi-l">First warnings<\/div><div class="kpi-v">[\d,]+<\/div>/);
     await clean();
   });
 
@@ -429,7 +447,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
     const button = node();
     const message = node();
-    const box = node({ 'data-count-task': 'count-statistics', 'data-count-page': '/admin/stats' });
+    const box = node({ 'data-count-task': 'refresh-analytics', 'data-count-page': '/admin/analytics' });
     const sent = [];
     let answer = { ok: true, status: 200, body: { ok: true, requested: true } };
     const sandbox = {
@@ -446,9 +464,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     vm.runInNewContext(js, sandbox);
     await button.listeners.click();
     await sleep(5);
-    assert.deepEqual(sent, [['/admin/tasks/count-statistics/run', 'POST', 'application/json', '{"mode":"apply"}']]);
+    assert.deepEqual(sent, [['/admin/tasks/refresh-analytics/run', 'POST', 'application/json', '{"mode":"apply"}']]);
     assert.equal(message.textContent, 'The count has started. The new figures show when it finishes. Reload the page to see them.');
-    assert.equal(message.children[1].href, '/admin/stats');
+    assert.equal(message.children[1].href, '/admin/analytics');
     assert.equal(button.disabled, true);
     answer = { ok: false, status: 409, body: { error: 'A run is in progress. Wait for it to finish.' } };
     button.disabled = false;
@@ -481,7 +499,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       }),
       store: { saveAsync: async () => { stored += 1; return true; }, readAsync: async () => null },
     });
-    const task = counts.countTask({ name: 'count-stop-test', title: 'Stop test', description: 'x', hourUtc: 1, page: { href: '/admin/stats', title: 'Statistics' }, facts: [], service: () => stats });
+    const task = counts.countTask({ name: 'count-stop-test', title: 'Stop test', description: 'x', hourUtc: 1, page: { href: '/admin/analytics', title: 'Statistics' }, facts: [], service: () => stats });
     const runner = tasks.createRunner({ options: { firstCheckMs: 60000, heartbeatMs: 0, stopWaitMs: 3000 } });
     runner.register(task);
     try {
@@ -529,7 +547,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     });
     let stored = 0;
     const stats = adminStats.createAdminStats({ models: heldModels, store: { saveAsync: async () => { stored += 1; return true; }, readAsync: async () => null } });
-    const task = counts.countTask({ name: 'count-held-test', title: 'Held test', description: 'x', hourUtc: 1, page: { href: '/admin/stats', title: 'Statistics' }, facts: [], service: () => stats });
+    const task = counts.countTask({ name: 'count-held-test', title: 'Held test', description: 'x', hourUtc: 1, page: { href: '/admin/analytics', title: 'Statistics' }, facts: [], service: () => stats });
     const runner = tasks.createRunner({ options: { firstCheckMs: 60000, heartbeatMs: 0, stopWaitMs: 3000 } });
     runner.register(task);
     try {
@@ -644,16 +662,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     adminStats.clearCache();
     report.clearCache();
     try {
-      const statsPage = agent.get('/admin/stats').then((r) => r);
+      const statsPage = agent.get('/admin/analytics').then((r) => r);
       for (let i = 0; i < 100 && devicesAsked === 0; i++) await sleep(5);
       assert.equal(devicesAsked, 1, 'the Statistics count is reading');
-      const unusedPage = agent.get('/admin/unused-accounts').then((r) => r);
+      // A second count waits its turn (the Unused accounts page is gone;
+      // its report still shares the gate)
+      const unusedCount = report.getAsync();
       await sleep(100);
       assert.equal(grantsAsked, 0, 'the Unused accounts count waits its turn');
       releaseDevices();
-      const [s, u] = await Promise.all([statsPage, unusedPage]);
+      const [s] = await Promise.all([statsPage, unusedCount]);
       assert.equal(s.status, 200);
-      assert.equal(u.status, 200);
       assert.ok(grantsAsked > 0, 'then it counted');
     } finally {
       releaseDevices();

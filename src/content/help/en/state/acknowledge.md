@@ -2,7 +2,7 @@
 title: Acknowledging commands
 summary: Tell Alexa and Google whether a command worked, instead of assuming it did.
 order: 2
-revision: 1
+revision: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ If you want to check that the device really did what it was asked (a garage door
 3. Send it to an **alexa-smart-home-v3-resp** node.
 
 ```warning
-The answer must reach the service within 2 seconds of the command. Later, Alexa or Google says the device is not responding.
+Answer within 1 second of the command. Alexa stops waiting after about 1.5 seconds and Google after 2 seconds, and then says the device is not responding. A response node that gets a late answer shows a warning in Node-RED.
 ```
 
 With Auto Acknowledge off, messages arrive with `msg.acknowledge` set to `false`. Set it to `true` before they reach a state node too, or their state is not reported.

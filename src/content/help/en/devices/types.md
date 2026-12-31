@@ -2,7 +2,7 @@
 title: Device types and what each assistant supports
 summary: Choose the right type and interfaces, and see what Alexa and Google do with them.
 order: 1
-revision: 2
+revision: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -43,21 +43,46 @@ Alexa gets every interface. Google gets the interfaces that have a matching Goog
 | Thermostat | "Set Thermostat to 21 degrees" | Yes | Yes |
 | Lock | "Lock Front Door" | Yes | Yes, with an optional PIN |
 | Scene | "Turn on Movie Night" | Yes | Yes |
-| Input | "Change the input to HDMI 1 on AV Receiver" | Yes | Not passed to Node-RED |
-| Channel | "Change channel to 101 on Lounge TV" | Yes | Not passed to Node-RED |
+| Input | "Change the input to HDMI 1 on AV Receiver" | Yes | Yes |
+| Channel | "Change channel to 101 on Lounge TV" | Yes | By number |
 | Playback | "Pause Kitchen TV" | Yes | No |
-| Speaker | "Set the volume on AV Receiver to 50" | Yes | Volume only |
+| Speaker | "Set the volume on AV Receiver to 50" | Yes | Volume and mute |
 | Speaker (basic) | "Turn up the volume on AV Receiver" | Yes | No |
 | Contact sensor | "Is Kitchen Window open?" | Yes | No |
 | Motion sensor | Starts an Alexa routine | Yes | No |
 | Temperature sensor | "What is the temperature in the Lounge?" | Yes | No |
 
-"Not passed to Node-RED": the service receives these Google commands, but the current Node-RED nodes (version 0.4.68) do not pass them to your flow and show a "Google Assistant command unsupported!" warning instead. Use Alexa for them.
+Version 0.5.0 of the Node-RED nodes passes every command in this table to your flow, from whichever assistant sends it. See [messages for each interface](/help/reference/messages) for what arrives. The input names are in [TVs and receivers](/help/recipes/locks-scenes-media#inputs).
 
 ## Things to know {#notes}
 
-- **Thermostats** need the Heat or Cool mode (Alexa requires one). Google always uses degrees Celsius, whatever scale you set, so use Celsius for a thermostat you control with Google.
+- **Thermostats** have one target temperature. Thermostats with separate heating and cooling targets are not supported. They need the Heat or Cool mode (Alexa requires one). Google always uses degrees Celsius, whatever scale you set, so use Celsius for a thermostat you control with Google.
 - **Range** is 0 (closed) to 100 (open) for blinds, and 0 to 10 for other devices, with low (1), medium (5) and high (10).
 - **Colour temperature** needs a range in whole kelvin from 1000 to 10000. Alexa's named shades run from 2200 (warm white) to 7000 (cool white).
+- **Speaker (basic)** cannot be set to a volume. Alexa turns it up or down in steps.
 - **Sensors** take no commands. Turn on Report state and send their state from your flow.
 - Alexa features vary by country and language. Amazon lists them on its [list of interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
+
+## Names in the Alexa and Google documentation {#names}
+
+Amazon and Google each have their own name for every interface. Use these names to look them up in the [Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) and [Google](https://developers.home.google.com/cloud-to-cloud/traits) developer documentation.
+
+| Interface | Alexa interface | Google trait |
+|---|---|---|
+| Power | `Alexa.PowerController` | `OnOff` |
+| Brightness | `Alexa.BrightnessController` | `Brightness` |
+| Colour | `Alexa.ColorController` | `ColorSetting` |
+| Colour temperature | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| Percentage | `Alexa.PercentageController` | none |
+| Range | `Alexa.RangeController` | `OpenClose` (blinds), `FanSpeed` (fans and thermostats) |
+| Thermostat | `Alexa.ThermostatController`, one setpoint | `TemperatureSetting` |
+| Lock | `Alexa.LockController` | `LockUnlock` |
+| Scene | `Alexa.SceneController` | `Scene` |
+| Input | `Alexa.InputController` | `InputSelector` |
+| Channel | `Alexa.ChannelController` | `Channel` |
+| Playback | `Alexa.PlaybackController` | `MediaState`, which has no commands |
+| Speaker | `Alexa.Speaker` | `Volume` |
+| Speaker (basic) | `Alexa.StepSpeaker` | none |
+| Contact sensor | `Alexa.ContactSensor` | none |
+| Motion sensor | `Alexa.MotionSensor` | none |
+| Temperature sensor | `Alexa.TemperatureSensor` | none |

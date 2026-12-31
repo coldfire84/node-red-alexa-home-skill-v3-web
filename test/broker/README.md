@@ -30,10 +30,12 @@ and check is as expected.
 
 1. **Seeds through the app's own code** (`seed.js`): the service account
    as start-up creates it, the test accounts as sign-up and verification
-   make them, the pattern documents 0.59 wrote at start-up, then
-   `scripts/add-notification-topic.js --apply`, 0.60 start-up
-   (`src/services/broker-acls.js`) and `scripts/add-availability-topic.js
-   --apply`, run as an operator runs them.
+   make them, the pattern documents 0.59 wrote at start-up (presence/
+   included), then `scripts/add-notification-topic.js --apply`, start-up
+   (`src/services/broker-acls.js`), `scripts/add-availability-topic.js
+   --apply` and `scripts/remove-presence-topic.js --apply`, run as an
+   operator runs them. The last one deletes the retired presence/
+   pattern, so every presence/ row in the matrix is a deny.
 2. **Checks the guards in front of the broker**, with accounts whose
    names are not one safe topic level present: sign-up refuses such
    names (`test/guards/05-username-topic-level.test.js`, run from here);
@@ -49,12 +51,38 @@ and check is as expected.
    list. Each must turn exactly the rows it predicts from deny to allow
    and change nothing else; once it is removed, every row must be as
    before.
-5. **ACL cache**: deletes two acc 3 documents while alice is connected.
+5. **Configuration reload** (`reload.js`): writes `log_type all` into
+   the broker's configuration and sends SIGHUP. A new connection must
+   then log debug lines, and an account connected before the reload must
+   still be connected, publish and receive on its existing subscription.
+   The production configuration is written back with a second SIGHUP, and
+   a new connection must log no debug lines.
+6. **ACL cache**: deletes two acc 3 documents while alice is connected.
    A publish on her connection and delivery on her existing subscription
    must stop within the cache time plus 2 s, and an account never used
    before (nothing cached for it) must be refused at once; its login,
    publish and next answer must all succeed for that to count. With the production cache both kept working for
    about 30 s.
+7. **Availability and early answers** (`availability.js`): a web app set
+   up as `src/loaders/mqtt.js` sets it up, with the early-answer view of
+   `src/services/fast-answers.js`, and accounts acting as add-in 0.5
+   installs. A replay of 3,000 retained availability messages must arrive
+   in full, with `availability/platform`'s retained message after it (the
+   app subscribes at QoS 0: at QoS 1 the broker keeps 120 messages per
+   client by default and cut the replay there, the end message included);
+   the service account reads
+   `$SYS/broker/uptime`; a clean close and the Last Will set an install
+   offline; a reconnect inside the grace period and a same-client-ID
+   takeover never answer early; after a broker restart an install that does
+   not come back keeps its account waiting. It restarts the broker.
+8. **Admin role and the service password** (`admin-role.js`), last, as it
+   changes the service account's password: an ordinary account that
+   connects is refused once `scripts/grant-admin.js --apply` has made it an
+   admin, and still refused after `--legacy-superuser` (the superuser flag
+   with an empty password). `scripts/rotate-service-password.js`: a failed
+   broker check puts back the database credential and the env file; a
+   rotation gives a password that connects, the old one is refused once
+   the auth cache has expired, and no password is printed.
 
 ## How outcomes are judged
 
@@ -100,8 +128,8 @@ judged) and a reason.
   retained clears, subscribe exactly, with `+` and with `#`, and
   retained replay, on an account's own topics, a level deeper and the
   other account's (with its username and with wildcards at that level);
-  both ways round for names where one is a prefix of the other (`alice`,
-  `alice2`); and the two superusers.
+  both ways round for names where one is a prefix of the other (`alice`
+  and `alice2`, `alice` and `alice-x`); and the two superusers.
 - **Edge rows** are written by hand in `edgeRows()`: logins for every
   ordinary account, QoS 2, `availability/platform` (with retained Wills
   and clears from accounts and from `platform`, and the service's own),
@@ -109,7 +137,8 @@ judged) and a reason.
   and double slashes, case, wildcards and `%u` or `%c` inside topics,
   very long and very deep topics, an account's own ACL list (go-auth
   matches it as written: `%u` and `%c` are not replaced, and it grants
-  only its owner), and usernames with `/`, `+` and `#`.
+  only its owner), a username with a hyphen (`alice-x`) on its own
+  topics and on `alice`'s, and usernames with `/`, `+` and `#`.
 
 Principals are in `principals.js`; ordinary names follow the sign-up rule.
 The admin account has the website's admin flag, which is the broker's

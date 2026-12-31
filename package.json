@@ -1,6 +1,6 @@
 {
   "name": "node-red-alexa-home-skill-v3",
-  "version": "0.61.1",
+  "version": "0.62.0",
   "description": "",
   "main": "src/app.js",
   "scripts": {
@@ -26,13 +26,14 @@
     "url": "https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"
   },
   "homepage": "https://red.cb-net.co.uk/",
-  "author": "chrismbradford@gmail.com",
+  "author": "Chris Bradford <support@cb-net.co.uk>",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=26"
   },
   "dependencies": {
     "@primer/octicons": "^19.44.0",
+    "@prometheus-io/client": "^0.16.1",
     "axios": "^1.23.0",
     "body-parser": "^2.4.0",
     "bootstrap": "5.3.9",

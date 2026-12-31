@@ -2,11 +2,11 @@
 title: Beskeder for hver grænseflade
 summary: Hvad msg.command og msg.payload indeholder for hver kommando.
 order: 1
-source: 2
+source: 4
 related: reference/state-messages, devices/types
 ---
 
-Hver besked fra en **alexa-smart-home-v3**-node har `msg.command` (kommandoen) og `msg.payload` (dens værdi), ens for Alexa og Google overalt, hvor begge sender kommandoen. Den har også `msg.name` (enhedens navn) og `msg.acknowledge`.
+Hver besked fra en **alexa-smart-home-v3**-node har `msg.command` (kommandoen) og `msg.payload` (dens værdi), ens for Alexa og Google overalt, hvor begge sender kommandoen. Den har også `msg.name` (enhedens navn), `msg.topic` (nodens indstilling Topic, tom, medmindre du angiver en) og `msg.acknowledge`.
 
 Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra Google har `msg.params`, som indeholder Googles egne parametre. Behold `msg._messageId`, `msg._endpointId` og `msg._confId`, hvis du sender beskeden til en svar-node.
 
@@ -26,19 +26,29 @@ Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra
 | Termostat | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Begge |
 | Lås | `Lock`, `Unlock` | det samme som msg.command | Begge |
 | Scene | `Activate` | `"ON"` | Begge |
-| Indgang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Kanal | `ChangeChannel` | `"101"` eller et navn som `"BBC 1"` | Alexa |
+| Scene | `Deactivate` | `"OFF"` | Begge |
+| Indgang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Begge |
+| Kanal | `ChangeChannel` | `"101"` eller et navn som `"BBC 1"` | Begge |
+| Kanal | `SkipChannels` | hvor mange kanaler der skal skiftes, for eksempel 1 eller -1 | Begge |
 | Afspilning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Alexa |
 | Højttaler | `SetVolume` | 0 til 100 | Begge |
-| Højttaler, Højttaler (simpel) | `AdjustVolume` | en ændring; trin for Højttaler (simpel) | Alexa |
-| Højttaler | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Højttaler | `AdjustVolume` | en ændring, for eksempel 10 eller -10; fra Google et antal trin | Begge |
+| Højttaler (simpel) | `AdjustVolume` | et antal trin, for eksempel 10 eller -10 | Alexa |
+| Højttaler | `SetMute` | `"ON"`, `"OFF"` | Begge |
+| Højttaler (simpel) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Termostatkommandoer fra Alexa har også `msg.temperatureScale` (`CELSIUS` eller `FAHRENHEIT`). Termostatkommandoer fra Google er altid i grader Celsius.
+Temperaturkommandoer til termostater har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, altid `CELSIUS` fra Google.
+
+- `ON` kommer kun fra Google. Den beder termostaten om at gå tilbage til den tilstand, den havde, før den blev slukket. Status-noden accepterer ikke `ON` som status: sæt din varme tilbage til dens seneste tilstand, og meld den tilstand, for eksempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
+- Google skifter kanal efter nummer. Alexa giver også kanalens navn.
+- Noderne sender `Deactivate` videre, når Alexa eller Google sender den. Denne tjeneste opretter scener som nogle, der ikke kan slukkes, så den kommer normalt ikke.
+- En kommando, som noderne ikke understøtter, besvares med det samme som mislykket, og noden viser en advarsel, der nævner den.
 
 Et eksempel for "Alexa, set Bedroom Light to 80%":
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

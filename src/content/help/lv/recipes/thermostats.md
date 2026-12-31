@@ -2,11 +2,11 @@
 title: "Termostati: temperatūra un režīms"
 summary: Iestatiet mērķa temperatūru un režīmu un rādiet telpas temperatūru.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats (pievienojiet Temperatūras sensors, lai ziņotu telpas temperatūru). Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**.
+**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats (pievienojiet Temperatūras sensors, lai ziņotu telpas temperatūru). Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**. Termostatam ir viena mērķa temperatūra: termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti.
 
 ```warning
 Google vienmēr izmanto Celsija grādus neatkarīgi no ierīcei iestatītās skalas. Termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
@@ -42,4 +42,8 @@ Funkcija atceras mērķa temperatūru un režīmu, ziņo tos kā stāvokli un no
 | "raise the temperature" (tikai Alexa) | `AdjustTargetTemperature` | `1` vai `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` vai `ON` (tikai Google) |
 
-Alexa komandās ir arī `msg.temperatureScale` (`CELSIUS` vai `FAHRENHEIT`). Temperatūra ārpus ierīcei iestatītā diapazona tiek noraidīta, pirms tā nonāk jūsu plūsmā; relatīvas izmaiņas netiek pārbaudītas, tāpēc funkcijā ievērojiet savas apkures robežas.
+Temperatūras komandās ir arī `msg.temperatureScale`: no Alexa `CELSIUS` vai `FAHRENHEIT`, no Google vienmēr `CELSIUS`. Temperatūra ārpus ierīcei iestatītā diapazona tiek noraidīta, pirms tā nonāk jūsu plūsmā; relatīvas izmaiņas netiek pārbaudītas, tāpēc funkcijā ievērojiet savas apkures robežas.
+
+## Režīms Ieslēgts {#on}
+
+Ieslēgts ir Google režīms. Kad Google termostatu ieslēdz, jūsu plūsma saņem `SetThermostatMode` ar `ON`. Ar to Google domā "atgriezties režīmā, kas bija pirms izslēgšanas". Stāvokļa mezgls nepieņem `ON` kā `thermostatMode`, tāpēc neziņojiet to. Pārslēdziet apkuri atpakaļ uz tās pēdējo režīmu un ziņojiet šo režīmu, piemēram, `HEAT`. Iepriekš redzamā plūsma to dara.

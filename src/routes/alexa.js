@@ -18,6 +18,13 @@ const {
   canonicalEndpointId,
 } = require('../services/endpoint-id');
 const { commandTopic } = require('../services/mqtt-topics');
+// Early answers for commands that will obviously fail
+const fastAnswers = require('../services/fast-answers');
+// Per-account history (only with RECORD_TRAFFIC=1)
+const activity = require('../services/activity');
+// Devices Alexa or Google still lists after they were deleted here
+const staleDevices = require('../services/stale-devices');
+const { performance } = require('perf_hooks');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
 // only for requests that fail authentication
@@ -80,6 +87,10 @@ router.get(
           devices: devs.length,
           leftOut: devices.length - devs.length,
         });
+      } else {
+        // The add-in asked for its device list
+        const account = usage.forUser(req.user).account;
+        if (account) activity.deviceList(account);
       }
       logger.log('debug', '[Alexa Discovery] Discovery response', {
         user: userRef(req.user),
@@ -146,7 +157,18 @@ router.get(
       // Not a device of this account (or not a device number): 404. The
       // Alexa skill answers BRIDGE_UNREACHABLE for any status but 200, so
       // Alexa users see what a 500 gave them
-      if (!device) return res.status(404).send();
+      if (!device) {
+        // An Alexa ReportState for a device deleted here: Alexa is told
+        // again (services/stale-devices.js)
+        if (id !== null && !/^basic /i.test(req.headers.authorization || ''))
+          staleDevices.alexa(req.user, id);
+        return res.status(404).send();
+      }
+      // An Alexa ReportState (the add-in reads with basic authentication)
+      if (!/^basic /i.test(req.headers.authorization || '')) {
+        const account = usage.forUser(req.user).account;
+        if (account) activity.query(account, 'alexa');
+      }
       var state = await queryDeviceStateAsync(device);
       // Success, return state as JSON
       if (state) {
@@ -199,6 +221,11 @@ router.post(
       var counts = usage.forUser(req.user);
       var commandName = usage.alexaName(req.body.directive.header);
       var commandKey = req.body.directive.header.messageId;
+      // Where the time goes: from the request reaching the web app, and
+      // the skill relay's start when the Lambda sends it
+      var timing = usage.timing(req, {
+        relayHeader: req.headers['x-relay-start'],
+      });
       // An endpointId is a device id: decimal text or a whole number
       // (services/endpoint-id.js); anything else is refused before a
       // device is looked up or a command sent
@@ -214,9 +241,21 @@ router.post(
               endpointId: endpointId,
             });
       if (!device) {
-        counts.command('alexa', commandName, 'failed', commandKey);
+        // Not a device of this account: 404, which the skill answers as
+        // NO_SUCH_ENDPOINT. A device id Alexa still lists after it was
+        // deleted here counts on the user's side, and Alexa is told again
+        // (services/stale-devices.js)
+        counts.command(
+          'alexa',
+          commandName,
+          endpointId === null ? 'failed' : 'unknownDevice',
+          commandKey,
+          { endpointId: endpointId }
+        );
+        if (endpointId !== null) staleDevices.alexa(req.user, endpointId);
         return res.status(404).send();
       }
+      var where = { endpointId: device.endpointId };
       // Validate command against any limits set on devices
       var validation = await validateCommandAsync(device, req);
       // Validation returned false, check response code and send relevant failure back
@@ -227,7 +266,8 @@ router.post(
           validation.response == 416 || validation.response == 417
             ? 'invalidValue'
             : 'failed',
-          commandKey
+          commandKey,
+          where
         );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
@@ -239,7 +279,7 @@ router.post(
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status
       if (response == undefined) {
-        counts.command('alexa', commandName, 'failed', commandKey);
+        counts.command('alexa', commandName, 'failed', commandKey, where);
         return res.status(500).send();
       }
       //logger.log('debug', "[Alexa API] Command response: " + response);
@@ -269,7 +309,27 @@ router.post(
           ' command: ' +
           message
       );
+      // Answer at once when it will obviously fail
+      // (services/fast-answers.js): decided in the same synchronous step
+      // as the publish. Only in on mode; log mode only counts
+      var early = fastAnswers.decide({
+        platform: 'alexa',
+        username: req.user.username,
+        endpointId: device.endpointId,
+        messageIds: [req.body.directive.header.messageId],
+        connected: mqttClient.connected,
+      });
+      if (early && early.act && early.rule === 'not_connected') {
+        // Not published: the MQTT client would queue it and send it late
+        counts.command('alexa', commandName, early.outcome, commandKey, where);
+        logger.log(
+          'warn',
+          '[Alexa Command] Not connected to the broker, answered at once'
+        );
+        return res.status(503).json({ error: early.alexa });
+      }
       // Send Command to MQTT broker
+      timing.c = performance.now();
       mqttClient.publish(topic, message);
       logger.log(
         'info',
@@ -278,6 +338,14 @@ router.post(
           ' topic: ' +
           topic
       );
+      // Still published, so a wrong view never stops the device acting
+      if (early && early.act) {
+        counts.command('alexa', commandName, early.outcome, commandKey, where);
+        logger.log('info', '[Alexa Command] Answered at once', {
+          rule: early.rule,
+        });
+        return res.status(503).json({ error: early.alexa });
+      }
       // Track the command until Node-RED acknowledges it on
       // response/<username>/<endpointId> with this messageId
       // (services/command-tracker.js)
@@ -292,7 +360,11 @@ router.post(
         source: 'Alexa',
         timestamp: Date.now(),
         // Counted when it ends (anonymous daily totals)
-        usage: counts.tracker('alexa', commandName, commandKey),
+        usage: counts.tracker('alexa', commandName, commandKey, {
+          endpointId: device.endpointId,
+          timing: timing,
+          res: res,
+        }),
       });
       //client.hset(req.body.directive.header.messageId, 'command', command); // Command drops into redis database, used to generate failure messages if not ack
     } catch (e) {
@@ -304,7 +376,9 @@ router.post(
           e.stack
       );
       if (counts)
-        counts.command('alexa', commandName || 'other', 'failed', commandKey);
+        counts.command('alexa', commandName || 'other', 'failed', commandKey, {
+          endpointId: endpointId,
+        });
       res.status(404).send();
     }
   }
@@ -353,8 +427,7 @@ const regionFromLambdaRegion =
 // The Lambda waits 1.5 s for this route. The network hop from the Lambda,
 // the exchange and the writes after it must all fit, so the exchange gets
 // 800 ms by default; Login with Amazon usually answers in about 0.3 s.
-const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS =
-  Number(process.env.ALEXA_ACCEPT_GRANT_TIMEOUT_MS) || 800;
+const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS = 800;
 
 router.post(
   '/authorization',

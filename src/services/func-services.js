@@ -128,6 +128,15 @@ const setupServiceAccount = async (username, password) => {
   try {
     // Check Super User account exists
     var account = await Account.findOne({ username: username });
+    // Its type, at every start (services/admin-role.js): the website
+    // recognises the service account by it, the broker by superuser
+    if (account && account.type !== 'service') {
+      await Account.updateOne(
+        { _id: account._id },
+        { $set: { type: 'service' } }
+      );
+      account.type = 'service';
+    }
     // Super User Account does not exist, create it
     if (!account) {
       logger.log(
@@ -143,6 +152,7 @@ const setupServiceAccount = async (username, password) => {
           password: '',
           mqttPass: '',
           superuser: true,
+          type: 'service',
           active: true,
           isVerified: true,
         }),

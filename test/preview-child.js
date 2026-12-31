@@ -193,7 +193,7 @@ async function main() {
     // task or an alert is refused; a change of email address is refused
     const PASSWORD = 'Correct-Horse-42';
     const admin = await Account.register(
-      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, superuser: true }),
+      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, admin: true }),
       PASSWORD
     );
     const ORIGIN = 'https://' + process.env.WEB_HOSTNAME;
@@ -203,22 +203,23 @@ async function main() {
     out.adminTasksPage = tasksPage.status;
     out.adminTasksReadOnly = /This page is read-only in the preview/.test(tasksPage.text);
     const taskPage = await agent.get('/admin/tasks/inactive-accounts').set('Accept', 'text/html');
+    // The session's CSRF token, as the page's scripts send it
+    const token = (/<meta name="csrf-token" content="([^"]+)">/.exec(taskPage.text) || [])[1];
     out.adminTaskPage = taskPage.status;
     out.adminTaskReadOnly = /This page is read-only in the preview/.test(taskPage.text) && !/data-action=/.test(taskPage.text);
     const post = (url, body) =>
-      agent.post(url).set('Origin', ORIGIN).set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
-    // Statistics and Unused accounts count when opened, with nothing stored
-    const statsPage = await agent.get('/admin/stats').set('Accept', 'text/html');
-    const unusedPage = await agent.get('/admin/unused-accounts').set('Accept', 'text/html');
-    out.countPages = [statsPage, unusedPage].map((p) => ({
+      agent.post(url).set('Origin', ORIGIN).set('X-CSRF-Token', token || '').set('Content-Type', 'application/json').send(body).then((r) => r.status + ' ' + (r.body && r.body.error));
+    // Service analytics counts when opened, with nothing stored
+    const statsPage = await agent.get('/admin/analytics').set('Accept', 'text/html');
+    out.countPages = [statsPage].map((p) => ({
       status: p.status,
       counted: /Counted at <time/.test(p.text),
       countAgainLink: /\?refresh=1">Count again<\/a>/.test(p.text),
       countTaskButton: /data-count-task=/.test(p.text),
     }));
     out.countRun = {
-      stats: await post('/admin/tasks/count-statistics/run', { mode: 'apply' }),
-      unused: await post('/admin/tasks/count-unused-accounts/run', { mode: 'apply' }),
+      stats: await post('/admin/tasks/refresh-analytics/run', { mode: 'apply' }),
+      unused: await post('/admin/tasks/find-unused-accounts/run', { mode: 'apply' }),
     };
     out.taskChanges = {
       on: await post('/admin/tasks/inactive-accounts/enabled', { enabled: true, version: 0 }),
@@ -232,6 +233,7 @@ async function main() {
     const change = await agent
       .post('/account/' + admin._id)
       .set('Origin', ORIGIN)
+      .set('X-CSRF-Token', token || '')
       .type('form')
       .send({ email: 'changed@example.test', country: 'GB', currentPassword: PASSWORD });
     out.emailChange = { status: change.status, text: change.text };

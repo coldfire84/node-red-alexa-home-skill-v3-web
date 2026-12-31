@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
@@ -24,7 +25,7 @@ const alexaQueryDeviceState = alexaFunc.queryDeviceStateAsync;
 ///////////////////////////////////////////////////////////////////////////
 // Alexa State Reporting
 var alexaReportState = false;
-if (!process.env.ALEXA_CLIENTID && !process.env.ALEXA_CLIENTSECRET) {
+if (!config.get().ALEXA_CLIENTID && !config.get().ALEXA_CLIENTSECRET) {
   logger.log(
     'warn',
     '[AlexaAuth API] ALEXA_CLIENTID and ALEXA_CLIENTSECRET environment variables undefined, state reporting disabled!'

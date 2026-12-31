@@ -2,11 +2,11 @@
 title: Nachrichten für jede Schnittstelle
 summary: Was msg.command und msg.payload bei jedem Befehl enthalten.
 order: 1
-source: 2
+source: 4
 related: reference/state-messages, devices/types
 ---
 
-Jede Nachricht von einem **alexa-smart-home-v3**-Node enthält `msg.command` (den Befehl) und `msg.payload` (seinen Wert), für Alexa und Google gleich, wo immer beide den Befehl senden. Sie enthält außerdem `msg.name` (den Namen des Geräts) und `msg.acknowledge`.
+Jede Nachricht von einem **alexa-smart-home-v3**-Node enthält `msg.command` (den Befehl) und `msg.payload` (seinen Wert), für Alexa und Google gleich, wo immer beide den Befehl senden. Sie enthält außerdem `msg.name` (den Namen des Geräts), `msg.topic` (die Einstellung Topic des Nodes, leer, solange Sie keine festlegen) und `msg.acknowledge`.
 
 Nachrichten von Alexa enthalten außerdem `msg.extraInfo`, das meist leer ist. Nachrichten von Google enthalten `msg.params`, das die eigenen Parameter von Google enthält. Behalten Sie `msg._messageId`, `msg._endpointId` und `msg._confId` bei, wenn Sie die Nachricht an einen Antwort-Node senden.
 
@@ -26,19 +26,29 @@ Nachrichten von Alexa enthalten außerdem `msg.extraInfo`, das meist leer ist. N
 | Thermostat | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Beide |
 | Schloss | `Lock`, `Unlock` | dasselbe wie msg.command | Beide |
 | Szene | `Activate` | `"ON"` | Beide |
-| Eingang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Kanal | `ChangeChannel` | `"101"` oder ein Name wie `"BBC 1"` | Alexa |
+| Szene | `Deactivate` | `"OFF"` | Beide |
+| Eingang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Beide |
+| Kanal | `ChangeChannel` | `"101"` oder ein Name wie `"BBC 1"` | Beide |
+| Kanal | `SkipChannels` | um wie viele Kanäle gewechselt wird, etwa 1 oder -1 | Beide |
 | Wiedergabe | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | dasselbe wie msg.command | Alexa |
 | Lautsprecher | `SetVolume` | 0 bis 100 | Beide |
-| Lautsprecher, Lautsprecher (einfach) | `AdjustVolume` | eine Änderung; Stufen bei Lautsprecher (einfach) | Alexa |
-| Lautsprecher | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Lautsprecher | `AdjustVolume` | eine Änderung, etwa 10 oder -10; von Google eine Anzahl Stufen | Beide |
+| Lautsprecher (einfach) | `AdjustVolume` | eine Anzahl Stufen, etwa 10 oder -10 | Alexa |
+| Lautsprecher | `SetMute` | `"ON"`, `"OFF"` | Beide |
+| Lautsprecher (einfach) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Thermostatbefehle von Alexa enthalten außerdem `msg.temperatureScale` (`CELSIUS` oder `FAHRENHEIT`). Thermostatbefehle von Google sind immer in Grad Celsius.
+Temperaturbefehle für Thermostate enthalten außerdem `msg.temperatureScale`: `CELSIUS` oder `FAHRENHEIT` von Alexa, immer `CELSIUS` von Google.
+
+- `ON` kommt nur von Google. Damit soll das Thermostat zu dem Modus zurückkehren, den es vor dem Ausschalten hatte. Der Status-Node akzeptiert `ON` nicht als Status: Schalten Sie Ihre Heizung auf ihren letzten Modus zurück und melden Sie diesen Modus, etwa `HEAT`. Siehe [Thermostate](/help/recipes/thermostats#on).
+- Google wechselt Kanäle nach Nummer. Alexa gibt auch den Namen eines Kanals an.
+- Die Nodes geben `Deactivate` weiter, wenn Alexa oder Google es senden. Dieser Dienst richtet Szenen als solche ein, die sich nicht ausschalten lassen, daher kommt es normalerweise nicht an.
+- Ein Befehl, den die Nodes nicht unterstützen, wird sofort als fehlgeschlagen beantwortet, und der Node zeigt eine Warnung, die ihn nennt.
 
 Ein Beispiel für „Alexa, stelle Bedroom Light auf 80 %“:
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

@@ -2,7 +2,7 @@
 title: "照明：オン、オフ、明るさ"
 summary: 照明をつけたり消したり、明るさを設定したりして、その状態を Alexa と Google のアプリに表示します。
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ function は、各コマンドを Tasmota ファームウェアで動く照明�
 
 ## 照明の状態を表示する {#state}
 
-フローは各コマンドを状態ノードにも送るので、Alexa と Google のアプリには、照明のオン・オフと設定した明るさが表示されます。相対的な変更（「明るくして」）は状態に変換されません。それも表示したい場合は、照明の実際の明るさをフローから報告してください（[状態の報告](/help/state/report-state) を参照）。
+フローは各コマンドを状態ノードにも送るので、Alexa と Google のアプリには、照明のオン・オフと設定した明るさが表示されます。「明るくして」や「暗くして」では、状態ノードは最後に報告した明るさに変化量を足します。Node-RED の起動後はまだ明るさがわからないので、できるだけ照明の実際の明るさをフローから報告してください（[状態の報告](/help/state/report-state) を参照）。

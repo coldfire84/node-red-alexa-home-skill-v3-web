@@ -34,7 +34,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await sleep(1000);
     const right = await save(agent, user, taken.email);
     assert.equal(right.status, 400);
-    assert.equal(right.text, 'Unable to use this email address!');
+    assert.equal(right.text, 'This email address cannot be used.');
     assert.equal((await Account.findById(user._id)).email, user.email);
   });
 

@@ -2,7 +2,7 @@
 title: "Persianas y ventiladores"
 summary: Abre, cierra y coloca persianas; elige la velocidad de los ventiladores.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Este flujo es para una persiana con un controlador de persianas Tasmota. Guarda 
 
 ## Ventiladores {#fans}
 
-Con Google, la velocidad de un ventilador llega como texto, de `"S1"` a `"S10"`; conviértela en un número antes de informar de ella como `rangeValue`. Si el ventilador tiene la interfaz Encendido, informa de un ventilador apagado con `power`, no con una velocidad de 0.
+Con Google, la velocidad de un ventilador llega como texto, de `"S1"` a `"S10"`. Si la conectas directamente al nodo de estado, se informa como `rangeValue` de 1 a 10. En el estado que construye tu flujo, conviértela antes en un número. Si el ventilador tiene la interfaz Encendido, informa de un ventilador apagado con `power`, no con una velocidad de 0.

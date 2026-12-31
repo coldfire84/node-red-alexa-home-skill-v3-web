@@ -50,7 +50,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual((await Account.findById(user._id).lean()).addresses.sort(), [user.email.toLowerCase(), to].sort());
     const emailChange = require(path.join(SRC, 'services', 'email-change'));
     const LostPassword = require(path.join(SRC, 'models', 'lostPassword'));
-    const link = await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(await Account.findById(user._id)) });
+    const link = await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(await Account.findById(user._id)), passwordRevision: emailChange.passwordRevisionOf(await Account.findById(user._id)) });
     assert.equal(await emailChange.resetWithLinkAsync(link, 'Another-Password-9'), 'reset');
     assert.deepEqual((await Account.findById(user._id).lean()).addresses, [user.email.toLowerCase()]);
   });
@@ -288,7 +288,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(res.status, 201, res.text);
     assert.deepEqual((await Account.findById(a._id).lean()).addresses, [to]);
     // A reset cancels the change: back to the shared address, still left out
-    const link = await LostPassword.create({ user: a._id, revision: emailChange.revisionOf(await Account.findById(a._id)) });
+    const link = await LostPassword.create({ user: a._id, revision: emailChange.revisionOf(await Account.findById(a._id)), passwordRevision: emailChange.passwordRevisionOf(await Account.findById(a._id)) });
     assert.equal(await emailChange.resetWithLinkAsync(link, 'Another-Password-9'), 'reset');
     const after = await Account.findById(a._id).lean();
     assert.equal(after.email, sharedAddress);

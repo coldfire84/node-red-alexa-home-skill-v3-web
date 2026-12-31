@@ -1,3 +1,4 @@
+const config = require('../config/settings');
 var nodemailer = require('nodemailer');
 var logger = require('../loaders/logger');
 var outcomeOf = require('./mail-outcome').outcomeOf;
@@ -6,13 +7,15 @@ var preview = require('./preview');
 // The hourly ceiling on all mail, in two lanes (services/mail-budget.js)
 var mailBudget = require('./mail-budget');
 
+// MAIL_USER is the SMTP login; the From address callers pass is MAIL_FROM,
+// or MAIL_USER when MAIL_FROM is unset (services/mail-from.js)
 var smtpOptions = {
-  host: process.env.MAIL_SERVER,
+  host: config.get().MAIL_SERVER,
   port: 465,
   secure: true,
   auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASSWORD,
+    user: config.get().MAIL_USER,
+    pass: config.get().MAIL_PASSWORD,
   },
 };
 
@@ -62,7 +65,7 @@ Mailer.prototype.send = function send(
   var message = {
     to: to,
     from: {
-      name: process.env.BRAND,
+      name: config.get().BRAND,
       address: from,
     },
     subject: subject,
@@ -122,7 +125,7 @@ Mailer.prototype.buildLostPasswordBody = function buildLostBody(
 ) {
   return templates.render(
     'resetPassword',
-    { uuid: uuid, username: userid, fqdn: fqdn, brand: process.env.BRAND },
+    { uuid: uuid, username: userid, fqdn: fqdn, brand: config.get().BRAND },
     text
   );
 };
@@ -145,7 +148,7 @@ Mailer.prototype.buildVerifyEmail = function buildVerifyEmail(
       token: token,
       username: userid,
       fqdn: fqdn,
-      brand: process.env.BRAND,
+      brand: config.get().BRAND,
       change: Boolean(options && options.change),
     },
     text

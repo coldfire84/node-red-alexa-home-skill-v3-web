@@ -1,6 +1,6 @@
 'use strict';
 // After an account is deleted at its owner's request (My Account) or by an
-// admin on request (Admin, Privacy requests), nothing is left that a
+// admin on request (Admin, Data requests), nothing is left that a
 // search by its username or email address could find: the account, its
 // email send records and any queued deletion email are gone. Only records
 // with no personal details stay (the deleted id, the request record).
@@ -14,7 +14,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const DeletedAccount = fixtures.model('deleted-account');
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const pageRes = await adminAgent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(pageRes.text) || [])[1];

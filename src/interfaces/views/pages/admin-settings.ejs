@@ -1,0 +1,106 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Admin, Settings (routes/admin-settings.js): read-only. Every value is
+  // escaped; the route passes only the display rows, never the settings
+  // object, so no secret reaches the page.
+  const day = (d) => (d ? dayText(new Date(d)) : '');
+  const at = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
+-%>
+<main id="main" class="con admin-page">
+  <header class="con-head">
+    <div>
+      <h1>Settings</h1>
+      <p class="scope">What this process read at start-up. To change a setting, edit the server's .env file and recreate the container.</p>
+    </div>
+  </header>
+
+  <section class="pnl" aria-labelledby="flags-h">
+    <div class="pnl-h"><h2 id="flags-h">Feature flags <span class="ctx"><%= flagRows.length %> flags, from src/config/flags.json</span></h2></div>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Feature flags">
+      <table class="dt" id="tblFlags">
+        <thead>
+          <tr>
+            <th scope="col">Flag</th>
+            <th scope="col">Now</th>
+            <th scope="col">Rule</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Created</th>
+            <th scope="col">Remove by</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% flagRows.forEach(function (f) { %>
+          <tr data-flag="<%= f.key %>">
+            <td><b><%= f.key %></b><br><span class="sec"><%= f.description %></span></td>
+            <td><span class="sp <%= f.shown === 'On' ? 'ok' : 'unk' %>"><%= f.shown %></span> <span class="sec"><%= f.reasonText %></span></td>
+            <td><%= f.rule ? f.rule.on.charAt(0).toUpperCase() + f.rule.on.slice(1) + ' from ' + day(f.rule.from) : 'None' %></td>
+            <td><%= f.kind %></td>
+            <td><%= f.owner %></td>
+            <td class="tnum"><%= day(f.created) %></td>
+            <td class="tnum"><% if (f.overdue) { %><span class="sp warn">Overdue since <%= day(f.removeBy) %></span><% } else { %><%= day(f.removeBy) %><% } %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pnl" aria-labelledby="releases-h">
+    <div class="pnl-h"><h2 id="releases-h">Add-in versions <span class="ctx">from src/config/add-in-releases.json, updated <%= day(releases.updated) %></span></h2></div>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Add-in versions">
+      <table class="dt" id="tblReleases">
+        <tbody>
+          <tr><th scope="row">Latest</th><td><%= releases.latest %></td></tr>
+          <tr><th scope="row">Oldest supported</th><td><%= releases.oldestSupported %></td></tr>
+          <tr><th scope="row">Release lines</th><td><%= releases.releaseLines.join(', ') %></td></tr>
+          <tr><th scope="row">Known problems</th><td><% if (!releases.knownProblems.length) { %>None<% } else { releases.knownProblems.forEach(function (p) { %><div><b><%= p.version %></b>: <%= p.summary %></div><% }) } %></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <% if (retired.length) { %>
+  <section class="pnl" aria-labelledby="retired-h">
+    <div class="pnl-h"><h2 id="retired-h">Ignored environment variables <span class="ctx"><%= retired.length %> still set</span></h2></div>
+    <p class="statusline"><span class="sp warn">Ignored</span><span>These are no longer read. Keep them until 0.63 only if you may need to roll back to 0.61.1.</span></p>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Ignored environment variables">
+      <table class="dt" id="tblRetired">
+        <thead><tr><th scope="col">Variable</th><th scope="col">Now</th></tr></thead>
+        <tbody>
+          <% retired.forEach(function (r) { %><tr><td><%= r.name %></td><td><%= r.replacedBy %></td></tr><% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="pnl" aria-labelledby="settings-h">
+    <div class="pnl-h"><h2 id="settings-h">Settings <span class="ctx"><%= settingsRows.length %> environment variables</span></h2></div>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Settings">
+      <table class="dt" id="tblSettings">
+        <thead>
+          <tr>
+            <th scope="col">Variable</th>
+            <th scope="col">Value</th>
+            <th scope="col">From</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% settingsRows.forEach(function (s) { %>
+          <tr data-setting="<%= s.name %>">
+            <td><%= s.name %></td>
+            <td><%= s.shown %></td>
+            <td><%= s.source === 'environment' ? 'Environment' : 'Default' %></td>
+            <td class="sec"><%= s.about %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="sec">Release <%= release %>. This process started <%= at(started) %> UTC.</p>
+</main>
+<%- include('../fragments/footer'); -%>

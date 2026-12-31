@@ -2,11 +2,11 @@
 title: Viestit rajapinnoittain
 summary: Mitä msg.command ja msg.payload sisältävät kunkin komennon kohdalla.
 order: 1
-source: 2
+source: 4
 related: reference/state-messages, devices/types
 ---
 
-Jokaisessa **alexa-smart-home-v3**-solmun viestissä on `msg.command` (komento) ja `msg.payload` (sen arvo), samat Alexalle ja Googlelle aina, kun molemmat lähettävät komennon. Siinä on myös `msg.name` (laitteen nimi) ja `msg.acknowledge`.
+Jokaisessa **alexa-smart-home-v3**-solmun viestissä on `msg.command` (komento) ja `msg.payload` (sen arvo), samat Alexalle ja Googlelle aina, kun molemmat lähettävät komennon. Siinä on myös `msg.name` (laitteen nimi), `msg.topic` (solmun Topic-asetus, tyhjä, ellet aseta sitä) ja `msg.acknowledge`.
 
 Alexan viesteissä on lisäksi `msg.extraInfo`, joka on yleensä tyhjä. Googlen viesteissä on `msg.params`, joka sisältää Googlen omat parametrit. Säilytä `msg._messageId`, `msg._endpointId` ja `msg._confId`, jos lähetät viestin vastaussolmulle.
 
@@ -26,19 +26,29 @@ Alexan viesteissä on lisäksi `msg.extraInfo`, joka on yleensä tyhjä. Googlen
 | Termostaatti | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Molemmat |
 | Lukko | `Lock`, `Unlock` | sama kuin msg.command | Molemmat |
 | Tilanne | `Activate` | `"ON"` | Molemmat |
-| Tulolähde | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Kanava | `ChangeChannel` | `"101"` tai nimi, esimerkiksi `"BBC 1"` | Alexa |
+| Tilanne | `Deactivate` | `"OFF"` | Molemmat |
+| Tulolähde | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Molemmat |
+| Kanava | `ChangeChannel` | `"101"` tai nimi, esimerkiksi `"BBC 1"` | Molemmat |
+| Kanava | `SkipChannels` | montako kanavaa siirrytään, esimerkiksi 1 tai -1 | Molemmat |
 | Toisto | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | sama kuin msg.command | Alexa |
 | Kaiutin | `SetVolume` | 0–100 | Molemmat |
-| Kaiutin, Kaiutin (perus) | `AdjustVolume` | muutos; Kaiutin (perus) -rajapinnalla askelina | Alexa |
-| Kaiutin | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Kaiutin | `AdjustVolume` | muutos, esimerkiksi 10 tai -10; Googlelta askelten määrä | Molemmat |
+| Kaiutin (perus) | `AdjustVolume` | askelten määrä, esimerkiksi 10 tai -10 | Alexa |
+| Kaiutin | `SetMute` | `"ON"`, `"OFF"` | Molemmat |
+| Kaiutin (perus) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Alexan termostaattikomennoissa on myös `msg.temperatureScale` (`CELSIUS` tai `FAHRENHEIT`). Googlen termostaattikomennot ovat aina celsiusasteina.
+Termostaatin lämpötilakomennoissa on myös `msg.temperatureScale`: Alexalta `CELSIUS` tai `FAHRENHEIT`, Googlelta aina `CELSIUS`.
+
+- `ON` tulee vain Googlelta. Se pyytää termostaattia palaamaan tilaan, joka sillä oli ennen sammuttamista. Tilasolmu ei hyväksy arvoa `ON` tilaksi: palauta lämmitys viimeisimpään tilaansa ja raportoi se tila, esimerkiksi `HEAT`. Katso [termostaatit](/help/recipes/thermostats#on).
+- Google vaihtaa kanavia numerolla. Alexa antaa myös kanavan nimen.
+- Solmut välittävät komennon `Deactivate`, kun Alexa tai Google lähettää sen. Tämä palvelu määrittää tilanteet sellaisiksi, joita ei voi sammuttaa, joten sitä ei yleensä tule.
+- Komento, jota solmut eivät tue, vastataan heti epäonnistuneeksi, ja solmu näyttää varoituksen, jossa komento mainitaan.
 
 Esimerkki lauseesta "Alexa, set Bedroom Light to 80%":
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

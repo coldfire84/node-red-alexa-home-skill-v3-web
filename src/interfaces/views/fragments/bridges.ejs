@@ -1,0 +1,121 @@
+<%#
+  My Devices: account linking on one line, then the Node-RED panel with one
+  row per bridge (services/bridge-view.js). Status is always a word; the
+  dot only repeats it. The connection history opens from the panel header.
+-%>
+<%
+  var bv = bridgeView;
+  var nameOf = function (row) { return t('devices.bridges.name', { id: row.short }); };
+  var statusWord = { online: 'devices.bridges.online', offline: 'devices.bridges.offline', unknown: 'devices.bridges.unknown' };
+  var pill = { online: 'ok', offline: 'warn', unknown: 'unk' };
+  var services = user.activeServices || [];
+  var linked = function (s) { return services.indexOf(s) >= 0; };
+  var today = new Date(); today = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+%>
+<p class="linkline" role="group" aria-label="<%= t('devices.links.linking') %>">
+  <span class="lk"><%- icon('microphone') %><b>Alexa</b><span class="sp <%= linked('Amazon') ? 'ok' : 'off' %>"><%= t(linked('Amazon') ? 'devices.links.linked' : 'devices.links.notLinked') %></span><% if (!linked('Amazon')) { %> <a href="<%= href('/help/start/connect-alexa') %>"><%= t('devices.links.howToLink') %></a><% } %></span>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="lk"><%- icon('house-simple') %><b translate="no">Google Home</b><span class="sp <%= linked('Google') ? 'ok' : 'off' %>"><%= t(linked('Google') ? 'devices.links.linked' : 'devices.links.notLinked') %></span><% if (!linked('Google')) { %> <a href="<%= href('/help/start/connect-google') %>"><%= t('devices.links.howToLink') %></a><% } %></span>
+</p>
+
+<section class="pnl bridges" aria-labelledby="nr-h">
+  <div class="pnl-h">
+    <h2 id="nr-h"><%- icon('flow-arrow') %><span translate="no">Node-RED</span><% if (bv.state === 'bridges') { %> <span class="ctx"><%= t('devices.bridges.count', { count: bv.rows.length }) %></span><% } %></h2>
+    <% if (bv.history) { %>
+    <div class="acts"><button type="button" class="btn-c sm ghost" aria-expanded="false" aria-controls="bridge-history" data-bridge-history><%= t('devices.bridges.history.open') %><%- icon('caret-down', 'ic-sm') %></button></div>
+    <% } %>
+  </div>
+  <% if (bv.state === 'bridges') { %>
+  <ul class="inst" aria-label="<%= t('devices.bridges.listLabel') %>">
+    <li class="h" aria-hidden="true"><span><%= t('devices.bridges.colBridge') %></span><span><%= t('devices.bridges.colStatus') %></span><span><%= t('devices.bridges.colAddIn') %></span><span><%= t('devices.bridges.colDevices') %></span><span><%= t('devices.bridges.colFirstSeen') %></span></li>
+    <% bv.rows.forEach(function (row) { %>
+    <li data-bridge-status="<%= row.status %>">
+      <span><b><%= nameOf(row) %></b></span>
+      <span><span class="lbl"><%= t('devices.bridges.colStatus') %></span><span class="sp <%= pill[row.status] %>"><%= t(statusWord[row.status]) %></span> <span class="sec inl"><%= row.checking ? t('devices.bridges.checking') : (row.since ? t('devices.bridges.since', { date: formatDateTime(row.since) }) : '') %></span></span>
+      <span><span class="lbl"><%= t('devices.bridges.colAddIn') %></span><%= row.version || t('devices.bridges.notReported') %></span>
+      <span class="tnum"><span class="lbl"><%= t('devices.bridges.colDevices') %></span><%= row.devices === null ? t('devices.bridges.notReported') : formatNumber(row.devices) %></span>
+      <span class="tnum"><span class="lbl"><%= t('devices.bridges.colFirstSeen') %></span><%= row.firstSeen ? formatDate(row.firstSeen) : t('devices.bridges.notReported') %></span>
+      <% if (row.status === 'offline') { %>
+      <span class="note"><%- icon('warning-circle') %><span><%= t('devices.bridges.offlineNote') %> <a href="<%= href('/help/troubleshoot/node-disconnected') %>"><%= t('devices.bridges.whatToCheck') %></a></span></span>
+      <% } %>
+      <% if (row.support === 'unsupported' || row.support === 'problem') { %>
+      <span class="note"><%- icon('warning-circle') %><span><%= t(row.support === 'unsupported' ? 'devices.bridges.unsupported' : 'devices.bridges.knownProblem', { version: row.version, latest: bv.latest }) %> <a href="<%= href('/help/start/install-nodes#update') %>"><%= t('devices.bridges.howToUpdate') %></a></span></span>
+      <% } else if (row.support === 'problem-no-update') { %>
+      <span class="note"><%- icon('warning-circle') %><span><%= t('devices.bridges.knownProblemNoUpdate', { version: row.version }) %></span></span>
+      <% } else if (row.update) { %>
+      <span class="note info"><%- icon('info') %><span><%= t('devices.bridges.update', { version: row.update }) %> <a href="<%= href('/help/start/install-nodes#update') %>"><%= t('devices.bridges.howToUpdate') %></a></span></span>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <% } else if (bv.state === 'legacy') { %>
+  <ul class="inst" aria-label="<%= t('devices.bridges.listLabel') %>">
+    <li class="h" aria-hidden="true"><span><%= t('devices.bridges.colBridge') %></span><span><%= t('devices.bridges.colStatus') %></span><span><%= t('devices.bridges.colAddIn') %></span><span><%= t('devices.bridges.colDevices') %></span><span><%= t('devices.bridges.colFirstSeen') %></span></li>
+    <li data-bridge-status="legacy">
+      <span><b><%= t('devices.bridges.legacyName') %></b></span>
+      <span><span class="lbl"><%= t('devices.bridges.colStatus') %></span><span class="sp unk"><%= t('devices.bridges.unknown') %></span> <span class="sec inl"><%= bv.legacy.lastAnswered ? t('devices.bridges.lastAnswered', { date: formatDateTime(bv.legacy.lastAnswered) }) : '' %></span></span>
+      <span><span class="lbl"><%= t('devices.bridges.colAddIn') %></span><%= t('devices.bridges.legacyVersion') %></span>
+      <span class="tnum"><span class="lbl"><%= t('devices.bridges.colDevices') %></span><%= t('devices.bridges.notReported') %></span>
+      <span class="tnum"><span class="lbl"><%= t('devices.bridges.colFirstSeen') %></span><%= bv.legacy.firstSeen ? formatDate(bv.legacy.firstSeen) : t('devices.bridges.notReported') %></span>
+      <span class="note info"><%- icon('info') %><span><%= bv.latest ? t('devices.bridges.legacyNote', { version: bv.latest }) : t('devices.bridges.legacyNoteAny') %> <a href="<%= href('/help/start/install-nodes#update') %>"><%= t('devices.bridges.howToUpdate') %></a></span></span>
+    </li>
+  </ul>
+  <% } else if (bv.state === 'seen') { %>
+  <div class="pnl-b bridge-seen">
+    <p><span class="sp unk"><%= t('devices.bridges.unknown') %></span> <%= bv.seen.getTime() >= today ? t('devices.links.seenToday') : t('devices.links.seen', { date: formatDate(bv.seen) }) %></p>
+    <% if (bv.enabled) { %><p class="sec"><%= t('devices.bridges.seenNote') %></p><% } %>
+  </div>
+  <% } else { %>
+  <div class="pnl-b bridge-none">
+    <p><b><%= t('devices.bridges.never.title') %></b></p>
+    <p class="sec"><%= t('devices.bridges.never.body') %></p>
+    <a class="btn-pill btn-ink" href="<%= href('/help/start/install-nodes') %>"><%= t('devices.bridges.never.action') %><%- icon('arrow-right', 'ic-sm') %></a>
+  </div>
+  <% } %>
+</section>
+
+<% if (bv.history) {
+  var h = bv.history;
+  var names = bv.rows.map(nameOf);
+  var dayLabels = [];
+  for (var d = 0; d < h.days; d += 1) dayLabels.push(formatDay(new Date(h.from + d * 86400000)));
+  var durationOf = function (ms) {
+    var minutes = Math.round(ms / 60000);
+    return minutes < 60 ? t('devices.bridges.history.minutes', { count: Math.max(1, minutes) }) : t('devices.bridges.history.hours', { count: Math.round(minutes / 60) });
+  };
+  var chart = { rows: bv.rows, names: names, history: h, dayLabels: dayLabels, label: t('devices.bridges.history.chartLabel'), onlineText: t('devices.bridges.history.online') };
+%>
+<section class="pnl bridge-history" id="bridge-history" aria-labelledby="bh-h" hidden>
+  <div class="pnl-h">
+    <h2 id="bh-h" tabindex="-1"><%- icon('clock-counter-clockwise') %><%= t('devices.bridges.history.title') %> <span class="ctx"><%= t('devices.bridges.history.range') %></span></h2>
+    <div class="acts"><button type="button" class="btn-c sm ghost" data-bridge-history-close><%- icon('x', 'ic-sm') %><%= t('devices.bridges.history.close') %></button></div>
+  </div>
+  <div class="pnl-b">
+    <ul class="bh-lines">
+      <% bv.rows.forEach(function (row, i) { %>
+      <li><%= !row.periods.length ? t('devices.bridges.history.notOnline', { name: names[i] })
+        : row.offlineCount ? t('devices.bridges.history.offlineTimes', { name: names[i], count: row.offlineCount, duration: durationOf(row.offlineMs) })
+        : row.wholeWeek ? t('devices.bridges.history.allWeek', { name: names[i] })
+        : t('devices.bridges.history.sinceFirst', { name: names[i], date: formatDate(row.firstSeen) }) %></li>
+      <% }) %>
+    </ul>
+    <ul class="mini-legend" aria-hidden="true"><li><span class="key on"></span><%= t('devices.bridges.history.online') %></li><li><span class="key off"></span><%= t('devices.bridges.history.offline') %></li></ul>
+    <div class="viz-wide"><%- timelineSvg(Object.assign({ id: 'bh-wide' }, chart)) %></div>
+    <div class="viz-narrow"><%- timelineSvg(Object.assign({ id: 'bh-narrow', narrow: true }, chart)) %></div>
+    <details class="bh-table">
+      <summary><%= t('devices.bridges.history.showTable') %></summary>
+      <div class="dt-wrap"><table class="dt compact">
+        <caption class="vh"><%= t('devices.bridges.history.caption') %></caption>
+        <thead><tr><th scope="col"><%= t('devices.bridges.colBridge') %></th><th scope="col"><%= t('devices.bridges.history.from') %></th><th scope="col"><%= t('devices.bridges.history.to') %></th></tr></thead>
+        <tbody>
+        <% bv.rows.forEach(function (row, i) { if (!row.periods.length) { %>
+          <tr><th scope="row"><%= names[i] %></th><td colspan="2"><%= t('devices.bridges.history.noPeriods') %></td></tr>
+        <% } row.periods.forEach(function (p) { %>
+          <tr><th scope="row"><%= names[i] %></th><td class="tnum"><%= formatDateTime(new Date(p.on)) %></td><td class="tnum"><%= p.off >= h.now && row.status === 'online' ? t('devices.bridges.history.now') : formatDateTime(new Date(p.off)) %></td></tr>
+        <% }) }) %>
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+<% } %>

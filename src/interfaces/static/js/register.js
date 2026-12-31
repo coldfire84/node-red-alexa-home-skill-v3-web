@@ -1,12 +1,12 @@
 // Registration (pages/register.ejs): sends the form, then shows the "Check
-// your email" state on the same page instead of a pop-up. Problems and the
-// resend answer appear on the page, in live regions.
+// your email" state on the same page instead of a pop-up. Problems show in
+// a summary at the top of the form and above their fields; the resend
+// answer appears in a live region.
 (function () {
   'use strict';
   var form = document.getElementById('form-register');
   var done = document.getElementById('register-done');
   if (!form || !done) return;
-  var problem = document.getElementById('register-problem');
   var status = document.getElementById('register-done-status');
   var resend = document.getElementById('register-resend');
   var email = '';
@@ -35,6 +35,8 @@
     var xhr = new XMLHttpRequest();
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) then(xhr.status, xhr.responseText);
     };
@@ -62,37 +64,94 @@
     window.scrollTo(0, 0);
   }
 
-  // Mark the field a problem is about, and tie the message to it
-  var marked = null;
-  function mark(field) {
-    if (marked) {
-      marked.removeAttribute('aria-invalid');
-      marked.setAttribute('aria-describedby', (marked.getAttribute('aria-describedby') || '').replace(/ ?register-problem/, ''));
-      marked = null;
+  // A failed sign-up, as the GOV.UK Design System shows one: every problem
+  // in a summary at the top ("There is a problem"), each a link to its
+  // field, with the focus moved to the summary; each problem again above
+  // its field, which is marked invalid; and "Error:" before the page
+  // title. Checked on the server only, when the form is sent.
+  var FIELDS = ['username', 'email', 'country', 'password'];
+  var summary = document.getElementById('register-problems');
+  var list = document.getElementById('register-problem-list');
+  var prefix = summary.getAttribute('data-prefix') || 'Error:';
+  var title = document.title;
+
+  function describedBy(field, id, on) {
+    var ids = (field.getAttribute('aria-describedby') || '')
+      .split(' ')
+      .filter(function (d) { return d && d !== id; });
+    if (on) ids.push(id);
+    field.setAttribute('aria-describedby', ids.join(' '));
+  }
+  function fieldProblem(id, text) {
+    var field = document.getElementById(id);
+    var note = document.getElementById(id + '-problem');
+    if (!field || !note) return false;
+    note.textContent = '';
+    note.hidden = !text;
+    field.closest('.field').classList.toggle('has-problem', Boolean(text));
+    describedBy(field, note.id, Boolean(text));
+    if (!text) {
+      field.removeAttribute('aria-invalid');
+      return true;
     }
-    if (!field) return;
+    var hidden = document.createElement('span');
+    hidden.className = 'visually-hidden';
+    hidden.textContent = prefix + ' ';
+    note.appendChild(hidden);
+    note.appendChild(document.createTextNode(text));
     field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-describedby', ((field.getAttribute('aria-describedby') || '') + ' register-problem').trim());
-    marked = field;
+    return true;
+  }
+  function clearProblems() {
+    FIELDS.forEach(function (id) { fieldProblem(id, ''); });
+    list.textContent = '';
+    summary.hidden = true;
+    document.title = title;
+  }
+  // problems: [{ field, message }]
+  function showProblems(problems) {
+    clearProblems();
+    problems.forEach(function (p) {
+      var li = document.createElement('li');
+      if (p.field && FIELDS.indexOf(p.field) !== -1 && fieldProblem(p.field, p.message)) {
+        var a = document.createElement('a');
+        a.href = '#' + p.field;
+        a.textContent = p.message;
+        li.appendChild(a);
+      } else {
+        li.textContent = p.message;
+      }
+      list.appendChild(li);
+    });
+    // A password is typed again after a failed attempt
+    document.getElementById('password').value = '';
+    document.title = prefix + ' ' + title;
+    summary.hidden = false;
+    summary.focus();
+  }
+  // A link in the summary moves to its field, with the label in view
+  list.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var field = document.getElementById(a.getAttribute('href').slice(1));
+    if (!field) return;
+    e.preventDefault();
+    var label = form.querySelector('label[for="' + field.id + '"]');
+    (label || field).scrollIntoView();
+    field.focus({ preventScroll: true });
+  });
+  // The answer as a list of problems: JSON from this route, else the text
+  // of another answer (a limit, an expired page)
+  function problemsOf(code, text) {
+    try {
+      var data = JSON.parse(text);
+      if (data && Array.isArray(data.errors) && data.errors.length) return data.errors;
+    } catch (e) {}
+    return [{ message: text || String(code) }];
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    say(problem, '');
-    mark(null);
-    // The browser's own checks, shown on the first field that fails
-    var fields = form.querySelectorAll('input[required]');
-    for (var i = 0; i < fields.length; i++) {
-      if (!fields[i].checkValidity()) {
-        // The field's own description of the format when it has one (in
-        // the page's language), else the browser's message
-        var f = fields[i];
-        say(problem, (f.validity.patternMismatch && f.title) || f.validationMessage || f.title);
-        mark(f);
-        f.focus();
-        return;
-      }
-    }
     var username = document.getElementById('username').value.trim().toLowerCase();
     var password = document.getElementById('password').value.trim();
     email = document.getElementById('email').value.trim();
@@ -109,7 +168,7 @@
       function (code, text) {
         button.disabled = false;
         if (code === 201) return showDone();
-        say(problem, text || String(code));
+        showProblems(problemsOf(code, text));
       }
     );
   });

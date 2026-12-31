@@ -2,7 +2,7 @@
 title: Demander de l'aide
 summary: Où demander, quoi indiquer et quoi laisser de côté.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Posez votre question dans le [dépôt GitHub](https://github.com/coldfire84/node
 ## À indiquer {#include}
 
 - Ce que vous avez dit ou fait, ce que vous attendiez et ce qui s'est passé.
-- Les versions de Node-RED et des nœuds (le journal de Node-RED les affiche au démarrage).
+- Les versions de Node-RED et des nœuds. La fenêtre de modification de chaque nœud affiche sa version en bas, et le journal de Node-RED affiche les deux.
 - Le message d'un nœud debug réglé pour afficher le message complet.
 - Les avertissements de la barre latérale de debug et du journal de Node-RED.
 

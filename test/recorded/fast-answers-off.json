@@ -1,0 +1,59 @@
+{
+  "alexaAcknowledged": {
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "body": "{\"context\":{\"properties\":[{\"namespace\":\"Alexa.PowerController\",\"name\":\"powerState\",\"value\":\"ON\",\"timeOfSample\":\"TIME\",\"uncertaintyInMilliseconds\":50}]},\"event\":{\"header\":{\"namespace\":\"Alexa\",\"name\":\"Response\",\"payloadVersion\":\"3\",\"messageId\":\"rec-ack-R\",\"correlationToken\":\"c\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\",\"token\":\"TOKEN\"},\"endpointId\":\"PLUG\"},\"payload\":{}}}"
+  },
+  "alexaNodeRedError": {
+    "status": 503,
+    "type": "application/json; charset=utf-8",
+    "body": "{\"context\":{\"properties\":[{\"namespace\":\"Alexa.PowerController\",\"name\":\"powerState\",\"value\":\"ON\",\"timeOfSample\":\"TIME\",\"uncertaintyInMilliseconds\":50}]},\"event\":{\"header\":{\"namespace\":\"Alexa\",\"name\":\"Response\",\"payloadVersion\":\"3\",\"messageId\":\"rec-error-R\",\"correlationToken\":\"c\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\",\"token\":\"TOKEN\"},\"endpointId\":\"PLUG\"},\"payload\":{}}}"
+  },
+  "alexaTimeout": {
+    "status": 504,
+    "type": "text/html; charset=utf-8",
+    "body": "{\"error\": \"timeout\"}"
+  },
+  "alexaNotConnected": {
+    "status": 504,
+    "type": "text/html; charset=utf-8",
+    "body": "{\"error\": \"timeout\"}"
+  },
+  "googleOneAcknowledged": {
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "body": "{\"requestId\":\"rec-google\",\"payload\":{\"commands\":[{\"ids\":[\"PLUG\"],\"status\":\"ERROR\",\"errorCode\":\"transientError\"},{\"ids\":[\"LAMP\"],\"status\":\"SUCCESS\",\"states\":{\"online\":true,\"on\":true}}]}}"
+  },
+  "published": [
+    {
+      "topic": "command/USER/PLUG",
+      "message": "{\"directive\":{\"header\":{\"namespace\":\"Alexa.PowerController\",\"name\":\"TurnOn\",\"payloadVersion\":\"3\",\"messageId\":\"rec-ack\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\"},\"endpointId\":\"PLUG\",\"cookie\":{}},\"payload\":{}}}",
+      "options": {}
+    },
+    {
+      "topic": "command/USER/PLUG",
+      "message": "{\"directive\":{\"header\":{\"namespace\":\"Alexa.PowerController\",\"name\":\"TurnOn\",\"payloadVersion\":\"3\",\"messageId\":\"rec-error\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\"},\"endpointId\":\"PLUG\",\"cookie\":{}},\"payload\":{}}}",
+      "options": {}
+    },
+    {
+      "topic": "command/USER/PLUG",
+      "message": "{\"directive\":{\"header\":{\"namespace\":\"Alexa.PowerController\",\"name\":\"TurnOn\",\"payloadVersion\":\"3\",\"messageId\":\"rec-timeout\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\"},\"endpointId\":\"PLUG\",\"cookie\":{}},\"payload\":{}}}",
+      "options": {}
+    },
+    {
+      "topic": "command/USER/PLUG",
+      "message": "{\"directive\":{\"header\":{\"namespace\":\"Alexa.PowerController\",\"name\":\"TurnOn\",\"payloadVersion\":\"3\",\"messageId\":\"rec-down\"},\"endpoint\":{\"scope\":{\"type\":\"BearerToken\"},\"endpointId\":\"PLUG\",\"cookie\":{}},\"payload\":{}}}",
+      "options": {}
+    },
+    {
+      "topic": "command/USER/PLUG",
+      "message": "{\"requestId\":\"MESSAGE-ID\",\"id\":\"PLUG\",\"execution\":{\"devices\":[{\"id\":\"PLUG\"}],\"execution\":[{\"command\":\"action.devices.commands.OnOff\",\"params\":{\"on\":true}}]}}",
+      "options": {}
+    },
+    {
+      "topic": "command/USER/LAMP",
+      "message": "{\"requestId\":\"MESSAGE-ID\",\"id\":\"LAMP\",\"execution\":{\"devices\":[{\"id\":\"LAMP\"}],\"execution\":[{\"command\":\"action.devices.commands.OnOff\",\"params\":{\"on\":true}}]}}",
+      "options": {}
+    }
+  ]
+}

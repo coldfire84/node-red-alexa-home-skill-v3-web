@@ -46,10 +46,15 @@ const notify = lazy('./notify');
 const nodeRedClients = lazy('./node-red-clients');
 const sessions = lazy('./sessions');
 const stateMessages = lazy('./state-messages');
+const fastAnswers = lazy('./fast-answers');
+const staleDevices = lazy('./stale-devices');
+const activity = lazy('./activity');
+const recentCommands = lazy('./recent-commands');
+const bridges = lazy('./bridges');
 const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
-const FIELDS = 'username email emailChange topics superuser deleting';
+const FIELDS = 'username email emailChange topics superuser admin type deleting';
 
 // The account's addresses: its email and a previous one still held
 const addressesOf = (account) =>
@@ -85,8 +90,8 @@ const STORES = [
     label: 'Account',
     collections: ['accounts'],
     holds:
-      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, password hash and MQTT password',
-    exported: ['account', 'lastSeen', 'deletionWarning'],
+      'Username, email address, previous address while a change is unverified, country, region, language, dates, last-used days, add-in version group, unused-account warnings, admin role, running totals of commands and state updates, password hash and MQTT password',
+    exported: ['account', 'lastSeen', 'deletionWarning', 'lifetime'],
     // Removed by account-deletion.js, last, while it carries the mark
     stage: 'account',
     count: async () => 1,
@@ -118,12 +123,84 @@ const STORES = [
     name: 'caches',
     label: 'Cached state in the web app',
     collections: [],
-    holds: "The last state of the account's devices, kept in memory",
+    holds:
+      "The last state of the account's devices, whether its Node-RED is online and answering, and for an hour the device ids Alexa asked for that the account no longer has, kept in memory",
     notExported: 'The same state is exported with the devices.',
     stage: 'before',
     remove: async (account) => {
-      if (hasUsername(account)) stateMessages().forgetAccount(account.username);
+      if (!hasUsername(account)) return;
+      stateMessages().forgetAccount(account.username);
+      fastAnswers().forgetAccount(account.username);
+      staleDevices().forget(account._id);
     },
+  },
+  {
+    name: 'activityPending',
+    label: 'Account history not yet written',
+    collections: [],
+    holds:
+      "The current hour's counts of commands, state updates and other requests for the account, and command times, kept in memory before the hourly write",
+    // The export writes them first, then reads the account history
+    exported: ['activity'],
+    stage: 'before',
+    // Dropped by id and by username, and anything new for the account is
+    // refused for an hour; the hourly write also checks the deletion
+    // record (services/activity.js)
+    remove: async (account) => activity().forgetAccount(account),
+  },
+  {
+    name: 'recentCommands',
+    label: 'Last commands',
+    collections: [],
+    holds:
+      "The account's last 20 commands in memory: when, the device's endpoint id, the command, Alexa or Google, the result and how long it took",
+    exported: ['recentCommands'],
+    stage: 'before',
+    remove: async (account) => recentCommands().forget(account._id),
+  },
+  {
+    name: 'bridgesPending',
+    label: 'Bridge status not yet written',
+    collections: [],
+    holds:
+      "A change in a Node-RED bridge's status held in memory for up to 30 seconds before it is written",
+    // The export writes them first, then reads the bridge records
+    exported: ['bridges'],
+    stage: 'before',
+    // Dropped, and nothing new is written for the account for an hour;
+    // every write also checks the account and the deletion record
+    remove: async (account) => bridges().forgetAccount(account),
+  },
+  {
+    name: 'bridges',
+    label: 'Node-RED bridges',
+    collections: ['bridges'],
+    holds:
+      'Each Node-RED bridge using add-in 0.5 or later: the ID the add-in made, the add-in version, how many devices it has, a short hash of the id of its current run, whether it is online, offline or unknown and since when, and when it was online in the last 30 days. One more record when an older add-in answers for the account, with when it last did',
+    exported: ['bridges'],
+    stage: 'records',
+    // The second pass waits (at most 10 s) for a write already under way
+    remove: async (account, { again } = {}) => {
+      if (again) await bridges().idleAsync(10000);
+      await bridges().removeAsync(account);
+    },
+    count: (account) => bridges().countAsync(account),
+  },
+  {
+    name: 'activity',
+    label: 'Account history',
+    collections: ['accountdays'],
+    holds:
+      'Daily counts of commands by result, state updates, state reports, queries, discovery, device list requests and device change notifications, and command times, for the last 30 days',
+    exported: ['activity'],
+    stage: 'records',
+    // The second pass waits (at most 10 s) for an hourly write already
+    // under way, so nothing written before the fence lands after it
+    remove: async (account, { again } = {}) => {
+      if (again) await activity().idleAsync(10000);
+      await activity().removeAsync(account._id);
+    },
+    count: (account) => activity().countAsync(account._id),
   },
   {
     name: 'alexaEvents',
@@ -277,7 +354,7 @@ const STORES = [
     label: 'Deleted account ids',
     collections: ['deletedaccounts'],
     holds:
-      'The id of each deleted account, when and why, to delete it again if a backup from before is restored',
+      'The id of each deleted account, when and why, to delete it again if a backup from before is restored, and whether its Google Home delete is still to be tried again',
     notExported: 'It is written when the account is deleted.',
     kept: '60 days, longer than backups are kept.',
   },
@@ -286,7 +363,7 @@ const STORES = [
     label: 'Admin records',
     collections: ['adminaudits'],
     holds:
-      "Admin changes, and data requests handled (when, export or deletion, outcome, the account's internal ID), with the admin's username",
+      "Admin changes, and data requests handled (when, export or deletion, outcome, the account's internal ID), with the admin's username and account ID; admin role changes made by the grant script",
     notExported:
       "They hold the account's internal ID and no username or email address.",
     kept: '2 years.',
@@ -314,12 +391,20 @@ const NO_PERSONAL_DATA = [
   { collection: 'countresults', why: 'Counts for the Admin pages' },
   { collection: 'dailycounts', why: 'Counts per day' },
   { collection: 'usagedays', why: 'Anonymous daily usage totals' },
+  {
+    collection: 'activitystate',
+    why: 'When account history was last written, and whether the last stop was clean',
+  },
   { collection: 'counters', why: 'Sequence numbers for new documents' },
   {
     collection: 'acls',
     why: 'Broker permission patterns shared by every account',
   },
   { collection: 'applications', why: 'The OAuth clients (Alexa and Google)' },
+  {
+    collection: 'settings',
+    why: 'Service-wide settings, such as when the admin cutover ended',
+  },
 ];
 
 // Kept outside the service's database, or outside its control
@@ -380,6 +465,18 @@ function notExported() {
     .concat(OUTSIDE.map((o) => ({ label: o.label, why: '', kept: o.kept })));
 }
 
+// Kept in memory with no personal data, and why
+const NO_PERSONAL_DATA_IN_MEMORY = [
+  {
+    name: 'metrics',
+    why: 'The internal metrics endpoint: service-wide counters, gauges and histograms, with no account, username, device or install label',
+  },
+  {
+    name: 'runtime',
+    why: 'The runtime summary: event loop, CPU and memory of the web process over the last 5 minutes',
+  },
+];
+
 /** Every collection the registry names. */
 const declaredCollections = () =>
   new Set(
@@ -394,6 +491,7 @@ const readAsync = (id) => Account.findById(id).select(FIELDS).lean();
 module.exports = {
   STORES,
   NO_PERSONAL_DATA,
+  NO_PERSONAL_DATA_IN_MEMORY,
   OUTSIDE,
   FIELDS,
   removeStageAsync,

@@ -105,7 +105,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(first.status, 201, first.text);
     const again = await agent.put('/devices').set('Origin', SITE_ORIGIN).send(body);
     assert.equal(again.status, 409);
-    assert.match(again.text, /unique/i);
+    assert.match(again.text, /a different name/i);
   });
 
   await t.test('a lock for Google Home without a PIN is refused as a bad request', async () => {

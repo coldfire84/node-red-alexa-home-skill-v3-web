@@ -2,7 +2,7 @@
 title: Tipos de dispositivo e o que cada assistente suporta
 summary: Escolha o tipo e as interfaces certos, e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 2
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -43,21 +43,46 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm uma f
 | Termóstato | "Põe o Termóstato a 21 graus" | Sim | Sim |
 | Fechadura | "Tranca a Porta da Rua" | Sim | Sim, com um PIN opcional |
 | Cena | "Liga Noite de Cinema" | Sim | Sim |
-| Entrada | "Muda a entrada do Recetor AV para HDMI 1" | Sim | Não passa para o Node-RED |
-| Canal | "Muda para o canal 101 na Televisão da Sala" | Sim | Não passa para o Node-RED |
+| Entrada | "Muda a entrada do Recetor AV para HDMI 1" | Sim | Sim |
+| Canal | "Muda para o canal 101 na Televisão da Sala" | Sim | Por número |
 | Reprodução | "Pausa a Televisão da Cozinha" | Sim | Não |
-| Altifalante | "Põe o volume do Recetor AV a 50" | Sim | Só o volume |
+| Altifalante | "Põe o volume do Recetor AV a 50" | Sim | Volume e silêncio |
 | Altifalante (básico) | "Aumenta o volume do Recetor AV" | Sim | Não |
 | Sensor de contacto | "A Janela da Cozinha está aberta?" | Sim | Não |
 | Sensor de movimento | Inicia uma rotina da Alexa | Sim | Não |
 | Sensor de temperatura | "Qual é a temperatura na Sala?" | Sim | Não |
 
-"Não passa para o Node-RED": o serviço recebe estes comandos do Google, mas os nós atuais do Node-RED (versão 0.4.68) não os passam para o seu fluxo e mostram, em vez disso, o aviso "Google Assistant command unsupported!". Para estes, utilize a Alexa.
+A versão 0.5.0 dos nós do Node-RED passa para o seu fluxo todos os comandos desta tabela, venham do assistente que vierem. Consulte as [mensagens de cada interface](/help/reference/messages) para ver o que chega. Os nomes das entradas estão em [Televisores e recetores](/help/recipes/locks-scenes-media#inputs).
 
 ## A ter em conta {#notes}
 
-- Os **termóstatos** precisam do modo Aquecer ou Arrefecer (a Alexa exige um deles). O Google usa sempre graus Celsius, seja qual for a escala definida, por isso utilize Celsius num termóstato que controle com o Google.
+- Os **termóstatos** têm uma temperatura pretendida. Os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados. Precisam do modo Aquecer ou Arrefecer (a Alexa exige um deles). O Google usa sempre graus Celsius, seja qual for a escala definida, por isso utilize Celsius num termóstato que controle com o Google.
 - **Intervalo** vai de 0 (fechado) a 100 (aberto) nos estores, e de 0 a 10 nos outros dispositivos, com baixo (1), médio (5) e alto (10).
 - **Temperatura de cor** precisa de um intervalo em kelvin inteiros de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
+- O **Altifalante (básico)** não pode ser definido para um volume. A Alexa aumenta-o ou diminui-o por passos.
 - Os **sensores** não recebem comandos. Ative Informar estado e envie o respetivo estado a partir do seu fluxo.
 - As funcionalidades da Alexa variam consoante o país e o idioma. A Amazon indica-as na sua [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
+
+## Nomes na documentação da Alexa e do Google {#names}
+
+A Amazon e o Google têm cada um o seu próprio nome para cada interface. Use estes nomes para as procurar na documentação para programadores da [Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) e do [Google](https://developers.home.google.com/cloud-to-cloud/traits).
+
+| Interface | Interface da Alexa | Trait do Google |
+|---|---|---|
+| Energia | `Alexa.PowerController` | `OnOff` |
+| Brilho | `Alexa.BrightnessController` | `Brightness` |
+| Cor | `Alexa.ColorController` | `ColorSetting` |
+| Temperatura de cor | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| Percentagem | `Alexa.PercentageController` | nenhum |
+| Intervalo | `Alexa.RangeController` | `OpenClose` (estores), `FanSpeed` (ventoinhas e termóstatos) |
+| Termóstato | `Alexa.ThermostatController`, uma temperatura pretendida | `TemperatureSetting` |
+| Fechadura | `Alexa.LockController` | `LockUnlock` |
+| Cena | `Alexa.SceneController` | `Scene` |
+| Entrada | `Alexa.InputController` | `InputSelector` |
+| Canal | `Alexa.ChannelController` | `Channel` |
+| Reprodução | `Alexa.PlaybackController` | `MediaState`, que não tem comandos |
+| Altifalante | `Alexa.Speaker` | `Volume` |
+| Altifalante (básico) | `Alexa.StepSpeaker` | nenhum |
+| Sensor de contacto | `Alexa.ContactSensor` | nenhum |
+| Sensor de movimento | `Alexa.MotionSensor` | nenhum |
+| Sensor de temperatura | `Alexa.TemperatureSensor` | nenhum |

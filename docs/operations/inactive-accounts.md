@@ -27,15 +27,13 @@ settings: they are what the privacy notice and the emails promise.
 
 **New deletions of unused accounts are off for now.** From 0.58 the privacy
 notice and the emails state one year, and the notice takes effect on its
-effective date (`src/services/privacy-notice.js`). Until a change released
-on or after that date sets `NOTICE_LIVE` to `true` in
-`src/services/inactive-accounts.js`, a real run only finishes deletions
+effective date (`src/services/privacy-notice.js`). Until that date
+(the flag `unused-account-emails`, on from 00:00 UTC), a real run only finishes deletions
 that have already started, including accounts whose owners asked for
 deletion in My Account, and sends their confirmation emails. Warning and
 reminder emails and new deletions of unused accounts start with that change.
 The task can be switched on, and **Run now**, `--apply` and test runs work
-as usual. All feature switches are listed together in
-[Feature switches](feature-flags.md).
+as usual. All settings and flags are listed in [Settings](settings.md).
 
 **Timeline**
 
@@ -62,9 +60,9 @@ email stated.
 - Before each email the job claims the account, reads the address again
   and records the email once sent, so overlapping runs send it once. A
   claim left by a run that stopped is taken over after a day.
-- Just before a deletion the account is read and checked again, and marked
+- Right before a deletion the account is read and checked again, and marked
   as being deleted only if it has not been used since. If it has, nothing
-  is touched and it counts as "used again just before deletion".
+  is touched and it counts as "used again before deletion".
 - Any use after the warning (a sign-in, or a device used through Alexa,
   Google Home or Node-RED) keeps the account: the next run clears the
   warning.
@@ -154,7 +152,7 @@ codes only):
   gone. Codes are read strictly (three parts, such as 5.1.1); anything
   else counts as a limit.
 
-Just before each email goes to the mail server the account is read again
+Right before each email goes to the mail server the account is read again
 (still due, the address as it is now), and the window is checked again at
 the hand-off; the next slot counts from the hand-off. For a refusal, the
 first attempt is the hand-off time.
@@ -200,13 +198,13 @@ How it runs:
   kept in the task's document and shared by every run, whether scheduled,
   from **Run now** or from the script, so a restart or a second run keeps
   the gap and the day's budget. The gap and the closing time are checked
-  just before each email goes to the mail server.
+  right before each email goes to the mail server.
 - **Run now** and **Start test run** wait one at a time; a second click while one
   waits does nothing.
 - Each run leaves a record in `taskruns` (counts only; the last 100 per
   task, and none older than 400 days). Changes go to `adminaudits` (kept
   two years).
-- A failed run sends one email to each superuser with an email address (at
+- A failed run sends one email to each admin account with an email address (at
   most one a day while it keeps failing; the first failed send stops the
   rest, and at a sending limit nothing more is tried that day; a run that
   failed at the provider's sending limit sends no email, only the notice) and shows a notice on every Admin
@@ -215,10 +213,15 @@ How it runs:
 - Preview mode (`PREVIEW_MODE=1`) starts no timer and changes nothing; the
   Admin page shows the state read-only.
 
-**Admin, Unused accounts** is a read-only report of how many accounts are
-never set up, unused since tracking started, or set up with no use for 3, 6,
-9 and 12 months, plus the add-in versions seen. Counts only; worked out again at
-most every 10 minutes.
+**Find unused accounts** runs daily at 02:00 UTC, an hour before Delete
+unused accounts. It counts accounts never set up, unused since tracking
+started, or set up with no use for 3, 6, 9 and 12 months, and works out what
+Delete unused accounts would do if it ran now: first warnings, final
+warnings and deletions. The Delete unused accounts page shows those three
+counts. Run now on that page sends them with the request, and if a count has
+changed by the time the run starts, the run stops before any change and
+records "The counts changed before the run started". Open the page again to
+see the new counts. Counts only, no personal data.
 
 ### Running it by hand
 
@@ -260,7 +263,7 @@ Accounts deleted: 2
 Deletions stopped part way, finished: 0
 Deletion confirmations sent: 2
 Deletion confirmations waiting for a later run: 0
-Used again just before deletion (kept): 0
+Used again before deletion (kept): 0
 Being emailed by another run (skipped): 0
 Warnings cleared (used again): 1
 Due a warning but no email address (kept): 0
@@ -291,7 +294,7 @@ or the run was refused; 2 the arguments were wrong.
 
 ## Data export on request
 
-From 0.61 use **Admin, Privacy requests** (docs/operations/data-requests.md).
+From 0.61 use **Admin, Data requests** (docs/operations/data-requests.md).
 The script below makes the same export from the command line.
 
 `scripts/export-account.js` writes one person's data as JSON to standard

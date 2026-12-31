@@ -2,7 +2,7 @@
 title: Stores et ventilateurs
 summary: Ouvrir, fermer et positionner des stores ; régler la vitesse des ventilateurs.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Ce flux est prévu pour un store sur un module de volet roulant Tasmota. Il gard
 
 ## Ventilateurs {#fans}
 
-Avec Google, la vitesse d'un ventilateur arrive sous forme de texte, de `"S1"` à `"S10"` ; convertissez-la en nombre avant de la signaler comme `rangeValue`. Si le ventilateur a l'interface Alimentation, signalez un ventilateur éteint avec `power`, et non avec une vitesse de 0.
+Avec Google, la vitesse d'un ventilateur arrive sous forme de texte, de `"S1"` à `"S10"`. Reliée directement au nœud d'état, elle est signalée comme `rangeValue` de 1 à 10. Dans un état construit par votre flux, convertissez-la d'abord en nombre. Si le ventilateur a l'interface Alimentation, signalez un ventilateur éteint avec `power`, et non avec une vitesse de 0.

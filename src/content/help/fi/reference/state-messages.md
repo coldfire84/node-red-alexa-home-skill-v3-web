@@ -2,7 +2,7 @@
 title: Tilaviestit
 summary: Tilasolmun hyväksymät tilojen nimet ja arvot sekä rajapinnat, jotka näyttävät tilan.
 order: 2
-source: 1
+source: 2
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -11,22 +11,26 @@ Lähetä tila **alexa-smart-home-v3-state**-solmulle muodossa `msg.payload.state
 | Nimi | Arvo |
 |---|---|
 | `power` | `"ON"` tai `"OFF"` |
-| `brightness` | 0–100 |
+| `brightness` | kokonaisluku 0–100 |
 | `colorHue`, `colorSaturation`, `colorBrightness` | 0–360, 0–1, 0–1 (lähetä kaikki kolme) |
-| `colorTemperature` | kelvineinä |
-| `percentage`, `percentageDelta` | 0–100, -100…100 |
+| `colorTemperature` | kelvineinä, kokonaisluku 1000–10000 |
+| `percentage`, `percentageDelta` | kokonaisluku 0–100, muutos -100…100 |
 | `rangeValue`, `rangeValueDelta` | luku |
 | `temperature` | luku laitteen asteikolla |
-| `thermostatSetPoint`, `targetSetpointDelta` | luku |
-| `thermostatMode` | jokin laitteen tiloista isoin kirjaimin: `HEAT` |
+| `thermostatSetPoint`, `targetSetpointDelta` | -100…100, luku |
+| `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` tai `OFF`, jokin laitteen tiloista |
 | `lock` | `"LOCKED"` tai `"UNLOCKED"` |
 | `motion`, `contact` | `"DETECTED"` tai `"NOT_DETECTED"` |
 | `input` | tulolähde, esimerkiksi `HDMI1` |
-| `volume`, `volumeDelta`, `mute` | luku, muutos, `"ON"` tai `"OFF"` |
+| `volume`, `volumeDelta`, `mute` | kokonaisluku 0–100, muutos -100…100, `"ON"` tai `"OFF"` |
 
 ```json
-{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+{ "payload": { "state": { "power": "ON", "brightness": 80 } } }
 ```
+
+Työnkulkusi muodostama viesti, jossa ei ole `msg.command`-kenttää, ei tarvitse kenttää `msg.acknowledge`: tilasolmu pitää sitä kuitattuna. Tilasolmu käyttää vain kenttää `msg.payload` sekä kenttiä `msg.command` ja `msg.acknowledge`, kun viesti tulee komentosolmulta. Se ohittaa kentän `msg.topic`.
+
+Tilasolmu tarkistaa jokaisen arvon ennen kuin lähettää sen. Näiden sääntöjen ulkopuolista arvoa ei lähetetä, ja solmu varoittaa kertoen, mitä pitää korjata, esimerkiksi `brightness must be a whole number from 0 to 100; got 500`. Myöskään nimeä, joka ei ole luettelossa, ei lähetetä. `thermostatMode` `ON` hylätään: raportoi sen sijaan tila, jossa termostaatti on.
 
 Delta-päätteiset nimet muuttavat tallennettua arvoa, joten palvelu tarvitsee ensin arvon.
 

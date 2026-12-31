@@ -9,7 +9,7 @@
   <div class="account-grid">
     <section class="account-card account-details" aria-labelledby="acc-details-h">
       <h2 id="acc-details-h"><span class="ico"><%- icon('user-circle') %></span><%= t('account.detailsHeading') %></h2>
-      <form class="form-account" id="form-account">
+      <form class="form-account" id="form-account" method="post">
         <input id="userId" type="hidden">
         <div class="field">
           <label for="username"><%= t('account.username') %></label>
@@ -25,7 +25,7 @@
         </div>
         <div class="field">
           <label for="currentPassword"><%= t('changePassword.current') %></label>
-          <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" aria-describedby="current-password-note">
+          <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="current-password-note">
           <p class="help" id="current-password-note"><%= t('account.currentPasswordHelp') %></p>
         </div>
         <div class="field">
@@ -51,6 +51,7 @@
         <button class="btn-pill btn-quiet account-danger" id="tokens" type="button" onclick="deleteOAuthTokens('<%= user._id %>')"><%= t('account.deleteTokens') %></button>
       </section>
     </div>
+    <% if (locals.history) { %><%- include('../fragments/account-activity') %><% } %>
     <section class="account-card account-support" aria-labelledby="acc-support-h">
       <h2 id="acc-support-h"><span class="ico"><%- icon('heart') %></span><%= t('about.supportHeading') %></h2>
       <p><%- tHtml('landing.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>

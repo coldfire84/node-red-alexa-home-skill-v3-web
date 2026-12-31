@@ -74,7 +74,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('the linking page: a registered redirect starts, another does not', async () => {
-    const application = await fixtures.createApplication('layla.amazon.com');
+    const application = await fixtures.createApplication('layla.amazon.com', ['https://layla.amazon.com/api/skill/link/M2X']);
     const start = (redirect) => '/auth/start?client_id=' + application.oauth_id + '&response_type=code&scope=access_devices&state=r1&redirect_uri=' + encodeURIComponent(redirect);
     assert.equal((await request(app).get(start('https://layla.amazon.com/api/skill/link/M2X'))).status, 200);
     for (const redirect of ['https://layla.amazon.com:443/api/skill/link/M2X', 'https://layla.amazon.com.evil.example/x', 'https://evil.example\\@layla.amazon.com/x', 'https://layla.amazon.com /x']) {

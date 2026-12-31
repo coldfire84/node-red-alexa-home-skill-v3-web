@@ -28,8 +28,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.text, new RegExp('data-secret-set="yes" data-secret-end="' + secret.slice(-4) + '"'));
     assert.match(res.text, /<input class="form-control font-monospace" id="secret" type="text"[^>]*>/);
     assert.doesNotMatch(res.text, /id="secret"[^>]*value=/);
-    assert.match(res.text, /<ul class="caps" translate="no"><li>services-page\.example\.test<\/li><\/ul>/);
-    assert.match(res.text, /<span class="chip">Set<\/span>/);
+    assert.match(res.text, /<dt>Redirect domains<\/dt><dd translate="no">services-page\.example\.test<\/dd>/);
+    assert.match(res.text, /<span class="sp ok">Secret set<\/span>/);
+    // The settings sit in a closed section
+    assert.match(res.text, /<details class="svc-settings">\s*<summary>Settings<\/summary>/);
   });
 
   await t.test('no inline handlers, styles or scripts; behaviour comes from a site script', async () => {

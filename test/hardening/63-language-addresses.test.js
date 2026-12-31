@@ -47,7 +47,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('unknown codes, English with a code and non-pages under a code are not found', async () => {
-    for (const url of ['/xx/about', '/en/about', '/en-gb/about', '/zh/', '/de/api/v1/devices', '/de/auth/start', '/DE/auth/exchange', '/de/admin/stats', '/de/static/css/site.css', '/de/language', '/de/sitemap.xml', '/de/robots.txt', '/de/help/search-index.json', '/de/help/flows/zigbee2mqtt.json', '/de/de/about']) {
+    for (const url of ['/xx/about', '/en/about', '/en-gb/about', '/zh/', '/de/api/v1/devices', '/de/auth/start', '/DE/auth/exchange', '/de/admin/analytics', '/de/static/css/site.css', '/de/language', '/de/sitemap.xml', '/de/robots.txt', '/de/help/search-index.json', '/de/help/flows/zigbee2mqtt.json', '/de/de/about']) {
       const res = await request(app).get(url).set('Accept', 'text/html');
       assert.equal(res.status, 404, url);
     }
@@ -128,7 +128,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       ['en', '/de/help/start', '/help/start'],
       ['pt-BR', '/', '/pt-br/'],
       ['de', '/auth/start?client_id=1', '/auth/start?client_id=1'],
-      ['de', '/admin/stats', '/admin/stats'],
+      ['de', '/admin/analytics', '/admin/analytics'],
     ]) {
       const res = await choose(request(app), lang, next);
       assert.equal(res.headers.location, location, lang + ' ' + next);

@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Changing an account's email address (POST /account/:user_id). The new
 // address is not verified until its owner opens the link sent to it, with
@@ -45,7 +46,7 @@ const { addressesOf } = require('./address-index');
 // Where the owner of the old address can ask for help: SUPPORT_EMAIL, read
 // when an email is made (docs/operations/email-address-changes.md)
 const DEFAULT_SUPPORT_EMAIL = 'support@cb-net.co.uk';
-const supportEmail = () => process.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
+const supportEmail = () => config.get().SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
 // How long a verification link works: the lifetime of its document
 const LINK_LIFETIME_MS =
   VerifyEmail.schema.path('createdAt').options.expires * 1000;
@@ -104,7 +105,7 @@ function sendAsync(mailer, to, subject, body) {
     try {
       mailer.send(
         to,
-        process.env.MAIL_USER,
+        require('./mail-from').fromAddress(),
         subject,
         body.text,
         body.html,
@@ -124,7 +125,7 @@ function sendAsync(mailer, to, subject, body) {
 async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
   try {
     const words = i18n.translator(account.language || locale);
-    const brand = process.env.BRAND;
+    const brand = config.get().BRAND;
     const subject = words.t('email.changed.subject', { brand });
     const body = templates.render(
       'emailChanged',
@@ -135,7 +136,7 @@ async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
         date: words.formatDateTime(at),
         masked: maskAddress(newAddress),
         contact: supportEmail(),
-        fqdn: process.env.WEB_HOSTNAME,
+        fqdn: config.get().WEB_HOSTNAME,
       },
       words
     );
@@ -247,14 +248,14 @@ async function sendVerification(account, { mailer, locale }) {
     const body = mailer.buildVerifyEmail(
       token.token,
       account.username,
-      process.env.WEB_HOSTNAME,
+      config.get().WEB_HOSTNAME,
       words,
       { change: true }
     );
     return await sendAsync(
       mailer,
       account.email,
-      words.t('email.verify.changeSubject', { brand: process.env.BRAND }),
+      words.t('email.verify.changeSubject', { brand: config.get().BRAND }),
       body
     );
   } catch (e) {
@@ -322,8 +323,16 @@ function olderLinks(accountId, revision) {
  * anything. Resolves the account as it was before the write, or null when
  * filter matched nothing.
  */
-async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
-  const mqttPass = mqttPasswordOf(salt, hash);
+async function writePasswordAsync(filter, { salt, hash }, { reset, appendAudit } = {}) {
+  // An admin account keeps an empty broker password (services/
+  // admin-role.js), decided in the same update
+  const mqttPass = {
+    $cond: [
+      { $eq: ['$admin', true] },
+      '',
+      { $literal: mqttPasswordOf(salt, hash) },
+    ],
+  };
   const set = {
     salt,
     hash,
@@ -331,6 +340,13 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
     mqttPass,
     passwordRevision: plusOne('$passwordRevision'),
   };
+  // An admin password reset: its audit entry, in the same update
+  if (appendAudit)
+    // Not capped: an entry could otherwise lose its evidence before the
+    // sweep reads it (one short id per admin reset)
+    set.passwordResetAudits = {
+      $concatArrays: [{ $ifNull: ['$passwordResetAudits', []] }, [{ $literal: appendAudit }]],
+    };
   if (reset) {
     set.email = { $cond: [PENDING, '$emailChange.previous', '$email'] };
     set.isVerified = { $cond: [PENDING, true, '$isVerified'] };
@@ -368,12 +384,20 @@ async function writePasswordAsync(filter, { salt, hash }, { reset } = {}) {
  * first one (0, or none).
  */
 function linkFilter(link) {
+  // From 0.62 a link also holds the passwordRevision it was made with, and
+  // works only while the account still has it; a link without one (made
+  // before 0.62, at most 24 hours old at the release) is refused
+  if (!Number.isInteger(link.passwordRevision)) return null;
+  const password = { passwordRevision: revisionFilter(link.passwordRevision) };
   if (Number.isInteger(link.revision))
-    return { emailRevision: revisionFilter(link.revision) };
-  return {
-    emailRevision: revisionFilter(0),
-    'emailChange.previous': { $exists: false },
-  };
+    return Object.assign({ emailRevision: revisionFilter(link.revision) }, password);
+  return Object.assign(
+    {
+      emailRevision: revisionFilter(0),
+      'emailChange.previous': { $exists: false },
+    },
+    password
+  );
 }
 
 /**
@@ -388,11 +412,13 @@ function linkFilter(link) {
  */
 async function resetWithLinkAsync(link, password) {
   const accountId = link.user && link.user._id ? link.user._id : link.user;
+  const filter = linkFilter(link);
+  if (!filter) return 'stale';
   const account = await Account.findById(accountId);
   if (!account) return 'stale';
   await account.setPassword(password);
   const before = await writePasswordAsync(
-    Object.assign({ _id: accountId }, linkFilter(link)),
+    Object.assign({ _id: accountId }, filter),
     { salt: account.get('salt'), hash: account.get('hash') },
     { reset: true }
   );
@@ -418,6 +444,139 @@ async function changePasswordAsync(accountId, password) {
     { salt: account.get('salt'), hash: account.get('hash') }
   );
   return Boolean(before);
+}
+
+/**
+ * The filter an admin password reset writes with: everything that was
+ * checked, as it was read. A change in between (another reset, the role
+ * taken away, the address changed, a deletion started) matches nothing.
+ */
+function adminResetFilter(account) {
+  const filter = {
+    _id: account._id,
+    email: account.email,
+    admin: true,
+    superuser: { $ne: true },
+    type: { $ne: 'service' },
+    active: { $ne: false },
+    isVerified: true,
+    'deleting.at': { $exists: false },
+    'emailChange.previous': { $exists: false },
+    passwordRevision: revisionFilter(passwordRevisionOf(account)),
+  };
+  const service = config.get().MQTT_USER;
+  if (service) filter.username = { $ne: service };
+  return filter;
+}
+
+/** Whether account may have its admin password reset (as it was read). */
+function adminResettable(account) {
+  return (
+    Boolean(account) &&
+    require('./admin-role').hasAdminFlag(account) &&
+    account.active !== false &&
+    account.isVerified === true &&
+    !(account.deleting && account.deleting.at) &&
+    !(account.emailChange && typeof account.emailChange.previous === 'string') &&
+    typeof account.email === 'string' &&
+    account.email !== ''
+  );
+}
+
+/**
+ * Resets an admin account's password, from a reset link or from the
+ * server script (how: 'reset-link' or 'reset-script'). link: the claimed
+ * reset link, for the link path; its revisions are required too.
+ *
+ * 1. An audit entry (started, alert pending) is written first: it is the
+ *    durable record of the alert to send.
+ * 2. One guarded write sets the password, raises passwordRevision and
+ *    adds the entry's id to passwordResetAudits.
+ * 3. The account's reset links and website sessions are removed; a failed
+ *    step is recorded and shown on the Admin pages, and does not undo the
+ *    reset (old links are dead by revision, admin sessions by the
+ *    revision check).
+ * 4. The alert to every admin address (services/admin-alerts.js): now, or
+ *    with alertLater by the caller once it has answered.
+ *
+ * Resolves { outcome: 'reset' | 'stale' | 'refused', auditId, cleanup,
+ * alert } where alert is { sent, total } when it was sent here.
+ */
+async function resetAdminPasswordAsync(accountId, password, { how, link = null, alertLater = false } = {}) {
+  const AdminAudit = require('../models/admin-audit');
+  const account = await Account.findById(accountId);
+  if (!adminResettable(account)) return { outcome: 'refused' };
+  let filter = adminResetFilter(account);
+  if (link) {
+    // The link's revisions too, so a link made before a later reset or
+    // change writes nothing
+    const fromLink = linkFilter(link);
+    if (!fromLink) return { outcome: 'stale' };
+    filter = { $and: [fromLink, filter] };
+  }
+  const alerts = require('./admin-alerts');
+  // Every admin address, fixed now: the alert goes to these
+  const recipients = await alerts.recipientsAsync();
+  const audit = await AdminAudit.create({
+    subject: 'admin-password',
+    at: new Date(),
+    by: how === 'reset-script' ? 'server script' : 'reset link',
+    action: how,
+    accountId: String(account._id),
+    revisionBefore: passwordRevisionOf(account),
+    outcome: 'started',
+    alert: 'pending',
+    alerts: recipients,
+  });
+  const auditId = String(audit._id);
+  await account.setPassword(password);
+  const before = await writePasswordAsync(
+    filter,
+    { salt: account.get('salt'), hash: account.get('hash') },
+    { appendAudit: auditId }
+  );
+  if (!before) {
+    await AdminAudit.updateOne({ _id: audit._id }, { $set: { outcome: 'failed', alert: 'none' } }).catch(() => {});
+    return { outcome: 'stale', auditId };
+  }
+  // The password is written: nothing after this undoes it or reports the
+  // reset as failed. A step that fails is recorded, and the sweep sends
+  // an alert still due (services/admin-alerts.js)
+  const cleanup = { links: 'done', sessions: 'done' };
+  // 'pending' when a step after the write failed: the sweep finishes it
+  let recovery = 'none';
+  try {
+    await LostPassword.deleteMany({ user: account._id });
+  } catch (e) {
+    cleanup.links = 'failed';
+  }
+  try {
+    await require('./sessions').removeForUsernameAsync(account.username);
+  } catch (e) {
+    cleanup.sessions = 'failed';
+  }
+  try {
+    await AdminAudit.updateOne({ _id: audit._id }, { $set: { outcome: 'done', cleanup } });
+  } catch (e) {
+    recovery = 'pending';
+    logger.log('warn', '[Change Password] Admin password reset audit not updated: the sweep settles it', { error: e && e.name });
+  }
+  if (cleanup.links === 'failed' || cleanup.sessions === 'failed') {
+    try {
+      await alerts.cleanupFailed(cleanup);
+    } catch (e) {
+      logger.log('warn', '[Change Password] Clean-up failure not shown in Admin', { error: e && e.name });
+    }
+  }
+  if (alertLater) return { outcome: 'reset', auditId, cleanup, recovery };
+  let alert;
+  try {
+    alert = await alerts.deliverAsync(auditId);
+  } catch (e) {
+    recovery = 'pending';
+    alert = { sent: 0, total: recipients.length };
+  }
+  return { outcome: 'reset', auditId, cleanup, alert, recovery };
 }
 
 /** True when the link is past its lifetime (it may not be removed yet). */
@@ -468,4 +627,6 @@ module.exports = {
   promoteAsync,
   resetWithLinkAsync,
   changePasswordAsync,
+  adminResettable,
+  resetAdminPasswordAsync,
 };

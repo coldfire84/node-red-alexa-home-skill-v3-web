@@ -1,7 +1,9 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 var express = require('express');
+var adminRole = require('../services/admin-role');
 var router = express.Router();
 var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
@@ -73,6 +75,11 @@ const notify = require('../services/notify');
 // answer (services/devices-revision.js)
 const devicesRevision = require('../services/devices-revision');
 const lastSeen = require('../services/last-seen');
+const bridges = require('../services/bridges');
+const bridgeView = require('../services/bridge-view');
+const activity = require('../services/activity');
+const recentCommands = require('../services/recent-commands');
+const accountActivity = require('../services/account-activity');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
@@ -114,12 +121,19 @@ const {
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
-var mqtt_user = process.env.MQTT_USER;
+var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
+// The password rule, as the hint and the help give it: at least 12
+// characters, with upper-case and lower-case letters and a number or
+// symbol. A line break is refused (. does not match one). The same rule is
+// in pages/change-password.ejs and scripts/reset-admin-password.js.
 let passwordRegExp =
-  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
-let usernameRegExp = /^[a-z0-9]{5,15}$/;
+  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
+// 5 to 15 lower-case letters, numbers and hyphens, starting and ending
+// with a letter or number, with no two hyphens in a row. Checked here only
+// (the sign-up page shows what this route answers). A username is one MQTT
+// topic level (services/mqtt-topics.js), and a hyphen keeps it one.
+let usernameRegExp = /^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 ///////////////////////////////////////////////////////////////////////////
 // Home
 ///////////////////////////////////////////////////////////////////////////
@@ -129,8 +143,8 @@ router.get('/', defaultLimiter, async (req, res) => {
   res.render('pages/index', {
     user: req.user,
     home: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.home') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.home') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -155,8 +169,8 @@ router.get('/about', defaultLimiter, async (req, res) => {
     user: req.user,
     about: true,
     credits: imageCredits,
-    brand: process.env.BRAND,
-    title: req.t('titles.about') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.about') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -167,8 +181,8 @@ router.get('/credits', defaultLimiter, async (req, res) => {
     user: req.user,
     // Only the photos the site shows; the others are kept for later
     credits: imageCredits.filter((c) => c.shown !== false),
-    brand: process.env.BRAND,
-    title: req.t('titles.credits') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.credits') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -186,9 +200,9 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
   res.render('pages/privacy', {
     user: req.user,
     privacy: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.privacy') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.privacy') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 // Dismiss on the notice about a change to the Privacy Policy (header.ejs,
@@ -211,9 +225,9 @@ router.get('/tos', defaultLimiter, async (req, res) => {
   res.render('pages/tos', {
     user: req.user,
     tos: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.tos') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.tos') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -225,9 +239,9 @@ router.get('/login', defaultLimiter, async (req, res) => {
   res.render('pages/login', {
     user: req.user,
     login: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.login') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.login') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
     message: req.flash('error').map((m) => signInError(m, req.t)),
   });
 });
@@ -300,8 +314,8 @@ const signOutTarget = (req, next) =>
 function signOutPage(req, res, back) {
   res.render('pages/logout', {
     user: req.user,
-    brand: process.env.BRAND,
-    title: req.t('titles.logout') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.logout') + ' | ' + config.get().BRAND,
     next: isLocalPath(back, '/auth/start') ? back : '',
   });
 }
@@ -346,14 +360,22 @@ router.post(
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
     await syncLanguage(req, res);
+    // An admin account's sign-in ends the admin cutover (services/
+    // admin-role.js)
+    await adminRole.afterSignInAsync(req.user);
+    // An admin session holds the password revision it signed in with:
+    // every Admin request compares it (server/create-app.js), so a session
+    // from before a password reset cannot keep admin access
+    if (adminRole.hasAdminFlag(req.user))
+      req.session.passwordRevision = emailChange.passwordRevisionOf(req.user);
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
+    } else if (adminRole.isAdmin(req.user)) {
+      res.redirect('/admin/analytics');
+    } else if (adminRole.isOperator(req.user)) {
+      res.redirect(req.href('/my-account'));
     } else {
-      if (req.user.username != mqtt_user) {
-        res.redirect(req.href('/devices'));
-      } else {
-        res.redirect('/admin/users');
-      }
+      res.redirect(req.href('/devices'));
     }
   }
 );
@@ -366,9 +388,9 @@ router.get('/new-user', defaultLimiter, async (req, res) => {
   res.render('pages/register', {
     user: req.user,
     newuser: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.register') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.register') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -380,8 +402,32 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
   // does not depend on the address comes before it is looked up, so no
   // answer depends on it.
   const started = Date.now();
+  // The sign-up page asks for JSON (Accept: application/json): every
+  // problem, each with the field it is about when there is one
+  // ({ errors: [{ field, message }] }), so the page can list them and show
+  // each under its field. Other clients get the first problem as text, in
+  // the words they had before (legacy). No problem depends on whether the
+  // address has an account.
+  const wantsJson =
+    req.accepts(['text/plain', 'application/json']) === 'application/json';
+  const problems = (status, list, job) =>
+    accountMail.answerAsync(
+      res,
+      started,
+      status,
+      wantsJson
+        ? {
+            errors: list.map((p) =>
+              Object.assign(p.field ? { field: p.field } : {}, {
+                message: req.t(p.key, p.values),
+              })
+            ),
+          }
+        : req.t(list[0].legacy || list[0].key, list[0].values),
+      job
+    );
   const answer = (status, key, values, job) =>
-    accountMail.answerAsync(res, started, status, req.t(key, values), job);
+    problems(status, [{ key, values }], job);
   const sent = (job) =>
     accountMail.answerAsync(
       res,
@@ -394,38 +440,75 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
   try {
     // Each field is text: a list or an object (JSON, or form fields such
     // as country[]) is refused here, before the address is looked up, so
-    // a later step cannot fail on it for a new address only
+    // a later step cannot fail on it for a new address only. From the
+    // page, a field left out is an empty one.
     var body = req.body || {};
+    const value = (field) =>
+      body[field] === undefined && wantsJson ? '' : body[field];
     if (
       !['username', 'email', 'country', 'password'].every(
-        (field) => typeof body[field] === 'string'
+        (field) => typeof value(field) === 'string'
       )
     )
       return answer(400, 'api.requiredFields');
-    // Check password meets complexity requirements (for programmatic consumers)
-    if (passwordRegExp.test(req.body.password) == false)
-      return answer(400, 'api.passwordComplexity');
-    // Check email address format (for programmatic consumers)
-    if (!isEmailAddress(req.body.email)) return answer(400, 'api.emailFormat');
-    // Check username format (for programmatic consumers)
-    if (usernameRegExp.test(req.body.username) == false)
-      return answer(400, 'api.usernameFormat');
+    // The format of each field first, then the country, which is looked up
+    const found = {};
+    const usernameKey = usernameProblem(value('username'));
+    if (usernameKey)
+      found.username = {
+        field: 'username',
+        key: usernameKey,
+        legacy: 'api.usernameFormat',
+      };
+    if (!isEmailAddress(value('email')))
+      found.email = {
+        field: 'email',
+        key: value('email') ? 'api.signUpEmailFormat' : 'api.missingEmail',
+        legacy: 'api.emailFormat',
+      };
+    if (passwordRegExp.test(value('password')) == false)
+      found.password = {
+        field: 'password',
+        key: value('password') ? 'api.passwordComplexity' : 'api.passwordMissing',
+        legacy: 'api.passwordComplexity',
+      };
     // Get country from user supplied entry
-    var userCountry = await countries.findByCountryCode(
-      String(req.body.country).toUpperCase()
-    );
-    if (userCountry.statusCode != 200) {
+    var userCountry;
+    try {
+      userCountry = await countries.findByCountryCode(
+        value('country').toUpperCase()
+      );
+    } catch (e) {
+      userCountry = { statusCode: 'error ' + (e && e.message) };
+    }
+    // No country with that code (or none chosen)
+    if (userCountry && userCountry.statusCode == 404)
+      found.country = { field: 'country', key: 'api.selectCountry' };
+    else if (!userCountry || userCountry.statusCode != 200) {
       logger.log(
         'error',
         '[New User] Creation failed, country status code: ' +
-          userCountry.statusCode
+          (userCountry && userCountry.statusCode)
       );
-      return answer(500, 'api.creationFailed');
+      // Problems with the fields are answered first, as for any other
+      // request with them
+      if (Object.keys(found).length === 0)
+        return answer(500, 'api.creationFailed');
     }
+    // The page gets every problem in the form's order (username, email
+    // address, country, password); other clients get the first one in the
+    // order they had before (password, email address, username, country)
+    const order = wantsJson
+      ? ['username', 'email', 'country', 'password']
+      : ['password', 'email', 'username', 'country'];
+    const list = order
+      .filter((field) => found[field])
+      .map((field) => found[field]);
+    if (list.length) return problems(400, list);
     // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
     var username = req.body.username.toLowerCase();
     // Usernames are unique ignoring case (existing accounts may differ only by case)
-    if (await usernameTaken(username)) return usernameExists(answer);
+    if (await usernameTaken(username)) return usernameExists(problems);
     // Any account with this email address, ignoring case (also an address
     // an account is changing from, which stays theirs): the same answer,
     // and that address is told it already has an account
@@ -488,7 +571,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         await UsernameHold.holdAsync(username);
         return sent(told(winner));
       }
-      return usernameExists(answer);
+      return usernameExists(problems);
     }
     // The verification email, after the answer
     return sent(() => accountMail.verificationAsync(account, locale));
@@ -587,6 +670,15 @@ async function changeAddress(req, res, account, newAddress, set) {
   await emailChange.sendVerification(saved, options);
   return res.status(201).send(publicAccount(saved));
 }
+// Which part of the username rule a username breaks, as the message key
+// for it, or null when it keeps to the rule
+function usernameProblem(username) {
+  if (usernameRegExp.test(username)) return null;
+  if (username.length === 0) return 'api.usernameMissing';
+  if (username.length < 5 || username.length > 15) return 'api.usernameLength';
+  if (/[^a-z0-9-]/.test(username)) return 'api.usernameCharacters';
+  return 'api.usernameHyphens';
+}
 // An account has this username, ignoring case, or a sign-up with an
 // address that has an account holds it (models/username-hold.js). A hold
 // is read here only, so it never affects an account that exists
@@ -597,12 +689,12 @@ async function usernameTaken(username) {
 }
 // A taken username is reported, so the person can choose another (usernames
 // are not addresses): 409, before the address is looked up
-function usernameExists(answer) {
+function usernameExists(problems) {
   logger.log(
     'info',
     '[New User] Cannot create new user, user with username already exists'
   );
-  return answer(409, 'api.usernameExists');
+  return problems(409, [{ field: 'username', key: 'api.usernameExists' }]);
 }
 ///////////////////////////////////////////////////////////////////////////
 // Verify GET
@@ -615,16 +707,16 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
     res.render('pages/verify', {
       token: undefined,
       user: req.user,
-      brand: process.env.BRAND,
-      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.verify') + ' | ' + config.get().BRAND,
       message: message,
     });
   } else {
     res.render('pages/verify', {
       token: req.params.token,
       user: req.user,
-      brand: process.env.BRAND,
-      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.verify') + ' | ' + config.get().BRAND,
       message: message,
     });
   }
@@ -712,8 +804,12 @@ router.post('/verify', credentialLimiter, async (req, res) => {
           // Save new user-specific MQTT topics
           await aclUser.save();
         }
-        // Create MQTT password based upon returned salt and hash
-        var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // Create MQTT password based upon returned salt and hash; an admin
+        // account gets none (services/admin-role.js)
+        var mqttPass =
+          account.admin === true
+            ? ''
+            : 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
         // Update the user account with MQTT password and MQTT topics, set
         // isVerified to true, while it still has the link's address, no
         // address change of a verified account, and the password the MQTT
@@ -798,8 +894,8 @@ router.get('/verify-resend', defaultLimiter, async (req, res) => {
   // sendPageView(req.path, 'Verify Resend', req.ip, req.headers['user-agent']);
   res.render('pages/verify-resend', {
     user: req.user,
-    brand: process.env.BRAND,
-    title: req.t('titles.verifyResend') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.verifyResend') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -851,16 +947,16 @@ router.get(
       res.render('pages/change-password', {
         token: undefined,
         user: req.user,
-        brand: process.env.BRAND,
-        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.changePassword') + ' | ' + config.get().BRAND,
         message: message,
       });
     } else {
       res.render('pages/change-password', {
         token: req.params.token,
         user: req.user,
-        brand: process.env.BRAND,
-        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.changePassword') + ' | ' + config.get().BRAND,
         message: message,
       });
     }
@@ -908,6 +1004,15 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .type('text/plain')
           .send(req.t('api.passwordComplexity'));
       var result = await changePassword(req.user._id, req.body.password);
+      // This admin session keeps its access with the new revision; the
+      // account's other admin sessions end on their next Admin request
+      if (result == true && adminRole.hasAdminFlag(req.user)) {
+        var changedAccount = await Account.findById(req.user._id)
+          .select('passwordRevision')
+          .lean();
+        req.session.passwordRevision =
+          emailChange.passwordRevisionOf(changedAccount);
+      }
       //  Success, send 202 status
       if (result == true) {
         // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, req.user.username, req.headers['user-agent']);
@@ -967,7 +1072,25 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           // Reset user password, only while the account has the
           // emailRevision the link was made with; a pending change of
           // address is cancelled with it (services/email-change.js)
-          var result = await resetWithLink(claimed, req.body.password);
+          // An admin account goes through the admin reset, which audits
+          // it and alerts every admin (services/admin-alerts.js) after
+          // the answer, so the timing does not show the account kind
+          var adminReset =
+            adminRole.hasAdminFlag(lostPassword.user) &&
+            (await resetAdminWithLink(claimed, lostPassword.user, req.body.password));
+          var result = adminReset
+            ? adminReset.outcome === 'reset'
+              ? 'reset'
+              : adminReset.outcome === 'failed'
+                ? 'failed'
+                : 'stale'
+            : await resetWithLink(claimed, req.body.password);
+          if (adminReset && adminReset.auditId && adminReset.outcome === 'reset')
+            res.once('finish', () =>
+              require('../services/admin-alerts')
+                .deliverAsync(adminReset.auditId)
+                .catch(() => {})
+            );
           logger.log(
             'verbose',
             '[Change Password] Password reset outcome: ' + result
@@ -1035,8 +1158,8 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
     user: req.user,
     linking: Boolean(linkingNext),
     linkingNext: linkingNext,
-    brand: process.env.BRAND,
-    title: req.t('titles.lostPassword') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.lostPassword') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -1059,9 +1182,12 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
       // The account's own address can reset the password (opening the
       // link shows the address is theirs), unless it is a changed address
       // not yet verified: then only the last verified one can (services/
-      // email-change.js). A service account resets only from a verified
-      // one.
+      // email-change.js). A superuser resets only from a verified one,
+      // and the service account never (its password is changed with
+      // scripts/rotate-service-password.js)
       var users = await Account.find({
+        type: { $ne: 'service' },
+        username: { $ne: config.get().MQTT_USER },
         $or: [
           {
             email: email,
@@ -1100,11 +1226,38 @@ router.get(
       // sendPageViewUid(req.path, 'My Account', req.ip, req.user.username, req.headers['user-agent']);
       //outputSessionID(req, "/my-account");
       var user = await Account.findOne({ username: req.user.username });
+      // Account history (services/account-activity.js), for ordinary
+      // accounts while it is recorded
+      var history = null;
+      if (activity.settings.enabled() && !adminRole.isOperator(user)) {
+        try {
+          var [days, names] = await Promise.all([
+            activity.readAsync(user._id),
+            Devices.find({ username: user.username })
+              .select('endpointId friendlyName')
+              .lean(),
+          ]);
+          history = {
+            figures: accountActivity.figuresOf(days),
+            recent: accountActivity.lastCommands(
+              recentCommands.read(user._id),
+              names
+            ),
+            lifetime: user.lifetime || null,
+          };
+        } catch (e) {
+          // The rest of the page still shows
+          logger.log('warn', '[Account] Could not read account history');
+        }
+      }
       res.render('pages/account', {
         user: publicAccount(user),
+        history,
+        partsSvg: accountActivity.partsSvg,
+        slowestPart: accountActivity.slowestPart,
         acc: true,
-        brand: process.env.BRAND,
-        title: req.t('titles.account') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.account') + ' | ' + config.get().BRAND,
       });
     } catch (e) {
       // General error, send 500 status
@@ -1123,6 +1276,8 @@ router.get(
   '/devices',
   defaultLimiter,
   ensureAuthenticated,
+  // Admin and service accounts have no devices (services/admin-role.js)
+  adminRole.noOperators(),
   async (req, res) => {
     try {
       // sendPageViewUid(req.path, 'My Devices', req.ip, req.user.username, req.headers['user-agent']);
@@ -1182,18 +1337,36 @@ router.get(
           };
         }
       });
+      // The account's Node-RED bridges (services/bridge-view.js); the
+      // last-seen line when bridges are not recorded or cannot be read
+      var bridgesOn = bridges.settings.enabled();
+      var records = [];
+      if (bridgesOn) {
+        try {
+          records = await bridges.forAccountAsync(req.user);
+        } catch (e) {
+          bridgesOn = false;
+          logger.log('warn', '[Devices] Could not read bridge records');
+        }
+      }
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
         devices: devices,
+        bridgeView: bridgeView.viewOf({
+          records,
+          enabled: bridgesOn,
+          lastSeen: req.user.lastSeen && req.user.lastSeen.nodeRed,
+        }),
+        timelineSvg: bridgeView.timelineSvg,
         reviews: reviews,
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
-        fqdn: process.env.WEB_HOSTNAME,
+        fqdn: config.get().WEB_HOSTNAME,
         devs: true,
-        brand: process.env.BRAND,
-        title: req.t('titles.devices') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.devices') + ' | ' + config.get().BRAND,
       });
     } catch (e) {
       // General error, send 500 status
@@ -1212,6 +1385,7 @@ router.put(
   '/devices',
   defaultLimiter,
   ensureAuthenticated,
+  adminRole.noOperators({ kind: 'text' }),
   async (req, res) => {
     try {
       // Get PUT data
@@ -1354,9 +1528,9 @@ router.post(
     try {
       // Get POST data
       var user = req.body;
-      // Users may only update their own account, superusers any account
+      // Users may only update their own account, admins any account
       var isOwnAccount = String(req.user._id) === String(req.params.user_id);
-      if (req.user.superuser === true || isOwnAccount) {
+      if (adminRole.isAdmin(req.user) || isOwnAccount) {
         if (typeof user.email !== 'string')
           return res
             .status(400)
@@ -1385,6 +1559,19 @@ router.post(
             .status(404)
             .type('text/plain')
             .send(req.t('api.accountNotFound'));
+        // An admin cannot change the service account or a superuser: a new
+        // address there would let a password reset set a broker superuser
+        // password (services/admin-role.js)
+        if (
+          !isOwnAccount &&
+          (adminRole.isServiceAccount(account) || account.superuser === true)
+        ) {
+          logger.log(
+            'warn',
+            '[Account] Change refused: the service account or a superuser, by another account'
+          );
+          return res.status(403).type('text/plain').send('Forbidden');
+        }
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
@@ -1415,10 +1602,10 @@ router.post(
               .type('text/plain')
               .send(req.t('api.emailUnusable'));
         }
-        if (req.user.superuser === true) {
+        if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Update User] Superuser updated user account: ' +
+            '[Update User] Admin updated user account: ' +
               req.params.user_id
           );
         } else {
@@ -1476,10 +1663,10 @@ router.delete(
         ? await Account.findOne({ _id: userId })
         : null;
       if (!userAccount) return res.status(404).send();
-      // Check requesting user matches req.params.user_id, or that user is SU
+      // Check requesting user matches req.params.user_id, or is an admin
       if (
         userAccount.username == req.user.username ||
-        req.user.superuser === true
+        adminRole.isAdmin(req.user)
       ) {
         // Admin and service accounts are never deleted, whoever asks
         if (protectedReason(userAccount))
@@ -1499,8 +1686,8 @@ router.delete(
         // No username: a deleted account's name stays out of the logs
         logger.log(
           'info',
-          req.user.superuser === true
-            ? '[Delete User] Superuser deleted an account'
+          adminRole.isAdmin(req.user)
+            ? '[Delete User] Admin deleted an account'
             : '[Delete User] Self-service account deletion'
         );
       } else {
@@ -1533,10 +1720,10 @@ router.delete(
         ? await Account.findOne({ _id: userId })
         : null;
       if (!userAccount) return res.status(404).send();
-      // Check requesting user matches req.params.user_id, or that user is SU
+      // Check requesting user matches req.params.user_id, or is an admin
       if (
         userAccount.username == req.user.username ||
-        req.user.superuser === true
+        adminRole.isAdmin(req.user)
       ) {
         var username = userAccount.username;
         // Delete Service Oauth Token data
@@ -1551,10 +1738,10 @@ router.delete(
         removeUserServices(userAccount.username, 'Google');
         // Success send 200 status
         res.status(202).json({ message: 'deleted OAuth tokens' });
-        if (req.user.superuser === true) {
+        if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Delete Tokens] Superuser deleted OAuth tokens for account: ' +
+            '[Delete Tokens] Admin deleted OAuth tokens for account: ' +
               username
           );
         } else {
@@ -1585,6 +1772,7 @@ router.post(
   '/device/:dev_id',
   defaultLimiter,
   ensureAuthenticated,
+  adminRole.noOperators({ kind: 'text' }),
   async (req, res) => {
     try {
       // Read data from POST
@@ -1695,8 +1883,12 @@ router.delete(
       var id = req.params.dev_id;
       // Only an id that can name a device is looked up
       if (!requireString(id, OBJECT_ID)) return res.status(404).send();
-      // Route for non-SU user, allow user to delete their own devices
-      if (req.user.superuser !== true) {
+      // An admin or service account that is not an admin now has no
+      // devices of its own
+      if (!adminRole.isAdmin(req.user) && adminRole.isOperator(req.user))
+        return adminRole.refuse(req, res, { kind: 'text' });
+      // Route for non-admin user, allow user to delete their own devices
+      if (!adminRole.isAdmin(req.user)) {
         // Delete device, using req.user.username and _id; the deleted
         // document gives the endpointId to remove from Alexa. The revision
         // is raised after the delete
@@ -1713,9 +1905,9 @@ router.delete(
         }
         res.status(202).send();
       }
-      // User is SU, can delete any device
-      else if (req.user.superuser === true) {
-        // Delete device, using _id only, SU limited. The owner's revision,
+      // An admin can delete any device
+      else {
+        // Delete device, using _id only, admins only. The owner's revision,
         // never the administrator's, raised after the delete
         var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
         // Tell the platforms on behalf of the device's owner, even if the
@@ -1965,6 +2157,23 @@ const changePassword = async (accountId, password) => {
       '[Change Password] Unable to change password for user, error: ' + e
     );
     return false;
+  }
+};
+
+// An admin account's password reset with a link (services/email-change.js
+// resetAdminPasswordAsync): { outcome, auditId }. Never rejects.
+const resetAdminWithLink = async (link, account, password) => {
+  try {
+    return await emailChange.resetAdminPasswordAsync(account._id, password, {
+      how: 'reset-link',
+      link,
+      alertLater: true,
+    });
+  } catch (e) {
+    logger.log('error', '[Change Password] Unable to reset an admin password', {
+      error: e && e.name,
+    });
+    return { outcome: 'failed' };
   }
 };
 

@@ -35,7 +35,11 @@ module.exports = function fixtures(SRC) {
       overrides.passwordText || PASSWORD
     );
     const withHash = await Account.findByUsername(account.username, true);
-    const mqttPass = 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
+    // An admin account has no broker password (services/admin-role.js)
+    const mqttPass =
+      overrides.admin === true
+        ? ''
+        : 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
     await Account.updateOne(
       { _id: account._id },
       { $set: { mqttPass, password: mqttPass } }
@@ -73,13 +77,46 @@ module.exports = function fixtures(SRC) {
       .send({ username: account.username, password });
     if (res.status !== 302 || res.headers.location === '/login')
       throw new Error('login failed for ' + account.username);
+    return withCsrfToken(agent);
+  }
+
+  // Changes from a signed-in session need its CSRF token (services/
+  // csrf.js): the agent sends it as the pages do, except to the routes
+  // that do not take it (csrf.EXEMPT), unless the test set its own header
+  // or turned it off (agent.csrf = false)
+  function withCsrfToken(agent) {
+    let EXEMPT = [];
+    try {
+      EXEMPT = require(path.join(SRC, 'services', 'csrf')).EXEMPT || [];
+    } catch (e) {
+      // An older revision: no token
+    }
+    let token = null;
+    for (const method of ['post', 'put', 'patch', 'delete', 'del']) {
+      const send = agent[method].bind(agent);
+      const verb = method === 'del' ? 'DELETE' : method.toUpperCase();
+      agent[method] = (url, ...rest) => {
+        const test = send(url, ...rest);
+        if (agent.csrf === false || typeof url !== 'string') return test;
+        const bare = url.split('?')[0].replace(/^\/(da|de|es|fi|fr|it|ja|lt|lv|nb|pl|pt|sv|en-US|es-MX|pt-PT)(?=\/|$)/, '') || '/';
+        if (EXEMPT.some((e) => e.method === verb && e.path === bare)) return test;
+        const then = test.then.bind(test);
+        test.then = (ok, bad) =>
+          (token ? Promise.resolve(token) : csrfToken(agent).then((t) => (token = t))).then((t) => {
+            if (!test._header['x-csrf-token']) test.set('X-CSRF-Token', t);
+            return then(ok, bad);
+          }, bad);
+        return test;
+      };
+    }
     return agent;
   }
+  const withAdminToken = withCsrfToken;
 
   // The session's CSRF token, from the sign-out form every signed-in page has
   async function csrfToken(agent) {
-    const res = await agent.get('/');
-    const token = (/name="_csrf" value="([^"]+)"/.exec(res.text) || [])[1];
+    const res = await agent.get('/').redirects(3);
+    const token = (/name="_csrf" value="([^"]+)"/.exec(res.text) || /<meta name="csrf-token" content="([^"]+)">/.exec(res.text) || [])[1];
     if (!token) throw new Error('no CSRF token on the page');
     return token;
   }
@@ -94,14 +131,27 @@ module.exports = function fixtures(SRC) {
    * An OAuth application (Alexa/ Google skill) with a known secret, and
    * optionally its exact redirect URLs (none: redirects match by host).
    */
+  // The redirect URLs a client gets when a test names none: the ones the
+  // tests link with, as a client registered on Admin, OAuth services has
+  // its exact list (a client with no list cannot link). Pass [] for a
+  // client with no list
+  const TEST_REDIRECTS = [
+    'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAAA',
+    'https://layla.amazon.com/api/skill/link/M2AAAAAAAAAAAA',
+    'https://alexa.amazon.co.jp/api/skill/link/M2AAAAAAAAAAAA',
+    'https://pitangui.amazon.com/api/skill/link/M2PN',
+    'https://oauth-redirect.googleusercontent.com/r/test-project',
+    'https://oauth-redirect.googleusercontent.com/r/test',
+  ];
+  const defaultRedirects = (domain) =>
+    TEST_REDIRECTS.concat(['https://' + domain + '/cb', 'https://' + domain + '/callback']);
   async function createApplication(domain = 'example.test', redirectUris) {
     counter += 1;
-    return oauthModels.Application.create(
-      Object.assign(
-        { title: 'Test Skill ' + counter, domains: [domain] },
-        redirectUris ? { redirect_uris: redirectUris } : {}
-      )
-    );
+    return oauthModels.Application.create({
+      title: 'Test Skill ' + counter,
+      domains: [domain],
+      redirect_uris: redirectUris !== undefined ? redirectUris : defaultRedirects(domain),
+    });
   }
 
   /** An access token for account, as issued after account linking. */
@@ -192,6 +242,8 @@ module.exports = function fixtures(SRC) {
     createApplication,
     bearerToken,
     csrfToken,
+    withAdminToken,
+    withCsrfToken,
     deleteAccount,
     view,
     basicAuth,

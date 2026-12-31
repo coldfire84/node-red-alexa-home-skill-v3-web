@@ -2,11 +2,11 @@
 title: "Thermostate: Temperatur und Modus"
 summary: Stellen Sie eine Zieltemperatur und einen Modus ein, und zeigen Sie die Raumtemperatur an.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Gerätetyp:** Thermostat/Klimaanlage. **Schnittstelle:** Thermostat (fügen Sie Temperatursensor hinzu, um die Raumtemperatur zu melden). Wählen Sie die Modi, die Ihre Heizung hat; Heizen oder Kühlen ist Pflicht. Schalten Sie **Status melden** ein.
+**Gerätetyp:** Thermostat/Klimaanlage. **Schnittstelle:** Thermostat (fügen Sie Temperatursensor hinzu, um die Raumtemperatur zu melden). Wählen Sie die Modi, die Ihre Heizung hat; Heizen oder Kühlen ist Pflicht. Schalten Sie **Status melden** ein. Ein Thermostat hat eine Zieltemperatur: Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt.
 
 ```warning
 Google verwendet immer Grad Celsius, egal auf welche Skala das Gerät eingestellt ist. Verwenden Sie Celsius für ein Thermostat, das Sie mit Google steuern.
@@ -42,4 +42,8 @@ Die Funktion merkt sich die Zieltemperatur und den Modus, meldet beides als Stat
 | „erhöhe die Temperatur“ (nur Alexa) | `AdjustTargetTemperature` | `1` oder `-1` |
 | „stelle auf Heizen“ | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` oder `ON` (nur Google) |
 
-Befehle von Alexa enthalten außerdem `msg.temperatureScale` (`CELSIUS` oder `FAHRENHEIT`). Eine Temperatur außerhalb des für das Gerät festgelegten Bereichs wird abgelehnt, bevor sie Ihren Flow erreicht. Relative Änderungen werden nicht geprüft, achten Sie deshalb in der Funktion auf die Grenzen Ihrer Heizung.
+Temperaturbefehle enthalten außerdem `msg.temperatureScale`: `CELSIUS` oder `FAHRENHEIT` von Alexa, immer `CELSIUS` von Google. Eine Temperatur außerhalb des für das Gerät festgelegten Bereichs wird abgelehnt, bevor sie Ihren Flow erreicht. Relative Änderungen werden nicht geprüft, achten Sie deshalb in der Funktion auf die Grenzen Ihrer Heizung.
+
+## Der Modus Ein {#on}
+
+Ein ist ein Google-Modus. Wenn Google ein Thermostat einschaltet, erhält Ihr Flow `SetThermostatMode` mit `ON`. Google meint damit „zurück zu dem Modus vor dem Ausschalten“. Der Status-Node akzeptiert `ON` nicht als `thermostatMode`, melden Sie es also nicht. Schalten Sie Ihre Heizung auf ihren letzten Modus zurück und melden Sie diesen Modus, etwa `HEAT`. Der Flow oben macht das.

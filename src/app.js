@@ -1,9 +1,21 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
-// quiet: dotenv 17 and later print a line on every load
-var dotenv = require('dotenv').config({ quiet: true });
+// The .env file in the app's folder (config/settings.js loadEnvFile, as
+// scripts/check-config.js reads it)
+const config = require('./config/settings');
+const envError = config.loadEnvFile();
 var logger = require('./loaders/logger');
+if (envError) {
+  logger.log(
+    'error',
+    '[Core] dotenv parsing failed, please ensure you have mapped .env file to /usr/src/app/.env'
+  );
+  throw envError;
+}
+// Every setting, flag and the add-in releases are checked before anything
+// connects; a problem stops the start (config/startup.js)
+require('./config/startup').checkOrExit(logger);
 // PREVIEW_MODE=1: pages only, next to the live app (services/preview.js)
 const preview = require('./services/preview');
 const createApp = require('./server/create-app');
@@ -37,90 +49,21 @@ const logAccountIndexStatus =
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-// MongoDB Settings, used for express session handler DB connection
-var mongo_user = process.env.MONGO_USER;
-var mongo_password = process.env.MONGO_PASSWORD;
-var mongo_host = process.env.MONGO_HOST || 'mongodb';
-var mongo_port = process.env.MONGO_PORT || '27017';
 // MQTT Settings
-var mqtt_user = process.env.MQTT_USER;
-var mqtt_password = process.env.MQTT_PASSWORD;
-// Cookie Secret
-var cookieSecret = process.env.COOKIE_SECRET || 'ihytsrf334';
-if (cookieSecret == 'ihytsrf334') {
-  logger.log(
-    'warn',
-    '[App] Using default Cookie Secret, please supply new secret using COOKIE_SECRET environment variable'
-  );
-} else {
-  logger.log('info', '[App] Using user-defined cookie secret');
-}
+var mqtt_user = config.get().MQTT_USER;
+var mqtt_password = config.get().MQTT_PASSWORD;
 ///////////////////////////////////////////////////////////////////////////
 // Main
 ///////////////////////////////////////////////////////////////////////////
-// *****
-// Pre-flight checks
-// *****
-// Validate dotenv was successful
-if (dotenv.error) {
-  logger.log(
-    'error',
-    '[Core] dotenv parsing failed, please ensure you have mapped .env file to /usr/src/app/.env'
-  );
-  throw dotenv.error;
-}
-// Validate CRITICAL environment variables passed to container (preview
-// mode does not connect to MQTT, so needs MongoDB's only)
-if (preview.enabled()) {
-  preview.logStartup(logger);
-  if (!(process.env.MONGO_USER && process.env.MONGO_PASSWORD)) {
-    logger.log(
-      'error',
-      '[Core] You MUST supply MONGO_USER and MONGO_PASSWORD environment variables'
-    );
-    process.exit(1);
-  }
-} else if (
-  !(
-    process.env.MONGO_USER &&
-    process.env.MONGO_PASSWORD &&
-    process.env.MQTT_USER &&
-    process.env.MQTT_PASSWORD &&
-    process.env.MQTT_PORT
-  )
-) {
-  logger.log(
-    'error',
-    '[Core] You MUST supply MONGO_USER, MONGO_PASSWORD, MQTT_USER, MQTT_PASSWORD and MQTT_PORT environment variables'
-  );
-  process.exit(1);
-}
-// Validate BRAND environment variables passed to container
-if (!process.env.BRAND) {
-  logger.log('error', '[Core] You MUST supply BRAND environment variable');
-  process.exit(1);
-}
-// Warn on not supply of MONGO/ MQTT host names
-if (
-  !(process.env.MONGO_HOST && (process.env.MQTT_URL || preview.enabled()))
-) {
-  logger.log(
-    'warn',
-    "[Core] Using 'mongodb' for Mongodb and 'mosquitto' for MQTT service endpoints, no MONGO_HOST/ MQTT_URL environment variable supplied"
-  );
-}
-// Warn on not supply of MAIL username/ password/ server
+if (preview.enabled()) preview.logStartup(logger);
+// Without the mail settings, no email is sent
 if (
   !preview.enabled() &&
-  !(
-    process.env.MAIL_SERVER &&
-    process.env.MAIL_USER &&
-    process.env.MAIL_PASSWORD
-  )
+  !(config.get().MAIL_SERVER && config.get().MAIL_USER)
 ) {
   logger.log(
     'warn',
-    '[Core] No MAIL_SERVER/ MAIL_USER/ MAIL_PASSWORD environment variable supplied. System generated emails will generate errors'
+    '[Core] MAIL_SERVER or MAIL_USER is not set: no email is sent'
   );
 }
 // Warn once when Alexa events cannot be sent (no Login with Amazon
@@ -147,6 +90,18 @@ const createServer = async () => {
     );
     // Superuser setup failed, exit
     if (boolSetupServiceAccount == false) process.exit(1);
+    // Admin accounts hold no superuser flag and no broker password, also
+    // after a rollback to a release that wrote them (services/
+    // admin-role.js). If it fails, stop: the container restarts and tries
+    // again, rather than run with an admin account the broker accepts
+    try {
+      await require('./services/admin-role').cleanAdminAccountsAsync();
+    } catch (e) {
+      logger.log('error', '[App] Admin account clean-up failed', {
+        error: e && e.name,
+      });
+      process.exit(1);
+    }
     // Report whether the unique account indexes exist (read-only, never fails
     // start-up; they are created by scripts/create-account-indexes.js)
     logAccountIndexStatus(require('mongoose').connection.db, logger);
@@ -169,6 +124,12 @@ const createServer = async () => {
     // Retention index for the anonymous daily usage totals (400 days);
     // never fails start-up
     usage.ensureIndexAsync();
+    // Account history: its retention index (30 days), the hourly write and
+    // the check for a stop without the final write. Only with
+    // RECORD_TRAFFIC=1; never fails start-up
+    require('./services/activity')
+      .startAsync()
+      .catch(() => {});
     // Create MQTT ACLs (services/broker-acls.js): if a required one fails
     // the API will not function, exit; the availability one never stops it
     const acls = await require('./services/broker-acls').setupAsync({
@@ -184,7 +145,13 @@ const createServer = async () => {
     await listen();
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks the tasks itself
-    if (process.env.NODE_ENV !== 'test') tasks.start();
+    if (config.get().NODE_ENV !== 'test') tasks.start();
+    // Admin password reset alerts not yet sent: now and every 10 minutes
+    // (services/admin-alerts.js)
+    if (config.get().NODE_ENV !== 'test') require('./services/admin-alerts').start();
+    // Home Graph deletes of deleted accounts not done in time, hourly
+    if (config.get().NODE_ENV !== 'test')
+      require('./services/platform-unlink').start();
   } catch (e) {
     logger.log(
       'error',
@@ -198,26 +165,14 @@ const listen = async () => {
     // Create Express instance
     const app = createApp({
       sessionStore: await redisSessions.createStore(),
-      cookieSecret: cookieSecret,
+      // The current cookie secret signs; the previous one is still accepted
+      cookieSecret: config.cookieSecrets(),
     });
 
     // NodeJS App Settings
-    var port, host, app_uri, app_id;
-    // Set TCP port
-    if (process.env.VCAP_APP_PORT) port = process.env.VCAP_APP_PORT;
-    else port = process.env.WEB_APP_PORT || 3000;
-    // Set IP/ host
-    if (process.env.VCAP_APP_HOST) port = process.env.VCAP_APP_HOST;
-    else host = process.env.WEB_APP_HOST || '0.0.0.0';
-    // Express Settings
-    if (process.env.VCAP_APPLICATION) {
-      var application = JSON.parse(process.env.VCAP_APPLICATION);
-      app_uri = application['application_uris'][0];
-      app_id = 'https://' + app_uri;
-    } else {
-      app_uri = process.env.WEB_HOSTNAME || 'localhost';
-      app_id = 'https://' + app_uri;
-    }
+    const port = config.get().WEB_APP_PORT;
+    const host = config.get().WEB_APP_HOST;
+    const app_id = 'https://' + (config.get().WEB_HOSTNAME || 'localhost');
     // Read and render the help articles before taking requests, so the
     // first visit to a help page (or the sitemap) does not wait for it
     try {
@@ -244,9 +199,9 @@ const listen = async () => {
 // Scheduled tasks and the admins' alerts (Admin, Scheduled tasks)
 ///////////////////////////////////////////////////////////////////////////
 tasks.register(require('./services/tasks/inactive-accounts').task);
-// The counts behind Statistics and Unused accounts (read-only)
-tasks.register(require('./services/tasks/counts').statistics);
-tasks.register(require('./services/tasks/counts').unusedAccounts);
+// Refresh analytics and Find unused accounts (read-only)
+tasks.register(require('./services/tasks/counts').refreshAnalytics);
+tasks.register(require('./services/tasks/counts').findUnusedAccounts);
 notifications.addChannel(notifications.emailChannel());
 
 ///////////////////////////////////////////////////////////////////////////
@@ -261,7 +216,74 @@ if (!preview.enabled()) {
   // Two copies of one install replacing each other (email off unless
   // EMAIL_DUPLICATE_INSTALLS=1)
   duplicateInstalls.attach(mqtt.mqttClient);
-  usage.start();
+  // Bridge records: each Node-RED bridge's status and since when (off
+  // unless RECORD_BRIDGES=1); early answers read them for rules 3 to 5
+  const bridges = require('./services/bridges');
+  bridges.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
+  require('./services/fast-answers').settings.bridgeRecords =
+    bridges.recordsForFastAnswers();
+  // Early answers for commands that will obviously fail (off unless
+  // FAST_ANSWERS or FAST_ANSWERS_SILENT is log or on)
+  require('./services/fast-answers').attach(mqtt.mqttClient, {
+    subscriptions: mqtt.subscriptions,
+  });
+  // Each minute the process runs is counted, and each one it was not
+  // announcing itself online (services/platform-availability.js)
+  usage.start({ online: serviceOnline });
+  // The internal metrics endpoint (services/metrics.js,
+  // services/metrics-server.js): what it reads, and the runtime sampler
+  startMetrics();
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Service metrics: the runtime sampler and the internal metrics endpoint
+///////////////////////////////////////////////////////////////////////////
+function serviceOnline() {
+  const latest = require('./services/platform-availability').record();
+  return Boolean(latest && latest.status === 'online');
+}
+function startMetrics() {
+  const metrics = require('./services/metrics');
+  const sampler = require('./services/runtime-sampler');
+  const mongoose = require('mongoose');
+  Object.assign(metrics.providers, {
+    inFlight: () => {
+      const counts = { alexa: 0, google: 0 };
+      for (const waiting of mqtt.ongoingCommands.values())
+        if (waiting.platform in counts) counts[waiting.platform] += 1;
+      return counts;
+    },
+    ready: serviceOnline,
+    earlyAnswers: () =>
+      require('./services/fast-answers').summary().earlyAnswers,
+    fleet: () =>
+      nodeRedClients.summary().versions.map((v) => ({
+        status: 'online',
+        version: v.version,
+        count: v.clients,
+      })),
+    eventLoop: () => sampler.latest(),
+  });
+  metrics.attachMqtt(mqtt.mqttClient);
+  const attachPool = () => {
+    try {
+      metrics.attachPool(mongoose.connection.getClient());
+    } catch (e) {
+      // No pool figures
+    }
+  };
+  if (mongoose.connection.readyState === 1) attachPool();
+  else mongoose.connection.once('open', attachPool);
+  sampler.start();
+  // The last-commands ring's sweep of idle accounts
+  require('./services/recent-commands').start();
+  // The listener: internal only, never under the test runner
+  if (config.get().NODE_ENV === 'test') return;
+  const server = require('./services/metrics-server');
+  const { port, host } = server.settingsFromEnv();
+  if (port === null) return;
+  metrics.collectDefaults();
+  server.startAsync({ metrics, port, host });
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -271,7 +293,7 @@ if (!preview.enabled()) {
 // totals before the process ends (at most 5 s; docker stop waits 10 s).
 // Not under the test runner, whose own exit code must stand.
 require('./loaders/shutdown').onSignals({
-  signals: process.env.NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
+  signals: config.get().NODE_ENV === 'test' ? [] : ['SIGTERM', 'SIGINT'],
   tasks: [
     // Tell add-ins the service is going: "offline" on availability/platform,
     // acknowledged by the broker within 2 s, then the MQTT client ends
@@ -283,6 +305,8 @@ require('./loaders/shutdown').onSignals({
         .drainAsync()
         .then(() => usage.flushAsync()),
     () => usage.stopAsync(),
+    // The hour's account history, and a record that the stop was clean
+    () => require('./services/activity').stopAsync(),
     // A resend of device lists stops after the account it is sending and
     // is marked interrupted, to be resumed from the admin page
     () => require('./services/admin-resend').stopAsync(),

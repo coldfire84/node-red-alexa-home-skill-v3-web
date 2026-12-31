@@ -2,7 +2,7 @@
 title: "Valot: päälle, pois ja kirkkaus"
 summary: Sytytä ja sammuta valo, säädä sen kirkkautta ja näytä sen tila Alexa- ja Google-sovelluksissa.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Jokaisessa viestissä on myös `msg.name` (laitteen nimi) ja `msg.acknowledge`. 
 
 ## Valon tilan näyttäminen {#state}
 
-Työnkulku lähettää jokaisen komennon myös tilasolmulle, joten Alexa- ja Google-sovellukset näyttävät valon päällä tai pois päältä ja asettamallasi kirkkaudella. Suhteellisia muutoksia ("brighter") ei muuteta tilaksi: jos haluat näyttää ne, raportoi valon todellinen kirkkaus työnkulustasi (katso [tilan raportointi](/help/state/report-state)).
+Työnkulku lähettää jokaisen komennon myös tilasolmulle, joten Alexa- ja Google-sovellukset näyttävät valon päällä tai pois päältä ja asettamallasi kirkkaudella. Komennoilla "brighter" ja "dim" tilasolmu lisää muutoksen viimeksi raportoimaansa kirkkauteen. Kun Node-RED käynnistyy, se ei vielä tiedä kirkkautta, joten raportoi valon todellinen kirkkaus työnkulustasi, kun voit (katso [tilan raportointi](/help/state/report-state)).

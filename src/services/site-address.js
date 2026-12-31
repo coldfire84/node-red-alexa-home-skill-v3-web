@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The language in the address. English (UK) keeps the site's own addresses
 // ("/", "/help/start"); every other language has the same pages under its
@@ -116,7 +117,7 @@ function hreflangs(locale) {
   return [code];
 }
 
-const origin = () => 'https://' + process.env.WEB_HOSTNAME;
+const origin = () => 'https://' + config.get().WEB_HOSTNAME;
 
 /** A page's full address in a language. */
 function absolute(locale, path) {

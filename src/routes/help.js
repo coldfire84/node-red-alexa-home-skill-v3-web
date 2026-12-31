@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Help (/help): articles from src/content/help (services/help.js) in the
 // site's layout, language and theme. Public pages; a signed-in person also
@@ -162,7 +163,7 @@ function parts(article, user, device, flows) {
 }
 
 function render(req, res, view, data) {
-  const brand = process.env.BRAND;
+  const brand = config.get().BRAND;
   res.render(
     view,
     Object.assign(

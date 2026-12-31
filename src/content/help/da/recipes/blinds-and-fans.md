@@ -2,7 +2,7 @@
 title: "Persienner og ventilatorer"
 summary: Åbn, luk og indstil persienner; indstil ventilatorhastigheder.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Dette flow er til en persienne med Tasmota-styring (shutter). Det husker positio
 
 ## Ventilatorer {#fans}
 
-Med Google kommer en ventilators hastighed som tekst fra `"S1"` til `"S10"`; lav den om til et tal, før du melder den som `rangeValue`. Hvis ventilatoren har grænsefladen Tænd/sluk, så meld en slukket ventilator med `power`, ikke med hastigheden 0.
+Med Google kommer en ventilators hastighed som tekst fra `"S1"` til `"S10"`. Forbundet direkte til status-noden bliver den meldt som `rangeValue` 1 til 10. I status, som dit flow selv bygger, skal du først lave den om til et tal. Hvis ventilatoren har grænsefladen Tænd/sluk, så meld en slukket ventilator med `power`, ikke med hastigheden 0.

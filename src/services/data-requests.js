@@ -6,10 +6,10 @@
 // (services/account-deletion.js, services/personal-data.js).
 //
 // The admin checks by hand that the request came from the account's email
-// address. Refused here: superusers and the MQTT service account (export
-// and deletion), an account being deleted (export: the page offers to
-// finish the deletion), and deletion in preview mode, which shares the
-// live database.
+// address. Refused here: superusers, admin accounts and the MQTT service
+// account (export and deletion), an account being deleted (export: the
+// page offers to finish the deletion), and deletion in preview mode,
+// which shares the live database.
 //
 // Each export and deletion writes an AdminAudit record (subject
 // data-request): when, which admin, export or delete, done or failed. It
@@ -32,7 +32,7 @@ const MAX_QUERY = 254;
 const RECENT = 20;
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 const SUMMARY_FIELDS =
-  'username email emailChange created isVerified active superuser lastSeen deleting';
+  'username email emailChange created isVerified active superuser admin type lastSeen deleting';
 
 /** A refusal with its HTTP status and a fixed text for the page. */
 class RequestError extends Error {
@@ -144,11 +144,12 @@ async function detailAsync(id) {
 
 // The request record is written before the action ('started'): when it
 // cannot be written, nothing is exported or deleted
-async function startAsync(by, action, accountId) {
+async function startAsync(by, action, accountId, byId) {
   const record = await AdminAudit.create({
     subject: SUBJECT,
     at: new Date(),
     by,
+    byId: byId ? String(byId) : undefined,
     action,
     outcome: 'started',
     accountId: String(accountId),
@@ -177,7 +178,7 @@ function sameAddress(account, email) {
 // deleted, the same address
 async function stillExportableAsync(account) {
   const now = await Account.findById(account._id)
-    .select('username email superuser deleting')
+    .select('username email superuser admin type deleting')
     .lean();
   return Boolean(
     now &&
@@ -196,13 +197,13 @@ const fileName = (at) =>
  * The account's data and a file name: { data, fileName }. email: the
  * address the page showed; by: the admin.
  */
-async function exportAsync({ id, email, by }, now = new Date()) {
+async function exportAsync({ id, email, by, byId }, now = new Date()) {
   const account = await readAsync(id);
   if (protectedReason(account)) throw new RequestError(403, TEXT.protected);
   if (account.deleting && account.deleting.at)
     throw new RequestError(409, TEXT.deleting);
   if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
-  const record = await startAsync(by, 'export', account._id);
+  const record = await startAsync(by, 'export', account._id, byId);
   let data;
   try {
     data = await exportAccountAsync({ id: String(account._id) }, now);
@@ -232,7 +233,7 @@ async function exportAsync({ id, email, by }, now = new Date()) {
  * marked). An account being deleted is finished. Resolves { at, removed }:
  * what each store held just before.
  */
-async function deleteAsync({ id, username, email, by }) {
+async function deleteAsync({ id, username, email, by, byId }) {
   if (preview.enabled()) throw new RequestError(409, TEXT.preview);
   const account = await readAsync(id);
   if (protectedReason(account)) throw new RequestError(403, TEXT.protected);
@@ -240,7 +241,7 @@ async function deleteAsync({ id, username, email, by }) {
     throw new RequestError(400, TEXT.confirm);
   if (!sameAddress(account, email)) throw new RequestError(409, TEXT.changed);
   const removed = await personalData.countsAsync(account);
-  const record = await startAsync(by, 'delete', account._id);
+  const record = await startAsync(by, 'delete', account._id, byId);
   let deleted;
   let confirmation;
   try {
@@ -254,6 +255,8 @@ async function deleteAsync({ id, username, email, by }) {
           username: account.username,
           email: account.email || null,
           superuser: { $ne: true },
+          admin: { $ne: true },
+          type: { $ne: 'service' },
         },
       }
     ));

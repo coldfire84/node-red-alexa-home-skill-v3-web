@@ -2,7 +2,7 @@
 title: Be om hjelp
 summary: Hvor du spør, hva du tar med, og hva du utelater.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Spør i [GitHub-repositoriet](https://github.com/coldfire84/node-red-alexa-home-
 ## Ta med {#include}
 
 - Hva du sa eller gjorde, hva du forventet, og hva som skjedde.
-- Versjonene av Node-RED og av nodene (Node-RED-loggen viser dem når Node-RED starter).
+- Versjonene av Node-RED og av nodene. Redigeringsdialogen til hver node viser versjonen nederst, og Node-RED-loggen viser begge.
 - Meldingen fra en debug-node som er satt til å vise hele meldingen.
 - Advarsler fra feilsøkingssidepanelet (debug) og loggen i Node-RED.
 

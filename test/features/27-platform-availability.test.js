@@ -88,9 +88,9 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(JSON.parse(options.will.payload), { schema: 1, status: 'offline' });
   });
 
-  await t.test('the web app subscribes to availability/platform at QoS 1; it is not an inbound account message', () => {
+  await t.test('the web app subscribes to availability/platform at QoS 0; it is not an inbound account message', () => {
     assert.ok(topics.SUBSCRIPTIONS.includes(TOPIC));
-    assert.equal(topics.qosOf(TOPIC), 1);
+    assert.equal(topics.qosOf(TOPIC), 0);
     assert.deepEqual(topics.REQUIRED_SUBSCRIPTIONS, ['state/#', 'response/#']);
     const dropped = inbound.stats.dropped;
     assert.equal(inbound.parse(TOPIC, Buffer.from('{"schema":1,"status":"online"}'), {}), null);
@@ -243,11 +243,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     grantAll();
     const record = availability.record();
     assert.equal(record.status, 'online');
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     try {
       const session = await fixtures.login(app, admin);
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-      const page = await session.get('/admin/stats');
+      const page = await session.get('/admin/analytics');
       assert.equal(page.status, 200);
       assert.match(page.text, new RegExp('as this web process last published it: online since ' + record.since.replace(/\./g, '\\.')));
     } finally {

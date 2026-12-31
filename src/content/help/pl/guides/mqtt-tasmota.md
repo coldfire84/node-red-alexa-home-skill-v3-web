@@ -2,7 +2,7 @@
 title: "Urządzenia MQTT i Tasmota"
 summary: Uruchom w domu mały broker MQTT dla urządzeń z oprogramowaniem Tasmota.
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ Popularnym wyborem jest [Mosquitto](https://mosquitto.org/). Działa na małym, 
 - wymagaj nazwy użytkownika i hasła (ustaw `allow_anonymous false`),
 - daj każdemu urządzeniu własną nazwę użytkownika, aby móc usunąć jedno bez wpływu na pozostałe,
 - trzymaj broker w sieci domowej: nie przekierowuj jego portu z internetu.
+
+Aby jedno urządzenie nie mogło czytać ani zmieniać tematów innego, dodaj plik ACL (`acl_file` w `mosquitto.conf`, zobacz [dokumentację Mosquitto](https://mosquitto.org/man/mosquitto-conf-5.html)). Daj Node-RED wszystkie tematy, a każdemu urządzeniu tylko jego własne:
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto wczytuje plik przy starcie albo wtedy, gdy każesz mu go przeładować.
 
 ## Tasmota {#tasmota}
 

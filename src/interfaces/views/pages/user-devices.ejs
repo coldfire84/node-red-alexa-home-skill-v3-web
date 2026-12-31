@@ -1,152 +1,186 @@
 <%- include('../fragments/header'); -%>
 <%
-  const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
-  const from = devices.length ? (Number(current) - 1) * 100 + 1 : 0;
-  const to = (Number(current) - 1) * 100 + devices.length;
+  // Devices. Summary: the last Refresh analytics run; views, counts and the
+  // table: live, newest first. No device state on the page.
+  const L = list;
+  const fmt = (n) => F.num(n);
+  const d = stats && stats.devices;
+  const fold = (rows, keep) => {
+    if (rows.length <= keep + 1) return rows;
+    const rest = rows.slice(keep);
+    const other = { name: 'Other (' + rest.length + ')', count: 0 };
+    for (const r of rest) other.count += r.count || 0;
+    return rows.slice(0, keep).concat([other]);
+  };
+  const countBars = (rows) => rows.map((r) => ({ name: r.name, values: [r.count] }));
+  const neutral = [{ name: 'Devices', cls: 'viz-neutral' }];
+  const qs = (change) => {
+    const p = Object.assign({ view: L.view, s: L.s, q: L.s ? '' : L.q, account: L.account, category: L.category, sort: L.sort, dir: L.dir, density: L.compact ? 'compact' : '', page: L.page }, change);
+    const parts = [];
+    for (const [k, v] of Object.entries(p)) {
+      if (v === '' || v === undefined || v === null) continue;
+      if (k === 'page' && Number(v) === 1) continue;
+      if (k === 'view' && v === 'all') continue;
+      parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    }
+    return '/admin/user-devices' + (parts.length ? '?' + parts.join('&') : '');
+  };
+  const VIEWS = [['all', 'All'], ['reporting', 'Report state on'], ['silent', 'Report state off']];
+  const SORT_NAMES = { id: 'Endpoint', account: 'Account', name: 'Name' };
+  const sortHead = (key, cls) => {
+    const on = L.sort === key;
+    const next = on ? (L.dir === 'asc' ? 'desc' : 'asc') : key === 'id' ? 'desc' : 'asc';
+    return '<th scope="col"' + (cls ? ' class="' + cls + '"' : '') + (on ? ' aria-sort="' + (L.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '><a href="' + qs({ sort: key, dir: next, page: 1 }).replace(/&/g, '&amp;') + '">' + SORT_NAMES[key] + (on ? '<span aria-hidden="true">' + (L.dir === 'asc' ? ' ↑' : ' ↓') + '</span>' : '') + '</a></th>';
+  };
+  const share = (n, total) => (total ? F.pct(n / total, 0) : '–');
+  const from = L.total ? (L.page - 1) * L.limit + 1 : 0;
+  const to = Math.min(L.total, L.page * L.limit);
+  const capName = (c) => String(c).replace(/^Alexa\./, '').replace(/Controller$/, '');
 -%>
-	<main id="main" class="container main-content admin-page">
-		<h1>Devices</h1>
-		<p class="admin-lede"><%= fmt(devicecount) %> devices. Showing <%= fmt(from) %> to <%= fmt(to) %>.</p>
-		<div class="table-responsive admin-table-wrap">
-		<table id="tblDevices" class="table table-sm admin-table">
-			<caption>Devices in storage order</caption>
-			<thead>
-				<tr>
-				  <th scope="col" class="num">Endpoint ID</th>
-				  <th scope="col">Username</th>
-				  <th scope="col">Friendly name</th>
-				  <th scope="col">Capabilities</th>
-				  <th scope="col">Type</th>
-				  <th scope="col">Report state</th>
-				  <th scope="col"><span class="visually-hidden">Actions</span></th>
-				</tr>
-			</thead>
-			<tbody>
-				<% devices.forEach(function(device){ %>
-					<tr>
-						<td class="num date" data-label="Endpoint ID"><%= device.endpointId %></td>
-						<td data-label="Username"><%= device.username %></td>
-						<th scope="row" class="who" data-label="Name"><%= device.friendlyName %></th>
-						<td data-label="Capabilities">
-							<ul class="caps">
-								<% device.capabilities.forEach(function(capability){ %>
-									<li><%= capability %></li>
-								<% }); %>
-							</ul>
-						</td>
-						<td data-label="Type">
-							<ul class="caps">
-								<% device.displayCategories.forEach(function(category){ %>
-									<li><%= category %></li>
-								<% }); %>
-							</ul>
-						</td>
-						<td data-label="Report state"><% if (device.reportState) { %><span class="chip">On</span><% } else { %><span class="chip chip-line">Off</span><% } %></td>
-						<td class="row-actions"><span class="actions">
-							<button type="button" class="btn btn-secondary btn-sm" onclick="viewState('<%= device._id %>')">View state</button>
-							<button type="button" class="btn btn-danger btn-sm" onclick="deleteDevice('<%= device._id %>')">Delete</button>
-						</span></td>
-					</tr>
-				<% }); %>
-			</tbody>
-		</table>
-		</div>
-		<% if (pages > 0) { %>
-			<nav aria-label="Pages">
-				<ul class="pagination justify-content-center">
-					<% if (current == 1) { %>
-						<li class="page-item disabled"><a class="page-link">First</a></li>
-					<% } else { %>
-						<li class="page-item"><a class="page-link" href="/admin/user-devices/?page=1">First</a></li>
-					<% } %>
-					<% var i = (Number(current) > 5 ? Number(current) - 4 : 1) %>
-					<% if (i !== 1) { %>
-						<li class="page-item disabled"><a class="page-link">...</a></li>
-					<% } %>
-					<% for (; i <= (Number(current) + 4) && i <= pages; i++) { %>
-						<% if (i == current) { %>
-							<li class="page-item active"><a class="page-link" aria-current="page"><%= i %></a></li>
-						<% } else { %>
-							<li class="page-item"><a class="page-link" href="/admin/user-devices/?page=<%= i %>"><%= i %></a></li>
-						<% } %>
-						<% if (i == Number(current) + 4 && i < pages) { %>
-							<li class="page-item disabled"><a class="page-link">...</a></li>
-						<% } %>
-					<% } %>
-					<% if (current == pages) { %>
-						<li class="page-item disabled"><a class="page-link">Last</a></li>
-					<% } else { %>
-						<li class="page-item"><a class="page-link" href="/admin/user-devices/?page=<%= pages %>">Last</a></li>
-					<% } %>
-				</ul>
-		</nav>
-		<% } %>
-	</main>
+<main id="main" class="con admin-page">
+  <div class="con-head">
+    <div>
+      <h1>Devices</h1>
+      <p class="scope"><%= stats ? 'Counts from Refresh analytics, ' + F.when(stats.computedAt) + '. The table is live.' : 'No counts yet: Refresh analytics has not run. The table is live.' %></p>
+    </div>
+  </div>
 
-	<!-- State Modal -->
-	<div class="modal fade" id="stateModal" tabindex="-1" role="dialog" aria-labelledby="stateModalTitle" aria-hidden="true">
-			<div class="modal-dialog modal-dialog-centered" role="document">
-			  <div class="modal-content">
-				<div class="modal-header">
-				  <h2 class="modal-title h4" id="stateModalTitle">Device state</h2>
-				  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-				</div>
-				<div class="modal-body">
-					<label for="state" class="form-label">Last reported state</label>
-					<textarea id="state" class="form-control font-monospace" rows="6" readonly></textarea>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<!-- State Modal End -->
+  <% if (d) { %>
+  <section class="pnl" aria-label="Summary">
+    <div class="kpis n5">
+      <div class="kpi sm"><div class="kpi-l"><span>Devices</span></div><div class="kpi-v"><%= fmt(d.total) %></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Accounts with devices</span></div><div class="kpi-v"><%= fmt(d.accountsWithDevices) %></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Devices per account</span></div><div class="kpi-v"><%= fmt(d.perAccount.median) %></div><div class="kpi-m"><span>Median</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Report state on</span></div><div class="kpi-v"><%= share(d.reportState.on, d.total) %><small>%</small></div><div class="kpi-m"><span><%= F.plural(d.reportState.on, 'device', 'devices') %></span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>With a problem</span></div><div class="kpi-v"><%= fmt(d.withProblems) %></div><div class="kpi-m"><span>Break a device rule</span></div></div>
+    </div>
+  </section>
+  <% } %>
 
-	<script type="application/javascript">
+  <section class="pnl" aria-labelledby="devices-table-h">
+    <h2 class="visually-hidden" id="devices-table-h">Device list</h2>
+    <nav class="tabs" aria-label="Views">
+      <% for (const [key, label] of VIEWS) { %><a href="<%= qs({ view: key, page: 1 }) %>"<%- L.view === key ? ' aria-current="page"' : '' %>><%= label %> <span class="ct"><%= fmt(counts[key]) %></span></a><% } %>
+    </nav>
+    <form class="filters" method="post" action="/admin/user-devices" role="search">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% if (L.view !== 'all') { %><input type="hidden" name="view" value="<%= L.view %>"><% } %>
+      <input type="hidden" name="sort" value="<%= L.sort %>"><input type="hidden" name="dir" value="<%= L.dir %>">
+      <% if (L.compact) { %><input type="hidden" name="density" value="compact"><% } %>
+      <% if (L.account) { %><input type="hidden" name="account" value="<%= L.account %>"><% } %>
+      <label class="visually-hidden" for="dev-q">Search account or device name</label>
+      <input class="form-control" id="dev-q" type="search" name="q" value="<%= L.q %>" placeholder="Search account or device name" autocomplete="off">
+      <label class="visually-hidden" for="dev-cat">Display category</label>
+      <select class="form-select" id="dev-cat" name="category">
+        <option value="">Category: any</option>
+        <% for (const c of categories) { %><option value="<%= c %>"<%= L.category === c ? ' selected' : '' %>><%= c %></option><% } %>
+      </select>
+      <button class="btn-c" type="submit">Search</button>
+      <% if (L.q || L.category || L.account) { %><a class="btn-c ghost" href="<%= qs({ s: '', q: '', category: '', account: '', page: 1 }) %>">Clear</a><% } %>
+      <nav class="seg density" aria-label="Density">
+        <a href="<%= qs({ density: '', page: 1 }) %>"<%- L.compact ? '' : ' aria-current="page"' %>>Comfortable</a><a href="<%= qs({ density: 'compact', page: 1 }) %>"<%- L.compact ? ' aria-current="page"' : '' %>>Compact</a>
+      </nav>
+    </form>
+    <% if (L.account) { %><p class="filter-note">Devices of <b translate="no"><%= L.account %></b>.</p><% } %>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Devices">
+    <table class="dt<%= L.compact ? ' compact' : '' %> devices" id="tblDevices">
+      <caption class="visually-hidden">Devices, <%= SORT_NAMES[L.sort].toLowerCase() %> <%= L.dir === 'asc' ? 'ascending' : 'descending' %></caption>
+      <thead><tr>
+        <%- sortHead('id', 'n') %>
+        <%- sortHead('account', 'opt') %>
+        <%- sortHead('name') %>
+        <th scope="col" class="opt">Category</th>
+        <th scope="col" class="opt">Capabilities</th>
+        <th scope="col">Report state</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr></thead>
+      <tbody>
+      <% if (devices.length === 0) { %><tr><td colspan="7" class="empty-row">No devices match.</td></tr><% } %>
+      <% devices.forEach(function (x) { const caps = x.capabilities || []; %>
+        <tr>
+          <td class="n mono"><%= x.endpointId %></td>
+          <td class="opt"><a href="<%= qs({ account: x.username, s: '', q: '', page: 1 }) %>" translate="no"><%= x.username %></a></td>
+          <td><b class="who"><%= x.friendlyName %></b></td>
+          <td class="opt"><%= (x.displayCategories || []).join(', ') %></td>
+          <td class="opt"><span title="<%= caps.join(', ') %>"><%= caps.slice(0, 3).map(capName).join(', ') %><%= caps.length > 3 ? ' and ' + (caps.length - 3) + ' more' : '' %></span></td>
+          <td><span class="sp <%= x.reportState ? 'ok' : 'unk' %>"><%= x.reportState ? 'On' : 'Off' %></span></td>
+          <td class="n"><button type="button" class="btn-c sm ghost danger" onclick="deleteDevice('<%= x._id %>')"><span class="visually-hidden">Delete <%= x.friendlyName %></span><span aria-hidden="true">Delete</span></button></td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl-foot">
+      <span><%= fmt(from) %>–<%= fmt(to) %> of <%= fmt(L.total) %></span>
+      <nav class="tbl-pages" aria-label="Pages">
+        <% if (L.page > 1) { %><a class="btn-c sm" href="<%= qs({ page: L.page - 1 }) %>">Previous</a><% } else { %><span class="btn-c sm" aria-disabled="true">Previous</span><% } %>
+        <% if (L.page < L.pages) { %><a class="btn-c sm" href="<%= qs({ page: L.page + 1 }) %>">Next</a><% } else { %><span class="btn-c sm" aria-disabled="true">Next</span><% } %>
+      </nav>
+    </div>
+  </section>
 
-	$(document).ready(function() {
-	});
-
-	function clearStateModal() {
-		$('#state').val("");
-	}
-
-	function viewState(id) {
-		clearStateModal()
-		var device = devices[id];
-		$('#state').val(JSON.stringify(device.state));
-		$("#stateModal").modal('show');
-	}
-
-	// Not used at present
-	function saveDevice(id) {
-		var device = devices[id];
-	}
-
-	// Currently not used, do we want to edit devices centrally? Duplicate lots of devices.ejs page here if so
-	function editDevice(id) {
-		clearModal()
-		var device = devices[id];
-		//
-	}
-
-	function deleteDevice(id) {
-		siteDialog.confirm("Delete this device? This cannot be undone.", { ok: "Delete device" }).then(function (answer) {
-			if (!answer) return;
-			$.ajax({
-				url:"/device/" + id,
-				type: 'DELETE',
-				success: function(data){
-					document.location.reload();
-				}
-			});
-		});
-	}
-
-	var devices = {};
-	<%- safeJson(devices) %>.forEach(function(device){
-		devices[device._id] = device;
-	});
-	</script>
+  <% if (d) { %>
+  <section class="pnl" id="devices-figures" aria-labelledby="devices-figures-h">
+    <div class="pnl-h"><h2 id="devices-figures-h">Device figures <span class="ctx">From Refresh analytics</span></h2></div>
+    <div class="pnl-b legacy">
+    <div id="devices">
+      <div class="stats-grid">
+        <figure class="stats-figure">
+          <figcaption><h3>Devices by display category</h3></figcaption>
+          <%- charts.barChart({ id: 'categories', rows: countBars(fold(d.categories, 10)), series: neutral, label: 'Devices by display category, most first', unit: 'devices' }) %>
+        </figure>
+        <figure class="stats-figure">
+          <figcaption><h3>Devices by capability</h3></figcaption>
+          <%- charts.barChart({ id: 'capabilities', rows: countBars(fold(d.capabilities, 10)), series: neutral, label: 'Devices by capability, most first', unit: 'devices' }) %>
+        </figure>
+        <figure class="stats-figure">
+          <figcaption><h3>Devices with problems, by rule</h3></figcaption>
+          <% if (d.problems.length) { %>
+            <%- charts.barChart({ id: 'problems', rows: countBars(fold(d.problems, 10)), series: neutral, label: 'Devices with problems, by rule, most first', unit: 'devices' }) %>
+          <% } else { %><p class="stats-empty">No device has a problem.</p><% } %>
+        </figure>
+      </div>
+      <details class="stats-table-toggle">
+        <summary>Table of all categories and capabilities</summary>
+        <div class="stats-grid">
+          <% [['Category', d.categories], ['Capability', d.capabilities]].forEach(function (list) { %>
+            <div class="table-responsive">
+              <table class="table table-sm stat-table">
+                <caption>By <%= list[0].toLowerCase() === 'category' ? 'display category' : 'capability' %></caption>
+                <thead><tr><th scope="col"><%= list[0] %></th><th scope="col" class="num">Devices</th></tr></thead>
+                <tbody>
+                  <% list[1].forEach(function (row) { %><tr><th scope="row"><%= row.name %></th><td class="num"><%= fmt(row.count) %></td></tr><% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% }); %>
+        </div>
+      </details>
+    </div>
+    <details class="stats-how">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Every stored device is counted. Figures per account cover accounts with at least 1 device. The 90th percentile uses the nearest rank.</li>
+        <li>Categories and capabilities count each device once for each value. Values outside Amazon's published lists count as (other), so text that users type does not appear.</li>
+        <li>Each chart shows the first 10 rows and adds the rest together in one row. The table lists them all.</li>
+        <li>Problems are devices that break a rule in <code>device-rules.js</code>. These rules run when a device is saved. A device with several problems counts once for each rule and once in the total.</li>
+      </ul>
+    </details>
+    </div>
+  </section>
+  <% } %>
+</main>
+<script>
+  function deleteDevice(id) {
+    siteDialog.confirm("Delete this device? This cannot be undone.", { ok: "Delete device" }).then(function (answer) {
+      if (!answer) return;
+      $.ajax({
+        url: "/device/" + id,
+        type: 'DELETE',
+        success: function () { document.location.reload(); },
+        error: function (xhr) { siteDialog.alert(xhr.responseText || "The device was not deleted. Try again."); }
+      });
+    });
+  }
+</script>
 <%- include('../fragments/footer'); -%>

@@ -2,6 +2,13 @@
    until it happens again. */
 (function () {
   'use strict';
+  // The session's CSRF token, sent with every change (services/csrf.js)
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  function withToken(headers) {
+    if (csrfMeta) headers['X-CSRF-Token'] = csrfMeta.getAttribute('content');
+    return headers;
+  }
+
   var root = document.getElementById('admin-notices');
   if (!root) return;
   root.addEventListener('click', function (e) {
@@ -12,7 +19,7 @@
     fetch('/admin/notifications/' + encodeURIComponent(id) + '/dismiss', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: withToken({ 'Content-Type': 'application/json' }),
       body: '{}',
     })
       .then(function (r) {

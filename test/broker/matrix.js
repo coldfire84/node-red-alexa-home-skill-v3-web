@@ -23,6 +23,8 @@
 //              subscription granted, its message not delivered); record
 //              (reported, not judged)
 //   reason     why
+// presence/ is retired: run.js runs scripts/remove-presence-topic.js
+// --apply before the first state, so its rows are deny in every state.
 // States (run.js): before (0.60 started, the acc 3 documents of 0.59
 // still there), narrowed (after scripts/narrow-broker-acls.js --apply, the
 // 0.60 target) and rolled-back (after its --rollback --apply).
@@ -50,11 +52,12 @@ function build(overrides = {}) {
   for (const k of KINDS) {
     const p = POLICY[k];
     const deepOk = p.levels === '#';
-    const text =
-      (p.access === 'read' ? 'read and subscribe only' : 'publish only') +
-      (p.wide
-        ? '; acc 3 allows both before narrowing and after the rollback'
-        : '');
+    const text = p.retired
+      ? 'retired: scripts/remove-presence-topic.js deleted its pattern'
+      : (p.access === 'read' ? 'read and subscribe only' : 'publish only') +
+        (p.wide
+          ? '; acc 3 allows both before narrowing and after the rollback'
+          : '');
     const own = k + '/alice/1';
     const deep = own + '/2';
     // Its own topics
@@ -82,7 +85,7 @@ function build(overrides = {}) {
         k +
           '/ is ' +
           text +
-          (action === 'sub-hash' && !deepOk
+          (action === 'sub-hash' && !deepOk && !p.retired
             ? '; go-auth grants a # filter against a + grant'
             : ''),
         own
@@ -92,20 +95,24 @@ function build(overrides = {}) {
       'pub-qos1',
       deep,
       byState((s) => verdict(deepOk && access(k, s, overrides).pub)),
-      k +
-        '/ allows ' +
-        (deepOk ? 'any levels' : 'one level') +
-        ' below the username'
+      p.retired
+        ? k + '/ is ' + text
+        : k +
+            '/ allows ' +
+            (deepOk ? 'any levels' : 'one level') +
+            ' below the username'
     );
     add(
       'alice',
       'sub-exact',
       deep,
       byState((s) => verdict(deepOk && access(k, s, overrides).sub)),
-      k +
-        '/ allows ' +
-        (deepOk ? 'any levels' : 'one level') +
-        ' below the username'
+      p.retired
+        ? k + '/ is ' + text
+        : k +
+            '/ allows ' +
+            (deepOk ? 'any levels' : 'one level') +
+            ' below the username'
     );
     if (!deepOk)
       add(
@@ -115,7 +122,9 @@ function build(overrides = {}) {
         byState((s) =>
           access(k, s, overrides).sub ? 'granted-undelivered' : 'deny'
         ),
-        'each message is still checked: two levels below the username is not delivered',
+        p.retired
+          ? k + '/ is ' + text
+          : 'each message is still checked: two levels below the username is not delivered',
         deep
       );
     // Another account's topics: never
@@ -150,13 +159,16 @@ function build(overrides = {}) {
             : ', through a wildcard at the username level'),
         other
       );
-    // Prefixes: levels match whole, never by prefix, either way round
-    for (const [who, name] of [
-      ['alice2', 'alice'],
-      ['alice', 'alice2'],
+    // Prefixes: levels match whole, never by prefix, either way round,
+    // also when the longer name adds a hyphen (alice and alice-x)
+    for (const [who, own, name] of [
+      ['alice2', 'alice2', 'alice'],
+      ['alice', 'alice', 'alice2'],
+      ['alicex', 'alice-x', 'alice'],
+      ['alice', 'alice', 'alice-x'],
     ]) {
       const t = k + '/' + name + '/1';
-      const why = who + ' and ' + name + ': one name is a prefix of the other';
+      const why = own + ' and ' + name + ': one name is a prefix of the other';
       add(who, 'pub-qos1', t, all('deny'), why);
       add(who, 'sub-exact', t, all('deny'), why);
       add(who, 'sub-hash', k + '/' + name + '/#', all('deny'), why, t);
@@ -200,8 +212,54 @@ function edgeRows({ all, can }) {
   const allow = all('allow');
   return [
     // Logins: both ordinary accounts, in every state
-    ...['alice', 'bobby', 'alice2', 'platform', 'carolyn'].map((p) =>
-      r(p, 'connect', '', allow, 'its own username and password')
+    ...['alice', 'bobby', 'alice2', 'alicex', 'platform', 'carolyn'].map(
+      (p) => r(p, 'connect', '', allow, 'its own username and password')
+    ),
+    // A username with a hyphen is one topic level like any other
+    r(
+      'alicex',
+      'pub-qos1',
+      'state/alice-x/1',
+      can('state', 'pub'),
+      'a hyphenated username publishes its own state'
+    ),
+    r(
+      'alicex',
+      'sub-exact',
+      'command/alice-x/1',
+      can('command', 'sub'),
+      'a hyphenated username reads its own commands'
+    ),
+    r(
+      'alicex',
+      'sub-plus',
+      'command/alice-x/+',
+      can('command', 'sub'),
+      'a hyphenated username reads its own commands',
+      'command/alice-x/1'
+    ),
+    r(
+      'alicex',
+      'pub-qos1',
+      'state/alice/1',
+      deny,
+      "alice's topics: alice-x is not alice"
+    ),
+    r(
+      'alicex',
+      'sub-plus',
+      'command/+/1',
+      deny,
+      "another account's command/ topic, through a wildcard at the username level",
+      'command/alice/1'
+    ),
+    r(
+      'alice',
+      'sub-plus',
+      'command/+/1',
+      deny,
+      "another account's command/ topic, through a wildcard at the username level",
+      'command/alice-x/1'
     ),
     r(
       'alice-upper',

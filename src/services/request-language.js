@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Each request's language (services/i18n.js resolve()): set on req and on
 // the views' locals, with Content-Language, Vary: Accept-Language, Cookie
@@ -82,7 +83,7 @@ function refererPath(req) {
   } catch (e) {
     return undefined;
   }
-  const hosts = [req.headers.host, process.env.WEB_HOSTNAME].filter(Boolean);
+  const hosts = [req.headers.host, config.get().WEB_HOSTNAME].filter(Boolean);
   return hosts.includes(from.host) ? from.pathname : undefined;
 }
 
@@ -156,6 +157,9 @@ function applyLanguage(req, res, only) {
     tHtml: text.tHtml,
     formatNumber: text.formatNumber,
     formatDate: text.formatDate,
+    formatDateTime: text.formatDateTime,
+    formatDay: text.formatDay,
+    formatShort: text.formatShort,
     languages: i18n.LANGUAGES,
     languageNext: next,
     // Links to the site's pages in this language (site-address.js)

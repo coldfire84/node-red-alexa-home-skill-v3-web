@@ -15,11 +15,12 @@
 //
 // Adding a kind is one line in TOPICS. Topics documents are found by their
 // whole list (in this order), so a new kind goes at the end, and existing
-// documents gain it through a migration (scripts/add-presence-topic.js for
-// presence, scripts/add-notification-topic.js for notification,
-// scripts/add-availability-topic.js for availability); otherwise an account
-// keeps its old document until it is verified again or its topics are
-// reset.
+// documents gain it through a migration (scripts/add-notification-topic.js
+// for notification, scripts/add-availability-topic.js for availability);
+// otherwise an account keeps its old document until it is verified again
+// or its topics are reset. Removing a kind works the same way round:
+// presence/ was retired, and scripts/remove-presence-topic.js takes its
+// entry out of existing documents, so they match the list again.
 //
 // Each kind states what accounts may do on it (access). The broker's auth
 // plugin (mosquitto-go-auth with its MongoDB backend) grants a check when a
@@ -30,7 +31,7 @@
 // (PATTERN_ACLS). Accounts only read what the service sends them (command,
 // message, notification) and only write what they send it (state,
 // response, availability). Older installs have acc 3 documents for the
-// first five kinds (WIDE_PATTERN_ACLS): start-up writes the narrow ones
+// first four kinds (WIDE_PATTERN_ACLS): start-up writes the narrow ones
 // beside them, and scripts/narrow-broker-acls.js removes the acc 3 ones
 // (docs/operations/broker-acls-0.60.md). availability never had one.
 //
@@ -46,18 +47,9 @@ const TOPICS = [
   { kind: 'state', fromNodeRed: true, access: 'write' },
   { kind: 'response', fromNodeRed: true, access: 'write' },
   { kind: 'message', fromNodeRed: false, access: 'read' },
-  // presence/<username>/+: the add-in's availability topic before 0.60
-  // (renamed availability/ below while no published add-in used it). No
-  // longer read: retired, so not subscribed. Kept in the table so topics
-  // documents keep their order and their entry, and its pattern stays, so
-  // rolling back to 0.59 works; a later release removes it
-  {
-    kind: 'presence',
-    fromNodeRed: true,
-    retired: true,
-    access: 'write',
-    levels: '+',
-  },
+  // presence/<username>/+ stood here: the add-in's availability topic
+  // before 0.60, renamed availability/ below. No published add-in used it,
+  // and it is no longer in the table (RETIRED_PRESENCE_PATTERN)
   // notification/<username>/user/<endpointId|account>: alerts for the
   // person (as on message/), and notification/<username>/system/<name>:
   // messages to the add-in, such as the device-list revision on
@@ -75,9 +67,15 @@ const TOPICS = [
   // retained message on a clean close, its Last Will when the connection
   // drops), so the broker keeps one per install while it is connected.
   // The web app reads at most 16 KB of one (services/mqtt-inbound.js).
-  // QoS 1: the empty message that says an install went is not replayed
-  // later, so one lost on the way would leave it counted as connected.
-  // Write only: the add-in never reads its own (acc 2 covers its retained
+  // The add-in publishes at QoS 1; the web app subscribes at QoS 0. Mosquitto
+  // 1.6 holds at most 120 QoS 1 messages for one client (20 in flight, 100
+  // queued) and drops the rest, retained replays included, so at QoS 1 the
+  // replay after each connect was cut past 120 installs (found by the
+  // broker suite, test/broker/availability.js). QoS 0 messages are sent at
+  // once, not queued. A QoS 0 message is lost only when the connection
+  // drops, and every connect replays the retained messages again, so an
+  // empty message lost that way cannot leave an install counted as
+  // connected. Write only: the add-in never reads its own (acc 2 covers its retained
   // messages and its Last Will), and never acc 3
   {
     kind: 'availability',
@@ -85,7 +83,6 @@ const TOPICS = [
     access: 'write',
     levels: '+',
     subscription: 'availability/+/+',
-    qos: 1,
   },
 ];
 
@@ -104,6 +101,9 @@ const COMMON_ACLS = ACCESS.read.map((acc) => ({
   topic: PLATFORM_AVAILABILITY,
   acc,
 }));
+// The broker's uptime in seconds, read by the service account (a
+// superuser) on each connect (services/fast-answers.js)
+const BROKER_UPTIME = '$SYS/broker/uptime';
 
 const levelsOf = (t) => t.levels || '#';
 const patternOf = (t) => t.kind + '/%u/' + levelsOf(t);
@@ -114,8 +114,8 @@ const PATTERN_ACLS = TOPICS.flatMap((t) =>
 );
 // The kinds older versions wrote a read and write (acc 3) document for at
 // start-up: every kind but notification and availability, which never had
-// one
-const WIDE_KINDS = ['command', 'state', 'response', 'message', 'presence'];
+// one. presence/ had one too; scripts/remove-presence-topic.js deletes it
+const WIDE_KINDS = ['command', 'state', 'response', 'message'];
 // Those documents: removed by scripts/narrow-broker-acls.js, put back by
 // its --rollback
 const WIDE_PATTERN_ACLS = TOPICS.filter((t) => WIDE_KINDS.includes(t.kind)).map(
@@ -125,15 +125,17 @@ const WIDE_PATTERN_ACLS = TOPICS.filter((t) => WIDE_KINDS.includes(t.kind)).map(
 const NOTIFICATION_PATTERN = patternOf(
   TOPICS.find((t) => t.kind === 'notification')
 );
-// The presence and availability patterns: optional at start-up
-// (services/broker-acls.js)
-const PRESENCE_PATTERN =
-  USER_PATTERNS[TOPICS.findIndex((t) => t.kind === 'presence')];
+// The retired presence pattern. Start-up no longer writes it, and the
+// access check reports a document still there as retired, not as wide
+// (services/broker-acls.js), until scripts/remove-presence-topic.js
+// deletes it. Its --rollback writes it again, for a rollback to 0.61
+const RETIRED_PRESENCE_PATTERN = 'presence/%u/+';
+// The availability pattern: optional at start-up (services/broker-acls.js)
 const AVAILABILITY_PATTERN =
   USER_PATTERNS[TOPICS.findIndex((t) => t.kind === 'availability')];
 const subscriptionOf = (t) => t.subscription || t.kind + '/#';
-// The kinds the web app reads: those Node-RED publishes, but not retired
-const READ_TOPICS = TOPICS.filter((t) => t.fromNodeRed && !t.retired);
+// The kinds the web app reads: those Node-RED publishes
+const READ_TOPICS = TOPICS.filter((t) => t.fromNodeRed);
 // And availability/platform, the service's own message (it republishes
 // "online" when it reads a stale one: services/platform-availability.js)
 const SUBSCRIPTIONS = READ_TOPICS.map(subscriptionOf).concat(
@@ -147,10 +149,19 @@ const REQUIRED_SUBSCRIPTIONS = READ_TOPICS.filter((t) =>
 const AVAILABILITY_SUBSCRIPTION = subscriptionOf(
   TOPICS.find((t) => t.kind === 'availability')
 );
+// availability/platform is subscribed once availability/+/+ has its SUBACK,
+// so its retained message marks the end of the availability replay
+// (broker-subscriptions.js after, services/fast-answers.js)
+const SUBSCRIBE_AFTER = {
+  [PLATFORM_AVAILABILITY]: AVAILABILITY_SUBSCRIPTION,
+};
 
-// The QoS the web app subscribes to a subscription at
+// The QoS the web app subscribes to a subscription at: 0 for all, so no
+// retained replay is cut by the broker's per-client queue (availability
+// above); availability/platform the same, its retained message then marks
+// the end of the availability replay (services/fast-answers.js)
 function qosOf(subscription) {
-  if (subscription === PLATFORM_AVAILABILITY) return 1;
+  if (subscription === PLATFORM_AVAILABILITY) return 0;
   const entry = READ_TOPICS.find((t) => subscriptionOf(t) === subscription);
   return (entry && entry.qos) || 0;
 }
@@ -219,15 +230,13 @@ const PLACEHOLDER_NAMES = TOPICS.map((t) => t.kind).concat([
 
 // One write filter (acc 2 or 3) of the account username: wide on
 // command/, message/ or a wildcard first level, read and write (acc 3) on
-// state/, response/, presence/ or availability/, or reaching
-// availability/platform or another account's availability/ topic
+// state/, response/ or availability/, or reaching availability/platform or
+// another account's availability/ topic. presence/ is read by nothing, so
+// access there gives an account nothing more
 function isWideFilter(topic, acc, username) {
   const first = topic.split('/')[0];
   if (['command', 'message', '+', '#'].includes(first)) return true;
-  if (
-    acc === 3 &&
-    ['state', 'response', 'presence', 'availability'].includes(first)
-  )
+  if (acc === 3 && ['state', 'response', 'availability'].includes(first))
     return true;
   return reachesOthersAvailability(topic, username);
 }
@@ -324,10 +333,12 @@ module.exports = {
   PATTERN_ACLS,
   WIDE_PATTERN_ACLS,
   WIDE_KINDS,
-  PRESENCE_PATTERN,
+  RETIRED_PRESENCE_PATTERN,
   AVAILABILITY_PATTERN,
   NOTIFICATION_PATTERN,
   PLATFORM_AVAILABILITY,
+  BROKER_UPTIME,
+  SUBSCRIBE_AFTER,
   COMMON_ACLS,
   SUBSCRIPTIONS,
   REQUIRED_SUBSCRIPTIONS,

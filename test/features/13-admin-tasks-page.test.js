@@ -19,7 +19,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   const taskPage = base;
 
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const agent = await fixtures.login(app, admin);
   const someone = await fixtures.createUser();
   const userAgent = await fixtures.login(app, someone);
@@ -56,7 +56,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(real.applyBlocked, undefined, 'real runs are not refused');
       const page = await withMail(() => agent.get(taskPage));
       assert.match(page.text, /after 1 year takes effect, a run only finishes deletions that have already started, including accounts whose owners asked for deletion\. Warning emails and new deletions of unused accounts start with a later release/);
-      assert.match(page.text, /A run finishes deletions that have already started and sends their confirmation emails\./);
+      assert.match(page.text, /<span class="sp warn">Limited<\/span>/);
       // A deletion its owner started in My Account that stopped part way
       const owner = await fixtures.createUser();
       await fixtures.createDevice(owner);
@@ -74,7 +74,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     }
 
     await t.test('signed out: to the sign-in page; signed in but not a superuser: 403; on every route', async () => {
-      const gets = ['/admin/tasks', '/admin/tasks/status', taskPage, '/admin/tasks/no-such-task', '/admin/unused-accounts'];
+      const gets = ['/admin/tasks', '/admin/tasks/status', taskPage, '/admin/tasks/no-such-task'];
       const posts = [base + '/enabled', base + '/schedule', base + '/run', '/admin/notifications/task.failed:x/dismiss'];
       for (const url of gets) {
         const anon = await request(app).get(url);
@@ -92,7 +92,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(page.status, 200);
       assert.match(page.text, /<h1>Scheduled tasks<\/h1>/);
       assert.match(page.text, /href="\/admin\/tasks"/, 'in the Manage menu');
-      assert.match(page.text, /href="\/admin\/unused-accounts"/);
+      assert.doesNotMatch(page.text, /href="\/admin\/unused-accounts"/, 'retired');
       assert.doesNotMatch((await userAgent.get('/devices')).text, /href="\/admin\/tasks"/);
     });
 
@@ -101,22 +101,32 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(list.status, 200);
       const rows = list.text.match(/<tr id="task-[^"]+" data-task="[^"]+"/g) || [];
       assert.equal(rows.length, (await tasks.statusAsync()).tasks.length, 'one row a task');
-      assert.match(list.text, /<th scope="col">Task<\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col">Run time<\/th>\s*<th scope="col">Next run<\/th>\s*<th scope="col">Last run<\/th>/);
-      assert.match(list.text, new RegExp('<a href="' + base + '">' + real.title + '</a>'));
-      assert.match(list.text, /<span class="chip chip-line">Off<\/span>/);
-      assert.doesNotMatch(list.text, /data-action=/, 'no actions on the list');
+      assert.match(list.text, /<th scope="col">Task<\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col">Daily at<\/th>\s*<th scope="col">Last run<\/th>\s*<th scope="col">Next run<\/th>\s*<th scope="col">Last 10 runs<\/th>/);
+      assert.match(list.text, new RegExp('<a class="pri" href="' + base + '">' + real.title + '</a>'));
+      // Delete unused accounts: no Run now in the list, only Open; its
+      // switch is changed on its own page
+      const row = list.text.slice(list.text.indexOf('<tr id="task-' + NAME + '"'), list.text.indexOf('</tr>', list.text.indexOf('<tr id="task-' + NAME + '"')));
+      assert.doesNotMatch(row, /data-action="run"/);
+      assert.match(row, new RegExp('<a class="btn-c sm" href="' + base + '">Open'));
+      assert.match(row, /<input type="checkbox" role="switch" data-action="enabled" data-value="true" disabled/);
+      assert.match(row, /<span>Off<\/span>/);
+      // The read-only tasks have Run now in their row
+      for (const name of ['refresh-analytics', 'find-unused-accounts']) {
+        const at = list.text.indexOf('<tr id="task-' + name + '"');
+        assert.match(list.text.slice(at, list.text.indexOf('</tr>', at)), /data-action="run" data-value="apply"/, name);
+      }
       // The status is polled, as on each task's page, so a finished run
       // does not stay in progress on the list
       assert.match(list.text, /<main id="main" class="[^"]*" data-status-url="\/admin\/tasks\/status" data-busy="0">/);
-      assert.match(list.text, new RegExp('<tr id="task-' + NAME + '" data-task="' + NAME + '" data-fingerprint="[^"]*">'));
+      assert.match(list.text, new RegExp('<tr id="task-' + NAME + '" data-task="' + NAME + '" data-version="\\d+" data-fingerprint="[^"]*">'));
       assert.match(list.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
       assert.doesNotMatch(list.text, /read-only in the preview/, 'live site');
       const page = await agent.get(taskPage);
       assert.equal(page.status, 200);
-      assert.match(page.text, /<ol class="crumbs" aria-label="Breadcrumb"><li><a href="\/admin\/tasks">Scheduled tasks<\/a><\/li><\/ol>/);
+      assert.match(page.text, /<p class="crumb"><a href="\/admin\/tasks">Scheduled tasks<\/a> \/<\/p>/);
       assert.match(page.text, new RegExp('<h1 id="task-' + NAME + '-heading">' + real.title + '</h1>'));
       assert.match(page.text, /<title>[^<]*Scheduled tasks/);
-      for (const action of ['data-action="run" data-value="dry"', 'data-action="schedule"', 'data-action="enabled"', 'data-action="run" data-value="apply"'])
+      for (const action of ['data-action="run" data-value="dry"', 'data-action="schedule"', 'data-action="enabled"', 'data-open-confirm'])
         assert.ok(page.text.includes(action), action);
       assert.match(page.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
       assert.equal((await agent.get('/admin/tasks/no-such-task')).status, 404);
@@ -160,7 +170,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       } finally {
         tasks.statusAsync = realStatus;
       }
-      assert.match(busyPage, /<span class="chip chip-line">Run in progress<\/span>/);
+      assert.match(busyPage, /<span class="sp unk" data-progress="[^"]+">Run in progress<\/span>/);
       const busy = runScript(busyPage, answer);
       assert.deepEqual(busy.timers.map((x) => x.ms), [5000]);
       busy.timers[0].fn();
@@ -260,8 +270,8 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal(entry.to, 10);
       const page = await agent.get(taskPage);
       assert.match(page.text, /outside the sending window of 03:00 to 07:00 UTC\. A run at this hour sends no email\./);
-      assert.match(page.text, /Daily at 10:00 UTC/);
-      assert.match((await agent.get('/admin/tasks')).text, /data-label="Run time">10:00</);
+      assert.match(page.text, /<option value="10" selected>10:00<\/option>/);
+      assert.match((await agent.get('/admin/tasks')).text, /<td class="num">10:00<\/td>/);
       await post(agent, base + '/schedule', { hourUtc: 3, version: d.version });
       assert.doesNotMatch((await agent.get(taskPage)).text, /outside the sending window/);
     });
@@ -275,7 +285,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const task = status.tasks.find((x) => x.name === NAME);
       assert.equal(task.lease.here, false);
       assert.match((await agent.get(taskPage)).text, /Run in progress since[\s\S]*?in another app process/);
-      assert.match((await agent.get('/admin/tasks')).text, /<span class="chip chip-line">Run in progress<\/span>/);
+      assert.match((await agent.get('/admin/tasks')).text, /<span class="sp unk" data-progress="[^"]+">Run in progress<\/span>/);
       await ScheduledTask.updateOne({ _id: NAME }, { $set: { lease: null } });
       const { version } = await doc();
       r = await post(agent, base + '/enabled', { enabled: false, version });
@@ -317,8 +327,33 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.equal((await doc()).enabled, false, 'still off');
       assert.equal((await doc()).lastRun, null, 'a dry run is not the last run');
       const page = await agent.get(taskPage);
-      assert.match(page.text, /Last test run/);
+      assert.match(page.text, /<span class="sp unk">Dry run<\/span>/);
       assert.match(page.text, /Forecast/);
+    });
+
+    await t.test('Run now confirms counts: missing counts 400; counts that changed stop the run before any change', async () => {
+      await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: true, request: null, lease: null } });
+      const before = await doc();
+      let r = await withMail(() => post(agent, base + '/run', { mode: 'apply' }));
+      assert.equal(r.status, 400);
+      assert.match(r.body.error, /Confirm the counts/);
+      assert.equal((await doc()).request, null);
+      const mails = mail.length;
+      r = await withMail(() => post(agent, base + '/run', { mode: 'apply', expect: { warnings: 9999, reminders: 0, deletions: 0 } }));
+      assert.equal(r.status, 200, r.text);
+      assert.deepEqual((await doc()).request.expect, { warnings: 9999, reminders: 0, deletions: 0 });
+      await withMail(() => tasks.tick());
+      const run = await TaskRun.findOne({ task: NAME, mode: 'apply', trigger: 'admin' }).sort({ startedAt: -1 }).lean();
+      assert.equal(run.status, 'refused');
+      assert.equal(run.reason, 'counts changed');
+      assert.ok(Number.isInteger(run.counts.warnings) && run.counts.warnings !== 9999, 'the new counts');
+      const after = await doc();
+      assert.equal(mail.length, mails, 'no email');
+      assert.deepEqual(after.failures, before.failures, 'not a failure');
+      assert.equal(String(after.nextRunAt), String(before.nextRunAt), 'schedule kept');
+      const page = await agent.get(taskPage);
+      assert.match(page.text, /The counts changed before the run started/);
+      await ScheduledTask.updateOne({ _id: NAME }, { $set: { enabled: false, nextRunAt: null } });
     });
 
     await t.test('a change that was made answers ok even if the status cannot be read after it', async () => {
@@ -340,7 +375,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
 
     await t.test('the status lists named fields only', async () => {
       const task = (await agent.get('/admin/tasks/status')).body.status.tasks.find((x) => x.name === NAME);
-      const run = task.runs[0];
+      const run = task.runs.find((r) => r.mode === 'dry');
       assert.deepEqual(Object.keys(run).sort(), ['_id', 'by', 'counts', 'finishedAt', 'forecast', 'limits', 'mode', 'startedAt', 'status', 'trigger'].sort());
       assert.deepEqual(Object.keys(run.forecast).sort(), ['backlog', 'comingUp']);
       for (const c of task.changes) assert.deepEqual(Object.keys(c).filter((k) => !['at', 'by', 'action', 'from', 'to'].includes(k)), []);

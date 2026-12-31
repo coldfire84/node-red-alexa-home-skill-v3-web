@@ -28,7 +28,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const logger = require(path.join(SRC, 'loaders', 'logger'));
   const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const pageRes = await adminAgent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(pageRes.text) || [])[1];
@@ -99,7 +99,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('the page is under Admin, with the menu link, and not cached', async () => {
     assert.equal(pageRes.status, 200);
-    assert.match(pageRes.text, /<h1>Privacy requests<\/h1>/);
+    assert.match(pageRes.text, /<h1>Data requests<\/h1>/);
     assert.match(pageRes.text, /href="\/admin\/data-requests"/);
     assert.equal(pageRes.headers['cache-control'], 'no-store');
     assert.ok(csrf && csrf.length > 20);
@@ -107,6 +107,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('actions need JSON, an origin and the CSRF token in the header', async () => {
     const u = await fixtures.createUser();
+    // Only the tokens this test sets
+    adminAgent.csrf = false;
     const noToken = await call('find', { query: u.username }, adminAgent, null);
     assert.equal(noToken.status, 403);
     const bodyToken = await call('find', { query: u.username, _csrf: csrf }, adminAgent, null);
@@ -129,6 +131,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .send({ id: String(u._id), username: u.username, email: u.email });
     assert.equal(other.status, 403);
     assert.ok(await Account.exists({ _id: u._id }));
+    adminAgent.csrf = undefined;
   });
 
   await t.test('find by username or email address in any letter case', async () => {
@@ -186,7 +189,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // The account's internal ID, and nothing else about the person
     const text = JSON.stringify(audit);
     assert.ok(!text.includes(s.account.username) && !text.includes(s.account.email));
-    assert.deepEqual(Object.keys(audit).sort(), ['_id', 'accountId', 'action', 'at', 'by', 'outcome', 'subject']);
+    assert.deepEqual(Object.keys(audit).sort(), ['_id', 'accountId', 'action', 'at', 'by', 'byId', 'outcome', 'subject']);
+    assert.equal(audit.byId, String(admin._id), "the admin's own account id");
   });
 
   await t.test('admin and service accounts are refused', async () => {

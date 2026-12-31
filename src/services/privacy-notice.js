@@ -17,13 +17,16 @@
 // shows again to people who closed an earlier one. REVISION counts
 // corrections made to a policy before it takes effect, keeping its date:
 // above 1 the cookie holds EFFECTIVE and ".<REVISION>", so the notice shows
-// again to people who closed it before the correction.
+// again to people who closed it before the correction, and to accounts
+// created after the first notice.
 ///////////////////////////////////////////////////////////////////////////
 const { readCookie } = require('./request-language');
 
 const EFFECTIVE = '2027-01-05';
 // 2: account activity history and add-in installs added before 5 Jan 2027
-const REVISION = 2;
+// 3: Node-RED bridge records, and the purpose of account history; its
+// notice is shown to everyone again, with text saying what changes
+const REVISION = 3;
 const NOTICE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const COOKIE = 'privacy_notice';
@@ -60,8 +63,12 @@ function pending(req) {
   if (!user || !window) return false;
   const now = module.exports.now();
   if (now < window.from || now >= window.until) return false;
-  // Accounts created after it was published agreed to the new policy
-  if (user.created && new Date(user.created) > window.from) return false;
+  // Accounts created after it was published agreed to the new policy. A
+  // correction (REVISION above 1) is published later than that, so every
+  // signed-in user sees it
+  const revision = Number(module.exports.REVISION) || 1;
+  if (revision === 1 && user.created && new Date(user.created) > window.from)
+    return false;
   return readCookie(req.headers.cookie, COOKIE) !== noticeVersion();
 }
 

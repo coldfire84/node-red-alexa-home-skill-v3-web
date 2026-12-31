@@ -165,7 +165,7 @@ stub(srcFile('loaders/limiter'), {
 const mail = [];
 function FakeMailer() {}
 FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
-  mail.push({ to, subject, text });
+  mail.push({ to, from, subject, text });
   cb(true);
 };
 FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });
@@ -188,6 +188,17 @@ function loadApp() {
     };
     require(path.join(SRC, 'app.js'));
   });
+}
+
+// Revisions with the admin role store the end of the admin cutover; the
+// suites start each file with it open
+async function resetAdminCutoverAsync(mongoose) {
+  const roleFile = path.join(SRC, 'services', 'admin-role.js');
+  if (!fs.existsSync(roleFile)) return;
+  await mongoose.connection.db
+    .collection('settings')
+    .deleteOne({ _id: 'admin-cutover' });
+  require(roleFile).resetForTests();
 }
 
 test('web app (' + SRC + ')', async (t) => {
@@ -214,6 +225,13 @@ test('web app (' + SRC + ')', async (t) => {
           // A test file that hangs fails after two minutes instead of
           // stalling the whole run
           await st.test(file, { timeout: 120000 }, async (ft) => {
+            // Each file starts with the admin cutover open (services/
+            // admin-role.js), so the service account can sign in as an
+            // admin: a file that signs in with an admin account ends it
+            await resetAdminCutoverAsync(mongoose);
+            // Revisions with feature flags: each file starts with them as
+            // the file has them, before the privacy notice date
+            if (fs.existsSync(path.join(SRC, 'config', 'flags.js'))) require('./flags').reset();
             try {
               await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
             } catch (e) {

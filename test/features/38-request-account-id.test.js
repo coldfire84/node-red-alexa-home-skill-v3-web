@@ -1,5 +1,5 @@
 'use strict';
-// Privacy requests are keyed by the account's internal ID: the page shows
+// Data requests are keyed by the account's internal ID: the page shows
 // it, each request record keeps it, and the recent requests list it.
 // Records written before they held it get it from the deleted-account
 // record of the same moment (scripts/backfill-request-account-id.js).
@@ -15,7 +15,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     path.join(SRC, '..', 'scripts', 'backfill-request-account-id')
   );
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const agent = await fixtures.login(app, admin);
   const page = await agent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(page.text) || [])[1];

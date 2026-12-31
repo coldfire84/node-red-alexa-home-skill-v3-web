@@ -1,0 +1,78 @@
+<%#
+  My Account: Activity, the account's own history for the last 30 days
+  (services/account-activity.js). Only for ordinary accounts while it is
+  recorded; the route passes history as null otherwise.
+-%>
+<%
+  var f = history.figures;
+  var total = f.commands.alexa + f.commands.google;
+  var ms = function (n) { return t('account.activity.ms', { value: formatNumber(Math.round(n)) }); };
+  var platformName = { alexa: 'Alexa', google: 'Google Home' };
+  var RESULT = { success: 'ok', nodeRedError: 'nodeRedError', timeout: 'timeout', late: 'late', bridgeOffline: 'bridgeOffline', deviceOffline: 'deviceOffline', notAnswering: 'notAnswering', unknownDevice: 'unknownDevice', invalidValue: 'refused', challenge: 'refused', failed: 'failed' };
+  var MARK = { ok: '', nodeRedError: 'de', deviceOffline: 'de', unknownDevice: 'de', refused: 'de' };
+  var rows = Object.keys(f.parts).map(function (p) { return { name: platformName[p], parts: f.parts[p] }; });
+  var words = { relay: t('account.activity.partRelay'), service: t('account.activity.partService'), node_red: t('account.activity.partNodeRed'), ms: ms };
+  var slowest = slowestPart(f.parts);
+  var lifetime = history.lifetime && history.lifetime.since ? history.lifetime : null;
+  var empty = !f.any && !history.recent.length;
+%>
+<section class="account-card account-activity" aria-labelledby="acc-act-h">
+  <div class="act-head"><h2 id="acc-act-h"><span class="ico"><%- icon('pulse') %></span><%= t('account.activity.heading') %></h2><span class="stamp"><%= t('account.activity.range') %></span></div>
+  <% if (empty) { %>
+  <p class="act-lead"><%= t('account.activity.empty') %> <a href="<%= href('/help/troubleshoot/slow-commands') %>"><%= t('account.activity.slowLink') %></a></p>
+  <% } else { %>
+  <p class="act-lead"><%- tHtml('account.activity.lead', { updates: formatNumber(f.stateUpdates), commands: formatNumber(total) }) %><% if (lifetime) { %> <%- tHtml('account.activity.lifetime', { date: formatDate(lifetime.since), updates: formatNumber(lifetime.stateUpdates || 0) }) %><% } %></p>
+  <dl class="act-figs2">
+    <div><dt><%= t('account.activity.figCommands') %></dt><dd><%= formatNumber(total) %><% if (f.commands.alexa && f.commands.google) { %> <small><%= t('account.activity.split', { alexa: formatNumber(f.commands.alexa), google: formatNumber(f.commands.google) }) %></small><% } %></dd></div>
+    <div><dt><%= t('account.activity.figUpdates') %></dt><dd><%= formatNumber(f.stateUpdates) %></dd></div>
+    <div><dt><%= t('account.activity.figTypical') %></dt><dd><%= f.typical === null ? t('account.activity.none') : ms(f.typical) %></dd></div>
+    <div><dt><%= t('account.activity.figNoAnswer') %></dt><dd><%= formatNumber(f.noAnswer) %></dd></div>
+  </dl>
+  <div class="act-grid">
+    <div>
+      <h3><%= t('account.activity.timeHeading') %></h3>
+      <p class="fig-note"><%= t('account.activity.timeNote') %></p>
+      <% if (rows.length) { %>
+      <div class="viz-wide"><%- partsSvg({ id: 'act-parts', rows: rows, label: t('account.activity.timeChart'), text: words }) %></div>
+      <div class="viz-narrow"><%- partsSvg({ id: 'act-parts-n', rows: rows, label: t('account.activity.timeChart'), text: words, narrow: true }) %></div>
+      <ul class="mini-legend" aria-hidden="true">
+        <% if (rows.some(function (r) { return r.parts.relay; })) { %><li><span class="key s1"></span><%= t('account.activity.partRelay') %></li><% } %>
+        <li><span class="key s2"></span><%= t('account.activity.partService') %></li>
+        <li><span class="key s3"></span><%= t('account.activity.partNodeRed') %></li>
+      </ul>
+      <table class="vh"><caption><%= t('account.activity.timeChart') %></caption>
+        <thead><tr><th scope="col"><%= t('account.activity.colFrom') %></th><th scope="col"><%= t('account.activity.partRelay') %></th><th scope="col"><%= t('account.activity.partService') %></th><th scope="col"><%= t('account.activity.partNodeRed') %></th></tr></thead>
+        <tbody><% rows.forEach(function (r) { %><tr><th scope="row"><%= r.name %></th><td><%= r.parts.relay ? ms(r.parts.relay) : t('account.activity.none') %></td><td><%= ms(r.parts.service) %></td><td><%= ms(r.parts.node_red) %></td></tr><% }) %></tbody>
+      </table>
+      <% } else { %>
+      <p class="fig-note"><%= t('account.activity.timeNone') %></p>
+      <% } %>
+      <p class="fig-note act-why"><% if (slowest) { %><%= t('account.activity.slowest.' + slowest) %> <% } %><a href="<%= href('/help/troubleshoot/slow-commands') %>"><%= t('account.activity.slowLink') %></a></p>
+    </div>
+    <div>
+      <h3><%= t('account.activity.lastHeading') %></h3>
+      <p class="fig-note"><%= t('account.activity.lastNote') %></p>
+      <% if (history.recent.length) { %>
+      <div class="dt-wrap"><table class="dt compact act-last">
+        <caption class="vh"><%= t('account.activity.lastCaption') %></caption>
+        <thead><tr><th scope="col"><%= t('account.activity.colTime') %></th><th scope="col"><%= t('account.activity.colDevice') %></th><th scope="col" class="hide-sm"><%= t('account.activity.colCommand') %></th><th scope="col" class="hide-sm"><%= t('account.activity.colFrom') %></th><th scope="col" class="n"><%= t('account.activity.colResult') %></th></tr></thead>
+        <tbody>
+        <% history.recent.forEach(function (c) { var r = RESULT[c.outcome] || 'failed'; %>
+          <tr>
+            <td class="tnum nowrap"><%= formatShort(c.at) %></td>
+            <% var devName = c.device === null ? t('account.activity.noDevice') : c.device === false ? t('account.activity.deletedDevice') : c.device; %><td class="act-dev"><span class="trunc" title="<%= devName %>"><%= devName %></span></td>
+            <td class="hide-sm act-cmd"><%= t('account.activity.command.' + c.word) %></td>
+            <td class="hide-sm"><%= platformName[c.platform] || c.platform %></td>
+            <td class="n act-res"><span class="res <%= MARK[r] === undefined ? 'to' : MARK[r] %>"><%= r === 'ok' ? (c.ms === null ? t('account.activity.result.ok') : ms(c.ms)) : t('account.activity.result.' + r) + (c.ms !== null && r !== 'timeout' ? ', ' + ms(c.ms) : '') %></span></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } else { %>
+      <p class="fig-note"><%= t('account.activity.lastNone') %></p>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+  <p class="fig-note act-foot"><%= t('account.activity.kept') %> <a href="<%= href('/privacy') %>#account-history"><%= t('account.activity.howWeUse') %></a></p>
+</section>

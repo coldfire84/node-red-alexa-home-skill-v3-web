@@ -314,9 +314,9 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('the Admin statistics page counts the emails, and those not sent', async () => {
-    const admin = await fixtures.login(app, await fixtures.createUser({ superuser: true }));
+    const admin = await fixtures.login(app, await fixtures.createUser({ admin: true }));
     await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-    const page = await admin.get('/admin/stats');
+    const page = await admin.get('/admin/analytics');
     assert.equal(page.status, 200);
     assert.match(page.text, new RegExp('Not sent: a limit per address or the site\'s hourly cap</th><td class="num">' + accountMail.stats.limited + '<'));
     // All mail by lane: sent and held back by the hourly ceiling

@@ -2,7 +2,7 @@
 title: "Blinds and fans"
 summary: Open, close and position blinds; set fan speeds.
 order: 5
-revision: 1
+revision: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ This flow is for a blind on a Tasmota shutter. It keeps the position, so "raise"
 
 ## Fans {#fans}
 
-With Google, a fan's speed arrives as text from `"S1"` to `"S10"`; turn it into a number before you report it as `rangeValue`. If the fan has the Power interface, report a fan that is off with `power`, not a speed of 0.
+With Google, a fan's speed arrives as text from `"S1"` to `"S10"`. Wired straight to the state node, it is reported as `rangeValue` 1 to 10. In state your flow builds, turn it into a number first. If the fan has the Power interface, report a fan that is off with `power`, not a speed of 0.

@@ -6,8 +6,9 @@
 // MongoDB, on 127.0.0.1), seeds it through the app's own code (seed.js)
 // and migrations, checks the guards in front of the broker, runs every
 // row of matrix.js in each permission state, checks that the matrix
-// notices loosened rules exactly, and checks that a removed permission
-// stops working within the ACL cache time. Removes the stack at the end.
+// notices loosened rules exactly, checks that a removed permission
+// stops working within the ACL cache time, and that a configuration
+// reload keeps clients connected. Removes the stack at the end.
 // See README.md.
 //
 //   npm run test:broker                          ACL cache 2 s
@@ -39,6 +40,9 @@ const {
   token,
 } = require('./probe');
 const { byId, ORDINARY } = require('./principals');
+const { availabilityChecksAsync } = require('./availability');
+const { reloadChecksAsync } = require('./reload');
+const { adminRoleChecksAsync } = require('./admin-role');
 
 const REPO = path.join(__dirname, '..', '..');
 const CACHE_SECONDS = Number(process.env.BROKER_CACHE_SECONDS || 2);
@@ -705,12 +709,22 @@ async function main() {
     const stack = await upAsync();
     client = stack.client;
     const db = stack.db;
-    log('Seeding as 0.59 had it, then 0.60 start-up and migrations');
+    log('Seeding as 0.59 had it, then start-up and migrations');
     await seed('accounts');
     await seed('0.59');
     await script('add-notification-topic.js', '--apply');
     await seed('0.60');
     await script('add-availability-topic.js', '--apply');
+    // 0.62 start-up no longer writes presence/%u/+; the script deletes the
+    // acc 3 document 0.59 left, so every presence/ row is a deny
+    const presence = () =>
+      db.collection('acls').countDocuments({ topic: 'presence/%u/+' });
+    judge('0.59 left a presence/ pattern document', (await presence()) === 1);
+    await script('remove-presence-topic.js', '--apply');
+    judge(
+      'remove-presence-topic.js --apply deletes the presence/ pattern',
+      (await presence()) === 0
+    );
     await seed('awkward-accounts');
     log('Guards in front of the broker');
     await boundariesAsync(db);
@@ -733,6 +747,17 @@ async function main() {
     await script('narrow-broker-acls.js', '--rollback', '--apply');
     await cacheWait();
     await runState('rolled-back');
+    log('Configuration reload (SIGHUP) with a changed log_type');
+    await reloadChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      probe,
+      judge,
+      confFile: path.join(workDir, 'mosquitto.conf'),
+      logFile: logFile(),
+      sighupBrokerAsync: async () => {
+        composeRun('kill', '-s', 'SIGHUP', 'broker');
+      },
+    });
     log('ACL cache');
     await cacheCheckAsync(probe, db);
     probe.log.poll();
@@ -741,6 +766,30 @@ async function main() {
       probe.log.dropped.length === 0,
       probe.log.dropped.slice(0, 3).join(' | ') || 'none'
     );
+    log('Availability and early answers (src/services/fast-answers.js)');
+    await availabilityChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      judge,
+      log,
+      restartBrokerAsync: async () => {
+        composeRun('restart', 'broker');
+        await waitFor('The broker', brokerUp);
+      },
+    });
+    // Last: the rotation changes the service account's password
+    log('Admin role (scripts/grant-admin.js) and the service password');
+    await seed('grant-candidate');
+    await adminRoleChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      db,
+      judge,
+      log,
+      node,
+      scriptPath,
+      appEnv: () => APP_ENV,
+      workDir,
+      cacheWait,
+    });
   } catch (e) {
     log('Broker permission tests could not finish: ' + (e && e.stack));
     failures += 1;

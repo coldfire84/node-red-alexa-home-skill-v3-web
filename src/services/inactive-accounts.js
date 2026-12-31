@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Unused accounts: an account not used for one year is deleted, after a
 // warning email 30 days before and a reminder 7 days before
@@ -78,7 +79,7 @@
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
 //
-// Never: superuser accounts; accounts without a verified email address
+// Never: superuser, admin and service accounts; accounts without a verified email address
 // (they cannot be warned, so they are counted and kept). Every email goes
 // to the account's last verified address (services/email-change.js): its
 // address once verified, or while a change is pending the address before
@@ -111,13 +112,10 @@ const CLAIM_STALE_MS = DAY;
 const DELETION_STALE_MS = 15 * 60 * 1000;
 // Refused runs before a warning or reminder is recorded as undeliverable
 const REFUSED_RUNS = 3;
-// Until the privacy notice that states the one-year period takes effect,
-// real runs start no deletion for inactivity (see above)
-const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
 const FIELDS =
-  'username email isVerified emailChange emailRevision language created superuser lastSeen inactivity topics deleting';
+  'username email isVerified emailChange emailRevision language created superuser admin type lastSeen inactivity topics deleting';
 
 const time = (d) => new Date(d).getTime();
 const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
@@ -141,7 +139,7 @@ function trackingStartFrom(value) {
 
 // What the privacy notice and the emails state (see above)
 const SETTINGS = Object.freeze({
-  trackingStart: trackingStartFrom(process.env.INACTIVE_TRACKING_START),
+  trackingStart: new Date(MIN_TRACKING_START),
   months: 12,
   warnDays: 30,
   remindDays: 7,
@@ -287,13 +285,13 @@ function candidatesQuery(now, settings = SETTINGS) {
       ),
     });
   }
-  return { superuser: { $ne: true }, 'deleting.at': null, $or: branches };
+  return { superuser: { $ne: true }, admin: { $ne: true }, 'deleting.at': null, $or: branches };
 }
 
 /** The email for kind ('warning', 'reminder' or 'deleted'): { subject, text, html }. */
 function buildEmail(kind, account, deleteOn) {
   const words = i18n.translator(account.language || i18n.FALLBACK);
-  const brand = process.env.BRAND;
+  const brand = config.get().BRAND;
   const date = deleteOn ? words.formatDate(deleteOn) : '';
   const subjectKey = {
     warning: 'email.inactive.warnSubject',
@@ -309,7 +307,7 @@ function buildEmail(kind, account, deleteOn) {
       date,
       brand,
       username: account.username,
-      fqdn: process.env.WEB_HOSTNAME,
+      fqdn: config.get().WEB_HOSTNAME,
     },
     words
   );
@@ -326,7 +324,7 @@ function sendAsync(mailer, to, email) {
     try {
       mailer.send(
         to,
-        process.env.MAIL_USER,
+        require('./mail-from').fromAddress(),
         email.subject,
         email.text,
         email.html,
@@ -407,7 +405,7 @@ function seenFilter(account) {
 /** The filter that matches account only while what was checked is unchanged. */
 function unchanged(account) {
   return Object.assign(seenFilter(account), {
-    superuser: { $ne: true },
+    superuser: { $ne: true }, admin: { $ne: true },
     'inactivity.warnedAt': account.inactivity.warnedAt,
   });
 }
@@ -439,7 +437,7 @@ async function sendClaimedAsync(
       };
   const fresh = await Account.findOneAndUpdate(
     Object.assign(
-      { _id: account._id, superuser: { $ne: true }, 'deleting.at': null },
+      { _id: account._id, superuser: { $ne: true }, admin: { $ne: true }, 'deleting.at': null },
       expected,
       {
         $or: [
@@ -484,7 +482,7 @@ async function sendClaimedAsync(
   const current = await Account.findOne({
     _id: account._id,
     'inactivity.sending': claim,
-    superuser: { $ne: true },
+    superuser: { $ne: true }, admin: { $ne: true },
     'deleting.at': null,
   })
     .select(FIELDS)
@@ -742,7 +740,9 @@ function boundedList(keep) {
  * counts so far are returned); progress(counts): told after each account;
  * scope: a further account filter by _id (tests); newDeletions: false
  * for a real run that only finishes deletions already started and sends
- * their confirmations (NOTICE_LIVE). Resolves the counts; rejects
+ * their confirmations (NOTICE_LIVE); asReal: with apply false, count what
+ * a real run would do now, newDeletions included (the counts Run now
+ * confirms, and the preview from Find unused accounts). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
  */
@@ -762,10 +762,11 @@ async function runAsync({
   paceStore,
   live = () => true,
   newDeletions = true,
+  asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
   // A real run before NOTICE_LIVE: no warnings, reminders or new deletions
-  const startsNew = !apply || newDeletions;
+  const startsNew = apply || asReal ? newDeletions : true;
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);
@@ -1330,7 +1331,6 @@ module.exports = {
   warnDeleteOn,
   remindDeleteOn,
   addressKey,
-  NOTICE_LIVE,
   lastUseOf,
   dueAt,
   planFor,
@@ -1342,3 +1342,10 @@ module.exports = {
   newCounts,
   PreviewRefused,
 };
+// Until the privacy notice that states the one-year period takes effect,
+// real runs start no deletion for inactivity (see above): the flag
+// unused-account-emails, on from that day (config/features.js)
+Object.defineProperty(module.exports, 'NOTICE_LIVE', {
+  enumerable: true,
+  get: () => require('../config/features').unusedAccountEmails(),
+});

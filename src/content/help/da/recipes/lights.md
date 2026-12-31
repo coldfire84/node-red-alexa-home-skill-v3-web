@@ -2,7 +2,7 @@
 title: "Lys: tænd, sluk og lysstyrke"
 summary: Tænd og sluk et lys, indstil lysstyrken, og vis dets status i Alexa- og Google-appen.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Hver besked har også `msg.name` (enhedens navn) og `msg.acknowledge`. Se [beske
 
 ## Vis lysets status {#state}
 
-Flowet sender også hver kommando til status-noden, så Alexa- og Google-appen viser lyset som tændt eller slukket og med den lysstyrke, du har valgt. Relative ændringer ("brighter") bliver ikke til status: for at vise dem skal du melde lysets faktiske lysstyrke fra dit flow (se [rapportér status](/help/state/report-state)).
+Flowet sender også hver kommando til status-noden, så Alexa- og Google-appen viser lyset som tændt eller slukket og med den lysstyrke, du har valgt. Ved "brighter" og "dim" lægger status-noden ændringen til den lysstyrke, den sidst meldte. Når Node-RED er startet, kender den endnu ikke lysstyrken, så meld lysets faktiske lysstyrke fra dit flow, når du kan (se [rapportér status](/help/state/report-state)).

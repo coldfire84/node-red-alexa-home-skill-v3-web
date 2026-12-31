@@ -2,7 +2,7 @@
 title: "Anturit: lämpötila, liike ja ovet"
 summary: Lähetä anturien lukemat Alexalle, jotta voit kysyä niitä tai käynnistää Alexa-rutiineja.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Kolme riviä, yksi kullekin anturille. Kukin kuuntelee Tasmota-topicia ja lähet
 | Lämpötila | `{ "temperature": 21.5 }` laitteen asteikolla |
 | Liike | `{ "motion": "DETECTED" }` tai `"NOT_DETECTED"` |
 | Ovi/ikkuna | `{ "contact": "DETECTED" }` (auki) tai `"NOT_DETECTED"` (kiinni) |
+
+Amazon vaatii vähintään 30 sekuntia liiketunnistimen tilojen `DETECTED` ja `NOT_DETECTED` väliin (katso [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Monet tunnistimet odottavat niin kauan itsestään. Jos omasi palautuu nopeammin, viivästä `NOT_DETECTED`-viestiä työnkulussasi, esimerkiksi trigger-solmulla.
 
 Useimmissa automaatioissa Node-RED itse on nopeampi ja luotettavampi kuin Alexa-rutiini: käytä Alexaa, kun haluat sen puhuvan tai ohjaavan laitteita, jotka vain Alexa tuntee.

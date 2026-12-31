@@ -6,7 +6,7 @@ const path = require('path');
 
 module.exports = function platformFakes(SRC) {
   const { http } = require(path.join(SRC, 'services', 'platform-http'));
-  const real = { post: http.post, sleep: http.sleep };
+  const real = { post: http.post, delete: http.delete, sleep: http.sleep };
   const env = {};
   const calls = [];
   const sleeps = [];
@@ -45,6 +45,7 @@ module.exports = function platformFakes(SRC) {
       if (answer && answer.reject) throw Object.assign(new Error(answer.reject), { code: answer.reject });
       return answer;
     };
+    http.delete = async (url, options = {}) => http.post(url, undefined, Object.assign({ method: 'delete' }, options));
     http.sleep = async (ms) => {
       sleeps.push(ms);
     };
@@ -52,6 +53,7 @@ module.exports = function platformFakes(SRC) {
 
   function restore() {
     http.post = real.post;
+    http.delete = real.delete;
     http.sleep = real.sleep;
     for (const [name, value] of Object.entries(env)) {
       if (value === undefined) delete process.env[name];

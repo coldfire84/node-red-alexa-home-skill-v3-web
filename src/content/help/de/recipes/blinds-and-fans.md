@@ -2,7 +2,7 @@
 title: Jalousien und Ventilatoren
 summary: Jalousien öffnen, schließen und positionieren; Ventilatorstufen einstellen.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Dieser Flow ist für eine Jalousie an einem Tasmota-Rollladenaktor. Er merkt sic
 
 ## Ventilatoren {#fans}
 
-Bei Google kommt die Stufe eines Ventilators als Text von `"S1"` bis `"S10"` an; wandeln Sie sie in eine Zahl um, bevor Sie sie als `rangeValue` melden. Wenn der Ventilator die Schnittstelle Ein/Aus hat, melden Sie einen ausgeschalteten Ventilator mit `power`, nicht mit der Stufe 0.
+Bei Google kommt die Stufe eines Ventilators als Text von `"S1"` bis `"S10"` an. Direkt mit dem Status-Node verbunden, wird sie als `rangeValue` 1 bis 10 gemeldet. In einem Status, den Ihr Flow selbst erstellt, wandeln Sie sie zuerst in eine Zahl um. Wenn der Ventilator die Schnittstelle Ein/Aus hat, melden Sie einen ausgeschalteten Ventilator mit `power`, nicht mit der Stufe 0.

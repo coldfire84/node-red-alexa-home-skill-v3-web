@@ -2,7 +2,7 @@
 title: MQTT-enheder og Tasmota
 summary: Kør en lille MQTT-broker derhjemme til enheder med Tasmota-firmware.
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ Dine enheder forbinder sig til din egen broker, aldrig til denne tjeneste. Kun N
 - kræv brugernavn og adgangskode (sæt `allow_anonymous false`),
 - giv hver enhed sit eget brugernavn, så du kan fjerne én uden at påvirke de andre,
 - hold den på dit hjemmenetværk: videresend ikke dens port fra internettet.
+
+For at forhindre, at én enhed læser eller ændrer en andens topics, kan du tilføje en ACL-fil (`acl_file` i `mosquitto.conf`, se [Mosquitto-dokumentationen](https://mosquitto.org/man/mosquitto-conf-5.html)). Giv Node-RED alle topics og hver enhed kun dens egne:
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto læser filen, når den starter, eller når den bliver bedt om at genindlæse.
 
 ## Tasmota {#tasmota}
 

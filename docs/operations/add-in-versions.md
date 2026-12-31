@@ -13,16 +13,20 @@ longer reads it. The web app reads it for two things:
   recent `lastPresenceAt` show as "No recent version recorded": mostly older
   add-ins, but also 0.5 accounts whose report was not recorded. Writes are
   limited per account (at most one an hour for the same group) in memory.
-  **Off unless `RECORD_ADDIN_VERSIONS=1`.**
+  **From 5 January 2027 (the flag `notice-recording`).**
 
 ## The settings
 
-All feature switches are listed together in [Feature switches](feature-flags.md).
+Two feature flags turn these on from 5 January 2027, when Privacy Policy
+revision 3 takes effect; nothing needs to be set. See [Settings](settings.md).
 
-| Variable | Values | Default |
-|---|---|---|
-| `RECORD_ADDIN_VERSIONS` | `1` to record the version group per account; anything else, or unset, records nothing | unset (off) |
-| `EMAIL_DUPLICATE_INSTALLS` | `1` to email an account's owner when two copies of one of its Node-RED installs keep replacing each other; anything else, or unset, only counts it | unset (off) |
+| Flag | What it does |
+|---|---|
+| `notice-recording` | Records the version group per account (and the bridge records and account history). Before the date, nothing is recorded. |
+| `duplicate-bridge-emails` | Emails an account's owner when two copies of one of its Node-RED bridges keep replacing each other. Before the date, these cases are only counted. |
+
+The latest add-in release, the oldest supported one and known problems
+are in `src/config/add-in-releases.json`.
 
 ## Two copies of one install
 
@@ -34,7 +38,7 @@ starts. One runId, another, then the first again (A, B, A) on one install
 within 30 minutes opens an incident (in memory); 15 minutes without a
 change close it. A, B, C, A is not one.
 
-With `EMAIL_DUPLICATE_INSTALLS=1`, the owner gets one email per incident
+With `duplicate-bridge-emails` on, the owner gets one email per incident
 ("Two copies of your Node-RED are using the same connection to {{brand}}
 and keep replacing each other. Stop or disable the copy you no longer
 use."), at
@@ -43,8 +47,8 @@ verified address, and at most 50 a day across the site (a counter per UTC
 day in `dailycounts`). The account keeps `duplicateInstallNotice.reservedAt`
 while it is being sent and `sentAt` once it was, so a restart or a second
 web process does not send it again. A send that may have reached the mail
-server counts as sent and is not tried again. Statistics, under
-Diagnostics, shows the counts. From 0.58 the privacy notice describes the
+server counts as sent and is not tried again. Service analytics, under
+Checks, shows the counts. From 0.58 the privacy notice describes the
 version group, the last connection time and these emails.
 
 Turn both settings on only once that notice has taken effect, on its
@@ -80,7 +84,8 @@ missing. Output is counts only. Take a backup first, and check the dry-run
 counts before `--apply`.
 
 `scripts/add-presence-topic.js` gave the documents their `presence/`
-entry before 0.60 and is kept for the record; it is not needed again.
+entry before 0.60. 0.62 retires `presence/` and replaces that script with
+`scripts/remove-presence-topic.js`: [Housekeeping in 0.62](housekeeping-0.62.md).
 
 ## Checks after release
 

@@ -1,11 +1,12 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Admin statistics: aggregate counts for the superuser statistics page
 ///////////////////////////////////////////////////////////////////////////
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). In the live app the Count statistics task
+// daily totals (usage.js). In the live app the Refresh analytics task
 // (services/tasks/counts.js) counts them and keeps the last result in
 // MongoDB (count-results.js), and the page shows it. In preview mode they
 // are counted when the page is opened, and kept for ten minutes.
@@ -154,8 +155,14 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
     });
   }
   const pipeline = [
-    // Admin accounts are not users of the service
-    { $match: { superuser: { $ne: true } } },
+    // Admin and service accounts are not users of the service
+    {
+      $match: {
+        superuser: { $ne: true },
+        admin: { $ne: true },
+        type: { $ne: 'service' },
+      },
+    },
     {
       $project: {
         _id: 0,
@@ -730,6 +737,57 @@ async function usageStatsAsync(UsageDay, at, reads = createReads()) {
  * nodeRedClients: node-red-clients.js (counted live, not kept); now(): the
  * clock, a Date; store: where the last count is kept (count-results.js).
  */
+// The admin and service accounts (services/admin-role.js): how many admin
+// accounts there are, how many admin or service accounts hold devices,
+// links or tokens, or (admin accounts) a broker password or the superuser
+// flag, and how many accounts have a type and a superuser flag that
+// disagree (the service account has both, every other account neither).
+// Counts only; the last two should be 0
+async function roleStatsAsync(Account, Devices) {
+  // A count made without the account queries (a stand-in model) has none
+  if (
+    typeof Account.find !== 'function' ||
+    typeof Account.countDocuments !== 'function' ||
+    typeof Devices.exists !== 'function'
+  )
+    return null;
+  const role = require('./admin-role');
+  const OAuth = require('../models/oauth');
+  const AlexaAuth = require('../models/alexa-auth');
+  const or = [{ admin: true }, { type: 'service' }];
+  if (config.get().MQTT_USER) or.push({ username: config.get().MQTT_USER });
+  const operators = await Account.find({ $or: or })
+    .select('_id username admin type superuser password mqttPass')
+    .limit(1000)
+    .lean();
+  let admins = 0;
+  let holding = 0;
+  for (const a of operators) {
+    const adminAccount = a.admin === true && !role.isServiceAccount(a);
+    if (role.hasAdminFlag(a)) admins += 1;
+    const broker =
+      adminAccount &&
+      (a.superuser === true ||
+        (typeof a.password === 'string' && a.password !== '') ||
+        (typeof a.mqttPass === 'string' && a.mqttPass !== ''));
+    const held = await Promise.all([
+      Devices.exists({ username: a.username }),
+      OAuth.GrantCode.exists({ user: a._id }),
+      OAuth.AccessToken.exists({ user: a._id }),
+      OAuth.RefreshToken.exists({ user: a._id }),
+      AlexaAuth.AlexaAuthGrantCode.exists({ user: a._id }),
+    ]);
+    if (broker || held.some(Boolean)) holding += 1;
+  }
+  const typeMismatch = await Account.countDocuments({
+    $or: [
+      { type: 'service', superuser: { $ne: true } },
+      { type: { $ne: 'service' }, superuser: true },
+    ],
+  });
+  return { admins, holding, typeMismatch };
+}
+
 function createAdminStats({
   models,
   nodeRedClients,
@@ -747,7 +805,7 @@ function createAdminStats({
 
   /** Counts everything; stops at its next pause when signal is aborted. */
   async function computeAsync({ signal } = {}) {
-    const { Account, Devices, UsageDay } = models();
+    const { Account, Devices, UsageDay, RefreshToken, AccessToken } = models();
     const at = settings.now();
     const started = Date.now();
     const reads = createReads({ signal });
@@ -760,19 +818,27 @@ function createAdminStats({
         accountStatsAsync(Account, at, reads),
         deviceStatsAsync(Devices, { signal, reads }),
         usageStatsAsync(UsageDay, at, reads),
+        roleStatsAsync(Account, Devices),
+        require('./analytics').collectAsync({ UsageDay, at, reads }),
+        RefreshToken && AccessToken
+          ? require('./oauth-stats').oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads)
+          : null,
       ]);
     } finally {
       await reads.settledAsync();
     }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
-    const [accounts, devices, usage] = parts.map((p) => p.value);
+    const [accounts, devices, usage, roles, analytics, oauth] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
       accounts,
       devices,
       usage,
+      roles,
+      analytics,
+      oauth,
     };
   }
 
@@ -798,7 +864,7 @@ function createAdminStats({
   }
 
   /**
-   * The count of the Count statistics task: counts, and keeps the result
+   * The count of the Refresh analytics task: counts, and keeps the result
    * when live() is still true. Resolves the run's summary, numbers only.
    */
   async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
@@ -861,6 +927,11 @@ const defaultStats = createAdminStats({
     Account: require('../models/account'),
     Devices: require('../models/devices'),
     UsageDay: require('../models/usage-day'),
+    // The per-account days (activity.js), for the busiest accounts
+    accountDays: () => require('mongoose').connection.collection('accountdays'),
+    // The OAuth clients' tokens, for OAuth services
+    RefreshToken: require('../models/oauth').RefreshToken,
+    AccessToken: require('../models/oauth').AccessToken,
   }),
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),

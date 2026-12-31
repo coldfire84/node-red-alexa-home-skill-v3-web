@@ -9,6 +9,8 @@
   <% var metaText = locals.metaDescription || (locals.linking === true ? '' : t('landing.lead')); %>
   <% if (metaText) { %><meta name="description" content="<%= metaText %>"><% } %>
   <meta name="color-scheme" content="light dark">
+  <%# The session's CSRF token, for the page's scripts (services/csrf.js) -%>
+  <% if (locals.csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
   <link rel="icon" href="/static/favicon-v2-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/static/favicon-v2.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon-v2.png">
@@ -71,9 +73,10 @@
   <!-- Bootstrap, then the site's design system -->
   <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css">
+  <% if (String(locals.navPath || '').indexOf('/admin') === 0) { %><link rel="stylesheet" href="/static/css/admin.css"><% } %>
   <% if (locals.preview) { %><link rel="stylesheet" href="/static/css/preview.css">
   <meta name="robots" content="noindex, nofollow"><% } %>
-  <% if (locals.newuser || locals.acc) { %><link rel="stylesheet" href="/static/css/countrySelect.css"><% } %>
+  <% if (locals.newuser || locals.acc || locals.countrySelect) { %><link rel="stylesheet" href="/static/css/countrySelect.css"><% } %>
   <!-- Call JQuery as used in forms too early to be in footer-->
   <script src="/static/vendor/jquery/jquery.min.js"></script>
   <!-- Country Select Code -->
@@ -98,13 +101,25 @@
     // Account linking (the Alexa and Google apps' in-app browser): the brand
     // and the language and theme menus only, no links away from the flow
     var linking = locals.linking === true;
-    var admin = signedIn && user.superuser === true;
+    // services/admin-role.js; no Admin menu without the helper
+    var admin = signedIn && typeof locals.isAdmin === 'function' && locals.isAdmin(user) === true;
+    var operator = signedIn && typeof locals.isOperator === 'function' && locals.isOperator(user) === true;
     var themeChoices = [['system', t('theme.system'), 'circle-half'], ['light', t('theme.light'), 'sun'], ['dark', t('theme.dark'), 'moon']];
-    var adminLinks = [['/admin/stats', 'Statistics', 'chart-bar'], ['/admin/services', 'OAuth services', 'key'], ['/admin/users', 'Accounts', 'users'], ['/admin/data-requests', 'Privacy requests', 'file-text'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise'], ['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/unused-accounts', 'Unused accounts', 'user']];
-    // The account menu: My Devices first, then My Account (an administrator:
-    // the Admin pages), then Sign out. The main navigation is the same for all
+    // The Admin menu (English only): Service analytics alone first, as the
+    // landing page, then the pages grouped by the job; My Account last
+    var adminGroups = [
+      [null, [['/admin/analytics', 'Service analytics', 'chart-bar']]],
+      ['Accounts and devices', [['/admin/users', 'Accounts', 'users'], ['/admin/user-devices', 'Devices', 'squares-four'], ['/admin/data-requests', 'Data requests', 'shield-check']]],
+      ['Alexa and Google', [['/admin/services', 'OAuth services', 'key'], ['/admin/resend', 'Sync devices to Alexa and Google', 'arrows-clockwise']]],
+      ['Operations', [['/admin/tasks', 'Scheduled tasks', 'clock'], ['/admin/settings', 'Settings', 'gear']]],
+      [null, [['/my-account', t('nav.myAccount'), 'user-circle']]]
+    ];
+    // The account menu: My Devices first, then My Account (an admin: the
+    // Admin pages, with no My Devices), then Sign out. The main navigation
+    // is the same for all
     var devicesLink = ['/devices', t('nav.myDevices'), 'lightbulb'];
-    var accountLinks = [devicesLink, ['/my-account', t('nav.myAccount'), 'user-circle']];
+    // Admin and service accounts have no devices: no My Devices
+    var accountLinks = (operator ? [] : [devicesLink]).concat([['/my-account', t('nav.myAccount'), 'user-circle']]);
     var initial = signedIn ? String(user.username).charAt(0).toUpperCase() : '';
   %>
   <a class="skip" href="#main"><%= t('nav.skip') %></a>
@@ -120,6 +135,7 @@
       <a class="lang-notice-link" href="<%= notice.href %>" hreflang="<%= notice.lang %>"><%- icon('globe') %><span><%= notice.text %></span></a>
       <form method="post" action="/language" class="lang-notice-close">
         <input type="hidden" name="next" value="<%= languageNext %>">
+        <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
         <input type="hidden" name="lang" value="<%= notice.keep %>">
         <button type="submit" class="btn site-nav-icon" title="<%= notice.close %>"><%- icon('x') %><span class="visually-hidden"><%= notice.close %></span></button>
       </form>
@@ -182,7 +198,7 @@
             <li class="nav-item"><a <%- current('/login', 'nav-link') %> href="<%= href('/login') %>"><%= t('nav.login') %></a></li>
             <li class="nav-item"><a <%- current('/new-user', 'nav-link site-nav-cta') %> href="<%= href('/new-user') %>"><%= t('nav.register') %></a></li>
           <% } else { %>
-            <% var menuLinks = admin ? [devicesLink].concat(adminLinks) : accountLinks; var menuHere = isHere('/devices') || (admin ? isHere('/admin') : isHere('/my-account')); %>
+            <% var menuGroups = admin ? adminGroups : [[null, accountLinks]]; var menuHere = isHere('/devices') || isHere('/admin') || isHere('/my-account'); %>
             <!-- Wide screens: one menu; narrow screens (the collapsed menu): the same links listed -->
             <li class="nav-item dropdown d-none d-xl-block">
               <button id="<%= admin ? 'manage-menu' : 'account-menu' %>" class="btn nav-link dropdown-toggle<%= menuHere ? ' active' : '' %>" data-site-user type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -191,8 +207,11 @@
               <ul class="dropdown-menu dropdown-menu-end account-menu">
                 <li class="account-who"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></li>
                 <li><hr class="dropdown-divider"></li>
-                <% menuLinks.forEach(function (l) { %>
-                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% menuGroups.forEach(function (g, gi) { %>
+                <% if (g[0]) { %><li role="presentation"><span class="dropdown-header menu-group" id="menu-g<%= gi %>"><%= g[0] %></span></li><% } else if (gi > 0) { %><li><hr class="dropdown-divider"></li><% } %>
+                <% g[1].forEach(function (l) { %>
+                <li><a <%- current(l[0], 'dropdown-item') %> href="<%= href(l[0]) %>"<%- g[0] ? ' aria-describedby="menu-g' + gi + '"' : '' %>><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% }) %>
                 <% }) %>
                 <li><hr class="dropdown-divider"></li>
                 <li><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item account-out" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
@@ -201,8 +220,11 @@
             <li class="nav-item d-xl-none site-nav-group">
               <p class="site-nav-heading" id="nav-account-h"><span class="avatar" aria-hidden="true" translate="no"><%= initial %></span><span class="site-nav-signed-in"><%- tHtml('nav.signedInAs', { user: user.username }) %></span></p>
               <ul class="navbar-nav" aria-labelledby="nav-account-h">
-                <% menuLinks.forEach(function (l) { %>
-                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% menuGroups.forEach(function (g, gi) { %>
+                <% if (g[0]) { %><li class="nav-item site-nav-subhead" role="presentation"><span id="nav-g<%= gi %>"><%= g[0] %></span></li><% } %>
+                <% g[1].forEach(function (l) { %>
+                <li class="nav-item"><a <%- current(l[0], 'nav-link') %> href="<%= href(l[0]) %>"<%- g[0] ? ' aria-describedby="nav-g' + gi + '"' : '' %>><%- icon(l[2]) %><span><%= l[1] %></span></a></li>
+                <% }) %>
                 <% }) %>
                 <li class="nav-item site-nav-out"><form class="sign-out-form" method="post" action="<%= href('/logout') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="nav-link" type="submit"><%- icon('sign-out') %><span><%= t('nav.logout') %></span></button></form></li>
               </ul>

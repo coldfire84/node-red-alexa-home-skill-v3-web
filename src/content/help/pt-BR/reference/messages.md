@@ -2,11 +2,11 @@
 title: "Mensagens de cada interface"
 summary: O que msg.command e msg.payload trazem em cada comando.
 order: 1
-source: 2
+source: 4
 related: reference/state-messages, devices/types
 ---
 
-Toda mensagem de um nó **alexa-smart-home-v3** tem `msg.command` (o comando) e `msg.payload` (o valor dele), iguais para a Alexa e o Google sempre que os dois enviam o comando. Ela também tem `msg.name` (o nome do dispositivo) e `msg.acknowledge`.
+Toda mensagem de um nó **alexa-smart-home-v3** tem `msg.command` (o comando) e `msg.payload` (o valor dele), iguais para a Alexa e o Google sempre que os dois enviam o comando. Ela também tem `msg.name` (o nome do dispositivo), `msg.topic` (a configuração Topic do nó, vazia a menos que você defina uma) e `msg.acknowledge`.
 
 As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio. As mensagens do Google têm `msg.params`, que contém os parâmetros do próprio Google. Mantenha `msg._messageId`, `msg._endpointId` e `msg._confId` se for enviar a mensagem a um nó de resposta.
 
@@ -26,19 +26,29 @@ As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio.
 | Termostato | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Os dois |
 | Fechadura | `Lock`, `Unlock` | o mesmo que msg.command | Os dois |
 | Cena | `Activate` | `"ON"` | Os dois |
-| Entrada | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Canal | `ChangeChannel` | `"101"` ou um nome como `"BBC 1"` | Alexa |
+| Cena | `Deactivate` | `"OFF"` | Os dois |
+| Entrada | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Os dois |
+| Canal | `ChangeChannel` | `"101"` ou um nome como `"BBC 1"` | Os dois |
+| Canal | `SkipChannels` | quantos canais avançar ou voltar, como 1 ou -1 | Os dois |
 | Reprodução | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | o mesmo que msg.command | Alexa |
 | Alto-falante | `SetVolume` | 0 a 100 | Os dois |
-| Alto-falante, Alto-falante (básico) | `AdjustVolume` | uma variação; passos no Alto-falante (básico) | Alexa |
-| Alto-falante | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Alto-falante | `AdjustVolume` | uma variação, como 10 ou -10; do Google, um número de passos | Os dois |
+| Alto-falante (básico) | `AdjustVolume` | um número de passos, como 10 ou -10 | Alexa |
+| Alto-falante | `SetMute` | `"ON"`, `"OFF"` | Os dois |
+| Alto-falante (básico) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Os comandos de termostato da Alexa também têm `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Os comandos de termostato do Google são sempre em graus Celsius.
+Os comandos de temperatura do termostato também têm `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google.
+
+- `ON` vem só do Google. Ele pede ao termostato que volte ao modo que tinha antes de ser desligado. O nó de estado não aceita `ON` como estado: volte o seu aquecimento ao último modo e informe esse modo, como `HEAT`. Veja [termostatos](/help/recipes/thermostats#on).
+- O Google muda de canal pelo número. A Alexa também informa o nome do canal.
+- Os nós repassam `Deactivate` quando a Alexa ou o Google o envia. Este serviço configura as cenas como cenas que não podem ser desligadas, então ele normalmente não chega.
+- Um comando que os nós não aceitam é respondido na hora como falho, e o nó mostra um aviso com o nome dele.
 
 Um exemplo, para "Alexa, set Bedroom Light to 80%":
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Preview mode (PREVIEW_MODE=1): a second copy of the app, a newer release,
 // running next to the live one against the same MongoDB and Redis, so the
@@ -23,9 +24,10 @@
 ///////////////////////////////////////////////////////////////////////////
 const { EventEmitter } = require('events');
 
-const ENABLED = process.env.PREVIEW_MODE === '1';
+const ENABLED = config.get().PREVIEW_MODE === true;
 // The release shown in the bar
-const VERSION = String(process.env.PREVIEW_VERSION || '0.58').slice(0, 20);
+// The release line, such as 0.62, from package.json
+const VERSION = String(require('../../package.json').version).split('.').slice(0, 2).join('.');
 // Paths called by servers (Alexa Lambda, Google, Node-RED): not answered
 const SERVER_PATHS = ['/api', '/auth/exchange'];
 const UNAVAILABLE = 'Not available in preview';

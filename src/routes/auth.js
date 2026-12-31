@@ -1,7 +1,9 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 var express = require('express');
+var adminRole = require('../services/admin-role');
 var router = express.Router();
 var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
@@ -80,7 +82,6 @@ function invalidRequest(message, code = 'invalid_request') {
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
 ///////////////////////////////////////////////////////////////////////////
 // Passport Configuration
 ///////////////////////////////////////////////////////////////////////////
@@ -131,24 +132,22 @@ router.get(
             'debug',
             '[Oauth2] Starting Auth for application:' + application.title
           );
-          // The exact redirect URLs registered for the client, or while
-          // it has none, its redirect hosts with https only
+          // One of the exact redirect URLs registered for the client. A
+          // client with none cannot start linking
           var check = redirectAllowed(application, redirectURI);
-          if (check.allowed && check.hostOnly) {
-            // TODO(0.60.1): the follow-up patch that enforces the redirect
-            // check at the token endpoint also ends this host match: a
-            // client with no redirect URLs then cannot start linking
-            logger.log(
-              'warn',
-              '[Oauth2] Redirect checked by host only: no redirect URLs are registered for ' +
-                application.title
-            );
-          }
           var pkce = check.allowed && oauthServer.pkceProblem(areq);
           if (pkce) {
             done(invalidRequest('ERROR: ' + pkce), false);
           } else if (check.allowed) {
             done(null, application, redirectURI);
+          } else if (check.noList) {
+            done(
+              invalidRequest(
+                'ERROR: no redirect URLs are registered for ' +
+                  application.title
+              ),
+              false
+            );
           } else {
             done(
               invalidRequest(
@@ -173,6 +172,9 @@ router.get(
     // Oauth Scopes
   }),
   function (req, res) {
+    // Signed in as an admin or service account: no linking
+    if (req.user && adminRole.isOperator(req.user))
+      return adminRole.refuse(req, res, { linking: true });
     var scopeMap = {
       // ... display strings for all scope variables ...
       access_devices: 'access your devices',
@@ -203,8 +205,8 @@ router.get(
       user: req.user,
       linking: true,
       map: scopeMap,
-      brand: process.env.BRAND,
-      title: req.t('titles.linking') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.linking') + ' | ' + config.get().BRAND,
     });
   }
 );
@@ -225,8 +227,8 @@ router.use('/start', function (err, req, res, next) {
   res.status(400).render('pages/linking-error', {
     user: req.user,
     linking: true,
-    brand: process.env.BRAND,
-    title: req.t('linking.invalidHeading') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('linking.invalidHeading') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -249,7 +251,13 @@ router.post(
       },
       function (error, user, info) {
         //console.log("/auth/finish authenticating");
-        if (user) {
+        if (user && adminRole.isOperator(user)) {
+          // Admin and service accounts cannot link (services/
+          // admin-role.js)
+          logger.log('warn', '[Oauth2] Linking refused: an admin or service account');
+          req.user = user;
+          return adminRole.refuse(req, res, { linking: true });
+        } else if (user) {
           logger.log('info', '[Oauth2] Authenticated: ' + user.username);
           req.user = user;
           next();

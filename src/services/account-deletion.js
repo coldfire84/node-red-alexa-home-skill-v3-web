@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Deleting an account: one deletion for a person deleting their own
 // account in My Account (routes/default.js, DELETE /account/:user_id), the
@@ -10,7 +11,10 @@
 //      'self', 'inactive' or 'admin'): the point of no return. The task
 //      marks it only while the state it checked is unchanged (markAsync's
 //      guard);
-//   2. the registry's 'before' stores, while the record is still there:
+//   2. Alexa gets a DeleteReport for every device and Google an
+//      agentUsers.delete, when each is active for the account
+//      (platform-unlink.js; best effort, a few seconds at most). Then the
+//      registry's 'before' stores, while the record is still there:
 //      nothing more is published to its Node-RED, the retained
 //      notification is cleared (notify.js accountDeletedAsync) and so are
 //      the retained availability messages of its installs
@@ -34,23 +38,27 @@ const Account = require('../models/account');
 const DeletedAccount = require('../models/deleted-account');
 const personalData = require('./personal-data');
 const { CASE_INSENSITIVE } = require('./account-indexes');
+// Loaded when first used: it loads the platform clients
+const platformUnlink = () => require('./platform-unlink');
 
 // The MQTT service account's username (MQTT_USER), or null
 function serviceUsername() {
-  const name = process.env.MQTT_USER;
+  const name = config.get().MQTT_USER;
   return typeof name === 'string' && name !== '' ? name : null;
 }
 
 /**
- * Why account may never be deleted, or null: 'admin' (a superuser) or
- * 'service' (the MQTT service account, its username in any letter case).
+ * Why account may never be deleted, or null: 'admin' (a superuser or an
+ * admin account) or 'service' (the MQTT service account: type 'service',
+ * or its username in any letter case).
  * Every deletion checks it, whoever asks, so the web app never loses its
  * own broker login.
  */
 function protectedReason(account) {
   if (!account) return null;
-  if (account.superuser === true) return 'admin';
-  if (isServiceUsername(account.username)) return 'service';
+  if (account.superuser === true || account.admin === true) return 'admin';
+  if (account.type === 'service' || isServiceUsername(account.username))
+    return 'service';
   return null;
 }
 
@@ -73,7 +81,11 @@ function isServiceUsername(username) {
  * the CASE_INSENSITIVE collation (COLLATION below).
  */
 function notProtected() {
-  const filter = { superuser: { $ne: true } };
+  const filter = {
+    superuser: { $ne: true },
+    admin: { $ne: true },
+    type: { $ne: 'service' },
+  };
   const service = serviceUsername();
   if (service) filter.username = { $ne: service };
   return filter;
@@ -135,11 +147,22 @@ async function finishAsync(account, at, { requested } = {}) {
   // A deletion asked for (the mark's reason, or the caller's) keeps no
   // address: also when the unused-account task resumes it
   requested = requested || full.deleting.reason;
+  // With the Home Graph delete marked pending from the start: tellAsync
+  // clears the mark once it knows the delete is done or not needed, so a
+  // stop or a failed write in between leaves it to the hourly retry
+  const mark = platformUnlink().startingMark();
   await DeletedAccount.updateOne(
     { _id: full._id },
-    { $setOnInsert: { at, reason: full.deleting.reason || null } },
+    Object.assign(
+      { $setOnInsert: { at, reason: full.deleting.reason || null } },
+      Object.keys(mark).length ? { $set: mark } : {}
+    ),
     { upsert: true }
   );
+  // Alexa and Google are told the devices are gone while the devices and
+  // tokens are still there; at most a few seconds, whatever the outcome
+  // (platform-unlink.js)
+  await platformUnlink().tellAsync(full);
   await personalData.removeStageAsync('before', full);
   await removeRecordsAsync(full, { requested });
   // Checked again in the delete itself: an account made a superuser or
@@ -209,7 +232,7 @@ const accountMail = () => require('./account-mail');
 async function deleteAndConfirmAsync(account, options = {}) {
   const { confirm = 'wait', onlyTo } = options;
   const before = await Account.findById(account._id)
-    .select('username email isVerified emailChange language superuser')
+    .select('username email isVerified emailChange language superuser admin type')
     .lean();
   let snapshot =
     before && !protectedReason(before)

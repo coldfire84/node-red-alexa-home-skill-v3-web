@@ -391,18 +391,91 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test(
     'AL-AUTHZ-13: the token request redirect_uri must be the one in the authorisation request',
-    {
-      todo: 'log-only in 0.60: a different redirect_uri at the token endpoint is logged and still answered; the 0.60.1 patch release enforces it',
-    },
     async () => {
       const user = await fixtures.createUser();
       const { code } = await authorize(user);
-      const res = await exchangeCode(
-        code,
-        alexa,
-        'https://pitangui.amazon.com/api/skill/link/OTHER'
+      // A different one, or none, is refused with invalid_grant and leaves
+      // the code unused
+      for (const redirect of [
+        'https://pitangui.amazon.com/api/skill/link/OTHER',
+        ALEXA_REDIRECT + '/',
+        ALEXA_REDIRECT.toUpperCase(),
+        '',
+        null,
+      ]) {
+        // null: no redirect_uri field at all
+        const res =
+          redirect === null
+            ? await exchange({ grant_type: 'authorization_code', code })
+            : await exchangeCode(code, alexa, redirect);
+        assert.equal(res.status, 400, String(redirect));
+        assert.equal(res.body.error, 'invalid_grant', String(redirect));
+        assert.equal(res.body.access_token, undefined, String(redirect));
+      }
+      // The one the code was issued for is answered
+      const res = await exchangeCode(code, alexa, ALEXA_REDIRECT);
+      assert.equal(res.status, 200);
+      assert.ok(res.body.access_token);
+      // Google the same way
+      const other = await fixtures.createUser();
+      const g = await authorize(other, google, GOOGLE_REDIRECT);
+      assert.equal(
+        (await exchangeCode(g.code, google, ALEXA_REDIRECT)).status,
+        400
       );
-      assert.notEqual(res.status, 200);
+      assert.equal(
+        (await exchangeCode(g.code, google, GOOGLE_REDIRECT)).status,
+        200
+      );
+    }
+  );
+
+  await t.test(
+    'AL-AUTHZ-13: a different redirect_uri is always refused and logged, without the username; the retired switch changes nothing',
+    async () => {
+      const logger = require(path.join(SRC, 'loaders', 'logger'));
+      const lines = [];
+      const real = logger.log;
+      const before = process.env.OAUTH_REDIRECT_CHECK;
+      logger.log = function (level, message, ...rest) {
+        lines.push(level + ' ' + message);
+        return real.call(this, level, message, ...rest);
+      };
+      const user = await fixtures.createUser();
+      try {
+        // The retired switch is no longer read
+        process.env.OAUTH_REDIRECT_CHECK = 'log';
+        const { code } = await authorize(user);
+        assert.equal(
+          (await exchangeCode(code, alexa, 'https://pitangui.amazon.com/api/skill/link/OTHER')).status,
+          400
+        );
+      } finally {
+        logger.log = real;
+        if (before === undefined) delete process.env.OAUTH_REDIRECT_CHECK;
+        else process.env.OAUTH_REDIRECT_CHECK = before;
+      }
+      const differs = lines.filter((l) =>
+        /Code exchange redirect_uri differs/.test(l)
+      );
+      assert.equal(differs.length, 1, lines.join(' | '));
+      assert.ok(differs[0].startsWith('warn '));
+      assert.match(differs[0], /\(refused\)/);
+      assert.ok(!differs[0].includes(user.username));
+    }
+  );
+
+  await t.test(
+    'AL-AUTHZ-13: a client with no redirect URLs cannot start linking',
+    async () => {
+      const bare = await fixtures.createApplication('pitangui.amazon.com', []);
+      const res = await request(app)
+        .get(startUrl(bare, ALEXA_REDIRECT))
+        .set('Accept', 'text/html');
+      assert.equal(res.status, 400);
+      assert.equal(res.headers.location, undefined);
+      assert.doesNotMatch(res.text, /action="\/auth\/finish"/);
+      assert.match(res.text, /<main id="main" class="auth-page">/);
     }
   );
 

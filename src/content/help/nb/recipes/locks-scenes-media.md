@@ -2,7 +2,7 @@
 title: "Låser, scener og medier"
 summary: Lås og lås opp, kjør scener, og styr TV-er og receivere.
 order: 7
-source: 1
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-Kommandoen er `Activate` med `msg.payload` `"ON"`. Scener har ingen status: ikke koble dem til en statusnode.
+Kommandoen er `Activate` med `msg.payload` `"ON"`. Scener har ingen status: en statusnode ignorerer dem.
 
 ## Låser {#locks}
 
@@ -33,8 +33,22 @@ Google krever en PIN-kode for låser: se [rom og PIN-koder](/help/devices/rooms-
 | Grensesnitt | msg.command | msg.payload |
 |---|---|---|
 | Inngang | `SelectInput` | `HDMI1` til `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Kanal | `ChangeChannel` | nummeret eller navnet, som tekst: `"101"`, `"BBC 1"` |
+| Kanal | `ChangeChannel`, `SkipChannels` | nummeret eller navnet, som tekst: `"101"`, `"BBC 1"`; for `SkipChannels`, hvor mange kanaler det skal byttes: `1`, `-1` |
 | Avspilling | `Play`, `Pause`, `Stop`, `Next` med flere | det samme som msg.command |
 | Høyttaler | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` eller `-10`, `"ON"` eller `"OFF"` |
 
-Inngang, kanal, avspilling og lyd av fungerer bare med Alexa; Google kan stille inn og endre volumet.
+Inngang, kanal, volum og lyd av fungerer med Alexa og Google. Google bytter kanal etter nummer. Avspilling fungerer bare med Alexa.
+
+Høyttaler (enkel) har ingen `SetVolume`. Alexa skrur opp eller ned i trinn.
+
+### Innganger {#inputs}
+
+| Si | msg.payload |
+|---|---|
+| «HDMI 1» til «HDMI 4» | `HDMI1` til `HDMI4` |
+| «Phono» (Google også «record player») | `phono` |
+| «Aux 1» (Google også «audio 1») | `audio1` |
+| «Aux 2» (Google også «audio 2») | `audio2` |
+| «Media player» (Google også «Chromecast») | `chromecast` |
+
+Google får bare disse navnene på engelsk. Rapporter inngangen som status med samme verdi, for eksempel `{ "input": "HDMI1" }`.

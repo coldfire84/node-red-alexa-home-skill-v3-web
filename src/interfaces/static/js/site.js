@@ -14,6 +14,22 @@
   };
   window.siteAnnounce = announce;
 
+  // The session's CSRF token (services/csrf.js), sent with every change
+  // this site's scripts make: siteCsrf() for XMLHttpRequest and fetch, and
+  // a jQuery prefilter for the pages' $.ajax calls to this site
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  window.siteCsrf = function () {
+    return csrfMeta ? csrfMeta.getAttribute('content') : '';
+  };
+  if (window.jQuery && csrfMeta)
+    window.jQuery.ajaxPrefilter(function (options, original, jqXHR) {
+      var type = String(options.type || 'GET').toUpperCase();
+      var url = String(options.url || '');
+      if (type === 'GET' || type === 'HEAD') return;
+      if (!/^\/(?!\/)/.test(url) && url.indexOf(location.origin + '/') !== 0) return;
+      jqXHR.setRequestHeader('X-CSRF-Token', window.siteCsrf());
+    });
+
   // The site's own dialogs, in place of the browser's alert and confirm
   // boxes: drawn like the rest of the site, labelled in the page's
   // language by the caller, and closed with Escape (which cancels).
@@ -327,4 +343,18 @@
     var search = document.querySelector('main input[type=search]');
     if (search) { search.focus(); e.preventDefault(); }
   });
+  // My Devices: the connection history opens under the Node-RED panel
+  var historyButton = document.querySelector('[data-bridge-history]');
+  var historyPanel = document.getElementById('bridge-history');
+  if (historyButton && historyPanel) {
+    var setHistory = function (open) {
+      historyPanel.hidden = !open;
+      historyButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) historyPanel.querySelector('h2').focus();
+      else historyButton.focus();
+    };
+    historyButton.addEventListener('click', function () { setHistory(historyPanel.hidden); });
+    var historyClose = historyPanel.querySelector('[data-bridge-history-close]');
+    if (historyClose) historyClose.addEventListener('click', function () { setHistory(false); });
+  }
 })();
