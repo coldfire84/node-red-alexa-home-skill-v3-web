@@ -123,7 +123,10 @@ module.exports = async (t, { SRC }) => {
     assert.deepEqual(server.settingsFromEnv({ METRICS_PORT: '0' }), { port: null, host: '127.0.0.1' });
     assert.deepEqual(server.settingsFromEnv({ METRICS_PORT: 'lots' }), { port: 9464, host: '127.0.0.1' });
     assert.deepEqual(server.settingsFromEnv({ METRICS_PORT: '70000' }), { port: 9464, host: '127.0.0.1' });
-    assert.deepEqual(server.settingsFromEnv({ METRICS_PORT: '9500', METRICS_HOST: ' 10.0.0.2 ' }), { port: 9500, host: '10.0.0.2' });
+    assert.deepEqual(server.settingsFromEnv({ METRICS_PORT: '9500', METRICS_HOST: ' ::1 ' }), { port: 9500, host: '::1' });
+    // Loopback only: another address is refused
+    for (const host of ['0.0.0.0', '10.0.0.2', '::', 'localhost.example.test'])
+      assert.deepEqual(server.settingsFromEnv({ METRICS_HOST: host }), { port: 9464, host: '127.0.0.1' }, host);
   });
 
   await t.test('GET /metrics answers the text format; anything else 404 or 405; collection errors 500', async () => {

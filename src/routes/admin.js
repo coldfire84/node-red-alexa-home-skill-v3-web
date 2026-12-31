@@ -246,6 +246,17 @@ async function analyticsLocalsAsync(req, stats) {
   const runtime = require('../services/runtime-sampler').summary();
   const range = ownKey(analytics.RANGES, req.query.range) ? req.query.range : '7';
   const view = analytics.viewOf(stats && stats.analytics, range, { runtime });
+  // The busiest accounts, read from the account history now, so an expired
+  // or erased account is never kept in a stored copy
+  try {
+    const top = await analytics.topAccountsAsync(
+      () => require('mongoose').connection.collection('accountdays'),
+      new Date()
+    );
+    view.top = top[range] || [];
+  } catch (e) {
+    view.top = [];
+  }
   const SORTS = { requests: 'n', failed: 'failedShare', p95: 'p95ms' };
   const sort = ownKey(SORTS, req.query.sort) ? req.query.sort : 'requests';
   const ids = view.top.map((r) => r.id).filter((id) => /^[0-9a-f]{24}$/i.test(id));
@@ -256,7 +267,7 @@ async function analyticsLocalsAsync(req, stats) {
         .lean()
     : [];
   const names = new Map(found.map((a) => [String(a._id), a.username]));
-  // Stored: the 25 busiest by id; shown: the 10 busiest left once admin,
+  // Read: the 25 busiest by id; shown: the 10 busiest left once admin,
   // service and deleted accounts are taken out
   const top = view.top
     .filter((r) => names.has(r.id))

@@ -804,7 +804,7 @@ function createAdminStats({
 
   /** Counts everything; stops at its next pause when signal is aborted. */
   async function computeAsync({ signal } = {}) {
-    const { Account, Devices, UsageDay, accountDays, RefreshToken, AccessToken } = models();
+    const { Account, Devices, UsageDay, RefreshToken, AccessToken } = models();
     const at = settings.now();
     const started = Date.now();
     const reads = createReads({ signal });
@@ -818,7 +818,7 @@ function createAdminStats({
         deviceStatsAsync(Devices, { signal, reads }),
         usageStatsAsync(UsageDay, at, reads),
         roleStatsAsync(Account, Devices),
-        require('./analytics').collectAsync({ UsageDay, accountDays, at, reads }),
+        require('./analytics').collectAsync({ UsageDay, at, reads }),
         RefreshToken && AccessToken
           ? require('./oauth-stats').oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads)
           : null,

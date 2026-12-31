@@ -178,13 +178,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const other = await fixtures.createUser();
     const admin = await fixtures.createUser({ admin: true });
     const agent = await fixtures.login(app, admin);
-    const ids = [busy, quiet, admin].map((u) => String(u._id));
+    const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+    const accountDays = mongoose.connection.collection('accountdays');
+    // Read from the account history when the page opens: yesterday only
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const d = new Date(yesterday + 'T00:00:00Z');
+    const counts = [{ a: { ok: 499, timeout: 1 } }, { g: { ok: 10, timeout: 10 } }, { a: { ok: 10 } }];
+    await accountDays.insertMany(
+      [busy, quiet, admin].map((u, i) => ({ _id: String(u._id) + ':' + yesterday, a: u._id, d, c: counts[i] }))
+    );
     const value = await adminStats.computeAsync();
-    value.analytics.top = { today: [], '7': [
-      { id: ids[0], n: 500, failed: 1, a: 500, g: 0, p95: { ms: 300, over: false } },
-      { id: ids[1], n: 20, failed: 10, a: 0, g: 20, p95: { ms: 1900, over: false } },
-      { id: ids[2], n: 10, failed: 0, a: 10, g: 0, p95: null },
-    ], '30': [] };
+    assert.equal(value.analytics.top, undefined, 'no copy of the busiest accounts is stored');
     await adminStats.store.saveAsync({ at: value.computedAt, value });
     try {
       let page = (await agent.get('/admin/analytics')).text;
@@ -203,6 +207,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(page, /No account figures for this range\./);
     } finally {
       await adminStats.store.clearAsync();
+      await accountDays.deleteMany({ a: { $in: [busy._id, quiet._id, admin._id] } });
       await Account.deleteMany({ _id: { $in: [busy._id, quiet._id, other._id, admin._id] } });
     }
   });

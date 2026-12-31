@@ -357,6 +357,7 @@ function createActivity(options = {}) {
       await lifetimeIfDueAsync();
       return;
     }
+    if (!(await ensureIndexAsync())) return;
     const ids = byId;
     const names = byName;
     const cappedDays = capped;
@@ -384,8 +385,30 @@ function createActivity(options = {}) {
       try {
         found = await resolveNamesAsync([...names.keys()]);
       } catch (e) {
-        // Kept for the next write, as they are
-        for (const [name, days] of names) merge(byName, name, days);
+        // Kept for the next write, within the same cap as new counts and
+        // for at most a day after their own day; past that they are
+        // dropped and the day marked
+        const oldest = dayOf(settings.now().getTime() - DAY_MS);
+        const lost = new Set();
+        for (const [name, days] of names) {
+          const keep = new Map();
+          for (const [day, counts] of days)
+            if (day >= oldest) keep.set(day, counts);
+            else lost.add(day);
+          if (keep.size === 0) continue;
+          if (
+            !byName.has(name) &&
+            byId.size + byName.size >= settings.maxEntries
+          ) {
+            for (const day of keep.keys()) lost.add(day);
+            continue;
+          }
+          merge(byName, name, keep);
+        }
+        for (const day of lost) {
+          stats.dropped += 1;
+          await markGapAsync(day, 'dropped');
+        }
         logger.log('warn', '[Activity] Could not look up accounts', {
           error: e.message,
         });
@@ -640,7 +663,7 @@ function createActivity(options = {}) {
       // Not past a day whose counts are still to be written, nor past a
       // failed update: the next run adds them (accounts already added are
       // skipped by their own lifetime.through)
-      if (retries.some((r) => r.day <= day)) break;
+      if (retries.some((r) => r.day <= day) || heldUpTo(day)) break;
       if (!(await addLifetimeDayAsync(day))) break;
       await settings
         .stateCollection()
@@ -652,6 +675,15 @@ function createActivity(options = {}) {
       added.push(day);
     }
     return added;
+  }
+
+  // Counts still in memory (an account lookup that failed keeps them) for
+  // the day or an earlier one: the running totals wait for them
+  function heldUpTo(day) {
+    for (const map of [byId, byName])
+      for (const days of map.values())
+        for (const d of days.keys()) if (d <= day) return true;
+    return false;
   }
 
   async function addLifetimeDayAsync(day) {
@@ -744,7 +776,12 @@ function createActivity(options = {}) {
   const countAsync = (accountId) =>
     settings.collection().countDocuments({ _id: rangeOf(accountId) });
 
+  // Nothing is written before the retention index is known to exist, so
+  // nothing is kept past 30 days; the counts wait in memory (bounded) and
+  // each write tries the index again
+  let ttlReady = false;
   async function ensureIndexAsync() {
+    if (ttlReady) return true;
     try {
       await settings
         .collection()
@@ -752,6 +789,7 @@ function createActivity(options = {}) {
           { d: 1 },
           { name: TTL_INDEX, expireAfterSeconds: RETENTION_DAYS * 24 * 60 * 60 }
         );
+      ttlReady = true;
       return true;
     } catch (e) {
       logger.log('warn', '[Activity] Could not create the retention index', {

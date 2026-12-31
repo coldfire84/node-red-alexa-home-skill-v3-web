@@ -19,6 +19,7 @@ const logger = require('../loaders/logger');
 
 const DEFAULT_PORT = 9464;
 const DEFAULT_HOST = '127.0.0.1';
+const LOOPBACK = ['127.0.0.1', '::1'];
 
 /** { port, host } from the environment; port null when switched off. */
 function settingsFromEnv(env = process.env) {
@@ -28,10 +29,17 @@ function settingsFromEnv(env = process.env) {
     const n = Number(raw);
     port = Number.isInteger(n) && n >= 0 && n <= 65535 ? n : DEFAULT_PORT;
   }
-  const host =
-    typeof env.METRICS_HOST === 'string' && env.METRICS_HOST.trim() !== ''
-      ? env.METRICS_HOST.trim()
-      : DEFAULT_HOST;
+  // Loopback only: any other address is refused and the default used, so
+  // a setting cannot put the endpoint on the container's network
+  const asked =
+    typeof env.METRICS_HOST === 'string' ? env.METRICS_HOST.trim() : '';
+  let host = DEFAULT_HOST;
+  if (LOOPBACK.includes(asked)) host = asked;
+  else if (asked !== '')
+    require('../loaders/logger').log(
+      'warn',
+      '[Metrics] METRICS_HOST is not a loopback address: 127.0.0.1 is used'
+    );
   return { port: port === 0 ? null : port, host };
 }
 

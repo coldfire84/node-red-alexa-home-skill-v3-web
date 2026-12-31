@@ -82,38 +82,62 @@ function compactDay(doc) {
 }
 
 /**
- * The stored part of a Refresh analytics run. UsageDay: the model;
- * accountDays(): the accountdays collection, or null; at: the count time.
+ * The stored part of a Refresh analytics run. UsageDay: the model; at: the
+ * count time.
  */
-async function collectAsync({ UsageDay, accountDays, at, reads }) {
+async function collectAsync({ UsageDay, at, reads }) {
   const last = dayOf(at);
   const first = dayOf(Date.parse(last + 'T00:00:00Z') - (DAYS_KEPT - 1) * DAY_MS);
   const query = UsageDay.find({ _id: { $gte: first, $lte: last } }, null, { maxTimeMS: MAX_TIME_MS }).lean();
   const docs = reads ? await reads.read(query) : await query;
   const byDay = new Map(docs.map((d) => [String(d._id), d]));
   const days = daysBetween(first, last).map((day) => Object.assign({ day }, compactDay(byDay.get(day)) || { none: true }));
-  return { at, days, top: await topAccountsAsync(accountDays, at) };
+  // The busiest accounts are not kept here: the page reads them from the
+  // account history when it opens (topAccountsAsync), so they go when it does
+  return { at, days };
 }
 
-/** The busiest accounts of the last 1, 7 and 30 days: ids and counts. */
+/**
+ * The busiest accounts of the last 1, 7 and 30 days: ids and counts. Read
+ * in account order (the _id starts with the account id), so only one
+ * account's rows and the best TOP of each range are held at a time.
+ */
 async function topAccountsAsync(accountDays, at) {
   const out = { today: [], '7': [], '30': [] };
   const collection = accountDays && accountDays();
   if (!collection) return out;
   const today = Date.parse(dayOf(at) + 'T00:00:00Z');
   const from = new Date(today - 29 * DAY_MS);
-  const per = { today: new Map(), '7': new Map(), '30': new Map() };
+  const best = { today: [], '7': [], '30': [] };
+  const order = (x, y) => y.n - x.n || (x.id < y.id ? -1 : 1);
+  let current = null;
+  let rows = null;
+  const close = () => {
+    if (!rows) return;
+    for (const range of Object.keys(best)) {
+      if (!rows[range].seen) continue;
+      const list = best[range];
+      list.push(rows[range]);
+      if (list.length > TOP * 2) list.sort(order).splice(TOP);
+    }
+  };
   const cursor = collection.find(
     { d: { $gte: from } },
-    { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, maxTimeMS: MAX_TIME_MS }
+    { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, sort: { _id: 1 }, maxTimeMS: MAX_TIME_MS }
   );
   for await (const doc of cursor) {
+    const id = String(doc.a);
+    if (id !== current) {
+      close();
+      current = id;
+      rows = {};
+      for (const range of Object.keys(best)) rows[range] = { id, n: 0, failed: 0, a: 0, g: 0, t: new Array(NB).fill(0), seen: false };
+    }
     const age = Math.round((today - new Date(doc.d).getTime()) / DAY_MS);
-    for (const range of Object.keys(per)) {
+    for (const range of Object.keys(best)) {
       if (age >= RANGES[range]) continue;
-      const id = String(doc.a);
-      let row = per[range].get(id);
-      if (!row) per[range].set(id, (row = { id, n: 0, failed: 0, a: 0, g: 0, t: new Array(NB).fill(0) }));
+      const row = rows[range];
+      row.seen = true;
       for (const k of ['a', 'g']) {
         const c = (doc.c && doc.c[k]) || {};
         for (const [outcome, n] of Object.entries(c)) {
@@ -126,9 +150,10 @@ async function topAccountsAsync(accountDays, at) {
       }
     }
   }
-  for (const range of Object.keys(per))
-    out[range] = [...per[range].values()]
-      .sort((x, y) => y.n - x.n || (x.id < y.id ? -1 : 1))
+  close();
+  for (const range of Object.keys(best))
+    out[range] = best[range]
+      .sort(order)
       .slice(0, TOP)
       .map((r) => ({ id: r.id, n: r.n, failed: r.failed, a: r.a, g: r.g, p95: percentile(r.t, 0.95) }));
   return out;
@@ -360,7 +385,8 @@ function viewOf(stored, range, { runtime } = {}) {
     platforms,
     above,
     traffic,
-    top: (stored && stored.top && stored.top[range]) || [],
+    // Filled in by the page (topAccountsAsync)
+    top: [],
     targets: TARGETS,
   };
 }

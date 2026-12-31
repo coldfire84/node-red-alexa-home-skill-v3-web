@@ -394,6 +394,70 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal((await Account.findById(user._id).lean()).lifetime.commands, 1);
   });
 
+  await t.test('counts held after a failed account lookup are capped, kept a day at most, and hold back the running totals', async () => {
+    let down = true;
+    const { a, clock, names, days, gaps } = isolated({
+      settings: {
+        maxEntries: 2,
+        accounts: Object.assign({}, activity.settings.accounts, {
+          findByNamesAsync: async (list) => {
+            if (down) throw new Error('down');
+            return activity.settings.accounts.findByNamesAsync(list);
+          },
+        }),
+      },
+    });
+    const user = await fixtures.createUser();
+    clock.now = new Date('2026-03-01T10:00:00Z');
+    a.stateUpdate(user.username);
+    await a.flushAsync();
+    assert.equal(Object.keys(a.pending().byName).length, 1, 'kept for the next write');
+    // A day still held: the running totals wait for it
+    assert.deepEqual(await a.addLifetimeAsync('2026-03-01'), []);
+    // Two more accounts arrive: the cap keeps the total at 2
+    a.stateUpdate('other-' + n);
+    a.stateUpdate('third-' + n);
+    await a.flushAsync();
+    assert.ok(Object.keys(a.pending().byName).length <= 2);
+    // Past a day after their own day they are dropped and the day marked
+    clock.now = new Date('2026-03-03T10:00:00Z');
+    await a.flushAsync();
+    assert.equal(Object.keys(a.pending().byName).length, 0);
+    assert.ok((await gaps()).some((g) => g._id === '2026-03-01' && g.gaps.dropped >= 1));
+    down = false;
+    assert.deepEqual(await days(), []);
+    await db.collection(names.state).deleteMany({});
+  });
+
+  await t.test('nothing is written until the TTL index exists; the counts wait for it', async () => {
+    let broken = true;
+    const { a } = isolated({
+      settings: {
+        collection: () => {
+          const c = db.collection('accountdays_ttl_' + n);
+          return new Proxy(c, {
+            get(target, prop) {
+              if (prop === 'createIndex' && broken)
+                return async () => {
+                  throw new Error('not allowed');
+                };
+              const v = target[prop];
+              return typeof v === 'function' ? v.bind(target) : v;
+            },
+          });
+        },
+      },
+    });
+    const user = await fixtures.createUser();
+    a.command({ id: String(user._id) }, 'alexa', 'success');
+    await a.flushAsync();
+    assert.equal((await db.collection('accountdays_ttl_' + n).find({}).toArray()).length, 0);
+    assert.equal(Object.keys(a.pending().byId).length, 1);
+    broken = false;
+    await a.flushAsync();
+    assert.equal((await db.collection('accountdays_ttl_' + n).find({}).toArray()).length, 1);
+  });
+
   await t.test('the TTL index removes days after 30 days', async () => {
     const { a, names } = isolated();
     assert.equal(await a.ensureIndexAsync(), true);
