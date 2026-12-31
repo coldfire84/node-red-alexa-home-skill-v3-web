@@ -38,7 +38,11 @@
       <% if (row.status === 'offline') { %>
       <span class="note"><%- icon('warning-circle') %><span><%= t('devices.bridges.offlineNote') %> <a href="<%= href('/help/troubleshoot/node-disconnected') %>"><%= t('devices.bridges.whatToCheck') %></a></span></span>
       <% } %>
-      <% if (row.update) { %>
+      <% if (row.support === 'unsupported' || row.support === 'problem') { %>
+      <span class="note"><%- icon('warning-circle') %><span><%= t(row.support === 'unsupported' ? 'devices.bridges.unsupported' : 'devices.bridges.knownProblem', { version: row.version, latest: bv.latest }) %> <a href="<%= href('/help/start/install-nodes#update') %>"><%= t('devices.bridges.howToUpdate') %></a></span></span>
+      <% } else if (row.support === 'problem-no-update') { %>
+      <span class="note"><%- icon('warning-circle') %><span><%= t('devices.bridges.knownProblemNoUpdate', { version: row.version }) %></span></span>
+      <% } else if (row.update) { %>
       <span class="note info"><%- icon('info') %><span><%= t('devices.bridges.update', { version: row.update }) %> <a href="<%= href('/help/start/install-nodes#update') %>"><%= t('devices.bridges.howToUpdate') %></a></span></span>
       <% } %>
     </li>

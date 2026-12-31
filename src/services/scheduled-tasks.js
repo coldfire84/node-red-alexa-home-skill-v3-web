@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Scheduled tasks: a small runner inside the app (docs/decisions/
 // 0002-scheduled-tasks.md, docs/design/0.58-scheduled-tasks.md).
@@ -205,7 +206,7 @@ function afterRun(
 
 const newId = () => crypto.randomBytes(8).toString('hex');
 const mailSettings = () =>
-  Boolean(process.env.MAIL_SERVER && process.env.MAIL_USER);
+  Boolean(config.get().MAIL_SERVER && config.get().MAIL_USER);
 const isDuplicate = (e) => e && e.code === 11000;
 const reasonOf = (e) =>
   e instanceof TaskError && REASONS.has(e.reason)
@@ -1379,7 +1380,7 @@ function defineAlerts(notifications) {
     refused: 'was refused',
     interrupted: 'was interrupted',
   };
-  const site = () => 'https://' + (process.env.WEB_HOSTNAME || 'localhost');
+  const site = () => 'https://' + (config.get().WEB_HOSTNAME || 'localhost');
   const titleOf = (f) => TITLES.get(f.task) || 'A scheduled task';
   const outcome = (f) => titleOf(f) + ' ' + (words[f.status] || f.status);
   notifications.defineType('task.failed', {

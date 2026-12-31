@@ -89,10 +89,11 @@ node scripts/add-notification-topic.js --apply   # write
 
 ## The setting
 
-`NODE_RED_NOTIFICATIONS` is on unless it is `0`. With `0`, the web app
-publishes nothing on `notification/`: no revisions, no clears and no second
-copy of alerts. Alerts on `message/` are not affected. It needs a restart of
-the web app. See [Feature switches](feature-flags.md). While it is `0`,
+From 0.62 the web app always publishes on `notification/`, and
+`NODE_RED_NOTIFICATIONS` is no longer read (see [Settings](settings.md)).
+In 0.59 to 0.61 it is on unless it is `0`. With `0`, those releases
+publish nothing on `notification/`: no revisions, no clears and no second
+copy of alerts. Alerts on `message/` are not affected. While it is `0`,
 deleting an account does not clear its retained message either; the
 message is replaced when the name is next verified.
 
@@ -131,7 +132,8 @@ message is replaced when the name is next verified.
 
 ## The way back
 
-1. Set `NODE_RED_NOTIFICATIONS=0` and restart the web app, so it stops
+1. On 0.62, first roll the web image back to 0.61.1. Set
+   `NODE_RED_NOTIFICATIONS=0` and restart the web app, so it stops
    publishing.
 2. Run `node scripts/add-notification-topic.js --rollback`. This is a dry
    run: it counts the messages to clear and the documents to delete.

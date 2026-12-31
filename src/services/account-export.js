@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // A person's data, for a data request (scripts/export-account.js): their
 // account, the days it was last used, which services are linked and since
@@ -156,8 +157,8 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
     about: Object.assign(
       {
         exportedAt: now.toISOString(),
-        service: process.env.BRAND || null,
-        site: process.env.WEB_HOSTNAME || null,
+        service: config.get().BRAND || null,
+        site: config.get().WEB_HOSTNAME || null,
       },
       ABOUT
     ),

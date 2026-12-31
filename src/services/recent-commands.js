@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Last commands: the last 20 commands of each account, in memory only
 ///////////////////////////////////////////////////////////////////////////
@@ -23,7 +24,8 @@ const IDLE_MS = 24 * 60 * 60 * 1000;
 const SWEEP_MS = 10 * 60 * 1000;
 const FENCE_MS = 60 * 60 * 1000;
 
-const enabledFromEnv = (env = process.env) => env.RECORD_TRAFFIC === '1';
+// The flag notice-recording (config/features.js); never in preview mode
+const enabledFromEnv = () => require('../config/features').recordNoticeData();
 
 function createRecentCommands(options = {}) {
   const settings = Object.assign(

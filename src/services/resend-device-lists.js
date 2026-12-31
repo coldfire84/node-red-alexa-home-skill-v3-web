@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // One-off: send each recently active account's full device list to Alexa
 // (AddOrUpdateReport) and Google (Request Sync), so devices changed before
@@ -96,7 +97,7 @@ async function activeAccountIdsAsync(since) {
 
 // The Login with Amazon client the event gateway needs (alexa-gateway.js)
 const alexaConfigured = () =>
-  Boolean(process.env.ALEXA_CLIENTID && process.env.ALEXA_CLIENTSECRET);
+  Boolean(config.get().ALEXA_CLIENTID && config.get().ALEXA_CLIENTSECRET);
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
 const isTally = (t) => t && isCount(t.accepted) && isCount(t.failed);

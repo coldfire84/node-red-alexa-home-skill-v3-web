@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The Alexa event gateway: Login with Amazon tokens, the customer's region,
 // and sending events (ChangeReport, AddOrUpdateReport, DeleteReport) with
@@ -128,8 +129,8 @@ const stats = {
 };
 
 function credentials() {
-  const clientId = process.env.ALEXA_CLIENTID;
-  const clientSecret = process.env.ALEXA_CLIENTSECRET;
+  const clientId = config.get().ALEXA_CLIENTID;
+  const clientSecret = config.get().ALEXA_CLIENTSECRET;
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 }
 

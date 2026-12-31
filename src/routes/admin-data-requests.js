@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Admin, Data requests (services/data-requests.js): find an account, show
 // what is held about it, download its data and delete it. Mounted under
@@ -84,8 +85,8 @@ router.get('/data-requests', ...guard, async (req, res) => {
       adminNotices,
       recent: await dataRequests.recentAsync(),
       livePreview: preview.enabled(),
-      brand: process.env.BRAND,
-      title: 'Data requests | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Data requests | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Data requests] Error rendering page', {

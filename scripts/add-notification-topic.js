@@ -50,6 +50,7 @@
 // Exit status: 0 done; 1 failed or refused; 2 usage error. Output is counts
 // only: no user names or ids. Running it again changes nothing.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
@@ -358,12 +359,12 @@ function rollbackReport(c, apply) {
 async function connectClearer() {
   const mqtt = require('mqtt');
   const { notificationSystemTopic } = topicsModule();
-  const port = process.env.MQTT_PORT || '1883';
+  const port = config.get().MQTT_PORT || '1883';
   const client = mqtt.connect(
-    process.env.MQTT_URL || 'mqtt://mosquitto:' + port,
+    config.get().MQTT_URL || 'mqtt://mosquitto:' + port,
     {
-      username: process.env.MQTT_USER,
-      password: process.env.MQTT_PASSWORD,
+      username: config.get().MQTT_USER,
+      password: config.get().MQTT_PASSWORD,
       clientId:
         'NRSmartHome_migrate_' + Math.random().toString(16).slice(2, 10),
       clean: true,
@@ -413,13 +414,14 @@ async function main(o) {
     path: path.join(__dirname, '..', '.env'),
     quiet: true,
   });
+  config.reload();
   if (require('../src/services/preview').enabled())
     throw new Refused(
       'refused in preview mode (PREVIEW_MODE=1): run it in the live app'
     );
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
-  const serviceUser = process.env.MQTT_USER;
+  const serviceUser = config.get().MQTT_USER;
   db.connect();
   let clearer;
   try {

@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const { format, createLogger, transports } = require('winston');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -8,9 +9,9 @@ const { redactValue } = require('../services/log-redact');
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-var debug = process.env.ALEXA_DEBUG || false;
+var debug = config.get().ALEXA_DEBUG || false;
 // var awscredentials = '/root/.aws/credentials'
-var logGroup = process.env.WEB_HOSTNAME || 'node-red';
+var logGroup = config.get().WEB_HOSTNAME || 'node-red';
 var startTime = new Date().toISOString();
 var consoleLoglevel = 'info';
 if (debug == 'true') {

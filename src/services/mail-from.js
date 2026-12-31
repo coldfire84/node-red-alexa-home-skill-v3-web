@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The From address of the service's email
 ///////////////////////////////////////////////////////////////////////////
@@ -10,7 +11,7 @@
 ///////////////////////////////////////////////////////////////////////////
 
 /** The From address: MAIL_FROM, or MAIL_USER when MAIL_FROM is unset or blank. */
-function fromAddress(env = process.env) {
+function fromAddress(env = config.get()) {
   const from = typeof env.MAIL_FROM === 'string' ? env.MAIL_FROM.trim() : '';
   return from !== '' ? from : env.MAIL_USER;
 }

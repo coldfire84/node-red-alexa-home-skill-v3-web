@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Bridges: one record per Node-RED bridge of an account, written when its
 // status changes
@@ -92,7 +93,8 @@ const FENCE_MS = HOUR_MS;
 const LEGACY = 'legacy';
 const VERSION = /^[0-9A-Za-z.-]{1,32}$/;
 
-const enabledFromEnv = (env = process.env) => env.RECORD_BRIDGES === '1';
+// The flag notice-recording (config/features.js); never in preview mode
+const enabledFromEnv = () => require('../config/features').recordNoticeData();
 /** The run id as stored: 12 hex characters of its SHA-256, or null. */
 const runHash = (runId) =>
   typeof runId === 'string' && runId
@@ -153,7 +155,7 @@ function createBridges(options = {}) {
       incident: (username, bridgeId) =>
         require('./duplicate-installs').recentIncident(username, bridgeId),
       subscriptionState: () => null,
-      serviceUser: () => process.env.MQTT_USER,
+      serviceUser: () => config.get().MQTT_USER,
       perSecond: PER_SECOND,
       windowMs: WINDOW_MS,
       reconcileMs: RECONCILE_MS,

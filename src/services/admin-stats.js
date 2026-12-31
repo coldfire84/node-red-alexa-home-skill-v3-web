@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Admin statistics: aggregate counts for the superuser statistics page
 ///////////////////////////////////////////////////////////////////////////
@@ -754,7 +755,7 @@ async function roleStatsAsync(Account, Devices) {
   const OAuth = require('../models/oauth');
   const AlexaAuth = require('../models/alexa-auth');
   const or = [{ admin: true }, { type: 'service' }];
-  if (process.env.MQTT_USER) or.push({ username: process.env.MQTT_USER });
+  if (config.get().MQTT_USER) or.push({ username: config.get().MQTT_USER });
   const operators = await Account.find({ $or: or })
     .select('_id username admin type superuser password mqttPass')
     .limit(1000)

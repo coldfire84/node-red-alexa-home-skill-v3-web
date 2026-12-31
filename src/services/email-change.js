@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Changing an account's email address (POST /account/:user_id). The new
 // address is not verified until its owner opens the link sent to it, with
@@ -45,7 +46,7 @@ const { addressesOf } = require('./address-index');
 // Where the owner of the old address can ask for help: SUPPORT_EMAIL, read
 // when an email is made (docs/operations/email-address-changes.md)
 const DEFAULT_SUPPORT_EMAIL = 'support@cb-net.co.uk';
-const supportEmail = () => process.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
+const supportEmail = () => config.get().SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
 // How long a verification link works: the lifetime of its document
 const LINK_LIFETIME_MS =
   VerifyEmail.schema.path('createdAt').options.expires * 1000;
@@ -124,7 +125,7 @@ function sendAsync(mailer, to, subject, body) {
 async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
   try {
     const words = i18n.translator(account.language || locale);
-    const brand = process.env.BRAND;
+    const brand = config.get().BRAND;
     const subject = words.t('email.changed.subject', { brand });
     const body = templates.render(
       'emailChanged',
@@ -135,7 +136,7 @@ async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
         date: words.formatDateTime(at),
         masked: maskAddress(newAddress),
         contact: supportEmail(),
-        fqdn: process.env.WEB_HOSTNAME,
+        fqdn: config.get().WEB_HOSTNAME,
       },
       words
     );
@@ -247,14 +248,14 @@ async function sendVerification(account, { mailer, locale }) {
     const body = mailer.buildVerifyEmail(
       token.token,
       account.username,
-      process.env.WEB_HOSTNAME,
+      config.get().WEB_HOSTNAME,
       words,
       { change: true }
     );
     return await sendAsync(
       mailer,
       account.email,
-      words.t('email.verify.changeSubject', { brand: process.env.BRAND }),
+      words.t('email.verify.changeSubject', { brand: config.get().BRAND }),
       body
     );
   } catch (e) {

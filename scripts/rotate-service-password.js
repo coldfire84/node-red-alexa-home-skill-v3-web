@@ -28,6 +28,7 @@
 // new password, a hash of either, or any part of them. Exit status: 0 done (or the test run passed); 1 failed
 // (anything changed was put back); 2 usage error.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
@@ -86,7 +87,7 @@ function writeAtomic(fs, file, text) {
 function brokerCheckAsync(username, secret) {
   const mqtt = require('mqtt');
   const url =
-    process.env.MQTT_URL || 'mqtt://mosquitto:' + (process.env.MQTT_PORT || '1883');
+    config.get().MQTT_URL || 'mqtt://mosquitto:' + (config.get().MQTT_PORT || '1883');
   return new Promise((resolve, reject) => {
     let done = false;
     const client = mqtt.connect(url, {
@@ -140,8 +141,9 @@ async function main(o, writeOut) {
     throw new Failure('the directory of the env file is not writable');
   }
   require('dotenv').config({ path: envFile, quiet: true, override: true });
-  const username = process.env.MQTT_USER;
-  const current = process.env.MQTT_PASSWORD;
+  config.reload();
+  const username = config.get().MQTT_USER;
+  const current = config.get().MQTT_PASSWORD;
   if (!username || !current)
     throw new Failure('MQTT_USER and MQTT_PASSWORD must be set in the env file');
   withSecret(original, 'x'); // the line can be replaced

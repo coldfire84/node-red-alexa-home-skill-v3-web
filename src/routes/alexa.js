@@ -427,8 +427,7 @@ const regionFromLambdaRegion =
 // The Lambda waits 1.5 s for this route. The network hop from the Lambda,
 // the exchange and the writes after it must all fit, so the exchange gets
 // 800 ms by default; Login with Amazon usually answers in about 0.3 s.
-const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS =
-  Number(process.env.ALEXA_ACCEPT_GRANT_TIMEOUT_MS) || 800;
+const ACCEPT_GRANT_EXCHANGE_TIMEOUT_MS = 800;
 
 router.post(
   '/authorization',

@@ -1,44 +1,38 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 var mongoose = require('../models/mongoose');
 var logger = require('./logger'); // Moved to own module
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-// MongoDB Settings
-var mongo_user = process.env.MONGO_USER;
-var mongo_password = process.env.MONGO_PASSWORD;
-var mongo_host = process.env.MONGO_HOST || 'mongodb';
-var mongo_port = process.env.MONGO_PORT || '27017';
-var mongo_url =
-  'mongodb://' +
-  mongo_user +
-  ':' +
-  encodeURIComponent(mongo_password) +
-  '@' +
+// MongoDB Settings. The credentials go to the driver as options, never
+// inside the connection string, so no error text can echo them
+const mongo_host = config.get().MONGO_HOST;
+const mongo_port = config.get().MONGO_PORT;
+const mongo_url = 'mongodb://' + mongo_host + ':' + mongo_port + '/users';
+var mongoose_connection = mongoose.connection;
+// An error as its name and code, with where it was connecting to: the
+// driver's message can hold the connection string
+const errorText = (error) =>
+  (error && (error.codeName || error.code || error.name)) +
+  ' (' +
   mongo_host +
   ':' +
   mongo_port +
-  '/users';
-var mongoose_connection = mongoose.connection;
+  ')';
 ///////////////////////////////////////////////////////////////////////////
 // Connect to Mongo Instance
 ///////////////////////////////////////////////////////////////////////////
 mongoose_connection.on('connecting', function () {
   logger.log(
     'info',
-    '[Core] Connecting to MongoDB: mongodb://' +
-      mongo_user +
-      ':*****@' +
-      mongo_host +
-      ':' +
-      mongo_port +
-      '/users'
+    '[Core] Connecting to MongoDB: ' + mongo_url
   );
 });
 mongoose_connection.on('error', function (error) {
-  logger.log('error', '[Core] MongoDB connection error: ' + error);
+  logger.log('error', '[Core] MongoDB connection error: ' + errorText(error));
   //mongoose.disconnect();
 });
 mongoose_connection.on('connected', function () {
@@ -57,11 +51,16 @@ mongoose_connection.on('disconnected', function () {
 exports.connect = () => {
   mongoose
     .connect(mongo_url, {
+      auth: {
+        username: config.get().MONGO_USER,
+        password: config.get().MONGO_PASSWORD,
+      },
+      authSource: 'users',
       // TCP keep-alive is always on in the current driver
       socketTimeoutMS: 30000,
       keepAliveInitialDelay: 30000,
     })
     .catch((error) =>
-      logger.log('error', '[Core] Error connecting to MongoDB: ' + error)
+      logger.log('error', '[Core] Error connecting to MongoDB: ' + errorText(error))
     );
 };

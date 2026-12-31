@@ -130,14 +130,16 @@ module.exports = async (t, { app, broker, SRC }) => {
   });
 
   await t.test('preview mode: every page shows the bar, in the page language, above the header', async () => {
+    // The release line from package.json
+    const line = require(path.join(SRC, '..', 'package.json')).version.split('.').slice(0, 2).join('\\.');
     for (const name of pages) {
       const text = preview[name].text;
       assert.match(text, /<body class="[^"]*\bhas-preview\b/, name);
-      assert.match(text, /<aside class="preview-bar" aria-label="[^"]+"><p>[^<]+0\.58[^<]+<\/p><\/aside>\s*<header/, name);
+      assert.match(text, new RegExp('<aside class="preview-bar" aria-label="[^"]+"><p>[^<]+' + line + '[^<]+</p></aside>\\s*<header'), name);
       assert.match(text, /<link rel="stylesheet" href="\/static\/css\/preview.css">/, name);
     }
-    assert.match(preview.home.text, /Preview 0\.58\. This preview uses live data and saves your changes\./);
-    assert.match(preview.homeDe.text, /aria-label="Vorschau"><p>Vorschau 0\.58\. Diese Vorschau verwendet Live-Daten/);
+    assert.match(preview.home.text, new RegExp('Preview ' + line + '\\. This preview uses live data and saves your changes\\.'));
+    assert.match(preview.homeDe.text, new RegExp('aria-label="Vorschau"><p>Vorschau ' + line + '\\. Diese Vorschau verwendet Live-Daten'));
   });
 
   await t.test('preview mode: the models build no indexes and create no collections', async () => {

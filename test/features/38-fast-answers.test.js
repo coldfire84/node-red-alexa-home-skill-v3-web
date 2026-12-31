@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Early answers (services/fast-answers.js): each rule and each case that
 // waits, the settled view after a broker connect, the broker's start, the
 // older add-in mark (the installId marker and the fallback), bridge
@@ -128,7 +129,7 @@ module.exports = async (t, { SRC }) => {
     // Works without bridge records and before the view is settled
     const bare = setup({ records: false });
     assert.equal(bare.rule('bob', 1, { connected: false }), 'not_connected');
-    // FAST_ANSWERS off: rule 1 is off too, whatever FAST_ANSWERS_SILENT says
+    // Rules 1 to 5 off: rule 1 is off too, whatever rule 7's mode is
     const silentOnly = setup({ fast: 'off', silent: 'on' });
     assert.equal(silentOnly.decide('bob', 1, { connected: false }), null);
   });
@@ -734,16 +735,16 @@ module.exports = async (t, { SRC }) => {
     // Nothing about an account in the summary
     const text = JSON.stringify(v.fa.summary());
     for (const secret of ['alice', 'bob', A]) assert.ok(!text.includes(secret), secret);
-    const before = { f: process.env.FAST_ANSWERS };
+    // The flag fast-answers sets both rule sets
+    const features = require(path.join(SRC, 'config', 'features'));
     try {
-      for (const [value, mode] of [[undefined, 'off'], ['', 'off'], ['log', 'log'], [' ON ', 'on'], ['yes', 'off'], ['1', 'off']]) {
-        if (value === undefined) delete process.env.FAST_ANSWERS;
-        else process.env.FAST_ANSWERS = value;
-        assert.equal(fastAnswers.modeFromEnv('FAST_ANSWERS'), mode, String(value));
+      for (const [variant, modes] of [['off', { offline: 'off', silent: 'off' }], ['log', { offline: 'log', silent: 'log' }], ['silent', { offline: 'log', silent: 'on' }], ['on', { offline: 'on', silent: 'on' }]]) {
+        testFlags.set('fast-answers', variant);
+        assert.deepEqual(features.fastAnswersModes(), modes, variant);
+        assert.deepEqual(fastAnswers.modesFromFlag(), modes, variant);
       }
     } finally {
-      if (before.f === undefined) delete process.env.FAST_ANSWERS;
-      else process.env.FAST_ANSWERS = before.f;
+      testFlags.reset();
     }
   });
 

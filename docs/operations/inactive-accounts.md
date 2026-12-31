@@ -27,15 +27,13 @@ settings: they are what the privacy notice and the emails promise.
 
 **New deletions of unused accounts are off for now.** From 0.58 the privacy
 notice and the emails state one year, and the notice takes effect on its
-effective date (`src/services/privacy-notice.js`). Until a change released
-on or after that date sets `NOTICE_LIVE` to `true` in
-`src/services/inactive-accounts.js`, a real run only finishes deletions
+effective date (`src/services/privacy-notice.js`). Until that date
+(the flag `unused-account-emails`, on from 00:00 UTC), a real run only finishes deletions
 that have already started, including accounts whose owners asked for
 deletion in My Account, and sends their confirmation emails. Warning and
 reminder emails and new deletions of unused accounts start with that change.
 The task can be switched on, and **Run now**, `--apply` and test runs work
-as usual. All feature switches are listed together in
-[Feature switches](feature-flags.md).
+as usual. All settings and flags are listed in [Settings](settings.md).
 
 **Timeline**
 

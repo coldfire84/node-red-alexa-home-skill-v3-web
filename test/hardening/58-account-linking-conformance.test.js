@@ -431,7 +431,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   );
 
   await t.test(
-    'AL-AUTHZ-13: OAUTH_REDIRECT_CHECK=log answers a different redirect_uri and logs it, without the username',
+    'AL-AUTHZ-13: a different redirect_uri is always refused and logged, without the username; the retired switch changes nothing',
     async () => {
       const logger = require(path.join(SRC, 'loaders', 'logger'));
       const lines = [];
@@ -443,19 +443,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       };
       const user = await fixtures.createUser();
       try {
-        const { code } = await authorize(user);
+        // The retired switch is no longer read
         process.env.OAUTH_REDIRECT_CHECK = 'log';
-        const res = await exchangeCode(
-          code,
-          alexa,
-          'https://pitangui.amazon.com/api/skill/link/OTHER'
-        );
-        assert.equal(res.status, 200);
-        // Any other value refuses, as the default does
-        process.env.OAUTH_REDIRECT_CHECK = 'LOG';
-        const next = await authorize(user);
+        const { code } = await authorize(user);
         assert.equal(
-          (await exchangeCode(next.code, alexa, 'https://pitangui.amazon.com/api/skill/link/OTHER')).status,
+          (await exchangeCode(code, alexa, 'https://pitangui.amazon.com/api/skill/link/OTHER')).status,
           400
         );
       } finally {
@@ -466,11 +458,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       const differs = lines.filter((l) =>
         /Code exchange redirect_uri differs/.test(l)
       );
-      assert.equal(differs.length, 2, lines.join(' | '));
-      assert.ok(differs.every((l) => l.startsWith('warn ')));
-      assert.match(differs[0], /log only, answered/);
-      assert.match(differs[1], /\(refused\)/);
-      assert.ok(differs.every((l) => !l.includes(user.username)));
+      assert.equal(differs.length, 1, lines.join(' | '));
+      assert.ok(differs[0].startsWith('warn '));
+      assert.match(differs[0], /\(refused\)/);
+      assert.ok(!differs[0].includes(user.username));
     }
   );
 

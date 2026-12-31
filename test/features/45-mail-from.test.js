@@ -104,7 +104,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('MAIL_FROM is documented with the other settings', () => {
-    const doc = fs.readFileSync(path.join(SRC, '..', 'docs', 'operations', 'feature-flags.md'), 'utf8');
+    const doc = fs.readFileSync(path.join(SRC, '..', 'docs', 'operations', 'settings.md'), 'utf8');
     assert.match(doc, /MAIL_FROM/);
   });
 };

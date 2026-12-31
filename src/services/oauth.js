@@ -177,12 +177,6 @@ server.grant(
   )
 );
 
-// Whether a code exchange with a different redirect_uri is refused (the
-// default) or only logged (OAUTH_REDIRECT_CHECK=log, read on each exchange)
-function redirectCheckEnforced() {
-  return process.env.OAUTH_REDIRECT_CHECK !== 'log';
-}
-
 // The grant whose code this is, claimed (codeUsedAt set), or null when the
 // code is not usable or a check fails; a failed check leaves it unused
 async function claimCodeAsync(application, code, redirectURI, body) {
@@ -206,17 +200,14 @@ async function claimCodeAsync(application, code, redirectURI, body) {
   }
   // The redirect_uri must be the one the code was issued for, and is
   // required (RFC 6749 4.1.3): a difference is refused (invalid_grant) and
-  // leaves the code unused. OAUTH_REDIRECT_CHECK=log only logs it
+  // leaves the code unused
   if (redirectURI !== grant.codeRedirectUri) {
-    var enforced = redirectCheckEnforced();
     logger.log(
       'warn',
-      '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (' +
-        (enforced ? 'refused' : 'log only, answered') +
-        '), client: ' +
+      '[OAuth Server] Code exchange redirect_uri differs from the authorisation request (refused), client: ' +
         application.title
     );
-    if (enforced) return null;
+    return null;
   }
   var now = new Date();
   usable.codeExpires = { $gt: now };

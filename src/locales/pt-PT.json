@@ -208,6 +208,7 @@
       "notReported": "Não comunicado",
       "offlineNote": "A Alexa e o Google Home não conseguem aceder aos seus dispositivos até o Node-RED voltar a ligar-se.",
       "lastAnswered": "última resposta a {{date}}",
+      "unsupported": "O complemento {{version}} já não é suportado. Atualize para a {{latest}}.",
       "legacyNote": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize para a {{version}} para o ver aqui.",
       "legacyNoteAny": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize o complemento para o ver aqui.",
       "seenNote": "O estado aparece aqui quando o Node-RED se ligar com o complemento 0.5 ou posterior.",

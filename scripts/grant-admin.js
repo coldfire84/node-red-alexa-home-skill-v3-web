@@ -32,6 +32,7 @@
 // only: never a username or an address. Exit status: 0 done (or nothing to
 // do); 1 refused or failed; 2 usage error.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
@@ -163,13 +164,13 @@ async function auditAsync(action, accountId) {
  * once the cutover has ended.
  */
 async function removeServiceSessionsAsync() {
-  const username = process.env.MQTT_USER;
+  const username = config.get().MQTT_USER;
   if (!username) return null;
   let client;
   try {
     const { createClient } = require('redis');
     client = createClient({
-      url: 'redis://' + (process.env.REDIS_SERVER || 'redis') + ':6379/1',
+      url: 'redis://' + (config.get().REDIS_SERVER || 'redis') + ':6379/1',
       socket: { connectTimeout: 3000, reconnectStrategy: false },
     });
     client.on('error', () => {});
@@ -192,7 +193,7 @@ const sessionsLine = (removed) =>
 
 async function setServiceTypeAsync(apply) {
   const { Account } = models();
-  const username = process.env.MQTT_USER;
+  const username = config.get().MQTT_USER;
   if (!username) return 0;
   const filter = { username, type: { $ne: 'service' } };
   if (!apply) return Account.countDocuments(filter);
@@ -382,6 +383,7 @@ async function main(o, writeOut) {
     path: path.join(__dirname, '..', '.env'),
     quiet: true,
   });
+  config.reload();
   const mongoose = require('mongoose');
   const db = require('../src/loaders/db');
   const lines = [];

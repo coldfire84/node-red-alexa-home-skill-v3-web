@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // My Account: Activity (services/account-activity.js and
 // views/fragments/account-activity.ejs). Figures from the stored days, the
 // typical answer from the time buckets, where the time goes per platform,
@@ -120,7 +121,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test(
     'the page shows the section to an ordinary account while recorded',
     async () => {
-      const was = process.env.RECORD_TRAFFIC;
       const user = await fixtures.createUser();
       const other = await fixtures.createUser();
       const mine = await fixtures.createDevice(user, {
@@ -131,7 +131,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       });
       const days = mongoose.connection.collection('accountdays');
       try {
-        process.env.RECORD_TRAFFIC = '1';
+        testFlags.set('notice-recording', 'on');
         let agent = await fixtures.login(app, user);
         let page = (await agent.get('/my-account')).text;
         assert.match(page, /id="acc-act-h"/);
@@ -168,10 +168,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           /<span class="trunc" title="Hall light">Hall light<\/span>/
         );
         assert.match(page, /role="img"/);
-        process.env.RECORD_TRAFFIC = '0';
+        testFlags.set('notice-recording', 'off');
         page = (await agent.get('/my-account')).text;
         assert.doesNotMatch(page, /id="acc-act-h"/);
-        process.env.RECORD_TRAFFIC = '1';
+        testFlags.set('notice-recording', 'on');
         const admin = await fixtures.createUser();
         await fixtures.Account.updateOne(
           { _id: admin._id },
@@ -181,8 +181,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         const adminPage = await agent.get('/my-account');
         assert.doesNotMatch(adminPage.text, /id="acc-act-h"/);
       } finally {
-        if (was === undefined) delete process.env.RECORD_TRAFFIC;
-        else process.env.RECORD_TRAFFIC = was;
+        testFlags.reset();
         recent.forget(user._id);
         await days.deleteMany({ a: user._id });
       }

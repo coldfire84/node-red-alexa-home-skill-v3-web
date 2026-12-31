@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The account emails that answer a form: sign-up, lost password and
 // verification resend (routes/default.js)
@@ -60,8 +61,8 @@ let secret;
 function secretOf() {
   if (!secret)
     secret =
-      process.env.MAIL_LIMIT_SECRET ||
-      process.env.COOKIE_SECRET ||
+      config.get().MAIL_LIMIT_SECRET ||
+      config.get().COOKIE_SECRET ||
       crypto.randomBytes(32).toString('hex');
   return secret;
 }
@@ -260,8 +261,8 @@ async function answerAsync(res, started, status, text, job) {
   if (job) later(job);
 }
 
-const brand = () => process.env.BRAND;
-const host = () => process.env.WEB_HOSTNAME;
+const brand = () => config.get().BRAND;
+const host = () => config.get().WEB_HOSTNAME;
 
 /**
  * The verification email for an account not yet verified, to its address,

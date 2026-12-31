@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Who may use the Admin pages, and which accounts are for running the
 // service rather than for a smart home.
@@ -32,7 +33,7 @@ const CUTOVER_ID = 'admin-cutover';
 let cutoverEnded = null;
 
 function serviceUsername() {
-  const name = process.env.MQTT_USER;
+  const name = config.get().MQTT_USER;
   return typeof name === 'string' && name !== '' ? name : null;
 }
 
@@ -187,7 +188,7 @@ function notOperatorFilter() {
  * linking layout.
  */
 function refuse(req, res, { kind = 'page', linking = false } = {}) {
-  const brand = process.env.BRAND;
+  const brand = config.get().BRAND;
   res.status(403);
   if (kind === 'text')
     return res.type('text/plain').send(req.t('errors.operator.text'));

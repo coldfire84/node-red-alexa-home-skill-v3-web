@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Admin: scheduled tasks (services/scheduled-tasks.js), a list with a page
 // for each task, the admins' alerts
@@ -102,8 +103,8 @@ router.get('/tasks', ...guard, async (req, res) => {
       user: req.user,
       status: await tasks.statusAsync({ runs: 10 }),
       view,
-      brand: process.env.BRAND,
-      title: 'Scheduled tasks | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Scheduled tasks | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Tasks] Error rendering page', {
@@ -151,8 +152,8 @@ router.get('/tasks/:name', ...guard, async (req, res, next) => {
       task,
       found,
       view,
-      brand: process.env.BRAND,
-      title: task.title + ' | Scheduled tasks | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: task.title + ' | Scheduled tasks | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Tasks] Error rendering page', {

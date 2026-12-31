@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Bridge records (services/bridges.js): one record per Node-RED bridge,
 // written on a change of status; since kept on a reconnect of the same
 // run; offline only from an empty message; the 30-second window; the cap
@@ -65,8 +66,7 @@ module.exports = async (t, { fixtures, SRC }) => {
 
   await t.test('off by default: nothing is written', async () => {
     const user = await fixtures.createUser();
-    const before = process.env.RECORD_BRIDGES;
-    delete process.env.RECORD_BRIDGES;
+    testFlags.set('notice-recording', 'off');
     try {
       const b = createBridges({ windowMs: 0 });
       b.handle(topic(user, A), online(), {});
@@ -74,7 +74,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(b.summary().enabled, false);
       assert.equal(await stored(user, A), null);
     } finally {
-      if (before !== undefined) process.env.RECORD_BRIDGES = before;
+      testFlags.reset();
     }
   });
 
@@ -398,8 +398,7 @@ module.exports = async (t, { fixtures, SRC }) => {
   await t.test(
     'export includes the bridges; deletion removes them and a late message writes nothing',
     async () => {
-      const before = process.env.RECORD_BRIDGES;
-      process.env.RECORD_BRIDGES = '1';
+      testFlags.set('notice-recording', 'on');
       try {
         const user = await fixtures.createUser();
         const b = bridgesModule;
@@ -435,8 +434,7 @@ module.exports = async (t, { fixtures, SRC }) => {
           0
         );
       } finally {
-        if (before === undefined) delete process.env.RECORD_BRIDGES;
-        else process.env.RECORD_BRIDGES = before;
+        testFlags.reset();
       }
     }
   );

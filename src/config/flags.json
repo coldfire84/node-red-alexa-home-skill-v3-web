@@ -1,0 +1,113 @@
+{
+  "$schema": "https://flagd.dev/schema/v0/flags.json",
+  "flags": {
+    "notice-recording": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "off",
+      "targeting": {
+        "if": [
+          {
+            ">=": [
+              {
+                "var": "$flagd.timestamp"
+              },
+              1799107200
+            ]
+          },
+          "on",
+          "off"
+        ]
+      },
+      "metadata": {
+        "kind": "release",
+        "owner": "service owner",
+        "description": "Records each Node-RED bridge's status, account history and the add-in version group, which Privacy Policy revision 3 describes. On from its effective date, 5 Jan 2027 00:00 UTC.",
+        "created": "2026-12-31",
+        "removeBy": "2027-03-31",
+        "replaces": "RECORD_BRIDGES, RECORD_TRAFFIC, RECORD_ADDIN_VERSIONS"
+      }
+    },
+    "unused-account-emails": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "off",
+      "targeting": {
+        "if": [
+          {
+            ">=": [
+              {
+                "var": "$flagd.timestamp"
+              },
+              1799107200
+            ]
+          },
+          "on",
+          "off"
+        ]
+      },
+      "metadata": {
+        "kind": "release",
+        "owner": "service owner",
+        "description": "Lets the unused-account task send warning emails and start deletions of unused accounts, as the Privacy Policy states from 5 Jan 2027. The task must also be switched on in Admin.",
+        "created": "2026-12-31",
+        "removeBy": "2027-03-31",
+        "replaces": "NOTICE_LIVE"
+      }
+    },
+    "duplicate-bridge-emails": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "off",
+      "targeting": {
+        "if": [
+          {
+            ">=": [
+              {
+                "var": "$flagd.timestamp"
+              },
+              1799107200
+            ]
+          },
+          "on",
+          "off"
+        ]
+      },
+      "metadata": {
+        "kind": "release",
+        "owner": "service owner",
+        "description": "Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. Privacy Policy revision 3 covers these emails from 5 Jan 2027. While off, the app only counts these cases.",
+        "created": "2026-12-31",
+        "removeBy": "2027-03-31",
+        "replaces": "EMAIL_DUPLICATE_INSTALLS"
+      }
+    },
+    "fast-answers": {
+      "state": "ENABLED",
+      "variants": {
+        "off": "off",
+        "log": "log",
+        "silent": "silent",
+        "on": "on"
+      },
+      "defaultVariant": "log",
+      "metadata": {
+        "kind": "ops",
+        "owner": "service owner",
+        "description": "Early answers for commands that cannot succeed. off: none. log: count what would be answered. silent: answer for accounts whose Node-RED has stopped answering, count the rest. on: answer both.",
+        "created": "2026-12-31",
+        "removeBy": "2027-06-30",
+        "replaces": "FAST_ANSWERS, FAST_ANSWERS_SILENT"
+      }
+    }
+  }
+}

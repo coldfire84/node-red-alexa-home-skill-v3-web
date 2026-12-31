@@ -3,7 +3,8 @@
 A bridge is a user's Node-RED running add-in 0.5 or later. Each one keeps a
 retained message on `availability/<username>/<installId>` while it is
 connected. The add-in calls the last topic level its install ID; the web
-stores it as the bridge ID. With `RECORD_BRIDGES=1` the web keeps one
+stores it as the bridge ID. From 5 January 2027 (the flag
+`notice-recording`, see [Settings](settings.md)) the web keeps one
 record per bridge in the `bridges` collection
 (`src/services/bridges.js`):
 
@@ -16,7 +17,7 @@ record per bridge in the `bridges` collection
   for the account, with when it last did.
 
 My Devices shows them. The early-answer rules for offline bridges and
-devices (`FAST_ANSWERS`) read the offline and `legacy` records at start.
+devices (the flag `fast-answers`) read the offline and `legacy` records at start.
 
 ## How the status is kept
 
@@ -54,23 +55,24 @@ the add-in version, the device count and the first-seen date.
 - An offline bridge gets the line "Alexa and Google Home cannot reach your devices until Node-RED reconnects."
   with a link to the help article about a disconnected node.
 - An account with only an older add-in shows one row, "Older add-in", with a line asking to update.
-- With `ADD_IN_LATEST` set, a bridge on an older version shows an update line.
+- A bridge on a version older than the latest in `src/config/add-in-releases.json` shows an update line.
 - The connection history opens from the panel header: the last 7 days, gaps under 2 minutes joined.
-- With `RECORD_BRIDGES` off, the panel shows only when Node-RED was last seen.
+- Before the records start, the panel shows only when Node-RED was last seen.
 
 ## Switching it on
 
 1. The privacy notice text that describes bridge records must be in force
    (`EFFECTIVE` in `src/services/privacy-notice.js`).
-2. Set `RECORD_BRIDGES=1` in the web's `.env` and restart the web with the
-   usual image switch. The indexes are created at start.
+2. The flag `notice-recording` turns the records on at 00:00 UTC on that
+   date. No restart is needed. The indexes are created at start.
 3. Check: after a few minutes, `db.bridges.countDocuments({status: 'online'})`
    is above 0, and the web log has no `[Bridges]` warnings.
 4. My Devices of a test account with add-in 0.5 lists its bridge as online.
 
 ## Switching it off, and rollback
 
-Unset `RECORD_BRIDGES` and restart. Nothing more is written; records
+Set `FLAG_OVERRIDES=notice-recording=off` and restart (this also stops
+account history and the add-in version group). Nothing more is written; records
 expire within 90 days, or drop the collection: `db.bridges.drop()`.
 
 Rolling back to 0.61.x leaves the collection in place. 0.61 does not know

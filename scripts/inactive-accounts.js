@@ -26,6 +26,7 @@
 // at a mail limit, or the run was refused; 2 usage error. Output is counts
 // only: no user names, email addresses or ids.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
@@ -171,12 +172,13 @@ async function main(o) {
     path: path.join(__dirname, '..', '.env'),
     quiet: true,
   });
+  config.reload();
   const preview = require('../src/services/preview');
   if (preview.enabled())
     throw new Refused(
       'refused in preview mode (PREVIEW_MODE=1): run it in the live app'
     );
-  if (o.apply && !(process.env.MAIL_SERVER && process.env.MAIL_USER))
+  if (o.apply && !(config.get().MAIL_SERVER && config.get().MAIL_USER))
     throw new Refused(
       '--apply needs the mail settings (MAIL_SERVER, MAIL_USER)'
     );

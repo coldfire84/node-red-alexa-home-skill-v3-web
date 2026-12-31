@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Early answers: a command that will obviously fail is answered at once
 ///////////////////////////////////////////////////////////////////////////
@@ -40,12 +41,13 @@
 //                        deviceOffline), outcome notAnswering, except one a
 //                        minute that goes the normal way (the probe). Any
 //                        message from the account's Node-RED closes it.
-// Rules 1 to 5 follow FAST_ANSWERS, rule 7 FAST_ANSWERS_SILENT: off (the
-// default), log (decide and count, change nothing; rule 1 included) or on.
+// The flag fast-answers (config/flags.json) sets both: off, log (decide
+// and count, change nothing; rule 1 included), silent (rule 7 answers,
+// rules 1 to 5 count) or on.
 //
 // Bridge records. Rules 3 to 5 read the account's bridge records
 // (bridgeRecords: enabled(), loadAsync(), noteLegacy(); services/bridges.js,
-// on with RECORD_BRIDGES=1), so that offline bridges and older add-ins are
+// on with the flag notice-recording), so that offline bridges and older add-ins are
 // still known after a restart. Without them rules 3 to 5 are off; rules 1
 // and 7 work without them. A bridge is a Node-RED install of add-in 0.5 or
 // later; its install ID (the topic level and the marker) is the bridge ID.
@@ -165,21 +167,13 @@ const NO_RECORDS = {
   noteLegacy: () => {},
 };
 
-const warned = new Set();
-/** A switch's mode from the environment: off, log or on (anything else off). */
-function modeFromEnv(name) {
-  const raw = process.env[name];
-  const value =
-    raw === undefined ? 'off' : String(raw).trim().toLowerCase() || 'off';
-  if (MODES.includes(value)) return value;
-  if (!warned.has(name)) {
-    warned.add(name);
-    logger.log(
-      'warn',
-      '[Fast answers] ' + name + ' is not off, log or on: off'
-    );
-  }
-  return 'off';
+/**
+ * The modes of the two rule sets from the flag fast-answers
+ * (config/features.js): offline (rules 1 to 5) and silent (rule 6), each
+ * off, log or on.
+ */
+function modesFromFlag() {
+  return require('../config/features').fastAnswersModes();
 }
 
 /** A device id as the lists and commands are compared: canonical text. */
@@ -192,8 +186,8 @@ function createFastAnswers(options = {}) {
   const settings = Object.assign(
     {
       now: Date.now,
-      fastMode: () => modeFromEnv('FAST_ANSWERS'),
-      silentMode: () => modeFromEnv('FAST_ANSWERS_SILENT'),
+      fastMode: () => modesFromFlag().offline,
+      silentMode: () => modesFromFlag().silent,
       bridgeRecords: NO_RECORDS,
       // Whether a bridge had a duplicate-bridge incident in the last
       // 30 minutes (duplicate-installs.js)
@@ -201,7 +195,7 @@ function createFastAnswers(options = {}) {
         require('./duplicate-installs').recentIncident(username, bridgeId),
       // The availability/+/+ grant on the current connection
       subscriptionState: () => null,
-      serviceUser: () => process.env.MQTT_USER,
+      serviceUser: () => config.get().MQTT_USER,
       maxAccounts: MAX_ACCOUNTS,
       maxRecords: MAX_RECORDS,
     },
@@ -919,7 +913,7 @@ function createFastAnswers(options = {}) {
 
 module.exports = Object.assign(createFastAnswers(), {
   createFastAnswers,
-  modeFromEnv,
+  modesFromFlag,
   RULES,
   RESULTS,
   MODES,

@@ -16,7 +16,6 @@ answers 404 for `/metrics`.
 | Setting        | Default     | What it does                                                              |
 | -------------- | ----------- | ------------------------------------------------------------------------- |
 | `METRICS_PORT` | `9464`      | The port of the listener. `0` turns it off.                               |
-| `METRICS_HOST` | `127.0.0.1` | The address it binds to: `127.0.0.1` or `::1`. Any other value is ignored with a warning. |
 
 Rules, for every release:
 
@@ -25,9 +24,9 @@ Rules, for every release:
 - nginx has no `location` for `/metrics` or for port 9464, and must not
   proxy to it. Do not add one until a scraper is chosen and the way it
   reaches the endpoint is decided (see below).
-- `METRICS_HOST` accepts only a loopback address. When a scraper is added,
-  binding to an internal Docker network that only the scraper joins needs
-  a code change as well as the setting.
+- It always binds to 127.0.0.1 (from 0.62 `METRICS_HOST` is no longer
+  read). When a scraper is added, binding to an internal Docker network
+  that only the scraper joins needs a code change.
 - After a release, check from outside the host, over IPv4 and IPv6, that
   port 9464 does not answer:
 

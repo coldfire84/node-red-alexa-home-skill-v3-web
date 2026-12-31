@@ -11,39 +11,34 @@
 // - Unknown after a service restart is never shown as offline.
 // - An add-in before 0.5 reports no status: its record ("legacy") is shown
 //   as one row, only when no 0.5 bridge is recorded.
-// - ADD_IN_LATEST names the newest add-in release. Unset, no update line is
-//   shown and the older add-in line names no version.
+// - The add-in releases (config/add-in-releases.json) give the newest
+//   release and the oldest supported one: a bridge on an older add-in
+//   shows an update line, one below the oldest supported says it is no
+//   longer supported, and a release with a known problem says so.
 //
 // The connection history covers the last 7 days (UTC days, today
 // included): online periods from the record's history, gaps between them
 // shorter than two minutes joined (a reconnect is not an outage).
 ///////////////////////////////////////////////////////////////////////////
 const bridges = require('./bridges');
+const releases = require('../config/add-in-releases');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SETTLE_MS = 2 * 60 * 1000;
 const JOIN_MS = 2 * 60 * 1000;
 const HISTORY_DAYS = 7;
 const RECENT_MS = 30 * DAY_MS;
-const RELEASE = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
 
 const time = (d) => (d ? new Date(d).getTime() : NaN);
 
-/** The newest add-in release, from ADD_IN_LATEST, or null. */
-function latestFromEnv() {
-  const v = String(process.env.ADD_IN_LATEST || '').trim();
-  return RELEASE.test(v) ? v : null;
+/** The newest add-in release (config/add-in-releases.json). */
+function latestRelease() {
+  return releases.releases().latest;
 }
 
-/** Whether release a is older than release b (both x.y.z). */
+/** Whether release a is older than release b (both x.y.z, compared by number). */
 function older(a, b) {
-  const x = RELEASE.exec(a || '');
-  const y = RELEASE.exec(b || '');
-  if (!x || !y) return false;
-  for (let i = 1; i <= 3; i += 1) {
-    if (Number(x[i]) !== Number(y[i])) return Number(x[i]) < Number(y[i]);
-  }
-  return false;
+  return releases.compare(a, b) === -1;
 }
 
 /** Online periods within [from, to], closed, sorted, short gaps joined. */
@@ -86,7 +81,7 @@ function gapsOf(periods, from, nowMs, status) {
 
 /**
  * The page's view of the account's bridges.
- * records: from bridges.forAccountAsync(); enabled: RECORD_BRIDGES on;
+ * records: from bridges.forAccountAsync(); enabled: bridge records on;
  * lastSeen: the account's lastSeen.nodeRed; latest: newest add-in or null.
  */
 function viewOf({
@@ -94,8 +89,9 @@ function viewOf({
   enabled = true,
   lastSeen = null,
   now = new Date(),
-  latest = latestFromEnv(),
+  latest = latestRelease(),
 } = {}) {
+  const data = Object.assign({}, releases.releases(), latest ? { latest } : {});
   const nowMs = time(now);
   const seen = Number.isFinite(time(lastSeen)) ? new Date(lastSeen) : null;
   const view = {
@@ -154,6 +150,8 @@ function viewOf({
       since: status === 'unknown' && r.sinceApprox ? null : since,
       version,
       update: latest && version && older(version, latest) ? latest : null,
+      // 'unsupported', 'problem', 'problem-no-update', 'update' or null
+      support: version ? releases.supportOf(version, data) : null,
       devices:
         typeof r.devices === 'number' && r.devices >= 0 ? r.devices : null,
       firstSeen,
@@ -300,7 +298,7 @@ function timelineSvg({
 module.exports = {
   viewOf,
   timelineSvg,
-  latestFromEnv,
+  latestRelease,
   older,
   periodsWithin,
   gapsOf,

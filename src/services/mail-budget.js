@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // An hourly ceiling on all mail this process sends, in two lanes
 ///////////////////////////////////////////////////////////////////////////
@@ -67,7 +68,7 @@ function clampShare(perHour, operationalPerHour, warn) {
  * is called for a share that had to be lowered and for a
  * MAIL_ACCOUNT_RESERVE that is set (it is ignored).
  */
-function settingsFrom(env = process.env, warn = logWarn) {
+function settingsFrom(env = config.get(), warn = logWarn) {
   const total = whole(env.MAIL_HOURLY_LIMIT);
   const perHour = total > 0 ? total : DEFAULT_PER_HOUR;
   const share = whole(env.MAIL_OPERATIONAL_PER_HOUR);
@@ -139,7 +140,7 @@ let process_;
 /** The one ceiling of this process, from env (any warning logged once). */
 function shared() {
   if (!process_) {
-    const settings = settingsFrom(process.env);
+    const settings = settingsFrom(config.get());
     // Already checked, so create() has nothing to warn about again
     process_ = create(Object.assign({ warn: () => {} }, settings));
   }
@@ -148,12 +149,12 @@ function shared() {
 
 /** The ceiling from MAIL_HOURLY_LIMIT, or the default. */
 function defaultPerHour() {
-  return settingsFrom(process.env, () => {}).perHour;
+  return settingsFrom(config.get(), () => {}).perHour;
 }
 
 /** The operational share from MAIL_OPERATIONAL_PER_HOUR, or the default. */
 function defaultOperationalPerHour() {
-  return settingsFrom(process.env, () => {}).operationalPerHour;
+  return settingsFrom(config.get(), () => {}).operationalPerHour;
 }
 
 module.exports = {

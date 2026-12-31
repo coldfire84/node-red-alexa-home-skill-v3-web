@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 var express = require('express');
 var adminRole = require('../services/admin-role');
 var router = express.Router();
@@ -81,7 +82,6 @@ function invalidRequest(message, code = 'invalid_request') {
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
 ///////////////////////////////////////////////////////////////////////////
 // Passport Configuration
 ///////////////////////////////////////////////////////////////////////////
@@ -205,8 +205,8 @@ router.get(
       user: req.user,
       linking: true,
       map: scopeMap,
-      brand: process.env.BRAND,
-      title: req.t('titles.linking') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.linking') + ' | ' + config.get().BRAND,
     });
   }
 );
@@ -227,8 +227,8 @@ router.use('/start', function (err, req, res, next) {
   res.status(400).render('pages/linking-error', {
     user: req.user,
     linking: true,
-    brand: process.env.BRAND,
-    title: req.t('linking.invalidHeading') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('linking.invalidHeading') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////

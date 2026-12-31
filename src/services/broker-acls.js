@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The pattern ACLs created at start-up (app.js), one per topic kind and
 // access value (services/mqtt-topics.js PATTERN_ACLS), the check of the
@@ -167,7 +168,7 @@ async function countSuperusersAsync(accounts) {
     const count = await accounts.countDocuments({
       superuser: true,
       password: { $type: 'string', $ne: '' },
-      username: { $ne: process.env.MQTT_USER },
+      username: { $ne: config.get().MQTT_USER },
     });
     if (count > 0)
       logger.log(

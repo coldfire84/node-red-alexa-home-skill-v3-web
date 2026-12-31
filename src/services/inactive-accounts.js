@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Unused accounts: an account not used for one year is deleted, after a
 // warning email 30 days before and a reminder 7 days before
@@ -111,9 +112,6 @@ const CLAIM_STALE_MS = DAY;
 const DELETION_STALE_MS = 15 * 60 * 1000;
 // Refused runs before a warning or reminder is recorded as undeliverable
 const REFUSED_RUNS = 3;
-// Until the privacy notice that states the one-year period takes effect,
-// real runs start no deletion for inactivity (see above)
-const NOTICE_LIVE = false;
 // Yield to the event loop every this many accounts read
 const YIELD_EVERY = 200;
 const FIELDS =
@@ -141,7 +139,7 @@ function trackingStartFrom(value) {
 
 // What the privacy notice and the emails state (see above)
 const SETTINGS = Object.freeze({
-  trackingStart: trackingStartFrom(process.env.INACTIVE_TRACKING_START),
+  trackingStart: new Date(MIN_TRACKING_START),
   months: 12,
   warnDays: 30,
   remindDays: 7,
@@ -293,7 +291,7 @@ function candidatesQuery(now, settings = SETTINGS) {
 /** The email for kind ('warning', 'reminder' or 'deleted'): { subject, text, html }. */
 function buildEmail(kind, account, deleteOn) {
   const words = i18n.translator(account.language || i18n.FALLBACK);
-  const brand = process.env.BRAND;
+  const brand = config.get().BRAND;
   const date = deleteOn ? words.formatDate(deleteOn) : '';
   const subjectKey = {
     warning: 'email.inactive.warnSubject',
@@ -309,7 +307,7 @@ function buildEmail(kind, account, deleteOn) {
       date,
       brand,
       username: account.username,
-      fqdn: process.env.WEB_HOSTNAME,
+      fqdn: config.get().WEB_HOSTNAME,
     },
     words
   );
@@ -1333,7 +1331,6 @@ module.exports = {
   warnDeleteOn,
   remindDeleteOn,
   addressKey,
-  NOTICE_LIVE,
   lastUseOf,
   dueAt,
   planFor,
@@ -1345,3 +1342,10 @@ module.exports = {
   newCounts,
   PreviewRefused,
 };
+// Until the privacy notice that states the one-year period takes effect,
+// real runs start no deletion for inactivity (see above): the flag
+// unused-account-emails, on from that day (config/features.js)
+Object.defineProperty(module.exports, 'NOTICE_LIVE', {
+  enumerable: true,
+  get: () => require('../config/features').unusedAccountEmails(),
+});

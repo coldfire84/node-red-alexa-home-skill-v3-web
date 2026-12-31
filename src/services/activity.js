@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Account history: per-account daily counts, kept in memory and written
 // once an hour
@@ -94,7 +95,8 @@ const OUTCOME = {
 };
 const PARTS = ['total', 'service', 'node_red', 'relay'];
 
-const enabledFromEnv = (env = process.env) => env.RECORD_TRAFFIC === '1';
+// The flag notice-recording (config/features.js); never in preview mode
+const enabledFromEnv = () => require('../config/features').recordNoticeData();
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 const dayDate = (day) => new Date(day + 'T00:00:00Z');
 /** The _id range of one account's documents. */
@@ -166,7 +168,7 @@ function createActivity(options = {}) {
       retryKeepMs: RETRY_KEEP_MS,
       retryAfterMs: RETRY_AFTER_MS,
       fenceMs: FENCE_MS,
-      serviceUser: () => process.env.MQTT_USER,
+      serviceUser: () => config.get().MQTT_USER,
     },
     options
   );

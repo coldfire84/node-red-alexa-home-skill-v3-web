@@ -28,32 +28,45 @@ const KEY = Symbol('csrfKey');
 const signedIn = (req) =>
   Boolean(req.session && req.isAuthenticated && req.isAuthenticated());
 
-/** The session's token; undefined when signed out. */
-function token(req) {
-  if (!signedIn(req) || typeof req.sessionID !== 'string' || !req[KEY])
+/** The session's token with key; undefined when signed out. */
+function tokenWith(req, key) {
+  if (!signedIn(req) || typeof req.sessionID !== 'string' || !key)
     return undefined;
   return crypto
-    .createHmac('sha256', req[KEY])
+    .createHmac('sha256', key)
     .update('csrf:' + req.sessionID)
     .digest('base64url');
 }
 
-/** True when the request carries the session's token. */
-function valid(req) {
-  const expected = token(req);
-  const given = (req.body && req.body[FIELD]) || req.get(HEADER);
-  if (typeof expected !== 'string' || typeof given !== 'string') return false;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(given);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+/** The session's token (with the current secret); undefined when signed out. */
+function token(req) {
+  return tokenWith(req, req[KEY] && req[KEY][0]);
 }
 
-/** Middleware: the key for this app's tokens (the session secret). */
+/**
+ * True when the request carries the session's token. A token made with
+ * the previous cookie secret (COOKIE_SECRET_PREVIOUS) still counts, so a
+ * page left open across a rotation keeps working.
+ */
+function valid(req) {
+  const given = (req.body && req.body[FIELD]) || req.get(HEADER);
+  if (typeof given !== 'string') return false;
+  const b = Buffer.from(given);
+  return (req[KEY] || []).some((key) => {
+    const expected = tokenWith(req, key);
+    if (typeof expected !== 'string') return false;
+    const a = Buffer.from(expected);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+}
+
+/** Middleware: the keys for this app's tokens (the session secrets, current first). */
 function keyedBy(secret) {
-  if (typeof secret !== 'string' || secret === '')
+  const keys = Array.isArray(secret) ? secret : [secret];
+  if (keys.length === 0 || keys.some((k) => typeof k !== 'string' || k === ''))
     throw new Error('the CSRF token needs the session secret');
   return function (req, res, next) {
-    req[KEY] = secret;
+    req[KEY] = keys;
     next();
   };
 }

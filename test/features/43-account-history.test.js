@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Account history (services/activity.js): each figure counted per account
 // and day, usernames resolved at the write, superusers, disabled and
 // unknown accounts dropped, the hourly write as unordered bulk upserts in
@@ -508,10 +509,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.deepEqual(life.since, new Date('2026-03-01T00:00:00Z'));
   });
 
-  await t.test('off by default: nothing is counted without RECORD_TRAFFIC=1', async () => {
-    assert.equal(activity.enabledFromEnv({}), false);
-    assert.equal(activity.enabledFromEnv({ RECORD_TRAFFIC: 'yes' }), false);
-    assert.equal(activity.enabledFromEnv({ RECORD_TRAFFIC: '1' }), true);
+  await t.test('off by default: nothing is counted until the flag notice-recording is on', async () => {
+    assert.equal(activity.enabledFromEnv(), false);
+    try {
+      testFlags.set('notice-recording', 'on');
+      assert.equal(activity.enabledFromEnv(), true);
+    } finally {
+      testFlags.reset();
+    }
     const off = activity.createActivity({ enabled: () => false });
     off.command({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' }, 'alexa', 'success');
     off.stateUpdate('someone');

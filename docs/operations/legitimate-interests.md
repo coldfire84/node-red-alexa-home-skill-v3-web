@@ -30,7 +30,7 @@ commands list looks them up within the account when the page is built.
 - The user sees it in My Account and gets it in the data export.
 - Deleted with the account (`src/services/personal-data.js`).
 - Not used for marketing or profiling, and not shared.
-- Off unless `RECORD_TRAFFIC=1`.
+- Recorded from 5 January 2027 (the flag `notice-recording`).
 
 ## Bridge records
 
@@ -61,7 +61,7 @@ can see which bridge is offline and fix it. The records hold no device names, no
 - Online periods limited to 30 days and 60 entries.
 - The user sees them in My Devices and gets them in the data export.
 - Not used for marketing or profiling, and not shared.
-- Off unless `RECORD_BRIDGES=1`.
+- Recorded from 5 January 2027 (the flag `notice-recording`).
 
 ## Objecting
 

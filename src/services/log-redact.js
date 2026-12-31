@@ -128,9 +128,26 @@ const GOOGLE_TOKEN = /\bya29\.[A-Za-z0-9._-]+/g;
 // Login with Amazon access and refresh tokens, wherever they appear
 const AMAZON_TOKEN = /Atz[ar]\|[A-Za-z0-9._~+/=|-]+/g;
 
+// The values of the service's own secrets (config/settings.js registers
+// them), masked wherever they appear, whatever logged them
+let secretValues = [];
+/** Sets the secret values to mask (at least 8 characters each). */
+function registerSecrets(values) {
+  secretValues = (Array.isArray(values) ? values : [])
+    .filter((v) => typeof v === 'string' && v.length >= 8)
+    .sort((a, b) => b.length - a.length);
+}
+
+function maskSecrets(text) {
+  let out = text;
+  for (const secret of secretValues)
+    if (out.includes(secret)) out = out.split(secret).join(REDACTED);
+  return out;
+}
+
 function redact(text) {
   if (typeof text !== 'string') return text;
-  return redactLoosePairs(redactJsonPairs(text))
+  return redactLoosePairs(redactJsonPairs(maskSecrets(text)))
     .replace(DUP_KEY, '$1{ ' + REDACTED + ' }')
     .replace(CAST_VALUE, '$1' + REDACTED)
     .replace(AUTH_HEADER_VALUE, '$1 ' + REDACTED)
@@ -171,4 +188,4 @@ function redactValue(value, key, depth = 0, seen = new WeakSet()) {
   return copy;
 }
 
-module.exports = { redact, redactValue, REDACTED };
+module.exports = { redact, redactValue, registerSecrets, REDACTED };

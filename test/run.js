@@ -229,6 +229,9 @@ test('web app (' + SRC + ')', async (t) => {
             // admin-role.js), so the service account can sign in as an
             // admin: a file that signs in with an admin account ends it
             await resetAdminCutoverAsync(mongoose);
+            // Revisions with feature flags: each file starts with them as
+            // the file has them, before the privacy notice date
+            if (fs.existsSync(path.join(SRC, 'config', 'flags.js'))) require('./flags').reset();
             try {
               await require(path.join(dir, file))(recording(ft, suite + ' / ' + file), ctx);
             } catch (e) {

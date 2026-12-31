@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The unused-account job (services/inactive-accounts.js) as a scheduled
 // task: daily at 03:00 UTC by default, off until an admin switches it on.
@@ -28,7 +29,7 @@ const DEFAULTS = {
 };
 
 /** The caps for a run, from env; a LimitError when one does not parse. */
-function limitsFrom(env = process.env) {
+function limitsFrom(env = config.get()) {
   const value = (name) =>
     env[name] === undefined ? DEFAULTS[name] : String(env[name]).trim();
   try {
@@ -163,9 +164,12 @@ const task = {
     'Deletes accounts not used for 1 year, after a warning email and a reminder email.',
   hourUtc: 3,
   needs: ['mail'],
-  confirm: job.NOTICE_LIVE
-    ? 'A run sends warning emails and deletes accounts.'
-    : 'A run finishes deletions that have already started and sends their confirmation emails.',
+  // Read when asked: it changes on the privacy notice date
+  get confirm() {
+    return job.NOTICE_LIVE
+      ? 'A run sends warning emails and deletes accounts.'
+      : 'A run finishes deletions that have already started and sends their confirmation emails.';
+  },
   reasons: ['mail limit', 'mail unavailable'],
   // Run now from the Admin page confirms these counts (services/
   // scheduled-tasks.js): emails and deletions, as a real run now would do

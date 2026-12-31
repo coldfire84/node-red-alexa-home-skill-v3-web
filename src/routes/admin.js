@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const express = require('express');
 const bodyParser = require('body-parser');
 const Account = require('../models/account');
@@ -25,7 +26,7 @@ const { parseRedirectUrls } = require('../services/web-utils');
 // Variables
 ///////////////////////////////////////////////////////////////////////////
 // MQTT Settings  =========================================
-const mqtt_user = process.env.MQTT_USER;
+const mqtt_user = config.get().MQTT_USER;
 ///////////////////////////////////////////////////////////////////////////
 // Main
 ///////////////////////////////////////////////////////////////////////////
@@ -63,8 +64,8 @@ router.get(
           oauth: stored && stored.oauth ? Object.assign({ at: stored.computedAt }, stored.oauth) : null,
           F: require('../services/admin-format'),
           secretEnding,
-          brand: process.env.BRAND,
-          title: 'OAuth services | ' + process.env.BRAND,
+          brand: config.get().BRAND,
+          title: 'OAuth services | ' + config.get().BRAND,
         });
       } else {
         res.redirect(403, '/');
@@ -268,8 +269,8 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       now,
       // The Edit dialog's country field
       countrySelect: true,
-      brand: process.env.BRAND,
-      title: 'Accounts | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Accounts | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Users] Error rendering page', { error: e && e.name });
@@ -345,7 +346,7 @@ async function analyticsLocalsAsync(req, stats) {
     runtime,
     bridges: stats && stats.nodeRed,
     fleet,
-    latest: require('../services/bridge-view').latestFromEnv(),
+    latest: require('../services/bridge-view').latestRelease(),
     top,
     sort,
     tasks,
@@ -417,8 +418,8 @@ router.get(
         user: req.user,
         status: await adminResend.statusAsync(),
         options: adminResend.options,
-        brand: process.env.BRAND,
-        title: 'Sync devices to Alexa and Google | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: 'Sync devices to Alexa and Google | ' + config.get().BRAND,
       });
     } catch (e) {
       logger.log('error', '[Admin Resend] Error rendering page', {
@@ -608,8 +609,8 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
       categories: stored && stored.devices ? stored.devices.categories.map((c) => c.name).filter((n) => /^[A-Z_]+$/.test(n)) : [],
       counts: Object.fromEntries(DEVICE_VIEWS.map((v, i) => [v, counts[i]])),
       list: { view, q, s, account, category, sort, dir, compact, page, pages, total, limit },
-      brand: process.env.BRAND,
-      title: 'Devices | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: 'Devices | ' + config.get().BRAND,
     });
   } catch (e) {
     logger.log('error', '[Admin Devices] Error rendering page', { error: e && e.name });

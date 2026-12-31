@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Deleting an account: one deletion for a person deleting their own
 // account in My Account (routes/default.js, DELETE /account/:user_id), the
@@ -42,7 +43,7 @@ const platformUnlink = () => require('./platform-unlink');
 
 // The MQTT service account's username (MQTT_USER), or null
 function serviceUsername() {
-  const name = process.env.MQTT_USER;
+  const name = config.get().MQTT_USER;
   return typeof name === 'string' && name !== '' ? name : null;
 }
 

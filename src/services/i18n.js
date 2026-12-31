@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The site's languages: message files in src/locales (one per language,
 // regional files holding only what differs from their base language), read
@@ -48,7 +49,7 @@ const REGIONAL_FILES = { 'en-US': 'en', 'es-MX': 'es', 'pt-PT': 'pt' };
 // A pseudo-language for tests only: every message marked and accented, so a
 // page in it shows any text that does not come from the message files
 const PSEUDO = 'en-XA';
-const pseudoEnabled = () => process.env.NODE_ENV === 'test';
+const pseudoEnabled = () => config.get().NODE_ENV === 'test';
 
 // Values put into messages: escaped in tHtml only
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

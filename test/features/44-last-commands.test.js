@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Last commands (services/recent-commands.js): the last 20 per account,
 // at most the configured number of accounts (least recently used dropped
 // first), dropped after 24 hours with no command by the sweep and ignored
@@ -88,9 +89,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.ok(r.add('a', cmd(3)));
   });
 
-  await t.test('nothing without RECORD_TRAFFIC=1, and empty after a restart', () => {
-    assert.equal(recent.enabledFromEnv({}), false);
-    assert.equal(recent.enabledFromEnv({ RECORD_TRAFFIC: '1' }), true);
+  await t.test('nothing until the flag notice-recording is on, and empty after a restart', () => {
+    assert.equal(recent.enabledFromEnv(), false);
+    try {
+      testFlags.set('notice-recording', 'on');
+      assert.equal(recent.enabledFromEnv(), true);
+    } finally {
+      testFlags.reset();
+    }
     const off = createRecentCommands({ enabled: () => false });
     assert.equal(off.add('a', cmd(1)), null);
     assert.equal(off.size(), 0);

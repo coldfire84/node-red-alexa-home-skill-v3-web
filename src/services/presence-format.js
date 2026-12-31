@@ -45,10 +45,14 @@ const DEVICE_ID_MAX_LENGTH = 256;
 const MAX_PAYLOAD_BYTES = 16 * 1024;
 const KEYS = ['status', 'schema', 'type', 'version', 'devices', 'runId'];
 
-// The add-in release lines this app knows, oldest first. A release of a
-// line counts as "<line>.x"; a release after the newest line as "later",
-// until its line is added here.
-const RELEASE_LINES = ['0.5'];
+// The add-in release lines this app knows, oldest first
+// (config/add-in-releases.json). A release of a line counts as
+// "<line>.x"; a release after the newest line as "later", until its line
+// is added there.
+const RELEASE_LINES = require('../config/add-in-releases')
+  .releases()
+  .releaseLines.slice()
+  .sort((a, b) => require('../config/add-in-releases').compare(a + '.0', b + '.0'));
 const BUCKETS = RELEASE_LINES.map((line) => line + '.x').concat([
   'later',
   'pre-release',

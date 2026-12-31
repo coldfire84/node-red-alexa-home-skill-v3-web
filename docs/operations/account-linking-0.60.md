@@ -122,14 +122,15 @@ is and say how many days it covers.
 
 Both must be 0. Admin, OAuth services must show a redirect list on every
 client that links (no **Host match only** chip). If the first count is
-not 0, release with `OAUTH_REDIRECT_CHECK=log` (below) and find which
-client and redirect_uri first.
+not 0, find which client and redirect_uri before the 0.62 release: from
+0.62 a different redirect_uri is always refused.
 
-### Log mode
+### Log mode (0.60 and 0.61 only)
 
-`OAUTH_REDIRECT_CHECK=log` (a restart of the web app) answers a code
-exchange with a different redirect_uri as 0.60 and 0.61 did, and logs it
-with `(log only, answered)`. Any other value, or none, refuses. It does
+In 0.60 and 0.61, `OAUTH_REDIRECT_CHECK=log` (a restart of the web app)
+answers a code exchange with a different redirect_uri and logs it with
+`(log only, answered)`. Any other value, or none, refuses. 0.62 no longer
+reads it and always refuses. It does
 not bring the host match back: a client with no list needs its URLs
 entered on Admin, OAuth services (no deploy).
 
@@ -139,9 +140,9 @@ entered on Admin, OAuth services (no deploy).
   Admin, Services. No deploy is needed. Existing links are not affected
   either way. From 0.62 an empty list refuses linking for the client; it
   no longer goes back to the host match.
-- **From 0.62, the token endpoint refuses a platform's exchanges.** Set
-  `OAUTH_REDIRECT_CHECK=log` and restart the web app, or roll the image
-  back to 0.61.x. No data changes either way.
+- **From 0.62, the token endpoint refuses a platform's exchanges.** Roll
+  the image back to 0.61.1 (which reads `OAUTH_REDIRECT_CHECK=log`). No
+  data changes.
 - **Anything else.** Roll the image back to 0.59.0, with the linking
   codes retired in between. 0.59 ignores the new fields and goes back to
   handing out and accepting the code stored on each grant, with no expiry.

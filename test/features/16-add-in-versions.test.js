@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // The add-in version group each account last reported in an availability message
 // (services/add-in-versions.js): off unless RECORD_ADDIN_VERSIONS=1; one
 // guarded update per readable online message, never awaited; only a fixed
@@ -29,8 +30,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('off by default: nothing is stored', async () => {
     const user = await fixtures.createUser();
-    const before = process.env.RECORD_ADDIN_VERSIONS;
-    delete process.env.RECORD_ADDIN_VERSIONS;
+    testFlags.set('notice-recording', 'off');
     try {
       const recorder = createAddInVersions();
       recorder.handle('availability/' + user.username + '/' + INSTALL, availability(), {});
@@ -38,7 +38,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       await new Promise((resolve) => setTimeout(resolve, 20));
       assert.deepEqual(await stored(user), { addInVersion: undefined, lastPresenceAt: undefined });
     } finally {
-      if (before !== undefined) process.env.RECORD_ADDIN_VERSIONS = before;
+      testFlags.reset();
     }
   });
 
@@ -143,8 +143,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   });
 
   await t.test('through the broker; in the export; counted on the statistics page', async () => {
-    const before = process.env.RECORD_ADDIN_VERSIONS;
-    process.env.RECORD_ADDIN_VERSIONS = '1';
+    testFlags.set('notice-recording', 'on');
     const user = await fixtures.createUser();
     try {
       broker.emit('message', 'availability/' + user.username + '/nrash-' + INSTALL, availability({ version: '0.5.9' }), {});
@@ -153,8 +152,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       }
       assert.equal((await stored(user)).addInVersion, '0.5.x');
     } finally {
-      if (before === undefined) delete process.env.RECORD_ADDIN_VERSIONS;
-      else process.env.RECORD_ADDIN_VERSIONS = before;
+      testFlags.reset();
     }
     const { exportAccountAsync } = require(path.join(SRC, 'services', 'account-export'));
     const data = await exportAccountAsync({ username: user.username });
@@ -190,14 +188,13 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.doesNotMatch(res.text, /are on older add-ins/);
     assert.match(res.text, /recording is off/);
     assert.match(res.text, /New add-in versions are not recorded because the broker has not granted the availability subscription\. Its state is [a-z ]+\./);
-    process.env.RECORD_ADDIN_VERSIONS = '1';
+    testFlags.set('notice-recording', 'on');
     try {
       adminStats.clearCache();
       const on = await admin.get('/admin/users?q=no-such-account');
       assert.doesNotMatch(on.text, /recording is off/);
     } finally {
-      if (before === undefined) delete process.env.RECORD_ADDIN_VERSIONS;
-      else process.env.RECORD_ADDIN_VERSIONS = before;
+      testFlags.reset();
     }
   });
 };

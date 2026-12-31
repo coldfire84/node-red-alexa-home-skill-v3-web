@@ -72,7 +72,7 @@ function debounceFromEnv(value, fallback) {
 
 const options = {
   // 0 sends at once (after the current request); unset or invalid: 3 s
-  debounceMs: debounceFromEnv(process.env.NOTIFY_DEBOUNCE_MS, 3000),
+  debounceMs: 3000,
   maxWaitMs: 15000,
   // After the Alexa skill is linked: the wait before the full device list
   // is sent, so it follows the AcceptGrant answer

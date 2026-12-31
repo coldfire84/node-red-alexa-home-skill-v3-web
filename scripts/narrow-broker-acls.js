@@ -76,6 +76,7 @@
 // Exit status: 0 done; 1 failed or refused; 2 usage error. Output is counts
 // only: no usernames, ids or topics. Running it again changes nothing.
 'use strict';
+const config = require('../src/config/settings');
 const path = require('path');
 const crypto = require('crypto');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
@@ -505,12 +506,12 @@ function rollbackReport(c, apply) {
  */
 async function connectBroker() {
   const mqtt = require('mqtt');
-  const port = process.env.MQTT_PORT || '1883';
+  const port = config.get().MQTT_PORT || '1883';
   const client = mqtt.connect(
-    process.env.MQTT_URL || 'mqtt://mosquitto:' + port,
+    config.get().MQTT_URL || 'mqtt://mosquitto:' + port,
     {
-      username: process.env.MQTT_USER,
-      password: process.env.MQTT_PASSWORD,
+      username: config.get().MQTT_USER,
+      password: config.get().MQTT_PASSWORD,
       clientId: 'NRSmartHome_narrow_' + crypto.randomBytes(4).toString('hex'),
       clean: true,
       reconnectPeriod: 0,
@@ -581,7 +582,7 @@ async function connectBroker() {
 
 /** The wait for the broker's ACL cache, in ms. */
 function cacheWaitMs() {
-  const seconds = Number(process.env.BROKER_ACL_CACHE_SECONDS || 30);
+  const seconds = Number(config.get().BROKER_ACL_CACHE_SECONDS);
   return (
     (Number.isFinite(seconds) && seconds >= 0 ? seconds : 30) * 1000 + 5000
   );
@@ -592,6 +593,7 @@ async function main(o) {
     path: path.join(__dirname, '..', '.env'),
     quiet: true,
   });
+  config.reload();
   if (require('../src/services/preview').enabled())
     throw new Refused(
       'refused in preview mode (PREVIEW_MODE=1): run it in the live app'
@@ -614,7 +616,7 @@ async function main(o) {
     const counts = await narrowAsync(mongoose.connection.db, {
       apply: o.apply,
       clearState: o['clear-state'],
-      serviceUser: process.env.MQTT_USER,
+      serviceUser: config.get().MQTT_USER,
       broker,
       waitAsync: () => {
         console.log(

@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // My Devices: the Node-RED panel (services/bridge-view.js and
 // views/fragments/bridges.ejs). One row per bridge in first-seen order,
 // status in words, offline settling, older add-ins, update lines, the
@@ -26,6 +27,26 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       },
       o
     );
+
+  await t.test('each row says whether its add-in is supported, has a known problem or has an update', () => {
+    const releases = require(path.join(SRC, 'config', 'add-in-releases'));
+    try {
+      releases.resetForTests({ schemaVersion: 1, updated: '2026-12-31', latest: '0.5.4', oldestSupported: '0.5.1', releaseLines: ['0.5'], knownProblems: [{ version: '0.5.2', summary: 'Example' }, { version: '0.5.4', summary: 'Example' }] });
+      const v = view.viewOf({
+        now: NOW,
+        records: [
+          record({ bridgeId: 'a0000001', version: '0.5.0' }),
+          record({ bridgeId: 'a0000002', version: '0.5.2' }),
+          record({ bridgeId: 'a0000003', version: '0.5.3' }),
+          record({ bridgeId: 'a0000004', version: '0.5.4' }),
+        ],
+      });
+      assert.deepEqual(v.rows.map((r) => r.support), ['unsupported', 'problem', 'update', 'problem-no-update']);
+      assert.equal(v.latest, '0.5.4');
+    } finally {
+      releases.resetForTests();
+    }
+  });
 
   await t.test('rows keep first-seen order and show status in words', () => {
     const v = view.viewOf({
@@ -161,11 +182,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test(
     'the page: rows, offline help, and the last-seen line with the flag off',
     async () => {
-      const was = process.env.RECORD_BRIDGES;
       const user = await fixtures.createUser();
     const ago = (ms) => new Date(Date.now() - ms);
       try {
-        process.env.RECORD_BRIDGES = '1';
+        testFlags.set('notice-recording', 'on');
         await mongoose.connection
           .collection('bridges')
           .insertMany([
@@ -192,13 +212,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         assert.match(page, /data-bridge-status="offline"/);
         assert.match(page, /help\/troubleshoot\/node-disconnected/);
         assert.match(page, /id="bridge-history"/);
-        process.env.RECORD_BRIDGES = '0';
+        testFlags.set('notice-recording', 'off');
         const off = (await agent.get('/devices')).text;
         assert.doesNotMatch(off, /Bridge cafe/);
         assert.match(off, /Not connected yet|Last seen|Seen today/);
       } finally {
-        if (was === undefined) delete process.env.RECORD_BRIDGES;
-        else process.env.RECORD_BRIDGES = was;
+        testFlags.reset();
         await mongoose.connection
           .collection('bridges')
           .deleteMany({ username: user.username });

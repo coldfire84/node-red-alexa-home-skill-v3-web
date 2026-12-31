@@ -1,12 +1,13 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The internal metrics endpoint
 ///////////////////////////////////////////////////////////////////////////
 // A second HTTP listener in the web process, separate from the Express app,
 // answering GET /metrics with the service metrics (services/metrics.js) in
 // the Prometheus text format 0.0.4. It is for internal use only:
-//   - it binds to METRICS_HOST, 127.0.0.1 by default, so inside the
-//     container only the process itself (docker exec) can reach it;
+//   - it binds to 127.0.0.1, so inside the container only the process
+//     itself (docker exec) can reach it;
 //   - METRICS_PORT is 9464 by default; 0 turns the listener off;
 //   - the compose file must never publish the port, and nginx has no
 //     location for it (docs/operations/metrics.md).
@@ -19,28 +20,18 @@ const logger = require('../loaders/logger');
 
 const DEFAULT_PORT = 9464;
 const DEFAULT_HOST = '127.0.0.1';
-const LOOPBACK = ['127.0.0.1', '::1'];
 
-/** { port, host } from the environment; port null when switched off. */
-function settingsFromEnv(env = process.env) {
+/** { port, host } from the settings; port null when switched off. */
+function settingsFromEnv(env = config.get()) {
   const raw = env.METRICS_PORT;
   let port = DEFAULT_PORT;
   if (raw !== undefined && String(raw).trim() !== '') {
     const n = Number(raw);
     port = Number.isInteger(n) && n >= 0 && n <= 65535 ? n : DEFAULT_PORT;
   }
-  // Loopback only: any other address is refused and the default used, so
-  // a setting cannot put the endpoint on the container's network
-  const asked =
-    typeof env.METRICS_HOST === 'string' ? env.METRICS_HOST.trim() : '';
-  let host = DEFAULT_HOST;
-  if (LOOPBACK.includes(asked)) host = asked;
-  else if (asked !== '')
-    require('../loaders/logger').log(
-      'warn',
-      '[Metrics] METRICS_HOST is not a loopback address: 127.0.0.1 is used'
-    );
-  return { port: port === 0 ? null : port, host };
+  // Loopback only, so no setting can put the endpoint on the container's
+  // network
+  return { port: port === 0 ? null : port, host: DEFAULT_HOST };
 }
 
 /** The request handler for metrics (an object with textAsync, contentType). */

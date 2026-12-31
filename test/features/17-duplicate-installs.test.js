@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Two copies of one Node-RED install replacing each other
 // (services/duplicate-installs.js): two runIds taking turns on one install
 // open an incident, kept in memory; one email per incident to the account
@@ -249,8 +250,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('wired to the broker, and counted on the statistics page', async () => {
     const user = await fixtures.createUser();
-    const before = process.env.EMAIL_DUPLICATE_INSTALLS;
-    delete process.env.EMAIL_DUPLICATE_INSTALLS;
+    testFlags.set('duplicate-bridge-emails', 'off');
     const start = dup.summary().incidents;
     try {
       for (const run of [RUN_A, RUN_B, RUN_A]) {
@@ -258,7 +258,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       }
       assert.equal(dup.summary().incidents, start + 1);
     } finally {
-      if (before !== undefined) process.env.EMAIL_DUPLICATE_INSTALLS = before;
+      testFlags.reset();
     }
     await Account.updateOne({ _id: user._id }, { $set: { duplicateInstallNotice: { sentAt: new Date() } } });
     const adminStats = require(path.join(SRC, 'services', 'admin-stats'));

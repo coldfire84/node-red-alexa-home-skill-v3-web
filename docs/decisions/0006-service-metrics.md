@@ -41,7 +41,8 @@ Option 1, version 0.16.1 (checked current on 2026-12-30).
 - One module owns every instrument. Each command is counted in one call
   (`usage.command`) that updates the registry and the stored daily totals
   with the same bucket, so the two agree.
-- A separate listener on 127.0.0.1:9464 (`METRICS_HOST`, `METRICS_PORT`),
+- A separate listener on 127.0.0.1:9464 (`METRICS_PORT`; from 0.62 the
+  address is fixed in code),
   never published (docs/operations/metrics.md).
 
 ## Consequences

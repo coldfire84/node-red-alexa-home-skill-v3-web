@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const mqtt = require('mqtt');
 const noteBrokerMessage = require('../services/last-seen').noteBrokerMessage;
 const usage = require('../services/usage');
@@ -16,10 +17,10 @@ const fastAnswers = require('../services/fast-answers');
 // Variables
 ///////////////////////////////////////////////////////////////////////////
 // MQTT ENV variables========================
-const mqtt_user = process.env.MQTT_USER;
-const mqtt_password = process.env.MQTT_PASSWORD;
-const mqtt_port = process.env.MQTT_PORT || '1883';
-const mqtt_url = process.env.MQTT_URL || 'mqtt://mosquitto:' + mqtt_port;
+const mqtt_user = config.get().MQTT_USER;
+const mqtt_password = config.get().MQTT_PASSWORD;
+const mqtt_port = config.get().MQTT_PORT || '1883';
+const mqtt_url = config.get().MQTT_URL || 'mqtt://mosquitto:' + mqtt_port;
 // Google EXECUTE requests waiting for Node-RED's answers
 const googleExecute = require('../services/google-execute');
 // Alexa and Google commands waiting for Node-RED's acknowledgement
@@ -89,8 +90,8 @@ const subscriptions =
       onChange: () => availability.update(),
       // Only with early answers: their view reads the end of the replay
       after:
-        fastAnswers.modeFromEnv('FAST_ANSWERS') === 'off' &&
-        fastAnswers.modeFromEnv('FAST_ANSWERS_SILENT') === 'off'
+        fastAnswers.modesFromFlag().offline === 'off' &&
+        fastAnswers.modesFromFlag().silent === 'off'
           ? {}
           : mqttTopics.SUBSCRIBE_AFTER,
     }

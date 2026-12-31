@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Service analytics: the page of a count
 // (services/count-results.js). On the live site it shows the stored
@@ -37,8 +38,8 @@ function countPage({
 }) {
   const base = (req) => ({
     user: req.user,
-    brand: process.env.BRAND,
-    title: heading + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: heading + ' | ' + config.get().BRAND,
   });
   const extra = async (req, figures) =>
     locals ? await locals(req, figures) : {};

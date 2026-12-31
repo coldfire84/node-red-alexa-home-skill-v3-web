@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Anonymous daily usage totals
 ///////////////////////////////////////////////////////////////////////////
@@ -127,7 +128,7 @@ function msFromEnv(value, fallback) {
 }
 /** How long each platform waits for an answer (see the comment above). */
 const DEADLINE_MS = {
-  alexa: msFromEnv(process.env.ALEXA_COMMAND_DEADLINE_MS, 1500),
+  alexa: 1500,
   google: 2000,
 };
 // Retries of one request (same messageId or requestId) count once. When
@@ -615,7 +616,7 @@ function createUsage(options = {}) {
 
   /** A state report from an account's Node-RED (not the service account). */
   function stateReport(username) {
-    if (username && username === process.env.MQTT_USER) return;
+    if (username && username === config.get().MQTT_USER) return;
     add('stateReports.received');
     metrics.stateUpdate();
     if (typeof username === 'string') activity.stateUpdate(username);

@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const nodeRedAlerts = require('../loaders/mqtt').alerts;
 const logger = require('../loaders/logger');
 const Devices = require('../models/devices');
@@ -271,7 +272,7 @@ async function alertStateLimitReached(username, endpointId) {
         device.friendlyName +
         '] ' +
         'API Rate limiter triggered. You will be unable to view state in Alexa App for up to 1 hour. Please refrain from leaving Alexa App open/ polling for extended periods, see https://' +
-        process.env.WEB_HOSTNAME +
+        config.get().WEB_HOSTNAME +
         '/help/troubleshoot/limits for more information.'
     );
   } catch (e) {

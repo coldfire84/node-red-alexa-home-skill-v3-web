@@ -13,16 +13,20 @@ longer reads it. The web app reads it for two things:
   recent `lastPresenceAt` show as "No recent version recorded": mostly older
   add-ins, but also 0.5 accounts whose report was not recorded. Writes are
   limited per account (at most one an hour for the same group) in memory.
-  **Off unless `RECORD_ADDIN_VERSIONS=1`.**
+  **From 5 January 2027 (the flag `notice-recording`).**
 
 ## The settings
 
-All feature switches are listed together in [Feature switches](feature-flags.md).
+Two feature flags turn these on from 5 January 2027, when Privacy Policy
+revision 3 takes effect; nothing needs to be set. See [Settings](settings.md).
 
-| Variable | Values | Default |
-|---|---|---|
-| `RECORD_ADDIN_VERSIONS` | `1` to record the version group per account; anything else, or unset, records nothing | unset (off) |
-| `EMAIL_DUPLICATE_INSTALLS` | `1` to email an account's owner when two copies of one of its Node-RED installs keep replacing each other; anything else, or unset, only counts it | unset (off) |
+| Flag | What it does |
+|---|---|
+| `notice-recording` | Records the version group per account (and the bridge records and account history). Before the date, nothing is recorded. |
+| `duplicate-bridge-emails` | Emails an account's owner when two copies of one of its Node-RED bridges keep replacing each other. Before the date, these cases are only counted. |
+
+The latest add-in release, the oldest supported one and known problems
+are in `src/config/add-in-releases.json`.
 
 ## Two copies of one install
 
@@ -34,7 +38,7 @@ starts. One runId, another, then the first again (A, B, A) on one install
 within 30 minutes opens an incident (in memory); 15 minutes without a
 change close it. A, B, C, A is not one.
 
-With `EMAIL_DUPLICATE_INSTALLS=1`, the owner gets one email per incident
+With `duplicate-bridge-emails` on, the owner gets one email per incident
 ("Two copies of your Node-RED are using the same connection to {{brand}}
 and keep replacing each other. Stop or disable the copy you no longer
 use."), at

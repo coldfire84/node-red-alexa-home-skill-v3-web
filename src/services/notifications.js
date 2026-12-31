@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Notifications: telling the admins that something needs them. The
 // scheduled tasks are its first user (task.failed); later features define
@@ -94,7 +95,7 @@ function emailChannel({
   return {
     name: 'email',
     minSeverity: 'warning',
-    available: () => Boolean(process.env.MAIL_SERVER && process.env.MAIL_USER),
+    available: () => Boolean(config.get().MAIL_SERVER && config.get().MAIL_USER),
     async deliverAsync(notice) {
       const admins = await accountModel()
         .find({
@@ -103,7 +104,7 @@ function emailChannel({
           admin: true,
           superuser: { $ne: true },
           type: { $ne: 'service' },
-          username: { $ne: process.env.MQTT_USER },
+          username: { $ne: config.get().MQTT_USER },
           email: { $type: 'string', $ne: '' },
         })
         .select('email')
@@ -152,7 +153,7 @@ function emailChannel({
 function createNotifications({
   model = () => require('../models/notification'),
   clock = () => new Date(),
-  strict = process.env.NODE_ENV === 'test',
+  strict = config.get().NODE_ENV === 'test',
   log = logger,
 } = {}) {
   const types = new Map();

@@ -151,6 +151,7 @@
   "devices.bridges.notReported": "adadface0166",
   "devices.bridges.offlineNote": "76f2479d1ba4",
   "devices.bridges.seenNote": "0456371686b1",
+  "devices.bridges.unsupported": "64edcc7e7980",
   "devices.changesSent": "619e9b50602e",
   "devices.colCapabilities": "9460f16ac9b5",
   "devices.delete": "e2d0a54968ea",

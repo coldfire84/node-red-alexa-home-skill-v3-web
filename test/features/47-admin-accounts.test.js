@@ -1,4 +1,5 @@
 'use strict';
+const testFlags = require('../flags');
 // Admin, Accounts: admins only; views with their counts, search,
 // filters, sorting with aria-sort, emails masked, the open row with the
 // last 30 days from accountdays, and no actions for the service account.
@@ -145,25 +146,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('the open row lists the account\'s bridges once RECORD_BRIDGES is on', async () => {
     const bridges = mongoose.connection.collection('bridges');
-    const before = process.env.RECORD_BRIDGES;
     const expireAt = new Date(Date.now() + 864e5);
     await bridges.insertMany([
       { username: zed.username, accountId: zed._id, bridgeId: '7f3a91c2', status: 'online', since: new Date(), version: '0.5.2', devices: 3, firstSeen: new Date(Date.now() - 5 * 864e5), expireAt },
       { username: zed.username, accountId: zed._id, bridgeId: 'legacy', status: 'unknown', lastTrafficAt: new Date(), firstSeen: new Date(), expireAt },
     ]);
     try {
-      delete process.env.RECORD_BRIDGES;
+      testFlags.set('notice-recording', 'off');
       let html = rowOf(await page('?q=zz-acct-one'), 'zz-acct-one');
       assert.doesNotMatch(html, /<h3 class="sub-h">Bridges/);
-      process.env.RECORD_BRIDGES = '1';
+      testFlags.set('notice-recording', 'on');
       html = rowOf(await page('?q=zz-acct-one'), 'zz-acct-one');
       assert.match(html, /<dt translate="no">Bridge 7f3a<\/dt><dd><span class="sp ok">Online<\/span> since [^<]+ · add-in 0\.5\.2 · 3 devices/);
       assert.match(html, /<dt translate="no">Add-in before 0\.5<\/dt><dd>Last answered /);
       html = rowOf(await page('?q=zz-acct-two'), 'zz-acct-two');
       assert.match(html, /No bridge recorded\./);
     } finally {
-      if (before === undefined) delete process.env.RECORD_BRIDGES;
-      else process.env.RECORD_BRIDGES = before;
+      testFlags.reset();
       await bridges.deleteMany({ accountId: zed._id });
     }
   });

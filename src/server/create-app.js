@@ -3,6 +3,7 @@
 // Kept separate from app.js (which connects to MongoDB/ MQTT and listens) so
 // the HTTP layer can be exercised in tests.
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 const path = require('path');
 const http = require('http');
 const express = require('express');
@@ -43,66 +44,7 @@ const INTERFACES_DIR = path.join(__dirname, '../interfaces');
 // Paths called by servers (Alexa Lambda, Google, Node-RED) rather than browsers
 const API_PATHS = ['/api', '/auth/exchange'];
 
-// Proxies trusted by default in production: one, the reverse proxy on the
-// same host (nginx in the documented set-up)
-const DEFAULT_TRUSTED_HOPS = 1;
-// More proxy hops than any real set-up has; a larger count trusts nearly
-// every address in X-Forwarded-For
-const MAX_TRUSTED_HOPS = 10;
-
-/**
- * Express's "trust proxy" setting from TRUST_PROXY: which proxies may set
- * X-Forwarded-For (and X-Forwarded-Proto), and so req.ip, which the rate
- * limiters count by, and req.secure, which secure cookies need. TRUST_PROXY
- * is a number of proxy hops in front of the app, or a comma-separated list
- * of proxy addresses and subnets (CIDR) or Express's names loopback,
- * linklocal and uniquelocal. Unset: one hop in production, none otherwise.
- * "true" (trust every proxy) is refused: any client could then choose the
- * address the rate limiters count by; so are more than MAX_TRUSTED_HOPS
- * hops and an empty list. Returns { value, problem }, where problem says
- * why TRUST_PROXY was not used, if it was not.
- */
-function trustProxySetting(text, production) {
-  const fallback = production ? DEFAULT_TRUSTED_HOPS : false;
-  const value = typeof text === 'string' ? text.trim() : '';
-  if (value === '') return { value: fallback };
-  if (/^\d+$/.test(value)) {
-    const hops = Number(value);
-    if (hops <= MAX_TRUSTED_HOPS) return { value: hops };
-    return {
-      value: fallback,
-      problem:
-        'TRUST_PROXY is more than ' +
-        MAX_TRUSTED_HOPS +
-        ' proxies in front of the app',
-    };
-  }
-  if (value.toLowerCase() === 'false') return { value: false };
-  if (value.toLowerCase() === 'true') {
-    return {
-      value: fallback,
-      problem:
-        'TRUST_PROXY=true would let any client set its own address; use a number of proxies or their addresses',
-    };
-  }
-  const list = value
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (list.length === 0) {
-    return { value: fallback, problem: 'TRUST_PROXY lists no proxies' };
-  }
-  try {
-    // Express checks each address and subnet when the setting is made
-    express().set('trust proxy', list);
-  } catch (e) {
-    return {
-      value: fallback,
-      problem: 'TRUST_PROXY is not a number or a list of addresses',
-    };
-  }
-  return { value: list };
-}
+const { trustProxySetting } = require('./trust-proxy');
 
 function headers() {
   return helmet({
@@ -137,7 +79,7 @@ function headers() {
 // arrive while it is being built wait for the same build
 function buildSitemap() {
   const smStream = new SitemapStream({
-    hostname: 'https://' + process.env.WEB_HOSTNAME + '/',
+    hostname: 'https://' + config.get().WEB_HOSTNAME + '/',
   });
   const pipeline = smStream.pipe(createGzip());
   const built = streamToPromise(pipeline);
@@ -267,7 +209,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.get('/manifest-v2.webmanifest', (req, res) => {
     res.type('application/manifest+json').send(
       JSON.stringify({
-        name: process.env.BRAND,
+        name: config.get().BRAND,
         icons: [
           { src: '/static/icon-v2-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/static/icon-v2-512.png', sizes: '512x512', type: 'image/png' },
@@ -284,7 +226,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(headers());
   // Enable req.flash support
   app.use(flash());
-  const trustProxy = trustProxySetting(process.env.TRUST_PROXY, production);
+  const trustProxy = trustProxySetting(config.get().TRUST_PROXY, production);
   if (trustProxy.problem) {
     logger.log(
       'error',
@@ -336,7 +278,7 @@ function createApp({ sessionStore, cookieSecret }) {
   // Browser requests that change state must come from this site
   app.use(
     sameOriginRequests({
-      allowedHosts: process.env.WEB_HOSTNAME ? [process.env.WEB_HOSTNAME] : [],
+      allowedHosts: config.get().WEB_HOSTNAME ? [config.get().WEB_HOSTNAME] : [],
       exemptPaths: API_PATHS,
     })
   );
@@ -403,7 +345,7 @@ function createApp({ sessionStore, cookieSecret }) {
       : [
           'User-agent: *',
           'Crawl-delay: 5',
-          'Sitemap: https://' + process.env.WEB_HOSTNAME + '/sitemap.xml',
+          'Sitemap: https://' + config.get().WEB_HOSTNAME + '/sitemap.xml',
         ]
   ).join('\n');
   app.get('/robots.txt', (req, res) => {
@@ -442,6 +384,7 @@ function createApp({ sessionStore, cookieSecret }) {
     englishOnly(),
     require('../routes/admin-tasks'),
     require('../routes/admin-data-requests'),
+    require('../routes/admin-settings'),
     require('../routes/admin')
   );
   app.use('/auth', require('../routes/auth')); // OAuth endpoints
@@ -496,7 +439,7 @@ function createApp({ sessionStore, cookieSecret }) {
       Object.assign(
         {
           user: req.user,
-          brand: process.env.BRAND,
+          brand: config.get().BRAND,
           status,
         },
         errorPage(status, req.t)
@@ -523,7 +466,7 @@ function errorStatus(err) {
 
 // What the error page says, in plain words, in the page's language
 function errorPage(status, t) {
-  const brand = process.env.BRAND;
+  const brand = config.get().BRAND;
   if (status === 429) {
     return {
       title: t('errors.tooMany.heading') + ' | ' + brand,

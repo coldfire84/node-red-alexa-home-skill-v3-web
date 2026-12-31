@@ -19,18 +19,23 @@ module.exports = async (t, { broker, SRC }) => {
     broker.subscribe = (filter, options, callback) => asked.push({ filter, options, callback });
     try {
       broker.emit('connect');
+      // With early answers counting (the flag fast-answers, log by
+      // default), availability/platform waits for the availability grant
       assert.deepEqual(
-        asked.map((a) => [a.filter, a.options.qos]),
+        asked.map((a) => [a.filter, a.options.qos]).filter(([f]) => f.startsWith('state') || f.startsWith('response') || f.startsWith('availability')),
         [
           ['state/#', 0],
           ['response/#', 0],
           ['availability/+/+', 0],
-          ['availability/platform', 0],
         ]
       );
       const availability = asked[2];
       assert.equal(subscriptions.state()['availability/+/+'].state, 'pending');
       availability.callback(null, [{ topic: 'availability/+/+', qos: 0 }]);
+      assert.ok(
+        asked.some((a) => a.filter === 'availability/platform' && a.options.qos === 0),
+        'availability/platform once availability/+/+ is granted'
+      );
       assert.deepEqual(subscriptions.state()['availability/+/+'], { state: 'granted', qos: 0 });
       assert.equal(nodeRedClients.summary().availabilitySubscription, 'granted');
       // The broker's ACL refuses it (return code 128)

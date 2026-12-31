@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////
 // Depends
 ///////////////////////////////////////////////////////////////////////////
+const config = require('../config/settings');
 var express = require('express');
 var adminRole = require('../services/admin-role');
 var router = express.Router();
@@ -120,8 +121,7 @@ const {
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
-//var debug = (process.env.ALEXA_DEBUG || false);
-var mqtt_user = process.env.MQTT_USER;
+var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
@@ -135,8 +135,8 @@ router.get('/', defaultLimiter, async (req, res) => {
   res.render('pages/index', {
     user: req.user,
     home: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.home') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.home') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -161,8 +161,8 @@ router.get('/about', defaultLimiter, async (req, res) => {
     user: req.user,
     about: true,
     credits: imageCredits,
-    brand: process.env.BRAND,
-    title: req.t('titles.about') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.about') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -173,8 +173,8 @@ router.get('/credits', defaultLimiter, async (req, res) => {
     user: req.user,
     // Only the photos the site shows; the others are kept for later
     credits: imageCredits.filter((c) => c.shown !== false),
-    brand: process.env.BRAND,
-    title: req.t('titles.credits') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.credits') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -192,9 +192,9 @@ router.get('/privacy', defaultLimiter, async (req, res) => {
   res.render('pages/privacy', {
     user: req.user,
     privacy: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.privacy') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.privacy') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 // Dismiss on the notice about a change to the Privacy Policy (header.ejs,
@@ -217,9 +217,9 @@ router.get('/tos', defaultLimiter, async (req, res) => {
   res.render('pages/tos', {
     user: req.user,
     tos: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.tos') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.tos') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -231,9 +231,9 @@ router.get('/login', defaultLimiter, async (req, res) => {
   res.render('pages/login', {
     user: req.user,
     login: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.login') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.login') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
     message: req.flash('error').map((m) => signInError(m, req.t)),
   });
 });
@@ -306,8 +306,8 @@ const signOutTarget = (req, next) =>
 function signOutPage(req, res, back) {
   res.render('pages/logout', {
     user: req.user,
-    brand: process.env.BRAND,
-    title: req.t('titles.logout') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.logout') + ' | ' + config.get().BRAND,
     next: isLocalPath(back, '/auth/start') ? back : '',
   });
 }
@@ -375,9 +375,9 @@ router.get('/new-user', defaultLimiter, async (req, res) => {
   res.render('pages/register', {
     user: req.user,
     newuser: true,
-    brand: process.env.BRAND,
-    title: req.t('titles.register') + ' | ' + process.env.BRAND,
-    fqdn: process.env.WEB_HOSTNAME,
+    brand: config.get().BRAND,
+    title: req.t('titles.register') + ' | ' + config.get().BRAND,
+    fqdn: config.get().WEB_HOSTNAME,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -624,16 +624,16 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
     res.render('pages/verify', {
       token: undefined,
       user: req.user,
-      brand: process.env.BRAND,
-      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.verify') + ' | ' + config.get().BRAND,
       message: message,
     });
   } else {
     res.render('pages/verify', {
       token: req.params.token,
       user: req.user,
-      brand: process.env.BRAND,
-      title: req.t('titles.verify') + ' | ' + process.env.BRAND,
+      brand: config.get().BRAND,
+      title: req.t('titles.verify') + ' | ' + config.get().BRAND,
       message: message,
     });
   }
@@ -811,8 +811,8 @@ router.get('/verify-resend', defaultLimiter, async (req, res) => {
   // sendPageView(req.path, 'Verify Resend', req.ip, req.headers['user-agent']);
   res.render('pages/verify-resend', {
     user: req.user,
-    brand: process.env.BRAND,
-    title: req.t('titles.verifyResend') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.verifyResend') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -864,16 +864,16 @@ router.get(
       res.render('pages/change-password', {
         token: undefined,
         user: req.user,
-        brand: process.env.BRAND,
-        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.changePassword') + ' | ' + config.get().BRAND,
         message: message,
       });
     } else {
       res.render('pages/change-password', {
         token: req.params.token,
         user: req.user,
-        brand: process.env.BRAND,
-        title: req.t('titles.changePassword') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.changePassword') + ' | ' + config.get().BRAND,
         message: message,
       });
     }
@@ -1048,8 +1048,8 @@ router.get('/lost-password', defaultLimiter, async (req, res) => {
     user: req.user,
     linking: Boolean(linkingNext),
     linkingNext: linkingNext,
-    brand: process.env.BRAND,
-    title: req.t('titles.lostPassword') + ' | ' + process.env.BRAND,
+    brand: config.get().BRAND,
+    title: req.t('titles.lostPassword') + ' | ' + config.get().BRAND,
   });
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -1077,7 +1077,7 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
       // scripts/rotate-service-password.js)
       var users = await Account.find({
         type: { $ne: 'service' },
-        username: { $ne: process.env.MQTT_USER },
+        username: { $ne: config.get().MQTT_USER },
         $or: [
           {
             email: email,
@@ -1146,8 +1146,8 @@ router.get(
         partsSvg: accountActivity.partsSvg,
         slowestPart: accountActivity.slowestPart,
         acc: true,
-        brand: process.env.BRAND,
-        title: req.t('titles.account') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.account') + ' | ' + config.get().BRAND,
       });
     } catch (e) {
       // General error, send 500 status
@@ -1253,10 +1253,10 @@ router.get(
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
-        fqdn: process.env.WEB_HOSTNAME,
+        fqdn: config.get().WEB_HOSTNAME,
         devs: true,
-        brand: process.env.BRAND,
-        title: req.t('titles.devices') + ' | ' + process.env.BRAND,
+        brand: config.get().BRAND,
+        title: req.t('titles.devices') + ' | ' + config.get().BRAND,
       });
     } catch (e) {
       // General error, send 500 status

@@ -1,4 +1,5 @@
 'use strict';
+const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // Two copies of one Node-RED install replacing each other
 ///////////////////////////////////////////////////////////////////////////
@@ -58,7 +59,8 @@ const MAX_ENTRIES = 50000;
 const MAX_PER_ACCOUNT = 20;
 const MAX_RUNS = 8;
 
-const enabledFromEnv = () => process.env.EMAIL_DUPLICATE_INSTALLS === '1';
+// The flag duplicate-bridge-emails (config/features.js)
+const enabledFromEnv = () => require('../config/features').duplicateBridgeEmails();
 
 /**
  * Whether runs (oldest first, no two the same in a row) has A, B, A one
@@ -243,7 +245,7 @@ function createDuplicateInstalls({
   /** The email in the account's language: { subject, text, html }. */
   function buildEmail(account) {
     const words = i18n().translator(account.language || i18n().FALLBACK);
-    const brand = process.env.BRAND;
+    const brand = config.get().BRAND;
     const subject = words.t('email.duplicate.subject', { brand });
     const body = templates().render(
       'duplicateInstall',
@@ -251,7 +253,7 @@ function createDuplicateInstalls({
         subject,
         brand,
         username: account.username,
-        fqdn: process.env.WEB_HOSTNAME,
+        fqdn: config.get().WEB_HOSTNAME,
       },
       words
     );
