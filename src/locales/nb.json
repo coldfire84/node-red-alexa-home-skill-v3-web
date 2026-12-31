@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} er en uavhengig tjeneste som drives av CB-Net. Amazon, Google og Node-RED-prosjektet verken lager eller godkjenner den. Du bruker tjenesten på egen risiko. Skaperne er ikke ansvarlige for tap eller skade som oppstår ved bruk av den."
   },
   "common": {
-    "close": "Lukk"
+    "close": "Lukk",
+    "chooseCountry": "Velg et land"
   },
   "home": {
     "support": "Donasjoner betaler for drift og utvikling av tjenesten. Du kan gi via {{paypalButton}} eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
@@ -592,7 +593,8 @@
     "reportStateHelp": "Se hjelpen for statusrapportering for mer informasjon",
     "save": "Lagre",
     "namingHelp": "Tips om navn",
-    "typesHelp": "Hvilken type bør jeg velge?"
+    "typesHelp": "Hvilken type bør jeg velge?",
+    "googleCurtain": "Vis som gardin i Google Home"
   },
   "client": {
     "showPassword": "Vis",

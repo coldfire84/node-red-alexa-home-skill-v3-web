@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} ir neatkarīgs pakalpojums, ko uztur CB-Net. Amazon, Google un Node-RED projekts to neveido un neapstiprina. Jūs izmantojat šo pakalpojumu uz savu risku. Tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
   },
   "common": {
-    "close": "Aizvērt"
+    "close": "Aizvērt",
+    "chooseCountry": "Izvēlieties valsti"
   },
   "home": {
     "support": "Ziedojumi sedz šī pakalpojuma mitināšanas un izstrādes izmaksas. Ziedot varat ar {{paypalButton}} vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
@@ -599,7 +600,8 @@
     "reportStateHelp": "Plašāka informācija ir stāvokļa ziņošanas palīdzībā",
     "save": "Saglabāt",
     "namingHelp": "Padomi nosaukumiem",
-    "typesHelp": "Kuru veidu izvēlēties?"
+    "typesHelp": "Kuru veidu izvēlēties?",
+    "googleCurtain": "Rādīt kā aizkaru Google Home"
   },
   "client": {
     "showPassword": "Rādīt",

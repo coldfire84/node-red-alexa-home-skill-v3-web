@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} on itsenäinen palvelu, jota ylläpitää CB-Net. Amazon, Google ja Node-RED-projekti eivät ole tehneet tai hyväksyneet sitä. Käytät palvelua omalla vastuullasi. Sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
   },
   "common": {
-    "close": "Sulje"
+    "close": "Sulje",
+    "chooseCountry": "Valitse maa"
   },
   "home": {
     "support": "Lahjoitukset kattavat palvelun ylläpidon ja kehityksen. Voit lahjoittaa näin: {{paypalButton}} tai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
@@ -592,7 +593,8 @@
     "reportStateHelp": "Lisätietoja on tilan raportoinnin ohjeissa",
     "save": "Tallenna",
     "namingHelp": "Vinkkejä nimeämiseen",
-    "typesHelp": "Minkä tyypin valitsen?"
+    "typesHelp": "Minkä tyypin valitsen?",
+    "googleCurtain": "Näytä verhona Google Homessa"
   },
   "client": {
     "showPassword": "Näytä",

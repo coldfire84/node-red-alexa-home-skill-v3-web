@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} は CB-Net が運営する独立したサービスです。Amazon、Google、Node-RED プロジェクトは、このサービスを作成または推奨していません。このサービスはご自身の責任でご利用ください。制作者は、その利用によって生じたいかなる損失や損害についても責任を負いません。"
   },
   "common": {
-    "close": "閉じる"
+    "close": "閉じる",
+    "chooseCountry": "国を選んでください"
   },
   "home": {
     "support": "このサービスのホスティングと開発は寄付によって支えられています。{{paypalButton}}または<a href=\"{{sponsors}}\">GitHub Sponsors</a>からご支援いただけます。",
@@ -585,7 +586,8 @@
     "reportStateHelp": "詳しくは「状態の報告」のヘルプをご覧ください",
     "save": "保存",
     "namingHelp": "名前の付け方のヒント",
-    "typesHelp": "どの種類を選べばよいですか？"
+    "typesHelp": "どの種類を選べばよいですか？",
+    "googleCurtain": "Google Homeでカーテンとして表示"
   },
   "client": {
     "showPassword": "表示",

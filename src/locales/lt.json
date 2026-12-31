@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} yra nepriklausoma paslauga, kurią valdo CB-Net. Amazon, Google ir Node-RED projektas jos nekuria ir nepatvirtina. Šia paslauga naudojatės savo rizika. Jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
   },
   "common": {
-    "close": "Uždaryti"
+    "close": "Uždaryti",
+    "chooseCountry": "Pasirinkite šalį"
   },
   "home": {
     "support": "Aukos padengia šios paslaugos prieglobos ir plėtros išlaidas. Paremti galite per {{paypalButton}} arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
@@ -606,7 +607,8 @@
     "reportStateHelp": "Daugiau informacijos rasite būsenos pranešimų žinyne",
     "save": "Išsaugoti",
     "namingHelp": "Pavadinimų patarimai",
-    "typesHelp": "Kurį tipą pasirinkti?"
+    "typesHelp": "Kurį tipą pasirinkti?",
+    "googleCurtain": "Rodyti kaip užuolaidą Google Home"
   },
   "client": {
     "showPassword": "Rodyti",

@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} est un service indépendant géré par CB-Net. Amazon, Google et le projet Node-RED ne le conçoivent pas et ne l'approuvent pas. Vous utilisez ce service à vos propres risques. Ses créateurs ne sont pas responsables des pertes ou dommages résultant de son utilisation."
   },
   "common": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "chooseCountry": "Choisissez un pays"
   },
   "home": {
     "support": "Les dons financent l'hébergement et le développement de ce service. Vous pouvez donner via {{paypalButton}} ou <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
@@ -599,7 +600,8 @@
     "reportStateHelp": "Consultez l'aide sur le rapport d'état pour en savoir plus",
     "save": "Enregistrer",
     "namingHelp": "Conseils pour les noms",
-    "typesHelp": "Quel type choisir ?"
+    "typesHelp": "Quel type choisir ?",
+    "googleCurtain": "Afficher comme rideau dans Google Home"
   },
   "client": {
     "showPassword": "Afficher",
