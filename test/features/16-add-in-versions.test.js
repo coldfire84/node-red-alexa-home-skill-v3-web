@@ -177,7 +177,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const service = await Account.findOne({ username: process.env.MQTT_USER });
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     await adminStats.countAndSaveAsync();
-    const res = await admin.get('/admin/analytics');
+    // The figures are on the Accounts page (a search that matches no account)
+    const res = await admin.get('/admin/users?q=no-such-account');
     assert.equal(res.status, 200);
     assert.match(res.text, /<caption>Accounts by add-in version, last 30 days<\/caption>/);
     assert.doesNotMatch(res.text, /injected-text/);
@@ -192,7 +193,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     process.env.RECORD_ADDIN_VERSIONS = '1';
     try {
       adminStats.clearCache();
-      const on = await admin.get('/admin/analytics');
+      const on = await admin.get('/admin/users?q=no-such-account');
       assert.doesNotMatch(on.text, /recording is off/);
     } finally {
       if (before === undefined) delete process.env.RECORD_ADDIN_VERSIONS;

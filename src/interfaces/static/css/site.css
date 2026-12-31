@@ -990,7 +990,6 @@ p,li,figcaption{text-wrap:pretty}
 .admin-table .who{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .admin-table .mail{overflow-wrap:anywhere}
 .admin-table .date{font-variant-numeric:tabular-nums;white-space:nowrap}
-.admin-table .badges{display:flex;flex-wrap:wrap;gap:4px}
 .admin-table .chip{height:24px;padding:0 9px;font-size:12.5px}
 .admin-table .actions{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-end}
 .admin-table .actions .btn{white-space:nowrap}

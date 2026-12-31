@@ -92,7 +92,7 @@ function latencyChart({ id, rows, deadline, cls, name, width = 600, height = 220
   const x = (i) => (n === 1 ? (L + R) / 2 : L + (i * (R - L)) / (n - 1));
   let body = ax.out;
   rows.forEach((r, i) => {
-    if (i % xEvery === 0 || i === n - 1)
+    if ((i % xEvery === 0 && n - 1 - i >= xEvery / 2) || i === n - 1)
       body += '<text class="viz-tick" x="' + x(i).toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle">' + shortDay(r.day) + '</text>';
   });
   body += '<line class="ref" x1="' + L + '" x2="' + R + '" y1="' + ax.y(deadline).toFixed(1) + '" y2="' + ax.y(deadline).toFixed(1) + '"/>';
@@ -144,7 +144,7 @@ function trafficChart({ id, rows, width = 760, height = 240, xEvery = 7, variant
     const tip = esc(shortDay(r.day)) + ': Alexa ' + f(r.alexa) + ', Google Home ' + f(r.google);
     if (r.alexa > 0) body += '<rect class="al" x="' + x0 + '" y="' + ya.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (bottom - ya).toFixed(1) + '"><title>' + tip + '</title></rect>';
     if (r.google > 0) body += '<rect class="go" x="' + x0 + '" y="' + yg.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, ya - yg - (r.alexa > 0 ? 2 : 0)).toFixed(1) + '"><title>' + tip + '</title></rect>';
-    if (i % xEvery === 0 || i === n - 1)
+    if ((i % xEvery === 0 && n - 1 - i >= xEvery / 2) || i === n - 1)
       body += '<text class="viz-tick" x="' + cx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle">' + shortDay(r.day) + '</text>';
   });
   const sum = (k) => rows.reduce((s, r) => s + r[k], 0);

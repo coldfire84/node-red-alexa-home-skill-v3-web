@@ -343,7 +343,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const res = await admin.get('/admin/analytics');
     assert.equal(res.status, 200);
     // The panels in order, each a section named by its heading
-    const order = ['health', 'al', 'go', 'runtime', 'traffic', 'bridges', 'checks', 'accounts-figures', 'devices-figures'];
+    const order = ['health', 'al', 'go', 'runtime', 'traffic', 'bridges', 'checks', 'devices-figures'];
     let last = -1;
     for (const id of order) {
       const at = res.text.indexOf('<section class="pnl" id="' + id + '" aria-labelledby="' + id + '-h">');
@@ -351,10 +351,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(res.text, new RegExp('<h2 id="' + id + '-h">'));
       last = at;
     }
-    for (const heading of ['Service health', 'Alexa', 'Google Home', 'Runtime', 'Traffic', 'Bridges', 'Checks', 'Accounts', 'Devices'])
+    for (const heading of ['Service health', 'Alexa', 'Google Home', 'Runtime', 'Traffic', 'Bridges', 'Checks', 'Devices'])
       assert.match(res.text, new RegExp('<h2 id="[a-z-]+-h">(<span[^>]*></span>)?' + heading + '( <span class="ctx">|</h2>)'));
     // The anchors other pages and runbooks link to
-    for (const anchor of ['health', 'accounts', 'devices', 'node-red', 'usage', 'platform-availability'])
+    for (const anchor of ['health', 'devices', 'node-red', 'usage', 'platform-availability'])
       assert.match(res.text, new RegExp('id="' + anchor + '"'));
     // Range: links, the current one marked; 7 days by default
     assert.match(res.text, /<nav class="seg" aria-label="Range">\s*<a href="\?range=today">Today<\/a><a href="\?range=7" aria-current="page">7 days<\/a><a href="\?range=30">30 days<\/a>/);
@@ -379,11 +379,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       res.text,
       /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose bridge answered a/
     );
-    assert.match(res.text, /<caption>Active accounts/);
     assert.match(res.text, /Dates are UTC/);
     // Every chart is an image with a title and a description, or a label
     const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
-    assert.ok(svgs.length >= 10, svgs.length + ' charts');
+    assert.ok(svgs.length >= 8, svgs.length + ' charts');
     for (const tag of svgs) {
       assert.match(tag, /role="img"/);
       if (/aria-label="[^"]+"/.test(tag)) continue;

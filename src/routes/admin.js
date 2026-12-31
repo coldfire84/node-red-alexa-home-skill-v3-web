@@ -18,30 +18,9 @@ const scheduledTasks = require('../services/scheduled-tasks');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
+const presenceFormat = require('../services/presence-format');
 const adminResend = require('../services/admin-resend');
 const { parseRedirectUrls } = require('../services/web-utils');
-const LAST_SEEN_LABELS = {
-  alexa: 'Alexa',
-  google: 'Google',
-  nodeRed: 'Node-RED',
-  portal: 'Website sign-in',
-};
-const dayText = (value) =>
-  value && !isNaN(new Date(value))
-    ? new Date(value).toISOString().slice(0, 10)
-    : 'never';
-// The users page shows the latest day an account was seen, with each
-// source's day in a tooltip
-function lastSeenColumn(seen) {
-  const latest = lastSeen.latestOf(seen);
-  return {
-    lastSeenText: latest ? dayText(latest) : '—',
-    lastSeenTitle: lastSeen.SOURCES.map(
-      (source) =>
-        LAST_SEEN_LABELS[source] + ': ' + dayText(seen && seen[source])
-    ).join('\n'),
-  };
-}
 ///////////////////////////////////////////////////////////////////////////W
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -95,79 +74,129 @@ router.get(
   }
 );
 ///////////////////////////////////////////////////////////////////////////
-// Users
+// Accounts: the summary from the last Refresh analytics run, views with
+// their counts, search, filters, a sortable table (live), and a detail row
+// per account with its last 30 days. The service account has no actions
 ///////////////////////////////////////////////////////////////////////////
+const ACCOUNT_VIEWS = ['all', 'active', 'unverified', 'unused', 'deleting', 'operators'];
+const ACCOUNT_SORTS = { account: 'username', created: 'created', active: 'lastActive' };
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function accountFilters(now) {
+  const DAY = 24 * 60 * 60 * 1000;
+  const since = (days) => new Date(now.getTime() - days * DAY);
+  const seenSince = (date) => ({
+    $or: lastSeen.SOURCES.map((s) => ({ ['lastSeen.' + s]: { $gte: date } })),
+  });
+  const year = since(365);
+  return {
+    all: {},
+    active: seenSince(since(30)),
+    unverified: { isVerified: { $ne: true } },
+    // Set up over a year ago and not seen in the last year (as Find unused
+    // accounts counts them)
+    unused: {
+      $and: [
+        { created: { $lt: year } },
+        ...lastSeen.SOURCES.map((s) => ({ ['lastSeen.' + s]: { $not: { $gte: year } } })),
+      ],
+    },
+    deleting: { 'deleting.at': { $exists: true } },
+    operators: {
+      $or: [{ admin: true }, { type: 'service' }, { superuser: true }].concat(
+        mqtt_user ? [{ username: mqtt_user }] : []
+      ),
+    },
+  };
+}
 router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
-    if (adminRole.isAdmin(req.user)) {
-      // sendPageViewUid(req.path, 'User Admin', req.ip, req.user.username, req.headers['user-agent']);
-      const count = await Account.countDocuments();
-      // https://docs.mongodb.com/manual/reference/method/db.collection.find/#explicitly-excluded-fields
-      const limit = 100;
-      const page = req.query.page || 1;
-      const offset = parseInt((page - 1) * limit);
-      const pages = Math.ceil(count / limit);
-      const current = Math.ceil(page);
-      let usersAndDevs = await Account.aggregate([
-        {
-          $sort: { created: 1 },
-        },
-        {
-          $skip: offset,
-        },
-        { $limit: limit },
-        // Never send credential fields to the browser
-        { $project: PRIVATE_ACCOUNT_PROJECTION },
-        {
-          $lookup: {
-            from: 'devices',
-            let: { username: '$username' },
-            pipeline: [
-              {
-                $match: {
-                  $expr: { $eq: ['$$username', '$username'] },
-                },
-              },
-              { $count: 'count' },
-            ],
-            as: 'deviceCount',
-          },
-        },
-        {
-          $addFields: {
-            countDevices: { $sum: '$deviceCount.count' },
-          },
-        },
-      ]);
-      for (const account of usersAndDevs) {
-        Object.assign(account, lastSeenColumn(account.lastSeen));
-        // What the account is (services/admin-role.js): the service
-        // account has no actions here
-        account.role = adminRole.isServiceAccount(account)
-          ? 'service'
-          : account.admin === true
-            ? 'admin'
-            : account.superuser === true
-              ? 'superuser'
-              : 'user';
-      }
-      res.render('pages/users', {
-        user: req.user,
-        users: usersAndDevs,
-        usercount: count,
-        brand: process.env.BRAND,
-        title: 'Accounts | ' + process.env.BRAND,
-        current,
-        pages,
-      });
-    } else {
-      res.redirect(403, '/');
+    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    const now = new Date();
+    const filters = accountFilters(now);
+    const view = ACCOUNT_VIEWS.includes(req.query.view) ? req.query.view : 'all';
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    const linked = ['alexa', 'google', 'none'].includes(req.query.linked) ? req.query.linked : '';
+    const sort = ACCOUNT_SORTS[req.query.sort] ? req.query.sort : 'active';
+    const dir = req.query.dir === 'asc' || req.query.dir === 'desc' ? req.query.dir : sort === 'account' ? 'asc' : 'desc';
+    const compact = req.query.density === 'compact';
+    const limit = compact ? 100 : 50;
+    const match = [filters[view]];
+    if (q) {
+      const re = new RegExp('^' + escapeRegExp(q), 'i');
+      match.push({ $or: [{ username: re }, { email: re }] });
     }
-  } catch (e) {
-    logger.log(
-      'error',
-      '[Admin Users] Error rendering page, error: ' + e.stack
+    if (linked === 'alexa') match.push({ activeServices: 'Amazon' });
+    if (linked === 'google') match.push({ activeServices: 'Google' });
+    if (linked === 'none') match.push({ activeServices: { $nin: ['Amazon', 'Google'] } });
+    const where = { $and: match };
+    const [total, counts, stored] = await Promise.all([
+      Account.countDocuments(where),
+      Promise.all(ACCOUNT_VIEWS.map((v) => Account.countDocuments(filters[v]))),
+      adminStats.storedAsync(),
+    ]);
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(pages, Math.max(1, parseInt(req.query.page, 10) || 1));
+    const rows = await Account.aggregate([
+      { $match: where },
+      { $project: PRIVATE_ACCOUNT_PROJECTION },
+      {
+        $addFields: {
+          lastActive: {
+            $max: lastSeen.SOURCES.map((s) => '$lastSeen.' + s),
+          },
+        },
+      },
+      { $sort: { [ACCOUNT_SORTS[sort]]: dir === 'asc' ? 1 : -1, _id: 1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+    ]).option({ maxTimeMS: 20000 });
+    // Devices and the last 30 days of commands, for this page only
+    const names = rows.map((a) => a.username);
+    const devices = await Devices.aggregate([
+      { $match: { username: { $in: names } } },
+      { $group: { _id: '$username', n: { $sum: 1 } } },
+    ]);
+    const deviceCount = new Map(devices.map((d) => [d._id, d.n]));
+    const history = await require('../services/account-days').pageAsync(
+      rows.map((a) => String(a._id)),
+      now
     );
+    for (const account of rows) {
+      account.devices = deviceCount.get(account.username) || 0;
+      account.history = history.get(String(account._id)) || null;
+      // The version group only: the stored text came from the bridge
+      account.addInGroup = !account.addInVersion
+        ? null
+        : presenceFormat.BUCKETS.includes(account.addInVersion)
+          ? account.addInVersion
+          : presenceFormat.versionBucket(account.addInVersion);
+      account.role = adminRole.isServiceAccount(account)
+        ? 'service'
+        : account.admin === true
+          ? 'admin'
+          : account.superuser === true
+            ? 'superuser'
+            : 'user';
+    }
+    res.render('pages/users', {
+      user: req.user,
+      users: rows,
+      F: require('../services/admin-format'),
+      viz: require('../services/analytics-charts'),
+      summary: stored ? { at: stored.computedAt, accounts: stored.accounts } : null,
+      stats: stored,
+      charts,
+      newIn30: await Account.countDocuments({
+        $and: [{ created: { $gte: new Date(now.getTime() - 30 * 864e5) } }, adminRole.notOperatorFilter()],
+      }),
+      counts: Object.fromEntries(ACCOUNT_VIEWS.map((v, i) => [v, counts[i]])),
+      list: { view, q, linked, sort, dir, compact, page, pages, total, limit },
+      now,
+      brand: process.env.BRAND,
+      title: 'Accounts | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Users] Error rendering page', { error: e && e.name });
     res.status(500).send('Error rendering page!');
   }
 });

@@ -17,7 +17,8 @@ module.exports = async (t, { app, fixtures }) => {
     const res = await admin.get('/admin/users');
     assert.equal(res.status, 200);
     assert.match(res.text, new RegExp(member.username));
-    assert.match(res.text, /"countDevices":1/);
+    const row = res.text.slice(res.text.indexOf('>' + member.username + '<'));
+    assert.match(row.slice(0, row.indexOf('</tr>')), /<td class="n opt">1<\/td>/, 'one device');
   });
 
   await t.test('user devices and services pages render', async () => {

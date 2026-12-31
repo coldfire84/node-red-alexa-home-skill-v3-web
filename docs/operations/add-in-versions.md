@@ -44,7 +44,7 @@ day in `dailycounts`). The account keeps `duplicateInstallNotice.reservedAt`
 while it is being sent and `sentAt` once it was, so a restart or a second
 web process does not send it again. A send that may have reached the mail
 server counts as sent and is not tried again. Service analytics, under
-Diagnostics, shows the counts. From 0.58 the privacy notice describes the
+Checks, shows the counts. From 0.58 the privacy notice describes the
 version group, the last connection time and these emails.
 
 Turn both settings on only once that notice has taken effect, on its

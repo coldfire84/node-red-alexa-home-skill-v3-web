@@ -432,7 +432,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
   });
 
-  await t.test('the users page shows the latest day, with each source in a tooltip', async () => {
+  await t.test('the Accounts page shows the latest day, and each source in the open row', async () => {
     const service = await Account.findOne({ username: process.env.MQTT_USER });
     const user = await fixtures.createUser();
     await Account.updateOne(
@@ -442,12 +442,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(lastSeen.latestOf({ alexa: new Date('2026-05-01'), nodeRed: new Date('2026-05-03') }).toISOString(), '2026-05-03T00:00:00.000Z');
     assert.equal(lastSeen.latestOf(undefined), undefined);
     const agent = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
-    let html = '';
-    for (let page = 1; page < 20 && !html.includes(user.username); page++) {
-      html = (await agent.get('/admin/users?page=' + page)).text;
-    }
-    assert.match(html, /<th scope="col">Last seen<\/th>/);
+    const html = (await agent.get('/admin/users?q=' + encodeURIComponent(user.username))).text;
+    assert.match(html, /aria-sort="descending"><a [^>]*>Last active/);
     const row = html.slice(html.indexOf('>' + user.username + '<'));
-    assert.match(row, /title="Alexa: 2026-05-01\nGoogle: never\nNode-RED: 2026-05-03\nWebsite sign-in: never">2026-05-03</);
+    assert.match(row, /<td class="nowrap">3 May( 2026)?<\/td>/);
+    const detail = row.slice(row.indexOf('class="detail"'));
+    assert.match(detail, /Alexa last seen<\/dt><dd>1 May 2026</);
+    assert.match(detail, /Google last seen<\/dt><dd>–</);
+    assert.match(detail, /Bridge last seen<\/dt><dd>3 May 2026</);
+    assert.match(detail, /Last sign-in<\/dt><dd>–</);
   });
 };
