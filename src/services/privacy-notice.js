@@ -4,8 +4,8 @@
 // signed-in users about a change to the policy before it takes effect.
 //
 // EFFECTIVE is the day the current policy takes effect (YYYY-MM-DD, UTC).
-// The release that changes the policy sets it, 30 days after the release
-// (docs/operations/release-0.58.md). While it holds no date, the policy
+// The release that changes the policy sets it, 30 days after the release.
+// While it holds no date, the policy
 // page shows a dash for the date and the site notice is not shown.
 //
 // The notice is published NOTICE_DAYS before the effective date and shown

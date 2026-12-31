@@ -58,6 +58,15 @@ const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const mqttTopics = require('./mqtt-topics');
+const {
+  createPacer,
+  createReads,
+  CountStopped,
+  stopIfAborted,
+  STEPS,
+  BATCH_SIZE,
+  MAX_TIME_MS,
+} = require('./pacer');
 
 // The optional patterns: 'created' or 'failed' once start-up has tried;
 // null before
@@ -115,33 +124,47 @@ async function checkNotificationAsync(Acls, accounts) {
 
 // Whether accounts have more than the narrow access (see above). log
 // false: the result only, no log lines (a check again)
-async function checkAccessAsync(Acls, accounts, { log = true } = {}) {
+async function checkAccessAsync(
+  Acls,
+  accounts,
+  { log = true, signal } = {}
+) {
+  const reads = createReads({ signal });
   try {
     // Every write entry, judged by topic filter matching (mqtt-topics.js
     // isWideAcl()); there are few of them
     const documents = (
-      await Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
-        .lean()
-        .exec()
+      await reads.read(() =>
+        Acls.find(mqttTopics.WRITE_ACL(), { _id: 0, topic: 1, acc: 1 })
+          .lean()
+          .exec()
+      )
     ).filter((acl) => mqttTopics.isWideAcl(acl)).length;
-    const own = (
-      await accounts
-        .find(mqttTopics.ACCOUNTS_WITH_WRITE_ACL(), {
-          projection: { username: 1, acls: 1 },
-        })
-        .toArray()
-    ).filter(mqttTopics.accountHasWideAcl).length;
+    // The accounts with write entries of their own: read in batches, with
+    // a pause every few, and stopped when signal is aborted (pacer.js)
+    let own = 0;
+    const pass = createPacer({ signal, every: STEPS.accounts });
+    const cursor = accounts.find(mqttTopics.ACCOUNTS_WITH_WRITE_ACL(), {
+      projection: { username: 1, acls: 1 },
+      batchSize: BATCH_SIZE,
+      maxTimeMS: MAX_TIME_MS,
+    });
+    for await (const account of reads.each(cursor)) {
+      if (mqttTopics.accountHasWideAcl(account)) own += 1;
+      if (pass.due()) await pass.pause();
+    }
     if (documents === 0 && own === 0) {
-      const retired = await Acls.countDocuments({
-        topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
-      });
+      const retired = await reads.read(() =>
+        Acls.countDocuments({
+          topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
+        })
+      );
       if (retired === 0) return 'narrow';
       if (log)
         logger.log(
           'info',
           '[MQTT] The retired presence/ ACL is still in acls. Nothing reads ' +
-            'it; scripts/remove-presence-topic.js --apply deletes it. See ' +
-            'docs/operations/housekeeping-0.62.md.',
+            'it; scripts/remove-presence-topic.js --apply deletes it.',
           { documents: retired }
         );
       return 'retired';
@@ -158,10 +181,14 @@ async function checkAccessAsync(Acls, accounts, { log = true } = {}) {
       );
     return 'wide';
   } catch (e) {
+    // Stopped (the task's stop signal): not a failed check
+    if (e instanceof CountStopped) throw e;
     logger.log('error', '[MQTT] The broker access could not be checked.', {
       error: e.name,
     });
     return 'failed';
+  } finally {
+    await reads.settledAsync();
   }
 }
 
@@ -235,15 +262,22 @@ async function setupAsync({
  * services/admin-stats.js), so Service analytics shows the state after
  * scripts/narrow-broker-acls.js or scripts/remove-presence-topic.js has
  * run, without a restart. Logs a line only when the state changed. Does
- * nothing before start-up has checked. Resolves the state.
+ * nothing before start-up has checked. Resolves the state. Stops at its
+ * next pause when signal is aborted (rejects with CountStopped, and the
+ * state stays as it was).
  */
 async function recheckAccessAsync({
   Acls = require('../models/acls'),
   accounts = require('../models/account').collection,
+  signal,
 } = {}) {
   if (access === null) return null;
   const before = access;
-  access = await checkAccessAsync(Acls, accounts, { log: false });
+  const now = await checkAccessAsync(Acls, accounts, { log: false, signal });
+  // A stopped task leaves the state as it was, even if its last read
+  // finished as it was stopped
+  stopIfAborted(signal);
+  access = now;
   if (access !== before)
     logger.log('info', '[MQTT] Broker access for accounts checked again', {
       before,

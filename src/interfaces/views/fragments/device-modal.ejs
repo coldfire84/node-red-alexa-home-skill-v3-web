@@ -50,101 +50,109 @@
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.ACTIVITY_TRIGGER') %>" type="checkbox" class="form-check-input" id="ACTIVITY_TRIGGER" name="appType" aria-describedby="displayCategories-feedback" value="ACTIVITY_TRIGGER" onclick='checkType(this)'>
 							<label class="form-check-label" for="ACTIVITY_TRIGGER">
-									<%= t('deviceForm.types.ACTIVITY_TRIGGER') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.ACTIVITY_TRIGGER') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.CONTACT_SENSOR') %>" type="checkbox" class="form-check-input" id="CONTACT_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="CONTACT_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="CONTACT_SENSOR">
-									<%= t('deviceForm.types.CONTACT_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
+									<%= t('deviceForm.types.CONTACT_SENSOR') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.EXTERIOR_BLIND') %>" type="checkbox" class="form-check-input" id="EXTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="EXTERIOR_BLIND" onclick='checkType(this)'>
 							<label class="form-check-label" for="EXTERIOR_BLIND">
-									<%= t('deviceForm.types.EXTERIOR_BLIND') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.EXTERIOR_BLIND') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.FAN') %>" type="checkbox" class="form-check-input" id="FAN" name="appType" aria-describedby="displayCategories-feedback" value="FAN" onclick='checkType(this)'>
 							<label class="form-check-label" for="FAN">
-									<%= t('deviceForm.types.FAN') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.FAN') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.INTERIOR_BLIND') %>" type="checkbox" class="form-check-input" id="INTERIOR_BLIND" name="appType" aria-describedby="displayCategories-feedback" value="INTERIOR_BLIND" onclick='checkType(this)'>
 							<label class="form-check-label" for="INTERIOR_BLIND">
-									<%= t('deviceForm.types.INTERIOR_BLIND') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.INTERIOR_BLIND') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
+						</div>
+						<%# Google only: an interior blind shown in Google Home as a curtain
+						    (attributes.googleDeviceType CURTAIN; Alexa has no curtain type) %>
+						<div class="form-check ms-4" id="googleCurtainOption" hidden>
+							<input type="checkbox" class="form-check-input" id="GoogleCurtain">
+							<label class="form-check-label" for="GoogleCurtain">
+									<%= t('deviceForm.googleCurtain') %> <img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
+							</label>
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.LIGHT') %>" type="checkbox" class="form-check-input" id="LIGHT" name="appType" aria-describedby="displayCategories-feedback" value="LIGHT" onclick='checkType(this)'>
 							<label class="form-check-label" for="LIGHT">
-									<%= t('deviceForm.types.LIGHT') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.LIGHT') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.MOTION_SENSOR') %>" type="checkbox" class="form-check-input" id="MOTION_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="MOTION_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="MOTION_SENSOR">
-									<%= t('deviceForm.types.MOTION_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
+									<%= t('deviceForm.types.MOTION_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa">
 							</label>
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.TV') %>" type="checkbox" class="form-check-input" id="TV" name="appType" aria-describedby="displayCategories-feedback" value="TV" onclick='checkType(this)'>
 							<label class="form-check-label" for="TV">
-									<%= t('deviceForm.types.TV') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.TV') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 								<input title="<%= t('deviceForm.types.SMARTLOCK') %>" type="checkbox" class="form-check-input" id="SMARTLOCK" name="appType" aria-describedby="displayCategories-feedback" value="SMARTLOCK" onclick='checkType(this)'>
 								<label class="form-check-label" for="SMARTLOCK">
-										<%= t('deviceForm.types.SMARTLOCK') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+										<%= t('deviceForm.types.SMARTLOCK') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 								</label>
 								<br />
 						</div>
 						<div class="form-check">
 								<input title="<%= t('deviceForm.types.SMARTPLUG') %>" type="checkbox" class="form-check-input" id="SMARTPLUG" name="appType" aria-describedby="displayCategories-feedback" value="SMARTPLUG" onclick='checkType(this)'>
 								<label class="form-check-label" for="SMARTPLUG">
-										<%= t('deviceForm.types.SMARTPLUG') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+										<%= t('deviceForm.types.SMARTPLUG') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 								</label>
 								<br />
 							</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.SWITCH') %>" type="checkbox" class="form-check-input" id="SWITCH" name="appType" aria-describedby="displayCategories-feedback" value="SWITCH" onclick='checkType(this)'>
 							<label class="form-check-label" for="SWITCH">
-									<%= t('deviceForm.types.SWITCH') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.SWITCH') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.SPEAKER') %>" type="checkbox" class="form-check-input" id="SPEAKER" name="appType" aria-describedby="displayCategories-feedback" value="SPEAKER" onclick='checkType(this)'>
 							<label class="form-check-label" for="SPEAKER">
-									<%= t('deviceForm.types.SPEAKER') %>  <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.SPEAKER') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 							<br />
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>" type="checkbox" class="form-check-input" id="TEMPERATURE_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="TEMPERATURE_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="TEMPERATURE_SENSOR">
-									<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>  <img src="/static/images/alexa-24px.png" alt="Alexa">
+									<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa">
 							</label>
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.THERMOSTAT') %>" type="checkbox" class="form-check-input" id="THERMOSTAT" name="appType" aria-describedby="displayCategories-feedback" value="THERMOSTAT" onclick='checkType(this)'>
 							<label class="form-check-label" for="THERMOSTAT">
-									<%= t('deviceForm.types.THERMOSTAT') %> <img src="/static/images/alexa-24px.png" alt="Alexa"><img src="/static/images/google-24px.png" alt="Google">
+									<%= t('deviceForm.types.THERMOSTAT') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 						</div>
 						<div class="form-check">
 								<input title="<%= t('deviceForm.types.OTHER') %>" type="checkbox" class="form-check-input" id="OTHER" name="appType" aria-describedby="displayCategories-feedback" value="OTHER" onclick='checkType(this)'>
 								<label class="form-check-label" for="OTHER">
-										<span data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.advancedTip') %>"><%= t('deviceForm.types.OTHER') %> <img src="/static/images/alexa-24px.png" alt="Alexa">&nbsp;<%- icon('question', 'ic-sm') %></span>
+										<span data-toggle="tooltip" data-placement="right" title="<%= t('deviceForm.advancedTip') %>"><%= t('deviceForm.types.OTHER') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa">&nbsp;<%- icon('question', 'ic-sm') %></span>
 								</label>
 							<br />
 						</div>
@@ -293,7 +301,7 @@
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.modes.ON') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="ON" value="ON">
-							<label class="form-check-label" for="ON"><%= t('deviceForm.modes.ON') %> <img src="/static/images/google-24px.png" alt="Google"></label>
+							<label class="form-check-label" for="ON"><%= t('deviceForm.modes.ON') %> <img src="<%= asset('/static/images/google-24px.png') %>" alt="Google"></label>
 						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.modes.OFF') %>" type="checkbox" class="form-check-input" name="thermostatModes" aria-describedby="thermostatModes-feedback" id="OFF" value="OFF">

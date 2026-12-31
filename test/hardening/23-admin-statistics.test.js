@@ -22,7 +22,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const conn = mongoose.connection.useDb(dbName);
     const model = (name, collection, fields = {}) =>
       conn.models[name] ||
-      conn.model(name, new mongoose.Schema(fields, { strict: false, collection, autoIndex: false }));
+      conn.model(name, new mongoose.Schema(fields, { strict: false, strictQuery: false, collection, autoIndex: false }));
     return {
       conn,
       models: {
@@ -407,7 +407,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(visitor.headers.location, '/login');
   });
 
-  await t.test('40,000 accounts and 160,000 devices are counted in under 5 s', async () => {
+  // What keeps the count fast as the service grows: accounts in one
+  // aggregation, devices in one pass with only the fields it needs, read in
+  // batches, and no query per account or device. Checked by the commands
+  // the server receives, which do not depend on the machine's load; the
+  // time limit is only a generous backstop.
+  await t.test('40,000 accounts and 160,000 devices: one aggregation, one device pass, no query per account', async () => {
     const perf = isolatedModels('stats_performance');
     await perf.conn.dropDatabase();
     try {
@@ -447,14 +452,48 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         }
       }
       const perfStats = adminStats.createAdminStats({ models: () => perf.models, now: () => at });
+      // Every command sent to this database while counting
+      const client = mongoose.connection.getClient();
+      const sent = [];
+      const listen = (event) => {
+        if (event.databaseName !== 'stats_performance') return;
+        const c = event.command;
+        sent.push({ name: event.commandName, collection: event.commandName === 'getMore' ? c.collection : c[event.commandName], command: c });
+      };
+      client.on('commandStarted', listen);
       const started = Date.now();
-      const result = await perfStats.getAsync();
+      let result;
+      try {
+        result = await perfStats.getAsync();
+      } finally {
+        client.off('commandStarted', listen);
+      }
       const elapsed = Date.now() - started;
-      console.log('# statistics for 40,000 accounts and 160,000 devices counted in ' + elapsed + ' ms');
+      console.log('# statistics for 40,000 accounts and 160,000 devices counted in ' + elapsed + ' ms, ' + sent.length + ' commands');
       assert.equal(result.accounts.total, 40000);
       assert.equal(result.devices.total, 160000);
       assert.equal(result.devices.perAccount.max, 400);
-      assert.ok(elapsed < 5000, 'counted in ' + elapsed + ' ms');
+      const on = (collection, name) => sent.filter((s) => s.collection === collection && (!name || s.name === name));
+      // Accounts: the figures come from one aggregation; the admin role
+      // check adds one find and one count of its own. Never a command per
+      // account
+      const accountAggregations = on('accounts', 'aggregate').filter((s) => !s.command.pipeline.some((st) => st.$group && st.$group.n));
+      assert.equal(accountAggregations.length, 1, 'one aggregation of the accounts');
+      assert.ok(on('accounts').length <= 4, on('accounts').length + ' commands on accounts');
+      // Devices: one find over the collection with the counted fields only,
+      // then its batches; no lookup per device or account
+      const finds = on('devices', 'find');
+      assert.equal(finds.length, 1, 'one pass over the devices');
+      assert.ok(finds[0].command.projection && finds[0].command.projection.state === undefined && finds[0].command.projection.username === 1, 'only the counted fields');
+      assert.ok(finds[0].command.maxTimeMS > 0, 'with a server time limit');
+      const batches = on('devices', 'getMore').length;
+      assert.ok(batches <= Math.ceil(160000 / 200) + 1, batches + ' batches');
+      assert.equal(on('devices').length - batches - 1, 0, 'no other device queries');
+      // Nothing else grows with the data
+      const other = sent.filter((s) => s.name !== 'getMore');
+      assert.ok(other.length <= 12, other.map((s) => s.name + ' ' + s.collection).join(', '));
+      // A backstop only: well above a busy machine's time
+      assert.ok(elapsed < 60000, 'counted in ' + elapsed + ' ms');
     } finally {
       await perf.conn.dropDatabase();
     }

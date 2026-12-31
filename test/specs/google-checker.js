@@ -244,6 +244,32 @@ const TRAITS = {
     },
   },
   Scene: { attributes: { sceneReversible: bool }, states: {} },
+  TransportControl: {
+    // transportControlSupportedCommands "Required"; the trait has no states
+    // ("it should do so using the MediaState trait")
+    attributes: {
+      transportControlSupportedCommands: (v) =>
+        Array.isArray(v) &&
+        v.length > 0 &&
+        new Set(v).size === v.length &&
+        v.every((c) =>
+          [
+            'CAPTION_CONTROL',
+            'NEXT',
+            'PAUSE',
+            'PREVIOUS',
+            'RESUME',
+            'SEEK_RELATIVE',
+            'SEEK_TO_POSITION',
+            'SET_REPEAT',
+            'SHUFFLE',
+            'STOP',
+          ].includes(c)
+        ),
+    },
+    required: ['transportControlSupportedCommands'],
+    states: {},
+  },
   MediaState: {
     attributes: { supportActivityState: bool, supportPlaybackState: bool },
     states: {
@@ -263,9 +289,11 @@ const TRAITS = {
 // Device type pages under developers.home.google.com/cloud-to-cloud/guides
 const TYPES = [
   'SCENE',
+  'SENSOR',
   'AWNING',
   'FAN',
   'BLINDS',
+  'CURTAIN',
   'LIGHT',
   'SPEAKER',
   'LOCK',

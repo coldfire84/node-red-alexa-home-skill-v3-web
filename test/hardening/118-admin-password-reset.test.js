@@ -43,6 +43,19 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     }
   };
   const alertsTo = (since) => mail.slice(since).filter((m) => m.subject === 'Admin password reset');
+  // The audit entry once its alert delivery has finished (closed: sent or
+  // given up, its lease given back). Waits for that state, not for a set
+  // time, and fails with the last state seen if it never comes.
+  const alertSettled = async (filter, limitMs = 30000) => {
+    const end = Date.now() + limitMs;
+    let doc;
+    for (;;) {
+      doc = await AdminAudit.findOne(filter).lean();
+      if (doc && ['sent', 'gave-up'].includes(doc.alert) && !doc.lease) return doc;
+      if (Date.now() > end) throw new Error('the alert delivery did not finish: ' + JSON.stringify(doc && { alert: doc.alert, lease: Boolean(doc.lease) }));
+      await new Promise((r) => setTimeout(r, 25));
+    }
+  };
 
   const admin = await fixtures.createUser({ admin: true });
   const other = await fixtures.createUser({ admin: true });
@@ -114,22 +127,27 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     const target = await fixtures.createUser({ admin: true });
     const link = await LostPassword.create({ uuid: uuid(), user: target._id, passwordRevision: await revisionOf(target._id) });
     const since = mail.length;
+    let audit;
     await withMail(async () => {
       const res = await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: link.uuid, password: NEW_PASSWORD });
       assert.equal(res.status, 202);
-      for (let i = 0; i < 50 && !alertsTo(since).length; i += 1) await new Promise((r) => setTimeout(r, 20));
+      // The alert is sent after the answer, one mail per admin address.
+      // Mail stays set up until that delivery has finished: its audit
+      // entry is closed (sent, no lease), however slow the server is.
+      audit = await alertSettled({ subject: 'admin-password', accountId: String(target._id) });
     });
-    assert.ok(alertsTo(since).length >= 1);
-    assert.match(alertsTo(since)[0].text, /with a password reset link sent by email/);
-    const audit = await AdminAudit.findOne({ subject: 'admin-password', accountId: String(target._id) }).lean();
     assert.equal(audit.action, 'reset-link');
+    assert.equal(audit.alert, 'sent');
+    assert.equal(alertsTo(since).length, audit.alerts.length, 'one mail per admin address');
+    assert.match(alertsTo(since)[0].text, /with a password reset link sent by email/);
     const user = await fixtures.createUser();
     const userLink = await LostPassword.create({ uuid: uuid(), user: user._id, passwordRevision: 0 });
     const since2 = mail.length;
     await withMail(async () => {
       assert.equal((await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: userLink.uuid, password: NEW_PASSWORD })).status, 202);
-      await new Promise((r) => setTimeout(r, 100));
     });
+    // A user's reset makes no audit entry, so no alert can follow it
+    assert.equal(await AdminAudit.countDocuments({ subject: 'admin-password', accountId: String(user._id) }), 0);
     assert.equal(alertsTo(since2).length, 0);
   });
 

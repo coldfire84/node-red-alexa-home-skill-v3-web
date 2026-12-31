@@ -16,7 +16,7 @@
     if (!b || b.disabled) return;
     b.disabled = true;
     var id = b.getAttribute('data-dismiss-notice');
-    fetch('/admin/notifications/' + encodeURIComponent(id) + '/dismiss', {
+    (window.siteFetch || fetch)('/admin/notifications/' + encodeURIComponent(id) + '/dismiss', {
       method: 'POST',
       credentials: 'same-origin',
       headers: withToken({ 'Content-Type': 'application/json' }),

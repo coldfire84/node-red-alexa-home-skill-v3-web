@@ -13,7 +13,6 @@
   var email = '';
 
   if (window.jQuery) {
-    jQuery('#country').countrySelect();
     jQuery('a[href$="#tosModal"]').on('click', function () {
       jQuery('#tosModal').modal('show');
     });
@@ -32,14 +31,23 @@
     region.appendChild(p);
   }
 
+  function noAnswer() {
+    return window.siteNoAnswer ? window.siteNoAnswer() : 'The service could not be reached. Reload the page to see whether your change was saved before you try again.';
+  }
+
   function post(url, params, then) {
     var xhr = new XMLHttpRequest();
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
     xhr.setRequestHeader('Accept', 'application/json');
     if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
+    // No time limit: a slow answer shows a notice and is still handled
+    // when it comes; status 0 is a failed request (site.js)
+    var slow = window.siteSlow ? window.siteSlow() : function () {};
     xhr.onreadystatechange = function () {
-      if (xhr.readyState === 4) then(xhr.status, xhr.responseText);
+      if (xhr.readyState !== 4) return;
+      slow();
+      then(xhr.status, xhr.status === 0 ? noAnswer() : xhr.responseText);
     };
     xhr.send(params);
   }
@@ -159,9 +167,10 @@
     var username = document.getElementById('username').value.trim().toLowerCase();
     var password = document.getElementById('password').value.trim();
     email = document.getElementById('email').value.trim();
-    var countryField = document.getElementById('country_code');
-    var country = countryField ? countryField.value.trim() : '';
-    button.disabled = !busy;
+    // The select's own value: the country the field shows
+    var country = document.getElementById('country').value;
+    // A busy button keeps its focus (aria-disabled); any other is disabled
+    button.disabled = !(busy && busy.isBusy(button));
     post(
       '/new-user',
       'username=' + encodeURIComponent(username) +

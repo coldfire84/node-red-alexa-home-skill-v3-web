@@ -1,0 +1,19 @@
+<%#
+  The country field: a native select, so it opens and changes from the
+  keyboard, browsers can fill it in (autocomplete="country" takes a code),
+  and the code sent is always the country it shows. The flag is decoration
+  (static/js/country-field.js keeps it in step). Data: countries (the
+  route's countryOptions), countryValue (a code, or none), countryPlaceholder
+  (the first option, with no value), and optionally countryAutocomplete,
+  countryDescribedBy and countryRequired.
+-%>
+<% var chosen = String(locals.countryValue || '').toUpperCase(); if (!countries.some(function (c) { return c.code === chosen; })) chosen = ''; -%>
+<div class="country-field<%= chosen ? ' has-flag' : '' %>">
+  <span class="country-flag<%= chosen ? ' ' + chosen.toLowerCase() : '' %>" aria-hidden="true"></span>
+  <select id="country" name="country" class="form-select" autocomplete="<%= locals.countryAutocomplete || 'country' %>"<% if (locals.countryDescribedBy) { %> aria-describedby="<%= countryDescribedBy %>"<% } %><% if (locals.countryRequired) { %> required<% } %>>
+    <option value=""<%= chosen ? '' : ' selected' %>><%= countryPlaceholder %></option>
+<% countries.forEach(function (c) { -%>
+    <option value="<%= c.code %>"<%= c.code === chosen ? ' selected' : '' %>><%= c.name %></option>
+<% }); -%>
+  </select>
+</div>

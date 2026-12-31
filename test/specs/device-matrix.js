@@ -59,6 +59,8 @@ function stateFor(capabilities, scale) {
 function device(type, capabilities, extra = {}) {
   const attributes = {};
   if (extra.roomHint !== undefined) attributes.roomHint = extra.roomHint;
+  if (extra.googleDeviceType !== undefined)
+    attributes.googleDeviceType = extra.googleDeviceType;
   const scale = extra.scale !== undefined ? extra.scale : 'CELSIUS';
   if (capabilities.includes('ThermostatController')) {
     attributes.temperatureRange = {
@@ -117,6 +119,14 @@ function portalDevices() {
     add('contact sensor', device('CONTACT_SENSOR', ['ContactSensor'], o));
     add('exterior blind', device('EXTERIOR_BLIND', ['RangeController'], o));
     add('interior blind', device('INTERIOR_BLIND', ['RangeController'], o));
+    add(
+      'curtain',
+      device(
+        'INTERIOR_BLIND',
+        ['RangeController'],
+        Object.assign({ googleDeviceType: 'CURTAIN' }, o)
+      )
+    );
     for (const s of subsets(['PowerController', 'RangeController']).filter(
       (x) => x.length
     ))

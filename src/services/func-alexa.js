@@ -266,13 +266,12 @@ const queryDeviceStateAsync = async (device) => {
                 });
               }
               break;
-            case 'ThermostatController':
-              // Return thermostatSetPoint
-              if (
-                deviceJSON.state.hasOwnProperty('thermostatSetPoint') &&
-                deviceJSON.state.hasOwnProperty('thermostatMode') &&
-                deviceJSON.state.hasOwnProperty('time')
-              ) {
+            case 'ThermostatController': {
+              // Each property on its own, only when known: "All the
+              // properties are optional" (Alexa.ThermostatController); the
+              // mode only when it is one of the device's Alexa modes
+              if (!deviceJSON.state.hasOwnProperty('time')) break;
+              if (typeof deviceJSON.state.thermostatSetPoint === 'number') {
                 properties.push({
                   namespace: 'Alexa.ThermostatController',
                   name: 'targetSetpoint',
@@ -283,15 +282,19 @@ const queryDeviceStateAsync = async (device) => {
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
                 });
+              }
+              const mode = storedThermostatMode(deviceJSON);
+              if (mode) {
                 properties.push({
                   namespace: 'Alexa.ThermostatController',
                   name: 'thermostatMode',
-                  value: deviceJSON.state.thermostatMode,
+                  value: mode,
                   timeOfSample: deviceJSON.state.time,
                   uncertaintyInMilliseconds: 1000,
                 });
               }
               break;
+            }
           }
         });
         // Add required connectivity 'OK' property namespace
@@ -460,8 +463,23 @@ const buildEndpointAsync = async (device, fixes) => {
   return endpoint;
 };
 
-// A ChangeReport for a device's changed properties (queryDeviceStateAsync)
-const buildChangeReport = (device, properties) => ({
+// Interfaces whose properties are sensor readings: their changes are
+// reported as PHYSICAL_INTERACTION, as in Amazon's MotionSensor,
+// ContactSensor and TemperatureSensor examples. Other changes keep
+// APP_INTERACTION ("Customer interaction with a device app",
+// Alexa.ChangeReport): the service cannot tell what changed them.
+const SENSOR_INTERFACES = [
+  'Alexa.MotionSensor',
+  'Alexa.ContactSensor',
+  'Alexa.TemperatureSensor',
+];
+
+// A ChangeReport for a device (queryDeviceStateAsync properties): "You
+// include only property values that changed in the Payload object", and
+// "Report the state of all other reportable properties" in context
+// (Alexa.ChangeReport). changed must hold at least one property.
+const buildChangeReport = (device, changed, unchanged = []) => ({
+  context: { properties: unchanged },
   event: {
     header: {
       namespace: 'Alexa',
@@ -479,13 +497,33 @@ const buildChangeReport = (device, properties) => ({
     payload: {
       change: {
         cause: {
-          type: 'APP_INTERACTION',
+          type: changed.some((p) => SENSOR_INTERFACES.includes(p.namespace))
+            ? 'PHYSICAL_INTERACTION'
+            : 'APP_INTERACTION',
         },
-        properties: properties,
+        properties: changed,
       },
     },
   },
 });
+
+// Properties (queryDeviceStateAsync) split into those whose value differs
+// from before (or that are new) and the rest. With nothing known of
+// before (previous not an array), every property is changed.
+const splitChanged = (properties, previous) => {
+  if (!Array.isArray(previous)) return { changed: properties, unchanged: [] };
+  const key = (p) => p.namespace + '/' + (p.instance || '') + '/' + p.name;
+  const before = new Map(
+    previous.map((p) => [key(p), JSON.stringify(p.value)])
+  );
+  const changed = [];
+  const unchanged = [];
+  for (const p of properties) {
+    if (before.get(key(p)) === JSON.stringify(p.value)) unchanged.push(p);
+    else changed.push(p);
+  }
+  return { changed, unchanged };
+};
 
 // Send an out-of-band state report (ChangeReport) to Alexa: queued, a few
 // at a time, the latest per endpoint (state-report-queue.js)
@@ -1117,114 +1155,62 @@ const buildCommandResponseAsync = async (device, req) => {
         properties: [],
       };
     }
-    //Build Thermostat Controller Response Context - AdjustTargetTemperature/ SetTargetTemperature
-    else if (
-      namespace == 'Alexa.ThermostatController' &&
-      (name == 'AdjustTargetTemperature' || name == 'SetTargetTemperature')
-    ) {
-      // Check existing attributes
-      var hasTemperatureScale = getSafe(
-        () => deviceJSON.attributes.temperatureScale
-      );
-      var hasThermostatSetPoint = getSafe(
-        () => deviceJSON.state.thermostatSetPoint
-      );
-      var hasThermostatModes = getSafe(
-        () => deviceJSON.attributes.thermostatModes
-      );
-      // Create placeholder variables
-      var targetTemp, scale, thermostatMode;
-      // Adjust command, will be +/- delta
-      if (name == 'AdjustTargetTemperature') {
-        // Use existing thermostatSetPoint to establish new thermostatSetPoint to feedback in response
-        if (hasThermostatSetPoint != undefined) {
-          targetTemp =
-            deviceJSON.state.thermostatSetPoint +
-            req.body.directive.payload.targetSetpointDelta.value;
-        }
-        // No existing thermostatSetPoint value, use delta as new Set Point to feedback in response
-        else {
-          targetTemp = req.body.directive.payload.targetSetpointDelta.value;
-        }
-        // Use existing temperatureScale value
-        if (hasTemperatureScale != undefined) {
-          scale = deviceJSON.attributes.temperatureScale;
-        }
-        // No existing temperatureScale value, use scale supplied
-        else {
-          scale = req.body.directive.payload.targetSetpointDelta.scale;
-        }
+    // Build Thermostat Controller Response Context. Properties Alexa
+    // cannot be told truly are left out ("All the properties are
+    // optional", Alexa.ThermostatController): never a property without a
+    // value, a mode the device does not have, or a made-up setpoint
+    else if (namespace == 'Alexa.ThermostatController') {
+      var thermostatPayload = req.body.directive.payload || {};
+      var thermostatProperties = [];
+      var setpoint;
+      if (name == 'SetTargetTemperature') {
+        setpoint = getSafe(() => thermostatPayload.targetSetpoint);
+      } else if (name == 'AdjustTargetTemperature') {
+        setpoint = adjustedSetpoint(
+          deviceJSON,
+          thermostatPayload.targetSetpointDelta
+        );
+      } else if (
+        typeof getSafe(() => deviceJSON.state.thermostatSetPoint) === 'number'
+      ) {
+        setpoint = {
+          value: deviceJSON.state.thermostatSetPoint,
+          scale: temperatureScaleOf(deviceJSON),
+        };
       }
-      // Specific temperature supplied in command, use command-supplied fields
-      else if (name == 'SetTargetTemperature') {
-        targetTemp = req.body.directive.payload.targetSetpoint.value;
-        scale = req.body.directive.payload.targetSetpoint.scale;
+      if (setpoint && typeof setpoint.value === 'number') {
+        thermostatProperties.push({
+          namespace: 'Alexa.ThermostatController',
+          name: 'targetSetpoint',
+          value: { value: setpoint.value, scale: setpoint.scale },
+          timeOfSample: dt.toISOString(),
+          uncertaintyInMilliseconds: 50,
+        });
       }
-      // Mode only, send existing value where they exist
-      else if (name == 'SetThermostatMode') {
-        if (hasThermostatSetPoint != undefined)
-          targetTemp = deviceJSON.state.thermostatSetPoint;
-        if (hasTemperatureScale != undefined)
-          scale = deviceJSON.attributes.temperatureScale;
-        // Use command-supplied thermostat mode
-        thermostatMode = req.body.directive.payload.thermostatMode.value;
+      // The mode asked for, or else the stored one when it is valid
+      var mode =
+        name == 'SetThermostatMode'
+          ? getSafe(() => thermostatPayload.thermostatMode.value)
+          : storedThermostatMode(deviceJSON);
+      if (mode) {
+        thermostatProperties.push({
+          namespace: 'Alexa.ThermostatController',
+          name: 'thermostatMode',
+          value: mode,
+          timeOfSample: dt.toISOString(),
+          uncertaintyInMilliseconds: 50,
+        });
       }
-      // Workout new thermostatMode
-      if (hasThermostatModes != undefined && thermostatMode == undefined) {
-        thermostatMode = deviceJSON.state.thermostatMode;
-      } else {
-        thermostatMode = 'HEAT';
-      }
-      // Create response targetSetpoint value
-      var targetSetPointValue = {
-        value: targetTemp,
-        scale: scale,
-      };
-      // Create response context object
-      var contextResult = {
-        properties: [
-          {
-            namespace: 'Alexa.ThermostatController',
-            name: 'targetSetpoint',
-            value: targetSetPointValue,
-            timeOfSample: dt.toISOString(),
-            uncertaintyInMilliseconds: 50,
-          },
-          {
-            namespace: 'Alexa.ThermostatController',
-            name: 'thermostatMode',
-            value: thermostatMode,
-            timeOfSample: dt.toISOString(),
-            uncertaintyInMilliseconds: 50,
-          },
-          {
-            namespace: 'Alexa.EndpointHealth',
-            name: 'connectivity',
-            value: {
-              value: 'OK',
-            },
-            timeOfSample: dt.toISOString(),
-            uncertaintyInMilliseconds: 50,
-          },
-        ],
-      };
-    }
-    // Build Thermostat Controller Response Context - SetThermostatMode
-    else if (
-      namespace == 'Alexa.ThermostatController' &&
-      name == 'SetThermostatMode'
-    ) {
-      var contextResult = {
-        properties: [
-          {
-            namespace: 'Alexa.ThermostatController',
-            name: 'thermostatMode',
-            value: req.body.directive.payload.thermostatMode.value,
-            timeOfSample: dt.toISOString(),
-            uncertaintyInMilliseconds: 500,
-          },
-        ],
-      };
+      thermostatProperties.push({
+        namespace: 'Alexa.EndpointHealth',
+        name: 'connectivity',
+        value: {
+          value: 'OK',
+        },
+        timeOfSample: dt.toISOString(),
+        uncertaintyInMilliseconds: 50,
+      });
+      var contextResult = { properties: thermostatProperties };
     }
     /////////////////////////////
     // Form Final Response, use default format (payload is empty)
@@ -1368,19 +1354,9 @@ const replaceCapabilityAsync = async (
     case 'TemperatureSensor':
       return withProperties('TemperatureSensor', ['temperature']);
     case 'ThermostatController': {
-      // Single setpoint. supportedModes "must include at least one of HEAT
-      // or COOL" (Alexa.ThermostatController): stored modes in any case
-      // (as Google gets them, func-ghome.js), Alexa's modes only (ON is a
-      // Google mode), and HEAT when neither is stored
-      var modes = getSafe(() => attributes.thermostatModes);
-      var supportedModes = Array.isArray(modes)
-        ? modes
-            .map((m) => String(m).toUpperCase())
-            .filter((m, i, all) => {
-              return ALEXA_THERMOSTAT_MODES.includes(m) && all.indexOf(m) === i;
-            })
-        : ['HEAT', 'COOL', 'AUTO'];
-      if (!hasHeatOrCool(supportedModes)) supportedModes.unshift('HEAT');
+      // Single setpoint; modes as alexaThermostatModes (as Google gets
+      // them, func-ghome.js)
+      var supportedModes = alexaThermostatModes(attributes);
       return Object.assign(
         withProperties('ThermostatController', [
           'targetSetpoint',
@@ -1506,6 +1482,49 @@ function fanRange(reported) {
   };
 }
 
+// The Alexa modes of a thermostat, as discovery sends them in
+// supportedModes: stored modes in any case, Alexa's modes only (ON is a
+// Google mode), and HEAT when neither HEAT nor COOL is stored
+// ("You must include at least one of HEAT or COOL")
+function alexaThermostatModes(attributes) {
+  var modes = getSafe(() => attributes.thermostatModes);
+  var supportedModes = Array.isArray(modes)
+    ? modes
+        .map((m) => String(m).toUpperCase())
+        .filter((m, i, all) => {
+          return ALEXA_THERMOSTAT_MODES.includes(m) && all.indexOf(m) === i;
+        })
+    : ['HEAT', 'COOL', 'AUTO'];
+  if (!hasHeatOrCool(supportedModes)) supportedModes.unshift('HEAT');
+  return supportedModes;
+}
+
+// The stored thermostat mode for Alexa (upper case), or undefined when none
+// is stored or it is not one of the device's Alexa modes
+function storedThermostatMode(device) {
+  var mode = getSafe(() => device.state.thermostatMode);
+  if (typeof mode !== 'string') return undefined;
+  mode = mode.toUpperCase();
+  return alexaThermostatModes(getSafe(() => device.attributes)).includes(mode)
+    ? mode
+    : undefined;
+}
+
+// The setpoint after AdjustTargetTemperature: the stored setpoint plus the
+// delta, in the device's scale (a delta in the other scale is converted),
+// or undefined when no setpoint is stored
+function adjustedSetpoint(device, delta) {
+  var stored = getSafe(() => device.state.thermostatSetPoint);
+  if (typeof stored !== 'number') return undefined;
+  if (!delta || typeof delta.value !== 'number') return undefined;
+  var scale = temperatureScaleOf(device);
+  var step = delta.value;
+  var from = String(delta.scale || scale).toUpperCase();
+  if (scale === 'CELSIUS' && from === 'FAHRENHEIT') step = (step * 5) / 9;
+  if (scale === 'FAHRENHEIT' && from !== 'FAHRENHEIT') step = (step * 9) / 5;
+  return { value: Math.round((stored + step) * 10) / 10, scale: scale };
+}
+
 // The device's temperature scale for Alexa; Celsius when none is stored
 function temperatureScaleOf(device) {
   var scale = String(getSafe(() => device.attributes.temperatureScale) || '');
@@ -1526,6 +1545,7 @@ function getSafe(fn) {
 module.exports = {
   buildEndpointsAsync,
   buildChangeReport,
+  splitChanged,
   queryDeviceStateAsync,
   requestAccessTokenAsync,
   sendStateAsync,

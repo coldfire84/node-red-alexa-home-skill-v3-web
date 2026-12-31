@@ -39,8 +39,8 @@ narrowing below and a rollback to 0.59 work as before; a later release
 removes it.
 
 From 0.62 `presence/` is retired and its documents are removed, and the
-broker no longer logs the debug lines the sampling below reads: see
-[Housekeeping in 0.62](housekeeping-0.62.md).
+broker no longer logs the debug lines the sampling below reads
+(`scripts/remove-presence-topic.js` removes the documents).
 
 `availability/platform` is the service's own retained availability
 message (see [Availability in 0.60](availability-0.60.md)). The two

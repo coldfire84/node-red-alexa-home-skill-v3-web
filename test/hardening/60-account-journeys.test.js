@@ -333,7 +333,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         assert.match(html, new RegExp('<a class="btn-pill btn-ink" href="' + (lang === 'en' ? '' : '/' + lang) + '/login">'));
         assert.match(
           html,
-          /<script src="\/static\/js\/register\.js"><\/script>/
+          /<script src="\/static\/js\/register\.js(?:\?v=[0-9a-f]{12})?"><\/script>/
         );
         assert.doesNotMatch(
           html,

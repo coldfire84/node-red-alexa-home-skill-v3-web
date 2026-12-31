@@ -2,7 +2,7 @@
 title: Nachrichten für jede Schnittstelle
 summary: Was msg.command und msg.payload bei jedem Befehl enthalten.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Nachrichten von Alexa enthalten außerdem `msg.extraInfo`, das meist leer ist. N
 | Eingang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Beide |
 | Kanal | `ChangeChannel` | `"101"` oder ein Name wie `"BBC 1"` | Beide |
 | Kanal | `SkipChannels` | um wie viele Kanäle gewechselt wird, etwa 1 oder -1 | Beide |
-| Wiedergabe | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | dasselbe wie msg.command | Alexa |
+| Wiedergabe | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | dasselbe wie msg.command | Beide |
 | Lautsprecher | `SetVolume` | 0 bis 100 | Beide |
 | Lautsprecher | `AdjustVolume` | eine Änderung, etwa 10 oder -10; von Google eine Anzahl Stufen | Beide |
 | Lautsprecher (einfach) | `AdjustVolume` | eine Anzahl Stufen, etwa 10 oder -10 | Alexa |
@@ -40,6 +40,7 @@ Nachrichten von Alexa enthalten außerdem `msg.extraInfo`, das meist leer ist. N
 Temperaturbefehle für Thermostate enthalten außerdem `msg.temperatureScale`: `CELSIUS` oder `FAHRENHEIT` von Alexa, immer `CELSIUS` von Google.
 
 - `ON` kommt nur von Google. Damit soll das Thermostat zu dem Modus zurückkehren, den es vor dem Ausschalten hatte. Der Status-Node akzeptiert `ON` nicht als Status: Schalten Sie Ihre Heizung auf ihren letzten Modus zurück und melden Sie diesen Modus, etwa `HEAT`. Siehe [Thermostate](/help/recipes/thermostats#on).
+- Google sendet Wiedergabe als `Play`, `Pause`, `Stop`, `Next` und `Previous`.
 - Google wechselt Kanäle nach Nummer. Alexa gibt auch den Namen eines Kanals an.
 - Die Nodes geben `Deactivate` weiter, wenn Alexa oder Google es senden. Dieser Dienst richtet Szenen als solche ein, die sich nicht ausschalten lassen, daher kommt es normalerweise nicht an.
 - Ein Befehl, den die Nodes nicht unterstützen, wird sofort als fehlgeschlagen beantwortet, und der Node zeigt eine Warnung, die ihn nennt.

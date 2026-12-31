@@ -2,7 +2,7 @@
 title: Tipos de dispositivo e o que cada assistente suporta
 summary: Escolha o tipo e as interfaces certos, e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm uma f
 | Atividade/cena | Sim | Sim | Vários dispositivos de uma vez ("noite de cinema") |
 | Multimédia | Sim | Sim | Televisores, leitores multimédia, recetores |
 | Altifalante | Sim | Sim | Amplificadores e colunas |
-| Sensor de contacto | Sim | Não | Portas e janelas |
+| Sensor de contacto | Sim | Sim | Portas e janelas |
 | Sensor de movimento | Sim | Não | Detetores de movimento |
 | Sensor de temperatura | Sim | Não | Temperatura da divisão ou do exterior |
 | Avançado/outro | Sim | Não | Qualquer outra coisa (só Alexa) |
@@ -45,10 +45,10 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm uma f
 | Cena | "Liga Noite de Cinema" | Sim | Sim |
 | Entrada | "Muda a entrada do Recetor AV para HDMI 1" | Sim | Sim |
 | Canal | "Muda para o canal 101 na Televisão da Sala" | Sim | Por número |
-| Reprodução | "Pausa a Televisão da Cozinha" | Sim | Não |
+| Reprodução | "Pausa a Televisão da Cozinha" | Sim | Pausar, retomar, parar, seguinte, anterior |
 | Altifalante | "Põe o volume do Recetor AV a 50" | Sim | Volume e silêncio |
 | Altifalante (básico) | "Aumenta o volume do Recetor AV" | Sim | Não |
-| Sensor de contacto | "A Janela da Cozinha está aberta?" | Sim | Não |
+| Sensor de contacto | "A Janela da Cozinha está aberta?" | Sim | Sim |
 | Sensor de movimento | Inicia uma rotina da Alexa | Sim | Não |
 | Sensor de temperatura | "Qual é a temperatura na Sala?" | Sim | Não |
 
@@ -59,6 +59,7 @@ A versão 0.5.0 dos nós do Node-RED passa para o seu fluxo todos os comandos de
 - Os **termóstatos** têm uma temperatura pretendida. Os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados. Precisam do modo Aquecer ou Arrefecer (a Alexa exige um deles). O Google usa sempre graus Celsius, seja qual for a escala definida, por isso utilize Celsius num termóstato que controle com o Google.
 - **Intervalo** vai de 0 (fechado) a 100 (aberto) nos estores, e de 0 a 10 nos outros dispositivos, com baixo (1), médio (5) e alto (10).
 - **Temperatura de cor** precisa de um intervalo em kelvin inteiros de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
+- **Mostrar como cortina no Google Home** (em Estore de interior) envia o estore à Google como cortina, que aceita os mesmos comandos. A Alexa continua a receber um estore.
 - O **Altifalante (básico)** não pode ser definido para um volume. A Alexa aumenta-o ou diminui-o por passos.
 - Os **sensores** não recebem comandos. Ative Informar estado e envie o respetivo estado a partir do seu fluxo.
 - As funcionalidades da Alexa variam consoante o país e o idioma. A Amazon indica-as na sua [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
@@ -80,9 +81,9 @@ A Amazon e o Google têm cada um o seu próprio nome para cada interface. Use es
 | Cena | `Alexa.SceneController` | `Scene` |
 | Entrada | `Alexa.InputController` | `InputSelector` |
 | Canal | `Alexa.ChannelController` | `Channel` |
-| Reprodução | `Alexa.PlaybackController` | `MediaState`, que não tem comandos |
+| Reprodução | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Altifalante | `Alexa.Speaker` | `Volume` |
 | Altifalante (básico) | `Alexa.StepSpeaker` | nenhum |
-| Sensor de contacto | `Alexa.ContactSensor` | nenhum |
+| Sensor de contacto | `Alexa.ContactSensor` | `OpenClose` |
 | Sensor de movimento | `Alexa.MotionSensor` | nenhum |
 | Sensor de temperatura | `Alexa.TemperatureSensor` | nenhum |

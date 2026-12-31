@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} yra nepriklausoma paslauga, kurią valdo CB-Net. Amazon, Google ir Node-RED projektas jos nekuria ir nepatvirtina. Šia paslauga naudojatės savo rizika. Jos kūrėjai neatsako už jokius nuostolius ar žalą, kilusius ja naudojantis."
   },
   "common": {
-    "close": "Uždaryti"
-  },
-  "home": {
-    "support": "Aukos padengia šios paslaugos prieglobos ir plėtros išlaidas. Paremti galite per {{paypalButton}} arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Uždaryti",
+    "chooseCountry": "Pasirinkite šalį"
   },
   "interfaces": {
     "BrightnessController": "Ryškumo valdymas",
@@ -104,7 +101,6 @@
     "creditsHeading": "Nuotraukų autoriai",
     "creditsIntro": "Pagrindinio puslapio nuotraukos yra iš Unsplash ir naudojamos pagal <a href=\"{{license}}\">Unsplash licenciją</a>.",
     "creditsItem": "Nuotrauka: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Paremkite paslaugą",
     "creditsLink": "Peržiūrėti visas nuotraukas ir jų autorius"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Patvirtinkite savo el. pašto adresą.</strong> Eikite į <a href=\"{{url}}\">{{url}}</a> ir gausite naują patvirtinimo laišką.",
     "linkWarning": "<strong>Alexa ir Google Home dar nesusieti.</strong> Kad galėtumėte naudotis šia paslauga, susiekite vieną iš jų. Žr., kaip <a href=\"/help/start/connect-alexa\">prijungti Alexa</a> arba <a href=\"/help/start/connect-google\">prijungti Google Home</a>.",
-    "support": "Šios paslaugos tolesnį veikimą galite paremti per <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> arba <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Naudotojo {{user}} įrenginiai",
     "total": "Iš viso: {{total}}",
     "colName": "Pavadinimas",
@@ -606,7 +601,8 @@
     "reportStateHelp": "Daugiau informacijos rasite būsenos pranešimų žinyne",
     "save": "Išsaugoti",
     "namingHelp": "Pavadinimų patarimai",
-    "typesHelp": "Kurį tipą pasirinkti?"
+    "typesHelp": "Kurį tipą pasirinkti?",
+    "googleCurtain": "Rodyti kaip užuolaidą Google Home"
   },
   "client": {
     "showPassword": "Rodyti",
@@ -642,7 +638,13 @@
     "passwordsDontMatch": "Slaptažodžiai nesutampa.",
     "reviewHelp": "Ką reiškia kiekviena problema",
     "sortedBy": "Surikiuota: {{order}}",
-    "viewShown": "Rodinys: {{view}}"
+    "viewShown": "Rodinys: {{view}}",
+    "noAnswer": "Nepavyko susisiekti su paslauga. Prieš bandydami dar kartą, įkelkite puslapį iš naujo ir patikrinkite, ar pakeitimas išsaugotas.",
+    "tokensDeleteFailed": "Ryšių pašalinti nepavyko. Bandykite dar kartą.",
+    "accountDeleteFailed": "Paskyros ištrinti nepavyko. Bandykite dar kartą.",
+    "deviceDeleteFailed": "Įrenginio ištrinti nepavyko. Bandykite dar kartą.",
+    "close": "Uždaryti",
+    "slowAnswer": "Paslauga atsako ilgiau nei įprastai. Prieš bandydami dar kartą, palaukite atsakymo."
   },
   "rules": {
     "friendlyName": {
@@ -990,7 +992,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) ir EU (Ireland), kuriuos Amazon parenka pagal jūsų Alexa regioną",
     "whereOwn": "Jų pačių sistemos",
     "assistants": "Amazon ir Google gautus duomenis naudoja pagal savo privatumo politiką. Norėdami naudotis balso asistentais, turite turėti Amazon paskyrą su susietu įgūdžiu arba Google paskyrą.",
-    "donations": "Mokėjimo duomenų nesaugome, nes paslauga yra nemokama. Aukas per PayPal ar GitHub Sponsors tvarko jie patys pagal savo privatumo politiką.",
+    "payments": "Mokėjimo duomenų nesaugome, nes paslauga yra nemokama.",
     "law": "Duomenis galime atskleisti, jei to reikalauja įstatymai.",
     "transfersHeading": "Perdavimas už Jungtinės Karalystės ribų",
     "transfers": "Kai kurie iš šių paslaugų teikėjų tvarko duomenis už Jungtinės Karalystės ribų. Perdavimą į Europos ekonominę erdvę apima Jungtinės Karalystės tinkamumo reglamentai. Perdavimą į Jungtines Valstijas apima Jungtinės Karalystės ES ir JAV duomenų privatumo sistemos plėtinys, jei įmonė yra sertifikuota, o kitu atveju standartinės sutarčių sąlygos.",
@@ -1288,8 +1290,7 @@
     "close": {
       "heading": "Pradėkite",
       "text": "Susikurkite paskyrą ir pridėkite vieną įrenginį. Sąrankos vadovas prasideda bandomuoju srautu, kuris kiekvieną komandą parodo Node-RED derinimo šoninėje juostoje, todėl galite išbandyti prieš prijungdami ką nors tikra."
-    },
-    "support": "Prieglobą apmoka aukos. Jei ši paslauga jums naudinga, galite padėti per <a href=\"{{paypal}}\">PayPal</a> arba <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Šios svetainės nuotraukos yra iš Unsplash. Jos naudojamos pagal <a href=\"{{license}}\">Unsplash License</a> ir pateikiamos iš šios svetainės."

@@ -1,7 +1,4 @@
 {
-  "home": {
-    "support": "Las donaciones pagan el alojamiento y el desarrollo de este servicio. Puedes donar a través de {{paypalButton}} o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
-  },
   "interfaces": {
     "Speaker": "Control de bocina",
     "StepSpeaker": "Control de bocina por pasos"
@@ -70,7 +67,11 @@
     "saveFailed": "No se pudo guardar el dispositivo. Vuelve a intentarlo.",
     "accountSaveFailed": "No se pudieron guardar los cambios de la cuenta.",
     "nothingChanged": "No cambiaste la dirección de correo electrónico ni el país, así que no hay nada que guardar.",
-    "registerFailed": "No se pudo crear la cuenta de usuario. Respuesta: {{response}}"
+    "registerFailed": "No se pudo crear la cuenta de usuario. Respuesta: {{response}}",
+    "noAnswer": "No se pudo contactar al servicio. Vuelve a cargar la página para ver si se guardó tu cambio antes de intentarlo de nuevo.",
+    "tokensDeleteFailed": "No se pudieron quitar las conexiones. Vuelve a intentarlo.",
+    "accountDeleteFailed": "No se pudo eliminar tu cuenta. Vuelve a intentarlo.",
+    "deviceDeleteFailed": "No se pudo eliminar el dispositivo. Vuelve a intentarlo."
   },
   "rules": {
     "friendlyName": {

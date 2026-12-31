@@ -2,7 +2,7 @@
 title: State messages
 summary: The state names and values the state node accepts, and which interfaces show state.
 order: 2
-revision: 2
+revision: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ The names ending in Delta change the stored value, so the service needs a value 
 
 | Interface | Alexa app | Google Home |
 |---|---|---|
-| Power, Brightness, Colour, Colour temperature, Lock, Range, Thermostat | Yes | Yes |
-| Percentage, Contact sensor, Motion sensor, Temperature sensor | Yes | No |
+| Power, Brightness, Colour, Colour temperature, Lock, Range, Thermostat, Contact sensor | Yes | Yes |
+| Percentage, Motion sensor, Temperature sensor | Yes | No |
 | Input, Speaker | No | Yes |
 | Channel, Playback, Scene, Speaker (basic) | No | No |
 

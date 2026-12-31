@@ -456,18 +456,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
-  await t.test('support: a footer link to About, a note on My Account', async () => {
-    const about = (await html(request(app), '/about')).text;
-    assert.match(about, /<h2 id="support">Support the service<\/h2>/);
-    assert.match(about, /<li><a href="\/about#support">Support the service<\/a><\/li>/);
-    const de = (await html(request(app), '/help', 'de')).text;
-    assert.match(de, /<li><a href="\/de\/about#support">[^<]+<\/a><\/li>/);
+  await t.test('no donation links: not on the landing page, About, My Account, the footer or the Privacy Policy', async () => {
     const user = await fixtures.createUser();
     const agent = await fixtures.login(app, user);
-    const account = (await html(agent, '/my-account')).text;
-    assert.match(account, /<section class="account-card account-support" aria-labelledby="acc-support-h">/);
-    assert.match(account, /href="https:\/\/www\.paypal\.com\/cgi-bin\/webscr\?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"/);
-    assert.match(account, /href="https:\/\/github\.com\/sponsors\/coldfire84"/);
+    const pages = [
+      (await html(request(app), '/')).text,
+      (await html(request(app), '/about')).text,
+      (await html(request(app), '/help', 'de')).text,
+      (await html(request(app), '/privacy')).text,
+      (await html(agent, '/my-account')).text,
+    ];
+    for (const page of pages) {
+      assert.doesNotMatch(page, /paypal|github\.com\/sponsors|GitHub Sponsors|donat/i);
+      assert.doesNotMatch(page, /#support"|account-support|id="support"/);
+    }
+    // The Privacy Policy still says no payment details are held
+    assert.match(pages[3], /We hold no payment details, because the service is free\./);
+    assert.equal((await request(app).get('/static/images/paypal.svg')).status, 404);
   });
 
   await t.test('the privacy notice: who runs the service, the contact address, no generator text', async () => {
@@ -497,7 +502,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('the site icon: new file names, every one served', async () => {
     const res = await html(request(app), '/about');
     const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(hrefs, ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    // Static files at their version (services/assets.js)
+    assert.deepEqual(hrefs.map((h) => h.replace(/\?v=[0-9a-f]{12}$/, '')), ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    for (const href of hrefs.slice(0, 3)) assert.match(href, /\?v=[0-9a-f]{12}$/, href);
     for (const href of hrefs) assert.equal((await request(app).get(href)).status, 200, href);
     const manifest = JSON.parse((await request(app).get('/manifest-v2.webmanifest')).text);
     for (const i of manifest.icons) assert.equal((await request(app).get(i.src)).status, 200, i.src);

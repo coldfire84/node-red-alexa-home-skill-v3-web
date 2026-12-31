@@ -44,7 +44,16 @@ async function oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads
     read(() =>
       Account.aggregate([
         { $match: { activeServices: { $in: PLATFORMS } } },
-        { $lookup: { from: RefreshToken.collection.name, localField: '_id', foreignField: 'user', as: 't', pipeline: [{ $limit: 1 }, { $project: { _id: 1 } }] } },
+        // $lookup with let and pipeline, not localField with pipeline:
+        // servers before feature compatibility 5.0 refuse the shorter form
+        {
+          $lookup: {
+            from: RefreshToken.collection.name,
+            let: { id: '$_id' },
+            pipeline: [{ $match: { $expr: { $eq: ['$user', '$$id'] } } }, { $limit: 1 }, { $project: { _id: 1 } }],
+            as: 't',
+          },
+        },
         { $match: { 't.0': { $exists: false } } },
         { $count: 'n' },
       ]).option({ maxTimeMS: MAX_TIME_MS })
@@ -53,7 +62,14 @@ async function oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads
     read(() =>
       RefreshToken.aggregate([
         { $group: { _id: '$user' } },
-        { $lookup: { from: Account.collection.name, localField: '_id', foreignField: '_id', as: 'acc', pipeline: [{ $project: { activeServices: 1 } }] } },
+        {
+          $lookup: {
+            from: Account.collection.name,
+            let: { id: '$_id' },
+            pipeline: [{ $match: { $expr: { $eq: ['$_id', '$$id'] } } }, { $project: { activeServices: 1 } }],
+            as: 'acc',
+          },
+        },
         { $match: { 'acc.0': { $exists: true }, 'acc.activeServices': { $nin: PLATFORMS } } },
         { $count: 'n' },
       ]).option({ maxTimeMS: MAX_TIME_MS, allowDiskUse: true })

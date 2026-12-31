@@ -201,17 +201,34 @@ async function resetAdminCutoverAsync(mongoose) {
   require(roleFile).resetForTests();
 }
 
+// A server URI with the database name in its path; options (such as
+// ?authSource=admin) stay after it
+function withDb(uri, db) {
+  const [base, query] = uri.split('?');
+  return base.replace(/\/$/, '') + '/' + db + (query ? '?' + query : '');
+}
+
 test('web app (' + SRC + ')', async (t) => {
   const { MongoMemoryServer } = require('mongodb-memory-server');
   const mongoose = require(fromSrc('mongoose'));
-  const mongo = await MongoMemoryServer.create({
-    binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
-  });
+  // TEST_MONGO_URI: a MongoDB server of the caller's, empty, such as the
+  // one test/prod-mongo.sh starts at a chosen version and feature
+  // compatibility; otherwise an in-memory server
+  const mongo = process.env.TEST_MONGO_URI
+    ? { getUri: (db) => withDb(process.env.TEST_MONGO_URI, db), stop: async () => {} }
+    : await MongoMemoryServer.create({
+        binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
+      });
+  // What the app asks of the server, for features/99-server-calls.test.js
+  const calls = require('./server-calls').start(SRC);
   try {
-    await mongoose.connect(mongo.getUri('users'));
+    await mongoose.connect(mongo.getUri('users'), { monitorCommands: true });
+    calls.watch(mongoose.connection.getClient());
     const app = await loadApp();
     const fixtures = require('./fixtures')(SRC);
-    const ctx = { app, broker, mail, fixtures, SRC };
+    // Every suite and every file: a check over the whole run can judge it
+    const fullRun = !FILES && ['characterisation', 'guards', 'hardening', 'features'].every((s) => SUITES.includes(s));
+    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun };
     for (const suite of SUITES) {
       const dir = path.join(__dirname, suite);
       if (!fs.existsSync(dir)) continue;

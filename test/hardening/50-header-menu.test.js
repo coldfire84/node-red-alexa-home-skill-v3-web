@@ -62,7 +62,7 @@ module.exports = async (t, { app, fixtures }) => {
       assert.deepEqual(items, ['system:true', 'light:false', 'dark:false']);
       assert.match(
         html,
-        /<script src="\/static\/js\/theme-menu.js"><\/script>/
+        /<script src="\/static\/js\/theme-menu.js(?:\?v=[0-9a-f]{12})?"><\/script>/
       );
       // The icons are inline and hidden from screen readers
       assert.match(

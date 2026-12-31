@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} ist ein unabhängiger Dienst, der von CB-Net betrieben wird. Amazon, Google und das Node-RED-Projekt stellen ihn nicht her und befürworten ihn nicht. Sie nutzen diesen Dienst auf eigenes Risiko. Seine Ersteller haften nicht für Verluste oder Schäden, die sich aus seiner Nutzung ergeben."
   },
   "common": {
-    "close": "Schließen"
-  },
-  "home": {
-    "support": "Spenden finanzieren das Hosting und die Entwicklung dieses Dienstes. Sie können über {{paypalButton}} oder <a href=\"{{sponsors}}\">GitHub Sponsors</a> spenden.",
-    "donate": "PayPal"
+    "close": "Schließen",
+    "chooseCountry": "Wählen Sie ein Land"
   },
   "interfaces": {
     "BrightnessController": "Helligkeitssteuerung",
@@ -104,7 +101,6 @@
     "creditsHeading": "Bildnachweise",
     "creditsIntro": "Die Fotos auf der Startseite stammen von Unsplash und werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet.",
     "creditsItem": "Foto von <a href=\"{{profile}}\">{{name}}</a> auf <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Den Dienst unterstützen",
     "creditsLink": "Alle Fotos und Fotografen ansehen"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Bestätigen Sie Ihre E-Mail-Adresse.</strong> Unter <a href=\"{{url}}\">{{url}}</a> erhalten Sie eine neue Bestätigungs-E-Mail.",
     "linkWarning": "<strong>Alexa und Google Home sind noch nicht verknüpft.</strong> Verknüpfen Sie eines davon, um diesen Dienst zu nutzen. So können Sie <a href=\"/help/start/connect-alexa\">Alexa verbinden</a> oder <a href=\"/help/start/connect-google\">Google Home verbinden</a>.",
-    "support": "Sie können den laufenden Betrieb dieses Dienstes über <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> oder <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a> unterstützen.",
     "heading": "Geräte von {{user}}",
     "total": "Anzahl: {{total}}",
     "colName": "Name",
@@ -592,7 +587,8 @@
     "reportStateHelp": "Weitere Informationen finden Sie in der Hilfe zur Statusmeldung",
     "save": "Speichern",
     "namingHelp": "Tipps zur Benennung",
-    "typesHelp": "Welchen Typ soll ich wählen?"
+    "typesHelp": "Welchen Typ soll ich wählen?",
+    "googleCurtain": "In Google Home als Vorhang anzeigen"
   },
   "client": {
     "showPassword": "Anzeigen",
@@ -624,7 +620,13 @@
     "passwordsDontMatch": "Die Passwörter stimmen nicht überein.",
     "reviewHelp": "Was die einzelnen Probleme bedeuten",
     "sortedBy": "Sortiert nach {{order}}",
-    "viewShown": "Ansicht: {{view}}"
+    "viewShown": "Ansicht: {{view}}",
+    "noAnswer": "Der Dienst war nicht erreichbar. Laden Sie die Seite neu, um zu sehen, ob Ihre Änderung gespeichert wurde, bevor Sie es erneut versuchen.",
+    "tokensDeleteFailed": "Die Verbindungen konnten nicht entfernt werden. Versuchen Sie es erneut.",
+    "accountDeleteFailed": "Ihr Konto konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "deviceDeleteFailed": "Das Gerät konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "close": "Schließen",
+    "slowAnswer": "Der Dienst braucht länger als sonst. Warten Sie auf die Antwort, bevor Sie es erneut versuchen."
   },
   "rules": {
     "friendlyName": {
@@ -973,7 +975,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) und EU (Ireland), von Amazon anhand Ihrer Alexa-Region gewählt",
     "whereOwn": "Eigene Systeme",
     "assistants": "Amazon und Google verwenden, was sie erhalten, gemäß ihren eigenen Datenschutzrichtlinien. Um die Sprachassistenten zu nutzen, benötigen Sie ein Amazon-Konto mit verknüpftem Skill oder ein Google-Konto.",
-    "donations": "Wir speichern keine Zahlungsdaten, da der Dienst kostenlos ist. Spenden über PayPal oder GitHub Sponsors werden von diesen gemäß ihren eigenen Datenschutzrichtlinien abgewickelt.",
+    "payments": "Wir speichern keine Zahlungsdaten, da der Dienst kostenlos ist.",
     "law": "Wir können Daten offenlegen, wenn das Gesetz es verlangt.",
     "transfersHeading": "Übermittlungen außerhalb des Vereinigten Königreichs",
     "transfers": "Einige dieser Anbieter verarbeiten Daten außerhalb des Vereinigten Königreichs. Übermittlungen in den Europäischen Wirtschaftsraum sind durch die Angemessenheitsregelungen des Vereinigten Königreichs abgedeckt. Übermittlungen in die USA sind durch die UK-Erweiterung des EU-US Data Privacy Framework abgedeckt, wenn das Unternehmen zertifiziert ist, andernfalls durch Standardvertragsklauseln.",
@@ -1260,8 +1262,7 @@
     "close": {
       "heading": "Loslegen",
       "text": "Erstellen Sie ein Konto und legen Sie ein Gerät an. Die Einrichtungsanleitung beginnt mit einem Test-Flow, der jeden Befehl in der Debug-Seitenleiste von Node-RED zeigt. So können Sie alles ausprobieren, bevor Sie echte Geräte anschließen."
-    },
-    "support": "Das Hosting wird durch Spenden bezahlt. Wenn Ihnen dieser Dienst nützt, können Sie über <a href=\"{{paypal}}\">PayPal</a> oder <a href=\"{{sponsors}}\">GitHub Sponsors</a> helfen."
+    }
   },
   "credits": {
     "intro": "Die Fotos auf dieser Website stammen von Unsplash. Sie werden unter der <a href=\"{{license}}\">Unsplash-Lizenz</a> verwendet und von dieser Website ausgeliefert."

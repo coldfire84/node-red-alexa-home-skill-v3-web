@@ -3,7 +3,6 @@
   var signedIn = Boolean(user);
   // Escaped text with Node-RED kept on one line
   var keep = function (text) { return String(text).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }).replace(/Node-RED/g, '<span class="text-nowrap">Node-RED</span>'); };
-  var paypal = 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url';
   var bedroom = t('landing.names.bedroomLight');
   var cap = function (c) { return t('deviceForm.caps.' + c + '.label'); };
   // Example devices: one type each, with the capabilities ticked in the device form
@@ -114,6 +113,5 @@
       </div>
     </div>
   </section>
-  <div class="support"><p><%- tHtml('landing.support', { paypal: paypal, sponsors: 'https://github.com/sponsors/coldfire84' }) %></p></div>
 </main>
 <%- include('../fragments/footer'); -%>

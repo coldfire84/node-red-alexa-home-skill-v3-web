@@ -52,6 +52,10 @@
     next.hidden = false;
   }
 
+  function noAnswer() {
+    return window.siteNoAnswer ? window.siteNoAnswer() : 'The service could not be reached. Reload the page to see whether your change was saved before you try again.';
+  }
+
   function send(form, url, params, finishes) {
     var button = document.getElementById('submit');
     var busy = window.siteBusy;
@@ -61,10 +65,15 @@
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
     if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
+    // No time limit: a slow answer shows a notice and is still handled
+    // when it comes; status 0 is a failed request (site.js)
+    var slow = window.siteSlow ? window.siteSlow() : function () {};
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
+      slow();
       if (busy) busy.stop(button);
       button.disabled = false;
+      if (xhr.status === 0) return show(noAnswer(), false);
       var ok = xhr.status === 202;
       show(xhr.responseText || String(xhr.status), ok);
       if (ok && finishes) done(form);

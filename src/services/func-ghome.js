@@ -141,7 +141,16 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       if (trait == 'action.devices.traits.OpenClose') {
-        dev.openPercent = device.state.rangeValue;
+        if (synced.type == 'action.devices.types.SENSOR') {
+          // A contact sensor: Alexa's DETECTED is open ("the two pieces of
+          // the sensor aren't in contact"), NOT_DETECTED closed
+          var contact = (device.state || {}).contact;
+          if (contact == 'DETECTED') dev.openPercent = 100;
+          else if (contact == 'NOT_DETECTED') dev.openPercent = 0;
+        } else {
+          var position = openPercentOf((device.state || {}).rangeValue);
+          if (position !== undefined) dev.openPercent = position;
+        }
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
       if (trait == 'action.devices.traits.TemperatureSetting') {
@@ -151,9 +160,14 @@ const queryDeviceStateAsync = async (device) => {
           dev.thermostatTemperatureAmbient = device.state.temperature;
         }
       }
-      if (trait == 'action.devices.traits.Volume') {
+      // Volume: currentVolume and isMuted together (isMuted is required as
+      // volumeCanMuteAndUnmute is true), and only with a stored volume:
+      // Home Graph "overwrites all data for that trait" with each report
+      if (
+        trait == 'action.devices.traits.Volume' &&
+        Number.isInteger(device.state.volume)
+      ) {
         dev.currentVolume = device.state.volume;
-        // Required, as volumeCanMuteAndUnmute is true
         dev.isMuted = device.state.mute === true;
       }
       if (
@@ -277,6 +291,21 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
         }
       }
     }
+    // A contact sensor takes no commands (its OpenClose is query-only):
+    // "functionNotSupported" ("the device doesn't have the requested
+    // capability")
+    if (
+      Array.isArray(dbDevice.displayCategories) &&
+      dbDevice.displayCategories.indexOf('CONTACT_SENSOR') > -1
+    ) {
+      return {
+        status: false,
+        response: {
+          requestId: req.body.requestId,
+          payload: { errorCode: 'functionNotSupported' },
+        },
+      };
+    }
     // Handle 2FA requirement
     var hasRequire2FA = getSafe(() => dbDevice.attributes.require2FA);
     if (hasRequire2FA == true) {
@@ -374,6 +403,10 @@ const SPEEDS = [
   ['speed 9'],
   ['high', 'maximum', 'speed 10'],
 ];
+// TransportControl commands (developers.home.google.com/cloud-to-cloud/
+// traits/transportcontrol): mediaPause PAUSE, mediaResume RESUME, mediaStop
+// STOP, mediaNext NEXT, mediaPrevious PREVIOUS
+const TRANSPORT_COMMANDS = ['NEXT', 'PREVIOUS', 'PAUSE', 'STOP', 'RESUME'];
 const THERMOSTAT_MODES = {
   AUTO: 'auto',
   COOL: 'cool',
@@ -390,11 +423,28 @@ const buildSyncDeviceAsync = async (device) => {
     : [];
   var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
   if (type == 'NA') return undefined;
+  // An interior blind its owner chose to show as a curtain (Google's
+  // CURTAIN type, OpenClose like BLINDS; Alexa has no curtain type and
+  // still gets INTERIOR_BLIND)
+  if (
+    type == 'action.devices.types.BLINDS' &&
+    stored.googleDeviceType === 'CURTAIN'
+  ) {
+    type = 'action.devices.types.CURTAIN';
+  }
   var traits = [];
   for (let capability of capabilities) {
     var trait = await gHomeReplaceCapability(capability, type);
     if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
       traits.push(trait);
+    }
+    // Playback: MediaState has no commands; Google sends pause, resume,
+    // stop, next and previous to TransportControl
+    if (
+      capability == 'PlaybackController' &&
+      traits.indexOf('action.devices.traits.TransportControl') == -1
+    ) {
+      traits.push('action.devices.traits.TransportControl');
     }
   }
   var attributes = {};
@@ -465,6 +515,28 @@ const buildSyncDeviceAsync = async (device) => {
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
     attributes.sceneReversible = false;
   }
+  // OpenClose for a contact sensor: open or closed only, and read only
+  // (queryOnlyOpenClose: "can only be queried for state information and
+  // cannot be controlled")
+  if (
+    type == 'action.devices.types.SENSOR' &&
+    traits.indexOf('action.devices.traits.OpenClose') > -1
+  ) {
+    attributes.discreteOnlyOpenClose = true;
+    attributes.queryOnlyOpenClose = true;
+  }
+  // TransportControl: transportControlSupportedCommands is required. The
+  // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
+  // Previous (the set in Google's sample)
+  if (traits.indexOf('action.devices.traits.TransportControl') > -1) {
+    attributes.transportControlSupportedCommands = TRANSPORT_COMMANDS.slice();
+  }
+  // MediaState: the service stores no playback or activity state Google
+  // reads, so neither is reported (both default to false)
+  if (traits.indexOf('action.devices.traits.MediaState') > -1) {
+    attributes.supportActivityState = false;
+    attributes.supportPlaybackState = false;
+  }
   if (traits.length == 0) return undefined;
   var dev = {
     id: '' + deviceJSON.endpointId,
@@ -489,20 +561,37 @@ const buildSyncDeviceAsync = async (device) => {
 // EXECUTE: the states a command's parameters set, for the response's
 // "states" ("the states after execution, if available"), limited to state
 // fields of the device's traits. Parameters with no state are left out.
-const statesAfterCommand = (execution, syncDevice) => {
+// dbDevice (optional): the stored device, for the states of a relative
+// command (OpenCloseRelative: the stored position plus the change)
+const statesAfterCommand = (execution, syncDevice, dbDevice) => {
   var params = (execution && execution.params) || {};
   var states = {};
+  var stored = (dbDevice && dbDevice.state) || {};
+  // "openRelativePercent ... Value must be between -100 and 100"
+  if (
+    execution &&
+    execution.command == 'action.devices.commands.OpenCloseRelative' &&
+    typeof params.openRelativePercent == 'number' &&
+    params.openRelativePercent >= -100 &&
+    params.openRelativePercent <= 100 &&
+    typeof stored.rangeValue == 'number'
+  ) {
+    var opened = openPercentOf(stored.rangeValue + params.openRelativePercent);
+    if (opened !== undefined) states.openPercent = opened;
+  }
   if (typeof params.on == 'boolean') states.on = params.on;
   if (Number.isInteger(params.brightness))
     states.brightness = params.brightness;
   if (typeof params.lock == 'boolean') states.isLocked = params.lock;
-  if (typeof params.openPercent == 'number')
-    states.openPercent = params.openPercent;
+  if (openPercentOf(params.openPercent) !== undefined)
+    states.openPercent = openPercentOf(params.openPercent);
   if (typeof params.fanSpeed == 'string')
     states.currentFanSpeedSetting = params.fanSpeed;
   if (typeof params.thermostatTemperatureSetpoint == 'number')
     states.thermostatTemperatureSetpoint = params.thermostatTemperatureSetpoint;
-  if (typeof params.thermostatMode == 'string')
+  // "on" asks to "restore the previous mode of the device", which the
+  // service does not know: no mode is given
+  if (typeof params.thermostatMode == 'string' && params.thermostatMode != 'on')
     states.thermostatMode = params.thermostatMode;
   if (Number.isInteger(params.volumeLevel))
     states.currentVolume = params.volumeLevel;
@@ -539,6 +628,15 @@ const statesAfterCommand = (execution, syncDevice) => {
   return states;
 };
 
+// openPercent: "the percentage that a device is opened, where 0 is closed
+// and 100 is fully open" (traits/openclose). A number is kept within 0 to
+// 100 and rounded to a whole percent, as in Google's examples, whatever
+// Node-RED reported; anything else is undefined
+function openPercentOf(value) {
+  if (typeof value != 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
 // Convert Alexa Device Capabilities to Google Home-compatible
 const gHomeReplaceCapability = async (capability, type) => {
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
@@ -559,6 +657,13 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'action.devices.traits.InputSelector';
   } else if (capability == 'PlaybackController') {
     return 'action.devices.traits.MediaState';
+  } else if (
+    capability == 'ContactSensor' &&
+    type == 'action.devices.types.SENSOR'
+  ) {
+    // Google's sensor guide: "window sensors should use the OpenClose trait
+    // with the queryOnlyOpenClose attribute set to true"
+    return 'action.devices.traits.OpenClose';
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
@@ -570,7 +675,8 @@ const gHomeReplaceCapability = async (capability, type) => {
   else if (
     capability == 'RangeController' &&
     (type.indexOf('action.devices.types.AWNING') > -1 ||
-      type.indexOf('action.devices.types.BLINDS') > -1)
+      type.indexOf('action.devices.types.BLINDS') > -1 ||
+      type.indexOf('action.devices.types.CURTAIN') > -1)
   ) {
     return 'action.devices.traits.OpenClose';
   } else if (
@@ -588,6 +694,8 @@ const gHomeReplaceType = async (type) => {
   // Limit supported device types, add new ones here
   if (type == 'ACTIVITY_TRIGGER') {
     return 'action.devices.types.SCENE';
+  } else if (type == 'CONTACT_SENSOR') {
+    return 'action.devices.types.SENSOR';
   } else if (type == 'EXTERIOR_BLIND') {
     return 'action.devices.types.AWNING';
   } else if (type == 'FAN') {

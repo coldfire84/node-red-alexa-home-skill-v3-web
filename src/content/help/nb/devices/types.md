@@ -2,7 +2,7 @@
 title: Enhetstyper og hva hver assistent støtter
 summary: Velg riktig type og riktige grensesnitt, og se hva Alexa og Google gjør med dem.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa får alle grensesnitt. Google får grensesnittene som har en tilsvarende f
 | Aktivitet/scene | Ja | Ja | Flere enheter samtidig ("filmkveld") |
 | Multimedier | Ja | Ja | TV-er, mediespillere, receivere |
 | Høyttaler | Ja | Ja | Forsterkere og høyttalere |
-| Kontaktsensor | Ja | Nei | Dører og vinduer |
+| Kontaktsensor | Ja | Ja | Dører og vinduer |
 | Bevegelsessensor | Ja | Nei | Bevegelsesdetektorer |
 | Temperatursensor | Ja | Nei | Inne- eller utetemperatur |
 | Avansert/annet | Ja | Nei | Alt annet (bare Alexa) |
@@ -47,10 +47,10 @@ Eksemplene er på engelsk, slik du sier dem til Alexa. Til Google sier du det sa
 | Scene | "Turn on Movie Night" | Ja | Ja |
 | Inngang | "Change the input to HDMI 1 on AV Receiver" | Ja | Ja |
 | Kanal | "Change channel to 101 on Lounge TV" | Ja | Etter nummer |
-| Avspilling | "Pause Kitchen TV" | Ja | Nei |
+| Avspilling | "Pause Kitchen TV" | Ja | Pause, fortsett, stopp, neste, forrige |
 | Høyttaler | "Set the volume on AV Receiver to 50" | Ja | Volum og lyd av |
 | Høyttaler (enkel) | "Turn up the volume on AV Receiver" | Ja | Nei |
-| Kontaktsensor | "Is Kitchen Window open?" | Ja | Nei |
+| Kontaktsensor | "Is Kitchen Window open?" | Ja | Ja |
 | Bevegelsessensor | Starter en rutine i Alexa | Ja | Nei |
 | Temperatursensor | "What is the temperature in the Lounge?" | Ja | Nei |
 
@@ -60,6 +60,7 @@ Versjon 0.5.0 av Node-RED-nodene sender alle kommandoene i denne tabellen videre
 
 - **Termostater** har én måltemperatur. Termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke. De trenger modusen Varme eller Kjøling (Alexa krever én av dem). Google bruker alltid grader Celsius, uansett hvilken skala du velger, så bruk Celsius for en termostat du styrer med Google.
 - **Område** går fra 0 (lukket) til 100 (åpen) for persienner, og fra 0 til 10 for andre enheter, med lav (1), middels (5) og høy (10).
+- **Vis som gardin i Google Home** (for Innvendig persienne) sender persiennen til Google som en gardin, som tar de samme kommandoene. Alexa får fortsatt en persienne.
 - **Fargetemperatur** trenger et område i hele kelvin fra 1000 til 10000. Alexas navngitte nyanser går fra 2200 (varmhvit) til 7000 (kaldhvit).
 - **Høyttaler (enkel)** kan ikke settes til et bestemt volum. Alexa skrur opp eller ned i trinn.
 - **Sensorer** tar ikke imot kommandoer. Slå på Rapporter status og send statusen deres fra flyten din.
@@ -82,9 +83,9 @@ Amazon og Google har hvert sitt navn på hvert grensesnitt. Bruk disse navnene f
 | Scene | `Alexa.SceneController` | `Scene` |
 | Inngang | `Alexa.InputController` | `InputSelector` |
 | Kanal | `Alexa.ChannelController` | `Channel` |
-| Avspilling | `Alexa.PlaybackController` | `MediaState`, som ikke har noen kommandoer |
+| Avspilling | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Høyttaler | `Alexa.Speaker` | `Volume` |
 | Høyttaler (enkel) | `Alexa.StepSpeaker` | ingen |
-| Kontaktsensor | `Alexa.ContactSensor` | ingen |
+| Kontaktsensor | `Alexa.ContactSensor` | `OpenClose` |
 | Bevegelsessensor | `Alexa.MotionSensor` | ingen |
 | Temperatursensor | `Alexa.TemperatureSensor` | ingen |

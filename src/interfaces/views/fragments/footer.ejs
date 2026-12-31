@@ -10,7 +10,6 @@
           <% if (!locals.linking) { %>
           <li><a href="https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"><%= t('footer.source') %></a></li>
           <li><a href="<%= href('/credits') %>"><%= t('footer.credits') %></a></li>
-          <li><a href="<%= href('/about') %>#support"><%= t('about.supportHeading') %></a></li>
           <% } %>
         </ul>
       </nav>
@@ -23,11 +22,11 @@
     </div>
   </footer>
   <% } %>
-  <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="/static/js/theme-menu.js"></script>
-  <script src="/static/js/language-menu.js"></script>
-  <script src="/static/js/site.js"></script>
-  <script src="/static/js/password-input.js"></script>
-  <script src="/static/js/busy-button.js"></script>
+  <script src="<%= asset('/static/vendor/bootstrap/js/bootstrap.bundle.min.js') %>"></script>
+  <script src="<%= asset('/static/js/theme-menu.js') %>"></script>
+  <script src="<%= asset('/static/js/language-menu.js') %>"></script>
+  <script src="<%= asset('/static/js/site.js') %>"></script>
+  <script src="<%= asset('/static/js/password-input.js') %>"></script>
+  <script src="<%= asset('/static/js/busy-button.js') %>"></script>
 </body>
 </html>

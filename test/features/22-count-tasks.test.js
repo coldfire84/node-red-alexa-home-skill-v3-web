@@ -378,7 +378,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         assert.match(page.text, /data-count-start>Count now<\/button>/);
         assert.ok(page.text.includes('data-count-task="' + name + '" data-count-page="' + url + '"'), url);
         assert.match(page.text, /task counts the figures every day at 01:00 UTC\./);
-        assert.match(page.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
+        assert.match(page.text, /<script src="\/static\/js\/admin-count\.js(?:\?v=[0-9a-f]{12})?"><\/script>/);
       }
     } finally {
       adminStats.computeAsync = realStats;
@@ -452,6 +452,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const sent = [];
     let answer = { ok: true, status: 200, body: { ok: true, requested: true } };
     const sandbox = {
+      window: {},
       document: {
         querySelector: () => box,
         createTextNode: (text) => ({ textContent: text }),

@@ -40,7 +40,7 @@ module.exports = async (t, { app, SRC }) => {
   await t.test('every page loads the Show button script', async () => {
     for (const page of ['/login', '/new-user', '/change-password/abc', '/lost-password']) {
       const res = await request(app).get(page);
-      assert.match(res.text, /<script src="\/static\/js\/password-input\.js"><\/script>/, page);
+      assert.match(res.text, /<script src="\/static\/js\/password-input\.js\?v=[0-9a-f]{12}"><\/script>/, page);
     }
     const js = await request(app).get('/static/js/password-input.js');
     assert.equal(js.status, 200);

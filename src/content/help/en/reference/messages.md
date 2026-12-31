@@ -2,7 +2,7 @@
 title: Messages for each interface
 summary: What msg.command and msg.payload hold for every command.
 order: 1
-revision: 4
+revision: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Alexa messages also have `msg.extraInfo`, which is usually empty. Google message
 | Input | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Both |
 | Channel | `ChangeChannel` | `"101"` or a name such as `"BBC 1"` | Both |
 | Channel | `SkipChannels` | how many channels to move, such as 1 or -1 | Both |
-| Playback | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | the same as msg.command | Alexa |
+| Playback | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | the same as msg.command | Both |
 | Speaker | `SetVolume` | 0 to 100 | Both |
 | Speaker | `AdjustVolume` | a change, such as 10 or -10; from Google, a number of steps | Both |
 | Speaker (basic) | `AdjustVolume` | a number of steps, such as 10 or -10 | Alexa |
@@ -40,6 +40,7 @@ Alexa messages also have `msg.extraInfo`, which is usually empty. Google message
 Thermostat temperature commands also have `msg.temperatureScale`: `CELSIUS` or `FAHRENHEIT` from Alexa, always `CELSIUS` from Google.
 
 - `ON` comes from Google only. It asks the thermostat to go back to the mode it had before it was turned off. The state node does not accept `ON` as state: switch your heating back to its last mode and report that mode, such as `HEAT`. See [thermostats](/help/recipes/thermostats#on).
+- Google sends Playback as `Play`, `Pause`, `Stop`, `Next` and `Previous`.
 - Google changes channels by number. Alexa also gives a channel's name.
 - The nodes pass on `Deactivate` when Alexa or Google sends it. This service sets up scenes as ones that cannot be turned off, so it does not normally arrive.
 - A command the nodes do not support is answered as failed straight away, and the node shows a warning that names it.

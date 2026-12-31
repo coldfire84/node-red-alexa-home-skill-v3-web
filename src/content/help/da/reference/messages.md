@@ -2,7 +2,7 @@
 title: Beskeder for hver grænseflade
 summary: Hvad msg.command og msg.payload indeholder for hver kommando.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra
 | Indgang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Begge |
 | Kanal | `ChangeChannel` | `"101"` eller et navn som `"BBC 1"` | Begge |
 | Kanal | `SkipChannels` | hvor mange kanaler der skal skiftes, for eksempel 1 eller -1 | Begge |
-| Afspilning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Alexa |
+| Afspilning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Begge |
 | Højttaler | `SetVolume` | 0 til 100 | Begge |
 | Højttaler | `AdjustVolume` | en ændring, for eksempel 10 eller -10; fra Google et antal trin | Begge |
 | Højttaler (simpel) | `AdjustVolume` | et antal trin, for eksempel 10 eller -10 | Alexa |
@@ -40,6 +40,7 @@ Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra
 Temperaturkommandoer til termostater har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, altid `CELSIUS` fra Google.
 
 - `ON` kommer kun fra Google. Den beder termostaten om at gå tilbage til den tilstand, den havde, før den blev slukket. Status-noden accepterer ikke `ON` som status: sæt din varme tilbage til dens seneste tilstand, og meld den tilstand, for eksempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
+- Google sender Afspilning som `Play`, `Pause`, `Stop`, `Next` og `Previous`.
 - Google skifter kanal efter nummer. Alexa giver også kanalens navn.
 - Noderne sender `Deactivate` videre, når Alexa eller Google sender den. Denne tjeneste opretter scener som nogle, der ikke kan slukkes, så den kommer normalt ikke.
 - En kommando, som noderne ikke understøtter, besvares med det samme som mislykket, og noden viser en advarsel, der nævner den.

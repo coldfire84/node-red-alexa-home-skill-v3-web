@@ -2,7 +2,7 @@
 title: Mensagens de estado
 summary: Os nomes e valores de estado que o nó de estado aceita, e que interfaces mostram estado.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Os nomes terminados em Delta alteram o valor guardado, por isso o serviço preci
 
 | Interface | Aplicação Alexa | Google Home |
 |---|---|---|
-| Energia, Brilho, Cor, Temperatura de cor, Fechadura, Intervalo, Termóstato | Sim | Sim |
-| Percentagem, Sensor de contacto, Sensor de movimento, Sensor de temperatura | Sim | Não |
+| Energia, Brilho, Cor, Temperatura de cor, Fechadura, Intervalo, Termóstato, Sensor de contacto | Sim | Sim |
+| Percentagem, Sensor de movimento, Sensor de temperatura | Sim | Não |
 | Entrada, Altifalante | Não | Sim |
 | Canal, Reprodução, Cena, Altifalante (básico) | Não | Não |
 

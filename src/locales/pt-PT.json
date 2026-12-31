@@ -24,9 +24,6 @@
     "text": "A partir dessa data, eliminamos as contas que não são utilizadas há 1 ano e podemos enviar-lhe e-mails sobre problemas com o seu Node-RED. Também começamos a guardar um registo dos bridges do Node-RED da sua conta e 30 dias de atividade da sua conta, e mostramos-lhe ambos. A política indica exatamente o que a eliminação da conta remove e como obter uma cópia dos seus dados.",
     "dismiss": "Fechar"
   },
-  "home": {
-    "support": "Os donativos pagam o alojamento e o desenvolvimento deste serviço. Pode contribuir através do {{paypalButton}} ou do <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
-  },
   "interfaces": {
     "BrightnessController": "Controlo de brilho",
     "ChannelController": "Controlo de canal",
@@ -164,7 +161,6 @@
   "devices": {
     "verifyWarning": "<strong>Verifique o seu endereço de e-mail.</strong> Aceda a <a href=\"{{url}}\">{{url}}</a> para receber um novo e-mail de verificação.",
     "linkWarning": "<strong>A Alexa e o Google Home ainda não estão associados.</strong> Associe um deles para utilizar este serviço. Veja como <a href=\"/help/start/connect-alexa\">ligar a Alexa</a> ou <a href=\"/help/start/connect-google\">ligar o Google Home</a>.",
-    "support": "Pode ajudar a manter este serviço em funcionamento através do <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> ou do <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Dispositivos do utilizador: {{user}}",
     "colCapabilities": "Funcionalidades",
     "delete": "Eliminar",
@@ -310,7 +306,12 @@
     "confirmDeleteAccount": "Eliminar a sua conta e todos os respetivos dados? Esta ação não pode ser anulada.",
     "registerFailed": "Falha ao criar a conta de utilizador. Resposta: {{response}}",
     "passwordsDontMatch": "As palavras-passe não coincidem.",
-    "viewShown": "Vista: {{view}}"
+    "viewShown": "Vista: {{view}}",
+    "noAnswer": "Não foi possível contactar o serviço. Recarregue a página para ver se a sua alteração foi guardada antes de tentar novamente.",
+    "tokensDeleteFailed": "Não foi possível remover as ligações. Tente novamente.",
+    "accountDeleteFailed": "Não foi possível eliminar a sua conta. Tente novamente.",
+    "deviceDeleteFailed": "Não foi possível eliminar o dispositivo. Tente novamente.",
+    "slowAnswer": "O serviço está a demorar mais do que o habitual. Aguarde a resposta antes de tentar novamente."
   },
   "rules": {
     "friendlyName": {
@@ -573,7 +574,7 @@
     "whereZoho": "Centro de dados da Zoho na UE",
     "whereAws": "US East (N. Virginia), US West (Oregon) e EU (Ireland), escolhida pela Amazon de acordo com a sua região da Alexa",
     "assistants": "A Amazon e a Google utilizam o que recebem de acordo com as suas próprias políticas de privacidade. Para utilizar os assistentes de voz, precisa de uma conta Amazon com a skill associada ou de uma conta Google.",
-    "donations": "Não temos dados de pagamento, porque o serviço é gratuito. Os donativos através do PayPal ou do GitHub Sponsors são tratados por eles de acordo com as suas próprias políticas de privacidade.",
+    "payments": "Não temos dados de pagamento, porque o serviço é gratuito.",
     "law": "Podemos divulgar dados se a lei o exigir.",
     "transfers": "Alguns destes fornecedores tratam dados fora do Reino Unido. As transferências para o Espaço Económico Europeu estão abrangidas pelos regulamentos de adequação do Reino Unido. As transferências para os Estados Unidos estão abrangidas pela Extensão do Reino Unido ao Quadro de Privacidade de Dados UE-EUA quando a empresa está certificada ou, caso contrário, por cláusulas contratuais-tipo.",
     "keepHeading": "Durante quanto tempo os conservamos",
@@ -764,8 +765,7 @@
     },
     "close": {
       "text": "Crie uma conta e adicione um dispositivo. O guia de configuração começa com um fluxo de teste que mostra cada comando na barra lateral de depuração do Node-RED, para poder experimentar antes de ligar qualquer coisa real."
-    },
-    "support": "O alojamento é pago com donativos. Se este serviço lhe é útil, pode ajudar através do <a href=\"{{paypal}}\">PayPal</a> ou do <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "As fotografias deste site vêm do Unsplash. São utilizadas nos termos da <a href=\"{{license}}\">Licença Unsplash</a> e servidas a partir deste site."

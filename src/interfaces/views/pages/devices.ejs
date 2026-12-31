@@ -136,8 +136,8 @@
 
 <%- include('../fragments/device-modal'); -%>
 
-<script src="/static/js/device-rules.js"></script>
-<script src="/static/js/device-form.js"></script>
+<script src="<%= asset('/static/js/device-rules.js') %>"></script>
+<script src="<%= asset('/static/js/device-form.js') %>"></script>
 <script>
 
 $(document).ready(function () {
@@ -400,6 +400,7 @@ function checkType(type) {
 	$("#Farenheit").prop('required',false);
 	$('#stateReporting').hide();
 	$('#ghomeSecurity').hide();
+	$('#googleCurtainOption').prop('hidden', true);
 	if (type.id== "ACTIVITY_TRIGGER" && type.checked && !$('#OTHER').prop('checked')) {
 		$('#simpleOptions').show();
 		$("#SceneController").prop('checked',true);
@@ -470,6 +471,7 @@ function checkType(type) {
 	}
 	else if (type.id== "INTERIOR_BLIND" && type.checked && !$('#OTHER').prop('checked')) {
 		$('#simpleOptions').show();
+		$('#googleCurtainOption').prop('hidden', false);
 		$('#ReportState').prop('checked', true);
 		$('#stateReporting').show();
 		$("#RangeController").prop('checked',true);
@@ -767,6 +769,10 @@ function formDevice() {
 	if ($('#SceneController').prop('checked')) {
 		device.attributes.sceneReversible = false;
 	}
+	// Google only: an interior blind shown as a curtain
+	if ($('#INTERIOR_BLIND').prop('checked') && $('#GoogleCurtain').prop('checked')) {
+		device.attributes.googleDeviceType = "CURTAIN";
+	}
 	if ($('#LockController').prop('checked'))  {
 		if ($('#RequirePIN').prop('checked') == true){
 			device.attributes.require2FA = true;
@@ -808,7 +814,7 @@ function saveDevice(form) {
 		document.location.reload();
 	};
 	var failed = function(jqXHR) {
-		deviceForm.failed(jqXHR.responseText);
+		deviceForm.failed(jqXHR.status === 0 ? siteNoAnswer() : jqXHR.responseText);
 	};
 	// Add New Device
 	if ( devID === "") {
@@ -884,6 +890,8 @@ function clearDevice() {
 	$('#OFF').prop('checked', false);
 	$('#ON').prop('checked', false);
 	$('#RequirePIN').prop('checked', false);
+	$('#GoogleCurtain').prop('checked', false);
+	$('#googleCurtainOption').prop('hidden', true);
 	// Remove read-only property for new devices
 	$('#friendlyName').prop('readonly', false);
 	// Remove "required" property
@@ -932,6 +940,11 @@ function edit(id, options) {
 	device.displayCategories.forEach(function(type){
 		$('#' + type).prop('checked',true);
 	});
+	// Google only: an interior blind shown as a curtain
+	if ($('#INTERIOR_BLIND').prop('checked')) {
+		$('#googleCurtainOption').prop('hidden', false);
+		$('#GoogleCurtain').prop('checked', (device.attributes || {}).googleDeviceType === "CURTAIN");
+	}
 	///////////////////////////////////////////////////////////////////////////
 	// Device type-specific interfaces/ capabilities/ element unhide
 	///////////////////////////////////////////////////////////////////////////
@@ -1072,8 +1085,9 @@ function deleteDevice(id) {
 			success: function(data){
 				document.location.reload();
 			}
-		}).fail(function () {
+		}).fail(function (jqXHR) {
 			if (button) button.disabled = false;
+			siteDialog.alert(jqXHR.status === 0 ? siteNoAnswer() : jqXHR.responseText || siteText.t('client.deviceDeleteFailed'), { ok: siteText.t('client.close', {}, 'Close') });
 		});
 	};
 	if (!box || !$('#newDeviceModal').hasClass('show')) {

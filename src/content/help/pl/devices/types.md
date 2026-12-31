@@ -2,7 +2,7 @@
 title: "Typy urządzeń i co obsługuje każdy asystent"
 summary: Wybierz właściwy typ i interfejsy i zobacz, co robią z nimi Alexa i Google.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Aktywność/ scena | Tak | Tak | Kilka urządzeń naraz („movie night”) |
 | Urządzenie multimedialne | Tak | Tak | Telewizory, odtwarzacze multimedialne, amplitunery |
 | Głośnik | Tak | Tak | Wzmacniacze i głośniki |
-| Czujnik otwarcia | Tak | Nie | Drzwi i okna |
+| Czujnik otwarcia | Tak | Tak | Drzwi i okna |
 | Czujnik ruchu | Tak | Nie | Czujki ruchu |
 | Czujnik temperatury | Tak | Nie | Temperatura w pomieszczeniu lub na zewnątrz |
 | Zaawansowane/ inne | Tak | Nie | Wszystko inne (tylko Alexa) |
@@ -45,10 +45,10 @@ Alexa dostaje każdy interfejs. Google dostaje interfejsy, które mają odpowied
 | Scena | „Turn on Movie Night” | Tak | Tak |
 | Wejście | „Change the input to HDMI 1 on AV Receiver” | Tak | Tak |
 | Kanał | „Change channel to 101 on Lounge TV” | Tak | Według numeru |
-| Odtwarzanie | „Pause Kitchen TV” | Tak | Nie |
+| Odtwarzanie | „Pause Kitchen TV” | Tak | Pauza, wznowienie, stop, następny, poprzedni |
 | Głośnik | „Set the volume on AV Receiver to 50” | Tak | Głośność i wyciszenie |
 | Głośnik (prosty) | „Turn up the volume on AV Receiver” | Tak | Nie |
-| Czujnik otwarcia | „Is Kitchen Window open?” | Tak | Nie |
+| Czujnik otwarcia | „Is Kitchen Window open?” | Tak | Tak |
 | Czujnik ruchu | Uruchamia rutynę Alexy | Tak | Nie |
 | Czujnik temperatury | „What is the temperature in the Lounge?” | Tak | Nie |
 
@@ -58,6 +58,7 @@ Wersja 0.5.0 węzłów Node-RED przekazuje do Twojego przepływu każde poleceni
 
 - **Termostaty** mają jedną temperaturę docelową. Termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane. Wymagają trybu Grzanie lub Chłodzenie (Alexa wymaga jednego z nich). Google zawsze używa stopni Celsjusza, niezależnie od ustawionej skali, więc dla termostatu sterowanego przez Google używaj stopni Celsjusza.
 - **Zakres** wynosi od 0 (zamknięte) do 100 (otwarte) dla rolet i od 0 do 10 dla innych urządzeń, z poziomami niski (1), średni (5) i wysoki (10).
+- **Pokaż jako zasłonę w Google Home** (typ Roleta wewnętrzna) wysyła roletę do Google jako zasłonę, która przyjmuje te same polecenia. Alexa nadal otrzymuje roletę.
 - **Temperatura barwowa** wymaga zakresu w pełnych kelwinach, od 1000 do 10000. Nazwane odcienie Alexy obejmują od 2200 (ciepła biel) do 7000 (zimna biel).
 - **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa podgłaśnia go lub ścisza krokami.
 - **Czujniki** nie przyjmują poleceń. Włącz Raportuj stan i wysyłaj ich stan ze swojego przepływu.
@@ -80,9 +81,9 @@ Amazon i Google mają własną nazwę dla każdego interfejsu. Używaj tych nazw
 | Scena | `Alexa.SceneController` | `Scene` |
 | Wejście | `Alexa.InputController` | `InputSelector` |
 | Kanał | `Alexa.ChannelController` | `Channel` |
-| Odtwarzanie | `Alexa.PlaybackController` | `MediaState`, bez poleceń |
+| Odtwarzanie | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Głośnik | `Alexa.Speaker` | `Volume` |
 | Głośnik (prosty) | `Alexa.StepSpeaker` | brak |
-| Czujnik otwarcia | `Alexa.ContactSensor` | brak |
+| Czujnik otwarcia | `Alexa.ContactSensor` | `OpenClose` |
 | Czujnik ruchu | `Alexa.MotionSensor` | brak |
 | Czujnik temperatury | `Alexa.TemperatureSensor` | brak |

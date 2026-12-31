@@ -48,7 +48,7 @@
       '/admin/tasks/' +
       encodeURIComponent(box.getAttribute('data-count-task')) +
       '/run';
-    fetch(url, {
+    (window.siteFetch || fetch)(url, {
       method: 'POST',
       credentials: 'same-origin',
       headers: withToken({ 'Content-Type': 'application/json' }),

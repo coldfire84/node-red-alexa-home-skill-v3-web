@@ -2,7 +2,7 @@
 title: Tilaviestit
 summary: Tilasolmun hyväksymät tilojen nimet ja arvot sekä rajapinnat, jotka näyttävät tilan.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Delta-päätteiset nimet muuttavat tallennettua arvoa, joten palvelu tarvitsee e
 
 | Rajapinta | Alexa-sovellus | Google Home |
 |---|---|---|
-| Virta, Kirkkaus, Väri, Värilämpötila, Lukko, Asteikko, Termostaatti | Kyllä | Kyllä |
-| Prosentti, Ovi-/ikkuna-anturi, Liiketunnistin, Lämpötila-anturi | Kyllä | Ei |
+| Virta, Kirkkaus, Väri, Värilämpötila, Lukko, Asteikko, Termostaatti, Ovi-/ikkuna-anturi | Kyllä | Kyllä |
+| Prosentti, Liiketunnistin, Lämpötila-anturi | Kyllä | Ei |
 | Tulolähde, Kaiutin | Ei | Kyllä |
 | Kanava, Toisto, Tilanne, Kaiutin (perus) | Ei | Ei |
 

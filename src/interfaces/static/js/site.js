@@ -30,6 +30,78 @@
       jqXHR.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     });
 
+  // Requests from this site's scripts are never given up on: a change the
+  // server makes late must still be shown, and must not be sent twice. A
+  // request with no answer after 30 seconds shows a notice that it is slow
+  // (a status region at the foot of the page) while the form stays locked
+  // and the answer is still handled when it comes. Only a request that
+  // failed (no connection) ends with siteNoAnswer(), which asks to check
+  // whether the change was made before trying again.
+  // siteSlow() starts the wait for one request and answers done(), called
+  // when its answer (or failure) comes. siteFetch is fetch with that wait;
+  // the pages' $.ajax calls get it too.
+  var SLOW_MS = 30000;
+  window.siteRequestSlowMs = SLOW_MS;
+  window.siteNoAnswer = function () {
+    var english = 'The service could not be reached. Reload the page to see whether your change was saved before you try again.';
+    return window.siteText ? window.siteText.t('client.noAnswer', {}, english) : english;
+  };
+  window.siteSlowAnswer = function () {
+    var english = 'The service is taking longer than usual. Wait for its answer before you try again.';
+    return window.siteText ? window.siteText.t('client.slowAnswer', {}, english) : english;
+  };
+  var slowBox = null;
+  var slowCount = 0;
+  function slowNotice() {
+    if (!slowBox && document.body) {
+      slowBox = document.createElement('div');
+      slowBox.className = 'site-slow';
+      slowBox.setAttribute('role', 'status');
+      document.body.appendChild(slowBox);
+    }
+    if (slowBox) slowBox.textContent = slowCount > 0 ? window.siteSlowAnswer() : '';
+  }
+  slowNotice();
+  window.siteSlow = function () {
+    var shown = false;
+    var timer = setTimeout(function () {
+      shown = true;
+      slowCount += 1;
+      slowNotice();
+    }, SLOW_MS);
+    return function done() {
+      clearTimeout(timer);
+      if (!shown) return;
+      shown = false;
+      slowCount -= 1;
+      slowNotice();
+    };
+  };
+  if (window.jQuery) {
+    window.jQuery(document)
+      .ajaxSend(function (e, jqXHR) {
+        jqXHR.siteSlowDone = window.siteSlow();
+      })
+      .ajaxComplete(function (e, jqXHR) {
+        if (jqXHR.siteSlowDone) jqXHR.siteSlowDone();
+      });
+  }
+  window.siteFetch = function (url, options) {
+    var done = window.siteSlow();
+    return fetch(url, options).then(
+      function (r) {
+        done();
+        return r;
+      },
+      function (e) {
+        done();
+        // No connection; the caller's own stop (AbortError) is passed on
+        if (e && e.name === 'TypeError') throw new Error(window.siteNoAnswer());
+        throw e;
+      }
+    );
+  };
+
   // The site's own dialogs, in place of the browser's alert and confirm
   // boxes: drawn like the rest of the site, labelled in the page's
   // language by the caller, and closed with Escape (which cancels).

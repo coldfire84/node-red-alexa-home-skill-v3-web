@@ -15,6 +15,8 @@ const logger = require('../loaders/logger');
 const gHomeFunc = require('./func-ghome');
 const alexaFunc = require('./func-alexa');
 const buildChangeReport = alexaFunc.buildChangeReport;
+const splitChanged = alexaFunc.splitChanged;
+const motionGap = require('./motion-report-gap');
 const homegraph = require('./homegraph');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
@@ -240,15 +242,19 @@ const waitingPayloads = (username, endpointId) => {
 const pendingForAccount = (username) => pendingByAccount.get(username) || 0;
 const pendingTotal = () => pendingCount;
 
-/** Starts the enabled reports for a stored change and notes how they end. */
-function startReports(key, user, device) {
+/**
+ * Starts the enabled reports for a stored change and notes how they end.
+ * previous: the state stored before the change (Alexa reports only what
+ * changed), or undefined to report every property as changed.
+ */
+function startReports(key, user, device, previous) {
   const seq = ++lastReportId;
   reportSeq.set(key, seq);
   const reports = [];
   // A reporter that throws counts as a failed report
   const start = (report) => {
     try {
-      return report(user, device);
+      return report(user, device, previous);
     } catch (e) {
       return Promise.reject(e);
     }
@@ -624,10 +630,9 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
               'Invalid targetSetpointDelta state, expecting payload.state.targetSetpointDelta (number)'
           );
         }
-      } else if (
-        dev.state.hasOwnProperty('thermostatSetPoint') &&
-        payload.state.hasOwnProperty('thermostatSetPoint')
-      ) {
+      } else if (payload.state.hasOwnProperty('thermostatSetPoint')) {
+        // Stored even when none was stored before (a device saved without
+        // one could otherwise never get a setpoint)
         if (typeof payload.state.thermostatSetPoint == 'number') {
           // Thermostat Set Point, with basic validation
           newTemp = payload.state.thermostatSetPoint;
@@ -758,9 +763,25 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     // No validation errors, update device state element
     else {
       // Update device state element
+      // The motion times go in the same write (motionFields)
+      var motionWrite = motionFields(dev, storedState);
+      var write = { $set: Object.assign({ state: dev.state }, motionWrite.set) };
+      if (motionWrite.unset) write.$unset = motionWrite.unset;
+      // A no motion due time: an update pipeline, so the server reads the
+      // stored motion time in the same write
+      if (motionWrite.due)
+        write = [
+          {
+            $set: {
+              state: { $literal: plainState(dev.state) },
+              alexaMotionDue: motionWrite.due,
+            },
+          },
+        ];
       await Devices.updateOne(
         { username: username, endpointId: endpointId },
-        { $set: { state: dev.state } }
+        write,
+        Array.isArray(write) ? { updatePipeline: true } : {}
       );
       // Get up-to-date device
       var device = await Devices.findOne({
@@ -773,7 +794,13 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       var user = await Account.findOne({ username: username });
       // Send Google Home and Alexa state updates, as enabled (not
       // waited for; a failure is noted for the next message)
-      startReports(key, user, device);
+      // After a failed report Alexa is told everything again
+      startReports(
+        key,
+        user,
+        device,
+        reportFailed.has(key) ? undefined : storedState
+      );
       // Return Success
       return { outcome: 'updated' };
     }
@@ -791,166 +818,391 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
   }
 };
 
-// Report State Function for Google Homegraph API
+// What is reported, for every device type. Google: the states of a device
+// Google has (in SYNC) whose traits have state. SYNC declares
+// willReportState for it, and Google says "Report State is required"
+// (developers.home.google.com/cloud-to-cloud/integration/report-state).
+// queryDeviceStateAsync answers undefined for a device SYNC leaves out, and
+// only "online" for one whose traits have no state (a scene): neither is
+// reported. Alexa: the properties of a device that reports state
+// (discovery then declares them proactivelyReported, and Amazon expects a
+// ChangeReport when one changes) with a property besides its connectivity.
+// A device with reportState off, or whose interfaces have no reportable
+// state (a scene, a basic speaker), has connectivity only: not reported.
+const reportable = {
+  /** The states for Report State, without "online"; undefined for none. */
+  async google(device) {
+    const states = await gHomeQueryDeviceState(device);
+    if (!states) return undefined;
+    const copy = Object.assign({}, states);
+    delete copy.online;
+    return Object.keys(copy).length > 0 ? copy : undefined;
+  },
+  /** The properties for a ChangeReport; undefined for none. */
+  async alexa(device) {
+    if (!device || device.reportState !== true) return undefined;
+    const properties = await alexaQueryDeviceState(device);
+    return Array.isArray(properties) &&
+      properties.some((p) => p.namespace !== 'Alexa.EndpointHealth')
+      ? properties
+      : undefined;
+  },
+};
+
+// Report State to Google's Home Graph
 const sendGoogleHomeState = async (user, device) => {
   try {
-    // Limit state reporting to specific device types
-    var enableDevTypeStateReport = false;
-    var sendGoogleStateUpdate = false; // NO state-supporting devices by default send updates to Google
-    var hasdisplayCategories = getSafe(() => device.displayCategories);
-    if (hasdisplayCategories != undefined) {
-      // Per-device type send-state configuration, can enable/ disable Alexa and/ or Google Home
-      if (device.displayCategories.indexOf('CONTACT_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-        //sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('INTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('EXTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('FAN') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('LIGHT') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('MOTION_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('THERMOSTAT') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('SMARTPLUG') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else if (device.displayCategories.indexOf('SMARTLOCK') > -1) {
-        enableDevTypeStateReport = true;
-        sendGoogleStateUpdate = true;
-      } else {
-        // Unless device type specifically defined above, state updates will NOT be sent
-      }
+    if (!homegraph.isConfigured()) {
+      logger.log('debug', '[State API] GHome state reporting DISABLED');
+      return true;
     }
-
-    // If user is Google Home user/ Report State is Enable, send state update to Home Graph API
-    if (
-      homegraph.isConfigured() &&
-      sendGoogleStateUpdate == true &&
-      enableDevTypeStateReport == true
-    ) {
-      var response = await gHomeQueryDeviceState(device);
-      if (response != undefined) {
-        var stateReport = {
-          requestId: uuidv4(),
-          agentUserId: user._id,
-          payload: {
-            devices: {
-              states: {},
-            },
-          },
-        };
-        var countProps = Object.keys(response).length; // Drop anything that simply has online: true property
-        if (countProps >= 2) {
-          stateReport.payload.devices.states[device.endpointId] = response;
-          delete stateReport.payload.devices.states[device.endpointId].online;
-          logger.log(
-            'debug',
-            '[State API] Generated GHome state report for user: ' +
-              user.username +
-              ', report: ' +
-              JSON.stringify(stateReport)
-          );
-          var gToken = await homegraph.getTokenAsync();
-          if (gToken != undefined) {
-            return (
-              (await gHomeSendState(
-                gToken,
-                stateReport,
-                user.username,
-                user.googleLink
-              )) !== false
-            );
-          } else {
-            logger.log(
-              'verbose',
-              '[State API] Unable to call GHome Send State, no gToken'
-            );
-            return false;
-          }
-        }
-      }
-    } else {
-      if (!homegraph.isConfigured()) {
-        logger.log('debug', '[State API] GHome state reporting DISABLED');
-      }
+    const states = await reportable.google(device);
+    if (states === undefined) return true;
+    const stateReport = {
+      requestId: uuidv4(),
+      agentUserId: user._id,
+      payload: { devices: { states: { [device.endpointId]: states } } },
+    };
+    logger.log(
+      'debug',
+      '[State API] Generated GHome state report for user: ' +
+        user.username +
+        ', report: ' +
+        JSON.stringify(stateReport)
+    );
+    const gToken = await homegraph.getTokenAsync();
+    if (gToken == undefined) {
+      logger.log(
+        'verbose',
+        '[State API] Unable to call GHome Send State, no gToken'
+      );
+      return false;
     }
+    return (
+      (await gHomeSendState(
+        gToken,
+        stateReport,
+        user.username,
+        user.googleLink
+      )) !== false
+    );
   } catch (e) {
     logger.log('debug', '[State API] GHome gHomeSendState error: ' + e.stack);
     return false;
   }
-  // Nothing to report for this device, or reporting is off
-  return true;
 };
 
-const sendAlexaState = async (user, device) => {
+// Alexa ChangeReport
+// Changed properties of reports not yet delivered, per account and
+// endpoint (key: property keys). The queue keeps only the latest report
+// per endpoint, and a waiting no motion report can be replaced, so a
+// replaced or dropped report's changes go into the next one, until one
+// that holds them is delivered (Alexa.ChangeReport: a change must be in
+// the payload, not only in context, or routines miss it).
+// Each owed property has the version of the newest report that holds it,
+// so an older report delivered late clears only what no newer report
+// changed since.
+const undelivered = new Map(); // key -> Map(property key -> version)
+const MAX_UNDELIVERED = 10000;
+let lastVersion = 0;
+const propertyKey = (p) => p.namespace + '/' + (p.instance || '') + '/' + p.name;
+
+/** Owes the properties to Alexa; resolves the versions this report holds. */
+function owe(key, properties) {
+  const owed = undelivered.get(key) || new Map();
+  const version = ++lastVersion;
+  const held = new Map();
+  for (const p of properties) {
+    owed.set(propertyKey(p), version);
+    held.set(propertyKey(p), version);
+  }
+  undelivered.delete(key);
+  undelivered.set(key, owed);
+  // Map order is oldest first; past the bound the oldest is forgotten
+  for (const k of undelivered.keys()) {
+    if (undelivered.size <= MAX_UNDELIVERED) break;
+    undelivered.delete(k);
+  }
+  return held;
+}
+
+/** A report was delivered: what it held, unless a newer report holds it. */
+function delivered(key, held) {
+  const owed = undelivered.get(key);
+  if (!owed) return;
+  for (const [k, version] of held) if (owed.get(k) === version) owed.delete(k);
+  if (!owed.size) undelivered.delete(key);
+}
+
+// Alexa reports of one account and endpoint are prepared one at a time,
+// in the order they were started, up to the moment they are handed to the
+// motion gap (motion-report-gap.js): a no motion report checks the saved
+// state just before, and a restarted timer cannot interleave with a newer
+// motion report
+const reportLocks = new Map();
+function inOrder(key, fn) {
+  const before = reportLocks.get(key) || Promise.resolve();
+  const run = before.then(fn, fn);
+  const tail = run.then(
+    () => {},
+    () => {}
+  );
+  reportLocks.set(key, tail);
+  tail.then(() => {
+    if (reportLocks.get(key) === tail) reportLocks.delete(key);
+  });
+  return run;
+}
+
+// The stored motion and saved due time, read just before a no motion
+// report goes to the gap
+function motionNow(device) {
+  return Devices.findOne(
+    { username: device.username, endpointId: device.endpointId },
+    { 'state.motion': 1, alexaMotionDue: 1 }
+  ).lean();
+}
+
+/**
+ * Sends the change report for a stored change. onlyDue (ms): a restarted
+ * no motion report, sent only if that due time is still the one saved.
+ */
+const sendAlexaState = async (user, device, previousState, onlyDue) => {
   try {
-    // Limit state reporting to specific device types
-    var enableDevTypeStateReport = false;
-    var sendAlexaStateUpdate = true; // ALL state-supporting devices by default send updates to Alexa
-    var hasdisplayCategories = getSafe(() => device.displayCategories);
-    if (hasdisplayCategories != undefined) {
-      // Per-device type send-state configuration, can enable/ disable Alexa and/ or Google Home
-      if (device.displayCategories.indexOf('CONTACT_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('INTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('EXTERIOR_BLIND') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('FAN') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('LIGHT') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('MOTION_SENSOR') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('THERMOSTAT') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('SMARTPLUG') > -1) {
-        enableDevTypeStateReport = true;
-      } else if (device.displayCategories.indexOf('SMARTLOCK') > -1) {
-        enableDevTypeStateReport = true;
-      } else {
-        // Unless device type specifically defined above, state updates will NOT be sent
-      }
+    if (alexaReporting.enabled == false) {
+      logger.log('debug', '[State API] Alexa Report State DISABLED');
+      return true;
     }
-    if (
-      alexaReportState == true &&
-      sendAlexaStateUpdate == true &&
-      enableDevTypeStateReport == true
-    ) {
-      var state = await alexaQueryDeviceState(device);
-      if (state != undefined) {
-        var changeReport = buildChangeReport(device, state);
-        var result = await alexaSendState(user, changeReport);
-        // A newer report replaced it (that one decides), or preview mode
-        return !(
-          result &&
-          result.ok === false &&
-          !['superseded', 'preview'].includes(result.outcome)
-        );
-      }
-    } else {
-      if (alexaReportState == false) {
-        logger.log('debug', '[State API] Alexa Report State DISABLED');
-      }
+    var key =
+      String(user && user._id !== undefined ? user._id : user) +
+      '/' +
+      device.endpointId;
+    var prepared = await inOrder(key, () =>
+      prepareAlexaReport(user, device, previousState, key, onlyDue)
+    );
+    if (prepared === true || prepared === false) return prepared;
+    var { result, held, savedDue } = prepared;
+    result = await result;
+    var done =
+      result && (result.ok === true || result.outcome === 'preview');
+    if (done) {
+      delivered(key, held);
+      // Delivered: the saved no motion report is done, if it is still
+      // the one this report sent
+      if (savedDue !== undefined) await clearMotionDue(device, savedDue);
     }
+    // A newer report replaced it (that one decides), or preview mode
+    return !(
+      result &&
+      result.ok === false &&
+      !['superseded', 'preview'].includes(result.outcome)
+    );
   } catch (e) {
     logger.log('debug', '[State API] alexaSendState error: ' + e);
     return false;
   }
-  return true;
 };
+
+// In order for the key (inOrder): true or false when nothing is sent,
+// else { result, held, savedDue } with the report handed to the gap
+async function prepareAlexaReport(user, device, previousState, key, onlyDue) {
+  // Every device type with Report state on (reportable.alexa)
+  var state = await reportable.alexa(device);
+  if (state === undefined) return true;
+  // Changed properties in the report, the others in its context
+  var before =
+    previousState === undefined
+      ? undefined
+      : (await alexaQueryDeviceState(withState(device, previousState))) || [];
+  var { changed, unchanged } = splitChanged(state, before);
+  // What earlier reports changed and Alexa has not received yet stays a
+  // change in this one
+  var owed = undelivered.get(key);
+  if (owed) {
+    changed = changed.concat(unchanged.filter((p) => owed.has(propertyKey(p))));
+    unchanged = unchanged.filter((p) => !owed.has(propertyKey(p)));
+  }
+  // While no motion waits for Alexa's 30 seconds, motion stays a
+  // change in every newer report (motion-report-gap.js)
+  if (motionGap.holding(key)) {
+    var waiting = unchanged.filter(isMotion);
+    changed = changed.concat(waiting);
+    unchanged = unchanged.filter((p) => !isMotion(p));
+  }
+  // Nothing Alexa is told about changed (such as the volume)
+  if (!changed.length) return true;
+  var motion = changed.find(isMotion);
+  var savedDue;
+  if (motion && motion.value === 'NOT_DETECTED') {
+    // The saved state now, not as it was read: newer motion stored since
+    // ends this report (its own report follows), and the due time saved
+    // with the state (alexaMotionDue, applyDeviceState) is the one waited
+    // for
+    var now = await motionNow(device);
+    var due =
+      now && now.alexaMotionDue
+        ? new Date(now.alexaMotionDue).getTime()
+        : undefined;
+    if (onlyDue !== undefined && due !== onlyDue) return true;
+    if (!now || !now.state || now.state.motion !== 'NOT_DETECTED') {
+      owe(key, changed);
+      return true;
+    }
+    savedDue = due;
+  } else if (onlyDue !== undefined) return true;
+  var held = owe(key, changed);
+  var changeReport = buildChangeReport(device, changed, unchanged);
+  var result = motionGap.schedule(
+    key,
+    motion && motion.value,
+    () => alexaReporting.send(user, changeReport),
+    savedDue
+  );
+  return { result, held, savedDue };
+}
+
+// The motion fields written with a new state (one write, waited for), so
+// a restart loses neither Alexa's 30 seconds after motion nor a no motion
+// report not yet delivered: motion saves when it started and ends any
+// waiting no motion report; no motion saves when its report is due, kept
+// until a report with it is delivered (motion-report-gap.js)
+function motionFields(dev, storedState, now = Date.now()) {
+  if (!dev || dev.reportState !== true || !dev.state) return {};
+  const was = storedState && storedState.motion;
+  const is = dev.state.motion;
+  if (is === was) return {};
+  if (is === 'DETECTED')
+    return {
+      set: { alexaMotionDetectedAt: new Date(now) },
+      unset: { alexaMotionDue: 1 },
+    };
+  // Worked out by the server from the motion time stored then, not as it
+  // was read, so motion stored meanwhile (by another process) still holds
+  // the report for its 30 seconds
+  if (is === 'NOT_DETECTED')
+    return {
+      due: {
+        $max: [
+          new Date(now),
+          {
+            $add: [
+              { $ifNull: ['$alexaMotionDetectedAt', new Date(0)] },
+              motionGap.options.gapMs,
+            ],
+          },
+        ],
+      },
+    };
+  return {};
+}
+
+// Removes the saved due time, if it is still the one given (waited for;
+// a failed write is logged)
+function clearMotionDue(device, due) {
+  return Devices.updateOne(
+    {
+      username: device.username,
+      endpointId: device.endpointId,
+      alexaMotionDue: new Date(due),
+    },
+    { $unset: { alexaMotionDue: 1 } }
+  ).catch((e) => {
+    logger.log('warn', '[State API] Unable to clear a motion report time', {
+      error: e && e.name,
+    });
+  });
+}
+
+/**
+ * After a restart: the no motion reports that were waiting (a saved
+ * alexaMotionDue) are sent at their due time, or now when it has passed,
+ * if the stored motion is still NOT_DETECTED. Resolves with the number
+ * found; never rejects.
+ */
+const resumeMotionReportsAsync = async () => {
+  try {
+    const waiting = await Devices.find(
+      { alexaMotionDue: { $exists: true } },
+      { username: 1, endpointId: 1, alexaMotionDue: 1 }
+    ).lean();
+    for (const item of waiting) {
+      const wait = Math.max(0, item.alexaMotionDue.getTime() - Date.now());
+      const timer = setTimeout(() => {
+        resumeOneAsync(item).catch(() => {});
+      }, wait);
+      if (timer.unref) timer.unref();
+    }
+    return waiting.length;
+  } catch (e) {
+    logger.log('warn', '[State API] Unable to read waiting motion reports', {
+      error: e && e.name,
+    });
+    return 0;
+  }
+};
+
+async function resumeOneAsync(item) {
+  const due = item.alexaMotionDue.getTime();
+  const user = await Account.findOne({ username: item.username });
+  const device = await Devices.findOne({
+    username: item.username,
+    endpointId: item.endpointId,
+  });
+  if (
+    device &&
+    user &&
+    (user.activeServices || []).includes('Amazon') &&
+    device.state &&
+    device.state.motion === 'NOT_DETECTED'
+  ) {
+    // Reported as a change from motion: only motion is in change. Sent
+    // only if this timer's due time is still the one saved, checked in
+    // order with the endpoint's other reports just before it goes
+    // (sendAlexaState onlyDue): fresh motion removed it, and a newer no
+    // motion report saved its own time (and has its own timer). Its saved
+    // time is cleared once Alexa has it; a failed report keeps it for the
+    // next start
+    const before = Object.assign(stateWithoutTime(device.state), {
+      motion: 'DETECTED',
+    });
+    await sendAlexaState(user, device, before, due);
+    return;
+  }
+  // Nothing to tell Alexa
+  await clearMotionDue(item, due);
+}
 
 // The report senders (tests replace them)
 const reporters = { google: sendGoogleHomeState, alexa: sendAlexaState };
+// Whether Alexa reports are sent, and the sender (tests replace them)
+const alexaReporting = {
+  enabled: alexaReportState,
+  send: (user, report) => alexaSendState(user, report),
+};
+
+/** True for the Alexa.MotionSensor detectionState property. */
+function isMotion(property) {
+  return (
+    property.namespace === 'Alexa.MotionSensor' &&
+    property.name === 'detectionState'
+  );
+}
+
+/** A plain copy of a device with another state (at the device's time). */
+function withState(device, state) {
+  const copy = JSON.parse(JSON.stringify(device));
+  copy.state = Object.assign({}, state, {
+    time: copy.state ? copy.state.time : undefined,
+  });
+  return copy;
+}
+
+// A state object as stored (a plain copy, for an update pipeline)
+function plainState(state) {
+  return state && typeof state.toObject === 'function'
+    ? state.toObject()
+    : JSON.parse(JSON.stringify(state));
+}
 
 /** A copy of a stored state object without its time; {} when there is none. */
 function stateWithoutTime(state) {
@@ -965,20 +1217,14 @@ function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// Nested attribute/ element tester
-function getSafe(fn) {
-  //logger.log('debug', "[getSafe] Checking element exists:" + fn)
-  try {
-    return fn();
-  } catch (e) {
-    //logger.log('debug', "[getSafe] Element not found:" + fn)
-    return undefined;
-  }
-}
-
 module.exports = {
   updateDeviceState,
   reporters,
+  alexaReporting,
+  sendAlexaState,
+  resumeMotionReportsAsync,
+  resumeOneAsync,
+  reportable,
   pendingFor,
   pendingForAccount,
   pendingTotal,

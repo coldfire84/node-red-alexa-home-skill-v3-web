@@ -671,7 +671,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       // Types and capabilities with a Google equivalent are all there
       for (const [label, d] of stored) {
         const expected =
-          !/^other|contact sensor|motion sensor|temperature sensor|step speaker/.test(
+          !/^other|motion sensor|temperature sensor|step speaker/.test(
             label
           );
         assert.equal(

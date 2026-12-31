@@ -252,7 +252,7 @@
   </section>
   <% } %>
 </main>
-<script src="/static/js/admin-rows.js"></script>
+<script src="<%= asset('/static/js/admin-rows.js') %>"></script>
 	<!-- User Modal -->
 	<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalTitle" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered" role="document">
@@ -270,8 +270,7 @@
 								<label for="email" class="form-label mt-3">Email address</label>
 								<input type="email" id="email" class="form-control" required>
 								<label for="country" class="form-label mt-3">Country</label>
-								<input type="text" id="country" class="form-control" required>
-								<input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
+								<%- include('../fragments/country-field', { countryPlaceholder: 'Choose a country', countryAutocomplete: 'off', countryRequired: true }) -%>
 							</div>
 					</div>
 					<p class="text-danger px-3 mb-0" id="userError" role="alert"></p>
@@ -286,6 +285,7 @@
 		</div>
 	</div>
 	<!-- User Modal End -->
+	<script src="<%= asset('/static/js/country-field.js') %>"></script>
 	<script>
 
 	$(document).ready(function() {
@@ -294,8 +294,6 @@
 			saveAccount()
 		});
 	});
-
-	var cs = $("#country").countrySelect();
 
 	function clearModal() {
 		$('#userError').text('');
@@ -307,7 +305,7 @@
 	function saveAccount() {
 		var userId = $('#userId').val();
 		var account = users[userId];
-		var country = $("#country_code").val().trim();
+		var country = $('#country').val();
 		account.email = $('#email').val();
 		account.country = country;
 		if (account.username && account.email && account.country) {
@@ -354,8 +352,12 @@
 				$('#username').prop('readonly', true);
 				$('#username').val(account.username);
 				$('#email').val(account.email);
-				if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
-				else {cs.countrySelect("selectCountry", account.country)}
+				// The account's country, or none chosen when the list has no
+				// such country (an old account's "Unknown")
+				var country = document.getElementById('country');
+				country.value = String(account.country || '').toUpperCase();
+				if (!country.value) country.value = '';
+				siteCountryField.sync(country);
 				$("#userModal").modal('show');
 			},
 			error: function () {
@@ -376,6 +378,9 @@
 				type: 'DELETE',
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The tokens were not deleted. Try again.");
 				}
 			});
 		});
@@ -392,6 +397,9 @@
 				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The topics were not reset. Try again.");
 				}
 			});
 		});
@@ -408,7 +416,7 @@
 					document.location.reload();
 				},
 				error: function(xhr){
-					siteDialog.alert(xhr.responseText || "The account was not deleted. Try again.");
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The account was not deleted. Try again.");
 				}
 			});
 		});
@@ -423,6 +431,9 @@
 				headers: { 'X-CSRF-Token': <%- safeJson(csrfToken || '') %> },
 				success: function(data){
 					document.location.reload();
+				},
+				error: function(xhr){
+					siteDialog.alert(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || "The account was not changed. Try again.");
 				}
 			});
 		});

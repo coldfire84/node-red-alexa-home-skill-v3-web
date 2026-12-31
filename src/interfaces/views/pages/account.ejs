@@ -34,8 +34,7 @@
         </div>
         <div class="field">
           <label for="country"><%= t('account.country') %></label>
-          <input type="text" id="country" class="form-control" required>
-          <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
+          <%- include('../fragments/country-field', { countryValue: user.country, countryPlaceholder: t('common.chooseCountry'), countryRequired: true }) -%>
         </div>
         <div class="account-actions">
           <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
@@ -56,10 +55,6 @@
       </section>
     </div>
     <% if (locals.history) { %><%- include('../fragments/account-activity') %><% } %>
-    <section class="account-card account-support" aria-labelledby="acc-support-h">
-      <h2 id="acc-support-h"><span class="ico"><%- icon('heart') %></span><%= t('about.supportHeading') %></h2>
-      <p><%- tHtml('landing.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
-    </section>
     <% if (locals.deleteProtected !== 'admin') { %>
     <section class="account-card account-delete" aria-labelledby="acc-delete-h">
       <div>
@@ -79,18 +74,14 @@
   </div>
 </main>
 
+<script src="<%= asset('/static/js/country-field.js') %>"></script>
 <script>
-
-var cs = $("#country").countrySelect();
 
 $(document).ready(function() {
   $("#form-account").submit(function(e) {
     e.preventDefault();
     saveAccount()
   });
-
-  cs.countrySelect("selectCountry", user.country);
-
 });
 
 // The site's dialogs (site.js), with this page's labels
@@ -102,7 +93,8 @@ function tell(text) {
 function saveAccount() {
   // Nothing to save, or a field missing: say so; else ask, then save
   var email = $('#email').val();
-  var country = $("#country_code").val().trim();
+  // The select's own value: the country the field shows
+  var country = $('#country').val();
   if (user.email == email && user.country == country) {
     tell(siteText.t('client.nothingChanged'));
     return;
@@ -127,7 +119,7 @@ function saveAccount() {
         document.location.reload();
       },
       error: function(xhr){
-        tell(xhr.responseText || siteText.t('client.accountSaveFailed'));
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.accountSaveFailed'));
       },
     });
   });
@@ -141,6 +133,9 @@ function deleteOAuthTokens(id) {
       type: 'DELETE',
       success: function(data){
         document.location.reload();
+      },
+      error: function(xhr){
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.tokensDeleteFailed'));
       }
     });
   });
@@ -157,7 +152,7 @@ function deleteAccount(id) {
         document.location.reload();
       },
       error: function(xhr){
-        if (xhr.responseText) tell(xhr.responseText);
+        tell(xhr.status === 0 ? siteNoAnswer() : xhr.responseText || siteText.t('client.accountDeleteFailed'));
       }
     });
   });

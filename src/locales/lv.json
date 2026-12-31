@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} ir neatkarīgs pakalpojums, ko uztur CB-Net. Amazon, Google un Node-RED projekts to neveido un neapstiprina. Jūs izmantojat šo pakalpojumu uz savu risku. Tā veidotāji neatbild par zaudējumiem vai bojājumiem, kas radušies tā lietošanas dēļ."
   },
   "common": {
-    "close": "Aizvērt"
-  },
-  "home": {
-    "support": "Ziedojumi sedz šī pakalpojuma mitināšanas un izstrādes izmaksas. Ziedot varat ar {{paypalButton}} vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Aizvērt",
+    "chooseCountry": "Izvēlieties valsti"
   },
   "interfaces": {
     "BrightnessController": "Spilgtuma vadība",
@@ -104,7 +101,6 @@
     "creditsHeading": "Foto autori",
     "creditsIntro": "Sākumlapas fotoattēli ir no Unsplash un tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash licenci</a>.",
     "creditsItem": "Foto: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Atbalstiet pakalpojumu",
     "creditsLink": "Skatīt visus fotoattēlus un fotogrāfus"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Verificējiet savu e-pasta adresi.</strong> Atveriet <a href=\"{{url}}\">{{url}}</a>, lai saņemtu jaunu verifikācijas e-pastu.",
     "linkWarning": "<strong>Alexa un Google Home vēl nav sasaistīti.</strong> Lai izmantotu šo pakalpojumu, sasaistiet vienu no tiem. Skatiet, kā <a href=\"/help/start/connect-alexa\">savienot Alexa</a> vai <a href=\"/help/start/connect-google\">savienot Google Home</a>.",
-    "support": "Šī pakalpojuma turpmāko darbību varat atbalstīt, izmantojot <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> vai <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Lietotāja {{user}} ierīces",
     "total": "Kopā: {{total}}",
     "colName": "Nosaukums",
@@ -599,7 +594,8 @@
     "reportStateHelp": "Plašāka informācija ir stāvokļa ziņošanas palīdzībā",
     "save": "Saglabāt",
     "namingHelp": "Padomi nosaukumiem",
-    "typesHelp": "Kuru veidu izvēlēties?"
+    "typesHelp": "Kuru veidu izvēlēties?",
+    "googleCurtain": "Rādīt kā aizkaru Google Home"
   },
   "client": {
     "showPassword": "Rādīt",
@@ -633,7 +629,13 @@
     "passwordsDontMatch": "Paroles nesakrīt.",
     "reviewHelp": "Ko nozīmē katra problēma",
     "sortedBy": "Sakārtots: {{order}}",
-    "viewShown": "Skats: {{view}}"
+    "viewShown": "Skats: {{view}}",
+    "noAnswer": "Ar pakalpojumu neizdevās sazināties. Pirms mēģināt vēlreiz, pārlādējiet lapu un pārbaudiet, vai izmaiņas ir saglabātas.",
+    "tokensDeleteFailed": "Savienojumus neizdevās noņemt. Mēģiniet vēlreiz.",
+    "accountDeleteFailed": "Jūsu kontu neizdevās dzēst. Mēģiniet vēlreiz.",
+    "deviceDeleteFailed": "Ierīci neizdevās dzēst. Mēģiniet vēlreiz.",
+    "close": "Aizvērt",
+    "slowAnswer": "Pakalpojumam vajag vairāk laika nekā parasti. Pirms mēģināt vēlreiz, sagaidiet atbildi."
   },
   "rules": {
     "friendlyName": {
@@ -981,7 +983,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) un EU (Ireland), ko Amazon izvēlas pēc jūsu Alexa reģiona",
     "whereOwn": "Viņu pašu sistēmas",
     "assistants": "Amazon un Google saņemtos datus izmanto saskaņā ar savām privātuma politikām. Lai izmantotu balss asistentus, jums vajadzīgs Amazon konts ar saistītu prasmi vai Google konts.",
-    "donations": "Mēs neglabājam maksājumu datus, jo pakalpojums ir bezmaksas. Ziedojumus caur PayPal vai GitHub Sponsors apstrādā viņi paši saskaņā ar savām privātuma politikām.",
+    "payments": "Mēs neglabājam maksājumu datus, jo pakalpojums ir bezmaksas.",
     "law": "Mēs varam izpaust datus, ja to prasa likums.",
     "transfersHeading": "Nosūtīšana ārpus Apvienotās Karalistes",
     "transfers": "Daži no šiem pakalpojumu sniedzējiem apstrādā datus ārpus Apvienotās Karalistes. Nosūtīšanu uz Eiropas Ekonomikas zonu aptver Apvienotās Karalistes pietiekamības noteikumi. Nosūtīšanu uz Amerikas Savienotajām Valstīm aptver Apvienotās Karalistes paplašinājums ES un ASV datu privātuma regulējumam, ja uzņēmums ir sertificēts, un citos gadījumos līguma standartklauzulas.",
@@ -1274,8 +1276,7 @@
     "close": {
       "heading": "Sāciet",
       "text": "Izveidojiet kontu un pievienojiet vienu ierīci. Iestatīšanas ceļvedis sākas ar testa plūsmu, kas parāda katru komandu Node-RED atkļūdošanas sānjoslā, tāpēc to var izmēģināt, pirms pievienojat kaut ko īstu."
-    },
-    "support": "Hostingu apmaksā ziedojumi. Ja šis pakalpojums jums noder, varat palīdzēt, izmantojot <a href=\"{{paypal}}\">PayPal</a> vai <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Šīs vietnes fotoattēli ir no Unsplash. Tie tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash License</a> un tiek piegādāti no šīs vietnes."

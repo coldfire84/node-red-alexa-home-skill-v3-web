@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} to niezależna usługa prowadzona przez CB-Net. Amazon, Google i projekt Node-RED jej nie tworzą ani nie popierają. Korzystasz z tej usługi na własne ryzyko. Jej twórcy nie odpowiadają za żadne straty ani szkody wynikające z jej używania."
   },
   "common": {
-    "close": "Zamknij"
-  },
-  "home": {
-    "support": "Darowizny pokrywają koszty hostingu i rozwoju tej usługi. Możesz wesprzeć ją przez {{paypalButton}} lub <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Zamknij",
+    "chooseCountry": "Wybierz kraj"
   },
   "interfaces": {
     "BrightnessController": "Sterowanie jasnością",
@@ -104,7 +101,6 @@
     "creditsHeading": "Autorzy zdjęć",
     "creditsIntro": "Zdjęcia na stronie głównej pochodzą z Unsplash i są używane na podstawie <a href=\"{{license}}\">licencji Unsplash</a>.",
     "creditsItem": "Zdjęcie: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Wesprzyj usługę",
     "creditsLink": "Zobacz wszystkie zdjęcia i ich autorów"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Zweryfikuj swój adres e-mail.</strong> Otwórz <a href=\"{{url}}\">{{url}}</a>, aby otrzymać nową wiadomość weryfikacyjną.",
     "linkWarning": "<strong>Alexa i Google Home nie są jeszcze połączone.</strong> Aby korzystać z tej usługi, połącz jedno z nich. Zobacz, jak <a href=\"/help/start/connect-alexa\">połączyć Alexę</a> albo <a href=\"/help/start/connect-google\">połączyć Google Home</a>.",
-    "support": "Możesz wesprzeć dalsze działanie tej usługi przez <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> lub <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Urządzenia użytkownika: {{user}}",
     "total": "Łącznie: {{total}}",
     "colName": "Nazwa",
@@ -606,7 +601,8 @@
     "reportStateHelp": "Więcej informacji znajdziesz w pomocy dotyczącej raportowania stanu",
     "save": "Zapisz",
     "namingHelp": "Wskazówki dotyczące nazw",
-    "typesHelp": "Jaki typ wybrać?"
+    "typesHelp": "Jaki typ wybrać?",
+    "googleCurtain": "Pokaż jako zasłonę w Google Home"
   },
   "client": {
     "showPassword": "Pokaż",
@@ -642,7 +638,13 @@
     "passwordsDontMatch": "Hasła nie są zgodne.",
     "reviewHelp": "Co oznacza każdy problem",
     "sortedBy": "Posortowano: {{order}}",
-    "viewShown": "Widok: {{view}}"
+    "viewShown": "Widok: {{view}}",
+    "noAnswer": "Nie udało się połączyć z usługą. Zanim spróbujesz ponownie, odśwież stronę i sprawdź, czy zmiana została zapisana.",
+    "tokensDeleteFailed": "Nie udało się usunąć połączeń. Spróbuj ponownie.",
+    "accountDeleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
+    "deviceDeleteFailed": "Nie udało się usunąć urządzenia. Spróbuj ponownie.",
+    "close": "Zamknij",
+    "slowAnswer": "Usługa odpowiada dłużej niż zwykle. Zanim spróbujesz ponownie, poczekaj na odpowiedź."
   },
   "rules": {
     "friendlyName": {
@@ -990,7 +992,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) i EU (Ireland), wybierane przez Amazon na podstawie Twojego regionu Alexy",
     "whereOwn": "Ich własne systemy",
     "assistants": "Amazon i Google wykorzystują otrzymane dane zgodnie z własnymi politykami prywatności. Aby korzystać z asystentów głosowych, potrzebujesz konta Amazon z połączoną umiejętnością albo konta Google.",
-    "donations": "Nie przechowujemy żadnych danych płatniczych, ponieważ usługa jest bezpłatna. Darowiznami przez PayPal lub GitHub Sponsors zajmują się te serwisy zgodnie z własnymi politykami prywatności.",
+    "payments": "Nie przechowujemy żadnych danych płatniczych, ponieważ usługa jest bezpłatna.",
     "law": "Możemy ujawnić dane, jeśli wymaga tego prawo.",
     "transfersHeading": "Przekazywanie danych poza Zjednoczone Królestwo",
     "transfers": "Niektórzy z tych dostawców przetwarzają dane poza Zjednoczonym Królestwem. Przekazywanie do Europejskiego Obszaru Gospodarczego jest objęte brytyjskimi przepisami stwierdzającymi odpowiedni stopień ochrony. Przekazywanie do Stanów Zjednoczonych jest objęte brytyjskim rozszerzeniem Ram ochrony danych UE-USA, jeśli firma ma certyfikat, a w przeciwnym razie standardowymi klauzulami umownymi.",
@@ -1288,8 +1290,7 @@
     "close": {
       "heading": "Zacznij",
       "text": "Załóż konto i dodaj jedno urządzenie. Przewodnik konfiguracji zaczyna się od przepływu testowego, który pokazuje każde polecenie na pasku bocznym debugowania w Node-RED, więc możesz to wypróbować, zanim podłączysz cokolwiek prawdziwego."
-    },
-    "support": "Hosting jest opłacany z darowizn. Jeśli ta usługa Ci się przydaje, możesz pomóc przez <a href=\"{{paypal}}\">PayPal</a> lub <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Zdjęcia na tej stronie pochodzą z Unsplash. Są używane na podstawie <a href=\"{{license}}\">licencji Unsplash</a> i serwowane z tej strony."

@@ -48,7 +48,7 @@ Please do not report a security problem in a public issue. Email support@cb-net.
 | `src/config/` | Settings, feature flags and the add-in release list. |
 | `test/` | Tests. |
 | `docs/decisions/` | Records of design decisions. |
-| `docs/operations/` | How each feature runs, with release and rollback steps. |
+| `docs/operations/` | How each feature runs and how to operate it. |
 
 [CHANGELOG.md](CHANGELOG.md) lists the changes in each release.
 
@@ -61,7 +61,7 @@ npm ci
 npm test
 ```
 
-`npm test` starts the app with MongoDB in memory and the broker, Redis and email replaced by stubs, so it needs nothing else running. `npm run test:broker` checks the broker's permissions against a real broker in Docker.
+`npm test` starts the app with MongoDB in memory and the broker, Redis and email replaced by stubs, so it needs nothing else running. `npm run test:broker` checks the broker's permissions against a real broker in Docker. `npm run test:prod-mongo` runs the suite against a MongoDB container of a chosen version and feature compatibility (set `PROD_MONGO_VERSION` and `PROD_MONGO_FCV` to match the server you deploy to; `DOCKER=podman` works too), with access control on, then the app-user checks (`test/app-user`) as a user with only readWrite on users, the narrowest role the app needs.
 
 Translations are welcome too. [docs/translation.md](docs/translation.md) explains where the text is and how to translate it.
 

@@ -85,7 +85,7 @@ counts before `--apply`.
 
 `scripts/add-presence-topic.js` gave the documents their `presence/`
 entry before 0.60. 0.62 retires `presence/` and replaces that script with
-`scripts/remove-presence-topic.js`: [Housekeeping in 0.62](housekeeping-0.62.md).
+`scripts/remove-presence-topic.js` (its usage is at the top of the script).
 
 ## Checks after release
 

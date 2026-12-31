@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} on itsenäinen palvelu, jota ylläpitää CB-Net. Amazon, Google ja Node-RED-projekti eivät ole tehneet tai hyväksyneet sitä. Käytät palvelua omalla vastuullasi. Sen tekijät eivät vastaa menetyksistä tai vahingoista, jotka johtuvat sen käytöstä."
   },
   "common": {
-    "close": "Sulje"
-  },
-  "home": {
-    "support": "Lahjoitukset kattavat palvelun ylläpidon ja kehityksen. Voit lahjoittaa näin: {{paypalButton}} tai <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Sulje",
+    "chooseCountry": "Valitse maa"
   },
   "interfaces": {
     "BrightnessController": "Kirkkauden säätö",
@@ -104,7 +101,6 @@
     "creditsHeading": "Kuvien tekijät",
     "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",
     "creditsItem": "Kuva: <a href=\"{{profile}}\">{{name}}</a>, <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Tue palvelua",
     "creditsLink": "Katso kaikki kuvat ja kuvaajat"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Vahvista sähköpostiosoitteesi.</strong> Saat uuden vahvistusviestin osoitteesta <a href=\"{{url}}\">{{url}}</a>.",
     "linkWarning": "<strong>Alexaa tai Google Homea ei ole vielä linkitetty.</strong> Linkitä toinen niistä, jotta voit käyttää palvelua. Katso, miten <a href=\"/help/start/connect-alexa\">yhdistät Alexan</a> tai <a href=\"/help/start/connect-google\">yhdistät Google Homen</a>.",
-    "support": "Voit tukea palvelun ylläpitoa <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPalin</a> tai <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsorsin</a> kautta.",
     "heading": "Käyttäjän laitteet: {{user}}",
     "total": "Yhteensä: {{total}}",
     "colName": "Nimi",
@@ -592,7 +587,8 @@
     "reportStateHelp": "Lisätietoja on tilan raportoinnin ohjeissa",
     "save": "Tallenna",
     "namingHelp": "Vinkkejä nimeämiseen",
-    "typesHelp": "Minkä tyypin valitsen?"
+    "typesHelp": "Minkä tyypin valitsen?",
+    "googleCurtain": "Näytä verhona Google Homessa"
   },
   "client": {
     "showPassword": "Näytä",
@@ -624,7 +620,13 @@
     "passwordsDontMatch": "Salasanat eivät täsmää.",
     "reviewHelp": "Mitä kukin ongelma tarkoittaa",
     "sortedBy": "Järjestys: {{order}}",
-    "viewShown": "Näkymä: {{view}}"
+    "viewShown": "Näkymä: {{view}}",
+    "noAnswer": "Palveluun ei saatu yhteyttä. Lataa sivu uudelleen ja tarkista, tallentuiko muutoksesi, ennen kuin yrität uudelleen.",
+    "tokensDeleteFailed": "Yhteyksiä ei voitu poistaa. Yritä uudelleen.",
+    "accountDeleteFailed": "Tiliäsi ei voitu poistaa. Yritä uudelleen.",
+    "deviceDeleteFailed": "Laitetta ei voitu poistaa. Yritä uudelleen.",
+    "close": "Sulje",
+    "slowAnswer": "Palvelulla kestää tavallista kauemmin. Odota vastausta ennen kuin yrität uudelleen."
   },
   "rules": {
     "friendlyName": {
@@ -973,7 +975,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) ja EU (Ireland), jotka Amazon valitsee Alexa-alueesi mukaan",
     "whereOwn": "Omat järjestelmänsä",
     "assistants": "Amazon ja Google käyttävät saamiaan tietoja omien tietosuojakäytäntöjensä mukaisesti. Ääniavustajien käyttöön tarvitset Amazon-tilin, johon taito on yhdistetty, tai Google-tilin.",
-    "donations": "Emme säilytä maksutietoja, koska palvelu on ilmainen. PayPalin tai GitHub Sponsorsin kautta annetut lahjoitukset käsittelevät ne omien tietosuojakäytäntöjensä mukaisesti.",
+    "payments": "Emme säilytä maksutietoja, koska palvelu on ilmainen.",
     "law": "Voimme luovuttaa tietoja, jos laki sitä vaatii.",
     "transfersHeading": "Siirrot Yhdistyneen kuningaskunnan ulkopuolelle",
     "transfers": "Osa näistä palveluntarjoajista käsittelee tietoja Yhdistyneen kuningaskunnan ulkopuolella. Siirrot Euroopan talousalueelle perustuvat Yhdistyneen kuningaskunnan tietosuojan riittävyyttä koskeviin säännöksiin. Siirrot Yhdysvaltoihin perustuvat EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) Yhdistyneen kuningaskunnan laajennukseen, jos yritys on sertifioitu, ja muuten vakiosopimuslausekkeisiin.",
@@ -1260,8 +1262,7 @@
     "close": {
       "heading": "Aloita",
       "text": "Luo tili ja lisää yksi laite. Käyttöönotto-opas alkaa testityönkulusta, joka näyttää jokaisen komennon Node-REDin debug-sivupalkissa, joten voit kokeilla ennen kuin liität mitään oikeaa."
-    },
-    "support": "Ylläpito katetaan lahjoituksilla. Jos palvelusta on sinulle hyötyä, voit tukea sitä <a href=\"{{paypal}}\">PayPalin</a> tai <a href=\"{{sponsors}}\">GitHub Sponsorsin</a> kautta."
+    }
   },
   "credits": {
     "intro": "Sivuston kuvat ovat Unsplashista. Niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> nojalla, ja ne jaetaan tältä sivustolta."

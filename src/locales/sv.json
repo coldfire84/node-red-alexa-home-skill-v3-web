@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} är en oberoende tjänst som drivs av CB-Net. Amazon, Google och Node-RED-projektet varken gör eller godkänner den. Du använder tjänsten på egen risk. Dess skapare ansvarar inte för förluster eller skador som uppstår till följd av att den används."
   },
   "common": {
-    "close": "Stäng"
-  },
-  "home": {
-    "support": "Donationer betalar för drift och utveckling av tjänsten. Du kan ge via {{paypalButton}} eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Stäng",
+    "chooseCountry": "Välj ett land"
   },
   "interfaces": {
     "BrightnessController": "Styrning av ljusstyrka",
@@ -104,7 +101,6 @@
     "creditsHeading": "Fotokrediter",
     "creditsIntro": "Bilderna på startsidan kommer från Unsplash och används enligt <a href=\"{{license}}\">Unsplash-licensen</a>.",
     "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Stöd tjänsten",
     "creditsLink": "Se alla foton och fotografer"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Verifiera din e-postadress.</strong> Gå till <a href=\"{{url}}\">{{url}}</a> för att få ett nytt verifieringsmejl.",
     "linkWarning": "<strong>Alexa och Google Home är inte länkade än.</strong> Länka en av dem för att använda tjänsten. Se hur du <a href=\"/help/start/connect-alexa\">ansluter Alexa</a> eller <a href=\"/help/start/connect-google\">ansluter Google Home</a>.",
-    "support": "Du kan bidra till driften av tjänsten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Enheter för användaren: {{user}}",
     "total": "Totalt antal: {{total}}",
     "colName": "Namn",
@@ -592,7 +587,8 @@
     "reportStateHelp": "Mer information finns i hjälpen om statusrapportering",
     "save": "Spara",
     "namingHelp": "Tips om namn",
-    "typesHelp": "Vilken typ ska jag välja?"
+    "typesHelp": "Vilken typ ska jag välja?",
+    "googleCurtain": "Visa som gardin i Google Home"
   },
   "client": {
     "showPassword": "Visa",
@@ -624,7 +620,13 @@
     "passwordsDontMatch": "Lösenorden matchar inte.",
     "reviewHelp": "Vad varje problem betyder",
     "sortedBy": "Sorterat efter {{order}}",
-    "viewShown": "Visning: {{view}}"
+    "viewShown": "Visning: {{view}}",
+    "noAnswer": "Det gick inte att nå tjänsten. Läs in sidan igen och kontrollera om ändringen sparades innan du försöker igen.",
+    "tokensDeleteFailed": "Kopplingarna kunde inte tas bort. Försök igen.",
+    "accountDeleteFailed": "Ditt konto kunde inte raderas. Försök igen.",
+    "deviceDeleteFailed": "Enheten kunde inte raderas. Försök igen.",
+    "close": "Stäng",
+    "slowAnswer": "Tjänsten tar längre tid än vanligt. Vänta på svaret innan du försöker igen."
   },
   "rules": {
     "friendlyName": {
@@ -972,7 +974,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) och EU (Ireland), valt av Amazon utifrån din Alexa-region",
     "whereOwn": "Sina egna system",
     "assistants": "Amazon och Google använder det de tar emot enligt sina egna integritetspolicyer. För att använda röstassistenterna behöver du ett Amazon-konto med skillen kopplad, eller ett Google-konto.",
-    "donations": "Vi sparar inga betalningsuppgifter, eftersom tjänsten är gratis. Donationer via PayPal eller GitHub Sponsors hanteras av dem enligt deras egna integritetspolicyer.",
+    "payments": "Vi sparar inga betalningsuppgifter, eftersom tjänsten är gratis.",
     "law": "Vi kan lämna ut uppgifter om lagen kräver det.",
     "transfersHeading": "Överföringar utanför Storbritannien",
     "transfers": "Några av dessa leverantörer hanterar uppgifter utanför Storbritannien. Överföringar till Europeiska ekonomiska samarbetsområdet (EES) omfattas av Storbritanniens bestämmelser om adekvat skyddsnivå. Överföringar till USA omfattas av den brittiska utvidgningen av EU-US Data Privacy Framework när företaget är certifierat, och annars av standardavtalsklausuler.",
@@ -1260,8 +1262,7 @@
     "close": {
       "heading": "Kom igång",
       "text": "Skapa ett konto och lägg till en enhet. Installationsguiden börjar med ett testflöde som visar varje kommando i felsökningspanelen (debug) i Node-RED, så att du kan prova innan du ansluter något riktigt."
-    },
-    "support": "Driften betalas med donationer. Om tjänsten är till nytta för dig kan du hjälpa till via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Bilderna på den här webbplatsen kommer från Unsplash. De används enligt <a href=\"{{license}}\">Unsplash-licensen</a> och visas från den här webbplatsen."

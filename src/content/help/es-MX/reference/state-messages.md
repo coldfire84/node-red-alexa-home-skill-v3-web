@@ -2,7 +2,7 @@
 title: Mensajes de estado
 summary: Los nombres y valores de estado que acepta el nodo de estado, y qué interfaces muestran estado.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Los nombres que terminan en Delta cambian el valor guardado, así que el servici
 
 | Interfaz | App de Alexa | Google Home |
 |---|---|---|
-| Encendido, Brillo, Color, Temperatura de color, Cerradura, Rango, Termostato | Sí | Sí |
-| Porcentaje, Sensor de contacto, Sensor de movimiento, Sensor de temperatura | Sí | No |
+| Encendido, Brillo, Color, Temperatura de color, Cerradura, Rango, Termostato, Sensor de contacto | Sí | Sí |
+| Porcentaje, Sensor de movimiento, Sensor de temperatura | Sí | No |
 | Entrada, Bocina | No | Sí |
 | Canal, Reproducción, Escena, Bocina (básica) | No | No |
 

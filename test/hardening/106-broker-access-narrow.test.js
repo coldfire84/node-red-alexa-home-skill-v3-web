@@ -187,4 +187,92 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       await brokerAcls.setupAsync({ createACL });
     }
   });
+
+  // A stand-in for the accounts collection: n accounts with write entries,
+  // the last one wide when wide is true; records what was read
+  function fakeAccounts(n, { wide = false, onRead = () => {} } = {}) {
+    const seen = { read: 0, options: null, closed: false };
+    return {
+      seen,
+      find(query, options) {
+        seen.options = options;
+        let i = 0;
+        return {
+          [Symbol.asyncIterator]() {
+            return {
+              next: async () => {
+                if (i >= n) return { done: true };
+                i += 1;
+                seen.read += 1;
+                onRead(i);
+                const username = 'qa-' + i;
+                const topic = wide && i === n ? 'command/#' : 'state/' + username + '/#';
+                return { done: false, value: { username, acls: [{ topic, acc: 2 }] } };
+              },
+              return: async () => ({ done: true }),
+            };
+          },
+          close: async () => {
+            seen.closed = true;
+          },
+        };
+      },
+      countDocuments: async () => 0,
+    };
+  }
+
+  await t.test('the access check reads accounts in batches and finds a wide entry after the first batch', async () => {
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    const accounts = fakeAccounts(1000, { wide: true });
+    assert.equal(await brokerAcls.recheckAccessAsync({ accounts }), 'wide');
+    assert.equal(accounts.seen.read, 1000);
+    assert.ok(accounts.seen.options.batchSize > 0 && accounts.seen.options.batchSize < 1000, 'a batch size');
+    assert.ok(accounts.seen.options.maxTimeMS > 0, 'a server time limit');
+    assert.equal(await brokerAcls.recheckAccessAsync(), 'narrow');
+  });
+
+  await t.test("the access check stops with Refresh analytics' stop signal and leaves the state as it was", async () => {
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    const controller = new AbortController();
+    const accounts = fakeAccounts(5000, { wide: true, onRead: (i) => { if (i === 300) controller.abort('stopping'); } });
+    await assert.rejects(brokerAcls.recheckAccessAsync({ accounts, signal: controller.signal }), { name: 'CountStopped' });
+    assert.ok(accounts.seen.read < 5000, 'stopped early: ' + accounts.seen.read + ' read');
+    assert.equal(brokerAcls.accessState(), 'narrow', 'unchanged');
+    // Stopped before it starts: nothing is read
+    const before = fakeAccounts(10);
+    await assert.rejects(brokerAcls.recheckAccessAsync({ accounts: before, signal: AbortSignal.abort('stopping') }), { name: 'CountStopped' });
+    assert.equal(before.seen.read, 0);
+  });
+
+  await t.test('the ACL reads stop with the signal too, and a stopped check never sets the state', async () => {
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+    // The first read (the write entries) is slow: stopped while it runs
+    const slow = new AbortController();
+    let late;
+    const slowAcls = {
+      find: () => ({ lean: () => ({ exec: () => new Promise((resolve) => { late = setTimeout(() => resolve([]), 2000); }) }) }),
+      countDocuments: async () => 0,
+    };
+    const started = Date.now();
+    setTimeout(() => slow.abort('stopping'), 20);
+    try {
+      await assert.rejects(brokerAcls.recheckAccessAsync({ Acls: slowAcls, accounts: fakeAccounts(0), signal: slow.signal }), { name: 'CountStopped' });
+    } finally {
+      clearTimeout(late);
+    }
+    assert.ok(Date.now() - started < 1800, 'stopped without waiting for the read (only the bounded settle wait): ' + (Date.now() - started) + ' ms');
+    assert.equal(brokerAcls.accessState(), 'narrow', 'unchanged');
+    // The retired presence/ count finishes just as the task is stopped:
+    // its answer is not used
+    const stop = new AbortController();
+    const countingAcls = {
+      find: () => ({ lean: () => ({ exec: async () => [] }) }),
+      countDocuments: async () => {
+        stop.abort('stopping');
+        return 1;
+      },
+    };
+    await assert.rejects(brokerAcls.recheckAccessAsync({ Acls: countingAcls, accounts: fakeAccounts(0), signal: stop.signal }), { name: 'CountStopped' });
+    assert.equal(brokerAcls.accessState(), 'narrow', 'not retired: the stopped check set nothing');
+  });
 };

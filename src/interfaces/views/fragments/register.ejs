@@ -24,8 +24,7 @@
 <div class="field">
   <label for="country"><%= t('register.country') %></label>
   <p class="field-problem" id="country-problem" hidden></p>
-  <input type="text" id="country" class="form-control" aria-describedby="countryHelpBlock">
-  <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden>
+  <%- include('country-field', { countryPlaceholder: t('common.chooseCountry'), countryDescribedBy: 'countryHelpBlock' }) -%>
   <p class="form-text" id="countryHelpBlock"><%= t('register.countryHelp') %></p>
 </div>
 <div class="field">

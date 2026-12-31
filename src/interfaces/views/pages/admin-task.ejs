@@ -149,22 +149,20 @@
 
       <section class="pnl" aria-labelledby="<%= id %>-runs">
         <div class="pnl-h"><h2 id="<%= id %>-runs">Run history<% if (task.runs.length) { %> <span class="ctx">Last <%= task.runs.length %></span><% } %></h2></div>
-        <div class="dt-wrap" tabindex="0" role="region" aria-label="Run history">
-          <table class="dt">
+          <table class="dt runlog hist" aria-labelledby="<%= id %>-runs">
             <thead><tr><th scope="col" aria-sort="descending">Started</th><th scope="col">Type</th><% if (confirmTask) { %><th scope="col" class="n">Warned</th><th scope="col" class="n">Deleted</th><% } else { %><th scope="col" class="n">Duration</th><% } %><th scope="col">Result</th></tr></thead>
             <tbody>
               <% if (!task.runs.length) { %><tr class="empty-row"><td colspan="5">No runs yet.</td></tr><% } %>
               <% task.runs.forEach(function (r) { const res = F.runResult(r); const c = r.counts || {}; const sum = F.runSummary(task.name, r, view.reasonText); %>
               <tr>
-                <td class="num"><%= F.at(r.startedAt) %></td>
-                <td><%= r.mode === 'dry' ? 'Dry run' : r.trigger === 'admin' ? 'Run now' : r.trigger === 'retry' ? 'Retry' : r.trigger === 'cli' ? 'Script' : 'Scheduled' %><% if (r.trigger === 'admin' && r.by) { %><span class="sec"><%= r.by %></span><% } %></td>
-                <% if (confirmTask) { %><td class="n"><%= F.num((c.warnings || 0) + (c.reminders || 0)) %></td><td class="n"><%= F.num((c.deletions || 0) + (c.resumedDeletions || 0)) %></td><% } else { %><td class="n"><%= F.duration(F.runMs(r)) %></td><% } %>
-                <td><span class="sp <%= res.cls %>"><%= res.text %></span><% if (sum) { %><span class="sec"><%= sum %></span><% } %></td>
+                <td class="c-time num"><time datetime="<%= new Date(r.startedAt).toISOString() %>"><%= F.at(r.startedAt) %></time></td>
+                <td class="c-type"><%= r.mode === 'dry' ? 'Dry run' : r.trigger === 'admin' ? 'Run now' : r.trigger === 'retry' ? 'Retry' : r.trigger === 'cli' ? 'Script' : 'Scheduled' %><% if (r.trigger === 'admin' && r.by) { %><span class="sec"><%= r.by %></span><% } %></td>
+                <% if (confirmTask) { %><td class="n c-n1" data-label="Warned"><%= F.num((c.warnings || 0) + (c.reminders || 0)) %></td><td class="n c-n2" data-label="Deleted"><%= F.num((c.deletions || 0) + (c.resumedDeletions || 0)) %></td><% } else { %><td class="n c-n1"><%= F.duration(F.runMs(r)) %></td><% } %>
+                <td class="c-res"><span class="sp <%= res.cls %>"><%= res.text %></span><% if (sum) { %><span class="sec"><%= sum %></span><% } %></td>
               </tr>
               <% }) %>
             </tbody>
           </table>
-        </div>
         <% if (confirmTask) { %><p class="tbl-foot">A dry run counts what would happen and changes nothing.</p><% } %>
       </section>
     </div>
@@ -197,5 +195,5 @@
     </form>
   </dialog>
 </main>
-<script src="/static/js/admin-tasks.js"></script>
+<script src="<%= asset('/static/js/admin-tasks.js') %>"></script>
 <%- include('../fragments/footer'); -%>

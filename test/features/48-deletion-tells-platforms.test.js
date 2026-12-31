@@ -110,8 +110,11 @@ module.exports = async (t, { fixtures, SRC }) => {
       });
       assert.equal(tries, 2);
       assert.deepEqual(s.sleeps, [250, 250]);
+      // The wait leaves the account read 200 ms (waitMs less the margins):
+      // a shorter one gave the read a 1 ms time limit, which a real server
+      // can miss, and the outcome was then an error, not waiting
       const hang = setup({
-        waitMs: 50,
+        waitMs: 600,
         sendAlexaAsync: () => new Promise(() => {}),
       });
       const started = Date.now();

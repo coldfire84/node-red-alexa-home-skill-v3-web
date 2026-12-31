@@ -233,11 +233,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(page.status, 200);
       assert.match(
         page.text,
-        /<script src="\/static\/js\/device-rules.js"><\/script>/
+        /<script src="\/static\/js\/device-rules.js(?:\?v=[0-9a-f]{12})?"><\/script>/
       );
       assert.match(
         page.text,
-        /<script src="\/static\/js\/device-form.js"><\/script>/
+        /<script src="\/static\/js\/device-form.js(?:\?v=[0-9a-f]{12})?"><\/script>/
       );
       const chips = page.text.match(/class="chip chip-review"/g) || [];
       assert.equal(chips.length, 1, 'one device is marked for review');

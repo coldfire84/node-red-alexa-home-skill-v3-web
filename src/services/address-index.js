@@ -90,8 +90,7 @@ async function logIndexStatusAsync(db, logger) {
       'warn',
       '[Core] Address index ' +
         NAME +
-        ' missing: run node scripts/backfill-addresses.js, then with --apply' +
-        ' (docs/operations/release-0.58.md)'
+        ' missing: run node scripts/backfill-addresses.js, then with --apply'
     );
   } catch (e) {
     logger.log('warn', '[Core] Unable to check the address index: ' + e.message);

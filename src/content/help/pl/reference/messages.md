@@ -2,7 +2,7 @@
 title: "Wiadomości dla każdego interfejsu"
 summary: Co zawierają msg.command i msg.payload dla każdego polecenia.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Wiadomości od Alexy mają też `msg.extraInfo`, które zwykle jest puste. Wiado
 | Wejście | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Oba |
 | Kanał | `ChangeChannel` | `"101"` lub nazwa, np. `"BBC 1"` | Oba |
 | Kanał | `SkipChannels` | o ile kanałów przejść, np. 1 lub -1 | Oba |
-| Odtwarzanie | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | to samo co msg.command | Alexa |
+| Odtwarzanie | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | to samo co msg.command | Oba |
 | Głośnik | `SetVolume` | od 0 do 100 | Oba |
 | Głośnik | `AdjustVolume` | zmiana, np. 10 lub -10; od Google liczba kroków | Oba |
 | Głośnik (prosty) | `AdjustVolume` | liczba kroków, np. 10 lub -10 | Alexa |
@@ -40,6 +40,7 @@ Wiadomości od Alexy mają też `msg.extraInfo`, które zwykle jest puste. Wiado
 Polecenia temperatury termostatu mają też `msg.temperatureScale`: `CELSIUS` lub `FAHRENHEIT` od Alexy, zawsze `CELSIUS` od Google.
 
 - `ON` przychodzi tylko od Google. Prosi termostat o powrót do trybu, który miał przed wyłączeniem. Węzeł stanu nie przyjmuje `ON` jako stanu: przełącz ogrzewanie z powrotem na ostatni tryb i zgłoś ten tryb, np. `HEAT`. Zobacz [termostaty](/help/recipes/thermostats#on).
+- Z Google Odtwarzanie przychodzi jako `Play`, `Pause`, `Stop`, `Next` i `Previous`.
 - Google zmienia kanały według numeru. Alexa podaje też nazwę kanału.
 - Węzły przekazują `Deactivate`, gdy Alexa lub Google je wyśle. Ta usługa konfiguruje sceny jako takie, których nie da się wyłączyć, więc zwykle ono nie przychodzi.
 - Na polecenie, którego węzły nie obsługują, od razu odpowiadają one niepowodzeniem, a węzeł pokazuje ostrzeżenie z jego nazwą.

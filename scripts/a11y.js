@@ -22,6 +22,11 @@
 //   CHROME           the Chromium or Chrome binary (default: Playwright's
 //                    Chromium in ~/.cache/ms-playwright, then chromium on PATH)
 //
+// A state can also press keys (keys: focus a selector, press a key, or
+// type text, as the keyboard would) before its run, and check what the
+// page does (expect: returns '' when it is right, else the problem, which
+// fails the check).
+//
 // The script talks to Chromium over the DevTools protocol, so it needs no
 // browser driver; axe-core is loaded from node_modules.
 'use strict';
@@ -62,6 +67,25 @@ const openModal = (button) =>
   'document.querySelector(' +
   JSON.stringify(button) +
   ').click(); await wait(900);';
+// The country field (fragments/country-field.ejs): a native select whose
+// flag is decoration. These snippets run in the page, in every language:
+// a country's name is read from the select, not written here.
+//   COUNTRY_NAME(code)   the option's text, for the keyboard steps to type
+//   HOLD_SUBMIT          sends the form, keeping what it would send
+//                        (window.__sent) without sending it
+//   COUNTRY_AGREES(want) returns the problem when the select, the flag and
+//                        what the form sends do not all agree on the code
+//                        that the expression want gives ('' for none)
+const COUNTRY_NAME = (code) =>
+  "[...document.getElementById('country').options].find((o) => o.value === " +
+  JSON.stringify(code) +
+  ').text';
+const HOLD_SUBMIT =
+  "window.__sent = null; XMLHttpRequest.prototype.send = function (body) { window.__sent = String(body || ''); }; const s = document.getElementById('submit'); s.disabled = false; s.click(); await wait(300);";
+const COUNTRY_AGREES = (want) =>
+  "{ const f = document.getElementById('country'); const flag = document.querySelector('.country-field .country-flag'); const want = " +
+  want +
+  "; if (f.tagName !== 'SELECT') return 'the country field is not a select'; if (f.value !== want) return 'the select is on ' + JSON.stringify(f.value) + ', not ' + JSON.stringify(want); if (!flag || flag.getAttribute('aria-hidden') !== 'true' || flag.tabIndex >= 0) return 'the flag is not hidden decoration'; if (want && !flag.classList.contains(want.toLowerCase())) return 'the flag shows ' + flag.className; if (window.__sent !== undefined && window.__sent !== null) { const sent = new URLSearchParams(window.__sent).get('country'); if (sent !== want) return 'the form sends ' + JSON.stringify(sent) + ', the field shows ' + want; } }";
 const STATES = [
   { name: 'landing', url: '/' },
   { name: 'about', url: '/about' },
@@ -106,9 +130,53 @@ const STATES = [
     run:
       "const v = (id, x) => { document.getElementById(id).value = x; }; v('username', " +
       JSON.stringify(ADMIN) +
-      "); v('email', 'a11y-check@example.test'); jQuery('#country').countrySelect('selectCountry', 'gb'); v('password', " +
+      "); v('email', 'a11y-check@example.test'); v('country', 'GB'); v('password', " +
       JSON.stringify(PASSWORD) +
       "); document.getElementById('submit').click(); await wait(1500);",
+  },
+  // The country field from the keyboard: Tab reaches the select (the flag
+  // is not a stop), the arrow keys change it, and the form sends what it
+  // shows
+  {
+    name: 'register-country-keyboard',
+    url: '/new-user',
+    keys: [{ focus: '#email' }, { key: 'Tab' }, { key: 'ArrowDown' }, { key: 'ArrowDown' }],
+    run:
+      "window.__focus = document.activeElement.id; window.__index = document.getElementById('country').selectedIndex; " +
+      HOLD_SUBMIT,
+    expect:
+      "if (window.__focus !== 'country') return 'Tab did not reach the country field'; if (window.__index !== 2) return 'the arrow keys did not change the country'; " +
+      COUNTRY_AGREES("document.getElementById('country').options[2].value") +
+      " return '';",
+  },
+  // Typing the start of a country's name chooses it, and the form sends
+  // that country (in 0.62, typing after the default left the code empty)
+  {
+    name: 'register-country-typed',
+    url: '/new-user',
+    keys: [{ focus: '#country' }, { typeFrom: COUNTRY_NAME('DE') + '.slice(0, 4)' }, { key: 'Tab' }],
+    run: HOLD_SUBMIT,
+    expect: COUNTRY_AGREES("'DE'") + " return '';",
+  },
+  // A browser filling the field in without focus (input and change, as
+  // Chromium's autofill sends them): the flag and the code follow
+  {
+    name: 'register-country-autofill',
+    url: '/new-user',
+    run:
+      "const f = document.getElementById('country'); f.value = 'DE'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); await wait(100); " +
+      HOLD_SUBMIT,
+    expect: COUNTRY_AGREES("'DE'") + " return '';",
+  },
+  // A filled-in country the list does not have leaves none chosen, and the
+  // server's problem shows under the field
+  {
+    name: 'register-country-unknown',
+    url: '/new-user',
+    run: "const f = document.getElementById('country'); f.value = 'XX'; f.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('submit').click(); await wait(1500);",
+    expect:
+      COUNTRY_AGREES("''") +
+      " const p = document.getElementById('country-problem'); if (p.hidden || !p.textContent.trim()) return 'no problem under the country field'; if (document.getElementById('country').getAttribute('aria-invalid') !== 'true') return 'the field is not marked invalid'; return '';",
   },
   {
     // The "Check your email" state the page shows once the account is made
@@ -179,6 +247,14 @@ const STATES = [
   { name: 'my-account', url: '/account', as: 'user' },
   // An admin account: no Delete your account box, one line about the role
   { name: 'my-account-admin', url: '/my-account', as: 'admin' },
+  // My Account's country field, changed by typing
+  {
+    name: 'my-account-country-typed',
+    url: '/my-account',
+    as: 'user',
+    keys: [{ focus: '#country' }, { typeFrom: COUNTRY_NAME('DE') + '.slice(0, 4)' }],
+    expect: COUNTRY_AGREES("'DE'") + " return '';",
+  },
   // The site's own dialog (site.js siteDialog), asking before a deletion
   {
     name: 'my-account-dialog',
@@ -199,6 +275,8 @@ const STATES = [
     url: '/admin/users',
     as: 'admin',
     run: openModal('[data-user-edit], button[onclick^="editAccount"]'),
+    // The dialog's country select, its flag on the account's country
+    expect: COUNTRY_AGREES("document.getElementById('country').value") + " return '';",
   },
   { name: 'admin-user-devices', url: '/admin/user-devices', as: 'admin' },
   // The site's dialog asking before a device is deleted (the page's only
@@ -464,6 +542,26 @@ const RUN_AXE =
   JSON.stringify(TAGS) +
   ' }, resultTypes: ["violations", "incomplete"] }).then((r) => ({ url: location.pathname + location.search, lang: document.documentElement.lang, dialog: (document.querySelector(".modal.show, dialog[open]") || {}).id || null, violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, tags: v.tags.filter((t) => /^wcag\\d/.test(t)), nodes: v.nodes.map((n) => ({ target: n.target.join(" "), html: n.html.slice(0, 200), summary: n.failureSummary })) })), incomplete: r.incomplete.map((v) => ({ id: v.id, count: v.nodes.length })) }))';
 
+// One keyboard step: { focus: selector }, { key: 'Tab' } or { type: text }
+// or { typeFrom: an expression in the page that gives the text }
+const KEYS = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowUp: 38, ArrowDown: 40 };
+async function keyStep(tab, step) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (step.focus) {
+    await tab.eval('document.querySelector(' + JSON.stringify(step.focus) + ').focus(); true');
+    return;
+  }
+  const press = async (key, text) => {
+    const code = KEYS[key] || key.toUpperCase().charCodeAt(0);
+    await tab.s('Input.dispatchKeyEvent', { type: 'keyDown', key, windowsVirtualKeyCode: code, text });
+    await tab.s('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode: code });
+    await pause(80);
+  };
+  if (step.key) return press(step.key, step.key.length === 1 ? step.key : undefined);
+  const text = step.typeFrom ? await tab.eval(step.typeFrom) : step.type;
+  for (const ch of text) await press(ch, ch);
+}
+
 async function check(cdp, sessions, state, variant) {
   const tab = await openTab(cdp, {
     ...variant,
@@ -477,6 +575,7 @@ async function check(cdp, sessions, state, variant) {
     await tab.eval(
       '(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } window.scrollTo(0, 0); return true; })()'
     );
+    for (const step of state.keys || []) await keyStep(tab, step);
     if (state.run) {
       // A state that loads the page again (reloads) is checked once the
       // new page has loaded, or after 5 s when it does not load again
@@ -490,6 +589,14 @@ async function check(cdp, sessions, state, variant) {
         await loaded;
         await tab.eval('document.fonts.ready.then(() => true)');
       }
+    }
+    if (state.expect) {
+      const problem = await tab.eval(
+        '(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); ' +
+          state.expect +
+          ' })()'
+      );
+      if (problem) throw new Error('not as expected: ' + problem);
     }
     await tab.eval(AXE + ';true');
     return await tab.eval(RUN_AXE);

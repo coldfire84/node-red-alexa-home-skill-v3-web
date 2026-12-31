@@ -2,7 +2,7 @@
 title: Messages pour chaque interface
 summary: Ce que contiennent msg.command et msg.payload pour chaque commande.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Les messages d'Alexa contiennent aussi `msg.extraInfo`, qui est généralement v
 | Entrée | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Les deux |
 | Chaîne | `ChangeChannel` | `"101"` ou un nom comme `"BBC 1"` | Les deux |
 | Chaîne | `SkipChannels` | de combien de chaînes avancer ou reculer, par exemple 1 ou -1 | Les deux |
-| Lecture | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | identique à msg.command | Alexa |
+| Lecture | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | identique à msg.command | Les deux |
 | Enceinte | `SetVolume` | 0 à 100 | Les deux |
 | Enceinte | `AdjustVolume` | une variation, par exemple 10 ou -10 ; venant de Google, un nombre de paliers | Les deux |
 | Enceinte (basique) | `AdjustVolume` | un nombre de paliers, par exemple 10 ou -10 | Alexa |
@@ -40,6 +40,7 @@ Les messages d'Alexa contiennent aussi `msg.extraInfo`, qui est généralement v
 Les commandes de température du thermostat contiennent aussi `msg.temperatureScale` : `CELSIUS` ou `FAHRENHEIT` venant d'Alexa, toujours `CELSIUS` venant de Google.
 
 - `ON` vient uniquement de Google. Il demande au thermostat de revenir au mode qu'il avait avant d'être arrêté. Le nœud d'état n'accepte pas `ON` comme état : remettez votre chauffage dans son dernier mode et signalez ce mode, par exemple `HEAT`. Consultez [thermostats](/help/recipes/thermostats#on).
+- Google envoie Lecture sous la forme `Play`, `Pause`, `Stop`, `Next` et `Previous`.
 - Google change de chaîne par numéro. Alexa donne aussi le nom d'une chaîne.
 - Les nœuds transmettent `Deactivate` quand Alexa ou Google l'envoie. Ce service configure les scènes comme ne pouvant pas être désactivées : cette commande n'arrive donc normalement pas.
 - Une commande que les nœuds ne prennent pas en charge reçoit immédiatement une réponse d'échec, et le nœud affiche un avertissement qui la nomme.

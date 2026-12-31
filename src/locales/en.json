@@ -63,11 +63,8 @@
     "runByLinking": "{{brand}} is an independent service run by CB-Net. Amazon, Google and the Node-RED project do not make or endorse it. You use this service at your own risk. Its creators are not responsible for any loss or damage arising from its use."
   },
   "common": {
-    "close": "Close"
-  },
-  "home": {
-    "support": "Donations pay for the hosting and development of this service. You can give through {{paypalButton}} or <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
+    "close": "Close",
+    "chooseCountry": "Choose a country"
   },
   "interfaces": {
     "BrightnessController": "Brightness control",
@@ -104,7 +101,6 @@
     "creditsHeading": "Photo credits",
     "creditsIntro": "The photos on the home page come from Unsplash and are used under the <a href=\"{{license}}\">Unsplash License</a>.",
     "creditsItem": "Photo by <a href=\"{{profile}}\">{{name}}</a> on <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Support the service",
     "creditsLink": "See every photo and photographer"
   },
   "login": {
@@ -314,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Verify your email address.</strong> Go to <a href=\"{{url}}\">{{url}}</a> to get a new verification email.",
     "linkWarning": "<strong>Alexa and Google Home are not linked yet.</strong> Link one of them to use this service. See how to <a href=\"/help/start/connect-alexa\">connect Alexa</a> or <a href=\"/help/start/connect-google\">connect Google Home</a>.",
-    "support": "You can support the ongoing running of this service via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> or <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Devices for User: {{user}}",
     "total": "Total Count: {{total}}",
     "colName": "Name",
@@ -476,6 +471,7 @@
     "roomHint": "Google room hint",
     "optional": "Optional",
     "deviceType": "Device type",
+    "googleCurtain": "Show as a curtain in Google Home",
     "interfaces": "Interfaces",
     "types": {
       "ACTIVITY_TRIGGER": "Activity / scene",
@@ -624,7 +620,13 @@
     "passwordsDontMatch": "The passwords do not match.",
     "reviewHelp": "What each issue means",
     "sortedBy": "Sorted by {{order}}",
-    "viewShown": "{{view}} view"
+    "viewShown": "{{view}} view",
+    "noAnswer": "The service could not be reached. Reload the page to see whether your change was saved before you try again.",
+    "tokensDeleteFailed": "Your OAuth tokens could not be deleted. Try again.",
+    "accountDeleteFailed": "Your account could not be deleted. Try again.",
+    "deviceDeleteFailed": "The device could not be deleted. Try again.",
+    "close": "Close",
+    "slowAnswer": "The service is taking longer than usual. Wait for its answer before you try again."
   },
   "rules": {
     "friendlyName": {
@@ -975,7 +977,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) and EU (Ireland), chosen by Amazon from your Alexa region",
     "whereOwn": "Their own systems",
     "assistants": "Amazon and Google use what they receive under their own privacy policies. To use the voice assistants you need an Amazon account with the skill linked, or a Google account.",
-    "donations": "We hold no payment details, because the service is free. Donations through PayPal or GitHub Sponsors are handled by them under their own privacy policies.",
+    "payments": "We hold no payment details, because the service is free.",
     "law": "We may disclose data if the law requires it.",
     "transfersHeading": "Transfers outside the UK",
     "transfers": "Some of these providers handle data outside the UK. Transfers to the European Economic Area are covered by the UK's adequacy regulations. Transfers to the United States are covered by the UK Extension to the EU-US Data Privacy Framework where the company is certified, or otherwise by standard contractual clauses.",
@@ -1260,8 +1262,7 @@
     "close": {
       "heading": "Get started",
       "text": "Create an account and add one device. The setup guide starts with a test flow that shows each command in the Node-RED debug sidebar, so you can try it before you connect anything real."
-    },
-    "support": "Hosting is paid for by donations. If this service is useful to you, you can help through <a href=\"{{paypal}}\">PayPal</a> or <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "The photos on this site come from Unsplash. They are used under the <a href=\"{{license}}\">Unsplash License</a> and served from this site."

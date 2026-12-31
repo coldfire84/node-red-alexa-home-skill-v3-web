@@ -33,8 +33,8 @@ module.exports = async (t, { app }) => {
     assert.match(head, /data-bs-theme/);
     assert.match(head, /<meta name="color-scheme" content="light dark">/);
     // Bootstrap 5.3.9, served by the app (no other site on sign-in pages)
-    assert.match(page.text, /href="\/static\/vendor\/bootstrap\/css\/bootstrap\.min\.css" rel="stylesheet"/);
-    assert.match(page.text, /src="\/static\/vendor\/bootstrap\/js\/bootstrap\.bundle\.min\.js"/);
+    assert.match(page.text, /href="\/static\/vendor\/bootstrap\/css\/bootstrap\.min\.css\?v=[0-9a-f]{12}" rel="stylesheet"/);
+    assert.match(page.text, /src="\/static\/vendor\/bootstrap\/js\/bootstrap\.bundle\.min\.js(?:\?v=[0-9a-f]{12})?"/);
     const css = await request(app).get('/static/vendor/bootstrap/css/bootstrap.min.css');
     assert.match(css.text.slice(0, 200), /Bootstrap\s+v5\.3\.9/);
     assert.doesNotMatch(page.text, /darkmode|Darkmode|bootstrap@5\.2/);

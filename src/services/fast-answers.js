@@ -102,6 +102,8 @@ const { canonicalEndpointId } = require('./endpoint-id');
 const MODES = ['off', 'log', 'on'];
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
+// The first retry of a failed bridge record load
+const LOAD_RETRY_MS = 5 * SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 // Rules 4 and 5
 const GRACE_MS = 15 * SECOND_MS;
@@ -198,6 +200,9 @@ function createFastAnswers(options = {}) {
       serviceUser: () => config.get().MQTT_USER,
       maxAccounts: MAX_ACCOUNTS,
       maxRecords: MAX_RECORDS,
+      // The first retry of a failed bridge record load (then doubling to
+      // a minute)
+      loadRetryMs: LOAD_RETRY_MS,
     },
     options
   );
@@ -221,6 +226,7 @@ function createFastAnswers(options = {}) {
   };
   let recordsLoaded = false;
   let loadTimer = null;
+  let loadRetryMs = 0;
   // username -> when its Node-RED was last heard (ms), oldest first; only
   // the last SILENT.quietMs are kept (absence means silent that long)
   const heard = new Map();
@@ -794,11 +800,14 @@ function createFastAnswers(options = {}) {
         bridge.since = Number.isFinite(at) ? at : now();
       }
       recordsLoaded = true;
+      loadRetryMs = 0;
     } catch (e) {
       logger.log('warn', '[Fast answers] Could not load bridge records', {
         error: e.message,
       });
-      loadTimer = setTimeout(loadRecordsAsync, MINUTE_MS);
+      // Tried again soon, then less often: 5 seconds, doubling to a minute
+      loadRetryMs = Math.min(MINUTE_MS, loadRetryMs ? loadRetryMs * 2 : settings.loadRetryMs);
+      loadTimer = setTimeout(loadRecordsAsync, loadRetryMs);
       if (loadTimer.unref) loadTimer.unref();
     }
   }

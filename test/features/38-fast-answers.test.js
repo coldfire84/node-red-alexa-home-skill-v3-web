@@ -777,4 +777,34 @@ module.exports = async (t, { SRC }) => {
     assert.deepEqual(plain, topics.SUBSCRIPTIONS);
     await tick();
   });
+
+  await t.test('a failed bridge record load is tried again within seconds, not a minute', async () => {
+    let calls = 0;
+    const fa = createFastAnswers({
+      now: () => Date.now(),
+      fastMode: () => 'on',
+      silentMode: () => 'off',
+      loadRetryMs: 20,
+      bridgeRecords: {
+        enabled: () => true,
+        loadAsync: async () => {
+          calls += 1;
+          if (calls < 3) throw new TypeError('not connected yet');
+          return [];
+        },
+        noteLegacy: () => {},
+      },
+      recentIncident: () => false,
+      subscriptionState: () => ({}),
+      serviceUser: () => 'service-account',
+    });
+    await fa.loadRecordsAsync();
+    assert.equal(calls, 1);
+    // 20 ms, then 40 ms
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.equal(calls, 3, 'tried again promptly until it loaded');
+    assert.equal(fa.summary().bridgeRecords, true, 'loaded');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(calls, 3, 'no more tries once loaded');
+  });
 };

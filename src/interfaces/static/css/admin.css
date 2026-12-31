@@ -285,6 +285,77 @@ button.switch{border:0;background:transparent;padding:0}
 .con table caption{caption-side:top}
 .empty-row td{color:var(--ink-3);text-align:center}
 
+/* Scheduled tasks: a card a task, its parts side by side on wide screens
+   and stacked on narrow ones, so nothing scrolls sideways */
+.tasks{list-style:none;margin:0;padding:0!important}
+.task{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) minmax(0,1.4fr) 130px 104px;grid-template-areas:"name when last hist act";gap:12px 28px;align-items:start;padding:16px 18px;margin:0!important;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task-name{grid-area:name;min-width:0}
+.task-when{grid-area:when;min-width:0}
+.task-last{grid-area:last;min-width:0}
+.task-hist{grid-area:hist}
+.task-act{grid-area:act;align-self:center;justify-self:end}
+.task h3{margin:0!important;font:600 15px/1.35 var(--f-text)!important;letter-spacing:0;overflow-wrap:anywhere}
+.task h3 a{color:var(--ink)}
+.task p{margin:0}
+.task .sec{font-size:13px;line-height:1.45;color:var(--ink-3);overflow-wrap:anywhere}
+.task-name .sec{margin-top:3px;color:var(--ink-2)}
+.task .k{font:600 12px/1.3 var(--f-text);color:var(--ink-3);margin-bottom:6px}
+.task .switch{margin-bottom:4px}
+.task-last .sp{margin-bottom:4px}
+.task-last .sec+.sec{margin-top:1px}
+.task .runs{padding-top:3px}
+@media (max-width:1180px){
+.task{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 130px;grid-template-areas:"name name act" "when last hist"}
+.task-act{align-self:start}
+}
+@media (max-width:640px){
+.task{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "when hist" "last last" "act act";gap:14px 16px}
+.task-act{justify-self:stretch}
+.task-act .btn-c{width:100%;justify-content:center;height:40px}
+}
+/* Recent runs: by day; on narrow screens each run is a small block */
+.runlog td{white-space:normal}
+.runlog td.c-time,.runlog td.c-by,.runlog td.c-dur{white-space:nowrap}
+.runlog th.c-time{width:72px}
+.runlog td.c-sum{color:var(--ink-2);overflow-wrap:anywhere;min-width:16ch}
+.runlog tr.day th{position:static;height:32px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-text);border-bottom:1px solid var(--line-2);padding-top:10px}
+.runlog tbody:first-of-type tr.day th{padding-top:0}
+.tbl-foot p{margin:0}
+.runs-key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0!important;font-size:12.5px;color:var(--ink-3)}
+.runs-key li{display:inline-flex;align-items:center;gap:6px;margin:0!important}
+.runs-key .runs span{width:8px;height:13px}
+.no-runs{margin:0;color:var(--ink-3);font-size:14px}
+@media (max-width:720px){
+.runlog thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.runlog,.runlog tbody{display:block}
+.runlog tr.day{display:block}
+.runlog tr.day th{display:block;padding:12px 16px 6px;height:auto}
+.runlog tbody tr:not(.day){display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"time task res" ". sum sum" ". by dur";gap:2px 10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.runlog td{display:block;height:auto;padding:0;border:0}
+.runlog td.c-time{grid-area:time;padding-top:2px}
+.runlog td.c-task{grid-area:task;padding-top:2px;overflow-wrap:anywhere}
+.runlog td.c-res{grid-area:res}
+.runlog td.c-sum{grid-area:sum;min-width:0}
+.runlog td.c-by,.runlog td.c-dur{font-size:12.5px;color:var(--ink-3)}
+.runlog td.c-by{grid-area:by}
+.runlog td.c-dur{grid-area:dur;text-align:right}
+}
+/* Run history on a task's page: the same stacking as Recent runs */
+.runlog.hist td.c-res .sec{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:720px){
+.runlog.hist tbody tr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"time n1 n2" "type type type" "res res res";gap:4px 14px}
+.runlog.hist tbody tr.empty-row{display:block}
+.runlog.hist td.c-time{grid-area:time;font-weight:600;color:var(--ink)}
+.runlog.hist td.c-type{grid-area:type;font-size:13px}
+.runlog.hist td.c-type .sec{display:inline;margin-left:6px}
+.runlog.hist td.c-n1{grid-area:n1;text-align:right}
+.runlog.hist td.c-n2{grid-area:n2;text-align:right}
+.runlog.hist td[data-label]::before{content:attr(data-label) " ";color:var(--ink-3);font-size:12px}
+.runlog.hist td.c-res{grid-area:res}
+.runlog.hist td.c-res .sec{display:block;margin-top:4px}
+}
+
 /* Hover fills only for a hovering pointer */
 @media (hover:hover) and (pointer:fine){
 .btn-c:hover{background:var(--sheet-2);border-color:var(--ink-3)}

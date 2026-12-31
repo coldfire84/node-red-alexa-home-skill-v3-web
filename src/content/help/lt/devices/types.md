@@ -2,7 +2,7 @@
 title: Įrenginių tipai ir ką palaiko kiekvienas asistentas
 summary: Pasirinkite tinkamą tipą ir sąsajas ir sužinokite, ką su jais daro Alexa ir Google.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 | Veikla / scena | Taip | Taip | Keli įrenginiai vienu metu („movie night“) |
 | Multimedija | Taip | Taip | Televizoriai, medijos grotuvai, imtuvai |
 | Garsiakalbis | Taip | Taip | Stiprintuvai ir garsiakalbiai |
-| Kontaktinis jutiklis | Taip | Ne | Durys ir langai |
+| Kontaktinis jutiklis | Taip | Taip | Durys ir langai |
 | Judesio jutiklis | Taip | Ne | Judesio davikliai |
 | Temperatūros jutiklis | Taip | Ne | Kambario ar lauko temperatūra |
 | Išplėstinis / kitas | Taip | Ne | Visa kita (tik Alexa) |
@@ -45,10 +45,10 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 | Scena | „Turn on Movie Night“ | Taip | Taip |
 | Įvestis | „Change the input to HDMI 1 on AV Receiver“ | Taip | Taip |
 | Kanalas | „Change channel to 101 on Lounge TV“ | Taip | Pagal numerį |
-| Atkūrimas | „Pause Kitchen TV“ | Taip | Ne |
+| Atkūrimas | „Pause Kitchen TV“ | Taip | Pristabdyti, tęsti, sustabdyti, kitas, ankstesnis |
 | Garsiakalbis | „Set the volume on AV Receiver to 50“ | Taip | Garsumas ir nutildymas |
 | Garsiakalbis (paprastas) | „Turn up the volume on AV Receiver“ | Taip | Ne |
-| Kontaktinis jutiklis | „Is Kitchen Window open?“ | Taip | Ne |
+| Kontaktinis jutiklis | „Is Kitchen Window open?“ | Taip | Taip |
 | Judesio jutiklis | Paleidžia Alexa rutiną | Taip | Ne |
 | Temperatūros jutiklis | „What is the temperature in the Lounge?“ | Taip | Ne |
 
@@ -58,6 +58,7 @@ Node-RED mazgų versija 0.5.0 perduoda kiekvieną šios lentelės komandą į j�
 
 - **Termostatai** turi vieną tikslinę temperatūrą. Termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi. Jiems reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
 - **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
+- **Rodyti kaip užuolaidą Google Home** (Vidaus žaliuzės) siunčia žaliuzes į Google kaip užuolaidą, kuri priima tas pačias komandas. Alexa ir toliau gauna žaliuzes.
 - **Spalvos temperatūrai** reikia diapazono sveikaisiais kelvinais nuo 1000 iki 10000. Alexa įvardyti atspalviai yra nuo 2200 (šilta balta) iki 7000 (šalta balta).
 - **Garsiakalbiui (paprastam)** negalima nustatyti garsumo. Alexa jį pagarsina arba patylina žingsniais.
 - **Jutikliai** komandų nepriima. Įjunkite **Pranešti būseną** ir siųskite jų būseną iš savo srauto.
@@ -80,9 +81,9 @@ Amazon ir Google kiekvienai sąsajai turi savo pavadinimą. Pagal šiuos pavadin
 | Scena | `Alexa.SceneController` | `Scene` |
 | Įvestis | `Alexa.InputController` | `InputSelector` |
 | Kanalas | `Alexa.ChannelController` | `Channel` |
-| Atkūrimas | `Alexa.PlaybackController` | `MediaState`, kuri neturi komandų |
+| Atkūrimas | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Garsiakalbis | `Alexa.Speaker` | `Volume` |
 | Garsiakalbis (paprastas) | `Alexa.StepSpeaker` | nėra |
-| Kontaktinis jutiklis | `Alexa.ContactSensor` | nėra |
+| Kontaktinis jutiklis | `Alexa.ContactSensor` | `OpenClose` |
 | Judesio jutiklis | `Alexa.MotionSensor` | nėra |
 | Temperatūros jutiklis | `Alexa.TemperatureSensor` | nėra |

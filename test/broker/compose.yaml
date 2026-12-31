@@ -1,11 +1,14 @@
 # The broker permission test stack (test/broker/run.js starts and removes
-# it). Images are pinned by digest: the broker is the image production runs
-# (iegomez/mosquitto-go-auth 1.9.1-mosquitto_1.6.14), MongoDB holds the
+# it). Images are pinned by digest: the broker is
+# iegomez/mosquitto-go-auth 1.9.1-mosquitto_1.6.14 (match it to the broker
+# you deploy), MongoDB holds the
 # accounts and ACL documents it reads. Ports are on 127.0.0.1 only.
 services:
   mongo:
-    # mongo:5.0.11
-    image: docker.io/library/mongo@sha256:e7a7fdda54cdfdb217d82af7f63cb6e0506bb010208aae7e5a99331ced7de9ed
+    # mongo:5.0.11 by default. BROKER_TEST_MONGO_IMAGE runs the suite on
+    # another server version (mongo:8.0, for a server upgrade): go-auth
+    # reads the documents with its own, older driver
+    image: ${BROKER_TEST_MONGO_IMAGE:-docker.io/library/mongo@sha256:e7a7fdda54cdfdb217d82af7f63cb6e0506bb010208aae7e5a99331ced7de9ed}
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: root-test-password

@@ -2,7 +2,7 @@
 title: Tipi di dispositivo e cosa supporta ogni assistente
 summary: Scegli il tipo e le interfacce giuste, e scopri cosa ne fanno Alexa e Google.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa riceve tutte le interfacce. Google riceve le interfacce che hanno una funz
 | Attività/ scena | Sì | Sì | Più dispositivi insieme ("serata film") |
 | Dispositivo multimediale | Sì | Sì | TV, lettori multimediali, sintoamplificatori |
 | Altoparlante | Sì | Sì | Amplificatori e altoparlanti |
-| Sensore di contatto | Sì | No | Porte e finestre |
+| Sensore di contatto | Sì | Sì | Porte e finestre |
 | Sensore di movimento | Sì | No | Rilevatori di movimento |
 | Sensore di temperatura | Sì | No | Temperatura interna o esterna |
 | Avanzato/ altro | Sì | No | Tutto il resto (solo Alexa) |
@@ -45,10 +45,10 @@ Alexa riceve tutte le interfacce. Google riceve le interfacce che hanno una funz
 | Scena | "Attiva Serata film" | Sì | Sì |
 | Ingresso | "Cambia l'ingresso di Sintoamplificatore su HDMI 1" | Sì | Sì |
 | Canale | "Metti il canale 101 su TV soggiorno" | Sì | Per numero |
-| Riproduzione | "Metti in pausa TV cucina" | Sì | No |
+| Riproduzione | "Metti in pausa TV cucina" | Sì | Pausa, riprendi, stop, successivo, precedente |
 | Altoparlante | "Imposta il volume di Sintoamplificatore a 50" | Sì | Volume e disattivazione dell'audio |
 | Altoparlante (base) | "Alza il volume di Sintoamplificatore" | Sì | No |
-| Sensore di contatto | "Finestra cucina è aperta?" | Sì | No |
+| Sensore di contatto | "Finestra cucina è aperta?" | Sì | Sì |
 | Sensore di movimento | Avvia una routine di Alexa | Sì | No |
 | Sensore di temperatura | "Che temperatura c'è in soggiorno?" | Sì | No |
 
@@ -61,6 +61,7 @@ La versione 0.5.0 dei nodi Node-RED passa al tuo flow ogni comando di questa tab
 - La **temperatura colore** ha bisogno di un intervallo in kelvin interi da 1000 a 10000. Le tonalità con nome di Alexa vanno da 2200 (bianco caldo) a 7000 (bianco freddo).
 - **Altoparlante (base)** non può essere impostato su un volume. Alexa lo alza o lo abbassa a passi.
 - I **sensori** non ricevono comandi. Attiva Segnala stato e invia il loro stato dal tuo flow.
+- **Mostra come tenda in Google Home** (per Tenda interna) invia la tenda a Google come tenda a scorrimento, che accetta gli stessi comandi. Alexa continua a ricevere una tenda interna.
 - Le funzioni di Alexa variano per paese e lingua. Amazon le elenca nel suo [elenco delle interfacce](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nomi nella documentazione di Alexa e Google {#names}
@@ -80,9 +81,9 @@ Amazon e Google hanno ciascuno un proprio nome per ogni interfaccia. Usa questi 
 | Scena | `Alexa.SceneController` | `Scene` |
 | Ingresso | `Alexa.InputController` | `InputSelector` |
 | Canale | `Alexa.ChannelController` | `Channel` |
-| Riproduzione | `Alexa.PlaybackController` | `MediaState`, senza comandi |
+| Riproduzione | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Altoparlante | `Alexa.Speaker` | `Volume` |
 | Altoparlante (base) | `Alexa.StepSpeaker` | nessuno |
-| Sensore di contatto | `Alexa.ContactSensor` | nessuno |
+| Sensore di contatto | `Alexa.ContactSensor` | `OpenClose` |
 | Sensore di movimento | `Alexa.MotionSensor` | nessuno |
 | Sensore di temperatura | `Alexa.TemperatureSensor` | nessuno |

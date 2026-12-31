@@ -1,10 +1,10 @@
 # Broker permission tests
 
 These tests check what each account can and cannot do on the MQTT broker,
-against the broker production runs: the
+against a real broker: the
 `iegomez/mosquitto-go-auth:1.9.1-mosquitto_1.6.14` image (pinned by
-digest in `compose.yaml`) with its MongoDB backend and the production
-configuration in `mosquitto.conf`. They are separate from `npm test`,
+digest in `compose.yaml`; change it to match the broker you deploy) with
+its MongoDB backend and the broker configuration in `mosquitto.conf`. They are separate from `npm test`,
 which stubs the broker.
 
 ## Run
@@ -17,7 +17,13 @@ npm run test:broker                           # ACL cache 2 s, about 1 minute
 BROKER_CACHE_SECONDS=30 npm run test:broker   # the production cache, about 5 minutes
 node test/broker/run.js --list                # print the matrix, start nothing
 node test/broker/run.js --keep                # leave the stack and its files
+BROKER_TEST_MONGO_IMAGE=docker.io/library/mongo:8.0.40 npm run test:broker   # another MongoDB
 ```
+
+MongoDB is the image pinned by digest in `compose.yaml` (5.0.11) unless
+`BROKER_TEST_MONGO_IMAGE` names another image: set it to match the
+server you deploy to, or to check a server upgrade. go-auth reads the
+documents with its own, older Go driver.
 
 Each run starts its own stack (a compose project of its own, on free
 ports on 127.0.0.1; `BROKER_TEST_MQTT_PORT` and `BROKER_TEST_MONGO_PORT`

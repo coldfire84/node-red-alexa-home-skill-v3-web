@@ -2,7 +2,7 @@
 title: Stāvokļa ziņojumi
 summary: Stāvokļu nosaukumi un vērtības, ko pieņem stāvokļa mezgls, un kuras saskarnes rāda stāvokli.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Nosaukumi, kas beidzas ar Delta, maina saglabāto vērtību, tāpēc pakalpojuma
 
 | Saskarne | Alexa lietotne | Google Home |
 |---|---|---|
-| Barošana, Spilgtums, Krāsa, Krāsu temperatūra, Slēdzene, Diapazons, Termostats | Jā | Jā |
-| Procenti, Kontakta sensors, Kustības sensors, Temperatūras sensors | Jā | Nē |
+| Barošana, Spilgtums, Krāsa, Krāsu temperatūra, Slēdzene, Diapazons, Termostats, Kontakta sensors | Jā | Jā |
+| Procenti, Kustības sensors, Temperatūras sensors | Jā | Nē |
 | Ievade, Skaļrunis | Nē | Jā |
 | Kanāls, Atskaņošana, Aina, Skaļrunis (vienkāršs) | Nē | Nē |
 

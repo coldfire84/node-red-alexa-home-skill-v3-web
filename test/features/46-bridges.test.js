@@ -629,4 +629,45 @@ module.exports = async (t, { fixtures, SRC }) => {
       await collection.drop();
     }
   );
+
+  await t.test('a load at start-up, before the database is connected, waits for the connection', async () => {
+    // A connection of its own, not yet connected: its collections only
+    // buffer, and find() gives nothing to read (the start-up order)
+    const late = mongoose.createConnection();
+    try {
+      const b = createBridges({
+        enabled: () => true,
+        collection: () => late.collection('bridges'),
+        connected: () => bridgesModule.whenConnected(late),
+      });
+      let settled = false;
+      const loading = b.loadAsync().then((list) => { settled = true; return list; });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.equal(settled, false, 'waiting, not failed');
+      await collection().insertOne({ username: 'late-db', bridgeId: A, status: 'online', since: new Date(), expireAt: new Date(Date.now() + DAY) });
+      // The database connects late
+      // (the test run's own server: its address as the app connected)
+      await late.openUri(mongoose.connection._connectionString, { dbName: mongoose.connection.name });
+      const list = await loading;
+      assert.deepEqual(list.map((r) => r.username), ['late-db']);
+    } finally {
+      await collection().deleteMany({ username: 'late-db' });
+      await late.close();
+    }
+  });
+
+  await t.test('whenConnected: at once when connected, else on the connected event', async () => {
+    await bridgesModule.whenConnected(mongoose.connection);
+    const { EventEmitter } = require('events');
+    const conn = new EventEmitter();
+    conn.readyState = 0;
+    let done = false;
+    const waiting = bridgesModule.whenConnected(conn).then(() => { done = true; });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(done, false);
+    conn.readyState = 1;
+    conn.emit('connected');
+    await waiting;
+    assert.equal(conn.listenerCount('connected') + conn.listenerCount('open'), 0, 'listeners removed');
+  });
 };

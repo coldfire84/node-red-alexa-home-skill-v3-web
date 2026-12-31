@@ -22,6 +22,7 @@ const { safeJson, sameOriginRequests } = require('../services/web-utils');
 const deviceRulesBrowser = require('../services/device-rules-browser');
 const help = require('../services/help');
 const { icon } = require('../services/icons');
+const assets = require('../services/assets');
 const { sameAddressCheck } = require('../services/proxy-check');
 // PREVIEW_MODE=1 (services/preview.js)
 const preview = require('../services/preview');
@@ -216,6 +217,8 @@ function createApp({ sessionStore, cookieSecret }) {
   // An icon from the site's sprite (services/icons.js), hidden from screen
   // readers: the text next to it names it
   app.locals.icon = icon;
+  // A static file's address with its version (services/assets.js)
+  app.locals.asset = assets.asset;
   // Who sees the Admin menu and who has no My Devices (services/
   // admin-role.js)
   app.locals.isAdmin = require('../services/admin-role').isAdmin;
@@ -233,8 +236,8 @@ function createApp({ sessionStore, cookieSecret }) {
       JSON.stringify({
         name: config.get().BRAND,
         icons: [
-          { src: '/static/icon-v2-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/static/icon-v2-512.png', sizes: '512x512', type: 'image/png' },
+          { src: assets.asset('/static/icon-v2-192.png'), sizes: '192x192', type: 'image/png' },
+          { src: assets.asset('/static/icon-v2-512.png'), sizes: '512x512', type: 'image/png' },
         ],
         theme_color: '#18191B',
         background_color: '#F3F2EF',
@@ -321,13 +324,20 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(csrf.keyedBy(cookieSecret));
   app.use(csrf.exposeToken);
   // Configure static content
+  // A file asked for at its current version (asset() in the views) is
+  // sent from the bytes that were hashed and may be kept for a year
+  // (services/assets.js versioned)
+  app.use('/static', assets.versioned());
   // The device rules the server applies, for the portal's device form
   app.get(deviceRulesBrowser.PATH, (req, res) => {
-    res.type('application/javascript').send(deviceRulesBrowser.browserSource());
+    const source = deviceRulesBrowser.browserSource();
+    assets.servedBuilt(req, res, source);
+    res.type('application/javascript').send(source);
   });
   // Fonts and photos almost never change, so browsers and Cloudflare may keep
   // them: fonts for 30 days, photos for 7. A replaced font or photo needs a new
-  // file name. Everything else is checked on each visit (max-age=0).
+  // file name. The pages name every other file at its version (above);
+  // asked for without one, a file is checked on each visit (max-age=0).
   app.use(
     '/static/fonts',
     express.static(path.join(INTERFACES_DIR, 'static', 'fonts'), { maxAge: '30d' })
