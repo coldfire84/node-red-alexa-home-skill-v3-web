@@ -30,11 +30,12 @@ module.exports = async (t, { fixtures, SRC }) => {
     return Account.findById(user._id);
   }
   function setup(overrides = {}) {
-    const s = { alexa: [], google: [], sleeps: [] };
+    const s = { alexa: [], google: [], sleeps: [], order: [] };
     s.u = createPlatformUnlink(
       Object.assign(
         {
           sendAlexaAsync: async (account, ids) => {
+            s.order.push('alexa');
             s.alexa.push(ids.map(String).sort());
             return { ok: true };
           },
@@ -43,6 +44,10 @@ module.exports = async (t, { fixtures, SRC }) => {
             return { ok: true, outcome: 'deleted' };
           },
           googleConfigured: () => true,
+          forgetQueuedAsync: async () => {
+            s.order.push('forget');
+            return true;
+          },
           sleep: async (ms) => s.sleeps.push(ms),
         },
         overrides
@@ -61,6 +66,11 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(s.alexa.length, 1);
       assert.equal(s.alexa[0].length, 3);
       assert.deepEqual(s.google, [String(user._id)]);
+      assert.deepEqual(
+        s.order,
+        ['forget', 'alexa'],
+        'the queue is dropped first'
+      );
     }
   );
 
@@ -81,7 +91,7 @@ module.exports = async (t, { fixtures, SRC }) => {
   );
 
   await t.test(
-    'a failure is tried 3 times; a call that hangs does not hold the deletion',
+    'a failure is tried twice; a call that hangs does not hold the deletion',
     async () => {
       const user = await linkedUser(['Amazon', 'Google'], 1);
       let tries = 0;
@@ -98,8 +108,8 @@ module.exports = async (t, { fixtures, SRC }) => {
         alexa: 'failed',
         google: 'error',
       });
-      assert.equal(tries, 3);
-      assert.deepEqual(s.sleeps, [1000, 2000, 1000, 2000]);
+      assert.equal(tries, 2);
+      assert.deepEqual(s.sleeps, [250, 250]);
       const hang = setup({
         waitMs: 50,
         sendAlexaAsync: () => new Promise(() => {}),
@@ -225,6 +235,159 @@ module.exports = async (t, { fixtures, SRC }) => {
         assert.equal(await Account.exists({ _id: user._id }), null);
       } finally {
         Object.assign(unlink.settings, saved);
+      }
+    }
+  );
+  // A local server that takes requests and never answers
+  async function silentServer() {
+    const server = require('http').createServer(() => {});
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return {
+      url: 'http://127.0.0.1:' + server.address().port + '/',
+      close: () => {
+        server.closeAllConnections();
+        return new Promise((resolve) => server.close(resolve));
+      },
+    };
+  }
+
+  await t.test(
+    'with a deadline, a request is cut off at it, a later one fails at once and a sleep ends at it',
+    async () => {
+      const { http, withDeadline } = require(
+        path.join(SRC, 'services', 'platform-http')
+      );
+      const server = await silentServer();
+      try {
+        let started = Date.now();
+        await assert.rejects(
+          withDeadline(Date.now() + 200, () =>
+            http.post(server.url, {}, { timeout: 10000 })
+          )
+        );
+        const took = Date.now() - started;
+        assert.ok(took >= 150 && took < 1500, 'cut at the deadline: ' + took);
+        started = Date.now();
+        await assert.rejects(
+          withDeadline(Date.now() - 1, () => http.delete(server.url))
+        );
+        assert.ok(Date.now() - started < 100, 'no request after the deadline');
+        started = Date.now();
+        await withDeadline(Date.now() + 100, () => http.sleep(5000));
+        assert.ok(
+          Date.now() - started < 1000,
+          'the sleep ends at the deadline'
+        );
+      } finally {
+        await server.close();
+      }
+    }
+  );
+
+  await t.test(
+    'each try ends inside the wait, and is made once more only when the time left allows',
+    async () => {
+      const { http } = require(path.join(SRC, 'services', 'platform-http'));
+      const user = await linkedUser(['Amazon'], 1);
+      const server = await silentServer();
+      try {
+        let tries = 0;
+        const hanging = (overrides) =>
+          createPlatformUnlink(
+            Object.assign(
+              {
+                sendAlexaAsync: async () => {
+                  tries += 1;
+                  return http.post(server.url, {}, { timeout: 10000 });
+                },
+                forgetQueuedAsync: async () => true,
+                waitMs: 1500,
+                callMs: 300,
+                callMinMs: 200,
+              },
+              overrides
+            )
+          );
+        let started = Date.now();
+        assert.deepEqual(await hanging().tellAsync(user), {
+          alexa: 'error',
+          google: 'skipped',
+        });
+        assert.equal(tries, 2);
+        assert.ok(Date.now() - started < 1500, 'inside the wait');
+        tries = 0;
+        started = Date.now();
+        assert.deepEqual(await hanging({ callMinMs: 5000 }).tellAsync(user), {
+          alexa: 'error',
+          google: 'skipped',
+        });
+        assert.equal(tries, 1, 'no time left for a second try');
+        assert.ok(Date.now() - started < 1000);
+      } finally {
+        await server.close();
+      }
+    }
+  );
+
+  await t.test(
+    'what is queued for Alexa and Google is dropped, nothing more is queued, and a send under way stops before its next request',
+    async () => {
+      const notify = require(path.join(SRC, 'services', 'notify'));
+      const alexaDiscovery = require(
+        path.join(SRC, 'services', 'alexa-discovery')
+      );
+      const AlexaAuth = fixtures.model('alexa-auth');
+      await notify.whenIdle();
+      const saved = Object.assign({}, notify.options);
+      const user = await linkedUser(['Amazon'], 1);
+      const grant = await AlexaAuth.AlexaAuthGrantCode.create({
+        user: user._id,
+        code: 'g-' + user._id,
+        region: 'EU',
+      });
+      await AlexaAuth.AlexaAuthAccessToken.create({
+        user: user._id,
+        grant: grant._id,
+        token: 'Atza|a-' + user._id,
+        expires: new Date(Date.now() + 3600000),
+      });
+      const device = await fixtures.Devices.findOne({
+        username: user.username,
+      });
+      platformFakes.install();
+      platformFakes.on(platformFakes.GATEWAY.EU, { status: 202, data: '' });
+      notify.options.debounceMs = 40;
+      notify.options.maxWaitMs = 400;
+      const events = () =>
+        platformFakes.calls.filter((c) => c.url === platformFakes.GATEWAY.EU);
+      try {
+        notify.changed(user, [device.endpointId]);
+        assert.equal(await notify.forgetAccountAsync(user, 500), true);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        assert.equal(events().length, 0, 'the queued change was not sent');
+        notify.changed(user, [device.endpointId]);
+        notify.deleted(user, [device.endpointId]);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        assert.equal(events().length, 0, 'nothing more is queued');
+        assert.equal(notify.fenced(user._id), true);
+        const result = await alexaDiscovery.sendDiscoveryReportsAsync(user, {
+          deleted: [device.endpointId],
+          cancelled: () => true,
+        });
+        assert.equal(result.ok, false);
+        assert.equal(result.results[0].outcome, 'cancelled');
+        assert.equal(events().length, 0, 'no request once cancelled');
+        // The deletion's own DeleteReport still goes
+        const own = await alexaDiscovery.sendDiscoveryReportsAsync(user, {
+          deleted: [device.endpointId],
+        });
+        assert.equal(own.ok, true);
+        assert.equal(events().length, 1);
+        assert.equal(events()[0].data.event.header.name, 'DeleteReport');
+      } finally {
+        await notify.whenIdle();
+        platformFakes.restore();
+        Object.assign(notify.options, saved);
       }
     }
   );

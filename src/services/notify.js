@@ -97,6 +97,18 @@ const stats = {
 
 // account id -> { id, timer, linkTimer, firstAt, alexa: {...}, google: {...} }
 const accounts = new Map();
+// Accounts being deleted (platform-unlink.js), by id, to the time in ms
+// until which nothing more is queued or sent to Alexa or Google for them
+const fences = new Map();
+const FENCE_MS = 60 * 60 * 1000;
+function fenced(id) {
+  const key = String(id);
+  const until = fences.get(key);
+  if (until === undefined) return false;
+  if (until > Date.now()) return true;
+  fences.delete(key);
+  return false;
+}
 // Owner lookups for deletes by the superuser, not yet settled
 const lookups = new Set();
 // True while app.js sends what is pending before the process ends
@@ -166,7 +178,7 @@ function schedule(entry, delayMs) {
 }
 
 function record(user, endpointIds, isDelete, opts) {
-  if (!user || user._id === undefined) return;
+  if (!user || user._id === undefined || fenced(user._id)) return;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
     return;
@@ -213,7 +225,7 @@ const deleted = (user, endpointIds, opts) =>
  * a DeleteReport for them, and nothing for Google or Node-RED.
  */
 function staleAlexa(user, endpointIds) {
-  if (!user || user._id === undefined) return;
+  if (!user || user._id === undefined || fenced(user._id)) return;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
     return;
@@ -232,7 +244,7 @@ function staleAlexa(user, endpointIds) {
  * one Request Sync, not counted as the owner's use.
  */
 function resyncGoogle(user) {
-  if (!user || user._id === undefined) return;
+  if (!user || user._id === undefined || fenced(user._id)) return;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
     return;
@@ -292,13 +304,58 @@ async function accountDeletedAsync(account) {
   }
 }
 
+// What is queued for Alexa and Google is dropped (the bridge lane is
+// accountDeletedAsync's)
+function dropQueued(entry) {
+  entry.alexa.changed = new Set();
+  entry.alexa.deleted = new Set();
+  entry.alexa.full = false;
+  entry.google.pending = false;
+  entry.google.byOwner = false;
+  if (entry.linkTimer) clearTimeout(entry.linkTimer);
+  entry.linkTimer = null;
+}
+
+/**
+ * The account is being deleted, and Alexa is about to get a DeleteReport
+ * for all its devices (platform-unlink.js): what is queued for Alexa and
+ * Google is dropped, and nothing more is queued for an hour. A send under
+ * way stops before its next request to Amazon. Resolves true once no
+ * Alexa or Google send for the account is in flight, false if one still
+ * is after ms. Never rejects.
+ */
+async function forgetAccountAsync(account, ms = 2000) {
+  const id = account && account._id !== undefined ? account._id : account;
+  const key = String(id);
+  const now = Date.now();
+  for (const [k, until] of fences) if (until <= now) fences.delete(k);
+  fences.set(key, now + FENCE_MS);
+  const entry = accounts.get(key);
+  if (!entry) return true;
+  dropQueued(entry);
+  const inflight = [entry.alexa.inflight, entry.google.inflight].filter(
+    Boolean
+  );
+  if (inflight.length === 0) return true;
+  let timer;
+  const settled = await Promise.race([
+    Promise.allSettled(inflight).then(() => true),
+    new Promise((resolve) => {
+      timer = setTimeout(() => resolve(false), ms);
+      if (timer.unref) timer.unref();
+    }),
+  ]);
+  clearTimeout(timer);
+  return settled;
+}
+
 /**
  * The Alexa skill was linked (AcceptGrant exchanged a new code): send the
  * account's whole Alexa inventory after linkDelayMs. Another link in that
  * wait starts it again (one send, with the newest link's token).
  */
 function linked(user) {
-  if (!user || user._id === undefined) return;
+  if (!user || user._id === undefined || fenced(user._id)) return;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
     return;
@@ -323,6 +380,7 @@ function linkDue(entry) {
 
 function flush(entry) {
   entry.timer = null;
+  if (fenced(entry.id)) dropQueued(entry);
   if (!entry.alexa.inflight && alexaPending(entry.alexa)) {
     const work = {
       changed: entry.alexa.changed,
@@ -484,7 +542,10 @@ async function sendAlexa(id, work) {
   const result = await alexaDiscovery.sendDiscoveryReportsAsync(account, {
     devices,
     deleted: deletedIds,
+    cancelled: () => fenced(id),
   });
+  // The account is being deleted: its DeleteReport covers everything
+  if (!result.ok && fenced(id)) return 'skipped';
   logger.log(
     result.ok ? 'verbose' : 'warn',
     '[Notify] Alexa discovery events',
@@ -528,7 +589,10 @@ async function sendAlexaFull(id, work) {
   // the next send still goes
   const send = async (kind, what) => {
     try {
-      return await alexaDiscovery.sendDiscoveryReportsAsync(plan.account, what);
+      return await alexaDiscovery.sendDiscoveryReportsAsync(
+        plan.account,
+        Object.assign({ cancelled: () => fenced(id) }, what)
+      );
     } catch (e) {
       return {
         ok: false,
@@ -540,11 +604,13 @@ async function sendAlexaFull(id, work) {
   if (deletedIds.length > 0) {
     results.push(await send('DeleteReport', { deleted: deletedIds }));
   }
-  if (plan.alexa) {
+  if (plan.alexa && !fenced(id)) {
     results.push(
       await send('AddOrUpdateReport', { devices: plan.alexaDevices })
     );
   }
+  // The account is being deleted: its DeleteReport covers everything
+  if (fenced(id)) return 'skipped';
   if (results.length === 0) {
     note('info', { endpoints: 0, outcome: 'nothing to send' });
     return 'skipped';
@@ -580,7 +646,8 @@ async function sendGoogle(id, byOwner) {
   if (
     !account ||
     !(account.activeServices || []).includes('Google') ||
-    !homegraph.isConfigured()
+    !homegraph.isConfigured() ||
+    fenced(id)
   ) {
     return 'skipped';
   }
@@ -708,6 +775,8 @@ module.exports = {
   staleAlexa,
   resyncGoogle,
   accountDeletedAsync,
+  forgetAccountAsync,
+  fenced,
   deletedForOwner,
   whenIdle,
   drainAsync,

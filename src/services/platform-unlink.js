@@ -20,16 +20,30 @@
 //     empty body, scope https://www.googleapis.com/auth/homegraph
 //     (developers.home.google.com/reference/home-graph/rest/v1/agentUsers/delete,
 //     read 31 Dec 2026).
-// Best effort: each is tried up to TRIES times, the two at once, and the
-// deletion waits at most WAIT_MS for them, then carries on whatever the
-// outcome. The outcome is logged as counts, with no username.
+// Best effort, inside one wait of WAIT_MS, then the deletion carries on
+// whatever the outcome:
+//   1. what notify.js has queued for the account's Alexa and Google is
+//      dropped and nothing more is queued (notify.js forgetAccountAsync),
+//      so nothing reaches Alexa after the DeleteReport; a send already
+//      under way gets up to INFLIGHT_MS to finish first;
+//   2. the two calls, at once. Each try has CALL_MS, and every request it
+//      makes ends by then (platform-http.js withDeadline), token refreshes
+//      included. A try that fails is made once more if CALL_MIN_MS is still
+//      left before the wait ends. Nothing either call starts is still
+//      talking to Amazon or Google when the wait ends.
+// The outcome is logged as counts, with no username.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
-const { userRef, http } = require('./platform-http');
+const { userRef, http, withDeadline } = require('./platform-http');
 
-const TRIES = 3;
+const TRIES = 2;
 const WAIT_MS = 8000;
-const RETRY_MS = 1000;
+const CALL_MS = 3000;
+const CALL_MIN_MS = 1500;
+const INFLIGHT_MS = 1500;
+const RETRY_MS = 250;
+// Kept free at the end of the wait, for the log line and the return
+const MARGIN_MS = 100;
 
 function createPlatformUnlink(options = {}) {
   const settings = Object.assign(
@@ -43,9 +57,15 @@ function createPlatformUnlink(options = {}) {
       deleteGoogleAsync: (account) =>
         require('./homegraph').deleteAgentUserAsync(account),
       googleConfigured: () => require('./homegraph').isConfigured(),
+      forgetQueuedAsync: (account, ms) =>
+        require('./notify').forgetAccountAsync(account, ms),
       sleep: (ms) => http.sleep(ms),
+      now: () => Date.now(),
       tries: TRIES,
       waitMs: WAIT_MS,
+      callMs: CALL_MS,
+      callMinMs: CALL_MIN_MS,
+      inflightMs: INFLIGHT_MS,
     },
     options
   );
@@ -55,13 +75,19 @@ function createPlatformUnlink(options = {}) {
     googleSent: 0,
     googleFailed: 0,
     timedOut: 0,
+    // A send queued before the deletion was still under way after
+    // INFLIGHT_MS
+    sendsInFlight: 0,
   };
 
-  async function tryAsync(fn) {
+  // fn tried with CALL_MS for each try, once more if time is left before
+  // end (a time in ms)
+  async function tryAsync(fn, end) {
     let last = 'failed';
     for (let i = 1; i <= settings.tries; i += 1) {
+      const deadline = Math.min(settings.now() + settings.callMs, end);
       try {
-        const result = await fn();
+        const result = await withDeadline(deadline, fn);
         if (result && result.ok) return { outcome: 'sent', tries: i };
         last = (result && result.outcome) || 'failed';
         // Not linked any more: nothing to delete there
@@ -70,12 +96,15 @@ function createPlatformUnlink(options = {}) {
       } catch (e) {
         last = 'error';
       }
-      if (i < settings.tries) await settings.sleep(RETRY_MS * i);
+      if (i === settings.tries) break;
+      if (end - settings.now() - RETRY_MS < settings.callMinMs)
+        return { outcome: last, tries: i };
+      await settings.sleep(RETRY_MS);
     }
     return { outcome: last, tries: settings.tries };
   }
 
-  async function alexaAsync(account, services) {
+  async function alexaAsync(account, services, end) {
     if (!services.includes('Amazon'))
       return { outcome: 'skipped', endpoints: 0 };
     const ids = await settings
@@ -85,15 +114,18 @@ function createPlatformUnlink(options = {}) {
     const result = await tryAsync(async () => {
       const sent = await settings.sendAlexaAsync(account, ids);
       return { ok: Boolean(sent && sent.ok) };
-    });
+    }, end);
     stats[result.outcome === 'sent' ? 'alexaSent' : 'alexaFailed'] += 1;
     return Object.assign({ endpoints: ids.length }, result);
   }
 
-  async function googleAsync(account, services) {
+  async function googleAsync(account, services, end) {
     if (!services.includes('Google') || !settings.googleConfigured())
       return { outcome: 'skipped' };
-    const result = await tryAsync(() => settings.deleteGoogleAsync(account));
+    const result = await tryAsync(
+      () => settings.deleteGoogleAsync(account),
+      end
+    );
     stats[
       result.outcome === 'sent' || result.outcome === 'not-linked'
         ? 'googleSent'
@@ -107,6 +139,8 @@ function createPlatformUnlink(options = {}) {
    * google }; never rejects.
    */
   async function tellAsync(account) {
+    const started = settings.now();
+    const end = started + settings.waitMs - MARGIN_MS;
     try {
       const full = await settings
         .Account()
@@ -116,15 +150,25 @@ function createPlatformUnlink(options = {}) {
       if (!full || typeof full.username !== 'string')
         return { alexa: 'skipped', google: 'skipped' };
       const services = full.activeServices || [];
-      const work = Promise.all([
-        alexaAsync(full, services).catch(() => ({ outcome: 'error' })),
-        googleAsync(full, services).catch(() => ({ outcome: 'error' })),
-      ]);
       let timer;
       const late = new Promise((resolve) => {
-        timer = setTimeout(() => resolve(null), settings.waitMs);
+        timer = setTimeout(
+          () => resolve(null),
+          Math.max(0, end - settings.now())
+        );
         if (timer.unref) timer.unref();
       });
+      const work = (async () => {
+        // Nothing queued for Alexa or Google goes after the DeleteReport
+        const idle = await settings
+          .forgetQueuedAsync(full, settings.inflightMs)
+          .catch(() => false);
+        if (!idle) stats.sendsInFlight += 1;
+        return Promise.all([
+          alexaAsync(full, services, end).catch(() => ({ outcome: 'error' })),
+          googleAsync(full, services, end).catch(() => ({ outcome: 'error' })),
+        ]);
+      })();
       const done = await Promise.race([work, late]);
       clearTimeout(timer);
       if (!done) {
@@ -161,4 +205,5 @@ module.exports = Object.assign(createPlatformUnlink(), {
   createPlatformUnlink,
   TRIES,
   WAIT_MS,
+  CALL_MS,
 });

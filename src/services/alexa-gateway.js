@@ -765,8 +765,9 @@ async function regionForAsync(user) {
  * from a gateway tried here are logged and counted only). Stops if the
  * stored token is no longer the one sent.
  */
-async function learnRegionAsync(id, tried, makeEvent, token, readOnly) {
+async function learnRegionAsync(id, tried, makeEvent, token, readOnly, cancelled) {
   for (const region of REGIONS.filter((r) => r !== tried)) {
+    if (cancelled && cancelled()) return undefined;
     const stored = await Access.findOne(byUser(id), { token: 1 });
     if (!stored || stored.token !== token) return undefined;
     const response = await postEvent(region, makeEvent(token), token);
@@ -845,21 +846,23 @@ const isNeverEnabled = (r) =>
  * written or deleted: an account whose token needs refreshing, or whose
  * event is refused (401, SKILL_DISABLED), gets the outcome
  * 'needs-web-app'; after SKILL_NEVER_ENABLED the other regions are tried
- * as usual, but a region that accepts is not saved.
+ * as usual, but a region that accepts is not saved. cancelled(), when
+ * given, is checked before each request: true stops the send (outcome
+ * 'cancelled').
  */
 async function sendEventAsync(
   user,
   makeEvent,
-  { kind = 'event', readOnly = false } = {}
+  { kind = 'event', readOnly = false, cancelled } = {}
 ) {
   const id = userId(user);
-  return sendAsync(user, id, makeEvent, kind, readOnly).catch((e) => {
+  return sendAsync(user, id, makeEvent, kind, readOnly, cancelled).catch((e) => {
     if (e && e.category) throw e; // already sanitised and logged
     return sanitised('Event send', id)(e);
   });
 }
 
-async function sendAsync(user, id, makeEvent, kind, readOnly) {
+async function sendAsync(user, id, makeEvent, kind, readOnly, cancelled) {
   const ref = userRef(id);
   const found = await accessAndCodeAsync(id, { readOnly });
   if (!found) {
@@ -886,6 +889,9 @@ async function sendAsync(user, id, makeEvent, kind, readOnly) {
   const pause = throttle.until - http.now();
   if (pause > 0) await http.sleep(pause);
   for (;;) {
+    // The account is being deleted (notify.js): no request after its
+    // DeleteReport
+    if (cancelled && cancelled()) return { ok: false, outcome: 'cancelled' };
     const response = await postEvent(
       region,
       makeEvent(access.token),
@@ -950,7 +956,7 @@ async function sendAsync(user, id, makeEvent, kind, readOnly) {
     if (isNeverEnabled(response)) {
       const sent = access.token;
       const learn = () =>
-        learnRegionAsync(id, region, makeEvent, sent, readOnly);
+        learnRegionAsync(id, region, makeEvent, sent, readOnly, cancelled);
       const found = await (readOnly ? learn() : inTurn(id, learn));
       if (found) {
         stats.sent += 1;
