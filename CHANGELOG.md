@@ -7,9 +7,9 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
 ### Users
 
 - My Devices lists each Node-RED bridge with its status, add-in version and
-  devices (with `RECORD_BRIDGES=1`).
+  devices (from 5 January 2027).
 - My Account shows the account's activity for the last 30 days and its last
-  commands in plain words (with `RECORD_TRAFFIC=1`).
+  commands in plain words (from 5 January 2027).
 - The Privacy Policy, revision 3, describes bridge records and account
   history, and takes effect on 5 January 2027. Its notice shows again to
   every signed-in user and says what changes on that date. Bridge records
@@ -29,13 +29,17 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   exempt.
 - The Admin search forms are sent in the form body, so an email address
   searched there stays out of URLs and logs. A search typed in the address
-  bar stays in the URL. `METRICS_HOST` accepts only a loopback address.
-- Early answers load at most 200,000 bridge records, the newest first.
+  bar stays in the URL.
+- Early answers load at most 200,000 bridge records. With more, the rules
+  for offline bridges and devices stay off.
 - Devices deleted here that Alexa still lists are sent to Alexa again.
 - Account linking needs an exact redirect URL match.
 - Clearer messages in all 15 languages.
-- Early answers when Node-RED or a device cannot answer (`FAST_ANSWERS`,
-  off by default).
+- Early answers when Node-RED or a device cannot answer (the flag
+  `fast-answers`, counting only at first).
+- My Devices says when a bridge's add-in version is no longer supported or
+  has a known problem.
+- Bridge is kept as an English word in every language.
 
 ### Operator
 
@@ -45,12 +49,26 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   Devices, OAuth services and Scheduled tasks.
 - An internal metrics endpoint on `127.0.0.1:9464`.
 - `MAIL_FROM` for the From address of the service's email.
+- Settings and feature flags in one place: every variable is checked at
+  start, Admin, Settings shows them, and `scripts/check-config.js` runs the
+  same checks before a release. Features waiting for the Privacy Policy
+  turn on by themselves on its effective date.
+- `scripts/reset-admin-password.js` resets an admin's password on the
+  server. Every admin address gets an email when an admin password is
+  reset, by the script or by the emailed link, and the admin's sessions
+  end.
+- In production, a `COOKIE_SECRET` shorter than 24 characters stops the
+  start; 24 to 31 logs a warning. `COOKIE_SECRET_PREVIOUS` lets the secret be rotated
+  without signing anyone out.
 - Broker housekeeping: a quieter broker log, retired `presence/` entries
   removed, shorter Docker log retention.
 
 ### Settings
 
-New: `RECORD_BRIDGES`, `RECORD_TRAFFIC`, `FAST_ANSWERS`,
-`FAST_ANSWERS_SILENT`, `ADD_IN_LATEST`, `OAUTH_REDIRECT_CHECK`,
-`MAIL_FROM`, `METRICS_PORT`, `METRICS_HOST`. See
-[Feature switches](docs/operations/feature-flags.md).
+New: `MAIL_FROM`, `METRICS_PORT`, `COOKIE_SECRET_PREVIOUS`,
+`FLAG_OVERRIDES`. No longer read: `RECORD_ADDIN_VERSIONS`,
+`EMAIL_DUPLICATE_INSTALLS`, `NODE_RED_NOTIFICATIONS`, `METRICS_HOST`,
+`PREVIEW_VERSION` and others; the app logs each one still set. See
+[Settings](docs/operations/settings.md).
+
+
