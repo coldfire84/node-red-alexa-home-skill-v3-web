@@ -736,6 +736,44 @@ function createBridges(options = {}) {
   }
 
   /**
+   * The records of the given account ids, as a Map from the id (a string)
+   * to its records, oldest first; null while recording is off. Admin
+   * Accounts reads one page of accounts at a time.
+   */
+  async function forAccountsAsync(ids, { maxTimeMS = 3000 } = {}) {
+    if (!settings.enabled()) return null;
+    const out = new Map();
+    if (!ids.length) return out;
+    const docs = await settings
+      .collection()
+      .find(
+        { accountId: { $in: ids } },
+        {
+          projection: {
+            accountId: 1,
+            bridgeId: 1,
+            status: 1,
+            since: 1,
+            version: 1,
+            devices: 1,
+            lastTrafficAt: 1,
+            firstSeen: 1,
+          },
+          sort: { firstSeen: 1 },
+          limit: ids.length * MAX_BRIDGES,
+          maxTimeMS,
+        }
+      )
+      .toArray();
+    for (const d of docs) {
+      const key = String(d.accountId);
+      if (!out.has(key)) out.set(key, []);
+      out.get(key).push(d);
+    }
+    return out;
+  }
+
+  /**
    * Counts over all stored records for Service analytics: online now,
    * offline for more than 24 hours, status unknown (older add-ins count
    * here, never as offline), and online bridges by add-in version. Null
@@ -910,6 +948,7 @@ function createBridges(options = {}) {
     idleAsync,
     dailyAsync,
     fleetAsync,
+    forAccountsAsync,
     ensureIndexesAsync,
     attach,
     stop,

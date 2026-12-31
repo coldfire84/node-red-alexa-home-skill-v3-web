@@ -143,6 +143,16 @@
                 <p class="fig-note"><%= fmt(h.n) %> in all<%= h.p95 ? ' · p95 ' + (h.p95.over ? 'over ' : '') + fmt(h.p95.ms) + ' ms' : '' %> · <%= F.plural(h.timeouts, 'timeout', 'timeouts') %> · <%= F.plural(h.failed, 'failure', 'failures') %></p>
                 <%- viz.trafficChart({ id: rid + '-chart', rows: h.days, width: 520, height: 180, xEvery: 7 }) %>
                 <% } else { %><p class="fig-note">No commands recorded in the last 30 days.</p><% } %>
+                <% if (a.bridges && a.role !== 'service') { const BST = { online: ['ok', 'Online'], offline: ['warn', 'Offline'], unknown: ['unk', 'Status unknown'] }; %>
+                <h3 class="sub-h">Bridges</h3>
+                <% if (!a.bridges.length) { %><p class="fig-note">No bridge recorded.</p><% } else { %>
+                <dl class="pairs">
+                  <% a.bridges.forEach(function (b) { const legacy = b.bridgeId === 'legacy'; const bs = BST[b.status] || BST.unknown; %>
+                  <div><dt translate="no"><%= legacy ? 'Add-in before 0.5' : 'Bridge ' + String(b.bridgeId).slice(0, 4) %></dt><dd><% if (legacy) { %>Last answered <%= b.lastTrafficAt ? F.lastActive(b.lastTrafficAt, now) : '–' %><% } else { %><span class="sp <%= bs[0] %>"><%= bs[1] %></span><%= b.since ? ' since ' + F.lastActive(b.since, now) : '' %> · add-in <%= b.version || 'unknown' %><%= typeof b.devices === 'number' ? ' · ' + F.plural(b.devices, 'device', 'devices') : '' %><% } %></dd></div>
+                  <% }); %>
+                </dl>
+                <% } %>
+                <% } %>
               </section>
               <section>
                 <h3>Actions</h3>

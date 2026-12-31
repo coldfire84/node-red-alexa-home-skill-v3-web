@@ -185,8 +185,12 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       rows.map((a) => String(a._id)),
       now
     );
+    // Bridge records for this page only (services/bridges.js), null while
+    // recording is off
+    const bridgeRows = await require('../services/bridges').forAccountsAsync(rows.map((a) => a._id));
     for (const account of rows) {
       account.devices = deviceCount.get(account.username) || 0;
+      account.bridges = bridgeRows ? bridgeRows.get(String(account._id)) || [] : null;
       account.history = history.get(String(account._id)) || null;
       // The version group only: the stored text came from the bridge
       account.addInGroup = !account.addInVersion
