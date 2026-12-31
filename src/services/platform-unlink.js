@@ -148,22 +148,38 @@ function createPlatformUnlink(options = {}) {
 
   // Home Graph outcomes that leave the delete to be tried again
   const UNSETTLED = ['error', 'failed', 'retry', 'waiting'];
-  // The note is bounded by NOTE_MS, kept out of the wait (see tellAsync)
-  async function notePendingAsync(account) {
+  // What the deleted account's id record starts with (account-deletion.js
+  // writes it before tellAsync): the Home Graph delete is pending until
+  // tellAsync knows it is done, so a stop or a failed write in between
+  // still leaves it to the hourly retry
+  function startingMark() {
+    return settings.googleConfigured() ? { google: 'pending' } : {};
+  }
+
+  // The note is bounded by NOTE_MS, kept out of the wait (see tellAsync).
+  // pending false: the delete is done, or there was nothing to delete
+  async function notePendingAsync(account, pending = true) {
     if (!settings.googleConfigured() || !account) return;
     let timer;
     try {
       const write = settings
         .DeletedAccount()
-        .updateOne({ _id: account._id }, { $set: { google: 'pending' } })
+        .updateOne(
+          { _id: account._id },
+          pending
+            ? { $set: { google: 'pending' } }
+            : { $unset: { google: '', googleTriedAt: '' } }
+        )
         .maxTimeMS(NOTE_MS);
       const late = new Promise((resolve, reject) => {
         timer = setTimeout(() => reject(new Error('timeout')), NOTE_MS);
         if (timer.unref) timer.unref();
       });
       await Promise.race([write, late]);
-      stats.googlePending += 1;
+      if (pending) stats.googlePending += 1;
     } catch (e) {
+      // Not cleared: the hourly retry is answered as not linked and clears it
+      if (!pending) return;
       logger.log('warn', '[Account deletion] Google retry not noted', {
         error: (e && (e.code || e.name)) || 'error',
       });
@@ -304,7 +320,7 @@ function createPlatformUnlink(options = {}) {
         return { alexa: 'waiting', google: 'waiting' };
       }
       const [alexa, google] = done;
-      if (UNSETTLED.includes(google.outcome)) await notePendingAsync(full);
+      await notePendingAsync(full, UNSETTLED.includes(google.outcome));
       logger.log('info', '[Account deletion] Alexa and Google told', {
         user: userRef(full),
         alexa: alexa.outcome,
@@ -321,7 +337,15 @@ function createPlatformUnlink(options = {}) {
     }
   }
 
-  return { tellAsync, retryGoogleAsync, start, stop, stats, settings };
+  return {
+    tellAsync,
+    retryGoogleAsync,
+    startingMark,
+    start,
+    stop,
+    stats,
+    settings,
+  };
 }
 
 module.exports = Object.assign(createPlatformUnlink(), {

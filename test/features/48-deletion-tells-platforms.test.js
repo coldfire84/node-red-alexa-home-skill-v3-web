@@ -527,4 +527,81 @@ module.exports = async (t, { fixtures, SRC }) => {
       );
     }
   );
+  await t.test(
+    'a deletion starts with the Home Graph delete pending, and only a known outcome clears it',
+    async () => {
+      const DeletedAccount = require(
+        path.join(SRC, 'models', 'deleted-account')
+      );
+      assert.deepEqual(setup().u.startingMark(), { google: 'pending' });
+      assert.deepEqual(
+        setup({ googleConfigured: () => false }).u.startingMark(),
+        {}
+      );
+      const user = await linkedUser(['Google'], 0);
+      const pending = () =>
+        DeletedAccount.updateOne(
+          { _id: user._id },
+          { $set: { at: new Date(), google: 'pending' } },
+          { upsert: true }
+        );
+      const googleOf = async () =>
+        (await DeletedAccount.findById(user._id).lean()).google;
+      // Done: cleared
+      await pending();
+      assert.equal((await setup().u.tellAsync(user)).google, 'sent');
+      assert.equal(await googleOf(), undefined);
+      // Not linked to Google: nothing to delete, cleared
+      await pending();
+      const other = await linkedUser(['Amazon'], 0);
+      await DeletedAccount.updateOne(
+        { _id: other._id },
+        { $set: { at: new Date(), google: 'pending' } },
+        { upsert: true }
+      );
+      await setup().u.tellAsync(other);
+      assert.equal(
+        (await DeletedAccount.findById(other._id).lean()).google,
+        undefined
+      );
+      // Not done, and the note cannot be written: the starting mark stays
+      await pending();
+      const down = {
+        updateOne: () => ({
+          maxTimeMS: () => Promise.reject(new Error('down')),
+        }),
+      };
+      const failed = setup({
+        deleteGoogleAsync: async () => ({ ok: false, outcome: 'retry' }),
+        DeletedAccount: () => down,
+      });
+      assert.equal((await failed.u.tellAsync(user)).google, 'retry');
+      assert.equal(await googleOf(), 'pending');
+      // account-deletion.js writes the mark before tellAsync runs
+      const unlink = require(path.join(SRC, 'services', 'platform-unlink'));
+      const deletion = require(path.join(SRC, 'services', 'account-deletion'));
+      const saved = {
+        tellAsync: unlink.tellAsync,
+        googleConfigured: unlink.settings.googleConfigured,
+      };
+      const doomed = await linkedUser(['Google'], 0);
+      let seen;
+      unlink.settings.googleConfigured = () => true;
+      unlink.tellAsync = async (account) => {
+        seen = (await DeletedAccount.findById(account._id).lean()).google;
+        return { alexa: 'skipped', google: 'waiting' };
+      };
+      try {
+        assert.equal(await deletion.deleteAccountAsync(doomed), true);
+      } finally {
+        unlink.tellAsync = saved.tellAsync;
+        unlink.settings.googleConfigured = saved.googleConfigured;
+      }
+      assert.equal(seen, 'pending');
+      await DeletedAccount.updateMany(
+        { _id: { $in: [user._id, other._id, doomed._id] } },
+        { $unset: { google: '' } }
+      );
+    }
+  );
 };

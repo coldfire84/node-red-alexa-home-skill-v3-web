@@ -146,9 +146,16 @@ async function finishAsync(account, at, { requested } = {}) {
   // A deletion asked for (the mark's reason, or the caller's) keeps no
   // address: also when the unused-account task resumes it
   requested = requested || full.deleting.reason;
+  // With the Home Graph delete marked pending from the start: tellAsync
+  // clears the mark once it knows the delete is done or not needed, so a
+  // stop or a failed write in between leaves it to the hourly retry
+  const mark = platformUnlink().startingMark();
   await DeletedAccount.updateOne(
     { _id: full._id },
-    { $setOnInsert: { at, reason: full.deleting.reason || null } },
+    Object.assign(
+      { $setOnInsert: { at, reason: full.deleting.reason || null } },
+      Object.keys(mark).length ? { $set: mark } : {}
+    ),
     { upsert: true }
   );
   // Alexa and Google are told the devices are gone while the devices and
