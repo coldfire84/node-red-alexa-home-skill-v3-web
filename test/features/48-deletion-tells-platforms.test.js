@@ -604,4 +604,49 @@ module.exports = async (t, { fixtures, SRC }) => {
       );
     }
   );
+  await t.test(
+    'the account is fenced before it is read, and nothing goes to Alexa or Google after the wait',
+    async () => {
+      const user = await linkedUser(['Amazon', 'Google'], 1);
+      const chain = (p) => {
+        const c = { select: () => c, maxTimeMS: () => c, lean: () => p };
+        return c;
+      };
+      // The read fails: the fence is still set
+      const fenced = [];
+      const failing = setup({
+        forgetQueuedAsync: async (account) => {
+          fenced.push(String(account._id));
+          return { idle: true, deleted: [] };
+        },
+        Account: () => ({
+          findById: () => chain(Promise.reject(new Error('down'))),
+        }),
+      });
+      assert.deepEqual(await failing.u.tellAsync(user), {
+        alexa: 'error',
+        google: 'error',
+      });
+      assert.deepEqual(fenced, [String(user._id)]);
+      // The read answers after the wait: no call is started then
+      const full = await Account.findById(user._id)
+        .select('_id username activeServices')
+        .lean();
+      const late = setup({
+        waitMs: 600,
+        Account: () => ({
+          findById: () =>
+            chain(new Promise((resolve) => setTimeout(() => resolve(full), 700))),
+        }),
+      });
+      assert.deepEqual(await late.u.tellAsync(user), {
+        alexa: 'waiting',
+        google: 'waiting',
+      });
+      assert.deepEqual(late.order, ['forget']);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      assert.deepEqual(late.order, ['forget']);
+      assert.equal(late.alexa.length + late.google.length, 0);
+    }
+  );
 };

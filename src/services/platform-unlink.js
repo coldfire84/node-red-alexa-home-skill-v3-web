@@ -89,10 +89,13 @@ function createPlatformUnlink(options = {}) {
   };
 
   // fn tried with CALL_MS for each try, once more if time is left before
-  // end (a time in ms)
-  async function tryAsync(fn, end) {
+  // end (a time in ms). live(): false once the wait is over, when no try
+  // is started any more
+  async function tryAsync(fn, end, live = () => true) {
     let last = 'failed';
     for (let i = 1; i <= settings.tries; i += 1) {
+      if (!live() || settings.now() >= end)
+        return { outcome: 'waiting', tries: i - 1 };
       const deadline = Math.min(settings.now() + settings.callMs, end);
       try {
         const result = await withDeadline(deadline, fn);
@@ -114,7 +117,7 @@ function createPlatformUnlink(options = {}) {
 
   // removed: endpoint IDs deleted here that Alexa may not know about yet
   // (notify.js forgetAccountAsync)
-  async function alexaAsync(account, services, end, removed = []) {
+  async function alexaAsync(account, services, end, removed = [], live) {
     if (!services.includes('Amazon'))
       return { outcome: 'skipped', endpoints: 0 };
     const stored = await settings
@@ -123,20 +126,25 @@ function createPlatformUnlink(options = {}) {
       .maxTimeMS(Math.max(1, end - settings.now()));
     const ids = [...new Set([...stored, ...removed])];
     if (ids.length === 0) return { outcome: 'skipped', endpoints: 0 };
-    const result = await tryAsync(async () => {
-      const sent = await settings.sendAlexaAsync(account, ids);
-      return { ok: Boolean(sent && sent.ok) };
-    }, end);
+    const result = await tryAsync(
+      async () => {
+        const sent = await settings.sendAlexaAsync(account, ids);
+        return { ok: Boolean(sent && sent.ok) };
+      },
+      end,
+      live
+    );
     stats[result.outcome === 'sent' ? 'alexaSent' : 'alexaFailed'] += 1;
     return Object.assign({ endpoints: ids.length }, result);
   }
 
-  async function googleAsync(account, services, end) {
+  async function googleAsync(account, services, end, live) {
     if (!services.includes('Google') || !settings.googleConfigured())
       return { outcome: 'skipped' };
     const result = await tryAsync(
       () => settings.deleteGoogleAsync(account),
-      end
+      end,
+      live
     );
     stats[
       result.outcome === 'sent' || result.outcome === 'not-linked'
@@ -268,6 +276,21 @@ function createPlatformUnlink(options = {}) {
     const end = started + settings.waitMs - MARGIN_MS - NOTE_MS;
     // The account as read inside the wait, for the log lines
     let full = null;
+    // False once the wait is over: work still going then starts nothing
+    // more with Alexa or Google
+    let open = true;
+    const live = () => open;
+    // Nothing queued for Alexa or Google goes after the DeleteReport:
+    // fenced first, before the account is read, so a read that fails or is
+    // late still leaves the account fenced (notify.js forgetAccountAsync)
+    let forgetting;
+    try {
+      forgetting = Promise.resolve(
+        settings.forgetQueuedAsync(account, settings.inflightMs)
+      ).catch(() => ({ idle: false, deleted: [] }));
+    } catch (e) {
+      forgetting = Promise.resolve({ idle: false, deleted: [] });
+    }
     try {
       let timer;
       const late = new Promise((resolve) => {
@@ -286,22 +309,27 @@ function createPlatformUnlink(options = {}) {
           .lean();
         if (!full || typeof full.username !== 'string') return 'none';
         const services = full.activeServices || [];
-        // Nothing queued for Alexa or Google goes after the DeleteReport;
-        // devices deleted here that Alexa was not told about yet go in it
-        const forgotten = await settings
-          .forgetQueuedAsync(full, settings.inflightMs)
-          .catch(() => ({ idle: false, deleted: [] }));
+        // Devices deleted here that Alexa was not told about yet go in the
+        // DeleteReport
+        const forgotten = await forgetting;
         if (!forgotten || !forgotten.idle) stats.sendsInFlight += 1;
         const removed = (forgotten && forgotten.deleted) || [];
+        if (!live()) return null;
         return Promise.all([
-          alexaAsync(full, services, end, removed).catch(() => ({
+          alexaAsync(full, services, end, removed, live).catch(() => ({
             outcome: 'error',
           })),
-          googleAsync(full, services, end).catch(() => ({ outcome: 'error' })),
+          googleAsync(full, services, end, live).catch(() => ({
+            outcome: 'error',
+          })),
         ]);
       })();
-      const done = await Promise.race([work, late]);
-      clearTimeout(timer);
+      // The wait is over however work ends
+      work.catch(() => {});
+      const done = await Promise.race([work, late]).finally(() => {
+        open = false;
+        clearTimeout(timer);
+      });
       if (done === 'none') return { alexa: 'skipped', google: 'skipped' };
       if (!done) {
         stats.timedOut += 1;
