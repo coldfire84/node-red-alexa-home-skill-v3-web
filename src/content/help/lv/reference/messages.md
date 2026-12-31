@@ -2,7 +2,7 @@
 title: Katras saskarnes ziņojumi
 summary: Ko katrai komandai satur msg.command un msg.payload.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojum
 | Ievade | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Abi |
 | Kanāls | `ChangeChannel` | `"101"` vai nosaukums, piemēram, `"BBC 1"` | Abi |
 | Kanāls | `SkipChannels` | par cik kanāliem pārslēgties, piemēram, 1 vai -1 | Abi |
-| Atskaņošana | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats, kas msg.command | Alexa |
+| Atskaņošana | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats, kas msg.command | Abi |
 | Skaļrunis | `SetVolume` | no 0 līdz 100 | Abi |
 | Skaļrunis | `AdjustVolume` | izmaiņa, piemēram, 10 vai -10; no Google soļu skaits | Abi |
 | Skaļrunis (vienkāršs) | `AdjustVolume` | soļu skaits, piemēram, 10 vai -10 | Alexa |
@@ -40,6 +40,7 @@ Alexa ziņojumos ir arī `msg.extraInfo`, kas parasti ir tukšs. Google ziņojum
 Termostata temperatūras komandās ir arī `msg.temperatureScale`: no Alexa `CELSIUS` vai `FAHRENHEIT`, no Google vienmēr `CELSIUS`.
 
 - `ON` nāk tikai no Google. Tā lūdz termostatam atgriezties režīmā, kāds tam bija pirms izslēgšanas. Stāvokļa mezgls nepieņem `ON` kā stāvokli: pārslēdziet apkuri atpakaļ uz tās pēdējo režīmu un ziņojiet šo režīmu, piemēram, `HEAT`. Skatiet [termostati](/help/recipes/thermostats#on).
+- No Google Atskaņošana pienāk kā `Play`, `Pause`, `Stop`, `Next` un `Previous`.
 - Google pārslēdz kanālus pēc numura. Alexa sniedz arī kanāla nosaukumu.
 - Mezgli nodod `Deactivate`, kad to sūta Alexa vai Google. Šis pakalpojums iestata ainas kā tādas, kuras nevar izslēgt, tāpēc tā parasti nepienāk.
 - Uz komandu, ko mezgli neatbalsta, uzreiz tiek atbildēts kā uz neizdevušos, un mezgls rāda brīdinājumu, kurā tā nosaukta.

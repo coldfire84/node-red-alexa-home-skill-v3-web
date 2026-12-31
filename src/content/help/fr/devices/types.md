@@ -2,7 +2,7 @@
 title: Types d'appareils et ce que chaque assistant prend en charge
 summary: Choisissez le bon type et les bonnes interfaces, et voyez ce qu'Alexa et Google en font.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa reçoit toutes les interfaces. Google reçoit les interfaces qui ont une f
 | Activité / Scène | Oui | Oui | Plusieurs appareils à la fois (« soirée cinéma ») |
 | Multimédia | Oui | Oui | Téléviseurs, lecteurs multimédias, amplificateurs audio-vidéo |
 | Enceinte | Oui | Oui | Amplificateurs et enceintes |
-| Capteur de contact | Oui | Non | Portes et fenêtres |
+| Capteur de contact | Oui | Oui | Portes et fenêtres |
 | Détecteur de mouvement | Oui | Non | Détecteurs de mouvement |
 | Capteur de température | Oui | Non | Température intérieure ou extérieure |
 | Avancé / Autre | Oui | Non | Tout le reste (Alexa uniquement) |
@@ -45,10 +45,10 @@ Alexa reçoit toutes les interfaces. Google reçoit les interfaces qui ont une f
 | Scène | « Active Soirée cinéma » | Oui | Oui |
 | Entrée | « Mets l'entrée HDMI 1 sur Ampli AV » | Oui | Oui |
 | Chaîne | « Mets la chaîne 101 sur Télé salon » | Oui | Par numéro |
-| Lecture | « Mets Télé cuisine en pause » | Oui | Non |
+| Lecture | « Mets Télé cuisine en pause » | Oui | Pause, reprise, arrêt, suivant, précédent |
 | Enceinte | « Règle le volume d'Ampli AV à 50 » | Oui | Volume et coupure du son |
 | Enceinte (basique) | « Monte le volume d'Ampli AV » | Oui | Non |
-| Capteur de contact | « Est-ce que Fenêtre cuisine est ouverte ? » | Oui | Non |
+| Capteur de contact | « Est-ce que Fenêtre cuisine est ouverte ? » | Oui | Oui |
 | Détecteur de mouvement | Lance une routine Alexa | Oui | Non |
 | Capteur de température | « Quelle est la température du salon ? » | Oui | Non |
 
@@ -61,6 +61,7 @@ La version 0.5.0 des nœuds Node-RED transmet à votre flux chaque commande de c
 - La **température de couleur** a besoin d'une plage en kelvins entiers, de 1000 à 10000. Les nuances nommées d'Alexa vont de 2200 (blanc chaud) à 7000 (blanc froid).
 - **Enceinte (basique)** ne peut pas être réglée sur un volume précis. Alexa monte ou baisse le volume par paliers.
 - Les **capteurs** ne reçoivent pas de commandes. Activez Signaler l'état et envoyez leur état depuis votre flux.
+- **Afficher comme rideau dans Google Home** (pour Store intérieur) envoie le store à Google comme rideau, qui accepte les mêmes commandes. Alexa reçoit toujours un store.
 - Les fonctions d'Alexa varient selon le pays et la langue. Amazon les présente dans sa [liste des interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Noms dans la documentation d'Alexa et de Google {#names}
@@ -80,9 +81,9 @@ Amazon et Google ont chacun leur propre nom pour chaque interface. Utilisez ces 
 | Scène | `Alexa.SceneController` | `Scene` |
 | Entrée | `Alexa.InputController` | `InputSelector` |
 | Chaîne | `Alexa.ChannelController` | `Channel` |
-| Lecture | `Alexa.PlaybackController` | `MediaState`, sans commandes |
+| Lecture | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Enceinte | `Alexa.Speaker` | `Volume` |
 | Enceinte (basique) | `Alexa.StepSpeaker` | aucun |
-| Capteur de contact | `Alexa.ContactSensor` | aucun |
+| Capteur de contact | `Alexa.ContactSensor` | `OpenClose` |
 | Détecteur de mouvement | `Alexa.MotionSensor` | aucun |
 | Capteur de température | `Alexa.TemperatureSensor` | aucun |

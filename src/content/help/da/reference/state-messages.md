@@ -2,7 +2,7 @@
 title: Statusbeskeder
 summary: De statusnavne og værdier, som status-noden accepterer, og hvilke grænseflader der viser status.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Navnene, der ender på Delta, ændrer den gemte værdi, så tjenesten skal have 
 
 | Grænseflade | Alexa-appen | Google Home |
 |---|---|---|
-| Tænd/sluk, Lysstyrke, Farve, Farvetemperatur, Lås, Interval, Termostat | Ja | Ja |
-| Procent, Kontaktsensor, Bevægelsessensor, Temperatursensor | Ja | Nej |
+| Tænd/sluk, Lysstyrke, Farve, Farvetemperatur, Lås, Interval, Termostat, Kontaktsensor | Ja | Ja |
+| Procent, Bevægelsessensor, Temperatursensor | Ja | Nej |
 | Indgang, Højttaler | Nej | Ja |
 | Kanal, Afspilning, Scene, Højttaler (simpel) | Nej | Nej |
 

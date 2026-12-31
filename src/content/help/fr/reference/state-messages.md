@@ -2,7 +2,7 @@
 title: Messages d'état
 summary: Les noms et valeurs d'état qu'accepte le nœud d'état, et les interfaces qui affichent un état.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Les noms qui se terminent par Delta modifient la valeur enregistrée : le servic
 
 | Interface | Application Alexa | Google Home |
 |---|---|---|
-| Alimentation, Luminosité, Couleur, Température de couleur, Serrure, Plage, Thermostat | Oui | Oui |
-| Pourcentage, Capteur de contact, Détecteur de mouvement, Capteur de température | Oui | Non |
+| Alimentation, Luminosité, Couleur, Température de couleur, Serrure, Plage, Thermostat, Capteur de contact | Oui | Oui |
+| Pourcentage, Détecteur de mouvement, Capteur de température | Oui | Non |
 | Entrée, Enceinte | Non | Oui |
 | Chaîne, Lecture, Scène, Enceinte (basique) | Non | Non |
 

@@ -2,7 +2,7 @@
 title: Kiekvienos sąsajos pranešimai
 summary: Ką kiekvienai komandai turi msg.command ir msg.payload.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Go
 | Įvestis | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Abi |
 | Kanalas | `ChangeChannel` | `"101"` arba pavadinimas, pavyzdžiui, `"BBC 1"` | Abi |
 | Kanalas | `SkipChannels` | per kiek kanalų pereiti, pavyzdžiui, 1 arba -1 | Abi |
-| Atkūrimas | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats kaip msg.command | Alexa |
+| Atkūrimas | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats kaip msg.command | Abi |
 | Garsiakalbis | `SetVolume` | nuo 0 iki 100 | Abi |
 | Garsiakalbis | `AdjustVolume` | pokytis, pavyzdžiui, 10 arba -10; iš Google – žingsnių skaičius | Abi |
 | Garsiakalbis (paprastas) | `AdjustVolume` | žingsnių skaičius, pavyzdžiui, 10 arba -10 | Alexa |
@@ -40,6 +40,7 @@ Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Go
 Termostato temperatūros komandose taip pat yra `msg.temperatureScale`: iš Alexa `CELSIUS` arba `FAHRENHEIT`, iš Google visada `CELSIUS`.
 
 - `ON` ateina tik iš Google. Ja prašoma, kad termostatas grįžtų į režimą, kurį turėjo prieš išjungiant. Būsenos mazgas nepriima `ON` kaip būsenos: grąžinkite šildymą į paskutinį režimą ir praneškite tą režimą, pavyzdžiui, `HEAT`. Žr. [termostatai](/help/recipes/thermostats#on).
+- Iš Google Atkūrimas ateina kaip `Play`, `Pause`, `Stop`, `Next` ir `Previous`.
 - Google kanalus keičia pagal numerį. Alexa pateikia ir kanalo pavadinimą.
 - Mazgai perduoda `Deactivate`, kai jį siunčia Alexa arba Google. Ši paslauga scenas nustato kaip tokias, kurių negalima išjungti, todėl ši komanda paprastai neateina.
 - Į komandą, kurios mazgai nepalaiko, iš karto atsakoma kaip į nepavykusią, o mazgas rodo įspėjimą, kuriame ji įvardyta.

@@ -2,7 +2,7 @@
 title: Laitetyypit ja mitä kukin avustaja tukee
 summary: Valitse oikea tyyppi ja rajapinnat ja katso, mitä Alexa ja Google tekevät niillä.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Google
 | Toiminto / tilanne | Kyllä | Kyllä | Useita laitteita kerralla ("movie night") |
 | Multimedia | Kyllä | Kyllä | Televisiot, mediasoittimet, vahvistimet |
 | Kaiutin | Kyllä | Kyllä | Vahvistimet ja kaiuttimet |
-| Ovi-/ikkuna-anturi | Kyllä | Ei | Ovet ja ikkunat |
+| Ovi-/ikkuna-anturi | Kyllä | Kyllä | Ovet ja ikkunat |
 | Liiketunnistin | Kyllä | Ei | Liiketunnistimet |
 | Lämpötila-anturi | Kyllä | Ei | Huoneen tai ulkoilman lämpötila |
 | Edistynyt / muu | Kyllä | Ei | Kaikki muu (vain Alexa) |
@@ -45,10 +45,10 @@ Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Google
 | Tilanne | "Turn on Movie Night" | Kyllä | Kyllä |
 | Tulolähde | "Change the input to HDMI 1 on AV Receiver" | Kyllä | Kyllä |
 | Kanava | "Change channel to 101 on Lounge TV" | Kyllä | Numerolla |
-| Toisto | "Pause Kitchen TV" | Kyllä | Ei |
+| Toisto | "Pause Kitchen TV" | Kyllä | Tauko, jatka, pysäytä, seuraava, edellinen |
 | Kaiutin | "Set the volume on AV Receiver to 50" | Kyllä | Äänenvoimakkuus ja mykistys |
 | Kaiutin (perus) | "Turn up the volume on AV Receiver" | Kyllä | Ei |
-| Ovi-/ikkuna-anturi | "Is Kitchen Window open?" | Kyllä | Ei |
+| Ovi-/ikkuna-anturi | "Is Kitchen Window open?" | Kyllä | Kyllä |
 | Liiketunnistin | Käynnistää Alexa-rutiinin | Kyllä | Ei |
 | Lämpötila-anturi | "What is the temperature in the Lounge?" | Kyllä | Ei |
 
@@ -58,6 +58,7 @@ Node-RED-solmujen versio 0.5.0 välittää kaikki tämän taulukon komennot työ
 
 - **Termostaatit** käyttävät yhtä tavoitelämpötilaa. Termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta. Ne tarvitsevat tilan Lämmitys tai Jäähdytys (Alexa vaatii jommankumman). Google käyttää aina celsiusasteita asetetusta asteikosta riippumatta, joten käytä Celsiusta termostaatissa, jota ohjaat Googlella.
 - **Asteikko** on kaihtimilla 0:sta (kiinni) 100:aan (auki) ja muilla laitteilla 0–10, jolloin matala on 1, keskitaso 5 ja korkea 10.
+- **Näytä verhona Google Homessa** (Sisäkaihdin) lähettää kaihtimen Googlelle verhona, joka ottaa vastaan samat komennot. Alexa saa edelleen kaihtimen.
 - **Värilämpötila** tarvitsee alueen kokonaisina kelvineinä väliltä 1000–10000. Alexan nimetyt sävyt ovat 2200:n (lämmin valkoinen) ja 7000:n (kylmä valkoinen) välillä.
 - **Kaiutin (perus)** -rajapinnalle ei voi asettaa äänenvoimakkuutta. Alexa nostaa tai laskee sitä askelin.
 - **Anturit** eivät ota vastaan komentoja. Ota **Raportoi tila** käyttöön ja lähetä niiden tila työnkulustasi.
@@ -80,9 +81,9 @@ Amazonilla ja Googlella on kummallakin oma nimensä jokaiselle rajapinnalle. Nä
 | Tilanne | `Alexa.SceneController` | `Scene` |
 | Tulolähde | `Alexa.InputController` | `InputSelector` |
 | Kanava | `Alexa.ChannelController` | `Channel` |
-| Toisto | `Alexa.PlaybackController` | `MediaState`, jossa ei ole komentoja |
+| Toisto | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Kaiutin | `Alexa.Speaker` | `Volume` |
 | Kaiutin (perus) | `Alexa.StepSpeaker` | ei ole |
-| Ovi-/ikkuna-anturi | `Alexa.ContactSensor` | ei ole |
+| Ovi-/ikkuna-anturi | `Alexa.ContactSensor` | `OpenClose` |
 | Liiketunnistin | `Alexa.MotionSensor` | ei ole |
 | Lämpötila-anturi | `Alexa.TemperatureSensor` | ei ole |

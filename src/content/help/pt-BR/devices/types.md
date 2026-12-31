@@ -2,7 +2,7 @@
 title: "Tipos de dispositivo e o que cada assistente aceita"
 summary: Escolha o tipo e as interfaces certos e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm um re
 | Atividade/cena | Sim | Sim | Vários dispositivos de uma vez ("noite de cinema") |
 | Multimídia | Sim | Sim | TVs, players de mídia, receivers |
 | Alto-falante | Sim | Sim | Amplificadores e caixas de som |
-| Sensor de contato | Sim | Não | Portas e janelas |
+| Sensor de contato | Sim | Sim | Portas e janelas |
 | Sensor de movimento | Sim | Não | Detectores de movimento |
 | Sensor de temperatura | Sim | Não | Temperatura do cômodo ou externa |
 | Avançado/outro | Sim | Não | Qualquer outra coisa (só Alexa) |
@@ -45,10 +45,10 @@ A Alexa recebe todas as interfaces. O Google recebe as interfaces que têm um re
 | Cena | "Ligue Noite de Cinema" | Sim | Sim |
 | Entrada | "Mude a entrada do Receiver para HDMI 1" | Sim | Sim |
 | Canal | "Mude para o canal 101 na TV da Sala" | Sim | Por número |
-| Reprodução | "Pause TV da Cozinha" | Sim | Não |
+| Reprodução | "Pause TV da Cozinha" | Sim | Pausar, retomar, parar, próxima, anterior |
 | Alto-falante | "Coloque o volume do Receiver em 50" | Sim | Volume e mudo |
 | Alto-falante (básico) | "Aumente o volume do Receiver" | Sim | Não |
-| Sensor de contato | "Janela da Cozinha está aberta?" | Sim | Não |
+| Sensor de contato | "Janela da Cozinha está aberta?" | Sim | Sim |
 | Sensor de movimento | Inicia uma rotina da Alexa | Sim | Não |
 | Sensor de temperatura | "Qual é a temperatura na Sala?" | Sim | Não |
 
@@ -58,6 +58,7 @@ A versão 0.5.0 dos nós do Node-RED passa para o seu fluxo todos os comandos de
 
 - **Termostatos** têm uma única temperatura desejada. Termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos. Eles precisam do modo Aquecer ou Resfriar (a Alexa exige um deles). O Google sempre usa graus Celsius, seja qual for a escala definida, então use Celsius em um termostato controlado pelo Google.
 - **Intervalo** vai de 0 (fechada) a 100 (aberta) para persianas, e de 0 a 10 para outros dispositivos, com baixo (1), médio (5) e alto (10).
+- **Mostrar como cortina no Google Home** (em Persiana interna) envia a persiana ao Google como cortina, que aceita os mesmos comandos. A Alexa continua recebendo uma persiana.
 - **Temperatura de cor** precisa de um intervalo em kelvin inteiros, de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
 - **Alto-falante (básico)** não pode ser definido para um volume. A Alexa aumenta ou diminui o volume em passos.
 - **Sensores** não recebem comandos. Ative Informar estado e envie o estado deles pelo seu fluxo.
@@ -80,9 +81,9 @@ A Amazon e o Google têm cada um o seu próprio nome para cada interface. Use es
 | Cena | `Alexa.SceneController` | `Scene` |
 | Entrada | `Alexa.InputController` | `InputSelector` |
 | Canal | `Alexa.ChannelController` | `Channel` |
-| Reprodução | `Alexa.PlaybackController` | `MediaState`, que não tem comandos |
+| Reprodução | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Alto-falante | `Alexa.Speaker` | `Volume` |
 | Alto-falante (básico) | `Alexa.StepSpeaker` | nenhum |
-| Sensor de contato | `Alexa.ContactSensor` | nenhum |
+| Sensor de contato | `Alexa.ContactSensor` | `OpenClose` |
 | Sensor de movimento | `Alexa.MotionSensor` | nenhum |
 | Sensor de temperatura | `Alexa.TemperatureSensor` | nenhum |

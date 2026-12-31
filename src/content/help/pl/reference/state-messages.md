@@ -2,7 +2,7 @@
 title: "Wiadomości stanu"
 summary: Nazwy i wartości stanu, które przyjmuje węzeł stanu, oraz które interfejsy pokazują stan.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Nazwy kończące się na Delta zmieniają zapisaną wartość, więc usługa mus
 
 | Interfejs | Aplikacja Alexa | Google Home |
 |---|---|---|
-| Zasilanie, Jasność, Kolor, Temperatura barwowa, Zamek, Zakres, Termostat | Tak | Tak |
-| Procent, Czujnik otwarcia, Czujnik ruchu, Czujnik temperatury | Tak | Nie |
+| Zasilanie, Jasność, Kolor, Temperatura barwowa, Zamek, Zakres, Termostat, Czujnik otwarcia | Tak | Tak |
+| Procent, Czujnik ruchu, Czujnik temperatury | Tak | Nie |
 | Wejście, Głośnik | Nie | Tak |
 | Kanał, Odtwarzanie, Scena, Głośnik (prosty) | Nie | Nie |
 

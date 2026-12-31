@@ -2,7 +2,7 @@
 title: Statusnachrichten
 summary: Die Statusnamen und -werte, die der Status-Node akzeptiert, und welche Schnittstellen einen Status anzeigen.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Die Namen, die auf Delta enden, ändern den gespeicherten Wert. Der Dienst brauc
 
 | Schnittstelle | Alexa App | Google Home |
 |---|---|---|
-| Ein/Aus, Helligkeit, Farbe, Farbtemperatur, Schloss, Bereich, Thermostat | Ja | Ja |
-| Prozent, Kontaktsensor, Bewegungsmelder, Temperatursensor | Ja | Nein |
+| Ein/Aus, Helligkeit, Farbe, Farbtemperatur, Schloss, Bereich, Thermostat, Kontaktsensor | Ja | Ja |
+| Prozent, Bewegungsmelder, Temperatursensor | Ja | Nein |
 | Eingang, Lautsprecher | Nein | Ja |
 | Kanal, Wiedergabe, Szene, Lautsprecher (einfach) | Nein | Nein |
 

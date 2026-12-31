@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Darbība/ aina | Jā | Jā | Vairākas ierīces vienlaikus ("movie night") |
 | Multivide | Jā | Jā | Televizori, multivides atskaņotāji, uztvērēji |
 | Skaļrunis | Jā | Jā | Pastiprinātāji un skaļruņi |
-| Kontakta sensors | Jā | Nē | Durvis un logi |
+| Kontakta sensors | Jā | Jā | Durvis un logi |
 | Kustības sensors | Jā | Nē | Kustības detektori |
 | Temperatūras sensors | Jā | Nē | Telpas vai āra temperatūra |
 | Papildu/ cits | Jā | Nē | Viss pārējais (tikai Alexa) |
@@ -45,10 +45,10 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Aina | "Turn on Movie Night" | Jā | Jā |
 | Ievade | "Change the input to HDMI 1 on AV Receiver" | Jā | Jā |
 | Kanāls | "Change channel to 101 on Lounge TV" | Jā | Pēc numura |
-| Atskaņošana | "Pause Kitchen TV" | Jā | Nē |
+| Atskaņošana | "Pause Kitchen TV" | Jā | Pauze, turpināt, apturēt, nākamais, iepriekšējais |
 | Skaļrunis | "Set the volume on AV Receiver to 50" | Jā | Skaļums un skaņas izslēgšana |
 | Skaļrunis (vienkāršs) | "Turn up the volume on AV Receiver" | Jā | Nē |
-| Kontakta sensors | "Is Kitchen Window open?" | Jā | Nē |
+| Kontakta sensors | "Is Kitchen Window open?" | Jā | Jā |
 | Kustības sensors | Palaiž Alexa rutīnu | Jā | Nē |
 | Temperatūras sensors | "What is the temperature in the Lounge?" | Jā | Nē |
 
@@ -58,6 +58,7 @@ Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu n
 
 - **Termostatiem** ir viena mērķa temperatūra. Termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti. Tiem vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
 - **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
+- **Rādīt kā aizkaru Google Home** (Iekšējās žalūzijas) nosūta žalūzijas uz Google kā aizkaru, kas pieņem tās pašas komandas. Alexa joprojām saņem žalūzijas.
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
 - **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos.
 - **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
@@ -80,9 +81,9 @@ Amazon un Google katrai saskarnei ir savs nosaukums. Pēc šiem nosaukumiem mekl
 | Aina | `Alexa.SceneController` | `Scene` |
 | Ievade | `Alexa.InputController` | `InputSelector` |
 | Kanāls | `Alexa.ChannelController` | `Channel` |
-| Atskaņošana | `Alexa.PlaybackController` | `MediaState`, kurai nav komandu |
+| Atskaņošana | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Skaļrunis | `Alexa.Speaker` | `Volume` |
 | Skaļrunis (vienkāršs) | `Alexa.StepSpeaker` | nav |
-| Kontakta sensors | `Alexa.ContactSensor` | nav |
+| Kontakta sensors | `Alexa.ContactSensor` | `OpenClose` |
 | Kustības sensors | `Alexa.MotionSensor` | nav |
 | Temperatūras sensors | `Alexa.TemperatureSensor` | nav |

@@ -2,7 +2,7 @@
 title: "インターフェースごとのメッセージ"
 summary: 各コマンドで msg.command と msg.payload に入る内容。
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。
 | 入力 | `SelectInput` | `HDMI1`-`HDMI4`、`phono`、`audio1`、`audio2`、`chromecast` | 両方 |
 | チャンネル | `ChangeChannel` | `"101"`、または `"BBC 1"` のような名前 | 両方 |
 | チャンネル | `SkipChannels` | 移動するチャンネル数（例：1 または -1） | 両方 |
-| 再生 | `Play`、`Pause`、`Stop`、`FastForward`、`Rewind`、`Next`、`Previous`、`StartOver` | msg.command と同じ | Alexa |
+| 再生 | `Play`、`Pause`、`Stop`、`FastForward`、`Rewind`、`Next`、`Previous`、`StartOver` | msg.command と同じ | 両方 |
 | スピーカー | `SetVolume` | 0〜100 | 両方 |
 | スピーカー | `AdjustVolume` | 変化量（例：10 または -10）。Google からは段階数 | 両方 |
 | スピーカー（ベーシック） | `AdjustVolume` | 段階数（例：10 または -10） | Alexa |
@@ -40,6 +40,7 @@ Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。
 サーモスタットの温度のコマンドには `msg.temperatureScale` もあります。Alexa からは `CELSIUS` または `FAHRENHEIT`、Google からは常に `CELSIUS` です。
 
 - `ON` は Google からのみ届きます。オフにする前のモードに戻すようサーモスタットに求めるものです。状態ノードは `ON` を状態として受け付けません。暖房機器を最後のモードに戻し、`HEAT` のようにそのモードを報告してください。[サーモスタット](/help/recipes/thermostats#on) を参照してください。
+- Google からの再生は `Play`、`Pause`、`Stop`、`Next`、`Previous` として届きます。
 - Google はチャンネルを番号で変更します。Alexa はチャンネルの名前も渡します。
 - Alexa や Google が `Deactivate` を送ると、ノードはそれを渡します。このサービスはシーンをオフにできないものとして設定するので、通常は届きません。
 - ノードが対応していないコマンドには、すぐに失敗として応答し、ノードはそのコマンド名を示す警告を表示します。

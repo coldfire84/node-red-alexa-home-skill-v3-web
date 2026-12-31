@@ -2,7 +2,7 @@
 title: Būsenos pranešimai
 summary: Būsenų pavadinimai ir reikšmės, kurias priima būsenos mazgas, ir kurios sąsajos rodo būseną.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Pavadinimai, kurie baigiasi Delta, keičia išsaugotą reikšmę, todėl paslaug
 
 | Sąsaja | Alexa programėlė | Google Home |
 |---|---|---|
-| Maitinimas, Ryškumas, Spalva, Spalvos temperatūra, Užraktas, Diapazonas, Termostatas | Taip | Taip |
-| Procentai, Kontaktinis jutiklis, Judesio jutiklis, Temperatūros jutiklis | Taip | Ne |
+| Maitinimas, Ryškumas, Spalva, Spalvos temperatūra, Užraktas, Diapazonas, Termostatas, Kontaktinis jutiklis | Taip | Taip |
+| Procentai, Judesio jutiklis, Temperatūros jutiklis | Taip | Ne |
 | Įvestis, Garsiakalbis | Ne | Taip |
 | Kanalas, Atkūrimas, Scena, Garsiakalbis (paprastas) | Ne | Ne |
 

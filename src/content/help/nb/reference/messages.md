@@ -2,7 +2,7 @@
 title: Meldinger for hvert grensesnitt
 summary: Hva msg.command og msg.payload inneholder for hver kommando.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Meldinger fra Alexa har også `msg.extraInfo`, som vanligvis er tom. Meldinger f
 | Inngang | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Begge |
 | Kanal | `ChangeChannel` | `"101"` eller et navn som `"BBC 1"` | Begge |
 | Kanal | `SkipChannels` | hvor mange kanaler det skal byttes, for eksempel 1 eller -1 | Begge |
-| Avspilling | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Alexa |
+| Avspilling | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Begge |
 | Høyttaler | `SetVolume` | 0 til 100 | Begge |
 | Høyttaler | `AdjustVolume` | en endring, for eksempel 10 eller -10; fra Google et antall trinn | Begge |
 | Høyttaler (enkel) | `AdjustVolume` | et antall trinn, for eksempel 10 eller -10 | Alexa |
@@ -40,6 +40,7 @@ Meldinger fra Alexa har også `msg.extraInfo`, som vanligvis er tom. Meldinger f
 Temperaturkommandoer for termostater har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, alltid `CELSIUS` fra Google.
 
 - `ON` kommer bare fra Google. Den ber termostaten gå tilbake til modusen den hadde før den ble slått av. Statusnoden godtar ikke `ON` som status: sett oppvarmingen tilbake til den siste modusen, og rapporter den modusen, for eksempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
+- Google sender Avspilling som `Play`, `Pause`, `Stop`, `Next` og `Previous`.
 - Google bytter kanal etter nummer. Alexa gir også navnet på kanalen.
 - Nodene sender `Deactivate` videre når Alexa eller Google sender den. Denne tjenesten setter opp scener som scener som ikke kan slås av, så den kommer vanligvis ikke.
 - En kommando som nodene ikke støtter, blir besvart som mislykket med en gang, og noden viser en advarsel som nevner den.

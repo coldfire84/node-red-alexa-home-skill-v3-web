@@ -2,7 +2,7 @@
 title: Meddelanden för varje gränssnitt
 summary: Vad msg.command och msg.payload innehåller för varje kommando.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ Meddelanden från Alexa har också `msg.extraInfo`, som oftast är tomt. Meddela
 | Ingång | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Båda |
 | Kanal | `ChangeChannel` | `"101"` eller ett namn som `"BBC 1"` | Båda |
 | Kanal | `SkipChannels` | hur många kanaler som ska bytas, till exempel 1 eller -1 | Båda |
-| Uppspelning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | samma som msg.command | Alexa |
+| Uppspelning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | samma som msg.command | Båda |
 | Högtalare | `SetVolume` | 0 till 100 | Båda |
 | Högtalare | `AdjustVolume` | en ändring, till exempel 10 eller -10; från Google ett antal steg | Båda |
 | Högtalare (enkel) | `AdjustVolume` | ett antal steg, till exempel 10 eller -10 | Alexa |
@@ -40,6 +40,7 @@ Meddelanden från Alexa har också `msg.extraInfo`, som oftast är tomt. Meddela
 Temperaturkommandon för termostater har också `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` från Alexa, alltid `CELSIUS` från Google.
 
 - `ON` kommer bara från Google. Det ber termostaten att gå tillbaka till det läge den hade innan den stängdes av. Statusnoden accepterar inte `ON` som status: ställ tillbaka din värme till dess senaste läge och rapportera det läget, till exempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
+- Google skickar Uppspelning som `Play`, `Pause`, `Stop`, `Next` och `Previous`.
 - Google byter kanal efter nummer. Alexa ger också kanalens namn.
 - Noderna skickar vidare `Deactivate` när Alexa eller Google skickar det. Den här tjänsten skapar scener som inte går att stänga av, så det kommer normalt inte.
 - Ett kommando som noderna inte stöder besvaras direkt som misslyckat, och noden visar en varning som nämner det.

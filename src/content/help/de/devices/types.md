@@ -2,7 +2,7 @@
 title: Gerätetypen und was jeder Assistent unterstützt
 summary: Wählen Sie den richtigen Typ und die richtigen Schnittstellen, und sehen Sie, was Alexa und Google damit machen.
 order: 1
-source: 4
+source: 5
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -25,7 +25,7 @@ Alexa erhält jede Schnittstelle. Google erhält die Schnittstellen, für die es
 | Aktivität/Szene | Ja | Ja | Mehrere Geräte auf einmal („Filmabend“) |
 | Multimedia | Ja | Ja | Fernseher, Mediaplayer, Receiver |
 | Lautsprecher | Ja | Ja | Verstärker und Lautsprecher |
-| Kontaktsensor | Ja | Nein | Türen und Fenster |
+| Kontaktsensor | Ja | Ja | Türen und Fenster |
 | Bewegungsmelder | Ja | Nein | Bewegungsmelder |
 | Temperatursensor | Ja | Nein | Raum- oder Außentemperatur |
 | Erweitert/Sonstiges | Ja | Nein | Alles andere (nur Alexa) |
@@ -45,10 +45,10 @@ Alexa erhält jede Schnittstelle. Google erhält die Schnittstellen, für die es
 | Szene | „Schalte Filmabend ein“ | Ja | Ja |
 | Eingang | „Wechsle den Eingang von AV-Receiver auf HDMI 1“ | Ja | Ja |
 | Kanal | „Schalte Wohnzimmerfernseher auf Kanal 101“ | Ja | Nach Nummer |
-| Wiedergabe | „Pausiere Küchenfernseher“ | Ja | Nein |
+| Wiedergabe | „Pausiere Küchenfernseher“ | Ja | Pause, Fortsetzen, Stopp, Weiter, Zurück |
 | Lautsprecher | „Stelle die Lautstärke von AV-Receiver auf 50“ | Ja | Lautstärke und Stummschaltung |
 | Lautsprecher (einfach) | „Mach AV-Receiver lauter“ | Ja | Nein |
-| Kontaktsensor | „Ist Küchenfenster offen?“ | Ja | Nein |
+| Kontaktsensor | „Ist Küchenfenster offen?“ | Ja | Ja |
 | Bewegungsmelder | Startet eine Alexa-Routine | Ja | Nein |
 | Temperatursensor | „Wie ist die Temperatur im Wohnzimmer?“ | Ja | Nein |
 
@@ -58,6 +58,7 @@ Version 0.5.0 der Node-RED-Nodes gibt jeden Befehl in dieser Tabelle an Ihren Fl
 
 - **Thermostate** haben eine Zieltemperatur. Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt. Sie brauchen den Modus Heizen oder Kühlen (Alexa verlangt einen davon). Google verwendet immer Grad Celsius, egal welche Skala Sie einstellen. Verwenden Sie deshalb Celsius für ein Thermostat, das Sie mit Google steuern.
 - **Bereich** reicht bei Jalousien von 0 (geschlossen) bis 100 (offen) und bei anderen Geräten von 0 bis 10, mit niedrig (1), mittel (5) und hoch (10).
+- **In Google Home als Vorhang anzeigen** (bei Innenjalousie) gibt die Jalousie an Google als Vorhang weiter, der dieselben Befehle annimmt. Alexa erhält weiterhin eine Jalousie.
 - **Farbtemperatur** braucht einen Bereich in ganzen Kelvin von 1000 bis 10000. Die benannten Weißtöne von Alexa reichen von 2200 (Warmweiß) bis 7000 (Kaltweiß).
 - **Lautsprecher (einfach)** lässt sich nicht auf eine Lautstärke einstellen. Alexa macht ihn in Stufen lauter oder leiser.
 - **Sensoren** nehmen keine Befehle an. Schalten Sie Status melden ein und senden Sie ihren Status aus Ihrem Flow.
@@ -80,9 +81,9 @@ Amazon und Google haben jeweils einen eigenen Namen für jede Schnittstelle. Mit
 | Szene | `Alexa.SceneController` | `Scene` |
 | Eingang | `Alexa.InputController` | `InputSelector` |
 | Kanal | `Alexa.ChannelController` | `Channel` |
-| Wiedergabe | `Alexa.PlaybackController` | `MediaState`, ohne Befehle |
+| Wiedergabe | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Lautsprecher | `Alexa.Speaker` | `Volume` |
 | Lautsprecher (einfach) | `Alexa.StepSpeaker` | keine |
-| Kontaktsensor | `Alexa.ContactSensor` | keine |
+| Kontaktsensor | `Alexa.ContactSensor` | `OpenClose` |
 | Bewegungsmelder | `Alexa.MotionSensor` | keine |
 | Temperatursensor | `Alexa.TemperatureSensor` | keine |

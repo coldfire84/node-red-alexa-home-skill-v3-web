@@ -2,7 +2,7 @@
 title: Messaggi per ogni interfaccia
 summary: Cosa contengono msg.command e msg.payload per ogni comando.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ I messaggi di Alexa contengono anche `msg.extraInfo`, che di solito è vuoto. I 
 | Ingresso | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Entrambi |
 | Canale | `ChangeChannel` | `"101"` o un nome come `"BBC 1"` | Entrambi |
 | Canale | `SkipChannels` | di quanti canali spostarsi, ad esempio 1 o -1 | Entrambi |
-| Riproduzione | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | uguale a msg.command | Alexa |
+| Riproduzione | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | uguale a msg.command | Entrambi |
 | Altoparlante | `SetVolume` | da 0 a 100 | Entrambi |
 | Altoparlante | `AdjustVolume` | una variazione, ad esempio 10 o -10; da Google, un numero di passi | Entrambi |
 | Altoparlante (base) | `AdjustVolume` | un numero di passi, ad esempio 10 o -10 | Alexa |
@@ -40,6 +40,7 @@ I messaggi di Alexa contengono anche `msg.extraInfo`, che di solito è vuoto. I 
 I comandi di temperatura del termostato contengono anche `msg.temperatureScale`: `CELSIUS` o `FAHRENHEIT` da Alexa, sempre `CELSIUS` da Google.
 
 - `ON` arriva solo da Google. Chiede al termostato di tornare alla modalità che aveva prima di essere spento. Il nodo di stato non accetta `ON` come stato: riporta il tuo impianto alla sua ultima modalità e segnala quella modalità, ad esempio `HEAT`. Consulta [termostati](/help/recipes/thermostats#on).
+- Google invia Riproduzione come `Play`, `Pause`, `Stop`, `Next` e `Previous`.
 - Google cambia canale per numero. Alexa dà anche il nome di un canale.
 - I nodi passano `Deactivate` quando Alexa o Google lo inviano. Questo servizio configura le scene come scene che non si possono spegnere, quindi di norma non arriva.
 - A un comando che i nodi non supportano viene risposto subito con un errore, e il nodo mostra un avviso che lo nomina.

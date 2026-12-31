@@ -2,7 +2,7 @@
 title: "Mensagens de cada interface"
 summary: O que msg.command e msg.payload trazem em cada comando.
 order: 1
-source: 4
+source: 5
 related: reference/state-messages, devices/types
 ---
 
@@ -30,7 +30,7 @@ As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio.
 | Entrada | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Os dois |
 | Canal | `ChangeChannel` | `"101"` ou um nome como `"BBC 1"` | Os dois |
 | Canal | `SkipChannels` | quantos canais avançar ou voltar, como 1 ou -1 | Os dois |
-| Reprodução | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | o mesmo que msg.command | Alexa |
+| Reprodução | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | o mesmo que msg.command | Os dois |
 | Alto-falante | `SetVolume` | 0 a 100 | Os dois |
 | Alto-falante | `AdjustVolume` | uma variação, como 10 ou -10; do Google, um número de passos | Os dois |
 | Alto-falante (básico) | `AdjustVolume` | um número de passos, como 10 ou -10 | Alexa |
@@ -40,6 +40,7 @@ As mensagens da Alexa também têm `msg.extraInfo`, que normalmente está vazio.
 Os comandos de temperatura do termostato também têm `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google.
 
 - `ON` vem só do Google. Ele pede ao termostato que volte ao modo que tinha antes de ser desligado. O nó de estado não aceita `ON` como estado: volte o seu aquecimento ao último modo e informe esse modo, como `HEAT`. Veja [termostatos](/help/recipes/thermostats#on).
+- O Google envia Reprodução como `Play`, `Pause`, `Stop`, `Next` e `Previous`.
 - O Google muda de canal pelo número. A Alexa também informa o nome do canal.
 - Os nós repassam `Deactivate` quando a Alexa ou o Google o envia. Este serviço configura as cenas como cenas que não podem ser desligadas, então ele normalmente não chega.
 - Um comando que os nós não aceitam é respondido na hora como falho, e o nó mostra um aviso com o nome dele.

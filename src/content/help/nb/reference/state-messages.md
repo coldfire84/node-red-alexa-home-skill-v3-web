@@ -2,7 +2,7 @@
 title: Statusmeldinger
 summary: Statusnavnene og verdiene statusnoden godtar, og hvilke grensesnitt som viser status.
 order: 2
-source: 2
+source: 3
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -38,8 +38,8 @@ Navnene som slutter på Delta, endrer den lagrede verdien, så tjenesten trenger
 
 | Grensesnitt | Alexa-appen | Google Home |
 |---|---|---|
-| Strøm, Lysstyrke, Farge, Fargetemperatur, Lås, Område, Termostat | Ja | Ja |
-| Prosent, Kontaktsensor, Bevegelsessensor, Temperatursensor | Ja | Nei |
+| Strøm, Lysstyrke, Farge, Fargetemperatur, Lås, Område, Termostat, Kontaktsensor | Ja | Ja |
+| Prosent, Bevegelsessensor, Temperatursensor | Ja | Nei |
 | Inngang, Høyttaler | Nei | Ja |
 | Kanal, Avspilling, Scene, Høyttaler (enkel) | Nei | Nei |
 
