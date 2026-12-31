@@ -140,6 +140,29 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await admin('qa-second'), false);
     });
 
+    await t.test('list and the last-admin check count an admin whose new address is not verified yet, as sign-in does', async () => {
+      await accounts.insertMany([
+        person('qa-moved', { admin: true, password: '', mqttPass: '', isVerified: false, emailChange: { previous: 'qa-moved-old@example.test' } }),
+        person('qa-unverified', { admin: true, password: '', mqttPass: '', isVerified: false }),
+      ]);
+      try {
+        const r = await run('list');
+        assert.equal(r.status, 0, r.stderr);
+        assert.match(r.stdout, /^Admin accounts: 2$/m);
+        assert.match(r.stdout, /^Admin accounts that can sign in: 1$/m);
+        // The unverified one is not the last admin that can sign in: the
+        // moved one still signs in
+        const dry = await run('remove', '--email', 'qa-unverified@example.test');
+        assert.equal(dry.status, 0, dry.stderr);
+        assert.match(dry.stdout, /^Other admin accounts that can sign in: 1$/m);
+        const last = await run('remove', '--email', 'qa-moved@example.test');
+        assert.equal(last.status, 1);
+        assert.match(last.stderr, /last admin account that can sign in/);
+      } finally {
+        await accounts.deleteMany({ username: { $in: ['qa-moved', 'qa-unverified'] } });
+      }
+    });
+
     await t.test('a held lock refuses add and remove, which change nothing; list still runs; only --break-lock breaks an old lock', async () => {
       await settings.insertOne({ _id: 'admin-role-change', at: new Date(), holder: 'another-run' });
       try {

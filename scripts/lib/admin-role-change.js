@@ -22,7 +22,13 @@ const SIGN_IN_ADMINS = {
   admin: true,
   superuser: { $ne: true },
   type: { $ne: 'service' },
-  isVerified: true,
+  // Verified, or verified before a change of address that is not
+  // verified yet: such an account keeps signing in (loaders/passport.js,
+  // email-change.js verifiedBeforeChange)
+  $or: [
+    { isVerified: true },
+    { 'emailChange.previous': { $exists: true, $nin: [null, ''] } },
+  ],
   active: { $ne: false },
   'deleting.at': null,
 };
