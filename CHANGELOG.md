@@ -12,8 +12,7 @@ Released 31 December 2026.
   click does not send the form again. Screen readers hear the change, and
   the spinner stands still when the device asks for less motion. The
   button goes back to normal when the page is shown again with the
-  browser's Back button, or after 10 seconds if the page stopped loading.
-  In every language.
+  browser's Back button. In every language.
 
 ### Operator
 

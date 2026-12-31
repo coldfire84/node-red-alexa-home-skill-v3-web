@@ -12,12 +12,12 @@
 // answer comes.
 //
 // The button gets its own label back when the page is shown again from
-// the browser's back-forward cache, and, for a form the browser sends,
-// after 10 seconds, in case the person stopped the page loading. Without
-// JavaScript the form is sent as usual.
+// the browser's back-forward cache, and when the page script ends the
+// wait. It never does so on a timer, so a slow answer is not sent twice.
+// If the person stops the page loading, reloading the page resets it.
+// Without JavaScript the form is sent as usual.
 (function () {
   'use strict';
-  var WAIT_MS = 10000;
   var SELECTOR = 'button[data-busy-label]';
 
   // A status region next to each button, there before it is used
@@ -41,7 +41,6 @@
 
   function stop(button) {
     if (!button || !isBusy(button)) return;
-    clearTimeout(button._busyTimer);
     while (button.firstChild) button.removeChild(button.firstChild);
     button.appendChild(button._busyContent);
     button._busyContent = null;
@@ -51,7 +50,7 @@
   }
 
   // false when the button is busy already: do not send again
-  function start(button, waitMs) {
+  function start(button) {
     if (!button) return true;
     if (isBusy(button)) return false;
     var label = button.getAttribute('data-busy-label');
@@ -70,11 +69,6 @@
     button.classList.add('is-busy');
     button.setAttribute('aria-disabled', 'true');
     region.textContent = label;
-    if (waitMs) {
-      button._busyTimer = setTimeout(function () {
-        stop(button);
-      }, waitMs);
-    }
     return true;
   }
 
@@ -93,7 +87,7 @@
       button.form !== form
     )
       return;
-    if (!start(button, WAIT_MS)) e.preventDefault();
+    if (!start(button)) e.preventDefault();
   });
 
   window.addEventListener('pageshow', function (e) {

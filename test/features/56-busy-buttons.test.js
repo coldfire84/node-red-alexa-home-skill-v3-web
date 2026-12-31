@@ -5,8 +5,8 @@
 // the form again, and a status region that is on the page from the start
 // says the label to screen readers. The button stays focusable
 // (aria-disabled, not disabled). It gets its own label back when the page
-// comes back from the back-forward cache, when the page script ends the
-// wait, or after 10 seconds for a form the browser sends.
+// comes back from the back-forward cache or when the page script ends the
+// wait, never on a timer, so a slow answer is not sent twice.
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -117,9 +117,14 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(page.submit(), true, 'the second submit is stopped');
   });
 
-  await t.test('back from the back-forward cache, or 10 seconds on: the button as it was', () => {
+  await t.test('no timer: clicks over more than 10 seconds send once; back from the back-forward cache, the button as it was', () => {
     const page = load();
-    page.submit();
+    assert.equal(page.submit(), false, 'the first submit goes ahead');
+    assert.equal(page.timers.length, 0, 'no timer is set');
+    // However long the answer takes, later clicks and Enter send nothing
+    assert.equal(page.submit(), true, 'a click after 5 seconds');
+    assert.equal(page.submit(), true, 'a click after 11 seconds');
+    assert.equal(page.button.textContent, 'Signing in…');
     page.pageshow(false);
     assert.equal(page.button.textContent, 'Signing in…', 'an ordinary load changes nothing');
     page.pageshow(true);
@@ -127,10 +132,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(page.button.getAttribute('aria-disabled'), null);
     assert.equal(page.region.textContent, '');
     assert.equal(page.submit(), false, 'it can be sent again');
-    const timer = page.timers.at(-1);
-    assert.equal(timer.ms, 10000);
-    timer.fn();
-    assert.equal(page.button.textContent, 'Sign in');
+    assert.equal(page.timers.length, 0);
   });
 
   await t.test('a form its page script sends: start and stop, and start answers false while busy', () => {
@@ -141,10 +143,14 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(busy.start(page.button), true);
     assert.equal(busy.isBusy(page.button), true);
     assert.equal(busy.start(page.button), false);
-    assert.equal(page.timers.length, 0, 'no time limit: the answer ends the wait');
+    assert.equal(page.timers.length, 0, 'no timer: the answer ends the wait');
     busy.stop(page.button);
     assert.equal(page.button.textContent, 'Sign in');
     assert.equal(busy.isBusy(page.button), false);
+  });
+
+  await t.test('the script sets no timer', () => {
+    assert.doesNotMatch(script, /setTimeout|setInterval/);
   });
 
   await t.test('the scripts that send their own forms use it, and never send twice', () => {
