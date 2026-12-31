@@ -100,6 +100,12 @@ password after a reset). If that is not possible, create and verify another
 ordinary account and run step 3 for it. The cutover is never undone, so the
 service account does not become a way back in.
 
+Grant the role to the new account before you take it from the old one.
+`--rollback` refuses to take the role from the last admin account that can
+sign in (verified, not disabled, not being deleted), so the Admin pages are
+not left without an admin by mistake. If you mean to leave no admin account,
+add `--allow-no-admin` (see below).
+
 ## Taking the role away
 
 ```
@@ -109,6 +115,26 @@ node scripts/grant-admin.js --email <address> --rollback --apply
 
 The account becomes an ordinary account with no broker password. Its owner
 can sign in; a password change or reset gives it a broker password again.
+
+If it is the last admin account that can sign in, the script refuses, in the
+dry run as well, and changes nothing. Grant the role to another account
+first. To take the role away and leave no admin account, add
+`--allow-no-admin`:
+
+```
+node scripts/grant-admin.js --email <address> --rollback --allow-no-admin
+node scripts/grant-admin.js --email <address> --rollback --allow-no-admin --apply
+```
+
+Nobody can then use the Admin pages until the role is granted again (step 3).
+
+## Closing an admin account
+
+My Account does not offer Delete account to an admin account, and the
+server refuses to delete one. It says so on the page. To close an admin
+account, take the role away first (above). It is then an ordinary account
+and can be deleted from My Account, or from Admin, Accounts by another
+admin.
 
 ## Resetting an admin password
 

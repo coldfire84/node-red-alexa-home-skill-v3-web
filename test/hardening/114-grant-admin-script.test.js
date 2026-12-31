@@ -18,6 +18,9 @@ module.exports = async (t, { SRC }) => {
       ['--status', '--apply'],
       ['--email', 'a@example.test', '--apply', '--dry-run'],
       ['--email', 'a@example.test', '--rollback', '--legacy-superuser'],
+      ['--email', 'a@example.test', '--allow-no-admin'],
+      ['--status', '--allow-no-admin'],
+      ['--finish-cutover', '--allow-no-admin'],
       ['--finish-cutover', '--rollback'],
       ['--status', '--finish-cutover'],
       ['--email'],
@@ -187,13 +190,35 @@ module.exports = async (t, { SRC }) => {
       assert.match((await run(['--status'])).stdout, /^Cutover: ended/m);
     });
 
-    await t.test('rollback takes the role away; the account keeps no broker password', async () => {
+    await t.test('rollback of the last admin account that can sign in is refused without --allow-no-admin', async () => {
+      const before = await snapshot();
+      // A second admin account that cannot sign in does not count
+      await accounts.insertOne(person('qz-admin-disabled', { admin: true, password: '', mqttPass: '', active: false }));
+      try {
+        for (const apply of [[], ['--apply']]) {
+          const r = await run(['--email', 'qz-owner-new@example.test', '--rollback'].concat(apply));
+          assert.equal(r.status, 1, apply.join(' '));
+          assert.match(r.stdout, /^Other admin accounts that can sign in: 0$/m);
+          assert.match(r.stderr, /last admin account that can sign in/);
+          assert.match(r.stderr, /--allow-no-admin/);
+          private_(r);
+        }
+      } finally {
+        await accounts.deleteOne({ username: 'qz-admin-disabled' });
+      }
+      assert.deepEqual(await snapshot(), before, 'nothing changed');
+      assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true);
+    });
+
+    await t.test('rollback takes the role away while another admin can sign in; the account keeps no broker password', async () => {
+      await accounts.insertOne(person('qz-second-admin', { admin: true, password: '', mqttPass: '' }));
       const dry = await run(['--email', 'qz-owner-new@example.test', '--rollback']);
-      assert.equal(dry.status, 0);
+      assert.equal(dry.status, 0, dry.stderr);
+      assert.match(dry.stdout, /^Other admin accounts that can sign in: 1$/m);
       assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true, 'dry run');
       const r = await run(['--email', 'qz-owner-new@example.test', '--rollback', '--apply']);
       assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /No admin account is left/);
+      assert.doesNotMatch(r.stdout, /No admin account is left/);
       private_(r);
       const owner = await accounts.findOne({ username: 'qz-owner-new' });
       assert.equal(owner.admin, undefined);
@@ -201,8 +226,18 @@ module.exports = async (t, { SRC }) => {
       const none = await run(['--email', 'qz-with-devices@example.test', '--rollback', '--apply']);
       assert.equal(none.status, 0);
       assert.match(none.stdout, /Not an admin account/);
+    });
+
+    await t.test('--allow-no-admin takes the role from the last admin account, and says none is left', async () => {
+      const refused = await run(['--email', 'qz-second-admin@example.test', '--rollback', '--apply']);
+      assert.equal(refused.status, 1);
+      assert.equal((await accounts.findOne({ username: 'qz-second-admin' })).admin, true);
+      const r = await run(['--email', 'qz-second-admin@example.test', '--rollback', '--allow-no-admin', '--apply']);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /No admin account is left/);
+      assert.equal((await accounts.findOne({ username: 'qz-second-admin' })).admin, undefined);
       const actions = (await db.db.collection('adminaudits').find().sort({ at: 1 }).toArray()).map((a) => a.action);
-      assert.deepEqual(actions, ['grant', 'legacy-superuser', 'finish-cutover', 'remove']);
+      assert.deepEqual(actions, ['grant', 'legacy-superuser', 'finish-cutover', 'remove', 'remove']);
     });
   } finally {
     await db.stop();

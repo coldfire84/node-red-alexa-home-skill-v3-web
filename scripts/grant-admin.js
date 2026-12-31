@@ -15,9 +15,11 @@
 //       tokens) or an Alexa event link. Sets admin true and an empty broker
 //       password, writes an audit entry, gives the service account its
 //       type, and removes the service account's website sessions.
-//   node scripts/grant-admin.js --email <address> --rollback [--apply]
+//   node scripts/grant-admin.js --email <address> --rollback [--allow-no-admin] [--apply]
 //       Takes the admin role away (admin and superuser removed). The
-//       account keeps no broker password.
+//       account keeps no broker password. Refused for the last admin
+//       account that can sign in, so the Admin pages are never left
+//       without one by mistake, unless --allow-no-admin is given.
 //   node scripts/grant-admin.js --email <address> --legacy-superuser [--apply]
 //       Before switching back to a release that has no admin role (0.61.x
 //       treats superuser as admin): sets superuser true on the admin
@@ -43,7 +45,7 @@ const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
 const USAGE =
-  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback | --legacy-superuser] [--dry-run | --apply] | --finish-cutover [--dry-run | --apply] | --prepare-rollback [--dry-run | --apply]';
+  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback [--allow-no-admin] | --legacy-superuser] [--dry-run | --apply] | --finish-cutover [--dry-run | --apply] | --prepare-rollback [--dry-run | --apply]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -53,6 +55,7 @@ function parse(argv) {
       '--apply',
       '--dry-run',
       '--rollback',
+      '--allow-no-admin',
       '--legacy-superuser',
       '--finish-cutover',
       '--prepare-rollback',
@@ -63,6 +66,8 @@ function parse(argv) {
     throw new UsageError('give --dry-run or --apply, not both');
   if (o.rollback && o['legacy-superuser'])
     throw new UsageError('give --rollback or --legacy-superuser, not both');
+  if (o['allow-no-admin'] && !(o.email && o.rollback))
+    throw new UsageError('--allow-no-admin goes with --email and --rollback only');
   const modes = [o.status, Boolean(o.email), o['finish-cutover'], o['prepare-rollback']].filter(Boolean);
   if (modes.length !== 1)
     throw new UsageError('give one of --status, --email, --finish-cutover or --prepare-rollback');
@@ -85,6 +90,16 @@ function parse(argv) {
           : 'grant';
   return o;
 }
+
+// Admin accounts a person can sign in to
+const SIGN_IN_ADMINS = {
+  admin: true,
+  superuser: { $ne: true },
+  type: { $ne: 'service' },
+  isVerified: true,
+  active: { $ne: false },
+  'deleting.at': null,
+};
 
 class Refusal extends Error {
   constructor(message) {
@@ -316,12 +331,16 @@ async function rollbackAsync(o, out) {
   const role = require('../src/services/admin-role');
   if (role.isServiceAccount(account))
     throw new Refusal('refused: it is the service account');
-  const others = await Account.countDocuments({
-    _id: { $ne: account._id },
-    admin: true,
-    type: { $ne: 'service' },
-  });
-  out('Other admin accounts: ' + others);
+  // The admin accounts left that a person can sign in to (as
+  // --finish-cutover counts them)
+  const others = await Account.countDocuments(
+    Object.assign({ _id: { $ne: account._id } }, SIGN_IN_ADMINS)
+  );
+  out('Other admin accounts that can sign in: ' + others);
+  if (others === 0 && !o['allow-no-admin'])
+    throw new Refusal(
+      'refused: it is the last admin account that can sign in. Grant the role to another account first, or give --allow-no-admin to leave none'
+    );
   if (!o.apply) {
     out('Test run (nothing changed). Would remove: admin role 1');
     return 0;
@@ -361,14 +380,7 @@ async function legacySuperuserAsync(o, out) {
 async function finishCutoverAsync(o, out) {
   const { Account } = models();
   const role = require('../src/services/admin-role');
-  const admins = await Account.countDocuments({
-    admin: true,
-    superuser: { $ne: true },
-    type: { $ne: 'service' },
-    isVerified: true,
-    active: { $ne: false },
-    'deleting.at': null,
-  });
+  const admins = await Account.countDocuments(SIGN_IN_ADMINS);
   out('Admin accounts that can sign in: ' + admins);
   if (admins === 0)
     throw new Refusal('refused: no admin account can sign in, so nobody could use the Admin pages');
