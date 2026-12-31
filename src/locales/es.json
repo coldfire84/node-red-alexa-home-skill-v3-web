@@ -66,10 +66,6 @@
     "close": "Cerrar",
     "chooseCountry": "Elige un país"
   },
-  "home": {
-    "support": "Los donativos pagan el alojamiento y el desarrollo de este servicio. Puedes donar a través de {{paypalButton}} o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
-  },
   "interfaces": {
     "BrightnessController": "Control de brillo",
     "ChannelController": "Control de canales",
@@ -105,7 +101,6 @@
     "creditsHeading": "Créditos de las fotos",
     "creditsIntro": "Las fotos de la página de inicio proceden de Unsplash y se usan conforme a la <a href=\"{{license}}\">licencia de Unsplash</a>.",
     "creditsItem": "Foto de <a href=\"{{profile}}\">{{name}}</a> en <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Apoyar el servicio",
     "creditsLink": "Ver todas las fotos y sus fotógrafos"
   },
   "login": {
@@ -315,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Verifica tu dirección de correo electrónico.</strong> Ve a <a href=\"{{url}}\">{{url}}</a> para recibir un nuevo correo de verificación.",
     "linkWarning": "<strong>Alexa y Google Home aún no están vinculados.</strong> Vincula uno de los dos para usar este servicio. Mira cómo <a href=\"/help/start/connect-alexa\">conectar Alexa</a> o <a href=\"/help/start/connect-google\">conectar Google Home</a>.",
-    "support": "Puedes contribuir al mantenimiento de este servicio a través de <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> o <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Dispositivos del usuario: {{user}}",
     "total": "Total: {{total}}",
     "colName": "Nombre",
@@ -989,7 +983,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) y EU (Ireland), elegida por Amazon según tu región de Alexa",
     "whereOwn": "Sus propios sistemas",
     "assistants": "Amazon y Google usan lo que reciben según sus propias políticas de privacidad. Para usar los asistentes de voz necesitas una cuenta de Amazon con la skill vinculada o una cuenta de Google.",
-    "donations": "No tenemos datos de pago, porque el servicio es gratuito. Las donaciones a través de PayPal o GitHub Sponsors las gestionan ellos según sus propias políticas de privacidad.",
+    "payments": "No tenemos datos de pago, porque el servicio es gratuito.",
     "law": "Podemos comunicar datos si la ley lo exige.",
     "transfersHeading": "Transferencias fuera del Reino Unido",
     "transfers": "Algunos de estos proveedores tratan datos fuera del Reino Unido. Las transferencias al Espacio Económico Europeo están cubiertas por las normas de adecuación del Reino Unido. Las transferencias a los Estados Unidos están cubiertas por la extensión del Reino Unido al Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada, o en otro caso por cláusulas contractuales tipo.",
@@ -1281,8 +1275,7 @@
     "close": {
       "heading": "Empezar",
       "text": "Crea una cuenta y añade un dispositivo. La guía de configuración empieza con un flujo de prueba que muestra cada orden en la barra lateral de depuración de Node-RED, así que puedes probarlo antes de conectar nada real."
-    },
-    "support": "El alojamiento se paga con donaciones. Si este servicio te resulta útil, puedes ayudar a través de <a href=\"{{paypal}}\">PayPal</a> o de <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Las fotos de este sitio proceden de Unsplash. Se usan con la <a href=\"{{license}}\">licencia de Unsplash</a> y se sirven desde este sitio."

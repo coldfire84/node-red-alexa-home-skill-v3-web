@@ -122,7 +122,6 @@ p{margin:0}
 .close-sheet h2{font-size:clamp(32px,3vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05}
 .close-sheet p{margin-top:14px;color:var(--ink-2)}
 .close-sheet .hero-actions{margin-top:24px}
-.support{max-width:1312px;margin:28px auto 0;padding:0 var(--s-6);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:15px;color:var(--ink-2)}
 
 /* ---------- Footer ---------- */
 .foot{margin-top:var(--s-9);padding:40px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
@@ -528,7 +527,6 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 .close-sheet .hero-actions{margin-top:26px}
 .close-photo{min-height:440px;height:auto;max-height:none;width:100%;border-radius:var(--r-photo)}
 .close-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.support{margin-top:28px}
 
 /* Works with: three ways in, all through Node-RED */
 .bridge-note{margin-top:18px;font-size:15px;color:var(--ink-2);display:flex;gap:10px}
@@ -1280,10 +1278,6 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .account-actions{display:flex;flex-wrap:wrap;gap:10px}
 .account-danger{color:var(--danger);border-color:var(--line-2)}
 .account-danger:hover{color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
-.account-support{grid-column:1/-1;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:22px 32px;background:var(--well)}
-.account-support h2{margin:0;font-size:17px}
-.account-support h2 .ico{background:var(--sheet);color:var(--ink-2);width:36px;height:36px}
-.account-support p{margin:0;flex:1 1 320px;font-size:15px}
 .account-delete{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:transparent;border:1px solid var(--line-2)}
 .account-delete p{margin:0}
 .account-delete h2 .ico{color:var(--danger)}

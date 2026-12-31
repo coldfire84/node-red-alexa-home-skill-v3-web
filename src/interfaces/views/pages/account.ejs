@@ -55,10 +55,6 @@
       </section>
     </div>
     <% if (locals.history) { %><%- include('../fragments/account-activity') %><% } %>
-    <section class="account-card account-support" aria-labelledby="acc-support-h">
-      <h2 id="acc-support-h"><span class="ico"><%- icon('heart') %></span><%= t('about.supportHeading') %></h2>
-      <p><%- tHtml('landing.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
-    </section>
     <% if (locals.deleteProtected !== 'admin') { %>
     <section class="account-card account-delete" aria-labelledby="acc-delete-h">
       <div>

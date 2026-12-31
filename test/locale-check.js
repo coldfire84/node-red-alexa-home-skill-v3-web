@@ -20,7 +20,7 @@ const SPOKEN_IN_ENGLISH = new Set(['da', 'fi', 'lt', 'lv', 'nb', 'pl', 'sv']);
 // names, protocols, and the like
 const SAME_WORDS = new Set(
   (
-    'Alexa Amazon Google Home Assistant Node-RED MQTT PayPal GitHub Sponsors ' +
+    'Alexa Amazon Google Home Assistant Node-RED MQTT GitHub ' +
     'Zigbee2MQTT Zigbee Tasmota ESPHome Unsplash ' +
     'Kodi RPC Plex Yamaha Music Cast HDMI HDMI1 HDMI2 HDMI3 HDMI4 CEC ' +
     'AVR AV OK Hey Apache License LICENSE Version CB-Net CB-NET Brightness ' +

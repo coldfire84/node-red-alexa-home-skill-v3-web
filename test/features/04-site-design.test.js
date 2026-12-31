@@ -456,18 +456,23 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   });
 
-  await t.test('support: a footer link to About, a note on My Account', async () => {
-    const about = (await html(request(app), '/about')).text;
-    assert.match(about, /<h2 id="support">Support the service<\/h2>/);
-    assert.match(about, /<li><a href="\/about#support">Support the service<\/a><\/li>/);
-    const de = (await html(request(app), '/help', 'de')).text;
-    assert.match(de, /<li><a href="\/de\/about#support">[^<]+<\/a><\/li>/);
+  await t.test('no donation links: not on the landing page, About, My Account, the footer or the Privacy Policy', async () => {
     const user = await fixtures.createUser();
     const agent = await fixtures.login(app, user);
-    const account = (await html(agent, '/my-account')).text;
-    assert.match(account, /<section class="account-card account-support" aria-labelledby="acc-support-h">/);
-    assert.match(account, /href="https:\/\/www\.paypal\.com\/cgi-bin\/webscr\?cmd=_donations&amp;business=A2F2KF4GKKXT6&amp;currency_code=GBP&amp;source=url"/);
-    assert.match(account, /href="https:\/\/github\.com\/sponsors\/coldfire84"/);
+    const pages = [
+      (await html(request(app), '/')).text,
+      (await html(request(app), '/about')).text,
+      (await html(request(app), '/help', 'de')).text,
+      (await html(request(app), '/privacy')).text,
+      (await html(agent, '/my-account')).text,
+    ];
+    for (const page of pages) {
+      assert.doesNotMatch(page, /paypal|github\.com\/sponsors|GitHub Sponsors|donat/i);
+      assert.doesNotMatch(page, /#support"|account-support|id="support"/);
+    }
+    // The Privacy Policy still says no payment details are held
+    assert.match(pages[3], /We hold no payment details, because the service is free\./);
+    assert.equal((await request(app).get('/static/images/paypal.svg')).status, 404);
   });
 
   await t.test('the privacy notice: who runs the service, the contact address, no generator text', async () => {

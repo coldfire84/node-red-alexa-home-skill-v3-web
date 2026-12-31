@@ -66,10 +66,6 @@
     "close": "Lukk",
     "chooseCountry": "Velg et land"
   },
-  "home": {
-    "support": "Donasjoner betaler for drift og utvikling av tjenesten. Du kan gi via {{paypalButton}} eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",
-    "donate": "PayPal"
-  },
   "interfaces": {
     "BrightnessController": "Lysstyrkekontroll",
     "ChannelController": "Kanalkontroll",
@@ -105,7 +101,6 @@
     "creditsHeading": "Fotokreditering",
     "creditsIntro": "Bildene på forsiden kommer fra Unsplash og brukes under <a href=\"{{license}}\">Unsplash-lisensen</a>.",
     "creditsItem": "Foto av <a href=\"{{profile}}\">{{name}}</a> på <a href=\"{{page}}\">Unsplash</a>",
-    "supportHeading": "Støtt tjenesten",
     "creditsLink": "Se alle bildene og fotografene"
   },
   "login": {
@@ -315,7 +310,6 @@
   "devices": {
     "verifyWarning": "<strong>Bekreft e-postadressen din.</strong> Gå til <a href=\"{{url}}\">{{url}}</a> for å få en ny bekreftelses-e-post.",
     "linkWarning": "<strong>Alexa og Google Home er ikke koblet til ennå.</strong> Koble til en av dem for å bruke denne tjenesten. Se hvordan du <a href=\"/help/start/connect-alexa\">kobler til Alexa</a> eller <a href=\"/help/start/connect-google\">kobler til Google Home</a>.",
-    "support": "Du kan støtte driften av denne tjenesten via <a class=\"alert-link\" href=\"{{paypal}}\" target=\"_blank\">PayPal</a> eller <a class=\"alert-link\" href=\"{{sponsors}}\" target=\"_blank\">GitHub Sponsors</a>.",
     "heading": "Enheter for brukeren: {{user}}",
     "total": "Totalt antall: {{total}}",
     "colName": "Navn",
@@ -979,7 +973,7 @@
     "whereAws": "US East (N. Virginia), US West (Oregon) og EU (Ireland), valgt av Amazon ut fra Alexa-regionen din",
     "whereOwn": "Sine egne systemer",
     "assistants": "Amazon og Google bruker det de mottar etter sine egne personvernerklæringer. For å bruke taleassistentene trenger du en Amazon-konto med skillen koblet til, eller en Google-konto.",
-    "donations": "Vi lagrer ingen betalingsopplysninger, fordi tjenesten er gratis. Donasjoner via PayPal eller GitHub Sponsors håndteres av dem etter deres egne personvernerklæringer.",
+    "payments": "Vi lagrer ingen betalingsopplysninger, fordi tjenesten er gratis.",
     "law": "Vi kan utlevere data hvis loven krever det.",
     "transfersHeading": "Overføringer utenfor Storbritannia",
     "transfers": "Noen av disse leverandørene håndterer data utenfor Storbritannia. Overføringer til Det europeiske økonomiske samarbeidsområdet (EØS) er dekket av Storbritannias adekvansbestemmelser. Overføringer til USA er dekket av den britiske utvidelsen av EU-US Data Privacy Framework når selskapet er sertifisert, og ellers av standard personvernbestemmelser (standardkontraktsbestemmelser).",
@@ -1267,8 +1261,7 @@
     "close": {
       "heading": "Kom i gang",
       "text": "Opprett en konto og legg til én enhet. Oppsettguiden starter med en testflyt som viser hver kommando i feilsøkingssidepanelet i Node-RED, så du kan prøve før du kobler til noe ekte."
-    },
-    "support": "Driften betales med donasjoner. Hvis du har nytte av tjenesten, kan du hjelpe via <a href=\"{{paypal}}\">PayPal</a> eller <a href=\"{{sponsors}}\">GitHub Sponsors</a>."
+    }
   },
   "credits": {
     "intro": "Bildene på dette nettstedet kommer fra Unsplash. De brukes under <a href=\"{{license}}\">Unsplash-lisensen</a> og leveres fra dette nettstedet."
