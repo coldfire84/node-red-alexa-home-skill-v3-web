@@ -55,6 +55,10 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   password or the current one.
 - The help now matches version 0.5.0 of the Node-RED nodes, in every
   language.
+- A password may start with a full stop, as the published rule allows.
+- Forms with a password field are sent with POST, so a password never
+  appears in a URL, even when the page's script does not load.
+- Admin tables that scroll can be reached with the keyboard.
 
 ### Operator
 
