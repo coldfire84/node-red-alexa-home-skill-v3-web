@@ -591,6 +591,10 @@
     "typesHelp": "Which type should I choose?"
   },
   "client": {
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "passwordShown": "Your password is visible",
+    "passwordHidden": "Your password is hidden",
     "fixBeforeSaving": "Fix before saving",
     "needsReview": "Needs review",
     "deleteNamed": "Delete {{name}}?",

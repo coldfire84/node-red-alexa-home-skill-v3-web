@@ -584,6 +584,10 @@
     "typesHelp": "どの種類を選べばよいですか？"
   },
   "client": {
+    "showPassword": "表示",
+    "hidePassword": "非表示",
+    "passwordShown": "パスワードを表示しています",
+    "passwordHidden": "パスワードを非表示にしています",
     "fixBeforeSaving": "保存する前に修正してください",
     "needsReview": "要確認",
     "deleteNamed": "「{{name}}」を削除しますか？",

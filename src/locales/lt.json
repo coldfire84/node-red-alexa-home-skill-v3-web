@@ -605,6 +605,10 @@
     "typesHelp": "Kurį tipą pasirinkti?"
   },
   "client": {
+    "showPassword": "Rodyti",
+    "hidePassword": "Slėpti",
+    "passwordShown": "Jūsų slaptažodis matomas",
+    "passwordHidden": "Jūsų slaptažodis paslėptas",
     "fixBeforeSaving": "Ištaisykite prieš išsaugodami",
     "needsReview": "Reikia peržiūrėti",
     "deleteNamed": "Ištrinti {{name}}?",

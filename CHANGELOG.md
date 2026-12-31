@@ -48,6 +48,11 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   form, each linked to its field, and shows each one again above its
   field, which is marked. Each message says what to change. A username
   problem no longer looks like a password problem.
+- Every password field has a Show button to check what was typed. It
+  says so to screen readers, and the password is hidden again when the
+  form is sent. Password fields are no longer spell-checked or
+  capitalised, and tell password managers whether they want a new
+  password or the current one.
 
 ### Operator
 

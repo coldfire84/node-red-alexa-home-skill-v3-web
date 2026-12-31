@@ -591,6 +591,10 @@
     "typesHelp": "Vilken typ ska jag välja?"
   },
   "client": {
+    "showPassword": "Visa",
+    "hidePassword": "Dölj",
+    "passwordShown": "Ditt lösenord visas",
+    "passwordHidden": "Ditt lösenord är dolt",
     "fixBeforeSaving": "Åtgärda innan du sparar",
     "needsReview": "Behöver granskas",
     "deleteNamed": "Radera {{name}}?",

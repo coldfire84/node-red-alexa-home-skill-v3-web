@@ -282,6 +282,8 @@
     "namingHelp": "Sugestões de nomes"
   },
   "client": {
+    "passwordShown": "A sua palavra-passe está visível",
+    "passwordHidden": "A sua palavra-passe está oculta",
     "fixBeforeSaving": "Corrija antes de guardar",
     "reviewLead": "Este dispositivo foi guardado antes de estas verificações existirem. Pode guardar outras alterações agora e corrigir estes pontos quando quiser.",
     "fixToSave_one": "Para guardar, corrija o {{count}} problema indicado acima.",

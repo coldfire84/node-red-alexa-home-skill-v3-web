@@ -591,6 +591,10 @@
     "typesHelp": "Minkä tyypin valitsen?"
   },
   "client": {
+    "showPassword": "Näytä",
+    "hidePassword": "Piilota",
+    "passwordShown": "Salasanasi näkyy",
+    "passwordHidden": "Salasanasi on piilotettu",
     "fixBeforeSaving": "Korjaa ennen tallentamista",
     "needsReview": "Tarkistettava",
     "deleteNamed": "Poistetaanko {{name}}?",

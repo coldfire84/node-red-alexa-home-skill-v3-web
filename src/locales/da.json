@@ -591,6 +591,10 @@
     "typesHelp": "Hvilken type skal jeg vælge?"
   },
   "client": {
+    "showPassword": "Vis",
+    "hidePassword": "Skjul",
+    "passwordShown": "Din adgangskode er synlig",
+    "passwordHidden": "Din adgangskode er skjult",
     "fixBeforeSaving": "Ret før du gemmer",
     "needsReview": "Skal gennemgås",
     "deleteNamed": "Slet {{name}}?",

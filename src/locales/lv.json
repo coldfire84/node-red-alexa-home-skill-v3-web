@@ -598,6 +598,10 @@
     "typesHelp": "Kuru veidu izvēlēties?"
   },
   "client": {
+    "showPassword": "Rādīt",
+    "hidePassword": "Slēpt",
+    "passwordShown": "Jūsu parole ir redzama",
+    "passwordHidden": "Jūsu parole ir paslēpta",
     "fixBeforeSaving": "Novērsiet pirms saglabāšanas",
     "needsReview": "Jāpārskata",
     "deleteNamed": "Dzēst {{name}}?",

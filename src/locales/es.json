@@ -598,6 +598,10 @@
     "typesHelp": "¿Qué tipo debo elegir?"
   },
   "client": {
+    "showPassword": "Mostrar",
+    "hidePassword": "Ocultar",
+    "passwordShown": "Tu contraseña está visible",
+    "passwordHidden": "Tu contraseña está oculta",
     "fixBeforeSaving": "Corrige antes de guardar",
     "needsReview": "Requiere revisión",
     "deleteNamed": "¿Eliminar {{name}}?",

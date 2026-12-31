@@ -38,7 +38,7 @@
       </div>
       <div class="field">
         <label for="password"><%= t('linking.password') %></label>
-        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required<% if (hasError) { %> aria-describedby="linking-error" aria-invalid="true"<% } %><% if (user || hasError) { %> autofocus<% } %>>
+        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required<% if (hasError) { %> aria-describedby="linking-error" aria-invalid="true"<% } %><% if (user || hasError) { %> autofocus<% } %>>
       </div>
       <div class="auth-actions">
         <button class="btn-pill btn-ink" type="submit"><%= t('linking.submit') %></button>

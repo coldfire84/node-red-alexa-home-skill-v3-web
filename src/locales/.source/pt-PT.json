@@ -103,6 +103,8 @@
   "client.fixToSave_one": "00a8c06b522c",
   "client.fixToSave_other": "096172d786c2",
   "client.nothingChanged": "33084de9b7ad",
+  "client.passwordHidden": "89bf8791470a",
+  "client.passwordShown": "ec735780170e",
   "client.passwordsDontMatch": "f694aaa8da2c",
   "client.registerFailed": "72f2a7add903",
   "client.reviewLead": "232811704d93",

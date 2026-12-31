@@ -87,6 +87,12 @@ const STATES = [
     run: "document.getElementById('submit').click(); await wait(1500);",
   },
   {
+    // A password typed and shown with the field's Show button
+    name: 'register-password-shown',
+    url: '/new-user',
+    run: "document.getElementById('password').value = 'Typed-Password-1'; document.getElementById('password-toggle').click(); await wait(300);",
+  },
+  {
     // A taken username (the admin test account's), so no account is
     // created
     name: 'register-username-taken',

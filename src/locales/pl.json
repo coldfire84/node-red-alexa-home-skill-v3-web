@@ -605,6 +605,10 @@
     "typesHelp": "Jaki typ wybrać?"
   },
   "client": {
+    "showPassword": "Pokaż",
+    "hidePassword": "Ukryj",
+    "passwordShown": "Hasło jest widoczne",
+    "passwordHidden": "Hasło jest ukryte",
     "fixBeforeSaving": "Popraw przed zapisaniem",
     "needsReview": "Do sprawdzenia",
     "deleteNamed": "Usunąć {{name}}?",
