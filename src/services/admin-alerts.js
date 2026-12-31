@@ -199,11 +199,13 @@ async function deliverAsync(auditId, now = Date.now()) {
         } else {
           state.tries = (state.tries || 0) + 1;
           await renew();
-          // The attempt is recorded before it is made
-          await AdminAudit.updateOne(
+          // The attempt is recorded before it is made, and only while this
+          // delivery still holds the lease: otherwise nothing is sent
+          const recorded = await AdminAudit.updateOne(
             { _id: claimed._id, lease, 'alerts.key': state.key },
             { $set: { 'alerts.$.state': 'sending', 'alerts.$.tries': state.tries } }
           );
+          if (!recorded.matchedCount) throw new LeaseLost();
           const ok = mail ? await sendOne(email, 'Admin password reset', bodyOf(claimed, username)) : false;
           state.state = ok ? 'sent' : state.tries >= MAX_TRIES ? 'gave-up' : 'failed';
         }
@@ -245,10 +247,10 @@ async function deliverAsync(auditId, now = Date.now()) {
   }
 }
 
-/** Shows a clean-up step that failed on the Admin pages. */
-function cleanupFailed(cleanup) {
+/** Shows a clean-up step that failed on the Admin pages. Resolves once it is saved. */
+async function cleanupFailed(cleanup) {
   const both = cleanup.links === 'failed' && cleanup.sessions === 'failed';
-  notifications.notify({
+  await notifications.notify({
     type: 'admin.password-cleanup',
     key: 'cleanup',
     facts: { step: both ? 'both' : cleanup.links === 'failed' ? 'links' : 'sessions', at: new Date() },

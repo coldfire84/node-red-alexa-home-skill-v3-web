@@ -211,6 +211,58 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     assert.equal((await AdminAudit.findById(cut._id).lean()).alert, 'gave-up');
   });
 
+  await t.test('a delivery that loses its lease before a send sends nothing and leaves the new lease', async () => {
+    const target = await fixtures.createUser({ admin: true });
+    const entry = await AdminAudit.create({ subject: 'admin-password', at: new Date(), action: 'reset-script', accountId: String(target._id), outcome: 'done', alert: 'pending', alerts: await alerts.recipientsAsync() });
+    const real = AdminAudit.updateOne;
+    let taken = false;
+    AdminAudit.updateOne = function (filter, update, ...rest) {
+      // Another delivery takes the entry over between the renewal and the
+      // record of the attempt
+      if (!taken && update && update.$set && update.$set['alerts.$.state'] === 'sending') {
+        taken = true;
+        return real.call(this, { _id: entry._id }, { $set: { lease: 'another delivery' } }).then(() => real.call(this, filter, update, ...rest));
+      }
+      return real.call(this, filter, update, ...rest);
+    };
+    const since = mail.length;
+    try {
+      await withMail(() => alerts.deliverAsync(String(entry._id)));
+    } finally {
+      AdminAudit.updateOne = real;
+    }
+    assert.ok(taken);
+    assert.equal(alertsTo(since).length, 0);
+    const after = await AdminAudit.findById(entry._id).lean();
+    assert.equal(after.lease, 'another delivery');
+    assert.ok(after.alerts.every((s) => s.state === 'pending'));
+  });
+
+  await t.test('a failed clean-up notification after the write is caught: the reset still reports reset', async () => {
+    const target = await fixtures.createUser({ admin: true });
+    const notifications = require(path.join(SRC, 'services', 'notifications'));
+    const realNotify = notifications.notify;
+    const realDelete = LostPassword.deleteMany;
+    notifications.notify = async () => {
+      throw new Error('notification store down');
+    };
+    LostPassword.deleteMany = () => Promise.reject(new Error('links store down'));
+    let result;
+    try {
+      // It resolves only once the notification is saved, so its caller sees a failure
+      const shown = alerts.cleanupFailed({ links: 'failed', sessions: 'done' });
+      assert.equal(typeof shown.then, 'function');
+      await assert.rejects(shown, /notification store down/);
+      result = await emailChange.resetAdminPasswordAsync(target._id, NEW_PASSWORD, { how: 'reset-script', alertLater: true });
+    } finally {
+      notifications.notify = realNotify;
+      LostPassword.deleteMany = realDelete;
+    }
+    assert.equal(result.outcome, 'reset');
+    assert.equal(result.cleanup.links, 'failed');
+    assert.ok(await passwordIs(target, NEW_PASSWORD));
+  });
+
   await t.test('the script reads the password with echo off and puts echo back when it stops', async () => {
     const { askHidden } = require(path.join(SRC, '..', 'scripts', 'reset-admin-password'));
     const fake = () => {
