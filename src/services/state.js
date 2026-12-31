@@ -15,6 +15,7 @@ const logger = require('../loaders/logger');
 const gHomeFunc = require('./func-ghome');
 const alexaFunc = require('./func-alexa');
 const buildChangeReport = alexaFunc.buildChangeReport;
+const splitChanged = alexaFunc.splitChanged;
 const homegraph = require('./homegraph');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
@@ -240,15 +241,19 @@ const waitingPayloads = (username, endpointId) => {
 const pendingForAccount = (username) => pendingByAccount.get(username) || 0;
 const pendingTotal = () => pendingCount;
 
-/** Starts the enabled reports for a stored change and notes how they end. */
-function startReports(key, user, device) {
+/**
+ * Starts the enabled reports for a stored change and notes how they end.
+ * previous: the state stored before the change (Alexa reports only what
+ * changed), or undefined to report every property as changed.
+ */
+function startReports(key, user, device, previous) {
   const seq = ++lastReportId;
   reportSeq.set(key, seq);
   const reports = [];
   // A reporter that throws counts as a failed report
   const start = (report) => {
     try {
-      return report(user, device);
+      return report(user, device, previous);
     } catch (e) {
       return Promise.reject(e);
     }
@@ -772,7 +777,13 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       var user = await Account.findOne({ username: username });
       // Send Google Home and Alexa state updates, as enabled (not
       // waited for; a failure is noted for the next message)
-      startReports(key, user, device);
+      // After a failed report Alexa is told everything again
+      startReports(
+        key,
+        user,
+        device,
+        reportFailed.has(key) ? undefined : storedState
+      );
       // Return Success
       return { outcome: 'updated' };
     }
@@ -890,7 +901,7 @@ const sendGoogleHomeState = async (user, device) => {
   return true;
 };
 
-const sendAlexaState = async (user, device) => {
+const sendAlexaState = async (user, device, previousState) => {
   try {
     // Limit state reporting to specific device types
     var enableDevTypeStateReport = false;
@@ -921,14 +932,24 @@ const sendAlexaState = async (user, device) => {
       }
     }
     if (
-      alexaReportState == true &&
+      alexaReporting.enabled == true &&
       sendAlexaStateUpdate == true &&
       enableDevTypeStateReport == true
     ) {
       var state = await alexaQueryDeviceState(device);
       if (state != undefined) {
-        var changeReport = buildChangeReport(device, state);
-        var result = await alexaSendState(user, changeReport);
+        // Changed properties in the report, the others in its context
+        var before =
+          previousState === undefined
+            ? undefined
+            : (await alexaQueryDeviceState(
+                withState(device, previousState)
+              )) || [];
+        var { changed, unchanged } = splitChanged(state, before);
+        // Nothing Alexa is told about changed (such as the volume)
+        if (!changed.length) return true;
+        var changeReport = buildChangeReport(device, changed, unchanged);
+        var result = await alexaReporting.send(user, changeReport);
         // A newer report replaced it (that one decides), or preview mode
         return !(
           result &&
@@ -937,7 +958,7 @@ const sendAlexaState = async (user, device) => {
         );
       }
     } else {
-      if (alexaReportState == false) {
+      if (alexaReporting.enabled == false) {
         logger.log('debug', '[State API] Alexa Report State DISABLED');
       }
     }
@@ -950,6 +971,20 @@ const sendAlexaState = async (user, device) => {
 
 // The report senders (tests replace them)
 const reporters = { google: sendGoogleHomeState, alexa: sendAlexaState };
+// Whether Alexa reports are sent, and the sender (tests replace them)
+const alexaReporting = {
+  enabled: alexaReportState,
+  send: (user, report) => alexaSendState(user, report),
+};
+
+/** A plain copy of a device with another state (at the device's time). */
+function withState(device, state) {
+  const copy = JSON.parse(JSON.stringify(device));
+  copy.state = Object.assign({}, state, {
+    time: copy.state ? copy.state.time : undefined,
+  });
+  return copy;
+}
 
 /** A copy of a stored state object without its time; {} when there is none. */
 function stateWithoutTime(state) {
@@ -978,6 +1013,8 @@ function getSafe(fn) {
 module.exports = {
   updateDeviceState,
   reporters,
+  alexaReporting,
+  sendAlexaState,
   pendingFor,
   pendingForAccount,
   pendingTotal,

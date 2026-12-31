@@ -463,8 +463,23 @@ const buildEndpointAsync = async (device, fixes) => {
   return endpoint;
 };
 
-// A ChangeReport for a device's changed properties (queryDeviceStateAsync)
-const buildChangeReport = (device, properties) => ({
+// Interfaces whose properties are sensor readings: their changes are
+// reported as PHYSICAL_INTERACTION, as in Amazon's MotionSensor,
+// ContactSensor and TemperatureSensor examples. Other changes keep
+// APP_INTERACTION ("Customer interaction with a device app",
+// Alexa.ChangeReport): the service cannot tell what changed them.
+const SENSOR_INTERFACES = [
+  'Alexa.MotionSensor',
+  'Alexa.ContactSensor',
+  'Alexa.TemperatureSensor',
+];
+
+// A ChangeReport for a device (queryDeviceStateAsync properties): "You
+// include only property values that changed in the Payload object", and
+// "Report the state of all other reportable properties" in context
+// (Alexa.ChangeReport). changed must hold at least one property.
+const buildChangeReport = (device, changed, unchanged = []) => ({
+  context: { properties: unchanged },
   event: {
     header: {
       namespace: 'Alexa',
@@ -482,13 +497,33 @@ const buildChangeReport = (device, properties) => ({
     payload: {
       change: {
         cause: {
-          type: 'APP_INTERACTION',
+          type: changed.some((p) => SENSOR_INTERFACES.includes(p.namespace))
+            ? 'PHYSICAL_INTERACTION'
+            : 'APP_INTERACTION',
         },
-        properties: properties,
+        properties: changed,
       },
     },
   },
 });
+
+// Properties (queryDeviceStateAsync) split into those whose value differs
+// from before (or that are new) and the rest. With nothing known of
+// before (previous not an array), every property is changed.
+const splitChanged = (properties, previous) => {
+  if (!Array.isArray(previous)) return { changed: properties, unchanged: [] };
+  const key = (p) => p.namespace + '/' + (p.instance || '') + '/' + p.name;
+  const before = new Map(
+    previous.map((p) => [key(p), JSON.stringify(p.value)])
+  );
+  const changed = [];
+  const unchanged = [];
+  for (const p of properties) {
+    if (before.get(key(p)) === JSON.stringify(p.value)) unchanged.push(p);
+    else changed.push(p);
+  }
+  return { changed, unchanged };
+};
 
 // Send an out-of-band state report (ChangeReport) to Alexa: queued, a few
 // at a time, the latest per endpoint (state-report-queue.js)
@@ -1510,6 +1545,7 @@ function getSafe(fn) {
 module.exports = {
   buildEndpointsAsync,
   buildChangeReport,
+  splitChanged,
   queryDeviceStateAsync,
   requestAccessTokenAsync,
   sendStateAsync,
