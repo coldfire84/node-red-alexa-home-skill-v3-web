@@ -27,8 +27,12 @@ under. The web container is `red`, as on the other operations pages.
 - **Deleting an account** now tells Alexa (a DeleteReport for each device)
   and Google Home (the account is removed from Home Graph), so the devices
   leave the person's Alexa and Google Home apps. What the web app has
-  queued for the account is dropped first, and a Google Home delete not
-  done in time is tried again hourly.
+  queued for the account is dropped first, and a send already under way
+  is waited for, so the DeleteReport comes last; if it is still going when
+  a try must start, neither call is made in the wait. A Google Home delete
+  not done in the wait is tried again hourly once the account is gone. A
+  deletion run by the script in its own process does not drop the web
+  app's queue.
 - Devices deleted here that Alexa still lists are sent to Alexa again as
   deleted.
 - Account linking is refused when the redirect URL does not exactly match
@@ -51,11 +55,13 @@ under. The web container is `red`, as on the other operations pages.
   which replaces Statistics (`/admin/stats` redirects to it): service
   health, each platform, the runtime, traffic and the bridges. Accounts and
   Devices have views, search, sorting and, on Accounts, an open row per
-  account with its last 30 days and its bridges. A search is sent in the
-  form, not the address bar, so an email address stays out of URLs and
-  proxy logs. Every change on the Admin pages needs the session's CSRF
-  token as well as the same-site origin check; after the release, reload
-  any Admin page left open from before. OAuth services shows the
+  account with its last 30 days and its bridges. The search form sends the
+  term in the form body, so an email address searched there stays out of
+  URLs and proxy logs; a search typed in the address bar stays in the URL.
+  Every change from a signed-in session, on any page, needs the session's
+  CSRF token as well as the same-site origin check (the exemptions are
+  listed in `src/services/csrf.js`); after the release, reload any page
+  left open from before. OAuth services shows the
   linked accounts per client. The scheduled tasks are renamed (Refresh
   analytics, Find unused accounts, Delete unused accounts) and the Unused
   accounts page is now the Delete unused accounts task page.

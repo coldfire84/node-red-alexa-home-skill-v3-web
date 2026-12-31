@@ -16,11 +16,21 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   and account history start on that date.
 - Deleting an account tells Alexa and Google Home, inside the deletion's
   wait. What the web app has queued for the account is dropped first, and
-  a Google Home delete not done in time is tried again every hour.
-- Every change on the Admin pages needs the session's CSRF token, as well
-  as the same-site origin check.
-- Admin searches are sent in the form, so an email address stays out of
-  URLs and logs. `METRICS_HOST` accepts only a loopback address.
+  a send already under way is waited for, so the DeleteReport comes last.
+  If that send is still going when a try must start, neither call is made
+  in the wait. A Google Home delete not done in the wait is tried again
+  every hour once the account is gone. A deletion run by the script in
+  its own process does not drop the web app's queue.
+- Every change from a signed-in session needs the session's CSRF token,
+  as well as the same-site origin check and the SameSite=Lax cookie. Only
+  sign-in, sign-up, the emailed-code forms, sign-out and the privacy
+  notice's Dismiss (which check the token themselves), and the OAuth token
+  endpoint and the Alexa, Google and add-in APIs (bearer tokens) are
+  exempt.
+- The Admin search forms are sent in the form body, so an email address
+  searched there stays out of URLs and logs. A search typed in the address
+  bar stays in the URL. `METRICS_HOST` accepts only a loopback address.
+- Early answers load at most 200,000 bridge records, the newest first.
 - Devices deleted here that Alexa still lists are sent to Alexa again.
 - Account linking needs an exact redirect URL match.
 - Clearer messages in all 15 languages.
