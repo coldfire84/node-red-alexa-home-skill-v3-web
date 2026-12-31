@@ -1,6 +1,7 @@
 # The broker permission test stack (test/broker/run.js starts and removes
-# it). Images are pinned by digest: the broker is the image production runs
-# (iegomez/mosquitto-go-auth 1.9.1-mosquitto_1.6.14), MongoDB holds the
+# it). Images are pinned by digest: the broker is
+# iegomez/mosquitto-go-auth 1.9.1-mosquitto_1.6.14 (match it to the broker
+# you deploy), MongoDB holds the
 # accounts and ACL documents it reads. Ports are on 127.0.0.1 only.
 services:
   mongo:

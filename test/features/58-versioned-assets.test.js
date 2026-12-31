@@ -143,6 +143,29 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     }
   });
 
+  await t.test('an in-place edit that keeps the size and time never puts new bytes under the old hash', async () => {
+    const name = 'js/zz-assets-same-' + process.pid + '.js';
+    const file = path.join(STATIC, name);
+    const body = (r) => r.buffer(true).parse((res, cb) => { const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => cb(null, Buffer.concat(chunks))); });
+    try {
+      fs.writeFileSync(file, 'one-one');
+      const when = new Date('2026-01-01T00:00:00Z');
+      fs.utimesSync(file, when, when);
+      const url = assets.asset('/static/' + name);
+      assert.equal(url.split('?v=')[1], hashOf('one-one'));
+      // Edited in place: the same size and modification time, so the
+      // file's stat cannot tell
+      fs.writeFileSync(file, 'two-two');
+      fs.utimesSync(file, when, when);
+      const res = await body(request(app).get(url));
+      assert.equal(res.status, 200);
+      if (res.headers['cache-control'] === YEAR) assert.equal(hashOf(res.body), url.split('?v=')[1], 'kept for a year only with the bytes that were hashed');
+      assert.equal(res.body.toString(), 'one-one');
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+
   await t.test('other spellings of one address share one cache entry and one hash', async () => {
     const v = assets.versionOf('/static/css/site.css');
     const before = assets.known.size;

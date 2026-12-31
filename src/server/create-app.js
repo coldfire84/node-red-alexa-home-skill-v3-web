@@ -324,14 +324,15 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(csrf.keyedBy(cookieSecret));
   app.use(csrf.exposeToken);
   // Configure static content
-  // A file asked for at its current version (asset() in the views) may be
-  // kept for a year: set as the file is sent, when the version is that of
-  // the file sent (services/assets.js served)
-  const versioned = { setHeaders: assets.served };
+  // A file asked for at its current version (asset() in the views) is
+  // sent from the bytes that were hashed and may be kept for a year
+  // (services/assets.js versioned)
+  app.use('/static', assets.versioned());
   // The device rules the server applies, for the portal's device form
   app.get(deviceRulesBrowser.PATH, (req, res) => {
-    assets.servedBuilt(req, res, deviceRulesBrowser.PATH);
-    res.type('application/javascript').send(deviceRulesBrowser.browserSource());
+    const source = deviceRulesBrowser.browserSource();
+    assets.servedBuilt(req, res, source);
+    res.type('application/javascript').send(source);
   });
   // Fonts and photos almost never change, so browsers and Cloudflare may keep
   // them: fonts for 30 days, photos for 7. A replaced font or photo needs a new
@@ -345,7 +346,7 @@ function createApp({ sessionStore, cookieSecret }) {
     '/static/images/photos',
     express.static(path.join(INTERFACES_DIR, 'static', 'images', 'photos'), { maxAge: '7d' })
   );
-  app.use('/static', express.static(path.join(INTERFACES_DIR, 'static'), versioned));
+  app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
   // Octicons, found from the package (not the working directory): the
   // pages no longer use them, but old e-mails and cached pages may
   const octicons = path.join(
@@ -360,14 +361,13 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(
     '/static/vendor/bootstrap',
     express.static(
-      path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist'),
-      versioned
+      path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist')
     )
   );
   app.use(
     '/static/vendor/jquery',
     // jQuery 4 exports only its entry points; they are in the same dist folder
-    express.static(path.dirname(require.resolve('jquery')), versioned)
+    express.static(path.dirname(require.resolve('jquery')))
   );
   // robots.txt: the same text the express-robots-txt package served
   // (preview mode: no crawling at all)

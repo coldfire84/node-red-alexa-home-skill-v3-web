@@ -1,10 +1,10 @@
 # Broker permission tests
 
 These tests check what each account can and cannot do on the MQTT broker,
-against the broker production runs: the
+against a real broker: the
 `iegomez/mosquitto-go-auth:1.9.1-mosquitto_1.6.14` image (pinned by
-digest in `compose.yaml`) with its MongoDB backend and the production
-configuration in `mosquitto.conf`. They are separate from `npm test`,
+digest in `compose.yaml`; change it to match the broker you deploy) with
+its MongoDB backend and the broker configuration in `mosquitto.conf`. They are separate from `npm test`,
 which stubs the broker.
 
 ## Run
