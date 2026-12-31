@@ -17,7 +17,12 @@ npm run test:broker                           # ACL cache 2 s, about 1 minute
 BROKER_CACHE_SECONDS=30 npm run test:broker   # the production cache, about 5 minutes
 node test/broker/run.js --list                # print the matrix, start nothing
 node test/broker/run.js --keep                # leave the stack and its files
+BROKER_TEST_MONGO_IMAGE=docker.io/library/mongo:8.0.40 npm run test:broker   # another MongoDB
 ```
+
+MongoDB is the production version (5.0.11, pinned by digest) unless
+`BROKER_TEST_MONGO_IMAGE` names another image, for a server upgrade:
+go-auth reads the documents with its own, older Go driver.
 
 Each run starts its own stack (a compose project of its own, on free
 ports on 127.0.0.1; `BROKER_TEST_MQTT_PORT` and `BROKER_TEST_MONGO_PORT`
