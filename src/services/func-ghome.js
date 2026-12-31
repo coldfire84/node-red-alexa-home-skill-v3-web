@@ -141,7 +141,15 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       if (trait == 'action.devices.traits.OpenClose') {
-        dev.openPercent = device.state.rangeValue;
+        if (synced.type == 'action.devices.types.SENSOR') {
+          // A contact sensor: Alexa's DETECTED is open ("the two pieces of
+          // the sensor aren't in contact"), NOT_DETECTED closed
+          var contact = (device.state || {}).contact;
+          if (contact == 'DETECTED') dev.openPercent = 100;
+          else if (contact == 'NOT_DETECTED') dev.openPercent = 0;
+        } else {
+          dev.openPercent = device.state.rangeValue;
+        }
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
       if (trait == 'action.devices.traits.TemperatureSetting') {
@@ -281,6 +289,21 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
           return { status: false, response: errResponse };
         }
       }
+    }
+    // A contact sensor takes no commands (its OpenClose is query-only):
+    // "functionNotSupported" ("the device doesn't have the requested
+    // capability")
+    if (
+      Array.isArray(dbDevice.displayCategories) &&
+      dbDevice.displayCategories.indexOf('CONTACT_SENSOR') > -1
+    ) {
+      return {
+        status: false,
+        response: {
+          requestId: req.body.requestId,
+          payload: { errorCode: 'functionNotSupported' },
+        },
+      };
     }
     // Handle 2FA requirement
     var hasRequire2FA = getSafe(() => dbDevice.attributes.require2FA);
@@ -482,6 +505,16 @@ const buildSyncDeviceAsync = async (device) => {
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
     attributes.sceneReversible = false;
   }
+  // OpenClose for a contact sensor: open or closed only, and read only
+  // (queryOnlyOpenClose: "can only be queried for state information and
+  // cannot be controlled")
+  if (
+    type == 'action.devices.types.SENSOR' &&
+    traits.indexOf('action.devices.traits.OpenClose') > -1
+  ) {
+    attributes.discreteOnlyOpenClose = true;
+    attributes.queryOnlyOpenClose = true;
+  }
   // TransportControl: transportControlSupportedCommands is required. The
   // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
   // Previous (the set in Google's sample)
@@ -588,6 +621,13 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'action.devices.traits.InputSelector';
   } else if (capability == 'PlaybackController') {
     return 'action.devices.traits.MediaState';
+  } else if (
+    capability == 'ContactSensor' &&
+    type == 'action.devices.types.SENSOR'
+  ) {
+    // Google's sensor guide: "window sensors should use the OpenClose trait
+    // with the queryOnlyOpenClose attribute set to true"
+    return 'action.devices.traits.OpenClose';
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
@@ -617,6 +657,8 @@ const gHomeReplaceType = async (type) => {
   // Limit supported device types, add new ones here
   if (type == 'ACTIVITY_TRIGGER') {
     return 'action.devices.types.SCENE';
+  } else if (type == 'CONTACT_SENSOR') {
+    return 'action.devices.types.SENSOR';
   } else if (type == 'EXTERIOR_BLIND') {
     return 'action.devices.types.AWNING';
   } else if (type == 'FAN') {

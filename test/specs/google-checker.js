@@ -289,6 +289,7 @@ const TRAITS = {
 // Device type pages under developers.home.google.com/cloud-to-cloud/guides
 const TYPES = [
   'SCENE',
+  'SENSOR',
   'AWNING',
   'FAN',
   'BLINDS',
