@@ -238,13 +238,6 @@ const STATES = [
     as: 'admin',
     run: "document.querySelector('input[role=switch][data-action=enabled]').click(); await wait(300); if (!document.querySelector('dialog[open]')) throw new Error('no dialog');",
   },
-  // Count again: asks the local stack for a run, and the page says so
-  {
-    name: 'admin-stats-count-again',
-    url: '/admin/stats',
-    as: 'admin',
-    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
-  },
   // Run now on Find unused accounts (the count Unused accounts had): asks
   // the local stack for a run; the page loads again and says it is running.
   // Once a run is under way the button is off and the page already says so

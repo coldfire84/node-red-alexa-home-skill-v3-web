@@ -71,7 +71,7 @@ module.exports = async (t, { app, broker, SRC }) => {
 
   await t.test('preview mode: Service analytics counts when opened, and the count tasks store nothing', async () => {
     for (const page of preview.countPages)
-      assert.deepEqual(page, { status: 200, counted: true, countAgainLink: true, countTaskButton: false });
+      assert.deepEqual(page, { status: 200, counted: true, countAgain: false, countTaskButton: false });
     assert.deepEqual(preview.countRun, {
       stats: '409 Tasks run only on the live site.',
       unused: '409 Tasks run only on the live site.',

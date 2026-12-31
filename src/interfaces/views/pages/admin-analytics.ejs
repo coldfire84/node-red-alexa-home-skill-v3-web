@@ -484,15 +484,6 @@
     </details>
     </div>
   </section>
-
-  
-
-  <% if (count.preview) { %>
-  <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/analytics?refresh=1">Count again</a></p>
-  <% } else { %>
-  <%- include('../fragments/count-again', { count: Object.assign({ prefix: 'Dates are UTC. ' }, count) }) %>
-  <% } %>
 </div>
 </main>
-<% if (!count.preview) { %><script src="/static/js/admin-count.js"></script><% } %>
 <%- include('../fragments/footer'); -%>

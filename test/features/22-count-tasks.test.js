@@ -387,7 +387,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal(counted, 0);
   });
 
-  await t.test('Count again starts the task with Run now; the run shows who started it, and the page the new figures', async () => {
+  await t.test('Run now starts the count task; the run shows who started it, and the page the new figures', async () => {
     await clean();
     await adminStats.countAndSaveAsync();
     const first = await CountResult.findById('statistics').lean();
@@ -401,10 +401,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const asked = await post(agent, '/admin/tasks/refresh-analytics/run', { mode: 'apply' });
     assert.equal(asked.status, 200, JSON.stringify(asked.body));
     assert.equal(asked.body.requested, true);
-    // Waiting: the page says a count is in progress, and Count again waits
+    // Waiting: the page says a count is in progress
     let page = await agent.get('/admin/analytics');
     assert.match(page.text, /A count is in progress\. The new figures show when it finishes\. <a href="\/admin\/analytics">Reload the page<\/a> to see them\./);
-    assert.match(page.text, /data-count-start disabled>Count again<\/button>/);
+    assert.doesNotMatch(page.text, /Count again/);
     await tasks.tick();
     const run = await TaskRun.findOne({ task: 'refresh-analytics' }).lean();
     assert.deepEqual([run.mode, run.trigger, run.by, run.status], ['apply', 'admin', admin.username, 'ok']);
@@ -416,7 +416,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.ok(second.at >= first.at);
     page = await agent.get('/admin/analytics');
     assert.doesNotMatch(page.text, /data-counting/);
-    assert.ok(page.text.includes('<time datetime="' + second.at.toISOString() + '">'));
+    const F = require(path.join(SRC, 'services', 'admin-format'));
+    assert.ok(page.text.includes('<span class="stamp">Figures to ' + F.when(second.value.computedAt) + '</span>'));
     // The run history on the task page has the summary in words
     const taskPage = await agent.get('/admin/tasks/refresh-analytics');
     assert.match(taskPage.text, /<span class="sec">[\d,]+ accounts?, [\d,]+ devices?<\/span>/);
@@ -433,7 +434,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await clean();
   });
 
-  await t.test('Count again on the page: the script asks for Run now and says the figures show when the count finishes', async () => {
+  await t.test('Count now on the page: the script asks for Run now and says the figures show when the count finishes', async () => {
     const vm = require('vm');
     const fs = require('fs');
     const js = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'js', 'admin-count.js'), 'utf8');

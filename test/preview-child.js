@@ -213,8 +213,8 @@ async function main() {
     const statsPage = await agent.get('/admin/analytics').set('Accept', 'text/html');
     out.countPages = [statsPage].map((p) => ({
       status: p.status,
-      counted: /Counted at <time/.test(p.text),
-      countAgainLink: /\?refresh=1">Count again<\/a>/.test(p.text),
+      counted: /<span class="stamp">Figures to [^<]+<\/span>/.test(p.text),
+      countAgain: /Count again/.test(p.text),
       countTaskButton: /data-count-task=/.test(p.text),
     }));
     out.countRun = {
