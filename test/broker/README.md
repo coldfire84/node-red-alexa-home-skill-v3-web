@@ -49,13 +49,19 @@ and check is as expected.
    list. Each must turn exactly the rows it predicts from deny to allow
    and change nothing else; once it is removed, every row must be as
    before.
-5. **ACL cache**: deletes two acc 3 documents while alice is connected.
+5. **Configuration reload** (`reload.js`): writes `log_type all` into
+   the broker's configuration and sends SIGHUP. A new connection must
+   then log debug lines, and an account connected before the reload must
+   still be connected, publish and receive on its existing subscription.
+   The production configuration is written back with a second SIGHUP, and
+   a new connection must log no debug lines.
+6. **ACL cache**: deletes two acc 3 documents while alice is connected.
    A publish on her connection and delivery on her existing subscription
    must stop within the cache time plus 2 s, and an account never used
    before (nothing cached for it) must be refused at once; its login,
    publish and next answer must all succeed for that to count. With the production cache both kept working for
    about 30 s.
-6. **Availability and early answers** (`availability.js`): a web app set
+7. **Availability and early answers** (`availability.js`): a web app set
    up as `src/loaders/mqtt.js` sets it up, with the early-answer view of
    `src/services/fast-answers.js`, and accounts acting as add-in 0.5
    installs. A replay of 3,000 retained availability messages must arrive
@@ -67,7 +73,7 @@ and check is as expected.
    offline; a reconnect inside the grace period and a same-client-ID
    takeover never answer early; after a broker restart an install that does
    not come back keeps its account waiting. It restarts the broker.
-7. **Admin role and the service password** (`admin-role.js`), last, as it
+8. **Admin role and the service password** (`admin-role.js`), last, as it
    changes the service account's password: an ordinary account that
    connects is refused once `scripts/grant-admin.js --apply` has made it an
    admin, and still refused after `--legacy-superuser` (the superuser flag

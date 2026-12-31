@@ -6,8 +6,9 @@
 // MongoDB, on 127.0.0.1), seeds it through the app's own code (seed.js)
 // and migrations, checks the guards in front of the broker, runs every
 // row of matrix.js in each permission state, checks that the matrix
-// notices loosened rules exactly, and checks that a removed permission
-// stops working within the ACL cache time. Removes the stack at the end.
+// notices loosened rules exactly, checks that a removed permission
+// stops working within the ACL cache time, and that a configuration
+// reload keeps clients connected. Removes the stack at the end.
 // See README.md.
 //
 //   npm run test:broker                          ACL cache 2 s
@@ -40,6 +41,7 @@ const {
 } = require('./probe');
 const { byId, ORDINARY } = require('./principals');
 const { availabilityChecksAsync } = require('./availability');
+const { reloadChecksAsync } = require('./reload');
 const { adminRoleChecksAsync } = require('./admin-role');
 
 const REPO = path.join(__dirname, '..', '..');
@@ -735,6 +737,17 @@ async function main() {
     await script('narrow-broker-acls.js', '--rollback', '--apply');
     await cacheWait();
     await runState('rolled-back');
+    log('Configuration reload (SIGHUP) with a changed log_type');
+    await reloadChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      probe,
+      judge,
+      confFile: path.join(workDir, 'mosquitto.conf'),
+      logFile: logFile(),
+      sighupBrokerAsync: async () => {
+        composeRun('kill', '-s', 'SIGHUP', 'broker');
+      },
+    });
     log('ACL cache');
     await cacheCheckAsync(probe, db);
     probe.log.poll();
