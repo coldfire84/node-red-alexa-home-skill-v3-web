@@ -279,6 +279,12 @@ if (!preview.enabled()) {
   // Two copies of one install replacing each other (email off unless
   // EMAIL_DUPLICATE_INSTALLS=1)
   duplicateInstalls.attach(mqtt.mqttClient);
+  // Bridge records: each Node-RED bridge's status and since when (off
+  // unless RECORD_BRIDGES=1); early answers read them for rules 3 to 5
+  const bridges = require('./services/bridges');
+  bridges.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
+  require('./services/fast-answers').settings.bridgeRecords =
+    bridges.recordsForFastAnswers();
   // Early answers for commands that will obviously fail (off unless
   // FAST_ANSWERS or FAST_ANSWERS_SILENT is log or on)
   require('./services/fast-answers').attach(mqtt.mqttClient, {

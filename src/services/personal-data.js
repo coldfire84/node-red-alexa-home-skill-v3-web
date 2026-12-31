@@ -49,6 +49,7 @@ const stateMessages = lazy('./state-messages');
 const fastAnswers = lazy('./fast-answers');
 const activity = lazy('./activity');
 const recentCommands = lazy('./recent-commands');
+const bridges = lazy('./bridges');
 const accountMail = lazy('./account-mail');
 
 // What remove() and count() read from the account
@@ -154,6 +155,34 @@ const STORES = [
     exported: ['recentCommands'],
     stage: 'before',
     remove: async (account) => recentCommands().forget(account._id),
+  },
+  {
+    name: 'bridgesPending',
+    label: 'Bridge status not yet written',
+    collections: [],
+    holds:
+      "A change in a Node-RED bridge's status held in memory for up to 30 seconds before it is written",
+    // The export writes them first, then reads the bridge records
+    exported: ['bridges'],
+    stage: 'before',
+    // Dropped, and nothing new is written for the account for an hour;
+    // every write also checks the account and the deletion record
+    remove: async (account) => bridges().forgetAccount(account),
+  },
+  {
+    name: 'bridges',
+    label: 'Node-RED bridges',
+    collections: ['bridges'],
+    holds:
+      'Each Node-RED bridge using add-in 0.5 or later: the ID the add-in made, the add-in version, how many devices it has, a short hash of the id of its current run, whether it is online, offline or unknown and since when, and when it was online in the last 30 days. One more record when an older add-in answers for the account, with when it last did',
+    exported: ['bridges'],
+    stage: 'records',
+    // The second pass waits (at most 10 s) for a write already under way
+    remove: async (account, { again } = {}) => {
+      if (again) await bridges().idleAsync(10000);
+      await bridges().removeAsync(account);
+    },
+    count: (account) => bridges().countAsync(account),
   },
   {
     name: 'activity',

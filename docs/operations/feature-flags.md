@@ -15,6 +15,7 @@ gives each default.
 | `FAST_ANSWERS_SILENT`      | Environment variable                            | Unset (`off`)          | The same for accounts with no add-in 0.5 install whose Node-RED has not answered 3 commands and sent nothing for 10 minutes. `log` only counts. `on` answers, and still sends one command a minute.        |
 | `OAUTH_REDIRECT_CHECK`     | Environment variable                            | Unset (refuse)         | Refuses an account linking code exchange whose redirect_uri differs from the one the code was issued for. Set it to `log` to only log the difference and answer, as 0.61 did. See [Account linking](account-linking-0.60.md). |
 | `RECORD_TRAFFIC`           | Environment variable                            | Unset (off)            | Records account history: per account and day, commands by result, state updates and other requests, and command times, written once an hour to `accountdays` (kept 30 days), running totals on the account, and the last 20 commands in memory. Set it to `1` to switch it on. |
+| `RECORD_BRIDGES`           | Environment variable                            | Unset (off)            | Records each Node-RED bridge's status (online, offline or unknown) and since when, in `bridges`, for My Devices and for the early-answer rules for offline bridges and devices. Set it to `1` to switch it on. See [Bridges](bridges.md). |
 | `METRICS_PORT`             | Environment variable                            | `9464`                 | The port of the internal metrics endpoint. `0` turns it off. Never publish it. See [Service metrics](metrics.md).                                                                                              |
 | `METRICS_HOST`             | Environment variable                            | `127.0.0.1`            | The address the internal metrics endpoint binds to. Leave it at `127.0.0.1`. See [Service metrics](metrics.md).                                                                                                |
 | `MAIL_FROM`                | Environment variable                            | Unset (`MAIL_USER`)    | The From address of the service's email. `MAIL_USER` stays the SMTP login. Unset, email goes from `MAIL_USER` as before.                                                                                     |
@@ -56,9 +57,9 @@ answer never stops a device.
    `noAnswer` how many got no answer. `contradicted` should be 0 or close
    to it.
 3. Set `FAST_ANSWERS_SILENT=on`. `FAST_ANSWERS=on` also needs the Lambda
-   change that reads the web's error field, and the install records that a
-   later change stores. Until those records exist, the rules for offline
-   installs and devices stay off, in both modes.
+   change that reads the web's error field, and `RECORD_BRIDGES=1`.
+   Without bridge records, the rules for offline bridges and devices stay
+   off, in both modes.
 
 To roll back, set both to `off` and restart. Nothing is stored.
 

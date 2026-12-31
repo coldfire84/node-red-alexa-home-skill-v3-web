@@ -91,7 +91,7 @@ async function webAsync(url, watch = new Set()) {
     now: () => Date.now() + web.offset,
     fastMode: () => 'on',
     silentMode: () => 'off',
-    installRecords: { enabled: () => true, loadAsync: async () => [], noteLegacy: () => {} },
+    bridgeRecords: { enabled: () => true, loadAsync: async () => [], noteLegacy: () => {} },
     recentIncident: () => false,
     serviceUser: () => byId.service.username,
   });
