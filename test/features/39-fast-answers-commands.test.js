@@ -85,7 +85,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     send('availability/platform', { schema: 1, status: 'online', since: new Date().toISOString() }, true);
     assert.equal(fa.summary().settled, true);
 
-    await t.test('Alexa: every install offline answers BRIDGE_UNREACHABLE at once, and the command is still sent', async () => {
+    await t.test('Alexa: every bridge offline answers BRIDGE_UNREACHABLE at once, and the command is still sent', async () => {
       const a = await account('Offline');
       online(a.user, A, [a.plug.endpointId]);
       offline(a.user, A);
@@ -112,7 +112,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal((await waited).status, 200);
     });
 
-    await t.test('Alexa: a device no online install lists answers ENDPOINT_UNREACHABLE', async () => {
+    await t.test('Alexa: a device no online bridge lists answers ENDPOINT_UNREACHABLE', async () => {
       const a = await account('Unlisted');
       online(a.user, A, [a.lamp.endpointId]);
       const before = publishedTo(a, a.plug).length;
@@ -207,7 +207,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(earlyCount('device_not_listed', 'on', 'contradicted'), 1);
     });
 
-    await t.test('Google: every install offline answers deviceOffline for each device at once', async () => {
+    await t.test('Google: every bridge offline answers deviceOffline for each device at once', async () => {
       const a = await account('GoogleOffline');
       online(a.user, A, [a.plug.endpointId]);
       online(a.user, B, [a.lamp.endpointId]);

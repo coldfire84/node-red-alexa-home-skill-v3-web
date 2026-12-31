@@ -1,8 +1,8 @@
 'use strict';
 // Early answers (services/fast-answers.js): each rule and each case that
 // waits, the settled view after a broker connect, the broker's start, the
-// older add-in mark (the installId marker and the fallback), install
-// records loaded at start, duplicate-install incidents, the circuit for
+// older add-in mark (the installId marker and the fallback), bridge
+// records loaded at start, duplicate-bridge incidents, the circuit for
 // Node-RED not answering (rule 7), early-answer records (contradicted and
 // noAnswer), caps, forgetting an account and the counted label sets.
 // Through a fake MQTT client and a fake clock; the commands through the
@@ -133,7 +133,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(silentOnly.decide('bob', 1, { connected: false }), null);
   });
 
-  await t.test('rule 4: every known install offline for 15 s answers BRIDGE_UNREACHABLE', async () => {
+  await t.test('rule 4: every known bridge offline for 15 s answers BRIDGE_UNREACHABLE', async () => {
     const v = await ready();
     v.online('alice', A, ['1']);
     v.offline('alice', A);
@@ -152,7 +152,7 @@ module.exports = async (t, { SRC }) => {
     v.online('alice', A, ['1']);
     v.advance(20000);
     assert.equal(v.rule('alice', 1), 'wait');
-    // Two installs: one offline, one unknown (not reconfirmed): wait
+    // Two bridges: one offline, one unknown (not reconfirmed): wait
     v.online('alice', B, ['1']);
     v.offline('alice', A);
     v.advance(20000);
@@ -169,7 +169,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(w.count('bridge_offline', 'log', 'would_answer'), 1);
   });
 
-  await t.test('waits with no bridge records, one unknown install, or the view not settled', async () => {
+  await t.test('waits with no bridge records, one unknown bridge, or the view not settled', async () => {
     // No bridge records stored: rules 3 to 5 are off
     const none = await ready({ records: false });
     none.online('alice', A, ['1']);
@@ -177,7 +177,7 @@ module.exports = async (t, { SRC }) => {
     none.advance(MINUTE);
     assert.equal(none.rule('alice', 1), 'wait');
     assert.equal(none.rule('alice', 2), 'wait');
-    // An account the view has no install for (an older add-in, or nothing
+    // An account the view has no bridge for (an older add-in, or nothing
     // connected) is rule 7's, which is off here
     const v = await ready();
     assert.equal(v.rule('nobody', 1), 'wait');
@@ -201,7 +201,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(u.rule('erin', 1), 'wait');
   });
 
-  await t.test('rule 5: no online install lists the device answers ENDPOINT_UNREACHABLE', async () => {
+  await t.test('rule 5: no online bridge lists the device answers ENDPOINT_UNREACHABLE', async () => {
     const v = await ready();
     v.online('alice', A, ['1', '2']);
     assert.equal(v.rule('alice', 1), 'wait', 'listed');
@@ -211,14 +211,14 @@ module.exports = async (t, { SRC }) => {
     v.online('alice', A, ['007']);
     assert.equal(v.rule('alice', 7), 'wait');
     assert.equal(v.rule('alice', '7'), 'wait');
-    // A second install that left its list out: wait
+    // A second bridge that left its list out: wait
     v.online('alice', B);
     assert.equal(v.rule('alice', 3), 'wait');
-    // The second install lists it
+    // The second bridge lists it
     v.online('alice', B, ['3']);
     assert.equal(v.rule('alice', 3), 'wait');
     assert.equal(v.rule('alice', 4), 'device_not_listed');
-    // One install offline inside its grace period: wait
+    // One bridge offline inside its grace period: wait
     v.offline('alice', B);
     assert.equal(v.rule('alice', 4), 'wait');
     v.advance(16000);
@@ -235,7 +235,7 @@ module.exports = async (t, { SRC }) => {
 
   await t.test('after a broker start, replayed device lists are trusted only after 10 minutes', async () => {
     // The broker started a minute ago: a replayed list may be older than
-    // what the install last sent
+    // what the bridge last sent
     const v = setup();
     await v.fa.loadRecordsAsync();
     v.connect();
@@ -358,7 +358,7 @@ module.exports = async (t, { SRC }) => {
     v.offline('alice', A);
     v.advance(16000);
     assert.equal(v.rule('alice', 1), 'bridge_offline');
-    // A state message while no install is online, without the marker:
+    // A state message while no bridge is online, without the marker:
     // an older add-in answers for the account
     v.state('alice', 1);
     assert.equal(v.rule('alice', 1), 'wait');
@@ -380,22 +380,22 @@ module.exports = async (t, { SRC }) => {
     w.offline('bob', A);
     w.advance(16000);
     assert.equal(w.rule('bob', 1), 'bridge_offline');
-    // The marker of an install the view does not know is still a marker
+    // The marker of a bridge the view does not know is still a marker
     w.state('bob', 1, { installId: B });
     assert.equal(w.rule('bob', 1), 'bridge_offline');
 
     // Fallback (a 0.5 pre-release without the marker): unmarked traffic
-    // while an install is online is taken to be that install's
+    // while a bridge is online is taken to be that bridge's
     const x = await ready();
     x.online('carol', A, ['1']);
     x.state('carol', 1);
     assert.equal(x.rule('carol', 2), 'device_not_listed', 'not marked');
-    // Once that install has sent the marker, unmarked traffic is another
+    // Once that bridge has sent the marker, unmarked traffic is another
     // add-in's
     x.state('carol', 1, { installId: A });
     x.state('carol', 1);
     assert.equal(x.rule('carol', 2), 'wait', 'marked as older add-in');
-    // Fallback marks only traffic with no install online
+    // Fallback marks only traffic with no bridge online
     const y = await ready();
     y.online('dave', A, ['1']);
     y.response('dave', 1, 'y');
@@ -404,7 +404,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(y.rule('dave', 1), 'bridge_offline');
     y.response('dave', 1, 'z');
     assert.equal(y.rule('dave', 1), 'wait');
-    // Not while the view is not settled: an online install may not be
+    // Not while the view is not settled: an online bridge may not be
     // replayed yet
     const z = setup();
     await z.fa.loadRecordsAsync();
@@ -427,8 +427,8 @@ module.exports = async (t, { SRC }) => {
     v.state('bob', 1);
     v.marker();
     v.online('alice', A, ['1']);
-    assert.equal(v.rule('alice', 2), 'wait', 'alice had no install online: older add-in');
-    assert.equal(v.rule('bob', 2), 'device_not_listed', 'bob: taken to be the install');
+    assert.equal(v.rule('alice', 2), 'wait', 'alice had no bridge online: older add-in');
+    assert.equal(v.rule('bob', 2), 'device_not_listed', 'bob: taken to be the bridge');
     // Timeouts before a reconnect do not count for rule 7
     const w = await ready({ fast: 'off', silent: 'on' });
     w.advance(10 * MINUTE);
@@ -472,7 +472,7 @@ module.exports = async (t, { SRC }) => {
     v.uptime(3600);
     // Offline records are usable only once the replay is complete
     assert.equal(v.rule('alice', 1), 'wait');
-    v.online('dave', A, ['1'], { retain: true }); // dave's install came back
+    v.online('dave', A, ['1'], { retain: true }); // dave's bridge came back
     v.marker();
     assert.equal(v.rule('alice', 1), 'bridge_offline', 'loaded offline');
     assert.equal(v.rule('bob', 1), 'wait', 'online records are not loaded as online');
@@ -489,7 +489,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(w.rule('bob', 2), 'wait', 'records not loaded yet');
     await w.fa.loadRecordsAsync();
     assert.equal(w.rule('bob', 2), 'device_not_listed');
-    // Reconciliation: an online install not replayed after a reconnect is
+    // Reconciliation: an online bridge not replayed after a reconnect is
     // unknown, never offline
     const x = await ready();
     x.online('carol', A, ['1']);
@@ -501,7 +501,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(x.rule('carol', 2), 'wait');
   });
 
-  await t.test('duplicate installs: an empty message during an open incident does not set offline', async () => {
+  await t.test('duplicate bridges: an empty message during an open incident does not set offline', async () => {
     let open = false;
     let recent = false;
     const v = await ready({ incident: () => open || recent });
@@ -530,7 +530,7 @@ module.exports = async (t, { SRC }) => {
     say(R2);
     say(R1);
     assert.equal(dup.recentIncident('alice', A), true, 'open');
-    assert.equal(dup.recentIncident('alice', B), false, 'another install');
+    assert.equal(dup.recentIncident('alice', B), false, 'another bridge');
     time += di.QUIET_MS;
     assert.equal(dup.recentIncident('alice', A), true, 'closed just now');
     time += di.WINDOW_MS - 1;
@@ -636,7 +636,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(v.rule('alice', 2), 'wait');
   });
 
-  await t.test('rule 7: only accounts with no 0.5 install, not right after a connect, and its own switch', async () => {
+  await t.test('rule 7: only accounts with no 0.5 bridge, not right after a connect, and its own switch', async () => {
     const open = (v, user) => {
       for (let i = 0; i < 3; i += 1) {
         v.fa.timedOut(user);
@@ -682,7 +682,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(y.rule('frank', 1), 'wait');
   });
 
-  await t.test('caps: 20 installs per account, the account cap, and forgetting an account', async () => {
+  await t.test('caps: 20 bridges per account, the account cap, and forgetting an account', async () => {
     const id = (i) => '00000000-0000-4000-8000-' + String(i).padStart(12, '0');
     const v = await ready();
     for (let i = 0; i < 20; i += 1) v.online('alice', id(i), ['1']);

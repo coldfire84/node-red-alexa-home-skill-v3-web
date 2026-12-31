@@ -18,20 +18,20 @@
 //   2                    the view is not settled after a broker connect
 //                        (see "Settled" below): wait.
 //   3                    the account may run an older add-in: a response
-//                        or state message no 0.5 install can have sent in
+//                        or state message no 0.5 bridge can have sent in
 //                        the last 90 days (see "Older add-ins"), or an
 //                        answer to a command answered early: wait.
-//   4 bridge_offline     every known 0.5 install of the account is offline,
+//   4 bridge_offline     every known 0.5 bridge of the account is offline,
 //                        each for at least 15 s (an empty message, with no
-//                        online message since) and with no duplicate-install
+//                        online message since) and with no duplicate-bridge
 //                        incident in the last 30 minutes: BRIDGE_UNREACHABLE
 //                        (Google deviceOffline), outcome bridgeOffline.
-//   5 device_not_listed  at least one install is online, every online
-//                        install sent a trusted device list, no install is
+//   5 device_not_listed  at least one bridge is online, every online
+//                        bridge sent a trusted device list, no bridge is
 //                        unknown or inside its grace period, and none lists
 //                        this endpoint: ENDPOINT_UNREACHABLE (Google
 //                        deviceOffline), outcome deviceOffline.
-//   7 not_answering      only for accounts with no 0.5 install: 3 timeouts
+//   7 not_answering      only for accounts with no 0.5 bridge: 3 timeouts
 //                        in a row over at least 30 s with no message of any
 //                        kind from the account's Node-RED in the last 10
 //                        minutes open a circuit for 5 minutes (renewed by
@@ -57,7 +57,7 @@
 // retained messages while it handles the SUBSCRIBE, so the first message
 // on availability/platform comes after the whole replay. Fallback: settled
 // once availability/+/+ is granted, 30 s have passed since the connect and
-// no retained availability message came for 5 s. On settling, an install
+// no retained availability message came for 5 s. On settling, a bridge
 // that was online before the connect and was not replayed becomes unknown
 // (never offline). Both subscriptions are QoS 0, so the broker's
 // per-client queue (120 QoS 1 messages in Mosquitto 1.6) cannot cut the
@@ -65,15 +65,15 @@
 //
 // Broker start. The broker saves retained messages on an interval, so a
 // device list replayed soon after a broker start can be older than what
-// the install last sent. $SYS/broker/uptime is read on each connect; for 10
+// the bridge last sent. $SYS/broker/uptime is read on each connect; for 10
 // minutes after a broker start (or when the uptime cannot be read) rule 5
 // trusts only lists received live, not replayed.
 //
 // Older add-ins. Add-in 0.5 adds "installId" to its response and state
 // payloads (the marker). A response or state message without one marks the
-// account as running an older add-in, unless one of its online installs has
+// account as running an older add-in, unless one of its online bridges has
 // not yet been seen sending the marker (a 0.5 pre-release without it): that
-// traffic is taken to be the install's (the fallback). Only while the view
+// traffic is taken to be the bridge's (the fallback). Only while the view
 // is settled. The marker is read and dropped, never stored.
 //
 // Counting (summary()): early answers per rule, mode and result
@@ -85,9 +85,9 @@
 // log-mode week can compare would_answer with what then happened.
 // The counts are logged once an hour while either switch is not off.
 //
-// Everything here is in memory: per account its installs (status, since,
+// Everything here is in memory: per account its bridges (status, since,
 // device list), the older add-in mark, the circuit of rule 7 and when its
-// Node-RED was last heard; capped at 20 installs per account and 100,000
+// Node-RED was last heard; capped at 20 bridges per account and 100,000
 // accounts (past a cap the account waits). forgetAccount() removes an
 // account (account deletion, services/personal-data.js).
 ///////////////////////////////////////////////////////////////////////////
@@ -123,7 +123,7 @@ const SILENT = {
 const RECORD_MS = 5 * SECOND_MS;
 const MAX_RECORDS = 10000;
 // Caps, as node-red-clients.js
-const MAX_INSTALLS = 20;
+const MAX_BRIDGES = 20;
 const MAX_ACCOUNTS = 100000;
 // Device ids held in all device lists together (memory)
 const MAX_DEVICE_IDS = 2000000;
@@ -195,10 +195,10 @@ function createFastAnswers(options = {}) {
       fastMode: () => modeFromEnv('FAST_ANSWERS'),
       silentMode: () => modeFromEnv('FAST_ANSWERS_SILENT'),
       bridgeRecords: NO_RECORDS,
-      // Whether an install had a duplicate-install incident in the last
+      // Whether a bridge had a duplicate-bridge incident in the last
       // 30 minutes (duplicate-installs.js)
-      recentIncident: (username, installId) =>
-        require('./duplicate-installs').recentIncident(username, installId),
+      recentIncident: (username, bridgeId) =>
+        require('./duplicate-installs').recentIncident(username, bridgeId),
       // The availability/+/+ grant on the current connection
       subscriptionState: () => null,
       serviceUser: () => process.env.MQTT_USER,
@@ -209,8 +209,8 @@ function createFastAnswers(options = {}) {
   );
   const now = () => settings.now();
 
-  // username -> { installs: Map(key -> install), legacyAt, legacyWrittenAt,
-  // overflow }; install: { status: online | offline | unknown, since,
+  // username -> { bridges: Map(key -> bridge), legacyAt, legacyWrittenAt,
+  // overflow }; bridge: { status: online | offline | unknown, since,
   // devices: Set or null (no list), listLive, confirmed, marks }
   let accounts = new Map();
   // An account was refused for the cap since the last connect: rule 7 off
@@ -251,9 +251,9 @@ function createFastAnswers(options = {}) {
   const recordKey = (username, messageId, endpointId) =>
     JSON.stringify([String(username), String(messageId), String(endpointId)]);
 
-  function setDevices(install, devices) {
-    if (install.devices) deviceIds -= install.devices.size;
-    install.devices = devices;
+  function setDevices(bridge, devices) {
+    if (bridge.devices) deviceIds -= bridge.devices.size;
+    bridge.devices = devices;
     if (devices) deviceIds += devices.size;
   }
 
@@ -265,7 +265,7 @@ function createFastAnswers(options = {}) {
         return null;
       }
       account = {
-        installs: new Map(),
+        bridges: new Map(),
         legacyAt: 0,
         legacyWrittenAt: 0,
         overflow: false,
@@ -275,14 +275,14 @@ function createFastAnswers(options = {}) {
     return account || null;
   }
 
-  function installOf(account, key, create) {
-    let install = account.installs.get(key);
-    if (!install && create) {
-      if (account.installs.size >= MAX_INSTALLS) {
+  function bridgeOf(account, key, create) {
+    let bridge = account.bridges.get(key);
+    if (!bridge && create) {
+      if (account.bridges.size >= MAX_BRIDGES) {
         account.overflow = true;
         return null;
       }
-      install = {
+      bridge = {
         status: 'unknown',
         since: now(),
         devices: null,
@@ -290,9 +290,9 @@ function createFastAnswers(options = {}) {
         confirmed: true,
         marks: false,
       };
-      account.installs.set(key, install);
+      account.bridges.set(key, bridge);
     }
-    return install || null;
+    return bridge || null;
   }
 
   // ------------------------------------------------------------ inbound
@@ -316,31 +316,31 @@ function createFastAnswers(options = {}) {
     const account = accountOf(username, true);
     if (!account) return;
     const key = format.clientKey(level, username);
-    const install = installOf(account, key, true);
-    if (!install) return;
+    const bridge = bridgeOf(account, key, true);
+    if (!bridge) return;
     if (payload === null) {
       // One copy's close clears the other copy's message: ignored while an
       // incident is open
       if (safeIncident(username, key)) return;
-      install.status = 'offline';
-      install.since = time;
-      setDevices(install, null);
-      install.listLive = false;
-      install.confirmed = true;
+      bridge.status = 'offline';
+      bridge.since = time;
+      setDevices(bridge, null);
+      bridge.listLive = false;
+      bridge.confirmed = true;
       return;
     }
-    install.confirmed = true;
+    bridge.confirmed = true;
     if (payload.status !== 'online') {
-      install.status = 'unknown';
-      install.since = time;
-      setDevices(install, null);
+      bridge.status = 'unknown';
+      bridge.since = time;
+      setDevices(bridge, null);
       return;
     }
-    if (install.status !== 'online') install.since = time;
-    install.status = 'online';
+    if (bridge.status !== 'online') bridge.since = time;
+    bridge.status = 'online';
     const read = format.readOnline(payload);
-    setDevices(install, null);
-    // Only rule 5 reads lists; past the budget an install has no list
+    setDevices(bridge, null);
+    // Only rule 5 reads lists; past the budget a bridge has no list
     // (its account waits)
     if (
       settings.fastMode() !== 'off' &&
@@ -348,8 +348,8 @@ function createFastAnswers(options = {}) {
       read.inventory === 'valid' &&
       deviceIds + read.devices.length <= MAX_DEVICE_IDS
     )
-      setDevices(install, new Set(read.devices.map(deviceKey)));
-    install.listLive = !retained;
+      setDevices(bridge, new Set(read.devices.map(deviceKey)));
+    bridge.listLive = !retained;
   }
 
   function onTraffic(username, inbound, time) {
@@ -357,11 +357,11 @@ function createFastAnswers(options = {}) {
     if (inbound.kind === 'response') answered(username, inbound, time);
     const account = accounts.get(username);
     if (format.isInstallId(payload.installId)) {
-      const install = account && account.installs.get(payload.installId);
-      if (install) install.marks = true;
+      const bridge = account && account.bridges.get(payload.installId);
+      if (bridge) bridge.marks = true;
       return;
     }
-    // Before the replay is complete an online install may not be known
+    // Before the replay is complete an online bridge may not be known
     // yet: judged when the view settles
     if (!isSettled(time)) {
       if (unmarked.size < settings.maxAccounts) unmarked.add(username);
@@ -373,9 +373,9 @@ function createFastAnswers(options = {}) {
   function judgeUnmarked(username, time) {
     const account = accounts.get(username);
     const online = account
-      ? [...account.installs.values()].filter((i) => i.status === 'online')
+      ? [...account.bridges.values()].filter((i) => i.status === 'online')
       : [];
-    // The fallback: taken to be an online install's that has not shown it
+    // The fallback: taken to be an online bridge's that has not shown it
     // sends the marker
     if (online.some((i) => !i.marks)) return;
     markLegacy(username, time);
@@ -493,11 +493,11 @@ function createFastAnswers(options = {}) {
     unmarked.clear();
     let unknown = 0;
     for (const account of accounts.values()) {
-      for (const install of account.installs.values()) {
-        if (install.status === 'online' && !install.confirmed) {
-          install.status = 'unknown';
-          install.since = view.disconnectAt;
-          setDevices(install, null);
+      for (const bridge of account.bridges.values()) {
+        if (bridge.status === 'online' && !bridge.confirmed) {
+          bridge.status = 'unknown';
+          bridge.since = view.disconnectAt;
+          setDevices(bridge, null);
           unknown += 1;
         }
       }
@@ -556,10 +556,10 @@ function createFastAnswers(options = {}) {
     full = false;
     // Timeouts before this connection are not evidence (rule 7)
     circuits.clear();
-    // Each online install must be replayed again to stay online
+    // Each online bridge must be replayed again to stay online
     for (const account of accounts.values())
-      for (const install of account.installs.values())
-        if (install.status === 'online') install.confirmed = false;
+      for (const bridge of account.bridges.values())
+        if (bridge.status === 'online') bridge.confirmed = false;
     if (off() || !mqttClient || typeof mqttClient.subscribe !== 'function')
       return;
     try {
@@ -583,9 +583,9 @@ function createFastAnswers(options = {}) {
     view.settled = false;
   }
 
-  function trusted(install, time) {
+  function trusted(bridge, time) {
     return (
-      install.listLive ||
+      bridge.listLive ||
       (view.brokerStartedAt !== null &&
         time >= view.brokerStartedAt + BROKER_START_MS)
     );
@@ -603,12 +603,12 @@ function createFastAnswers(options = {}) {
   function ruleFor(username, endpointId, time, fast, silent) {
     if (!isSettled(time)) return null;
     const account = accounts.get(username);
-    const hasInstalls =
-      Boolean(account) && (account.installs.size > 0 || account.overflow);
+    const hasBridges =
+      Boolean(account) && (account.bridges.size > 0 || account.overflow);
     // Bridge records not loaded yet: which bridges an account has is not
     // known
     const membershipKnown = recordsLoaded || !settings.bridgeRecords.enabled();
-    if (!hasInstalls) {
+    if (!hasBridges) {
       if (silent === 'off' || full || !membershipKnown) return null;
       return circuitAnswers(username, time) ? 'not_answering' : null;
     }
@@ -626,16 +626,16 @@ function createFastAnswers(options = {}) {
     let anyOnline = false;
     let listsTrusted = true;
     let listed = false;
-    for (const [key, install] of account.installs) {
-      // Two copies of one install: its status and list are ambiguous
+    for (const [key, bridge] of account.bridges) {
+      // Two copies of one bridge: its status and list are ambiguous
       if (safeIncident(username, key)) return null;
-      if (install.status === 'offline') {
+      if (bridge.status === 'offline') {
         // Inside the grace period: wait
-        if (time - install.since < GRACE_MS) return null;
-      } else if (install.status === 'online') {
+        if (time - bridge.since < GRACE_MS) return null;
+      } else if (bridge.status === 'online') {
         anyOnline = true;
-        if (!install.devices || !trusted(install, time)) listsTrusted = false;
-        else if (install.devices.has(device)) listed = true;
+        if (!bridge.devices || !trusted(bridge, time)) listsTrusted = false;
+        else if (bridge.devices.has(device)) listed = true;
       } else {
         return null;
       }
@@ -788,13 +788,13 @@ function createFastAnswers(options = {}) {
         }
         if (typeof r.bridgeId !== 'string') continue;
         // What this process saw since it started wins
-        if (account.installs.has(r.bridgeId)) continue;
-        const install = installOf(account, r.bridgeId, true);
-        if (!install) continue;
+        if (account.bridges.has(r.bridgeId)) continue;
+        const bridge = bridgeOf(account, r.bridgeId, true);
+        if (!bridge) continue;
         // An online or unknown record is known as unknown until the
         // replay confirms it, so it keeps its account waiting
-        install.status = r.status === 'offline' ? 'offline' : 'unknown';
-        install.since = Number.isFinite(at) ? at : now();
+        bridge.status = r.status === 'offline' ? 'offline' : 'unknown';
+        bridge.since = Number.isFinite(at) ? at : now();
       }
       recordsLoaded = true;
     } catch (e) {
@@ -812,8 +812,8 @@ function createFastAnswers(options = {}) {
   function forgetAccount(username) {
     const account = accounts.get(username);
     if (account)
-      for (const install of account.installs.values())
-        setDevices(install, null);
+      for (const bridge of account.bridges.values())
+        setDevices(bridge, null);
     accounts.delete(username);
     unmarked.delete(username);
     heard.delete(username);
@@ -826,10 +826,10 @@ function createFastAnswers(options = {}) {
   function summary() {
     const time = now();
     sweepRecords(time);
-    let installs = 0;
+    let bridges = 0;
     let legacy = 0;
     for (const account of accounts.values()) {
-      installs += account.installs.size;
+      bridges += account.bridges.size;
       if (account.legacyAt && time - account.legacyAt < LEGACY_WINDOW_MS)
         legacy += 1;
     }
@@ -854,7 +854,7 @@ function createFastAnswers(options = {}) {
       brokerUptimeRead: Boolean(view.uptimeRead),
       replayed: view.replayed || 0,
       accounts: accounts.size,
-      installs,
+      bridges,
       legacyAccounts: legacy,
       circuitsOpen: open,
       records: records.size,
@@ -927,5 +927,5 @@ module.exports = Object.assign(createFastAnswers(), {
   SETTLE_QUIET_MS,
   SILENT,
   RECORD_MS,
-  MAX_INSTALLS,
+  MAX_BRIDGES,
 });
