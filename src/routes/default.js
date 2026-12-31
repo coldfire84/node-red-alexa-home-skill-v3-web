@@ -123,8 +123,12 @@ const {
 ///////////////////////////////////////////////////////////////////////////
 var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
+// The password rule, as the hint and the help give it: at least 12
+// characters, with upper-case and lower-case letters and a number or
+// symbol. A line break is refused (. does not match one). The same rule is
+// in pages/change-password.ejs and scripts/reset-admin-password.js.
 let passwordRegExp =
-  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
+  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
 // 5 to 15 lower-case letters, numbers and hyphens, starting and ending
 // with a letter or number, with no two hyphens in a row. Checked here only
 // (the sign-up page shows what this route answers). A username is one MQTT

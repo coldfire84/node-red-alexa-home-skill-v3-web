@@ -27,7 +27,7 @@ const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
 const USAGE = 'Usage: node scripts/reset-admin-password.js --email <address> [--dry-run | --apply]';
 // The site's password rules (routes/default.js)
-const PASSWORD = /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
+const PASSWORD = /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
 // Terminal keys while echo is off
 const CTRL_C = String.fromCharCode(3);
 const CTRL_D = String.fromCharCode(4);
