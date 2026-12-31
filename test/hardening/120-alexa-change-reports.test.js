@@ -14,6 +14,7 @@ const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 module.exports = async (t, { SRC, fixtures }) => {
   const alexa = require(path.join(SRC, 'services', 'func-alexa'));
   const state = require(path.join(SRC, 'services', 'state'));
+  const gap = require(path.join(SRC, 'services', 'motion-report-gap'));
   const user = await fixtures.createUser();
   await fixtures.Account.updateOne({ _id: user._id }, { $set: { activeServices: ['Amazon'] } });
   const sent = [];
@@ -149,6 +150,90 @@ module.exports = async (t, { SRC, fixtures }) => {
       const from = sent.length;
       await update(quiet, { motion: 'DETECTED' });
       assert.equal(sent.length, from);
+    });
+
+    await t.test('Alexa.MotionSensor: no motion waits 30 seconds after motion; nothing is dropped', async () => {
+      const GAP = 300;
+      const savedGap = gap.options.gapMs;
+      gap.options.gapMs = GAP;
+      try {
+        const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED' });
+        const value = (report) => report.event.payload.change.properties.find((p) => p.name === 'detectionState').value;
+        let from = sent.length;
+        const start = Date.now();
+        await update(sensor, { motion: 'DETECTED' });
+        assert.equal(sent.length, from + 1, 'motion goes at once');
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        assert.equal(sent.length, from + 1, 'no motion waits');
+        assert.equal(gap.pending().waiting, 1);
+        // Stored at once all the same
+        assert.equal((await fixtures.Devices.findById(sensor._id)).state.motion, 'NOT_DETECTED');
+        await tick(GAP + 100);
+        assert.equal(sent.length, from + 2);
+        assert.equal(value(last()), 'NOT_DETECTED');
+        assert.ok(Date.now() - start >= GAP);
+        valid(last());
+
+        // Motion again while no motion waits: the waiting report is replaced
+        // and motion is sent at once
+        from = sent.length;
+        await update(sensor, { motion: 'DETECTED' });
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        await update(sensor, { motion: 'DETECTED' });
+        assert.equal(sent.length, from + 2);
+        assert.deepEqual(sent.slice(from).map(value), ['DETECTED', 'DETECTED']);
+        assert.equal(gap.pending().waiting, 0);
+        // No motion again: waits, and is the last thing Alexa is told
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        await tick(GAP + 100);
+        assert.equal(value(last()), 'NOT_DETECTED');
+
+        // Long after motion: no wait
+        await tick(GAP);
+        from = sent.length;
+        await update(sensor, { motion: 'DETECTED' });
+        await tick(GAP + 50);
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        assert.equal(sent.length, from + 2);
+
+        // Another change on the device while no motion waits: one report,
+        // the newest, with no motion still marked as changed
+        const combo = await device('OTHER', ['MotionSensor', 'TemperatureSensor'], { motion: 'NOT_DETECTED', temperature: 18 });
+        from = sent.length;
+        await update(combo, { motion: 'DETECTED' });
+        await update(combo, { motion: 'NOT_DETECTED' });
+        await update(combo, { temperature: 19 });
+        assert.equal(sent.length, from + 1);
+        await tick(GAP + 100);
+        assert.equal(sent.length, from + 2);
+        assert.deepEqual(names(last().event.payload.change.properties), [
+          'Alexa.MotionSensor.detectionState',
+          'Alexa.TemperatureSensor.temperature',
+        ]);
+        assert.equal(value(last()), 'NOT_DETECTED');
+        valid(last());
+
+        // Contact sensors do not wait
+        const door = await device('CONTACT_SENSOR', ['ContactSensor'], { contact: 'NOT_DETECTED' });
+        from = sent.length;
+        await update(door, { contact: 'DETECTED' });
+        await update(door, { contact: 'NOT_DETECTED' });
+        assert.equal(sent.length, from + 2);
+      } finally {
+        gap.options.gapMs = savedGap;
+      }
+    });
+
+    await t.test('the gap module keeps a bounded number of endpoints', async () => {
+      const saved = gap.options.maxTracked;
+      gap.options.maxTracked = 3;
+      try {
+        const ok = async () => ({ ok: true });
+        for (let i = 0; i < 10; i++) await gap.schedule('bound-' + i, 'DETECTED', ok);
+        assert.ok(gap.pending().tracked <= 3);
+      } finally {
+        gap.options.maxTracked = saved;
+      }
     });
 
     await t.test('splitChanged: new and different values are changed; no previous means all', async () => {

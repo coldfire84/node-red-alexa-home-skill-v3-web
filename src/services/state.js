@@ -16,6 +16,7 @@ const gHomeFunc = require('./func-ghome');
 const alexaFunc = require('./func-alexa');
 const buildChangeReport = alexaFunc.buildChangeReport;
 const splitChanged = alexaFunc.splitChanged;
+const motionGap = require('./motion-report-gap');
 const homegraph = require('./homegraph');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
@@ -919,10 +920,26 @@ const sendAlexaState = async (user, device, previousState) => {
                 withState(device, previousState)
               )) || [];
         var { changed, unchanged } = splitChanged(state, before);
+        var key =
+          String(user && user._id !== undefined ? user._id : user) +
+          '/' +
+          device.endpointId;
+        // While no motion waits for Alexa's 30 seconds, motion stays a
+        // change in every newer report (motion-report-gap.js)
+        if (motionGap.holding(key)) {
+          var waiting = unchanged.filter(isMotion);
+          changed = changed.concat(waiting);
+          unchanged = unchanged.filter((p) => !isMotion(p));
+        }
         // Nothing Alexa is told about changed (such as the volume)
         if (!changed.length) return true;
         var changeReport = buildChangeReport(device, changed, unchanged);
-        var result = await alexaReporting.send(user, changeReport);
+        var motion = changed.find(isMotion);
+        var result = await motionGap.schedule(
+          key,
+          motion && motion.value,
+          () => alexaReporting.send(user, changeReport)
+        );
         // A newer report replaced it (that one decides), or preview mode
         return !(
           result &&
@@ -949,6 +966,14 @@ const alexaReporting = {
   enabled: alexaReportState,
   send: (user, report) => alexaSendState(user, report),
 };
+
+/** True for the Alexa.MotionSensor detectionState property. */
+function isMotion(property) {
+  return (
+    property.namespace === 'Alexa.MotionSensor' &&
+    property.name === 'detectionState'
+  );
+}
 
 /** A plain copy of a device with another state (at the device's time). */
 function withState(device, state) {
