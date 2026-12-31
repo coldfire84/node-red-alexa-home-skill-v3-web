@@ -166,7 +166,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const id of ['username', 'email', 'country', 'password']) {
       assert.match(
         html,
-        new RegExp('<label for="' + id + '">[^<]*</label>\\s*<p class="field-problem" id="' + id + '-problem" hidden></p>\\s*<input[^>]*id="' + id + '"'),
+        // The country field is a select, with its flag before it
+        new RegExp('<label for="' + id + '">[^<]*</label>\\s*<p class="field-problem" id="' + id + '-problem" hidden></p>\\s*(<div class="country-field">\\s*<span[^>]*></span>\\s*)?<(input|select)[^>]*id="' + id + '"'),
         id
       );
     }

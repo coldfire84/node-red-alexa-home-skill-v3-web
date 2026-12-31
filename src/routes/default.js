@@ -25,6 +25,7 @@ var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
 var passport = require('passport');
 var countries = require('countries-api');
+const { countryOptions } = require('../services/countries');
 var logger = require('../loaders/logger');
 const { translator, supported } = require('../services/i18n');
 const {
@@ -388,6 +389,7 @@ router.get('/new-user', defaultLimiter, async (req, res) => {
   res.render('pages/register', {
     user: req.user,
     newuser: true,
+    countries: countryOptions(req.language.locale),
     brand: config.get().BRAND,
     title: req.t('titles.register') + ' | ' + config.get().BRAND,
     fqdn: config.get().WEB_HOSTNAME,

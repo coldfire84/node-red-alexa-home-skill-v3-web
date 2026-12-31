@@ -63,7 +63,8 @@
     "runByLinking": "{{brand}} is an independent service run by CB-Net. Amazon, Google and the Node-RED project do not make or endorse it. You use this service at your own risk. Its creators are not responsible for any loss or damage arising from its use."
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "chooseCountry": "Choose a country"
   },
   "home": {
     "support": "Donations pay for the hosting and development of this service. You can give through {{paypalButton}} or <a href=\"{{sponsors}}\">GitHub Sponsors</a>.",

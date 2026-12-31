@@ -13,7 +13,6 @@
   var email = '';
 
   if (window.jQuery) {
-    jQuery('#country').countrySelect();
     jQuery('a[href$="#tosModal"]').on('click', function () {
       jQuery('#tosModal').modal('show');
     });
@@ -159,8 +158,8 @@
     var username = document.getElementById('username').value.trim().toLowerCase();
     var password = document.getElementById('password').value.trim();
     email = document.getElementById('email').value.trim();
-    var countryField = document.getElementById('country_code');
-    var country = countryField ? countryField.value.trim() : '';
+    // The select's own value: the country the field shows
+    var country = document.getElementById('country').value;
     button.disabled = !busy;
     post(
       '/new-user',

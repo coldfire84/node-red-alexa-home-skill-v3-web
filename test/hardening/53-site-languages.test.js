@@ -398,6 +398,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         // Code and product names marked not to translate (msg.command, Node-RED's own labels)
         .replace(/<(pre|dl|code|div|span|b)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '')
+        // Country names: the runtime's, in the page's language
+        // (services/countries.js), not the message files'
+        .replace(/<option value="[A-Z]{2}"( selected)?>[^<]*<\/option>/g, '')
         .replace(/<title>[^<]*<\/title>/, (m) => m.replace(' | ' + process.env.BRAND, ''));
       const texts = [];
       for (const m of html.matchAll(/>([^<]+)</g)) texts.push(m[1]);

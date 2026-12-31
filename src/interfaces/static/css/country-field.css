@@ -1,0 +1,1090 @@
+/* The country field (fragments/country-field.ejs): a native select, with
+   the chosen country's flag inside it as decoration. The flag images and
+   their positions come from the country-select-js plugin the field used
+   before (static/images/flags.png). */
+.country-field{position:relative}
+.country-field .country-flag{position:absolute;left:15px;top:0;bottom:0;margin:auto 0;pointer-events:none;z-index:1}
+.country-field:not(.has-flag) .country-flag{display:none}
+.country-field select.form-select,.field .country-field select.form-select{padding-right:40px;background-image:var(--bs-form-select-bg-img);background-repeat:no-repeat;background-position:right 14px center;background-size:16px 12px;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.country-field.has-flag select.form-select,.field .country-field.has-flag select.form-select{padding-left:46px}
+@media (forced-colors:active){.country-field .country-flag{forced-color-adjust:none}}
+
+.country-flag {
+  width: 20px;
+  height: 15px;
+  -webkit-box-shadow: 0px 0px 1px 0px #888;
+  box-shadow: 0px 0px 1px 0px #888;
+  background-image: url('/static/images/flags.png');
+  background-repeat: no-repeat;
+  background-color: #dbdbdb;
+  background-position: 20px 0;
+}
+@media only screen and (-webkit-min-device-pixel-ratio: 2),
+  only screen and (min--moz-device-pixel-ratio: 2),
+  only screen and (min-device-pixel-ratio: 2),
+  only screen and (min-resolution: 192dpi),
+  only screen and (min-resolution: 2dppx) {
+  .country-flag {
+    background-image: url('/static/images/flags@2x.png');
+  }
+}
+.country-flag {
+  width: 20px;
+}
+.country-flag.be {
+  width: 18px;
+}
+.country-flag.ch {
+  width: 15px;
+}
+.country-flag.mc {
+  width: 19px;
+}
+.country-flag.ne {
+  width: 18px;
+}
+.country-flag.np {
+  width: 13px;
+}
+.country-flag.va {
+  width: 15px;
+}
+@media only screen and (-webkit-min-device-pixel-ratio: 2),
+  only screen and (min--moz-device-pixel-ratio: 2),
+  only screen and (min-device-pixel-ratio: 2),
+  only screen and (min-resolution: 192dpi),
+  only screen and (min-resolution: 2dppx) {
+  .country-flag {
+    background-size: 5630px 15px;
+  }
+}
+.country-flag.ac {
+  height: 10px;
+  background-position: 0px 0px;
+}
+.country-flag.ad {
+  height: 14px;
+  background-position: -22px 0px;
+}
+.country-flag.ae {
+  height: 10px;
+  background-position: -44px 0px;
+}
+.country-flag.af {
+  height: 14px;
+  background-position: -66px 0px;
+}
+.country-flag.ag {
+  height: 14px;
+  background-position: -88px 0px;
+}
+.country-flag.ai {
+  height: 10px;
+  background-position: -110px 0px;
+}
+.country-flag.al {
+  height: 15px;
+  background-position: -132px 0px;
+}
+.country-flag.am {
+  height: 10px;
+  background-position: -154px 0px;
+}
+.country-flag.ao {
+  height: 14px;
+  background-position: -176px 0px;
+}
+.country-flag.aq {
+  height: 14px;
+  background-position: -198px 0px;
+}
+.country-flag.ar {
+  height: 13px;
+  background-position: -220px 0px;
+}
+.country-flag.as {
+  height: 10px;
+  background-position: -242px 0px;
+}
+.country-flag.at {
+  height: 14px;
+  background-position: -264px 0px;
+}
+.country-flag.au {
+  height: 10px;
+  background-position: -286px 0px;
+}
+.country-flag.aw {
+  height: 14px;
+  background-position: -308px 0px;
+}
+.country-flag.ax {
+  height: 13px;
+  background-position: -330px 0px;
+}
+.country-flag.az {
+  height: 10px;
+  background-position: -352px 0px;
+}
+.country-flag.ba {
+  height: 10px;
+  background-position: -374px 0px;
+}
+.country-flag.bb {
+  height: 14px;
+  background-position: -396px 0px;
+}
+.country-flag.bd {
+  height: 12px;
+  background-position: -418px 0px;
+}
+.country-flag.be {
+  height: 15px;
+  background-position: -440px 0px;
+}
+.country-flag.bf {
+  height: 14px;
+  background-position: -460px 0px;
+}
+.country-flag.bg {
+  height: 12px;
+  background-position: -482px 0px;
+}
+.country-flag.bh {
+  height: 12px;
+  background-position: -504px 0px;
+}
+.country-flag.bi {
+  height: 12px;
+  background-position: -526px 0px;
+}
+.country-flag.bj {
+  height: 14px;
+  background-position: -548px 0px;
+}
+.country-flag.bl {
+  height: 14px;
+  background-position: -570px 0px;
+}
+.country-flag.bm {
+  height: 10px;
+  background-position: -592px 0px;
+}
+.country-flag.bn {
+  height: 10px;
+  background-position: -614px 0px;
+}
+.country-flag.bo {
+  height: 14px;
+  background-position: -636px 0px;
+}
+.country-flag.bq {
+  height: 14px;
+  background-position: -658px 0px;
+}
+.country-flag.br {
+  height: 14px;
+  background-position: -680px 0px;
+}
+.country-flag.bs {
+  height: 10px;
+  background-position: -702px 0px;
+}
+.country-flag.bt {
+  height: 14px;
+  background-position: -724px 0px;
+}
+.country-flag.bv {
+  height: 15px;
+  background-position: -746px 0px;
+}
+.country-flag.bw {
+  height: 14px;
+  background-position: -768px 0px;
+}
+.country-flag.by {
+  height: 10px;
+  background-position: -790px 0px;
+}
+.country-flag.bz {
+  height: 14px;
+  background-position: -812px 0px;
+}
+.country-flag.ca {
+  height: 10px;
+  background-position: -834px 0px;
+}
+.country-flag.cc {
+  height: 10px;
+  background-position: -856px 0px;
+}
+.country-flag.cd {
+  height: 15px;
+  background-position: -878px 0px;
+}
+.country-flag.cf {
+  height: 14px;
+  background-position: -900px 0px;
+}
+.country-flag.cg {
+  height: 14px;
+  background-position: -922px 0px;
+}
+.country-flag.ch {
+  height: 15px;
+  background-position: -944px 0px;
+}
+.country-flag.ci {
+  height: 14px;
+  background-position: -961px 0px;
+}
+.country-flag.ck {
+  height: 10px;
+  background-position: -983px 0px;
+}
+.country-flag.cl {
+  height: 14px;
+  background-position: -1005px 0px;
+}
+.country-flag.cm {
+  height: 14px;
+  background-position: -1027px 0px;
+}
+.country-flag.cn {
+  height: 14px;
+  background-position: -1049px 0px;
+}
+.country-flag.co {
+  height: 14px;
+  background-position: -1071px 0px;
+}
+.country-flag.cp {
+  height: 14px;
+  background-position: -1093px 0px;
+}
+.country-flag.cr {
+  height: 12px;
+  background-position: -1115px 0px;
+}
+.country-flag.cu {
+  height: 10px;
+  background-position: -1137px 0px;
+}
+.country-flag.cv {
+  height: 12px;
+  background-position: -1159px 0px;
+}
+.country-flag.cw {
+  height: 14px;
+  background-position: -1181px 0px;
+}
+.country-flag.cx {
+  height: 10px;
+  background-position: -1203px 0px;
+}
+.country-flag.cy {
+  height: 13px;
+  background-position: -1225px 0px;
+}
+.country-flag.cz {
+  height: 14px;
+  background-position: -1247px 0px;
+}
+.country-flag.de {
+  height: 12px;
+  background-position: -1269px 0px;
+}
+.country-flag.dg {
+  height: 10px;
+  background-position: -1291px 0px;
+}
+.country-flag.dj {
+  height: 14px;
+  background-position: -1313px 0px;
+}
+.country-flag.dk {
+  height: 15px;
+  background-position: -1335px 0px;
+}
+.country-flag.dm {
+  height: 10px;
+  background-position: -1357px 0px;
+}
+.country-flag.do {
+  height: 13px;
+  background-position: -1379px 0px;
+}
+.country-flag.dz {
+  height: 14px;
+  background-position: -1401px 0px;
+}
+.country-flag.ea {
+  height: 14px;
+  background-position: -1423px 0px;
+}
+.country-flag.ec {
+  height: 14px;
+  background-position: -1445px 0px;
+}
+.country-flag.ee {
+  height: 13px;
+  background-position: -1467px 0px;
+}
+.country-flag.eg {
+  height: 14px;
+  background-position: -1489px 0px;
+}
+.country-flag.eh {
+  height: 10px;
+  background-position: -1511px 0px;
+}
+.country-flag.er {
+  height: 10px;
+  background-position: -1533px 0px;
+}
+.country-flag.es {
+  height: 14px;
+  background-position: -1555px 0px;
+}
+.country-flag.et {
+  height: 10px;
+  background-position: -1577px 0px;
+}
+.country-flag.eu {
+  height: 14px;
+  background-position: -1599px 0px;
+}
+.country-flag.fi {
+  height: 12px;
+  background-position: -1621px 0px;
+}
+.country-flag.fj {
+  height: 10px;
+  background-position: -1643px 0px;
+}
+.country-flag.fk {
+  height: 10px;
+  background-position: -1665px 0px;
+}
+.country-flag.fm {
+  height: 11px;
+  background-position: -1687px 0px;
+}
+.country-flag.fo {
+  height: 15px;
+  background-position: -1709px 0px;
+}
+.country-flag.fr {
+  height: 14px;
+  background-position: -1731px 0px;
+}
+.country-flag.ga {
+  height: 15px;
+  background-position: -1753px 0px;
+}
+.country-flag.gb {
+  height: 10px;
+  background-position: -1775px 0px;
+}
+.country-flag.gd {
+  height: 12px;
+  background-position: -1797px 0px;
+}
+.country-flag.ge {
+  height: 14px;
+  background-position: -1819px 0px;
+}
+.country-flag.gf {
+  height: 14px;
+  background-position: -1841px 0px;
+}
+.country-flag.gg {
+  height: 14px;
+  background-position: -1863px 0px;
+}
+.country-flag.gh {
+  height: 14px;
+  background-position: -1885px 0px;
+}
+.country-flag.gi {
+  height: 10px;
+  background-position: -1907px 0px;
+}
+.country-flag.gl {
+  height: 14px;
+  background-position: -1929px 0px;
+}
+.country-flag.gm {
+  height: 14px;
+  background-position: -1951px 0px;
+}
+.country-flag.gn {
+  height: 14px;
+  background-position: -1973px 0px;
+}
+.country-flag.gp {
+  height: 14px;
+  background-position: -1995px 0px;
+}
+.country-flag.gq {
+  height: 14px;
+  background-position: -2017px 0px;
+}
+.country-flag.gr {
+  height: 14px;
+  background-position: -2039px 0px;
+}
+.country-flag.gs {
+  height: 10px;
+  background-position: -2061px 0px;
+}
+.country-flag.gt {
+  height: 13px;
+  background-position: -2083px 0px;
+}
+.country-flag.gu {
+  height: 11px;
+  background-position: -2105px 0px;
+}
+.country-flag.gw {
+  height: 10px;
+  background-position: -2127px 0px;
+}
+.country-flag.gy {
+  height: 12px;
+  background-position: -2149px 0px;
+}
+.country-flag.hk {
+  height: 14px;
+  background-position: -2171px 0px;
+}
+.country-flag.hm {
+  height: 10px;
+  background-position: -2193px 0px;
+}
+.country-flag.hn {
+  height: 10px;
+  background-position: -2215px 0px;
+}
+.country-flag.hr {
+  height: 10px;
+  background-position: -2237px 0px;
+}
+.country-flag.ht {
+  height: 12px;
+  background-position: -2259px 0px;
+}
+.country-flag.hu {
+  height: 10px;
+  background-position: -2281px 0px;
+}
+.country-flag.ic {
+  height: 14px;
+  background-position: -2303px 0px;
+}
+.country-flag.id {
+  height: 14px;
+  background-position: -2325px 0px;
+}
+.country-flag.ie {
+  height: 10px;
+  background-position: -2347px 0px;
+}
+.country-flag.il {
+  height: 15px;
+  background-position: -2369px 0px;
+}
+.country-flag.im {
+  height: 10px;
+  background-position: -2391px 0px;
+}
+.country-flag.in {
+  height: 14px;
+  background-position: -2413px 0px;
+}
+.country-flag.io {
+  height: 10px;
+  background-position: -2435px 0px;
+}
+.country-flag.iq {
+  height: 14px;
+  background-position: -2457px 0px;
+}
+.country-flag.ir {
+  height: 12px;
+  background-position: -2479px 0px;
+}
+.country-flag.is {
+  height: 15px;
+  background-position: -2501px 0px;
+}
+.country-flag.it {
+  height: 14px;
+  background-position: -2523px 0px;
+}
+.country-flag.je {
+  height: 12px;
+  background-position: -2545px 0px;
+}
+.country-flag.jm {
+  height: 10px;
+  background-position: -2567px 0px;
+}
+.country-flag.jo {
+  height: 10px;
+  background-position: -2589px 0px;
+}
+.country-flag.jp {
+  height: 14px;
+  background-position: -2611px 0px;
+}
+.country-flag.ke {
+  height: 14px;
+  background-position: -2633px 0px;
+}
+.country-flag.kg {
+  height: 12px;
+  background-position: -2655px 0px;
+}
+.country-flag.kh {
+  height: 13px;
+  background-position: -2677px 0px;
+}
+.country-flag.ki {
+  height: 10px;
+  background-position: -2699px 0px;
+}
+.country-flag.km {
+  height: 12px;
+  background-position: -2721px 0px;
+}
+.country-flag.kn {
+  height: 14px;
+  background-position: -2743px 0px;
+}
+.country-flag.kp {
+  height: 10px;
+  background-position: -2765px 0px;
+}
+.country-flag.kr {
+  height: 14px;
+  background-position: -2787px 0px;
+}
+.country-flag.kw {
+  height: 10px;
+  background-position: -2809px 0px;
+}
+.country-flag.ky {
+  height: 10px;
+  background-position: -2831px 0px;
+}
+.country-flag.kz {
+  height: 10px;
+  background-position: -2853px 0px;
+}
+.country-flag.la {
+  height: 14px;
+  background-position: -2875px 0px;
+}
+.country-flag.lb {
+  height: 14px;
+  background-position: -2897px 0px;
+}
+.country-flag.lc {
+  height: 10px;
+  background-position: -2919px 0px;
+}
+.country-flag.li {
+  height: 12px;
+  background-position: -2941px 0px;
+}
+.country-flag.lk {
+  height: 10px;
+  background-position: -2963px 0px;
+}
+.country-flag.lr {
+  height: 11px;
+  background-position: -2985px 0px;
+}
+.country-flag.ls {
+  height: 14px;
+  background-position: -3007px 0px;
+}
+.country-flag.lt {
+  height: 12px;
+  background-position: -3029px 0px;
+}
+.country-flag.lu {
+  height: 12px;
+  background-position: -3051px 0px;
+}
+.country-flag.lv {
+  height: 10px;
+  background-position: -3073px 0px;
+}
+.country-flag.ly {
+  height: 10px;
+  background-position: -3095px 0px;
+}
+.country-flag.ma {
+  height: 14px;
+  background-position: -3117px 0px;
+}
+.country-flag.mc {
+  height: 15px;
+  background-position: -3139px 0px;
+}
+.country-flag.md {
+  height: 10px;
+  background-position: -3160px 0px;
+}
+.country-flag.me {
+  height: 10px;
+  background-position: -3182px 0px;
+}
+.country-flag.mf {
+  height: 14px;
+  background-position: -3204px 0px;
+}
+.country-flag.mg {
+  height: 14px;
+  background-position: -3226px 0px;
+}
+.country-flag.mh {
+  height: 11px;
+  background-position: -3248px 0px;
+}
+.country-flag.mk {
+  height: 10px;
+  background-position: -3270px 0px;
+}
+.country-flag.ml {
+  height: 14px;
+  background-position: -3292px 0px;
+}
+.country-flag.mm {
+  height: 14px;
+  background-position: -3314px 0px;
+}
+.country-flag.mn {
+  height: 10px;
+  background-position: -3336px 0px;
+}
+.country-flag.mo {
+  height: 14px;
+  background-position: -3358px 0px;
+}
+.country-flag.mp {
+  height: 10px;
+  background-position: -3380px 0px;
+}
+.country-flag.mq {
+  height: 14px;
+  background-position: -3402px 0px;
+}
+.country-flag.mr {
+  height: 14px;
+  background-position: -3424px 0px;
+}
+.country-flag.ms {
+  height: 10px;
+  background-position: -3446px 0px;
+}
+.country-flag.mt {
+  height: 14px;
+  background-position: -3468px 0px;
+}
+.country-flag.mu {
+  height: 14px;
+  background-position: -3490px 0px;
+}
+.country-flag.mv {
+  height: 14px;
+  background-position: -3512px 0px;
+}
+.country-flag.mw {
+  height: 14px;
+  background-position: -3534px 0px;
+}
+.country-flag.mx {
+  height: 12px;
+  background-position: -3556px 0px;
+}
+.country-flag.my {
+  height: 10px;
+  background-position: -3578px 0px;
+}
+.country-flag.mz {
+  height: 14px;
+  background-position: -3600px 0px;
+}
+.country-flag.na {
+  height: 14px;
+  background-position: -3622px 0px;
+}
+.country-flag.nc {
+  height: 10px;
+  background-position: -3644px 0px;
+}
+.country-flag.ne {
+  height: 15px;
+  background-position: -3666px 0px;
+}
+.country-flag.nf {
+  height: 10px;
+  background-position: -3686px 0px;
+}
+.country-flag.ng {
+  height: 10px;
+  background-position: -3708px 0px;
+}
+.country-flag.ni {
+  height: 12px;
+  background-position: -3730px 0px;
+}
+.country-flag.nl {
+  height: 14px;
+  background-position: -3752px 0px;
+}
+.country-flag.no {
+  height: 15px;
+  background-position: -3774px 0px;
+}
+.country-flag.np {
+  height: 15px;
+  background-position: -3796px 0px;
+  background-color: transparent;
+}
+.country-flag.nr {
+  height: 10px;
+  background-position: -3811px 0px;
+}
+.country-flag.nu {
+  height: 10px;
+  background-position: -3833px 0px;
+}
+.country-flag.nz {
+  height: 10px;
+  background-position: -3855px 0px;
+}
+.country-flag.om {
+  height: 10px;
+  background-position: -3877px 0px;
+}
+.country-flag.pa {
+  height: 14px;
+  background-position: -3899px 0px;
+}
+.country-flag.pe {
+  height: 14px;
+  background-position: -3921px 0px;
+}
+.country-flag.pf {
+  height: 14px;
+  background-position: -3943px 0px;
+}
+.country-flag.pg {
+  height: 15px;
+  background-position: -3965px 0px;
+}
+.country-flag.ph {
+  height: 10px;
+  background-position: -3987px 0px;
+}
+.country-flag.pk {
+  height: 14px;
+  background-position: -4009px 0px;
+}
+.country-flag.pl {
+  height: 13px;
+  background-position: -4031px 0px;
+}
+.country-flag.pm {
+  height: 14px;
+  background-position: -4053px 0px;
+}
+.country-flag.pn {
+  height: 10px;
+  background-position: -4075px 0px;
+}
+.country-flag.pr {
+  height: 14px;
+  background-position: -4097px 0px;
+}
+.country-flag.ps {
+  height: 10px;
+  background-position: -4119px 0px;
+}
+.country-flag.pt {
+  height: 14px;
+  background-position: -4141px 0px;
+}
+.country-flag.pw {
+  height: 13px;
+  background-position: -4163px 0px;
+}
+.country-flag.py {
+  height: 11px;
+  background-position: -4185px 0px;
+}
+.country-flag.qa {
+  height: 8px;
+  background-position: -4207px 0px;
+}
+.country-flag.re {
+  height: 14px;
+  background-position: -4229px 0px;
+}
+.country-flag.ro {
+  height: 14px;
+  background-position: -4251px 0px;
+}
+.country-flag.rs {
+  height: 14px;
+  background-position: -4273px 0px;
+}
+.country-flag.ru {
+  height: 14px;
+  background-position: -4295px 0px;
+}
+.country-flag.rw {
+  height: 14px;
+  background-position: -4317px 0px;
+}
+.country-flag.sa {
+  height: 14px;
+  background-position: -4339px 0px;
+}
+.country-flag.sb {
+  height: 10px;
+  background-position: -4361px 0px;
+}
+.country-flag.sc {
+  height: 10px;
+  background-position: -4383px 0px;
+}
+.country-flag.sd {
+  height: 10px;
+  background-position: -4405px 0px;
+}
+.country-flag.se {
+  height: 13px;
+  background-position: -4427px 0px;
+}
+.country-flag.sg {
+  height: 14px;
+  background-position: -4449px 0px;
+}
+.country-flag.sh {
+  height: 10px;
+  background-position: -4471px 0px;
+}
+.country-flag.si {
+  height: 10px;
+  background-position: -4493px 0px;
+}
+.country-flag.sj {
+  height: 15px;
+  background-position: -4515px 0px;
+}
+.country-flag.sk {
+  height: 14px;
+  background-position: -4537px 0px;
+}
+.country-flag.sl {
+  height: 14px;
+  background-position: -4559px 0px;
+}
+.country-flag.sm {
+  height: 15px;
+  background-position: -4581px 0px;
+}
+.country-flag.sn {
+  height: 14px;
+  background-position: -4603px 0px;
+}
+.country-flag.so {
+  height: 14px;
+  background-position: -4625px 0px;
+}
+.country-flag.sr {
+  height: 14px;
+  background-position: -4647px 0px;
+}
+.country-flag.ss {
+  height: 10px;
+  background-position: -4669px 0px;
+}
+.country-flag.st {
+  height: 10px;
+  background-position: -4691px 0px;
+}
+.country-flag.sv {
+  height: 12px;
+  background-position: -4713px 0px;
+}
+.country-flag.sx {
+  height: 14px;
+  background-position: -4735px 0px;
+}
+.country-flag.sy {
+  height: 14px;
+  background-position: -4757px 0px;
+}
+.country-flag.sz {
+  height: 14px;
+  background-position: -4779px 0px;
+}
+.country-flag.ta {
+  height: 10px;
+  background-position: -4801px 0px;
+}
+.country-flag.tc {
+  height: 10px;
+  background-position: -4823px 0px;
+}
+.country-flag.td {
+  height: 14px;
+  background-position: -4845px 0px;
+}
+.country-flag.tf {
+  height: 14px;
+  background-position: -4867px 0px;
+}
+.country-flag.tg {
+  height: 13px;
+  background-position: -4889px 0px;
+}
+.country-flag.th {
+  height: 14px;
+  background-position: -4911px 0px;
+}
+.country-flag.tj {
+  height: 10px;
+  background-position: -4933px 0px;
+}
+.country-flag.tk {
+  height: 10px;
+  background-position: -4955px 0px;
+}
+.country-flag.tl {
+  height: 10px;
+  background-position: -4977px 0px;
+}
+.country-flag.tm {
+  height: 14px;
+  background-position: -4999px 0px;
+}
+.country-flag.tn {
+  height: 14px;
+  background-position: -5021px 0px;
+}
+.country-flag.to {
+  height: 10px;
+  background-position: -5043px 0px;
+}
+.country-flag.tr {
+  height: 14px;
+  background-position: -5065px 0px;
+}
+.country-flag.tt {
+  height: 12px;
+  background-position: -5087px 0px;
+}
+.country-flag.tv {
+  height: 10px;
+  background-position: -5109px 0px;
+}
+.country-flag.tw {
+  height: 14px;
+  background-position: -5131px 0px;
+}
+.country-flag.tz {
+  height: 14px;
+  background-position: -5153px 0px;
+}
+.country-flag.ua {
+  height: 14px;
+  background-position: -5175px 0px;
+}
+.country-flag.ug {
+  height: 14px;
+  background-position: -5197px 0px;
+}
+.country-flag.um {
+  height: 11px;
+  background-position: -5219px 0px;
+}
+.country-flag.us {
+  height: 11px;
+  background-position: -5241px 0px;
+}
+.country-flag.uy {
+  height: 14px;
+  background-position: -5263px 0px;
+}
+.country-flag.uz {
+  height: 10px;
+  background-position: -5285px 0px;
+}
+.country-flag.va {
+  height: 15px;
+  background-position: -5307px 0px;
+}
+.country-flag.vc {
+  height: 14px;
+  background-position: -5324px 0px;
+}
+.country-flag.ve {
+  height: 14px;
+  background-position: -5346px 0px;
+}
+.country-flag.vg {
+  height: 10px;
+  background-position: -5368px 0px;
+}
+.country-flag.vi {
+  height: 14px;
+  background-position: -5390px 0px;
+}
+.country-flag.vn {
+  height: 14px;
+  background-position: -5412px 0px;
+}
+.country-flag.vu {
+  height: 12px;
+  background-position: -5434px 0px;
+}
+.country-flag.wf {
+  height: 14px;
+  background-position: -5456px 0px;
+}
+.country-flag.ws {
+  height: 10px;
+  background-position: -5478px 0px;
+}
+.country-flag.xk {
+  height: 15px;
+  background-position: -5500px 0px;
+}
+.country-flag.ye {
+  height: 14px;
+  background-position: -5522px 0px;
+}
+.country-flag.yt {
+  height: 14px;
+  background-position: -5544px 0px;
+}
+.country-flag.za {
+  height: 14px;
+  background-position: -5566px 0px;
+}
+.country-flag.zm {
+  height: 14px;
+  background-position: -5588px 0px;
+}
+.country-flag.zw {
+  height: 10px;
+  background-position: -5610px 0px;
+}
+
