@@ -22,7 +22,7 @@ const usage = require('./usage');
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_KEPT = 60;
 const RANGES = { today: 1, '7': 7, '30': 30 };
-const TOP = 10;
+const TOP = 25;
 const MAX_TIME_MS = 20000;
 const PARTS = ['total', 'service', 'node_red', 'relay'];
 const NB = metrics.BUCKET_FIELDS.length;
@@ -196,14 +196,21 @@ function availabilityOf(rows, allRows, at) {
   let up = 0;
   let window = 0;
   const last = dayOf(at);
+  // The first day with figures starts the record: a day after it with no
+  // figures at all counts as down (no web process saved a minute)
+  const first = allRows.findIndex((r) => r && r.avail);
   for (const row of rows) {
-    if (!row || !row.avail) continue;
+    if (!row) continue;
     const i = allRows.indexOf(row);
-    const before = i > 0 ? allRows[i - 1] : null;
+    if (first < 0 || i < first) continue;
     let minutes = 1440;
     if (row.day === last) minutes = Math.max(1, Math.floor((new Date(at).getTime() - Date.parse(last + 'T00:00:00Z')) / 60000));
+    if (!row.avail) {
+      window += minutes;
+      continue;
+    }
     // The first day with figures: counted from the first minute recorded
-    if (!before || !before.avail) minutes = Math.min(minutes, Math.max(1, row.avail[0]));
+    if (i === first) minutes = Math.min(minutes, Math.max(1, row.avail[0]));
     up += Math.min(minutes, Math.max(0, row.avail[0] - row.avail[1]));
     window += minutes;
   }
@@ -218,7 +225,7 @@ const status = (bad, judged = true) => (!judged ? 'none' : bad ? 'warn' : 'ok');
  * '7' or '30'; runtime: runtime-sampler.js summary().
  */
 function viewOf(stored, range, { runtime } = {}) {
-  if (!RANGES[range]) range = '7';
+  if (!Object.prototype.hasOwnProperty.call(RANGES, range)) range = '7';
   const R = RANGES[range];
   const rows = (stored && stored.days) || [];
   const at = stored ? new Date(stored.at) : new Date();
@@ -300,7 +307,7 @@ function viewOf(stored, range, { runtime } = {}) {
       p95: { value: t.p95, previous: p.p95, status: t.p95 ? status(t.p95.ms >= TARGETS.p95Ms, judged(t)) : 'none', trend: tr((d) => (d.p95 ? d.p95.ms : null)) },
       latency: shown.map((row) => {
         const d = dayTotals(row, platform);
-        return { day: row.day, p50: d.p50 && d.p50.ms, p95: d.p95 && d.p95.ms, p99: d.p99 && d.p99.ms };
+        return { day: row.day, p50: d.p50 && d.p50.ms, p95: d.p95 && d.p95.ms, p99: d.p99 && d.p99.ms, over: { p50: !!(d.p50 && d.p50.over), p95: !!(d.p95 && d.p95.over), p99: !!(d.p99 && d.p99.over) } };
       }),
       parts,
       hasParts: Object.values(parts).some((x) => x.p50),

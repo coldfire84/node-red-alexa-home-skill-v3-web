@@ -1,8 +1,9 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
 // OAuth services figures for Refresh analytics: per client, the accounts
-// linked (holding a refresh token), those first linked in the last 30
-// days, and the last token issued; and the accounts where the linked
+// linked (holding a refresh token), those that linked in the last 30
+// days (a new link replaces the account's earlier tokens, so this counts
+// links and links made again), and the last token issued; and the accounts where the linked
 // platforms (activeServices) and the tokens do not agree. Counts and
 // client ids only. Nightly, so a scan of the token collections is fine:
 // no new index (only user is indexed).
@@ -11,6 +12,8 @@ const mongoose = require('mongoose');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TIME_MS = 60000;
+// The platform names activeServices holds (services/func-services.js)
+const PLATFORMS = ['Amazon', 'Google'];
 
 const idAt = (date) => mongoose.Types.ObjectId.createFromTime(Math.floor(date.getTime() / 1000));
 
@@ -40,7 +43,7 @@ async function oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads
     // A platform named on the account, and no refresh token from any client
     read(() =>
       Account.aggregate([
-        { $match: { 'activeServices.0': { $exists: true } } },
+        { $match: { activeServices: { $in: PLATFORMS } } },
         { $lookup: { from: RefreshToken.collection.name, localField: '_id', foreignField: 'user', as: 't', pipeline: [{ $limit: 1 }, { $project: { _id: 1 } }] } },
         { $match: { 't.0': { $exists: false } } },
         { $count: 'n' },
@@ -51,7 +54,7 @@ async function oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads
       RefreshToken.aggregate([
         { $group: { _id: '$user' } },
         { $lookup: { from: Account.collection.name, localField: '_id', foreignField: '_id', as: 'acc', pipeline: [{ $project: { activeServices: 1 } }] } },
-        { $match: { 'acc.0': { $exists: true }, 'acc.0.activeServices.0': { $exists: false } } },
+        { $match: { 'acc.0': { $exists: true }, 'acc.activeServices': { $nin: PLATFORMS } } },
         { $count: 'n' },
       ]).option({ maxTimeMS: MAX_TIME_MS, allowDiskUse: true })
     ),

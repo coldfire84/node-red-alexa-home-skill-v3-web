@@ -192,7 +192,7 @@
             <thead><tr><th scope="col">Day</th><th scope="col" class="n">Requests</th><th scope="col" class="n">p50</th><th scope="col" class="n">p95</th><th scope="col" class="n">p99</th></tr></thead>
             <tbody>
               <% p.latency.slice().reverse().forEach(function (row, i) { const reqRow = p.requests.trend[p.requests.trend.length - 1 - i]; %>
-              <tr><th scope="row"><%= F.day(row.day + 'T00:00:00Z') %></th><td class="n"><%= reqRow && reqRow.value !== null ? fmt(reqRow.value) : '–' %></td><td class="n"><%= row.p50 ? fmt(row.p50) + ' ms' : '–' %></td><td class="n"><%= row.p95 ? fmt(row.p95) + ' ms' : '–' %></td><td class="n"><%= row.p99 ? fmt(row.p99) + ' ms' : '–' %></td></tr>
+              <tr><th scope="row"><%= F.day(row.day + 'T00:00:00Z') %></th><td class="n"><%= reqRow && reqRow.value !== null ? fmt(reqRow.value) : '–' %></td><% for (const q of ['p50', 'p95', 'p99']) { %><td class="n"><%= row[q] ? (row.over && row.over[q] ? 'over ' : '') + fmt(row[q]) + ' ms' : '–' %></td><% } %></tr>
               <% }); %>
             </tbody>
           </table></div>

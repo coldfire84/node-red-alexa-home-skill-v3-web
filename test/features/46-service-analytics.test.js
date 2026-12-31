@@ -119,6 +119,29 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.deepEqual(rt.map((x) => [x.metric, x.scope, x.live]), [['Event loop lag p99', 'Runtime', true]]);
   });
 
+  await t.test('a day with no figures after the record began counts as down', () => {
+    const docs = steady({ success: 1000 }).filter((d) => d._id !== dayOf(3));
+    const a = analytics.viewOf(stored(docs), '7').health.availability;
+    assert.ok(a.value < 0.9, 'a whole day missing is a day down: ' + a.value);
+    // Before the first day with figures, nothing is counted
+    const early = analytics.viewOf(stored(steady({ success: 1000 }).filter((d) => d._id >= dayOf(2))), '7').health.availability;
+    assert.ok(early.value > 0.99);
+  });
+
+  await t.test('a percentile past the last bucket stays marked as over', () => {
+    const slow = steady({ success: 100 }, { alexaMs: 9000 });
+    const row = analytics.viewOf(stored(slow), '7').platforms[0].latency.slice(-1)[0];
+    assert.equal(row.over.p95, true);
+    const charts = require(path.join(SRC, 'services', 'analytics-charts'));
+    const svg = charts.latencyChart({ id: 'x', rows: [row], deadline: 8000, cls: 'al', name: 'Alexa' });
+    assert.match(svg, /<desc[^>]*>[^<]*p95 over 2,000 ms/);
+    assert.match(svg, /<title>[^<]*p95 over 2,000 ms[^<]*<\/title><\/rect>/, 'the hover text too');
+  });
+
+  await t.test('range and sort names must be own keys', async () => {
+    assert.equal(analytics.viewOf(stored(steady({ success: 10 })), 'constructor').range, '7');
+  });
+
   await t.test('the busiest accounts: per range, ids and counts only, failed and p95', async () => {
     const day = (offset) => new Date(Date.parse(dayOf(offset) + 'T00:00:00Z'));
     const docs = [

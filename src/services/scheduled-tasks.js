@@ -106,7 +106,7 @@ const REASON_TEXT = {
   'notice not live': 'The privacy notice does not state the deletion period',
   'some items failed': 'Some items failed',
   'unexpected error': 'Unexpected error',
-  'counts changed': 'The counts changed before the run started. Nothing was changed',
+  'counts changed': 'The counts changed before the run started. Nothing was changed. Run Find unused accounts again, then confirm the new counts',
   'mail limit': 'The mail provider limit was reached',
   'mail unavailable': 'The mail server was unavailable',
 };

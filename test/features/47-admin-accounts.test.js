@@ -65,6 +65,25 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(row, /z•••@example\.test/);
     assert.ok(!row.includes('zz-acct-one@example.test'), 'no full email in the table or the open row');
     assert.doesNotMatch(html, /"(password|salt|hash)"/);
+    assert.ok(!html.includes('zz-acct-one@example.test'), 'no full email anywhere in the page, scripts included');
+  });
+
+  await t.test('Edit reads one account\'s fields, admins only', async () => {
+    const res = await agent.get('/admin/user/' + zed._id + '/edit');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.email, 'zz-acct-one@example.test');
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.deepEqual(Object.keys(res.body).sort(), ['_id', 'country', 'email', 'role', 'username']);
+    const user = await fixtures.login(app, plain);
+    assert.equal((await user.get('/admin/user/' + zed._id + '/edit')).status, 403);
+    assert.equal((await agent.get('/admin/user/nope/edit')).status, 404);
+  });
+
+  await t.test('a sort or view name that is not one of the page\'s own falls back', async () => {
+    for (const q of ['?sort=constructor', '?sort=__proto__', '?sort[]=account', '?view=constructor', '?density[]=compact'])
+      assert.equal((await agent.get('/admin/users' + q)).status, 200, q);
+    assert.equal((await agent.get('/admin/user-devices?sort=constructor')).status, 200);
+    assert.equal((await agent.get('/admin/analytics?range=constructor&sort=toString')).status, 200);
   });
 
   await t.test('the open row shows the last 30 days from accountdays', async () => {

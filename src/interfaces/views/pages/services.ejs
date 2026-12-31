@@ -16,7 +16,7 @@
   </div>
 
   <% services.forEach(function (service) {
-    const c = (oauth && oauth.clients && oauth.clients[String(service._id)]) || null;
+    const c = oauth ? (oauth.clients && oauth.clients[String(service._id)]) || { linked: 0, newLinks: 0, lastIssued: null } : null;
     const redirects = (service.redirect_uris || []).filter(Boolean);
     const domains = (service.domains || []).filter(Boolean);
     const sid = 'svc-' + service._id; %>
@@ -30,7 +30,7 @@
     </div>
     <div class="kpis n3">
       <div class="kpi sm"><div class="kpi-l"><span>Linked accounts</span></div><div class="kpi-v"><%= c ? F.num(c.linked) : '–' %></div><div class="kpi-m"><span>Holding a refresh token</span></div></div>
-      <div class="kpi sm"><div class="kpi-l"><span>New links, 30 days</span></div><div class="kpi-v"><%= c ? F.num(c.newLinks) : '–' %></div><div class="kpi-m"><span>First linked in the last 30 days</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Links, 30 days</span></div><div class="kpi-v"><%= c ? F.num(c.newLinks) : '–' %></div><div class="kpi-m"><span>Linked or linked again in the last 30 days</span></div></div>
       <div class="kpi sm"><div class="kpi-l"><span>Last token issued</span></div><div class="kpi-v sm-v"><%= c && c.lastIssued ? F.when(c.lastIssued) : '–' %></div><div class="kpi-m"><span>A link or a renewal, UTC</span></div></div>
     </div>
     <details class="svc-settings">

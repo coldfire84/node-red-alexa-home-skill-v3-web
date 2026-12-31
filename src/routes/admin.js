@@ -85,6 +85,9 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 const ACCOUNT_VIEWS = ['all', 'active', 'unverified', 'unused', 'deleting', 'operators'];
 const ACCOUNT_SORTS = { account: 'username', created: 'created', active: 'lastActive' };
+// A query value that names one of the map's own keys (not an array, not
+// an inherited name such as constructor)
+const ownKey = (map, value) => typeof value === 'string' && Object.prototype.hasOwnProperty.call(map, value);
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function accountFilters(now) {
   const DAY = 24 * 60 * 60 * 1000;
@@ -113,6 +116,22 @@ function accountFilters(now) {
     },
   };
 }
+// One account's edit fields, for Edit on the Accounts page (the list
+// itself carries no full email address)
+router.get('/user/:id/edit', defaultLimiter, ensureAuthenticated, async (req, res) => {
+  if (!adminRole.isAdmin(req.user)) return res.status(403).send('Forbidden');
+  if (!/^[0-9a-f]{24}$/i.test(String(req.params.id))) return res.status(404).send('Not found');
+  const account = await Account.findById(req.params.id).select('username email country type admin superuser').lean();
+  if (!account) return res.status(404).send('Not found');
+  res.set('Cache-Control', 'no-store');
+  return res.json({
+    _id: String(account._id),
+    username: account.username,
+    email: account.email,
+    country: account.country,
+    role: adminRole.isServiceAccount(account) ? 'service' : account.admin === true ? 'admin' : account.superuser === true ? 'superuser' : 'user',
+  });
+});
 router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
     if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
@@ -121,7 +140,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     const view = ACCOUNT_VIEWS.includes(req.query.view) ? req.query.view : 'all';
     const q = String(req.query.q || '').trim().slice(0, 100);
     const linked = ['alexa', 'google', 'none'].includes(req.query.linked) ? req.query.linked : '';
-    const sort = ACCOUNT_SORTS[req.query.sort] ? req.query.sort : 'active';
+    const sort = ownKey(ACCOUNT_SORTS, req.query.sort) ? req.query.sort : 'active';
     const dir = req.query.dir === 'asc' || req.query.dir === 'desc' ? req.query.dir : sort === 'account' ? 'asc' : 'desc';
     const compact = req.query.density === 'compact';
     const limit = compact ? 100 : 50;
@@ -197,6 +216,8 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       counts: Object.fromEntries(ACCOUNT_VIEWS.map((v, i) => [v, counts[i]])),
       list: { view, q, linked, sort, dir, compact, page, pages, total, limit },
       now,
+      // The Edit dialog's country field
+      countrySelect: true,
       brand: process.env.BRAND,
       title: 'Accounts | ' + process.env.BRAND,
     });
@@ -216,10 +237,10 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
 async function analyticsLocalsAsync(req, stats) {
   const analytics = require('../services/analytics');
   const runtime = require('../services/runtime-sampler').summary();
-  const range = analytics.RANGES[req.query.range] ? req.query.range : '7';
+  const range = ownKey(analytics.RANGES, req.query.range) ? req.query.range : '7';
   const view = analytics.viewOf(stats && stats.analytics, range, { runtime });
   const SORTS = { requests: 'n', failed: 'failedShare', p95: 'p95ms' };
-  const sort = SORTS[req.query.sort] ? req.query.sort : 'requests';
+  const sort = ownKey(SORTS, req.query.sort) ? req.query.sort : 'requests';
   const ids = view.top.map((r) => r.id).filter((id) => /^[0-9a-f]{24}$/i.test(id));
   const found = ids.length
     ? await Account.find({ $and: [{ _id: { $in: ids } }, adminRole.notOperatorFilter()] })
@@ -228,8 +249,11 @@ async function analyticsLocalsAsync(req, stats) {
         .lean()
     : [];
   const names = new Map(found.map((a) => [String(a._id), a.username]));
+  // Stored: the 25 busiest by id; shown: the 10 busiest left once admin,
+  // service and deleted accounts are taken out
   const top = view.top
     .filter((r) => names.has(r.id))
+    .slice(0, 10)
     .map((r) =>
       Object.assign({}, r, {
         username: names.get(r.id),
@@ -472,7 +496,7 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
     const q = String(req.query.q || '').trim().slice(0, 100);
     const account = String(req.query.account || '').trim().slice(0, 100);
     const category = /^[A-Z_]{1,40}$/.test(String(req.query.category || '')) ? String(req.query.category) : '';
-    const sort = DEVICE_SORTS[req.query.sort] ? req.query.sort : 'id';
+    const sort = ownKey(DEVICE_SORTS, req.query.sort) ? req.query.sort : 'id';
     const dir = req.query.dir === 'asc' || req.query.dir === 'desc' ? req.query.dir : sort === 'id' ? 'desc' : 'asc';
     const compact = req.query.density === 'compact';
     const limit = compact ? 100 : 50;

@@ -24,7 +24,7 @@ async function pageAsync(ids, now = new Date(), collection = () => mongoose.conn
   const days = [];
   for (let t = from.getTime(); t <= today; t += DAY_MS) days.push(new Date(t).toISOString().slice(0, 10));
   const docs = await collection()
-    .find({ a: { $in: ids }, d: { $gte: from } }, { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, maxTimeMS: 10000 })
+    .find({ a: { $in: ids }, d: { $gte: from, $lt: new Date(today + DAY_MS) } }, { projection: { a: 1, d: 1, c: 1, 'l.a.t': 1, 'l.g.t': 1 }, maxTimeMS: 10000 })
     .toArray();
   for (const doc of docs) {
     const id = String(doc.a);

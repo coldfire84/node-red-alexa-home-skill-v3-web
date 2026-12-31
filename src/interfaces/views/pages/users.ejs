@@ -327,20 +327,32 @@
 
 	function editAccount(id) {
 		clearModal()
-		var account = users[id];
-		$('#userId').val(account._id);
-		$('#username').prop('readonly', true);
-		if  (account.role === 'user' || account.role === 'admin') {
-			$('#username').val(account.username);
-			$('#email').val(account.email);
-			if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
-			else {cs.countrySelect("selectCountry", account.country)}
-			$("#userModal").modal('show');
-		}
-		else {
+		var listed = users[id];
+		if (!listed || !(listed.role === 'user' || listed.role === 'admin')) {
 			siteDialog.alert("The service account and superuser accounts cannot be edited here.");
+			return;
 		}
+		// The list holds no full email address: Edit reads this account's fields
+		$.ajax({
+			url: '/admin/user/' + encodeURIComponent(id) + '/edit',
+			type: 'GET',
+			dataType: 'json',
+			success: function (account) {
+				users[id] = Object.assign({}, listed, account);
+				$('#userId').val(account._id);
+				$('#username').prop('readonly', true);
+				$('#username').val(account.username);
+				$('#email').val(account.email);
+				if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
+				else {cs.countrySelect("selectCountry", account.country)}
+				$("#userModal").modal('show');
+			},
+			error: function () {
+				siteDialog.alert("The account could not be read. Try again.");
+			}
+		});
 	}
+
 
 	function deleteTokens() {
 		var username = $('#username').val();
@@ -405,16 +417,13 @@
 
 	// Generate javascript object for use in JS code only
 	var users = {};
-	<%- safeJson(users.map(function (u) { return { _id: u._id, superuser: u.superuser, role: u.role, username: u.username, email: u.email, country: u.country, region: u.region }; })) %>.forEach(function(user){
+	<%- safeJson(users.map(function (u) { return { _id: u._id, superuser: u.superuser, role: u.role, username: u.username }; })) %>.forEach(function(user){
 			//console.log("user: " + JSON.stringify(user));
 			var objUser = {
 				"_id": user._id,
 				"superuser": user.superuser,
 				"role": user.role,
-				"username": user.username,
-				"email": user.email,
-				"country": user.country,
-				"region": user.region
+				"username": user.username
 			};
 			//console.log("Constructed user: " + JSON.stringify(objUser));
 			users[objUser._id] = objUser; // Users now contained under _id element

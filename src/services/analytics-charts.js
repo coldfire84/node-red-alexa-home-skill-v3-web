@@ -91,6 +91,8 @@ function latencyChart({ id, rows, deadline, cls, name, width = 600, height = 220
   const n = rows.length;
   const x = (i) => (n === 1 ? (L + R) / 2 : L + (i * (R - L)) / (n - 1));
   let body = ax.out;
+  // A percentile past the last bucket is a floor, not a measurement
+  const ms = (r, key) => (Number.isFinite(r[key]) ? (r.over && r.over[key] ? 'over ' : '') + f(r[key]) + ' ms' : 'no data');
   rows.forEach((r, i) => {
     if ((i % xEvery === 0 && n - 1 - i >= xEvery / 2) || i === n - 1)
       body += '<text class="viz-tick" x="' + x(i).toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle">' + shortDay(r.day) + '</text>';
@@ -118,10 +120,10 @@ function latencyChart({ id, rows, deadline, cls, name, width = 600, height = 220
   }
   rows.forEach((r, i) => {
     const w = n === 1 ? R - L : (R - L) / (n - 1);
-    body += '<rect class="viz-hit" x="' + (x(i) - w / 2).toFixed(1) + '" y="' + top + '" width="' + w.toFixed(1) + '" height="' + (bottom - top) + '"><title>' + esc(shortDay(r.day)) + ': p50 ' + (Number.isFinite(r.p50) ? f(r.p50) + ' ms' : 'no data') + ', p95 ' + (Number.isFinite(r.p95) ? f(r.p95) + ' ms' : 'no data') + ', p99 ' + (Number.isFinite(r.p99) ? f(r.p99) + ' ms' : 'no data') + '</title></rect>';
+    body += '<rect class="viz-hit" x="' + (x(i) - w / 2).toFixed(1) + '" y="' + top + '" width="' + w.toFixed(1) + '" height="' + (bottom - top) + '"><title>' + esc(shortDay(r.day)) + ': p50 ' + ms(r, 'p50') + ', p95 ' + ms(r, 'p95') + ', p99 ' + ms(r, 'p99') + '</title></rect>';
   });
   const latest = [...rows].reverse().find((r) => Number.isFinite(r.p95));
-  const desc = latest ? 'Latest day ' + shortDay(latest.day) + ': p50 ' + f(latest.p50) + ' ms, p95 ' + f(latest.p95) + ' ms, p99 ' + f(latest.p99) + ' ms.' : 'No data yet.';
+  const desc = latest ? 'Latest day ' + shortDay(latest.day) + ': p50 ' + ms(latest, 'p50') + ', p95 ' + ms(latest, 'p95') + ', p99 ' + ms(latest, 'p99') + '.' : 'No data yet.';
   return frame(id, width, height, name + ' latency p50, p95 and p99 per day, with the ' + f(deadline) + ' ms deadline', desc, body, variant);
 }
 
