@@ -11,7 +11,8 @@ that says they are connected and serving. The design is in
 
 The add-in topic was `presence/` before 0.60. Only 0.5 pre-releases used
 it; 0.60 no longer subscribes to it. Add-ins 0.4 use neither topic and
-behave as before.
+behave as before. 0.62 removes `presence/` from the broker's records:
+[Housekeeping in 0.62](housekeeping-0.62.md).
 
 ## What the web app does
 

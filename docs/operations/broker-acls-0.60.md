@@ -38,6 +38,10 @@ message on `presence/`, which 0.60 no longer reads. It never had an
 narrowing below and a rollback to 0.59 work as before; a later release
 removes it.
 
+From 0.62 `presence/` is retired and its documents are removed, and the
+broker no longer logs the debug lines the sampling below reads: see
+[Housekeeping in 0.62](housekeeping-0.62.md).
+
 `availability/platform` is the service's own retained availability
 message (see [Availability in 0.60](availability-0.60.md)). The two
 documents have no `%u`, so every account may read and subscribe to it,
