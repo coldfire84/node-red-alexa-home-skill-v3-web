@@ -476,6 +476,7 @@
     "roomHint": "Google room hint",
     "optional": "Optional",
     "deviceType": "Device type",
+    "googleCurtain": "Show as a curtain in Google Home",
     "interfaces": "Interfaces",
     "types": {
       "ACTIVITY_TRIGGER": "Activity / scene",

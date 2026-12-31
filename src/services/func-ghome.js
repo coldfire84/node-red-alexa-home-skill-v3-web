@@ -422,6 +422,15 @@ const buildSyncDeviceAsync = async (device) => {
     : [];
   var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
   if (type == 'NA') return undefined;
+  // An interior blind its owner chose to show as a curtain (Google's
+  // CURTAIN type, OpenClose like BLINDS; Alexa has no curtain type and
+  // still gets INTERIOR_BLIND)
+  if (
+    type == 'action.devices.types.BLINDS' &&
+    stored.googleDeviceType === 'CURTAIN'
+  ) {
+    type = 'action.devices.types.CURTAIN';
+  }
   var traits = [];
   for (let capability of capabilities) {
     var trait = await gHomeReplaceCapability(capability, type);
@@ -639,7 +648,8 @@ const gHomeReplaceCapability = async (capability, type) => {
   else if (
     capability == 'RangeController' &&
     (type.indexOf('action.devices.types.AWNING') > -1 ||
-      type.indexOf('action.devices.types.BLINDS') > -1)
+      type.indexOf('action.devices.types.BLINDS') > -1 ||
+      type.indexOf('action.devices.types.CURTAIN') > -1)
   ) {
     return 'action.devices.traits.OpenClose';
   } else if (

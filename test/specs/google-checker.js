@@ -293,6 +293,7 @@ const TYPES = [
   'AWNING',
   'FAN',
   'BLINDS',
+  'CURTAIN',
   'LIGHT',
   'SPEAKER',
   'LOCK',

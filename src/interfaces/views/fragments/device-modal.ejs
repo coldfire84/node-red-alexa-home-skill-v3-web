@@ -81,6 +81,14 @@
 							</label>
 							<br />
 						</div>
+						<%# Google only: an interior blind shown in Google Home as a curtain
+						    (attributes.googleDeviceType CURTAIN; Alexa has no curtain type) %>
+						<div class="form-check ms-4" id="googleCurtainOption" hidden>
+							<input type="checkbox" class="form-check-input" id="GoogleCurtain">
+							<label class="form-check-label" for="GoogleCurtain">
+									<%= t('deviceForm.googleCurtain') %> <img src="/static/images/google-24px.png" alt="Google">
+							</label>
+						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.LIGHT') %>" type="checkbox" class="form-check-input" id="LIGHT" name="appType" aria-describedby="displayCategories-feedback" value="LIGHT" onclick='checkType(this)'>
 							<label class="form-check-label" for="LIGHT">
