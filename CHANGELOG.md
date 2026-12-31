@@ -1,5 +1,66 @@
 # Changes
 
+## 0.63.0
+
+### Users
+
+- Alexa gets a change report for every device with Report state on, not
+  only nine device types, so motion and contact sensors, temperature
+  sensors and switches reach Alexa. A report lists only the properties
+  that changed, and sensor readings are reported as physical changes.
+- A motion sensor tells Alexa that motion has stopped no sooner than 30
+  seconds after it started, as Amazon asks. The waiting report is kept
+  across a restart of the service. New motion is sent at once.
+- Thermostats send Alexa only the modes and setpoints that are stored and
+  valid, so a thermostat with no saved mode no longer shows as not
+  responding.
+- Google Home gets the state of smart switches, TVs and speakers.
+- Google Home shows contact sensors, open or closed, read only.
+- Google can pause, resume, stop, skip to the next and go back to the
+  previous track on devices with Playback. The Node-RED nodes from 0.5.0
+  pass these on as Pause, Play, Stop, Next and Previous.
+- An interior blind can show as a curtain in Google Home: the new option
+  Show as a curtain in Google Home on the device form. Alexa still sees a
+  blind.
+- Google gets open positions from 0 to 100 only, and a relative open or
+  close reaches Node-RED as Google sends it. Google is no longer told a
+  thermostat is in mode on.
+- The country on the sign-up form, My Account and the admin account
+  dialog is a list you can use with the keyboard and that the browser can
+  fill in. The country shown is always the one sent.
+- A form's busy label shows as soon as its button is clicked. The form is
+  still sent once, and the button goes back to normal if the form is not
+  sent.
+- When the service does not answer within 30 seconds, the page says so and
+  the button can be used again, instead of waiting without end.
+- The help says what Google now does with contact sensors, playback and
+  curtains, in every language.
+- Removed the donation links.
+
+### Operator
+
+- Static files are named by their content (`?v=` and a hash) and are
+  sent with `Cache-Control: public, max-age=31536000, immutable`, so
+  browsers and the CDN keep them until they change. nginx needs no change,
+  as long as it passes the app's Cache-Control through on `/static` (no
+  `expires` or `add_header Cache-Control` there) and keeps the query
+  string when it proxies.
+- Admin, Scheduled tasks shows each task as a card and the recent runs by
+  day. Nothing scrolls sideways, on a wide screen or a phone, and a key
+  explains the marks for the last runs.
+- The admin count of accounts that can sign in includes an admin whose
+  new email address is not verified yet, as they can still sign in with
+  the old one.
+- The broker access check reads accounts in batches and stops with its
+  task.
+- `test/prod-mongo.sh` (`npm run test:prod-mongo`) runs the tests against
+  a chosen MongoDB version and feature compatibility, with access control,
+  and as the app's own database user. It checks that every aggregation
+  runs and every declared index is built.
+- The operations docs keep how each feature works and how to run it. The
+  release and rollback steps of past releases are no longer in this
+  repository.
+
 ## 0.62.1
 
 Released 31 December 2026.
