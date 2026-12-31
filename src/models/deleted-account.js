@@ -3,8 +3,9 @@
 // deleted it, kept for 60 days: longer than database backups are kept. A
 // backup restored from before a deletion has the account again;
 // scripts/reapply-deletions.js deletes it again from this list, saved
-// before the restore. Only the id, when the deletion started and its
-// reason ('self', 'inactive' or 'admin'): no username or address.
+// before the restore. Only the id, when the deletion started, its reason
+// ('self', 'inactive' or 'admin') and whether the Home Graph delete is
+// still to be done: no username or address.
 const mongoose = require('./mongoose');
 
 const KEEP_DAYS = 60;
@@ -14,6 +15,9 @@ const DeletedAccount = new mongoose.Schema(
     _id: mongoose.Schema.Types.ObjectId,
     at: Date,
     reason: String,
+    // 'pending' while the Home Graph delete is still to be done
+    // (services/platform-unlink.js retryGoogleAsync)
+    google: String,
   },
   { collection: 'deletedaccounts', versionKey: false }
 );

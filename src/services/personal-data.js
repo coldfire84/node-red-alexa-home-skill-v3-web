@@ -354,7 +354,7 @@ const STORES = [
     label: 'Deleted account ids',
     collections: ['deletedaccounts'],
     holds:
-      'The id of each deleted account, when and why, to delete it again if a backup from before is restored',
+      'The id of each deleted account, when and why, to delete it again if a backup from before is restored, and whether its Google Home delete is still to be tried again',
     notExported: 'It is written when the account is deleted.',
     kept: '60 days, longer than backups are kept.',
   },

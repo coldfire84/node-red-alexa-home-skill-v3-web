@@ -767,9 +767,10 @@ async function regionForAsync(user) {
  */
 async function learnRegionAsync(id, tried, makeEvent, token, readOnly, cancelled) {
   for (const region of REGIONS.filter((r) => r !== tried)) {
-    if (cancelled && cancelled()) return undefined;
     const stored = await Access.findOne(byUser(id), { token: 1 });
     if (!stored || stored.token !== token) return undefined;
+    // Right before the request: the account may be deleted meanwhile
+    if (cancelled && cancelled()) return undefined;
     const response = await postEvent(region, makeEvent(token), token);
     if (isAccepted(response.status)) {
       let saved = false;

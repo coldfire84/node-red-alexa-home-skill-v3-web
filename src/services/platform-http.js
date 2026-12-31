@@ -12,8 +12,8 @@
 //
 // withDeadline(at, fn): every call fn makes through this object, however
 // deep, ends by at (a time in ms). A request's timeout is cut to the time
-// left, a request after it rejects at once as one with no answer would,
-// and a sleep ends at it. Account deletion uses it (platform-unlink.js) so
+// left (the whole request, body included), a request after it rejects at
+// once as one with no answer would, and a sleep ends at it. Account deletion uses it (platform-unlink.js) so
 // nothing it starts is still talking to Amazon or Google after its wait.
 ///////////////////////////////////////////////////////////////////////////
 const { AsyncLocalStorage } = require('async_hooks');
@@ -43,6 +43,12 @@ function timeoutFor(asked) {
   }
   return Math.max(1, Math.floor(Math.min(asked || DEFAULT_TIMEOUT_MS, left)));
 }
+// The request's whole time (axios's timeout does not cover a slow body):
+// aborted when its timeout is over
+function limits(asked) {
+  const timeout = timeoutFor(asked);
+  return { timeout, signal: AbortSignal.timeout(timeout) };
+}
 
 const http = {
   async post(url, data, options = {}) {
@@ -53,7 +59,7 @@ const http = {
       url,
       data,
       headers: options.headers || {},
-      timeout: timeoutFor(options.timeout),
+      ...limits(options.timeout),
       validateStatus: () => true,
     });
     return { status: response.status, data: response.data };
@@ -65,7 +71,7 @@ const http = {
       method: 'delete',
       url,
       headers: options.headers || {},
-      timeout: timeoutFor(options.timeout),
+      ...limits(options.timeout),
       validateStatus: () => true,
     });
     return { status: response.status, data: response.data };

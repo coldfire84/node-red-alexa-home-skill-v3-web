@@ -57,6 +57,10 @@ function createPlatformUnlink(options = {}) {
       deleteGoogleAsync: (account) =>
         require('./homegraph').deleteAgentUserAsync(account),
       googleConfigured: () => require('./homegraph').isConfigured(),
+      // A Home Graph delete not done in the wait is noted on the deleted
+      // account's id record (models/deleted-account.js) and tried again
+      // hourly (retryGoogleAsync) while that record is kept, 60 days
+      DeletedAccount: () => require('../models/deleted-account'),
       forgetQueuedAsync: (account, ms) =>
         require('./notify').forgetAccountAsync(account, ms),
       sleep: (ms) => http.sleep(ms),
@@ -75,6 +79,8 @@ function createPlatformUnlink(options = {}) {
     googleSent: 0,
     googleFailed: 0,
     timedOut: 0,
+    // Home Graph deletes noted to be tried again
+    googlePending: 0,
     // A send queued before the deletion was still under way after
     // INFLIGHT_MS
     sendsInFlight: 0,
@@ -104,12 +110,16 @@ function createPlatformUnlink(options = {}) {
     return { outcome: last, tries: settings.tries };
   }
 
-  async function alexaAsync(account, services, end) {
+  // removed: endpoint IDs deleted here that Alexa may not know about yet
+  // (notify.js forgetAccountAsync)
+  async function alexaAsync(account, services, end, removed = []) {
     if (!services.includes('Amazon'))
       return { outcome: 'skipped', endpoints: 0 };
-    const ids = await settings
+    const stored = await settings
       .Devices()
-      .distinct('endpointId', { username: account.username });
+      .distinct('endpointId', { username: account.username })
+      .maxTimeMS(Math.max(1, end - settings.now()));
+    const ids = [...new Set([...stored, ...removed])];
     if (ids.length === 0) return { outcome: 'skipped', endpoints: 0 };
     const result = await tryAsync(async () => {
       const sent = await settings.sendAlexaAsync(account, ids);
@@ -134,6 +144,80 @@ function createPlatformUnlink(options = {}) {
     return result;
   }
 
+  // Home Graph outcomes that leave the delete to be tried again
+  const UNSETTLED = ['error', 'failed', 'retry', 'waiting'];
+  async function notePendingAsync(account) {
+    if (!settings.googleConfigured()) return;
+    try {
+      await settings
+        .DeletedAccount()
+        .updateOne({ _id: account._id }, { $set: { google: 'pending' } });
+      stats.googlePending += 1;
+    } catch (e) {
+      logger.log('warn', '[Account deletion] Google retry not noted', {
+        error: (e && (e.code || e.name)) || 'error',
+      });
+    }
+  }
+
+  /**
+   * Tries again the Home Graph deletes noted as pending, at most limit of
+   * them, one at a time, each with CALL_MS. A delete done, or answered as
+   * not linked, is no longer pending. Resolves { tried, done }.
+   */
+  async function retryGoogleAsync({ limit = 50 } = {}) {
+    const counts = { tried: 0, done: 0 };
+    if (!settings.googleConfigured()) return counts;
+    const rows = await settings
+      .DeletedAccount()
+      .find({ google: 'pending' }, { _id: 1 })
+      .limit(limit)
+      .maxTimeMS(10000)
+      .lean();
+    for (const row of rows) {
+      counts.tried += 1;
+      let result;
+      try {
+        result = await withDeadline(settings.now() + settings.callMs, () =>
+          settings.deleteGoogleAsync({ _id: row._id })
+        );
+      } catch (e) {
+        result = { ok: false, outcome: 'error' };
+      }
+      if (
+        (result && result.ok) ||
+        (result && result.outcome === 'not-linked')
+      ) {
+        await settings
+          .DeletedAccount()
+          .updateOne({ _id: row._id }, { $unset: { google: '' } })
+          .catch(() => {});
+        counts.done += 1;
+      }
+    }
+    if (counts.tried)
+      logger.log(
+        'info',
+        '[Account deletion] Google deletes tried again',
+        counts
+      );
+    return counts;
+  }
+
+  let retryTimer = null;
+  /** Tries pending Home Graph deletes again every hour. */
+  function start(everyMs = 60 * 60 * 1000) {
+    if (retryTimer) return;
+    retryTimer = setInterval(() => {
+      retryGoogleAsync().catch(() => {});
+    }, everyMs);
+    if (retryTimer.unref) retryTimer.unref();
+  }
+  function stop() {
+    if (retryTimer) clearInterval(retryTimer);
+    retryTimer = null;
+  }
+
   /**
    * Tells Alexa and Google, waiting at most waitMs. Resolves { alexa,
    * google }; never rejects.
@@ -141,15 +225,9 @@ function createPlatformUnlink(options = {}) {
   async function tellAsync(account) {
     const started = settings.now();
     const end = started + settings.waitMs - MARGIN_MS;
+    // The account as read inside the wait, for the log lines
+    let full = null;
     try {
-      const full = await settings
-        .Account()
-        .findById(account._id)
-        .select('_id username activeServices')
-        .lean();
-      if (!full || typeof full.username !== 'string')
-        return { alexa: 'skipped', google: 'skipped' };
-      const services = full.activeServices || [];
       let timer;
       const late = new Promise((resolve) => {
         timer = setTimeout(
@@ -159,30 +237,46 @@ function createPlatformUnlink(options = {}) {
         if (timer.unref) timer.unref();
       });
       const work = (async () => {
-        // Nothing queued for Alexa or Google goes after the DeleteReport
-        const idle = await settings
+        full = await settings
+          .Account()
+          .findById(account._id)
+          .select('_id username activeServices')
+          .maxTimeMS(Math.max(1, end - settings.now()))
+          .lean();
+        if (!full || typeof full.username !== 'string') return 'none';
+        const services = full.activeServices || [];
+        // Nothing queued for Alexa or Google goes after the DeleteReport;
+        // devices deleted here that Alexa was not told about yet go in it
+        const forgotten = await settings
           .forgetQueuedAsync(full, settings.inflightMs)
-          .catch(() => false);
-        if (!idle) stats.sendsInFlight += 1;
+          .catch(() => ({ idle: false, deleted: [] }));
+        if (!forgotten || !forgotten.idle) stats.sendsInFlight += 1;
+        const removed = (forgotten && forgotten.deleted) || [];
         return Promise.all([
-          alexaAsync(full, services, end).catch(() => ({ outcome: 'error' })),
+          alexaAsync(full, services, end, removed).catch(() => ({
+            outcome: 'error',
+          })),
           googleAsync(full, services, end).catch(() => ({ outcome: 'error' })),
         ]);
       })();
       const done = await Promise.race([work, late]);
       clearTimeout(timer);
+      if (done === 'none') return { alexa: 'skipped', google: 'skipped' };
       if (!done) {
         stats.timedOut += 1;
         logger.log(
           'warn',
           '[Account deletion] Alexa and Google not told in time',
           {
-            user: userRef(full),
+            user: userRef(full || account),
           }
         );
+        if (full && (full.activeServices || []).includes('Google'))
+          await notePendingAsync(full);
         return { alexa: 'waiting', google: 'waiting' };
       }
       const [alexa, google] = done;
+      if (UNSETTLED.includes(google.outcome)) await notePendingAsync(full);
       logger.log('info', '[Account deletion] Alexa and Google told', {
         user: userRef(full),
         alexa: alexa.outcome,
@@ -198,7 +292,7 @@ function createPlatformUnlink(options = {}) {
     }
   }
 
-  return { tellAsync, stats, settings };
+  return { tellAsync, retryGoogleAsync, start, stop, stats, settings };
 }
 
 module.exports = Object.assign(createPlatformUnlink(), {

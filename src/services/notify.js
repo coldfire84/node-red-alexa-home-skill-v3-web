@@ -320,9 +320,11 @@ function dropQueued(entry) {
  * The account is being deleted, and Alexa is about to get a DeleteReport
  * for all its devices (platform-unlink.js): what is queued for Alexa and
  * Google is dropped, and nothing more is queued for an hour. A send under
- * way stops before its next request to Amazon. Resolves true once no
- * Alexa or Google send for the account is in flight, false if one still
- * is after ms. Never rejects.
+ * way stops before its next request to Amazon or Google. Resolves
+ * { idle, deleted }: idle is true once no Alexa or Google send for the
+ * account is in flight, false if one still is after ms; deleted lists the
+ * endpoint IDs deleted here that were queued or in that send, for the
+ * DeleteReport. Never rejects.
  */
 async function forgetAccountAsync(account, ms = 2000) {
   const id = account && account._id !== undefined ? account._id : account;
@@ -331,12 +333,17 @@ async function forgetAccountAsync(account, ms = 2000) {
   for (const [k, until] of fences) if (until <= now) fences.delete(k);
   fences.set(key, now + FENCE_MS);
   const entry = accounts.get(key);
-  if (!entry) return true;
+  if (!entry) return { idle: true, deleted: [] };
+  // Devices deleted here that Alexa may not have been told about yet:
+  // queued, or in the send under way (which stops before its next request)
+  const deleted = [
+    ...new Set([...entry.alexa.deleted, ...(entry.alexa.sendingDeleted || [])]),
+  ];
   dropQueued(entry);
   const inflight = [entry.alexa.inflight, entry.google.inflight].filter(
     Boolean
   );
-  if (inflight.length === 0) return true;
+  if (inflight.length === 0) return { idle: true, deleted };
   let timer;
   const settled = await Promise.race([
     Promise.allSettled(inflight).then(() => true),
@@ -346,7 +353,7 @@ async function forgetAccountAsync(account, ms = 2000) {
     }),
   ]);
   clearTimeout(timer);
-  return settled;
+  return { idle: settled, deleted };
 }
 
 /**
@@ -390,6 +397,7 @@ function flush(entry) {
     entry.alexa.changed = new Set();
     entry.alexa.deleted = new Set();
     entry.alexa.full = false;
+    entry.alexa.sendingDeleted = work.deleted;
     entry.alexa.inflight = run(
       entry,
       'alexa',
@@ -651,7 +659,10 @@ async function sendGoogle(id, byOwner) {
   ) {
     return 'skipped';
   }
-  const result = await homegraph.requestSyncAsync(account);
+  const result = await homegraph.requestSyncAsync(account, {
+    cancelled: () => fenced(id),
+  });
+  if (result.outcome === 'cancelled') return 'skipped';
   if (result.ok && byOwner) lastSeen.touch(account, 'google');
   return result.ok ? 'sent' : 'failed';
 }

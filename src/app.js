@@ -203,6 +203,9 @@ const createServer = async () => {
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks the tasks itself
     if (process.env.NODE_ENV !== 'test') tasks.start();
+    // Home Graph deletes of deleted accounts not done in time, hourly
+    if (process.env.NODE_ENV !== 'test')
+      require('./services/platform-unlink').start();
   } catch (e) {
     logger.log(
       'error',

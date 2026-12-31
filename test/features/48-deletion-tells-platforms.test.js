@@ -46,7 +46,7 @@ module.exports = async (t, { fixtures, SRC }) => {
           googleConfigured: () => true,
           forgetQueuedAsync: async () => {
             s.order.push('forget');
-            return true;
+            return { idle: true, deleted: [] };
           },
           sleep: async (ms) => s.sleeps.push(ms),
         },
@@ -300,7 +300,7 @@ module.exports = async (t, { fixtures, SRC }) => {
                   tries += 1;
                   return http.post(server.url, {}, { timeout: 10000 });
                 },
-                forgetQueuedAsync: async () => true,
+                forgetQueuedAsync: async () => ({ idle: true, deleted: [] }),
                 waitMs: 1500,
                 callMs: 300,
                 callMinMs: 200,
@@ -362,7 +362,10 @@ module.exports = async (t, { fixtures, SRC }) => {
         platformFakes.calls.filter((c) => c.url === platformFakes.GATEWAY.EU);
       try {
         notify.changed(user, [device.endpointId]);
-        assert.equal(await notify.forgetAccountAsync(user, 500), true);
+        assert.deepEqual(await notify.forgetAccountAsync(user, 500), {
+          idle: true,
+          deleted: [],
+        });
         await new Promise((resolve) => setTimeout(resolve, 150));
         assert.equal(events().length, 0, 'the queued change was not sent');
         notify.changed(user, [device.endpointId]);
@@ -389,6 +392,79 @@ module.exports = async (t, { fixtures, SRC }) => {
         platformFakes.restore();
         Object.assign(notify.options, saved);
       }
+    }
+  );
+  await t.test(
+    'devices deleted here that Alexa was not told about yet go in the DeleteReport',
+    async () => {
+      const user = await linkedUser(['Amazon'], 2);
+      const s = setup({
+        forgetQueuedAsync: async () => ({
+          idle: true,
+          deleted: [9001, 9002],
+        }),
+      });
+      assert.equal((await s.u.tellAsync(user)).alexa, 'sent');
+      assert.equal(s.alexa[0].length, 4);
+      assert.ok(s.alexa[0].includes('9001') && s.alexa[0].includes('9002'));
+      // forgetAccountAsync hands back what was queued for Alexa
+      const notify = require(path.join(SRC, 'services', 'notify'));
+      await notify.whenIdle();
+      const saved = Object.assign({}, notify.options);
+      notify.options.debounceMs = 5000;
+      const other = await linkedUser(['Amazon'], 1);
+      try {
+        notify.deleted(other, [9009]);
+        assert.deepEqual(await notify.forgetAccountAsync(other, 100), {
+          idle: true,
+          deleted: [9009],
+        });
+      } finally {
+        Object.assign(notify.options, saved);
+        await notify.whenIdle();
+      }
+    }
+  );
+
+  await t.test(
+    'a Home Graph delete not done in the wait is noted and tried again until it is',
+    async () => {
+      const DeletedAccount = require(
+        path.join(SRC, 'models', 'deleted-account')
+      );
+      const user = await linkedUser(['Google'], 0);
+      await DeletedAccount.updateOne(
+        { _id: user._id },
+        { $setOnInsert: { at: new Date(), reason: 'self' } },
+        { upsert: true }
+      );
+      let answer = { ok: false, outcome: 'retry' };
+      const s = setup({ deleteGoogleAsync: async () => answer });
+      assert.equal((await s.u.tellAsync(user)).google, 'retry');
+      assert.equal(
+        (await DeletedAccount.findById(user._id).lean()).google,
+        'pending'
+      );
+      assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 1, done: 0 });
+      answer = { ok: false, outcome: 'not-linked' };
+      assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 1, done: 1 });
+      assert.equal(
+        (await DeletedAccount.findById(user._id).lean()).google,
+        undefined
+      );
+      assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 0, done: 0 });
+      // Done in the wait: nothing noted
+      const done = await linkedUser(['Google'], 0);
+      await DeletedAccount.updateOne(
+        { _id: done._id },
+        { $setOnInsert: { at: new Date(), reason: 'self' } },
+        { upsert: true }
+      );
+      assert.equal((await setup().u.tellAsync(done)).google, 'sent');
+      assert.equal(
+        (await DeletedAccount.findById(done._id).lean()).google,
+        undefined
+      );
     }
   );
 };

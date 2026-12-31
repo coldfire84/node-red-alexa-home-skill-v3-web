@@ -23,8 +23,9 @@ under. The web container is `red`, as on the other operations pages.
   closed it.
 - **Deleting an account** now tells Alexa (a DeleteReport for each device)
   and Google Home (the account is removed from Home Graph), so the devices
-  leave the person's Alexa and Google Home apps. Nothing queued for the
-  account reaches Alexa or Google after that.
+  leave the person's Alexa and Google Home apps. What the web app has
+  queued for the account is dropped first, and a Google Home delete not
+  done in time is tried again hourly.
 - Devices deleted here that Alexa still lists are sent to Alexa again as
   deleted.
 - Account linking is refused when the redirect URL does not exactly match

@@ -152,9 +152,9 @@ async function getTokenAsync({ force = false } = {}) {
  */
 // Counted in the anonymous daily totals (usage.js gsync.*): every call
 // made, and the calls Google did not accept
-async function requestSyncAsync(user) {
-  const result = await requestSyncOnceAsync(user);
-  if (result && result.outcome !== 'not-configured') {
+async function requestSyncAsync(user, { cancelled } = {}) {
+  const result = await requestSyncOnceAsync(user, cancelled);
+  if (result && result.outcome !== 'not-configured' && result.outcome !== 'cancelled') {
     try {
       require('./usage').requestSync(result.ok === true);
     } catch (e) {
@@ -164,7 +164,9 @@ async function requestSyncAsync(user) {
   return result;
 }
 
-async function requestSyncOnceAsync(user) {
+// cancelled(): the account is being deleted (notify.js); checked right
+// before each request
+async function requestSyncOnceAsync(user, cancelled) {
   const ref = userRef(user);
   let token = await getTokenAsync();
   if (!token) return { ok: false, outcome: 'not-configured' };
@@ -175,6 +177,7 @@ async function requestSyncOnceAsync(user) {
   let renewed = false;
   let retries = 0;
   for (;;) {
+    if (cancelled && cancelled()) return { ok: false, outcome: 'cancelled' };
     let response;
     try {
       response = await http.post(
