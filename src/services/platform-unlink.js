@@ -205,33 +205,46 @@ function createPlatformUnlink(options = {}) {
   async function retryGoogleAsync({ limit = 50 } = {}) {
     const counts = { tried: 0, done: 0 };
     if (!settings.googleConfigured()) return counts;
-    const rows = await settings
-      .DeletedAccount()
-      .find({ google: 'pending' }, { _id: 1 })
-      // The least recently tried first, so every record gets its turn
-      .sort({ googleTriedAt: 1, _id: 1 })
-      .limit(limit)
-      .maxTimeMS(10000)
-      .lean();
-    // An account that is still there is still being deleted: its own wait
-    // tells Google, and the hourly retry never runs inside that wait
-    const ids = rows.map((r) => r._id);
-    const present = new Set(
-      ids.length
-        ? (
-            await settings
-              .Account()
-              .find({ _id: { $in: ids } }, { _id: 1 })
-              .maxTimeMS(10000)
-              .lean()
-          ).map((a) => String(a._id))
-        : []
-    );
-    for (const row of rows) {
-      if (present.has(String(row._id))) {
-        counts.skipped = (counts.skipped || 0) + 1;
-        continue;
+    // The least recently tried first, so every record gets its turn. An
+    // account that is still there is still being deleted: its own wait
+    // tells Google, and the hourly retry never runs inside that wait. Those
+    // are passed over, and the next records read in their place, so they
+    // cannot hold the others back (at most 10 batches a run)
+    const rows = [];
+    const passed = [];
+    for (let batch = 0; batch < 10 && rows.length < limit; batch += 1) {
+      const found = await settings
+        .DeletedAccount()
+        .find({ google: 'pending', _id: { $nin: passed.concat(rows.map((r) => r._id)) } }, { _id: 1 })
+        .sort({ googleTriedAt: 1, _id: 1 })
+        .limit(limit - rows.length)
+        .maxTimeMS(10000)
+        .lean();
+      if (!found.length) break;
+      const present = new Set(
+        (
+          await settings
+            .Account()
+            .find({ _id: { $in: found.map((r) => r._id) } }, { _id: 1 })
+            .maxTimeMS(10000)
+            .lean()
+        ).map((a) => String(a._id))
+      );
+      for (const row of found) {
+        if (present.has(String(row._id))) passed.push(row._id);
+        else rows.push(row);
       }
+    }
+    // Passed over records go to the back of the queue, so the same ones
+    // are not read first again on the next run
+    if (passed.length) {
+      counts.skipped = passed.length;
+      await settings
+        .DeletedAccount()
+        .updateMany({ _id: { $in: passed } }, { $set: { googleTriedAt: new Date(settings.now()) } })
+        .catch(() => {});
+    }
+    for (const row of rows) {
       counts.tried += 1;
       let result;
       try {
@@ -308,11 +321,13 @@ function createPlatformUnlink(options = {}) {
     const settleMs = Math.max(0, end - started - settings.callMinMs);
     let forgetting;
     try {
+      // A failure does not show that no send is under way: treated as
+      // one, so neither call is made
       forgetting = Promise.resolve(
         settings.forgetQueuedAsync(account, settleMs)
-      ).catch(() => ({ idle: true, deleted: [] }));
+      ).catch(() => ({ idle: false, deleted: [] }));
     } catch (e) {
-      forgetting = Promise.resolve({ idle: true, deleted: [] });
+      forgetting = Promise.resolve({ idle: false, deleted: [] });
     }
     try {
       let timer;

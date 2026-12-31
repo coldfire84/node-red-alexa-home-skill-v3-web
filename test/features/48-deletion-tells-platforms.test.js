@@ -395,6 +395,43 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   );
   await t.test(
+    'a queue check that fails counts as a send under way: neither platform is called',
+    async () => {
+      const user = await linkedUser(['Amazon', 'Google'], 1);
+      const s = setup({
+        forgetQueuedAsync: async () => {
+          throw new Error('queue check failed');
+        },
+      });
+      const result = await s.u.tellAsync(user);
+      assert.equal(result.alexa, 'waiting');
+      assert.equal(s.alexa.length, 0);
+    }
+  );
+  await t.test(
+    'the hourly retry passes over accounts still being deleted and reaches the others',
+    async () => {
+      const DeletedAccount = require(path.join(SRC, 'models', 'deleted-account'));
+      const Account = require(path.join(SRC, 'models', 'account'));
+      const waiting = await linkedUser(['Google'], 0);
+      const gone = await linkedUser(['Google'], 0);
+      const old = new Date(Date.now() - 3600000);
+      await DeletedAccount.updateOne({ _id: waiting._id }, { $set: { google: 'pending', googleTriedAt: new Date(old.getTime() - 1000) } }, { upsert: true });
+      await DeletedAccount.updateOne({ _id: gone._id }, { $set: { google: 'pending', googleTriedAt: old } }, { upsert: true });
+      await Account.deleteOne({ _id: gone._id });
+      const s = setup({ deleteGoogleAsync: async () => ({ ok: true }) });
+      // Limit 1: the account still there is passed over, the next one tried
+      const counts = await s.u.retryGoogleAsync({ limit: 1 });
+      assert.equal(counts.tried, 1);
+      assert.equal(counts.skipped, 1);
+      assert.equal((await DeletedAccount.findById(gone._id).lean()).google, undefined);
+      // and goes to the back of the queue
+      assert.ok((await DeletedAccount.findById(waiting._id).lean()).googleTriedAt > old);
+      await DeletedAccount.deleteMany({ _id: { $in: [waiting._id, gone._id] } });
+      await Account.deleteOne({ _id: waiting._id });
+    }
+  );
+  await t.test(
     'devices deleted here that Alexa was not told about yet go in the DeleteReport',
     async () => {
       const user = await linkedUser(['Amazon'], 2);
