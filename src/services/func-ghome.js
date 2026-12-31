@@ -379,6 +379,10 @@ const SPEEDS = [
   ['speed 9'],
   ['high', 'maximum', 'speed 10'],
 ];
+// TransportControl commands (developers.home.google.com/cloud-to-cloud/
+// traits/transportcontrol): mediaPause PAUSE, mediaResume RESUME, mediaStop
+// STOP, mediaNext NEXT, mediaPrevious PREVIOUS
+const TRANSPORT_COMMANDS = ['NEXT', 'PREVIOUS', 'PAUSE', 'STOP', 'RESUME'];
 const THERMOSTAT_MODES = {
   AUTO: 'auto',
   COOL: 'cool',
@@ -400,6 +404,14 @@ const buildSyncDeviceAsync = async (device) => {
     var trait = await gHomeReplaceCapability(capability, type);
     if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
       traits.push(trait);
+    }
+    // Playback: MediaState has no commands; Google sends pause, resume,
+    // stop, next and previous to TransportControl
+    if (
+      capability == 'PlaybackController' &&
+      traits.indexOf('action.devices.traits.TransportControl') == -1
+    ) {
+      traits.push('action.devices.traits.TransportControl');
     }
   }
   var attributes = {};
@@ -469,6 +481,18 @@ const buildSyncDeviceAsync = async (device) => {
   }
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
     attributes.sceneReversible = false;
+  }
+  // TransportControl: transportControlSupportedCommands is required. The
+  // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
+  // Previous (the set in Google's sample)
+  if (traits.indexOf('action.devices.traits.TransportControl') > -1) {
+    attributes.transportControlSupportedCommands = TRANSPORT_COMMANDS.slice();
+  }
+  // MediaState: the service stores no playback or activity state Google
+  // reads, so neither is reported (both default to false)
+  if (traits.indexOf('action.devices.traits.MediaState') > -1) {
+    attributes.supportActivityState = false;
+    attributes.supportPlaybackState = false;
   }
   if (traits.length == 0) return undefined;
   var dev = {

@@ -239,6 +239,11 @@ const GOOGLE_COMMANDS = [
   'SetFanSpeed', // FanSpeed
   'SetFanSpeedRelativeSpeed',
   'Reverse',
+  'mediaPause', // TransportControl
+  'mediaResume',
+  'mediaStop',
+  'mediaNext',
+  'mediaPrevious',
 ];
 /** The names counted per platform; anything else counts as "other". */
 const KNOWN_NAMES = {
