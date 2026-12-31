@@ -1,5 +1,37 @@
 # Changes
 
+## 0.62.1
+
+Released 31 December 2026.
+
+### Users
+
+- Sign in, Create account, Send the reset link and Save password show
+  that the form is being sent. Once the form passes its checks, the button
+  says so, for example "Signing in…", with a small spinner, and a second
+  click does not send the form again. Screen readers hear the change, and
+  the spinner stands still when the device asks for less motion. The
+  button goes back to normal when the page is shown again with the
+  browser's Back button, or after 10 seconds if the page stopped loading.
+  In every language.
+
+### Operator
+
+- My Account no longer offers Delete account to an admin account, which
+  the server refuses to delete. It says that this is an admin account,
+  and how to close one: take the role away first with
+  `scripts/grant-admin.js --rollback`.
+- `scripts/grant-admin.js --rollback` refuses to take the role from the
+  last admin account that can sign in, unless `--allow-no-admin` is
+  given. See docs/operations/admin-role.md.
+- Refresh analytics checks the broker access again, so "Broker access for
+  accounts" on Service analytics is current after
+  `scripts/remove-presence-topic.js` or `scripts/narrow-broker-acls.js`,
+  without a restart.
+- Service analytics no longer ends with "Dates are UTC. Counted at …" and
+  a Count again button. The time of the figures stays at the top of the
+  page. Run now on Admin, Scheduled tasks, Refresh analytics counts again.
+
 ## 0.62.0
 
 Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0.62.md).
