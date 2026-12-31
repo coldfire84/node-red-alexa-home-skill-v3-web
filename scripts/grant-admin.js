@@ -23,6 +23,12 @@
 //       treats superuser as admin): sets superuser true on the admin
 //       account and keeps its broker password empty, so the broker still
 //       refuses it. The start-up of this release removes the flag again.
+//   node scripts/grant-admin.js --prepare-rollback [--apply]
+//       Just before switching back to 0.61.1, which checks neither the
+//       password revision of an admin session nor that of a reset link:
+//       removes every website session of every admin account and deletes
+//       every reset link of every account. People mid-reset ask for a new
+//       link; admins sign in again. Then run --legacy-superuser.
 //   node scripts/grant-admin.js --finish-cutover [--apply]
 //       Ends the cutover without waiting for an admin to sign in: the
 //       service account can no longer sign in to the website. Refused
@@ -37,7 +43,7 @@ const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
 const USAGE =
-  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback | --legacy-superuser] [--dry-run | --apply] | --finish-cutover [--dry-run | --apply]';
+  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback | --legacy-superuser] [--dry-run | --apply] | --finish-cutover [--dry-run | --apply] | --prepare-rollback [--dry-run | --apply]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -49,6 +55,7 @@ function parse(argv) {
       '--rollback',
       '--legacy-superuser',
       '--finish-cutover',
+      '--prepare-rollback',
     ],
     options: { '--email': 'text' },
   });
@@ -56,16 +63,20 @@ function parse(argv) {
     throw new UsageError('give --dry-run or --apply, not both');
   if (o.rollback && o['legacy-superuser'])
     throw new UsageError('give --rollback or --legacy-superuser, not both');
-  const modes = [o.status, Boolean(o.email), o['finish-cutover']].filter(Boolean);
+  const modes = [o.status, Boolean(o.email), o['finish-cutover'], o['prepare-rollback']].filter(Boolean);
   if (modes.length !== 1)
-    throw new UsageError('give one of --status, --email or --finish-cutover');
+    throw new UsageError('give one of --status, --email, --finish-cutover or --prepare-rollback');
+  if (o['prepare-rollback'] && (o.rollback || o['legacy-superuser']))
+    throw new UsageError('--prepare-rollback takes only --dry-run or --apply');
   if (o.status && (o.apply || o['dry-run'] || o.rollback || o['legacy-superuser']))
     throw new UsageError('--status takes no other option');
   if (o['finish-cutover'] && (o.rollback || o['legacy-superuser']))
     throw new UsageError('--finish-cutover takes only --dry-run or --apply');
   o.mode = o.status
     ? 'status'
-    : o['finish-cutover']
+    : o['prepare-rollback']
+      ? 'prepare-rollback'
+      : o['finish-cutover']
       ? 'finish-cutover'
       : o.rollback
         ? 'rollback'
@@ -378,6 +389,55 @@ async function finishCutoverAsync(o, out) {
   return 0;
 }
 
+/**
+ * Before a rollback to 0.61.1: every admin account's website sessions and
+ * every reset link. Counts only, unless apply.
+ */
+async function prepareRollbackAsync(o, out) {
+  const { Account } = models();
+  const LostPassword = require('../src/models/lostPassword');
+  const filter = { admin: true, superuser: { $ne: true }, type: { $ne: 'service' } };
+  if (config.get().MQTT_USER) filter.username = { $ne: config.get().MQTT_USER };
+  const admins = await Account.find(filter).select('username').lean();
+  const links = await LostPassword.countDocuments({});
+  let client = null;
+  const sessions = require('../src/services/sessions');
+  try {
+    const { createClient } = require('redis');
+    client = createClient({
+      url: 'redis://' + (config.get().REDIS_SERVER || 'redis') + ':6379/1',
+      socket: { connectTimeout: 3000, reconnectStrategy: false },
+    });
+    client.on('error', () => {});
+    await client.connect();
+    const { RedisStore } = await import('connect-redis');
+    sessions.use(new RedisStore({ client }));
+  } catch (e) {
+    if (client && client.isOpen) await client.quit().catch(() => {});
+    throw new Refusal('the session store could not be reached. Nothing was removed.');
+  }
+  try {
+    let count = 0;
+    for (const a of admins) count += (await sessions.countForUsernameAsync(a.username)) || 0;
+    if (!o.apply) {
+      out('Dry run: nothing changed');
+      out('Admin accounts: ' + admins.length + ', their sessions: ' + count);
+      out('Reset links (every account): ' + links);
+      return 0;
+    }
+    let removed = 0;
+    for (const a of admins) removed += await sessions.removeForUsernameAsync(a.username);
+    const deleted = (await LostPassword.deleteMany({})).deletedCount || 0;
+    await auditAsync('prepare-rollback');
+    out('Applied: admin sessions removed: ' + removed);
+    out('Reset links deleted: ' + deleted);
+    out('Next: --legacy-superuser, then switch to 0.61.1');
+    return 0;
+  } finally {
+    if (client && client.isOpen) await client.quit().catch(() => {});
+  }
+}
+
 async function main(o, writeOut) {
   require('dotenv').config({
     path: path.join(__dirname, '..', '.env'),
@@ -397,6 +457,7 @@ async function main(o, writeOut) {
       rollback: rollbackAsync,
       'legacy-superuser': legacySuperuserAsync,
       'finish-cutover': finishCutoverAsync,
+      'prepare-rollback': prepareRollbackAsync,
     }[o.mode];
     return await run(o, out);
   } finally {

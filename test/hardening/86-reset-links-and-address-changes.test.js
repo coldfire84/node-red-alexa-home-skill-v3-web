@@ -66,22 +66,27 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
 
   await t.test('a link made before links held a revision works only with no change pending and the first revision', async () => {
     const uuid = () => require('crypto').randomBytes(21).toString('hex');
+    // A link from before 0.62, with no password revision: refused
+    const old = await fixtures.createUser();
+    const before062 = await LostPassword.create({ uuid: uuid(), user: old._id });
+    assert.equal((await useReset(before062.uuid)).status, 400);
+    assert.ok(await passwordStill(old, PASSWORD));
     // No change: it works
     const plain = await fixtures.createUser();
-    const a = await LostPassword.create({ uuid: uuid(), user: plain._id });
+    const a = await LostPassword.create({ uuid: uuid(), user: plain._id, passwordRevision: 0 });
     assert.equal(a.revision, undefined);
     assert.equal((await useReset(a.uuid)).status, 202);
     // A change pending: refused
     const pending = await fixtures.createUser();
     const agent = await fixtures.login(app, pending);
     assert.equal((await save(agent, pending, unique('pending'))).status, 201);
-    const b = await LostPassword.create({ uuid: uuid(), user: pending._id });
+    const b = await LostPassword.create({ uuid: uuid(), user: pending._id, passwordRevision: 0 });
     assert.equal((await useReset(b.uuid)).status, 400);
     assert.ok(await passwordStill(pending, PASSWORD));
     // A revision raised since (a verified change): refused
     const moved = await fixtures.createUser();
     await Account.collection.updateOne({ _id: moved._id }, { $set: { emailRevision: 1 } });
-    const c = await LostPassword.create({ uuid: uuid(), user: moved._id });
+    const c = await LostPassword.create({ uuid: uuid(), user: moved._id, passwordRevision: 0 });
     assert.equal((await useReset(c.uuid)).status, 400);
     assert.ok(await passwordStill(moved, PASSWORD));
   });
@@ -98,7 +103,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     LostPassword.deleteMany = async function (filter) {
       if (filter && String(filter.user) === String(user._id)) {
         const now = await Account.findById(user._id).lean();
-        late.push(await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(now), createdDate: new Date(Date.now() + 1000) }));
+        late.push(await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(now), passwordRevision: emailChange.passwordRevisionOf(now), createdDate: new Date(Date.now() + 1000) }));
       }
       return deleteMany.apply(this, arguments);
     };
@@ -128,7 +133,10 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       query.lean = function () {
         const result = lean.apply(null, arguments);
         return (async () => {
-          if (!late) late = await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(await Account.findById(user._id).lean()) });
+          if (!late) {
+            const now = await Account.findById(user._id).lean();
+            late = await LostPassword.create({ user: user._id, revision: emailChange.revisionOf(now), passwordRevision: emailChange.passwordRevisionOf(now) });
+          }
           return result;
         })();
       };
@@ -161,7 +169,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.email, to);
     assert.equal(account.emailRevision, 1, 'verification raises emailRevision');
     assert.equal(await LostPassword.countDocuments({ user: user._id }), 0, 'links removed');
-    await LostPassword.create({ uuid: link.uuid, user: user._id, revision: link.revision });
+    await LostPassword.create({ uuid: link.uuid, user: user._id, revision: link.revision, passwordRevision: link.passwordRevision });
     assert.equal((await useReset(link.uuid)).status, 400);
     assert.ok(await passwordStill(user, PASSWORD));
     assert.equal((await Account.findById(user._id).lean()).email, to);

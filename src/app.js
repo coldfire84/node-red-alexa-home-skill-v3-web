@@ -146,6 +146,9 @@ const createServer = async () => {
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks the tasks itself
     if (config.get().NODE_ENV !== 'test') tasks.start();
+    // Admin password reset alerts not yet sent: now and every 10 minutes
+    // (services/admin-alerts.js)
+    if (config.get().NODE_ENV !== 'test') require('./services/admin-alerts').start();
     // Home Graph deletes of deleted accounts not done in time, hourly
     if (config.get().NODE_ENV !== 'test')
       require('./services/platform-unlink').start();

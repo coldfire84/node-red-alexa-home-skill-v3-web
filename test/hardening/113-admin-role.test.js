@@ -189,12 +189,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const changed = await asAdmin.post('/change-password').set('Origin', SITE_ORIGIN).send({ currentPassword: PASSWORD, password: NEW_PASSWORD });
     assert.equal(changed.status, 202);
     assert.deepEqual(await brokerFields(admin._id), { password: '', mqttPass: '', superuser: false });
-    const link = await LostPassword.create({ uuid: require('crypto').randomBytes(21).toString('hex'), user: admin._id });
+    // The signed-in change keeps this session
+    assert.equal((await asAdmin.get('/admin/users')).status, 200);
+    const revisionOf = async (id) => (await Account.findById(id).lean()).passwordRevision || 0;
+    const link = await LostPassword.create({ uuid: require('crypto').randomBytes(21).toString('hex'), user: admin._id, passwordRevision: await revisionOf(admin._id) });
     const reset = await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: link.uuid, password: PASSWORD });
     assert.equal(reset.status, 202);
     assert.deepEqual(await brokerFields(admin._id), { password: '', mqttPass: '', superuser: false });
+    // A reset ends the admin's sessions: sign in again
+    assert.equal((await asAdmin.get('/admin/users')).status, 302);
+    asAdmin = (await agentFor(admin)).agent;
     const user = await fixtures.createUser();
-    const userLink = await LostPassword.create({ uuid: require('crypto').randomBytes(21).toString('hex'), user: user._id });
+    const userLink = await LostPassword.create({ uuid: require('crypto').randomBytes(21).toString('hex'), user: user._id, passwordRevision: 0 });
     assert.equal((await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: userLink.uuid, password: NEW_PASSWORD })).status, 202);
     const fields = await brokerFields(user._id);
     assert.match(fields.mqttPass, /^PBKDF2\$sha256\$901\$/);

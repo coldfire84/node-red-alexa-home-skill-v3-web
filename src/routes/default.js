@@ -355,6 +355,11 @@ router.post(
     // An admin account's sign-in ends the admin cutover (services/
     // admin-role.js)
     await adminRole.afterSignInAsync(req.user);
+    // An admin session holds the password revision it signed in with:
+    // every Admin request compares it (server/create-app.js), so a session
+    // from before a password reset cannot keep admin access
+    if (adminRole.hasAdminFlag(req.user))
+      req.session.passwordRevision = emailChange.passwordRevisionOf(req.user);
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
     } else if (adminRole.isAdmin(req.user)) {
@@ -921,6 +926,15 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .type('text/plain')
           .send(req.t('api.passwordComplexity'));
       var result = await changePassword(req.user._id, req.body.password);
+      // This admin session keeps its access with the new revision; the
+      // account's other admin sessions end on their next Admin request
+      if (result == true && adminRole.hasAdminFlag(req.user)) {
+        var changedAccount = await Account.findById(req.user._id)
+          .select('passwordRevision')
+          .lean();
+        req.session.passwordRevision =
+          emailChange.passwordRevisionOf(changedAccount);
+      }
       //  Success, send 202 status
       if (result == true) {
         // ssendEventUid(req.path, "Security", "Successfully Changed Password", req.ip, req.user.username, req.headers['user-agent']);
@@ -980,7 +994,25 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           // Reset user password, only while the account has the
           // emailRevision the link was made with; a pending change of
           // address is cancelled with it (services/email-change.js)
-          var result = await resetWithLink(claimed, req.body.password);
+          // An admin account goes through the admin reset, which audits
+          // it and alerts every admin (services/admin-alerts.js) after
+          // the answer, so the timing does not show the account kind
+          var adminReset =
+            adminRole.hasAdminFlag(lostPassword.user) &&
+            (await resetAdminWithLink(claimed, lostPassword.user, req.body.password));
+          var result = adminReset
+            ? adminReset.outcome === 'reset'
+              ? 'reset'
+              : adminReset.outcome === 'failed'
+                ? 'failed'
+                : 'stale'
+            : await resetWithLink(claimed, req.body.password);
+          if (adminReset && adminReset.auditId && adminReset.outcome === 'reset')
+            res.once('finish', () =>
+              require('../services/admin-alerts')
+                .deliverAsync(adminReset.auditId)
+                .catch(() => {})
+            );
           logger.log(
             'verbose',
             '[Change Password] Password reset outcome: ' + result
@@ -2047,6 +2079,23 @@ const changePassword = async (accountId, password) => {
       '[Change Password] Unable to change password for user, error: ' + e
     );
     return false;
+  }
+};
+
+// An admin account's password reset with a link (services/email-change.js
+// resetAdminPasswordAsync): { outcome, auditId }. Never rejects.
+const resetAdminWithLink = async (link, account, password) => {
+  try {
+    return await emailChange.resetAdminPasswordAsync(account._id, password, {
+      how: 'reset-link',
+      link,
+      alertLater: true,
+    });
+  } catch (e) {
+    logger.log('error', '[Change Password] Unable to reset an admin password', {
+      error: e && e.name,
+    });
+    return { outcome: 'failed' };
   }
 };
 

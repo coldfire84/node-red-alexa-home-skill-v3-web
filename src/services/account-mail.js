@@ -330,6 +330,7 @@ async function existingAccountAsync(account, typed, locale) {
     const link = new LostPassword({
       user: account,
       revision: emailChange.revisionOf(account),
+      passwordRevision: emailChange.passwordRevisionOf(account),
     });
     await link.save();
     uuid = link.uuid;
@@ -357,6 +358,7 @@ async function resetAsync(account, to, locale) {
   const link = new LostPassword({
     user: account,
     revision: emailChange.revisionOf(account),
+    passwordRevision: emailChange.passwordRevisionOf(account),
   });
   await link.save();
   const text = translator(account.language || locale);

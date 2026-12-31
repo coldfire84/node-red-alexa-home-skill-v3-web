@@ -110,10 +110,32 @@ node scripts/grant-admin.js --email <address> --rollback --apply
 The account becomes an ordinary account with no broker password. Its owner
 can sign in; a password change or reset gives it a broker password again.
 
+## Resetting an admin password
+
+The emailed reset link works for an admin account. Without email, on the
+server, in the web container:
+
+```
+node scripts/reset-admin-password.js --email <address>
+node scripts/reset-admin-password.js --email <address> --apply
+```
+
+The second line asks for the new password twice, with echo off. Either
+way, every admin address gets an email, the account's sessions end, other
+admin sessions opened before the reset are signed out on their next
+request, and the reset is in the admin audit log.
+
 ## Rollback to 0.61.x
 
-0.61 treats superuser as admin and does not know the admin flag. Before
-switching back:
+0.61 checks neither an admin session's password revision nor a reset
+link's. Right before switching back, end those:
+
+```
+node scripts/grant-admin.js --prepare-rollback
+node scripts/grant-admin.js --prepare-rollback --apply
+```
+
+0.61 treats superuser as admin and does not know the admin flag. Then:
 
 ```
 node scripts/grant-admin.js --email <address> --legacy-superuser

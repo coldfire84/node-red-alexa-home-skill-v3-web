@@ -61,6 +61,11 @@ var Account = new Schema({
   // is still what it was when the current password was checked. Unset (0)
   // on accounts whose password has not changed since.
   passwordRevision: Number,
+  // The audit entries (models/admin-audit.js) of the admin password
+  // resets, each added in the same update as its password: the
+  // alert sweep reads them to tell a reset that was written from one that
+  // stopped before the write (services/admin-alerts.js)
+  passwordResetAudits: [String],
   // The addresses the account holds (services/address-index.js), in lower
   // case: its address, and while a change is pending its last verified
   // address too. Set at sign-up, for the service account, and by each

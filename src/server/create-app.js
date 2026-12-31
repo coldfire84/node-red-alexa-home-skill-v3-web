@@ -167,6 +167,28 @@ function requestTiming() {
 }
 
 /**
+ * Admin requests: a session of an admin account must hold the account's
+ * current password revision (set at sign-in, routes/default.js). After a
+ * password reset or change it differs, and the session is signed out, so
+ * a session saved by a request in flight during a reset cannot keep admin
+ * access. A session from before 0.62 has none and takes the current one.
+ */
+function adminSessionCurrent(req, res, next) {
+  const adminRole = require('../services/admin-role');
+  if (!req.user || !req.session || !adminRole.hasAdminFlag(req.user)) return next();
+  const current = require('../services/email-change').passwordRevisionOf(req.user);
+  if (req.session.passwordRevision === undefined) {
+    req.session.passwordRevision = current;
+    return next();
+  }
+  if (req.session.passwordRevision === current) return next();
+  return req.logout((err) => {
+    if (err) return next(err);
+    req.session.destroy(() => res.redirect('/login'));
+  });
+}
+
+/**
  * Build the Express app.
  * @param {object} options
  * @param {session.Store} options.sessionStore session store (Redis in production)
@@ -381,6 +403,7 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(csrf.requireForChanges);
   app.use(
     '/admin',
+    adminSessionCurrent,
     englishOnly(),
     require('../routes/admin-tasks'),
     require('../routes/admin-data-requests'),
