@@ -199,7 +199,9 @@ function createPlatformUnlink(options = {}) {
   /**
    * Tries again the Home Graph deletes noted as pending, at most limit of
    * them, one at a time, each with CALL_MS. A delete done, or answered as
-   * not linked, is no longer pending. Resolves { tried, done }.
+   * not linked, is no longer pending. A record whose account is still
+   * there (its deletion has not finished) is skipped. Resolves { tried,
+   * done } and skipped when there were any.
    */
   async function retryGoogleAsync({ limit = 50 } = {}) {
     const counts = { tried: 0, done: 0 };
@@ -212,7 +214,25 @@ function createPlatformUnlink(options = {}) {
       .limit(limit)
       .maxTimeMS(10000)
       .lean();
+    // An account that is still there is still being deleted: its own wait
+    // tells Google, and the hourly retry never runs inside that wait
+    const ids = rows.map((r) => r._id);
+    const present = new Set(
+      ids.length
+        ? (
+            await settings
+              .Account()
+              .find({ _id: { $in: ids } }, { _id: 1 })
+              .maxTimeMS(10000)
+              .lean()
+          ).map((a) => String(a._id))
+        : []
+    );
     for (const row of rows) {
+      if (present.has(String(row._id))) {
+        counts.skipped = (counts.skipped || 0) + 1;
+        continue;
+      }
       counts.tried += 1;
       let result;
       try {

@@ -445,6 +445,13 @@ module.exports = async (t, { fixtures, SRC }) => {
         (await DeletedAccount.findById(user._id).lean()).google,
         'pending'
       );
+      // Still there: its deletion has not finished, so not tried yet
+      assert.deepEqual(await s.u.retryGoogleAsync(), {
+        tried: 0,
+        done: 0,
+        skipped: 1,
+      });
+      await Account.deleteOne({ _id: user._id });
       assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 1, done: 0 });
       answer = { ok: false, outcome: 'not-linked' };
       assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 1, done: 1 });
@@ -487,6 +494,8 @@ module.exports = async (t, { fixtures, SRC }) => {
         { google: 'pending', _id: { $nin: ids } },
         { $unset: { google: '' } }
       );
+      // Deletions finished: the accounts are gone
+      await Account.deleteMany({ _id: { $in: ids } });
       const tried = [];
       const s = setup({
         deleteGoogleAsync: async (account) => {
@@ -636,7 +645,9 @@ module.exports = async (t, { fixtures, SRC }) => {
         waitMs: 600,
         Account: () => ({
           findById: () =>
-            chain(new Promise((resolve) => setTimeout(() => resolve(full), 700))),
+            chain(
+              new Promise((resolve) => setTimeout(() => resolve(full), 700))
+            ),
         }),
       });
       assert.deepEqual(await late.u.tellAsync(user), {
@@ -647,6 +658,40 @@ module.exports = async (t, { fixtures, SRC }) => {
       await new Promise((resolve) => setTimeout(resolve, 400));
       assert.deepEqual(late.order, ['forget']);
       assert.equal(late.alexa.length + late.google.length, 0);
+    }
+  );
+  await t.test(
+    'the hourly retry never calls Home Graph for an account whose deletion is still going',
+    async () => {
+      const DeletedAccount = require(
+        path.join(SRC, 'models', 'deleted-account')
+      );
+      const user = await linkedUser(['Google'], 0);
+      await DeletedAccount.updateMany(
+        { google: 'pending' },
+        { $unset: { google: '' } }
+      );
+      await DeletedAccount.updateOne(
+        { _id: user._id },
+        { $set: { at: new Date(), reason: 'self', google: 'pending' } },
+        { upsert: true }
+      );
+      const calls = [];
+      const s = setup({
+        deleteGoogleAsync: async (account) => {
+          calls.push(String(account._id));
+          return { ok: true };
+        },
+      });
+      await s.u.retryGoogleAsync();
+      assert.deepEqual(calls, [], 'not while the account is there');
+      assert.equal(
+        (await DeletedAccount.findById(user._id).lean()).google,
+        'pending'
+      );
+      await Account.deleteOne({ _id: user._id });
+      assert.deepEqual(await s.u.retryGoogleAsync(), { tried: 1, done: 1 });
+      assert.deepEqual(calls, [String(user._id)]);
     }
   );
 };
