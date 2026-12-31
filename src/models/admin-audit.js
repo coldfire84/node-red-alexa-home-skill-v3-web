@@ -13,8 +13,9 @@ const AdminAudit = new mongoose.Schema(
     // task:<name>, or data-request
     subject: String,
     at: Date,
-    // The admin's user name
+    // The admin's user name, and from 0.62 the admin's account id
     by: String,
+    byId: String,
     // enable, disable, schedule, run, dry-run; export, delete
     action: String,
     // Data requests: started (written before the action), then done or

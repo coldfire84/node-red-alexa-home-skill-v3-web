@@ -9,6 +9,7 @@ const Devices = require('../models/devices');
 const Topics = require('../models/topics');
 const { userTopics } = require('../services/mqtt-topics');
 const logger = require('../loaders/logger');
+const adminRole = require('../services/admin-role');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const crypto = require('crypto');
 const adminStats = require('../services/admin-stats');
@@ -71,7 +72,7 @@ router.get(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      if (req.user.superuser === true) {
+      if (adminRole.isAdmin(req.user)) {
         // sendPageViewUid(req.path, 'Services Admin', req.ip, req.user.username, req.headers['user-agent']);
         let apps = await oauthModels.Application.find({});
         res.render('pages/services', {
@@ -98,7 +99,7 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
-    if (req.user.superuser === true) {
+    if (adminRole.isAdmin(req.user)) {
       // sendPageViewUid(req.path, 'User Admin', req.ip, req.user.username, req.headers['user-agent']);
       const count = await Account.countDocuments();
       // https://docs.mongodb.com/manual/reference/method/db.collection.find/#explicitly-excluded-fields
@@ -140,6 +141,15 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       ]);
       for (const account of usersAndDevs) {
         Object.assign(account, lastSeenColumn(account.lastSeen));
+        // What the account is (services/admin-role.js): the service
+        // account has no actions here
+        account.role = adminRole.isServiceAccount(account)
+          ? 'service'
+          : account.admin === true
+            ? 'admin'
+            : account.superuser === true
+              ? 'superuser'
+              : 'user';
       }
       res.render('pages/users', {
         user: req.user,
@@ -176,16 +186,16 @@ const statsPage = require('./count-page').countPage({
   locals: () => ({ charts, health: adminHealth }),
 });
 router.get('/stats', defaultLimiter, ensureAuthenticated, (req, res) => {
-  if (req.user.superuser !== true) return res.redirect(403, '/');
+  if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
   return statsPage(req, res);
 });
 ///////////////////////////////////////////////////////////////////////////
 // Sync devices to Alexa and Google, a resend of every active account's
 // device list (services/admin-resend.js): counts only
 ///////////////////////////////////////////////////////////////////////////
-// Superuser only; others get 403 (a visitor not logged in is sent to log in)
-function superuserOnly(req, res, next) {
-  if (req.user && req.user.superuser === true) return next();
+// Admins only; others get 403 (a visitor not logged in is sent to log in)
+function adminOnly(req, res, next) {
+  if (req.user && adminRole.isAdmin(req.user)) return next();
   return res.status(403).send('Forbidden');
 }
 // The actions are sent by the page's script: JSON, from this site. The
@@ -218,7 +228,7 @@ router.get(
   '/resend',
   defaultLimiter,
   ensureAuthenticated,
-  superuserOnly,
+  adminOnly,
   async (req, res) => {
     try {
       res.render('pages/admin-resend', {
@@ -239,14 +249,14 @@ router.get(
 router.get(
   '/resend/status',
   ensureAuthenticated,
-  superuserOnly,
+  adminOnly,
   resendAction(() => adminResend.statusAsync())
 );
 router.post(
   '/resend/dry-run',
   defaultLimiter,
   ensureAuthenticated,
-  superuserOnly,
+  adminOnly,
   pageRequestOnly,
   resendAction(async (body) => {
     await adminResend.previewAsync(body.kind === 'retry' ? 'retry' : 'all');
@@ -257,7 +267,7 @@ router.post(
   '/resend/start',
   defaultLimiter,
   ensureAuthenticated,
-  superuserOnly,
+  adminOnly,
   pageRequestOnly,
   resendAction((body) =>
     adminResend.startAsync({
@@ -270,7 +280,7 @@ router.post(
   '/resend/resume',
   defaultLimiter,
   ensureAuthenticated,
-  superuserOnly,
+  adminOnly,
   pageRequestOnly,
   resendAction(() => adminResend.resumeAsync())
 );
@@ -284,7 +294,7 @@ router.post(
   async (req, res) => {
     try {
       // Check req.user is super user
-      if (req.user.superuser === true) {
+      if (adminRole.isAdmin(req.user)) {
         if (!req.params.username)
           return res.status(400).send('Username not supplied!');
         // The account first, so no topics are saved for a missing one
@@ -314,7 +324,7 @@ router.post(
         );
         return res.status(200).send();
       }
-      // Not superuser, redirect
+      // Not an admin, redirect
       else {
         res.redirect(403, '/');
       }
@@ -337,7 +347,7 @@ router.post(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      if (req.user.superuser === true && req.params.id && req.params.state) {
+      if (adminRole.isAdmin(req.user) && req.params.id && req.params.state) {
         // Convert string input to boolean
         let state = req.params.state === 'true';
         let result = await toggleUser(req.params.id, state);
@@ -346,7 +356,7 @@ router.post(
         } else {
           return res.status(400).send('Error updating account state!');
         }
-      } else if (req.user.superuser !== true) {
+      } else if (!adminRole.isAdmin(req.user)) {
         return res.redirect(403, '/');
       } else if (!req.params.id && !req.params.state) {
         return res.status(400).send('Please supply user _id and account state');
@@ -369,7 +379,7 @@ router.get(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      if (req.user.superuser === true) {
+      if (adminRole.isAdmin(req.user)) {
         // sendPageViewUid(req.path, 'User Device Admin', req.ip, req.user.username, req.headers['user-agent']);
         const limit = 100;
         const page = req.query.page || 1;
@@ -408,7 +418,7 @@ router.put(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      if (req.user.superuser == true) {
+      if (adminRole.isAdmin(req.user)) {
         const redirects = parseRedirectUrls(req.body && req.body.redirect_uris);
         if (redirects.error) {
           return res.status(400).type('text/plain').send(redirects.error);
@@ -441,7 +451,7 @@ router.post(
   async (req, res) => {
     try {
       let service = req.body || {};
-      if (req.user.superuser === true) {
+      if (adminRole.isAdmin(req.user)) {
         // The redirect URL list is checked before anything is changed
         const redirects =
           service.redirect_uris === undefined
@@ -488,7 +498,7 @@ router.delete(
   ensureAuthenticated,
   async (req, res) => {
     try {
-      if (req.user.superuser == true) {
+      if (adminRole.isAdmin(req.user)) {
         await oauthModels.Application.deleteOne({ _id: req.params.id });
         res.status(200).send();
       } else {
@@ -520,17 +530,34 @@ const toggleUser = async (id, enabled) => {
     let user = await Account.findOne({ _id: id });
     let account = await Account.findByUsername(user.username, true);
     // Set Account Status
-    if (enabled == true && account.username != mqtt_user) {
+    if (
+      enabled == true &&
+      account.username != mqtt_user &&
+      !adminRole.isServiceAccount(account)
+    ) {
       // Enable account
       account.active = true;
-      // Set MQTT password
-      account.mqttPass =
-        'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+      // Set MQTT password; an admin account has none (services/
+      // admin-role.js)
+      if (account.admin === true) {
+        account.mqttPass = '';
+        account.password = '';
+      } else {
+        account.mqttPass =
+          'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+      }
       logger.log(
         'verbose',
         '[Admin] Enabling User Account: ' + account.username
       );
-    } else if (enabled == false && account.username != mqtt_user) {
+    } else if (
+      enabled == false &&
+      account.username != mqtt_user &&
+      !adminRole.isServiceAccount(account) &&
+      // Admin accounts are managed with scripts/grant-admin.js, so the
+      // last admin cannot be disabled by mistake
+      account.admin !== true
+    ) {
       // Disable account
       account.active = false;
       // Randomise MQTT password

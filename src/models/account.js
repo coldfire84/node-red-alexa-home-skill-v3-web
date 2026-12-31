@@ -12,6 +12,14 @@ var Account = new Schema({
   region: String,
   mqttPass: { type: String, default: '' },
   superuser: { type: Boolean, default: false },
+  // The admin role (services/admin-role.js), set and removed only by
+  // scripts/grant-admin.js. The broker never reads it. An admin account has
+  // no superuser flag and an empty broker password (password and mqttPass)
+  admin: Boolean,
+  // What the account is: 'user' (a person's account) or 'service' (the web
+  // app's own broker login, the MQTT_USER account, set at every start by
+  // services/func-services.js). Unset reads as 'user'
+  type: { type: String, enum: ['user', 'service'], default: 'user' },
   topics: { type: Number },
   created: {
     type: Date,

@@ -1,6 +1,6 @@
 'use strict';
 // Notifications for the admins (services/notifications.js): a failed
-// scheduled task emails each superuser with an address once a day at most,
+// scheduled task emails each admin account with an address once a day at most,
 // shows on every Admin page until resolved or dismissed, and holds no
 // account data. Delivery is claimed in the database, so two processes send
 // one email.
@@ -50,14 +50,14 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     }
   };
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const plain = await fixtures.createUser();
   const adminAddresses = async () =>
-    (await Account.find({ superuser: true, email: { $type: 'string', $ne: '' } }).lean()).map((a) => a.email).sort();
+    (await Account.find({ admin: true, superuser: { $ne: true }, type: { $ne: 'service' }, username: { $ne: process.env.MQTT_USER }, email: { $type: 'string', $ne: '' } }).lean()).map((a) => a.email).sort();
   const alertMail = (from) => mail.slice(from).filter((m) => / (failed|was refused|was interrupted)$/.test(m.subject));
 
   try {
-    await t.test('one failed run: one email to each superuser with an address, none to others, and a notice on every Admin page', async () => {
+    await t.test('one failed run: one email to each admin account with an address, none to others, and a notice on every Admin page', async () => {
       const s = service();
       const key = newKey();
       const before = mail.length;
@@ -177,7 +177,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     });
 
     await t.test('the email channel stops at the first failed send: no other admin is tried against a limited provider', async () => {
-      await fixtures.createUser().then((u) => Account.updateOne({ _id: u._id }, { $set: { superuser: true } }));
+      await fixtures.createUser().then((u) => Account.updateOne({ _id: u._id }, { $set: { admin: true } }));
       assert.ok((await adminAddresses()).length >= 2);
       let attempts = 0;
       class LimitedMailer {

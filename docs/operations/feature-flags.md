@@ -1,8 +1,9 @@
 # Feature switches
 
-Seven settings control features that wait for the privacy notice or need a
-choice before they go live. The first 3 and the last 2 are off by default.
-`SUPPORT_EMAIL` has a default address. `NODE_RED_NOTIFICATIONS` is on by
+Eight settings control features that wait for the privacy notice or need a
+choice before they go live. The first 3 and `FAST_ANSWERS` and
+`FAST_ANSWERS_SILENT` are off by default. `SUPPORT_EMAIL` has a default
+address. `NODE_RED_NOTIFICATIONS` and `OAUTH_REDIRECT_CHECK` are on by
 default.
 
 | Setting                    | Where                                           | Default                | What it does when on                                                                                                                                                                                           |
@@ -14,6 +15,7 @@ default.
 | `NODE_RED_NOTIFICATIONS`   | Environment variable                            | Unset (on)             | Publishes device-list revisions and a second copy of each alert for add-in 0.5 and later on `notification/`. Set it to `0` to switch it off, for example before rolling the notification topic back.           |
 | `FAST_ANSWERS`             | Environment variable                            | Unset (`off`)          | Answers a command at once when it will fail: the web is not connected to the broker, every install of the account is offline, or no online install has the device. `log` only counts what it would answer. `on` answers. |
 | `FAST_ANSWERS_SILENT`      | Environment variable                            | Unset (`off`)          | The same for accounts with no add-in 0.5 install whose Node-RED has not answered 3 commands and sent nothing for 10 minutes. `log` only counts. `on` answers, and still sends one command a minute.        |
+| `OAUTH_REDIRECT_CHECK`     | Environment variable                            | Unset (refuse)         | Refuses an account linking code exchange whose redirect_uri differs from the one the code was issued for. Set it to `log` to only log the difference and answer, as 0.61 did. See [Account linking](account-linking-0.60.md). |
 
 ## When to switch them on
 

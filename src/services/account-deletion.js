@@ -42,15 +42,17 @@ function serviceUsername() {
 }
 
 /**
- * Why account may never be deleted, or null: 'admin' (a superuser) or
- * 'service' (the MQTT service account, its username in any letter case).
+ * Why account may never be deleted, or null: 'admin' (a superuser or an
+ * admin account) or 'service' (the MQTT service account: type 'service',
+ * or its username in any letter case).
  * Every deletion checks it, whoever asks, so the web app never loses its
  * own broker login.
  */
 function protectedReason(account) {
   if (!account) return null;
-  if (account.superuser === true) return 'admin';
-  if (isServiceUsername(account.username)) return 'service';
+  if (account.superuser === true || account.admin === true) return 'admin';
+  if (account.type === 'service' || isServiceUsername(account.username))
+    return 'service';
   return null;
 }
 
@@ -73,7 +75,11 @@ function isServiceUsername(username) {
  * the CASE_INSENSITIVE collation (COLLATION below).
  */
 function notProtected() {
-  const filter = { superuser: { $ne: true } };
+  const filter = {
+    superuser: { $ne: true },
+    admin: { $ne: true },
+    type: { $ne: 'service' },
+  };
   const service = serviceUsername();
   if (service) filter.username = { $ne: service };
   return filter;
@@ -209,7 +215,7 @@ const accountMail = () => require('./account-mail');
 async function deleteAndConfirmAsync(account, options = {}) {
   const { confirm = 'wait', onlyTo } = options;
   const before = await Account.findById(account._id)
-    .select('username email isVerified emailChange language superuser')
+    .select('username email isVerified emailChange language superuser admin type')
     .lean();
   let snapshot =
     before && !protectedReason(before)

@@ -193,7 +193,7 @@ async function main() {
     // task or an alert is refused; a change of email address is refused
     const PASSWORD = 'Correct-Horse-42';
     const admin = await Account.register(
-      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, superuser: true }),
+      new Account({ username: 'previewadmin', email: 'previewadmin@example.test', country: 'GB', region: 'Europe', active: true, isVerified: true, admin: true }),
       PASSWORD
     );
     const ORIGIN = 'https://' + process.env.WEB_HOSTNAME;

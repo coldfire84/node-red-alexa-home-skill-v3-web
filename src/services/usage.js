@@ -7,7 +7,8 @@
 // names, ids or values are stored. Command names are counted only when
 // they are on the lists of directives and commands the service supports
 // (ALEXA_DIRECTIVES, GOOGLE_COMMANDS); any other name counts as "other".
-// Commands from the superuser and from disabled accounts are not counted.
+// Commands from superusers, admin and service accounts and from disabled
+// accounts are not counted.
 // A retry of the same Alexa messageId or Google requestId (and device)
 // within DEDUPE_MS counts once.
 //
@@ -352,9 +353,15 @@ function createUsage(options = {}) {
     );
   }
 
-  /** Whether an account's activity is counted: not the superuser, not disabled. */
+  /** Whether an account's activity is counted: not a superuser, admin or service account, not disabled. */
   function countable(user) {
-    return Boolean(user) && user.superuser !== true && user.active !== false;
+    return (
+      Boolean(user) &&
+      user.superuser !== true &&
+      user.admin !== true &&
+      user.type !== 'service' &&
+      user.active !== false
+    );
   }
 
   /** Counting for a request by user; does nothing for accounts not counted. */

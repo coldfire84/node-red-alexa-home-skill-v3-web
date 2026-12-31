@@ -577,6 +577,10 @@
     "tooMany": {
       "heading": "Troppe richieste",
       "text": "Questa connessione ha inviato troppe richieste nell'ultima ora. Attendi un po', poi riprova."
+    },
+    "operator": {
+      "heading": "Non disponibile per questo account",
+      "text": "Gli account amministratore e di servizio non possono avere dispositivi né essere collegati ad Alexa o Google."
     }
   },
   "api": {

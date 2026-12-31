@@ -7,10 +7,10 @@ grant each link refreshes against is kept as it is.
 
 | What                                   | Before 0.60                                       | From 0.60                                                                                     |
 | -------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Redirect check at the start of linking | The redirect host only, any scheme and path       | The client's exact list of redirect URLs. While a list is empty: the host, https only, logged |
+| Redirect check at the start of linking | The redirect host only, any scheme and path       | The client's exact list of redirect URLs. While a list is empty: the host, https only, logged (from 0.62 an empty list refuses linking) |
 | Authorisation code                     | One per account and client, reused, never expires | New on every authorisation, works once, expires after 10 minutes                              |
 | PKCE                                   | Ignored                                           | S256 supported; plain refused at the start                                                    |
-| redirect_uri at the token endpoint     | Ignored                                           | Compared with the one the code was issued for; a difference is **logged only**                |
+| redirect_uri at the token endpoint     | Ignored                                           | Compared with the one the code was issued for; a difference is **logged only** (refused from 0.62) |
 | Client credentials                     | Body only                                         | Body, or an HTTP Basic header                                                                 |
 | Error statuses                         | invalid_grant 403, unsupported grant type 501     | 400 for both (and unauthorized_client); server faults stay 500                                |
 | scope in token responses               | A JSON array                                      | One space-separated string, left out when empty                                               |
@@ -83,24 +83,65 @@ A linking that was in progress during the deploy fails once (its code
 was issued by 0.59). The person links again. Mention it in the release
 notes.
 
-## The follow-up patch (0.60.1)
+## Enforced in 0.62
 
-About a week after 0.60, once every client has a list and the log shows
-no `Code exchange redirect_uri differs` lines, the 0.60.1 patch:
+Release 0.62 (release date: to be filled in at release) makes both checks
+strict:
 
-- refuses a code exchange whose redirect_uri differs from the one the
-  code was issued for (invalid_grant), and
-- ends the host match: a client with an empty list can no longer start
-  linking.
+- A code exchange whose redirect_uri differs from the one the code was
+  issued for, or has none, is refused with invalid_grant (RFC 6749
+  section 4.1.3). The code stays unused, so a retry with the right
+  redirect_uri still works. The log line
+  `Code exchange redirect_uri differs from the authorisation request`
+  stays, at warn, naming the client and never the account, and ends
+  with `(refused)`.
+- The host match ends. A client with no redirect URLs cannot start
+  linking: `/auth/start` shows the linking error page and logs
+  `Linking request refused (invalid_request): ERROR: no redirect URLs are
+  registered for <client>`. Admin, OAuth services shows
+  **No redirect URLs. Linking is refused.** on that client.
 
-The code marks both places with `TODO(0.60.1)`, and the conformance
-test AL-AUTHZ-13 stays a todo until then.
+The conformance test AL-AUTHZ-13 is an ordinary test.
+
+### Before the release
+
+Read-only, counts only, in the web app log since the 0.60 deploy.
+`docker logs red` covers the running container only, which a deploy
+replaces; with the journald log driver, journald keeps the earlier
+containers' lines too:
+
+```
+journalctl -o cat CONTAINER_NAME=red --since <0.60 deploy date> | grep -c 'Code exchange redirect_uri differs'
+journalctl -o cat CONTAINER_NAME=red --since <0.60 deploy date> | grep -c 'Redirect checked by host only'
+docker logs red 2>&1 | grep -c 'Code exchange redirect_uri differs'
+docker logs red 2>&1 | grep -c 'Redirect checked by host only'
+```
+
+If neither source reaches back to the 0.60 deploy, count over what there
+is and say how many days it covers.
+
+Both must be 0. Admin, OAuth services must show a redirect list on every
+client that links (no **Host match only** chip). If the first count is
+not 0, release with `OAUTH_REDIRECT_CHECK=log` (below) and find which
+client and redirect_uri first.
+
+### Log mode
+
+`OAUTH_REDIRECT_CHECK=log` (a restart of the web app) answers a code
+exchange with a different redirect_uri as 0.60 and 0.61 did, and logs it
+with `(log only, answered)`. Any other value, or none, refuses. It does
+not bring the host match back: a client with no list needs its URLs
+entered on Admin, OAuth services (no deploy).
 
 ## Rollback
 
 - **A redirect URL is missing or wrong.** Edit the client's list on
-  Admin, Services, or empty it to go back to the host match (https only).
-  No deploy is needed. Existing links are not affected either way.
+  Admin, Services. No deploy is needed. Existing links are not affected
+  either way. From 0.62 an empty list refuses linking for the client; it
+  no longer goes back to the host match.
+- **From 0.62, the token endpoint refuses a platform's exchanges.** Set
+  `OAUTH_REDIRECT_CHECK=log` and restart the web app, or roll the image
+  back to 0.61.x. No data changes either way.
 - **Anything else.** Roll the image back to 0.59.0, with the linking
   codes retired in between. 0.59 ignores the new fields and goes back to
   handing out and accepting the code stored on each grant, with no expiry.

@@ -38,7 +38,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await notify.whenIdle();
 
   const admin = await fixtures.createUser();
-  await Account.updateOne({ _id: admin._id }, { $set: { superuser: true } });
+  await Account.updateOne({ _id: admin._id }, { $set: { admin: true } });
   const adminAgent = await fixtures.login(app, admin);
   const someone = await fixtures.createUser();
   const userAgent = await fixtures.login(app, someone);

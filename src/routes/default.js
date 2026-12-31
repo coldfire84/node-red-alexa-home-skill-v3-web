@@ -2,6 +2,7 @@
 // Depends
 ///////////////////////////////////////////////////////////////////////////
 var express = require('express');
+var adminRole = require('../services/admin-role');
 var router = express.Router();
 var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
@@ -346,14 +347,17 @@ router.post(
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
     await syncLanguage(req, res);
+    // An admin account's sign-in ends the admin cutover (services/
+    // admin-role.js)
+    await adminRole.afterSignInAsync(req.user);
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
+    } else if (adminRole.isAdmin(req.user)) {
+      res.redirect('/admin/stats');
+    } else if (adminRole.isOperator(req.user)) {
+      res.redirect(req.href('/my-account'));
     } else {
-      if (req.user.username != mqtt_user) {
-        res.redirect(req.href('/devices'));
-      } else {
-        res.redirect('/admin/users');
-      }
+      res.redirect(req.href('/devices'));
     }
   }
 );
@@ -712,8 +716,12 @@ router.post('/verify', credentialLimiter, async (req, res) => {
           // Save new user-specific MQTT topics
           await aclUser.save();
         }
-        // Create MQTT password based upon returned salt and hash
-        var mqttPass = 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // Create MQTT password based upon returned salt and hash; an admin
+        // account gets none (services/admin-role.js)
+        var mqttPass =
+          account.admin === true
+            ? ''
+            : 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
         // Update the user account with MQTT password and MQTT topics, set
         // isVerified to true, while it still has the link's address, no
         // address change of a verified account, and the password the MQTT
@@ -1059,9 +1067,12 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
       // The account's own address can reset the password (opening the
       // link shows the address is theirs), unless it is a changed address
       // not yet verified: then only the last verified one can (services/
-      // email-change.js). A service account resets only from a verified
-      // one.
+      // email-change.js). A superuser resets only from a verified one,
+      // and the service account never (its password is changed with
+      // scripts/rotate-service-password.js)
       var users = await Account.find({
+        type: { $ne: 'service' },
+        username: { $ne: process.env.MQTT_USER },
         $or: [
           {
             email: email,
@@ -1123,6 +1134,8 @@ router.get(
   '/devices',
   defaultLimiter,
   ensureAuthenticated,
+  // Admin and service accounts have no devices (services/admin-role.js)
+  adminRole.noOperators(),
   async (req, res) => {
     try {
       // sendPageViewUid(req.path, 'My Devices', req.ip, req.user.username, req.headers['user-agent']);
@@ -1212,6 +1225,7 @@ router.put(
   '/devices',
   defaultLimiter,
   ensureAuthenticated,
+  adminRole.noOperators({ kind: 'text' }),
   async (req, res) => {
     try {
       // Get PUT data
@@ -1354,9 +1368,9 @@ router.post(
     try {
       // Get POST data
       var user = req.body;
-      // Users may only update their own account, superusers any account
+      // Users may only update their own account, admins any account
       var isOwnAccount = String(req.user._id) === String(req.params.user_id);
-      if (req.user.superuser === true || isOwnAccount) {
+      if (adminRole.isAdmin(req.user) || isOwnAccount) {
         if (typeof user.email !== 'string')
           return res
             .status(400)
@@ -1385,6 +1399,19 @@ router.post(
             .status(404)
             .type('text/plain')
             .send(req.t('api.accountNotFound'));
+        // An admin cannot change the service account or a superuser: a new
+        // address there would let a password reset set a broker superuser
+        // password (services/admin-role.js)
+        if (
+          !isOwnAccount &&
+          (adminRole.isServiceAccount(account) || account.superuser === true)
+        ) {
+          logger.log(
+            'warn',
+            '[Account] Change refused: the service account or a superuser, by another account'
+          );
+          return res.status(403).type('text/plain').send('Forbidden');
+        }
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
         if (account.email !== user.email) {
@@ -1415,10 +1442,10 @@ router.post(
               .type('text/plain')
               .send(req.t('api.emailUnusable'));
         }
-        if (req.user.superuser === true) {
+        if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Update User] Superuser updated user account: ' +
+            '[Update User] Admin updated user account: ' +
               req.params.user_id
           );
         } else {
@@ -1476,10 +1503,10 @@ router.delete(
         ? await Account.findOne({ _id: userId })
         : null;
       if (!userAccount) return res.status(404).send();
-      // Check requesting user matches req.params.user_id, or that user is SU
+      // Check requesting user matches req.params.user_id, or is an admin
       if (
         userAccount.username == req.user.username ||
-        req.user.superuser === true
+        adminRole.isAdmin(req.user)
       ) {
         // Admin and service accounts are never deleted, whoever asks
         if (protectedReason(userAccount))
@@ -1499,8 +1526,8 @@ router.delete(
         // No username: a deleted account's name stays out of the logs
         logger.log(
           'info',
-          req.user.superuser === true
-            ? '[Delete User] Superuser deleted an account'
+          adminRole.isAdmin(req.user)
+            ? '[Delete User] Admin deleted an account'
             : '[Delete User] Self-service account deletion'
         );
       } else {
@@ -1533,10 +1560,10 @@ router.delete(
         ? await Account.findOne({ _id: userId })
         : null;
       if (!userAccount) return res.status(404).send();
-      // Check requesting user matches req.params.user_id, or that user is SU
+      // Check requesting user matches req.params.user_id, or is an admin
       if (
         userAccount.username == req.user.username ||
-        req.user.superuser === true
+        adminRole.isAdmin(req.user)
       ) {
         var username = userAccount.username;
         // Delete Service Oauth Token data
@@ -1551,10 +1578,10 @@ router.delete(
         removeUserServices(userAccount.username, 'Google');
         // Success send 200 status
         res.status(202).json({ message: 'deleted OAuth tokens' });
-        if (req.user.superuser === true) {
+        if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Delete Tokens] Superuser deleted OAuth tokens for account: ' +
+            '[Delete Tokens] Admin deleted OAuth tokens for account: ' +
               username
           );
         } else {
@@ -1585,6 +1612,7 @@ router.post(
   '/device/:dev_id',
   defaultLimiter,
   ensureAuthenticated,
+  adminRole.noOperators({ kind: 'text' }),
   async (req, res) => {
     try {
       // Read data from POST
@@ -1695,8 +1723,12 @@ router.delete(
       var id = req.params.dev_id;
       // Only an id that can name a device is looked up
       if (!requireString(id, OBJECT_ID)) return res.status(404).send();
-      // Route for non-SU user, allow user to delete their own devices
-      if (req.user.superuser !== true) {
+      // An admin or service account that is not an admin now has no
+      // devices of its own
+      if (!adminRole.isAdmin(req.user) && adminRole.isOperator(req.user))
+        return adminRole.refuse(req, res, { kind: 'text' });
+      // Route for non-admin user, allow user to delete their own devices
+      if (!adminRole.isAdmin(req.user)) {
         // Delete device, using req.user.username and _id; the deleted
         // document gives the endpointId to remove from Alexa. The revision
         // is raised after the delete
@@ -1713,9 +1745,9 @@ router.delete(
         }
         res.status(202).send();
       }
-      // User is SU, can delete any device
-      else if (req.user.superuser === true) {
-        // Delete device, using _id only, SU limited. The owner's revision,
+      // An admin can delete any device
+      else {
+        // Delete device, using _id only, admins only. The owner's revision,
         // never the administrator's, raised after the delete
         var removedByAdmin = await Devices.findOneAndDelete({ _id: id });
         // Tell the platforms on behalf of the device's owner, even if the

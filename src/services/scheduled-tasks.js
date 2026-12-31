@@ -968,9 +968,13 @@ function createRunner({
     return task;
   }
 
-  async function auditAsync(name, by, action, from, to) {
+  // who: the admin's username, or { by, byId } with the account id too
+  async function auditAsync(name, who, action, from, to) {
     const { AdminAudit } = models();
+    const { by, byId } =
+      who && typeof who === 'object' ? who : { by: who, byId: undefined };
     const entry = { subject: 'task:' + name, at: clock(), by, action };
+    if (byId) entry.byId = String(byId);
     if (from !== undefined) entry.from = from;
     if (to !== undefined) entry.to = to;
     // The change is made already: a failed audit write is logged, and
@@ -1006,7 +1010,7 @@ function createRunner({
     return before;
   }
 
-  async function setEnabledAsync(name, { enabled, version, by }) {
+  async function setEnabledAsync(name, { enabled, version, by, byId }) {
     const task = taskOr404(name);
     if (typeof enabled !== 'boolean')
       throw new TaskRequestError(400, 'Enabled must be true or false.');
@@ -1025,11 +1029,11 @@ function createRunner({
       : { enabled: false, nextRunAt: null, request: null };
     const before = await changeAsync(name, version, set, by);
     if (before.enabled !== enabled)
-      await auditAsync(name, by, enabled ? 'enable' : 'disable');
+      await auditAsync(name, { by, byId }, enabled ? 'enable' : 'disable');
     poke();
   }
 
-  async function setHourAsync(name, { hourUtc, version, by }) {
+  async function setHourAsync(name, { hourUtc, version, by, byId }) {
     taskOr404(name);
     if (!Number.isInteger(hourUtc) || hourUtc < 0 || hourUtc > 23)
       throw new TaskRequestError(
@@ -1042,7 +1046,7 @@ function createRunner({
     const set = { hourUtc };
     if (doc.enabled) set.nextRunAt = next(hourUtc, clock());
     const before = await changeAsync(name, version, set, by);
-    await auditAsync(name, by, 'schedule', before.hourUtc, hourUtc);
+    await auditAsync(name, { by, byId }, 'schedule', before.hourUtc, hourUtc);
     poke();
   }
 
@@ -1051,7 +1055,7 @@ function createRunner({
    * second while one waits changes nothing and is not an error (a double
    * click). Resolves { waiting: true } then, else { requested: true }.
    */
-  async function requestRunAsync(name, { mode, by }) {
+  async function requestRunAsync(name, { mode, by, byId }) {
     const task = taskOr404(name);
     if (mode !== 'apply' && mode !== 'dry')
       throw new TaskRequestError(400, 'The mode must be apply or dry.');
@@ -1087,7 +1091,7 @@ function createRunner({
         'A run is in progress. Wait for it to finish.'
       );
     }
-    await auditAsync(name, by, mode === 'dry' ? 'dry-run' : 'run');
+    await auditAsync(name, { by, byId }, mode === 'dry' ? 'dry-run' : 'run');
     poke();
     return { requested: true };
   }

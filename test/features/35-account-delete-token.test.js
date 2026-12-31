@@ -44,7 +44,7 @@ module.exports = async (t, { app, fixtures }) => {
   });
 
   await t.test('Admin, Accounts sends the token, and its deletion works', async () => {
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     const agent = await fixtures.login(app, admin);
     const u = await fixtures.createUser();
     const page = await agent.get('/admin/users');

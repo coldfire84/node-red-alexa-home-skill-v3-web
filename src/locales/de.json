@@ -572,6 +572,10 @@
     "tooMany": {
       "heading": "Zu viele Anfragen",
       "text": "Von dieser Verbindung kamen in der letzten Stunde zu viele Anfragen. Warten Sie eine Weile und versuchen Sie es dann erneut."
+    },
+    "operator": {
+      "heading": "Für dieses Konto nicht verfügbar",
+      "text": "Administrator- und Dienstkonten können keine Geräte haben und nicht mit Alexa oder Google verknüpft werden."
     }
   },
   "api": {

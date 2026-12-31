@@ -133,7 +133,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   });
 
   await t.test('ids in the path that cannot name a record are answered 404', async () => {
-    const admin = await fixtures.createUser({ superuser: true });
+    const admin = await fixtures.createUser({ admin: true });
     const user = await fixtures.createUser();
     const asAdmin = await fixtures.login(app, admin);
     const asUser = await fixtures.login(app, user);

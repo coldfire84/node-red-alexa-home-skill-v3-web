@@ -14,7 +14,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const Mailer = require(path.join(SRC, 'services', 'sendemail'));
   accountMail.settings.deletedRetryMs = [1, 1];
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
   const pageRes = await adminAgent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(pageRes.text) || [])[1];

@@ -36,7 +36,7 @@
           </td>
           <td data-label="Redirect URLs">
             <% var redirects = (service.redirect_uris || []).filter(Boolean); %>
-            <% if (redirects.length) { %><ul class="caps" translate="no"><% redirects.forEach(function (u) { %><li><%= u %></li><% }) %></ul><% } else { %><span class="chip chip-review">Host match only</span><% } %>
+            <% if (redirects.length) { %><ul class="caps" translate="no"><% redirects.forEach(function (u) { %><li><%= u %></li><% }) %></ul><% } else { %><span class="chip chip-review">No redirect URLs. Linking is refused.</span><% } %>
           </td>
           <td class="row-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-service-edit="<%= service._id %>" data-title="<%= service.title %>" data-secret-set="<%= service.oauth_secret ? 'yes' : 'no' %>" data-secret-end="<%= ending(service.oauth_secret) %>" data-domains="<%= (service.domains || []).join(',') %>" data-redirects="<%= (service.redirect_uris || []).join('\n') %>">Edit</button>
@@ -77,7 +77,7 @@
         <div class="mb-1">
           <label class="form-label" for="redirectUris">Redirect URLs, one per line</label>
           <textarea class="form-control font-monospace" id="redirectUris" rows="4" spellcheck="false" aria-describedby="redirectUrisHint"></textarea>
-          <p class="form-text" id="redirectUrisHint">Exactly as the Alexa or Google console shows them, each starting with https://. Linking accepts only these. Leave empty to match by redirect domain.</p>
+          <p class="form-text" id="redirectUrisHint">Exactly as the Alexa or Google console shows them, each starting with https://. Linking accepts only these. A client with no redirect URLs cannot link.</p>
         </div>
         <p class="stats-note text-danger d-none" id="serviceError" role="alert"></p>
       </form>

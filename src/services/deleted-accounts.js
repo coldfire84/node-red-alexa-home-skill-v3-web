@@ -58,7 +58,7 @@ async function reapplyAsync(list, { apply = false } = {}) {
     }
     const id = entry.id;
     const account = await Account.findById(id)
-      .select('_id username superuser')
+      .select('_id username superuser admin type')
       .lean();
     if (!account) continue;
     // Admin and service accounts are never deleted (account-deletion.js)

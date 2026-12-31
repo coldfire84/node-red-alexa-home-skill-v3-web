@@ -154,8 +154,14 @@ async function accountStatsAsync(Account, at, reads = createReads()) {
     });
   }
   const pipeline = [
-    // Admin accounts are not users of the service
-    { $match: { superuser: { $ne: true } } },
+    // Admin and service accounts are not users of the service
+    {
+      $match: {
+        superuser: { $ne: true },
+        admin: { $ne: true },
+        type: { $ne: 'service' },
+      },
+    },
     {
       $project: {
         _id: 0,
@@ -730,6 +736,57 @@ async function usageStatsAsync(UsageDay, at, reads = createReads()) {
  * nodeRedClients: node-red-clients.js (counted live, not kept); now(): the
  * clock, a Date; store: where the last count is kept (count-results.js).
  */
+// The admin and service accounts (services/admin-role.js): how many admin
+// accounts there are, how many admin or service accounts hold devices,
+// links or tokens, or (admin accounts) a broker password or the superuser
+// flag, and how many accounts have a type and a superuser flag that
+// disagree (the service account has both, every other account neither).
+// Counts only; the last two should be 0
+async function roleStatsAsync(Account, Devices) {
+  // A count made without the account queries (a stand-in model) has none
+  if (
+    typeof Account.find !== 'function' ||
+    typeof Account.countDocuments !== 'function' ||
+    typeof Devices.exists !== 'function'
+  )
+    return null;
+  const role = require('./admin-role');
+  const OAuth = require('../models/oauth');
+  const AlexaAuth = require('../models/alexa-auth');
+  const or = [{ admin: true }, { type: 'service' }];
+  if (process.env.MQTT_USER) or.push({ username: process.env.MQTT_USER });
+  const operators = await Account.find({ $or: or })
+    .select('_id username admin type superuser password mqttPass')
+    .limit(1000)
+    .lean();
+  let admins = 0;
+  let holding = 0;
+  for (const a of operators) {
+    const adminAccount = a.admin === true && !role.isServiceAccount(a);
+    if (role.hasAdminFlag(a)) admins += 1;
+    const broker =
+      adminAccount &&
+      (a.superuser === true ||
+        (typeof a.password === 'string' && a.password !== '') ||
+        (typeof a.mqttPass === 'string' && a.mqttPass !== ''));
+    const held = await Promise.all([
+      Devices.exists({ username: a.username }),
+      OAuth.GrantCode.exists({ user: a._id }),
+      OAuth.AccessToken.exists({ user: a._id }),
+      OAuth.RefreshToken.exists({ user: a._id }),
+      AlexaAuth.AlexaAuthGrantCode.exists({ user: a._id }),
+    ]);
+    if (broker || held.some(Boolean)) holding += 1;
+  }
+  const typeMismatch = await Account.countDocuments({
+    $or: [
+      { type: 'service', superuser: { $ne: true } },
+      { type: { $ne: 'service' }, superuser: true },
+    ],
+  });
+  return { admins, holding, typeMismatch };
+}
+
 function createAdminStats({
   models,
   nodeRedClients,
@@ -760,19 +817,21 @@ function createAdminStats({
         accountStatsAsync(Account, at, reads),
         deviceStatsAsync(Devices, { signal, reads }),
         usageStatsAsync(UsageDay, at, reads),
+        roleStatsAsync(Account, Devices),
       ]);
     } finally {
       await reads.settledAsync();
     }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
-    const [accounts, devices, usage] = parts.map((p) => p.value);
+    const [accounts, devices, usage, roles] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
       accounts,
       devices,
       usage,
+      roles,
     };
   }
 

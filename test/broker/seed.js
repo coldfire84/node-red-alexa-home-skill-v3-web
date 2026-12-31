@@ -8,6 +8,8 @@
 //                                       them (principals.js)
 //   node test/broker/seed.js awkward-accounts   the accounts whose names
 //                                       sign-up refuses, made the same way
+//   node test/broker/seed.js grant-candidate   the ordinary account the
+//                                       admin role checks grant the role to
 //   node test/broker/seed.js 0.59       the pattern documents 0.59 wrote
 //                                       at start-up (acc 3, five kinds)
 //   node test/broker/seed.js 0.60       0.60 start-up (services/broker-acls.js)
@@ -16,7 +18,7 @@
 // them. Environment: the app's (MONGO_*, MQTT_USER, MQTT_PASSWORD).
 const path = require('path');
 const SRC = path.join(__dirname, '..', '..', 'src');
-const { PRINCIPALS } = require('./principals');
+const { PRINCIPALS, GRANT_CANDIDATE } = require('./principals');
 
 async function accountsAsync() {
   const Account = require(path.join(SRC, 'models', 'account'));
@@ -27,8 +29,10 @@ async function accountsAsync() {
   );
   // The service account as app.js creates it at start-up
   const awkward = process.argv[2] === 'awkward-accounts';
+  const candidate = process.argv[2] === 'grant-candidate';
   if (
     !awkward &&
+    !candidate &&
     !(await setupServiceAccount(
       process.env.MQTT_USER,
       process.env.MQTT_PASSWORD
@@ -36,8 +40,10 @@ async function accountsAsync() {
   )
     throw new Error('the service account could not be created');
   const made = [];
-  for (const p of PRINCIPALS) {
-    if (p.service || p.none || Boolean(p.awkward) !== awkward) continue;
+  const list = candidate ? [GRANT_CANDIDATE] : PRINCIPALS;
+  for (const p of list) {
+    if (!candidate && (p.service || p.none || Boolean(p.awkward) !== awkward))
+      continue;
     made.push(p.id);
     // Sign-up (routes/default.js): Account.register with a random MQTT
     // password. The username rule there (5 to 15 lower case letters and
@@ -66,7 +72,7 @@ async function accountsAsync() {
       topics: topics._id,
       isVerified: true,
     };
-    // The website's admin flag is the broker's superuser flag
+    // The broker's superuser flag (a legacy superuser account)
     if (p.superuser) set.superuser = true;
     await Account.updateOne({ _id: found._id }, { $set: set });
     // An account's own ACL list (go-auth reads accounts.acls before the
@@ -105,6 +111,7 @@ async function startup060Async() {
 const STEPS = {
   accounts: accountsAsync,
   'awkward-accounts': accountsAsync,
+  'grant-candidate': accountsAsync,
   0.59: acls059Async,
   '0.60': startup060Async,
 };
@@ -112,7 +119,7 @@ const STEPS = {
 async function main() {
   const step = STEPS[process.argv[2]];
   if (!step)
-    throw new Error('usage: seed.js accounts|awkward-accounts|0.59|0.60');
+    throw new Error('usage: seed.js accounts|awkward-accounts|grant-candidate|0.59|0.60');
   const mongoose = require(path.join(SRC, 'models', 'mongoose'));
   require(path.join(SRC, 'loaders', 'db')).connect();
   await mongoose.connection.asPromise();

@@ -40,6 +40,7 @@ const {
 } = require('./probe');
 const { byId, ORDINARY } = require('./principals');
 const { availabilityChecksAsync } = require('./availability');
+const { adminRoleChecksAsync } = require('./admin-role');
 
 const REPO = path.join(__dirname, '..', '..');
 const CACHE_SECONDS = Number(process.env.BROKER_CACHE_SECONDS || 2);
@@ -751,6 +752,20 @@ async function main() {
         composeRun('restart', 'broker');
         await waitFor('The broker', brokerUp);
       },
+    });
+    // Last: the rotation changes the service account's password
+    log('Admin role (scripts/grant-admin.js) and the service password');
+    await seed('grant-candidate');
+    await adminRoleChecksAsync({
+      url: 'mqtt://127.0.0.1:' + MQTT_PORT,
+      db,
+      judge,
+      log,
+      node,
+      scriptPath,
+      appEnv: () => APP_ENV,
+      workDir,
+      cacheWait,
     });
   } catch (e) {
     log('Broker permission tests could not finish: ' + (e && e.stack));

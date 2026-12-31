@@ -174,7 +174,12 @@ function createReport({
       if (unverified) r.unverified += 1;
     };
     const cursor = Account.find(
-      { superuser: { $ne: true }, 'deleting.at': null },
+      {
+        superuser: { $ne: true },
+        admin: { $ne: true },
+        type: { $ne: 'service' },
+        'deleting.at': null,
+      },
       null,
       { maxTimeMS: MAX_TIME_MS }
     )

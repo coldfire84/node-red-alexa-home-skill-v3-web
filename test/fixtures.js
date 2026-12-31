@@ -35,7 +35,11 @@ module.exports = function fixtures(SRC) {
       overrides.passwordText || PASSWORD
     );
     const withHash = await Account.findByUsername(account.username, true);
-    const mqttPass = 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
+    // An admin account has no broker password (services/admin-role.js)
+    const mqttPass =
+      overrides.admin === true
+        ? ''
+        : 'PBKDF2$sha256$901$' + withHash.salt + '$' + withHash.hash;
     await Account.updateOne(
       { _id: account._id },
       { $set: { mqttPass, password: mqttPass } }
@@ -94,14 +98,27 @@ module.exports = function fixtures(SRC) {
    * An OAuth application (Alexa/ Google skill) with a known secret, and
    * optionally its exact redirect URLs (none: redirects match by host).
    */
+  // The redirect URLs a client gets when a test names none: the ones the
+  // tests link with, as a client registered on Admin, OAuth services has
+  // its exact list (a client with no list cannot link). Pass [] for a
+  // client with no list
+  const TEST_REDIRECTS = [
+    'https://pitangui.amazon.com/api/skill/link/M2AAAAAAAAAAAA',
+    'https://layla.amazon.com/api/skill/link/M2AAAAAAAAAAAA',
+    'https://alexa.amazon.co.jp/api/skill/link/M2AAAAAAAAAAAA',
+    'https://pitangui.amazon.com/api/skill/link/M2PN',
+    'https://oauth-redirect.googleusercontent.com/r/test-project',
+    'https://oauth-redirect.googleusercontent.com/r/test',
+  ];
+  const defaultRedirects = (domain) =>
+    TEST_REDIRECTS.concat(['https://' + domain + '/cb', 'https://' + domain + '/callback']);
   async function createApplication(domain = 'example.test', redirectUris) {
     counter += 1;
-    return oauthModels.Application.create(
-      Object.assign(
-        { title: 'Test Skill ' + counter, domains: [domain] },
-        redirectUris ? { redirect_uris: redirectUris } : {}
-      )
-    );
+    return oauthModels.Application.create({
+      title: 'Test Skill ' + counter,
+      domains: [domain],
+      redirect_uris: redirectUris !== undefined ? redirectUris : defaultRedirects(domain),
+    });
   }
 
   /** An access token for account, as issued after account linking. */

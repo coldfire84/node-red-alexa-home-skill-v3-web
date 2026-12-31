@@ -6,7 +6,7 @@
     <div class="error-actions">
       <a class="btn-pill btn-ink" href="<%= href('/') %>"><%= t('errors.home') %></a>
       <% if (user) { %>
-        <% if (user.superuser !== true) { %>
+        <% if (!(typeof locals.isOperator === 'function' && locals.isOperator(user))) { %>
           <a class="btn-pill btn-quiet" href="<%= href('/devices') %>"><%= t('errors.myDevices') %></a>
         <% } %>
       <% } else { %>

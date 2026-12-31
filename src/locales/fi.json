@@ -572,6 +572,10 @@
     "tooMany": {
       "heading": "Liian monta pyyntöä",
       "text": "Tästä yhteydestä on lähetetty liian monta pyyntöä viimeisen tunnin aikana. Odota hetki ja yritä sitten uudelleen."
+    },
+    "operator": {
+      "heading": "Ei käytettävissä tällä tilillä",
+      "text": "Ylläpitäjän ja palvelun tileillä ei voi olla laitteita, eikä niitä voi yhdistää Alexaan tai Googleen."
     }
   },
   "api": {

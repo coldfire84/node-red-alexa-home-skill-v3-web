@@ -155,20 +155,16 @@ function registeredRedirects(application) {
 }
 
 /**
- * Whether linking may send a code to this redirect address. With a list of
- * redirect URLs, the address must be one of them exactly as written. With
- * none yet, its host must be one of the client's domains and its scheme
- * https. { allowed, hostOnly }: hostOnly says the host match was used.
+ * Whether linking may send a code to this redirect address: it must be one
+ * of the client's redirect URLs, exactly as written. A client with no list
+ * cannot link at all. { allowed, noList }: noList says the client has no
+ * redirect URLs.
  */
 function redirectAllowed(application, uri) {
-  if (typeof uri !== 'string' || uri === '') return { allowed: false, hostOnly: false };
   const list = registeredRedirects(application);
-  if (list.length) return { allowed: list.includes(uri), hostOnly: false };
-  const { protocol } = redirectAuthority(uri);
-  return {
-    allowed: protocol === 'https:' && redirectMatchesDomains(uri, (application && application.domains) || []),
-    hostOnly: true,
-  };
+  if (!list.length) return { allowed: false, noList: true };
+  if (typeof uri !== 'string' || uri === '') return { allowed: false, noList: false };
+  return { allowed: list.includes(uri), noList: false };
 }
 
 // Why a redirect URL typed on Admin, Services cannot be registered, or

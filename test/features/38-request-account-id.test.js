@@ -15,7 +15,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     path.join(SRC, '..', 'scripts', 'backfill-request-account-id')
   );
 
-  const admin = await fixtures.createUser({ superuser: true });
+  const admin = await fixtures.createUser({ admin: true });
   const agent = await fixtures.login(app, admin);
   const page = await agent.get('/admin/data-requests');
   const csrf = (/data-csrf="([^"]+)"/.exec(page.text) || [])[1];
