@@ -9,7 +9,7 @@
   <div class="account-grid">
     <section class="account-card account-details" aria-labelledby="acc-details-h">
       <h2 id="acc-details-h"><span class="ico"><%- icon('user-circle') %></span><%= t('account.detailsHeading') %></h2>
-      <form class="form-account" id="form-account">
+      <form class="form-account" id="form-account" method="post">
         <input id="userId" type="hidden">
         <div class="field">
           <label for="username"><%= t('account.username') %></label>
