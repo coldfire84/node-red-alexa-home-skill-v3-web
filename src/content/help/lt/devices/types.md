@@ -2,7 +2,7 @@
 title: Įrenginių tipai ir ką palaiko kiekvienas asistentas
 summary: Pasirinkite tinkamą tipą ir sąsajas ir sužinokite, ką su jais daro Alexa ir Google.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Node-RED mazgų versija 0.5.0 perduoda kiekvieną šios lentelės komandą į j�
 - **Termostatai** turi vieną tikslinę temperatūrą. Termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi. Jiems reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
 - **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
 - **Spalvos temperatūrai** reikia diapazono sveikaisiais kelvinais nuo 1000 iki 10000. Alexa įvardyti atspalviai yra nuo 2200 (šilta balta) iki 7000 (šalta balta).
-- **Garsiakalbiui (paprastam)** negalima nustatyti garsumo. Alexa jį pagarsina arba patylina žingsniais, paprastai po 10, kai nepasakote, kiek.
+- **Garsiakalbiui (paprastam)** negalima nustatyti garsumo. Alexa jį pagarsina arba patylina žingsniais.
 - **Jutikliai** komandų nepriima. Įjunkite **Pranešti būseną** ir siųskite jų būseną iš savo srauto.
 - Alexa funkcijos skiriasi pagal šalį ir kalbą. Amazon jas pateikia savo [sąsajų sąraše](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

@@ -2,7 +2,7 @@
 title: "Wiadomości dla każdego interfejsu"
 summary: Co zawierają msg.command i msg.payload dla każdego polecenia.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Polecenia temperatury termostatu mają też `msg.temperatureScale`: `CELSIUS` lu
 
 - `ON` przychodzi tylko od Google. Prosi termostat o powrót do trybu, który miał przed wyłączeniem. Węzeł stanu nie przyjmuje `ON` jako stanu: przełącz ogrzewanie z powrotem na ostatni tryb i zgłoś ten tryb, np. `HEAT`. Zobacz [termostaty](/help/recipes/thermostats#on).
 - Google zmienia kanały według numeru. Alexa podaje też nazwę kanału.
-- Gdy nie powiesz, o ile, Alexa zwykle zmienia głośność o 10.
 - Węzły przekazują `Deactivate`, gdy Alexa lub Google je wyśle. Ta usługa konfiguruje sceny jako takie, których nie da się wyłączyć, więc zwykle ono nie przychodzi.
 - Na polecenie, którego węzły nie obsługują, od razu odpowiadają one niepowodzeniem, a węzeł pokazuje ostrzeżenie z jego nazwą.
 

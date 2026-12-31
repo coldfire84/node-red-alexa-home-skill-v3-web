@@ -2,7 +2,7 @@
 title: Kiekvienos sąsajos pranešimai
 summary: Ką kiekvienai komandai turi msg.command ir msg.payload.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Termostato temperatūros komandose taip pat yra `msg.temperatureScale`: iš Alex
 
 - `ON` ateina tik iš Google. Ja prašoma, kad termostatas grįžtų į režimą, kurį turėjo prieš išjungiant. Būsenos mazgas nepriima `ON` kaip būsenos: grąžinkite šildymą į paskutinį režimą ir praneškite tą režimą, pavyzdžiui, `HEAT`. Žr. [termostatai](/help/recipes/thermostats#on).
 - Google kanalus keičia pagal numerį. Alexa pateikia ir kanalo pavadinimą.
-- Kai nepasakote, kiek, Alexa paprastai pakeičia garsumą per 10.
 - Mazgai perduoda `Deactivate`, kai jį siunčia Alexa arba Google. Ši paslauga scenas nustato kaip tokias, kurių negalima išjungti, todėl ši komanda paprastai neateina.
 - Į komandą, kurios mazgai nepalaiko, iš karto atsakoma kaip į nepavykusią, o mazgas rodo įspėjimą, kuriame ji įvardyta.
 

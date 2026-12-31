@@ -2,7 +2,7 @@
 title: Serrature, scene e multimedia
 summary: Blocca e sblocca, avvia scene e controlla TV e sintoamplificatori.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google richiede un PIN per le serrature: consulta [Stanze e codici PIN](/help/de
 
 Ingresso, canale, volume e disattivazione dell'audio funzionano con Alexa e Google. Google cambia canale per numero. La riproduzione funziona solo con Alexa.
 
-Altoparlante (base) non ha `SetVolume`. Alexa lo alza o lo abbassa a passi, di solito di 10 se non dici di quanto.
+Altoparlante (base) non ha `SetVolume`. Alexa lo alza o lo abbassa a passi.
 
 ### Ingressi {#inputs}
 

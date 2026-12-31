@@ -2,7 +2,7 @@
 title: Types d'appareils et ce que chaque assistant prend en charge
 summary: Choisissez le bon type et les bonnes interfaces, et voyez ce qu'Alexa et Google en font.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ La version 0.5.0 des nœuds Node-RED transmet à votre flux chaque commande de c
 - Les **thermostats** ont une seule température de consigne. Les thermostats avec des consignes séparées pour le chauffage et la climatisation ne sont pas pris en charge. Ils ont besoin du mode Chauffage ou Climatisation (Alexa en exige un). Google utilise toujours les degrés Celsius, quelle que soit l'unité choisie : utilisez donc Celsius pour un thermostat piloté avec Google.
 - La **plage** va de 0 (fermé) à 100 (ouvert) pour les stores, et de 0 à 10 pour les autres appareils, avec faible (1), moyen (5) et élevé (10).
 - La **température de couleur** a besoin d'une plage en kelvins entiers, de 1000 à 10000. Les nuances nommées d'Alexa vont de 2200 (blanc chaud) à 7000 (blanc froid).
-- **Enceinte (basique)** ne peut pas être réglée sur un volume précis. Alexa monte ou baisse le volume par paliers, généralement de 10 si vous ne dites pas de combien.
+- **Enceinte (basique)** ne peut pas être réglée sur un volume précis. Alexa monte ou baisse le volume par paliers.
 - Les **capteurs** ne reçoivent pas de commandes. Activez Signaler l'état et envoyez leur état depuis votre flux.
 - Les fonctions d'Alexa varient selon le pays et la langue. Amazon les présente dans sa [liste des interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

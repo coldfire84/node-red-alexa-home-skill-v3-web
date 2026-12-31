@@ -2,7 +2,7 @@
 title: "Užraktai, scenos ir medija"
 summary: Užrakinkite ir atrakinkite, paleiskite scenas ir valdykite televizorius bei imtuvus.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google užraktams reikia PIN: žr. [kambariai ir PIN kodai](/help/devices/rooms-
 
 Įvestis, kanalas, garsumas ir nutildymas veikia su Alexa ir Google. Google kanalus keičia pagal numerį. Atkūrimas veikia tik su Alexa.
 
-Garsiakalbis (paprastas) neturi `SetVolume`. Alexa jį pagarsina arba patylina žingsniais, paprastai po 10, kai nepasakote, kiek.
+Garsiakalbis (paprastas) neturi `SetVolume`. Alexa jį pagarsina arba patylina žingsniais.
 
 ### Įvestys {#inputs}
 

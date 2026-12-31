@@ -2,7 +2,7 @@
 title: "鍵、シーン、メディア"
 summary: 施錠と解錠、シーンの実行、テレビや AV レシーバーの操作。
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google では鍵に PIN が必要です：[部屋と PIN コード](/help/device
 
 入力、チャンネル、音量、ミュートは Alexa と Google で使えます。Google はチャンネルを番号で変更します。再生は Alexa のみで使えます。
 
-スピーカー（ベーシック）には `SetVolume` がありません。Alexa は段階的に上げ下げし、いくつと言わなければ通常は 10 です。
+スピーカー（ベーシック）には `SetVolume` がありません。Alexa は段階的に上げ下げします。
 
 ### 入力 {#inputs}
 

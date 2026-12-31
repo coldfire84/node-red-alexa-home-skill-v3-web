@@ -2,7 +2,7 @@
 title: "Fechaduras, cenas e multimédia"
 summary: Tranque e destranque, execute cenas e controle televisores e recetores.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ O Google precisa de um PIN para as fechaduras: consulte [divisões e códigos PI
 
 A entrada, o canal, o volume e o silêncio funcionam com a Alexa e o Google. O Google muda de canal por número. A reprodução só funciona com a Alexa.
 
-O Altifalante (básico) não tem `SetVolume`. A Alexa aumenta-o ou diminui-o por passos, normalmente 10 quando não diz quantos.
+O Altifalante (básico) não tem `SetVolume`. A Alexa aumenta-o ou diminui-o por passos.
 
 ### Entradas {#inputs}
 

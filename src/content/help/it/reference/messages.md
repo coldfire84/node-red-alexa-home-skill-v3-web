@@ -2,7 +2,7 @@
 title: Messaggi per ogni interfaccia
 summary: Cosa contengono msg.command e msg.payload per ogni comando.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ I comandi di temperatura del termostato contengono anche `msg.temperatureScale`:
 
 - `ON` arriva solo da Google. Chiede al termostato di tornare alla modalità che aveva prima di essere spento. Il nodo di stato non accetta `ON` come stato: riporta il tuo impianto alla sua ultima modalità e segnala quella modalità, ad esempio `HEAT`. Consulta [termostati](/help/recipes/thermostats#on).
 - Google cambia canale per numero. Alexa dà anche il nome di un canale.
-- Se non dici di quanto, Alexa di solito cambia il volume di 10.
 - I nodi passano `Deactivate` quando Alexa o Google lo inviano. Questo servizio configura le scene come scene che non si possono spegnere, quindi di norma non arriva.
 - A un comando che i nodi non supportano viene risposto subito con un errore, e il nodo mostra un avviso che lo nomina.
 

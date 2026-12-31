@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu n
 - **Termostatiem** ir viena mērķa temperatūra. Termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti. Tiem vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
 - **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
-- **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos, parasti par 10, ja nepasakāt, par cik.
+- **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos.
 - **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
 - Alexa funkcijas atšķiras atkarībā no valsts un valodas. Amazon tās uzskaita savā [saskarņu sarakstā](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

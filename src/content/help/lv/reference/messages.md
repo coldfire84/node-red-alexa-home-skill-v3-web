@@ -2,7 +2,7 @@
 title: Katras saskarnes ziņojumi
 summary: Ko katrai komandai satur msg.command un msg.payload.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Termostata temperatūras komandās ir arī `msg.temperatureScale`: no Alexa `CEL
 
 - `ON` nāk tikai no Google. Tā lūdz termostatam atgriezties režīmā, kāds tam bija pirms izslēgšanas. Stāvokļa mezgls nepieņem `ON` kā stāvokli: pārslēdziet apkuri atpakaļ uz tās pēdējo režīmu un ziņojiet šo režīmu, piemēram, `HEAT`. Skatiet [termostati](/help/recipes/thermostats#on).
 - Google pārslēdz kanālus pēc numura. Alexa sniedz arī kanāla nosaukumu.
-- Ja nepasakāt, par cik, Alexa parasti maina skaļumu par 10.
 - Mezgli nodod `Deactivate`, kad to sūta Alexa vai Google. Šis pakalpojums iestata ainas kā tādas, kuras nevar izslēgt, tāpēc tā parasti nepienāk.
 - Uz komandu, ko mezgli neatbalsta, uzreiz tiek atbildēts kā uz neizdevušos, un mezgls rāda brīdinājumu, kurā tā nosaukta.
 

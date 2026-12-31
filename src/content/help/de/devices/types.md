@@ -2,7 +2,7 @@
 title: Gerätetypen und was jeder Assistent unterstützt
 summary: Wählen Sie den richtigen Typ und die richtigen Schnittstellen, und sehen Sie, was Alexa und Google damit machen.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Version 0.5.0 der Node-RED-Nodes gibt jeden Befehl in dieser Tabelle an Ihren Fl
 - **Thermostate** haben eine Zieltemperatur. Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt. Sie brauchen den Modus Heizen oder Kühlen (Alexa verlangt einen davon). Google verwendet immer Grad Celsius, egal welche Skala Sie einstellen. Verwenden Sie deshalb Celsius für ein Thermostat, das Sie mit Google steuern.
 - **Bereich** reicht bei Jalousien von 0 (geschlossen) bis 100 (offen) und bei anderen Geräten von 0 bis 10, mit niedrig (1), mittel (5) und hoch (10).
 - **Farbtemperatur** braucht einen Bereich in ganzen Kelvin von 1000 bis 10000. Die benannten Weißtöne von Alexa reichen von 2200 (Warmweiß) bis 7000 (Kaltweiß).
-- **Lautsprecher (einfach)** lässt sich nicht auf eine Lautstärke einstellen. Alexa macht ihn in Stufen lauter oder leiser, meist um 10, wenn Sie nicht sagen, um wie viel.
+- **Lautsprecher (einfach)** lässt sich nicht auf eine Lautstärke einstellen. Alexa macht ihn in Stufen lauter oder leiser.
 - **Sensoren** nehmen keine Befehle an. Schalten Sie Status melden ein und senden Sie ihren Status aus Ihrem Flow.
 - Die Funktionen von Alexa unterscheiden sich je nach Land und Sprache. Amazon führt sie in seiner [Liste der Schnittstellen](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) auf.
 

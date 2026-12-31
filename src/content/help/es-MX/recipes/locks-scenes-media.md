@@ -2,7 +2,7 @@
 title: "Cerraduras, escenas y multimedia"
 summary: Cierra y abre cerraduras, activa escenas y controla televisores y receptores.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google necesita un PIN para las cerraduras: consulta [habitaciones y códigos PI
 
 La entrada, el canal, el volumen y el silencio funcionan con Alexa y Google. Google cambia de canal por número. La reproducción solo funciona con Alexa.
 
-Bocina (básica) no tiene `SetVolume`. Alexa la sube o la baja por pasos, normalmente de 10 cuando no dices cuántos.
+Bocina (básica) no tiene `SetVolume`. Alexa la sube o la baja por pasos.
 
 ### Entradas {#inputs}
 

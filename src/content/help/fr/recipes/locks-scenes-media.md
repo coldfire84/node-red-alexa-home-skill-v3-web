@@ -2,7 +2,7 @@
 title: Serrures, scènes et multimédia
 summary: Verrouiller et déverrouiller, lancer des scènes, et piloter téléviseurs et amplificateurs.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google exige un code PIN pour les serrures : consultez [Pièces et codes PIN](/h
 
 L'entrée, la chaîne, le volume et la coupure du son fonctionnent avec Alexa et Google. Google change de chaîne par numéro. La lecture fonctionne uniquement avec Alexa.
 
-Enceinte (basique) n'a pas de `SetVolume`. Alexa monte ou baisse le volume par paliers, généralement de 10 si vous ne dites pas de combien.
+Enceinte (basique) n'a pas de `SetVolume`. Alexa monte ou baisse le volume par paliers.
 
 ### Entrées {#inputs}
 

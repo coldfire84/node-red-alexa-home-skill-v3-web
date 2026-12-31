@@ -2,7 +2,7 @@
 title: Meldinger for hvert grensesnitt
 summary: Hva msg.command og msg.payload inneholder for hver kommando.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Temperaturkommandoer for termostater har også `msg.temperatureScale`: `CELSIUS`
 
 - `ON` kommer bare fra Google. Den ber termostaten gå tilbake til modusen den hadde før den ble slått av. Statusnoden godtar ikke `ON` som status: sett oppvarmingen tilbake til den siste modusen, og rapporter den modusen, for eksempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
 - Google bytter kanal etter nummer. Alexa gir også navnet på kanalen.
-- Når du ikke sier hvor mye, endrer Alexa vanligvis volumet med 10.
 - Nodene sender `Deactivate` videre når Alexa eller Google sender den. Denne tjenesten setter opp scener som scener som ikke kan slås av, så den kommer vanligvis ikke.
 - En kommando som nodene ikke støtter, blir besvart som mislykket med en gang, og noden viser en advarsel som nevner den.
 

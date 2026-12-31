@@ -2,7 +2,7 @@
 title: "Locks, scenes and media"
 summary: Lock and unlock, run scenes, and control TVs and receivers.
 order: 7
-revision: 2
+revision: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google needs a PIN for locks: see [rooms and PIN codes](/help/devices/rooms-and-
 
 Input, channel, volume and mute work with Alexa and Google. Google changes channels by number. Playback works with Alexa only.
 
-Speaker (basic) has no `SetVolume`. Alexa turns it up or down in steps, usually 10 when you do not say how many.
+Speaker (basic) has no `SetVolume`. Alexa turns it up or down in steps.
 
 ### Inputs {#inputs}
 

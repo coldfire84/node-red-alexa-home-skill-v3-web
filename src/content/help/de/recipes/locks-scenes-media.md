@@ -2,7 +2,7 @@
 title: Schlösser, Szenen und Medien
 summary: Verriegeln und entriegeln, Szenen starten und Fernseher und Receiver steuern.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google braucht für Schlösser eine PIN: siehe [Räume und PIN-Codes](/help/devi
 
 Eingang, Kanal, Lautstärke und Stummschaltung funktionieren mit Alexa und Google. Google wechselt Kanäle nach Nummer. Wiedergabe funktioniert nur mit Alexa.
 
-Lautsprecher (einfach) hat kein `SetVolume`. Alexa macht ihn in Stufen lauter oder leiser, meist um 10, wenn Sie nicht sagen, um wie viel.
+Lautsprecher (einfach) hat kein `SetVolume`. Alexa macht ihn in Stufen lauter oder leiser.
 
 ### Eingänge {#inputs}
 

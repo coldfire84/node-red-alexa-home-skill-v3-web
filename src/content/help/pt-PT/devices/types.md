@@ -2,7 +2,7 @@
 title: Tipos de dispositivo e o que cada assistente suporta
 summary: Escolha o tipo e as interfaces certos, e veja o que a Alexa e o Google fazem com eles.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ A versão 0.5.0 dos nós do Node-RED passa para o seu fluxo todos os comandos de
 - Os **termóstatos** têm uma temperatura pretendida. Os termóstatos com temperaturas pretendidas separadas para aquecer e arrefecer não são suportados. Precisam do modo Aquecer ou Arrefecer (a Alexa exige um deles). O Google usa sempre graus Celsius, seja qual for a escala definida, por isso utilize Celsius num termóstato que controle com o Google.
 - **Intervalo** vai de 0 (fechado) a 100 (aberto) nos estores, e de 0 a 10 nos outros dispositivos, com baixo (1), médio (5) e alto (10).
 - **Temperatura de cor** precisa de um intervalo em kelvin inteiros de 1000 a 10000. Os tons com nome da Alexa vão de 2200 (branco quente) a 7000 (branco frio).
-- O **Altifalante (básico)** não pode ser definido para um volume. A Alexa aumenta-o ou diminui-o por passos, normalmente 10 quando não diz quantos.
+- O **Altifalante (básico)** não pode ser definido para um volume. A Alexa aumenta-o ou diminui-o por passos.
 - Os **sensores** não recebem comandos. Ative Informar estado e envie o respetivo estado a partir do seu fluxo.
 - As funcionalidades da Alexa variam consoante o país e o idioma. A Amazon indica-as na sua [lista de interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

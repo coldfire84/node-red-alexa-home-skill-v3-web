@@ -2,7 +2,7 @@
 title: Device types and what each assistant supports
 summary: Choose the right type and interfaces, and see what Alexa and Google do with them.
 order: 1
-revision: 3
+revision: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Version 0.5.0 of the Node-RED nodes passes every command in this table to your f
 - **Thermostats** have one target temperature. Thermostats with separate heating and cooling targets are not supported. They need the Heat or Cool mode (Alexa requires one). Google always uses degrees Celsius, whatever scale you set, so use Celsius for a thermostat you control with Google.
 - **Range** is 0 (closed) to 100 (open) for blinds, and 0 to 10 for other devices, with low (1), medium (5) and high (10).
 - **Colour temperature** needs a range in whole kelvin from 1000 to 10000. Alexa's named shades run from 2200 (warm white) to 7000 (cool white).
-- **Speaker (basic)** cannot be set to a volume. Alexa turns it up or down in steps, usually 10 when you do not say how many.
+- **Speaker (basic)** cannot be set to a volume. Alexa turns it up or down in steps.
 - **Sensors** take no commands. Turn on Report state and send their state from your flow.
 - Alexa features vary by country and language. Amazon lists them on its [list of interfaces](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

@@ -2,7 +2,7 @@
 title: Nachrichten für jede Schnittstelle
 summary: Was msg.command und msg.payload bei jedem Befehl enthalten.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Temperaturbefehle für Thermostate enthalten außerdem `msg.temperatureScale`: `
 
 - `ON` kommt nur von Google. Damit soll das Thermostat zu dem Modus zurückkehren, den es vor dem Ausschalten hatte. Der Status-Node akzeptiert `ON` nicht als Status: Schalten Sie Ihre Heizung auf ihren letzten Modus zurück und melden Sie diesen Modus, etwa `HEAT`. Siehe [Thermostate](/help/recipes/thermostats#on).
 - Google wechselt Kanäle nach Nummer. Alexa gibt auch den Namen eines Kanals an.
-- Wenn Sie nicht sagen, um wie viel, ändert Alexa die Lautstärke meist um 10.
 - Die Nodes geben `Deactivate` weiter, wenn Alexa oder Google es senden. Dieser Dienst richtet Szenen als solche ein, die sich nicht ausschalten lassen, daher kommt es normalerweise nicht an.
 - Ein Befehl, den die Nodes nicht unterstützen, wird sofort als fehlgeschlagen beantwortet, und der Node zeigt eine Warnung, die ihn nennt.
 

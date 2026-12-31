@@ -2,7 +2,7 @@
 title: "Låse, scener og medier"
 summary: Lås og lås op, kør scener, og styr tv'er og receivere.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google kræver en pinkode til låse: se [rum og pinkoder](/help/devices/rooms-an
 
 Indgang, kanal, lydstyrke og lydløs virker med Alexa og Google. Google skifter kanal efter nummer. Afspilning virker kun med Alexa.
 
-Højttaler (simpel) har ingen `SetVolume`. Alexa skruer op eller ned i trin, som regel 10, når du ikke siger hvor mange.
+Højttaler (simpel) har ingen `SetVolume`. Alexa skruer op eller ned i trin.
 
 ### Indgange {#inputs}
 

@@ -2,7 +2,7 @@
 title: "Mensagens de cada interface"
 summary: O que msg.command e msg.payload trazem em cada comando.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Os comandos de temperatura do termostato também têm `msg.temperatureScale`: `C
 
 - `ON` vem só do Google. Ele pede ao termostato que volte ao modo que tinha antes de ser desligado. O nó de estado não aceita `ON` como estado: volte o seu aquecimento ao último modo e informe esse modo, como `HEAT`. Veja [termostatos](/help/recipes/thermostats#on).
 - O Google muda de canal pelo número. A Alexa também informa o nome do canal.
-- Quando você não diz quanto, a Alexa normalmente muda o volume em 10.
 - Os nós repassam `Deactivate` quando a Alexa ou o Google o envia. Este serviço configura as cenas como cenas que não podem ser desligadas, então ele normalmente não chega.
 - Um comando que os nós não aceitam é respondido na hora como falho, e o nó mostra um aviso com o nome dele.
 

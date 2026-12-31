@@ -2,7 +2,7 @@
 title: Viestit rajapinnoittain
 summary: Mitä msg.command ja msg.payload sisältävät kunkin komennon kohdalla.
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Termostaatin lämpötilakomennoissa on myös `msg.temperatureScale`: Alexalta `C
 
 - `ON` tulee vain Googlelta. Se pyytää termostaattia palaamaan tilaan, joka sillä oli ennen sammuttamista. Tilasolmu ei hyväksy arvoa `ON` tilaksi: palauta lämmitys viimeisimpään tilaansa ja raportoi se tila, esimerkiksi `HEAT`. Katso [termostaatit](/help/recipes/thermostats#on).
 - Google vaihtaa kanavia numerolla. Alexa antaa myös kanavan nimen.
-- Kun et sano kuinka paljon, Alexa muuttaa äänenvoimakkuutta yleensä 10:llä.
 - Solmut välittävät komennon `Deactivate`, kun Alexa tai Google lähettää sen. Tämä palvelu määrittää tilanteet sellaisiksi, joita ei voi sammuttaa, joten sitä ei yleensä tule.
 - Komento, jota solmut eivät tue, vastataan heti epäonnistuneeksi, ja solmu näyttää varoituksen, jossa komento mainitaan.
 

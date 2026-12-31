@@ -2,7 +2,7 @@
 title: "Typy urządzeń i co obsługuje każdy asystent"
 summary: Wybierz właściwy typ i interfejsy i zobacz, co robią z nimi Alexa i Google.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Wersja 0.5.0 węzłów Node-RED przekazuje do Twojego przepływu każde poleceni
 - **Termostaty** mają jedną temperaturę docelową. Termostaty z osobnymi temperaturami docelowymi dla grzania i chłodzenia nie są obsługiwane. Wymagają trybu Grzanie lub Chłodzenie (Alexa wymaga jednego z nich). Google zawsze używa stopni Celsjusza, niezależnie od ustawionej skali, więc dla termostatu sterowanego przez Google używaj stopni Celsjusza.
 - **Zakres** wynosi od 0 (zamknięte) do 100 (otwarte) dla rolet i od 0 do 10 dla innych urządzeń, z poziomami niski (1), średni (5) i wysoki (10).
 - **Temperatura barwowa** wymaga zakresu w pełnych kelwinach, od 1000 do 10000. Nazwane odcienie Alexy obejmują od 2200 (ciepła biel) do 7000 (zimna biel).
-- **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa podgłaśnia go lub ścisza krokami, zwykle o 10, gdy nie powiesz, o ile.
+- **Głośnik (prosty)** nie pozwala ustawić głośności. Alexa podgłaśnia go lub ścisza krokami.
 - **Czujniki** nie przyjmują poleceń. Włącz Raportuj stan i wysyłaj ich stan ze swojego przepływu.
 - Funkcje Alexy różnią się w zależności od kraju i języka. Amazon wymienia je na [liście interfejsów](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

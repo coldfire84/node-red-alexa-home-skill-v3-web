@@ -2,7 +2,7 @@
 title: "Lukot, tilanteet ja media"
 summary: Lukitse ja avaa, käynnistä tilanteita ja ohjaa televisioita ja vahvistimia.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google vaatii lukoille PIN-koodin: katso [huoneet ja PIN-koodit](/help/devices/r
 
 Tulolähde, kanava, äänenvoimakkuus ja mykistys toimivat Alexan ja Googlen kanssa. Google vaihtaa kanavia numerolla. Toisto toimii vain Alexan kanssa.
 
-Kaiutin (perus) -rajapinnalla ei ole komentoa `SetVolume`. Alexa nostaa tai laskee äänenvoimakkuutta askelin, yleensä 10 kerrallaan, kun et sano kuinka paljon.
+Kaiutin (perus) -rajapinnalla ei ole komentoa `SetVolume`. Alexa nostaa tai laskee äänenvoimakkuutta askelin.
 
 ### Tulolähteet {#inputs}
 

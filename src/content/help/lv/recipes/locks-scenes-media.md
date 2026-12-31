@@ -2,7 +2,7 @@
 title: "Slēdzenes, ainas un multivide"
 summary: Aizslēdziet un atslēdziet, palaidiet ainas un vadiet televizorus un uztvērējus.
 order: 7
-source: 2
+source: 3
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -39,7 +39,7 @@ Google slēdzenēm vajadzīgs PIN: skatiet [telpas un PIN kodi](/help/devices/ro
 
 Ievade, kanāls, skaļums un skaņas izslēgšana darbojas ar Alexa un Google. Google pārslēdz kanālus pēc numura. Atskaņošana darbojas tikai ar Alexa.
 
-Skaļrunim (vienkāršam) nav `SetVolume`. Alexa to palielina vai samazina soļos, parasti par 10, ja nepasakāt, par cik.
+Skaļrunim (vienkāršam) nav `SetVolume`. Alexa to palielina vai samazina soļos.
 
 ### Ievades {#inputs}
 

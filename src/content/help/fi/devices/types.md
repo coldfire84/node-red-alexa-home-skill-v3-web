@@ -2,7 +2,7 @@
 title: Laitetyypit ja mitä kukin avustaja tukee
 summary: Valitse oikea tyyppi ja rajapinnat ja katso, mitä Alexa ja Google tekevät niillä.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -59,7 +59,7 @@ Node-RED-solmujen versio 0.5.0 välittää kaikki tämän taulukon komennot työ
 - **Termostaatit** käyttävät yhtä tavoitelämpötilaa. Termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta. Ne tarvitsevat tilan Lämmitys tai Jäähdytys (Alexa vaatii jommankumman). Google käyttää aina celsiusasteita asetetusta asteikosta riippumatta, joten käytä Celsiusta termostaatissa, jota ohjaat Googlella.
 - **Asteikko** on kaihtimilla 0:sta (kiinni) 100:aan (auki) ja muilla laitteilla 0–10, jolloin matala on 1, keskitaso 5 ja korkea 10.
 - **Värilämpötila** tarvitsee alueen kokonaisina kelvineinä väliltä 1000–10000. Alexan nimetyt sävyt ovat 2200:n (lämmin valkoinen) ja 7000:n (kylmä valkoinen) välillä.
-- **Kaiutin (perus)** -rajapinnalle ei voi asettaa äänenvoimakkuutta. Alexa nostaa tai laskee sitä askelin, yleensä 10 kerrallaan, kun et sano kuinka paljon.
+- **Kaiutin (perus)** -rajapinnalle ei voi asettaa äänenvoimakkuutta. Alexa nostaa tai laskee sitä askelin.
 - **Anturit** eivät ota vastaan komentoja. Ota **Raportoi tila** käyttöön ja lähetä niiden tila työnkulustasi.
 - Alexan ominaisuudet vaihtelevat maan ja kielen mukaan. Amazon luettelee ne [rajapintaluettelossaan](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 

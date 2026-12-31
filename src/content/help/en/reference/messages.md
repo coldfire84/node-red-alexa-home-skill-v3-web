@@ -2,7 +2,7 @@
 title: Messages for each interface
 summary: What msg.command and msg.payload hold for every command.
 order: 1
-revision: 3
+revision: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Thermostat temperature commands also have `msg.temperatureScale`: `CELSIUS` or `
 
 - `ON` comes from Google only. It asks the thermostat to go back to the mode it had before it was turned off. The state node does not accept `ON` as state: switch your heating back to its last mode and report that mode, such as `HEAT`. See [thermostats](/help/recipes/thermostats#on).
 - Google changes channels by number. Alexa also gives a channel's name.
-- When you do not say how much, Alexa usually changes the volume by 10.
 - The nodes pass on `Deactivate` when Alexa or Google sends it. This service sets up scenes as ones that cannot be turned off, so it does not normally arrive.
 - A command the nodes do not support is answered as failed straight away, and the node shows a warning that names it.
 

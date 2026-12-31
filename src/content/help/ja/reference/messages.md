@@ -2,7 +2,7 @@
 title: "インターフェースごとのメッセージ"
 summary: 各コマンドで msg.command と msg.payload に入る内容。
 order: 1
-source: 3
+source: 4
 related: reference/state-messages, devices/types
 ---
 
@@ -41,7 +41,6 @@ Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。
 
 - `ON` は Google からのみ届きます。オフにする前のモードに戻すようサーモスタットに求めるものです。状態ノードは `ON` を状態として受け付けません。暖房機器を最後のモードに戻し、`HEAT` のようにそのモードを報告してください。[サーモスタット](/help/recipes/thermostats#on) を参照してください。
 - Google はチャンネルを番号で変更します。Alexa はチャンネルの名前も渡します。
-- どれだけ変えるか言わないと、Alexa は通常、音量を 10 変えます。
 - Alexa や Google が `Deactivate` を送ると、ノードはそれを渡します。このサービスはシーンをオフにできないものとして設定するので、通常は届きません。
 - ノードが対応していないコマンドには、すぐに失敗として応答し、ノードはそのコマンド名を示す警告を表示します。
 

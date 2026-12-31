@@ -2,7 +2,7 @@
 title: Enhedstyper, og hvad hver assistent understøtter
 summary: Vælg den rigtige type og de rigtige grænseflader, og se, hvad Alexa og Google gør med dem.
 order: 1
-source: 3
+source: 4
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -61,7 +61,7 @@ Version 0.5.0 af Node-RED-noderne sender alle kommandoer i denne tabel videre ti
 - **Termostater** har én ønsket temperatur. Termostater med separate ønskede temperaturer til varme og køling understøttes ikke. De skal have tilstanden Varme eller Køling (Alexa kræver en af dem). Google bruger altid grader Celsius, uanset hvilken skala du vælger, så brug Celsius til en termostat, du styrer med Google.
 - **Interval** går fra 0 (lukket) til 100 (åben) for persienner og fra 0 til 10 for andre enheder, med lav (1), middel (5) og høj (10).
 - **Farvetemperatur** skal have et interval i hele kelvin fra 1000 til 10000. Alexas navngivne nuancer går fra 2200 (varm hvid) til 7000 (kold hvid).
-- **Højttaler (simpel)** kan ikke indstilles til en bestemt lydstyrke. Alexa skruer op eller ned i trin, som regel 10, når du ikke siger hvor mange.
+- **Højttaler (simpel)** kan ikke indstilles til en bestemt lydstyrke. Alexa skruer op eller ned i trin.
 - **Sensorer** modtager ingen kommandoer. Slå Rapportér status til, og send deres status fra dit flow.
 - Alexas funktioner varierer efter land og sprog. Amazon viser dem på sin [liste over grænseflader](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
