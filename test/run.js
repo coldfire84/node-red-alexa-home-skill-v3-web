@@ -204,9 +204,14 @@ async function resetAdminCutoverAsync(mongoose) {
 test('web app (' + SRC + ')', async (t) => {
   const { MongoMemoryServer } = require('mongodb-memory-server');
   const mongoose = require(fromSrc('mongoose'));
-  const mongo = await MongoMemoryServer.create({
-    binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
-  });
+  // TEST_MONGO_URI: a MongoDB server of the caller's, empty, such as the
+  // one test/prod-mongo.sh starts with the live version and feature
+  // compatibility; otherwise an in-memory server
+  const mongo = process.env.TEST_MONGO_URI
+    ? { getUri: (db) => process.env.TEST_MONGO_URI.replace(/\/$/, '') + '/' + db, stop: async () => {} }
+    : await MongoMemoryServer.create({
+        binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
+      });
   try {
     await mongoose.connect(mongo.getUri('users'));
     const app = await loadApp();
