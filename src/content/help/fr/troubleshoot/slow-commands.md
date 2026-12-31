@@ -30,7 +30,7 @@ C'est le cas habituel.
 - **Pas de réponse à temps :** le nœud n'a pas répondu avant qu'Alexa ou Google Home cesse d'attendre. Vérifiez que le nœud indique connected et que votre flux répond.
 - **Réponse trop tardive :** une réponse est arrivée après qu'Alexa a cessé d'attendre. Alexa avait déjà dit que l'appareil ne répond pas.
 - **Node-RED hors ligne :** Node-RED n'était pas connecté quand la commande est arrivée, le service a donc répondu immédiatement. Consultez [Le nœud affiche « disconnected »](/help/troubleshoot/node-disconnected).
-- **Aucune passerelle n'a cet appareil :** Node-RED est en ligne, mais aucune de vos passerelles n'a de nœud pour cet appareil, le service a donc répondu immédiatement. Ajoutez un nœud pour cet appareil dans Node-RED, ou supprimez l'appareil dans Mes appareils.
+- **Aucun bridge n'a cet appareil :** Node-RED est en ligne, mais aucun de vos bridges n'a de nœud pour cet appareil, le service a donc répondu immédiatement. Ajoutez un nœud pour cet appareil dans Node-RED, ou supprimez l'appareil dans Mes appareils.
 - **Node-RED ne répond pas :** plusieurs commandes de suite n'ont pas eu de réponse, le service répond donc immédiatement pendant quelques minutes. Il réessaie une fois par minute.
 - **Appareil introuvable :** Alexa ou Google Home a demandé un appareil qui n'est plus dans Mes appareils. Le service leur indique qu'il a été supprimé. Si Alexa l'affiche encore, demandez à Alexa de rechercher des appareils.
 - **Erreur Node-RED :** votre flux a répondu que la commande a échoué.

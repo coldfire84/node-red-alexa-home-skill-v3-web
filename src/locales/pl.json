@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Nasza Polityka prywatności zmienia się {{date}}",
-    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. Zaczynamy też przechowywać zapis mostków Node-RED na Twoim koncie oraz 30 dni aktywności konta i pokazujemy Ci jedno i drugie. W polityce znajdziesz, co dokładnie zostaje usunięte wraz z kontem i jak uzyskać kopię swoich danych.",
+    "text": "Od tego dnia usuwamy konta, które nie były używane przez 1 rok, i możemy wysyłać Ci e-maile o problemach z Twoim Node-RED. Zaczynamy też przechowywać zapis bridge'ów Node-RED na Twoim koncie oraz 30 dni aktywności konta i pokazujemy Ci jedno i drugie. W polityce znajdziesz, co dokładnie zostaje usunięte wraz z kontem i jak uzyskać kopię swoich danych.",
     "link": "Przeczytaj Politykę prywatności",
     "dismiss": "Zamknij"
   },
@@ -248,7 +248,7 @@
         "timeout": "Brak odpowiedzi na czas",
         "late": "Odpowiedź za późno",
         "bridgeOffline": "Node-RED offline",
-        "deviceOffline": "Żaden mostek nie ma tego urządzenia",
+        "deviceOffline": "Żaden bridge nie ma tego urządzenia",
         "notAnswering": "Node-RED nie odpowiada",
         "unknownDevice": "Nie znaleziono urządzenia",
         "refused": "Odrzucono",
@@ -409,13 +409,13 @@
       "state": "Stan"
     },
     "bridges": {
-      "count_one": "{{count}} mostek",
-      "count_few": "{{count}} mostki",
-      "count_many": "{{count}} mostków",
-      "count_other": "{{count}} mostka",
-      "listLabel": "Mostki Node-RED",
-      "name": "Mostek {{id}}",
-      "colBridge": "Mostek",
+      "count_one": "{{count}} bridge",
+      "count_few": "{{count}} bridge'e",
+      "count_many": "{{count}} bridge'ów",
+      "count_other": "{{count}} bridge'a",
+      "listLabel": "Bridge'e Node-RED",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "Stan",
       "colAddIn": "Dodatek",
       "colDevices": "Urządzenia",
@@ -438,7 +438,7 @@
       "seenNote": "Jego stan pojawi się tutaj, gdy Node-RED połączy się z dodatkiem w wersji 0.5 lub nowszej.",
       "never": {
         "title": "Jeszcze nie połączono",
-        "body": "Zainstaluj dodatek w Node-RED i zaloguj się na to konto. Twoje mostki pojawią się tutaj.",
+        "body": "Zainstaluj dodatek w Node-RED i zaloguj się na to konto. Twoje bridge'e pojawią się tutaj.",
         "action": "Skonfiguruj Node-RED"
       },
       "history": {
@@ -448,7 +448,7 @@
         "close": "Zamknij",
         "online": "Online",
         "offline": "Offline",
-        "chartLabel": "Okresy online Twoich mostków Node-RED w ciągu ostatnich 7 dni",
+        "chartLabel": "Okresy online Twoich bridge'ów Node-RED w ciągu ostatnich 7 dni",
         "allWeek": "{{name}} był online przez cały tydzień.",
         "sinceFirst": "{{name}} nie był offline od pierwszego połączenia {{date}}.",
         "notOnline": "{{name}} nie był online w ciągu ostatnich 7 dni.",
@@ -465,7 +465,7 @@
         "hours_many": "{{count}} godzin",
         "hours_other": "{{count}} godziny",
         "showTable": "Pokaż jako tabelę",
-        "caption": "Okresy online Twoich mostków Node-RED, ostatnie 7 dni",
+        "caption": "Okresy online Twoich bridge'ów Node-RED, ostatnie 7 dni",
         "from": "Online od",
         "to": "Do",
         "now": "Teraz",
@@ -904,7 +904,7 @@
       "emailChange": "Gdy zmienisz adres e-mail, wysyłamy wiadomość na Twój poprzedni adres i przechowujemy go do czasu weryfikacji nowego.",
       "deletion": "Teraz dokładnie opisujemy, co usuwamy, gdy Ty lub my usuwamy Twoje konto, co przechowujemy jeszcze przez krótki czas i jak poprosić o kopię swoich danych.",
       "activity": "Przechowujemy historię aktywności Twojego konta do 30 dni, aby pokazać Ci, co usługa dla Ciebie zrobiła, i pomóc Ci rozwiązywać problemy.",
-      "bridges": "Przechowujemy zapis każdego z Twoich mostków Node-RED, aby od razu odpowiadać Alexie i Google Home, gdy mostek jest offline, i pokazywać Ci w sekcji Moje urządzenia, które mostki są online."
+      "bridges": "Przechowujemy zapis każdego z Twoich bridge'ów Node-RED, aby od razu odpowiadać Alexie i Google Home, gdy bridge jest offline, i pokazywać Ci w sekcji Moje urządzenia, które bridge'e są online."
     },
     "intro": "Ta informacja wyjaśnia, jakie dane osobowe o Tobie przechowuje {{brand}} (usługa pod adresem {{fqdn}}), dlaczego je przechowuje, jak długo je przechowuje i jakie masz prawa.",
     "whoHeading": "Kim jesteśmy",
@@ -924,8 +924,8 @@
     "lastUsedWhy": "Aby znaleźć nieużywane konta i móc je usunąć oraz pokazać na liście kontrolnej w pomocy, które kroki konfiguracji są wykonane",
     "addInWhat": "Wersja dodatku używana przez każdą z Twoich instalacji Node-RED, czas, w którym każda z nich była ostatnio online, oraz data ostatniego e-maila do Ciebie o problemie z Twoim Node-RED",
     "addInWhy": "Aby przed zmianą usługi sprawdzić, które wersje dodatku są używane, znaleźć problemy z połączeniem Twojego Node-RED i ograniczyć to, jak często wysyłamy Ci e-maile na ich temat",
-    "bridgesWhat": "Zapis każdego mostka Node-RED (każdej instalacji Node-RED z dodatkiem w wersji 0.5 lub nowszej): losowy identyfikator tworzony przez dodatek, jego wersja dodatku, liczba zgłoszonych przez niego urządzeń, czy jest online i od kiedy, kiedy był widziany pierwszy raz i kiedy był online w ciągu ostatnich 30 dni. Nie zawiera nazw urządzeń.",
-    "bridgesWhy": "Aby dobrze prowadzić usługę. Gdy mostek jest offline, usługa od razu odpowiada Alexie i Google Home, zamiast kazać im czekać na odpowiedź, która nie może nadejść. Aby pokazywać Ci w sekcji Moje urządzenia, które z Twoich mostków są online.",
+    "bridgesWhat": "Zapis każdego bridge'a Node-RED (każdej instalacji Node-RED z dodatkiem w wersji 0.5 lub nowszej): losowy identyfikator tworzony przez dodatek, jego wersja dodatku, liczba zgłoszonych przez niego urządzeń, czy jest online i od kiedy, kiedy był widziany pierwszy raz i kiedy był online w ciągu ostatnich 30 dni. Nie zawiera nazw urządzeń.",
+    "bridgesWhy": "Aby dobrze prowadzić usługę. Gdy bridge jest offline, usługa od razu odpowiada Alexie i Google Home, zamiast kazać im czekać na odpowiedź, która nie może nadejść. Aby pokazywać Ci w sekcji Moje urządzenia, które z Twoich bridge'ów są online.",
     "logsWhat": "Logi serwera, serwera proxy i brokera MQTT: adres IP, czas, żądany adres, typ przeglądarki oraz, w niektórych wierszach, Twoja nazwa użytkownika",
     "logsWhy": "Aby chronić usługę, powstrzymywać nadużycia, takie jak powtarzane próby logowania, i naprawiać błędy",
     "codesWhat": "Krótkotrwałe linki i kody do weryfikacji adresu e-mail, resetowania hasła i łączenia Alexy lub Google Home",
@@ -1005,7 +1005,7 @@
     "rightRestrict": "ograniczenia ich wykorzystywania",
     "rightPortable": "otrzymania swoich danych w przenośnym formacie",
     "rightComplain": "złożenia skargi do nas i do ICO",
-    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, historii aktywności Twojego konta, zapisów Twoich mostków Node-RED, logów i sum użycia. Napisz do nas, a przestaniemy je wykorzystywać, chyba że mamy ważny powód, na przykład wyjaśniamy nadużycie.",
+    "object": "<strong>Masz prawo do sprzeciwu</strong> wobec wykorzystywania Twoich danych, gdy opieramy się na prawnie uzasadnionych interesach. Dotyczy to dat ostatniego użycia, danych dodatku Node-RED, historii aktywności Twojego konta, zapisów Twoich bridge'ów Node-RED, logów i sum użycia. Napisz do nas, a przestaniemy je wykorzystywać, chyba że mamy ważny powód, na przykład wyjaśniamy nadużycie.",
     "howTo": "Aby skorzystać z któregokolwiek z tych praw, napisz na adres <a href=\"mailto:{{email}}\">{{email}}</a> z adresu e-mail swojego konta. Odpowiadamy w ciągu miesiąca. Jeśli poprosisz o kopię swoich danych, wyślemy ją na ten adres w tym samym miesiącu, jako plik JSON. Możesz samodzielnie usunąć konto na stronie Moje konto albo poprosić nas o jego usunięcie.",
     "complaintsHeading": "Skargi",
     "complaints": "Jeśli nie podoba Ci się, jak wykorzystujemy Twoje dane, najpierw daj nam znać na adres <a href=\"mailto:{{email}}\">{{email}}</a>. Potwierdzamy otrzymanie skargi w ciągu 30 dni.",
@@ -1020,11 +1020,11 @@
     "keepDeletedIdFor": "60 dni",
     "activityWhat": "Historia aktywności Twojego konta: ile poleceń, aktualizacji stanu i żądań listy urządzeń obsłużyło każdego dnia, a dla ostatnich poleceń kiedy zostały wykonane, czy otrzymały odpowiedź i ile trwały. Nigdy treść Twoich przepływów ani wiadomości.",
     "activityWhy": "Aby pokazywać Ci w sekcji Moje konto, jak usługa działa dla Twojego konta, tak by Ty i pomoc techniczna mogli sprawdzić, dlaczego polecenie było wolne lub się nie powiodło, i to naprawić. Wykorzystujemy ją też do wykrywania błędów usługi.",
-    "historyUse": "Historię konta możesz zobaczyć w sekcji Moje konto, a zapisy swoich mostków w sekcji Moje urządzenia. Nie wykorzystujemy żadnego z nich do marketingu ani profilowania.",
+    "historyUse": "Historię konta możesz zobaczyć w sekcji Moje konto, a zapisy swoich bridge'ów w sekcji Moje urządzenia. Nie wykorzystujemy żadnego z nich do marketingu ani profilowania.",
     "keepActivity": "Historia aktywności konta",
     "keepActivityFor": "Do 30 dni, potem tylko jako część anonimowych sum dziennych",
-    "keepBridges": "Zapisy mostków Node-RED",
-    "keepBridgesFor": "Do 90 dni od chwili, gdy mostek był ostatnio online, lub do usunięcia konta"
+    "keepBridges": "Zapisy bridge'ów Node-RED",
+    "keepBridgesFor": "Do 90 dni od chwili, gdy bridge był ostatnio online, lub do usunięcia konta"
   },
   "terms": {
     "heading": "Warunki korzystania z usługi CB-Net",

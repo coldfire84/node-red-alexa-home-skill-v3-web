@@ -30,7 +30,7 @@ Es el caso más habitual.
 - **Sin respuesta a tiempo:** el nodo no respondió antes de que Alexa o Google Home dejaran de esperar. Comprueba que el nodo dice connected y que tu flujo responde.
 - **Respuesta tardía:** llegó una respuesta después de que Alexa dejara de esperar. Alexa ya había dicho que el dispositivo no responde.
 - **Node-RED sin conexión:** Node-RED no estaba conectado cuando llegó la orden, así que el servicio respondió de inmediato. Consulta [El nodo dice disconnected](/help/troubleshoot/node-disconnected).
-- **Ningún puente tiene este dispositivo:** Node-RED está en línea, pero ninguno de tus puentes tiene un nodo para este dispositivo, así que el servicio respondió de inmediato. Añade un nodo para él en Node-RED o elimina el dispositivo en Mis dispositivos.
+- **Ningún bridge tiene este dispositivo:** Node-RED está en línea, pero ninguno de tus bridges tiene un nodo para este dispositivo, así que el servicio respondió de inmediato. Añade un nodo para él en Node-RED o elimina el dispositivo en Mis dispositivos.
 - **Node-RED no responde:** varias órdenes seguidas no tuvieron respuesta, así que el servicio responde de inmediato durante unos minutos. Vuelve a intentarlo una vez por minuto.
 - **Dispositivo no encontrado:** Alexa o Google Home pidieron un dispositivo que ya no está en Mis dispositivos. El servicio les dice que se eliminó. Si Alexa todavía lo muestra, pídele a Alexa que busque dispositivos.
 - **Error de Node-RED:** tu flujo respondió que la orden falló.

@@ -30,7 +30,7 @@ Este é o caso habitual.
 - **Sem resposta a tempo:** o nó não respondeu antes de a Alexa ou o Google Home deixarem de esperar. Verifique se o nó indica connected e se o seu fluxo responde.
 - **Resposta demasiado tarde:** chegou uma resposta depois de a Alexa ter deixado de esperar. A Alexa já tinha dito que o dispositivo não responde.
 - **Node-RED offline:** o Node-RED não estava ligado quando o comando chegou, por isso o serviço respondeu de imediato. Consulte [O nó indica disconnected](/help/troubleshoot/node-disconnected).
-- **Nenhuma ponte tem este dispositivo:** o Node-RED está online, mas nenhuma das suas pontes tem um nó para este dispositivo, por isso o serviço respondeu de imediato. Adicione um nó para ele no Node-RED ou elimine o dispositivo em **Os meus dispositivos**.
+- **Nenhum bridge tem este dispositivo:** o Node-RED está online, mas nenhum dos seus bridges tem um nó para este dispositivo, por isso o serviço respondeu de imediato. Adicione um nó para ele no Node-RED ou elimine o dispositivo em **Os meus dispositivos**.
 - **Node-RED não responde:** vários comandos seguidos ficaram sem resposta, por isso o serviço responde de imediato durante alguns minutos. Volta a tentar uma vez por minuto.
 - **Dispositivo não encontrado:** a Alexa ou o Google Home pediram um dispositivo que já não está em **Os meus dispositivos**. O serviço indica-lhes que foi eliminado. Se a Alexa ainda o mostrar, peça à Alexa para detetar dispositivos.
 - **Erro no Node-RED:** o seu fluxo respondeu que o comando falhou.

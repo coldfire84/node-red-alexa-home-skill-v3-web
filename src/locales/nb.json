@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Personvernerklæringen vår endres {{date}}",
-    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Vi begynner også å lagre opplysninger om Node-RED-broene på kontoen din og 30 dager med aktivitet på kontoen, og vi viser deg begge deler. Erklæringen forklarer nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
+    "text": "Fra den datoen sletter vi kontoer som ikke har vært brukt på 1 år, og vi kan sende deg e-post om problemer med Node-RED-en din. Vi begynner også å lagre opplysninger om Node-RED-bridgene på kontoen din og 30 dager med aktivitet på kontoen, og vi viser deg begge deler. Erklæringen forklarer nøyaktig hva som fjernes når du sletter kontoen, og hvordan du får en kopi av dataene dine.",
     "link": "Les personvernerklæringen",
     "dismiss": "Lukk"
   },
@@ -248,7 +248,7 @@
         "timeout": "Ikke svar i tide",
         "late": "Svarte for sent",
         "bridgeOffline": "Node-RED frakoblet",
-        "deviceOffline": "Ingen bro har denne enheten",
+        "deviceOffline": "Ingen bridge har denne enheten",
         "notAnswering": "Node-RED svarer ikke",
         "unknownDevice": "Fant ikke enheten",
         "refused": "Avvist",
@@ -403,11 +403,11 @@
       "state": "Tilstand"
     },
     "bridges": {
-      "count_one": "{{count}} bro",
-      "count_other": "{{count}} broer",
-      "listLabel": "Node-RED-broer",
-      "name": "Bro {{id}}",
-      "colBridge": "Bro",
+      "count_one": "{{count}} bridge",
+      "count_other": "{{count}} bridger",
+      "listLabel": "Node-RED-bridger",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "Status",
       "colAddIn": "Tillegg",
       "colDevices": "Enheter",
@@ -430,7 +430,7 @@
       "seenNote": "Statusen vises her når Node-RED kobler seg til med tillegget 0.5 eller nyere.",
       "never": {
         "title": "Ikke tilkoblet ennå",
-        "body": "Installer tillegget i Node-RED, og logg på med denne kontoen. Broene dine vises her.",
+        "body": "Installer tillegget i Node-RED, og logg på med denne kontoen. Bridgene dine vises her.",
         "action": "Sett opp Node-RED"
       },
       "history": {
@@ -440,7 +440,7 @@
         "close": "Lukk",
         "online": "Tilkoblet",
         "offline": "Frakoblet",
-        "chartLabel": "Når Node-RED-broene dine var tilkoblet de siste 7 dagene",
+        "chartLabel": "Når Node-RED-bridgene dine var tilkoblet de siste 7 dagene",
         "allWeek": "{{name}} var tilkoblet hele uken.",
         "sinceFirst": "{{name}} har ikke vært frakoblet siden den første gang koblet seg til {{date}}.",
         "notOnline": "{{name}} var ikke tilkoblet de siste 7 dagene.",
@@ -451,7 +451,7 @@
         "hours_one": "{{count}} time",
         "hours_other": "{{count}} timer",
         "showTable": "Vis som tabell",
-        "caption": "Når Node-RED-broene dine var tilkoblet, siste 7 dager",
+        "caption": "Når Node-RED-bridgene dine var tilkoblet, siste 7 dager",
         "from": "Tilkoblet fra",
         "to": "Til",
         "now": "Nå",
@@ -886,7 +886,7 @@
       "emailChange": "Når du endrer e-postadressen din, sender vi en e-post til den forrige adressen din og beholder den til du bekrefter den nye.",
       "deletion": "Vi sier nå nøyaktig hva vi sletter når du eller vi sletter kontoen din, hva vi oppbevarer en kort stund etterpå, og hvordan du ber om en kopi av dataene dine.",
       "activity": "Vi lagrer en historikk over aktiviteten på kontoen din i opptil 30 dager, for å vise deg hva tjenesten har gjort for deg og hjelpe deg med å feilsøke problemer.",
-      "bridges": "Vi lagrer en oppføring for hver av Node-RED-broene dine, for å svare Alexa og Google Home med en gang når en bro er frakoblet, og for å vise deg i Mine enheter hvilke broer som er tilkoblet."
+      "bridges": "Vi lagrer en oppføring for hver av Node-RED-bridgene dine, for å svare Alexa og Google Home med en gang når en bridge er frakoblet, og for å vise deg i Mine enheter hvilke bridger som er tilkoblet."
     },
     "intro": "Denne erklæringen forklarer hvilke personopplysninger {{brand}} (tjenesten på {{fqdn}}) har om deg, hvorfor, hvor lenge de lagres og hvilke rettigheter du har.",
     "whoHeading": "Hvem vi er",
@@ -906,8 +906,8 @@
     "lastUsedWhy": "For å finne ubrukte kontoer slik at vi kan slette dem, og for å vise hvilke oppsettstrinn som er gjort, i sjekklisten i hjelpen",
     "addInWhat": "Versjonen av tillegget som hver av Node-RED-installasjonene dine bruker, når hver av dem sist var på nett, og når vi sist sendte deg e-post om et problem med Node-RED-en din",
     "addInWhy": "For å se hvilke versjoner av tillegget som er i bruk før vi endrer tjenesten, for å finne problemer med Node-RED-tilkoblingen din og for å begrense hvor ofte vi sender deg e-post om dem",
-    "bridgesWhat": "En oppføring for hver Node-RED-bro (hver Node-RED-installasjon med tillegget 0.5 eller nyere): den tilfeldige ID-en tillegget lager, hvilken versjon av tillegget den bruker, hvor mange enheter den rapporterte, om den er tilkoblet og siden når, når den først ble sett, og når den var tilkoblet de siste 30 dagene. Den inneholder ingen enhetsnavn.",
-    "bridgesWhy": "For å drive tjenesten godt. Når en bro er frakoblet, svarer tjenesten Alexa og Google Home med en gang i stedet for å la dem vente på et svar som ikke kan komme. For å vise deg i Mine enheter hvilke av broene dine som er tilkoblet.",
+    "bridgesWhat": "En oppføring for hver Node-RED-bridge (hver Node-RED-installasjon med tillegget 0.5 eller nyere): den tilfeldige ID-en tillegget lager, hvilken versjon av tillegget den bruker, hvor mange enheter den rapporterte, om den er tilkoblet og siden når, når den først ble sett, og når den var tilkoblet de siste 30 dagene. Den inneholder ingen enhetsnavn.",
+    "bridgesWhy": "For å drive tjenesten godt. Når en bridge er frakoblet, svarer tjenesten Alexa og Google Home med en gang i stedet for å la dem vente på et svar som ikke kan komme. For å vise deg i Mine enheter hvilke av bridgene dine som er tilkoblet.",
     "logsWhat": "Logger fra server, proxy og MQTT-broker: IP-adresse, tidspunkt, adressen som ble forespurt, nettlesertype og, i noen linjer, brukernavnet ditt",
     "logsWhy": "For å holde tjenesten sikker, stoppe misbruk som gjentatte påloggingsforsøk og rette feil",
     "codesWhat": "Kortvarige lenker og koder for bekreftelse av e-post, tilbakestilling av passord og kobling av Alexa eller Google Home",
@@ -987,7 +987,7 @@
     "rightRestrict": "få bruken av dem begrenset",
     "rightPortable": "motta dataene dine i et format som kan overføres",
     "rightComplain": "klage til oss og til ICO",
-    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, aktivitetshistorikken til kontoen din, oppføringene for Node-RED-broene dine, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
+    "object": "<strong>Du har rett til å protestere</strong> mot vår bruk av dataene dine der vi bygger på berettigede interesser. Dette gjelder datoene for siste bruk, opplysningene om Node-RED-tillegget, aktivitetshistorikken til kontoen din, oppføringene for Node-RED-bridgene dine, logger og brukstotaler. Send oss en e-post, så stopper vi, med mindre vi har en tungtveiende grunn, for eksempel å undersøke misbruk.",
     "howTo": "Send en e-post til <a href=\"mailto:{{email}}\">{{email}}</a> fra e-postadressen til kontoen din for å bruke noen av disse rettighetene. Vi svarer innen én måned. Hvis du ber om en kopi av dataene dine, sender vi den til den adressen innen den samme måneden, som en JSON-fil. Du kan slette kontoen din selv under Min konto, eller be oss om å slette den.",
     "complaintsHeading": "Klager",
     "complaints": "Hvis du er misfornøyd med hvordan vi bruker dataene dine, si fra til oss først på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekrefter mottak av klager innen 30 dager.",
@@ -1002,11 +1002,11 @@
     "keepDeletedIdFor": "60 dager",
     "activityWhat": "Aktivitetshistorikken til kontoen din: hvor mange kommandoer, tilstandsoppdateringer og forespørsler om enhetslisten den håndterte hver dag, og for nylige kommandoer når de ble kjørt, om de fikk svar, og hvor lang tid de tok. Aldri innholdet i flowene eller meldingene dine.",
     "activityWhy": "For å vise deg i Min konto hvordan tjenesten fungerer for kontoen din, slik at du og brukerstøtten kan se hvorfor en kommando var treg eller mislyktes, og rette det. Vi bruker den også til å finne feil i tjenesten.",
-    "historyUse": "Du kan se kontohistorikken din i Min konto og oppføringene for broene dine i Mine enheter. Vi bruker ingen av dem til markedsføring eller profilering.",
+    "historyUse": "Du kan se kontohistorikken din i Min konto og oppføringene for bridgene dine i Mine enheter. Vi bruker ingen av dem til markedsføring eller profilering.",
     "keepActivity": "Aktivitetshistorikk for kontoen",
     "keepActivityFor": "Opptil 30 dager, deretter bare som del av anonyme daglige totaler",
-    "keepBridges": "Oppføringer for Node-RED-broer",
-    "keepBridgesFor": "Til 90 dager etter at broen sist var tilkoblet, eller til du sletter kontoen din"
+    "keepBridges": "Oppføringer for Node-RED-bridger",
+    "keepBridgesFor": "Til 90 dager etter at bridgen sist var tilkoblet, eller til du sletter kontoen din"
   },
   "terms": {
     "heading": "Vilkår for bruk for CB-Net",

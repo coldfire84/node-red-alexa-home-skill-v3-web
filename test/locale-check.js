@@ -31,7 +31,7 @@ const SAME_WORDS = new Set(
     // that each use is natural)
     'Menu Account Password Token Celsius Fahrenheit Cookie Cookies ' +
     'Copyright Links Link Login Logout Online Status System Send Info Start ' +
-    'Offline offline Bridge bridge Add-in ms minute minutes ' +
+    'Offline offline Bridge bridge Bridges bridges Add-in ms minute minutes ' +
     'Stop Play Pause Smart Skill Skills Action Actions Tablet App Apps Web ' +
     'Browser Server Feedback Name Hotel Radio TV Ok Optional 2FA Thermostat ' +
     'Thermostats Multimedia Documentation Description Interfaces Interface Limitations ' +

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Vår integritetspolicy ändras den {{date}}",
-    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Vi börjar också spara uppgifter om Node-RED-bryggorna på ditt konto och 30 dagars aktivitet på ditt konto, och vi visar dig båda. Policyn förklarar exakt vad som tas bort när du raderar ditt konto och hur du får en kopia av dina data.",
+    "text": "Från det datumet raderar vi konton som inte har använts på 1 år, och vi kan mejla dig om problem med din Node-RED. Vi börjar också spara uppgifter om Node-RED-bridgerna på ditt konto och 30 dagars aktivitet på ditt konto, och vi visar dig båda. Policyn förklarar exakt vad som tas bort när du raderar ditt konto och hur du får en kopia av dina data.",
     "link": "Läs integritetspolicyn",
     "dismiss": "Stäng"
   },
@@ -248,7 +248,7 @@
         "timeout": "Inget svar i tid",
         "late": "Svarade för sent",
         "bridgeOffline": "Node-RED offline",
-        "deviceOffline": "Ingen brygga har den här enheten",
+        "deviceOffline": "Ingen bridge har den här enheten",
         "notAnswering": "Node-RED svarar inte",
         "unknownDevice": "Enheten hittades inte",
         "refused": "Nekat",
@@ -403,11 +403,11 @@
       "state": "Läge"
     },
     "bridges": {
-      "count_one": "{{count}} brygga",
-      "count_other": "{{count}} bryggor",
-      "listLabel": "Node-RED-bryggor",
-      "name": "Brygga {{id}}",
-      "colBridge": "Brygga",
+      "count_one": "{{count}} bridge",
+      "count_other": "{{count}} bridger",
+      "listLabel": "Node-RED-bridger",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "Status",
       "colAddIn": "Tillägg",
       "colDevices": "Enheter",
@@ -430,7 +430,7 @@
       "seenNote": "Statusen visas här när Node-RED ansluter med tillägget 0.5 eller senare.",
       "never": {
         "title": "Inte ansluten än",
-        "body": "Installera tillägget i Node-RED och logga in med det här kontot. Dina bryggor visas här.",
+        "body": "Installera tillägget i Node-RED och logga in med det här kontot. Dina bridger visas här.",
         "action": "Konfigurera Node-RED"
       },
       "history": {
@@ -440,7 +440,7 @@
         "close": "Stäng",
         "online": "Online",
         "offline": "Offline",
-        "chartLabel": "När dina Node-RED-bryggor var online under de senaste 7 dagarna",
+        "chartLabel": "När dina Node-RED-bridger var online under de senaste 7 dagarna",
         "allWeek": "{{name}} var online hela veckan.",
         "sinceFirst": "{{name}} har inte varit offline sedan den först anslöt {{date}}.",
         "notOnline": "{{name}} var inte online under de senaste 7 dagarna.",
@@ -451,7 +451,7 @@
         "hours_one": "{{count}} timme",
         "hours_other": "{{count}} timmar",
         "showTable": "Visa som tabell",
-        "caption": "När dina Node-RED-bryggor var online, senaste 7 dagarna",
+        "caption": "När dina Node-RED-bridger var online, senaste 7 dagarna",
         "from": "Online från",
         "to": "Till",
         "now": "Nu",
@@ -886,7 +886,7 @@
       "emailChange": "När du ändrar din e-postadress mejlar vi din tidigare adress och behåller den tills du verifierar den nya.",
       "deletion": "Vi beskriver nu exakt vad vi raderar när du eller vi raderar ditt konto, vad vi sparar en kort tid därefter och hur du ber om en kopia av dina uppgifter.",
       "activity": "Vi sparar en historik över ditt kontos aktivitet i upp till 30 dagar, för att visa dig vad tjänsten har gjort för dig och hjälpa dig att felsöka problem.",
-      "bridges": "Vi sparar en post för var och en av dina Node-RED-bryggor, för att svara Alexa och Google Home direkt när en brygga är offline och för att visa dig i Mina enheter vilka bryggor som är online."
+      "bridges": "Vi sparar en post för var och en av dina Node-RED-bridger, för att svara Alexa och Google Home direkt när en bridge är offline och för att visa dig i Mina enheter vilka bridger som är online."
     },
     "intro": "Den här informationen förklarar vilka personuppgifter {{brand}} (tjänsten på {{fqdn}}) har om dig, varför, hur länge de sparas och vilka rättigheter du har.",
     "whoHeading": "Vilka vi är",
@@ -906,8 +906,8 @@
     "lastUsedWhy": "För att hitta oanvända konton så att vi kan radera dem, och för att visa vilka installationssteg som är klara i hjälpens checklista",
     "addInWhat": "Den version av tillägget som var och en av dina Node-RED-installationer använder, när var och en senast var online, och när vi senast mejlade dig om ett problem med din Node-RED",
     "addInWhy": "För att se vilka versioner av tillägget som används innan vi ändrar tjänsten, för att hitta problem med din Node-RED-anslutning och för att begränsa hur ofta vi mejlar dig om dem",
-    "bridgesWhat": "En post för varje Node-RED-brygga (varje Node-RED-installation med tillägget 0.5 eller senare): det slumpmässiga id som tillägget skapar, dess tilläggsversion, hur många enheter den rapporterade, om den är online och sedan när, när den först sågs och när den var online under de senaste 30 dagarna. Den innehåller inga enhetsnamn.",
-    "bridgesWhy": "För att driva tjänsten väl. När en brygga är offline svarar tjänsten Alexa och Google Home direkt i stället för att låta dem vänta på ett svar som inte kan komma. För att visa dig i Mina enheter vilka av dina bryggor som är online.",
+    "bridgesWhat": "En post för varje Node-RED-bridge (varje Node-RED-installation med tillägget 0.5 eller senare): det slumpmässiga id som tillägget skapar, dess tilläggsversion, hur många enheter den rapporterade, om den är online och sedan när, när den först sågs och när den var online under de senaste 30 dagarna. Den innehåller inga enhetsnamn.",
+    "bridgesWhy": "För att driva tjänsten väl. När en bridge är offline svarar tjänsten Alexa och Google Home direkt i stället för att låta dem vänta på ett svar som inte kan komma. För att visa dig i Mina enheter vilka av dina bridger som är online.",
     "logsWhat": "Loggar från server, proxy och MQTT-broker: IP-adress, tid, den begärda adressen, webbläsartyp och på vissa rader ditt användarnamn",
     "logsWhy": "För att hålla tjänsten säker, stoppa missbruk som upprepade inloggningsförsök och åtgärda fel",
     "codesWhat": "Kortlivade länkar och koder för verifiering av e-post, återställning av lösenord och koppling av Alexa eller Google Home",
@@ -987,7 +987,7 @@
     "rightRestrict": "få användningen av dem begränsad",
     "rightPortable": "få dina uppgifter i ett överförbart format",
     "rightComplain": "klaga till oss och till ICO",
-    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, ditt kontos aktivitetshistorik, posterna för dina Node-RED-bryggor, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
+    "object": "<strong>Du har rätt att invända</strong> mot vår användning av dina uppgifter när vi grundar den på berättigade intressen. Det gäller datumen för senaste användning, uppgifterna om Node-RED-tillägget, ditt kontos aktivitetshistorik, posterna för dina Node-RED-bridger, loggar och användningssummor. Mejla oss så slutar vi, om vi inte har ett tvingande skäl, till exempel att utreda missbruk.",
     "howTo": "Mejla <a href=\"mailto:{{email}}\">{{email}}</a> från ditt kontos e-postadress för att använda någon av dessa rättigheter. Vi svarar inom en månad. Om du ber om en kopia av dina uppgifter skickar vi den till den adressen inom samma månad, som en JSON-fil. Du kan själv radera ditt konto under Mitt konto, eller be oss att radera det.",
     "complaintsHeading": "Klagomål",
     "complaints": "Om du är missnöjd med hur vi använder dina uppgifter, berätta det först för oss på <a href=\"mailto:{{email}}\">{{email}}</a>. Vi bekräftar klagomål inom 30 dagar.",
@@ -1002,11 +1002,11 @@
     "keepDeletedIdFor": "60 dagar",
     "activityWhat": "Ditt kontos aktivitetshistorik: hur många kommandon, tillståndsuppdateringar och förfrågningar om enhetslistan det hanterade varje dag, och för nyliga kommandon när de kördes, om de besvarades och hur lång tid de tog. Aldrig innehållet i dina flöden eller meddelanden.",
     "activityWhy": "För att visa dig i Mitt konto hur tjänsten fungerar för ditt konto, så att du och supporten kan se varför ett kommando var långsamt eller misslyckades och åtgärda det. Vi använder den också för att hitta fel i tjänsten.",
-    "historyUse": "Du kan se din kontohistorik i Mitt konto och posterna för dina bryggor i Mina enheter. Vi använder ingen av dem för marknadsföring eller profilering.",
+    "historyUse": "Du kan se din kontohistorik i Mitt konto och posterna för dina bridger i Mina enheter. Vi använder ingen av dem för marknadsföring eller profilering.",
     "keepActivity": "Kontots aktivitetshistorik",
     "keepActivityFor": "Upp till 30 dagar, därefter bara som en del av anonyma dagliga summor",
-    "keepBridges": "Poster för Node-RED-bryggor",
-    "keepBridgesFor": "Till 90 dagar efter att bryggan senast var online, eller tills du raderar ditt konto"
+    "keepBridges": "Poster för Node-RED-bridger",
+    "keepBridgesFor": "Till 90 dagar efter att bridgen senast var online, eller tills du raderar ditt konto"
   },
   "terms": {
     "heading": "Användarvillkor för CB-Net",

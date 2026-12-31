@@ -30,7 +30,7 @@ Det er det almindelige tilfælde.
 - **Intet svar i tide:** noden svarede ikke, før Alexa eller Google Home holdt op med at vente. Tjek, at der står connected under noden, og at dit flow svarer.
 - **Svarede for sent:** et svar kom, efter at Alexa var holdt op med at vente. Alexa havde allerede sagt, at enheden ikke svarer.
 - **Node-RED offline:** Node-RED var ikke forbundet, da kommandoen kom, så tjenesten svarede med det samme. Se [Noden siger disconnected](/help/troubleshoot/node-disconnected).
-- **Ingen bro har denne enhed:** Node-RED er online, men ingen af dine broer har en node til denne enhed, så tjenesten svarede med det samme. Tilføj en node til den i Node-RED, eller slet enheden under Mine enheder.
+- **Ingen bridge har denne enhed:** Node-RED er online, men ingen af dine bridger har en node til denne enhed, så tjenesten svarede med det samme. Tilføj en node til den i Node-RED, eller slet enheden under Mine enheder.
 - **Node-RED svarer ikke:** flere kommandoer i træk fik intet svar, så tjenesten svarer med det samme i nogle minutter. Den prøver igen én gang i minuttet.
 - **Enhed ikke fundet:** Alexa eller Google Home spurgte efter en enhed, der ikke længere findes under Mine enheder. Tjenesten fortæller dem, at den er slettet. Hvis Alexa stadig viser den, så bed Alexa om at finde enheder.
 - **Node-RED-fejl:** dit flow svarede, at kommandoen mislykkedes.

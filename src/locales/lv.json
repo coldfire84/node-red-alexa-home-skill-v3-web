@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Mūsu privātuma politika mainās {{date}}",
-    "text": "No šī datuma mēs dzēšam kontus, kas nav izmantoti 1 gadu, un varam jums rakstīt e-pastu par problēmām ar jūsu Node-RED. Mēs arī sākam glabāt ierakstus par jūsu konta Node-RED tiltiem un jūsu konta darbībām 30 dienu garumā, un rādām jums abus. Politikā precīzi aprakstīts, kas tiek noņemts, dzēšot kontu, un kā saņemt savu datu kopiju.",
+    "text": "No šī datuma mēs dzēšam kontus, kas nav izmantoti 1 gadu, un varam jums rakstīt e-pastu par problēmām ar jūsu Node-RED. Mēs arī sākam glabāt ierakstus par jūsu konta Node-RED bridge un jūsu konta darbībām 30 dienu garumā, un rādām jums abus. Politikā precīzi aprakstīts, kas tiek noņemts, dzēšot kontu, un kā saņemt savu datu kopiju.",
     "link": "Lasīt privātuma politiku",
     "dismiss": "Aizvērt"
   },
@@ -248,7 +248,7 @@
         "timeout": "Nav atbildes laikā",
         "late": "Atbilde par vēlu",
         "bridgeOffline": "Node-RED bezsaistē",
-        "deviceOffline": "Nevienam tiltam nav šīs ierīces",
+        "deviceOffline": "Nevienam bridge nav šīs ierīces",
         "notAnswering": "Node-RED neatbild",
         "unknownDevice": "Ierīce nav atrasta",
         "refused": "Noraidīts",
@@ -406,12 +406,12 @@
       "state": "Stāvoklis"
     },
     "bridges": {
-      "count_zero": "{{count}} tilti",
-      "count_one": "{{count}} tilts",
-      "count_other": "{{count}} tilti",
-      "listLabel": "Node-RED tilti",
-      "name": "Tilts {{id}}",
-      "colBridge": "Tilts",
+      "count_zero": "{{count}} bridge",
+      "count_one": "{{count}} bridge",
+      "count_other": "{{count}} bridge",
+      "listLabel": "Node-RED bridge",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "Statuss",
       "colAddIn": "Papildinājums",
       "colDevices": "Ierīces",
@@ -434,7 +434,7 @@
       "seenNote": "Tā statuss šeit parādās, kad Node-RED savienojas ar papildinājumu 0.5 vai jaunāku.",
       "never": {
         "title": "Vēl nav savienots",
-        "body": "Instalējiet papildinājumu Node-RED un pierakstieties ar šo kontu. Jūsu tilti būs uzskaitīti šeit.",
+        "body": "Instalējiet papildinājumu Node-RED un pierakstieties ar šo kontu. Jūsu bridge būs uzskaitīti šeit.",
         "action": "Iestatīt Node-RED"
       },
       "history": {
@@ -444,7 +444,7 @@
         "close": "Aizvērt",
         "online": "Tiešsaistē",
         "offline": "Bezsaistē",
-        "chartLabel": "Kad jūsu Node-RED tilti bija tiešsaistē pēdējās 7 dienās",
+        "chartLabel": "Kad jūsu Node-RED bridge bija tiešsaistē pēdējās 7 dienās",
         "allWeek": "{{name}} bija tiešsaistē visu nedēļu.",
         "sinceFirst": "{{name}} nav bijis bezsaistē kopš pirmās savienošanās {{date}}.",
         "notOnline": "{{name}} pēdējās 7 dienās nebija tiešsaistē.",
@@ -458,7 +458,7 @@
         "hours_one": "{{count}} stundu",
         "hours_other": "{{count}} stundas",
         "showTable": "Rādīt kā tabulu",
-        "caption": "Kad jūsu Node-RED tilti bija tiešsaistē, pēdējās 7 dienas",
+        "caption": "Kad jūsu Node-RED bridge bija tiešsaistē, pēdējās 7 dienas",
         "from": "Tiešsaistē no",
         "to": "Līdz",
         "now": "Tagad",
@@ -895,7 +895,7 @@
       "emailChange": "Kad maināt e-pasta adresi, mēs rakstām uz jūsu iepriekšējo adresi un glabājam to, līdz jūs verificējat jauno.",
       "deletion": "Tagad mēs precīzi norādām, ko dzēšam, kad jūs vai mēs izdzēšam jūsu kontu, ko pēc tam vēl īsu laiku glabājam un kā lūgt savu datu kopiju.",
       "activity": "Mēs glabājam jūsu konta darbību vēsturi līdz 30 dienām, lai parādītu, ko pakalpojums ir paveicis jūsu labā, un palīdzētu jums novērst problēmas.",
-      "bridges": "Mēs glabājam ierakstu par katru jūsu Node-RED tiltu, lai uzreiz atbildētu Alexa un Google Home, kad tilts ir bezsaistē, un lai sadaļā „Manas ierīces” parādītu, kuri tilti ir tiešsaistē."
+      "bridges": "Mēs glabājam ierakstu par katru jūsu Node-RED bridge, lai uzreiz atbildētu Alexa un Google Home, kad bridge ir bezsaistē, un lai sadaļā „Manas ierīces” parādītu, kuri bridge ir tiešsaistē."
     },
     "intro": "Šajā paziņojumā ir paskaidrots, kādus jūsu personas datus glabā {{brand}} (pakalpojums adresē {{fqdn}}), kāpēc tos glabā, cik ilgi tos patur un kādas ir jūsu tiesības.",
     "whoHeading": "Kas mēs esam",
@@ -915,8 +915,8 @@
     "lastUsedWhy": "Lai atrastu neizmantotus kontus un varētu tos dzēst, un lai palīdzības kontrolsarakstā parādītu, kuri iestatīšanas soļi ir paveikti",
     "addInWhat": "Papildinājuma versija, ko izmanto katra jūsu Node-RED instalācija, kad katra no tām pēdējo reizi bija tiešsaistē, un laiks, kad mēs pēdējo reizi rakstījām jums par problēmu ar jūsu Node-RED",
     "addInWhy": "Lai pirms pakalpojuma maiņas redzētu, kuras papildinājuma versijas tiek izmantotas, lai atrastu problēmas ar jūsu Node-RED savienojumu un lai ierobežotu, cik bieži mēs jums par tām rakstām",
-    "bridgesWhat": "Ieraksts par katru Node-RED tiltu (katru Node-RED instalāciju ar papildinājumu 0.5 vai jaunāku): nejaušais ID, ko izveido papildinājums, tā papildinājuma versija, par cik ierīcēm tas ziņoja, vai tas ir tiešsaistē un kopš kura laika, kad tas pirmoreiz redzēts un kad tas bija tiešsaistē pēdējās 30 dienās. Tajā nav ierīču nosaukumu.",
-    "bridgesWhy": "Lai labi uzturētu pakalpojumu. Kad tilts ir bezsaistē, pakalpojums uzreiz atbild Alexa un Google Home, nevis liek tām gaidīt atbildi, kas nevar pienākt. Lai sadaļā „Manas ierīces” parādītu, kuri no jūsu tiltiem ir tiešsaistē.",
+    "bridgesWhat": "Ieraksts par katru Node-RED bridge (katru Node-RED instalāciju ar papildinājumu 0.5 vai jaunāku): nejaušais ID, ko izveido papildinājums, tā papildinājuma versija, par cik ierīcēm tas ziņoja, vai tas ir tiešsaistē un kopš kura laika, kad tas pirmoreiz redzēts un kad tas bija tiešsaistē pēdējās 30 dienās. Tajā nav ierīču nosaukumu.",
+    "bridgesWhy": "Lai labi uzturētu pakalpojumu. Kad bridge ir bezsaistē, pakalpojums uzreiz atbild Alexa un Google Home, nevis liek tām gaidīt atbildi, kas nevar pienākt. Lai sadaļā „Manas ierīces” parādītu, kuri no jūsu bridge ir tiešsaistē.",
     "logsWhat": "Servera, starpniekservera un MQTT brokera žurnāli: IP adrese, laiks, pieprasītā adrese, pārlūkprogrammas veids un dažās rindās jūsu lietotājvārds",
     "logsWhy": "Lai pakalpojums būtu drošs, apturētu ļaunprātīgu izmantošanu, piemēram, atkārtotus pieteikšanās mēģinājumus, un novērstu kļūmes",
     "codesWhat": "Īslaicīgas saites un kodi e-pasta verifikācijai, paroles atiestatīšanai un Alexa vai Google Home saistīšanai",
@@ -996,7 +996,7 @@
     "rightRestrict": "panākt to izmantošanas ierobežošanu",
     "rightPortable": "saņemt savus datus pārnesamā formātā",
     "rightComplain": "iesniegt sūdzību mums un ICO",
-    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm. Tas attiecas uz pēdējās izmantošanas datumiem, Node-RED papildinājuma datiem, jūsu konta darbību vēsturi, jūsu Node-RED tiltu ierakstiem, žurnāliem un lietojuma kopsummām. Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ja izmeklējam ļaunprātīgu izmantošanu.",
+    "object": "<strong>Jums ir tiesības iebilst</strong> pret jūsu datu izmantošanu gadījumos, kad balstāmies uz leģitīmajām interesēm. Tas attiecas uz pēdējās izmantošanas datumiem, Node-RED papildinājuma datiem, jūsu konta darbību vēsturi, jūsu Node-RED bridge ierakstiem, žurnāliem un lietojuma kopsummām. Rakstiet mums, un mēs to pārtrauksim, ja vien mums nav pārliecinoša iemesla, piemēram, ja izmeklējam ļaunprātīgu izmantošanu.",
     "howTo": "Lai izmantotu jebkuras no šīm tiesībām, rakstiet uz <a href=\"mailto:{{email}}\">{{email}}</a> no sava konta e-pasta adreses. Mēs atbildam viena mēneša laikā. Ja lūdzat savu datu kopiju, mēs to nosūtām uz šo adresi šī paša mēneša laikā kā JSON failu. Kontu varat izdzēst paši sadaļā Mans konts vai lūgt, lai to izdzēšam mēs.",
     "complaintsHeading": "Sūdzības",
     "complaints": "Ja neesat apmierināti ar to, kā mēs izmantojam jūsu datus, lūdzu, vispirms pastāstiet mums, rakstot uz <a href=\"mailto:{{email}}\">{{email}}</a>. Mēs apstiprinām sūdzības saņemšanu 30 dienu laikā.",
@@ -1011,11 +1011,11 @@
     "keepDeletedIdFor": "60 dienas",
     "activityWhat": "Jūsu konta darbību vēsture: cik komandu, stāvokļa atjauninājumu un ierīču saraksta pieprasījumu tas apstrādāja katru dienu, un par nesenām komandām – kad tās tika izpildītas, vai uz tām tika atbildēts un cik ilgi tās aizņēma. Nekad ne jūsu plūsmu vai ziņojumu saturs.",
     "activityWhy": "Lai sadaļā „Mans konts” parādītu, kā pakalpojums darbojas jūsu kontam, lai jūs un atbalsta dienests varētu redzēt, kāpēc komanda bija lēna vai neizdevās, un to novērstu. Mēs to izmantojam arī, lai atrastu pakalpojuma kļūmes.",
-    "historyUse": "Savu konta vēsturi varat redzēt sadaļā „Mans konts”, bet savu tiltu ierakstus sadaļā „Manas ierīces”. Mēs neizmantojam ne vienu, ne otru mārketingam vai profilēšanai.",
+    "historyUse": "Savu konta vēsturi varat redzēt sadaļā „Mans konts”, bet savu bridge ierakstus sadaļā „Manas ierīces”. Mēs neizmantojam ne vienu, ne otru mārketingam vai profilēšanai.",
     "keepActivity": "Konta darbību vēsture",
     "keepActivityFor": "Līdz 30 dienām, pēc tam tikai kā daļa no anonīmām dienas kopsummām",
-    "keepBridges": "Node-RED tiltu ieraksti",
-    "keepBridgesFor": "Līdz 90 dienām pēc tam, kad tilts pēdējo reizi bija tiešsaistē, vai līdz jūs izdzēšat kontu"
+    "keepBridges": "Node-RED bridge ieraksti",
+    "keepBridgesFor": "Līdz 90 dienām pēc tam, kad bridge pēdējo reizi bija tiešsaistē, vai līdz jūs izdzēšat kontu"
   },
   "terms": {
     "heading": "CB-Net pakalpojuma noteikumi",

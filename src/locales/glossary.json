@@ -23,6 +23,9 @@
       "PayPal",
       "Node-RED Smart Home Control"
     ],
+    "terms": [
+      "Bridge"
+    ],
     "nodeRed": [
       "node-red-contrib-alexa-smart-home",
       "alexa",
@@ -283,7 +286,8 @@
       "alexaPhrases": "What people say to Alexa is written in the language Alexa speaks there. Alexa does not speak Danish, Finnish, Lithuanian, Latvian, Norwegian, Polish or Swedish: in da, fi, lt, lv, nb, pl and sv the Alexa phrases stay in English (test/locale-check.js allows it for landing.how.say).",
       "googlePhrases": "Google Home phrases are translated, except in fi, lt and lv, where they stay in English as the Alexa ones do. Japanese and Portuguese say OK Google / Ok Google, the others Hey Google.",
       "exampleDeviceNames": "Example device names in the help ([[device|Hall Thermostat]]) and on the landing page are names people would give a device. es-ES, es-MX, ja, pl, pt-BR and pt-PT translate them; da, de, fi, fr, it, nb and sv translate some and keep others in English; lt and lv keep them in English. Proposed rule: translate them, as help.exampleDevice already is in every language; keep [[device|...]] itself unchanged.",
-      "labels": "Labels of this site come from the language's message file (uiTerms). Node-RED labels stay in English (neverTranslate.nodeRed). Labels of other apps follow appLabels."
+      "labels": "Labels of this site come from the language's message file (uiTerms). Node-RED labels stay in English (neverTranslate.nodeRed). Labels of other apps follow appLabels.",
+      "bridge": "Bridge (one Node-RED install with the add-in) stays in English in every language, as Philips Hue keeps Hue Bridge. Translate the words around it. Write bridge with a small b in the middle of a sentence, except in German, where every noun has a capital. It is masculine in French, Spanish, Italian and Portuguese (le bridge, el bridge, il bridge, o bridge), feminine in German (die Bridge) and common gender in Danish, Norwegian and Swedish (bridgen, bridger). Finnish adds case endings (bridgen, bridgeä, bridget). Polish and Lithuanian add them after an apostrophe (bridge'a, bridge'as). Latvian does not inflect it. Japanese writes Bridge in Latin script with a space either side. The landing page sentence that calls Node-RED the bridge is a figure of speech and is translated as one."
     },
     "da": {
       "register": "informal (du)",

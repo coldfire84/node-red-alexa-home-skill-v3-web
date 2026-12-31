@@ -30,7 +30,7 @@ Tak jest zwykle.
 - **Brak odpowiedzi na czas:** węzeł nie odpowiedział, zanim Alexa lub Google Home przestały czekać. Sprawdź, czy węzeł pokazuje connected i czy Twój przepływ odpowiada.
 - **Odpowiedź za późno:** odpowiedź przyszła, gdy Alexa już przestała czekać. Alexa powiedziała już wtedy, że urządzenie nie odpowiada.
 - **Node-RED offline:** Node-RED nie był połączony, gdy przyszło polecenie, więc usługa odpowiedziała od razu. Zobacz [Węzeł pokazuje disconnected](/help/troubleshoot/node-disconnected).
-- **Żaden mostek nie ma tego urządzenia:** Node-RED jest online, ale żaden z Twoich mostków nie ma węzła dla tego urządzenia, więc usługa odpowiedziała od razu. Dodaj dla niego węzeł w Node-RED albo usuń urządzenie na stronie **Moje urządzenia**.
+- **Żaden bridge nie ma tego urządzenia:** Node-RED jest online, ale żaden z Twoich bridge'ów nie ma węzła dla tego urządzenia, więc usługa odpowiedziała od razu. Dodaj dla niego węzeł w Node-RED albo usuń urządzenie na stronie **Moje urządzenia**.
 - **Node-RED nie odpowiada:** kilka poleceń z rzędu nie dostało odpowiedzi, więc przez kilka minut usługa odpowiada od razu. Ponawia próbę raz na minutę.
 - **Nie znaleziono urządzenia:** Alexa lub Google Home poprosiły o urządzenie, którego nie ma już na stronie **Moje urządzenia**. Usługa informuje je, że zostało usunięte. Jeśli Alexa nadal je pokazuje, poproś Alexę o wykrycie urządzeń.
 - **Błąd Node-RED:** Twój przepływ odpowiedział, że polecenie się nie powiodło.

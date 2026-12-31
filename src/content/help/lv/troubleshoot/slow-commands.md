@@ -30,7 +30,7 @@ Tā parasti ir.
 - **Nav atbildes laikā:** mezgls neatbildēja, pirms Alexa vai Google Home pārtrauca gaidīt. Pārbaudiet, vai mezgls rāda connected un vai jūsu plūsma atbild.
 - **Atbilde par vēlu:** atbilde pienāca pēc tam, kad Alexa bija pārtraukusi gaidīt. Alexa jau bija pateikusi, ka ierīce nereaģē.
 - **Node-RED bezsaistē:** kad komanda pienāca, Node-RED nebija savienots, tāpēc pakalpojums atbildēja uzreiz. Skatiet [Mezgls rāda "disconnected"](/help/troubleshoot/node-disconnected).
-- **Nevienam tiltam nav šīs ierīces:** Node-RED ir tiešsaistē, bet nevienam no jūsu tiltiem nav mezgla šai ierīcei, tāpēc pakalpojums atbildēja uzreiz. Pievienojiet tai mezglu Node-RED vai izdzēsiet ierīci lapā **Manas ierīces**.
+- **Nevienam bridge nav šīs ierīces:** Node-RED ir tiešsaistē, bet nevienam no jūsu bridge nav mezgla šai ierīcei, tāpēc pakalpojums atbildēja uzreiz. Pievienojiet tai mezglu Node-RED vai izdzēsiet ierīci lapā **Manas ierīces**.
 - **Node-RED neatbild:** vairākas komandas pēc kārtas palika bez atbildes, tāpēc pakalpojums dažas minūtes atbild uzreiz. Tas mēģina vēlreiz reizi minūtē.
 - **Ierīce nav atrasta:** Alexa vai Google Home pieprasīja ierīci, kuras vairs nav lapā **Manas ierīces**. Pakalpojums tām paziņo, ka tā ir izdzēsta. Ja Alexa to joprojām rāda, palūdziet Alexa atrast ierīces.
 - **Node-RED kļūda:** jūsu plūsma atbildēja, ka komanda neizdevās.

@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Tietosuojakäytäntömme muuttuu {{date}}",
-    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Alamme myös tallentaa tiedot tilisi Node-RED-silloista ja tilisi toiminnasta 30 päivän ajalta, ja näytämme molemmat sinulle. Tietosuojakäytännössä kerrotaan tarkalleen, mitä tilin poistaminen poistaa ja miten saat kopion tiedoistasi.",
+    "text": "Siitä päivästä alkaen poistamme tilit, joita ei ole käytetty 1 vuoteen, ja voimme lähettää sinulle sähköpostia Node-REDisi ongelmista. Alamme myös tallentaa tiedot tilisi Node-RED-bridgeistä ja tilisi toiminnasta 30 päivän ajalta, ja näytämme molemmat sinulle. Tietosuojakäytännössä kerrotaan tarkalleen, mitä tilin poistaminen poistaa ja miten saat kopion tiedoistasi.",
     "link": "Lue tietosuojakäytäntö",
     "dismiss": "Sulje"
   },
@@ -248,7 +248,7 @@
         "timeout": "Ei vastausta ajoissa",
         "late": "Vastasi liian myöhään",
         "bridgeOffline": "Node-RED ei verkossa",
-        "deviceOffline": "Millään sillalla ei ole tätä laitetta",
+        "deviceOffline": "Millään bridgellä ei ole tätä laitetta",
         "notAnswering": "Node-RED ei vastaa",
         "unknownDevice": "Laitetta ei löydy",
         "refused": "Hylätty",
@@ -403,11 +403,11 @@
       "state": "Tila"
     },
     "bridges": {
-      "count_one": "{{count}} silta",
-      "count_other": "{{count}} siltaa",
-      "listLabel": "Node-RED-sillat",
-      "name": "Silta {{id}}",
-      "colBridge": "Silta",
+      "count_one": "{{count}} bridge",
+      "count_other": "{{count}} bridgeä",
+      "listLabel": "Node-RED-bridget",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "Tila",
       "colAddIn": "Lisäosa",
       "colDevices": "Laitteet",
@@ -430,7 +430,7 @@
       "seenNote": "Sen tila näkyy tässä, kun Node-RED muodostaa yhteyden lisäosan versiolla 0.5 tai uudemmalla.",
       "never": {
         "title": "Ei vielä yhdistetty",
-        "body": "Asenna lisäosa Node-REDiin ja kirjaudu sisään tällä tilillä. Siltasi näkyvät sitten tässä.",
+        "body": "Asenna lisäosa Node-REDiin ja kirjaudu sisään tällä tilillä. Bridgesi näkyvät sitten tässä.",
         "action": "Ota Node-RED käyttöön"
       },
       "history": {
@@ -440,7 +440,7 @@
         "close": "Sulje",
         "online": "Verkossa",
         "offline": "Ei verkossa",
-        "chartLabel": "Node-RED-siltojesi verkossaoloajat viimeisten 7 päivän aikana",
+        "chartLabel": "Node-RED-bridgejesi verkossaoloajat viimeisten 7 päivän aikana",
         "allWeek": "{{name}} oli verkossa koko viikon.",
         "sinceFirst": "{{name}} ei ole ollut poissa verkosta sen jälkeen, kun se muodosti yhteyden ensimmäisen kerran {{date}}.",
         "notOnline": "{{name}} ei ollut verkossa viimeisten 7 päivän aikana.",
@@ -451,7 +451,7 @@
         "hours_one": "{{count}} tunti",
         "hours_other": "{{count}} tuntia",
         "showTable": "Näytä taulukkona",
-        "caption": "Node-RED-siltojesi verkossaoloajat, viimeiset 7 päivää",
+        "caption": "Node-RED-bridgejesi verkossaoloajat, viimeiset 7 päivää",
         "from": "Verkossa alkaen",
         "to": "Asti",
         "now": "Nyt",
@@ -886,7 +886,7 @@
       "emailChange": "Kun vaihdat sähköpostiosoitteesi, lähetämme viestin aiempaan osoitteeseesi ja säilytämme sen, kunnes vahvistat uuden osoitteen.",
       "deletion": "Kerromme nyt tarkasti, mitä poistamme, kun sinä tai me poistamme tilisi, mitä säilytämme vielä lyhyen aikaa sen jälkeen ja miten voit pyytää kopion tiedoistasi.",
       "activity": "Säilytämme tilisi toimintahistoriaa enintään 30 päivää, jotta voimme näyttää, mitä palvelu on tehnyt hyväksesi, ja auttaa sinua selvittämään ongelmia.",
-      "bridges": "Säilytämme tietueen jokaisesta Node-RED-sillastasi, jotta voimme vastata Alexalle ja Google Homelle heti, kun silta ei ole verkossa, ja näyttää sinulle kohdassa Omat laitteet, mitkä sillat ovat verkossa."
+      "bridges": "Säilytämme tietueen jokaisesta Node-RED-bridgestäsi, jotta voimme vastata Alexalle ja Google Homelle heti, kun bridge ei ole verkossa, ja näyttää sinulle kohdassa Omat laitteet, mitkä bridget ovat verkossa."
     },
     "intro": "Tässä selosteessa kerrotaan, mitä henkilötietoja {{brand}} (palvelu osoitteessa {{fqdn}}) sinusta säilyttää, miksi, kuinka kauan ja mitkä ovat oikeutesi.",
     "whoHeading": "Keitä olemme",
@@ -906,8 +906,8 @@
     "lastUsedWhy": "Jotta löydämme käyttämättömät tilit ja voimme poistaa ne, ja jotta voimme näyttää ohjeiden tarkistuslistassa, mitkä käyttöönoton vaiheet on tehty",
     "addInWhat": "Lisäosan versio, jota kukin Node-RED-asennuksesi käyttää, milloin kukin asennus oli viimeksi verkossa, ja milloin lähetimme sinulle viimeksi sähköpostia Node-REDisi ongelmasta",
     "addInWhy": "Jotta näemme ennen palvelun muuttamista, mitä lisäosan versioita on käytössä, jotta löydämme Node-RED-yhteytesi ongelmat ja jotta voimme rajoittaa, kuinka usein lähetämme sinulle niistä sähköpostia",
-    "bridgesWhat": "Tietue jokaisesta Node-RED-sillasta (jokaisesta Node-RED-asennuksesta, jossa on lisäosan versio 0.5 tai uudempi): lisäosan luoma satunnainen tunniste, sillan lisäosan versio, kuinka monta laitetta se on ilmoittanut, onko se verkossa ja mistä lähtien, milloin se nähtiin ensimmäisen kerran ja milloin se oli verkossa viimeisten 30 päivän aikana. Tietueessa ei ole laitteiden nimiä.",
-    "bridgesWhy": "Jotta voimme ylläpitää palvelua hyvin. Kun silta ei ole verkossa, palvelu vastaa Alexalle ja Google Homelle heti sen sijaan, että ne joutuisivat odottamaan vastausta, joka ei voi tulla. Jotta voimme näyttää sinulle kohdassa Omat laitteet, mitkä silloistasi ovat verkossa.",
+    "bridgesWhat": "Tietue jokaisesta Node-RED-bridgestä (jokaisesta Node-RED-asennuksesta, jossa on lisäosan versio 0.5 tai uudempi): lisäosan luoma satunnainen tunniste, bridgen lisäosan versio, kuinka monta laitetta se on ilmoittanut, onko se verkossa ja mistä lähtien, milloin se nähtiin ensimmäisen kerran ja milloin se oli verkossa viimeisten 30 päivän aikana. Tietueessa ei ole laitteiden nimiä.",
+    "bridgesWhy": "Jotta voimme ylläpitää palvelua hyvin. Kun bridge ei ole verkossa, palvelu vastaa Alexalle ja Google Homelle heti sen sijaan, että ne joutuisivat odottamaan vastausta, joka ei voi tulla. Jotta voimme näyttää sinulle kohdassa Omat laitteet, mitkä bridgeistäsi ovat verkossa.",
     "logsWhat": "Palvelimen, välityspalvelimen ja MQTT-välittäjän lokit: IP-osoite, aika, pyydetty osoite, selaimen tyyppi ja joillakin riveillä käyttäjätunnuksesi",
     "logsWhy": "Jotta palvelu pysyy turvallisena, väärinkäyttö kuten toistuvat kirjautumisyritykset estetään ja viat korjataan",
     "codesWhat": "Lyhytikäiset linkit ja koodit sähköpostin vahvistamiseen, salasanan nollaamiseen ja Alexan tai Google Homen yhdistämiseen",
@@ -918,7 +918,7 @@
     "addInMemory": "Aina kun Node-RED käynnistyy, lisäosa lähettää satunnaisen tunnisteen yhteysviestinsä mukana. Käytämme sitä havaitaksemme saman asennuksen kaksi kopiota. Pidämme sitä muistissa lyhyen aikaa emmekä tallenna sitä.",
     "stats": "Säilytämme myös päivittäisiä yhteismääriä siitä, mitä palvelu tekee, esimerkiksi kuinka monta komentoa lähetettiin. Ne ovat pelkkiä lukumääriä, eikä niitä ole yhdistetty sinuun tai laitteisiisi. Näiden yhteismäärien säilyttäminen ja käyttämättömien tilien poistaminen perustuvat oikeutettuun etuumme ylläpitää palvelua hyvin.",
     "noMarketing": "Emme käytä analytiikka- tai mainospalveluja emmekä myy tai jaa tietojasi markkinointia varten. Emme tee sinusta automaattisia päätöksiä.",
-    "historyUse": "Näet tilisi toimintahistorian kohdassa Oma tili ja siltojesi tietueet kohdassa Omat laitteet. Emme käytä kumpaakaan markkinointiin emmekä profilointiin.",
+    "historyUse": "Näet tilisi toimintahistorian kohdassa Oma tili ja bridgejesi tietueet kohdassa Omat laitteet. Emme käytä kumpaakaan markkinointiin emmekä profilointiin.",
     "required": "Tiliä varten sinun on annettava käyttäjätunnus, sähköpostiosoite ja salasana. Ilman niitä emme voi tarjota palvelua.",
     "emailsHeading": "Lähettämämme sähköpostit",
     "emails": "Lähetämme sähköposteja vain tilistäsi. Näitä ovat vahvistus- ja salasanan nollauslinkit, aiempaan osoitteeseesi lähetettävä viesti, kun vaihdat sähköpostiosoitteesi, varoitusviestit ennen kuin poistamme käyttämättömän tilin sekä viestit tiliisi tai sen Node-REDiin liittyvistä ongelmista. Esimerkki ongelmasta on saman Node-RED-asennuksen kaksi kopiota, jotka korvaavat jatkuvasti toisensa. Lähetämme kustakin ongelmatyypistä enintään yhden viestin viikossa. Emme lähetä uutiskirjeitä emmekä markkinointiviestejä.",
@@ -988,7 +988,7 @@
     "rightRestrict": "saada niiden käyttöä rajoitetuksi",
     "rightPortable": "saada tietosi siirrettävässä muodossa",
     "rightComplain": "tehdä valitus meille ja ICO:lle",
-    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, tilisi toimintahistoriaa, Node-RED-siltojesi tietueita, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
+    "object": "<strong>Sinulla on oikeus vastustaa</strong> tietojesi käyttöä silloin, kun se perustuu oikeutettuun etuun. Tämä koskee viimeisimmän käytön päivämääriä, Node-RED-lisäosan tietoja, tilisi toimintahistoriaa, Node-RED-bridgejesi tietueita, lokeja ja käyttömääriä. Lähetä meille sähköpostia, niin lopetamme, ellei meillä ole pakottavaa syytä, kuten väärinkäytön selvittäminen.",
     "howTo": "Jos haluat käyttää jotakin näistä oikeuksista, lähetä tilisi sähköpostiosoitteesta sähköpostia osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vastaamme kuukauden kuluessa. Jos pyydät kopiota tiedoistasi, lähetämme sen kyseiseen osoitteeseen saman kuukauden aikana JSON-tiedostona. Voit poistaa tilisi itse kohdassa Oma tili tai pyytää meitä poistamaan sen.",
     "complaintsHeading": "Valitukset",
     "complaints": "Jos olet tyytymätön siihen, miten käytämme tietojasi, kerro siitä ensin meille osoitteeseen <a href=\"mailto:{{email}}\">{{email}}</a>. Vahvistamme valitusten vastaanottamisen 30 päivän kuluessa.",
@@ -1005,8 +1005,8 @@
     "activityWhy": "Jotta voimme näyttää sinulle kohdassa Oma tili, miten palvelu toimii tililläsi, ja jotta sinä ja tuki näette, miksi komento oli hidas tai epäonnistui, ja voitte korjata sen. Käytämme sitä myös palvelun vikojen löytämiseen.",
     "keepActivity": "Tilin toimintahistoria",
     "keepActivityFor": "Enintään 30 päivää, sen jälkeen vain osana anonyymejä päivittäisiä yhteismääriä",
-    "keepBridges": "Node-RED-siltojen tietueet",
-    "keepBridgesFor": "90 päivää siitä, kun silta oli viimeksi verkossa, tai kunnes poistat tilisi"
+    "keepBridges": "Node-RED-bridgejen tietueet",
+    "keepBridgesFor": "90 päivää siitä, kun bridge oli viimeksi verkossa, tai kunnes poistat tilisi"
   },
   "terms": {
     "heading": "CB-Netin käyttöehdot",

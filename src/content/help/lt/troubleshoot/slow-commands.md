@@ -30,7 +30,7 @@ Taip būna dažniausiai.
 - **Laiku neatsakyta:** mazgas neatsakė, kol Alexa ar Google Home dar laukė. Patikrinkite, ar mazgas rodo connected ir ar jūsų srautas atsako.
 - **Atsakyta per vėlai:** atsakymas atėjo, kai Alexa jau nebelaukė. Alexa jau buvo pasakiusi, kad įrenginys neatsako.
 - **Node-RED atsijungęs:** kai komanda atėjo, Node-RED nebuvo prisijungęs, todėl paslauga atsakė iš karto. Žr. [Mazgas rodo „disconnected“](/help/troubleshoot/node-disconnected).
-- **Nė vienas tiltas neturi šio įrenginio:** Node-RED prisijungęs, bet nė vienas jūsų tiltas neturi šio įrenginio mazgo, todėl paslauga atsakė iš karto. Pridėkite jam mazgą Node-RED arba ištrinkite įrenginį puslapyje **Mano įrenginiai**.
+- **Nė vienas bridge'as neturi šio įrenginio:** Node-RED prisijungęs, bet nė vienas jūsų bridge'as neturi šio įrenginio mazgo, todėl paslauga atsakė iš karto. Pridėkite jam mazgą Node-RED arba ištrinkite įrenginį puslapyje **Mano įrenginiai**.
 - **Node-RED neatsako:** kelios komandos iš eilės liko be atsakymo, todėl kelias minutes paslauga atsako iš karto. Ji bando dar kartą kartą per minutę.
 - **Įrenginys nerastas:** Alexa ar Google Home paprašė įrenginio, kurio puslapyje **Mano įrenginiai** nebėra. Paslauga joms praneša, kad jis ištrintas. Jei Alexa jį vis dar rodo, paprašykite Alexa aptikti įrenginius.
 - **Node-RED klaida:** jūsų srautas atsakė, kad komanda nepavyko.

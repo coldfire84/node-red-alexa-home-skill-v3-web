@@ -30,7 +30,7 @@ Det här är det vanliga fallet.
 - **Inget svar i tid:** noden svarade inte innan Alexa eller Google Home slutade vänta. Kontrollera att noden visar connected och att ditt flöde svarar.
 - **Svarade för sent:** ett svar kom efter att Alexa hade slutat vänta. Alexa hade redan sagt att enheten inte svarar.
 - **Node-RED offline:** Node-RED var inte anslutet när kommandot kom, så tjänsten svarade direkt. Se [Noden visar disconnected](/help/troubleshoot/node-disconnected).
-- **Ingen brygga har den här enheten:** Node-RED är online, men ingen av dina bryggor har en nod för den här enheten, så tjänsten svarade direkt. Lägg till en nod för den i Node-RED, eller radera enheten i **Mina enheter**.
+- **Ingen bridge har den här enheten:** Node-RED är online, men ingen av dina bridger har en nod för den här enheten, så tjänsten svarade direkt. Lägg till en nod för den i Node-RED, eller radera enheten i **Mina enheter**.
 - **Node-RED svarar inte:** flera kommandon i rad fick inget svar, så tjänsten svarar direkt i några minuter. Den försöker igen en gång i minuten.
 - **Enheten hittades inte:** Alexa eller Google Home frågade efter en enhet som inte längre finns i **Mina enheter**. Tjänsten talar om för dem att den har raderats. Om Alexa fortfarande visar den ber du Alexa att söka efter enheter.
 - **Fel i Node-RED:** ditt flöde svarade att kommandot misslyckades.

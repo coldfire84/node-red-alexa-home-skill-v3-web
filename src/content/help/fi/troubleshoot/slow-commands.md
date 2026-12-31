@@ -30,7 +30,7 @@ Tämä on tavallisin tapaus.
 - **Ei vastausta ajoissa:** solmu ei vastannut ennen kuin Alexa tai Google Home lopetti odottamisen. Tarkista, että solmussa lukee connected ja että työnkulkusi vastaa.
 - **Vastasi liian myöhään:** vastaus tuli sen jälkeen, kun Alexa oli lopettanut odottamisen. Alexa oli jo sanonut, että laite ei vastaa.
 - **Node-RED ei verkossa:** Node-RED ei ollut yhteydessä, kun komento saapui, joten palvelu vastasi heti. Katso [Solmu näyttää tilan disconnected](/help/troubleshoot/node-disconnected).
-- **Millään sillalla ei ole tätä laitetta:** Node-RED on verkossa, mutta millään siltasi ei ole solmua tälle laitteelle, joten palvelu vastasi heti. Lisää sille solmu Node-REDissä tai poista laite Omat laitteet -sivulla.
+- **Millään bridgellä ei ole tätä laitetta:** Node-RED on verkossa, mutta millään bridgelläsi ei ole solmua tälle laitteelle, joten palvelu vastasi heti. Lisää sille solmu Node-REDissä tai poista laite Omat laitteet -sivulla.
 - **Node-RED ei vastaa:** useaan peräkkäiseen komentoon ei tullut vastausta, joten palvelu vastaa heti muutaman minuutin ajan. Se yrittää uudelleen kerran minuutissa.
 - **Laitetta ei löydy:** Alexa tai Google Home kysyi laitetta, joka ei ole enää Omat laitteet -sivulla. Palvelu kertoo niille, että laite on poistettu. Jos Alexa näyttää sen yhä, pyydä Alexaa etsimään laitteita.
 - **Node-RED-virhe:** työnkulkusi vastasi, että komento epäonnistui.

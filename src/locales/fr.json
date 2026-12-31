@@ -49,7 +49,7 @@
   },
   "privacyNotice": {
     "heading": "Notre Politique de confidentialité change le {{date}}",
-    "text": "À partir de cette date, nous supprimons les comptes inutilisés depuis 1 an, et nous pouvons vous envoyer des e-mails sur des problèmes avec votre Node-RED. Nous commençons aussi à conserver un relevé des passerelles Node-RED de votre compte et 30 jours d'activité de votre compte, et nous vous montrons les deux. La politique indique précisément ce que la suppression de votre compte efface, et comment obtenir une copie de vos données.",
+    "text": "À partir de cette date, nous supprimons les comptes inutilisés depuis 1 an, et nous pouvons vous envoyer des e-mails sur des problèmes avec votre Node-RED. Nous commençons aussi à conserver un relevé des bridges Node-RED de votre compte et 30 jours d'activité de votre compte, et nous vous montrons les deux. La politique indique précisément ce que la suppression de votre compte efface, et comment obtenir une copie de vos données.",
     "link": "Lire la Politique de confidentialité",
     "dismiss": "Fermer"
   },
@@ -248,7 +248,7 @@
         "timeout": "Pas de réponse à temps",
         "late": "Réponse trop tardive",
         "bridgeOffline": "Node-RED hors ligne",
-        "deviceOffline": "Aucune passerelle n'a cet appareil",
+        "deviceOffline": "Aucun bridge n'a cet appareil",
         "notAnswering": "Node-RED ne répond pas",
         "unknownDevice": "Appareil introuvable",
         "refused": "Refusée",
@@ -406,12 +406,12 @@
       "state": "État"
     },
     "bridges": {
-      "count_one": "{{count}} passerelle",
-      "count_many": "{{count}} passerelles",
-      "count_other": "{{count}} passerelles",
-      "listLabel": "Passerelles Node-RED",
-      "name": "Passerelle {{id}}",
-      "colBridge": "Passerelle",
+      "count_one": "{{count}} bridge",
+      "count_many": "{{count}} bridges",
+      "count_other": "{{count}} bridges",
+      "listLabel": "Bridges Node-RED",
+      "name": "Bridge {{id}}",
+      "colBridge": "Bridge",
       "colStatus": "État",
       "colAddIn": "Extension",
       "colDevices": "Appareils",
@@ -434,7 +434,7 @@
       "seenNote": "Son état s'affiche ici dès que Node-RED se connecte avec l'extension 0.5 ou ultérieure.",
       "never": {
         "title": "Pas encore connecté",
-        "body": "Installez l'extension dans Node-RED et connectez-vous avec ce compte. Vos passerelles s'afficheront ici.",
+        "body": "Installez l'extension dans Node-RED et connectez-vous avec ce compte. Vos bridges s'afficheront ici.",
         "action": "Configurer Node-RED"
       },
       "history": {
@@ -444,7 +444,7 @@
         "close": "Fermer",
         "online": "En ligne",
         "offline": "Hors ligne",
-        "chartLabel": "Périodes en ligne de vos passerelles Node-RED au cours des 7 derniers jours",
+        "chartLabel": "Périodes en ligne de vos bridges Node-RED au cours des 7 derniers jours",
         "allWeek": "{{name}} a été en ligne toute la semaine.",
         "sinceFirst": "{{name}} n'a pas été hors ligne depuis sa première connexion le {{date}}.",
         "notOnline": "{{name}} n'a pas été en ligne au cours des 7 derniers jours.",
@@ -458,7 +458,7 @@
         "hours_many": "{{count}} heures",
         "hours_other": "{{count}} heures",
         "showTable": "Afficher sous forme de tableau",
-        "caption": "Périodes en ligne de vos passerelles Node-RED, 7 derniers jours",
+        "caption": "Périodes en ligne de vos bridges Node-RED, 7 derniers jours",
         "from": "En ligne depuis",
         "to": "Jusqu'à",
         "now": "Maintenant",
@@ -895,7 +895,7 @@
       "emailChange": "Lorsque vous changez votre adresse e-mail, nous envoyons un e-mail à votre ancienne adresse et la conservons jusqu'à ce que vous vérifiiez la nouvelle.",
       "deletion": "Nous indiquons désormais précisément ce que nous supprimons lorsque vous ou nous supprimons votre compte, ce que nous conservons pendant une courte période ensuite, et comment demander une copie de vos données.",
       "activity": "Nous conservons un historique de l'activité de votre compte pendant 30 jours au maximum, pour vous montrer ce que le service a fait pour vous et vous aider à résoudre les problèmes.",
-      "bridges": "Nous conservons un enregistrement de chacune de vos passerelles Node-RED, pour répondre immédiatement à Alexa et Google Home lorsqu'une passerelle est hors ligne et pour vous montrer dans Mes appareils quelles passerelles sont en ligne."
+      "bridges": "Nous conservons un enregistrement de chacun de vos bridges Node-RED, pour répondre immédiatement à Alexa et Google Home lorsqu'un bridge est hors ligne et pour vous montrer dans Mes appareils quels bridges sont en ligne."
     },
     "intro": "Cette notice explique quelles données personnelles {{brand}} (le service disponible sur {{fqdn}}) détient à votre sujet, pourquoi, combien de temps elles sont conservées et quels sont vos droits.",
     "whoHeading": "Qui nous sommes",
@@ -915,8 +915,8 @@
     "lastUsedWhy": "Pour repérer les comptes inutilisés afin de pouvoir les supprimer, et indiquer, dans la liste de contrôle de l'aide, quelles étapes de configuration sont terminées",
     "addInWhat": "La version de l'extension utilisée par chacune de vos installations Node-RED, le moment où chacune était en ligne pour la dernière fois, et la date de notre dernier e-mail sur un problème avec votre Node-RED",
     "addInWhy": "Pour voir quelles versions de l'extension sont utilisées avant de modifier le service, pour repérer les problèmes de connexion de votre Node-RED et pour limiter la fréquence de nos e-mails à ce sujet",
-    "bridgesWhat": "Un enregistrement de chaque passerelle Node-RED (chaque installation Node-RED avec l'extension 0.5 ou ultérieure) : l'identifiant aléatoire créé par l'extension, sa version de l'extension, le nombre d'appareils qu'elle a signalés, si elle est en ligne et depuis quand, quand elle a été vue pour la première fois et quand elle a été en ligne au cours des 30 derniers jours. Il ne contient aucun nom d'appareil.",
-    "bridgesWhy": "Pour bien faire fonctionner le service. Lorsqu'une passerelle est hors ligne, le service répond immédiatement à Alexa et Google Home au lieu de les faire attendre une réponse qui ne peut pas arriver. Pour vous montrer dans Mes appareils lesquelles de vos passerelles sont en ligne.",
+    "bridgesWhat": "Un enregistrement de chaque bridge Node-RED (chaque installation Node-RED avec l'extension 0.5 ou ultérieure) : l'identifiant aléatoire créé par l'extension, sa version de l'extension, le nombre d'appareils qu'il a signalés, s'il est en ligne et depuis quand, quand il a été vu pour la première fois et quand il a été en ligne au cours des 30 derniers jours. Il ne contient aucun nom d'appareil.",
+    "bridgesWhy": "Pour bien faire fonctionner le service. Lorsqu'un bridge est hors ligne, le service répond immédiatement à Alexa et Google Home au lieu de les faire attendre une réponse qui ne peut pas arriver. Pour vous montrer dans Mes appareils lesquels de vos bridges sont en ligne.",
     "logsWhat": "Journaux du serveur, du proxy et du broker MQTT : adresse IP, heure, adresse demandée, type de navigateur et, sur certaines lignes, votre nom d'utilisateur",
     "logsWhy": "Pour assurer la sécurité du service, bloquer les abus comme les tentatives de connexion répétées et corriger les pannes",
     "codesWhat": "Liens et codes temporaires pour la vérification de l'adresse e-mail, la réinitialisation du mot de passe et la liaison d'Alexa ou de Google Home",
@@ -927,7 +927,7 @@
     "addInMemory": "À chaque démarrage de Node-RED, l'extension envoie un identifiant aléatoire avec son message de connexion. Nous l'utilisons pour repérer deux copies d'une même installation. Nous le gardons en mémoire pendant peu de temps et ne l'enregistrons pas.",
     "stats": "Nous conservons aussi des totaux quotidiens de l'activité du service, par exemple le nombre de commandes envoyées. Ce sont de simples compteurs, qui ne sont liés ni à vous ni à vos appareils. La conservation de ces totaux et la suppression des comptes inutilisés reposent sur notre intérêt légitime à bien exploiter le service.",
     "noMarketing": "Nous n'utilisons aucun service d'analyse ni de publicité, et nous ne vendons ni ne partageons vos données à des fins de marketing. Nous ne prenons aucune décision automatisée à votre sujet.",
-    "historyUse": "Vous pouvez consulter l'historique d'activité de votre compte dans Mon compte et les enregistrements de vos passerelles dans Mes appareils. Nous n'utilisons ni l'un ni l'autre à des fins de marketing ou de profilage.",
+    "historyUse": "Vous pouvez consulter l'historique d'activité de votre compte dans Mon compte et les enregistrements de vos bridges dans Mes appareils. Nous n'utilisons ni l'un ni l'autre à des fins de marketing ou de profilage.",
     "required": "Vous devez fournir un nom d'utilisateur, une adresse e-mail et un mot de passe pour avoir un compte. Sans eux, nous ne pouvons pas fournir le service.",
     "emailsHeading": "E-mails que nous envoyons",
     "emails": "Nous envoyons uniquement des e-mails concernant votre compte. Il s'agit des liens de vérification et de réinitialisation du mot de passe, d'un e-mail à votre ancienne adresse lorsque vous changez d'adresse e-mail, d'e-mails d'avertissement avant la suppression d'un compte inutilisé, et d'e-mails sur des problèmes avec votre compte ou son Node-RED. Deux copies d'une même installation Node-RED qui se remplacent sans cesse l'une l'autre sont un exemple de problème. Nous envoyons au maximum un e-mail par semaine pour chaque type de problème. Nous n'envoyons ni lettre d'information ni message marketing.",
@@ -997,7 +997,7 @@
     "rightRestrict": "en faire limiter l'utilisation",
     "rightPortable": "recevoir vos données dans un format portable",
     "rightComplain": "déposer une réclamation auprès de nous et de l'ICO",
-    "object": "<strong>Vous avez le droit de vous opposer</strong> à l'utilisation de vos données lorsque nous nous fondons sur nos intérêts légitimes. Cela couvre les dates de dernière utilisation, les informations sur l'extension Node-RED, l'historique d'activité de votre compte, les enregistrements de vos passerelles Node-RED, les journaux et les totaux d'utilisation. Écrivez-nous et nous arrêterons, sauf motif impérieux, comme une enquête sur un abus.",
+    "object": "<strong>Vous avez le droit de vous opposer</strong> à l'utilisation de vos données lorsque nous nous fondons sur nos intérêts légitimes. Cela couvre les dates de dernière utilisation, les informations sur l'extension Node-RED, l'historique d'activité de votre compte, les enregistrements de vos bridges Node-RED, les journaux et les totaux d'utilisation. Écrivez-nous et nous arrêterons, sauf motif impérieux, comme une enquête sur un abus.",
     "howTo": "Pour exercer l'un de ces droits, écrivez à <a href=\"mailto:{{email}}\">{{email}}</a> depuis l'adresse e-mail de votre compte. Nous répondons dans un délai d'un mois. Si vous demandez une copie de vos données, nous l'envoyons à cette adresse dans ce même mois, sous forme de fichier JSON. Vous pouvez supprimer votre compte vous-même dans Mon compte, ou nous demander de le faire.",
     "complaintsHeading": "Réclamations",
     "complaints": "Si vous n'êtes pas satisfait de la façon dont nous utilisons vos données, dites-le-nous d'abord à <a href=\"mailto:{{email}}\">{{email}}</a>. Nous accusons réception des réclamations sous 30 jours.",
@@ -1014,8 +1014,8 @@
     "activityWhy": "Pour vous montrer dans Mon compte comment le service fonctionne pour votre compte, afin que vous et l'assistance puissiez voir pourquoi une commande a été lente ou a échoué, et y remédier. Nous l'utilisons aussi pour repérer les pannes du service.",
     "keepActivity": "Historique d'activité du compte",
     "keepActivityFor": "Jusqu'à 30 jours, puis uniquement dans des totaux quotidiens anonymes",
-    "keepBridges": "Enregistrements des passerelles Node-RED",
-    "keepBridgesFor": "Jusqu'à 90 jours après la dernière fois que la passerelle était en ligne, ou jusqu'à la suppression de votre compte"
+    "keepBridges": "Enregistrements des bridges Node-RED",
+    "keepBridgesFor": "Jusqu'à 90 jours après la dernière fois que le bridge était en ligne, ou jusqu'à la suppression de votre compte"
   },
   "terms": {
     "heading": "Conditions d'utilisation de CB-Net",
