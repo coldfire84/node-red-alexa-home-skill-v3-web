@@ -68,8 +68,8 @@
   "client": {
     "reviewLead": "Este dispositivo se guardó antes de que se agregaran estas comprobaciones. Puedes guardar otros cambios ahora y corregir esto cuando quieras.",
     "saveFailed": "No se pudo guardar el dispositivo. Vuelve a intentarlo.",
-    "accountSaveFailed": "¡No se pudieron guardar los cambios de la cuenta!",
-    "nothingChanged": "No cambiaste la dirección de correo electrónico ni el país: ¡no hay nada que guardar!",
+    "accountSaveFailed": "No se pudieron guardar los cambios de la cuenta.",
+    "nothingChanged": "No cambiaste la dirección de correo electrónico ni el país, así que no hay nada que guardar.",
     "registerFailed": "No se pudo crear la cuenta de usuario. Respuesta: {{response}}"
   },
   "rules": {
@@ -111,10 +111,10 @@
     "passwordProblem": "Hubo un problema al establecer la nueva contraseña.",
     "passwordError": "No se pudo establecer la nueva contraseña.",
     "tokenUnknown": "No se reconoce este código de restablecimiento. Puede que haya expirado o que ya se haya usado.",
-    "renderFailed": "¡No se pudo mostrar la página!",
-    "createFailed": "¡No se pudo crear el dispositivo!",
-    "accountNotFound": "¡No se encontró la cuenta!",
-    "accountUpdateFailed": "¡No se pudo actualizar la cuenta de usuario!",
+    "renderFailed": "No se pudo mostrar la página.",
+    "createFailed": "No se pudo crear el dispositivo.",
+    "accountNotFound": "No se encontró la cuenta.",
+    "accountUpdateFailed": "No se pudo actualizar la cuenta.",
     "changedDuringUpdate": "Un dispositivo cambió mientras se actualizaba; vuelve a enviar la actualización.",
     "sessionEnded": "Tu sesión expiró. Vuelve a iniciar sesión y repite el cambio.",
     "pageExpired": "Esta página expiró. Recárgala e inténtalo de nuevo.",

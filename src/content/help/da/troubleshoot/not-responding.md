@@ -2,7 +2,7 @@
 title: Alexa siger, at enheden ikke svarer
 summary: Tjek i rækkefølge, for én enhed eller for dem alle.
 order: 1
-source: 2
+source: 3
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -13,33 +13,33 @@ Indkreds først problemet.
 - **Én enhed?** Start med tjek 4 til 6 for den enheds flow.
 - **Har det aldrig virket?** Gå [Kom godt i gang](/help/start) igennem igen, trin for trin.
 
-## 1. Er noden forbundet? {#connected}
+## 1. Kontrollér, at noden er forbundet {#connected}
 
 Kig under en hvilken som helst **alexa-smart-home-v3**-node i Node-RED. Der skal stå **connected** med en grøn prik. Hvis ikke, så se [Noden siger disconnected](/help/troubleshoot/node-disconnected).
 
-## 2. Når kommandoen frem til Node-RED? {#debug}
+## 2. Kontrollér, at kommandoen når frem til Node-RED {#debug}
 
 Tilføj en **debug**-node efter enhedens **alexa-smart-home-v3**-node, sæt den til at vise hele beskeden, og vælg Deploy. Giv stemmekommandoen igen, og hold øje med debug-sidepanelet.
 
 - Hvis der kommer en besked, virker tjenesten og noden. Gå til tjek 4.
 - Hvis der ikke kommer nogen besked, så gå til tjek 3.
 
-## 3. Er kontoen forbundet? {#linked}
+## 3. Kontrollér, at kontoen er forbundet {#linked}
 
 Åbn Alexa- eller Google Home-appen, og tjek, at skillen eller tjenesten stadig er forbundet. Hvis du har skiftet adgangskode eller fjernet forbindelserne, så forbind igen: [Forbind Alexa](/help/start/connect-alexa) eller [Forbind Google Home](/help/start/connect-google).
 
-## 4. Bekræfter noden kommandoen? {#acknowledge}
+## 4. Kontrollér, at noden bekræfter kommandoen {#acknowledge}
 
 Når **Auto Acknowledge** er slået fra, skal dit flow svare inden for 2 sekunder, ellers siger Alexa, at enheden ikke svarer. Slå det til igen, eller se [bekræft kommandoer](/help/state/acknowledge).
 
-## 5. Er Rapportér status slået til, uden at der sendes status? {#report-state}
+## 5. Kontrollér indstillingen Rapportér status {#report-state}
 
 Hvis **Rapportér status** er slået til, men dit flow aldrig sender status, viser Alexa måske, at enheden ikke svarer. Send status, eller slå Rapportér status fra. Se [rapportér status](/help/state/report-state).
 
-## 6. Er enheden blevet omdøbt eller ændret? {#renamed}
+## 6. Kontrollér enhedens navn {#renamed}
 
 Alexa bruger det nye navn få sekunder efter, at du har gemt. Tjek, at det navn, du siger, passer med navnet under **Mine enheder**, og opdater rutiner, der brugte det gamle.
 
-## Sidder du stadig fast? {#still}
+## Hvis det stadig ikke virker {#still}
 
 Tjek, om du har nået en [grænse](/help/troubleshoot/limits), og se derefter [bed om hjælp](/help/troubleshoot/asking-for-help).

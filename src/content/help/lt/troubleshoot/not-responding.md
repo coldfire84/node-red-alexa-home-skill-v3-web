@@ -2,7 +2,7 @@
 title: Alexa sako, kad įrenginys neatsako
 summary: Patikros eilės tvarka – vienam įrenginiui arba visiems.
 order: 1
-source: 2
+source: 3
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -13,33 +13,33 @@ Pirmiausia susiaurinkite problemą.
 - **Vienas įrenginys?** Pradėkite nuo 4–6 patikrų, skirtų to įrenginio srautui.
 - **Niekada neveikė?** Dar kartą nuosekliai pereikite [Pirmuosius žingsnius](/help/start).
 
-## 1. Ar mazgas prijungtas? {#connected}
+## 1. Patikrinkite, ar mazgas prijungtas {#connected}
 
 Node-RED pažiūrėkite po bet kuriuo mazgu **alexa-smart-home-v3**. Ten turi būti užrašas **connected** su žaliu tašku. Jei ne, žr. [Mazgas rodo „disconnected“](/help/troubleshoot/node-disconnected).
 
-## 2. Ar komanda pasiekia Node-RED? {#debug}
+## 2. Patikrinkite, ar komanda pasiekia Node-RED {#debug}
 
 Po įrenginio mazgo **alexa-smart-home-v3** pridėkite mazgą **debug**, nustatykite jį rodyti visą pranešimą ir atlikite diegimą (Deploy). Dar kartą ištarkite balso komandą ir stebėkite derinimo šoninę juostą.
 
 - Jei pranešimas atkeliauja, paslauga ir mazgas veikia. Pereikite prie 4 patikros.
 - Jei pranešimas neatkeliauja, pereikite prie 3 patikros.
 
-## 3. Ar paskyra susieta? {#linked}
+## 3. Patikrinkite, ar paskyra susieta {#linked}
 
 Atidarykite Alexa ar Google Home programėlę ir patikrinkite, ar įgūdis ar paslauga vis dar susieti. Jei pakeitėte slaptažodį ar pašalinote ryšius, susiekite iš naujo: [Prijunkite Alexa](/help/start/connect-alexa) arba [Prijunkite Google Home](/help/start/connect-google).
 
-## 4. Ar mazgas patvirtina komandą? {#acknowledge}
+## 4. Patikrinkite, ar mazgas patvirtina komandą {#acknowledge}
 
 Kai **Auto Acknowledge** išjungtas, jūsų srautas turi atsakyti per 2 sekundes, kitaip Alexa sako, kad įrenginys neatsako. Vėl jį įjunkite arba žr. [komandų patvirtinimas](/help/state/acknowledge).
 
-## 5. Ar Pranešti būseną įjungta, bet būsena nesiunčiama? {#report-state}
+## 5. Patikrinkite nustatymą Pranešti būseną {#report-state}
 
 Jei **Pranešti būseną** įjungta, bet jūsų srautas niekada nesiunčia būsenos, Alexa gali rodyti, kad įrenginys neatsako. Siųskite būseną arba išjunkite Pranešti būseną. Žr. [būsenos pranešimai](/help/state/report-state).
 
-## 6. Ar įrenginys buvo pervadintas ar pakeistas? {#renamed}
+## 6. Patikrinkite įrenginio pavadinimą {#renamed}
 
 Alexa naują pavadinimą naudoja praėjus kelioms sekundėms po išsaugojimo. Patikrinkite, ar jūsų sakomas pavadinimas sutampa su pavadinimu puslapyje **Mano įrenginiai**, ir atnaujinkite rutinas, kuriose buvo senasis.
 
-## Vis dar nepavyksta? {#still}
+## Jei vis dar neveikia {#still}
 
 Patikrinkite, ar nepasiekėte [apribojimo](/help/troubleshoot/limits), tada žr. [kaip paprašyti pagalbos](/help/troubleshoot/asking-for-help).

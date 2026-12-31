@@ -4,8 +4,8 @@
 // templates and the English help) or in the operations docs. Translations
 // follow the English, so the English is what is checked.
 //
-// EXISTING lists text that predates this check. The list may only shrink:
-// rewrite the text (and its translations), then remove its entry.
+// EXISTING is empty and stays empty: rewrite the text (and its
+// translations) instead of adding an exception.
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -43,27 +43,7 @@ const PATTERNS = [
   ['exclamation mark', /[A-Za-z)][!](?:\s|$|<)/],
   ['dash chain', new RegExp(DASH + '[^' + DASH + ']*' + DASH)],
 ];
-const EXISTING = new Set([
-  'en.json devices.warning: exclamation mark',
-  'en.json devices.verifyWarning: exclamation mark',
-  'en.json devices.linkWarning: exclamation mark',
-  'en.json client.accountSaveFailed: exclamation mark',
-  'en.json client.emailCountryRequired: ensure',
-  'en.json client.emailCountryRequired: exclamation mark',
-  'en.json client.nothingChanged: exclamation mark',
-  'en.json client.confirmDeleteTokens: exclamation mark',
-  'en.json client.confirmDeleteAccount: exclamation mark',
-  'en.json api.renderFailed: exclamation mark',
-  'en.json api.uniqueNames: ensure',
-  'en.json api.uniqueNames: exclamation mark',
-  'en.json api.lockPin: exclamation mark',
-  'en.json api.createFailed: exclamation mark',
-  'en.json api.accountNotFound: exclamation mark',
-  'en.json api.emailUnusable: exclamation mark',
-  'en.json api.accountUpdateFailed: exclamation mark',
-  'src/content/help/en/troubleshoot/not-responding.md: question heading',
-  'docs/operations/inactive-accounts.md: just',
-]);
+const EXISTING = new Set([]);
 
 const flat = (o, p = '') =>
   Object.entries(o).flatMap(([k, v]) =>

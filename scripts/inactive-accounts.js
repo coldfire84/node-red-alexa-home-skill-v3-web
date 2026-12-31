@@ -80,7 +80,7 @@ function report(counts, apply) {
     );
   if (apply)
     lines.push(
-      'Used again just before deletion (kept): ' + counts.becameActive,
+      'Used again before deletion (kept): ' + counts.becameActive,
       'Being emailed by another run (skipped): ' + counts.claimedElsewhere
     );
   lines.push(

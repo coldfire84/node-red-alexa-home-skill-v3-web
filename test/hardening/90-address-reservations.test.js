@@ -46,7 +46,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const agent = await fixtures.login(app, other);
     const res = await withCheckPassing(() => save(agent, other, holder.email.toUpperCase()));
     assert.equal(res.status, 400);
-    assert.equal(res.text, 'Unable to use this email address!');
+    assert.equal(res.text, 'This email address cannot be used.');
     assert.equal((await Account.findById(other._id).lean()).email, other.email);
   });
 

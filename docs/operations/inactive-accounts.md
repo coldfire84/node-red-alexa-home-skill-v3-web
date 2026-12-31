@@ -62,9 +62,9 @@ email stated.
 - Before each email the job claims the account, reads the address again
   and records the email once sent, so overlapping runs send it once. A
   claim left by a run that stopped is taken over after a day.
-- Just before a deletion the account is read and checked again, and marked
+- Right before a deletion the account is read and checked again, and marked
   as being deleted only if it has not been used since. If it has, nothing
-  is touched and it counts as "used again just before deletion".
+  is touched and it counts as "used again before deletion".
 - Any use after the warning (a sign-in, or a device used through Alexa,
   Google Home or Node-RED) keeps the account: the next run clears the
   warning.
@@ -154,7 +154,7 @@ codes only):
   gone. Codes are read strictly (three parts, such as 5.1.1); anything
   else counts as a limit.
 
-Just before each email goes to the mail server the account is read again
+Right before each email goes to the mail server the account is read again
 (still due, the address as it is now), and the window is checked again at
 the hand-off; the next slot counts from the hand-off. For a refusal, the
 first attempt is the hand-off time.
@@ -200,7 +200,7 @@ How it runs:
   kept in the task's document and shared by every run, whether scheduled,
   from **Run now** or from the script, so a restart or a second run keeps
   the gap and the day's budget. The gap and the closing time are checked
-  just before each email goes to the mail server.
+  right before each email goes to the mail server.
 - **Run now** and **Start test run** wait one at a time; a second click while one
   waits does nothing.
 - Each run leaves a record in `taskruns` (counts only; the last 100 per
@@ -265,7 +265,7 @@ Accounts deleted: 2
 Deletions stopped part way, finished: 0
 Deletion confirmations sent: 2
 Deletion confirmations waiting for a later run: 0
-Used again just before deletion (kept): 0
+Used again before deletion (kept): 0
 Being emailed by another run (skipped): 0
 Warnings cleared (used again): 1
 Due a warning but no email address (kept): 0

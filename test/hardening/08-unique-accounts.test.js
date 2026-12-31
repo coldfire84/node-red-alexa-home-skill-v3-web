@@ -182,7 +182,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       .set('Origin', SITE_ORIGIN)
       .send({ email: other.email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD });
     assert.equal(res.status, 400);
-    assert.equal(res.text, 'Unable to use this email address!');
+    assert.equal(res.text, 'This email address cannot be used.');
     assert.equal((await Account.findById(owner._id)).email, owner.email);
   });
 
@@ -212,7 +212,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       secondAgent.post('/account/' + second._id).set('Origin', SITE_ORIGIN).send({ email: email.toUpperCase(), country: 'GB', currentPassword: fixtures.PASSWORD }),
     ]);
     assert.deepEqual(responses.map((r) => r.status).sort(), [201, 400]);
-    assert.equal(responses.find((r) => r.status === 400).text, 'Unable to use this email address!');
+    assert.equal(responses.find((r) => r.status === 400).text, 'This email address cannot be used.');
     assert.equal(await countAccounts({ email }), 1);
   });
 
