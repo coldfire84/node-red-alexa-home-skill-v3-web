@@ -270,7 +270,7 @@
 .runs span{width:10px;height:16px;border-radius:3px;background:var(--ok)}
 .runs .f{background:var(--danger)}
 .runs .s{background:var(--line-2)}
-.time-in{font:500 14px var(--f-mono);border:1px solid var(--field-line);border-radius:10px;padding:5px 8px;width:76px;background:var(--sheet);color:var(--ink)}
+.time-in{font:500 14px var(--f-mono);border:1px solid var(--field-line);border-radius:10px;padding:5px 8px;width:96px;background:var(--sheet);color:var(--ink)}
 button.switch{border:0;background:transparent;padding:0}
 /* Task switch and last runs: shape and words as well as colour */
 .switch input{position:absolute;opacity:0;width:38px;height:22px;margin:0;cursor:pointer}

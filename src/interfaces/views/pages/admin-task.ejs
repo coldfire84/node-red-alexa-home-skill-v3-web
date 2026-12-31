@@ -148,7 +148,7 @@
       </section>
 
       <section class="pnl" aria-labelledby="<%= id %>-runs">
-        <div class="pnl-h"><h2 id="<%= id %>-runs">Run history <span class="ctx">Last <%= task.runs.length %></span></h2></div>
+        <div class="pnl-h"><h2 id="<%= id %>-runs">Run history<% if (task.runs.length) { %> <span class="ctx">Last <%= task.runs.length %></span><% } %></h2></div>
         <div class="dt-wrap">
           <table class="dt">
             <thead><tr><th scope="col" aria-sort="descending">Started</th><th scope="col">Type</th><% if (confirmTask) { %><th scope="col" class="n">Warned</th><th scope="col" class="n">Deleted</th><% } else { %><th scope="col" class="n">Duration</th><% } %><th scope="col">Result</th></tr></thead>

@@ -76,7 +76,7 @@
 
   <section class="pnl" id="health" aria-labelledby="health-h">
     <div class="pnl-h"><h2 id="health-h">Service health <span class="ctx"><%= CTX %></span></h2>
-      <div class="acts"><%- v.above.length ? pill('warn', F.plural(v.above.length, 'figure', 'figures') + ' above target') : pill(v.health.serviceErrors.status === 'none' ? 'none' : 'ok', v.health.serviceErrors.status === 'none' ? 'Too few commands to judge' : 'Within target') %></div>
+      <div class="acts"><%- v.above.length ? pill('warn', F.plural(v.above.length, 'figure', 'figures') + ' off target') : pill(v.health.serviceErrors.status === 'none' ? 'none' : 'ok', v.health.serviceErrors.status === 'none' ? 'Too few commands to judge' : 'Within target') %></div>
     </div>
     <div class="kpis n4">
       <% const h = v.health; %>
@@ -109,13 +109,13 @@
       </div>
     </div>
     <div class="pnl-part">
-      <h3 class="part-h">Above target</h3>
+      <h3 class="part-h">Off target</h3>
       <% if (v.above.length === 0) { %>
         <p class="part-empty">All figures within target.</p>
       <% } else { %>
       <ul class="hl">
         <% for (const x of v.above) { %>
-        <li><span class="sp warn">Above</span><span><b><%= x.metric %></b> · <%= x.scope %></span><span class="v"><%= x.unit === '%' ? F.pct(x.value, 2) + '%' : x.unit === 'MB' ? fmt(Math.round(x.value / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.value, 0) + '%' : x.unit === 'ms' ? fmt(x.value) + ' ms' : F.num(x.value, 2) %> <span class="since">target <%= x.sign %> <%= x.unit === '%' ? F.pct(x.target) + '%' : x.unit === 'MB' ? fmt(Math.round(x.target / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.target, 0) + '%' : x.unit === 'ms' ? fmt(x.target) + ' ms' : F.num(x.target, 2) %></span></span><span class="since"><%= x.live ? 'Last 5 minutes' : x.since ? 'Since ' + F.day(x.since + 'T00:00:00Z') : '' %></span><a class="btn-c sm" href="<%= x.href %>">View<span class="visually-hidden"> <%= x.metric %>, <%= x.scope %></span></a></li>
+        <li><span class="sp warn"><%= x.sign === '≥' ? 'Below' : 'Above' %></span><span><b><%= x.metric %></b> · <%= x.scope %></span><span class="v"><%= x.unit === '%' ? F.pct(x.value, 2) + '%' : x.unit === 'MB' ? fmt(Math.round(x.value / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.value, 0) + '%' : x.unit === 'ms' ? fmt(x.value) + ' ms' : F.num(x.value, 2) %> <span class="since">target <%= x.sign %> <%= x.unit === '%' ? F.pct(x.target) + '%' : x.unit === 'MB' ? fmt(Math.round(x.target / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.target, 0) + '%' : x.unit === 'ms' ? fmt(x.target) + ' ms' : F.num(x.target, 2) %></span></span><span class="since"><%= x.live ? 'Last 5 minutes' : x.since ? 'Since ' + F.day(x.since + 'T00:00:00Z') : '' %></span><a class="btn-c sm" href="<%= x.href %>">View<span class="visually-hidden"> <%= x.metric %>, <%= x.scope %></span></a></li>
         <% } %>
       </ul>
       <% } %>
