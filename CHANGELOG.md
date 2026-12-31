@@ -7,10 +7,13 @@
 - Alexa gets a change report for every device with Report state on, not
   only nine device types, so motion and contact sensors, temperature
   sensors and switches reach Alexa. A report lists only the properties
-  that changed, and sensor readings are reported as physical changes.
+  that changed, and sensor readings are reported as physical changes. A
+  change in a report that was replaced or not delivered goes in the next
+  one.
 - A motion sensor tells Alexa that motion has stopped no sooner than 30
-  seconds after it started, as Amazon asks. The waiting report is kept
-  across a restart of the service. New motion is sent at once.
+  seconds after it started, as Amazon asks. The 30 seconds and the waiting
+  report are kept across a restart of the service until Alexa has it. New
+  motion is sent at once.
 - Thermostats send Alexa only the modes and setpoints that are stored and
   valid, so a thermostat with no saved mode no longer shows as not
   responding.
@@ -22,7 +25,7 @@
 - An interior blind can show as a curtain in Google Home: the new option
   Show as a curtain in Google Home on the device form. Alexa still sees a
   blind.
-- Google gets open positions from 0 to 100 only, and a relative open or
+- Google gets open positions from 0 to 100 only, in whole percents, and a relative open or
   close reaches Node-RED as Google sends it. Google is no longer told a
   thermostat is in mode on.
 - The country on the sign-up form, My Account and the admin account
@@ -55,6 +58,9 @@
   the old one.
 - The broker access check reads accounts in batches and stops with its
   task.
+- Early answers load the bridge records once the database is connected,
+  so they work from the first moments after a restart, and a failed load
+  is tried again within seconds.
 - `test/prod-mongo.sh` (`npm run test:prod-mongo`) runs the tests against
   a chosen MongoDB version and feature compatibility, with access control,
   and as the app's own database user. It checks that every aggregation
