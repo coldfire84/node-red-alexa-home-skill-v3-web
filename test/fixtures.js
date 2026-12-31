@@ -77,19 +77,29 @@ module.exports = function fixtures(SRC) {
       .send({ username: account.username, password });
     if (res.status !== 302 || res.headers.location === '/login')
       throw new Error('login failed for ' + account.username);
-    return withAdminToken(agent);
+    return withCsrfToken(agent);
   }
 
-  // Changes on /admin need the session's CSRF token (services/csrf.js): the
-  // agent sends it as the page's scripts do, unless the test set its own
-  // header or turned it off (agent.csrf = false)
-  function withAdminToken(agent) {
+  // Changes from a signed-in session need its CSRF token (services/
+  // csrf.js): the agent sends it as the pages do, except to the routes
+  // that do not take it (csrf.EXEMPT), unless the test set its own header
+  // or turned it off (agent.csrf = false)
+  function withCsrfToken(agent) {
+    let EXEMPT = [];
+    try {
+      EXEMPT = require(path.join(SRC, 'services', 'csrf')).EXEMPT || [];
+    } catch (e) {
+      // An older revision: no token
+    }
     let token = null;
     for (const method of ['post', 'put', 'patch', 'delete', 'del']) {
       const send = agent[method].bind(agent);
+      const verb = method === 'del' ? 'DELETE' : method.toUpperCase();
       agent[method] = (url, ...rest) => {
         const test = send(url, ...rest);
-        if (agent.csrf === false || typeof url !== 'string' || !url.startsWith('/admin')) return test;
+        if (agent.csrf === false || typeof url !== 'string') return test;
+        const bare = url.split('?')[0].replace(/^\/(da|de|es|fi|fr|it|ja|lt|lv|nb|pl|pt|sv|en-US|es-MX|pt-PT)(?=\/|$)/, '') || '/';
+        if (EXEMPT.some((e) => e.method === verb && e.path === bare)) return test;
         const then = test.then.bind(test);
         test.then = (ok, bad) =>
           (token ? Promise.resolve(token) : csrfToken(agent).then((t) => (token = t))).then((t) => {
@@ -101,11 +111,12 @@ module.exports = function fixtures(SRC) {
     }
     return agent;
   }
+  const withAdminToken = withCsrfToken;
 
   // The session's CSRF token, from the sign-out form every signed-in page has
   async function csrfToken(agent) {
-    const res = await agent.get('/');
-    const token = (/name="_csrf" value="([^"]+)"/.exec(res.text) || [])[1];
+    const res = await agent.get('/').redirects(3);
+    const token = (/name="_csrf" value="([^"]+)"/.exec(res.text) || /<meta name="csrf-token" content="([^"]+)">/.exec(res.text) || [])[1];
     if (!token) throw new Error('no CSRF token on the page');
     return token;
   }
@@ -232,6 +243,7 @@ module.exports = function fixtures(SRC) {
     bearerToken,
     csrfToken,
     withAdminToken,
+    withCsrfToken,
     deleteAccount,
     view,
     basicAuth,

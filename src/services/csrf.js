@@ -12,10 +12,11 @@
 // X-CSRF-Token header. Signed-out visitors get no token, so no session is
 // started for them (saveUninitialized stays false).
 //
-// Used for sign-out (routes/default.js) and for every change on the Admin
-// pages (requireForChanges, on /admin in server/create-app.js). Other
-// session POSTs rely on the Origin/Referer check (services/web-utils.js
-// sameOriginRequests), which runs for Admin as well.
+// Needed for every change (POST, PUT, PATCH, DELETE) from a signed-in
+// session, on every route (requireForChanges, before the routes in
+// server/create-app.js), except EXEMPT: routes that cannot carry the token
+// by design. The Origin/Referer check (services/web-utils.js
+// sameOriginRequests) and the SameSite=Lax cookie stay as well.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
 
@@ -65,18 +66,59 @@ function exposeToken(req, res, next) {
 
 // Methods that change something: the token is needed for them
 const CHANGES = ['POST', 'PUT', 'PATCH', 'DELETE'];
-// The answer to a change without the session's token
-const REFUSED =
-  'This page is out of date or was not opened from this site. Reload it and try again.';
+// The answer to a change without the session's token, in English when
+// the request's language is not known yet
+const REFUSED = 'This page has expired. Reload it and try again.';
+
+// Changes that do not need the token, and why. Paths as the routes see
+// them (after the language prefix is taken off)
+const EXEMPT = [
+  // Sign-in, sign-up and the emailed-code pages: shown signed out, before
+  // there is a session token; the reset and verify codes are their own
+  { method: 'POST', path: '/login', why: 'sign-in form, before a session' },
+  { method: 'POST', path: '/new-user', why: 'sign-up form, before a session' },
+  { method: 'POST', path: '/verify', why: 'emailed verification code' },
+  { method: 'POST', path: '/verify-resend', why: 'signed-out form' },
+  { method: 'POST', path: '/lost-password', why: 'signed-out form' },
+  // They check the token themselves and answer differently without it
+  { method: 'POST', path: '/logout', why: 'checks the token itself' },
+  { method: 'POST', path: '/privacy/notice', why: 'checks the token itself' },
+  // Machine to machine: OAuth client credentials or bearer tokens, no
+  // browser session
+  { method: 'POST', path: '/auth/exchange', why: 'OAuth token endpoint' },
+  { method: 'POST', path: '/api/v1/command2', why: 'Alexa API, bearer token' },
+  {
+    method: 'POST',
+    path: '/api/v1/authorization',
+    why: 'Alexa API, bearer token',
+  },
+  { method: 'POST', path: '/api/v1/devices', why: 'add-in API, bearer token' },
+  {
+    method: 'POST',
+    path: '/api/ghome/action',
+    why: 'Google API, bearer token',
+  },
+];
+
+function exempt(req) {
+  const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  return EXEMPT.some((e) => e.method === req.method && e.path === path);
+}
 
 /** Middleware: a change without the session's token is refused (403). */
 // Signed out, there is no session to act for: the route sends the visitor
 // to sign in.
 function requireForChanges(req, res, next) {
-  if (!CHANGES.includes(req.method) || !signedIn(req) || valid(req))
+  if (
+    !CHANGES.includes(req.method) ||
+    !signedIn(req) ||
+    exempt(req) ||
+    valid(req)
+  )
     return next();
   res.set('X-CSRF-Refused', '1');
-  return res.status(403).type('text/plain').send(REFUSED);
+  const text = typeof req.t === 'function' ? req.t('api.pageExpired') : REFUSED;
+  return res.status(403).type('text/plain').send(text);
 }
 
 module.exports = {
@@ -84,6 +126,8 @@ module.exports = {
   HEADER,
   CHANGES,
   REFUSED,
+  EXEMPT,
+  exempt,
   token,
   valid,
   keyedBy,

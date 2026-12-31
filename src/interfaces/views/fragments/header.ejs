@@ -135,6 +135,7 @@
       <a class="lang-notice-link" href="<%= notice.href %>" hreflang="<%= notice.lang %>"><%- icon('globe') %><span><%= notice.text %></span></a>
       <form method="post" action="/language" class="lang-notice-close">
         <input type="hidden" name="next" value="<%= languageNext %>">
+        <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
         <input type="hidden" name="lang" value="<%= notice.keep %>">
         <button type="submit" class="btn site-nav-icon" title="<%= notice.close %>"><%- icon('x') %><span class="visually-hidden"><%= notice.close %></span></button>
       </form>

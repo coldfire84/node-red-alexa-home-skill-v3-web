@@ -13,6 +13,9 @@ module.exports = async (t, { app, fixtures }) => {
     const agent = await fixtures.login(app, u);
     const other = await fixtures.login(app, await fixtures.createUser());
     const otherToken = await fixtures.csrfToken(other);
+    const ownToken = await fixtures.csrfToken(agent);
+    // Only the tokens this test sets
+    agent.csrf = false;
     const attempts = [
       agent.delete('/account/' + u._id).set('Origin', SITE_ORIGIN),
       agent.delete('/account/' + u._id).set('Origin', SITE_ORIGIN).set('X-CSRF-Token', 'x'.repeat(43)),
@@ -20,7 +23,7 @@ module.exports = async (t, { app, fixtures }) => {
       agent
         .delete('/account/' + u._id)
         .set('Origin', SITE_ORIGIN)
-        .send({ _csrf: await fixtures.csrfToken(agent) }),
+        .send({ _csrf: ownToken }),
     ];
     for (const attempt of attempts) {
       const res = await attempt;

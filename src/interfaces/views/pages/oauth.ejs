@@ -23,6 +23,7 @@
     <% if (hasError) { %><p class="auth-message" id="linking-error" role="alert"><%= errors.join(' ') %></p><% } %>
     <form action="/auth/finish" method="post">
       <input name="transaction_id" value="<%= transaction_id %>" hidden>
+      <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
       <input name="response_type" value="<%= response_type %>" hidden>
       <input name="client_id" value="<%= application.oauth_id %>" hidden>
       <input name="auth_url" value="<%= authUrl %>" hidden>

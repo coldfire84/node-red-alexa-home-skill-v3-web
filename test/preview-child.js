@@ -233,6 +233,7 @@ async function main() {
     const change = await agent
       .post('/account/' + admin._id)
       .set('Origin', ORIGIN)
+      .set('X-CSRF-Token', token || '')
       .type('form')
       .send({ email: 'changed@example.test', country: 'GB', currentPassword: PASSWORD });
     out.emailChange = { status: change.status, text: change.text };

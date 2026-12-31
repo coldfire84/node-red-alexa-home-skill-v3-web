@@ -19,6 +19,7 @@
   <div class="dropdown-menu lang-menu-panel">
     <form method="post" action="/language">
       <input type="hidden" name="next" value="<%= languageNext %>">
+      <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
       <p class="dropdown-header lang-menu-heading" id="<%= menuId %>-heading"><%= t('language.choose') %></p>
       <ul class="lang-menu-list" aria-labelledby="<%= menuId %>-heading">
         <% languages.forEach(function (l) { var on = l.code === current.code; %>
