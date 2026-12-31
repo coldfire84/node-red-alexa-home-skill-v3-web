@@ -709,12 +709,22 @@ async function main() {
     const stack = await upAsync();
     client = stack.client;
     const db = stack.db;
-    log('Seeding as 0.59 had it, then 0.60 start-up and migrations');
+    log('Seeding as 0.59 had it, then start-up and migrations');
     await seed('accounts');
     await seed('0.59');
     await script('add-notification-topic.js', '--apply');
     await seed('0.60');
     await script('add-availability-topic.js', '--apply');
+    // 0.62 start-up no longer writes presence/%u/+; the script deletes the
+    // acc 3 document 0.59 left, so every presence/ row is a deny
+    const presence = () =>
+      db.collection('acls').countDocuments({ topic: 'presence/%u/+' });
+    judge('0.59 left a presence/ pattern document', (await presence()) === 1);
+    await script('remove-presence-topic.js', '--apply');
+    judge(
+      'remove-presence-topic.js --apply deletes the presence/ pattern',
+      (await presence()) === 0
+    );
     await seed('awkward-accounts');
     log('Guards in front of the broker');
     await boundariesAsync(db);

@@ -21,7 +21,9 @@ const { tempDir, scriptDatabase, runScript } = require('../script-cli');
 module.exports = async (t, { SRC }) => {
   const cwd = tempDir('narrow-acls-');
   const SCRIPT = 'narrow-broker-acls.js';
-  const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+'];
+  // presence/ had an acc 3 document too; scripts/remove-presence-topic.js
+  // deletes it, and this script no longer touches it
+  const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#'];
   const NARROW = [
     ['command/%u/#', 1],
     ['command/%u/#', 4],
@@ -29,7 +31,6 @@ module.exports = async (t, { SRC }) => {
     ['response/%u/#', 2],
     ['message/%u/#', 1],
     ['message/%u/#', 4],
-    ['presence/%u/+', 2],
     ['availability/%u/+', 2],
   ];
 
@@ -114,8 +115,8 @@ module.exports = async (t, { SRC }) => {
       const r = await runScript(SCRIPT, [], { cwd, env });
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /Dry run: nothing changed/);
-      assert.match(r.stdout, /Read and write pattern documents \(acc 3\): 5/);
-      assert.match(r.stdout, /Narrow pattern documents missing: 6/);
+      assert.match(r.stdout, /Read and write pattern documents \(acc 3\): 4/);
+      assert.match(r.stdout, /Narrow pattern documents missing: 5/);
       assert.match(r.stdout, /Other documents that give accounts wider access: 0/);
       assert.match(r.stdout, /Accounts with their own ACL list: 2/);
       assert.match(r.stdout, /Of those, giving wider access \(narrowing does not change them\): 1/);
@@ -168,8 +169,8 @@ module.exports = async (t, { SRC }) => {
           atWait = { docs: await all(), cleared: cleared.length };
         },
       });
-      assert.equal(counts.narrowAdded, 6);
-      assert.equal(counts.wideDeleted, 5);
+      assert.equal(counts.narrowAdded, 5);
+      assert.equal(counts.wideDeleted, 4);
       // Every narrow write comes before the first delete
       const firstDelete = recorded.findIndex((r) => r.op.startsWith('delete'));
       const lastUpsert = recorded.map((r) => r.op).lastIndexOf('updateOne');
@@ -196,12 +197,11 @@ module.exports = async (t, { SRC }) => {
         { topic: 'message/%u/#', acc: 4 },
         { topic: 'notification/%u/#', acc: 1 },
         { topic: 'notification/%u/#', acc: 4 },
-        { topic: 'presence/%u/+', acc: 2 },
         { topic: 'response/%u/#', acc: 2 },
         { topic: 'state/%u/#', acc: 2 },
       ]);
       const text = migration.report(counts, true);
-      assert.match(text, /Read and write pattern documents deleted: 5/);
+      assert.match(text, /Read and write pattern documents deleted: 4/);
       assert.match(text, /Retained state\/ and response\/ messages left as they are: 2/);
       assert.match(text, /warning: 1 account\(s\) keep wider access through their own ACL list/i);
       assert.match(text, /warning: 1 superuser account\(s\)/i);
@@ -233,13 +233,13 @@ module.exports = async (t, { SRC }) => {
       const dry = await runScript(SCRIPT, ['--rollback'], { cwd, env });
       assert.equal(dry.status, 0, dry.stderr);
       assert.match(dry.stdout, /Rollback dry run: nothing changed/);
-      assert.match(dry.stdout, /Read and write pattern documents to add: 5/);
-      assert.match(dry.stdout, /Narrow pattern documents to delete: 7/);
+      assert.match(dry.stdout, /Read and write pattern documents to add: 4/);
+      assert.match(dry.stdout, /Narrow pattern documents to delete: 6/);
       noNames(dry);
       recorded.length = 0;
       const counts = await migration.rollbackAsync(watched, { apply: true });
-      assert.equal(counts.wideAdded, 5);
-      assert.equal(counts.narrowDeleted, 7);
+      assert.equal(counts.wideAdded, 4);
+      assert.equal(counts.narrowDeleted, 6);
       const firstDelete = recorded.findIndex((r) => r.op.startsWith('delete'));
       const lastUpsert = recorded.map((r) => r.op).lastIndexOf('updateOne');
       assert.ok(firstDelete > lastUpsert, JSON.stringify(recorded.map((r) => r.op)));
@@ -249,7 +249,6 @@ module.exports = async (t, { SRC }) => {
         { topic: 'message/%u/#', acc: 3 },
         { topic: 'notification/%u/#', acc: 1 },
         { topic: 'notification/%u/#', acc: 4 },
-        { topic: 'presence/%u/+', acc: 3 },
         { topic: 'response/%u/#', acc: 3 },
         { topic: 'state/%u/#', acc: 3 },
       ]);
@@ -258,7 +257,7 @@ module.exports = async (t, { SRC }) => {
       assert.match(again.stdout, /Read and write pattern documents added: 0/);
       assert.match(again.stdout, /Narrow pattern documents deleted: 0/);
       noNames(again);
-      assert.equal(await acls.countDocuments({}), 8);
+      assert.equal(await acls.countDocuments({}), 7);
     });
 
     await t.test('apply and rollback take one lock: a second run is refused while it is held, and a stale lock is taken over', async () => {
@@ -332,7 +331,7 @@ module.exports = async (t, { SRC }) => {
         },
       };
       await assert.rejects(migration.narrowAsync(stalled, Object.assign({}, opts, { waitAsync: async () => {} })), /no longer holds the lock/);
-      assert.equal(await wideLeft(), 5, 'the acc 3 documents were not deleted');
+      assert.equal(await wideLeft(), 4, 'the acc 3 documents were not deleted');
       assert.equal((await locks.findOne({ _id: LOCK })).holder, 'another-run', 'the new holder keeps its lock');
       await locks.deleteMany({});
 

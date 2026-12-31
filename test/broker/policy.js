@@ -11,12 +11,15 @@
 //   levels  '#' any levels below the username, '+' exactly one
 //   wide    had a read and write (acc 3) document before 0.60, so before
 //           narrowing and after the rollback it allows both
+//   retired no longer in TOPICS: start-up does not write it, and
+//           scripts/remove-presence-topic.js has deleted what older
+//           releases wrote, so accounts may do nothing on it in any state
 const POLICY = {
   command: { access: 'read', levels: '#', wide: true },
   state: { access: 'write', levels: '#', wide: true },
   response: { access: 'write', levels: '#', wide: true },
   message: { access: 'read', levels: '#', wide: true },
-  presence: { access: 'write', levels: '+', wide: true },
+  presence: { retired: true, levels: '+' },
   notification: { access: 'read', levels: '#', wide: false },
   availability: { access: 'write', levels: '+', wide: false },
 };
@@ -29,6 +32,8 @@ const KINDS = Object.keys(POLICY);
  */
 function access(kind, state, overrides = {}) {
   const p = POLICY[kind];
+  if (p.retired)
+    return Object.assign({ pub: false, sub: false }, overrides[kind] || {});
   const wide = state !== 'narrowed' && p.wide;
   const base = {
     pub: p.access === 'write' || wide,
@@ -44,9 +49,18 @@ function checkPolicy(topics) {
   for (const kind of shipped)
     if (!POLICY[kind])
       problems.push(kind + ' is in TOPICS but not in test/broker/policy.js');
-  for (const kind of KINDS)
-    if (!shipped.includes(kind))
+  for (const kind of KINDS) {
+    if (POLICY[kind].retired && shipped.includes(kind))
+      problems.push(
+        kind + ' is retired in test/broker/policy.js but in TOPICS'
+      );
+    if (POLICY[kind].retired && topics.WIDE_KINDS.includes(kind))
+      problems.push(
+        kind + ' is retired in test/broker/policy.js but in WIDE_KINDS'
+      );
+    if (!POLICY[kind].retired && !shipped.includes(kind))
       problems.push(kind + ' is in test/broker/policy.js but not in TOPICS');
+  }
   for (const t of topics.TOPICS) {
     const p = POLICY[t.kind];
     if (!p) continue;

@@ -23,6 +23,8 @@
 //              subscription granted, its message not delivered); record
 //              (reported, not judged)
 //   reason     why
+// presence/ is retired: run.js runs scripts/remove-presence-topic.js
+// --apply before the first state, so its rows are deny in every state.
 // States (run.js): before (0.60 started, the acc 3 documents of 0.59
 // still there), narrowed (after scripts/narrow-broker-acls.js --apply, the
 // 0.60 target) and rolled-back (after its --rollback --apply).
@@ -50,11 +52,12 @@ function build(overrides = {}) {
   for (const k of KINDS) {
     const p = POLICY[k];
     const deepOk = p.levels === '#';
-    const text =
-      (p.access === 'read' ? 'read and subscribe only' : 'publish only') +
-      (p.wide
-        ? '; acc 3 allows both before narrowing and after the rollback'
-        : '');
+    const text = p.retired
+      ? 'retired: scripts/remove-presence-topic.js deleted its pattern'
+      : (p.access === 'read' ? 'read and subscribe only' : 'publish only') +
+        (p.wide
+          ? '; acc 3 allows both before narrowing and after the rollback'
+          : '');
     const own = k + '/alice/1';
     const deep = own + '/2';
     // Its own topics
@@ -82,7 +85,7 @@ function build(overrides = {}) {
         k +
           '/ is ' +
           text +
-          (action === 'sub-hash' && !deepOk
+          (action === 'sub-hash' && !deepOk && !p.retired
             ? '; go-auth grants a # filter against a + grant'
             : ''),
         own
@@ -92,20 +95,24 @@ function build(overrides = {}) {
       'pub-qos1',
       deep,
       byState((s) => verdict(deepOk && access(k, s, overrides).pub)),
-      k +
-        '/ allows ' +
-        (deepOk ? 'any levels' : 'one level') +
-        ' below the username'
+      p.retired
+        ? k + '/ is ' + text
+        : k +
+            '/ allows ' +
+            (deepOk ? 'any levels' : 'one level') +
+            ' below the username'
     );
     add(
       'alice',
       'sub-exact',
       deep,
       byState((s) => verdict(deepOk && access(k, s, overrides).sub)),
-      k +
-        '/ allows ' +
-        (deepOk ? 'any levels' : 'one level') +
-        ' below the username'
+      p.retired
+        ? k + '/ is ' + text
+        : k +
+            '/ allows ' +
+            (deepOk ? 'any levels' : 'one level') +
+            ' below the username'
     );
     if (!deepOk)
       add(
@@ -115,7 +122,9 @@ function build(overrides = {}) {
         byState((s) =>
           access(k, s, overrides).sub ? 'granted-undelivered' : 'deny'
         ),
-        'each message is still checked: two levels below the username is not delivered',
+        p.retired
+          ? k + '/ is ' + text
+          : 'each message is still checked: two levels below the username is not delivered',
         deep
       );
     // Another account's topics: never

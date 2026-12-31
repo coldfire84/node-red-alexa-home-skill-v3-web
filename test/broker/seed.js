@@ -11,11 +11,13 @@
 //   node test/broker/seed.js grant-candidate   the ordinary account the
 //                                       admin role checks grant the role to
 //   node test/broker/seed.js 0.59       the pattern documents 0.59 wrote
-//                                       at start-up (acc 3, five kinds)
+//                                       at start-up (acc 3, five kinds:
+//                                       presence/ too, written out here
+//                                       as the topic table no longer has it)
 //   node test/broker/seed.js 0.60       0.60 start-up (services/broker-acls.js)
 // The migrations (scripts/add-notification-topic.js, add-availability-
-// topic.js, narrow-broker-acls.js) are run by run.js as an operator runs
-// them. Environment: the app's (MONGO_*, MQTT_USER, MQTT_PASSWORD).
+// topic.js, remove-presence-topic.js, narrow-broker-acls.js) are run by
+// run.js as an operator runs them. Environment: the app's (MONGO_*, MQTT_USER, MQTT_PASSWORD).
 const path = require('path');
 const SRC = path.join(__dirname, '..', '..', 'src');
 const { PRINCIPALS, GRANT_CANDIDATE } = require('./principals');
@@ -92,10 +94,13 @@ async function acls059Async() {
     path.join(SRC, 'services', 'mqtt-topics')
   );
   // 0.59 start-up: createACL(pattern), acc 3 by default
-  for (const { topic } of WIDE_PATTERN_ACLS)
+  const patterns = WIDE_PATTERN_ACLS.map((a) => a.topic).concat(
+    'presence/%u/+'
+  );
+  for (const topic of patterns)
     if ((await createACL(topic)) == undefined)
       throw new Error('createACL failed');
-  return WIDE_PATTERN_ACLS.length + ' acc 3 documents';
+  return patterns.length + ' acc 3 documents';
 }
 
 async function startup060Async() {

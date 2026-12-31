@@ -30,10 +30,12 @@ and check is as expected.
 
 1. **Seeds through the app's own code** (`seed.js`): the service account
    as start-up creates it, the test accounts as sign-up and verification
-   make them, the pattern documents 0.59 wrote at start-up, then
-   `scripts/add-notification-topic.js --apply`, 0.60 start-up
-   (`src/services/broker-acls.js`) and `scripts/add-availability-topic.js
-   --apply`, run as an operator runs them.
+   make them, the pattern documents 0.59 wrote at start-up (presence/
+   included), then `scripts/add-notification-topic.js --apply`, start-up
+   (`src/services/broker-acls.js`), `scripts/add-availability-topic.js
+   --apply` and `scripts/remove-presence-topic.js --apply`, run as an
+   operator runs them. The last one deletes the retired presence/
+   pattern, so every presence/ row in the matrix is a deny.
 2. **Checks the guards in front of the broker**, with accounts whose
    names are not one safe topic level present: sign-up refuses such
    names (`test/guards/05-username-topic-level.test.js`, run from here);

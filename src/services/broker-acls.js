@@ -8,23 +8,28 @@
 // The command, state, response and message patterns are required: if one
 // cannot be written the app stops, as before, because commands and state
 // cannot work without them. The availability documents are not (the
-// availability/%u/+ pattern, availability/platform for every account, and
-// the retired presence pattern): add-ins before 0.5 never use them, and
+// availability/%u/+ pattern and availability/platform for every account):
+// add-ins before 0.5 never use them, and
 // commands, responses and state do not depend on them. If one cannot be written, this
 // is logged and shown on the Admin statistics page, and the app carries
 // on. They are written after the required ones, and the app subscribes
 // only once this has finished.
 //
 // Start-up writes only the narrow documents (read only on command/ and
-// message/, write only on state/, response/, presence/ and availability/).
-// It never
+// message/, write only on state/, response/ and availability/). It never
 // deletes: older read-and-write (acc 3) documents stay until
-// scripts/narrow-broker-acls.js removes them, so deploying changes nothing
-// for accounts, and rolling the image back works. accessState():
+// scripts/narrow-broker-acls.js removes them, and the retired presence/
+// documents stay until scripts/remove-presence-topic.js removes them, so
+// deploying changes nothing for accounts, and rolling the image back
+// works. accessState():
 //   'narrow'   nothing gives accounts more than the narrow table
+//   'retired'  narrow, but a presence/ document is still in "acls": no
+//              longer written or read, so it gives accounts nothing.
+//              Logged once at start-up and shown on the Admin statistics
+//              page, as a step left to do rather than an error
 //   'wide'     a document in "acls", or an account's own list, still lets
 //              accounts publish on command/ or message/, read state/,
-//              response/, presence/ or availability/, or publish on
+//              response/ or availability/, or publish on
 //              availability/platform or another account's availability/
 //              topic (mqtt-topics.js isWideAcl()): logged
 //              once at start-up and shown on the Admin statistics page
@@ -61,7 +66,7 @@ let access = null;
 let superusers = null;
 
 // Written after the required ones, and never stopping start-up
-const OPTIONAL = [mqttTopics.PRESENCE_PATTERN, mqttTopics.AVAILABILITY_PATTERN];
+const OPTIONAL = [mqttTopics.AVAILABILITY_PATTERN];
 const isOptional = (pattern) =>
   OPTIONAL.includes(pattern) || pattern === mqttTopics.NOTIFICATION_PATTERN;
 
@@ -123,11 +128,24 @@ async function checkAccessAsync(Acls, accounts) {
         })
         .toArray()
     ).filter(mqttTopics.accountHasWideAcl).length;
-    if (documents === 0 && own === 0) return 'narrow';
+    if (documents === 0 && own === 0) {
+      const retired = await Acls.countDocuments({
+        topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
+      });
+      if (retired === 0) return 'narrow';
+      logger.log(
+        'info',
+        '[MQTT] The retired presence/ ACL is still in acls. Nothing reads ' +
+          'it; scripts/remove-presence-topic.js --apply deletes it. See ' +
+          'docs/operations/housekeeping-0.62.md.',
+        { documents: retired }
+      );
+      return 'retired';
+    }
     logger.log(
       'info',
       '[MQTT] Accounts can still publish on command/ or message/, read ' +
-        'state/, response/, presence/ or availability/, or publish on ' +
+        'state/, response/ or availability/, or publish on ' +
         "availability/platform or another account's availability/ topic. " +
         'See docs/operations/broker-acls-0.60.md ' +
         '(scripts/narrow-broker-acls.js).',
@@ -211,7 +229,7 @@ async function setupAsync({
 const availabilityState = () => availability;
 /** 'present', 'missing', 'unsafe', 'failed', or null before start-up. */
 const notificationState = () => notification;
-/** 'narrow', 'wide', 'failed', or null before start-up. */
+/** 'narrow', 'retired', 'wide', 'failed', or null before start-up. */
 const accessState = () => access;
 /** A count, or null before start-up or when it could not be counted. */
 const superuserCount = () => superusers;
