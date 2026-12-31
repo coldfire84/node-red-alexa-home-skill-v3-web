@@ -6,6 +6,7 @@
 // - Token: from the service-account key in ghomejwt.json in the app's folder
 //   (next to package.json, wherever the process is started from), cached until five
 //   minutes before it expires, one request at a time.
+// - agentUsers.delete when an account is deleted (deleteAgentUserAsync).
 // - Request Sync: authorised with that token, as Google's reference
 //   requires (no API key). Synchronous (async: false): with async: true
 //   Google queues the request and "the caller will not receive any error
@@ -35,6 +36,8 @@ const TOKEN_URL = 'https://accounts.google.com/o/oauth2/token';
 const SCOPE = 'https://www.googleapis.com/auth/homegraph';
 const REQUEST_SYNC_URL =
   'https://homegraph.googleapis.com/v1/devices:requestSync';
+// agentUsers.delete: DELETE /v1/{agentUserId=agentUsers/**}, empty body
+const AGENT_USERS_URL = 'https://homegraph.googleapis.com/v1/agentUsers/';
 // Refresh the token this long before it expires
 const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 
@@ -247,7 +250,50 @@ async function requestSyncOnceAsync(user) {
   return { ok: false, outcome: 'no-token' };
 }
 
+/**
+ * The account is being deleted: Home Graph agentUsers.delete for its agent
+ * user id (the account id), which unlinks it and deletes what Google holds
+ * for it (services/platform-unlink.js). One call, a new token on a 401.
+ * Resolves { ok, outcome, status }: outcome 'deleted', 'not-linked' (404),
+ * 'not-configured', 'retry' (429, 5xx or no answer) or 'failed'.
+ */
+async function deleteAgentUserAsync(user) {
+  let token = await getTokenAsync();
+  if (!token) return { ok: false, outcome: 'not-configured' };
+  const url =
+    AGENT_USERS_URL +
+    encodeURIComponent(String(user._id)) +
+    '?requestId=' +
+    require('crypto').randomUUID();
+  for (let renewed = false; ; renewed = true) {
+    let response;
+    try {
+      response = await http.delete(url, {
+        headers: { Authorization: 'Bearer ' + token },
+        timeout: options.timeoutMs,
+      });
+    } catch (e) {
+      response = { status: 0 };
+    }
+    const status = response.status;
+    if (status === 200) return { ok: true, outcome: 'deleted', status };
+    if (status === 401 && !renewed) {
+      token = await getTokenAsync({ force: true });
+      if (!token) return { ok: false, outcome: 'not-configured', status };
+      continue;
+    }
+    if (status === 404) return { ok: false, outcome: 'not-linked', status };
+    const outcome = status === 0 || status === 429 || status >= 500 ? 'retry' : 'failed';
+    logger.log('warn', '[Home Graph] Agent user not deleted', {
+      user: userRef(user),
+      status,
+    });
+    return { ok: false, outcome, status };
+  }
+}
+
 module.exports = {
+  deleteAgentUserAsync,
   options,
   stats,
   isConfigured,
