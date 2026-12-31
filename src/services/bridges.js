@@ -143,12 +143,32 @@ function defaultAccounts() {
   };
 }
 
+// Resolves once the app's MongoDB connection is open: at start-up the
+// first load can come before connect() has finished, when a collection's
+// find() is only buffered and answers nothing to read
+function whenConnected(connection = mongoose.connection) {
+  if (connection.readyState === 1) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      connection.off('connected', done);
+      connection.off('open', done);
+      resolve();
+    };
+    connection.on('connected', done);
+    connection.on('open', done);
+    // Connected between the check and the listeners
+    if (connection.readyState === 1) done();
+  });
+}
+
 function createBridges(options = {}) {
   const settings = Object.assign(
     {
       enabled: () => enabledFromEnv() && !preview.enabled(),
       now: () => Date.now(),
       collection: () => mongoose.connection.collection('bridges'),
+      // Resolves once the database can be read (whenConnected)
+      connected: () => whenConnected(),
       accounts: defaultAccounts(),
       // Whether a duplicate-bridge incident is open for it
       // (duplicate-installs.js)
@@ -643,10 +663,13 @@ function createBridges(options = {}) {
    * Records for early answers (fast-answers.js): every record, so a bridge
    * stored as online or unknown keeps its account waiting until the replay
    * confirms it. At most LOAD_MAX, the newest by expiry, read in batches,
-   * within LOAD_MS; past that the list is marked incomplete.
+   * within LOAD_MS; past that the list is marked incomplete. Waits for
+   * the database connection first.
    */
   async function loadAsync() {
     if (!settings.enabled()) return [];
+    // Start-up loads before the database is connected wait for it
+    await settings.connected();
     const out = [];
     const cursor = settings
       .collection()
@@ -1057,6 +1080,7 @@ function createBridges(options = {}) {
 
 module.exports = Object.assign(createBridges(), {
   createBridges,
+  whenConnected,
   enabledFromEnv,
   runHash,
   shortName,
