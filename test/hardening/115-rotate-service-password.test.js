@@ -10,7 +10,7 @@ const { tempDir, runScript } = require('../script-cli');
 
 module.exports = async (t) => {
   const SCRIPT = 'rotate-service-password.js';
-  const { parse, withSecret, fingerprint } = require(path.join(__dirname, '..', '..', 'scripts', SCRIPT));
+  const { parse, withSecret } = require(path.join(__dirname, '..', '..', 'scripts', SCRIPT));
   const cwd = tempDir('rotate-');
 
   await t.test('mistakes in the arguments stop it before it reads anything', async () => {
@@ -41,7 +41,5 @@ module.exports = async (t) => {
     const text = '# x\nMQTT_USER=svc\nexport MQTT_PASSWORD = old\nMQTT_PASSWORD_HINT=keep\nOTHER=1';
     assert.equal(withSecret(text, 'a$&b$1'), '# x\nMQTT_USER=svc\nexport MQTT_PASSWORD = a$&b$1\nMQTT_PASSWORD_HINT=keep\nOTHER=1');
     assert.throws(() => withSecret('MQTT_USER=svc', 'x'), /exactly one MQTT_PASSWORD line/);
-    assert.equal(fingerprint('a').length, 8);
-    assert.notEqual(fingerprint('a'), fingerprint('b'));
   });
 };

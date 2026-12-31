@@ -83,7 +83,7 @@ const dayText = (d) =>
 const timeText = (d) => new Date(d).toISOString().slice(11, 16) + ' UTC';
 
 /**
- * The email channel: one email to each admin or superuser account with an address,
+ * The email channel: one email to each admin account with an address,
  * read when sending, through the app's mailer (no address is logged).
  * Unavailable without the mail settings.
  */

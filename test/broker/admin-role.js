@@ -75,6 +75,10 @@ async function adminRoleChecksAsync({ url, db, judge, log, node, scriptPath, app
   judge('rotation: only the password line changed', Boolean(secret) && secret !== service.password && text === original.replace(service.password, secret));
   judge('rotation: the env file is mode 0600', (fs.statSync(envFile).mode & 0o777) === 0o600);
   judge('rotation: no password in the output', Boolean(secret) && !done.out.includes(secret) && !done.out.includes(service.password));
+  const digest = (s) => require('crypto').createHash('sha256').update(String(s), 'utf8').digest('hex');
+  const quiet = (out) => [service.password, secret].every((s) => !out.includes(digest(s).slice(0, 8)) && !out.includes(String(s).slice(0, 6))) && !/\b[0-9a-f]{8,}\b/.test(out);
+  judge('rotation: no hash or part of either password in any output', Boolean(secret) && quiet(done.out) && quiet(failed.out) && quiet(dry.out));
+  judge('rotation: the output says the password changed', /Password changed/.test(done.out));
   judge('rotation: the new password connects', Boolean(secret) && (await connects(url, Object.assign({}, service, { password: secret }))));
   await cacheWait();
   judge('rotation: the old password is refused once the auth cache has expired', !(await connects(url, service)));

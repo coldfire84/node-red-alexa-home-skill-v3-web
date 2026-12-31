@@ -24,8 +24,8 @@
 // with status 1. Restart the web app afterwards (docker compose up -d red):
 // the running process keeps its broker connection until then.
 //
-// The secret is never printed: output names a short hash of the old and
-// new value only. Exit status: 0 done (or the test run passed); 1 failed
+// The output says only that the password changed. It never shows the old or
+// new password, a hash of either, or any part of them. Exit status: 0 done (or the test run passed); 1 failed
 // (anything changed was put back); 2 usage error.
 'use strict';
 const path = require('path');
@@ -50,15 +50,6 @@ class Failure extends Error {
     super(message);
     this.operatorMessage = true;
   }
-}
-
-/** A short hash of a secret, to tell two values apart without showing them. */
-function fingerprint(secret) {
-  return require('crypto')
-    .createHash('sha256')
-    .update(String(secret), 'utf8')
-    .digest('hex')
-    .slice(0, 8);
 }
 
 // .env with MQTT_PASSWORD set to secret: the one line replaced, everything
@@ -170,7 +161,6 @@ async function main(o, writeOut) {
       password: account.password,
       mqttPass: account.mqttPass,
     };
-    out('Current password: ' + fingerprint(current));
     if (!o.apply) {
       out('Test run (nothing changed): the env file and the service account can be updated');
       return 0;
@@ -210,13 +200,13 @@ async function main(o, writeOut) {
     } catch (e) {
       try {
         await restoreAsync();
-        out('Put back: the database credential and the env file (' + fingerprint(current) + ')');
+        out('Put back: the database credential and the env file');
       } catch (restoreError) {
         out('Could not put everything back: restore .env from its backup and run this script again');
       }
       throw e instanceof Failure ? e : new Failure('rotation failed (' + ((e && e.name) || 'error') + ')');
     }
-    out('New password: ' + fingerprint(secret) + ' (set in the database and the env file, checked at the broker)');
+    out('Password changed (in the database and the env file, checked at the broker)');
     out('Now restart the web app: docker compose up -d red');
     return 0;
   } finally {
@@ -226,7 +216,7 @@ async function main(o, writeOut) {
   }
 }
 
-module.exports = { parse, withSecret, fingerprint };
+module.exports = { parse, withSecret };
 
 if (require.main === module) {
   // Standard output is the script's alone: the app's log lines go to

@@ -4,10 +4,14 @@ From 0.62 the Admin pages are for accounts with the admin role, set by
 `scripts/grant-admin.js`. The superuser flag stays on the service account
 (`MQTT_USER`) for the broker only. Background: docs/decisions/0005-admin-role.md.
 
+The admin account is a new account created for this at the release. It is
+not the owner's everyday account and it holds no devices. Alert emails go
+to admin accounts only.
+
 What changes:
 
-- An admin account is a person's own account with `admin: true`. It has no
-  broker password, no devices and no Alexa or Google links. Its sign-in
+- An admin account is an account with `admin: true` that a person signs in
+  to. It has no broker password, no devices and no Alexa or Google links. Its sign-in
   opens Admin, Statistics.
 - The service account cannot sign in to the website once the cutover has
   ended (below). It keeps its broker login.
@@ -21,9 +25,9 @@ What changes:
 1. Do not change the password or the email address of the account you will
    make the admin while 0.61 is live: 0.61 writes a broker password on
    every password change.
-2. Create an ordinary account with an address you use for the service (not
-   your personal account with devices). Verify the address. Do not add
-   devices or link it to Alexa or Google.
+2. Create a new account for the admin, with an address used for the
+   service. Do not use your everyday account, the one with your devices.
+   Verify the address. Do not add devices or link it to Alexa or Google.
 3. Take the usual backup of the database.
 
 ## Release steps, in order
@@ -77,8 +81,9 @@ or in a broker maintenance window:
    it on the service account (website and broker together), writes .env
    through a temporary file renamed over it, then signs in to the broker
    with it and subscribes to `availability/platform`. If any of that fails
-   it puts back the database credential and .env, and exits 1. Output shows
-   a short hash of the old and new password, never the password.
+   it puts back the database credential and .env, and exits 1. The output
+   says only that the password changed. It never shows the old or new
+   password, a hash of either, or any part of them.
 3. `docker compose up -d red`. The running web app keeps its broker
    connection until it restarts. The old password stops working at the
    broker when its auth cache entry expires, or at once after a broker
