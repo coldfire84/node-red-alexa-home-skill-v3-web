@@ -22,7 +22,8 @@ const config = require('../config/settings');
 // scripts/narrow-broker-acls.js removes them, and the retired presence/
 // documents stay until scripts/remove-presence-topic.js removes them, so
 // deploying changes nothing for accounts, and rolling the image back
-// works. accessState():
+// works. Refresh analytics checks the access again (recheckAccessAsync), so
+// the figure is current once a script has run. accessState():
 //   'narrow'   nothing gives accounts more than the narrow table
 //   'retired'  narrow, but a presence/ document is still in "acls": no
 //              longer written or read, so it gives accounts nothing.
@@ -112,8 +113,9 @@ async function checkNotificationAsync(Acls, accounts) {
   }
 }
 
-// Whether accounts have more than the narrow access (see above)
-async function checkAccessAsync(Acls, accounts) {
+// Whether accounts have more than the narrow access (see above). log
+// false: the result only, no log lines (a check again)
+async function checkAccessAsync(Acls, accounts, { log = true } = {}) {
   try {
     // Every write entry, judged by topic filter matching (mqtt-topics.js
     // isWideAcl()); there are few of them
@@ -134,24 +136,26 @@ async function checkAccessAsync(Acls, accounts) {
         topic: mqttTopics.RETIRED_PRESENCE_PATTERN,
       });
       if (retired === 0) return 'narrow';
-      logger.log(
-        'info',
-        '[MQTT] The retired presence/ ACL is still in acls. Nothing reads ' +
-          'it; scripts/remove-presence-topic.js --apply deletes it. See ' +
-          'docs/operations/housekeeping-0.62.md.',
-        { documents: retired }
-      );
+      if (log)
+        logger.log(
+          'info',
+          '[MQTT] The retired presence/ ACL is still in acls. Nothing reads ' +
+            'it; scripts/remove-presence-topic.js --apply deletes it. See ' +
+            'docs/operations/housekeeping-0.62.md.',
+          { documents: retired }
+        );
       return 'retired';
     }
-    logger.log(
-      'info',
-      '[MQTT] Accounts can still publish on command/ or message/, read ' +
-        'state/, response/ or availability/, or publish on ' +
-        "availability/platform or another account's availability/ topic. " +
-        'See docs/operations/broker-acls-0.60.md ' +
-        '(scripts/narrow-broker-acls.js).',
-      { documents, accounts: own }
-    );
+    if (log)
+      logger.log(
+        'info',
+        '[MQTT] Accounts can still publish on command/ or message/, read ' +
+          'state/, response/ or availability/, or publish on ' +
+          "availability/platform or another account's availability/ topic. " +
+          'See docs/operations/broker-acls-0.60.md ' +
+          '(scripts/narrow-broker-acls.js).',
+        { documents, accounts: own }
+      );
     return 'wide';
   } catch (e) {
     logger.log('error', '[MQTT] The broker access could not be checked.', {
@@ -226,6 +230,28 @@ async function setupAsync({
   return { required, availability, notification, access, superusers };
 }
 
+/**
+ * Checks the access again (the Refresh analytics task,
+ * services/admin-stats.js), so Service analytics shows the state after
+ * scripts/narrow-broker-acls.js or scripts/remove-presence-topic.js has
+ * run, without a restart. Logs a line only when the state changed. Does
+ * nothing before start-up has checked. Resolves the state.
+ */
+async function recheckAccessAsync({
+  Acls = require('../models/acls'),
+  accounts = require('../models/account').collection,
+} = {}) {
+  if (access === null) return null;
+  const before = access;
+  access = await checkAccessAsync(Acls, accounts, { log: false });
+  if (access !== before)
+    logger.log('info', '[MQTT] Broker access for accounts checked again', {
+      before,
+      now: access,
+    });
+  return access;
+}
+
 /** 'created', 'failed', or null before start-up tried. */
 const availabilityState = () => availability;
 /** 'present', 'missing', 'unsafe', 'failed', or null before start-up. */
@@ -240,5 +266,6 @@ module.exports = {
   availabilityState,
   notificationState,
   accessState,
+  recheckAccessAsync,
   superuserCount,
 };
