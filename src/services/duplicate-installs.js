@@ -224,7 +224,7 @@ function createDuplicateInstalls({
         const MailerClass = Mailer();
         new MailerClass().send(
           to,
-          process.env.MAIL_USER,
+          require('./mail-from').fromAddress(),
           email.subject,
           email.text,
           email.html,

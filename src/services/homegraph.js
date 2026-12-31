@@ -147,7 +147,21 @@ async function getTokenAsync({ force = false } = {}) {
  * Ask Google to send a SYNC for the account. Resolves { ok, outcome,
  * status }; it never rejects for an answer from Google.
  */
+// Counted in the anonymous daily totals (usage.js gsync.*): every call
+// made, and the calls Google did not accept
 async function requestSyncAsync(user) {
+  const result = await requestSyncOnceAsync(user);
+  if (result && result.outcome !== 'not-configured') {
+    try {
+      require('./usage').requestSync(result.ok === true);
+    } catch (e) {
+      // Counting never fails the call
+    }
+  }
+  return result;
+}
+
+async function requestSyncOnceAsync(user) {
   const ref = userRef(user);
   let token = await getTokenAsync();
   if (!token) return { ok: false, outcome: 'not-configured' };

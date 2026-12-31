@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@primer/octicons": "^19.44.0",
+    "@prometheus-io/client": "^0.16.1",
     "axios": "^1.23.0",
     "body-parser": "^2.4.0",
     "bootstrap": "5.3.9",

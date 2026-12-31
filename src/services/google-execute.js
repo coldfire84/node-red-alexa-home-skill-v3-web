@@ -201,9 +201,9 @@ function finishIfDone(tracker, request) {
  * options: usage.settle with the device's first tracker entry, whose
  * timestamp gives the time to the result).
  */
-function settleDevice(request, entry, outcome) {
+function settleDevice(request, entry, outcome, answer) {
   if (request.settle && entry.pending && entry.first) {
-    request.settle(entry.first, outcome);
+    request.settle(entry.first, outcome, answer);
   }
 }
 
@@ -379,9 +379,10 @@ function dispatch(
 /**
  * Node-RED's acknowledgement of one execution (waiting: a tracker entry
  * the MQTT handler matched). A duplicate finds its entry gone and counts
- * once; one after the time limit counts as none.
+ * once; one after the time limit counts as none. answer: the add-in's
+ * message (its handledMs is read for the timing).
  */
-function acknowledge(tracker, waiting, success) {
+function acknowledge(tracker, waiting, success, answer) {
   const request = waiting && waiting.google;
   if (!request || request.answered) return;
   if (!tracker.remove(waiting)) return;
@@ -395,7 +396,7 @@ function acknowledge(tracker, waiting, success) {
     failDevice(tracker, request, entry, 'nodeRedError');
   } else if (entry.pending.size === 0) {
     entry.result = { status: 'SUCCESS', states: entry.states };
-    settleDevice(request, entry, 'success');
+    settleDevice(request, entry, 'success', answer);
   }
   finishIfDone(tracker, request);
 }

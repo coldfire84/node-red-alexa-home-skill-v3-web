@@ -14,6 +14,8 @@ const alexaAuth = require('../models/alexa-auth');
 const { CASE_INSENSITIVE } = require('./account-indexes');
 const lastSeen = require('./last-seen');
 const personalData = require('./personal-data');
+const activity = require('./activity');
+const recentCommands = require('./recent-commands');
 
 class ExportError extends Error {
   constructor(message) {
@@ -43,6 +45,12 @@ const ABOUT = {
     'Whether the account is linked to Alexa and to Google Home, and when each link that is stored now was made (its access tokens are not included). alexaEvents: whether Alexa allowed this service to send it device updates, since when, and the Alexa region Amazon gave for it.',
   devices:
     'Every device on the account, as stored, with its last reported state. Device PINs are replaced by a note.',
+  activity:
+    'Account history: one row per day for the last 30 days (UTC), with how many commands the service passed on for you by result (ok, nodeRedError: your Node-RED answered that it failed, timeout: no answer in time, late: answered after Alexa stopped waiting, bridgeOffline, deviceOffline and notAnswering: answered at once because your Node-RED or the device was not available, refused: a value outside the device limits or a PIN asked for, failed: the service could not handle it), state updates from your Node-RED, state reports sent to Alexa and Google, state queries, discovery requests, device list requests from the add-in, device change notifications, and how long commands took (counts per time band in ms, and for commands answered in time the total ms spent in each part: relay, the skill reaching this service, approximate; service, this service; node_red, your Node-RED and the network to it). Recorded only while account history is switched on. Counts held in memory for the current hour are written before this file is made.',
+  recentCommands:
+    'Your last commands, newest first, as held in the memory of the service: when, which device (its current name, or Deleted device), the command, whether Alexa or Google sent it, the result and how long it took in ms. Kept until 24 hours pass with no command, or the service restarts. Empty when this file is made outside the running service.',
+  lifetime:
+    'Running totals of commands and state updates for your account, from the first day of account history (since) to the last day added (through). Kept until the account is deleted.',
   leftOut:
     'Not included because they are secrets: the password (stored only as a one-way hash), the MQTT password, the codes and tokens that link Alexa and Google Home, and device PINs.',
   notIncluded:
@@ -95,7 +103,9 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
     );
   const account = accounts[0];
 
-  const [devices, grants, applications, eventGrants] = await Promise.all([
+  // Counts held in memory are written first, so the history is complete
+  await activity.flushAsync();
+  const [devices, grants, applications, eventGrants, days] = await Promise.all([
     Devices.find({ username: account.username }).sort({ endpointId: 1 }).lean(),
     oauthModels.GrantCode.find({ user: account._id })
       .select('_id application')
@@ -104,7 +114,26 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
     alexaAuth.AlexaAuthGrantCode.find({ user: account._id })
       .select('_id region')
       .lean(),
+    activity.readAsync(account._id),
   ]);
+  // Device names within this account only
+  const nameOf = new Map(
+    devices.map((d) => [String(d.endpointId), d.friendlyName || null])
+  );
+  const recent = recentCommands.read(account._id).map((e) => ({
+    at: new Date(e.at).toISOString(),
+    device:
+      e.endpointId === null
+        ? null
+        : nameOf.has(e.endpointId)
+          ? nameOf.get(e.endpointId)
+          : 'Deleted device',
+    command: e.name,
+    from: e.platform === 'alexa' ? 'Alexa' : 'Google',
+    result: e.outcome,
+    ms: e.ms,
+  }));
+  const lifetime = account.lifetime || {};
   const isGoogle = new Set(
     applications
       .filter((a) =>
@@ -178,6 +207,16 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
       },
     },
     devices: devices.map(exportDevice),
+    activity: days.map(activity.exportDay),
+    // Some counts could not be written yet and are not in activity
+    activityIncomplete: activity.waiting(account._id),
+    recentCommands: recent,
+    lifetime: {
+      since: iso(lifetime.since),
+      through: iso(lifetime.through),
+      commands: lifetime.commands || 0,
+      stateUpdates: lifetime.stateUpdates || 0,
+    },
     notIncluded: personalData.notExported(),
   };
   const warning = account.inactivity || {};

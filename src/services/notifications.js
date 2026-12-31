@@ -116,7 +116,7 @@ function emailChannel({
           try {
             mailer.send(
               admin.email,
-              process.env.MAIL_USER,
+              require('./mail-from').fromAddress(),
               notice.subject,
               notice.text,
               undefined,

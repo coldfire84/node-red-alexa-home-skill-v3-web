@@ -40,6 +40,12 @@ const sendStateAsync = async (token, response, username, googleLink) => {
           '[Google Report State] Successfully sent GHome HomeGraph state report for user: ' +
             username
         );
+        // A state report sent, for the account's history
+        try {
+          require('./activity').stateReport({ username }, 'google');
+        } catch (e) {
+          // Counting never fails the report
+        }
       }
       return true;
     }

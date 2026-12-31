@@ -326,7 +326,7 @@ function sendAsync(mailer, to, email) {
     try {
       mailer.send(
         to,
-        process.env.MAIL_USER,
+        require('./mail-from').fromAddress(),
         email.subject,
         email.text,
         email.html,

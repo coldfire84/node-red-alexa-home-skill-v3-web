@@ -151,7 +151,7 @@ function deliverAsync(to, subject, body, kind, account) {
   return new Promise((resolve) => {
     mailer.send(
       to,
-      process.env.MAIL_USER,
+      require('./mail-from').fromAddress(),
       subject,
       body.text,
       body.html,
