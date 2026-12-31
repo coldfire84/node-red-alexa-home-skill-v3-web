@@ -143,6 +143,9 @@ const createServer = async () => {
     // reconnect (services/bridge-notifications.js)
     bridgeNotifications.start();
     await listen();
+    // Alexa "no motion" reports that were waiting when the app stopped
+    // (services/motion-report-gap.js); never fails start-up
+    state.resumeMotionReportsAsync();
     // The scheduled tasks' timer (first check two minutes from now). The
     // test runner checks the tasks itself
     if (config.get().NODE_ENV !== 'test') tasks.start();

@@ -224,6 +224,58 @@ module.exports = async (t, { SRC, fixtures }) => {
       }
     });
 
+    await t.test('a waiting no motion report is saved with the device, and sent after a restart', async () => {
+      const GAP = 300;
+      const savedGap = gap.options.gapMs;
+      gap.options.gapMs = GAP;
+      const saved = async (d) => (await fixtures.Devices.findById(d._id).lean()).alexaMotionDue;
+      const value = (report) => report.event.payload.change.properties.find((p) => p.name === 'detectionState').value;
+      try {
+        const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED' });
+        await update(sensor, { motion: 'DETECTED' });
+        assert.equal(await saved(sensor), undefined, 'motion is sent at once, nothing saved');
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        const due = await saved(sensor);
+        assert.ok(due instanceof Date && due.getTime() > Date.now(), 'the due time is saved');
+        await tick(GAP + 100);
+        assert.equal(value(last()), 'NOT_DETECTED');
+        assert.equal(await saved(sensor), undefined, 'cleared once sent');
+
+        // A restart: what was saved is sent (now, as its time has passed),
+        // with only motion in change
+        const lost = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED', time: '2026-12-31T10:00:00.000Z' });
+        await fixtures.Devices.updateOne({ _id: lost._id }, { $set: { alexaMotionDue: new Date(Date.now() - 1000) } });
+        // Motion since then: nothing to send, the saved time is cleared
+        const moving = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'DETECTED' });
+        await fixtures.Devices.updateOne({ _id: moving._id }, { $set: { alexaMotionDue: new Date(Date.now() - 1000) } });
+        const from = sent.length;
+        assert.ok((await state.resumeMotionReportsAsync()) >= 2);
+        await tick(100);
+        const reports = sent.slice(from);
+        assert.equal(reports.length, 1);
+        assert.equal(reports[0].event.endpoint.endpointId, String(lost.endpointId));
+        assert.equal(value(reports[0]), 'NOT_DETECTED');
+        assert.deepEqual(names(reports[0].event.payload.change.properties), ['Alexa.MotionSensor.detectionState']);
+        assert.equal(reports[0].event.payload.change.cause.type, 'PHYSICAL_INTERACTION');
+        valid(reports[0]);
+        assert.equal(await saved(lost), undefined);
+        assert.equal(await saved(moving), undefined);
+
+        // A due time still to come waits for it
+        const soon = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED', time: '2026-12-31T10:00:00.000Z' });
+        await fixtures.Devices.updateOne({ _id: soon._id }, { $set: { alexaMotionDue: new Date(Date.now() + 200) } });
+        const before = sent.length;
+        await state.resumeMotionReportsAsync();
+        await tick(50);
+        assert.equal(sent.length, before, 'not yet');
+        await tick(300);
+        assert.equal(sent.length, before + 1);
+        assert.equal(await saved(soon), undefined);
+      } finally {
+        gap.options.gapMs = savedGap;
+      }
+    });
+
     await t.test('the gap module keeps a bounded number of endpoints', async () => {
       const saved = gap.options.maxTracked;
       gap.options.maxTracked = 3;

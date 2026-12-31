@@ -19,6 +19,9 @@
 //   asks for are not delayed. Contact sensors have no such rule.
 // - At most options.maxTracked endpoints are tracked; past that, a report
 //   is sent without waiting, as before.
+// - A restart must not lose a waiting report (Alexa would think motion
+//   goes on): state.js saves its due time with the device
+//   (alexaMotionDue) and sends it after a restart (resumeMotionReportsAsync).
 ///////////////////////////////////////////////////////////////////////////
 
 const options = {
@@ -43,6 +46,23 @@ function remember(key, now) {
 }
 
 /**
+ * When a NOT_DETECTED report for key would be sent (ms), or undefined for
+ * now. The caller saves it, so the report survives a restart.
+ */
+function dueAt(key, now = Date.now()) {
+  const since = detectedAt.get(key);
+  if (since === undefined) return undefined;
+  const due = since + options.gapMs;
+  // The gap has ended: no need to keep the time
+  if (due <= now) {
+    detectedAt.delete(key);
+    return undefined;
+  }
+  if (!held.has(key) && held.size >= options.maxTracked) return undefined;
+  return due;
+}
+
+/**
  * Send a report for key, now or when the gap ends. motion: the
  * detectionState value the report changes, or undefined when it does not
  * change motion. send() sends it; its result resolves the promise.
@@ -59,12 +79,9 @@ function schedule(key, motion, send) {
     remember(key, now);
     return send();
   }
-  const since = detectedAt.get(key);
-  const wait = since === undefined ? 0 : since + options.gapMs - now;
-  // The gap has ended: no need to keep the time
-  if (since !== undefined && wait <= 0) detectedAt.delete(key);
-  if (motion !== 'NOT_DETECTED' || wait <= 0 || held.size >= options.maxTracked)
-    return send();
+  const due = motion === 'NOT_DETECTED' ? dueAt(key, now) : undefined;
+  if (due === undefined) return send();
+  const wait = due - now;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       held.delete(key);
@@ -80,4 +97,4 @@ function schedule(key, motion, send) {
 /** For tests: { tracked, waiting }. */
 const pending = () => ({ tracked: detectedAt.size, waiting: held.size });
 
-module.exports = { options, holding, schedule, pending };
+module.exports = { options, holding, dueAt, schedule, pending };

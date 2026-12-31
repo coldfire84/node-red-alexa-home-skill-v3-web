@@ -935,11 +935,21 @@ const sendAlexaState = async (user, device, previousState) => {
         if (!changed.length) return true;
         var changeReport = buildChangeReport(device, changed, unchanged);
         var motion = changed.find(isMotion);
+        // A no motion report that waits: its due time is saved with the
+        // device until it is sent, so a restart does not lose it
+        var due =
+          motion && motion.value === 'NOT_DETECTED'
+            ? motionGap.dueAt(key)
+            : undefined;
+        if (due !== undefined) saveMotionDue(device, due);
         var result = await motionGap.schedule(
           key,
           motion && motion.value,
           () => alexaReporting.send(user, changeReport)
         );
+        // Sent (or failed): done. Replaced: the newer report decides
+        if (due !== undefined && !(result && result.outcome === 'superseded'))
+          clearMotionDue(device, due);
         // A newer report replaced it (that one decides), or preview mode
         return !(
           result &&
@@ -958,6 +968,81 @@ const sendAlexaState = async (user, device, previousState) => {
   }
   return true;
 };
+
+// The due time of a waiting no motion report, saved with the device
+// (motion-report-gap.js). Not waited for; a failed write is logged.
+function saveMotionDue(device, due) {
+  return Devices.updateOne(
+    { username: device.username, endpointId: device.endpointId },
+    { $set: { alexaMotionDue: new Date(due) } }
+  ).catch((e) => {
+    logger.log('warn', '[State API] Unable to save a motion report time', {
+      error: e && e.name,
+    });
+  });
+}
+
+// Removes the saved due time, if it is still the one given
+function clearMotionDue(device, due) {
+  return Devices.updateOne(
+    {
+      username: device.username,
+      endpointId: device.endpointId,
+      alexaMotionDue: new Date(due),
+    },
+    { $unset: { alexaMotionDue: 1 } }
+  ).catch((e) => {
+    logger.log('warn', '[State API] Unable to clear a motion report time', {
+      error: e && e.name,
+    });
+  });
+}
+
+/**
+ * After a restart: the no motion reports that were waiting (a saved
+ * alexaMotionDue) are sent at their due time, or now when it has passed,
+ * if the stored motion is still NOT_DETECTED. Resolves with the number
+ * found; never rejects.
+ */
+const resumeMotionReportsAsync = async () => {
+  try {
+    const waiting = await Devices.find(
+      { alexaMotionDue: { $exists: true } },
+      { username: 1, endpointId: 1, alexaMotionDue: 1 }
+    ).lean();
+    for (const item of waiting) {
+      const wait = Math.max(0, item.alexaMotionDue.getTime() - Date.now());
+      const timer = setTimeout(() => {
+        resumeOneAsync(item).catch(() => {});
+      }, wait);
+      if (timer.unref) timer.unref();
+    }
+    return waiting.length;
+  } catch (e) {
+    logger.log('warn', '[State API] Unable to read waiting motion reports', {
+      error: e && e.name,
+    });
+    return 0;
+  }
+};
+
+async function resumeOneAsync(item) {
+  const device = await Devices.findOne({
+    username: item.username,
+    endpointId: item.endpointId,
+  });
+  if (device && device.state && device.state.motion === 'NOT_DETECTED') {
+    const user = await Account.findOne({ username: item.username });
+    if (user && (user.activeServices || []).includes('Amazon')) {
+      // Reported as a change from motion: only motion is in change
+      const before = Object.assign(stateWithoutTime(device.state), {
+        motion: 'DETECTED',
+      });
+      await sendAlexaState(user, device, before);
+    }
+  }
+  await clearMotionDue(item, item.alexaMotionDue.getTime());
+}
 
 // The report senders (tests replace them)
 const reporters = { google: sendGoogleHomeState, alexa: sendAlexaState };
@@ -1013,6 +1098,7 @@ module.exports = {
   reporters,
   alexaReporting,
   sendAlexaState,
+  resumeMotionReportsAsync,
   pendingFor,
   pendingForAccount,
   pendingTotal,
