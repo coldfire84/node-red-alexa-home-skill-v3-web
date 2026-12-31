@@ -118,6 +118,12 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const res = await request(app).post('/change-password').set('Origin', SITE_ORIGIN).send({ token: link.uuid, password: NEW_PASSWORD });
       assert.equal(res.status, 202);
       for (let i = 0; i < 50 && !alertsTo(since).length; i += 1) await new Promise((r) => setTimeout(r, 20));
+      // One alert goes to each admin address: wait until the last is sent,
+      // so none of them is counted below (a slower server sends them later)
+      for (let n = -1, i = 0; i < 25 && n !== alertsTo(since).length; i += 1) {
+        n = alertsTo(since).length;
+        await new Promise((r) => setTimeout(r, 200));
+      }
     });
     assert.ok(alertsTo(since).length >= 1);
     assert.match(alertsTo(since)[0].text, /with a password reset link sent by email/);
