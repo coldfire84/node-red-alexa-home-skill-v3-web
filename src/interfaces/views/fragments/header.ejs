@@ -76,12 +76,9 @@
   <% if (String(locals.navPath || '').indexOf('/admin') === 0) { %><link rel="stylesheet" href="/static/css/admin.css"><% } %>
   <% if (locals.preview) { %><link rel="stylesheet" href="/static/css/preview.css">
   <meta name="robots" content="noindex, nofollow"><% } %>
-  <% if (locals.newuser || locals.acc || locals.countrySelect) { %><link rel="stylesheet" href="/static/css/countrySelect.css">
-  <link rel="stylesheet" href="/static/css/country-field.css"><% } %>
+  <% if (locals.newuser || locals.acc || locals.countrySelect) { %><link rel="stylesheet" href="/static/css/country-field.css"><% } %>
   <!-- Call JQuery as used in forms too early to be in footer-->
   <script src="/static/vendor/jquery/jquery.min.js"></script>
-  <!-- Country Select Code -->
-  <script src="/static/js/countrySelect.min.js"></script>
   <!-- The messages the page's scripts show, in the page's language -->
   <% if (locals.clientText) { %>
   <script type="application/json" id="site-text" data-base="<%= locals.basePath || '' %>"><%- safeJson(clientText()) %></script>

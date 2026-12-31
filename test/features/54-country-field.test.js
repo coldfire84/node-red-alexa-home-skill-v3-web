@@ -1,5 +1,6 @@
 'use strict';
-// The country field on the sign-up form is a native select: it opens and
+// The country field on the sign-up form, My Account and the admin
+// account dialog is a native select: it opens and
 // changes from the keyboard, browsers fill it in by its autocomplete token,
 // and the code the form sends is the option it shows. Its options are the
 // countries the server accepts, named in the page's language; no country
@@ -89,6 +90,47 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.equal(res.status, 400, JSON.stringify(country));
       assert.deepEqual(res.body, { errors: [{ field: 'country', message: 'Choose a country.' }] });
     }
+  });
+
+  // A signed-in page, as an agent from fixtures.login
+  const pageAs = async (agent, url) => {
+    const res = await agent.get(url);
+    assert.equal(res.status, 200, url);
+    return res.text;
+  };
+
+  await t.test('My Account: the account\'s country is chosen, in the same select', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.Account.updateOne({ _id: user._id }, { $set: { country: 'DE' } });
+    const html = await pageAs(await fixtures.login(app, user), '/my-account');
+    const { attrs, options } = selectOf(html);
+    assert.match(attrs, /autocomplete="country"/);
+    assert.match(attrs, /\srequired/);
+    assert.deepEqual(options.filter((o) => o.selected).map((o) => o.value), ['DE']);
+    assert.match(html, /<div class="country-field has-flag">\s*<span class="country-flag de" aria-hidden="true">/);
+    assert.doesNotMatch(html, /country_code|countrySelect/);
+  });
+
+  await t.test('My Account: a country the list does not have shows none chosen', async () => {
+    const user = await fixtures.createUser();
+    await fixtures.Account.updateOne({ _id: user._id }, { $set: { country: 'Unknown' } });
+    const { options } = selectOf(await pageAs(await fixtures.login(app, user), '/my-account'));
+    assert.deepEqual(options.filter((o) => o.selected).map((o) => o.value), ['']);
+  });
+
+  await t.test('admin accounts: the Edit dialog has the same select, in English, not filled in by the browser', async () => {
+    const admin = await fixtures.createUser({ admin: true });
+    const html = await pageAs(await fixtures.login(app, admin), '/admin/users');
+    const { attrs, options } = selectOf(html);
+    assert.match(attrs, /autocomplete="off"/);
+    assert.equal(options[0].text, 'Choose a country');
+    assert.equal(options.find((o) => o.value === 'DE').text, 'Germany');
+    assert.doesNotMatch(html, /country_code|countrySelect/);
+  });
+
+  await t.test('the old country plugin is gone', () => {
+    for (const f of ['js/countrySelect.js', 'js/countrySelect.min.js', 'css/countrySelect.css'])
+      assert.equal(fs.existsSync(path.join(SRC, 'interfaces', 'static', f)), false, f);
   });
 
   await t.test('sign-up: an option\'s value is accepted as it is', async () => {

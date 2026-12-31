@@ -34,8 +34,7 @@
         </div>
         <div class="field">
           <label for="country"><%= t('account.country') %></label>
-          <input type="text" id="country" class="form-control" required>
-          <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden />
+          <%- include('../fragments/country-field', { countryValue: user.country, countryPlaceholder: t('common.chooseCountry'), countryRequired: true }) -%>
         </div>
         <div class="account-actions">
           <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('account.save') %></button>
@@ -79,18 +78,14 @@
   </div>
 </main>
 
+<script src="/static/js/country-field.js"></script>
 <script>
-
-var cs = $("#country").countrySelect();
 
 $(document).ready(function() {
   $("#form-account").submit(function(e) {
     e.preventDefault();
     saveAccount()
   });
-
-  cs.countrySelect("selectCountry", user.country);
-
 });
 
 // The site's dialogs (site.js), with this page's labels
@@ -102,7 +97,8 @@ function tell(text) {
 function saveAccount() {
   // Nothing to save, or a field missing: say so; else ask, then save
   var email = $('#email').val();
-  var country = $("#country_code").val().trim();
+  // The select's own value: the country the field shows
+  var country = $('#country').val();
   if (user.email == email && user.country == country) {
     tell(siteText.t('client.nothingChanged'));
     return;

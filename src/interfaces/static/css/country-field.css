@@ -1,7 +1,7 @@
 /* The country field (fragments/country-field.ejs): a native select, with
    the chosen country's flag inside it as decoration. The flag images and
    their positions come from the country-select-js plugin the field used
-   before (static/images/flags.png). */
+   before (static/images/flags.png and flags@2x.png). */
 .country-field{position:relative}
 .country-field .country-flag{position:absolute;left:15px;top:0;bottom:0;margin:auto 0;pointer-events:none;z-index:1}
 .country-field:not(.has-flag) .country-flag{display:none}

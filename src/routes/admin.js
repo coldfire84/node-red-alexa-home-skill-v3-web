@@ -22,6 +22,7 @@ const lastSeen = require('../services/last-seen');
 const presenceFormat = require('../services/presence-format');
 const adminResend = require('../services/admin-resend');
 const { parseRedirectUrls } = require('../services/web-utils');
+const { countryOptions } = require('../services/countries');
 ///////////////////////////////////////////////////////////////////////////W
 // Variables
 ///////////////////////////////////////////////////////////////////////////
@@ -269,6 +270,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       now,
       // The Edit dialog's country field
       countrySelect: true,
+      countries: countryOptions('en-GB'),
       brand: config.get().BRAND,
       title: 'Accounts | ' + config.get().BRAND,
     });

@@ -1261,6 +1261,7 @@ router.get(
         partsSvg: accountActivity.partsSvg,
         slowestPart: accountActivity.slowestPart,
         acc: true,
+        countries: countryOptions(req.language.locale),
         brand: config.get().BRAND,
         title: req.t('titles.account') + ' | ' + config.get().BRAND,
       });
