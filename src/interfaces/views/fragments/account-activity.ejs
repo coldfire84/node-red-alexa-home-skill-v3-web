@@ -53,17 +53,17 @@
       <h3><%= t('account.activity.lastHeading') %></h3>
       <p class="fig-note"><%= t('account.activity.lastNote') %></p>
       <% if (history.recent.length) { %>
-      <div class="dt-wrap"><table class="dt compact">
+      <div class="dt-wrap"><table class="dt compact act-last">
         <caption class="vh"><%= t('account.activity.lastCaption') %></caption>
         <thead><tr><th scope="col"><%= t('account.activity.colTime') %></th><th scope="col"><%= t('account.activity.colDevice') %></th><th scope="col" class="hide-sm"><%= t('account.activity.colCommand') %></th><th scope="col" class="hide-sm"><%= t('account.activity.colFrom') %></th><th scope="col" class="n"><%= t('account.activity.colResult') %></th></tr></thead>
         <tbody>
         <% history.recent.forEach(function (c) { var r = RESULT[c.outcome] || 'failed'; %>
           <tr>
-            <td class="tnum"><%= formatShort(c.at) %></td>
-            <td class="act-dev"><%= c.device === null ? t('account.activity.noDevice') : c.device === false ? t('account.activity.deletedDevice') : c.device %></td>
-            <td class="hide-sm act-cmd" translate="no"><%# A break may come after each dot of a long command name -%><%- String(c.command).split('.').map(function (s) { return s.replace(/[&<>"']/g, function (ch) { return '&#' + ch.charCodeAt(0) + ';'; }); }).join('.<wbr>') %></td>
+            <td class="tnum nowrap"><%= formatShort(c.at) %></td>
+            <% var devName = c.device === null ? t('account.activity.noDevice') : c.device === false ? t('account.activity.deletedDevice') : c.device; %><td class="act-dev"><span class="trunc" title="<%= devName %>"><%= devName %></span></td>
+            <td class="hide-sm act-cmd"><%= t('account.activity.command.' + c.word) %></td>
             <td class="hide-sm"><%= platformName[c.platform] || c.platform %></td>
-            <td class="n"><span class="res <%= MARK[r] === undefined ? 'to' : MARK[r] %>"><%= r === 'ok' ? (c.ms === null ? t('account.activity.result.ok') : ms(c.ms)) : t('account.activity.result.' + r) + (c.ms !== null && r !== 'timeout' ? ', ' + ms(c.ms) : '') %></span></td>
+            <td class="n act-res"><span class="res <%= MARK[r] === undefined ? 'to' : MARK[r] %>"><%= r === 'ok' ? (c.ms === null ? t('account.activity.result.ok') : ms(c.ms)) : t('account.activity.result.' + r) + (c.ms !== null && r !== 'timeout' ? ', ' + ms(c.ms) : '') %></span></td>
           </tr>
         <% }) %>
         </tbody>

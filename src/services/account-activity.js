@@ -112,6 +112,78 @@ function slowestPart(parts) {
   return ms > 0 ? name : null;
 }
 
+// Last commands in plain words: the stored name (services/usage.js, the
+// Alexa interface and directive or the Google command) to its message,
+// account.activity.command.<word>. One table for the page; the admin pages
+// and the data export keep the stored names.
+const COMMAND_WORDS = {
+  'PowerController.TurnOn': 'turnOn',
+  'PowerController.TurnOff': 'turnOff',
+  OnOff: 'onOff',
+  'BrightnessController.SetBrightness': 'setBrightness',
+  BrightnessAbsolute: 'setBrightness',
+  'BrightnessController.AdjustBrightness': 'adjustBrightness',
+  BrightnessRelative: 'adjustBrightness',
+  'ColorController.SetColor': 'setColour',
+  ColorAbsolute: 'setColour',
+  'ColorTemperatureController.SetColorTemperature': 'setColourTemperature',
+  'ColorTemperatureController.DecreaseColorTemperature': 'warmer',
+  'ColorTemperatureController.IncreaseColorTemperature': 'cooler',
+  'ChannelController.ChangeChannel': 'changeChannel',
+  selectChannel: 'changeChannel',
+  'ChannelController.SkipChannels': 'skipChannels',
+  relativeChannel: 'skipChannels',
+  returnChannel: 'lastChannel',
+  'InputController.SelectInput': 'selectInput',
+  SetInput: 'selectInput',
+  NextInput: 'nextInput',
+  PreviousInput: 'previousInput',
+  'LockController.Lock': 'lock',
+  'LockController.Unlock': 'unlock',
+  LockUnlock: 'lockUnlock',
+  'PercentageController.SetPercentage': 'setPercentage',
+  'PercentageController.AdjustPercentage': 'adjustPercentage',
+  'PlaybackController.Play': 'play',
+  'PlaybackController.Pause': 'pause',
+  'PlaybackController.Stop': 'stop',
+  'PlaybackController.StartOver': 'startOver',
+  'PlaybackController.Previous': 'previous',
+  'PlaybackController.Next': 'next',
+  'PlaybackController.Rewind': 'rewind',
+  'PlaybackController.FastForward': 'fastForward',
+  'RangeController.SetRangeValue': 'setLevel',
+  'RangeController.AdjustRangeValue': 'adjustLevel',
+  'SceneController.Activate': 'activateScene',
+  ActivateScene: 'activateScene',
+  'SceneController.Deactivate': 'deactivateScene',
+  'Speaker.SetVolume': 'setVolume',
+  setVolume: 'setVolume',
+  'Speaker.AdjustVolume': 'adjustVolume',
+  'StepSpeaker.AdjustVolume': 'adjustVolume',
+  volumeRelative: 'adjustVolume',
+  'Speaker.SetMute': 'mute',
+  'StepSpeaker.SetMute': 'mute',
+  mute: 'mute',
+  'ThermostatController.SetTargetTemperature': 'setTemperature',
+  ThermostatTemperatureSetpoint: 'setTemperature',
+  ThermostatTemperatureSetRange: 'setTemperatureRange',
+  'ThermostatController.AdjustTargetTemperature': 'adjustTemperature',
+  TemperatureRelative: 'adjustTemperature',
+  'ThermostatController.SetThermostatMode': 'setMode',
+  ThermostatSetMode: 'setMode',
+  'ThermostatController.ResumeSchedule': 'resumeSchedule',
+  OpenClose: 'openClose',
+  OpenCloseRelative: 'openCloseBy',
+  SetFanSpeed: 'setFanSpeed',
+  SetFanSpeedRelativeSpeed: 'adjustFanSpeed',
+  Reverse: 'reverse',
+};
+/** The message key word for a stored command name; "other" when unknown. */
+const commandWord = (name) =>
+  Object.prototype.hasOwnProperty.call(COMMAND_WORDS, name)
+    ? COMMAND_WORDS[name]
+    : 'other';
+
 /**
  * The last commands with device names from this account only: a device id
  * the account does not have shows as deleted.
@@ -129,6 +201,7 @@ function lastCommands(entries, devices) {
           ? names.get(String(e.endpointId))
           : false,
     command: e.name,
+    word: commandWord(e.name),
     platform: e.platform,
     outcome: e.outcome,
     ms: Number.isFinite(e.ms) ? Math.round(e.ms) : null,
@@ -254,4 +327,12 @@ function partsSvg({ id, rows, label, text, narrow = false }) {
   );
 }
 
-module.exports = { figuresOf, medianOf, slowestPart, lastCommands, partsSvg };
+module.exports = {
+  figuresOf,
+  medianOf,
+  slowestPart,
+  lastCommands,
+  partsSvg,
+  commandWord,
+  COMMAND_WORDS,
+};

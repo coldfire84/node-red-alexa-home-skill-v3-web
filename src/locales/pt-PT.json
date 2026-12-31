@@ -143,6 +143,17 @@
       "result": {
         "late": "Resposta demasiado tarde"
       },
+      "command": {
+        "skipChannels": "Saltar canais",
+        "nextInput": "Entrada seguinte",
+        "setPercentage": "Definir percentagem",
+        "adjustPercentage": "Alterar percentagem",
+        "next": "Seguinte",
+        "rewind": "Recuar",
+        "setTemperatureRange": "Definir intervalo de temperatura",
+        "setFanSpeed": "Definir velocidade da ventoinha",
+        "adjustFanSpeed": "Alterar velocidade da ventoinha"
+      },
       "kept": "O histórico da conta é guardado durante 30 dias para que você e o suporte possam ver porque é que um comando foi lento ou falhou.",
       "howWeUse": "Como o utilizamos"
     }

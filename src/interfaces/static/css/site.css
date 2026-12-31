@@ -1579,8 +1579,10 @@ a.wf-node:focus-visible{outline:2px solid var(--arrive);outline-offset:3px}
 .act-figs2 dd{margin:2px 0 0;font:600 20px/1.2 var(--f-text);color:var(--ink);font-variant-numeric:tabular-nums}
 .act-figs2 dd small{font:500 13px var(--f-text);color:var(--ink-2)}
 .act-grid .dt td{padding-top:6px;padding-bottom:6px}
-.act-grid .dt td.act-cmd,.act-grid .dt td.act-dev{white-space:normal}
-.act-grid .dt td.n,.act-grid .dt th.n{text-align:left;white-space:normal;min-width:7em}
+.act-grid .dt td.n,.act-grid .dt th.n{text-align:left}
+.act-last td.tnum,.act-last td.act-res{white-space:nowrap}
+.act-last td.act-cmd{white-space:normal;min-width:9em}.act-last .trunc{display:block;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.act-last td,.act-last th{padding-left:6px;padding-right:6px}.act-last .trunc{max-width:5.5em}.act-last td.tnum,.act-last td.act-res{white-space:normal}}
 .act-grid .res{align-items:baseline}
 .act-grid .res::before{align-self:center}
 .act-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;margin-top:22px}

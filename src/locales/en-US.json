@@ -58,5 +58,13 @@
       "forgot": "Forgot your password? Set a new one at <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "forgotText": "Forgot your password? Set a new one at {{url}}"
     }
+  },
+  "account": {
+    "activity": {
+      "command": {
+        "setColour": "Set color",
+        "setColourTemperature": "Set color temperature"
+      }
+    }
   }
 }

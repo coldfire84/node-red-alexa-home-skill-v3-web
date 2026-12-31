@@ -161,6 +161,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         assert.doesNotMatch(page, /Their secret lamp/);
         assert.match(page, /Deleted device/);
         assert.match(page, /No answer in time/);
+        assert.match(page, /<td class="hide-sm act-cmd">Turn on<\/td>/);
+        assert.doesNotMatch(page, /PowerController/);
+        assert.match(
+          page,
+          /<span class="trunc" title="Hall light">Hall light<\/span>/
+        );
         assert.match(page, /role="img"/);
         process.env.RECORD_TRAFFIC = '0';
         page = (await agent.get('/my-account')).text;
@@ -179,6 +185,51 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         else process.env.RECORD_TRAFFIC = was;
         recent.forget(user._id);
         await days.deleteMany({ a: user._id });
+      }
+    }
+  );
+  await t.test(
+    'every command the service counts has plain words in every language',
+    async () => {
+      const fs = require('fs');
+      const usage = require(path.join(SRC, 'services', 'usage'));
+      const { commandWord, COMMAND_WORDS } = require(
+        path.join(SRC, 'services', 'account-activity')
+      );
+      const names = [
+        ...Object.entries(usage.ALEXA_DIRECTIVES).flatMap(([iface, list]) =>
+          list.map((n) => iface + '.' + n)
+        ),
+        ...usage.GOOGLE_COMMANDS,
+      ];
+      for (const n of names) assert.notEqual(commandWord(n), 'other', n);
+      assert.equal(commandWord('constructor'), 'other');
+      assert.equal(commandWord('other'), 'other');
+      const words = new Set([...Object.values(COMMAND_WORDS), 'other']);
+      const dir = path.join(SRC, 'locales');
+      for (const f of [
+        'en',
+        'da',
+        'de',
+        'es',
+        'fi',
+        'fr',
+        'it',
+        'ja',
+        'lt',
+        'lv',
+        'nb',
+        'pl',
+        'pt',
+        'sv',
+      ]) {
+        const messages = JSON.parse(
+          fs.readFileSync(path.join(dir, f + '.json'), 'utf8')
+        );
+        const command = messages.account.activity.command;
+        for (const w of words)
+          assert.equal(typeof command[w], 'string', f + ': ' + w);
+        assert.deepEqual(Object.keys(command).sort(), [...words].sort(), f);
       }
     }
   );
