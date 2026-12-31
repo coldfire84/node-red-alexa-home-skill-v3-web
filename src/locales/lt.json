@@ -132,8 +132,8 @@
   "register": {
     "heading": "Sukurkite paskyrą",
     "username": "Naudotojo vardas",
-    "usernameTitle": "Naudokite nuo 5 iki 15 simbolių. Naudokite tik mažąsias raides a–z ir skaitmenis 0–9.",
-    "usernameHelp": "Nuo 5 iki 15 simbolių, tik mažosios raidės a–z ir skaitmenys 0–9. Juo prisijungsite čia ir Node-RED.",
+    "usernameTitle": "Naudokite nuo 5 iki 15 simbolių. Naudokite tik mažąsias raides a–z, skaitmenis 0–9 ir brūkšnelius, bet ne du brūkšnelius iš eilės. Pradėkite ir baikite raide arba skaitmeniu.",
+    "usernameHelp": "Nuo 5 iki 15 simbolių, tik mažosios raidės a–z, skaitmenys 0–9 ir brūkšneliai. Prasideda ir baigiasi raide arba skaitmeniu, be dviejų brūkšnelių iš eilės. Juo prisijungsite čia ir Node-RED.",
     "email": "El. pašto adresas",
     "emailTitle": "El. pašto adresas.",
     "emailHelp": "Šiuo adresu atsiųsime nuorodą jam patvirtinti.",

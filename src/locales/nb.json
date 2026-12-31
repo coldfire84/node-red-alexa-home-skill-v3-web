@@ -132,8 +132,8 @@
   "register": {
     "heading": "Opprett en konto",
     "username": "Brukernavn",
-    "usernameTitle": "Bruk 5 til 15 tegn. Bruk bare små bokstaver a–z og sifre 0–9.",
-    "usernameHelp": "5 til 15 tegn, bare små bokstaver a–z og sifre 0–9. Du bruker det til å logge på her og i Node-RED.",
+    "usernameTitle": "Bruk 5 til 15 tegn. Bruk bare små bokstaver a–z, sifre 0–9 og bindestreker, men aldri to bindestreker etter hverandre. Start og slutt med en bokstav eller et siffer.",
+    "usernameHelp": "5 til 15 tegn, bare små bokstaver a–z, sifre 0–9 og bindestreker. Det starter og slutter med en bokstav eller et siffer og har aldri to bindestreker etter hverandre. Du bruker det til å logge på her og i Node-RED.",
     "email": "E-postadresse",
     "emailTitle": "En e-postadresse.",
     "emailHelp": "Vi sender en lenke til denne adressen for å bekrefte den.",

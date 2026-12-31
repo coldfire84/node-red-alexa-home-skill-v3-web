@@ -132,8 +132,8 @@
   "register": {
     "heading": "Criar uma conta",
     "username": "Nome de usuário",
-    "usernameTitle": "Use de 5 a 15 caracteres. Use apenas letras minúsculas a-z e números 0-9.",
-    "usernameHelp": "De 5 a 15 caracteres, usando apenas letras minúsculas a-z e números 0-9. Você o usa para entrar aqui e no Node-RED.",
+    "usernameTitle": "Use de 5 a 15 caracteres. Use apenas letras minúsculas a-z, números 0-9 e hifens, sem dois hifens seguidos. Comece e termine com uma letra ou um número.",
+    "usernameHelp": "De 5 a 15 caracteres, usando apenas letras minúsculas a-z, números 0-9 e hifens. Ele começa e termina com uma letra ou um número e não tem dois hifens seguidos. Você o usa para entrar aqui e no Node-RED.",
     "email": "Endereço de e-mail",
     "emailTitle": "Um endereço de e-mail.",
     "emailHelp": "Enviaremos um link para este endereço para verificá-lo.",

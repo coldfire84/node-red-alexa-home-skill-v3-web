@@ -2,7 +2,7 @@
 <p class="auth-lead"><%= t('register.intro') %></p>
 <div class="field">
   <label for="username"><%= t('register.username') %></label>
-  <input type="text" id="username" name="username" pattern="^[a-z0-9]{5,15}$" class="form-control input-lower" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus title="<%= t('register.usernameTitle') %>" aria-describedby="usernameHelpBlock" autocomplete="username">
+  <input type="text" id="username" name="username" pattern="^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$" class="form-control input-lower" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus title="<%= t('register.usernameTitle') %>" aria-describedby="usernameHelpBlock" autocomplete="username">
   <p class="form-text" id="usernameHelpBlock"><%= t('register.usernameHelp') %></p>
 </div>
 <div class="field">

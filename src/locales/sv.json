@@ -132,8 +132,8 @@
   "register": {
     "heading": "Skapa ett konto",
     "username": "Användarnamn",
-    "usernameTitle": "Använd 5 till 15 tecken. Använd endast gemener a–z och siffror 0–9.",
-    "usernameHelp": "5 till 15 tecken, endast gemener a–z och siffror 0–9. Du använder det för att logga in här och i Node-RED.",
+    "usernameTitle": "Använd 5 till 15 tecken. Använd endast gemener a–z, siffror 0–9 och bindestreck, men aldrig två bindestreck i rad. Börja och sluta med en bokstav eller siffra.",
+    "usernameHelp": "5 till 15 tecken, endast gemener a–z, siffror 0–9 och bindestreck. Det börjar och slutar med en bokstav eller siffra och har aldrig två bindestreck i rad. Du använder det för att logga in här och i Node-RED.",
     "email": "E-postadress",
     "emailTitle": "En e-postadress.",
     "emailHelp": "Vi skickar en länk till adressen för att verifiera den.",

@@ -40,6 +40,10 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
 - My Devices says when a bridge's add-in version is no longer supported or
   has a known problem.
 - Bridge is kept as an English word in every language.
+- Usernames can have hyphens, as in `home-lights`. A username is 5 to 15
+  lower-case letters, numbers and hyphens, starts and ends with a letter
+  or number, and has no two hyphens in a row. Existing usernames are
+  unchanged.
 
 ### Operator
 

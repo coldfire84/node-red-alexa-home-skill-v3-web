@@ -159,13 +159,16 @@ function build(overrides = {}) {
             : ', through a wildcard at the username level'),
         other
       );
-    // Prefixes: levels match whole, never by prefix, either way round
-    for (const [who, name] of [
-      ['alice2', 'alice'],
-      ['alice', 'alice2'],
+    // Prefixes: levels match whole, never by prefix, either way round,
+    // also when the longer name adds a hyphen (alice and alice-x)
+    for (const [who, own, name] of [
+      ['alice2', 'alice2', 'alice'],
+      ['alice', 'alice', 'alice2'],
+      ['alicex', 'alice-x', 'alice'],
+      ['alice', 'alice', 'alice-x'],
     ]) {
       const t = k + '/' + name + '/1';
-      const why = who + ' and ' + name + ': one name is a prefix of the other';
+      const why = own + ' and ' + name + ': one name is a prefix of the other';
       add(who, 'pub-qos1', t, all('deny'), why);
       add(who, 'sub-exact', t, all('deny'), why);
       add(who, 'sub-hash', k + '/' + name + '/#', all('deny'), why, t);
@@ -209,8 +212,54 @@ function edgeRows({ all, can }) {
   const allow = all('allow');
   return [
     // Logins: both ordinary accounts, in every state
-    ...['alice', 'bobby', 'alice2', 'platform', 'carolyn'].map((p) =>
-      r(p, 'connect', '', allow, 'its own username and password')
+    ...['alice', 'bobby', 'alice2', 'alicex', 'platform', 'carolyn'].map(
+      (p) => r(p, 'connect', '', allow, 'its own username and password')
+    ),
+    // A username with a hyphen is one topic level like any other
+    r(
+      'alicex',
+      'pub-qos1',
+      'state/alice-x/1',
+      can('state', 'pub'),
+      'a hyphenated username publishes its own state'
+    ),
+    r(
+      'alicex',
+      'sub-exact',
+      'command/alice-x/1',
+      can('command', 'sub'),
+      'a hyphenated username reads its own commands'
+    ),
+    r(
+      'alicex',
+      'sub-plus',
+      'command/alice-x/+',
+      can('command', 'sub'),
+      'a hyphenated username reads its own commands',
+      'command/alice-x/1'
+    ),
+    r(
+      'alicex',
+      'pub-qos1',
+      'state/alice/1',
+      deny,
+      "alice's topics: alice-x is not alice"
+    ),
+    r(
+      'alicex',
+      'sub-plus',
+      'command/+/1',
+      deny,
+      "another account's command/ topic, through a wildcard at the username level",
+      'command/alice/1'
+    ),
+    r(
+      'alice',
+      'sub-plus',
+      'command/+/1',
+      deny,
+      "another account's command/ topic, through a wildcard at the username level",
+      'command/alice-x/1'
     ),
     r(
       'alice-upper',

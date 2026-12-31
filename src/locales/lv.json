@@ -132,8 +132,8 @@
   "register": {
     "heading": "Izveidojiet kontu",
     "username": "Lietotājvārds",
-    "usernameTitle": "Izmantojiet no 5 līdz 15 rakstzīmēm. Izmantojiet tikai mazos burtus a–z un ciparus 0–9.",
-    "usernameHelp": "No 5 līdz 15 rakstzīmēm, tikai mazie burti a–z un cipari 0–9. Ar to pierakstīsieties šeit un Node-RED.",
+    "usernameTitle": "Izmantojiet no 5 līdz 15 rakstzīmēm. Izmantojiet tikai mazos burtus a–z, ciparus 0–9 un defises, bet ne divas defises pēc kārtas. Sāciet un beidziet ar burtu vai ciparu.",
+    "usernameHelp": "No 5 līdz 15 rakstzīmēm, tikai mazie burti a–z, cipari 0–9 un defises. Tas sākas un beidzas ar burtu vai ciparu, un tajā nav divu defišu pēc kārtas. Ar to pierakstīsieties šeit un Node-RED.",
     "email": "E-pasta adrese",
     "emailTitle": "E-pasta adrese.",
     "emailHelp": "Uz šo adresi nosūtīsim saiti, lai to verificētu.",

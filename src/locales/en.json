@@ -132,8 +132,8 @@
   "register": {
     "heading": "Create an account",
     "username": "Username",
-    "usernameTitle": "Use 5 to 15 characters. Use only lower-case letters a-z and numbers 0-9.",
-    "usernameHelp": "5 to 15 characters, using lower-case letters a-z and numbers 0-9 only. You use it to sign in here and in Node-RED.",
+    "usernameTitle": "Use 5 to 15 characters. Use only lower-case letters a-z, numbers 0-9 and hyphens, with no two hyphens in a row. Start and end with a letter or number.",
+    "usernameHelp": "5 to 15 characters, using lower-case letters a-z, numbers 0-9 and hyphens only. It starts and ends with a letter or number and has no two hyphens in a row. You use it to sign in here and in Node-RED.",
     "email": "Email address",
     "emailTitle": "An email address.",
     "emailHelp": "We send a link to this address to verify it.",

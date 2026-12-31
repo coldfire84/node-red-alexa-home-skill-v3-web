@@ -125,7 +125,11 @@ var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
-let usernameRegExp = /^[a-z0-9]{5,15}$/;
+// 5 to 15 lower-case letters, numbers and hyphens, starting and ending
+// with a letter or number, with no two hyphens in a row. The sign-up form
+// has the same pattern (fragments/register.ejs). A username is one MQTT
+// topic level (services/mqtt-topics.js), and a hyphen keeps it one.
+let usernameRegExp = /^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 ///////////////////////////////////////////////////////////////////////////
 // Home
 ///////////////////////////////////////////////////////////////////////////

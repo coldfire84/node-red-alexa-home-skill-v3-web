@@ -132,8 +132,8 @@
   "register": {
     "heading": "Konto erstellen",
     "username": "Benutzername",
-    "usernameTitle": "Verwenden Sie 5 bis 15 Zeichen. Verwenden Sie nur Kleinbuchstaben a-z und Ziffern 0-9.",
-    "usernameHelp": "5 bis 15 Zeichen, nur Kleinbuchstaben a–z und Ziffern 0–9. Damit melden Sie sich hier und in Node-RED an.",
+    "usernameTitle": "Verwenden Sie 5 bis 15 Zeichen. Verwenden Sie nur Kleinbuchstaben a-z, Ziffern 0-9 und Bindestriche, aber nie zwei Bindestriche hintereinander. Beginnen und enden Sie mit einem Buchstaben oder einer Ziffer.",
+    "usernameHelp": "5 bis 15 Zeichen, nur Kleinbuchstaben a–z, Ziffern 0–9 und Bindestriche. Er beginnt und endet mit einem Buchstaben oder einer Ziffer und hat nie zwei Bindestriche hintereinander. Damit melden Sie sich hier und in Node-RED an.",
     "email": "E-Mail-Adresse",
     "emailTitle": "Eine E-Mail-Adresse.",
     "emailHelp": "Wir senden einen Link an diese Adresse, um sie zu bestätigen.",

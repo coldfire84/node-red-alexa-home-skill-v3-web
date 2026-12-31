@@ -1,7 +1,7 @@
 'use strict';
 // The accounts the matrix connects as. Test names and passwords only.
-// Ordinary names follow the sign-up rule (5 to 15 lower case letters and
-// digits).
+// Ordinary names follow the sign-up rule (5 to 15 lower-case letters,
+// digits and hyphens, no hyphen at either end or two in a row).
 //   service   the service account (MQTT_USER), a superuser
 //   admin     an account with the broker's superuser flag other than the
 //             service account (a legacy superuser; from 0.62 the website's
@@ -10,6 +10,8 @@
 //   alice     an ordinary account
 //   bobby     a second account, the other account in every row
 //   alice2    a username that alice is a prefix of
+//   alicex    alice-x: a username with a hyphen, alice's name with a
+//             hyphenated suffix
 //   platform  an account named like the service's availability level
 //   coldcheck1  an account first used by the cache check, so nothing is
 //             cached for it
@@ -38,6 +40,7 @@ const PRINCIPALS = [
   { id: 'alice', username: 'alice', password: 'Alice-Test-Password-1' },
   { id: 'bobby', username: 'bobby', password: 'Bobby-Test-Password-1' },
   { id: 'alice2', username: 'alice2', password: 'Alice2-Test-Password-1' },
+  { id: 'alicex', username: 'alice-x', password: 'Alicex-Test-Password-1' },
   {
     id: 'platform',
     username: 'platform',
@@ -95,5 +98,5 @@ const GRANT_CANDIDATE = {
   password: 'Owner-Test-Password-1',
 };
 // The accounts the self-check runs: those with ordinary access
-const ORDINARY = ['alice', 'bobby', 'alice2', 'platform', 'carolyn'];
+const ORDINARY = ['alice', 'bobby', 'alice2', 'alicex', 'platform', 'carolyn'];
 module.exports = { PRINCIPALS, SERVICE_USER, ORDINARY, byId, GRANT_CANDIDATE };

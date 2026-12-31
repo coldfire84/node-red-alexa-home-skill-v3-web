@@ -128,8 +128,8 @@ judged) and a reason.
   retained clears, subscribe exactly, with `+` and with `#`, and
   retained replay, on an account's own topics, a level deeper and the
   other account's (with its username and with wildcards at that level);
-  both ways round for names where one is a prefix of the other (`alice`,
-  `alice2`); and the two superusers.
+  both ways round for names where one is a prefix of the other (`alice`
+  and `alice2`, `alice` and `alice-x`); and the two superusers.
 - **Edge rows** are written by hand in `edgeRows()`: logins for every
   ordinary account, QoS 2, `availability/platform` (with retained Wills
   and clears from accounts and from `platform`, and the service's own),
@@ -137,7 +137,8 @@ judged) and a reason.
   and double slashes, case, wildcards and `%u` or `%c` inside topics,
   very long and very deep topics, an account's own ACL list (go-auth
   matches it as written: `%u` and `%c` are not replaced, and it grants
-  only its owner), and usernames with `/`, `+` and `#`.
+  only its owner), a username with a hyphen (`alice-x`) on its own
+  topics and on `alice`'s, and usernames with `/`, `+` and `#`.
 
 Principals are in `principals.js`; ordinary names follow the sign-up rule.
 The admin account has the website's admin flag, which is the broker's

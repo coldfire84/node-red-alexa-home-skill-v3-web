@@ -48,12 +48,12 @@ async function accountsAsync() {
       continue;
     made.push(p.id);
     // Sign-up (routes/default.js): Account.register with a random MQTT
-    // password. The username rule there (5 to 15 lower case letters and
-    // digits) is not applied: some principals test names it refuses
+    // password. The username rule there (5 to 15 lower-case letters,
+    // digits and hyphens) is not applied: some principals test names it refuses
     const account = await Account.register(
       new Account({
         username: p.username,
-        email: p.username.replace(/[^a-z0-9]/gi, '_') + '@example.test',
+        email: p.username.replace(/[^a-z0-9-]/gi, '_') + '@example.test',
         country: 'GB',
         region: 'Europe',
         password: 'unset',

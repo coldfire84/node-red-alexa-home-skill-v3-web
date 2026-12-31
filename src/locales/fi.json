@@ -132,8 +132,8 @@
   "register": {
     "heading": "Luo tili",
     "username": "Käyttäjätunnus",
-    "usernameTitle": "Käytä 5–15 merkkiä. Käytä vain pieniä kirjaimia a–z ja numeroita 0–9.",
-    "usernameHelp": "5–15 merkkiä, vain pienet kirjaimet a–z ja numerot 0–9. Käytät sitä kirjautumiseen täällä ja Node-REDissä.",
+    "usernameTitle": "Käytä 5–15 merkkiä. Käytä vain pieniä kirjaimia a–z, numeroita 0–9 ja yhdysmerkkejä, mutta ei kahta yhdysmerkkiä peräkkäin. Aloita ja lopeta kirjaimella tai numerolla.",
+    "usernameHelp": "5–15 merkkiä, vain pienet kirjaimet a–z, numerot 0–9 ja yhdysmerkit. Se alkaa ja päättyy kirjaimeen tai numeroon, eikä siinä ole kahta yhdysmerkkiä peräkkäin. Käytät sitä kirjautumiseen täällä ja Node-REDissä.",
     "email": "Sähköpostiosoite",
     "emailTitle": "Sähköpostiosoite.",
     "emailHelp": "Lähetämme tähän osoitteeseen linkin, jolla se vahvistetaan.",

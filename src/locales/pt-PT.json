@@ -73,8 +73,8 @@
   },
   "register": {
     "username": "Nome de utilizador",
-    "usernameTitle": "Utilize de 5 a 15 caracteres. Utilize apenas letras minúsculas a-z e números 0-9.",
-    "usernameHelp": "De 5 a 15 caracteres, utilizando apenas letras minúsculas a-z e números 0-9. Utiliza-o para iniciar sessão aqui e no Node-RED.",
+    "usernameTitle": "Utilize de 5 a 15 caracteres. Utilize apenas letras minúsculas a-z, números 0-9 e hífenes, sem dois hífenes seguidos. Comece e termine com uma letra ou um número.",
+    "usernameHelp": "De 5 a 15 caracteres, utilizando apenas letras minúsculas a-z, números 0-9 e hífenes. Começa e termina com uma letra ou um número e não tem dois hífenes seguidos. Utiliza-o para iniciar sessão aqui e no Node-RED.",
     "emailHelp": "Enviamos uma ligação para este endereço para o verificar.",
     "countryHelp": "Tem de corresponder ao país da conta Amazon que utiliza com a Alexa.",
     "password": "Palavra-passe",
