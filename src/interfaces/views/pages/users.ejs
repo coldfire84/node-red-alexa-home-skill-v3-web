@@ -150,7 +150,7 @@
                   <p class="fig-note">The service account has no actions here.</p>
                 <% } else { %>
                 <div class="acts-col">
-                  <a class="btn-c sm" href="/admin/user-devices?q=<%= encodeURIComponent(a.username) %>">View devices</a>
+                  <a class="btn-c sm" href="/admin/user-devices?account=<%= encodeURIComponent(a.username) %>">View devices</a>
                   <button type="button" class="btn-c sm" onclick="editAccount('<%= a._id %>')">Edit</button>
                   <% if (a.role !== 'admin' || String(a._id) !== String(user._id)) { %>
                     <% if (a.active === false) { %><button type="button" class="btn-c sm" onclick="toggleActive('<%= a._id %>', true)">Enable</button><% } else { %><button type="button" class="btn-c sm" onclick="toggleActive('<%= a._id %>', false)">Disable</button><% } %>
@@ -169,7 +169,7 @@
     </div>
     <div class="tbl-foot">
       <span><%= fmt(from) %>–<%= fmt(to) %> of <%= fmt(L.total) %></span>
-      <nav class="pager" aria-label="Pages">
+      <nav class="tbl-pages" aria-label="Pages">
         <% if (L.page > 1) { %><a class="btn-c sm" href="<%= qs({ page: L.page - 1 }) %>">Previous</a><% } else { %><span class="btn-c sm" aria-disabled="true">Previous</span><% } %>
         <% if (L.page < L.pages) { %><a class="btn-c sm" href="<%= qs({ page: L.page + 1 }) %>">Next</a><% } else { %><span class="btn-c sm" aria-disabled="true">Next</span><% } %>
       </nav>

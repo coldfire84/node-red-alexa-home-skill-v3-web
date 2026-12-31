@@ -453,44 +453,69 @@ router.post(
   }
 );
 ///////////////////////////////////////////////////////////////////////////
-// User Devices
+// Devices: the figures from the last Refresh analytics run, views, search,
+// a category filter and a sortable table (live), newest first. No device
+// state on the page
 ///////////////////////////////////////////////////////////////////////////
-router.get(
-  '/user-devices',
-  defaultLimiter,
-  ensureAuthenticated,
-  async (req, res) => {
-    try {
-      if (adminRole.isAdmin(req.user)) {
-        // sendPageViewUid(req.path, 'User Device Admin', req.ip, req.user.username, req.headers['user-agent']);
-        const limit = 100;
-        const page = req.query.page || 1;
-        const offset = parseInt((page - 1) * limit);
-        const devices = await Devices.find().skip(offset).limit(limit);
-        const count = await Devices.countDocuments();
-        const pages = Math.ceil(count / limit);
-        const current = Math.ceil(page);
-        res.render('pages/user-devices', {
-          user: req.user,
-          devices: devices,
-          devicecount: count,
-          brand: process.env.BRAND,
-          title: 'Devices | ' + process.env.BRAND,
-          current,
-          pages,
-        });
-      } else {
-        res.redirect(403, '/');
-      }
-    } catch (e) {
-      logger.log(
-        'error',
-        '[Admin Devices] Error rendering page, error: ' + e.stack
-      );
-      res.status(500).send('Error rendering page!');
+const DEVICE_VIEWS = ['all', 'reporting', 'silent'];
+const DEVICE_SORTS = { id: 'endpointId', account: 'username', name: 'friendlyName' };
+router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res) => {
+  try {
+    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    const filters = { all: {}, reporting: { reportState: true }, silent: { reportState: { $ne: true } } };
+    const view = DEVICE_VIEWS.includes(req.query.view) ? req.query.view : 'all';
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    const account = String(req.query.account || '').trim().slice(0, 100);
+    const category = /^[A-Z_]{1,40}$/.test(String(req.query.category || '')) ? String(req.query.category) : '';
+    const sort = DEVICE_SORTS[req.query.sort] ? req.query.sort : 'id';
+    const dir = req.query.dir === 'asc' || req.query.dir === 'desc' ? req.query.dir : sort === 'id' ? 'desc' : 'asc';
+    const compact = req.query.density === 'compact';
+    const limit = compact ? 100 : 50;
+    const match = [filters[view]];
+    if (q) {
+      const re = new RegExp('^' + escapeRegExp(q), 'i');
+      match.push({ $or: [{ username: re }, { friendlyName: re }] });
     }
+    if (account) match.push({ username: account });
+    if (category) match.push({ displayCategories: category });
+    const where = { $and: match };
+    const [total, counts, stored] = await Promise.all([
+      Devices.countDocuments(where),
+      Promise.all(DEVICE_VIEWS.map((v) => Devices.countDocuments(filters[v]))),
+      adminStats.storedAsync(),
+    ]);
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(pages, Math.max(1, parseInt(req.query.page, 10) || 1));
+    const devices = await Devices.find(where, {
+      username: 1,
+      endpointId: 1,
+      friendlyName: 1,
+      capabilities: 1,
+      displayCategories: 1,
+      reportState: 1,
+    })
+      .sort({ [DEVICE_SORTS[sort]]: dir === 'asc' ? 1 : -1, _id: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .maxTimeMS(20000)
+      .lean();
+    res.render('pages/user-devices', {
+      user: req.user,
+      devices,
+      F: require('../services/admin-format'),
+      stats: stored,
+      charts,
+      categories: stored && stored.devices ? stored.devices.categories.map((c) => c.name).filter((n) => /^[A-Z_]+$/.test(n)) : [],
+      counts: Object.fromEntries(DEVICE_VIEWS.map((v, i) => [v, counts[i]])),
+      list: { view, q, account, category, sort, dir, compact, page, pages, total, limit },
+      brand: process.env.BRAND,
+      title: 'Devices | ' + process.env.BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Devices] Error rendering page', { error: e && e.name });
+    res.status(500).send('Error rendering page!');
   }
-);
+});
 ///////////////////////////////////////////////////////////////////////////
 // Services (Put)
 ///////////////////////////////////////////////////////////////////////////

@@ -56,15 +56,6 @@
   const SOURCE_LABELS = { any: 'Any', alexa: 'Alexa', google: 'Google', nodeRed: 'Bridge', portal: 'Website' };
   const PLATFORM_LABELS = { alexa: 'Alexa', google: 'Google' };
   const NOTIFY_LABELS = { sent: 'Notifications accepted', failed: 'Notifications failed', skipped: 'Notifications skipped (platform not linked)' };
-  const fold = (rows, keep) => {
-    if (rows.length <= keep + 1) return rows;
-    const rest = rows.slice(keep);
-    const other = { name: 'Other (' + rest.length + ')', count: 0 };
-    for (const r of rest) other.count += r.count || 0;
-    return rows.slice(0, keep).concat([other]);
-  };
-  const countBars = (rows) => rows.map((r) => ({ name: r.name, values: [r.count] }));
-  const neutral = [{ name: 'Devices', cls: 'viz-neutral' }];
 -%>
 <main id="main" class="con admin-page">
 <div id="admin-stats">
@@ -485,66 +476,7 @@
     </div>
   </section>
 
-  <section class="pnl" id="devices-figures" aria-labelledby="devices-figures-h">
-    <div class="pnl-h"><h2 id="devices-figures-h">Devices</h2></div>
-    <div class="pnl-b legacy">
-    <div id="devices">
-      <dl class="figures">
-        <div><dt>Devices</dt><dd><%= fmt(d.total) %></dd></div>
-        <div><dt>Accounts with devices</dt><dd><%= fmt(d.accountsWithDevices) %></dd></div>
-        <div><dt>Devices per account, median</dt><dd><%= fmt(d.perAccount.median) %></dd></div>
-        <div><dt>Report state on</dt><dd><%= fmt(d.reportState.on) %></dd></div>
-        <div><dt>With a problem</dt><dd><%= fmt(d.withProblems) %></dd></div>
-      </dl>
-      <div class="stats-grid">
-        <figure class="stats-figure">
-          <figcaption><h3>Devices by display category</h3></figcaption>
-          <%- charts.barChart({ id: 'categories', rows: countBars(fold(d.categories, 10)), series: neutral, label: 'Devices by display category, most first', unit: 'devices' }) %>
-        </figure>
-        <figure class="stats-figure">
-          <figcaption><h3>Devices by capability</h3></figcaption>
-          <%- charts.barChart({ id: 'capabilities', rows: countBars(fold(d.capabilities, 10)), series: neutral, label: 'Devices by capability, most first', unit: 'devices' }) %>
-        </figure>
-        <figure class="stats-figure">
-          <figcaption><h3>Devices with problems, by rule</h3></figcaption>
-          <% if (d.problems.length) { %>
-            <%- charts.barChart({ id: 'problems', rows: countBars(fold(d.problems, 10)), series: neutral, label: 'Devices with problems, by rule, most first', unit: 'devices' }) %>
-          <% } else { %><p class="stats-empty">No device has a problem.</p><% } %>
-        </figure>
-        <figure class="stats-figure">
-          <figcaption><h3>Accounts by linked platform</h3></figcaption>
-          <%- charts.barChart({ id: 'linked', rows: [['alexaOnly', 'Alexa only'], ['googleOnly', 'Google only'], ['both', 'Alexa and Google'], ['neither', 'Neither']].map(function (r) { return { name: r[1], values: [a.linked[r[0]]] }; }).sort(function (x, y) { return y.values[0] - x.values[0]; }), series: [{ name: 'Accounts', cls: 'viz-neutral' }], label: 'Accounts by linked platform, most first', unit: 'accounts', format: function (n) { return fmt(n) + ' (' + share(n, a.total) + ')'; } }) %>
-        </figure>
-      </div>
-      <details class="stats-table-toggle">
-        <summary>Table of all categories and capabilities</summary>
-        <div class="stats-grid">
-          <% [['Category', d.categories], ['Capability', d.capabilities]].forEach(function (list) { %>
-            <div class="table-responsive">
-              <table class="table table-sm stat-table">
-                <caption>By <%= list[0].toLowerCase() === 'category' ? 'display category' : 'capability' %></caption>
-                <thead><tr><th scope="col"><%= list[0] %></th><th scope="col" class="num">Devices</th></tr></thead>
-                <tbody>
-                  <% list[1].forEach(function (row) { %><tr><th scope="row"><%= row.name %></th><td class="num"><%= fmt(row.count) %></td></tr><% }); %>
-                </tbody>
-              </table>
-            </div>
-          <% }); %>
-        </div>
-      </details>
-    </div>
-    <details class="stats-how">
-      <summary>How this is counted</summary>
-      <ul>
-        <li>Every stored device is counted. Figures per account cover accounts with at least 1 device. The 90th percentile uses the nearest rank.</li>
-        <li>Categories and capabilities count each device once for each value. Values outside Amazon's published lists count as (other), so text that users type does not appear.</li>
-        <li>Each chart shows the first 10 rows and adds the rest together in one row. The table lists them all.</li>
-        <li>Problems are devices that break a rule in <code>device-rules.js</code>. These rules run when a device is saved. A device with several problems counts once for each rule and once in the total.</li>
-        <li>Linked platform means a platform the account has used since linking (<code>activeServices</code>).</li>
-      </ul>
-    </details>
-    </div>
-  </section>
+  
 
   <% if (count.preview) { %>
   <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/analytics?refresh=1">Count again</a></p>
