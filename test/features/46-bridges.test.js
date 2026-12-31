@@ -264,22 +264,19 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   );
 
-  await t.test(
-    'a missing TTL index stops recording',
-    async () => {
-      const user = await fixtures.createUser();
-      const s = setup({
-        collection: () => ({
-          createIndex: async () => {
-            throw new Error('no');
-          },
-        }),
-      });
-      assert.equal(await s.b.ensureIndexesAsync(), false);
-      s.b.handle(topic(user, A), online(), {});
-      assert.equal(s.b.summary().pending || 0, 0);
-    }
-  );
+  await t.test('a missing TTL index stops recording', async () => {
+    const user = await fixtures.createUser();
+    const s = setup({
+      collection: () => ({
+        createIndex: async () => {
+          throw new Error('no');
+        },
+      }),
+    });
+    assert.equal(await s.b.ensureIndexesAsync(), false);
+    s.b.handle(topic(user, A), online(), {});
+    assert.equal(s.b.summary().pending || 0, 0);
+  });
 
   await t.test(
     'nothing for an unknown username, the service account or a superuser',
@@ -338,7 +335,7 @@ module.exports = async (t, { fixtures, SRC }) => {
   });
 
   await t.test(
-    'early answers load offline and older add-in records only',
+    'early answers load every record, so a bridge stored as online waits for the replay',
     async () => {
       const user = await fixtures.createUser();
       const s = setup();
@@ -351,7 +348,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       );
       assert.deepEqual(
         mine.map((r) => r.bridgeId).sort(),
-        [B, 'legacy'].sort()
+        [A, B, 'legacy'].sort()
       );
       const legacy = await stored(user, 'legacy');
       assert.equal(legacy.lastTrafficAt.getTime(), s.time);
@@ -450,7 +447,9 @@ module.exports = async (t, { fixtures, SRC }) => {
       const user = await fixtures.createUser();
       const s = setup({
         accounts: Object.assign({}, createBridges().settings.accounts, {
-          deletedIdsAsync: async () => [user._id],
+          deletedIdBatches: async function* () {
+            yield [user._id];
+          },
         }),
       });
       await s.send(topic(user, A), online());
@@ -461,7 +460,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       const other = await fixtures.createUser();
       const s2 = setup({
         accounts: Object.assign({}, createBridges().settings.accounts, {
-          deletedIdsAsync: async () => [],
+          deletedIdBatches: async function* () {},
         }),
       });
       await s2.send(topic(other, A), online());
@@ -471,6 +470,11 @@ module.exports = async (t, { fixtures, SRC }) => {
       await s2.b.dailyAsync();
       assert.equal((await stored(other, A)).expireAt.getTime(), before);
       s2.b.connected();
+      // Nor before the replay after the connect is checked
+      await s2.b.dailyAsync();
+      assert.equal((await stored(other, A)).expireAt.getTime(), before);
+      await s2.send(topic(other, A), online());
+      await s2.b.reconcileAsync();
       await s2.b.dailyAsync();
       s2.b.stop();
       assert.equal(
@@ -486,7 +490,7 @@ module.exports = async (t, { fixtures, SRC }) => {
       const user = await fixtures.createUser();
       const s = setup({
         accounts: Object.assign({}, createBridges().settings.accounts, {
-          deletedIdsAsync: async () => [],
+          deletedIdBatches: async function* () {},
         }),
       });
       await s.send(topic(user, A), online());
@@ -530,18 +534,49 @@ module.exports = async (t, { fixtures, SRC }) => {
     async () => {
       const s = setup();
       await collection().deleteMany({});
-      assert.equal(await createBridges({ enabled: () => false }).fleetAsync(), null);
+      assert.equal(
+        await createBridges({ enabled: () => false }).fleetAsync(),
+        null
+      );
       const at = s.time;
       const rec = (i, o) =>
-        Object.assign({ username: 'fleet' + i, bridgeId: A, expireAt: new Date(at + DAY) }, o);
+        Object.assign(
+          { username: 'fleet' + i, bridgeId: A, expireAt: new Date(at + DAY) },
+          o
+        );
       await collection().insertMany([
-        rec(1, { status: 'online', version: '0.5.2', since: new Date(at - 3 * DAY) }),
-        rec(2, { status: 'online', version: '0.5.2', since: new Date(at - DAY) }),
+        rec(1, {
+          status: 'online',
+          version: '0.5.2',
+          since: new Date(at - 3 * DAY),
+        }),
+        rec(2, {
+          status: 'online',
+          version: '0.5.2',
+          since: new Date(at - DAY),
+        }),
         rec(3, { status: 'online', version: '0.5.0', since: new Date(at) }),
-        rec(4, { status: 'offline', version: '0.5.2', since: new Date(at - 2 * DAY) }),
-        rec(5, { status: 'offline', version: '0.5.2', since: new Date(at - 60 * 1000) }),
-        rec(6, { status: 'unknown', version: '0.5.2', since: new Date(at - 5 * DAY) }),
-        { username: 'fleet7', bridgeId: 'legacy', status: 'unknown', expireAt: new Date(at + DAY) },
+        rec(4, {
+          status: 'offline',
+          version: '0.5.2',
+          since: new Date(at - 2 * DAY),
+        }),
+        rec(5, {
+          status: 'offline',
+          version: '0.5.2',
+          since: new Date(at - 60 * 1000),
+        }),
+        rec(6, {
+          status: 'unknown',
+          version: '0.5.2',
+          since: new Date(at - 5 * DAY),
+        }),
+        {
+          username: 'fleet7',
+          bridgeId: 'legacy',
+          status: 'unknown',
+          expireAt: new Date(at + DAY),
+        },
       ]);
       const fleet = await s.b.fleetAsync();
       assert.deepEqual(fleet, {

@@ -82,6 +82,9 @@ const WINDOW_MS = 30 * SECOND_MS;
 const PER_SECOND = 50;
 const RECONCILE_MS = 2 * MINUTE_MS;
 const MAX_BRIDGES = 20;
+// Early answers read at most this many records at start, within LOAD_MS
+const LOAD_MAX = 200000;
+const LOAD_MS = 30 * SECOND_MS;
 const MAX_PENDING = 100000;
 const MAX_LOOKUPS = 100000;
 const LOOKUP_MS = 10 * MINUTE_MS;
@@ -116,8 +119,25 @@ function defaultAccounts() {
       if (await DeletedAccount().exists({ _id: account._id })) return null;
       return account;
     },
-    deletedIdsAsync: async () =>
-      (await DeletedAccount().find({}).select('_id').lean()).map((d) => d._id),
+    // The ids of deleted accounts, size at a time
+    deletedIdBatches: async function* (size) {
+      const cursor = DeletedAccount()
+        .find({})
+        .select('_id')
+        .lean()
+        .batchSize(size)
+        .maxTimeMS(60000)
+        .cursor();
+      let batch = [];
+      for await (const d of cursor) {
+        batch.push(d._id);
+        if (batch.length >= size) {
+          yield batch;
+          batch = [];
+        }
+      }
+      if (batch.length) yield batch;
+    },
   };
 }
 
@@ -186,9 +206,37 @@ function createBridges(options = {}) {
   let reconcileTimer = null;
   let dailyTimer = null;
   let writing = null;
+  // Writes outside the queue (legacy records, an export's flush), which
+  // idleAsync waits for as well, so none lands after a deletion's removal
+  const sideWrites = new Set();
+  function track(promise) {
+    sideWrites.add(promise);
+    promise.then(
+      () => sideWrites.delete(promise),
+      () => sideWrites.delete(promise)
+    );
+    return promise;
+  }
   // True once the TTL index is known to be missing: nothing is recorded,
   // since nothing would expire
   let ttlMissing = false;
+  // True once the TTL index is known to exist. Every write waits for it
+  // (ttlOkAsync), so nothing is written that would not expire
+  let ttlReady = false;
+  let ttlCheck = null;
+  function ttlOkAsync() {
+    if (ttlReady) return Promise.resolve(true);
+    if (!ttlCheck)
+      ttlCheck = ensureIndexesAsync()
+        .then(
+          () => ttlReady,
+          () => false
+        )
+        .finally(() => {
+          if (!ttlReady) ttlCheck = null;
+        });
+    return ttlCheck;
+  }
 
   // ------------------------------------------------------------ fences
 
@@ -277,6 +325,9 @@ function createBridges(options = {}) {
   // rest of the second
   async function drain() {
     drainTimer = null;
+    if (writing) return;
+    // Nothing is written before the TTL index is known to exist
+    if (!(await ttlOkAsync())) return;
     if (writing) return;
     const started = now();
     let done = 0;
@@ -445,10 +496,14 @@ function createBridges(options = {}) {
    * An older add-in answers for the account (services/fast-answers.js
    * noteLegacy, at most once an hour). Never rejects.
    */
-  async function noteLegacyAsync(username, at) {
+  function noteLegacyAsync(username, at) {
+    return track(legacyWriteAsync(username, at));
+  }
+  async function legacyWriteAsync(username, at) {
     try {
       if (!settings.enabled() || ttlMissing || fenced(fenceNames, username))
         return;
+      if (!(await ttlOkAsync())) return;
       const account = await accountOfAsync(username);
       if (!account || fenced(fenceIds, String(account._id))) return;
       const when = at instanceof Date ? at : new Date(now());
@@ -579,13 +634,18 @@ function createBridges(options = {}) {
 
   // ------------------------------------------------------------ reading
 
-  /** Records for early answers: offline and legacy (fast-answers.js). */
+  /**
+   * Records for early answers (fast-answers.js): every record, so a bridge
+   * stored as online or unknown keeps its account waiting until the replay
+   * confirms it. At most LOAD_MAX, read in batches, within LOAD_MS.
+   */
   async function loadAsync() {
     if (!settings.enabled()) return [];
-    return settings
+    const out = [];
+    const cursor = settings
       .collection()
       .find(
-        { $or: [{ status: 'offline' }, { bridgeId: LEGACY }] },
+        {},
         {
           projection: {
             username: 1,
@@ -594,10 +654,13 @@ function createBridges(options = {}) {
             since: 1,
             lastTrafficAt: 1,
           },
+          limit: LOAD_MAX,
+          maxTimeMS: LOAD_MS,
         }
       )
-      .batchSize(1000)
-      .toArray();
+      .batchSize(1000);
+    for await (const doc of cursor) out.push(doc);
+    return out;
   }
 
   /**
@@ -637,7 +700,11 @@ function createBridges(options = {}) {
   }
 
   /** Writes what is held for the account now (before an export). */
-  async function flushAccountAsync(username) {
+  function flushAccountAsync(username) {
+    return track(flushWritesAsync(username));
+  }
+  async function flushWritesAsync(username) {
+    if (!(await ttlOkAsync())) return;
     if (writing) await writing.catch(() => {});
     for (const [key, entry] of [...pending]) {
       if (entry.username !== username) continue;
@@ -686,13 +753,10 @@ function createBridges(options = {}) {
 
   /** Resolves when no write is under way (at most ms). */
   function idleAsync(ms = 10000) {
-    if (!writing) return Promise.resolve(true);
+    if (!writing && sideWrites.size === 0) return Promise.resolve(true);
     let timer;
     return Promise.race([
-      writing.then(
-        () => true,
-        () => true
-      ),
+      Promise.allSettled([writing, ...sideWrites]).then(() => true),
       new Promise((resolve) => {
         timer = setTimeout(() => resolve(false), ms);
         if (timer.unref) timer.unref();
@@ -708,24 +772,22 @@ function createBridges(options = {}) {
     const at = now();
     // Only while the web can see the broker: a bridge marked online is
     // not renewed on a status the service cannot confirm
-    const moved = view.connected
-      ? await collection.updateMany(
-          { status: 'online' },
-          { $set: { expireAt: new Date(at + KEEP_MS) } }
-        )
-      : { modifiedCount: 0 };
+    const moved =
+      view.connected && view.reconciled
+        ? await collection.updateMany(
+            { status: 'online' },
+            { $set: { expireAt: new Date(at + KEEP_MS) } }
+          )
+        : { modifiedCount: 0 };
     // Periods older than 30 days go, also from records not written lately
     const trimmedAt = new Date(at);
     const old = await collection.updateMany(
       { 'history.off': { $lt: new Date(at - HISTORY_MS) } },
       [{ $set: { history: trimmed('$history', trimmedAt) } }]
     );
-    const ids = await settings.accounts.deletedIdsAsync();
     let removed = 0;
-    for (let i = 0; i < ids.length; i += 1000) {
-      const result = await collection.deleteMany({
-        accountId: { $in: ids.slice(i, i + 1000) },
-      });
+    for await (const ids of settings.accounts.deletedIdBatches(1000)) {
+      const result = await collection.deleteMany({ accountId: { $in: ids } });
       removed += result.deletedCount || 0;
     }
     return {
@@ -848,8 +910,10 @@ function createBridges(options = {}) {
         { expireAfterSeconds: 0, name: 'bridges_ttl' }
       );
       ttlMissing = false;
+      ttlReady = true;
     } catch (e) {
       ttlMissing = true;
+      ttlReady = false;
       logger.log(
         'error',
         '[Bridges] Could not create the TTL index: bridges are not recorded'
