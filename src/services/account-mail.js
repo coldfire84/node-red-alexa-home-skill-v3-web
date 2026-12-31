@@ -251,13 +251,15 @@ function whenIdle() {
 }
 
 /**
- * Answers with status and text (plain text) no sooner than settings.floorMs
- * after started (ms), then runs job, if given, after the answer.
+ * Answers with status and text (plain text, or JSON when text is an
+ * object) no sooner than settings.floorMs after started (ms), then runs
+ * job, if given, after the answer.
  */
 async function answerAsync(res, started, status, text, job) {
   const wait = started + settings.floorMs - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  res.status(status).type('text/plain').send(text);
+  if (text && typeof text === 'object') res.status(status).json(text);
+  else res.status(status).type('text/plain').send(text);
   if (job) later(job);
 }
 

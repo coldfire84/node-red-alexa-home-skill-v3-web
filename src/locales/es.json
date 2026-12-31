@@ -132,8 +132,9 @@
   "register": {
     "heading": "Crear una cuenta",
     "username": "Nombre de usuario",
-    "usernameTitle": "Usa de 5 a 15 caracteres. Usa solo letras minúsculas a-z, números 0-9 y guiones, sin dos guiones seguidos. Empieza y termina con una letra o un número.",
     "usernameHelp": "De 5 a 15 caracteres, solo con letras minúsculas a-z, números 0-9 y guiones. Empieza y termina con una letra o un número y no lleva dos guiones seguidos. Lo usarás para iniciar sesión aquí y en Node-RED.",
+    "problemTitle": "Hay un problema",
+    "errorPrefix": "Error:",
     "email": "Dirección de correo electrónico",
     "emailTitle": "Una dirección de correo electrónico.",
     "emailHelp": "Te enviaremos un enlace a esta dirección para verificarla.",
@@ -785,6 +786,12 @@
     "resetMaybeSent": "Si {{email}} pertenece a una cuenta, te llegará un enlace para restablecer la contraseña. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
     "verifyMaybeSent": "Si {{email}} pertenece a una cuenta que aún no está verificada, te llegará un enlace nuevo. ¿Ya está verificada? Inicia sesión.",
     "usernameExists": "Este nombre de usuario ya está en uso. Elige otro.",
+    "usernameMissing": "Introduce un nombre de usuario.",
+    "usernameLength": "El nombre de usuario debe tener de 5 a 15 caracteres.",
+    "usernameCharacters": "El nombre de usuario solo puede tener letras minúsculas a-z, números 0-9 y guiones.",
+    "usernameHyphens": "El nombre de usuario debe empezar y terminar con una letra o un número, sin dos guiones seguidos.",
+    "signUpEmailFormat": "Introduce una dirección de correo electrónico con el formato correcto, con una @ y un dominio.",
+    "passwordMissing": "Introduce una contraseña.",
     "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo."
   },
   "email": {

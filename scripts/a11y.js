@@ -81,6 +81,24 @@ const STATES = [
   { name: 'sign-in', url: '/login' },
   { name: 'register', url: '/new-user' },
   {
+    // The form sent empty: the summary of problems and one above each field
+    name: 'register-problems',
+    url: '/new-user',
+    run: "document.getElementById('submit').click(); await wait(1500);",
+  },
+  {
+    // A taken username (the admin test account's), so no account is
+    // created
+    name: 'register-username-taken',
+    url: '/new-user',
+    run:
+      "const v = (id, x) => { document.getElementById(id).value = x; }; v('username', " +
+      JSON.stringify(ADMIN) +
+      "); v('email', 'a11y-check@example.test'); v('country', 'United Kingdom'); v('country_code', 'gb'); v('password', " +
+      JSON.stringify(PASSWORD) +
+      "); document.getElementById('submit').click(); await wait(1500);",
+  },
+  {
     // The "Check your email" state the page shows once the account is made
     // (as register.js shows it; no account is created by this check)
     name: 'register-done',

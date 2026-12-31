@@ -132,8 +132,9 @@
   "register": {
     "heading": "Crea un account",
     "username": "Nome utente",
-    "usernameTitle": "Usa da 5 a 15 caratteri. Usa solo lettere minuscole a-z, numeri 0-9 e trattini, mai due trattini di seguito. Inizia e finisci con una lettera o un numero.",
     "usernameHelp": "Da 5 a 15 caratteri, solo lettere minuscole a-z, numeri 0-9 e trattini. Inizia e finisce con una lettera o un numero e non ha mai due trattini di seguito. Lo usi per accedere qui e in Node-RED.",
+    "problemTitle": "C'è un problema",
+    "errorPrefix": "Errore:",
     "email": "Indirizzo email",
     "emailTitle": "Un indirizzo email.",
     "emailHelp": "Inviamo un link a questo indirizzo per verificarlo.",
@@ -785,6 +786,12 @@
     "resetMaybeSent": "Se {{email}} appartiene a un account, è in arrivo un link per reimpostare la password. Può volerci qualche minuto, quindi controlla anche la cartella spam.",
     "verifyMaybeSent": "Se {{email}} appartiene a un account ancora da verificare, è in arrivo un nuovo link. Già verificato? Accedi.",
     "usernameExists": "Questo nome utente è già in uso. Scegline un altro.",
+    "usernameMissing": "Inserisci un nome utente.",
+    "usernameLength": "Il nome utente deve avere da 5 a 15 caratteri.",
+    "usernameCharacters": "Il nome utente può contenere solo lettere minuscole a-z, numeri 0-9 e trattini.",
+    "usernameHyphens": "Il nome utente deve iniziare e finire con una lettera o un numero, senza due trattini di seguito.",
+    "signUpEmailFormat": "Inserisci un indirizzo email nel formato giusto, con una @ e un dominio.",
+    "passwordMissing": "Inserisci una password.",
     "pageExpired": "Questa pagina è scaduta. Ricaricala e riprova."
   },
   "email": {

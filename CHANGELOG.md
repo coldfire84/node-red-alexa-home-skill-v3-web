@@ -44,6 +44,10 @@ Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0
   lower-case letters, numbers and hyphens, starts and ends with a letter
   or number, and has no two hyphens in a row. Existing usernames are
   unchanged.
+- A failed sign-up lists every problem in a summary at the top of the
+  form, each linked to its field, and shows each one again above its
+  field, which is marked. Each message says what to change. A username
+  problem no longer looks like a password problem.
 
 ### Operator
 

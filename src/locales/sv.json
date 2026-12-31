@@ -132,8 +132,9 @@
   "register": {
     "heading": "Skapa ett konto",
     "username": "Användarnamn",
-    "usernameTitle": "Använd 5 till 15 tecken. Använd endast gemener a–z, siffror 0–9 och bindestreck, men aldrig två bindestreck i rad. Börja och sluta med en bokstav eller siffra.",
     "usernameHelp": "5 till 15 tecken, endast gemener a–z, siffror 0–9 och bindestreck. Det börjar och slutar med en bokstav eller siffra och har aldrig två bindestreck i rad. Du använder det för att logga in här och i Node-RED.",
+    "problemTitle": "Det finns ett problem",
+    "errorPrefix": "Fel:",
     "email": "E-postadress",
     "emailTitle": "En e-postadress.",
     "emailHelp": "Vi skickar en länk till adressen för att verifiera den.",
@@ -776,6 +777,12 @@
     "resetMaybeSent": "Om {{email}} hör till ett konto är en länk för att återställa lösenordet på väg. Det kan ta några minuter, så kolla även skräppostmappen.",
     "verifyMaybeSent": "Om {{email}} hör till ett konto som fortfarande behöver verifieras är en ny länk på väg. Redan verifierat? Logga in.",
     "usernameExists": "Det här användarnamnet är upptaget. Välj ett annat.",
+    "usernameMissing": "Ange ett användarnamn.",
+    "usernameLength": "Användarnamnet måste ha 5 till 15 tecken.",
+    "usernameCharacters": "Användarnamnet får bara innehålla gemener a–z, siffror 0–9 och bindestreck.",
+    "usernameHyphens": "Användarnamnet måste börja och sluta med en bokstav eller siffra och får inte ha två bindestreck i rad.",
+    "signUpEmailFormat": "Ange en e-postadress i rätt format, med @ och en domän.",
+    "passwordMissing": "Ange ett lösenord.",
     "pageExpired": "Sidan har gått ut. Ladda om den och försök igen."
   },
   "email": {

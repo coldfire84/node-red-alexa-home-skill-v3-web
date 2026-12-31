@@ -126,8 +126,8 @@ var mqtt_user = config.get().MQTT_USER;
 let passwordRegExp =
   /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
 // 5 to 15 lower-case letters, numbers and hyphens, starting and ending
-// with a letter or number, with no two hyphens in a row. The sign-up form
-// has the same pattern (fragments/register.ejs). A username is one MQTT
+// with a letter or number, with no two hyphens in a row. Checked here only
+// (the sign-up page shows what this route answers). A username is one MQTT
 // topic level (services/mqtt-topics.js), and a hyphen keeps it one.
 let usernameRegExp = /^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 ///////////////////////////////////////////////////////////////////////////
@@ -398,8 +398,32 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
   // does not depend on the address comes before it is looked up, so no
   // answer depends on it.
   const started = Date.now();
+  // The sign-up page asks for JSON (Accept: application/json): every
+  // problem, each with the field it is about when there is one
+  // ({ errors: [{ field, message }] }), so the page can list them and show
+  // each under its field. Other clients get the first problem as text, in
+  // the words they had before (legacy). No problem depends on whether the
+  // address has an account.
+  const wantsJson =
+    req.accepts(['text/plain', 'application/json']) === 'application/json';
+  const problems = (status, list, job) =>
+    accountMail.answerAsync(
+      res,
+      started,
+      status,
+      wantsJson
+        ? {
+            errors: list.map((p) =>
+              Object.assign(p.field ? { field: p.field } : {}, {
+                message: req.t(p.key, p.values),
+              })
+            ),
+          }
+        : req.t(list[0].legacy || list[0].key, list[0].values),
+      job
+    );
   const answer = (status, key, values, job) =>
-    accountMail.answerAsync(res, started, status, req.t(key, values), job);
+    problems(status, [{ key, values }], job);
   const sent = (job) =>
     accountMail.answerAsync(
       res,
@@ -412,27 +436,41 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
   try {
     // Each field is text: a list or an object (JSON, or form fields such
     // as country[]) is refused here, before the address is looked up, so
-    // a later step cannot fail on it for a new address only
+    // a later step cannot fail on it for a new address only. From the
+    // page, a field left out is an empty one.
     var body = req.body || {};
+    const value = (field) =>
+      body[field] === undefined && wantsJson ? '' : body[field];
     if (
       !['username', 'email', 'country', 'password'].every(
-        (field) => typeof body[field] === 'string'
+        (field) => typeof value(field) === 'string'
       )
     )
       return answer(400, 'api.requiredFields');
-    // Check password meets complexity requirements (for programmatic consumers)
-    if (passwordRegExp.test(req.body.password) == false)
-      return answer(400, 'api.passwordComplexity');
-    // Check email address format (for programmatic consumers)
-    if (!isEmailAddress(req.body.email)) return answer(400, 'api.emailFormat');
-    // Check username format (for programmatic consumers)
-    if (usernameRegExp.test(req.body.username) == false)
-      return answer(400, 'api.usernameFormat');
+    // Every field, in the form's order: username, email address, country,
+    // password
+    const found = [];
+    const usernameKey = usernameProblem(value('username'));
+    if (usernameKey)
+      found.push({
+        field: 'username',
+        key: usernameKey,
+        legacy: 'api.usernameFormat',
+      });
+    if (!isEmailAddress(value('email')))
+      found.push({
+        field: 'email',
+        key: value('email') ? 'api.signUpEmailFormat' : 'api.missingEmail',
+        legacy: 'api.emailFormat',
+      });
     // Get country from user supplied entry
     var userCountry = await countries.findByCountryCode(
-      String(req.body.country).toUpperCase()
+      value('country').toUpperCase()
     );
-    if (userCountry.statusCode != 200) {
+    // No country with that code (or none chosen)
+    if (userCountry.statusCode == 404)
+      found.push({ field: 'country', key: 'api.selectCountry' });
+    else if (userCountry.statusCode != 200) {
       logger.log(
         'error',
         '[New User] Creation failed, country status code: ' +
@@ -440,10 +478,17 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
       );
       return answer(500, 'api.creationFailed');
     }
+    if (passwordRegExp.test(value('password')) == false)
+      found.push({
+        field: 'password',
+        key: value('password') ? 'api.passwordComplexity' : 'api.passwordMissing',
+        legacy: 'api.passwordComplexity',
+      });
+    if (found.length) return problems(400, found);
     // Force new usernames to be lowercase, will also prevent duplicate usernames with case variances
     var username = req.body.username.toLowerCase();
     // Usernames are unique ignoring case (existing accounts may differ only by case)
-    if (await usernameTaken(username)) return usernameExists(answer);
+    if (await usernameTaken(username)) return usernameExists(problems);
     // Any account with this email address, ignoring case (also an address
     // an account is changing from, which stays theirs): the same answer,
     // and that address is told it already has an account
@@ -506,7 +551,7 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         await UsernameHold.holdAsync(username);
         return sent(told(winner));
       }
-      return usernameExists(answer);
+      return usernameExists(problems);
     }
     // The verification email, after the answer
     return sent(() => accountMail.verificationAsync(account, locale));
@@ -605,6 +650,15 @@ async function changeAddress(req, res, account, newAddress, set) {
   await emailChange.sendVerification(saved, options);
   return res.status(201).send(publicAccount(saved));
 }
+// Which part of the username rule a username breaks, as the message key
+// for it, or null when it keeps to the rule
+function usernameProblem(username) {
+  if (usernameRegExp.test(username)) return null;
+  if (username.length === 0) return 'api.usernameMissing';
+  if (username.length < 5 || username.length > 15) return 'api.usernameLength';
+  if (/[^a-z0-9-]/.test(username)) return 'api.usernameCharacters';
+  return 'api.usernameHyphens';
+}
 // An account has this username, ignoring case, or a sign-up with an
 // address that has an account holds it (models/username-hold.js). A hold
 // is read here only, so it never affects an account that exists
@@ -615,12 +669,12 @@ async function usernameTaken(username) {
 }
 // A taken username is reported, so the person can choose another (usernames
 // are not addresses): 409, before the address is looked up
-function usernameExists(answer) {
+function usernameExists(problems) {
   logger.log(
     'info',
     '[New User] Cannot create new user, user with username already exists'
   );
-  return answer(409, 'api.usernameExists');
+  return problems(409, [{ field: 'username', key: 'api.usernameExists' }]);
 }
 ///////////////////////////////////////////////////////////////////////////
 // Verify GET

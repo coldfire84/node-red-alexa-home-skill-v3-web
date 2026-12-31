@@ -132,8 +132,9 @@
   "register": {
     "heading": "Criar uma conta",
     "username": "Nome de usuário",
-    "usernameTitle": "Use de 5 a 15 caracteres. Use apenas letras minúsculas a-z, números 0-9 e hifens, sem dois hifens seguidos. Comece e termine com uma letra ou um número.",
     "usernameHelp": "De 5 a 15 caracteres, usando apenas letras minúsculas a-z, números 0-9 e hifens. Ele começa e termina com uma letra ou um número e não tem dois hifens seguidos. Você o usa para entrar aqui e no Node-RED.",
+    "problemTitle": "Há um problema",
+    "errorPrefix": "Erro:",
     "email": "Endereço de e-mail",
     "emailTitle": "Um endereço de e-mail.",
     "emailHelp": "Enviaremos um link para este endereço para verificá-lo.",
@@ -785,6 +786,12 @@
     "resetMaybeSent": "Se {{email}} pertencer a uma conta, um link para redefinir a senha está a caminho. Pode levar alguns minutos, então confira também a pasta de spam.",
     "verifyMaybeSent": "Se {{email}} pertencer a uma conta que ainda precisa ser verificada, um novo link está a caminho. Já verificou? Entre.",
     "usernameExists": "Este nome de usuário já está em uso. Escolha outro.",
+    "usernameMissing": "Digite um nome de usuário.",
+    "usernameLength": "O nome de usuário deve ter de 5 a 15 caracteres.",
+    "usernameCharacters": "O nome de usuário só pode ter letras minúsculas a-z, números 0-9 e hifens.",
+    "usernameHyphens": "O nome de usuário deve começar e terminar com uma letra ou um número, sem dois hifens seguidos.",
+    "signUpEmailFormat": "Digite um endereço de e-mail no formato certo, com um @ e um domínio.",
+    "passwordMissing": "Digite uma senha.",
     "pageExpired": "Esta página expirou. Recarregue e tente de novo."
   },
   "email": {

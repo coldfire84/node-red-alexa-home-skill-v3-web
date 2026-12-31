@@ -132,8 +132,9 @@
   "register": {
     "heading": "Créer un compte",
     "username": "Nom d'utilisateur",
-    "usernameTitle": "Utilisez de 5 à 15 caractères. Utilisez uniquement des lettres minuscules a-z, des chiffres 0-9 et des tirets, jamais deux tirets à la suite. Commencez et terminez par une lettre ou un chiffre.",
     "usernameHelp": "De 5 à 15 caractères, lettres minuscules a-z, chiffres 0-9 et tirets uniquement. Il commence et se termine par une lettre ou un chiffre, sans deux tirets à la suite. Il vous sert à vous connecter ici et dans Node-RED.",
+    "problemTitle": "Il y a un problème",
+    "errorPrefix": "Erreur :",
     "email": "Adresse e-mail",
     "emailTitle": "Une adresse e-mail.",
     "emailHelp": "Nous envoyons un lien à cette adresse pour la vérifier.",
@@ -785,6 +786,12 @@
     "resetMaybeSent": "Si {{email}} correspond à un compte, un lien pour réinitialiser le mot de passe est en route. Cela peut prendre quelques minutes. Pensez aussi à vérifier vos courriers indésirables.",
     "verifyMaybeSent": "Si {{email}} correspond à un compte qui reste à vérifier, un nouveau lien est en route. Déjà vérifié ? Connectez-vous.",
     "usernameExists": "Ce nom d'utilisateur est déjà pris. Choisissez-en un autre.",
+    "usernameMissing": "Saisissez un nom d'utilisateur.",
+    "usernameLength": "Le nom d'utilisateur doit comporter de 5 à 15 caractères.",
+    "usernameCharacters": "Le nom d'utilisateur ne peut contenir que des lettres minuscules a-z, des chiffres 0-9 et des tirets.",
+    "usernameHyphens": "Le nom d'utilisateur doit commencer et se terminer par une lettre ou un chiffre, sans deux tirets à la suite.",
+    "signUpEmailFormat": "Saisissez une adresse e-mail au bon format, avec un @ et un domaine.",
+    "passwordMissing": "Saisissez un mot de passe.",
     "pageExpired": "Cette page a expiré. Rechargez-la et réessayez."
   },
   "email": {

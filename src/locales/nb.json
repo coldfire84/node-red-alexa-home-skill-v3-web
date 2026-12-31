@@ -132,8 +132,9 @@
   "register": {
     "heading": "Opprett en konto",
     "username": "Brukernavn",
-    "usernameTitle": "Bruk 5 til 15 tegn. Bruk bare små bokstaver a–z, sifre 0–9 og bindestreker, men aldri to bindestreker etter hverandre. Start og slutt med en bokstav eller et siffer.",
     "usernameHelp": "5 til 15 tegn, bare små bokstaver a–z, sifre 0–9 og bindestreker. Det starter og slutter med en bokstav eller et siffer og har aldri to bindestreker etter hverandre. Du bruker det til å logge på her og i Node-RED.",
+    "problemTitle": "Det er et problem",
+    "errorPrefix": "Feil:",
     "email": "E-postadresse",
     "emailTitle": "En e-postadresse.",
     "emailHelp": "Vi sender en lenke til denne adressen for å bekrefte den.",
@@ -776,6 +777,12 @@
     "resetMaybeSent": "Hvis {{email}} hører til en konto, er en lenke for å tilbakestille passordet på vei. Det kan ta noen minutter, så sjekk også søppelpostmappen.",
     "verifyMaybeSent": "Hvis {{email}} hører til en konto som fortsatt må bekreftes, er en ny lenke på vei. Allerede bekreftet? Logg på.",
     "usernameExists": "Dette brukernavnet er tatt. Velg et annet.",
+    "usernameMissing": "Skriv inn et brukernavn.",
+    "usernameLength": "Brukernavnet må ha 5 til 15 tegn.",
+    "usernameCharacters": "Brukernavnet kan bare inneholde små bokstaver a–z, sifre 0–9 og bindestreker.",
+    "usernameHyphens": "Brukernavnet må starte og slutte med en bokstav eller et siffer og kan ikke ha to bindestreker etter hverandre.",
+    "signUpEmailFormat": "Skriv inn en e-postadresse i riktig format, med @ og et domene.",
+    "passwordMissing": "Skriv inn et passord.",
     "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen."
   },
   "email": {

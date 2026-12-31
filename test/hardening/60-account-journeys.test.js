@@ -324,7 +324,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
           html,
           /<div id="register-done-status" role="status" aria-live="polite"><\/div>/
         );
-        assert.match(html, /<div id="register-problem" role="alert"><\/div>/);
+        // Problems: a summary at the top of the form, with an alert
+        assert.match(html, /<div class="problem-summary" id="register-problems"[^>]*hidden>\s*<div role="alert">/);
         assert.match(
           html,
           /<button[^>]*id="register-resend"[^>]*type="button"/

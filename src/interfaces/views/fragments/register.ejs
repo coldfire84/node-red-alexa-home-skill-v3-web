@@ -1,27 +1,39 @@
+<%# A failed sign-up lists every problem in the summary at the top (focus
+    moves there; each links to its field) and shows each again above its
+    field. register.js fills both from the server's answer. -%>
+<div class="problem-summary" id="register-problems" tabindex="-1" data-prefix="<%= t('register.errorPrefix') %>" hidden>
+  <div role="alert">
+    <h2 class="problem-summary-title"><%= t('register.problemTitle') %></h2>
+    <ul class="problem-summary-list" id="register-problem-list"></ul>
+  </div>
+</div>
 <h1><%= t('register.heading') %></h1>
 <p class="auth-lead"><%= t('register.intro') %></p>
 <div class="field">
   <label for="username"><%= t('register.username') %></label>
-  <input type="text" id="username" name="username" pattern="^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$" class="form-control input-lower" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus title="<%= t('register.usernameTitle') %>" aria-describedby="usernameHelpBlock" autocomplete="username">
+  <p class="field-problem" id="username-problem" hidden></p>
+  <input type="text" id="username" name="username" class="form-control input-lower" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus aria-describedby="usernameHelpBlock" autocomplete="username">
   <p class="form-text" id="usernameHelpBlock"><%= t('register.usernameHelp') %></p>
 </div>
 <div class="field">
   <label for="email"><%= t('register.email') %></label>
-  <input type="email" id="email" class="form-control" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required title="<%= t('register.emailTitle') %>" aria-describedby="emailHelpBlock">
+  <p class="field-problem" id="email-problem" hidden></p>
+  <input type="email" id="email" name="email" class="form-control" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="emailHelpBlock">
   <p class="form-text" id="emailHelpBlock"><%= t('register.emailHelp') %></p>
 </div>
 <div class="field">
   <label for="country"><%= t('register.country') %></label>
-  <input type="text" id="country" class="form-control" required aria-describedby="countryHelpBlock">
+  <p class="field-problem" id="country-problem" hidden></p>
+  <input type="text" id="country" class="form-control" aria-describedby="countryHelpBlock">
   <input type="text" id="country_code" name="country_code" data-countrycodeinput="1" readonly="readonly" hidden>
   <p class="form-text" id="countryHelpBlock"><%= t('register.countryHelp') %></p>
 </div>
 <div class="field">
   <label for="password"><%= t('register.password') %></label>
-  <input type="password" id="password" name="password" pattern="(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$" class="form-control" autocomplete="new-password" required title="<%= t('register.passwordTitle') %>" aria-describedby="passwordHelpBlock">
+  <p class="field-problem" id="password-problem" hidden></p>
+  <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="passwordHelpBlock">
   <p class="form-text" id="passwordHelpBlock"><%= t('register.passwordHelp') %></p>
 </div>
-<div id="register-problem" role="alert"></div>
 <div class="auth-actions">
   <button class="btn-pill btn-ink" id="submit" type="submit" value="submit"><%= t('register.submit') %></button>
 </div>

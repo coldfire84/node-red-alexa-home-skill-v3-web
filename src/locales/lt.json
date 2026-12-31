@@ -132,8 +132,9 @@
   "register": {
     "heading": "Sukurkite paskyrą",
     "username": "Naudotojo vardas",
-    "usernameTitle": "Naudokite nuo 5 iki 15 simbolių. Naudokite tik mažąsias raides a–z, skaitmenis 0–9 ir brūkšnelius, bet ne du brūkšnelius iš eilės. Pradėkite ir baikite raide arba skaitmeniu.",
     "usernameHelp": "Nuo 5 iki 15 simbolių, tik mažosios raidės a–z, skaitmenys 0–9 ir brūkšneliai. Prasideda ir baigiasi raide arba skaitmeniu, be dviejų brūkšnelių iš eilės. Juo prisijungsite čia ir Node-RED.",
+    "problemTitle": "Yra problema",
+    "errorPrefix": "Klaida:",
     "email": "El. pašto adresas",
     "emailTitle": "El. pašto adresas.",
     "emailHelp": "Šiuo adresu atsiųsime nuorodą jam patvirtinti.",
@@ -794,6 +795,12 @@
     "resetMaybeSent": "Jei {{email}} priklauso paskyrai, slaptažodžio atkūrimo nuoroda jau siunčiama. Tai gali užtrukti kelias minutes, todėl patikrinkite ir šlamšto aplanką.",
     "verifyMaybeSent": "Jei {{email}} priklauso paskyrai, kurią dar reikia patvirtinti, nauja nuoroda jau siunčiama. Jau patvirtinta? Prisijunkite.",
     "usernameExists": "Šis naudotojo vardas užimtas. Pasirinkite kitą.",
+    "usernameMissing": "Įveskite naudotojo vardą.",
+    "usernameLength": "Naudotojo vardas turi būti nuo 5 iki 15 simbolių.",
+    "usernameCharacters": "Naudotojo varde gali būti tik mažosios raidės a–z, skaitmenys 0–9 ir brūkšneliai.",
+    "usernameHyphens": "Naudotojo vardas turi prasidėti ir baigtis raide arba skaitmeniu, be dviejų brūkšnelių iš eilės.",
+    "signUpEmailFormat": "Įveskite tinkamo formato el. pašto adresą su @ ženklu ir domenu.",
+    "passwordMissing": "Įveskite slaptažodį.",
     "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą."
   },
   "email": {

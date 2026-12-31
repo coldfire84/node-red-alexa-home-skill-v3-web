@@ -37,18 +37,20 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       .exec(new RegExp('<input[^>]*name="' + name + '"[^>]*>').exec(html)[0])[1]
       .replace(/&amp;/g, '&');
 
-  await t.test('the sign-up form has the same rule as the server', () => {
+  await t.test('the rule is checked in one place, on the server', () => {
     const html = fs.readFileSync(
       path.join(SRC, 'interfaces', 'views', 'fragments', 'register.ejs'),
       'utf8'
     );
-    const pattern = /id="username"[^>]*pattern="([^"]+)"/.exec(html)[1];
-    assert.equal(pattern, '^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$');
+    assert.doesNotMatch(html, /id="username"[^>]*pattern=/);
     const route = fs.readFileSync(
       path.join(SRC, 'routes', 'default.js'),
       'utf8'
     );
-    assert.ok(route.includes('/' + pattern + '/;'), 'usernameRegExp');
+    assert.ok(
+      route.includes('/^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;'),
+      'usernameRegExp'
+    );
   });
 
   const name = 'hy-' + tag + '-x';

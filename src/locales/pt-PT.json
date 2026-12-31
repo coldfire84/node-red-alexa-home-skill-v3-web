@@ -73,7 +73,6 @@
   },
   "register": {
     "username": "Nome de utilizador",
-    "usernameTitle": "Utilize de 5 a 15 caracteres. Utilize apenas letras minúsculas a-z, números 0-9 e hífenes, sem dois hífenes seguidos. Comece e termine com uma letra ou um número.",
     "usernameHelp": "De 5 a 15 caracteres, utilizando apenas letras minúsculas a-z, números 0-9 e hífenes. Começa e termina com uma letra ou um número e não tem dois hífenes seguidos. Utiliza-o para iniciar sessão aqui e no Node-RED.",
     "emailHelp": "Enviamos uma ligação para este endereço para o verificar.",
     "countryHelp": "Tem de corresponder ao país da conta Amazon que utiliza com a Alexa.",
@@ -407,6 +406,12 @@
     "resetMaybeSent": "Se {{email}} pertencer a uma conta, vai receber uma ligação para repor a palavra-passe. Pode demorar alguns minutos, por isso veja também a pasta de spam.",
     "verifyMaybeSent": "Se {{email}} pertencer a uma conta que ainda precisa de ser verificada, vai receber uma nova ligação. Já verificou? Inicie sessão.",
     "usernameExists": "Este nome de utilizador já está a ser usado. Escolha outro.",
+    "usernameMissing": "Introduza um nome de utilizador.",
+    "usernameLength": "O nome de utilizador deve ter de 5 a 15 caracteres.",
+    "usernameCharacters": "O nome de utilizador só pode ter letras minúsculas a-z, números 0-9 e hífenes.",
+    "usernameHyphens": "O nome de utilizador deve começar e terminar com uma letra ou um número, sem dois hífenes seguidos.",
+    "signUpEmailFormat": "Introduza um endereço de e-mail no formato correto, com um @ e um domínio.",
+    "passwordMissing": "Introduza uma palavra-passe.",
     "pageExpired": "Esta página expirou. Atualize-a e tente novamente."
   },
   "email": {

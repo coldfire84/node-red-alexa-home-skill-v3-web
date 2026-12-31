@@ -467,6 +467,18 @@ hr{border-color:var(--line);opacity:1}
 .auth .field{margin-top:16px}
 .auth .field label{display:block;font:500 15px/1.2 var(--f-text);color:var(--ink);margin-bottom:8px}
 .auth .field .form-text{margin-top:6px}
+/* A failed form (register.js): the summary of problems at the top, and each
+   problem above its field, which is marked by a bar and its border */
+.problem-summary{margin:0 0 24px;padding:16px 20px;border:2px solid var(--review);border-radius:14px;background:var(--review-soft)}
+.problem-summary:focus{outline:3px solid var(--arrive);outline-offset:3px}
+.problem-summary-title{margin:0 0 8px;font:600 18px/1.3 var(--f-text);color:var(--review)}
+.problem-summary-list{margin:0;padding-left:20px;color:var(--review)}
+.problem-summary-list li+li{margin-top:4px}
+.problem-summary-list a{color:var(--review);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.auth .field.has-problem{border-left:4px solid var(--review);padding-left:14px}
+.auth .field .field-problem{margin:0 0 8px;color:var(--review);font-size:15px;font-weight:600}
+.auth .field .form-control[aria-invalid=true]{border-color:var(--review)}
+.auth .field .form-control[aria-invalid=true]:focus{box-shadow:0 0 0 .25rem var(--review-soft)}
 .auth .auth-actions{display:grid;gap:10px;margin-top:24px}
 .auth .auth-actions .btn-pill{width:100%}
 .auth .auth-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
@@ -492,7 +504,7 @@ hr{border-color:var(--line);opacity:1}
 .register-done #register-done-email{color:var(--ink);overflow-wrap:anywhere}
 .register-done-steps{margin:0 0 16px;padding-left:20px;color:var(--ink-2)}
 .register-done-steps li{margin:6px 0}
-#register-problem .auth-message,#register-done-status .auth-message{margin:16px 0 0}
+#register-done-status .auth-message{margin:16px 0 0}
 
 /* Error pages */
 .error-page{max-width:640px}

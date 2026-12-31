@@ -132,8 +132,9 @@
   "register": {
     "heading": "Create an account",
     "username": "Username",
-    "usernameTitle": "Use 5 to 15 characters. Use only lower-case letters a-z, numbers 0-9 and hyphens, with no two hyphens in a row. Start and end with a letter or number.",
     "usernameHelp": "5 to 15 characters, using lower-case letters a-z, numbers 0-9 and hyphens only. It starts and ends with a letter or number and has no two hyphens in a row. You use it to sign in here and in Node-RED.",
+    "problemTitle": "There is a problem",
+    "errorPrefix": "Error:",
     "email": "Email address",
     "emailTitle": "An email address.",
     "emailHelp": "We send a link to this address to verify it.",
@@ -776,6 +777,12 @@
     "resetMaybeSent": "If {{email}} belongs to an account, a link to reset the password is on its way. It can take a few minutes, so check your spam folder too.",
     "verifyMaybeSent": "If {{email}} belongs to an account that still needs verifying, a new link is on its way. Already verified? Sign in.",
     "usernameExists": "This username is taken. Choose another one.",
+    "usernameMissing": "Enter a username.",
+    "usernameLength": "Username must be 5 to 15 characters.",
+    "usernameCharacters": "Username can only contain lower-case letters a-z, numbers 0-9 and hyphens.",
+    "usernameHyphens": "Username must start and end with a letter or number, with no two hyphens in a row.",
+    "signUpEmailFormat": "Enter an email address in the right format, with an @ sign and a domain.",
+    "passwordMissing": "Enter a password.",
     "pageExpired": "This page has expired. Reload it and try again."
   },
   "email": {

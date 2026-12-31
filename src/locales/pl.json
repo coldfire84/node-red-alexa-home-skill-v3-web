@@ -132,8 +132,9 @@
   "register": {
     "heading": "Załóż konto",
     "username": "Nazwa użytkownika",
-    "usernameTitle": "Użyj od 5 do 15 znaków. Używaj tylko małych liter a–z, cyfr 0–9 i łączników, ale nigdy dwóch łączników obok siebie. Zacznij i zakończ literą lub cyfrą.",
     "usernameHelp": "Od 5 do 15 znaków, tylko małe litery a–z, cyfry 0–9 i łączniki. Zaczyna się i kończy literą lub cyfrą i nie ma dwóch łączników obok siebie. Służy do logowania tutaj i w Node-RED.",
+    "problemTitle": "Wystąpił problem",
+    "errorPrefix": "Błąd:",
     "email": "Adres e-mail",
     "emailTitle": "Adres e-mail.",
     "emailHelp": "Wyślemy na ten adres link, aby go zweryfikować.",
@@ -794,6 +795,12 @@
     "resetMaybeSent": "Jeśli {{email}} należy do konta, link do zresetowania hasła jest już w drodze. Może to potrwać kilka minut, więc zajrzyj też do folderu spam.",
     "verifyMaybeSent": "Jeśli {{email}} należy do konta, które wciąż wymaga weryfikacji, nowy link jest już w drodze. Konto już zweryfikowane? Zaloguj się.",
     "usernameExists": "Ta nazwa użytkownika jest zajęta. Wybierz inną.",
+    "usernameMissing": "Wpisz nazwę użytkownika.",
+    "usernameLength": "Nazwa użytkownika musi mieć od 5 do 15 znaków.",
+    "usernameCharacters": "Nazwa użytkownika może zawierać tylko małe litery a–z, cyfry 0–9 i łączniki.",
+    "usernameHyphens": "Nazwa użytkownika musi zaczynać się i kończyć literą lub cyfrą i nie może mieć dwóch łączników obok siebie.",
+    "signUpEmailFormat": "Wpisz adres e-mail w poprawnym formacie, z @ i domeną.",
+    "passwordMissing": "Wpisz hasło.",
     "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie."
   },
   "email": {

@@ -132,8 +132,9 @@
   "register": {
     "heading": "Konto erstellen",
     "username": "Benutzername",
-    "usernameTitle": "Verwenden Sie 5 bis 15 Zeichen. Verwenden Sie nur Kleinbuchstaben a-z, Ziffern 0-9 und Bindestriche, aber nie zwei Bindestriche hintereinander. Beginnen und enden Sie mit einem Buchstaben oder einer Ziffer.",
     "usernameHelp": "5 bis 15 Zeichen, nur Kleinbuchstaben a–z, Ziffern 0–9 und Bindestriche. Er beginnt und endet mit einem Buchstaben oder einer Ziffer und hat nie zwei Bindestriche hintereinander. Damit melden Sie sich hier und in Node-RED an.",
+    "problemTitle": "Es gibt ein Problem",
+    "errorPrefix": "Fehler:",
     "email": "E-Mail-Adresse",
     "emailTitle": "Eine E-Mail-Adresse.",
     "emailHelp": "Wir senden einen Link an diese Adresse, um sie zu bestätigen.",
@@ -776,6 +777,12 @@
     "resetMaybeSent": "Wenn {{email}} zu einem Konto gehört, ist ein Link zum Zurücksetzen des Passworts unterwegs. Das kann ein paar Minuten dauern, sehen Sie also auch im Spam-Ordner nach.",
     "verifyMaybeSent": "Wenn {{email}} zu einem Konto gehört, das noch bestätigt werden muss, ist ein neuer Link unterwegs. Schon bestätigt? Melden Sie sich an.",
     "usernameExists": "Dieser Benutzername ist vergeben. Wählen Sie einen anderen.",
+    "usernameMissing": "Geben Sie einen Benutzernamen ein.",
+    "usernameLength": "Der Benutzername muss 5 bis 15 Zeichen lang sein.",
+    "usernameCharacters": "Der Benutzername darf nur Kleinbuchstaben a-z, Ziffern 0-9 und Bindestriche enthalten.",
+    "usernameHyphens": "Der Benutzername muss mit einem Buchstaben oder einer Ziffer beginnen und enden und darf keine zwei Bindestriche hintereinander haben.",
+    "signUpEmailFormat": "Geben Sie eine E-Mail-Adresse im richtigen Format ein, mit einem @ und einer Domain.",
+    "passwordMissing": "Geben Sie ein Passwort ein.",
     "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal."
   },
   "email": {

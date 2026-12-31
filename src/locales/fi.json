@@ -132,8 +132,9 @@
   "register": {
     "heading": "Luo tili",
     "username": "Käyttäjätunnus",
-    "usernameTitle": "Käytä 5–15 merkkiä. Käytä vain pieniä kirjaimia a–z, numeroita 0–9 ja yhdysmerkkejä, mutta ei kahta yhdysmerkkiä peräkkäin. Aloita ja lopeta kirjaimella tai numerolla.",
     "usernameHelp": "5–15 merkkiä, vain pienet kirjaimet a–z, numerot 0–9 ja yhdysmerkit. Se alkaa ja päättyy kirjaimeen tai numeroon, eikä siinä ole kahta yhdysmerkkiä peräkkäin. Käytät sitä kirjautumiseen täällä ja Node-REDissä.",
+    "problemTitle": "Lomakkeessa on ongelma",
+    "errorPrefix": "Virhe:",
     "email": "Sähköpostiosoite",
     "emailTitle": "Sähköpostiosoite.",
     "emailHelp": "Lähetämme tähän osoitteeseen linkin, jolla se vahvistetaan.",
@@ -776,6 +777,12 @@
     "resetMaybeSent": "Jos {{email}} kuuluu tiliin, salasanan nollauslinkki on tulossa. Viestin saapuminen voi kestää muutaman minuutin, joten tarkista myös roskapostikansio.",
     "verifyMaybeSent": "Jos {{email}} kuuluu tiliin, jota ei ole vielä vahvistettu, uusi linkki on tulossa. Onko tili jo vahvistettu? Kirjaudu sisään.",
     "usernameExists": "Tämä käyttäjätunnus on varattu. Valitse toinen.",
+    "usernameMissing": "Anna käyttäjätunnus.",
+    "usernameLength": "Käyttäjätunnuksessa on oltava 5–15 merkkiä.",
+    "usernameCharacters": "Käyttäjätunnuksessa voi olla vain pieniä kirjaimia a–z, numeroita 0–9 ja yhdysmerkkejä.",
+    "usernameHyphens": "Käyttäjätunnuksen on alettava ja päätyttävä kirjaimeen tai numeroon, eikä siinä saa olla kahta yhdysmerkkiä peräkkäin.",
+    "signUpEmailFormat": "Anna sähköpostiosoite oikeassa muodossa, jossa on @-merkki ja verkkotunnus.",
+    "passwordMissing": "Anna salasana.",
     "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä uudestaan."
   },
   "email": {
