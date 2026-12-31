@@ -325,10 +325,12 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(csrf.exposeToken);
   // Configure static content
   // A file asked for at its current version (asset() in the views) may be
-  // kept for a year (services/assets.js)
-  app.use('/static', assets.cacheHeaders());
+  // kept for a year: set as the file is sent, when the version is that of
+  // the file sent (services/assets.js served)
+  const versioned = { setHeaders: assets.served };
   // The device rules the server applies, for the portal's device form
   app.get(deviceRulesBrowser.PATH, (req, res) => {
+    assets.servedBuilt(req, res, deviceRulesBrowser.PATH);
     res.type('application/javascript').send(deviceRulesBrowser.browserSource());
   });
   // Fonts and photos almost never change, so browsers and Cloudflare may keep
@@ -343,7 +345,7 @@ function createApp({ sessionStore, cookieSecret }) {
     '/static/images/photos',
     express.static(path.join(INTERFACES_DIR, 'static', 'images', 'photos'), { maxAge: '7d' })
   );
-  app.use('/static', express.static(path.join(INTERFACES_DIR, 'static')));
+  app.use('/static', express.static(path.join(INTERFACES_DIR, 'static'), versioned));
   // Octicons, found from the package (not the working directory): the
   // pages no longer use them, but old e-mails and cached pages may
   const octicons = path.join(
@@ -358,13 +360,14 @@ function createApp({ sessionStore, cookieSecret }) {
   app.use(
     '/static/vendor/bootstrap',
     express.static(
-      path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist')
+      path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist'),
+      versioned
     )
   );
   app.use(
     '/static/vendor/jquery',
     // jQuery 4 exports only its entry points; they are in the same dist folder
-    express.static(path.dirname(require.resolve('jquery')))
+    express.static(path.dirname(require.resolve('jquery')), versioned)
   );
   // robots.txt: the same text the express-robots-txt package served
   // (preview mode: no crawling at all)

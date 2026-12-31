@@ -101,6 +101,59 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     }
   });
 
+  await t.test('a miss at a hashed-looking address carries no year-long header', async () => {
+    const v = assets.versionOf('/static/css/site.css');
+    for (const url of ['/static/css/missing.css?v=' + v, '/static/js/zz-none.js?v=0123456789ab', '/static/vendor/bootstrap/css/none.css?v=' + v, '/static/css?v=' + v]) {
+      const res = await request(app).get(url);
+      assert.ok(res.status === 404 || res.status === 301, url + ': ' + res.status);
+      assert.notEqual(res.headers['cache-control'], YEAR, url);
+      assert.doesNotMatch(String(res.headers['cache-control'] || ''), /immutable|max-age=31536000/, url);
+    }
+  });
+
+  await t.test('a file the static handler does not serve (a dotfile): a 404 with no year-long header', async () => {
+    const name = 'js/.zz-hidden-' + process.pid + '.js';
+    const file = path.join(STATIC, name);
+    try {
+      fs.writeFileSync(file, 'hidden');
+      const res = await request(app).get('/static/' + name + '?v=' + hashOf('hidden'));
+      assert.equal(res.status, 404);
+      assert.doesNotMatch(String(res.headers['cache-control'] || ''), /immutable|max-age=31536000/);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+
+  await t.test('a file changed in place is not kept for a year under its old version', async () => {
+    const name = 'js/zz-assets-served-' + process.pid + '.js';
+    const file = path.join(STATIC, name);
+    try {
+      fs.writeFileSync(file, 'first');
+      const old = assets.asset('/static/' + name);
+      const first = await request(app).get(old);
+      assert.equal(first.headers['cache-control'], YEAR);
+      fs.writeFileSync(file, 'second, changed');
+      const after = await request(app).get(old);
+      assert.equal(after.status, 200);
+      assert.equal(after.headers['cache-control'], 'public, max-age=0', 'the old version no longer matches what is sent');
+      const now = await request(app).get(assets.asset('/static/' + name));
+      assert.equal(now.headers['cache-control'], YEAR);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+
+  await t.test('other spellings of one address share one cache entry and one hash', async () => {
+    const v = assets.versionOf('/static/css/site.css');
+    const before = assets.known.size;
+    for (let i = 1; i <= 50; i++) {
+      const spelt = '/static/' + './'.repeat(i) + 'css/site.css';
+      assert.equal(assets.versionOf(spelt), v, spelt);
+    }
+    assert.equal(assets.versionOf('/static/js/../css/site.css'), v);
+    assert.equal(assets.known.size, before, 'no new entries');
+  });
+
   await t.test('no version for an address outside the static folders or with no file', () => {
     for (const address of ['/static/../app.js', '/static/js/../../../app.js', '/static/js/missing.js', '/static/js', '/other/site.js', '/static/vendor/bootstrap/../../../../../../etc/passwd']) {
       assert.equal(assets.versionOf(address), null, address);
