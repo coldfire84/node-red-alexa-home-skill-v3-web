@@ -15,7 +15,7 @@
   const countBars = (rows) => rows.map((r) => ({ name: r.name, values: [r.count] }));
   const neutral = [{ name: 'Devices', cls: 'viz-neutral' }];
   const qs = (change) => {
-    const p = Object.assign({ view: L.view, q: L.q, account: L.account, category: L.category, sort: L.sort, dir: L.dir, density: L.compact ? 'compact' : '', page: L.page }, change);
+    const p = Object.assign({ view: L.view, s: L.s, q: L.s ? '' : L.q, account: L.account, category: L.category, sort: L.sort, dir: L.dir, density: L.compact ? 'compact' : '', page: L.page }, change);
     const parts = [];
     for (const [k, v] of Object.entries(p)) {
       if (v === '' || v === undefined || v === null) continue;
@@ -62,7 +62,7 @@
     <nav class="tabs" aria-label="Views">
       <% for (const [key, label] of VIEWS) { %><a href="<%= qs({ view: key, page: 1 }) %>"<%- L.view === key ? ' aria-current="page"' : '' %>><%= label %> <span class="ct"><%= fmt(counts[key]) %></span></a><% } %>
     </nav>
-    <form class="filters" method="get" action="/admin/user-devices" role="search">
+    <form class="filters" method="post" action="/admin/user-devices" role="search">
       <% if (L.view !== 'all') { %><input type="hidden" name="view" value="<%= L.view %>"><% } %>
       <input type="hidden" name="sort" value="<%= L.sort %>"><input type="hidden" name="dir" value="<%= L.dir %>">
       <% if (L.compact) { %><input type="hidden" name="density" value="compact"><% } %>
@@ -75,7 +75,7 @@
         <% for (const c of categories) { %><option value="<%= c %>"<%= L.category === c ? ' selected' : '' %>><%= c %></option><% } %>
       </select>
       <button class="btn-c" type="submit">Search</button>
-      <% if (L.q || L.category || L.account) { %><a class="btn-c ghost" href="<%= qs({ q: '', category: '', account: '', page: 1 }) %>">Clear</a><% } %>
+      <% if (L.q || L.category || L.account) { %><a class="btn-c ghost" href="<%= qs({ s: '', q: '', category: '', account: '', page: 1 }) %>">Clear</a><% } %>
       <nav class="seg density" aria-label="Density">
         <a href="<%= qs({ density: '', page: 1 }) %>"<%- L.compact ? '' : ' aria-current="page"' %>>Comfortable</a><a href="<%= qs({ density: 'compact', page: 1 }) %>"<%- L.compact ? ' aria-current="page"' : '' %>>Compact</a>
       </nav>
@@ -98,7 +98,7 @@
       <% devices.forEach(function (x) { const caps = x.capabilities || []; %>
         <tr>
           <td class="n mono"><%= x.endpointId %></td>
-          <td class="opt"><a href="<%= qs({ account: x.username, q: '', page: 1 }) %>" translate="no"><%= x.username %></a></td>
+          <td class="opt"><a href="<%= qs({ account: x.username, s: '', q: '', page: 1 }) %>" translate="no"><%= x.username %></a></td>
           <td><b class="who"><%= x.friendlyName %></b></td>
           <td class="opt"><%= (x.displayCategories || []).join(', ') %></td>
           <td class="opt"><span title="<%= caps.join(', ') %>"><%= caps.slice(0, 3).map(capName).join(', ') %><%= caps.length > 3 ? ' and ' + (caps.length - 3) + ' more' : '' %></span></td>

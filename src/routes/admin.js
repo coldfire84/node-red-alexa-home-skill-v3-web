@@ -135,13 +135,54 @@ router.get('/user/:id/edit', defaultLimiter, ensureAuthenticated, async (req, re
     role: adminRole.isServiceAccount(account) ? 'service' : account.admin === true ? 'admin' : account.superuser === true ? 'superuser' : 'user',
   });
 });
+///////////////////////////////////////////////////////////////////////////
+// Searches of the Accounts and Devices pages: the form sends the term in a
+// POST body, and the page keeps it in the admin's session under a random
+// id (s=), so an email address is not put in a URL, a proxy log or the
+// browser history. q= in a URL still works when typed.
+///////////////////////////////////////////////////////////////////////////
+const SEARCHES_KEPT = 20;
+const SEARCH_ID = /^[0-9a-f]{16}$/;
+function searchIdFor(req, q) {
+  if (!q || !req.session) return '';
+  const kept = Object.assign({}, req.session.adminSearches);
+  const id = crypto.randomBytes(8).toString('hex');
+  kept[id] = q;
+  const ids = Object.keys(kept);
+  while (ids.length > SEARCHES_KEPT) delete kept[ids.shift()];
+  req.session.adminSearches = kept;
+  return id;
+}
+function searchOf(req) {
+  const s = String(req.query.s || '');
+  const kept = (req.session && req.session.adminSearches) || {};
+  if (SEARCH_ID.test(s) && ownKey(kept, s)) return { s, q: String(kept[s]) };
+  return { s: '', q: String(req.query.q || '').trim().slice(0, 100) };
+}
+function searchPost(path, keep) {
+  return (req, res) => {
+    if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
+    const body = req.body || {};
+    const params = [];
+    for (const k of keep) {
+      const v = typeof body[k] === 'string' ? body[k].trim().slice(0, 100) : '';
+      if (v) params.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    }
+    const s = searchIdFor(req, typeof body.q === 'string' ? body.q.trim().slice(0, 100) : '');
+    if (s) params.push('s=' + s);
+    return res.redirect(303, '/admin/' + path + (params.length ? '?' + params.join('&') : ''));
+  };
+}
+router.post('/users', defaultLimiter, ensureAuthenticated, searchPost('users', ['view', 'linked', 'sort', 'dir', 'density']));
+router.post('/user-devices', defaultLimiter, ensureAuthenticated, searchPost('user-devices', ['view', 'account', 'category', 'sort', 'dir', 'density']));
+
 router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
   try {
     if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
     const now = new Date();
     const filters = accountFilters(now);
     const view = ACCOUNT_VIEWS.includes(req.query.view) ? req.query.view : 'all';
-    const q = String(req.query.q || '').trim().slice(0, 100);
+    const { s, q } = searchOf(req);
     const linked = ['alexa', 'google', 'none'].includes(req.query.linked) ? req.query.linked : '';
     const sort = ownKey(ACCOUNT_SORTS, req.query.sort) ? req.query.sort : 'active';
     const dir = req.query.dir === 'asc' || req.query.dir === 'desc' ? req.query.dir : sort === 'account' ? 'asc' : 'desc';
@@ -221,7 +262,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
         $and: [{ created: { $gte: new Date(now.getTime() - 30 * 864e5) } }, adminRole.notOperatorFilter()],
       }).maxTimeMS(COUNT_MS),
       counts: Object.fromEntries(ACCOUNT_VIEWS.map((v, i) => [v, counts[i]])),
-      list: { view, q, linked, sort, dir, compact, page, pages, total, limit },
+      list: { view, q, s, linked, sort, dir, compact, page, pages, total, limit },
       now,
       // The Edit dialog's country field
       countrySelect: true,
@@ -521,7 +562,7 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
     if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');
     const filters = { all: {}, reporting: { reportState: true }, silent: { reportState: { $ne: true } } };
     const view = DEVICE_VIEWS.includes(req.query.view) ? req.query.view : 'all';
-    const q = String(req.query.q || '').trim().slice(0, 100);
+    const { s, q } = searchOf(req);
     const account = String(req.query.account || '').trim().slice(0, 100);
     const category = /^[A-Z_]{1,40}$/.test(String(req.query.category || '')) ? String(req.query.category) : '';
     const sort = ownKey(DEVICE_SORTS, req.query.sort) ? req.query.sort : 'id';
@@ -564,7 +605,7 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
       charts,
       categories: stored && stored.devices ? stored.devices.categories.map((c) => c.name).filter((n) => /^[A-Z_]+$/.test(n)) : [],
       counts: Object.fromEntries(DEVICE_VIEWS.map((v, i) => [v, counts[i]])),
-      list: { view, q, account, category, sort, dir, compact, page, pages, total, limit },
+      list: { view, q, s, account, category, sort, dir, compact, page, pages, total, limit },
       brand: process.env.BRAND,
       title: 'Devices | ' + process.env.BRAND,
     });

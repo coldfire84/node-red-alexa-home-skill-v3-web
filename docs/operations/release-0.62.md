@@ -48,12 +48,15 @@ under. The web container is `red`, as on the other operations pages.
   which replaces Statistics (`/admin/stats` redirects to it): service
   health, each platform, the runtime, traffic and the bridges. Accounts and
   Devices have views, search, sorting and, on Accounts, an open row per
-  account with its last 30 days and its bridges. OAuth services shows the
+  account with its last 30 days and its bridges. A search is sent in the
+  form, not the address bar, so an email address stays out of URLs and
+  proxy logs. OAuth services shows the
   linked accounts per client. The scheduled tasks are renamed (Refresh
   analytics, Find unused accounts, Delete unused accounts) and the Unused
   accounts page is now the Delete unused accounts task page.
 - **Metrics endpoint** on `127.0.0.1:9464`, inside the container only.
-  See [Service metrics](metrics.md).
+  `METRICS_HOST` accepts only a loopback address. See
+  [Service metrics](metrics.md).
 - **`MAIL_FROM`** sets the From address of the service's email.
 - **Broker housekeeping**: a quieter broker log, the retired `presence/`
   topic entries removed, and Docker logs kept for less than 30 days. See

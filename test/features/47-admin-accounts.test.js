@@ -50,6 +50,32 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.equal((await agent.get('/admin/users?q=' + encodeURIComponent('(') + '&page=x&view=nope&sort=nope')).status, 200);
   });
 
+  await t.test('the search form posts the term, and the page links carry an id, never the address', async () => {
+    const res = await agent.post('/admin/users').type('form').send({ q: 'zz-acct-one@example.test', linked: 'alexa', sort: 'account', dir: 'asc' });
+    assert.equal(res.status, 303);
+    const to = res.headers.location;
+    assert.match(to, /^\/admin\/users\?linked=alexa&sort=account&dir=asc&s=[0-9a-f]{16}$/);
+    assert.ok(!to.includes('example.test'));
+    const html = await page(to.slice('/admin/users'.length));
+    assert.ok(html.includes('>zz-acct-one<') && !html.includes('>zz-acct-two<'));
+    assert.match(html, /<form class="filters" method="post" action="\/admin\/users"/);
+    const links = html.match(/href="\/admin\/users\?[^"]*"/g) || [];
+    assert.ok(links.length > 0 && links.every((l) => !l.includes('example.test') && !/[?&]q=/.test(l)), links.join(' '));
+    // An id from another session, or made up, is no search
+    const other = await fixtures.login(app, admin);
+    const id = to.slice(to.indexOf('s=') + 2);
+    const noSearch = /id="acct-q" type="search" name="q" value=""/;
+    assert.match((await other.get('/admin/users?s=' + id)).text, noSearch);
+    assert.match((await agent.get('/admin/users?s=0123456789abcdef')).text, noSearch);
+    assert.match((await agent.get('/admin/users?s=' + id)).text, /id="acct-q" type="search" name="q" value="zz-acct-one@example.test"/);
+    // The devices page the same way
+    const dev = await agent.post('/admin/user-devices').type('form').send({ q: 'zz-acct' });
+    assert.equal(dev.status, 303);
+    assert.match(dev.headers.location, /^\/admin\/user-devices\?s=[0-9a-f]{16}$/);
+    const plainUser = await fixtures.login(app, plain);
+    assert.equal((await plainUser.post('/admin/users').type('form').send({ q: 'x' })).status, 403);
+  });
+
   await t.test('sortable headers carry aria-sort and link to the other order', async () => {
     let html = await page('?q=zz-acct&sort=account&dir=asc');
     assert.match(html, /<th scope="col" aria-sort="ascending"><a href="[^"]*sort=account&amp;dir=desc[^"]*">Account/);
