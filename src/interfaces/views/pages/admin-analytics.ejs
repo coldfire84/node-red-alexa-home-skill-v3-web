@@ -36,7 +36,8 @@
   const bridgeArea = () => {
     const base = { href: '#bridges', name: 'Bridges' };
     if (nr && ['refused', 'failed'].includes(nr.availabilitySubscription)) return Object.assign(base, { s: 'warn', sub: 'Availability subscription ' + nr.availabilitySubscription });
-    if (!bridgesCounted) return Object.assign(base, { s: 'none', sub: 'Not counted' });
+    if (!bridgesCounted && !fleet) return Object.assign(base, { s: 'none', sub: 'Not counted' });
+    if (!bridgesCounted) return Object.assign(base, { s: 'ok', sub: F.plural(fleet.online, 'bridge', 'bridges') + ' online' });
     if (nr.clientsOnline === 0 && nr.answeredWithAvailability24h > 0) return Object.assign(base, { s: 'warn', sub: 'None online, but some answered in 24 h' });
     return Object.assign(base, { s: 'ok', sub: F.plural(nr.clientsOnline, 'bridge', 'bridges') + ' online' });
   };
@@ -273,8 +274,16 @@
   </section>
 
   <section class="pnl" id="bridges" aria-labelledby="bridges-h">
-    <div class="pnl-h"><h2 id="bridges-h">Bridges <span class="ctx">Connected to this web process now</span></h2></div>
+    <div class="pnl-h"><h2 id="bridges-h">Bridges <span class="ctx">Stored records and this web process now</span></h2></div>
     <span id="node-red"></span>
+    <% if (fleet) { const onLatest = latest ? (fleet.versions.find((x) => x.version === latest) || { bridges: 0 }).bridges : null; %>
+    <section class="flush"><div class="kpis n4">
+      <div class="kpi sm"><div class="kpi-l"><span>Online now</span></div><div class="kpi-v"><%= fmt(fleet.online) %></div><div class="kpi-m"><span>Stored records</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Offline over 24 hours</span></div><div class="kpi-v"><%= fmt(fleet.offline24h) %></div><div class="kpi-m"><span><%= F.plural(fleet.offline, 'bridge', 'bridges') %> offline in all</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Status unknown</span></div><div class="kpi-v"><%= fmt(fleet.unknown) %></div><div class="kpi-m"><span>Of those, <%= fmt(fleet.legacy) %> on an add-in before 0.5</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>On the latest add-in</span></div><div class="kpi-v"><%= onLatest === null || !fleet.online ? '–' : F.pct(onLatest / fleet.online) %><% if (onLatest !== null && fleet.online) { %><small>%</small><% } %></div><div class="kpi-m"><span><%= latest ? latest + ', of bridges online' : 'ADD_IN_LATEST is not set' %></span></div></div>
+    </div></section>
+    <% } %>
     <% if (!bridgesCounted) { %>
       <p class="part-empty pad">Bridges are not counted because the broker has not granted the availability subscription. Its state is <%= (nr && nr.availabilitySubscription) || 'not known' %>.</p>
     <% } else { %>
@@ -316,7 +325,7 @@
             <% u.top.forEach(function (row) { %>
               <tr><th scope="row"><code><%= row.name %></code></th><td><span class="viz-key viz-<%= row.platform %>" aria-hidden="true"></span><%= PLATFORM_LABELS[row.platform] %></td><td class="num"><%= fmt(row.count) %></td><td class="num"><%= share(row.acknowledged, row.count) %></td></tr>
             <% }); %>
-            <% if (u.top.length === 0) { %><tr><td colspan="4">—</td></tr><% } %>
+            <% if (u.top.length === 0) { %><tr><td colspan="4">No commands in this range.</td></tr><% } %>
           </tbody>
         </table>
       </div>
@@ -421,7 +430,7 @@
                 <tr><th scope="row">Admin or service accounts with devices, links, tokens or a broker password (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.holding) : '—' %></td></tr>
                 <tr><th scope="row">Accounts whose type and superuser flag disagree (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.typeMismatch) : '—' %></td></tr>
                 <tr><th scope="row">Availability ACL</th><td class="num"><%= stats.availabilityAcl === 'failed' ? 'Not written: availability is not counted' : (stats.availabilityAcl || '—') %></td></tr>
-                <% if (!nr.subscriptions) { %><tr><th scope="row">Broker subscriptions</th><td class="num">—</td></tr><% } %>
+                <% if (!nr.subscriptions) { %><tr><th scope="row">Broker subscriptions</th><td class="num">Not known</td></tr><% } %>
               </tbody>
             </table>
           </div>

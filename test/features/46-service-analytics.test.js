@@ -206,4 +206,37 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       await Account.deleteMany({ _id: { $in: [busy._id, quiet._id, other._id, admin._id] } });
     }
   });
+  await t.test('the page shows the stored bridge records once RECORD_BRIDGES is on', async () => {
+    const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+    const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+    const bridges = mongoose.connection.collection('bridges');
+    const admin = await fixtures.createUser({ admin: true });
+    const agent = await fixtures.login(app, admin);
+    const value = await adminStats.computeAsync();
+    await adminStats.store.saveAsync({ at: value.computedAt, value });
+    const before = { record: process.env.RECORD_BRIDGES, latest: process.env.ADD_IN_LATEST };
+    const expireAt = new Date(Date.now() + DAY_MS);
+    await bridges.insertMany([
+      { username: 'fleet-a', bridgeId: 'b1', status: 'online', version: '0.5.0', expireAt },
+      { username: 'fleet-b', bridgeId: 'b1', status: 'offline', since: new Date(Date.now() - 2 * DAY_MS), expireAt },
+    ]);
+    try {
+      delete process.env.RECORD_BRIDGES;
+      let page = (await agent.get('/admin/analytics')).text;
+      assert.ok(!page.includes('Offline over 24 hours'), 'no stored figures while recording is off');
+      process.env.RECORD_BRIDGES = '1';
+      process.env.ADD_IN_LATEST = '0.5.0';
+      page = (await agent.get('/admin/analytics')).text;
+      assert.match(page, /Offline over 24 hours<\/span><\/div><div class="kpi-v">1</);
+      assert.match(page, /On the latest add-in<\/span><\/div><div class="kpi-v">100(\.0)?<small>%/);
+    } finally {
+      for (const [k, v] of [['RECORD_BRIDGES', before.record], ['ADD_IN_LATEST', before.latest]]) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      await bridges.deleteMany({ username: { $in: ['fleet-a', 'fleet-b'] } });
+      await adminStats.store.clearAsync();
+      await fixtures.Account.deleteMany({ _id: admin._id });
+    }
+  });
 };

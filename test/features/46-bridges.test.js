@@ -525,4 +525,38 @@ module.exports = async (t, { fixtures, SRC }) => {
       assert.equal(ttl.expireAfterSeconds, 0);
     }
   );
+  await t.test(
+    'Service analytics counts the stored records: online, offline over 24 hours, unknown and by version',
+    async () => {
+      const s = setup();
+      await collection().deleteMany({});
+      assert.equal(await createBridges({ enabled: () => false }).fleetAsync(), null);
+      const at = s.time;
+      const rec = (i, o) =>
+        Object.assign({ username: 'fleet' + i, bridgeId: A, expireAt: new Date(at + DAY) }, o);
+      await collection().insertMany([
+        rec(1, { status: 'online', version: '0.5.2', since: new Date(at - 3 * DAY) }),
+        rec(2, { status: 'online', version: '0.5.2', since: new Date(at - DAY) }),
+        rec(3, { status: 'online', version: '0.5.0', since: new Date(at) }),
+        rec(4, { status: 'offline', version: '0.5.2', since: new Date(at - 2 * DAY) }),
+        rec(5, { status: 'offline', version: '0.5.2', since: new Date(at - 60 * 1000) }),
+        rec(6, { status: 'unknown', version: '0.5.2', since: new Date(at - 5 * DAY) }),
+        { username: 'fleet7', bridgeId: 'legacy', status: 'unknown', expireAt: new Date(at + DAY) },
+      ]);
+      const fleet = await s.b.fleetAsync();
+      assert.deepEqual(fleet, {
+        total: 7,
+        online: 3,
+        offline: 2,
+        offline24h: 1,
+        unknown: 2,
+        legacy: 1,
+        versions: [
+          { version: '0.5.2', bridges: 2 },
+          { version: '0.5.0', bridges: 1 },
+        ],
+      });
+      await collection().deleteMany({});
+    }
+  );
 };

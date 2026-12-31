@@ -262,6 +262,14 @@ async function analyticsLocalsAsync(req, stats) {
       })
     )
     .sort((x, y) => y[SORTS[sort]] - x[SORTS[sort]] || y.n - x.n);
+  // Stored bridge records (services/bridges.js), null while recording is
+  // off or the count fails
+  let fleet = null;
+  try {
+    fleet = await require('../services/bridges').fleetAsync();
+  } catch (e) {
+    fleet = null;
+  }
   let tasks = null;
   try {
     tasks = (await scheduledTasks.statusAsync({ runs: 1 })).tasks;
@@ -275,6 +283,8 @@ async function analyticsLocalsAsync(req, stats) {
     view,
     runtime,
     bridges: stats && stats.nodeRed,
+    fleet,
+    latest: require('../services/bridge-view').latestFromEnv(),
     top,
     sort,
     tasks,

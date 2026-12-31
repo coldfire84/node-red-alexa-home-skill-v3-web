@@ -114,7 +114,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       assert.equal(brokerAcls.accessState(), 'retired');
       const session = await fixtures.login(app, await fixtures.createUser({ admin: true }));
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-      const page = await session.get('/admin/stats');
+      const page = await session.get('/admin/analytics');
       assert.match(page.text, /Broker access for accounts<\/th><td class="num">Narrow \(retired presence ACL left: run scripts\/remove-presence-topic.js\)/);
       // A wide document still counts as wide
       const extra = await Acls.create({ topic: 'command/%u/#', acc: 3 });

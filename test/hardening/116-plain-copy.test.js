@@ -62,7 +62,6 @@ const EXISTING = new Set([
   'en.json api.emailUnusable: exclamation mark',
   'en.json api.accountUpdateFailed: exclamation mark',
   'src/content/help/en/troubleshoot/not-responding.md: question heading',
-  'src/interfaces/views/pages/admin-stats.ejs: dash chain',
   'docs/operations/inactive-accounts.md: just',
 ]);
 

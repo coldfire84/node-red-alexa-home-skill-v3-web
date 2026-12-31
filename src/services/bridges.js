@@ -735,6 +735,71 @@ function createBridges(options = {}) {
     };
   }
 
+  /**
+   * Counts over all stored records for Service analytics: online now,
+   * offline for more than 24 hours, status unknown (older add-ins count
+   * here, never as offline), and online bridges by add-in version. Null
+   * while recording is off.
+   */
+  async function fleetAsync({ maxTimeMS = 3000 } = {}) {
+    if (!settings.enabled()) return null;
+    const dayAgo = new Date(now() - DAY_MS);
+    const rows = await settings
+      .collection()
+      .aggregate(
+        [
+          {
+            $group: {
+              _id: {
+                legacy: { $eq: ['$bridgeId', LEGACY] },
+                status: '$status',
+                version: {
+                  $cond: [{ $eq: ['$status', 'online'] }, '$version', null],
+                },
+                long: {
+                  $and: [
+                    { $eq: ['$status', 'offline'] },
+                    { $lt: ['$since', dayAgo] },
+                  ],
+                },
+              },
+              n: { $sum: 1 },
+            },
+          },
+        ],
+        { maxTimeMS }
+      )
+      .toArray();
+    const out = {
+      total: 0,
+      online: 0,
+      offline: 0,
+      offline24h: 0,
+      unknown: 0,
+      legacy: 0,
+      versions: [],
+    };
+    const byVersion = new Map();
+    for (const { _id: k, n } of rows) {
+      out.total += n;
+      if (k.legacy) {
+        out.legacy += n;
+        out.unknown += n;
+      } else if (k.status === 'online') {
+        out.online += n;
+        const v = k.version || 'unknown';
+        byVersion.set(v, (byVersion.get(v) || 0) + n);
+      } else if (k.status === 'offline') {
+        out.offline += n;
+        if (k.long) out.offline24h += n;
+      } else out.unknown += n;
+    }
+    out.versions = [...byVersion]
+      .map(([version, bridges]) => ({ version, bridges }))
+      .sort((x, y) => y.bridges - x.bridges);
+    return out;
+  }
+
   async function ensureIndexesAsync() {
     const collection = settings.collection();
     // The TTL index first and on its own: without it nothing expires, so
@@ -844,6 +909,7 @@ function createBridges(options = {}) {
     countAsync,
     idleAsync,
     dailyAsync,
+    fleetAsync,
     ensureIndexesAsync,
     attach,
     stop,
