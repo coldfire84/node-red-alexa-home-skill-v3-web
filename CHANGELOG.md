@@ -1,0 +1,39 @@
+# Changes
+
+## 0.62.0
+
+Details, settings and the deploy steps: [Release 0.62](docs/operations/release-0.62.md).
+
+### Users
+
+- My Devices lists each Node-RED bridge with its status, add-in version and
+  devices (with `RECORD_BRIDGES=1`).
+- My Account shows the account's activity for the last 30 days and its last
+  commands in plain words (with `RECORD_TRAFFIC=1`).
+- The Privacy Policy, revision 3, describes bridge records and account
+  history.
+- Deleting an account tells Alexa and Google Home, inside the deletion's
+  wait, and nothing queued for the account reaches them afterwards.
+- Devices deleted here that Alexa still lists are sent to Alexa again.
+- Account linking needs an exact redirect URL match.
+- Clearer messages in all 15 languages.
+- Early answers when Node-RED or a device cannot answer (`FAST_ANSWERS`,
+  off by default).
+
+### Operator
+
+- A separate admin role and admin account (`scripts/grant-admin.js`); the
+  service account no longer signs in to the website.
+- Admin pages rebuilt: Service analytics (replaces Statistics), Accounts,
+  Devices, OAuth services and Scheduled tasks.
+- An internal metrics endpoint on `127.0.0.1:9464`.
+- `MAIL_FROM` for the From address of the service's email.
+- Broker housekeeping: a quieter broker log, retired `presence/` entries
+  removed, shorter Docker log retention.
+
+### Settings
+
+New: `RECORD_BRIDGES`, `RECORD_TRAFFIC`, `FAST_ANSWERS`,
+`FAST_ANSWERS_SILENT`, `ADD_IN_LATEST`, `OAUTH_REDIRECT_CHECK`,
+`MAIL_FROM`, `METRICS_PORT`, `METRICS_HOST`. See
+[Feature switches](docs/operations/feature-flags.md).
