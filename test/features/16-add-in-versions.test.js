@@ -177,7 +177,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const service = await Account.findOne({ username: process.env.MQTT_USER });
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
     await adminStats.countAndSaveAsync();
-    const res = await admin.get('/admin/stats');
+    // The figures are on the Accounts page (a search that matches no account)
+    const res = await admin.get('/admin/users?q=no-such-account');
     assert.equal(res.status, 200);
     assert.match(res.text, /<caption>Accounts by add-in version, last 30 days<\/caption>/);
     assert.doesNotMatch(res.text, /injected-text/);
@@ -185,14 +186,14 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // Accounts without a group are not called old add-ins, and the page
     // says why versions may be missing: recording off, availability not granted
     // (the test broker answers no subscriptions)
-    assert.match(res.text, /Node-RED seen, no version recorded/);
+    assert.match(res.text, /Bridge seen, no version recorded/);
     assert.doesNotMatch(res.text, /are on older add-ins/);
     assert.match(res.text, /recording is off/);
     assert.match(res.text, /New add-in versions are not recorded because the broker has not granted the availability subscription\. Its state is [a-z ]+\./);
     process.env.RECORD_ADDIN_VERSIONS = '1';
     try {
       adminStats.clearCache();
-      const on = await admin.get('/admin/stats');
+      const on = await admin.get('/admin/users?q=no-such-account');
       assert.doesNotMatch(on.text, /recording is off/);
     } finally {
       if (before === undefined) delete process.env.RECORD_ADDIN_VERSIONS;

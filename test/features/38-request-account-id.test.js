@@ -1,5 +1,5 @@
 'use strict';
-// Privacy requests are keyed by the account's internal ID: the page shows
+// Data requests are keyed by the account's internal ID: the page shows
 // it, each request record keeps it, and the recent requests list it.
 // Records written before they held it get it from the deleted-account
 // record of the same moment (scripts/backfill-request-account-id.js).

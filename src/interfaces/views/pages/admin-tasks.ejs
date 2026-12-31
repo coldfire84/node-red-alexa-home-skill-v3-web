@@ -1,53 +1,122 @@
 <%- include('../fragments/header'); -%>
 <%
-  // The scheduled tasks (services/scheduled-tasks.js), one row a task, each
-  // linked to its page (admin-task.ejs) with the actions, runs and changes.
-  // Built from the Admin list pages' parts: the lede, an admin table, chips.
-  // The page's script (admin-tasks.js) polls the status and loads the page
-  // again when a run starts or finishes, as on each task's page.
+  // The scheduled tasks (services/scheduled-tasks.js): one row a task with
+  // its switch, run time, last run, next run and last 10 runs, then the
+  // recent runs of all tasks. The read-only tasks have Run now here; Delete
+  // unused accounts runs from its own page. The page's script
+  // (admin-tasks.js) acts on the buttons and switches, and loads the page
+  // again when a run starts or finishes.
+  const F = view;
   const hh = (h) => String(h).padStart(2, '0') + ':00';
-  const STATUS = { ok: 'Completed', failed: 'Failed', interrupted: 'Interrupted', refused: 'Refused' };
-  const STATUS_CHIP = { ok: 'chip-ok', failed: 'chip-review', interrupted: 'chip-review', refused: 'chip-line' };
-  const DASH = '—';
   const fingerprint = (task) => [task.version, task.lease ? task.lease.startedAt && new Date(task.lease.startedAt).getTime() : '', task.request ? task.request.mode : '', task.runs[0] ? task.runs[0]._id : ''].join('|');
+  const now = new Date();
+  const weekAgo = now.getTime() - 7 * 24 * 3600 * 1000;
+  const recent = [];
+  status.tasks.forEach((task) => task.runs.forEach((r) => {
+    if (r.finishedAt && new Date(r.startedAt).getTime() >= weekAgo) recent.push({ task, r });
+  }));
+  recent.sort((a, b) => new Date(b.r.startedAt) - new Date(a.r.startedAt));
+  const markClass = (r) => !r.finishedAt ? 'n' : r.mode === 'dry' ? 's' : r.status === 'ok' ? '' : r.status === 'failed' ? 'f' : 'i';
 -%>
-<main id="main" class="container main-content admin-page" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>">
-  <h1>Scheduled tasks</h1>
-  <p class="admin-lede">Each task runs once a day at its run time. Times are UTC.</p>
+<main id="main" class="con admin-page" data-status-url="/admin/tasks/status" data-busy="<%= status.tasks.some((t) => t.lease) ? '1' : '0' %>">
+  <header class="con-head">
+    <div>
+      <h1>Scheduled tasks</h1>
+      <p class="scope">Each task runs once a day. Times in UTC.</p>
+    </div>
+    <div class="con-tools"><span class="stamp">Server time <%= F.at(now) %></span></div>
+  </header>
   <% if (status.preview) { %>
-  <p class="alert alert-info mt-4" role="status">Tasks run only on the live site. This page is read-only in the preview.</p>
+  <p class="alert alert-info" role="status">Tasks run only on the live site. This page is read-only in the preview.</p>
   <% } %>
-  <div class="table-responsive admin-table-wrap">
-    <table class="table table-sm admin-table" id="tblTasks">
-      <caption>Tasks</caption>
-      <thead>
-        <tr>
-          <th scope="col">Task</th>
-          <th scope="col">Status</th>
-          <th scope="col">Run time</th>
-          <th scope="col">Next run</th>
-          <th scope="col">Last run</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% status.tasks.forEach(function (task) {
-             const state = task.applyBlocked ? { text: 'Test runs only', chip: 'chip-review' }
-               : task.enabled ? { text: 'On', chip: 'chip-ok' } : { text: 'Off', chip: 'chip-line' };
-        %>
-        <tr id="task-<%= task.name %>" data-task="<%= task.name %>" data-fingerprint="<%= fingerprint(task) %>">
-          <th scope="row" data-label="Task"><a href="/admin/tasks/<%= encodeURIComponent(task.name) %>"><%= task.title %></a></th>
-          <td data-label="Status"><span class="badges">
-            <span class="chip <%= state.chip %>"><%= state.text %></span>
-            <% if (task.lease) { %><span class="chip chip-line"><%= task.lease.mode === 'dry' ? 'Test run in progress' : 'Run in progress' %></span><% } %>
-          </span></td>
-          <td class="date" data-label="Run time"><%= hh(task.hourUtc) %></td>
-          <td class="date" data-label="Next run"><%= task.enabled && task.nextRunAt ? view.when(task.nextRunAt) : DASH %></td>
-          <td data-label="Last run"><% if (task.lastRun) { %><span class="task-cell"><span class="chip <%= STATUS_CHIP[task.lastRun.status] || 'chip-line' %>"><%= STATUS[task.lastRun.status] || task.lastRun.status %></span> <span class="date"><%= view.when(task.lastRun.finishedAt) %></span></span><% } else { %><%= DASH %><% } %></td>
-        </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
+  <div id="tasks-message" class="alert d-none" role="alert"></div>
+  <p id="tasks-live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <section class="pnl" aria-labelledby="tasks-h">
+    <div class="pnl-h"><h2 id="tasks-h">Tasks <span class="ctx"><%= status.tasks.length %> tasks</span></h2></div>
+    <div class="dt-wrap">
+      <table class="dt" id="tblTasks">
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Status</th>
+            <th scope="col">Daily at</th>
+            <th scope="col">Last run</th>
+            <th scope="col">Next run</th>
+            <th scope="col">Last 10 runs</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% status.tasks.forEach(function (task) {
+               const last = task.runs.find((r) => r.finishedAt) || null;
+               const res = F.runResult(last);
+               const marks = task.runs.slice(0, 10).reverse();
+               const busy = Boolean(task.lease) || Boolean(task.request);
+               const confirmTask = Boolean(task.confirmCounts);
+               const marksText = marks.map((r) => F.runResult(r).text).join(', ');
+          %>
+          <tr id="task-<%= task.name %>" data-task="<%= task.name %>" data-version="<%= task.version %>" data-fingerprint="<%= fingerprint(task) %>">
+            <td>
+              <a class="pri" href="/admin/tasks/<%= encodeURIComponent(task.name) %>"><%= task.title %></a>
+              <span class="sec"><%= task.description %></span>
+            </td>
+            <td>
+              <label class="switch<%= task.enabled ? ' on' : '' %>">
+                <input type="checkbox" role="switch"<%- status.preview ? "" : " data-action=\"enabled\"" %> data-value="<%= task.enabled ? 'false' : 'true' %>"<%= task.enabled ? ' checked' : '' %><%= confirmTask || status.preview ? ' disabled' : '' %> aria-label="<%= task.title %> on">
+                <i aria-hidden="true"></i><span><%= task.enabled ? 'On' : 'Off' %></span>
+              </label>
+              <% if (task.lease) { %><span class="sp unk" data-progress="<%= task.name %>"><%= task.lease.mode === 'dry' ? 'Dry run in progress' : 'Run in progress' %></span><% } else if (task.request) { %><span class="sp unk">Waiting to start</span><% } %>
+            </td>
+            <td class="num"><%= hh(task.hourUtc) %></td>
+            <td>
+              <% if (last) { %><span class="sp <%= res.cls %>"><%= res.text %></span>
+              <span class="sec"><%= [F.at(last.startedAt), F.duration(F.runMs(last)), F.runSummary(task.name, last, view.reasonText)].filter(Boolean).join(' · ') %></span><% } else { %>–<% } %>
+            </td>
+            <td class="num"><%= task.enabled && task.nextRunAt ? F.at(task.nextRunAt) : '–' %></td>
+            <td>
+              <% if (marks.length) { %>
+              <span class="runs" role="img" aria-label="Last <%= marks.length %> runs, oldest first: <%= marksText %>"><% marks.forEach(function (r) { %><span class="<%= markClass(r) %>" title="<%= F.at(r.startedAt) %>: <%= F.runResult(r).text %>"></span><% }) %></span>
+              <% } else { %>–<% } %>
+            </td>
+            <td class="n">
+              <% if (confirmTask) { %>
+              <a class="btn-c sm" href="/admin/tasks/<%= encodeURIComponent(task.name) %>">Open <%- icon('arrow-right') %></a>
+              <% } else if (!status.preview) { %>
+              <button type="button" class="btn-c sm" data-action="run" data-value="apply"<%= busy ? ' disabled' : '' %>><%- icon('play') %>Run now</button>
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="tbl-foot">Delete unused accounts runs from its own page, next to the counts of what it will do.</p>
+  </section>
+
+  <section class="pnl" aria-labelledby="recent-h">
+    <div class="pnl-h"><h2 id="recent-h">Recent runs <span class="ctx">All tasks, last 7 days</span></h2></div>
+    <div class="dt-wrap">
+      <table class="dt">
+        <thead>
+          <tr><th scope="col" aria-sort="descending">Started</th><th scope="col">Task</th><th scope="col">Started by</th><th scope="col">Result</th><th scope="col" class="n">Duration</th><th scope="col">Summary</th></tr>
+        </thead>
+        <tbody>
+          <% if (!recent.length) { %><tr class="empty-row"><td colspan="6">No runs in the last 7 days.</td></tr><% } %>
+          <% recent.forEach(function (x) { const res = F.runResult(x.r); %>
+          <tr>
+            <td class="num"><%= F.at(x.r.startedAt) %></td>
+            <td><b><%= x.task.title %></b></td>
+            <td><%= F.startedBy(x.r) %></td>
+            <td><span class="sp <%= res.cls %>"><%= res.text %></span></td>
+            <td class="n"><%= F.duration(F.runMs(x.r)) %></td>
+            <td><%= F.runSummary(x.task.name, x.r, view.reasonText) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 <script src="/static/js/admin-tasks.js"></script>
 <%- include('../fragments/footer'); -%>

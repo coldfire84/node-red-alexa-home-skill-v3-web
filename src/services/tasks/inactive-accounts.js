@@ -85,6 +85,26 @@ function facts({ limits }) {
   return lines;
 }
 
+/** The rules set in code, for the task page: { label, value, note }. */
+function rules({ limits }) {
+  const s = job.SETTINGS;
+  const out = [
+    { label: 'Unused after', value: s.months === 12 ? '1 year' : s.months + ' months', note: 'Set in code' },
+    { label: 'Warnings', value: s.warnDays + ' days and ' + s.remindDays + ' days before deletion', note: 'Set in code' },
+    { label: 'Use recorded from', value: dayText(s.trackingStart), note: 'Earlier use is not known' },
+  ];
+  if (limits)
+    out.push(
+      {
+        label: 'Email sending',
+        value: pace.clockText(limits.windowStart) + ' to ' + pace.clockText(limits.windowEnd) + ' UTC, up to ' + limits.perHour + ' an hour and ' + limits.maxEmails + ' a run',
+        note: 'Unsent warnings go out on the next run',
+      },
+      { label: 'Deletions', value: 'Up to ' + limits.maxDeletions + ' a run', note: 'Set in the environment' }
+    );
+  return out;
+}
+
 /** Warnings for the page: a run time outside the sending window sends nothing. */
 function warnings({ limits, hourUtc }) {
   if (!limits || pace.hourInWindow(hourUtc, limits)) return [];
@@ -114,6 +134,28 @@ function settingsFor(ctx) {
     : job.SETTINGS;
 }
 
+/**
+ * What a real run would do now, changing nothing and sending nothing:
+ * warning emails, reminder (final warning) emails and deletions, within
+ * the run's limits. ctx: clock, limits, signal, hourUtc (as a run's).
+ */
+async function previewAsync(ctx) {
+  const counts = await job.runAsync({
+    settings: settingsFor(ctx),
+    apply: false,
+    asReal: true,
+    clock: ctx.clock,
+    limits: ctx.limits,
+    signal: ctx.signal,
+    newDeletions: job.NOTICE_LIVE,
+  });
+  return {
+    warnings: counts.warnings,
+    reminders: counts.reminders,
+    deletions: counts.deletions,
+  };
+}
+
 const task = {
   name: 'inactive-accounts',
   title: 'Delete unused accounts',
@@ -125,8 +167,15 @@ const task = {
     ? 'A run sends warning emails and deletes accounts.'
     : 'A run finishes deletions that have already started and sends their confirmation emails.',
   reasons: ['mail limit', 'mail unavailable'],
+  // Run now from the Admin page confirms these counts (services/
+  // scheduled-tasks.js): emails and deletions, as a real run now would do
+  confirmCounts: ['warnings', 'reminders', 'deletions'],
+  preflight: (ctx) => previewAsync(ctx),
   limits: () => limitsFrom(),
   facts,
+  rules,
+  // Until the notice is in force: what a real run does, for the task page
+  notice: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
   warnings,
   async run(ctx) {
     const Mailer = require('../sendemail');
@@ -155,6 +204,7 @@ const task = {
 
 module.exports = {
   task,
+  previewAsync,
   limitsFrom,
   facts,
   warnings,

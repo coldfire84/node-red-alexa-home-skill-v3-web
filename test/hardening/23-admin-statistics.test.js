@@ -1,5 +1,5 @@
 'use strict';
-// The superuser statistics page (/admin/stats, services/admin-stats.js):
+// The superuser statistics page (/admin/analytics, services/admin-stats.js):
 // counts only, each section checked against fixtures in a database of its
 // own, the ten-minute cache, access, and the time to count 40,000 accounts
 // and 160,000 devices.
@@ -338,26 +338,38 @@ module.exports = async (t, { app, fixtures, SRC }) => {
 
   await t.test('superuser sees the page; it lists no account or device', async () => {
     const admin = await fixtures.login(app, service, process.env.MQTT_PASSWORD);
-    // The page shows the stored count of the Count statistics task
+    // The page shows the stored count of the Refresh analytics task
     await adminStats.countAndSaveAsync();
-    const res = await admin.get('/admin/stats');
+    const res = await admin.get('/admin/analytics');
     assert.equal(res.status, 200);
-    for (const heading of ['Health', 'Trends', 'Breakdowns', 'Diagnostics']) {
-      assert.match(res.text, new RegExp('<h2 id="[a-z-]+-heading">' + heading + '</h2>'));
+    // The panels in order, each a section named by its heading
+    const order = ['health', 'al', 'go', 'runtime', 'traffic', 'bridges', 'checks'];
+    let last = -1;
+    for (const id of order) {
+      const at = res.text.indexOf('<section class="pnl" id="' + id + '" aria-labelledby="' + id + '-h">');
+      assert.ok(at > last, 'panel in order: ' + id);
+      assert.match(res.text, new RegExp('<h2 id="' + id + '-h">'));
+      last = at;
     }
-    // The section links, and the anchors the page had before
-    for (const anchor of ['health', 'trends', 'breakdowns', 'diagnostics']) {
-      assert.match(res.text, new RegExp('href="#' + anchor + '"'));
-    }
-    for (const anchor of ['health', 'trends', 'breakdowns', 'diagnostics', 'accounts', 'devices', 'node-red', 'usage']) {
+    for (const heading of ['Service health', 'Alexa', 'Google Home', 'Runtime', 'Traffic', 'Bridges', 'Checks'])
+      assert.match(res.text, new RegExp('<h2 id="[a-z-]+-h">(<span[^>]*></span>)?' + heading + '( <span class="ctx">|</h2>)'));
+    // The anchors other pages and runbooks link to
+    for (const anchor of ['health', 'node-red', 'usage', 'platform-availability'])
       assert.match(res.text, new RegExp('id="' + anchor + '"'));
-    }
-    // Five tiles, then the diagnostics closed by default
-    assert.equal(res.text.split('<li class="tile').length - 1, 5);
-    assert.equal(res.text.split('<details class="stats-part"').length - 1, 5, 'diagnostics parts are closed');
+    // Range: links, the current one marked; 7 days by default
+    assert.match(res.text, /<nav class="seg" aria-label="Range">\s*<a href="\?range=today">Today<\/a><a href="\?range=7" aria-current="page">7 days<\/a><a href="\?range=30">30 days<\/a>/);
+    assert.match((await admin.get('/admin/analytics?range=30')).text, /<a href="\?range=30" aria-current="page">/);
+    assert.match((await admin.get('/admin/analytics?range=nonsense')).text, /<a href="\?range=7" aria-current="page">/);
+    // Four health KPIs; service errors and the user side apart
+    assert.equal(res.text.split('<div class="kpi-l"><span>').length - 1 >= 4 + 8, true);
+    for (const label of ['Availability', 'Request rate', 'Service error rate', 'Latency p95'])
+      assert.match(res.text, new RegExp('<div class="kpi-l"><span>' + label + '</span>'));
+    assert.match(res.text, /User side [^<]+, not counted/);
+    assert.match(res.text, /<b class="lg-h">User side, not counted:<\/b>/);
+    // The diagnostics parts are closed
     assert.doesNotMatch(res.text, /<details class="stats-part"[^>]* open/);
-    // No inline styles or scripts in the page body (Count again has its
-    // own script file)
+    // No inline scripts in the page body, and no inline styles (Count
+    // again has its own script file)
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
     assert.doesNotMatch(body, /<style|style="|<script(?! src="\/static\/js\/admin-count\.js"><\/script>)/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
@@ -365,36 +377,35 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     // answered or reported state), not under answered commands
     assert.match(
       res.text,
-      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose Node-RED answered a command</
+      /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose bridge answered a/
     );
-    assert.match(res.text, /<caption>Active accounts/);
-    assert.equal(res.text.split('<summary>How this is counted</summary>').length - 1, 4, 'a definition per section');
     assert.match(res.text, /Dates are UTC/);
-    assert.match(res.text, /approximate percentiles/);
-    // Every chart is an image with a title and a description
+    // Every chart is an image with a title and a description, or a label
     const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
-    assert.ok(svgs.length >= 10, svgs.length + ' charts');
+    assert.ok(svgs.length >= 6, svgs.length + ' charts');
     for (const tag of svgs) {
-      const [, ids] = tag.match(/aria-labelledby="([^"]+)"/);
       assert.match(tag, /role="img"/);
+      if (/aria-label="[^"]+"/.test(tag)) continue;
+      const [, ids] = tag.match(/aria-labelledby="([^"]+)"/);
       for (const id of ids.split(' ')) assert.match(res.text, new RegExp('<(title|desc) id="' + id + '">[^<]+</'));
     }
-    assert.match(res.text, /percentiles are approximate|about \d|over 2 s/);
-    assert.match(res.text, /href="\/admin\/stats"/, 'linked from the Manage menu');
+    // ... and its figures as a table
+    assert.equal(res.text.split('<summary>Figures as a table</summary>').length - 1, 3, 'two platforms and traffic');
+    assert.match(res.text, /href="\/admin\/analytics"/, 'linked from the Manage menu');
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
     // When it was counted, and Count again, which starts the task
-    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/count-statistics">Count statistics<\/a> task\./);
-    assert.match(res.text, /data-count-task="count-statistics" data-count-page="\/admin\/stats"/);
+    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/refresh-analytics">Refresh analytics<\/a> task\./);
+    assert.match(res.text, /data-count-task="refresh-analytics" data-count-page="\/admin\/analytics"/);
     assert.match(res.text, /data-count-start>Count again<\/button>/);
     assert.match(res.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {
     const agent = await fixtures.login(app, member);
-    assert.equal((await agent.get('/admin/stats')).status, 403);
-    const visitor = await request(app).get('/admin/stats');
+    assert.equal((await agent.get('/admin/analytics')).status, 403);
+    const visitor = await request(app).get('/admin/analytics');
     assert.equal(visitor.status, 302);
     assert.equal(visitor.headers.location, '/login');
   });

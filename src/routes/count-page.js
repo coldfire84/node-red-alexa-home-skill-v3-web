@@ -1,6 +1,6 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Statistics and Unused accounts: the page of a count
+// Service analytics: the page of a count
 // (services/count-results.js). On the live site it shows the stored
 // result of the count's scheduled task (services/tasks/counts.js) at once,
 // and Count again asks for a run of that task (admin-count.js). Before
@@ -22,7 +22,8 @@ const when = (d) => (d ? dayText(d) + ', ' + timeText(d) : '');
  * The handler. service: admin-stats.js or unused-accounts-report.js; task:
  * the count's task name; page: its address; heading; template: the page
  * to render; key: the name the template reads the figures by; atOf: the
- * figures' count time; locals: other values for the template.
+ * figures' count time; locals(req, figures): other values for the template
+ * (may return a promise).
  */
 function countPage({
   service,
@@ -34,15 +35,13 @@ function countPage({
   atOf,
   locals,
 }) {
-  const base = (req) =>
-    Object.assign(
-      {
-        user: req.user,
-        brand: process.env.BRAND,
-        title: heading + ' | ' + process.env.BRAND,
-      },
-      locals ? locals() : {}
-    );
+  const base = (req) => ({
+    user: req.user,
+    brand: process.env.BRAND,
+    title: heading + ' | ' + process.env.BRAND,
+  });
+  const extra = async (req, figures) =>
+    locals ? await locals(req, figures) : {};
   return async (req, res) => {
     try {
       if (preview.enabled()) {
@@ -58,7 +57,7 @@ function countPage({
             );
         return res.render(
           template,
-          Object.assign(base(req), {
+          Object.assign(base(req), await extra(req, counted), {
             [key]: counted,
             count: { preview: true, page },
           })
@@ -83,7 +82,10 @@ function countPage({
           Object.assign(base(req), { heading, count })
         );
       count.at = atOf(stored);
-      res.render(template, Object.assign(base(req), { [key]: stored, count }));
+      res.render(
+        template,
+        Object.assign(base(req), await extra(req, stored), { [key]: stored, count })
+      );
     } catch (e) {
       logger.log('error', '[Admin ' + heading + '] Error rendering page', {
         error: e && e.name,

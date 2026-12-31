@@ -12,7 +12,7 @@ What changes:
 
 - An admin account is an account with `admin: true` that a person signs in
   to. It has no broker password, no devices and no Alexa or Google links. Its sign-in
-  opens Admin, Statistics.
+  opens Admin, Service analytics.
 - The service account cannot sign in to the website once the cutover has
   ended (below). It keeps its broker login.
 - Admin and service accounts are refused on My Devices, the device APIs
@@ -52,11 +52,11 @@ What changes:
    A refusal names the reason (not verified, holds devices, and so on) and
    changes nothing. The apply also ends the service account's website
    sessions.
-4. Sign in with the new admin account. It opens Admin, Statistics. Open
+4. Sign in with the new admin account. It opens Admin, Service analytics. Open
    every Admin page once. This first
    sign-in ends the cutover: the service account cannot sign in to the
    website from now on. (Or run `--finish-cutover --apply`.)
-5. Check Admin, Statistics, after Refresh: "Admin accounts" is 1, and
+5. Check Admin, Service analytics, Checks, Accounts and devices in detail, after a Refresh analytics run: "Admin accounts" is 1, and
    "Admin or service accounts with devices, links, tokens or a broker
    password" and "Accounts whose type and superuser flag disagree" are 0. Check that a service-account sign-in now says the account is
    disabled, and that Node-RED and Alexa still work (the broker is

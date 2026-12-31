@@ -206,7 +206,7 @@ How it runs:
 - Each run leaves a record in `taskruns` (counts only; the last 100 per
   task, and none older than 400 days). Changes go to `adminaudits` (kept
   two years).
-- A failed run sends one email to each superuser with an email address (at
+- A failed run sends one email to each admin account with an email address (at
   most one a day while it keeps failing; the first failed send stops the
   rest, and at a sending limit nothing more is tried that day; a run that
   failed at the provider's sending limit sends no email, only the notice) and shows a notice on every Admin
@@ -215,10 +215,15 @@ How it runs:
 - Preview mode (`PREVIEW_MODE=1`) starts no timer and changes nothing; the
   Admin page shows the state read-only.
 
-**Admin, Unused accounts** is a read-only report of how many accounts are
-never set up, unused since tracking started, or set up with no use for 3, 6,
-9 and 12 months, plus the add-in versions seen. Counts only; worked out again at
-most every 10 minutes.
+**Find unused accounts** runs daily at 02:00 UTC, an hour before Delete
+unused accounts. It counts accounts never set up, unused since tracking
+started, or set up with no use for 3, 6, 9 and 12 months, and works out what
+Delete unused accounts would do if it ran now: first warnings, final
+warnings and deletions. The Delete unused accounts page shows those three
+counts. Run now on that page sends them with the request, and if a count has
+changed by the time the run starts, the run stops before any change and
+records "The counts changed before the run started". Open the page again to
+see the new counts. Counts only, no personal data.
 
 ### Running it by hand
 
@@ -291,7 +296,7 @@ or the run was refused; 2 the arguments were wrong.
 
 ## Data export on request
 
-From 0.61 use **Admin, Privacy requests** (docs/operations/data-requests.md).
+From 0.61 use **Admin, Data requests** (docs/operations/data-requests.md).
 The script below makes the same export from the command line.
 
 `scripts/export-account.js` writes one person's data as JSON to standard

@@ -1,0 +1,489 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Service analytics. Usage figures: the stored Refresh analytics result
+  // (services/analytics.js, worked out for the range asked for); runtime
+  // and bridges: read live. Counts only, apart from the top accounts table.
+  const v = view;
+  const fmt = (n) => F.num(n);
+  const share = (n, total) => total ? shareText(n / total) : '0%';
+  const shareText = (x) => x > 0 && x < 0.0005 ? 'under 0.1%' : F.pct(x) + '%';
+  const RANGE_WORDS = { today: 'Today', '7': '7 days', '30': '30 days' };
+  const PERIOD = v.range === 'today' ? 'yesterday' : 'previous ' + v.days + ' days';
+  const CTX = v.range === 'today' ? 'Today' : 'Last ' + v.days + ' days';
+  // A change on the previous period: arrow and words; better says which
+  // way is good (1: up, -1: down, 0: neither)
+  const delta = (cur, prev, { better = 0, points = false, unit = '' } = {}) => {
+    if (cur === null || cur === undefined || prev === null || prev === undefined || !isFinite(cur) || !isFinite(prev)) return '';
+    let text, diff;
+    if (points) { diff = (cur - prev) * 100; text = F.num(Math.abs(diff), 2) + ' pp'; }
+    else { if (!prev) return ''; diff = (cur - prev) / prev * 100; text = F.num(Math.abs(diff), 1) + '%'; }
+    if (Math.abs(diff) < 0.005) return '<span class="dl flat">No change</span> <span class="sr-lbl">vs ' + PERIOD + '</span>';
+    const up = diff > 0;
+    const cls = better === 0 ? 'flat' : (up === (better > 0) ? 'good' : 'bad');
+    return '<span class="dl ' + cls + '">' + '<span aria-hidden="true">' + (up ? '↑' : '↓') + '</span>' + '<span class="visually-hidden">' + (up ? 'Up ' : 'Down ') + '</span>' + text + '</span> <span class="sr-lbl">vs ' + PERIOD + '</span>';
+  };
+  const ms = (p) => p ? (p.over ? 'over ' : '') + F.num(p.ms) : '–';
+  const STATUS = { ok: ['ok', 'OK'], warn: ['warn', 'Above target'], none: ['unk', 'Not judged'] };
+  const pill = (s, words) => '<span class="sp ' + STATUS[s][0] + '">' + (words || STATUS[s][1]) + '</span>';
+  const rt = runtime && !runtime.collecting ? runtime : null;
+  const nr = bridges;
+  const bridgesCounted = nr && nr.availabilityRead && nr.availabilitySubscription === 'granted';
+  const versions = bridgesCounted ? nr.versions.slice() : [];
+  const newest = versions.filter((x) => /^\d/.test(x.version)).sort((x, y) => y.version.localeCompare(x.version, 'en', { numeric: true }))[0];
+  // Bridges: a problem when the broker refused the availability
+  // subscription, or when none is online but some answered commands in the
+  // last 24 hours
+  const bridgeArea = () => {
+    const base = { href: '#bridges', name: 'Bridges' };
+    if (nr && ['refused', 'failed'].includes(nr.availabilitySubscription)) return Object.assign(base, { s: 'warn', sub: 'Availability subscription ' + nr.availabilitySubscription });
+    if (!bridgesCounted) return Object.assign(base, { s: 'none', sub: 'Not counted' });
+    if (nr.clientsOnline === 0 && nr.answeredWithAvailability24h > 0) return Object.assign(base, { s: 'warn', sub: 'None online, but some answered in 24 h' });
+    return Object.assign(base, { s: 'ok', sub: F.plural(nr.clientsOnline, 'bridge', 'bridges') + ' online' });
+  };
+  const failedTasks = (tasks || []).filter((t) => t.runs && t.runs[0] && t.runs[0].status === 'failed');
+  const areas = [
+    ...v.platforms.map((p) => ({ href: '#' + p.cls, s: [p.p95.status, p.serviceErrors.status].includes('warn') ? 'warn' : p.p95.status === 'none' && p.serviceErrors.status === 'none' ? 'none' : 'ok', name: p.name, sub: F.plural(p.requests.value, 'request', 'requests') })),
+    { href: '#runtime', s: !rt ? 'none' : ['lagP99Ms', 'elu', 'cpu', 'rssBytes'].some((k) => rt[k].status !== 'ok') ? 'warn' : 'ok', name: 'Runtime', sub: !rt ? 'Collecting' : 'Last 5 minutes' },
+    bridgeArea(),
+    { href: '/admin/tasks', s: tasks === null ? 'none' : failedTasks.length ? 'warn' : 'ok', name: 'Scheduled tasks', sub: tasks === null ? 'Not read' : failedTasks.length ? 'Last run failed: ' + failedTasks.map((t) => t.title).join(', ') : 'Last runs succeeded' },
+  ];
+  const AREA_WORDS = { ok: 'OK', warn: 'Check', none: 'No status' };
+  const SORT_WORDS = { requests: 'Requests', failed: 'Failed', p95: 'p95' };
+  const sortLink = (key) => '?range=' + v.range + '&sort=' + key + '#traffic';
+  const a = stats.accounts, d = stats.devices, u = stats.usage;
+  const seenNever = a.seen.any.never === a.total;
+  const SEEN_LABELS = { today: 'Today', week: '1 to 7 days ago', month: '8 to 30 days ago', quarter: '31 to 90 days ago', older: 'More than 90 days ago', never: 'Never' };
+  const SOURCE_LABELS = { any: 'Any', alexa: 'Alexa', google: 'Google', nodeRed: 'Bridge', portal: 'Website' };
+  const PLATFORM_LABELS = { alexa: 'Alexa', google: 'Google' };
+  const NOTIFY_LABELS = { sent: 'Notifications accepted', failed: 'Notifications failed', skipped: 'Notifications skipped (platform not linked)' };
+-%>
+<main id="main" class="con admin-page">
+<div id="admin-stats">
+  <div class="con-head">
+    <div>
+      <h1>Service analytics</h1>
+      <p class="scope">Admin and service accounts are left out. Changes compare with the <%= PERIOD %>. Times in UTC.</p>
+    </div>
+    <div class="con-tools">
+      <nav class="seg" aria-label="Range">
+        <% for (const key of ['today', '7', '30']) { %><a href="?range=<%= key %>"<%- key === v.range ? ' aria-current="page"' : '' %>><%= RANGE_WORDS[key] %></a><% } %>
+      </nav>
+      <span class="stamp">Figures to <%= F.when(stats.computedAt) %></span>
+    </div>
+  </div>
+  <% if (count.busy) { %><%- include('../fragments/count-busy', { count }) %><% } %>
+  <% if (v.noData) { %><p class="note-line" role="status">No usage figures for this range. Days before this release have none.</p><% } %>
+
+  <section class="pnl" id="health" aria-labelledby="health-h">
+    <div class="pnl-h"><h2 id="health-h">Service health <span class="ctx"><%= CTX %></span></h2>
+      <div class="acts"><%- v.above.length ? pill('warn', F.plural(v.above.length, 'figure', 'figures') + ' off target') : pill(v.health.serviceErrors.status === 'none' ? 'none' : 'ok', v.health.serviceErrors.status === 'none' ? 'Too few commands to judge' : 'Within target') %></div>
+    </div>
+    <div class="kpis n4">
+      <% const h = v.health; %>
+      <div class="kpi<%= h.availability.status === 'warn' ? ' is-warn' : '' %>">
+        <div class="kpi-l"><span>Availability</span><% if (h.availability.status === 'warn') { %><span class="sp warn">Below target</span><% } %></div>
+        <div class="kpi-v"><%= h.availability.value === null ? '–' : F.pct(h.availability.value, 2) %><% if (h.availability.value !== null) { %><small>%</small><% } %></div>
+        <div class="kpi-m"><span class="tgt">Target <b><%= F.pct(h.availability.target) %>%</b></span><span><%- delta(h.availability.value, h.availability.previous, { better: 1, points: true }) %></span></div>
+        <%- viz.kspark(h.availability.trend, { label: 'Availability per day', target: h.availability.target }) %>
+        <% if (h.availability.budget) { const b = h.availability.budget; %>
+        <div class="budget2"><svg class="budget-bar<%= b.left < 0.25 ? ' warn' : '' %>" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="tr" width="100" height="6" rx="3"/><rect class="fl" width="<%= Math.round(b.left * 100) %>" height="6" rx="3"/></svg><p>Error budget: <%= F.pct(b.left, 0) %>% left, <%= fmt(b.used) %> of <%= fmt(Math.round(b.allowed)) %> minutes used in 30 days</p></div>
+        <% } else { %><p class="kpi-note">No availability figures yet.</p><% } %>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l"><span>Request rate</span></div>
+        <div class="kpi-v"><%= h.rate.value === null ? '–' : F.num(h.rate.value, 2) %><% if (h.rate.value !== null) { %><small>req/s</small><% } %></div>
+        <div class="kpi-m"><span><%- delta(h.rate.value, h.rate.previous) %></span></div>
+        <%- viz.kspark(h.rate.trend, { label: 'Requests per second, per day' }) %>
+      </div>
+      <div class="kpi<%= h.serviceErrors.status === 'warn' ? ' is-warn' : '' %>">
+        <div class="kpi-l"><span>Service error rate</span><% if (h.serviceErrors.status === 'warn') { %><span class="sp warn">Above target</span><% } %></div>
+        <div class="kpi-v"><%= h.serviceErrors.value === null ? '–' : F.pct(h.serviceErrors.value, 2) %><% if (h.serviceErrors.value !== null) { %><small>%</small><% } %></div>
+        <div class="kpi-m"><span class="tgt">Target <b>&lt; <%= F.pct(h.serviceErrors.target) %>%</b></span><span>User side <%= h.serviceErrors.user === null ? '–' : F.pct(h.serviceErrors.user, 2) + '%' %>, not counted</span><span><%- delta(h.serviceErrors.value, h.serviceErrors.previous, { better: -1, points: true }) %></span></div>
+        <%- viz.kspark(h.serviceErrors.trend, { label: 'Service error rate per day', target: h.serviceErrors.target }) %>
+      </div>
+      <div class="kpi<%= h.p95.status === 'warn' ? ' is-warn' : '' %>">
+        <div class="kpi-l"><span>Latency p95</span><% if (h.p95.status === 'warn') { %><span class="sp warn">Above target</span><% } %></div>
+        <div class="kpi-v"><%= ms(h.p95.value) %><% if (h.p95.value) { %><small>ms</small><% } %></div>
+        <div class="kpi-m"><span class="tgt">Target <b>&lt; <%= fmt(h.p95.target) %> ms</b></span><span><%- delta(h.p95.value && h.p95.value.ms, h.p95.previous && h.p95.previous.ms, { better: -1 }) %></span></div>
+        <%- viz.kspark(h.p95.trend, { label: 'Latency p95 per day, in ms', target: h.p95.target }) %>
+      </div>
+    </div>
+    <div class="pnl-part">
+      <h3 class="part-h">Off target</h3>
+      <% if (v.above.length === 0) { %>
+        <p class="part-empty">All figures within target.</p>
+      <% } else { %>
+      <ul class="hl">
+        <% for (const x of v.above) { %>
+        <li><span class="sp warn"><%= x.sign === '≥' ? 'Below' : 'Above' %></span><span><b><%= x.metric %></b> · <%= x.scope %></span><span class="v"><%= x.unit === '%' ? F.pct(x.value, 2) + '%' : x.unit === 'MB' ? fmt(Math.round(x.value / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.value, 0) + '%' : x.unit === 'ms' ? fmt(x.value) + ' ms' : F.num(x.value, 2) %> <span class="since">target <%= x.sign %> <%= x.unit === '%' ? F.pct(x.target) + '%' : x.unit === 'MB' ? fmt(Math.round(x.target / 1048576)) + ' MB' : x.metric === 'CPU' ? F.pct(x.target, 0) + '%' : x.unit === 'ms' ? fmt(x.target) + ' ms' : F.num(x.target, 2) %></span></span><span class="since"><%= x.live ? 'Last 5 minutes' : x.since ? 'Since ' + F.day(x.since + 'T00:00:00Z') : '' %></span><a class="btn-c sm" href="<%= x.href %>">View<span class="visually-hidden"> <%= x.metric %>, <%= x.scope %></span></a></li>
+        <% } %>
+      </ul>
+      <% } %>
+    </div>
+    <nav class="areas" aria-label="Areas">
+      <% for (const ar of areas) { %><a href="<%= ar.href %>"><span class="sp <%= STATUS[ar.s][0] %>"><%= AREA_WORDS[ar.s] %></span><b><%= ar.name %></b><%= ar.sub %></a><% } %>
+    </nav>
+  </section>
+
+  <div class="grid-2">
+  <% for (const p of v.platforms) { %>
+    <section class="pnl" id="<%= p.cls %>" aria-labelledby="<%= p.cls %>-h">
+      <div class="pnl-h"><h2 id="<%= p.cls %>-h"><span class="platform-dot <%= p.cls %>" aria-hidden="true"></span><%= p.name %> <span class="ctx"><%= CTX %></span></h2>
+        <div class="acts"><%- p.p95.status === 'warn' ? pill('warn', 'Latency p95 above target') : p.serviceErrors.status === 'warn' ? pill('warn', 'Service errors above target') : pill(p.p95.status === 'none' && p.serviceErrors.status === 'none' ? 'none' : 'ok', p.p95.status === 'none' && p.serviceErrors.status === 'none' ? 'Not judged' : 'Within target') %></div>
+      </div>
+      <div class="kpis n4">
+        <div class="kpi sm">
+          <div class="kpi-l"><span>Requests</span></div>
+          <div class="kpi-v"><%= fmt(p.requests.value) %></div>
+          <div class="kpi-m"><span><%- delta(p.requests.value, p.requests.previous) %></span></div>
+          <%- viz.kspark(p.requests.trend, { label: p.name + ' requests per day', cls: p.cls }) %>
+        </div>
+        <div class="kpi sm<%= p.serviceErrors.status === 'warn' ? ' is-warn' : '' %>">
+          <div class="kpi-l"><span>Service errors</span></div>
+          <div class="kpi-v"><%= p.serviceErrors.value === null ? '–' : F.pct(p.serviceErrors.value, 2) %><% if (p.serviceErrors.value !== null) { %><small>%</small><% } %></div>
+          <div class="kpi-m"><span class="tgt">Target <b>&lt; <%= F.pct(v.targets.serviceErrorRate) %>%</b></span><span><%- delta(p.serviceErrors.value, p.serviceErrors.previous, { better: -1, points: true }) %></span></div>
+          <%- viz.kspark(p.serviceErrors.trend, { label: p.name + ' service error rate per day', target: v.targets.serviceErrorRate }) %>
+        </div>
+        <div class="kpi sm">
+          <div class="kpi-l"><span>User-side failures</span></div>
+          <div class="kpi-v"><%= p.userFailures.value === null ? '–' : F.pct(p.userFailures.value, 2) %><% if (p.userFailures.value !== null) { %><small>%</small><% } %></div>
+          <div class="kpi-m"><span class="tgt">No target</span><span><%- delta(p.userFailures.value, p.userFailures.previous, { points: true }) %></span></div>
+          <%- viz.kspark(p.userFailures.trend, { label: p.name + ' user-side failure rate per day' }) %>
+        </div>
+        <div class="kpi sm<%= p.p95.status === 'warn' ? ' is-warn' : '' %>">
+          <div class="kpi-l"><span>Latency p95</span></div>
+          <div class="kpi-v"><%= ms(p.p95.value) %><% if (p.p95.value) { %><small>ms</small><% } %></div>
+          <div class="kpi-m"><span class="tgt">Target <b>&lt; <%= fmt(v.targets.p95Ms) %></b></span><span><%- delta(p.p95.value && p.p95.value.ms, p.p95.previous && p.p95.previous.ms, { better: -1 }) %></span></div>
+          <%- viz.kspark(p.p95.trend, { label: p.name + ' latency p95 per day, in ms', target: v.targets.p95Ms }) %>
+        </div>
+      </div>
+      <div class="pnl-row"><div class="pnl-b">
+        <figure class="fig">
+          <figcaption class="fig-h"><h3>Latency<% if (v.days < 7) { %> <span class="ctx">Last 7 days</span><% } %></h3>
+            <ul class="mini-legend"><li><span class="key-line <%= p.cls %>"></span>p95</li><li><span class="key-line p50"></span>p50</li><li><span class="key-line p99"></span>p99</li><li><span class="key-line ref"></span>Deadline</li></ul>
+          </figcaption>
+          <%- viz.latencyChart({ id: 'lat-' + p.cls + '-wide', rows: p.latency, deadline: p.deadline, cls: p.cls, name: p.name, width: 600, height: 220, xEvery: p.latency.length > 10 ? 7 : 2, variant: 'viz-wide' }) %>
+          <%- viz.latencyChart({ id: 'lat-' + p.cls + '-narrow', rows: p.latency, deadline: p.deadline, cls: p.cls, name: p.name, width: 360, height: 220, xEvery: p.latency.length > 10 ? 10 : 3, variant: 'viz-narrow' }) %>
+        </figure>
+      </div></div>
+      <div class="pnl-row"><div class="pnl-b">
+        <figure class="fig">
+          <figcaption><h3>Where the time goes</h3><p class="fig-note">From the request reaching this service to the answer. Each part is shown at its own p50 and p95, so the sum can differ from the total.<%= p.key === 'alexa' ? ' The skill relay time is an estimate and is not in the total.' : '' %></p></figcaption>
+          <% if (p.hasParts) { %>
+          <%- viz.partsChart({ id: 'parts-' + p.cls + '-wide', parts: p.parts, name: p.name, variant: 'viz-wide' }) %>
+          <%- viz.partsChart({ id: 'parts-' + p.cls + '-narrow', parts: p.parts, name: p.name, width: 360, variant: 'viz-narrow' }) %>
+          <ul class="mini-legend"><% for (const k of ['relay', 'service', 'node_red']) { if (!p.parts[k].p50) continue; %><li><span class="key <%= viz.PART_CLASS[k] %>"></span><%= viz.PART_LABELS[k] %></li><% } %></ul>
+          <% } else { %><p class="part-empty">No timings for this range.</p><% } %>
+        </figure>
+      </div></div>
+      <div class="pnl-row"><div class="pnl-b">
+        <div class="fig-h"><h3>Outcomes</h3><span class="fig-note tnum"><%= F.plural(p.total.n, 'request', 'requests') %></span></div>
+        <% const g = p.groups; const OCLS = { success: 'o1', service: 'o3', offline: 'o4', device: 'o5', noAnswer: 'o6' }; %>
+        <% if (p.total.n) { %>
+        <% const shown = g.filter((x) => x.n); const wsum = shown.reduce((s, x) => s + Math.max(x.share * 100, 0.6), 0); let ox = 0; %>
+        <svg class="outcome-bar" viewBox="0 0 1000 12" preserveAspectRatio="none" role="img" aria-label="<%= p.name %> outcomes: <%= g.filter((x) => x.side !== 'user').map((x) => x.label.toLowerCase() + ' ' + shareText(x.share)).join(', ') %>. User side: <%= g.filter((x) => x.side === 'user').map((x) => x.label.toLowerCase() + ' ' + shareText(x.share)).join(', ') %>"><% shown.forEach(function (x, i) { const w = Math.max(x.share * 100, 0.6) / wsum * 1000; %><rect class="<%= OCLS[x.key] %>" x="<%= ox.toFixed(1) %>" width="<%= Math.max(1, w - (i < shown.length - 1 ? 3 : 0)).toFixed(1) %>" height="12"/><% ox += w; }); %></svg>
+        <% } %>
+        <ul class="mini-legend tnum"><% for (const x of g.filter((y) => y.side !== 'user')) { %><li><span class="key <%= OCLS[x.key] %>"></span><%= x.label %> <%= shareText(x.share) %></li><% } %></ul>
+        <ul class="mini-legend tnum"><li><b class="lg-h">User side, not counted:</b></li><% for (const x of g.filter((y) => y.side === 'user')) { %><li><span class="key <%= OCLS[x.key] %>"></span><%= x.label %> <%= shareText(x.share) %></li><% } %></ul>
+        <details class="tbl-toggle">
+          <summary>Figures as a table</summary>
+          <div class="dt-wrap"><table class="dt compact">
+            <caption class="visually-hidden"><%= p.name %>: latency and outcomes</caption>
+            <thead><tr><th scope="col">Day</th><th scope="col" class="n">Requests</th><th scope="col" class="n">p50</th><th scope="col" class="n">p95</th><th scope="col" class="n">p99</th></tr></thead>
+            <tbody>
+              <% p.latency.slice().reverse().forEach(function (row, i) { const reqRow = p.requests.trend[p.requests.trend.length - 1 - i]; %>
+              <tr><th scope="row"><%= F.day(row.day + 'T00:00:00Z') %></th><td class="n"><%= reqRow && reqRow.value !== null ? fmt(reqRow.value) : '–' %></td><% for (const q of ['p50', 'p95', 'p99']) { %><td class="n"><%= row[q] ? (row.over && row.over[q] ? 'over ' : '') + fmt(row[q]) + ' ms' : '–' %></td><% } %></tr>
+              <% }); %>
+            </tbody>
+          </table></div>
+          <div class="dt-wrap"><table class="dt compact">
+            <caption class="visually-hidden"><%= p.name %>: outcomes, <%= CTX.toLowerCase() %></caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Side</th><th scope="col" class="n">Requests</th><th scope="col" class="n">Share</th></tr></thead>
+            <tbody>
+              <% for (const x of g) { %><tr><th scope="row"><%= x.label %></th><td><%= x.side === 'user' ? 'User side' : x.side === 'service' ? 'Service' : '' %></td><td class="n"><%= fmt(x.n) %></td><td class="n"><%= shareText(x.share) %></td></tr><% } %>
+            </tbody>
+          </table></div>
+        </details>
+      </div></div>
+    </section>
+  <% } %>
+  </div>
+
+  <section class="pnl" id="runtime" aria-labelledby="runtime-h">
+    <div class="pnl-h"><h2 id="runtime-h">Runtime <span class="ctx">Web process, last 5 minutes</span></h2>
+      <div class="acts"><span class="stamp">Up <%= F.duration(uptimeS * 1000) %> · Node.js <%= nodeVersion %></span></div>
+    </div>
+    <% if (!rt) { %>
+      <p class="part-empty pad">Collecting, back in a few seconds.</p>
+    <% } else { %>
+    <div class="kpis n4">
+      <% for (const [key, label, value, unit, target] of [
+        ['lagP99Ms', 'Event loop lag p99', fmt(Math.round(rt.lagP99Ms.value)), 'ms', '< ' + fmt(rt.lagP99Ms.target) + ' ms'],
+        ['elu', 'Event loop utilisation', F.num(rt.elu.value, 2), '', '< ' + F.num(rt.elu.target, 2)],
+        ['cpu', 'CPU', F.pct(rt.cpu.value, 0), '%', '< ' + F.pct(rt.cpu.target, 0) + '% of one core'],
+        ['rssBytes', 'Memory (RSS)', fmt(Math.round(rt.rssBytes.value / 1048576)), 'MB', '< ' + fmt(Math.round(rt.rssBytes.target / 1048576)) + ' MB'],
+      ]) { const st = rt[key].status === 'ok' ? 'ok' : 'warn'; %>
+      <div class="kpi<%= st === 'warn' ? ' is-warn' : '' %>">
+        <div class="kpi-l"><span><%= label %></span><%- pill(st) %></div>
+        <div class="kpi-v"><%= value %><% if (unit) { %><small><%= unit %></small><% } %></div>
+        <div class="kpi-m"><span class="tgt">Target <b><%= target %></b></span></div>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+    <div class="tbl-foot"><span>Full metrics in the Prometheus format at <code>/metrics</code> on port 9464, inside the container only.</span></div>
+  </section>
+
+  <section class="pnl" id="traffic" aria-labelledby="traffic-h">
+    <div class="pnl-h"><h2 id="traffic-h">Traffic <span class="ctx">Last <%= Math.max(v.days, 7) %> days</span></h2></div>
+    <div class="pnl-sub r-a">
+      <section id="usage">
+        <div class="fig-h"><h3>Requests per day</h3><ul class="mini-legend"><li><span class="key al"></span>Alexa</li><li><span class="key go"></span>Google Home</li></ul></div>
+        <%- viz.trafficChart({ id: 'traffic-wide', rows: v.traffic, width: 760, height: 300, xEvery: v.traffic.length > 10 ? 7 : 1, variant: 'viz-wide' }) %>
+        <%- viz.trafficChart({ id: 'traffic-narrow', rows: v.traffic, width: 360, height: 220, xEvery: v.traffic.length > 10 ? 10 : 2, variant: 'viz-narrow' }) %>
+        <details class="tbl-toggle">
+          <summary>Figures as a table</summary>
+          <div class="dt-wrap"><table class="dt compact">
+            <caption class="visually-hidden">Requests per day</caption>
+            <thead><tr><th scope="col">Day</th><th scope="col" class="n">Alexa</th><th scope="col" class="n">Google Home</th></tr></thead>
+            <tbody><% v.traffic.slice().reverse().forEach(function (row) { %><tr><th scope="row"><%= F.day(row.day + 'T00:00:00Z') %></th><td class="n"><%= row.none ? '–' : fmt(row.alexa) %></td><td class="n"><%= row.none ? '–' : fmt(row.google) %></td></tr><% }); %></tbody>
+          </table></div>
+        </details>
+      </section>
+      <section class="flush">
+        <div class="sec-h"><h3>Top accounts</h3><p class="fig-note">By requests, <%= CTX.toLowerCase() %></p></div>
+        <% if (top.length === 0) { %>
+          <p class="part-empty pad">No account figures for this range.</p>
+        <% } else { const most = Math.max(...top.map((r) => r.n)); %>
+        <div class="dt-wrap"><table class="dt compact">
+          <caption class="visually-hidden">Accounts with the most requests, <%= CTX.toLowerCase() %></caption>
+          <thead><tr><th scope="col">Account</th><th scope="col">Platforms</th>
+            <% for (const key of ['requests', 'failed', 'p95']) { %><th scope="col" class="n"<%- sort === key ? ' aria-sort="descending"' : '' %>><a href="<%= sortLink(key) %>"><%= SORT_WORDS[key] %><% if (sort === key) { %><span aria-hidden="true">↓</span><% } %></a></th><% } %>
+          </tr></thead>
+          <tbody>
+            <% for (const r of top) { %>
+            <tr><td><a class="mono" href="/admin/users?q=<%= encodeURIComponent(r.username) %>" translate="no"><%= r.username %></a></td><td><%= [r.a ? 'Alexa' : '', r.g ? 'Google Home' : ''].filter(Boolean).join(', ') %></td><td class="n"><span class="bar-cell"><svg class="bar-i" width="<%= Math.max(2, Math.round(r.n / most * 80)) %>" height="6" aria-hidden="true"><rect width="100%" height="6" rx="3"/></svg><%= fmt(r.n) %></span></td><td class="n"><%= shareText(r.failedShare) %></td><td class="n"><%= r.p95 ? (r.p95.over ? 'over ' : '') + fmt(r.p95.ms) + ' ms' : '–' %></td></tr>
+            <% } %>
+          </tbody>
+        </table></div>
+        <% } %>
+        <div class="tbl-foot"><span>Top 10 for the range. Failed: every outcome but success and refusals.</span><a href="/admin/users">All accounts</a></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="pnl" id="bridges" aria-labelledby="bridges-h">
+    <div class="pnl-h"><h2 id="bridges-h">Bridges <span class="ctx">Connected to this web process now</span></h2></div>
+    <span id="node-red"></span>
+    <% if (!bridgesCounted) { %>
+      <p class="part-empty pad">Bridges are not counted because the broker has not granted the availability subscription. Its state is <%= (nr && nr.availabilitySubscription) || 'not known' %>.</p>
+    <% } else { %>
+    <div class="pnl-sub r-b">
+      <section class="flush"><div class="kpis n3">
+        <div class="kpi sm"><div class="kpi-l"><span>Bridges online</span></div><div class="kpi-v"><%= fmt(nr.clientsOnline) %></div><div class="kpi-m"><span><%= F.plural(nr.accountsOnline, 'account', 'accounts') %></span></div></div>
+        <div class="kpi sm"><div class="kpi-l"><span>Status unknown</span></div><div class="kpi-v"><%= fmt(nr.withoutAvailability24h) %></div><div class="kpi-m"><span>Accounts with an add-in before 0.5, active in 24 h</span></div></div>
+        <div class="kpi sm"><div class="kpi-l"><span>On the newest add-in</span></div><div class="kpi-v"><%= newest && nr.clientsOnline ? F.pct(newest.clients / nr.clientsOnline) : '–' %><% if (newest && nr.clientsOnline) { %><small>%</small><% } %></div><div class="kpi-m"><span><%= newest ? newest.version : 'No version reported' %></span></div></div>
+      </div></section>
+      <section class="flush">
+        <% if (versions.length === 0) { %><p class="part-empty pad">No bridge is connected.</p><% } else { const most = Math.max(...versions.map((x) => x.clients)); %>
+        <div class="dt-wrap"><table class="dt compact">
+          <caption class="visually-hidden">Bridges online by add-in version</caption>
+          <thead><tr><th scope="col">Add-in version</th><th scope="col" class="n" aria-sort="descending">Bridges online</th></tr></thead>
+          <tbody><% versions.sort((x, y) => y.clients - x.clients).forEach(function (x) { %><tr><td><b><%= x.version %></b><% if (newest && x.version === newest.version) { %> <span class="sec inl">Newest</span><% } %></td><td class="n"><span class="bar-cell"><svg class="bar-i" width="<%= Math.max(2, Math.round(x.clients / most * 90)) %>" height="6" aria-hidden="true"><rect width="100%" height="6" rx="3"/></svg><%= fmt(x.clients) %></span></td></tr><% }); %></tbody>
+        </table></div>
+        <% } %>
+        <div class="tbl-foot"><span>Add-ins before 0.5 do not report status, so they show as unknown, not offline.</span></div>
+      </section>
+    </div>
+    <% } %>
+  </section>
+
+  <section class="pnl" id="checks" aria-labelledby="checks-h">
+    <div class="pnl-h"><h2 id="checks-h">Checks <span class="ctx">Broker, accounts and email</span></h2></div>
+    <div class="pnl-b legacy">
+    <% var platform = stats.platformAvailability; %>
+    <p class="stats-note" id="platform-availability">Service availability on the broker, as this web process last published it: <%= !platform ? 'not published yet' : platform.status === 'online' ? 'online since ' + platform.since : 'offline, published ' + platform.at %>.</p>
+    <details class="stats-part" id="directives">
+      <summary><h3>Top directives and commands</h3><span class="stats-part-sum">Top <%= fmt(u.top.length) %></span></summary>
+      <% if (u.top.length) { %>
+        <%- charts.barChart({ id: 'top-chart', rows: u.top.map(function (r) { return { name: r.name, values: [r.count], cls: r.platform === 'google' ? 'viz-google' : 'viz-alexa', seriesName: PLATFORM_LABELS[r.platform] }; }), series: [{ name: 'Commands', cls: 'viz-alexa' }], label: 'Top directives and commands, most first, coloured by platform', unit: 'commands' }) %>
+      <% } %>
+      <div class="table-responsive">
+        <table class="table table-sm stat-table">
+          <caption>Top directives and commands</caption>
+          <thead><tr><th scope="col">Directive or command</th><th scope="col">Platform</th><th scope="col" class="num">Count</th><th scope="col" class="num">Acknowledged</th></tr></thead>
+          <tbody>
+            <% u.top.forEach(function (row) { %>
+              <tr><th scope="row"><code><%= row.name %></code></th><td><span class="viz-key viz-<%= row.platform %>" aria-hidden="true"></span><%= PLATFORM_LABELS[row.platform] %></td><td class="num"><%= fmt(row.count) %></td><td class="num"><%= share(row.acknowledged, row.count) %></td></tr>
+            <% }); %>
+            <% if (u.top.length === 0) { %><tr><td colspan="4">—</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="stats-part" id="discovery">
+      <summary><h3>Discovery and change notifications</h3><span class="stats-part-sum"><%= fmt(u.discovery.alexa.calls + u.discovery.google.calls) %> requests</span></summary>
+      <div class="table-responsive">
+        <table class="table table-sm stat-table">
+          <caption>Discovery (Alexa) and SYNC (Google), and device change notifications</caption>
+          <thead><tr><th scope="col"></th><th scope="col" class="num">Alexa</th><th scope="col" class="num">Google</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Requests</th><td class="num"><%= fmt(u.discovery.alexa.calls) %></td><td class="num"><%= fmt(u.discovery.google.calls) %></td></tr>
+            <tr><th scope="row">Devices sent</th><td class="num"><%= fmt(u.discovery.alexa.devices) %></td><td class="num"><%= fmt(u.discovery.google.devices) %></td></tr>
+            <tr><th scope="row">Devices left out</th><td class="num"><%= fmt(u.discovery.alexa.leftOut) %></td><td class="num"><%= fmt(u.discovery.google.leftOut) %></td></tr>
+            <% Object.keys(NOTIFY_LABELS).forEach(function (key) { %>
+              <tr><th scope="row"><%= NOTIFY_LABELS[key] %></th><td class="num"><%= fmt(u.notifications.alexa[key]) %></td><td class="num"><%= fmt(u.notifications.google[key]) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm stat-table">
+          <caption>Alexa discovery of stored devices</caption>
+          <tbody>
+            <tr><th scope="row">Sent</th><td class="num"><%= fmt(d.sentToAlexa.devices) %></td></tr>
+            <tr><th scope="row">Sent with defaults applied</th><td class="num"><%= fmt(d.sentToAlexa.withDefaults) %></td></tr>
+            <% d.sentToAlexa.defaults.forEach(function (row) { %>
+              <tr><th scope="row" class="sub">Default for <code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
+            <% }); %>
+            <tr><th scope="row">Left out as invalid with defaults applied</th><td class="num"><%= fmt(d.leftOutOfDiscovery.invalid) %></td></tr>
+            <% d.leftOutOfDiscovery.reasons.forEach(function (row) { %>
+              <tr><th scope="row" class="sub"><code><%= row.name %></code></th><td class="num"><%= fmt(row.count) %></td></tr>
+            <% }); %>
+            <tr><th scope="row">Accounts with invalid devices</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsWithInvalid) %></td></tr>
+            <tr><th scope="row">Left out as over the 300 device limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.overLimit) %></td></tr>
+            <tr><th scope="row">Accounts over the limit</th><td class="num"><%= fmt(d.leftOutOfDiscovery.accountsOverLimit) %></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="stats-part" id="accounts-detail">
+      <summary><h3>Accounts and devices in detail</h3><span class="stats-part-sum">Last seen, devices per account, bridges</span></summary>
+      <div class="table-responsive">
+        <table class="table table-sm stat-table">
+          <caption>Last seen</caption>
+          <thead>
+            <tr><th scope="col">When</th>
+              <% Object.keys(SOURCE_LABELS).forEach(function (source) { %><th scope="col" class="num"><%= SOURCE_LABELS[source] %></th><% }); %></tr>
+          </thead>
+          <tbody>
+            <% Object.keys(SEEN_LABELS).forEach(function (bucket) { %>
+              <tr><th scope="row"><%= SEEN_LABELS[bucket] %></th>
+                <% Object.keys(SOURCE_LABELS).forEach(function (source) { %><td class="num"><%= fmt(a.seen[source][bucket]) %></td><% }); %></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% if (seenNever && a.total > 0) { %>
+        <p class="stats-note">No account has a last-seen date, so all accounts count as Never.</p>
+      <% } %>
+      <div class="stats-grid">
+        <div class="table-responsive">
+          <table class="table table-sm stat-table">
+            <caption>Devices per account (accounts with devices)</caption>
+            <tbody>
+              <tr><th scope="row">Median</th><td class="num"><%= fmt(d.perAccount.median) %></td></tr>
+              <tr><th scope="row">90th percentile</th><td class="num"><%= fmt(d.perAccount.p90) %></td></tr>
+              <tr><th scope="row">Most</th><td class="num"><%= fmt(d.perAccount.max) %></td></tr>
+              <% Object.keys(d.perAccount.over).forEach(function (threshold) { %>
+                <tr><th scope="row">Accounts with more than <%= threshold %></th><td class="num"><%= fmt(d.perAccount.over[threshold]) %></td></tr>
+              <% }); %>
+              <tr><th scope="row">Report state off</th><td class="num"><%= fmt(d.reportState.off) %></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <% if (nr) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>Bridges in the last 24 hours</caption>
+              <tbody>
+                <tr><th scope="row">Accounts whose bridge answered or reported state</th><td class="num"><%= fmt(nr.activeAccounts24h) %></td></tr>
+                <tr><th scope="row">Of those, add-ins before version 0.5</th><td class="num"><%= fmt(nr.withoutAvailability24h) %></td></tr>
+                <tr><th scope="row">Accounts whose bridge answered a command</th><td class="num"><%= fmt(nr.answeredAccounts24h) %></td></tr>
+                <tr><th scope="row">Of those, add-ins from version 0.5</th><td class="num"><%= fmt(nr.answeredWithAvailability24h) %></td></tr>
+                <% var dup = stats.duplicates; %>
+                <% if (dup) { %>
+                  <tr><th scope="row">Two copies of one bridge, since the app started</th><td class="num"><%= fmt(dup.incidents) %></td></tr>
+                  <tr><th scope="row">Of those, still running</th><td class="num"><%= fmt(dup.open) %></td></tr>
+                  <tr><th scope="row">Emails about two copies sent, since the app started</th><td class="num"><%= dup.emailEnabled ? fmt(dup.emailsSent) : 'Off' %></td></tr>
+                  <tr><th scope="row">Emails about two copies that failed, since the app started</th><td class="num"><%= fmt(dup.emailsFailed) %></td></tr>
+                <% } %>
+                <tr><th scope="row">Availability messages naming another account, since the app started</th><td class="num"><%= fmt(stats.availabilityOtherAccount || 0) %></td></tr>
+                <tr><th scope="row">Accounts emailed about two copies, last 30 days</th><td class="num"><%= fmt(a.duplicateEmails) %></td></tr>
+                <% Object.keys(nr.subscriptions || {}).forEach(function (filter) { %>
+                  <tr><th scope="row">Broker subscription <code><%= filter %></code></th><td class="num"><%= nr.subscriptions[filter].state %></td></tr>
+                <% }); %>
+                <tr><th scope="row">Broker access for accounts</th><td class="num"><%= stats.brokerAccess === 'narrow' ? 'Narrow' : stats.brokerAccess === 'wide' ? 'Wide: run scripts/narrow-broker-acls.js' : stats.brokerAccess === 'failed' ? 'Not checked' : '—' %></td></tr>
+                <tr><th scope="row">Superusers with an MQTT password, other than the service account</th><td class="num"><%= stats.brokerSuperusers == null ? '—' : fmt(stats.brokerSuperusers) %></td></tr>
+                <tr><th scope="row">Admin accounts</th><td class="num"><%= stats.roles ? fmt(stats.roles.admins) : '—' %></td></tr>
+                <tr><th scope="row">Admin or service accounts with devices, links, tokens or a broker password (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.holding) : '—' %></td></tr>
+                <tr><th scope="row">Accounts whose type and superuser flag disagree (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.typeMismatch) : '—' %></td></tr>
+                <tr><th scope="row">Availability ACL</th><td class="num"><%= stats.availabilityAcl === 'failed' ? 'Not written: availability is not counted' : (stats.availabilityAcl || '—') %></td></tr>
+                <% if (!nr.subscriptions) { %><tr><th scope="row">Broker subscriptions</th><td class="num">—</td></tr><% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </details>
+        <% if (stats.accountMail) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>Sign-up, password reset and verification emails, since the app started</caption>
+              <tbody>
+                <tr><th scope="row">Sent</th><td class="num"><%= fmt(stats.accountMail.sent) %></td></tr>
+                <tr><th scope="row">Failed</th><td class="num"><%= fmt(stats.accountMail.failed) %></td></tr>
+                <tr><th scope="row">Not sent: a limit per address or the site's hourly cap</th><td class="num"><%= fmt(stats.accountMail.limited) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+        <% if (stats.mailLanes) { %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>All mail, since the app started: at most <%= fmt(stats.mailLanes.perHour) %> an hour, of which service emails may use <%= fmt(stats.mailLanes.operationalPerHour) %></caption>
+              <tbody>
+                <tr><th scope="row">Account emails sent</th><td class="num"><%= fmt(stats.mailLanes.account.sent) %></td></tr>
+                <tr><th scope="row">Account emails held back by the hourly limit</th><td class="num"><%= fmt(stats.mailLanes.account.refused) %></td></tr>
+                <tr><th scope="row">Service emails sent</th><td class="num"><%= fmt(stats.mailLanes.operational.sent) %></td></tr>
+                <tr><th scope="row">Service emails held back by the hourly limit</th><td class="num"><%= fmt(stats.mailLanes.operational.refused) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+    <details class="stats-how">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Figures come from the anonymous daily totals (<code>usagedays</code>, one document per UTC day, kept for 400 days). Each web process saves its counts once a minute, so the current minute is missing and a crash can lose up to 1 minute.</li>
+        <li>Superusers, admin and service accounts and disabled accounts are left out. A retry with the same Alexa messageId, or the same Google requestId for a device, within 10 minutes counts once. Google commands count once for each device.</li>
+        <li>Answered at once means the service did not wait for the bridge: every bridge of the account reported it is offline, no online bridge has the device, or the bridge has not answered for a while. The command is still sent. Add-ins report whether they are online from version 0.5.</li>
+        <li>Discovery counts Alexa discovery and Google SYNC requests, the devices sent and the devices left out. Notifications are device change reports to Alexa and Request Sync calls to Google after a change. Skipped means the platform is not linked.</li>
+        <li>Alexa discovery of stored devices takes the devices of every account with devices, linked to Alexa or not, the way discovery does (<code>alexa-inventory.js</code>). Discovery, change notifications and the resend script use the same function. Devices are taken in endpointId order.</li>
+        <li>Where Amazon's schema would reject stored data, a safe default replaces it if one exists, such as a default or shortened description, the OTHER category, or no cookie. These devices are sent. Each counts once in Sent with defaults applied and once for each default.</li>
+        <li>Invalid with defaults applied counts devices that are still left out, such as a device with no usable name. Each counts once in the total and once for each rule. Over the limit counts devices after the first 300 of their account.</li>
+        <li>Last seen is the latest day for each source. Any is the latest of the 4. An account with no date for a source counts as Never for that source.</li>
+        <li>Add-ins before version 0.5 send no availability message and report no version. The count covers accounts whose bridge answered a command or reported state in the last 24 hours, since this process started, and sent no availability message.</li>
+        <li>Of those, add-ins from version 0.5 counts accounts whose bridge answered a command and sent an availability message in the last 24 hours.</li>
+        <li>Two copies of one bridge counts each time 2 copies of one bridge started replacing each other on the broker, for example after a backup was restored on a second machine. The count starts again from 0 when the app restarts. Still running counts the ones with a change in the last 15 minutes.</li>
+        <li>Emails about two copies go out only when <code>EMAIL_DUPLICATE_INSTALLS</code> is 1. The row shows Off when it is not. An account gets at most 1 of these emails a week.</li>
+        <li>Availability messages naming another account are messages whose client ID in the topic names another account. The app ignores them.</li>
+        <li>Broker subscription shows the answer of the broker to each subscription of the web app on its current connection. The answer is granted, refused, failed, pending or disconnected. The log shows the same answers.</li>
+        <li>Without <code>state/#</code> or <code>response/#</code>, state reports and command answers stop until the next connection. Without <code>availability/+/+</code>, bridges are not counted and the Bridges panel shows the problem.</li>
+      </ul>
+    </details>
+    </div>
+  </section>
+
+  
+
+  <% if (count.preview) { %>
+  <p class="stats-note" data-cached="<%= stats.fromCache ? '1' : '0' %>">Dates are UTC. Counted at <time datetime="<%= stats.computedAt.toISOString() %>"><%= stats.computedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>, <%= stats.computedAt.toISOString().slice(11, 16) %> UTC</time>. <a href="/admin/analytics?refresh=1">Count again</a></p>
+  <% } else { %>
+  <%- include('../fragments/count-again', { count: Object.assign({ prefix: 'Dates are UTC. ' }, count) }) %>
+  <% } %>
+</div>
+</main>
+<% if (!count.preview) { %><script src="/static/js/admin-count.js"></script><% } %>
+<%- include('../fragments/footer'); -%>

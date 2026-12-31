@@ -5,7 +5,7 @@
 // Counts only: no username, email address, device name or id leaves this
 // module (the users and devices pages list those). Accounts are counted in
 // one aggregation, devices in one pass over the collection, usage from the
-// daily totals (usage.js). In the live app the Count statistics task
+// daily totals (usage.js). In the live app the Refresh analytics task
 // (services/tasks/counts.js) counts them and keeps the last result in
 // MongoDB (count-results.js), and the page shows it. In preview mode they
 // are counted when the page is opened, and kept for ten minutes.
@@ -804,7 +804,7 @@ function createAdminStats({
 
   /** Counts everything; stops at its next pause when signal is aborted. */
   async function computeAsync({ signal } = {}) {
-    const { Account, Devices, UsageDay } = models();
+    const { Account, Devices, UsageDay, accountDays, RefreshToken, AccessToken } = models();
     const at = settings.now();
     const started = Date.now();
     const reads = createReads({ signal });
@@ -818,13 +818,17 @@ function createAdminStats({
         deviceStatsAsync(Devices, { signal, reads }),
         usageStatsAsync(UsageDay, at, reads),
         roleStatsAsync(Account, Devices),
+        require('./analytics').collectAsync({ UsageDay, accountDays, at, reads }),
+        RefreshToken && AccessToken
+          ? require('./oauth-stats').oauthStatsAsync({ RefreshToken, AccessToken, Account }, at, reads)
+          : null,
       ]);
     } finally {
       await reads.settledAsync();
     }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
-    const [accounts, devices, usage, roles] = parts.map((p) => p.value);
+    const [accounts, devices, usage, roles, analytics, oauth] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
@@ -832,6 +836,8 @@ function createAdminStats({
       devices,
       usage,
       roles,
+      analytics,
+      oauth,
     };
   }
 
@@ -857,7 +863,7 @@ function createAdminStats({
   }
 
   /**
-   * The count of the Count statistics task: counts, and keeps the result
+   * The count of the Refresh analytics task: counts, and keeps the result
    * when live() is still true. Resolves the run's summary, numbers only.
    */
   async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
@@ -920,6 +926,11 @@ const defaultStats = createAdminStats({
     Account: require('../models/account'),
     Devices: require('../models/devices'),
     UsageDay: require('../models/usage-day'),
+    // The per-account days (activity.js), for the busiest accounts
+    accountDays: () => require('mongoose').connection.collection('accountdays'),
+    // The OAuth clients' tokens, for OAuth services
+    RefreshToken: require('../models/oauth').RefreshToken,
+    AccessToken: require('../models/oauth').AccessToken,
   }),
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),

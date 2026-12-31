@@ -5,51 +5,60 @@
   // (secretEnding, from routes/admin.js, which the save replies use too)
   var ending = secretEnding;
 %>
-<main id="main">
-<div class="container main-content admin-page" id="admin-services">
-  <h1>OAuth services</h1>
-  <p class="admin-lede"><%= services.length %> OAuth <%= services.length === 1 ? 'client' : 'clients' %> that Alexa and Google use to link accounts, oldest first.</p>
-  <div class="table-responsive admin-table-wrap">
-    <table class="table admin-table">
-      <caption>OAuth clients</caption>
-      <thead>
-        <tr>
-          <th scope="col">Title</th>
-          <th scope="col" class="num">Client ID</th>
-          <th scope="col">Secret</th>
-          <th scope="col">Redirect domains</th>
-          <th scope="col">Redirect URLs</th>
-          <th scope="col"><span class="visually-hidden">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% services.forEach(function (service) { %>
-        <tr>
-          <th scope="row" class="who" data-label="Title"><%= service.title %></th>
-          <td class="num date" data-label="Client ID"><%= service.oauth_id %></td>
-          <td data-label="Secret">
-            <% if (service.oauth_secret) { %><span class="secret-cell"><span class="chip">Set</span><% if (ending(service.oauth_secret)) { %><code class="secret-mask" translate="no">•••• <%= ending(service.oauth_secret) %></code><% } %></span><% } else { %><span class="chip chip-review">Not set</span><% } %>
-          </td>
-          <td data-label="Redirect domains">
-            <% var domains = (service.domains || []).filter(Boolean); %>
-            <% if (domains.length) { %><ul class="caps" translate="no"><% domains.forEach(function (d) { %><li><%= d %></li><% }) %></ul><% } else { %><span class="chip chip-review">None</span><% } %>
-          </td>
-          <td data-label="Redirect URLs">
-            <% var redirects = (service.redirect_uris || []).filter(Boolean); %>
-            <% if (redirects.length) { %><ul class="caps" translate="no"><% redirects.forEach(function (u) { %><li><%= u %></li><% }) %></ul><% } else { %><span class="chip chip-review">No redirect URLs. Linking is refused.</span><% } %>
-          </td>
-          <td class="row-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-service-edit="<%= service._id %>" data-title="<%= service.title %>" data-secret-set="<%= service.oauth_secret ? 'yes' : 'no' %>" data-secret-end="<%= ending(service.oauth_secret) %>" data-domains="<%= (service.domains || []).join(',') %>" data-redirects="<%= (service.redirect_uris || []).join('\n') %>">Edit</button>
-            <button type="button" class="btn btn-danger btn-sm" data-service-delete="<%= service._id %>" data-title="<%= service.title %>">Delete</button>
-          </td>
-        </tr>
-        <% }); %>
-      </tbody>
-    </table>
+<main id="main" class="con admin-page">
+<div id="admin-services">
+  <div class="con-head">
+    <div>
+      <h1>OAuth services</h1>
+      <p class="scope">The clients Alexa and Google use to link accounts, oldest first. <%= oauth ? 'Linked accounts from Refresh analytics, ' + F.when(oauth.at) + '.' : 'No linked-account counts yet: Refresh analytics has not run.' %></p>
+    </div>
+    <div class="con-act"><button type="button" class="btn-c" data-service-add>Add service</button></div>
   </div>
-  <div class="resend-actions">
-    <button type="button" class="btn btn-primary" data-service-add>Add service</button>
-  </div>
+
+  <% services.forEach(function (service) {
+    const c = oauth ? (oauth.clients && oauth.clients[String(service._id)]) || { linked: 0, newLinks: 0, lastIssued: null } : null;
+    const redirects = (service.redirect_uris || []).filter(Boolean);
+    const domains = (service.domains || []).filter(Boolean);
+    const sid = 'svc-' + service._id; %>
+  <section class="pnl" aria-labelledby="<%= sid %>-h">
+    <div class="pnl-h">
+      <h2 id="<%= sid %>-h"><%= service.title %> <span class="ctx">Client ID <%= service.oauth_id %></span></h2>
+      <span class="chips">
+        <% if (redirects.length) { %><span class="sp ok">Exact redirect URLs</span><% } else { %><span class="sp crit">No redirect URLs: linking is refused</span><% } %>
+        <% if (service.oauth_secret) { %><span class="sp ok">Secret set</span><% } else { %><span class="sp warn">No secret</span><% } %>
+      </span>
+    </div>
+    <div class="kpis n3">
+      <div class="kpi sm"><div class="kpi-l"><span>Linked accounts</span></div><div class="kpi-v"><%= c ? F.num(c.linked) : '–' %></div><div class="kpi-m"><span>Holding a refresh token</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Links, 30 days</span></div><div class="kpi-v"><%= c ? F.num(c.newLinks) : '–' %></div><div class="kpi-m"><span>Linked or linked again in the last 30 days</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Last token issued</span></div><div class="kpi-v sm-v"><%= c && c.lastIssued ? F.when(c.lastIssued) : '–' %></div><div class="kpi-m"><span>A link or a renewal, UTC</span></div></div>
+    </div>
+    <details class="svc-settings">
+      <summary>Settings</summary>
+      <dl class="pairs">
+        <div><dt>Secret</dt><dd><% if (service.oauth_secret) { %><% if (ending(service.oauth_secret)) { %><code class="secret-mask" translate="no">•••• <%= ending(service.oauth_secret) %></code><% } else { %>Set<% } %><% } else { %>Not set<% } %></dd></div>
+        <div><dt>Redirect domains</dt><dd translate="no"><%= domains.length ? domains.join(', ') : 'None' %></dd></div>
+        <div><dt>Redirect URLs</dt><dd translate="no"><% if (redirects.length) { %><ul class="plain-list"><% redirects.forEach(function (u) { %><li><code><%= u %></code></li><% }) %></ul><% } else { %>None. Linking is refused.<% } %></dd></div>
+      </dl>
+      <div class="acts-row">
+        <button type="button" class="btn-c sm" data-service-edit="<%= service._id %>" data-title="<%= service.title %>" data-secret-set="<%= service.oauth_secret ? 'yes' : 'no' %>" data-secret-end="<%= ending(service.oauth_secret) %>" data-domains="<%= (service.domains || []).join(',') %>" data-redirects="<%= (service.redirect_uris || []).join('\n') %>">Edit</button>
+        <button type="button" class="btn-c sm danger" data-service-delete="<%= service._id %>" data-title="<%= service.title %>">Delete</button>
+      </div>
+    </details>
+  </section>
+  <% }); %>
+  <% if (!services.length) { %><section class="pnl"><p class="pnl-b">No OAuth clients. Add one to let Alexa or Google link accounts.</p></section><% } %>
+
+  <% if (oauth) { %>
+  <section class="pnl" aria-labelledby="mismatch-h">
+    <div class="pnl-h"><h2 id="mismatch-h">Accounts that do not match <span class="ctx">From Refresh analytics</span></h2></div>
+    <div class="kpis n2">
+      <div class="kpi sm"><div class="kpi-l"><span>Platform named, no token</span></div><div class="kpi-v"><%= F.num(oauth.platformNoToken) %></div><div class="kpi-m"><span>The account lists Alexa or Google, and holds no refresh token</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Token, no platform named</span></div><div class="kpi-v"><%= F.num(oauth.tokenNoPlatform) %></div><div class="kpi-m"><span>The account holds a refresh token, and lists neither platform</span></div></div>
+    </div>
+    <p class="note-line">The platform is added when Alexa or Google first calls the service for the account, and removed when the account is unlinked. A token with no platform is often a link that was never used.</p>
+  </section>
+  <% } %>
 </div>
 
 <div class="modal fade" id="newServiceModal" tabindex="-1" aria-labelledby="newServiceModalTitle" aria-hidden="true">

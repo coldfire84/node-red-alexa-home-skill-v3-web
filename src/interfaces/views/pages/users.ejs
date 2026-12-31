@@ -1,91 +1,247 @@
 <%- include('../fragments/header'); -%>
 <%
-  const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
-  const from = users.length ? (Number(current) - 1) * 100 + 1 : 0;
-  const to = (Number(current) - 1) * 100 + users.length;
+  // Accounts. Summary: the last Refresh analytics run; views, counts and
+  // the table: live. Email addresses are masked in the table and shown in
+  // full in an open row.
+  const L = list;
+  const fmt = (n) => F.num(n);
+  const mask = (email) => {
+    const s = String(email || '');
+    const at = s.indexOf('@');
+    return at > 0 ? s[0] + '•••' + s.slice(at) : '';
+  };
+  const qs = (change) => {
+    const p = Object.assign({ view: L.view, q: L.q, linked: L.linked, sort: L.sort, dir: L.dir, density: L.compact ? 'compact' : '', page: L.page }, change);
+    const parts = [];
+    for (const [k, v] of Object.entries(p)) {
+      if (v === '' || v === undefined || v === null) continue;
+      if (k === 'page' && Number(v) === 1) continue;
+      if (k === 'view' && v === 'all') continue;
+      parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    }
+    return '/admin/users' + (parts.length ? '?' + parts.join('&') : '');
+  };
+  const VIEWS = [['all', 'All'], ['active', 'Active'], ['unverified', 'Not verified'], ['unused', 'Unused'], ['deleting', 'Being deleted'], ['operators', 'Admin and service']];
+  const SORT_NAMES = { account: 'Account', created: 'Created', active: 'Last active' };
+  const sortHead = (key, cls) => {
+    const on = L.sort === key;
+    const next = on ? (L.dir === 'asc' ? 'desc' : 'asc') : key === 'account' ? 'asc' : 'desc';
+    return '<th scope="col"' + (cls ? ' class="' + cls + '"' : '') + (on ? ' aria-sort="' + (L.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '><a href="' + qs({ sort: key, dir: next, page: 1 }).replace(/&/g, '&amp;') + '">' + SORT_NAMES[key] + (on ? '<span aria-hidden="true">' + (L.dir === 'asc' ? ' ↑' : ' ↓') + '</span>' : '') + '</a></th>';
+  };
+  const statusOf = (a) => {
+    if (a.role === 'service') return ['unk', 'Service'];
+    if (a.deleting && a.deleting.at) return ['crit', 'Being deleted'];
+    if (a.active === false) return ['off', 'Disabled'];
+    if (!a.isVerified) return ['warn', 'Not verified'];
+    if (a.lastActive && now - new Date(a.lastActive) < 30 * 864e5) return ['ok', 'Active'];
+    return ['unk', 'Idle'];
+  };
+  const linkedOf = (a) => {
+    const s = a.activeServices || [];
+    const out = [];
+    if (s.includes('Amazon')) out.push(['al', 'Alexa']);
+    if (s.includes('Google')) out.push(['go', 'Google']);
+    return out;
+  };
+  const S = summary && summary.accounts;
+  const share = (n, total) => (total ? F.pct(n / total, 0) : '–');
+  const from = L.total ? (L.page - 1) * L.limit + 1 : 0;
+  const to = Math.min(L.total, L.page * L.limit);
 -%>
-	<main id="main" class="container main-content admin-page">
-		<h1>Accounts</h1>
-		<p class="admin-lede"><%= fmt(usercount) %> accounts, oldest first. Showing <%= fmt(from) %> to <%= fmt(to) %>.</p>
-		<div class="table-responsive admin-table-wrap">
-		<table id="tblUsers" class="table table-sm admin-table">
-			<caption>Accounts, oldest first</caption>
-			<thead>
-				<tr>
-				  <th scope="col">Username</th>
-				  <th scope="col">Email address</th>
-				  <th scope="col">Status</th>
-				  <th scope="col">Last seen</th>
-				  <th scope="col"><abbr title="Country">Ctry.</abbr></th>
-				  <th scope="col">Region</th>
-				  <th scope="col" class="num">Devices</th>
-				  <th scope="col"><span class="visually-hidden">Actions</span></th>
-				</tr>
-			</thead>
-			<tbody>
-				<!-- Use "users" object sent in-line from NodeJS render block, NOT object array created below -->
-				<% users.forEach(function(account){ %>
-					<tr>
-						<th scope="row" class="who" data-label="Username"><%= account.username %></th>
-						<td class="mail" data-label="Email"><%= account.email %></td>
-						<td data-label="Status"><span class="badges">
-							<% if (account.role === 'service') { %><span class="chip chip-line">Service</span><% } else if (account.role === 'admin') { %><span class="chip chip-line">Admin</span><% } else if (account.role === 'superuser') { %><span class="chip chip-line">Superuser</span><% } %>
-							<% if (account.isVerified) { %><span class="chip">Verified</span><% } else { %><span class="chip chip-line">Not verified</span><% } %>
-							<% if (account.active == false) { %><span class="chip chip-review">Disabled</span><% } %>
-						</span></td>
-						<td data-label="Last seen" class="date" title="<%= account.lastSeenTitle %>"><%= account.lastSeenText %></td>
-						<td data-label="Country"><%= account.country %></td>
-						<td data-label="Region"><%= account.region %></td>
-						<td class="num" data-label="Devices"><%= fmt(account.countDevices) %></td>
-						<td class="row-actions"><span class="actions">
-							<% if (account.role !== 'service') { %>
-							<button type="button" class="btn btn-secondary btn-sm" onclick="editAccount('<%= account._id %>')">Edit</button>
-							<% if (account.active == false) { %>
-							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', true)">Enable</button>
-							<% } %>
-							<% if (account.active == true) { %>
-							<button type="button" class="btn btn-secondary btn-sm" onclick="toggleActive('<%= account._id %>', false)">Disable</button>
-							<% } %>
-							<button type="button" class="btn btn-danger btn-sm" onclick="deleteAccount('<%= account._id %>')">Delete</button>
-							<% } %>
-						</span></td>
-					</tr>
-				<% }); %>
-			</tbody>
-		</table>
-		</div>
-		<% if (pages > 0) { %>
-			<nav aria-label="Pages">
-				<ul class="pagination justify-content-center">
-					<% if (current == 1) { %>
-						<li class="page-item disabled"><a class="page-link">First</a></li>
-					<% } else { %>
-						<li class="page-item"><a class="page-link" href="/admin/users/?page=1">First</a></li>
-					<% } %>
-					<% var i = (Number(current) > 5 ? Number(current) - 4 : 1) %>
-					<% if (i !== 1) { %>
-						<li class="page-item disabled"><a class="page-link">...</a></li>
-					<% } %>
-					<% for (; i <= (Number(current) + 4) && i <= pages; i++) { %>
-						<% if (i == current) { %>
-							<li class="page-item active"><a class="page-link" aria-current="page"><%= i %></a></li>
-						<% } else { %>
-							<li class="page-item"><a class="page-link" href="/admin/users/?page=<%= i %>"><%= i %></a></li>
-						<% } %>
-						<% if (i == Number(current) + 4 && i < pages) { %>
-							<li class="page-item disabled"><a class="page-link">...</a></li>
-						<% } %>
-					<% } %>
-					<% if (current == pages) { %>
-						<li class="page-item disabled"><a class="page-link">Last</a></li>
-					<% } else { %>
-						<li class="page-item"><a class="page-link"  href="/admin/users/?page=<%= pages %>">Last</a></li>
-					<% } %>
-				</ul>
-		</nav>
-		<% } %>		
-	</main>
+<main id="main" class="con admin-page">
+  <div class="con-head">
+    <div>
+      <h1>Accounts</h1>
+      <p class="scope"><%= summary ? 'Counts from Refresh analytics, ' + F.when(summary.at) + '. The table is live.' : 'No counts yet: Refresh analytics has not run. The table is live.' %></p>
+    </div>
+  </div>
 
+  <% if (S) { %>
+  <section class="pnl" aria-label="Summary">
+    <div class="kpis n6">
+      <div class="kpi sm"><div class="kpi-l"><span>Accounts</span></div><div class="kpi-v"><%= fmt(S.total) %></div><div class="kpi-m"><span>Admin and service left out</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Active, 30 days</span></div><div class="kpi-v"><%= fmt(S.active.any.month) %></div><div class="kpi-m"><span><%= share(S.active.any.month, S.total) %>% of accounts</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>New, 30 days</span></div><div class="kpi-v"><%= fmt(newIn30) %></div><div class="kpi-m"><span>Live count</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Email verified</span></div><div class="kpi-v"><%= share(S.verified, S.total) %><small>%</small></div><div class="kpi-m"><span><%= fmt(S.unverified) %> not verified</span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Linked to Alexa</span></div><div class="kpi-v"><%= share(S.linked.alexaOnly + S.linked.both, S.total) %><small>%</small></div><div class="kpi-m"><span><%= F.plural(S.linked.alexaOnly + S.linked.both, 'account', 'accounts') %></span></div></div>
+      <div class="kpi sm"><div class="kpi-l"><span>Linked to Google Home</span></div><div class="kpi-v"><%= share(S.linked.googleOnly + S.linked.both, S.total) %><small>%</small></div><div class="kpi-m"><span><%= F.plural(S.linked.googleOnly + S.linked.both, 'account', 'accounts') %></span></div></div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="pnl" aria-labelledby="accounts-table-h">
+    <h2 class="visually-hidden" id="accounts-table-h">Account list</h2>
+    <nav class="tabs" aria-label="Views">
+      <% for (const [key, label] of VIEWS) { %><a href="<%= qs({ view: key, page: 1 }) %>"<%- L.view === key ? ' aria-current="page"' : '' %>><%= label %> <span class="ct"><%= fmt(counts[key]) %></span></a><% } %>
+    </nav>
+    <form class="filters" method="get" action="/admin/users" role="search">
+      <% if (L.view !== 'all') { %><input type="hidden" name="view" value="<%= L.view %>"><% } %>
+      <input type="hidden" name="sort" value="<%= L.sort %>"><input type="hidden" name="dir" value="<%= L.dir %>">
+      <% if (L.compact) { %><input type="hidden" name="density" value="compact"><% } %>
+      <label class="visually-hidden" for="acct-q">Search username or email</label>
+      <input class="form-control" id="acct-q" type="search" name="q" value="<%= L.q %>" placeholder="Search username or email" autocomplete="off">
+      <label class="visually-hidden" for="acct-linked">Linked</label>
+      <select class="form-select" id="acct-linked" name="linked">
+        <% for (const [v, t] of [['', 'Linked: any'], ['alexa', 'Linked to Alexa'], ['google', 'Linked to Google Home'], ['none', 'Not linked']]) { %><option value="<%= v %>"<%= L.linked === v ? ' selected' : '' %>><%= t %></option><% } %>
+      </select>
+      <button class="btn-c" type="submit">Search</button>
+      <% if (L.q || L.linked) { %><a class="btn-c ghost" href="<%= qs({ q: '', linked: '', page: 1 }) %>">Clear</a><% } %>
+      <nav class="seg density" aria-label="Density">
+        <a href="<%= qs({ density: '', page: 1 }) %>"<%- L.compact ? '' : ' aria-current="page"' %>>Comfortable</a><a href="<%= qs({ density: 'compact', page: 1 }) %>"<%- L.compact ? ' aria-current="page"' : '' %>>Compact</a>
+      </nav>
+    </form>
+    <div class="dt-wrap">
+    <table class="dt<%= L.compact ? ' compact' : '' %> accounts" id="tblUsers">
+      <caption class="visually-hidden">Accounts, <%= SORT_NAMES[L.sort].toLowerCase() %> <%= L.dir === 'asc' ? 'ascending' : 'descending' %></caption>
+      <thead><tr>
+        <%- sortHead('account') %>
+        <th scope="col" class="opt">Type</th>
+        <%- sortHead('created', 'opt') %>
+        <%- sortHead('active') %>
+        <th scope="col" class="n opt">Devices</th>
+        <th scope="col" class="opt">Bridge seen</th>
+        <th scope="col" class="opt">Linked</th>
+        <th scope="col" class="n opt">Commands (30 d)</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="visually-hidden">Details</span></th>
+      </tr></thead>
+      <tbody>
+      <% if (users.length === 0) { %><tr><td colspan="10" class="empty-row">No accounts match.</td></tr><% } %>
+      <% users.forEach(function (a) { const st = statusOf(a); const h = a.history; const rid = 'acct-' + a._id; %>
+        <tr class="acct" id="<%= rid %>">
+          <td><b class="who" translate="no"><%= a.username %></b><span class="sec"><%= a.role === 'service' ? 'Service account' : mask(a.email) %></span></td>
+          <td class="opt"><%= a.role === 'service' ? 'Service' : 'User' %><% if (a.role === 'admin') { %> <span class="tag">Admin</span><% } %><% if (a.role === 'superuser') { %> <span class="tag">Superuser</span><% } %></td>
+          <td class="nowrap opt"><%= F.longDay(a.created) %></td>
+          <td class="nowrap"><%= a.lastActive ? F.lastActive(a.lastActive, now) : 'Never' %></td>
+          <td class="n opt"><%= fmt(a.devices) %></td>
+          <td class="nowrap opt"><%= a.lastSeen && a.lastSeen.nodeRed ? F.lastActive(a.lastSeen.nodeRed, now) : '–' %></td>
+          <td class="opt"><% const ln = linkedOf(a); if (!ln.length) { %>None<% } else { ln.forEach(function (x) { %><span class="plat"><span class="platform-dot <%= x[0] %>" aria-hidden="true"></span><%= x[1] %></span><% }); } %></td>
+          <td class="n opt"><%= h ? fmt(h.n) : '–' %></td>
+          <td><span class="sp <%= st[0] %>"><%= st[1] %></span></td>
+          <td class="n"><button type="button" class="btn-c sm ghost row-toggle" aria-expanded="false" aria-controls="<%= rid %>-detail"><span class="visually-hidden">Details of <%= a.username %></span><span aria-hidden="true" class="wide-only">Details</span><span aria-hidden="true" class="narrow-only">›</span></button></td>
+        </tr>
+        <tr class="detail" id="<%= rid %>-detail" hidden>
+          <td colspan="10">
+            <div class="detail-grid">
+              <section>
+                <h3>Account</h3>
+                <dl class="pairs">
+                  <div><dt>Type</dt><dd><%= a.role === 'service' ? 'Service' : a.role === 'admin' ? 'User, admin' : a.role === 'superuser' ? 'User, superuser' : 'User' %></dd></div>
+                  <% if (a.role !== 'service') { %><div><dt>Email</dt><dd><%= mask(a.email) %> <span class="sp <%= a.isVerified ? 'ok' : 'warn' %>"><%= a.isVerified ? 'Verified' : 'Not verified' %></span></dd></div><% } %>
+                  <div><dt>Created</dt><dd><%= F.longDay(a.created) || '–' %></dd></div>
+                  <% for (const [k, label] of [['portal', 'Last sign-in'], ['alexa', 'Alexa last seen'], ['google', 'Google last seen'], ['nodeRed', 'Bridge last seen']]) { %>
+                  <div><dt><%= label %></dt><dd><%= a.lastSeen && a.lastSeen[k] ? F.longDay(a.lastSeen[k]) : '–' %></dd></div>
+                  <% } %>
+                  <div><dt>Add-in version</dt><dd><%= a.addInGroup || '–' %></dd></div>
+                  <div><dt>Country and region</dt><dd><%= [a.country, a.region].filter(Boolean).join(', ') || '–' %></dd></div>
+                </dl>
+              </section>
+              <section>
+                <h3>Commands, last 30 days</h3>
+                <% if (h && h.n) { %>
+                <div class="lg-row"><span class="key al" aria-hidden="true"></span>Alexa <span class="key go" aria-hidden="true"></span>Google Home</div>
+                <p class="fig-note"><%= fmt(h.n) %> in all<%= h.p95 ? ' · p95 ' + (h.p95.over ? 'over ' : '') + fmt(h.p95.ms) + ' ms' : '' %> · <%= F.plural(h.timeouts, 'timeout', 'timeouts') %> · <%= F.plural(h.failed, 'failure', 'failures') %></p>
+                <%- viz.trafficChart({ id: rid + '-chart', rows: h.days, width: 520, height: 180, xEvery: 7 }) %>
+                <% } else { %><p class="fig-note">No commands recorded in the last 30 days.</p><% } %>
+              </section>
+              <section>
+                <h3>Actions</h3>
+                <% if (a.role === 'service') { %>
+                  <p class="fig-note">The service account has no actions here.</p>
+                <% } else { %>
+                <div class="acts-col">
+                  <a class="btn-c sm" href="/admin/user-devices?account=<%= encodeURIComponent(a.username) %>">View devices</a>
+                  <button type="button" class="btn-c sm" onclick="editAccount('<%= a._id %>')">Edit</button>
+                  <% if (a.role !== 'admin' || String(a._id) !== String(user._id)) { %>
+                    <% if (a.active === false) { %><button type="button" class="btn-c sm" onclick="toggleActive('<%= a._id %>', true)">Enable</button><% } else { %><button type="button" class="btn-c sm" onclick="toggleActive('<%= a._id %>', false)">Disable</button><% } %>
+                    <a class="btn-c sm danger" href="/admin/data-requests">Delete or export in Data requests</a>
+                  <% } %>
+                </div>
+                <p class="fig-note">Deletion and data export go through Data requests and are recorded there.</p>
+                <% } %>
+              </section>
+            </div>
+          </td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl-foot">
+      <span><%= fmt(from) %>–<%= fmt(to) %> of <%= fmt(L.total) %></span>
+      <nav class="tbl-pages" aria-label="Pages">
+        <% if (L.page > 1) { %><a class="btn-c sm" href="<%= qs({ page: L.page - 1 }) %>">Previous</a><% } else { %><span class="btn-c sm" aria-disabled="true">Previous</span><% } %>
+        <% if (L.page < L.pages) { %><a class="btn-c sm" href="<%= qs({ page: L.page + 1 }) %>">Next</a><% } else { %><span class="btn-c sm" aria-disabled="true">Next</span><% } %>
+      </nav>
+    </div>
+  </section>
+
+  <% if (stats) { const a = stats.accounts; const nr = stats.nodeRed; %>
+  <section class="pnl" id="accounts-figures" aria-labelledby="accounts-figures-h">
+    <div class="pnl-h"><h2 id="accounts-figures-h">Account figures <span class="ctx">From Refresh analytics</span></h2></div>
+    <div class="pnl-b legacy">
+    <div class="stats-grid" id="accounts">
+      <figure class="stats-figure">
+        <figcaption><h3>Accounts created per month</h3></figcaption>
+        <% const monthRows = a.createdByMonth.map(function (r) { return { label: r.month, value: r.count }; }); %>
+        <%- charts.columnChart({ id: 'created-wide', rows: monthRows, label: 'Accounts created per month, ' + monthRows[0].label + ' to ' + monthRows[monthRows.length - 1].label, unit: 'accounts', width: 540, height: 220, variant: 'viz-wide' }) %>
+        <%- charts.columnChart({ id: 'created-narrow', rows: monthRows, label: 'Accounts created per month, ' + monthRows[0].label + ' to ' + monthRows[monthRows.length - 1].label, unit: 'accounts', width: 360, height: 200, xEvery: 6, variant: 'viz-narrow' }) %>
+        <p class="stats-note">Created earlier: <%= fmt(a.createdEarlier) %>. No creation date: <%= fmt(a.createdUnknown) %>.</p>
+      </figure>
+      <div class="stats-block">
+        <div class="table-responsive">
+          <table class="table table-sm stat-table">
+            <caption>Active accounts</caption>
+            <thead><tr><th scope="col">Period</th><th scope="col" class="num">Used</th><th scope="col" class="num">Bridge</th><th scope="col" class="num">Bridge only</th><th scope="col" class="num">Either</th></tr></thead>
+            <tbody>
+              <% [['day', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].forEach(function (row) { %>
+                <tr><th scope="row"><%= row[1] %></th><td class="num"><%= fmt(a.active.used[row[0]]) %></td><td class="num"><%= fmt(a.active.automatic[row[0]]) %></td><td class="num"><%= fmt(a.active.automaticOnly[row[0]]) %></td><td class="num"><%= fmt(a.active.any[row[0]]) %></td></tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% if (a.addInVersions) { %>
+          <% var versionsRecorded = a.addInVersions.reduce(function (sum, row) { return sum + row.accounts; }, 0); %>
+          <% if (stats.addInRecording === false) { %>
+            <p class="stats-note">Add-in versions are not recorded because recording is off. Set <code>RECORD_ADDIN_VERSIONS</code> to 1 to record them.</p>
+          <% } %>
+          <% if (!nr || nr.availabilitySubscription !== 'granted') { %>
+            <p class="stats-note">New add-in versions are not recorded because the broker has not granted the availability subscription. Its state is <%= (nr && nr.availabilitySubscription) || 'not known' %>.</p>
+          <% } %>
+          <div class="table-responsive">
+            <table class="table table-sm stat-table">
+              <caption>Accounts by add-in version, last 30 days</caption>
+              <tbody>
+                <% a.addInVersions.forEach(function (row) { %>
+                  <tr><th scope="row"><%= row.version %></th><td class="num"><%= fmt(row.accounts) %></td></tr>
+                <% }); %>
+                <tr><th scope="row">Bridge seen, no version recorded</th><td class="num"><%= fmt(Math.max(0, a.active.automatic.month - versionsRecorded)) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <details class="stats-how">
+      <summary>How this is counted</summary>
+      <ul>
+        <li>Accounts covers every account except superusers, admin accounts and the service account. Test accounts have no flag, so they are included.</li>
+        <li>Verified means the email address was confirmed. Disabled means an admin switched the account off on the Accounts page. Created per month uses the creation date of each account.</li>
+        <li>Active accounts counts each account once, from the last day it was seen for each source (<code>accounts.lastSeen</code>, a UTC date with no time). Disabled accounts are left out.</li>
+        <li>Today is the current UTC day. Last 7 days and Last 30 days include today.</li>
+        <li>Used means a person used the account. Alexa called the service (discovery, state, a command, account linking), Google called it (SYNC, QUERY, EXECUTE, unlink, or a Request Sync after the owner changed devices), or someone signed in to the website.</li>
+        <li>Bridge counts automatic traffic from the account's bridges (Node-RED with the add-in), such as state and response messages, availability, and the add-in's editor. Bridge only means a bridge was seen and nobody used the account. Either means used or seen from a bridge.</li>
+        <li>Used counts slightly high. It includes the SYNC call that Google makes after a Request Sync when a bridge changes devices through the devices API. It also includes ReportState calls, which the Alexa app can make when someone only opens it.</li>
+        <li>Accounts by add-in version counts accounts whose bridge sent a valid availability message in the last 30 days, by the version group last reported (<code>accounts.addInVersion</code>). The groups are each known release line such as 0.5.x, later, pre-release and unknown.</li>
+        <li>Versions are recorded only when <code>RECORD_ADDIN_VERSIONS</code> is 1 and the broker grants the availability subscription.</li>
+        <li>Bridge seen, no version recorded counts accounts whose bridge was seen in the last 30 days and that have no version group. Most of these run add-ins before version 0.5. The row also counts accounts on version 0.5 or later whose version was not recorded, for example because recording was off or the add-in sent no availability message in the period.</li>
+      </ul>
+    </details>
+    </div>
+  </section>
+  <% } %>
+</main>
+<script src="/static/js/admin-rows.js"></script>
 	<!-- User Modal -->
 	<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalTitle" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered" role="document">
@@ -171,20 +327,32 @@
 
 	function editAccount(id) {
 		clearModal()
-		var account = users[id];
-		$('#userId').val(account._id);
-		$('#username').prop('readonly', true);
-		if  (account.role === 'user' || account.role === 'admin') {
-			$('#username').val(account.username);
-			$('#email').val(account.email);
-			if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
-			else {cs.countrySelect("selectCountry", account.country)}
-			$("#userModal").modal('show');
-		}
-		else {
+		var listed = users[id];
+		if (!listed || !(listed.role === 'user' || listed.role === 'admin')) {
 			siteDialog.alert("The service account and superuser accounts cannot be edited here.");
+			return;
 		}
+		// The list holds no full email address: Edit reads this account's fields
+		$.ajax({
+			url: '/admin/user/' + encodeURIComponent(id) + '/edit',
+			type: 'GET',
+			dataType: 'json',
+			success: function (account) {
+				users[id] = Object.assign({}, listed, account);
+				$('#userId').val(account._id);
+				$('#username').prop('readonly', true);
+				$('#username').val(account.username);
+				$('#email').val(account.email);
+				if (account.country == 'Unknown' || account.country == '' || typeof account.country == 'undefined') {cs.countrySelect("selectCountry","US")}
+				else {cs.countrySelect("selectCountry", account.country)}
+				$("#userModal").modal('show');
+			},
+			error: function () {
+				siteDialog.alert("The account could not be read. Try again.");
+			}
+		});
 	}
+
 
 	function deleteTokens() {
 		var username = $('#username').val();
@@ -249,18 +417,13 @@
 
 	// Generate javascript object for use in JS code only
 	var users = {};
-	<%- safeJson(users) %>.forEach(function(user){
+	<%- safeJson(users.map(function (u) { return { _id: u._id, superuser: u.superuser, role: u.role, username: u.username }; })) %>.forEach(function(user){
 			//console.log("user: " + JSON.stringify(user));
 			var objUser = {
 				"_id": user._id,
 				"superuser": user.superuser,
 				"role": user.role,
-				"username": user.username,
-				"email": user.email,
-				"country": user.country,
-				"region": user.region,
-				"countDevices": user.countDevices,
-				"lastSeen": user.lastSeenText
+				"username": user.username
 			};
 			//console.log("Constructed user: " + JSON.stringify(objUser));
 			users[objUser._id] = objUser; // Users now contained under _id element

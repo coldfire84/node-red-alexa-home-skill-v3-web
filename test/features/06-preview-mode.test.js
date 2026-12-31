@@ -69,7 +69,7 @@ module.exports = async (t, { app, broker, SRC }) => {
       assert.ok(!preview.collections.includes(name), name + ' created');
   });
 
-  await t.test('preview mode: Statistics and Unused accounts count when opened, and store nothing', async () => {
+  await t.test('preview mode: Service analytics counts when opened, and the count tasks store nothing', async () => {
     for (const page of preview.countPages)
       assert.deepEqual(page, { status: 200, counted: true, countAgainLink: true, countTaskButton: false });
     assert.deepEqual(preview.countRun, {

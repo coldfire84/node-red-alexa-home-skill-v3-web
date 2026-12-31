@@ -99,7 +99,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('the page is under Admin, with the menu link, and not cached', async () => {
     assert.equal(pageRes.status, 200);
-    assert.match(pageRes.text, /<h1>Privacy requests<\/h1>/);
+    assert.match(pageRes.text, /<h1>Data requests<\/h1>/);
     assert.match(pageRes.text, /href="\/admin\/data-requests"/);
     assert.equal(pageRes.headers['cache-control'], 'no-store');
     assert.ok(csrf && csrf.length > 20);

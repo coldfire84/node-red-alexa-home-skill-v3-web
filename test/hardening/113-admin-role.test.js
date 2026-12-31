@@ -15,13 +15,12 @@ const NEW_PASSWORD = 'Another-Horse-42';
 
 const ADMIN_PAGES = [
   '/admin/users',
-  '/admin/stats',
+  '/admin/analytics',
   '/admin/services',
   '/admin/user-devices',
   '/admin/resend',
   '/admin/tasks',
   '/admin/data-requests',
-  '/admin/unused-accounts',
 ];
 
 function formFields(html) {
@@ -83,9 +82,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   // Before any admin has signed in (just after the deploy)
   const before = await agentFor(service, SERVICE_PASSWORD);
 
-  await t.test('before an admin signs in, the service account signs in to Admin, Statistics', async () => {
+  await t.test('before an admin signs in, the service account signs in to Admin, Service analytics', async () => {
     assert.equal(before.res.status, 302);
-    assert.equal(before.res.headers.location, '/admin/stats');
+    assert.equal(before.res.headers.location, '/admin/analytics');
     for (const url of ADMIN_PAGES) assert.equal((await html(before.agent, url)).status, 200, url);
     assert.equal(await settings().countDocuments({ _id: 'admin-cutover' }), 0, 'still open');
   });
@@ -114,11 +113,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   const admin = await fixtures.createUser({ admin: true });
   let asAdmin;
 
-  await t.test('an admin account has no broker password and lands on Admin, Statistics; its sign-in ends the cutover', async () => {
+  await t.test('an admin account has no broker password and lands on Admin, Service analytics; its sign-in ends the cutover', async () => {
     assert.deepEqual(await brokerFields(admin._id), { password: '', mqttPass: '', superuser: false });
     const signedIn = await agentFor(admin);
     asAdmin = signedIn.agent;
-    assert.equal(signedIn.res.headers.location, '/admin/stats');
+    assert.equal(signedIn.res.headers.location, '/admin/analytics');
     const ended = await settings().findOne({ _id: 'admin-cutover' });
     assert.ok(ended && ended.endedAt instanceof Date, 'the end is stored');
     for (const url of ADMIN_PAGES) assert.equal((await html(asAdmin, url)).status, 200, url);

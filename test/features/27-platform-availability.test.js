@@ -247,7 +247,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     try {
       const session = await fixtures.login(app, admin);
       await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-      const page = await session.get('/admin/stats');
+      const page = await session.get('/admin/analytics');
       assert.equal(page.status, 200);
       assert.match(page.text, new RegExp('as this web process last published it: online since ' + record.since.replace(/\./g, '\\.')));
     } finally {

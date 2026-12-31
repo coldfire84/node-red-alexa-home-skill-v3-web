@@ -262,9 +262,9 @@ const listen = async () => {
 // Scheduled tasks and the admins' alerts (Admin, Scheduled tasks)
 ///////////////////////////////////////////////////////////////////////////
 tasks.register(require('./services/tasks/inactive-accounts').task);
-// The counts behind Statistics and Unused accounts (read-only)
-tasks.register(require('./services/tasks/counts').statistics);
-tasks.register(require('./services/tasks/counts').unusedAccounts);
+// Refresh analytics and Find unused accounts (read-only)
+tasks.register(require('./services/tasks/counts').refreshAnalytics);
+tasks.register(require('./services/tasks/counts').findUnusedAccounts);
 notifications.addChannel(notifications.emailChannel());
 
 ///////////////////////////////////////////////////////////////////////////

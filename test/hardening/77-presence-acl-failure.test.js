@@ -87,7 +87,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     // The Admin statistics page says so
     const admin = await fixtures.login(app, await fixtures.createUser({ admin: true }));
     await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
-    const page = await admin.get('/admin/stats');
+    const page = await admin.get('/admin/analytics');
     assert.equal(page.status, 200);
     assert.match(page.text, /Availability ACL<\/th><td class="num">Not written: availability is not counted/);
     // Put the pattern back for later tests

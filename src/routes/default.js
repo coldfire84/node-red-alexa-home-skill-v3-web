@@ -353,7 +353,7 @@ router.post(
     if (isLocalPath(req.query.next)) {
       res.redirect(req.query.next);
     } else if (adminRole.isAdmin(req.user)) {
-      res.redirect('/admin/stats');
+      res.redirect('/admin/analytics');
     } else if (adminRole.isOperator(req.user)) {
       res.redirect(req.href('/my-account'));
     } else {
