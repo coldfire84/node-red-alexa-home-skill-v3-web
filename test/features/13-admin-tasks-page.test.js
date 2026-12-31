@@ -99,27 +99,28 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
     await t.test('the list has a row per task linking to its page; the page links back', async () => {
       const list = await agent.get('/admin/tasks');
       assert.equal(list.status, 200);
-      const rows = list.text.match(/<tr id="task-[^"]+" data-task="[^"]+"/g) || [];
-      assert.equal(rows.length, (await tasks.statusAsync()).tasks.length, 'one row a task');
-      assert.match(list.text, /<th scope="col">Task<\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col">Daily at<\/th>\s*<th scope="col">Last run<\/th>\s*<th scope="col">Next run<\/th>\s*<th scope="col">Last 10 runs<\/th>/);
+      const rows = list.text.match(/<li class="task" id="task-[^"]+" data-task="[^"]+"/g) || [];
+      assert.equal(rows.length, (await tasks.statusAsync()).tasks.length, 'one card a task');
+      for (const label of ['Schedule', 'Last run', 'Last 10 runs'])
+        assert.ok(list.text.includes('<p class="k">' + label + '</p>'), label);
       assert.match(list.text, new RegExp('<a class="pri" href="' + base + '">' + real.title + '</a>'));
       // Delete unused accounts: no Run now in the list, only Open; its
       // switch is changed on its own page
-      const row = list.text.slice(list.text.indexOf('<tr id="task-' + NAME + '"'), list.text.indexOf('</tr>', list.text.indexOf('<tr id="task-' + NAME + '"')));
+      const row = list.text.slice(list.text.indexOf('<li class="task" id="task-' + NAME + '"'), list.text.indexOf('</li>', list.text.indexOf('<li class="task" id="task-' + NAME + '"')));
       assert.doesNotMatch(row, /data-action="run"/);
       assert.match(row, new RegExp('<a class="btn-c sm" href="' + base + '">Open'));
       assert.match(row, /<input type="checkbox" role="switch" data-action="enabled" data-value="true" disabled/);
       assert.match(row, /<span>Off<\/span>/);
       // The read-only tasks have Run now in their row
       for (const name of ['refresh-analytics', 'find-unused-accounts']) {
-        const at = list.text.indexOf('<tr id="task-' + name + '"');
-        assert.match(list.text.slice(at, list.text.indexOf('</tr>', at)), /data-action="run" data-value="apply"/, name);
+        const at = list.text.indexOf('<li class="task" id="task-' + name + '"');
+        assert.match(list.text.slice(at, list.text.indexOf('</li>', at)), /data-action="run" data-value="apply"/, name);
       }
       // The status is polled, as on each task's page, so a finished run
       // does not stay in progress on the list
       assert.match(list.text, /<main id="main" class="[^"]*" data-status-url="\/admin\/tasks\/status" data-busy="0">/);
-      assert.match(list.text, new RegExp('<tr id="task-' + NAME + '" data-task="' + NAME + '" data-version="\\d+" data-fingerprint="[^"]*">'));
-      assert.match(list.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
+      assert.match(list.text, new RegExp('<li class="task" id="task-' + NAME + '" data-task="' + NAME + '" data-version="\\d+" data-fingerprint="[^"]*">'));
+      assert.match(list.text, /<script src="\/static\/js\/admin-tasks\.js(?:\?v=[0-9a-f]{12})?"><\/script>/);
       assert.doesNotMatch(list.text, /read-only in the preview/, 'live site');
       const page = await agent.get(taskPage);
       assert.equal(page.status, 200);
@@ -128,8 +129,72 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       assert.match(page.text, /<title>[^<]*Scheduled tasks/);
       for (const action of ['data-action="run" data-value="dry"', 'data-action="schedule"', 'data-action="enabled"', 'data-open-confirm'])
         assert.ok(page.text.includes(action), action);
-      assert.match(page.text, /<script src="\/static\/js\/admin-tasks\.js"><\/script>/);
+      assert.match(page.text, /<script src="\/static\/js\/admin-tasks\.js(?:\?v=[0-9a-f]{12})?"><\/script>/);
       assert.equal((await agent.get('/admin/tasks/no-such-task')).status, 404);
+    });
+
+    await t.test('nothing on the list scrolls sideways: task cards, and recent runs by day in a table that stacks', async () => {
+      const at = (h) => new Date(Date.now() - h * 3600 * 1000);
+      const day = (d) => d.toISOString().slice(0, 10);
+      const runs = [
+        { _id: 'a0000000000000a1', task: 'refresh-analytics', mode: 'apply', trigger: 'admin', by: admin.username, status: 'ok', startedAt: at(0.5), finishedAt: at(0.49), counts: { accounts: 3, devices: 9 } },
+        { _id: 'a0000000000000a2', task: 'refresh-analytics', mode: 'apply', trigger: 'schedule', status: 'failed', reason: 'timed out', startedAt: at(26), finishedAt: at(25.9), counts: {} },
+        { _id: 'a0000000000000a3', task: 'refresh-analytics', mode: 'apply', trigger: 'schedule', status: 'ok', startedAt: at(24 * 9), finishedAt: at(24 * 9 - 0.1), counts: { accounts: 3, devices: 9 } },
+      ];
+      await TaskRun.insertMany(runs);
+      try {
+        const list = await agent.get('/admin/tasks');
+        assert.equal(list.status, 200);
+        const html = list.text;
+        // No scroll region on the list; the cards are a list
+        assert.doesNotMatch(html, /class="dt-wrap"/);
+        assert.match(html, /<ul class="tasks">/);
+        // A card: the switch, the time, the next run, the last run with its
+        // result, when and how long, and what it did
+        const card = html.slice(html.indexOf('<li class="task" id="task-refresh-analytics"'), html.indexOf('</li>', html.indexOf('<li class="task" id="task-refresh-analytics"')));
+        assert.match(card, /<h3><a class="pri" href="\/admin\/tasks\/refresh-analytics">/);
+        assert.match(card, /Daily at \d\d:00/);
+        assert.match(card, /Next \d{1,2} [A-Z][a-z]{2}, \d\d:\d\d|Not scheduled/);
+        assert.match(card, /<span class="sp ok">Succeeded<\/span>/);
+        assert.match(card, /<time datetime="[^"]+Z">\d{1,2} [A-Z][a-z]{2}, \d\d:\d\d<\/time> · \d+ s/);
+        assert.match(card, /3 accounts, 9 devices/);
+        // A key for the marks of the last runs
+        assert.match(html, /<ul class="runs-key" aria-label="Last runs key">/);
+        // Recent runs: one table, a group a day with its heading, the time
+        // of day in each row; the run more than 7 days ago is left out
+        const recent = html.slice(html.indexOf('<section class="pnl" aria-labelledby="recent-h">'));
+        assert.match(recent, /<table class="dt runlog" aria-labelledby="recent-h">/);
+        assert.match(recent, /<th scope="col" class="c-time">Time<\/th><th scope="col">Task<\/th><th scope="col">Result<\/th><th scope="col">Summary<\/th><th scope="col">Started by<\/th><th scope="col" class="n">Duration<\/th>/);
+        const groups = [...recent.matchAll(/<tr class="day"><th scope="rowgroup" colspan="6">([^<]+)<\/th><\/tr>/g)].map((m) => m[1]);
+        assert.ok(groups[0].startsWith('Today, '), groups[0]);
+        assert.ok(groups.some((g) => g.startsWith('Yesterday, ') || day(at(26)) !== day(at(24 + new Date().getUTCHours() + 1))), groups.join('|'));
+        assert.equal((recent.match(/<tbody>/g) || []).length, groups.length, 'a group a day');
+        assert.match(recent, /<td class="c-time num"><time datetime="[^"]+Z">\d\d:\d\d<\/time><\/td>/);
+        assert.match(recent, /<td class="c-res"><span class="sp crit">Failed<\/span><\/td>/);
+        assert.match(recent, new RegExp('<td class="c-by">' + admin.username + '</td>'));
+        assert.doesNotMatch(recent, /a0000000000000a3/);
+        assert.equal((recent.match(/<tr>\s*<td class="c-time/g) || []).length, 2, 'the run 9 days ago is not listed');
+        // The styles: cards on a grid that stacks, the runs table that
+        // stacks below 720 px, and no sideways scroll on either
+        const css = require('fs').readFileSync(path.join(SRC, 'interfaces', 'static', 'css', 'admin.css'), 'utf8');
+        assert.match(css, /\.task\{display:grid;/);
+        assert.match(css, /@media \(max-width:640px\)\{\s*\.task\{grid-template-columns:minmax\(0,1fr\) auto;/);
+        assert.match(css, /@media \(max-width:720px\)\{\s*\.runlog thead\{position:absolute;/);
+        assert.doesNotMatch(css, /\.(tasks|task|runlog)[^{]*\{[^}]*overflow-x/);
+      } finally {
+        await TaskRun.deleteMany({ _id: { $in: runs.map((r) => r._id) } });
+      }
+    });
+
+    await t.test('with no runs in the last 7 days the list says so, without an empty table', async () => {
+      const list = await agent.get('/admin/tasks');
+      const recent = list.text.slice(list.text.indexOf('<section class="pnl" aria-labelledby="recent-h">'));
+      if ((await TaskRun.countDocuments({ startedAt: { $gte: new Date(Date.now() - 7 * 864e5) }, finishedAt: { $ne: null } })) === 0) {
+        assert.match(recent, /<p class="pnl-b no-runs">No runs in the last 7 days\.<\/p>/);
+        assert.doesNotMatch(recent.slice(0, recent.indexOf('</section>')), /<table/);
+      }
+      // No card shows a dash in place of the last run
+      assert.doesNotMatch(list.text.slice(list.text.indexOf('<ul class="tasks">'), list.text.indexOf('</ul>', list.text.indexOf('<ul class="tasks">'))), />–</);
     });
 
     await t.test('the list loads again when a run starts or finishes, so a finished run leaves the list', async () => {
@@ -143,7 +208,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
         const main = html.match(/<main [^>]*>/)[0];
         const attrs = { 'data-status-url': attr(main, 'data-status-url'), 'data-busy': attr(main, 'data-busy') };
         const rows = {};
-        for (const m of html.matchAll(/<tr id="(task-[^"]+)"[^>]*data-fingerprint="([^"]*)"/g))
+        for (const m of html.matchAll(/<li class="task" id="(task-[^"]+)"[^>]*data-fingerprint="([^"]*)"/g))
           rows[m[1]] = { getAttribute: (n) => (n === 'data-fingerprint' ? m[2] : null), querySelector: () => null };
         const root = { getAttribute: (n) => (n in attrs ? attrs[n] : null), setAttribute: (n, v) => { attrs[n] = String(v); }, addEventListener() {} };
         const out = { timers: [], reloads: 0, attrs };
@@ -271,7 +336,7 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
       const page = await agent.get(taskPage);
       assert.match(page.text, /outside the sending window of 03:00 to 07:00 UTC\. A run at this hour sends no email\./);
       assert.match(page.text, /<option value="10" selected>10:00<\/option>/);
-      assert.match((await agent.get('/admin/tasks')).text, /<td class="num">10:00<\/td>/);
+      assert.match((await agent.get('/admin/tasks')).text, /<p class="sec num">Daily at 10:00<\/p>/);
       await post(agent, base + '/schedule', { hourUtc: 3, version: d.version });
       assert.doesNotMatch((await agent.get(taskPage)).text, /outside the sending window/);
     });
