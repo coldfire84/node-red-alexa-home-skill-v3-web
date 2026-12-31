@@ -26,7 +26,7 @@
     "url": "https://github.com/coldfire84/node-red-alexa-home-skill-v3-web"
   },
   "homepage": "https://red.cb-net.co.uk/",
-  "author": "chrismbradford@gmail.com",
+  "author": "Chris Bradford <support@cb-net.co.uk>",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=26"
