@@ -16,13 +16,15 @@
 //
 // The button gets its own label back when the page is shown again from
 // the browser's back-forward cache, when the page script ends the wait,
-// and when the click sends nothing: no submit event follows it in the same
-// task, or the page script finds a problem and sends nothing. A form held
-// by something outside the page (its submit event arrives already stopped)
-// stays busy until that sends it, or until a field is changed. It never
-// goes back on a timer while the form is being sent, so a slow answer is
-// not sent twice. If the person stops the page loading, reloading the page
-// resets it. Without JavaScript the form is sent as usual.
+// and whenever nothing is being sent: no submit event follows the click in
+// the same task, or the submit event was stopped (by the page script that
+// found a problem, or by a password manager or other listener, before or
+// after this one) and no page script took the form over with start(). A
+// listener that holds the form and sends it later fires a new submit
+// event, which shows the busy label again. It never goes back on a timer
+// while the form is being sent, so a slow answer is not sent twice. If the
+// person stops the page loading, reloading the page resets it. Without
+// JavaScript the form is sent as usual.
 (function () {
   'use strict';
   var SELECTOR = 'button[data-busy-label]';
@@ -52,6 +54,7 @@
     button.appendChild(button._busyContent);
     button._busyContent = null;
     button._busyClick = null;
+    button._busySubmit = null;
     button.classList.remove('is-busy');
     button.removeAttribute('aria-disabled');
     regionOf(button).textContent = '';
@@ -86,6 +89,8 @@
   // first start after a click takes over the busy state the click showed.
   function start(button) {
     if (!button) return true;
+    // A page script sends the form: it owns the wait and ends it
+    button._busySubmit = null;
     if (waiting(button)) {
       button._busyClick = null;
       return true;
@@ -115,7 +120,7 @@
     var button = target && target.closest ? target.closest(SELECTOR) : null;
     if (!button || !button.form || button.type !== 'submit') return;
     if (isBusy(button)) {
-      // Being sent, or held: a second click sends nothing
+      // Being sent: a second click sends nothing
       e.preventDefault();
       return;
     }
@@ -123,7 +128,7 @@
     var form = button.form;
     if (form.checkValidity && !form.checkValidity()) return;
     if (!show(button)) return;
-    var click = { seen: false, held: false };
+    var click = { seen: false };
     button._busyClick = click;
     // The submit event follows in the same task; when it did not come,
     // nothing is sent
@@ -132,15 +137,12 @@
     }, 0);
   });
 
-  // A submit event that arrives already stopped: held outside the page
-  // (an add-on's listener runs before the page's), so it stays busy
+  // The submit event that follows the click
   document.addEventListener(
     'submit',
     function (e) {
       var button = buttonOf(e.target, e.submitter);
-      if (!button || !waiting(button)) return;
-      button._busyClick.seen = true;
-      button._busyClick.held = e.defaultPrevented;
+      if (button && waiting(button)) button._busyClick.seen = true;
     },
     true
   );
@@ -152,22 +154,24 @@
     var button = buttonOf(e.target, e.submitter);
     if (!button) return;
     if (e.defaultPrevented) {
-      // Stopped by the page script and not taken over by start(): it
-      // found a problem and sends nothing
-      if (waiting(button) && !button._busyClick.held) stop(button);
+      // Stopped before here and not taken over by start(): nothing is
+      // being sent
+      if (waiting(button)) stop(button);
       return;
     }
-    if (!start(button)) e.preventDefault();
+    if (!start(button)) {
+      e.preventDefault();
+      return;
+    }
+    // The browser sends it, unless a listener after this one stops it;
+    // then, at the end of the task, nothing is being sent
+    button._busySubmit = e;
+    setTimeout(function () {
+      if (button._busySubmit !== e) return;
+      button._busySubmit = null;
+      if (e.defaultPrevented) stop(button);
+    }, 0);
   });
-
-  // A changed field while the form is held: it was not sent
-  function changed(e) {
-    var form = e.target && e.target.form;
-    var button = form && buttonOf(form, null);
-    if (waiting(button) && button._busyClick.held) stop(button);
-  }
-  document.addEventListener('input', changed);
-  document.addEventListener('change', changed);
 
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;

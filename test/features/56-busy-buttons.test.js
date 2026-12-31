@@ -93,13 +93,15 @@ function fakePage() {
     // A submit event as the browser sends it, after its own checks.
     // prevented: a page script on the form stops it; held: it arrives
     // stopped already (a listener outside the page ran first)
-    submit(prevented = false, { held = false, page } = {}) {
+    // late: a listener after this script's stops it
+    submit(prevented = false, { held = false, page, late = false } = {}) {
       const e = event(form, {
         submitter: button,
         defaultPrevented: held,
         atTarget: (ev) => { if (page) page(ev); if (prevented) ev.preventDefault(); },
       });
       dispatch('submit', e);
+      if (late) e.preventDefault();
       return e.defaultPrevented;
     },
     // A click on the button (or Enter in a field); unless the click is
@@ -151,7 +153,9 @@ module.exports = async (t, { app, SRC, fixtures }) => {
   await t.test('no timer: clicks over more than 10 seconds send once; back from the back-forward cache, the button as it was', () => {
     const page = load();
     assert.equal(page.submit(), false, 'the first submit goes ahead');
-    assert.equal(page.timers.length, 0, 'no timer is set');
+    page.endTask();
+    assert.equal(page.button.textContent, 'Signing in…', 'the end-of-task check keeps a submit that went ahead');
+    assert.equal(page.timers.length, 0, 'no timer is left');
     // However long the answer takes, later clicks and Enter send nothing
     assert.equal(page.submit(), true, 'a click after 5 seconds');
     assert.equal(page.submit(), true, 'a click after 11 seconds');
@@ -163,6 +167,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(page.button.getAttribute('aria-disabled'), null);
     assert.equal(page.region.textContent, '');
     assert.equal(page.submit(), false, 'it can be sent again');
+    page.endTask();
     assert.equal(page.timers.length, 0);
   });
 
@@ -180,11 +185,11 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(busy.isBusy(page.button), false);
   });
 
-  await t.test('no timer ends a wait: only an end-of-task check after a click', () => {
+  await t.test('no timer ends a wait: only end-of-task checks after a click and a submit', () => {
     assert.doesNotMatch(script, /setInterval/);
     const timers = script.match(/setTimeout\([\s\S]*?\}, (\d+)\)/g) || [];
-    assert.equal(timers.length, 1);
-    assert.match(timers[0], /\}, 0\)$/);
+    assert.equal(timers.length, 2);
+    for (const timer of timers) assert.match(timer, /\}, 0\)$/);
   });
 
   await t.test('a click shows the busy label at once, before the submit event, and the form is sent once', () => {
@@ -247,26 +252,41 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.equal(page.button.textContent, 'Sign in');
   });
 
-  await t.test('a form held outside the page stays busy and is sent once when let go', () => {
+  await t.test('a submit stopped outside the page (a password manager, say): the button is released, and busy again when sent', () => {
     const page = load();
     const r = page.click({ then: () => page.submit(false, { held: true }) });
     assert.equal(r.submitStopped, true);
+    assert.equal(page.button.textContent, 'Sign in', 'released: clicks and Enter work again');
+    assert.equal(page.button.getAttribute('aria-disabled'), null);
     page.endTask();
-    assert.equal(page.button.textContent, 'Signing in…', 'still busy while held');
-    assert.equal(page.click().clickStopped, true, 'a second click sends nothing');
-    assert.equal(page.submit(), false, 'the held form, let go, is sent');
+    // The listener sends the form later: a new submit event
+    assert.equal(page.submit(), false, 'sent');
+    assert.equal(page.button.textContent, 'Signing in…');
     assert.equal(page.submit(), true, 'once');
     page.pageshow(true);
     assert.equal(page.button.textContent, 'Sign in');
   });
 
-  await t.test('a held form whose field is changed: the button as it was', () => {
+  await t.test('a submit stopped by a listener after this script: released at the end of the task', () => {
     const page = load();
-    page.click({ then: () => page.submit(false, { held: true }) });
+    page.click({ then: () => page.submit(false, { late: true }) });
+    assert.equal(page.button.textContent, 'Signing in…');
     page.endTask();
-    page.input();
     assert.equal(page.button.textContent, 'Sign in');
     assert.equal(page.click({ then: () => page.submit() }).submitStopped, false, 'it can be sent again');
+    page.endTask();
+    assert.equal(page.button.textContent, 'Signing in…', 'a submit that goes ahead stays busy');
+  });
+
+  await t.test('a page script that takes the form over keeps it busy until its own stop', () => {
+    const page = load();
+    const busy = page.context.window.siteBusy;
+    // Without a click (Enter handled by the page): the page starts, then stops the event late
+    page.submit(false, { page: () => busy.start(page.button), late: true });
+    page.endTask();
+    assert.equal(page.button.textContent, 'Signing in…', 'the page owns the wait');
+    busy.stop(page.button);
+    assert.equal(page.button.textContent, 'Sign in');
   });
 
   await t.test('busy from a click, back from the back-forward cache: the button as it was', () => {
