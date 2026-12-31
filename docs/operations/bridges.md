@@ -36,7 +36,7 @@ devices (`FAST_ANSWERS`) read the offline and `legacy` records at start.
   written. A new one past that is refused and counted (`refusedCap` in
   the summary).
 - Every record has `expireAt`: 90 days after it went offline or unknown.
-  A daily job moves it on for online bridges while the web is connected
+  A daily job (also 5 minutes after start) moves it on for online bridges while the web is connected
   to the broker, drops online periods older than 30 days, and removes
   records whose account id is in `deletedaccounts`. A TTL index removes
   expired records. Pages and the export show only the last 30 days.

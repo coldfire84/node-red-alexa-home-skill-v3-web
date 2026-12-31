@@ -76,6 +76,7 @@ const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const KEEP_MS = 90 * DAY_MS;
 const HISTORY_MS = 30 * DAY_MS;
+const START_TIDY_MS = 5 * 60 * 1000;
 const MAX_HISTORY = 60;
 const WINDOW_MS = 30 * SECOND_MS;
 const PER_SECOND = 50;
@@ -446,7 +447,8 @@ function createBridges(options = {}) {
    */
   async function noteLegacyAsync(username, at) {
     try {
-      if (!settings.enabled() || fenced(fenceNames, username)) return;
+      if (!settings.enabled() || ttlMissing || fenced(fenceNames, username))
+        return;
       const account = await accountOfAsync(username);
       if (!account || fenced(fenceIds, String(account._id))) return;
       const when = at instanceof Date ? at : new Date(now());
@@ -791,14 +793,17 @@ function createBridges(options = {}) {
     if (!settings.enabled()) return;
     ensureIndexesAsync();
     if (!dailyTimer) {
-      dailyTimer = setInterval(() => {
+      const tidy = () =>
         dailyAsync().catch((e) =>
           logger.log('warn', '[Bridges] Daily tidy failed', {
             error: e.message,
           })
         );
-      }, DAY_MS);
+      dailyTimer = setInterval(tidy, DAY_MS);
       if (dailyTimer.unref) dailyTimer.unref();
+      // Also once soon after start, so a service restarted often still tidies
+      const first = setTimeout(tidy, START_TIDY_MS);
+      if (first.unref) first.unref();
     }
   }
 
