@@ -32,11 +32,16 @@ devices (`FAST_ANSWERS`) read the offline and `legacy` records at start.
   stored as online that were not in the replay become `unknown`, since the
   web lost the broker. My Devices shows them as "Status unknown". The next
   online message clears it.
-- An account has at most 20 bridges. A new one past that is refused and
-  counted (`refusedCap` in the summary).
+- An account has at most 20 bridges, and at most 20 waiting to be
+  written. A new one past that is refused and counted (`refusedCap` in
+  the summary).
 - Every record has `expireAt`: 90 days after it went offline or unknown.
-  A daily job moves it on for online bridges, and removes records whose
-  account id is in `deletedaccounts`. A TTL index removes expired records.
+  A daily job moves it on for online bridges while the web is connected
+  to the broker, drops online periods older than 30 days, and removes
+  records whose account id is in `deletedaccounts`. A TTL index removes
+  expired records. Pages and the export show only the last 30 days.
+- If the TTL index cannot be created at start, nothing is recorded and
+  the log says so at error level.
 
 ## What My Devices shows
 

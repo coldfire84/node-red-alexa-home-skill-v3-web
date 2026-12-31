@@ -155,6 +155,21 @@ function createBridges(options = {}) {
   };
   // key -> { username, bridgeId, change, notBefore }, in the order queued
   const pending = new Map();
+  // username -> how many keys of the account are pending
+  const pendingBy = new Map();
+  function hold(key, entry) {
+    if (!pending.has(key))
+      pendingBy.set(entry.username, (pendingBy.get(entry.username) || 0) + 1);
+    pending.set(key, entry);
+  }
+  function release(key) {
+    const entry = pending.get(key);
+    if (!entry) return;
+    pending.delete(key);
+    const left = (pendingBy.get(entry.username) || 1) - 1;
+    if (left > 0) pendingBy.set(entry.username, left);
+    else pendingBy.delete(entry.username);
+  }
   // key -> when its last write started (ms), oldest first
   const lastWrite = new Map();
   // username -> { account, at }, oldest first
@@ -170,6 +185,9 @@ function createBridges(options = {}) {
   let reconcileTimer = null;
   let dailyTimer = null;
   let writing = null;
+  // True once the TTL index is known to be missing: nothing is recorded,
+  // since nothing would expire
+  let ttlMissing = false;
 
   // ------------------------------------------------------------ fences
 
@@ -194,8 +212,15 @@ function createBridges(options = {}) {
       fenceNames.set(account.username, until);
       lookups.delete(account.username);
       for (const [key, entry] of pending)
-        if (entry.username === account.username) pending.delete(key);
+        if (entry.username === account.username) release(key);
+      for (const key of [...lastWrite.keys()])
+        if (JSON.parse(key)[0] === account.username) lastWrite.delete(key);
+      for (const key of [...seen])
+        if (JSON.parse(key)[0] === account.username) seen.delete(key);
     }
+    // Expired fences go when a new one is set
+    for (const map of [fenceIds, fenceNames])
+      for (const [key, until] of map) if (until <= now()) map.delete(key);
   }
 
   async function accountOfAsync(username) {
@@ -221,12 +246,17 @@ function createBridges(options = {}) {
     if (held) {
       held.change = change;
     } else {
+      // One account holds at most as many keys as it may have bridges
+      if ((pendingBy.get(username) || 0) >= settings.maxBridges) {
+        stats.refusedCap += 1;
+        return;
+      }
       while (pending.size >= settings.maxPending) {
-        pending.delete(pending.keys().next().value);
+        release(pending.keys().next().value);
         stats.dropped += 1;
       }
       const last = lastWrite.get(key);
-      pending.set(key, {
+      hold(key, {
         username,
         bridgeId,
         change,
@@ -262,7 +292,7 @@ function createBridges(options = {}) {
           continue;
         }
         if (pending.get(key) !== entry) continue;
-        pending.delete(key);
+        release(key);
         lastWrite.delete(key);
         while (lastWrite.size >= settings.maxPending)
           lastWrite.delete(lastWrite.keys().next().value);
@@ -444,7 +474,7 @@ function createBridges(options = {}) {
   /** Reads one MQTT message (the 'message' event arguments); never throws. */
   function handle(topic, message, packet) {
     try {
-      if (!settings.enabled()) return;
+      if (!settings.enabled() || ttlMissing) return;
       const inbound = parseInbound(topic, message, packet);
       if (!inbound || inbound.kind !== 'availability') return;
       const username = inbound.user;
@@ -584,6 +614,7 @@ function createBridges(options = {}) {
       .filter(
         (d) => !d.accountId || String(d.accountId) === String(account._id)
       )
+      .map((d) => recent(d, now()))
       .sort(
         (a, b) =>
           new Date(a.firstSeen || 0) - new Date(b.firstSeen || 0) ||
@@ -591,12 +622,24 @@ function createBridges(options = {}) {
       );
   }
 
+  // Online periods of the last 30 days only, between daily trims
+  function recent(doc, at) {
+    if (!Array.isArray(doc.history)) return doc;
+    const cutoff = at - HISTORY_MS;
+    return {
+      ...doc,
+      history: doc.history.filter(
+        (p) => !p.off || new Date(p.off).getTime() >= cutoff
+      ),
+    };
+  }
+
   /** Writes what is held for the account now (before an export). */
   async function flushAccountAsync(username) {
     if (writing) await writing.catch(() => {});
     for (const [key, entry] of [...pending]) {
       if (entry.username !== username) continue;
-      pending.delete(key);
+      release(key);
       await writeAsync(entry).catch(() => {
         stats.failed += 1;
       });
@@ -661,9 +704,19 @@ function createBridges(options = {}) {
   async function dailyAsync() {
     const collection = settings.collection();
     const at = now();
-    const moved = await collection.updateMany(
-      { status: 'online' },
-      { $set: { expireAt: new Date(at + KEEP_MS) } }
+    // Only while the web can see the broker: a bridge marked online is
+    // not renewed on a status the service cannot confirm
+    const moved = view.connected
+      ? await collection.updateMany(
+          { status: 'online' },
+          { $set: { expireAt: new Date(at + KEEP_MS) } }
+        )
+      : { modifiedCount: 0 };
+    // Periods older than 30 days go, also from records not written lately
+    const trimmedAt = new Date(at);
+    const old = await collection.updateMany(
+      { 'history.off': { $lt: new Date(at - HISTORY_MS) } },
+      [{ $set: { history: trimmed('$history', trimmedAt) } }]
     );
     const ids = await settings.accounts.deletedIdsAsync();
     let removed = 0;
@@ -673,19 +726,35 @@ function createBridges(options = {}) {
       });
       removed += result.deletedCount || 0;
     }
-    return { moved: moved.modifiedCount || 0, removed };
+    return {
+      moved: moved.modifiedCount || 0,
+      trimmed: old.modifiedCount || 0,
+      removed,
+    };
   }
 
   async function ensureIndexesAsync() {
     const collection = settings.collection();
+    // The TTL index first and on its own: without it nothing expires, so
+    // nothing is recorded
+    try {
+      await collection.createIndex(
+        { expireAt: 1 },
+        { expireAfterSeconds: 0, name: 'bridges_ttl' }
+      );
+      ttlMissing = false;
+    } catch (e) {
+      ttlMissing = true;
+      logger.log(
+        'error',
+        '[Bridges] Could not create the TTL index: bridges are not recorded'
+      );
+      return false;
+    }
     try {
       await collection.createIndex(
         { username: 1, bridgeId: 1 },
         { unique: true, name: 'bridges_key' }
-      );
-      await collection.createIndex(
-        { expireAt: 1 },
-        { expireAfterSeconds: 0, name: 'bridges_ttl' }
       );
       await collection.createIndex({ status: 1 }, { name: 'bridges_status' });
       await collection.createIndex(
@@ -702,7 +771,7 @@ function createBridges(options = {}) {
       return true;
     } catch (e) {
       logger.log('warn', '[Bridges] Could not create the indexes', {
-        error: e.message,
+        code: e.code === undefined ? null : e.code,
       });
       return false;
     }

@@ -246,6 +246,42 @@ module.exports = async (t, { fixtures, SRC }) => {
   );
 
   await t.test(
+    'one account holds at most 20 bridges in the queue; others keep their place',
+    async () => {
+      const user = await fixtures.createUser();
+      const other = await fixtures.createUser();
+      const s = setup();
+      s.b.handle(topic(other, A), online(), {});
+      for (let i = 1; i <= 25; i += 1)
+        s.b.handle(topic(user, uuid(100 + i)), online(), {});
+      assert.equal(s.b.stats.refusedCap, 5);
+      await s.b.settledAsync();
+      assert.equal((await stored(other, A)).status, 'online');
+      assert.equal(
+        await collection().countDocuments({ username: user.username }),
+        20
+      );
+    }
+  );
+
+  await t.test(
+    'a missing TTL index stops recording',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup({
+        collection: () => ({
+          createIndex: async () => {
+            throw new Error('no');
+          },
+        }),
+      });
+      assert.equal(await s.b.ensureIndexesAsync(), false);
+      s.b.handle(topic(user, A), online(), {});
+      assert.equal(s.b.summary().pending || 0, 0);
+    }
+  );
+
+  await t.test(
     'nothing for an unknown username, the service account or a superuser',
     async () => {
       const s = setup();
@@ -430,11 +466,50 @@ module.exports = async (t, { fixtures, SRC }) => {
       });
       await s2.send(topic(other, A), online());
       s2.time += 10 * DAY;
+      // Not while the web cannot see the broker
+      const before = (await stored(other, A)).expireAt.getTime();
       await s2.b.dailyAsync();
+      assert.equal((await stored(other, A)).expireAt.getTime(), before);
+      s2.b.connected();
+      await s2.b.dailyAsync();
+      s2.b.stop();
       assert.equal(
         (await stored(other, A)).expireAt.getTime(),
         s2.time + KEEP_MS
       );
+    }
+  );
+
+  await t.test(
+    'daily: online periods older than 30 days go from records not written since',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup({
+        accounts: Object.assign({}, createBridges().settings.accounts, {
+          deletedIdsAsync: async () => [],
+        }),
+      });
+      await s.send(topic(user, A), online());
+      const at = s.time;
+      await collection().updateOne(
+        { username: user.username, bridgeId: A },
+        {
+          $set: {
+            status: 'offline',
+            history: [
+              { on: new Date(at - 70 * DAY), off: new Date(at - 60 * DAY) },
+              { on: new Date(at - 5 * DAY), off: new Date(at - 4 * DAY) },
+            ],
+          },
+        }
+      );
+      const read = await s.b.forAccountAsync(user);
+      assert.equal(read[0].history.length, 1);
+      const result = await s.b.dailyAsync();
+      assert.ok(result.trimmed >= 1);
+      const doc = await stored(user, A);
+      assert.equal(doc.history.length, 1);
+      assert.equal(doc.history[0].off.getTime(), at - 4 * DAY);
     }
   );
 
