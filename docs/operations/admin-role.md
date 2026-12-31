@@ -56,7 +56,7 @@ What changes:
    every Admin page once. This first
    sign-in ends the cutover: the service account cannot sign in to the
    website from now on. (Or run `--finish-cutover --apply`.)
-5. Check Admin, Service analytics, after a Refresh analytics run: "Admin accounts" is 1, and
+5. Check Admin, Service analytics, Checks, Accounts and devices in detail, after a Refresh analytics run: "Admin accounts" is 1, and
    "Admin or service accounts with devices, links, tokens or a broker
    password" and "Accounts whose type and superuser flag disagree" are 0. Check that a service-account sign-in now says the account is
    disabled, and that Node-RED and Alexa still work (the broker is

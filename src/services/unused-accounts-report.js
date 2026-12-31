@@ -98,7 +98,7 @@ function createReport({
       .reduce((n, v) => n + v.clients, 0);
     return {
       // Counted only while the broker grants the availability subscription,
-      // as on the Statistics page (services/admin-health.js)
+      // as on Service analytics
       counted:
         s.availabilityRead === true && s.availabilitySubscription === 'granted',
       subscription: s.availabilitySubscription || null,

@@ -14,7 +14,7 @@ const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const crypto = require('crypto');
 const adminStats = require('../services/admin-stats');
 const charts = require('../services/svg-charts');
-const adminHealth = require('../services/admin-health');
+const scheduledTasks = require('../services/scheduled-tasks');
 const PRIVATE_ACCOUNT_PROJECTION =
   require('../services/web-utils').PRIVATE_ACCOUNT_PROJECTION;
 const lastSeen = require('../services/last-seen');
@@ -176,15 +176,63 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
 // task in the live app (services/admin-stats.js, routes/count-page.js).
 // Admin opens on it; the old Statistics address redirects to it
 ///////////////////////////////////////////////////////////////////////////
+// What the page works out when it is opened: the range asked for, the
+// live runtime and bridge figures, the names of the top accounts (admin
+// and service accounts left out) and the state of the scheduled tasks
+async function analyticsLocalsAsync(req, stats) {
+  const analytics = require('../services/analytics');
+  const runtime = require('../services/runtime-sampler').summary();
+  const range = analytics.RANGES[req.query.range] ? req.query.range : '7';
+  const view = analytics.viewOf(stats && stats.analytics, range, { runtime });
+  const SORTS = { requests: 'n', failed: 'failedShare', p95: 'p95ms' };
+  const sort = SORTS[req.query.sort] ? req.query.sort : 'requests';
+  const ids = view.top.map((r) => r.id).filter((id) => /^[0-9a-f]{24}$/i.test(id));
+  const found = ids.length
+    ? await Account.find({ $and: [{ _id: { $in: ids } }, adminRole.notOperatorFilter()] })
+        .select('_id username')
+        .limit(ids.length)
+        .lean()
+    : [];
+  const names = new Map(found.map((a) => [String(a._id), a.username]));
+  const top = view.top
+    .filter((r) => names.has(r.id))
+    .map((r) =>
+      Object.assign({}, r, {
+        username: names.get(r.id),
+        failedShare: r.n ? r.failed / r.n : 0,
+        p95ms: r.p95 ? r.p95.ms : -1,
+      })
+    )
+    .sort((x, y) => y[SORTS[sort]] - x[SORTS[sort]] || y.n - x.n);
+  let tasks = null;
+  try {
+    tasks = (await scheduledTasks.statusAsync({ runs: 1 })).tasks;
+  } catch (e) {
+    tasks = null;
+  }
+  return {
+    F: require('../services/admin-format'),
+    charts,
+    viz: require('../services/analytics-charts'),
+    view,
+    runtime,
+    bridges: stats && stats.nodeRed,
+    top,
+    sort,
+    tasks,
+    uptimeS: Math.round(process.uptime()),
+    nodeVersion: process.versions.node.split('.')[0],
+  };
+}
 const statsPage = require('./count-page').countPage({
   service: adminStats,
   task: 'refresh-analytics',
   page: '/admin/analytics',
   heading: 'Service analytics',
-  template: 'pages/admin-stats',
+  template: 'pages/admin-analytics',
   key: 'stats',
   atOf: (s) => s.computedAt,
-  locals: () => ({ charts, health: adminHealth }),
+  locals: analyticsLocalsAsync,
 });
 router.get('/analytics', defaultLimiter, ensureAuthenticated, (req, res) => {
   if (!adminRole.isAdmin(req.user)) return res.redirect(403, '/');

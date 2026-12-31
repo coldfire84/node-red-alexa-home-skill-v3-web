@@ -271,7 +271,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     await adminStats.countAndSaveAsync();
     const res = await admin.get('/admin/analytics');
     assert.equal(res.status, 200);
-    assert.match(res.text, /Two copies of one install, since the app started/);
+    assert.match(res.text, /Two copies of one bridge, since the app started/);
     assert.match(res.text, /Accounts emailed about two copies, last 30 days/);
     assert.ok(!res.text.includes(RUN_A) && !res.text.includes(OTHER) && !res.text.includes(user.username));
   });

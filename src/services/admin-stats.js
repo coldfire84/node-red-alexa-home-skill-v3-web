@@ -804,7 +804,7 @@ function createAdminStats({
 
   /** Counts everything; stops at its next pause when signal is aborted. */
   async function computeAsync({ signal } = {}) {
-    const { Account, Devices, UsageDay } = models();
+    const { Account, Devices, UsageDay, accountDays } = models();
     const at = settings.now();
     const started = Date.now();
     const reads = createReads({ signal });
@@ -818,13 +818,14 @@ function createAdminStats({
         deviceStatsAsync(Devices, { signal, reads }),
         usageStatsAsync(UsageDay, at, reads),
         roleStatsAsync(Account, Devices),
+        require('./analytics').collectAsync({ UsageDay, accountDays, at, reads }),
       ]);
     } finally {
       await reads.settledAsync();
     }
     const failed = parts.find((p) => p.status === 'rejected');
     if (failed) throw failed.reason;
-    const [accounts, devices, usage, roles] = parts.map((p) => p.value);
+    const [accounts, devices, usage, roles, analytics] = parts.map((p) => p.value);
     return {
       computedAt: at,
       computeMs: Date.now() - started,
@@ -832,6 +833,7 @@ function createAdminStats({
       devices,
       usage,
       roles,
+      analytics,
     };
   }
 
@@ -920,6 +922,8 @@ const defaultStats = createAdminStats({
     Account: require('../models/account'),
     Devices: require('../models/devices'),
     UsageDay: require('../models/usage-day'),
+    // The per-account days (activity.js), for the busiest accounts
+    accountDays: () => require('mongoose').connection.collection('accountdays'),
   }),
   nodeRedClients: require('./node-red-clients'),
   addInVersions: require('./add-in-versions'),
