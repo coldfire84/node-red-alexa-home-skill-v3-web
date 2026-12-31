@@ -624,10 +624,9 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
               'Invalid targetSetpointDelta state, expecting payload.state.targetSetpointDelta (number)'
           );
         }
-      } else if (
-        dev.state.hasOwnProperty('thermostatSetPoint') &&
-        payload.state.hasOwnProperty('thermostatSetPoint')
-      ) {
+      } else if (payload.state.hasOwnProperty('thermostatSetPoint')) {
+        // Stored even when none was stored before (a device saved without
+        // one could otherwise never get a setpoint)
         if (typeof payload.state.thermostatSetPoint == 'number') {
           // Thermostat Set Point, with basic validation
           newTemp = payload.state.thermostatSetPoint;
