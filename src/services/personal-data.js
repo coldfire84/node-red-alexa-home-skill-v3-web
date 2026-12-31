@@ -47,6 +47,7 @@ const nodeRedClients = lazy('./node-red-clients');
 const sessions = lazy('./sessions');
 const stateMessages = lazy('./state-messages');
 const fastAnswers = lazy('./fast-answers');
+const staleDevices = lazy('./stale-devices');
 const activity = lazy('./activity');
 const recentCommands = lazy('./recent-commands');
 const bridges = lazy('./bridges');
@@ -123,13 +124,14 @@ const STORES = [
     label: 'Cached state in the web app',
     collections: [],
     holds:
-      "The last state of the account's devices, and whether its Node-RED is online and answering, kept in memory",
+      "The last state of the account's devices, whether its Node-RED is online and answering, and for an hour the device ids Alexa asked for that the account no longer has, kept in memory",
     notExported: 'The same state is exported with the devices.',
     stage: 'before',
     remove: async (account) => {
       if (!hasUsername(account)) return;
       stateMessages().forgetAccount(account.username);
       fastAnswers().forgetAccount(account.username);
+      staleDevices().forget(account._id);
     },
   },
   {

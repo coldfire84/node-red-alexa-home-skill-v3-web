@@ -21,10 +21,24 @@ module.exports = async (t, { fixtures, SRC }) => {
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
   const collection = () => mongoose.connection.collection('bridges');
   const online = (extra) =>
-    Buffer.from(JSON.stringify(Object.assign({ status: 'online', schema: 1, version: '0.5.2', runId: RUN1, devices: ['1', '2', '3'] }, extra)));
+    Buffer.from(
+      JSON.stringify(
+        Object.assign(
+          {
+            status: 'online',
+            schema: 1,
+            version: '0.5.2',
+            runId: RUN1,
+            devices: ['1', '2', '3'],
+          },
+          extra
+        )
+      )
+    );
   const empty = Buffer.alloc(0);
   const topic = (user, id) => 'availability/' + user.username + '/' + id;
-  const stored = (user, id) => collection().findOne({ username: user.username, bridgeId: id });
+  const stored = (user, id) =>
+    collection().findOne({ username: user.username, bridgeId: id });
 
   // A recorder with its own clock; the window and pacing made short
   function setup(options = {}) {
@@ -64,78 +78,104 @@ module.exports = async (t, { fixtures, SRC }) => {
     }
   });
 
-  await t.test('online: version, a device count (never the ids), a run hash, since and an open period', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    await s.send(topic(user, A), online());
-    const doc = await stored(user, A);
-    assert.equal(doc.status, 'online');
-    assert.equal(doc.version, '0.5.2');
-    assert.equal(doc.devices, 3);
-    assert.equal(doc.run, runHash(RUN1));
-    assert.notEqual(doc.run, RUN1);
-    assert.equal(String(doc.accountId), String(user._id));
-    assert.equal(doc.since.getTime(), s.time);
-    assert.equal(doc.firstSeen.getTime(), s.time);
-    assert.equal(doc.expireAt.getTime(), s.time + KEEP_MS);
-    assert.deepEqual(doc.history.map((p) => [p.on.getTime(), p.off]), [[s.time, null]]);
-    assert.ok(!JSON.stringify(doc).includes('"1","2"'), 'no device ids');
-  });
+  await t.test(
+    'online: version, a device count (never the ids), a run hash, since and an open period',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      await s.send(topic(user, A), online());
+      const doc = await stored(user, A);
+      assert.equal(doc.status, 'online');
+      assert.equal(doc.version, '0.5.2');
+      assert.equal(doc.devices, 3);
+      assert.equal(doc.run, runHash(RUN1));
+      assert.notEqual(doc.run, RUN1);
+      assert.equal(String(doc.accountId), String(user._id));
+      assert.equal(doc.since.getTime(), s.time);
+      assert.equal(doc.firstSeen.getTime(), s.time);
+      assert.equal(doc.expireAt.getTime(), s.time + KEEP_MS);
+      assert.deepEqual(
+        doc.history.map((p) => [p.on.getTime(), p.off]),
+        [[s.time, null]]
+      );
+      assert.ok(!JSON.stringify(doc).includes('"1","2"'), 'no device ids');
+    }
+  );
 
-  await t.test('the client ID form of the topic level is the same bridge', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    await s.send(topic(user, user.username + '-nrash-' + A), online());
-    assert.equal((await stored(user, A)).status, 'online');
-    // Another account's client ID on this account's topic is not read
-    await s.send(topic(user, 'someone-nrash-' + B), online());
-    assert.equal(await stored(user, B), null);
-  });
+  await t.test(
+    'the client ID form of the topic level is the same bridge',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      await s.send(topic(user, user.username + '-nrash-' + A), online());
+      assert.equal((await stored(user, A)).status, 'online');
+      // Another account's client ID on this account's topic is not read
+      await s.send(topic(user, 'someone-nrash-' + B), online());
+      assert.equal(await stored(user, B), null);
+    }
+  );
 
-  await t.test('the same run keeps since; a new run starts a new period', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    const first = s.time;
-    await s.send(topic(user, A), online());
-    s.time += 60000;
-    await s.send(topic(user, A), online({ devices: ['1'] }), { retain: true });
-    let doc = await stored(user, A);
-    assert.equal(doc.since.getTime(), first);
-    assert.equal(doc.devices, 1);
-    assert.equal(doc.history.length, 1);
-    s.time += 60000;
-    await s.send(topic(user, A), online({ runId: RUN2 }));
-    doc = await stored(user, A);
-    assert.equal(doc.since.getTime(), s.time);
-    assert.deepEqual(doc.history.map((p) => [p.on.getTime(), p.off && p.off.getTime()]), [
-      [first, s.time],
-      [s.time, null],
-    ]);
-  });
+  await t.test(
+    'the same run keeps since; a new run starts a new period',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      const first = s.time;
+      await s.send(topic(user, A), online());
+      s.time += 60000;
+      await s.send(topic(user, A), online({ devices: ['1'] }), {
+        retain: true,
+      });
+      let doc = await stored(user, A);
+      assert.equal(doc.since.getTime(), first);
+      assert.equal(doc.devices, 1);
+      assert.equal(doc.history.length, 1);
+      s.time += 60000;
+      await s.send(topic(user, A), online({ runId: RUN2 }));
+      doc = await stored(user, A);
+      assert.equal(doc.since.getTime(), s.time);
+      assert.deepEqual(
+        doc.history.map((p) => [p.on.getTime(), p.off && p.off.getTime()]),
+        [
+          [first, s.time],
+          [s.time, null],
+        ]
+      );
+    }
+  );
 
-  await t.test('an empty message sets offline and closes the period; history keeps 30 days', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    const start = s.time;
-    await s.send(topic(user, A), online());
-    s.time += 3600000;
-    await s.send(topic(user, A), empty);
-    let doc = await stored(user, A);
-    assert.equal(doc.status, 'offline');
-    assert.equal(doc.since.getTime(), s.time);
-    assert.equal(doc.expireAt.getTime(), s.time + KEEP_MS);
-    assert.deepEqual(doc.history.map((p) => [p.on.getTime(), p.off.getTime()]), [[start, s.time]]);
-    // A second empty message changes nothing
-    const offAt = s.time;
-    s.time += 1000;
-    await s.send(topic(user, A), empty);
-    assert.equal((await stored(user, A)).since.getTime(), offAt);
-    // 31 days later the old period is gone
-    s.time += 31 * DAY;
-    await s.send(topic(user, A), online());
-    doc = await stored(user, A);
-    assert.deepEqual(doc.history.map((p) => p.off), [null]);
-  });
+  await t.test(
+    'an empty message sets offline and closes the period; history keeps 30 days',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      const start = s.time;
+      await s.send(topic(user, A), online());
+      s.time += 3600000;
+      await s.send(topic(user, A), empty);
+      let doc = await stored(user, A);
+      assert.equal(doc.status, 'offline');
+      assert.equal(doc.since.getTime(), s.time);
+      assert.equal(doc.expireAt.getTime(), s.time + KEEP_MS);
+      assert.deepEqual(
+        doc.history.map((p) => [p.on.getTime(), p.off.getTime()]),
+        [[start, s.time]]
+      );
+      // A second empty message changes nothing
+      const offAt = s.time;
+      s.time += 1000;
+      await s.send(topic(user, A), empty);
+      assert.equal((await stored(user, A)).since.getTime(), offAt);
+      // 31 days later the old period is gone
+      s.time += 31 * DAY;
+      await s.send(topic(user, A), online());
+      doc = await stored(user, A);
+      assert.deepEqual(
+        doc.history.map((p) => p.off),
+        [null]
+      );
+    }
+  );
 
   await t.test('at most 60 periods are kept', async () => {
     const user = await fixtures.createUser();
@@ -149,183 +189,265 @@ module.exports = async (t, { fixtures, SRC }) => {
     assert.equal((await stored(user, A)).history.length, 60);
   });
 
-  await t.test('within 30 seconds of a write, the latest change is held and written once', async () => {
-    const user = await fixtures.createUser();
-    const b = createBridges({ enabled: () => true, windowMs: 150, perSecond: 1000, incident: () => false });
-    b.handle(topic(user, A), online(), {});
-    await b.settledAsync();
-    const written = b.stats.written;
-    b.handle(topic(user, A), empty, {});
-    b.handle(topic(user, A), online({ runId: RUN2 }), {});
-    b.handle(topic(user, A), empty, {});
-    assert.equal((await stored(user, A)).status, 'online', 'held');
-    await b.settledAsync();
-    assert.equal(b.stats.written, written + 1);
-    assert.equal((await stored(user, A)).status, 'offline');
-  });
+  await t.test(
+    'within 30 seconds of a write, the latest change is held and written once',
+    async () => {
+      const user = await fixtures.createUser();
+      const b = createBridges({
+        enabled: () => true,
+        windowMs: 150,
+        perSecond: 1000,
+        incident: () => false,
+      });
+      b.handle(topic(user, A), online(), {});
+      await b.settledAsync();
+      const written = b.stats.written;
+      b.handle(topic(user, A), empty, {});
+      b.handle(topic(user, A), online({ runId: RUN2 }), {});
+      b.handle(topic(user, A), empty, {});
+      assert.equal((await stored(user, A)).status, 'online', 'held');
+      await b.settledAsync();
+      assert.equal(b.stats.written, written + 1);
+      assert.equal((await stored(user, A)).status, 'offline');
+    }
+  );
 
-  await t.test('an empty message during a duplicate-bridge incident is ignored', async () => {
-    const user = await fixtures.createUser();
-    const s = setup({ incident: () => true });
-    await s.send(topic(user, A), online());
-    await s.send(topic(user, A), empty);
-    assert.equal((await stored(user, A)).status, 'online');
-  });
+  await t.test(
+    'an empty message during a duplicate-bridge incident is ignored',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup({ incident: () => true });
+      await s.send(topic(user, A), online());
+      await s.send(topic(user, A), empty);
+      assert.equal((await stored(user, A)).status, 'online');
+    }
+  );
 
-  await t.test('at most 20 bridges per account; the older add-in record does not count', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    await s.b.noteLegacyAsync(user.username, new Date(s.time));
-    for (let i = 1; i <= 21; i += 1) await s.send(topic(user, uuid(i)), online());
-    assert.equal(await collection().countDocuments({ username: user.username, bridgeId: { $ne: 'legacy' } }), 20);
-    assert.equal(s.b.stats.refusedCap, 1);
-    // A known bridge still writes
-    await s.send(topic(user, uuid(1)), empty);
-    assert.equal((await stored(user, uuid(1))).status, 'offline');
-  });
+  await t.test(
+    'at most 20 bridges per account; the older add-in record does not count',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      await s.b.noteLegacyAsync(user.username, new Date(s.time));
+      for (let i = 1; i <= 21; i += 1)
+        await s.send(topic(user, uuid(i)), online());
+      assert.equal(
+        await collection().countDocuments({
+          username: user.username,
+          bridgeId: { $ne: 'legacy' },
+        }),
+        20
+      );
+      assert.equal(s.b.stats.refusedCap, 1);
+      // A known bridge still writes
+      await s.send(topic(user, uuid(1)), empty);
+      assert.equal((await stored(user, uuid(1))).status, 'offline');
+    }
+  );
 
-  await t.test('nothing for an unknown username, the service account or a superuser', async () => {
-    const s = setup();
-    await s.send('availability/nobody-here/' + A, online());
-    await s.send('availability/service-account/' + A, online());
-    const admin = await fixtures.createUser({ superuser: true });
-    await s.send(topic(admin, A), online());
-    assert.equal(await collection().countDocuments({ username: { $in: ['nobody-here', 'service-account', admin.username] } }), 0);
-  });
+  await t.test(
+    'nothing for an unknown username, the service account or a superuser',
+    async () => {
+      const s = setup();
+      await s.send('availability/nobody-here/' + A, online());
+      await s.send('availability/service-account/' + A, online());
+      const admin = await fixtures.createUser({ superuser: true });
+      await s.send(topic(admin, A), online());
+      assert.equal(
+        await collection().countDocuments({
+          username: { $in: ['nobody-here', 'service-account', admin.username] },
+        }),
+        0
+      );
+    }
+  );
 
-  await t.test('after a reconnect, bridges not in the replay become unknown, never offline', async () => {
-    const user = await fixtures.createUser();
-    const s = setup({ subscriptionState: () => null });
-    s.b.connected();
-    await s.send(topic(user, A), online());
-    await s.send(topic(user, B), online());
-    const lost = s.time + 1000;
-    s.time = lost;
-    s.b.disconnected();
-    s.time += 60000;
-    s.b.connected();
-    await s.send(topic(user, A), online(), { retain: true });
-    s.time += 120000;
-    assert.ok((await s.b.reconcileAsync()) >= 1);
-    await s.b.settledAsync();
-    const a = await stored(user, A);
-    const b = await stored(user, B);
-    assert.equal(a.status, 'online');
-    assert.equal(b.status, 'unknown');
-    assert.equal(b.sinceApprox, true);
-    assert.equal(b.since.getTime(), lost);
-    // The next online message clears it
-    await s.send(topic(user, B), online());
-    assert.equal((await stored(user, B)).status, 'online');
-    assert.equal((await stored(user, B)).sinceApprox, false);
-    s.b.stop();
-  });
+  await t.test(
+    'after a reconnect, bridges not in the replay become unknown, never offline',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup({ subscriptionState: () => null });
+      s.b.connected();
+      await s.send(topic(user, A), online());
+      await s.send(topic(user, B), online());
+      const lost = s.time + 1000;
+      s.time = lost;
+      s.b.disconnected();
+      s.time += 60000;
+      s.b.connected();
+      await s.send(topic(user, A), online(), { retain: true });
+      s.time += 120000;
+      assert.ok((await s.b.reconcileAsync()) >= 1);
+      await s.b.settledAsync();
+      const a = await stored(user, A);
+      const b = await stored(user, B);
+      assert.equal(a.status, 'online');
+      assert.equal(b.status, 'unknown');
+      assert.equal(b.sinceApprox, true);
+      assert.equal(b.since.getTime(), lost);
+      // The next online message clears it
+      await s.send(topic(user, B), online());
+      assert.equal((await stored(user, B)).status, 'online');
+      assert.equal((await stored(user, B)).sinceApprox, false);
+      s.b.stop();
+    }
+  );
 
   await t.test('the check waits for the availability grant', async () => {
-    const s = setup({ subscriptionState: () => ({ 'availability/+/+': { state: 'pending' } }) });
+    const s = setup({
+      subscriptionState: () => ({ 'availability/+/+': { state: 'pending' } }),
+    });
     assert.equal(await s.b.reconcileAsync(), 0);
     s.b.stop();
   });
 
-  await t.test('early answers load offline and older add-in records only', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    await s.send(topic(user, A), online());
-    await s.send(topic(user, B), online());
-    await s.send(topic(user, B), empty);
-    await s.b.noteLegacyAsync(user.username, new Date(s.time));
-    const mine = (await s.b.loadAsync()).filter((r) => r.username === user.username);
-    assert.deepEqual(mine.map((r) => r.bridgeId).sort(), [B, 'legacy'].sort());
-    const legacy = await stored(user, 'legacy');
-    assert.equal(legacy.lastTrafficAt.getTime(), s.time);
-    assert.equal(legacy.expireAt.getTime(), s.time + KEEP_MS);
-    const records = s.b.recordsForFastAnswers();
-    assert.equal(records.enabled(), true);
-  });
-
-  await t.test('a reused username never shows the old account\'s bridges', async () => {
-    const user = await fixtures.createUser();
-    const s = setup();
-    await s.send(topic(user, A), online());
-    await collection().updateOne({ username: user.username, bridgeId: A }, { $set: { accountId: new mongoose.Types.ObjectId() } });
-    assert.deepEqual(await s.b.forAccountAsync(user), []);
-  });
-
-  await t.test('a fenced account: what is held is dropped and nothing new is written', async () => {
-    const user = await fixtures.createUser();
-    const b = createBridges({ enabled: () => true, windowMs: 60000, perSecond: 1000, incident: () => false });
-    b.handle(topic(user, A), online(), {});
-    await b.settledAsync();
-    b.handle(topic(user, A), empty, {});
-    b.forgetAccount(user);
-    b.handle(topic(user, B), online(), {});
-    await b.settledAsync(300);
-    assert.equal((await stored(user, A)).status, 'online');
-    assert.equal(await stored(user, B), null);
-    assert.equal(b.summary().held, 0);
-    b.stop();
-  });
-
-  await t.test('export includes the bridges; deletion removes them and a late message writes nothing', async () => {
-    const before = process.env.RECORD_BRIDGES;
-    process.env.RECORD_BRIDGES = '1';
-    try {
+  await t.test(
+    'early answers load offline and older add-in records only',
+    async () => {
       const user = await fixtures.createUser();
-      const b = bridgesModule;
+      const s = setup();
+      await s.send(topic(user, A), online());
+      await s.send(topic(user, B), online());
+      await s.send(topic(user, B), empty);
+      await s.b.noteLegacyAsync(user.username, new Date(s.time));
+      const mine = (await s.b.loadAsync()).filter(
+        (r) => r.username === user.username
+      );
+      assert.deepEqual(
+        mine.map((r) => r.bridgeId).sort(),
+        [B, 'legacy'].sort()
+      );
+      const legacy = await stored(user, 'legacy');
+      assert.equal(legacy.lastTrafficAt.getTime(), s.time);
+      assert.equal(legacy.expireAt.getTime(), s.time + KEEP_MS);
+      const records = s.b.recordsForFastAnswers();
+      assert.equal(records.enabled(), true);
+    }
+  );
+
+  await t.test(
+    "a reused username never shows the old account's bridges",
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup();
+      await s.send(topic(user, A), online());
+      await collection().updateOne(
+        { username: user.username, bridgeId: A },
+        { $set: { accountId: new mongoose.Types.ObjectId() } }
+      );
+      assert.deepEqual(await s.b.forAccountAsync(user), []);
+    }
+  );
+
+  await t.test(
+    'a fenced account: what is held is dropped and nothing new is written',
+    async () => {
+      const user = await fixtures.createUser();
+      const b = createBridges({
+        enabled: () => true,
+        windowMs: 60000,
+        perSecond: 1000,
+        incident: () => false,
+      });
       b.handle(topic(user, A), online(), {});
       await b.settledAsync();
-      await b.noteLegacyAsync(user.username, new Date());
-      const { exportAccountAsync } = require(path.join(SRC, 'services', 'account-export'));
-      const data = await exportAccountAsync({ username: user.username });
-      assert.equal(data.bridges.length, 2);
-      const row = data.bridges.find((r) => r.bridge === A);
-      assert.equal(row.status, 'online');
-      assert.equal(row.devices, 3);
-      assert.equal(row.addInVersion, '0.5.2');
-      assert.ok(data.bridges.some((r) => r.bridge === 'older add-in'));
-      assert.ok(!JSON.stringify(data.bridges).includes(RUN1), 'no run id');
-      const registry = require(path.join(SRC, 'services', 'personal-data'));
-      const counts = await registry.countsAsync(user);
-      assert.equal(counts.find((c) => c.name === 'bridges').count, 2);
-      const { deleteAccountAsync } = require(path.join(SRC, 'services', 'account-deletion'));
-      assert.equal(await deleteAccountAsync(user, { reason: 'self' }), true);
-      assert.equal(await collection().countDocuments({ username: user.username }), 0);
+      b.handle(topic(user, A), empty, {});
+      b.forgetAccount(user);
       b.handle(topic(user, B), online(), {});
-      await b.settledAsync();
-      assert.equal(await collection().countDocuments({ username: user.username }), 0);
-    } finally {
-      if (before === undefined) delete process.env.RECORD_BRIDGES;
-      else process.env.RECORD_BRIDGES = before;
+      await b.settledAsync(300);
+      assert.equal((await stored(user, A)).status, 'online');
+      assert.equal(await stored(user, B), null);
+      assert.equal(b.summary().held, 0);
+      b.stop();
     }
-  });
+  );
 
-  await t.test('daily: online bridges are kept 90 days more; records of deleted accounts go', async () => {
-    const user = await fixtures.createUser();
-    const s = setup({
-      accounts: Object.assign({}, createBridges().settings.accounts, {
-        deletedIdsAsync: async () => [user._id],
-      }),
-    });
-    await s.send(topic(user, A), online());
-    s.time += 10 * DAY;
-    const result = await s.b.dailyAsync();
-    assert.ok(result.removed >= 1);
-    assert.equal(await stored(user, A), null);
-    const other = await fixtures.createUser();
-    const s2 = setup({ accounts: Object.assign({}, createBridges().settings.accounts, { deletedIdsAsync: async () => [] }) });
-    await s2.send(topic(other, A), online());
-    s2.time += 10 * DAY;
-    await s2.b.dailyAsync();
-    assert.equal((await stored(other, A)).expireAt.getTime(), s2.time + KEEP_MS);
-  });
+  await t.test(
+    'export includes the bridges; deletion removes them and a late message writes nothing',
+    async () => {
+      const before = process.env.RECORD_BRIDGES;
+      process.env.RECORD_BRIDGES = '1';
+      try {
+        const user = await fixtures.createUser();
+        const b = bridgesModule;
+        b.handle(topic(user, A), online(), {});
+        await b.settledAsync();
+        await b.noteLegacyAsync(user.username, new Date());
+        const { exportAccountAsync } = require(
+          path.join(SRC, 'services', 'account-export')
+        );
+        const data = await exportAccountAsync({ username: user.username });
+        assert.equal(data.bridges.length, 2);
+        const row = data.bridges.find((r) => r.bridge === A);
+        assert.equal(row.status, 'online');
+        assert.equal(row.devices, 3);
+        assert.equal(row.addInVersion, '0.5.2');
+        assert.ok(data.bridges.some((r) => r.bridge === 'older add-in'));
+        assert.ok(!JSON.stringify(data.bridges).includes(RUN1), 'no run id');
+        const registry = require(path.join(SRC, 'services', 'personal-data'));
+        const counts = await registry.countsAsync(user);
+        assert.equal(counts.find((c) => c.name === 'bridges').count, 2);
+        const { deleteAccountAsync } = require(
+          path.join(SRC, 'services', 'account-deletion')
+        );
+        assert.equal(await deleteAccountAsync(user, { reason: 'self' }), true);
+        assert.equal(
+          await collection().countDocuments({ username: user.username }),
+          0
+        );
+        b.handle(topic(user, B), online(), {});
+        await b.settledAsync();
+        assert.equal(
+          await collection().countDocuments({ username: user.username }),
+          0
+        );
+      } finally {
+        if (before === undefined) delete process.env.RECORD_BRIDGES;
+        else process.env.RECORD_BRIDGES = before;
+      }
+    }
+  );
 
-  await t.test('indexes: the key is unique and expireAt is a TTL index', async () => {
-    const s = setup();
-    assert.equal(await s.b.ensureIndexesAsync(), true);
-    const indexes = await collection().indexes();
-    const key = indexes.find((i) => i.name === 'bridges_key');
-    const ttl = indexes.find((i) => i.name === 'bridges_ttl');
-    assert.equal(key.unique, true);
-    assert.equal(ttl.expireAfterSeconds, 0);
-  });
+  await t.test(
+    'daily: online bridges are kept 90 days more; records of deleted accounts go',
+    async () => {
+      const user = await fixtures.createUser();
+      const s = setup({
+        accounts: Object.assign({}, createBridges().settings.accounts, {
+          deletedIdsAsync: async () => [user._id],
+        }),
+      });
+      await s.send(topic(user, A), online());
+      s.time += 10 * DAY;
+      const result = await s.b.dailyAsync();
+      assert.ok(result.removed >= 1);
+      assert.equal(await stored(user, A), null);
+      const other = await fixtures.createUser();
+      const s2 = setup({
+        accounts: Object.assign({}, createBridges().settings.accounts, {
+          deletedIdsAsync: async () => [],
+        }),
+      });
+      await s2.send(topic(other, A), online());
+      s2.time += 10 * DAY;
+      await s2.b.dailyAsync();
+      assert.equal(
+        (await stored(other, A)).expireAt.getTime(),
+        s2.time + KEEP_MS
+      );
+    }
+  );
+
+  await t.test(
+    'indexes: the key is unique and expireAt is a TTL index',
+    async () => {
+      const s = setup();
+      assert.equal(await s.b.ensureIndexesAsync(), true);
+      const indexes = await collection().indexes();
+      const key = indexes.find((i) => i.name === 'bridges_key');
+      const ttl = indexes.find((i) => i.name === 'bridges_ttl');
+      assert.equal(key.unique, true);
+      assert.equal(ttl.expireAfterSeconds, 0);
+    }
+  );
 };

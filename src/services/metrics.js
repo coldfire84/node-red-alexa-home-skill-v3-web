@@ -89,12 +89,14 @@ const SIDE = {
   bridgeOffline: 'user',
   deviceOffline: 'user',
   notAnswering: 'user',
+  unknownDevice: 'user',
 };
 /** Outcomes answered at once, without a Node-RED round trip. */
 const EARLY_OUTCOMES = new Set([
   'bridgeOffline',
   'deviceOffline',
   'notAnswering',
+  'unknownDevice',
 ]);
 /** Outcomes with an answer from Node-RED. */
 const ANSWERED_OUTCOMES = new Set(['success', 'nodeRedError', 'late']);

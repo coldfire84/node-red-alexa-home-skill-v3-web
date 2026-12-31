@@ -13,6 +13,7 @@
 // account id, d: the day, fl: the ids of the flushes applied to it):
 //   c.<a|g>.<outcome>  commands by outcome: ok, nodeRedError, timeout,
 //                      late, bridgeOffline, deviceOffline, notAnswering,
+//                      unknownDevice,
 //                      refused (invalid value or a challenge), failed
 //   su                 state updates received from the account's Node-RED
 //   sr.<a|g>           state reports sent to Alexa (ChangeReport) and
@@ -86,6 +87,7 @@ const OUTCOME = {
   bridgeOffline: 'bridgeOffline',
   deviceOffline: 'deviceOffline',
   notAnswering: 'notAnswering',
+  unknownDevice: 'unknownDevice',
   invalidValue: 'refused',
   challenge: 'refused',
   failed: 'failed',

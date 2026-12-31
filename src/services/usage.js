@@ -95,6 +95,7 @@ const OUTCOMES = [
   'bridgeOffline', // answered at once: the account's Node-RED is offline
   'deviceOffline', // answered at once: no online install has the device
   'notAnswering', // answered at once: the account's Node-RED is not answering
+  'unknownDevice', // the account has no such device: Alexa or Google still lists it
   'invalidValue', // refused before sending: outside the device's limits
   'challenge', // Google asked for a PIN or a confirmation first
   'failed', // refused or failed in the service itself

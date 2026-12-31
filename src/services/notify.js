@@ -209,6 +209,40 @@ const deleted = (user, endpointIds, opts) =>
   record(user, endpointIds, true, opts);
 
 /**
+ * Alexa still has endpoints the account does not have (stale-devices.js):
+ * a DeleteReport for them, and nothing for Google or Node-RED.
+ */
+function staleAlexa(user, endpointIds) {
+  if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
+  const entry = entryFor(user._id);
+  for (const id of [].concat(endpointIds).map(Number)) {
+    if (!Number.isFinite(id)) continue;
+    entry.alexa.deleted.add(id);
+    entry.alexa.changed.delete(id);
+  }
+  schedule(entry);
+}
+
+/**
+ * Google still has a device the account does not have (stale-devices.js):
+ * one Request Sync, not counted as the owner's use.
+ */
+function resyncGoogle(user) {
+  if (!user || user._id === undefined) return;
+  if (preview.enabled()) {
+    preview.counts.notificationsSkipped += 1;
+    return;
+  }
+  const entry = entryFor(user._id);
+  entry.google.pending = true;
+  schedule(entry);
+}
+
+/**
  * The account was verified for the first time: its revision goes to
  * Node-RED at once, replacing any message left for the name before.
  */
@@ -671,6 +705,8 @@ module.exports = {
   linked,
   verified,
   revised,
+  staleAlexa,
+  resyncGoogle,
   accountDeletedAsync,
   deletedForOwner,
   whenIdle,
