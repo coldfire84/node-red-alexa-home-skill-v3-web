@@ -26,6 +26,8 @@ var Devices = new Schema({
   // When a waiting Alexa "no motion" report is due, until it is sent
   // (services/motion-report-gap.js); kept so a restart does not lose it
   alexaMotionDue: Date,
+  // When motion was last stored, so the 30 seconds hold across a restart
+  alexaMotionDetectedAt: Date,
 });
 
 Devices.plugin(AutoIncrement, { inc_field: 'endpointId' });

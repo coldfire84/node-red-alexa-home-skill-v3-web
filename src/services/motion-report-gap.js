@@ -66,8 +66,9 @@ function dueAt(key, now = Date.now()) {
  * Send a report for key, now or when the gap ends. motion: the
  * detectionState value the report changes, or undefined when it does not
  * change motion. send() sends it; its result resolves the promise.
+ * savedDue (ms), when given, is the no motion report's saved due time.
  */
-function schedule(key, motion, send) {
+function schedule(key, motion, send, savedDue) {
   const previous = held.get(key);
   if (previous) {
     held.delete(key);
@@ -79,8 +80,11 @@ function schedule(key, motion, send) {
     remember(key, now);
     return send();
   }
-  const due = motion === 'NOT_DETECTED' ? dueAt(key, now) : undefined;
-  if (due === undefined) return send();
+  // The due time saved with the state wins (it holds across a restart)
+  let due;
+  if (motion === 'NOT_DETECTED')
+    due = savedDue !== undefined ? savedDue : dueAt(key, now);
+  if (due === undefined || due <= now) return send();
   const wait = due - now;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {

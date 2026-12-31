@@ -276,6 +276,102 @@ module.exports = async (t, { SRC, fixtures }) => {
       }
     });
 
+    await t.test('a change in a report that was replaced or not delivered goes in the next report', async () => {
+      const tv = await device('LIGHT', ['PowerController', 'BrightnessController'], { power: 'OFF', brightness: 10 });
+      const send = state.alexaReporting.send;
+      // The first report is replaced in the queue before it goes
+      let replace = 1;
+      state.alexaReporting.send = async (u, report) => {
+        if (replace-- > 0) return { ok: false, outcome: 'superseded' };
+        return send(u, report);
+      };
+      try {
+        const from = sent.length;
+        await update(tv, { power: 'ON' });
+        assert.equal(sent.length, from, 'the power report was replaced');
+        await update(tv, { brightness: 30 });
+        assert.equal(sent.length, from + 1);
+        assert.deepEqual(names(last().event.payload.change.properties), ['Alexa.BrightnessController.brightness', 'Alexa.PowerController.powerState']);
+        valid(last());
+        // Once delivered, only what changes is in change again
+        await update(tv, { brightness: 40 });
+        assert.deepEqual(names(last().event.payload.change.properties), ['Alexa.BrightnessController.brightness']);
+      } finally {
+        state.alexaReporting.send = send;
+      }
+    });
+
+    await t.test('motion times are saved with the state: the 30 seconds and a no motion report hold across a restart', async () => {
+      const GAP = 300;
+      const savedGap = gap.options.gapMs;
+      gap.options.gapMs = GAP;
+      const doc = async (d) => fixtures.Devices.findById(d._id).lean();
+      const value = (report) => report.event.payload.change.properties.find((p) => p.name === 'detectionState').value;
+      const send = state.alexaReporting.send;
+      try {
+        // Motion stored before a restart: this process never saw it
+        const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'DETECTED' });
+        await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDetectedAt: new Date(Date.now() - 100) } });
+        let from = sent.length;
+        await state.updateDeviceState(user.username, sensor.endpointId, { state: { motion: 'NOT_DETECTED' } });
+        // Saved by the time the state is stored, not after
+        const due = (await doc(sensor)).alexaMotionDue;
+        assert.ok(due && due.getTime() > Date.now() + 100, 'due 30 seconds after the stored motion');
+        await tick(50);
+        assert.equal(sent.length, from, 'still waits after a restart');
+        await tick(GAP);
+        assert.equal(value(last()), 'NOT_DETECTED');
+        assert.equal((await doc(sensor)).alexaMotionDue, undefined, 'cleared once delivered');
+        // Motion saves when it started, in the same write
+        await state.updateDeviceState(user.username, sensor.endpointId, { state: { motion: 'DETECTED' } });
+        assert.ok((await doc(sensor)).alexaMotionDetectedAt.getTime() > Date.now() - 1000);
+        await tick(GAP + 50);
+
+        // A no motion report that is not delivered is kept for the next start
+        state.alexaReporting.send = async () => ({ ok: false, outcome: 'error' });
+        await state.updateDeviceState(user.username, sensor.endpointId, { state: { motion: 'NOT_DETECTED' } });
+        await tick(50);
+        const kept = (await doc(sensor)).alexaMotionDue;
+        assert.ok(kept, 'kept after a failed report');
+        state.alexaReporting.send = send;
+        from = sent.length;
+        await state.resumeMotionReportsAsync();
+        await tick(100);
+        assert.equal(sent.length, from + 1);
+        assert.equal(value(last()), 'NOT_DETECTED');
+        assert.equal((await doc(sensor)).alexaMotionDue, undefined);
+      } finally {
+        state.alexaReporting.send = send;
+        gap.options.gapMs = savedGap;
+      }
+    });
+
+    await t.test('a timer from before a restart sends only its own report, not a newer no motion one early', async () => {
+      const GAP = 300;
+      const savedGap = gap.options.gapMs;
+      gap.options.gapMs = GAP;
+      const value = (report) => report.event.payload.change.properties.find((p) => p.name === 'detectionState').value;
+      try {
+        const sensor = await device('MOTION_SENSOR', ['MotionSensor'], { motion: 'NOT_DETECTED' });
+        await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { alexaMotionDue: new Date(Date.now() + 150) } });
+        await state.resumeMotionReportsAsync();
+        const from = sent.length;
+        // Fresh motion, stored as another process would (this one keeps no
+        // time of it), then no motion again, before the old timer fires
+        const motionAt = Date.now();
+        await fixtures.Devices.updateOne({ _id: sensor._id }, { $set: { 'state.motion': 'DETECTED', alexaMotionDetectedAt: new Date(motionAt) }, $unset: { alexaMotionDue: 1 } });
+        await update(sensor, { motion: 'NOT_DETECTED' });
+        await tick(200);
+        const clears = () => sent.slice(from).filter((r) => r.event.endpoint.endpointId === String(sensor.endpointId) && value(r) === 'NOT_DETECTED');
+        assert.equal(clears().length, 0, 'the old timer sent nothing');
+        await tick(GAP);
+        assert.equal(clears().length, 1, 'the new no motion report, once');
+        assert.ok(Date.now() - motionAt >= GAP);
+      } finally {
+        gap.options.gapMs = savedGap;
+      }
+    });
+
     await t.test('the gap module keeps a bounded number of endpoints', async () => {
       const saved = gap.options.maxTracked;
       gap.options.maxTracked = 3;
