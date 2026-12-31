@@ -84,6 +84,9 @@ router.get(
 // per account with its last 30 days. The service account has no actions
 ///////////////////////////////////////////////////////////////////////////
 const ACCOUNT_VIEWS = ['all', 'active', 'unverified', 'unused', 'deleting', 'operators'];
+// The longest a count on the Accounts and Devices pages may run, as the
+// list queries
+const COUNT_MS = 20000;
 const ACCOUNT_SORTS = { account: 'username', created: 'created', active: 'lastActive' };
 // A query value that names one of the map's own keys (not an array, not
 // an inherited name such as constructor)
@@ -154,8 +157,8 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
     if (linked === 'none') match.push({ activeServices: { $nin: ['Amazon', 'Google'] } });
     const where = { $and: match };
     const [total, counts, stored] = await Promise.all([
-      Account.countDocuments(where),
-      Promise.all(ACCOUNT_VIEWS.map((v) => Account.countDocuments(filters[v]))),
+      Account.countDocuments(where).maxTimeMS(COUNT_MS),
+      Promise.all(ACCOUNT_VIEWS.map((v) => Account.countDocuments(filters[v]).maxTimeMS(COUNT_MS))),
       adminStats.storedAsync(),
     ]);
     const pages = Math.max(1, Math.ceil(total / limit));
@@ -216,7 +219,7 @@ router.get('/users', defaultLimiter, ensureAuthenticated, async (req, res) => {
       charts,
       newIn30: await Account.countDocuments({
         $and: [{ created: { $gte: new Date(now.getTime() - 30 * 864e5) } }, adminRole.notOperatorFilter()],
-      }),
+      }).maxTimeMS(COUNT_MS),
       counts: Object.fromEntries(ACCOUNT_VIEWS.map((v, i) => [v, counts[i]])),
       list: { view, q, linked, sort, dir, compact, page, pages, total, limit },
       now,
@@ -523,8 +526,8 @@ router.get('/user-devices', defaultLimiter, ensureAuthenticated, async (req, res
     if (category) match.push({ displayCategories: category });
     const where = { $and: match };
     const [total, counts, stored] = await Promise.all([
-      Devices.countDocuments(where),
-      Promise.all(DEVICE_VIEWS.map((v) => Devices.countDocuments(filters[v]))),
+      Devices.countDocuments(where).maxTimeMS(COUNT_MS),
+      Promise.all(DEVICE_VIEWS.map((v) => Devices.countDocuments(filters[v]).maxTimeMS(COUNT_MS))),
       adminStats.storedAsync(),
     ]);
     const pages = Math.max(1, Math.ceil(total / limit));

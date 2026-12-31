@@ -82,7 +82,7 @@
         <div class="acts">
           <% if (runBlocked && runBlocked !== 'Nothing to do.') { %><span class="stamp" id="<%= id %>-why"><%= runBlocked %></span><% } %>
           <button type="button" class="btn-c" data-action="run" data-value="dry"<%= busy ? ' disabled' : '' %>><%- icon('play') %>Dry run</button>
-          <button type="button" class="btn-c danger" data-open-confirm<%= runBlocked ? ' disabled' : '' %><%- runBlocked && runBlocked !== 'Nothing to do.' ? ' aria-describedby="' + id + '-why"' : '' %>><%- icon('trash') %>Run now</button>
+          <button type="button" class="btn-c danger" data-open-confirm<%= runBlocked ? ' disabled' : '' %><% if (runBlocked && runBlocked !== 'Nothing to do.') { %> aria-describedby="<%= id %>-why"<% } %>><%- icon('trash') %>Run now</button>
         </div>
         <% } %>
       </div>
