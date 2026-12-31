@@ -361,7 +361,6 @@ const statsPage = require('./count-page').countPage({
   heading: 'Service analytics',
   template: 'pages/admin-analytics',
   key: 'stats',
-  atOf: (s) => s.computedAt,
   locals: analyticsLocalsAsync,
 });
 router.get('/analytics', defaultLimiter, ensureAuthenticated, (req, res) => {

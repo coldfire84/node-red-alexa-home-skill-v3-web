@@ -51,6 +51,12 @@ p{margin:0}
 /* ---------- Pills, buttons, chips ---------- */
 .btn-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r-chip);border:1px solid transparent;font:600 16px/1 var(--f-text);text-decoration:none;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s,transform .2s var(--ease-out);white-space:nowrap}
 .btn-pill:active{transform:scale(.98)}
+/* A submit button while its form is sent (busy-button.js): a short label
+   and a small spinner, in the same colours, so it stays readable */
+.is-busy{cursor:progress}
+.btn-pill.is-busy:active{transform:none}
+.busy-spinner{display:inline-block;flex:none;width:1em;height:1em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:busy-spin .8s linear infinite}
+@keyframes busy-spin{to{transform:rotate(1turn)}}
 .btn-ink{background:var(--ink);color:var(--on-ink)}
 .btn-ink:hover{background:#2E3033;color:var(--on-ink)}
 .btn-quiet{background:var(--sheet);color:var(--ink);border-color:var(--line-2)}
@@ -1153,6 +1159,8 @@ p,li,figcaption{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .btn-pill:hover,.btn-pill:active{transform:none}
+  /* The spinner stands still: the label says the form is being sent */
+  .busy-spinner{animation:none}
 }
 /* Windows high contrast (forced colours): focus rings, field edges and the
    selected states keep a visible system colour */

@@ -112,6 +112,7 @@
     "username": "Naudotojo vardas",
     "password": "Slaptažodis",
     "submit": "Prisijungti",
+    "busy": "Jungiamasi…",
     "lostPassword": "Pamiršote slaptažodį?",
     "resendVerification": "Dar kartą siųsti patvirtinimo laišką",
     "register": "Sukurti paskyrą",
@@ -144,6 +145,7 @@
     "passwordTitle": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "passwordHelp": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Sukurti paskyrą",
+    "busy": "Kuriama paskyra…",
     "intro": "Po to patvirtinsite el. pašto adresą ir pridėsite savo įrenginius.",
     "signIn": "Prisijungti prie esamos paskyros"
   },
@@ -164,6 +166,7 @@
     "heading": "Atkurkite slaptažodį",
     "email": "El. pašto adresas",
     "submit": "Siųsti atkūrimo nuorodą",
+    "busy": "Siunčiama nuoroda…",
     "intro": "Įveskite paskyros el. pašto adresą. Atsiųsime nuorodą, kuria galėsite nustatyti naują slaptažodį.",
     "backToLinking": "Grįžti į paskyros susiejimą",
     "backToSignIn": "Grįžti į prisijungimą"
@@ -179,6 +182,7 @@
     "confirmTitle": "Dar kartą įveskite naują slaptažodį.",
     "help": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Išsaugoti slaptažodį",
+    "busy": "Išsaugomas slaptažodis…",
     "headingSignedIn": "Pakeiskite slaptažodį",
     "intro": "Įveskite el. pašto adresą ir atkūrimo kodą iš laiško, tada pasirinkite naują slaptažodį.",
     "cancel": "Grįžti į „Mano paskyra“"

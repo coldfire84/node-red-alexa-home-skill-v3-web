@@ -1,66 +1,110 @@
-# The admin role (0.62)
+# The admin role
 
-From 0.62 the Admin pages are for accounts with the admin role, set by
-`scripts/grant-admin.js`. The superuser flag stays on the service account
-(`MQTT_USER`) for the broker only. Background: docs/decisions/0005-admin-role.md.
+The Admin pages are for accounts with the admin role. An admin account is
+an account with `admin: true` that a person signs in to. It has no broker
+password, no devices and no Alexa or Google links. Its sign-in opens
+Admin, Service analytics. Alert emails go to admin accounts only. The
+superuser flag stays on the service account (`MQTT_USER`) for the broker
+only. Background: docs/decisions/0005-admin-role.md.
 
-The admin account is a new account created for this at the release. It is
-not the owner's everyday account and it holds no devices. Alert emails go
-to admin accounts only.
+Use a separate account for each admin, with an address used for the
+service. Do not use an everyday account that holds devices.
 
-What changes:
+## Add or remove an admin
 
-- An admin account is an account with `admin: true` that a person signs in
-  to. It has no broker password, no devices and no Alexa or Google links. Its sign-in
-  opens Admin, Service analytics.
-- The service account cannot sign in to the website once the cutover has
-  ended (below). It keeps its broker login.
-- Admin and service accounts are refused on My Devices, the device APIs
-  (bearer and Basic) and account linking, and are left out of usage
-  counts, unused-account mail and deletion.
-- Other superuser accounts, if any, are no longer admins.
+Run these in the web container. `add` and `remove` are dry runs that
+change nothing until you add `--apply`. Output is counts only. Only one
+change to the admin role runs at a time: a second run at the same moment
+refuses, says how old the lock is, and changes nothing. Try it again when
+the first has finished.
 
-## Before the release
+### If a run was interrupted
 
-1. Do not change the password or the email address of the account you will
-   make the admin while 0.61 is live: 0.61 writes a broker password on
-   every password change.
-2. Create a new account for the admin, with an address used for the
-   service. Do not use your everyday account, the one with your devices.
-   Verify the address. Do not add devices or link it to Alexa or Google.
-3. Take the usual backup of the database.
+A run that is stopped part way can leave its lock behind, and then every
+later run refuses. The lock is never taken over by itself, because a
+stopped run may still resume. First make sure no other run is still going
+(no `admin-role.js` or `grant-admin.js` process in the web container).
+Then repeat your command with `--break-lock`. It removes a lock older
+than 5 minutes and goes on. It refuses to break a younger lock.
 
-## Release steps, in order
+### List
 
-1. Deploy 0.62. Start-up sets the service account's type and removes any
-   superuser flag or broker password from admin accounts (none yet). Until
-   an admin signs in (the cutover), the service account can still sign in
-   to Admin as before, so nobody is locked out.
-2. In the web container, check the state (counts only):
+```
+node scripts/admin-role.js list
+```
+
+This shows how many admin accounts there are, how many can sign in
+(verified, not disabled, not being deleted), and how many have a broker
+password or the superuser flag. The last should be 0.
+
+### Add
+
+1. Create an ordinary account for the person and verify its address. Do
+   not add devices or link it to Alexa or Google.
+2. Give it the role:
 
    ```
-   node scripts/grant-admin.js --status
-   ```
-
-3. Grant the role, first as a dry run, then for real:
-
-   ```
-   node scripts/grant-admin.js --email <address>
-   node scripts/grant-admin.js --email <address> --apply
+   node scripts/admin-role.js add --email <address>
+   node scripts/admin-role.js add --email <address> --apply
    ```
 
    A refusal names the reason (not verified, holds devices, and so on) and
-   changes nothing. The apply also ends the service account's website
-   sessions.
-4. Sign in with the new admin account. It opens Admin, Service analytics. Open
-   every Admin page once. This first
-   sign-in ends the cutover: the service account cannot sign in to the
-   website from now on. (Or run `--finish-cutover --apply`.)
-5. Check Admin, Service analytics, Checks, Accounts and devices in detail, after a Refresh analytics run: "Admin accounts" is 1, and
-   "Admin or service accounts with devices, links, tokens or a broker
-   password" and "Accounts whose type and superuser flag disagree" are 0. Check that a service-account sign-in now says the account is
-   disabled, and that Node-RED and Alexa still work (the broker is
-   unchanged).
+   changes nothing. The account keeps no broker password.
+3. Sign in with it. It opens Admin, Service analytics.
+
+### Remove
+
+```
+node scripts/admin-role.js remove --email <address>
+node scripts/admin-role.js remove --email <address> --apply
+```
+
+The account becomes an ordinary account with no broker password. Its owner
+can sign in. A password change or reset gives it a broker password again.
+
+If it is the last admin account that can sign in, the script refuses, in
+the dry run as well, and changes nothing. Add the role to another account
+first. To take the role away and leave no admin account, add
+`--allow-no-admin`:
+
+```
+node scripts/admin-role.js remove --email <address> --allow-no-admin
+node scripts/admin-role.js remove --email <address> --allow-no-admin --apply
+```
+
+Nobody can then use the Admin pages until the role is added again.
+
+### Closing an admin account
+
+An admin account cannot be deleted while it has the admin role. My Account
+shows no Delete your account box for it, and the server refuses to delete
+it. To close it, remove the role first (above). It is then an ordinary
+account and can be deleted from My Account, or from Admin, Accounts by
+another admin.
+
+### Break glass
+
+If the admin account cannot sign in (lost password, lost mailbox), reset
+its password from the sign-in page as usual, or with
+`reset-admin-password.js` (below). If that is not possible, create and
+verify another ordinary account and add the role to it. Then remove the
+role from the old account. The service account never becomes a way back
+in.
+
+## Resetting an admin password
+
+The emailed reset link works for an admin account. Without email, on the
+server, in the web container:
+
+```
+node scripts/reset-admin-password.js --email <address>
+node scripts/reset-admin-password.js --email <address> --apply
+```
+
+The second line asks for the new password twice, with echo off. Either
+way, every admin address gets an email, the account's sessions end, other
+admin sessions opened before the reset are signed out on their next
+request, and the reset is in the admin audit log.
 
 ## The service account's password
 
@@ -92,40 +136,82 @@ or in a broker maintenance window:
 Changing MQTT_PASSWORD in .env by hand does not work: start-up sets the
 service account's password only when it creates the account.
 
-## Break glass
+## Logs
 
-If the admin account cannot sign in (lost password, lost mailbox): reset its
-password from the sign-in page as usual (an admin account keeps no broker
-password after a reset). If that is not possible, create and verify another
-ordinary account and run step 3 for it. The cutover is never undone, so the
-service account does not become a way back in.
+- `[Admin role] The service account no longer signs in to the website`:
+  once, at the first admin sign-in (or the script).
+- `[Admin role] Admin accounts given back an empty broker password and no
+  superuser flag: <n>`: at start-up, when an admin account had either
+  (after a rollback).
+- `[Admin role] Cutover state not read, service account refused`: the
+  database could not be read at a service-account sign-in; the sign-in is
+  refused.
+- `[Auth] Device API refused: an admin or service account`: an admin or
+  service account tried the device APIs.
 
-## Taking the role away
+## History: the 0.62 cutover
 
-```
-node scripts/grant-admin.js --email <address> --rollback
-node scripts/grant-admin.js --email <address> --rollback --apply
-```
+This is how the role was first set up, at the 0.62 release. It is kept for
+reference. `scripts/grant-admin.js` holds the one-off modes used here
+(`--status`, `--finish-cutover`, `--prepare-rollback` and
+`--legacy-superuser`). Its `--email` and `--email --rollback` still work
+and do the same as `admin-role.js add` and `remove`.
 
-The account becomes an ordinary account with no broker password. Its owner
-can sign in; a password change or reset gives it a broker password again.
+What changes:
 
-## Resetting an admin password
+- An admin account is an account with `admin: true` that a person signs in
+  to. It has no broker password, no devices and no Alexa or Google links. Its sign-in
+  opens Admin, Service analytics.
+- The service account cannot sign in to the website once the cutover has
+  ended (below). It keeps its broker login.
+- Admin and service accounts are refused on My Devices, the device APIs
+  (bearer and Basic) and account linking, and are left out of usage
+  counts, unused-account mail and deletion.
+- Other superuser accounts, if any, are no longer admins.
 
-The emailed reset link works for an admin account. Without email, on the
-server, in the web container:
+### Before the release
 
-```
-node scripts/reset-admin-password.js --email <address>
-node scripts/reset-admin-password.js --email <address> --apply
-```
+1. Do not change the password or the email address of the account you will
+   make the admin while 0.61 is live: 0.61 writes a broker password on
+   every password change.
+2. Create a new account for the admin, with an address used for the
+   service. Do not use your everyday account, the one with your devices.
+   Verify the address. Do not add devices or link it to Alexa or Google.
+3. Take the usual backup of the database.
 
-The second line asks for the new password twice, with echo off. Either
-way, every admin address gets an email, the account's sessions end, other
-admin sessions opened before the reset are signed out on their next
-request, and the reset is in the admin audit log.
+### Release steps, in order
 
-## Rollback to 0.61.x
+1. Deploy 0.62. Start-up sets the service account's type and removes any
+   superuser flag or broker password from admin accounts (none yet). Until
+   an admin signs in (the cutover), the service account can still sign in
+   to Admin as before, so nobody is locked out.
+2. In the web container, check the state (counts only):
+
+   ```
+   node scripts/grant-admin.js --status
+   ```
+
+3. Grant the role, first as a dry run, then for real:
+
+   ```
+   node scripts/grant-admin.js --email <address>
+   node scripts/grant-admin.js --email <address> --apply
+   ```
+
+   A refusal names the reason (not verified, holds devices, and so on) and
+   changes nothing. The apply also ends the service account's website
+   sessions.
+4. Sign in with the new admin account. It opens Admin, Service analytics. Open
+   every Admin page once. This first
+   sign-in ends the cutover: the service account cannot sign in to the
+   website from now on. (Or run `--finish-cutover --apply`.)
+5. Check Admin, Service analytics, Checks, Accounts and devices in detail, after a Refresh analytics run: "Admin accounts" is 1, and
+   "Admin or service accounts with devices, links, tokens or a broker
+   password" and "Accounts whose type and superuser flag disagree" are 0. Check that a service-account sign-in now says the account is
+   disabled, and that Node-RED and Alexa still work (the broker is
+   unchanged).
+
+### Rollback to 0.61.x
 
 0.61 checks neither an admin session's password revision nor a reset
 link's. Right before switching back, end those:
@@ -150,16 +236,3 @@ superuser). On the next 0.62 start-up the flag is removed again.
 
 The service account can sign in to the website again under 0.61 with the
 password in .env (rotated or not).
-
-## Logs
-
-- `[Admin role] The service account no longer signs in to the website`:
-  once, at the first admin sign-in (or the script).
-- `[Admin role] Admin accounts given back an empty broker password and no
-  superuser flag: <n>`: at start-up, when an admin account had either
-  (after a rollback).
-- `[Admin role] Cutover state not read, service account refused`: the
-  database could not be read at a service-account sign-in; the sign-in is
-  refused.
-- `[Auth] Device API refused: an admin or service account`: an admin or
-  service account tried the device APIs.

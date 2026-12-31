@@ -112,6 +112,7 @@
     "username": "Käyttäjätunnus",
     "password": "Salasana",
     "submit": "Kirjaudu sisään",
+    "busy": "Kirjaudutaan sisään…",
     "lostPassword": "Unohditko salasanasi?",
     "resendVerification": "Lähetä vahvistusviesti uudelleen",
     "register": "Luo tili",
@@ -144,6 +145,7 @@
     "passwordTitle": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "passwordHelp": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Luo tili",
+    "busy": "Luodaan tiliä…",
     "intro": "Sen jälkeen vahvistat sähköpostiosoitteesi ja lisäät laitteesi.",
     "signIn": "Kirjaudu olemassa olevalle tilille"
   },
@@ -164,6 +166,7 @@
     "heading": "Nollaa salasanasi",
     "email": "Sähköpostiosoite",
     "submit": "Lähetä nollauslinkki",
+    "busy": "Lähetetään linkkiä…",
     "intro": "Anna tilisi sähköpostiosoite. Lähetämme linkin, jolla voit asettaa uuden salasanan.",
     "backToLinking": "Takaisin tilin linkitykseen",
     "backToSignIn": "Takaisin kirjautumiseen"
@@ -179,6 +182,7 @@
     "confirmTitle": "Kirjoita uusi salasana uudelleen.",
     "help": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Tallenna salasana",
+    "busy": "Tallennetaan salasanaa…",
     "headingSignedIn": "Vaihda salasanasi",
     "intro": "Anna sähköpostiosoitteesi ja sähköpostissa saamasi nollauskoodi ja valitse sitten uusi salasana.",
     "cancel": "Takaisin Oma tili -sivulle"

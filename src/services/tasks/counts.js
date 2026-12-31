@@ -57,7 +57,7 @@ const refreshAnalytics = countTask({
   description: 'Updates the figures on Service analytics, Accounts and Devices.',
   hourUtc: 1,
   page: { href: '/admin/analytics', title: 'Service analytics' },
-  facts: ['Refresh on Service analytics starts a run.', 'A run only reads data.'],
+  facts: ['Run now on this page starts a run.', 'A run only reads data.'],
   service: () => require('../admin-stats'),
 });
 

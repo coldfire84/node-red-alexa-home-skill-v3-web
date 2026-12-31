@@ -1,5 +1,6 @@
-/* Count again (or Count now) on Statistics and Unused accounts: asks for a
-   run of the count's scheduled task with the task's Run now
+/* Count now on Service analytics before its first count
+   (admin-count-none.ejs): asks for a run of the count's scheduled task
+   with the task's Run now
    (POST /admin/tasks/<name>/run), then says that the new figures show
    when the count finishes, with a link to load the page again. */
 (function () {

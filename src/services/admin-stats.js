@@ -868,6 +868,10 @@ function createAdminStats({
    * when live() is still true. Resolves the run's summary, numbers only.
    */
   async function countAndSaveAsync({ signal, live = () => true, runId } = {}) {
+    // The broker access is checked again with each run, so the figure on
+    // Service analytics is current after a script has changed the ACLs
+    // (services/broker-acls.js); a failed check shows as Not checked
+    await require('./broker-acls').recheckAccessAsync();
     const value = await computeAsync({ signal });
     if (live()) await store.saveAsync({ at: value.computedAt, value, runId });
     return {

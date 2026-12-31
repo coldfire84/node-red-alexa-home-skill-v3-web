@@ -112,6 +112,7 @@
     "username": "Benutzername",
     "password": "Passwort",
     "submit": "Anmelden",
+    "busy": "Anmeldung läuft…",
     "lostPassword": "Passwort vergessen?",
     "resendVerification": "Bestätigungs-E-Mail erneut senden",
     "register": "Konto erstellen",
@@ -144,6 +145,7 @@
     "passwordTitle": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "passwordHelp": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Konto erstellen",
+    "busy": "Konto wird erstellt…",
     "intro": "Danach bestätigen Sie Ihre E-Mail-Adresse und fügen Ihre Geräte hinzu.",
     "signIn": "Mit einem bestehenden Konto anmelden"
   },
@@ -164,6 +166,7 @@
     "heading": "Passwort zurücksetzen",
     "email": "E-Mail-Adresse",
     "submit": "Link zum Zurücksetzen senden",
+    "busy": "Link wird gesendet…",
     "intro": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.",
     "backToLinking": "Zurück zur Kontoverknüpfung",
     "backToSignIn": "Zurück zur Anmeldung"
@@ -179,6 +182,7 @@
     "confirmTitle": "Geben Sie das neue Passwort erneut ein.",
     "help": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Passwort speichern",
+    "busy": "Passwort wird gespeichert…",
     "headingSignedIn": "Passwort ändern",
     "intro": "Geben Sie Ihre E-Mail-Adresse und den Code zum Zurücksetzen aus der E-Mail ein und wählen Sie dann ein neues Passwort.",
     "cancel": "Zurück zu Mein Konto"

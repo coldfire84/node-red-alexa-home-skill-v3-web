@@ -18,6 +18,9 @@ module.exports = async (t, { SRC }) => {
       ['--status', '--apply'],
       ['--email', 'a@example.test', '--apply', '--dry-run'],
       ['--email', 'a@example.test', '--rollback', '--legacy-superuser'],
+      ['--email', 'a@example.test', '--allow-no-admin'],
+      ['--status', '--allow-no-admin'],
+      ['--finish-cutover', '--allow-no-admin'],
       ['--finish-cutover', '--rollback'],
       ['--status', '--finish-cutover'],
       ['--email'],
@@ -187,13 +190,35 @@ module.exports = async (t, { SRC }) => {
       assert.match((await run(['--status'])).stdout, /^Cutover: ended/m);
     });
 
-    await t.test('rollback takes the role away; the account keeps no broker password', async () => {
+    await t.test('rollback of the last admin account that can sign in is refused without --allow-no-admin', async () => {
+      const before = await snapshot();
+      // A second admin account that cannot sign in does not count
+      await accounts.insertOne(person('qz-admin-disabled', { admin: true, password: '', mqttPass: '', active: false }));
+      try {
+        for (const apply of [[], ['--apply']]) {
+          const r = await run(['--email', 'qz-owner-new@example.test', '--rollback'].concat(apply));
+          assert.equal(r.status, 1, apply.join(' '));
+          assert.match(r.stdout, /^Other admin accounts that can sign in: 0$/m);
+          assert.match(r.stderr, /last admin account that can sign in/);
+          assert.match(r.stderr, /--allow-no-admin/);
+          private_(r);
+        }
+      } finally {
+        await accounts.deleteOne({ username: 'qz-admin-disabled' });
+      }
+      assert.deepEqual(await snapshot(), before, 'nothing changed');
+      assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true);
+    });
+
+    await t.test('rollback takes the role away while another admin can sign in; the account keeps no broker password', async () => {
+      await accounts.insertOne(person('qz-second-admin', { admin: true, password: '', mqttPass: '' }));
       const dry = await run(['--email', 'qz-owner-new@example.test', '--rollback']);
-      assert.equal(dry.status, 0);
+      assert.equal(dry.status, 0, dry.stderr);
+      assert.match(dry.stdout, /^Other admin accounts that can sign in: 1$/m);
       assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true, 'dry run');
       const r = await run(['--email', 'qz-owner-new@example.test', '--rollback', '--apply']);
       assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /No admin account is left/);
+      assert.doesNotMatch(r.stdout, /No admin account is left/);
       private_(r);
       const owner = await accounts.findOne({ username: 'qz-owner-new' });
       assert.equal(owner.admin, undefined);
@@ -201,8 +226,79 @@ module.exports = async (t, { SRC }) => {
       const none = await run(['--email', 'qz-with-devices@example.test', '--rollback', '--apply']);
       assert.equal(none.status, 0);
       assert.match(none.stdout, /Not an admin account/);
+    });
+
+    await t.test('--allow-no-admin takes the role from the last admin account, and says none is left', async () => {
+      const refused = await run(['--email', 'qz-second-admin@example.test', '--rollback', '--apply']);
+      assert.equal(refused.status, 1);
+      assert.equal((await accounts.findOne({ username: 'qz-second-admin' })).admin, true);
+      const r = await run(['--email', 'qz-second-admin@example.test', '--rollback', '--allow-no-admin', '--apply']);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /No admin account is left/);
+      assert.equal((await accounts.findOne({ username: 'qz-second-admin' })).admin, undefined);
       const actions = (await db.db.collection('adminaudits').find().sort({ at: 1 }).toArray()).map((a) => a.action);
-      assert.deepEqual(actions, ['grant', 'legacy-superuser', 'finish-cutover', 'remove']);
+      assert.deepEqual(actions, ['grant', 'legacy-superuser', 'finish-cutover', 'remove', 'remove']);
+    });
+
+    await t.test('one change to the admin role at a time: a held lock refuses a second run, which changes nothing', async () => {
+      const settings = db.db.collection('settings');
+      const LOCK = 'admin-role-change';
+      await settings.insertOne({ _id: LOCK, at: new Date(), holder: 'another-run' });
+      try {
+        const before = await snapshot();
+        for (const args of [
+          ['--email', 'qz-owner-new@example.test', '--apply'],
+          ['--email', 'qz-owner-new@example.test'],
+          ['--email', 'qz-second-admin@example.test', '--legacy-superuser', '--apply'],
+          ['--finish-cutover', '--apply'],
+        ]) {
+          const r = await run(args);
+          assert.equal(r.status, 1, args.join(' '));
+          assert.match(r.stderr, /another run is changing the admin role \(its lock is 0 min \d+ s old\)\. Nothing was changed/, args.join(' '));
+          private_(r);
+        }
+        assert.deepEqual(await snapshot(), before, 'nothing changed');
+        assert.equal((await settings.findOne({ _id: LOCK })).holder, 'another-run', 'the other run keeps its lock');
+        // --status takes no lock
+        assert.equal((await run(['--status'])).status, 0);
+      } finally {
+        await settings.deleteOne({ _id: LOCK });
+      }
+    });
+
+    await t.test('an old lock is never taken over by itself; --break-lock breaks only an old one; the lock is released after a change and after a refusal', async () => {
+      const settings = db.db.collection('settings');
+      const LOCK = 'admin-role-change';
+      // A young lock: refused even with --break-lock
+      await settings.insertOne({ _id: LOCK, at: new Date(Date.now() - 60 * 1000), holder: 'a-young-run' });
+      const before = await snapshot();
+      const young = await run(['--email', 'qz-owner-new@example.test', '--break-lock', '--apply']);
+      assert.equal(young.status, 1);
+      assert.match(young.stderr, /the lock is only 1 min \d+ s old.*--break-lock removes a lock older than 5 min only/);
+      assert.equal((await settings.findOne({ _id: LOCK })).holder, 'a-young-run');
+      // An old lock (a run stopped after its count): refused without --break-lock
+      await settings.updateOne({ _id: LOCK }, { $set: { at: new Date(Date.now() - 6 * 60 * 1000), holder: 'a-stopped-run' } });
+      const old = await run(['--email', 'qz-owner-new@example.test', '--apply']);
+      assert.equal(old.status, 1);
+      assert.match(old.stderr, /its lock is 6 min \d+ s old\)\. Nothing was changed\..*give --break-lock/);
+      assert.equal((await settings.findOne({ _id: LOCK })).holder, 'a-stopped-run', 'not taken over');
+      assert.deepEqual(await snapshot(), before);
+      // --status and --prepare-rollback take no lock, so no --break-lock
+      assert.equal((await run(['--status', '--break-lock'])).status, 2);
+      assert.equal((await run(['--prepare-rollback', '--break-lock'])).status, 2);
+      // With --break-lock it is removed and the run goes on
+      const r = await run(['--email', 'qz-owner-new@example.test', '--break-lock', '--apply']);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true);
+      assert.equal(await settings.countDocuments({ _id: LOCK }), 0, 'released after the change');
+      // Refused (the last admin that can sign in): released as well
+      const refused = await run(['--email', 'qz-owner-new@example.test', '--rollback', '--apply']);
+      assert.equal(refused.status, 1);
+      assert.match(refused.stderr, /last admin account/);
+      assert.equal(await settings.countDocuments({ _id: LOCK }), 0, 'released after the refusal');
+      // A dry run holds it only while it runs
+      assert.equal((await run(['--email', 'qz-owner-new@example.test', '--legacy-superuser'])).status, 0);
+      assert.equal(await settings.countDocuments({ _id: LOCK }), 0);
     });
   } finally {
     await db.stop();

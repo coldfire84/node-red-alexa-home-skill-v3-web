@@ -112,6 +112,7 @@
     "username": "Lietotājvārds",
     "password": "Parole",
     "submit": "Pierakstīties",
+    "busy": "Notiek pierakstīšanās…",
     "lostPassword": "Aizmirsāt paroli?",
     "resendVerification": "Atkārtoti nosūtīt verifikācijas e-pastu",
     "register": "Izveidot kontu",
@@ -144,6 +145,7 @@
     "passwordTitle": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "passwordHelp": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Izveidot kontu",
+    "busy": "Notiek konta izveide…",
     "intro": "Pēc tam jūs verificēsiet savu e-pasta adresi un pievienosiet ierīces.",
     "signIn": "Pierakstīties esošā kontā"
   },
@@ -164,6 +166,7 @@
     "heading": "Atiestatiet paroli",
     "email": "E-pasta adrese",
     "submit": "Nosūtīt atiestatīšanas saiti",
+    "busy": "Notiek saites nosūtīšana…",
     "intro": "Ievadiet sava konta e-pasta adresi. Mēs nosūtīsim saiti, ar kuru iestatīt jaunu paroli.",
     "backToLinking": "Atpakaļ uz konta saistīšanu",
     "backToSignIn": "Atpakaļ uz pierakstīšanos"
@@ -179,6 +182,7 @@
     "confirmTitle": "Ievadiet jauno paroli vēlreiz.",
     "help": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Saglabāt paroli",
+    "busy": "Notiek paroles saglabāšana…",
     "headingSignedIn": "Mainiet paroli",
     "intro": "Ievadiet e-pasta adresi un atiestatīšanas kodu no e-pasta, tad izvēlieties jaunu paroli.",
     "cancel": "Atpakaļ uz „Mans konts”"

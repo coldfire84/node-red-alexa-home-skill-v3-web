@@ -368,10 +368,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(res.text, /<b class="lg-h">User side, not counted:<\/b>/);
     // The diagnostics parts are closed
     assert.doesNotMatch(res.text, /<details class="stats-part"[^>]* open/);
-    // No inline scripts in the page body, and no inline styles (Count
-    // again has its own script file)
+    // No scripts in the page body, and no inline styles
     const body = res.text.slice(res.text.indexOf('id="admin-stats"'), res.text.indexOf('<footer'));
-    assert.doesNotMatch(body, /<style|style="|<script(?! src="\/static\/js\/admin-count\.js"><\/script>)/);
+    assert.doesNotMatch(body, /<style|style="|<script/);
     assert.match(res.text, /<caption>Last seen<\/caption>/);
     // "Without availability" sits under the count it is taken from (accounts that
     // answered or reported state), not under answered commands
@@ -379,7 +378,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       res.text,
       /answered or reported state<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Of those, add-ins before version 0\.5<\/th><td class="num">[\d,]+<\/td><\/tr>\s*<tr><th scope="row">Accounts whose bridge answered a/
     );
-    assert.match(res.text, /Dates are UTC/);
     // Every chart is an image with a title and a description, or a label
     const svgs = [...res.text.matchAll(/<svg class="viz [^"]*"[^>]*>/g)].map((m) => m[0]);
     assert.ok(svgs.length >= 6, svgs.length + ' charts');
@@ -395,11 +393,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const secret of [member.username, member.email, 'Statistics Lamp', String(member._id)]) {
       assert.ok(!res.text.includes(secret), 'page must not contain ' + secret);
     }
-    // When it was counted, and Count again, which starts the task
-    assert.match(res.text, /Dates are UTC\. Counted at <time datetime="[^"]+">[^<]+<\/time> by the <a href="\/admin\/tasks\/refresh-analytics">Refresh analytics<\/a> task\./);
-    assert.match(res.text, /data-count-task="refresh-analytics" data-count-page="\/admin\/analytics"/);
-    assert.match(res.text, /data-count-start>Count again<\/button>/);
-    assert.match(res.text, /<script src="\/static\/js\/admin-count\.js"><\/script>/);
+    // When it was counted shows at the top only: no sentence and no Count
+    // again button at the bottom (the task's page has Run now)
+    assert.match(res.text, /<span class="stamp">Figures to [^<]+<\/span>/);
+    assert.doesNotMatch(res.text, /Dates are UTC|Counted at|Count again|data-count-task|admin-count\.js/);
   });
 
   await t.test('other users and visitors cannot open it', async () => {

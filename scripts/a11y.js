@@ -79,6 +79,12 @@ const STATES = [
     run: "const q = document.querySelector('input[type=search]'); q.focus(); q.value = 'lamp'; q.dispatchEvent(new Event('input', { bubbles: true })); await wait(900);",
   },
   { name: 'sign-in', url: '/login' },
+  // The button while the form is sent (busy-button.js)
+  {
+    name: 'sign-in-busy',
+    url: '/login',
+    run: "window.siteBusy.start(document.querySelector('[data-busy-label]')); await wait(300);",
+  },
   { name: 'register', url: '/new-user' },
   {
     // The form sent empty: the summary of problems and one above each field
@@ -171,6 +177,8 @@ const STATES = [
     run: openModal('.dev-open[data-device-edit]'),
   },
   { name: 'my-account', url: '/account', as: 'user' },
+  // An admin account: no Delete your account box, one line about the role
+  { name: 'my-account-admin', url: '/my-account', as: 'admin' },
   // The site's own dialog (site.js siteDialog), asking before a deletion
   {
     name: 'my-account-dialog',
@@ -229,13 +237,6 @@ const STATES = [
     url: '/admin/tasks/find-unused-accounts',
     as: 'admin',
     run: "document.querySelector('input[role=switch][data-action=enabled]').click(); await wait(300); if (!document.querySelector('dialog[open]')) throw new Error('no dialog');",
-  },
-  // Count again: asks the local stack for a run, and the page says so
-  {
-    name: 'admin-stats-count-again',
-    url: '/admin/stats',
-    as: 'admin',
-    run: "document.querySelector('[data-count-start]').click(); await wait(800);",
   },
   // Run now on Find unused accounts (the count Unused accounts had): asks
   // the local stack for a run; the page loads again and says it is running.

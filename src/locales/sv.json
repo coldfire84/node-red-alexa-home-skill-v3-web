@@ -112,6 +112,7 @@
     "username": "Användarnamn",
     "password": "Lösenord",
     "submit": "Logga in",
+    "busy": "Loggar in…",
     "lostPassword": "Glömt lösenordet?",
     "resendVerification": "Skicka verifieringsmejlet igen",
     "register": "Skapa ett konto",
@@ -144,6 +145,7 @@
     "passwordTitle": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "passwordHelp": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Skapa konto",
+    "busy": "Skapar ditt konto…",
     "intro": "Efter det verifierar du din e-postadress och lägger sedan till dina enheter.",
     "signIn": "Logga in på ett befintligt konto"
   },
@@ -164,6 +166,7 @@
     "heading": "Återställ ditt lösenord",
     "email": "E-postadress",
     "submit": "Skicka återställningslänken",
+    "busy": "Skickar länken…",
     "intro": "Ange e-postadressen till ditt konto. Vi skickar en länk där du väljer ett nytt lösenord.",
     "backToLinking": "Tillbaka till kontolänkningen",
     "backToSignIn": "Tillbaka till inloggningen"
@@ -179,6 +182,7 @@
     "confirmTitle": "Ange det nya lösenordet igen.",
     "help": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Spara lösenord",
+    "busy": "Sparar ditt lösenord…",
     "headingSignedIn": "Byt ditt lösenord",
     "intro": "Ange din e-postadress och återställningskoden från mejlet och välj sedan ett nytt lösenord.",
     "cancel": "Tillbaka till Mitt konto"

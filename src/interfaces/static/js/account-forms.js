@@ -2,7 +2,9 @@
 // verify-resend.ejs and change-password.ejs): the browser's own checks,
 // then the form is sent and the answer shown in a live region instead of a
 // pop-up. Once an account is verified or a password set, the button that
-// sent the form gives way to a link on to sign in.
+// sent the form gives way to a link on to sign in. While the form is sent,
+// a button with a busy label shows it (busy-button.js); another is
+// disabled.
 (function () {
   'use strict';
   var status = document.getElementById('form-status');
@@ -52,13 +54,16 @@
 
   function send(form, url, params, finishes) {
     var button = document.getElementById('submit');
-    button.disabled = true;
+    var busy = window.siteBusy;
+    if (busy && !busy.start(button)) return;
+    button.disabled = !(busy && busy.isBusy(button));
     var xhr = new XMLHttpRequest();
     xhr.open('POST', window.siteText && window.siteText.path ? window.siteText.path(url) : url, true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
     if (window.siteCsrf && window.siteCsrf()) xhr.setRequestHeader('X-CSRF-Token', window.siteCsrf());
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
+      if (busy) busy.stop(button);
       button.disabled = false;
       var ok = xhr.status === 202;
       show(xhr.responseText || String(xhr.status), ok);

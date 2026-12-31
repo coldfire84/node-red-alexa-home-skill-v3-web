@@ -112,6 +112,7 @@
     "username": "Nombre de usuario",
     "password": "Contraseña",
     "submit": "Iniciar sesión",
+    "busy": "Iniciando sesión…",
     "lostPassword": "¿Has olvidado tu contraseña?",
     "resendVerification": "Reenviar el correo de verificación",
     "register": "Crear una cuenta",
@@ -144,6 +145,7 @@
     "passwordTitle": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "passwordHelp": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Crear cuenta",
+    "busy": "Creando tu cuenta…",
     "intro": "Después verificarás tu dirección de correo electrónico y añadirás tus dispositivos.",
     "signIn": "Iniciar sesión con una cuenta existente"
   },
@@ -164,6 +166,7 @@
     "heading": "Restablece tu contraseña",
     "email": "Dirección de correo electrónico",
     "submit": "Enviar el enlace de restablecimiento",
+    "busy": "Enviando el enlace…",
     "intro": "Escribe la dirección de correo de tu cuenta. Te enviaremos un enlace para elegir una contraseña nueva.",
     "backToLinking": "Volver a la vinculación de la cuenta",
     "backToSignIn": "Volver a iniciar sesión"
@@ -179,6 +182,7 @@
     "confirmTitle": "Vuelve a escribir la nueva contraseña.",
     "help": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Guardar contraseña",
+    "busy": "Guardando tu contraseña…",
     "headingSignedIn": "Cambia tu contraseña",
     "intro": "Introduce tu dirección de correo electrónico y el código de restablecimiento del correo. Después, elige una nueva contraseña.",
     "cancel": "Volver a Mi cuenta"

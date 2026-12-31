@@ -8,6 +8,8 @@
 // nothing changes until scripts/narrow-broker-acls.js removes those. It
 // reports 'narrow', 'retired' or 'wide', and counts superusers with an MQTT password
 // other than the service account; the Admin statistics page shows both.
+// Refresh analytics checks the access again, so the page is current once
+// a script has removed the documents, without a restart.
 const assert = require('assert/strict');
 const path = require('path');
 
@@ -127,6 +129,41 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       await Acls.deleteMany({ _id: { $in: docs.map((d) => d._id) } });
     }
     assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+  });
+
+  await t.test('Refresh analytics checks the access again: retired, then narrow once the presence/ document is gone', async () => {
+    const adminStats = require(path.join(SRC, 'services', 'admin-stats'));
+    const doc = await Acls.create({ topic: 'presence/%u/+', acc: 2 });
+    let removed = false;
+    // An admin account for this test only: later files count the admins
+    // (alert emails go to each)
+    const admin = await fixtures.createUser({ admin: true });
+    try {
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'retired');
+      const session = await fixtures.login(app, admin);
+      await adminStats.countAndSaveAsync();
+      assert.match((await session.get('/admin/analytics')).text, /Broker access for accounts<\/th><td class="num">Narrow \(retired presence ACL left/);
+      // scripts/remove-presence-topic.js --apply, while the app runs
+      await Acls.deleteOne({ _id: doc._id });
+      removed = true;
+      assert.equal(brokerAcls.accessState(), 'retired', 'unchanged until a refresh');
+      await adminStats.countAndSaveAsync();
+      assert.equal(brokerAcls.accessState(), 'narrow');
+      const page = await session.get('/admin/analytics');
+      assert.match(page.text, /Broker access for accounts<\/th><td class="num">Narrow<\/td>/);
+      // And a wide document added later shows at the next refresh
+      const extra = await Acls.create({ topic: 'command/%u/#', acc: 3 });
+      try {
+        await adminStats.countAndSaveAsync();
+        assert.equal(brokerAcls.accessState(), 'wide');
+      } finally {
+        await Acls.deleteOne({ _id: extra._id });
+      }
+      assert.equal(await brokerAcls.recheckAccessAsync(), 'narrow');
+    } finally {
+      if (!removed) await Acls.deleteOne({ _id: doc._id });
+      await fixtures.Account.deleteOne({ _id: admin._id });
+    }
   });
 
   await t.test('superusers with an MQTT password, other than the service account, are counted and shown on Admin', async () => {

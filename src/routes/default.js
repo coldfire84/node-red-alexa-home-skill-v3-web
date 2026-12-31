@@ -1252,6 +1252,9 @@ router.get(
       }
       res.render('pages/account', {
         user: publicAccount(user),
+        // Admin and service accounts cannot be deleted here
+        // (services/account-deletion.js): no Delete account button
+        deleteProtected: protectedReason(user),
         history,
         partsSvg: accountActivity.partsSvg,
         slowestPart: accountActivity.slowestPart,

@@ -112,6 +112,7 @@
     "username": "Username",
     "password": "Password",
     "submit": "Sign in",
+    "busy": "Signing in…",
     "lostPassword": "Forgotten your password?",
     "resendVerification": "Resend the verification email",
     "register": "Create an account",
@@ -144,6 +145,7 @@
     "passwordTitle": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "passwordHelp": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "submit": "Create account",
+    "busy": "Creating your account…",
     "intro": "After this you verify your email address, then add your devices.",
     "signIn": "Sign in to an existing account"
   },
@@ -164,6 +166,7 @@
     "heading": "Reset your password",
     "email": "Email address",
     "submit": "Send the reset link",
+    "busy": "Sending the link…",
     "intro": "Enter the email address of your account. We will send you a link to set a new password.",
     "backToLinking": "Back to linking your account",
     "backToSignIn": "Back to sign in"
@@ -179,6 +182,7 @@
     "confirmTitle": "Enter the new password again.",
     "help": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "submit": "Save password",
+    "busy": "Saving your password…",
     "headingSignedIn": "Change your password",
     "intro": "Enter your email address and the reset code from the email, then choose a new password.",
     "cancel": "Back to My Account"

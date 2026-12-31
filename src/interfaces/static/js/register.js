@@ -1,7 +1,8 @@
 // Registration (pages/register.ejs): sends the form, then shows the "Check
 // your email" state on the same page instead of a pop-up. Problems show in
 // a summary at the top of the form and above their fields; the resend
-// answer appears in a live region.
+// answer appears in a live region. While the form is sent, its button says
+// so (busy-button.js).
 (function () {
   'use strict';
   var form = document.getElementById('form-register');
@@ -152,13 +153,15 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    var button = document.getElementById('submit');
+    var busy = window.siteBusy;
+    if (busy && !busy.start(button)) return;
     var username = document.getElementById('username').value.trim().toLowerCase();
     var password = document.getElementById('password').value.trim();
     email = document.getElementById('email').value.trim();
     var countryField = document.getElementById('country_code');
     var country = countryField ? countryField.value.trim() : '';
-    var button = document.getElementById('submit');
-    button.disabled = true;
+    button.disabled = !busy;
     post(
       '/new-user',
       'username=' + encodeURIComponent(username) +
@@ -166,6 +169,7 @@
         '&email=' + encodeURIComponent(email) +
         '&country=' + encodeURIComponent(country),
       function (code, text) {
+        if (busy) busy.stop(button);
         button.disabled = false;
         if (code === 201) return showDone();
         showProblems(problemsOf(code, text));
