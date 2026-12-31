@@ -4,8 +4,10 @@
     <div>
       <h1><%= t('account.heading') %></h1>
       <p class="sub"><%= t('account.intro') %></p>
-      <%# Admin accounts only, in English as the Admin pages are -%>
-      <% if (locals.adminAccount) { %><p class="sub" id="account-admin" lang="en">This is an admin account. It opens the Admin pages and holds no devices.</p><% } %>
+      <%# Admin accounts only, in English as the Admin pages are. The server
+          refuses to delete them (services/account-deletion.js), so they
+          have no Delete your account box below -%>
+      <% if (locals.deleteProtected === 'admin') { %><p class="sub" id="account-admin" lang="en">This is an admin account, and it cannot be deleted while it has the admin role (see Add or remove an admin in docs/operations/admin-role.md).</p><% } %>
     </div>
   </div>
   <div class="account-grid">
@@ -58,15 +60,14 @@
       <h2 id="acc-support-h"><span class="ico"><%- icon('heart') %></span><%= t('about.supportHeading') %></h2>
       <p><%- tHtml('landing.support', { paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=A2F2KF4GKKXT6&currency_code=GBP&source=url', sponsors: 'https://github.com/sponsors/coldfire84' }) %></p>
     </section>
+    <% if (locals.deleteProtected !== 'admin') { %>
     <section class="account-card account-delete" aria-labelledby="acc-delete-h">
       <div>
         <h2 id="acc-delete-h"><span class="ico"><%- icon('trash') %></span><%= t('account.deleteHeading') %></h2>
-        <%# The server refuses to delete admin and service accounts
-            (services/account-deletion.js protectedReason): no button for
-            them, and how to close one instead (English, as Admin is) -%>
-        <% if (locals.deleteProtected === 'admin') { %>
-        <p id="delete-protected" lang="en">Admin accounts cannot be deleted here. To close this account, first take the admin role away on the server with <code>scripts/grant-admin.js --rollback</code>, as <code>docs/operations/admin-role.md</code> describes. It then becomes an ordinary account that can be deleted.</p>
-        <% } else if (locals.deleteProtected) { %>
+        <%# The server refuses to delete the service account too
+            (services/account-deletion.js protectedReason): no button, a
+            note instead (English, as Admin is) -%>
+        <% if (locals.deleteProtected) { %>
         <p id="delete-protected" lang="en">The service account cannot be deleted. The web app uses it to sign in to the broker.</p>
         <% } else { %>
         <p><%- tHtml('account.deleteData', { privacy: href('/privacy') + '#section-7' }) %></p>
@@ -74,6 +75,7 @@
       </div>
       <% if (!locals.deleteProtected) { %><button class="btn-pill btn-quiet account-danger" id="delete" type="button" onclick="deleteAccount('<%= user._id %>')"><%= t('account.deleteAccount') %></button><% } %>
     </section>
+    <% } %>
   </div>
 </main>
 

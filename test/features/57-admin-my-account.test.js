@@ -1,22 +1,20 @@
 'use strict';
-// My Account for an admin account: it says it is an admin account, and it
-// has no Delete account button, which the server would refuse
-// (services/account-deletion.js protectedReason). It says how to close one
-// instead (docs/operations/admin-role.md). An ordinary account sees
-// neither note and keeps its button. Admin-only text is English.
+// My Account for an admin account: one sentence says it is an admin
+// account that cannot be deleted while it has the role, and names the
+// operations guide. There is no Delete your account box, as the server
+// would refuse (services/account-deletion.js protectedReason). An
+// ordinary account keeps its box. Admin-only text is English.
 const assert = require('assert/strict');
 
 module.exports = async (t, { app, fixtures }) => {
-  await t.test('an admin account: the admin note, no delete button, how to close it', async () => {
+  await t.test('an admin account: one sentence naming the guide, no Delete your account box', async () => {
     const session = await fixtures.login(app, await fixtures.createUser({ admin: true }));
     const page = await session.get('/my-account');
     assert.equal(page.status, 200);
-    assert.match(page.text, /<p class="sub" id="account-admin" lang="en">This is an admin account\./);
-    assert.doesNotMatch(page.text, /id="delete"/);
+    assert.match(page.text, /<p class="sub" id="account-admin" lang="en">This is an admin account, and it cannot be deleted while it has the admin role \(see Add or remove an admin in docs\/operations\/admin-role\.md\)\.<\/p>/);
+    assert.doesNotMatch(page.text, /id="delete"|acc-delete-h|account-delete|delete-protected/);
     assert.doesNotMatch(page.text, /onclick="deleteAccount\(/);
-    assert.match(page.text, /<p id="delete-protected" lang="en">Admin accounts cannot be deleted here\./);
-    assert.match(page.text, /<code>scripts\/grant-admin\.js --rollback<\/code>/);
-    assert.match(page.text, /<code>docs\/operations\/admin-role\.md<\/code>/);
+    assert.doesNotMatch(page.text, /scripts\/|--rollback|<code>/, 'no commands or script names');
   });
 
   await t.test('the server still refuses to delete it', async () => {
@@ -41,6 +39,5 @@ module.exports = async (t, { app, fixtures }) => {
     assert.equal(page.status, 200);
     assert.match(page.text, /<html lang="de"/);
     assert.match(page.text, /id="account-admin" lang="en"/);
-    assert.match(page.text, /id="delete-protected" lang="en"/);
   });
 };

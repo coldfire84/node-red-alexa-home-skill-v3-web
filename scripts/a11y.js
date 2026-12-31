@@ -177,7 +177,7 @@ const STATES = [
     run: openModal('.dev-open[data-device-edit]'),
   },
   { name: 'my-account', url: '/account', as: 'user' },
-  // An admin account: no Delete account, a note on how to close it
+  // An admin account: no Delete your account box, one line about the role
   { name: 'my-account-admin', url: '/my-account', as: 'admin' },
   // The site's own dialog (site.js siteDialog), asking before a deletion
   {
