@@ -43,7 +43,7 @@ const GROUPS = [
   { key: 'success', label: 'Success', side: 'none', outcomes: ['success', 'challenge', 'invalidValue'] },
   { key: 'service', label: 'Service error', side: 'service', outcomes: ['failed'] },
   { key: 'offline', label: 'Bridge not connected', side: 'user', outcomes: ['bridgeOffline'] },
-  { key: 'device', label: 'Device error', side: 'user', outcomes: ['nodeRedError', 'deviceOffline'] },
+  { key: 'device', label: 'Device error', side: 'user', outcomes: ['nodeRedError', 'deviceOffline', 'unknownDevice'] },
   { key: 'noAnswer', label: 'No answer from bridge', side: 'user', outcomes: ['timeout', 'late', 'notAnswering'] },
 ];
 
