@@ -124,7 +124,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.deepEqual(writes, [], 'nothing written to the account');
       // A cookie holding the effective date and the revision, for this site only
       const cookie = res.headers['set-cookie'].find((c) => c.startsWith('privacy_notice='));
-      assert.match(cookie, /^privacy_notice=2027-01-27\.2; Max-Age=34560000; Path=\/; Expires=[^;]+; HttpOnly; SameSite=Lax$/);
+      assert.match(cookie, /^privacy_notice=2027-01-27\.3; Max-Age=34560000; Path=\/; Expires=[^;]+; HttpOnly; SameSite=Lax$/);
       assert.equal(shown((await page(agent, '/devices')).text), false);
       assert.equal('privacyNoticeSeen' in (await Account.findById(user._id).lean()), false);
       // Another browser of the same user, and another user: still shown

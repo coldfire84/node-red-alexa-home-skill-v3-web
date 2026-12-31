@@ -44,7 +44,8 @@ These read as machine-written. Rewrite any text that has them.
 | run | job execution, real run |
 | unused account | inactive, silent, dormant |
 | warning email, reminder email | notice, alert (to users) |
-| Node-RED add-in | client, bridge (on this site) |
+| Node-RED add-in (the nodes installed in Node-RED) | client |
+| bridge (one Node-RED install with the add-in, "Bridge 3f2a") | install, install record, client |
 
 ## Check before commit
 

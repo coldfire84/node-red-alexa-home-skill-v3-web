@@ -10,7 +10,10 @@
 //      'self', 'inactive' or 'admin'): the point of no return. The task
 //      marks it only while the state it checked is unchanged (markAsync's
 //      guard);
-//   2. the registry's 'before' stores, while the record is still there:
+//   2. Alexa gets a DeleteReport for every device and Google an
+//      agentUsers.delete, when each is active for the account
+//      (platform-unlink.js; best effort, a few seconds at most). Then the
+//      registry's 'before' stores, while the record is still there:
 //      nothing more is published to its Node-RED, the retained
 //      notification is cleared (notify.js accountDeletedAsync) and so are
 //      the retained availability messages of its installs
@@ -34,6 +37,8 @@ const Account = require('../models/account');
 const DeletedAccount = require('../models/deleted-account');
 const personalData = require('./personal-data');
 const { CASE_INSENSITIVE } = require('./account-indexes');
+// Loaded when first used: it loads the platform clients
+const platformUnlink = () => require('./platform-unlink');
 
 // The MQTT service account's username (MQTT_USER), or null
 function serviceUsername() {
@@ -146,6 +151,10 @@ async function finishAsync(account, at, { requested } = {}) {
     { $setOnInsert: { at, reason: full.deleting.reason || null } },
     { upsert: true }
   );
+  // Alexa and Google are told the devices are gone while the devices and
+  // tokens are still there; at most a few seconds, whatever the outcome
+  // (platform-unlink.js)
+  await platformUnlink().tellAsync(full);
   await personalData.removeStageAsync('before', full);
   await removeRecordsAsync(full, { requested });
   // Checked again in the delete itself: an account made a superuser or

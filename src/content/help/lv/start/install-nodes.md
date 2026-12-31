@@ -3,7 +3,7 @@ title: Instalējiet Node-RED mezglus
 summary: Pievienojiet mezglus Node-RED un pierakstieties ar savu kontu.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Atstājiet **MQTT Hostname** un **Web API Hostname** nemainītus. Kontu pievieno
 ## Pārbaudiet, vai izdevās {#check}
 
 Zem mezgla redzams zaļš punkts un **connected**. Ja tur rakstīts **disconnected**, skatiet [Mezgls rāda "disconnected"](/help/troubleshoot/node-disconnected).
+
+## Atjaunināšana {#update}
+
+1. Node-RED atveriet galveno izvēlni un izvēlieties **Manage palette**.
+2. Cilnē **Nodes** atrodiet `node-red-contrib-alexa-smart-home` un izvēlieties **update to** ar jaunās versijas numuru.
+3. Restartējiet Node-RED, kad tas to lūdz. Jaunā versija darbojas pēc restartēšanas.
+
+Kad Node-RED atkal savienojas, lapā **Manas ierīces** kolonnā **Papildinājums** redzama jaunā versija.

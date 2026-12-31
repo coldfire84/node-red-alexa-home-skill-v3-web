@@ -3,7 +3,7 @@ title: Installer les nœuds Node-RED
 summary: Ajoutez les nœuds à Node-RED et connectez-vous avec votre compte.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Laissez **MQTT Hostname** et **Web API Hostname** tels quels. Vous ajoutez votre
 ## Vérifier que tout fonctionne {#check}
 
 Sous le nœud, vous voyez un point vert et **connected**. S'il indique **disconnected**, consultez [Le nœud indique « disconnected »](/help/troubleshoot/node-disconnected).
+
+## Mettre à jour {#update}
+
+1. Dans Node-RED, ouvrez le menu principal et choisissez **Manage palette**.
+2. Dans l'onglet **Nodes**, trouvez `node-red-contrib-alexa-smart-home` et choisissez **update to** avec le nouveau numéro de version.
+3. Redémarrez Node-RED lorsqu'il vous le demande. La nouvelle version fonctionne après le redémarrage.
+
+Une fois Node-RED reconnecté, **Mes appareils** affiche la nouvelle version sous **Extension**.

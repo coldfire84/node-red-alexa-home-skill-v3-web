@@ -126,7 +126,26 @@
     "deleteHeading": "Eliminar a sua conta",
     "emailNotVerified": "Este endereço não está verificado. Abra a ligação no e-mail que enviámos para ele.",
     "sendNewLink": "Enviar uma nova ligação",
-    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail."
+    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail.",
+    "activity": {
+      "lead": "Nos últimos 30 dias, o serviço transmitiu <b>{{updates}}</b> atualizações de estado do seu Node-RED e <b>{{commands}}</b> comandos de voz e da aplicação.",
+      "lifetime": "Desde {{date}}, transmitiu <b>{{updates}}</b> atualizações de estado.",
+      "timeNote": "Comando médio, desde que chega ao serviço até à resposta.",
+      "partNodeRed": "O seu Node-RED e dispositivo",
+      "slowest": {
+        "node_red": "A maior parte do tempo está no seu Node-RED, o que inclui a sua ligação, o seu fluxo e o dispositivo."
+      },
+      "slowLink": "O que torna um comando lento",
+      "lastNote": "Os últimos 20 ficam em memória e são apagados quando o serviço é reiniciado.",
+      "lastNone": "Nenhum comando desde o último reinício do serviço.",
+      "lastCaption": "Os seus últimos comandos",
+      "deletedDevice": "Dispositivo eliminado",
+      "result": {
+        "late": "Resposta demasiado tarde"
+      },
+      "kept": "O histórico da conta é guardado durante 30 dias para que você e o suporte possam ver porque é que um comando foi lento ou falhou.",
+      "howWeUse": "Como o utilizamos"
+    }
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
@@ -156,7 +175,8 @@
       "notLinked": "Não associado",
       "howToLink": "Como associar",
       "seen": "Visto pela última vez a {{date}}",
-      "howToConnect": "Como ligar"
+      "howToConnect": "Como ligar",
+      "linking": "Associação de contas"
     },
     "empty": {
       "text": "Adicione aqui um dispositivo, depois associe a Alexa ou o Google Home e adicione o respetivo nó ao Node-RED.",
@@ -170,6 +190,31 @@
     },
     "list": {
       "room": "Divisão"
+    },
+    "bridges": {
+      "colStatus": "Estado",
+      "checking": "a verificar",
+      "notReported": "Não comunicado",
+      "offlineNote": "A Alexa e o Google Home não conseguem aceder aos seus dispositivos até o Node-RED voltar a ligar-se.",
+      "lastAnswered": "última resposta a {{date}}",
+      "legacyNote": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize para a {{version}} para o ver aqui.",
+      "legacyNoteAny": "Complementos anteriores à 0.5 não comunicam se o Node-RED está online. Atualize o complemento para o ver aqui.",
+      "seenNote": "O estado aparece aqui quando o Node-RED se ligar com o complemento 0.5 ou posterior.",
+      "never": {
+        "title": "Ainda não ligado",
+        "body": "Instale o complemento no Node-RED e inicie sessão com esta conta. As suas pontes vão aparecer aqui."
+      },
+      "history": {
+        "open": "Histórico de ligação",
+        "title": "Histórico de ligação",
+        "allWeek": "{{name}} esteve online toda a semana.",
+        "sinceFirst": "{{name}} não esteve offline desde que se ligou pela primeira vez, a {{date}}.",
+        "notOnline": "{{name}} não esteve online nos últimos 7 dias.",
+        "offlineTimes_one": "{{name}} esteve offline uma vez, durante {{duration}}.",
+        "offlineTimes_many": "{{name}} esteve offline {{count}} de vezes, durante {{duration}} no total.",
+        "offlineTimes_other": "{{name}} esteve offline {{count}} vezes, durante {{duration}} no total.",
+        "noPeriods": "Não esteve online nos últimos 7 dias"
+      }
     }
   },
   "deviceForm": {
@@ -455,7 +500,8 @@
       "problems": "Podemos enviar-lhe e-mails sobre problemas com a sua conta ou com o respetivo Node-RED, no máximo uma vez por semana para cada tipo de problema.",
       "emailChange": "Quando altera o seu endereço de e-mail, enviamos um e-mail para o endereço anterior e conservamo-lo até verificar o novo.",
       "activity": "Guardamos um histórico da atividade da sua conta até 30 dias, para lhe mostrar o que o serviço fez por si e ajudá-lo a resolver problemas.",
-      "deletion": "Agora indicamos exatamente o que é eliminado quando a sua conta é eliminada, por si ou por nós, o que conservamos durante pouco tempo depois disso e como pedir uma cópia dos seus dados."
+      "deletion": "Agora indicamos exatamente o que é eliminado quando a sua conta é eliminada, por si ou por nós, o que conservamos durante pouco tempo depois disso e como pedir uma cópia dos seus dados.",
+      "bridges": "Guardamos um registo de cada uma das suas pontes do Node-RED, para responder de imediato à Alexa e ao Google Home quando uma ponte está offline e para lhe mostrar em Os meus dispositivos que pontes estão online."
     },
     "intro": "Este aviso explica que dados pessoais {{brand}} (o serviço em {{fqdn}}) tem sobre si, porque os tem, durante quanto tempo os conserva e quais são os seus direitos.",
     "who": "CB-Net é o nome com que Chris Bradford, um particular, disponibiliza este serviço gratuitamente. CB-Net não é uma empresa. Chris Bradford é o responsável pelo tratamento dos seus dados pessoais. Isto significa que decide como são utilizados e responde por eles.",
@@ -473,6 +519,8 @@
     "lastUsedWhy": "Para encontrar contas não utilizadas e poder eliminá-las, e para mostrar que passos de configuração estão concluídos na lista de verificação da ajuda",
     "addInWhat": "A versão do complemento que cada uma das suas instalações do Node-RED utiliza, quando cada uma esteve online pela última vez e quando lhe enviámos o último e-mail sobre um problema com o seu Node-RED",
     "addInWhy": "Para ver que versões do complemento estão em utilização antes de alterarmos o serviço, para encontrar problemas na ligação do seu Node-RED e para limitar a frequência com que lhe enviamos e-mails sobre eles",
+    "bridgesWhat": "Um registo de cada ponte do Node-RED (cada instalação do Node-RED com o complemento 0.5 ou posterior): o ID aleatório que o complemento cria, a respetiva versão do complemento, quantos dispositivos comunicou, se está online e desde quando, quando foi vista pela primeira vez e quando esteve online nos últimos 30 dias. Não contém nomes de dispositivos.",
+    "bridgesWhy": "Para gerir bem o serviço. Quando uma ponte está offline, o serviço responde de imediato à Alexa e ao Google Home, em vez de os fazer esperar por uma resposta que não pode chegar. Para lhe mostrar em Os meus dispositivos quais das suas pontes estão online.",
     "logsWhat": "Registos do servidor, do proxy e do broker MQTT: endereço IP, hora, o endereço pedido, o tipo de navegador e, em algumas linhas, o seu nome de utilizador",
     "logsWhy": "Para manter o serviço seguro, travar abusos como tentativas repetidas de início de sessão e corrigir falhas",
     "codesWhat": "Ligações e códigos de curta duração para verificação do e-mail, reposição da palavra-passe e associação da Alexa ou do Google Home",
@@ -530,15 +578,18 @@
     "rightErase": "pedir o apagamento deles (pode eliminar a sua conta em A minha conta)",
     "rightRestrict": "pedir a limitação da sua utilização",
     "rightPortable": "receber os seus dados num formato portável",
-    "object": "<strong>Tem o direito de se opor</strong> à utilização dos seus dados quando nos baseamos em interesses legítimos. Isto abrange as datas de última utilização, os dados do complemento do Node-RED, o histórico de atividade da sua conta, os registos e os totais de utilização. Envie-nos um e-mail e deixaremos de o fazer, a menos que haja um motivo imperioso, como a investigação de um abuso.",
+    "object": "<strong>Tem o direito de se opor</strong> à utilização dos seus dados quando nos baseamos em interesses legítimos. Isto abrange as datas de última utilização, os dados do complemento do Node-RED, o histórico de atividade da sua conta, os registos das suas pontes do Node-RED, os registos e os totais de utilização. Envie-nos um e-mail e deixaremos de o fazer, a menos que haja um motivo imperioso, como a investigação de um abuso.",
     "howTo": "Para exercer qualquer um destes direitos, envie um e-mail para <a href=\"mailto:{{email}}\">{{email}}</a> a partir do endereço de e-mail da sua conta. Respondemos no prazo de um mês. Se pedir uma cópia dos seus dados, enviamo-la para esse endereço nesse mês, como um ficheiro JSON. Pode eliminar a sua conta em A minha conta ou pedir-nos que a eliminemos.",
     "complaints": "Se não estiver satisfeito com a forma como utilizamos os seus dados, informe-nos primeiro em <a href=\"mailto:{{email}}\">{{email}}</a>. Confirmamos a receção das reclamações no prazo de 30 dias.",
     "ico": "Também pode apresentar reclamação ao Information Commissioner's Office (a autoridade de proteção de dados do Reino Unido) em <a href=\"{{url}}\">ico.org.uk/make-a-complaint</a> ou pelo telefone 0303 123 1113.",
     "age": "O serviço destina-se a pessoas com 18 anos ou mais.",
     "changesNotice": "Antes de uma alteração a esta Política de Privacidade entrar em vigor, mostramos um aviso no site e atualizamos a data de entrada em vigor no topo desta página.",
     "activityWhat": "O histórico de atividade da sua conta: quantos comandos, atualizações de estado e pedidos da lista de dispositivos tratou por dia e, para os comandos recentes, quando foram executados, se obtiveram resposta e quanto tempo demoraram. Nunca o conteúdo dos seus fluxos ou mensagens.",
-    "activityWhy": "Para lhe mostrar o que o serviço fez pela sua conta, ajudá-lo a resolver problemas com comandos lentos ou perdidos, e encontrar falhas e compreender o tráfego para podermos gerir o serviço",
+    "activityWhy": "Para lhe mostrar em A minha conta como o serviço está a funcionar para a sua conta, para que você e o suporte possam ver porque é que um comando foi lento ou falhou e corrigi-lo. Também o utilizamos para encontrar falhas no serviço.",
+    "historyUse": "Pode ver o histórico da sua conta em A minha conta e os registos das suas pontes em Os meus dispositivos. Não utilizamos nenhum deles para marketing nem para definição de perfis.",
     "keepActivityFor": "Até 30 dias; depois, apenas como parte de totais diários anónimos",
+    "keepBridges": "Registos de pontes do Node-RED",
+    "keepBridgesFor": "Até 90 dias depois de a ponte ter estado online pela última vez, ou até eliminar a sua conta",
     "keepDeletedId": "O ID interno de uma conta eliminada",
     "keepRequests": "Registos dos pedidos sobre os seus dados",
     "keepRequestsFor": "2 anos. Contêm o ID interno da sua conta, a data, o tipo de pedido e o resultado, mas não o nome de utilizador nem o endereço de e-mail."

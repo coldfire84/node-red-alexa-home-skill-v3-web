@@ -9,9 +9,9 @@
 // script adds it to each, at the end of its list (where a new document has
 // it, after notification/, so run scripts/add-notification-topic.js
 // first), and changes nothing else: no other entry is removed, reordered
-// or rewritten (the presence/ entry stays, so a rollback to 0.59 finds its
-// lists), and a document already holding it is left alone, so running it
-// again changes nothing.
+// or rewritten (the presence/ entry stays until scripts/remove-presence-
+// topic.js takes it out), and a document already holding it is left
+// alone, so running it again changes nothing.
 //
 // A document belongs to the account whose topics field refers to it
 // (accounts.topics, the document's _id); the entry uses that account's

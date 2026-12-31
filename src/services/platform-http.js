@@ -3,7 +3,7 @@
 // Outbound HTTP to Amazon and Google (Login with Amazon, the Alexa event
 // gateway, Google OAuth and Home Graph).
 //
-// post() resolves { status, data } for every HTTP answer, whatever the
+// post() and delete() resolve { status, data } for every HTTP answer, whatever the
 // status, so callers can follow each platform's error table. It rejects
 // only when there was no answer (network error or timeout).
 //
@@ -25,6 +25,18 @@ const http = {
       method: 'post',
       url,
       data,
+      headers: options.headers || {},
+      timeout: options.timeout || DEFAULT_TIMEOUT_MS,
+      validateStatus: () => true,
+    });
+    return { status: response.status, data: response.data };
+  },
+  async delete(url, options = {}) {
+    // Preview mode: rejects as a call with no answer would
+    if (preview.enabled()) preview.refuseOutbound(url);
+    const response = await axios({
+      method: 'delete',
+      url,
       headers: options.headers || {},
       timeout: options.timeout || DEFAULT_TIMEOUT_MS,
       validateStatus: () => true,

@@ -106,9 +106,10 @@ module.exports = async (t, { SRC }) => {
         docs[4],
       ]);
       // The same list, in the same order, as the web app saves now (once
-      // the availability migration has added its entry after notification)
+      // the availability migration has added its entry after notification,
+      // and scripts/remove-presence-topic.js has taken presence/ out)
       const { userTopics } = require(path.join(SRC, 'services', 'mqtt-topics'));
-      assert.deepEqual(after[0].topics, userTopics('alice').filter((t) => !t.startsWith('availability/')));
+      assert.deepEqual(after[0].topics.filter((t) => !t.startsWith('presence/')), userTopics('alice').filter((t) => !t.startsWith('availability/')));
       const again = await runScript(SCRIPT, ['--apply'], { cwd, env });
       assert.equal(again.status, 0, again.stderr);
       assert.match(again.stdout, /Notification pattern \(read, acc 1\): present/);

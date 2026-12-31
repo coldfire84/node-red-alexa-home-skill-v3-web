@@ -415,7 +415,7 @@
                 <% Object.keys(nr.subscriptions || {}).forEach(function (filter) { %>
                   <tr><th scope="row">Broker subscription <code><%= filter %></code></th><td class="num"><%= nr.subscriptions[filter].state %></td></tr>
                 <% }); %>
-                <tr><th scope="row">Broker access for accounts</th><td class="num"><%= stats.brokerAccess === 'narrow' ? 'Narrow' : stats.brokerAccess === 'wide' ? 'Wide: run scripts/narrow-broker-acls.js' : stats.brokerAccess === 'failed' ? 'Not checked' : '—' %></td></tr>
+                <tr><th scope="row">Broker access for accounts</th><td class="num"><%= stats.brokerAccess === 'narrow' ? 'Narrow' : stats.brokerAccess === 'retired' ? 'Narrow (retired presence ACL left: run scripts/remove-presence-topic.js)' : stats.brokerAccess === 'wide' ? 'Wide: run scripts/narrow-broker-acls.js' : stats.brokerAccess === 'failed' ? 'Not checked' : '—' %></td></tr>
                 <tr><th scope="row">Superusers with an MQTT password, other than the service account</th><td class="num"><%= stats.brokerSuperusers == null ? '—' : fmt(stats.brokerSuperusers) %></td></tr>
                 <tr><th scope="row">Admin accounts</th><td class="num"><%= stats.roles ? fmt(stats.roles.admins) : '—' %></td></tr>
                 <tr><th scope="row">Admin or service accounts with devices, links, tokens or a broker password (target 0)</th><td class="num"><%= stats.roles ? fmt(stats.roles.holding) : '—' %></td></tr>

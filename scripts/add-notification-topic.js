@@ -23,8 +23,8 @@
 // removed by --apply, one kept per acc, before the index is built.
 // It also adds notification/<username>/# to each account's topics document
 // (collection "topics", the list saved at verification), at the end of its
-// list where a new document has it, as scripts/add-presence-topic.js did
-// for presence: nothing else in a document changes, and a document shared
+// list where a new document has it, as the earlier presence migration did:
+// nothing else in a document changes, and a document shared
 // by several accounts, or referred to by none, is left alone. go-auth does
 // not read these lists; they keep the web app's own lists consistent.
 //

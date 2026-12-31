@@ -100,14 +100,16 @@ module.exports = async (t, { SRC }) => {
         docs[4],
         Object.assign({}, docs[5], { topics: docs[5].topics.concat('availability/mallory/+') }),
       ]);
-      // The presence/ entry stays (a rollback to 0.59 finds its lists)
+      // The presence/ entry stays (scripts/remove-presence-topic.js takes it
+      // out later)
       assert.ok(after[0].topics.includes('presence/alice/+'));
       // No ACL document is written: the pattern is the web app's to write
       assert.deepEqual(await aclDocs(), aclsBefore);
-      // The documents the web app saves now are the same list in the same
-      // order, so verification and topic reset still find them
+      // Without the presence/ entry, the documents the web app saves now
+      // are the same list in the same order, so verification and topic
+      // reset still find them
       const { userTopics } = require(path.join(SRC, 'services', 'mqtt-topics'));
-      assert.deepEqual(after[0].topics, userTopics('alice'));
+      assert.deepEqual(after[0].topics.filter((t) => !t.startsWith('presence/')), userTopics('alice'));
 
       const again = await runScript(SCRIPT, ['--apply'], { cwd, env: db.env });
       assert.equal(again.status, 0, again.stderr);

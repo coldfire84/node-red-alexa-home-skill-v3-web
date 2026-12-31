@@ -1,11 +1,12 @@
 'use strict';
 // Broker access for accounts, narrowed (docs/operations/broker-acls-0.60.md):
 // accounts may only read and subscribe on command/ and message/ (acc 1 and
-// 4), and only publish on state/, response/, presence/ (retired) and
-// availability/ (acc 2). Start-up
+// 4), and only publish on state/, response/ and availability/ (acc 2).
+// presence/ is retired: start-up no longer writes it, and a document still
+// there is reported as 'retired', not 'wide'. Start-up
 // writes these documents beside any older read-and-write (acc 3) ones, so
 // nothing changes until scripts/narrow-broker-acls.js removes those. It
-// reports 'narrow' or 'wide', and counts superusers with an MQTT password
+// reports 'narrow', 'retired' or 'wide', and counts superusers with an MQTT password
 // other than the service account; the Admin statistics page shows both.
 const assert = require('assert/strict');
 const path = require('path');
@@ -22,12 +23,11 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     { topic: 'response/%u/#', acc: 2 },
     { topic: 'message/%u/#', acc: 1 },
     { topic: 'message/%u/#', acc: 4 },
-    { topic: 'presence/%u/+', acc: 2 },
     { topic: 'availability/%u/+', acc: 2 },
   ];
-  const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#', 'presence/%u/+'];
+  const WIDE = ['command/%u/#', 'state/%u/#', 'response/%u/#', 'message/%u/#'];
 
-  await t.test('the table: read only on command/ and message/, write only on state/, response/, presence/ and availability/', () => {
+  await t.test('the table: read only on command/ and message/, write only on state/, response/ and availability/', () => {
     const byTopic = topics.PATTERN_ACLS.filter((a) => a.topic !== topics.NOTIFICATION_PATTERN);
     assert.deepEqual(byTopic, NARROW);
     assert.ok(!topics.PATTERN_ACLS.some((a) => a.acc === 3), 'never read and write');
@@ -36,7 +36,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
     assert.ok(!topics.WIDE_PATTERN_ACLS.some((a) => a.topic.startsWith('availability/')));
   });
 
-  await t.test('start-up writes the narrow documents, presence and availability last and optional, and never acc 3', async () => {
+  await t.test('start-up writes the narrow documents, availability last and optional, never presence and never acc 3', async () => {
     const asked = [];
     const result = await brokerAcls.setupAsync({
       createACL: async (pattern, acc) => {
@@ -73,7 +73,6 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       { topic: 'command/%u/#', acc: 2 },
       { topic: 'message/%u/+', acc: 3 },
       { topic: 'state/%u/#', acc: 3 },
-      { topic: 'presence/%u/+', acc: 3 },
       { topic: 'availability/%u/+', acc: 3 },
       { topic: '#', acc: 2 },
       { topic: '+/%u/#', acc: 3 },
@@ -101,6 +100,31 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'failed');
     } finally {
       Acls.find = find;
+    }
+    assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
+  });
+
+  await t.test('a presence/ document left by older releases is reported as retired, not wide, and shown on Admin', async () => {
+    const docs = await Acls.insertMany([
+      { topic: 'presence/%u/+', acc: 2 },
+      { topic: 'presence/%u/+', acc: 3 },
+    ]);
+    try {
+      assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'retired');
+      assert.equal(brokerAcls.accessState(), 'retired');
+      const session = await fixtures.login(app, await fixtures.createUser({ admin: true }));
+      await require(path.join(SRC, 'services', 'admin-stats')).countAndSaveAsync();
+      const page = await session.get('/admin/stats');
+      assert.match(page.text, /Broker access for accounts<\/th><td class="num">Narrow \(retired presence ACL left: run scripts\/remove-presence-topic.js\)/);
+      // A wide document still counts as wide
+      const extra = await Acls.create({ topic: 'command/%u/#', acc: 3 });
+      try {
+        assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'wide');
+      } finally {
+        await Acls.deleteOne({ _id: extra._id });
+      }
+    } finally {
+      await Acls.deleteMany({ _id: { $in: docs.map((d) => d._id) } });
     }
     assert.equal((await brokerAcls.setupAsync({ createACL })).access, 'narrow');
   });

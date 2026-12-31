@@ -29,7 +29,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     fastMode: () => s.fast,
     silentMode: () => s.silent,
     now: () => Date.now() + s.offset,
-    installRecords: { enabled: () => true, loadAsync: async () => [], noteLegacy: (u) => legacy.push(u) },
+    bridgeRecords: { enabled: () => true, loadAsync: async () => [], noteLegacy: (u) => legacy.push(u) },
     recentIncident: () => false,
     subscriptionState: () => ({ 'availability/+/+': { state: 'granted' } }),
   });

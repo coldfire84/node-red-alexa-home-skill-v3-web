@@ -16,6 +16,7 @@ const lastSeen = require('./last-seen');
 const personalData = require('./personal-data');
 const activity = require('./activity');
 const recentCommands = require('./recent-commands');
+const bridges = require('./bridges');
 
 class ExportError extends Error {
   constructor(message) {
@@ -46,9 +47,11 @@ const ABOUT = {
   devices:
     'Every device on the account, as stored, with its last reported state. Device PINs are replaced by a note.',
   activity:
-    'Account history: one row per day for the last 30 days (UTC), with how many commands the service passed on for you by result (ok, nodeRedError: your Node-RED answered that it failed, timeout: no answer in time, late: answered after Alexa stopped waiting, bridgeOffline, deviceOffline and notAnswering: answered at once because your Node-RED or the device was not available, refused: a value outside the device limits or a PIN asked for, failed: the service could not handle it), state updates from your Node-RED, state reports sent to Alexa and Google, state queries, discovery requests, device list requests from the add-in, device change notifications, and how long commands took (counts per time band in ms, and for commands answered in time the total ms spent in each part: relay, the skill reaching this service, approximate; service, this service; node_red, your Node-RED and the network to it). Recorded only while account history is switched on. Counts held in memory for the current hour are written before this file is made.',
+    'Account history: one row per day for the last 30 days (UTC), with how many commands the service passed on for you by result (ok, nodeRedError: your Node-RED answered that it failed, timeout: no answer in time, late: answered after Alexa stopped waiting, bridgeOffline, deviceOffline and notAnswering: answered at once because your Node-RED or the device was not available, unknownDevice: Alexa or Google asked for a device your account no longer has, refused: a value outside the device limits or a PIN asked for, failed: the service could not handle it), state updates from your Node-RED, state reports sent to Alexa and Google, state queries, discovery requests, device list requests from the add-in, device change notifications, and how long commands took (counts per time band in ms, and for commands answered in time the total ms spent in each part: relay, the skill reaching this service, approximate; service, this service; node_red, your Node-RED and the network to it). Recorded only while account history is switched on. Counts held in memory for the current hour are written before this file is made.',
   recentCommands:
     'Your last commands, newest first, as held in the memory of the service: when, which device (its current name, or Deleted device), the command, whether Alexa or Google sent it, the result and how long it took in ms. Kept until 24 hours pass with no command, or the service restarts. Empty when this file is made outside the running service.',
+  bridges:
+    'Your Node-RED bridges (add-in 0.5 and later): the ID the add-in made, the add-in version it reported, how many devices it listed, whether it is online, offline or unknown (not reported since the service last restarted), since when (sinceApproximate: the change happened while the service was not listening), when it was first seen and last online, and when it was online in the last 30 days. A row "older add-in" means an add-in 0.4 or earlier answered for your account, with when it last did. Kept until 90 days after a bridge was last online. Recorded only while bridge records are switched on. Changes held in memory are written before this file is made.',
   lifetime:
     'Running totals of commands and state updates for your account, from the first day of account history (since) to the last day added (through). Kept until the account is deleted.',
   leftOut:
@@ -208,6 +211,7 @@ async function exportAccountAsync({ username, email, id }, now = new Date()) {
     },
     devices: devices.map(exportDevice),
     activity: days.map(activity.exportDay),
+    bridges: await bridges.exportAsync(account),
     // Some counts could not be written yet and are not in activity
     activityIncomplete: activity.waiting(account._id),
     recentCommands: recent,

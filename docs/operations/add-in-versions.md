@@ -80,7 +80,8 @@ missing. Output is counts only. Take a backup first, and check the dry-run
 counts before `--apply`.
 
 `scripts/add-presence-topic.js` gave the documents their `presence/`
-entry before 0.60 and is kept for the record; it is not needed again.
+entry before 0.60. 0.62 retires `presence/` and replaces that script with
+`scripts/remove-presence-topic.js`: [Housekeeping in 0.62](housekeeping-0.62.md).
 
 ## Checks after release
 

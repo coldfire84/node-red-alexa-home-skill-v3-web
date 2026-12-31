@@ -29,7 +29,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.ok(page.includes('id="privacy-notice-title"'), 'still shown');
       const token = /name="_csrf" value="([^"]+)"/.exec(page)[1];
       const dismissed = await agent.post('/privacy/notice').set('Origin', SITE_ORIGIN).type('form').send({ _csrf: token, next: '/devices' });
-      assert.match(noticeCookie(dismissed), /^privacy_notice=2027-01-27\.2;/);
+      assert.match(noticeCookie(dismissed), /^privacy_notice=2027-01-27\.3;/);
     } finally {
       notice.EFFECTIVE = placeholder;
       notice.now = realNow;

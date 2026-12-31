@@ -327,4 +327,18 @@
     var search = document.querySelector('main input[type=search]');
     if (search) { search.focus(); e.preventDefault(); }
   });
+  // My Devices: the connection history opens under the Node-RED panel
+  var historyButton = document.querySelector('[data-bridge-history]');
+  var historyPanel = document.getElementById('bridge-history');
+  if (historyButton && historyPanel) {
+    var setHistory = function (open) {
+      historyPanel.hidden = !open;
+      historyButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) historyPanel.querySelector('h2').focus();
+      else historyButton.focus();
+    };
+    historyButton.addEventListener('click', function () { setHistory(historyPanel.hidden); });
+    var historyClose = historyPanel.querySelector('[data-bridge-history-close]');
+    if (historyClose) historyClose.addEventListener('click', function () { setHistory(false); });
+  }
 })();

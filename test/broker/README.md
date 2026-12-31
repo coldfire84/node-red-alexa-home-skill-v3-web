@@ -30,10 +30,12 @@ and check is as expected.
 
 1. **Seeds through the app's own code** (`seed.js`): the service account
    as start-up creates it, the test accounts as sign-up and verification
-   make them, the pattern documents 0.59 wrote at start-up, then
-   `scripts/add-notification-topic.js --apply`, 0.60 start-up
-   (`src/services/broker-acls.js`) and `scripts/add-availability-topic.js
-   --apply`, run as an operator runs them.
+   make them, the pattern documents 0.59 wrote at start-up (presence/
+   included), then `scripts/add-notification-topic.js --apply`, start-up
+   (`src/services/broker-acls.js`), `scripts/add-availability-topic.js
+   --apply` and `scripts/remove-presence-topic.js --apply`, run as an
+   operator runs them. The last one deletes the retired presence/
+   pattern, so every presence/ row in the matrix is a deny.
 2. **Checks the guards in front of the broker**, with accounts whose
    names are not one safe topic level present: sign-up refuses such
    names (`test/guards/05-username-topic-level.test.js`, run from here);
@@ -49,13 +51,19 @@ and check is as expected.
    list. Each must turn exactly the rows it predicts from deny to allow
    and change nothing else; once it is removed, every row must be as
    before.
-5. **ACL cache**: deletes two acc 3 documents while alice is connected.
+5. **Configuration reload** (`reload.js`): writes `log_type all` into
+   the broker's configuration and sends SIGHUP. A new connection must
+   then log debug lines, and an account connected before the reload must
+   still be connected, publish and receive on its existing subscription.
+   The production configuration is written back with a second SIGHUP, and
+   a new connection must log no debug lines.
+6. **ACL cache**: deletes two acc 3 documents while alice is connected.
    A publish on her connection and delivery on her existing subscription
    must stop within the cache time plus 2 s, and an account never used
    before (nothing cached for it) must be refused at once; its login,
    publish and next answer must all succeed for that to count. With the production cache both kept working for
    about 30 s.
-6. **Availability and early answers** (`availability.js`): a web app set
+7. **Availability and early answers** (`availability.js`): a web app set
    up as `src/loaders/mqtt.js` sets it up, with the early-answer view of
    `src/services/fast-answers.js`, and accounts acting as add-in 0.5
    installs. A replay of 3,000 retained availability messages must arrive
@@ -67,7 +75,7 @@ and check is as expected.
    offline; a reconnect inside the grace period and a same-client-ID
    takeover never answer early; after a broker restart an install that does
    not come back keeps its account waiting. It restarts the broker.
-7. **Admin role and the service password** (`admin-role.js`), last, as it
+8. **Admin role and the service password** (`admin-role.js`), last, as it
    changes the service account's password: an ordinary account that
    connects is refused once `scripts/grant-admin.js --apply` has made it an
    admin, and still refused after `--legacy-superuser` (the superuser flag

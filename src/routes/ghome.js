@@ -28,6 +28,8 @@ const { seenBy } = require('../services/last-seen');
 const usage = require('../services/usage');
 // Per-account history (only with RECORD_TRAFFIC=1)
 const activity = require('../services/activity');
+// Devices Alexa or Google still lists after they were deleted here
+const staleDevices = require('../services/stale-devices');
 const { performance } = require('perf_hooks');
 //var client = require('../loaders/redis-mqtt'); // Redis MQTT Command Holding Area
 // Google's servers send for many customers: limited per account once
@@ -191,7 +193,17 @@ router.post(
           var refusals = {
             challengeNeeded: 'challenge',
             valueOutOfRange: 'invalidValue',
+            // Google still lists a device deleted here: one Request Sync
+            // (services/stale-devices.js), counted on the user's side
+            deviceNotFound: 'unknownDevice',
           };
+          if (
+            plan.some(
+              (entry) =>
+                entry.result && entry.result.errorCode === 'deviceNotFound'
+            )
+          )
+            staleDevices.google(req.user);
           for (let entry of plan) {
             if (!entry.result) continue;
             counts.command(
@@ -288,6 +300,9 @@ router.post(
                   status: 'ERROR',
                   errorCode: 'deviceNotFound',
                 };
+                // Google still lists a device deleted here
+                // (services/stale-devices.js)
+                staleDevices.google(req.user);
               }
             })
           );

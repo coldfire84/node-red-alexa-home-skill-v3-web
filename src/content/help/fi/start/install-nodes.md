@@ -3,7 +3,7 @@ title: Asenna Node-RED-solmut
 summary: Lisää solmut Node-REDiin ja kirjaudu sisään tililläsi.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Jätä **MQTT Hostname** ja **Web API Hostname** ennalleen. Lisäät tilisi kerr
 ## Tarkista, että se toimii {#check}
 
 Solmun alla näkyy vihreä piste ja teksti **connected**. Jos siinä lukee **disconnected**, katso [Solmu näyttää tilan disconnected](/help/troubleshoot/node-disconnected).
+
+## Päivitä {#update}
+
+1. Avaa Node-REDissä päävalikko ja valitse **Manage palette**.
+2. Etsi **Nodes**-välilehdeltä `node-red-contrib-alexa-smart-home` ja valitse **update to** uuden versionumeron kohdalla.
+3. Käynnistä Node-RED uudelleen, kun sitä pyydetään. Uusi versio on käytössä uudelleenkäynnistyksen jälkeen.
+
+Kun Node-RED on taas yhteydessä, **Omat laitteet** näyttää uuden version kohdassa **Lisäosa**.

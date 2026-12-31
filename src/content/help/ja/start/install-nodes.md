@@ -3,7 +3,7 @@ title: Node-RED のノードをインストールする
 summary: Node-RED にノードを追加し、アカウントでサインインします。
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ contexts: linking
 ## うまくいったか確認する {#check}
 
 ノードの下に緑の点と **connected** が表示されます。**disconnected** と表示される場合は、[ノードに disconnected と表示される](/help/troubleshoot/node-disconnected) を参照してください。
+
+## 更新する {#update}
+
+1. Node-RED でメインメニューを開き、**Manage palette** を選びます。
+2. **Nodes** タブで `node-red-contrib-alexa-smart-home` を探し、新しいバージョン番号の **update to** を選びます。
+3. 再起動を求められたら Node-RED を再起動します。再起動後に新しいバージョンが動きます。
+
+Node-RED が再接続すると、**マイデバイス** の **アドイン** に新しいバージョンが表示されます。

@@ -3,7 +3,7 @@ title: Įdiekite Node-RED mazgus
 summary: Pridėkite mazgus į Node-RED ir prisijunkite savo paskyra.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ contexts: linking
 ## Patikrinkite, ar pavyko {#check}
 
 Po mazgu matysite žalią tašką ir užrašą **connected**. Jei rodoma **disconnected**, žr. [Mazgas rodo „disconnected“](/help/troubleshoot/node-disconnected).
+
+## Atnaujinimas {#update}
+
+1. Node-RED atidarykite pagrindinį meniu ir pasirinkite **Manage palette**.
+2. Skirtuke **Nodes** raskite `node-red-contrib-alexa-smart-home` ir pasirinkite **update to** su naujos versijos numeriu.
+3. Kai Node-RED paprašys, paleiskite jį iš naujo. Nauja versija veikia po paleidimo iš naujo.
+
+Kai Node-RED vėl prisijungia, puslapyje **Mano įrenginiai** stulpelyje **Priedas** rodoma nauja versija.

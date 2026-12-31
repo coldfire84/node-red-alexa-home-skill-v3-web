@@ -43,11 +43,12 @@
 // Rules 1 to 5 follow FAST_ANSWERS, rule 7 FAST_ANSWERS_SILENT: off (the
 // default), log (decide and count, change nothing; rule 1 included) or on.
 //
-// Install records. Rules 3 to 5 read the account's install records
-// (installRecords: enabled(), loadAsync(), noteLegacy()), so that offline
-// installs and older add-ins are still known after a restart. Without them
-// (the default until install records are stored) rules 3 to 5 are off;
-// rules 1 and 7 work without them.
+// Bridge records. Rules 3 to 5 read the account's bridge records
+// (bridgeRecords: enabled(), loadAsync(), noteLegacy(); services/bridges.js,
+// on with RECORD_BRIDGES=1), so that offline bridges and older add-ins are
+// still known after a restart. Without them rules 3 to 5 are off; rules 1
+// and 7 work without them. A bridge is a Node-RED install of add-in 0.5 or
+// later; its install ID (the topic level and the marker) is the bridge ID.
 //
 // Settled. After each broker connect the view is not settled until the
 // retained availability messages have all arrived. The web subscribes to
@@ -157,7 +158,7 @@ const RULES = {
 };
 const RESULTS = ['answered', 'would_answer', 'contradicted'];
 
-// Install records are not stored yet: rules 3 to 5 stay off
+// Without bridge records rules 3 to 5 stay off
 const NO_RECORDS = {
   enabled: () => false,
   loadAsync: async () => [],
@@ -193,7 +194,7 @@ function createFastAnswers(options = {}) {
       now: Date.now,
       fastMode: () => modeFromEnv('FAST_ANSWERS'),
       silentMode: () => modeFromEnv('FAST_ANSWERS_SILENT'),
-      installRecords: NO_RECORDS,
+      bridgeRecords: NO_RECORDS,
       // Whether an install had a duplicate-install incident in the last
       // 30 minutes (duplicate-installs.js)
       recentIncident: (username, installId) =>
@@ -384,12 +385,12 @@ function createFastAnswers(options = {}) {
     const account = accountOf(username, true);
     if (!account) return;
     account.legacyAt = time;
-    if (!settings.installRecords.enabled()) return;
+    if (!settings.bridgeRecords.enabled()) return;
     if (time - account.legacyWrittenAt < LEGACY_WRITE_MS) return;
     account.legacyWrittenAt = time;
     try {
       Promise.resolve(
-        settings.installRecords.noteLegacy(username, new Date(time))
+        settings.bridgeRecords.noteLegacy(username, new Date(time))
       ).catch(() => {});
     } catch (e) {
       // Kept in memory; written again within the hour
@@ -604,9 +605,9 @@ function createFastAnswers(options = {}) {
     const account = accounts.get(username);
     const hasInstalls =
       Boolean(account) && (account.installs.size > 0 || account.overflow);
-    // Install records not loaded yet: which installs an account has is not
+    // Bridge records not loaded yet: which bridges an account has is not
     // known
-    const membershipKnown = recordsLoaded || !settings.installRecords.enabled();
+    const membershipKnown = recordsLoaded || !settings.bridgeRecords.enabled();
     if (!hasInstalls) {
       if (silent === 'off' || full || !membershipKnown) return null;
       return circuitAnswers(username, time) ? 'not_answering' : null;
@@ -614,7 +615,7 @@ function createFastAnswers(options = {}) {
     if (
       fast === 'off' ||
       !membershipKnown ||
-      !settings.installRecords.enabled()
+      !settings.bridgeRecords.enabled()
     )
       return null;
     if (account.overflow) return null;
@@ -764,16 +765,16 @@ function createFastAnswers(options = {}) {
   // ------------------------------------------------------------ records
 
   async function loadRecordsAsync() {
-    if (!settings.installRecords.enabled()) return;
+    if (!settings.bridgeRecords.enabled()) return;
     try {
-      const list = await settings.installRecords.loadAsync();
+      const list = await settings.bridgeRecords.loadAsync();
       for (const r of list || []) {
         if (!r || typeof r.username !== 'string') continue;
         const account = accountOf(r.username, true);
         if (!account) continue;
         const at =
           r.since instanceof Date ? r.since.getTime() : Number(r.since);
-        if (r.installId === 'legacy') {
+        if (r.bridgeId === 'legacy') {
           const last =
             r.lastTrafficAt instanceof Date
               ? r.lastTrafficAt.getTime()
@@ -785,10 +786,10 @@ function createFastAnswers(options = {}) {
           );
           continue;
         }
-        if (typeof r.installId !== 'string') continue;
+        if (typeof r.bridgeId !== 'string') continue;
         // What this process saw since it started wins
-        if (account.installs.has(r.installId)) continue;
-        const install = installOf(account, r.installId, true);
+        if (account.installs.has(r.bridgeId)) continue;
+        const install = installOf(account, r.bridgeId, true);
         if (!install) continue;
         // An online or unknown record is known as unknown until the
         // replay confirms it, so it keeps its account waiting
@@ -797,7 +798,7 @@ function createFastAnswers(options = {}) {
       }
       recordsLoaded = true;
     } catch (e) {
-      logger.log('warn', '[Fast answers] Could not load install records', {
+      logger.log('warn', '[Fast answers] Could not load bridge records', {
         error: e.message,
       });
       loadTimer = setTimeout(loadRecordsAsync, MINUTE_MS);
@@ -847,7 +848,7 @@ function createFastAnswers(options = {}) {
     return {
       fast: settings.fastMode(),
       silent: settings.silentMode(),
-      installRecords: settings.installRecords.enabled() && recordsLoaded,
+      bridgeRecords: settings.bridgeRecords.enabled() && recordsLoaded,
       settled: view.connected && view.settled,
       // Whether $SYS/broker/uptime was read on this connection
       brokerUptimeRead: Boolean(view.uptimeRead),

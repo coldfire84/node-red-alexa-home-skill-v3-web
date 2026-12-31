@@ -264,6 +264,21 @@ function translator(locale) {
     timeStyle: 'short',
     timeZone: 'UTC',
   });
+  // A day in the week's charts: "Thu 24" in UK English
+  const days = new Intl.DateTimeFormat(intlCode, {
+    weekday: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  // A recent moment in a table: "31 Dec, 01:09" in UK English (UTC)
+  const shortMoments = new Intl.DateTimeFormat(intlCode, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+  });
   const result = {
     locale: code,
     t,
@@ -273,6 +288,8 @@ function translator(locale) {
     formatDate: (d) => dates.format(d instanceof Date ? d : new Date(d)),
     formatDateTime: (d) =>
       moments.format(d instanceof Date ? d : new Date(d)) + ' UTC',
+    formatDay: (d) => days.format(d instanceof Date ? d : new Date(d)),
+    formatShort: (d) => shortMoments.format(d instanceof Date ? d : new Date(d)),
   };
   translators.set(code, result);
   return result;

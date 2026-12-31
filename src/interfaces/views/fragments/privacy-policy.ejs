@@ -28,7 +28,7 @@
 <p><small><%= t('privacy.effective', { date: EFFECTIVE ? formatDate(EFFECTIVE) : '-' }) %></small></p>
 <%# What changed in this version, until the next change -%>
 <ul class="policy-changes">
-  <% ['unused', 'addIn', 'problems', 'emailChange', 'deletion', 'activity'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
+  <% ['unused', 'addIn', 'problems', 'emailChange', 'deletion', 'activity', 'bridges'].forEach(function (k) { %><li><%= P('whatChanged.' + k) %></li><% }) %>
 </ul>
 <p><%= P('intro') %></p>
 
@@ -44,12 +44,14 @@
   [E('lastUsedWhat'), E('lastUsedWhy'), E('basisInterests')],
   [E('addInWhat'), E('addInWhy'), E('basisInterests')],
   [E('activityWhat'), E('activityWhy'), E('basisInterests')],
+  [E('bridgesWhat'), E('bridgesWhy'), E('basisInterests')],
   [E('logsWhat'), E('logsWhy'), E('basisSecurity')],
   [E('codesWhat'), E('codesWhy'), E('basisContract')]
 ]) %>
 <p><%= P('addInMemory') %></p>
 <p><%= P('stats') %></p>
 <p><%= P('noMarketing') %></p>
+<p id="account-history"><%= P('historyUse') %></p>
 <p><%= P('required') %></p>
 
 <h2><%= P('emailsHeading') %></h2>
@@ -88,6 +90,7 @@
   [E('keepAccount'), E('keepAccountFor')],
   [E('keepAddIn'), E('keepAddInFor')],
   [E('keepActivity'), E('keepActivityFor')],
+  [E('keepBridges'), E('keepBridgesFor')],
   [E('keepPrevious'), E('keepPreviousFor')],
   [E('keepTokens'), E('keepTokensFor')],
   [E('keepLogs'), E('keepLogsFor')],

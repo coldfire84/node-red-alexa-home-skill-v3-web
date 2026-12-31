@@ -3,7 +3,7 @@ title: Installera Node-RED-noderna
 summary: Lägg till noderna i Node-RED och logga in med ditt konto.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ Låt **MQTT Hostname** och **Web API Hostname** vara som de är. Du lägger till
 ## Kontrollera att det fungerade {#check}
 
 Under noden ser du en grön prick och **connected**. Om det står **disconnected**, se [Noden visar disconnected](/help/troubleshoot/node-disconnected).
+
+## Uppdatera {#update}
+
+1. Öppna huvudmenyn i Node-RED och välj **Manage palette**.
+2. På fliken **Nodes** letar du upp `node-red-contrib-alexa-smart-home` och väljer **update to** med det nya versionsnumret.
+3. Starta om Node-RED när du blir ombedd. Den nya versionen körs efter omstarten.
+
+När Node-RED har anslutit igen visar **Mina enheter** den nya versionen under **Tillägg**.

@@ -22,6 +22,8 @@ const { commandTopic } = require('../services/mqtt-topics');
 const fastAnswers = require('../services/fast-answers');
 // Per-account history (only with RECORD_TRAFFIC=1)
 const activity = require('../services/activity');
+// Devices Alexa or Google still lists after they were deleted here
+const staleDevices = require('../services/stale-devices');
 const { performance } = require('perf_hooks');
 // AcceptGrant comes from the skill's Lambda, on Amazon's addresses shared by
 // many customers: limited per account once authenticated, and by address
@@ -155,7 +157,13 @@ router.get(
       // Not a device of this account (or not a device number): 404. The
       // Alexa skill answers BRIDGE_UNREACHABLE for any status but 200, so
       // Alexa users see what a 500 gave them
-      if (!device) return res.status(404).send();
+      if (!device) {
+        // An Alexa ReportState for a device deleted here: Alexa is told
+        // again (services/stale-devices.js)
+        if (id !== null && !/^basic /i.test(req.headers.authorization || ''))
+          staleDevices.alexa(req.user, id);
+        return res.status(404).send();
+      }
       // An Alexa ReportState (the add-in reads with basic authentication)
       if (!/^basic /i.test(req.headers.authorization || '')) {
         const account = usage.forUser(req.user).account;
@@ -233,9 +241,18 @@ router.post(
               endpointId: endpointId,
             });
       if (!device) {
-        counts.command('alexa', commandName, 'failed', commandKey, {
-          endpointId: endpointId,
-        });
+        // Not a device of this account: 404, which the skill answers as
+        // NO_SUCH_ENDPOINT. A device id Alexa still lists after it was
+        // deleted here counts on the user's side, and Alexa is told again
+        // (services/stale-devices.js)
+        counts.command(
+          'alexa',
+          commandName,
+          endpointId === null ? 'failed' : 'unknownDevice',
+          commandKey,
+          { endpointId: endpointId }
+        );
+        if (endpointId !== null) staleDevices.alexa(req.user, endpointId);
         return res.status(404).send();
       }
       var where = { endpointId: device.endpointId };

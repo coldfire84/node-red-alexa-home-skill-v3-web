@@ -9,14 +9,17 @@
 // reconnect) and read its own state/, response/ and presence/. From 0.60
 // the app writes the narrow documents at start-up, beside the old ones
 // (src/services/mqtt-topics.js PATTERN_ACLS): command/ and message/ read
-// and subscribe (acc 1 and 4); state/, response/, presence/ and
-// availability/ publish only (acc 2). This script removes the acc 3 ones.
+// and subscribe (acc 1 and 4); state/, response/ and availability/
+// publish only (acc 2). This script removes the acc 3 ones. presence/ had
+// an acc 3 document too; it is retired, and scripts/remove-presence-
+// topic.js deletes its documents whatever their access value, so this
+// script no longer touches it.
 // availability/ is new in 0.60 and never had an acc 3 document: its narrow
 // document is written like the others, and the way back leaves it.
 //
 // --apply, in this order, so accounts never lose access on the way:
 //   1. the narrow documents are written where missing
-//   2. the acc 3 documents of the five patterns are deleted
+//   2. the acc 3 documents of the four patterns are deleted
 //   3. it waits for the broker's ACL cache (BROKER_ACL_CACHE_SECONDS, 30
 //      by default, plus 5 s), so accounts can no longer publish there
 //   4. retained messages are handled, as the service account, at most 50
@@ -44,7 +47,7 @@
 // (its clears would be dropped).
 //
 // The way back (--rollback --apply): the acc 3 documents are written
-// first, then the narrow ones of the five kinds deleted (not
+// first, then the narrow ones of the four kinds deleted (not
 // notification/ or availability/, which are left as they are: neither had
 // an acc 3 document to go back to). Retained messages that were cleared
 // stay cleared.
@@ -127,7 +130,7 @@ const narrowAcls = () => {
   return PATTERN_ACLS.filter((a) => a.topic !== NOTIFICATION_PATTERN);
 };
 const wideAcls = () => topicsModule().WIDE_PATTERN_ACLS;
-// The narrow documents the way back deletes: those of the five kinds that
+// The narrow documents the way back deletes: those of the four kinds that
 // had an acc 3 document (not availability)
 const rollbackAcls = () => {
   const wide = wideAcls().map((a) => a.topic);
@@ -388,7 +391,7 @@ async function applyNarrowAsync(
 
 /**
  * The way back. Dry run: counts. apply: writes the acc 3 documents, then
- * deletes the narrow ones of the five kinds (never notification/ or
+ * deletes the narrow ones of the four kinds (never notification/ or
  * availability/).
  */
 async function rollbackAsync(db, { apply, log }) {

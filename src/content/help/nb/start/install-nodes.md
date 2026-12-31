@@ -3,7 +3,7 @@ title: Installer Node-RED-nodene
 summary: Legg til nodene i Node-RED, og logg på med kontoen din.
 order: 4
 step: 3
-source: 1
+source: 2
 contexts: linking
 ---
 
@@ -32,3 +32,11 @@ La **MQTT Hostname** og **Web API Hostname** være som de er. Du legger til kont
 ## Sjekk at det fungerte {#check}
 
 Under noden ser du en grønn prikk og **connected**. Hvis det står **disconnected**, se [Noden sier disconnected](/help/troubleshoot/node-disconnected).
+
+## Oppdater {#update}
+
+1. I Node-RED åpner du hovedmenyen og velger **Manage palette**.
+2. I fanen **Nodes** finner du `node-red-contrib-alexa-smart-home` og velger **update to** med det nye versjonsnummeret.
+3. Start Node-RED på nytt når du blir bedt om det. Den nye versjonen kjører etter omstarten.
+
+Når Node-RED kobler seg til igjen, viser **Mine enheter** den nye versjonen under **Tillegg**.

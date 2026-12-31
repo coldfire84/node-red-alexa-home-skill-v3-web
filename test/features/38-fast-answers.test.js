@@ -24,7 +24,7 @@ module.exports = async (t, { SRC }) => {
   const { createSubscriptions } = require(path.join(SRC, 'services', 'broker-subscriptions'));
   const topics = require(path.join(SRC, 'services', 'mqtt-topics'));
 
-  // One view with its own clock, client, install records and switches
+  // One view with its own clock, client, bridge records and switches
   function setup({ fast = 'on', silent = 'off', records = true, list = [], incident = () => false, maxAccounts, maxRecords } = {}) {
     const s = { time: 1e12, fast, silent, granted: true, legacyWrites: [], list };
     const client = new EventEmitter();
@@ -45,7 +45,7 @@ module.exports = async (t, { SRC }) => {
       now: () => s.time,
       fastMode: () => s.fast,
       silentMode: () => s.silent,
-      installRecords: store,
+      bridgeRecords: store,
       recentIncident: (u, id) => incident(u, id),
       subscriptionState: () => ({ 'availability/+/+': { state: s.granted ? 'granted' : 'pending' } }),
       serviceUser: () => 'service-account',
@@ -125,7 +125,7 @@ module.exports = async (t, { SRC }) => {
     // Log mode publishes as before; an answer contradicts it
     v.response('alice', 1, 'r2');
     assert.equal(v.count('not_connected', 'log', 'contradicted'), 1);
-    // Works without install records and before the view is settled
+    // Works without bridge records and before the view is settled
     const bare = setup({ records: false });
     assert.equal(bare.rule('bob', 1, { connected: false }), 'not_connected');
     // FAST_ANSWERS off: rule 1 is off too, whatever FAST_ANSWERS_SILENT says
@@ -169,8 +169,8 @@ module.exports = async (t, { SRC }) => {
     assert.equal(w.count('bridge_offline', 'log', 'would_answer'), 1);
   });
 
-  await t.test('waits with no install records, one unknown install, or the view not settled', async () => {
-    // No install records stored: rules 3 to 5 are off
+  await t.test('waits with no bridge records, one unknown install, or the view not settled', async () => {
+    // No bridge records stored: rules 3 to 5 are off
     const none = await ready({ records: false });
     none.online('alice', A, ['1']);
     none.offline('alice', A);
@@ -362,7 +362,7 @@ module.exports = async (t, { SRC }) => {
     // an older add-in answers for the account
     v.state('alice', 1);
     assert.equal(v.rule('alice', 1), 'wait');
-    assert.deepEqual(v.s.legacyWrites.map((w) => w[0]), ['alice'], 'written to the install records');
+    assert.deepEqual(v.s.legacyWrites.map((w) => w[0]), ['alice'], 'written to the bridge records');
     v.advance(6 * DAY);
     assert.equal(v.rule('alice', 1), 'wait', 'legacy traffic in the last 7 days');
     v.state('alice', 1);
@@ -441,7 +441,7 @@ module.exports = async (t, { SRC }) => {
     w.advance(10 * MINUTE);
     w.fa.timedOut('carol');
     assert.equal(w.rule('carol', 1), 'wait', 'one timeout on this connection');
-    // Rule 7 waits until the install records are loaded
+    // Rule 7 waits until the bridge records are loaded
     const x = setup({ fast: 'off', silent: 'on' });
     x.connect();
     x.uptime(3600);
@@ -459,12 +459,12 @@ module.exports = async (t, { SRC }) => {
   await t.test('restart: offline and older add-in records are loaded, online ones are not', async () => {
     const v = setup({
       list: [
-        { username: 'alice', installId: A, status: 'offline', since: new Date(1e12 - 10 * MINUTE) },
-        { username: 'bob', installId: A, status: 'online', since: new Date(1e12 - 10 * MINUTE) },
-        { username: 'carol', installId: 'legacy', status: 'unknown', lastTrafficAt: new Date(1e12 - DAY) },
-        { username: 'carol', installId: A, status: 'offline', since: new Date(1e12 - DAY) },
-        { username: 'dave', installId: A, status: 'offline', since: new Date(1e12 - DAY) },
-        { username: 'erin', installId: A, status: 'unknown', since: new Date(1e12 - DAY) },
+        { username: 'alice', bridgeId: A, status: 'offline', since: new Date(1e12 - 10 * MINUTE) },
+        { username: 'bob', bridgeId: A, status: 'online', since: new Date(1e12 - 10 * MINUTE) },
+        { username: 'carol', bridgeId: 'legacy', status: 'unknown', lastTrafficAt: new Date(1e12 - DAY) },
+        { username: 'carol', bridgeId: A, status: 'offline', since: new Date(1e12 - DAY) },
+        { username: 'dave', bridgeId: A, status: 'offline', since: new Date(1e12 - DAY) },
+        { username: 'erin', bridgeId: A, status: 'unknown', since: new Date(1e12 - DAY) },
       ],
     });
     await v.fa.loadRecordsAsync();
@@ -481,7 +481,7 @@ module.exports = async (t, { SRC }) => {
     assert.equal(v.rule('dave', 2), 'device_not_listed');
     assert.equal(v.rule('erin', 1), 'wait', 'unknown records are not loaded');
     // Before the records are loaded, rules 3 to 5 wait
-    const w = setup({ list: [{ username: 'alice', installId: A, status: 'offline', since: new Date(1e12 - 10 * MINUTE) }] });
+    const w = setup({ list: [{ username: 'alice', bridgeId: A, status: 'offline', since: new Date(1e12 - 10 * MINUTE) }] });
     w.connect();
     w.uptime(3600);
     w.marker();
@@ -644,7 +644,7 @@ module.exports = async (t, { SRC }) => {
       }
     };
     const v = await ready({ fast: 'off', silent: 'on' });
-    // An account with an install record never uses rule 7
+    // An account with a bridge record never uses rule 7
     v.online('alice', A, ['1']);
     v.offline('alice', A);
     v.advance(11 * MINUTE);
