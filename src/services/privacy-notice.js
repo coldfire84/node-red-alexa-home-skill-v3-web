@@ -23,7 +23,8 @@ const { readCookie } = require('./request-language');
 
 const EFFECTIVE = '2027-01-05';
 // 2: account activity history and add-in installs added before 5 Jan 2027
-const REVISION = 2;
+// 3: Node-RED bridge records, and the purpose of account history
+const REVISION = 3;
 const NOTICE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const COOKIE = 'privacy_notice';

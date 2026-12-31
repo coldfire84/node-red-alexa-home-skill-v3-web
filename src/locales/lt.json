@@ -856,7 +856,8 @@
       "problems": "Galime jums rašyti el. paštu apie problemas su jūsų paskyra ar jos Node-RED, ne dažniau kaip kartą per savaitę dėl kiekvienos rūšies problemos.",
       "emailChange": "Kai pakeičiate el. pašto adresą, parašome jūsų ankstesniu adresu ir jį saugome, kol patvirtinsite naująjį.",
       "deletion": "Dabar tiksliai nurodome, ką ištriname, kai jūs ar mes ištriname jūsų paskyrą, ką po to dar trumpai saugome ir kaip paprašyti savo duomenų kopijos.",
-      "activity": "Saugome jūsų paskyros veiklos istoriją iki 30 dienų, kad parodytume, ką paslauga atliko jums, ir padėtume išspręsti problemas."
+      "activity": "Saugome jūsų paskyros veiklos istoriją iki 30 dienų, kad parodytume, ką paslauga atliko jums, ir padėtume išspręsti problemas.",
+      "bridges": "Saugome kiekvieno jūsų Node-RED tilto įrašą, kad galėtume iš karto atsakyti Alexa ir Google Home, kai tiltas atsijungęs, ir parodyti jums skiltyje „Mano įrenginiai“, kurie tiltai prisijungę."
     },
     "intro": "Šiame pranešime paaiškinama, kokius jūsų asmens duomenis saugo {{brand}} (paslauga adresu {{fqdn}}), kodėl juos saugo, kiek laiko juos laiko ir kokias teises turite.",
     "whoHeading": "Kas mes esame",
@@ -876,6 +877,8 @@
     "lastUsedWhy": "Kad rastume nenaudojamas paskyras ir galėtume jas ištrinti, ir kad pagalbos kontroliniame sąraše parodytume, kurie nustatymo žingsniai atlikti",
     "addInWhat": "Priedo versija, kurią naudoja kiekvienas jūsų Node-RED diegimas, kada kiekvienas jų paskutinį kartą buvo prisijungęs ir kada paskutinį kartą rašėme jums apie problemą su jūsų Node-RED",
     "addInWhy": "Kad prieš keisdami paslaugą matytume, kurios priedo versijos naudojamos, rastume jūsų Node-RED ryšio problemas ir ribotume, kaip dažnai jums apie jas rašome",
+    "bridgesWhat": "Kiekvieno Node-RED tilto (kiekvieno Node-RED diegimo su 0.5 ar naujesne priedo versija) įrašas: atsitiktinis ID, kurį sukuria priedas, jo priedo versija, kiek įrenginių jis pranešė, ar jis prisijungęs ir nuo kada, kada jis pirmą kartą matytas ir kada jis buvo prisijungęs per paskutines 30 dienų. Jame nėra įrenginių pavadinimų.",
+    "bridgesWhy": "Kad gerai teiktume paslaugą. Kai tiltas atsijungęs, paslauga iš karto atsako Alexa ir Google Home, užuot vertusi jas laukti atsakymo, kuris negali ateiti. Kad parodytume jums skiltyje „Mano įrenginiai“, kurie jūsų tiltai prisijungę.",
     "logsWhat": "Serverio, tarpinio serverio ir MQTT tarpininko žurnalai: IP adresas, laikas, užklaustas adresas, naršyklės tipas ir kai kuriose eilutėse jūsų naudotojo vardas",
     "logsWhy": "Kad paslauga būtų saugi, sustabdytume piktnaudžiavimą, pavyzdžiui, pakartotinius bandymus prisijungti, ir taisytume gedimus",
     "codesWhat": "Trumpalaikės nuorodos ir kodai el. pašto patvirtinimui, slaptažodžio atkūrimui ir Alexa ar Google Home susiejimui",
@@ -955,7 +958,7 @@
     "rightRestrict": "reikalauti apriboti jų naudojimą",
     "rightPortable": "gauti savo duomenis perkeliamu formatu",
     "rightComplain": "pateikti skundą mums ir ICO",
-    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais. Tai apima paskutinio naudojimo datas, Node-RED priedo duomenis, jūsų paskyros veiklos istoriją, žurnalus ir naudojimo sumas. Parašykite mums, ir mes nustosime juos naudoti, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
+    "object": "<strong>Jūs turite teisę nesutikti</strong>, kad naudotume jūsų duomenis, kai remiamės teisėtais interesais. Tai apima paskutinio naudojimo datas, Node-RED priedo duomenis, jūsų paskyros veiklos istoriją, jūsų Node-RED tiltų įrašus, žurnalus ir naudojimo sumas. Parašykite mums, ir mes nustosime juos naudoti, nebent turime svarią priežastį, pavyzdžiui, tiriame piktnaudžiavimą.",
     "howTo": "Norėdami pasinaudoti bet kuria iš šių teisių, rašykite <a href=\"mailto:{{email}}\">{{email}}</a> iš savo paskyros el. pašto adreso. Atsakome per vieną mėnesį. Jei paprašysite savo duomenų kopijos, ją išsiųsime tuo adresu per tą patį mėnesį kaip JSON failą. Paskyrą galite ištrinti patys skiltyje Mano paskyra arba paprašyti, kad ją ištrintume mes.",
     "complaintsHeading": "Skundai",
     "complaints": "Jei esate nepatenkinti tuo, kaip naudojame jūsų duomenis, pirmiausia praneškite mums <a href=\"mailto:{{email}}\">{{email}}</a>. Skundo gavimą patvirtiname per 30 dienų.",
@@ -969,9 +972,12 @@
     "keepDeletedId": "Ištrintos paskyros vidinis ID",
     "keepDeletedIdFor": "60 dienų",
     "activityWhat": "Jūsų paskyros veiklos istorija: kiek komandų, būsenos atnaujinimų ir įrenginių sąrašo užklausų ji apdorojo kiekvieną dieną, o naujausių komandų atveju – kada jos buvo vykdytos, ar į jas buvo atsakyta ir kiek laiko jos užtruko. Niekada ne jūsų srautų ar pranešimų turinys.",
-    "activityWhy": "Kad parodytume, ką paslauga atliko jūsų paskyrai, padėtume išsiaiškinti lėtas ar neįvykdytas komandas, rastume gedimus ir suprastume srautą, kad galėtume teikti paslaugą",
+    "activityWhy": "Kad parodytume jums skiltyje „Mano paskyra“, kaip paslauga veikia jūsų paskyrai, kad jūs ir pagalbos tarnyba matytumėte, kodėl komanda buvo lėta ar nepavyko, ir tai ištaisytumėte. Ją taip pat naudojame paslaugos gedimams rasti.",
+    "historyUse": "Savo paskyros istoriją galite matyti skiltyje „Mano paskyra“, o savo tiltų įrašus skiltyje „Mano įrenginiai“. Nė vieno iš jų nenaudojame rinkodarai ar profiliavimui.",
     "keepActivity": "Paskyros veiklos istorija",
-    "keepActivityFor": "Iki 30 dienų, vėliau tik kaip anoniminių kasdienių sumų dalis"
+    "keepActivityFor": "Iki 30 dienų, vėliau tik kaip anoniminių kasdienių sumų dalis",
+    "keepBridges": "Node-RED tiltų įrašai",
+    "keepBridgesFor": "Iki 90 dienų po to, kai tiltas paskutinį kartą buvo prisijungęs, arba kol ištrinsite paskyrą"
   },
   "terms": {
     "heading": "CB-Net paslaugų teikimo sąlygos",
