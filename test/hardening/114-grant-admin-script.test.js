@@ -254,7 +254,7 @@ module.exports = async (t, { SRC }) => {
         ]) {
           const r = await run(args);
           assert.equal(r.status, 1, args.join(' '));
-          assert.match(r.stderr, /another run is changing the admin role\. Nothing was changed/, args.join(' '));
+          assert.match(r.stderr, /another run is changing the admin role \(its lock is 0 min \d+ s old\)\. Nothing was changed/, args.join(' '));
           private_(r);
         }
         assert.deepEqual(await snapshot(), before, 'nothing changed');
@@ -266,11 +266,28 @@ module.exports = async (t, { SRC }) => {
       }
     });
 
-    await t.test('an expired lock is taken over; the lock is released after a change and after a refusal', async () => {
+    await t.test('an old lock is never taken over by itself; --break-lock breaks only an old one; the lock is released after a change and after a refusal', async () => {
       const settings = db.db.collection('settings');
       const LOCK = 'admin-role-change';
-      await settings.insertOne({ _id: LOCK, at: new Date(Date.now() - 6 * 60 * 1000), holder: 'a-killed-run' });
-      const r = await run(['--email', 'qz-owner-new@example.test', '--apply']);
+      // A young lock: refused even with --break-lock
+      await settings.insertOne({ _id: LOCK, at: new Date(Date.now() - 60 * 1000), holder: 'a-young-run' });
+      const before = await snapshot();
+      const young = await run(['--email', 'qz-owner-new@example.test', '--break-lock', '--apply']);
+      assert.equal(young.status, 1);
+      assert.match(young.stderr, /the lock is only 1 min \d+ s old.*--break-lock removes a lock older than 5 min only/);
+      assert.equal((await settings.findOne({ _id: LOCK })).holder, 'a-young-run');
+      // An old lock (a run stopped after its count): refused without --break-lock
+      await settings.updateOne({ _id: LOCK }, { $set: { at: new Date(Date.now() - 6 * 60 * 1000), holder: 'a-stopped-run' } });
+      const old = await run(['--email', 'qz-owner-new@example.test', '--apply']);
+      assert.equal(old.status, 1);
+      assert.match(old.stderr, /its lock is 6 min \d+ s old\)\. Nothing was changed\..*give --break-lock/);
+      assert.equal((await settings.findOne({ _id: LOCK })).holder, 'a-stopped-run', 'not taken over');
+      assert.deepEqual(await snapshot(), before);
+      // --status and --prepare-rollback take no lock, so no --break-lock
+      assert.equal((await run(['--status', '--break-lock'])).status, 2);
+      assert.equal((await run(['--prepare-rollback', '--break-lock'])).status, 2);
+      // With --break-lock it is removed and the run goes on
+      const r = await run(['--email', 'qz-owner-new@example.test', '--break-lock', '--apply']);
       assert.equal(r.status, 0, r.stderr);
       assert.equal((await accounts.findOne({ username: 'qz-owner-new' })).admin, true);
       assert.equal(await settings.countDocuments({ _id: LOCK }), 0, 'released after the change');

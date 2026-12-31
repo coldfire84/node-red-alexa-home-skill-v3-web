@@ -7,8 +7,10 @@
 // Every change that can alter which admin accounts can sign in holds one
 // lock (the settings document admin-role-change) from its count to its
 // change, so two runs never both pass the last-admin check. A second run
-// refuses and changes nothing. A lock older than 5 minutes is taken over
-// (a run that was killed). Output is counts only: never a username or an
+// refuses, says how old the lock is, and changes nothing. A lock is never
+// taken over by itself: a run that was stopped may still resume. After an
+// interrupted run, --break-lock removes a lock older than 5 minutes and
+// goes on; it refuses to break a younger one. Output is counts only: never a username or an
 // address.
 ///////////////////////////////////////////////////////////////////////////
 const config = require('../../src/config/settings');
@@ -294,26 +296,48 @@ async function removeAsync(o, out, { by }) {
   return 0;
 }
 
+// How old a lock is, in words: "7 min 5 s"
+const ageText = (ms) =>
+  Math.floor(ms / 60000) + ' min ' + (Math.floor(ms / 1000) % 60) + ' s';
+
 /**
- * Runs fn holding the admin role lock: taken with one atomic write that
- * succeeds only while the lock is free or expired, and always released
- * (only by its holder) when fn ends. A Refusal when another run holds it.
+ * Runs fn holding the admin role lock: taken with one atomic insert that
+ * succeeds only while no lock exists, and always released (only by its
+ * holder) when fn ends. A Refusal, with the lock's age, when it is held.
+ * A held lock is never taken over by itself: with breakLock, one older
+ * than LOCK_MS is removed first; a younger one is refused even then.
  */
-async function withLockAsync(settings, fn) {
+async function withLockAsync(settings, fn, { breakLock = false } = {}) {
   const holder = require('crypto').randomBytes(8).toString('hex');
-  const now = new Date();
-  try {
-    await settings.findOneAndUpdate(
-      { _id: LOCK_ID, at: { $lt: new Date(now.getTime() - LOCK_MS) } },
-      { $set: { at: now, holder } },
-      { upsert: true }
-    );
-  } catch (e) {
-    if (e && e.code === 11000)
+  const takeAsync = async () => {
+    try {
+      await settings.insertOne({ _id: LOCK_ID, at: new Date(), holder });
+      return null;
+    } catch (e) {
+      if (!(e && e.code === 11000)) throw e;
+      return (await settings.findOne({ _id: LOCK_ID })) || { at: new Date() };
+    }
+  };
+  let held = await takeAsync();
+  if (held) {
+    const age = Math.max(0, Date.now() - new Date(held.at).getTime());
+    const old = age >= LOCK_MS;
+    if (!breakLock)
       throw new Refusal(
-        'refused: another run is changing the admin role. Nothing was changed. Try again when it has finished.'
+        'refused: another run is changing the admin role (its lock is ' + ageText(age) +
+          ' old). Nothing was changed. Try again when it has finished.' +
+          (old ? ' If that run was interrupted and has stopped, give --break-lock.' : '')
       );
-    throw e;
+    if (!old)
+      throw new Refusal(
+        'refused: the lock is only ' + ageText(age) +
+          ' old, so another run may still be changing the admin role. Nothing was changed. --break-lock removes a lock older than 5 min only.'
+      );
+    // Only the lock that was seen, not one taken since
+    await settings.deleteOne({ _id: LOCK_ID, holder: held.holder, at: held.at });
+    held = await takeAsync();
+    if (held)
+      throw new Refusal('refused: another run took the lock. Nothing was changed.');
   }
   try {
     return await fn();
@@ -327,7 +351,7 @@ async function withLockAsync(settings, fn) {
  * when locked) and writes its lines to standard output. Resolves fn's exit
  * status.
  */
-async function connectedAsync(fn, writeOut, { locked = false } = {}) {
+async function connectedAsync(fn, writeOut, { locked = false, breakLock = false } = {}) {
   require('dotenv').config({
     path: path.join(__dirname, '..', '..', '.env'),
     quiet: true,
@@ -341,7 +365,7 @@ async function connectedAsync(fn, writeOut, { locked = false } = {}) {
   try {
     await mongoose.connection.asPromise();
     if (!locked) return await fn(out);
-    return await withLockAsync(mongoose.connection.collection('settings'), () => fn(out));
+    return await withLockAsync(mongoose.connection.collection('settings'), () => fn(out), { breakLock });
   } finally {
     if (lines.length)
       await new Promise((resolve) => writeOut(lines.join('\n') + '\n', resolve));

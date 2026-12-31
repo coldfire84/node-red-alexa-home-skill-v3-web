@@ -15,7 +15,17 @@ service. Do not use an everyday account that holds devices.
 Run these in the web container. `add` and `remove` are dry runs that
 change nothing until you add `--apply`. Output is counts only. Only one
 change to the admin role runs at a time: a second run at the same moment
-refuses and changes nothing. Try it again when the first has finished.
+refuses, says how old the lock is, and changes nothing. Try it again when
+the first has finished.
+
+### If a run was interrupted
+
+A run that is stopped part way can leave its lock behind, and then every
+later run refuses. The lock is never taken over by itself, because a
+stopped run may still resume. First make sure no other run is still going
+(no `admin-role.js` or `grant-admin.js` process in the web container).
+Then repeat your command with `--break-lock`. It removes a lock older
+than 5 minutes and goes on. It refuses to break a younger lock.
 
 ### List
 

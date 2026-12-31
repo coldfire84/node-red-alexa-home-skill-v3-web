@@ -140,7 +140,7 @@ module.exports = async (t, { SRC }) => {
       assert.equal(await admin('qa-second'), false);
     });
 
-    await t.test('a held lock refuses add and remove, which change nothing; list still runs; an expired lock is taken over', async () => {
+    await t.test('a held lock refuses add and remove, which change nothing; list still runs; only --break-lock breaks an old lock', async () => {
       await settings.insertOne({ _id: 'admin-role-change', at: new Date(), holder: 'another-run' });
       try {
         const before = await snapshot();
@@ -150,13 +150,22 @@ module.exports = async (t, { SRC }) => {
         ]) {
           const r = await run(...args);
           assert.equal(r.status, 1, args.join(' '));
-          assert.match(r.stderr, /another run is changing the admin role\. Nothing was changed/);
+          assert.match(r.stderr, /another run is changing the admin role \(its lock is 0 min \d+ s old\)\. Nothing was changed/);
         }
         assert.deepEqual(await snapshot(), before);
         assert.equal((await run('list')).status, 0);
         assert.equal((await settings.findOne({ _id: 'admin-role-change' })).holder, 'another-run');
+        const young = await run('add', '--email', 'qa-first@example.test', '--break-lock', '--apply');
+        assert.equal(young.status, 1);
+        assert.match(young.stderr, /the lock is only 0 min \d+ s old/);
+        assert.deepEqual(await snapshot(), before);
         await settings.updateOne({ _id: 'admin-role-change' }, { $set: { at: new Date(Date.now() - 6 * 60 * 1000) } });
-        const r = await run('add', '--email', 'qa-first@example.test', '--apply');
+        const old = await run('add', '--email', 'qa-first@example.test', '--apply');
+        assert.equal(old.status, 1);
+        assert.match(old.stderr, /its lock is 6 min \d+ s old.*give --break-lock/);
+        assert.deepEqual(await snapshot(), before, 'an old lock is not taken over');
+        assert.equal((await run('list', '--break-lock')).status, 2);
+        const r = await run('add', '--email', 'qa-first@example.test', '--break-lock', '--apply');
         assert.equal(r.status, 0, r.stderr);
         assert.equal(await admin('qa-first'), true);
         assert.equal(await settings.countDocuments({ _id: 'admin-role-change' }), 0, 'released after the change');

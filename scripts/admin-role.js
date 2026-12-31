@@ -20,8 +20,9 @@
 //
 // add and remove are dry runs that change nothing unless --apply is given
 // (--dry-run may be given to say so). Only one change to the admin role
-// runs at a time (scripts/lib/admin-role-change.js): a second run refuses
-// and changes nothing. Output is counts only: never a username or an
+// runs at a time (scripts/lib/admin-role-change.js): a second run refuses,
+// says how old the lock is, and changes nothing. After an interrupted run,
+// --break-lock removes a lock older than 5 minutes and goes on. Output is counts only: never a username or an
 // address. Exit status: 0 done (or nothing to do); 1 refused or failed;
 // 2 usage error.
 'use strict';
@@ -37,7 +38,7 @@ const {
 
 const BY = 'admin-role.js';
 const USAGE =
-  'Usage: node scripts/admin-role.js list | add --email <address> [--dry-run | --apply] | remove --email <address> [--allow-no-admin] [--dry-run | --apply]';
+  'Usage: node scripts/admin-role.js list | add --email <address> [--break-lock] [--dry-run | --apply] | remove --email <address> [--allow-no-admin] [--break-lock] [--dry-run | --apply]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -45,12 +46,12 @@ function parse(argv) {
   if (!['list', 'add', 'remove'].includes(action))
     throw new UsageError('give an action: list, add or remove');
   const o = parseArgs(argv.slice(1), {
-    flags: ['--apply', '--dry-run', '--allow-no-admin'],
+    flags: ['--apply', '--dry-run', '--allow-no-admin', '--break-lock'],
     options: { '--email': 'text' },
   });
   o.action = action;
   if (action === 'list') {
-    if (o.email || o.apply || o['dry-run'] || o['allow-no-admin'])
+    if (o.email || o.apply || o['dry-run'] || o['allow-no-admin'] || o['break-lock'])
       throw new UsageError('list takes no option');
     return o;
   }
@@ -94,6 +95,7 @@ function main(o, writeOut) {
   }[o.action];
   return connectedAsync((out) => run(o, out), writeOut, {
     locked: o.action !== 'list',
+    breakLock: o['break-lock'],
   });
 }
 

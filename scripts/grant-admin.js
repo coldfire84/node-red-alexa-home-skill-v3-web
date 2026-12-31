@@ -41,7 +41,8 @@
 // which admin accounts can sign in, so only one of them runs at a time:
 // each holds a lock (the settings document admin-role-change) from its
 // count to its change, and a second run refuses and changes nothing. A
-// lock older than 5 minutes is taken over (a run that was killed).
+// lock is never taken over by itself. After an interrupted run,
+// --break-lock removes a lock older than 5 minutes and goes on.
 //
 // --dry-run may be given to say so; it is the default. Output is counts
 // only: never a username or an address. Exit status: 0 done (or nothing to
@@ -70,7 +71,7 @@ const BY = 'grant-admin.js';
 const LOCKED_MODES = ['grant', 'rollback', 'legacy-superuser', 'finish-cutover'];
 
 const USAGE =
-  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback [--allow-no-admin] | --legacy-superuser] [--dry-run | --apply] | --finish-cutover [--dry-run | --apply] | --prepare-rollback [--dry-run | --apply]';
+  'Usage: node scripts/grant-admin.js --status | --email <address> [--rollback [--allow-no-admin] | --legacy-superuser] [--break-lock] [--dry-run | --apply] | --finish-cutover [--break-lock] [--dry-run | --apply] | --prepare-rollback [--dry-run | --apply]';
 
 /** The checked options, or a UsageError. Reads nothing else. */
 function parse(argv) {
@@ -84,6 +85,7 @@ function parse(argv) {
       '--legacy-superuser',
       '--finish-cutover',
       '--prepare-rollback',
+      '--break-lock',
     ],
     options: { '--email': 'text' },
   });
@@ -102,6 +104,8 @@ function parse(argv) {
     throw new UsageError('--status takes no other option');
   if (o['finish-cutover'] && (o.rollback || o['legacy-superuser']))
     throw new UsageError('--finish-cutover takes only --dry-run or --apply');
+  if (o['break-lock'] && !(o.email || o['finish-cutover']))
+    throw new UsageError('--break-lock goes with --email or --finish-cutover only');
   o.mode = o.status
     ? 'status'
     : o['prepare-rollback']
@@ -221,6 +225,7 @@ function main(o, writeOut) {
   }[o.mode];
   return connectedAsync((out) => run(o, out), writeOut, {
     locked: LOCKED_MODES.includes(o.mode),
+    breakLock: o['break-lock'],
   });
 }
 
