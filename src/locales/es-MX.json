@@ -29,7 +29,10 @@
     "intro": "Ingresa la dirección de correo electrónico con la que te registraste. Te enviaremos un nuevo enlace de verificación."
   },
   "account": {
-    "deleteData": "Esto elimina de inmediato tu cuenta, tus dispositivos y todos tus demás datos, como explica la <a href=\"{{privacy}}\">política de privacidad</a>. No se puede deshacer."
+    "deleteData": "Esto elimina de inmediato tu cuenta, tus dispositivos y todos tus demás datos, como explica la <a href=\"{{privacy}}\">política de privacidad</a>. No se puede deshacer.",
+    "activity": {
+      "kept": "El historial de actividad de la cuenta se conserva 30 días para que tú y el equipo de soporte puedan ver por qué una orden fue lenta o falló."
+    }
   },
   "devices": {
     "add": "Agregar dispositivo",

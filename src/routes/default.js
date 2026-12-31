@@ -76,6 +76,9 @@ const devicesRevision = require('../services/devices-revision');
 const lastSeen = require('../services/last-seen');
 const bridges = require('../services/bridges');
 const bridgeView = require('../services/bridge-view');
+const activity = require('../services/activity');
+const recentCommands = require('../services/recent-commands');
+const accountActivity = require('../services/account-activity');
 const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
@@ -1113,8 +1116,35 @@ router.get(
       // sendPageViewUid(req.path, 'My Account', req.ip, req.user.username, req.headers['user-agent']);
       //outputSessionID(req, "/my-account");
       var user = await Account.findOne({ username: req.user.username });
+      // Account history (services/account-activity.js), for ordinary
+      // accounts while it is recorded
+      var history = null;
+      if (activity.settings.enabled() && !adminRole.isOperator(user)) {
+        try {
+          var [days, names] = await Promise.all([
+            activity.readAsync(user._id),
+            Devices.find({ username: user.username })
+              .select('endpointId friendlyName')
+              .lean(),
+          ]);
+          history = {
+            figures: accountActivity.figuresOf(days),
+            recent: accountActivity.lastCommands(
+              recentCommands.read(user._id),
+              names
+            ),
+            lifetime: user.lifetime || null,
+          };
+        } catch (e) {
+          // The rest of the page still shows
+          logger.log('warn', '[Account] Could not read account history');
+        }
+      }
       res.render('pages/account', {
         user: publicAccount(user),
+        history,
+        partsSvg: accountActivity.partsSvg,
+        slowestPart: accountActivity.slowestPart,
         acc: true,
         brand: process.env.BRAND,
         title: req.t('titles.account') + ' | ' + process.env.BRAND,

@@ -263,6 +263,10 @@
     {
       "key": "devices.bridges.colAddIn",
       "note": "The add-in version column of the Node-RED bridges on My Devices."
+    },
+    {
+      "key": "account.activity.heading",
+      "note": "The account history section of My Account."
     }
   ],
   "notLabels": {

@@ -126,7 +126,26 @@
     "deleteHeading": "Eliminar a sua conta",
     "emailNotVerified": "Este endereço não está verificado. Abra a ligação no e-mail que enviámos para ele.",
     "sendNewLink": "Enviar uma nova ligação",
-    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail."
+    "currentPasswordHelp": "Necessária para alterar o seu endereço de e-mail.",
+    "activity": {
+      "lead": "Nos últimos 30 dias, o serviço transmitiu <b>{{updates}}</b> atualizações de estado do seu Node-RED e <b>{{commands}}</b> comandos de voz e da aplicação.",
+      "lifetime": "Desde {{date}}, transmitiu <b>{{updates}}</b> atualizações de estado.",
+      "timeNote": "Comando médio, desde que chega ao serviço até à resposta.",
+      "partNodeRed": "O seu Node-RED e dispositivo",
+      "slowest": {
+        "node_red": "A maior parte do tempo está no seu Node-RED, o que inclui a sua ligação, o seu fluxo e o dispositivo."
+      },
+      "slowLink": "O que torna um comando lento",
+      "lastNote": "Os últimos 20 ficam em memória e são apagados quando o serviço é reiniciado.",
+      "lastNone": "Nenhum comando desde o último reinício do serviço.",
+      "lastCaption": "Os seus últimos comandos",
+      "deletedDevice": "Dispositivo eliminado",
+      "result": {
+        "late": "Resposta demasiado tarde"
+      },
+      "kept": "O histórico da conta é guardado durante 30 dias para que você e o suporte possam ver porque é que um comando foi lento ou falhou.",
+      "howWeUse": "Como o utilizamos"
+    }
   },
   "devices": {
     "verifyWarning": "<strong>Atenção!</strong> Tem de verificar a sua conta! Aceda a <a href=\"{{url}}\">{{url}}</a> para gerar o código de verificação de e-mail e concluir o processo.",
