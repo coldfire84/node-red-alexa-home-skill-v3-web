@@ -36,6 +36,12 @@
 //       service account can no longer sign in to the website. Refused
 //       while no admin account exists.
 //
+// Granting, --rollback, --legacy-superuser and --finish-cutover change
+// which admin accounts can sign in, so only one of them runs at a time:
+// each holds a lock (the settings document admin-role-change) from its
+// count to its change, and a second run refuses and changes nothing. A
+// lock older than 5 minutes is taken over (a run that was killed).
+//
 // --dry-run may be given to say so; it is the default. Output is counts
 // only: never a username or an address. Exit status: 0 done (or nothing to
 // do); 1 refused or failed; 2 usage error.
@@ -100,6 +106,11 @@ const SIGN_IN_ADMINS = {
   active: { $ne: false },
   'deleting.at': null,
 };
+
+// The lock on changes to the admin role (see the header)
+const LOCK_ID = 'admin-role-change';
+const LOCK_MS = 5 * 60 * 1000;
+const LOCKED_MODES = ['grant', 'rollback', 'legacy-superuser', 'finish-cutover'];
 
 class Refusal extends Error {
   constructor(message) {
@@ -450,6 +461,34 @@ async function prepareRollbackAsync(o, out) {
   }
 }
 
+/**
+ * Runs fn holding the admin role lock: taken with one atomic write that
+ * succeeds only while the lock is free or expired, and always released
+ * (only by its holder) when fn ends. A Refusal when another run holds it.
+ */
+async function withLockAsync(settings, fn) {
+  const holder = require('crypto').randomBytes(8).toString('hex');
+  const now = new Date();
+  try {
+    await settings.findOneAndUpdate(
+      { _id: LOCK_ID, at: { $lt: new Date(now.getTime() - LOCK_MS) } },
+      { $set: { at: now, holder } },
+      { upsert: true }
+    );
+  } catch (e) {
+    if (e && e.code === 11000)
+      throw new Refusal(
+        'refused: another grant-admin.js run is changing the admin role. Nothing was changed. Try again when it has finished.'
+      );
+    throw e;
+  }
+  try {
+    return await fn();
+  } finally {
+    await settings.deleteOne({ _id: LOCK_ID, holder });
+  }
+}
+
 async function main(o, writeOut) {
   require('dotenv').config({
     path: path.join(__dirname, '..', '.env'),
@@ -471,7 +510,8 @@ async function main(o, writeOut) {
       'finish-cutover': finishCutoverAsync,
       'prepare-rollback': prepareRollbackAsync,
     }[o.mode];
-    return await run(o, out);
+    if (!LOCKED_MODES.includes(o.mode)) return await run(o, out);
+    return await withLockAsync(mongoose.connection.collection('settings'), () => run(o, out));
   } finally {
     if (lines.length)
       await new Promise((resolve) => writeOut(lines.join('\n') + '\n', resolve));
