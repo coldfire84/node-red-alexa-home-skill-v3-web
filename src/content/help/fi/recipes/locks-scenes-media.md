@@ -2,7 +2,7 @@
 title: "Lukot, tilanteet ja media"
 summary: Lukitse ja avaa, käynnistä tilanteita ja ohjaa televisioita ja vahvistimia.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-Komento on `Activate`, ja `msg.payload` on `"ON"`. Tilanteilla ei ole tilaa: älä kytke niitä tilasolmuun.
+Komento on `Activate`, ja `msg.payload` on `"ON"`. Tilanteilla ei ole tilaa: tilasolmu ohittaa ne.
 
 ## Lukot {#locks}
 
@@ -33,8 +33,22 @@ Google vaatii lukoille PIN-koodin: katso [huoneet ja PIN-koodit](/help/devices/r
 | Rajapinta | msg.command | msg.payload |
 |---|---|---|
 | Tulolähde | `SelectInput` | `HDMI1`–`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Kanava | `ChangeChannel` | numero tai nimi tekstinä: `"101"`, `"BBC 1"` |
+| Kanava | `ChangeChannel`, `SkipChannels` | numero tai nimi tekstinä: `"101"`, `"BBC 1"`; `SkipChannels`-komennolla montako kanavaa siirrytään: `1`, `-1` |
 | Toisto | `Play`, `Pause`, `Stop`, `Next` ja muut | sama kuin msg.command |
 | Kaiutin | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` tai `-10`, `"ON"` tai `"OFF"` |
 
-Tulolähde, kanava, toisto ja mykistys toimivat vain Alexan kanssa; Google voi asettaa ja muuttaa äänenvoimakkuutta.
+Tulolähde, kanava, äänenvoimakkuus ja mykistys toimivat Alexan ja Googlen kanssa. Google vaihtaa kanavia numerolla. Toisto toimii vain Alexan kanssa.
+
+Kaiutin (perus) -rajapinnalla ei ole komentoa `SetVolume`. Alexa nostaa tai laskee äänenvoimakkuutta askelin, yleensä 10 kerrallaan, kun et sano kuinka paljon.
+
+### Tulolähteet {#inputs}
+
+| Sano | msg.payload |
+|---|---|
+| "HDMI 1"–"HDMI 4" | `HDMI1`–`HDMI4` |
+| "Phono" (Googlella myös "record player") | `phono` |
+| "Aux 1" (Googlella myös "audio 1") | `audio1` |
+| "Aux 2" (Googlella myös "audio 2") | `audio2` |
+| "Media player" (Googlella myös "Chromecast") | `chromecast` |
+
+Google saa nämä nimet vain englanniksi. Raportoi tulolähde tilana samalla arvolla, esimerkiksi `{ "input": "HDMI1" }`.

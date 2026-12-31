@@ -2,12 +2,12 @@
 title: Las órdenes son lentas o fallan
 summary: Qué muestra la sección Actividad de Mi cuenta y qué cambiar.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Mi cuenta** tiene una sección **Actividad** con tus últimas 20 órdenes y en qué se va el tiempo de una orden media. Alexa deja de esperar a los 1,5 segundos y Google Home a los 2 segundos, así que una respuesta lenta y una fallida suelen tener la misma causa.
+**Mi cuenta** tiene una sección **Actividad** con tus últimas 20 órdenes y en qué se va el tiempo de una orden media. Las órdenes deberían responderse en menos de 1 segundo. Alexa deja de esperar a los 1,5 segundos aproximadamente y Google Home a los 2 segundos, así que una respuesta lenta y una fallida suelen tener la misma causa.
 
 ## En qué se va el tiempo {#parts}
 

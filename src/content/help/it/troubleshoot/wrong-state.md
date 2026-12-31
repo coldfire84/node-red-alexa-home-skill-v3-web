@@ -2,7 +2,7 @@
 title: L'app mostra lo stato sbagliato
 summary: Quando l'app Alexa o Google mostra spenta una luce accesa, o una temperatura vecchia.
 order: 3
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -10,7 +10,7 @@ Le app mostrano l'ultimo stato segnalato dal tuo flow. Se è sbagliato, il flow 
 
 1. **Segnala stato è attivo** per il dispositivo? Consulta [Segnalare lo stato](/help/state/report-state).
 2. **Il nodo di stato riceve la modifica?** Aggiungi un nodo debug prima del nodo di stato. Le modifiche fatte sul dispositivo stesso (il suo pulsante, un timer) richiedono un aggiornamento fuori banda dal tuo flow.
-3. **Il messaggio ha il formato giusto?** Deve essere `msg.payload.state` con i nomi e i valori giusti. Consulta i [messaggi di stato](/help/reference/state-messages). Cerca avvisi nella barra laterale di debug di Node-RED.
+3. **Il messaggio ha il formato giusto?** Deve essere `msg.payload.state` con i nomi e i valori giusti. Consulta i [messaggi di stato](/help/reference/state-messages). Cerca avvisi nella barra laterale di debug di Node-RED: il nodo di stato dice cosa correggere, ad esempio `brightness must be a whole number from 0 to 100; got 500`.
 4. **`msg.acknowledge` è true?** Con Auto Acknowledge disattivato, i comandi arrivano con `false` e il loro stato non viene segnalato.
-5. **Variazioni relative:** "più luminosa" o "alza la temperatura" non vengono trasformate in stato. Segnala invece il valore risultante.
-6. **Lo stesso valore due volte:** un aggiornamento identico al precedente viene scartato, quindi piccole modifiche ripetute possono andare perse. Segnala il risultato (`volume: 40`), non una variazione (`volumeDelta: 5`).
+5. **Variazioni relative:** per "più luminosa" o "alza la temperatura", il nodo di stato aggiunge la variazione all'ultimo stato che ha segnalato. Dopo l'avvio di Node-RED, o quando un deploy riavvia i nodi, non conosce ancora quello stato. Invia una volta dal tuo flow lo stato reale del dispositivo, e di nuovo dopo ogni modifica fatta sul dispositivo stesso.
+6. **Lo stesso valore due volte:** una ripetizione dell'ultimo stato inviato dal tuo flow viene scartata, e gli aggiornamenti a meno di mezzo secondo l'uno dall'altro vengono uniti. Quando puoi, segnala il risultato (`volume: 40`) invece di una variazione (`volumeDelta: 5`), così l'app mostra il valore reale.

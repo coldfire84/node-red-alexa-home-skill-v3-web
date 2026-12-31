@@ -2,7 +2,7 @@
 title: Enhetstyper og hva hver assistent støtter
 summary: Velg riktig type og riktige grensesnitt, og se hva Alexa og Google gjør med dem.
 order: 1
-source: 2
+source: 3
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -45,21 +45,46 @@ Eksemplene er på engelsk, slik du sier dem til Alexa. Til Google sier du det sa
 | Termostat | "Set Thermostat to 21 degrees" | Ja | Ja |
 | Lås | "Lock Front Door" | Ja | Ja, med valgfri PIN-kode |
 | Scene | "Turn on Movie Night" | Ja | Ja |
-| Inngang | "Change the input to HDMI 1 on AV Receiver" | Ja | Sendes ikke videre til Node-RED |
-| Kanal | "Change channel to 101 on Lounge TV" | Ja | Sendes ikke videre til Node-RED |
+| Inngang | "Change the input to HDMI 1 on AV Receiver" | Ja | Ja |
+| Kanal | "Change channel to 101 on Lounge TV" | Ja | Etter nummer |
 | Avspilling | "Pause Kitchen TV" | Ja | Nei |
-| Høyttaler | "Set the volume on AV Receiver to 50" | Ja | Bare volum |
+| Høyttaler | "Set the volume on AV Receiver to 50" | Ja | Volum og lyd av |
 | Høyttaler (enkel) | "Turn up the volume on AV Receiver" | Ja | Nei |
 | Kontaktsensor | "Is Kitchen Window open?" | Ja | Nei |
 | Bevegelsessensor | Starter en rutine i Alexa | Ja | Nei |
 | Temperatursensor | "What is the temperature in the Lounge?" | Ja | Nei |
 
-"Sendes ikke videre til Node-RED": tjenesten mottar disse kommandoene fra Google, men de nåværende Node-RED-nodene (versjon 0.4.68) sender dem ikke videre til flyten din, og viser i stedet advarselen "Google Assistant command unsupported!". Bruk Alexa for dem.
+Versjon 0.5.0 av Node-RED-nodene sender alle kommandoene i denne tabellen videre til flyten din, uansett hvilken assistent som sender dem. Se [meldinger for hvert grensesnitt](/help/reference/messages) for hva som kommer fram. Navnene på inngangene står under [TV-er og receivere](/help/recipes/locks-scenes-media#inputs).
 
 ## Greit å vite {#notes}
 
-- **Termostater** trenger modusen Varme eller Kjøling (Alexa krever én av dem). Google bruker alltid grader Celsius, uansett hvilken skala du velger, så bruk Celsius for en termostat du styrer med Google.
+- **Termostater** har én måltemperatur. Termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke. De trenger modusen Varme eller Kjøling (Alexa krever én av dem). Google bruker alltid grader Celsius, uansett hvilken skala du velger, så bruk Celsius for en termostat du styrer med Google.
 - **Område** går fra 0 (lukket) til 100 (åpen) for persienner, og fra 0 til 10 for andre enheter, med lav (1), middels (5) og høy (10).
 - **Fargetemperatur** trenger et område i hele kelvin fra 1000 til 10000. Alexas navngitte nyanser går fra 2200 (varmhvit) til 7000 (kaldhvit).
+- **Høyttaler (enkel)** kan ikke settes til et bestemt volum. Alexa skrur opp eller ned i trinn, vanligvis 10 når du ikke sier hvor mange.
 - **Sensorer** tar ikke imot kommandoer. Slå på Rapporter status og send statusen deres fra flyten din.
 - Alexas funksjoner varierer mellom land og språk. Amazon viser dem i sin [liste over grensesnitt](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
+
+## Navn i dokumentasjonen til Alexa og Google {#names}
+
+Amazon og Google har hvert sitt navn på hvert grensesnitt. Bruk disse navnene for å slå dem opp i utviklerdokumentasjonen til [Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) og [Google](https://developers.home.google.com/cloud-to-cloud/traits).
+
+| Grensesnitt | Alexa-grensesnitt | Google-trait |
+|---|---|---|
+| Strøm | `Alexa.PowerController` | `OnOff` |
+| Lysstyrke | `Alexa.BrightnessController` | `Brightness` |
+| Farge | `Alexa.ColorController` | `ColorSetting` |
+| Fargetemperatur | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| Prosent | `Alexa.PercentageController` | ingen |
+| Område | `Alexa.RangeController` | `OpenClose` (persienner), `FanSpeed` (vifter og termostater) |
+| Termostat | `Alexa.ThermostatController`, én måltemperatur | `TemperatureSetting` |
+| Lås | `Alexa.LockController` | `LockUnlock` |
+| Scene | `Alexa.SceneController` | `Scene` |
+| Inngang | `Alexa.InputController` | `InputSelector` |
+| Kanal | `Alexa.ChannelController` | `Channel` |
+| Avspilling | `Alexa.PlaybackController` | `MediaState`, som ikke har noen kommandoer |
+| Høyttaler | `Alexa.Speaker` | `Volume` |
+| Høyttaler (enkel) | `Alexa.StepSpeaker` | ingen |
+| Kontaktsensor | `Alexa.ContactSensor` | ingen |
+| Bevegelsessensor | `Alexa.MotionSensor` | ingen |
+| Temperatursensor | `Alexa.TemperatureSensor` | ingen |

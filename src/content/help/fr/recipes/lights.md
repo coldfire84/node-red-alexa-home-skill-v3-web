@@ -2,7 +2,7 @@
 title: "Lumières : allumer, éteindre et luminosité"
 summary: Allumez et éteignez une lumière, réglez sa luminosité et affichez son état dans les applications Alexa et Google.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Chaque message contient aussi `msg.name` (le nom de l'appareil) et `msg.acknowle
 
 ## Afficher l'état de la lumière {#state}
 
-Le flux envoie aussi chaque commande au nœud d'état, pour que les applications Alexa et Google affichent la lumière allumée ou éteinte, avec la luminosité que vous avez réglée. Les changements relatifs (« plus lumineux ») ne sont pas convertis en état : pour les afficher, signalez depuis votre flux la luminosité réelle de la lumière (voir [Signaler l'état](/help/state/report-state)).
+Le flux envoie aussi chaque commande au nœud d'état, pour que les applications Alexa et Google affichent la lumière allumée ou éteinte, avec la luminosité que vous avez réglée. Pour « plus lumineux » et « baisse », le nœud d'état ajoute la variation à la dernière luminosité qu'il a signalée. Après le démarrage de Node-RED, il ne connaît pas encore la luminosité : signalez donc depuis votre flux la luminosité réelle de la lumière quand vous le pouvez (voir [Signaler l'état](/help/state/report-state)).

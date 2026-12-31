@@ -2,7 +2,7 @@
 title: "Pedir ajuda"
 summary: Onde perguntar, o que incluir e o que deixar de fora.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Pergunte no [repositório do GitHub](https://github.com/coldfire84/node-red-alex
 ## Inclua {#include}
 
 - O que você falou ou fez, o que esperava e o que aconteceu.
-- As versões do Node-RED e dos nós (o log do Node-RED mostra as duas ao iniciar).
+- As versões do Node-RED e dos nós. A janela de edição de cada nó mostra a versão dele na parte de baixo, e o log do Node-RED mostra as duas.
 - A mensagem de um nó debug configurado para mostrar a mensagem completa.
 - Os avisos da barra lateral de depuração e do log do Node-RED.
 

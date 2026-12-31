@@ -2,7 +2,7 @@
 title: "Persienner och fläktar"
 summary: Öppna, stäng och ställ in läget för persienner; ställ in fläkthastigheter.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Det här flödet är för en persienn med Tasmota-styrning (shutter). Det hålle
 
 ## Fläktar {#fans}
 
-Med Google kommer en fläkts hastighet som text från `"S1"` till `"S10"`; gör om den till ett tal innan du rapporterar den som `rangeValue`. Om fläkten har gränssnittet Ström, rapportera en avstängd fläkt med `power`, inte med hastigheten 0.
+Med Google kommer en fläkts hastighet som text från `"S1"` till `"S10"`. Kopplad direkt till statusnoden rapporteras den som `rangeValue` 1 till 10. I status som ditt flöde bygger själv gör du först om den till ett tal. Om fläkten har gränssnittet Ström, rapportera en avstängd fläkt med `power`, inte med hastigheten 0.

@@ -2,7 +2,7 @@
 title: Serrures, scènes et multimédia
 summary: Verrouiller et déverrouiller, lancer des scènes, et piloter téléviseurs et amplificateurs.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-La commande est `Activate` avec `msg.payload` `"ON"`. Les scènes n'ont pas d'état : ne les reliez pas à un nœud d'état.
+La commande est `Activate` avec `msg.payload` `"ON"`. Les scènes n'ont pas d'état : un nœud d'état les ignore.
 
 ## Serrures {#locks}
 
@@ -33,8 +33,22 @@ Google exige un code PIN pour les serrures : consultez [Pièces et codes PIN](/h
 | Interface | msg.command | msg.payload |
 |---|---|---|
 | Entrée | `SelectInput` | de `HDMI1` à `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Chaîne | `ChangeChannel` | le numéro ou le nom, sous forme de texte : `"101"`, `"BBC 1"` |
+| Chaîne | `ChangeChannel`, `SkipChannels` | le numéro ou le nom, sous forme de texte : `"101"`, `"BBC 1"` ; pour `SkipChannels`, de combien de chaînes avancer ou reculer : `1`, `-1` |
 | Lecture | `Play`, `Pause`, `Stop`, `Next` et d'autres | identique à msg.command |
 | Enceinte | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` ou `-10`, `"ON"` ou `"OFF"` |
 
-L'entrée, la chaîne, la lecture et la coupure du son fonctionnent uniquement avec Alexa ; Google peut régler et modifier le volume.
+L'entrée, la chaîne, le volume et la coupure du son fonctionnent avec Alexa et Google. Google change de chaîne par numéro. La lecture fonctionne uniquement avec Alexa.
+
+Enceinte (basique) n'a pas de `SetVolume`. Alexa monte ou baisse le volume par paliers, généralement de 10 si vous ne dites pas de combien.
+
+### Entrées {#inputs}
+
+| Vous dites | msg.payload |
+|---|---|
+| « HDMI 1 » à « HDMI 4 » | de `HDMI1` à `HDMI4` |
+| « Phono » (avec Google, aussi « record player ») | `phono` |
+| « Aux 1 » (avec Google, aussi « audio 1 ») | `audio1` |
+| « Aux 2 » (avec Google, aussi « audio 2 ») | `audio2` |
+| « Media player » (avec Google, aussi « Chromecast ») | `chromecast` |
+
+Google reçoit ces noms uniquement en anglais. Signalez l'entrée comme état avec la même valeur, par exemple `{ "input": "HDMI1" }`.

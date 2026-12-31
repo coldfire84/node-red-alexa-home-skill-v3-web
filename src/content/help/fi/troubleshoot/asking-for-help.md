@@ -2,7 +2,7 @@
 title: Avun pyytäminen
 summary: Mistä kysyä, mitä kertoa ja mitä jättää pois.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Kysy tämän palvelun [GitHub-repositoriossa](https://github.com/coldfire84/node
 ## Kerro {#include}
 
 - Mitä sanoit tai teit, mitä odotit ja mitä tapahtui.
-- Node-REDin ja solmujen versiot (Node-REDin loki näyttää ne käynnistyksen yhteydessä).
+- Node-REDin ja solmujen versiot. Kunkin solmun muokkausikkunan alareunassa näkyy sen versio, ja Node-REDin loki näyttää molemmat.
 - Viesti debug-solmusta, joka on asetettu näyttämään koko viestin.
 - Varoitukset Node-REDin debug-sivupalkista ja lokista.
 

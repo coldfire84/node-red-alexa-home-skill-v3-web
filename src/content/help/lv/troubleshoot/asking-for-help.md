@@ -2,7 +2,7 @@
 title: Kā lūgt palīdzību
 summary: Kur jautāt, ko norādīt un ko neiekļaut.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Jautājiet šī pakalpojuma [GitHub repozitorijā](https://github.com/coldfire84
 ## Norādiet {#include}
 
 - Ko teicāt vai darījāt, ko gaidījāt un kas notika.
-- Node-RED un mezglu versijas (Node-RED žurnāls tās parāda startējot).
+- Node-RED un mezglu versijas. Katra mezgla rediģēšanas loga apakšā redzama tā versija, un Node-RED žurnāls rāda abas.
 - Ziņojumu no debug mezgla, kas iestatīts rādīt visu ziņojumu.
 - Brīdinājumus no Node-RED atkļūdošanas sānjoslas un žurnāla.
 

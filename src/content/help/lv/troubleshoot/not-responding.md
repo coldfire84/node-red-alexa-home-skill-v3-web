@@ -2,7 +2,7 @@
 title: Alexa saka, ka ierīce neatbild
 summary: Pārbaudes secībā – vienai ierīcei vai visām.
 order: 1
-source: 3
+source: 4
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -10,7 +10,7 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 Vispirms sašauriniet problēmu.
 
 - **Pārstājušas darboties visas ierīces?** Sāciet ar 1.–3. pārbaudi, kas attiecas uz kontu un Node-RED savienojumu.
-- **Viena ierīce?** Sāciet ar 4.–6. pārbaudi, kas attiecas uz šīs ierīces plūsmu.
+- **Viena ierīce?** Sāciet ar 4.–7. pārbaudi, kas attiecas uz šīs ierīces plūsmu.
 - **Nekad nav darbojies?** Vēlreiz secīgi izejiet cauri sadaļai [Darba sākšana](/help/start).
 
 ## 1. Pārbaudiet, vai mezgls ir savienots {#connected}
@@ -30,7 +30,7 @@ Atveriet Alexa vai Google Home lietotni un pārbaudiet, vai prasme vai pakalpoju
 
 ## 4. Pārbaudiet, vai mezgls apstiprina komandu {#acknowledge}
 
-Kad **Auto Acknowledge** ir izslēgts, jūsu plūsmai jāatbild 2 sekunžu laikā, citādi Alexa saka, ka ierīce neatbild. Ieslēdziet to atpakaļ vai skatiet [komandu apstiprināšana](/help/state/acknowledge).
+Kad **Auto Acknowledge** ir izslēgts, jūsu plūsmai jāatbild 1 sekundes laikā. Alexa pārtrauc gaidīt pēc aptuveni 1,5 sekundēm un Google pēc 2 sekundēm, un tad saka, ka ierīce neatbild. Ieslēdziet to atpakaļ vai skatiet [komandu apstiprināšana](/help/state/acknowledge).
 
 ## 5. Pārbaudiet iestatījumu Ziņot stāvokli {#report-state}
 
@@ -40,6 +40,12 @@ Ja **Ziņot stāvokli** ir ieslēgts, bet jūsu plūsma nekad nesūta stāvokli,
 
 Alexa jauno nosaukumu izmanto dažas sekundes pēc saglabāšanas. Pārbaudiet, vai nosaukums, ko sakāt, sakrīt ar nosaukumu lapā **Manas ierīces**, un atjauniniet rutīnas, kurās bija vecais.
 
+## 7. Pārbaudiet savu MQTT brokeri {#local-broker}
+
+Ja jūsu ierīces izmanto MQTT, brokerim jūsu mājas tīklā (piemēram, Mosquitto) jādarbojas. Ja tas nedarbojas, komanda sasniedz Node-RED, bet ne ierīci. Paskatieties zem saviem mezgliem **mqtt in** un **mqtt out**: kamēr brokeris darbojas, tajos redzams **connected**.
+
 ## Ja joprojām nedarbojas {#still}
+
+Izlasiet Node-RED žurnālu. Mezgli tajā raksta, ko tie dara, un brīdinājumi pasaka, kas nogāja greizi. Tas redzams terminālī, kurā darbojas Node-RED, vai, ja izmantojat Docker, palaidiet `docker logs -f` ar sava Node-RED konteinera nosaukumu.
 
 Pārbaudiet, vai neesat sasniedzis kādu [ierobežojumu](/help/troubleshoot/limits), pēc tam skatiet [kā lūgt palīdzību](/help/troubleshoot/asking-for-help).

@@ -2,7 +2,7 @@
 title: "Lys: på, av og lysstyrke"
 summary: Slå et lys på og av, still inn lysstyrken, og vis statusen i Alexa- og Google-appen.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Hver melding har også `msg.name` (navnet på enheten) og `msg.acknowledge`. Se 
 
 ## Vis statusen til lyset {#state}
 
-Flyten sender også hver kommando til statusnoden, så Alexa- og Google-appen viser lyset som på eller av og med lysstyrken du valgte. Relative endringer ("brighter") blir ikke gjort om til status: for å vise dem rapporterer du den faktiske lysstyrken fra flyten din (se [rapportere status](/help/state/report-state)).
+Flyten sender også hver kommando til statusnoden, så Alexa- og Google-appen viser lyset som på eller av og med lysstyrken du valgte. For "brighter" og "dim" legger statusnoden endringen til lysstyrken den sist rapporterte. Etter at Node-RED har startet, vet den ikke lysstyrken ennå, så rapporter den faktiske lysstyrken til lyset fra flyten din når du kan (se [rapportere status](/help/state/report-state)).

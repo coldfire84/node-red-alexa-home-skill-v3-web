@@ -2,7 +2,7 @@
 title: "Cerraduras, escenas y multimedia"
 summary: Cierra y abre cerraduras, activa escenas y controla televisores y receptores.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-La orden es `Activate` con `msg.payload` `"ON"`. Las escenas no tienen estado: no las conectes a un nodo de estado.
+La orden es `Activate` con `msg.payload` `"ON"`. Las escenas no tienen estado: un nodo de estado las ignora.
 
 ## Cerraduras {#locks}
 
@@ -33,8 +33,22 @@ Google necesita un PIN para las cerraduras: consulta [habitaciones y códigos PI
 | Interfaz | msg.command | msg.payload |
 |---|---|---|
 | Entrada | `SelectInput` | de `HDMI1` a `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Canal | `ChangeChannel` | el número o el nombre, como texto: `"101"`, `"BBC 1"` |
+| Canal | `ChangeChannel`, `SkipChannels` | el número o el nombre, como texto: `"101"`, `"BBC 1"`; en `SkipChannels`, cuántos canales moverse: `1`, `-1` |
 | Reproducción | `Play`, `Pause`, `Stop`, `Next` y otras | lo mismo que msg.command |
 | Bocina | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` o `-10`, `"ON"` o `"OFF"` |
 
-La entrada, el canal, la reproducción y el silencio solo funcionan con Alexa; Google puede fijar y cambiar el volumen.
+La entrada, el canal, el volumen y el silencio funcionan con Alexa y Google. Google cambia de canal por número. La reproducción solo funciona con Alexa.
+
+Bocina (básica) no tiene `SetVolume`. Alexa la sube o la baja por pasos, normalmente de 10 cuando no dices cuántos.
+
+### Entradas {#inputs}
+
+| Dices | msg.payload |
+|---|---|
+| “HDMI 1” a “HDMI 4” | `HDMI1` a `HDMI4` |
+| “Phono” (Google también “record player”) | `phono` |
+| “Aux 1” (Google también “audio 1”) | `audio1` |
+| “Aux 2” (Google también “audio 2”) | `audio2` |
+| “Media player” (Google también “Chromecast”) | `chromecast` |
+
+Google recibe estos nombres solo en inglés. Informa de la entrada como estado con el mismo valor, por ejemplo `{ "input": "HDMI1" }`.

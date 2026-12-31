@@ -2,11 +2,11 @@
 title: "Termostatos: temperatura e modo"
 summary: Defina uma temperatura desejada e um modo, e mostre a temperatura do cômodo.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato (adicione Sensor de temperatura para informar a temperatura do cômodo). Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**.
+**Tipo de dispositivo:** Termostato/climatização. **Interface:** Termostato (adicione Sensor de temperatura para informar a temperatura do cômodo). Escolha os modos que o seu aquecimento tem; Aquecer ou Resfriar é obrigatório. Ative **Informar estado**. Um termostato tem uma única temperatura desejada: termostatos com temperaturas desejadas separadas para aquecer e resfriar não são aceitos.
 
 ```warning
 O Google sempre usa graus Celsius, seja qual for a escala definida no dispositivo. Use Celsius em um termostato controlado pelo Google.
@@ -42,4 +42,8 @@ A função guarda a temperatura desejada e o modo, informa os dois como estado e
 | "aumente a temperatura" (só Alexa) | `AdjustTargetTemperature` | `1` ou `-1` |
 | "coloque no modo aquecer" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` ou `ON` (só Google) |
 
-Os comandos da Alexa também trazem `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; mudanças relativas não são verificadas, então respeite os limites do seu aquecimento na função.
+Os comandos de temperatura também trazem `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT` da Alexa, sempre `CELSIUS` do Google. Uma temperatura fora do intervalo definido para o dispositivo é recusada antes de chegar ao seu fluxo; mudanças relativas não são verificadas, então respeite os limites do seu aquecimento na função.
+
+## O modo Ligado {#on}
+
+Ligado é um modo do Google. Quando o Google liga um termostato, o seu fluxo recebe `SetThermostatMode` com `ON`. Para o Google, isso quer dizer "volte ao modo de antes de ser desligado". O nó de estado não aceita `ON` como `thermostatMode`, então não informe esse valor. Volte o seu aquecimento ao último modo e informe esse modo, como `HEAT`. O fluxo acima faz isso.

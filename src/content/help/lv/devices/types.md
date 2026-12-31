@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 2
+source: 3
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -43,21 +43,46 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Termostats | "Set Thermostat to 21 degrees" | Jā | Jā |
 | Slēdzene | "Lock Front Door" | Jā | Jā, ar neobligātu PIN |
 | Aina | "Turn on Movie Night" | Jā | Jā |
-| Ievade | "Change the input to HDMI 1 on AV Receiver" | Jā | Netiek nodots uz Node-RED |
-| Kanāls | "Change channel to 101 on Lounge TV" | Jā | Netiek nodots uz Node-RED |
+| Ievade | "Change the input to HDMI 1 on AV Receiver" | Jā | Jā |
+| Kanāls | "Change channel to 101 on Lounge TV" | Jā | Pēc numura |
 | Atskaņošana | "Pause Kitchen TV" | Jā | Nē |
-| Skaļrunis | "Set the volume on AV Receiver to 50" | Jā | Tikai skaļums |
+| Skaļrunis | "Set the volume on AV Receiver to 50" | Jā | Skaļums un skaņas izslēgšana |
 | Skaļrunis (vienkāršs) | "Turn up the volume on AV Receiver" | Jā | Nē |
 | Kontakta sensors | "Is Kitchen Window open?" | Jā | Nē |
 | Kustības sensors | Palaiž Alexa rutīnu | Jā | Nē |
 | Temperatūras sensors | "What is the temperature in the Lounge?" | Jā | Nē |
 
-"Netiek nodots uz Node-RED": pakalpojums šīs Google komandas saņem, bet pašreizējie Node-RED mezgli (versija 0.4.68) tās nenodod jūsu plūsmai, un tā vietā rāda brīdinājumu "Google Assistant command unsupported!". Tām izmantojiet Alexa.
+Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu neatkarīgi no tā, kurš asistents to sūta. Ko saņemat, skatiet [katras saskarnes ziņojumos](/help/reference/messages). Ievažu nosaukumi ir sadaļā [Televizori un uztvērēji](/help/recipes/locks-scenes-media#inputs).
 
 ## Kas jāzina {#notes}
 
-- **Termostatiem** vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
+- **Termostatiem** ir viena mērķa temperatūra. Termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti. Tiem vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
 - **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
+- **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos, parasti par 10, ja nepasakāt, par cik.
 - **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
 - Alexa funkcijas atšķiras atkarībā no valsts un valodas. Amazon tās uzskaita savā [saskarņu sarakstā](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
+
+## Nosaukumi Alexa un Google dokumentācijā {#names}
+
+Amazon un Google katrai saskarnei ir savs nosaukums. Pēc šiem nosaukumiem meklējiet tās [Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) un [Google](https://developers.home.google.com/cloud-to-cloud/traits) izstrādātāju dokumentācijā.
+
+| Saskarne | Alexa saskarne | Google īpašība |
+|---|---|---|
+| Barošana | `Alexa.PowerController` | `OnOff` |
+| Spilgtums | `Alexa.BrightnessController` | `Brightness` |
+| Krāsa | `Alexa.ColorController` | `ColorSetting` |
+| Krāsu temperatūra | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| Procenti | `Alexa.PercentageController` | nav |
+| Diapazons | `Alexa.RangeController` | `OpenClose` (žalūzijas), `FanSpeed` (ventilatori un termostati) |
+| Termostats | `Alexa.ThermostatController`, viena iestatītā vērtība | `TemperatureSetting` |
+| Slēdzene | `Alexa.LockController` | `LockUnlock` |
+| Aina | `Alexa.SceneController` | `Scene` |
+| Ievade | `Alexa.InputController` | `InputSelector` |
+| Kanāls | `Alexa.ChannelController` | `Channel` |
+| Atskaņošana | `Alexa.PlaybackController` | `MediaState`, kurai nav komandu |
+| Skaļrunis | `Alexa.Speaker` | `Volume` |
+| Skaļrunis (vienkāršs) | `Alexa.StepSpeaker` | nav |
+| Kontakta sensors | `Alexa.ContactSensor` | nav |
+| Kustības sensors | `Alexa.MotionSensor` | nav |
+| Temperatūras sensors | `Alexa.TemperatureSensor` | nav |

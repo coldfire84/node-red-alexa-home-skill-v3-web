@@ -2,12 +2,12 @@
 title: Comandos lentos ou que falham
 summary: O que a secção Atividade em A minha conta mostra e o que alterar.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**A minha conta** tem uma secção **Atividade** com os seus últimos 20 comandos e onde é gasto o tempo de um comando médio. A Alexa deixa de esperar ao fim de 1,5 segundos e o Google Home ao fim de 2 segundos, por isso uma resposta lenta e uma que falhou têm muitas vezes a mesma causa.
+**A minha conta** tem uma secção **Atividade** com os seus últimos 20 comandos e onde é gasto o tempo de um comando médio. Os comandos devem ser respondidos em 1 segundo. A Alexa deixa de esperar ao fim de cerca de 1,5 segundos e o Google Home ao fim de 2 segundos, por isso uma resposta lenta e uma que falhou têm muitas vezes a mesma causa.
 
 ## Onde é gasto o tempo {#parts}
 

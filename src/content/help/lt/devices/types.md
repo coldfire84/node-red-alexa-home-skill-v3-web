@@ -2,7 +2,7 @@
 title: Įrenginių tipai ir ką palaiko kiekvienas asistentas
 summary: Pasirinkite tinkamą tipą ir sąsajas ir sužinokite, ką su jais daro Alexa ir Google.
 order: 1
-source: 2
+source: 3
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -43,21 +43,46 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 | Termostatas | „Set Thermostat to 21 degrees“ | Taip | Taip |
 | Užraktas | „Lock Front Door“ | Taip | Taip, su pasirenkamu PIN |
 | Scena | „Turn on Movie Night“ | Taip | Taip |
-| Įvestis | „Change the input to HDMI 1 on AV Receiver“ | Taip | Neperduodama į Node-RED |
-| Kanalas | „Change channel to 101 on Lounge TV“ | Taip | Neperduodama į Node-RED |
+| Įvestis | „Change the input to HDMI 1 on AV Receiver“ | Taip | Taip |
+| Kanalas | „Change channel to 101 on Lounge TV“ | Taip | Pagal numerį |
 | Atkūrimas | „Pause Kitchen TV“ | Taip | Ne |
-| Garsiakalbis | „Set the volume on AV Receiver to 50“ | Taip | Tik garsumas |
+| Garsiakalbis | „Set the volume on AV Receiver to 50“ | Taip | Garsumas ir nutildymas |
 | Garsiakalbis (paprastas) | „Turn up the volume on AV Receiver“ | Taip | Ne |
 | Kontaktinis jutiklis | „Is Kitchen Window open?“ | Taip | Ne |
 | Judesio jutiklis | Paleidžia Alexa rutiną | Taip | Ne |
 | Temperatūros jutiklis | „What is the temperature in the Lounge?“ | Taip | Ne |
 
-„Neperduodama į Node-RED“: paslauga šias Google komandas gauna, tačiau dabartiniai Node-RED mazgai (versija 0.4.68) jų neperduoda į jūsų srautą, o vietoj to rodo įspėjimą „Google Assistant command unsupported!“. Joms naudokite Alexa.
+Node-RED mazgų versija 0.5.0 perduoda kiekvieną šios lentelės komandą į jūsų srautą, kad ir kuris asistentas ją siųstų. Kas atkeliauja, rasite [kiekvienos sąsajos pranešimuose](/help/reference/messages). Įvesčių pavadinimai pateikti skyriuje [Televizoriai ir imtuvai](/help/recipes/locks-scenes-media#inputs).
 
 ## Ką verta žinoti {#notes}
 
-- **Termostatams** reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
+- **Termostatai** turi vieną tikslinę temperatūrą. Termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi. Jiems reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
 - **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
 - **Spalvos temperatūrai** reikia diapazono sveikaisiais kelvinais nuo 1000 iki 10000. Alexa įvardyti atspalviai yra nuo 2200 (šilta balta) iki 7000 (šalta balta).
+- **Garsiakalbiui (paprastam)** negalima nustatyti garsumo. Alexa jį pagarsina arba patylina žingsniais, paprastai po 10, kai nepasakote, kiek.
 - **Jutikliai** komandų nepriima. Įjunkite **Pranešti būseną** ir siųskite jų būseną iš savo srauto.
 - Alexa funkcijos skiriasi pagal šalį ir kalbą. Amazon jas pateikia savo [sąsajų sąraše](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
+
+## Pavadinimai Alexa ir Google dokumentacijoje {#names}
+
+Amazon ir Google kiekvienai sąsajai turi savo pavadinimą. Pagal šiuos pavadinimus jų ieškokite [Alexa](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) ir [Google](https://developers.home.google.com/cloud-to-cloud/traits) kūrėjų dokumentacijoje.
+
+| Sąsaja | Alexa sąsaja | Google savybė |
+|---|---|---|
+| Maitinimas | `Alexa.PowerController` | `OnOff` |
+| Ryškumas | `Alexa.BrightnessController` | `Brightness` |
+| Spalva | `Alexa.ColorController` | `ColorSetting` |
+| Spalvos temperatūra | `Alexa.ColorTemperatureController` | `ColorSetting` |
+| Procentai | `Alexa.PercentageController` | nėra |
+| Diapazonas | `Alexa.RangeController` | `OpenClose` (žaliuzės), `FanSpeed` (ventiliatoriai ir termostatai) |
+| Termostatas | `Alexa.ThermostatController`, viena nustatytoji vertė | `TemperatureSetting` |
+| Užraktas | `Alexa.LockController` | `LockUnlock` |
+| Scena | `Alexa.SceneController` | `Scene` |
+| Įvestis | `Alexa.InputController` | `InputSelector` |
+| Kanalas | `Alexa.ChannelController` | `Channel` |
+| Atkūrimas | `Alexa.PlaybackController` | `MediaState`, kuri neturi komandų |
+| Garsiakalbis | `Alexa.Speaker` | `Volume` |
+| Garsiakalbis (paprastas) | `Alexa.StepSpeaker` | nėra |
+| Kontaktinis jutiklis | `Alexa.ContactSensor` | nėra |
+| Judesio jutiklis | `Alexa.MotionSensor` | nėra |
+| Temperatūros jutiklis | `Alexa.TemperatureSensor` | nėra |

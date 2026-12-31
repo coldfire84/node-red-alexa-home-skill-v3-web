@@ -2,7 +2,7 @@
 title: "Capteurs : température, mouvement et contact"
 summary: Envoyez les mesures des capteurs à Alexa, pour les demander ou pour lancer des routines Alexa.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Trois rangées, une par capteur. Chacune écoute un topic Tasmota et envoie la m
 | Température | `{ "temperature": 21.5 }` dans l'unité de l'appareil |
 | Mouvement | `{ "motion": "DETECTED" }` ou `"NOT_DETECTED"` |
 | Contact | `{ "contact": "DETECTED" }` (ouvert) ou `"NOT_DETECTED"` (fermé) |
+
+Amazon demande au moins 30 secondes entre le `DETECTED` et le `NOT_DETECTED` d'un détecteur de mouvement (voir [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Beaucoup de capteurs attendent ce temps d'eux-mêmes. Si le vôtre revient plus tôt, retardez `NOT_DETECTED` dans votre flux, par exemple avec un nœud trigger.
 
 Pour la plupart des automatisations, Node-RED lui-même est plus rapide et plus fiable qu'une routine Alexa : utilisez Alexa quand vous voulez qu'elle parle ou qu'elle pilote des appareils que seule Alexa connaît.

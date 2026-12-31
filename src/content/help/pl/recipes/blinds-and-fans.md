@@ -2,7 +2,7 @@
 title: "Rolety i wentylatory"
 summary: Otwieraj, zamykaj i ustawiaj rolety; ustawiaj biegi wentylatorów.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Ten przepływ jest dla rolety sterowanej przez Tasmotę w trybie shutter. Zapami
 
 ## Wentylatory {#fans}
 
-Z Google bieg wentylatora przychodzi jako tekst od `"S1"` do `"S10"`; zamień go na liczbę, zanim zgłosisz go jako `rangeValue`. Jeśli wentylator ma interfejs Zasilanie, wyłączony wentylator zgłaszaj przez `power`, a nie jako bieg 0.
+Z Google bieg wentylatora przychodzi jako tekst od `"S1"` do `"S10"`. Gdy podłączysz go bezpośrednio do węzła stanu, jest zgłaszany jako `rangeValue` od 1 do 10. W stanie, który tworzy Twój przepływ, najpierw zamień go na liczbę. Jeśli wentylator ma interfejs Zasilanie, wyłączony wentylator zgłaszaj przez `power`, a nie jako bieg 0.

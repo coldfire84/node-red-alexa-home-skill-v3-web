@@ -2,7 +2,7 @@
 title: Confirmar comandos
 summary: Diga à Alexa e ao Google se um comando funcionou, em vez de o dar como certo.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Se quiser verificar que o dispositivo fez mesmo o que lhe foi pedido (um portão
 3. Envie-a para um nó **alexa-smart-home-v3-resp**.
 
 ```warning
-A resposta tem de chegar ao serviço até 2 segundos depois do comando. Se chegar mais tarde, a Alexa ou o Google dizem que o dispositivo não está a responder.
+Responda até 1 segundo depois do comando. A Alexa deixa de esperar ao fim de cerca de 1,5 segundos e o Google ao fim de 2 segundos, e depois dizem que o dispositivo não está a responder. Um nó de resposta que recebe uma resposta tardia mostra um aviso no Node-RED.
 ```
 
 Com Auto Acknowledge desativado, as mensagens chegam com `msg.acknowledge` definido como `false`. Defina-o como `true` também antes de chegarem a um nó de estado, senão o respetivo estado não é comunicado.

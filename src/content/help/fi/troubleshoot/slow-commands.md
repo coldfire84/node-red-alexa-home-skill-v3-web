@@ -2,12 +2,12 @@
 title: Komennot ovat hitaita tai epäonnistuvat
 summary: Mitä Oma tili -sivun Toiminta-osio näyttää ja mitä voit muuttaa.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Oma tili** -sivulla on **Toiminta**-osio, jossa näkyvät viimeiset 20 komentoasi ja se, mihin keskimääräisen komennon aika kuluu. Alexa lopettaa odottamisen 1,5 sekunnin ja Google Home 2 sekunnin jälkeen, joten hitaalla ja epäonnistuneella vastauksella on usein sama syy.
+**Oma tili** -sivulla on **Toiminta**-osio, jossa näkyvät viimeiset 20 komentoasi ja se, mihin keskimääräisen komennon aika kuluu. Komentoihin pitäisi vastata 1 sekunnin kuluessa. Alexa lopettaa odottamisen noin 1,5 sekunnin ja Google Home 2 sekunnin jälkeen, joten hitaalla ja epäonnistuneella vastauksella on usein sama syy.
 
 ## Mihin aika kuluu {#parts}
 

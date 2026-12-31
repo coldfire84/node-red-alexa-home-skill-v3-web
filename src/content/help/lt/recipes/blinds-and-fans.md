@@ -2,7 +2,7 @@
 title: "Žaliuzės ir ventiliatoriai"
 summary: Atidarykite, uždarykite ir nustatykite žaliuzių padėtį; nustatykite ventiliatoriaus greitį.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ related: devices/types, reference/messages
 
 ## Ventiliatoriai {#fans}
 
-Su Google ventiliatoriaus greitis atkeliauja kaip tekstas nuo `"S1"` iki `"S10"`; prieš pranešdami jį kaip `rangeValue`, paverskite jį skaičiumi. Jei ventiliatorius turi sąsają Maitinimas, išjungtą ventiliatorių praneškite per `power`, o ne greičiu 0.
+Su Google ventiliatoriaus greitis atkeliauja kaip tekstas nuo `"S1"` iki `"S10"`. Prijungtas tiesiai prie būsenos mazgo, jis pranešamas kaip `rangeValue` nuo 1 iki 10. Būsenoje, kurią sudaro jūsų srautas, pirmiausia paverskite jį skaičiumi. Jei ventiliatorius turi sąsają Maitinimas, išjungtą ventiliatorių praneškite per `power`, o ne greičiu 0.

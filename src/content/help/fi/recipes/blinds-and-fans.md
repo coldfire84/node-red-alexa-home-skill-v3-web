@@ -2,7 +2,7 @@
 title: "Kaihtimet ja tuulettimet"
 summary: Avaa, sulje ja säädä kaihtimia; aseta tuulettimen nopeus.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Tämä työnkulku on Tasmota-kaihdinohjaimella toimivalle kaihtimelle. Se muista
 
 ## Tuulettimet {#fans}
 
-Googlen kanssa tuulettimen nopeus saapuu tekstinä `"S1"`–`"S10"`; muuta se luvuksi ennen kuin raportoit sen arvona `rangeValue`. Jos tuulettimella on Virta-rajapinta, raportoi sammutettu tuuletin arvolla `power`, älä nopeudella 0.
+Googlen kanssa tuulettimen nopeus saapuu tekstinä `"S1"`–`"S10"`. Kun se on kytketty suoraan tilasolmuun, se raportoidaan arvona `rangeValue` 1–10. Kun työnkulkusi muodostaa tilan itse, muuta se ensin luvuksi. Jos tuulettimella on Virta-rajapinta, raportoi sammutettu tuuletin arvolla `power`, älä nopeudella 0.

@@ -2,7 +2,7 @@
 title: Komandų patvirtinimas
 summary: Praneškite Alexa ir Google, ar komanda pavyko, užuot laikę, kad pavyko.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Jei norite patikrinti, ar įrenginys tikrai padarė tai, ko buvo paprašytas (pa
 3. Nusiųskite jį mazgui **alexa-smart-home-v3-resp**.
 
 ```warning
-Atsakymas turi pasiekti paslaugą per 2 sekundes nuo komandos. Jei vėliau, Alexa ar Google sako, kad įrenginys neatsako.
+Atsakykite per 1 sekundę nuo komandos. Alexa nustoja laukti maždaug po 1,5 sekundės, o Google po 2 sekundžių, ir tada sako, kad įrenginys neatsako. Atsakymo mazgas, gavęs pavėluotą atsakymą, Node-RED rodo įspėjimą.
 ```
 
 Kai Auto Acknowledge išjungtas, pranešimai atkeliauja su `msg.acknowledge`, nustatytu į `false`. Nustatykite jį į `true` ir prieš jiems pasiekiant būsenos mazgą, kitaip jų būsena nepranešama.

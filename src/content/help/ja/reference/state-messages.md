@@ -2,7 +2,7 @@
 title: "状態メッセージ"
 summary: 状態ノードが受け付ける状態の名前と値、状態を表示するインターフェース。
 order: 2
-source: 1
+source: 2
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -11,22 +11,26 @@ related: state/report-state, troubleshoot/wrong-state
 | 名前 | 値 |
 |---|---|
 | `power` | `"ON"` または `"OFF"` |
-| `brightness` | 0〜100 |
+| `brightness` | 0〜100 の整数 |
 | `colorHue`、`colorSaturation`、`colorBrightness` | 0〜360、0〜1、0〜1（3 つともまとめて送ります） |
-| `colorTemperature` | ケルビン |
-| `percentage`、`percentageDelta` | 0〜100、-100〜100 |
+| `colorTemperature` | ケルビン、1000〜10000 の整数 |
+| `percentage`、`percentageDelta` | 0〜100 の整数、-100〜100 の変化量 |
 | `rangeValue`、`rangeValueDelta` | 数値 |
 | `temperature` | 数値（デバイスの単位で） |
-| `thermostatSetPoint`、`targetSetpointDelta` | 数値 |
-| `thermostatMode` | デバイスのモードのいずれか（大文字）：`HEAT` |
+| `thermostatSetPoint`、`targetSetpointDelta` | -100〜100 の数値 |
+| `thermostatMode` | `AUTO`、`COOL`、`ECO`、`EM_HEAT`、`HEAT`、`OFF` のうち、デバイスのモードのいずれか |
 | `lock` | `"LOCKED"` または `"UNLOCKED"` |
 | `motion`、`contact` | `"DETECTED"` または `"NOT_DETECTED"` |
 | `input` | 入力（例：`HDMI1`） |
-| `volume`、`volumeDelta`、`mute` | 数値、変化量、`"ON"` または `"OFF"` |
+| `volume`、`volumeDelta`、`mute` | 0〜100 の整数、-100〜100 の変化量、`"ON"` または `"OFF"` |
 
 ```json
-{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+{ "payload": { "state": { "power": "ON", "brightness": 80 } } }
 ```
+
+フローで作る `msg.command` のないメッセージには、`msg.acknowledge` は必要ありません。状態ノードは応答済みとして扱います。状態ノードが使うのは `msg.payload` だけで、コマンドノードからのメッセージでは `msg.command` と `msg.acknowledge` も使います。`msg.topic` は無視します。
+
+状態ノードは、送る前に各値を確認します。これらのルールに合わない値は送られず、ノードは直すべき点を警告します。たとえば `brightness must be a whole number from 0 to 100; got 500` です。一覧にない名前も送られません。`thermostatMode` の `ON` は受け付けられません。代わりに、サーモスタットの現在のモードを報告してください。
 
 Delta で終わる名前は保存されている値を変えるので、先に値が必要です。
 

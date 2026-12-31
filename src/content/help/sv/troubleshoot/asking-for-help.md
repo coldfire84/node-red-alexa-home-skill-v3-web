@@ -2,7 +2,7 @@
 title: Be om hjälp
 summary: Var du frågar, vad du ska ta med och vad du ska utelämna.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Fråga i tjänstens [GitHub-repository](https://github.com/coldfire84/node-red-a
 ## Ta med {#include}
 
 - Vad du sa eller gjorde, vad du väntade dig och vad som hände.
-- Versionerna av Node-RED och av noderna (Node-RED-loggen visar dem när Node-RED startar).
+- Versionerna av Node-RED och av noderna. Redigeringsdialogen för varje nod visar dess version längst ner, och Node-RED-loggen visar båda.
 - Meddelandet från en debug-nod som är inställd på att visa hela meddelandet.
 - Varningar från felsökningspanelen (debug) och loggen i Node-RED.
 

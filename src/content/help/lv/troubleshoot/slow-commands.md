@@ -2,12 +2,12 @@
 title: Komandas ir lēnas vai neizdodas
 summary: Ko rāda sadaļa „Darbības” lapā „Mans konts” un ko mainīt.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-Lapā **Mans konts** ir sadaļa **Darbības** ar jūsu pēdējām 20 komandām un to, kur paiet laiks vidējai komandai. Alexa pārtrauc gaidīt pēc 1,5 sekundēm, bet Google Home pēc 2 sekundēm, tāpēc lēnai un neizdevušās atbildei bieži ir viens un tas pats cēlonis.
+Lapā **Mans konts** ir sadaļa **Darbības** ar jūsu pēdējām 20 komandām un to, kur paiet laiks vidējai komandai. Uz komandām jāatbild 1 sekundes laikā. Alexa pārtrauc gaidīt pēc aptuveni 1,5 sekundēm, bet Google Home pēc 2 sekundēm, tāpēc lēnai un neizdevušās atbildei bieži ir viens un tas pats cēlonis.
 
 ## Kur paiet laiks {#parts}
 

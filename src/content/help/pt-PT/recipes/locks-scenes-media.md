@@ -2,7 +2,7 @@
 title: "Fechaduras, cenas e multimédia"
 summary: Tranque e destranque, execute cenas e controle televisores e recetores.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-O comando é `Activate` com `msg.payload` `"ON"`. As cenas não têm estado: não as ligue a um nó de estado.
+O comando é `Activate` com `msg.payload` `"ON"`. As cenas não têm estado: um nó de estado ignora-as.
 
 ## Fechaduras {#locks}
 
@@ -33,8 +33,22 @@ O Google precisa de um PIN para as fechaduras: consulte [divisões e códigos PI
 | Interface | msg.command | msg.payload |
 |---|---|---|
 | Entrada | `SelectInput` | de `HDMI1` a `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Canal | `ChangeChannel` | o número ou o nome, como texto: `"101"`, `"BBC 1"` |
+| Canal | `ChangeChannel`, `SkipChannels` | o número ou o nome, como texto: `"101"`, `"BBC 1"`; em `SkipChannels`, quantos canais avançar ou recuar: `1`, `-1` |
 | Reprodução | `Play`, `Pause`, `Stop`, `Next` e outros | o mesmo que msg.command |
 | Altifalante | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` ou `-10`, `"ON"` ou `"OFF"` |
 
-A entrada, o canal, a reprodução e o silêncio só funcionam com a Alexa; o Google pode definir e alterar o volume.
+A entrada, o canal, o volume e o silêncio funcionam com a Alexa e o Google. O Google muda de canal por número. A reprodução só funciona com a Alexa.
+
+O Altifalante (básico) não tem `SetVolume`. A Alexa aumenta-o ou diminui-o por passos, normalmente 10 quando não diz quantos.
+
+### Entradas {#inputs}
+
+| Diz | msg.payload |
+|---|---|
+| "HDMI 1" a "HDMI 4" | de `HDMI1` a `HDMI4` |
+| "Phono" (no Google também "record player") | `phono` |
+| "Aux 1" (no Google também "audio 1") | `audio1` |
+| "Aux 2" (no Google também "audio 2") | `audio2` |
+| "Media player" (no Google também "Chromecast") | `chromecast` |
+
+O Google recebe estes nomes só em inglês. Comunique a entrada como estado com o mesmo valor, como `{ "input": "HDMI1" }`.

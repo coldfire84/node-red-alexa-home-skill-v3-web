@@ -2,7 +2,7 @@
 title: Alexa säger att enheten inte svarar
 summary: Kontroller i ordning, för en enhet eller för alla.
 order: 1
-source: 3
+source: 4
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -10,7 +10,7 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 Ringa först in problemet.
 
 - **Har alla enheter slutat fungera?** Börja med kontroll 1 till 3, för kontot och anslutningen till Node-RED.
-- **En enhet?** Börja med kontroll 4 till 6, för den enhetens flöde.
+- **En enhet?** Börja med kontroll 4 till 7, för den enhetens flöde.
 - **Har det aldrig fungerat?** Gå igenom [Kom igång](/help/start) igen, steg för steg.
 
 ## 1. Kontrollera att noden är ansluten {#connected}
@@ -30,7 +30,7 @@ Lägg till en **debug**-nod efter enhetens **alexa-smart-home-v3**-nod, ställ i
 
 ## 4. Kontrollera att noden bekräftar kommandot {#acknowledge}
 
-När **Auto Acknowledge** är avstängt måste ditt flöde svara inom 2 sekunder, annars säger Alexa att enheten inte svarar. Slå på det igen, eller se [bekräfta kommandon](/help/state/acknowledge).
+När **Auto Acknowledge** är avstängt måste ditt flöde svara inom 1 sekund. Alexa slutar vänta efter ungefär 1,5 sekunder och Google efter 2 sekunder, och säger sedan att enheten inte svarar. Slå på det igen, eller se [bekräfta kommandon](/help/state/acknowledge).
 
 ## 5. Kontrollera inställningen Rapportera status {#report-state}
 
@@ -40,6 +40,12 @@ Om **Rapportera status** är på men ditt flöde aldrig skickar status, kan Alex
 
 Alexa använder det nya namnet några sekunder efter att du har sparat. Kontrollera att namnet du säger stämmer med namnet under **Mina enheter**, och uppdatera rutiner som använde det gamla.
 
+## 7. Kontrollera din egen MQTT-broker {#local-broker}
+
+Om dina enheter använder MQTT måste brokern i ditt hemnätverk (till exempel Mosquitto) vara igång. Om den är nere når kommandot Node-RED men inte enheten. Titta under dina **mqtt in**- och **mqtt out**-noder: där står det **connected** medan brokern är igång.
+
 ## Om det fortfarande inte fungerar {#still}
+
+Läs Node-RED-loggen. Noderna skriver där vad de gör, med varningar som säger vad som gick fel. Den finns i terminalen där Node-RED körs, eller med Docker kör du `docker logs -f` med namnet på din Node-RED-container.
 
 Kontrollera om du har nått en [gräns](/help/troubleshoot/limits), och se sedan [be om hjälp](/help/troubleshoot/asking-for-help).

@@ -2,12 +2,12 @@
 title: Les commandes sont lentes ou échouent
 summary: Ce que montre la section Activité de Mon compte, et ce qu'il faut changer.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Mon compte** comporte une section **Activité** avec vos 20 dernières commandes et l'endroit où passe le temps d'une commande moyenne. Alexa cesse d'attendre après 1,5 seconde et Google Home après 2 secondes. Une réponse lente et une réponse en échec ont donc souvent la même cause.
+**Mon compte** comporte une section **Activité** avec vos 20 dernières commandes et l'endroit où passe le temps d'une commande moyenne. Les commandes devraient recevoir une réponse en moins d'une seconde. Alexa cesse d'attendre après environ 1,5 seconde et Google Home après 2 secondes. Une réponse lente et une réponse en échec ont donc souvent la même cause.
 
 ## Où passe le temps {#parts}
 

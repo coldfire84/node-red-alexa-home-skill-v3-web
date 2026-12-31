@@ -2,11 +2,11 @@
 title: Kiekvienos sąsajos pranešimai
 summary: Ką kiekvienai komandai turi msg.command ir msg.payload.
 order: 1
-source: 2
+source: 3
 related: reference/state-messages, devices/types
 ---
 
-Kiekviename mazgo **alexa-smart-home-v3** pranešime yra `msg.command` (komanda) ir `msg.payload` (jos reikšmė), vienodi Alexa ir Google, kai abi siunčia tą komandą. Jame taip pat yra `msg.name` (įrenginio pavadinimas) ir `msg.acknowledge`.
+Kiekviename mazgo **alexa-smart-home-v3** pranešime yra `msg.command` (komanda) ir `msg.payload` (jos reikšmė), vienodi Alexa ir Google, kai abi siunčia tą komandą. Jame taip pat yra `msg.name` (įrenginio pavadinimas), `msg.topic` (mazgo nustatymas Topic, tuščias, jei jo nenustatėte) ir `msg.acknowledge`.
 
 Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Google pranešimuose yra `msg.params`, kuriame yra pačios Google parametrai. Jei pranešimą siunčiate atsakymo mazgui, išsaugokite `msg._messageId`, `msg._endpointId` ir `msg._confId`.
 
@@ -26,19 +26,30 @@ Alexa pranešimuose dar yra `msg.extraInfo`, kuris paprastai būna tuščias. Go
 | Termostatas | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Abi |
 | Užraktas | `Lock`, `Unlock` | tas pats kaip msg.command | Abi |
 | Scena | `Activate` | `"ON"` | Abi |
-| Įvestis | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Kanalas | `ChangeChannel` | `"101"` arba pavadinimas, pavyzdžiui, `"BBC 1"` | Alexa |
+| Scena | `Deactivate` | `"OFF"` | Abi |
+| Įvestis | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Abi |
+| Kanalas | `ChangeChannel` | `"101"` arba pavadinimas, pavyzdžiui, `"BBC 1"` | Abi |
+| Kanalas | `SkipChannels` | per kiek kanalų pereiti, pavyzdžiui, 1 arba -1 | Abi |
 | Atkūrimas | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | tas pats kaip msg.command | Alexa |
 | Garsiakalbis | `SetVolume` | nuo 0 iki 100 | Abi |
-| Garsiakalbis, Garsiakalbis (paprastas) | `AdjustVolume` | pokytis; Garsiakalbis (paprastas) žingsniais | Alexa |
-| Garsiakalbis | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Garsiakalbis | `AdjustVolume` | pokytis, pavyzdžiui, 10 arba -10; iš Google – žingsnių skaičius | Abi |
+| Garsiakalbis (paprastas) | `AdjustVolume` | žingsnių skaičius, pavyzdžiui, 10 arba -10 | Alexa |
+| Garsiakalbis | `SetMute` | `"ON"`, `"OFF"` | Abi |
+| Garsiakalbis (paprastas) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Alexa termostato komandose taip pat yra `msg.temperatureScale` (`CELSIUS` arba `FAHRENHEIT`). Google termostato komandos visada būna Celsijaus laipsniais.
+Termostato temperatūros komandose taip pat yra `msg.temperatureScale`: iš Alexa `CELSIUS` arba `FAHRENHEIT`, iš Google visada `CELSIUS`.
+
+- `ON` ateina tik iš Google. Ja prašoma, kad termostatas grįžtų į režimą, kurį turėjo prieš išjungiant. Būsenos mazgas nepriima `ON` kaip būsenos: grąžinkite šildymą į paskutinį režimą ir praneškite tą režimą, pavyzdžiui, `HEAT`. Žr. [termostatai](/help/recipes/thermostats#on).
+- Google kanalus keičia pagal numerį. Alexa pateikia ir kanalo pavadinimą.
+- Kai nepasakote, kiek, Alexa paprastai pakeičia garsumą per 10.
+- Mazgai perduoda `Deactivate`, kai jį siunčia Alexa arba Google. Ši paslauga scenas nustato kaip tokias, kurių negalima išjungti, todėl ši komanda paprastai neateina.
+- Į komandą, kurios mazgai nepalaiko, iš karto atsakoma kaip į nepavykusią, o mazgas rodo įspėjimą, kuriame ji įvardyta.
 
 Pavyzdys frazei „Alexa, set Bedroom Light to 80%“:
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

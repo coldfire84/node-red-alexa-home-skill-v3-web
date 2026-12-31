@@ -2,7 +2,7 @@
 title: "助けを求める"
 summary: どこで質問するか、何を含めるか、何を省くか。
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ related: troubleshoot/not-responding
 ## 含めるもの {#include}
 
 - 話しかけた言葉や行った操作、期待した結果、実際に起きたこと。
-- Node-RED とノードのバージョン（Node-RED の起動時にログに表示されます）。
+- Node-RED とノードのバージョン。各ノードの編集ダイアログの下部にそのバージョンが表示され、Node-RED のログには両方が表示されます。
 - メッセージ全体を表示するように設定した debug ノードのメッセージ。
 - Node-RED のデバッグサイドバーとログの警告。
 

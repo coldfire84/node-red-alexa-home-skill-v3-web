@@ -2,7 +2,7 @@
 title: Serrature, scene e multimedia
 summary: Blocca e sblocca, avvia scene e controlla TV e sintoamplificatori.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-Il comando è `Activate` con `msg.payload` `"ON"`. Le scene non hanno uno stato: non collegarle a un nodo di stato.
+Il comando è `Activate` con `msg.payload` `"ON"`. Le scene non hanno uno stato: un nodo di stato le ignora.
 
 ## Serrature {#locks}
 
@@ -33,8 +33,22 @@ Google richiede un PIN per le serrature: consulta [Stanze e codici PIN](/help/de
 | Interfaccia | msg.command | msg.payload |
 |---|---|---|
 | Ingresso | `SelectInput` | da `HDMI1` a `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Canale | `ChangeChannel` | il numero o il nome, come testo: `"101"`, `"BBC 1"` |
+| Canale | `ChangeChannel`, `SkipChannels` | il numero o il nome, come testo: `"101"`, `"BBC 1"`; per `SkipChannels`, di quanti canali spostarsi: `1`, `-1` |
 | Riproduzione | `Play`, `Pause`, `Stop`, `Next` e altri | uguale a msg.command |
 | Altoparlante | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` o `-10`, `"ON"` o `"OFF"` |
 
-Ingresso, canale, riproduzione e disattivazione dell'audio funzionano solo con Alexa; Google può impostare e modificare il volume.
+Ingresso, canale, volume e disattivazione dell'audio funzionano con Alexa e Google. Google cambia canale per numero. La riproduzione funziona solo con Alexa.
+
+Altoparlante (base) non ha `SetVolume`. Alexa lo alza o lo abbassa a passi, di solito di 10 se non dici di quanto.
+
+### Ingressi {#inputs}
+
+| Dici | msg.payload |
+|---|---|
+| "HDMI 1" a "HDMI 4" | da `HDMI1` a `HDMI4` |
+| "Phono" (con Google anche "record player") | `phono` |
+| "Aux 1" (con Google anche "audio 1") | `audio1` |
+| "Aux 2" (con Google anche "audio 2") | `audio2` |
+| "Media player" (con Google anche "Chromecast") | `chromecast` |
+
+Google riceve questi nomi solo in inglese. Segnala l'ingresso come stato con lo stesso valore, ad esempio `{ "input": "HDMI1" }`.

@@ -2,7 +2,7 @@
 title: "Luzes: ligar, desligar e brilho"
 summary: Ligue e desligue uma luz, ajuste o brilho e mostre o estado dela nos apps da Alexa e do Google.
 order: 1
-source: 2
+source: 3
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Toda mensagem também traz `msg.name` (o nome do dispositivo) e `msg.acknowledge
 
 ## Mostrar o estado da luz {#state}
 
-O fluxo também envia cada comando ao nó de estado, para que os apps da Alexa e do Google mostrem a luz ligada ou desligada e com o brilho que você definiu. Mudanças relativas ("aumente") não viram estado: para mostrá-las, informe pelo seu fluxo o brilho real da luz (veja [informar estado](/help/state/report-state)).
+O fluxo também envia cada comando ao nó de estado, para que os apps da Alexa e do Google mostrem a luz ligada ou desligada e com o brilho que você definiu. Para "aumente" e "diminua", o nó de estado soma a mudança ao último brilho que ele informou. Depois que o Node-RED inicia, ele ainda não sabe o brilho, então informe pelo seu fluxo o brilho real da luz quando puder (veja [informar estado](/help/state/report-state)).

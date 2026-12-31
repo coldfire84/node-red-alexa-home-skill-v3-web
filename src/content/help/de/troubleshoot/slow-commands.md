@@ -2,12 +2,12 @@
 title: Befehle sind langsam oder schlagen fehl
 summary: Was der Bereich Aktivität unter Mein Konto zeigt und was Sie ändern können.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Mein Konto** hat einen Bereich **Aktivität** mit Ihren letzten 20 Befehlen und der Zeit, die ein durchschnittlicher Befehl in jedem Teil braucht. Alexa wartet höchstens 1,5 Sekunden und Google Home 2 Sekunden. Eine langsame und eine fehlgeschlagene Antwort haben daher oft dieselbe Ursache.
+**Mein Konto** hat einen Bereich **Aktivität** mit Ihren letzten 20 Befehlen und der Zeit, die ein durchschnittlicher Befehl in jedem Teil braucht. Befehle sollten innerhalb von 1 Sekunde beantwortet werden. Alexa wartet höchstens etwa 1,5 Sekunden und Google Home 2 Sekunden. Eine langsame und eine fehlgeschlagene Antwort haben daher oft dieselbe Ursache.
 
 ## Wo die Zeit vergeht {#parts}
 

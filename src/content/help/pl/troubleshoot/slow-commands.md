@@ -2,12 +2,12 @@
 title: "Polecenia działają wolno lub się nie udają"
 summary: Co pokazuje sekcja Aktywność na stronie Moje konto i co zmienić.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-Na stronie **Moje konto** jest sekcja **Aktywność** z Twoimi ostatnimi 20 poleceniami i informacją, na co idzie czas przeciętnego polecenia. Alexa przestaje czekać po 1,5 sekundy, a Google Home po 2 sekundach, więc wolna odpowiedź i nieudane polecenie często mają tę samą przyczynę.
+Na stronie **Moje konto** jest sekcja **Aktywność** z Twoimi ostatnimi 20 poleceniami i informacją, na co idzie czas przeciętnego polecenia. Polecenia powinny dostać odpowiedź w ciągu 1 sekundy. Alexa przestaje czekać po około 1,5 sekundy, a Google Home po 2 sekundach, więc wolna odpowiedź i nieudane polecenie często mają tę samą przyczynę.
 
 ## Na co idzie czas {#parts}
 

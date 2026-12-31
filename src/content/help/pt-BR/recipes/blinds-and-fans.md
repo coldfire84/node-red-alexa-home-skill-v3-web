@@ -2,7 +2,7 @@
 title: "Persianas e ventiladores"
 summary: Abra, feche e posicione persianas; defina a velocidade de ventiladores.
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ Este fluxo é para uma persiana com Tasmota no modo shutter. Ele guarda a posiç
 
 ## Ventiladores {#fans}
 
-Com o Google, a velocidade do ventilador chega como texto, de `"S1"` a `"S10"`; transforme em número antes de informar como `rangeValue`. Se o ventilador tiver a interface Energia, informe um ventilador desligado com `power`, não com velocidade 0.
+Com o Google, a velocidade do ventilador chega como texto, de `"S1"` a `"S10"`. Ligada direto ao nó de estado, ela é informada como `rangeValue` de 1 a 10. No estado que o seu fluxo monta, transforme em número antes. Se o ventilador tiver a interface Energia, informe um ventilador desligado com `power`, não com velocidade 0.

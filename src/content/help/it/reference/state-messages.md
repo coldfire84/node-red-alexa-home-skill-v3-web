@@ -2,7 +2,7 @@
 title: Messaggi di stato
 summary: I nomi e i valori di stato che il nodo di stato accetta, e quali interfacce mostrano uno stato.
 order: 2
-source: 1
+source: 2
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -11,22 +11,26 @@ Invia lo stato a un nodo **alexa-smart-home-v3-state** come `msg.payload.state`,
 | Nome | Valore |
 |---|---|
 | `power` | `"ON"` o `"OFF"` |
-| `brightness` | da 0 a 100 |
+| `brightness` | un numero intero, da 0 a 100 |
 | `colorHue`, `colorSaturation`, `colorBrightness` | da 0 a 360, da 0 a 1, da 0 a 1 (invia tutti e tre) |
-| `colorTemperature` | kelvin |
-| `percentage`, `percentageDelta` | da 0 a 100, da -100 a 100 |
+| `colorTemperature` | kelvin, un numero intero da 1000 a 10000 |
+| `percentage`, `percentageDelta` | un numero intero da 0 a 100, una variazione da -100 a 100 |
 | `rangeValue`, `rangeValueDelta` | un numero |
 | `temperature` | un numero, nella scala del dispositivo |
-| `thermostatSetPoint`, `targetSetpointDelta` | un numero |
-| `thermostatMode` | una delle modalità del dispositivo, in maiuscolo: `HEAT` |
+| `thermostatSetPoint`, `targetSetpointDelta` | da -100 a 100, un numero |
+| `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` o `OFF`, una delle modalità del dispositivo |
 | `lock` | `"LOCKED"` o `"UNLOCKED"` |
 | `motion`, `contact` | `"DETECTED"` o `"NOT_DETECTED"` |
 | `input` | un ingresso, ad esempio `HDMI1` |
-| `volume`, `volumeDelta`, `mute` | un numero, una variazione, `"ON"` o `"OFF"` |
+| `volume`, `volumeDelta`, `mute` | un numero intero da 0 a 100, una variazione da -100 a 100, `"ON"` o `"OFF"` |
 
 ```json
-{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+{ "payload": { "state": { "power": "ON", "brightness": 80 } } }
 ```
+
+Un messaggio costruito dal tuo flow, senza `msg.command`, non ha bisogno di `msg.acknowledge`: il nodo di stato lo tratta come confermato. Il nodo di stato usa solo `msg.payload`, più `msg.command` e `msg.acknowledge` quando il messaggio arriva da un nodo di comando. Ignora `msg.topic`.
+
+Il nodo di stato controlla ogni valore prima di inviarlo. Un valore fuori da queste regole non viene inviato, e il nodo mostra un avviso con cosa correggere, ad esempio `brightness must be a whole number from 0 to 100; got 500`. Anche un nome che non è nell'elenco non viene inviato. `thermostatMode` `ON` viene rifiutato: segnala invece la modalità in cui si trova il termostato.
 
 I nomi che finiscono con Delta modificano il valore memorizzato, quindi il servizio ha bisogno prima di un valore.
 

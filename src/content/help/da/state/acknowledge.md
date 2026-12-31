@@ -2,7 +2,7 @@
 title: Bekræft kommandoer
 summary: Fortæl Alexa og Google, om en kommando virkede, i stedet for at gå ud fra det.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Hvis du vil tjekke, at enheden virkelig gjorde det, den blev bedt om (for eksemp
 3. Send den til en **alexa-smart-home-v3-resp**-node.
 
 ```warning
-Svaret skal nå frem til tjenesten inden for 2 sekunder efter kommandoen. Kommer det senere, siger Alexa eller Google, at enheden ikke svarer.
+Svar inden for 1 sekund efter kommandoen. Alexa venter højst cirka 1,5 sekund og Google 2 sekunder, og derefter siger de, at enheden ikke svarer. En svar-node, der får et svar for sent, viser en advarsel i Node-RED.
 ```
 
 Når Auto Acknowledge er slået fra, kommer beskederne med `msg.acknowledge` sat til `false`. Sæt det også til `true`, før de når en status-node, ellers bliver deres status ikke meldt.

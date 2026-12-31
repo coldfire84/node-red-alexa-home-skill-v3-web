@@ -2,7 +2,7 @@
 title: MQTT-laitteet ja Tasmota
 summary: Käytä kotonasi pientä MQTT-välittäjää laitteille, joissa on Tasmota-laiteohjelmisto.
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ Laitteesi yhdistävät omaan välittäjääsi, eivät koskaan tähän palveluun.
 - vaadi käyttäjätunnus ja salasana (aseta `allow_anonymous false`),
 - anna jokaiselle laitteelle oma käyttäjätunnus, jotta voit poistaa yhden vaikuttamatta muihin,
 - pidä se kotiverkossasi: älä ohjaa sen porttia internetistä.
+
+Jotta yksi laite ei voisi lukea tai muuttaa toisen laitteen topiceja, lisää ACL-tiedosto (`acl_file` tiedostossa `mosquitto.conf`, katso [Mosquitton dokumentaatio](https://mosquitto.org/man/mosquitto-conf-5.html)). Anna Node-REDille kaikki topicit ja kullekin laitteelle vain sen omat:
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto lukee tiedoston käynnistyessään tai kun sitä pyydetään lataamaan asetukset uudelleen.
 
 ## Tasmota {#tasmota}
 

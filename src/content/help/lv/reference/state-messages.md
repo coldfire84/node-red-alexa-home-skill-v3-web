@@ -2,7 +2,7 @@
 title: Stāvokļa ziņojumi
 summary: Stāvokļu nosaukumi un vērtības, ko pieņem stāvokļa mezgls, un kuras saskarnes rāda stāvokli.
 order: 2
-source: 1
+source: 2
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -11,22 +11,26 @@ Sūtiet stāvokli mezglam **alexa-smart-home-v3-state** kā `msg.payload.state` 
 | Nosaukums | Vērtība |
 |---|---|
 | `power` | `"ON"` vai `"OFF"` |
-| `brightness` | no 0 līdz 100 |
+| `brightness` | vesels skaitlis no 0 līdz 100 |
 | `colorHue`, `colorSaturation`, `colorBrightness` | no 0 līdz 360, no 0 līdz 1, no 0 līdz 1 (sūtiet visus trīs) |
-| `colorTemperature` | kelvini |
-| `percentage`, `percentageDelta` | no 0 līdz 100, no -100 līdz 100 |
+| `colorTemperature` | kelvini, vesels skaitlis no 1000 līdz 10000 |
+| `percentage`, `percentageDelta` | vesels skaitlis no 0 līdz 100, izmaiņa no -100 līdz 100 |
 | `rangeValue`, `rangeValueDelta` | skaitlis |
 | `temperature` | skaitlis ierīces skalā |
-| `thermostatSetPoint`, `targetSetpointDelta` | skaitlis |
-| `thermostatMode` | viens no ierīces režīmiem ar lielajiem burtiem: `HEAT` |
+| `thermostatSetPoint`, `targetSetpointDelta` | no -100 līdz 100, skaitlis |
+| `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` vai `OFF`, viens no ierīces režīmiem |
 | `lock` | `"LOCKED"` vai `"UNLOCKED"` |
 | `motion`, `contact` | `"DETECTED"` vai `"NOT_DETECTED"` |
 | `input` | ievade, piemēram, `HDMI1` |
-| `volume`, `volumeDelta`, `mute` | skaitlis, izmaiņa, `"ON"` vai `"OFF"` |
+| `volume`, `volumeDelta`, `mute` | vesels skaitlis no 0 līdz 100, izmaiņa no -100 līdz 100, `"ON"` vai `"OFF"` |
 
 ```json
-{ "payload": { "state": { "power": "ON", "brightness": 80 } }, "acknowledge": true }
+{ "payload": { "state": { "power": "ON", "brightness": 80 } } }
 ```
+
+Jūsu plūsmas veidotam ziņojumam bez `msg.command` nav vajadzīgs `msg.acknowledge`: stāvokļa mezgls to uzskata par apstiprinātu. Stāvokļa mezgls izmanto tikai `msg.payload`, kā arī `msg.command` un `msg.acknowledge`, ja ziņojums nāk no komandu mezgla. `msg.topic` tas ignorē.
+
+Stāvokļa mezgls pārbauda katru vērtību, pirms to sūta. Vērtība, kas neatbilst šiem noteikumiem, netiek sūtīta, un mezgls brīdina, norādot, kas jālabo, piemēram, `brightness must be a whole number from 0 to 100; got 500`. Arī nosaukums, kura nav sarakstā, netiek sūtīts. `thermostatMode` `ON` tiek noraidīts: tā vietā ziņojiet režīmu, kurā termostats ir.
 
 Nosaukumi, kas beidzas ar Delta, maina saglabāto vērtību, tāpēc pakalpojumam vispirms vajadzīga vērtība.
 

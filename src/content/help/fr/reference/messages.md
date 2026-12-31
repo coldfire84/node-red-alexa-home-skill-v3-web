@@ -2,11 +2,11 @@
 title: Messages pour chaque interface
 summary: Ce que contiennent msg.command et msg.payload pour chaque commande.
 order: 1
-source: 2
+source: 3
 related: reference/state-messages, devices/types
 ---
 
-Chaque message d'un nœud **alexa-smart-home-v3** contient `msg.command` (la commande) et `msg.payload` (sa valeur), identiques pour Alexa et Google chaque fois que les deux envoient la commande. Il contient aussi `msg.name` (le nom de l'appareil) et `msg.acknowledge`.
+Chaque message d'un nœud **alexa-smart-home-v3** contient `msg.command` (la commande) et `msg.payload` (sa valeur), identiques pour Alexa et Google chaque fois que les deux envoient la commande. Il contient aussi `msg.name` (le nom de l'appareil), `msg.topic` (le réglage Topic du nœud, vide sauf si vous en définissez un) et `msg.acknowledge`.
 
 Les messages d'Alexa contiennent aussi `msg.extraInfo`, qui est généralement vide. Les messages de Google contiennent `msg.params`, qui contient les paramètres propres à Google. Conservez `msg._messageId`, `msg._endpointId` et `msg._confId` si vous envoyez le message à un nœud de réponse.
 
@@ -26,19 +26,30 @@ Les messages d'Alexa contiennent aussi `msg.extraInfo`, qui est généralement v
 | Thermostat | `SetThermostatMode` | `AUTO`, `COOL`, `HEAT`, `ECO`, `OFF`, `ON` (Google) | Les deux |
 | Serrure | `Lock`, `Unlock` | identique à msg.command | Les deux |
 | Scène | `Activate` | `"ON"` | Les deux |
-| Entrée | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Alexa |
-| Chaîne | `ChangeChannel` | `"101"` ou un nom comme `"BBC 1"` | Alexa |
+| Scène | `Deactivate` | `"OFF"` | Les deux |
+| Entrée | `SelectInput` | `HDMI1`-`HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` | Les deux |
+| Chaîne | `ChangeChannel` | `"101"` ou un nom comme `"BBC 1"` | Les deux |
+| Chaîne | `SkipChannels` | de combien de chaînes avancer ou reculer, par exemple 1 ou -1 | Les deux |
 | Lecture | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | identique à msg.command | Alexa |
 | Enceinte | `SetVolume` | 0 à 100 | Les deux |
-| Enceinte, Enceinte (basique) | `AdjustVolume` | une variation ; des paliers pour Enceinte (basique) | Alexa |
-| Enceinte | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Enceinte | `AdjustVolume` | une variation, par exemple 10 ou -10 ; venant de Google, un nombre de paliers | Les deux |
+| Enceinte (basique) | `AdjustVolume` | un nombre de paliers, par exemple 10 ou -10 | Alexa |
+| Enceinte | `SetMute` | `"ON"`, `"OFF"` | Les deux |
+| Enceinte (basique) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
 
-Les commandes de thermostat d'Alexa contiennent aussi `msg.temperatureScale` (`CELSIUS` ou `FAHRENHEIT`). Les commandes de thermostat de Google sont toujours en degrés Celsius.
+Les commandes de température du thermostat contiennent aussi `msg.temperatureScale` : `CELSIUS` ou `FAHRENHEIT` venant d'Alexa, toujours `CELSIUS` venant de Google.
+
+- `ON` vient uniquement de Google. Il demande au thermostat de revenir au mode qu'il avait avant d'être arrêté. Le nœud d'état n'accepte pas `ON` comme état : remettez votre chauffage dans son dernier mode et signalez ce mode, par exemple `HEAT`. Consultez [thermostats](/help/recipes/thermostats#on).
+- Google change de chaîne par numéro. Alexa donne aussi le nom d'une chaîne.
+- Si vous ne dites pas de combien, Alexa change généralement le volume de 10.
+- Les nœuds transmettent `Deactivate` quand Alexa ou Google l'envoie. Ce service configure les scènes comme ne pouvant pas être désactivées : cette commande n'arrive donc normalement pas.
+- Une commande que les nœuds ne prennent pas en charge reçoit immédiatement une réponse d'échec, et le nœud affiche un avertissement qui la nomme.
 
 Un exemple, pour « Alexa, mets Bedroom Light à 80 % » :
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

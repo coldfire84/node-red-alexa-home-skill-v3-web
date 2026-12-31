@@ -2,12 +2,12 @@
 title: Komandos lėtos arba nepavyksta
 summary: Ką rodo skiltis „Veikla“ puslapyje „Mano paskyra“ ir ką pakeisti.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-Puslapyje **Mano paskyra** yra skiltis **Veikla** su paskutinėmis 20 jūsų komandų ir laiku, kurį užtrunka vidutinė komanda kiekvienoje dalyje. Alexa nustoja laukti po 1,5 sekundės, o Google Home po 2 sekundžių, todėl lėtas ir nepavykęs atsakymas dažnai turi tą pačią priežastį.
+Puslapyje **Mano paskyra** yra skiltis **Veikla** su paskutinėmis 20 jūsų komandų ir laiku, kurį užtrunka vidutinė komanda kiekvienoje dalyje. Į komandas reikėtų atsakyti per 1 sekundę. Alexa nustoja laukti maždaug po 1,5 sekundės, o Google Home po 2 sekundžių, todėl lėtas ir nepavykęs atsakymas dažnai turi tą pačią priežastį.
 
 ## Kur sugaištamas laikas {#parts}
 

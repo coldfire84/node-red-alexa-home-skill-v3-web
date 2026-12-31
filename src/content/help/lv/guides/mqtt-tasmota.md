@@ -2,7 +2,7 @@
 title: MQTT ierīces un Tasmota
 summary: Darbiniet mājās nelielu MQTT brokeri ierīcēm ar Tasmota programmaparatūru.
 order: 1
-source: 2
+source: 3
 related: guides/zigbee2mqtt, guides/home-assistant, recipes/plugs, recipes/lights
 ---
 
@@ -19,6 +19,18 @@ Jūsu ierīces savienojas ar jūsu pašu brokeri, nekad ar šo pakalpojumu. Ar �
 - pieprasiet lietotājvārdu un paroli (iestatiet `allow_anonymous false`),
 - katrai ierīcei piešķiriet savu lietotājvārdu, lai varētu vienu noņemt, neietekmējot pārējās,
 - turiet to savā mājas tīklā: nepāradresējiet tā portu no interneta.
+
+Lai viena ierīce nevarētu lasīt vai mainīt citas ierīces tēmas, pievienojiet ACL failu (`acl_file` failā `mosquitto.conf`, skatiet [Mosquitto dokumentāciju](https://mosquitto.org/man/mosquitto-conf-5.html)). Piešķiriet Node-RED visas tēmas, bet katrai ierīcei tikai tās pašas tēmas:
+
+```
+user node-red
+topic readwrite #
+
+user kitchen-plug
+topic readwrite +/kitchen-plug/#
+```
+
+Mosquitto nolasa failu, kad tas startē vai kad tam liek pārlādēt konfigurāciju.
 
 ## Tasmota {#tasmota}
 

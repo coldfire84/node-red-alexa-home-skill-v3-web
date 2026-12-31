@@ -2,7 +2,7 @@
 title: "Alexa mówi, że urządzenie nie odpowiada"
 summary: Kontrole po kolei, dla jednego urządzenia lub dla wszystkich.
 order: 1
-source: 3
+source: 4
 contexts: troubleshoot
 related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 ---
@@ -10,7 +10,7 @@ related: troubleshoot/node-disconnected, state/acknowledge, troubleshoot/limits
 Najpierw zawęź problem.
 
 - **Przestały działać wszystkie urządzenia?** Zacznij od kontroli od 1 do 3, które dotyczą konta i połączenia Node-RED.
-- **Jedno urządzenie?** Zacznij od kontroli od 4 do 6, które dotyczą przepływu tego urządzenia.
+- **Jedno urządzenie?** Zacznij od kontroli od 4 do 7, które dotyczą przepływu tego urządzenia.
 - **Nigdy nie działało?** Przejdź jeszcze raz przez [Pierwsze kroki](/help/start), od początku.
 
 ## 1. Sprawdź, czy węzeł jest połączony {#connected}
@@ -30,7 +30,7 @@ Otwórz aplikację Alexa lub Google Home i sprawdź, czy skill lub usługa jest 
 
 ## 4. Sprawdź, czy węzeł potwierdza polecenie {#acknowledge}
 
-Przy wyłączonym **Auto Acknowledge** Twój przepływ musi odpowiedzieć w ciągu 2 sekund, inaczej Alexa powie, że urządzenie nie odpowiada. Włącz je z powrotem albo zobacz [potwierdzanie poleceń](/help/state/acknowledge).
+Przy wyłączonym **Auto Acknowledge** Twój przepływ musi odpowiedzieć w ciągu 1 sekundy. Alexa przestaje czekać po około 1,5 sekundy, a Google po 2 sekundach, i wtedy mówi, że urządzenie nie odpowiada. Włącz je z powrotem albo zobacz [potwierdzanie poleceń](/help/state/acknowledge).
 
 ## 5. Sprawdź ustawienie Raportuj stan {#report-state}
 
@@ -40,6 +40,12 @@ Jeśli **Raportuj stan** jest włączone, ale Twój przepływ nigdy nie wysyła 
 
 Alexa używa nowej nazwy kilka sekund po zapisaniu. Sprawdź, czy nazwa, którą wypowiadasz, zgadza się z nazwą w **Moje urządzenia**, i zaktualizuj rutyny, które używały starej.
 
+## 7. Sprawdź własny broker MQTT {#local-broker}
+
+Jeśli Twoje urządzenia używają MQTT, broker w Twojej sieci domowej (np. Mosquitto) musi działać. Jeśli nie działa, polecenie dociera do Node-RED, ale nie do urządzenia. Spójrz pod swoje węzły **mqtt in** i **mqtt out**: pokazują **connected**, dopóki broker działa.
+
 ## Jeśli nadal nie działa {#still}
+
+Przeczytaj log Node-RED. Węzły zapisują w nim, co robią, z ostrzeżeniami mówiącymi, co poszło źle. Znajdziesz go w terminalu, w którym działa Node-RED, a w Dockerze uruchom `docker logs -f` z nazwą swojego kontenera Node-RED.
 
 Sprawdź, czy nie osiągnięto [limitu](/help/troubleshoot/limits), a potem zobacz [prośba o pomoc](/help/troubleshoot/asking-for-help).

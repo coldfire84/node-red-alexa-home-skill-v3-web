@@ -2,7 +2,7 @@
 title: "Jutikliai: temperatūra, judesys ir kontaktas"
 summary: Siųskite jutiklių rodmenis į Alexa, kad galėtumėte jų paklausti arba paleisti Alexa rutinas.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Trys eilės, po vieną kiekvienam jutikliui. Kiekviena klausosi Tasmota temos ir
 | Temperatūra | `{ "temperature": 21.5 }` įrenginio skale |
 | Judesys | `{ "motion": "DETECTED" }` arba `"NOT_DETECTED"` |
 | Kontaktas | `{ "contact": "DETECTED" }` (atidaryta) arba `"NOT_DETECTED"` (uždaryta) |
+
+Amazon reikalauja, kad tarp judesio jutiklio `DETECTED` ir `NOT_DETECTED` praeitų bent 30 sekundžių (žr. [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Daugelis jutiklių tiek palaukia patys. Jei jūsiškis nusistato greičiau, sulaikykite `NOT_DETECTED` savo sraute, pavyzdžiui, mazgu trigger.
 
 Daugumai automatizacijų pats Node-RED yra greitesnis ir patikimesnis nei Alexa rutina: Alexa naudokite, kai norite, kad ji kalbėtų arba valdytų įrenginius, kuriuos žino tik Alexa.

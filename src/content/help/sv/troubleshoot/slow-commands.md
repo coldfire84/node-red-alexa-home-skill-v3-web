@@ -2,12 +2,12 @@
 title: Kommandon är långsamma eller misslyckas
 summary: Vad avsnittet Aktivitet i Mitt konto visar och vad du kan ändra.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Mitt konto** har ett avsnitt **Aktivitet** med dina senaste 20 kommandon och var tiden går för ett genomsnittligt kommando. Alexa slutar vänta efter 1,5 sekunder och Google Home efter 2 sekunder, så ett långsamt svar och ett misslyckat har ofta samma orsak.
+**Mitt konto** har ett avsnitt **Aktivitet** med dina senaste 20 kommandon och var tiden går för ett genomsnittligt kommando. Kommandon bör besvaras inom 1 sekund. Alexa slutar vänta efter ungefär 1,5 sekunder och Google Home efter 2 sekunder, så ett långsamt svar och ett misslyckat har ofta samma orsak.
 
 ## Var tiden går {#parts}
 

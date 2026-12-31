@@ -2,7 +2,7 @@
 title: Schlösser, Szenen und Medien
 summary: Verriegeln und entriegeln, Szenen starten und Fernseher und Receiver steuern.
 order: 7
-source: 1
+source: 2
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -18,7 +18,7 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```flow scenes
 ```
 
-Der Befehl ist `Activate` mit `msg.payload` `"ON"`. Szenen haben keinen Status: Verbinden Sie sie nicht mit einem Status-Node.
+Der Befehl ist `Activate` mit `msg.payload` `"ON"`. Szenen haben keinen Status: Ein Status-Node ignoriert sie.
 
 ## Schlösser {#locks}
 
@@ -33,8 +33,22 @@ Google braucht für Schlösser eine PIN: siehe [Räume und PIN-Codes](/help/devi
 | Schnittstelle | msg.command | msg.payload |
 |---|---|---|
 | Eingang | `SelectInput` | `HDMI1` bis `HDMI4`, `phono`, `audio1`, `audio2`, `chromecast` |
-| Kanal | `ChangeChannel` | die Nummer oder der Name, als Text: `"101"`, `"BBC 1"` |
+| Kanal | `ChangeChannel`, `SkipChannels` | die Nummer oder der Name, als Text: `"101"`, `"BBC 1"`; bei `SkipChannels`, um wie viele Kanäle gewechselt wird: `1`, `-1` |
 | Wiedergabe | `Play`, `Pause`, `Stop`, `Next` und andere | dasselbe wie msg.command |
 | Lautsprecher | `SetVolume`, `AdjustVolume`, `SetMute` | `50`, `10` oder `-10`, `"ON"` oder `"OFF"` |
 
-Eingang, Kanal, Wiedergabe und Stummschaltung funktionieren nur mit Alexa; Google kann die Lautstärke einstellen und ändern.
+Eingang, Kanal, Lautstärke und Stummschaltung funktionieren mit Alexa und Google. Google wechselt Kanäle nach Nummer. Wiedergabe funktioniert nur mit Alexa.
+
+Lautsprecher (einfach) hat kein `SetVolume`. Alexa macht ihn in Stufen lauter oder leiser, meist um 10, wenn Sie nicht sagen, um wie viel.
+
+### Eingänge {#inputs}
+
+| Sie sagen | msg.payload |
+|---|---|
+| „HDMI 1“ bis „HDMI 4“ | `HDMI1` bis `HDMI4` |
+| „Phono“ (Google auch „record player“) | `phono` |
+| „Aux 1“ (Google auch „audio 1“) | `audio1` |
+| „Aux 2“ (Google auch „audio 2“) | `audio2` |
+| „Media player“ (Google auch „Chromecast“) | `chromecast` |
+
+Google erhält diese Namen nur auf Englisch. Melden Sie den Eingang als Status mit demselben Wert, etwa `{ "input": "HDMI1" }`.

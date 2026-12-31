@@ -2,11 +2,11 @@
 title: "インターフェースごとのメッセージ"
 summary: 各コマンドで msg.command と msg.payload に入る内容。
 order: 1
-source: 2
+source: 3
 related: reference/state-messages, devices/types
 ---
 
-**alexa-smart-home-v3** ノードからのメッセージには、必ず `msg.command`（コマンド）と `msg.payload`（その値）があります。Alexa と Google の両方が送るコマンドでは、内容は同じです。`msg.name`（デバイスの名前）と `msg.acknowledge` もあります。
+**alexa-smart-home-v3** ノードからのメッセージには、必ず `msg.command`（コマンド）と `msg.payload`（その値）があります。Alexa と Google の両方が送るコマンドでは、内容は同じです。`msg.name`（デバイスの名前）、`msg.topic`（ノードの Topic の設定。設定しなければ空）、`msg.acknowledge` もあります。
 
 Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。Google のメッセージには `msg.params` があり、Google 独自のパラメーターが入っています。メッセージをレスポンスノードに送る場合は、`msg._messageId`、`msg._endpointId`、`msg._confId` を残しておいてください。
 
@@ -26,19 +26,30 @@ Alexa のメッセージには `msg.extraInfo` もあり、通常は空です。
 | サーモスタット | `SetThermostatMode` | `AUTO`、`COOL`、`HEAT`、`ECO`、`OFF`、`ON`（Google） | 両方 |
 | ロック | `Lock`、`Unlock` | msg.command と同じ | 両方 |
 | シーン | `Activate` | `"ON"` | 両方 |
-| 入力 | `SelectInput` | `HDMI1`-`HDMI4`、`phono`、`audio1`、`audio2`、`chromecast` | Alexa |
-| チャンネル | `ChangeChannel` | `"101"`、または `"BBC 1"` のような名前 | Alexa |
+| シーン | `Deactivate` | `"OFF"` | 両方 |
+| 入力 | `SelectInput` | `HDMI1`-`HDMI4`、`phono`、`audio1`、`audio2`、`chromecast` | 両方 |
+| チャンネル | `ChangeChannel` | `"101"`、または `"BBC 1"` のような名前 | 両方 |
+| チャンネル | `SkipChannels` | 移動するチャンネル数（例：1 または -1） | 両方 |
 | 再生 | `Play`、`Pause`、`Stop`、`FastForward`、`Rewind`、`Next`、`Previous`、`StartOver` | msg.command と同じ | Alexa |
 | スピーカー | `SetVolume` | 0〜100 | 両方 |
-| スピーカー、スピーカー（ベーシック） | `AdjustVolume` | 変化量。スピーカー（ベーシック）では段階数 | Alexa |
-| スピーカー | `SetMute` | `"ON"`、`"OFF"` | Alexa |
+| スピーカー | `AdjustVolume` | 変化量（例：10 または -10）。Google からは段階数 | 両方 |
+| スピーカー（ベーシック） | `AdjustVolume` | 段階数（例：10 または -10） | Alexa |
+| スピーカー | `SetMute` | `"ON"`、`"OFF"` | 両方 |
+| スピーカー（ベーシック） | `SetMute` | `"ON"`、`"OFF"` | Alexa |
 
-Alexa のサーモスタットのコマンドには `msg.temperatureScale`（`CELSIUS` または `FAHRENHEIT`）もあります。Google のサーモスタットのコマンドは常に摂氏です。
+サーモスタットの温度のコマンドには `msg.temperatureScale` もあります。Alexa からは `CELSIUS` または `FAHRENHEIT`、Google からは常に `CELSIUS` です。
+
+- `ON` は Google からのみ届きます。オフにする前のモードに戻すようサーモスタットに求めるものです。状態ノードは `ON` を状態として受け付けません。暖房機器を最後のモードに戻し、`HEAT` のようにそのモードを報告してください。[サーモスタット](/help/recipes/thermostats#on) を参照してください。
+- Google はチャンネルを番号で変更します。Alexa はチャンネルの名前も渡します。
+- どれだけ変えるか言わないと、Alexa は通常、音量を 10 変えます。
+- Alexa や Google が `Deactivate` を送ると、ノードはそれを渡します。このサービスはシーンをオフにできないものとして設定するので、通常は届きません。
+- ノードが対応していないコマンドには、すぐに失敗として応答し、ノードはそのコマンド名を示す警告を表示します。
 
 「Alexa, set Bedroom Light to 80%」の場合の例：
 
 ```json
 {
+  "topic": "",
   "name": "Bedroom Light",
   "command": "SetBrightness",
   "payload": 80,

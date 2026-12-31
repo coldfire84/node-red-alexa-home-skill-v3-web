@@ -2,11 +2,11 @@
 title: "Termostati: temperatura e modalità"
 summary: Imposta una temperatura desiderata e una modalità, e mostra la temperatura della stanza.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato (aggiungi Sensore di temperatura per segnalare la temperatura della stanza). Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**.
+**Tipo di dispositivo:** Termostato/ climatizzazione. **Interfaccia:** Termostato (aggiungi Sensore di temperatura per segnalare la temperatura della stanza). Scegli le modalità del tuo impianto; Riscaldamento o Raffreddamento è obbligatorio. Attiva **Segnala stato**. Un termostato ha una sola temperatura desiderata: i termostati con temperature desiderate separate per riscaldamento e raffreddamento non sono supportati.
 
 ```warning
 Google usa sempre i gradi Celsius, qualunque scala sia impostata sul dispositivo. Usa Celsius per un termostato che controlli con Google.
@@ -42,4 +42,8 @@ La function ricorda la temperatura desiderata e la modalità, le segnala come st
 | "alza la temperatura" (solo Alexa) | `AdjustTargetTemperature` | `1` o `-1` |
 | "imposta su riscaldamento" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` o `ON` (solo Google) |
 
-I comandi di Alexa contengono anche `msg.temperatureScale` (`CELSIUS` o `FAHRENHEIT`). Una temperatura fuori dall'intervallo impostato per il dispositivo viene rifiutata prima di arrivare al tuo flow; le variazioni relative non vengono controllate, quindi rispetta i limiti del tuo impianto nella function.
+I comandi di temperatura contengono anche `msg.temperatureScale`: `CELSIUS` o `FAHRENHEIT` da Alexa, sempre `CELSIUS` da Google. Una temperatura fuori dall'intervallo impostato per il dispositivo viene rifiutata prima di arrivare al tuo flow; le variazioni relative non vengono controllate, quindi rispetta i limiti del tuo impianto nella function.
+
+## La modalità Acceso {#on}
+
+Acceso è una modalità di Google. Quando Google accende un termostato, il tuo flow riceve `SetThermostatMode` con `ON`. Google intende "torna alla modalità di prima dello spegnimento". Il nodo di stato non accetta `ON` come `thermostatMode`, quindi non segnalarlo. Riporta il tuo impianto alla sua ultima modalità e segnala quella modalità, ad esempio `HEAT`. Il flow qui sopra fa proprio questo.

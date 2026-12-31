@@ -2,7 +2,7 @@
 title: Būsenos rodymas Alexa ir Google programėlėse
 summary: Leiskite programėlėms rodyti, ar šviestuvas įjungtas, o jutikliams – paleisti Alexa rutinas.
 order: 1
-source: 1
+source: 2
 contexts: report-state
 related: state/acknowledge, reference/state-messages, troubleshoot/wrong-state
 ---
@@ -23,23 +23,27 @@ Išjunkite Pranešti būseną kiekvienam įrenginiui, kurio būsenos nesiunčiat
 Pridėkite įrenginiui mazgą **alexa-smart-home-v3-state** ir siųskite jam pranešimus. Yra du būdai, ir dauguma srautų naudoja abu:
 
 1. **Po komandos:** mazgą **alexa-smart-home-v3** sujunkite tiesiai su būsenos mazgu. Būsenos mazgas pats paverčia komandą būsena, pavyzdžiui, `TurnOn` – į `power: "ON"`.
-2. **Kai įrenginys pasikeičia pats** (jo mygtukas, laikmatis, kita programėlė): naują būseną siųskite iš savo function mazgo. Tai atnaujinimas ne per komandą (out-of-band):
+2. **Kai įrenginys pasikeičia pats** (jo mygtukas, laikmatis, kita programėlė): naują būseną siųskite iš savo function mazgo. Tai atnaujinimas ne per komandą (out-of-band). Jame nėra `msg.command`, todėl jam nereikia `msg.acknowledge`:
 
 ```js
-return { payload: { state: { power: msg.payload } }, acknowledge: true };
+return { payload: { state: { power: msg.payload } } };
 ```
 
 [Kištuko receptas](/help/recipes/plugs) rodo abu būdus. Kiekvienam įrenginiui naudokite vieną būsenos mazgą, tam pačiam įrenginiui kaip ir jo komandų mazgas.
 
-## Ko būsenos mazgas negali paversti {#limits}
+## Ką būsenos mazgas daro su komandomis {#limits}
 
-- Santykiniai pakeitimai („brighter“, „warmer“, „raise the temperature“) nepaverčiami būsena: apskaičiuokite naują reikšmę savo sraute ir nusiųskite ją.
-- Scenos, kanalų keitimas ir atkūrimas neturi būsenos: nejunkite jų prie būsenos mazgo.
-- Google ventiliatorių greičius siunčia kaip nuo `"S1"` iki `"S10"`: pirmiausia paverskite juos skaičiais.
+- Santykiniai pakeitimai („brighter“, „warmer“, „raise the temperature“) pridedami prie paskutinės mazgo praneštos būsenos ir išlaikomi diapazone. Komandoms „warmer“ ir „cooler“ mazgas laiko, kad pokytis yra 500 kelvinų: jei jūsų srautas šviestuvą pakeičia kitu dydžiu, praneškite tikrąją reikšmę.
+- Paleidus Node-RED arba diegimui iš naujo paleidus mazgus, mazgas dar nežino dabartinės reikšmės. Iki tol ryškumui ir spalvos temperatūrai jis nieko nepraneša, o procentams, diapazonui, garsumui ir tikslinei temperatūrai siunčia pokytį. Vieną kartą nusiųskite įrenginio būseną, kad ją nustatytumėte.
+- Google ventiliatorių greičius siunčia kaip nuo `"S1"` iki `"S10"`. Būsenos mazgas juos praneša kaip `rangeValue` nuo 1 iki 10. Būsenoje, kurią sudaro jūsų srautas, naudokite skaičių.
+- Scenos, kanalų keitimas ir atkūrimas neturi būsenos. Būsenos mazgas jų nepaiso.
+- Google termostato režimas `ON` nėra būsena, kurią mazgas priima: žr. [termostatai](/help/recipes/thermostats#on).
 - Nekopijuokite `msg.command` į savo būsenos pranešimus.
 
 ## Kada atsinaujina programėlės {#when}
 
-Šviestuvai, kištukai, užraktai, termostatai, ventiliatoriai, žaliuzės ir (tik Alexa) kontaktiniai bei judesio jutikliai Alexa ir Google atnaujinami iškart. Kitų tipų įrenginiai rodo išsaugotą būseną, kai programėlė jos paprašo, pavyzdžiui, kai atidarote įrenginį. Atnaujinimas, identiškas ankstesniam, atmetamas, o maždaug per sekundę vienas po kito išsiųsti atnaujinimai gali būti sujungti.
+Šviestuvai, kištukai, užraktai, termostatai, ventiliatoriai, žaliuzės ir (tik Alexa) kontaktiniai bei judesio jutikliai Alexa ir Google atnaujinami iškart. Kitų tipų įrenginiai rodo išsaugotą būseną, kai programėlė jos paprašo, pavyzdžiui, kai atidarote įrenginį.
+
+Pirmasis įrenginio atnaujinimas siunčiamas iškart. Per kitą pusę sekundės gauti atnaujinimai sujungiami ir siunčiami kartu: vėlesnė reikšmė pakeičia ankstesnę, o pokyčiai (pavadinimai, kurie baigiasi Delta) sudedami. Paskutinės jūsų srauto išsiųstos būsenos pakartojimas atmetamas, išskyrus pokyčius. Paslauga taip pat atmeta atnaujinimą, kuris sutampa su jau turima būsena.
 
 Ne kiekviena sąsaja turi būseną: žr. [būsenos pranešimai](/help/reference/state-messages).

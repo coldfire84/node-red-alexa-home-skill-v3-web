@@ -2,7 +2,7 @@
 title: "Czujniki: temperatura, ruch i otwarcie"
 summary: Wysyłaj odczyty czujników do Alexy, aby o nie pytać lub uruchamiać rutyny Alexy.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Trzy rzędy, po jednym na czujnik. Każdy nasłuchuje na temacie Tasmoty i wysy�
 | Temperatura | `{ "temperature": 21.5 }` w skali urządzenia |
 | Ruch | `{ "motion": "DETECTED" }` lub `"NOT_DETECTED"` |
 | Otwarcie | `{ "contact": "DETECTED" }` (otwarte) lub `"NOT_DETECTED"` (zamknięte) |
+
+Amazon prosi o co najmniej 30 sekund między `DETECTED` a `NOT_DETECTED` czujnika ruchu (zobacz [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Wiele czujników samo czeka tak długo. Jeśli Twój kasuje wykrycie wcześniej, wstrzymaj `NOT_DETECTED` w przepływie, np. węzłem trigger.
 
 W większości automatyzacji sam Node-RED jest szybszy i bardziej niezawodny niż rutyna Alexy: używaj Alexy, gdy ma coś powiedzieć albo sterować urządzeniami, które zna tylko Alexa.

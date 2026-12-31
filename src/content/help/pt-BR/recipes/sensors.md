@@ -2,7 +2,7 @@
 title: "Sensores: temperatura, movimento e contato"
 summary: Envie as leituras dos sensores para a Alexa, para perguntar por elas ou iniciar rotinas da Alexa.
 order: 6
-source: 1
+source: 2
 related: state/report-state, reference/state-messages
 ---
 
@@ -33,5 +33,7 @@ Três linhas, uma por sensor. Cada uma escuta um tópico do Tasmota e envia a le
 | Temperatura | `{ "temperature": 21.5 }` na escala do dispositivo |
 | Movimento | `{ "motion": "DETECTED" }` ou `"NOT_DETECTED"` |
 | Contato | `{ "contact": "DETECTED" }` (aberto) ou `"NOT_DETECTED"` (fechado) |
+
+A Amazon pede pelo menos 30 segundos entre o `DETECTED` de um sensor de movimento e o `NOT_DETECTED` dele (veja [Alexa.MotionSensor](https://developer.amazon.com/en-US/docs/alexa/device-apis/alexa-motionsensor.html)). Muitos sensores já esperam esse tempo sozinhos. Se o seu volta ao normal antes, segure o `NOT_DETECTED` no seu fluxo, por exemplo com um nó trigger.
 
 Na maioria das automações, o próprio Node-RED é mais rápido e confiável que uma rotina da Alexa: use a Alexa quando quiser que ela fale ou para controlar dispositivos que só a Alexa conhece.

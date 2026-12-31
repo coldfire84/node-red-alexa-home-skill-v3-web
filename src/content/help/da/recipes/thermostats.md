@@ -2,11 +2,11 @@
 title: "Termostater: temperatur og tilstand"
 summary: Indstil en ønsket temperatur og en tilstand, og vis rumtemperaturen.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat (tilføj Temperatursensor for at melde rumtemperaturen). Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til.
+**Enhedstype:** Termostat/HVAC. **Grænseflade:** Termostat (tilføj Temperatursensor for at melde rumtemperaturen). Vælg de tilstande, din varme har; Varme eller Køling er påkrævet. Slå **Rapportér status** til. En termostat har én ønsket temperatur: termostater med separate ønskede temperaturer til varme og køling understøttes ikke.
 
 ```warning
 Google bruger altid grader Celsius, uanset hvilken skala enheden er sat til. Brug Celsius til en termostat, du styrer med Google.
@@ -42,4 +42,8 @@ Funktionen husker den ønskede temperatur og tilstanden, melder dem som status o
 | "raise the temperature" (kun Alexa) | `AdjustTargetTemperature` | `1` eller `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` eller `ON` (kun Google) |
 
-Kommandoer fra Alexa har også `msg.temperatureScale` (`CELSIUS` eller `FAHRENHEIT`). En temperatur uden for det interval, der er angivet for enheden, bliver afvist, før den når dit flow; relative ændringer bliver ikke tjekket, så hold dig inden for din varmes grænser i funktionen.
+Temperaturkommandoer har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` fra Alexa, altid `CELSIUS` fra Google. En temperatur uden for det interval, der er angivet for enheden, bliver afvist, før den når dit flow; relative ændringer bliver ikke tjekket, så hold dig inden for din varmes grænser i funktionen.
+
+## Tilstanden On {#on}
+
+On er en tilstand i Google. Når Google sætter en termostat til on, får dit flow `SetThermostatMode` med `ON`. Google mener "gå tilbage til tilstanden fra før, den blev slukket". Status-noden accepterer ikke `ON` som `thermostatMode`, så meld den ikke. Sæt din varme tilbage til dens seneste tilstand, og meld den tilstand, for eksempel `HEAT`. Flowet ovenfor gør det.

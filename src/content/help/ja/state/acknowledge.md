@@ -2,7 +2,7 @@
 title: "コマンドに応答する"
 summary: コマンドが成功したとみなすのではなく、成功したかどうかを Alexa と Google に伝えます。
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ related: state/report-state, reference/node-settings
 3. それを **alexa-smart-home-v3-resp** ノードに送ります。
 
 ```warning
-応答は、コマンドから 2 秒以内にサービスに届く必要があります。それより遅いと、Alexa や Google はデバイスが応答しないと言います。
+コマンドから 1 秒以内に応答してください。Alexa は約 1.5 秒、Google は 2 秒で待つのをやめ、デバイスが応答しないと言います。遅れた応答を受け取ったレスポンスノードは、Node-RED に警告を表示します。
 ```
 
 Auto Acknowledge がオフのとき、メッセージは `msg.acknowledge` が `false` の状態で届きます。状態ノードに届く前にも `true` にしておかないと、状態が報告されません。

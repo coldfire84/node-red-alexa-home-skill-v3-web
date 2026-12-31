@@ -2,12 +2,12 @@
 title: Kommandoer er trege eller mislykkes
 summary: Hva delen Aktivitet i Min konto viser, og hva du kan endre.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Min konto** har en **Aktivitet**-del med de siste 20 kommandoene dine og hvor tiden går for en gjennomsnittlig kommando. Alexa slutter å vente etter 1,5 sekunder og Google Home etter 2 sekunder, så et tregt svar og et mislykket svar har ofte samme årsak.
+**Min konto** har en **Aktivitet**-del med de siste 20 kommandoene dine og hvor tiden går for en gjennomsnittlig kommando. Kommandoer bør besvares innen 1 sekund. Alexa slutter å vente etter omtrent 1,5 sekunder og Google Home etter 2 sekunder, så et tregt svar og et mislykket svar har ofte samme årsak.
 
 ## Hvor tiden går {#parts}
 

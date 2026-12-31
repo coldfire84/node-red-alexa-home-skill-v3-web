@@ -2,7 +2,7 @@
 title: Um Hilfe bitten
 summary: Wo Sie fragen, was Sie angeben und was Sie weglassen.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Fragen Sie im [GitHub-Repository](https://github.com/coldfire84/node-red-alexa-h
 ## Angeben {#include}
 
 - Was Sie gesagt oder getan haben, was Sie erwartet haben und was passiert ist.
-- Die Versionen von Node-RED und der Nodes (das Node-RED-Log zeigt sie beim Start).
+- Die Versionen von Node-RED und der Nodes. Der Bearbeitungsdialog jedes Nodes zeigt unten seine Version, und das Node-RED-Log zeigt beide.
 - Die Nachricht aus einem debug-Node, der so eingestellt ist, dass er die vollständige Nachricht zeigt.
 - Warnungen aus der Debug-Seitenleiste und dem Log von Node-RED.
 

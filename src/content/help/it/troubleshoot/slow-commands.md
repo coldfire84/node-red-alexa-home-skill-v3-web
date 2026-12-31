@@ -2,12 +2,12 @@
 title: I comandi sono lenti o non riescono
 summary: Cosa mostra la sezione Attività nella pagina Il mio account e cosa cambiare.
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**Il mio account** ha una sezione **Attività** con i tuoi ultimi 20 comandi e dove va il tempo di un comando medio. Alexa smette di aspettare dopo 1,5 secondi e Google Home dopo 2 secondi, quindi una risposta lenta e una non riuscita hanno spesso la stessa causa.
+**Il mio account** ha una sezione **Attività** con i tuoi ultimi 20 comandi e dove va il tempo di un comando medio. I comandi dovrebbero ricevere risposta entro 1 secondo. Alexa smette di aspettare dopo circa 1,5 secondi e Google Home dopo 2 secondi, quindi una risposta lenta e una non riuscita hanno spesso la stessa causa.
 
 ## Dove va il tempo {#parts}
 

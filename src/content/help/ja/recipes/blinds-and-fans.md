@@ -2,7 +2,7 @@
 title: "ブラインドと扇風機"
 summary: ブラインドを開け閉めして位置を決め、扇風機の風量を設定します。
 order: 5
-source: 1
+source: 2
 related: devices/types, reference/messages
 ---
 
@@ -41,4 +41,4 @@ related: devices/types, reference/messages
 
 ## 扇風機 {#fans}
 
-Google では、扇風機の風量は `"S1"` から `"S10"` までの文字列で届きます。`rangeValue` として報告する前に数値に変換してください。扇風機に電源インターフェースがある場合、オフの扇風機は風量 0 ではなく `power` で報告します。
+Google では、扇風機の風量は `"S1"` から `"S10"` までの文字列で届きます。状態ノードに直接つないだ場合は、`rangeValue` の 1〜10 として報告されます。フローで作る状態では、先に数値に変換してください。扇風機に電源インターフェースがある場合、オフの扇風機は風量 0 ではなく `power` で報告します。

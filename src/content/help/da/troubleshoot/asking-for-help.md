@@ -2,7 +2,7 @@
 title: Bed om hjælp
 summary: Hvor du spørger, hvad du skal have med, og hvad du skal udelade.
 order: 7
-source: 2
+source: 3
 related: troubleshoot/not-responding
 ---
 
@@ -11,7 +11,7 @@ Spørg i tjenestens [GitHub-repository](https://github.com/coldfire84/node-red-a
 ## Tag med {#include}
 
 - Hvad du sagde eller gjorde, hvad du forventede, og hvad der skete.
-- Versionerne af Node-RED og af noderne (Node-RED-loggen viser dem, når Node-RED starter).
+- Versionerne af Node-RED og af noderne. Redigeringsdialogen for hver node viser dens version nederst, og Node-RED-loggen viser begge.
 - Beskeden fra en debug-node, der er sat til at vise hele beskeden.
 - Advarsler fra debug-sidepanelet og loggen i Node-RED.
 

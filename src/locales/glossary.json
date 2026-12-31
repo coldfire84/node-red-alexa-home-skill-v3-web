@@ -55,6 +55,7 @@
       "Context Store",
       "Auto Acknowledge",
       "Check account",
+      "Topic",
       "connected",
       "disconnected",
       "Nodes",

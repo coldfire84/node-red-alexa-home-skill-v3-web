@@ -2,7 +2,7 @@
 title: Confirmer les commandes
 summary: Indiquez à Alexa et Google si une commande a fonctionné, au lieu de le supposer.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Si vous voulez vérifier que l'appareil a vraiment fait ce qui lui était demand
 3. Envoyez-le à un nœud **alexa-smart-home-v3-resp**.
 
 ```warning
-La réponse doit parvenir au service dans les 2 secondes qui suivent la commande. Au-delà, Alexa ou Google dit que l'appareil ne répond pas.
+Répondez dans la seconde qui suit la commande. Alexa cesse d'attendre après environ 1,5 seconde et Google après 2 secondes, puis ils disent que l'appareil ne répond pas. Un nœud de réponse qui reçoit une réponse tardive affiche un avertissement dans Node-RED.
 ```
 
 Quand Auto Acknowledge est désactivé, les messages arrivent avec `msg.acknowledge` à `false`. Réglez-le sur `true` avant qu'ils n'atteignent aussi un nœud d'état, sinon leur état n'est pas signalé.

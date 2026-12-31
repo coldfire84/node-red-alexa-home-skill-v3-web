@@ -2,7 +2,7 @@
 title: Befehle bestätigen
 summary: Teilen Sie Alexa und Google mit, ob ein Befehl funktioniert hat, statt davon auszugehen.
 order: 2
-source: 1
+source: 2
 related: state/report-state, reference/node-settings
 ---
 
@@ -17,7 +17,7 @@ Wenn Sie prüfen möchten, ob das Gerät wirklich getan hat, was es sollte (etwa
 3. Senden Sie die Nachricht an einen **alexa-smart-home-v3-resp**-Node.
 
 ```warning
-Die Antwort muss den Dienst innerhalb von 2 Sekunden nach dem Befehl erreichen. Kommt sie später, sagt Alexa oder Google, dass das Gerät nicht reagiert.
+Antworten Sie innerhalb von 1 Sekunde nach dem Befehl. Alexa hört nach etwa 1,5 Sekunden auf zu warten, Google nach 2 Sekunden, und dann sagen sie, dass das Gerät nicht reagiert. Ein Antwort-Node, der eine verspätete Antwort erhält, zeigt in Node-RED eine Warnung.
 ```
 
 Bei ausgeschaltetem Auto Acknowledge kommen Nachrichten mit `msg.acknowledge` auf `false` an. Setzen Sie es auf `true`, bevor sie auch einen Status-Node erreichen, sonst wird ihr Status nicht gemeldet.

@@ -2,11 +2,11 @@
 title: "Termostater: temperatur och läge"
 summary: Ställ in en måltemperatur och ett läge, och visa rumstemperaturen.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Enhetstyp:** Termostat/klimatanläggning. **Gränssnitt:** Termostat (lägg till Temperatursensor för att rapportera rumstemperaturen). Välj de lägen som din värme har; Värme eller Kyla krävs. Slå på **Rapportera status**.
+**Enhetstyp:** Termostat/klimatanläggning. **Gränssnitt:** Termostat (lägg till Temperatursensor för att rapportera rumstemperaturen). Välj de lägen som din värme har; Värme eller Kyla krävs. Slå på **Rapportera status**. En termostat har en måltemperatur: termostater med separata måltemperaturer för värme och kyla stöds inte.
 
 ```warning
 Google använder alltid grader Celsius, oavsett vilken skala enheten har. Använd Celsius för en termostat som du styr med Google.
@@ -42,4 +42,8 @@ Funktionen håller reda på måltemperaturen och läget, rapporterar dem som sta
 | "raise the temperature" (endast Alexa) | `AdjustTargetTemperature` | `1` eller `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` eller `ON` (endast Google) |
 
-Kommandon från Alexa har också `msg.temperatureScale` (`CELSIUS` eller `FAHRENHEIT`). En temperatur utanför det intervall som angetts för enheten avvisas innan den når ditt flöde; relativa ändringar kontrolleras inte, så håll dig inom din värmes gränser i funktionen.
+Temperaturkommandon har också `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT` från Alexa, alltid `CELSIUS` från Google. En temperatur utanför det intervall som angetts för enheten avvisas innan den når ditt flöde; relativa ändringar kontrolleras inte, så håll dig inom din värmes gränser i funktionen.
+
+## Läget On {#on}
+
+On är ett läge i Google. När Google sätter en termostat på on får ditt flöde `SetThermostatMode` med `ON`. Google menar "gå tillbaka till läget från innan den stängdes av". Statusnoden accepterar inte `ON` som `thermostatMode`, så rapportera det inte. Ställ tillbaka din värme till dess senaste läge och rapportera det läget, till exempel `HEAT`. Flödet ovan gör det.

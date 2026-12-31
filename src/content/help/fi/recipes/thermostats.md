@@ -2,11 +2,11 @@
 title: "Termostaatit: lämpötila ja tila"
 summary: Aseta tavoitelämpötila ja tila ja näytä huoneen lämpötila.
 order: 4
-source: 1
+source: 2
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti (lisää Lämpötila-anturi, jos haluat raportoida huoneen lämpötilan). Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**.
+**Laitetyyppi:** Termostaatti / LVI. **Rajapinta:** Termostaatti (lisää Lämpötila-anturi, jos haluat raportoida huoneen lämpötilan). Valitse lämmityksesi tilat; Lämmitys tai Jäähdytys vaaditaan. Ota käyttöön **Raportoi tila**. Termostaatilla on yksi tavoitelämpötila: termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta.
 
 ```warning
 Google käyttää aina celsiusasteita riippumatta siitä, mikä asteikko laitteelle on asetettu. Käytä Celsiusta termostaatissa, jota ohjaat Googlella.
@@ -42,4 +42,8 @@ Funktio muistaa tavoitelämpötilan ja tilan, raportoi ne tilana ja välittää 
 | "raise the temperature" (vain Alexa) | `AdjustTargetTemperature` | `1` tai `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` tai `ON` (vain Google) |
 
-Alexan komennoissa on myös `msg.temperatureScale` (`CELSIUS` tai `FAHRENHEIT`). Laitteelle asetetun alueen ulkopuolinen lämpötila hylätään ennen kuin se saapuu työnkulkuusi; suhteellisia muutoksia ei tarkisteta, joten pidä funktiossa huolta lämmityksesi rajoista.
+Lämpötilakomennoissa on myös `msg.temperatureScale`: Alexalta `CELSIUS` tai `FAHRENHEIT`, Googlelta aina `CELSIUS`. Laitteelle asetetun alueen ulkopuolinen lämpötila hylätään ennen kuin se saapuu työnkulkuusi; suhteellisia muutoksia ei tarkisteta, joten pidä funktiossa huolta lämmityksesi rajoista.
+
+## Tila Päällä {#on}
+
+Päällä on Googlen tila. Kun Google laittaa termostaatin päälle, työnkulkusi saa komennon `SetThermostatMode` arvolla `ON`. Google tarkoittaa sillä "palaa tilaan, joka oli käytössä ennen sammuttamista". Tilasolmu ei hyväksy arvoa `ON` kentässä `thermostatMode`, joten älä raportoi sitä. Palauta lämmitys viimeisimpään tilaansa ja raportoi se tila, esimerkiksi `HEAT`. Yllä oleva työnkulku tekee näin.

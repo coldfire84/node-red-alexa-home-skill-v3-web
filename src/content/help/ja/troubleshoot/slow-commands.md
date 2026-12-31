@@ -2,12 +2,12 @@
 title: "コマンドが遅い、または失敗する"
 summary: マイアカウントのアクティビティに表示される内容と、変更すべき点。
 order: 8
-source: 1
+source: 2
 contexts: troubleshoot
 related: troubleshoot/not-responding, troubleshoot/node-disconnected, state/acknowledge
 ---
 
-**マイアカウント** の **アクティビティ** には、最近の20件のコマンドと、平均的なコマンドの時間の内訳が表示されます。Alexa は1.5秒、Google Home は2秒で待つのをやめるため、応答が遅い場合と失敗した場合は原因が同じことがよくあります。
+**マイアカウント** の **アクティビティ** には、最近の20件のコマンドと、平均的なコマンドの時間の内訳が表示されます。コマンドには1秒以内に応答する必要があります。Alexa は約1.5秒、Google Home は2秒で待つのをやめるため、応答が遅い場合と失敗した場合は原因が同じことがよくあります。
 
 ## 時間の内訳 {#parts}
 
