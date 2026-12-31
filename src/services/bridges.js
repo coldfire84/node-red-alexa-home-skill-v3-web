@@ -159,9 +159,12 @@ function createBridges(options = {}) {
       reconcileMs: RECONCILE_MS,
       maxPending: MAX_PENDING,
       maxBridges: MAX_BRIDGES,
+      loadMax: LOAD_MAX,
     },
     options
   );
+  // Logged once: more records than early answers load
+  let overLoadLogged = false;
   const now = () => settings.now();
   const stats = {
     written: 0,
@@ -637,7 +640,8 @@ function createBridges(options = {}) {
   /**
    * Records for early answers (fast-answers.js): every record, so a bridge
    * stored as online or unknown keeps its account waiting until the replay
-   * confirms it. At most LOAD_MAX, read in batches, within LOAD_MS.
+   * confirms it. At most LOAD_MAX, the newest by expiry, read in batches,
+   * within LOAD_MS; past that the rest is left to the replay.
    */
   async function loadAsync() {
     if (!settings.enabled()) return [];
@@ -654,23 +658,27 @@ function createBridges(options = {}) {
             since: 1,
             lastTrafficAt: 1,
           },
-          limit: LOAD_MAX,
+          // The newest first (the TTL index), and one more than the
+          // limit to know whether any were left out
+          sort: { expireAt: -1 },
+          limit: settings.loadMax + 1,
           maxTimeMS: LOAD_MS,
         }
       )
       .batchSize(1000);
     for await (const doc of cursor) out.push(doc);
-    // A full read only: with records left out, a bridge stored as online
-    // could be missed, so early answers stay off (they throw here)
-    if (out.length >= LOAD_MAX) {
-      logger.log(
-        'warn',
-        '[Bridges] Too many records to load for early answers',
-        {
-          limit: LOAD_MAX,
-        }
-      );
-      throw new Error('bridge records over the load limit');
+    // Over the limit: the newest loadMax are used, and the rest are left
+    // to the replay after the connect (they are older, so likely offline)
+    if (out.length > settings.loadMax) {
+      out.length = settings.loadMax;
+      if (!overLoadLogged) {
+        overLoadLogged = true;
+        logger.log(
+          'warn',
+          '[Bridges] More records than early answers load: the newest are used',
+          { limit: settings.loadMax }
+        );
+      }
     }
     return out;
   }

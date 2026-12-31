@@ -594,4 +594,38 @@ module.exports = async (t, { fixtures, SRC }) => {
       await collection().deleteMany({});
     }
   );
+  await t.test(
+    'early answers load the newest records when there are more than the limit, and exactly the limit in full',
+    async () => {
+      const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
+      const name = 'bridges_load_' + Date.now();
+      const collection = mongoose.connection.collection(name);
+      const at = (d) =>
+        new Date(Date.parse('2027-01-10T00:00:00Z') + d * 86400000);
+      const docs = [1, 2, 3, 4].map((d) => ({
+        username: 'load-' + d,
+        bridgeId: 'b' + d,
+        status: 'online',
+        since: at(d),
+        expireAt: at(d + 90),
+      }));
+      await collection.insertMany(docs.slice(0, 3));
+      const s = setup({ collection: () => collection, loadMax: 3 });
+      assert.equal(
+        (await s.b.loadAsync()).length,
+        3,
+        'exactly the limit: all of them'
+      );
+      await collection.insertOne(docs[3]);
+      const list = await s.b.loadAsync();
+      assert.deepEqual(list.map((r) => r.username).sort(), [
+        'load-2',
+        'load-3',
+        'load-4',
+      ]);
+      // Again: the same, with no error
+      assert.equal((await s.b.loadAsync()).length, 3);
+      await collection.drop();
+    }
+  );
 };
