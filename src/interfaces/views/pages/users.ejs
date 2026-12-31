@@ -252,7 +252,7 @@
   </section>
   <% } %>
 </main>
-<script src="/static/js/admin-rows.js"></script>
+<script src="<%= asset('/static/js/admin-rows.js') %>"></script>
 	<!-- User Modal -->
 	<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalTitle" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered" role="document">
@@ -285,7 +285,7 @@
 		</div>
 	</div>
 	<!-- User Modal End -->
-	<script src="/static/js/country-field.js"></script>
+	<script src="<%= asset('/static/js/country-field.js') %>"></script>
 	<script>
 
 	$(document).ready(function() {

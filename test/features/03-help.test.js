@@ -62,7 +62,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     for (const [lang, articles] of Object.entries(store.byLang)) {
       for (const a of Object.values(articles)) {
         for (const m of a.html.matchAll(/src="(\/static\/help\/[^"]+)"/g)) {
-          assert.ok(fs.existsSync(path.join(SRC, 'interfaces', m[1])), a.url + ' ' + m[1]);
+          assert.ok(fs.existsSync(path.join(SRC, 'interfaces', m[1].replace(/\?v=[0-9a-f]{12}$/, ''))), a.url + ' ' + m[1]);
         }
         for (const m of a.html.matchAll(/href="(\/help[^"]*)"/g)) assert.ok(help.exists(m[1]), lang + ' ' + a.url + ' -> ' + m[1]);
       }

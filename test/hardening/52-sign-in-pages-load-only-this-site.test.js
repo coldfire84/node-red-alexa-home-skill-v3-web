@@ -49,8 +49,8 @@ module.exports = async (t, { app, fixtures }) => {
       assert.equal(res.status, 200, file);
     }
     const html = (await request(app).get('/login')).text;
-    assert.match(html, /href="\/static\/vendor\/bootstrap\/css\/bootstrap.min.css"/);
-    assert.match(html, /src="\/static\/vendor\/bootstrap\/js\/bootstrap.bundle.min.js"/);
+    assert.match(html, /href="\/static\/vendor\/bootstrap\/css\/bootstrap.min.css\?v=[0-9a-f]{12}"/);
+    assert.match(html, /src="\/static\/vendor\/bootstrap\/js\/bootstrap.bundle.min.js(?:\?v=[0-9a-f]{12})?"/);
     assert.doesNotMatch(html, /cdn\.jsdelivr\.net/);
   });
 

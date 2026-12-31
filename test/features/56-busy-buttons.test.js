@@ -308,7 +308,7 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       const res = await request(app).get(page);
       assert.equal(res.status, 200, page);
       assert.ok(res.text.includes('data-busy-label="' + label + '"'), page);
-      assert.match(res.text, /<script src="\/static\/js\/busy-button\.js"><\/script>/, page);
+      assert.match(res.text, /<script src="\/static\/js\/busy-button\.js\?v=[0-9a-f]{12}"><\/script>/, page);
     }
     const session = await fixtures.login(app, await fixtures.createUser());
     const signedIn = await session.get('/change-password');

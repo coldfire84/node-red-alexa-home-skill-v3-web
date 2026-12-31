@@ -11,9 +11,9 @@
   <meta name="color-scheme" content="light dark">
   <%# The session's CSRF token, for the page's scripts (services/csrf.js) -%>
   <% if (locals.csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
-  <link rel="icon" href="/static/favicon-v2-32.png" sizes="32x32" type="image/png">
-  <link rel="icon" href="/static/favicon-v2.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/static/apple-touch-icon-v2.png">
+  <link rel="icon" href="<%= asset('/static/favicon-v2-32.png') %>" sizes="32x32" type="image/png">
+  <link rel="icon" href="<%= asset('/static/favicon-v2.svg') %>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<%= asset('/static/apple-touch-icon-v2.png') %>">
   <link rel="manifest" href="/manifest-v2.webmanifest">
   <%# For search engines: this page's own address and its address in every
       language (services/request-language.js searchLinks) -%>
@@ -71,19 +71,19 @@
   <link rel="preload" href="/static/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
   <% if (locals.home) { %><%- photoPreload('hero', HERO_SIZES) %><% } %>
   <!-- Bootstrap, then the site's design system -->
-  <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/site.css">
-  <% if (String(locals.navPath || '').indexOf('/admin') === 0) { %><link rel="stylesheet" href="/static/css/admin.css"><% } %>
-  <% if (locals.preview) { %><link rel="stylesheet" href="/static/css/preview.css">
+  <link href="<%= asset('/static/vendor/bootstrap/css/bootstrap.min.css') %>" rel="stylesheet">
+  <link rel="stylesheet" href="<%= asset('/static/css/site.css') %>">
+  <% if (String(locals.navPath || '').indexOf('/admin') === 0) { %><link rel="stylesheet" href="<%= asset('/static/css/admin.css') %>"><% } %>
+  <% if (locals.preview) { %><link rel="stylesheet" href="<%= asset('/static/css/preview.css') %>">
   <meta name="robots" content="noindex, nofollow"><% } %>
-  <% if (locals.newuser || locals.acc || locals.countrySelect) { %><link rel="stylesheet" href="/static/css/country-field.css"><% } %>
+  <% if (locals.newuser || locals.acc || locals.countrySelect) { %><link rel="stylesheet" href="<%= asset('/static/css/country-field.css') %>"><% } %>
   <!-- Call JQuery as used in forms too early to be in footer-->
-  <script src="/static/vendor/jquery/jquery.min.js"></script>
+  <script src="<%= asset('/static/vendor/jquery/jquery.min.js') %>"></script>
   <!-- The messages the page's scripts show, in the page's language -->
   <% if (locals.clientText) { %>
   <script type="application/json" id="site-text" data-base="<%= locals.basePath || '' %>"><%- safeJson(clientText()) %></script>
   <% } %>
-  <script src="/static/js/site-text.js"></script>
+  <script src="<%= asset('/static/js/site-text.js') %>"></script>
 
 </head>
 

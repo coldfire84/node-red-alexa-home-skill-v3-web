@@ -497,7 +497,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('the site icon: new file names, every one served', async () => {
     const res = await html(request(app), '/about');
     const hrefs = [...res.text.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(hrefs, ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    // Static files at their version (services/assets.js)
+    assert.deepEqual(hrefs.map((h) => h.replace(/\?v=[0-9a-f]{12}$/, '')), ['/static/favicon-v2-32.png', '/static/favicon-v2.svg', '/static/apple-touch-icon-v2.png', '/manifest-v2.webmanifest']);
+    for (const href of hrefs.slice(0, 3)) assert.match(href, /\?v=[0-9a-f]{12}$/, href);
     for (const href of hrefs) assert.equal((await request(app).get(href)).status, 200, href);
     const manifest = JSON.parse((await request(app).get('/manifest-v2.webmanifest')).text);
     for (const i of manifest.icons) assert.equal((await request(app).get(i.src)).status, 200, i.src);

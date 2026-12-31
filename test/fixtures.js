@@ -177,7 +177,11 @@ module.exports = function fixtures(SRC) {
   // The icon helper the app gives every view, on revisions that have it
   function iconHelper() {
     const file = path.join(SRC, 'services', 'icons.js');
-    return require('fs').existsSync(file) ? { icon: require(file).icon } : {};
+    const helpers = require('fs').existsSync(file) ? { icon: require(file).icon } : {};
+    // And the versioned address of a static file, on revisions that have it
+    const assets = path.join(SRC, 'services', 'assets.js');
+    if (require('fs').existsSync(assets)) helpers.asset = require(assets).asset;
+    return helpers;
   }
 
   function view(name, locals = {}) {

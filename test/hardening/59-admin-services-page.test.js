@@ -38,7 +38,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const res = await admin.get('/admin/services');
     const body = res.text.slice(res.text.indexOf('id="admin-services"'), res.text.indexOf('<footer'));
     assert.doesNotMatch(body, /\son[a-z]+=|style="|<script(?![^>]*\ssrc=)/);
-    assert.match(res.text, /<script src="\/static\/js\/admin-services\.js"><\/script>/);
+    assert.match(res.text, /<script src="\/static\/js\/admin-services\.js(?:\?v=[0-9a-f]{12})?"><\/script>/);
     const js = await admin.get('/static/js/admin-services.js');
     assert.equal(js.status, 200);
     for (const call of ["'/admin/services', 'PUT'", "'/admin/service/' + encodeURIComponent(id), 'POST'", "'DELETE'"]) {

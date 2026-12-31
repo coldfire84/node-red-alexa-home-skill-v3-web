@@ -33,6 +33,7 @@ const path = require('path');
 const MarkdownIt = require('markdown-it');
 const sanitizeHtml = require('sanitize-html');
 const { icon } = require('./icons');
+const { asset } = require('./assets');
 const { highlight } = require('./code-highlight');
 const i18n = require('./i18n');
 
@@ -252,7 +253,8 @@ function finish(html, exampleDevice) {
     .replace(/<span class="help-icon" data-icon="([a-z-]+)"><\/span>/g, (m, name) =>
       ICONS[name] ? '<span class="help-icon">' + icon(ICONS[name]) + '</span>' : ''
     )
-    .replace(/<img src="/g, '<img loading="lazy" decoding="async" src="')
+    // Help images at their version (services/assets.js)
+    .replace(/<img src="([^"]*)"/g, (m, src) => '<img loading="lazy" decoding="async" src="' + asset(src) + '"')
     .replace(/<table>/g, '<div class="help-table"><table class="table">')
     .replace(/<\/table>/g, '</table></div>')
     .replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" class="help-external" rel="noopener"')

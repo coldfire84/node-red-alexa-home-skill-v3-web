@@ -1203,7 +1203,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   ];
   // The site's own scripts a linking page loads
   const ownScripts = (html) =>
-    [...html.matchAll(/<script\b[^>]*\ssrc="(\/static\/js\/[^"]+)"/g)].map(
+    [...html.matchAll(/<script\b[^>]*\ssrc="(\/static\/js\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g)].map(
       (m) => m[1]
     );
   const STATIC = path.join(SRC, 'interfaces', 'static');

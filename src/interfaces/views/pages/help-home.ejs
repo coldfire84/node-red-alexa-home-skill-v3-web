@@ -82,6 +82,6 @@
 
   <div class="help-foot"><% if (bySlug['troubleshoot/asking-for-help']) { %><p><%- tHtml('help.home.stuck', { url: bySlug['troubleshoot/asking-for-help'].url }) %></p><% } %></div>
 </main>
-<script src="/static/js/help-search.js"></script>
-<script src="/static/js/help.js"></script>
+<script src="<%= asset('/static/js/help-search.js') %>"></script>
+<script src="<%= asset('/static/js/help.js') %>"></script>
 <%- include('../fragments/footer'); -%>

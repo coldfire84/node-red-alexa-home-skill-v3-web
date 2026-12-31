@@ -65,7 +65,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('sign-up: the flag is decoration, hidden from assistive technology', async () => {
     const html = await page('/new-user');
     assert.match(html, /<span class="country-flag" aria-hidden="true"><\/span>/);
-    assert.match(html, /<script src="\/static\/js\/country-field.js"><\/script>/);
+    assert.match(html, /<script src="\/static\/js\/country-field.js(?:\?v=[0-9a-f]{12})?"><\/script>/);
   });
 
   await t.test('sign-up: register.js sends the select\'s own value', () => {
