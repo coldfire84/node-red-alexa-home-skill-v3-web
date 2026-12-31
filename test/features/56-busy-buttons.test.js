@@ -283,6 +283,10 @@ module.exports = async (t, { app, SRC, fixtures }) => {
       const js = fs.readFileSync(path.join(SRC, 'interfaces', 'static', 'js', name), 'utf8');
       assert.match(js, /if \(busy && !busy\.start\(button\)\) return;/, name);
       assert.match(js, /if \(busy\) busy\.stop\(button\);/, name);
+      // Disabled only when it is not shown busy (no busy label, or no
+      // busy-button.js): a busy button keeps its focus
+      assert.match(js, /button\.disabled = !\(busy && busy\.isBusy\(button\)\);/, name);
+      assert.doesNotMatch(js, /button\.disabled = !busy;/, name);
     }
   });
 

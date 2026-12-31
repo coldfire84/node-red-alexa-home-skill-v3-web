@@ -23,7 +23,8 @@
     var button = document.getElementById('submit');
     var busy = window.siteBusy;
     if (busy && !busy.start(button)) return;
-    button.disabled = !busy;
+    // A busy button keeps its focus (aria-disabled); any other is disabled
+    button.disabled = !(busy && busy.isBusy(button));
     var xhr = new XMLHttpRequest();
     xhr.open('POST', form.getAttribute('action') || '/lost-password', true);
     xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');

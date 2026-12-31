@@ -160,7 +160,8 @@
     email = document.getElementById('email').value.trim();
     // The select's own value: the country the field shows
     var country = document.getElementById('country').value;
-    button.disabled = !busy;
+    // A busy button keeps its focus (aria-disabled); any other is disabled
+    button.disabled = !(busy && busy.isBusy(button));
     post(
       '/new-user',
       'username=' + encodeURIComponent(username) +
