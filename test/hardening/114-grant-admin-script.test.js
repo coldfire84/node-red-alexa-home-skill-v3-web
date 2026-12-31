@@ -254,7 +254,7 @@ module.exports = async (t, { SRC }) => {
         ]) {
           const r = await run(args);
           assert.equal(r.status, 1, args.join(' '));
-          assert.match(r.stderr, /another grant-admin\.js run is changing the admin role\. Nothing was changed/, args.join(' '));
+          assert.match(r.stderr, /another run is changing the admin role\. Nothing was changed/, args.join(' '));
           private_(r);
         }
         assert.deepEqual(await snapshot(), before, 'nothing changed');
