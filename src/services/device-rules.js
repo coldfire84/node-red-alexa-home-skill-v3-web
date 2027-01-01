@@ -209,6 +209,15 @@ const hasHeatOrCool = (modes) =>
  * What is wrong with a device, as a list of { field, code, message } with
  * messages for the person who saved it. Empty when the device is fine.
  */
+// A device that asks for a PIN: a PIN of the right form, or (from the
+// device form, pinSet) the stored one kept. true when none is asked for
+function pinAcceptable(attributes) {
+  if (attributes.require2FA !== true || attributes.type2FA !== 'pin')
+    return true;
+  const kept = attributes.pin === undefined && attributes.pinSet === true;
+  return kept || isPin(attributes.pin);
+}
+
 function problems(device) {
   const out = [];
   const add = (field, code, message) => out.push({ field, code, message });
@@ -332,13 +341,8 @@ function problems(device) {
     }
   }
 
-  // A device that asks for a PIN: a PIN of the right form, or (from the
-  // device form, pinSet) the stored one kept
-  if (attributes.require2FA === true && attributes.type2FA === 'pin') {
-    const kept = attributes.pin === undefined && attributes.pinSet === true;
-    if (!kept && !isPin(attributes.pin))
-      add('pin', 'pin.format', 'Enter a PIN of 4 to 8 digits.');
-  }
+  if (!pinAcceptable(attributes))
+    add('pin', 'pin.format', 'Enter a PIN of 4 to 8 digits.');
 
   if (d.cookie !== undefined && d.cookie !== null) {
     const cookie = d.cookie;

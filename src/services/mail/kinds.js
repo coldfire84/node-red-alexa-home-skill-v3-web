@@ -34,7 +34,8 @@ const providers = new Map();
 /** A prepare that calls the one provided for name. */
 const provided = (name) => (message, context) => {
   const prepare = providers.get(name);
-  if (!prepare) throw new TypeError('no prepare provided for mail kind ' + name);
+  if (!prepare)
+    throw new TypeError('no prepare provided for mail kind ' + name);
   return prepare(message, context);
 };
 

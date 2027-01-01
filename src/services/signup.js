@@ -150,7 +150,9 @@ async function prepareAsync(message) {
     return NOT_NEEDED;
   }
   const { token, hash } = linkTokens.create();
-  const linkExpires = new Date(now.getTime() + defaults.SIGNUP_LINK_LIFETIME_MS);
+  const linkExpires = new Date(
+    now.getTime() + defaults.SIGNUP_LINK_LIFETIME_MS
+  );
   const added = await Signup.updateOne(
     {
       _id: pending._id,

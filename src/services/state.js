@@ -755,10 +755,6 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
         }
       }
     }
-    // A valid report marks the readings it carries as known (readings.js),
-    // before the comparison, so the first one counts as a change
-    if (alerts.length === 0)
-      readings.stamp(dev, Object.keys(payload.state), storedState, dt);
     // Catch validation errors
     if (alerts.length > 0) {
       // Debug only: the account's Node-RED gets the alerts, and the hourly
@@ -773,9 +769,12 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       // Return Array of Validation Error Messages
       return { outcome: 'invalid', alerts };
     }
+    // A valid report marks the readings it carries as known (readings.js),
+    // before the comparison, so the first one counts as a change
+    readings.stamp(dev, Object.keys(payload.state), storedState, dt);
     // State unchanged (every field as stored), no need to update DB/ send
     // to Alexa/ Google
-    else if (
+    if (
       !reportFailed.has(key) &&
       util.isDeepStrictEqual(stateWithoutTime(dev.state), storedState)
     ) {

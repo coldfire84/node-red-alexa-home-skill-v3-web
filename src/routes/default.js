@@ -961,6 +961,24 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 // change-password (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
+// The rule for new passwords: true when req.body.password breaks it, and
+// the 400 is sent
+async function refusedNewPasswordAsync(req, res) {
+  const passwordKey = await passwordPolicy.problemAsync(req.body.password);
+  if (!passwordKey) return false;
+  res.status(400).type('text/plain').send(req.t(passwordKey, PASSWORD_VALUES));
+  return true;
+}
+
+// A reset link, or null once past its lifetime (it may still be stored
+// until MongoDB removes it; removed now)
+async function liveResetAsync(lostPassword) {
+  if (!lostPassword || !emailChange.isResetExpired(lostPassword))
+    return lostPassword;
+  await LostPassword.deleteOne({ _id: lostPassword._id });
+  return null;
+}
+
 router.post('/change-password', credentialLimiter, async (req, res) => {
   // Authenticated user, accessing via "My Account" page, no token required
   if (req.isAuthenticated()) {
@@ -993,13 +1011,7 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .status(400)
           .type('text/plain')
           .send(req.t('api.currentPasswordIncorrect'));
-      // The rule for new passwords
-      var passwordKey = await passwordPolicy.problemAsync(req.body.password);
-      if (passwordKey)
-        return res
-          .status(400)
-          .type('text/plain')
-          .send(req.t(passwordKey, PASSWORD_VALUES));
+      if (await refusedNewPasswordAsync(req, res)) return;
       var result = await changePassword(req.user._id, req.body.password);
       // This admin session keeps its access with the new revision; the
       // account's other admin sessions end on their next Admin request
@@ -1050,22 +1062,9 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
-        // A link past its lifetime may still be stored until MongoDB
-        // removes it
-        if (lostPassword && emailChange.isResetExpired(lostPassword)) {
-          await LostPassword.deleteOne({ _id: lostPassword._id });
-          lostPassword = null;
-        }
+        lostPassword = await liveResetAsync(lostPassword);
         if (lostPassword && lostPassword.user) {
-          // The rule for new passwords
-          var passwordKey = await passwordPolicy.problemAsync(
-            req.body.password
-          );
-          if (passwordKey)
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t(passwordKey, PASSWORD_VALUES));
+          if (await refusedNewPasswordAsync(req, res)) return;
           // Remove one-time use token: of two requests with it, one goes on
           var claimed = await LostPassword.findOneAndDelete({
             _id: lostPassword._id,
@@ -1522,6 +1521,37 @@ router.put(
 ///////////////////////////////////////////////////////////////////////////
 // account/:user_id (Put)
 ///////////////////////////////////////////////////////////////////////////
+// Whether account's address may change to address (it differs from the
+// stored one); false when the answer is sent. Only the account's owner,
+// with its password, changes its address: it is where a password reset
+// goes, so no admin or operator can set it for another account. Changed
+// addresses only are checked, so legacy addresses can still be saved
+async function addressChangeAllowedAsync(req, res, { account, address, isOwnAccount }) {
+  const refuse = (status, text) => {
+    res.status(status).type('text/plain').send(text);
+    return false;
+  };
+  if (!isOwnAccount) {
+    logger.log('warn', '[Account] Address change refused: not the account owner');
+    return refuse(403, 'Forbidden');
+  }
+  if (!isEmailAddress(address)) return refuse(400, req.t('api.emailFormat'));
+  // Live releases before 0.58 would read a pending change as an
+  // unverified account and refuse its sign-in
+  if (preview.enabled()) return refuse(409, preview.UNAVAILABLE);
+  // The limits and the current password first (mayChangeAddress)
+  if (!(await mayChangeAddress(req, res, account))) return false;
+  // Ignoring case, so another account's address can't be reused by
+  // changing its case; changing the case of your own still works. An
+  // address another account is changing from stays theirs
+  const emailInUse = await Account.exists({
+    $or: [{ email: address }, { 'emailChange.previous': address }],
+    _id: { $ne: account._id },
+  }).collation(CASE_INSENSITIVE);
+  if (emailInUse) return refuse(400, req.t('api.emailUnusable'));
+  return true;
+}
+
 router.post(
   '/account/:user_id',
   defaultLimiter,
@@ -1576,44 +1606,15 @@ router.post(
         }
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
-        if (account.email !== user.email) {
-          // Only the account's owner, with its password, changes its
-          // address: it is where a password reset goes, so no admin or
-          // operator can set it for another account
-          if (!isOwnAccount) {
-            logger.log(
-              'warn',
-              '[Account] Address change refused: not the account owner'
-            );
-            return res.status(403).type('text/plain').send('Forbidden');
-          }
-          if (!isEmailAddress(user.email))
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t('api.emailFormat'));
-          // Live releases before 0.58 would read a pending change as an
-          // unverified account and refuse its sign-in
-          if (preview.enabled())
-            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
-          // The limits and the current password first (mayChangeAddress)
-          if (!(await mayChangeAddress(req, res, account))) return;
-          // Ignoring case, so another account's address can't be reused by
-          // changing its case; changing the case of your own still works
-          // An address another account is changing from stays theirs
-          var emailInUse = await Account.exists({
-            $or: [
-              { email: user.email },
-              { 'emailChange.previous': user.email },
-            ],
-            _id: { $ne: account._id },
-          }).collation(CASE_INSENSITIVE);
-          if (emailInUse)
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t('api.emailUnusable'));
-        }
+        if (
+          account.email !== user.email &&
+          !(await addressChangeAllowedAsync(req, res, {
+            account,
+            address: user.email,
+            isOwnAccount,
+          }))
+        )
+          return;
         if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',

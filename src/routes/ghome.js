@@ -47,6 +47,32 @@ const removeUserServices = servicesFunc.removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
+// An EXECUTE's hooks for rule 7 (services/fast-answers.js): onTimeout,
+// and the timeout log line of a device. From when the account's Node-RED
+// was last seen (null: never)
+function silenceFor(user) {
+  const nodeRedSeen = (user.lastSeen && user.lastSeen.nodeRed) || null;
+  const stale = fastAnswers.staleBridge(nodeRedSeen);
+  return {
+    // The devices that timed out get deviceOffline when this timeout
+    // makes rule 7 answer for the account
+    onTimeout: (sentAt) =>
+      fastAnswers.timedOut(user.username, { nodeRedSeen, sentAt }) &&
+      fastAnswers.RULES.not_answering.google,
+    timeoutLog: (command) => ({ user: userRef(user), command, stale }),
+  };
+}
+
+// A QUERY device answer from its state: offline with no trait states
+// while the account's Node-RED is not answering (rule 7 of
+// services/fast-answers.js), SUCCESS with the state otherwise; undefined
+// with no state
+function queryAnswer(state) {
+  if (state == undefined) return undefined;
+  if (state.online === false) return { status: 'OFFLINE', online: false };
+  return Object.assign({ status: 'SUCCESS' }, state);
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Main GHome Action API
 ///////////////////////////////////////////////////////////////////////////
@@ -231,11 +257,7 @@ router.post(
           // Where the time goes: one timing for the request, to the last
           // device's answer
           var timing = usage.timing(req);
-          // When the account's Node-RED was last seen (null: never), for
-          // rule 7 (services/fast-answers.js) and the timeout log line
-          var nodeRedSeen =
-            (req.user.lastSeen && req.user.lastSeen.nodeRed) || null;
-          var stale = fastAnswers.staleBridge(nodeRedSeen);
+          var silence = silenceFor(req.user);
           googleExecute.dispatch(plan, {
             requestId: requestId,
             user: req.user,
@@ -256,13 +278,7 @@ router.post(
                 messageIds: messageIds,
                 connected: mqttClient.connected,
               }),
-            // The devices that timed out get deviceOffline when this
-            // timeout makes rule 7 answer for the account
-            onTimeout: (sentAt) =>
-              fastAnswers.timedOut(req.user.username, {
-                nodeRedSeen: nodeRedSeen,
-                sentAt: sentAt,
-              }) && fastAnswers.RULES.not_answering.google,
+            onTimeout: silence.onTimeout,
             entryFields: (entry) => ({
               usage: counts.tracker(
                 'google',
@@ -270,11 +286,7 @@ router.post(
                 requestId + ':' + entry.id,
                 { endpointId: entry.id, timing: timing, res: res }
               ),
-              timeoutLog: {
-                user: userRef(req.user),
-                command: nameFor(entry.id),
-                stale: stale,
-              },
+              timeoutLog: silence.timeoutLog(nameFor(entry.id)),
             }),
             // Counted once per device, when its result is known
             settle: usage.settle,
@@ -326,20 +338,10 @@ router.post(
                   errorCode: 'deviceNotReady',
                 };
               } else if (data) {
-                var state = await queryDeviceStateAsync(data, offers);
-                // The account's Node-RED is not answering (rule 7 of
-                // services/fast-answers.js): offline, with no trait states
-                if (state != undefined && state.online === false) {
-                  response.payload.devices[data.endpointId] = {
-                    status: 'OFFLINE',
-                    online: false,
-                  };
-                } else if (state != undefined) {
-                  response.payload.devices[data.endpointId] = Object.assign(
-                    { status: 'SUCCESS' },
-                    state
-                  );
-                }
+                var state = queryAnswer(
+                  await queryDeviceStateAsync(data, offers)
+                );
+                if (state) response.payload.devices[data.endpointId] = state;
               } else {
                 response.payload.devices[dev.id] = {
                   status: 'ERROR',

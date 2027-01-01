@@ -180,37 +180,42 @@ async function statusAsync() {
  * failed). Keeps the accounts for startAsync and resolves
  * the figures (counts only).
  */
+// The accounts of a dry run, and the platforms each gets: { ids, platforms }
+async function selectionAsync(kind, since) {
+  if (kind === KINDS.all) {
+    const ids = [...(await lists.activeAccountIdsAsync(since))].sort();
+    if (ids.length > options.maxAccounts)
+      throw new ResendError('There are too many active accounts.');
+    return { ids, platforms: ids.map(() => ALEXA | GOOGLE) };
+  }
+  if (kind === KINDS.googleLinked) {
+    const ids = await lists.googleLinkedAccountIdsAsync(options.maxAccounts);
+    if (ids.length > options.maxAccounts)
+      throw new ResendError('There are too many Google-linked accounts.');
+    return { ids, platforms: ids.map(() => GOOGLE) };
+  }
+  await settleStaleAsync();
+  const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
+  if (run && run.state !== 'finished' && (run.failed || []).length)
+    throw new ResendError(
+      'Resume the run before you retry its failed accounts.'
+    );
+  if (!run || !(run.failed || []).length)
+    throw new ResendError('There are no failed accounts to retry.');
+  return {
+    ids: run.failed.map((f) => f.id),
+    platforms: run.failed.map(
+      (f) => (f.alexa ? ALEXA : 0) | (f.google ? GOOGLE : 0)
+    ),
+  };
+}
+
 async function previewAsync(kind) {
   if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
   if (!Object.values(KINDS).includes(kind))
     throw new ResendError('The test run type is not known.');
-  let ids;
-  let platforms;
   const since = new Date(http.now() - options.days * DAY_MS);
-  if (kind === KINDS.all) {
-    ids = [...(await lists.activeAccountIdsAsync(since))].sort();
-    if (ids.length > options.maxAccounts)
-      throw new ResendError('There are too many active accounts.');
-    platforms = ids.map(() => ALEXA | GOOGLE);
-  } else if (kind === KINDS.googleLinked) {
-    ids = await lists.googleLinkedAccountIdsAsync(options.maxAccounts);
-    if (ids.length > options.maxAccounts)
-      throw new ResendError('There are too many Google-linked accounts.');
-    platforms = ids.map(() => GOOGLE);
-  } else {
-    await settleStaleAsync();
-    const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
-    if (run && run.state !== 'finished' && (run.failed || []).length)
-      throw new ResendError(
-        'Resume the run before you retry its failed accounts.'
-      );
-    if (!run || !(run.failed || []).length)
-      throw new ResendError('There are no failed accounts to retry.');
-    ids = run.failed.map((f) => f.id);
-    platforms = run.failed.map(
-      (f) => (f.alexa ? ALEXA : 0) | (f.google ? GOOGLE : 0)
-    );
-  }
+  const { ids, platforms } = await selectionAsync(kind, since);
   const can = ready();
   const figures = {
     accounts: ids.length,

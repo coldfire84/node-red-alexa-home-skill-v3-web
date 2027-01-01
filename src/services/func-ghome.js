@@ -498,6 +498,42 @@ const THERMOSTAT_MODES = {
   ON: 'on',
   OFF: 'off',
 };
+// TemperatureSetting's attributes: availableThermostatModes (array; the
+// string form is deprecated) and thermostatTemperatureUnit, both required,
+// and the configured range, so Google offers no setpoint the service then
+// refuses (the service still checks each one, withinRange)
+function temperatureSettingAttributes(deviceJSON) {
+  const stored = deviceJSON.attributes || {};
+  const modes = Array.isArray(stored.thermostatModes)
+    ? stored.thermostatModes
+        .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
+        .filter((m, i, all) => m && all.indexOf(m) === i)
+    : [];
+  const attributes = {
+    availableThermostatModes: modes.length ? modes : ['heat'],
+    thermostatTemperatureUnit: sensors.temperatureUnit(deviceJSON),
+  };
+  const range = celsiusRange(deviceJSON);
+  if (range) attributes.thermostatTemperatureRange = range;
+  return attributes;
+}
+
+// Volume's attributes: volumeMaxLevel and volumeCanMuteAndUnmute are
+// required. A basic speaker's is one-way (commandOnlyVolume: "Indicates if
+// the device operates using one-way (true) or two-way (false)
+// communication"), and a volume up or down is one step of levelStepSize
+function volumeAttributes(deviceJSON) {
+  const attributes = {
+    volumeMaxLevel: VOLUME_MAX_LEVEL,
+    volumeCanMuteAndUnmute: true,
+  };
+  if (isStepOnly(deviceJSON)) {
+    attributes.commandOnlyVolume = true;
+    attributes.levelStepSize = VOLUME_STEP_SIZE;
+  }
+  return attributes;
+}
+
 const buildSyncDeviceAsync = async (device, offers = {}) => {
   var deviceJSON = JSON.parse(JSON.stringify(device));
   var stored = deviceJSON.attributes || {};
@@ -574,31 +610,10 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
   if (
     type != SENSOR &&
     traits.indexOf('action.devices.traits.TemperatureSetting') > -1
-  ) {
-    var modes = Array.isArray(stored.thermostatModes)
-      ? stored.thermostatModes
-          .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
-          .filter((m, i, all) => m && all.indexOf(m) === i)
-      : [];
-    attributes.availableThermostatModes = modes.length ? modes : ['heat'];
-    attributes.thermostatTemperatureUnit = sensors.temperatureUnit(deviceJSON);
-    // The configured range, so Google offers no setpoint the service then
-    // refuses (the service still checks each one, withinRange)
-    var range = celsiusRange(deviceJSON);
-    if (range) attributes.thermostatTemperatureRange = range;
-  }
-  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required. A
-  // basic speaker's is one-way (commandOnlyVolume: "Indicates if the device
-  // operates using one-way (true) or two-way (false) communication"), and
-  // a volume up or down is one step of levelStepSize
-  if (traits.indexOf('action.devices.traits.Volume') > -1) {
-    attributes.volumeMaxLevel = VOLUME_MAX_LEVEL;
-    attributes.volumeCanMuteAndUnmute = true;
-    if (isStepOnly(deviceJSON)) {
-      attributes.commandOnlyVolume = true;
-      attributes.levelStepSize = VOLUME_STEP_SIZE;
-    }
-  }
+  )
+    Object.assign(attributes, temperatureSettingAttributes(deviceJSON));
+  if (traits.indexOf('action.devices.traits.Volume') > -1)
+    Object.assign(attributes, volumeAttributes(deviceJSON));
   // InputSelector: availableInputs, keyed by the names Node-RED knows
   if (traits.indexOf('action.devices.traits.InputSelector') > -1) {
     attributes.availableInputs = INPUTS.map((input) => ({
@@ -684,6 +699,16 @@ const executionForDevice = (execution, device) => {
 // result is not known here; it follows in Report State. execution is as
 // Node-RED was sent it (executionForDevice), so a setpoint is in the
 // device's scale and is answered in Celsius, as QUERY will then give it
+// The traits with states to report: all but a one-way Volume
+function statefulTraits(traits, syncDevice) {
+  const oneWay = Boolean(
+    syncDevice &&
+    syncDevice.attributes &&
+    syncDevice.attributes.commandOnlyVolume
+  );
+  return traits.filter((t) => !(oneWay && t == 'action.devices.traits.Volume'));
+}
+
 const statesAfterCommand = (execution, syncDevice, device) => {
   var params = (execution && execution.params) || {};
   var states = {};
@@ -732,16 +757,8 @@ const statesAfterCommand = (execution, syncDevice, device) => {
     'action.devices.traits.InputSelector': ['currentInput'],
     'action.devices.traits.ColorSetting': ['color'],
   };
-  // A one-way Volume has no states
-  var oneWay = Boolean(
-    syncDevice &&
-    syncDevice.attributes &&
-    syncDevice.attributes.commandOnlyVolume
-  );
   var allowed = [].concat(
-    ...traits
-      .filter((t) => !(oneWay && t == 'action.devices.traits.Volume'))
-      .map((t) => byTrait[t] || [])
+    ...statefulTraits(traits, syncDevice).map((t) => byTrait[t] || [])
   );
   for (let key of Object.keys(states)) {
     if (allowed.indexOf(key) == -1) delete states[key];
@@ -780,6 +797,14 @@ function openPercentOf(value) {
 const gHomeReplaceCapability = async (capability, type, offers = {}) => {
   // A sensor gets only its sensor traits (google-sensors.js)
   if (type == SENSOR) return sensors.sensorTrait(capability) || 'Not Supported';
+  if (capability == 'StepSpeaker')
+    return offers.newCommands
+      ? 'action.devices.traits.Volume'
+      : 'Not Supported';
+  return legacyTraitOf(capability, type);
+};
+// The other capabilities' traits
+const legacyTraitOf = (capability, type) => {
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
   if (capability == 'PowerController') {
     return 'action.devices.traits.OnOff';
@@ -801,8 +826,6 @@ const gHomeReplaceCapability = async (capability, type, offers = {}) => {
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
-    return 'action.devices.traits.Volume';
-  } else if (capability == 'StepSpeaker' && offers.newCommands) {
     return 'action.devices.traits.Volume';
   } else if (capability == 'ThermostatController') {
     return 'action.devices.traits.TemperatureSetting';

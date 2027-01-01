@@ -57,6 +57,18 @@
     stopped: 'Stopped after too many failures',
     interrupted: 'Interrupted',
   };
+  // The first words of a count, by the selection counted
+  function previewLead(p) {
+    if (p.kind === 'retry') return 'Failed accounts from the last run: ';
+    if (p.kind === 'google-linked')
+      return 'Accounts linked to Google, sent to Google only: ';
+    return 'Accounts used since ' + day(p.since) + ': ';
+  }
+  // The first words of a run, by what it sends to
+  var RUN_LEADS = {
+    retry: 'Retry of failed accounts. ',
+    'google-linked': 'Every Google-linked account, Google only. ',
+  };
   function render() {
     var p = status.preview;
     var run = status.run;
@@ -65,11 +77,7 @@
     if (p) {
       var f = p.figures;
       $('resend-preview-intro').textContent =
-        (p.kind === 'retry'
-          ? 'Failed accounts from the last run: '
-          : p.kind === 'google-linked'
-            ? 'Accounts linked to Google, sent to Google only: '
-            : 'Accounts used since ' + day(p.since) + ': ') +
+        previewLead(p) +
         fmt(f.accounts) +
         '. Sending takes about ' +
         fmt(f.seconds) +
@@ -109,11 +117,7 @@
       $('resend-run-heading').textContent =
         p && !running ? 'Last run ' + state.toLowerCase() : state;
       $('resend-run-intro').textContent =
-        (run.kind === 'retry'
-          ? 'Retry of failed accounts. '
-          : run.kind === 'google-linked'
-            ? 'Every Google-linked account, Google only. '
-            : '') +
+        (RUN_LEADS[run.kind] || '') +
         'Started ' +
         day(run.startedAt) +
         (run.finishedAt

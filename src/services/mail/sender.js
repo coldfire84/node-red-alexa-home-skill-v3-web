@@ -134,7 +134,8 @@ function createSender({
       .select('lane finishedAt')
       .sort({ finishedAt: 1 })
       .lean();
-    for (const m of done) budget().seed(m.finishedAt.getTime(), { lane: m.lane });
+    for (const m of done)
+      budget().seed(m.finishedAt.getTime(), { lane: m.lane });
   }
 
   function settle(message, outcome) {

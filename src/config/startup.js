@@ -60,6 +60,26 @@ function noticeProblems(defs) {
 }
 
 /** { problems, warnings, legacy, overrides, overdue } for env. */
+// Settings that are allowed but worth a line at start-up
+function settingWarnings(values) {
+  const warnings = [];
+  // SMTP without TLS is for a local test server only
+  if (values.MAIL_PLAINTEXT_LOCAL === true)
+    warnings.push('MAIL_PLAINTEXT_LOCAL is set: email is sent without TLS');
+  // Test accounts (config/features.js): how many, never who
+  const testers = require('./features').parseTestAccounts(
+    values.FEATURE_TEST_ACCOUNTS
+  ).length;
+  if (testers)
+    warnings.push(
+      'FEATURE_TEST_ACCOUNTS names ' +
+        testers +
+        (testers === 1 ? ' account' : ' accounts') +
+        ', which get every account feature at its fullest'
+    );
+  return warnings;
+}
+
 function run(env = settings.environment()) {
   const loaded = settings.load(env);
   const problems = loaded.problems.slice();
@@ -125,13 +145,7 @@ function run(env = settings.environment()) {
   for (const key of overdue) warnings.push('flag ' + key + ' is past its removal date');
   for (const [key, variant] of overrides)
     warnings.push('FLAG_OVERRIDES sets ' + key + ' to ' + variant);
-  // SMTP without TLS is for a local test server only
-  if (values.MAIL_PLAINTEXT_LOCAL === true)
-    warnings.push('MAIL_PLAINTEXT_LOCAL is set: email is sent without TLS');
-  // Test accounts (config/features.js): how many, never who
-  const testers = require('./features').parseTestAccounts(values.FEATURE_TEST_ACCOUNTS).length;
-  if (testers)
-    warnings.push('FEATURE_TEST_ACCOUNTS names ' + testers + (testers === 1 ? ' account' : ' accounts') + ', which get every account feature at its fullest');
+  warnings.push(...settingWarnings(values));
 
   // 5. Add-in releases
   try {

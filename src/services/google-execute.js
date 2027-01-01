@@ -118,6 +118,9 @@ function refusal(response) {
  * execution}], states} for a device to send to, {id, result} for one
  * refused.
  */
+// A SYNC device's type, or undefined with none
+const typeOf = (syncDevice) => (syncDevice ? syncDevice.type : undefined);
+
 async function planAsync({
   commands,
   devices,
@@ -164,7 +167,7 @@ async function planAsync({
   for (const entry of plan) {
     if (entry.result) continue;
     const syncDevice = await syncDeviceAsync(entry.dbDevice);
-    entry.type = syncDevice ? syncDevice.type : undefined;
+    entry.type = typeOf(syncDevice);
     // The states after every execution, in order: a relative one makes
     // what it changes unknown again, so an earlier value for it is dropped
     const states = { online: true };
@@ -441,31 +444,39 @@ function acknowledge(tracker, waiting, success, answer) {
  * transientError, or the errorCode onTimeout returns. One log line per
  * device, with no account name, device id or parameters.
  */
+// The device's timeout log line, when its tracker entry gives one
+function logTimeout(entry) {
+  const fields = entry.first && entry.first.timeoutLog;
+  if (!fields) return;
+  logger.log(
+    'warn',
+    '[GHome Exec API] Device timed out',
+    Object.assign({}, fields, { deviceType: typeForLog(entry.type) })
+  );
+}
+
+// The errorCode onTimeout returns, for the devices that timed out
+function answerTimeouts(request, late) {
+  if (!request.onTimeout) return;
+  try {
+    const errorCode = request.onTimeout(request.sentAt);
+    if (errorCode)
+      for (const entry of late) entry.result = { status: 'ERROR', errorCode };
+  } catch (e) {
+    // Never in the way of the answer
+  }
+}
+
 function expire(tracker, request, at) {
   if (!request || request.answered) return;
   if ((at === undefined ? request.now() : at) < request.deadline) return;
   const late = request.plan.filter((entry) => !entry.result);
   for (const entry of late) {
     request.timedOut = (request.timedOut || 0) + 1;
-    const fields = entry.first && entry.first.timeoutLog;
-    if (fields) {
-      logger.log(
-        'warn',
-        '[GHome Exec API] Device timed out',
-        Object.assign({}, fields, { deviceType: typeForLog(entry.type) })
-      );
-    }
+    logTimeout(entry);
     failDevice(tracker, request, entry, 'timeout');
   }
-  if (late.length > 0 && request.onTimeout) {
-    try {
-      const errorCode = request.onTimeout(request.sentAt);
-      if (errorCode)
-        for (const entry of late) entry.result = { status: 'ERROR', errorCode };
-    } catch (e) {
-      // Never in the way of the answer
-    }
-  }
+  if (late.length > 0) answerTimeouts(request, late);
   finishIfDone(tracker, request);
 }
 

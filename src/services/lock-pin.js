@@ -71,7 +71,8 @@ const accountKey = (accountId) => 'a:' + String(accountId);
 const later = (date, ms) => new Date(date.getTime() + ms);
 // A row window's generation: random, so no two windows share one
 const GENERATION_BYTES = 12;
-const newGeneration = () => crypto.randomBytes(GENERATION_BYTES).toString('hex');
+const newGeneration = () =>
+  crypto.randomBytes(GENERATION_BYTES).toString('hex');
 const windowFields = (now, windowMs) => ({
   generation: newGeneration(),
   windowEnds: later(now, windowMs),

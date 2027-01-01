@@ -800,6 +800,29 @@ function boundedList(keep) {
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
  */
+/** query, limited to the accounts of filter when there is one. */
+const withScope = (query, filter) =>
+  filter ? { $and: [query, filter] } : query;
+
+// What new work may start, and for whom: resolved once (the task,
+// newWorkAsync), or from a boolean (tests)
+async function workFrom(newDeletions) {
+  if (newDeletions && typeof newDeletions === 'object') return newDeletions;
+  return { on: newDeletions, filter: await testScopeAsync(), allows: () => true };
+}
+
+// A run's rules for new work: startsNew (a real run before NOTICE_LIVE
+// starts no warnings, reminders or new deletions), candidates(query) (only
+// test accounts while only they get it) and stillAllowed(account) (checked
+// again just before each new deletion and email)
+function newWorkRules(work, { apply, asReal, scoped }) {
+  return {
+    startsNew: apply || asReal ? work.on === true : true,
+    candidates: (query) => scoped(withScope(query, work.filter)),
+    stillAllowed: (account) => !apply || work.allows(account),
+  };
+}
+
 async function runAsync({
   apply = false,
   limit = 50,
@@ -819,26 +842,15 @@ async function runAsync({
   asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
-  // What new work may start, and for whom: resolved once (the task), or
-  // from a boolean (tests)
-  const work =
-    newDeletions && typeof newDeletions === 'object'
-      ? newDeletions
-      : {
-          on: newDeletions,
-          filter: await testScopeAsync(),
-          allows: () => true,
-        };
-  // A real run before NOTICE_LIVE: no warnings, reminders or new deletions
-  const startsNew = apply || asReal ? work.on === true : true;
-  // While only test accounts get it: the candidates are them only
-  const candidates = (query) =>
-    scoped(work.filter ? { $and: [query, work.filter] } : query);
-  // Checked again just before each new deletion and email
-  const stillAllowed = (account) => !apply || work.allows(account);
+  const work = await workFrom(newDeletions);
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);
+  const { startsNew, candidates, stillAllowed } = newWorkRules(work, {
+    apply,
+    asReal,
+    scoped,
+  });
   const aborted = () => Boolean(signal && signal.aborted);
   const counts = newCounts();
   const start = clock();
@@ -1254,12 +1266,9 @@ async function forecastAsync({
     m.set(inner, (m.get(inner) || 0) + 1);
   };
   const horizon = new Date(start.getTime() + 90 * DAY);
-  const testScope = await testScopeAsync();
   const cursor = Account.find(
     scoped(
-      testScope
-        ? { $and: [candidatesQuery(horizon, settings), testScope] }
-        : candidatesQuery(horizon, settings)
+      withScope(candidatesQuery(horizon, settings), await testScopeAsync())
     )
   )
     .select(FIELDS)

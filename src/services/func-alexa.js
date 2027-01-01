@@ -402,15 +402,17 @@ const queryDeviceStateAsync = async (device) => {
 // account reference (options.user). { all: true } builds every device as
 // stored, in the order given, for the Node-RED add-in's device list,
 // each with its `bridge` details (bridge-details.js) when it has any.
+// Whether the account's bridges take Deactivate, read only when a scene
+// could be turned off (user is then the account)
+const sceneOffersAsync = async (devices, user) => ({
+  newCommands:
+    devices.some(scenes.canTurnOff) &&
+    (await bridgeSupport.supportsNewCommandsAsync(user)),
+});
+
 const buildEndpointsAsync = async (devices, options = {}) => {
   var endpoints = [];
-  // Whether the account's bridges take Deactivate, read only when a scene
-  // could be turned off (options.user is then the account)
-  var offers = {
-    newCommands:
-      devices.some(scenes.canTurnOff) &&
-      (await bridgeSupport.supportsNewCommandsAsync(options.user)),
-  };
+  var offers = await sceneOffersAsync(devices, options.user);
   if (options.all) {
     for (let device of devices) {
       var endpoint = await buildEndpointAsync(device, undefined, offers);
@@ -457,13 +459,12 @@ const buildEndpointAsync = async (device, fixes, offers = {}) => {
   for (let capability of device.capabilities || []) {
     if (seen.has(capability)) continue;
     seen.add(capability);
-    var alexaInterface = await replaceCapabilityAsync(
-      capability,
+    var alexaInterface = await replaceCapabilityAsync(capability, {
       reportState,
       attributes,
-      categories,
-      offers
-    );
+      type: categories,
+      offers,
+    });
     if (alexaInterface) capabilities.push(alexaInterface);
   }
   capabilities.push(
@@ -654,7 +655,9 @@ function validateThermostat(deviceJSON, req) {
     );
     return { status: false, response: 418 };
   }
-  if (!withinRange(thermostatTargets(deviceJSON, req.body.directive), deviceJSON)) {
+  if (
+    !withinRange(thermostatTargets(deviceJSON, req.body.directive), deviceJSON)
+  ) {
     logger.log(
       'warn',
       '[Alexa Command] Thermostat setpoint out of range for user: ' +
@@ -1163,12 +1166,21 @@ const buildCommandResponseAsync = async (device, req) => {
 // reportState is a boolean: true sets retrievable and proactivelyReported
 // on the properties this service reports. Shapes follow Amazon's interface
 // pages and its Smart Home message schema (see device-rules.js).
+// The SceneController interface: Deactivate for a scene set to "Can be
+// turned off", while the bridges take it
+const sceneInterface = (capability, attributes, offers) => ({
+  type: 'AlexaInterface',
+  interface: 'Alexa.SceneController',
+  version: '3',
+  supportsDeactivation: Boolean(
+    scenes.canTurnOff({ capabilities: [capability], attributes }) &&
+    offers.newCommands
+  ),
+});
+
 const replaceCapabilityAsync = async (
   capability,
-  reportState,
-  attributes,
-  type,
-  offers = {}
+  { reportState, attributes, type, offers = {} }
 ) => {
   const reported = reportState === true;
   const categories = Array.isArray(type) ? type : [];
@@ -1252,17 +1264,7 @@ const replaceCapabilityAsync = async (
         retrievable: false,
       });
     case 'SceneController':
-      return {
-        type: 'AlexaInterface',
-        interface: 'Alexa.SceneController',
-        version: '3',
-        // A scene set to "Can be turned off", while the bridges take
-        // Deactivate
-        supportsDeactivation: Boolean(
-          scenes.canTurnOff({ capabilities: [capability], attributes }) &&
-          offers.newCommands
-        ),
-      };
+      return sceneInterface(capability, attributes, offers);
     case 'StepSpeaker':
       // "The Alexa.StepSpeaker interface doesn't define any reportable
       // properties"

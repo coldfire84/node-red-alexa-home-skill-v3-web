@@ -48,7 +48,9 @@ module.exports = async (t, { SRC }) => {
       const password = 'an uncommon passphrase here';
       const suffix = sha1(password).slice(5);
       const other = '0018A45C4D1DEF81644B54AB7F969B88D65';
-      const padding = pwned.create({ get: async () => suffix + ':0\r\n' + other + ':1' });
+      const padding = pwned.create({
+        get: async () => suffix + ':0\r\n' + other + ':1',
+      });
       assert.equal(await padding.checkPassword(password), 'ok');
     }
   );
@@ -66,23 +68,42 @@ module.exports = async (t, { SRC }) => {
   });
 
   await t.test('a malformed 200 answer is unavailable, not clean', async () => {
-    for (const answer of ['', '<html>maintenance</html>', 'ABC:1', '0018A45C4D1DEF81644B54AB7F969B88D65:1\r\nnot a row'])
+    for (const answer of [
+      '',
+      '<html>maintenance</html>',
+      'ABC:1',
+      '0018A45C4D1DEF81644B54AB7F969B88D65:1\r\nnot a row',
+    ])
       assert.equal(
-        await pwned.create({ get: async () => answer }).checkPassword('any password at all'),
+        await pwned
+          .create({ get: async () => answer })
+          .checkPassword('any password at all'),
         'unavailable',
         JSON.stringify(answer)
       );
   });
 
-  await t.test('an answer that trickles past the deadline is unavailable', async () => {
-    const slow = pwned.create({
-      timeoutMs: 50,
-      get: () => new Promise((resolve) => setTimeout(() => resolve('0018A45C4D1DEF81644B54AB7F969B88D65:1'), 500)),
-    });
-    const started = Date.now();
-    assert.equal(await slow.checkPassword('any password at all'), 'unavailable');
-    assert.ok(Date.now() - started < 400, 'at the deadline');
-  });
+  await t.test(
+    'an answer that trickles past the deadline is unavailable',
+    async () => {
+      const slow = pwned.create({
+        timeoutMs: 50,
+        get: () =>
+          new Promise((resolve) =>
+            setTimeout(
+              () => resolve('0018A45C4D1DEF81644B54AB7F969B88D65:1'),
+              500
+            )
+          ),
+      });
+      const started = Date.now();
+      assert.equal(
+        await slow.checkPassword('any password at all'),
+        'unavailable'
+      );
+      assert.ok(Date.now() - started < 400, 'at the deadline');
+    }
+  );
 
   await t.test(
     'no unit test reaches the network: the app uses the stub',

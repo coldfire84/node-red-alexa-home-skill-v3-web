@@ -11,7 +11,8 @@ const config = require('../config/settings');
 const logger = require('../loaders/logger');
 const defaultLimiter = require('../loaders/limiter').defaultLimiter;
 const adminRole = require('../services/admin-role');
-const { dayText, timeText } = require('../services/notifications');
+const notifications = require('../services/notifications');
+const { dayText, timeText } = notifications;
 const report = require('../services/mail-report');
 // The Admin pages' sign-in check
 const { ensureAuthenticated } = require('./admin-settings');
