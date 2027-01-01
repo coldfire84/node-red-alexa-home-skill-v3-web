@@ -24,7 +24,7 @@ const ALL = [
   'ThermostatController',
 ];
 
-/** The state the portal stores for new devices (devices.ejs generateState). */
+/** The state the service stores for new devices (services/default-state.js). */
 function stateFor(capabilities, scale) {
   const state = { time: '2026-12-22T10:00:00.000Z' };
   for (const c of capabilities) {

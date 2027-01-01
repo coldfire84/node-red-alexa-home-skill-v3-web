@@ -718,6 +718,8 @@ function checkType(type) {
 function formDevice() {
 	var devID = $('#devID').val();
 	var device = devID === "" ? {} : Object.assign({}, devices[devID]);
+	// The service keeps the state and makes the defaults: the form sends none
+	delete device.state;
 	device.attributes = {};
 	device.friendlyName = $('#friendlyName').val();
 	device.description = $('#description').val();
@@ -818,9 +820,6 @@ function saveDevice(form) {
 	};
 	// Add New Device
 	if ( devID === "") {
-		// Generate/ save dummy state data for new device
-		// This will significantly reduce getstate API traffic and make usability far easier
-		device.state = generateState(null);
 		$.ajax({
 			url:"/devices",
 			type: 'PUT',
@@ -831,8 +830,6 @@ function saveDevice(form) {
 		}).fail(failed);
 	} else {
 		// Modify Existing Device
-		// validate state data, create dummy state data in the event user added new capabilities
-		device.state = generateState(device.state);
 		$.ajax({
 			url: '/device/' + device._id,
 			type: 'POST',
@@ -1117,190 +1114,6 @@ function closeDeleteConfirm(refocus) {
 	box.hidden = true;
 	$('#newDeviceModal .modal-footer').removeClass('is-confirming');
 	if (refocus) $('#deviceFormDelete').trigger('focus');
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Interface/ capability-specific state-generation
-///////////////////////////////////////////////////////////////////////////
-function generateState(deviceState) {
-	var dt = new Date().toISOString();
-	var dummyState = {};
-	dummyState.time = dt;
-	//console.log("deviceState: " + JSON.stringify(deviceState));
-	if (deviceState == null) { // new device, no existing state
-		//console.log("No device state, generating dummy state");
-		$('input[name=capabilities]:checked').each(function(index){
-			switch ($(this).attr("id"))  {
-				case "BrightnessController":
-					dummyState.brightness = 75;
-					break;
-				case "ColorController": // set to green
-					dummyState.colorHue = 120;
-					dummyState.colorSaturation = 1;
-					dummyState.colorBrightness = 1;
-					break;
-				case "ColorTemperatureController": // set to warm white
-					dummyState.colorTemperature = 2200;
-					break;
-				case "ContactSensor": // set to closed
-					dummyState.contact = "DETECTED";
-					break;
-				case "MotionSensor": // set to not detected
-					dummyState.motion = "NOT_DETECTED";
-					break;
-				case "LockController":
-					dummyState.lock = "UNLOCKED";
-					break;
-				case "PercentageController":
-					dummyState.percentage = 100;
-					break;
-				case "PowerController":
-					dummyState.power = "OFF";
-					break;
-				case "RangeController":
-					dummyState.rangeValue = 5;
-					break;
-				case "Speaker":
-					dummyState.volume = 50;
-					break;
-				case "TemperatureSensor":
-					dummyState.temperature = 22;
-					break;
-				case "ThermostatController":
-					if ($("#Celsius").prop('checked') == true){dummyState.thermostatSetPoint = 22};
-					if ($("#Farenheit").prop('checked') == true){dummyState.thermostatSetPoint = 74};
-					dummyState.thermostatMode = "HEAT";
-					break;
-				}
-		});
-	}
-	else { // device has some state data already, ensure each capability has valid state data
-		$('input[name=capabilities]:checked').each(function(index){
-			//console.log("Existing device state, generating dummy state");
-			switch ($(this).attr("id"))  {
-				case "BrightnessController":
-						if (deviceState.hasOwnProperty('brightness')) {
-							if (typeof deviceState.brightness == 'number' && (deviceState.brightness >= 0 || deviceState.brightness <= 100)) {
-								dummyState.brightness = deviceState.brightness;
-							}
-						}
-						else {dummyState.brightness = 75}
-						break;
-				case "ColorController": // if no existing state set to green
-					if (deviceState.hasOwnProperty('colorHue')) {
-							if (typeof deviceState.colorHue == 'number' && (deviceState.colorHue >= 0 || deviceState.colorHue <= 360)) {
-								dummyState.colorHue = deviceState.colorHue;
-							}
-					}
-					else {dummyState.colorHue = 120}
-					if (deviceState.hasOwnProperty('colorSaturation')) {
-						if (typeof deviceState.colorSaturation == 'number' && (deviceState.colorSaturation >= 0 || deviceState.colorSaturation <= 1)) {
-							dummyState.colorSaturation = deviceState.colorSaturation;
-						}
-					}
-					else {dummyState.colorSaturation = 1}
-					if (deviceState.hasOwnProperty('colorBrightness')) {
-						if (typeof deviceState.colorBrightness == 'number' && (deviceState.colorBrightness >= 0 || deviceState.colorBrightness <= 1)) {
-							dummyState.colorBrightness = deviceState.colorBrightness;
-						}
-					}
-					else {dummyState.colorBrightness = 1}
-					break;
-				case "ColorTemperatureController": // if no existing state set to warm white
-					if (deviceState.hasOwnProperty('colorTemperature')) {
-						if (typeof deviceState.colorTemperature == 'number' && (deviceState.colorTemperature >= 1000 || deviceState.colorTemperature <= 10000)) {
-							dummyState.colorTemperature = deviceState.colorTemperature;
-						}
-					}
-					else {dummyState.colorTemperature = 2200}
-					break;
-				case "ContactSensor":
-					if (deviceState.hasOwnProperty('contact')) {
-						if (typeof deviceState.contact == 'string' && (deviceState.contact == 'DETECTED' || deviceState.contact == 'NOT_DETECTED')) {
-							dummyState.contact = deviceState.contact;
-						}
-					}
-					else {dummyState.contact = "DETECTED"}
-					break;
-				case "LockController":
-					if (deviceState.hasOwnProperty('lock')) {
-						if (typeof deviceState.lock == 'string' && (deviceState.lock == 'UNLOCKED' || deviceState.lock == 'LOCKED')) {
-							dummyState.lock = deviceState.lock;
-						}
-					}
-					else {dummyState.lock = "UNLOCKED"}
-					break;
-				case "MotionSensor":
-					if (deviceState.hasOwnProperty('motion')) {
-						if (typeof deviceState.motion == 'string' && (deviceState.motion == 'DETECTED' || deviceState.motion == 'NOT_DETECTED')) {
-							dummyState.motion = deviceState.motion;
-						}
-					}
-					else {dummyState.motion = "NOT_DETECTED"}
-					break;
-				case "PercentageController":
-					if (deviceState.hasOwnProperty('percentage')) {
-						if (typeof deviceState.percentage == 'number') {
-							dummyState.percentage = deviceState.percentage;
-						}
-					}
-					else {dummyState.percentage = 100}
-					break;
-				case "PowerController":
-					if (deviceState.hasOwnProperty('power')) {
-						if (typeof deviceState.power == 'string' && (deviceState.power == 'ON' || deviceState.power == 'OFF')) {
-							dummyState.power = deviceState.power;
-						}
-					}
-					else {dummyState.power = "OFF"}
-					break;
-				case "RangeController":
-					if (deviceState.hasOwnProperty('rangeValue')) {
-						if (typeof deviceState.rangeValue == 'number') {
-							dummyState.rangeValue = deviceState.rangeValue;
-						}
-					}
-					else {dummyState.rangeValue = 5}
-					break;
-				case "Speaker":
-					if (deviceState.hasOwnProperty('volume')) {
-						if (typeof deviceState.volume == 'number') {
-							dummyState.volume = deviceState.volume;
-						}
-					}
-					else {dummyState.volume = 50}
-					break;
-				case "TemperatureSensor":
-					if (deviceState.hasOwnProperty('temperature')) {
-						if (typeof deviceState.temperature == 'number') {
-							dummyState.temperature = deviceState.temperature;
-						}
-					}
-					else {dummyState.temperature = 22}
-					break;
-				case "ThermostatController":
-					if (deviceState.hasOwnProperty('thermostatSetPoint')) {
-						if (typeof deviceState.thermostatSetPoint == 'number') {
-							dummyState.thermostatSetPoint = deviceState.thermostatSetPoint;
-						}
-					}
-					else {
-						if ($("#Celsius").prop('checked') == true){dummyState.thermostatSetPoint = 22}
-						else if ($("#Farenheit").prop('checked') == true){dummyState.thermostatSetPoint = 74}
-					}
-					if (deviceState.hasOwnProperty('thermostatMode')) {
-						if (typeof deviceState.thermostatMode == 'string') {
-							dummyState.thermostatMode = deviceState.thermostatMode;
-						}
-					}
-					else {dummyState.thermostatMode = "HEAT"}
-					break;
-				}
-			}
-		);
-	}
-	//console.log("Dummy state: " + JSON.stringify(dummyState));
-	return dummyState;
 }
 
 var devices = {};
