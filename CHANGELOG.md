@@ -13,6 +13,14 @@
 - A scene can be set as one that can be turned off, with "Can be turned
   off" on the device form. Saying "turn off" to it sends `Deactivate` to
   the flow, from Alexa and Google. This needs Node-RED nodes 0.5.0.
+- When an account's Node-RED has not been seen for two days or more and
+  misses a command's time limit, Alexa and Google are told its devices
+  are unreachable straight away, for up to 5 minutes after the last
+  timeout or until Node-RED is heard again. The Google command that
+  timed out is answered as offline too, and Google Home shows the
+  devices as offline meanwhile. Commands are still sent. This follows
+  the fast answers switch at silent or on; Node-RED nodes of every
+  version are covered.
 
 ### Operator
 
@@ -29,6 +37,12 @@
   sends each a Request Sync only. Run it once sensors are on for all.
 - Speaker (basic) for Google and scenes that can be turned off are
   offered only to accounts whose bridges all run add-in 0.5.0 or later.
+- One warning line per Google device that times out, with the hashed
+  account reference, the command name, the Google device type and
+  whether Node-RED had not been seen for two days; no username, device
+  id or parameters.
+- A timeout for a command sent before the account's Node-RED last sent a
+  message no longer counts toward the not-answering circuit.
 
 ## 0.64.0
 
