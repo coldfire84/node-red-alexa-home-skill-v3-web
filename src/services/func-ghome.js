@@ -21,6 +21,8 @@ const bridgeSupport = require('./bridge-support');
 const scenes = require('./scenes');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
+// Rule 7: the account's Node-RED is not answering
+const fastAnswers = require('./fast-answers');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -126,8 +128,9 @@ const usesNewCommands = (device) =>
 const queryDeviceStateAsync = async (device, offers) => {
   try {
     var dev = {};
-    // Create initial JSON object for device
-    dev.online = true;
+    // Create initial JSON object for device: offline while early answers
+    // say the account's Node-RED is not answering (rule 7)
+    dev.online = !fastAnswers.notAnswering(device.username);
     // States only for the traits SYNC declares: Google rejects a state
     // "outside of these traits" (reportStateAndNotification)
     var synced = await buildSyncDeviceAsync(device, offers);

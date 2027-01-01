@@ -227,6 +227,11 @@ router.post(
           // Where the time goes: one timing for the request, to the last
           // device's answer
           var timing = usage.timing(req);
+          // When the account's Node-RED was last seen (null: never), for
+          // rule 7 (services/fast-answers.js) and the timeout log line
+          var nodeRedSeen =
+            (req.user.lastSeen && req.user.lastSeen.nodeRed) || null;
+          var stale = fastAnswers.staleBridge(nodeRedSeen);
           googleExecute.dispatch(plan, {
             requestId: requestId,
             user: req.user,
@@ -247,7 +252,13 @@ router.post(
                 messageIds: messageIds,
                 connected: mqttClient.connected,
               }),
-            onTimeout: () => fastAnswers.timedOut(req.user.username),
+            // The devices that timed out get deviceOffline when this
+            // timeout makes rule 7 answer for the account
+            onTimeout: (sentAt) =>
+              fastAnswers.timedOut(req.user.username, {
+                nodeRedSeen: nodeRedSeen,
+                sentAt: sentAt,
+              }) && fastAnswers.RULES.not_answering.google,
             entryFields: (entry) => ({
               usage: counts.tracker(
                 'google',
@@ -255,6 +266,11 @@ router.post(
                 requestId + ':' + entry.id,
                 { endpointId: entry.id, timing: timing, res: res }
               ),
+              timeoutLog: {
+                user: userRef(req.user),
+                command: nameFor(entry.id),
+                stale: stale,
+              },
             }),
             // Counted once per device, when its result is known
             settle: usage.settle,

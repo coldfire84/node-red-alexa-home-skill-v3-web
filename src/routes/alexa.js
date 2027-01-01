@@ -370,6 +370,9 @@ router.post(
         response: response,
         source: 'Alexa',
         timestamp: Date.now(),
+        // When the account's Node-RED was last seen (null: never), for
+        // rule 7 (services/fast-answers.js)
+        nodeRedSeen: (req.user.lastSeen && req.user.lastSeen.nodeRed) || null,
         // Counted when it ends (anonymous daily totals)
         usage: counts.tracker('alexa', commandName, commandKey, {
           endpointId: device.endpointId,
