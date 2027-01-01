@@ -15,6 +15,7 @@ const {
 const humidity = require('./humidity');
 const { googleTypeOf, isSensor, SENSOR } = require('./google-types');
 const sensors = require('./google-sensors');
+const features = require('../config/features');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 ///////////////////////////////////////////////////////////////////////////
@@ -94,15 +95,24 @@ const sendStateAsync = async (token, response, username, googleLink) => {
   }
 };
 
-// Call this from QUERY intent or reportstate API endpoint
-const queryDeviceStateAsync = async (device) => {
+// What the account is offered in Google (offersAsync), for SYNC and for
+// the QUERY, EXECUTE and Report State that follow it: sensors, its
+// temperature and motion sensors while the flag allows
+// (config/features.js). Without it, none of these is offered.
+const offersAsync = async (account) => ({
+  sensors: features.googleSensors(account),
+});
+
+// Call this from QUERY intent or reportstate API endpoint; offers as
+// offersAsync
+const queryDeviceStateAsync = async (device, offers) => {
   try {
     var dev = {};
     // Create initial JSON object for device
     dev.online = true;
     // States only for the traits SYNC declares: Google rejects a state
     // "outside of these traits" (reportStateAndNotification)
-    var synced = await buildSyncDeviceAsync(device);
+    var synced = await buildSyncDeviceAsync(device, offers);
     if (!synced) return undefined;
     // A sensor's states are its readings (google-sensors.js)
     if (synced.type == SENSOR)
@@ -219,8 +229,8 @@ function temperatureSettingStates(device, synced) {
 // no known reading yet (google-sensors.js). Google's answer for it is
 // deviceNotReady ("<device(s)> <is/are>n't ready",
 // developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
-const notReadyAsync = async (device) => {
-  var synced = await buildSyncDeviceAsync(device);
+const notReadyAsync = async (device, offers) => {
+  var synced = await buildSyncDeviceAsync(device, offers);
   if (synced && synced.type == SENSOR)
     return sensors.notReady(synced.traits, device);
   return Boolean(
@@ -236,7 +246,14 @@ function unsupportedCommand(execution, device) {
   return isSensor(device);
 }
 
-const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
+// offers: as offersAsync
+const validateCommandAsync = async (
+  command,
+  commandDevice,
+  dbDevice,
+  req,
+  offers = {}
+) => {
   try {
     // Get command parameters
     var params = command.execution[0].params;
@@ -447,7 +464,7 @@ const THERMOSTAT_MODES = {
   ON: 'on',
   OFF: 'off',
 };
-const buildSyncDeviceAsync = async (device) => {
+const buildSyncDeviceAsync = async (device, offers = {}) => {
   var deviceJSON = JSON.parse(JSON.stringify(device));
   var stored = deviceJSON.attributes || {};
   var capabilities = Array.isArray(deviceJSON.capabilities)
@@ -455,6 +472,8 @@ const buildSyncDeviceAsync = async (device) => {
     : [];
   var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
   if (type == 'NA') return undefined;
+  if (type == SENSOR && sensors.behindFlag(deviceJSON) && !offers.sensors)
+    return undefined;
   // An interior blind its owner chose to show as a curtain (Google's
   // CURTAIN type, OpenClose like BLINDS; Alexa has no curtain type and
   // still gets INTERIOR_BLIND)
@@ -528,10 +547,7 @@ const buildSyncDeviceAsync = async (device) => {
           .filter((m, i, all) => m && all.indexOf(m) === i)
       : [];
     attributes.availableThermostatModes = modes.length ? modes : ['heat'];
-    attributes.thermostatTemperatureUnit =
-      String(stored.temperatureScale || '').toUpperCase() === 'FAHRENHEIT'
-        ? 'F'
-        : 'C';
+    attributes.thermostatTemperatureUnit = sensors.temperatureUnit(deviceJSON);
   }
   // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required
   if (traits.indexOf('action.devices.traits.Volume') > -1) {
@@ -761,6 +777,7 @@ function getSafe(fn) {
 }
 
 module.exports = {
+  offersAsync,
   buildSyncDeviceAsync,
   executionForDevice,
   statesAfterCommand,

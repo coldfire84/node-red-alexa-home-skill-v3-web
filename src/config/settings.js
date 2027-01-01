@@ -90,6 +90,7 @@ const TABLE = [
   { name: 'BROKER_ACL_CACHE_SECONDS', type: 'whole', default: 30, show: 'value', about: "The broker's auth cache, for scripts/narrow-broker-acls.js." },
   // Feature flags: overrides only (config/flags.js)
   { name: 'FLAG_OVERRIDES', type: 'text', show: 'value', about: 'Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin.' },
+  { name: 'GOOGLE_SENSORS_TEST_ACCOUNTS', type: 'text', show: 'set', about: 'User names, comma-separated, that get Google sensors while the google-sensors flag is on test.' },
 ];
 
 // Retired names: reported once at start-up and ignored

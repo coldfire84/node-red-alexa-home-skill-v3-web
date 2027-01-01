@@ -858,9 +858,12 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
 // A device with reportState off, or whose interfaces have no reportable
 // state (a scene, a basic speaker), has connectivity only: not reported.
 const reportable = {
-  /** The states for Report State, without "online"; undefined for none. */
-  async google(device) {
-    const states = await gHomeQueryDeviceState(device);
+  /**
+   * The states for Report State, without "online"; undefined for none.
+   * offers: what the account is offered (func-ghome.js offersAsync).
+   */
+  async google(device, offers) {
+    const states = await gHomeQueryDeviceState(device, offers);
     if (!states) return undefined;
     const copy = Object.assign({}, states);
     delete copy.online;
@@ -884,7 +887,10 @@ const sendGoogleHomeState = async (user, device) => {
       logger.log('debug', '[State API] GHome state reporting DISABLED');
       return true;
     }
-    const states = await reportable.google(device);
+    const states = await reportable.google(
+      device,
+      await gHomeFunc.offersAsync(user, [device])
+    );
     if (states === undefined) return true;
     const stateReport = {
       requestId: uuidv4(),

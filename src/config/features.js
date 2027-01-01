@@ -50,6 +50,30 @@ function fastAnswersModes(f = flags()) {
   return Object.assign({}, MODES[variant] || MODES.off);
 }
 
+const GOOGLE_SENSORS = { all: 'all', test: 'test' };
+/** The user names in GOOGLE_SENSORS_TEST_ACCOUNTS, in lower case. */
+const googleSensorTesters = () =>
+  String(require('./settings').get().GOOGLE_SENSORS_TEST_ACCOUNTS || '')
+    .split(',')
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+/**
+ * Whether Google gets the account's temperature and motion sensors: every
+ * account on all, the accounts named in GOOGLE_SENSORS_TEST_ACCOUNTS on
+ * test (admin accounts have no devices or links, so a test uses the
+ * owner's own account), none on off.
+ */
+function googleSensors(account, f = flags()) {
+  const variant = f.getStringValue('google-sensors', 'off');
+  if (variant === GOOGLE_SENSORS.all) return true;
+  return (
+    variant === GOOGLE_SENSORS.test &&
+    Boolean(account) &&
+    typeof account.username === 'string' &&
+    googleSensorTesters().includes(account.username.toLowerCase())
+  );
+}
+
 /**
  * Every decision from the flags f (by default the app's), for
  * scripts/check-config.js, which evaluates them at other times.
@@ -78,5 +102,6 @@ module.exports = {
   unusedAccountEmails,
   duplicateBridgeEmails,
   fastAnswersModes,
+  googleSensors,
   decisionsWith,
 };

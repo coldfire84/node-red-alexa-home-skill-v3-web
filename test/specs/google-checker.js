@@ -114,8 +114,12 @@ const TRAITS = {
         v.every((m) => THERMOSTAT_MODES.includes(m)) &&
         new Set(v).size === v.length,
       thermostatTemperatureUnit: (v) => ['C', 'F'].includes(v),
+      // "two float values that indicate the supported temperature range"
       thermostatTemperatureRange: (v) =>
-        obj(v) && num(v.minThresholdCelsius) && num(v.maxThresholdCelsius),
+        obj(v) &&
+        num(v.minThresholdCelsius) &&
+        num(v.maxThresholdCelsius) &&
+        v.minThresholdCelsius < v.maxThresholdCelsius,
       bufferRangeCelsius: num,
       commandOnlyTemperatureSetting: bool,
       queryOnlyTemperatureSetting: bool,
@@ -130,6 +134,71 @@ const TRAITS = {
       thermostatTemperatureSetpointLow: num,
       thermostatHumidityAmbient: num,
       targetTempReachedEstimateUnixTimestampSec: int,
+    },
+  },
+  TemperatureControl: {
+    // temperatureRange and temperatureUnitForUX "Required";
+    // temperatureAmbientCelsius within the range (checkStates)
+    attributes: {
+      temperatureRange: (v) =>
+        obj(v) &&
+        num(v.minThresholdCelsius) &&
+        num(v.maxThresholdCelsius) &&
+        v.minThresholdCelsius < v.maxThresholdCelsius &&
+        Object.keys(v).length === 2,
+      temperatureStepCelsius: num,
+      temperatureUnitForUX: (v) => ['C', 'F'].includes(v),
+      commandOnlyTemperatureControl: bool,
+      queryOnlyTemperatureControl: bool,
+    },
+    required: ['temperatureRange', 'temperatureUnitForUX'],
+    states: { temperatureSetpointCelsius: num, temperatureAmbientCelsius: num },
+  },
+  HumiditySetting: {
+    // humidityAmbientPercent: "Value must be between 1 and 100" (integer)
+    attributes: {
+      humiditySetpointRange: (v) =>
+        obj(v) &&
+        int(v.minPercent) &&
+        int(v.maxPercent) &&
+        v.minPercent >= 0 &&
+        v.maxPercent <= 100 &&
+        v.minPercent < v.maxPercent,
+      commandOnlyHumiditySetting: bool,
+      queryOnlyHumiditySetting: bool,
+    },
+    states: {
+      humiditySetpointPercent: (v) => int(v) && v >= 0 && v <= 100,
+      humidityAmbientPercent: (v) => int(v) && v >= 1 && v <= 100,
+    },
+  },
+  OccupancySensing: {
+    // occupancySensorConfiguration: a list of { occupancySensorType
+    // (Required): PIR, ULTRASONIC or PHYSICAL_CONTACT, and optional delays
+    // and threshold }; no commands
+    attributes: {
+      occupancySensorConfiguration: (v) =>
+        Array.isArray(v) &&
+        v.every(
+          (c) =>
+            obj(c) &&
+            ['PIR', 'ULTRASONIC', 'PHYSICAL_CONTACT'].includes(
+              c.occupancySensorType
+            ) &&
+            Object.entries(c).every(([k, x]) =>
+              k === 'occupancySensorType'
+                ? true
+                : [
+                    'occupiedToUnoccupiedDelaySec',
+                    'unoccupiedToOccupiedDelaySec',
+                    'unoccupiedToOccupiedEventThreshold',
+                  ].includes(k) && int(x)
+            )
+        ),
+    },
+    states: {
+      occupancy: (v) =>
+        ['OCCUPIED', 'UNOCCUPIED', 'UNKNOWN_OCCUPANCY_STATE'].includes(v),
     },
   },
   FanSpeed: {
@@ -406,6 +475,27 @@ function checkStates(id, states, syncDevice, { allowed = [] } = {}) {
       );
   }
   const traits = syncDevice.traits.map(traitName);
+  const attributes = syncDevice.attributes || {};
+  // Volume: "States are only relevant if the attribute commandOnlyVolume
+  // is false"
+  if (
+    traits.includes('Volume') &&
+    attributes.commandOnlyVolume === true &&
+    (states.currentVolume !== undefined || states.isMuted !== undefined)
+  )
+    errors.push(id + ': a command-only Volume has no states');
+  if (
+    traits.includes('TemperatureControl') &&
+    states.temperatureAmbientCelsius !== undefined &&
+    attributes.temperatureRange &&
+    !(
+      states.temperatureAmbientCelsius >=
+        attributes.temperatureRange.minThresholdCelsius &&
+      states.temperatureAmbientCelsius <=
+        attributes.temperatureRange.maxThresholdCelsius
+    )
+  )
+    errors.push(id + ': temperatureAmbientCelsius is outside temperatureRange');
   if (traits.includes('InputSelector') && states.currentInput !== undefined) {
     const keys = syncDevice.attributes.availableInputs.map((i) => i.key);
     if (!keys.includes(states.currentInput))
@@ -553,6 +643,7 @@ module.exports = {
   TYPES,
   checkSync,
   checkSyncDevice,
+  checkStates,
   checkQuery,
   checkExecute,
   checkReportState,

@@ -63,6 +63,7 @@ spaces included.
 | `INACTIVE_MAX_DELETIONS` | None | No | No | Unused-account deletions a run. Unset: 50. |
 | `BROKER_ACL_CACHE_SECONDS` | `30` | No | No | The broker's auth cache, for scripts/narrow-broker-acls.js. |
 | `FLAG_OVERRIDES` | None | No | No | Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin. |
+| `GOOGLE_SENSORS_TEST_ACCOUNTS` | None | No | No | User names, comma-separated, that get Google sensors while the google-sensors flag is on test. |
 
 ## Feature flags
 
@@ -78,6 +79,7 @@ the service runs and can be changed at any time by a release or by
 | `unused-account-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Lets the Delete unused accounts task send warning emails and start new deletions. While off, a run only finishes deletions already started. The task must also be switched on in Admin. | `NOTICE_LIVE` in code |
 | `duplicate-bridge-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. While off, these cases are only counted. | `EMAIL_DUPLICATE_INSTALLS` |
 | `fast-answers` | ops | `log` | Early answers for commands that cannot succeed: `off`, `log` (count what would be answered), `silent` (answer for accounts whose Node-RED has stopped answering, count the rest) or `on` (answer both). | `FAST_ANSWERS`, `FAST_ANSWERS_SILENT` |
+| `google-sensors` | ops | `off` | Temperature and motion sensors in Google Home: `off`, `test` (only the accounts named in `GOOGLE_SENSORS_TEST_ACCOUNTS`) or `all`. See Google sensors below. | None |
 
 The three release flags turn on by themselves at the Privacy Policy
 effective date. No restart or change is needed on the day. The app refuses
@@ -121,6 +123,23 @@ when there is nowhere to send it.
 
 To roll back, set `FLAG_OVERRIDES=fast-answers=off` and restart. Nothing
 is stored.
+
+### Google sensors
+
+1. After the deploy the flag is `off`: Google gets no temperature or
+   motion sensors.
+2. Set `GOOGLE_SENSORS_TEST_ACCOUNTS` to your own user name and
+   `FLAG_OVERRIDES=google-sensors=test`, and restart. Save one
+   temperature sensor with humidity and one motion sensor, or ask Google
+   to sync. Check the Google Home app and a voice answer for each, the
+   state before the first reading, and a scale change.
+3. When that passes, set `FLAG_OVERRIDES=google-sensors=all`, restart,
+   and run Admin, Sync devices, for every Google-linked account. Then
+   change the default in `src/config/flags.json` in a release and remove
+   the override and `GOOGLE_SENSORS_TEST_ACCOUNTS`.
+
+To roll back, set `FLAG_OVERRIDES=google-sensors=off` and restart. Google
+removes the sensors at each account's next sync.
 
 ### Adding or removing a flag
 

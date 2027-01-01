@@ -105,13 +105,14 @@ router.post(
           );
           // ssendEventUid(req.path, "SYNC", "GHome SYNC Event", req.ip, req.user.username, req.headers['user-agent']);
           var devices = await Devices.find({ username: req.user.username });
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // One device that cannot be built is left out (and counted),
           // never the whole SYNC
           var devs = [];
           var skipped = 0;
           for (let device of devices) {
             try {
-              var dev = await buildSyncDeviceAsync(device);
+              var dev = await buildSyncDeviceAsync(device, offers);
               if (dev) devs.push(dev);
             } catch (e) {
               skipped += 1;
@@ -161,6 +162,8 @@ router.post(
             'verbose',
             '[GHome Exec API] Execute command(s) for user: ' + userRef(req.user)
           );
+          // What the account is offered, as SYNC gave it, checked again now
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // Create array of commands
           var arrCommands = req.body.inputs[0].payload.commands;
           logger.log(
@@ -174,8 +177,15 @@ router.post(
             commands: arrCommands,
             devices: devices,
             validateAsync: (command, commandDevice, dbDevice) =>
-              validateCommandAsync(command, commandDevice, dbDevice, req),
-            syncDeviceAsync: buildSyncDeviceAsync,
+              validateCommandAsync(
+                command,
+                commandDevice,
+                dbDevice,
+                req,
+                offers
+              ),
+            syncDeviceAsync: (dbDevice) =>
+              buildSyncDeviceAsync(dbDevice, offers),
           });
           // Counted once per device (anonymous daily totals): the name of
           // the first command for it; refused devices now, the others when
@@ -272,6 +282,7 @@ router.post(
           var user = await Account.find({ username: req.user.username });
           // Find users devices
           var devices = await Devices.find({ username: req.user.username });
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // Build array of devices in-scope of command
           var arrQueryDevices = req.body.inputs[0].payload.devices;
           // Create basic/ template response payload
@@ -289,13 +300,13 @@ router.post(
               // If exists, get state, ion GHome format and add to response payload
               // A thermostat with no valid mode or setpoint stored is not
               // ready: there is no complete state to give
-              if (data && (await notReadyAsync(data))) {
+              if (data && (await notReadyAsync(data, offers))) {
                 response.payload.devices[data.endpointId] = {
                   status: 'ERROR',
                   errorCode: 'deviceNotReady',
                 };
               } else if (data) {
-                var state = await queryDeviceStateAsync(data);
+                var state = await queryDeviceStateAsync(data, offers);
                 if (state != undefined) {
                   response.payload.devices[data.endpointId] = Object.assign(
                     { status: 'SUCCESS' },

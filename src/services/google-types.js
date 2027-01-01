@@ -15,10 +15,13 @@ const GOOGLE_TYPES = Object.freeze({
   FAN: 'action.devices.types.FAN',
   INTERIOR_BLIND: 'action.devices.types.BLINDS',
   LIGHT: 'action.devices.types.LIGHT',
+  // Sensors with the trait that covers their reading (google-sensors.js)
+  MOTION_SENSOR: 'action.devices.types.SENSOR',
   SMARTLOCK: 'action.devices.types.LOCK',
   SMARTPLUG: 'action.devices.types.OUTLET',
   SPEAKER: 'action.devices.types.SPEAKER',
   SWITCH: 'action.devices.types.SWITCH',
+  TEMPERATURE_SENSOR: 'action.devices.types.SENSOR',
   THERMOSTAT: 'action.devices.types.THERMOSTAT',
   TV: 'action.devices.types.TV',
 });

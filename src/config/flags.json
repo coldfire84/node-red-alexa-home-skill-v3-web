@@ -108,6 +108,22 @@
         "removeBy": "2027-06-30",
         "replaces": "FAST_ANSWERS, FAST_ANSWERS_SILENT"
       }
+    },
+    "google-sensors": {
+      "state": "ENABLED",
+      "variants": {
+        "off": "off",
+        "test": "test",
+        "all": "all"
+      },
+      "defaultVariant": "off",
+      "metadata": {
+        "kind": "ops",
+        "owner": "service owner",
+        "description": "Temperature and motion sensors in Google Home. off: none. test: only the accounts named in GOOGLE_SENSORS_TEST_ACCOUNTS. all: every account. Set to all once the test has passed, then send Google the device lists again.",
+        "created": "2027-01-01",
+        "removeBy": "2027-06-30"
+      }
     }
   }
 }
