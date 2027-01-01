@@ -50,11 +50,12 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
           })
           .timeout(5000)
           .then((res) => res);
-      // Wrong PINs, as a number and as a string, then the right one as a number
+      // Wrong PINs, as a number and as a string, then the right one (a PIN
+      // sent as a number is a wrong PIN: services/lock-pin.js)
       assert.equal((await unlock('redact-1', { pin: 562781 })).body.payload.commands[0].challengeNeeded.type, 'challengeFailedPinNeeded');
       assert.equal((await unlock('redact-2', { pin: '562782' })).body.payload.commands[0].challengeNeeded.type, 'challengeFailedPinNeeded');
       const from = broker.published.length;
-      const pending = unlock('redact-3', { pin: 739104 });
+      const pending = unlock('redact-3', { pin: '739104' });
       const topic = 'command/' + user.username + '/' + lock.endpointId;
       const mine = () => broker.published.slice(from).find((p) => p.topic === topic);
       for (let i = 0; i < 100 && !mine(); i++) await tick();
@@ -76,12 +77,15 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       logger.log('debug', '[Test] nested: ' + JSON.stringify({ a: JSON.stringify({ b: JSON.stringify({ pin: '55443322', keep: 'visible-1' }) }) }));
       logger.log('debug', '[Test] nested', { message2: JSON.stringify({ body: JSON.stringify({ challenge: { PIN: 66554433 } }) }) });
       logger.log('verbose', '[Test] printed object: { pin: 1029384, name: ' + "'visible-2' }");
+      // A PIN sent as a list, in JSON and as printed
+      logger.log('info', '[Test] body: ' + JSON.stringify({ challenge: { pin: ['918275'] }, keep: 'visible-3' }));
+      logger.log('info', "[Test] printed list: { pin: [ '1029385' ] }");
       const text = logged();
-      for (const pin of ['918273', '918274', '481516', '234201', '77665544', '55443322', '66554433', '1029384']) {
+      for (const pin of ['918273', '918274', '481516', '234201', '77665544', '55443322', '66554433', '1029384', '918275', '1029385']) {
         assert.ok(!text.includes(pin), 'PIN found in the logs: ' + pin);
       }
-      assert.ok(text.includes('visible-1') && text.includes('visible-2'), 'other values stay readable');
-      assert.equal((text.match(/\[Test\]/g) || []).length, 7, 'every line is still logged');
+      assert.ok(text.includes('visible-1') && text.includes('visible-2') && text.includes('visible-3'), 'other values stay readable');
+      assert.equal((text.match(/\[Test\]/g) || []).length, 9, 'every line is still logged');
       // The logged objects themselves are not changed
       assert.equal(meta.device.attributes.pin, 481516);
       assert.equal(meta.challenge.pin, '234201');
