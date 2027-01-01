@@ -14,7 +14,12 @@ const {
   withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
-const { googleTypeOf, isSensor, SENSOR } = require('./google-types');
+const {
+  googleTypeOf,
+  isSensor,
+  SENSOR,
+  CURTAIN,
+} = require('./google-types');
 const sensors = require('./google-sensors');
 const features = require('../config/features');
 const bridgeSupport = require('./bridge-support');
@@ -529,7 +534,7 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
     type == 'action.devices.types.BLINDS' &&
     stored.googleDeviceType === 'CURTAIN'
   ) {
-    type = 'action.devices.types.CURTAIN';
+    type = CURTAIN;
   }
   var traits = [];
   for (let capability of capabilities) {

@@ -31,7 +31,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   const { createFastAnswers, STALE_BRIDGE_DAYS } = fastAnswers;
   const { userRef } = require(path.join(SRC, 'services', 'platform-http'));
   const gHome = require(path.join(SRC, 'services', 'func-ghome'));
-  const googleExecute = require(path.join(SRC, 'services', 'google-execute'));
+  const googleTypes = require(path.join(SRC, 'services', 'google-types'));
   const { DISPLAY_CATEGORIES } = require(path.join(SRC, 'services', 'device-rules'));
   const usage = require(path.join(SRC, 'services', 'usage'));
 
@@ -192,12 +192,12 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('the log line lists only Google types the SYNC map can give', async () => {
     for (const category of DISPLAY_CATEGORIES) {
       const type = await gHome.gHomeReplaceType([category]);
-      if (type !== 'NA') assert.ok(googleExecute.LOGGED_TYPES.includes(type), type);
+      if (type !== 'NA') assert.ok(googleTypes.ALL_TYPES.includes(type), type);
     }
-    assert.ok(googleExecute.LOGGED_TYPES.includes('action.devices.types.CURTAIN'));
-    assert.equal(googleExecute.loggedType('action.devices.types.LIGHT'), 'action.devices.types.LIGHT');
-    assert.equal(googleExecute.loggedType('action.devices.types.ROBOT'), 'other');
-    assert.equal(googleExecute.loggedType(undefined), 'other');
+    assert.ok(googleTypes.ALL_TYPES.includes('action.devices.types.CURTAIN'));
+    assert.equal(googleTypes.typeForLog('action.devices.types.LIGHT'), 'action.devices.types.LIGHT');
+    assert.equal(googleTypes.typeForLog('action.devices.types.ROBOT'), 'other');
+    assert.equal(googleTypes.typeForLog(undefined), 'other');
   });
 
   // ------------------------------------------------------------ the app

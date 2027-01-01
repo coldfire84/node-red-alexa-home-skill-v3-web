@@ -27,6 +27,15 @@ const GOOGLE_TYPES = Object.freeze({
 });
 const SENSOR = 'action.devices.types.SENSOR';
 const THERMOSTAT_CATEGORY = 'THERMOSTAT';
+// An interior blind its owner chose to show as a curtain
+// (attributes.googleDeviceType CURTAIN, func-ghome.js SYNC)
+const CURTAIN = 'action.devices.types.CURTAIN';
+// Every Google type SYNC can give, as log lines name them; any other is
+// OTHER_TYPE
+const ALL_TYPES = Object.freeze(
+  [...new Set([...Object.values(GOOGLE_TYPES), CURTAIN])].sort()
+);
+const OTHER_TYPE = 'other';
 
 /** The Google type for the display categories, or undefined for none. */
 function googleTypeOf(categories) {
@@ -42,4 +51,16 @@ function googleTypeOf(categories) {
 const isSensor = (device) =>
   Boolean(device) && googleTypeOf(device.displayCategories) === SENSOR;
 
-module.exports = { GOOGLE_TYPES, SENSOR, googleTypeOf, isSensor };
+/** A Google type as log lines give it: one of ALL_TYPES, or OTHER_TYPE. */
+const typeForLog = (type) => (ALL_TYPES.includes(type) ? type : OTHER_TYPE);
+
+module.exports = {
+  GOOGLE_TYPES,
+  SENSOR,
+  CURTAIN,
+  ALL_TYPES,
+  OTHER_TYPE,
+  googleTypeOf,
+  isSensor,
+  typeForLog,
+};

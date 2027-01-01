@@ -54,30 +54,13 @@
 const logger = require('../loaders/logger');
 const { newMessageId } = require('./command-tracker');
 const { commandTopic } = require('./mqtt-topics');
+// The device's Google type as the timeout log line gives it
+const { typeForLog } = require('./google-types');
 
 // Node-RED's acknowledgement time limit, in milliseconds
 const TIME_LIMIT_MS = 2000;
 // Messages one EXECUTE may send (one per device per execution)
 const MAX_EXECUTIONS = 500;
-// The Google types a device can have (func-ghome.js SYNC), as the timeout
-// log line gives them; any other is OTHER_TYPE
-const LOGGED_TYPES = [
-  'action.devices.types.AWNING',
-  'action.devices.types.BLINDS',
-  'action.devices.types.CURTAIN',
-  'action.devices.types.FAN',
-  'action.devices.types.LIGHT',
-  'action.devices.types.LOCK',
-  'action.devices.types.OUTLET',
-  'action.devices.types.SCENE',
-  'action.devices.types.SENSOR',
-  'action.devices.types.SPEAKER',
-  'action.devices.types.SWITCH',
-  'action.devices.types.THERMOSTAT',
-  'action.devices.types.TV',
-];
-const OTHER_TYPE = 'other';
-const loggedType = (type) => (LOGGED_TYPES.includes(type) ? type : OTHER_TYPE);
 
 /** Each command's devices, without repeats (first one kept). */
 const uniqueDevices = (command) => {
@@ -469,7 +452,7 @@ function expire(tracker, request, at) {
       logger.log(
         'warn',
         '[GHome Exec API] Device timed out',
-        Object.assign({}, fields, { deviceType: loggedType(entry.type) })
+        Object.assign({}, fields, { deviceType: typeForLog(entry.type) })
       );
     }
     failDevice(tracker, request, entry, 'timeout');
@@ -507,8 +490,6 @@ module.exports = {
   expire,
   refusal,
   executionCount,
-  loggedType,
-  LOGGED_TYPES,
   TIME_LIMIT_MS,
   MAX_EXECUTIONS,
 };
