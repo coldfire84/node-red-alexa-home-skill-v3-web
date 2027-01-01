@@ -47,6 +47,7 @@ const validateCommandAsync =
   require('../services/func-alexa').validateCommandAsync;
 const buildCommandResponseAsync =
   require('../services/func-alexa').buildCommandResponseAsync;
+const toDeviceScale = require('../services/func-alexa').toDeviceScale;
 const inputKey = require('../services/device-rules').inputKey;
 const { userRef } = require('../services/platform-http');
 const { seenBy, alexaOrNodeRed } = require('../services/last-seen');
@@ -275,6 +276,9 @@ router.post(
           return res.status(500).send();
         }
       }
+      // A thermostat temperature in the device's own scale, for the answer
+      // and for Node-RED (services/temperature-scale.js)
+      toDeviceScale(device, req.body.directive);
       // Build capability/ device-specific JSON response
       var response = await buildCommandResponseAsync(device, req);
       // If response undefined, return error 500 status

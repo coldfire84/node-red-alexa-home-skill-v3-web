@@ -14,6 +14,11 @@ const {
 } = require('./device-rules');
 const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
+const {
+  temperatureScaleOf,
+  setpointForDevice,
+  changeForDevice,
+} = require('./temperature-scale');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 // Per-account history (only with RECORD_TRAFFIC=1), loaded when used
@@ -614,12 +619,16 @@ const validateCommandAsync = async (device, req) => {
         return { status: true };
       }
     }
-    // Check attributes.temperatureRange, send 416 to Lambda (TEMPERATURE_VALUE_OUT_OF_RANGE) response if values are out of range
+    // Check attributes.temperatureRange, send 416 to Lambda (TEMPERATURE_VALUE_OUT_OF_RANGE) response if values are out of range.
+    // Compared in the device's scale, before rounding: the setpoint asked
+    // for, or the stored setpoint plus the change when both are known
     else if (
       req.body.directive.header.namespace == 'Alexa.ThermostatController' &&
-      req.body.directive.header.name == 'SetTargetTemperature'
+      (req.body.directive.header.name == 'SetTargetTemperature' ||
+        req.body.directive.header.name == 'AdjustTargetTemperature')
     ) {
-      var compare = req.body.directive.payload.targetSetpoint.value;
+      var compare = thermostatTarget(deviceJSON, req.body.directive);
+      if (compare === undefined) return { status: true };
       // Handle Temperature Out of Range
       var hasTemperatureRange = getSafe(
         () => deviceJSON.attributes.temperatureRange
@@ -1364,6 +1373,50 @@ function alexaThermostatModes(attributes) {
   return supportedModes;
 }
 
+// The setpoint a thermostat directive would lead to, in the device's scale
+// and at full precision: the setpoint asked for, or the stored setpoint
+// plus the change. Undefined when it cannot be known (no stored setpoint
+// for a change)
+function thermostatTarget(device, directive) {
+  var payload = directive.payload || {};
+  if (directive.header.name == 'SetTargetTemperature') {
+    return setpointForDevice(
+      payload.targetSetpoint.value,
+      payload.targetSetpoint.scale,
+      device
+    ).exact;
+  }
+  var stored = getSafe(() => device.state.thermostatSetPoint);
+  var change = payload.targetSetpointDelta;
+  if (typeof stored !== 'number' || !change || typeof change.value !== 'number')
+    return undefined;
+  return stored + changeForDevice(change.value, change.scale, device).exact;
+}
+
+// A thermostat directive with its temperature in the device's scale, as
+// Node-RED flows and the stored state use it: targetSetpoint of
+// SetTargetTemperature and targetSetpointDelta of AdjustTargetTemperature,
+// each with the device's scale. Other directives are left as they are.
+// Changes directive in place
+function toDeviceScale(device, directive) {
+  if (getSafe(() => directive.header.namespace) != 'Alexa.ThermostatController')
+    return;
+  var payload = directive.payload || {};
+  var convert = (field, forDevice) => {
+    var given = payload[field];
+    if (!given || typeof given.value !== 'number') return;
+    var converted = forDevice(given.value, given.scale, device);
+    payload[field] = Object.assign({}, given, {
+      value: converted.value,
+      scale: converted.scale,
+    });
+  };
+  if (directive.header.name == 'SetTargetTemperature')
+    convert('targetSetpoint', setpointForDevice);
+  if (directive.header.name == 'AdjustTargetTemperature')
+    convert('targetSetpointDelta', changeForDevice);
+}
+
 // The stored thermostat mode for Alexa (upper case), or undefined when none
 // is stored or it is not one of the device's Alexa modes
 function storedThermostatMode(device) {
@@ -1373,12 +1426,6 @@ function storedThermostatMode(device) {
   return alexaThermostatModes(getSafe(() => device.attributes)).includes(mode)
     ? mode
     : undefined;
-}
-
-// The device's temperature scale for Alexa; Celsius when none is stored
-function temperatureScaleOf(device) {
-  var scale = String(getSafe(() => device.attributes.temperatureScale) || '');
-  return scale.toUpperCase() === 'FAHRENHEIT' ? 'FAHRENHEIT' : 'CELSIUS';
 }
 
 // Nested attribute/ element tester
@@ -1402,4 +1449,5 @@ module.exports = {
   replaceCapabilityAsync,
   validateCommandAsync,
   buildCommandResponseAsync,
+  toDeviceScale,
 };

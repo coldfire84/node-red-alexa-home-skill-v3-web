@@ -70,7 +70,11 @@ const executionCount = (commands) =>
       total + uniqueDevices(command).length * command.execution.length,
     0
   );
-const { statesAfterCommand, statesMadeUnknown } = require('./func-ghome');
+const {
+  executionForDevice,
+  statesAfterCommand,
+  statesMadeUnknown,
+} = require('./func-ghome');
 
 /**
  * The result for a device whose check failed: Google's error for one
@@ -139,7 +143,11 @@ async function planAsync({
           entry.result = refusal(validation && validation.response);
           break;
         }
-        entry.sends.push({ command, target, execution });
+        entry.sends.push({
+          command,
+          target,
+          execution: executionForDevice(execution, entry.dbDevice),
+        });
       }
     }
   }
@@ -151,7 +159,10 @@ async function planAsync({
     const states = { online: true };
     for (const send of entry.sends) {
       for (const key of statesMadeUnknown(send.execution)) delete states[key];
-      Object.assign(states, statesAfterCommand(send.execution, syncDevice));
+      Object.assign(
+        states,
+        statesAfterCommand(send.execution, syncDevice, entry.dbDevice)
+      );
     }
     entry.states = states;
   }
