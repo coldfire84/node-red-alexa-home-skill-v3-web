@@ -96,12 +96,32 @@ A change of settings only, then recreate the container:
 
 `npm run test:mail` (`test/e2e/mail/run.js`, podman, local only, not in CI)
 starts MongoDB, Redis and Mailpit on 127.0.0.2, runs the app from this tree
-against Mailpit and checks: sign-up and finish; the same address again; a
-password reset; a mail server that does not answer (retried, arrives once);
-a permanent 550 (failed, suppressed, nothing sent after); the sign-up email
-in every language. The finish and reset steps make the breached-password
-range request, as the live site does; offline that check is unavailable and
-the password is accepted.
+against Mailpit and checks:
+
+- an account made by 0.64.0 and left unverified: a resend, sign-up with its
+  address (the already-have-an-account email) and 0.64.0's own link, which
+  still verifies it;
+- sign-up and finish; the same address again; a password reset;
+- a change of address: the notice to the old address before the link to the
+  new one, which verifies it;
+- a mail server that does not answer (retried, arrives once); a permanent 550
+  (failed, suppressed, nothing sent after);
+- a crash with mail queued and one email being sent: after the restart every
+  email arrives, the interrupted one at most twice (this waits for the dead
+  process's lease, about 2 minutes);
+- the sign-up email in every language;
+- screenshots of each sign-up screen and email at 1440 and 390 pixels, in
+  `MAIL_E2E_SHOTS` (default: a new temporary folder; needs Chromium);
+- going back to 0.64.0 on the same database, with mail left queued: links
+  sent by this release give 0.64.0's not-found answers, the queued mail is
+  not sent, new mail is sent at once, and accounts made by this release sign
+  in.
+
+0.64.0 runs from its image (`MAIL_E2E_OLD_IMAGE`, default
+`localhost/red:0.64.0`) and sends over SMTPS on port 465, as it always does,
+to a second Mailpit with a certificate made for the run. The finish and reset
+steps make the breached-password range request, as the live site does;
+offline that check is unavailable and the password is accepted.
 
 `npm run test:mail -- --serve` then keeps the stack running and prints the
 settings for `npm run a11y`, including a sign-up link for the finish page
