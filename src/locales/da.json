@@ -592,7 +592,9 @@
     "save": "Gem",
     "namingHelp": "Tips til navne",
     "typesHelp": "Hvilken type skal jeg vælge?",
-    "googleCurtain": "Vis som gardin i Google Home"
+    "googleCurtain": "Vis som gardin i Google Home",
+    "sceneReversible": "Kan slukkes",
+    "sceneReversibleTip": "Sig »sluk« for at fortryde scenen. Dit flow får Deactivate. Kræver tilføjelse 0.5.0 eller nyere."
   },
   "client": {
     "showPassword": "Vis",

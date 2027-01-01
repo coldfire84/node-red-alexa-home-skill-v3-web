@@ -606,7 +606,9 @@
     "save": "Zapisz",
     "namingHelp": "Wskazówki dotyczące nazw",
     "typesHelp": "Jaki typ wybrać?",
-    "googleCurtain": "Pokaż jako zasłonę w Google Home"
+    "googleCurtain": "Pokaż jako zasłonę w Google Home",
+    "sceneReversible": "Można wyłączyć",
+    "sceneReversibleTip": "Powiedz „wyłącz”, aby cofnąć scenę. Twój przepływ dostaje Deactivate. Wymaga dodatku w wersji 0.5.0 lub nowszej."
   },
   "client": {
     "showPassword": "Pokaż",

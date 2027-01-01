@@ -592,7 +592,9 @@
     "save": "Spara",
     "namingHelp": "Tips om namn",
     "typesHelp": "Vilken typ ska jag välja?",
-    "googleCurtain": "Visa som gardin i Google Home"
+    "googleCurtain": "Visa som gardin i Google Home",
+    "sceneReversible": "Kan stängas av",
+    "sceneReversibleTip": "Säg ”stäng av” för att ångra scenen. Ditt flöde får Deactivate. Kräver tillägget 0.5.0 eller senare."
   },
   "client": {
     "showPassword": "Visa",

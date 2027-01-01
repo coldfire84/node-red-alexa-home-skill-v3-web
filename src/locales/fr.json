@@ -599,7 +599,9 @@
     "save": "Enregistrer",
     "namingHelp": "Conseils pour les noms",
     "typesHelp": "Quel type choisir ?",
-    "googleCurtain": "Afficher comme rideau dans Google Home"
+    "googleCurtain": "Afficher comme rideau dans Google Home",
+    "sceneReversible": "Peut être désactivée",
+    "sceneReversibleTip": "Dites « éteindre » pour annuler la scène. Votre flux reçoit Deactivate. Nécessite l'extension 0.5.0 ou ultérieure."
   },
   "client": {
     "showPassword": "Afficher",

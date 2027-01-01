@@ -592,7 +592,9 @@
     "save": "Tallenna",
     "namingHelp": "Vinkkejä nimeämiseen",
     "typesHelp": "Minkä tyypin valitsen?",
-    "googleCurtain": "Näytä verhona Google Homessa"
+    "googleCurtain": "Näytä verhona Google Homessa",
+    "sceneReversible": "Voi sammuttaa",
+    "sceneReversibleTip": "Sano ”sammuta”, niin kohtaus perutaan. Flow saa Deactivate-komennon. Vaatii lisäosan version 0.5.0 tai uudemman."
   },
   "client": {
     "showPassword": "Näytä",

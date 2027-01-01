@@ -426,8 +426,10 @@ function checkType(type) {
 	$('#stateReporting').hide();
 	$('#ghomeSecurity').hide();
 	$('#googleCurtainOption').prop('hidden', true);
+	$('#sceneReversibleOption').prop('hidden', true);
 	if (type.id== "ACTIVITY_TRIGGER" && type.checked && !$('#OTHER').prop('checked')) {
 		$('#simpleOptions').show();
+		$('#sceneReversibleOption').prop('hidden', false);
 		$("#SceneController").prop('checked',true);
 		$('#ReportState').prop('checked', false);
 		$('input[name=appType]').each(function(index){if ($(this).attr("id") != "ACTIVITY_TRIGGER") {$('input[id^='+$(this).attr("id")+']').prop("checked", false)}});
@@ -798,7 +800,7 @@ function formDevice() {
 		device.attributes.commandOnlyColorSetting = false;
 	}
 	if ($('#SceneController').prop('checked')) {
-		device.attributes.sceneReversible = false;
+		device.attributes.sceneReversible = $('#SceneReversible').prop('checked') === true;
 	}
 	// Google only: an interior blind shown as a curtain
 	if ($('#INTERIOR_BLIND').prop('checked') && $('#GoogleCurtain').prop('checked')) {
@@ -918,6 +920,8 @@ function clearDevice() {
 	$('#RequirePIN').prop('checked', false);
 	$('#GoogleCurtain').prop('checked', false);
 	$('#googleCurtainOption').prop('hidden', true);
+	$('#SceneReversible').prop('checked', false);
+	$('#sceneReversibleOption').prop('hidden', true);
 	// Remove read-only property for new devices
 	$('#friendlyName').prop('readonly', false);
 	// Remove "required" property
@@ -970,6 +974,11 @@ function edit(id, options) {
 	if ($('#INTERIOR_BLIND').prop('checked')) {
 		$('#googleCurtainOption').prop('hidden', false);
 		$('#GoogleCurtain').prop('checked', (device.attributes || {}).googleDeviceType === "CURTAIN");
+	}
+	// A scene that can be turned off
+	if (device.capabilities.indexOf('SceneController') > -1) {
+		$('#sceneReversibleOption').prop('hidden', false);
+		$('#SceneReversible').prop('checked', (device.attributes || {}).sceneReversible === true);
 	}
 	///////////////////////////////////////////////////////////////////////////
 	// Device type-specific interfaces/ capabilities/ element unhide

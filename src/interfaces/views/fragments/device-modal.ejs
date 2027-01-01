@@ -54,6 +54,15 @@
 							</label>
 							<br />
 						</div>
+						<%# A scene that can be turned off (attributes.sceneReversible,
+						    services/scenes.js) %>
+						<div class="form-check ms-4" id="sceneReversibleOption" hidden>
+							<input type="checkbox" class="form-check-input" id="SceneReversible" aria-describedby="SceneReversibleHelp">
+							<label class="form-check-label" for="SceneReversible">
+									<%= t('deviceForm.sceneReversible') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
+							</label>
+							<div class="form-text mt-0" id="SceneReversibleHelp"><%= t('deviceForm.sceneReversibleTip') %></div>
+						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.CONTACT_SENSOR') %>" type="checkbox" class="form-check-input" id="CONTACT_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="CONTACT_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="CONTACT_SENSOR">

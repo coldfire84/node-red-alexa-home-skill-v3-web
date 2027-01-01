@@ -606,7 +606,9 @@
     "save": "Išsaugoti",
     "namingHelp": "Pavadinimų patarimai",
     "typesHelp": "Kurį tipą pasirinkti?",
-    "googleCurtain": "Rodyti kaip užuolaidą Google Home"
+    "googleCurtain": "Rodyti kaip užuolaidą Google Home",
+    "sceneReversible": "Galima išjungti",
+    "sceneReversibleTip": "Pasakykite „išjunk“, kad atšauktumėte sceną. Jūsų srautas gauna Deactivate. Reikia 0.5.0 ar naujesnės priedo versijos."
   },
   "client": {
     "showPassword": "Rodyti",

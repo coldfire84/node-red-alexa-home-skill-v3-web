@@ -585,7 +585,9 @@
     "save": "保存",
     "namingHelp": "名前の付け方のヒント",
     "typesHelp": "どの種類を選べばよいですか？",
-    "googleCurtain": "Google Homeでカーテンとして表示"
+    "googleCurtain": "Google Homeでカーテンとして表示",
+    "sceneReversible": "オフにできる",
+    "sceneReversibleTip": "「オフにして」と言うとシーンを元に戻せます。フローには Deactivate が届きます。アドイン 0.5.0 以降が必要です。"
   },
   "client": {
     "showPassword": "表示",

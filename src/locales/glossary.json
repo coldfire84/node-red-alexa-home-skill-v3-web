@@ -217,6 +217,10 @@
       "note": "Device types as the device form lists them."
     },
     {
+      "key": "deviceForm.sceneReversible",
+      "note": "The option under Activity / scene that lets a scene be turned off."
+    },
+    {
       "key": "deviceForm.interfaces",
       "note": "What a device can do (Power, Brightness and so on): deviceForm.caps.*.label."
     },

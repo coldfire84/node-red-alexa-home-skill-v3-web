@@ -592,7 +592,9 @@
     "save": "Speichern",
     "namingHelp": "Tipps zur Benennung",
     "typesHelp": "Welchen Typ soll ich wählen?",
-    "googleCurtain": "In Google Home als Vorhang anzeigen"
+    "googleCurtain": "In Google Home als Vorhang anzeigen",
+    "sceneReversible": "Kann ausgeschaltet werden",
+    "sceneReversibleTip": "Sagen Sie „ausschalten“, um die Szene rückgängig zu machen. Ihr Flow erhält Deactivate. Benötigt Add-in 0.5.0 oder neuer."
   },
   "client": {
     "showPassword": "Anzeigen",

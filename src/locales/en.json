@@ -472,6 +472,8 @@
     "optional": "Optional",
     "deviceType": "Device type",
     "googleCurtain": "Show as a curtain in Google Home",
+    "sceneReversible": "Can be turned off",
+    "sceneReversibleTip": "Say “turn off” to undo the scene. Your flow gets Deactivate. Needs add-in 0.5.0 or later.",
     "interfaces": "Interfaces",
     "types": {
       "ACTIVITY_TRIGGER": "Activity / scene",

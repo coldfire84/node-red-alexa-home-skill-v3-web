@@ -592,7 +592,9 @@
     "save": "Lagre",
     "namingHelp": "Tips om navn",
     "typesHelp": "Hvilken type bør jeg velge?",
-    "googleCurtain": "Vis som gardin i Google Home"
+    "googleCurtain": "Vis som gardin i Google Home",
+    "sceneReversible": "Kan slås av",
+    "sceneReversibleTip": "Si «slå av» for å angre scenen. Flyten din får Deactivate. Krever tillegget 0.5.0 eller nyere."
   },
   "client": {
     "showPassword": "Vis",

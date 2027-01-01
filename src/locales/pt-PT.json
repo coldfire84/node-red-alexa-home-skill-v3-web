@@ -232,6 +232,7 @@
   "deviceForm": {
     "nameHelp": "Letras, números, espaços e apóstrofos, até 128 caracteres. É o que diz à Alexa.",
     "roomHint": "Sugestão de divisão do Google",
+    "sceneReversibleTip": "Diga “desligar” para anular a cena. O seu fluxo recebe Deactivate. Precisa do complemento 0.5.0 ou posterior.",
     "types": {
       "CONTACT_SENSOR": "Sensor de contacto",
       "EXTERIOR_BLIND": "Estore de exterior",

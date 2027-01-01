@@ -43,6 +43,7 @@
     }
   },
   "deviceForm": {
+    "sceneReversibleTip": "Di “apagar” para deshacer la escena. Tu flujo recibe Deactivate. Necesita el complemento 0.5.0 o posterior.",
     "types": {
       "LIGHT": "Luz/foco",
       "SMARTPLUG": "Contacto inteligente",

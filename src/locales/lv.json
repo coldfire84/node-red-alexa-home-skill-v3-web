@@ -599,7 +599,9 @@
     "save": "Saglabāt",
     "namingHelp": "Padomi nosaukumiem",
     "typesHelp": "Kuru veidu izvēlēties?",
-    "googleCurtain": "Rādīt kā aizkaru Google Home"
+    "googleCurtain": "Rādīt kā aizkaru Google Home",
+    "sceneReversible": "Var izslēgt",
+    "sceneReversibleTip": "Sakiet \"izslēgt\", lai atsauktu ainu. Jūsu plūsma saņem Deactivate. Nepieciešams papildinājums 0.5.0 vai jaunāks."
   },
   "client": {
     "showPassword": "Rādīt",

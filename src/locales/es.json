@@ -599,7 +599,9 @@
     "save": "Guardar",
     "namingHelp": "Consejos para el nombre",
     "typesHelp": "¿Qué tipo debo elegir?",
-    "googleCurtain": "Mostrar como cortina en Google Home"
+    "googleCurtain": "Mostrar como cortina en Google Home",
+    "sceneReversible": "Se puede apagar",
+    "sceneReversibleTip": "Di «apagar» para deshacer la escena. Tu flujo recibe Deactivate. Necesita el complemento 0.5.0 o posterior."
   },
   "client": {
     "showPassword": "Mostrar",

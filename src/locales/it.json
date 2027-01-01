@@ -599,7 +599,9 @@
     "save": "Salva",
     "namingHelp": "Consigli sui nomi",
     "typesHelp": "Quale tipo devo scegliere?",
-    "googleCurtain": "Mostra come tenda in Google Home"
+    "googleCurtain": "Mostra come tenda in Google Home",
+    "sceneReversible": "Si può spegnere",
+    "sceneReversibleTip": "Di’ “spegni” per annullare la scena. Il tuo flusso riceve Deactivate. Serve l'estensione 0.5.0 o successiva."
   },
   "client": {
     "showPassword": "Mostra",
