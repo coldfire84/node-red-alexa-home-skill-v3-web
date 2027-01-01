@@ -19,8 +19,9 @@
   timeout or until Node-RED is heard again. The Google command that
   timed out is answered as offline too, and Google Home shows the
   devices as offline meanwhile. Commands are still sent. This follows
-  the fast answers switch at silent or on; Node-RED nodes of every
-  version are covered.
+  the fast answers switch at silent or on. It covers accounts with no
+  bridge the service knows (Node-RED nodes before 0.5.0); accounts whose
+  bridges it knows keep the offline answers for each bridge and device.
 - Stricter PIN checks for locks with Google. A lock takes at most 5
   wrong PINs in 15 minutes, and an account at most 20 in a day; then
   Google pauses commands that need the PIN until the time My Devices

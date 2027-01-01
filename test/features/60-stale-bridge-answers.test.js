@@ -20,6 +20,15 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const DAY = 24 * 60 * MINUTE;
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
+// Waits for check() to hold, for at most WAIT_MS
+const WAIT_MS = 3000;
+async function waitFor(check, what) {
+  const until = Date.now() + WAIT_MS;
+  while (!check()) {
+    if (Date.now() > until) throw new Error('timed out waiting for ' + what);
+    await tick();
+  }
+}
 // UTC midnight of the day of time, minus days
 const midnight = (time, days = 0) => {
   const d = new Date(time);
@@ -282,6 +291,8 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.deepEqual(first.body, { requestId: 'st-g1', payload: { commands: [offline([a.plug])] } });
       assert.equal(count('commands.google.OnOff.timeout') >= 1, true, 'it did time out');
       assert.equal(await online(a, a.plug), false, 'QUERY while the circuit is open');
+      const queried = await google(a, { requestId: 'q', inputs: [{ intent: 'action.devices.QUERY', payload: { devices: [{ id: String(a.plug.endpointId) }] } }] });
+      assert.deepEqual(queried.body.payload.devices[String(a.plug.endpointId)], { status: 'OFFLINE', online: false }, 'offline, with no states');
       const firstId = lastId(a, a.plug);
       const before = publishedTo(a, a.plug).length + publishedTo(a, a.lamp).length;
       const notAnswering = count('commands.google.OnOff.notAnswering');
@@ -297,7 +308,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(await online(a, a.plug), true);
       const waiting = execute(a, [a.plug], 'st-g3');
       const sent = publishedTo(a, a.plug).length;
-      while (publishedTo(a, a.plug).length === sent) await tick();
+      await waitFor(() => publishedTo(a, a.plug).length > sent, 'the command');
       respond(a, a.plug, lastId(a, a.plug));
       assert.equal((await waiting).body.payload.commands[0].status, 'SUCCESS');
     });
@@ -330,7 +341,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
         const would = (fastAnswers.summary().earlyAnswers.find((r) => r.rule === 'not_answering' && r.mode === 'log' && r.result === 'would_answer') || { n: 0 }).n;
         const waiting = execute(a, [a.plug], 'st-l2');
         const sent = publishedTo(a, a.plug).length;
-        while (publishedTo(a, a.plug).length === sent) await tick();
+        await waitFor(() => publishedTo(a, a.plug).length > sent, 'the command');
         respond(a, a.plug, lastId(a, a.plug));
         assert.equal((await waiting).body.payload.commands[0].status, 'SUCCESS', 'answered as before');
         assert.equal((fastAnswers.summary().earlyAnswers.find((r) => r.rule === 'not_answering' && r.mode === 'log' && r.result === 'would_answer') || { n: 0 }).n, would + 1);
@@ -363,4 +374,11 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   } finally {
     Object.assign(fastAnswers.settings, saved);
   }
+
+  await t.test('the command name in the timeout line is a known name or "other", never the input', () => {
+    const usage = require(path.join(SRC, 'services', 'usage'));
+    assert.equal(usage.googleName('action.devices.commands.OnOff'), 'OnOff');
+    for (const hostile of ['action.devices.commands.OnOff\nuser=admin', 'action.devices.commands.' + 'x'.repeat(41), 'action.devices.commands.Secret123', '<script>', { toString: () => 'action.devices.commands.OnOff' }, undefined, 'action.devices.commands.__proto__'])
+      assert.equal(usage.googleName(hostile), 'other', String(hostile));
+  });
 };

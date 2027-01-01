@@ -327,7 +327,14 @@ router.post(
                 };
               } else if (data) {
                 var state = await queryDeviceStateAsync(data, offers);
-                if (state != undefined) {
+                // The account's Node-RED is not answering (rule 7 of
+                // services/fast-answers.js): offline, with no trait states
+                if (state != undefined && state.online === false) {
+                  response.payload.devices[data.endpointId] = {
+                    status: 'OFFLINE',
+                    online: false,
+                  };
+                } else if (state != undefined) {
                   response.payload.devices[data.endpointId] = Object.assign(
                     { status: 'SUCCESS' },
                     state
