@@ -95,17 +95,10 @@ module.exports = async (t, { SRC, fixtures }) => {
     assert.deepEqual(property(context.properties, 'targetSetpoint').map((p) => p.value), [{ value: 21, scale: 'CELSIUS' }]);
   });
 
-  await t.test('raise the temperature: stored setpoint plus the step, never the step alone', async () => {
+  await t.test('raise the temperature: no setpoint in the answer, as Node-RED sets it', async () => {
     const stored = thermostat({ thermostatSetPoint: 20, thermostatMode: 'HEAT', time: '2026-12-31T10:00:00.000Z' });
     let { context } = await answer(stored, 'AdjustTargetTemperature', UP);
-    assert.deepEqual(property(context.properties, 'targetSetpoint').map((p) => p.value), [{ value: 21, scale: 'CELSIUS' }]);
-    // A step in Fahrenheit for a Celsius thermostat, and the other way round
-    ({ context } = await answer(stored, 'AdjustTargetTemperature', { targetSetpointDelta: { value: 9, scale: 'FAHRENHEIT' } }));
-    assert.deepEqual(property(context.properties, 'targetSetpoint')[0].value, { value: 25, scale: 'CELSIUS' });
-    const fahrenheit = thermostat({ thermostatSetPoint: 68, time: '2026-12-31T10:00:00.000Z' }, { temperatureScale: 'FAHRENHEIT' });
-    ({ context } = await answer(fahrenheit, 'AdjustTargetTemperature', { targetSetpointDelta: { value: -1, scale: 'CELSIUS' } }));
-    assert.deepEqual(property(context.properties, 'targetSetpoint')[0].value, { value: 66.2, scale: 'FAHRENHEIT' });
-    // Nothing stored: no setpoint in the answer
+    assert.deepEqual(context.properties.map((p) => p.name), ['thermostatMode', 'connectivity']);
     const none = thermostat({ time: '2026-12-31T10:00:00.000Z' });
     ({ context } = await answer(none, 'AdjustTargetTemperature', UP));
     assert.deepEqual(property(context.properties, 'targetSetpoint'), []);

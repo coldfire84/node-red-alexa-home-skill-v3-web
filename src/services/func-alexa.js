@@ -701,30 +701,18 @@ const buildCommandResponseAsync = async (device, req) => {
       endpointId: endpointId,
     };
     // Build command/ device-specific response information
+    // A relative directive (Adjust, Increase, Decrease) is answered with no
+    // property for the value it changes: Node-RED carries it out, so the
+    // result is not known here. Amazon allows this when "the result cannot
+    // be determined"; the real value follows in the change report once
+    // Node-RED reports the device's state
     // Build Brightness Controller Response Context
     if (
       namespace == 'Alexa.BrightnessController' &&
       (name == 'AdjustBrightness' || name == 'SetBrightness')
     ) {
       if (name == 'AdjustBrightness') {
-        var brightness;
-        if (req.body.directive.payload.brightnessDelta < 0) {
-          brightness = req.body.directive.payload.brightnessDelta + 100;
-        } else {
-          brightness = req.body.directive.payload.brightnessDelta;
-        }
-        // Return Percentage Delta (NOT in-line with spec)
-        var contextResult = {
-          properties: [
-            {
-              namespace: 'Alexa.BrightnessController',
-              name: 'brightness',
-              value: brightness,
-              timeOfSample: dt.toISOString(),
-              uncertaintyInMilliseconds: 50,
-            },
-          ],
-        };
+        var contextResult = { properties: [] };
       }
       if (name == 'SetBrightness') {
         // Return Percentage
@@ -798,39 +786,8 @@ const buildCommandResponseAsync = async (device, req) => {
     // Build ColorTemperatureController Response Context
     else if (namespace == 'Alexa.ColorTemperatureController') {
       var strPayload = req.body.directive.payload.colorTemperatureInKelvin;
-      var hasColorTemperatureState = getSafe(
-        () => deviceJSON.state.colorTemperature
-      );
       // Create placeholder variables
       var colorTemp;
-      // Increase/ decrease command
-      if (
-        name === 'IncreaseColorTemperature' ||
-        name === 'DecreaseColorTemperature'
-      ) {
-        // Use existing colorTemperature state to establish new colorTemperature to feedback in response
-        if (hasColorTemperatureState != undefined) {
-          if (name === 'IncreaseColorTemperature') {
-            colorTemp =
-              deviceJSON.state.colorTemperature + 500 >
-              deviceJSON.attributes.colorTemperatureRange.temperatureMaxK
-                ? deviceJSON.attributes.colorTemperatureRange.temperatureMaxK
-                : deviceJSON.state.colorTemperature + 500;
-          }
-          if (name === 'DecreaseColorTemperature') {
-            colorTemp =
-              deviceJSON.state.colorTemperature - 500 <
-              deviceJSON.attributes.colorTemperatureRange.temperatureMinK
-                ? deviceJSON.attributes.colorTemperatureRange.temperatureMinK
-                : deviceJSON.state.colorTemperature - 500;
-          }
-        } else {
-          colorTemp =
-            (deviceJSON.attributes.colorTemperatureRange.temperatureMinK +
-              deviceJSON.attributes.colorTemperatureRange.temperatureMaxK) /
-            2;
-        }
-      }
       // Set Color Temperature
       if (name == 'SetColorTemperature') {
         if (typeof strPayload != 'number') {
@@ -854,16 +811,22 @@ const buildCommandResponseAsync = async (device, req) => {
         }
       }
 
+      // Increase/ decrease command: no property (see above)
+      var relative =
+        name === 'IncreaseColorTemperature' ||
+        name === 'DecreaseColorTemperature';
       var contextResult = {
-        properties: [
-          {
-            namespace: 'Alexa.ColorTemperatureController',
-            name: 'colorTemperatureInKelvin',
-            value: colorTemp,
-            timeOfSample: dt.toISOString(),
-            uncertaintyInMilliseconds: 50,
-          },
-        ],
+        properties: relative
+          ? []
+          : [
+              {
+                namespace: 'Alexa.ColorTemperatureController',
+                name: 'colorTemperatureInKelvin',
+                value: colorTemp,
+                timeOfSample: dt.toISOString(),
+                uncertaintyInMilliseconds: 50,
+              },
+            ],
       };
     }
     // Build Input Controller Response Context
@@ -939,38 +902,7 @@ const buildCommandResponseAsync = async (device, req) => {
         };
       }
       if (name == 'AdjustPercentage') {
-        var percentage;
-        var hasPercentage = getSafe(() => deviceJSON.state.percentage);
-        if (hasPercentage != undefined) {
-          if (
-            deviceJSON.state.percentage +
-              req.body.directive.payload.percentageDelta >
-            100
-          ) {
-            percentage = 100;
-          } else if (
-            deviceJSON.state.percentage -
-              req.body.directive.payload.percentageDelta <
-            0
-          ) {
-            percentage = 0;
-          } else {
-            percentage =
-              deviceJSON.state.percentage +
-              req.body.directive.payload.percentageDelta;
-          }
-          var contextResult = {
-            properties: [
-              {
-                namespace: 'Alexa.PercentageController',
-                name: 'percentage',
-                value: percentage,
-                timeOfSample: dt.toISOString(),
-                uncertaintyInMilliseconds: 500,
-              },
-            ],
-          };
-        }
+        var contextResult = { properties: [] };
       }
     }
     // Build PlaybackController Response Context
@@ -1019,39 +951,7 @@ const buildCommandResponseAsync = async (device, req) => {
           ],
         };
       } else if (name == 'AdjustRangeValue') {
-        var rangeValue;
-        var hasrangeValue = getSafe(() => deviceJSON.state.rangeValue);
-        if (hasrangeValue != undefined) {
-          if (
-            deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta >
-            100
-          ) {
-            rangeValue = 100;
-          } else if (
-            deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta <
-            0
-          ) {
-            rangeValue = 0;
-          } else {
-            rangeValue =
-              deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta;
-          }
-          var contextResult = {
-            properties: [
-              {
-                namespace: 'Alexa.RangeController',
-                instance: 'Blind.Lift',
-                name: 'rangeValue',
-                value: rangeValue,
-                timeOfSample: dt.toISOString(),
-                uncertaintyInMilliseconds: 50,
-              },
-            ],
-          };
-        }
+        var contextResult = { properties: [] };
       }
     }
     // Build Generic RangeController Response Context
@@ -1070,39 +970,7 @@ const buildCommandResponseAsync = async (device, req) => {
           ],
         };
       } else if (name == 'AdjustRangeValue') {
-        var rangeValue;
-        var hasrangeValue = getSafe(() => deviceJSON.state.rangeValue);
-        if (hasrangeValue != undefined) {
-          if (
-            deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta >
-            10
-          ) {
-            rangeValue = 10;
-          } else if (
-            deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta <
-            1
-          ) {
-            rangeValue = 1;
-          } else {
-            rangeValue =
-              deviceJSON.state.rangeValue +
-              req.body.directive.payload.rangeValueDelta;
-          }
-          var contextResult = {
-            properties: [
-              {
-                namespace: 'Alexa.RangeController',
-                instance: 'NodeRed.Fan.Speed',
-                name: 'rangeValue',
-                value: rangeValue,
-                timeOfSample: dt.toISOString(),
-                uncertaintyInMilliseconds: 50,
-              },
-            ],
-          };
-        }
+        var contextResult = { properties: [] };
       }
     }
     // Build Scene Controller Activation Started Event
@@ -1158,19 +1026,16 @@ const buildCommandResponseAsync = async (device, req) => {
     // Build Thermostat Controller Response Context. Properties Alexa
     // cannot be told truly are left out ("All the properties are
     // optional", Alexa.ThermostatController): never a property without a
-    // value, a mode the device does not have, or a made-up setpoint
+    // value, a mode the device does not have, or a made-up setpoint. After
+    // AdjustTargetTemperature the setpoint is not known (see above)
     else if (namespace == 'Alexa.ThermostatController') {
       var thermostatPayload = req.body.directive.payload || {};
       var thermostatProperties = [];
       var setpoint;
       if (name == 'SetTargetTemperature') {
         setpoint = getSafe(() => thermostatPayload.targetSetpoint);
-      } else if (name == 'AdjustTargetTemperature') {
-        setpoint = adjustedSetpoint(
-          deviceJSON,
-          thermostatPayload.targetSetpointDelta
-        );
       } else if (
+        name != 'AdjustTargetTemperature' &&
         typeof getSafe(() => deviceJSON.state.thermostatSetPoint) === 'number'
       ) {
         setpoint = {
@@ -1508,21 +1373,6 @@ function storedThermostatMode(device) {
   return alexaThermostatModes(getSafe(() => device.attributes)).includes(mode)
     ? mode
     : undefined;
-}
-
-// The setpoint after AdjustTargetTemperature: the stored setpoint plus the
-// delta, in the device's scale (a delta in the other scale is converted),
-// or undefined when no setpoint is stored
-function adjustedSetpoint(device, delta) {
-  var stored = getSafe(() => device.state.thermostatSetPoint);
-  if (typeof stored !== 'number') return undefined;
-  if (!delta || typeof delta.value !== 'number') return undefined;
-  var scale = temperatureScaleOf(device);
-  var step = delta.value;
-  var from = String(delta.scale || scale).toUpperCase();
-  if (scale === 'CELSIUS' && from === 'FAHRENHEIT') step = (step * 5) / 9;
-  if (scale === 'FAHRENHEIT' && from !== 'FAHRENHEIT') step = (step * 9) / 5;
-  return { value: Math.round((stored + step) * 10) / 10, scale: scale };
 }
 
 // The device's temperature scale for Alexa; Celsius when none is stored
