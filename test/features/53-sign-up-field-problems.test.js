@@ -62,7 +62,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     ['a leading hyphen', { username: '-abcde' }, 'username', 'Username must start and end with a letter or number, with no two hyphens in a row.'],
     ['an email address in the wrong format', { email: 'not-an-address' }, 'email', 'Enter an email address in the right format, with an @ sign and a domain.'],
     ['an unknown country', { country: 'ZZ' }, 'country', 'Choose a country.'],
-    ['a weak password', { password: 'short' }, 'password', 'The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.'],
+    ['a weak password', { password: 'short' }, 'password', 'Use 15 to 128 characters for the password.'],
   ];
   for (const [what, fields, field, message] of cases) {
     await t.test(what + ': a problem for the ' + field + ' field', async () => {
@@ -117,7 +117,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(res.headers['content-type'], /^text\/plain/);
       return res.text;
     });
-    const complexity = 'The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.';
+    const complexity = 'Use 15 to 128 characters for the password.';
     assert.equal(await text(bad), complexity);
     assert.equal(await text(Object.assign({}, bad, { password: PASSWORD })), 'The email address is not in the right format.');
     assert.equal(await text({ username: '-x-', country: 'ZZ' }), 'The username is not in the right format.');

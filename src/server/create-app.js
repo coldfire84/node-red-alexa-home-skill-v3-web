@@ -388,6 +388,10 @@ function createApp({ sessionStore, cookieSecret }) {
   // A page address with a language prefix ("/de/help") is routed as the
   // page without it, in that language (services/request-language.js)
   app.use(languageAddress());
+  // The shortest new password, for the password fields' hints
+  // (services/password-policy.js)
+  app.locals.passwordMin =
+    require('../services/password-policy').PASSWORD_MIN_CHARS;
   // The page's path, for the header to mark the current page
   app.use(function (req, res, next) {
     res.locals.navPath = req.path;

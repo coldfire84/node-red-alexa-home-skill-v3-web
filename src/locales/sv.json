@@ -137,8 +137,6 @@
     "country": "Land",
     "countryHelp": "Måste vara samma land som för det Amazon-konto du använder med Alexa.",
     "password": "Lösenord",
-    "passwordTitle": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
-    "passwordHelp": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Skapa konto",
     "busy": "Skapar ditt konto…",
     "intro": "Efter det verifierar du din e-postadress och lägger sedan till dina enheter.",
@@ -175,7 +173,6 @@
     "new": "Nytt lösenord",
     "confirm": "Bekräfta nytt lösenord",
     "confirmTitle": "Ange det nya lösenordet igen.",
-    "help": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Spara lösenord",
     "busy": "Sparar ditt lösenord…",
     "headingSignedIn": "Byt ditt lösenord",
@@ -769,7 +766,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Lösenordet måste ha minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "emailFormat": "E-postadressen har fel format.",
     "usernameFormat": "Användarnamnet har fel format.",
     "creationFailed": "Det gick inte att skapa kontot.",
@@ -813,7 +809,10 @@
     "usernameHyphens": "Användarnamnet måste börja och sluta med en bokstav eller siffra och får inte ha två bindestreck i rad.",
     "signUpEmailFormat": "Ange en e-postadress i rätt format, med @ och en domän.",
     "passwordMissing": "Ange ett lösenord.",
-    "pageExpired": "Sidan har gått ut. Ladda om den och försök igen."
+    "pageExpired": "Sidan har gått ut. Ladda om den och försök igen.",
+    "passwordLength": "Använd {{min}} till {{max}} tecken i lösenordet.",
+    "passwordCharacters": "Lösenordet får inte innehålla radbrytningar eller andra styrtecken.",
+    "passwordBreached": "Det här lösenordet har förekommit i ett dataintrång. Välj ett annat."
   },
   "email": {
     "verify": {
@@ -1299,5 +1298,8 @@
     "bar": "Förhandsversion {{version}}. Den här förhandsversionen använder riktiga data och sparar dina ändringar.",
     "label": "Förhandsversion",
     "noEmail": "Ingen e-post skickas i förhandsversionen."
+  },
+  "password": {
+    "rule": "Använd minst {{min}} tecken. Några ord som du kommer ihåg fungerar bra. Mellanslag är tillåtna."
   }
 }

@@ -137,8 +137,6 @@
     "country": "Paese",
     "countryHelp": "Deve corrispondere al paese dell'account Amazon che usi con Alexa.",
     "password": "Password",
-    "passwordTitle": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
-    "passwordHelp": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "submit": "Crea account",
     "busy": "Creazione dell'account…",
     "intro": "Poi verifichi il tuo indirizzo email e aggiungi i tuoi dispositivi.",
@@ -175,7 +173,6 @@
     "new": "Nuova password",
     "confirm": "Conferma la nuova password",
     "confirmTitle": "Inserisci di nuovo la nuova password.",
-    "help": "Almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "submit": "Salva password",
     "busy": "Salvataggio della password…",
     "headingSignedIn": "Cambia la password",
@@ -778,7 +775,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "La password deve avere almeno 12 caratteri, con lettere maiuscole e minuscole e un numero o un simbolo.",
     "emailFormat": "L'indirizzo email non è nel formato corretto.",
     "usernameFormat": "Il nome utente non è nel formato corretto.",
     "creationFailed": "Non è stato possibile creare l'account.",
@@ -822,7 +818,10 @@
     "usernameHyphens": "Il nome utente deve iniziare e finire con una lettera o un numero, senza due trattini di seguito.",
     "signUpEmailFormat": "Inserisci un indirizzo email nel formato giusto, con una @ e un dominio.",
     "passwordMissing": "Inserisci una password.",
-    "pageExpired": "Questa pagina è scaduta. Ricaricala e riprova."
+    "pageExpired": "Questa pagina è scaduta. Ricaricala e riprova.",
+    "passwordLength": "Usa da {{min}} a {{max}} caratteri per la password.",
+    "passwordCharacters": "La password non può contenere a capo o altri caratteri di controllo.",
+    "passwordBreached": "Questa password è comparsa in una violazione di dati. Scegline un’altra."
   },
   "email": {
     "verify": {
@@ -1313,5 +1312,8 @@
     "bar": "Anteprima {{version}}. Questa anteprima usa dati reali e salva le tue modifiche.",
     "label": "Anteprima",
     "noEmail": "Nell'anteprima le email non vengono inviate."
+  },
+  "password": {
+    "rule": "Usa almeno {{min}} caratteri. Alcune parole che ricordi facilmente vanno bene. Gli spazi sono ammessi."
   }
 }

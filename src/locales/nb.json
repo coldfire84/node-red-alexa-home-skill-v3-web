@@ -137,8 +137,6 @@
     "country": "Land",
     "countryHelp": "Må være det samme landet som Amazon-kontoen du bruker med Alexa.",
     "password": "Passord",
-    "passwordTitle": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
-    "passwordHelp": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "submit": "Opprett konto",
     "busy": "Oppretter kontoen…",
     "intro": "Etterpå bekrefter du e-postadressen din og legger til enhetene dine.",
@@ -175,7 +173,6 @@
     "new": "Nytt passord",
     "confirm": "Bekreft nytt passord",
     "confirmTitle": "Skriv inn det nye passordet på nytt.",
-    "help": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "submit": "Lagre passord",
     "busy": "Lagrer passordet…",
     "headingSignedIn": "Endre passordet ditt",
@@ -769,7 +766,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Passordet må ha minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "emailFormat": "E-postadressen har feil format.",
     "usernameFormat": "Brukernavnet har feil format.",
     "creationFailed": "Kontoen kunne ikke opprettes.",
@@ -813,7 +809,10 @@
     "usernameHyphens": "Brukernavnet må starte og slutte med en bokstav eller et siffer og kan ikke ha to bindestreker etter hverandre.",
     "signUpEmailFormat": "Skriv inn en e-postadresse i riktig format, med @ og et domene.",
     "passwordMissing": "Skriv inn et passord.",
-    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen."
+    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen.",
+    "passwordLength": "Bruk {{min}} til {{max}} tegn i passordet.",
+    "passwordCharacters": "Passordet kan ikke inneholde linjeskift eller andre kontrolltegn.",
+    "passwordBreached": "Dette passordet har dukket opp i et datainnbrudd. Velg et annet."
   },
   "email": {
     "verify": {
@@ -1299,5 +1298,8 @@
     "bar": "Forhåndsvisning {{version}}. Denne forhåndsvisningen bruker ekte data og lagrer endringene dine.",
     "label": "Forhåndsvisning",
     "noEmail": "E-post sendes ikke i forhåndsvisningen."
+  },
+  "password": {
+    "rule": "Bruk minst {{min}} tegn. Noen ord du husker, fungerer godt. Mellomrom er tillatt."
   }
 }

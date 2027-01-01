@@ -78,6 +78,9 @@ function run(env = settings.environment()) {
     problems.push(String(e && e.message));
   }
 
+  // The sign-up, mail queue and password defaults agree with each other
+  problems.push(...require('./mail-defaults').check());
+
   // 3. The flags and overrides
   let defs = null;
   let read = false;

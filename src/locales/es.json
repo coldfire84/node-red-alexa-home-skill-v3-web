@@ -137,8 +137,6 @@
     "country": "País",
     "countryHelp": "Debe coincidir con el país de la cuenta de Amazon que usas con Alexa.",
     "password": "Contraseña",
-    "passwordTitle": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
-    "passwordHelp": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Crear cuenta",
     "busy": "Creando tu cuenta…",
     "intro": "Después verificarás tu dirección de correo electrónico y añadirás tus dispositivos.",
@@ -175,7 +173,6 @@
     "new": "Nueva contraseña",
     "confirm": "Confirmar la nueva contraseña",
     "confirmTitle": "Vuelve a escribir la nueva contraseña.",
-    "help": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Guardar contraseña",
     "busy": "Guardando tu contraseña…",
     "headingSignedIn": "Cambia tu contraseña",
@@ -778,7 +775,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "La contraseña debe tener al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "emailFormat": "La dirección de correo electrónico no tiene un formato válido.",
     "usernameFormat": "El nombre de usuario no tiene un formato válido.",
     "creationFailed": "No se ha podido crear la cuenta.",
@@ -822,7 +818,10 @@
     "usernameHyphens": "El nombre de usuario debe empezar y terminar con una letra o un número, sin dos guiones seguidos.",
     "signUpEmailFormat": "Introduce una dirección de correo electrónico con el formato correcto, con una @ y un dominio.",
     "passwordMissing": "Introduce una contraseña.",
-    "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo."
+    "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo.",
+    "passwordLength": "Usa de {{min}} a {{max}} caracteres para la contraseña.",
+    "passwordCharacters": "La contraseña no puede tener saltos de línea ni otros caracteres de control.",
+    "passwordBreached": "Esta contraseña ha aparecido en una filtración de datos. Elige otra."
   },
   "email": {
     "verify": {
@@ -1313,5 +1312,8 @@
     "bar": "Vista previa {{version}}. Esta vista previa usa datos reales y guarda tus cambios.",
     "label": "Vista previa",
     "noEmail": "En la vista previa no se envían correos."
+  },
+  "password": {
+    "rule": "Usa al menos {{min}} caracteres. Unas cuantas palabras que puedas recordar funcionan bien. Se permiten espacios."
   }
 }

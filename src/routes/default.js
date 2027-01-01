@@ -133,12 +133,13 @@ const {
 ///////////////////////////////////////////////////////////////////////////
 var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
-// The password rule, as the hint and the help give it: at least 12
-// characters, with upper-case and lower-case letters and a number or
-// symbol. A line break is refused (. does not match one). The same rule is
-// in pages/change-password.ejs and scripts/reset-admin-password.js.
-let passwordRegExp =
-  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
+// The rule for every new password (services/password-policy.js), and the
+// values its messages name
+const passwordPolicy = require('../services/password-policy');
+const PASSWORD_VALUES = {
+  min: passwordPolicy.PASSWORD_MIN_CHARS,
+  max: passwordPolicy.PASSWORD_MAX_CHARS,
+};
 // 5 to 15 lower-case letters, numbers and hyphens, starting and ending
 // with a letter or number, with no two hyphens in a row. Checked here only
 // (the sign-up page shows what this route answers). A username is one MQTT
@@ -477,11 +478,12 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         key: value('email') ? 'api.signUpEmailFormat' : 'api.missingEmail',
         legacy: 'api.emailFormat',
       };
-    if (passwordRegExp.test(value('password')) == false)
+    const passwordKey = await passwordPolicy.problemAsync(value('password'));
+    if (passwordKey)
       found.password = {
         field: 'password',
-        key: value('password') ? 'api.passwordComplexity' : 'api.passwordMissing',
-        legacy: 'api.passwordComplexity',
+        key: passwordKey,
+        values: PASSWORD_VALUES,
       };
     // Get country from user supplied entry
     var userCountry;
@@ -1008,12 +1010,13 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .status(400)
           .type('text/plain')
           .send(req.t('api.currentPasswordIncorrect'));
-      // Check password meets complexity requirements (for programmatic consumers)
-      if (passwordRegExp.test(req.body.password) == false)
+      // The rule for new passwords
+      var passwordKey = await passwordPolicy.problemAsync(req.body.password);
+      if (passwordKey)
         return res
           .status(400)
           .type('text/plain')
-          .send(req.t('api.passwordComplexity'));
+          .send(req.t(passwordKey, PASSWORD_VALUES));
       var result = await changePassword(req.user._id, req.body.password);
       // This admin session keeps its access with the new revision; the
       // account's other admin sessions end on their next Admin request
@@ -1065,12 +1068,15 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .populate('user')
           .exec();
         if (lostPassword && lostPassword.user) {
-          // Check password meets complexity requirements (for programmatic consumers)
-          if (passwordRegExp.test(req.body.password) == false)
+          // The rule for new passwords
+          var passwordKey = await passwordPolicy.problemAsync(
+            req.body.password
+          );
+          if (passwordKey)
             return res
               .status(400)
               .type('text/plain')
-              .send(req.t('api.passwordComplexity'));
+              .send(req.t(passwordKey, PASSWORD_VALUES));
           // Remove one-time use token: of two requests with it, one goes on
           var claimed = await LostPassword.findOneAndDelete({
             _id: lostPassword._id,

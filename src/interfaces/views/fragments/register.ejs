@@ -31,7 +31,7 @@
   <label for="password"><%= t('register.password') %></label>
   <p class="field-problem" id="password-problem" hidden></p>
   <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="passwordHelpBlock">
-  <p class="form-text" id="passwordHelpBlock"><%= t('register.passwordHelp') %></p>
+  <p class="form-text" id="passwordHelpBlock"><%= t('password.rule', { min: passwordMin }) %></p>
 </div>
 <div class="auth-actions">
   <button class="btn-pill btn-ink" id="submit" type="submit" value="submit" data-busy-label="<%= t('register.busy') %>"><%= t('register.submit') %></button>

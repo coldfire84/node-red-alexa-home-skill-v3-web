@@ -137,8 +137,6 @@
     "country": "Maa",
     "countryHelp": "Maan on oltava sama kuin sen Amazon-tilin, jota käytät Alexan kanssa.",
     "password": "Salasana",
-    "passwordTitle": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
-    "passwordHelp": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Luo tili",
     "busy": "Luodaan tiliä…",
     "intro": "Sen jälkeen vahvistat sähköpostiosoitteesi ja lisäät laitteesi.",
@@ -175,7 +173,6 @@
     "new": "Uusi salasana",
     "confirm": "Vahvista uusi salasana",
     "confirmTitle": "Kirjoita uusi salasana uudelleen.",
-    "help": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Tallenna salasana",
     "busy": "Tallennetaan salasanaa…",
     "headingSignedIn": "Vaihda salasanasi",
@@ -769,7 +766,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Salasanassa on oltava vähintään 12 merkkiä, ja siinä on oltava isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "emailFormat": "Sähköpostiosoitteen muoto on väärä.",
     "usernameFormat": "Käyttäjätunnuksen muoto on väärä.",
     "creationFailed": "Tiliä ei voitu luoda.",
@@ -813,7 +809,10 @@
     "usernameHyphens": "Käyttäjätunnuksen on alettava ja päätyttävä kirjaimeen tai numeroon, eikä siinä saa olla kahta yhdysmerkkiä peräkkäin.",
     "signUpEmailFormat": "Anna sähköpostiosoite oikeassa muodossa, jossa on @-merkki ja verkkotunnus.",
     "passwordMissing": "Anna salasana.",
-    "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä uudestaan."
+    "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä uudestaan.",
+    "passwordLength": "Salasanassa on oltava {{min}}–{{max}} merkkiä.",
+    "passwordCharacters": "Salasanassa ei voi olla rivinvaihtoja tai muita ohjausmerkkejä.",
+    "passwordBreached": "Tämä salasana on näkynyt tietovuodossa. Valitse toinen."
   },
   "email": {
     "verify": {
@@ -1299,5 +1298,8 @@
     "bar": "Esikatselu {{version}}. Tämä esikatselu käyttää todellisia tietoja ja tallentaa muutoksesi.",
     "label": "Esikatselu",
     "noEmail": "Esikatselussa sähköpostia ei lähetetä."
+  },
+  "password": {
+    "rule": "Käytä vähintään {{min}} merkkiä. Muutama sana, jotka muistat, toimii hyvin. Välilyönnit ovat sallittuja."
   }
 }

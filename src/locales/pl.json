@@ -137,8 +137,6 @@
     "country": "Kraj",
     "countryHelp": "Musi być zgodny z krajem konta Amazon, którego używasz z Alexą.",
     "password": "Hasło",
-    "passwordTitle": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
-    "passwordHelp": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Załóż konto",
     "busy": "Zakładanie konta…",
     "intro": "Potem zweryfikujesz adres e-mail i dodasz swoje urządzenia.",
@@ -175,7 +173,6 @@
     "new": "Nowe hasło",
     "confirm": "Potwierdź nowe hasło",
     "confirmTitle": "Wpisz nowe hasło ponownie.",
-    "help": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Zapisz hasło",
     "busy": "Zapisywanie hasła…",
     "headingSignedIn": "Zmień hasło",
@@ -787,7 +784,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Hasło musi mieć co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfrę lub symbol.",
     "emailFormat": "Adres e-mail ma nieprawidłowy format.",
     "usernameFormat": "Nazwa użytkownika ma nieprawidłowy format.",
     "creationFailed": "Nie udało się utworzyć konta.",
@@ -831,7 +827,10 @@
     "usernameHyphens": "Nazwa użytkownika musi zaczynać się i kończyć literą lub cyfrą i nie może mieć dwóch łączników obok siebie.",
     "signUpEmailFormat": "Wpisz adres e-mail w poprawnym formacie, z @ i domeną.",
     "passwordMissing": "Wpisz hasło.",
-    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie."
+    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie.",
+    "passwordLength": "Hasło musi mieć od {{min}} do {{max}} znaków.",
+    "passwordCharacters": "Hasło nie może zawierać podziałów wiersza ani innych znaków sterujących.",
+    "passwordBreached": "To hasło pojawiło się w wycieku danych. Wybierz inne."
   },
   "email": {
     "verify": {
@@ -1327,5 +1326,8 @@
     "bar": "Podgląd {{version}}. Ten podgląd używa rzeczywistych danych i zapisuje Twoje zmiany.",
     "label": "Podgląd",
     "noEmail": "W podglądzie e-maile nie są wysyłane."
+  },
+  "password": {
+    "rule": "Użyj co najmniej {{min}} znaków. Dobrze sprawdza się kilka słów, które łatwo zapamiętasz. Spacje są dozwolone."
   }
 }

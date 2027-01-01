@@ -411,7 +411,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "A palavra-passe tem de ter pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "emailFormat": "O endereço de e-mail não tem um formato válido.",
     "usernameFormat": "O nome de utilizador não tem um formato válido.",
     "verified": "A sua conta foi verificada. Já pode iniciar sessão.",
@@ -438,7 +437,10 @@
     "usernameHyphens": "O nome de utilizador deve começar e terminar com uma letra ou um número, sem dois hífenes seguidos.",
     "signUpEmailFormat": "Introduza um endereço de e-mail no formato correto, com um @ e um domínio.",
     "passwordMissing": "Introduza uma palavra-passe.",
-    "pageExpired": "Esta página expirou. Atualize-a e tente novamente."
+    "pageExpired": "Esta página expirou. Atualize-a e tente novamente.",
+    "passwordLength": "Use de {{min}} a {{max}} carateres na palavra-passe.",
+    "passwordCharacters": "A palavra-passe não pode ter quebras de linha nem outros carateres de controlo.",
+    "passwordBreached": "Esta palavra-passe apareceu numa fuga de dados. Escolha outra."
   },
   "email": {
     "verify": {
@@ -801,5 +803,8 @@
     "bar": "Pré-visualização {{version}}. Esta pré-visualização utiliza dados reais e guarda as suas alterações.",
     "label": "Pré-visualização",
     "noEmail": "Na pré-visualização, não são enviados e-mails."
+  },
+  "password": {
+    "rule": "Use pelo menos {{min}} carateres. Algumas palavras fáceis de lembrar funcionam bem. São permitidos espaços."
   }
 }

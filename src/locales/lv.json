@@ -137,8 +137,6 @@
     "country": "Valsts",
     "countryHelp": "Jāsakrīt ar tā Amazon konta valsti, kuru izmantojat ar Alexa.",
     "password": "Parole",
-    "passwordTitle": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
-    "passwordHelp": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Izveidot kontu",
     "busy": "Notiek konta izveide…",
     "intro": "Pēc tam jūs verificēsiet savu e-pasta adresi un pievienosiet ierīces.",
@@ -175,7 +173,6 @@
     "new": "Jaunā parole",
     "confirm": "Apstipriniet jauno paroli",
     "confirmTitle": "Ievadiet jauno paroli vēlreiz.",
-    "help": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Saglabāt paroli",
     "busy": "Notiek paroles saglabāšana…",
     "headingSignedIn": "Mainiet paroli",
@@ -778,7 +775,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Parolē jābūt vismaz 12 rakstzīmēm, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "emailFormat": "E-pasta adreses formāts nav pareizs.",
     "usernameFormat": "Lietotājvārda formāts nav pareizs.",
     "creationFailed": "Kontu nevarēja izveidot.",
@@ -822,7 +818,10 @@
     "usernameHyphens": "Lietotājvārdam jāsākas un jābeidzas ar burtu vai ciparu, un tajā nedrīkst būt divas defises pēc kārtas.",
     "signUpEmailFormat": "Ievadiet e-pasta adresi pareizā formātā, ar @ zīmi un domēnu.",
     "passwordMissing": "Ievadiet paroli.",
-    "pageExpired": "Šīs lapas derīguma termiņš ir beidzies. Pārlādējiet lapu un mēģiniet vēlreiz."
+    "pageExpired": "Šīs lapas derīguma termiņš ir beidzies. Pārlādējiet lapu un mēģiniet vēlreiz.",
+    "passwordLength": "Parolē jābūt no {{min}} līdz {{max}} rakstzīmēm.",
+    "passwordCharacters": "Parolē nedrīkst būt rindiņu pārtraukumi vai citas vadības rakstzīmes.",
+    "passwordBreached": "Šī parole ir parādījusies datu noplūdē. Izvēlieties citu."
   },
   "email": {
     "verify": {
@@ -1313,5 +1312,8 @@
     "bar": "Priekšskatījums {{version}}. Šis priekšskatījums izmanto īstus datus un saglabā jūsu izmaiņas.",
     "label": "Priekšskatījums",
     "noEmail": "Priekšskatījumā e-pasti netiek sūtīti."
+  },
+  "password": {
+    "rule": "Izmantojiet vismaz {{min}} rakstzīmes. Labi der daži vārdi, ko varat atcerēties. Atstarpes ir atļautas."
   }
 }

@@ -165,7 +165,8 @@
     var busy = window.siteBusy;
     if (busy && !busy.start(button)) return;
     var username = document.getElementById('username').value.trim().toLowerCase();
-    var password = document.getElementById('password').value.trim();
+    // Sent as typed: spaces are part of a password
+    var password = document.getElementById('password').value;
     email = document.getElementById('email').value.trim();
     // The select's own value: the country the field shows
     var country = document.getElementById('country').value;

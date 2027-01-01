@@ -171,6 +171,14 @@ FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
 FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });
 FakeMailer.prototype.buildLostPasswordBody = (token) => ({ text: token, html: token });
 stub(srcFile('services/sendemail'), FakeMailer);
+// The breached-password check (services/breached-passwords) never reaches
+// the network: every password is 'ok' unless a test sets its verdict
+const breachVerdicts = new Map();
+if (fs.existsSync(path.join(SRC, 'services', 'breached-passwords', 'index.js')))
+  stub(srcFile('services/breached-passwords/index.js'), {
+    name: 'test stub',
+    checkPassword: async (password) => breachVerdicts.get(password) || 'ok',
+  });
 
 // Capture the Express app instead of listening on a port
 const APP_START_TIMEOUT_MS = 30000;
@@ -231,7 +239,7 @@ test('web app (' + SRC + ')', async (t) => {
     const fixtures = require('./fixtures')(SRC);
     // Every suite and every file: a check over the whole run can judge it
     const fullRun = !FILES && ['characterisation', 'guards', 'hardening', 'features'].every((s) => SUITES.includes(s));
-    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun };
+    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun, breachVerdicts };
     for (const suite of SUITES) {
       const dir = path.join(__dirname, suite);
       if (!fs.existsSync(dir)) continue;

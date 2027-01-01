@@ -137,8 +137,6 @@
     "country": "Šalis",
     "countryHelp": "Turi sutapti su Amazon paskyros, kurią naudojate su Alexa, šalimi.",
     "password": "Slaptažodis",
-    "passwordTitle": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
-    "passwordHelp": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Sukurti paskyrą",
     "busy": "Kuriama paskyra…",
     "intro": "Po to patvirtinsite el. pašto adresą ir pridėsite savo įrenginius.",
@@ -175,7 +173,6 @@
     "new": "Naujas slaptažodis",
     "confirm": "Patvirtinkite naują slaptažodį",
     "confirmTitle": "Dar kartą įveskite naują slaptažodį.",
-    "help": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Išsaugoti slaptažodį",
     "busy": "Išsaugomas slaptažodis…",
     "headingSignedIn": "Pakeiskite slaptažodį",
@@ -787,7 +784,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Slaptažodyje turi būti ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "emailFormat": "Netinkamas el. pašto adreso formatas.",
     "usernameFormat": "Netinkamas naudotojo vardo formatas.",
     "creationFailed": "Nepavyko sukurti paskyros.",
@@ -831,7 +827,10 @@
     "usernameHyphens": "Naudotojo vardas turi prasidėti ir baigtis raide arba skaitmeniu, be dviejų brūkšnelių iš eilės.",
     "signUpEmailFormat": "Įveskite tinkamo formato el. pašto adresą su @ ženklu ir domenu.",
     "passwordMissing": "Įveskite slaptažodį.",
-    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą."
+    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą.",
+    "passwordLength": "Slaptažodyje turi būti nuo {{min}} iki {{max}} simbolių.",
+    "passwordCharacters": "Slaptažodyje negali būti eilučių lūžių ar kitų valdymo simbolių.",
+    "passwordBreached": "Šis slaptažodis pateko į duomenų nutekėjimą. Pasirinkite kitą."
   },
   "email": {
     "verify": {
@@ -1327,5 +1326,8 @@
     "bar": "Peržiūra {{version}}. Ši peržiūra naudoja tikrus duomenis ir išsaugo jūsų pakeitimus.",
     "label": "Peržiūra",
     "noEmail": "Peržiūroje laiškai nesiunčiami."
+  },
+  "password": {
+    "rule": "Naudokite bent {{min}} simbolių. Tinka keli žodžiai, kuriuos lengvai prisiminsite. Tarpai leidžiami."
   }
 }

@@ -26,8 +26,8 @@ const path = require('path');
 const { parseArgs, errorLine, UsageError } = require('./lib/args');
 
 const USAGE = 'Usage: node scripts/reset-admin-password.js --email <address> [--dry-run | --apply]';
-// The site's password rules (routes/default.js)
-const PASSWORD = /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
+// The rule for every new password (services/password-policy.js)
+const passwordPolicy = require('../src/services/password-policy');
 // Terminal keys while echo is off
 const CTRL_C = String.fromCharCode(3);
 const CTRL_D = String.fromCharCode(4);
@@ -38,6 +38,14 @@ class Refusal extends Error {
     super(message);
     this.operatorMessage = true;
   }
+}
+
+/** What is wrong with a new password, in English, or null. */
+async function passwordProblemAsync(password) {
+  const key = await passwordPolicy.problemAsync(password);
+  if (!key) return null;
+  const { translator } = require('../src/services/i18n');
+  return translator('en').t(key, { min: passwordPolicy.PASSWORD_MIN_CHARS, max: passwordPolicy.PASSWORD_MAX_CHARS });
 }
 
 /** The checked options, or a UsageError. */
@@ -166,8 +174,8 @@ async function main(o, writeOut, { ask = askHidden, stdin = process.stdin, sessi
     }
     if (!stdin.isTTY) throw new Refusal('refused: --apply needs a terminal (docker exec -it)');
     const first = await ask('New password: ');
-    if (!PASSWORD.test(first))
-      throw new Refusal('the password needs at least 12 characters, upper and lower case letters, and a number or a symbol. Nothing changed.');
+    const problem = await passwordProblemAsync(first);
+    if (problem) throw new Refusal(problem + ' Nothing changed.');
     const second = await ask('The same password again: ');
     if (first !== second) throw new Refusal('the two passwords differ. Nothing changed.');
     redis = await sessionStore();
@@ -195,7 +203,7 @@ async function main(o, writeOut, { ask = askHidden, stdin = process.stdin, sessi
   }
 }
 
-module.exports = { parse, refusalOf, askHidden, main, PASSWORD };
+module.exports = { parse, refusalOf, askHidden, main, passwordProblemAsync };
 
 if (require.main === module) {
   // Standard output is the script's alone: the app's log lines go to

@@ -137,8 +137,6 @@
     "country": "Land",
     "countryHelp": "Muss mit dem Land des Amazon-Kontos übereinstimmen, das Sie mit Alexa verwenden.",
     "password": "Passwort",
-    "passwordTitle": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
-    "passwordHelp": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Konto erstellen",
     "busy": "Konto wird erstellt…",
     "intro": "Danach bestätigen Sie Ihre E-Mail-Adresse und fügen Ihre Geräte hinzu.",
@@ -175,7 +173,6 @@
     "new": "Neues Passwort",
     "confirm": "Neues Passwort bestätigen",
     "confirmTitle": "Geben Sie das neue Passwort erneut ein.",
-    "help": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Passwort speichern",
     "busy": "Passwort wird gespeichert…",
     "headingSignedIn": "Passwort ändern",
@@ -769,7 +766,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "Das Passwort muss mindestens 12 Zeichen haben, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "emailFormat": "Die E-Mail-Adresse hat nicht das richtige Format.",
     "usernameFormat": "Der Benutzername hat nicht das richtige Format.",
     "creationFailed": "Das Konto konnte nicht erstellt werden.",
@@ -813,7 +809,10 @@
     "usernameHyphens": "Der Benutzername muss mit einem Buchstaben oder einer Ziffer beginnen und enden und darf keine zwei Bindestriche hintereinander haben.",
     "signUpEmailFormat": "Geben Sie eine E-Mail-Adresse im richtigen Format ein, mit einem @ und einer Domain.",
     "passwordMissing": "Geben Sie ein Passwort ein.",
-    "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal."
+    "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal.",
+    "passwordLength": "Verwenden Sie für das Passwort {{min}} bis {{max}} Zeichen.",
+    "passwordCharacters": "Das Passwort darf keine Zeilenumbrüche oder andere Steuerzeichen enthalten.",
+    "passwordBreached": "Dieses Passwort ist bei einem Datenleck bekannt geworden. Wählen Sie ein anderes."
   },
   "email": {
     "verify": {
@@ -1299,5 +1298,8 @@
     "bar": "Vorschau {{version}}. Diese Vorschau verwendet Live-Daten und speichert Ihre Änderungen.",
     "label": "Vorschau",
     "noEmail": "In der Vorschau werden keine E-Mails gesendet."
+  },
+  "password": {
+    "rule": "Verwenden Sie mindestens {{min}} Zeichen. Ein paar Wörter, die Sie sich merken können, eignen sich gut. Leerzeichen sind erlaubt."
   }
 }
