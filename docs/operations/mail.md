@@ -3,7 +3,7 @@
 Every email the site sends goes through one queue in MongoDB and one sender,
 over SMTP. This page covers how that works, what to watch, and how to change
 the mail server. The decision is in
-[docs/decisions/0009](../decisions/0009-email-first-sign-up-and-mail-queue.md).
+[docs/decisions/0010](../decisions/0010-email-first-sign-up-and-mail-queue.md).
 
 ## How it works
 

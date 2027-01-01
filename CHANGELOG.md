@@ -31,6 +31,20 @@
 - My Devices no longer holds the PIN: the device form shows that a PIN is
   set, and leaving the field empty keeps it. A PIN that cannot be checked
   is shown with a request to set a new one.
+- Sign-up starts with your email address only. The email that follows
+  has a link that works once, for 12 hours; you then choose a username,
+  password and country, and you are signed in with your account already
+  verified. If the address already has an account, the email says so and
+  how to sign in. The page gives the same answer for every address.
+- New passwords (sign-up, reset, change) have 15 to 128 characters, with
+  no rules about character types; spaces and any language's letters are
+  allowed. A password found in known data breaches is refused: only the
+  first 5 characters of its SHA-1 hash leave the service. Existing
+  passwords keep working and are not checked.
+- Verification, reset and sign-up links are stored only as a hash. Links
+  sent before this release work until they expire.
+- The help article on creating an account describes the new steps, in
+  every language.
 
 ### Operator
 
@@ -53,6 +67,25 @@
   id or parameters.
 - A timeout for a command sent before the account's Node-RED last sent a
   message no longer counts toward the not-answering circuit.
+- Every email goes through one queue in MongoDB and one sender, with
+  retries, the existing hourly limits and lanes, and a lease so only one
+  process sends. An address refused for good is not mailed for 180 days.
+  See docs/operations/mail.md.
+- Admin, Mail: a read-only view of the queue, stuck messages, the last
+  SMTP error and daily and monthly totals. No address or message text is
+  shown, and nothing can be sent from it.
+- New settings: `MAIL_PORT` (465), `MAIL_SECURE` (true),
+  `MAIL_PER_SECOND` (1) and `MAIL_SIGNUP_PER_HOUR` (20).
+- The flag `email-first-sign-up` (on) puts back the older sign-up form
+  when set off in `FLAG_OVERRIDES`.
+- New collections: `mailmessages`, `mailadmissions`, `mailsuppressions`,
+  `maildailytotals`, `maillocks` and `signups`, in the personal-data
+  registry and docs/operations/data-retention.md.
+- `npm run test:mail` rehearses sign-up, reset and the queue against
+  Mailpit in podman.
+- Going back to 0.64.0: links sent by this release stop working, pending
+  sign-ups are lost and queued mail is not sent; accounts it made sign in
+  as usual.
 
 ### Notes
 

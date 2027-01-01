@@ -1,6 +1,6 @@
 'use strict';
 ///////////////////////////////////////////////////////////////////////////
-// Email-first sign-up (docs/decisions/0009-email-first-sign-up-and-mail-
+// Email-first sign-up (docs/decisions/0010-email-first-sign-up-and-mail-
 // queue.md). The sign-up page asks for an email address only, and gives one
 // answer for every address. The work is recorded before the answer: a
 // pending sign-up for the address (models/signup.js) and a signup-link
@@ -186,7 +186,7 @@ async function findAsync(token, now = new Date()) {
 
 // The finish cookie: an HMAC of the link's hash under the cookie secret,
 // set when the form is shown and checked when it is sent, so the form
-// cannot be sent from another site (docs/decisions/0009)
+// cannot be sent from another site (docs/decisions/0010)
 const FINISH_COOKIE = 'signup_finish';
 const FINISH_PATH = '/new-user/finish';
 function cookieValue(hash, secret = config.get().COOKIE_SECRET || '') {
