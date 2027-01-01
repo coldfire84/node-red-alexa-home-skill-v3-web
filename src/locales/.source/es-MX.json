@@ -139,6 +139,7 @@
   "rules.colorTemperatureRange.invalid": "862dc5e30807",
   "rules.description.required": "97591d305419",
   "rules.friendlyName.required": "099f9079ba79",
+  "rules.pin.format": "6bd522881ddf",
   "rules.temperatureRange.invalid": "d644ed86dbc5",
   "signInErrors.missing": "4c53a801ee97",
   "signInErrors.noPassword": "f0d4a579b1ad",

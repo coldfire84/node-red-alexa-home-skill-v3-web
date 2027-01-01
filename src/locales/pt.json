@@ -467,7 +467,10 @@
         "now": "Agora",
         "noPeriods": "Não ficou online nos últimos 7 dias"
       }
-    }
+    },
+    "pinPaused": "O Google pausou os comandos que precisam do PIN de {{name}} depois de muitos PINs errados. Volta a funcionar a partir de {{time}}, ou mude o PIN para tirar a pausa agora.",
+    "pinPausedAccount": "O Google pausou os comandos que precisam de um PIN na sua conta depois de muitos PINs errados. Eles voltam a funcionar a partir de {{time}}.",
+    "pinUnusable": "Defina um novo PIN para {{name}}. O Google não consegue usar o PIN salvo."
   },
   "deviceForm": {
     "title": "Configuração do dispositivo",
@@ -601,7 +604,9 @@
     "typesHelp": "Qual tipo devo escolher?",
     "googleCurtain": "Mostrar como cortina no Google Home",
     "sceneReversible": "Pode ser desligada",
-    "sceneReversibleTip": "Diga “desligar” para desfazer a cena. Seu fluxo recebe Deactivate. Precisa do complemento 0.5.0 ou posterior."
+    "sceneReversibleTip": "Diga “desligar” para desfazer a cena. Seu fluxo recebe Deactivate. Precisa do complemento 0.5.0 ou posterior.",
+    "pinHint": "De 4 a 8 dígitos.",
+    "pinKept": "PIN definido. Deixe o campo em branco para mantê-lo."
   },
   "client": {
     "showPassword": "Mostrar",
@@ -678,6 +683,9 @@
     },
     "cookie": {
       "invalid": "O cookie do dispositivo não é válido."
+    },
+    "pin": {
+      "format": "Digite um PIN de 4 a 8 dígitos."
     }
   },
   "rulesHint": {
@@ -707,7 +715,8 @@
     "thermostatModes": "Modos do termostato",
     "temperatureRange": "Intervalo de temperatura",
     "colorTemperatureRange": "Intervalo de temperatura de cor",
-    "cookie": "Cookie do dispositivo"
+    "cookie": "Cookie do dispositivo",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Vincular sua conta a {{client}}",

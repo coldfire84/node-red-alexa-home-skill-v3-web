@@ -460,7 +460,10 @@
         "now": "Nu",
         "noPeriods": "Ikke online i de seneste 7 dage"
       }
-    }
+    },
+    "pinPaused": "Google har sat kommandoer, der kræver pinkoden til {{name}}, på pause efter for mange forkerte pinkoder. Det virker igen fra {{time}}, eller skift pinkoden for at ophæve pausen nu.",
+    "pinPausedAccount": "Google har sat kommandoer, der kræver en pinkode, på pause for din konto efter for mange forkerte pinkoder. De virker igen fra {{time}}.",
+    "pinUnusable": "Angiv en ny pinkode til {{name}}. Google kan ikke bruge den gemte."
   },
   "deviceForm": {
     "title": "Enhedskonfiguration",
@@ -594,7 +597,9 @@
     "typesHelp": "Hvilken type skal jeg vælge?",
     "googleCurtain": "Vis som gardin i Google Home",
     "sceneReversible": "Kan slukkes",
-    "sceneReversibleTip": "Sig »sluk« for at fortryde scenen. Dit flow får Deactivate. Kræver tilføjelse 0.5.0 eller nyere."
+    "sceneReversibleTip": "Sig »sluk« for at fortryde scenen. Dit flow får Deactivate. Kræver tilføjelse 0.5.0 eller nyere.",
+    "pinHint": "4 til 8 cifre.",
+    "pinKept": "Pinkoden er gemt. Lad feltet stå tomt for at beholde den."
   },
   "client": {
     "showPassword": "Vis",
@@ -669,6 +674,9 @@
     },
     "cookie": {
       "invalid": "Cookien er ikke gyldig."
+    },
+    "pin": {
+      "format": "Angiv en pinkode på 4 til 8 cifre."
     }
   },
   "rulesHint": {
@@ -698,7 +706,8 @@
     "thermostatModes": "Termostattilstande",
     "temperatureRange": "Temperaturinterval",
     "colorTemperatureRange": "Farvetemperaturinterval",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "Pinkode"
   },
   "linking": {
     "heading": "Tilknyt din konto til {{client}}",

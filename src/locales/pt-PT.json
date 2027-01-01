@@ -227,7 +227,10 @@
         "offlineTimes_other": "{{name}} esteve offline {{count}} vezes, durante {{duration}} no total.",
         "noPeriods": "Não esteve online nos últimos 7 dias"
       }
-    }
+    },
+    "pinPaused": "O Google colocou em pausa os comandos que precisam do PIN de {{name}} após demasiados PINs errados. Volta a funcionar a partir de {{time}}, ou altere o PIN para retirar a pausa já.",
+    "pinPausedAccount": "O Google colocou em pausa os comandos que precisam de um PIN na sua conta após demasiados PINs errados. Voltam a funcionar a partir de {{time}}.",
+    "pinUnusable": "Defina um novo PIN para {{name}}. O Google não consegue utilizar o PIN guardado."
   },
   "deviceForm": {
     "nameHelp": "Letras, números, espaços e apóstrofos, até 128 caracteres. É o que diz à Alexa.",
@@ -286,7 +289,8 @@
     "reportStateTip": "Os pedidos de estado da Alexa estão limitados a 250 por hora por dispositivo",
     "reportStateHelp": "Consulte a ajuda sobre relatório de estado para mais informações",
     "save": "Guardar",
-    "namingHelp": "Sugestões de nomes"
+    "namingHelp": "Sugestões de nomes",
+    "pinKept": "PIN definido. Deixe o campo em branco para o manter."
   },
   "client": {
     "passwordShown": "A sua palavra-passe está visível",
@@ -335,6 +339,9 @@
     },
     "colorTemperatureRange": {
       "invalid": "Introduza um intervalo de temperatura de cor em kelvin inteiros, de {{min}} a {{max}}, com o mínimo abaixo do máximo."
+    },
+    "pin": {
+      "format": "Introduza um PIN de 4 a 8 dígitos."
     }
   },
   "rulesHint": {

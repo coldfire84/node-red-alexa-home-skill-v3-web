@@ -21,8 +21,9 @@ const SECRET_KEYS = [
   'mqttPass',
   'hash',
   'salt',
-  // Lock PINs (Google two-factor challenge)
+  // Lock PINs, and the Google two-factor challenge that carries one
   'pin',
+  'challenge',
 ];
 // "code" is an OAuth grant code, unless it is an error or status code,
 // which stays readable: upper-case words joined by _ (INVALID_VALUE),
@@ -62,12 +63,32 @@ function stringEnd(text, start, depth) {
   return -1;
 }
 
-// The JSON value after a key: [end index, the value's text]
+// Where a JSON object or array value ends: the index after its closing
+// bracket (brackets inside its strings are counted too: the value may end
+// late, never early), or the end of the text
+const CLOSING = { '{': '}', '[': ']' };
+function bracketEnd(text, start) {
+  const open = text[start];
+  let level = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === open) level++;
+    else if (text[i] === CLOSING[open] && --level === 0) return i + 1;
+  }
+  return text.length;
+}
+
+// The JSON value after a key: [end index, the value's text]. An object or
+// array is a whole value (a PIN sent as ["1234"]); its text is replaced by
+// a string
 function jsonValue(text, start, opening, depth) {
   if (text.startsWith(opening, start)) {
     const end = stringEnd(text, start + opening.length, depth);
     if (end < 0) return [text.length, text.slice(start + opening.length)];
     return [end + opening.length, text.slice(start + opening.length, end)];
+  }
+  if (CLOSING[text[start]]) {
+    const end = bracketEnd(text, start);
+    return [end, text.slice(start, end)];
   }
   const bare = BARE_VALUE.exec(text.slice(start));
   return bare ? [start + bare[0].length, bare[0]] : undefined;
@@ -91,12 +112,12 @@ function redactJsonPairs(text) {
   return out + text.slice(last);
 }
 
-// key: 'value', key: "value", key: 123 and key=value outside JSON (objects
-// printed by util.inspect, MongoDB errors, query strings)
+// key: 'value', key: "value", key: 123, key: [ ... ] and key=value outside
+// JSON (objects printed by util.inspect, MongoDB errors, query strings)
 const LOOSE_PAIR = new RegExp(
   '(?<![\\w"\\\\])(' +
     KEYS +
-    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*)' +
+    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*|\\[[^\\]]*\\])' +
     '|=([^\\s&"\',;)}\\]]+))',
   'gi'
 );

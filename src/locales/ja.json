@@ -453,7 +453,10 @@
         "now": "現在",
         "noPeriods": "過去7日間オンラインではありません"
       }
-    }
+    },
+    "pinPaused": "PINの間違いが多すぎたため、Googleは{{name}}のPINが必要なコマンドを一時停止しました。{{time}}以降にまた使えます。今すぐ解除するにはPINを変更してください。",
+    "pinPausedAccount": "PINの間違いが多すぎたため、GoogleはこのアカウントでPINが必要なコマンドを一時停止しました。{{time}}以降にまた使えます。",
+    "pinUnusable": "{{name}}に新しいPINを設定してください。保存されているPINはGoogleで使えません。"
   },
   "deviceForm": {
     "title": "デバイスの設定",
@@ -587,7 +590,9 @@
     "typesHelp": "どの種類を選べばよいですか？",
     "googleCurtain": "Google Homeでカーテンとして表示",
     "sceneReversible": "オフにできる",
-    "sceneReversibleTip": "「オフにして」と言うとシーンを元に戻せます。フローには Deactivate が届きます。アドイン 0.5.0 以降が必要です。"
+    "sceneReversibleTip": "「オフにして」と言うとシーンを元に戻せます。フローには Deactivate が届きます。アドイン 0.5.0 以降が必要です。",
+    "pinHint": "4〜8桁の数字",
+    "pinKept": "PINは設定済みです。変えない場合は空欄のままにしてください。"
   },
   "client": {
     "showPassword": "表示",
@@ -660,6 +665,9 @@
     },
     "cookie": {
       "invalid": "Cookieが無効です。"
+    },
+    "pin": {
+      "format": "4〜8桁の数字でPINを入力してください。"
     }
   },
   "rulesHint": {
@@ -689,7 +697,8 @@
     "thermostatModes": "サーモスタットのモード",
     "temperatureRange": "温度の範囲",
     "colorTemperatureRange": "色温度の範囲",
-    "cookie": "Cookieの値"
+    "cookie": "Cookieの値",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "{{client}}とアカウントをリンク",

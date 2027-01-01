@@ -58,6 +58,17 @@
   <% if (grants == 0) { %>
   <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.linkWarning') %></p></div>
   <% } %>
+  <% var pins = locals.pinNotices; if (pins) { %>
+  <% if (pins.account) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinPausedAccount', { time: formatDateTime(pins.account) }) %></p></div>
+  <% } %>
+  <% pins.paused.forEach(function (p) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinPaused', { name: p.name, time: formatDateTime(p.until) }) %></p></div>
+  <% }); %>
+  <% pins.unusable.forEach(function (name) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinUnusable', { name: name }) %></p></div>
+  <% }); %>
+  <% } %>
   <div class="app-head">
     <div>
       <h1><%= t('nav.myDevices') %></h1>
@@ -365,7 +376,8 @@ $("#LockController").change(function(e) {
 // Ensure that if RequirePIN checked, PIN is entered/ required
 $("#RequirePIN").change(function(e) {
 	if ($(this).is(':checked')) {
-		$("#pin").prop('required',true);
+		// A stored PIN is kept when the field is left empty
+		$("#pin").prop('required', $('#pinKept').prop('hidden'));
 		$("#pin").removeAttr("disabled");
 	}
 	else {
@@ -809,8 +821,10 @@ function formDevice() {
 	if ($('#LockController').prop('checked'))  {
 		if ($('#RequirePIN').prop('checked') == true){
 			device.attributes.require2FA = true;
-			device.attributes.pin = $('#pin').val();
 			device.attributes.type2FA = "pin";
+			// Empty keeps the stored PIN, which the page never has
+			if ($('#pin').val() !== "") device.attributes.pin = $('#pin').val();
+			else if (devID !== "" && devices[devID].attributes.pinSet) device.attributes.pinSet = true;
 		}
 		else {
 			device.attributes.require2FA = false;
@@ -898,6 +912,7 @@ function clearDevice() {
 	$('#maximumValue').val("");
 	$('#minimumValue').val("");
 	$('#pin').val("");
+	$('#pinKept').prop('hidden', true);
 	// Reset checkboxes
 	$('input[name=appType]').each(function(index){
 		$('input[id^='+$(this).attr("id")+']').prop("checked", false)
@@ -1048,9 +1063,10 @@ function edit(id, options) {
 			$("#ghomeSecurity").show();
 			$("#RequirePIN").prop('checked', true);
 			$('#pin').removeAttr("disabled");
-			if (device.attributes.hasOwnProperty('pin')){
-				$("#pin").val(device.attributes.pin);
-				$('#pin').removeAttr("disabled");
+			// The page never has the PIN: an empty field keeps it
+			if (device.attributes.pinSet){
+				$('#pinKept').prop('hidden', false);
+				$('#pin').prop('required', false);
 			};
 		}
 		// Color Controller

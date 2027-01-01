@@ -86,6 +86,8 @@ const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 const { createState, editStages } = require('../services/default-state');
 const stateMessages = require('../services/state-messages');
 const humidity = require('../services/humidity');
+const { publicDevice, keepStoredPin } = require('../services/public-device');
+const lockPin = require('../services/lock-pin');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
 const problemText = (found, t) =>
@@ -117,6 +119,9 @@ const asRead = (device) =>
       device[field] === undefined ? { $exists: false } : device[field],
     ])
   );
+// A stored device's PIN, or undefined
+const pinOf = (device) =>
+  device && device.attributes ? device.attributes.pin : undefined;
 // Notices for devices saved before the checks, and unsafe field names
 const {
   problems,
@@ -1347,6 +1352,14 @@ router.get(
           };
         }
       });
+      // Locks paused after wrong PINs, and PINs that cannot be checked
+      // (services/lock-pin.js); none shown when the counters cannot be read
+      var pinNotices;
+      try {
+        pinNotices = await lockPin.noticesAsync(req.user._id, devices);
+      } catch (e) {
+        logger.log('warn', '[Devices] Could not read PIN attempts');
+      }
       // The account's Node-RED bridges (services/bridge-view.js); the
       // last-seen line when bridges are not recorded or cannot be read
       var bridgesOn = bridges.settings.enabled();
@@ -1362,7 +1375,9 @@ router.get(
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
-        devices: devices,
+        // Never the lock PIN (services/public-device.js)
+        devices: devices.map(publicDevice),
+        pinNotices: pinNotices,
         bridgeView: bridgeView.viewOf({
           records,
           enabled: bridgesOn,
@@ -1417,6 +1432,7 @@ router.put(
       delete device.__v;
       // Set username on device to match req.user.username
       device.username = user;
+      keepStoredPin(device.attributes);
 
       // A name is text: a list would be read as any of its names
       if (typeof device.friendlyName !== 'string') {
@@ -1520,7 +1536,7 @@ router.put(
         notify.changed(req.user, dev.endpointId);
       }
       // Success, send 201 status
-      res.status(201).send(dev);
+      res.status(201).send(publicDevice(dev));
       logger.log('debug', '[Devices] New device created: ' + dev.endpointId);
     } catch (e) {
       // General error, send 500 status
@@ -1827,6 +1843,8 @@ router.post(
         // Alexa's and Google's rules; an edit may not add a problem the
         // device did not already have (device-rules.js newProblems)
         var previous = data.toJSON();
+        // An empty PIN keeps the stored one (the page never has it)
+        keepStoredPin(device.attributes, previous.attributes);
         var found = newProblems(
           Object.assign({}, previous, {
             friendlyName: device.friendlyName,
@@ -1881,13 +1899,21 @@ router.post(
         // As after any save of a device (models/devices.js)
         stateMessages.forgetAccount(req.user.username);
         var saved = await Devices.findById(data._id);
+        // A new PIN clears that lock's wrong-PIN count, not the account's
+        if (pinOf(saved) !== pinOf(previous)) {
+          try {
+            await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
+          } catch (e) {
+            logger.log('warn', '[Update Device] PIN attempts not cleared');
+          }
+        }
         try {
           await devicesRevision.raiseAsync({ _id: req.user._id });
         } finally {
           notify.changed(req.user, data.endpointId);
         }
         // Return 201 status
-        res.status(201).send(saved);
+        res.status(201).send(publicDevice(saved));
         logger.log(
           'debug',
           '[Update Device] Updated device: ' + data.endpointId

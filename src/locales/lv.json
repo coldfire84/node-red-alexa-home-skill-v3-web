@@ -467,7 +467,10 @@
         "now": "Tagad",
         "noPeriods": "Pēdējās 7 dienās nebija tiešsaistē"
       }
-    }
+    },
+    "pinPaused": "Google apturēja komandas, kurām vajag {{name}} PIN, jo tika ievadīts pārāk daudz nepareizu PIN. Tās atkal darbosies no {{time}}, vai nomainiet PIN, lai apturēšanu noņemtu tūlīt.",
+    "pinPausedAccount": "Google apturēja jūsu konta komandas, kurām vajag PIN, jo tika ievadīts pārāk daudz nepareizu PIN. Tās atkal darbosies no {{time}}.",
+    "pinUnusable": "Iestatiet jaunu PIN ierīcei {{name}}. Google nevar izmantot saglabāto."
   },
   "deviceForm": {
     "title": "Ierīces konfigurācija",
@@ -601,7 +604,9 @@
     "typesHelp": "Kuru veidu izvēlēties?",
     "googleCurtain": "Rādīt kā aizkaru Google Home",
     "sceneReversible": "Var izslēgt",
-    "sceneReversibleTip": "Sakiet \"izslēgt\", lai atsauktu ainu. Jūsu plūsma saņem Deactivate. Nepieciešams papildinājums 0.5.0 vai jaunāks."
+    "sceneReversibleTip": "Sakiet \"izslēgt\", lai atsauktu ainu. Jūsu plūsma saņem Deactivate. Nepieciešams papildinājums 0.5.0 vai jaunāks.",
+    "pinHint": "No 4 līdz 8 cipariem.",
+    "pinKept": "PIN ir iestatīts. Atstājiet lauku tukšu, lai to paturētu."
   },
   "client": {
     "showPassword": "Rādīt",
@@ -678,6 +683,9 @@
     },
     "cookie": {
       "invalid": "Sīkfails nav derīgs."
+    },
+    "pin": {
+      "format": "Ievadiet PIN no 4 līdz 8 cipariem."
     }
   },
   "rulesHint": {
@@ -707,7 +715,8 @@
     "thermostatModes": "Termostata režīmi",
     "temperatureRange": "Temperatūras diapazons",
     "colorTemperatureRange": "Krāsu temperatūras diapazons",
-    "cookie": "Sīkfails"
+    "cookie": "Sīkfails",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Saistīt kontu ar {{client}}",

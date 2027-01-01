@@ -474,7 +474,10 @@
         "now": "Teraz",
         "noPeriods": "Nie był online w ciągu ostatnich 7 dni"
       }
-    }
+    },
+    "pinPaused": "Google wstrzymało polecenia wymagające kodu PIN dla {{name}} po zbyt wielu błędnych kodach PIN. Zadziałają ponownie od {{time}}. Możesz też zmienić kod PIN, aby od razu zdjąć blokadę.",
+    "pinPausedAccount": "Google wstrzymało polecenia wymagające kodu PIN na Twoim koncie po zbyt wielu błędnych kodach PIN. Zadziałają ponownie od {{time}}.",
+    "pinUnusable": "Ustaw nowy kod PIN dla {{name}}. Google nie może użyć zapisanego."
   },
   "deviceForm": {
     "title": "Konfiguracja urządzenia",
@@ -608,7 +611,9 @@
     "typesHelp": "Jaki typ wybrać?",
     "googleCurtain": "Pokaż jako zasłonę w Google Home",
     "sceneReversible": "Można wyłączyć",
-    "sceneReversibleTip": "Powiedz „wyłącz”, aby cofnąć scenę. Twój przepływ dostaje Deactivate. Wymaga dodatku w wersji 0.5.0 lub nowszej."
+    "sceneReversibleTip": "Powiedz „wyłącz”, aby cofnąć scenę. Twój przepływ dostaje Deactivate. Wymaga dodatku w wersji 0.5.0 lub nowszej.",
+    "pinHint": "Od 4 do 8 cyfr.",
+    "pinKept": "Kod PIN jest ustawiony. Zostaw pole puste, aby go zachować."
   },
   "client": {
     "showPassword": "Pokaż",
@@ -687,6 +692,9 @@
     },
     "cookie": {
       "invalid": "Plik cookie jest nieprawidłowy."
+    },
+    "pin": {
+      "format": "Wpisz kod PIN z 4 do 8 cyfr."
     }
   },
   "rulesHint": {
@@ -716,7 +724,8 @@
     "thermostatModes": "Tryby termostatu",
     "temperatureRange": "Zakres temperatury",
     "colorTemperatureRange": "Zakres temperatury barwowej",
-    "cookie": "Plik cookie"
+    "cookie": "Plik cookie",
+    "pin": "Kod PIN"
   },
   "linking": {
     "heading": "Połącz konto z: {{client}}",

@@ -460,7 +460,10 @@
         "now": "Nyt",
         "noPeriods": "Ei verkossa viimeisten 7 päivän aikana"
       }
-    }
+    },
+    "pinPaused": "Google keskeytti komennot, jotka tarvitsevat laitteen {{name}} PIN-koodin, liian monen väärän PIN-koodin jälkeen. Ne toimivat taas {{time}} alkaen, tai vaihda PIN-koodi, niin keskeytys poistuu heti.",
+    "pinPausedAccount": "Google keskeytti tilisi PIN-koodia tarvitsevat komennot liian monen väärän PIN-koodin jälkeen. Ne toimivat taas {{time}} alkaen.",
+    "pinUnusable": "Anna laitteelle {{name}} uusi PIN-koodi. Google ei voi käyttää tallennettua."
   },
   "deviceForm": {
     "title": "Laitteen asetukset",
@@ -594,7 +597,9 @@
     "typesHelp": "Minkä tyypin valitsen?",
     "googleCurtain": "Näytä verhona Google Homessa",
     "sceneReversible": "Voi sammuttaa",
-    "sceneReversibleTip": "Sano ”sammuta”, niin kohtaus perutaan. Flow saa Deactivate-komennon. Vaatii lisäosan version 0.5.0 tai uudemman."
+    "sceneReversibleTip": "Sano ”sammuta”, niin kohtaus perutaan. Flow saa Deactivate-komennon. Vaatii lisäosan version 0.5.0 tai uudemman.",
+    "pinHint": "4–8 numeroa.",
+    "pinKept": "PIN-koodi on tallennettu. Jätä kenttä tyhjäksi, niin se säilyy."
   },
   "client": {
     "showPassword": "Näytä",
@@ -669,6 +674,9 @@
     },
     "cookie": {
       "invalid": "Eväste ei ole kelvollinen."
+    },
+    "pin": {
+      "format": "Anna 4–8-numeroinen PIN-koodi."
     }
   },
   "rulesHint": {
@@ -698,7 +706,8 @@
     "thermostatModes": "Termostaatin tilat",
     "temperatureRange": "Lämpötila-alue",
     "colorTemperatureRange": "Värilämpötila-alue",
-    "cookie": "Eväste"
+    "cookie": "Eväste",
+    "pin": "PIN-koodi"
   },
   "linking": {
     "heading": "Linkitä tilisi: {{client}}",

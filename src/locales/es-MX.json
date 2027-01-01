@@ -86,6 +86,9 @@
     },
     "colorTemperatureRange": {
       "invalid": "Ingresa un rango de temperatura de color en kelvin enteros, de {{min}} a {{max}}, con el mínimo por debajo del máximo."
+    },
+    "pin": {
+      "format": "Ingresa un PIN de 4 a 8 dígitos."
     }
   },
   "errors": {

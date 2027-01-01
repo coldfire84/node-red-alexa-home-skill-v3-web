@@ -474,7 +474,10 @@
         "now": "Dabar",
         "noPeriods": "Per paskutines 7 dienas nebuvo prisijungęs"
       }
-    }
+    },
+    "pinPaused": "Google sustabdė komandas, kurioms reikia {{name}} PIN, nes buvo įvesta per daug neteisingų PIN. Jos vėl veiks nuo {{time}}, arba pakeiskite PIN, kad sustabdymas būtų panaikintas dabar.",
+    "pinPausedAccount": "Google sustabdė jūsų paskyros komandas, kurioms reikia PIN, nes buvo įvesta per daug neteisingų PIN. Jos vėl veiks nuo {{time}}.",
+    "pinUnusable": "Nustatykite naują {{name}} PIN. Google negali naudoti išsaugoto."
   },
   "deviceForm": {
     "title": "Įrenginio konfigūracija",
@@ -608,7 +611,9 @@
     "typesHelp": "Kurį tipą pasirinkti?",
     "googleCurtain": "Rodyti kaip užuolaidą Google Home",
     "sceneReversible": "Galima išjungti",
-    "sceneReversibleTip": "Pasakykite „išjunk“, kad atšauktumėte sceną. Jūsų srautas gauna Deactivate. Reikia 0.5.0 ar naujesnės priedo versijos."
+    "sceneReversibleTip": "Pasakykite „išjunk“, kad atšauktumėte sceną. Jūsų srautas gauna Deactivate. Reikia 0.5.0 ar naujesnės priedo versijos.",
+    "pinHint": "4–8 skaitmenys.",
+    "pinKept": "PIN nustatytas. Palikite lauką tuščią, kad jis liktų."
   },
   "client": {
     "showPassword": "Rodyti",
@@ -687,6 +692,9 @@
     },
     "cookie": {
       "invalid": "Slapukas negalioja."
+    },
+    "pin": {
+      "format": "Įveskite 4–8 skaitmenų PIN."
     }
   },
   "rulesHint": {
@@ -716,7 +724,8 @@
     "thermostatModes": "Termostato režimai",
     "temperatureRange": "Temperatūros diapazonas",
     "colorTemperatureRange": "Spalvinės temperatūros diapazonas",
-    "cookie": "Slapukas"
+    "cookie": "Slapukas",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Susieti paskyrą su {{client}}",

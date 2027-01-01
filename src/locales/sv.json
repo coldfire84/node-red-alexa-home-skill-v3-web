@@ -460,7 +460,10 @@
         "now": "Nu",
         "noPeriods": "Inte online under de senaste 7 dagarna"
       }
-    }
+    },
+    "pinPaused": "Google har pausat kommandon som behöver PIN-koden för {{name}} efter för många felaktiga PIN-koder. Det fungerar igen från {{time}}, eller byt PIN-kod för att häva pausen nu.",
+    "pinPausedAccount": "Google har pausat kommandon som behöver en PIN-kod på ditt konto efter för många felaktiga PIN-koder. De fungerar igen från {{time}}.",
+    "pinUnusable": "Ange en ny PIN-kod för {{name}}. Google kan inte använda den sparade."
   },
   "deviceForm": {
     "title": "Enhetskonfiguration",
@@ -594,7 +597,9 @@
     "typesHelp": "Vilken typ ska jag välja?",
     "googleCurtain": "Visa som gardin i Google Home",
     "sceneReversible": "Kan stängas av",
-    "sceneReversibleTip": "Säg ”stäng av” för att ångra scenen. Ditt flöde får Deactivate. Kräver tillägget 0.5.0 eller senare."
+    "sceneReversibleTip": "Säg ”stäng av” för att ångra scenen. Ditt flöde får Deactivate. Kräver tillägget 0.5.0 eller senare.",
+    "pinHint": "4 till 8 siffror.",
+    "pinKept": "PIN-koden är sparad. Lämna fältet tomt för att behålla den."
   },
   "client": {
     "showPassword": "Visa",
@@ -669,6 +674,9 @@
     },
     "cookie": {
       "invalid": "Cookien är ogiltig."
+    },
+    "pin": {
+      "format": "Ange en PIN-kod med 4 till 8 siffror."
     }
   },
   "rulesHint": {
@@ -698,7 +706,8 @@
     "thermostatModes": "Termostatlägen",
     "temperatureRange": "Temperaturintervall",
     "colorTemperatureRange": "Färgtemperaturintervall",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN-kod"
   },
   "linking": {
     "heading": "Länka ditt konto till {{client}}",

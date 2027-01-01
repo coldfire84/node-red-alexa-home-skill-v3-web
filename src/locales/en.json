@@ -460,7 +460,10 @@
         "now": "Now",
         "noPeriods": "Not online in the last 7 days"
       }
-    }
+    },
+    "pinPaused": "Google paused commands that need the PIN for {{name}} after too many wrong PINs. It works again at {{time}}, or change the PIN to clear it now.",
+    "pinPausedAccount": "Google paused commands that need a PIN on your account after too many wrong PINs. They work again at {{time}}.",
+    "pinUnusable": "Set a new PIN for {{name}}. Google cannot use the one stored."
   },
   "deviceForm": {
     "title": "Device configuration",
@@ -594,7 +597,9 @@
     "reportStateHelp": "State reporting help",
     "save": "Save",
     "namingHelp": "Naming tips",
-    "typesHelp": "Which type should I choose?"
+    "typesHelp": "Which type should I choose?",
+    "pinHint": "4 to 8 digits.",
+    "pinKept": "PIN set. Leave blank to keep it."
   },
   "client": {
     "showPassword": "Show",
@@ -669,6 +674,9 @@
     },
     "cookie": {
       "invalid": "The cookie is not valid."
+    },
+    "pin": {
+      "format": "Enter a PIN of 4 to 8 digits."
     }
   },
   "rulesHint": {
@@ -698,7 +706,8 @@
     "thermostatModes": "Thermostat modes",
     "temperatureRange": "Temperature range",
     "colorTemperatureRange": "Colour temperature range",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Link your account to {{client}}",
