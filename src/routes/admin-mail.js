@@ -9,46 +9,32 @@
 const express = require('express');
 const config = require('../config/settings');
 const logger = require('../loaders/logger');
-const defaultLimiter = require('../loaders/limiter').defaultLimiter;
-const adminRole = require('../services/admin-role');
-const notifications = require('../services/notifications');
-const { dayText, timeText } = notifications;
+const { dayText, timeText } = require('../services/notifications');
 const report = require('../services/mail-report');
-// The Admin pages' sign-in check
-const { ensureAuthenticated } = require('./admin-settings');
+// The Admin pages' checks and notices
+const { adminPage, adminNoticesAsync } = require('./admin-settings');
 
 const router = express.Router();
 
-router.get(
-  '/mail',
-  defaultLimiter,
-  ensureAuthenticated,
-  adminRole.adminOnly,
-  async (req, res) => {
-    try {
-      let adminNotices = [];
-      try {
-        adminNotices = await notifications.activeAsync();
-      } catch (e) {
-        // The page shows without them
-      }
-      res.set('Cache-Control', 'no-store');
-      res.render('pages/admin-mail', {
-        user: req.user,
-        adminNotices,
-        mailReport: await report.reportAsync(),
-        dayText,
-        timeText,
-        brand: config.get().BRAND,
-        title: 'Mail | ' + config.get().BRAND,
-      });
-    } catch (e) {
-      logger.log('error', '[Admin Mail] Error rendering page', {
-        error: e && e.name,
-      });
-      res.status(500).send('Error rendering page!');
-    }
+router.get('/mail', ...adminPage, async (req, res) => {
+  try {
+    const adminNotices = await adminNoticesAsync();
+    res.set('Cache-Control', 'no-store');
+    res.render('pages/admin-mail', {
+      user: req.user,
+      adminNotices,
+      mailReport: await report.reportAsync(),
+      dayText,
+      timeText,
+      brand: config.get().BRAND,
+      title: 'Mail | ' + config.get().BRAND,
+    });
+  } catch (e) {
+    logger.log('error', '[Admin Mail] Error rendering page', {
+      error: e && e.name,
+    });
+    res.status(500).send('Error rendering page!');
   }
-);
+});
 
 module.exports = router;

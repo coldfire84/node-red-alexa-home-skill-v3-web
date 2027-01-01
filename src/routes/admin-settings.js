@@ -60,14 +60,21 @@ function flagRows() {
     });
 }
 
-router.get('/settings', defaultLimiter, ensureAuthenticated, adminOnly, async (req, res) => {
+// What every Admin page runs first
+const adminPage = [defaultLimiter, ensureAuthenticated, adminOnly];
+
+/** The admins' active notices, or none: the page shows without them. */
+async function adminNoticesAsync() {
   try {
-    let adminNotices = [];
-    try {
-      adminNotices = await notifications.activeAsync();
-    } catch (e) {
-      // The page shows without them
-    }
+    return await notifications.activeAsync();
+  } catch (e) {
+    return [];
+  }
+}
+
+router.get('/settings', ...adminPage, async (req, res) => {
+  try {
+    const adminNotices = await adminNoticesAsync();
     res.set('Cache-Control', 'no-store');
     res.render('pages/admin-settings', {
       user: req.user,
@@ -91,4 +98,5 @@ router.get('/settings', defaultLimiter, ensureAuthenticated, adminOnly, async (r
 
 module.exports = router;
 module.exports.flagRows = flagRows;
-module.exports.ensureAuthenticated = ensureAuthenticated;
+module.exports.adminPage = adminPage;
+module.exports.adminNoticesAsync = adminNoticesAsync;
