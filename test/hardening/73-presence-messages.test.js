@@ -125,10 +125,13 @@ module.exports = async (t, { broker, SRC }) => {
       ['0.5.0', '0.5.x'],
       ['0.5.12', '0.5.x'],
       ['0.5.1234', '0.5.x'],
+      ['0.5.1', '0.5.x'],
+      ['0.6.0', '0.6.x'],
+      ['0.6.3', '0.6.x'],
       ['0.5.0-beta.1', 'pre-release'],
       ['0.6.0-rc.1', 'pre-release'],
       ['0.5.0-anything-at-all', 'pre-release'],
-      ['0.6.0', 'later'],
+      ['0.7.0', 'later'],
       ['1.0.0', 'later'],
       ['1234.0.0', 'later'],
       ['0.4.9', 'unknown'],
@@ -145,7 +148,7 @@ module.exports = async (t, { broker, SRC }) => {
       [{ toString: () => '0.5.0' }, 'unknown'],
     ];
     // A short fixed list: every case maps into it
-    assert.deepEqual(format.BUCKETS, ['0.5.x', 'later', 'pre-release', 'unknown']);
+    assert.deepEqual(format.BUCKETS, ['0.5.x', '0.6.x', 'later', 'pre-release', 'unknown']);
     for (const [version] of cases) assert.ok(format.BUCKETS.includes(format.versionBucket(version)));
     for (const [version, bucket] of cases) assert.equal(format.versionBucket(version), bucket, String(version));
     // Counted only for the Node-RED add-in and the schema this app reads,

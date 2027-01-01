@@ -192,6 +192,26 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     }
   );
 
+  await t.test(
+    'the add-in releases know 0.6.0 as the latest and 0.5 as supported',
+    () => {
+      const releases = require(path.join(SRC, 'config', 'add-in-releases'));
+      const data = JSON.parse(
+        require('fs').readFileSync(releases.FILE, 'utf8')
+      );
+      assert.deepEqual(releases.check(data), []);
+      assert.equal(data.latest, '0.6.0');
+      assert.deepEqual(data.releaseLines.slice().sort(), ['0.5', '0.6']);
+      assert.equal(releases.supportOf('0.6.0', data), null, 'up to date');
+      assert.equal(releases.supportOf('0.5.1', data), 'update');
+      assert.equal(releases.supportOf('0.4.68', data), 'unsupported');
+      // Counted under their own group, in the metrics too
+      const metrics = require(path.join(SRC, 'services', 'metrics'));
+      assert.equal(metrics.labelValue('addin_version', '0.6.x'), '0.6.x');
+      assert.equal(metrics.labelValue('addin_version', '0.5.x'), '0.5.x');
+    }
+  );
+
   await t.test('bridge: only values the stored state holds itself', () => {
     const inherited = Object.create({ brightness: 40 });
     assert.equal(

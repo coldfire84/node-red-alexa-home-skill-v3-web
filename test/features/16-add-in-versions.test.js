@@ -163,7 +163,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     adminStats.clearCache();
     const stats = await adminStats.getAsync();
     const versions = stats.accounts.addInVersions;
-    assert.deepEqual(versions.map((v) => v.version), ['0.5.x', 'later', 'pre-release', 'unknown']);
+    assert.deepEqual(versions.map((v) => v.version), ['0.5.x', '0.6.x', 'later', 'pre-release', 'unknown']);
     assert.ok(versions.find((v) => v.version === '0.5.x').accounts >= 1);
     // A value outside the fixed list counts as unknown
     const odd = await fixtures.createUser();

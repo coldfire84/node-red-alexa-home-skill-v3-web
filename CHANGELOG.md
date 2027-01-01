@@ -31,6 +31,8 @@
 - Google is told a command is pending, not done, when Node-RED
   acknowledged it automatically (Node-RED nodes 0.6.0); the state follows
   by Report State.
+- My Devices knows Node-RED nodes 0.6.0 as the latest release, and
+  shows an update line for bridges on 0.5.
 - The Node-RED device list carries each device's last valid state and
   temperature scale, so Node-RED nodes 0.6.0 can keep state across a
   restart. The list is never stored by a cache.

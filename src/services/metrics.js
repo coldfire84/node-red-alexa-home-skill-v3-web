@@ -138,7 +138,8 @@ const LABELS = {
   ],
   mode: ['log', 'on'],
   result: ['answered', 'would_answer', 'contradicted'],
-  addin_version: ['0.5.x', 'later', 'pre-release', 'unknown'],
+  // The add-in version groups (presence-format.js, from the release lines)
+  addin_version: require('./presence-format').BUCKETS,
 };
 const ALLOWED = Object.fromEntries(
   Object.entries(LABELS).map(([k, v]) => [k, new Set(v)])
