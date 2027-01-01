@@ -32,7 +32,18 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     assert.equal(scale.celsiusRange(thermostat('CELSIUS', 'x', '30')), undefined);
     assert.equal(scale.celsiusRange(thermostat('CELSIUS', 30, 10)), undefined);
     assert.equal(scale.celsiusRange(thermostat('CELSIUS', 20, 20)), undefined);
-    assert.equal(scale.celsiusRange(thermostat('FAHRENHEIT', 50, 50.1)), undefined);
+    assert.equal(scale.celsiusRange(thermostat('FAHRENHEIT', 50.02, 50.08)), undefined);
+    assert.equal(scale.noSetpoint(thermostat('FAHRENHEIT', 50.02, 50.08)), true);
+    assert.equal(scale.noSetpoint(thermostat('FAHRENHEIT', 50, 50.1)), false);
+    assert.equal(scale.noSetpoint(thermostat('CELSIUS', 20, 20)), false);
+  });
+
+  await t.test('celsiusRange: one setpoint left after rounding is advertised as min = max', async () => {
+    assert.deepEqual(scale.celsiusRange(thermostat('FAHRENHEIT', 50, 50.1)), { minThresholdCelsius: 10, maxThresholdCelsius: 10 });
+    const one = await ghome.buildSyncDeviceAsync(Object.assign({ endpointId: 3, friendlyName: 'O' }, thermostat('FAHRENHEIT', 50, 50.1)));
+    assert.deepEqual(one.attributes.thermostatTemperatureRange, { minThresholdCelsius: 10, maxThresholdCelsius: 10 });
+    const none = await ghome.buildSyncDeviceAsync(Object.assign({ endpointId: 4, friendlyName: 'N' }, thermostat('FAHRENHEIT', 50.02, 50.08)));
+    assert.equal(none.attributes.thermostatTemperatureRange, undefined);
   });
 
   await t.test('SYNC: a thermostat with a range declares it; one without does not', async () => {
@@ -86,7 +97,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
 
   await t.test('EXECUTE: a range with one setpoint in Celsius takes only it; one with none takes nothing', async () => {
     const one = await fixtures.createDevice(user, Object.assign({ friendlyName: 'Range one', reportState: true, state: { thermostatMode: 'HEAT', thermostatSetPoint: 50, time: new Date().toISOString() } }, thermostat('FAHRENHEIT', 50, 50.1)));
-    assert.equal(scale.celsiusRange(one), undefined);
+    assert.deepEqual(scale.celsiusRange(one), { minThresholdCelsius: 10, maxThresholdCelsius: 10 });
     const exact = await setpoint(one, 10);
     assert.equal(exact.result.status, 'SUCCESS');
     assert.equal(exact.sent, 50);
@@ -97,7 +108,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }
     const none = await fixtures.createDevice(user, Object.assign({ friendlyName: 'Range none', reportState: true, state: { thermostatMode: 'HEAT', thermostatSetPoint: 50.05, time: new Date().toISOString() } }, thermostat('FAHRENHEIT', 50.02, 50.08)));
     assert.equal(scale.celsiusRange(none), undefined);
-    for (const celsius of [10, 10.1]) {
+    for (const celsius of [9.9, 10, 10.1]) {
       const r = await setpoint(none, celsius);
       assert.equal(r.result.errorCode, 'valueOutOfRange', 'no setpoint: ' + celsius);
       assert.equal(r.sent, undefined);

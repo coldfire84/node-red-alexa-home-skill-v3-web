@@ -8,6 +8,7 @@ const { removeGoogleIfSameLinkAsync } = require('./func-services');
 const {
   CELSIUS,
   celsiusRange,
+  noSetpoint,
   setpointForDevice,
   temperatureScaleOf,
   toCelsius,
@@ -340,6 +341,7 @@ const validateCommandAsync = async (
           : undefined;
       if (
         setpoint === undefined ||
+        noSetpoint(dbDevice) ||
         !withinRange([setpoint.exact, setpoint.value], dbDevice)
       ) {
         logger.log(
@@ -426,6 +428,7 @@ const validateCommandAsync = async (
         accountId: req.user._id,
         endpointId: dbDevice.endpointId,
         stored: dbDevice.attributes.pin,
+        pinGeneration: dbDevice.pinGeneration,
         challenge: getSafe(() => command.execution[0].challenge),
       });
       if (outcome !== lockPin.OUTCOMES.OK) {

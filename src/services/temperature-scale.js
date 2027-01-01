@@ -138,14 +138,34 @@ function withinRange(values, device) {
  * limits are numbers and min < max (the rule of device-rules.js). A
  * Fahrenheit range is converted and rounded inwards to RANGE_DECIMALS, so
  * every setpoint within it converts back within the stored range; a limit
- * that is a whole tenth of a degree Celsius is kept exactly. Undefined when
- * fewer than two setpoints are left after rounding: with one (50 to 50.1
- * F, only 10.0 C) Google is given no range (its range needs min below
- * max) and EXECUTE takes only that setpoint; with none, EXECUTE refuses
- * every setpoint (valueOutOfRange). Either way nothing outside the stored
- * range is sent.
+ * that is a whole tenth of a degree Celsius is kept exactly. With one
+ * setpoint left after rounding (50 to 50.1 F, only 10.0 C) the range is
+ * that setpoint (min = max), and EXECUTE takes only it. With none (50.02
+ * to 50.08 F) it is undefined, Google is given no range, and EXECUTE
+ * refuses every setpoint (noSetpoint, valueOutOfRange). Either way nothing
+ * outside the stored range is sent.
  */
 function celsiusRange(device) {
+  const rounded = roundedRange(device);
+  return rounded && rounded.minThresholdCelsius <= rounded.maxThresholdCelsius
+    ? rounded
+    : undefined;
+}
+
+/**
+ * Whether the device has a valid stored range with no setpoint Google can
+ * give within it (none left after rounding to RANGE_DECIMALS).
+ */
+function noSetpoint(device) {
+  const rounded = roundedRange(device);
+  return Boolean(
+    rounded && rounded.minThresholdCelsius > rounded.maxThresholdCelsius
+  );
+}
+
+// The stored range in Celsius, rounded inwards (min may pass max), or
+// undefined unless both limits are numbers and min < max
+function roundedRange(device) {
   const range =
     (device && device.attributes && device.attributes.temperatureRange) || {};
   const min = rangeLimit(range.temperatureMin);
@@ -163,9 +183,7 @@ function celsiusRange(device) {
     );
   const low = Math.ceil(scaled(min)) / factor;
   const high = Math.floor(scaled(max)) / factor;
-  return low < high
-    ? { minThresholdCelsius: low, maxThresholdCelsius: high }
-    : undefined;
+  return { minThresholdCelsius: low, maxThresholdCelsius: high };
 }
 
 /**
@@ -188,5 +206,6 @@ module.exports = {
   changeForDevice,
   withinRange,
   celsiusRange,
+  noSetpoint,
   toCelsius,
 };
