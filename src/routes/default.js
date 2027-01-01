@@ -919,7 +919,12 @@ router.post('/verify-resend', credentialLimiter, async (req, res) => {
     await accountMail.verificationForAddressAsync(email, req.language.locale);
   } catch (e) {
     logger.log('error', '[Verify Resend] Could not queue the email: ' + e.name);
-    return accountMail.answerAsync(res, started, 500, req.t('api.mailNotQueued'));
+    return accountMail.answerAsync(
+      res,
+      started,
+      500,
+      req.t('api.mailNotQueued')
+    );
   }
   return accountMail.answerAsync(
     res,
@@ -1053,7 +1058,10 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
       if (req.body.token) {
         // Validate a token exists to change password, if it does, and it matches log user in and reset password
         // Only a code of a shape the app makes is looked up, by its hash
-        var token = linkTokens.storedValueOf(req.body.token, LEGACY_RESET_TOKEN);
+        var token = linkTokens.storedValueOf(
+          req.body.token,
+          LEGACY_RESET_TOKEN
+        );
         if (!token)
           return res
             .status(400)
@@ -1082,7 +1090,11 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           // the answer, so the timing does not show the account kind
           var adminReset =
             adminRole.hasAdminFlag(lostPassword.user) &&
-            (await resetAdminWithLink(claimed, lostPassword.user, req.body.password));
+            (await resetAdminWithLink(
+              claimed,
+              lostPassword.user,
+              req.body.password
+            ));
           var result = adminReset
             ? adminReset.outcome === 'reset'
               ? 'reset'
@@ -1090,7 +1102,11 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
                 ? 'failed'
                 : 'stale'
             : await resetWithLink(claimed, req.body.password);
-          if (adminReset && adminReset.auditId && adminReset.outcome === 'reset')
+          if (
+            adminReset &&
+            adminReset.auditId &&
+            adminReset.outcome === 'reset'
+          )
             res.once('finish', () =>
               require('../services/admin-alerts')
                 .deliverAsync(adminReset.auditId)
@@ -1184,7 +1200,12 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
     await accountMail.resetAsync(email, req.language.locale);
   } catch (e) {
     logger.log('error', '[Lost Password] Could not queue the email: ' + e.name);
-    return accountMail.answerAsync(res, started, 500, req.t('api.mailNotQueued'));
+    return accountMail.answerAsync(
+      res,
+      started,
+      500,
+      req.t('api.mailNotQueued')
+    );
   }
   return accountMail.answerAsync(
     res,
@@ -1526,13 +1547,20 @@ router.put(
 // with its password, changes its address: it is where a password reset
 // goes, so no admin or operator can set it for another account. Changed
 // addresses only are checked, so legacy addresses can still be saved
-async function addressChangeAllowedAsync(req, res, { account, address, isOwnAccount }) {
+async function addressChangeAllowedAsync(
+  req,
+  res,
+  { account, address, isOwnAccount }
+) {
   const refuse = (status, text) => {
     res.status(status).type('text/plain').send(text);
     return false;
   };
   if (!isOwnAccount) {
-    logger.log('warn', '[Account] Address change refused: not the account owner');
+    logger.log(
+      'warn',
+      '[Account] Address change refused: not the account owner'
+    );
     return refuse(403, 'Forbidden');
   }
   if (!isEmailAddress(address)) return refuse(400, req.t('api.emailFormat'));
@@ -1618,8 +1646,7 @@ router.post(
         if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Update User] Admin updated user account: ' +
-              req.params.user_id
+            '[Update User] Admin updated user account: ' + req.params.user_id
           );
         } else {
           logger.log(
@@ -1808,8 +1835,7 @@ function deviceEditRefusal(req, device, previous) {
     Object.assign({}, previous, editedFields(device)),
     previous
   );
-  if (found.length > 0)
-    return { status: 400, text: problemText(found, req.t) };
+  if (found.length > 0) return { status: 400, text: problemText(found, req.t) };
   return googleLockRefusal(req, device);
 }
 
@@ -1841,19 +1867,15 @@ const editedFields = (device) => ({
   attributes: device.attributes,
 });
 
-// A new PIN clears that lock's wrong-PIN count, not the account's: before
-// the save, so attempts against the new PIN are never cleared, and a count
-// that cannot be cleared keeps the old PIN. false when it could not be
-// cleared
-async function clearPinCountIfChangedAsync(req, device, data, previous) {
-  if (pinOf({ attributes: device.attributes }) === pinOf(previous)) return true;
-  try {
-    await lockPin.resetDeviceAsync(req.user._id, data.endpointId);
-    return true;
-  } catch (e) {
-    logger.log('warn', '[Update Device] PIN attempts not cleared');
-    return false;
-  }
+// The fields a device edit writes: the form's, and for a new PIN a new
+// pinGeneration in the same update, so the lock's wrong-PIN count starts
+// again (not the account's) and a check of the old PIN never counts
+// against the new one (services/lock-pin.js)
+function savedFields(device, previous) {
+  const fields = editedFields(device);
+  if (pinOf({ attributes: device.attributes }) !== pinOf(previous))
+    fields.pinGeneration = lockPin.newPinGeneration();
+  return fields;
 }
 
 // One write on the device as it is at that moment: the form's fields,
@@ -1910,9 +1932,12 @@ router.post(
         if (refusal.plain) res.type('text/plain');
         return res.status(refusal.status).send(refusal.text);
       }
-      if (!(await clearPinCountIfChangedAsync(req, device, data, previous)))
-        return res.status(500).send();
-      const saved = await saveDeviceEditAsync(req, data, previous, editedFields(device));
+      const saved = await saveDeviceEditAsync(
+        req,
+        data,
+        previous,
+        savedFields(device, previous)
+      );
       if (!saved) return res.status(404).send();
       // Return 201 status
       res.status(201).send(publicDevice(saved));

@@ -12,13 +12,15 @@
 // before the PIN is compared, so requests sent at the same time cannot
 // pass the limits. A right PIN gives its places back; a wrong one keeps
 // them and counts as failed. A row whose failed count reaches its limit
-// pauses PIN commands until its window ends; a new PIN clears the lock's
-// row (not the account's). When a counter cannot be read or written, the
+// pauses PIN commands until its window ends. A new PIN gets a new lock
+// row (not a new account row): the device's pinGeneration, written in the
+// same update as the PIN, is part of the lock row's key, so a PIN read
+// before the change is never counted against the new one. When a counter cannot be read or written, the
 // command is refused (fail closed).
 //
 // Each row window has a random generation; a reservation gives back or
-// counts only on its own generation, so a new window or a reset is never
-// changed by an attempt from before it. The windows are fixed, not
+// counts only on its own generation, so a new window is never changed by
+// an attempt from before it. The windows are fixed, not
 // rolling: up to twice a limit can be tried across the end of one window
 // and the start of the next, and a right PIN also starts a window. An
 // attempt stopped between its reservation and its outcome (a restart)
@@ -65,8 +67,19 @@ function useClock(fn) {
   clock = fn || (() => new Date());
 }
 
-const deviceKey = (accountId, endpointId) =>
-  'd:' + String(accountId) + ':' + String(endpointId);
+// A lock's row is for its current PIN: the device's pinGeneration, written
+// in the same update as the PIN (routes/default.js), is part of the key. A
+// new PIN starts with no count, and a check of the PIN read before the
+// change counts only against that PIN's row. A lock saved before 0.66 has
+// no generation
+const deviceKey = (accountId, endpointId, pinGeneration) =>
+  'd:' +
+  String(accountId) +
+  ':' +
+  String(endpointId) +
+  (typeof pinGeneration === 'string' && pinGeneration
+    ? ':' + pinGeneration
+    : '');
 const accountKey = (accountId) => 'a:' + String(accountId);
 const later = (date, ms) => new Date(date.getTime() + ms);
 // A row window's generation: random, so no two windows share one
@@ -249,9 +262,11 @@ async function recordFailureAsync({ key, generation }) {
 }
 
 // No PIN sent: a paused lock or account says so, rather than asking for one
-async function withoutPinAsync(accountId, endpointId) {
+async function withoutPinAsync(accountId, endpointId, pinGeneration) {
   try {
-    const paused = await lockoutsAsync(accountId, [endpointId]);
+    const paused = await lockoutsAsync(accountId, [
+      { endpointId, pinGeneration },
+    ]);
     if (paused.account || paused.devices.has(endpointId))
       return OUTCOMES.LOCKED;
   } catch (e) {
@@ -262,11 +277,11 @@ async function withoutPinAsync(accountId, endpointId) {
 
 // Both reservations, account first: { account, device } or { state } when
 // one was refused (the other given back)
-async function reserveBothAsync(accountId, endpointId) {
+async function reserveBothAsync(accountId, endpointId, pinGeneration) {
   const account = await reserveAsync(accountKey(accountId), PIN_LIMITS.account);
   if (account.state !== RESERVED) return { state: account.state };
   const device = await reserveAsync(
-    deviceKey(accountId, endpointId),
+    deviceKey(accountId, endpointId, pinGeneration),
     PIN_LIMITS.device
   );
   if (device.state !== RESERVED) {
@@ -302,15 +317,23 @@ const pinOf = (challenge) =>
     : undefined;
 
 /**
- * Checks the PIN Google sent for a command on a lock. challenge: the
- * execution's challenge. Returns one of OUTCOMES.
+ * Checks the PIN Google sent for a command on a lock. stored and
+ * pinGeneration: the device's PIN and its generation, read together;
+ * challenge: the execution's challenge. Returns one of OUTCOMES.
  */
-async function checkAsync({ accountId, endpointId, stored, challenge }) {
+async function checkAsync({
+  accountId,
+  endpointId,
+  stored,
+  pinGeneration,
+  challenge,
+}) {
   const supplied = pinOf(challenge);
   if (!isUsableStored(stored)) return OUTCOMES.UNUSABLE;
   if (!(await indexReadyAsync())) return OUTCOMES.BUSY;
-  if (supplied === undefined) return withoutPinAsync(accountId, endpointId);
-  const held = await reserveBothAsync(accountId, endpointId);
+  if (supplied === undefined)
+    return withoutPinAsync(accountId, endpointId, pinGeneration);
+  const held = await reserveBothAsync(accountId, endpointId, pinGeneration);
   if (held.state) return held.state;
   if (isWellFormed(supplied, stored) && matches(supplied, stored)) {
     await Promise.all([refundAsync(held.account), refundAsync(held.device)]);
@@ -319,33 +342,21 @@ async function checkAsync({ accountId, endpointId, stored, challenge }) {
   return wrongPinAsync(held, endpointId);
 }
 
-/**
- * Clears a lock's row, with a new generation, before its PIN is changed:
- * attempts from then on count against the new PIN, and an attempt from
- * before changes nothing. Throws when the row cannot be written, and the
- * PIN is then not changed.
- */
-async function resetDeviceAsync(accountId, endpointId) {
-  await PinAttempt.updateOne(
-    { key: deviceKey(accountId, endpointId) },
-    {
-      $set: Object.assign(
-        { reserved: 0, failed: 0 },
-        windowFields(clock(), PIN_LIMITS.device.windowMs)
-      ),
-    },
-    DURABLE
-  );
-}
+/** A new PIN's generation (routes/default.js writes it with the PIN). */
+const newPinGeneration = () => newGeneration();
 
 /**
  * The account's paused rows: { account: Date or undefined, devices: Map of
- * endpointId to Date }, each the end of the pause.
+ * endpointId to Date }, each the end of the pause. devices: [{ endpointId,
+ * pinGeneration }], each paused only for its current PIN.
  */
-async function lockoutsAsync(accountId, endpointIds) {
+async function lockoutsAsync(accountId, devices) {
   const now = clock();
   const byKey = new Map(
-    endpointIds.map((id) => [deviceKey(accountId, id), id])
+    devices.map((d) => [
+      deviceKey(accountId, d.endpointId, d.pinGeneration),
+      d.endpointId,
+    ])
   );
   const rows = await PinAttempt.find({
     key: { $in: [accountKey(accountId), ...byKey.keys()] },
@@ -370,10 +381,7 @@ async function lockoutsAsync(accountId, endpointIds) {
  */
 async function noticesAsync(accountId, devices) {
   const locks = devices.filter(requiresPin);
-  const lockouts = await lockoutsAsync(
-    accountId,
-    locks.map((d) => d.endpointId)
-  );
+  const lockouts = await lockoutsAsync(accountId, locks);
   return {
     account: lockouts.account,
     paused: locks
@@ -410,7 +418,7 @@ module.exports = {
   refundAsync,
   recordFailureAsync,
   checkAsync,
-  resetDeviceAsync,
+  newPinGeneration,
   lockoutsAsync,
   noticesAsync,
   rowsOf,

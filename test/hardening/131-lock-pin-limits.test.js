@@ -182,8 +182,13 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     }),
   };
   const rowOf = (key) => PinAttempt.findOne({ key }).lean();
-  const deviceRow = (user, d) =>
-    rowOf(lockPin.deviceKey(user._id, d.endpointId));
+  // The lock's row for its current PIN
+  const deviceRow = async (user, d) => {
+    const stored = await fixtures.Devices.findById(d._id).lean();
+    return rowOf(
+      lockPin.deviceKey(user._id, d.endpointId, stored && stored.pinGeneration)
+    );
+  };
   const accountRow = (user) => rowOf(lockPin.accountKey(user._id));
   async function devicesPage(user) {
     const agent = await fixtures.login(app, user);
@@ -769,7 +774,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
           .set('Origin', fixtures.SITE_ORIGIN)
           .send(doc);
         assert.equal(saved.status, 201);
-        assert.equal((await deviceRow(user, locks[0])).failed, 0);
+        assert.equal(await deviceRow(user, locks[0]), null, 'a new count');
         assert.equal((await deviceRow(user, locks[1])).failed, 5);
         assert.equal((await accountRow(user)).failed, accountBefore.failed);
         assert.equal(
@@ -805,56 +810,66 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     );
 
     await t.test(
-      'a reset gives a new generation; an attempt from before it changes nothing',
-      async () => {
-        now = new Date(START);
-        const { user, lock } = await setUp();
-        const held = await lockPin.reserveAsync(
-          lockPin.deviceKey(user._id, lock.endpointId),
-          lockPin.PIN_LIMITS.device
-        );
-        assert.equal(held.state, 'reserved');
-        assert.match(held.generation, /^[0-9a-f]{24}$/);
-        await lockPin.resetDeviceAsync(user._id, lock.endpointId);
-        const row = await deviceRow(user, lock);
-        assert.notEqual(row.generation, held.generation);
-        assert.equal(await lockPin.recordFailureAsync(held), undefined);
-        await lockPin.refundAsync(held);
-        const after = await deviceRow(user, lock);
-        assert.deepEqual([after.reserved, after.failed], [0, 0]);
-      }
-    );
-
-    await t.test(
-      'a PIN change whose count cannot be cleared is not saved',
+      'a new PIN and its generation are one write; a check of the old PIN counts only against it',
       async () => {
         now = new Date(START);
         const { user, lock, token } = await setUp();
-        for (let i = 0; i < 5; i++) await unlock(token, lock, { pin: WRONG });
+        const before = await fixtures.Devices.findById(lock._id).lean();
+        // A check that read the device before the change
+        const held = await lockPin.reserveAsync(
+          lockPin.deviceKey(user._id, lock.endpointId, before.pinGeneration),
+          lockPin.PIN_LIMITS.device
+        );
+        assert.equal(held.state, 'reserved');
         const doc = (await fixtures.Devices.findById(lock._id)).toJSON();
         doc.attributes.pin = '86427531';
         const agent = await fixtures.login(app, user);
-        wrap('updateOne', async (real, args) => {
-          if (args[1] && args[1].$set && args[1].$set.reserved === 0)
-            throw new Error('not written');
-          return real(...args);
-        });
-        let refused;
+        const writes = [];
+        const realUpdate = fixtures.Devices.updateOne;
+        fixtures.Devices.updateOne = function (...args) {
+          writes.push(JSON.stringify(args[1]));
+          return realUpdate.apply(this, args);
+        };
+        let saved;
         try {
-          refused = await agent
+          saved = await agent
             .post('/device/' + lock._id)
             .set('Origin', fixtures.SITE_ORIGIN)
             .send(doc);
         } finally {
-          restore();
+          fixtures.Devices.updateOne = realUpdate;
         }
-        assert.equal(refused.status, 500);
+        assert.equal(saved.status, 201);
+        const after = await fixtures.Devices.findById(lock._id).lean();
+        assert.equal(after.attributes.pin, '86427531');
+        assert.match(after.pinGeneration, /^[0-9a-f]{24}$/);
+        assert.notEqual(after.pinGeneration, before.pinGeneration);
+        const pinWrites = writes.filter((w) => w.includes('86427531'));
+        assert.equal(pinWrites.length, 1);
+        assert.ok(pinWrites[0].includes(after.pinGeneration), 'in one update');
+        // The old check ends on the old PIN's row only
+        assert.equal(await lockPin.recordFailureAsync(held), 1);
         assert.equal(
-          (await fixtures.Devices.findById(lock._id)).attributes.pin,
-          PIN,
-          'the old PIN is kept'
+          await deviceRow(user, lock),
+          null,
+          'the new PIN: no count'
         );
-        assert.equal((await deviceRow(user, lock)).failed, 5, 'still paused');
+        assert.equal(
+          (await unlock(token, lock, { pin: '86427531' })).status,
+          'SUCCESS'
+        );
+        // A save that keeps the PIN keeps its generation
+        const again = (await fixtures.Devices.findById(lock._id)).toJSON();
+        again.friendlyName = 'Renamed lock';
+        const kept = await agent
+          .post('/device/' + lock._id)
+          .set('Origin', fixtures.SITE_ORIGIN)
+          .send(again);
+        assert.equal(kept.status, 201);
+        assert.equal(
+          (await fixtures.Devices.findById(lock._id).lean()).pinGeneration,
+          after.pinGeneration
+        );
       }
     );
 
@@ -902,7 +917,10 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
           PinAttempt.collection.indexes = realIndexes;
         }
         assert.equal(await lockPin.ensureIndexesAsync(), true);
-        assert.equal((await unlock(token, lock, { pin: PIN })).status, 'SUCCESS');
+        assert.equal(
+          (await unlock(token, lock, { pin: PIN })).status,
+          'SUCCESS'
+        );
       }
     );
 
