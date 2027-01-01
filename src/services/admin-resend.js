@@ -18,7 +18,9 @@
 //   inactive for the account, as anywhere else.
 // - Which accounts and what is counted: as scripts/archive/resend-device-
 //   lists.js (services/resend-device-lists.js): accounts active in the
-//   last 7 days, at 5 accounts a second.
+//   last 7 days, at 5 accounts a second. Or every Google-linked account,
+//   with no activity window, sent to Google only: run once after a release
+//   that adds devices or traits for Google.
 // - Dry run first: previewAsync counts what would be sent and keeps the
 //   accounts (in memory, 15 minutes); startAsync needs that preview and its
 //   count of accounts to send. The run is the accounts and platforms the
@@ -60,6 +62,13 @@ const PREVIEW_REFUSAL =
   'Only the live site sends device lists. This is not available in the preview.';
 
 const RUN = 'device-lists';
+// What a test run selects: recently active accounts, every Google-linked
+// account (Google only), or the last run's failures
+const KINDS = Object.freeze({
+  all: 'all',
+  googleLinked: 'google-linked',
+  retry: 'retry',
+});
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ALEXA = 1;
 const GOOGLE = 2;
@@ -166,22 +175,28 @@ async function statusAsync() {
 
 /**
  * Dry run: what a run would send now. kind 'all': accounts active in the
- * last options.days; 'retry': the last run's failed accounts (the
- * platforms that failed). Keeps the accounts for startAsync and resolves
+ * last options.days; 'google-linked': every account linked to Google,
+ * Google only; 'retry': the last run's failed accounts (the platforms that
+ * failed). Keeps the accounts for startAsync and resolves
  * the figures (counts only).
  */
 async function previewAsync(kind) {
   if (previewMode.enabled()) throw new ResendError(PREVIEW_REFUSAL);
-  if (kind !== 'all' && kind !== 'retry')
+  if (!Object.values(KINDS).includes(kind))
     throw new ResendError('The test run type is not known.');
   let ids;
   let platforms;
   const since = new Date(http.now() - options.days * DAY_MS);
-  if (kind === 'all') {
+  if (kind === KINDS.all) {
     ids = [...(await lists.activeAccountIdsAsync(since))].sort();
     if (ids.length > options.maxAccounts)
       throw new ResendError('There are too many active accounts.');
     platforms = ids.map(() => ALEXA | GOOGLE);
+  } else if (kind === KINDS.googleLinked) {
+    ids = await lists.googleLinkedAccountIdsAsync();
+    if (ids.length > options.maxAccounts)
+      throw new ResendError('There are too many Google-linked accounts.');
+    platforms = ids.map(() => GOOGLE);
   } else {
     await settleStaleAsync();
     const run = await ResendRun.findById(RUN, { failed: 1, state: 1 }).lean();
@@ -492,6 +507,7 @@ function resetForTests() {
 
 module.exports = {
   options,
+  KINDS,
   ResendError,
   statusAsync,
   previewAsync,

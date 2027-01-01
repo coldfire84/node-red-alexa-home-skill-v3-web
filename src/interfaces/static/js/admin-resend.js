@@ -67,7 +67,9 @@
       $('resend-preview-intro').textContent =
         (p.kind === 'retry'
           ? 'Failed accounts from the last run: '
-          : 'Accounts used since ' + day(p.since) + ': ') +
+          : p.kind === 'google-linked'
+            ? 'Accounts linked to Google, sent to Google only: '
+            : 'Accounts used since ' + day(p.since) + ': ') +
         fmt(f.accounts) +
         '. Sending takes about ' +
         fmt(f.seconds) +
@@ -94,6 +96,8 @@
       if (!f.googleReady)
         notes.push('Google is skipped because the Home Graph key is missing.');
       $('resend-preview-notes').textContent = notes.join(' ');
+      // Counts the same selection again
+      $('resend-count-again').setAttribute('data-dry-run', p.kind);
       var start = $('resend-start');
       start.textContent = 'Send to ' + fmt(f.toSend) + ' accounts';
       start.disabled = f.toSend === 0;
@@ -105,7 +109,11 @@
       $('resend-run-heading').textContent =
         p && !running ? 'Last run ' + state.toLowerCase() : state;
       $('resend-run-intro').textContent =
-        (run.kind === 'retry' ? 'Retry of failed accounts. ' : '') +
+        (run.kind === 'retry'
+          ? 'Retry of failed accounts. '
+          : run.kind === 'google-linked'
+            ? 'Every Google-linked account, Google only. '
+            : '') +
         'Started ' +
         day(run.startedAt) +
         (run.finishedAt
@@ -142,6 +150,7 @@
       ]);
     }
     show($('resend-count'), !running && !p);
+    show($('resend-count-google'), !running && !p);
     var retry = $('resend-retry');
     // A retry replaces the run, so only once it has finished
     show(

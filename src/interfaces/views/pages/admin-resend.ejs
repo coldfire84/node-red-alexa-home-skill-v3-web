@@ -5,6 +5,8 @@
   <p class="admin-lede">
     Sends the device list of each account used in the last <%= options.days %> days to Alexa
     (AddOrUpdateReport) and Google (Request Sync), <%= options.rate %> accounts a second.
+    After a release that adds devices or features for Google, send every Google-linked account's
+    list to Google once, whether the account was used recently or not.
   </p>
   <div id="resend-message" class="alert d-none" role="alert"></div>
   <p id="resend-live" class="visually-hidden" role="status" aria-live="polite"></p>
@@ -15,7 +17,7 @@
     <p id="resend-preview-notes" class="stats-note"></p>
     <div class="d-flex flex-wrap gap-2">
       <button type="button" class="btn btn-primary" id="resend-start"></button>
-      <button type="button" class="btn btn-outline-secondary" data-dry-run="all">Count again</button>
+      <button type="button" class="btn btn-outline-secondary" data-dry-run="all" id="resend-count-again">Count again</button>
     </div>
   </section>
   <section id="resend-run" class="resend-section d-none" aria-labelledby="resend-run-heading">
@@ -28,6 +30,7 @@
   </section>
   <div id="resend-actions" class="resend-actions">
     <button type="button" class="btn btn-primary d-none" data-dry-run="all" id="resend-count">Start test run</button>
+    <button type="button" class="btn btn-outline-primary d-none" data-dry-run="google-linked" id="resend-count-google">Start test run for every Google-linked account</button>
     <button type="button" class="btn btn-outline-primary d-none" data-dry-run="retry" id="resend-retry"></button>
     <button type="button" class="btn btn-outline-primary d-none" id="resend-resume">Resume sending</button>
   </div>

@@ -95,6 +95,17 @@ async function activeAccountIdsAsync(since) {
   return ids;
 }
 
+/**
+ * Ids (as strings, sorted) of every account linked to Google (Google in
+ * its active services), used recently or not: after a release that adds
+ * devices or traits for Google, each is sent a Request Sync so Google asks
+ * for its device list again (services/admin-resend.js).
+ */
+async function googleLinkedAccountIdsAsync() {
+  const ids = await Account.distinct('_id', { activeServices: 'Google' });
+  return ids.map(String).sort();
+}
+
 // The Login with Amazon client the event gateway needs (alexa-gateway.js)
 const alexaConfigured = () =>
   Boolean(config.get().ALEXA_CLIENTID && config.get().ALEXA_CLIENTSECRET);
@@ -519,6 +530,7 @@ const progressLine = (s) =>
 module.exports = {
   resendDeviceListsAsync,
   activeAccountIdsAsync,
+  googleLinkedAccountIdsAsync,
   planAccountAsync,
   alexaConfigured,
   MAX_FAILED,
