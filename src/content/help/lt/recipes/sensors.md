@@ -1,12 +1,12 @@
 ---
-title: "Jutikliai: temperatūra, judesys ir kontaktas"
+title: "Jutikliai: temperatūra, drėgmė, judesys ir kontaktas"
 summary: Siųskite jutiklių rodmenis į Alexa, kad galėtumėte jų paklausti arba paleisti Alexa rutinas.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Įrenginių tipai:** Temperatūros jutiklis, Judesio jutiklis, Kontaktinis jutiklis, kiekvienas su to paties pavadinimo sąsaja. Kiekvienam įjunkite **Pranešti būseną**. Google šių jutiklių negauna.
+**Įrenginių tipai:** Temperatūros / drėgmės jutiklis, Judesio jutiklis, Kontaktinis jutiklis, kiekvienas su to paties pavadinimo sąsaja. Temperatūros jutikliui, kuris matuoja ir drėgmę, pridėkite sąsają **Drėgmė**. Kiekvienam įjunkite **Pranešti būseną**. Google šių jutiklių negauna.
 
 Jutikliai komandų nepriima: jūsų srautas siunčia jų rodmenis būsenos mazgui.
 
@@ -17,11 +17,13 @@ Jutikliai komandų nepriima: jūsų srautas siunčia jų rodmenis būsenos mazgu
 "Alexa, is Back Door open?"
 ```
 
+Amazon nenurodo jokių balso užklausų drėgmei: Alexa gauna rodmenį, o Alexa programėlė rodo jį su įrenginiu.
+
 Judesio ar kontaktinis jutiklis taip pat gali paleisti Alexa rutiną: Alexa programėlėje sukurkite rutiną ir, nustatydami, kas ją paleidžia, skiltyje **Smart Home** pasirinkite jutiklį.
 
 ## Srautas {#flow}
 
-Trys eilės, po vieną kiekvienam jutikliui. Kiekviena klausosi Tasmota temos ir siunčia rodmenį to jutiklio būsenos mazgui. Kiekviename būsenos mazge pasirinkite skirtingą įrenginį.
+Trys eilės, po vieną kiekvienam jutikliui. Kiekviena klausosi Tasmota temos ir siunčia rodmenį to jutiklio būsenos mazgui. Kiekviename būsenos mazge pasirinkite skirtingą įrenginį. Pirmoji eilė siunčia ir drėgmę, kai jutiklis ją matuoja.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Trys eilės, po vieną kiekvienam jutikliui. Kiekviena klausosi Tasmota temos ir
 | Jutiklis | Siunčiama būsena |
 |---|---|
 | Temperatūra | `{ "temperature": 21.5 }` įrenginio skale |
+| Drėgmė | `{ "humidity": 48 }`, santykinė drėgmė nuo 0 iki 100 (reikia Node-RED mazgų 0.6.0) |
 | Judesys | `{ "motion": "DETECTED" }` arba `"NOT_DETECTED"` |
 | Kontaktas | `{ "contact": "DETECTED" }` (atidaryta) arba `"NOT_DETECTED"` (uždaryta) |
 

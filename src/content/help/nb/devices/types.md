@@ -2,7 +2,7 @@
 title: Enhetstyper og hva hver assistent støtter
 summary: Velg riktig type og riktige grensesnitt, og se hva Alexa og Google gjør med dem.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa får alle grensesnitt. Google får grensesnittene som har en tilsvarende f
 | Høyttaler | Ja | Ja | Forsterkere og høyttalere |
 | Kontaktsensor | Ja | Ja | Dører og vinduer |
 | Bevegelsessensor | Ja | Nei | Bevegelsesdetektorer |
-| Temperatursensor | Ja | Nei | Inne- eller utetemperatur |
+| Temperatur-/fuktighetssensor | Ja | Nei | Temperatur og luftfuktighet inne eller ute |
 | Avansert/annet | Ja | Nei | Alt annet (bare Alexa) |
 
 ## Grensesnitt {#interfaces}
@@ -53,17 +53,19 @@ Eksemplene er på engelsk, slik du sier dem til Alexa. Til Google sier du det sa
 | Kontaktsensor | "Is Kitchen Window open?" | Ja | Ja |
 | Bevegelsessensor | Starter en rutine i Alexa | Ja | Nei |
 | Temperatursensor | "What is the temperature in the Lounge?" | Ja | Nei |
+| Fuktighetssensor | Vises sammen med enheten; Alexa har ingen talekommandoer for den | Ja | Bare termostater |
 
 Versjon 0.5.0 av Node-RED-nodene sender alle kommandoene i denne tabellen videre til flyten din, uansett hvilken assistent som sender dem. Se [meldinger for hvert grensesnitt](/help/reference/messages) for hva som kommer fram. Navnene på inngangene står under [TV-er og receivere](/help/recipes/locks-scenes-media#inputs).
 
 ## Greit å vite {#notes}
 
-- **Termostater** har én måltemperatur. Termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke. De trenger modusen Varme eller Kjøling (Alexa krever én av dem). Google bruker alltid grader Celsius, uansett hvilken skala du velger, så bruk Celsius for en termostat du styrer med Google.
+- **Termostater** har én måltemperatur. Termostater med egne måltemperaturer for oppvarming og kjøling støttes ikke. De trenger modusen Varme eller Kjøling (Alexa krever én av dem). Temperaturer kommer til flowen din i enhetens egen skala, både fra Alexa og fra Google. En termostat i Fahrenheit som du bruker med Google, trenger versjon 0.6.0 av Node-RED-nodene.
 - **Område** går fra 0 (lukket) til 100 (åpen) for persienner, og fra 0 til 10 for andre enheter, med lav (1), middels (5) og høy (10).
 - **Vis som gardin i Google Home** (for Innvendig persienne) sender persiennen til Google som en gardin, som tar de samme kommandoene. Alexa får fortsatt en persienne.
 - **Fargetemperatur** trenger et område i hele kelvin fra 1000 til 10000. Alexas navngitte nyanser går fra 2200 (varmhvit) til 7000 (kaldhvit).
 - **Høyttaler (enkel)** kan ikke settes til et bestemt volum. Alexa skrur opp eller ned i trinn.
 - **Sensorer** tar ikke imot kommandoer. Slå på Rapporter status og send statusen deres fra flyten din.
+- **Luftfuktighet** kan legges til en temperatursensor eller en termostat. Det krever versjon 0.6.0 av Node-RED-nodene, som sender `humidity` til tjenesten.
 - Alexas funksjoner varierer mellom land og språk. Amazon viser dem i sin [liste over grensesnitt](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Navn i dokumentasjonen til Alexa og Google {#names}
@@ -89,3 +91,4 @@ Amazon og Google har hvert sitt navn på hvert grensesnitt. Bruk disse navnene f
 | Kontaktsensor | `Alexa.ContactSensor` | `OpenClose` |
 | Bevegelsessensor | `Alexa.MotionSensor` | ingen |
 | Temperatursensor | `Alexa.TemperatureSensor` | ingen |
+| Fuktighetssensor | `Alexa.HumiditySensor` | `TemperatureSetting` (luftfuktighet i rommet, termostater) |

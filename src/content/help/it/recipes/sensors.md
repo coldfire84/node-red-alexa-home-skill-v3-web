@@ -1,12 +1,12 @@
 ---
-title: "Sensori: temperatura, movimento e contatto"
+title: "Sensori: temperatura, umidità, movimento e contatto"
 summary: Invia le letture dei sensori ad Alexa, per chiederle o per avviare routine di Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Tipi di dispositivo:** Sensore di temperatura, Sensore di movimento, Sensore di contatto, ognuno con l'interfaccia dallo stesso nome. Attiva **Segnala stato** per ognuno. Google non riceve questi sensori.
+**Tipi di dispositivo:** Sensore di temperatura/umidità, Sensore di movimento, Sensore di contatto, ognuno con l'interfaccia dallo stesso nome. Aggiungi l'interfaccia **Umidità** a un sensore di temperatura che legge anche l'umidità. Attiva **Segnala stato** per ognuno. Google non riceve questi sensori.
 
 I sensori non ricevono comandi: il tuo flow invia le loro letture a un nodo di stato.
 
@@ -17,11 +17,13 @@ I sensori non ricevono comandi: il tuo flow invia le loro letture a un nodo di s
 "Alexa, Porta sul retro è aperta?"
 ```
 
+Amazon non elenca richieste vocali per l'umidità: Alexa riceve la lettura, e l'app Alexa la mostra insieme al dispositivo.
+
 Un sensore di movimento o di contatto può anche avviare una routine di Alexa: nell'app Alexa crea una routine e scegli il sensore in **Smart Home** quando imposti cosa la avvia.
 
 ## Il flow {#flow}
 
-Tre righe, una per sensore. Ognuna ascolta un topic Tasmota e invia la lettura al nodo di stato di quel sensore. Scegli un dispositivo diverso in ogni nodo di stato.
+Tre righe, una per sensore. Ognuna ascolta un topic Tasmota e invia la lettura al nodo di stato di quel sensore. Scegli un dispositivo diverso in ogni nodo di stato. La prima riga invia anche l'umidità quando il sensore la legge.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Tre righe, una per sensore. Ognuna ascolta un topic Tasmota e invia la lettura a
 | Sensore | Stato da inviare |
 |---|---|
 | Temperatura | `{ "temperature": 21.5 }` nella scala del dispositivo |
+| Umidità | `{ "humidity": 48 }`, l'umidità relativa da 0 a 100 (richiede i nodi Node-RED 0.6.0) |
 | Movimento | `{ "motion": "DETECTED" }` o `"NOT_DETECTED"` |
 | Contatto | `{ "contact": "DETECTED" }` (aperto) o `"NOT_DETECTED"` (chiuso) |
 

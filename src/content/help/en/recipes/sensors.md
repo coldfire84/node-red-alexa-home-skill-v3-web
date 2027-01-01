@@ -1,12 +1,12 @@
 ---
-title: "Sensors: temperature, motion and contact"
+title: "Sensors: temperature, humidity, motion and contact"
 summary: Send sensor readings to Alexa, to ask for them or to start Alexa routines.
 order: 6
-revision: 2
+revision: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Device types:** Temperature sensor, Motion sensor, Contact sensor, each with the interface of the same name. Turn on **Report state** for each. Google does not get these sensors.
+**Device types:** Temperature / humidity sensor, Motion sensor, Contact sensor, each with the interface of the same name. Add the **Humidity** interface to a temperature sensor that also reads humidity. Turn on **Report state** for each. Google does not get these sensors.
 
 Sensors take no commands: your flow sends their readings to a state node.
 
@@ -17,11 +17,13 @@ Sensors take no commands: your flow sends their readings to a state node.
 "Alexa, is Back Door open?"
 ```
 
+Amazon lists no voice request for humidity: Alexa gets the reading, and the Alexa app shows it with the device.
+
 A motion or contact sensor can also start an Alexa routine: in the Alexa app, create a routine and choose the sensor under **Smart Home** when you set what starts it.
 
 ## The flow {#flow}
 
-Three rows, one per sensor. Each listens to a Tasmota topic and sends the reading to that sensor's state node. Choose a different device in each state node.
+Three rows, one per sensor. Each listens to a Tasmota topic and sends the reading to that sensor's state node. Choose a different device in each state node. The first row sends the humidity too when the sensor reads it.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Three rows, one per sensor. Each listens to a Tasmota topic and sends the readin
 | Sensor | State to send |
 |---|---|
 | Temperature | `{ "temperature": 21.5 }` in the device's scale |
+| Humidity | `{ "humidity": 48 }`, the relative humidity from 0 to 100 (needs Node-RED nodes 0.6.0) |
 | Motion | `{ "motion": "DETECTED" }` or `"NOT_DETECTED"` |
 | Contact | `{ "contact": "DETECTED" }` (open) or `"NOT_DETECTED"` (closed) |
 

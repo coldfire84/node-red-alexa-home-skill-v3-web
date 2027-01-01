@@ -2,7 +2,7 @@
 title: Gerätetypen und was jeder Assistent unterstützt
 summary: Wählen Sie den richtigen Typ und die richtigen Schnittstellen, und sehen Sie, was Alexa und Google damit machen.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa erhält jede Schnittstelle. Google erhält die Schnittstellen, für die es
 | Lautsprecher | Ja | Ja | Verstärker und Lautsprecher |
 | Kontaktsensor | Ja | Ja | Türen und Fenster |
 | Bewegungsmelder | Ja | Nein | Bewegungsmelder |
-| Temperatursensor | Ja | Nein | Raum- oder Außentemperatur |
+| Temperatur-/Feuchtigkeitssensor | Ja | Nein | Raum- oder Außentemperatur und Luftfeuchtigkeit |
 | Erweitert/Sonstiges | Ja | Nein | Alles andere (nur Alexa) |
 
 ## Schnittstellen {#interfaces}
@@ -51,17 +51,19 @@ Alexa erhält jede Schnittstelle. Google erhält die Schnittstellen, für die es
 | Kontaktsensor | „Ist Küchenfenster offen?“ | Ja | Ja |
 | Bewegungsmelder | Startet eine Alexa-Routine | Ja | Nein |
 | Temperatursensor | „Wie ist die Temperatur im Wohnzimmer?“ | Ja | Nein |
+| Feuchtigkeitssensor | Wird beim Gerät angezeigt; Alexa führt dafür keine Sprachbefehle auf | Ja | Nur Thermostate |
 
 Version 0.5.0 der Node-RED-Nodes gibt jeden Befehl in dieser Tabelle an Ihren Flow weiter, egal welcher Assistent ihn sendet. Was ankommt, sehen Sie unter [Nachrichten für jede Schnittstelle](/help/reference/messages). Die Namen der Eingänge stehen unter [Fernseher und Receiver](/help/recipes/locks-scenes-media#inputs).
 
 ## Gut zu wissen {#notes}
 
-- **Thermostate** haben eine Zieltemperatur. Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt. Sie brauchen den Modus Heizen oder Kühlen (Alexa verlangt einen davon). Google verwendet immer Grad Celsius, egal welche Skala Sie einstellen. Verwenden Sie deshalb Celsius für ein Thermostat, das Sie mit Google steuern.
+- **Thermostate** haben eine Zieltemperatur. Thermostate mit getrennten Zielwerten für Heizen und Kühlen werden nicht unterstützt. Sie brauchen den Modus Heizen oder Kühlen (Alexa verlangt einen davon). Temperaturen erreichen Ihren Flow in der Skala des Geräts, von Alexa und von Google. Ein Thermostat in Fahrenheit, das Sie mit Google verwenden, braucht Version 0.6.0 der Node-RED-Nodes.
 - **Bereich** reicht bei Jalousien von 0 (geschlossen) bis 100 (offen) und bei anderen Geräten von 0 bis 10, mit niedrig (1), mittel (5) und hoch (10).
 - **In Google Home als Vorhang anzeigen** (bei Innenjalousie) gibt die Jalousie an Google als Vorhang weiter, der dieselben Befehle annimmt. Alexa erhält weiterhin eine Jalousie.
 - **Farbtemperatur** braucht einen Bereich in ganzen Kelvin von 1000 bis 10000. Die benannten Weißtöne von Alexa reichen von 2200 (Warmweiß) bis 7000 (Kaltweiß).
 - **Lautsprecher (einfach)** lässt sich nicht auf eine Lautstärke einstellen. Alexa macht ihn in Stufen lauter oder leiser.
 - **Sensoren** nehmen keine Befehle an. Schalten Sie Status melden ein und senden Sie ihren Status aus Ihrem Flow.
+- **Luftfeuchtigkeit** lässt sich zu einem Temperatursensor oder einem Thermostat hinzufügen. Dafür ist Version 0.6.0 der Node-RED-Nodes nötig, die `humidity` an den Dienst senden.
 - Die Funktionen von Alexa unterscheiden sich je nach Land und Sprache. Amazon führt sie in seiner [Liste der Schnittstellen](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html) auf.
 
 ## Namen in der Dokumentation von Alexa und Google {#names}
@@ -87,3 +89,4 @@ Amazon und Google haben jeweils einen eigenen Namen für jede Schnittstelle. Mit
 | Kontaktsensor | `Alexa.ContactSensor` | `OpenClose` |
 | Bewegungsmelder | `Alexa.MotionSensor` | keine |
 | Temperatursensor | `Alexa.TemperatureSensor` | keine |
+| Feuchtigkeitssensor | `Alexa.HumiditySensor` | `TemperatureSetting` (Raumluftfeuchtigkeit, Thermostate) |

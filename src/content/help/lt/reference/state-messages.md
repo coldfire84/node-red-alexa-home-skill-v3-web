@@ -2,7 +2,7 @@
 title: Būsenos pranešimai
 summary: Būsenų pavadinimai ir reikšmės, kurias priima būsenos mazgas, ir kurios sąsajos rodo būseną.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Būseną mazgui **alexa-smart-home-v3-state** siųskite kaip `msg.payload.state`
 | `percentage`, `percentageDelta` | sveikasis skaičius nuo 0 iki 100, pokytis nuo -100 iki 100 |
 | `rangeValue`, `rangeValueDelta` | skaičius |
 | `temperature` | skaičius įrenginio skale |
+| `humidity` | skaičius nuo 0 iki 100, santykinė drėgmė (įrenginiai su sąsaja Drėgmė) |
 | `thermostatSetPoint`, `targetSetpointDelta` | nuo -100 iki 100, skaičius |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` arba `OFF`, vienas iš įrenginio režimų |
 | `lock` | `"LOCKED"` arba `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Būsenos mazgas patikrina kiekvieną reikšmę prieš ją siųsdamas. Šių tais
 
 Pavadinimai, kurie baigiasi Delta, keičia išsaugotą reikšmę, todėl paslaugai pirmiausia reikia reikšmės.
 
+`percentage` yra sąsaja Procentai, pavyzdžiui, ventiliatoriaus greitis. Tai ne drėgmė: jai siųskite `humidity`. Naudojant `humidity` reikia Node-RED mazgų versijos 0.6.0.
+
 ## Kurios sąsajos rodo būseną {#support}
 
 | Sąsaja | Alexa programėlė | Google Home |
 |---|---|---|
 | Maitinimas, Ryškumas, Spalva, Spalvos temperatūra, Užraktas, Diapazonas, Termostatas, Kontaktinis jutiklis | Taip | Taip |
 | Procentai, Judesio jutiklis, Temperatūros jutiklis | Taip | Ne |
+| Drėgmės jutiklis | Taip | Tik termostatai |
 | Įvestis, Garsiakalbis | Ne | Taip |
 | Kanalas, Atkūrimas, Scena, Garsiakalbis (paprastas) | Ne | Ne |
 
-Diapazono būsena Google pasiekia tik žaliuzių, ventiliatorių ir termostatų atveju. Termostatui Google taip pat rodo kambario temperatūrą, jei siunčiate `temperature`.
+Diapazono būsena Google pasiekia tik žaliuzių, ventiliatorių ir termostatų atveju. Termostatui Google taip pat rodo kambario temperatūrą, jei siunčiate `temperature`, ir drėgmę, jei siunčiate ir `humidity`.

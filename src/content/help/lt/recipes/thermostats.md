@@ -2,14 +2,16 @@
 title: "Termostatai: temperatūra ir režimas"
 summary: Nustatykite tikslinę temperatūrą ir režimą ir rodykite kambario temperatūrą.
 order: 4
-source: 2
+source: 3
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Įrenginio tipas:** Termostatas / ŠVOK. **Sąsaja:** Termostatas (pridėkite Temperatūros jutiklis, kad būtų pranešama kambario temperatūra). Pasirinkite režimus, kuriuos turi jūsų šildymas; būtinas Šildymas arba Vėsinimas. Įjunkite **Pranešti būseną**. Termostatas turi vieną tikslinę temperatūrą: termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi.
+**Įrenginio tipas:** Termostatas / ŠVOK. **Sąsaja:** Termostatas (pridėkite Temperatūros jutiklis ir Drėgmė, kad būtų pranešama kambario temperatūra ir drėgmė; Google rodo abi). Pasirinkite režimus, kuriuos turi jūsų šildymas; būtinas Šildymas arba Vėsinimas. Įjunkite **Pranešti būseną**. Termostatas turi vieną tikslinę temperatūrą: termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi.
+
+Google rodo drėgmę tik tol, kol termostatas praneša savo režimą, tikslinę temperatūrą ir kambario temperatūrą.
 
 ```warning
-Google visada naudoja Celsijaus laipsnius, nesvarbu, kokia skalė nustatyta įrenginiui. Termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
+Farenheito skalės termostatui, naudojamam su Google, reikia Node-RED mazgų versijos 0.6.0, kurie Google komandas pažymi įrenginio skale.
 ```
 
 ## Ką galite pasakyti {#say}
@@ -42,7 +44,7 @@ Funkcija įsimena tikslinę temperatūrą ir režimą, praneša juos kaip būsen
 | „raise the temperature“ (tik Alexa) | `AdjustTargetTemperature` | `1` arba `-1` |
 | „set to heat“ | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` arba `ON` (tik Google) |
 
-Temperatūros komandose taip pat yra `msg.temperatureScale`: iš Alexa `CELSIUS` arba `FAHRENHEIT`, iš Google visada `CELSIUS`. Temperatūra už įrenginiui nustatyto diapazono ribų atmetama dar nepasiekusi jūsų srauto; santykiniai pakeitimai netikrinami, todėl funkcijoje laikykitės savo šildymo ribų.
+Temperatūros iš Alexa ir iš Google atkeliauja paties įrenginio skale, o `msg.temperatureScale` būna `CELSIUS` arba `FAHRENHEIT`. Kitos skalės užklausą paslauga konvertuoja iki artimiausios pusės Celsijaus laipsnio arba sveiko Farenheito laipsnio. Temperatūra už įrenginiui nustatyto diapazono ribų atmetama dar nepasiekusi jūsų srauto. Pakeitimas taip pat tikrinamas, kai paslauga jau žino tikslinę temperatūrą, todėl praneškite ją iš savo srauto.
 
 ## Režimas Įjungta {#on}
 

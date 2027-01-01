@@ -1,12 +1,12 @@
 ---
-title: "Sensorer: temperatur, bevægelse og kontakt"
+title: "Sensorer: temperatur, luftfugtighed, bevægelse og kontakt"
 summary: Send sensormålinger til Alexa, så du kan spørge efter dem eller starte rutiner i Alexa.
 order: 6
-source: 2
+source: 3
 related: state/report-state, reference/state-messages
 ---
 
-**Enhedstyper:** Temperatursensor, Bevægelsessensor, Kontaktsensor, hver med grænsefladen af samme navn. Slå **Rapportér status** til for hver af dem. Google får ikke disse sensorer.
+**Enhedstyper:** Temperatur-/fugtighedssensor, Bevægelsessensor, Kontaktsensor, hver med grænsefladen af samme navn. Tilføj grænsefladen **Luftfugtighed** til en temperatursensor, der også måler luftfugtighed. Slå **Rapportér status** til for hver af dem. Google får ikke disse sensorer.
 
 Sensorer modtager ingen kommandoer: dit flow sender deres målinger til en status-node.
 
@@ -17,11 +17,13 @@ Sensorer modtager ingen kommandoer: dit flow sender deres målinger til en statu
 "Alexa, is Back Door open?"
 ```
 
+Amazon har ingen stemmekommando til luftfugtighed på sin liste: Alexa får målingen, og Alexa-appen viser den sammen med enheden.
+
 En bevægelses- eller kontaktsensor kan også starte en rutine i Alexa: opret en rutine i Alexa-appen, og vælg sensoren under **Smart Home**, når du angiver, hvad der starter den.
 
 ## Flowet {#flow}
 
-Tre rækker, én pr. sensor. Hver række lytter på et Tasmota-topic og sender målingen til sensorens status-node. Vælg en anden enhed i hver status-node.
+Tre rækker, én pr. sensor. Hver række lytter på et Tasmota-topic og sender målingen til sensorens status-node. Vælg en anden enhed i hver status-node. Den første række sender også luftfugtigheden, når sensoren måler den.
 
 ```flow sensors
 ```
@@ -31,6 +33,7 @@ Tre rækker, én pr. sensor. Hver række lytter på et Tasmota-topic og sender m
 | Sensor | Status, der skal sendes |
 |---|---|
 | Temperatur | `{ "temperature": 21.5 }` i enhedens skala |
+| Luftfugtighed | `{ "humidity": 48 }`, den relative luftfugtighed fra 0 til 100 (kræver Node-RED-noderne 0.6.0) |
 | Bevægelse | `{ "motion": "DETECTED" }` eller `"NOT_DETECTED"` |
 | Kontakt | `{ "contact": "DETECTED" }` (åben) eller `"NOT_DETECTED"` (lukket) |
 

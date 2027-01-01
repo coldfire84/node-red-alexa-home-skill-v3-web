@@ -2,7 +2,7 @@
 title: Įrenginių tipai ir ką palaiko kiekvienas asistentas
 summary: Pasirinkite tinkamą tipą ir sąsajas ir sužinokite, ką su jais daro Alexa ir Google.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 | Garsiakalbis | Taip | Taip | Stiprintuvai ir garsiakalbiai |
 | Kontaktinis jutiklis | Taip | Taip | Durys ir langai |
 | Judesio jutiklis | Taip | Ne | Judesio davikliai |
-| Temperatūros jutiklis | Taip | Ne | Kambario ar lauko temperatūra |
+| Temperatūros / drėgmės jutiklis | Taip | Ne | Kambario ar lauko temperatūra ir drėgmė |
 | Išplėstinis / kitas | Taip | Ne | Visa kita (tik Alexa) |
 
 ## Sąsajos {#interfaces}
@@ -51,17 +51,19 @@ Alexa gauna visas sąsajas. Google gauna sąsajas, kurioms yra atitinkama Google
 | Kontaktinis jutiklis | „Is Kitchen Window open?“ | Taip | Taip |
 | Judesio jutiklis | Paleidžia Alexa rutiną | Taip | Ne |
 | Temperatūros jutiklis | „What is the temperature in the Lounge?“ | Taip | Ne |
+| Drėgmės jutiklis | Rodoma su įrenginiu; Alexa nenurodo jokių balso užklausų drėgmei | Taip | Tik termostatai |
 
 Node-RED mazgų versija 0.5.0 perduoda kiekvieną šios lentelės komandą į jūsų srautą, kad ir kuris asistentas ją siųstų. Kas atkeliauja, rasite [kiekvienos sąsajos pranešimuose](/help/reference/messages). Įvesčių pavadinimai pateikti skyriuje [Televizoriai ir imtuvai](/help/recipes/locks-scenes-media#inputs).
 
 ## Ką verta žinoti {#notes}
 
-- **Termostatai** turi vieną tikslinę temperatūrą. Termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi. Jiems reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Google visada naudoja Celsijaus laipsnius, nesvarbu, kokią skalę nustatėte, todėl termostatui, kurį valdote su Google, naudokite Celsijaus skalę.
+- **Termostatai** turi vieną tikslinę temperatūrą. Termostatai su atskiromis šildymo ir vėsinimo tikslinėmis temperatūromis nepalaikomi. Jiems reikia režimo Šildymas arba Vėsinimas (Alexa reikalauja bent vieno). Temperatūros į jūsų srautą ateina paties įrenginio skale – tiek iš Alexa, tiek iš Google. Farenheito termostatui, kurį naudojate su Google, reikia Node-RED mazgų 0.6.0 versijos.
 - **Diapazonas** žaliuzėms yra nuo 0 (uždaryta) iki 100 (atidaryta), kitiems įrenginiams nuo 0 iki 10: mažas (1), vidutinis (5) ir didelis (10).
 - **Rodyti kaip užuolaidą Google Home** (Vidaus žaliuzės) siunčia žaliuzes į Google kaip užuolaidą, kuri priima tas pačias komandas. Alexa ir toliau gauna žaliuzes.
 - **Spalvos temperatūrai** reikia diapazono sveikaisiais kelvinais nuo 1000 iki 10000. Alexa įvardyti atspalviai yra nuo 2200 (šilta balta) iki 7000 (šalta balta).
 - **Garsiakalbiui (paprastam)** negalima nustatyti garsumo. Alexa jį pagarsina arba patylina žingsniais.
 - **Jutikliai** komandų nepriima. Įjunkite **Pranešti būseną** ir siųskite jų būseną iš savo srauto.
+- **Drėgmė** gali būti pridėta prie temperatūros jutiklio arba termostato. Tam reikia Node-RED mazgų versijos 0.6.0, kurie siunčia `humidity` paslaugai.
 - Alexa funkcijos skiriasi pagal šalį ir kalbą. Amazon jas pateikia savo [sąsajų sąraše](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Pavadinimai Alexa ir Google dokumentacijoje {#names}
@@ -87,3 +89,4 @@ Amazon ir Google kiekvienai sąsajai turi savo pavadinimą. Pagal šiuos pavadin
 | Kontaktinis jutiklis | `Alexa.ContactSensor` | `OpenClose` |
 | Judesio jutiklis | `Alexa.MotionSensor` | nėra |
 | Temperatūros jutiklis | `Alexa.TemperatureSensor` | nėra |
+| Drėgmės jutiklis | `Alexa.HumiditySensor` | `TemperatureSetting` (kambario drėgmė, termostatai) |

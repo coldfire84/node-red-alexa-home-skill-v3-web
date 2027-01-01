@@ -1,7 +1,8 @@
 {
-  "name": "Sensors: temperature, motion and contact",
+  "name": "Sensors: temperature, humidity, motion and contact",
   "match": [
     "TemperatureSensor",
+    "HumiditySensor",
     "MotionSensor",
     "ContactSensor"
   ],
@@ -29,8 +30,8 @@
     {
       "id": "a7f0000000000002",
       "type": "function",
-      "name": "Temperature to state",
-      "func": "// Tasmota telemetry: send the temperature as state\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nreturn { payload: { state: { temperature: sensor.Temperature } }, acknowledge: true };",
+      "name": "Temperature and humidity to state",
+      "func": "// Tasmota telemetry: send the temperature, and the humidity when the\n// sensor reads it (SI7021, AM2301 and BME280 do; DS18B20 does not)\nconst data = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst sensor = data.DS18B20 || data.SI7021 || data.AM2301 || data.BME280;\nif (!sensor) return null;\nconst state = { temperature: sensor.Temperature };\nif (typeof sensor.Humidity === 'number') state.humidity = sensor.Humidity;\nreturn { payload: { state: state }, acknowledge: true };",
       "outputs": 1,
       "timeout": 0,
       "noerr": 0,
@@ -50,7 +51,7 @@
       "type": "alexa-smart-home-v3-state",
       "conf": "",
       "device": "",
-      "name": "Lounge Temperature",
+      "name": "Lounge Sensor",
       "topic": "",
       "x": 660,
       "y": 60,

@@ -2,7 +2,7 @@
 title: Laitetyypit ja mitä kukin avustaja tukee
 summary: Valitse oikea tyyppi ja rajapinnat ja katso, mitä Alexa ja Google tekevät niillä.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Google
 | Kaiutin | Kyllä | Kyllä | Vahvistimet ja kaiuttimet |
 | Ovi-/ikkuna-anturi | Kyllä | Kyllä | Ovet ja ikkunat |
 | Liiketunnistin | Kyllä | Ei | Liiketunnistimet |
-| Lämpötila-anturi | Kyllä | Ei | Huoneen tai ulkoilman lämpötila |
+| Lämpötila-/kosteusanturi | Kyllä | Ei | Huoneen tai ulkoilman lämpötila ja kosteus |
 | Edistynyt / muu | Kyllä | Ei | Kaikki muu (vain Alexa) |
 
 ## Rajapinnat {#interfaces}
@@ -51,17 +51,19 @@ Alexa saa kaikki rajapinnat. Google saa ne rajapinnat, joille on vastaava Google
 | Ovi-/ikkuna-anturi | "Is Kitchen Window open?" | Kyllä | Kyllä |
 | Liiketunnistin | Käynnistää Alexa-rutiinin | Kyllä | Ei |
 | Lämpötila-anturi | "What is the temperature in the Lounge?" | Kyllä | Ei |
+| Kosteusanturi | Näytetään laitteen yhteydessä; Alexa ei luettele sille äänipyyntöjä | Kyllä | Vain termostaatit |
 
 Node-RED-solmujen versio 0.5.0 välittää kaikki tämän taulukon komennot työnkulkuusi, lähetti ne kumpi avustaja tahansa. Katso [viesteistä rajapinnoittain](/help/reference/messages), mitä saapuu. Tulolähteiden nimet ovat kohdassa [Televisiot ja vahvistimet](/help/recipes/locks-scenes-media#inputs).
 
 ## Hyvä tietää {#notes}
 
-- **Termostaatit** käyttävät yhtä tavoitelämpötilaa. Termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta. Ne tarvitsevat tilan Lämmitys tai Jäähdytys (Alexa vaatii jommankumman). Google käyttää aina celsiusasteita asetetusta asteikosta riippumatta, joten käytä Celsiusta termostaatissa, jota ohjaat Googlella.
+- **Termostaatit** käyttävät yhtä tavoitelämpötilaa. Termostaatteja, joissa on erilliset tavoitelämpötilat lämmitykselle ja jäähdytykselle, ei tueta. Ne tarvitsevat tilan Lämmitys tai Jäähdytys (Alexa vaatii jommankumman). Lämpötilat tulevat flowhusi laitteen omalla asteikolla sekä Alexalta että Googlelta. Fahrenheit-termostaatti, jota käytät Googlen kanssa, tarvitsee Node-RED-solmujen version 0.6.0.
 - **Asteikko** on kaihtimilla 0:sta (kiinni) 100:aan (auki) ja muilla laitteilla 0–10, jolloin matala on 1, keskitaso 5 ja korkea 10.
 - **Näytä verhona Google Homessa** (Sisäkaihdin) lähettää kaihtimen Googlelle verhona, joka ottaa vastaan samat komennot. Alexa saa edelleen kaihtimen.
 - **Värilämpötila** tarvitsee alueen kokonaisina kelvineinä väliltä 1000–10000. Alexan nimetyt sävyt ovat 2200:n (lämmin valkoinen) ja 7000:n (kylmä valkoinen) välillä.
 - **Kaiutin (perus)** -rajapinnalle ei voi asettaa äänenvoimakkuutta. Alexa nostaa tai laskee sitä askelin.
 - **Anturit** eivät ota vastaan komentoja. Ota **Raportoi tila** käyttöön ja lähetä niiden tila työnkulustasi.
+- **Kosteus** voidaan lisätä lämpötila-anturiin tai termostaattiin. Se vaatii Node-RED-solmujen version 0.6.0, joka lähettää arvon `humidity` palvelulle.
 - Alexan ominaisuudet vaihtelevat maan ja kielen mukaan. Amazon luettelee ne [rajapintaluettelossaan](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nimet Alexan ja Googlen dokumentaatiossa {#names}
@@ -87,3 +89,4 @@ Amazonilla ja Googlella on kummallakin oma nimensä jokaiselle rajapinnalle. Nä
 | Ovi-/ikkuna-anturi | `Alexa.ContactSensor` | `OpenClose` |
 | Liiketunnistin | `Alexa.MotionSensor` | ei ole |
 | Lämpötila-anturi | `Alexa.TemperatureSensor` | ei ole |
+| Kosteusanturi | `Alexa.HumiditySensor` | `TemperatureSetting` (huoneen kosteus, termostaatit) |

@@ -2,7 +2,7 @@
 title: Statusmeldinger
 summary: Statusnavnene og verdiene statusnoden godtar, og hvilke grensesnitt som viser status.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Send status til en **alexa-smart-home-v3-state**-node som `msg.payload.state`, m
 | `percentage`, `percentageDelta` | et heltall fra 0 til 100, en endring fra -100 til 100 |
 | `rangeValue`, `rangeValueDelta` | et tall |
 | `temperature` | et tall, i enhetens skala |
+| `humidity` | et tall fra 0 til 100, den relative luftfuktigheten (enheter med grensesnittet Luftfuktighet) |
 | `thermostatSetPoint`, `targetSetpointDelta` | -100 til 100, et tall |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` eller `OFF`, én av modusene til enheten |
 | `lock` | `"LOCKED"` eller `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Statusnoden sjekker hver verdi før den sender den. En verdi utenfor disse regle
 
 Navnene som slutter på Delta, endrer den lagrede verdien, så tjenesten trenger en verdi først.
 
+`percentage` er grensesnittet Prosent, for eksempel hastigheten til en vifte. Det er ikke luftfuktighet: send `humidity` for det. `humidity` krever versjon 0.6.0 av Node-RED-nodene.
+
 ## Hvilke grensesnitt som viser status {#support}
 
 | Grensesnitt | Alexa-appen | Google Home |
 |---|---|---|
 | Strøm, Lysstyrke, Farge, Fargetemperatur, Lås, Område, Termostat, Kontaktsensor | Ja | Ja |
 | Prosent, Bevegelsessensor, Temperatursensor | Ja | Nei |
+| Fuktighetssensor | Ja | Bare termostater |
 | Inngang, Høyttaler | Nei | Ja |
 | Kanal, Avspilling, Scene, Høyttaler (enkel) | Nei | Nei |
 
-Status for Område når bare fram til Google for persienner, vifter og termostater. For en termostat viser Google også romtemperaturen hvis du sender `temperature`.
+Status for Område når bare fram til Google for persienner, vifter og termostater. For en termostat viser Google også romtemperaturen hvis du sender `temperature`, og luftfuktigheten hvis du også sender `humidity`.

@@ -2,7 +2,7 @@
 title: "Luci: accensione, spegnimento e luminosità"
 summary: Accendi e spegni una luce, regolane la luminosità e mostrane lo stato nelle app Alexa e Google.
 order: 1
-source: 3
+source: 4
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Ogni messaggio contiene anche `msg.name` (il nome del dispositivo) e `msg.acknow
 
 ## Mostrare lo stato della luce {#state}
 
-Il flow invia ogni comando anche al nodo di stato, così le app Alexa e Google mostrano la luce accesa o spenta e con la luminosità impostata. Per "più luminosa" e "abbassa", il nodo di stato aggiunge la variazione all'ultima luminosità che ha segnalato. Dopo l'avvio di Node-RED non conosce ancora la luminosità, quindi quando puoi segnala dal tuo flow la luminosità reale della luce (consulta [Segnalare lo stato](/help/state/report-state)).
+Il flow invia ogni comando anche al nodo di stato, così le app Alexa e Google mostrano la luce accesa o spenta e con la luminosità impostata. Per "più luminosa" e "abbassa", il nodo di stato aggiunge la variazione all'ultima luminosità che ha segnalato. Con la versione 0.6.0 dei nodi Node-RED conserva quella luminosità quando fai un deploy, e dopo l'avvio di Node-RED usa l'ultima luminosità che il servizio ha, una volta ricevuto l'elenco dei dispositivi. Quando puoi, segnala dal tuo flow la luminosità reale della luce (consulta [Segnalare lo stato](/help/state/report-state)).

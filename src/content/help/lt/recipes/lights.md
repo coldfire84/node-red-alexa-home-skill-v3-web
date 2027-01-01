@@ -2,7 +2,7 @@
 title: "Šviestuvai: įjungti, išjungti ir ryškumas"
 summary: Įjunkite ir išjunkite šviestuvą, nustatykite jo ryškumą ir rodykite jo būseną Alexa ir Google programėlėse.
 order: 1
-source: 3
+source: 4
 related: recipes/colour-lights, state/report-state, devices/types
 device: BrightnessController
 ---
@@ -44,4 +44,4 @@ Kiekviename pranešime taip pat yra `msg.name` (įrenginio pavadinimas) ir `msg.
 
 ## Šviestuvo būsenos rodymas {#state}
 
-Srautas kiekvieną komandą siunčia ir būsenos mazgui, todėl Alexa ir Google programėlės rodo, ar šviestuvas įjungtas ar išjungtas ir kokį ryškumą nustatėte. Komandoms „brighter“ ir „dim“ būsenos mazgas prideda pakeitimą prie paskutinio savo pranešto ryškumo. Paleidus Node-RED, jis ryškumo dar nežino, todėl, kai galite, praneškite tikrąjį šviestuvo ryškumą iš savo srauto (žr. [būsenos pranešimai](/help/state/report-state)).
+Srautas kiekvieną komandą siunčia ir būsenos mazgui, todėl Alexa ir Google programėlės rodo, ar šviestuvas įjungtas ar išjungtas ir kokį ryškumą nustatėte. Komandoms „brighter“ ir „dim“ būsenos mazgas prideda pakeitimą prie paskutinio savo pranešto ryškumo. Su Node-RED mazgų versija 0.6.0 jis išsaugo tą ryškumą, kai diegiate (Deploy), o paleidus Node-RED naudoja paskutinį paslaugos turimą ryškumą, kai tik gauna įrenginių sąrašą. Kai galite, praneškite tikrąjį šviestuvo ryškumą iš savo srauto (žr. [būsenos pranešimai](/help/state/report-state)).

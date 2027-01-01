@@ -2,7 +2,7 @@
 title: Ierīču veidi un ko atbalsta katrs asistents
 summary: Izvēlieties pareizo veidu un saskarnes un uzziniet, ko ar tām dara Alexa un Google.
 order: 1
-source: 5
+source: 6
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -27,7 +27,7 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Skaļrunis | Jā | Jā | Pastiprinātāji un skaļruņi |
 | Kontakta sensors | Jā | Jā | Durvis un logi |
 | Kustības sensors | Jā | Nē | Kustības detektori |
-| Temperatūras sensors | Jā | Nē | Telpas vai āra temperatūra |
+| Temperatūras/mitruma sensors | Jā | Nē | Telpas vai āra temperatūra un mitrums |
 | Papildu/ cits | Jā | Nē | Viss pārējais (tikai Alexa) |
 
 ## Saskarnes {#interfaces}
@@ -51,17 +51,19 @@ Alexa saņem visas saskarnes. Google saņem saskarnes, kurām ir atbilstoša Goo
 | Kontakta sensors | "Is Kitchen Window open?" | Jā | Jā |
 | Kustības sensors | Palaiž Alexa rutīnu | Jā | Nē |
 | Temperatūras sensors | "What is the temperature in the Lounge?" | Jā | Nē |
+| Mitruma sensors | Parādīts kopā ar ierīci; Alexa tam nenorāda nevienu balss pieprasījumu | Jā | Tikai termostatiem |
 
 Node-RED mezglu versija 0.5.0 nodod jūsu plūsmai katru šīs tabulas komandu neatkarīgi no tā, kurš asistents to sūta. Ko saņemat, skatiet [katras saskarnes ziņojumos](/help/reference/messages). Ievažu nosaukumi ir sadaļā [Televizori un uztvērēji](/help/recipes/locks-scenes-media#inputs).
 
 ## Kas jāzina {#notes}
 
-- **Termostatiem** ir viena mērķa temperatūra. Termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti. Tiem vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Google vienmēr izmanto Celsija grādus neatkarīgi no iestatītās skalas, tāpēc termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
+- **Termostatiem** ir viena mērķa temperatūra. Termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti. Tiem vajadzīgs režīms Apsilde vai Dzesēšana (Alexa pieprasa vienu no tiem). Temperatūras jūsu plūsmā nonāk ierīces skalā – gan no Alexa, gan no Google. Fārenheita termostatam, ko izmantojat ar Google, vajadzīga Node-RED mezglu versija 0.6.0.
 - **Diapazons** žalūzijām ir no 0 (aizvērts) līdz 100 (atvērts), citām ierīcēm no 0 līdz 10: zems (1), vidējs (5) un augsts (10).
 - **Rādīt kā aizkaru Google Home** (Iekšējās žalūzijas) nosūta žalūzijas uz Google kā aizkaru, kas pieņem tās pašas komandas. Alexa joprojām saņem žalūzijas.
 - **Krāsu temperatūrai** vajadzīgs diapazons veselos kelvinos no 1000 līdz 10000. Alexa nosauktie toņi ir no 2200 (silti balts) līdz 7000 (vēsi balts).
 - **Skaļrunim (vienkāršam)** nevar iestatīt skaļumu. Alexa to palielina vai samazina soļos.
 - **Sensori** nepieņem komandas. Ieslēdziet **Ziņot stāvokli** un sūtiet to stāvokli no savas plūsmas.
+- **Mitrums** var tikt pievienots temperatūras sensoram vai termostatam. Tam vajadzīga Node-RED mezglu versija 0.6.0, kas sūta `humidity` pakalpojumam.
 - Alexa funkcijas atšķiras atkarībā no valsts un valodas. Amazon tās uzskaita savā [saskarņu sarakstā](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
 ## Nosaukumi Alexa un Google dokumentācijā {#names}
@@ -87,3 +89,4 @@ Amazon un Google katrai saskarnei ir savs nosaukums. Pēc šiem nosaukumiem mekl
 | Kontakta sensors | `Alexa.ContactSensor` | `OpenClose` |
 | Kustības sensors | `Alexa.MotionSensor` | nav |
 | Temperatūras sensors | `Alexa.TemperatureSensor` | nav |
+| Mitruma sensors | `Alexa.HumiditySensor` | `TemperatureSetting` (telpas mitrums, termostati) |

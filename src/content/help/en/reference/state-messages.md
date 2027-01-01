@@ -2,7 +2,7 @@
 title: State messages
 summary: The state names and values the state node accepts, and which interfaces show state.
 order: 2
-revision: 3
+revision: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Send state to an **alexa-smart-home-v3-state** node as `msg.payload.state`, with
 | `percentage`, `percentageDelta` | a whole number from 0 to 100, a change from -100 to 100 |
 | `rangeValue`, `rangeValueDelta` | a number |
 | `temperature` | a number, in the device's scale |
+| `humidity` | a number from 0 to 100, the relative humidity (devices with the Humidity interface) |
 | `thermostatSetPoint`, `targetSetpointDelta` | -100 to 100, a number |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` or `OFF`, one of the device's modes |
 | `lock` | `"LOCKED"` or `"UNLOCKED"` |
@@ -34,13 +35,16 @@ The state node checks each value before it sends it. A value outside these rules
 
 The names ending in Delta change the stored value, so the service needs a value first.
 
+`percentage` is the Percentage interface, such as a fan's speed. It is not humidity: send `humidity` for that. Version 0.6.0 of the Node-RED nodes is needed for `humidity`.
+
 ## Which interfaces show state {#support}
 
 | Interface | Alexa app | Google Home |
 |---|---|---|
 | Power, Brightness, Colour, Colour temperature, Lock, Range, Thermostat, Contact sensor | Yes | Yes |
 | Percentage, Motion sensor, Temperature sensor | Yes | No |
+| Humidity sensor | Yes | Thermostats only |
 | Input, Speaker | No | Yes |
 | Channel, Playback, Scene, Speaker (basic) | No | No |
 
-Range state reaches Google for blinds, fans and thermostats only. For a thermostat, Google also shows the room temperature if you send `temperature`.
+Range state reaches Google for blinds, fans and thermostats only. For a thermostat, Google also shows the room temperature if you send `temperature`, and the humidity if you send `humidity` as well.

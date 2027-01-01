@@ -2,14 +2,16 @@
 title: "Termostati: temperatūra un režīms"
 summary: Iestatiet mērķa temperatūru un režīmu un rādiet telpas temperatūru.
 order: 4
-source: 2
+source: 3
 related: devices/types, state/report-state, reference/state-messages
 ---
 
-**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats (pievienojiet Temperatūras sensors, lai ziņotu telpas temperatūru). Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**. Termostatam ir viena mērķa temperatūra: termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti.
+**Ierīces veids:** Termostats/ HVAC. **Saskarne:** Termostats (pievienojiet Temperatūras sensors un Mitrums, lai ziņotu telpas temperatūru un mitrumu; Google rāda abus). Izvēlieties režīmus, kas ir jūsu apkurei; Apsilde vai Dzesēšana ir obligāts. Ieslēdziet **Ziņot stāvokli**. Termostatam ir viena mērķa temperatūra: termostati ar atsevišķām apsildes un dzesēšanas mērķa temperatūrām netiek atbalstīti.
+
+Google rāda mitrumu tikai tad, kamēr termostats ziņo savu režīmu, mērķa temperatūru un telpas temperatūru.
 
 ```warning
-Google vienmēr izmanto Celsija grādus neatkarīgi no ierīcei iestatītās skalas. Termostatam, ko vadāt ar Google, izmantojiet Celsija skalu.
+Fārenheita termostatam, ko izmanto ar Google, vajadzīga Node-RED mezglu versija 0.6.0, kas Google komandas apzīmē ar ierīces skalu.
 ```
 
 ## Ko varat teikt {#say}
@@ -42,7 +44,7 @@ Funkcija atceras mērķa temperatūru un režīmu, ziņo tos kā stāvokli un no
 | "raise the temperature" (tikai Alexa) | `AdjustTargetTemperature` | `1` vai `-1` |
 | "set to heat" | `SetThermostatMode` | `HEAT`, `COOL`, `AUTO`, `ECO`, `OFF` vai `ON` (tikai Google) |
 
-Temperatūras komandās ir arī `msg.temperatureScale`: no Alexa `CELSIUS` vai `FAHRENHEIT`, no Google vienmēr `CELSIUS`. Temperatūra ārpus ierīcei iestatītā diapazona tiek noraidīta, pirms tā nonāk jūsu plūsmā; relatīvas izmaiņas netiek pārbaudītas, tāpēc funkcijā ievērojiet savas apkures robežas.
+Temperatūras no Alexa un Google pienāk pašas ierīces skalā, un `msg.temperatureScale` ir iestatīts uz `CELSIUS` vai `FAHRENHEIT`. Pakalpojums pārrēķina pieprasījumu otrā skalā, noapaļojot līdz tuvākajai Celsija grāda pusei vai veselam Fārenheita grādam. Temperatūra ārpus ierīcei iestatītā diapazona tiek noraidīta, pirms tā nonāk jūsu plūsmā. Arī izmaiņa tiek pārbaudīta, tiklīdz pakalpojums zina mērķa temperatūru, tāpēc ziņojiet to no savas plūsmas.
 
 ## Režīms Ieslēgts {#on}
 

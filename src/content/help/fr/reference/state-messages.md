@@ -2,7 +2,7 @@
 title: Messages d'état
 summary: Les noms et valeurs d'état qu'accepte le nœud d'état, et les interfaces qui affichent un état.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Envoyez l'état à un nœud **alexa-smart-home-v3-state** dans `msg.payload.stat
 | `percentage`, `percentageDelta` | un nombre entier de 0 à 100, une variation de -100 à 100 |
 | `rangeValue`, `rangeValueDelta` | un nombre |
 | `temperature` | un nombre, dans l'unité de l'appareil |
+| `humidity` | un nombre de 0 à 100, l'humidité relative (appareils avec l'interface Humidité) |
 | `thermostatSetPoint`, `targetSetpointDelta` | -100 à 100, un nombre |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` ou `OFF`, l'un des modes de l'appareil |
 | `lock` | `"LOCKED"` ou `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Le nœud d'état vérifie chaque valeur avant de l'envoyer. Une valeur qui ne re
 
 Les noms qui se terminent par Delta modifient la valeur enregistrée : le service a donc d'abord besoin d'une valeur.
 
+`percentage` correspond à l'interface Pourcentage, par exemple la vitesse d'un ventilateur. Ce n'est pas l'humidité : envoyez `humidity` pour cela. La version 0.6.0 des nœuds Node-RED est nécessaire pour `humidity`.
+
 ## Quelles interfaces affichent un état {#support}
 
 | Interface | Application Alexa | Google Home |
 |---|---|---|
 | Alimentation, Luminosité, Couleur, Température de couleur, Serrure, Plage, Thermostat, Capteur de contact | Oui | Oui |
 | Pourcentage, Détecteur de mouvement, Capteur de température | Oui | Non |
+| Capteur d'humidité | Oui | Thermostats uniquement |
 | Entrée, Enceinte | Non | Oui |
 | Chaîne, Lecture, Scène, Enceinte (basique) | Non | Non |
 
-L'état de la plage n'arrive à Google que pour les stores, les ventilateurs et les thermostats. Pour un thermostat, Google affiche aussi la température de la pièce si vous envoyez `temperature`.
+L'état de la plage n'arrive à Google que pour les stores, les ventilateurs et les thermostats. Pour un thermostat, Google affiche aussi la température de la pièce si vous envoyez `temperature`, ainsi que l'humidité si vous envoyez aussi `humidity`.

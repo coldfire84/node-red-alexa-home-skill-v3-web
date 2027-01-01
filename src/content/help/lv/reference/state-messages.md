@@ -2,7 +2,7 @@
 title: Stāvokļa ziņojumi
 summary: Stāvokļu nosaukumi un vērtības, ko pieņem stāvokļa mezgls, un kuras saskarnes rāda stāvokli.
 order: 2
-source: 3
+source: 4
 related: state/report-state, troubleshoot/wrong-state
 ---
 
@@ -17,6 +17,7 @@ Sūtiet stāvokli mezglam **alexa-smart-home-v3-state** kā `msg.payload.state` 
 | `percentage`, `percentageDelta` | vesels skaitlis no 0 līdz 100, izmaiņa no -100 līdz 100 |
 | `rangeValue`, `rangeValueDelta` | skaitlis |
 | `temperature` | skaitlis ierīces skalā |
+| `humidity` | skaitlis no 0 līdz 100, relatīvais mitrums (ierīces ar saskarni Mitrums) |
 | `thermostatSetPoint`, `targetSetpointDelta` | no -100 līdz 100, skaitlis |
 | `thermostatMode` | `AUTO`, `COOL`, `ECO`, `EM_HEAT`, `HEAT` vai `OFF`, viens no ierīces režīmiem |
 | `lock` | `"LOCKED"` vai `"UNLOCKED"` |
@@ -34,13 +35,16 @@ Stāvokļa mezgls pārbauda katru vērtību, pirms to sūta. Vērtība, kas neat
 
 Nosaukumi, kas beidzas ar Delta, maina saglabāto vērtību, tāpēc pakalpojumam vispirms vajadzīga vērtība.
 
+`percentage` ir saskarne Procenti, piemēram, ventilatora ātrums. Tas nav mitrums: tam sūtiet `humidity`. `humidity` vajadzīga Node-RED mezglu versija 0.6.0.
+
 ## Kuras saskarnes rāda stāvokli {#support}
 
 | Saskarne | Alexa lietotne | Google Home |
 |---|---|---|
 | Barošana, Spilgtums, Krāsa, Krāsu temperatūra, Slēdzene, Diapazons, Termostats, Kontakta sensors | Jā | Jā |
 | Procenti, Kustības sensors, Temperatūras sensors | Jā | Nē |
+| Mitruma sensors | Jā | Tikai termostatiem |
 | Ievade, Skaļrunis | Nē | Jā |
 | Kanāls, Atskaņošana, Aina, Skaļrunis (vienkāršs) | Nē | Nē |
 
-Diapazona stāvoklis Google sasniedz tikai žalūzijām, ventilatoriem un termostatiem. Termostatam Google rāda arī telpas temperatūru, ja sūtāt `temperature`.
+Diapazona stāvoklis Google sasniedz tikai žalūzijām, ventilatoriem un termostatiem. Termostatam Google rāda arī telpas temperatūru, ja sūtāt `temperature`, un mitrumu, ja sūtāt arī `humidity`.
