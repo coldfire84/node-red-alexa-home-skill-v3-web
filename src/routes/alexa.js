@@ -99,8 +99,13 @@ router.get(
         endpoints: devs.length,
       });
       // One account's list: never kept in a shared cache, and checked
-      // again before a private one reuses it (a 304 carries the revision)
-      res.set('Cache-Control', 'private, no-cache');
+      // again before a private one reuses it (a 304 carries the revision).
+      // The add-in's list carries stored state (bridge-details.js), so it
+      // is not stored at all
+      res.set(
+        'Cache-Control',
+        basic ? 'private, no-store' : 'private, no-cache'
+      );
       res.vary('Authorization');
       if (revision !== undefined)
         res.set('X-Devices-Revision', String(revision));

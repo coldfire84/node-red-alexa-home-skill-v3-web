@@ -20,6 +20,7 @@ const {
   changeForDevice,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
+const { bridgeDetails } = require('./bridge-details');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
 // Per-account history (only with RECORD_TRAFFIC=1), loaded when used
@@ -393,12 +394,16 @@ const queryDeviceStateAsync = async (device) => {
 // not changed), devices still unsendable (no usable name) left out, and at
 // most 300 (Amazon's limit per customer). The counts are logged with an
 // account reference (options.user). { all: true } builds every device as
-// stored, in the order given, for the Node-RED add-in's device list.
+// stored, in the order given, for the Node-RED add-in's device list,
+// each with its `bridge` details (bridge-details.js) when it has any.
 const buildEndpointsAsync = async (devices, options = {}) => {
   var endpoints = [];
   if (options.all) {
     for (let device of devices) {
-      endpoints.push(await buildEndpointAsync(device));
+      var endpoint = await buildEndpointAsync(device);
+      var bridge = bridgeDetails(device);
+      if (bridge) endpoint.bridge = bridge;
+      endpoints.push(endpoint);
     }
     return endpoints;
   }

@@ -19,6 +19,7 @@ const splitChanged = alexaFunc.splitChanged;
 const motionGap = require('./motion-report-gap');
 const homegraph = require('./homegraph');
 const humidity = require('./humidity');
+const { isValidState } = require('./state-checks');
 const gHomeSendState = gHomeFunc.sendStateAsync;
 const gHomeQueryDeviceState = gHomeFunc.queryDeviceStateAsync;
 const alexaSendState = alexaFunc.sendStateAsync;
@@ -333,11 +334,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     // Based on payload contents build revised state, keeping elements which have not changed
     if (payload.state.hasOwnProperty('brightness')) {
       // Brightness, with validation
-      if (
-        typeof payload.state.brightness == 'number' &&
-        payload.state.brightness >= 0 &&
-        payload.state.brightness <= 100
-      ) {
+      if (isValidState('brightness', payload.state.brightness)) {
         dev.state.brightness = payload.state.brightness;
       } else {
         alerts.push(
@@ -396,11 +393,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     }
     if (payload.state.hasOwnProperty('colorTemperature')) {
       // ColorTemperature, with validation
-      if (
-        typeof payload.state.colorTemperature == 'number' &&
-        payload.state.colorTemperature >= 0 &&
-        payload.state.colorTemperature <= 10000
-      ) {
+      if (isValidState('colorTemperature', payload.state.colorTemperature)) {
         dev.state.colorTemperature = payload.state.colorTemperature;
         delete dev.state.colorBrightness;
         delete dev.state.colorHue;
@@ -508,11 +501,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     }
     if (payload.state.hasOwnProperty('percentage')) {
       // Percentage, with validation
-      if (
-        typeof payload.state.percentage == 'number' &&
-        payload.state.percentage >= 0 &&
-        payload.state.percentage <= 100
-      ) {
+      if (isValidState('percentage', payload.state.percentage)) {
         dev.state.percentage = payload.state.percentage;
       } else {
         alerts.push(
@@ -580,7 +569,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     }
     if (payload.state.hasOwnProperty('rangeValue')) {
       // Range Value, with basic validation
-      if (typeof payload.state.rangeValue == 'number') {
+      if (isValidState('rangeValue', payload.state.rangeValue)) {
         dev.state.rangeValue = payload.state.rangeValue;
       } else {
         alerts.push(
@@ -635,7 +624,9 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
       } else if (payload.state.hasOwnProperty('thermostatSetPoint')) {
         // Stored even when none was stored before (a device saved without
         // one could otherwise never get a setpoint)
-        if (typeof payload.state.thermostatSetPoint == 'number') {
+        if (
+          isValidState('thermostatSetPoint', payload.state.thermostatSetPoint)
+        ) {
           // Thermostat Set Point, with basic validation
           newTemp = payload.state.thermostatSetPoint;
         } else {
@@ -735,7 +726,7 @@ const applyDeviceState = async (username, endpointId, payload, key) => {
     }
     if (payload.state.hasOwnProperty('volume')) {
       // Volume, with basic validation
-      if (typeof payload.state.volume == 'number') {
+      if (isValidState('volume', payload.state.volume)) {
         dev.state.volume = payload.state.volume;
       } else {
         alerts.push(
