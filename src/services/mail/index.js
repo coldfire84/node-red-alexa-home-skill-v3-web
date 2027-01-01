@@ -30,8 +30,6 @@ const kinds = require('./kinds');
 const queue = require('./queue');
 const MailMessage = require('../../models/mail-message');
 const { createSender } = require('./sender');
-const notifications = require('../notifications');
-const { timeText } = notifications;
 
 // Sent and failed by lane since start, and what the limits held back
 const stats = {
@@ -39,42 +37,24 @@ const stats = {
   operational: { sent: 0, failed: 0, limited: 0 },
 };
 
+// Where the sender's alerts go (mail.backlog, mail.failing): none until
+// services/mail-alerts.js gives the notifications module, so this package
+// never requires it
+const NO_ALERTS = Object.freeze({ notify() {}, resolve() {} });
+let alerts = NO_ALERTS;
+/** Sends the sender's alerts to notifications (services/mail-alerts.js). */
+function useNotifications(notifications) {
+  alerts = notifications || NO_ALERTS;
+}
+
 const sender = createSender({
+  notifications: () => alerts,
   onFinish: (message, state) => {
     const lane = stats[message.lane];
     if (!lane) return;
     if (state === 'sent') lane.sent += 1;
     else if (state === 'failed') lane.failed += 1;
   },
-});
-
-notifications.defineType('mail.backlog', {
-  severity: 'warning',
-  facts: { since: 'date' },
-  link: '/admin/mail',
-  linkText: 'Open Mail',
-  subject: () => 'Mail: account emails are waiting',
-  summary: (f) =>
-    'Account emails have been waiting in the mail queue since ' +
-    timeText(f.since) +
-    '.',
-  text: (f) =>
-    'Account emails (sign-up, verification, password reset) have been waiting in the mail queue since ' +
-    timeText(f.since) +
-    '. Check Admin, Mail.',
-});
-notifications.defineType('mail.failing', {
-  severity: 'warning',
-  facts: { count: 'number' },
-  link: '/admin/mail',
-  linkText: 'Open Mail',
-  subject: () => 'Mail: the mail server is not taking email',
-  summary: (f) =>
-    'The mail server did not take the last ' + f.count + ' emails.',
-  text: (f) =>
-    'The mail server did not take the last ' +
-    f.count +
-    ' emails. They are tried again. Check the mail settings and Admin, Mail.',
 });
 
 function previewSkip(kind) {
@@ -178,6 +158,7 @@ module.exports = {
   send,
   sendAndWait,
   mailerClass,
+  useNotifications,
   stats,
   start: () => (preview.enabled() ? Promise.resolve() : sender.startAsync()),
   stopAsync: () => sender.stopAsync(),

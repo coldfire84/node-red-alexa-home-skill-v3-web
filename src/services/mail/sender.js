@@ -55,6 +55,8 @@ const NOT_SENT = new Set(['cancelled', 'suppressed', 'expired']);
 // Failures the mail server certainly did not take (as before the queue,
 // one that may have gone keeps its place)
 const CERTAINLY_NOT_TAKEN = new Set(['refused', 'limit', 'failed']);
+// No alerts, until a notifications module is given
+const NO_ALERTS = Object.freeze({ notify() {}, resolve() {} });
 // Queued messages past their age limit expired in one maintenance pass
 const EXPIRE_BATCH = 100;
 
@@ -73,7 +75,8 @@ function retryDelay(attempts, d = defaults, random = Math.random) {
 function createSender({
   smtp = () => require('./smtp'),
   budget = () => mailBudget.shared(),
-  notifications = () => require('../notifications'),
+  // Where its alerts go (services/mail/index.js passes them on)
+  notifications = () => NO_ALERTS,
   clock = () => new Date(),
   // Called with (message, state) when a message reaches a final state
   onFinish = null,

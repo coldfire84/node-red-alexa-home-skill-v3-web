@@ -286,3 +286,6 @@ module.exports = {
   removeAsync,
   resetSiteCount,
 };
+
+// The signup-link email is rendered here (services/mail/kinds.js)
+require('./mail/kinds').provide(KIND, (m) => module.exports.prepareAsync(m));

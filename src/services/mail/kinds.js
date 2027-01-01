@@ -18,14 +18,25 @@
 // by the sender only while the caller waits: never stored. Another
 // feature that sends mail adds one kind here and calls mail.send() or
 // mail.sendAndWait().
+//
+// A kind whose email a feature renders (sign-up, account mail, email
+// change) names it here; the feature module gives its prepare with
+// provide(name, fn) when it loads, so this package never requires a
+// feature (app.js loads them before the sender starts).
 ///////////////////////////////////////////////////////////////////////////
 const defaults = require('../../config/mail-defaults');
 
 const NOT_NEEDED = Symbol('not needed');
 const { HOUR_MS, DAY_MS } = defaults;
 
-const accountMail = () => require('../account-mail');
-const emailChange = () => require('../email-change');
+// The prepare functions the features provide, by kind
+const providers = new Map();
+/** A prepare that calls the one provided for name. */
+const provided = (name) => (message, context) => {
+  const prepare = providers.get(name);
+  if (!prepare) throw new TypeError('no prepare provided for mail kind ' + name);
+  return prepare(message, context);
+};
 
 /** A kind whose caller gives the body and waits for the outcome. */
 const held = (lane, maxAgeMs, extra = {}) =>
@@ -51,7 +62,7 @@ const KINDS = {
     maxAgeMs: defaults.SIGNUP_LINK_LIFETIME_MS,
     honoursSuppression: true,
     admission: 'signup-link',
-    prepare: (m) => require('../signup').prepareAsync(m),
+    prepare: provided('signup-link'),
   },
   // "You already have an account", for a sign-up with an address that has
   // one
@@ -61,7 +72,7 @@ const KINDS = {
     maxAgeMs: defaults.SIGNUP_LINK_LIFETIME_MS,
     honoursSuppression: true,
     admission: 'exists',
-    prepare: (m) => accountMail().prepareExistingAsync(m),
+    prepare: provided('signup-existing'),
   },
   // Verification of a new account's address, and its resend
   verify: {
@@ -71,7 +82,7 @@ const KINDS = {
     honoursSuppression: true,
     admission: 'verify',
     reserved: true,
-    prepare: (m) => accountMail().prepareVerificationAsync(m),
+    prepare: provided('verify'),
   },
   // Verification of a changed address
   'verify-change': {
@@ -81,7 +92,7 @@ const KINDS = {
     honoursSuppression: true,
     reserved: true,
     params: ['revision'],
-    prepare: (m) => emailChange().prepareVerificationAsync(m),
+    prepare: provided('verify-change'),
   },
   // Lost password: the reset link, or the note for an address two
   // accounts share (sent as reset-help)
@@ -92,7 +103,7 @@ const KINDS = {
     honoursSuppression: true,
     admission: 'reset',
     reserved: true,
-    prepare: (m) => accountMail().prepareResetAsync(m),
+    prepare: provided('reset'),
   },
   'reset-help': {
     lane: 'account',
@@ -112,7 +123,7 @@ const KINDS = {
     maxAgeMs: 3 * DAY_MS,
     honoursSuppression: true,
     params: ['username'],
-    prepare: (m) => accountMail().prepareDeletedAsync(m),
+    prepare: provided('deleted'),
   },
   // Service mail: each job keeps its own claims, pace and caps
   inactive: held('operational', HOUR_MS),
@@ -135,4 +146,10 @@ function define(name, kind) {
   KINDS[name] = kind;
 }
 
-module.exports = { get, define, KINDS, NOT_NEEDED };
+/** Gives the prepare of a kind named here (a feature, when it loads). */
+function provide(name, prepare) {
+  get(name);
+  providers.set(name, prepare);
+}
+
+module.exports = { get, define, provide, KINDS, NOT_NEEDED };

@@ -456,3 +456,11 @@ module.exports = {
   prepareDeletedAsync,
   storedAddress,
 };
+
+// The emails of these kinds are rendered here (services/mail/kinds.js);
+// through the exports, so they can be replaced in tests
+const kinds = require('./mail/kinds');
+kinds.provide('signup-existing', (m) => module.exports.prepareExistingAsync(m));
+kinds.provide('verify', (m) => module.exports.prepareVerificationAsync(m));
+kinds.provide('reset', (m) => module.exports.prepareResetAsync(m));
+kinds.provide('deleted', (m) => module.exports.prepareDeletedAsync(m));

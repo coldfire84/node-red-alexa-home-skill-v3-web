@@ -654,3 +654,8 @@ module.exports = {
   adminResettable,
   resetAdminPasswordAsync,
 };
+
+// The verify-change email is rendered here (services/mail/kinds.js)
+require('./mail/kinds').provide('verify-change', (m) =>
+  module.exports.prepareVerificationAsync(m)
+);

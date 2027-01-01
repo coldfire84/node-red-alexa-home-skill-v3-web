@@ -217,6 +217,12 @@ tasks.register(require('./services/tasks/inactive-accounts').task);
 tasks.register(require('./services/tasks/counts').refreshAnalytics);
 tasks.register(require('./services/tasks/counts').findUnusedAccounts);
 notifications.addChannel(notifications.emailChannel());
+// The mail queue's alerts (services/mail-alerts.js), and the features that
+// render its emails, loaded before the sender starts (services/mail/kinds.js)
+require('./services/mail-alerts').attach();
+require('./services/account-mail');
+require('./services/email-change');
+require('./services/signup');
 
 ///////////////////////////////////////////////////////////////////////////
 // Statistics: anonymous daily totals and Node-RED client counts
