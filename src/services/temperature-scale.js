@@ -137,8 +137,13 @@ function withinRange(values, device) {
  * { minThresholdCelsius, maxThresholdCelsius }, or undefined unless both
  * limits are numbers and min < max (the rule of device-rules.js). A
  * Fahrenheit range is converted and rounded inwards to RANGE_DECIMALS, so
- * every setpoint within it converts back within the stored range; undefined
- * when nothing is left after rounding.
+ * every setpoint within it converts back within the stored range; a limit
+ * that is a whole tenth of a degree Celsius is kept exactly. Undefined when
+ * fewer than two setpoints are left after rounding: with one (50 to 50.1
+ * F, only 10.0 C) Google is given no range (its range needs min below
+ * max) and EXECUTE takes only that setpoint; with none, EXECUTE refuses
+ * every setpoint (valueOutOfRange). Either way nothing outside the stored
+ * range is sent.
  */
 function celsiusRange(device) {
   const range =

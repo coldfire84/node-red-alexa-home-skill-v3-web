@@ -83,4 +83,24 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       }
     });
   }
+
+  await t.test('EXECUTE: a range with one setpoint in Celsius takes only it; one with none takes nothing', async () => {
+    const one = await fixtures.createDevice(user, Object.assign({ friendlyName: 'Range one', reportState: true, state: { thermostatMode: 'HEAT', thermostatSetPoint: 50, time: new Date().toISOString() } }, thermostat('FAHRENHEIT', 50, 50.1)));
+    assert.equal(scale.celsiusRange(one), undefined);
+    const exact = await setpoint(one, 10);
+    assert.equal(exact.result.status, 'SUCCESS');
+    assert.equal(exact.sent, 50);
+    for (const outside of [9.9, 10.1]) {
+      const r = await setpoint(one, outside);
+      assert.equal(r.result.errorCode, 'valueOutOfRange', 'outside ' + outside);
+      assert.equal(r.sent, undefined);
+    }
+    const none = await fixtures.createDevice(user, Object.assign({ friendlyName: 'Range none', reportState: true, state: { thermostatMode: 'HEAT', thermostatSetPoint: 50.05, time: new Date().toISOString() } }, thermostat('FAHRENHEIT', 50.02, 50.08)));
+    assert.equal(scale.celsiusRange(none), undefined);
+    for (const celsius of [10, 10.1]) {
+      const r = await setpoint(none, celsius);
+      assert.equal(r.result.errorCode, 'valueOutOfRange', 'no setpoint: ' + celsius);
+      assert.equal(r.sent, undefined);
+    }
+  });
 };
