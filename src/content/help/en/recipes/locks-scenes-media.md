@@ -2,7 +2,7 @@
 title: "Locks, scenes and media"
 summary: Lock and unlock, run scenes, and control TVs and receivers.
 order: 7
-revision: 3
+revision: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 The command is `Activate` with `msg.payload` `"ON"`. Scenes have no state: a state node ignores them.
+
+### Turning a scene off {#scene-off}
+
+Tick **Can be turned off** under Activity / scene to let people say "turn off" to the scene, to Alexa or Google. Your flow then gets `Deactivate` with `msg.payload` `"OFF"`. Your flow decides what off means, such as putting the lights back as they were. It needs version 0.5.0 of the Node-RED nodes.
 
 ## Locks {#locks}
 
@@ -39,7 +43,7 @@ Google needs a PIN for locks: see [rooms and PIN codes](/help/devices/rooms-and-
 
 Input, channel, volume and mute work with Alexa and Google. Google changes channels by number. Playback works with Alexa only.
 
-Speaker (basic) has no `SetVolume`. Alexa turns it up or down in steps.
+Speaker (basic) has no `SetVolume`. Alexa and Google turn it up or down in steps. Google also mutes it, with version 0.5.0 of the Node-RED nodes.
 
 ### Inputs {#inputs}
 

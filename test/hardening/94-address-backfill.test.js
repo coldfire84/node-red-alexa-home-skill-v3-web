@@ -47,6 +47,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const to = 'moving-' + user.username + '@new.example';
     const res = await agent.post('/account/' + user._id).set('Origin', SITE_ORIGIN).send({ email: to, country: 'GB', currentPassword: PASSWORD });
     assert.equal(res.status, 201);
+    await fixtures.mailSettled();
     assert.deepEqual((await Account.findById(user._id).lean()).addresses.sort(), [user.email.toLowerCase(), to].sort());
     const emailChange = require(path.join(SRC, 'services', 'email-change'));
     const LostPassword = require(path.join(SRC, 'models', 'lostPassword'));
@@ -286,6 +287,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const to = 'moved-' + tag + '@new.example';
     const res = await agent.post('/account/' + a._id).set('Origin', SITE_ORIGIN).send({ email: to, country: 'GB', currentPassword: PASSWORD });
     assert.equal(res.status, 201, res.text);
+    await fixtures.mailSettled();
     assert.deepEqual((await Account.findById(a._id).lean()).addresses, [to]);
     // A reset cancels the change: back to the shared address, still left out
     const link = await LostPassword.create({ user: a._id, revision: emailChange.revisionOf(await Account.findById(a._id)), passwordRevision: emailChange.passwordRevisionOf(await Account.findById(a._id)) });

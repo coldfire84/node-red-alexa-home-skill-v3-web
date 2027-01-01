@@ -1,13 +1,12 @@
 ---
 title: "Sensori: temperatura, umidità, movimento e contatto"
-summary: Invia le letture dei sensori ad Alexa, per chiederle o per avviare routine di Alexa.
+summary: Invia le letture dei sensori ad Alexa e Google, per chiederle o per avviare routine di Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Tipi di dispositivo:** Sensore di temperatura/umidità, Sensore di movimento, Sensore di contatto, ognuno con l'interfaccia dallo stesso nome. Aggiungi l'interfaccia **Umidità** a un sensore di temperatura che legge anche l'umidità. Attiva **Segnala stato** per ognuno. Google non riceve questi sensori.
-
+**Tipi di dispositivo:** Sensore di temperatura/umidità, Sensore di movimento, Sensore di contatto, ognuno con l'interfaccia dallo stesso nome. Aggiungi l'interfaccia **Umidità** a un sensore di temperatura che legge anche l'umidità. Attiva **Segnala stato** per ognuno.
 I sensori non ricevono comandi: il tuo flow invia le loro letture a un nodo di stato.
 
 ## Cosa puoi dire {#say}
@@ -20,6 +19,16 @@ I sensori non ricevono comandi: il tuo flow invia le loro letture a un nodo di s
 Amazon non elenca richieste vocali per l'umidità: Alexa riceve la lettura, e l'app Alexa la mostra insieme al dispositivo.
 
 Un sensore di movimento o di contatto può anche avviare una routine di Alexa: nell'app Alexa crea una routine e scegli il sensore in **Smart Home** quando imposti cosa la avvia.
+
+## In Google Home {#google}
+
+Google mostra i sensori di temperatura, umidità, movimento e contatto nell'app Google Home, con le loro letture. Un sensore di movimento viene mostrato come occupato o non occupato.
+
+```say
+"Hey Google, che temperatura c'è in soggiorno?"
+```
+
+Un nuovo sensore mostra una lettura solo dopo che il tuo flow ne ha inviata una. Fino ad allora Google lo mostra come non pronto.
 
 ## Il flow {#flow}
 

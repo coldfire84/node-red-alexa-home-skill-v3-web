@@ -8,16 +8,28 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const Account = require(path.join(SRC, 'models', 'account'));
   let n = 0;
   const unique = (name) => name + '-' + ++n + '-' + Date.now().toString(36) + '@new.example';
   const save = (agent, account, email) =>
-    agent.post('/account/' + account._id).set('Origin', SITE_ORIGIN).send({ email, country: 'GB', currentPassword: PASSWORD });
+    agent
+      .post('/account/' + account._id)
+      .set('Origin', SITE_ORIGIN)
+      .send({ email, country: 'GB', currentPassword: PASSWORD })
+      // The link is made and sent from the mail queue, after the answer
+      .then(async (res) => {
+        await fixtures.mailSettled();
+        return res;
+      });
   const verify = (token) => request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
   const linkTo = (address, since) => {
     const found = mail.slice(since).filter((m) => m.to === address && /^Verify/.test(m.subject));
-    return found.length ? found[found.length - 1].text : undefined;
+    return found.length ? found[found.length - 1].token : undefined;
   };
   // The check that the address is free passes, as it would for a request
   // checked at the same moment as another account's change
@@ -91,4 +103,5 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const taken = await withCheckPassing(() => save(agent, other, email));
     assert.equal(taken.status, 400);
   });
+  legacyForm.reset();
 };

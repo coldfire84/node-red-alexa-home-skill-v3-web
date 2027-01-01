@@ -307,7 +307,10 @@ function expireCommands() {
         usage.settle(waiting, 'timeout');
         // No answer at all: the account's Node-RED may not be there
         // (services/fast-answers.js rule 7)
-        fastAnswers.timedOut(waiting.user);
+        fastAnswers.timedOut(waiting.user, {
+          nodeRedSeen: waiting.nodeRedSeen,
+          sentAt: waiting.timestamp,
+        });
         try {
           waiting.res.status(504).send('{"error": "timeout"}');
           logger.log(

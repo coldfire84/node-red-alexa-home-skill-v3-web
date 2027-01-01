@@ -10,7 +10,8 @@ const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
   const { Account, oauthModels, SITE_ORIGIN, PASSWORD } = fixtures;
-  const MailSend = fixtures.model('mail-send');
+  const MailAdmission = fixtures.model('mail-admission');
+  const admission = require(path.join(SRC, 'services', 'mail', 'admission'));
   const DeletionNotice = fixtures.model('deletion-notice');
   const accountDeletion = require(
     path.join(SRC, 'services', 'account-deletion')
@@ -187,7 +188,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         deletedAt: at,
         expiresAt: new Date(Date.now() + 86400000),
       });
-      await accountMail.allowAsync(u.email, 'verify');
+      await admission.admitAsync(u.email, 'verify');
       // The erasure stops just before the account record goes
       const deleteOne = Account.deleteOne;
       Account.deleteOne = async () => {
@@ -221,9 +222,11 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         'no deletion email queued'
       );
       assert.equal(
-        await MailSend.countDocuments({ address: accountMail.keyOf(u.email) }),
+        await MailAdmission.countDocuments({
+          _id: new RegExp('^' + accountMail.keyOf(u.email) + '\\|'),
+        }),
         0,
-        'no send records'
+        'no limit records'
       );
     }
   );

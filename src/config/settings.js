@@ -78,6 +78,11 @@ const TABLE = [
   { name: 'MAIL_USER', type: 'text', show: 'set', about: 'SMTP login, and the From address when MAIL_FROM is not set.' },
   { name: 'MAIL_PASSWORD', type: 'text', secret: true, about: 'SMTP password.' },
   { name: 'MAIL_FROM', type: 'email', show: 'value', about: 'From address of email. Unset: MAIL_USER.' },
+  { name: 'MAIL_PORT', type: 'port', default: 465, show: 'value', about: 'SMTP port. Unset: 465.' },
+  { name: 'MAIL_SECURE', type: 'bool', default: true, show: 'value', about: 'true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent.' },
+  { name: 'MAIL_PLAINTEXT_LOCAL', type: 'bool', default: false, show: 'value', about: 'Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start.' },
+  { name: 'MAIL_PER_SECOND', type: 'whole', min: 1, show: 'value', about: 'Emails a second, at most. Unset: 1.' },
+  { name: 'MAIL_SIGNUP_PER_HOUR', type: 'whole', min: 1, show: 'value', about: 'Sign-up link emails in any hour, site-wide, at most. Unset: 20.' },
   { name: 'MAIL_HOURLY_LIMIT', type: 'whole', min: 1, show: 'value', about: 'Emails in any hour, at most. Unset: 45.' },
   { name: 'MAIL_OPERATIONAL_PER_HOUR', type: 'whole', show: 'value', about: 'Emails an hour the scheduled tasks may use, below MAIL_HOURLY_LIMIT. Unset: 30.' },
   { name: 'MAIL_LIMIT_SECRET', type: 'text', secret: true, about: 'Keys the per-address email limits. Unset: COOKIE_SECRET.' },
@@ -90,10 +95,12 @@ const TABLE = [
   { name: 'BROKER_ACL_CACHE_SECONDS', type: 'whole', default: 30, show: 'value', about: "The broker's auth cache, for scripts/narrow-broker-acls.js." },
   // Feature flags: overrides only (config/flags.js)
   { name: 'FLAG_OVERRIDES', type: 'text', show: 'value', about: 'Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin.' },
+  { name: 'FEATURE_TEST_ACCOUNTS', type: 'text', show: 'set', about: 'User names, comma-separated, that get every account feature at its fullest setting. Set on the server only.' },
 ];
 
 // Retired names: reported once at start-up and ignored
 const LEGACY = {
+  GOOGLE_SENSORS_TEST_ACCOUNTS: 'FEATURE_TEST_ACCOUNTS names the test accounts',
   RECORD_ADDIN_VERSIONS: 'the flag notice-recording decides',
   RECORD_BRIDGES: 'the flag notice-recording decides',
   RECORD_TRAFFIC: 'the flag notice-recording decides',

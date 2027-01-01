@@ -2,7 +2,7 @@
 title: "Cômodos e códigos PIN (Google)"
 summary: Sugira um cômodo ao Google Home e exija um PIN antes de o Google destrancar uma porta.
 order: 4
-source: 1
+source: 2
 contexts: device-form
 related: devices/types, start/connect-google
 ---
@@ -18,3 +18,5 @@ Ative **2FA do Google Home** e defina um PIN para que o Google peça esse códig
 - O Google pergunta qual é o seu código de segurança e você fala o PIN.
 - A Alexa não usa esse PIN. Configure os códigos de voz para fechaduras no app Alexa.
 - O PIN fica neste site: ele não é enviado ao Google nem ao Node-RED. O site confere o PIN quando o Google pede um comando.
+- O PIN tem de 4 a 8 dígitos. Um PIN definido antes desta regra continua funcionando até você mudá-lo.
+- Depois de 5 PINs errados para uma fechadura em 15 minutos, ou 20 na sua conta em um dia, o Google pausa os comandos que precisam do PIN. Meus dispositivos mostra quando eles voltam a funcionar. Um PIN novo para a fechadura tira a pausa na hora.

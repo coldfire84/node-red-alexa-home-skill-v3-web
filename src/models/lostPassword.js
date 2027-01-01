@@ -3,6 +3,8 @@ var mongoose = require('./mongoose');
 var Schema = mongoose.Schema;
 
 var LostPassword = new Schema({
+  // The SHA-256 of the link's code (services/link-tokens.js). Links sent
+  // before 0.66 hold the code itself, made by this default
   uuid: {
     type: String,
     unique: true,

@@ -21,8 +21,9 @@ const SECRET_KEYS = [
   'mqttPass',
   'hash',
   'salt',
-  // Lock PINs (Google two-factor challenge)
+  // Lock PINs, and the Google two-factor challenge that carries one
   'pin',
+  'challenge',
 ];
 // "code" is an OAuth grant code, unless it is an error or status code,
 // which stays readable: upper-case words joined by _ (INVALID_VALUE),
@@ -62,12 +63,56 @@ function stringEnd(text, start, depth) {
   return -1;
 }
 
-// The JSON value after a key: [end index, the value's text]
+// Where a JSON object or array value ends: the index after its closing
+// bracket, or the end of the text (malformed: all of the rest is the
+// value). Its strings (quoted with depth backslashes, as the key) are
+// skipped whole, so a bracket inside one never ends it early; brackets of
+// both kinds are counted, so nested values end where they close.
+const CLOSING = { '{': '}', '[': ']' };
+function bracketEnd(text, start, depth = 0) {
+  const quote = '\\'.repeat(depth) + '"';
+  let level = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text.startsWith(quote, i)) {
+      const end = stringEnd(text, i + quote.length, depth);
+      if (end < 0) return text.length;
+      i = end + quote.length - 1;
+    } else if (CLOSING[text[i]]) level++;
+    else if ((text[i] === '}' || text[i] === ']') && --level === 0)
+      return i + 1;
+  }
+  return text.length;
+}
+
+// The same outside JSON (util.inspect and similar): strings in ' or ",
+// with backslash escapes
+function looseBracketEnd(text, start) {
+  let level = 0;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) j += text[j] === '\\' ? 2 : 1;
+      if (j >= text.length) return text.length;
+      i = j;
+    } else if (CLOSING[c]) level++;
+    else if ((c === '}' || c === ']') && --level === 0) return i + 1;
+  }
+  return text.length;
+}
+
+// The JSON value after a key: [end index, the value's text]. An object or
+// array is a whole value (a PIN sent as ["1234"]); its text is replaced by
+// a string
 function jsonValue(text, start, opening, depth) {
   if (text.startsWith(opening, start)) {
     const end = stringEnd(text, start + opening.length, depth);
     if (end < 0) return [text.length, text.slice(start + opening.length)];
     return [end + opening.length, text.slice(start + opening.length, end)];
+  }
+  if (CLOSING[text[start]]) {
+    const end = bracketEnd(text, start, depth);
+    return [end, text.slice(start, end)];
   }
   const bare = BARE_VALUE.exec(text.slice(start));
   return bare ? [start + bare[0].length, bare[0]] : undefined;
@@ -91,20 +136,36 @@ function redactJsonPairs(text) {
   return out + text.slice(last);
 }
 
-// key: 'value', key: "value", key: 123 and key=value outside JSON (objects
-// printed by util.inspect, MongoDB errors, query strings)
+// key: 'value', key: "value", key: 123, key: [ ... ], key: { ... } and
+// key=value outside JSON (objects printed by util.inspect, MongoDB errors,
+// query strings)
 const LOOSE_PAIR = new RegExp(
   '(?<![\\w"\\\\])(' +
     KEYS +
-    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*)' +
+    ')(?:(\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|-?\\d[\\w.]*|[[{])' +
     '|=([^\\s&"\',;)}\\]]+))',
   'gi'
 );
 function redactLoosePairs(text) {
+  // Objects and arrays first: the whole value, to its closing bracket
+  const opening = new RegExp(LOOSE_PAIR.source, LOOSE_PAIR.flags);
+  let out = '';
+  let last = 0;
+  let match;
+  while ((match = opening.exec(text))) {
+    if (match[3] !== '[' && match[3] !== '{') continue;
+    const start = match.index + match[0].length - 1;
+    const end = looseBracketEnd(text, start);
+    out += text.slice(last, start) + "'" + REDACTED + "'";
+    last = end;
+    opening.lastIndex = end;
+  }
+  text = out + text.slice(last);
   return text.replace(LOOSE_PAIR, (match, key, colon, value, setting) => {
     if (setting !== undefined) {
       return keepsValue(key, setting) ? match : key + '=' + REDACTED;
     }
+    if (value === '[' || value === '{') return match;
     const unquoted = value.replace(/^["']|["']$/g, '');
     return keepsValue(key, unquoted)
       ? match
@@ -122,7 +183,8 @@ const AUTH_HEADER_VALUE = /\b(Bearer|Basic) [A-Za-z0-9._~+/=-]{16,}/g;
 // Credentials in URLs: scheme://user:password@host
 const URL_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^:/\s@]+:)[^@\s/]+@/gi;
 // One-time tokens in request paths (email verification, password reset)
-const PATH_TOKEN = /(\/(?:verify|change-password)\/)[^\s"?/]+/g;
+const PATH_TOKEN =
+  /(\/(?:verify|change-password|new-user\/finish)\/)[^\s"?/]+/g;
 // Google OAuth access tokens, wherever they appear
 const GOOGLE_TOKEN = /\bya29\.[A-Za-z0-9._-]+/g;
 // Login with Amazon access and refresh tokens, wherever they appear

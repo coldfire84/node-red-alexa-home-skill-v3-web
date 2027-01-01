@@ -137,12 +137,42 @@
     "country": "Kraj",
     "countryHelp": "Musi być zgodny z krajem konta Amazon, którego używasz z Alexą.",
     "password": "Hasło",
-    "passwordTitle": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
-    "passwordHelp": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Załóż konto",
     "busy": "Zakładanie konta…",
     "intro": "Potem zweryfikujesz adres e-mail i dodasz swoje urządzenia.",
     "signIn": "Zaloguj się na istniejące konto"
+  },
+  "signup": {
+    "start": {
+      "help": "Wyślemy Ci e-mailem link, którym dokończysz zakładanie konta.",
+      "agree": "Kontynuując, akceptujesz <a href=\"{{terms}}\">Warunki korzystania z usługi</a> i <a href=\"{{privacy}}\">Politykę prywatności</a>.",
+      "leaveEmpty": "Zostaw to pole puste",
+      "submit": "Dalej"
+    },
+    "sent": {
+      "heading": "Sprawdź pocztę",
+      "sentTo": "Wysłaliśmy e-mail z linkiem do dokończenia zakładania konta na adres:",
+      "existing": "Jeśli z tym adresem jest już powiązane konto, w e-mailu znajdziesz informację, jak się zalogować.",
+      "validity": "Link działa przez 12 godzin, jeden raz.",
+      "spam": "Nie ma go w skrzynce odbiorczej? Sprawdź folder spamu. Po 15 minutach możesz poprosić o kolejny e-mail.",
+      "again": "Wyślij e-mail ponownie",
+      "different": "Użyj innego adresu e-mail"
+    },
+    "finish": {
+      "heading": "Dokończ zakładanie konta",
+      "usernameHelp": "Służy do logowania i do połączenia Node-RED. Użyj od 5 do 15 małych liter, cyfr i łączników. Nie można jej później zmienić.",
+      "password": "Utwórz hasło",
+      "passwordHelp": "Użyj co najmniej {{min}} znaków. Dobrze sprawdza się kilka słów, które łatwo zapamiętasz. Spacje są dozwolone.",
+      "countryHelp": "Dzięki temu wysyłamy aktualizacje Twoich urządzeń do właściwego regionu Alexa.",
+      "addressTaken": "Z tym adresem e-mail jest już powiązane konto. Zaloguj się lub zresetuj hasło."
+    },
+    "expired": {
+      "heading": "Ten link wygasł lub został już użyty",
+      "validity": "Linki działają przez 12 godzin, jeden raz.",
+      "again": "Zacznij od nowa",
+      "signIn": "Jeśli konto jest już założone, <a href=\"{{url}}\">zaloguj się</a>."
+    },
+    "ready": "Twoje konto jest gotowe. Użyj nazwy użytkownika i hasła w ustawieniach dodatku Node-RED. Aby korzystać z Alexy lub Google Home, połącz konto w aplikacji Alexa lub w aplikacji Google Home."
   },
   "verify": {
     "heading": "Zweryfikuj konto",
@@ -175,7 +205,6 @@
     "new": "Nowe hasło",
     "confirm": "Potwierdź nowe hasło",
     "confirmTitle": "Wpisz nowe hasło ponownie.",
-    "help": "Co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfra lub symbol.",
     "submit": "Zapisz hasło",
     "busy": "Zapisywanie hasła…",
     "headingSignedIn": "Zmień hasło",
@@ -474,7 +503,10 @@
         "now": "Teraz",
         "noPeriods": "Nie był online w ciągu ostatnich 7 dni"
       }
-    }
+    },
+    "pinPaused": "Google wstrzymało polecenia wymagające kodu PIN dla {{name}} po zbyt wielu błędnych kodach PIN. Zadziałają ponownie od {{time}}. Możesz też zmienić kod PIN, aby od razu zdjąć blokadę.",
+    "pinPausedAccount": "Google wstrzymało polecenia wymagające kodu PIN na Twoim koncie po zbyt wielu błędnych kodach PIN. Zadziałają ponownie od {{time}}.",
+    "pinUnusable": "Ustaw nowy kod PIN dla {{name}}. Google nie może użyć zapisanego."
   },
   "deviceForm": {
     "title": "Konfiguracja urządzenia",
@@ -606,7 +638,11 @@
     "save": "Zapisz",
     "namingHelp": "Wskazówki dotyczące nazw",
     "typesHelp": "Jaki typ wybrać?",
-    "googleCurtain": "Pokaż jako zasłonę w Google Home"
+    "googleCurtain": "Pokaż jako zasłonę w Google Home",
+    "sceneReversible": "Można wyłączyć",
+    "sceneReversibleTip": "Powiedz „wyłącz”, aby cofnąć scenę. Twój przepływ dostaje Deactivate. Wymaga dodatku w wersji 0.5.0 lub nowszej.",
+    "pinHint": "Od 4 do 8 cyfr.",
+    "pinKept": "Kod PIN jest ustawiony. Zostaw pole puste, aby go zachować."
   },
   "client": {
     "showPassword": "Pokaż",
@@ -685,6 +721,9 @@
     },
     "cookie": {
       "invalid": "Plik cookie jest nieprawidłowy."
+    },
+    "pin": {
+      "format": "Wpisz kod PIN z 4 do 8 cyfr."
     }
   },
   "rulesHint": {
@@ -714,7 +753,8 @@
     "thermostatModes": "Tryby termostatu",
     "temperatureRange": "Zakres temperatury",
     "colorTemperatureRange": "Zakres temperatury barwowej",
-    "cookie": "Plik cookie"
+    "cookie": "Plik cookie",
+    "pin": "Kod PIN"
   },
   "linking": {
     "heading": "Połącz konto z: {{client}}",
@@ -776,10 +816,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Hasło musi mieć co najmniej 12 znaków, w tym wielkie i małe litery oraz cyfrę lub symbol.",
     "emailFormat": "Adres e-mail ma nieprawidłowy format.",
     "usernameFormat": "Nazwa użytkownika ma nieprawidłowy format.",
     "creationFailed": "Nie udało się utworzyć konta.",
+    "mailNotQueued": "Nie udało się wysłać e-maila. Spróbuj ponownie.",
     "requiredFields": "Wypełnij wszystkie pola.",
     "tokenNotFound": "Nie znaleziono tego kodu weryfikacyjnego.",
     "tokenAccountNotFound": "Z tym kodem weryfikacyjnym nie jest powiązane żadne konto.",
@@ -820,7 +860,10 @@
     "usernameHyphens": "Nazwa użytkownika musi zaczynać się i kończyć literą lub cyfrą i nie może mieć dwóch łączników obok siebie.",
     "signUpEmailFormat": "Wpisz adres e-mail w poprawnym formacie, z @ i domeną.",
     "passwordMissing": "Wpisz hasło.",
-    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie."
+    "pageExpired": "Ta strona wygasła. Odśwież ją i spróbuj ponownie.",
+    "passwordLength": "Hasło musi mieć od {{min}} do {{max}} znaków.",
+    "passwordCharacters": "Hasło nie może zawierać podziałów wiersza ani innych znaków sterujących.",
+    "passwordBreached": "To hasło pojawiło się w wycieku danych. Wybierz inne."
   },
   "email": {
     "verify": {
@@ -910,6 +953,16 @@
       "thenVerifyText": "Następnie poproś o e-mail weryfikacyjny na {{url}}",
       "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Jeśli to nie Ty, możesz zignorować tę wiadomość. Nic się nie zmieniło."
+    },
+    "signup": {
+      "subject": "Dokończ zakładanie konta {{brand}}",
+      "heading": "Dokończ zakładanie konta",
+      "asked": "Ktoś poprosił o założenie konta {{brand}} z tym adresem e-mail.",
+      "finish": "Dokończ zakładanie konta",
+      "finishText": "Aby dokończyć, otwórz ten link: {{url}}",
+      "validity": "Link działa przez 12 godzin, jeden raz.",
+      "follow": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość. Konto nie zostało założone."
     },
     "resetHelp": {
       "subject": "Resetowanie hasła {{brand}}",
@@ -1316,5 +1369,8 @@
     "bar": "Podgląd {{version}}. Ten podgląd używa rzeczywistych danych i zapisuje Twoje zmiany.",
     "label": "Podgląd",
     "noEmail": "W podglądzie e-maile nie są wysyłane."
+  },
+  "password": {
+    "rule": "Użyj co najmniej {{min}} znaków. Dobrze sprawdza się kilka słów, które łatwo zapamiętasz. Spacje są dozwolone."
   }
 }

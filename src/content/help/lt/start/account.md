@@ -1,21 +1,19 @@
 ---
-title: Susikurkite ir patvirtinkite paskyrą
-summary: Užsiregistruokite šioje svetainėje ir patvirtinkite el. pašto adresą.
+title: Susikurkite paskyrą
+summary: Įveskite el. pašto adresą, tada baikite kurti paskyrą mūsų atsiųsta nuoroda.
 order: 2
 step: 1
-source: 2
+source: 3
 contexts: register
 ---
 
 1. Puslapio viršuje pasirinkite **Sukurti paskyrą**.
-2. Pasirinkite nuo 5 iki 15 simbolių naudotojo vardą. Naudokite mažąsias raides, skaičius ir brūkšnelius, ne du brūkšnelius iš eilės, ir pradėkite bei baikite raide arba skaičiumi. Jo reikės prisijungiant čia ir Node-RED, taip pat susiejant Alexa ar Google.
-3. Įveskite el. pašto adresą, šalį ir slaptažodį: bent 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.
-4. Atidarykite mūsų atsiųstą laišką ir spustelėkite jame esančią nuorodą, kad patvirtintumėte paskyrą.
-
-```warning
-Patvirtinkite paskyrą prieš nustatydami Node-RED. Node-RED mazgai negali prisijungti, kol jūsų el. pašto adresas nepatvirtintas.
-```
+2. Įveskite el. pašto adresą ir pasirinkite **Tęsti**.
+3. Atidarykite mūsų atsiųstą laišką ir spustelėkite jame esančią nuorodą. Nuoroda veikia 12 valandų, vieną kartą. Jei šiuo adresu paskyra jau yra, laiške paaiškinta, kaip prisijungti.
+4. Pasirinkite naudotojo vardą iš 5–15 simbolių. Naudokite mažąsias raides, skaitmenis ir brūkšnelius, be dviejų brūkšnelių iš eilės, pradėkite ir baikite raide arba skaitmeniu. Juo prisijungsite čia, Node-RED ir susiedami Alexa arba Google. Vėliau jo pakeisti negalėsite.
+5. Pasirinkite bent 15 simbolių slaptažodį. Tinka keli žodžiai, kuriuos lengvai prisiminsite. Tarpai leidžiami.
+6. Pasirinkite šalį, tada **Sukurti paskyrą**.
 
 ## Patikrinkite, ar pavyko {#check}
 
-Prisijunkite ir meniu **Paskyra** atidarykite **Mano įrenginiai**. Jei vis dar matote įspėjimą apie paskyros patvirtinimą, spustelėkite įspėjime esančią nuorodą, kad laiškas būtų išsiųstas dar kartą.
+Esate prisijungę, ir atsidaro **Mano įrenginiai** su pranešimu, kad paskyra paruošta. Jei laiškas neatėjo per kelias minutes, patikrinkite šlamšto aplanką. Kito laiško galite paprašyti po 15 minučių.

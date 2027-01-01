@@ -2,7 +2,7 @@
 title: Mensagens de cada interface
 summary: O que msg.command e msg.payload contêm em cada comando.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ As mensagens da Alexa têm ainda `msg.extraInfo`, que normalmente está vazio. A
 | Reprodução | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | o mesmo que msg.command | Ambos |
 | Altifalante | `SetVolume` | de 0 a 100 | Ambos |
 | Altifalante | `AdjustVolume` | uma alteração, por exemplo 10 ou -10; do Google, um número de passos | Ambos |
-| Altifalante (básico) | `AdjustVolume` | um número de passos, por exemplo 10 ou -10 | Alexa |
+| Altifalante (básico) | `AdjustVolume` | um número de passos, por exemplo 10 ou -10 | Ambos |
 | Altifalante | `SetMute` | `"ON"`, `"OFF"` | Ambos |
-| Altifalante (básico) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Altifalante (básico) | `SetMute` | `"ON"`, `"OFF"` | Ambos |
 
 As temperaturas de termóstato chegam na escala do próprio dispositivo, de ambos, e os comandos têm também `msg.temperatureScale`: `CELSIUS` ou `FAHRENHEIT`. Um pedido feito na outra escala é convertido primeiro. Um termóstato em Fahrenheit usado com o Google precisa da versão 0.6.0 dos nós do Node-RED para ter a indicação certa.
 
 - `ON` só vem do Google. Pede ao termóstato que volte ao modo que tinha antes de ser desligado. O nó de estado não aceita `ON` como estado: volte a pôr o aquecimento no último modo e comunique esse modo, como `HEAT`. Consulte [termóstatos](/help/recipes/thermostats#on).
 - A Google envia Reprodução como `Play`, `Pause`, `Stop`, `Next` e `Previous`.
 - O Google muda de canal por número. A Alexa também indica o nome de um canal.
-- Os nós passam `Deactivate` quando a Alexa ou o Google o enviam. Este serviço configura as cenas como cenas que não podem ser desligadas, por isso normalmente não chega.
+- `Deactivate` chega nas cenas definidas como **Pode ser desligada**. Consulte [desligar uma cena](/help/recipes/locks-scenes-media#scene-off).
 - O pedido do Google para voltar ao último canal (`returnChannel`) não é suportado: é respondido como falhado.
 - Um comando que os nós não suportam é respondido de imediato como falhado, e o nó mostra um aviso com o nome dele.
 

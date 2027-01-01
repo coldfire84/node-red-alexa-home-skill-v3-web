@@ -213,17 +213,17 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   await t.test('decisions: off before the notice date even when forced on, off in preview, early-answer modes from the variant', () => {
     try {
       testFlags.set('notice-recording', 'on');
-      assert.equal(features.recordNoticeData(), true);
+      assert.equal(features.recording.gate(), true);
       testFlags.setClock(() => features.noticeEffectiveMs() - 1000);
-      assert.equal(features.recordNoticeData(), false, 'not before the notice date');
+      assert.equal(features.recording.gate(), false, 'not before the notice date');
       testFlags.setClock(() => features.noticeEffectiveMs());
       process.env.PREVIEW_MODE = '1';
-      for (const fn of ['recordNoticeData', 'unusedAccountEmails', 'duplicateBridgeEmails']) assert.equal(features[fn](), false, fn);
+      for (const fn of ['recording', 'unusedAccountEmails', 'duplicateBridgeEmails']) assert.equal(features[fn].gate(), false, fn);
     } finally {
       delete process.env.PREVIEW_MODE;
       testFlags.reset();
     }
-    assert.equal(features.recordNoticeData(), false, 'off on the release day');
+    assert.equal(features.recording.gate(), false, 'off on the release day');
     assert.deepEqual(features.fastAnswersModes(), { offline: 'log', silent: 'log' });
   });
 

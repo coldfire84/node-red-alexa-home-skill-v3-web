@@ -2,7 +2,7 @@
 title: "Užraktai, scenos ir medija"
 summary: Užrakinkite ir atrakinkite, paleiskite scenas ir valdykite televizorius bei imtuvus.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Komanda yra `Activate`, o `msg.payload` – `"ON"`. Scenos neturi būsenos: būsenos mazgas jų nepaiso.
+
+### Scenos išjungimas {#scene-off}
+
+Pažymėkite **Galima išjungti** skiltyje Veikla / scena, kad scenai būtų galima pasakyti „turn off“, Alexa arba Google. Tada jūsų srautas gauna `Deactivate` su `msg.payload` `"OFF"`. Ką reiškia išjungimas, sprendžia jūsų srautas, pavyzdžiui, grąžinti šviestuvus į buvusią būseną. Tam reikia Node-RED mazgų versijos 0.5.0.
 
 ## Užraktai {#locks}
 
@@ -39,7 +43,7 @@ Google užraktams reikia PIN: žr. [kambariai ir PIN kodai](/help/devices/rooms-
 
 Įvestis, kanalas, garsumas ir nutildymas veikia su Alexa ir Google. Google kanalus keičia pagal numerį. Atkūrimas veikia tik su Alexa.
 
-Garsiakalbis (paprastas) neturi `SetVolume`. Alexa jį pagarsina arba patylina žingsniais.
+Garsiakalbis (paprastas) neturi `SetVolume`. Alexa ir Google jį pagarsina arba patylina žingsniais. Su Node-RED mazgų versija 0.5.0 Google jį gali ir nutildyti.
 
 ### Įvestys {#inputs}
 

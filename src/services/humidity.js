@@ -21,6 +21,10 @@ const FIELD = 'humidity';
 // Alexa's timeOfSample for humidity is its own, not the time of a later
 // temperature reading
 const TIME_FIELD = 'humidityTime';
+// Google's humidityAmbientPercent: "Value must be between 1 and 100"
+// (developers.home.google.com/cloud-to-cloud/traits/humiditysetting), an
+// integer
+const HUMIDITY_GOOGLE_MIN = 1;
 
 /** A relative humidity this service accepts and sends. */
 const isHumidity = (value) =>
@@ -35,6 +39,17 @@ const hasHumidity = (device) =>
   Array.isArray(device.capabilities) &&
   device.capabilities.includes(CAPABILITY);
 
+/**
+ * A stored humidity as Google's humidityAmbientPercent: rounded to a whole
+ * percent, or undefined for none (below HUMIDITY_GOOGLE_MIN, or not a
+ * valid reading).
+ */
+function googleAmbientPercent(value) {
+  if (!isHumidity(value)) return undefined;
+  const percent = Math.round(value);
+  return percent >= HUMIDITY_GOOGLE_MIN ? percent : undefined;
+}
+
 /** The sample time of the stored humidity. */
 const sampleTime = (state) =>
   state ? state[TIME_FIELD] || state.time : undefined;
@@ -44,7 +59,9 @@ module.exports = {
   CAPABILITY,
   FIELD,
   TIME_FIELD,
+  HUMIDITY_GOOGLE_MIN,
   isHumidity,
+  googleAmbientPercent,
   hasHumidity,
   sampleTime,
 };

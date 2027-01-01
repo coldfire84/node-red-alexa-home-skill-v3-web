@@ -137,12 +137,42 @@
     "country": "País",
     "countryHelp": "Debe coincidir con el país de la cuenta de Amazon que usas con Alexa.",
     "password": "Contraseña",
-    "passwordTitle": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
-    "passwordHelp": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Crear cuenta",
     "busy": "Creando tu cuenta…",
     "intro": "Después verificarás tu dirección de correo electrónico y añadirás tus dispositivos.",
     "signIn": "Iniciar sesión con una cuenta existente"
+  },
+  "signup": {
+    "start": {
+      "help": "Te enviaremos por correo un enlace para terminar de crear tu cuenta.",
+      "agree": "Al continuar, aceptas las <a href=\"{{terms}}\">Condiciones del servicio</a> y la <a href=\"{{privacy}}\">Política de privacidad</a>.",
+      "leaveEmpty": "Deja este campo vacío",
+      "submit": "Continuar"
+    },
+    "sent": {
+      "heading": "Revisa tu correo",
+      "sentTo": "Hemos enviado un correo con un enlace para terminar de crear tu cuenta a:",
+      "existing": "Si esta dirección ya tiene una cuenta, el correo te explica cómo iniciar sesión.",
+      "validity": "El enlace funciona durante 12 horas, una sola vez.",
+      "spam": "¿No está en tu bandeja de entrada? Revisa la carpeta de spam. Puedes pedir otro correo pasados 15 minutos.",
+      "again": "Enviar el correo de nuevo",
+      "different": "Usar otra dirección de correo"
+    },
+    "finish": {
+      "heading": "Termina de crear tu cuenta",
+      "usernameHelp": "Lo usarás para iniciar sesión y para conectar Node-RED. Usa de 5 a 15 letras minúsculas, números y guiones. No podrás cambiarlo más adelante.",
+      "password": "Crea una contraseña",
+      "passwordHelp": "Usa al menos {{min}} caracteres. Unas cuantas palabras que puedas recordar funcionan bien. Se permiten espacios.",
+      "countryHelp": "Lo usamos para enviar las actualizaciones de tus dispositivos a la región de Alexa correcta.",
+      "addressTaken": "Esta dirección de correo ya tiene una cuenta. Inicia sesión o restablece tu contraseña."
+    },
+    "expired": {
+      "heading": "Este enlace ha caducado o ya se ha usado",
+      "validity": "Los enlaces funcionan durante 12 horas, una sola vez.",
+      "again": "Empezar de nuevo",
+      "signIn": "Si ya terminaste de crear tu cuenta, <a href=\"{{url}}\">inicia sesión</a>."
+    },
+    "ready": "Tu cuenta está lista. Usa tu nombre de usuario y tu contraseña en los ajustes del complemento de Node-RED. Para usar Alexa o Google Home, vincula tu cuenta en la app de Alexa o en la app Google Home."
   },
   "verify": {
     "heading": "Verifica tu cuenta",
@@ -175,7 +205,6 @@
     "new": "Nueva contraseña",
     "confirm": "Confirmar la nueva contraseña",
     "confirmTitle": "Vuelve a escribir la nueva contraseña.",
-    "help": "Al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "submit": "Guardar contraseña",
     "busy": "Guardando tu contraseña…",
     "headingSignedIn": "Cambia tu contraseña",
@@ -467,7 +496,10 @@
         "now": "Ahora",
         "noPeriods": "No estuvo en línea en los últimos 7 días"
       }
-    }
+    },
+    "pinPaused": "Google ha pausado los comandos que necesitan el PIN de {{name}} tras demasiados PIN incorrectos. Vuelve a funcionar a partir de {{time}}, o cambia el PIN para quitar la pausa ahora.",
+    "pinPausedAccount": "Google ha pausado los comandos que necesitan un PIN en tu cuenta tras demasiados PIN incorrectos. Vuelven a funcionar a partir de {{time}}.",
+    "pinUnusable": "Pon un PIN nuevo para {{name}}. Google no puede usar el guardado."
   },
   "deviceForm": {
     "title": "Configuración del dispositivo",
@@ -599,7 +631,11 @@
     "save": "Guardar",
     "namingHelp": "Consejos para el nombre",
     "typesHelp": "¿Qué tipo debo elegir?",
-    "googleCurtain": "Mostrar como cortina en Google Home"
+    "googleCurtain": "Mostrar como cortina en Google Home",
+    "sceneReversible": "Se puede apagar",
+    "sceneReversibleTip": "Di «apagar» para deshacer la escena. Tu flujo recibe Deactivate. Necesita el complemento 0.5.0 o posterior.",
+    "pinHint": "De 4 a 8 dígitos.",
+    "pinKept": "PIN guardado. Deja el campo vacío para conservarlo."
   },
   "client": {
     "showPassword": "Mostrar",
@@ -676,6 +712,9 @@
     },
     "cookie": {
       "invalid": "La cookie no es válida."
+    },
+    "pin": {
+      "format": "Introduce un PIN de 4 a 8 dígitos."
     }
   },
   "rulesHint": {
@@ -705,7 +744,8 @@
     "thermostatModes": "Modos del termostato",
     "temperatureRange": "Rango de temperatura",
     "colorTemperatureRange": "Rango de temperatura de color",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Vincular tu cuenta con {{client}}",
@@ -767,10 +807,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "La contraseña debe tener al menos 12 caracteres, con letras mayúsculas y minúsculas y un número o un símbolo.",
     "emailFormat": "La dirección de correo electrónico no tiene un formato válido.",
     "usernameFormat": "El nombre de usuario no tiene un formato válido.",
     "creationFailed": "No se ha podido crear la cuenta.",
+    "mailNotQueued": "No se ha podido enviar el correo electrónico. Inténtalo de nuevo.",
     "requiredFields": "Rellena todos los campos.",
     "tokenNotFound": "No se ha encontrado este código de verificación.",
     "tokenAccountNotFound": "No hay ninguna cuenta asociada a este código de verificación.",
@@ -811,7 +851,10 @@
     "usernameHyphens": "El nombre de usuario debe empezar y terminar con una letra o un número, sin dos guiones seguidos.",
     "signUpEmailFormat": "Introduce una dirección de correo electrónico con el formato correcto, con una @ y un dominio.",
     "passwordMissing": "Introduce una contraseña.",
-    "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo."
+    "pageExpired": "Esta página ha caducado. Recárgala y vuelve a intentarlo.",
+    "passwordLength": "Usa de {{min}} a {{max}} caracteres para la contraseña.",
+    "passwordCharacters": "La contraseña no puede tener saltos de línea ni otros caracteres de control.",
+    "passwordBreached": "Esta contraseña ha aparecido en una filtración de datos. Elige otra."
   },
   "email": {
     "verify": {
@@ -901,6 +944,16 @@
       "thenVerifyText": "Después, pide un correo de verificación en {{url}}",
       "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Si no has sido tú, puedes ignorar este correo. No ha cambiado nada."
+    },
+    "signup": {
+      "subject": "Termina de crear tu cuenta de {{brand}}",
+      "heading": "Termina de crear tu cuenta",
+      "asked": "Alguien ha pedido crear una cuenta de {{brand}} con esta dirección de correo.",
+      "finish": "Terminar de crear la cuenta",
+      "finishText": "Para terminar, abre este enlace: {{url}}",
+      "validity": "El enlace funciona durante 12 horas, una sola vez.",
+      "follow": "Si el botón no funciona, copia este enlace en tu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Si no has sido tú, ignora este correo. No se ha creado ninguna cuenta."
     },
     "resetHelp": {
       "subject": "Restablecer tu contraseña de {{brand}}",
@@ -1302,5 +1355,8 @@
     "bar": "Vista previa {{version}}. Esta vista previa usa datos reales y guarda tus cambios.",
     "label": "Vista previa",
     "noEmail": "En la vista previa no se envían correos."
+  },
+  "password": {
+    "rule": "Usa al menos {{min}} caracteres. Unas cuantas palabras que puedas recordar funcionan bien. Se permiten espacios."
   }
 }

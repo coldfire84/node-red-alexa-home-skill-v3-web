@@ -112,6 +112,9 @@ const createServer = async () => {
       require('mongoose').connection.db,
       logger
     );
+    // The lock PIN counters' unique index: PIN checks are refused until it
+    // is there (services/lock-pin.js); never fails start-up
+    require('./services/lock-pin').ensureIndexesAsync();
     // Collapse duplicate Alexa token documents to one per account, before
     // the app takes requests. If it still fails after a few tries (logged,
     // see alexa-gateway.js), stop: the container restarts rather than run
@@ -155,6 +158,14 @@ const createServer = async () => {
     // Home Graph deletes of deleted accounts not done in time, hourly
     if (config.get().NODE_ENV !== 'test')
       require('./services/platform-unlink').start();
+    // The mail queue's sender (services/mail); nothing in preview mode
+    require('./services/mail').start();
+    // An account a stop left without its topics gets them (email-first
+    // sign-up writes them just after the account)
+    if (!require('./services/preview').enabled())
+      require('./services/account-setup')
+        .repairAsync()
+        .catch((e) => logger.log('error', '[App] Account repair failed: ' + e.name));
   } catch (e) {
     logger.log(
       'error',
@@ -206,6 +217,12 @@ tasks.register(require('./services/tasks/inactive-accounts').task);
 tasks.register(require('./services/tasks/counts').refreshAnalytics);
 tasks.register(require('./services/tasks/counts').findUnusedAccounts);
 notifications.addChannel(notifications.emailChannel());
+// The mail queue's alerts (services/mail-alerts.js), and the features that
+// render its emails, loaded before the sender starts (services/mail/kinds.js)
+require('./services/mail-alerts').attach();
+require('./services/account-mail');
+require('./services/email-change');
+require('./services/signup');
 
 ///////////////////////////////////////////////////////////////////////////
 // Statistics: anonymous daily totals and Node-RED client counts
@@ -214,7 +231,7 @@ notifications.addChannel(notifications.emailChannel());
 if (!preview.enabled()) {
   nodeRedClients.attach(mqtt.mqttClient, { subscriptions: mqtt.subscriptions });
   bridgeNotifications.attach(mqtt.mqttClient);
-  // The add-in version group per account (off unless RECORD_ADDIN_VERSIONS=1)
+  // The add-in version group per account (the flag notice-recording)
   addInVersions.attach(mqtt.mqttClient);
   // Two copies of one install replacing each other (email off unless
   // EMAIL_DUPLICATE_INSTALLS=1)
@@ -322,6 +339,9 @@ require('./loaders/shutdown').onSignals({
     // later one do not start (one gate for both, count-results.js)
     () => require('./services/admin-stats').stopAsync(),
     () => require('./services/unused-accounts-report').stopAsync(),
+    // The email being sent is finished; the rest stays queued for the
+    // next start (services/mail)
+    () => require('./services/mail').stopAsync(),
   ],
   budgetMs: 5000,
   // Only once the tasks above have stopped (the scheduled task runner

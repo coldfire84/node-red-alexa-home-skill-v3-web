@@ -1,0 +1,36 @@
+<%- include('../fragments/header'); -%>
+<%# Email-first sign-up, screen 1 (routes/signup.js): the email address
+    only. A plain form: the answer is the next page. -%>
+  <main id="main" class="auth-page">
+    <div class="auth" id="register">
+      <form class="form-register" method="post" action="<%= href('/new-user') %>" novalidate>
+        <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
+        <% if (locals.problem) { %>
+        <div class="problem-summary" id="register-problems" tabindex="-1" role="alert">
+          <h2 class="problem-summary-title"><%= t('register.problemTitle') %></h2>
+          <ul class="problem-summary-list"><li><a href="#email"><%= t(problem) %></a></li></ul>
+        </div>
+        <% } %>
+        <h1><%= t('register.heading') %></h1>
+        <div class="field">
+          <label for="email"><%= t('register.email') %></label>
+          <% if (locals.problem) { %><p class="field-problem" id="email-problem"><%= t(problem) %></p><% } %>
+          <input type="email" id="email" name="email" class="form-control" value="<%= email %>" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required aria-describedby="<%= locals.problem ? 'email-problem ' : '' %>emailHelpBlock"<% if (locals.problem) { %> aria-invalid="true"<% } %>>
+          <p class="form-text" id="emailHelpBlock"><%= t('signup.start.help') %></p>
+        </div>
+        <div class="form-trap" aria-hidden="true">
+          <label for="<%= honeypot %>"><%= t('signup.start.leaveEmpty') %></label>
+          <input type="text" id="<%= honeypot %>" name="<%= honeypot %>" value="" tabindex="-1" autocomplete="off">
+        </div>
+        <% if (locals.preview) { %><p class="preview-note"><%= t('preview.noEmail') %></p><% } %>
+        <p class="form-text"><%- tHtml('signup.start.agree', { terms: href('/tos'), privacy: href('/privacy') }) %></p>
+        <div class="auth-actions">
+          <button class="btn-pill btn-ink" id="submit" type="submit" data-busy-label="<%= t('lostPassword.busy') %>"><%= t('signup.start.submit') %></button>
+        </div>
+      </form>
+      <div class="auth-links" id="register-links">
+        <a href="<%= href('/login') %>"><%= t('register.signIn') %></a>
+      </div>
+    </div>
+  </main>
+<%- include('../fragments/footer'); -%>

@@ -514,6 +514,9 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 .register-done-steps{margin:0 0 16px;padding-left:20px;color:var(--ink-2)}
 .register-done-steps li{margin:6px 0}
 #register-done-status .auth-message{margin:16px 0 0}
+/* Email-first sign-up: a field people do not see, and the sent address */
+.form-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.signup-sent-email{color:var(--ink);overflow-wrap:anywhere}
 
 /* Error pages */
 .error-page{max-width:640px}

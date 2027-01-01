@@ -23,6 +23,10 @@ const request = require('supertest');
 const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 
 module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { Account, SITE_ORIGIN, PASSWORD } = fixtures;
   const notify = require(path.join(SRC, 'services', 'notify'));
   const bridge = require(path.join(SRC, 'services', 'bridge-notifications'));
@@ -130,7 +134,7 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
       const created = await request(app).post('/new-user').set('Origin', SITE_ORIGIN).type('form').send({ username, email, country: 'GB', password: PASSWORD });
       assert.equal(created.status, 201);
       await fixtures.mailSettled();
-      const token = mail.filter((m) => m.to === email).at(-1).text;
+      const token = mail.filter((m) => m.to === email).at(-1).token;
       const n = since();
       const res = await request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
       assert.equal(res.status, 202, res.text);
@@ -680,4 +684,5 @@ module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
     broker.publishError = () => null;
     broker.connected = true;
   }
+  legacyForm.reset();
 };

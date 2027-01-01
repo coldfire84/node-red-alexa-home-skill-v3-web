@@ -2,7 +2,7 @@
 title: "Zamki, sceny i multimedia"
 summary: Zamykaj i otwieraj zamki, uruchamiaj sceny i steruj telewizorami oraz amplitunerami.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Polecenie to `Activate` z `msg.payload` `"ON"`. Sceny nie mają stanu: węzeł stanu je pomija.
+
+### Wyłączanie sceny {#scene-off}
+
+Zaznacz **Można wyłączyć** w typie Aktywność/ scena, aby można było poprosić Alexę lub Google o wyłączenie sceny. Twój przepływ dostaje wtedy `Deactivate` z `msg.payload` `"OFF"`. To Twój przepływ decyduje, co znaczy wyłączenie, np. przywrócenie świateł do poprzedniego stanu. Wymaga węzłów Node-RED w wersji 0.5.0.
 
 ## Zamki {#locks}
 
@@ -39,7 +43,7 @@ Google wymaga dla zamków kodu PIN: zobacz [pomieszczenia i kody PIN](/help/devi
 
 Wejście, kanał, głośność i wyciszenie działają z Alexą i Google. Google zmienia kanały według numeru. Odtwarzanie działa tylko z Alexą.
 
-Głośnik (prosty) nie ma `SetVolume`. Alexa podgłaśnia go lub ścisza krokami.
+Głośnik (prosty) nie ma `SetVolume`. Alexa i Google podgłaśniają go lub ściszają krokami. Google może go też wyciszyć, z węzłami Node-RED w wersji 0.5.0.
 
 ### Wejścia {#inputs}
 

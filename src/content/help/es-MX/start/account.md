@@ -1,21 +1,19 @@
 ---
-title: Crea y verifica tu cuenta
-summary: Regístrate en este sitio y confirma tu dirección de correo electrónico.
+title: Crea tu cuenta
+summary: Escribe tu dirección de correo y termina tu cuenta desde el enlace que te enviamos.
 order: 2
 step: 1
-source: 2
+source: 3
 contexts: register
 ---
 
 1. Elige **Crear cuenta** en la parte superior de la página.
-2. Elige un nombre de usuario de 5 a 15 caracteres. Usa letras minúsculas, números y guiones, sin dos guiones seguidos, y empieza y termina con una letra o un número. Lo usarás para iniciar sesión aquí, en Node-RED y cuando vincules Alexa o Google.
-3. Ingresa tu dirección de correo electrónico y tu país, y una contraseña de al menos 12 caracteres con mayúsculas y minúsculas y un número o un símbolo.
-4. Abre el correo que te enviamos y sigue el enlace para verificar tu cuenta.
-
-```warning
-Verifica tu cuenta antes de configurar Node-RED. Los nodos de Node-RED no pueden conectarse hasta que tu dirección de correo electrónico esté verificada.
-```
+2. Escribe tu dirección de correo y elige **Continuar**.
+3. Abre el correo que te enviamos y sigue el enlace. El enlace funciona durante 12 horas, una sola vez. Si la dirección ya tiene una cuenta, el correo te explica cómo iniciar sesión.
+4. Elige un nombre de usuario de 5 a 15 caracteres. Usa letras minúsculas, números y guiones, sin dos guiones seguidos, y empieza y termina con una letra o un número. Lo usarás para iniciar sesión aquí, en Node-RED y al vincular Alexa o Google. No vas a poder cambiarlo después.
+5. Elige una contraseña de al menos 15 caracteres. Unas cuantas palabras que puedas recordar funcionan bien. Se permiten espacios.
+6. Elige tu país y después **Crear cuenta**.
 
 ## Comprueba que funcionó {#check}
 
-Inicia sesión y abre **Mis dispositivos** desde el menú **Cuenta**. Si todavía ves un aviso sobre la verificación de tu cuenta, elige el enlace del aviso para volver a recibir el correo.
+Ya iniciaste sesión y se abre **Mis dispositivos** con un aviso de que tu cuenta está lista. Si el correo no llegó en unos minutos, revisa la carpeta de spam. Puedes pedir otro correo después de 15 minutos.

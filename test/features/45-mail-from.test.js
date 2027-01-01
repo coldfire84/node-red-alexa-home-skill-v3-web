@@ -2,7 +2,7 @@
 // MAIL_FROM: the From address of the service's email, separate from
 // MAIL_USER (the SMTP login). Unset or blank: From is MAIL_USER, as before.
 // Through the app (a password reset email) and through the real mailer
-// (services/sendemail.js, with the SMTP transport replaced).
+// (services/mail/smtp.js, with the SMTP transport replaced).
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -69,7 +69,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('the real mailer logs in as MAIL_USER and sends From the address given', async () => {
-    const file = require.resolve(path.join(SRC, 'services', 'sendemail'));
+    const file = require.resolve(path.join(SRC, 'services', 'mail', 'smtp.js'));
     const nodemailerPath = require.resolve('nodemailer', { paths: [SRC] });
     const stubbed = require.cache[file];
     const realNodemailer = require.cache[nodemailerPath];
@@ -86,13 +86,16 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
         exports: {
           createTransport: (options) => {
             seen.options = options;
-            return { sendMail: (message, cb) => ((seen.message = message), cb(null, {})) };
+            return { sendMail: (message, cb) => ((seen.message = message), cb(null, {})), close() {} };
           },
         },
       };
-      const Mailer = require(file);
-      const ok = await new Promise((resolve) => new Mailer().send('person@example.test', fromAddress(), 'Subject', 'text', '<p>html</p>', resolve));
-      assert.equal(ok, true);
+      const smtp = require(file);
+      const result = await smtp.send({ to: 'person@example.test', from: fromAddress(), subject: 'Subject', text: 'text', html: '<p>html</p>' });
+      smtp.close();
+      assert.equal(result.outcome, 'sent');
+      assert.equal(seen.options.port, 465, 'TLS on port 465 unless set');
+      assert.equal(seen.options.secure, true);
       assert.equal(seen.options.auth.user, 'login@example.test', 'MAIL_USER stays the login');
       assert.equal(seen.message.from.address, 'support@example.test');
     } finally {

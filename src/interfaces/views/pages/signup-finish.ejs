@@ -1,0 +1,50 @@
+<%- include('../fragments/header'); -%>
+<%# Email-first sign-up, screen 3: opened from the emailed link. Problems
+    are listed at the top (each links to its field) and shown above their
+    field. -%>
+<% var problemFor = function (field) { return problems.filter(function (p) { return p.field === field; })[0]; }; -%>
+<% var describedBy = function (field, help) { return (problemFor(field) ? field + '-problem ' : '') + help; }; -%>
+  <main id="main" class="auth-page">
+    <div class="auth" id="signup-finish">
+      <form class="form-register" method="post" action="<%= href('/new-user/finish') %>" novalidate>
+        <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
+        <input type="hidden" name="token" value="<%= token %>">
+        <% if (problems.length) { %>
+        <div class="problem-summary" id="register-problems" tabindex="-1" role="alert">
+          <h2 class="problem-summary-title"><%= t('register.problemTitle') %></h2>
+          <ul class="problem-summary-list">
+            <% problems.forEach(function (p) { %><li><% if (p.field) { %><a href="#<%= p.field %>"><%= t(p.key, p.values) %></a><% } else { %><%= t(p.key, p.values) %><% } %></li><% }); %>
+          </ul>
+        </div>
+        <% } %>
+        <h1><%= t('signup.finish.heading') %></h1>
+        <div class="field">
+          <p class="form-label"><%= t('register.email') %></p>
+          <p class="signup-sent-email" translate="no"><strong><%= email %></strong></p>
+        </div>
+        <div class="field">
+          <label for="username"><%= t('register.username') %></label>
+          <% if (problemFor('username')) { %><p class="field-problem" id="username-problem"><%= t(problemFor('username').key, problemFor('username').values) %></p><% } %>
+          <input type="text" id="username" name="username" class="form-control input-lower" value="<%= values.username || '' %>" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required aria-describedby="<%= describedBy('username', 'usernameHelpBlock') %>"<% if (problemFor('username')) { %> aria-invalid="true"<% } %>>
+          <p class="form-text" id="usernameHelpBlock"><%= t('signup.finish.usernameHelp') %></p>
+        </div>
+        <div class="field">
+          <label for="password"><%= t('signup.finish.password') %></label>
+          <% if (problemFor('password')) { %><p class="field-problem" id="password-problem"><%= t(problemFor('password').key, problemFor('password').values) %></p><% } %>
+          <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="<%= passwordMin %>" aria-describedby="<%= describedBy('password', 'passwordHelpBlock') %>"<% if (problemFor('password')) { %> aria-invalid="true"<% } %>>
+          <p class="form-text" id="passwordHelpBlock"><%= t('signup.finish.passwordHelp', { min: passwordMin }) %></p>
+        </div>
+        <div class="field">
+          <label for="country"><%= t('register.country') %></label>
+          <% if (problemFor('country')) { %><p class="field-problem" id="country-problem"><%= t(problemFor('country').key) %></p><% } %>
+          <%- include('../fragments/country-field', { countryPlaceholder: t('common.chooseCountry'), countryDescribedBy: describedBy('country', 'countryHelpBlock'), countryValue: values.country, countryRequired: true }) -%>
+          <p class="form-text" id="countryHelpBlock"><%= t('signup.finish.countryHelp') %></p>
+        </div>
+        <div class="auth-actions">
+          <button class="btn-pill btn-ink" id="submit" type="submit" data-busy-label="<%= t('register.busy') %>"><%= t('register.submit') %></button>
+        </div>
+      </form>
+    </div>
+  </main>
+  <script src="<%= asset('/static/js/country-field.js') %>"></script>
+<%- include('../fragments/footer'); -%>

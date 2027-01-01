@@ -892,7 +892,7 @@ function createAdminStats({
     return Object.assign({}, value, {
       fromCache,
       nodeRed: nodeRedClients ? nodeRedClients.summary() : null,
-      // Whether add-in versions are recorded (RECORD_ADDIN_VERSIONS=1)
+      // Whether add-in versions are recorded (the flag notice-recording)
       addInRecording: addInVersions ? addInVersions.summary().enabled : null,
       // Two copies of one install replacing each other: counts since start
       duplicates: duplicateInstalls ? duplicateInstalls.summary() : null,

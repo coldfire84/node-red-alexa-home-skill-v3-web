@@ -137,12 +137,42 @@
     "country": "Valsts",
     "countryHelp": "Jāsakrīt ar tā Amazon konta valsti, kuru izmantojat ar Alexa.",
     "password": "Parole",
-    "passwordTitle": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
-    "passwordHelp": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Izveidot kontu",
     "busy": "Notiek konta izveide…",
     "intro": "Pēc tam jūs verificēsiet savu e-pasta adresi un pievienosiet ierīces.",
     "signIn": "Pierakstīties esošā kontā"
+  },
+  "signup": {
+    "start": {
+      "help": "Mēs jums nosūtīsim e-pastā saiti, lai pabeigtu konta izveidi.",
+      "agree": "Turpinot jūs piekrītat <a href=\"{{terms}}\">Pakalpojuma noteikumiem</a> un <a href=\"{{privacy}}\">Privātuma politikai</a>.",
+      "leaveEmpty": "Atstājiet šo lauku tukšu",
+      "submit": "Turpināt"
+    },
+    "sent": {
+      "heading": "Pārbaudiet e-pastu",
+      "sentTo": "Mēs nosūtījām e-pastu ar saiti konta izveides pabeigšanai uz adresi:",
+      "existing": "Ja šai adresei jau ir konts, e-pastā ir norādīts, kā pierakstīties.",
+      "validity": "Saite darbojas 12 stundas, vienu reizi.",
+      "spam": "Nav iesūtnē? Pārbaudiet surogātpasta mapi. Jaunu e-pastu varat pieprasīt pēc 15 minūtēm.",
+      "again": "Sūtīt e-pastu vēlreiz",
+      "different": "Izmantot citu e-pasta adresi"
+    },
+    "finish": {
+      "heading": "Pabeidziet konta izveidi",
+      "usernameHelp": "Ar to pierakstīsieties un savienosiet Node-RED. Izmantojiet no 5 līdz 15 mazajiem burtiem, cipariem un defisēm. Vēlāk to mainīt nevarēs.",
+      "password": "Izveidojiet paroli",
+      "passwordHelp": "Izmantojiet vismaz {{min}} rakstzīmes. Labi der daži vārdi, ko varat atcerēties. Atstarpes ir atļautas.",
+      "countryHelp": "Pēc tās jūsu ierīču atjauninājumus sūtām uz pareizo Alexa reģionu.",
+      "addressTaken": "Šai e-pasta adresei jau ir konts. Pierakstieties vai atiestatiet paroli."
+    },
+    "expired": {
+      "heading": "Šai saitei ir beidzies derīgums, vai tā jau ir izmantota",
+      "validity": "Saites darbojas 12 stundas, vienu reizi.",
+      "again": "Sākt no jauna",
+      "signIn": "Ja konta izveidi jau pabeidzāt, <a href=\"{{url}}\">pierakstieties</a>."
+    },
+    "ready": "Jūsu konts ir gatavs. Izmantojiet savu lietotājvārdu un paroli Node-RED papildinājuma iestatījumos. Lai izmantotu Alexa vai Google Home, sasaistiet kontu lietotnē Alexa vai lietotnē Google Home."
   },
   "verify": {
     "heading": "Verificējiet savu kontu",
@@ -175,7 +205,6 @@
     "new": "Jaunā parole",
     "confirm": "Apstipriniet jauno paroli",
     "confirmTitle": "Ievadiet jauno paroli vēlreiz.",
-    "help": "Vismaz 12 rakstzīmes, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "submit": "Saglabāt paroli",
     "busy": "Notiek paroles saglabāšana…",
     "headingSignedIn": "Mainiet paroli",
@@ -467,7 +496,10 @@
         "now": "Tagad",
         "noPeriods": "Pēdējās 7 dienās nebija tiešsaistē"
       }
-    }
+    },
+    "pinPaused": "Google apturēja komandas, kurām vajag {{name}} PIN, jo tika ievadīts pārāk daudz nepareizu PIN. Tās atkal darbosies no {{time}}, vai nomainiet PIN, lai apturēšanu noņemtu tūlīt.",
+    "pinPausedAccount": "Google apturēja jūsu konta komandas, kurām vajag PIN, jo tika ievadīts pārāk daudz nepareizu PIN. Tās atkal darbosies no {{time}}.",
+    "pinUnusable": "Iestatiet jaunu PIN ierīcei {{name}}. Google nevar izmantot saglabāto."
   },
   "deviceForm": {
     "title": "Ierīces konfigurācija",
@@ -599,7 +631,11 @@
     "save": "Saglabāt",
     "namingHelp": "Padomi nosaukumiem",
     "typesHelp": "Kuru veidu izvēlēties?",
-    "googleCurtain": "Rādīt kā aizkaru Google Home"
+    "googleCurtain": "Rādīt kā aizkaru Google Home",
+    "sceneReversible": "Var izslēgt",
+    "sceneReversibleTip": "Sakiet \"izslēgt\", lai atsauktu ainu. Jūsu plūsma saņem Deactivate. Nepieciešams papildinājums 0.5.0 vai jaunāks.",
+    "pinHint": "No 4 līdz 8 cipariem.",
+    "pinKept": "PIN ir iestatīts. Atstājiet lauku tukšu, lai to paturētu."
   },
   "client": {
     "showPassword": "Rādīt",
@@ -676,6 +712,9 @@
     },
     "cookie": {
       "invalid": "Sīkfails nav derīgs."
+    },
+    "pin": {
+      "format": "Ievadiet PIN no 4 līdz 8 cipariem."
     }
   },
   "rulesHint": {
@@ -705,7 +744,8 @@
     "thermostatModes": "Termostata režīmi",
     "temperatureRange": "Temperatūras diapazons",
     "colorTemperatureRange": "Krāsu temperatūras diapazons",
-    "cookie": "Sīkfails"
+    "cookie": "Sīkfails",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Saistīt kontu ar {{client}}",
@@ -767,10 +807,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Parolē jābūt vismaz 12 rakstzīmēm, ar lielajiem un mazajiem burtiem un ciparu vai simbolu.",
     "emailFormat": "E-pasta adreses formāts nav pareizs.",
     "usernameFormat": "Lietotājvārda formāts nav pareizs.",
     "creationFailed": "Kontu nevarēja izveidot.",
+    "mailNotQueued": "E-pastu neizdevās nosūtīt. Mēģiniet vēlreiz.",
     "requiredFields": "Aizpildiet visus laukus.",
     "tokenNotFound": "Šis verifikācijas kods netika atrasts.",
     "tokenAccountNotFound": "Ar šo verifikācijas kodu nav saistīts neviens konts.",
@@ -811,7 +851,10 @@
     "usernameHyphens": "Lietotājvārdam jāsākas un jābeidzas ar burtu vai ciparu, un tajā nedrīkst būt divas defises pēc kārtas.",
     "signUpEmailFormat": "Ievadiet e-pasta adresi pareizā formātā, ar @ zīmi un domēnu.",
     "passwordMissing": "Ievadiet paroli.",
-    "pageExpired": "Šīs lapas derīguma termiņš ir beidzies. Pārlādējiet lapu un mēģiniet vēlreiz."
+    "pageExpired": "Šīs lapas derīguma termiņš ir beidzies. Pārlādējiet lapu un mēģiniet vēlreiz.",
+    "passwordLength": "Parolē jābūt no {{min}} līdz {{max}} rakstzīmēm.",
+    "passwordCharacters": "Parolē nedrīkst būt rindiņu pārtraukumi vai citas vadības rakstzīmes.",
+    "passwordBreached": "Šī parole ir parādījusies datu noplūdē. Izvēlieties citu."
   },
   "email": {
     "verify": {
@@ -901,6 +944,16 @@
       "thenVerifyText": "Pēc tam pieprasiet verifikācijas e-pastu vietnē {{url}}",
       "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Ja tas nebijāt jūs, šo e-pastu varat ignorēt. Nekas nav mainīts."
+    },
+    "signup": {
+      "subject": "Pabeidziet sava {{brand}} konta izveidi",
+      "heading": "Pabeidziet konta izveidi",
+      "asked": "Kāds pieprasīja izveidot {{brand}} kontu ar šo e-pasta adresi.",
+      "finish": "Pabeigt konta izveidi",
+      "finishText": "Lai pabeigtu, atveriet šo saiti: {{url}}",
+      "validity": "Saite darbojas 12 stundas, vienu reizi.",
+      "follow": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Ja tas nebijāt jūs, šo e-pastu ignorējiet. Konts nav izveidots."
     },
     "resetHelp": {
       "subject": "Jūsu {{brand}} paroles atiestatīšana",
@@ -1302,5 +1355,8 @@
     "bar": "Priekšskatījums {{version}}. Šis priekšskatījums izmanto īstus datus un saglabā jūsu izmaiņas.",
     "label": "Priekšskatījums",
     "noEmail": "Priekšskatījumā e-pasti netiek sūtīti."
+  },
+  "password": {
+    "rule": "Izmantojiet vismaz {{min}} rakstzīmes. Labi der daži vārdi, ko varat atcerēties. Atstarpes ir atļautas."
   }
 }

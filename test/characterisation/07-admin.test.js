@@ -28,13 +28,20 @@ module.exports = async (t, { app, fixtures }) => {
     assert.equal((await admin.get('/admin/services')).status, 200);
   });
 
-  await t.test('superuser can update another user\'s account', async () => {
+  await t.test('an admin can update another user\'s country, never their address', async () => {
     const res = await admin
       .post('/account/' + member._id)
       .set('Origin', SITE_ORIGIN)
-      .send({ username: member.username, email: 'admin-set-' + member.email, country: 'GB' });
+      .send({ username: member.username, email: member.email, country: 'GB' });
     assert.equal(res.status, 201);
-    assert.equal((await Account.findById(member._id)).email, 'admin-set-' + member.email);
+    assert.equal((await Account.findById(member._id)).country, 'GB');
+    // The address is where a password reset goes: only its owner changes it
+    const refused = await admin
+      .post('/account/' + member._id)
+      .set('Origin', SITE_ORIGIN)
+      .send({ username: member.username, email: 'admin-set-' + member.email, country: 'GB' });
+    assert.equal(refused.status, 403);
+    assert.equal((await Account.findById(member._id)).email, member.email);
   });
 
   await t.test('disable and re-enable an account', async () => {

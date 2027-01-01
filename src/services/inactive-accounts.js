@@ -79,6 +79,14 @@ const config = require('../config/settings');
 // deletions already started (by their owner in My Account, or by an
 // earlier run) and sends their queued confirmations.
 //
+// Test accounts (FEATURE_TEST_ACCOUNTS, config/features.js): while the
+// flag unused-account-emails is off for everyone but on for them (from the
+// notice date), warnings, reminders and new deletions, in real runs, dry
+// runs and forecasts, are for the test accounts only (testScopeAsync:
+// their ids, found ignoring case as sign-up does; names not found match
+// nothing). Deletions already started and their confirmations are
+// finished as before, for every account.
+//
 // Never: superuser, admin and service accounts; accounts without a verified email address
 // (they cannot be warned, so they are counted and kept). Every email goes
 // to the account's last verified address (services/email-change.js): its
@@ -119,6 +127,50 @@ const FIELDS =
 
 const time = (d) => new Date(d).getTime();
 const validDate = (d) => d !== undefined && d !== null && !isNaN(time(d));
+
+// Matches no account
+const NO_ACCOUNT = Object.freeze({ _id: { $in: [] } });
+
+/**
+ * While the flag unused-account-emails applies to test accounts only: the
+ * filter that keeps just them, by id (none found: matches nothing);
+ * otherwise null.
+ */
+async function testScopeAsync() {
+  return (await newWorkAsync()).testScope;
+}
+
+/**
+ * The new work (warnings, reminders, new deletions) the flag
+ * unused-account-emails allows now, read from the flag once, so whether it
+ * runs and for whom cannot disagree: on, filter (null: every account;
+ * off or no test account found: NO_ACCOUNT), testScope (the filter while
+ * for test accounts only, otherwise null) and allows(account), checked
+ * again before each new deletion and email (the flag may have changed
+ * since).
+ */
+async function newWorkAsync() {
+  const features = require('../config/features');
+  const f = features.unusedAccountEmails;
+  if (f.forEveryone())
+    return { on: true, filter: null, testScope: null, allows: () => f.forEveryone() };
+  if (!f.gate())
+    return { on: false, filter: NO_ACCOUNT, testScope: null, allows: () => false };
+  const names = features.testAccounts();
+  const found = names.length
+    ? await Account.find({ username: { $in: names } })
+        .collation(accountDeletion.CASE_INSENSITIVE)
+        .select('_id')
+        .lean()
+    : [];
+  const testScope = { _id: { $in: found.map((account) => account._id) } };
+  return {
+    on: true,
+    filter: testScope,
+    testScope,
+    allows: (account) => !f.forEveryone() && f.gate(account),
+  };
+}
 
 /** The address the account's emails go to: its last verified one, or null. */
 function noticeAddress(account) {
@@ -316,7 +368,7 @@ function buildEmail(kind, account, deleteOn) {
 
 /**
  * Sends one email. Resolves 'sent' when the mail server accepted it, else
- * what the failure means (services/sendemail.js outcomeOf): 'refused',
+ * what the failure means (services/mail-outcome.js outcomeOf): 'refused',
  * 'limit' or 'unavailable'.
  */
 function sendAsync(mailer, to, email) {
@@ -736,16 +788,41 @@ function boundedList(keep) {
  * the window, at the pace); without it, limit (deletions) and maxEmails
  * cap the run, unpaced (tests). clock: a function returning the time (now:
  * a fixed time instead); sleep(ms, signal): waits for a send slot; mailer:
- * a services/sendemail.js Mailer; signal: stops between accounts (the
+ * a mailer (services/mail mailerClass); signal: stops between accounts (the
  * counts so far are returned); progress(counts): told after each account;
- * scope: a further account filter by _id (tests); newDeletions: false
- * for a real run that only finishes deletions already started and sends
- * their confirmations (NOTICE_LIVE); asReal: with apply false, count what
+ * scope: a further account filter by _id (tests); newDeletions: what
+ * new work a real run may start, as newWorkAsync() resolves it (the
+ * task), or a boolean (tests: false for a run that only finishes
+ * deletions already started and sends their confirmations, as before the
+ * notice; true, with the test-account scope read here); asReal: with apply false, count what
  * a real run would do now, newDeletions included (the counts Run now
  * confirms, and the preview from Find unused accounts). Resolves the counts; rejects
  * with a TaskError ('mail limit', 'mail unavailable', with the counts)
  * when sending had to stop. Refuses in preview mode.
  */
+/** query, limited to the accounts of filter when there is one. */
+const withScope = (query, filter) =>
+  filter ? { $and: [query, filter] } : query;
+
+// What new work may start, and for whom: resolved once (the task,
+// newWorkAsync), or from a boolean (tests)
+async function workFrom(newDeletions) {
+  if (newDeletions && typeof newDeletions === 'object') return newDeletions;
+  return { on: newDeletions, filter: await testScopeAsync(), allows: () => true };
+}
+
+// A run's rules for new work: startsNew (a real run before NOTICE_LIVE
+// starts no warnings, reminders or new deletions), candidates(query) (only
+// test accounts while only they get it) and stillAllowed(account) (checked
+// again just before each new deletion and email)
+function newWorkRules(work, { apply, asReal, scoped }) {
+  return {
+    startsNew: apply || asReal ? work.on === true : true,
+    candidates: (query) => scoped(withScope(query, work.filter)),
+    stillAllowed: (account) => !apply || work.allows(account),
+  };
+}
+
 async function runAsync({
   apply = false,
   limit = 50,
@@ -765,11 +842,15 @@ async function runAsync({
   asReal = false,
 } = {}) {
   if (preview.enabled()) throw new PreviewRefused();
-  // A real run before NOTICE_LIVE: no warnings, reminders or new deletions
-  const startsNew = apply || asReal ? newDeletions : true;
+  const work = await workFrom(newDeletions);
   if (apply && !mailer) throw new Error('a mailer is needed to apply');
   if (!clock) clock = now ? () => new Date(now) : () => new Date();
   const scoped = (query) => (scope ? { $and: [query, scope] } : query);
+  const { startsNew, candidates, stillAllowed } = newWorkRules(work, {
+    apply,
+    asReal,
+    scoped,
+  });
   const aborted = () => Boolean(signal && signal.aborted);
   const counts = newCounts();
   const start = clock();
@@ -820,7 +901,7 @@ async function runAsync({
   };
   const cursor = Account.find(
     startsNew
-      ? scoped(candidatesQuery(start, settings))
+      ? candidates(candidatesQuery(start, settings))
       : { _id: { $exists: false } }
   )
     .select(FIELDS)
@@ -938,6 +1019,10 @@ async function runAsync({
   // Reminders, earliest day first
   for (let i = 0; i < due.remind.items.length; i++) {
     if (aborted()) break;
+    if (!stillAllowed(due.remind.items[i])) {
+      counts.deferredReminders += 1;
+      continue;
+    }
     if (stop || closed || (!apply && !takeBudget())) {
       counts.deferredReminders += due.remind.items.length - i;
       break;
@@ -960,6 +1045,11 @@ async function runAsync({
       counts.deferredDeletions += due.delete.items.length - i;
       break;
     }
+    // After the wait for room: immediately before the deletion
+    if (!stillAllowed(due.delete.items[i])) {
+      counts.deferredDeletions += 1;
+      continue;
+    }
     deletions += 1;
     if (!apply) {
       budget -= 1;
@@ -973,6 +1063,10 @@ async function runAsync({
   // First warnings, earliest last use first, with what is left
   for (let i = 0; i < due.warn.items.length; i++) {
     if (aborted()) break;
+    if (!stillAllowed(due.warn.items[i])) {
+      counts.deferredWarnings += 1;
+      continue;
+    }
     if (stop || closed || (!apply && !takeBudget())) {
       counts.deferredWarnings += due.warn.items.length - i;
       break;
@@ -1173,7 +1267,11 @@ async function forecastAsync({
     m.set(inner, (m.get(inner) || 0) + 1);
   };
   const horizon = new Date(start.getTime() + 90 * DAY);
-  const cursor = Account.find(scoped(candidatesQuery(horizon, settings)))
+  const cursor = Account.find(
+    scoped(
+      withScope(candidatesQuery(horizon, settings), await testScopeAsync())
+    )
+  )
     .select(FIELDS)
     .lean()
     .cursor();
@@ -1341,11 +1439,13 @@ module.exports = {
   simulate,
   newCounts,
   PreviewRefused,
+  testScopeAsync,
+  newWorkAsync,
 };
 // Until the privacy notice that states the one-year period takes effect,
 // real runs start no deletion for inactivity (see above): the flag
 // unused-account-emails, on from that day (config/features.js)
 Object.defineProperty(module.exports, 'NOTICE_LIVE', {
   enumerable: true,
-  get: () => require('../config/features').unusedAccountEmails(),
+  get: () => require('../config/features').unusedAccountEmails.gate(),
 });

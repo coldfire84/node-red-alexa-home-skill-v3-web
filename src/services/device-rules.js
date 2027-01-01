@@ -109,6 +109,11 @@ const ALEXA_THERMOSTAT_MODES = [
   'OFF',
 ];
 const TEMPERATURE_SCALES = ['CELSIUS', 'FAHRENHEIT'];
+// A lock's PIN for Google: 4 to 8 digits, kept as text so leading zeros
+// stay (services/lock-pin.js compares it)
+const PIN_FORMAT = /^[0-9]{4,8}$/;
+/** Whether a PIN meets the rule for a new or changed PIN. */
+const isPin = (pin) => typeof pin === 'string' && PIN_FORMAT.test(pin);
 const KELVIN_MIN = 1000;
 const KELVIN_MAX = 10000;
 // Letters and numbers in any script, spaces and apostrophes.
@@ -204,6 +209,15 @@ const hasHeatOrCool = (modes) =>
  * What is wrong with a device, as a list of { field, code, message } with
  * messages for the person who saved it. Empty when the device is fine.
  */
+// A device that asks for a PIN: a PIN of the right form, or (from the
+// device form, pinSet) the stored one kept. true when none is asked for
+function pinAcceptable(attributes) {
+  if (attributes.require2FA !== true || attributes.type2FA !== 'pin')
+    return true;
+  const kept = attributes.pin === undefined && attributes.pinSet === true;
+  return kept || isPin(attributes.pin);
+}
+
 function problems(device) {
   const out = [];
   const add = (field, code, message) => out.push({ field, code, message });
@@ -327,6 +341,9 @@ function problems(device) {
     }
   }
 
+  if (!pinAcceptable(attributes))
+    add('pin', 'pin.format', 'Enter a PIN of 4 to 8 digits.');
+
   if (d.cookie !== undefined && d.cookie !== null) {
     const cookie = d.cookie;
     if (
@@ -354,6 +371,7 @@ const FIELD_LABELS = {
   thermostatModes: 'Thermostat modes',
   temperatureRange: 'Temperature range',
   colorTemperatureRange: 'Colour temperature range',
+  pin: 'PIN',
   cookie: 'Cookie',
 };
 
@@ -368,6 +386,7 @@ const FIELD_VALUES = {
   thermostatModes: (d) => attributesOf(d).thermostatModes,
   temperatureRange: (d) => attributesOf(d).temperatureRange,
   colorTemperatureRange: (d) => attributesOf(d).colorTemperatureRange,
+  pin: (d) => attributesOf(d).pin,
   cookie: (d) => d.cookie,
 };
 
@@ -546,6 +565,7 @@ module.exports = {
   THERMOSTAT_MODES,
   ALEXA_THERMOSTAT_MODES,
   TEMPERATURE_SCALES,
+  isPin,
   INPUTS,
   alexaInputName,
   inputKey,

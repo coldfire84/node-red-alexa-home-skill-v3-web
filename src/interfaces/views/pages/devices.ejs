@@ -52,11 +52,25 @@
   var today = new Date(); today = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 %>
 <main id="main" class="wrap devices-page">
+  <% if (locals.accountReady) { %>
+  <div class="app-alert" role="status"><%- icon('check-circle') %><p><%= t('signup.ready') %></p></div>
+  <% } %>
   <% if (isVerified == false) { %>
   <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.verifyWarning', { url: 'https://' + fqdn + href('/verify-resend') }) %></p></div>
   <% } %>
   <% if (grants == 0) { %>
   <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.linkWarning') %></p></div>
+  <% } %>
+  <% var pins = locals.pinNotices; if (pins) { %>
+  <% if (pins.account) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinPausedAccount', { time: formatDateTime(pins.account) }) %></p></div>
+  <% } %>
+  <% pins.paused.forEach(function (p) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinPaused', { name: p.name, time: formatDateTime(p.until) }) %></p></div>
+  <% }); %>
+  <% pins.unusable.forEach(function (name) { %>
+  <div class="app-alert" role="alert"><%- icon('warning-circle') %><p><%- tHtml('devices.pinUnusable', { name: name }) %></p></div>
+  <% }); %>
   <% } %>
   <div class="app-head">
     <div>
@@ -365,7 +379,8 @@ $("#LockController").change(function(e) {
 // Ensure that if RequirePIN checked, PIN is entered/ required
 $("#RequirePIN").change(function(e) {
 	if ($(this).is(':checked')) {
-		$("#pin").prop('required',true);
+		// A stored PIN is kept when the field is left empty
+		$("#pin").prop('required', $('#pinKept').prop('hidden'));
 		$("#pin").removeAttr("disabled");
 	}
 	else {
@@ -426,8 +441,10 @@ function checkType(type) {
 	$('#stateReporting').hide();
 	$('#ghomeSecurity').hide();
 	$('#googleCurtainOption').prop('hidden', true);
+	$('#sceneReversibleOption').prop('hidden', true);
 	if (type.id== "ACTIVITY_TRIGGER" && type.checked && !$('#OTHER').prop('checked')) {
 		$('#simpleOptions').show();
+		$('#sceneReversibleOption').prop('hidden', false);
 		$("#SceneController").prop('checked',true);
 		$('#ReportState').prop('checked', false);
 		$('input[name=appType]').each(function(index){if ($(this).attr("id") != "ACTIVITY_TRIGGER") {$('input[id^='+$(this).attr("id")+']').prop("checked", false)}});
@@ -798,7 +815,7 @@ function formDevice() {
 		device.attributes.commandOnlyColorSetting = false;
 	}
 	if ($('#SceneController').prop('checked')) {
-		device.attributes.sceneReversible = false;
+		device.attributes.sceneReversible = $('#SceneReversible').prop('checked') === true;
 	}
 	// Google only: an interior blind shown as a curtain
 	if ($('#INTERIOR_BLIND').prop('checked') && $('#GoogleCurtain').prop('checked')) {
@@ -807,8 +824,10 @@ function formDevice() {
 	if ($('#LockController').prop('checked'))  {
 		if ($('#RequirePIN').prop('checked') == true){
 			device.attributes.require2FA = true;
-			device.attributes.pin = $('#pin').val();
 			device.attributes.type2FA = "pin";
+			// Empty keeps the stored PIN, which the page never has
+			if ($('#pin').val() !== "") device.attributes.pin = $('#pin').val();
+			else if (devID !== "" && devices[devID].attributes.pinSet) device.attributes.pinSet = true;
 		}
 		else {
 			device.attributes.require2FA = false;
@@ -896,6 +915,7 @@ function clearDevice() {
 	$('#maximumValue').val("");
 	$('#minimumValue').val("");
 	$('#pin').val("");
+	$('#pinKept').prop('hidden', true);
 	// Reset checkboxes
 	$('input[name=appType]').each(function(index){
 		$('input[id^='+$(this).attr("id")+']').prop("checked", false)
@@ -918,6 +938,8 @@ function clearDevice() {
 	$('#RequirePIN').prop('checked', false);
 	$('#GoogleCurtain').prop('checked', false);
 	$('#googleCurtainOption').prop('hidden', true);
+	$('#SceneReversible').prop('checked', false);
+	$('#sceneReversibleOption').prop('hidden', true);
 	// Remove read-only property for new devices
 	$('#friendlyName').prop('readonly', false);
 	// Remove "required" property
@@ -970,6 +992,11 @@ function edit(id, options) {
 	if ($('#INTERIOR_BLIND').prop('checked')) {
 		$('#googleCurtainOption').prop('hidden', false);
 		$('#GoogleCurtain').prop('checked', (device.attributes || {}).googleDeviceType === "CURTAIN");
+	}
+	// A scene that can be turned off
+	if (device.capabilities.indexOf('SceneController') > -1) {
+		$('#sceneReversibleOption').prop('hidden', false);
+		$('#SceneReversible').prop('checked', (device.attributes || {}).sceneReversible === true);
 	}
 	///////////////////////////////////////////////////////////////////////////
 	// Device type-specific interfaces/ capabilities/ element unhide
@@ -1039,9 +1066,10 @@ function edit(id, options) {
 			$("#ghomeSecurity").show();
 			$("#RequirePIN").prop('checked', true);
 			$('#pin').removeAttr("disabled");
-			if (device.attributes.hasOwnProperty('pin')){
-				$("#pin").val(device.attributes.pin);
-				$('#pin').removeAttr("disabled");
+			// The page never has the PIN: an empty field keeps it
+			if (device.attributes.pinSet){
+				$('#pinKept').prop('hidden', false);
+				$('#pin').prop('required', false);
 			};
 		}
 		// Color Controller

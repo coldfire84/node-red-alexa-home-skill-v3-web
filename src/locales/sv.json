@@ -137,12 +137,42 @@
     "country": "Land",
     "countryHelp": "Måste vara samma land som för det Amazon-konto du använder med Alexa.",
     "password": "Lösenord",
-    "passwordTitle": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
-    "passwordHelp": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Skapa konto",
     "busy": "Skapar ditt konto…",
     "intro": "Efter det verifierar du din e-postadress och lägger sedan till dina enheter.",
     "signIn": "Logga in på ett befintligt konto"
+  },
+  "signup": {
+    "start": {
+      "help": "Vi mejlar dig en länk så att du kan skapa klart ditt konto.",
+      "agree": "Genom att fortsätta godkänner du <a href=\"{{terms}}\">Användarvillkor</a> och <a href=\"{{privacy}}\">Integritetspolicy</a>.",
+      "leaveEmpty": "Lämna det här fältet tomt",
+      "submit": "Fortsätt"
+    },
+    "sent": {
+      "heading": "Titta i din e-post",
+      "sentTo": "Vi har skickat ett mejl med en länk för att skapa klart ditt konto till:",
+      "existing": "Om adressen redan har ett konto står det i mejlet hur du loggar in i stället.",
+      "validity": "Länken fungerar i 12 timmar, en gång.",
+      "spam": "Inte i inkorgen? Titta i skräppostmappen. Du kan be om ett nytt mejl efter 15 minuter.",
+      "again": "Skicka mejlet igen",
+      "different": "Använd en annan e-postadress"
+    },
+    "finish": {
+      "heading": "Skapa klart ditt konto",
+      "usernameHelp": "Du använder det för att logga in och för att ansluta Node-RED. Använd 5 till 15 gemener, siffror och bindestreck. Du kan inte ändra det senare.",
+      "password": "Skapa ett lösenord",
+      "passwordHelp": "Använd minst {{min}} tecken. Några ord som du kommer ihåg fungerar bra. Mellanslag är tillåtna.",
+      "countryHelp": "Vi använder det för att skicka dina enhetsuppdateringar till rätt Alexa-region.",
+      "addressTaken": "Den här e-postadressen har redan ett konto. Logga in eller återställ ditt lösenord."
+    },
+    "expired": {
+      "heading": "Länken har gått ut eller har redan använts",
+      "validity": "Länkar fungerar i 12 timmar, en gång.",
+      "again": "Börja om",
+      "signIn": "Om du har skapat klart ditt konto kan du <a href=\"{{url}}\">logga in</a>."
+    },
+    "ready": "Ditt konto är klart. Använd ditt användarnamn och lösenord i inställningarna för Node-RED-tillägget. Om du vill använda Alexa eller Google Home länkar du kontot i Alexa-appen eller Google Home-appen."
   },
   "verify": {
     "heading": "Verifiera ditt konto",
@@ -175,7 +205,6 @@
     "new": "Nytt lösenord",
     "confirm": "Bekräfta nytt lösenord",
     "confirmTitle": "Ange det nya lösenordet igen.",
-    "help": "Minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "submit": "Spara lösenord",
     "busy": "Sparar ditt lösenord…",
     "headingSignedIn": "Byt ditt lösenord",
@@ -460,7 +489,10 @@
         "now": "Nu",
         "noPeriods": "Inte online under de senaste 7 dagarna"
       }
-    }
+    },
+    "pinPaused": "Google har pausat kommandon som behöver PIN-koden för {{name}} efter för många felaktiga PIN-koder. Det fungerar igen från {{time}}, eller byt PIN-kod för att häva pausen nu.",
+    "pinPausedAccount": "Google har pausat kommandon som behöver en PIN-kod på ditt konto efter för många felaktiga PIN-koder. De fungerar igen från {{time}}.",
+    "pinUnusable": "Ange en ny PIN-kod för {{name}}. Google kan inte använda den sparade."
   },
   "deviceForm": {
     "title": "Enhetskonfiguration",
@@ -592,7 +624,11 @@
     "save": "Spara",
     "namingHelp": "Tips om namn",
     "typesHelp": "Vilken typ ska jag välja?",
-    "googleCurtain": "Visa som gardin i Google Home"
+    "googleCurtain": "Visa som gardin i Google Home",
+    "sceneReversible": "Kan stängas av",
+    "sceneReversibleTip": "Säg ”stäng av” för att ångra scenen. Ditt flöde får Deactivate. Kräver tillägget 0.5.0 eller senare.",
+    "pinHint": "4 till 8 siffror.",
+    "pinKept": "PIN-koden är sparad. Lämna fältet tomt för att behålla den."
   },
   "client": {
     "showPassword": "Visa",
@@ -667,6 +703,9 @@
     },
     "cookie": {
       "invalid": "Cookien är ogiltig."
+    },
+    "pin": {
+      "format": "Ange en PIN-kod med 4 till 8 siffror."
     }
   },
   "rulesHint": {
@@ -696,7 +735,8 @@
     "thermostatModes": "Termostatlägen",
     "temperatureRange": "Temperaturintervall",
     "colorTemperatureRange": "Färgtemperaturintervall",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN-kod"
   },
   "linking": {
     "heading": "Länka ditt konto till {{client}}",
@@ -758,10 +798,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Lösenordet måste ha minst 12 tecken, med versaler och gemener och en siffra eller symbol.",
     "emailFormat": "E-postadressen har fel format.",
     "usernameFormat": "Användarnamnet har fel format.",
     "creationFailed": "Det gick inte att skapa kontot.",
+    "mailNotQueued": "E-postmeddelandet kunde inte skickas. Försök igen.",
     "requiredFields": "Fyll i alla fält.",
     "tokenNotFound": "Verifieringskoden hittades inte.",
     "tokenAccountNotFound": "Inget konto hör till den här verifieringskoden.",
@@ -802,7 +842,10 @@
     "usernameHyphens": "Användarnamnet måste börja och sluta med en bokstav eller siffra och får inte ha två bindestreck i rad.",
     "signUpEmailFormat": "Ange en e-postadress i rätt format, med @ och en domän.",
     "passwordMissing": "Ange ett lösenord.",
-    "pageExpired": "Sidan har gått ut. Ladda om den och försök igen."
+    "pageExpired": "Sidan har gått ut. Ladda om den och försök igen.",
+    "passwordLength": "Använd {{min}} till {{max}} tecken i lösenordet.",
+    "passwordCharacters": "Lösenordet får inte innehålla radbrytningar eller andra styrtecken.",
+    "passwordBreached": "Det här lösenordet har förekommit i ett dataintrång. Välj ett annat."
   },
   "email": {
     "verify": {
@@ -892,6 +935,16 @@
       "thenVerifyText": "Be sedan om ett verifieringsmejl på {{url}}",
       "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Om det inte var du kan du bortse från det här mejlet. Inget har ändrats."
+    },
+    "signup": {
+      "subject": "Skapa klart ditt {{brand}}-konto",
+      "heading": "Skapa klart ditt konto",
+      "asked": "Någon bad om att skapa ett {{brand}}-konto med den här e-postadressen.",
+      "finish": "Skapa klart kontot",
+      "finishText": "Öppna den här länken för att skapa klart det: {{url}}",
+      "validity": "Länken fungerar i 12 timmar, en gång.",
+      "follow": "Om knappen inte fungerar kopierar du den här länken till webbläsaren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Om det inte var du kan du bortse från det här mejlet. Inget konto har skapats."
     },
     "resetHelp": {
       "subject": "Återställning av ditt {{brand}}-lösenord",
@@ -1288,5 +1341,8 @@
     "bar": "Förhandsversion {{version}}. Den här förhandsversionen använder riktiga data och sparar dina ändringar.",
     "label": "Förhandsversion",
     "noEmail": "Ingen e-post skickas i förhandsversionen."
+  },
+  "password": {
+    "rule": "Använd minst {{min}} tecken. Några ord som du kommer ihåg fungerar bra. Mellanslag är tillåtna."
   }
 }

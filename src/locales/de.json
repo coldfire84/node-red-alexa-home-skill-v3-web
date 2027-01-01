@@ -137,12 +137,42 @@
     "country": "Land",
     "countryHelp": "Muss mit dem Land des Amazon-Kontos übereinstimmen, das Sie mit Alexa verwenden.",
     "password": "Passwort",
-    "passwordTitle": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
-    "passwordHelp": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Konto erstellen",
     "busy": "Konto wird erstellt…",
     "intro": "Danach bestätigen Sie Ihre E-Mail-Adresse und fügen Ihre Geräte hinzu.",
     "signIn": "Mit einem bestehenden Konto anmelden"
+  },
+  "signup": {
+    "start": {
+      "help": "Wir senden Ihnen einen Link per E-Mail, mit dem Sie Ihr Konto fertig erstellen.",
+      "agree": "Wenn Sie fortfahren, stimmen Sie den <a href=\"{{terms}}\">Nutzungsbedingungen</a> und der <a href=\"{{privacy}}\">Datenschutzerklärung</a> zu.",
+      "leaveEmpty": "Dieses Feld leer lassen",
+      "submit": "Weiter"
+    },
+    "sent": {
+      "heading": "Sehen Sie in Ihre E-Mails",
+      "sentTo": "Wir haben eine E-Mail mit einem Link zum Fertigstellen Ihres Kontos gesendet an:",
+      "existing": "Wenn es zu dieser Adresse schon ein Konto gibt, steht in der E-Mail, wie Sie sich stattdessen anmelden.",
+      "validity": "Der Link funktioniert 12 Stunden lang, einmal.",
+      "spam": "Nicht im Posteingang? Sehen Sie im Spam-Ordner nach. Nach 15 Minuten können Sie eine neue E-Mail anfordern.",
+      "again": "E-Mail erneut senden",
+      "different": "Andere E-Mail-Adresse verwenden"
+    },
+    "finish": {
+      "heading": "Konto fertig erstellen",
+      "usernameHelp": "Damit melden Sie sich an und verbinden Node-RED. Verwenden Sie 5 bis 15 Kleinbuchstaben, Ziffern und Bindestriche. Sie können ihn später nicht ändern.",
+      "password": "Passwort festlegen",
+      "passwordHelp": "Verwenden Sie mindestens {{min}} Zeichen. Ein paar Wörter, die Sie sich merken können, eignen sich gut. Leerzeichen sind erlaubt.",
+      "countryHelp": "Damit senden wir die Aktualisierungen Ihrer Geräte an die richtige Alexa-Region.",
+      "addressTaken": "Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Melden Sie sich an oder setzen Sie Ihr Passwort zurück."
+    },
+    "expired": {
+      "heading": "Dieser Link ist abgelaufen oder wurde schon verwendet",
+      "validity": "Links funktionieren 12 Stunden lang, einmal.",
+      "again": "Neu beginnen",
+      "signIn": "Wenn Sie Ihr Konto schon fertig erstellt haben, <a href=\"{{url}}\">melden Sie sich an</a>."
+    },
+    "ready": "Ihr Konto ist bereit. Verwenden Sie Ihren Benutzernamen und Ihr Passwort in den Einstellungen des Node-RED-Add-ins. Für Alexa oder Google Home verknüpfen Sie Ihr Konto in der Alexa-App oder der Google Home-App."
   },
   "verify": {
     "heading": "Konto bestätigen",
@@ -175,7 +205,6 @@
     "new": "Neues Passwort",
     "confirm": "Neues Passwort bestätigen",
     "confirmTitle": "Geben Sie das neue Passwort erneut ein.",
-    "help": "Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "submit": "Passwort speichern",
     "busy": "Passwort wird gespeichert…",
     "headingSignedIn": "Passwort ändern",
@@ -460,7 +489,10 @@
         "now": "Jetzt",
         "noPeriods": "In den letzten 7 Tagen nicht online"
       }
-    }
+    },
+    "pinPaused": "Google hat Befehle, die die PIN für {{name}} brauchen, nach zu vielen falschen PINs angehalten. Ab {{time}} geht es wieder, oder ändern Sie die PIN, um die Pause sofort zu beenden.",
+    "pinPausedAccount": "Google hat Befehle, die eine PIN brauchen, für Ihr Konto nach zu vielen falschen PINs angehalten. Ab {{time}} gehen sie wieder.",
+    "pinUnusable": "Legen Sie eine neue PIN für {{name}} fest. Google kann die gespeicherte nicht verwenden."
   },
   "deviceForm": {
     "title": "Gerätekonfiguration",
@@ -592,7 +624,11 @@
     "save": "Speichern",
     "namingHelp": "Tipps zur Benennung",
     "typesHelp": "Welchen Typ soll ich wählen?",
-    "googleCurtain": "In Google Home als Vorhang anzeigen"
+    "googleCurtain": "In Google Home als Vorhang anzeigen",
+    "sceneReversible": "Kann ausgeschaltet werden",
+    "sceneReversibleTip": "Sagen Sie „ausschalten“, um die Szene rückgängig zu machen. Ihr Flow erhält Deactivate. Benötigt Add-in 0.5.0 oder neuer.",
+    "pinHint": "4 bis 8 Ziffern.",
+    "pinKept": "PIN gespeichert. Lassen Sie das Feld leer, um sie zu behalten."
   },
   "client": {
     "showPassword": "Anzeigen",
@@ -667,6 +703,9 @@
     },
     "cookie": {
       "invalid": "Das Cookie ist ungültig."
+    },
+    "pin": {
+      "format": "Geben Sie eine PIN mit 4 bis 8 Ziffern ein."
     }
   },
   "rulesHint": {
@@ -696,7 +735,8 @@
     "thermostatModes": "Thermostatmodi",
     "temperatureRange": "Temperaturbereich",
     "colorTemperatureRange": "Farbtemperaturbereich",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Konto mit {{client}} verknüpfen",
@@ -758,10 +798,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Das Passwort muss mindestens 12 Zeichen haben, mit Groß- und Kleinbuchstaben und einer Ziffer oder einem Sonderzeichen.",
     "emailFormat": "Die E-Mail-Adresse hat nicht das richtige Format.",
     "usernameFormat": "Der Benutzername hat nicht das richtige Format.",
     "creationFailed": "Das Konto konnte nicht erstellt werden.",
+    "mailNotQueued": "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es erneut.",
     "requiredFields": "Füllen Sie alle Felder aus.",
     "tokenNotFound": "Dieser Bestätigungscode wurde nicht gefunden.",
     "tokenAccountNotFound": "Zu diesem Bestätigungscode gehört kein Konto.",
@@ -802,7 +842,10 @@
     "usernameHyphens": "Der Benutzername muss mit einem Buchstaben oder einer Ziffer beginnen und enden und darf keine zwei Bindestriche hintereinander haben.",
     "signUpEmailFormat": "Geben Sie eine E-Mail-Adresse im richtigen Format ein, mit einem @ und einer Domain.",
     "passwordMissing": "Geben Sie ein Passwort ein.",
-    "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal."
+    "pageExpired": "Diese Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es noch einmal.",
+    "passwordLength": "Verwenden Sie für das Passwort {{min}} bis {{max}} Zeichen.",
+    "passwordCharacters": "Das Passwort darf keine Zeilenumbrüche oder andere Steuerzeichen enthalten.",
+    "passwordBreached": "Dieses Passwort ist bei einem Datenleck bekannt geworden. Wählen Sie ein anderes."
   },
   "email": {
     "verify": {
@@ -892,6 +935,16 @@
       "thenVerifyText": "Fordern Sie dann unter {{url}} eine Bestätigungs-E-Mail an.",
       "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren. Es wurde nichts geändert."
+    },
+    "signup": {
+      "subject": "Stellen Sie Ihr {{brand}}-Konto fertig",
+      "heading": "Konto fertig erstellen",
+      "asked": "Jemand hat mit dieser E-Mail-Adresse ein {{brand}}-Konto angefordert.",
+      "finish": "Konto fertig erstellen",
+      "finishText": "Öffnen Sie diesen Link, um es fertig zu erstellen: {{url}}",
+      "validity": "Der Link funktioniert 12 Stunden lang, einmal.",
+      "follow": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Wenn Sie das nicht waren, ignorieren Sie diese E-Mail. Es wurde kein Konto erstellt."
     },
     "resetHelp": {
       "subject": "Zurücksetzen Ihres {{brand}}-Passworts",
@@ -1288,5 +1341,8 @@
     "bar": "Vorschau {{version}}. Diese Vorschau verwendet Live-Daten und speichert Ihre Änderungen.",
     "label": "Vorschau",
     "noEmail": "In der Vorschau werden keine E-Mails gesendet."
+  },
+  "password": {
+    "rule": "Verwenden Sie mindestens {{min}} Zeichen. Ein paar Wörter, die Sie sich merken können, eignen sich gut. Leerzeichen sind erlaubt."
   }
 }

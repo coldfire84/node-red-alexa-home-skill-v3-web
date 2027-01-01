@@ -67,6 +67,12 @@ Object.assign(process.env, {
   MONGO_PASSWORD: 'unused',
   MONGO_HOST: 'unused',
   MQTT_URL: 'mqtt://unused',
+  // The mail queue sends without spacing in the tests
+  MAIL_PER_SECOND: '1000',
+  // The hourly ceiling (services/mail-budget.js) has its own tests; the
+  // suite's mail is not held back by it
+  MAIL_HOURLY_LIMIT: '100000',
+  MAIL_OPERATIONAL_PER_HOUR: '50000',
 });
 
 // Background timers in the app (MQTT command expiry, token refresh) must not
@@ -170,7 +176,31 @@ FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
 };
 FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });
 FakeMailer.prototype.buildLostPasswordBody = (token) => ({ text: token, html: token });
-stub(srcFile('services/sendemail'), FakeMailer);
+// Revisions before the mail queue: the mailer
+if (fs.existsSync(path.join(SRC, 'services', 'sendemail.js'))) stub(srcFile('services/sendemail'), FakeMailer);
+// The mail queue's SMTP adapter (services/mail/smtp.js): records each
+// email in mail; mail.respond(email) gives the outcome ({ outcome:
+// 'sent' } by default; a test may set it, and must put it back)
+mail.respond = () => ({ outcome: 'sent' });
+if (fs.existsSync(path.join(SRC, 'services', 'mail', 'smtp.js')))
+  stub(srcFile('services/mail/smtp.js'), {
+    send: async (message) => {
+      const result = mail.respond(message) || { outcome: 'sent' };
+      // token: the one-time code in the email's link, if it has one
+      const link = /\/(?:verify|change-password|new-user\/finish)\/([A-Za-z0-9_-]+)/.exec(message.text || '');
+      if (result.outcome === 'sent') mail.push({ to: message.to, from: message.from, subject: message.subject, text: message.text, html: message.html, token: link ? link[1] : undefined });
+      return result;
+    },
+    close() {},
+  });
+// The breached-password check (services/breached-passwords) never reaches
+// the network: every password is 'ok' unless a test sets its verdict
+const breachVerdicts = new Map();
+if (fs.existsSync(path.join(SRC, 'services', 'breached-passwords', 'index.js')))
+  stub(srcFile('services/breached-passwords/index.js'), {
+    name: 'test stub',
+    checkPassword: async (password) => breachVerdicts.get(password) || 'ok',
+  });
 
 // Capture the Express app instead of listening on a port
 const APP_START_TIMEOUT_MS = 30000;
@@ -218,6 +248,9 @@ test('web app (' + SRC + ')', async (t) => {
     ? { getUri: (db) => withDb(process.env.TEST_MONGO_URI, db), stop: async () => {} }
     : await MongoMemoryServer.create({
         binary: { version: process.env.MONGOMS_VERSION || '6.0.19' },
+        // Journaled, as production is: writes that wait for the journal
+        // (services/lock-pin.js) are refused by the in-memory engine
+        instance: { storageEngine: 'wiredTiger' },
       });
   // What the app asks of the server, for features/99-server-calls.test.js
   const calls = require('./server-calls').start(SRC);
@@ -228,7 +261,7 @@ test('web app (' + SRC + ')', async (t) => {
     const fixtures = require('./fixtures')(SRC);
     // Every suite and every file: a check over the whole run can judge it
     const fullRun = !FILES && ['characterisation', 'guards', 'hardening', 'features'].every((s) => SUITES.includes(s));
-    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun };
+    const ctx = { app, broker, mail, fixtures, SRC, calls, fullRun, breachVerdicts };
     for (const suite of SUITES) {
       const dir = path.join(__dirname, suite);
       if (!fs.existsSync(dir)) continue;

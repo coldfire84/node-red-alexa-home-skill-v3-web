@@ -35,6 +35,9 @@
 //          dropped", and keeps deviceOffline for a device that "isn't
 //          available right now", which only presence can tell
 //          (developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
+//        ERROR deviceOffline: answered at once by an early answer
+//          (fast-answers.js), or timed out when that timeout makes rule 7
+//          answer for the account
 //        ERROR deviceNotFound, valueOutOfRange or challengeNeeded (with
 //          challengeNeeded.type): refused by the checks, nothing sent
 //      Devices with the same result share one entry of payload.commands
@@ -51,6 +54,8 @@
 const logger = require('../loaders/logger');
 const { newMessageId } = require('./command-tracker');
 const { commandTopic } = require('./mqtt-topics');
+// The device's Google type as the timeout log line gives it
+const { typeForLog } = require('./google-types');
 
 // Node-RED's acknowledgement time limit, in milliseconds
 const TIME_LIMIT_MS = 2000;
@@ -113,6 +118,9 @@ function refusal(response) {
  * execution}], states} for a device to send to, {id, result} for one
  * refused.
  */
+// A SYNC device's type, or undefined with none
+const typeOf = (syncDevice) => (syncDevice ? syncDevice.type : undefined);
+
 async function planAsync({
   commands,
   devices,
@@ -159,6 +167,7 @@ async function planAsync({
   for (const entry of plan) {
     if (entry.result) continue;
     const syncDevice = await syncDeviceAsync(entry.dbDevice);
+    entry.type = typeOf(syncDevice);
     // The states after every execution, in order: a relative one makes
     // what it changes unknown again, so an earlier value for it is dropped
     const states = { online: true };
@@ -243,12 +252,16 @@ function failDevice(tracker, request, entry, outcome) {
  * messageIds): services/fast-answers.js decide() for a device (optional):
  * when it acts, the device gets its ERROR result at once and is counted
  * with its outcome, and its messages are still published but not waited
- * for (rule not_connected: not published either). onTimeout(): called once
- * when devices of the request time out (optional). publish(topic,
+ * for (rule not_connected: not published either). onTimeout(sentAt):
+ * called once when devices of the request time out, with the time the
+ * request was sent (optional); when it returns a Google errorCode, the
+ * devices that timed out get it instead of transientError. publish(topic,
  * message, callback) may throw or call back with an error: that device
  * fails, the others go on, and there is still exactly one answer. Answers
  * at once when nothing is sent (every device refused). entryFields(entry):
- * more fields for a device's tracker entries (optional). settle(waiting,
+ * more fields for a device's tracker entries (optional); its timeoutLog
+ * ({user, command, stale}) is logged, with the device's type, when the
+ * device times out. settle(waiting,
  * outcome): counts a device once when its result is known (optional).
  */
 function dispatch(
@@ -274,6 +287,7 @@ function dispatch(
     plan,
     waiting: [],
     answered: false,
+    sentAt: timestamp,
     deadline: timestamp + timeoutMs,
     now,
     settle,
@@ -427,26 +441,42 @@ function acknowledge(tracker, waiting, success, answer) {
 /**
  * At or after the time limit (the request's own timer, or mqtt.js's timer
  * with a tracker entry's request): devices still waiting get
- * transientError.
+ * transientError, or the errorCode onTimeout returns. One log line per
+ * device, with no account name, device id or parameters.
  */
+// The device's timeout log line, when its tracker entry gives one
+function logTimeout(entry) {
+  const fields = entry.first && entry.first.timeoutLog;
+  if (!fields) return;
+  logger.log(
+    'warn',
+    '[GHome Exec API] Device timed out',
+    Object.assign({}, fields, { deviceType: typeForLog(entry.type) })
+  );
+}
+
+// The errorCode onTimeout returns, for the devices that timed out
+function answerTimeouts(request, late) {
+  if (!request.onTimeout) return;
+  try {
+    const errorCode = request.onTimeout(request.sentAt);
+    if (errorCode)
+      for (const entry of late) entry.result = { status: 'ERROR', errorCode };
+  } catch (e) {
+    // Never in the way of the answer
+  }
+}
+
 function expire(tracker, request, at) {
   if (!request || request.answered) return;
   if ((at === undefined ? request.now() : at) < request.deadline) return;
-  let timedOut = 0;
-  for (const entry of request.plan) {
-    if (!entry.result) {
-      timedOut += 1;
-      request.timedOut = (request.timedOut || 0) + 1;
-      failDevice(tracker, request, entry, 'timeout');
-    }
+  const late = request.plan.filter((entry) => !entry.result);
+  for (const entry of late) {
+    request.timedOut = (request.timedOut || 0) + 1;
+    logTimeout(entry);
+    failDevice(tracker, request, entry, 'timeout');
   }
-  if (timedOut > 0 && request.onTimeout) {
-    try {
-      request.onTimeout();
-    } catch (e) {
-      // Never in the way of the answer
-    }
-  }
+  if (late.length > 0) answerTimeouts(request, late);
   finishIfDone(tracker, request);
 }
 

@@ -305,17 +305,18 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('mail logs hold no address and no server error or response text', async () => {
-    const mailerPath = path.join(SRC, 'services', 'sendemail.js');
+    // The real SMTP adapter, not the tests' stub (test/run.js)
+    const mailerPath = path.join(SRC, 'services', 'mail', 'smtp.js');
     const stubbed = require.cache[mailerPath];
     const nodemailer = require(require.resolve('nodemailer', { paths: [SRC] }));
     const realTransport = nodemailer.createTransport;
     const victim = 'victim-' + Date.now() + '@example.test';
     const failures = [
-      Object.assign(new Error('Can\'t send mail - all recipients were rejected: 550 5.1.1 <' + victim + '>: Recipient address rejected'), { code: 'EENVELOPE', responseCode: 550, response: '550 5.1.1 <' + victim + '> rejected', rejected: [victim] }),
+      Object.assign(new Error('Can\'t send mail - all recipients were rejected: 550 5.1.1 <' + victim + '>: Recipient address rejected'), { code: 'EENVELOPE', command: 'RCPT TO', responseCode: 550, response: '550 5.1.1 <' + victim + '> rejected', rejected: [victim] }),
       new Error('connect ECONNREFUSED for ' + victim),
     ];
     let next;
-    nodemailer.createTransport = () => ({ sendMail: (message, cb) => next(cb) });
+    nodemailer.createTransport = () => ({ sendMail: (message, cb) => next(cb), close() {} });
     const lines = [];
     const realLog = logger.log;
     logger.log = function (...args) {
@@ -324,24 +325,27 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     };
     try {
       delete require.cache[mailerPath];
-      const RealMailer = require(mailerPath);
-      const mailer = new RealMailer();
-      const send = () => new Promise((resolve) => mailer.send(victim, 'sender@example.test', 'Subject', 'text', '<p>html</p>', resolve));
+      const smtp = require(mailerPath);
+      const send = () => smtp.send({ to: victim, from: 'sender@example.test', subject: 'Subject', text: 'text', html: '<p>html</p>' });
       next = (cb) => cb(failures[0]);
-      assert.equal(await send(), false);
+      const refused = await send();
+      assert.equal(refused.outcome, 'refused');
+      assert.equal(refused.code, 550);
+      assert.equal(refused.recipientGone, true);
       next = (cb) => cb(failures[1]);
-      assert.equal(await send(), false);
+      assert.equal((await send()).outcome, 'unavailable');
       next = (cb) => cb(null, { response: '250 2.0.0 OK queued for <' + victim + '>', accepted: [victim] });
-      assert.equal(await send(), true);
+      assert.deepEqual(await send(), { outcome: 'sent' });
+      assert.ok(!JSON.stringify(refused).includes(victim), 'the outcome holds no address');
+      smtp.close();
     } finally {
       logger.log = realLog;
       nodemailer.createTransport = realTransport;
       require.cache[mailerPath] = stubbed;
     }
     const all = lines.join('\n');
-    assert.match(all, /error: EENVELOPE, SMTP 550/);
-    assert.match(all, /error: Error/);
-    assert.match(all, /Sent email, subject: Subject/);
+    assert.match(all, /Not sent: EENVELOPE, SMTP 550/);
+    assert.match(all, /Not sent: Error/);
     assert.ok(!all.includes(victim), 'no address');
     assert.ok(!/Recipient address|queued/.test(all), 'no server text');
   });

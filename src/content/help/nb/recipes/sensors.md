@@ -1,12 +1,12 @@
 ---
 title: "Sensorer: temperatur, luftfuktighet, bevegelse og kontakt"
-summary: Send sensormålinger til Alexa, for å spørre etter dem eller starte rutiner i Alexa.
+summary: Send sensormålinger til Alexa og Google, for å spørre etter dem eller starte rutiner i Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Enhetstyper:** Temperatur-/fuktighetssensor, Bevegelsessensor, Kontaktsensor, hver med grensesnittet med samme navn. Legg til grensesnittet **Luftfuktighet** på en temperatursensor som også måler luftfuktighet. Slå på **Rapporter status** for hver av dem. Google får ikke disse sensorene.
+**Enhetstyper:** Temperatur-/fuktighetssensor, Bevegelsessensor, Kontaktsensor, hver med grensesnittet med samme navn. Legg til grensesnittet **Luftfuktighet** på en temperatursensor som også måler luftfuktighet. Slå på **Rapporter status** for hver av dem.
 
 Sensorer tar ikke imot kommandoer: flyten din sender målingene deres til en statusnode.
 
@@ -20,6 +20,16 @@ Sensorer tar ikke imot kommandoer: flyten din sender målingene deres til en sta
 Amazon oppgir ingen talekommando for luftfuktighet: Alexa får målingen, og Alexa-appen viser den sammen med enheten.
 
 En bevegelses- eller kontaktsensor kan også starte en rutine i Alexa: opprett en rutine i Alexa-appen og velg sensoren under **Smart Home** når du angir hva som starter den.
+
+## I Google Home {#google}
+
+Google viser temperatur-, fuktighets-, bevegelses- og kontaktsensorer i Google Home-appen, med målingene deres. En bevegelsessensor vises som opptatt eller ikke opptatt.
+
+```say
+"Hey Google, hva er temperaturen i stua?"
+```
+
+En ny sensor viser en måling først når flyten din har sendt en. Fram til da viser Google den som ikke klar.
 
 ## Flyten {#flow}
 

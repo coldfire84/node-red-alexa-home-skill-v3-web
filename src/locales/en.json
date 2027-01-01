@@ -137,12 +137,42 @@
     "country": "Country",
     "countryHelp": "Must match the country of the Amazon account you use with Alexa.",
     "password": "Password",
-    "passwordTitle": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
-    "passwordHelp": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "submit": "Create account",
     "busy": "Creating your account…",
     "intro": "After this you verify your email address, then add your devices.",
     "signIn": "Sign in to an existing account"
+  },
+  "signup": {
+    "start": {
+      "help": "We will email you a link to finish creating your account.",
+      "agree": "By continuing you agree to the <a href=\"{{terms}}\">Terms of Service</a> and the <a href=\"{{privacy}}\">Privacy Policy</a>.",
+      "leaveEmpty": "Leave this field empty",
+      "submit": "Continue"
+    },
+    "sent": {
+      "heading": "Check your email",
+      "sentTo": "We have sent an email with a link to finish creating your account to:",
+      "existing": "If this address already has an account, the email tells you how to sign in instead.",
+      "validity": "The link works for 12 hours, once.",
+      "spam": "Not in your inbox? Check your spam folder. You can ask for another email after 15 minutes.",
+      "again": "Send the email again",
+      "different": "Use a different email address"
+    },
+    "finish": {
+      "heading": "Finish creating your account",
+      "usernameHelp": "You use this to sign in and to connect Node-RED. Use 5 to 15 lower-case letters, numbers and hyphens. You cannot change it later.",
+      "password": "Create a password",
+      "passwordHelp": "Use at least {{min}} characters. A few words you can remember work well. Spaces are allowed.",
+      "countryHelp": "We use this to send your device updates to the right Alexa region.",
+      "addressTaken": "This email address already has an account. Sign in or reset your password."
+    },
+    "expired": {
+      "heading": "This link has expired or has already been used",
+      "validity": "Links work for 12 hours, once.",
+      "again": "Start again",
+      "signIn": "If you finished creating your account, <a href=\"{{url}}\">sign in</a>."
+    },
+    "ready": "Your account is ready. Use your username and password in the Node-RED add-in settings. To use Alexa or Google Home, link your account in the Alexa app or the Google Home app."
   },
   "verify": {
     "heading": "Verify your account",
@@ -175,7 +205,6 @@
     "new": "New password",
     "confirm": "Confirm new password",
     "confirmTitle": "Enter the new password again.",
-    "help": "At least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "submit": "Save password",
     "busy": "Saving your password…",
     "headingSignedIn": "Change your password",
@@ -460,7 +489,10 @@
         "now": "Now",
         "noPeriods": "Not online in the last 7 days"
       }
-    }
+    },
+    "pinPaused": "Google paused commands that need the PIN for {{name}} after too many wrong PINs. It works again at {{time}}, or change the PIN to clear it now.",
+    "pinPausedAccount": "Google paused commands that need a PIN on your account after too many wrong PINs. They work again at {{time}}.",
+    "pinUnusable": "Set a new PIN for {{name}}. Google cannot use the one stored."
   },
   "deviceForm": {
     "title": "Device configuration",
@@ -472,6 +504,8 @@
     "optional": "Optional",
     "deviceType": "Device type",
     "googleCurtain": "Show as a curtain in Google Home",
+    "sceneReversible": "Can be turned off",
+    "sceneReversibleTip": "Say “turn off” to undo the scene. Your flow gets Deactivate. Needs add-in 0.5.0 or later.",
     "interfaces": "Interfaces",
     "types": {
       "ACTIVITY_TRIGGER": "Activity / scene",
@@ -592,7 +626,9 @@
     "reportStateHelp": "State reporting help",
     "save": "Save",
     "namingHelp": "Naming tips",
-    "typesHelp": "Which type should I choose?"
+    "typesHelp": "Which type should I choose?",
+    "pinHint": "4 to 8 digits.",
+    "pinKept": "PIN set. Leave blank to keep it."
   },
   "client": {
     "showPassword": "Show",
@@ -667,6 +703,9 @@
     },
     "cookie": {
       "invalid": "The cookie is not valid."
+    },
+    "pin": {
+      "format": "Enter a PIN of 4 to 8 digits."
     }
   },
   "rulesHint": {
@@ -696,7 +735,8 @@
     "thermostatModes": "Thermostat modes",
     "temperatureRange": "Temperature range",
     "colorTemperatureRange": "Colour temperature range",
-    "cookie": "Cookie"
+    "cookie": "Cookie",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Link your account to {{client}}",
@@ -758,10 +798,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.",
     "emailFormat": "The email address is not in the right format.",
     "usernameFormat": "The username is not in the right format.",
     "creationFailed": "The account could not be created.",
+    "mailNotQueued": "The email could not be sent. Try again.",
     "requiredFields": "Fill in all the fields.",
     "tokenNotFound": "This verification code was not found.",
     "tokenAccountNotFound": "No account goes with this verification code.",
@@ -802,7 +842,10 @@
     "usernameHyphens": "Username must start and end with a letter or number, with no two hyphens in a row.",
     "signUpEmailFormat": "Enter an email address in the right format, with an @ sign and a domain.",
     "passwordMissing": "Enter a password.",
-    "pageExpired": "This page has expired. Reload it and try again."
+    "pageExpired": "This page has expired. Reload it and try again.",
+    "passwordLength": "Use {{min}} to {{max}} characters for the password.",
+    "passwordCharacters": "The password cannot have line breaks or other control characters.",
+    "passwordBreached": "This password has appeared in a data breach. Choose a different one."
   },
   "email": {
     "verify": {
@@ -892,6 +935,16 @@
       "thenVerifyText": "Then ask for a verification email at {{url}}",
       "follow": "If the button does not work, copy this link into your browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "If this was not you, you can ignore this email. Nothing has changed."
+    },
+    "signup": {
+      "subject": "Finish creating your {{brand}} account",
+      "heading": "Finish creating your account",
+      "asked": "Someone asked to create a {{brand}} account with this email address.",
+      "finish": "Finish creating your account",
+      "finishText": "To finish, open this link: {{url}}",
+      "validity": "The link works for 12 hours, once.",
+      "follow": "If the button does not work, copy this link into your browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "If this was not you, ignore this email. No account has been created."
     },
     "resetHelp": {
       "subject": "Resetting your {{brand}} password",
@@ -1288,5 +1341,8 @@
     "bar": "Preview {{version}}. This preview uses live data and saves your changes.",
     "label": "Preview",
     "noEmail": "Email is not sent in preview."
+  },
+  "password": {
+    "rule": "Use at least {{min}} characters. A few words you can remember work well. Spaces are allowed."
   }
 }

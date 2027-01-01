@@ -54,6 +54,11 @@ spaces included.
 | `MAIL_USER` | None | No | No | SMTP login, and the From address when MAIL_FROM is not set. |
 | `MAIL_PASSWORD` | None | No | Yes | SMTP password. |
 | `MAIL_FROM` | None | No | No | From address of email. Unset: MAIL_USER. |
+| `MAIL_PORT` | `465` | No | No | SMTP port. Unset: 465. |
+| `MAIL_SECURE` | `true` | No | No | true: TLS from the start of the SMTP connection (port 465). false: plain SMTP that must upgrade with STARTTLS, or nothing is sent. |
+| `MAIL_PLAINTEXT_LOCAL` | `false` | No | No | Local tests only (Mailpit): SMTP without TLS, for a loopback or local test mail server only; set for any other MAIL_SERVER, mail does not start. |
+| `MAIL_PER_SECOND` | None | No | No | Emails a second, at most. Unset: 1. |
+| `MAIL_SIGNUP_PER_HOUR` | None | No | No | Sign-up link emails in any hour, site-wide, at most. Unset: 20. |
 | `MAIL_HOURLY_LIMIT` | None | No | No | Emails in any hour, at most. Unset: 45. |
 | `MAIL_OPERATIONAL_PER_HOUR` | None | No | No | Emails an hour the scheduled tasks may use, below MAIL_HOURLY_LIMIT. Unset: 30. |
 | `MAIL_LIMIT_SECRET` | None | No | Yes | Keys the per-address email limits. Unset: COOKIE_SECRET. |
@@ -63,6 +68,7 @@ spaces included.
 | `INACTIVE_MAX_DELETIONS` | None | No | No | Unused-account deletions a run. Unset: 50. |
 | `BROKER_ACL_CACHE_SECONDS` | `30` | No | No | The broker's auth cache, for scripts/narrow-broker-acls.js. |
 | `FLAG_OVERRIDES` | None | No | No | Emergency override of feature flags: name=variant, comma-separated. Logged and shown in Admin. |
+| `FEATURE_TEST_ACCOUNTS` | None | No | No | User names, comma-separated, that get every account feature at its fullest setting. Set on the server only. |
 
 ## Feature flags
 
@@ -77,10 +83,12 @@ the service runs and can be changed at any time by a release or by
 | `notice-recording` | release | Off until 5 January 2027 00:00 UTC, then on | Records each Node-RED bridge's status, account history and the add-in version group, which Privacy Policy revision 3 describes. | `RECORD_BRIDGES`, `RECORD_TRAFFIC`, `RECORD_ADDIN_VERSIONS` |
 | `unused-account-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Lets the Delete unused accounts task send warning emails and start new deletions. While off, a run only finishes deletions already started. The task must also be switched on in Admin. | `NOTICE_LIVE` in code |
 | `duplicate-bridge-emails` | release | Off until 5 January 2027 00:00 UTC, then on | Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. While off, these cases are only counted. | `EMAIL_DUPLICATE_INSTALLS` |
+| `email-first-sign-up` | release | On | Sign-up asks for the email address first and creates the account from the emailed link. Off puts back the sign-up form of earlier releases; links already sent still work. | The sign-up form with username, password and country |
 | `fast-answers` | ops | `log` | Early answers for commands that cannot succeed: `off`, `log` (count what would be answered), `silent` (answer for accounts whose Node-RED has stopped answering, count the rest) or `on` (answer both). | `FAST_ANSWERS`, `FAST_ANSWERS_SILENT` |
+| `google-sensors` | ops | `off` | Temperature and motion sensors in Google Home: `off` or `all`. See Google sensors below. | None |
 
-The three release flags turn on by themselves at the Privacy Policy
-effective date. No restart or change is needed on the day. The app refuses
+The three release flags tied to the Privacy Policy turn on by themselves
+at its effective date. No restart or change is needed on the day. The app refuses
 to start if a release flag would be on before that date, and always treats
 them as off in a preview copy.
 
@@ -97,6 +105,51 @@ of its variants. A name or variant that does not exist stops the start.
 Restart the web app after a change (`docker compose up -d --force-recreate
 red`). Each override is logged at start and shown in Admin, Settings.
 Remove it again once a release has fixed the cause.
+
+### Test accounts
+
+The accounts named in `FEATURE_TEST_ACCOUNTS` get every account feature
+at its fullest setting, whatever its flag says, so a change can be tried
+on your own account before everyone gets it. Every other account gets
+what the flag says.
+
+| Flag | A test account gets |
+| --- | --- |
+| `notice-recording` | on: its bridge records, account history, add-in version group and last commands are written |
+| `unused-account-emails` | on: it can be warned, reminded and deleted once unused for a year |
+| `duplicate-bridge-emails` | on: it is emailed when 2 copies of its bridge replace each other |
+| `fast-answers` | `on` |
+| `google-sensors` | `all`: its temperature and motion sensors in Google, in SYNC and QUERY |
+
+`email-first-sign-up` is not an account feature: sign-up comes before
+there is an account, so it follows the flag for everyone.
+
+1. Set `FEATURE_TEST_ACCOUNTS` in the server's `.env` to the user names,
+   comma-separated, and restart. Letter case and spaces around the names
+   do not matter. Never put the names in the repository. The app logs
+   how many names are set at start, and Admin, Settings shows the count
+   beside each flag, never the names.
+2. Check the features on those accounts.
+3. Remove the names and restart when the test is done.
+
+The privacy notice date still applies to test accounts: before 5 January
+2027 00:00 UTC the three release flags are off for every account, and
+they are off in a preview copy. That date is when the Privacy Policy that
+describes the data and the emails takes effect; it does not pace the
+mail. The email limits (the task's sending window and hourly pace, the
+two-copies daily limit) apply to test accounts as to everyone.
+
+An account the app cannot name (only an id at hand) is never a test
+account. While `unused-account-emails` is off for everyone, warnings,
+reminders and new deletions, in real runs, dry runs and forecasts, are
+for the test accounts only (a run reads the flag once, and checks each
+account again before its email or deletion, so a change to the flag or
+the names during a run starts nothing for anyone else); an account in
+use is never due, so a real
+test needs a spare account unused for a year. Deletions already started
+are finished for every account, as when the flag is off. Records written
+earlier for other accounts stay until they expire, and are still read,
+exported and erased.
 
 ### Early answers
 
@@ -121,6 +174,23 @@ when there is nowhere to send it.
 
 To roll back, set `FLAG_OVERRIDES=fast-answers=off` and restart. Nothing
 is stored.
+
+### Google sensors
+
+1. After the deploy the flag is `off`: Google gets no temperature or
+   motion sensors, except for test accounts.
+2. Set `FEATURE_TEST_ACCOUNTS` to your own user name and restart (see
+   Test accounts). The flag stays `off` for everyone else. Save one
+   temperature sensor with humidity and one motion sensor, or ask Google
+   to sync. Check the Google Home app and a voice answer for each, the
+   state before the first reading, and a scale change.
+3. When that passes, set `FLAG_OVERRIDES=google-sensors=all`, restart,
+   and run Admin, Sync devices, for every Google-linked account. Then
+   change the default in `src/config/flags.json` in a release and remove
+   the override and your name from `FEATURE_TEST_ACCOUNTS`.
+
+To roll back, set `FLAG_OVERRIDES=google-sensors=off` and restart. Google
+removes the sensors at each account's next sync.
 
 ### Adding or removing a flag
 
@@ -147,6 +217,7 @@ same. Remove them from `.env` after the release.
 
 | Variable | Now |
 | --- | --- |
+| `GOOGLE_SENSORS_TEST_ACCOUNTS` | `FEATURE_TEST_ACCOUNTS` names the test accounts. |
 | `RECORD_ADDIN_VERSIONS` | The flag `notice-recording` decides. |
 | `RECORD_BRIDGES` | The flag `notice-recording` decides. |
 | `RECORD_TRAFFIC` | The flag `notice-recording` decides. |

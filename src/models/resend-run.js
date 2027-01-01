@@ -9,7 +9,8 @@ const ResendRun = new mongoose.Schema(
     // running, finished, stopped (too many failures) or interrupted (the
     // app stopped during the run)
     state: String,
-    // all (every active account) or retry (the last run's failures)
+    // all (every active account), google-linked (every Google-linked
+    // account, Google only) or retry (the last run's failures)
     kind: String,
     // The process running it (a random id per start of the app)
     owner: String,

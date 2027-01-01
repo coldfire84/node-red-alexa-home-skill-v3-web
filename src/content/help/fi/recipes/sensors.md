@@ -1,12 +1,12 @@
 ---
 title: "Anturit: lämpötila, kosteus, liike ja ovet"
-summary: Lähetä anturien lukemat Alexalle, jotta voit kysyä niitä tai käynnistää Alexa-rutiineja.
+summary: Lähetä anturien lukemat Alexalle ja Googlelle, jotta voit kysyä niitä tai käynnistää Alexa-rutiineja.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Laitetyypit:** Lämpötila-/kosteusanturi, Liiketunnistin, Ovi-/ikkuna-anturi, kullakin samanniminen rajapinta. Lisää **Kosteus**-rajapinta lämpötila-anturiin, joka mittaa myös kosteutta. Ota kullekin käyttöön **Raportoi tila**. Google ei saa näitä antureita.
+**Laitetyypit:** Lämpötila-/kosteusanturi, Liiketunnistin, Ovi-/ikkuna-anturi, kullakin samanniminen rajapinta. Lisää **Kosteus**-rajapinta lämpötila-anturiin, joka mittaa myös kosteutta. Ota kullekin käyttöön **Raportoi tila**.
 
 Anturit eivät ota vastaan komentoja: työnkulkusi lähettää niiden lukemat tilasolmulle.
 
@@ -20,6 +20,16 @@ Anturit eivät ota vastaan komentoja: työnkulkusi lähettää niiden lukemat ti
 Amazon ei luettele kosteudelle äänipyyntöä: Alexa saa lukeman, ja Alexa-sovellus näyttää sen laitteen yhteydessä.
 
 Liiketunnistin tai ovi-/ikkuna-anturi voi myös käynnistää Alexa-rutiinin: luo Alexa-sovelluksessa rutiini ja valitse anturi kohdasta **Smart Home**, kun määrität, mikä sen käynnistää.
+
+## Google Homessa {#google}
+
+Google näyttää lämpötila- ja kosteusanturit, liiketunnistimet ja ovi-/ikkuna-anturit Google Home -sovelluksessa lukemineen. Liiketunnistin näkyy varattuna tai vapaana.
+
+```say
+"Hey Google, what is the temperature in the lounge?"
+```
+
+Uusi anturi näyttää lukeman vasta, kun työnkulkusi on lähettänyt sellaisen. Siihen asti Google näyttää, ettei anturi ole valmis.
 
 ## Työnkulku {#flow}
 

@@ -2,7 +2,7 @@
 title: Enhetstyper og hva hver assistent støtter
 summary: Velg riktig type og riktige grensesnitt, og se hva Alexa og Google gjør med dem.
 order: 1
-source: 6
+source: 7
 contexts: device-form
 related: devices/naming, recipes/lights, state/report-state
 ---
@@ -26,8 +26,8 @@ Alexa får alle grensesnitt. Google får grensesnittene som har en tilsvarende f
 | Multimedier | Ja | Ja | TV-er, mediespillere, receivere |
 | Høyttaler | Ja | Ja | Forsterkere og høyttalere |
 | Kontaktsensor | Ja | Ja | Dører og vinduer |
-| Bevegelsessensor | Ja | Nei | Bevegelsesdetektorer |
-| Temperatur-/fuktighetssensor | Ja | Nei | Temperatur og luftfuktighet inne eller ute |
+| Bevegelsessensor | Ja | Ja | Bevegelsesdetektorer |
+| Temperatur-/fuktighetssensor | Ja | Ja | Temperatur og luftfuktighet inne eller ute |
 | Avansert/annet | Ja | Nei | Alt annet (bare Alexa) |
 
 ## Grensesnitt {#interfaces}
@@ -44,16 +44,16 @@ Eksemplene er på engelsk, slik du sier dem til Alexa. Til Google sier du det sa
 | Område | "Open Kitchen Blind", "Set the fan speed to 3" | Ja | Persienner, vifter og termostater |
 | Termostat | "Set Thermostat to 21 degrees" | Ja | Ja |
 | Lås | "Lock Front Door" | Ja | Ja, med valgfri PIN-kode |
-| Scene | "Turn on Movie Night" | Ja | Ja |
+| Scene | "Turn on Movie Night" | Slå på, og av når det er valgt | Slå på, og av når det er valgt |
 | Inngang | "Change the input to HDMI 1 on AV Receiver" | Ja | Ja |
 | Kanal | "Change channel to 101 on Lounge TV" | Ja | Etter nummer |
 | Avspilling | "Pause Kitchen TV" | Ja | Pause, fortsett, stopp, neste, forrige |
 | Høyttaler | "Set the volume on AV Receiver to 50" | Ja | Volum og lyd av |
-| Høyttaler (enkel) | "Turn up the volume on AV Receiver" | Ja | Nei |
+| Høyttaler (enkel) | "Turn up the volume on AV Receiver" | Ja | Volum opp og ned, lyd av |
 | Kontaktsensor | "Is Kitchen Window open?" | Ja | Ja |
-| Bevegelsessensor | Starter en rutine i Alexa | Ja | Nei |
-| Temperatursensor | "What is the temperature in the Lounge?" | Ja | Nei |
-| Fuktighetssensor | Vises sammen med enheten; Alexa har ingen talekommandoer for den | Ja | Bare termostater |
+| Bevegelsessensor | Starter en rutine i Alexa | Ja | Vises i Google Home-appen |
+| Temperatursensor | "What is the temperature in the Lounge?" | Ja | Ja |
+| Fuktighetssensor | Vises sammen med enheten; Alexa har ingen talekommandoer for den | Ja | Ja |
 
 Versjon 0.5.0 av Node-RED-nodene sender alle kommandoene i denne tabellen videre til flyten din, uansett hvilken assistent som sender dem. Se [meldinger for hvert grensesnitt](/help/reference/messages) for hva som kommer fram. Navnene på inngangene står under [TV-er og receivere](/help/recipes/locks-scenes-media#inputs).
 
@@ -63,8 +63,11 @@ Versjon 0.5.0 av Node-RED-nodene sender alle kommandoene i denne tabellen videre
 - **Område** går fra 0 (lukket) til 100 (åpen) for persienner, og fra 0 til 10 for andre enheter, med lav (1), middels (5) og høy (10).
 - **Vis som gardin i Google Home** (for Innvendig persienne) sender persiennen til Google som en gardin, som tar de samme kommandoene. Alexa får fortsatt en persienne.
 - **Fargetemperatur** trenger et område i hele kelvin fra 1000 til 10000. Alexas navngitte nyanser går fra 2200 (varmhvit) til 7000 (kaldhvit).
-- **Høyttaler (enkel)** kan ikke settes til et bestemt volum. Alexa skrur opp eller ned i trinn.
-- **Sensorer** tar ikke imot kommandoer. Slå på Rapporter status og send statusen deres fra flyten din.
+- **Høyttaler (enkel)** kan ikke settes til et bestemt volum. Alexa og Google skrur opp eller ned i trinn.
+- **Kan slås av** (for Aktivitet/scene) lar deg be Alexa eller Google slå av en scene. Se [slå av en scene](/help/recipes/locks-scenes-media#scene-off).
+- **Høyttaler (enkel)** med Google, og **Kan slås av**, krever versjon 0.5.0 av Node-RED-nodene. De tilbys når tjenesten har sett en bridge med den versjonen på kontoen din, og ingen eldre.
+- **Sensorer** tar ikke imot kommandoer. Slå på Rapporter status og send statusen deres fra flyten din. Google viser en sensor når tjenesten har sendt enhetslisten din til Google, og målingen når flyten din har rapportert en.
+- Temperaturområdet til en termostat sendes også til Google, så Google tilbyr bare temperaturer innenfor det.
 - **Luftfuktighet** kan legges til en temperatursensor eller en termostat. Det krever versjon 0.6.0 av Node-RED-nodene, som sender `humidity` til tjenesten.
 - Alexas funksjoner varierer mellom land og språk. Amazon viser dem i sin [liste over grensesnitt](https://developer.amazon.com/en-US/docs/alexa/device-apis/list-of-interfaces.html).
 
@@ -87,8 +90,8 @@ Amazon og Google har hvert sitt navn på hvert grensesnitt. Bruk disse navnene f
 | Kanal | `Alexa.ChannelController` | `Channel` |
 | Avspilling | `Alexa.PlaybackController` | `TransportControl`, `MediaState` |
 | Høyttaler | `Alexa.Speaker` | `Volume` |
-| Høyttaler (enkel) | `Alexa.StepSpeaker` | ingen |
+| Høyttaler (enkel) | `Alexa.StepSpeaker` | `Volume` (én vei, uten volumnivå) |
 | Kontaktsensor | `Alexa.ContactSensor` | `OpenClose` |
-| Bevegelsessensor | `Alexa.MotionSensor` | ingen |
-| Temperatursensor | `Alexa.TemperatureSensor` | ingen |
-| Fuktighetssensor | `Alexa.HumiditySensor` | `TemperatureSetting` (luftfuktighet i rommet, termostater) |
+| Bevegelsessensor | `Alexa.MotionSensor` | `OccupancySensing` |
+| Temperatursensor | `Alexa.TemperatureSensor` | `TemperatureSetting` (romtemperatur) |
+| Fuktighetssensor | `Alexa.HumiditySensor` | `HumiditySetting` (sensorer), `TemperatureSetting` (termostater) |

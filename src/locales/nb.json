@@ -137,12 +137,42 @@
     "country": "Land",
     "countryHelp": "Må være det samme landet som Amazon-kontoen du bruker med Alexa.",
     "password": "Passord",
-    "passwordTitle": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
-    "passwordHelp": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "submit": "Opprett konto",
     "busy": "Oppretter kontoen…",
     "intro": "Etterpå bekrefter du e-postadressen din og legger til enhetene dine.",
     "signIn": "Logg på en eksisterende konto"
+  },
+  "signup": {
+    "start": {
+      "help": "Vi sender deg en lenke på e-post, så du kan gjøre ferdig kontoen din.",
+      "agree": "Når du fortsetter, godtar du <a href=\"{{terms}}\">Vilkår for bruk</a> og <a href=\"{{privacy}}\">Personvernerklæring</a>.",
+      "leaveEmpty": "La dette feltet stå tomt",
+      "submit": "Fortsett"
+    },
+    "sent": {
+      "heading": "Sjekk e-posten din",
+      "sentTo": "Vi har sendt en e-post med en lenke for å gjøre ferdig kontoen din til:",
+      "existing": "Hvis denne adressen allerede har en konto, forteller e-posten hvordan du logger på i stedet.",
+      "validity": "Lenken virker i 12 timer, én gang.",
+      "spam": "Er den ikke i innboksen? Sjekk søppelpostmappen. Du kan be om en ny e-post etter 15 minutter.",
+      "again": "Send e-posten på nytt",
+      "different": "Bruk en annen e-postadresse"
+    },
+    "finish": {
+      "heading": "Gjør ferdig kontoen din",
+      "usernameHelp": "Du bruker det til å logge på og til å koble til Node-RED. Bruk 5 til 15 små bokstaver, sifre og bindestreker. Du kan ikke endre det senere.",
+      "password": "Lag et passord",
+      "passwordHelp": "Bruk minst {{min}} tegn. Noen ord du husker, fungerer godt. Mellomrom er tillatt.",
+      "countryHelp": "Vi bruker det til å sende enhetsoppdateringene dine til riktig Alexa-region.",
+      "addressTaken": "Denne e-postadressen har allerede en konto. Logg på, eller tilbakestill passordet."
+    },
+    "expired": {
+      "heading": "Denne lenken er utløpt eller allerede brukt",
+      "validity": "Lenker virker i 12 timer, én gang.",
+      "again": "Start på nytt",
+      "signIn": "Hvis du har gjort ferdig kontoen din, kan du <a href=\"{{url}}\">logge på</a>."
+    },
+    "ready": "Kontoen din er klar. Bruk brukernavnet og passordet ditt i innstillingene for Node-RED-tillegget. Hvis du vil bruke Alexa eller Google Home, kobler du til kontoen i Alexa-appen eller Google Home-appen."
   },
   "verify": {
     "heading": "Bekreft kontoen din",
@@ -175,7 +205,6 @@
     "new": "Nytt passord",
     "confirm": "Bekreft nytt passord",
     "confirmTitle": "Skriv inn det nye passordet på nytt.",
-    "help": "Minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "submit": "Lagre passord",
     "busy": "Lagrer passordet…",
     "headingSignedIn": "Endre passordet ditt",
@@ -460,7 +489,10 @@
         "now": "Nå",
         "noPeriods": "Ikke tilkoblet de siste 7 dagene"
       }
-    }
+    },
+    "pinPaused": "Google har satt kommandoer som trenger PIN-koden for {{name}}, på pause etter for mange feil PIN-koder. Det virker igjen fra {{time}}, eller bytt PIN-kode for å oppheve pausen nå.",
+    "pinPausedAccount": "Google har satt kommandoer som trenger en PIN-kode, på pause for kontoen din etter for mange feil PIN-koder. De virker igjen fra {{time}}.",
+    "pinUnusable": "Angi en ny PIN-kode for {{name}}. Google kan ikke bruke den lagrede."
   },
   "deviceForm": {
     "title": "Enhetskonfigurasjon",
@@ -592,7 +624,11 @@
     "save": "Lagre",
     "namingHelp": "Tips om navn",
     "typesHelp": "Hvilken type bør jeg velge?",
-    "googleCurtain": "Vis som gardin i Google Home"
+    "googleCurtain": "Vis som gardin i Google Home",
+    "sceneReversible": "Kan slås av",
+    "sceneReversibleTip": "Si «slå av» for å angre scenen. Flyten din får Deactivate. Krever tillegget 0.5.0 eller nyere.",
+    "pinHint": "4 til 8 sifre.",
+    "pinKept": "PIN-koden er lagret. La feltet stå tomt for å beholde den."
   },
   "client": {
     "showPassword": "Vis",
@@ -667,6 +703,9 @@
     },
     "cookie": {
       "invalid": "Informasjonskapselen er ikke gyldig."
+    },
+    "pin": {
+      "format": "Skriv inn en PIN-kode på 4 til 8 sifre."
     }
   },
   "rulesHint": {
@@ -696,7 +735,8 @@
     "thermostatModes": "Termostatmoduser",
     "temperatureRange": "Temperaturområde",
     "colorTemperatureRange": "Fargetemperaturområde",
-    "cookie": "Informasjonskapsel"
+    "cookie": "Informasjonskapsel",
+    "pin": "PIN-kode"
   },
   "linking": {
     "heading": "Koble kontoen din til {{client}}",
@@ -758,10 +798,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Passordet må ha minst 12 tegn, med store og små bokstaver og et siffer eller symbol.",
     "emailFormat": "E-postadressen har feil format.",
     "usernameFormat": "Brukernavnet har feil format.",
     "creationFailed": "Kontoen kunne ikke opprettes.",
+    "mailNotQueued": "E-posten kunne ikke sendes. Prøv igjen.",
     "requiredFields": "Fyll ut alle feltene.",
     "tokenNotFound": "Fant ikke denne bekreftelseskoden.",
     "tokenAccountNotFound": "Ingen konto hører til denne bekreftelseskoden.",
@@ -802,7 +842,10 @@
     "usernameHyphens": "Brukernavnet må starte og slutte med en bokstav eller et siffer og kan ikke ha to bindestreker etter hverandre.",
     "signUpEmailFormat": "Skriv inn en e-postadresse i riktig format, med @ og et domene.",
     "passwordMissing": "Skriv inn et passord.",
-    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen."
+    "pageExpired": "Siden er utløpt. Last den inn på nytt og prøv igjen.",
+    "passwordLength": "Bruk {{min}} til {{max}} tegn i passordet.",
+    "passwordCharacters": "Passordet kan ikke inneholde linjeskift eller andre kontrolltegn.",
+    "passwordBreached": "Dette passordet har dukket opp i et datainnbrudd. Velg et annet."
   },
   "email": {
     "verify": {
@@ -892,6 +935,16 @@
       "thenVerifyText": "Be deretter om en bekreftelses-e-post på {{url}}",
       "follow": "Hvis knappen ikke virker, kopierer du denne lenken inn i nettleseren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Hvis dette ikke var deg, kan du se bort fra denne e-posten. Ingenting er endret."
+    },
+    "signup": {
+      "subject": "Gjør ferdig {{brand}}-kontoen din",
+      "heading": "Gjør ferdig kontoen din",
+      "asked": "Noen har bedt om å opprette en {{brand}}-konto med denne e-postadressen.",
+      "finish": "Gjør ferdig kontoen",
+      "finishText": "Åpne denne lenken for å gjøre den ferdig: {{url}}",
+      "validity": "Lenken virker i 12 timer, én gang.",
+      "follow": "Hvis knappen ikke virker, kopierer du denne lenken inn i nettleseren: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Hvis dette ikke var deg, kan du se bort fra denne e-posten. Ingen konto er opprettet."
     },
     "resetHelp": {
       "subject": "Tilbakestilling av {{brand}}-passordet ditt",
@@ -1288,5 +1341,8 @@
     "bar": "Forhåndsvisning {{version}}. Denne forhåndsvisningen bruker ekte data og lagrer endringene dine.",
     "label": "Forhåndsvisning",
     "noEmail": "E-post sendes ikke i forhåndsvisningen."
+  },
+  "password": {
+    "rule": "Bruk minst {{min}} tegn. Noen ord du husker, fungerer godt. Mellomrom er tillatt."
   }
 }

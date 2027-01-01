@@ -9,8 +9,6 @@ var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
 router.use(bodyParser.json());
 const crypto = require('crypto');
-var sendemail = require('../services/sendemail');
-var mailer = new sendemail();
 // PREVIEW_MODE=1: the answers say the email was not sent (services/preview.js)
 const preview = require('../services/preview');
 var Account = require('../models/account');
@@ -18,8 +16,6 @@ const UsernameHold = require('../models/username-hold');
 var oauthModels = require('../models/oauth');
 var alexaGateway = require('../services/alexa-gateway');
 var Devices = require('../models/devices');
-var Topics = require('../models/topics');
-const { userTopics } = require('../services/mqtt-topics');
 const csrf = require('../services/csrf');
 var LostPassword = require('../models/lostPassword');
 var verifyEmail = require('../models/verifyEmail');
@@ -44,10 +40,11 @@ const {
   OBJECT_ID,
 } = require('../services/web-utils');
 const { canonicalEndpointId } = require('../services/endpoint-id');
-// The links' tokens, as the app makes them: password reset links uid2(42)
-// (models/lostPassword.js), email verification links 16 random bytes in hex
-const RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
-const VERIFY_TOKEN = /^[0-9a-f]{32}$/;
+// The shapes of the links sent before 0.66 (password reset uid2(42),
+// verification 16 random bytes in hex), looked up as they are until they
+// expire (services/link-tokens.js)
+const LEGACY_RESET_TOKEN = /^[A-Za-z0-9_-]{42}$/;
+const LEGACY_VERIFY_TOKEN = /^[0-9a-f]{32}$/;
 const {
   CASE_INSENSITIVE,
   isDuplicateKeyError,
@@ -86,6 +83,8 @@ const { MAX_DEVICES, newProblems } = require('../services/device-rules');
 const { createState, editStages } = require('../services/default-state');
 const stateMessages = require('../services/state-messages');
 const humidity = require('../services/humidity');
+const { publicDevice, keepStoredPin } = require('../services/public-device');
+const lockPin = require('../services/lock-pin');
 // The messages for a refused device save, one per line, in the request's
 // language (English when no translation function is given)
 const problemText = (found, t) =>
@@ -117,6 +116,9 @@ const asRead = (device) =>
       device[field] === undefined ? { $exists: false } : device[field],
     ])
   );
+// A stored device's PIN, or undefined
+const pinOf = (device) =>
+  device && device.attributes ? device.attributes.pin : undefined;
 // Notices for devices saved before the checks, and unsafe field names
 const {
   problems,
@@ -128,17 +130,15 @@ const {
 ///////////////////////////////////////////////////////////////////////////
 var mqtt_user = config.get().MQTT_USER;
 // Regular Expressions, used for validating API POST requests
-// The password rule, as the hint and the help give it: at least 12
-// characters, with upper-case and lower-case letters and a number or
-// symbol. A line break is refused (. does not match one). The same rule is
-// in pages/change-password.ejs and scripts/reset-admin-password.js.
-let passwordRegExp =
-  /(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?=.*[A-Z])(?=.*[a-z]).*$/;
-// 5 to 15 lower-case letters, numbers and hyphens, starting and ending
-// with a letter or number, with no two hyphens in a row. Checked here only
-// (the sign-up page shows what this route answers). A username is one MQTT
-// topic level (services/mqtt-topics.js), and a hyphen keeps it one.
-let usernameRegExp = /^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// The rule for every new password (services/password-policy.js), and the
+// values its messages name
+const passwordPolicy = require('../services/password-policy');
+const linkTokens = require('../services/link-tokens');
+const accountSetup = require('../services/account-setup');
+const PASSWORD_VALUES = {
+  min: passwordPolicy.PASSWORD_MIN_CHARS,
+  max: passwordPolicy.PASSWORD_MAX_CHARS,
+};
 ///////////////////////////////////////////////////////////////////////////
 // Home
 ///////////////////////////////////////////////////////////////////////////
@@ -365,6 +365,9 @@ router.post(
     // sendPageViewUid(req.path, 'Login', req.ip, req.user.username, req.headers['user-agent']);
     lastSeen.touch(req.user, 'portal');
     await syncLanguage(req, res);
+    // An account left without its MQTT topics gets them
+    // (services/account-setup.js)
+    await accountSetup.ensureForSignInAsync(req.user);
     // An admin account's sign-in ends the admin cutover (services/
     // admin-role.js)
     await adminRole.afterSignInAsync(req.user);
@@ -472,11 +475,12 @@ router.post('/new-user', restrictiveLimiter, async (req, res) => {
         key: value('email') ? 'api.signUpEmailFormat' : 'api.missingEmail',
         legacy: 'api.emailFormat',
       };
-    if (passwordRegExp.test(value('password')) == false)
+    const passwordKey = await passwordPolicy.problemAsync(value('password'));
+    if (passwordKey)
       found.password = {
         field: 'password',
-        key: value('password') ? 'api.passwordComplexity' : 'api.passwordMissing',
-        legacy: 'api.passwordComplexity',
+        key: passwordKey,
+        values: PASSWORD_VALUES,
       };
     // Get country from user supplied entry
     var userCountry;
@@ -596,8 +600,8 @@ function passesLimiter(limiter, req, res) {
   });
 }
 // Before a change of email address is looked at further: the limit by
-// address, the current password (not asked of a superuser changing
-// another account), then the limit by account. The password comes before
+// address, the current password (only the owner may change it), then the
+// limit by account. The password comes before
 // the check that the address is free, so that check cannot be used
 // without it, and before the account's daily changes are counted, so a
 // wrong password does not use one up. True to go on; false when the
@@ -609,6 +613,7 @@ async function mayChangeAddress(req, res, account) {
   // address (POST /new-user), by address
   if (!(await passesLimiter(limiters.restrictiveLimiter, req, res)))
     return false;
+  // Only the owner gets here (POST /account/:user_id)
   if (String(req.user._id) === String(account._id)) {
     const given = req.body.currentPassword;
     let refusal;
@@ -632,7 +637,7 @@ async function mayChangeAddress(req, res, account) {
 // verified address, then the change and the link to the new address.
 // set: other fields to save with it.
 async function changeAddress(req, res, account, newAddress, set) {
-  const options = { mailer, locale: req.language.locale };
+  const options = { locale: req.language.locale };
   const at = new Date();
   // First, so the owner of the last verified address always hears of it.
   // Changing back to it sends the link there instead.
@@ -676,15 +681,9 @@ async function changeAddress(req, res, account, newAddress, set) {
   await emailChange.sendVerification(saved, options);
   return res.status(201).send(publicAccount(saved));
 }
-// Which part of the username rule a username breaks, as the message key
-// for it, or null when it keeps to the rule
-function usernameProblem(username) {
-  if (usernameRegExp.test(username)) return null;
-  if (username.length === 0) return 'api.usernameMissing';
-  if (username.length < 5 || username.length > 15) return 'api.usernameLength';
-  if (/[^a-z0-9-]/.test(username)) return 'api.usernameCharacters';
-  return 'api.usernameHyphens';
-}
+// Which part of the username rule a username breaks (services/
+// username-rule.js)
+const usernameProblem = require('../services/username-rule').problemOf;
 // An account has this username, ignoring case, or a sign-up with an
 // address that has an account holds it (models/username-hold.js). A hold
 // is read here only, so it never affects an account that exists
@@ -733,8 +732,8 @@ router.get(['/verify', '/verify/:token'], defaultLimiter, async (req, res) => {
 router.post('/verify', credentialLimiter, async (req, res) => {
   try {
     if (req.body.token) {
-      // Only a token of the shape the app makes is looked up
-      var given = requireString(req.body.token, VERIFY_TOKEN);
+      // Only a code of a shape the app makes is looked up, by its hash
+      var given = linkTokens.storedValueOf(req.body.token, LEGACY_VERIFY_TOKEN);
       if (!given)
         return res
           .status(400)
@@ -800,22 +799,11 @@ router.post('/verify', credentialLimiter, async (req, res) => {
       } else {
         // First verification (sign-up): the account's MQTT topics and
         // password are set up here, and only here
-        // Check for existing ACL
-        aclUser = await Topics.findOne({
-          topics: userTopics(account.username),
-        });
-        // If does not exist, create user-specific ACL
-        if (!aclUser) {
-          aclUser = new Topics({ topics: userTopics(account.username) });
-          // Save new user-specific MQTT topics
-          await aclUser.save();
-        }
-        // Create MQTT password based upon returned salt and hash; an admin
-        // account gets none (services/admin-role.js)
-        var mqttPass =
-          account.admin === true
-            ? ''
-            : 'PBKDF2$sha256$901$' + account.salt + '$' + account.hash;
+        // The account's topics document, found or made
+        aclUser = await accountSetup.ensureTopicsAsync(account.username);
+        // The MQTT password, made from its salt and hash; an admin account
+        // gets none (services/admin-role.js)
+        var mqttPass = accountSetup.mqttPasswordOf(account);
         // Update the user account with MQTT password and MQTT topics, set
         // isVerified to true, while it still has the link's address, no
         // address change of a verified account, and the password the MQTT
@@ -924,18 +912,25 @@ router.post('/verify-resend', credentialLimiter, async (req, res) => {
   }
   if (!isEmailAddress(email))
     return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
-  const locale = req.language.locale;
+  // Admitted and queued before the answer, the same for every address;
+  // whether an account still needs verifying is decided when the email is
+  // sent (services/account-mail.js prepareVerificationAsync)
+  try {
+    await accountMail.verificationForAddressAsync(email, req.language.locale);
+  } catch (e) {
+    logger.log('error', '[Verify Resend] Could not queue the email: ' + e.name);
+    return accountMail.answerAsync(
+      res,
+      started,
+      500,
+      req.t('api.mailNotQueued')
+    );
+  }
   return accountMail.answerAsync(
     res,
     started,
     202,
-    req.t('api.verifyMaybeSent', { email: email }) + preview.mailNote(req),
-    async () => {
-      var account = await Account.findOne({ email: email });
-      // Only an account that still needs verifying, in its language
-      if (!account || account.isVerified === true) return;
-      await accountMail.verificationAsync(account, account.language || locale);
-    }
+    req.t('api.verifyMaybeSent', { email: email }) + preview.mailNote(req)
   );
 });
 
@@ -971,6 +966,24 @@ router.get(
 ///////////////////////////////////////////////////////////////////////////
 // change-password (Post) restrictiveLimiter
 ///////////////////////////////////////////////////////////////////////////
+// The rule for new passwords: true when req.body.password breaks it, and
+// the 400 is sent
+async function refusedNewPasswordAsync(req, res) {
+  const passwordKey = await passwordPolicy.problemAsync(req.body.password);
+  if (!passwordKey) return false;
+  res.status(400).type('text/plain').send(req.t(passwordKey, PASSWORD_VALUES));
+  return true;
+}
+
+// A reset link, or null once past its lifetime (it may still be stored
+// until MongoDB removes it; removed now)
+async function liveResetAsync(lostPassword) {
+  if (!lostPassword || !emailChange.isResetExpired(lostPassword))
+    return lostPassword;
+  await LostPassword.deleteOne({ _id: lostPassword._id });
+  return null;
+}
+
 router.post('/change-password', credentialLimiter, async (req, res) => {
   // Authenticated user, accessing via "My Account" page, no token required
   if (req.isAuthenticated()) {
@@ -1003,12 +1016,7 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           .status(400)
           .type('text/plain')
           .send(req.t('api.currentPasswordIncorrect'));
-      // Check password meets complexity requirements (for programmatic consumers)
-      if (passwordRegExp.test(req.body.password) == false)
-        return res
-          .status(400)
-          .type('text/plain')
-          .send(req.t('api.passwordComplexity'));
+      if (await refusedNewPasswordAsync(req, res)) return;
       var result = await changePassword(req.user._id, req.body.password);
       // This admin session keeps its access with the new revision; the
       // account's other admin sessions end on their next Admin request
@@ -1049,8 +1057,11 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
       //logger.log('verbose' , "[Change Password] Anonymous user request, body: " + JSON.stringify(req.body));
       if (req.body.token) {
         // Validate a token exists to change password, if it does, and it matches log user in and reset password
-        // Only a token of the shape the app makes is looked up
-        var token = requireString(req.body.token, RESET_TOKEN);
+        // Only a code of a shape the app makes is looked up, by its hash
+        var token = linkTokens.storedValueOf(
+          req.body.token,
+          LEGACY_RESET_TOKEN
+        );
         if (!token)
           return res
             .status(400)
@@ -1059,13 +1070,9 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
         var lostPassword = await LostPassword.findOne({ uuid: token })
           .populate('user')
           .exec();
+        lostPassword = await liveResetAsync(lostPassword);
         if (lostPassword && lostPassword.user) {
-          // Check password meets complexity requirements (for programmatic consumers)
-          if (passwordRegExp.test(req.body.password) == false)
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t('api.passwordComplexity'));
+          if (await refusedNewPasswordAsync(req, res)) return;
           // Remove one-time use token: of two requests with it, one goes on
           var claimed = await LostPassword.findOneAndDelete({
             _id: lostPassword._id,
@@ -1083,7 +1090,11 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
           // the answer, so the timing does not show the account kind
           var adminReset =
             adminRole.hasAdminFlag(lostPassword.user) &&
-            (await resetAdminWithLink(claimed, lostPassword.user, req.body.password));
+            (await resetAdminWithLink(
+              claimed,
+              lostPassword.user,
+              req.body.password
+            ));
           var result = adminReset
             ? adminReset.outcome === 'reset'
               ? 'reset'
@@ -1091,7 +1102,11 @@ router.post('/change-password', credentialLimiter, async (req, res) => {
                 ? 'failed'
                 : 'stale'
             : await resetWithLink(claimed, req.body.password);
-          if (adminReset && adminReset.auditId && adminReset.outcome === 'reset')
+          if (
+            adminReset &&
+            adminReset.auditId &&
+            adminReset.outcome === 'reset'
+          )
             res.once('finish', () =>
               require('../services/admin-alerts')
                 .deliverAsync(adminReset.auditId)
@@ -1178,46 +1193,25 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
   var email = req.body.email;
   if (!isEmailAddress(email))
     return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
-  const locale = req.language.locale;
+  // Admitted and queued before the answer, the same for every address;
+  // whether an account has it is decided when the email is sent
+  // (services/account-mail.js prepareResetAsync)
+  try {
+    await accountMail.resetAsync(email, req.language.locale);
+  } catch (e) {
+    logger.log('error', '[Lost Password] Could not queue the email: ' + e.name);
+    return accountMail.answerAsync(
+      res,
+      started,
+      500,
+      req.t('api.mailNotQueued')
+    );
+  }
   return accountMail.answerAsync(
     res,
     started,
     202,
-    req.t('api.resetMaybeSent', { email: email }) + preview.mailNote(req),
-    async () => {
-      // The account's own address can reset the password (opening the
-      // link shows the address is theirs), unless it is a changed address
-      // not yet verified: then only the last verified one can (services/
-      // email-change.js). A superuser resets only from a verified one,
-      // and the service account never (its password is changed with
-      // scripts/rotate-service-password.js)
-      var users = await Account.find({
-        type: { $ne: 'service' },
-        username: { $ne: config.get().MQTT_USER },
-        $or: [
-          {
-            email: email,
-            'emailChange.previous': { $exists: false },
-            $or: [{ isVerified: true }, { superuser: { $ne: true } }],
-          },
-          { 'emailChange.previous': email },
-        ],
-      }).limit(2);
-      if (users.length === 0) return;
-      // One account's address is another's last verified address (a rare
-      // race between two changes): no link, a note with the support
-      // contact
-      if (users.length > 1) {
-        logger.log('warn', '[Lost Password] Address matches two accounts', {
-          accounts: users.map((u) => String(u._id)),
-        });
-        return accountMail.resetHelpAsync(email, locale);
-      }
-      // Bound to the account's emailRevision: once a new address is
-      // verified the link resets nothing (a change only started leaves it
-      // working)
-      return accountMail.resetAsync(users[0], email, locale);
-    }
+    req.t('api.resetMaybeSent', { email: email }) + preview.mailNote(req)
   );
 });
 ///////////////////////////////////////////////////////////////////////////
@@ -1347,6 +1341,14 @@ router.get(
           };
         }
       });
+      // Locks paused after wrong PINs, and PINs that cannot be checked
+      // (services/lock-pin.js); none shown when the counters cannot be read
+      var pinNotices;
+      try {
+        pinNotices = await lockPin.noticesAsync(req.user._id, devices);
+      } catch (e) {
+        logger.log('warn', '[Devices] Could not read PIN attempts');
+      }
       // The account's Node-RED bridges (services/bridge-view.js); the
       // last-seen line when bridges are not recorded or cannot be read
       var bridgesOn = bridges.settings.enabled();
@@ -1362,7 +1364,9 @@ router.get(
       // Render Device page
       res.render('pages/devices', {
         user: req.user,
-        devices: devices,
+        // Never the lock PIN (services/public-device.js)
+        devices: devices.map(publicDevice),
+        pinNotices: pinNotices,
         bridgeView: bridgeView.viewOf({
           records,
           enabled: bridgesOn,
@@ -1375,6 +1379,8 @@ router.get(
         count: countDevs,
         grants: countUserGrants[0].countGrants,
         isVerified: verified,
+        // Just after email-first sign-up (routes/signup.js)
+        accountReady: req.flash('accountReady').length > 0,
         fqdn: config.get().WEB_HOSTNAME,
         devs: true,
         brand: config.get().BRAND,
@@ -1417,6 +1423,7 @@ router.put(
       delete device.__v;
       // Set username on device to match req.user.username
       device.username = user;
+      keepStoredPin(device.attributes);
 
       // A name is text: a list would be read as any of its names
       if (typeof device.friendlyName !== 'string') {
@@ -1520,7 +1527,7 @@ router.put(
         notify.changed(req.user, dev.endpointId);
       }
       // Success, send 201 status
-      res.status(201).send(dev);
+      res.status(201).send(publicDevice(dev));
       logger.log('debug', '[Devices] New device created: ' + dev.endpointId);
     } catch (e) {
       // General error, send 500 status
@@ -1535,6 +1542,44 @@ router.put(
 ///////////////////////////////////////////////////////////////////////////
 // account/:user_id (Put)
 ///////////////////////////////////////////////////////////////////////////
+// Whether account's address may change to address (it differs from the
+// stored one); false when the answer is sent. Only the account's owner,
+// with its password, changes its address: it is where a password reset
+// goes, so no admin or operator can set it for another account. Changed
+// addresses only are checked, so legacy addresses can still be saved
+async function addressChangeAllowedAsync(
+  req,
+  res,
+  { account, address, isOwnAccount }
+) {
+  const refuse = (status, text) => {
+    res.status(status).type('text/plain').send(text);
+    return false;
+  };
+  if (!isOwnAccount) {
+    logger.log(
+      'warn',
+      '[Account] Address change refused: not the account owner'
+    );
+    return refuse(403, 'Forbidden');
+  }
+  if (!isEmailAddress(address)) return refuse(400, req.t('api.emailFormat'));
+  // Live releases before 0.58 would read a pending change as an
+  // unverified account and refuse its sign-in
+  if (preview.enabled()) return refuse(409, preview.UNAVAILABLE);
+  // The limits and the current password first (mayChangeAddress)
+  if (!(await mayChangeAddress(req, res, account))) return false;
+  // Ignoring case, so another account's address can't be reused by
+  // changing its case; changing the case of your own still works. An
+  // address another account is changing from stays theirs
+  const emailInUse = await Account.exists({
+    $or: [{ email: address }, { 'emailChange.previous': address }],
+    _id: { $ne: account._id },
+  }).collation(CASE_INSENSITIVE);
+  if (emailInUse) return refuse(400, req.t('api.emailUnusable'));
+  return true;
+}
+
 router.post(
   '/account/:user_id',
   defaultLimiter,
@@ -1589,39 +1634,19 @@ router.post(
         }
         // Email addresses identify accounts (login, password reset). Only a
         // changed address is checked, so legacy addresses can still be saved.
-        if (account.email !== user.email) {
-          if (!isEmailAddress(user.email))
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t('api.emailFormat'));
-          // Live releases before 0.58 would read a pending change as an
-          // unverified account and refuse its sign-in
-          if (preview.enabled())
-            return res.status(409).type('text/plain').send(preview.UNAVAILABLE);
-          // The limits and the current password first (mayChangeAddress)
-          if (!(await mayChangeAddress(req, res, account))) return;
-          // Ignoring case, so another account's address can't be reused by
-          // changing its case; changing the case of your own still works
-          // An address another account is changing from stays theirs
-          var emailInUse = await Account.exists({
-            $or: [
-              { email: user.email },
-              { 'emailChange.previous': user.email },
-            ],
-            _id: { $ne: account._id },
-          }).collation(CASE_INSENSITIVE);
-          if (emailInUse)
-            return res
-              .status(400)
-              .type('text/plain')
-              .send(req.t('api.emailUnusable'));
-        }
+        if (
+          account.email !== user.email &&
+          !(await addressChangeAllowedAsync(req, res, {
+            account,
+            address: user.email,
+            isOwnAccount,
+          }))
+        )
+          return;
         if (adminRole.isAdmin(req.user)) {
           logger.log(
             'info',
-            '[Update User] Admin updated user account: ' +
-              req.params.user_id
+            '[Update User] Admin updated user account: ' + req.params.user_id
           );
         } else {
           logger.log(
@@ -1783,6 +1808,102 @@ router.delete(
 ///////////////////////////////////////////////////////////////////////////
 // Device (Post)
 ///////////////////////////////////////////////////////////////////////////
+// Why an edit of the signed-in account's device is refused, as
+// { status, text, plain (sent as text/plain) }, or null. previous: the device as stored; device: the
+// form (its empty PIN already replaced by the stored one)
+function deviceEditRefusal(req, device, previous) {
+  // A dotted or $ field name in what is written would store something
+  // other than what the rules below check
+  if (
+    hasUnsafeFieldNames({
+      capabilities: device.capabilities,
+      displayCategories: device.displayCategories,
+      attributes: device.attributes,
+    })
+  )
+    return { status: 400, text: req.t('api.unsafeFields'), plain: true };
+  // The name and description are text, as on create: this update
+  // writes them as given, without the schema's casts
+  if (
+    typeof device.friendlyName !== 'string' ||
+    typeof device.description !== 'string'
+  )
+    return { status: 400, text: problemText(newProblems(device), req.t) };
+  // Alexa's and Google's rules; an edit may not add a problem the
+  // device did not already have (device-rules.js newProblems)
+  const found = newProblems(
+    Object.assign({}, previous, editedFields(device)),
+    previous
+  );
+  if (found.length > 0) return { status: 400, text: problemText(found, req.t) };
+  return googleLockRefusal(req, device);
+}
+
+// Require 2FA PIN on Google Home-enabled user Smart Lock
+function googleLockRefusal(req, device) {
+  if (
+    req.user.activeServices.indexOf('Google') > -1 &&
+    device.displayCategories == 'SMARTLOCK' &&
+    (!device.attributes.require2FA ||
+      !device.attributes.pin ||
+      !device.attributes.type2FA)
+  ) {
+    logger.log(
+      'warn',
+      '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
+    );
+    return { status: 400, text: req.t('api.lockPin'), plain: true };
+  }
+  return null;
+}
+
+// The fields a device edit writes, from the form
+const editedFields = (device) => ({
+  friendlyName: device.friendlyName,
+  description: device.description,
+  capabilities: device.capabilities,
+  displayCategories: device.displayCategories,
+  reportState: device.reportState,
+  attributes: device.attributes,
+});
+
+// The fields a device edit writes: the form's, and for a new PIN a new
+// pinGeneration in the same update, so the lock's wrong-PIN count starts
+// again (not the account's) and a check of the old PIN never counts
+// against the new one (services/lock-pin.js)
+function savedFields(device, previous) {
+  const fields = editedFields(device);
+  if (pinOf({ attributes: device.attributes }) !== pinOf(previous))
+    fields.pinGeneration = lockPin.newPinGeneration();
+  return fields;
+}
+
+// One write on the device as it is at that moment: the form's fields,
+// and the stored state with the defaults of newly ticked interfaces
+// and without the values of unticked ones (services/
+// default-state.js), so a reading stored meanwhile is kept. Any
+// state sent is ignored. Resolves the saved device, or null when it was
+// deleted since it was read (nothing saved, nothing to tell)
+async function saveDeviceEditAsync(req, data, previous, fields) {
+  const written = await Devices.updateOne(
+    { _id: data._id, username: req.user.username },
+    editStages(previous, fields, new Date().toISOString()).concat(
+      fieldStages(fields)
+    ),
+    { updatePipeline: true }
+  );
+  if (written.matchedCount === 0) return null;
+  // As after any save of a device (models/devices.js)
+  stateMessages.forgetAccount(req.user.username);
+  const saved = await Devices.findById(data._id);
+  try {
+    await devicesRevision.raiseAsync({ _id: req.user._id });
+  } finally {
+    notify.changed(req.user, data.endpointId);
+  }
+  return saved;
+}
+
 router.post(
   '/device/:dev_id',
   defaultLimiter,
@@ -1791,111 +1912,36 @@ router.post(
   async (req, res) => {
     try {
       // Read data from POST
-      var device = req.body;
-      if (req.user.username === device.username) {
-        // Find related device in MongoDB (an ObjectId as text only), of
-        // the signed-in account
-        var data = requireString(device._id, OBJECT_ID)
-          ? await Devices.findOne({
-              _id: device._id,
-              username: req.user.username,
-            })
-          : null;
-        if (!data) return res.status(404).send();
-        // A dotted or $ field name in what is written would store something
-        // other than what the rules below check
-        if (
-          hasUnsafeFieldNames({
-            capabilities: device.capabilities,
-            displayCategories: device.displayCategories,
-            attributes: device.attributes,
+      const device = req.body;
+      // Access denied, send 401 status
+      if (req.user.username !== device.username) return res.status(401).send();
+      // Find related device in MongoDB (an ObjectId as text only), of
+      // the signed-in account
+      const data = requireString(device._id, OBJECT_ID)
+        ? await Devices.findOne({
+            _id: device._id,
+            username: req.user.username,
           })
-        ) {
-          return res
-            .status(400)
-            .type('text/plain')
-            .send(req.t('api.unsafeFields'));
-        }
-        // The name and description are text, as on create: this update
-        // writes them as given, without the schema's casts
-        if (
-          typeof device.friendlyName !== 'string' ||
-          typeof device.description !== 'string'
-        ) {
-          return res.status(400).send(problemText(newProblems(device), req.t));
-        }
-        // Alexa's and Google's rules; an edit may not add a problem the
-        // device did not already have (device-rules.js newProblems)
-        var previous = data.toJSON();
-        var found = newProblems(
-          Object.assign({}, previous, {
-            friendlyName: device.friendlyName,
-            description: device.description,
-            capabilities: device.capabilities,
-            displayCategories: device.displayCategories,
-            reportState: device.reportState,
-            attributes: device.attributes,
-          }),
-          previous
-        );
-        if (found.length > 0) {
-          return res.status(400).send(problemText(found, req.t));
-        }
-        // Require 2FA PIN on Google Home-enabled user Smart Lock
-        if (
-          req.user.activeServices.indexOf('Google') > -1 &&
-          device.displayCategories == 'SMARTLOCK' &&
-          (!device.attributes.require2FA ||
-            !device.attributes.pin ||
-            !device.attributes.type2FA)
-        ) {
-          logger.log(
-            'warn',
-            '[Create Device] Google Home user tried to create new Smart Lock device without a PIN'
-          );
-          return res.status(400).type('text/plain').send(req.t('api.lockPin'));
-        }
-
-        // One write on the device as it is at that moment: the form's fields,
-        // and the stored state with the defaults of newly ticked interfaces
-        // and without the values of unticked ones (services/
-        // default-state.js), so a reading stored meanwhile is kept. Any
-        // state sent is ignored
-        var fields = {
-          friendlyName: device.friendlyName,
-          description: device.description,
-          capabilities: device.capabilities,
-          displayCategories: device.displayCategories,
-          reportState: device.reportState,
-          attributes: device.attributes,
-        };
-        var written = await Devices.updateOne(
-          { _id: data._id, username: req.user.username },
-          editStages(previous, fields, new Date().toISOString()).concat(
-            fieldStages(fields)
-          ),
-          { updatePipeline: true }
-        );
-        // Deleted since it was read: nothing was saved, nothing to tell
-        if (written.matchedCount === 0) return res.status(404).send();
-        // As after any save of a device (models/devices.js)
-        stateMessages.forgetAccount(req.user.username);
-        var saved = await Devices.findById(data._id);
-        try {
-          await devicesRevision.raiseAsync({ _id: req.user._id });
-        } finally {
-          notify.changed(req.user, data.endpointId);
-        }
-        // Return 201 status
-        res.status(201).send(saved);
-        logger.log(
-          'debug',
-          '[Update Device] Updated device: ' + data.endpointId
-        );
-      } else {
-        // Access denied, send 401 status
-        res.status(401).send();
+        : null;
+      if (!data) return res.status(404).send();
+      const previous = data.toJSON();
+      // An empty PIN keeps the stored one (the page never has it)
+      keepStoredPin(device.attributes, previous.attributes);
+      const refusal = deviceEditRefusal(req, device, previous);
+      if (refusal) {
+        if (refusal.plain) res.type('text/plain');
+        return res.status(refusal.status).send(refusal.text);
       }
+      const saved = await saveDeviceEditAsync(
+        req,
+        data,
+        previous,
+        savedFields(device, previous)
+      );
+      if (!saved) return res.status(404).send();
+      // Return 201 status
+      res.status(201).send(publicDevice(saved));
+      logger.log('debug', '[Update Device] Updated device: ' + data.endpointId);
     } catch (e) {
       // General error, send 500 status
       logger.log(

@@ -182,20 +182,17 @@ module.exports = async (t, { app, fixtures, mail, SRC }) => {
   await t.test('a partial delivery retries only the failed address, gives up after 3 tries and tells the Admin pages', async () => {
     const target = await fixtures.createUser({ admin: true });
     const entry = await AdminAudit.create({ subject: 'admin-password', at: new Date(), action: 'reset-script', accountId: String(target._id), outcome: 'done', alert: 'pending', alerts: await alerts.recipientsAsync() });
-    const Mailer = require(path.join(SRC, 'services', 'sendemail'));
-    const send = Mailer.prototype.send;
     const tries = new Map();
-    Mailer.prototype.send = function (to, from, subject, text, html, cb, options) {
-      tries.set(to, (tries.get(to) || 0) + 1);
-      if (to === other.email) return cb(false, { outcome: 'failed' });
-      return send.call(this, to, from, subject, text, html, cb, options);
+    mail.respond = (m) => {
+      tries.set(m.to, (tries.get(m.to) || 0) + 1);
+      return m.to === other.email ? { outcome: 'failed' } : { outcome: 'sent' };
     };
     try {
       await withMail(async () => {
         for (let i = 0; i < 4; i += 1) await alerts.deliverAsync(String(entry._id));
       });
     } finally {
-      Mailer.prototype.send = send;
+      mail.respond = () => ({ outcome: 'sent' });
     }
     assert.equal(tries.get(other.email), alerts.MAX_TRIES);
     assert.equal(tries.get(admin.email), 1, 'sent once, not again');

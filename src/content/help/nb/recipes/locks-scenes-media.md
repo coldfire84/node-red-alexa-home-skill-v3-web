@@ -2,7 +2,7 @@
 title: "Låser, scener og medier"
 summary: Lås og lås opp, kjør scener, og styr TV-er og receivere.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 Kommandoen er `Activate` med `msg.payload` `"ON"`. Scener har ingen status: en statusnode ignorerer dem.
+
+### Slå av en scene {#scene-off}
+
+Kryss av for **Kan slås av** under Aktivitet/scene, så kan folk be Alexa eller Google slå av scenen. Flyten din får da `Deactivate` med `msg.payload` `"OFF"`. Flyten din bestemmer hva av betyr, for eksempel å sette lysene tilbake slik de var. Det krever versjon 0.5.0 av Node-RED-nodene.
 
 ## Låser {#locks}
 
@@ -39,7 +43,7 @@ Google krever en PIN-kode for låser: se [rom og PIN-koder](/help/devices/rooms-
 
 Inngang, kanal, volum og lyd av fungerer med Alexa og Google. Google bytter kanal etter nummer. Avspilling fungerer bare med Alexa.
 
-Høyttaler (enkel) har ingen `SetVolume`. Alexa skrur opp eller ned i trinn.
+Høyttaler (enkel) har ingen `SetVolume`. Alexa og Google skrur opp eller ned i trinn. Google kan også slå av lyden, med versjon 0.5.0 av Node-RED-nodene.
 
 ### Innganger {#inputs}
 

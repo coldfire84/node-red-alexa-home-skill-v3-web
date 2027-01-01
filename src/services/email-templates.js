@@ -20,8 +20,8 @@ function template(name) {
 
 /**
  * Render an email: kind is 'verifyEmail', 'resetPassword',
- * 'inactiveAccount', 'duplicateInstall', 'emailChanged', 'existingAccount'
- * or 'resetHelp'; values are the template's values (brand, fqdn, username,
+ * 'inactiveAccount', 'duplicateInstall', 'emailChanged', 'existingAccount',
+ * 'resetHelp' or 'signupLink' (token); values are the template's values (brand, fqdn, username,
  * token or uuid; change for verifyEmail; for inactiveAccount, date and
  * subject; for duplicateInstall, subject; for emailChanged, subject, date,
  * masked and contact; for existingAccount, uuid or null; for resetHelp,

@@ -93,8 +93,12 @@ const FENCE_MS = HOUR_MS;
 const LEGACY = 'legacy';
 const VERSION = /^[0-9A-Za-z.-]{1,32}$/;
 
-// The flag notice-recording (config/features.js); never in preview mode
-const enabledFromEnv = () => require('../config/features').recordNoticeData();
+// The flag notice-recording (config/features.js); never in preview mode.
+// enabled(): whether recording runs; enabled(username): whether this
+// account's data is recorded (a test account's always, from the notice
+// date; config/features.js)
+const enabledFromEnv = (...who) =>
+  require('../config/features').recording.gate(...who);
 /** The run id as stored: 12 hex characters of its SHA-256, or null. */
 const runHash = (runId) =>
   typeof runId === 'string' && runId
@@ -164,7 +168,7 @@ function whenConnected(connection = mongoose.connection) {
 function createBridges(options = {}) {
   const settings = Object.assign(
     {
-      enabled: () => enabledFromEnv() && !preview.enabled(),
+      enabled: (...who) => enabledFromEnv(...who) && !preview.enabled(),
       now: () => Date.now(),
       collection: () => mongoose.connection.collection('bridges'),
       // Resolves once the database can be read (whenConnected)
@@ -425,6 +429,8 @@ function createBridges(options = {}) {
   });
 
   async function writeAsync({ username, bridgeId, change }) {
+    // Checked again when written: the flag may have changed since
+    if (!settings.enabled(username)) return;
     if (fenced(fenceNames, username)) {
       stats.fenced += 1;
       return;
@@ -526,7 +532,11 @@ function createBridges(options = {}) {
   }
   async function legacyWriteAsync(username, at) {
     try {
-      if (!settings.enabled() || ttlMissing || fenced(fenceNames, username))
+      if (
+        !settings.enabled(username) ||
+        ttlMissing ||
+        fenced(fenceNames, username)
+      )
         return;
       if (!(await ttlOkAsync())) return;
       const account = await accountOfAsync(username);
@@ -561,6 +571,7 @@ function createBridges(options = {}) {
       if (!inbound || inbound.kind !== 'availability') return;
       const username = inbound.user;
       if (username === settings.serviceUser()) return;
+      if (!settings.enabled(username)) return;
       // The add-in's install ID is the bridge ID
       const bridgeId = format.installIdOf(inbound.clientId, username);
       if (!bridgeId) return;

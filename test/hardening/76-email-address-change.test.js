@@ -11,6 +11,7 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  const linkTokens = require(path.join(SRC, 'services', 'link-tokens'));
   const { SITE_ORIGIN, oauthModels } = fixtures;
   const PASSWORD = 'Correct-Horse-42';
   const Account = require(path.join(SRC, 'models', 'account'));
@@ -18,7 +19,6 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const emailChange = require(path.join(SRC, 'services', 'email-change'));
   const templates = require(path.join(SRC, 'services', 'email-templates'));
   const i18n = require(path.join(SRC, 'services', 'i18n'));
-  const Mailer = require(path.join(SRC, 'services', 'sendemail'));
   const limiterFile = require.resolve(path.join(SRC, 'loaders', 'limiter'));
   const limiters = require(limiterFile);
 
@@ -28,14 +28,19 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     agent
       .post('/account/' + account._id)
       .set('Origin', SITE_ORIGIN)
-      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra));
+      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra))
+      // The link is made and sent from the mail queue, after the answer
+      .then(async (res) => {
+        await fixtures.mailSettled();
+        return res;
+      });
   const verify = (token) =>
     request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
   const mailTo = (address, since) => mail.slice(since).filter((m) => m.to === address);
-  // The verification email's text is its token (test/run.js FakeMailer)
+  // The verification email's one-time code (test/run.js: token)
   const linkTo = (address, since) => {
     const found = mailTo(address, since).filter((m) => /^Verify/.test(m.subject));
-    return found.length ? found[found.length - 1].text : undefined;
+    return found.length ? found[found.length - 1].token : undefined;
   };
   const noticesTo = (address, since) =>
     mailTo(address, since).filter((m) => /was changed$/.test(m.subject));
@@ -44,17 +49,15 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const agent = await fixtures.login(app, user);
     return { user, agent };
   }
-  // Mail to addresses matching fail is refused while fn runs
+  // Mail to addresses matching fail is refused for good while fn runs
   async function failingMail(fail, fn) {
-    const send = Mailer.prototype.send;
-    Mailer.prototype.send = function (to, from, subject, text, html, cb) {
-      if (fail.test(to)) return cb(false);
-      return send.apply(this, arguments);
-    };
+    mail.respond = (m) => (fail.test(m.to) ? { outcome: 'refused', code: 554 } : { outcome: 'sent' });
     try {
-      return await fn();
+      const res = await fn();
+      await fixtures.mailSettled();
+      return res;
     } finally {
-      Mailer.prototype.send = send;
+      mail.respond = () => ({ outcome: 'sent' });
     }
   }
 
@@ -73,10 +76,10 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(sent[0].subject, 'Verify the new email address for your Test Brand account');
     const tokens = await VerifyEmail.find({ user: user._id }).lean();
     assert.equal(tokens.length, 1);
-    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].text, to, 0]);
+    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [linkTokens.hashOf(sent[0].token), to, 0]);
   });
 
-  await t.test('the current password is needed; a superuser changing another account is exempt', async () => {
+  await t.test('the current password is needed; no admin changes another account\'s address', async () => {
     const { user, agent } = await signedIn();
     const since = mail.length;
     assert.equal((await save(agent, user, unique('nopass'), { currentPassword: undefined })).status, 400);
@@ -90,9 +93,16 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     // A country change needs no password
     assert.equal((await save(agent, user, user.email, { country: 'FR', currentPassword: undefined })).status, 201);
     const admin = await signedIn({ admin: true });
-    const to = unique('by-admin');
-    assert.equal((await save(admin.agent, user, to, { currentPassword: undefined })).status, 201);
-    assert.equal((await Account.findById(user._id)).email, to);
+    const before = mail.length;
+    for (const currentPassword of [undefined, 'Not-The-Password-1'])
+      assert.equal((await save(admin.agent, user, unique('by-admin'), { currentPassword })).status, 403);
+    const kept = await Account.findById(user._id);
+    assert.equal(kept.email, user.email, 'the owner\'s address is kept');
+    assert.equal(kept.isVerified, true);
+    assert.equal(kept.emailChange && kept.emailChange.previous, undefined);
+    assert.equal(mail.length, before, 'no email to the new address');
+    // The country of another account is still theirs to set
+    assert.equal((await save(admin.agent, user, user.email, { country: 'DE', currentPassword: undefined })).status, 201);
     // A superuser changing their own address gives the password
     assert.equal((await save(admin.agent, admin.user, unique('admin-own'), { currentPassword: undefined })).status, 400);
   });
@@ -217,7 +227,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(account.isVerified, true);
     assert.equal(account.emailChange && account.emailChange.previous, undefined);
     // Used up
-    assert.equal(await VerifyEmail.countDocuments({ token: link }), 0);
+    assert.equal(await VerifyEmail.countDocuments({ token: linkTokens.hashOf(link) }), 0);
     assert.equal((await verify(link)).status, 400);
   });
 
@@ -408,11 +418,13 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   });
 
   await t.test('an account never verified gets the link and no notice', async () => {
-    const never = await fixtures.createUser({ isVerified: false });
-    const admin = await signedIn({ admin: true });
+    // Signed in, then marked never verified (such an account cannot sign
+    // in); only its owner can change its address
+    const { user: never, agent } = await signedIn();
+    await Account.updateOne({ _id: never._id }, { $set: { isVerified: false } });
     const to = unique('never');
     const since = mail.length;
-    assert.equal((await save(admin.agent, never, to, { currentPassword: undefined })).status, 201);
+    assert.equal((await save(agent, never, to)).status, 201);
     assert.equal(mailTo(to, since).length, 1);
     assert.equal(mailTo(never.email, since).length, 0);
     await assert.rejects(fixtures.login(app, never), /login failed/);

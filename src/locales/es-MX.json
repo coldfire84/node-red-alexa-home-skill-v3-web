@@ -15,6 +15,17 @@
   "register": {
     "intro": "Después verificarás tu dirección de correo electrónico y agregarás tus dispositivos."
   },
+  "signup": {
+    "start": {
+      "help": "Te vamos a enviar por correo un enlace para terminar de crear tu cuenta."
+    },
+    "sent": {
+      "sentTo": "Enviamos un correo con un enlace para terminar de crear tu cuenta a:"
+    },
+    "expired": {
+      "heading": "Este enlace venció o ya se usó"
+    }
+  },
   "verify": {
     "intro": "Al abrir el enlace, el código de verificación de tu correo se completa abajo. Selecciona Verificar cuenta para terminar."
   },
@@ -43,6 +54,7 @@
     }
   },
   "deviceForm": {
+    "sceneReversibleTip": "Di “apagar” para deshacer la escena. Tu flujo recibe Deactivate. Necesita el complemento 0.5.0 o posterior.",
     "types": {
       "LIGHT": "Luz/foco",
       "SMARTPLUG": "Contacto inteligente",
@@ -85,6 +97,9 @@
     },
     "colorTemperatureRange": {
       "invalid": "Ingresa un rango de temperatura de color en kelvin enteros, de {{min}} a {{max}}, con el mínimo por debajo del máximo."
+    },
+    "pin": {
+      "format": "Ingresa un PIN de 4 a 8 dígitos."
     }
   },
   "errors": {
@@ -154,6 +169,10 @@
       "forgot": "¿Olvidaste tu contraseña? Elige una nueva en <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>.",
       "forgotText": "¿Olvidaste tu contraseña? Elige una nueva en {{url}}",
       "ignore": "Si no fuiste tú, puedes ignorar este correo. No cambió nada."
+    },
+    "signup": {
+      "asked": "Alguien pidió crear una cuenta de {{brand}} con esta dirección de correo.",
+      "ignore": "Si no fuiste tú, ignora este correo. No se creó ninguna cuenta."
     },
     "resetHelp": {
       "heading": "No pudimos enviar un enlace para restablecer la contraseña",

@@ -1,13 +1,12 @@
 ---
 title: "Capteurs : température, humidité, mouvement et contact"
-summary: Envoyez les mesures des capteurs à Alexa, pour les demander ou pour lancer des routines Alexa.
+summary: Envoyez les mesures des capteurs à Alexa et Google, pour les demander ou pour lancer des routines Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Types d'appareils :** Capteur de température/humidité, Détecteur de mouvement, Capteur de contact, chacun avec l'interface du même nom. Ajoutez l'interface **Humidité** à un capteur de température qui mesure aussi l'humidité. Activez **Signaler l'état** pour chacun. Google ne reçoit pas ces capteurs.
-
+**Types d'appareils :** Capteur de température/humidité, Détecteur de mouvement, Capteur de contact, chacun avec l'interface du même nom. Ajoutez l'interface **Humidité** à un capteur de température qui mesure aussi l'humidité. Activez **Signaler l'état** pour chacun.
 Les capteurs ne reçoivent pas de commandes : votre flux envoie leurs mesures à un nœud d'état.
 
 ## Ce que vous pouvez dire {#say}
@@ -20,6 +19,16 @@ Les capteurs ne reçoivent pas de commandes : votre flux envoie leurs mesures à
 Amazon n'indique aucune demande vocale pour l'humidité : Alexa reçoit la mesure, et l'application Alexa l'affiche avec l'appareil.
 
 Un détecteur de mouvement ou un capteur de contact peut aussi lancer une routine Alexa : dans l'application Alexa, créez une routine et choisissez le capteur sous **Smart Home** quand vous définissez ce qui la déclenche.
+
+## Dans Google Home {#google}
+
+Google affiche les capteurs de température, d'humidité, de mouvement et de contact dans l'application Google Home, avec leurs mesures. Un détecteur de mouvement s'affiche comme occupé ou non.
+
+```say
+« Hey Google, quelle est la température du salon ? »
+```
+
+Un nouveau capteur n'affiche une mesure qu'une fois que votre flux en a envoyé une. D'ici là, Google l'affiche comme non prêt.
 
 ## Le flux {#flow}
 

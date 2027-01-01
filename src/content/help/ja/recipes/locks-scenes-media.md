@@ -2,7 +2,7 @@
 title: "鍵、シーン、メディア"
 summary: 施錠と解錠、シーンの実行、テレビや AV レシーバーの操作。
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 コマンドは `Activate` で、`msg.payload` は `"ON"` です。シーンには状態がないので、状態ノードはシーンを無視します。
+
+### シーンをオフにする {#scene-off}
+
+アクティビティ/シーンで **オフにできる** にチェックを入れると、Alexa でも Google でも、シーンに「オフにして」と言えるようになります。するとフローには、`msg.payload` が `"OFF"` の `Deactivate` が届きます。オフが何を意味するかはフローで決めます。たとえば、照明を元の状態に戻します。Node-RED のノードのバージョン 0.5.0 が必要です。
 
 ## 鍵 {#locks}
 
@@ -39,7 +43,7 @@ Google では鍵に PIN が必要です：[部屋と PIN コード](/help/device
 
 入力、チャンネル、音量、ミュートは Alexa と Google で使えます。Google はチャンネルを番号で変更します。再生は Alexa のみで使えます。
 
-スピーカー（ベーシック）には `SetVolume` がありません。Alexa は段階的に上げ下げします。
+スピーカー（ベーシック）には `SetVolume` がありません。Alexa と Google は段階的に上げ下げします。Node-RED のノードのバージョン 0.5.0 では、Google はミュートもできます。
 
 ### 入力 {#inputs}
 

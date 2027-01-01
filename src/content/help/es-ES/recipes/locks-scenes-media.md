@@ -2,7 +2,7 @@
 title: "Cerraduras, escenas y multimedia"
 summary: Cierra y abre cerraduras, activa escenas y controla televisores y receptores.
 order: 7
-source: 3
+source: 4
 related: devices/rooms-and-pin, devices/types, reference/messages
 ---
 
@@ -19,6 +19,10 @@ related: devices/rooms-and-pin, devices/types, reference/messages
 ```
 
 La orden es `Activate` con `msg.payload` `"ON"`. Las escenas no tienen estado: un nodo de estado las ignora.
+
+### Apagar una escena {#scene-off}
+
+Marca **Se puede apagar** en Actividad/escena para que se pueda decir «apaga» a la escena, a Alexa o a Google. Tu flujo recibe entonces `Deactivate` con `msg.payload` `"OFF"`. Tu flujo decide qué significa apagar, por ejemplo dejar las luces como estaban. Necesita la versión 0.5.0 de los nodos de Node-RED.
 
 ## Cerraduras {#locks}
 
@@ -39,7 +43,7 @@ Google necesita un PIN para las cerraduras: consulta [habitaciones y códigos PI
 
 La entrada, el canal, el volumen y el silencio funcionan con Alexa y Google. Google cambia de canal por número. La reproducción solo funciona con Alexa.
 
-Altavoz (básico) no tiene `SetVolume`. Alexa lo sube o lo baja por pasos.
+Altavoz (básico) no tiene `SetVolume`. Alexa y Google lo suben o lo bajan por pasos. Google también lo silencia, con la versión 0.5.0 de los nodos de Node-RED.
 
 ### Entradas {#inputs}
 

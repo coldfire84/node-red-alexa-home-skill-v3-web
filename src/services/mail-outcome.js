@@ -46,4 +46,23 @@ function outcomeOf(error) {
   return 'unavailable';
 }
 
-module.exports = { outcomeOf, RECIPIENT_GONE };
+/**
+ * True when the mail server refused this recipient for good, for the mail
+ * queue's suppression of undeliverable addresses (services/mail/sender.js):
+ * outcomeOf's 'refused', or a bare 550 at RCPT TO with no enhanced code.
+ * The unused-account job keeps the stricter outcomeOf.
+ */
+function recipientGone(error) {
+  if (outcomeOf(error) === 'refused') return true;
+  const command =
+    error && typeof error.command === 'string' ? error.command : '';
+  const response =
+    error && typeof error.response === 'string' ? error.response : '';
+  return (
+    /^RCPT TO\b/i.test(command) &&
+    error.responseCode === 550 &&
+    !/^\d{3}[ -]\d\.\d{1,3}\.\d{1,3}(?=\s|$)/.test(response)
+  );
+}
+
+module.exports = { outcomeOf, recipientGone, RECIPIENT_GONE };

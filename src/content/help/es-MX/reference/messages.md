@@ -2,7 +2,7 @@
 title: Mensajes de cada interfaz
 summary: Qué contienen msg.command y msg.payload en cada orden.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Los mensajes de Alexa tienen además `msg.extraInfo`, que normalmente está vac�
 | Reproducción | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | lo mismo que msg.command | Ambos |
 | Bocina | `SetVolume` | de 0 a 100 | Ambos |
 | Bocina | `AdjustVolume` | un cambio, por ejemplo 10 o -10; desde Google, un número de pasos | Ambos |
-| Bocina (básica) | `AdjustVolume` | un número de pasos, por ejemplo 10 o -10 | Alexa |
+| Bocina (básica) | `AdjustVolume` | un número de pasos, por ejemplo 10 o -10 | Ambos |
 | Bocina | `SetMute` | `"ON"`, `"OFF"` | Ambos |
-| Bocina (básica) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Bocina (básica) | `SetMute` | `"ON"`, `"OFF"` | Ambos |
 
 Las temperaturas del termostato llegan en la escala propia del dispositivo, desde ambos, y las órdenes llevan también `msg.temperatureScale`: `CELSIUS` o `FAHRENHEIT`. Una petición en la otra escala se convierte primero. Un termostato en Fahrenheit que se usa con Google necesita la versión 0.6.0 de los nodos de Node-RED para tener la etiqueta correcta.
 
 - `ON` llega solo desde Google. Pide al termostato que vuelva al modo que tenía antes de apagarse. El nodo de estado no acepta `ON` como estado: vuelve a poner tu calefacción en su último modo e informa de ese modo, por ejemplo `HEAT`. Consulta [termostatos](/help/recipes/thermostats#on).
 - Google envía Reproducción como `Play`, `Pause`, `Stop`, `Next` y `Previous`.
 - Google cambia de canal por número. Alexa también da el nombre del canal.
-- Los nodos pasan `Deactivate` cuando Alexa o Google lo envían. Este servicio configura las escenas como escenas que no se pueden desactivar, así que normalmente no llega.
+- `Deactivate` llega en las escenas que tienen **Se puede apagar**. Consulta [apagar una escena](/help/recipes/locks-scenes-media#scene-off).
 - La petición de Google para volver al canal anterior (`returnChannel`) no se admite: se responde como fallida.
 - Una orden que los nodos no admiten se responde al momento como fallida, y el nodo muestra un aviso con su nombre.
 

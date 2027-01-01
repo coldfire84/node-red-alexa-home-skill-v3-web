@@ -1,13 +1,12 @@
 ---
 title: "Sensori: temperatūra, mitrums, kustība un kontakts"
-summary: Sūtiet sensoru rādījumus uz Alexa, lai varētu tos pajautāt vai palaist Alexa rutīnas.
+summary: Sūtiet sensoru rādījumus uz Alexa un Google, lai varētu tos pajautāt vai palaist Alexa rutīnas.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Ierīču veidi:** Temperatūras/mitruma sensors, Kustības sensors, Kontakta sensors, katrs ar tāda paša nosaukuma saskarni. Temperatūras sensoram, kas nolasa arī mitrumu, pievienojiet saskarni **Mitrums**. Katram ieslēdziet **Ziņot stāvokli**. Google šos sensorus nesaņem.
-
+**Ierīču veidi:** Temperatūras/mitruma sensors, Kustības sensors, Kontakta sensors, katrs ar tāda paša nosaukuma saskarni. Temperatūras sensoram, kas nolasa arī mitrumu, pievienojiet saskarni **Mitrums**. Katram ieslēdziet **Ziņot stāvokli**.
 Sensori nepieņem komandas: jūsu plūsma sūta to rādījumus stāvokļa mezglam.
 
 ## Ko varat teikt {#say}
@@ -20,6 +19,16 @@ Sensori nepieņem komandas: jūsu plūsma sūta to rādījumus stāvokļa mezgla
 Amazon nenorāda nevienu balss pieprasījumu mitrumam: Alexa saņem rādījumu, un Alexa lietotne to rāda kopā ar ierīci.
 
 Kustības vai kontakta sensors var arī palaist Alexa rutīnu: Alexa lietotnē izveidojiet rutīnu un, iestatot, kas to palaiž, sadaļā **Smart Home** izvēlieties sensoru.
+
+## Google Home lietotnē {#google}
+
+Google rāda temperatūras, mitruma, kustības un kontakta sensorus Google Home lietotnē kopā ar to rādījumiem. Kustības sensors rāda, vai telpa ir aizņemta.
+
+```say
+"Hey Google, what is the temperature in the lounge?"
+```
+
+Jauns sensors rāda rādījumu tikai pēc tam, kad jūsu plūsma to ir nosūtījusi. Līdz tam Google to rāda kā negatavu.
 
 ## Plūsma {#flow}
 

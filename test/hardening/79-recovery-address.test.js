@@ -15,7 +15,6 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const VerifyEmail = require(path.join(SRC, 'models', 'verifyEmail'));
   const LostPassword = require(path.join(SRC, 'models', 'lostPassword'));
   const emailChange = require(path.join(SRC, 'services', 'email-change'));
-  const Mailer = require(path.join(SRC, 'services', 'sendemail'));
   const stamp = Date.now().toString(36);
   await Account.init();
 
@@ -39,10 +38,11 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const second = 'second-' + stamp + '@new.example';
     const older = await emailChange.saveChange(await Account.findById(user._id), first, new Date());
     const newer = await emailChange.saveChange(older, second, new Date());
-    const link = await emailChange.newToken(newer);
+    const { link } = await emailChange.newToken(newer);
     const since = mail.length;
     // The older change's send comes late
-    assert.equal(await emailChange.sendVerification(older, { mailer: new Mailer(), locale: 'en' }), false);
+    await emailChange.sendVerification(older, { locale: 'en' });
+    await fixtures.mailSettled();
     assert.equal(mail.length, since, 'nothing sent');
     const links = await VerifyEmail.find({ user: user._id }).lean();
     assert.deepEqual(links.map((l) => [l.token, l.revision]), [[link.token, 0]]);

@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const request = require('supertest');
 
-module.exports = async (t, { app, broker, fixtures, SRC }) => {
+module.exports = async (t, { app, broker, mail, fixtures, SRC }) => {
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const model = (name) => require(path.join(SRC, 'models', name));
   const LostPassword = model('lostPassword');
@@ -29,7 +29,10 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       .send({ email: user.email });
     assert.equal(res.status, 202);
     await fixtures.mailSettled();
-    return LostPassword.findOne({ user: user._id });
+    const link = await LostPassword.findOne({ user: user._id }).lean();
+    // The code is in the email only: the link holds its hash
+    const sent = mail.filter((m) => m.to === user.email && /\/change-password\//.test(m.text)).at(-1);
+    return Object.assign(link, { code: sent.token });
   }
 
   await t.test('a password reset token that is not text is refused and changes nothing', async () => {
@@ -38,7 +41,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
     const before = await LostPassword.countDocuments();
     for (const [body, form] of [
       [{ token: { $ne: null }, password: NEW_PASSWORD }, false],
-      [{ token: [reset.uuid], password: NEW_PASSWORD }, false],
+      [{ token: [reset.code], password: NEW_PASSWORD }, false],
       ['token[$ne]=&password=' + NEW_PASSWORD, true],
       ['token[$gt]=&password=' + NEW_PASSWORD, true],
     ]) {
@@ -58,7 +61,7 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
   await t.test('a valid password reset token still sets the password', async () => {
     const user = await fixtures.createUser();
     const reset = await resetFor(user);
-    const res = await changePassword({ token: reset.uuid, password: NEW_PASSWORD });
+    const res = await changePassword({ token: reset.code, password: NEW_PASSWORD });
     assert.equal(res.status, 202);
     assert.equal(await LostPassword.countDocuments({ _id: reset._id }), 0);
     await fixtures.login(app, user, NEW_PASSWORD);

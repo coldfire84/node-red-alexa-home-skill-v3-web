@@ -1,12 +1,12 @@
 ---
 title: "Sensoren: Temperatur, Luftfeuchtigkeit, Bewegung und Kontakt"
-summary: Senden Sie Sensorwerte an Alexa, um sie abzufragen oder um Alexa-Routinen zu starten.
+summary: Senden Sie Sensorwerte an Alexa und Google, um sie abzufragen oder um Alexa-Routinen zu starten.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Gerätetypen:** Temperatur-/Feuchtigkeitssensor, Bewegungsmelder, Kontaktsensor, jeweils mit der gleichnamigen Schnittstelle. Fügen Sie einem Temperatursensor, der auch die Luftfeuchtigkeit misst, die Schnittstelle **Luftfeuchtigkeit** hinzu. Schalten Sie für jeden **Status melden** ein. Google erhält diese Sensoren nicht.
+**Gerätetypen:** Temperatur-/Feuchtigkeitssensor, Bewegungsmelder, Kontaktsensor, jeweils mit der gleichnamigen Schnittstelle. Fügen Sie einem Temperatursensor, der auch die Luftfeuchtigkeit misst, die Schnittstelle **Luftfeuchtigkeit** hinzu. Schalten Sie für jeden **Status melden** ein.
 
 Sensoren nehmen keine Befehle an: Ihr Flow sendet ihre Werte an einen Status-Node.
 
@@ -20,6 +20,16 @@ Sensoren nehmen keine Befehle an: Ihr Flow sendet ihre Werte an einen Status-Nod
 Amazon führt keinen Sprachbefehl für die Luftfeuchtigkeit auf: Alexa erhält den Messwert, und die Alexa App zeigt ihn beim Gerät an.
 
 Ein Bewegungs- oder Kontaktsensor kann auch eine Alexa-Routine starten: Erstellen Sie in der Alexa App eine Routine und wählen Sie den Sensor unter **Smart Home**, wenn Sie festlegen, wodurch sie startet.
+
+## In Google Home {#google}
+
+Google zeigt Temperatur-, Feuchtigkeits-, Bewegungs- und Kontaktsensoren in der Google Home App mit ihren Werten an. Ein Bewegungsmelder wird als belegt oder nicht belegt angezeigt.
+
+```say
+„Hey Google, wie ist die Temperatur im Wohnzimmer?“
+```
+
+Ein neuer Sensor zeigt erst einen Wert, wenn Ihr Flow einen gesendet hat. Bis dahin zeigt Google ihn als nicht bereit an.
 
 ## Der Flow {#flow}
 

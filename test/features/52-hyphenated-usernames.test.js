@@ -15,6 +15,10 @@ const ALEXA_REDIRECT =
 const INSTALL = '0f1e2d3c-4b5a-4978-8a6b-5c4d3e2f1a0b';
 
 module.exports = async (t, { app, mail, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
   const topics = require(path.join(SRC, 'services', 'mqtt-topics'));
@@ -43,13 +47,13 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       'utf8'
     );
     assert.doesNotMatch(html, /id="username"[^>]*pattern=/);
-    const route = fs.readFileSync(
-      path.join(SRC, 'routes', 'default.js'),
+    const rule = fs.readFileSync(
+      path.join(SRC, 'services', 'username-rule.js'),
       'utf8'
     );
     assert.ok(
-      route.includes('/^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;'),
-      'usernameRegExp'
+      rule.includes('/^(?=.{5,15}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;'),
+      'USERNAME_PATTERN'
     );
   });
 
@@ -67,7 +71,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
         .post('/verify')
         .set('Origin', SITE_ORIGIN)
         .type('form')
-        .send({ token: sent[0].text });
+        .send({ token: sent[0].token });
       assert.equal(verified.status, 202, verified.text);
       const account = await fixtures.Account.findOne({ username: name });
       assert.equal(account.isVerified, true);
@@ -196,4 +200,5 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       }
     );
   }
+  legacyForm.reset();
 };

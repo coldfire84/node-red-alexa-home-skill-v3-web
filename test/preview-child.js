@@ -139,6 +139,14 @@ async function main() {
         .type('form')
         .send({ username: 'previewuser', email: 'previewuser@example.test', country: 'GB', password: 'Correct-Horse-42' })
     );
+    // Email-first sign-up makes no account from that request: the account
+    // for the checks below, as the older form made it
+    const Account = require(srcFile('models/account'));
+    if (!(await Account.exists({ username: 'previewuser' })))
+      await Account.register(
+        new Account({ username: 'previewuser', email: 'previewuser@example.test', country: 'GB', region: 'Europe', active: true }),
+        'Correct-Horse-42'
+      );
     // Models build no indexes in preview mode: the accounts collection
     // (created by the insert) has its _id index only
     out.mongooseAutoIndex = mongoose.get('autoIndex');
@@ -155,7 +163,6 @@ async function main() {
       () => 'sent',
       (e) => e.name
     );
-    const Account = require(srcFile('models/account'));
     const account = await Account.findOne({ username: 'previewuser' });
     const notify = require(srcFile('services/notify'));
     notify.changed(account, [1]);

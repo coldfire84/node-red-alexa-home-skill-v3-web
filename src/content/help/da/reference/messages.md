@@ -2,7 +2,7 @@
 title: Beskeder for hver grænseflade
 summary: Hvad msg.command og msg.payload indeholder for hver kommando.
 order: 1
-source: 6
+source: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Beskeder fra Alexa har også `msg.extraInfo`, der som regel er tom. Beskeder fra
 | Afspilning | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | det samme som msg.command | Begge |
 | Højttaler | `SetVolume` | 0 til 100 | Begge |
 | Højttaler | `AdjustVolume` | en ændring, for eksempel 10 eller -10; fra Google et antal trin | Begge |
-| Højttaler (simpel) | `AdjustVolume` | et antal trin, for eksempel 10 eller -10 | Alexa |
+| Højttaler (simpel) | `AdjustVolume` | et antal trin, for eksempel 10 eller -10 | Begge |
 | Højttaler | `SetMute` | `"ON"`, `"OFF"` | Begge |
-| Højttaler (simpel) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Højttaler (simpel) | `SetMute` | `"ON"`, `"OFF"` | Begge |
 
 Termostattemperaturer kommer frem i enhedens egen skala, fra begge, og kommandoerne har også `msg.temperatureScale`: `CELSIUS` eller `FAHRENHEIT`. En anmodning i den anden skala omregnes først. En Fahrenheit-termostat, der bruges med Google, kræver version 0.6.0 af Node-RED-noderne for at få den rigtige mærkning.
 
 - `ON` kommer kun fra Google. Den beder termostaten om at gå tilbage til den tilstand, den havde, før den blev slukket. Status-noden accepterer ikke `ON` som status: sæt din varme tilbage til dens seneste tilstand, og meld den tilstand, for eksempel `HEAT`. Se [termostater](/help/recipes/thermostats#on).
 - Google sender Afspilning som `Play`, `Pause`, `Stop`, `Next` og `Previous`.
 - Google skifter kanal efter nummer. Alexa giver også kanalens navn.
-- Noderne sender `Deactivate` videre, når Alexa eller Google sender den. Denne tjeneste opretter scener som nogle, der ikke kan slukkes, så den kommer normalt ikke.
+- `Deactivate` kommer for scener, hvor **Kan slukkes** er valgt. Se [sluk en scene](/help/recipes/locks-scenes-media#scene-off).
 - Googles anmodning om at gå tilbage til den seneste kanal (`returnChannel`) understøttes ikke: den besvares som mislykket.
 - En kommando, som noderne ikke understøtter, besvares med det samme som mislykket, og noden viser en advarsel, der nævner den.
 

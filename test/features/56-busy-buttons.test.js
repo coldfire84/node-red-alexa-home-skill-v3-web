@@ -337,7 +337,9 @@ module.exports = async (t, { app, SRC, fixtures }) => {
 
   const LABELS = {
     '/login': 'Signing in…',
-    '/new-user': 'Creating your account…',
+    // Email-first sign-up sends a link; its finish page says "Creating your
+    // account…" (63-email-first-sign-up)
+    '/new-user': 'Sending the link…',
     '/lost-password': 'Sending the link…',
     '/change-password/abc': 'Saving your password…',
   };

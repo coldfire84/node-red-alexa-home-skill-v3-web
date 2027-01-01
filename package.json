@@ -1,12 +1,13 @@
 {
   "name": "node-red-alexa-home-skill-v3",
-  "version": "0.64.0",
+  "version": "0.66.0",
   "description": "",
   "main": "src/app.js",
   "scripts": {
     "test": "node test/run.js",
     "test:compare": "node test/compare-baseline.js",
     "test:broker": "node test/broker/run.js",
+    "test:mail": "node test/e2e/mail/run.js",
     "test:prod-mongo": "test/prod-mongo.sh",
     "start": "node src/app.js",
     "a11y": "node scripts/a11y.js",

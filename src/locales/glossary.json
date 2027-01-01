@@ -113,6 +113,14 @@
       "note": "Create an account (menu item and button)."
     },
     {
+      "key": "signup.start.submit",
+      "note": "The button under the email address on the sign-up page."
+    },
+    {
+      "key": "register.submit",
+      "note": "The last button of sign-up, under the username, password and country."
+    },
+    {
       "key": "nav.login",
       "note": "Menu item to sign in to this site."
     },
@@ -215,6 +223,10 @@
     {
       "key": "deviceForm.types.*",
       "note": "Device types as the device form lists them."
+    },
+    {
+      "key": "deviceForm.sceneReversible",
+      "note": "The option under Activity / scene that lets a scene be turned off."
     },
     {
       "key": "deviceForm.interfaces",

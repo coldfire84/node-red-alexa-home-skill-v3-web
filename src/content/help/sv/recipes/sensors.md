@@ -1,12 +1,12 @@
 ---
 title: "Sensorer: temperatur, luftfuktighet, rörelse och kontakt"
-summary: Skicka sensorvärden till Alexa, för att fråga efter dem eller starta rutiner i Alexa.
+summary: Skicka sensorvärden till Alexa och Google, för att fråga efter dem eller starta rutiner i Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Enhetstyper:** Temperatur-/fuktsensor, Rörelsesensor, Kontaktsensor, var och en med gränssnittet med samma namn. Lägg till gränssnittet **Luftfuktighet** på en temperatursensor som också mäter luftfuktighet. Slå på **Rapportera status** för var och en. Google får inte de här sensorerna.
+**Enhetstyper:** Temperatur-/fuktsensor, Rörelsesensor, Kontaktsensor, var och en med gränssnittet med samma namn. Lägg till gränssnittet **Luftfuktighet** på en temperatursensor som också mäter luftfuktighet. Slå på **Rapportera status** för var och en.
 
 Sensorer tar inte emot kommandon: ditt flöde skickar deras värden till en statusnod.
 
@@ -20,6 +20,16 @@ Sensorer tar inte emot kommandon: ditt flöde skickar deras värden till en stat
 Amazon har inget röstkommando för luftfuktighet: Alexa får värdet, och Alexa-appen visar det med enheten.
 
 En rörelse- eller kontaktsensor kan också starta en rutin i Alexa: skapa en rutin i Alexa-appen och välj sensorn under **Smart Home** när du anger vad som startar den.
+
+## I Google Home {#google}
+
+Google visar temperatur-, fukt-, rörelse- och kontaktsensorer i Google Home-appen, med deras värden. En rörelsesensor visas som upptagen eller inte upptagen.
+
+```say
+"Hey Google, vad är temperaturen i vardagsrummet?"
+```
+
+En ny sensor visar ett värde först när ditt flöde har skickat ett. Tills dess visar Google den som inte redo.
 
 ## Flödet {#flow}
 

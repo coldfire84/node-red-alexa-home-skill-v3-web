@@ -104,7 +104,8 @@ var Account = new Schema({
   // The add-in version group its Node-RED last reported in a presence
   // message (add-in 0.5 and later; "0.5.x", "later", "pre-release" or
   // "unknown", never the version as sent), and when. Written by
-  // services/add-in-versions.js only, when RECORD_ADDIN_VERSIONS=1.
+  // services/add-in-versions.js only, while the flag notice-recording
+  // allows (config/features.js).
   addInVersion: String,
   lastPresenceAt: Date,
   // The device-list revision: raised by one after every write to the

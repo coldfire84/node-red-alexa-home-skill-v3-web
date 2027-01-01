@@ -104,9 +104,10 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   });
 
   await t.test('a reply for a short secret carries no characters of it', async () => {
-    const added = await admin.put('/admin/services').set('Origin', SITE_ORIGIN).send({ title: 'Short Secret Client', oauth_secret: 'short-0003', domains: [] });
+    const added = await admin.put('/admin/services').set('Origin', SITE_ORIGIN).send({ title: 'Short Secret Client', oauth_secret: 'short-wxyz', domains: [] });
     assert.equal(added.status, 201);
-    assert.ok(!added.text.includes('short-0003') && !added.text.includes('0003'));
+    // Letters outside hex, so a generated id cannot contain them by chance
+    assert.ok(!added.text.includes('short-wxyz') && !added.text.includes('wxyz'));
     assert.deepEqual([added.body.secret_set, added.body.secret_end], [true, '']);
     await oauthModels.Application.deleteOne({ _id: added.body._id });
   });

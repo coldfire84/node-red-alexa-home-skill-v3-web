@@ -1,12 +1,12 @@
 ---
 title: "Sensores: temperatura, humidade, movimento e contacto"
-summary: Envie as leituras dos sensores para a Alexa, para as perguntar ou para iniciar rotinas da Alexa.
+summary: Envie as leituras dos sensores para a Alexa e o Google, para as perguntar ou para iniciar rotinas da Alexa.
 order: 6
-source: 3
+source: 4
 related: state/report-state, reference/state-messages
 ---
 
-**Tipos de dispositivo:** Sensor de temperatura/humidade, Sensor de movimento, Sensor de contacto, cada um com a interface do mesmo nome. Adicione a interface **Humidade** a um sensor de temperatura que também leia a humidade. Ative **Informar estado** em cada um. O Google não recebe estes sensores.
+**Tipos de dispositivo:** Sensor de temperatura/humidade, Sensor de movimento, Sensor de contacto, cada um com a interface do mesmo nome. Adicione a interface **Humidade** a um sensor de temperatura que também leia a humidade. Ative **Informar estado** em cada um.
 
 Os sensores não recebem comandos: o seu fluxo envia as leituras para um nó de estado.
 
@@ -20,6 +20,16 @@ Os sensores não recebem comandos: o seu fluxo envia as leituras para um nó de 
 A Amazon não indica nenhum pedido de voz para a humidade: a Alexa recebe a leitura, e a aplicação Alexa mostra-a com o dispositivo.
 
 Um sensor de movimento ou de contacto também pode iniciar uma rotina da Alexa: na aplicação Alexa, crie uma rotina e escolha o sensor em **Smart Home** quando definir o que a inicia.
+
+## No Google Home {#google}
+
+O Google mostra os sensores de temperatura, humidade, movimento e contacto na aplicação Google Home, com as respetivas leituras. Um sensor de movimento aparece como ocupado ou não ocupado.
+
+```say
+"Ok Google, qual é a temperatura na sala?"
+```
+
+Um sensor novo só mostra uma leitura depois de o seu fluxo enviar uma. Até lá, o Google mostra-o como não pronto.
 
 ## O fluxo {#flow}
 

@@ -25,8 +25,9 @@
 // and an error is logged (without the username) and dropped. The account's deletion removes the fields with it; the
 // account export includes them.
 //
-// Off unless RECORD_ADDIN_VERSIONS=1, so release can wait for the privacy
-// notice to describe it (docs/operations/add-in-versions.md).
+// Off until the flag notice-recording is on, so release can wait for the
+// privacy notice to describe it (docs/operations/add-in-versions.md); test
+// accounts' groups are recorded from that date whatever the flag says.
 ///////////////////////////////////////////////////////////////////////////
 const logger = require('../loaders/logger');
 const parseInbound = require('./mqtt-inbound').parse;
@@ -36,8 +37,12 @@ const WRITE_INTERVAL_MS = 60 * 60 * 1000;
 const MIN_INTERVAL_MS = 60 * 1000;
 const MAX_THROTTLED = 100000;
 
-// The flag notice-recording (config/features.js); never in preview mode
-const enabledFromEnv = () => require('../config/features').recordNoticeData();
+// The flag notice-recording (config/features.js); never in preview mode.
+// enabled(): whether recording runs; enabled(username): whether this
+// account's data is recorded (a test account's always, from the notice
+// date; config/features.js)
+const enabledFromEnv = (...who) =>
+  require('../config/features').recording.gate(...who);
 
 /**
  * Account(): the account model; enabled(): whether to record; now(): the
@@ -99,6 +104,7 @@ function createAddInVersions({
       if (!inbound || inbound.kind !== 'availability' || !inbound.payload)
         return;
       if (!format.installIdOf(inbound.clientId, inbound.user)) return;
+      if (!enabled(inbound.user)) return;
       const write = updateFor(inbound.user, inbound.payload);
       if (!write) return;
       if (!admit(inbound.user, write.bucket, write.at.getTime())) {

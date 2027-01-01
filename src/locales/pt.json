@@ -137,12 +137,42 @@
     "country": "País",
     "countryHelp": "Deve ser o mesmo país da conta Amazon que você usa com a Alexa.",
     "password": "Senha",
-    "passwordTitle": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
-    "passwordHelp": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "submit": "Criar conta",
     "busy": "Criando sua conta…",
     "intro": "Depois disso, você verifica seu endereço de e-mail e adiciona seus dispositivos.",
     "signIn": "Entrar com uma conta existente"
+  },
+  "signup": {
+    "start": {
+      "help": "Vamos enviar por e-mail um link para você terminar de criar sua conta.",
+      "agree": "Ao continuar, você aceita os <a href=\"{{terms}}\">Termos de Serviço</a> e a <a href=\"{{privacy}}\">Política de Privacidade</a>.",
+      "leaveEmpty": "Deixe este campo vazio",
+      "submit": "Continuar"
+    },
+    "sent": {
+      "heading": "Veja seu e-mail",
+      "sentTo": "Enviamos um e-mail com um link para terminar de criar sua conta para:",
+      "existing": "Se este endereço já tem uma conta, o e-mail explica como entrar.",
+      "validity": "O link funciona por 12 horas, uma única vez.",
+      "spam": "Não está na caixa de entrada? Olhe a pasta de spam. Você pode pedir outro e-mail depois de 15 minutos.",
+      "again": "Enviar o e-mail de novo",
+      "different": "Usar outro endereço de e-mail"
+    },
+    "finish": {
+      "heading": "Termine de criar sua conta",
+      "usernameHelp": "Você o usa para entrar e para conectar o Node-RED. Use de 5 a 15 letras minúsculas, números e hifens. Não é possível alterá-lo depois.",
+      "password": "Crie uma senha",
+      "passwordHelp": "Use pelo menos {{min}} caracteres. Algumas palavras fáceis de lembrar funcionam bem. Espaços são permitidos.",
+      "countryHelp": "Usamos isso para enviar as atualizações dos seus dispositivos para a região certa da Alexa.",
+      "addressTaken": "Este endereço de e-mail já tem uma conta. Entre ou redefina sua senha."
+    },
+    "expired": {
+      "heading": "Este link expirou ou já foi usado",
+      "validity": "Os links funcionam por 12 horas, uma única vez.",
+      "again": "Começar de novo",
+      "signIn": "Se você já terminou de criar sua conta, <a href=\"{{url}}\">entre</a>."
+    },
+    "ready": "Sua conta está pronta. Use seu nome de usuário e sua senha nas configurações do complemento do Node-RED. Para usar a Alexa ou o Google Home, vincule sua conta no app Alexa ou no app Google Home."
   },
   "verify": {
     "heading": "Verifique sua conta",
@@ -175,7 +205,6 @@
     "new": "Nova senha",
     "confirm": "Confirmar nova senha",
     "confirmTitle": "Digite a nova senha novamente.",
-    "help": "No mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "submit": "Salvar senha",
     "busy": "Salvando sua senha…",
     "headingSignedIn": "Altere sua senha",
@@ -467,7 +496,10 @@
         "now": "Agora",
         "noPeriods": "Não ficou online nos últimos 7 dias"
       }
-    }
+    },
+    "pinPaused": "O Google pausou os comandos que precisam do PIN de {{name}} depois de muitos PINs errados. Volta a funcionar a partir de {{time}}, ou mude o PIN para tirar a pausa agora.",
+    "pinPausedAccount": "O Google pausou os comandos que precisam de um PIN na sua conta depois de muitos PINs errados. Eles voltam a funcionar a partir de {{time}}.",
+    "pinUnusable": "Defina um novo PIN para {{name}}. O Google não consegue usar o PIN salvo."
   },
   "deviceForm": {
     "title": "Configuração do dispositivo",
@@ -599,7 +631,11 @@
     "save": "Salvar",
     "namingHelp": "Dicas de nomes",
     "typesHelp": "Qual tipo devo escolher?",
-    "googleCurtain": "Mostrar como cortina no Google Home"
+    "googleCurtain": "Mostrar como cortina no Google Home",
+    "sceneReversible": "Pode ser desligada",
+    "sceneReversibleTip": "Diga “desligar” para desfazer a cena. Seu fluxo recebe Deactivate. Precisa do complemento 0.5.0 ou posterior.",
+    "pinHint": "De 4 a 8 dígitos.",
+    "pinKept": "PIN definido. Deixe o campo em branco para mantê-lo."
   },
   "client": {
     "showPassword": "Mostrar",
@@ -676,6 +712,9 @@
     },
     "cookie": {
       "invalid": "O cookie do dispositivo não é válido."
+    },
+    "pin": {
+      "format": "Digite um PIN de 4 a 8 dígitos."
     }
   },
   "rulesHint": {
@@ -705,7 +744,8 @@
     "thermostatModes": "Modos do termostato",
     "temperatureRange": "Intervalo de temperatura",
     "colorTemperatureRange": "Intervalo de temperatura de cor",
-    "cookie": "Cookie do dispositivo"
+    "cookie": "Cookie do dispositivo",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Vincular sua conta a {{client}}",
@@ -767,10 +807,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "A senha deve ter no mínimo 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "emailFormat": "O endereço de e-mail não está em um formato válido.",
     "usernameFormat": "O nome de usuário não está em um formato válido.",
     "creationFailed": "Não foi possível criar a conta.",
+    "mailNotQueued": "Não foi possível enviar o e-mail. Tente novamente.",
     "requiredFields": "Preencha todos os campos.",
     "tokenNotFound": "Este código de verificação não foi encontrado.",
     "tokenAccountNotFound": "Nenhuma conta corresponde a este código de verificação.",
@@ -811,7 +851,10 @@
     "usernameHyphens": "O nome de usuário deve começar e terminar com uma letra ou um número, sem dois hifens seguidos.",
     "signUpEmailFormat": "Digite um endereço de e-mail no formato certo, com um @ e um domínio.",
     "passwordMissing": "Digite uma senha.",
-    "pageExpired": "Esta página expirou. Recarregue e tente de novo."
+    "pageExpired": "Esta página expirou. Recarregue e tente de novo.",
+    "passwordLength": "Use de {{min}} a {{max}} caracteres na senha.",
+    "passwordCharacters": "A senha não pode ter quebras de linha nem outros caracteres de controle.",
+    "passwordBreached": "Esta senha apareceu em um vazamento de dados. Escolha outra."
   },
   "email": {
     "verify": {
@@ -901,6 +944,16 @@
       "thenVerifyText": "Depois, peça um e-mail de verificação em {{url}}",
       "follow": "Se o botão não funcionar, copie e cole este link no seu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Se não foi você, pode ignorar este e-mail. Nada foi alterado."
+    },
+    "signup": {
+      "subject": "Termine de criar sua conta {{brand}}",
+      "heading": "Termine de criar sua conta",
+      "asked": "Alguém pediu para criar uma conta {{brand}} com este endereço de e-mail.",
+      "finish": "Terminar de criar a conta",
+      "finishText": "Para terminar, abra este link: {{url}}",
+      "validity": "O link funciona por 12 horas, uma única vez.",
+      "follow": "Se o botão não funcionar, copie e cole este link no seu navegador: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Se não foi você, ignore este e-mail. Nenhuma conta foi criada."
     },
     "resetHelp": {
       "subject": "Redefinição da sua senha {{brand}}",
@@ -1302,5 +1355,8 @@
     "bar": "Prévia {{version}}. Esta prévia usa dados reais e salva suas alterações.",
     "label": "Prévia",
     "noEmail": "Na prévia, nenhum e-mail é enviado."
+  },
+  "password": {
+    "rule": "Use pelo menos {{min}} caracteres. Algumas palavras fáceis de lembrar funcionam bem. Espaços são permitidos."
   }
 }

@@ -18,7 +18,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     agent
       .post('/account/' + account._id)
       .set('Origin', SITE_ORIGIN)
-      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra));
+      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra))
+      // The link is made and sent from the mail queue, after the answer
+      .then(async (res) => {
+        await fixtures.mailSettled();
+        return res;
+      });
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   await t.test('an address in use is not reported without the current password', async () => {

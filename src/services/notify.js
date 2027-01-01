@@ -132,12 +132,14 @@ const read = (query) =>
 const retryDelay = (attempt) =>
   draining ? 0 : options.retryBaseMs * Math.pow(2, attempt - 1);
 
-function entryFor(id) {
+function entryFor(id, username) {
   const key = String(id);
   let entry = accounts.get(key);
   if (!entry) {
     entry = {
       id,
+      // For the account's history (services/activity.js)
+      username: undefined,
       timer: null,
       // The wait after a link (linked()), before the inventory is due
       linkTimer: null,
@@ -155,6 +157,7 @@ function entryFor(id) {
     };
     accounts.set(key, entry);
   }
+  if (typeof username === 'string' && username !== '') entry.username = username;
   return entry;
 }
 
@@ -181,13 +184,21 @@ function schedule(entry, delayMs) {
   if (entry.timer.unref) entry.timer.unref();
 }
 
-function record(user, endpointIds, isDelete, opts) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
+// The account's entry, or null when nothing is to be sent: no account,
+// fenced (unless fence is false) or a preview copy (counted as skipped)
+function entryToTell(user, { fence }) {
+  if (!user || user._id === undefined) return null;
+  if (fence && fenced(user._id)) return null;
   if (preview.enabled()) {
     preview.counts.notificationsSkipped += 1;
-    return;
+    return null;
   }
-  const entry = entryFor(user._id);
+  return entryFor(user._id, user.username);
+}
+
+function record(user, endpointIds, isDelete, opts) {
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   const ids = (Array.isArray(endpointIds) ? endpointIds : [endpointIds])
     .filter((id) => id !== undefined && id !== null)
     .map(Number);
@@ -249,12 +260,8 @@ const deleted = (user, endpointIds, opts) =>
  * a DeleteReport for them, and nothing for Google or Node-RED.
  */
 function staleAlexa(user, endpointIds) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   for (const id of [].concat(endpointIds).map(Number)) {
     if (!Number.isFinite(id)) continue;
     entry.alexa.deleted.add(id);
@@ -268,12 +275,8 @@ function staleAlexa(user, endpointIds) {
  * one Request Sync, not counted as the owner's use.
  */
 function resyncGoogle(user) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   entry.google.pending = true;
   schedule(entry);
 }
@@ -283,12 +286,13 @@ function resyncGoogle(user) {
  * Node-RED at once, replacing any message left for the name before.
  */
 function verified(user) {
-  if (!user || user._id === undefined) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  announce(entryFor(user._id));
+  announceNow(user);
+}
+
+// The account's revision to Node-RED at once, fenced or not
+function announceNow(user) {
+  const entry = entryToTell(user, { fence: false });
+  if (entry) announce(entry);
 }
 
 /**
@@ -297,12 +301,7 @@ function verified(user) {
  * the revision, at once.
  */
 function revised(user) {
-  if (!user || user._id === undefined) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  announce(entryFor(user._id));
+  announceNow(user);
 }
 
 /**
@@ -382,12 +381,8 @@ async function forgetAccountAsync(account, ms = 2000) {
  * wait starts it again (one send, with the newest link's token).
  */
 function linked(user) {
-  if (!user || user._id === undefined || fenced(user._id)) return;
-  if (preview.enabled()) {
-    preview.counts.notificationsSkipped += 1;
-    return;
-  }
-  const entry = entryFor(user._id);
+  const entry = entryToTell(user, { fence: true });
+  if (!entry) return;
   stats.links += 1;
   if (entry.linkTimer) clearTimeout(entry.linkTimer);
   entry.linkTimer = setTimeout(
@@ -470,7 +465,7 @@ function run(entry, platform, send, keep, size) {
       stats[platform][outcome] += 1;
       usage.notification(platform, outcome);
       // A device change notification sent, for the account's history
-      if (outcome === 'sent') activity.deviceChange({ id: entry.id }, platform);
+      if (outcome === 'sent') activity.deviceChange({ id: entry.id, username: entry.username }, platform);
     })
     .catch((e) => {
       if (e instanceof DatabaseError) {

@@ -3,6 +3,8 @@ var Schema = mongoose.Schema;
 
 const verifyEmail = new Schema({
   user: { type: Schema.Types.ObjectId, required: true, ref: 'Account' },
+  // The SHA-256 of the link's code (services/link-tokens.js). Links sent
+  // before 0.66 hold the code itself
   token: { type: String, required: true },
   // The address the link was sent to; the link is refused once the
   // account has another address. Unset on links sent before this field.

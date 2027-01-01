@@ -54,6 +54,15 @@
 							</label>
 							<br />
 						</div>
+						<%# A scene that can be turned off (attributes.sceneReversible,
+						    services/scenes.js) %>
+						<div class="form-check ms-4" id="sceneReversibleOption" hidden>
+							<input type="checkbox" class="form-check-input" id="SceneReversible" aria-describedby="SceneReversibleHelp">
+							<label class="form-check-label" for="SceneReversible">
+									<%= t('deviceForm.sceneReversible') %> <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
+							</label>
+							<div class="form-text mt-0" id="SceneReversibleHelp"><%= t('deviceForm.sceneReversibleTip') %></div>
+						</div>
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.CONTACT_SENSOR') %>" type="checkbox" class="form-check-input" id="CONTACT_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="CONTACT_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="CONTACT_SENSOR">
@@ -99,7 +108,7 @@
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.MOTION_SENSOR') %>" type="checkbox" class="form-check-input" id="MOTION_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="MOTION_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="MOTION_SENSOR">
-									<%= t('deviceForm.types.MOTION_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa">
+									<%= t('deviceForm.types.MOTION_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 						</div>
 						<div class="form-check">
@@ -140,7 +149,7 @@
 						<div class="form-check">
 							<input title="<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>" type="checkbox" class="form-check-input" id="TEMPERATURE_SENSOR" name="appType" aria-describedby="displayCategories-feedback" value="TEMPERATURE_SENSOR" onclick='checkType(this)'>
 							<label class="form-check-label" for="TEMPERATURE_SENSOR">
-									<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa">
+									<%= t('deviceForm.types.TEMPERATURE_SENSOR') %>  <img src="<%= asset('/static/images/alexa-24px.png') %>" alt="Alexa"><img src="<%= asset('/static/images/google-24px.png') %>" alt="Google">
 							</label>
 						</div>
 						<div class="form-check">
@@ -354,8 +363,10 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text"><%= t('deviceForm.devicePin') %></span>
 							</div>
-							<input id="pin" class="form-control" aria-label="<%= t('deviceForm.devicePin') %>" type="text" pattern="^[0-9]{4,6}$" disabled>
+							<input id="pin" class="form-control" aria-label="<%= t('deviceForm.devicePin') %>" aria-describedby="pinHint pinKept" type="text" inputmode="numeric" autocomplete="off" pattern="^[0-9]{4,8}$" maxlength="8" disabled>
 						</div>
+						<p id="pinHint" class="form-text mt-0 mb-1"><%= t('deviceForm.pinHint') %></p>
+						<p id="pinKept" class="form-text mt-0 mb-1" hidden><%= t('deviceForm.pinKept') %></p>
 					</div>
 					<div class="form-group device-section" id="stateReporting">
 						<h5 class="modal-title"><%= t('deviceForm.stateReporting') %></h5>

@@ -12,6 +12,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const { CODES } = require(path.join(SRC, 'services', 'countries'));
   const page = async (url, cookie) => {
@@ -140,4 +144,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     const saved = await fixtures.Account.findOne({ username }).lean();
     assert.equal(saved.country, 'DE');
   });
+  legacyForm.reset();
 };

@@ -137,12 +137,42 @@
     "country": "Šalis",
     "countryHelp": "Turi sutapti su Amazon paskyros, kurią naudojate su Alexa, šalimi.",
     "password": "Slaptažodis",
-    "passwordTitle": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
-    "passwordHelp": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Sukurti paskyrą",
     "busy": "Kuriama paskyra…",
     "intro": "Po to patvirtinsite el. pašto adresą ir pridėsite savo įrenginius.",
     "signIn": "Prisijungti prie esamos paskyros"
+  },
+  "signup": {
+    "start": {
+      "help": "El. paštu atsiųsime nuorodą, kuria baigsite kurti paskyrą.",
+      "agree": "Tęsdami sutinkate su <a href=\"{{terms}}\">Paslaugų teikimo sąlygomis</a> ir <a href=\"{{privacy}}\">Privatumo politika</a>.",
+      "leaveEmpty": "Palikite šį lauką tuščią",
+      "submit": "Tęsti"
+    },
+    "sent": {
+      "heading": "Patikrinkite el. paštą",
+      "sentTo": "Išsiuntėme laišką su nuoroda, kuria baigsite kurti paskyrą, adresu:",
+      "existing": "Jei šiuo adresu paskyra jau yra, laiške paaiškinta, kaip prisijungti.",
+      "validity": "Nuoroda veikia 12 valandų, vieną kartą.",
+      "spam": "Laiško nėra gautuosiuose? Patikrinkite šlamšto aplanką. Kito laiško galite paprašyti po 15 minučių.",
+      "again": "Siųsti laišką dar kartą",
+      "different": "Naudoti kitą el. pašto adresą"
+    },
+    "finish": {
+      "heading": "Baikite kurti paskyrą",
+      "usernameHelp": "Juo prisijungsite ir prijungsite Node-RED. Naudokite nuo 5 iki 15 mažųjų raidžių, skaitmenų ir brūkšnelių. Vėliau jo pakeisti negalėsite.",
+      "password": "Sukurkite slaptažodį",
+      "passwordHelp": "Naudokite bent {{min}} simbolių. Tinka keli žodžiai, kuriuos lengvai prisiminsite. Tarpai leidžiami.",
+      "countryHelp": "Pagal ją jūsų įrenginių atnaujinimus siunčiame į tinkamą Alexa regioną.",
+      "addressTaken": "Šiuo el. pašto adresu paskyra jau yra. Prisijunkite arba atkurkite slaptažodį."
+    },
+    "expired": {
+      "heading": "Ši nuoroda nebegalioja arba jau panaudota",
+      "validity": "Nuorodos veikia 12 valandų, vieną kartą.",
+      "again": "Pradėti iš naujo",
+      "signIn": "Jei jau baigėte kurti paskyrą, <a href=\"{{url}}\">prisijunkite</a>."
+    },
+    "ready": "Jūsų paskyra paruošta. Naudokite savo naudotojo vardą ir slaptažodį Node-RED priedo nustatymuose. Norėdami naudoti Alexa arba Google Home, susiekite paskyrą Alexa programėlėje arba Google Home programėlėje."
   },
   "verify": {
     "heading": "Patvirtinkite paskyrą",
@@ -175,7 +205,6 @@
     "new": "Naujas slaptažodis",
     "confirm": "Patvirtinkite naują slaptažodį",
     "confirmTitle": "Dar kartą įveskite naują slaptažodį.",
-    "help": "Ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "submit": "Išsaugoti slaptažodį",
     "busy": "Išsaugomas slaptažodis…",
     "headingSignedIn": "Pakeiskite slaptažodį",
@@ -474,7 +503,10 @@
         "now": "Dabar",
         "noPeriods": "Per paskutines 7 dienas nebuvo prisijungęs"
       }
-    }
+    },
+    "pinPaused": "Google sustabdė komandas, kurioms reikia {{name}} PIN, nes buvo įvesta per daug neteisingų PIN. Jos vėl veiks nuo {{time}}, arba pakeiskite PIN, kad sustabdymas būtų panaikintas dabar.",
+    "pinPausedAccount": "Google sustabdė jūsų paskyros komandas, kurioms reikia PIN, nes buvo įvesta per daug neteisingų PIN. Jos vėl veiks nuo {{time}}.",
+    "pinUnusable": "Nustatykite naują {{name}} PIN. Google negali naudoti išsaugoto."
   },
   "deviceForm": {
     "title": "Įrenginio konfigūracija",
@@ -606,7 +638,11 @@
     "save": "Išsaugoti",
     "namingHelp": "Pavadinimų patarimai",
     "typesHelp": "Kurį tipą pasirinkti?",
-    "googleCurtain": "Rodyti kaip užuolaidą Google Home"
+    "googleCurtain": "Rodyti kaip užuolaidą Google Home",
+    "sceneReversible": "Galima išjungti",
+    "sceneReversibleTip": "Pasakykite „išjunk“, kad atšauktumėte sceną. Jūsų srautas gauna Deactivate. Reikia 0.5.0 ar naujesnės priedo versijos.",
+    "pinHint": "4–8 skaitmenys.",
+    "pinKept": "PIN nustatytas. Palikite lauką tuščią, kad jis liktų."
   },
   "client": {
     "showPassword": "Rodyti",
@@ -685,6 +721,9 @@
     },
     "cookie": {
       "invalid": "Slapukas negalioja."
+    },
+    "pin": {
+      "format": "Įveskite 4–8 skaitmenų PIN."
     }
   },
   "rulesHint": {
@@ -714,7 +753,8 @@
     "thermostatModes": "Termostato režimai",
     "temperatureRange": "Temperatūros diapazonas",
     "colorTemperatureRange": "Spalvinės temperatūros diapazonas",
-    "cookie": "Slapukas"
+    "cookie": "Slapukas",
+    "pin": "PIN"
   },
   "linking": {
     "heading": "Susieti paskyrą su {{client}}",
@@ -776,10 +816,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Slaptažodyje turi būti ne mažiau kaip 12 simbolių, su didžiosiomis ir mažosiomis raidėmis bei skaičiumi arba simboliu.",
     "emailFormat": "Netinkamas el. pašto adreso formatas.",
     "usernameFormat": "Netinkamas naudotojo vardo formatas.",
     "creationFailed": "Nepavyko sukurti paskyros.",
+    "mailNotQueued": "Nepavyko išsiųsti el. laiško. Bandykite dar kartą.",
     "requiredFields": "Užpildykite visus laukus.",
     "tokenNotFound": "Šis patvirtinimo kodas nerastas.",
     "tokenAccountNotFound": "Su šiuo patvirtinimo kodu nesusieta jokia paskyra.",
@@ -820,7 +860,10 @@
     "usernameHyphens": "Naudotojo vardas turi prasidėti ir baigtis raide arba skaitmeniu, be dviejų brūkšnelių iš eilės.",
     "signUpEmailFormat": "Įveskite tinkamo formato el. pašto adresą su @ ženklu ir domenu.",
     "passwordMissing": "Įveskite slaptažodį.",
-    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą."
+    "pageExpired": "Šio puslapio galiojimas baigėsi. Įkelkite jį iš naujo ir bandykite dar kartą.",
+    "passwordLength": "Slaptažodyje turi būti nuo {{min}} iki {{max}} simbolių.",
+    "passwordCharacters": "Slaptažodyje negali būti eilučių lūžių ar kitų valdymo simbolių.",
+    "passwordBreached": "Šis slaptažodis pateko į duomenų nutekėjimą. Pasirinkite kitą."
   },
   "email": {
     "verify": {
@@ -910,6 +953,16 @@
       "thenVerifyText": "Tada paprašykite patvirtinimo laiško adresu {{url}}",
       "follow": "Jei mygtukas neveikia, nukopijuokite šią nuorodą į naršyklę: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Jei tai buvote ne jūs, šio laiško galite nepaisyti. Niekas nepakeista."
+    },
+    "signup": {
+      "subject": "Baikite kurti savo {{brand}} paskyrą",
+      "heading": "Baikite kurti paskyrą",
+      "asked": "Kažkas paprašė sukurti {{brand}} paskyrą šiuo el. pašto adresu.",
+      "finish": "Baigti kurti paskyrą",
+      "finishText": "Norėdami baigti, atidarykite šią nuorodą: {{url}}",
+      "validity": "Nuoroda veikia 12 valandų, vieną kartą.",
+      "follow": "Jei mygtukas neveikia, nukopijuokite šią nuorodą į naršyklę: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jei tai buvote ne jūs, šio laiško nepaisykite. Paskyra nesukurta."
     },
     "resetHelp": {
       "subject": "{{brand}} slaptažodžio atkūrimas",
@@ -1316,5 +1369,8 @@
     "bar": "Peržiūra {{version}}. Ši peržiūra naudoja tikrus duomenis ir išsaugo jūsų pakeitimus.",
     "label": "Peržiūra",
     "noEmail": "Peržiūroje laiškai nesiunčiami."
+  },
+  "password": {
+    "rule": "Naudokite bent {{min}} simbolių. Tinka keli žodžiai, kuriuos lengvai prisiminsite. Tarpai leidžiami."
   }
 }

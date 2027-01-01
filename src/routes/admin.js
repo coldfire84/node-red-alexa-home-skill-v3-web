@@ -441,7 +441,10 @@ router.post(
   adminOnly,
   pageRequestOnly,
   resendAction(async (body) => {
-    await adminResend.previewAsync(body.kind === 'retry' ? 'retry' : 'all');
+    const kinds = Object.values(adminResend.KINDS);
+    await adminResend.previewAsync(
+      kinds.includes(body.kind) ? body.kind : adminResend.KINDS.all
+    );
     return adminResend.statusAsync();
   })
 );

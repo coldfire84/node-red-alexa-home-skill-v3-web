@@ -15,6 +15,8 @@
 //   platform  an account named like the service's availability level
 //   coldcheck1  an account first used by the cache check, so nothing is
 //             cached for it
+//   phrase    an account whose password has spaces and characters
+//             outside ASCII, as the new-password rule allows
 //   carolyn   an account with its own ACL list (accounts.acls), which
 //             go-auth reads as written: %u and %c are not replaced there
 //   slash, plus, hash: usernames with "/", "+" and "#". Sign-up refuses
@@ -73,9 +75,20 @@ const PRINCIPALS = [
     password: 'Hash-Test-Password-1',
     awkward: true,
   },
+  {
+    id: 'phrase',
+    username: 'passphrase',
+    password: 'correct horse stäple ünïcode 密码 🐎 ok',
+  },
   // Seeded, but never used before the cache check (run.js)
   { id: 'cold', username: 'coldcheck1', password: 'Cold-Test-Password-1' },
   // Identities for connect rows only, never created
+  {
+    id: 'phrase-ascii',
+    username: 'passphrase',
+    password: 'correct horse staple unicode ?? ? ok',
+    none: true,
+  },
   {
     id: 'alice-upper',
     username: 'Alice',

@@ -47,6 +47,32 @@ const removeUserServices = servicesFunc.removeUserServices;
 ///////////////////////////////////////////////////////////////////////////
 // Variables
 ///////////////////////////////////////////////////////////////////////////
+// An EXECUTE's hooks for rule 7 (services/fast-answers.js): onTimeout,
+// and the timeout log line of a device. From when the account's Node-RED
+// was last seen (null: never)
+function silenceFor(user) {
+  const nodeRedSeen = (user.lastSeen && user.lastSeen.nodeRed) || null;
+  const stale = fastAnswers.staleBridge(nodeRedSeen);
+  return {
+    // The devices that timed out get deviceOffline when this timeout
+    // makes rule 7 answer for the account
+    onTimeout: (sentAt) =>
+      fastAnswers.timedOut(user.username, { nodeRedSeen, sentAt }) &&
+      fastAnswers.RULES.not_answering.google,
+    timeoutLog: (command) => ({ user: userRef(user), command, stale }),
+  };
+}
+
+// A QUERY device answer from its state: offline with no trait states
+// while the account's Node-RED is not answering (rule 7 of
+// services/fast-answers.js), SUCCESS with the state otherwise; undefined
+// with no state
+function queryAnswer(state) {
+  if (state == undefined) return undefined;
+  if (state.online === false) return { status: 'OFFLINE', online: false };
+  return Object.assign({ status: 'SUCCESS' }, state);
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Main GHome Action API
 ///////////////////////////////////////////////////////////////////////////
@@ -105,13 +131,14 @@ router.post(
           );
           // ssendEventUid(req.path, "SYNC", "GHome SYNC Event", req.ip, req.user.username, req.headers['user-agent']);
           var devices = await Devices.find({ username: req.user.username });
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // One device that cannot be built is left out (and counted),
           // never the whole SYNC
           var devs = [];
           var skipped = 0;
           for (let device of devices) {
             try {
-              var dev = await buildSyncDeviceAsync(device);
+              var dev = await buildSyncDeviceAsync(device, offers);
               if (dev) devs.push(dev);
             } catch (e) {
               skipped += 1;
@@ -161,6 +188,8 @@ router.post(
             'verbose',
             '[GHome Exec API] Execute command(s) for user: ' + userRef(req.user)
           );
+          // What the account is offered, as SYNC gave it, checked again now
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // Create array of commands
           var arrCommands = req.body.inputs[0].payload.commands;
           logger.log(
@@ -174,8 +203,15 @@ router.post(
             commands: arrCommands,
             devices: devices,
             validateAsync: (command, commandDevice, dbDevice) =>
-              validateCommandAsync(command, commandDevice, dbDevice, req),
-            syncDeviceAsync: buildSyncDeviceAsync,
+              validateCommandAsync(
+                command,
+                commandDevice,
+                dbDevice,
+                req,
+                offers
+              ),
+            syncDeviceAsync: (dbDevice) =>
+              buildSyncDeviceAsync(dbDevice, offers),
           });
           // Counted once per device (anonymous daily totals): the name of
           // the first command for it; refused devices now, the others when
@@ -192,6 +228,10 @@ router.post(
             );
           var refusals = {
             challengeNeeded: 'challenge',
+            // A lock paused after wrong PINs, or with a PIN that cannot be
+            // checked (services/lock-pin.js)
+            tooManyFailedAttempts: 'challenge',
+            securityRestriction: 'challenge',
             valueOutOfRange: 'invalidValue',
             // Google still lists a device deleted here: one Request Sync
             // (services/stale-devices.js), counted on the user's side
@@ -217,6 +257,7 @@ router.post(
           // Where the time goes: one timing for the request, to the last
           // device's answer
           var timing = usage.timing(req);
+          var silence = silenceFor(req.user);
           googleExecute.dispatch(plan, {
             requestId: requestId,
             user: req.user,
@@ -237,7 +278,7 @@ router.post(
                 messageIds: messageIds,
                 connected: mqttClient.connected,
               }),
-            onTimeout: () => fastAnswers.timedOut(req.user.username),
+            onTimeout: silence.onTimeout,
             entryFields: (entry) => ({
               usage: counts.tracker(
                 'google',
@@ -245,6 +286,7 @@ router.post(
                 requestId + ':' + entry.id,
                 { endpointId: entry.id, timing: timing, res: res }
               ),
+              timeoutLog: silence.timeoutLog(nameFor(entry.id)),
             }),
             // Counted once per device, when its result is known
             settle: usage.settle,
@@ -272,6 +314,7 @@ router.post(
           var user = await Account.find({ username: req.user.username });
           // Find users devices
           var devices = await Devices.find({ username: req.user.username });
+          var offers = await gHomeFunc.offersAsync(req.user, devices);
           // Build array of devices in-scope of command
           var arrQueryDevices = req.body.inputs[0].payload.devices;
           // Create basic/ template response payload
@@ -289,19 +332,16 @@ router.post(
               // If exists, get state, ion GHome format and add to response payload
               // A thermostat with no valid mode or setpoint stored is not
               // ready: there is no complete state to give
-              if (data && (await notReadyAsync(data))) {
+              if (data && (await notReadyAsync(data, offers))) {
                 response.payload.devices[data.endpointId] = {
                   status: 'ERROR',
                   errorCode: 'deviceNotReady',
                 };
               } else if (data) {
-                var state = await queryDeviceStateAsync(data);
-                if (state != undefined) {
-                  response.payload.devices[data.endpointId] = Object.assign(
-                    { status: 'SUCCESS' },
-                    state
-                  );
-                }
+                var state = queryAnswer(
+                  await queryDeviceStateAsync(data, offers)
+                );
+                if (state) response.payload.devices[data.endpointId] = state;
               } else {
                 response.payload.devices[dev.id] = {
                   status: 'ERROR',

@@ -23,6 +23,8 @@ var Devices = new Schema({
   reportState: Boolean,
   state: Schema.Types.Mixed,
   attributes: Schema.Types.Mixed,
+  // A lock's PIN revision, written with the PIN (services/lock-pin.js)
+  pinGeneration: String,
   // When a waiting Alexa "no motion" report is due, until it is sent
   // (services/motion-report-gap.js); kept so a restart does not lose it
   alexaMotionDue: Date,

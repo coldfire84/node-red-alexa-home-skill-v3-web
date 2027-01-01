@@ -7,14 +7,24 @@ const { INPUTS, inputKey } = require('./device-rules');
 const { removeGoogleIfSameLinkAsync } = require('./func-services');
 const {
   CELSIUS,
+  celsiusRange,
+  noSetpoint,
   setpointForDevice,
   temperatureScaleOf,
   toCelsius,
   withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
+const { googleTypeOf, isSensor, SENSOR, CURTAIN } = require('./google-types');
+const sensors = require('./google-sensors');
+const features = require('../config/features');
+const bridgeSupport = require('./bridge-support');
+const scenes = require('./scenes');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
 const preview = require('./preview');
+// Rule 7: the account's Node-RED is not answering
+const fastAnswers = require('./fast-answers');
+const lockPin = require('./lock-pin');
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
@@ -92,16 +102,44 @@ const sendStateAsync = async (token, response, username, googleLink) => {
   }
 };
 
-// Call this from QUERY intent or reportstate API endpoint
-const queryDeviceStateAsync = async (device) => {
+// What the account is offered in Google (offersAsync), for SYNC and for
+// the QUERY, EXECUTE and Report State that follow it: sensors, its
+// temperature and motion sensors while the flag allows
+// (config/features.js); newCommands, the commands that need add-in 0.5.0
+// (services/bridge-support.js), read only when one of devices uses them.
+// Without it, none of these is offered.
+const offersAsync = async (account, devices = []) => ({
+  sensors: features.googleSensors.gate(account),
+  newCommands:
+    devices.some(usesNewCommands) &&
+    (await bridgeSupport.supportsNewCommandsAsync(account)),
+});
+
+// A basic speaker: volume up and down and mute, with no volume level
+// (StepSpeaker without Speaker; the form never ticks both)
+const isStepOnly = (device) =>
+  Array.isArray(device.capabilities) &&
+  device.capabilities.includes('StepSpeaker') &&
+  !device.capabilities.includes('Speaker');
+// A device whose commands need add-in 0.5.0
+const usesNewCommands = (device) =>
+  isStepOnly(device) || scenes.canTurnOff(device);
+
+// Call this from QUERY intent or reportstate API endpoint; offers as
+// offersAsync
+const queryDeviceStateAsync = async (device, offers) => {
   try {
     var dev = {};
-    // Create initial JSON object for device
-    dev.online = true;
+    // Create initial JSON object for device: offline while early answers
+    // say the account's Node-RED is not answering (rule 7)
+    dev.online = !fastAnswers.notAnswering(device.username);
     // States only for the traits SYNC declares: Google rejects a state
     // "outside of these traits" (reportStateAndNotification)
-    var synced = await buildSyncDeviceAsync(device);
+    var synced = await buildSyncDeviceAsync(device, offers);
     if (!synced) return undefined;
+    // A sensor's states are its readings (google-sensors.js)
+    if (synced.type == SENSOR)
+      return Object.assign(dev, sensors.sensorStates(synced.traits, device));
     for (let trait of synced.traits) {
       // Limit supported traits, add new ones here once SYNC and gHomeReplaceCapability function updated
       if (trait == 'action.devices.traits.Brightness') {
@@ -149,16 +187,8 @@ const queryDeviceStateAsync = async (device) => {
         }
       }
       if (trait == 'action.devices.traits.OpenClose') {
-        if (synced.type == 'action.devices.types.SENSOR') {
-          // A contact sensor: Alexa's DETECTED is open ("the two pieces of
-          // the sensor aren't in contact"), NOT_DETECTED closed
-          var contact = (device.state || {}).contact;
-          if (contact == 'DETECTED') dev.openPercent = 100;
-          else if (contact == 'NOT_DETECTED') dev.openPercent = 0;
-        } else {
-          var position = openPercentOf((device.state || {}).rangeValue);
-          if (position !== undefined) dev.openPercent = position;
-        }
+        var position = openPercentOf((device.state || {}).rangeValue);
+        if (position !== undefined) dev.openPercent = position;
       }
       // if (trait == "action.devices.traits.Scene") {} // Only requires 'online' which is set above
       // Only complete: Home Graph "overwrites all data for that trait"
@@ -168,9 +198,12 @@ const queryDeviceStateAsync = async (device) => {
       }
       // Volume: currentVolume and isMuted together (isMuted is required as
       // volumeCanMuteAndUnmute is true), and only with a stored volume:
-      // Home Graph "overwrites all data for that trait" with each report
+      // Home Graph "overwrites all data for that trait" with each report.
+      // None for a one-way Volume: "States are only relevant if the
+      // attribute commandOnlyVolume is false"
       if (
         trait == 'action.devices.traits.Volume' &&
+        !synced.attributes.commandOnlyVolume &&
         Number.isInteger(device.state.volume)
       ) {
         dev.currentVolume = device.state.volume;
@@ -218,11 +251,14 @@ function temperatureSettingStates(device, synced) {
 }
 
 // QUERY: true for a device whose TemperatureSetting states are incomplete
-// (no valid mode or setpoint stored). Google's answer for it is
+// (no valid mode or setpoint stored), or a sensor with a trait that has
+// no known reading yet (google-sensors.js). Google's answer for it is
 // deviceNotReady ("<device(s)> <is/are>n't ready",
 // developers.home.google.com/cloud-to-cloud/intents/errors-exceptions)
-const notReadyAsync = async (device) => {
-  var synced = await buildSyncDeviceAsync(device);
+const notReadyAsync = async (device, offers) => {
+  var synced = await buildSyncDeviceAsync(device, offers);
+  if (synced && synced.type == SENSOR)
+    return sensors.notReady(synced.traits, device);
   return Boolean(
     synced &&
     synced.traits.includes('action.devices.traits.TemperatureSetting') &&
@@ -230,7 +266,57 @@ const notReadyAsync = async (device) => {
   );
 };
 
-const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
+// Whether the device cannot take the execution: a sensor takes no
+// commands (its traits are query-only); a basic speaker has no volume
+// level to set, and takes volume changes and mute only from bridges that
+// support them (offers.newCommands); a scene is turned off only when it
+// can be and the bridges support it
+function unsupportedCommand(execution, device, offers) {
+  if (isSensor(device)) return true;
+  var name = execution && execution.command;
+  if (
+    name == 'action.devices.commands.ActivateScene' &&
+    execution.params &&
+    execution.params.deactivate === true
+  )
+    return !(scenes.canTurnOff(device) && offers.newCommands);
+  if (isStepOnly(device)) {
+    if (name == 'action.devices.commands.setVolume') return true;
+    if (STEP_SPEAKER_COMMANDS.includes(name) && !offers.newCommands)
+      return true;
+  }
+  return false;
+}
+const STEP_SPEAKER_COMMANDS = [
+  'action.devices.commands.volumeRelative',
+  'action.devices.commands.mute',
+];
+
+// Google's answer for each PIN check that does not let a command through
+// (secondary user verification; errors and exceptions). pinIncorrect is
+// not used: Google would not ask again.
+const PIN_ANSWERS = {
+  [lockPin.OUTCOMES.PIN_NEEDED]: {
+    errorCode: 'challengeNeeded',
+    challengeNeeded: { type: 'pinNeeded' },
+  },
+  [lockPin.OUTCOMES.WRONG]: {
+    errorCode: 'challengeNeeded',
+    challengeNeeded: { type: 'challengeFailedPinNeeded' },
+  },
+  [lockPin.OUTCOMES.LOCKED]: { errorCode: 'tooManyFailedAttempts' },
+  [lockPin.OUTCOMES.BUSY]: { errorCode: 'transientError' },
+  [lockPin.OUTCOMES.UNUSABLE]: { errorCode: 'securityRestriction' },
+};
+
+// offers: as offersAsync
+const validateCommandAsync = async (
+  command,
+  commandDevice,
+  dbDevice,
+  req,
+  offers = {}
+) => {
   try {
     // Get command parameters
     var params = command.execution[0].params;
@@ -255,6 +341,7 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
           : undefined;
       if (
         setpoint === undefined ||
+        noSetpoint(dbDevice) ||
         !withinRange([setpoint.exact, setpoint.value], dbDevice)
       ) {
         logger.log(
@@ -321,13 +408,9 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
         }
       }
     }
-    // A contact sensor takes no commands (its OpenClose is query-only):
-    // "functionNotSupported" ("the device doesn't have the requested
-    // capability")
-    if (
-      Array.isArray(dbDevice.displayCategories) &&
-      dbDevice.displayCategories.indexOf('CONTACT_SENSOR') > -1
-    ) {
+    // A command the device cannot take: "functionNotSupported" ("the
+    // device doesn't have the requested capability")
+    if (unsupportedCommand(command.execution[0], dbDevice, offers)) {
       return {
         status: false,
         response: {
@@ -336,71 +419,40 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
         },
       };
     }
-    // Handle 2FA requirement
-    var hasRequire2FA = getSafe(() => dbDevice.attributes.require2FA);
-    if (hasRequire2FA == true) {
-      var hasChallengeType = getSafe(() => dbDevice.attributes.type2FA); // check device for 2FA challenge type
-      var hasChallengePin = getSafe(() => command.execution[0].challenge.pin); // check request itself for pin
-      // PIN Required, NO pin supplied
-      if (hasChallengeType == 'pin' && hasChallengePin == undefined) {
+    // A PIN device (Google secondary user verification): the PIN Google
+    // sent is checked with its attempt limits (services/lock-pin.js).
+    // command holds one execution (google-execute.js planAsync), so each
+    // execution is checked with its own challenge
+    if (lockPin.requiresPin(dbDevice)) {
+      var outcome = await lockPin.checkAsync({
+        accountId: req.user._id,
+        endpointId: dbDevice.endpointId,
+        stored: dbDevice.attributes.pin,
+        pinGeneration: dbDevice.pinGeneration,
+        challenge: getSafe(() => command.execution[0].challenge),
+      });
+      if (outcome !== lockPin.OUTCOMES.OK) {
         logger.log(
           'warn',
-          '[GHome Validation] pinNeeded but not supplied for command against endpointId:' +
+          '[GHome Validation] PIN check (' +
+            outcome +
+            ') for command against endpointId:' +
             commandDevice.id
         );
-        var errResponse = {
-          requestId: req.body.requestId,
-          payload: {
-            commands: [
-              {
-                ids: [commandDevice.id.toString()],
-                status: 'ERROR',
-                errorCode: 'challengeNeeded',
-                challengeNeeded: {
-                  type: 'pinNeeded',
-                },
-              },
-            ],
+        return {
+          status: false,
+          response: {
+            requestId: req.body.requestId,
+            payload: {
+              commands: [
+                Object.assign(
+                  { ids: [commandDevice.id.toString()], status: 'ERROR' },
+                  PIN_ANSWERS[outcome]
+                ),
+              ],
+            },
           },
         };
-        logger.log(
-          'debug',
-          '[GHome Validation] Color Temperature valueOutOfRange error response:' +
-            JSON.stringify(errResponse)
-        );
-        return { status: false, response: errResponse };
-      }
-      // PIN required, wrong PIN
-      else if (
-        hasChallengeType == 'pin' &&
-        hasChallengePin != dbDevice.attributes.pin
-      ) {
-        logger.log(
-          'warn',
-          '[GHome Validation] wrong pin supplied for command against endpointId:' +
-            commandDevice.id
-        );
-        var errResponse = {
-          requestId: req.body.requestId,
-          payload: {
-            commands: [
-              {
-                ids: [commandDevice.id.toString()],
-                status: 'ERROR',
-                errorCode: 'challengeNeeded',
-                challengeNeeded: {
-                  type: 'challengeFailedPinNeeded',
-                },
-              },
-            ],
-          },
-        };
-        logger.log(
-          'debug',
-          '[GHome Validation] Color Temperature valueOutOfRange error response:' +
-            JSON.stringify(errResponse)
-        );
-        return { status: false, response: errResponse };
       }
     }
     // No matches against defined validation rules, return true
@@ -418,9 +470,10 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
 // none of (a type or capabilities with no Google equivalent). Attributes
 // are built per trait from Google's trait reference
 // (developers.home.google.com/cloud-to-cloud/traits/<trait>), never copied
-// from storage, so nothing Google does not define (the lock PIN, the
-// thermostat's temperature range) is sent. Throws only on a bug; callers
-// skip that device.
+// from storage, so nothing Google does not define (the lock PIN) is sent;
+// the thermostat's temperature range is sent in Google's form, in Celsius
+// (thermostatTemperatureRange). Throws only on a bug; callers skip that
+// device.
 const SPEEDS = [
   ['low', 'speed 1'],
   ['speed 2'],
@@ -437,6 +490,9 @@ const SPEEDS = [
 // traits/transportcontrol): mediaPause PAUSE, mediaResume RESUME, mediaStop
 // STOP, mediaNext NEXT, mediaPrevious PREVIOUS
 const TRANSPORT_COMMANDS = ['NEXT', 'PREVIOUS', 'PAUSE', 'STOP', 'RESUME'];
+const VOLUME_MAX_LEVEL = 100;
+// Google's default step for "volume up", stated
+const VOLUME_STEP_SIZE = 1;
 const THERMOSTAT_MODES = {
   AUTO: 'auto',
   COOL: 'cool',
@@ -445,7 +501,43 @@ const THERMOSTAT_MODES = {
   ON: 'on',
   OFF: 'off',
 };
-const buildSyncDeviceAsync = async (device) => {
+// TemperatureSetting's attributes: availableThermostatModes (array; the
+// string form is deprecated) and thermostatTemperatureUnit, both required,
+// and the configured range, so Google offers no setpoint the service then
+// refuses (the service still checks each one, withinRange)
+function temperatureSettingAttributes(deviceJSON) {
+  const stored = deviceJSON.attributes || {};
+  const modes = Array.isArray(stored.thermostatModes)
+    ? stored.thermostatModes
+        .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
+        .filter((m, i, all) => m && all.indexOf(m) === i)
+    : [];
+  const attributes = {
+    availableThermostatModes: modes.length ? modes : ['heat'],
+    thermostatTemperatureUnit: sensors.temperatureUnit(deviceJSON),
+  };
+  const range = celsiusRange(deviceJSON);
+  if (range) attributes.thermostatTemperatureRange = range;
+  return attributes;
+}
+
+// Volume's attributes: volumeMaxLevel and volumeCanMuteAndUnmute are
+// required. A basic speaker's is one-way (commandOnlyVolume: "Indicates if
+// the device operates using one-way (true) or two-way (false)
+// communication"), and a volume up or down is one step of levelStepSize
+function volumeAttributes(deviceJSON) {
+  const attributes = {
+    volumeMaxLevel: VOLUME_MAX_LEVEL,
+    volumeCanMuteAndUnmute: true,
+  };
+  if (isStepOnly(deviceJSON)) {
+    attributes.commandOnlyVolume = true;
+    attributes.levelStepSize = VOLUME_STEP_SIZE;
+  }
+  return attributes;
+}
+
+const buildSyncDeviceAsync = async (device, offers = {}) => {
   var deviceJSON = JSON.parse(JSON.stringify(device));
   var stored = deviceJSON.attributes || {};
   var capabilities = Array.isArray(deviceJSON.capabilities)
@@ -453,6 +545,8 @@ const buildSyncDeviceAsync = async (device) => {
     : [];
   var type = await gHomeReplaceType(deviceJSON.displayCategories || []);
   if (type == 'NA') return undefined;
+  if (type == SENSOR && sensors.behindFlag(deviceJSON) && !offers.sensors)
+    return undefined;
   // An interior blind its owner chose to show as a curtain (Google's
   // CURTAIN type, OpenClose like BLINDS; Alexa has no curtain type and
   // still gets INTERIOR_BLIND)
@@ -460,11 +554,11 @@ const buildSyncDeviceAsync = async (device) => {
     type == 'action.devices.types.BLINDS' &&
     stored.googleDeviceType === 'CURTAIN'
   ) {
-    type = 'action.devices.types.CURTAIN';
+    type = CURTAIN;
   }
   var traits = [];
   for (let capability of capabilities) {
-    var trait = await gHomeReplaceCapability(capability, type);
+    var trait = await gHomeReplaceCapability(capability, type, offers);
     if (trait != 'Not Supported' && traits.indexOf(trait) == -1) {
       traits.push(trait);
     }
@@ -511,25 +605,18 @@ const buildSyncDeviceAsync = async (device) => {
     };
     attributes.reversible = false;
   }
+  // A sensor's attributes (google-sensors.js)
+  if (type == SENSOR)
+    Object.assign(attributes, sensors.sensorAttributes(traits, deviceJSON));
   // TemperatureSetting: availableThermostatModes (array; the string form is
   // deprecated) and thermostatTemperatureUnit, both required
-  if (traits.indexOf('action.devices.traits.TemperatureSetting') > -1) {
-    var modes = Array.isArray(stored.thermostatModes)
-      ? stored.thermostatModes
-          .map((m) => THERMOSTAT_MODES[String(m).toUpperCase()])
-          .filter((m, i, all) => m && all.indexOf(m) === i)
-      : [];
-    attributes.availableThermostatModes = modes.length ? modes : ['heat'];
-    attributes.thermostatTemperatureUnit =
-      String(stored.temperatureScale || '').toUpperCase() === 'FAHRENHEIT'
-        ? 'F'
-        : 'C';
-  }
-  // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required
-  if (traits.indexOf('action.devices.traits.Volume') > -1) {
-    attributes.volumeMaxLevel = 100;
-    attributes.volumeCanMuteAndUnmute = true;
-  }
+  if (
+    type != SENSOR &&
+    traits.indexOf('action.devices.traits.TemperatureSetting') > -1
+  )
+    Object.assign(attributes, temperatureSettingAttributes(deviceJSON));
+  if (traits.indexOf('action.devices.traits.Volume') > -1)
+    Object.assign(attributes, volumeAttributes(deviceJSON));
   // InputSelector: availableInputs, keyed by the names Node-RED knows
   if (traits.indexOf('action.devices.traits.InputSelector') > -1) {
     attributes.availableInputs = INPUTS.map((input) => ({
@@ -542,18 +629,11 @@ const buildSyncDeviceAsync = async (device) => {
   if (traits.indexOf('action.devices.traits.Channel') > -1) {
     attributes.availableChannels = [];
   }
+  // sceneReversible: "Indicates that this scene can be cancelled"
   if (traits.indexOf('action.devices.traits.Scene') > -1) {
-    attributes.sceneReversible = false;
-  }
-  // OpenClose for a contact sensor: open or closed only, and read only
-  // (queryOnlyOpenClose: "can only be queried for state information and
-  // cannot be controlled")
-  if (
-    type == 'action.devices.types.SENSOR' &&
-    traits.indexOf('action.devices.traits.OpenClose') > -1
-  ) {
-    attributes.discreteOnlyOpenClose = true;
-    attributes.queryOnlyOpenClose = true;
+    attributes.sceneReversible = Boolean(
+      scenes.canTurnOff(deviceJSON) && offers.newCommands
+    );
   }
   // TransportControl: transportControlSupportedCommands is required. The
   // commands Node-RED receives as Alexa's Pause, Play, Stop, Next and
@@ -622,6 +702,16 @@ const executionForDevice = (execution, device) => {
 // result is not known here; it follows in Report State. execution is as
 // Node-RED was sent it (executionForDevice), so a setpoint is in the
 // device's scale and is answered in Celsius, as QUERY will then give it
+// The traits with states to report: all but a one-way Volume
+function statefulTraits(traits, syncDevice) {
+  const oneWay = Boolean(
+    syncDevice &&
+    syncDevice.attributes &&
+    syncDevice.attributes.commandOnlyVolume
+  );
+  return traits.filter((t) => !(oneWay && t == 'action.devices.traits.Volume'));
+}
+
 const statesAfterCommand = (execution, syncDevice, device) => {
   var params = (execution && execution.params) || {};
   var states = {};
@@ -670,7 +760,9 @@ const statesAfterCommand = (execution, syncDevice, device) => {
     'action.devices.traits.InputSelector': ['currentInput'],
     'action.devices.traits.ColorSetting': ['color'],
   };
-  var allowed = [].concat(...traits.map((t) => byTrait[t] || []));
+  var allowed = [].concat(
+    ...statefulTraits(traits, syncDevice).map((t) => byTrait[t] || [])
+  );
   for (let key of Object.keys(states)) {
     if (allowed.indexOf(key) == -1) delete states[key];
   }
@@ -704,7 +796,18 @@ function openPercentOf(value) {
 }
 
 // Convert Alexa Device Capabilities to Google Home-compatible
-const gHomeReplaceCapability = async (capability, type) => {
+// offers: as offersAsync (a basic speaker's Volume needs newCommands)
+const gHomeReplaceCapability = async (capability, type, offers = {}) => {
+  // A sensor gets only its sensor traits (google-sensors.js)
+  if (type == SENSOR) return sensors.sensorTrait(capability) || 'Not Supported';
+  if (capability == 'StepSpeaker')
+    return offers.newCommands
+      ? 'action.devices.traits.Volume'
+      : 'Not Supported';
+  return legacyTraitOf(capability, type);
+};
+// The other capabilities' traits
+const legacyTraitOf = (capability, type) => {
   // Generic mappings - capabilities, limited to GHome supported traits, add new ones here
   if (capability == 'PowerController') {
     return 'action.devices.traits.OnOff';
@@ -723,13 +826,6 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'action.devices.traits.InputSelector';
   } else if (capability == 'PlaybackController') {
     return 'action.devices.traits.MediaState';
-  } else if (
-    capability == 'ContactSensor' &&
-    type == 'action.devices.types.SENSOR'
-  ) {
-    // Google's sensor guide: "window sensors should use the OpenClose trait
-    // with the queryOnlyOpenClose attribute set to true"
-    return 'action.devices.traits.OpenClose';
   } else if (capability == 'SceneController') {
     return 'action.devices.traits.Scene';
   } else if (capability == 'Speaker') {
@@ -755,37 +851,9 @@ const gHomeReplaceCapability = async (capability, type) => {
     return 'Not Supported';
   }
 };
-// Convert Alexa Device Types to Google Home-compatible
-const gHomeReplaceType = async (type) => {
-  // Limit supported device types, add new ones here
-  if (type == 'ACTIVITY_TRIGGER') {
-    return 'action.devices.types.SCENE';
-  } else if (type == 'CONTACT_SENSOR') {
-    return 'action.devices.types.SENSOR';
-  } else if (type == 'EXTERIOR_BLIND') {
-    return 'action.devices.types.AWNING';
-  } else if (type == 'FAN') {
-    return 'action.devices.types.FAN';
-  } else if (type == 'INTERIOR_BLIND') {
-    return 'action.devices.types.BLINDS';
-  } else if (type == 'LIGHT') {
-    return 'action.devices.types.LIGHT';
-  } else if (type == 'SPEAKER') {
-    return 'action.devices.types.SPEAKER';
-  } else if (type == 'SMARTLOCK') {
-    return 'action.devices.types.LOCK';
-  } else if (type == 'SMARTPLUG') {
-    return 'action.devices.types.OUTLET';
-  } else if (type == 'SWITCH') {
-    return 'action.devices.types.SWITCH';
-  } else if (type.indexOf('THERMOSTAT') > -1) {
-    return 'action.devices.types.THERMOSTAT';
-  } else if (type == 'TV') {
-    return 'action.devices.types.TV';
-  } else {
-    return 'NA';
-  }
-};
+// Convert Alexa Device Types to Google Home-compatible: 'NA' for a device
+// Google gets none of (google-types.js)
+const gHomeReplaceType = async (type) => googleTypeOf(type) || 'NA';
 // Nested attribute/ element tester
 function getSafe(fn) {
   try {
@@ -796,6 +864,7 @@ function getSafe(fn) {
 }
 
 module.exports = {
+  offersAsync,
   buildSyncDeviceAsync,
   executionForDevice,
   statesAfterCommand,

@@ -137,12 +137,42 @@
     "country": "Maa",
     "countryHelp": "Maan on oltava sama kuin sen Amazon-tilin, jota käytät Alexan kanssa.",
     "password": "Salasana",
-    "passwordTitle": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
-    "passwordHelp": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Luo tili",
     "busy": "Luodaan tiliä…",
     "intro": "Sen jälkeen vahvistat sähköpostiosoitteesi ja lisäät laitteesi.",
     "signIn": "Kirjaudu olemassa olevalle tilille"
+  },
+  "signup": {
+    "start": {
+      "help": "Lähetämme sinulle sähköpostilla linkin, jolla viimeistelet tilisi luomisen.",
+      "agree": "Jatkamalla hyväksyt <a href=\"{{terms}}\">käyttöehdot</a> ja <a href=\"{{privacy}}\">tietosuojakäytännön</a>.",
+      "leaveEmpty": "Jätä tämä kenttä tyhjäksi",
+      "submit": "Jatka"
+    },
+    "sent": {
+      "heading": "Katso sähköpostisi",
+      "sentTo": "Lähetimme sähköpostin, jossa on linkki tilisi luomisen viimeistelyyn, osoitteeseen:",
+      "existing": "Jos tällä osoitteella on jo tili, sähköpostissa kerrotaan, miten kirjaudut sen sijaan sisään.",
+      "validity": "Linkki toimii 12 tuntia, kerran.",
+      "spam": "Eikö viesti ole saapuneissa? Katso roskapostikansio. Voit pyytää uuden viestin 15 minuutin kuluttua.",
+      "again": "Lähetä sähköposti uudelleen",
+      "different": "Käytä toista sähköpostiosoitetta"
+    },
+    "finish": {
+      "heading": "Viimeistele tilisi luominen",
+      "usernameHelp": "Käytät sitä kirjautumiseen ja Node-REDin yhdistämiseen. Käytä 5–15 pientä kirjainta, numeroa ja yhdysmerkkiä. Et voi muuttaa sitä myöhemmin.",
+      "password": "Luo salasana",
+      "passwordHelp": "Käytä vähintään {{min}} merkkiä. Muutama sana, jotka muistat, toimii hyvin. Välilyönnit ovat sallittuja.",
+      "countryHelp": "Sen avulla lähetämme laitteidesi päivitykset oikealle Alexa-alueelle.",
+      "addressTaken": "Tällä sähköpostiosoitteella on jo tili. Kirjaudu sisään tai vaihda salasanasi."
+    },
+    "expired": {
+      "heading": "Tämä linkki on vanhentunut tai jo käytetty",
+      "validity": "Linkit toimivat 12 tuntia, kerran.",
+      "again": "Aloita alusta",
+      "signIn": "Jos olet jo luonut tilisi, <a href=\"{{url}}\">kirjaudu sisään</a>."
+    },
+    "ready": "Tilisi on valmis. Käytä käyttäjätunnustasi ja salasanaasi Node-RED-lisäosan asetuksissa. Jos haluat käyttää Alexaa tai Google Homea, yhdistä tilisi Alexa-sovelluksessa tai Google Home -sovelluksessa."
   },
   "verify": {
     "heading": "Vahvista tilisi",
@@ -175,7 +205,6 @@
     "new": "Uusi salasana",
     "confirm": "Vahvista uusi salasana",
     "confirmTitle": "Kirjoita uusi salasana uudelleen.",
-    "help": "Vähintään 12 merkkiä, joissa on isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "submit": "Tallenna salasana",
     "busy": "Tallennetaan salasanaa…",
     "headingSignedIn": "Vaihda salasanasi",
@@ -460,7 +489,10 @@
         "now": "Nyt",
         "noPeriods": "Ei verkossa viimeisten 7 päivän aikana"
       }
-    }
+    },
+    "pinPaused": "Google keskeytti komennot, jotka tarvitsevat laitteen {{name}} PIN-koodin, liian monen väärän PIN-koodin jälkeen. Ne toimivat taas {{time}} alkaen, tai vaihda PIN-koodi, niin keskeytys poistuu heti.",
+    "pinPausedAccount": "Google keskeytti tilisi PIN-koodia tarvitsevat komennot liian monen väärän PIN-koodin jälkeen. Ne toimivat taas {{time}} alkaen.",
+    "pinUnusable": "Anna laitteelle {{name}} uusi PIN-koodi. Google ei voi käyttää tallennettua."
   },
   "deviceForm": {
     "title": "Laitteen asetukset",
@@ -592,7 +624,11 @@
     "save": "Tallenna",
     "namingHelp": "Vinkkejä nimeämiseen",
     "typesHelp": "Minkä tyypin valitsen?",
-    "googleCurtain": "Näytä verhona Google Homessa"
+    "googleCurtain": "Näytä verhona Google Homessa",
+    "sceneReversible": "Voi sammuttaa",
+    "sceneReversibleTip": "Sano ”sammuta”, niin kohtaus perutaan. Flow saa Deactivate-komennon. Vaatii lisäosan version 0.5.0 tai uudemman.",
+    "pinHint": "4–8 numeroa.",
+    "pinKept": "PIN-koodi on tallennettu. Jätä kenttä tyhjäksi, niin se säilyy."
   },
   "client": {
     "showPassword": "Näytä",
@@ -667,6 +703,9 @@
     },
     "cookie": {
       "invalid": "Eväste ei ole kelvollinen."
+    },
+    "pin": {
+      "format": "Anna 4–8-numeroinen PIN-koodi."
     }
   },
   "rulesHint": {
@@ -696,7 +735,8 @@
     "thermostatModes": "Termostaatin tilat",
     "temperatureRange": "Lämpötila-alue",
     "colorTemperatureRange": "Värilämpötila-alue",
-    "cookie": "Eväste"
+    "cookie": "Eväste",
+    "pin": "PIN-koodi"
   },
   "linking": {
     "heading": "Linkitä tilisi: {{client}}",
@@ -758,10 +798,10 @@
     }
   },
   "api": {
-    "passwordComplexity": "Salasanassa on oltava vähintään 12 merkkiä, ja siinä on oltava isoja ja pieniä kirjaimia sekä numero tai erikoismerkki.",
     "emailFormat": "Sähköpostiosoitteen muoto on väärä.",
     "usernameFormat": "Käyttäjätunnuksen muoto on väärä.",
     "creationFailed": "Tiliä ei voitu luoda.",
+    "mailNotQueued": "Sähköpostia ei voitu lähettää. Yritä uudelleen.",
     "requiredFields": "Täytä kaikki kentät.",
     "tokenNotFound": "Vahvistuskoodia ei löytynyt.",
     "tokenAccountNotFound": "Tähän vahvistuskoodiin ei liity tiliä.",
@@ -802,7 +842,10 @@
     "usernameHyphens": "Käyttäjätunnuksen on alettava ja päätyttävä kirjaimeen tai numeroon, eikä siinä saa olla kahta yhdysmerkkiä peräkkäin.",
     "signUpEmailFormat": "Anna sähköpostiosoite oikeassa muodossa, jossa on @-merkki ja verkkotunnus.",
     "passwordMissing": "Anna salasana.",
-    "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä uudestaan."
+    "pageExpired": "Tämä sivu on vanhentunut. Lataa se uudelleen ja yritä uudestaan.",
+    "passwordLength": "Salasanassa on oltava {{min}}–{{max}} merkkiä.",
+    "passwordCharacters": "Salasanassa ei voi olla rivinvaihtoja tai muita ohjausmerkkejä.",
+    "passwordBreached": "Tämä salasana on näkynyt tietovuodossa. Valitse toinen."
   },
   "email": {
     "verify": {
@@ -892,6 +935,16 @@
       "thenVerifyText": "Pyydä sitten vahvistusviesti osoitteessa {{url}}",
       "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "ignore": "Jos et itse tehnyt tätä, voit jättää tämän viestin huomiotta. Mitään ei ole muutettu."
+    },
+    "signup": {
+      "subject": "Viimeistele {{brand}}-tilisi luominen",
+      "heading": "Viimeistele tilisi luominen",
+      "asked": "Joku pyysi luomaan {{brand}}-tilin tällä sähköpostiosoitteella.",
+      "finish": "Viimeistele tilin luominen",
+      "finishText": "Viimeistele avaamalla tämä linkki: {{url}}",
+      "validity": "Linkki toimii 12 tuntia, kerran.",
+      "follow": "Jos painike ei toimi, kopioi tämä linkki selaimeesi: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Jos et itse tehnyt tätä, jätä tämä viesti huomiotta. Tiliä ei ole luotu."
     },
     "resetHelp": {
       "subject": "{{brand}}-salasanasi nollaaminen",
@@ -1288,5 +1341,8 @@
     "bar": "Esikatselu {{version}}. Tämä esikatselu käyttää todellisia tietoja ja tallentaa muutoksesi.",
     "label": "Esikatselu",
     "noEmail": "Esikatselussa sähköpostia ei lähetetä."
+  },
+  "password": {
+    "rule": "Käytä vähintään {{min}} merkkiä. Muutama sana, jotka muistat, toimii hyvin. Välilyönnit ovat sallittuja."
   }
 }

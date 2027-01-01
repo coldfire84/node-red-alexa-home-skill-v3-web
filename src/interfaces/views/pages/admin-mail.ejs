@@ -1,0 +1,102 @@
+<%- include('../fragments/header'); -%>
+<%
+  // Admin, Mail (routes/admin-mail.js): read-only. mailReport holds counts,
+  // ages, kinds and SMTP codes only: no address, body or token.
+  const r = mailReport;
+  const STATES = ['queued', 'sending', 'sent', 'failed', 'cancelled', 'suppressed', 'expired'];
+  const at = (d) => (d ? dayText(new Date(d)) + ', ' + timeText(new Date(d)) : '');
+  const age = (ms) => {
+    if (ms === null || ms === undefined) return 'None waiting';
+    const minutes = Math.floor(ms / 60000);
+    if (minutes < 1) return 'Under a minute';
+    if (minutes < 120) return minutes + (minutes === 1 ? ' minute' : ' minutes');
+    return Math.floor(minutes / 60) + ' hours';
+  };
+  const laneName = (lane) => (lane === 'account' ? 'Account' : 'Operational');
+-%>
+<main id="main" class="con admin-page">
+  <header class="con-head">
+    <div>
+      <h1>Mail</h1>
+      <p class="scope">The mail queue. Read-only: no address or message text is shown, and nothing can be sent from here. See docs/operations/mail.md.</p>
+    </div>
+  </header>
+
+  <section class="pnl" aria-labelledby="lanes-h">
+    <div class="pnl-h"><h2 id="lanes-h">Lanes <span class="ctx"><%= r.room.perHour %> an hour in all; <%= r.sending ? 'this process is sending' : 'this process is not sending' %></span></h2></div>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Lanes">
+      <table class="dt" id="tblLanes">
+        <thead>
+          <tr>
+            <th scope="col">Lane</th>
+            <th scope="col">Room this hour</th>
+            <th scope="col">Oldest waiting</th>
+            <% STATES.forEach(function (s) { %><th scope="col" class="tnum"><%= s.charAt(0).toUpperCase() + s.slice(1) %> (hour / day)</th><% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% r.lanes.forEach(function (lane) { %>
+          <tr data-lane="<%= lane %>">
+            <td><b><%= laneName(lane) %></b></td>
+            <td class="tnum"><%= r.room[lane] %></td>
+            <td><%= age(r.oldest[lane]) %></td>
+            <% STATES.forEach(function (s) { %><td class="tnum"><%= (r.hour[lane] || {})[s] || 0 %> / <%= (r.day[lane] || {})[s] || 0 %></td><% }) %>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="sec"><% if (r.lastError) { %>Last SMTP error: code <%= r.lastError.code || 'none (no reply)' %>, <%= at(r.lastError.at) %> UTC. <%= r.failuresInRow %> sends in a row not taken.<% } else { %>No SMTP error since this process started.<% } %></p>
+  </section>
+
+  <section class="pnl" aria-labelledby="stuck-h">
+    <div class="pnl-h"><h2 id="stuck-h">Stuck <span class="ctx">failed in the last day or waiting too long, up to <%= r.stuckShown %></span></h2></div>
+    <% if (!r.stuck.length) { %>
+    <p class="sec">None.</p>
+    <% } else { %>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Stuck messages">
+      <table class="dt" id="tblStuck">
+        <thead><tr><th scope="col">Kind</th><th scope="col">Lane</th><th scope="col">State</th><th scope="col">Made</th><th scope="col" class="tnum">Attempts</th><th scope="col">Outcome</th><th scope="col" class="tnum">Code</th></tr></thead>
+        <tbody>
+          <% r.stuck.forEach(function (m) { %>
+          <tr><td><%= m.kind %></td><td><%= laneName(m.lane) %></td><td><%= m.state %></td><td class="tnum"><%= at(m.createdAt) %></td><td class="tnum"><%= m.attempts %></td><td><%= m.outcome || '' %></td><td class="tnum"><%= m.code || '' %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+
+  <section class="pnl" aria-labelledby="daily-h">
+    <div class="pnl-h"><h2 id="daily-h">Daily totals <span class="ctx">the last <%= r.dailyDays %> days, UTC</span></h2></div>
+    <% if (!r.daily.length) { %>
+    <p class="sec">None yet.</p>
+    <% } else { %>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Daily totals">
+      <table class="dt" id="tblDaily">
+        <thead><tr><th scope="col">Day</th><th scope="col">Kind</th><th scope="col">Outcome</th><th scope="col" class="tnum">Emails</th></tr></thead>
+        <tbody>
+          <% r.daily.forEach(function (d) { %><tr><td class="tnum"><%= d.day %></td><td><%= d.kind %></td><td><%= d.outcome %></td><td class="tnum"><%= d.count %></td></tr><% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+
+  <section class="pnl" aria-labelledby="monthly-h">
+    <div class="pnl-h"><h2 id="monthly-h">Monthly totals <span class="ctx">since the totals began</span></h2></div>
+    <% if (!r.monthly.length) { %>
+    <p class="sec">None yet.</p>
+    <% } else { %>
+    <div class="dt-wrap" tabindex="0" role="region" aria-label="Monthly totals">
+      <table class="dt" id="tblMonthly">
+        <thead><tr><th scope="col">Month</th><th scope="col">Kind</th><th scope="col">Outcome</th><th scope="col" class="tnum">Emails</th></tr></thead>
+        <tbody>
+          <% r.monthly.forEach(function (m) { %><tr><td class="tnum"><%= m.month %></td><td><%= m.kind %></td><td><%= m.outcome %></td><td class="tnum"><%= m.count %></td></tr><% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</main>
+<%- include('../fragments/footer'); -%>

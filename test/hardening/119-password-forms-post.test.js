@@ -14,6 +14,10 @@ const passwordForms = (html) =>
 const isPost = (attrs) => /\smethod=["']post["']/i.test(' ' + attrs);
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up checks the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN } = fixtures;
 
   await t.test('every template form with a password field has method=post', () => {
@@ -74,4 +78,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       agent.csrf = true;
     }
   });
+  legacyForm.reset();
 };

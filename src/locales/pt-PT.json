@@ -79,6 +79,33 @@
     "signIn": "Iniciar sessão numa conta existente",
     "busy": "A criar a sua conta…"
   },
+  "signup": {
+    "start": {
+      "help": "Vamos enviar-lhe por e-mail uma ligação para terminar de criar a sua conta.",
+      "agree": "Ao continuar, aceita os <a href=\"{{terms}}\">Termos de Serviço</a> e a <a href=\"{{privacy}}\">Política de Privacidade</a>."
+    },
+    "sent": {
+      "heading": "Veja o seu e-mail",
+      "sentTo": "Enviámos um e-mail com uma ligação para terminar de criar a sua conta para:",
+      "existing": "Se este endereço já tem uma conta, o e-mail explica como iniciar sessão.",
+      "validity": "A ligação funciona durante 12 horas, uma única vez.",
+      "spam": "Não está na caixa de entrada? Veja a pasta de spam. Pode pedir outro e-mail ao fim de 15 minutos."
+    },
+    "finish": {
+      "heading": "Termine de criar a sua conta",
+      "usernameHelp": "Utiliza-o para iniciar sessão e para ligar o Node-RED. Use de 5 a 15 letras minúsculas, números e hífenes. Não é possível alterá-lo mais tarde.",
+      "passwordHelp": "Use pelo menos {{min}} carateres. Algumas palavras fáceis de lembrar funcionam bem. São permitidos espaços.",
+      "countryHelp": "Utilizamos isto para enviar as atualizações dos seus dispositivos para a região certa da Alexa.",
+      "addressTaken": "Este endereço de e-mail já tem uma conta. Inicie sessão ou reponha a sua palavra-passe.",
+      "password": "Crie uma palavra-passe"
+    },
+    "expired": {
+      "heading": "Esta ligação expirou ou já foi utilizada",
+      "validity": "As ligações funcionam durante 12 horas, uma única vez.",
+      "signIn": "Se já terminou de criar a sua conta, <a href=\"{{url}}\">inicie sessão</a>."
+    },
+    "ready": "A sua conta está pronta. Use o seu nome de utilizador e a sua palavra-passe nas definições do complemento do Node-RED. Para usar a Alexa ou o Google Home, associe a sua conta na app Alexa ou na app Google Home."
+  },
   "verify": {
     "heading": "Verifique a sua conta",
     "intro": "Quando abre a ligação, o código de verificação do seu e-mail é preenchido abaixo. Selecione Verificar conta para concluir.",
@@ -227,11 +254,15 @@
         "offlineTimes_other": "{{name}} esteve offline {{count}} vezes, durante {{duration}} no total.",
         "noPeriods": "Não esteve online nos últimos 7 dias"
       }
-    }
+    },
+    "pinPaused": "O Google colocou em pausa os comandos que precisam do PIN de {{name}} após demasiados PINs errados. Volta a funcionar a partir de {{time}}, ou altere o PIN para retirar a pausa já.",
+    "pinPausedAccount": "O Google colocou em pausa os comandos que precisam de um PIN na sua conta após demasiados PINs errados. Voltam a funcionar a partir de {{time}}.",
+    "pinUnusable": "Defina um novo PIN para {{name}}. O Google não consegue utilizar o PIN guardado."
   },
   "deviceForm": {
     "nameHelp": "Letras, números, espaços e apóstrofos, até 128 caracteres. É o que diz à Alexa.",
     "roomHint": "Sugestão de divisão do Google",
+    "sceneReversibleTip": "Diga “desligar” para anular a cena. O seu fluxo recebe Deactivate. Precisa do complemento 0.5.0 ou posterior.",
     "types": {
       "CONTACT_SENSOR": "Sensor de contacto",
       "EXTERIOR_BLIND": "Estore de exterior",
@@ -285,7 +316,8 @@
     "reportStateTip": "Os pedidos de estado da Alexa estão limitados a 250 por hora por dispositivo",
     "reportStateHelp": "Consulte a ajuda sobre relatório de estado para mais informações",
     "save": "Guardar",
-    "namingHelp": "Sugestões de nomes"
+    "namingHelp": "Sugestões de nomes",
+    "pinKept": "PIN definido. Deixe o campo em branco para o manter."
   },
   "client": {
     "passwordShown": "A sua palavra-passe está visível",
@@ -334,6 +366,9 @@
     },
     "colorTemperatureRange": {
       "invalid": "Introduza um intervalo de temperatura de cor em kelvin inteiros, de {{min}} a {{max}}, com o mínimo abaixo do máximo."
+    },
+    "pin": {
+      "format": "Introduza um PIN de 4 a 8 dígitos."
     }
   },
   "rulesHint": {
@@ -403,7 +438,6 @@
     }
   },
   "api": {
-    "passwordComplexity": "A palavra-passe tem de ter pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número ou símbolo.",
     "emailFormat": "O endereço de e-mail não tem um formato válido.",
     "usernameFormat": "O nome de utilizador não tem um formato válido.",
     "verified": "A sua conta foi verificada. Já pode iniciar sessão.",
@@ -430,7 +464,10 @@
     "usernameHyphens": "O nome de utilizador deve começar e terminar com uma letra ou um número, sem dois hífenes seguidos.",
     "signUpEmailFormat": "Introduza um endereço de e-mail no formato correto, com um @ e um domínio.",
     "passwordMissing": "Introduza uma palavra-passe.",
-    "pageExpired": "Esta página expirou. Atualize-a e tente novamente."
+    "pageExpired": "Esta página expirou. Atualize-a e tente novamente.",
+    "passwordLength": "Use de {{min}} a {{max}} carateres na palavra-passe.",
+    "passwordCharacters": "A palavra-passe não pode ter quebras de linha nem outros carateres de controlo.",
+    "passwordBreached": "Esta palavra-passe apareceu numa fuga de dados. Escolha outra."
   },
   "email": {
     "verify": {
@@ -512,6 +549,14 @@
       "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
       "tried": "Alguém, provavelmente o próprio, tentou criar uma conta {{brand}} com este endereço de e-mail. Este endereço já tem uma conta.",
       "ignore": "Se não fez este pedido, pode ignorar este e-mail. Nada foi alterado."
+    },
+    "signup": {
+      "subject": "Termine de criar a sua conta {{brand}}",
+      "heading": "Termine de criar a sua conta",
+      "finishText": "Para terminar, abra esta ligação: {{url}}",
+      "validity": "A ligação funciona durante 12 horas, uma única vez.",
+      "follow": "Se o botão não funcionar, copie esta ligação para o seu browser: <a href=\"{{url}}\" rel=\"nofollow\">{{url}}</a>",
+      "ignore": "Se não fez este pedido, ignore este e-mail. Não foi criada nenhuma conta."
     },
     "resetHelp": {
       "subject": "Repor a sua palavra-passe do {{brand}}",
@@ -793,5 +838,8 @@
     "bar": "Pré-visualização {{version}}. Esta pré-visualização utiliza dados reais e guarda as suas alterações.",
     "label": "Pré-visualização",
     "noEmail": "Na pré-visualização, não são enviados e-mails."
+  },
+  "password": {
+    "rule": "Use pelo menos {{min}} carateres. Algumas palavras fáceis de lembrar funcionam bem. São permitidos espaços."
   }
 }

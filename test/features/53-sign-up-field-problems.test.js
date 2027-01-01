@@ -13,6 +13,10 @@ const path = require('path');
 const request = require('supertest');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
+  // The sign-up form of earlier releases, kept behind the flag
+  // email-first-sign-up (63-email-first-sign-up tests the new one)
+  const legacyForm = require('../flags');
+  legacyForm.set('email-first-sign-up', 'off');
   const { SITE_ORIGIN, PASSWORD } = fixtures;
   const tag = Date.now().toString(36).slice(-4);
   let n = 0;
@@ -62,7 +66,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     ['a leading hyphen', { username: '-abcde' }, 'username', 'Username must start and end with a letter or number, with no two hyphens in a row.'],
     ['an email address in the wrong format', { email: 'not-an-address' }, 'email', 'Enter an email address in the right format, with an @ sign and a domain.'],
     ['an unknown country', { country: 'ZZ' }, 'country', 'Choose a country.'],
-    ['a weak password', { password: 'short' }, 'password', 'The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.'],
+    ['a weak password', { password: 'short' }, 'password', 'Use 15 to 128 characters for the password.'],
   ];
   for (const [what, fields, field, message] of cases) {
     await t.test(what + ': a problem for the ' + field + ' field', async () => {
@@ -117,7 +121,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.match(res.headers['content-type'], /^text\/plain/);
       return res.text;
     });
-    const complexity = 'The password must have at least 12 characters, with upper-case and lower-case letters and a number or symbol.';
+    const complexity = 'Use 15 to 128 characters for the password.';
     assert.equal(await text(bad), complexity);
     assert.equal(await text(Object.assign({}, bad, { password: PASSWORD })), 'The email address is not in the right format.');
     assert.equal(await text({ username: '-x-', country: 'ZZ' }), 'The username is not in the right format.');
@@ -192,4 +196,5 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     assert.match(script, /getElementById\('password'\)\.value = ''/);
     assert.doesNotMatch(script, /checkValidity|innerHTML/);
   });
+  legacyForm.reset();
 };

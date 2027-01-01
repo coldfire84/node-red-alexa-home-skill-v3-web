@@ -25,7 +25,7 @@
       "metadata": {
         "kind": "release",
         "owner": "service owner",
-        "description": "Records each Node-RED bridge's status, account history and the add-in version group, which Privacy Policy revision 3 describes. On from its effective date, 5 Jan 2027 00:00 UTC.",
+        "description": "Records each Node-RED bridge's status, account history and the add-in version group, which Privacy Policy revision 3 describes. On from its effective date, 5 Jan 2027 00:00 UTC. The accounts named in FEATURE_TEST_ACCOUNTS get it on from that date, whatever the flag says.",
         "created": "2026-12-31",
         "removeBy": "2027-03-31",
         "replaces": "RECORD_BRIDGES, RECORD_TRAFFIC, RECORD_ADDIN_VERSIONS"
@@ -55,7 +55,7 @@
       "metadata": {
         "kind": "release",
         "owner": "service owner",
-        "description": "Lets the unused-account task send warning emails and start deletions of unused accounts, as the Privacy Policy states from 5 Jan 2027. The task must also be switched on in Admin.",
+        "description": "Lets the unused-account task send warning emails and start deletions of unused accounts, as the Privacy Policy states from 5 Jan 2027. The task must also be switched on in Admin. The accounts named in FEATURE_TEST_ACCOUNTS get it on from that date, whatever the flag says.",
         "created": "2026-12-31",
         "removeBy": "2027-03-31",
         "replaces": "NOTICE_LIVE"
@@ -85,10 +85,26 @@
       "metadata": {
         "kind": "release",
         "owner": "service owner",
-        "description": "Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. Privacy Policy revision 3 covers these emails from 5 Jan 2027. While off, the app only counts these cases.",
+        "description": "Emails the owner when 2 copies of one Node-RED bridge keep replacing each other. Privacy Policy revision 3 covers these emails from 5 Jan 2027. While off, the app only counts these cases. The accounts named in FEATURE_TEST_ACCOUNTS get it on from that date, whatever the flag says.",
         "created": "2026-12-31",
         "removeBy": "2027-03-31",
         "replaces": "EMAIL_DUPLICATE_INSTALLS"
+      }
+    },
+    "email-first-sign-up": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "on",
+      "metadata": {
+        "kind": "release",
+        "owner": "service owner",
+        "description": "Sign-up asks for the email address first and creates the account from the emailed link. Off puts back the sign-up form of earlier releases; links already sent still work.",
+        "created": "2027-01-01",
+        "removeBy": "2027-04-30",
+        "replaces": "the sign-up form with username, password and country"
       }
     },
     "fast-answers": {
@@ -103,10 +119,25 @@
       "metadata": {
         "kind": "ops",
         "owner": "service owner",
-        "description": "Early answers for commands that cannot succeed. off: none. log: count what would be answered. silent: answer for accounts whose Node-RED has stopped answering, count the rest. on: answer both.",
+        "description": "Early answers for commands that cannot succeed. off: none. log: count what would be answered. silent: answer for accounts whose Node-RED has stopped answering, count the rest. on: answer both. The accounts named in FEATURE_TEST_ACCOUNTS get on, whatever the flag says.",
         "created": "2026-12-31",
         "removeBy": "2027-06-30",
         "replaces": "FAST_ANSWERS, FAST_ANSWERS_SILENT"
+      }
+    },
+    "google-sensors": {
+      "state": "ENABLED",
+      "variants": {
+        "off": "off",
+        "all": "all"
+      },
+      "defaultVariant": "off",
+      "metadata": {
+        "kind": "ops",
+        "owner": "service owner",
+        "description": "Temperature and motion sensors in Google Home. off: none, except for the accounts named in FEATURE_TEST_ACCOUNTS. all: every account. Set to all once the test has passed, then send Google the device lists again.",
+        "created": "2027-01-01",
+        "removeBy": "2027-06-30"
       }
     }
   }

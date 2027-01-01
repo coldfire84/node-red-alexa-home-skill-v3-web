@@ -2,7 +2,7 @@
 title: Messages for each interface
 summary: What msg.command and msg.payload hold for every command.
 order: 1
-revision: 6
+revision: 7
 related: reference/state-messages, devices/types
 ---
 
@@ -33,16 +33,16 @@ Alexa messages also have `msg.extraInfo`, which is usually empty. Google message
 | Playback | `Play`, `Pause`, `Stop`, `FastForward`, `Rewind`, `Next`, `Previous`, `StartOver` | the same as msg.command | Both |
 | Speaker | `SetVolume` | 0 to 100 | Both |
 | Speaker | `AdjustVolume` | a change, such as 10 or -10; from Google, a number of steps | Both |
-| Speaker (basic) | `AdjustVolume` | a number of steps, such as 10 or -10 | Alexa |
+| Speaker (basic) | `AdjustVolume` | a number of steps, such as 10 or -10 | Both |
 | Speaker | `SetMute` | `"ON"`, `"OFF"` | Both |
-| Speaker (basic) | `SetMute` | `"ON"`, `"OFF"` | Alexa |
+| Speaker (basic) | `SetMute` | `"ON"`, `"OFF"` | Both |
 
 Thermostat temperatures arrive in the device's own scale, from both, and the commands also have `msg.temperatureScale`: `CELSIUS` or `FAHRENHEIT`. A request in the other scale is converted first. A Fahrenheit thermostat used with Google needs version 0.6.0 of the Node-RED nodes for the right label.
 
 - `ON` comes from Google only. It asks the thermostat to go back to the mode it had before it was turned off. The state node does not accept `ON` as state: switch your heating back to its last mode and report that mode, such as `HEAT`. See [thermostats](/help/recipes/thermostats#on).
 - Google sends Playback as `Play`, `Pause`, `Stop`, `Next` and `Previous`.
 - Google changes channels by number. Alexa also gives a channel's name.
-- The nodes pass on `Deactivate` when Alexa or Google sends it. This service sets up scenes as ones that cannot be turned off, so it does not normally arrive.
+- `Deactivate` arrives for scenes set to **Can be turned off**. See [turning a scene off](/help/recipes/locks-scenes-media#scene-off).
 - Google's request to go back to the last channel (`returnChannel`) is not supported: it is answered as failed.
 - A command the nodes do not support is answered as failed straight away, and the node shows a warning that names it.
 

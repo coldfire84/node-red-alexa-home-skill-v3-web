@@ -61,6 +61,7 @@ function limitsFrom(env = config.get()) {
 function facts({ limits }) {
   const s = job.SETTINGS;
   const lines = job.NOTICE_LIVE ? [] : [NOT_LIVE];
+  if (job.NOTICE_LIVE && !require('../../config/features').unusedAccountEmails.forEveryone()) lines.push(TEST_ONLY);
   lines.push(
     'Sends the warning email ' +
       s.warnDays +
@@ -125,6 +126,11 @@ function warnings({ limits, hourUtc }) {
 const NOT_LIVE =
   'Until the privacy notice about deleting unused accounts after 1 year takes effect, a run only finishes deletions that have already started, including accounts whose owners asked for deletion. Warning emails and new deletions of unused accounts start with a later release, on or after that date.';
 
+// The flag unused-account-emails off, test accounts named
+// (services/inactive-accounts.js)
+const TEST_ONLY =
+  'Warning emails, reminders and new deletions are for the test accounts in FEATURE_TEST_ACCOUNTS only.';
+
 // The job's settings with the run hour saved for the task, so deletion
 // days are rounded up to the hour the task really runs at
 function settingsFor(ctx) {
@@ -148,7 +154,7 @@ async function previewAsync(ctx) {
     clock: ctx.clock,
     limits: ctx.limits,
     signal: ctx.signal,
-    newDeletions: job.NOTICE_LIVE,
+    newDeletions: await job.newWorkAsync(),
   });
   return {
     warnings: counts.warnings,
@@ -182,7 +188,7 @@ const task = {
   notice: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
   warnings,
   async run(ctx) {
-    const Mailer = require('../sendemail');
+    const Mailer = require('../mail').mailerClass('inactive');
     return job.runAsync({
       settings: settingsFor(ctx),
       apply: ctx.apply,
@@ -192,7 +198,8 @@ const task = {
       progress: ctx.progress,
       paceStore: ctx.paceStore,
       live: ctx.live,
-      newDeletions: job.NOTICE_LIVE,
+      // Whether new work may start, and for whom, read once
+      newDeletions: await job.newWorkAsync(),
       mailer: ctx.apply ? new Mailer() : undefined,
     });
   },
@@ -215,4 +222,5 @@ module.exports = {
   settingsFor,
   DEFAULTS,
   NOT_LIVE,
+  TEST_ONLY,
 };

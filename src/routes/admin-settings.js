@@ -51,18 +51,30 @@ function flagRows() {
           reason = preview ? 'off in the preview' : 'off until the privacy notice date';
         }
       }
+      // Test accounts: how many are named, never who
+      const fullest = features.fullestOf(f.key);
+      const named = features.testAccounts().length;
+      if (fullest !== undefined && named)
+        reason += '; ' + named + ' test ' + (named === 1 ? 'account gets ' : 'accounts get ') + (fullest === true ? 'on' : fullest);
       return Object.assign({}, f, { shown: value, reasonText: reason });
     });
 }
 
-router.get('/settings', defaultLimiter, ensureAuthenticated, adminOnly, async (req, res) => {
+// What every Admin page runs first
+const adminPage = [defaultLimiter, ensureAuthenticated, adminOnly];
+
+/** The admins' active notices, or none: the page shows without them. */
+async function adminNoticesAsync() {
   try {
-    let adminNotices = [];
-    try {
-      adminNotices = await notifications.activeAsync();
-    } catch (e) {
-      // The page shows without them
-    }
+    return await notifications.activeAsync();
+  } catch (e) {
+    return [];
+  }
+}
+
+router.get('/settings', ...adminPage, async (req, res) => {
+  try {
+    const adminNotices = await adminNoticesAsync();
     res.set('Cache-Control', 'no-store');
     res.render('pages/admin-settings', {
       user: req.user,
@@ -86,3 +98,5 @@ router.get('/settings', defaultLimiter, ensureAuthenticated, adminOnly, async (r
 
 module.exports = router;
 module.exports.flagRows = flagRows;
+module.exports.adminPage = adminPage;
+module.exports.adminNoticesAsync = adminNoticesAsync;
