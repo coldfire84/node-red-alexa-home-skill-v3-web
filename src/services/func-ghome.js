@@ -7,6 +7,7 @@ const { INPUTS, inputKey } = require('./device-rules');
 const { removeGoogleIfSameLinkAsync } = require('./func-services');
 const {
   CELSIUS,
+  celsiusRange,
   setpointForDevice,
   temperatureScaleOf,
   toCelsius,
@@ -468,9 +469,10 @@ const validateCommandAsync = async (
 // none of (a type or capabilities with no Google equivalent). Attributes
 // are built per trait from Google's trait reference
 // (developers.home.google.com/cloud-to-cloud/traits/<trait>), never copied
-// from storage, so nothing Google does not define (the lock PIN, the
-// thermostat's temperature range) is sent. Throws only on a bug; callers
-// skip that device.
+// from storage, so nothing Google does not define (the lock PIN) is sent;
+// the thermostat's temperature range is sent in Google's form, in Celsius
+// (thermostatTemperatureRange). Throws only on a bug; callers skip that
+// device.
 const SPEEDS = [
   ['low', 'speed 1'],
   ['speed 2'],
@@ -582,6 +584,10 @@ const buildSyncDeviceAsync = async (device, offers = {}) => {
       : [];
     attributes.availableThermostatModes = modes.length ? modes : ['heat'];
     attributes.thermostatTemperatureUnit = sensors.temperatureUnit(deviceJSON);
+    // The configured range, so Google offers no setpoint the service then
+    // refuses (the service still checks each one, withinRange)
+    var range = celsiusRange(deviceJSON);
+    if (range) attributes.thermostatTemperatureRange = range;
   }
   // Volume: volumeMaxLevel and volumeCanMuteAndUnmute are required. A
   // basic speaker's is one-way (commandOnlyVolume: "Indicates if the device

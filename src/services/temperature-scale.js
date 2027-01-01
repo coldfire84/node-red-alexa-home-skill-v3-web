@@ -25,6 +25,11 @@ const FAHRENHEIT_OFFSET = 32;
 const FAHRENHEIT_PER_CELSIUS = 9 / 5;
 // Google's setpoint "Supports up to one decimal place"
 const TEMPERATURE_DECIMALS = 1;
+// Google's range is given to the same precision, rounded inwards
+const RANGE_DECIMALS = TEMPERATURE_DECIMALS;
+// A conversion that should land on a tenth can land a hair past it (86 F
+// is 30.000000000000004 C): values are first rounded to this many decimals
+const CONVERSION_DECIMALS = 9;
 // What a converted value is rounded to: half a degree Celsius, or a whole
 // degree Fahrenheit, the steps thermostats commonly offer
 const TEMPERATURE_STEP = Object.freeze({ [CELSIUS]: 0.5, [FAHRENHEIT]: 1 });
@@ -128,6 +133,37 @@ function withinRange(values, device) {
 }
 
 /**
+ * The device's configured temperature range in Celsius, for Google:
+ * { minThresholdCelsius, maxThresholdCelsius }, or undefined unless both
+ * limits are numbers and min < max (the rule of device-rules.js). A
+ * Fahrenheit range is converted and rounded inwards to RANGE_DECIMALS, so
+ * every setpoint within it converts back within the stored range; undefined
+ * when nothing is left after rounding.
+ */
+function celsiusRange(device) {
+  const range =
+    (device && device.attributes && device.attributes.temperatureRange) || {};
+  const min = rangeLimit(range.temperatureMin);
+  const max = rangeLimit(range.temperatureMax);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max))
+    return undefined;
+  if (temperatureScaleOf(device) === CELSIUS)
+    return { minThresholdCelsius: min, maxThresholdCelsius: max };
+  const factor = 10 ** RANGE_DECIMALS;
+  const scaled = (value) =>
+    Number(
+      (convert(value, FAHRENHEIT, CELSIUS) * factor).toFixed(
+        CONVERSION_DECIMALS
+      )
+    );
+  const low = Math.ceil(scaled(min)) / factor;
+  const high = Math.floor(scaled(max)) / factor;
+  return low < high
+    ? { minThresholdCelsius: low, maxThresholdCelsius: high }
+    : undefined;
+}
+
+/**
  * A stored temperature of the device, in Celsius for Google: converted and
  * given to one decimal for a Fahrenheit device, as stored otherwise.
  */
@@ -146,5 +182,6 @@ module.exports = {
   setpointForDevice,
   changeForDevice,
   withinRange,
+  celsiusRange,
   toCelsius,
 };
