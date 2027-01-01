@@ -141,7 +141,10 @@ two-copies daily limit) apply to test accounts as to everyone.
 An account the app cannot name (only an id at hand) is never a test
 account. While `unused-account-emails` is off for everyone, warnings,
 reminders and new deletions, in real runs, dry runs and forecasts, are
-for the test accounts only; an account in use is never due, so a real
+for the test accounts only (a run reads the flag once, and checks each
+account again before its email or deletion, so a change to the flag or
+the names during a run starts nothing for anyone else); an account in
+use is never due, so a real
 test needs a spare account unused for a year. Deletions already started
 are finished for every account, as when the flag is off. Records written
 earlier for other accounts stay until they expire, and are still read,

@@ -240,6 +240,21 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         assert.equal(dry.warnings, 1, 'a dry run counts the test account only');
         const forecast = await job.forecastAsync({ now: at('2028-12-10T03:00Z'), scope });
         assert.equal(forecast.comingUp[7].warnings, 1, 'the forecast too');
+        // The flag read once; a change before the email is checked again
+        const work = await job.newWorkAsync();
+        assert.equal(work.on, true);
+        process.env.FEATURE_TEST_ACCOUNTS = '';
+        try {
+          const stale = await run('2028-12-10T03:00Z', { newDeletions: work });
+          assert.equal(stale.warnings, 0, 'no longer a test account: not warned');
+          assert.equal(stale.deferredWarnings, 1);
+          const off = await job.newWorkAsync();
+          assert.equal(off.on, false, 'off: no new work');
+          assert.equal((await run('2028-12-10T03:00Z', { newDeletions: off })).warnings, 0);
+        } finally {
+          process.env.FEATURE_TEST_ACCOUNTS = tester.username.toLowerCase();
+        }
+        assert.deepEqual(sent, []);
         c = await run('2028-12-10T03:00Z');
         assert.equal(c.warnings, 1);
         assert.deepEqual(sent, [tester.email]);

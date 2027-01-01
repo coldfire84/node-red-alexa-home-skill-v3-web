@@ -40,7 +40,8 @@ module.exports = async (t, { fixtures, SRC }) => {
     job.runAsync = async (options) => ((given = options), {});
     try {
       await unusedTask.task.run({ apply: true, clock: () => when, limits: {}, live: () => true });
-      assert.equal(given.newDeletions, false);
+      assert.equal(given.newDeletions.on, false);
+      assert.deepEqual(given.newDeletions.filter, { _id: { $in: [] } }, 'off selects no account');
       assert.equal(unusedTask.task.applyBlocked, undefined, 'real runs are not refused');
     } finally {
       job.runAsync = saved;
