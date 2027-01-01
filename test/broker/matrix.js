@@ -269,6 +269,23 @@ function edgeRows({ all, can }) {
       'usernames are matched exactly: Alice is not alice'
     ),
     r('alice-wrong', 'connect', '', deny, 'a wrong password'),
+    // A password with spaces and characters outside ASCII (UTF-8 on the
+    // wire, as the add-in sends it) signs in and uses its own topics
+    r('phrase', 'connect', '', allow, 'a password with spaces and non-ASCII'),
+    r(
+      'phrase',
+      'pub-qos1',
+      'state/passphrase/1',
+      can('state', 'pub'),
+      'a password with spaces and non-ASCII publishes its own state'
+    ),
+    r(
+      'phrase-ascii',
+      'connect',
+      '',
+      deny,
+      'the same password with its non-ASCII characters replaced'
+    ),
     r(
       'bobby',
       'pub-qos1',
