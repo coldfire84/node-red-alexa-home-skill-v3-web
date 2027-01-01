@@ -49,8 +49,7 @@
     "creditsHeading": "Créditos das fotografias",
     "creditsIntro": "As fotografias da página inicial são do Unsplash e são utilizadas nos termos da <a href=\"{{license}}\">Licença Unsplash</a>.",
     "creditsItem": "Fotografia de <a href=\"{{profile}}\">{{name}}</a> no <a href=\"{{page}}\">Unsplash</a>",
-    "privacySummary": "Guardamos o seu nome de utilizador, endereço de e-mail, país e os dispositivos que adiciona, para que a Alexa e o Google Home os possam controlar através do seu Node-RED. Os registos do servidor com endereços IP são conservados até 30 dias para manter o serviço seguro. Não utilizamos análise nem publicidade, e não vendemos os seus dados.",
-    "cookiesSummary": "Os cookies mantêm a sua sessão iniciada e lembram o idioma que escolhe. A Cloudflare pode adicionar um cookie de segurança próprio."
+    "privacySummary": "A Política de Privacidade explica que dados guardamos sobre si, porque os guardamos, durante quanto tempo os conservamos e quais são os seus direitos. Não utilizamos análise nem publicidade, e não vendemos os seus dados."
   },
   "login": {
     "heading": "Iniciar sessão",

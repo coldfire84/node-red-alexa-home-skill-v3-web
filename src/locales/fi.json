@@ -88,7 +88,6 @@
   },
   "about": {
     "heading": "Tietoja palvelusta",
-    "origins": "Palvelu sai alkunsa Ben Hardillin projektista <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
     "helpHeading": "Hae apua",
     "help": "Aloita <a href=\"/help\">ohjeista</a>: vaiheittaiset oppaat, valmiit työnkulut ja vastaukset yleisiin ongelmiin.",
     "stuck": "Kysymykset, virheet ja toiveet voi lähettää <a href=\"{{issues}}\">projektin GitHub-repositorioon</a>.",
@@ -96,8 +95,7 @@
     "disclaimer": "Tämän palvelun ja verkkosivuston tekijät ja avustajat eivät ole vastuussa mistään sen käytöstä aiheutuvista ongelmista, mukaan lukien laitteisiin tai omaisuuteen liittyvät menetykset tai vahingot, loukkaantuminen tai kuolema. Käytät tätä palvelua omalla vastuullasi.",
     "privacyHeading": "Tietosuoja",
     "privacyLink": "Lue koko <a href=\"/privacy\">tietosuojakäytäntö</a>.",
-    "privacySummary": "Säilytämme käyttäjätunnuksesi, sähköpostiosoitteesi, maasi ja lisäämäsi laitteet, jotta Alexa ja Google Home voivat ohjata niitä Node-REDisi kautta. Palvelinlokeja, joissa on IP-osoitteita, säilytetään enintään 30 päivää palvelun turvallisuuden vuoksi. Emme käytä analytiikkaa tai mainontaa emmekä myy tietojasi.",
-    "cookiesSummary": "Evästeet pitävät sinut kirjautuneena ja muistavat valitsemasi kielen. Cloudflare voi lisätä oman turvaevästeensä.",
+    "privacySummary": "Tietosuojakäytännössä kerrotaan, mitä tietoja meillä on sinusta, miksi ne ovat meillä, kuinka kauan säilytämme niitä ja mitkä oikeutesi ovat. Emme käytä analytiikkaa tai mainontaa emmekä myy tietojasi.",
     "intro": "{{brand}} yhdistää Amazon Alexan ja Google Homen Node-RED-työnkulkuihisi.",
     "creditsHeading": "Kuvien tekijät",
     "creditsIntro": "Etusivun kuvat ovat Unsplashista, ja niitä käytetään <a href=\"{{license}}\">Unsplash-lisenssin</a> ehdoin.",

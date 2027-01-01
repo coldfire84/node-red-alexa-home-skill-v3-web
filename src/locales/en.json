@@ -88,7 +88,6 @@
   },
   "about": {
     "heading": "About this service",
-    "origins": "It grew out of Ben Hardill's <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
     "helpHeading": "Get help",
     "help": "Start with the <a href=\"/help\">help</a>: step-by-step guides, ready-made flows and answers to common problems.",
     "stuck": "Raise questions, bugs and feature requests in the <a href=\"{{issues}}\">GitHub repository for this project</a>.",
@@ -96,8 +95,7 @@
     "disclaimer": "The creators and contributors of this service and website are not responsible for any issues arising from its use, including loss or damage relating to equipment, property, injury or life. You use this service at your own risk.",
     "privacyHeading": "Privacy",
     "privacyLink": "Read the full <a href=\"/privacy\">Privacy Policy</a>.",
-    "privacySummary": "We hold your username, email address, country and the devices you add, so that Alexa and Google Home can control them through your Node-RED. Server logs with IP addresses are kept for up to 30 days to keep the service secure. We do not use analytics or advertising, and we do not sell your data.",
-    "cookiesSummary": "Cookies keep you signed in and remember the language you choose. Cloudflare may add a security cookie of its own.",
+    "privacySummary": "The Privacy Policy explains what we hold about you, why we hold it, how long we keep it and your rights. We do not use analytics or advertising, and we do not sell your data.",
     "intro": "{{brand}} connects Amazon Alexa and Google Home to your Node-RED flows.",
     "creditsHeading": "Photo credits",
     "creditsIntro": "The photos on the home page come from Unsplash and are used under the <a href=\"{{license}}\">Unsplash License</a>.",

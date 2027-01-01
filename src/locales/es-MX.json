@@ -3,10 +3,6 @@
     "Speaker": "Control de bocina",
     "StepSpeaker": "Control de bocina por pasos"
   },
-  "about": {
-    "privacySummary": "Guardamos tu nombre de usuario, tu dirección de correo electrónico, tu país y los dispositivos que agregas, para que Alexa y Google Home puedan controlarlos a través de tu Node-RED. Los registros del servidor con direcciones IP se conservan hasta 30 días para mantener seguro el servicio. No usamos analítica ni publicidad, y no vendemos tus datos.",
-    "cookiesSummary": "Las cookies mantienen tu sesión iniciada y recuerdan el idioma que eliges. Cloudflare puede agregar su propia cookie de seguridad."
-  },
   "login": {
     "lostPassword": "¿Olvidaste tu contraseña?"
   },

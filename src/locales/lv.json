@@ -88,7 +88,6 @@
   },
   "about": {
     "heading": "Par šo pakalpojumu",
-    "origins": "Tas izauga no Bena Hārdila projekta <a href=\"{{url}}\">Alexa Home Skill for Node-RED</a>.",
     "helpHeading": "Palīdzība",
     "help": "Sāciet ar <a href=\"/help\">palīdzību</a>: soli pa solim pamācības, gatavas plūsmas un atbildes uz biežākajām problēmām.",
     "stuck": "Jautājumus, kļūdas un ieteikumus iesniedziet <a href=\"{{issues}}\">projekta GitHub repozitorijā</a>.",
@@ -96,8 +95,7 @@
     "disclaimer": "Šī pakalpojuma un vietnes veidotāji un līdzdalībnieki nav atbildīgi par jebkādām problēmām, kas rodas tā lietošanas dēļ, tostarp par aprīkojuma vai īpašuma zudumu vai bojājumiem, traumām vai dzīvības zaudēšanu. Jūs izmantojat šo pakalpojumu uz savu risku.",
     "privacyHeading": "Privātums",
     "privacyLink": "Izlasiet visu <a href=\"/privacy\">privātuma politiku</a>.",
-    "privacySummary": "Mēs glabājam jūsu lietotājvārdu, e-pasta adresi, valsti un jūsu pievienotās ierīces, lai Alexa un Google Home varētu tās vadīt, izmantojot jūsu Node-RED. Servera žurnāli ar IP adresēm tiek glabāti līdz 30 dienām, lai pakalpojums būtu drošs. Mēs neizmantojam analītiku vai reklāmu un nepārdodam jūsu datus.",
-    "cookiesSummary": "Sīkdatnes saglabā jūsu pieteikšanos un atceras izvēlēto valodu. Cloudflare var pievienot savu drošības sīkdatni.",
+    "privacySummary": "Privātuma politikā ir paskaidrots, kādus datus par jums glabājam, kāpēc tos glabājam, cik ilgi tos glabājam un kādas ir jūsu tiesības. Mēs neizmantojam analītiku vai reklāmu un nepārdodam jūsu datus.",
     "intro": "{{brand}} savieno Amazon Alexa un Google Home ar jūsu Node-RED plūsmām.",
     "creditsHeading": "Foto autori",
     "creditsIntro": "Sākumlapas fotoattēli ir no Unsplash un tiek izmantoti saskaņā ar <a href=\"{{license}}\">Unsplash licenci</a>.",
