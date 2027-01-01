@@ -12,6 +12,8 @@
   colour temperature range saved got no answer to "warmer" or "cooler".
   Answers to commands that set a value, such as "set to 50%", are as
   before.
+- A Google request that sets a value and then changes it by a step, for
+  example "set to 70%" then "brighter", no longer reports the first value.
 
 ## 0.63.0
 
