@@ -131,7 +131,8 @@ const googleSensors = feature('google-sensors');
 /**
  * Sign-up asks for the email address first (routes/signup.js). On unless
  * FLAG_OVERRIDES turns it off, which puts back the form of earlier
- * releases.
+ * releases. Not an account feature: there is no account yet, so test
+ * accounts do not change it.
  */
 const emailFirstSignUp = (f = flags()) => f.getBooleanValue('email-first-sign-up', true) === true;
 

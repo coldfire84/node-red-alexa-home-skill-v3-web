@@ -120,6 +120,9 @@ what the flag says.
 | `fast-answers` | `on` |
 | `google-sensors` | `all`: its temperature and motion sensors in Google, in SYNC and QUERY |
 
+`email-first-sign-up` is not an account feature: sign-up comes before
+there is an account, so it follows the flag for everyone.
+
 1. Set `FEATURE_TEST_ACCOUNTS` in the server's `.env` to the user names,
    comma-separated, and restart. Letter case and spaces around the names
    do not matter. Never put the names in the repository. The app logs
