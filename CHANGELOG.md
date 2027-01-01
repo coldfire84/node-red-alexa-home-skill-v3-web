@@ -1,5 +1,18 @@
 # Changes
 
+## 0.63.1
+
+### Users
+
+- Answers to relative commands, such as "brighter", "turn it up", "make
+  it warmer" or "open the blind a bit more", no longer tell Alexa or
+  Google a guessed value. The device's real state follows when Node-RED
+  reports it. Before, Alexa could be told the step as the brightness, a
+  percentage below 0 or a fan speed of at most 10, and a light with no
+  colour temperature range saved got no answer to "warmer" or "cooler".
+  Answers to commands that set a value, such as "set to 50%", are as
+  before.
+
 ## 0.63.0
 
 ### Users
