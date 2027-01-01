@@ -188,7 +188,7 @@ const task = {
   notice: () => (job.NOTICE_LIVE ? null : NOT_LIVE),
   warnings,
   async run(ctx) {
-    const Mailer = require('../sendemail');
+    const Mailer = require('../mail').mailerClass('inactive');
     return job.runAsync({
       settings: settingsFor(ctx),
       apply: ctx.apply,

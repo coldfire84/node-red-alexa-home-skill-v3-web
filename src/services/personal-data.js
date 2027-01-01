@@ -34,7 +34,9 @@ const LostPassword = require('../models/lostPassword');
 const oauthModels = require('../models/oauth');
 const alexaAuth = require('../models/alexa-auth');
 const { CASE_INSENSITIVE } = require('./account-indexes');
-const MailSend = require('../models/mail-send');
+const MailAdmission = require('../models/mail-admission');
+const MailMessage = require('../models/mail-message');
+const MailSuppression = require('../models/mail-suppression');
 const DeletionNotice = require('../models/deletion-notice');
 const PinAttempt = require('../models/pin-attempt');
 
@@ -63,10 +65,10 @@ const addressesOf = (account) =>
   [account.email, account.emailChange && account.emailChange.previous].filter(
     (a) => typeof a === 'string' && a !== ''
   );
-// Its email send records, by the keyed hash they are stored under. An
-// address another account also holds (older accounts may share one in
-// another letter case) keeps its records, so its limits stay in place
-async function sendsOfAsync(account) {
+// The keyed hashes of its own addresses. An address another account also
+// holds (older accounts may share one in another letter case) is left
+// out, so its limits stay in place
+async function ownKeysAsync(account) {
   const own = [];
   for (const address of addressesOf(account)) {
     const shared = await Account.exists({
@@ -75,7 +77,26 @@ async function sendsOfAsync(account) {
     }).collation(CASE_INSENSITIVE);
     if (!shared) own.push(accountMail().keyOf(address));
   }
-  return { address: { $in: own } };
+  return own;
+}
+// Its per-address limit records (models/mail-admission.js: the key and
+// the day), and the send records of 0.64, which expire within a day
+async function admissionsOfAsync(account) {
+  const keys = await ownKeysAsync(account);
+  return keys.length
+    ? { _id: { $regex: '^(' + keys.join('|') + ')\\|' } }
+    : { _id: { $in: [] } };
+}
+const LEGACY_SENDS = 'mailsends';
+async function legacySendsOfAsync(account) {
+  return { address: { $in: await ownKeysAsync(account) } };
+}
+// Its emails still queued: by account, or to one of its addresses
+function queuedOf(account) {
+  return {
+    state: { $in: ['queued', 'sending'] },
+    $or: [{ account: account._id }, { to: { $in: addressesOf(account) } }],
+  };
 }
 // The deletion was asked for (My Account, Admin), not made by the
 // unused-account task, which keeps the address to confirm it
@@ -338,18 +359,55 @@ const STORES = [
     kept: '1 day.',
   },
   {
-    name: 'mailSends',
-    label: 'Email send records',
-    collections: ['mailsends'],
+    name: 'mailAdmissions',
+    label: 'Email limit records',
+    collections: ['mailadmissions', LEGACY_SENDS],
     holds:
-      'One record per account email, for the limits per address, keyed by a keyed hash of the address',
+      'How many emails went to an address on a day, for the limits per address, keyed by a keyed hash of the address',
     notExported: 'They hold no address.',
     stage: 'records',
     // Keyed by address, so nothing is left that a search by address could
-    // match. Otherwise removed by MongoDB after 1 day
-    remove: async (account) => MailSend.deleteMany(await sendsOfAsync(account)),
+    // match. Otherwise removed by MongoDB after 2 days
+    remove: async (account) => {
+      const db = MailAdmission.db;
+      await db.collection(LEGACY_SENDS).deleteMany(await legacySendsOfAsync(account));
+      return MailAdmission.deleteMany(await admissionsOfAsync(account));
+    },
     count: async (account) =>
-      MailSend.countDocuments(await sendsOfAsync(account)),
+      MailAdmission.countDocuments(await admissionsOfAsync(account)),
+  },
+  {
+    name: 'mailQueue',
+    label: 'Emails waiting to be sent',
+    collections: ['mailmessages'],
+    holds:
+      "An email waiting to be sent: the address and the kind of email. Once finished, only the kind, outcome and times, with the account's internal ID",
+    notExported: 'They are removed within 7 days of being sent.',
+    stage: 'records',
+    // Queued emails are removed, so a retry cannot bring erased data
+    // back; finished ones lose the account's ID
+    remove: async (account) => {
+      await MailMessage.deleteMany(queuedOf(account)).collation(CASE_INSENSITIVE);
+      return MailMessage.updateMany(
+        { account: account._id },
+        { $unset: { account: 1 } }
+      );
+    },
+    count: (account) =>
+      MailMessage.countDocuments(queuedOf(account)).collation(CASE_INSENSITIVE),
+  },
+  {
+    name: 'mailSuppressions',
+    label: 'Undeliverable addresses',
+    collections: ['mailsuppressions'],
+    holds:
+      'An address the mail server refused for good, keyed by a keyed hash of the address, so it is not emailed again for 180 days',
+    notExported: 'They hold no address.',
+    stage: 'records',
+    remove: async (account) =>
+      MailSuppression.deleteMany({ _id: { $in: await ownKeysAsync(account) } }),
+    count: async (account) =>
+      MailSuppression.countDocuments({ _id: { $in: await ownKeysAsync(account) } }),
   },
   {
     name: 'pinAttempts',
@@ -412,6 +470,11 @@ const NO_PERSONAL_DATA = [
     why: 'When account history was last written, and whether the last stop was clean',
   },
   { collection: 'counters', why: 'Sequence numbers for new documents' },
+  {
+    collection: 'maildailytotals',
+    why: 'Emails a day by kind and outcome: counts only',
+  },
+  { collection: 'maillocks', why: "The mail sender's lease" },
   {
     collection: 'acls',
     why: 'Broker permission patterns shared by every account',

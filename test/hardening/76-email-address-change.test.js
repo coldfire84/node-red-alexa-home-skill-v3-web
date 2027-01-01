@@ -18,7 +18,6 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const emailChange = require(path.join(SRC, 'services', 'email-change'));
   const templates = require(path.join(SRC, 'services', 'email-templates'));
   const i18n = require(path.join(SRC, 'services', 'i18n'));
-  const Mailer = require(path.join(SRC, 'services', 'sendemail'));
   const limiterFile = require.resolve(path.join(SRC, 'loaders', 'limiter'));
   const limiters = require(limiterFile);
 
@@ -28,14 +27,19 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     agent
       .post('/account/' + account._id)
       .set('Origin', SITE_ORIGIN)
-      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra));
+      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra))
+      // The link is made and sent from the mail queue, after the answer
+      .then(async (res) => {
+        await fixtures.mailSettled();
+        return res;
+      });
   const verify = (token) =>
     request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
   const mailTo = (address, since) => mail.slice(since).filter((m) => m.to === address);
-  // The verification email's text is its token (test/run.js FakeMailer)
+  // The verification email's one-time code (test/run.js: token)
   const linkTo = (address, since) => {
     const found = mailTo(address, since).filter((m) => /^Verify/.test(m.subject));
-    return found.length ? found[found.length - 1].text : undefined;
+    return found.length ? found[found.length - 1].token : undefined;
   };
   const noticesTo = (address, since) =>
     mailTo(address, since).filter((m) => /was changed$/.test(m.subject));
@@ -44,17 +48,15 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     const agent = await fixtures.login(app, user);
     return { user, agent };
   }
-  // Mail to addresses matching fail is refused while fn runs
+  // Mail to addresses matching fail is refused for good while fn runs
   async function failingMail(fail, fn) {
-    const send = Mailer.prototype.send;
-    Mailer.prototype.send = function (to, from, subject, text, html, cb) {
-      if (fail.test(to)) return cb(false);
-      return send.apply(this, arguments);
-    };
+    mail.respond = (m) => (fail.test(m.to) ? { outcome: 'refused', code: 554 } : { outcome: 'sent' });
     try {
-      return await fn();
+      const res = await fn();
+      await fixtures.mailSettled();
+      return res;
     } finally {
-      Mailer.prototype.send = send;
+      mail.respond = () => ({ outcome: 'sent' });
     }
   }
 
@@ -73,7 +75,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(sent[0].subject, 'Verify the new email address for your Test Brand account');
     const tokens = await VerifyEmail.find({ user: user._id }).lean();
     assert.equal(tokens.length, 1);
-    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].text, to, 0]);
+    assert.deepEqual([tokens[0].token, tokens[0].email, tokens[0].revision], [sent[0].token, to, 0]);
   });
 
   await t.test('the current password is needed; a superuser changing another account is exempt', async () => {

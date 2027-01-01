@@ -67,6 +67,12 @@ Object.assign(process.env, {
   MONGO_PASSWORD: 'unused',
   MONGO_HOST: 'unused',
   MQTT_URL: 'mqtt://unused',
+  // The mail queue sends without spacing in the tests
+  MAIL_PER_SECOND: '1000',
+  // The hourly ceiling (services/mail-budget.js) has its own tests; the
+  // suite's mail is not held back by it
+  MAIL_HOURLY_LIMIT: '100000',
+  MAIL_OPERATIONAL_PER_HOUR: '50000',
 });
 
 // Background timers in the app (MQTT command expiry, token refresh) must not
@@ -170,7 +176,23 @@ FakeMailer.prototype.send = (to, from, subject, text, html, cb) => {
 };
 FakeMailer.prototype.buildVerifyEmail = (token) => ({ text: token, html: token });
 FakeMailer.prototype.buildLostPasswordBody = (token) => ({ text: token, html: token });
-stub(srcFile('services/sendemail'), FakeMailer);
+// Revisions before the mail queue: the mailer
+if (fs.existsSync(path.join(SRC, 'services', 'sendemail.js'))) stub(srcFile('services/sendemail'), FakeMailer);
+// The mail queue's SMTP adapter (services/mail/smtp.js): records each
+// email in mail; mail.respond(email) gives the outcome ({ outcome:
+// 'sent' } by default; a test may set it, and must put it back)
+mail.respond = () => ({ outcome: 'sent' });
+if (fs.existsSync(path.join(SRC, 'services', 'mail', 'smtp.js')))
+  stub(srcFile('services/mail/smtp.js'), {
+    send: async (message) => {
+      const result = mail.respond(message) || { outcome: 'sent' };
+      // token: the one-time code in the email's link, if it has one
+      const link = /\/(?:verify|change-password|new-user\/finish)\/([A-Za-z0-9_-]+)/.exec(message.text || '');
+      if (result.outcome === 'sent') mail.push({ to: message.to, from: message.from, subject: message.subject, text: message.text, html: message.html, token: link ? link[1] : undefined });
+      return result;
+    },
+    close() {},
+  });
 // The breached-password check (services/breached-passwords) never reaches
 // the network: every password is 'ok' unless a test sets its verdict
 const breachVerdicts = new Map();

@@ -769,6 +769,7 @@
     "emailFormat": "E-postadressen har feil format.",
     "usernameFormat": "Brukernavnet har feil format.",
     "creationFailed": "Kontoen kunne ikke opprettes.",
+    "mailNotQueued": "E-posten kunne ikke sendes. Prøv igjen.",
     "requiredFields": "Fyll ut alle feltene.",
     "tokenNotFound": "Fant ikke denne bekreftelseskoden.",
     "tokenAccountNotFound": "Ingen konto hører til denne bekreftelseskoden.",

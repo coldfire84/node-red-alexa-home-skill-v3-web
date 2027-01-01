@@ -11,8 +11,8 @@
 // password when the account is not verified, so whoever verifies it also
 // sets its password); lost password for an address two accounts share
 // gets a note with the support contact. Per address: one email of each
-// kind per 15 minutes and five of all kinds a day, keyed by an HMAC of the
-// address, never the address itself. The new "already have an account"
+// kind per 15 minutes and five of all kinds a UTC day, keyed by an HMAC of
+// the address, never the address itself. The new "already have an account"
 // email also has a site-wide hourly cap (all mail also has an hourly
 // ceiling: 108-mail-ceiling).
 const assert = require('assert/strict');
@@ -25,7 +25,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
   const emailChange = require(path.join(SRC, 'services', 'email-change'));
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
-  const mailsends = () => mongoose.connection.db.collection('mailsends');
+  const admissions = () => mongoose.connection.db.collection('mailadmissions');
   const PASSWORD = 'Test-Password-123';
   const FLOOR = accountMail.settings.floorMs;
   const tag = Date.now().toString(36).slice(-5);
@@ -44,7 +44,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await accountMail.whenIdle();
     return mail.filter((m) => String(m.to).toLowerCase() === address.toLowerCase());
   };
-  const clearLimits = () => mailsends().deleteMany({});
+  const clearLimits = () => admissions().deleteMany({});
 
   const verified = await fixtures.createUser();
   const unverified = await fixtures.createUser({ isVerified: false });
@@ -74,7 +74,8 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await signUp(email);
     const sent = await mailTo(email);
     assert.equal(sent.length, 1);
-    assert.match(sent[0].text, /^[0-9a-f]{32}$/, 'the verification email (its token)');
+    assert.match(sent[0].subject, /^Verify/, 'the verification email');
+    assert.ok(sent[0].token, 'with its link');
     // A verified account: "already have an account", to the stored address
     const before = mail.length;
     await signUp(verified.email.toUpperCase());
@@ -233,7 +234,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await accountMail.whenIdle();
     const sent = mail.slice(before);
     assert.deepEqual(sent.map((m) => m.to), [unverified.email]);
-    assert.match(sent[0].text, /^[0-9a-f]{32}$/);
+    assert.ok(sent[0].token, 'a verification link');
   });
 
   await t.test('per address: one of each kind per 15 minutes, five of all kinds a day, keyed by an HMAC', async () => {
@@ -246,19 +247,26 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     await accountMail.whenIdle();
     assert.equal(mail.slice(before).length, 1, 'one reset email per 15 minutes');
     assert.equal(accountMail.stats.limited, limited + 1);
-    const docs = await mailsends().find({}).toArray();
+    const docs = await admissions().find({}).toArray();
     assert.equal(docs.length, 1);
     const plain = crypto.createHash('sha256').update(verified.email.toLowerCase()).digest('hex');
     for (const d of docs) {
       assert.ok(!JSON.stringify(d).includes(verified.email), 'no address stored');
-      assert.notEqual(d.address, plain, 'not a bare hash');
+      assert.ok(!d._id.startsWith(plain), 'not a bare hash');
+      assert.ok(d._id.startsWith(accountMail.keyOf(verified.email) + '|'), 'the key and the day');
     }
-    assert.ok((await mailsends().indexes()).some((i) => i.expireAfterSeconds === 86400), 'removed after a day');
+    assert.ok((await admissions().indexes()).some((i) => i.expireAfterSeconds === 2 * 86400), 'removed after 2 days');
     // Four more today, of other kinds and earlier: the day's five are used
     await clearLimits();
-    const key = accountMail.keyOf(unverified.email);
-    const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
-    await mailsends().insertMany(['verify', 'exists', 'verify', 'exists'].map((kind) => ({ address: key, kind, at: hourAgo })));
+    const now = new Date();
+    const hourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+    await admissions().insertOne({
+      _id: accountMail.keyOf(unverified.email) + '|' + now.toISOString().slice(0, 10),
+      count: 4,
+      signups: 0,
+      last: { verify: hourAgo, 'signup-existing': hourAgo },
+      at: hourAgo,
+    });
     const b2 = mail.length;
     await post('/lost-password', { email: unverified.email });
     await post('/verify-resend', { email: unverified.email });
@@ -267,26 +275,27 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     assert.equal(accountMail.stats.limited, limited + 2);
   });
 
-  await t.test('an email the ceiling refuses, or that fails for good, does not use up the address limits', async () => {
+  await t.test('an email that fails for good, or is not needed, does not use up the address limits', async () => {
     await clearLimits();
-    const Mailer = require(require.resolve(path.join(SRC, 'services', 'sendemail')));
-    const real = Mailer.prototype.send;
     const before = mail.length;
     try {
-      for (const outcome of ['limit', 'refused']) {
-        Mailer.prototype.send = (to, from, subject, text, html, cb) => cb(false, { outcome });
-        await post('/lost-password', { email: verified.email });
-        await accountMail.whenIdle();
-        assert.equal(await mailsends().countDocuments({}), 0, outcome + ': released');
-      }
-      // A send that may have gone (no answer from the server) is counted
-      Mailer.prototype.send = (to, from, subject, text, html, cb) => cb(false, { outcome: 'unavailable' });
+      // A refusal the server gives before the message (not a recipient
+      // refusal, which suppresses the address)
+      mail.respond = (m) => (m.to === verified.email ? { outcome: 'refused', code: 554 } : { outcome: 'sent' });
       await post('/lost-password', { email: verified.email });
       await accountMail.whenIdle();
-      assert.equal(await mailsends().countDocuments({}), 1, 'unavailable: kept');
+      assert.equal((await admissions().findOne({})).count, 0, 'refused: released');
+      // A send that may have gone (no answer from the server) is counted,
+      // and is tried again later
       await clearLimits();
+      mail.respond = (m) => (m.to === verified.email ? { outcome: 'unavailable' } : { outcome: 'sent' });
+      await post('/lost-password', { email: verified.email });
+      await accountMail.whenIdle();
+      assert.equal((await admissions().findOne({})).count, 1, 'unavailable: kept');
     } finally {
-      Mailer.prototype.send = real;
+      mail.respond = () => ({ outcome: 'sent' });
+      await fixtures.model('mail-message').deleteMany({ kind: 'reset', state: 'queued' });
+      await clearLimits();
     }
     // Once mail goes again the person can retry at once
     await post('/lost-password', { email: verified.email });

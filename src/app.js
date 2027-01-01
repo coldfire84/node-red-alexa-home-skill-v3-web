@@ -155,6 +155,8 @@ const createServer = async () => {
     // Home Graph deletes of deleted accounts not done in time, hourly
     if (config.get().NODE_ENV !== 'test')
       require('./services/platform-unlink').start();
+    // The mail queue's sender (services/mail); nothing in preview mode
+    require('./services/mail').start();
   } catch (e) {
     logger.log(
       'error',
@@ -322,6 +324,9 @@ require('./loaders/shutdown').onSignals({
     // later one do not start (one gate for both, count-results.js)
     () => require('./services/admin-stats').stopAsync(),
     () => require('./services/unused-accounts-report').stopAsync(),
+    // The email being sent is finished; the rest stays queued for the
+    // next start (services/mail)
+    () => require('./services/mail').stopAsync(),
   ],
   budgetMs: 5000,
   // Only once the tasks above have stopped (the scheduled task runner

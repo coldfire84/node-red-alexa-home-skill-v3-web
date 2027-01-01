@@ -787,6 +787,7 @@
     "emailFormat": "Adres e-mail ma nieprawidłowy format.",
     "usernameFormat": "Nazwa użytkownika ma nieprawidłowy format.",
     "creationFailed": "Nie udało się utworzyć konta.",
+    "mailNotQueued": "Nie udało się wysłać e-maila. Spróbuj ponownie.",
     "requiredFields": "Wypełnij wszystkie pola.",
     "tokenNotFound": "Nie znaleziono tego kodu weryfikacyjnego.",
     "tokenAccountNotFound": "Z tym kodem weryfikacyjnym nie jest powiązane żadne konto.",

@@ -76,13 +76,13 @@ function alternating(runs) {
 }
 
 /**
- * Account(): the account model; Mailer(): services/sendemail.js;
+ * Account(): the account model; Mailer(): a mailer class (services/mail);
  * templates(): services/email-templates.js; i18n(): services/i18n.js;
  * emailEnabled(): whether to email; now(): the clock, a Date.
  */
 function createDuplicateInstalls({
   Account = () => require('../models/account'),
-  Mailer = () => require('./sendemail'),
+  Mailer = () => require('./mail').mailerClass('duplicate-bridge'),
   templates = () => require('./email-templates'),
   i18n = () => require('./i18n'),
   DailyCount = () => require('../models/daily-count'),

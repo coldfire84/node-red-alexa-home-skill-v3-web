@@ -18,7 +18,7 @@
 //   failed, and no alert;
 // - an address that failed 3 times is given up, and an Admin notification
 //   (on the Admin pages, not emailed) says how many addresses it reached.
-// Mail goes through the app's mailer, on the operational lane of the
+// Mail goes through the mail queue (services/mail), on the operational lane of the
 // hourly budget (services/mail-budget.js). Preview mode sends nothing.
 ///////////////////////////////////////////////////////////////////////////
 const crypto = require('crypto');
@@ -113,7 +113,7 @@ function bodyOf(audit, username) {
 function sendOne(to, subject, text) {
   return new Promise((resolve) => {
     try {
-      const Mailer = require('./sendemail');
+      const Mailer = require('./mail').mailerClass('admin-alert');
       new Mailer().send(
         to,
         require('./mail-from').fromAddress(),

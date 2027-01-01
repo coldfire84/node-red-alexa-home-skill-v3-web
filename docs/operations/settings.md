@@ -54,6 +54,10 @@ spaces included.
 | `MAIL_USER` | None | No | No | SMTP login, and the From address when MAIL_FROM is not set. |
 | `MAIL_PASSWORD` | None | No | Yes | SMTP password. |
 | `MAIL_FROM` | None | No | No | From address of email. Unset: MAIL_USER. |
+| `MAIL_PORT` | `465` | No | No | SMTP port. Unset: 465. |
+| `MAIL_SECURE` | `true` | No | No | true: TLS from the start of the SMTP connection (port 465). false: plain SMTP, upgraded with STARTTLS when the server offers it. |
+| `MAIL_PER_SECOND` | None | No | No | Emails a second, at most. Unset: 1. |
+| `MAIL_SIGNUP_PER_HOUR` | None | No | No | Sign-up link emails in any hour, site-wide, at most. Unset: 20. |
 | `MAIL_HOURLY_LIMIT` | None | No | No | Emails in any hour, at most. Unset: 45. |
 | `MAIL_OPERATIONAL_PER_HOUR` | None | No | No | Emails an hour the scheduled tasks may use, below MAIL_HOURLY_LIMIT. Unset: 30. |
 | `MAIL_LIMIT_SECRET` | None | No | Yes | Keys the per-address email limits. Unset: COOKIE_SECRET. |

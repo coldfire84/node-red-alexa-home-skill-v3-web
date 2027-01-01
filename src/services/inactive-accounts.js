@@ -343,7 +343,7 @@ function buildEmail(kind, account, deleteOn) {
 
 /**
  * Sends one email. Resolves 'sent' when the mail server accepted it, else
- * what the failure means (services/sendemail.js outcomeOf): 'refused',
+ * what the failure means (services/mail-outcome.js outcomeOf): 'refused',
  * 'limit' or 'unavailable'.
  */
 function sendAsync(mailer, to, email) {
@@ -763,7 +763,7 @@ function boundedList(keep) {
  * the window, at the pace); without it, limit (deletions) and maxEmails
  * cap the run, unpaced (tests). clock: a function returning the time (now:
  * a fixed time instead); sleep(ms, signal): waits for a send slot; mailer:
- * a services/sendemail.js Mailer; signal: stops between accounts (the
+ * a mailer (services/mail mailerClass); signal: stops between accounts (the
  * counts so far are returned); progress(counts): told after each account;
  * scope: a further account filter by _id (tests); newDeletions: false
  * for a real run that only finishes deletions already started and sends

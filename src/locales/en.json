@@ -769,6 +769,7 @@
     "emailFormat": "The email address is not in the right format.",
     "usernameFormat": "The username is not in the right format.",
     "creationFailed": "The account could not be created.",
+    "mailNotQueued": "The email could not be sent. Try again.",
     "requiredFields": "Fill in all the fields.",
     "tokenNotFound": "This verification code was not found.",
     "tokenAccountNotFound": "No account goes with this verification code.",

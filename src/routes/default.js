@@ -9,8 +9,6 @@ var bodyParser = require('body-parser');
 router.use(bodyParser.urlencoded({ extended: true }));
 router.use(bodyParser.json());
 const crypto = require('crypto');
-var sendemail = require('../services/sendemail');
-var mailer = new sendemail();
 // PREVIEW_MODE=1: the answers say the email was not sent (services/preview.js)
 const preview = require('../services/preview');
 var Account = require('../models/account');
@@ -639,7 +637,7 @@ async function mayChangeAddress(req, res, account) {
 // verified address, then the change and the link to the new address.
 // set: other fields to save with it.
 async function changeAddress(req, res, account, newAddress, set) {
-  const options = { mailer, locale: req.language.locale };
+  const options = { locale: req.language.locale };
   const at = new Date();
   // First, so the owner of the last verified address always hears of it.
   // Changing back to it sends the link there instead.
@@ -931,18 +929,20 @@ router.post('/verify-resend', credentialLimiter, async (req, res) => {
   }
   if (!isEmailAddress(email))
     return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
-  const locale = req.language.locale;
+  // Admitted and queued before the answer, the same for every address;
+  // whether an account still needs verifying is decided when the email is
+  // sent (services/account-mail.js prepareVerificationAsync)
+  try {
+    await accountMail.verificationForAddressAsync(email, req.language.locale);
+  } catch (e) {
+    logger.log('error', '[Verify Resend] Could not queue the email: ' + e.name);
+    return accountMail.answerAsync(res, started, 500, req.t('api.mailNotQueued'));
+  }
   return accountMail.answerAsync(
     res,
     started,
     202,
-    req.t('api.verifyMaybeSent', { email: email }) + preview.mailNote(req),
-    async () => {
-      var account = await Account.findOne({ email: email });
-      // Only an account that still needs verifying, in its language
-      if (!account || account.isVerified === true) return;
-      await accountMail.verificationAsync(account, account.language || locale);
-    }
+    req.t('api.verifyMaybeSent', { email: email }) + preview.mailNote(req)
   );
 });
 
@@ -1189,46 +1189,20 @@ router.post('/lost-password', credentialLimiter, async (req, res) => {
   var email = req.body.email;
   if (!isEmailAddress(email))
     return accountMail.answerAsync(res, started, 400, req.t('api.emailFormat'));
-  const locale = req.language.locale;
+  // Admitted and queued before the answer, the same for every address;
+  // whether an account has it is decided when the email is sent
+  // (services/account-mail.js prepareResetAsync)
+  try {
+    await accountMail.resetAsync(email, req.language.locale);
+  } catch (e) {
+    logger.log('error', '[Lost Password] Could not queue the email: ' + e.name);
+    return accountMail.answerAsync(res, started, 500, req.t('api.mailNotQueued'));
+  }
   return accountMail.answerAsync(
     res,
     started,
     202,
-    req.t('api.resetMaybeSent', { email: email }) + preview.mailNote(req),
-    async () => {
-      // The account's own address can reset the password (opening the
-      // link shows the address is theirs), unless it is a changed address
-      // not yet verified: then only the last verified one can (services/
-      // email-change.js). A superuser resets only from a verified one,
-      // and the service account never (its password is changed with
-      // scripts/rotate-service-password.js)
-      var users = await Account.find({
-        type: { $ne: 'service' },
-        username: { $ne: config.get().MQTT_USER },
-        $or: [
-          {
-            email: email,
-            'emailChange.previous': { $exists: false },
-            $or: [{ isVerified: true }, { superuser: { $ne: true } }],
-          },
-          { 'emailChange.previous': email },
-        ],
-      }).limit(2);
-      if (users.length === 0) return;
-      // One account's address is another's last verified address (a rare
-      // race between two changes): no link, a note with the support
-      // contact
-      if (users.length > 1) {
-        logger.log('warn', '[Lost Password] Address matches two accounts', {
-          accounts: users.map((u) => String(u._id)),
-        });
-        return accountMail.resetHelpAsync(email, locale);
-      }
-      // Bound to the account's emailRevision: once a new address is
-      // verified the link resets nothing (a change only started leaves it
-      // working)
-      return accountMail.resetAsync(users[0], email, locale);
-    }
+    req.t('api.resetMaybeSent', { email: email }) + preview.mailNote(req)
   );
 });
 ///////////////////////////////////////////////////////////////////////////

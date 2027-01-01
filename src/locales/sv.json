@@ -769,6 +769,7 @@
     "emailFormat": "E-postadressen har fel format.",
     "usernameFormat": "Användarnamnet har fel format.",
     "creationFailed": "Det gick inte att skapa kontot.",
+    "mailNotQueued": "E-postmeddelandet kunde inte skickas. Försök igen.",
     "requiredFields": "Fyll i alla fält.",
     "tokenNotFound": "Verifieringskoden hittades inte.",
     "tokenAccountNotFound": "Inget konto hör till den här verifieringskoden.",

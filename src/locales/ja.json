@@ -760,6 +760,7 @@
     "emailFormat": "メールアドレスの形式が正しくありません。",
     "usernameFormat": "ユーザー名の形式が正しくありません。",
     "creationFailed": "アカウントを作成できませんでした。",
+    "mailNotQueued": "メールを送信できませんでした。もう一度お試しください。",
     "requiredFields": "すべての項目を入力してください。",
     "tokenNotFound": "この確認コードは見つかりませんでした。",
     "tokenAccountNotFound": "この確認コードに対応するアカウントがありません。",

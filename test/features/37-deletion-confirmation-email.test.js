@@ -2,8 +2,9 @@
 // When an account is deleted from My Account or erased on Admin, Privacy
 // requests, its owner gets one email confirming it, to the verified
 // address read before the deletion. Nothing that holds or is keyed by the
-// address is stored for it. A send that fails still leaves the deletion
-// done, and the Admin page says the email was not sent.
+// address is stored for it, and a finished email record keeps neither.
+// A send that fails still leaves the deletion done, and the Admin page says
+// the email was not sent; it is not tried again later.
 const assert = require('assert/strict');
 const path = require('path');
 
@@ -11,8 +12,8 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
   const { Account, SITE_ORIGIN } = fixtures;
   const mongoose = require(require.resolve('mongoose', { paths: [SRC] }));
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
-  const Mailer = require(path.join(SRC, 'services', 'sendemail'));
-  accountMail.settings.deletedRetryMs = [1, 1];
+  // A confirmation the mail server does not take in this time is not sent
+  accountMail.settings.deletedWaitMs = 1500;
 
   const admin = await fixtures.createUser({ admin: true });
   const adminAgent = await fixtures.login(app, admin);
@@ -118,21 +119,21 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     'a send that fails still completes the erasure and reports not sent',
     async () => {
       const u = await fixtures.createUser();
-      const send = Mailer.prototype.send;
       let tries = 0;
-      Mailer.prototype.send = (to, from, subject, text, html, cb) => {
-        tries += 1;
-        cb(false, { outcome: 'failed' });
+      mail.respond = (m) => {
+        if (m.to === u.email) tries += 1;
+        return m.to === u.email ? { outcome: 'unavailable' } : { outcome: 'sent' };
       };
       let res;
       try {
         res = await erase(u);
+        await fixtures.mailSettled();
       } finally {
-        Mailer.prototype.send = send;
+        mail.respond = () => ({ outcome: 'sent' });
       }
       assert.equal(res.status, 200);
       assert.equal(res.body.confirmation, 'not sent');
-      assert.equal(tries, 3, 'tried 3 times');
+      assert.equal(tries, 1, 'tried, then cancelled: it is not tried again later');
       assert.equal(await Account.exists({ _id: u._id }), null);
       await nothingHolds(u.email);
     }

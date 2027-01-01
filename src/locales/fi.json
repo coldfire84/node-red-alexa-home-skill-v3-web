@@ -769,6 +769,7 @@
     "emailFormat": "Sähköpostiosoitteen muoto on väärä.",
     "usernameFormat": "Käyttäjätunnuksen muoto on väärä.",
     "creationFailed": "Tiliä ei voitu luoda.",
+    "mailNotQueued": "Sähköpostia ei voitu lähettää. Yritä uudelleen.",
     "requiredFields": "Täytä kaikki kentät.",
     "tokenNotFound": "Vahvistuskoodia ei löytynyt.",
     "tokenAccountNotFound": "Tähän vahvistuskoodiin ei liity tiliä.",

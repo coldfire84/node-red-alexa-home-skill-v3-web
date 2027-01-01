@@ -38,7 +38,8 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
       .set('Origin', SITE_ORIGIN)
       .send({ email: to, country: 'GB', currentPassword: PASSWORD });
     assert.equal(res.status, 201);
-    const link = mail.slice(since).find((m) => m.to === to).text;
+    await fixtures.mailSettled();
+    const link = mail.slice(since).find((m) => m.to === to && m.token).token;
     return { user, to, link };
   }
   async function changePassword(username, password) {

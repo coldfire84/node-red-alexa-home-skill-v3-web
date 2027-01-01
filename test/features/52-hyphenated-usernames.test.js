@@ -67,7 +67,7 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
         .post('/verify')
         .set('Origin', SITE_ORIGIN)
         .type('form')
-        .send({ token: sent[0].text });
+        .send({ token: sent[0].token });
       assert.equal(verified.status, 202, verified.text);
       const account = await fixtures.Account.findOne({ username: name });
       assert.equal(account.isVerified, true);

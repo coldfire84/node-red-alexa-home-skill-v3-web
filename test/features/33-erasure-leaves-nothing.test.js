@@ -2,14 +2,24 @@
 // After an account is deleted at its owner's request (My Account) or by an
 // admin on request (Admin, Data requests), nothing is left that a
 // search by its username or email address could find: the account, its
-// email send records and any queued deletion email are gone. Only records
+// email limit records, emails still queued to it, its undeliverable-address
+// record and any queued deletion email are gone. Only records
 // with no personal details stay (the deleted id, the request record).
 const assert = require('assert/strict');
 const path = require('path');
 
 module.exports = async (t, { app, fixtures, SRC }) => {
   const { Account, SITE_ORIGIN } = fixtures;
-  const MailSend = fixtures.model('mail-send');
+  const MailAdmission = fixtures.model('mail-admission');
+  const MailMessage = fixtures.model('mail-message');
+  const MailSuppression = fixtures.model('mail-suppression');
+  const admission = require(path.join(SRC, 'services', 'mail', 'admission'));
+  // The address's limit records: one a day, with its count
+  const limitsOf = async (address) => {
+    const docs = await MailAdmission.find({ _id: new RegExp('^' + accountMail.keyOf(address) + '\\|') }).lean();
+    return docs.reduce((n, d) => n + d.count, 0);
+  };
+  const queuedTo = (address) => MailMessage.countDocuments({ to: address, state: 'queued' });
   const DeletionNotice = fixtures.model('deletion-notice');
   const DeletedAccount = fixtures.model('deleted-account');
   const accountMail = require(path.join(SRC, 'services', 'account-mail'));
@@ -28,8 +38,12 @@ module.exports = async (t, { app, fixtures, SRC }) => {
   // An account with email send records and a queued deletion email
   async function seed() {
     const u = await fixtures.createUser();
-    await accountMail.allowAsync(u.email, 'verify');
-    await accountMail.allowAsync(u.email.toUpperCase(), 'reset');
+    await admission.admitAsync(u.email, 'verify');
+    await admission.admitAsync(u.email.toUpperCase(), 'reset');
+    // An email waiting for a retry, and the address marked undeliverable
+    const later = new Date(Date.now() + 86400000);
+    await MailMessage.create({ kind: 'reset', lane: 'account', state: 'queued', to: u.email, locale: 'en', attempts: 1, maxAttempts: 5, nextAttemptAt: later, expiresAt: later, createdAt: new Date() });
+    await MailSuppression.create({ _id: accountMail.keyOf(u.email), reason: 'refused', at: new Date(), expiresAt: later });
     await DeletionNotice.create({
       _id: u._id,
       email: u.email,
@@ -38,7 +52,8 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       deletedAt: new Date(),
       expiresAt: new Date(Date.now() + 86400000),
     });
-    assert.equal(await MailSend.countDocuments({ address: accountMail.keyOf(u.email) }), 2);
+    assert.equal(await limitsOf(u.email), 2);
+    assert.equal(await queuedTo(u.email), 1);
     return u;
   }
 
@@ -50,7 +65,9 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       assert.deepEqual(res.body.matches, [], 'nothing found for a search');
     }
     assert.equal(await Account.exists({ _id: u._id }), null);
-    assert.equal(await MailSend.countDocuments({ address: accountMail.keyOf(u.email) }), 0, 'no send records');
+    assert.equal(await limitsOf(u.email), 0, 'no limit records');
+    assert.equal(await queuedTo(u.email), 0, 'no email queued');
+    assert.equal(await MailSuppression.exists({ _id: accountMail.keyOf(u.email) }), null, 'no undeliverable record');
     assert.equal(await DeletionNotice.exists({ _id: u._id }), null, 'no deletion email queued');
     const kept = await DeletedAccount.findById(u._id).lean();
     assert.ok(kept, 'the deleted id is kept');
@@ -76,15 +93,15 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     await nothingFindable(u);
   });
 
-  await t.test('another account keeps its own send records', async () => {
+  await t.test('another account keeps its own limit records', async () => {
     const other = await fixtures.createUser();
-    await accountMail.allowAsync(other.email, 'verify');
+    await admission.admitAsync(other.email, 'verify');
     const u = await seed();
     await call('delete', { id: String(u._id), username: u.username, email: u.email });
-    assert.equal(await MailSend.countDocuments({ address: accountMail.keyOf(other.email) }), 1);
+    assert.equal(await limitsOf(other.email), 1);
   });
 
-  await t.test('an address another account still holds keeps its send records', async () => {
+  await t.test('an address another account still holds keeps its limit records', async () => {
     const u = await seed();
     const other = await fixtures.createUser();
     await Account.updateOne(
@@ -93,6 +110,6 @@ module.exports = async (t, { app, fixtures, SRC }) => {
     );
     await call('delete', { id: String(u._id), username: u.username, email: u.email });
     assert.equal(await Account.exists({ _id: u._id }), null);
-    assert.equal(await MailSend.countDocuments({ address: accountMail.keyOf(u.email) }), 2);
+    assert.equal(await limitsOf(u.email), 2);
   });
 };

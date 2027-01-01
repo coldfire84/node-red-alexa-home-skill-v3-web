@@ -778,6 +778,7 @@
     "emailFormat": "E-pasta adreses formāts nav pareizs.",
     "usernameFormat": "Lietotājvārda formāts nav pareizs.",
     "creationFailed": "Kontu nevarēja izveidot.",
+    "mailNotQueued": "E-pastu neizdevās nosūtīt. Mēģiniet vēlreiz.",
     "requiredFields": "Aizpildiet visus laukus.",
     "tokenNotFound": "Šis verifikācijas kods netika atrasts.",
     "tokenAccountNotFound": "Ar šo verifikācijas kodu nav saistīts neviens konts.",

@@ -78,7 +78,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
   });
 
   await t.test('verifying with the emailed token sets the MQTT password and topics', async () => {
-    const token = mail.filter((m) => m.to === email && /^[0-9a-f]{32}$/.test(m.text)).at(-1).text;
+    const token = mail.filter((m) => m.to === email && /^Verify/.test(m.subject)).at(-1).token;
     const res = await request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
     assert.equal(res.status, 202);
     const account = await Account.findOne({ username });
@@ -124,7 +124,7 @@ module.exports = async (t, { app, mail, fixtures }) => {
     const res = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email });
     assert.equal(res.status, 202);
     await fixtures.mailSettled();
-    const token = mail.at(-1).text;
+    const token = mail.at(-1).token;
     const newPassword = 'Brand-New-Password-7';
     const change = await request(app)
       .post('/change-password')

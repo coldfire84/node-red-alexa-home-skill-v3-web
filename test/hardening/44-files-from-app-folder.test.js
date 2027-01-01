@@ -70,7 +70,7 @@ module.exports = async (t, { SRC }) => {
     });
 
     await t.test('no static folder or key is given as a path relative to the working directory', async () => {
-      const files = ['server/create-app.js', 'services/homegraph.js', 'services/sendemail.js'];
+      const files = ['server/create-app.js', 'services/homegraph.js', 'services/mail/smtp.js'];
       for (const f of files) {
         const text = fs.readFileSync(path.join(SRC, f), 'utf8');
         assert.ok(!/express\.static\(\s*['"`]/.test(text), f + ': express.static with a relative path');

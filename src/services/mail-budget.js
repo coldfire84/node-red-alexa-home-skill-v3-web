@@ -5,9 +5,10 @@ const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // The outbound mail provider limits mail per rolling hour (its lowest
 // limit is about 50) and does not allow bursts. Every email goes through
-// services/sendemail.js, which takes a place here first. Once the hour's
-// places are taken the mailer sends nothing and reports 'limit', so a
-// paced job stops its run and the account routes log it.
+// the mail queue's sender (services/mail/sender.js), which takes a place
+// here first. Once the hour's places are taken an account email waits in
+// the queue, and a job's email is reported as 'limit', so a paced job
+// stops its run.
 //
 // Each email is in one of two lanes:
 //   account      what a person asked for: sign-up, verification, password
@@ -110,7 +111,8 @@ function create({
     perHour,
     operationalPerHour: clampShare(perHour, operationalPerHour, warn),
     stats: { sent: 0, refused: 0, lanes },
-    take(now = Date.now(), { lane = 'account' } = {}) {
+    /** True when the lane has room now; counts nothing. */
+    room(now = Date.now(), { lane = 'account' } = {}) {
       if (!LANES.includes(lane))
         throw new TypeError('unknown mail lane: ' + lane);
       for (const name of LANES) {
@@ -118,10 +120,21 @@ function create({
         while (list.length && list[0] <= now - HOUR_MS) list.shift();
       }
       const used = times.account.length + times.operational.length;
-      const full =
+      return !(
         used >= budget.perHour ||
         (lane === 'operational' &&
-          times.operational.length >= budget.operationalPerHour);
+          times.operational.length >= budget.operationalPerHour)
+      );
+    },
+    /** Counts one send made at the time at, such as one made before a restart. */
+    seed(at, { lane = 'account' } = {}) {
+      if (!LANES.includes(lane))
+        throw new TypeError('unknown mail lane: ' + lane);
+      times[lane].push(at);
+      times[lane].sort((a, b) => a - b);
+    },
+    take(now = Date.now(), { lane = 'account' } = {}) {
+      const full = !budget.room(now, { lane });
       if (full) {
         budget.stats.refused += 1;
         lanes[lane].refused += 1;

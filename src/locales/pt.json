@@ -778,6 +778,7 @@
     "emailFormat": "O endereço de e-mail não está em um formato válido.",
     "usernameFormat": "O nome de usuário não está em um formato válido.",
     "creationFailed": "Não foi possível criar a conta.",
+    "mailNotQueued": "Não foi possível enviar o e-mail. Tente novamente.",
     "requiredFields": "Preencha todos os campos.",
     "tokenNotFound": "Este código de verificação não foi encontrado.",
     "tokenAccountNotFound": "Nenhuma conta corresponde a este código de verificação.",

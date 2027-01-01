@@ -32,7 +32,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
       await fixtures.mailSettled();
     });
     assert.ok(!text.includes(user.email), 'no address in the log');
-    assert.match(text, /Verification email sent/);
+    assert.match(text, /\[Mail\] Sent.*"kind":"verify"/);
     assert.ok(text.includes(String(user._id)));
   });
 
@@ -46,6 +46,7 @@ module.exports = async (t, { app, fixtures, SRC }) => {
         .set('Origin', SITE_ORIGIN)
         .send({ email: to, country: 'GB', currentPassword: PASSWORD });
       assert.equal(changed.status, 201);
+      await fixtures.mailSettled();
       const asked = await request(app).post('/lost-password').set('Origin', SITE_ORIGIN).type('form').send({ email: user.email });
       assert.equal(asked.status, 202);
       await fixtures.mailSettled();

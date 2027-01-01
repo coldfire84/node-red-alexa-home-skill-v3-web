@@ -5,7 +5,7 @@ const config = require('../config/settings');
 ///////////////////////////////////////////////////////////////////////////
 // MAIL_FROM when it is set, otherwise MAIL_USER (the SMTP login), as
 // before MAIL_FROM existed. MAIL_USER stays the login either way
-// (services/sendemail.js). The mail server must allow the login to send
+// (services/mail/smtp.js). The mail server must allow the login to send
 // as MAIL_FROM (an alias or a verified sender address); otherwise it
 // refuses the email.
 ///////////////////////////////////////////////////////////////////////////

@@ -19,12 +19,17 @@ module.exports = async (t, { app, mail, fixtures, SRC }) => {
     agent
       .post('/account/' + account._id)
       .set('Origin', SITE_ORIGIN)
-      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra));
+      .send(Object.assign({ email, country: 'GB', currentPassword: PASSWORD }, extra))
+      // The link is made and sent from the mail queue, after the answer
+      .then(async (res) => {
+        await fixtures.mailSettled();
+        return res;
+      });
   const verify = (token) =>
     request(app).post('/verify').set('Origin', SITE_ORIGIN).type('form').send({ token });
   const linkTo = (address, since) => {
     const found = mail.slice(since).filter((m) => m.to === address && /^Verify/.test(m.subject));
-    return found.length ? found[found.length - 1].text : undefined;
+    return found.length ? found[found.length - 1].token : undefined;
   };
 
   await t.test('a reset from the old address cancels the change; its link verifies nothing', async () => {

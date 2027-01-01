@@ -99,30 +99,11 @@ const mqttPasswordOf = (salt, hash) => 'PBKDF2$sha256$901$' + salt + '$' + hash;
 const PENDING = { $eq: [{ $type: '$emailChange.previous' }, 'string'] };
 const plusOne = (field) => ({ $add: [{ $ifNull: [field, 0] }, 1] });
 
-/** Sends one email; resolves true when the mailer accepted it. */
-function sendAsync(mailer, to, subject, body) {
-  return new Promise((resolve) => {
-    try {
-      mailer.send(
-        to,
-        require('./mail-from').fromAddress(),
-        subject,
-        body.text,
-        body.html,
-        (ok) => resolve(ok === true),
-        { hideAddress: true }
-      );
-    } catch (e) {
-      resolve(false);
-    }
-  });
-}
-
 /**
  * The email to the last verified address about a change to newAddress at
  * the time at. Resolves true when sent. Never rejects.
  */
-async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
+async function sendNotice(account, to, newAddress, at, { locale } = {}) {
   try {
     const words = i18n.translator(account.language || locale);
     const brand = config.get().BRAND;
@@ -140,7 +121,14 @@ async function sendNotice(account, to, newAddress, at, { mailer, locale }) {
       },
       words
     );
-    return await sendAsync(mailer, to, subject, body);
+    // Saved only once the mail server has taken it, within
+    // CHANGE_NOTICE_WAIT_MS (services/mail)
+    const outcome = await require('./mail').sendAndWait(
+      'change-notice',
+      { to, account: account._id, body: { subject, text: body.text, html: body.html } },
+      { waitMs: require('../config/mail-defaults').CHANGE_NOTICE_WAIT_MS }
+    );
+    return outcome === 'sent';
   } catch (e) {
     logger.log('error', '[Update User] Address change notice not sent', {
       error: e.name,
@@ -225,45 +213,64 @@ async function newToken(account) {
 }
 
 /**
- * After a change has been saved: a verification link to the new address.
- * Resolves true when sent. Never rejects.
+ * After a change has been saved: a verification link to the new address,
+ * queued (services/mail). Resolves true when queued. Never rejects.
  */
-async function sendVerification(account, { mailer, locale }) {
+async function sendVerification(account, { locale } = {}) {
   try {
-    const words = i18n.translator(account.language || locale);
-    const token = await newToken(account);
-    // Still the account's address and revision? A newer change sends its
-    // own link: this one is removed and nothing is sent
-    const now = await Account.findById(account._id)
-      .select('email emailRevision')
-      .lean();
-    if (
-      !now ||
-      now.email !== account.email ||
-      revisionOf(now) !== revisionOf(account)
-    ) {
-      await VerifyEmail.deleteOne({ _id: token._id });
-      return false;
-    }
-    const body = mailer.buildVerifyEmail(
-      token.token,
-      account.username,
-      config.get().WEB_HOSTNAME,
-      words,
-      { change: true }
-    );
-    return await sendAsync(
-      mailer,
-      account.email,
-      words.t('email.verify.changeSubject', { brand: config.get().BRAND }),
-      body
-    );
+    const revision = revisionOf(account);
+    await require('./mail').send('verify-change', {
+      to: account.email,
+      account: account._id,
+      params: { revision },
+      locale: account.language || locale,
+      key: String(account._id) + ':' + revision,
+    });
+    return true;
   } catch (e) {
-    logger.log('error', '[Update User] Verification email not sent', {
+    logger.log('error', '[Update User] Verification email not queued', {
       error: e.name,
     });
     return false;
   }
+}
+
+/**
+ * The verify-change kind's email (services/mail/kinds.js): a new link,
+ * only while the account still has the address and revision the change
+ * was saved with. A newer change sends its own link.
+ */
+async function prepareVerificationAsync(message) {
+  const NOT_NEEDED = require('./mail/kinds').NOT_NEEDED;
+  const account = await Account.findById(message.account)
+    .select('email emailRevision username language')
+    .lean();
+  if (
+    !account ||
+    account.email !== message.to ||
+    revisionOf(account) !== message.params.revision
+  )
+    return NOT_NEEDED;
+  const words = i18n.translator(account.language || message.locale);
+  const token = await newToken(account);
+  const body = templates.render(
+    'verifyEmail',
+    {
+      token: token.token,
+      username: account.username,
+      fqdn: config.get().WEB_HOSTNAME,
+      brand: config.get().BRAND,
+      change: true,
+    },
+    words
+  );
+  return Object.assign(
+    {
+      to: account.email,
+      subject: words.t('email.verify.changeSubject', { brand: config.get().BRAND }),
+    },
+    body
+  );
 }
 
 /**
@@ -622,6 +629,7 @@ module.exports = {
   saveChange,
   newToken,
   sendVerification,
+  prepareVerificationAsync,
   isExpired,
   redeemFilter,
   promoteAsync,

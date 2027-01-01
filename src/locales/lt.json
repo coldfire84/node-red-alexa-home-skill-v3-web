@@ -787,6 +787,7 @@
     "emailFormat": "Netinkamas el. pašto adreso formatas.",
     "usernameFormat": "Netinkamas naudotojo vardo formatas.",
     "creationFailed": "Nepavyko sukurti paskyros.",
+    "mailNotQueued": "Nepavyko išsiųsti el. laiško. Bandykite dar kartą.",
     "requiredFields": "Užpildykite visus laukus.",
     "tokenNotFound": "Šis patvirtinimo kodas nerastas.",
     "tokenAccountNotFound": "Su šiuo patvirtinimo kodu nesusieta jokia paskyra.",

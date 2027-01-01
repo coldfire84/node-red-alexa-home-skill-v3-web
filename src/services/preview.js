@@ -9,7 +9,7 @@ const config = require('../config/settings');
 // - no calls to Amazon or Google (platform-http.js, func-alexa.js,
 //   func-ghome.js and notify.js refuse them), so no state report, device
 //   list, Home Graph request, AcceptGrant or token refresh;
-// - no email (sendemail.js counts it instead), and the page says so;
+// - no email (services/mail queues nothing and counts it), and the page says so;
 // - no background timers or start-up jobs (app.js, mqtt.js, notify.js,
 //   usage.js, admin-resend.js);
 // - no index or collection changes on the shared database
