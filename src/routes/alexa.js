@@ -277,6 +277,8 @@ router.post(
         );
         if (validation.response == 416) return res.status(416).send();
         else if (validation.response == 417) return res.status(417).send();
+        // Lambda answers 418 with INVALID_DIRECTIVE
+        else if (validation.response == 418) return res.status(418).send();
         else {
           return res.status(500).send();
         }

@@ -10,6 +10,7 @@ const {
   setpointForDevice,
   temperatureScaleOf,
   toCelsius,
+  withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
 // PREVIEW_MODE=1: no state reports (services/preview.js)
@@ -233,59 +234,41 @@ const validateCommandAsync = async (command, commandDevice, dbDevice, req) => {
   try {
     // Get command parameters
     var params = command.execution[0].params;
-    // Handle Thermostat valueOutOfRange
+    // A setpoint must be a finite number, converted from Google's Celsius
+    // to the device's scale and within attributes.temperatureRange, both at
+    // full precision and as Node-RED would be sent it
+    // (services/temperature-scale.js); otherwise valueOutOfRange
     if (
       command.execution[0].command ==
       'action.devices.commands.ThermostatTemperatureSetpoint'
     ) {
-      var hasTemperatureMax = getSafe(
-        () => dbDevice.attributes.temperatureRange.temperatureMax
-      );
-      var hasTemperatureMin = getSafe(
-        () => dbDevice.attributes.temperatureRange.temperatureMin
-      );
-      if (hasTemperatureMin != undefined && hasTemperatureMax != undefined) {
-        var temperatureMin =
-          dbDevice.attributes.temperatureRange.temperatureMin;
-        var temperatureMax =
-          dbDevice.attributes.temperatureRange.temperatureMax;
-        // Google's Celsius in the device's scale, before rounding: the
-        // range is stored in that scale
-        var setpoint = setpointForDevice(
-          params.thermostatTemperatureSetpoint,
-          CELSIUS,
-          dbDevice
-        ).exact;
+      var setpoint =
+        params !== null &&
+        typeof params === 'object' &&
+        Object.hasOwn(params, 'thermostatTemperatureSetpoint') &&
+        Number.isFinite(params.thermostatTemperatureSetpoint)
+          ? setpointForDevice(
+              params.thermostatTemperatureSetpoint,
+              CELSIUS,
+              dbDevice
+            )
+          : undefined;
+      if (
+        setpoint === undefined ||
+        !withinRange([setpoint.exact, setpoint.value], dbDevice)
+      ) {
         logger.log(
-          'debug',
-          '[GHome Validation] Checking requested setpoint: ' +
-            setpoint +
-            ' , against temperatureRange, temperatureMin:' +
-            temperatureMin +
-            ', temperatureMax:' +
-            temperatureMax
+          'warn',
+          '[GHome Validation] Temperature valueOutOfRange error for endpointId:' +
+            commandDevice.id
         );
-        if (setpoint > temperatureMax || setpoint < temperatureMin) {
-          // Build valueOutOfRange error response
-          logger.log(
-            'warn',
-            '[GHome Validation] Temperature valueOutOfRange error for endpointId:' +
-              commandDevice.id
-          );
-          // Global error response
-          var errResponse = {
+        return {
+          status: false,
+          response: {
             requestId: req.body.requestId,
-            payload: {
-              errorCode: 'valueOutOfRange',
-            },
-          };
-          logger.log(
-            'debug',
-            '[GHome Validation] valueOutOfRange error response:' +
-              JSON.stringify(errResponse)
-          );
-          return { status: false, response: errResponse };
-        }
+            payload: { errorCode: 'valueOutOfRange' },
+          },
+        };
       }
     }
     // Handle Color Temperature valueOutOfRange

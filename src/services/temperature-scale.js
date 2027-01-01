@@ -103,6 +103,30 @@ function changeForDevice(change, fromScale, device) {
   return { exact, value: rounded, scale };
 }
 
+// A configured range limit as a number (forms store text); NaN for none
+const rangeLimit = (value) =>
+  typeof value === 'number' || (typeof value === 'string' && value.trim())
+    ? Number(value)
+    : NaN;
+
+/**
+ * Whether every one of values (in the device's scale) is within the
+ * device's configured temperature range; a limit that is not configured
+ * does not apply, but a value that is not a finite number (a conversion of
+ * 1e308) is never within it. Callers pass both the full-precision target and the one
+ * Node-RED would be sent, so rounding to the step never takes a setpoint
+ * past a limit.
+ */
+function withinRange(values, device) {
+  const range =
+    (device && device.attributes && device.attributes.temperatureRange) || {};
+  const min = rangeLimit(range.temperatureMin);
+  const max = rangeLimit(range.temperatureMax);
+  return values.every(
+    (value) => Number.isFinite(value) && !(value < min) && !(value > max)
+  );
+}
+
 /**
  * A stored temperature of the device, in Celsius for Google: converted and
  * given to one decimal for a Fahrenheit device, as stored otherwise.
@@ -121,5 +145,6 @@ module.exports = {
   scaleName,
   setpointForDevice,
   changeForDevice,
+  withinRange,
   toCelsius,
 };

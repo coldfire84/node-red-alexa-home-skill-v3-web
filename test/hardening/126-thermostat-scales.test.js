@@ -383,4 +383,162 @@ module.exports = async (t, { app, broker, fixtures, SRC }) => {
       assert.equal(over.res.status, 416);
     }
   );
+  await t.test(
+    'Alexa: a setpoint that rounding would take past a limit is refused',
+    async () => {
+      // 85.5 F plus 0.2 C is 85.86 F, within 86 F, but it is sent as +1 F
+      await fixtures.Devices.updateOne(
+        { _id: fahrenheit._id },
+        { $set: { 'state.thermostatSetPoint': 85.5 } }
+      );
+      const adjust = await alexaCommand(fahrenheit, 'AdjustTargetTemperature', {
+        targetSetpointDelta: { value: 0.2, scale: 'CELSIUS' },
+      });
+      assert.equal(adjust.res.status, 416);
+      assert.equal(adjust.sent, undefined);
+      // A limit not on a step: 70.3 F is 21.28 C, within 21.3 C, but it
+      // rounds to 21.5 C
+      const study = await fixtures.createDevice(user, {
+        friendlyName: 'Den Thermostat',
+        capabilities: ['ThermostatController'],
+        displayCategories: ['THERMOSTAT'],
+        attributes: {
+          temperatureScale: 'CELSIUS',
+          thermostatModes: ['HEAT', 'OFF'],
+          temperatureRange: { temperatureMin: 5, temperatureMax: 21.3 },
+        },
+        state: { thermostatSetPoint: 18, thermostatMode: 'HEAT', time: now() },
+      });
+      const set = await alexaCommand(study, 'SetTargetTemperature', {
+        targetSetpoint: { value: 70.3, scale: 'FAHRENHEIT' },
+      });
+      assert.equal(set.res.status, 416);
+      assert.equal(set.sent, undefined);
+    }
+  );
+
+  await t.test(
+    'Google EXECUTE: a setpoint that rounding would take past a limit is refused',
+    async () => {
+      // 21.42 C is 70.56 F, within 70.6 F, but it rounds to 71 F
+      const porch = await fixtures.createDevice(user, {
+        friendlyName: 'Porch Thermostat',
+        capabilities: ['ThermostatController'],
+        displayCategories: ['THERMOSTAT'],
+        attributes: {
+          temperatureScale: 'FAHRENHEIT',
+          thermostatModes: ['HEAT', 'OFF'],
+          temperatureRange: { temperatureMin: 50, temperatureMax: 70.6 },
+        },
+        state: { thermostatSetPoint: 65, thermostatMode: 'HEAT', time: now() },
+      });
+      const refused = await execute(porch, 21.42);
+      assert.equal(refused.sent, undefined, 'nothing sent to Node-RED');
+      assert.equal(
+        refused.answer.payload.commands[0].errorCode,
+        'valueOutOfRange'
+      );
+    }
+  );
+
+  await t.test(
+    'Alexa: a malformed temperature is refused as INVALID_DIRECTIVE, nothing sent',
+    async () => {
+      for (const payload of [
+        {},
+        { targetSetpoint: null },
+        { targetSetpoint: { value: '21', scale: 'CELSIUS' } },
+        { targetSetpoint: { value: 21 } },
+        { targetSetpoint: { value: 294, scale: 'KELVIN' } },
+      ]) {
+        const { sent, res } = await alexaCommand(
+          celsius,
+          'SetTargetTemperature',
+          payload
+        );
+        assert.equal(res.status, 418, JSON.stringify(payload));
+        assert.equal(sent, undefined);
+      }
+      const { sent, res } = await alexaCommand(
+        celsius,
+        'AdjustTargetTemperature',
+        { targetSetpointDelta: { value: null, scale: 'CELSIUS' } }
+      );
+      assert.equal(res.status, 418);
+      assert.equal(sent, undefined);
+    }
+  );
+
+  await t.test(
+    'Google EXECUTE: a setpoint that is not a number is refused, nothing sent',
+    async () => {
+      const refused = await execute(celsius, '19');
+      assert.equal(refused.sent, undefined);
+      assert.equal(
+        refused.answer.payload.commands[0].errorCode,
+        'valueOutOfRange'
+      );
+    }
+  );
+
+  await t.test('Alexa: an inherited temperature is not read', async () => {
+    const alexa = require(path.join(SRC, 'services', 'func-alexa'));
+    const validation = await alexa.validateCommandAsync(celsius, {
+      user,
+      body: {
+        directive: {
+          header: {
+            namespace: 'Alexa.ThermostatController',
+            name: 'SetTargetTemperature',
+          },
+          endpoint: { endpointId: String(celsius.endpointId) },
+          payload: {
+            targetSetpoint: Object.create({ value: 19, scale: 'CELSIUS' }),
+          },
+        },
+      },
+    });
+    assert.deepEqual(validation, { status: false, response: 418 });
+  });
+
+  await t.test(
+    'a conversion that is not finite is out of range, with no range set',
+    async () => {
+      const open = await fixtures.createDevice(user, {
+        friendlyName: 'Barn Thermostat',
+        capabilities: ['ThermostatController'],
+        displayCategories: ['THERMOSTAT'],
+        attributes: {
+          temperatureScale: 'FAHRENHEIT',
+          thermostatModes: ['HEAT'],
+        },
+        state: { thermostatSetPoint: 60, thermostatMode: 'HEAT', time: now() },
+      });
+      // 1e308 C is Infinity in Fahrenheit
+      const google = await execute(open, 1e308);
+      assert.equal(google.sent, undefined);
+      assert.equal(
+        google.answer.payload.commands[0].errorCode,
+        'valueOutOfRange'
+      );
+      const alexa = await alexaCommand(open, 'SetTargetTemperature', {
+        targetSetpoint: { value: 1e308, scale: 'CELSIUS' },
+      });
+      assert.equal(alexa.res.status, 416);
+      assert.equal(alexa.sent, undefined);
+      assert.equal(scales.withinRange([Infinity], {}), false);
+    }
+  );
+
+  await t.test('withinRange: each value within the configured limits', () => {
+    assert.equal(
+      scales.withinRange([21], {
+        attributes: {
+          temperatureRange: { temperatureMin: 5, temperatureMax: 20 },
+        },
+      }),
+      false
+    );
+    assert.equal(scales.withinRange([21], {}), true, 'no range configured');
+  });
 };

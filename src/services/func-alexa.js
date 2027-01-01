@@ -16,8 +16,10 @@ const { alexaInventory } = require('./alexa-inventory');
 const { userRef } = require('./platform-http');
 const {
   temperatureScaleOf,
+  scaleName,
   setpointForDevice,
   changeForDevice,
+  withinRange,
 } = require('./temperature-scale');
 const humidity = require('./humidity');
 const { bridgeDetails } = require('./bridge-details');
@@ -640,50 +642,42 @@ const validateCommandAsync = async (device, req) => {
         return { status: true };
       }
     }
-    // Check attributes.temperatureRange, send 416 to Lambda (TEMPERATURE_VALUE_OUT_OF_RANGE) response if values are out of range.
-    // Compared in the device's scale, before rounding: the setpoint asked
-    // for, or the stored setpoint plus the change when both are known
+    // A thermostat command: a malformed temperature is refused with 418
+    // (INVALID_DIRECTIVE) and one outside attributes.temperatureRange with
+    // 416 (TEMPERATURE_VALUE_OUT_OF_RANGE). The setpoint asked for, or the
+    // stored setpoint plus the change when both are known, is compared in
+    // the device's scale, both at full precision and as Node-RED would be
+    // sent it (services/temperature-scale.js)
     else if (
       req.body.directive.header.namespace == 'Alexa.ThermostatController' &&
       (req.body.directive.header.name == 'SetTargetTemperature' ||
         req.body.directive.header.name == 'AdjustTargetTemperature')
     ) {
-      var compare = thermostatTarget(deviceJSON, req.body.directive);
-      if (compare === undefined) return { status: true };
-      // Handle Temperature Out of Range
-      var hasTemperatureRange = getSafe(
-        () => deviceJSON.attributes.temperatureRange
-      );
-      if (hasTemperatureRange != undefined) {
-        if (
-          compare < deviceJSON.attributes.temperatureRange.temperatureMin ||
-          compare > deviceJSON.attributes.temperatureRange.temperatureMax
-        ) {
-          logger.log(
-            'warn',
-            '[Alexa Command] User: ' +
-              req.user.username +
-              ', requested temperature: ' +
-              compare +
-              ', on device: ' +
-              req.body.directive.endpoint.endpointId +
-              ', which is out of range: ' +
-              JSON.stringify(deviceJSON.attributes.temperatureRange)
-          );
-          // Send 416 HTTP code back to Lamnda, Lambda will send correct error message to Alexa
-          return { status: false, response: 416 };
-        } else {
-          return { status: true };
-        }
-      } else {
+      if (thermostatInput(req.body.directive) === undefined) {
         logger.log(
-          'debug',
-          '[Alexa Command] Device: ' +
-            req.body.directive.endpoint.endpointId +
-            ' does not have attributes.temperatureRange defined'
+          'warn',
+          '[Alexa Command] Malformed temperature in a thermostat command for user: ' +
+            userRef(req.user)
         );
-        return { status: true };
+        return { status: false, response: 418 };
       }
+      if (
+        !withinRange(
+          thermostatTargets(deviceJSON, req.body.directive),
+          deviceJSON
+        )
+      ) {
+        logger.log(
+          'warn',
+          '[Alexa Command] Thermostat setpoint out of range for user: ' +
+            userRef(req.user) +
+            ', on device: ' +
+            req.body.directive.endpoint.endpointId
+        );
+        // Lambda answers 416 with TEMPERATURE_VALUE_OUT_OF_RANGE
+        return { status: false, response: 416 };
+      }
+      return { status: true };
     }
     // Generate 418 error, INVALID_DIRECTIVE on ModeController AdjustMode
     // if (req.body.directive.header.namespace == "Alexa.ModeController" && req.body.directive.header.name == "AdjustMode" && (deviceJSON.displayCategories.indexOf('INTERIOR_BLIND') > -1 || deviceJSON.displayCategories.indexOf('EXTERIOR_BLIND') > -1)) {
@@ -1398,24 +1392,49 @@ function alexaThermostatModes(attributes) {
   return supportedModes;
 }
 
-// The setpoint a thermostat directive would lead to, in the device's scale
-// and at full precision: the setpoint asked for, or the stored setpoint
-// plus the change. Undefined when it cannot be known (no stored setpoint
-// for a change)
-function thermostatTarget(device, directive) {
-  var payload = directive.payload || {};
+// The temperature field of a thermostat directive, when it is well formed:
+// an own object with a finite value and a Celsius or Fahrenheit scale
+// (targetSetpoint of SetTargetTemperature, targetSetpointDelta of
+// AdjustTargetTemperature). Undefined otherwise
+function thermostatInput(directive) {
+  var payload = directive.payload;
+  var field =
+    directive.header.name == 'SetTargetTemperature'
+      ? 'targetSetpoint'
+      : 'targetSetpointDelta';
+  if (!isPlainObject(payload) || !Object.hasOwn(payload, field))
+    return undefined;
+  var given = payload[field];
+  if (
+    !isPlainObject(given) ||
+    !Object.hasOwn(given, 'value') ||
+    !Number.isFinite(given.value) ||
+    !Object.hasOwn(given, 'scale') ||
+    scaleName(given.scale) === undefined
+  )
+    return undefined;
+  return given;
+}
+
+// The setpoints a well-formed thermostat directive would lead to, in the
+// device's scale: at full precision and as Node-RED would be sent it. The
+// setpoint asked for, or the stored setpoint plus the change; none when a
+// change is asked for and no setpoint is stored
+function thermostatTargets(device, directive) {
+  var given = thermostatInput(directive);
   if (directive.header.name == 'SetTargetTemperature') {
-    return setpointForDevice(
-      payload.targetSetpoint.value,
-      payload.targetSetpoint.scale,
-      device
-    ).exact;
+    var setpoint = setpointForDevice(given.value, given.scale, device);
+    return [setpoint.exact, setpoint.value];
   }
   var stored = getSafe(() => device.state.thermostatSetPoint);
-  var change = payload.targetSetpointDelta;
-  if (typeof stored !== 'number' || !change || typeof change.value !== 'number')
-    return undefined;
-  return stored + changeForDevice(change.value, change.scale, device).exact;
+  if (!Number.isFinite(stored)) return [];
+  var change = changeForDevice(given.value, given.scale, device);
+  return [stored + change.exact, stored + change.value];
+}
+
+// A JSON object (not null, not an array)
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 // A thermostat directive with its temperature in the device's scale, as
